@@ -49,8 +49,9 @@ def _loopback_pair(tmp_path):
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     peer_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     # Holder status after private sidecar admission (§7), not directory enrollment.
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-owner", author="user:owner", trust_tailnet_members=True)
-    peer = OrgFsRuntime(tmp_path / "peer", node_id="node-peer", author="user:peer", trust_tailnet_members=True)
+    device_owners = {"node-owner": "user:owner", "node-peer": "user:peer"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-owner", author="user:owner", device_owner_hint=device_owners.get)
+    peer = OrgFsRuntime(tmp_path / "peer", node_id="node-peer", author="user:peer", device_owner_hint=device_owners.get)
     time.sleep(0.3)
     owner.bind_transport(owner_transport, supplier_online=lambda _node: True)
     peer.bind_transport(

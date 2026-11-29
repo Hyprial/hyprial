@@ -187,9 +187,9 @@ stderr 只输出 `moved: hyprial <旧参数>  →  hyprial <新参数>` 一行�
   恢复 authority 时 member 可以立即为 true，普通成员须重新获取租约。就绪字段不等于消息已送达。
   首次 create/join 探测空成员表使用不带 tailnetId 的 status；未知 tailnet 的定向 status
   返回 `MEMBERSHIP_NOT_INITIALIZED`，不要把任意成员表错误当作空表。
-  `forwarding.tailnet.trustMembersForUpperLayers` 默认 true，仅作用于边车管理的私有 Unix
-  transport；它同时绕过 OrgFS supplier/requester 的目录成员检查，不绕过文档校验或管理权限。
-  0.5.5.1 未实现 Zenoh ACL，共用 session 不保证跨组织完全隔离；不要宣称设置 false 已补齐 ACL。
+  OrgFS 检查候选供方节点时，须能解析其设备归属，且所属主体须是目标 space 的当前成员。
+  处理同步和 blob 请求时，服务端检查请求中的 author 是否为该 space 的成员。已移除的 author
+  只能同步该 space 的 `meta` 文档（可包含后续成员变更），不能同步 `tree` 或内容文档，也不能获取 blob。
   re-pin 使用 `hyprial org repin <tailnetId> --authority <deviceId> [--control-port 7448] --yes`。
   先停止所有节点的写入与 daemon；命令持有本地 daemon ownership fence，运行中拒绝
   `NETWORK_NOT_QUIESCENT`。这里“离线”只指各节点业务停用，不是零网络：边车仍开 control/peer

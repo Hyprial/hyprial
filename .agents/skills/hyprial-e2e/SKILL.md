@@ -627,10 +627,14 @@ new device. Inject an ACL write failure after directory removal: retry must
 finish ACL removal before recording the upper receipt or sending tailnet revoke.
 Cover operator and Casdoor-origin journals with real local OrgFS state.
 
-The default `forwarding.tailnet.trustMembersForUpperLayers=true` bypasses only
-supplier/requester directory-member gates on the private sidecar path. Keep
-format, author, path, commit/hash and CRDT checks. Record Zenoh ACL as
-`not-implemented-0.5.5.1`; shared-session inter-org isolation is incomplete.
+On the private sidecar path, verify that the OrgFS supplier node gate accepts a
+known current member's device and rejects unknown or removed members' devices.
+For sync and blob requests, verify current membership of the request author. A
+removed author may sync only the space's `meta` document, which may include
+later membership changes. They cannot sync `tree` or content documents and
+cannot fetch blobs. Keep the format, author, path, commit/hash and CRDT checks.
+Record Zenoh ACL as
+`not-implemented-0.5.5.1`. Shared-session inter-org isolation is incomplete.
 E2E-025 uses private Unix backend/slots and real invitation redemption. Test both
 lexical dialing directions: a new roster must include the authority's derived
 key for the new server before returning redemption, without a refresh delay.

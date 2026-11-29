@@ -72,8 +72,9 @@ def test_review_fix_6_fetches_missing_update_blob_and_retries_once(tmp_path) -> 
     endpoint = f"tcp/127.0.0.1:{_port()}"
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     reader_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", trust_tailnet_members=True)
-    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-b", author="user:reader", trust_tailnet_members=True)
+    device_owners = {"node-a": "user:owner", "node-b": "user:reader"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", device_owner_hint=device_owners.get)
+    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-b", author="user:reader", device_owner_hint=device_owners.get)
     try:
         time.sleep(0.3)
 
@@ -108,9 +109,10 @@ def test_round3_r5_zero_length_holder_reply_fails_bounded(tmp_path) -> None:
     endpoint = f"tcp/127.0.0.1:{_port()}"
     holder_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     receiver_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
+    device_owners = {"node-a": "user:owner"}
     receiver = OrgFsRuntime(
         tmp_path / "receiver", node_id="node-b", author="user:owner",
-        trust_tailnet_members=True,  # Test malformed blob data after private admission (§7).
+        device_owner_hint=device_owners.get,
     )
     registration = None
     try:

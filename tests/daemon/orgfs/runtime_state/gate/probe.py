@@ -2,11 +2,8 @@
 # - Two nodes on the contract ``FakeNetwork``, the real device-owner resolver
 #   of each runtime (no factory stand-in), an org directory ``group-acme``
 #   built through ``OrgFsDirectoryStore`` as the org layer builds it.
-# - ``cold``: trust off from the first byte, the production configuration
-#   since ``trust_upper_layers`` became ``False``; each node writes only its
-#   own device row, as ``OrgNetworkService._publish_into`` does.  ``warm``:
-#   everything under trust, then both nodes reopen with trust off (a daemon
-#   restart into the production configuration).
+# - Each node writes its own device row through the same directory path used
+#   by ``OrgNetworkService._publish_into`` before the member-gate assertions.
 # - Node gate ruling (F1): the state runtime gets a fake ``device_owner_hint``
 #   standing in for the tailnet roster both nodes hold once the invite is
 #   redeemed (owner and member devices, nothing else).
@@ -122,22 +119,19 @@ def joined(peer: Peer, space_id: str) -> bool:
 
 
 def run_cell(peers: Peers, impl: str, kind: str, bootstrap: str) -> Cell:
-    """``bootstrap``: ``cold`` (trust off from the start, each node writes its
-    own device row once it can) or ``warm`` (every step under trust, device
-    rows of both nodes replicated, then both nodes reopen with trust off)."""
+    """Run the production member-gate probe before and after a restart."""
 
     cell = Cell(impl, kind, bootstrap)
-    trust = bootstrap == "warm"
     runtime_class = IMPLS[impl]
-    owner = peers.add(OWNER_NODE, OWNER, trust=trust, runtime_class=runtime_class)
-    member = peers.add(MEMBER_NODE, MEMBER, trust=trust, runtime_class=runtime_class)
+    owner = peers.add(OWNER_NODE, OWNER, runtime_class=runtime_class)
+    member = peers.add(MEMBER_NODE, MEMBER, runtime_class=runtime_class)
     directory = OrgFsDirectoryStore(owner.fs)
     dir_id = owner.fs.create_space(ORG).space_id
     directory.ensure_org_directory_roots(ORG)
     directory.put_device(ORG, device(OWNER, OWNER_NODE))
     cell.steps["owner_writes_member_row"] = attempt(
         lambda: OrgFsDirectoryStore(owner.fs).put_device(ORG, device(MEMBER, MEMBER_NODE))
-    ) if bootstrap == "cold" else "n/a"
+    )
     owner.fs.invite(dir_id, MEMBER, "rw")
     if kind == "directory":
         target = dir_id
@@ -161,7 +155,6 @@ def run_cell(peers: Peers, impl: str, kind: str, bootstrap: str) -> Cell:
         owner.fs.write_text(target, "warm.md", "warm")
         arrived(member, target, "warm.md")
         for peer in (owner, member):
-            peer.trust = False
             peer.reopen()
     cell.steps["gate_owner_sees_member"] = gate(owner, target, MEMBER_NODE)
     cell.steps["gate_member_sees_owner"] = gate(member, target, OWNER_NODE) if joined(member, target) else "not-joined"

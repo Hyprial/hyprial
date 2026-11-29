@@ -183,10 +183,13 @@ before a closed tailnet could answer `MEMBER_REVOKED`; redeeming an invite of a
 closed tailnet fails as before with `INVITE_INVALID` (the invite is revoked) or
 `MEMBER_REVOKED`, both declared on the join methods.
 
-Transitional trust bypasses OrgFS supplier/requester directory-member gates
-only on the private sidecar transport. It retains document/author validation,
-management permissions and sidecar admission. Zenoh ACL and complete inter-org
-isolation are NOT implemented in 0.5.5.1.
+On the private sidecar transport, the OrgFS supplier node gate resolves the
+candidate device's owner and checks that owner's current membership in the
+space. When serving sync or blob requests, OrgFS checks the request's author
+against the space membership. A removed author can sync only the space's `meta` document, which may include
+later membership changes. They cannot sync `tree` or content documents and
+cannot fetch blobs. Document validation, management permissions and sidecar
+admission apply independently.
 
 Daemon `forwarding.readiness` reports independent Boolean `sidecar`, `control`,
 `member`, `zenoh`, `orgfs`, plus `membershipObservedAtMs` (integer or null),
