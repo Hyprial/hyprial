@@ -434,6 +434,14 @@ def test_directory_anti_entropy_closes_three_member_late_join_gap(
             _eventually(lambda runtime=runtime: _expect_devices(runtime, expected_all))
         assert _device_ids(bob) == expected_pair
 
+        scheduled = []
+        original_schedule = mesh.schedule_sync_from
+
+        def observed_schedule(peer):
+            scheduled.append(peer)
+            return original_schedule(peer)
+
+        monkeypatch.setattr(mesh, "schedule_sync_from", observed_schedule)
         original_sync = mesh.sync_from
         synced = threading.Event()
 
@@ -451,11 +459,13 @@ def test_directory_anti_entropy_closes_three_member_late_join_gap(
         assert bob.anti_entropy_tick(
             clock + _DIRECTORY_SYNC_INTERVAL_SECONDS - 0.001
         ) == 0
+        assert scheduled == []
         assert _device_ids(bob) == ["node-alice", "node-bob"]
 
         # Bob's only online holder is Alice: one round, whatever the offset.
         assert not synced.is_set()
         bob.anti_entropy_tick(clock + _DIRECTORY_SYNC_INTERVAL_SECONDS)
+        assert "node-alice" in scheduled
         assert synced.wait(2.0), "bounded sync worker did not settle"
         _eventually(lambda: _expect_devices(bob, expected_all))
     finally:
