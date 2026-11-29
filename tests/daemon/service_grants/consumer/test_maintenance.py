@@ -202,9 +202,15 @@ def test_unchanged_ticks_read_no_document(world: dict[str, Any]) -> None:
     assert reads == []
 
 
-def test_a_changed_directory_reloads_and_reads_only_what_exists(world: dict[str, Any]) -> None:
+@pytest.mark.parametrize("first_prefix", ["ta", "tc"])
+def test_a_changed_directory_reloads_and_reads_only_what_exists(
+    world: dict[str, Any], monkeypatch: pytest.MonkeyPatch, first_prefix: str
+) -> None:
     """The tick that notices a change reloads the whole org: every grant document and device row, once."""
 
+    first_id = "sg." + first_prefix + "a" * 24
+    grant_ids = iter([first_id, *("sg." + "a" * 25 + suffix for suffix in "bcdefghijklm")])
+    monkeypatch.setattr("hyprial.daemon.impl.service_grants.service.generate_grant_id", grant_ids.__next__)
     ports = list(range(8500, 8513))
     for port in ports[:12]:
         alice(world, *ports).grant(org=ORG, port=port, device="@members", name=f"svc-{port}")
@@ -235,6 +241,8 @@ def test_a_changed_directory_reloads_and_reads_only_what_exists(world: dict[str,
 
     assert sorted(item.name for item in source.entries())[-1] == "svc-new"
     assert len(source.entries()) == 13
+    first_entry = next(item.entry for item in source.entries() if item.name == "svc-8500")
+    assert first_id in first_entry.guide
     device_rows = len(world["store"].list_devices(ORG))
     assert sum(line.startswith("read id:") for line in log) == 13 + device_rows
     assert sum(line.startswith("listdir ") for line in log) <= 16

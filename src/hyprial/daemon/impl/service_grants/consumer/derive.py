@@ -143,7 +143,7 @@ def _device(service: ServiceEndpoint, row: Any) -> ProtectedDevice:
 def _entry(
     stored: StoredServiceGrant, service: ServiceEndpoint, device: ProtectedDevice
 ) -> CatalogEntry:
-    return CatalogEntry.from_json(
+    entry = CatalogEntry.from_json(
         {
             "name": service.name,
             "deviceId": device.device_id,
@@ -153,9 +153,10 @@ def _entry(
             "usage": service.note,
             "env": {},
             "auth": KEY_ABSENT_TEXT,
-            "guide": f"Granted by {stored.grantor} in {stored.org} (grant {stored.grant.grant_id}).",
+            "guide": f"Granted by {stored.grantor} in {stored.org}",
         }
     )
+    return dataclasses.replace(entry, guide=f"{entry.guide} (grant {stored.grant.grant_id}).")
 
 
 def _derive_one(
