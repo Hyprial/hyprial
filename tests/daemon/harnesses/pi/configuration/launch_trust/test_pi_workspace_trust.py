@@ -24,12 +24,14 @@ instead of the filesystem:
 * descriptor cases keep the real directory and replace the check's verdict,
   which is what a platform without POSIX metadata decides by.
 
-A forged ``stat_result`` keeps the real file-type bits and changes only the
-field under test, so the surrounding directory checks still run against the
-real filesystem.  Every case records what the product handed to the check and
-asserts on it, so a product that stops consulting ``stat`` cannot turn a
-forgery into a silent no-op.  No case skips on the platform it exists for:
-an unexpected skip fails the suite there.
+Filesystem cases exercise actual POSIX mode bits or an actual Windows DACL.
+The Windows case checks the same workspace before and after granting the
+built-in Users group read and execute access.
+
+A forged ``stat_result`` changes only the requested fields and retains native
+metadata, including Windows reparse attributes. Non-following stat calls
+return the original metadata for directory-chain checks. The synthetic cases
+that change metadata also assert what the product handed to the privacy check.
 
 An ``OSError`` raised by the check itself is a trust refusal; an ``OSError``
 from ``stat`` of the root is not wrapped and still escapes as it did before.
@@ -54,6 +56,7 @@ import stat
 import subprocess
 import sys
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -63,18 +66,23 @@ from hyprial.daemon.impl.harnesses.pi.loader import (
     PiProjectTrustReceipt,
     resolve_approved_pi_project,
 )
-from hyprial.kernel import current_uid, link_directory, path_is_reparse
+from hyprial.kernel import (
+    current_uid,
+    harden_private_path,
+    link_directory,
+    path_is_reparse,
+    private_tree_violation,
+)
 from hyprial.kernel.impl.manysys.fs import private_access
 
-_WIN32_ONLY = pytest.mark.skipif(
-    sys.platform != "win32", reason="a real directory junction is Windows only"
-)
+_POSIX_ONLY = pytest.mark.skipif(os.name != "posix", reason="requires POSIX permission bits")
+_WIN32_ONLY = pytest.mark.skipif(sys.platform != "win32", reason="requires a Windows filesystem")
 
 
 def _workspace(root: Path, name: str) -> Path:
     workspace = root / "agents" / name / "workspace"
     workspace.mkdir(parents=True)
-    os.chmod(workspace, 0o700)
+    harden_private_path(workspace, mode=0o700)
     return workspace
 
 
@@ -127,14 +135,29 @@ def test_another_agents_workspace_is_refused(tmp_path: Path) -> None:
         )
 
 
+@_POSIX_ONLY
 def test_a_group_readable_workspace_is_not_a_trust_root(tmp_path: Path) -> None:
     workspace = _workspace(tmp_path, "be-dev-1")
     os.chmod(workspace, 0o755)
 
     with pytest.raises(PiProjectTrustError, match="private to its owner"):
-        resolve_approved_pi_project(
-            cwd=str(workspace), runtime_args=("--approve",), own_workspace=workspace
-        )
+        _trust(workspace)
+
+
+@_WIN32_ONLY
+def test_a_workspace_with_a_users_read_ace_is_not_a_trust_root(tmp_path: Path) -> None:
+    workspace = _workspace(tmp_path, "be-dev-1")
+    assert _trust(workspace).scope == "workspace"
+
+    subprocess.run(
+        ["icacls", str(workspace), "/grant", "*S-1-5-32-545:(RX)"],
+        check=True,
+        capture_output=True,
+    )
+
+    assert private_tree_violation(workspace, workspace.stat()) == "unsafe-acl"
+    with pytest.raises(PiProjectTrustError, match="private to its owner"):
+        _trust(workspace)
 
 
 def test_workspace_trust_still_requires_explicit_approval(tmp_path: Path) -> None:
@@ -176,7 +199,7 @@ def test_a_workspace_symlink_to_an_arbitrary_directory_is_refused(
     own.parent.mkdir(parents=True)
     arbitrary = tmp_path / "arbitrary"
     arbitrary.mkdir()
-    os.chmod(arbitrary, 0o700)
+    harden_private_path(arbitrary, mode=0o700)
     own.symlink_to(arbitrary, target_is_directory=True)
 
     with pytest.raises(PiProjectTrustError):
@@ -234,13 +257,16 @@ def _forge_root_stat(
 
     def forged(path: Path, *, follow_symlinks: bool = True) -> os.stat_result:
         observed = real_stat(path, follow_symlinks=follow_symlinks)
-        if path != resolved:
+        if not follow_symlinks or path != resolved:
             return observed
-        values = list(observed)
+        sequence, attributes = cast(
+            tuple[tuple[int, ...], dict[str, object]], observed.__reduce__()[1]
+        )
+        values = list(sequence)
         for index, name in enumerate(_STAT_FIELDS):
             if name in fields:
                 values[index] = fields[name]
-        return os.stat_result(values)
+        return os.stat_result(values, attributes)
 
     monkeypatch.setattr(Path, "stat", forged)
 
@@ -372,6 +398,7 @@ def test_a_workspace_with_synthesised_mode_bits_is_judged_by_the_kernel(
     """
 
     workspace = _workspace(tmp_path, "be-dev-1")
+    native_metadata = workspace.stat()
     seen = _replace_kernel(monkeypatch, None)
     _forge_root_stat(monkeypatch, workspace, st_mode=stat.S_IFDIR | 0o777)
 
@@ -379,6 +406,10 @@ def test_a_workspace_with_synthesised_mode_bits_is_judged_by_the_kernel(
 
     assert _handed_roots(seen) == [workspace.resolve()]
     assert _handed_modes(seen) == [0o777]
+    metadata = seen[0][1]
+    for field in ("st_mtime_ns", "st_file_attributes", "st_reparse_tag"):
+        if hasattr(native_metadata, field):
+            assert getattr(metadata, field) == getattr(native_metadata, field), field
     assert receipt.scope == "workspace"
     assert receipt.cwd == workspace.resolve()
 
