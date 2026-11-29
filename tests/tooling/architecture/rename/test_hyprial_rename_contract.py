@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 import re
+import shutil
+import tempfile
 import tomllib
+from collections.abc import Callable, Iterator
 from pathlib import Path
+
+import pytest
 
 
 
@@ -62,9 +67,14 @@ def _contract_texts() -> tuple[list[tuple[Path, str]], list[str]]:
 
 
 def _live_python_files() -> list[Path]:
-    return sorted((ROOT / "src").rglob("*.py")) + sorted(
-        (ROOT / "tests").rglob("*.py")
-    )
+    tests_root = ROOT / "tests"
+    test_files = []
+    for path in tests_root.rglob("*.py"):
+        relative = path.relative_to(tests_root)
+        if len(relative.parts) > 1 and relative.parts[0].startswith("windows-suite-probe-"):
+            continue
+        test_files.append(path)
+    return sorted((ROOT / "src").rglob("*.py")) + sorted(test_files)
 
 
 def test_python_package_and_imports_are_renamed() -> None:
@@ -127,6 +137,131 @@ def test_live_python_uses_only_the_new_environment_prefix() -> None:
     #   would keep a future offender invisible.  ⇒ Every entry must still be
     #   earning its keep.
     assert sorted(allowed_seen) == sorted(_ENV_PREFIX_ALLOWANCES)
+
+
+def _make_live_root(root: Path) -> tuple[Path, Path, Path]:
+    source = root / "src" / NEW_LOWER / "live.py"
+    regular = root / "tests" / "test_live.py"
+    nested = root / "tests" / "nested" / "windows-suite-probe-nested" / "test_nested.py"
+    for path in (source, regular, nested):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f'{NEW_ENV_PREFIX} = "present"\n', encoding="utf-8")
+    return source, regular, nested
+
+
+def _make_windows_suite_probe(root: Path) -> Path:
+    probe = Path(tempfile.mkdtemp(prefix="windows-suite-probe-", dir=root / "tests"))
+    (probe / "test_probe.py").write_text(
+        f"import {OLD_LOWER}\nVALUE = {OLD_ENV_PREFIX!r}\n",
+        encoding="utf-8",
+    )
+    return probe
+
+
+def test_live_python_files_excludes_only_direct_probe_trees(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source, regular, nested = _make_live_root(tmp_path)
+    probe = _make_windows_suite_probe(tmp_path)
+    prefixed_regular = regular.with_name("windows-suite-probe-regular.py")
+    prefixed_regular.write_text(f'{NEW_ENV_PREFIX} = "present"\n', encoding="utf-8")
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+
+    assert _live_python_files() == sorted([source, regular, nested, prefixed_regular])
+    assert probe / "test_probe.py" not in _live_python_files()
+
+
+def test_live_python_files_excludes_stale_probe_path_without_stat(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source, regular, nested = _make_live_root(tmp_path)
+    probe = _make_windows_suite_probe(tmp_path)
+    stale_probe_file = probe / "test_probe.py"
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    original_rglob = Path.rglob
+    tests_root = tmp_path / "tests"
+
+    def remove_probe_during_tests_enumeration(path: Path, pattern: str) -> Iterator[Path]:
+        if path == tests_root:
+            shutil.rmtree(probe)
+            yield stale_probe_file
+        yield from original_rglob(path, pattern)
+
+    monkeypatch.setattr(Path, "rglob", remove_probe_during_tests_enumeration)
+
+    assert _live_python_files() == sorted([source, regular, nested])
+    assert not probe.exists()
+
+
+@pytest.mark.parametrize(
+    "check",
+    [test_python_package_and_imports_are_renamed, test_live_python_uses_only_the_new_environment_prefix],
+    ids=["imports", "environment-prefix"],
+)
+def test_live_python_checks_ignore_real_windows_suite_probes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    check: Callable[[], None],
+) -> None:
+    _make_live_root(tmp_path)
+    _make_windows_suite_probe(tmp_path)
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+
+    check()
+
+
+@pytest.mark.parametrize(
+    ("check", "offending_source"),
+    [
+        (test_python_package_and_imports_are_renamed, f"import {OLD_LOWER}\n"),
+        (test_live_python_uses_only_the_new_environment_prefix, f"VALUE = {OLD_ENV_PREFIX!r}\n"),
+    ],
+    ids=["imports", "environment-prefix"],
+)
+def test_live_python_checks_keep_regular_offenders_visible(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    check: Callable[[], None],
+    offending_source: str,
+) -> None:
+    _, regular, _ = _make_live_root(tmp_path)
+    regular.write_text(offending_source, encoding="utf-8")
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+
+    with pytest.raises(AssertionError) as caught:
+        check()
+    assert "tests/test_live.py" in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    "check",
+    [test_python_package_and_imports_are_renamed, test_live_python_uses_only_the_new_environment_prefix],
+    ids=["imports", "environment-prefix"],
+)
+def test_live_python_checks_preserve_regular_read_errors(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    check: Callable[[], None],
+) -> None:
+    _, regular, _ = _make_live_root(tmp_path)
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    original_read_text = Path.read_text
+
+    def fail_regular_read(
+        path: Path,
+        encoding: str | None = None,
+        errors: str | None = None,
+    ) -> str:
+        if path == regular:
+            raise OSError("ordinary read failure")
+        return original_read_text(path, encoding=encoding, errors=errors)
+
+    monkeypatch.setattr(Path, "read_text", fail_regular_read)
+
+    with pytest.raises(OSError, match="ordinary read failure"):
+        check()
 
 
 def test_code_paths_and_sidecar_module_are_renamed() -> None:
