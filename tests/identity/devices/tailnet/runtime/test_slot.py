@@ -54,7 +54,22 @@ def test_descriptor_version_cannot_retain_a_mutable_equality_object(tmp_path):
             descriptor["origin"], descriptor["serverName"], context.ca.pem, descriptor["caSha256"])
 
 
-@pytest.mark.parametrize("mutation", ["symlink", "hardlink", "fifo", "mode", "directory", "ancestor"])
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "symlink",
+        "hardlink",
+        pytest.param(
+            "fifo",
+            marks=pytest.mark.skipif(
+                not hasattr(os, "mkfifo"), reason="os.mkfifo is unavailable"
+            ),
+        ),
+        "mode",
+        "directory",
+        "ancestor",
+    ],
+)
 def test_read_rejects_unsafe_active_paths(tmp_path, mutation):
     from hyprial.identity import TailnetCredentialError
     import os
@@ -96,15 +111,11 @@ def test_frozen_mtls_generation_rejects_bool_and_nested_values():
 
 def test_malformed_active_is_rejected_instead_of_absent_or_an_observed_active(tmp_path):
     from hyprial.identity import TailnetCredentialError
+    from hyprial.kernel import write_private_file_atomic
+
     context = Context(tmp_path / "home")
     path = state(context.home) / "active.json"
-    path.parent.mkdir(parents=True, mode=0o700)
-    for parent in path.parents:
-        if parent == context.home:
-            break
-        parent.chmod(0o700)
-    path.write_bytes(b'{"tailnetId":"wrong-tailnet"}')
-    path.chmod(0o600)
+    write_private_file_atomic(path, b'{"tailnetId":"wrong-tailnet"}')
     for method in (context.runtime().read, context.runtime().status):
         with pytest.raises(TailnetCredentialError) as caught:
             method()
