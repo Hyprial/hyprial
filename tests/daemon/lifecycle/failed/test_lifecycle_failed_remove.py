@@ -458,7 +458,13 @@ def hanging_remove(tmp_path):
         assert rig.launcher.processes[0].entered.wait(2)
         yield rig, request
     finally:
-        rig.close()
+        rig.launcher.release.set()
+        try:
+            io = rig.actor._io
+            if io is not None:
+                wait_until(lambda: io.in_flight == 0)
+        finally:
+            rig.close()
 
 
 def fail_now(rig, request):
