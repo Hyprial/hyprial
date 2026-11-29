@@ -388,6 +388,51 @@ def test_locked_refuses_lock_it_does_not_own_without_hardening(tmp_path, monkeyp
     assert hardened == []
 
 
+@pytest.mark.parametrize("owner_check", ["missing", "inspection-error", "trusted"])
+def test_harden_lock_requires_a_confirmed_windows_owner(tmp_path, monkeypatch, owner_check):
+    from types import SimpleNamespace
+
+    from hyprial.identity import TailnetCredentialError
+    from hyprial.identity.impl.device.tailnet.runtime import slot as slot_module
+    from hyprial.kernel.impl.manysys.fs import private_access
+
+    path = tmp_path / "operation.lock"
+    path.touch()
+    current_user = "S-1-5-21-1000"
+
+    def get_owner():
+        if owner_check == "inspection-error":
+            raise OSError("cannot read the descriptor owner")
+        return current_user if owner_check == "trusted" else None
+
+    descriptor = SimpleNamespace(
+        GetSecurityDescriptorOwner=get_owner, GetSecurityDescriptorDacl=lambda: None
+    )
+    security = SimpleNamespace(
+        GetNamedSecurityInfo=lambda *_: descriptor,
+        SE_FILE_OBJECT=1,
+        OWNER_SECURITY_INFORMATION=1,
+        DACL_SECURITY_INFORMATION=4,
+        ConvertSidToStringSid=str,
+    )
+    windows = SimpleNamespace(security=security)
+    monkeypatch.setattr(private_access, "_current_user_sid", lambda _: current_user)
+    monkeypatch.setattr(private_access, "_windows_security", lambda: windows)
+    monkeypatch.setattr(private_access, "posix_metadata_enforced", lambda: False)
+    monkeypatch.setattr(private_access, "os", SimpleNamespace(name="nt"))
+    hardened = []
+    monkeypatch.setattr(slot_module, "harden_private_path", lambda target, *, mode: hardened.append((target, mode)))
+
+    if owner_check == "trusted":
+        slot_module.Slot._harden_lock(path)
+        assert hardened == [(path, 0o600)]
+    else:
+        with pytest.raises(TailnetCredentialError) as caught:
+            slot_module.Slot._harden_lock(path)
+        assert caught.value.code == "TAILNET_STORAGE_UNSAFE"
+        assert hardened == []
+
+
 @pytest.mark.skipif(not posix_metadata_enforced(), reason="removing a held lock file is POSIX only")
 def test_locked_refuses_a_lock_file_removed_after_acquisition(tmp_path, monkeypatch):
     from pathlib import Path
