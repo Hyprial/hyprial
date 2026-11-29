@@ -215,7 +215,7 @@ def _assert_text(runtime, space_id: str, node_id: str, expected: str) -> None:
     assert runtime.facade.read_text(space_id, f"id:{node_id}")[0] == expected
 
 
-def _joined_pair(tmp_path, *, events=None):
+def _joined_pair(tmp_path, *, logger=None):
     bus = _Bus()
     owner_session = bus.session()
     reader_session = bus.session()
@@ -228,11 +228,7 @@ def _joined_pair(tmp_path, *, events=None):
         node_id="node-reader",
         author="user:reader",
         device_owner_hint=device_owners.get,
-        logger=(
-            None
-            if events is None
-            else lambda level, event, **fields: events.append((level, event, fields))
-        ),
+        logger=logger,
     )
     owner.bind_transport(owner_session, supplier_online=lambda _peer: True)
     reader.bind_transport(
@@ -818,13 +814,27 @@ def test_join_error_message_has_one_code_prefix(state_peers: StatePeers) -> None
 def test_successful_sync_logs_one_summary_line(tmp_path) -> None:
     """F4: one summary per call, never per commit; a no-op pull is only debug."""
 
-    events: list[tuple[str, str, dict[str, object]]] = []
+    capture = threading.local()
+
+    def record_summary(level, event, **fields):
+        rows = getattr(capture, "rows", None)
+        if rows is not None and event == "orgfs.sync.completed":
+            rows.append((level, event, fields))
+
     bus, owner, reader, _session, _presence, space = _joined_pair(
-        tmp_path, events=events
+        tmp_path, logger=record_summary
     )
 
-    def assert_summary(imported: int, level: str) -> None:
-        rows = [row for row in events if row[1] == "orgfs.sync.completed"]
+    def pull_with_summary(mesh):
+        rows = []
+        capture.rows = rows
+        try:
+            imported = mesh.sync_from("node-owner")
+        finally:
+            del capture.rows
+        return imported, rows
+
+    def assert_summary(rows, imported: int, level: str) -> None:
         assert len(rows) == 1
         actual_level, event, fields = rows[0]
         assert (actual_level, event) == (level, "orgfs.sync.completed")
@@ -845,17 +855,16 @@ def test_successful_sync_logs_one_summary_line(tmp_path) -> None:
     try:
         mesh = reader._meshes[space.space_id]
         mesh.sync_from("node-owner")
-        events.clear()
-        assert mesh.sync_from("node-owner") == 0
-        assert_summary(0, "debug")
+        imported, rows = pull_with_summary(mesh)
+        assert imported == 0
+        assert_summary(rows, 0, "debug")
 
         bus.drop_updates = True
         owner.facade.write_text(space.space_id, "missed.txt", "pulled later")
         bus.drop_updates = False
-        events.clear()
-        imported = mesh.sync_from("node-owner")
+        imported, rows = pull_with_summary(mesh)
         assert imported > 0
-        assert_summary(imported, "info")
+        assert_summary(rows, imported, "info")
     finally:
         reader.close()
         owner.close()
@@ -866,7 +875,7 @@ def test_rebuild_catchup_is_deduplicated_and_logged_once(tmp_path, monkeypatch) 
 
     events = []
     _bus, owner, reader, session, presence, space = _joined_pair(
-        tmp_path, events=events
+        tmp_path, logger=lambda level, event, **fields: events.append((level, event, fields))
     )
     try:
         mesh = reader._meshes[space.space_id]
