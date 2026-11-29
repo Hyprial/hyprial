@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import os
 import stat
 import types
 from pathlib import Path
 
 import pytest
 
-from hyprial.kernel.impl.manysys.fs import private_access
+from hyprial.kernel.impl.manysys.fs import account, private_access
 
 _CURRENT = "S-1-5-21-1000"
 _OTHER_USER = "S-1-5-21-2000"
@@ -337,7 +336,9 @@ def test_hardening_applies_a_protected_current_user_dacl(
 def test_posix_without_getuid_is_unsupported_not_silently_private(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delattr(os, "getuid", raising=False)
+    posix_without_getuid = types.SimpleNamespace(name="posix")
+    monkeypatch.setattr(account, "os", posix_without_getuid)
+    monkeypatch.setattr(private_access, "os", posix_without_getuid)
 
     assert (
         private_access.private_metadata_violation(
