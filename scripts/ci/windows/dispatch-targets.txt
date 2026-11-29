@@ -2,3 +2,4 @@
 # Must remain empty (comments only) on mergeable branches; on a temporary
 # dispatch branch each non-comment line must name a tracked file under tests/.
 tests/identity/devices/tailnet/runtime/test_slot.py
+tests/kernel/platform/test_private_access.py

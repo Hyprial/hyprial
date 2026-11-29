@@ -168,7 +168,8 @@ def private_metadata_violation(
     ``mode`` keeps the POSIX contract identical to the caller's existing
     check.  Windows has no meaningful mode, so the security descriptor and
     reparse state decide instead.  ``None`` means only privacy, not an exact
-    mode, is required.
+    mode, is required. ``wrong-owner`` also covers a missing Windows owner.
+    ``unsafe-acl`` requires a trusted owner and means the DACL failed validation.
     """
 
     if posix_metadata_enforced():
@@ -537,7 +538,7 @@ def _windows_violation(windows: _WindowsSecurity, path: Path) -> str | None:
             f"cannot inspect the Windows security descriptor for {path.name}"
         ) from error
     if owner is None:
-        return "unsafe-acl"
+        return "wrong-owner"
     current = _sid_string(windows, _current_user_sid(windows))
     trusted = {current, *_TRUSTED_AUTHORITY_SIDS}
     owner_sid = _sid_string(windows, owner)
