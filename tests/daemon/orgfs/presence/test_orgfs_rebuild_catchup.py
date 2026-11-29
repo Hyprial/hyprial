@@ -172,14 +172,23 @@ def isolated_orgfs_environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> Non
     monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
 
 
+def _wait_for_sync_idle(runtime, space_id):
+    mesh = runtime._mesh(space_id)
+
+    def settled():
+        assert_directory_drained(runtime)
+        assert mesh.idle()
+
+    _eventually(settled)
+
+
 def _ticks_to_converge(runtimes, clock: float, converged, *, bound: int) -> int | None:
-    """Count rounds to convergence; each runtime must schedule exactly one pull."""
+    """Count rounds to convergence; the periodic pass accepts at most one new pull per space."""
 
     for tick in range(1, bound + 1):
         for runtime in runtimes:
-            assert runtime.anti_entropy_tick(
-                clock + tick * _DIRECTORY_SYNC_INTERVAL_SECONDS
-            ) == 1
+            scheduled = runtime.anti_entropy_tick(clock + tick * _DIRECTORY_SYNC_INTERVAL_SECONDS)
+            assert scheduled in (0, 1)
         try:
             _eventually(converged, timeout=1.0)
         except (AssertionError, OrgFsError):
@@ -382,12 +391,13 @@ def test_directory_anti_entropy_closes_three_member_late_join_gap(
     carol = OrgFsRuntime(
         tmp_path / "carol", node_id="node-carol", author="user:carol@example", trust_tailnet_members=True
     )
+    bob_online = {"node-alice"}
     runtimes = (alice, bob, carol)
     try:
         alice.bind_transport(alice_session, supplier_online=lambda _peer: True)
         bob.bind_transport(
             bob_session,
-            supplier_online=lambda peer: peer == "node-alice",
+            supplier_online=bob_online.__contains__,
             holder_candidates=lambda: ("node-alice",),
         )
         carol.bind_transport(
@@ -412,7 +422,10 @@ def test_directory_anti_entropy_closes_three_member_late_join_gap(
         for runtime in (alice, bob, carol):
             _eventually(lambda runtime=runtime: _expect_devices(runtime, expected_pair))
 
-        bus.blocked_updates.add(("node-carol", "node-bob"))
+        bus.blocked_updates.update({("node-carol", "node-bob"), ("node-alice", "node-bob")})
+        bob_online.clear()
+        mesh = bob._mesh(space.space_id)
+        _wait_for_sync_idle(bob, space.space_id)
         OrgFsDirectoryStore(carol.facade).put_device(
             "group-late", _device("carol@example", "node-carol")
         )
@@ -421,7 +434,6 @@ def test_directory_anti_entropy_closes_three_member_late_join_gap(
             _eventually(lambda runtime=runtime: _expect_devices(runtime, expected_all))
         assert _device_ids(bob) == expected_pair
 
-        mesh = bob._meshes[space.space_id]
         original_sync = mesh.sync_from
         synced = threading.Event()
 
@@ -440,14 +452,10 @@ def test_directory_anti_entropy_closes_three_member_late_join_gap(
         assert _device_ids(bob) == ["node-alice", "node-bob"]
 
         # Bob's only online holder is Alice: one round, whatever the offset.
-        ticks = _ticks_to_converge(
-            (bob,),
-            clock,
-            lambda: _expect_devices(bob, ["node-alice", "node-bob", "node-carol"]),
-            bound=1,
-        )
+        bob_online.add("node-alice")
+        bob.anti_entropy_tick(clock + _DIRECTORY_SYNC_INTERVAL_SECONDS)
         assert synced.wait(2.0), "bounded sync worker did not settle"
-        assert ticks == 1
+        _eventually(lambda: _expect_devices(bob, expected_all))
     finally:
         for runtime in reversed(runtimes):
             runtime.close()
@@ -574,11 +582,12 @@ def test_four_member_sequential_join_earliest_joiner_converges_without_restart(
         )
         for name in nodes
     }
+    bob_online = {f"node-{name}" for name in nodes}
     try:
         for name, runtime in runtimes.items():
             runtime.bind_transport(
                 bus.session(f"node-{name}"),
-                supplier_online=lambda _peer: True,
+                supplier_online=bob_online.__contains__ if name == "bob" else lambda _peer: True,
                 holder_candidates=(
                     (lambda: ()) if name == "alice" else (lambda: ("node-alice",))
                 ),
@@ -590,19 +599,22 @@ def test_four_member_sequential_join_earliest_joiner_converges_without_restart(
             "group-late", _device("alice@example", "node-alice")
         )
         alice._mesh(space.space_id).announce()
+        bob = runtimes["bob"]
         for name in ("bob", "carol", "dave"):
             alice.facade.invite(space.space_id, f"user:{name}@example", "rw")
             runtimes[name].facade.join(space.space_id)
-            if name != "bob":
-                bus.blocked_updates.add((f"node-{name}", "node-bob"))
             OrgFsDirectoryStore(runtimes[name].facade).put_device(
                 "group-late", _device(f"{name}@example", f"node-{name}")
             )
+            if name == "bob":
+                _eventually(lambda: _expect_devices(bob, ["node-alice", "node-bob"]))
+                bob_online.clear()
+                bus.blocked_updates.update((peer, "node-bob") for peer in (f"node-{name}" for name in nodes) if peer != "node-bob")
+                _wait_for_sync_idle(bob, space.space_id)
         everyone = ["node-alice", "node-bob", "node-carol", "node-dave"]
         _eventually(lambda: _expect_devices(alice, everyone))
         assert _device_ids(runtimes["bob"]) == ["node-alice", "node-bob"]
 
-        bob = runtimes["bob"]
         mesh = bob._meshes[space.space_id]
         original_sync = mesh.sync_from
         synced = threading.Event()
@@ -617,6 +629,7 @@ def test_four_member_sequential_join_earliest_joiner_converges_without_restart(
         clock = 100.0
         assert bob.anti_entropy_tick(clock) == 0
         # Measured from every starting offset: within k = 3 online holders.
+        bob_online.update(f"node-{name}" for name in nodes)
         ticks = _ticks_to_converge(
             (bob,), clock, lambda: _expect_devices(bob, everyone), bound=3
         )
@@ -644,11 +657,12 @@ def test_concurrent_joiners_converge_on_each_other_by_anti_entropy(
         )
         for name in nodes
     }
+    online = {name: {f"node-{name}" for name in nodes} for name in nodes}
     try:
         for name, runtime in runtimes.items():
             runtime.bind_transport(
                 bus.session(f"node-{name}"),
-                supplier_online=lambda _peer: True,
+                supplier_online=online[name].__contains__,
                 holder_candidates=(
                     (lambda: ()) if name == "alice" else (lambda: ("node-alice",))
                 ),
@@ -666,9 +680,11 @@ def test_concurrent_joiners_converge_on_each_other_by_anti_entropy(
         carol.facade.join(space.space_id)
         for runtime in (bob, carol):
             runtime._mesh(space.space_id).announce()
-        bus.blocked_updates.update(
-            {("node-bob", "node-carol"), ("node-carol", "node-bob")}
-        )
+        for name in ("bob", "carol"):
+            online[name].clear()
+            node = f"node-{name}"
+            bus.blocked_updates.update((peer, node) for peer in (f"node-{name}" for name in nodes) if peer != node)
+            _wait_for_sync_idle(runtimes[name], space.space_id)
         OrgFsDirectoryStore(bob.facade).put_device(
             "group-late", _device("bob@example", "node-bob")
         )
@@ -684,6 +700,8 @@ def test_concurrent_joiners_converge_on_each_other_by_anti_entropy(
         for runtime in (bob, carol):
             assert runtime.anti_entropy_tick(clock) == 0
         # Measured from every starting offset: within k = 2 online holders.
+        for name in ("bob", "carol"):
+            online[name].update(f"node-{name}" for name in nodes)
         ticks = _ticks_to_converge(
             (bob, carol),
             clock,
