@@ -108,7 +108,9 @@ def test_checkout_cli_end_to_end(tmp_path, monkeypatch: pytest.MonkeyPatch) -> N
         application._handle_orgfs(
             "orgfs.invite", {"spaceId": space_id, "user": "user:peer", "mode": "rw"}
         )
-        runtime._meshes[space_id].announce()
+        mesh = runtime._mesh(space_id)
+        assert mesh is not None
+        mesh.announce()
         peer.facade.join(space_id)
         enabled = runner.invoke(app, ["org", "fs", "space", "checkout", space_id, "--enable", "--json"])
         assert enabled.exit_code == 0, enabled.output
