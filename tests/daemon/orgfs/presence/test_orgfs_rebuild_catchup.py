@@ -444,6 +444,8 @@ def test_directory_anti_entropy_closes_three_member_late_join_gap(
                 synced.set()
 
         monkeypatch.setattr(mesh, "sync_from", observed_sync)
+        bob_online.add("node-alice")
+        assert bob.status(space.space_id).holders_online == ("node-alice",)
         clock = 100.0
         assert bob.anti_entropy_tick(clock) == 0
         assert bob.anti_entropy_tick(
@@ -452,7 +454,7 @@ def test_directory_anti_entropy_closes_three_member_late_join_gap(
         assert _device_ids(bob) == ["node-alice", "node-bob"]
 
         # Bob's only online holder is Alice: one round, whatever the offset.
-        bob_online.add("node-alice")
+        assert not synced.is_set()
         bob.anti_entropy_tick(clock + _DIRECTORY_SYNC_INTERVAL_SECONDS)
         assert synced.wait(2.0), "bounded sync worker did not settle"
         _eventually(lambda: _expect_devices(bob, expected_all))
@@ -602,6 +604,7 @@ def test_four_member_sequential_join_earliest_joiner_converges_without_restart(
         bob = runtimes["bob"]
         for name in ("bob", "carol", "dave"):
             alice.facade.invite(space.space_id, f"user:{name}@example", "rw")
+        for name in ("bob", "carol", "dave"):
             runtimes[name].facade.join(space.space_id)
             OrgFsDirectoryStore(runtimes[name].facade).put_device(
                 "group-late", _device(f"{name}@example", f"node-{name}")
@@ -626,10 +629,21 @@ def test_four_member_sequential_join_earliest_joiner_converges_without_restart(
                 synced.set()
 
         monkeypatch.setattr(mesh, "sync_from", observed_sync)
+        for runtime in runtimes.values():
+            _wait_for_sync_idle(runtime, space.space_id)
+        bob_online.update(("node-alice", "node-carol", "node-dave"))
+        bus.blocked_updates.clear()
+        for name in ("alice", "carol", "dave"):
+            runtimes[name]._mesh(space.space_id).announce()
+
+        def ready():
+            assert bob.status(space.space_id).holders_online == ("node-alice", "node-carol", "node-dave")
+            assert _device_ids(bob) == ["node-alice", "node-bob"]
+
+        _eventually(ready)
         clock = 100.0
         assert bob.anti_entropy_tick(clock) == 0
-        # Measured from every starting offset: within k = 3 online holders.
-        bob_online.update(f"node-{name}" for name in nodes)
+        ready()
         ticks = _ticks_to_converge(
             (bob,), clock, lambda: _expect_devices(bob, everyone), bound=3
         )
