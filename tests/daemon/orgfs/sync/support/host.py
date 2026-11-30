@@ -169,11 +169,12 @@ class MemoryHost:
         return None if raw is None else json.loads(raw)
 
     def rows(self) -> list[dict]:
-        tree = self.docs.get("tree")
-        if tree is None:
-            return []
-        nodes = tree.get("nodes", type=Map)
-        return [json.loads(nodes[key]) for key in sorted(nodes.keys())]
+        with self.lock:
+            tree = self.docs.get("tree")
+            if tree is None:
+                return []
+            nodes = tree.get("nodes", type=Map)
+            return [json.loads(nodes[key]) for key in sorted(nodes.keys())]
 
     def vectors(self) -> dict[str, dict[int, int]]:
         from hyprial.daemon.impl.orgfs.sync import decode_vector
