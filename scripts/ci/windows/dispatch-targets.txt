@@ -1,3 +1,6 @@
 # Target test file list for workflow_dispatch with selection=targets.
 # Must remain empty (comments only) on mergeable branches; on a temporary
 # dispatch branch each non-comment line must name a tracked file under tests/.
+tests/daemon/application/adapters/test_daemon_adapter_lifecycle.py
+tests/daemon/application/adapters/test_daemon_adapter_start_nonblocking.py
+tests/daemon/startup/test_startup_event_reconciliation.py
