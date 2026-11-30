@@ -1,3 +1,22 @@
 # Target test file list for workflow_dispatch with selection=targets.
 # Must remain empty (comments only) on mergeable branches; on a temporary
 # dispatch branch each non-comment line must name a tracked file under tests/.
+tests/daemon/forwarding/sidecar/test_forwarding_sidecar_controller.py
+tests/daemon/harnesses/codex/app_server/ownership/test_ownership.py
+tests/daemon/harnesses/codex/app_server/startup/test_startup.py
+tests/daemon/harnesses/pi/rpc/process/ownership/test_ownership.py
+tests/daemon/inbox/lifecycle/test_ack_crash_recovery.py
+tests/daemon/onboarding/test_previous_process.py
+tests/daemon/processes/test_orphan_process_gc.py
+tests/integration/hosted/readiness/test_hosted_start_probe.py
+tests/integration/native_harnesses/test_native_hosted_bootstrap.py
+tests/integration/request_http/onboarding/test_gui_installed_live.py
+tests/integration/request_http/onboarding/test_gui_relaunch.py
+tests/integration/request_http/onboarding/test_gui_single_process.py
+tests/integration/request_http/test_lifecycle.py
+tests/kernel/platform/test_process_seam.py
+tests/kernel/processes/test_owned_process.py
+tests/shell/gui/lifecycle/test_gui_signals.py
+tests/tooling/gui/test_docker_debug_container_entrypoint.py
+tests/tooling/pytest/test_process_table.py
+tests/tooling/release/shell/test_verify_runtime.py
