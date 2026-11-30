@@ -1,3 +1,16 @@
 # Target test file list for workflow_dispatch with selection=targets.
 # Must remain empty (comments only) on mergeable branches; on a temporary
 # dispatch branch each non-comment line must name a tracked file under tests/.
+tests/daemon/harnesses/agent_sdk/test_agent_sdk_dependency.py
+tests/daemon/harnesses/agent_sdk/test_launch_policy.py
+tests/daemon/harnesses/agent_sdk/test_worker_buffer.py
+tests/daemon/harnesses/agent_sdk/test_worker_cli_version.py
+tests/daemon/harnesses/pi/extension/local_ipc/test_pi_local_ipc.py
+tests/daemon/harnesses/python/test_python_harness_process.py
+tests/daemon/harnesses/python/test_python_worker.py
+tests/daemon/inbox_watch/test_ts_golden_cases.py
+tests/daemon/sessions/restart/test_claude_restart.py
+tests/daemon/sessions/test_session_ref_resume.py
+tests/daemon/workers/test_worker_identity.py
+tests/shell/gui/host/test_process.py
+tests/shell/login/device/test_boundaries.py
