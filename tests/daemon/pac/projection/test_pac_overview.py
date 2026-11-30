@@ -303,12 +303,10 @@ def test_first_publish_writes_node_file_and_page_then_idle_writes_nothing(
     assert 'src="work_items_view.js"' in space.files["pac-overview/index.html"]
     assert {"pac-overview", "pac-overview/nodes"} <= space.dirs
     assert first["page"] == "/tmp/checkout/pac-overview/index.html"
-
     space.calls.clear()
     again = _publish(space, dict(model, observedAt=77), tmp_path, last=first["keys"])
     assert again["written"] == []
     assert not [call for call in space.calls if call[0] == "orgfs.write"]
-
 
 def test_a_new_peer_rewrites_the_page_and_pending_peers_are_pulled(
     tmp_path: Path,
@@ -397,7 +395,9 @@ def test_publish_exchanges_ipc_bytes_across_two_daemon_runtimes(
             "orgfs.invite",
             {"spaceId": space_id, "user": "user:peer@example.test", "mode": "rw"},
         )
-        owner_runtime._meshes[space_id].announce()
+        owner_mesh = owner_runtime._mesh(space_id)
+        assert owner_mesh is not None
+        owner_mesh.announce()
         eventually(lambda: peer_runtime.facade.join(space_id))
 
         owner_model = overview.build_model(
