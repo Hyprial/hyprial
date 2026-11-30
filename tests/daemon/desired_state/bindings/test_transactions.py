@@ -54,6 +54,70 @@ def test_prepare_before_first_launch_and_finalize_once(tmp_path):
     assert store.published_state() == store.load()
 
 
+def test_prepare_acknowledges_commit_before_projection_reload(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    home.mkdir()
+    for variable in ("HOME", "USERPROFILE", "HYPRIAL_HOME"):
+        monkeypatch.setenv(variable, str(home))
+
+    control = DesiredStateStore(home / "control" / "desired-state.json")
+    normal = prepare(control)
+    normal_state = DesiredStateStore(control.legacy_path).load()
+    assert normal.phase == "prepared"
+    assert normal_state.schema_version == 4
+    assert normal_state.model_binding_operations == (normal,)
+    assert normal_state.model_bindings == ()
+    print(f"control: returned={normal.phase}, durable_receipts=1, binding=absent")
+
+    store = DesiredStateStore(home / "fault" / "desired-state.json")
+    assert store.published_state().schema_version == 3
+    original_load = store.load
+    fault = RuntimeError("injected model binding projection reload failure")
+
+    result = None
+    write_error = None
+    read_error = None
+    with monkeypatch.context() as patch:
+        def fail_once():
+            patch.setattr(store, "load", original_load)
+            raise fault
+
+        patch.setattr(store, "load", fail_once)
+        try:
+            result = prepare(store)
+        except RuntimeError as error:
+            assert error is fault
+            write_error = error
+        else:
+            with pytest.raises(RuntimeError) as error:
+                store.published_state()
+            assert error.value is fault
+            read_error = error.value
+
+    reopened = DesiredStateStore(store.legacy_path)
+    durable = reopened.load()
+    replay = prepare(reopened)
+    after = DesiredStateStore(store.legacy_path).load()
+    print(
+        f"fault: returned={result.phase if result else None}, "
+        f"write_error={write_error!r}, read_error={read_error!r}, "
+        f"durable_schema={durable.schema_version}, "
+        f"durable_receipts={len(durable.model_binding_operations)}, "
+        f"replayed={replay.operation_id}/{replay.phase}, unchanged={after == durable}"
+    )
+    assert durable.schema_version == 4
+    assert durable.model_bindings == ()
+    assert replay.operation_id == "op-1"
+    assert replay.phase == "prepared"
+    assert replay.expected_revision == 0
+    assert replay.result_revision is None
+    assert durable.model_binding_operations == (replay,)
+    assert after == durable
+    assert store.published_state() == durable
+    assert result == replay, f"prepare raised after commit: {write_error!r}"
+    assert read_error is fault
+
+
 def test_stale_whole_document_cannot_erase_prepared(tmp_path):
     store = DesiredStateStore(tmp_path / "desired-state.json")
     stale = store.load()

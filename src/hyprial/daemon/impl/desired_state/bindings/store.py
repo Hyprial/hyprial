@@ -34,7 +34,6 @@ class ModelBindingStore:
                 result = action(db, *args, **kwargs)
                 read(db)
             owner._published_state = None
-            owner.load()
             return result
 
     def prepare(
