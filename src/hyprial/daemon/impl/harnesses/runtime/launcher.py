@@ -5,9 +5,12 @@ from __future__ import annotations
 import os
 from collections.abc import Callable, Mapping
 from contextlib import AbstractContextManager
+from functools import partial
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
+from urllib.parse import urlsplit
 
+from hyprial.error import codes
 from hyprial.kernel import ManagedHarnessProcess
 from hyprial.kernel import HarnessLaunchSpec
 
@@ -29,6 +32,7 @@ from hyprial.daemon.impl.harnesses.codex.client  import (
     CodexAppServerProcess,
     )
 from hyprial.daemon.impl.harnesses.protocol.common  import HarnessStartError
+from hyprial.daemon.impl.harnesses.pi.bindings import KEY_ENV
 from hyprial.daemon.impl.harnesses.pi.rpc_process import (
     PI_RPC_STARTUP_TIMEOUT_SECONDS_DEFAULT,
     PiRpcProcess,
@@ -56,6 +60,51 @@ ChildEnvironmentFactory = Callable[
 RuntimeLaunchCustody = Callable[
     [AgentRuntimeContext], AbstractContextManager[None]
 ]
+InteractiveConnector = Callable[
+    [HarnessLaunchSpec, WorkerChannel | None, ChildEnvironmentLaunch | None, Mapping[str, str]],
+    ManagedHarnessProcess,
+]
+LaunchMode = Literal["headless", "interactive"]
+
+_INTERACTIVE_HARNESSES = ("claude", "pi", "codex")
+_GATEWAY_URL_NAMES = frozenset({
+    "ANTHROPIC_BASE_URL", "OPENAI_BASE_URL", "HYPRIAL_ANTHROPIC_BASE_URL", "HYPRIAL_OPENAI_BASE_URL",
+})
+_GATEWAY_ENV_NAMES = _GATEWAY_URL_NAMES | {"NO_PROXY", "no_proxy"}
+_CREDENTIAL_SUFFIXES = ("API_KEY", "APIKEY", "_TOKEN", "SECRET_KEY", "_PASSWORD")
+
+
+class InteractiveHarnessStartError(HarnessStartError):
+    """An interactive launch refusal carrying a stable wire code."""
+
+    def __init__(self, code: str, spec: HarnessLaunchSpec, reason: str) -> None:
+        super().__init__(spec.harness, (), reason)
+        self.code = code
+
+
+def _has_interactive_credentials(environment: Mapping[str, str]) -> bool:
+    for name, value in environment.items():
+        if not value:
+            continue
+        normalized = name.upper()
+        if normalized == KEY_ENV or normalized.endswith(_CREDENTIAL_SUFFIXES):
+            return True
+        if normalized in _GATEWAY_URL_NAMES:
+            try:
+                url = urlsplit(value)
+            except ValueError:
+                return True
+            if url.username is not None or url.password is not None or url.query or url.fragment:
+                return True
+    return False
+
+
+def _interactive_key_refusal(spec: HarnessLaunchSpec) -> InteractiveHarnessStartError:
+    return InteractiveHarnessStartError(
+        codes.INTERACTIVE_KEY_CONNECTION_UNSUPPORTED,
+        spec,
+        "interactive launches require native authentication or a gateway without an injected key",
+    )
 
 # Mechanisms whose HEADLESS_EXEC entry gives a managed streaming process
 # (Agent SDK, pi RPC mode, and Codex app-server).
@@ -86,7 +135,11 @@ def is_streaming_spec(spec: HarnessLaunchSpec) -> bool:
 
 
 class HarnessLauncher:
-    """Concrete implementation of ``hyprial.daemon.impl.api.HarnessLauncher``."""
+    """Daemon launcher with injectable interactive connectors.
+
+    A connector receives the spec, its worker channel, the resolved complete
+    launch, and a gateway-only environment used when there is no complete launch.
+    """
 
     def __init__(
         self,
@@ -119,6 +172,7 @@ class HarnessLauncher:
         process_observer: Callable[[HarnessLaunchSpec, ManagedHarnessProcess], None]
         | None = None,
         actor_host: ActorHost | None = None,
+        interactive_connectors: Mapping[str, InteractiveConnector] | None = None,
     ) -> None:
         del state_dir
         self._last_session_id_reader = last_session_id_reader
@@ -152,6 +206,18 @@ class HarnessLauncher:
         )
         self._python_worker_factory = python_worker_factory or self._make_python_process
         self._acp_factory = acp_factory or self._make_agy_process
+        connectors = interactive_connectors or {}
+        self._dispatch: dict[tuple[str, LaunchMode], Callable[[HarnessLaunchSpec], ManagedHarnessProcess]] = {
+            ("claude", "headless"): self._start_agent_sdk,
+            ("pi", "headless"): self._start_pi_rpc,
+            ("codex", "headless"): self._start_codex_app_server,
+            ("agy", "headless"): self._start_agy_acp,
+            ("jev", "headless"): self._start_python_worker,
+        }
+        for harness in _INTERACTIVE_HARNESSES:
+            self._dispatch[harness, "interactive"] = partial(
+                self._start_interactive, connectors.get(harness)
+            )
 
     def _worker_channel_for(self, spec: HarnessLaunchSpec) -> WorkerChannel | None:
         if self._worker_channel_factory is None:
@@ -303,96 +369,14 @@ class HarnessLauncher:
         return process
 
     def _start_process(self, spec: HarnessLaunchSpec) -> ManagedHarnessProcess:
-        if spec.headless:
-            declared = _headless_exec(spec.harness)
-            if declared is not None and declared.level is SupportLevel.NATIVE:
-                if declared.mechanism == "agent_sdk":
-                    process = self._agent_sdk_factory(spec)
-                    wait_ready = getattr(process, "wait_ready", None)
-                    if not callable(wait_ready) or not wait_ready(
-                        timeout=START_TIMEOUT_SECONDS_DEFAULT
-                    ):
-                        detail = getattr(process, "last_error", None)
-                        process.stop()
-                        raise HarnessStartError(
-                            "claude", spec.command,
-                            str(detail or "Claude SDK worker did not become ready"),
-                        )
-                    return process
-                if declared.mechanism == "rpc":
-                    process = self._pi_rpc_factory(spec)
-                    # Same readiness gate the codex/dsh/python-worker branches
-                    # apply: a pi RPC worker is not "started" until its ready
-                    # probe answered.  Without this, the actor recorded
-                    # success for a worker still in its reconnect loop and
-                    # ``hyprial start`` returned ok while no child existed.
-                    wait_ready = getattr(process, "wait_ready", None)
-                    if not getattr(process, "p2_managed", False):
-                        # Legacy (non-P2) pi processes keep the pre-fix return
-                        # contract; only the P2 SDK bridge added a validation
-                        # step whose failure used to be swallowed.
-                        return process
-                    if not callable(wait_ready) or not wait_ready(
-                        timeout=PI_RPC_STARTUP_TIMEOUT_SECONDS_DEFAULT
-                    ):
-                        process.stop()
-                        detail = getattr(process, "last_error", None)
-                        failure = getattr(process, "last_failure", None)
-                        if isinstance(failure, Exception) and getattr(failure, "permanent_start_failure", False):
-                            raise failure
-                        raise HarnessStartError(
-                            "pi",
-                            spec.command,
-                            str(detail or "pi RPC worker did not become ready"),
-                        )
-                    return process
-                if declared.mechanism == "app_server":
-                    process = self._codex_app_server_factory(spec)
-                    wait_ready = getattr(process, "wait_ready", None)
-                    if not callable(wait_ready) or not wait_ready(
-                        timeout=self._codex_startup_timeout_seconds
-                    ):
-                        process.stop()
-                        detail = getattr(process, "last_error", None)
-                        raise HarnessStartError(
-                            "codex",
-                            (),
-                            str(detail or "app-server did not become ready"),
-                        )
-                    return process
-                if declared.mechanism == "python_worker":
-                    process = self._python_worker_factory(spec)
-                    wait_ready = getattr(process, "wait_ready", None)
-                    if not callable(wait_ready) or not wait_ready(
-                        timeout=PYTHON_WORKER_STARTUP_TIMEOUT_SECONDS_DEFAULT
-                    ):
-                        process.stop()
-                        detail = getattr(process, "last_error", None)
-                        raise HarnessStartError(
-                            spec.harness,
-                            spec.command,
-                            str(detail or "python worker did not become ready"),
-                        )
-                    return process
-                if declared.mechanism == "acp":
-                    process = self._acp_factory(spec)
-                    wait_ready = getattr(process, "wait_ready", None)
-                    if not callable(wait_ready) or not wait_ready(
-                        timeout=self._agy_request_timeout_seconds
-                    ):
-                        process.stop()
-                        detail = getattr(process, "last_error", None)
-                        failure = getattr(process, "last_failure", None)
-                        if isinstance(failure, Exception) and getattr(
-                            failure, "permanent_start_failure", False
-                        ):
-                            raise failure
-                        raise HarnessStartError(
-                            "agy",
-                            spec.command,
-                            str(detail or "agy ACP worker did not become ready"),
-                        )
-                    return process
+        mode: LaunchMode = "headless" if spec.headless else "interactive"
+        start = self._dispatch.get((spec.harness, mode))
+        if start is not None:
+            return start(spec)
+        if not spec.headless:
+            raise InteractiveHarnessStartError(
+                codes.UNSUPPORTED, spec, "interactive launch is unsupported for this harness; use headless mode in the CLI"
+            )
         raise HarnessStartError(
             spec.harness,
             (),
@@ -400,3 +384,87 @@ class HarnessLauncher:
             "(claude, pi, codex, jev, agy); "
             "interactive sessions are started by the CLI",
         )
+
+    def _start_interactive(
+        self, connector: InteractiveConnector | None, spec: HarnessLaunchSpec
+    ) -> ManagedHarnessProcess:
+        if spec.model_binding is not None:
+            raise _interactive_key_refusal(spec)
+        if connector is None:
+            raise InteractiveHarnessStartError(
+                codes.TERMINAL_HOST_UNAVAILABLE, spec,
+                "interactive connector is unavailable; use headless mode or the legacy interactive CLI",
+            )
+
+        channel = self._worker_channel_for(spec)
+        launch = self._complete_launch_for(spec, channel)
+        fallback_env: dict[str, str] = {}
+        if launch is None:
+            explicit_env = self._legacy_env or {}
+            if _has_interactive_credentials(explicit_env):
+                raise _interactive_key_refusal(spec)
+            fallback_env = {name: explicit_env[name] for name in _GATEWAY_ENV_NAMES if name in explicit_env}
+        elif (
+            launch.grants
+            or (isinstance(launch, BoundChildEnvironmentLaunch) and launch.model_binding is not None)
+            or _has_interactive_credentials(launch.environment.for_exec())
+        ):
+            raise _interactive_key_refusal(spec)
+        return connector(spec, channel, launch, fallback_env)
+
+    def _start_agent_sdk(self, spec: HarnessLaunchSpec) -> ManagedHarnessProcess:
+        process = self._agent_sdk_factory(spec)
+        wait_ready = getattr(process, "wait_ready", None)
+        if not callable(wait_ready) or not wait_ready(timeout=START_TIMEOUT_SECONDS_DEFAULT):
+            detail = getattr(process, "last_error", None)
+            process.stop()
+            raise HarnessStartError(
+                "claude", spec.command, str(detail or "Claude SDK worker did not become ready")
+            )
+        return process
+
+    def _start_pi_rpc(self, spec: HarnessLaunchSpec) -> ManagedHarnessProcess:
+        """Only P2 Pi workers require an SDK readiness acknowledgement."""
+
+        process = self._pi_rpc_factory(spec)
+        wait_ready = getattr(process, "wait_ready", None)
+        if not getattr(process, "p2_managed", False):
+            return process
+        if not callable(wait_ready) or not wait_ready(timeout=PI_RPC_STARTUP_TIMEOUT_SECONDS_DEFAULT):
+            process.stop()
+            detail = getattr(process, "last_error", None)
+            failure = getattr(process, "last_failure", None)
+            if isinstance(failure, Exception) and getattr(failure, "permanent_start_failure", False):
+                raise failure
+            raise HarnessStartError("pi", spec.command, str(detail or "pi RPC worker did not become ready"))
+        return process
+
+    def _start_codex_app_server(self, spec: HarnessLaunchSpec) -> ManagedHarnessProcess:
+        process = self._codex_app_server_factory(spec)
+        wait_ready = getattr(process, "wait_ready", None)
+        if not callable(wait_ready) or not wait_ready(timeout=self._codex_startup_timeout_seconds):
+            process.stop()
+            detail = getattr(process, "last_error", None)
+            raise HarnessStartError("codex", (), str(detail or "app-server did not become ready"))
+        return process
+
+    def _start_python_worker(self, spec: HarnessLaunchSpec) -> ManagedHarnessProcess:
+        process = self._python_worker_factory(spec)
+        wait_ready = getattr(process, "wait_ready", None)
+        if not callable(wait_ready) or not wait_ready(timeout=PYTHON_WORKER_STARTUP_TIMEOUT_SECONDS_DEFAULT):
+            process.stop()
+            detail = getattr(process, "last_error", None)
+            raise HarnessStartError(spec.harness, spec.command, str(detail or "python worker did not become ready"))
+        return process
+
+    def _start_agy_acp(self, spec: HarnessLaunchSpec) -> ManagedHarnessProcess:
+        process = self._acp_factory(spec)
+        wait_ready = getattr(process, "wait_ready", None)
+        if not callable(wait_ready) or not wait_ready(timeout=self._agy_request_timeout_seconds):
+            process.stop()
+            detail = getattr(process, "last_error", None)
+            failure = getattr(process, "last_failure", None)
+            if isinstance(failure, Exception) and getattr(failure, "permanent_start_failure", False):
+                raise failure
+            raise HarnessStartError("agy", spec.command, str(detail or "agy ACP worker did not become ready"))
+        return process

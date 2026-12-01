@@ -438,6 +438,14 @@ class DesiredStateStore(
         mark.
         """
 
+        return self._mark_harness_status(harness, name, member, "failed")
+
+    def mark_harness_stopped(self, harness: str, name: str, member: str | None = None) -> bool:
+        """Shelve an existing launch row without losing its session reference."""
+
+        return self._mark_harness_status(harness, name, member, "stopped")
+
+    def _mark_harness_status(self, harness: str, name: str, member: str | None, status: str) -> bool:
         with self._lock:
             state = self.load()
             harnesses = {
@@ -448,9 +456,9 @@ class DesiredStateStore(
             current = harnesses.get(key)
             if current is None:
                 return False
-            if current.status == "failed":
+            if current.status == status:
                 return True
-            harnesses[key] = replace(current, status="failed")
+            harnesses[key] = replace(current, status=status)
             self.save(
                 replace(
                     state,

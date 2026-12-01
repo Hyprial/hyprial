@@ -18,6 +18,8 @@ from .args import _HARNESS_ARG_OPTIONS
 
 DECLARED_HARNESSES = frozenset({"codex", "claude", "pi", "jev", "agy"})
 _HARNESSES = DECLARED_HARNESSES
+_LAUNCH_STATUSES = ("running", "failed", "stopped")
+_STATUS_REQUIREMENT = "status must be 'running', 'failed', or 'stopped'"
 
 
 class DesiredStateError(ValueError):
@@ -211,6 +213,10 @@ class HarnessLaunchSpec:
     model_binding: Mapping[str, object] | None = None
 
     def __post_init__(self) -> None:
+        if not isinstance(self.headless, bool):
+            raise DesiredStateError("headless must be a boolean")
+        if self.status not in _LAUNCH_STATUSES:
+            raise DesiredStateError(_STATUS_REQUIREMENT)
         if self.member is None:
             object.__setattr__(self, "member", self.name)
         if self.model_binding is not None:
@@ -264,11 +270,9 @@ class HarnessLaunchSpec:
             raise DesiredStateError(
                 f"{label}.ownership must be managed in desired state"
             )
-        headless = bool(record.get("headless"))
-        if not headless:
-            raise DesiredStateError(
-                f"{label} must be headless; interactive sessions use interactiveSessions"
-            )
+        raw_headless = record.get("headless")
+        if not isinstance(raw_headless, bool):
+            raise DesiredStateError(f"{label}.headless must be a boolean")
         raw_turn_timeout = record.get("turnTimeoutSeconds")
         if raw_turn_timeout is not None and (
             not isinstance(raw_turn_timeout, (int, float))
@@ -302,14 +306,12 @@ class HarnessLaunchSpec:
                 f"{label}.executionRuntime is unsupported; smolvm runtime has been retired"
             )
         raw_status = record.get("status", "running")
-        if raw_status not in ("running", "failed"):
-            raise DesiredStateError(
-                f"{label}.status must be 'running' or 'failed'",
-            )
+        if raw_status not in _LAUNCH_STATUSES:
+            raise DesiredStateError(f"{label}.{_STATUS_REQUIREMENT}")
         return cls(
             harness=str(harness),
             name=name,
-            headless=headless,
+            headless=raw_headless,
             member=member,
             args=tuple(raw_args),
             ownership="managed",
