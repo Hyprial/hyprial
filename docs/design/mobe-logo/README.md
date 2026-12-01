@@ -1,8 +1,8 @@
 # mobe 标志设计记录
 
-状态：WIP，标志方向未定。本目录是讨论材料，不是定稿资产；定稿后的源文件归 `Hyprial/design-system`。
+状态：历史探索记录。本记录成稿时标志方向未定，不是现行品牌资产源。
 
-本记录只讨论产品命名、标志与头像的视觉方向，不涉及代码、包名、CLI 命令或现有文档里的改名。
+本记录只讨论产品命名、标志与头像的视觉方向，不涉及代码、包名、CLI 命令或现有文档里的改名。现行品牌资产由 [`Hyprial/mobe-design-system`](https://github.com/Hyprial/mobe-design-system) 维护。
 
 ## 命名
 
@@ -39,7 +39,7 @@
 
 - 商标检索：UNKNOWN。
 - GitHub 组织名 / 用户名：UNKNOWN（会话无权限查询）。
-- 英文搜索 “MOBE” 可能出现 2018 年被 FTC 关停的 My Online Business Education 相关结果；另有一家同名的美国健康服务公司。
+- 英文搜索 “MOBE” 可能出现 2018 年被 FTC 关停的 My Online Business Education 报道和页面；另有一家同名的美国健康服务公司。
   这两条来自 Claude 的记忆，本次检索未复现，采用前需人工复核。
 - 读法未定（mob / moh-bee / 与 robe 押韵）。
 - npm 包名拿不到，JS 侧需用 scope 或别名。
@@ -57,8 +57,8 @@
 | 使用场景 | 终端 / CLI、favicon / GUI 图标、Lark 与聊天头像、README；一个主标志，各平台可有变体 |
 | 头像 | 标志风格决定 app 内头像风格；现有代码符号脸与 app 不协调，一并重做 |
 
-色板取自 design-system v5：纸白 `#FAFBF6`、墨黑 `#17131F`、紫蓝 `#7192D8` / `#C9D2E7`、
-青柠 `#D7F279` / `#DFF493`、深绿 `#14804A`。
+本记录成稿时使用的色板是：纸白 `#FAFBF6`、墨黑 `#17131F`、紫蓝 `#7192D8` / `#C9D2E7`、
+青柠 `#D7F279` / `#DFF493`、深绿 `#14804A`。现行色板与使用规则以 mobe design system 为准。
 
 ### 前两轮（均已作废，材料见本分支 git 历史）
 
@@ -70,7 +70,7 @@
 
 ### 第三轮（mobe）
 
-基本形换成点：being 是一个点，mesh 是点之间的关系；全图只亮一个点，它同时是状态。大象、盒子、信箱不再出现。
+基本形换成点：being 是一个点，mesh 是点之间的关系；全图只亮一个点，亮点同时表示状态。大象、盒子、信箱不再出现。
 
 | 方向 | 构成 | 记忆点 | 风险 |
 |---|---|---|---|
@@ -78,24 +78,42 @@
 | B 盲文 m | 三个点，按盲文 m（1、3、4 号点）排布 | 能直接打出 `⠍`，名字可写成 `⠍⠕⠃⠑` | 小尺寸接近通用的“更多”图标；点位不能为好看挪动 |
 | C 圆桌 | 八个点围成一圈，一个点站在圈外半步 | 有一个点不在队里，归队、离队、绕圈即全部状态 | 静态时最像加载动画 |
 
-当前推荐 A（Claude 的建议，未经 Allen 确认）。
+本记录成稿时推荐 A（Claude 的建议，未经 Allen 确认）。
 
 ### 头像
 
-提案：每个头像是一块实色底加三乘三点阵，点阵由名字哈希得出；**人的底是圆的，agent 的底是方的**。取代代码符号脸。
+历史提案：每个头像是一块实色底加三乘三点阵，点阵由名字哈希得出；**人的底是圆的，agent 的底是方的**。提案希望取代代码符号脸，但仍待决定，不是现行头像规范。
 
-## 待决
+## 现行维护入口
+
+以下链接指向 mobe design system 的现行维护入口。2026-12-01 核对时，`main` 为 [`398ed856b7bc8a8fb6a613bc2d6d8e5a72120fa5`](https://github.com/Hyprial/mobe-design-system/tree/398ed856b7bc8a8fb6a613bc2d6d8e5a72120fa5)。
+
+- [品牌说明](https://github.com/Hyprial/mobe-design-system/blob/main/brand/README.md)
+- [标志入口](https://github.com/Hyprial/mobe-design-system/blob/main/assets/Logo/README.md)
+- [头像入口](https://github.com/Hyprial/mobe-design-system/blob/main/assets/Avatars/README.md)
+- [七套浅深主题预览](https://github.com/Hyprial/mobe-design-system/blob/main/brand/preview/ui-palettes/index.html)
+
+头像入口目前维护 Code Face 参考稿。本记录的三乘三点阵头像仍是历史提案。
+
+## 成稿时待决
+
+以下事项是本记录成稿时的状态；文档入库不代表这些事项已经决定。
 
 1. 三个方向选哪一个继续。
 2. mobe 的读法。
 3. 头像规则是否采用。
 4. Hyprial 的盒子是否要在 mobe 标志里留痕迹（第三轮按“不留”做）。
-5. 定稿后 design-system 需要改的条款：`DESIGN.md` 现写“HyprialOS 没有单独的产品标志”“不把标志用作头像”。
+5. 定稿后 mobe design system 需要改哪些条款。
 
-## 文件
+## 历史探索文件
 
-- `round-3.html`：第三轮完整探索页，浏览器直接打开。
-- `svg/mobe-r3-{trio,braille,ring}-{light,dark}.svg`：三个方向待命态的讨论用矢量稿。
+原 PR 的探索文件不进入 `dev`，仍可从原 PR head `eaaee178f376c69580eb71a56e6b5d2fe4b083c7` 读取：
+
+- [第三轮完整探索页](https://github.com/Hyprial/hyprial/blob/eaaee178f376c69580eb71a56e6b5d2fe4b083c7/docs/design/mobe-logo/round-3.html)
+- [头像提案页](https://github.com/Hyprial/hyprial/blob/eaaee178f376c69580eb71a56e6b5d2fe4b083c7/docs/design/mobe-logo/mobe-avatar-system.html)
+- [三个方向的浅深讨论用 SVG](https://github.com/Hyprial/hyprial/tree/eaaee178f376c69580eb71a56e6b5d2fe4b083c7/docs/design/mobe-logo/svg)
+
+第二轮原记录提到提交 `be755e7e`，但该提交不在原 PR head 的可达历史中，因此这里不提供无法核对的链接。
 
 ## 未实测
 
