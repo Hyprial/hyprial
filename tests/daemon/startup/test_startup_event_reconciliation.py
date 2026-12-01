@@ -42,6 +42,11 @@ no platform branch of its own. The base is the repository's ``.venv``, passed in
 explicitly rather than derived from the running interpreter's ``sys.prefix``.
 The file name comes from ``hyprial.kernel.executable_filename``, which is where
 the ``.exe`` suffix of Windows is decided.
+
+Decision (2026-12-01): create the temporary root, home, and state with
+``secure_private_directory(create=True)`` before occupying ``daemon.sock``.
+The daemon verifies the existing state directory before startup, so the fixture
+needs private Windows ACLs to reach the intended ipc-server failure.
 """
 
 from __future__ import annotations
@@ -64,7 +69,7 @@ import pytest
 
 from hyprial.daemon.impl.application import DaemonApplication
 from hyprial.daemon.impl.harnesses.runtime.ports import HarnessRestoreProjection
-from hyprial.kernel import executable_filename
+from hyprial.kernel import executable_filename, secure_private_directory
 from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
 import hyprial.shell.impl.cli.commands.common.daemon_start as _cli_owner_1
@@ -865,10 +870,9 @@ def test_failed_startup_surfaces_event_in_launch_summary() -> None:
     Linux and ``PermissionError`` on macOS, both before ``bind``.
     """
     with tempfile.TemporaryDirectory(prefix="hyprial-u5-", dir=hyprial_test_tmp_root()) as raw:
-        root = Path(raw)
-        home = root / "home"
-        home.mkdir()
-        state = root / "state"
+        root = secure_private_directory(Path(raw).resolve(), create=True)
+        home = secure_private_directory(root / "home", create=True)
+        state = secure_private_directory(root / "state", create=True)
         (state / "daemon.sock" / "occupied").mkdir(parents=True)
         from tests.support.runtime.environment import isolated_environment
 
