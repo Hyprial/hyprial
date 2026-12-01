@@ -162,7 +162,7 @@
     "hyprial.shell.impl.gui.apps",
     "hyprial.shell.impl.gui.errors"
   ],
-  "primedModuleCount": 622,
+  "primedModuleCount": 626,
   "primedModules": [
     "hyprial",
     "hyprial.biz",
@@ -257,6 +257,9 @@
     "hyprial.daemon.impl.harnesses.codex.transport",
     "hyprial.daemon.impl.harnesses.codex.transport.connection",
     "hyprial.daemon.impl.harnesses.model_provider",
+    "hyprial.daemon.impl.harnesses.model_routes",
+    "hyprial.daemon.impl.harnesses.model_routes.connection",
+    "hyprial.daemon.impl.harnesses.model_routes.errors",
     "hyprial.daemon.impl.harnesses.pi",
     "hyprial.daemon.impl.harnesses.pi.bindings",
     "hyprial.daemon.impl.harnesses.pi.bindings.errors",
@@ -630,6 +633,7 @@
     "hyprial.shell.impl.cli.commands.agent.grant",
     "hyprial.shell.impl.cli.commands.agent.harness_args",
     "hyprial.shell.impl.cli.commands.agent.home",
+    "hyprial.shell.impl.cli.commands.agent.model",
     "hyprial.shell.impl.cli.commands.agent.provider",
     "hyprial.shell.impl.cli.commands.agent.provider.access",
     "hyprial.shell.impl.cli.commands.agent.provider.commands",
