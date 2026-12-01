@@ -113,6 +113,8 @@ def test_copied_ciphertext_under_another_grantor_pointing_at_their_device_is_ref
     """Alice's ciphertext for this device, re-published by mallory for mallory's own service."""
 
     grant_id = grant_key(world)
+    alice_entry = entry_id_for_grant(ORG, "alice", grant_id)
+    mallory_entry = entry_id_for_grant(ORG, "mallory", grant_id)
     raw = world["store"].read_service_grant(ORG, "alice", grant_id)
     assert raw is not None
     space_id = next(item.space_id for item in world["runtime"].facade.spaces() if item.name == ORG)
@@ -126,12 +128,20 @@ def test_copied_ciphertext_under_another_grantor_pointing_at_their_device_is_ref
 
     source.refresh()
 
-    assert provider_ids(world["bob_home"]) == []
+    assert provider_ids(world["bob_home"]) == [alice_entry]
+    assert mallory_entry not in provider_ids(world["bob_home"])
     rejected = [row for row in world["events"].of("service.grant.rejected") if row["grantId"] == grant_id]
     assert [(row["grantor"], row["reason"]) for row in rejected] == [("mallory", "credential-unopenable")]
-    assert world["events"].of("service.grant.received") == []
+    assert world["events"].of("service.grant.received") == [
+        {"org": ORG, "grantId": grant_id, "grantor": "alice", "entryId": alice_entry}
+    ]
     assert SECRET not in world["events"].text()
     assert read_user_provider_value(world["alice_home"], "gateway", "API_KEY") == SECRET
+
+    grantor(world, world["clock"]).revoke(org=ORG, grant_id=grant_id)
+    source.refresh()
+
+    assert provider_ids(world["bob_home"]) == []
 
 
 def test_users_own_entry_with_the_same_id_is_never_overwritten_or_deleted(world: dict[str, Any]) -> None:

@@ -105,7 +105,7 @@ class ExposureControl:
         self._lock = threading.Lock()
         self._applied: dict[int, dict[str, object]] = {}
 
-    def _apply(
+    def _apply_exposure(
         self, exposure: Mapping[str, object], *, admission: str, keys: Sequence[str],
     ) -> dict[str, object]:
         applied = self._controller.expose(exposure, admission=admission, keys=keys)
@@ -118,7 +118,7 @@ class ExposureControl:
         self, exposure: Mapping[str, object], *, admission: str, keys: Sequence[str] = (),
     ) -> dict[str, object]:
         with self._lock:
-            return self._apply(exposure, admission=admission, keys=keys)
+            return self._apply_exposure(exposure, admission=admission, keys=keys)
 
     def ensure_exposure(self, exposure: Mapping[str, object]) -> dict[str, object] | None:
         """Install with empty admission only if this configuration needs to be applied."""
@@ -127,7 +127,7 @@ class ExposureControl:
         with self._lock:
             if isinstance(port, int) and self._applied.get(port) == exposure:
                 return None
-            return self._apply(exposure, admission=ADMISSION_KEYS, keys=())
+            return self._apply_exposure(exposure, admission=ADMISSION_KEYS, keys=())
 
     def unexpose(self, port: int) -> None:
         with self._lock:
