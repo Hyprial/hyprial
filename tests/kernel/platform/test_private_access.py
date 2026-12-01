@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import os
 import stat
 import types
 from pathlib import Path
 
 import pytest
 
-from hyprial.kernel.impl.manysys.fs import private_access
+from hyprial.kernel.impl.manysys.fs import account, private_access
 
 _CURRENT = "S-1-5-21-1000"
 _OTHER_USER = "S-1-5-21-2000"
@@ -53,11 +52,11 @@ class _SecurityDescriptor:
     through these accessors.
     """
 
-    def __init__(self, owner: str, dacl: _Acl | None) -> None:
+    def __init__(self, owner: str | None, dacl: _Acl | None) -> None:
         self.owner = owner
         self.dacl = dacl
 
-    def GetSecurityDescriptorOwner(self) -> str:
+    def GetSecurityDescriptorOwner(self) -> str | None:
         return self.owner
 
     def GetSecurityDescriptorDacl(self) -> _Acl | None:
@@ -69,7 +68,7 @@ class _Descriptor:
         self,
         path: Path,
         *,
-        owner: str = _CURRENT,
+        owner: str | None = _CURRENT,
         trustees: tuple[str, ...] = (_CURRENT,),
         mask: int = 0x1,
     ) -> None:
@@ -283,6 +282,18 @@ def test_foreign_owner_is_rejected(
     )
 
 
+def test_missing_owner_is_rejected_even_with_a_current_user_dacl(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "secret"
+    path.touch()
+    with monkeypatch.context() as patch:
+        _install_windows(patch, _Descriptor(path, owner=None))
+        violation = private_access.private_metadata_violation(path, path.lstat(), mode=0o600)
+
+    assert violation == "wrong-owner"
+
+
 def test_missing_pywin32_is_an_explicit_unsupported_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -298,15 +309,17 @@ def test_missing_pywin32_is_an_explicit_unsupported_error(
         private_access.harden_private_path(path, mode=0o600)
 
 
+@pytest.mark.parametrize("owner", [_CURRENT, _ADMINISTRATORS, _SYSTEM])
 def test_hardening_applies_a_protected_current_user_dacl(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: str
 ) -> None:
     path = tmp_path / "secret"
     path.write_text("value", encoding="utf-8")
     path.chmod(0o666)
-    descriptor = _Descriptor(path, trustees=(_CURRENT, _OTHER_USER))
+    descriptor = _Descriptor(path, owner=owner, trustees=(_CURRENT, _OTHER_USER))
     _install_windows(monkeypatch, descriptor)
 
+    assert private_access.private_metadata_violation(path, path.lstat(), mode=0o600) == "unsafe-acl"
     private_access.harden_private_path(path, mode=0o600)
 
     assert descriptor.protected is True
@@ -323,7 +336,9 @@ def test_hardening_applies_a_protected_current_user_dacl(
 def test_posix_without_getuid_is_unsupported_not_silently_private(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delattr(os, "getuid", raising=False)
+    posix_without_getuid = types.SimpleNamespace(name="posix")
+    monkeypatch.setattr(account, "os", posix_without_getuid)
+    monkeypatch.setattr(private_access, "os", posix_without_getuid)
 
     assert (
         private_access.private_metadata_violation(
