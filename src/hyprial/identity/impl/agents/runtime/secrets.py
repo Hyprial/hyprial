@@ -7,26 +7,30 @@ it never grants access or includes login and adapter custody.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import os
 import re
 import shlex
 import sqlite3
 import stat
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Protocol
+from typing import Literal, Protocol
 
 from hyprial.kernel import (
     FileLockBusy,
     PrivateAccessUnsupported,
     ProcessFileLock,
+    fsync_directory,
     harden_private_path,
     ipc_errors,
     private_metadata_violation,
     read_private_file,
+    write_private_file_atomic,
 )
 from hyprial.identity.impl.agents.home.provisioner  import HomeReceipt
 from . import model_records
@@ -45,6 +49,7 @@ __all__ = [
     "delete_user_provider",
     "read_user_provider_value",
     "secret_environment_name_is_allowed",
+    "update_user_provider_field_if_digest",
     "validate_secret_environment_name",
 ]
 
@@ -363,7 +368,10 @@ class SecretResolver:
             raise SecretResolutionError("unavailable", entry_id, "write") from None
         return path
 
-    def create_user_provider(self, entry_id: str, values: Mapping[str, str]) -> Path:
+    def create_user_provider(
+        self, entry_id: str, values: Mapping[str, str], *,
+        before_publish: Callable[[os.stat_result], None] | None = None,
+    ) -> Path:
         """Create a new user-owned provider entry; never merge into or replace one that exists.
 
         The create-only counterpart of :meth:`write_user_provider`, for a
@@ -372,6 +380,8 @@ class SecretResolver:
         finds no entry file at the path and creates it, or raises
         :class:`SecretResolutionError` with category ``"exists"`` and writes
         nothing. A symlink or a directory at the path counts as "exists".
+        An optional callback runs under the lock on the staged file's stat
+        before publication. If the callback raises, the file is not published.
         """
 
         _validate_entry(entry_id)
@@ -384,7 +394,7 @@ class SecretResolver:
         self._ensure_private_directory(directory)
         path = directory / f"{entry_id}.json"
         try:
-            model_records.write(path, values, create_only=True)
+            model_records.write(path, values, create_only=True, before_publish=before_publish)
         except FileExistsError:
             raise SecretResolutionError("exists", entry_id, "create") from None
         except (OSError, PrivateAccessUnsupported, ValueError):
@@ -825,7 +835,10 @@ def read_user_provider_value(
     return resolver._read_value(resolver._entry_path("user", grant), grant)[0]
 
 
-def create_user_provider(hyprial_home: Path, entry_id: str, values: Mapping[str, str]) -> Path:
+def create_user_provider(
+    hyprial_home: Path, entry_id: str, values: Mapping[str, str], *,
+    before_publish: Callable[[os.stat_result], None] | None = None,
+) -> Path:
     """Create one user-provider entry only when nothing is at its path.
 
     The owner-side form of :meth:`SecretResolver.create_user_provider`: the
@@ -834,7 +847,8 @@ def create_user_provider(hyprial_home: Path, entry_id: str, values: Mapping[str,
     with category ``exists``, never merged into or replaced.
     """
 
-    return SecretResolver(hyprial_home, None).create_user_provider(entry_id, values)  # type: ignore[arg-type]
+    resolver = SecretResolver(hyprial_home, None)  # type: ignore[arg-type]
+    return resolver.create_user_provider(entry_id, values, before_publish=before_publish)
 
 
 def delete_user_provider(hyprial_home: Path, entry_id: str) -> bool:
@@ -877,6 +891,65 @@ def delete_user_provider(hyprial_home: Path, entry_id: str) -> bool:
         return _delete_entry_file(path, entry_id)
     finally:
         lock.release()
+
+
+def update_user_provider_field_if_digest(
+    hyprial_home: Path, entry_id: str, field_name: str, expected_digest: str,
+    *, value: str | None = None, before_publish: Callable[[os.stat_result], None] | None = None,
+    after_publish: Callable[[], None] | None = None,
+) -> tuple[Literal["updated", "deleted", "missing", "modified"], os.stat_result | None]:
+    """Compare under the provider write lock and replace or remove the owned field.
+
+    An absent file and a changed field are settled outcomes. Unreadable or
+    unsafe records and failed mutations raise so the caller can retry. A
+    removal preserves other values and their routes. Replacement callbacks run
+    under the write lock before and after the atomic write publishes the file.
+    """
+
+    _validate_entry(entry_id)
+    _validate_entry(field_name)
+    if value is not None:
+        model_records.validate_values({field_name: value})
+    resolver = SecretResolver(hyprial_home, None)  # type: ignore[arg-type]
+    path = resolver.hyprial_home / "secrets" / "providers" / f"{entry_id}.json"
+    try:
+        resolver._validate_ancestors(path, entry_id)
+    except SecretResolutionError as error:
+        if error.category == "missing":
+            return "missing", None
+        raise
+    try:
+        with ProcessFileLock(path.parent / ".write.lock") as lock:
+            lock.acquire(timeout=_DELETE_LOCK_TIMEOUT_SECONDS)
+            resolver._validate_ancestors(path, entry_id)
+            if not _entry_present(path, entry_id):
+                fsync_directory(path.parent)
+                return "missing", None
+            record = model_records.read(path)
+            current = record.values.get(field_name)
+            if current is None or not hmac.compare_digest(hashlib.sha256(current.encode()).hexdigest(), expected_digest):
+                return "modified", None
+            if value is not None:
+                if isinstance(record.routes.get(field_name), model_records.ModelConnection):
+                    model_records.validate_key(value)
+                record.values[field_name] = value
+                info = write_private_file_atomic(path, record.encode(), before_publish=before_publish)
+                if after_publish is not None:
+                    after_publish()
+                return "updated", info
+            del record.values[field_name]
+            record.routes.pop(field_name, None)
+            if record.values:
+                remaining = model_records.ModelSecretRecord(
+                    record.values, record.routes, bool(record.routes), record.schema,
+                )
+                write_private_file_atomic(path, remaining.encode())
+            else:
+                _delete_entry_file(path, entry_id)
+                fsync_directory(path.parent)
+            return "deleted", None
+    except (OSError, PrivateAccessUnsupported, ValueError):
+        raise SecretResolutionError("unavailable", entry_id, "compare-write") from None
 
 
 def _entry_present(path: Path, entry_id: str) -> bool:

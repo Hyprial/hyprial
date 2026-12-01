@@ -39,7 +39,7 @@ use the service, and there was no channel for the key.
 | D5 | On the recipient, the opened key is stored as an ordinary user-provider entry. No new secret store and no new `SecretSource` value. | The recipient binds it to an agent with the existing `agent secret grant`. |
 | D6 | The service address is not delivered. The recipient builds its mapping from the grant document plus the grantor's directory device row. | Address or key changes on the grantor's device follow automatically. |
 | D7 | An exposure with no effective grant admits nobody. Keeping "every member may connect" takes one explicit `@members` grant per org. | Upgrading closes existing exposures until grants are written (see the upgrade guide). |
-| D8 | Renewing a grant or changing its key updates the existing document in place: same `grantId`, same recipient entry name. | Agent bindings on the recipient survive renewal. |
+| D8 | In-place renewal and Key rotation keep the same `grantId`. A successful recipient rotation updates only `KEY` under the existing name, which must match the generated name. | An explicit binding keeps its entry name. If a Key is saved under a separate name, switching to that entry requires an explicit rebind. |
 | D9 | Revoked and expired documents are deleted automatically 7 days later; each grantor holds at most 256 documents per org and is refused new grants at 240. | The grant directory cannot grow without bound. |
 | D10 | `@members` admits only devices that are members of that org, expanded to an explicit key set. | An `@members` grant in one org never opens the port to another org that shares the sidecar. |
 
@@ -308,13 +308,16 @@ loopback mapping as before. A name that collides with an existing service
 becomes `<name>-<grantor>`. A grant without `service.name` produces no entry.
 
 **Key.** When the grant carries a `credential` sealed to this device, the daemon
-opens it and stores it as the user-provider entry `grant.<grantId without
-"sg.">`, field `KEY`, recorded in a private ledger
-(`state/service-grants/consumer-ledger.json`). Because renewal and key changes
-keep the `grantId` (D8), the entry name is stable: a changed ciphertext is
-re-opened and only the `KEY` value is replaced; any other metadata the user
-stored in the entry is kept. Bob binds the entry to an agent with
-`hyprial agent secret grant`.
+opens it and stores it in field `KEY` of a user-provider entry named
+`grant.<52 lowercase Base32 characters>`. The suffix is the unpadded Base32
+encoding of the SHA-256 digest of the compact, ASCII-escaped JSON array of the
+stable organization ID, grantor ID from the document path, and full `grantId`,
+in that order. The daemon records the name in its private ledger
+(`state/service-grants/consumer-ledger.json`). Renewal and Key changes for an
+entry created under this rule keep the same source tuple (D8), so the entry name
+stays the same. The daemon reopens changed ciphertext and replaces only `KEY`,
+preserving the user's other metadata. Consumers read `KEY` by the `entryId`
+returned by `service.grants`. Bob uses that name with `hyprial agent secret grant`.
 
 **Withdrawal.** When a grant stops applying (revoked, expired, credential
 cleared, the grantor's device row gone, this device left the org or is no

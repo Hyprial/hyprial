@@ -156,7 +156,7 @@ SERVICE_EXAMPLES = (
                         {
                             **GRANT_VIEW,
                             "keyStored": True,
-                            "entryId": "grant.aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                            "entryId": "grant.nunjecumgxrxrzsi4yvtpumadcmx7cp6nqogk5jjsegiwbp2kmha",
                             "connected": False,
                             "serviceName": "magpie",
                         }

@@ -42,7 +42,7 @@ hyprial org service grants
 Granted:
   (none)
 Received:
-  sg.nubos7mltmaedzhx4eohns3aan	group-acme	alice	device-a:8447	magpie	bob/device-b	cred=yes	effective	keyStored=yes	entry=grant.nubos7mltmaedzhx4eohns3aan	connected=yes	service=magpie
+  sg.nubos7mltmaedzhx4eohns3aan	group-acme	alice	device-a:8447	magpie	bob/device-b	cred=yes	effective	keyStored=yes	entry=grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa	connected=yes	service=magpie
 ```
 
 列依次是：授权 id、org、授权人、设备:端口、服务名、接收方、是否带 Key、状态，以及本机只读状态 `keyStored`、`entry`、`connected`、`service`。`--org <org>` 只看一个 org，`--include-revoked` 连已撤销和已过期的也列出。
@@ -82,7 +82,7 @@ remotePort: 8447
 protocol: http
 localPort: -
 usage: Internal gateway
-auth: granted, stored as user-provider entry grant.nubos7mltmaedzhx4eohns3aan (field KEY); bind it to an agent: hyprial agent secret grant <agent> --source user-provider --entry-id grant.nubos7mltmaedzhx4eohns3aan --field-name KEY --environment-name <ENV> --grant-id <grant-id> --revision 1
+auth: granted, stored as user-provider entry grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa (field KEY); bind it to an agent: hyprial agent secret grant <agent> --source user-provider --entry-id grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa --field-name KEY --environment-name <ENV> --grant-id <grant-id> --revision 1
 
 Granted by alice in group-acme (grant sg.nubos7mltmaedzhx4eohns3aan).
 ```
@@ -120,7 +120,7 @@ hyprial org service connect magpie
 ```text
 Connected: magpie (device-a:8447) → http://127.0.0.1:18080   [unknown]
 Use:  connect to 127.0.0.1:18080
-Key:  granted, stored as user-provider entry grant.nubos7mltmaedzhx4eohns3aan (field KEY); bind it to an agent: hyprial agent secret grant <agent> --source user-provider --entry-id grant.nubos7mltmaedzhx4eohns3aan --field-name KEY --environment-name <ENV> --grant-id <grant-id> --revision 1
+Key:  granted, stored as user-provider entry grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa (field KEY); bind it to an agent: hyprial agent secret grant <agent> --source user-provider --entry-id grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa --field-name KEY --environment-name <ENV> --grant-id <grant-id> --revision 1
 Guide: hyprial org service guide magpie
 ```
 
@@ -128,12 +128,12 @@ Guide: hyprial org service guide magpie
 
 ### 第 2 步：把 Key 绑给 agent（授权带 Key 时才做）
 
-Key 存在**你自己的** user-provider 条目里，条目名固定是 `grant.<授权 id 去掉前缀 sg.>`，字段名固定是 `KEY`。把它授权给某个 agent：
+Key 存在**你自己的** user-provider 条目里，新条目名由组织 ID、文档路径中的授权人 ID 和完整 `grantId` 共同决定，不使用展示名。请复制 `service grants` 或 `service guide` 返回的条目名，字段名固定是 `KEY`。把它授权给某个 agent：
 
 ```sh
 hyprial agent secret grant <agent> \
   --source user-provider \
-  --entry-id grant.nubos7mltmaedzhx4eohns3aan \
+  --entry-id grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa \
   --field-name KEY \
   --environment-name <ENV_NAME> \
   --grant-id <grant-id> --revision 1
@@ -146,7 +146,7 @@ hyprial agent secret grant <agent> \
 
 ```sh
 hyprial agent provider grant-key --actor <agent-a> --actor <agent-b> \
-  --entry-id grant.nubos7mltmaedzhx4eohns3aan --field-name KEY \
+  --entry-id grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa --field-name KEY \
   --environment-name <ENV_NAME> --grant-id <grant-id> --revision 1
 ```
 
@@ -163,7 +163,7 @@ hyprial agent provider grant-key --actor <agent-a> --actor <agent-b> \
 
 ```json
 {
-  "entryId": "grant.<授权 id 去掉 sg.>",
+  "entryId": "<从 service grants 复制的条目名>",
   "fieldName": "KEY",
   "connection": {
     "version": 1,
@@ -201,9 +201,9 @@ hyprial agent provider grant-key --actor <agent-a> --actor <agent-b> \
 - 删除会删掉**整个条目**，包括你为它配置的模型连接元数据。
 - 你自己放的同名条目（`grant.<id>`）：从一开始就不会被覆盖，也不会被删除。即使它恰好出现在 daemon 检查之后、写入之前，写入也只在条目不存在时创建，已存在就放弃并发 `entry-exists`（**实测**：`tests/daemon/service_grants/consumer_fixes/test_keys_fixes.py`）。
 
-**续期与换 Key**：授权人对同一端口、同一接收方再次授权时，已有有效授权就原地更新那一份，授权 id 不变，所以本机的条目名（`grant.<id>`）、服务名和连接都不变。授权人在同一份授权里**换了密文**（例如换了 Key）：台账记着上次开封的密文摘要（只是摘要，不是明文），摘要一变，下一个接收方同步周期重新开封，并把条目里的 `KEY` 换成新值，再发一条 `service.grant.received`；配置过的模型连接元数据保留。条目里的 `KEY` 已被你改过时照旧不动（`entry-modified`）。新密文开不了时保留原条目和原 Key，发 `credential-unopenable` 或 `key-unavailable`，之后每个周期再试（**实测**，同一个测试文件）。
+**同名条目原地轮换。** 授权人对同一端口、同一接收方再次授权时，已有有效授权就原地更新，授权 ID 保持不变。接收台账的条目名与当前生成名一致、`KEY` 仍归这份授权管理时，新密文会在后续同步中重新开封。成功后 daemon 在同一条目内更新 `KEY`，保留模型连接元数据并发出 `service.grant.received`。条目里的 `KEY` 已被你改过时照旧保留，原因码为 `entry-modified`。新密文开不了时保留原条目和原 Key，发 `credential-unopenable` 或 `key-unavailable`，之后可重试（**实测**，同一个测试文件）。daemon 重启不会重复写入，也不会多出第二条。
 
-daemon 重启不会重复写入，也不会多出第二条。
+**另存条目后显式换绑。** 如果 `key-B` 已另存，原本显式绑定 `key-A` 的业务继续使用 A。即使授权仍有效、台账能唯一证明来源，使用 B 也需要显式把业务重新绑定到 B。A 失效后，如果服务收到了 A 并拒绝鉴权，出现鉴权报错符合预期。B 的创建、A 的删除或失效均由各自流程处理。
 
 ## 5. 被拒绝的授权
 
@@ -224,7 +224,7 @@ hyprial log --component service --json
 | `device-conflict` | 对同一个 `deviceId` 给出了不同的公钥、地址或代数：可以是两个授权人的设备行、两个 org 的设备行，也可以是你手工放置的 `service-access.json` 里的一行与授权人的设备行。后一种情况下手工记录照常为它自己的条目服务，依赖这台设备的授权全部不生成条目、不保留 Key；两边改成一致后下一次读取即恢复（**实测**：`test_connect_fixes.py`） | 两台机器不能共用一个 `deviceId`，由其中一方改名，或改正手工记录 |
 | `name-conflict` | 服务名和 `<服务名>-<授权人>` 都已被占用 | 改掉其中一个占位的服务，或让授权人改服务名 |
 | `credential-unopenable` | 这份密文不是封给“本机 + 这份授权”的（被抄到别处，或授权人与设备对不上） | 不要使用；让授权人重新授权 |
-| `key-unavailable` | 本机没有加密密钥、未登录，或密钥库正被占用 | 登录并让设备发布加密公钥后，下一个周期会自动补上 |
+| `key-unavailable` | 接收同步无法保存或刷新 Key，例如本机设备密钥不可用，或台账的旧条目名与当前生成名不匹配。服务使用旧 Key 时的鉴权结果由服务另行返回。 | 如果是设备密钥问题，登录并恢复设备密钥、发布加密公钥后，daemon 可在后续同步周期重试。遇到旧名不匹配，当前同步在开封和写入前停止，旧台账行仍指向原条目。已另存的新条目需要显式换绑才能被原业务使用。 |
 | `entry-exists` | `grant.<id>` 这个名字下已经有一条不是 daemon 写的条目（包括在检查与写入之间才出现的） | 换掉或挪走那条条目 |
 | `entry-modified` | daemon 写的 Key 已被改成别的值 | 无需处理；这条条目不再受管 |
 

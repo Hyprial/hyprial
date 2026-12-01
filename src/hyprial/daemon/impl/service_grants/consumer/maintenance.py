@@ -30,7 +30,7 @@
 # - Events are service.grant.received (a Key entry was written, or
 #   written again after it went missing) and service.grant.rejected (a grant
 #   yields no Key, and the fixed reason). A rejection is reported once per
-#   (org, grant id, reason) for as long as it lasts, so a steady tick emits
+#   (org, grantor, grant id, reason) for as long as it lasts, so a steady tick emits
 #   nothing. service.grant.withdrawn, below, is the third.
 # - The connections bookkeeping (connected/forget/retain/remembers) is the
 #   ledger's connection set: service-connect reports which derived names are
@@ -72,7 +72,7 @@
 #   reported. A Key entry withdrawn after a restart is reported then; a
 #   mapping that came down while the daemon was stopped is not. A home that
 #   cannot prove who it is offers nothing and reports nothing.
-# - Received status (2026-11-27): grant_status is a locked snapshot read. It
+# - Received status (2026-11-27): grant_origins is a locked snapshot read. It
 #   never refreshes, opens a credential or persists anything.
 """The recipient side of service grants: derive, keep and withdraw what grants give this device."""
 
@@ -88,9 +88,10 @@ from typing import Any
 from hyprial.daemon.impl.org.network.directory import InvalidDeviceQuarantine, OrgFsDirectoryStore
 from hyprial.daemon.impl.org.network.state import read_left_orgs
 from hyprial.daemon.impl.orgfs.api import OrgFs, OrgFsError
+from hyprial.daemon.impl.desired_state import ServiceGrantOrigin
 from hyprial.daemon.impl.service_connect.derived import DerivedEntry, alternative_name
 from hyprial.daemon.impl.service_connect.models import ProtectedDevice
-from hyprial.daemon.impl.service_grants.models import bare_owner_or_none
+from hyprial.daemon.impl.service_grants.models import StoredServiceGrant, bare_owner_or_none
 from hyprial.daemon.impl.service_grants.queries import (
     GRANTOR_READ_BYTES_LIMIT,
     MAX_GRANTOR_GRANT_DOCUMENTS,
@@ -118,6 +119,7 @@ from .derive import (
 )
 from .keys import (
     CREDENTIAL_UNOPENABLE,
+    KEY_UNAVAILABLE,
     LEDGER_RELPATH,
     Ledger,
     default_opener,
@@ -144,25 +146,21 @@ _UNKNOWN = object()
 
 
 @dataclass(frozen=True, slots=True)
-class GrantStatus:
-    """The current derived entry for one grant, without its credential state."""
-
-    org: str
-    grant_id: str
-    grantor: str
-    name: str
-
-
-@dataclass(frozen=True, slots=True)
 class Snapshot:
     """What the grants give this device right now."""
 
     grants: tuple[DerivedGrant, ...] = ()
     devices: tuple[ProtectedDevice, ...] = ()
+    pending_origins: frozenset[ServiceGrantOrigin] = frozenset()
+    unknown_grantors: frozenset[tuple[str, str]] = frozenset()
+    unknown_orgs: frozenset[str] = frozenset()
 
     def entries(self) -> tuple[DerivedEntry, ...]:
         return tuple(
-            DerivedEntry(grant.name, alternative_name(grant.name, grant.grantor), grant.entry)
+            DerivedEntry(
+                grant.name, alternative_name(grant.name, grant.grantor), grant.entry,
+                grant.origin,
+            )
             for grant in self.grants
         )
 
@@ -176,6 +174,8 @@ class _OrgAnswer:
     answer is re-read when that moment passes even though the fingerprint is
     the same. ``unknown`` names the grantors this answer could not read and
     had no earlier answer for: their Key entries are not withdrawn.
+    ``pending`` holds effective grants blocked on a specific device body.
+    Their origins can preserve existing state while no verified entry is available.
     ``ended`` maps the grant ids this org holds that are revoked or expired
     to which of the two, and ``deleted`` says the org is marked deleted; both
     only explain a withdrawal.
@@ -186,8 +186,9 @@ class _OrgAnswer:
     rejected: tuple[Rejection, ...] = ()
     expires_at_ms: int | None = None
     unknown: frozenset[str] = frozenset()
-    ended: tuple[tuple[str, str], ...] = ()
+    ended: tuple[tuple[ServiceGrantOrigin, str], ...] = ()
     deleted: bool = False
+    pending: dict[ServiceGrantOrigin, StoredServiceGrant] = field(default_factory=dict)
 
     def expired(self, now_ms: int) -> bool:
         return self.expires_at_ms is not None and self.expires_at_ms <= now_ms
@@ -201,18 +202,24 @@ class _OrgAnswer:
             pair for pair in self.wanted
             if pair[0].stored.grant.expires_at_ms is None or pair[0].stored.grant.expires_at_ms > now_ms
         )
-        lapsed = tuple((pair[0].grant_id, EXPIRED) for pair in self.wanted if pair not in wanted)
+        pending = {
+            origin: stored for origin, stored in self.pending.items()
+            if stored.grant.expires_at_ms is None or stored.grant.expires_at_ms > now_ms
+        }
+        lapsed = tuple((pair[0].origin, EXPIRED) for pair in self.wanted if pair not in wanted)
+        lapsed += tuple((origin, EXPIRED) for origin in self.pending.keys() - pending.keys())
         return _OrgAnswer(
-            self.fingerprint, wanted, self.rejected, _earliest(wanted), self.unknown, self.ended + lapsed, self.deleted
+            self.fingerprint, wanted, self.rejected, _earliest(wanted, pending.values()),
+            self.unknown, self.ended + lapsed, self.deleted, pending,
         )
 
 
 @dataclass(slots=True)
 class _KeyPass:
-    states: dict[tuple[str, str], tuple[str, str | None]] = field(default_factory=dict)
+    states: dict[ServiceGrantOrigin, tuple[str, str | None]] = field(default_factory=dict)
     rejected: list[Rejection] = field(default_factory=list)
     received: list[tuple[str, str, str, str]] = field(default_factory=list)
-    withdrawn: list[tuple[str, str, str]] = field(default_factory=list)
+    withdrawn: list[ServiceGrantOrigin] = field(default_factory=list)
 
 
 class GrantConsumer:
@@ -247,11 +254,11 @@ class GrantConsumer:
         self._snapshot = Snapshot()
         self._answers: dict[str, _OrgAnswer] = {}
         self._reported: set[tuple[str, str, str, str]] = set()
-        self._unresolved: tuple[str, ...] = ()
+        self._name_conflicts: set[ServiceGrantOrigin] = set()
         self._contested: frozenset[str] = frozenset()
         self._limited: dict[str, tuple[object, str]] = {}
         self._grantor_limits: dict[tuple[str, str], str] = {}
-        self._offered: dict[tuple[str, str], str] = {}
+        self._offered: set[ServiceGrantOrigin] = set()
 
     @property
     def active(self) -> bool:
@@ -259,13 +266,19 @@ class GrantConsumer:
 
         return self._store is not None and bool(self._owner) and bool(self._device_id)
 
+    @property
+    def has_key_ownership(self) -> bool:
+        """Whether ownership or pending publication requires recipient maintenance."""
+
+        return self.active and bool(self._ledger.rows or self._ledger.publications)
+
     def refresh(self) -> None:
         """Re-derive; bounded, never raises, and keeps the last snapshot on failure."""
 
         if not self.active:
             with self._lock:
                 self._snapshot = Snapshot()
-                self._offered = {}
+                self._offered.clear()
             return
         try:
             self._refresh()
@@ -289,58 +302,58 @@ class GrantConsumer:
                 *contested,
                 *(Rejection(grant.org, grant.grant_id, grant.grantor, DEVICE_CONFLICT) for grant in held),
                 *(item for answer in answers.values() for item in answer.rejected),
-                *(
-                    Rejection(grant.org, grant.grant_id, grant.grantor, NAME_CONFLICT)
-                    for name in self._unresolved
-                    for grant in items
-                    if grant.name == name
-                ),
             ]
-            self._unresolved = ()
-            settled = all(answer.fingerprint is not _UNKNOWN for answer in answers.values())
-            unknown = {(org, grantor) for org, answer in answers.items() for grantor in answer.unknown}
-            keys = self._pass_keys(items, settled, unknown)
+            unknown_orgs = frozenset(org for org, answer in answers.items() if answer.fingerprint is _UNKNOWN)
+            unknown_grantors = frozenset((org, grantor) for org, answer in answers.items() for grantor in answer.unknown)
+            pending = {origin: stored for answer in answers.values() for origin, stored in answer.pending.items()}
+            pending_keys = {origin for origin, stored in pending.items() if stored.grant.credential is not None}
+            keys = self._pass_keys(items, not unknown_orgs, unknown_grantors, pending_keys)
             grants = tuple(
-                grant.with_key_state(*keys.states.get((grant.org, grant.grant_id), (KEY_NONE, None)))
+                grant.with_key_state(*keys.states.get(grant.origin, (KEY_NONE, None)))
                 if grant.has_credential
                 else grant
                 for grant in items
             )
-            self._snapshot = Snapshot(grants, tuple(devices.values()))
-            withdrawn = self._withdrawals(items, keys.withdrawn, rejected, answers, left, set(known))
+            pending_origins = frozenset(pending)
+            self._snapshot = Snapshot(grants, tuple(devices.values()), pending_origins, unknown_grantors, unknown_orgs)
+            self._name_conflicts.intersection_update(grant.origin for grant in grants)
+            withdrawn = self._withdrawals(items, keys.withdrawn, rejected, answers, left, set(known), pending_origins)
             self._report(sorted({*rejected, *keys.rejected}, key=_order), keys.received, withdrawn)
 
     def _withdrawals(
         self,
         items: tuple[DerivedGrant, ...],
-        released: list[tuple[str, str, str]],
+        released: list[ServiceGrantOrigin],
         rejected: list[Rejection],
         answers: dict[str, _OrgAnswer],
         left: set[str],
         known: set[str],
+        pending: frozenset[ServiceGrantOrigin],
     ) -> list[tuple[str, str, str, str]]:
-        offered = {(grant.org, grant.grant_id): grant for grant in items}
-        gone = {key: grantor for key, grantor in self._offered.items() if key not in offered}
-        gone.update({(org, grant_id): grantor for org, grant_id, grantor in released})
-        self._offered = {key: grant.grantor for key, grant in offered.items()}
-        stopped: dict[tuple[str, str], str] = {}
+        offered = {grant.origin: grant for grant in items}
+        gone = self._offered.difference(offered, pending).union(released)
+        self._offered = set(offered) | self._offered.intersection(pending)
+        stopped: dict[ServiceGrantOrigin, str] = {}
         for item in rejected:
-            stopped.setdefault((item.org, item.grant_id), item.reason)
+            stopped.setdefault(ServiceGrantOrigin(item.org, item.grantor, item.grant_id), item.reason)
         withdrawn = []
-        for (org, grant_id), grantor in sorted(gone.items()):
+        for origin in sorted(gone):
+            org, grant_id, grantor = origin.org, origin.grant_id, origin.grantor
+            if origin in self._ledger.rows:
+                continue
             if org in left:
                 reason = LEFT_ORG
             elif org not in answers:
                 reason = NOT_ORG_MEMBER if org in known else ORG_DELETED
             elif answers[org].deleted:
                 reason = ORG_DELETED
-            elif grant_id in dict(answers[org].ended):
-                reason = dict(answers[org].ended)[grant_id]
-            elif (org, grant_id) in stopped:
-                found = stopped[(org, grant_id)]
+            elif origin in dict(answers[org].ended):
+                reason = dict(answers[org].ended)[origin]
+            elif origin in stopped:
+                found = stopped[origin]
                 reason = GRANTOR_DEVICE_GONE if found == DEVICE_UNKNOWN else found
-            elif (org, grant_id) in offered:
-                reason = CREDENTIAL_UNOPENABLE if offered[(org, grant_id)].has_credential else CREDENTIAL_CLEARED
+            elif origin in offered:
+                reason = CREDENTIAL_UNOPENABLE if offered[origin].has_credential else CREDENTIAL_CLEARED
             else:
                 reason = GRANT_REMOVED
             withdrawn.append((org, grant_id, grantor, reason))
@@ -374,6 +387,8 @@ class GrantConsumer:
     def _load(
         self, org: str, fingerprint: object, previous: _OrgAnswer | None
     ) -> tuple[_OrgAnswer, dict[str, str]]:
+        assert self._store is not None and self._fs is not None
+        assert self._owner is not None and self._device_id is not None
         now = self._now()
         if self._store.org_state(org) == "deleted":
             return _OrgAnswer(fingerprint, deleted=True), {}
@@ -386,15 +401,39 @@ class GrantConsumer:
             clock=self._monotonic,
         )
         scan = scan_org_service_grants(self._store, org, limits)
+        devices, status = self._store.scan_devices(org)
+        pending_devices = {
+            (bare_owner_or_none(item["owner"]), item["deviceId"])
+            for item in status["contentPending"]
+        }
+        pending_answers = {
+            (grant.grantor, grant.grant_id): (grant, device)
+            for grant, device in (previous.wanted if previous is not None else ())
+            if (grant.grantor, grant.device_id) in pending_devices
+        }
         wanted, rejected = derive_org(
             scan.grants,
-            self._store.list_devices(org),
+            devices,
             owner=self._owner,
             device_id=self._device_id,
             now_ms=now,
+            pending_answers=pending_answers,
         )
+        missing_devices = {
+            ServiceGrantOrigin(item.org, item.grantor, item.grant_id)
+            for item in rejected if item.reason == DEVICE_UNKNOWN
+        }
+        pending = {}
+        for stored in scan.grants:
+            origin = ServiceGrantOrigin(stored.org, stored.grantor, stored.grant.grant_id)
+            service = stored.grant.service
+            if origin in missing_devices and service is not None and (stored.grantor, service.device_id) in pending_devices:
+                pending[origin] = stored
         ended = tuple(
-            (stored.grant.grant_id, REVOKED if stored.grant.revoked_at_ms is not None else EXPIRED)
+            (
+                ServiceGrantOrigin(stored.org, stored.grantor, stored.grant.grant_id),
+                REVOKED if stored.grant.revoked_at_ms is not None else EXPIRED,
+            )
             for stored in scan.grants
             if stored.grant.revoked_at_ms is not None
             or (stored.grant.expires_at_ms is not None and stored.grant.expires_at_ms <= now)
@@ -407,8 +446,11 @@ class GrantConsumer:
             else:
                 wanted = (*wanted, *(pair for pair in base.wanted if pair[0].grantor in scan.limited))
                 rejected = (*rejected, *(item for item in base.rejected if item.grantor in scan.limited))
+                pending.update({origin: stored for origin, stored in base.pending.items() if origin.grantor in scan.limited})
                 unknown = frozenset(grantor for grantor in scan.limited if grantor in base.unknown)
-        answer = _OrgAnswer(fingerprint, tuple(wanted), tuple(rejected), _earliest(wanted), unknown, ended)
+        answer = _OrgAnswer(
+            fingerprint, wanted, rejected, _earliest(wanted, pending.values()), unknown, ended, pending=pending,
+        )
         return answer, scan.limited
 
     def _note_grantor_limits(self, org: str, limited: dict[str, str]) -> None:
@@ -420,10 +462,15 @@ class GrantConsumer:
         self._grantor_limits.update({(org, grantor): reason for grantor, reason in limited.items()})
 
     def _pass_keys(
-        self, items: tuple[DerivedGrant, ...], settled: bool, unknown: Collection[tuple[str, str]] = ()
+        self,
+        items: tuple[DerivedGrant, ...],
+        settled: bool,
+        unknown: Collection[tuple[str, str]],
+        pending_devices: Collection[ServiceGrantOrigin],
     ) -> _KeyPass:
         keys = _KeyPass()
-        openable: dict[tuple[str, str], DerivedGrant] = {}
+        pending = self._ledger.recover_publications(self._home)
+        openable: dict[ServiceGrantOrigin, DerivedGrant] = {}
         for item in items:
             if not item.has_credential:
                 continue
@@ -433,12 +480,25 @@ class GrantConsumer:
                 recipient_device_id=self._device_id,
                 now_ms=self._now(),
             ):
-                openable[(item.org, item.grant_id)] = item
+                openable[item.origin] = item
         if settled:
+            finished = []
             for key, row in tuple(self._ledger.rows.items()):
-                if key not in openable and (row.org, row.grantor) not in unknown and self._withdraw(key):
-                    keys.withdrawn.append((row.org, row.grant_id, row.grantor))
+                if key in openable or key in pending or key in pending_devices or (row.org, row.grantor) in unknown:
+                    continue
+                if withdraw_entry(row, self._home) != "retry":
+                    self._ledger.release(key)
+                    finished.append(row)
+            if finished and self._ledger.save():
+                keys.withdrawn.extend(row.key for row in finished)
+            else:
+                for row in finished:
+                    self._ledger.claim(row)
         for key, item in openable.items():
+            if key in pending:
+                keys.rejected.append(Rejection(item.org, item.grant_id, item.grantor, KEY_UNAVAILABLE))
+                keys.states[key] = (KEY_UNAVAILABLE_STATE, None)
+                continue
             outcome = sync_entry(item, self._ledger, self._opener(), self._home)
             if outcome.rejection is not None:
                 keys.rejected.append(outcome.rejection)
@@ -449,13 +509,6 @@ class GrantConsumer:
             else:
                 keys.states[key] = (KEY_UNAVAILABLE_STATE, None)
         return keys
-
-    def _withdraw(self, key: tuple[str, str]) -> bool:
-        row = self._ledger.release(key)
-        if row is None:
-            return False
-        withdraw_entry(row, self._home)
-        return True
 
     def _opener(self) -> Callable[[Any], bytes]:
         if self._open_credential is not None:
@@ -494,38 +547,22 @@ class GrantConsumer:
     def entries(self) -> tuple[DerivedEntry, ...]:
         return self._snapshot.entries()
 
+    def catalog_entries(
+        self,
+    ) -> tuple[
+        tuple[DerivedEntry, ...], frozenset[ServiceGrantOrigin], frozenset[tuple[str, str]], frozenset[str],
+    ]:
+        snapshot = self._snapshot
+        return snapshot.entries(), snapshot.pending_origins, snapshot.unknown_grantors, snapshot.unknown_orgs
+
     def devices(self) -> tuple[ProtectedDevice, ...]:
         return self._snapshot.devices
 
-    def grant_status(self) -> dict[tuple[str, str], GrantStatus]:
-        """Read the effective grants' derived entries without refreshing anything."""
+    def grant_origins(self) -> tuple[ServiceGrantOrigin, ...]:
+        """Read the effective grants' origins without refreshing anything."""
 
         with self._lock:
-            return {
-                (grant.org, grant.grant_id): GrantStatus(
-                    grant.org, grant.grant_id, grant.grantor, grant.name
-                )
-                for grant in self._snapshot.grants
-            }
-
-    def remembers(self, name: str) -> bool:
-        return name in self._ledger.connections
-
-    def connected(self, name: str) -> None:
-        with self._lock:
-            self._ledger.connections.add(name)
-            self._ledger.save()
-
-    def forget(self, name: str) -> None:
-        with self._lock:
-            self._ledger.connections.discard(name)
-            self._ledger.save()
-
-    def retain(self, names: Collection[str]) -> None:
-        with self._lock:
-            if set(names) != self._ledger.connections:
-                self._ledger.connections = set(names)
-                self._ledger.save()
+            return tuple(grant.origin for grant in self._snapshot.grants)
 
     def owns_entry(self, entry_id: str) -> bool:
         """Whether the ledger still claims this entry for some grant."""
@@ -533,9 +570,13 @@ class GrantConsumer:
         with self._lock:
             return any(row.entry_id == entry_id for row in self._ledger.rows.values())
 
-    def unresolved(self, names: tuple[str, ...]) -> None:
+    def unresolved(self, origins: tuple[ServiceGrantOrigin, ...]) -> None:
         with self._lock:
-            self._unresolved = self._unresolved + tuple(names)
+            current = set(origins).intersection(grant.origin for grant in self._snapshot.grants)
+            new_origins = current - self._name_conflicts
+            self._name_conflicts = current
+            for origin in sorted(new_origins):
+                self._emit("warn", REJECTED_EVENT, **origin.to_json(), reason=NAME_CONFLICT)
 
     def contested(self, device_ids: tuple[str, ...]) -> None:
         with self._lock:
@@ -549,11 +590,14 @@ def _order(rejection: Rejection) -> tuple[str, str, str, str]:
     return (rejection.org, rejection.grant_id, rejection.grantor, rejection.reason)
 
 
-def _earliest(wanted: Collection[tuple[DerivedGrant, ProtectedDevice]]) -> int | None:
-    expiries = [
-        grant.stored.grant.expires_at_ms for grant, _device in wanted if grant.stored.grant.expires_at_ms is not None
-    ]
-    return min(expiries) if expiries else None
+def _earliest(
+    wanted: Collection[tuple[DerivedGrant, ProtectedDevice]], pending: Collection[StoredServiceGrant],
+) -> int | None:
+    grants = (*(item.stored for item, _device in wanted), *pending)
+    return min(
+        (stored.grant.expires_at_ms for stored in grants if stored.grant.expires_at_ms is not None),
+        default=None,
+    )
 
 
 def _fingerprint(fs: OrgFs, org: str) -> tuple[object, ...]:

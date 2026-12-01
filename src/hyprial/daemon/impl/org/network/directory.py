@@ -215,7 +215,8 @@ class OrgFsDirectoryStore(ServiceGrantDocuments):
                         )
                         continue
                     quarantined = self._invalid_device_diagnostic(
-                        space_id, path, version=version
+                        space_id, path, version=version,
+                        content_arrived=entry.content_state == "arrived",
                     )
                     if quarantined is not None:
                         problem = {"org": org, **quarantined}
@@ -648,6 +649,7 @@ class OrgFsDirectoryStore(ServiceGrantDocuments):
         version: str = "",
         text: str | None = None,
         error: Exception | None = None,
+        content_arrived: bool = False,
     ) -> dict[str, object] | None:
         fingerprint = self._device_fingerprint(
             version=version, text=text, error=error
@@ -658,7 +660,12 @@ class OrgFsDirectoryStore(ServiceGrantDocuments):
         now = time.monotonic()
         with self._invalid_device_lock:
             state = self._invalid_device_quiet.get(key)
-            if state is None or state[0] != fingerprint or now >= state[1]:
+            if state is None or state[0] != fingerprint:
+                return None
+            if content_arrived and state[4]["reason"] == ORGFS_CONTENT_PENDING:
+                del self._invalid_device_quiet[key]
+                return None
+            if now >= state[1]:
                 return None
             self._invalid_device_quiet[key] = (
                 state[0], state[1], state[2], state[3] + 1, state[4]

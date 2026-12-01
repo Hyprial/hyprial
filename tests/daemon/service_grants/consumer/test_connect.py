@@ -268,7 +268,7 @@ def test_the_cli_shows_where_a_granted_key_is_and_how_to_bind_it(world: dict[str
         org=ORG, port=PORT, device="bob/device-b", name="magpie",
         credential={"entryId": "gateway", "fieldName": "API_KEY"},
     )
-    entry_id = entry_id_for_grant(made["grant"]["grantId"])
+    entry_id = entry_id_for_grant(ORG, "alice", made["grant"]["grantId"])
     source = consumer(world)
     service = manager(world, source)
     tick(world, source, service)

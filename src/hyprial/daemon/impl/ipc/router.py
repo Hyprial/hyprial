@@ -589,7 +589,12 @@ class _IpcDispatchMixin:
             supervisor = self._forwarding_supervisor
             if supervisor is None:
                 raise ForwardingSidecarError("forwarding sidecar is not configured")
-            applied = supervisor.expose(exposure, admission=ADMISSION_KEYS, keys=())
+            if existing is None:
+                applied = supervisor.expose(exposure, admission=ADMISSION_KEYS, keys=())
+            else:
+                applied = supervisor.ensure_exposure(exposure)
+                if applied is None:
+                    return {"exposure": existing}
             try:
                 self._exposure_store.set(applied)
             except Exception:

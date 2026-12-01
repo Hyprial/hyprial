@@ -112,6 +112,7 @@ from hyprial.daemon.impl.forwarding.store import ExposureStore
 from hyprial.daemon.impl.org.network.binding import resolve_org_directory_space
 from hyprial.daemon.impl.org.network.create.sub_org import effective_tailnet_id
 from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from hyprial.daemon.impl.org.network.state import read_left_orgs
 from hyprial.daemon.impl.orgfs.api import OrgFs
 from hyprial.daemon.impl.service_grants import (
     ServiceGrantService,
@@ -632,12 +633,9 @@ class ServiceAdmissionEnforcer:
         def could_not_read(org: str, step: str) -> None:
             unreadable.add((org, step))
 
-        return own_grants(
-            inputs.store,
-            orgs(inputs.store, unreadable=could_not_read),
-            owner=inputs.owner,
-            unreadable=could_not_read,
-        )
+        left = set(read_left_orgs(inputs.home))
+        sources = [org for org in orgs(inputs.store, unreadable=could_not_read) if org not in left]
+        return own_grants(inputs.store, sources, owner=inputs.owner, unreadable=could_not_read)
 
     def _tailnet_ids(
         self,

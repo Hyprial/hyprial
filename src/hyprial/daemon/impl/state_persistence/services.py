@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from uuid import uuid4
 
-from hyprial.daemon.impl.desired_state import ServiceRegistry
+from hyprial.daemon.impl.desired_state import ServiceGrantOrigin, ServiceRegistry
 from .commands import (
     RecordHarnessRestoreSettlement,
     RemoveServiceConnection,
@@ -31,11 +31,11 @@ class ServiceDesiredPortMixin:
             )
         )
 
-    def set_service_connection(self, name: str, local_port: int):
+    def set_service_connection(
+        self, name: str, local_port: int, grant_origin: ServiceGrantOrigin | None = None,
+    ):
         return self._owner._call(
-            SetServiceConnection(
-                f"state-service-set-{uuid4().hex}", name, local_port
-            )
+            SetServiceConnection(f"state-service-set-{uuid4().hex}", name, local_port, grant_origin)
         )
 
     def remove_service_connection(self, name: str):

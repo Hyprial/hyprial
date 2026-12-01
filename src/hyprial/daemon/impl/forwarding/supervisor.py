@@ -25,13 +25,15 @@ from hyprial.kernel import (
     SupervisionPolicy,
 )
 from hyprial.kernel import ActorSpec, AdmissionResult
-from hyprial.daemon.impl.bootstrap.discovery  import ForwardingEndpoints
+from hyprial.daemon.impl.bootstrap.discovery import ForwardingEndpoints, ForwardingExposureControl
 
+from .authority import ExposureControl
 from .controller import (
     ForwardingControllerAuthority,
     ForwardingSidecarController,
 )
 from .policy import (
+    ADMISSION_KEYS,
     ForwardingSidecarError,
 )
 
@@ -406,19 +408,22 @@ class ForwardingSidecarSupervisor:
         with self._lock:
             return self._endpoints
 
+    def _exposure_control(self) -> ForwardingExposureControl:
+        backend = self.endpoints()
+        if backend is None or backend.exposure_control is None:
+            raise ForwardingSidecarError("forwarding sidecar is not running")
+        return backend.exposure_control
+
     def expose(
         self, exposure: Mapping[str, object], *, admission: str, keys: Sequence[str] = ()
     ) -> dict[str, object]:
-        backend = self.endpoints()
-        if backend is None:
-            raise ForwardingSidecarError("forwarding sidecar is not running")
-        return backend.controller.expose(exposure, admission=admission, keys=keys)
+        return self._exposure_control().expose(exposure, admission=admission, keys=keys)
+
+    def ensure_exposure(self, exposure: Mapping[str, object]) -> dict[str, object] | None:
+        return self._exposure_control().ensure_exposure(exposure)
 
     def unexpose(self, port: int) -> None:
-        backend = self.endpoints()
-        if backend is None:
-            raise ForwardingSidecarError("forwarding sidecar is not running")
-        backend.controller.unexpose(port)
+        self._exposure_control().unexpose(port)
 
     def peer_key(self, address: str) -> dict[str, object]:
         backend = self.endpoints()
@@ -775,12 +780,13 @@ class ForwardingSidecarSupervisor:
         controller: Any | None = None
         try:
             controller = self._controller_factory(self._launch_environ(), _exit)
+            exposure_control = ExposureControl(controller)
             self._report_slots(controller)
             for exposure in self._desired_exposures():
                 # A single exposure the sidecar refuses is logged and skipped;
                 # it must not stop peer forwarding from starting.
                 try:
-                    controller.expose(exposure, admission="keys", keys=())
+                    exposure_control.expose(exposure, admission=ADMISSION_KEYS, keys=())
                 except ForwardingSidecarError as error:
                     self._event_log(
                         "error",
@@ -804,7 +810,7 @@ class ForwardingSidecarSupervisor:
             return
         if self._own_io:
             controller = ForwardingControllerAuthority(
-                controller, actor_host=self._actor_host
+                controller, actor_host=self._actor_host, exposure_control=exposure_control,
             )
         backend = ForwardingEndpoints(
             controller,
@@ -813,6 +819,7 @@ class ForwardingSidecarSupervisor:
             slots=self._slots,
             slot_transport=self._slot_transport,
             on_slots_reported=self._on_slots_reported,
+            exposure_control=controller if self._own_io else exposure_control,
         )
         if self._state_owner is not None:
             installed = self._state_owner.call(

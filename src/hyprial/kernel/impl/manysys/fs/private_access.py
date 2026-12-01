@@ -84,6 +84,7 @@ that category to its own typed, sanitized error.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass
 import importlib
@@ -391,9 +392,10 @@ def read_private_file(
 
 
 def write_private_file_atomic(
-    path: Path, data: bytes, *, mode: int = 0o600, exclusive: bool = False
+    path: Path, data: bytes, *, mode: int = 0o600, exclusive: bool = False,
+    before_publish: Callable[[os.stat_result], None] | None = None,
 ) -> os.stat_result:
-    """Write bytes fully and publish atomically, optionally refusing replacement."""
+    """Publish a private file atomically after the optional staging callback returns."""
 
     path = Path(path).absolute()
     secure_private_directory(path.parent, create=True)
@@ -419,6 +421,9 @@ def write_private_file_atomic(
         metadata = os.fstat(descriptor)
         os.close(descriptor)
         descriptor = -1
+        if before_publish is not None:
+            metadata = temporary.lstat()
+            before_publish(metadata)
         if exclusive:
             os.link(temporary, path, follow_symlinks=False)
             temporary.unlink()

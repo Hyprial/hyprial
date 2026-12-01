@@ -73,7 +73,7 @@ def grant_key(world: dict[str, Any], **extra: Any) -> str:
 
 def test_opened_key_is_written_once_and_read_back_through_identity(world: dict[str, Any]) -> None:
     grant_id = grant_key(world)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     source = consumer(world)
 
     source.refresh()
@@ -136,7 +136,7 @@ def test_copied_ciphertext_under_another_grantor_pointing_at_their_device_is_ref
 
 def test_users_own_entry_with_the_same_id_is_never_overwritten_or_deleted(world: dict[str, Any]) -> None:
     grant_id = grant_key(world)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     owned = write_user_provider(world["bob_home"], entry_id, {"KEY": "SYNTHETIC-USER-OWNED"})
     before = owned.read_bytes()
     source = consumer(world)
@@ -160,7 +160,7 @@ def test_content_pending_keeps_the_previous_key_until_the_body_arrives(
     world: dict[str, Any],
 ) -> None:
     grant_id = grant_key(world)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     source = consumer(world)
     source.refresh()
     assert provider_ids(world["bob_home"]) == [entry_id]
@@ -199,7 +199,7 @@ def test_content_pending_keeps_the_previous_key_until_the_body_arrives(
 
 def test_revoked_or_expired_grant_deletes_the_entry_this_slice_wrote(world: dict[str, Any]) -> None:
     grant_id = grant_key(world, expires_at_ms=world["clock"].value + 120_000)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     alice = grantor(world, world["clock"])
     source = consumer(world)
     source.refresh()
@@ -215,7 +215,7 @@ def test_revoked_or_expired_grant_deletes_the_entry_this_slice_wrote(world: dict
         expires_at_ms=world["clock"].value + 120_000,
     )["grant"]["grantId"]
     source.refresh()
-    assert provider_ids(world["bob_home"]) == [entry_id_for_grant(second)]
+    assert provider_ids(world["bob_home"]) == [entry_id_for_grant(ORG, "alice", second)]
     world["clock"].value += 121_000
     source.refresh()
 
@@ -224,7 +224,7 @@ def test_revoked_or_expired_grant_deletes_the_entry_this_slice_wrote(world: dict
 
 def test_clearing_the_credential_deletes_the_key_and_keeps_the_connection(world: dict[str, Any]) -> None:
     grant_id = grant_key(world)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     raw = world["store"].read_service_grant(ORG, "alice", grant_id)
     assert raw is not None
     source = consumer(world)
@@ -244,7 +244,7 @@ def test_a_key_refused_for_a_missing_encryption_key_arrives_once_the_key_exists(
     """Nothing to open with is not a permanent verdict: the next tick after the key appears writes it."""
 
     grant_id = grant_key(world)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     late_key_state = world["tmp"] / "late-key-state"
     source = consumer(world, state_dir=late_key_state)
     source.refresh()
@@ -264,7 +264,7 @@ def test_leaving_the_org_takes_the_key_back(world: dict[str, Any]) -> None:
     """Leaving the org is one of the ways a grant stops applying to this device."""
 
     grant_id = grant_key(world)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     source = consumer(world)
     source.refresh()
     assert provider_ids(world["bob_home"]) == [entry_id]
@@ -279,7 +279,7 @@ def test_leaving_the_org_takes_the_key_back(world: dict[str, Any]) -> None:
 
 def test_the_grantors_device_leaving_the_directory_takes_the_key_back(world: dict[str, Any]) -> None:
     grant_id = grant_key(world)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     source = consumer(world)
     source.refresh()
     assert provider_ids(world["bob_home"]) == [entry_id]
@@ -294,7 +294,7 @@ def test_the_grantors_device_leaving_the_directory_takes_the_key_back(world: dic
 
 def test_entry_edited_by_the_user_is_not_deleted_on_withdrawal(world: dict[str, Any]) -> None:
     grant_id = grant_key(world)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     alice = grantor(world, world["clock"])
     source = consumer(world)
     source.refresh()
@@ -314,7 +314,7 @@ def test_a_key_bound_to_a_model_connection_is_still_owned_and_taken_back(world: 
     """The recipient's own third step rewrites the entry; the Key in it is still the granted one."""
 
     grant_id = grant_key(world)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     alice = grantor(world, world["clock"])
     source = consumer(world)
     source.refresh()
@@ -347,7 +347,7 @@ def test_a_key_bound_to_a_model_connection_is_still_owned_and_taken_back(world: 
 
 def test_restart_does_not_write_again_or_add_a_second_entry(world: dict[str, Any]) -> None:
     grant_id = grant_key(world)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     source = consumer(world)
     source.refresh()
     path = providers_dir(world["bob_home"]) / f"{entry_id}.json"
@@ -389,7 +389,7 @@ def test_unchanged_ticks_never_touch_the_entry(world: dict[str, Any], monkeypatc
 
 def test_missing_entry_is_restored_and_ledger_loss_leaves_entries_alone(world: dict[str, Any]) -> None:
     grant_id = grant_key(world)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     source = consumer(world)
     source.refresh()
     path = providers_dir(world["bob_home"]) / f"{entry_id}.json"
@@ -470,7 +470,7 @@ def test_opener_receives_structured_fields_and_the_path_grantor(world: dict[str,
             "recipient": {"owner": "bob", "deviceId": "device-b"},
         }
     ]
-    assert read_user_provider_value(world["bob_home"], entry_id_for_grant(grant_id), KEY_FIELD) == "SYNTHETIC-OPENED-VALUE"
+    assert read_user_provider_value(world["bob_home"], entry_id_for_grant(ORG, "alice", grant_id), KEY_FIELD) == "SYNTHETIC-OPENED-VALUE"
 
 
 def test_a_device_without_an_encryption_key_gets_the_connection_and_no_key(world: dict[str, Any]) -> None:
@@ -511,7 +511,7 @@ def test_a_device_without_a_committed_account_derives_nothing(world: dict[str, A
 @pytest.mark.skipif(os.name == "nt", reason="symlinks need privilege on Windows")
 def test_a_symlink_at_the_entry_path_is_refused_and_left_alone(world: dict[str, Any]) -> None:
     grant_id = grant_key(world)
-    entry_id = entry_id_for_grant(grant_id)
+    entry_id = entry_id_for_grant(ORG, "alice", grant_id)
     outside = world["tmp"] / "outside.json"
     outside.write_text('{"KEY": "SYNTHETIC-OUTSIDE"}\n', encoding="utf-8")
     (providers_dir(world["bob_home"]) / f"{entry_id}.json").symlink_to(outside)

@@ -18,6 +18,10 @@ CREATE TABLE IF NOT EXISTS service_connections (
     name TEXT PRIMARY KEY,
     local_port INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS service_connection_origins (
+    name TEXT PRIMARY KEY REFERENCES service_connections(name),
+    grant_origin_json TEXT
+);
 CREATE TABLE IF NOT EXISTS service_registry (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     schema_version INTEGER NOT NULL,
@@ -85,18 +89,47 @@ def _local_entry_port(value: object, label: str) -> int | None:
     return value
 
 
+@dataclass(frozen=True, slots=True, order=True)
+class ServiceGrantOrigin:
+    org: str
+    grantor: str
+    grant_id: str
+
+    @classmethod
+    def from_json(cls, value: object, label: str) -> ServiceGrantOrigin:
+        record = _record(value, label, frozenset({"org", "grantor", "grantId"}))
+        return cls(*(_string(record[key], f"{label}.{key}") for key in ("org", "grantor", "grantId")))
+
+    def to_json(self) -> dict[str, str]:
+        return {"org": self.org, "grantor": self.grantor, "grantId": self.grant_id}
+
+
 @dataclass(frozen=True, slots=True)
 class ServiceConnection:
     name: str
     local_port: int
+    grant_origin: ServiceGrantOrigin | None = None
+    origin_known: bool = False
 
     @classmethod
-    def from_json(cls, value: object, label: str = "service connection") -> "ServiceConnection":
-        record = _record(value, label, frozenset({"name", "localPort"}))
-        return cls(_name(record["name"], f"{label}.name"), _port(record["localPort"], f"{label}.localPort"))
+    def from_json(cls, value: object, label: str = "service connection") -> ServiceConnection:
+        fields = {"name", "localPort"}
+        if isinstance(value, Mapping) and "grantOrigin" in value:
+            fields.add("grantOrigin")
+        record = _record(value, label, frozenset(fields))
+        origin = record.get("grantOrigin")
+        return cls(
+            _name(record["name"], f"{label}.name"),
+            _port(record["localPort"], f"{label}.localPort"),
+            None if origin is None else ServiceGrantOrigin.from_json(origin, f"{label}.grantOrigin"),
+            "grantOrigin" in record,
+        )
 
     def to_json(self) -> dict[str, object]:
-        return {"name": self.name, "localPort": self.local_port}
+        result: dict[str, object] = {"name": self.name, "localPort": self.local_port}
+        if self.origin_known:
+            result["grantOrigin"] = None if self.grant_origin is None else self.grant_origin.to_json()
+        return result
 
 
 @dataclass(frozen=True, slots=True)
@@ -203,6 +236,12 @@ def read_service_state(db: sqlite3.Connection, document: dict[str, Any]) -> None
         for row in db.execute("SELECT name, local_port FROM service_connections ORDER BY name")
     ]
     if connections:
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='service_connection_origins'").fetchone():
+            origins = dict(db.execute("SELECT name, grant_origin_json FROM service_connection_origins"))
+            for connection in connections:
+                if connection["name"] in origins:
+                    raw = origins[connection["name"]]
+                    connection["grantOrigin"] = None if raw is None else json.loads(raw)
         document["serviceConnections"] = connections
     registry = db.execute("SELECT * FROM service_registry WHERE id=1").fetchone()
     if registry is None:
@@ -221,13 +260,19 @@ def read_service_state(db: sqlite3.Connection, document: dict[str, Any]) -> None
 
 
 def delete_service_state(db: sqlite3.Connection) -> None:
-    for table in ("service_connections", "service_registry", "service_registry_entries"):
+    for table in ("service_connection_origins", "service_connections", "service_registry", "service_registry_entries"):
         db.execute(f'DELETE FROM "{table}"')
 
 
 def insert_service_state(db: sqlite3.Connection, document: Mapping[str, Any]) -> None:
     for connection in document.get("serviceConnections", []):
         db.execute("INSERT INTO service_connections(name, local_port) VALUES(?, ?)", (connection["name"], connection["localPort"]))
+        if "grantOrigin" in connection:
+            origin = connection["grantOrigin"]
+            db.execute(
+                "INSERT INTO service_connection_origins(name, grant_origin_json) VALUES(?, ?)",
+                (connection["name"], None if origin is None else json.dumps(origin)),
+            )
     registry = document.get("serviceRegistry")
     if registry is None:
         return

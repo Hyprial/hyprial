@@ -3,6 +3,7 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from .impl.agents.runtime.secrets import update_user_provider_field_if_digest as update_user_provider_field_if_digest
     from .impl.facade.types import ModelConnection as ModelConnection
     from hyprial.identity.impl.provider_auth.helper import DeviceLoginRunner as DeviceLoginRunner
     from hyprial.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority as ProviderAuthAuthority
@@ -375,6 +376,7 @@ _FACADE_EXPORTS = {
     'default_role_grants_document': ('hyprial.identity.impl.org_directory', 'default_role_grants_document'),
     'create_user_provider': ('hyprial.identity.impl.agents.runtime.secrets', 'create_user_provider'),
     'delete_user_provider': ('hyprial.identity.impl.agents.runtime.secrets', 'delete_user_provider'),
+    'update_user_provider_field_if_digest': ('hyprial.identity.impl.agents.runtime.secrets', 'update_user_provider_field_if_digest'),
     'derived_proxy_environment': ('hyprial.identity.impl.agents.home.environment', 'derived_proxy_environment'),
     'desired_generation': ('hyprial.identity.impl.agents.state.worker_state', 'desired_generation'),
     'device_key_path': ('hyprial.identity.impl.device', 'device_key_path'),
@@ -811,6 +813,7 @@ __all__ = [
     'protected_section_for_path',
     'read_device_record', 'read_home_binding', 'read_identity_admission', 'read_identity_credential',
     'read_user_provider_value',
+    'update_user_provider_field_if_digest',
     'read_identity_snapshot', 'read_login_generation', 'read_onboarding_identity', 'read_onboarding_subject',
     'read_machine_binding', 'read_settings_identity', 'read_settings_identity_metadata', 'read_settings_username',
     'read_worker_proxy',

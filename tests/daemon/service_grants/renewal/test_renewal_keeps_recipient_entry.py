@@ -47,7 +47,7 @@ def test_a_renewal_keeps_the_recipients_entry_and_updates_its_key(world: World, 
         expires_at_ms=world.clock[0] + DAY_MS,
         credential={"entryId": "gateway", "fieldName": "API_KEY"},
     )
-    entry_id = entry_id_for_grant(first["grant"]["grantId"])
+    entry_id = entry_id_for_grant(ORG, "alice", first["grant"]["grantId"])
     bob = world.homes["bob"]
     source = world.consumer()
     source.refresh()

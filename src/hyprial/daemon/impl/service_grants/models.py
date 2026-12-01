@@ -328,6 +328,10 @@ class ServiceGrant:
                 raise ValueError("credential must be null or a JSON object")
             if self.recipient == ALL_MEMBERS:
                 raise ValueError("credential is forbidden when recipient is '@members'")
+            if self.revoked_at_ms is not None:
+                raise ValueError("credential is forbidden on a revoked grant")
+            if self.service is None or self.service.name is None:
+                raise ValueError("credential requires a service name")
 
     def as_record(self) -> dict[str, Any]:
         return {

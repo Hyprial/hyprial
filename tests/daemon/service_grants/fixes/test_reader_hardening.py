@@ -11,13 +11,21 @@ of these documents.
 from __future__ import annotations
 
 import json
-from typing import Any
+from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 
 from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.service_grants import ServiceGrantService, load_org_service_grants
+from hyprial.daemon.impl.orgfs.api import OrgFs
+from hyprial.daemon.impl.service_grants import ServiceGrantService, is_grant_effective, load_org_service_grants
+from hyprial.daemon.impl.service_grants import ipc as grant_ipc
+from hyprial.daemon.impl.service_grants import service as grant_service
+from hyprial.daemon.impl.service_grants.models import ServiceGrant
 
+from tests.daemon.org_membership.storage.support import FakeFacade
 from tests.daemon.service_grants.test_service_grants_core import (
     ORG,
     _as,
@@ -65,6 +73,113 @@ def envelope_shape(grant_id: str = BOB_GOOD) -> dict[str, Any]:
         ],
         "payload": {"nonce": "AA==", "ciphertext": "AA=="},
     }
+
+
+class _GrantDocumentFacade(FakeFacade):
+    def _info(self, space_id, entry):
+        info = super()._info(space_id, entry)
+        if entry.kind == "doc":
+            content = self._content[(space_id, entry.node_id)]
+            return replace(info, size=len(content.encode("utf-8")))
+        return info
+
+    def listdir(self, space_id, node):
+        return super().listdir(space_id, self.stat(space_id, node).path)
+
+    def document_authors(self, space_id, node):
+        return (self.stat(space_id, node).modified_by,)
+
+
+@pytest.fixture
+def grant_documents(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    fs = _GrantDocumentFacade(owner="user:bob")
+    space = fs.create_space(ORG)
+    fs.mkdir(space.space_id, "directory/service-grants")
+    store = OrgFsDirectoryStore(cast(OrgFs, fs))
+    events = []
+    now = [100]
+    app = SimpleNamespace(
+        owner="user:bob", hyprial_home=tmp_path,
+        _require_orgfs_runtime=lambda: SimpleNamespace(facade=fs),
+        _log=lambda _level, _component, event, **fields: events.append((event, fields)),
+    )
+    monkeypatch.setattr(grant_ipc, "read_device_record", lambda _home: SimpleNamespace(device_id="device-b"))
+    monkeypatch.setattr(grant_service, "_now_ms", lambda: now[0])
+    return SimpleNamespace(store=store, fs=fs, space=space.space_id, app=app, events=events, now=now)
+
+
+@pytest.fixture(params=["revoked-with-credential", "unnamed-with-credential"])
+def conflicting_grant(request: pytest.FixtureRequest):
+    raw = _record(BOB_BAD, credential=envelope_shape(BOB_BAD))
+    if request.param == "revoked-with-credential":
+        raw["revokedAtMs"] = 20
+        reason = "revoked"
+    else:
+        raw["service"]["name"] = None
+        reason = "name"
+    return raw, reason
+
+
+def test_shared_grant_model_rejects_conflicting_credential_fields(conflicting_grant) -> None:
+    raw, reason = conflicting_grant
+    with pytest.raises(ValueError, match=reason):
+        ServiceGrant.from_record(raw)
+
+
+def test_batch_skips_conflicting_grant_and_keeps_valid_grants(grant_documents, conflicting_grant) -> None:
+    raw, _reason = conflicting_grant
+    named = _record(BOB_GOOD, credential=envelope_shape(BOB_GOOD))
+    nameless = _record("sg.cccccccccccccccccccccccccc")
+    nameless["service"]["name"] = None
+    store = grant_documents.store
+    for record in (raw, named, nameless):
+        store.put_service_grant(ORG, "bob", record["grantId"], record)
+    assert {grant_id for _owner, grant_id, _record_data in store.list_service_grants(ORG)} == {
+        BOB_BAD, BOB_GOOD, nameless["grantId"],
+    }
+    loaded = {item.grant.grant_id: item.grant for item in load_org_service_grants(store, ORG)}
+    assert loaded == {
+        record["grantId"]: ServiceGrant.from_record(record) for record in (named, nameless)
+    }
+    assert all(is_grant_effective(grant, now_ms=100) for grant in loaded.values())
+
+
+def test_owner_revoke_repairs_conflicting_grant_in_place(grant_documents, conflicting_grant) -> None:
+    raw, _reason = conflicting_grant
+    _assert_owner_revoke(grant_documents, raw, tombstone=True)
+
+
+def test_owner_revoke_of_valid_grant_remains_idempotent(grant_documents) -> None:
+    raw = _record(BOB_GOOD, credential=envelope_shape())
+    assert ServiceGrant.from_record(raw).credential is not None
+    _assert_owner_revoke(grant_documents, raw, tombstone=False)
+
+
+def _assert_owner_revoke(world, raw, *, tombstone):
+    grant_id = raw["grantId"]
+    world.store.put_service_grant(ORG, "bob", grant_id, raw)
+    path = f"directory/service-grants/bob/{grant_id}.json"
+    before = world.fs.stat(world.space, path)
+    params = {"org": ORG, "grantId": grant_id}
+    assert grant_ipc.handle_service_grants(world.app, "service.revoke", params) == {
+        "grantId": grant_id, "revoked": True,
+    }
+    after = world.fs.stat(world.space, path)
+    assert (after.node_id, after.doc_id) == (before.node_id, before.doc_id)
+    assert after.version != before.version
+    repaired = world.store.read_service_grant(ORG, "bob", grant_id)
+    assert repaired == {**raw, "credential": None, "revokedAtMs": world.now[0], "updatedAtMs": None}
+    stored = ServiceGrant.from_record(repaired)
+    assert stored.credential is None and stored.revoked_at_ms == world.now[0]
+    assert not is_grant_effective(stored, now_ms=world.now[0])
+    assert [item.grant for item in load_org_service_grants(world.store, ORG)] == [stored]
+    world.now[0] += 1
+    assert grant_ipc.handle_service_grants(world.app, "service.revoke", params) == {
+        "grantId": grant_id, "revoked": False,
+    }
+    assert world.fs.stat(world.space, path).version == after.version
+    assert world.store.read_service_grant(ORG, "bob", grant_id) == repaired
+    assert [fields["tombstone"] for event, fields in world.events if event == "service.grant.revoked"] == [tombstone]
 
 
 def _bob_writes_text(harness: dict[str, Any], grant_id: str, text: str) -> None:

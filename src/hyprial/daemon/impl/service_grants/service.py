@@ -9,9 +9,11 @@
 #   in hyprial.kernel.ipc_errors.
 # - Grant documents fix (2026-11-26): a grant is refused unless
 #   this device has a row under the caller in that org's directory; identifiers
-#   are validated before any secret is read. Revocation never depends on
-#   parsing the old document: an unreadable own document is replaced by a
-#   revoked tombstone that keeps whatever fields still validate.
+#   are validated before any secret is read. A specific recipient must have
+#   both a directory device row and current membership before creation or
+#   renewal. Revocation never depends on parsing the old document: an
+#   unreadable own document is replaced by a revoked tombstone that keeps
+#   whatever fields still validate.
 # - Integration fix (2026-11-27): at most one effective grant exists per
 #   (local device, port, recipient), and a grant that finds it rewrites it in
 #   place: the grantId and grantedAtMs stay, credential, expiry, name,
@@ -62,6 +64,7 @@ from collections.abc import Callable, Mapping, Set as AbstractSet
 from pathlib import Path
 from typing import Any
 
+from hyprial.daemon.impl.desired_state import ServiceGrantOrigin
 from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
 from hyprial.daemon.impl.orgfs.api import OrgFsError
 from hyprial.identity import (
@@ -199,7 +202,7 @@ class ServiceGrantService:
         exposed_ports: Callable[[], AbstractSet[int]],
         now_ms: Callable[[], int] | None = None,
         logger: Callable[..., None] | None = None,
-        status: Callable[[], Mapping[tuple[str, str], Mapping[str, Any]]] | None = None,
+        status: Callable[[], Mapping[ServiceGrantOrigin, Mapping[str, Any]]] | None = None,
     ) -> None:
         self._store = store
         self._home = Path(home)
@@ -213,10 +216,11 @@ class ServiceGrantService:
         self._status = status
 
     def _received_view(
-        self, item: StoredServiceGrant, now: int, statuses: Mapping[tuple[str, str], Mapping[str, Any]]
+        self, item: StoredServiceGrant, now: int, statuses: Mapping[ServiceGrantOrigin, Mapping[str, Any]]
     ) -> dict[str, Any]:
-        entry_id = stored_key(self._home, item.org, item.grant.grant_id)
-        status = statuses.get((item.org, item.grant.grant_id), {})
+        origin = ServiceGrantOrigin(item.org, item.grantor, item.grant.grant_id)
+        entry_id = stored_key(self._home, origin)
+        status = statuses.get(origin, {})
         service_name = status.get("serviceName")
         return received_grant_view(
             item,
@@ -314,6 +318,15 @@ class ServiceGrantService:
                 raise DaemonRequestError(
                     ipc_errors.SERVICE_DEVICE_UNAVAILABLE,
                     "recipient device is not registered under that owner in the org directory",
+                )
+            try:
+                recipient_is_member = self._store.is_member(org, recipient.owner)
+            except OrgFsError as error:
+                raise _translate_orgfs_error(error, context="check recipient membership") from None
+            if not recipient_is_member:
+                raise DaemonRequestError(
+                    ipc_errors.SERVICE_NOT_AUTHORIZED,
+                    "recipient owner is not a current member of that org",
                 )
             if cred_ref is not None:
                 if (

@@ -27,10 +27,9 @@
 #   access snapshot is the derived devices even when there are none: an
 #   empty one still lets a reconciliation withdraw the connections whose
 #   grants are gone, where "no protected record" alone would stop earlier.
-# - A connection is "derived" when the source remembers its name. When its
-#   entry is gone, or its name now belongs to a hand-placed entry, the
-#   manager withdraws it through the ordinary disconnect path instead of
-#   leaving the failed row a vanished hand-placed entry gets.
+# - Catalog assignment carries the grant's immutable origin. The manager
+#   restores a derived connection from that origin even if its catalog alias
+#   changes, using the saved mapping name and port.
 # - No event name is added to the frozen service.connect.* set: a failing
 #   source is diagnosed by the source itself, and service-connect only makes
 #   sure one failure does not stop reconciliation.
@@ -54,6 +53,8 @@ from collections.abc import Collection, Mapping
 from pathlib import Path
 from typing import Protocol
 
+from hyprial.daemon.impl.desired_state import ServiceGrantOrigin
+
 from .models import AccessSnapshot, CatalogEntry, ProtectedDevice, RegistrySnapshot
 
 
@@ -69,29 +70,23 @@ class DerivedSource(Protocol):
     def refresh(self) -> None:
         """Re-derive after the directory changed; bounded, and never raises."""
 
-    def entries(self) -> tuple[DerivedEntry, ...]:
-        """The catalog entries this source currently contributes."""
+    def catalog_entries(
+        self,
+    ) -> tuple[
+        tuple[DerivedEntry, ...], frozenset[ServiceGrantOrigin], frozenset[tuple[str, str]], frozenset[str],
+    ]:
+        """Read entries, pending origins, unknown grantor pairs, and unknown orgs from one snapshot."""
+        ...
 
     def devices(self) -> tuple[ProtectedDevice, ...]:
         """The protected devices this source currently contributes."""
 
-    def grant_status(self) -> dict[tuple[str, str], object]:
-        """Current grant-derived entries, read without refreshing."""
+    def grant_origins(self) -> Collection[ServiceGrantOrigin]:
+        """Current grant-derived origins, read without refreshing."""
+        ...
 
-    def connected(self, name: str) -> None:
-        """A connection now maps the derived entry called ``name``."""
-
-    def forget(self, name: str) -> None:
-        """The connection called ``name`` is gone; stop remembering it."""
-
-    def retain(self, names: Collection[str]) -> None:
-        """Keep remembering only these connections; every other one is gone."""
-
-    def remembers(self, name: str) -> bool:
-        """Whether ``name`` is a connection this source derived, now or earlier."""
-
-    def unresolved(self, names: tuple[str, ...]) -> None:
-        """Derived entries that could not be merged because both names are taken."""
+    def unresolved(self, origins: tuple[ServiceGrantOrigin, ...]) -> None:
+        """Report all grant origins whose names are both taken in this allocation."""
 
     def contested(self, device_ids: tuple[str, ...]) -> None:
         """Device ids on which a hand-placed record disagrees with this source, now."""
@@ -104,6 +99,7 @@ class DerivedEntry:
     name: str
     alternative: str
     entry: CatalogEntry
+    origin: ServiceGrantOrigin
 
 
 def alternative_name(name: str, grantor: str) -> str:
@@ -125,59 +121,40 @@ def alternative_name(name: str, grantor: str) -> str:
 
 def grant_statuses(
     source: DerivedSource | None,
-    derived_names: Collection[str],
-    bindings: Mapping[str, object],
-) -> dict[tuple[str, str], dict[str, object]]:
-    """Current final names and live bindings, without deriving or refreshing."""
+    catalog_origins: Mapping[str, ServiceGrantOrigin],
+    binding_origins: Collection[ServiceGrantOrigin | None],
+) -> dict[ServiceGrantOrigin, dict[str, object]]:
+    """Join current catalog names and live bindings by their full grant origin."""
 
     if source is None:
         return {}
+    names = {origin: name for name, origin in catalog_origins.items()}
     statuses = {}
-    for key, status in source.grant_status().items():
-        name = next(
-            (
-                candidate
-                for candidate in (status.name, alternative_name(status.name, status.grantor))
-                if candidate in derived_names
-            ),
-            None,
-        )
-        statuses[key] = {"serviceName": name, "connected": name in bindings}
+    for origin in source.grant_origins():
+        name = names.get(origin)
+        statuses[origin] = {"serviceName": name, "connected": name is not None and origin in binding_origins}
     return statuses
 
 
-def merge_entries(
-    snapshot: RegistrySnapshot, source: DerivedSource
-) -> tuple[RegistrySnapshot, frozenset[str]]:
-    """Add the derived entries to a loaded catalog under the fixed precedence.
-
-    Returns the merged catalog and the final names under which the derived
-    entries were merged. ``conflicts`` keeps its meaning (OrgFS document over
-    a shipped declaration) and is passed through untouched: a renamed derived
-    entry is not such a conflict.
-    """
+def merge_entries(snapshot: RegistrySnapshot, source: DerivedSource) -> RegistrySnapshot:
+    """Add derived entries and their origins under the fixed catalog precedence."""
 
     entries = {entry.name: entry for entry in snapshot.entries}
-    unresolved: list[str] = []
-    merged: set[str] = set()
-    for item in source.entries():
+    unresolved: list[ServiceGrantOrigin] = []
+    origins: dict[str, ServiceGrantOrigin] = {}
+    derived, pending_origins, unknown_grantors, unknown_orgs = source.catalog_entries()
+    for item in derived:
         name = next((value for value in (item.name, item.alternative) if value not in entries), None)
         if name is None:
-            unresolved.append(item.name)
+            unresolved.append(item.origin)
             continue
         entries[name] = dataclasses.replace(item.entry, name=name)
-        merged.add(name)
-    if unresolved:
-        source.unresolved(tuple(unresolved))
-    return RegistrySnapshot(
-        tuple(entries[key] for key in sorted(entries)),
-        snapshot.source,
-        snapshot.space_id,
-        snapshot.owner,
-        snapshot.error,
-        snapshot.cache,
-        snapshot.conflicts,
-    ), frozenset(merged)
+        origins[name] = item.origin
+    source.unresolved(tuple(unresolved))
+    return dataclasses.replace(
+        snapshot, entries=tuple(entries[key] for key in sorted(entries)), grant_origins=origins,
+        pending_grant_origins=pending_origins, unknown_grantors=unknown_grantors, unknown_orgs=unknown_orgs,
+    )
 
 
 def _shape(device: ProtectedDevice) -> tuple[object, ...]:
@@ -236,14 +213,18 @@ def derived_access(source: DerivedSource | None, path: Path) -> AccessSnapshot |
     return AccessSnapshot(None, source.devices())
 
 
-def is_withdrawn(
-    source: DerivedSource | None, names: Collection[str], name: str, entry: CatalogEntry | None
-) -> bool:
-    """Whether ``name`` is a derived connection whose entry the source no longer provides."""
+def entry_for_origin(
+    catalog: RegistrySnapshot, name: str, origin: ServiceGrantOrigin | None,
+) -> CatalogEntry | None:
+    """Resolve the saved authority, keeping the mapping name if its catalog alias changed."""
 
-    if source is None or not source.remembers(name):
-        return False
-    return entry is None or name not in names
+    if catalog.grant_origins.get(name) == origin:
+        return catalog.find(name)
+    if origin is not None:
+        alias = next((alias for alias, value in catalog.grant_origins.items() if value == origin), None)
+        if alias is not None:
+            return dataclasses.replace(catalog.entry(alias), name=name)
+    return None
 
 
 def refresh_quietly(source: DerivedSource | None) -> None:
@@ -262,7 +243,7 @@ __all__ = [
     "DerivedSource",
     "alternative_name",
     "derived_access",
-    "is_withdrawn",
+    "entry_for_origin",
     "merge_entries",
     "record_absent",
     "refresh_quietly",

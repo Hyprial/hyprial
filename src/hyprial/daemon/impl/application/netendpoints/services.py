@@ -1,15 +1,13 @@
 # Decision notes (service grant recipient side, 2026-11-26):
 # - The worker also starts for a home that has neither a protected record nor
-#   persisted connections when any org holds an effective grant addressed to
-#   this device. Service grants are then its second source (derived_source):
-#   entries and devices derived from the directory, never persisted here.
-# - That startup question is answered only by an OrgFS runtime the daemon has
-#   already built. The startup path has one by now (the delivery plane binds
-#   it in the step before this one), so asking costs a bounded read there and
-#   nothing is built for a home without a grant; has_effective_grant itself
-#   gives up after a short budget and answers "no" on any failure. A wrong
-#   "no" only delays the worker to the first service request, which starts it
-#   regardless.
+#   persisted connections when the local Key ledger has ownership rows, or any
+#   org holds an effective grant addressed to this device. The worker's grant
+#   consumer handles expiry and retries through its normal cadence.
+# - That startup question uses only an OrgFS runtime the daemon already has.
+#   The grant consumer reads the device identity and ownership metadata once.
+#   On a hit, the manager takes that same consumer so a second read cannot
+#   discard the identity or ledger rows. With no ownership rows the existing
+#   grant check reads the directory within a short budget.
 # - A home with a record or with connections takes exactly the path it took
 #   before the question is ever asked.
 # - Integration fix (2026-11-27): a grant-only recipient whose first grant
@@ -151,15 +149,17 @@ class _ServiceConnectOpsMixin:
             state = self._service_state()
             access_path = self._service_access_path()
             runtime = None
+            grant_source = None
             if not force:
                 snapshot = state.load()
                 if not snapshot.service_connections and not _access_record_present(
                     access_path
                 ):
                     runtime = self._orgfs_runtime
-                    if not self._held_grant(runtime):
+                    grant_source = self._held_grant(runtime)
+                    if grant_source is None:
                         return
-            self._build_service_manager(state, access_path, runtime)
+            self._build_service_manager(state, access_path, runtime, grant_source=grant_source)
 
     def _start_service_admission(self) -> bool:
         """Install admission after forwarding and OrgFS startup are complete."""
@@ -254,7 +254,9 @@ class _ServiceConnectOpsMixin:
     def _service_access_path(self) -> Path:
         return self.hyprial_home / "state" / "tailcat" / "service-access.json"
 
-    def _build_service_manager(self, state, access_path: Path, runtime) -> None:
+    def _build_service_manager(
+        self, state, access_path: Path, runtime, *, grant_source: GrantConsumer | None,
+    ) -> None:
         """Build and keep the manager; the caller holds the manager lock."""
 
         scheduler = _ServiceScheduler()
@@ -268,7 +270,7 @@ class _ServiceConnectOpsMixin:
                 scheduler=scheduler,
                 service_discovery=self._service_discovery,
                 actor_host=self._agent_session_domains.actor_hosts.host_for("service-connect"),
-                derived_source=self._grant_source(),
+                derived_source=grant_source if grant_source is not None else self._grant_source(),
             )
         except BaseException:
             scheduler.shutdown(5.0)
@@ -308,7 +310,8 @@ class _ServiceConnectOpsMixin:
 
     def _grant_recheck_run(self, runtime) -> None:
         try:
-            if not self._held_grant(runtime):
+            grant_source = self._held_grant(runtime)
+            if grant_source is None:
                 return
             with self._service_manager_lock:
                 if self._grant_recheck_stopped or self._service_manager is not None:
@@ -316,7 +319,7 @@ class _ServiceConnectOpsMixin:
                 if self._orgfs_runtime is not runtime:
                     return
                 self._build_service_manager(
-                    self._service_state(), self._service_access_path(), runtime
+                    self._service_state(), self._service_access_path(), runtime, grant_source=grant_source
                 )
         except Exception as error:
             self._grant_recheck_failed(error)
@@ -338,27 +341,35 @@ class _ServiceConnectOpsMixin:
         thread.join(max(0.0, timeout))
         return not thread.is_alive()
 
-    def _held_grant(self, runtime) -> bool:
-        """The startup answer to "is this device a grant-only recipient?"."""
+    def _held_grant(self, runtime) -> GrantConsumer | None:
+        """Prepare the consumer when a held grant or Key ownership warrants starting it."""
 
-        return runtime is not None and has_effective_grant(
+        if runtime is None:
+            return None
+        device_id = device_id_of(self.hyprial_home)
+        if not device_id:
+            return None
+        source = self._grant_source(runtime, device_id=device_id)
+        if source.has_key_ownership or has_effective_grant(
             orgfs=runtime.facade,
             home=self.hyprial_home,
             owner=self.owner,
-            device_id=device_id_of(self.hyprial_home),
+            device_id=device_id,
             logger=self._log,
             invalid_devices=invalid_device_diagnostics(self),
-        )
+        ):
+            return source
+        return None
 
-    def _grant_source(self) -> GrantConsumer:
+    def _grant_source(self, runtime=None, *, device_id: str | None = None) -> GrantConsumer:
         """The grants addressed to this device, as service-connect's second source."""
 
         return GrantConsumer(
-            orgfs=self._require_orgfs_runtime().facade,
+            orgfs=(runtime or self._require_orgfs_runtime()).facade,
             home=self.hyprial_home,
             state_dir=self.state_dir,
             owner=self.owner,
-            device_id=device_id_of(self.hyprial_home),
+            device_id=device_id if device_id is not None else device_id_of(self.hyprial_home),
             logger=self._log,
             invalid_devices=invalid_device_diagnostics(self),
         )

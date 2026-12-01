@@ -32,10 +32,11 @@
 from __future__ import annotations
 
 import dataclasses
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from hyprial.daemon.impl.desired_state import ServiceGrantOrigin
 from hyprial.daemon.impl.service_connect.models import (
     CatalogEntry,
     ProtectedDevice,
@@ -91,6 +92,10 @@ class DerivedGrant:
     grantor: str
     entry: CatalogEntry
     stored: StoredServiceGrant = dataclasses.field(repr=False, compare=False)
+
+    @property
+    def origin(self) -> ServiceGrantOrigin:
+        return ServiceGrantOrigin(self.org, self.grantor, self.grant_id)
 
     @property
     def name(self) -> str:
@@ -193,8 +198,9 @@ def derive_org(
     owner: str,
     device_id: str,
     now_ms: int,
+    pending_answers: Mapping[tuple[str, str], tuple[DerivedGrant, ProtectedDevice]] | None = None,
 ) -> tuple[tuple[tuple[DerivedGrant, ProtectedDevice], ...], tuple[Rejection, ...]]:
-    """Derive the entries and devices one org offers this device, and what it rejects."""
+    """Derive one org's entries, reusing a pending device's answer for an unchanged grant."""
 
     rows_by_owner = {
         (owner_of, row.device_id): row
@@ -208,7 +214,13 @@ def derive_org(
     ):
         service = stored.grant.service
         assert service is not None
-        outcome = _derive_one(stored, rows_by_owner.get((stored.grantor, service.device_id)))
+        row = rows_by_owner.get((stored.grantor, service.device_id))
+        if row is None and pending_answers:
+            previous = pending_answers.get((stored.grantor, stored.grant.grant_id))
+            if previous is not None and previous[0].stored == stored:
+                wanted.append(previous)
+                continue
+        outcome = _derive_one(stored, row)
         if isinstance(outcome, Rejection):
             rejected.append(outcome)
         else:

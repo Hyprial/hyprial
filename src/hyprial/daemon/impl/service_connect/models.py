@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Mapping
 from urllib.parse import urlsplit
 
+from hyprial.daemon.impl.desired_state import ServiceGrantOrigin
 from hyprial.kernel import ipc_errors
 
 
@@ -343,6 +344,17 @@ class RegistrySnapshot:
     #: see ``_merge_with_discovery``); this field is the observable signal
     #: that a shadowing happened, so nobody has to diff values to infer it.
     conflicts: tuple[str, ...] = ()
+    grant_origins: Mapping[str, ServiceGrantOrigin] = field(default_factory=dict)
+    pending_grant_origins: frozenset[ServiceGrantOrigin] = frozenset()
+    unknown_grantors: frozenset[tuple[str, str]] = frozenset()
+    unknown_orgs: frozenset[str] = frozenset()
+
+    def grant_origin_pending(self, origin: ServiceGrantOrigin | None) -> bool:
+        return origin is not None and (
+            origin in self.pending_grant_origins
+            or (origin.org, origin.grantor) in self.unknown_grantors
+            or origin.org in self.unknown_orgs
+        )
 
     def find(self, name: str) -> CatalogEntry | None:
         return next((entry for entry in self.entries if entry.name == name), None)

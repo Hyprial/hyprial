@@ -17,7 +17,7 @@ from hyprial.kernel import (
     ipc_errors,
 )
 
-from .policy import ForwardingSidecarError, membership_wait_seconds
+from .policy import ADMISSION_KEYS, ForwardingSidecarError, membership_wait_seconds
 from .services import (
     ServiceControlError,
     _MapServiceSidecar,
@@ -54,6 +54,7 @@ class _ExposeSidecar:
     exposure: Mapping[str, object]
     admission: str
     keys: tuple[str, ...] = ()
+    preserve_admission: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,6 +97,44 @@ class _SidecarReply:
         self.leg = "sidecar-queue"
 
 
+class ExposureControl:
+    """Confirmed exposure configurations for one incarnation of the sidecar."""
+
+    def __init__(self, controller: Any) -> None:
+        self._controller = controller
+        self._lock = threading.Lock()
+        self._applied: dict[int, dict[str, object]] = {}
+
+    def _apply(
+        self, exposure: Mapping[str, object], *, admission: str, keys: Sequence[str],
+    ) -> dict[str, object]:
+        applied = self._controller.expose(exposure, admission=admission, keys=keys)
+        port = applied["port"]
+        assert isinstance(port, int)
+        self._applied[port] = dict(applied)
+        return applied
+
+    def expose(
+        self, exposure: Mapping[str, object], *, admission: str, keys: Sequence[str] = (),
+    ) -> dict[str, object]:
+        with self._lock:
+            return self._apply(exposure, admission=admission, keys=keys)
+
+    def ensure_exposure(self, exposure: Mapping[str, object]) -> dict[str, object] | None:
+        """Install with empty admission only if this configuration needs to be applied."""
+
+        port = exposure.get("port")
+        with self._lock:
+            if isinstance(port, int) and self._applied.get(port) == exposure:
+                return None
+            return self._apply(exposure, admission=ADMISSION_KEYS, keys=())
+
+    def unexpose(self, port: int) -> None:
+        with self._lock:
+            self._controller.unexpose(port)
+            self._applied.pop(port, None)
+
+
 class ForwardingControllerAuthority:
     """Typed, bounded native wire owner for one forwarding sidecar process."""
 
@@ -106,12 +145,14 @@ class ForwardingControllerAuthority:
         capacity: int = 16,
         timeout: float = 12.0,
         actor_host=None,
+        exposure_control: ExposureControl | None = None,
     ):
         if capacity < 1 or timeout <= 0:
             raise ValueError("forwarding authority capacity and timeout must be positive")
         if actor_host is None:
             raise ValueError("forwarding controller authority requires an actor host")
         self._controller = controller
+        self._exposure_control = exposure_control or ExposureControl(controller)
         self._capacity = capacity
         self._guard = threading.Lock()
         self._pending: dict[str, _SidecarReply] = {}
@@ -234,12 +275,14 @@ class ForwardingControllerAuthority:
                 )
             elif isinstance(command, _UnmapSidecarPeer):
                 value = self._controller.unmap_peer(command.peer)
+            elif isinstance(command, _ExposeSidecar) and command.preserve_admission:
+                value = self._exposure_control.ensure_exposure(command.exposure)
             elif isinstance(command, _ExposeSidecar):
-                value = self._controller.expose(
+                value = self._exposure_control.expose(
                     command.exposure, admission=command.admission, keys=command.keys
                 )
             elif isinstance(command, _UnexposeSidecar):
-                value = self._controller.unexpose(command.port)
+                value = self._exposure_control.unexpose(command.port)
             elif isinstance(command, _PeerKeySidecar):
                 value = self._controller.peer_key(command.address)
             elif isinstance(command, _MembershipSidecar):
@@ -315,6 +358,13 @@ class ForwardingControllerAuthority:
             _ExposeSidecar(uuid.uuid4().hex, dict(exposure), admission, tuple(keys))
         )
         assert isinstance(result, dict)
+        return result
+
+    def ensure_exposure(self, exposure: Mapping[str, object]) -> dict[str, object] | None:
+        result = self._call(
+            _ExposeSidecar(uuid.uuid4().hex, dict(exposure), ADMISSION_KEYS, preserve_admission=True)
+        )
+        assert result is None or isinstance(result, dict)
         return result
 
     def unexpose(self, port: int) -> None:

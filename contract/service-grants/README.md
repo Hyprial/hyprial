@@ -24,7 +24,7 @@ a reader refuses anything that does not match this contract exactly.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `keyStored` | boolean | The recipient's private ownership ledger names this grant's Key entry and its regular entry file is present. The Key value is not read. |
-| `entryId` | string or null | The owned user-provider entry name when `keyStored` is true; otherwise null. The name is derived from the grant id and is not a secret. |
+| `entryId` | string or null | The non-secret name of the owned user-provider entry when `keyStored` is true, or null otherwise. For a newly stored Key, the daemon derives the name deterministically from the stable organization ID, grantor ID, and full `grantId`. Consumers read the `KEY` field using the returned `entryId`. |
 | `connected` | boolean | A live mapping binding currently exists for this grant's derived service. A saved connection intention or a failed mapping is not connected. |
 | `serviceName` | string or null | The final derived service name after collision renaming. Null when no service entry exists or no running manager can answer from its current snapshot. |
 
@@ -89,10 +89,30 @@ Meaning:
   `grantId`; new `credential`, `expiresAtMs`, `service.name`,
   `service.protocol`, `service.note`; `grantedAtMs` kept; `updatedAtMs` set).
   Otherwise a new `grantId` is minted.
+- **Specific recipient**: creation and in-place renewal require an eligible
+  device row under the recipient owner and that owner's current membership in
+  the org. A device row whose owner is no longer a member is refused with
+  `SERVICE_NOT_AUTHORIZED` before reading a Key, sealing a credential, or
+  writing a grant document.
 - **`@members`**: every member device of this org, as defined by the exposing
   side (see the design's Exposing side section); a recipient treats it as
   addressed to itself. A document with `"@members"` and a non-null
   `credential` is invalid.
+- **Source organization eligibility**: the exposing device counts grants only
+  from organizations where the grantor is a current member. It omits sources
+  explicitly marked `deleted` or recorded as left on this device, even if their
+  grant documents are still readable. Effective grants from other source
+  organizations continue to contribute independently to the same port.
+- **Repeated exposure**: an identical `network.expose` preserves admission when
+  the current forwarding controller has confirmed that exposure. A first
+  installation or a retry after rejected replay starts with an empty key set.
+  Grant changes continue to drive admission recalculation.
+- **Pending device body**: during recipient maintenance, an unchanged and
+  effective grant whose device body is pending keeps its last verified service
+  entry, Key ownership and connection intent. Other devices continue to update
+  in the same round. When the body arrives, the next scan verifies it even at
+  the same document version. Confirmed device deletion and expiry still settle
+  the affected grant through the normal withdrawal path.
 
 ## Protected section `service-grants`
 
@@ -224,9 +244,9 @@ ciphertext, plaintext, or a parser or directory error text. Component is
 | `service.grant.revoked` | info | `org, grantId, grantor, revokedAtMs, tombstone` | grantor |
 | `service.grant.cleaned` | info | `org, grantor, grantIds` | grantor, after a grant or revoke deleted long-dead documents |
 | `service.grant.cleanup_failed` | warn | `org, grantor, grantId, errorCode` (`grantId` null when the grantor's documents could not be listed) | grantor; the grant or revoke itself still succeeded |
-| `service.grant.received` | info | `org, grantId, grantor, entryId` | recipient, key stored or replaced |
+| `service.grant.received` | info | `org, grantId, grantor, entryId` | recipient, when it writes or replaces the Key. Recovering only the ownership ledger emits no receipt. |
 | `service.grant.rejected` | warn | `org, grantId, grantor, reason` | recipient, once per grant and reason |
-| `service.grant.withdrawn` | info | `org, grantId, grantor, reason` | recipient, once when a grant's key entry is removed or the grant stops being offered to service-connect |
+| `service.grant.withdrawn` | info | `org, grantId, grantor, reason` | recipient, once when a grant's Key is withdrawn or it stops being offered to service-connect. A pending Key withdrawal delays the event until cleanup is settled. A missing Key or an owner replacement also settles cleanup. |
 | `service.grant.scan_limited` | warn | `org, phase, reason`, plus `grantor` for a per-grantor limit | recipient; `periodic`: when a limit starts or its reason changes; `startup`: once per check, so up to once every 60 s while service-connect is not running |
 | `service.grant.recheck_failed` | warn | `errorType` | recipient, an activation recheck failed |
 | `service.grant.key_unavailable` | warn | `org, port, grantId, recipient, reason` | exposing side; once per `(org, grantId, reason)` until it changes or recovers |
@@ -261,8 +281,8 @@ daemon was stopped is not.
 | `entry-invalid` | the derived catalog entry fails validation (for example the note) |
 | `name-conflict` | both `<name>` and `<name>-<grantor>` are taken |
 | `credential-unopenable` | the ciphertext is not sealed to this device and this grant |
-| `key-unavailable` | this device has no usable encryption key right now |
-| `entry-exists` | an entry `grant.<id>` exists that this daemon did not write |
+| `key-unavailable` | this device cannot currently store or refresh the granted Key |
+| `entry-exists` | the destination provider entry exists that this daemon did not write |
 | `entry-modified` | the `KEY` value of an entry this daemon wrote was changed by the user |
 
 `service.grant.withdrawn.reason`:
@@ -296,9 +316,10 @@ daemon was stopped is not.
 | `org-devices-unavailable` | sub-org on an inherited tailnet: this org's own device directory cannot be read |
 
 `service.grant.directory_unavailable.step`: `orgs` (the device's orgs cannot be
-listed), `grants` (an org's grant directory cannot be read, including an
-ambiguous directory space), `grants-limited` (this device's own grants in the
-org are over a reader bound, so they count as unreadable), `tailnet` (grants
+listed), `grants` (an org's grant directory or current grantor membership
+cannot be read, including an ambiguous directory space), `grants-limited`
+(this device's own grants in the org are over a reader bound, so they count as
+unreadable), `tailnet` (grants
 read, tailnet binding not resolved), `devices` (a sub-org on an inherited
 tailnet: its own device directory cannot be read). Every step closes the org's
 grants on this device.
@@ -311,7 +332,18 @@ or `unscheduled`.
 
 | Path (under `HYPRIAL_HOME`) | Mode | Content |
 | --- | --- | --- |
-| `secrets/providers/grant.<26 base32>.json` | 0600 | user-provider entry with field `KEY` |
+| `secrets/providers/grant.<52 lowercase base32>.json` | 0600 | user-provider entry with field `KEY` |
 | `state/service-grants/consumer-ledger.json` | 0600 | which entries and connections this daemon derived from which grant, with digests only (never the key) |
 
-The entry name prefix `grant.` and the field name `KEY` are fixed.
+The entry name prefix `grant.` and the field name `KEY` are fixed. For a new
+entry, the suffix is the unpadded lowercase Base32 SHA-256 of the compact JSON
+array `[org, grantor, grantId]` (ASCII-escaped, no whitespace). The inputs are
+the organization ID, the canonical author ID from the document path, and the
+full grant ID, not display names.
+
+When `key-B` has been saved as a separate entry, an existing explicit binding
+continues to use `key-A`, even if the grant is still effective and the ledger
+uniquely identifies its source. Using `key-B` requires an explicit rebind. If
+the service rejects `key-A` after it becomes invalid, an authentication error
+is expected. Creation of `key-B`, deletion or invalidation of `key-A`, and
+in-place rotation under the name `key-A` are separate operations.

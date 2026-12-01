@@ -37,6 +37,8 @@ Decision notes (plan §2.1, §11.1, R13, R15; brief RM1):
   Any other OrgFS failure is ``RecordUnavailable``: the caller answers from
   the delivery queue and says so.  A broken index file only costs
   freshness until the next sweep.
+- The full and light cache entries use the version of the content read.
+  A listed version can differ if the segment changes after enumeration.
 - Entries are kept only when their ``cellId`` names the directory they were
   found in.
 """
@@ -208,13 +210,7 @@ class ConversationDocuments:
         for (space, path), version in segments.items():
             known = self._light.get((space, path))
             if known is None or known[0] != version:
-                entries = self._full_segment(fs, space, path, version)
-                if entries is None:
-                    continue
-                self._light[(space, path)] = (
-                    version,
-                    tuple(dataclasses.replace(entry, body=b"") for entry in entries),
-                )
+                self._full_segment(fs, space, path, version)
         if segments:
             self._cells[cell_id] = set(segments)
         else:
@@ -226,22 +222,29 @@ class ConversationDocuments:
         key = (space, path)
         cached = self._full.get(key)
         if cached is not None and cached[0] == version:
-            self._full.move_to_end(key)
-            return cached[1]
-        self.reads += 1
-        try:
-            content, read_version = fs.read_text(space, path)
-        except OrgFsError as error:
-            if error.code in _ABSENT_CODES:
-                return None
-            raise RecordUnavailable(str(error.code)) from error
-        except Exception as error:  # noqa: BLE001 - any OrgFS failure falls back to the queue
-            raise RecordUnavailable(type(error).__name__) from error
-        entries = tuple(parse_segment(str(content)).values())
-        self._full[key] = (str(read_version), entries)
+            content_version, entries = cached
+        else:
+            self.reads += 1
+            try:
+                content, read_version = fs.read_text(space, path)
+            except OrgFsError as error:
+                if error.code in _ABSENT_CODES:
+                    return None
+                raise RecordUnavailable(str(error.code)) from error
+            except Exception as error:  # noqa: BLE001
+                raise RecordUnavailable(type(error).__name__) from error
+            content_version = str(read_version)
+            entries = tuple(parse_segment(str(content)).values())
+            self._full[key] = (content_version, entries)
         self._full.move_to_end(key)
         while len(self._full) > FULL_CACHE_SEGMENTS:
             self._full.popitem(last=False)
+        known = self._light.get(key)
+        if known is None or known[0] != content_version:
+            self._light[key] = (
+                content_version,
+                tuple(dataclasses.replace(entry, body=b"") for entry in entries),
+            )
         return entries
 
     def _index_markers(self) -> dict[str, tuple[int, int]]:

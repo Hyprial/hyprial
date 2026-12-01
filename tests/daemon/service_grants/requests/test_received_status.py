@@ -9,9 +9,10 @@ from typing import Any, Iterator
 import pytest
 from typer.testing import CliRunner
 
+from hyprial.daemon.impl.desired_state import ServiceGrantOrigin
 from hyprial.daemon.impl.service_grants import ServiceGrantService
 from hyprial.daemon.impl.service_grants.consumer import GrantConsumer
-from hyprial.daemon.impl.service_grants.consumer.keys import entry_path
+from hyprial.daemon.impl.service_grants.consumer.keys import entry_id_for_grant, entry_path
 from hyprial.daemon.impl.service_grants.ipc import build_service
 from hyprial.identity import DeviceRecord, write_device_record
 from hyprial.shell.impl.cli.commands.service import commands, grants as cli_grants
@@ -99,7 +100,7 @@ def test_received_status_reads_stored_key_without_starting_a_manager(world: dict
 
     stored = _received(world)
     assert stored["keyStored"] is True
-    assert stored["entryId"] == "grant." + world["grant"]["grantId"].removeprefix("sg.")
+    assert stored["entryId"] == entry_id_for_grant(ORG, "alice", world["grant"]["grantId"])
     assert stored["connected"] is False
     assert stored["serviceName"] is None
 
@@ -107,7 +108,7 @@ def test_received_status_reads_stored_key_without_starting_a_manager(world: dict
 def test_received_status_stops_claiming_a_missing_key_file(world: dict[str, Any]) -> None:
     source = _consumer(world)
     source.refresh()
-    entry_path(world["bob_home"], "grant." + world["grant"]["grantId"].removeprefix("sg.")).unlink()
+    entry_path(world["bob_home"], entry_id_for_grant(ORG, "alice", world["grant"]["grantId"])).unlink()
 
     row = _received(world)
 
@@ -181,7 +182,9 @@ def test_ipc_status_reads_only_an_existing_manager(tmp_path: Path) -> None:
     assert service._status is None
     assert app._service_manager is None
     app._service_manager = SimpleNamespace(
-        grant_status=lambda: {("group-acme", "sg." + "a" * 26): {"serviceName": "magpie", "connected": True}}
+        grant_status=lambda: {
+            ServiceGrantOrigin(ORG, "alice", "sg." + "a" * 26): {"serviceName": "magpie", "connected": True},
+        }
     )
     with_manager = build_service(app)
     assert with_manager._status is app._service_manager.grant_status

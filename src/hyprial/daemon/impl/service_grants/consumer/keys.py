@@ -1,7 +1,8 @@
 # Decision notes (service grant recipient side, 2026-11-26):
-# - The opened Key becomes one user-provider entry, under a name derived from
-#   the grant id alone. A user entry that already owns that name is never
-#   overwritten.
+# - The opened Key becomes one user-provider entry, named by the full
+#   (org, grantor, grant id) document identity. A user entry that already
+#   owns that name is never overwritten. A ledger row naming a different
+#   destination cannot authorize a write to the derived name.
 # - Recipient side fix (2026-11-27): the first write goes through identity's
 #   create-only entry, which checks and writes under the record's own write
 #   lock. The lstat beforehand only saves opening a credential for nothing;
@@ -9,26 +10,16 @@
 #   never merged over.
 # - Recipient side fix (2026-11-27): each ledger row also records a digest of
 #   the credential ciphertext (never of the plaintext). When the grantor
-#   replaces the ciphertext under the same (org, grant id), the credential is
+#   replaces the ciphertext under the same origin, the credential is
 #   opened again and, while the entry still holds the Key this slice wrote,
-#   its KEY field is replaced through identity's ordinary writer (one atomic
-#   file replace under the record's write lock; a configured entry keeps its
-#   routes). An entry whose Key the user replaced is released and left alone,
-#   as before. A replacement that cannot be opened keeps the entry and the
-#   row as they are, reports the fixed reason, and is tried again next tick,
-#   as a first write that cannot be opened already is. The ownership check
-#   runs right before the write and outside identity's lock; the window
-#   between them is what remains of the race for a replaced credential.
-# - Integration fix (2026-11-27): a renewal or a new Key rewrites the grant in
-#   place, so the replacement above is the ordinary path of a renewal and the
-#   entry keeps its name. Identity's writer replaces every field of a plain
-#   (unconfigured) entry, so the replacement writes the entry's other fields
-#   back beside the new Key: a field the recipient added stays. A configured
-#   entry already keeps its fields in identity's writer.
+#   identity compares the KEY digest and replaces that field under one write
+#   lock. Renewal keeps entry names, other values and their configured routes.
+#   A user-written Key is left alone; a replacement that cannot be opened
+#   keeps the entry and row, reports the reason, and is retried next tick.
 #   A ledger row without the credential digest is not read (no migration:
 #   nothing of this slice has shipped), which fails towards keeping files.
 # - Ownership is proved by a private ledger, not by the name: one row per
-#   (org, grant id) naming the entry id and the digest of the Key value this
+#   origin naming the entry id and the digest of the Key value this
 #   slice wrote into it. The proof is about the Key, not about the file: the
 #   recipient is expected to rewrite the entry (binding it to a model
 #   connection adds route metadata beside the value), and a granted Key must
@@ -36,9 +27,10 @@
 #   claims it for the withdrawn grant AND its KEY field still holds the value
 #   this slice wrote. An entry whose Key the user replaced, or one this slice
 #   never wrote, is left alone.
-# - The ledger is the only thing this slice persists, and it holds no secret:
-#   a digest and identifiers. Losing it means orphaned entries are no longer
-#   claimed, which fails towards keeping a user's file.
+# - The private ledger contains only metadata and digests. A create-only
+#   write stages the file identity in the ledger before publication. Recovery
+#   requires the published file to match that identity and the saved digest.
+#   A same-name file with the same Key alone cannot establish ownership.
 # - A steady tick only stats the entries (one lstat each): nothing is read,
 #   rewritten or opened again while size and mtime are the recorded ones. A
 #   changed stat is settled by reading the Key value once and comparing
@@ -60,6 +52,11 @@
 #   mis-addressed ciphertext always is.
 # - Received status (2026-11-27): a readonly query combines the ledger's
 #   ownership claim with a regular-file lstat; it never reads the Key value.
+# - Rotation records the staged file identity and new digests before the
+#   provider rename. A private receipt written under the provider lock after
+#   publication lets recovery verify the new Key after an owner edits other
+#   fields. With only staging evidence, recovery needs the original file
+#   identity. A successful recovery only repairs the ledger.
 """Write, keep and delete the user-provider entry of a granted Key."""
 
 from __future__ import annotations
@@ -69,23 +66,32 @@ import hashlib
 import json
 import os
 import stat
+from base64 import b32encode
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
+from hyprial.daemon.impl.desired_state import ServiceGrantOrigin
 from hyprial.identity import (
     EncryptionKey,
     IdentityRecordError,
     SecretResolutionError,
-    SecretResolver,
     create_user_provider,
-    delete_user_provider,
     machine_fingerprint,
     read_onboarding_subject,
     read_user_provider_value,
+    update_user_provider_field_if_digest,
 )
-from hyprial.kernel import DaemonRequestError, FileLockBusy, ProcessFileLock, write_private_file_atomic
+from hyprial.kernel import (
+    DaemonRequestError,
+    FileLockBusy,
+    PrivateAccessUnsupported,
+    ProcessFileLock,
+    read_private_file,
+    write_private_file_atomic,
+)
 
 from .derive import KEY_FIELD, DerivedGrant, Rejection
 
@@ -99,10 +105,11 @@ _LOCK_PROBE_SECONDS = 0.25
 _LOCK_POLL_SECONDS = 0.02
 
 
-def entry_id_for_grant(grant_id: str) -> str:
-    """The one entry name a grant id determines: ``grant.<id without its prefix>``."""
+def entry_id_for_grant(org: str, grantor: str, grant_id: str) -> str:
+    """The provider name determined by the grant's three stable document identifiers."""
 
-    return "grant." + grant_id.removeprefix("sg.")
+    encoded = json.dumps((org, grantor, grant_id), separators=(",", ":")).encode("ascii")
+    return "grant." + b32encode(hashlib.sha256(encoded).digest()).decode("ascii").rstrip("=").lower()
 
 
 def entry_path(home: Path, entry_id: str) -> Path:
@@ -129,8 +136,8 @@ class KeyRow:
     mtime_ns: int
 
     @property
-    def key(self) -> tuple[str, str]:
-        return (self.org, self.grant_id)
+    def key(self) -> ServiceGrantOrigin:
+        return ServiceGrantOrigin(self.org, self.grantor, self.grant_id)
 
     def record(self) -> dict[str, Any]:
         return {
@@ -159,12 +166,64 @@ def _row_from_record(value: Any) -> KeyRow | None:
     return KeyRow(*(value[name] for name in _ROW_TEXT + _ROW_INTS))
 
 
+def _publication_path(home: Path, publication_id: str) -> Path:
+    return home / PROVIDERS_DIRNAME / f".service-grant-rotation.{publication_id}.published"
+
+
+@dataclass(frozen=True, slots=True)
+class _PendingPublication:
+    row: KeyRow
+    device: int
+    inode: int
+    publication_id: str | None
+
+    @classmethod
+    def from_record(cls, value: Any) -> _PendingPublication | None:
+        if not isinstance(value, dict) or set(value) - {"row", "device", "inode", "publicationId"}:
+            return None
+        row = _row_from_record(value.get("row"))
+        device, inode = value.get("device"), value.get("inode")
+        if row is None or type(device) is not int or type(inode) is not int:
+            return None
+        publication_id = value.get("publicationId")
+        if publication_id is not None and (
+            not isinstance(publication_id, str) or len(publication_id) != 32
+            or any(char not in "0123456789abcdef" for char in publication_id)
+        ):
+            return None
+        return cls(row, device, inode, publication_id)
+
+    def record(self) -> dict[str, Any]:
+        record = {"row": self.row.record(), "device": self.device, "inode": self.inode}
+        if self.publication_id is not None:
+            record["publicationId"] = self.publication_id
+        return record
+
+    def matches_file(self, info: os.stat_result) -> bool:
+        return (self.device, self.inode) == (info.st_dev, info.st_ino) and _unchanged(self.row, info)
+
+    def published(self, home: Path, info: os.stat_result) -> bool | None:
+        if self.matches_file(info):
+            return True
+        if self.publication_id is None:
+            return False
+        try:
+            data, _ = read_private_file(_publication_path(home, self.publication_id), max_bytes=1)
+        except FileNotFoundError:
+            return False
+        except (OSError, PrivateAccessUnsupported):
+            return None
+        return data == b"1"
+
+
 class Ledger:
     """What this slice wrote, and which derived connections are alive right now."""
 
     def __init__(self, path: Path) -> None:
         self.path = path
-        self.rows: dict[tuple[str, str], KeyRow] = {}
+        self.rows: dict[ServiceGrantOrigin, KeyRow] = {}
+        self.publications: dict[ServiceGrantOrigin, _PendingPublication] = {}
+        self._retired_publications: set[Path] = set()
         self.connections: set[str] = set()
         self._saved: str | None = None
         self._load()
@@ -182,41 +241,109 @@ class Ledger:
             row = _row_from_record(item)
             if row is not None:
                 self.rows[row.key] = row
+        for field in ("creations", "rotations"):
+            records = value.get(field)
+            if not isinstance(records, list):
+                continue
+            for item in records:
+                publication = _PendingPublication.from_record(item)
+                if publication is None:
+                    continue
+                row = publication.row
+                previous = self.rows.get(row.key)
+                if field == "creations":
+                    expected = entry_id_for_grant(row.org, row.grantor, row.grant_id)
+                    if previous is not None or row.entry_id != expected or publication.publication_id is not None:
+                        continue
+                elif previous is None or row.entry_id != previous.entry_id:
+                    continue
+                self.publications[row.key] = publication
         self.connections = {name for name in value["connections"] if isinstance(name, str)}
         self._saved = self._serialize()
 
     def _serialize(self) -> str:
         rows = sorted(self.rows.values(), key=lambda row: row.key)
-        return json.dumps(
-            {
-                "schemaVersion": 1,
-                "entries": [row.record() for row in rows],
-                "connections": sorted(self.connections),
-            },
-            sort_keys=True,
-            separators=(",", ":"),
-        )
+        record: dict[str, Any] = {
+            "schemaVersion": 1,
+            "entries": [row.record() for row in rows],
+            "connections": sorted(self.connections),
+        }
+        for key in sorted(self.publications):
+            field = "rotations" if key in self.rows else "creations"
+            record.setdefault(field, []).append(self.publications[key].record())
+        return json.dumps(record, sort_keys=True, separators=(",", ":"))
 
     def save(self) -> bool:
         """Write the ledger when it changed; ``False`` when the write failed."""
 
         text = self._serialize()
-        if text == self._saved:
-            return True
-        try:
-            write_private_file_atomic(self.path, (text + "\n").encode("utf-8"))
-        except Exception:
-            return False
-        self._saved = text
+        if text != self._saved:
+            try:
+                write_private_file_atomic(self.path, (text + "\n").encode("utf-8"))
+            except Exception:
+                return False
+            self._saved = text
+        for path in tuple(self._retired_publications):
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                continue
+            self._retired_publications.discard(path)
         return True
 
     def claim(self, row: KeyRow) -> None:
         self.rows[row.key] = row
 
-    def row_of(self, grant: DerivedGrant) -> KeyRow | None:
-        return self.rows.get((grant.org, grant.grant_id))
+    def stage_publication(
+        self, row: KeyRow, info: os.stat_result, publication_id: str | None = None,
+    ) -> None:
+        self.publications[row.key] = _PendingPublication(row, info.st_dev, info.st_ino, publication_id)
+        if not self.save():
+            self.publications.pop(row.key)
+            raise OSError("could not persist the staged provider publication")
 
-    def release(self, key: tuple[str, str]) -> KeyRow | None:
+    def _retire_publication(self, key: ServiceGrantOrigin, home: Path) -> _PendingPublication:
+        publication = self.publications.pop(key)
+        if publication.publication_id is not None:
+            self._retired_publications.add(_publication_path(home, publication.publication_id))
+        return publication
+
+    def finish_publication(self, key: ServiceGrantOrigin, home: Path) -> None:
+        self.claim(self._retire_publication(key, home).row)
+
+    def recover_publications(self, home: Path) -> set[ServiceGrantOrigin]:
+        """Repair ownership for published entries and return pending reads to retry."""
+
+        unavailable = set()
+        for key, publication in tuple(self.publications.items()):
+            row = publication.row
+            path = entry_path(home, row.entry_id)
+            state = _inspect(path)
+            if state.info is None and state.occupied:
+                unavailable.add(key)
+                continue
+            if state.info is not None:
+                published = publication.published(home, state.info)
+                matches = _key_still_ours(row, home) if published else published
+                if matches and key not in self.rows:
+                    latest = _inspect(path)
+                    if latest.info is None and latest.occupied:
+                        unavailable.add(key)
+                        continue
+                    matches = latest.info is not None and publication.matches_file(latest.info)
+                if matches is None:
+                    unavailable.add(key)
+                    continue
+                if matches:
+                    self.claim(dataclasses.replace(row, size=state.info.st_size, mtime_ns=state.info.st_mtime_ns))
+            self._retire_publication(key, home)
+        return unavailable
+
+    def row_of(self, grant: DerivedGrant) -> KeyRow | None:
+        return self.rows.get(grant.origin)
+
+    def release(self, key: ServiceGrantOrigin) -> KeyRow | None:
+        self.publications.pop(key, None)
         return self.rows.pop(key, None)
 
 
@@ -329,16 +456,16 @@ def credential_digest(grant: DerivedGrant) -> str:
     return _digest(text)
 
 
-def _key_still_ours(row: KeyRow, home: Path) -> bool:
-    """Whether the entry still holds the Key this slice wrote, read through identity's rules."""
+def _key_still_ours(row: KeyRow, home: Path) -> bool | None:
+    """Compare the Key through identity's rules, or return None when it cannot be read."""
 
     try:
         return _digest(read_user_provider_value(home, row.entry_id, KEY_FIELD)) == row.digest
     except Exception:
-        return False
+        return None
 
 
-def stored_key(home: Path, org: str, grant_id: str) -> str | None:
+def stored_key(home: Path, origin: ServiceGrantOrigin) -> str | None:
     """Return the owned entry name only while its regular entry file is present.
 
     Ownership comes from the durable ledger; the file probe reads no Key value.
@@ -346,7 +473,7 @@ def stored_key(home: Path, org: str, grant_id: str) -> str | None:
     """
 
     ledger = Ledger(Path(home) / LEDGER_RELPATH)
-    row = ledger.rows.get((org, grant_id))
+    row = ledger.rows.get(origin)
     if row is None:
         return None
     state = _inspect(entry_path(Path(home), row.entry_id))
@@ -391,7 +518,7 @@ class KeyOutcome:
     @classmethod
     def refused(cls, grant: DerivedGrant, reason: str) -> KeyOutcome:
         return cls(
-            entry_id_for_grant(grant.grant_id), False, False,
+            entry_id_for_grant(grant.org, grant.grantor, grant.grant_id), False, False,
             Rejection(grant.org, grant.grant_id, grant.grantor, reason),
         )
 
@@ -404,25 +531,33 @@ def sync_entry(
 ) -> KeyOutcome:
     """Bring the entry of one effective, credential-bearing grant in line with the grant."""
 
-    entry_id = entry_id_for_grant(grant.grant_id)
+    entry_id = entry_id_for_grant(grant.org, grant.grantor, grant.grant_id)
     path = entry_path(home, entry_id)
     row = ledger.row_of(grant)
+    if row is not None and row.entry_id != entry_id:
+        return KeyOutcome.refused(grant, KEY_UNAVAILABLE)
     state = _inspect(path)
-    if row is not None:
-        if state.info is not None:
-            if not _unchanged(row, state.info) and not _key_still_ours(row, home):
-                ledger.release(row.key)
-                return KeyOutcome.refused(grant, ENTRY_MODIFIED)
-            if not _unchanged(row, state.info):
-                row = dataclasses.replace(row, size=state.info.st_size, mtime_ns=state.info.st_mtime_ns)
-                ledger.claim(row)
-            if row.credential_digest != credential_digest(grant):
-                return _rotate(grant, ledger, opener, home, row)
-            return KeyOutcome(entry_id, True)
+    if row is None:
+        if not state.missing:
+            return KeyOutcome.refused(grant, ENTRY_EXISTS)
+        return _restore(grant, ledger, opener, home, entry_id)
+    if state.missing:
         ledger.release(row.key)
-    elif not state.missing:
-        return KeyOutcome.refused(grant, ENTRY_EXISTS)
-    return _restore(grant, ledger, opener, home, path, entry_id)
+        return _restore(grant, ledger, opener, home, entry_id)
+    if state.info is None:
+        return KeyOutcome.refused(grant, KEY_UNAVAILABLE)
+    if not _unchanged(row, state.info):
+        matches = _key_still_ours(row, home)
+        if matches is None:
+            return KeyOutcome.refused(grant, KEY_UNAVAILABLE)
+        if not matches:
+            ledger.release(row.key)
+            return KeyOutcome.refused(grant, ENTRY_MODIFIED)
+        row = dataclasses.replace(row, size=state.info.st_size, mtime_ns=state.info.st_mtime_ns)
+        ledger.claim(row)
+    if row.credential_digest != credential_digest(grant):
+        return _rotate(grant, ledger, opener, home, row)
+    return KeyOutcome(entry_id, True)
 
 
 def _unchanged(row: KeyRow, info: os.stat_result) -> bool:
@@ -440,12 +575,10 @@ def _open(grant: DerivedGrant, opener: Callable[[Any], bytes]) -> str:
         raise KeyUnavailable(CREDENTIAL_UNOPENABLE) from None
 
 
-def _claim(ledger: Ledger, grant: DerivedGrant, entry_id: str, text: str, info: os.stat_result) -> None:
-    ledger.claim(
-        KeyRow(
-            grant.org, grant.grant_id, grant.grantor, entry_id, _digest(text),
-            credential_digest(grant), info.st_size, info.st_mtime_ns,
-        )
+def _written_row(grant: DerivedGrant, entry_id: str, text: str, info: os.stat_result) -> KeyRow:
+    return KeyRow(
+        grant.org, grant.grant_id, grant.grantor, entry_id, _digest(text),
+        credential_digest(grant), info.st_size, info.st_mtime_ns,
     )
 
 
@@ -462,35 +595,30 @@ def _rotate(
         text = _open(grant, opener)
     except KeyUnavailable as error:
         return KeyOutcome(row.entry_id, True, False, Rejection(grant.org, grant.grant_id, grant.grantor, error.reason))
-    if not _key_still_ours(row, home):
-        ledger.release(row.key)
-        return KeyOutcome.refused(grant, ENTRY_MODIFIED)
+
+    publication_id = uuid4().hex
+
+    def stage(info: os.stat_result) -> None:
+        ledger.stage_publication(_written_row(grant, row.entry_id, text, info), info, publication_id)
+
+    def record_publication() -> None:
+        try:
+            write_private_file_atomic(_publication_path(home, publication_id), b"1")
+        except (OSError, PrivateAccessUnsupported):
+            return
+
     try:
-        values = {**_other_fields(home, row.entry_id), KEY_FIELD: text}
-        SecretResolver(home, None).write_user_provider(row.entry_id, values)  # type: ignore[arg-type]
-        info = entry_path(home, row.entry_id).lstat()
+        outcome, info = update_user_provider_field_if_digest(
+            home, row.entry_id, KEY_FIELD, row.digest, value=text,
+            before_publish=stage, after_publish=record_publication,
+        )
     except Exception:
         return KeyOutcome(row.entry_id, True, False, Rejection(grant.org, grant.grant_id, grant.grantor, KEY_UNAVAILABLE))
-    _claim(ledger, grant, row.entry_id, text, info)
+    if outcome != "updated" or info is None:
+        ledger.release(row.key)
+        return KeyOutcome.refused(grant, ENTRY_MODIFIED)
+    ledger.finish_publication(row.key, home)
     return KeyOutcome(row.entry_id, True, True)
-
-
-def _other_fields(home: Path, entry_id: str) -> dict[str, str]:
-    """The fields of a plain entry besides the Key, which identity's writer would otherwise drop.
-
-    A configured entry is refused here (it needs a field name) and yields
-    nothing, because identity's writer keeps a configured entry's fields itself.
-    """
-
-    try:
-        value = json.loads(read_user_provider_value(home, entry_id, None))
-    except (SecretResolutionError, ValueError):
-        return {}
-    if not isinstance(value, dict) or not all(
-        isinstance(name, str) and isinstance(field, str) for name, field in value.items()
-    ):
-        return {}
-    return {name: field for name, field in value.items() if name != KEY_FIELD}
 
 
 def _restore(
@@ -498,34 +626,34 @@ def _restore(
     ledger: Ledger,
     opener: Callable[[Any], bytes],
     home: Path,
-    path: Path,
     entry_id: str,
 ) -> KeyOutcome:
     try:
         text = _open(grant, opener)
     except KeyUnavailable as error:
         return KeyOutcome.refused(grant, error.reason)
+
+    def stage(info: os.stat_result) -> None:
+        ledger.stage_publication(_written_row(grant, entry_id, text, info), info)
+
     try:
-        create_user_provider(home, entry_id, {KEY_FIELD: text})
-        info = path.lstat()
+        create_user_provider(home, entry_id, {KEY_FIELD: text}, before_publish=stage)
     except SecretResolutionError as error:
         return KeyOutcome.refused(grant, ENTRY_EXISTS if error.category == "exists" else KEY_UNAVAILABLE)
     except Exception:
         return KeyOutcome.refused(grant, KEY_UNAVAILABLE)
-    _claim(ledger, grant, entry_id, text, info)
+    ledger.finish_publication(grant.origin, home)
     return KeyOutcome(entry_id, True, True)
 
 
 def withdraw_entry(row: KeyRow, home: Path) -> str:
-    """Delete the entry a withdrawn grant caused; ``kept`` unless it still holds our Key."""
+    """Retire only the Key the grant saved, preserving retryable failures."""
 
-    if not _key_still_ours(row, home):
-        return "kept"
     try:
-        delete_user_provider(home, row.entry_id)
+        outcome, _ = update_user_provider_field_if_digest(home, row.entry_id, KEY_FIELD, row.digest)
     except Exception:
-        return "kept"
-    return "deleted"
+        return "retry"
+    return outcome
 
 
 __all__ = [

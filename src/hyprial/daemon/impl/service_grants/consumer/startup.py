@@ -12,7 +12,6 @@
 #   org this home left, or that no longer counts this owner as a member, is
 #   skipped: "@members" is a membership claim, so it is checked the same way
 #   the periodic consumer checks it.
-# - Nothing here writes, opens a credential, or creates a key store.
 # - Recipient side fix (2026-11-27, bounded scan):
 #   the time budget is no longer read only between orgs. The deadline goes
 #   into the bounded scan, which leaves unread any grantor directory with
@@ -129,4 +128,7 @@ def device_id_of(home: Path) -> str | None:
     return None if record is None else record.device_id
 
 
-__all__ = ["GRANT_QUERY_BUDGET_SECONDS", "SCAN_LIMITED_EVENT", "device_id_of", "has_effective_grant"]
+__all__ = [
+    "GRANT_QUERY_BUDGET_SECONDS", "SCAN_LIMITED_EVENT", "device_id_of",
+    "has_effective_grant",
+]

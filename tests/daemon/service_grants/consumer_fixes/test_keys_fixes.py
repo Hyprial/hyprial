@@ -78,7 +78,7 @@ def test_a_user_entry_created_after_the_look_is_never_overwritten(
     """The race: the entry appears between the check and the write."""
 
     grant_id = grant_key(world)
-    entry_id = keys_module.entry_id_for_grant(grant_id)
+    entry_id = keys_module.entry_id_for_grant(ORG, "alice", grant_id)
     user_writes_after_the_look(monkeypatch, world["bob_home"])
 
     GrantConsumer(**consumer_arguments(world)).refresh()
@@ -93,7 +93,7 @@ def test_a_user_entry_created_after_the_look_is_never_deleted_with_the_grant(
     world: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     grant_id = grant_key(world)
-    entry_id = keys_module.entry_id_for_grant(grant_id)
+    entry_id = keys_module.entry_id_for_grant(ORG, "alice", grant_id)
     source = GrantConsumer(**consumer_arguments(world))
     with monkeypatch.context() as patch:
         user_writes_after_the_look(patch, world["bob_home"])
@@ -161,7 +161,7 @@ def replace_credential(world: dict[str, Any], grant_id: str, *, secret: str) -> 
 
 def test_a_replaced_credential_reopens_and_replaces_the_entry_this_slice_wrote(world: dict[str, Any]) -> None:
     grant_id = grant_key(world)
-    entry_id = keys_module.entry_id_for_grant(grant_id)
+    entry_id = keys_module.entry_id_for_grant(ORG, "alice", grant_id)
     source = GrantConsumer(**consumer_arguments(world))
     source.refresh()
     assert read_user_provider_value(world["bob_home"], entry_id, KEY_FIELD) == SECRET
@@ -177,7 +177,7 @@ def test_a_replaced_credential_reopens_and_replaces_the_entry_this_slice_wrote(w
 
 def test_a_replaced_credential_leaves_an_entry_the_user_changed_alone(world: dict[str, Any]) -> None:
     grant_id = grant_key(world)
-    entry_id = keys_module.entry_id_for_grant(grant_id)
+    entry_id = keys_module.entry_id_for_grant(ORG, "alice", grant_id)
     source = GrantConsumer(**consumer_arguments(world))
     source.refresh()
     entry_path(world, entry_id).write_bytes(b'{"KEY": "SYNTHETIC-USER-EDITED"}\n')
@@ -192,7 +192,7 @@ def test_a_replaced_credential_leaves_an_entry_the_user_changed_alone(world: dic
 
 def test_a_rotated_entry_is_still_taken_back_with_the_grant(world: dict[str, Any]) -> None:
     grant_id = grant_key(world)
-    entry_id = keys_module.entry_id_for_grant(grant_id)
+    entry_id = keys_module.entry_id_for_grant(ORG, "alice", grant_id)
     source = GrantConsumer(**consumer_arguments(world))
     source.refresh()
     replace_credential(world, grant_id, secret="SYNTHETIC-ROTATED-KEY-0123456789ABCDEF")
@@ -222,7 +222,7 @@ def test_an_unchanged_credential_is_not_opened_again(world: dict[str, Any]) -> N
 
 def test_an_unopenable_replacement_keeps_the_entry_and_reports_the_reason(world: dict[str, Any]) -> None:
     grant_id = grant_key(world)
-    entry_id = keys_module.entry_id_for_grant(grant_id)
+    entry_id = keys_module.entry_id_for_grant(ORG, "alice", grant_id)
     source = GrantConsumer(**consumer_arguments(world))
     source.refresh()
     raw = world["store"].read_service_grant(ORG, "alice", grant_id)
