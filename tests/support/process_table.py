@@ -38,6 +38,15 @@ fence is the same and every signal number ends the process.  ``KILL`` is
 ``SIGKILL`` where it exists and ``SIGTERM`` otherwise; ``stop`` and
 ``Ledger.kill`` use it, and nothing here names ``signal.SIGKILL`` directly.  The
 POSIX paths are unchanged.
+
+Decision (2026-12-01): Windows terminating-process rundown in ``Ledger.signal``.
+When a recorded Windows process is already exiting (``STATUS_PROCESS_IS_TERMINATING``)
+while an open handle keeps its kernel object present briefly, ``OpenProcess`` for
+``PROCESS_TERMINATE`` inside ``terminate_fenced_process`` raises ``PermissionError``
+(``WinError 5``).  ``Ledger.signal`` catches ``PermissionError``, waits up to
+``1.0`` second for ``not alive(pid)``, and returns ``False`` once the target is
+gone; if the process stays alive at that deadline, ``PermissionError`` is
+re-raised so a genuinely non-terminable live target is never masked.
 """
 
 from __future__ import annotations
@@ -274,7 +283,15 @@ class Ledger:
         if not self.same(pid):
             return False
         if WINDOWS:
-            return any(terminate_fenced_process(pid, birth_marker=birth) for birth in sorted(self.births[pid]))
+            for birth in sorted(self.births[pid]):
+                try:
+                    if terminate_fenced_process(pid, birth_marker=birth):
+                        return True
+                except PermissionError:
+                    if wait_until(lambda: not alive(pid), 1.0):
+                        return False
+                    raise
+            return False
         try:
             os.kill(pid, sig)
         except ProcessLookupError:

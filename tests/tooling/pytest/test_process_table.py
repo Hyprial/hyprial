@@ -7,8 +7,8 @@ that recorded the real births stops both and reports no survivor.  ``exists``
 distinguishes "no such process" from a zombie, so a "gone" assertion is not true
 by default on a host without ``/proc``.  Every wait is a bounded condition.
 Decision: portable-process-cleanup-verify-20261119.  The child leads its own session
-and its process group is killed unconditionally afterwards, so a failure before the
-grandchild is recorded cannot leak it.  A zombie exists but is not alive.  A pid that
+and cleanup targets the verified leader's group even on a failure before the
+grandchild is recorded.  A zombie exists but is not alive.  A pid that
 is alive while its birth cannot be verified is reported as a survivor and never
 signalled; ``record`` without a birth keeps the birth a pid already has.  The
 ``GuiCommand`` and ``LifecycleHome`` cases plant a different live process under a
@@ -23,6 +23,16 @@ invalid handle refused), ``state`` is ``"R"`` or ``""`` from ``pid_alive``, a
 stale parent pid whose process is younger than its child is not a parent, and
 ``signal``/``kill``/``stop`` reach only ``terminate_fenced_process`` with the
 recorded birth and never ``os.kill``.
+Decision (2026-12-01): the leader hands back its grandchild pid through a
+bounded file poll instead of POSIX-only pipe ``select.select``, short-lived and
+sleeping helper processes run ``SLEEP_PYTHON`` instead of ``/bin/sleep`` or
+``/bin/true`` (which do not exist on macOS ``/bin/true`` or Windows), and the
+Windows grandchild assertions accept an intermediate ``uv`` virtualenv launcher
+process between ``child.pid`` and ``grandchild`` while keeping direct-child
+equality on POSIX.  The Windows unit fakes also cover ``PermissionError`` during
+``terminate_fenced_process``: an exiting target whose ``alive(pid)`` clears
+returns ``False`` and leaves no survivor, whereas a target that stays alive
+propagates ``PermissionError``.
 """
 
 from __future__ import annotations
@@ -30,11 +40,13 @@ from __future__ import annotations
 import contextlib
 import ctypes
 import os
-import select
+import re
 import signal
 import subprocess
 import sys
+import time
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
@@ -51,28 +63,51 @@ time.sleep(120)
 '''
 
 
-def _first_line(child: subprocess.Popen, seconds: float = 30.0) -> str:
-    assert child.stdout is not None
-    ready, _, _ = select.select([child.stdout], [], [], seconds)
-    assert ready, f"the child printed no grandchild pid within {seconds}s"
-    return child.stdout.readline().strip()
+def _grandchild_pid(child: subprocess.Popen, path: Path, deadline: float) -> int:
+    stage = "empty"
+    while time.monotonic() < deadline:
+        with path.open("rb") as stream:
+            record = stream.read(33)
+        stage = "partial" if record else "empty"
+        if b"\n" in record:
+            stage = "complete"
+        status = child.poll()
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        if status is not None:
+            raise AssertionError(f"leader exited {status}: {stage}")
+        if len(record) > 32:
+            raise AssertionError("invalid PID record")
+        if stage == "complete":
+            digits = record.removesuffix(b"\n").removesuffix(b"\r")
+            if digits.isdigit() and 0 < (pid := int(digits)) <= 0xFFFFFFFF:
+                return pid
+            raise AssertionError("invalid PID record")
+        time.sleep(min(0.05, remaining))
+    raise AssertionError(f"timeout: {stage}")
 
 
 @contextlib.contextmanager
-def _leader() -> Iterator[tuple[subprocess.Popen, Ledger]]:
-    child = subprocess.Popen(
-        [sys.executable, "-c", PARENT], stdout=subprocess.PIPE, text=True, start_new_session=True,
-    )
+def _leader(path: Path) -> Iterator[tuple[subprocess.Popen, Ledger, int]]:
     ledger = Ledger()
+    deadline = time.monotonic() + 30
+    with path.open("xb") as output:
+        child = subprocess.Popen([sys.executable, "-c", PARENT], stdout=output, start_new_session=True)
+    handed_to_test = False
     try:
-        ledger.record(child.pid)
-        yield child, ledger
+        assert ledger.record(child.pid), "could not record leader birth"
+        grandchild = _grandchild_pid(child, path, deadline)
+        handed_to_test = True
+        yield child, ledger, grandchild
     finally:
-        if child.returncode is None and ledger.exists(child.pid):
-            _end_group(child, ledger)
-        child.wait(timeout=30)
-        if child.stdout is not None:
-            child.stdout.close()
+        try:
+            if not handed_to_test or child.returncode is None:
+                if child.poll() is not None or not ledger.same(child.pid):
+                    raise AssertionError("target cleanup UNKNOWN: leader exited or birth unverifiable")
+                _end_group(child, ledger)
+        finally:
+            child.wait(timeout=30)
 
 
 def _end_group(child: subprocess.Popen, ledger: Ledger) -> None:
@@ -82,28 +117,50 @@ def _end_group(child: subprocess.Popen, ledger: Ledger) -> None:
             killpg(child.pid, KILL)
         return
     ledger.adopt_descendants(child.pid)
-    ledger.stop(kill=10)
+    survivors = ledger.stop(kill=10)
+    assert not survivors, f"leader cleanup left recorded survivors {survivors}"
+
+
+SLEEP_PYTHON = str(Path(getattr(sys, "_base_executable", sys.executable)).resolve())
+SLEEP_NAME = Path(SLEEP_PYTHON).name
 
 
 def _sleeper() -> subprocess.Popen:
-    return subprocess.Popen(["/bin/sleep", "120"], start_new_session=True, stdin=subprocess.DEVNULL)
+    return subprocess.Popen(
+        [SLEEP_PYTHON, "-c", "import time; time.sleep(120)"],
+        start_new_session=True,
+        stdin=subprocess.DEVNULL,
+    )
+
+
+def _exiter(*, start_new_session: bool = False) -> subprocess.Popen:
+    return subprocess.Popen(
+        [SLEEP_PYTHON, "-c", ""],
+        start_new_session=start_new_session,
+        stdout=subprocess.PIPE,
+    )
 
 
 def _end(process: subprocess.Popen) -> None:
     if process.poll() is None:
         process.kill()
     process.wait(timeout=30)
+    if process.stdout is not None and not process.stdout.closed:
+        process.stdout.close()
 
 
-def test_the_ledger_finds_a_grandchild_refuses_a_reused_pid_and_reaps_both() -> None:
-    with _leader() as (child, ledger):
+def test_the_ledger_finds_a_grandchild_refuses_a_reused_pid_and_reaps_both(tmp_path: Path) -> None:
+    with _leader(tmp_path / "grandchild.pid") as (child, ledger, grandchild):
         assert ledger.record(child.pid)
-        grandchild = int(_first_line(child))
-        assert wait_until(lambda: grandchild in children_of(child.pid), 30)
-        assert descendants_of(child.pid) == [grandchild]
-        assert table()[grandchild].ppid == child.pid
-        assert ledger.adopt_descendants(child.pid) == [grandchild]
-        assert ledger.live() == sorted([child.pid, grandchild])
+        assert wait_until(lambda: grandchild in descendants_of(child.pid), 30)
+        descendants = descendants_of(child.pid)
+        assert grandchild in descendants
+        if not process_table.WINDOWS:
+            assert children_of(child.pid) == [grandchild] and descendants == [grandchild]
+        assert table()[grandchild].ppid in ({child.pid, *descendants} - {grandchild})
+        adopted = ledger.adopt_descendants(child.pid)
+        assert adopted == descendants
+        assert ledger.live() == sorted([child.pid, *adopted])
 
         wrong = Ledger()
         assert wrong.record(grandchild, "not-the-birth-of-this-process")
@@ -114,19 +171,18 @@ def test_the_ledger_finds_a_grandchild_refuses_a_reused_pid_and_reaps_both() -> 
 
         assert ledger.stop(term=10, kill=10) == []
         child.wait(timeout=10)
-        assert child.returncode == -signal.SIGTERM
-        assert not alive(grandchild) and not alive(child.pid)
+        assert child.returncode == (1 if process_table.WINDOWS else -signal.SIGTERM)
+        assert not alive(child.pid) and all(not alive(pid) for pid in adopted)
         assert not ledger.same(grandchild)
         assert not ledger.exists(child.pid)
     assert ledger.live() == []
 
 
-def test_a_failure_before_the_grandchild_is_recorded_leaves_nothing_behind() -> None:
+def test_a_failure_before_the_grandchild_is_recorded_leaves_nothing_behind(tmp_path: Path) -> None:
     grandchild = 0
     with pytest.raises(RuntimeError, match="failed early"):
-        with _leader() as (child, ledger):
-            grandchild = int(_first_line(child))
-            assert wait_until(lambda: grandchild in children_of(child.pid), 30)
+        with _leader(tmp_path / "grandchild.pid") as (child, ledger, grandchild):
+            assert wait_until(lambda: grandchild in descendants_of(child.pid), 30)
             raise RuntimeError("failed early")
     # An orphaned zombie may remain in a container whose PID 1 does not reap it.
     # The cleanup contract is that the grandchild cannot keep running.
@@ -161,7 +217,7 @@ def test_an_alive_pid_whose_birth_cannot_be_read_is_a_survivor_that_is_not_signa
         assert ledger.stop(term=0.2, kill=0.2) == [victim.pid]
         assert victim.poll() is None
         message = ledger.describe([victim.pid])
-        assert f"pid {victim.pid}" in message and "/bin/sleep 120" in message and "alive, birth unverifiable" in message
+        assert f"pid {victim.pid}" in message and SLEEP_NAME in message and "alive, birth unverifiable" in message
     finally:
         _end(victim)
 
@@ -209,7 +265,7 @@ def test_a_gui_command_never_adopts_or_signals_the_children_of_a_pid_that_is_no_
     monkeypatch: pytest.MonkeyPatch, rebirth: bool,
 ) -> None:
     victim = _sleeper()
-    launcher = subprocess.Popen(["/bin/sleep", "120"] if rebirth else ["/bin/true"], start_new_session=True, stdout=subprocess.PIPE)
+    launcher = _sleeper() if rebirth else _exiter(start_new_session=True)
     try:
         command = GuiCommand(launcher, lambda: ())
         if rebirth:
@@ -228,7 +284,7 @@ def test_a_gui_command_never_adopts_or_signals_the_children_of_a_pid_that_is_no_
 
 
 def test_gui_command_release_runs_once(monkeypatch: pytest.MonkeyPatch) -> None:
-    launcher = subprocess.Popen(["/bin/true"], stdout=subprocess.PIPE)
+    launcher = _exiter()
     calls: list[int] = []
     try:
         command = GuiCommand(launcher, lambda: ())
@@ -242,16 +298,17 @@ def test_gui_command_release_runs_once(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_a_gui_command_survivor_fails_the_release_and_the_lifecycle_cleanup_with_pid_and_command(monkeypatch: pytest.MonkeyPatch) -> None:
     stubborn = _sleeper()
-    launcher = subprocess.Popen(["/bin/true"], stdout=subprocess.PIPE)
+    launcher = _exiter()
     home = LifecycleHome()
+    expected = rf"pid {stubborn.pid} \([^)]*{re.escape(SLEEP_NAME)}[^)]*\)"
     try:
         command = GuiCommand(launcher, lambda: ())
         monkeypatch.setattr(command.ledger, "stop", lambda **options: [stubborn.pid])
-        with pytest.raises(AssertionError, match=rf"pid {stubborn.pid} \(/bin/sleep 120\)"):
+        with pytest.raises(AssertionError, match=expected):
             command.release()
         command.released = False
         home.releasers.append(command.release)
-        with pytest.raises(AssertionError, match=rf"pid {stubborn.pid} \(/bin/sleep 120\)"):
+        with pytest.raises(AssertionError, match=expected):
             home.cleanup()
     finally:
         _end(launcher)
@@ -395,3 +452,38 @@ def test_on_windows_signal_kill_and_stop_terminate_only_the_recorded_birth(monke
     assert (901, "win-filetime:6") in terminated and 901 not in present
     assert all(pid != 902 for pid, _ in terminated)
     assert "alive, birth unverifiable" in ledger.describe([902])
+
+
+def test_on_windows_access_denied_returns_false_for_exiting_pid_and_raises_for_live_pid(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    present = {900: "win-filetime:5", 901: "win-filetime:6", 902: "win-filetime:7"}
+    _as_windows(monkeypatch, present)
+    monkeypatch.setattr(process_table, "table", lambda: {})
+    real_wait = process_table.wait_until
+    monkeypatch.setattr(process_table, "POLL_SECONDS", 0.005)
+    monkeypatch.setattr(process_table, "wait_until", lambda condition, seconds: real_wait(condition, min(seconds, 0.02)))
+    attempted: list[tuple[int, str | None]] = []
+
+    def terminate_with_rundown(pid: int, *, birth_marker: str | None = None, process_group: bool = False) -> bool:
+        assert not process_group
+        attempted.append((pid, birth_marker))
+        if pid in {900, 902}:
+            present.pop(pid, None)
+        raise PermissionError(5, "Access is denied")
+
+    monkeypatch.setattr(process_table, "terminate_fenced_process", terminate_with_rundown)
+
+    exiting = Ledger()
+    assert exiting.record(900) and exiting.record(902)
+    assert exiting.signal(900, signal.SIGTERM) is False
+    assert exiting.stop(kill=0.2) == []
+    assert attempted == [(900, "win-filetime:5"), (902, "win-filetime:7")]
+
+    live_denied = Ledger()
+    assert live_denied.record(901)
+    with pytest.raises(PermissionError, match="Access is denied"):
+        live_denied.signal(901, signal.SIGTERM)
+    with pytest.raises(PermissionError, match="Access is denied"):
+        live_denied.stop(kill=0.2)
+    assert alive(901) and live_denied.live() == [901]
