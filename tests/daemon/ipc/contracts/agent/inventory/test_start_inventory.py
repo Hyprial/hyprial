@@ -317,6 +317,55 @@ def test_interactive_launcher_failure_survives_real_io_and_wire(app, pinned_bina
     assert not app.desired_state.load().harnesses
 
 
+@pytest.mark.parametrize(("harness", "effort", "expected_args"), [
+    ("codex", "max", ("-c", 'model_reasoning_effort="max"')),
+    ("claude", "low", ("--effort", "low")),
+    ("agy", "medium", ("--effort", "medium")),
+    ("codex", None, ()),
+])
+@pytest.mark.parametrize("legacy_row", [False, True], ids=["fresh", "legacy-no-command"])
+def test_headless_start_persists_launch_selection(
+    app, lifecycle_host, tmp_path, monkeypatch, harness, effort, expected_args, legacy_row,
+):
+    import shutil
+
+    from hyprial.kernel import HarnessLaunchSpec
+    from tests.daemon.harnesses.actors.authority.support import _Process
+
+    binary = str(tmp_path / harness)
+    monkeypatch.setattr(shutil, "which", lambda name: binary)
+    if legacy_row:
+        app.agents.create("worker")
+        app.desired_state.upsert_harness(HarnessLaunchSpec(
+            harness, "worker", True, cwd=str(tmp_path), status="failed",
+        ))
+    attempts = []
+
+    def launch(spec):
+        attempts.append(spec)
+        return _Process()
+
+    lifecycle_host(launch)
+    params = {"name": "worker", "harness": harness, "cwd": str(tmp_path)}
+    if effort is not None:
+        params["effort"] = effort
+    if harness == "codex":
+        params.update(provider="openai", model="gpt-test")
+    started = _wire_af_unix(app, "agent.start", params)
+    assert started.get("result", {}).get("running") is True, started
+    assert len(attempts) == 1
+    stored, = app.desired_state.load().harnesses
+    for spec in (attempts[0], stored):
+        assert spec.harness == harness
+        assert spec.command == (binary,)
+        assert spec.args == expected_args
+        assert spec.effort is None
+        if harness == "codex":
+            assert spec.model_provider == "openai"
+            assert spec.model == "gpt-test"
+    assert stored.status == "running"
+
+
 @pytest.mark.parametrize("target", ["worker", "editor"])
 def test_stopped_member_is_confirmed_running_then_explicitly_stopped(app, lifecycle_host, tmp_path, target):
     from hyprial.kernel import HarnessLaunchSpec
@@ -336,6 +385,7 @@ def test_stopped_member_is_confirmed_running_then_explicitly_stopped(app, lifecy
     started = _wire_af_unix(app, "agent.start", {"name": agent.actor, "member": target, "mode": "interactive"})
     assert started.get("result", {}).get("running") is True, started
     assert attempts and attempts[0].command == (f"/{target}/claude",)
+    assert attempts[0].args == ("--verbose",)
     assert not attempts[0].headless
     assert {s.member: s.status for s in app.desired_state.load().harnesses} == {target: "running", "author": "stopped"}
     stopped = _wire_af_unix(app, "agent.stop", {"name": agent.actor})

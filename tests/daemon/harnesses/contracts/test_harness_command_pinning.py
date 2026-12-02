@@ -13,7 +13,6 @@ import shutil
 import stat
 import subprocess
 from pathlib import Path
-from typing import Any
 
 import pytest
 from typer.testing import CliRunner
@@ -142,69 +141,57 @@ def test_launcher_default_factory_resolves_the_pinned_command(
     assert seen == [("/Users/x/.local/bin/codex",)]
 
 
-def test_cli_start_pins_the_absolute_binary_into_registration(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+@pytest.mark.parametrize("available", [False, True], ids=["missing", "resolved"])
+def test_cli_start_resolves_binary_through_daemon(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, available: bool
 ) -> None:
-    (tmp_path / "home").mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setattr(shutil, "which", lambda name: f"/fake/bin/{name}")
-    calls: list[tuple[str, Any, dict[str, Any]]] = []
+    from tests.daemon.ipc.contracts.agent.inventory.enumeration import _application, _wire_af_unix
 
-    def request(method: str, params: Any = None, **kwargs: Any) -> dict[str, Any]:
+    daemon_app = _application(tmp_path)
+    calls = []
+    launches = []
+
+    def request(method, params, **kwargs):
         calls.append((method, params, kwargs))
-        if method == "lifecycle.start":
-            return {"ok": True, "id": "codex:w", "changed": True, "actor": "a"}
-        return {"ok": True}
+        response = _wire_af_unix(daemon_app, method, params)
+        if "error" in response:
+            error = response["error"]
+            raise _cli_support.CliError(error["code"], error["message"], error.get("data"))
+        return response["result"]
 
+    binary = str(tmp_path / "codex") if available else None
+    monkeypatch.setattr(shutil, "which", lambda name: binary)
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
-
-    result = CliRunner().invoke(
-        _cli_root_app, ["agent", "start", "codex", "--name", "w", "--headless", "--json"]
+    monkeypatch.setattr(
+        daemon_app, "_ipc_lifecycle_start",
+        lambda method, params: launches.append(params) or {},
     )
-
-    assert result.exit_code == 0, result.output
-    start_calls = [(p, kwargs) for m, p, kwargs in calls if m == "agent.start"]
-    assert len(start_calls) == 1
-    assert start_calls[0][0] == {"name": "w", "harness": "codex"}
-    # The start wait is composed from the one lifecycle deadline (deadline +
-    # daemon wait margin + IPC margin), exactly like `down` -- never a bare
-    # literal that can drift shorter than the daemon's own budget.
-    assert start_calls[0][1] == {
-        "timeout": (
-            LIFECYCLE_OPERATION_DEADLINE_SECONDS
-            + LIFECYCLE_WAIT_MARGIN_SECONDS
-            + LIFECYCLE_IPC_MARGIN_SECONDS
+    try:
+        result = CliRunner().invoke(
+            _cli_root_app, ["agent", "start", "codex", "--name", "w", "--headless", "--json"]
         )
-    }
-
-
-def test_cli_start_fails_loud_when_binary_missing(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    """Registration-time resolution doubles as the fail-loud gate: no binary
-    on the operator's PATH is a clear error at `hyprial agent start`, not a daemon that
-    wedges at the next autoupdate restart."""
-
-    (tmp_path / "home").mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setattr(shutil, "which", lambda name: None)
-    calls: list[str] = []
-
-    def request(method: str, *args: Any, **kwargs: Any) -> dict[str, Any]:
-        calls.append(method)
-        return {"ok": True}
-
-    monkeypatch.setattr(_cli_support, "_daemon_request", request)
-
-    result = CliRunner().invoke(
-        _cli_root_app, ["agent", "start", "codex", "--name", "w", "--headless", "--json"]
-    )
-
-    assert result.exit_code != 0
-    assert "not found on PATH" in result.output
-    assert calls == []  # refused before any daemon-side trace is written
+        assert calls == [(
+            "agent.start", {"name": "w", "harness": "codex", "mode": "headless"},
+            {"timeout": (
+                2 * LIFECYCLE_OPERATION_DEADLINE_SECONDS
+                + 3 * LIFECYCLE_WAIT_MARGIN_SECONDS
+                + LIFECYCLE_IPC_MARGIN_SECONDS
+            )},
+        )]
+        if binary is None:
+            assert result.exit_code == 1, result.output
+            assert "HARNESS_BINARY_MISSING" in result.output
+            assert "not found on PATH" in result.output
+            assert daemon_app.agents.get("w") is None
+            assert daemon_app.desired_state.load().harnesses == ()
+            assert launches == []
+        else:
+            assert result.exit_code == 0, result.output
+            assert len(launches) == 1
+            assert launches[0]["command"] == [binary]
+    finally:
+        daemon_app._close()
+        daemon_app._close_home_lease()
 
 
 def test_service_config_default_path_env_includes_user_local_bin() -> None:

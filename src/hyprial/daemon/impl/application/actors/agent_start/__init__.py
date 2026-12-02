@@ -119,7 +119,9 @@ class _AgentStartMixin:
                     "jev",
                 ]
             else:
-                command = [os.path.abspath(pinned_binary)]
+                command = None
+        if pinned_binary is not None:
+            command = [os.path.abspath(pinned_binary)]
         if requested_cwd is not None:
             if not Path(requested_cwd).is_absolute():
                 raise DaemonRequestError(
