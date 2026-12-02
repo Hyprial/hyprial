@@ -114,6 +114,8 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
+      - name: Reserve time for shard shutdown and JUnit upload
+        run: echo "SHARD_DEADLINE=$(( $(date +%s) + 54 * 60 ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 2
@@ -237,12 +239,13 @@ jobs:
           export HYPRIAL_BIN="${PWD}/.venv/bin/hyprial"
           test -x "${HYPRIAL_BIN}"
           mkdir -p "${RUNNER_TEMP}/pytest-results"
-          uv run --locked --no-sync --with libcst==1.9.0 pytest -q \
+          remaining=$(( SHARD_DEADLINE - $(date +%s) ))
+          uv run --locked --no-sync --with libcst==1.9.0 python scripts/ci/gate_shard.py \
+            "${remaining}" "${RUNNER_TEMP}/pytest-results/shard-${{ matrix.shard }}.xml" -q \
             -m "not gui_acceptance" \
             -n 4 --dist=loadfile --max-worker-restart=0 \
             --continue-on-collection-errors \
             -p no:cacheprovider \
-            --junitxml="${RUNNER_TEMP}/pytest-results/shard-${{ matrix.shard }}.xml" \
             --basetemp="${RUNNER_TEMP}/pytest-tmp" \
             "@${RUNNER_TEMP}/shard-files.txt"
       - name: Upload the JUnit result
