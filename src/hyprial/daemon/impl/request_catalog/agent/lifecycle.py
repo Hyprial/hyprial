@@ -512,9 +512,11 @@ def _domain_tail_errors(
         MethodError(
             code,
             description=(
+                "The harness member belongs to another Agent or the Agent "
+                "registry refused a running binding. The write did not take effect."
+                if code == AgentAlreadyRunning.code else
                 "The agent-domain owner rejected the lifecycle or create "
-                f"command with registry code {code}; the write did not take "
-                "effect."
+                f"command with registry code {code}; the write did not take effect."
             ),
         )
         for code in _DOMAIN_COMMAND_TAIL_CODES

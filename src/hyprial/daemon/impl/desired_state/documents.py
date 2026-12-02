@@ -544,6 +544,33 @@ def _resource_map(
         (item.domain, item.resource_key): item for item in state.lifecycle_resources
     }
 
+class HarnessMemberOwnerConflict(DesiredStateError):
+    """The existing member/harness slot belongs to a different Agent."""
+
+
+class StoppedHarnessSuperseded(DesiredStateError):
+    """The stopped member intent or its resume was superseded."""
+
+
+def check_harness_member_owner(state: DesiredState, key: MemberLaunchKey, name: str) -> None:
+    resource_key = f"harness:{key.harness}:{key.member}"
+    occupied = any(
+        item.harness == key.harness and (item.member or item.name) == key.member and item.name != name
+        for item in state.harnesses
+    )
+    if not occupied:
+        resource = _resource_map(state).get(("harness", resource_key))
+        owner = None if resource is None else resource.payload.get("name")
+        occupied = owner not in (None, name) and (
+            resource.active or any(
+                item.domain == "harness" and item.resource_key == resource_key and not item.completed
+                for item in state.lifecycle_receipts
+            )
+        )
+    if occupied:
+        raise HarnessMemberOwnerConflict("The harness member is occupied by another Agent.")
+
+
 def _with_external_resource(
     state: DesiredState,
     domain: str,

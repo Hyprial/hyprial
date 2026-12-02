@@ -92,7 +92,7 @@ class _AgentStartMixin:
                 f"unknown harness {harness!r}; expected one of "
                 f"{', '.join(sorted(DECLARED_HARNESSES))}",
             )
-        check_member(self, agent, selected)
+        check_member(self, agent, selected, members)
         prior = next((item for item in members if item.harness == harness), None)
         pinned_binary: str | None = None
         if harness in {"claude", "pi", "codex", "agy"} and (
@@ -155,7 +155,19 @@ class _AgentStartMixin:
             create_params["provider"] = requested_provider
         if binding is None and requested_model is not None and harness != "jev":
             create_params["model"] = requested_model
-        args = list(params.get("args", retained.args if retained is not None else ()))
+        moved_pi = False
+        if harness == "pi" and retained is not None and requested_cwd is not None:
+            try:
+                canonical_cwd = Path(cwd).resolve(strict=True)
+            except (OSError, RuntimeError) as error:
+                raise DaemonRequestError(ipc_errors.HARNESS_CWD_MISSING, "Working directory is unavailable") from error
+            moved_pi = retained.cwd is None or canonical_cwd != Path(retained.cwd)
+            cwd = str(canonical_cwd)
+            create_params["cwd"] = cwd
+        inherited = retained.args if retained is not None else ()
+        if moved_pi:
+            inherited = tuple(arg for arg in inherited if arg != "--approve")
+        args = list(params.get("args", inherited))
         if params.get("approve") is True and "--approve" not in args:
             args.append("--approve")
         if session_ref is None and retained is not None:
@@ -187,7 +199,8 @@ class _AgentStartMixin:
         if session_ref is not None:
             launch["sessionRef"] = session_ref
         return start_member(self, agent, launch, create_params,
-                            replace(selected, cwd=str(cwd), args=tuple(args), session_ref=session_ref))
+                            replace(selected, cwd=str(cwd), args=tuple(args), session_ref=session_ref),
+                            retained=retained, exclude_stored_pi_approval=moved_pi)
 
 
 __all__ = ["_AgentStartMixin"]

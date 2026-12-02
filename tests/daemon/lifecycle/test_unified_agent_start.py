@@ -243,6 +243,9 @@ def test_terminal_finishing_blocks_until_that_member_exits(app, monkeypatch):
     from hyprial.daemon.impl.terminals.supervisor.naming import member_terminal_labels
 
     agent = app.agents.create("worker")
+    app.desired_state.upsert_harness(HarnessLaunchSpec(
+        "pi", agent.actor, False, cwd=str(app.state_dir), member="editor", status="stopped",
+    ))
     socket = Path(app.state_dir) / "core.test"
     socket.touch()
     monkeypatch.setattr(preflight, "hc_core_socket_path", lambda _: socket)
@@ -254,8 +257,51 @@ def test_terminal_finishing_blocks_until_that_member_exits(app, monkeypatch):
     assert failure.value.code == ipc_errors.TERMINAL_STILL_FINISHING
     assert app.agents.current("worker") == agent
     assert start(app, member="author")["running"]
+    app.desired_state.remove_harness("pi", agent.actor, "editor")
+    app.desired_state.upsert_harness(HarnessLaunchSpec(
+        "pi", agent.actor, False, cwd=str(app.state_dir), member="editor",
+    ))
+    with pytest.raises(DaemonRequestError) as running:
+        start(app, member="editor")
+    assert running.value.code == "AGENT_ALREADY_RUNNING"
     terminals.clear()
     assert start(app, member="editor")["running"]
+
+
+@pytest.mark.parametrize("prior_headless", [True, False], ids=["headless", "previous-interactive"])
+def test_headless_terminal_probe_depends_on_target_member_history(app, monkeypatch, prior_headless):
+    from hyprial.daemon.impl.application.actors.agent_start import preflight
+    from hyprial.daemon.impl.terminals import HcTransportError
+
+    agent = app.agents.create("worker")
+    app.desired_state.upsert_harness(HarnessLaunchSpec(
+        "pi", agent.actor, prior_headless, member="editor", status="stopped",
+    ))
+    app.desired_state.upsert_harness(HarnessLaunchSpec(
+        "pi", agent.actor, False, member="author", status="stopped",
+    ))
+    socket = Path(app.state_dir) / "core.test"
+    socket.touch()
+    monkeypatch.setattr(preflight, "hc_core_socket_path", lambda _: socket)
+    probes = []
+    launches = []
+
+    def unavailable(path):
+        probes.append(path)
+        raise HcTransportError()
+
+    monkeypatch.setattr(preflight, "HcClient", unavailable)
+    monkeypatch.setattr(app, "_ipc_lifecycle_start", lambda _, params: launches.append(params) or {})
+    if prior_headless:
+        assert start(app, member="editor")["running"]
+        assert len(launches) == 1
+        assert probes == []
+    else:
+        with pytest.raises(DaemonRequestError) as denied:
+            start(app, member="editor")
+        assert denied.value.code == ipc_errors.TERMINAL_HOST_UNAVAILABLE
+        assert launches == []
+        assert probes == [socket]
 
 
 def test_socket_length_refusal_precedes_creation(app, monkeypatch):

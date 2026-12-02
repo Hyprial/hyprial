@@ -617,7 +617,11 @@ class _LifecycleOpsMixin(_HarnessArgsLifecycleMixin, _AgentStartMixin):
         except (AgentError, DomainCommandError) as error:
             raise DaemonRequestError(error.code, str(error)) from error
 
-    def _ipc_lifecycle_start(self, method, params, *, expected_entity_token: str | None = None) -> Any:
+    def _ipc_lifecycle_start(
+        self, method, params, *, expected_entity_token: str | None = None,
+        retained_stopped_launch: HarnessLaunchSpec | None = None,
+        exclude_stored_pi_approval: bool = False,
+    ) -> Any:
         resume_preflight = method == "lifecycle.resume.preflight"
         if not resume_preflight and params.get("executionRuntime") is not None:
             raise DaemonRequestError(
@@ -689,6 +693,7 @@ class _LifecycleOpsMixin(_HarnessArgsLifecycleMixin, _AgentStartMixin):
             harness,
             spec.args,
             ignore_stored=params.get("ignoreStoredHarnessArgs") is True,
+            **({"exclude_stored_pi_approval": True} if exclude_stored_pi_approval else {}),
         )
         if expected_entity_token is not None and (registered_agent is None or registered_agent.entity_token != expected_entity_token):
             raise DaemonRequestError(ipc_errors.AGENT_INCARNATION_MISMATCH, "Agent changed before fenced start")
@@ -797,7 +802,8 @@ class _LifecycleOpsMixin(_HarnessArgsLifecycleMixin, _AgentStartMixin):
             if expected_entity_token is not None:
                 operation = LifecycleOperation.resume(
                     operation_id,
-                    replace(self._lifecycle_spec(spec), expected_entity_token=expected_entity_token),
+                    replace(self._lifecycle_spec(spec), expected_entity_token=expected_entity_token,
+                            retained_stopped=retained_stopped_launch),
                 )
             operation = replace(operation, observed_entity_token=(
                 prior_agent.entity_token if prior_agent is not None else None
@@ -817,7 +823,8 @@ class _LifecycleOpsMixin(_HarnessArgsLifecycleMixin, _AgentStartMixin):
             last_error = self._harness_last_error(spec)
             try:
                 established_ref = self._verify_started_resume(
-                    spec, resume_ref, timeout=LIFECYCLE_WAIT_MARGIN_SECONDS
+                    spec, resume_ref, timeout=LIFECYCLE_WAIT_MARGIN_SECONDS,
+                    **({"stopped_undo": operation} if retained_stopped_launch is not None else {}),
                 )
             except DaemonRequestError as resume_error:
                 if replaced_interactive:

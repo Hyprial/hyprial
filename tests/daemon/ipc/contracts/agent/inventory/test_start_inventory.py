@@ -393,6 +393,181 @@ def test_stopped_member_is_confirmed_running_then_explicitly_stopped(app, lifecy
     assert not app.desired_state.load().harnesses
 
 
+@pytest.mark.parametrize("selection", ["same", "changed", "reapproved", "explicit-args"])
+@pytest.mark.parametrize("store_approval", [False, True])
+def test_stopped_pi_approval_is_bound_to_its_directory(
+    app, pinned_binary, lifecycle_host, tmp_path, monkeypatch, record_property, selection, store_approval,
+):
+    import subprocess
+    from time import monotonic_ns
+
+    from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+    from hyprial.daemon.impl.harnesses.pi.loader import resolve_approved_pi_project
+    from hyprial.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand
+    from hyprial.kernel import HarnessLaunchSpec
+    from tests.daemon.harnesses.actors.authority.support import _Process
+    from tests.daemon.lifecycle.primitives.test_resume import _pi_transcript
+
+    owner = app.agents.create("worker", harness_args={"pi": ["--approve"]} if store_approval else {})
+    old = tmp_path / "old"
+    other = tmp_path / "other"
+    pi_dir = tmp_path / "pi"
+    monkeypatch.setenv("PI_CODING_AGENT_DIR", str(pi_dir))
+    for cwd in (old, other):
+        cwd.mkdir()
+        subprocess.run(["git", "init", "--quiet", str(cwd)], check=True)
+        _pi_transcript(pi_dir, cwd, "retained")
+    stopped = HarnessLaunchSpec(
+        "pi", owner.actor, True, member="editor", cwd=str(old),
+        args=("--offline", "--approve"), session_ref="retained", status="stopped",
+    )
+    app.desired_state.upsert_harness(stopped)
+    admissions = []
+    attempts = []
+    processes = []
+    on_lifecycle = HarnessRuntimeActor._on_lifecycle
+
+    def observe_lifecycle(self, request):
+        if isinstance(request.payload, EnsureHarnessCommand):
+            admissions.append((request.operation_id, request.attempt_token, monotonic_ns()))
+        return on_lifecycle(self, request)
+
+    class Process(_Process):
+        session_ref = "retained"
+
+    def launch(spec):
+        attempts.append((spec, monotonic_ns()))
+        resolve_approved_pi_project(cwd=spec.cwd, runtime_args=spec.args)
+        process = Process()
+        processes.append(process)
+        return process
+
+    monkeypatch.setattr(HarnessRuntimeActor, "_on_lifecycle", observe_lifecycle)
+    lifecycle_host(launch)
+    assert not admissions and not attempts
+    cwd = old if selection == "same" else other
+    params = {"name": owner.actor, "member": "editor", "cwd": str(cwd)}
+    if selection == "reapproved":
+        params["approve"] = True
+    if selection == "explicit-args":
+        params["args"] = ["--offline", "--approve"]
+    requested_at = monotonic_ns()
+    response = _wire_af_unix(app, "agent.start", params)
+    returned_at = monotonic_ns()
+    trace = [
+        (operation, token, spec.name, spec.harness, spec.member, admitted_at - requested_at, launched_at - requested_at)
+        for (operation, token, admitted_at), (spec, launched_at) in zip(admissions, attempts)
+    ]
+    record_property("pi_launch_trace_ns", repr(trace))
+    record_property("pi_start_return_ns", returned_at - requested_at)
+    assert len(admissions) == len(attempts) and attempts, (admissions, attempts)
+    assert len({(operation, token) for operation, token, *_ in trace}) == 1, trace
+    assert all(requested_at <= admitted < launched <= returned_at for (_, _, admitted), (_, launched)
+               in zip(admissions, attempts, strict=True)), trace
+    assert all(launched < next_admitted for (_, launched), (_, _, next_admitted)
+               in zip(attempts, admissions[1:])), trace
+    if selection == "changed":
+        assert response.get("error", {}).get("code") == "PI_P2_LAUNCH_UNTRUSTED", response
+        assert app.desired_state.load().harnesses == (stopped,)
+        assert not processes
+    else:
+        assert response.get("result", {}).get("sessionRef") == "retained", response
+        assert len(attempts) == len(processes) == 1
+    expected_args = ("--offline",) if selection == "changed" else ("--offline", "--approve")
+    assert {(spec.name, spec.harness, spec.member, spec.cwd, spec.args) for spec, _ in attempts} == {
+        (owner.actor, "pi", "editor", str(cwd), expected_args),
+    }
+    assert app.agents.current(owner.actor).args_for("pi") == (("--approve",) if store_approval else ())
+
+
+@pytest.mark.parametrize("failure", ["wrong-ref", "unready", "later-write", "later-generation"])
+def test_strict_resume_failure_preserves_stopped_member_intent(
+    app, pinned_binary, lifecycle_host, tmp_path, monkeypatch, failure,
+):
+    from dataclasses import replace
+
+    from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
+    from hyprial.kernel import HarnessLaunchSpec, ipc_errors
+    from tests.daemon.harnesses.actors.authority.support import _Process
+    from tests.daemon.lifecycle.primitives.test_resume import _pi_transcript
+
+    owner = app.agents.create("worker")
+    pi_dir = tmp_path / "pi"
+    monkeypatch.setenv("PI_CODING_AGENT_DIR", str(pi_dir))
+    _pi_transcript(pi_dir, tmp_path, "retained")
+    prior = HarnessLaunchSpec("pi", owner.actor, True, member="editor", cwd=str(tmp_path),
+                              args=("--offline",), session_ref="retained", status="stopped")
+    later = replace(prior, args=("--offline", "--approve"))
+    app.desired_state.upsert_harness(prior)
+    apps = []
+    replacement = []
+    retrying = False
+
+    class Process(_Process):
+        session_ref = "retained"
+
+    def launch(spec):
+        process = Process()
+        apps.append((spec, process))
+        return process
+
+    lifecycle_host(launch)
+    port = app._harnesses
+    real_wait = type(port).wait_ready
+    real_refs = type(port).session_refs
+
+    def wait_ready(self, *args, **kwargs):
+        if failure == "unready" and not retrying:
+            return False
+        return real_wait(self, *args, **kwargs)
+
+    def session_refs(self):
+        refs = real_refs(self)
+        if not retrying:
+            if failure == "later-write":
+                app.desired_state.remove_harness("pi", owner.actor, "editor")
+                app.desired_state.upsert_harness(later)
+                assert app.desired_state.load().harnesses == (later,)
+            if failure == "later-generation" and not replacement:
+                current = app.desired_state.load().harnesses[0]
+                app._run_lifecycle_operation(LifecycleOperation.deactivate(
+                    "replace-resume-stop", app._lifecycle_spec(current),
+                ))
+                target = app._lifecycle_spec(replace(later, status="running"))
+                app._run_lifecycle_operation(LifecycleOperation.resume("replace-resume-start", target))
+                replacement.append((
+                    app.desired_state.load(), app._agent_registry.lifecycle_binding(target.actor),
+                ))
+            return {**refs, ("pi", owner.actor, "editor"): "wrong"}
+        return refs
+
+    monkeypatch.setattr(type(port), "wait_ready", wait_ready)
+    monkeypatch.setattr(type(port), "session_refs", session_refs)
+    params = {"name": owner.actor, "member": "editor"}
+    response = _wire_af_unix(app, "agent.start", params)
+    assert response.get("error", {}).get("code") == ipc_errors.STRICT_RESUME_FAILED, response
+    assert response["error"]["data"]["established"] == (None if failure == "unready" else "wrong")
+    if failure == "later-generation":
+        assert len(replacement) == 1 and len(apps) == 2
+        observed, binding = replacement[0]
+        current = app.desired_state.load()
+        assert current.harnesses == observed.harnesses
+        assert current.lifecycle_resources == observed.lifecycle_resources
+        assert app._agent_registry.lifecycle_binding(app._lifecycle_spec(current.harnesses[0]).actor) == binding
+        assert apps[0][1].stops == 1 and apps[1][1].running and apps[1][1].stops == 0
+        return
+    assert len(apps) == 1
+    expected = later if failure == "later-write" else prior
+    assert app.desired_state.load().harnesses == (expected,)
+    assert apps[0][1].stops == 1
+    retrying = True
+    response = _wire_af_unix(app, "agent.start", params)
+    assert response.get("result", {}).get("sessionRef") == prior.session_ref, response
+    assert apps[-1][0].args == expected.args
+    assert apps[-1][0].cwd == prior.cwd
+    assert app.desired_state.load().harnesses[0].status == "running"
+
+
 @pytest.mark.parametrize("concurrent", [False, True], ids=["bind-only", "later-write"])
 def test_real_failed_resume_restores_the_agent_after_lifecycle_bind(app, pinned_binary, lifecycle_host, tmp_path, monkeypatch, concurrent):
     from tests.daemon.lifecycle.primitives.test_resume import _pi_transcript
@@ -439,6 +614,177 @@ def test_interactive_binding_mode_without_session(app, pinned_binary, lifecycle_
     started = _wire_af_unix(app, "agent.start", {"name": "worker", "harness": "claude", "mode": mode, "cwd": str(tmp_path)})
     assert started.get("result", {}).get("running") is True, started
     assert modes == [mode]
+
+
+@pytest.mark.parametrize("collision", ["start", "release", "stopped"])
+def test_member_slot_rejects_another_agent(
+    app, pinned_binary, lifecycle_host, tmp_path, collision,
+):
+    from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
+    from hyprial.kernel import DaemonRequestError, HarnessLaunchSpec
+    from tests.daemon.harnesses.actors.authority.support import _Process
+
+    owner = app.agents.create("first")
+    other = app.agents.create("second")
+    attempts = []
+
+    def launch(spec):
+        process = _Process()
+        attempts.append((spec, process))
+        return process
+
+    def start(agent):
+        return _wire_af_unix(app, "agent.start", {
+            "name": agent.actor, "member": "editor", "harness": "pi", "cwd": str(tmp_path),
+        })
+
+    lifecycle_host(launch)
+    registry = app._agent_registry
+    spec = HarnessLaunchSpec("pi", owner.actor, True, member="editor", cwd=str(tmp_path), status="stopped")
+    other_spec = HarnessLaunchSpec("pi", other.actor, True, member="editor", cwd=str(tmp_path))
+    uri = app._lifecycle_spec(spec).actor
+    other_uri = app._lifecycle_spec(other_spec).actor
+    if collision == "stopped":
+        app.desired_state.upsert_harness(spec)
+    else:
+        active = start(owner)
+        assert active.get("result", {}).get("running"), active
+    before = app.desired_state.load().harnesses
+    binding = registry.lifecycle_binding(uri)
+    other_before = app.agents.current(other.actor)
+    for attempt in range(2):
+        if collision == "release":
+            operation = LifecycleOperation.deactivate(f"release-other-{attempt}", app._lifecycle_spec(other_spec))
+            with pytest.raises(DaemonRequestError) as exc:
+                app._run_lifecycle_operation(operation)
+            assert exc.value.code == "AGENT_ALREADY_RUNNING"
+        else:
+            response = start(other)
+            assert response.get("error", {}).get("code") == "AGENT_ALREADY_RUNNING", response
+        assert app.desired_state.load().harnesses == before
+        assert registry.lifecycle_binding(uri) == binding
+        assert registry.lifecycle_binding(other_uri) is None
+        assert app.agents.current(other.actor) == other_before
+        assert len(attempts) == (0 if collision == "stopped" else 1)
+        if attempts:
+            assert attempts[0][1].running and attempts[0][1].stops == 0
+
+    if collision == "stopped":
+        assert start(owner).get("result", {}).get("running") is True
+    else:
+        operation = LifecycleOperation.deactivate("release-owner", app._lifecycle_spec(before[0]))
+        app._run_lifecycle_operation(operation)
+        assert attempts[0][1].stops == 1
+        assert start(other).get("result", {}).get("running") is True
+        assert app.desired_state.load().harnesses[0].name == other.actor
+
+
+@pytest.mark.parametrize("registered", [False, True])
+def test_member_slot_has_one_owner_during_start_and_after_delayed_release(
+    app, pinned_binary, lifecycle_host, tmp_path, monkeypatch, registered,
+):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    from hyprial.daemon.impl.application.actors import agent_start
+    from hyprial.daemon.impl.composition.events import DomainCommandError
+    from hyprial.daemon.impl.desired_state.documents import HarnessMemberOwnerConflict
+    from hyprial.daemon.impl.harnesses.runtime.ports import (
+        EnsureHarnessCommand, HarnessLaunchProjection, RemoveHarnessCommand,
+    )
+    from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
+    from hyprial.kernel import LifecycleMutationCompleted, LifecycleMutationRequest
+    from tests.daemon.harnesses.actors.authority.support import _Process
+
+    owner = app.agents.create("first")
+    other = app.agents.create("second") if registered else None
+    other_name = app.agents.native_actor("second")
+    launched = Event()
+    unblock = Event()
+    other_entered = Event()
+    processes = []
+    original_start = agent_start.start_member
+
+    def enter(application, agent, launch, create, spec, **kwargs):
+        if spec.name == other_name:
+            other_entered.set()
+        return original_start(application, agent, launch, create, spec, **kwargs)
+
+    def launch(spec):
+        process = _Process()
+        processes.append((spec, process))
+        if spec.name == owner.actor:
+            launched.set()
+            assert unblock.wait(5)
+        return process
+
+    def start(name):
+        return _wire_af_unix(app, "agent.start", {
+            "name": name, "member": "editor", "harness": "pi", "cwd": str(tmp_path),
+        })
+
+    def resource():
+        return next(item for item in app.desired_state.load().lifecycle_resources
+                    if item.resource_key == "harness:pi:editor")
+
+    monkeypatch.setattr(agent_start, "start_member", enter)
+    lifecycle_host(launch)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(start, owner.actor)
+        try:
+            assert launched.wait(5)
+            second = pool.submit(start, other_name)
+            assert other_entered.wait(5)
+            assert app.desired_state.load().harnesses == ()
+            old = resource()
+            assert old.active and old.payload["name"] == owner.actor
+            competing = LifecycleMutationRequest(
+                "competing-member", "competing-member", "competing-member", None,
+                EnsureHarnessCommand("competing-member", HarnessLaunchProjection(
+                    "pi", other_name, True, member="editor",
+                )),
+            )
+            with pytest.raises(HarnessMemberOwnerConflict):
+                app.desired_state.apply_harness_lifecycle(competing)
+            assert resource() == old
+        finally:
+            unblock.set()
+        first_response = first.result(timeout=10)
+        second_response = second.result(timeout=10)
+    assert first_response.get("result", {}).get("running") is True, first_response
+    assert second_response.get("error", {}).get("code") == "AGENT_ALREADY_RUNNING", second_response
+    first_row, = app.desired_state.load().harnesses
+    assert first_row.name == owner.actor and len(processes) == 1
+    assert resource().resource_token == old.resource_token
+    assert processes[0][1].running and processes[0][1].stops == 0
+    assert app.agents.current(other_name) == other
+    first_target = app._lifecycle_spec(first_row)
+    release = LifecycleOperation.deactivate("transfer-member-slot", first_target)
+    app._run_lifecycle_operation(release)
+    assert processes[0][1].stops == 1
+    accepted = start(other_name)
+    assert accepted.get("result", {}).get("running") is True, accepted
+    new = resource()
+    assert new.active and new.resource_token != old.resource_token
+    new_row, = app.desired_state.load().harnesses
+    new_uri = app._lifecycle_spec(new_row).actor
+    binding = app._agent_registry.lifecycle_binding(new_uri)
+    assert binding and new_row.name == other_name
+    assert app._agent_registry.lifecycle_binding(first_target.actor) is None
+
+    stale = LifecycleMutationRequest(
+        "delayed-member-release", "delayed-member-release", "delayed-member-release", old.resource_token,
+        RemoveHarnessCommand("delayed-member-release", "pi", owner.actor, member="editor"),
+    )
+    app._run_lifecycle_operation(release)
+    for _ in range(2):
+        with pytest.raises(DomainCommandError) as err:
+            app._harnesses.call(stale, LifecycleMutationCompleted, timeout=5)
+        assert err.value.code == "AGENT_ALREADY_RUNNING"
+        assert resource() == new
+        assert app.desired_state.load().harnesses == (new_row,)
+        assert app._agent_registry.lifecycle_binding(new_uri) == binding
+        assert processes[-1][1].running and processes[-1][1].stops == 0
 
 
 def test_two_active_members_survive_selective_release_and_generation_replay(

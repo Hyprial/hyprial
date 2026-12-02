@@ -5,10 +5,10 @@ from __future__ import annotations
 import os
 from collections.abc import Callable, Mapping
 from contextlib import AbstractContextManager
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
-from urllib.parse import urlsplit
 
 from hyprial.error import codes
 from hyprial.kernel import ManagedHarnessProcess
@@ -45,6 +45,7 @@ from hyprial.daemon.impl.harnesses.python_worker  import (
 from hyprial.daemon.impl.harnesses.streaming.protocol  import TurnCompletedObserver
 from hyprial.identity import ChildEnvironmentLaunch
 from hyprial.identity import AgentRuntimeContext
+from .interactive_env import project_interactive_environment
 from .native_auth import native_auth_observer
 from hyprial.daemon.impl.harnesses.model_routes.connection import BoundChildEnvironmentLaunch
 from hyprial.daemon.impl.harnesses.worker_channel  import WorkerChannel
@@ -67,10 +68,6 @@ InteractiveConnector = Callable[
 LaunchMode = Literal["headless", "interactive"]
 
 _INTERACTIVE_HARNESSES = ("claude", "pi", "codex")
-_GATEWAY_URL_NAMES = frozenset({
-    "ANTHROPIC_BASE_URL", "OPENAI_BASE_URL", "HYPRIAL_ANTHROPIC_BASE_URL", "HYPRIAL_OPENAI_BASE_URL",
-})
-_GATEWAY_ENV_NAMES = _GATEWAY_URL_NAMES | {"NO_PROXY", "no_proxy"}
 _CREDENTIAL_SUFFIXES = ("API_KEY", "APIKEY", "_TOKEN", "SECRET_KEY", "_PASSWORD")
 
 
@@ -83,20 +80,10 @@ class InteractiveHarnessStartError(HarnessStartError):
 
 
 def _has_interactive_credentials(environment: Mapping[str, str]) -> bool:
-    for name, value in environment.items():
-        if not value:
-            continue
-        normalized = name.upper()
-        if normalized == KEY_ENV or normalized.endswith(_CREDENTIAL_SUFFIXES):
-            return True
-        if normalized in _GATEWAY_URL_NAMES:
-            try:
-                url = urlsplit(value)
-            except ValueError:
-                return True
-            if url.username is not None or url.password is not None or url.query or url.fragment:
-                return True
-    return False
+    return any(
+        value and (name.upper() == KEY_ENV or name.upper().endswith(_CREDENTIAL_SUFFIXES))
+        for name, value in environment.items()
+    )
 
 
 def _interactive_key_refusal(spec: HarnessLaunchSpec) -> InteractiveHarnessStartError:
@@ -137,8 +124,8 @@ def is_streaming_spec(spec: HarnessLaunchSpec) -> bool:
 class HarnessLauncher:
     """Daemon launcher with injectable interactive connectors.
 
-    A connector receives the spec, its worker channel, the resolved complete
-    launch, and a gateway-only environment used when there is no complete launch.
+    A connector receives the spec, its worker channel, a projected launch,
+    and a gateway-only environment when there is no resolved launch.
     """
 
     def __init__(
@@ -398,19 +385,22 @@ class HarnessLauncher:
 
         channel = self._worker_channel_for(spec)
         launch = self._complete_launch_for(spec, channel)
-        fallback_env: dict[str, str] = {}
-        if launch is None:
-            explicit_env = self._legacy_env or {}
-            if _has_interactive_credentials(explicit_env):
-                raise _interactive_key_refusal(spec)
-            fallback_env = {name: explicit_env[name] for name in _GATEWAY_ENV_NAMES if name in explicit_env}
-        elif (
+        if launch is not None and (
             launch.grants
             or (isinstance(launch, BoundChildEnvironmentLaunch) and launch.model_binding is not None)
-            or _has_interactive_credentials(launch.environment.for_exec())
         ):
             raise _interactive_key_refusal(spec)
-        return connector(spec, channel, launch, fallback_env)
+        environment = (self._legacy_env or {}) if launch is None else launch.environment.for_exec()
+        if _has_interactive_credentials(environment):
+            raise _interactive_key_refusal(spec)
+        try:
+            projected = project_interactive_environment(environment, include_runtime=launch is not None)
+        except ValueError:
+            raise _interactive_key_refusal(spec) from None
+        if launch is None:
+            return connector(spec, channel, None, projected)
+        complete = type(launch.environment)(tuple(sorted(projected.items())))
+        return connector(spec, channel, replace(launch, environment=complete), {})
 
     def _start_agent_sdk(self, spec: HarnessLaunchSpec) -> ManagedHarnessProcess:
         process = self._agent_sdk_factory(spec)

@@ -44,10 +44,13 @@ class _HarnessArgsLifecycleMixin:
         *,
         ignore_stored: bool,
         reject_invalid: bool = True,
+        exclude_stored_pi_approval: bool = False,
     ) -> tuple[tuple[str, ...], Agent | None, tuple[str, ...]]:
         registered = self.agents.current(name)
         available = () if registered is None else registered.args_for(harness)
         stored = () if ignore_stored else available
+        if exclude_stored_pi_approval and harness == "pi":
+            stored = tuple(arg for arg in stored if arg != "--approve")
         merged = merge_harness_launch_args(
             stored, explicit, harness=harness, validate=False
         )

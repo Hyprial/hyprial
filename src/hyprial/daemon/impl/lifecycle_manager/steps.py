@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict
+from hyprial.kernel import HarnessLaunchSpec
 from hyprial.identity import (
     AgentMutationCompleted,
     BindAgentCommand,
@@ -164,7 +165,14 @@ def _plan(operation: LifecycleOperation) -> tuple[_Step, ...]:
     if operation.kind is LifecycleKind.RESUME:
         return _resume_steps(operation.target)
     if operation.kind is LifecycleKind.DEACTIVATE:
-        return _deactivate_steps(operation.target)
+        steps = _deactivate_steps(operation.target)
+        if not operation.target.deactivate_fences:
+            return steps
+        by_domain = {step.domain: step for step in steps}
+        fences = operation.target.deactivate_fences
+        if fences[0][0] != "harness":
+            raise ValueError("fenced deactivation must start with harness removal")
+        return tuple(by_domain[domain] for domain, _ in fences)
     if operation.kind is LifecycleKind.REMOVE:
         return _remove_steps(operation.target)
     if operation.source is None:
@@ -210,7 +218,7 @@ def _command(
         return ReleaseAgentCommand(correlation, spec.actor)
     if step.domain == "harness":
         if operation == "ensure":
-            return EnsureHarnessCommand(correlation, spec.harness)
+            return EnsureHarnessCommand(correlation, spec.harness, spec.retained_stopped)
         return RemoveHarnessCommand(
             correlation,
             spec.harness.harness,
@@ -218,6 +226,8 @@ def _command(
             interruption_reason=spec.interruption_reason,
             member=spec.harness.member,
             keep_intent=spec.keep_intent,
+            restore_stopped=spec.retained_stopped,
+            expected_launch_attempt=spec.expected_launch_attempt,
         )
     if step.domain == "session":
         session = spec.session
@@ -306,6 +316,9 @@ def _spec_payload(spec: LifecycleSpec) -> dict[str, object]:
             else {}
         ),
         **({"keepIntent": True} if spec.keep_intent else {}),
+        **({"retainedStopped": spec.retained_stopped.to_json()} if spec.retained_stopped is not None else {}),
+        **({"deactivateFences": spec.deactivate_fences} if spec.deactivate_fences else {}),
+        **({"expectedLaunchAttempt": spec.expected_launch_attempt} if spec.expected_launch_attempt is not None else {}),
     }
 
 
@@ -394,6 +407,12 @@ def _spec_from_payload(raw: dict[str, object]) -> LifecycleSpec:
         interruption_reason=_optional_str(raw.get("interruptionReason")),
         expected_entity_token=raw.get("expectedEntityToken"),
         keep_intent=raw.get("keepIntent") is True,
+        retained_stopped=(
+            HarnessLaunchSpec.from_json(raw["retainedStopped"], "lifecycle.retainedStopped")
+            if "retainedStopped" in raw else None
+        ),
+        deactivate_fences=tuple((name, token) for name, token in raw.get("deactivateFences", ())),
+        expected_launch_attempt=_optional_str(raw.get("expectedLaunchAttempt")),
     )
 
 

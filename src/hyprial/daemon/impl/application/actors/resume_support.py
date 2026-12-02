@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import os
+from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
@@ -23,7 +24,7 @@ from hyprial.daemon.impl.lifecycle.primitives import (
     require_resumable_session,
     strict_resume,
 )
-from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
+from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation, LifecycleSpec
 
 
 class _ResumeSupportMixin:
@@ -96,7 +97,8 @@ class _ResumeSupportMixin:
         )
 
     def _verify_started_resume(
-        self, spec: HarnessLaunchSpec, session_ref: str, *, timeout: float
+        self, spec: HarnessLaunchSpec, session_ref: str, *, timeout: float,
+        stopped_undo: LifecycleOperation | None = None,
     ) -> str:
         """The started worker must be ON the requested session, or not run.
 
@@ -117,24 +119,47 @@ class _ResumeSupportMixin:
             )
         except StrictResumeError as error:
             failure = error
-        self._run_lifecycle_operation(
-            LifecycleOperation.deactivate(
-                f"lifecycle-start-resume-undo:{uuid4().hex}",
-                self._lifecycle_spec(spec),
+        undo_id = f"lifecycle-start-resume-undo:{uuid4().hex}"
+        if stopped_undo is None:
+            self._run_lifecycle_operation(LifecycleOperation.deactivate(undo_id, self._lifecycle_spec(spec)))
+            detail = (
+                f"did not become ready within {timeout}s"
+                if not failure.ready
+                else f"established session {failure.data['established']!r} instead"
             )
+            raise DaemonRequestError(
+                ipc_errors.STRICT_RESUME_FAILED,
+                f"resume of {spec.harness} session {session_ref!r} for {spec.name} "
+                f"did not hold: the worker {detail}; it was stopped rather than "
+                "left running on a fresh session",
+                failure.data,
+            ) from failure
+        try:
+            target = self._stopped_resume_cleanup_target(stopped_undo)
+            self._run_lifecycle_operation(LifecycleOperation.deactivate(undo_id, target))
+        except (DaemonRequestError, RuntimeError) as error:
+            self._log_lifecycle_operation(
+                "warn", "daemon.lifecycle.resume_cleanup.failed",
+                operationId=undo_id, errorCode=getattr(error, "code", None),
+            )
+        raise failure
+
+    def _stopped_resume_cleanup_target(self, operation: LifecycleOperation) -> LifecycleSpec:
+        journal = self._state_persistence.settled_journal
+        start_id = operation.operation_id
+        owned = set(journal.compensable_forward(start_id))
+        harness_receipt = journal.completed_receipt(start_id, "harness.ensure", "forward")
+        fences = (("harness", harness_receipt.resource_token),) + tuple(
+            (domain, journal.forward_resource_token(start_id, ensure))
+            for domain, ensure in (
+                ("route", "route.managed.ensure"),
+                ("session", "session.register"),
+                ("agent", "agent.bind"),
+            )
+            if ensure in owned
         )
-        detail = (
-            f"did not become ready within {timeout}s"
-            if not failure.ready
-            else f"established session {failure.data['established']!r} instead"
-        )
-        raise DaemonRequestError(
-            ipc_errors.STRICT_RESUME_FAILED,
-            f"resume of {spec.harness} session {session_ref!r} for {spec.name} "
-            f"did not hold: the worker {detail}; it was stopped rather than "
-            "left running on a fresh session",
-            failure.data,
-        ) from failure
+        return replace(operation.target, deactivate_fences=fences,
+                       expected_launch_attempt=harness_receipt.attempt_token)
 
     def _retire_container_artifacts(
         self, harness: str, name: str

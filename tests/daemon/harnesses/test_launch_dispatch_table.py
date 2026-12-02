@@ -9,7 +9,10 @@ from hyprial.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
 from hyprial.daemon.impl.harnesses.worker_channel import WorkerChannel
 from hyprial.error import codes
 from hyprial.identity import ChildEnvironmentLaunch, ModelConnection
-from hyprial.identity.impl.agents.home.environment import CompleteChildEnvironment
+from hyprial.identity.impl.agents.home.environment import (
+    CompleteChildEnvironment,
+    build_complete_child_environment,
+)
 from hyprial.identity.impl.agents.home.native_imports.launch import NativeAuthLaunch
 from hyprial.kernel import HarnessLaunchSpec, ipc_errors
 
@@ -52,15 +55,30 @@ def test_interactive_dispatch_passes_gateway_environment(harness, with_resolutio
         "no_proxy": "127.0.0.1,localhost,::1",
     }
     native_auth = NativeAuthLaunch(channel.hyprial_home, harness, None, ("import", "manifest"))
-    launch = ChildEnvironmentLaunch(
-        CompleteChildEnvironment(tuple(gateway.items())), channel.actor, native_auth_launch=native_auth,
+    runtime = {"HOME": str(channel.hyprial_home), "PATH": "/fixture/bin", "TERM": "xterm"}
+    excluded = {
+        "HTTPS_PROXY": "http://user:synthetic-proxy@localhost:8080",
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "url.https://synthetic-git@example.invalid/.insteadOf",
+        "GIT_CONFIG_VALUE_0": "https://example.invalid/",
+        "SSH_AUTH_SOCK": "/fixture/socket",
+    }
+    runtime["HYPRIAL_WORKER_ACTOR"] = channel.actor
+    composed = build_complete_child_environment(
+        base={key: value for key, value in {**runtime, **gateway, **excluded}.items()
+              if key not in {"ANTHROPIC_BASE_URL", "OPENAI_BASE_URL", "HYPRIAL_WORKER_ACTOR"}},
+        generated={"HYPRIAL_WORKER_ACTOR": channel.actor},
     )
+    complete = CompleteChildEnvironment(tuple({
+        **composed.for_exec(), **gateway, "CUSTOM_PAYLOAD": "synthetic-custom-value",
+    }.items()))
+    launch = ChildEnvironmentLaunch(complete, channel.actor, native_auth_launch=native_auth)
     resolve = Mock(return_value=launch)
     connector = Mock()
     launcher = HarnessLauncher(
         worker_channel_factory=Mock(return_value=channel),
         child_environment_factory=resolve if with_resolution else None,
-        env=None if with_resolution else gateway,
+        env=None if with_resolution else {**runtime, **gateway, **excluded},
         interactive_connectors={harness: connector},
     )
     spec = HarnessLaunchSpec(harness, "agent", False)
@@ -70,8 +88,8 @@ def test_interactive_dispatch_passes_gateway_environment(harness, with_resolutio
     assert dispatched_spec is spec and dispatched_channel is channel
     if with_resolution:
         resolve.assert_called_once_with(spec, channel)
-        assert dispatched_launch is launch
-        assert dispatched_launch.environment.for_exec() == gateway
+        assert dispatched_launch.native_auth_launch is native_auth
+        assert dispatched_launch.environment.for_exec() == {**runtime, **gateway}
         assert fallback_env == {}
     else:
         assert dispatched_launch is None
@@ -135,3 +153,37 @@ def test_interactive_key_material_is_refused_before_connector(source, channel):
     assert exc.value.code in ipc_errors.ALL_CODES
     assert credential not in str(exc.value)
     connector.assert_not_called()
+
+
+@pytest.mark.parametrize("with_resolution", [True, False])
+@pytest.mark.parametrize(
+    "unsafe_gateway",
+    [
+        {"OPENAI_BASE_URL": "https://example.invalid/v1"},
+        {"ANTHROPIC_BASE_URL": "http://localhost:invalid/v1"},
+        {"HYPRIAL_OPENAI_BASE_URL": "http://127.0.0.1/v1?key=synthetic"},
+        {"OPENAI_BASE_URL": "http://localhost/v1/synthetic-secret"},
+        {"ANTHROPIC_BASE_URL": "http://localhost:/"},
+        {"NO_PROXY": "localhost,*"},
+        {"no_proxy": "localhost,example.invalid"},
+    ],
+)
+def test_interactive_gateway_must_be_loopback(with_resolution, unsafe_gateway, channel):
+    launch = ChildEnvironmentLaunch(
+        CompleteChildEnvironment(tuple(unsafe_gateway.items())), channel.actor,
+    )
+    connector = Mock()
+    observer = Mock()
+    launcher = HarnessLauncher(
+        worker_channel_factory=Mock(return_value=channel),
+        child_environment_factory=Mock(return_value=launch) if with_resolution else None,
+        env=None if with_resolution else unsafe_gateway,
+        interactive_connectors={"pi": connector},
+        process_observer=observer,
+    )
+
+    with pytest.raises(HarnessStartError) as exc:
+        launcher.start(HarnessLaunchSpec("pi", "agent", False))
+    assert exc.value.code == codes.INTERACTIVE_KEY_CONNECTION_UNSUPPORTED
+    connector.assert_not_called()
+    observer.assert_not_called()

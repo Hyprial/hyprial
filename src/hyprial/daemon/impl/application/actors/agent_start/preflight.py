@@ -1,8 +1,8 @@
 """Read member launch evidence before changing the Agent or its launch intent."""
 
 from pathlib import Path
-from urllib.parse import urlsplit
 
+from hyprial.daemon.impl.harnesses.runtime.interactive_env import safe_gateway_setting
 from hyprial.identity import AgentAlreadyRunning, AgentHomeError, AgentSecretStore
 from hyprial.kernel import DaemonRequestError, hc_core_socket_path, ipc_errors
 from hyprial.daemon.impl.terminals import HcClient, terminal_errors
@@ -10,33 +10,6 @@ from hyprial.daemon.impl.terminals.supervisor.environment import (
     validate_hc_socket_paths,
 )
 from hyprial.daemon.impl.terminals.supervisor.naming import parse_member_terminal_labels
-
-
-def safe_gateway_setting(name, value):
-    if name in {"NO_PROXY", "no_proxy"}:
-        return all(
-            host.strip() in {"127.0.0.1", "localhost", "::1"}
-            for host in value.split(",")
-        )
-    if name not in {
-        "ANTHROPIC_BASE_URL",
-        "OPENAI_BASE_URL",
-        "HYPRIAL_ANTHROPIC_BASE_URL",
-        "HYPRIAL_OPENAI_BASE_URL",
-    }:
-        return False
-    try:
-        url = urlsplit(value)
-        return (
-            url.scheme in {"http", "https"}
-            and url.hostname in {"127.0.0.1", "localhost", "::1"}
-            and url.username is None
-            and url.password is None
-            and not url.query
-            and not url.fragment
-        )
-    except ValueError:
-        return False
 
 
 def requires_secret(app, agent, harness):
@@ -66,13 +39,18 @@ def requires_secret(app, agent, harness):
 
 
 def matches_member(row, name, member):
-    observed = (
-        row.get("member") or str(row.get("id", "")).partition(":")[2] or row.get("name")
-    )
-    return row.get("name") == name and observed == (member or name)
+    if row.get("name") != name:
+        return False
+    target = member or name
+    if row.get("member"):
+        return row["member"] == target
+    harness_id = row.get("id")
+    if harness_id and row.get("runtime"):
+        return harness_id == f"{row['runtime']}:{target}"
+    return target == name
 
 
-def check_member(app, agent, spec):
+def check_member(app, agent, spec, previous_rows):
     if not spec.headless and requires_secret(app, agent, spec.harness):
         raise DaemonRequestError(
             ipc_errors.INTERACTIVE_KEY_CONNECTION_UNSUPPORTED,
@@ -95,8 +73,10 @@ def check_member(app, agent, spec):
     if not spec.headless:
         with terminal_errors():
             validate_hc_socket_paths(app.hyprial_home)
+    if agent is None or (spec.headless and all(row.headless for row in previous_rows)):
+        return
     socket = hc_core_socket_path(app.hyprial_home)
-    if agent is None or not socket.exists():
+    if not socket.exists():
         return
     with terminal_errors():
         terminals = HcClient(socket).terminal_list(all=False)
@@ -108,17 +88,20 @@ def check_member(app, agent, spec):
             and identity["member"] == spec.member
             and terminal.state == "live"
         ):
-            if any(
-                row.name == spec.name
-                and row.member == spec.member
-                and row.status == "running"
-                for row in app.desired_state.load().harnesses
-            ):
-                raise DaemonRequestError(
-                    AgentAlreadyRunning.code,
-                    "Member already running. Use 'hyprial agent tui attach'.",
-                )
-            raise DaemonRequestError(
-                ipc_errors.TERMINAL_STILL_FINISHING,
-                "The previous member terminal is still live.",
-            )
+            break
+    else:
+        return
+    if any(
+        row.name == spec.name
+        and row.member == spec.member
+        and row.status == "running"
+        for row in app.desired_state.load().harnesses
+    ):
+        raise DaemonRequestError(
+            AgentAlreadyRunning.code,
+            "Member already running. Use 'hyprial agent tui attach'.",
+        )
+    raise DaemonRequestError(
+        ipc_errors.TERMINAL_STILL_FINISHING,
+        "The previous member terminal is still live.",
+    )

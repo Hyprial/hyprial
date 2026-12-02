@@ -46,6 +46,7 @@ Decision record (implB3, 2026-11-02; revB2 REJECT @ dd52727e49)
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 from hyprial.identity import AgentAlreadyRunning, AgentError
@@ -234,7 +235,11 @@ def _start_launch_data_schema(*, operation_id: bool = False) -> dict:
 
 def _start_inherited_create_errors() -> tuple[MethodError, ...]:
     return tuple(
-        error for error in _CREATE_ERRORS if error.code in _START_INHERITED_FROM_CREATE
+        replace(error, description=(
+            "The harness member is already running or belongs to another Agent. "
+            "A harness-bound create refusal may supply the live binding."
+        )) if error.code == AgentAlreadyRunning.code else error
+        for error in _CREATE_ERRORS if error.code in _START_INHERITED_FROM_CREATE
     )
 
 
@@ -318,8 +323,8 @@ def _start_launch_errors() -> tuple[MethodError, ...]:
             data_schema=_START_ERROR_DATA,
             description=(
                 f"{_START_LAUNCH_PRODUCERS[code].capitalize()} refused the "
-                "forward launch; the start did not take effect and is never "
-                "retried; data may name the harness's published refusal."
+                "forward launch; the start did not take effect. Data may name "
+                "the harness's published refusal."
             ),
         )
         for code in _START_LAUNCH_CODES

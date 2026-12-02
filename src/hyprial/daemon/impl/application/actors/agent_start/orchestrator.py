@@ -1,14 +1,40 @@
 """Run the create and lifecycle authorities under one daemon request."""
 
+from threading import Lock
 from uuid import uuid4
+from weakref import WeakValueDictionary
 
+from hyprial.daemon.impl.desired_state.documents import (
+    HarnessMemberOwnerConflict,
+    check_harness_member_owner,
+)
 from hyprial.identity import AgentAlreadyRunning
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from hyprial.kernel import DaemonRequestError, MemberLaunchKey, ipc_errors
 
 from .rollback import restore_agent, take_snapshots
 
 
-def start_member(app, agent, launch, create, spec):
+_member_gate_lock = Lock()
+_member_gates = WeakValueDictionary()
+
+
+def start_member(app, agent, launch, create, spec, *, retained, exclude_stored_pi_approval):
+    key = MemberLaunchKey(spec.member or spec.name, spec.harness)
+    with _member_gate_lock:
+        gate = _member_gates.get((app, key))
+        if gate is None:
+            gate = Lock()
+            _member_gates[(app, key)] = gate
+    with gate:
+        try:
+            check_harness_member_owner(app.desired_state.load(), key, spec.name)
+        except HarnessMemberOwnerConflict as error:
+            raise DaemonRequestError(AgentAlreadyRunning.code, str(error)) from error
+        return _start_claimed_member(app, agent, launch, create, spec,
+                                     retained=retained, exclude_stored_pi_approval=exclude_stored_pi_approval)
+
+
+def _start_claimed_member(app, agent, launch, create, spec, *, retained, exclude_stored_pi_approval):
     from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
 
     if spec.session_ref is not None:
@@ -45,6 +71,10 @@ def start_member(app, agent, launch, create, spec):
             if snapshots is not None
             else {}
         )
+        if snapshots is not None and retained is not None:
+            fence["retained_stopped_launch"] = retained
+        if exclude_stored_pi_approval:
+            fence["exclude_stored_pi_approval"] = True
         started = app._ipc_lifecycle_start("lifecycle.start", launch, **fence)
         if (
             spec.session_ref is not None

@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Callable, Literal
-from hyprial.kernel import PortAdmission
+from hyprial.kernel import HarnessLaunchSpec, PortAdmission
 from hyprial.daemon.impl.harnesses.runtime.ports  import (
     HarnessLaunchProjection,
 )
@@ -59,6 +59,9 @@ class LifecycleSpec:
     interruption_reason: str | None = None
     expected_entity_token: str | None = None
     keep_intent: bool = False
+    retained_stopped: HarnessLaunchSpec | None = None
+    deactivate_fences: tuple[tuple[str, str], ...] = ()
+    expected_launch_attempt: str | None = None
 
     def __post_init__(self) -> None:
         if self.expected_entity_token is not None and (

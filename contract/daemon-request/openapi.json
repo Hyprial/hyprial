@@ -109197,7 +109197,7 @@
             ],
             "type": "object"
           },
-          "description": "A harness-bound create refuses a served agent; data carries the live binding and what this create asked for."
+          "description": "The harness member is already running or belongs to another Agent. A harness-bound create refusal may supply the live binding."
         },
         {
           "code": "AGENT_DEFAULT_ROUTINE_PENDING",
@@ -110528,7 +110528,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "The harness io port's launch-cwd validation refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "The harness io port's launch-cwd validation refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "CLAUDE_CREDENTIAL_MISSING",
@@ -110560,7 +110560,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "The claude credential preflight refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "The claude credential preflight refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "CODEX_CREDENTIAL_MISSING",
@@ -110592,7 +110592,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "The codex credential preflight refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "The codex credential preflight refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "PI_P2_LAUNCH_UNTRUSTED",
@@ -110624,7 +110624,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "The pi p2 project-trust resolution refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "The pi p2 project-trust resolution refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "AGENT_SECRET_RESOLUTION_FAILED",
@@ -110656,7 +110656,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "Launch-time secret-grant resolution refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "Launch-time secret-grant resolution refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "AGENT_RUNTIME_LAUNCH_NOT_ACQUIRED",
@@ -110688,7 +110688,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "The runtime-launch custody lease refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "The runtime-launch custody lease refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "SHARED_CREDENTIAL_CONFLICT",
@@ -110720,7 +110720,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "The launch shared-credential check refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "The launch shared-credential check refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "PROVIDER_UNSAFE_PATH",
@@ -110752,7 +110752,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "The legacy claude native-root preparation refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "The legacy claude native-root preparation refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "UNSUPPORTED",
@@ -110784,7 +110784,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "Native credential preparation on this platform refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "Native credential preparation on this platform refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "WORKER_PROXY_SETTINGS_INVALID",
@@ -110816,7 +110816,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "The per-launch worker-proxy read refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "The per-launch worker-proxy read refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "WORKER_PROXY_URL_INVALID",
@@ -110848,7 +110848,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "The per-launch worker-proxy read refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "The per-launch worker-proxy read refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "WORKER_PROXY_VENDORS_INVALID",
@@ -110880,7 +110880,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "The per-launch worker-proxy read refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "The per-launch worker-proxy read refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "MODEL_CONFIGURATION_INCOMPLETE",
@@ -111689,7 +111689,7 @@
         {
           "code": "AGENT_ALREADY_RUNNING",
           "dataSchema": null,
-          "description": "The agent-domain owner rejected the lifecycle or create command with registry code AGENT_ALREADY_RUNNING; the write did not take effect."
+          "description": "The harness member belongs to another Agent or the Agent registry refused a running binding. The write did not take effect."
         },
         {
           "code": "AGENT_HOME_ACCESS_FAILED",
