@@ -5948,18 +5948,18 @@
         },
         {
           "opts": [
-            "--replace-interactive"
+            "--member"
           ],
           "secondaryOpts": [],
           "required": false,
-          "isFlag": true,
+          "isFlag": false,
           "multiple": false,
           "hidden": false,
-          "type": "boolean",
-          "help": "With --headless, explicitly stop the same actor's interactive connector before starting, then keep its --resume session id. No process is killed by the caller.",
+          "type": "str",
+          "help": "Select the harness member to start.",
           "nargs": 1,
           "metavar": null,
-          "default": false,
+          "default": null,
           "choices": [],
           "min": null,
           "max": null

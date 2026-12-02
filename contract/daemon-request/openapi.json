@@ -23974,6 +23974,12 @@
                     "description": "Pi only: true strictly resolves the explicit existing absolute cwd and approves that canonical directory path for this launch and automatic restoration of its saved launch intent. It is not a one-shot permission. The Pi project guard still applies. False refuses before mutation even with stored --approve; omitted preserves existing stored-argument behavior. False does not revoke prior approval; stop removes the running desired intent. Does not edit harnessArgs.",
                     "type": "boolean"
                   },
+                  "args": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "cwd": {
                     "description": "Existing absolute working directory for this start. Omitted/null preserves the prior launch directory or registered workspace. A valid selection is saved before launch; a later launch failure does not roll back that selection. The Agent home is not moved.",
                     "minLength": 1,
@@ -23981,6 +23987,10 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "effort": {
+                    "minLength": 1,
+                    "type": "string"
                   },
                   "harness": {
                     "description": "Harness to start on; omitted uses the registered preference.",
@@ -23994,6 +24004,18 @@
                     "description": "Ignore stored harnessArgs for this start only without mutating the Agent record.",
                     "type": "boolean"
                   },
+                  "member": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "mode": {
+                    "default": "headless",
+                    "enum": [
+                      "headless",
+                      "interactive"
+                    ],
+                    "type": "string"
+                  },
                   "model": {
                     "description": "Model id preference for this start.",
                     "type": [
@@ -24006,12 +24028,20 @@
                     "minLength": 1,
                     "type": "string"
                   },
+                  "nickname": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
                   "provider": {
                     "description": "Model vendor preference for this start.",
                     "type": [
                       "string",
                       "null"
                     ]
+                  },
+                  "sessionRef": {
+                    "minLength": 1,
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -24046,12 +24076,62 @@
                       "description": "The daemon admitted the background start.",
                       "type": "boolean"
                     },
+                    "harnessHandover": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "actor": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "contextCarriedOver": {
+                          "const": false
+                        },
+                        "nextHarness": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "notice": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "previousHarness": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "previousSessionId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "actor",
+                        "previousHarness",
+                        "previousSessionId",
+                        "nextHarness",
+                        "contextCarriedOver",
+                        "notice"
+                      ],
+                      "type": "object"
+                    },
+                    "mode": {
+                      "const": "interactive"
+                    },
                     "ok": {
                       "const": true
                     },
                     "running": {
                       "description": "True only with positive runtime evidence; a start that was merely accepted never claims it.",
                       "type": "boolean"
+                    },
+                    "sessionRef": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "terminal": {
+                      "minLength": 1,
+                      "type": "string"
                     },
                     "warnings": {
                       "description": "Non-fatal warnings published by the launch funnel; present only when the harness reported some.",
@@ -24084,6 +24164,29 @@
                         "code": {
                           "const": "INVALID_ARGUMENT"
                         },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        },
                         "message": {
                           "type": "string"
                         }
@@ -24099,6 +24202,29 @@
                       "properties": {
                         "code": {
                           "const": "CALLER_NOT_AUTHORIZED"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
                         },
                         "message": {
                           "type": "string"
@@ -24116,6 +24242,29 @@
                         "code": {
                           "const": "TARGET_NOT_AUTHORIZED"
                         },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        },
                         "message": {
                           "type": "string"
                         }
@@ -24131,6 +24280,29 @@
                       "properties": {
                         "code": {
                           "const": "AGENT_NOT_FOUND"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
                         },
                         "message": {
                           "type": "string"
@@ -24148,6 +24320,29 @@
                         "code": {
                           "const": "AGENT_ERROR"
                         },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        },
                         "message": {
                           "type": "string"
                         }
@@ -24164,6 +24359,29 @@
                         "code": {
                           "const": "DAEMON_ERROR"
                         },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        },
                         "message": {
                           "type": "string"
                         }
@@ -24179,6 +24397,29 @@
                       "properties": {
                         "code": {
                           "const": "HARNESS_BINARY_MISSING"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
                         },
                         "message": {
                           "type": "string"
@@ -24230,6 +24471,23 @@
                                 "type": "object"
                               },
                               "type": "array"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [
@@ -24254,6 +24512,29 @@
                         "code": {
                           "const": "USE_ADAPTER_COMMAND"
                         },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        },
                         "message": {
                           "type": "string"
                         }
@@ -24269,6 +24550,370 @@
                       "properties": {
                         "code": {
                           "const": "TRANSFER_STARTS_HELD"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "INTERACTIVE_KEY_CONNECTION_UNSUPPORTED"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "lastError": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "required": [],
+                          "type": "object"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "TERMINAL_STILL_FINISHING"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "lastError": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "required": [],
+                          "type": "object"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "TERMINAL_HOST_UNAVAILABLE"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "lastError": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "required": [],
+                          "type": "object"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "TERMINAL_SOCKET_PATH_TOO_LONG"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "lastError": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "required": [],
+                          "type": "object"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "RESUME_AGENT_RESTORE_FAILED"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "RESUME_SESSION_NOT_FOUND"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "cwd": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "harness": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "lastError": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "name": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "reason": {
+                              "enum": [
+                                "not-found",
+                                "unusable"
+                              ]
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            },
+                            "sessionRef": {
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "STRICT_RESUME_FAILED"
+                        },
+                        "data": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "established": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "harness": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "lastError": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "name": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            },
+                            "sessionRef": {
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "type": "object"
                         },
                         "message": {
                           "type": "string"
@@ -24296,6 +24941,23 @@
                             "agent": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [
@@ -24368,6 +25030,23 @@
                             "requestedRuntime": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [
@@ -24404,6 +25083,23 @@
                             "operationId": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [
@@ -24433,6 +25129,23 @@
                             "actor": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             },
                             "routineError": {
                               "minLength": 1,
@@ -24467,6 +25180,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24494,6 +25224,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24521,6 +25268,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24548,6 +25312,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24575,6 +25356,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24602,6 +25400,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24629,6 +25444,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24656,6 +25488,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24683,6 +25532,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24710,6 +25576,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24737,6 +25620,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24764,6 +25664,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24791,6 +25708,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24818,6 +25752,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24845,6 +25796,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24872,6 +25840,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24899,6 +25884,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24926,6 +25928,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24953,6 +25972,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -24980,6 +26016,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25007,6 +26060,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25034,6 +26104,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25061,6 +26148,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25088,6 +26192,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25115,6 +26236,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25142,6 +26280,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25169,6 +26324,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25196,6 +26368,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25223,6 +26412,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25250,6 +26456,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25277,6 +26500,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25304,6 +26544,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25331,6 +26588,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25358,6 +26632,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25385,6 +26676,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25412,6 +26720,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25439,6 +26764,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25470,6 +26812,23 @@
                             "operationId": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [
@@ -25499,6 +26858,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25526,6 +26902,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25553,6 +26946,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25580,6 +26990,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25607,6 +27034,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25634,6 +27078,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25661,6 +27122,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25688,6 +27166,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25715,6 +27210,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25742,6 +27254,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25769,6 +27298,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25796,6 +27342,23 @@
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "required": [],
@@ -25841,6 +27404,23 @@
                                 "state-unreadable"
                               ],
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "type": "object"
@@ -25884,6 +27464,23 @@
                                 "cell-intent-mismatch"
                               ],
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "type": "object"
@@ -25926,6 +27523,23 @@
                                 "invalid-connection"
                               ],
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "type": "object"
@@ -25968,6 +27582,23 @@
                                 "session-reserved"
                               ],
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "type": "object"
@@ -26012,6 +27643,23 @@
                                 "provenance-missing"
                               ],
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "type": "object"
@@ -26057,6 +27705,23 @@
                                 "session-storage"
                               ],
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "type": "object"
@@ -26102,6 +27767,23 @@
                                 "unreadable"
                               ],
                               "type": "string"
+                            },
+                            "restoreError": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "const": "RESUME_AGENT_RESTORE_FAILED"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
                             }
                           },
                           "type": "object"
@@ -106838,37 +108520,191 @@
       "errors": [
         {
           "code": "INVALID_ARGUMENT",
-          "dataSchema": null,
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "description": "No data: this error carries no data payload."
         },
         {
           "code": "CALLER_NOT_AUTHORIZED",
-          "dataSchema": null,
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "description": "No data: this error carries no data payload."
         },
         {
           "code": "TARGET_NOT_AUTHORIZED",
-          "dataSchema": null,
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "description": "No data: this error carries no data payload."
         },
         {
           "code": "AGENT_NOT_FOUND",
-          "dataSchema": null,
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "description": "No data: this error carries no data payload."
         },
         {
           "code": "AGENT_ERROR",
-          "dataSchema": null,
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "description": "No data: this error carries no data payload."
         },
         {
           "code": "DAEMON_ERROR",
-          "dataSchema": null,
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "description": "No data: this error carries no data payload."
         },
         {
           "code": "HARNESS_BINARY_MISSING",
-          "dataSchema": null,
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "description": "The selected Claude, Codex or Pi executable was not found on the daemon's PATH. Start was refused before Agent record or launch intent mutation; no error data or private paths are exposed. Install the executable or fix the daemon launch environment."
         },
         {
@@ -106907,6 +108743,23 @@
                   "type": "object"
                 },
                 "type": "array"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [
@@ -106919,13 +108772,314 @@
         },
         {
           "code": "USE_ADAPTER_COMMAND",
-          "dataSchema": null,
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "description": "The requested harness is an external-platform adapter; use the adapter start command instead."
         },
         {
           "code": "TRANSFER_STARTS_HELD",
-          "dataSchema": null,
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "description": "Source custody holds the agent during a transfer; an explicit start needs an authenticated override."
+        },
+        {
+          "code": "INTERACTIVE_KEY_CONNECTION_UNSUPPORTED",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "lastError": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "description": "Interactive launches require native authentication or a gateway without injected credentials."
+        },
+        {
+          "code": "TERMINAL_STILL_FINISHING",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "lastError": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "description": "The previous member terminal is still exiting."
+        },
+        {
+          "code": "TERMINAL_HOST_UNAVAILABLE",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "lastError": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "description": "The private terminal host could not serve the launch."
+        },
+        {
+          "code": "TERMINAL_SOCKET_PATH_TOO_LONG",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "lastError": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "description": "The terminal socket path exceeds the platform limit."
+        },
+        {
+          "code": "RESUME_AGENT_RESTORE_FAILED",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "description": "The resume mutation could not be fenced to its existing agent."
+        },
+        {
+          "code": "RESUME_SESSION_NOT_FOUND",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "cwd": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "harness": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "lastError": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "reason": {
+                "enum": [
+                  "not-found",
+                  "unusable"
+                ]
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              "sessionRef": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "description": "The selected transcript is missing or unusable."
+        },
+        {
+          "code": "STRICT_RESUME_FAILED",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "established": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "harness": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "lastError": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              },
+              "sessionRef": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "description": "The started worker did not establish the requested session."
         },
         {
           "code": "AGENT_EXISTS",
@@ -106939,6 +109093,23 @@
               "agent": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [
@@ -106999,6 +109170,23 @@
               "requestedRuntime": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [
@@ -107023,6 +109211,23 @@
               "operationId": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [
@@ -107040,6 +109245,23 @@
               "actor": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               },
               "routineError": {
                 "minLength": 1,
@@ -107062,6 +109284,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107077,6 +109316,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107092,6 +109348,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107107,6 +109380,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107122,6 +109412,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107137,6 +109444,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107152,6 +109476,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107167,6 +109508,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107182,6 +109540,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107197,6 +109572,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107212,6 +109604,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107227,6 +109636,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107242,6 +109668,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107257,6 +109700,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107272,6 +109732,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107287,6 +109764,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107302,6 +109796,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107317,6 +109828,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107332,6 +109860,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107347,6 +109892,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107362,6 +109924,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107377,6 +109956,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107392,6 +109988,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107407,6 +110020,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107422,6 +110052,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107437,6 +110084,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107452,6 +110116,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107467,6 +110148,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107482,6 +110180,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107497,6 +110212,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107512,6 +110244,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107527,6 +110276,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107542,6 +110308,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107557,6 +110340,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107572,6 +110372,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107587,6 +110404,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107602,6 +110436,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107621,6 +110472,23 @@
               "operationId": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [
@@ -107638,6 +110506,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107653,6 +110538,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107668,6 +110570,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107683,6 +110602,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107698,6 +110634,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107713,6 +110666,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107728,6 +110698,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107743,6 +110730,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107758,6 +110762,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107773,6 +110794,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107788,6 +110826,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107803,6 +110858,23 @@
               "lastError": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "required": [],
@@ -107836,6 +110908,23 @@
                   "state-unreadable"
                 ],
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "type": "object"
@@ -107867,6 +110956,23 @@
                   "cell-intent-mismatch"
                 ],
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "type": "object"
@@ -107897,6 +111003,23 @@
                   "invalid-connection"
                 ],
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "type": "object"
@@ -107927,6 +111050,23 @@
                   "session-reserved"
                 ],
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "type": "object"
@@ -107959,6 +111099,23 @@
                   "provenance-missing"
                 ],
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "type": "object"
@@ -107992,6 +111149,23 @@
                   "session-storage"
                 ],
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "type": "object"
@@ -108025,6 +111199,23 @@
                   "unreadable"
                 ],
                 "type": "string"
+              },
+              "restoreError": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "const": "RESUME_AGENT_RESTORE_FAILED"
+                  },
+                  "message": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
               }
             },
             "type": "object"
@@ -108061,6 +111252,12 @@
             "description": "Pi only: true strictly resolves the explicit existing absolute cwd and approves that canonical directory path for this launch and automatic restoration of its saved launch intent. It is not a one-shot permission. The Pi project guard still applies. False refuses before mutation even with stored --approve; omitted preserves existing stored-argument behavior. False does not revoke prior approval; stop removes the running desired intent. Does not edit harnessArgs.",
             "type": "boolean"
           },
+          "args": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "cwd": {
             "description": "Existing absolute working directory for this start. Omitted/null preserves the prior launch directory or registered workspace. A valid selection is saved before launch; a later launch failure does not roll back that selection. The Agent home is not moved.",
             "minLength": 1,
@@ -108068,6 +111265,10 @@
               "string",
               "null"
             ]
+          },
+          "effort": {
+            "minLength": 1,
+            "type": "string"
           },
           "harness": {
             "description": "Harness to start on; omitted uses the registered preference.",
@@ -108081,6 +111282,18 @@
             "description": "Ignore stored harnessArgs for this start only without mutating the Agent record.",
             "type": "boolean"
           },
+          "member": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "mode": {
+            "default": "headless",
+            "enum": [
+              "headless",
+              "interactive"
+            ],
+            "type": "string"
+          },
           "model": {
             "description": "Model id preference for this start.",
             "type": [
@@ -108093,12 +111306,20 @@
             "minLength": 1,
             "type": "string"
           },
+          "nickname": {
+            "minLength": 1,
+            "type": "string"
+          },
           "provider": {
             "description": "Model vendor preference for this start.",
             "type": [
               "string",
               "null"
             ]
+          },
+          "sessionRef": {
+            "minLength": 1,
+            "type": "string"
           }
         },
         "required": [
@@ -108113,12 +111334,62 @@
             "description": "The daemon admitted the background start.",
             "type": "boolean"
           },
+          "harnessHandover": {
+            "additionalProperties": false,
+            "properties": {
+              "actor": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "contextCarriedOver": {
+                "const": false
+              },
+              "nextHarness": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "notice": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "previousHarness": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "previousSessionId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "actor",
+              "previousHarness",
+              "previousSessionId",
+              "nextHarness",
+              "contextCarriedOver",
+              "notice"
+            ],
+            "type": "object"
+          },
+          "mode": {
+            "const": "interactive"
+          },
           "ok": {
             "const": true
           },
           "running": {
             "description": "True only with positive runtime evidence; a start that was merely accepted never claims it.",
             "type": "boolean"
+          },
+          "sessionRef": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "terminal": {
+            "minLength": 1,
+            "type": "string"
           },
           "warnings": {
             "description": "Non-fatal warnings published by the launch funnel; present only when the harness reported some.",

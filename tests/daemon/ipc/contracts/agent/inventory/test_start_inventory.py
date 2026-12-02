@@ -254,3 +254,257 @@ def test_real_missing_cwd_launch_keeps_its_code_across_every_boundary(
         assert not extra, response["error"]
     finally:
         app._lifecycle_manager = None
+
+
+@pytest.fixture
+def lifecycle_host(app):
+    from types import SimpleNamespace
+    from hyprial.daemon.impl.composition import AgentIdentityProjectionView, CorrelatedDomainEvents, HarnessPortClient
+    from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+
+    actors = []
+
+    def install(start):
+        def registration(*args):
+            return SimpleNamespace(close=lambda: None)
+
+        events = CorrelatedDomainEvents()
+        actor = HarnessRuntimeActor(SimpleNamespace(start=start), event_sink=events, desired_state=app.desired_state,
+                                   agent_identity=AgentIdentityProjectionView(app._agent_session_domains))
+        app._harnesses = HarnessPortClient(actor, events)
+        app._inbox = SimpleNamespace(receive=lambda _: None, has_received=lambda _: False, has_fetched=lambda _: False)
+        app._presence = SimpleNamespace(actor_online=lambda _: False, is_blocked=lambda _: False)
+        app._start_lifecycle_manager(transport=SimpleNamespace(declare_liveliness=registration, subscribe=registration, declare_queryable=registration),
+                                     inbox=app._inbox, local_delivery=SimpleNamespace(register_actor=registration), harnesses=app._harnesses)
+        actors.append(actor)
+
+    yield install
+    app._close()
+    for actor in actors:
+        actor.close_runtime(15)
+
+
+@pytest.mark.parametrize(("error", "expected"), [
+    ("acquisition", "TERMINAL_HOST_UNAVAILABLE"), ("generation", "TERMINAL_HOST_UNAVAILABLE"),
+    ("transport", "TERMINAL_HOST_UNAVAILABLE"), ("rpc", "TERMINAL_HOST_UNAVAILABLE"),
+    ("timeout", "TERMINAL_HOST_UNAVAILABLE"), ("os", "TERMINAL_HOST_UNAVAILABLE"),
+    ("command", "TERMINAL_HOST_UNAVAILABLE"), ("path", "TERMINAL_SOCKET_PATH_TOO_LONG"),
+    ("typed", "INTERACTIVE_KEY_CONNECTION_UNSUPPORTED"),
+])
+def test_interactive_launcher_failure_survives_real_io_and_wire(app, pinned_binary, error, expected, tmp_path, lifecycle_host):
+    from subprocess import CalledProcessError
+    from hyprial.daemon.impl.terminals import HcAcquisitionError, HcGenerationIncompatibleError, HcRpcError, HcSocketPathTooLongError, HcTransportError
+
+    class TypedRefusal(RuntimeError):
+        code = "INTERACTIVE_KEY_CONNECTION_UNSUPPORTED"
+
+    errors = {"acquisition": HcAcquisitionError(), "generation": HcGenerationIncompatibleError(),
+              "transport": HcTransportError(), "rpc": HcRpcError(1, "unavailable"),
+              "timeout": RuntimeError(), "os": OSError(), "command": CalledProcessError(1, "test"),
+              "path": HcSocketPathTooLongError(), "typed": TypedRefusal("typed refusal")}
+    calls = []
+
+    def fail(spec):
+        calls.append(spec)
+        raise errors[error]
+
+    lifecycle_host(fail)
+    response = _wire_af_unix(app, "agent.start", {"name": "worker", "harness": "claude", "mode": "interactive", "cwd": str(tmp_path), "model": "chosen"})
+    assert calls and all(not attempt.headless for attempt in calls), response
+    assert response["error"]["code"] == expected, response
+    agent = app.agents.current("worker")
+    assert agent.cwd == str(tmp_path) and agent.model == "chosen"
+    assert not app.desired_state.load().harnesses
+
+
+@pytest.mark.parametrize("target", ["worker", "editor"])
+def test_stopped_member_is_confirmed_running_then_explicitly_stopped(app, lifecycle_host, tmp_path, target):
+    from hyprial.kernel import HarnessLaunchSpec
+    from tests.daemon.harnesses.actors.authority.support import _Process
+
+    attempts = []
+
+    def launch(spec):
+        attempts.append(spec)
+        return _Process()
+
+    agent = app.agents.create("worker")
+    for member in (target, "author"):
+        app.desired_state.upsert_harness(HarnessLaunchSpec("claude", agent.actor, False, cwd=str(tmp_path),
+            member=member, args=("--verbose",), command=(f"/{member}/claude",), status="stopped"))
+    lifecycle_host(launch)
+    started = _wire_af_unix(app, "agent.start", {"name": agent.actor, "member": target, "mode": "interactive"})
+    assert started.get("result", {}).get("running") is True, started
+    assert attempts and attempts[0].command == (f"/{target}/claude",)
+    assert not attempts[0].headless
+    assert {s.member: s.status for s in app.desired_state.load().harnesses} == {target: "running", "author": "stopped"}
+    stopped = _wire_af_unix(app, "agent.stop", {"name": agent.actor})
+    assert stopped.get("result", {}).get("ok"), stopped
+    assert not app.desired_state.load().harnesses
+
+
+@pytest.mark.parametrize("concurrent", [False, True], ids=["bind-only", "later-write"])
+def test_real_failed_resume_restores_the_agent_after_lifecycle_bind(app, pinned_binary, lifecycle_host, tmp_path, monkeypatch, concurrent):
+    from tests.daemon.lifecycle.primitives.test_resume import _pi_transcript
+
+    before = app.agents.create("worker", model="prior")
+    agent_dir = tmp_path / "pi"
+    monkeypatch.setenv("PI_CODING_AGENT_DIR", str(agent_dir))
+    _pi_transcript(agent_dir, tmp_path, "session-1")
+    attempts = []
+
+    def fail(spec):
+        binding = app._agent_registry.lifecycle_binding(spec.name)
+        attempts.append((binding["sessionId"], binding["runtime"]))
+        if concurrent and len(attempts) == 1:
+            app.agents.rename(before.actor, "newer-name")
+        raise RuntimeError("controlled connector refusal")
+
+    lifecycle_host(fail)
+    response = _wire_af_unix(app, "agent.start", {"name": before.actor, "harness": "pi", "mode": "interactive", "cwd": str(tmp_path), "model": "chosen", "sessionRef": "session-1"})
+    assert attempts and set(attempts) == {("session-1", "interactive")}, response
+    assert response["error"]["code"] == "TERMINAL_HOST_UNAVAILABLE", response
+    current = app.agents.current(before.actor)
+    if concurrent:
+        assert response["error"]["data"]["restoreError"]["code"] == "RESUME_AGENT_RESTORE_FAILED"
+        assert current.display_name == "newer-name"
+        assert current.entity_token == before.entity_token
+    else:
+        assert "restoreError" not in (response["error"].get("data") or {}), response
+        assert current == before
+
+
+@pytest.mark.parametrize("mode", ["interactive", "headless"])
+def test_interactive_binding_mode_without_session(app, pinned_binary, lifecycle_host, tmp_path, mode):
+    from tests.daemon.harnesses.actors.authority.support import _Process
+
+    modes = []
+
+    def launch(spec):
+        assert spec.headless == (mode == "headless")
+        modes.append(app._agent_registry.lifecycle_binding(spec.name)["runtime"])
+        return _Process()
+
+    lifecycle_host(launch)
+    started = _wire_af_unix(app, "agent.start", {"name": "worker", "harness": "claude", "mode": mode, "cwd": str(tmp_path)})
+    assert started.get("result", {}).get("running") is True, started
+    assert modes == [mode]
+
+
+def test_two_active_members_survive_selective_release_and_generation_replay(
+    app, pinned_binary, lifecycle_host, tmp_path, monkeypatch
+):
+    from dataclasses import replace
+
+    from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
+    from hyprial.identity import BindAgentCommand, ReleaseAgentCommand
+    from hyprial.kernel import HarnessLaunchSpec, LifecycleMutationCompleted, LifecycleMutationRequest
+    from tests.daemon.harnesses.actors.authority.support import _Process
+    from tests.daemon.lifecycle.primitives.test_resume import _pi_transcript
+
+    agent = app.agents.create("worker")
+    app.agents.record_session(agent.actor, harness="claude", session_id="parent-history")
+    pi_dir = tmp_path / "pi"
+    monkeypatch.setenv("PI_CODING_AGENT_DIR", str(pi_dir))
+    launches = {"author": [], "editor": []}
+    for member in launches:
+        cwd = tmp_path / member
+        cwd.mkdir()
+        _pi_transcript(pi_dir, cwd, f"{member}-session")
+
+    class Process(_Process):
+        session_ref: str
+
+    def launch(spec):
+        process = Process()
+        process.session_ref = spec.session_ref or f"fresh-{spec.member}"
+        launches[spec.member].append((spec, process))
+        return process
+
+    lifecycle_host(launch)
+    domains = app._agent_session_domains
+    registry = app._agent_registry
+
+    def start(member, **params):
+        response = _wire_af_unix(app, "agent.start", {
+            "name": agent.actor, "member": member, "harness": "pi", "mode": "interactive",
+            "cwd": str(tmp_path / member), **params,
+        })
+        assert response.get("result", {}).get("running") is True, response
+        assert "harnessHandover" not in response["result"]
+        return response["result"]
+
+    def rows():
+        return {spec.member: spec for spec in app.desired_state.load().harnesses}
+
+    def observed(member):
+        uri = app._lifecycle_spec(rows()[member]).actor
+        binding = registry.lifecycle_binding(uri)
+        assert binding and binding["actor"] == uri
+        token, active = registry._db.execute(
+            "SELECT resource_token, active FROM lifecycle_resources WHERE resource_key = ?",
+            (f"binding:{uri}",),
+        ).fetchone()
+        assert active and token
+        key = domains.agent.read_binding_key(uri)
+        assert key[0] > 0
+        ref = app._harnesses.session_refs()[("pi", agent.actor, member)]
+        spec, process = launches[member][-1]
+        assert process.running and process.stops == 0
+        assert rows()[member].status == "running"
+        return token, key, binding["sessionId"], ref, id(process), len(launches[member])
+
+    def deactivate(operation):
+        selected = app._lifecycle_spec(rows()["editor"])
+        target = replace(selected, expected_entity_token=agent.entity_token)
+        app._run_lifecycle_operation(LifecycleOperation.deactivate(operation, target))
+        assert registry.lifecycle_binding(target.actor) is None
+        assert launches["editor"][-1][1].stops == 1
+        assert observed("author") == sibling
+        return target.actor
+
+    app.desired_state.upsert_harness(HarnessLaunchSpec(
+        "pi", agent.actor, False, member="editor", cwd=str(tmp_path / "editor"),
+        session_ref="editor-session", status="stopped",
+    ))
+    assert start("author", sessionRef="author-session")["sessionRef"] == "author-session"
+    assert rows()["editor"].status == "stopped"
+    assert start("editor")["sessionRef"] == "editor-session"
+    for member in launches:
+        assert launches[member][-1][0].session_ref == f"{member}-session"
+    sibling = observed("author")
+    previous = observed("editor")
+    assert previous[0] != sibling[0]
+    assert sibling[2:4] == ("author-session", "author-session")
+    editor_uri = deactivate("stop-editor")
+    assert "editor" not in rows()
+    assert start("editor", sessionRef="editor-session")["sessionRef"] == "editor-session"
+    assert launches["editor"][-1][0].session_ref == "editor-session"
+    resumed = observed("editor")
+    assert resumed[0] != previous[0] and resumed[1][0] > previous[1][0]
+    assert observed("author") == sibling
+
+    for payload in (
+        ReleaseAgentCommand("lifecycle:old-editor:compensation:0", editor_uri),
+        BindAgentCommand("lifecycle:old-editor:compensation:1", editor_uri, "pi", "interactive", "editor-session"),
+    ):
+        correlation = payload.correlation_id
+        attempt = correlation.removeprefix("lifecycle:")
+        stale = LifecycleMutationRequest(
+            correlation, attempt, "old-editor", previous[0], payload, expected_entity_token=agent.entity_token,
+        )
+        for _ in range(2):
+            completion = domains.call_agent(stale, LifecycleMutationCompleted)
+            assert not completion.provenance.changed
+            assert observed("editor") == resumed
+            assert observed("author") == sibling
+
+    deactivate("release-editor")
+    assert "editor" not in rows()
+    assert "sessionRef" not in start("editor")
+    assert launches["editor"][-1][0].session_ref is None
+    fresh = observed("editor")
+    assert fresh[0] != resumed[0] and fresh[2:4] == (None, "fresh-editor")
+    assert observed("author") == sibling
+    assert app.agents.current(agent.actor).last_session_id == "parent-history"
+    assert [item.entity_token for item in app.agents.list()] == [agent.entity_token]

@@ -195,11 +195,12 @@ def _command(
         if operation == "destroy":
             return DestroyAgentCommand(correlation, spec.agent_name)
         if operation == "bind":
+            runtime = "headless" if spec.harness.headless else "interactive"
             return BindAgentCommand(
                 correlation,
                 spec.actor,
                 spec.harness.harness,
-                "headless" if spec.session is None else spec.session.runtime,
+                runtime if spec.session is None else spec.session.runtime,
                 (
                     spec.harness.session_ref
                     if spec.session is None

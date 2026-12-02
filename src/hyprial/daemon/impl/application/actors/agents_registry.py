@@ -432,15 +432,19 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
         state = self.desired_state.load()
         self._agent_recovery_failures.clear()
         for spec in state.harnesses:
-            self._ensure_agent(
-                self._canonical_harness_uri(spec.name, spec),
-                harness=spec.harness, interactive=False, cwd=spec.cwd,
-                args=spec.args, provider=spec.model_provider, model=spec.model,
-            )
+            owner_uri = self._agent_address(spec.name, spec.pinned_owner)
+            running = spec.status == "running"
+            if running or self.agents.get(owner_uri) is None:
+                self._ensure_agent(
+                    owner_uri, harness=spec.harness, interactive=not spec.headless,
+                    cwd=spec.cwd, args=spec.args, provider=spec.model_provider, model=spec.model,
+                )
+            if not running:
+                continue
             self._agent_liveness.bind(
                 self._canonical_harness_uri(spec.name, spec),
                 harness=spec.harness,
-                runtime=RUNTIME_HEADLESS,
+                runtime=RUNTIME_HEADLESS if spec.headless else RUNTIME_INTERACTIVE,
                 session_id=spec.session_ref,
             )
         for session in state.interactive_sessions:
@@ -538,6 +542,7 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
         provider: str | None = None,
         model: str | None = None,
         session_ref: str | None = None,
+        expected_agent: Agent | None = None,
     ) -> Agent | None:
         """Get-or-create this machine's record for ``actor`` (A5).
 
@@ -557,7 +562,7 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
         from hyprial.daemon.impl.harnesses.capabilities import declare
         from hyprial.daemon.impl.pac.actors.marker import retain_managed_creation
 
-        agent = self.agents.current(name)
+        agent = expected_agent if expected_agent is not None else self.agents.current(name)
         same_harness = agent is not None and (
             agent.capabilities.get("harness", agent.preferred_harness) == harness
         )
@@ -612,7 +617,11 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
         }
         if cwd is not None and agent.cwd != cwd:
             changes["cwd"] = cwd
-        if changes:
+        if expected_agent is not None:
+            agent = replace(expected_agent, **changes)
+            if not self.agents.compare_and_swap(expected_agent, agent):
+                raise DaemonRequestError(ipc_errors.AGENT_VERSION_CONFLICT, "Agent changed during resume registration.")
+        else:
             agent = self.agents.save(replace(agent, **changes), preserve_harness_args=True)
         self._publish_agent_restore_allow(agent)
         return agent
