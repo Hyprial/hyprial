@@ -566,11 +566,11 @@ class _RegistryRecordsMixin(_RegistrySecretGrantMixin):
     ) -> None:
         """Rotate the fence for a non-lifecycle binding mutation."""
 
-        agent = self.require(actor)
+        _, binding_uri = self.binding_target(actor)
         active = harness is not None and runtime is not None
         payload: dict[str, object] = (
             {
-                "actor": agent.uri,
+                "actor": binding_uri,
                 "harness": harness,
                 "runtime": runtime,
                 "sessionId": session_id,
@@ -580,7 +580,7 @@ class _RegistryRecordsMixin(_RegistrySecretGrantMixin):
         )
         with self._lock, self._db:
             self._record_external_resource_locked(
-                f"binding:{agent.uri}", active, payload
+                f"binding:{binding_uri}", active, payload
             )
     def _record_external_resource_locked(
         self, resource_key: str, active: bool, payload: dict[str, object]

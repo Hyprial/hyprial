@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from hyprial.daemon.impl.desired_state.documents import (
+    StoppedHarnessSuperseded,
     _apply_create_resource,
     _apply_delete_resource,
     _new_stored_receipt,
@@ -10,6 +11,8 @@ from hyprial.daemon.impl.desired_state.documents import (
     _resource_map,
     _stored_receipt,
     _with_external_resource,
+    check_harness_member_owner,
+    harness_receipt_in_flight,
 )
 
 import sqlite3
@@ -301,8 +304,10 @@ class DesiredStateStore(
         name = payload.spec.name if isinstance(payload, EnsureHarnessCommand) else payload.name
         member = (payload.spec.member or payload.spec.name) if isinstance(payload, EnsureHarnessCommand) else (payload.member or payload.name)
         key = f"harness:{harness}:{member}"
+        launch_key = MemberLaunchKey(member, harness)
         with self._lock:
             state = self.published_state()
+            check_harness_member_owner(state, launch_key, name)
             replay = _stored_receipt(state, "harness", request, key)
             if replay is not None:
                 return replay.provenance, True
@@ -312,17 +317,24 @@ class DesiredStateStore(
             }
             current = harnesses.get(MemberLaunchKey(member, harness))
             resources = _resource_map(state)
-            resource = _reconcile_resource(
-                resources.get(("harness", key)),
-                "harness",
-                key,
-                current is not None,
-                {} if current is None else current.to_json(),
-            )
+            resource = resources.get(("harness", key))
+            row_active = current is not None
+            if resource is None or (
+                resource.active != row_active and not harness_receipt_in_flight(state, resource)
+            ):
+                resource = _reconcile_resource(
+                    resource, "harness", key, row_active,
+                    {} if current is None else current.to_json(),
+                )
+            restored_stopped = False
             if isinstance(payload, EnsureHarnessCommand):
                 desired = HarnessLaunchSpec.from_json(
                     payload.spec.to_payload(), "lifecycle.harness"
                 )
+                if payload.retained_stopped is not None:
+                    if current != payload.retained_stopped or current.status != "stopped":
+                        raise StoppedHarnessSuperseded("The stopped member changed before resume.")
+                    resource = replace(resource, active=False)
                 changed, created, resource = _apply_create_resource(
                     resource,
                     request.expected_resource_token,
@@ -338,8 +350,20 @@ class DesiredStateStore(
                     request.expected_resource_token,
                     {} if current is None else current.to_json(),
                 )
-                if changed and not payload.keep_intent:
-                    harnesses.pop(MemberLaunchKey(member, harness), None)
+                if payload.restore_stopped is not None:
+                    snapshot = payload.restore_stopped
+                    if (snapshot.name != name or (snapshot.member or snapshot.name) != member
+                            or snapshot.harness != harness or snapshot.status != "stopped"):
+                        raise ValueError("stopped snapshot does not identify the removed member")
+                    if changed:
+                        harnesses[launch_key] = snapshot
+                        resource = replace(resource, payload=snapshot.to_json())
+                        restored_stopped = True
+                    elif not payload.stop_owned_runtime:
+                        raise StoppedHarnessSuperseded("The resumed member is no longer owned by this attempt.")
+                    changed, created = True, False
+                elif changed and not payload.keep_intent:
+                    harnesses.pop(launch_key, None)
             resources[("harness", key)] = resource
             provenance = MutationProvenance(created, changed, resource.resource_token)
             receipt = _new_stored_receipt(
@@ -362,9 +386,10 @@ class DesiredStateStore(
                 if isinstance(payload, RemoveHarnessCommand)
                 and changed
                 and not payload.keep_intent
+                and payload.restore_stopped is None
                 else None
             )
-            if self._sqlite_shadow.upsert_lifecycle_rows(
+            if not restored_stopped and self._sqlite_shadow.upsert_lifecycle_rows(
                 resource.to_json(), receipt.to_json(), removed_harness
             ):
                 self._publish_incremental(updated)
@@ -401,25 +426,31 @@ class DesiredStateStore(
                 MemberLaunchKey(item.member or item.name, item.harness): item
                 for item in state.harnesses
             }
-            key = MemberLaunchKey(spec.member or spec.name, spec.harness)
-            harnesses[key] = replace(
-                spec, status="running"
-            )
             if found.completed:
-                updated_receipt = found
-            else:
-                updated_receipt = replace(
-                    found,
-                    completed=True,
-                    generation=(
-                        found.generation if generation is None else generation
-                    ),
-                    version=found.version if version is None else version,
-                )
+                return True
+            key = MemberLaunchKey(spec.member or spec.name, spec.harness)
+            resource_key = ("harness", f"harness:{key.harness}:{key.member}")
+            resources = _resource_map(state)
+            resource = resources.get(resource_key)
+            current = harnesses.get(key)
+            if (found.resource_key != resource_key[1] or resource is None or not resource.active
+                    or resource.resource_token != resource_token
+                    or resource.payload.get("name") != spec.name
+                    or (current is not None and current.name != spec.name)):
+                return False
+            harnesses[key] = running = replace(spec, status="running")
+            resources[resource_key] = replace(resource, payload=running.to_json())
+            updated_receipt = replace(
+                found,
+                completed=True,
+                generation=found.generation if generation is None else generation,
+                version=found.version if version is None else version,
+            )
             self.save(
                 replace(
                     state,
                     harnesses=tuple(harnesses[item] for item in sorted(harnesses)),
+                    lifecycle_resources=tuple(resources[item] for item in sorted(resources)),
                     lifecycle_receipts=tuple(
                         updated_receipt if item is found else item
                         for item in state.lifecycle_receipts
@@ -438,6 +469,14 @@ class DesiredStateStore(
         mark.
         """
 
+        return self._mark_harness_status(harness, name, member, "failed")
+
+    def mark_harness_stopped(self, harness: str, name: str, member: str | None = None) -> bool:
+        """Shelve an existing launch row without losing its session reference."""
+
+        return self._mark_harness_status(harness, name, member, "stopped")
+
+    def _mark_harness_status(self, harness: str, name: str, member: str | None, status: str) -> bool:
         with self._lock:
             state = self.load()
             harnesses = {
@@ -446,17 +485,17 @@ class DesiredStateStore(
             }
             key = MemberLaunchKey(member or name, harness)
             current = harnesses.get(key)
-            if current is None:
+            if current is None or current.name != name:
                 return False
-            if current.status == "failed":
+            if current.status == status:
                 return True
-            harnesses[key] = replace(current, status="failed")
-            self.save(
-                replace(
-                    state,
-                    harnesses=tuple(harnesses[item] for item in sorted(harnesses)),
+            harnesses[key] = updated_spec = replace(current, status=status)
+            updated = replace(state, harnesses=tuple(harnesses[item] for item in sorted(harnesses)))
+            if status == "stopped":
+                updated = _with_external_resource(
+                    updated, "harness", f"harness:{harness}:{key.member}", True, updated_spec.to_json(),
                 )
-            )
+            self.save(updated)
             return True
 
     def record_harness_lifecycle_failure(
@@ -580,8 +619,12 @@ class DesiredStateStore(
             launch_key = MemberLaunchKey(member, harness)
             if receipt.provenance.changed:
                 if resource.active:
-                    harnesses.pop(launch_key, None)
-                    resource = replace(resource, active=False)
+                    current = harnesses.get(launch_key)
+                    if current is not None and current.status == "stopped":
+                        resource = replace(resource, active=False, payload=current.to_json())
+                    else:
+                        harnesses.pop(launch_key, None)
+                        resource = replace(resource, active=False)
                 else:
                     restored = HarnessLaunchSpec.from_json(
                         resource.payload, "lifecycle.rollback.harness"
@@ -620,7 +663,7 @@ class DesiredStateStore(
             resources = _resource_map(state)
             resource = resources.get(("harness", receipt.resource_key))
             owns_resource = (
-                receipt.provenance.changed
+                receipt.provenance.created_by_operation
                 and resource is not None
                 and resource.resource_token == resource_token
             )
@@ -875,6 +918,7 @@ class DesiredStateStore(
             # a brand-new row starts at "running" so declared-then-restored
             # staging keeps its pre-U0b behavior.
             key = MemberLaunchKey(spec.member or spec.name, spec.harness)
+            check_harness_member_owner(state, key, spec.name)
             previous = harnesses.get(key)
             harnesses[key] = (
                 spec if previous is None else replace(spec, status=previous.status)
@@ -893,7 +937,7 @@ class DesiredStateStore(
                 "harness",
                 f"harness:{spec.harness}:{spec.member or spec.name}",
                 True,
-                spec.to_json(),
+                harnesses[key].to_json(),
             )
             self.save(updated)
             return updated
@@ -913,23 +957,12 @@ class DesiredStateStore(
                     )
                 ),
             )
-            previous = next(
-                (
-                    item
-                    for item in state.harnesses
-                    if item.harness == harness
-                    and item.name == name
-                    and (member is None or (item.member or item.name) == member)
-                ),
-                None,
-            )
-            if previous is not None:
-                updated = _with_external_resource(
-                    updated,
-                    "harness",
-                    f"harness:{harness}:{member or name}",
-                    False,
-                    previous.to_json(),
-                )
+            for previous in state.harnesses:
+                previous_member = previous.member or previous.name
+                if previous.harness == harness and previous.name == name and member in (None, previous_member):
+                    updated = _with_external_resource(
+                        updated, "harness", f"harness:{harness}:{previous_member}",
+                        False, previous.to_json(),
+                    )
             self.save(updated)
             return updated

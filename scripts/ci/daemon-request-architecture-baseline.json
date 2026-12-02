@@ -1720,12 +1720,6 @@
     },
     {
       "kind": "request-fanout",
-      "path": "src/hyprial/shell/impl/cli/commands/agent/runtime/start.py",
-      "subject": "start.operation",
-      "count": 2
-    },
-    {
-      "kind": "request-fanout",
       "path": "src/hyprial/shell/impl/cli/commands/common/daemon_stop.py",
       "subject": "_request_shutdown",
       "count": 2
@@ -1981,12 +1975,6 @@
       "path": "src/hyprial/shell/impl/cli/commands/agent/runtime/sessions.py",
       "subject": "_start_interactive_pi:ps",
       "count": 2
-    },
-    {
-      "kind": "undeclared-method",
-      "path": "src/hyprial/shell/impl/cli/commands/agent/runtime/start.py",
-      "subject": "start.operation:agent.resume.restore",
-      "count": 1
     },
     {
       "kind": "undeclared-method",

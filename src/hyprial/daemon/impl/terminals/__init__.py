@@ -1,5 +1,10 @@
 """hc terminal backend internals."""
 
+from contextlib import contextmanager
+from subprocess import CalledProcessError
+
+from hyprial.kernel import DaemonRequestError, ipc_errors
+
 from .acquisition import HcAcquisitionError
 from .acquisition import HcLock
 from .acquisition import HcTargetSpec
@@ -26,7 +31,22 @@ from .supervisor import HcSocketPathTooLongError
 from .supervisor import PrivateCoreSupervisor
 from .supervisor import SupervisorSnapshot
 
+@contextmanager
+def terminal_errors():
+    try:
+        yield
+    except DaemonRequestError:
+        raise
+    except HcSocketPathTooLongError as error:
+        raise DaemonRequestError(ipc_errors.TERMINAL_SOCKET_PATH_TOO_LONG, str(error)) from error
+    except (HcTransportError, RuntimeError, CalledProcessError, OSError) as error:
+        if isinstance(getattr(error, "code", None), str):
+            raise
+        raise DaemonRequestError(ipc_errors.TERMINAL_HOST_UNAVAILABLE, "The private terminal host is unavailable.") from error
+
+
 __all__ = [
+    "terminal_errors",
     "CoreIdentity",
     "CoreStatus",
     "HcAcquisitionError",

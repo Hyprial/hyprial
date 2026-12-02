@@ -5935,6 +5935,12 @@
             "description": "Pi only: true strictly resolves the explicit existing absolute cwd and approves that canonical directory path for this launch and automatic restoration of its saved launch intent. It is not a one-shot permission. The Pi project guard still applies. False refuses before mutation even with stored --approve; omitted preserves existing stored-argument behavior. False does not revoke prior approval; stop removes the running desired intent. Does not edit harnessArgs.",
             "type": "boolean"
           },
+          "args": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "cwd": {
             "description": "Existing absolute working directory for this start. Omitted/null preserves the prior launch directory or registered workspace. A valid selection is saved before launch; a later launch failure does not roll back that selection. The Agent home is not moved.",
             "minLength": 1,
@@ -5942,6 +5948,10 @@
               "string",
               "null"
             ]
+          },
+          "effort": {
+            "minLength": 1,
+            "type": "string"
           },
           "harness": {
             "description": "Harness to start on; omitted uses the registered preference.",
@@ -5955,6 +5965,18 @@
             "description": "Ignore stored harnessArgs for this start only without mutating the Agent record.",
             "type": "boolean"
           },
+          "member": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "mode": {
+            "default": "headless",
+            "enum": [
+              "headless",
+              "interactive"
+            ],
+            "type": "string"
+          },
           "model": {
             "description": "Model id preference for this start.",
             "type": [
@@ -5967,12 +5989,20 @@
             "minLength": 1,
             "type": "string"
           },
+          "nickname": {
+            "minLength": 1,
+            "type": "string"
+          },
           "provider": {
             "description": "Model vendor preference for this start.",
             "type": [
               "string",
               "null"
             ]
+          },
+          "sessionRef": {
+            "minLength": 1,
+            "type": "string"
           }
         },
         "required": [
@@ -5980,7 +6010,10 @@
         ],
         "type": "object"
       },
-      "selectors": [],
+      "selectors": [
+        "mode",
+        "sessionRef"
+      ],
       "echo": {},
       "mutates": true,
       "gaps": {

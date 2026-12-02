@@ -156,11 +156,11 @@ class _GenerationOpsMixin:
                 else None
             )
             if isinstance(payload, BindAgentCommand):
-                agent = self.registry.require(payload.actor)
+                agent, binding_uri = self.registry.binding_target(payload.actor)
                 launches = self.runtime_launches
                 if launches is not None and launches.destroy_reserved(agent.actor):
                     raise AgentLaunchInProgress("agent destroy is already reserved")
-                incumbent = self.liveness.live_binding(agent.uri)
+                incumbent = self.liveness.live_binding(binding_uri)
                 exact = bool(
                     incumbent is not None
                     and incumbent.harness == payload.harness
@@ -174,11 +174,11 @@ class _GenerationOpsMixin:
                 )
                 if incumbent is not None and not exact and not interactive_handoff:
                     raise AgentAlreadyRunning(
-                        agent.uri, incumbent, payload.harness, name=agent.actor
+                        binding_uri, incumbent, payload.harness, name=agent.actor
                     )
-            provenance, operation, _replayed = self.registry.apply_lifecycle(request)
+            provenance, operation, replayed = self.registry.apply_lifecycle(request)
             self._finish_lifecycle(
-                request, provenance, operation, prior_agent=prior_agent
+                request, provenance, operation, prior_agent=prior_agent, replayed=replayed
             )
         except (AgentError, AgentHomeError, AgentAlreadyRunning) as error:
             self._reject(
@@ -193,6 +193,7 @@ class _GenerationOpsMixin:
         operation: str,
         *,
         prior_agent: Agent | None,
+        replayed: bool = False,
     ) -> None:
         from hyprial.kernel import MutationProvenance
         from hyprial.kernel import LifecycleMutationCompleted
@@ -212,21 +213,22 @@ class _GenerationOpsMixin:
         elif operation == "bind":
             durable = self.registry.lifecycle_binding(str(actor))
             if durable is not None:
-                agent = self.registry.require(str(actor))
-                binding = self.liveness.bind(
-                    agent.uri,
-                    harness=str(durable["harness"]),
-                    runtime=str(durable["runtime"]),
-                    session_id=(
-                        None
-                        if durable.get("sessionId") is None
-                        else str(durable["sessionId"])
-                    ),
-                )
-                self.liveness.touch(agent.uri)
+                agent, binding_uri = self.registry.binding_target(str(actor))
+                binding = self.liveness.binding(binding_uri)
+                rebuild = binding is None and (provenance.changed or request.expected_resource_token is None)
+                if rebuild or (provenance.changed and not replayed):
+                    session_id = durable.get("sessionId")
+                    binding = self.liveness.bind(
+                        binding_uri,
+                        harness=str(durable["harness"]),
+                        runtime=str(durable["runtime"]),
+                        session_id=None if session_id is None else str(session_id),
+                    )
+                    self.liveness.touch(binding_uri)
         elif operation == "release":
-            if provenance.changed:
-                self.liveness.release(str(actor))
+            if provenance.changed and self.registry.lifecycle_binding(str(actor)) is None:
+                _, binding_uri = self.registry.binding_target(str(actor))
+                self.liveness.release(binding_uri)
         else:
             agent = self.registry.get(str(actor))
         version = self.version.bump() if provenance.changed else self.version.read()
@@ -422,11 +424,11 @@ class _GenerationOpsMixin:
             agent=agent,
         )
     def _bind(self, command: BindAgentCommand) -> None:
-        agent = self.registry.require(command.actor)
+        agent, binding_uri = self.registry.binding_target(command.actor)
         launches = self.runtime_launches
         if launches is not None and launches.destroy_reserved(agent.actor):
             raise AgentLaunchInProgress("agent destroy is already reserved")
-        incumbent = self.liveness.live_binding(agent.uri)
+        incumbent = self.liveness.live_binding(binding_uri)
         exact = bool(
             incumbent is not None
             and incumbent.harness == command.harness
@@ -440,30 +442,29 @@ class _GenerationOpsMixin:
         )
         if incumbent is not None and not exact and not interactive_handoff:
             raise AgentAlreadyRunning(
-                agent.uri, incumbent, command.harness, name=agent.actor
+                binding_uri, incumbent, command.harness, name=agent.actor
             )
         if exact:
             binding = incumbent
-            self.liveness.touch(agent.uri)
+            self.liveness.touch(binding_uri)
             changed = False
             # The binding did not move. Activity below may still refresh the
             # projection once per throttle window; ordinary heartbeats do not.
             refresh_projection = False
         else:
-            self.registry.record_session(
-                agent.actor,
-                harness=command.harness,
-                session_id=command.session_id,
-            )
+            if binding_uri == agent.uri:
+                self.registry.record_session(
+                    agent.actor, harness=command.harness, session_id=command.session_id
+                )
             binding = self.liveness.bind(
-                agent.uri,
+                binding_uri,
                 harness=command.harness,
                 runtime=command.runtime,
                 session_id=command.session_id,
             )
             # BindAgentCommand is issued only after the connector's current
             # daemon contact (session register or supervised start).
-            self.liveness.touch(agent.uri)
+            self.liveness.touch(binding_uri)
             changed = True
             refresh_projection = True
             agent = self.registry.require(agent.actor)
@@ -473,7 +474,7 @@ class _GenerationOpsMixin:
             refresh_projection = True
         if changed:
             self.registry.record_external_binding(
-                agent.uri,
+                binding_uri,
                 harness=command.harness,
                 runtime=command.runtime,
                 session_id=command.session_id,
@@ -555,13 +556,17 @@ class _GenerationOpsMixin:
             refresh_projection=False,
         )
     def _release(self, command: ReleaseAgentCommand) -> None:
-        agent = self.registry.get(command.actor)
-        actor = command.actor if agent is None else agent.uri
+        from hyprial.identity.impl.agents.registry._base import AgentNotFoundError
+
+        try:
+            agent, actor = self.registry.binding_target(command.actor)
+        except AgentNotFoundError:
+            agent, actor = None, command.actor
         binding = self.liveness.release(actor)
         changed = binding is not None
         if changed and agent is not None:
             self.registry.record_external_binding(
-                agent.uri, harness=None, runtime=None, session_id=None
+                actor, harness=None, runtime=None, session_id=None
             )
         version = self.version.bump() if changed else self.version.read()
         self._completed(

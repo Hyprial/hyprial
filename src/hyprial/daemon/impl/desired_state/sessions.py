@@ -204,7 +204,7 @@ class _DesiredStateSessionsMixin:
             harnesses: list[HarnessLaunchSpec] = []
             for spec in state.harnesses:
                 ref = refs.get((spec.harness, spec.name, spec.member or spec.name))
-                if ref is not None and ref != spec.session_ref:
+                if spec.status != "stopped" and ref is not None and ref != spec.session_ref:
                     spec = replace(spec, session_ref=ref)
                     changed = True
                 harnesses.append(spec)

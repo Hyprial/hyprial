@@ -162,7 +162,7 @@
     "hyprial.shell.impl.gui.apps",
     "hyprial.shell.impl.gui.errors"
   ],
-  "primedModuleCount": 625,
+  "primedModuleCount": 626,
   "primedModules": [
     "hyprial",
     "hyprial.biz",
@@ -274,6 +274,7 @@
     "hyprial.daemon.impl.harnesses.protocol.common",
     "hyprial.daemon.impl.harnesses.python_worker",
     "hyprial.daemon.impl.harnesses.runtime",
+    "hyprial.daemon.impl.harnesses.runtime.interactive_env",
     "hyprial.daemon.impl.harnesses.runtime.launcher",
     "hyprial.daemon.impl.harnesses.runtime.native_auth",
     "hyprial.daemon.impl.harnesses.runtime.observation",

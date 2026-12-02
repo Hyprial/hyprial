@@ -295,7 +295,7 @@ def test_the_replacement_name_is_accepted_on_every_route() -> None:
     validate_model_selection("pi", None, DEEPSEEK_MODEL)
 
 
-def test_start_persists_explicit_selection_separately_from_harness(
+def test_cli_start_sends_explicit_selection_separately_from_harness(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     calls: list[tuple[str, dict[str, Any]]] = []
@@ -328,13 +328,11 @@ def test_start_persists_explicit_selection_separately_from_harness(
     )
 
     assert result.exit_code == 0, result.output
+    assert [method for method, _ in calls] == ["agent.start"]
     assert calls[0][1]["harness"] == "codex"
     assert calls[0][1]["provider"] == "deepseek"
     assert calls[0][1]["model"] == DEEPSEEK_MODEL
-    assert calls[1][1]["provider"] == "codex"
-    assert calls[1][1]["modelProvider"] == "deepseek"
-    assert calls[1][1]["model"] == DEEPSEEK_MODEL
-    assert calls[1][1]["args"] == []
+    assert "args" not in calls[0][1]
 
 
 def test_start_rejects_duplicate_public_and_passthrough_selection(

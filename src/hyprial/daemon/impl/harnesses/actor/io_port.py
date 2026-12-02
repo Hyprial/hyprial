@@ -145,7 +145,13 @@ class ProcessIoPort:
             try:
                 from hyprial.daemon.impl.processes.process_owner  import own_process, ProcessFactsObserved
 
-                raw_process = self._launcher.start(validated_spec)
+                if validated_spec.headless:
+                    raw_process = self._launcher.start(validated_spec)
+                else:
+                    from hyprial.daemon.impl.terminals import terminal_errors
+
+                    with terminal_errors():
+                        raw_process = self._launcher.start(validated_spec)
                 identity = self._capture_identity(raw_process)
                 self._orphan_processes.observe_start(
                     harness_id,

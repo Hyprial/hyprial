@@ -107,6 +107,11 @@ _PRODUCER_MODULES = (
 #: funnel, ``refuse_reserved_capabilities`` on create) are boundary raises
 #: too, so a code change there fails the guard until declared.
 _BOUNDARY_FUNCTIONS: tuple[tuple[str, str, frozenset[str]], ...] = (
+    ("daemon/impl/terminals/__init__.py", "terminal_errors", frozenset({"DaemonRequestError"})),
+    ("daemon/impl/application/actors/agent_start/preflight.py", "check_member", frozenset({"DaemonRequestError"})),
+    ("daemon/impl/application/actors/agent_start/orchestrator.py", "start_member", frozenset({"DaemonRequestError"})),
+    ("daemon/impl/application/actors/agent_start/rollback.py", "take_snapshots", frozenset({"DaemonRequestError"})),
+    ("daemon/impl/application/actors/agent_start/rollback.py", "restore_agent", frozenset({"DaemonRequestError"})),
     (
         "daemon/impl/request_catalog/agent/lifecycle.py",
         "agent_stop",
@@ -382,6 +387,13 @@ _INVENTORY: tuple[_CodeFact, ...] = (
     _CodeFact("ACTOR_RESTARTED_UNDELIVERED", "guardian undelivered sink via agent actor _undelivered", "none"),
     _CodeFact("ACTOR_QUARANTINED_UNDELIVERED", "guardian undelivered sink via agent actor _undelivered", "none"),
     _CodeFact("USE_ADAPTER_COMMAND", "agent_start._ipc_agent_start/lifecycle_ops._ipc_lifecycle_start adapter-harness refusal", "none"),
+    _CodeFact("INTERACTIVE_KEY_CONNECTION_UNSUPPORTED", "unified member start admission and recovery", "launch"),
+    _CodeFact("TERMINAL_STILL_FINISHING", "unified member start admission and recovery", "launch"),
+    _CodeFact("TERMINAL_HOST_UNAVAILABLE", "unified member start admission and recovery", "launch"),
+    _CodeFact("TERMINAL_SOCKET_PATH_TOO_LONG", "unified member start admission and recovery", "launch"),
+    _CodeFact("RESUME_AGENT_RESTORE_FAILED", "unified member start admission and recovery", "launch"),
+    _CodeFact("RESUME_SESSION_NOT_FOUND", "unified member start admission and recovery", "launch"),
+    _CodeFact("STRICT_RESUME_FAILED", "unified member start admission and recovery", "launch"),
     _CodeFact("HARNESS_BINARY_MISSING", "agent_start._ipc_agent_start executable preflight before Agent mutation", "none"),
     _CodeFact("TRANSFER_STARTS_HELD", "lifecycle_ops._ipc_lifecycle_start custody-held refusal", "none"),
     _CodeFact("HARNESS_ARGS_INVALID", "application harness-args merge/validation and actor IO preflight", "launch"),
@@ -573,6 +585,13 @@ _START_METHOD = "agent.start"
 _START_ONLY_CODES = frozenset(
     {
         "USE_ADAPTER_COMMAND",
+        "INTERACTIVE_KEY_CONNECTION_UNSUPPORTED",
+        "TERMINAL_STILL_FINISHING",
+        "TERMINAL_HOST_UNAVAILABLE",
+        "TERMINAL_SOCKET_PATH_TOO_LONG",
+        "RESUME_AGENT_RESTORE_FAILED",
+        "RESUME_SESSION_NOT_FOUND",
+        "STRICT_RESUME_FAILED",
         "HARNESS_BINARY_MISSING",
         "TRANSFER_STARTS_HELD",
         "HARNESS_ARGS_INVALID",

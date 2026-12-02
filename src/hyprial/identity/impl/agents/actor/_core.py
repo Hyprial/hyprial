@@ -861,20 +861,26 @@ class AgentActor(_AgentReadQueriesMixin):
         )
 
     def _seed_bindings(self) -> None:
+        from hyprial.kernel import canonical_agent_uri, member_actor_uri
+
         if self._desired_state is None:
             return
         state = self._desired_state.load()
         harnesses = getattr(state, "harnesses", ())
         for spec in harnesses:
-            if getattr(spec, "harness", None) not in DECLARED_HARNESSES:
+            if getattr(spec, "status", "running") != "running" or getattr(spec, "harness", None) not in DECLARED_HARNESSES:
                 continue
             agent = self._registry.get(str(getattr(spec, "name", "")))
             if agent is None:
                 continue
+            member = getattr(spec, "member", None) or agent.actor
+            actor = agent.uri if member == agent.actor else canonical_agent_uri(
+                agent.owner, agent.machine, member_actor_uri(agent.actor, member)
+            )
             self._liveness.bind(
-                agent.uri,
+                actor,
                 harness=str(spec.harness),
-                runtime="headless",
+                runtime="headless" if getattr(spec, "headless", True) else RUNTIME_INTERACTIVE,
                 session_id=getattr(spec, "session_ref", None),
             )
         sessions = getattr(state, "interactive_sessions", ())

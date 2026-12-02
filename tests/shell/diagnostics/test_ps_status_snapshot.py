@@ -746,21 +746,59 @@ def test_member_worker_registry_and_session_registration_use_public_uri(
     assert registered["actor"] == agent.uri
 
 
-def test_member_worker_restore_seeds_registry_from_public_uri(
-    tmp_path: Path,
+@pytest.mark.parametrize("status", ["running", "failed", "stopped"])
+def test_member_worker_restore_seeds_owner_and_only_binds_running_member(
+    tmp_path: Path, status: str,
 ) -> None:
     app = application(tmp_path)
     spec = HarnessLaunchSpec(
-        harness="codex", name="shared", headless=True, member="member-a"
+        harness="codex", name="shared", headless=True, member="member-a",
+        session_ref="member-session", status=status,
     )
     app.desired_state.upsert_harness(spec)
-    actor = app._canonical_harness_uri(spec.name, spec)
+    actor = f"agent:{OWNER}:{NODE}:shared@member-a"
 
     app._seed_agent_bindings()
 
-    restored = app.agents.get(actor)
-    assert restored is not None
-    assert restored.actor.startswith("m_")
+    owner = app.agents.get("shared")
+    assert owner is not None
+    assert app.agents.list() == (owner,)
+    assert app._agent_liveness.binding(owner.uri) is None
+    binding = app._agent_liveness.binding(actor)
+    if status == "running":
+        assert binding is not None
+        assert (binding.actor, binding.harness, binding.runtime, binding.session_id) == (
+            actor, "codex", "headless", "member-session",
+        )
+    else:
+        assert binding is None
+        agents = {row["actor"]: row for row in app.handle("ps", {})["agents"]}
+        assert agents[owner.actor]["status"] == "offline"
+        assert app.desired_state.load().harnesses == (spec,)
+
+
+def test_restore_keeps_running_members_binding_when_sibling_is_stopped(tmp_path: Path) -> None:
+    app = application(tmp_path)
+    active = HarnessLaunchSpec(
+        harness="codex", name="shared", member="author", headless=True,
+        session_ref="author-session", cwd=str(tmp_path / "author"),
+    )
+    stopped = HarnessLaunchSpec(
+        harness="codex", name="shared", member="editor", headless=False,
+        session_ref="editor-session", cwd=str(tmp_path / "editor"), status="stopped",
+    )
+    for spec in (active, stopped):
+        app.desired_state.upsert_harness(spec)
+
+    app._seed_agent_bindings()
+
+    owner, = app.agents.list()
+    assert (owner.actor, owner.cwd) == (active.name, active.cwd)
+    assert app._agent_liveness.binding(owner.uri) is None
+    assert app._agent_liveness.binding(app._canonical_harness_uri(stopped.name, stopped)) is None
+    binding = app._agent_liveness.binding(app._canonical_harness_uri(active.name, active))
+    assert binding is not None
+    assert (binding.runtime, binding.session_id) == ("headless", active.session_ref)
 
 
 def test_member_worker_pac_remote_admission_uses_registry_codec(

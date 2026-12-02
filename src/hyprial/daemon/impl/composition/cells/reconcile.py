@@ -241,7 +241,9 @@ def _resolve_launch_policy(app: Any, spec: Any) -> LaunchPolicy | None:
     if cell.authority != authority:
         _log_policy(app, "warn", spec, "cell-authority-mismatch")
         return None
-    launch, reason = document_launch_policy(cell, launch_member_name(agent, spec), harness)
+    launch, reason = document_launch_policy(
+        cell, launch_member_name(agent, spec), harness, headless=spec.headless
+    )
     if reason is not None:
         _log_policy(app, "warn", spec, reason, revision=cell.revision)
     return launch
@@ -327,6 +329,7 @@ class AppLocalMemberFacts(LocalMemberFactsPort):
             launch_member=member_name(spec),
             held=getattr(spec, "status", "running") != "running",
             model_binding=spec.model_binding,
+            headless=spec.headless,
         )
 
 
@@ -563,6 +566,7 @@ class AppMemberEffectPort(OwnMemberEffects, MemberEffectPort):
         return replace(
             base,
             harness=spec.harness,
+            headless=spec.headless,
             model=spec.model,
             model_provider=spec.model_vendor,
             model_binding=spec.model_binding,
