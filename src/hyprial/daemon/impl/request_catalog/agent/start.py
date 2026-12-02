@@ -237,7 +237,8 @@ def _start_inherited_create_errors() -> tuple[MethodError, ...]:
     return tuple(
         replace(error, description=(
             "The harness member is already running or belongs to another Agent. "
-            "A harness-bound create refusal may supply the live binding."
+            "A harness-bound create refusal may supply the live binding. "
+            "If Agent restoration also failed, data includes restoreError."
         )) if error.code == AgentAlreadyRunning.code else error
         for error in _CREATE_ERRORS if error.code in _START_INHERITED_FROM_CREATE
     )
@@ -393,11 +394,19 @@ _START_ERRORS = _WRITE_ERRORS + (
 
 def _with_restore_error(error: MethodError) -> MethodError:
     schema = dict(error.data_schema or {"type": "object", "additionalProperties": False})
-    schema["properties"] = {**schema.get("properties", {}), "restoreError": {
+    restore_error = {
         "type": "object", "properties": {"code": {"const": ipc_errors.RESUME_AGENT_RESTORE_FAILED}, "message": _STRING},
         "required": ["code", "message"], "additionalProperties": False,
-    }}
-    return MethodError(error.code, data_schema=schema, description=error.description)
+    }
+    schema["properties"] = {**schema.get("properties", {}), "restoreError": restore_error}
+    if error.code == AgentAlreadyRunning.code:
+        binding_schema = dict(schema)
+        del schema["required"]
+        schema["oneOf"] = [binding_schema, {
+            "type": "object", "properties": {"restoreError": restore_error},
+            "required": ["restoreError"], "additionalProperties": False,
+        }]
+    return replace(error, data_schema=schema)
 
 
 AGENT_START_SPEC = MethodSpec(

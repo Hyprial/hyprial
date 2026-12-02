@@ -560,15 +560,20 @@ def check_harness_member_owner(state: DesiredState, key: MemberLaunchKey, name: 
     )
     if not occupied:
         resource = _resource_map(state).get(("harness", resource_key))
-        owner = None if resource is None else resource.payload.get("name")
-        occupied = owner not in (None, name) and (
-            resource.active or any(
-                item.domain == "harness" and item.resource_key == resource_key and not item.completed
-                for item in state.lifecycle_receipts
-            )
+        occupied = (
+            resource is not None and resource.payload.get("name") not in (None, name)
+            and harness_receipt_in_flight(state, resource)
         )
     if occupied:
         raise HarnessMemberOwnerConflict("The harness member is occupied by another Agent.")
+
+
+def harness_receipt_in_flight(state: DesiredState, resource: StoredLifecycleResource) -> bool:
+    return any(
+        item.domain == "harness" and item.resource_key == resource.resource_key
+        and item.provenance.resource_token == resource.resource_token and not item.completed
+        for item in state.lifecycle_receipts
+    )
 
 
 def _with_external_resource(

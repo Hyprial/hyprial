@@ -429,12 +429,13 @@ class _LifecycleOpsMixin(_HarnessArgsLifecycleMixin, _AgentStartMixin):
         return result
 
     def _harness_resource_is_live(self, resource_key: str, token: str) -> bool:
-        """Whether ``token`` is the active token of ``resource_key`` right now."""
+        """Whether the current active token can still own a running harness."""
 
         return any(
             resource.resource_key == resource_key
             and resource.active
             and resource.resource_token == token
+            and resource.payload.get("status") != "stopped"
             for resource in self.desired_state.load().lifecycle_resources
         )
 
@@ -795,16 +796,14 @@ class _LifecycleOpsMixin(_HarnessArgsLifecycleMixin, _AgentStartMixin):
                     harness=harness,
                 )
         try:
-            operation = LifecycleOperation.create(
-                operation_id,
-                self._lifecycle_spec(spec),
+            target = replace(
+                self._lifecycle_spec(spec), expected_entity_token=expected_entity_token,
+                retained_stopped=retained_stopped_launch,
             )
-            if expected_entity_token is not None:
-                operation = LifecycleOperation.resume(
-                    operation_id,
-                    replace(self._lifecycle_spec(spec), expected_entity_token=expected_entity_token,
-                            retained_stopped=retained_stopped_launch),
-                )
+            if expected_entity_token is None:
+                operation = LifecycleOperation.create(operation_id, target)
+            else:
+                operation = LifecycleOperation.resume(operation_id, target)
             operation = replace(operation, observed_entity_token=(
                 prior_agent.entity_token if prior_agent is not None else None
             ))

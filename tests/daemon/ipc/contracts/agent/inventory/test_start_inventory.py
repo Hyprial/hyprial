@@ -264,7 +264,7 @@ def lifecycle_host(app):
 
     actors = []
 
-    def install(start):
+    def install(start, *, register_actor=None):
         def registration(*args):
             return SimpleNamespace(close=lambda: None)
 
@@ -275,7 +275,7 @@ def lifecycle_host(app):
         app._inbox = SimpleNamespace(receive=lambda _: None, has_received=lambda _: False, has_fetched=lambda _: False)
         app._presence = SimpleNamespace(actor_online=lambda _: False, is_blocked=lambda _: False)
         app._start_lifecycle_manager(transport=SimpleNamespace(declare_liveliness=registration, subscribe=registration, declare_queryable=registration),
-                                     inbox=app._inbox, local_delivery=SimpleNamespace(register_actor=registration), harnesses=app._harnesses)
+                                     inbox=app._inbox, local_delivery=SimpleNamespace(register_actor=register_actor or registration), harnesses=app._harnesses)
         actors.append(actor)
 
     yield install
@@ -393,7 +393,7 @@ def test_stopped_member_is_confirmed_running_then_explicitly_stopped(app, lifecy
     assert not app.desired_state.load().harnesses
 
 
-@pytest.mark.parametrize("selection", ["same", "changed", "reapproved", "explicit-args"])
+@pytest.mark.parametrize("selection", ["same", "changed", "reapproved", "explicit-args", "implicit", "implicit-alias"])
 @pytest.mark.parametrize("store_approval", [False, True])
 def test_stopped_pi_approval_is_bound_to_its_directory(
     app, pinned_binary, lifecycle_host, tmp_path, monkeypatch, record_property, selection, store_approval,
@@ -417,8 +417,12 @@ def test_stopped_pi_approval_is_bound_to_its_directory(
         cwd.mkdir()
         subprocess.run(["git", "init", "--quiet", str(cwd)], check=True)
         _pi_transcript(pi_dir, cwd, "retained")
+    saved_cwd = old
+    if selection == "implicit-alias":
+        saved_cwd = tmp_path / "saved-workspace"
+        saved_cwd.symlink_to(other, target_is_directory=True)
     stopped = HarnessLaunchSpec(
-        "pi", owner.actor, True, member="editor", cwd=str(old),
+        "pi", owner.actor, True, member="editor", cwd=str(saved_cwd),
         args=("--offline", "--approve"), session_ref="retained", status="stopped",
     )
     app.desired_state.upsert_harness(stopped)
@@ -445,8 +449,10 @@ def test_stopped_pi_approval_is_bound_to_its_directory(
     monkeypatch.setattr(HarnessRuntimeActor, "_on_lifecycle", observe_lifecycle)
     lifecycle_host(launch)
     assert not admissions and not attempts
-    cwd = old if selection == "same" else other
-    params = {"name": owner.actor, "member": "editor", "cwd": str(cwd)}
+    cwd = old if selection in {"same", "implicit"} else other
+    params = {"name": owner.actor, "member": "editor"}
+    if not selection.startswith("implicit"):
+        params["cwd"] = str(cwd)
     if selection == "reapproved":
         params["approve"] = True
     if selection == "explicit-args":
@@ -466,14 +472,15 @@ def test_stopped_pi_approval_is_bound_to_its_directory(
                in zip(admissions, attempts, strict=True)), trace
     assert all(launched < next_admitted for (_, launched), (_, _, next_admitted)
                in zip(attempts, admissions[1:])), trace
-    if selection == "changed":
+    denied = selection in {"changed", "implicit-alias"}
+    if denied:
         assert response.get("error", {}).get("code") == "PI_P2_LAUNCH_UNTRUSTED", response
         assert app.desired_state.load().harnesses == (stopped,)
         assert not processes
     else:
         assert response.get("result", {}).get("sessionRef") == "retained", response
         assert len(attempts) == len(processes) == 1
-    expected_args = ("--offline",) if selection == "changed" else ("--offline", "--approve")
+    expected_args = ("--offline",) if denied else ("--offline", "--approve")
     assert {(spec.name, spec.harness, spec.member, spec.cwd, spec.args) for spec, _ in attempts} == {
         (owner.actor, "pi", "editor", str(cwd), expected_args),
     }
@@ -566,6 +573,75 @@ def test_strict_resume_failure_preserves_stopped_member_intent(
     assert apps[-1][0].args == expected.args
     assert apps[-1][0].cwd == prior.cwd
     assert app.desired_state.load().harnesses[0].status == "running"
+
+
+@pytest.mark.parametrize("later_write", [False, True], ids=["original-intent", "later-intent"])
+@pytest.mark.parametrize("member", ["worker", "editor"], ids=["default-member", "named-member"])
+def test_route_failure_undoes_resume_of_stopped_member_without_session_ref(
+    app, pinned_binary, lifecycle_host, tmp_path, monkeypatch, member, later_write,
+):
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from hyprial.daemon.impl.lifecycle_manager.process import LifecycleProcessManager
+    from hyprial.daemon.impl.lifecycle_manager.vocabulary import LifecycleStepFailed
+    from hyprial.kernel import HarnessLaunchSpec, ipc_errors
+    from tests.daemon.harnesses.actors.authority.support import _Process
+
+    agent = app.agents.create("worker", model="before")
+    prior = HarnessLaunchSpec("pi", agent.actor, True, member=member, cwd=str(tmp_path),
+                              args=("--offline",), status="stopped")
+    later = replace(prior, args=("--offline", "--approve"))
+    app.desired_state.upsert_harness(prior)
+    launches = []
+    route_states = []
+    fail = True
+
+    def launch(spec):
+        process = _Process()
+        launches.append((spec, process))
+        return process
+
+    def register_actor(_):
+        if not launches or not fail:
+            return SimpleNamespace(close=lambda: None)
+        if not route_states:
+            assert launches[0][1].running
+            assert app.desired_state.load().harnesses[0].status == "running"
+            if later_write:
+                app.desired_state.remove_harness("pi", agent.actor, member)
+                app.desired_state.upsert_harness(later)
+            route_states.append(app.desired_state.load())
+        raise RuntimeError("controlled managed route refusal")
+
+    if member == agent.actor:
+        perform = LifecycleProcessManager._perform
+
+        def fail_managed_step(self, operation_id, ordinal, step, direction):
+            if fail and step.name == "route.managed.ensure" and direction == "forward":
+                try:
+                    register_actor(step.spec.actor)
+                except RuntimeError as error:
+                    raise LifecycleStepFailed(str(error), code=ipc_errors.ROUTE_IO_FAILED) from error
+            return perform(self, operation_id, ordinal, step, direction)
+
+        monkeypatch.setattr(LifecycleProcessManager, "_perform", fail_managed_step)
+    lifecycle_host(launch, register_actor=register_actor)
+    params = {"name": agent.actor, "member": member, "model": "after"}
+    first = _wire_af_unix(app, "agent.start", params)
+    assert first.get("error", {}).get("code") == ipc_errors.ROUTE_IO_FAILED, first
+    assert route_states and launches[0][0].session_ref is None
+    restored = app.desired_state.load()
+    expected = later if later_write else prior
+    assert (launches[0][1].stops, restored.harnesses) == (1, (expected,))
+    if later_write:
+        assert restored.lifecycle_resources == route_states[0].lifecycle_resources
+    assert app.agents.current(agent.actor).entity_token == agent.entity_token
+    assert app._agent_registry.lifecycle_binding(app._lifecycle_spec(prior).actor) is None, first
+    fail = False
+    retried = _wire_af_unix(app, "agent.start", {"name": agent.actor, "member": member})
+    assert retried.get("result", {}).get("running"), (first, retried)
+    assert launches[1][0].args == expected.args
 
 
 @pytest.mark.parametrize("concurrent", [False, True], ids=["bind-only", "later-write"])

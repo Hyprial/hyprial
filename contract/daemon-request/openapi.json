@@ -24984,6 +24984,109 @@
                         },
                         "data": {
                           "additionalProperties": false,
+                          "oneOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "actor": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "existing": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "actor": {
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "boundAtMs": {
+                                      "type": "integer"
+                                    },
+                                    "harness": {
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "runtime": {
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "sessionId": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "actor",
+                                    "harness",
+                                    "runtime",
+                                    "sessionId",
+                                    "boundAtMs"
+                                  ],
+                                  "type": "object"
+                                },
+                                "requestedHarness": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "requestedRuntime": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "restoreError": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "code": {
+                                      "const": "RESUME_AGENT_RESTORE_FAILED"
+                                    },
+                                    "message": {
+                                      "minLength": 1,
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "code",
+                                    "message"
+                                  ],
+                                  "type": "object"
+                                }
+                              },
+                              "required": [
+                                "actor",
+                                "existing",
+                                "requestedHarness",
+                                "requestedRuntime"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "restoreError": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "code": {
+                                      "const": "RESUME_AGENT_RESTORE_FAILED"
+                                    },
+                                    "message": {
+                                      "minLength": 1,
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "code",
+                                    "message"
+                                  ],
+                                  "type": "object"
+                                }
+                              },
+                              "required": [
+                                "restoreError"
+                              ],
+                              "type": "object"
+                            }
+                          ],
                           "properties": {
                             "actor": {
                               "minLength": 1,
@@ -25049,12 +25152,6 @@
                               "type": "object"
                             }
                           },
-                          "required": [
-                            "actor",
-                            "existing",
-                            "requestedHarness",
-                            "requestedRuntime"
-                          ],
                           "type": "object"
                         },
                         "message": {
@@ -109124,6 +109221,109 @@
           "code": "AGENT_ALREADY_RUNNING",
           "dataSchema": {
             "additionalProperties": false,
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "actor": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "existing": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "actor": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "boundAtMs": {
+                        "type": "integer"
+                      },
+                      "harness": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "runtime": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "sessionId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "actor",
+                      "harness",
+                      "runtime",
+                      "sessionId",
+                      "boundAtMs"
+                    ],
+                    "type": "object"
+                  },
+                  "requestedHarness": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "requestedRuntime": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "restoreError": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "code": {
+                        "const": "RESUME_AGENT_RESTORE_FAILED"
+                      },
+                      "message": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "actor",
+                  "existing",
+                  "requestedHarness",
+                  "requestedRuntime"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "restoreError": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "code": {
+                        "const": "RESUME_AGENT_RESTORE_FAILED"
+                      },
+                      "message": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "restoreError"
+                ],
+                "type": "object"
+              }
+            ],
             "properties": {
               "actor": {
                 "minLength": 1,
@@ -109189,15 +109389,9 @@
                 "type": "object"
               }
             },
-            "required": [
-              "actor",
-              "existing",
-              "requestedHarness",
-              "requestedRuntime"
-            ],
             "type": "object"
           },
-          "description": "The harness member is already running or belongs to another Agent. A harness-bound create refusal may supply the live binding."
+          "description": "The harness member is already running or belongs to another Agent. A harness-bound create refusal may supply the live binding. If Agent restoration also failed, data includes restoreError."
         },
         {
           "code": "AGENT_DEFAULT_ROUTINE_PENDING",

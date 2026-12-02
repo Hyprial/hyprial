@@ -392,6 +392,63 @@ def _inline_schema(document: dict, schema: object) -> object:
     return schema
 
 
+@pytest.mark.parametrize("shape", ["binding", "no-data", "restore-error", "partial-binding"])
+def test_agent_start_conflict_preserves_declared_data_on_http(tmp_path, shape):
+    from hyprial.daemon.impl.application.actors.agents_admin.destroys import _AgentDestroyMixin
+    from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
+    from hyprial.identity import AgentAlreadyRunning, AgentBinding
+    from hyprial.kernel import DaemonRequestError
+
+    actor = "agent:owner:node:worker"
+    binding = AgentBinding(actor, "claude", "interactive", "session-1", 1, 1)
+    restore_error = {"code": "RESUME_AGENT_RESTORE_FAILED", "message": "Controlled rollback conflict"}
+    data = None
+    if shape == "restore-error":
+        data = {"restoreError": restore_error}
+    elif shape == "partial-binding":
+        data = {"actor": actor, "restoreError": restore_error}
+
+    def refuse(_params):
+        if shape == "binding":
+            bound = SimpleNamespace(
+                _agent_liveness=SimpleNamespace(live_binding=lambda _: binding),
+                _agent_name_for=lambda _: "worker",
+            )
+            _AgentDestroyMixin._refuse_if_running(bound, actor, harness="pi", runtime="headless")
+        raise DaemonRequestError(AgentAlreadyRunning.code, "Controlled slot conflict", data)
+
+    fixtures, _ = _fake(_entries())
+
+    def request_once(method, params, **kwargs):
+        if method == "agent.start":
+            return METHOD_REGISTRY.invoke(SimpleNamespace(_ipc_agent_start=refuse), method, params)
+        return fixtures(method, params, **kwargs)
+
+    server = RequestHttpServer(_config(tmp_path), request_once=request_once)
+    server.start()
+    try:
+        path = "/daemon/request/agent.start"
+        status, _, raw = _http(server, "POST", path, body={"name": "worker"}, token=server.token)
+        payload = json.loads(raw)
+        if shape == "partial-binding":
+            assert status == 500 and payload["code"] == "DAEMON_ERROR"
+            return
+        assert (status, payload["code"], payload["dispatch"]) == (409, AgentAlreadyRunning.code, "dispatched"), payload
+        if shape == "binding":
+            assert payload["data"]["existing"] == binding.to_json()
+        elif shape == "restore-error":
+            assert payload["data"] == data
+        else:
+            assert "data" not in payload
+        status, _, raw = _http(server, "GET", "/openapi.json", token=server.token, timeout=10)
+        assert status == 200
+        document = json.loads(raw)
+        schema = document["paths"][path]["post"]["responses"]["409"]["content"]["application/json"]["schema"]
+        Draft202012Validator(_inline_schema(document, schema)).validate(payload)
+    finally:
+        server.shutdown()
+
+
 def _readyz_503_schema(server: RequestHttpServer) -> dict:
     status, _, raw = _http(server, "GET", "/openapi.json", token=server.token, timeout=10)
     assert status == 200

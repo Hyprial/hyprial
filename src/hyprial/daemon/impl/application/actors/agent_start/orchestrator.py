@@ -71,7 +71,7 @@ def _start_claimed_member(app, agent, launch, create, spec, *, retained, exclude
             if snapshots is not None
             else {}
         )
-        if snapshots is not None and retained is not None:
+        if retained is not None:
             fence["retained_stopped_launch"] = retained
         if exclude_stored_pi_approval:
             fence["exclude_stored_pi_approval"] = True

@@ -322,11 +322,22 @@ def test_headless_terminal_probe_depends_on_target_member_history(app, monkeypat
         probes.append(path)
         raise HcTransportError()
 
+    def launch(_, params, *, retained_stopped_launch=None, exclude_stored_pi_approval=False):
+        launches.append((params, retained_stopped_launch, exclude_stored_pi_approval))
+        return {}
+
     monkeypatch.setattr(preflight, "HcClient", unavailable)
-    monkeypatch.setattr(app, "_ipc_lifecycle_start", lambda _, params: launches.append(params) or {})
+    monkeypatch.setattr(app, "_ipc_lifecycle_start", launch)
     if prior_headless is not False:
         assert start(app, member="editor")["running"]
         assert len(launches) == 1
+        params, retained, excluded = launches[0]
+        assert params["headless"] is True and params["member"] == "editor"
+        if prior_headless is None:
+            assert retained is None and excluded is False
+        else:
+            assert retained is not None and retained.status == "stopped" and retained.member == "editor"
+            assert retained.cwd is None and excluded is True
         assert probes == []
     else:
         with pytest.raises(DaemonRequestError) as denied:

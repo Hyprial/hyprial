@@ -12,6 +12,7 @@ from hyprial.daemon.impl.desired_state.documents import (
     _stored_receipt,
     _with_external_resource,
     check_harness_member_owner,
+    harness_receipt_in_flight,
 )
 
 import sqlite3
@@ -317,9 +318,12 @@ class DesiredStateStore(
             current = harnesses.get(MemberLaunchKey(member, harness))
             resources = _resource_map(state)
             resource = resources.get(("harness", key))
-            if resource is None or (current is not None and not resource.active):
+            row_active = current is not None
+            if resource is None or (
+                resource.active != row_active and not harness_receipt_in_flight(state, resource)
+            ):
                 resource = _reconcile_resource(
-                    resource, "harness", key, current is not None,
+                    resource, "harness", key, row_active,
                     {} if current is None else current.to_json(),
                 )
             restored_stopped = False

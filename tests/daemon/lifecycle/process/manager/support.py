@@ -382,9 +382,10 @@ def _resource_key(command: object) -> str:
         return f"binding:{getattr(command, 'actor')}"
     if name == "EnsureHarnessCommand":
         spec = getattr(command, "spec")
-        return f"harness:{spec.harness}:{spec.name}"
+        return f"harness:{spec.harness}:{spec.member or spec.name}"
     if name == "RemoveHarnessCommand":
-        return f"harness:{getattr(command, 'harness')}:{getattr(command, 'name')}"
+        member = getattr(command, "member") or getattr(command, "name")
+        return f"harness:{getattr(command, 'harness')}:{member}"
     if name in {"RegisterSessionCommand", "UnregisterSessionCommand"}:
         return f"session:{getattr(command, 'actor')}"
     raise TypeError(f"unsupported lifecycle test resource: {name}")

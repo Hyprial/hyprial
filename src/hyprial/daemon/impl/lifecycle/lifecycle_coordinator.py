@@ -289,12 +289,11 @@ class _StepEffects(LifecycleProcessManager):
     ) -> frozenset[str]:
         """Steps that must stay because the harness they serve is still live.
 
-        A harness removal can change nothing for two reasons: the harness is
-        already gone, or a newer owner holds it under a newer token.  Only
-        the second leaves a running harness, and the journal alone cannot
-        tell them apart -- the deciding fact is whether the token the removal
-        recorded is the harness's active token *now*, which the desired state
-        owns.  When it is, everything ordered before ``harness.ensure`` in the
+        The journal alone cannot tell whether a harness still runs after
+        compensation. Check whether the removal receipt still points to an
+        active runtime generation. A later stopped intent may hold the token
+        while the process launched by this operation has already exited.
+        For a live generation, everything ordered before ``harness.ensure`` in the
         same saga half (Agent record, binding, persona route) is a
         prerequisite of that live harness and is not compensated.  Production
         0.5.0, 2026-10-05: four late-settled starts released the bindings of
@@ -315,7 +314,8 @@ class _StepEffects(LifecycleProcessManager):
                 ).resource_token
             except RuntimeError:
                 continue
-            key = f"harness:{step.spec.harness.harness}:{step.spec.harness.name}"
+            harness = step.spec.harness
+            key = f"harness:{harness.harness}:{harness.member or harness.name}"
             if not self._live_resource(key, token):
                 continue
             prefix = step.name[: -len("harness.ensure")]

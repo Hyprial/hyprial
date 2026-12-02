@@ -134,15 +134,21 @@ class _AgentStartMixin:
             except HarnessCwdMissingError as error:
                 raise DaemonRequestError(error.code, str(error)) from error
             cwd = requested_cwd
-            if params.get("approve") is True:
-                try:
-                    cwd = str(Path(requested_cwd).resolve(strict=True))
-                except OSError as error:
-                    raise DaemonRequestError(
-                        "HARNESS_CWD_MISSING", "Approved working directory is unavailable"
-                    ) from error
         if cwd is None:
             cwd = self._agent_session_domains.agent.resolve_workspace_path(name)
+        exclude_stored_pi_approval = False
+        if harness == "pi" and (retained is not None or params.get("approve") is True):
+            try:
+                canonical_cwd = Path(cwd).resolve(strict=True)
+            except (OSError, RuntimeError) as error:
+                if requested_cwd is not None:
+                    raise DaemonRequestError(
+                        HarnessCwdMissingError.code, "Working directory is unavailable"
+                    ) from error
+                exclude_stored_pi_approval = True
+            else:
+                cwd = str(canonical_cwd)
+                exclude_stored_pi_approval = retained is not None and cwd != retained.cwd
         create_params: JsonObject = {
             "name": name,
             "existing": "reuse",
@@ -155,19 +161,10 @@ class _AgentStartMixin:
             create_params["provider"] = requested_provider
         if binding is None and requested_model is not None and harness != "jev":
             create_params["model"] = requested_model
-        moved_pi = False
-        if harness == "pi" and retained is not None and requested_cwd is not None:
-            try:
-                canonical_cwd = Path(cwd).resolve(strict=True)
-            except (OSError, RuntimeError) as error:
-                raise DaemonRequestError(ipc_errors.HARNESS_CWD_MISSING, "Working directory is unavailable") from error
-            moved_pi = retained.cwd is None or canonical_cwd != Path(retained.cwd)
-            cwd = str(canonical_cwd)
-            create_params["cwd"] = cwd
         inherited = retained.args if retained is not None else ()
-        if moved_pi:
-            inherited = tuple(arg for arg in inherited if arg != "--approve")
         args = list(params.get("args", inherited))
+        if exclude_stored_pi_approval and ("args" not in params or requested_cwd is None):
+            args = [arg for arg in args if arg != "--approve"]
         if params.get("approve") is True and "--approve" not in args:
             args.append("--approve")
         if session_ref is None and retained is not None:
@@ -200,7 +197,7 @@ class _AgentStartMixin:
             launch["sessionRef"] = session_ref
         return start_member(self, agent, launch, create_params,
                             replace(selected, cwd=str(cwd), args=tuple(args), session_ref=session_ref),
-                            retained=retained, exclude_stored_pi_approval=moved_pi)
+                            retained=retained, exclude_stored_pi_approval=exclude_stored_pi_approval)
 
 
 __all__ = ["_AgentStartMixin"]
