@@ -268,15 +268,47 @@ def test_terminal_finishing_blocks_until_that_member_exits(app, monkeypatch):
     assert start(app, member="editor")["running"]
 
 
-@pytest.mark.parametrize("prior_headless", [True, False], ids=["headless", "previous-interactive"])
+def test_headless_start_without_desired_row_waits_for_same_member_terminal_to_exit(app, monkeypatch):
+    from hyprial.daemon.impl.application.actors.agent_start import preflight
+    from hyprial.daemon.impl.terminals import HcClient
+    from hyprial.daemon.impl.terminals.supervisor.naming import member_terminal_labels
+    from tests.daemon.terminals.fake_hc import FakeHcServer
+
+    agent = app.agents.create("worker", model="before")
+    endpoint = Path(app.state_dir) / "test-hc.sock"
+    monkeypatch.setattr(preflight, "hc_core_socket_path", lambda _: endpoint)
+    launches = []
+    monkeypatch.setattr(app, "_ipc_lifecycle_start", lambda _, params: launches.append(params) or {})
+    with FakeHcServer(endpoint):
+        client = HcClient(endpoint)
+        draining = client.terminal_run(
+            ["pi"], labels=member_terminal_labels(agent.agent_id, "editor", "tui", "digest"),
+        )
+        sibling = client.terminal_run(
+            ["pi"], labels=member_terminal_labels(agent.agent_id, "author", "tui", "digest"),
+        )
+        assert not app.desired_state.load().harnesses
+        with pytest.raises(DaemonRequestError) as denied:
+            start(app, member="editor", mode="headless", model="after")
+        assert denied.value.code == ipc_errors.TERMINAL_STILL_FINISHING
+        assert app.agents.current(agent.actor) == agent
+        assert not app.desired_state.load().harnesses and not launches
+        client.terminal_kill(draining.address)
+        assert client.terminal_get(sibling.address).state == "live"
+        assert start(app, member="editor", mode="headless", model="after")["running"]
+        assert len(launches) == 1
+
+
+@pytest.mark.parametrize("prior_headless", [None, True, False], ids=["no-row", "headless", "previous-interactive"])
 def test_headless_terminal_probe_depends_on_target_member_history(app, monkeypatch, prior_headless):
     from hyprial.daemon.impl.application.actors.agent_start import preflight
     from hyprial.daemon.impl.terminals import HcTransportError
 
     agent = app.agents.create("worker")
-    app.desired_state.upsert_harness(HarnessLaunchSpec(
-        "pi", agent.actor, prior_headless, member="editor", status="stopped",
-    ))
+    if prior_headless is not None:
+        app.desired_state.upsert_harness(HarnessLaunchSpec(
+            "pi", agent.actor, prior_headless, member="editor", status="stopped",
+        ))
     app.desired_state.upsert_harness(HarnessLaunchSpec(
         "pi", agent.actor, False, member="author", status="stopped",
     ))
@@ -292,7 +324,7 @@ def test_headless_terminal_probe_depends_on_target_member_history(app, monkeypat
 
     monkeypatch.setattr(preflight, "HcClient", unavailable)
     monkeypatch.setattr(app, "_ipc_lifecycle_start", lambda _, params: launches.append(params) or {})
-    if prior_headless:
+    if prior_headless is not False:
         assert start(app, member="editor")["running"]
         assert len(launches) == 1
         assert probes == []

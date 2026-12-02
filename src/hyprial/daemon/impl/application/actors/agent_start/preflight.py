@@ -5,7 +5,7 @@ from pathlib import Path
 from hyprial.daemon.impl.harnesses.runtime.interactive_env import safe_gateway_setting
 from hyprial.identity import AgentAlreadyRunning, AgentHomeError, AgentSecretStore
 from hyprial.kernel import DaemonRequestError, hc_core_socket_path, ipc_errors
-from hyprial.daemon.impl.terminals import HcClient, terminal_errors
+from hyprial.daemon.impl.terminals import HcClient, probe_socket_alive, terminal_errors
 from hyprial.daemon.impl.terminals.supervisor.environment import (
     validate_hc_socket_paths,
 )
@@ -73,10 +73,12 @@ def check_member(app, agent, spec, previous_rows):
     if not spec.headless:
         with terminal_errors():
             validate_hc_socket_paths(app.hyprial_home)
-    if agent is None or (spec.headless and all(row.headless for row in previous_rows)):
+    if agent is None:
         return
     socket = hc_core_socket_path(app.hyprial_home)
     if not socket.exists():
+        return
+    if spec.headless and all(row.headless for row in previous_rows) and not probe_socket_alive(socket):
         return
     with terminal_errors():
         terminals = HcClient(socket).terminal_list(all=False)
