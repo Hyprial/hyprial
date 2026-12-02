@@ -7486,6 +7486,7 @@
             "legacyConversationId": "conversation-1",
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -7515,6 +7516,7 @@
             "legacyConversationId": "dc.example-default-conversation",
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -7557,6 +7559,7 @@
             "legacyConversationId": "conversation-1",
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -7574,6 +7577,7 @@
             "legacyConversationId": null,
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -7705,6 +7709,7 @@
             },
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },

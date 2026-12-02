@@ -106,18 +106,18 @@ def record_messages_for(
     *,
     keys: Collection[str],
     authority: str,
-) -> tuple[tuple[Any, ...], bool]:
-    """The caller's messages of one conversation record and whether it was read."""
+) -> tuple[tuple[Any, ...], bool, bool]:
+    """The caller's messages, record availability and pending content for this cell."""
 
     from hyprial.daemon.impl.conversations import visible_messages
 
     try:
-        entries = _documents(app, authority).cell_entries(cell_id)
+        read = _documents(app, authority).read_cell(cell_id)
     except Exception as error:  # noqa: BLE001 - the history answers from the queue
         _note(app, False, str(error) or type(error).__name__)
-        return (), False
+        return (), False, False
     _note(app, True)
-    return visible_messages(entries, keys), True
+    return visible_messages(read.entries, keys), True, read.pending
 
 
 __all__ = ["record_heads_for", "record_messages_for"]

@@ -12,7 +12,11 @@ from typing import Any
 
 from hyprial.shell.impl.cli.commands.message.group.names import members_of
 from hyprial.shell.impl.cli.commands.message.threads.conversation import timestamp
-from hyprial.shell.impl.cli.commands.message.threads.reader import text
+from hyprial.shell.impl.cli.commands.message.threads.reader import (
+    finish_history_page,
+    history_body_lines,
+    text,
+)
 from hyprial.shell.impl.cli.output import tables
 
 
@@ -95,7 +99,7 @@ def render_removed(named: str, data: Mapping[str, Any]) -> str:
 
 
 def render_group_history(
-    data: Mapping[str, Any], conversation: str, names: Mapping[str, str]
+    data: Mapping[str, Any], conversation: str, names: Mapping[str, str], *, mode: str | None = None
 ) -> str:
     """``message history --conversation <g.>``: one block per group entry.
 
@@ -108,8 +112,6 @@ def render_group_history(
         return names.get(value, text(value)) if isinstance(value, str) else text(value)
 
     entries = [row for row in data.get("entries") or [] if isinstance(row, Mapping)]
-    if not entries:
-        return "no messages"
     lines: list[str] = []
     for entry in entries:
         at = timestamp(entry.get("createdAtMs"))
@@ -127,12 +129,8 @@ def render_group_history(
         mentions = entry.get("mentions")
         if isinstance(mentions, list) and mentions:
             lines.append(f"  mentions: {', '.join(name(member) for member in mentions)}")
-        for line in (body if isinstance(body, str) else "").splitlines() or [""]:
-            lines.append(f"  {line}")
-    older = data.get("nextOlderCursor")
-    if isinstance(older, str) and older:
-        lines.append(f"older: --conversation {conversation} --mode older --cursor {older}")
-    return "\n".join(lines)
+        lines.extend(history_body_lines(entry))
+    return finish_history_page(data, conversation, lines, mode=mode)
 
 
 __all__ = [

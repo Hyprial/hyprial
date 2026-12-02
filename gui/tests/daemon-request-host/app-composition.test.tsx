@@ -394,12 +394,12 @@ describe('ordinary App composition', () => {
 });
 
 describe('chat sources follow the served catalog', () => {
-  function served(methods: readonly string[]) {
+  function served(methods: readonly string[], reply = resultFor) {
     const calls: string[] = [];
     const connection = createBackendConnection({
       async invoke<TResult>(method: string, params: object = {}): Promise<TResult> {
         calls.push(method);
-        return resultFor(method, params as Record<string, unknown>) as TResult;
+        return reply(method, params as Record<string, unknown>) as TResult;
       },
     }, {
       ...DESCRIPTOR,
@@ -438,6 +438,28 @@ describe('chat sources follow the served catalog', () => {
     expect(screen.queryByRole('button', { name: /^聊天/ })).not.toBeInTheDocument();
     expect(await screen.findByRole('heading', { level: 1, name: '开始' })).toBeInTheDocument();
     expect(screen.queryByTestId('chat-layout')).not.toBeInTheDocument();
+  });
+
+  it('opens a syncing conversation through the connected route with only directory and history reads', async () => {
+    const documentId = 'c.directory-only';
+    const peer = 'agent:owner:node:worker';
+    const { connection, calls, capabilities } = served(['conversations.list', 'conversations.history'], (method, params) => {
+      if (method === 'conversations.list') return {
+        ok: true, participant: 'user:owner', nextCursor: null,
+        conversations: [{ conversationId: documentId, legacyConversationId: 'send-id', peer, lastMessageAtMs: 1000 }],
+      };
+      if (method === 'conversations.history') return { ...resultFor(method, params) as object, pageCompleteness: 'syncing' };
+      return resultFor(method, params);
+    });
+    const user = userEvent.setup();
+    render(<App backend={{ status: 'connected', connection }} capabilities={capabilities} />);
+    await user.click(screen.getByRole('button', { name: /^聊天/ }));
+    const directory = await screen.findByRole('region', { name: '历史会话目录' });
+    await user.click(await within(directory).findByRole('button', { name: /worker/ }));
+    expect(await within(directory).findByText('历史消息正在同步')).toBeInTheDocument();
+    expect(within(directory).queryByRole('button', { name: '发送' })).not.toBeInTheDocument();
+    expect(calls).toContain('conversations.history');
+    expect(calls).not.toContain('targets');
   });
 
   it('has no chat navigation entry without a message read source', () => {

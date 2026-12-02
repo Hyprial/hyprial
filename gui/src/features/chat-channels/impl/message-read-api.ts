@@ -34,7 +34,7 @@ export type LookupResult =
 export type HistoryPage = Pick<
   ConversationsHistoryResult,
   'entries' | 'nextCursor' | 'headCursor' | 'nextOlderCursor' | 'recordAvailable' | 'memberNames'
->;
+> & { readonly pageCompleteness?: 'complete' | 'syncing' | 'unknown' };
 export type HistoryMode = 'tail' | 'older' | 'after';
 export type ConversationKind = 'direct' | 'group';
 export interface ConversationHead {
@@ -114,6 +114,10 @@ async function readHistory(
       !(result.nextCursor === null || nonempty(result.nextCursor)) || !optionalBoolean(result.recordAvailable)) {
     throw new Error('历史消息格式不正确');
   }
+  const { pageCompleteness } = result;
+  if (pageCompleteness !== undefined && pageCompleteness !== 'complete' && pageCompleteness !== 'syncing' && pageCompleteness !== 'unknown') {
+    throw new Error('历史消息页完整性格式不正确');
+  }
   for (const raw of result.entries) {
     const entry = object(raw);
     if (entry.kind !== 'message' || !nonempty(entry.messageId) || typeof entry.conversationId !== 'string' ||
@@ -138,6 +142,7 @@ async function readHistory(
     ...(result.headCursor === undefined ? {} : { headCursor: result.headCursor as string | null }),
     ...(result.nextOlderCursor === undefined ? {} : { nextOlderCursor: result.nextOlderCursor as string | null }),
     ...(result.recordAvailable === undefined ? {} : { recordAvailable: result.recordAvailable as boolean }),
+    ...(pageCompleteness === undefined ? {} : { pageCompleteness }),
     ...(result.memberNames === undefined ? {} : { memberNames: result.memberNames as HistoryPage['memberNames'] }) };
 }
 

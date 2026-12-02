@@ -24,8 +24,10 @@ Decision notes (group chat design draft §2.2, owner decisions §10 8.1,
 - An entry whose own line would not parse back to it is refused with
   ``ValueError`` before anything is written: such a line would stay in the
   shared document unseen by readers and be written again on every retry.
-- Every OrgFS failure is ``RecordUnavailable``; a missing directory or
-  segment reads as empty.  Reads are not cached this round.
+- ``read_status`` returns the confirmed entries and whether any segment
+  content is pending. A missing directory or segment reads as empty.
+  Other OrgFS failures raise ``RecordUnavailable``. ``read`` keeps the
+  entries-only interface. Reads are not cached.
 - Appends are serialised by one process-wide lock (E2E-031 GC-11,
   2026-11-20).  Only this daemon writes its ``log-<writer>`` segments, but a
   ``GroupLog`` is built per request, so two members replying at once read
@@ -45,6 +47,7 @@ from __future__ import annotations
 import re
 import threading
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Any, Protocol
 
 from hyprial.daemon.impl.conversations.groups.model import GroupEntry, ordered
@@ -59,7 +62,6 @@ from hyprial.kernel import ORGFS_CONTENT_PENDING, is_group_id_segment
 
 GROUPS_ROOT = "conversations"
 WRITER_PREFIX = "log-"
-_ABSENT_CODES = frozenset({"unknown-doc", ORGFS_CONTENT_PENDING})
 _SEGMENT = re.compile(r"(\d{6})\.jsonl")
 _APPEND_LOCK = threading.Lock()
 
@@ -96,6 +98,12 @@ def _unavailable(error: Exception) -> RecordUnavailable:
     return RecordUnavailable(str(getattr(error, "code", type(error).__name__)))
 
 
+@dataclass(frozen=True)
+class GroupRead:
+    entries: tuple[GroupEntry, ...]
+    pending: bool
+
+
 class GroupLog:
     """Appends to and reads group documents over a ``GroupPlacement``."""
 
@@ -112,11 +120,16 @@ class GroupLog:
     def read(self, group_id: str) -> tuple[GroupEntry, ...]:
         """The group's entries by ``(createdAtMs, entryId)``; raises ``RecordUnavailable``."""
 
+        return self.read_status(group_id).entries
+
+    def read_status(self, group_id: str) -> GroupRead:
+        """The group's confirmed entries and whether any segment content is pending."""
+
         _require_group(group_id)
         try:
             fs = self._placement.read_fs()
             spaces = tuple(self._placement.read_spaces(fs))
-            return ordered(self._entries(fs, spaces, group_id))
+            return self._read_segments(fs, spaces, group_id)
         except RecordUnavailable:
             raise
         except Exception as error:  # noqa: BLE001 - any OrgFS failure is an unavailable record
@@ -161,7 +174,8 @@ class GroupLog:
         if not space:
             raise RecordUnavailable("no-owner-home-space")
         spaces = tuple(dict.fromkeys((*self._placement.read_spaces(fs), space)))
-        present = {entry.entry_id: entry for entry in ordered(self._entries(fs, spaces, group_id))}
+        previous = self._read_segments(fs, spaces, group_id)
+        present = {entry.entry_id: entry for entry in previous.entries}
         fresh: dict[str, GroupEntry] = {}
         for entry in entries:
             if entry.entry_id not in present:
@@ -189,9 +203,10 @@ class GroupLog:
         ]
         return max(seqs, default=0)
 
-    def _entries(self, fs: Any, spaces: Sequence[str], group_id: str) -> list[GroupEntry]:
+    def _read_segments(self, fs: Any, spaces: Sequence[str], group_id: str) -> GroupRead:
         base = f"{GROUPS_ROOT}/{group_id}/"
         found: list[GroupEntry] = []
+        pending = False
         for space in spaces:
             for node in self._listing(fs, space, base.rstrip("/"), recursive=True):
                 path = str(node.path)
@@ -203,31 +218,30 @@ class GroupLog:
                     or _SEGMENT.fullmatch(parts[1]) is None
                 ):
                     continue
+                try:
+                    content, _version = fs.read_text(space, path)
+                except OrgFsError as error:
+                    if error.code == "unknown-doc":
+                        continue
+                    if error.code == ORGFS_CONTENT_PENDING:
+                        pending = True
+                        continue
+                    raise
                 found.extend(
                     entry
-                    for entry in parse_log(self._read(fs, space, path)).values()
+                    for entry in parse_log(str(content)).values()
                     if entry.conversation_id == group_id
                 )
-        return found
+        return GroupRead(ordered(found), pending)
 
     @staticmethod
     def _listing(fs: Any, space: str, path: str, *, recursive: bool) -> tuple[Any, ...]:
         try:
             return tuple(fs.listdir(space, path, recursive=recursive))
         except OrgFsError as error:
-            if error.code in _ABSENT_CODES:
+            if error.code == "unknown-doc":
                 return ()
             raise
-
-    @staticmethod
-    def _read(fs: Any, space: str, path: str) -> str:
-        try:
-            content, _version = fs.read_text(space, path)
-        except OrgFsError as error:
-            if error.code in _ABSENT_CODES:
-                return ""
-            raise
-        return str(content)
 
 
 __all__ = ["GROUPS_ROOT", "WRITER_PREFIX", "GroupLog", "GroupPlacement", "parse_log"]

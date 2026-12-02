@@ -9,8 +9,10 @@ GC3):
   bound to the reader and the ``g.`` id), with the group entry projection.
 - Access is membership: the reader (the conversation reads' caller, so
   with ``onBehalfOf`` the agent acted for) must be a current member; the
-  owner always is.  A member reads the whole document, including what was
-  written before it joined; a removed member reads nothing.  Unknown group
+  owner always is. A partial log can confirm the owner who created the
+  group, since that membership cannot be removed. Other callers need a
+  complete log to confirm current membership. A member reads the document
+  including what was written before it joined. Unknown group
   ``CONVERSATION_NOT_FOUND``, other reader ``CONVERSATION_NOT_MEMBER``, a
   document that cannot be read ``DAEMON_UNAVAILABLE``: there is no other
   source to fall back to, so ``recordAvailable`` is always true.
@@ -47,7 +49,7 @@ from hyprial.daemon.impl.conversations.groups import (
 
 from ..history import history_answer
 from .members import member_id_of
-from .requests import _existing, _not_member, group_log
+from .requests import _existing_read, _not_member, group_log
 
 
 @dataclass(frozen=True)
@@ -136,12 +138,12 @@ def group_history(app: Any, method: str, params: dict[str, Any],
 
     caller = app._history_caller(method, params, trusted_origin)
     group_id = str(params["conversationId"])
-    entries, state = _existing(group_log(app), group_id)
+    read, state = _existing_read(group_log(app), group_id)
     reader = member_id_of(app, str(caller.subject))
-    if reader is None or state.member(reader) is None:
+    if reader is None or state.member(reader, pending=read.pending) is None:
         raise _not_member(group_id)
-    rows = tuple(_Row(entry) for entry in entries)
-    names = _names(entries)
+    rows = tuple(_Row(entry) for entry in read.entries)
+    names = _names(read.entries)
     page = history_answer(
         params,
         read=partial(_read, rows),
@@ -150,8 +152,13 @@ def group_history(app: Any, method: str, params: dict[str, Any],
         classed=True,
         project=partial(_entry_json, names=names),
     )
-    return {**page, "legacyConversationId": group_id,
-            "recordAvailable": True, "memberNames": names}
+    return {
+        **page,
+        "legacyConversationId": group_id,
+        "recordAvailable": True,
+        "pageCompleteness": "syncing" if read.pending else "complete",
+        "memberNames": names,
+    }
 
 
 __all__ = ["group_history"]

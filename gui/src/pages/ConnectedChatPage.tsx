@@ -25,7 +25,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useGuiCapabilities, type GuiCapabilities } from '../app/capabilities';
 import { useNotifyUnavailable } from '../components/notifications';
 import { Button, Icon, Select } from '../components/primitives';
-import { AgentChatSection } from '../features/agent-chat';
+import { AgentChatSection, type AgentChatSectionProps } from '../features/agent-chat';
 import { useAgentDirectory } from '../features/agents';
 import type { SessionTarget } from '../state/gui-view-model';
 import { useChatTargetInfo } from './chat-target-info';
@@ -49,6 +49,7 @@ import {
   type SendDirectoryTarget,
   SingleAgentChatSend,
   type SingleAgentChatSendTarget,
+  historyNotice,
   mergeGroupDisplayedMessages,
   useConnectedChat,
   useGroupAdmin,
@@ -270,15 +271,16 @@ function ConnectedChatWorkspace({
     : confirmed && sendable ? 'ready'
       : !confirmed && sendable ? (state.conversationsUnknown ? 'ready' : 'new')
         : confirmed ? 'unavailable' : 'unconfirmed';
-  const history: {
-    targetId: string;
-    status: 'loading' | 'ready' | 'error' | 'unconfirmed' | 'new' | 'unread';
-    error?: string;
-    stale?: boolean;
-  } = !active ? { targetId: '', status: 'loading' }
-    : !confirmed
+  const history: AgentChatSectionProps['history'] = !active ? { targetId: '', status: 'loading' }
+    : !confirmed || !entry
       ? { targetId: active.id, status: state.conversationsUnknown ? 'unread' : sendable ? 'new' : 'unconfirmed' }
-      : { targetId: active.id, status: entry?.historyStatus ?? 'loading', error: entry?.historyError };
+      : {
+        targetId: active.id,
+        status: entry.historyStatus,
+        error: entry.historyError,
+        empty: entry.historyEmpty === true,
+        notice: historyNotice(entry),
+      };
   const notice = (entry?.notice ?? state.notice) || undefined;
   const sectionNotice = active ? notice : undefined;
   const pageNotice = active || isGroup ? undefined : notice;
@@ -329,12 +331,12 @@ function ConnectedChatWorkspace({
       <Button variant="ghost" size="sm" leadingIcon={<Icon name="arrow-clockwise" size="sm" />}
         onClick={() => {
           if (groupUnavailable) void groupController?.refreshList();
-          else void groupController?.select(activeGroup.id);
+          else void groupController?.refresh(true);
         }}>{groupUnavailable ? '刷新列表' : '刷新消息'}</Button>
     </>
     : active && confirmed
       ? <Button variant="ghost" size="sm" leadingIcon={<Icon name="arrow-clockwise" size="sm" />}
-          onClick={() => controller.select(active.id)}>刷新消息</Button>
+          onClick={() => { void controller.refresh(true); }}>刷新消息</Button>
       : undefined;
   const conversationToolbar = isGroup
     ? (activeGroupEntry?.nextCursor
@@ -363,6 +365,8 @@ function ConnectedChatWorkspace({
       status: activeGroupEntry?.historyStatus ?? 'loading',
       error: activeGroupEntry?.historyError,
       stale: activeGroupEntry?.stale,
+      empty: activeGroupEntry?.historyEmpty === true,
+      notice: activeGroupEntry && historyNotice(activeGroupEntry),
     }
     : history;
 
