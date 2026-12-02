@@ -500,7 +500,7 @@ def _expect_devices(runtime: OrgFsRuntime, expected: list[str]) -> None:
 
 
 def _state_three_members(state_peers: StatePeers) -> tuple[Peer, Peer, Peer, str]:
-    """Alice (creator) has not seen Carol online yet; Carol writes her device row."""
+    """Bob receives Carol's device row while Alice can pull from neither peer."""
 
     network = state_peers.network
     alice = state_peers.add("node-alice", "user:alice@example")
@@ -511,8 +511,15 @@ def _state_three_members(state_peers: StatePeers) -> tuple[Peer, Peer, Peer, str
     OrgFsDirectoryStore(alice.fs).ensure_org_directory_roots("group-late")
     OrgFsDirectoryStore(alice.fs).put_device("group-late", _device("alice@example", "node-alice"))
     eventually(lambda: _expect_state_devices(carol, ["node-alice"]))
+    runtime = alice.runtime
+    assert runtime is not None
+    bob.sync(space_id).announce()
+    _wait_for_sync_idle(runtime, space_id)
+    network.hide(alice.node_id, bob.node_id)
+    _wait_for_sync_idle(runtime, space_id)
     OrgFsDirectoryStore(carol.fs).put_device("group-late", _device("carol@example", "node-carol"))
     eventually(lambda: _expect_state_devices(bob, ["node-alice", "node-carol"]))
+    _wait_for_sync_idle(runtime, space_id)
     return alice, bob, carol, space_id
 
 
@@ -535,12 +542,19 @@ def _offline_rejections(peer: Peer) -> set[str]:
 def test_supplier_online_edge_applies_buffered_announce_before_sync(state_peers: StatePeers) -> None:
     """F1b: the race from the field (cr-old-3) heals on Carol's online edge, no tick."""
 
-    alice, _bob, carol, _space_id = _state_three_members(state_peers)
-    assert "node-carol" in _offline_rejections(alice)
+    alice, bob, carol, space_id = _state_three_members(state_peers)
+    runtime = alice.runtime
+    assert runtime is not None
+    assert carol.node_id in _offline_rejections(alice)
     holds(lambda: _expect_state_devices(alice, ["node-alice"]), duration=0.2)
 
-    carol.runtime._mesh(_space_id).announce()  # noqa: SLF001 - Carol's held-space announce
-    state_peers.network.show("node-alice", "node-carol")
+    carol.sync(space_id).announce()
+    eventually(lambda: assert_directory_drained(runtime))
+    assert carol.node_id in runtime._pending_announces
+    holders = runtime._holder_snapshot(space_id)
+    assert bob.node_id in holders
+    assert carol.node_id not in holders
+    state_peers.network.show(alice.node_id, carol.node_id)
 
     eventually(lambda: _expect_state_devices(alice, ["node-alice", "node-carol"]))
 
