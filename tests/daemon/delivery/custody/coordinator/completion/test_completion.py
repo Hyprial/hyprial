@@ -5,13 +5,24 @@ import threading
 from dataclasses import replace
 from pathlib import Path
 import pytest
+from hyprial.kernel import ActorCell
 from hyprial.kernel.impl.actor_runtime import AdmissionResult, ActorState
 from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
 from hyprial.daemon.impl.adapters.lark.contracts.reply_bridge import LarkReplyBridgeTransport
 from hyprial.daemon.impl.inbox.actor import DeliveryCustodyCoordinator, DispatchIoCompleted, DispatchIoFailed, DispatchIoRequested, DispatchOutcome, DispatchOutcomeKind, InboxAuthorityTimeout
+from hyprial.daemon.impl.inbox.actor.events import ReassociateIoCompletion, ReconcileIoHandoffs
 from hyprial.daemon.impl.inbox.authority import DeliveryCustodyFacade
+from hyprial.daemon.impl.inbox.contracts.api import InboxMessage
 from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.contracts.ports import ReceiveMessageCommand, RetryDueCommand, RetryIoCompleted, SubmissionCompleted, SubmitMessageCommand
+from hyprial.daemon.impl.inbox.contracts.ports import (
+    CloseInboxCommand,
+    InboxClosed,
+    ReceiveMessageCommand,
+    RetryDueCommand,
+    RetryIoCompleted,
+    SubmissionCompleted,
+    SubmitMessageCommand,
+)
 
 from ..support import (
     _BlockingTransport,
@@ -246,6 +257,154 @@ def test_completion_deadline_requires_explicit_durable_handoff(
     )
     runtime.allow_completions()
     _close(coordinator, events)
+
+
+@pytest.mark.parametrize("full_mailbox", [False, True], ids=["idle", "overloaded"])
+def test_durable_handoff_finishes_pending_close(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, full_mailbox: bool,
+) -> None:
+    events = _Events()
+    host = _CompletionAdmissionHost(closed=True)
+    transport = _BlockingTransport()
+    database = tmp_path / "inbox.sqlite3"
+    coordinator = DeliveryCustodyCoordinator(
+        database, transport, events, actor_host=host, mailbox_capacity=1,
+    )
+    handler = coordinator._active_handler
+    assert handler is not None
+    cell = coordinator._cell
+    close_started = threading.Event()
+    release_close = threading.Event()
+    wake_attempted = threading.Event()
+    wake_admissions = []
+    original_handle = handler._handle
+
+    def hold_close(command: object) -> None:
+        original_handle(command)
+        if isinstance(command, CloseInboxCommand):
+            assert len(handler._pending_io) == 1
+            close_started.set()
+            assert release_close.wait(2.0)
+
+    def observe_wake(target: ActorCell, command: object) -> AdmissionResult | None:
+        if isinstance(command, ReconcileIoHandoffs) and command.correlation_id == "deliver":
+            admission = ActorCell.tell(target, command)
+            wake_admissions.append(admission)
+            wake_attempted.set()
+            return admission
+        return host._admit(target, command)
+
+    monkeypatch.setattr(handler, "_handle", hold_close)
+    host.intercept_tell(observe_wake)
+    try:
+        assert coordinator.submit(SubmitMessageCommand("deliver", _message(), now_ms=10)) is (
+            PortAdmission.ACCEPTED
+        )
+        assert transport.entered.wait(1.0)
+        assert coordinator.submit(CloseInboxCommand("close")) is PortAdmission.ACCEPTED
+        assert close_started.wait(1.0)
+        if full_mailbox:
+            assert cell.tell(ReconcileIoHandoffs("earlier-handoff")) is AdmissionResult.ACCEPTED
+        transport.release.set()
+        assert wake_attempted.wait(1.0)
+        expected = AdmissionResult.OVERLOADED if full_mailbox else AdmissionResult.ACCEPTED
+        assert wake_admissions == [expected]
+        release_close.set()
+        _wait_until(lambda: any(isinstance(event, InboxClosed) for event in events.snapshot()))
+        handoff, = (
+            event for event in events.snapshot()
+            if isinstance(event, DispatchIoFailed) and event.code == "COMPLETION_DURABLY_HANDED_OFF"
+        )
+        closed, = (event for event in events.snapshot() if isinstance(event, InboxClosed))
+        assert handoff.correlation_id == "deliver" and closed.correlation_id == "close"
+        assert events.snapshot().index(handoff) < events.snapshot().index(closed)
+        assert coordinator.read_counts().outbox_count == 1
+        assert transport.deliveries == ["m1"]
+    finally:
+        transport.release.set()
+        release_close.set()
+        assert coordinator.drain(2.0).complete
+
+
+def test_pending_close_reports_timeout_after_an_actor_restart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    events = _Events()
+    transport = _OnlineTransport()
+    database = tmp_path / "inbox.sqlite3"
+    host = _actor_host()
+    coordinator = DeliveryCustodyCoordinator(database, transport, events, actor_host=host)
+    facade = DeliveryCustodyFacade(coordinator, database, timeout=0.3)
+    handler = coordinator._active_handler
+    assert handler is not None
+    delivery_started = threading.Event()
+    release_delivery = threading.Event()
+    original_deliver = transport.deliver
+    original_handle = handler._handle
+    original_drain = coordinator.drain
+    reports = []
+    wake_admissions = []
+
+    def refuse_reassociation(target: ActorCell, command: object) -> AdmissionResult | None:
+        if isinstance(command, ReassociateIoCompletion):
+            return AdmissionResult.CLOSED
+        if isinstance(command, ReconcileIoHandoffs):
+            admission = ActorCell.tell(target, command)
+            wake_admissions.append(admission)
+            return admission
+        return None
+
+    def deliver(message: InboxMessage) -> bool:
+        delivery_started.set()
+        assert release_delivery.wait(5.0)
+        return original_deliver(message)
+
+    def crash_after_close(command: object) -> None:
+        original_handle(command)
+        if isinstance(command, CloseInboxCommand):
+            assert len(handler._pending_io) == 1
+            assert coordinator._cell.tell(object()) is AdmissionResult.ACCEPTED
+
+    def observe_drain(timeout: float):
+        report = original_drain(timeout)
+        reports.append(report)
+        return report
+
+    monkeypatch.setattr(transport, "deliver", deliver)
+    monkeypatch.setattr(handler, "_handle", crash_after_close)
+    monkeypatch.setattr(coordinator, "drain", observe_drain)
+    host.intercept_tell(refuse_reassociation)
+    try:
+        assert coordinator.submit(SubmitMessageCommand("deliver", _message(), now_ms=10)) is (
+            PortAdmission.ACCEPTED
+        )
+        assert delivery_started.wait(1.0)
+        with pytest.raises(InboxAuthorityTimeout, match="inbox command timed out"):
+            facade.close()
+        [report] = reports
+        assert not report.complete and report.remaining == (coordinator.handle,)
+        assert coordinator.submit(ReceiveMessageCommand("late", _message("m2"))) is (
+            PortAdmission.CLOSING
+        )
+        _wait_until(
+            lambda: coordinator.generation == 2
+            and coordinator._cell.snapshot().state is ActorState.RUNNING,
+            timeout=_UNBUDGETED_RESTART_WAIT_SECONDS,
+        )
+    finally:
+        release_delivery.set()
+        assert original_drain(2.0).complete
+
+    assert wake_admissions == [AdmissionResult.ACCEPTED]
+    assert any(
+        isinstance(event, DispatchIoFailed)
+        and event.correlation_id == "deliver"
+        and event.code == "COMPLETION_DURABLY_HANDED_OFF"
+        for event in events.snapshot()
+    )
+    assert not any(isinstance(event, InboxClosed) for event in events.snapshot())
+    assert coordinator.read_counts().outbox_count == 1
+    assert transport.deliveries == ["m1"]
 
 
 def test_crash_restart_reassociates_delivery_without_external_io_replay(
