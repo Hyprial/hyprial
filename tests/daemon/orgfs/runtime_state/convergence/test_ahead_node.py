@@ -1,6 +1,8 @@
 # Decisions (package F7, real-node finding R4-3, 2026-11-25):
-# - A broadcast is sent once, at commit.  A node holding updates nobody else
-#   has (the broadcast was lost, or refused then and acceptable now) must
+# - A commit queues its broadcast for asynchronous publication. The loss
+#   fixture waits for both committed frame versions to reach the wire drop.
+#   A node holding updates nobody else has (the broadcast was lost, or refused
+#   then and acceptable now) must
 #   still reach every online member without a further write and without a
 #   restart: the due tick pulls every member holder whose observation does
 #   not cover the local vectors, and a supplier whose local vectors do not
@@ -27,9 +29,14 @@
 
 from __future__ import annotations
 
-from threading import Event
+from threading import Event, Lock
 import time
 from typing import Any
+
+import pytest
+
+from hyprial.daemon.impl.orgfs.sync.frames import decode_update
+from hyprial.daemon.impl.transport import KeySpace
 
 from ..support import Peer, Peers, eventually
 from .team import TICK_SECONDS, Traffic, contents, members, settle, synced, team, tick
@@ -39,19 +46,37 @@ def _check(condition: bool) -> None:
     assert condition
 
 
-def _drop_broadcasts(peer: Peer) -> Event:
-    assert peer.runtime is not None
-    session = peer.runtime._session  # noqa: SLF001 - the node's transport
+def _write_with_lost_broadcast(
+    peer: Peer, space_id: str, path: str, body: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sync = peer.sync(space_id)
+    session = sync.session
     original = session.put
-    dropping = Event()
+    update_key = KeySpace().orgfs3_update(space_id)
+    dropped: set[tuple[str, bytes]] = set()
+    lock = Lock()
 
     def put(key: str, payload: bytes) -> None:
-        if dropping.is_set() and "/org/fs3/update/" in key:
+        if key == update_key:
+            frame = decode_update(payload, space_id=space_id)
+            with lock:
+                dropped.add((frame.doc_id, frame.vector))
             return
         original(key, payload)
 
-    session.put = put
-    return dropping
+    with monkeypatch.context() as patch:
+        patch.setattr(session, "put", put)
+        node = peer.fs.write_text(space_id, path, body)
+        assert node.doc_id is not None
+        vectors = sync.host.read_vectors(("tree", node.doc_id))
+        assert set(vectors) == {"tree", node.doc_id}
+        expected = set(vectors.items())
+
+        def broadcast_was_dropped() -> None:
+            with lock:
+                assert expected <= dropped
+
+        eventually(broadcast_was_dropped)
 
 
 def _held_pulls(peer: Peer, space_id: str) -> tuple[list[str], Event]:
@@ -119,13 +144,12 @@ def test_a_member_re_invited_after_writing_in_a_partition_converges_without_a_re
     assert [synced(peer, space_id) for peer in group] == [True, True, True]
 
 
-def test_a_lost_broadcast_reaches_every_member_without_a_further_write(peers: Peers) -> None:
+def test_a_lost_broadcast_reaches_every_member_without_a_further_write(
+    peers: Peers, monkeypatch: pytest.MonkeyPatch
+) -> None:
     alice, bob, carol, space_id = team(peers)
     group = (alice, bob, carol)
-    dropping = _drop_broadcasts(carol)
-    dropping.set()
-    carol.fs.write_text(space_id, "lost.md", "its broadcast was lost")
-    dropping.clear()
+    _write_with_lost_broadcast(carol, space_id, "lost.md", "its broadcast was lost", monkeypatch)
     settle(group, space_id)
     expected = contents(carol, space_id)
     assert "lost.md" not in contents(alice, space_id)
@@ -134,13 +158,12 @@ def test_a_lost_broadcast_reaches_every_member_without_a_further_write(peers: Pe
     assert _converge_by_ticks(group, space_id, expected, limit=3, informed=False) <= 1
 
 
-def test_pulls_and_announcements_stop_growing_after_convergence(peers: Peers) -> None:
+def test_pulls_and_announcements_stop_growing_after_convergence(
+    peers: Peers, monkeypatch: pytest.MonkeyPatch
+) -> None:
     alice, bob, carol, space_id = team(peers)
     group = (alice, bob, carol)
-    dropping = _drop_broadcasts(bob)
-    dropping.set()
-    bob.fs.write_text(space_id, "lost.md", "its broadcast was lost")
-    dropping.clear()
+    _write_with_lost_broadcast(bob, space_id, "lost.md", "its broadcast was lost", monkeypatch)
     expected = contents(bob, space_id)
     traffic = Traffic(group)
     _converge_by_ticks(group, space_id, expected, limit=3, informed=False)
@@ -156,14 +179,13 @@ def test_pulls_and_announcements_stop_growing_after_convergence(peers: Peers) ->
     assert [synced(peer, space_id) for peer in group] == [True, True, True]
 
 
-def test_a_member_that_served_a_requester_ahead_of_it_is_not_synced_until_it_pulled(peers: Peers) -> None:
+def test_a_member_that_served_a_requester_ahead_of_it_is_not_synced_until_it_pulled(
+    peers: Peers, monkeypatch: pytest.MonkeyPatch
+) -> None:
     alice, bob, carol, space_id = team(peers)
     group = (alice, bob, carol)
     assert synced(alice, space_id) is True
-    dropping = _drop_broadcasts(bob)
-    dropping.set()
-    bob.fs.write_text(space_id, "ahead.md", "only on bob")
-    dropping.clear()
+    _write_with_lost_broadcast(bob, space_id, "ahead.md", "only on bob", monkeypatch)
     held, holding = _held_pulls(alice, space_id)
 
     bob.sync(space_id).sync_from(alice.node_id)
