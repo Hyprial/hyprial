@@ -35,7 +35,8 @@ def _pair(peers: Peers) -> tuple[Peer, Peer, str]:
     member = peers.add("node-member", MEMBER)
     space_id = owner.fs.create_space("team").space_id
     owner.fs.invite(space_id, MEMBER, "rw")
-    member.fs.join(space_id)
+    owner.sync(space_id)
+    assert member.fs.join(space_id).space_id == space_id
     return owner, member, space_id
 
 
@@ -112,6 +113,7 @@ def test_fetch_blob_returns_and_stores_the_bytes_of_an_online_holder(peers: Peer
     assert member.runtime is not None
     digest = hashlib.sha256(BLOB).hexdigest()
 
+    assert not member.runtime.blobs.contains(digest)
     assert member.runtime.fetch_blob(space_id, digest) == BLOB
     assert member.runtime.blobs.contains(digest)
 
