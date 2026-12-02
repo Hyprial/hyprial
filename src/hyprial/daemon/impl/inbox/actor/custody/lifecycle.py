@@ -593,7 +593,7 @@ class DeliveryCustodyLifecycleMixin:
         raise TypeError(f"unsupported delivery command: {type(command).__name__}")
 
     def _close(self, command: CloseInboxCommand) -> None:
-        self._service.close()
+        self.close_storage()
         self._version += 1
         self._projection.advance_closed(self._version)
         self._publish(
@@ -755,6 +755,6 @@ class DeliveryCustodyLifecycleMixin:
     def _publish(self, event: DeliveryCustodyEvent) -> None:
         self._events.publish(event)
     def close_storage(self) -> None:
-        """Release this stopped generation's SQLite resources."""
+        """Release this generation's SQLite resources."""
 
         self._service.close()
