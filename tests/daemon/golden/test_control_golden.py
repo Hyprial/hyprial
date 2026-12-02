@@ -27,6 +27,7 @@ from hyprial.biz.impl.routine.execution.service import RoutineService
 from hyprial.daemon.impl.pac.graphs.edits import add_node, create_graph
 from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
 from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from tests.daemon.cells.actor.actor_support import wait_until
 from tests.support.golden.app import (
     ALPHA,
     BETA,
@@ -312,6 +313,7 @@ def scenario_workflows_live(daemon: GoldenDaemon) -> Golden:
 
 
 def scenario_agents(daemon: GoldenDaemon) -> Golden:
+    """Drive Cell runtime passes explicitly to sample the snapshot before the bind applies."""
     from hyprial.daemon.impl.composition.cells import cell_runtime
 
     runtime = cell_runtime(daemon.app)
@@ -325,6 +327,12 @@ def scenario_agents(daemon: GoldenDaemon) -> Golden:
     golden.call("agent.create", {"name": "delta", "existing": "reuse"}, label="reuse")
     golden.call("agent.get", {"name": "nobody"}, label="missing")
     golden.call("agent.list", {}, label="after-create")
+    delta = daemon.app.agents.get("delta")
+    assert delta is not None
+    registry = getattr(daemon.app, "_cell_actor_registry", None)
+    assert registry is not None
+    runtime.run_once()
+    wait_until(lambda: registry.snapshot(delta.cell_id) is not None)
     golden.call("agent.cell.get", {"name": "delta"})
     golden.call(
         "agent.cell.update",
@@ -362,6 +370,12 @@ SCENARIOS: dict[str, tuple[dict[str, bool], Callable[[GoldenDaemon], Golden]]] =
 
 
 @pytest.mark.parametrize("name", sorted(SCENARIOS))
-def test_control_golden(golden_daemon: Callable[..., GoldenDaemon], name: str) -> None:
+def test_control_golden(
+    golden_daemon: Callable[..., GoldenDaemon], name: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if name == "agents":
+        from hyprial.daemon.impl.cells.runtime.service import CellRuntime
+
+        monkeypatch.setattr(CellRuntime, "start", lambda _: None)
     options, scenario = SCENARIOS[name]
     scenario(golden_daemon(**options)).check()
