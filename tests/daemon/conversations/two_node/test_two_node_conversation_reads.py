@@ -39,6 +39,7 @@ from tests.daemon.conversations.two_node.support import (
     NODE_A,
     announce_until_held,
     close,
+    content_arrived,
     entry,
     eventually,
     record,
@@ -106,12 +107,15 @@ def test_second_node_reads_first_nodes_conversation_only_after_an_explicit_join(
         assert before["recordAvailable"] is True
         assert ids(before) == []
         assert cell not in _listed(reader)
-
-        b.fs.join(home)
-
-        assert cell not in _listed(reader)
         documents = reader._conversation_documents
         swept_at = documents._swept_at
+        assert swept_at is not None
+        documents._clock = lambda: swept_at
+
+        b.fs.join(home)
+        content_arrived(b, home)
+
+        assert cell not in _listed(reader)
         documents._clock = lambda: swept_at + SWEEP_S
         assert cell in _listed(reader)
         assert ids(_history(reader, cell)) == ["m1"]
@@ -129,6 +133,7 @@ def test_second_node_reads_a_later_first_node_write_once_it_holds_the_home(
         home = record(a, cell, _lines(cell, "m1", 1))
         announce_until_held(a, home, b)
         b.fs.join(home)
+        content_arrived(b, home)
         assert ids(_history(reader, cell)) == ["m1"]
 
         record(a, cell, _lines(cell, "m2", 2), seq=0)
@@ -148,7 +153,13 @@ def test_a_history_read_on_the_second_node_puts_the_cell_into_its_list(
         home = record(a, cell, _lines(cell, "m1", 1))
         announce_until_held(a, home, b)
         assert cell not in _listed(reader)
+        documents = reader._conversation_documents
+        swept_at = documents._swept_at
+        assert swept_at is not None
+        documents._clock = lambda: swept_at
+
         b.fs.join(home)
+        content_arrived(b, home)
         assert cell not in _listed(reader)
 
         assert ids(_history(reader, cell)) == ["m1"]
@@ -167,6 +178,7 @@ def test_second_node_history_misses_a_lost_live_update_until_the_online_edge(
         home = record(a, cell, _lines(cell, "m1", 1))
         announce_until_held(a, home, b)
         b.fs.join(home)
+        content_arrived(b, home)
         assert ids(_history(reader, cell)) == ["m1"]
 
         bus.drop_updates = True
