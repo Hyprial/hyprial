@@ -13,7 +13,7 @@ from hyprial.daemon.impl.mcp.channel.ownership import _OwnerProcessStatus
 
 class _ManualTimer:
     def __init__(self, delay, callback, args):
-        self.callback, self.args = callback, args
+        self.delay, self.callback, self.args = delay, callback, args
         self.daemon = False
 
     def start(self):
@@ -104,35 +104,60 @@ def test_lease_claim_renew_release_keep_physical_generation_fence(
 
 
 def test_stalled_renewal_fences_lease_at_existing_stale_threshold(
-    tmp_path, monkeypatch, actor_host, generation_scheduler
+    tmp_path, monkeypatch, actor_host, manual_schedulers
 ):
+    """A settled claim, a renewal stalled in the file effect, then the expiry."""
+    keepalive = 0.03
+    now = [100.0]
     entered, release, lost = threading.Event(), threading.Event(), threading.Event()
-    original = ActiveDaemonHeartbeat._renew_record
+    notified = []
+    scheduler = manual_schedulers()
 
-    def stalled(self):
-        entered.set()
-        assert release.wait(3)
-        return original(self)
+    def ownership_lost():
+        notified.append(now[0])
+        lost.set()
 
-    monkeypatch.setattr(ActiveDaemonHeartbeat, "_renew_record", stalled)
     actor = HomeLeaseAuthority(
         tmp_path,
         self_fence_on_expiry=True,
-        keepalive_duration=0.03,
+        keepalive_duration=keepalive,
+        monotonic_clock=lambda: now[0],
         identity_reader=lambda pid: "synthetic-identity",
-        ownership_lost=lost.set,
+        ownership_lost=ownership_lost,
         actor_host=actor_host,
-        scheduler=generation_scheduler,
+        scheduler=scheduler,
     )
     try:
         actor.claim()
+        assert actor.status()["claimed"] and not lost.is_set()
+        record = json.loads(actor.path.read_text())
+        assert record["heartbeatMonotonic"] == now[0]
+        delays = {key: scheduler._entries[key][1].delay for key in scheduler._entries}
+        assert delays == {"renew": keepalive, "expiry": 2 * keepalive}
+        original = ActiveDaemonHeartbeat._renew_record
+
+        def stalled(self):
+            entered.set()
+            assert release.wait(3)
+            return original(self)
+
+        monkeypatch.setattr(ActiveDaemonHeartbeat, "_renew_record", stalled)
+        now[0] += keepalive
+        scheduler._entries["renew"][1].fire()
         assert entered.wait(1)
+        assert actor.status()["renewing"] and not lost.is_set()
+        now[0] += keepalive
+        scheduler._entries["expiry"][1].fire()
         assert lost.wait(1)
+        assert notified == [now[0]]
+        assert actor.status()["fenceReason"] == "heartbeat-deadline"
+        assert json.loads(actor.path.read_text()) == record
         assert not actor.close(0.01)
     finally:
         release.set()
         assert actor.close(2)
     assert not actor.path.exists()
+    assert notified == [now[0]]
 
 
 @pytest.mark.parametrize("first_timer", ["expiry", "renew"])
