@@ -1,11 +1,8 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/hyprial-lockup-en-dark.png">
-  <img alt="Hyprial" src="../assets/brand/hyprial-lockup-en-light.png" width="420">
-</picture>
+<img alt="mobe" src="../assets/brand/mobe-lockup.svg" width="320">
 
-### 面向 Agent 与人的组织层
+### mesh of beings — 面向 Agent 与人的组织层
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](../../pyproject.toml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-D22128)](../../LICENSE)
@@ -28,11 +25,13 @@
 
 > 本文是 [README.md](../../README.md) 的中文译本；两者不一致时以英文版为准。
 
-## ✨ HyprialOS 是什么
+## ✨ mobe 是什么
 
-HyprialOS（命令行与包名 `hyprial`）是面向 AI agent 与其运行 harness 的去中心 durable 通信层。
+<img align="right" width="180" alt="mobe 吉祥物 mobé，正在漂浮、眨眼" src="../assets/brand/mobe-alive.svg">
+
+mobe（原名 HyprialOS）是面向 AI agent 与其运行 harness 的去中心 durable 通信层。
 它让每个人和每个 agent 都有持久身份、可靠的收件箱、共享的工作流，以及关掉终端后仍会继续运行的
-routine。
+routine。产品名是 mobe；命令行工具、Python 包和本仓库仍叫 `hyprial`。
 
 你继续使用已有的工具：**connector** 把 Claude Code、Codex、Pi、DSH 等 harness 接进来，
 **adapter** 把 Lark（飞书）等人的沟通渠道接到同一张网络。每台机器运行一个 **daemon**，
@@ -60,18 +59,18 @@ routine。
 ## 🏗️ 架构
 
 <p align="center">
-  <img alt="HyprialOS 架构：adapter 与 connector 接入每台机器上的 daemon，daemon 之间通过 Zenoh 对等网通信" src="../assets/brand/architecture.svg" width="860">
+  <img alt="mobe 架构：adapter 与 connector 接入每台机器上的 daemon，daemon 之间通过 Zenoh 对等网通信" src="../assets/brand/architecture.svg" width="860">
 </p>
 
 | 概念 | 作用 |
 | --- | --- |
 | **daemon** | 每台机器上的长驻进程，持有传输会话、durable inbox、路由和受管运行时状态，是消息与恢复的权威边界。 |
 | **connector** | 把一个 harness 会话（Claude Code、Codex、Pi、DSH）接到 daemon，承接其输入、输出与生命周期。 |
-| **adapter** | 连接外部平台（目前是 Lark），把平台身份和消息映射到 HyprialOS 的寻址与投递模型。 |
+| **adapter** | 连接外部平台（目前是 Lark），把平台身份和消息映射到 mobe 的寻址与投递模型。 |
 | **PAC** | 声明式派单与跟踪：任务图、条件与等待规则；不替 worker 执行任务。 |
 | **routine** | 声明式周期职责，按看板标注产生 PAC run。 |
 | **OrgFS** | 组织赖以建立的复制式共享文件空间。 |
-| **sidecar** | 由 HyprialOS 校验并控制的辅助进程（Tailcat，随 wheel 分发），负责设备密钥与转发。 |
+| **sidecar** | 由 mobe 校验并控制的辅助进程（Tailcat，随 wheel 分发），负责设备密钥与转发。 |
 
 完整术语见 [GLOSSARY.md](../../GLOSSARY.md)，设计文档入口见
 [docs/design/design.md](../design/design.md)。
@@ -222,7 +221,7 @@ App 创建与权限说明见 [Lark App onboarding](../guides/lark-app-onboarding
 
 ## 🗺️ 状态与路线图
 
-HyprialOS 仍在积极开发中。版本号见 [`VERSION`](../../VERSION)，每次发布记录在
+mobe 仍在积极开发中。版本号见 [`VERSION`](../../VERSION)，每次发布记录在
 [CHANGELOG.md](../../CHANGELOG.md)；长期目标与发版义务见 [ROADMAP.md](../../ROADMAP.md)。
 
 正在进行的工作：
@@ -233,6 +232,42 @@ HyprialOS 仍在积极开发中。版本号见 [`VERSION`](../../VERSION)，每�
 - 🪟 **Windows**：安装可用；原生 daemon 启动与服务正在修复。
 - 💬 **更多渠道**：目前只有 Lark adapter，更多 IM adapter 在规划中。
 - 🧬 **Agent 模型**：cell、thread、conversation 的新模型正在设计，将取代现有的 link 模型。
+
+## 🎨 品牌
+
+mobe 是产品；Hyprial（拟像未来）是出品公司，也是本仓库背后的法律主体。mobe 有自己的品牌
+**Living Cells**，不使用 Hyprial 的 HYP 标志。
+
+<table>
+  <tr>
+    <th>应用 logo</th>
+    <th>mobé</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/mobe-symbol-dark.svg">
+        <img alt="mobe 应用 logo：Living Cells 标志" src="../assets/brand/mobe-symbol-light.svg" width="112">
+      </picture>
+    </td>
+    <td align="center">
+      <img alt="mobe 吉祥物 mobé，正在漂浮、眨眼" src="../assets/brand/mobe-alive.svg" width="160">
+    </td>
+  </tr>
+  <tr>
+    <td>Cream on Deep Green 配色的 Living Cells 标志。应用内（窗口标题行、导航、应用图标、
+      favicon）只单独使用标志；本页顶部的 lockup 用于入口与品牌场合。</td>
+    <td>吉祥物 mobé 是一个会变形的 Living Cell，尖音符（´）是它的芽。mobé 只用于品牌插画，
+      不作界面图标或头像。系统要求减少动态效果时，动画会停止。</td>
+  </tr>
+</table>
+
+- **名称**：一律小写 `mobe`，句首也小写。吉祥物写作 **mobé**，副标为 *mesh of beings*。
+- **文件**：按原样使用 [`docs/assets/brand/`](../assets/brand/) 中的文件，不重绘、不改色、
+  不拉伸，也不要在标志旁用字体排出 `mobe`。
+- **状态**：Living Cells 标志与动态 mobé 目前是候选稿。维护来源是内部仓库
+  `Hyprial/mobe-design-system`（本仓库副本取自提交 `398ed85`），正文配图使用
+  `mobe-living-cells-illustrations` skill。
 
 ## 🤝 参与贡献
 
@@ -270,4 +305,4 @@ uv run ruff check .
 
 ## 📄 许可证
 
-HyprialOS 采用 [Apache License 2.0](../../LICENSE) 授权。Copyright 2026 Hyprial Tech.
+mobe 采用 [Apache License 2.0](../../LICENSE) 授权。Copyright 2026 Hyprial Tech.

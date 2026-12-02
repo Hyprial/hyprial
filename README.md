@@ -1,11 +1,8 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/hyprial-lockup-en-dark.png">
-  <img alt="Hyprial" src="docs/assets/brand/hyprial-lockup-en-light.png" width="420">
-</picture>
+<img alt="mobe" src="docs/assets/brand/mobe-lockup.svg" width="320">
 
-### The organization layer for Agents and humans
+### mesh of beings — the organization layer for Agents and humans
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-D22128)](LICENSE)
@@ -26,11 +23,15 @@
 > Development happens on our internal Forgejo. We do not accept pull requests on GitHub yet —
 > please open an [issue](https://github.com/Hyprial/hyprial/issues) instead.
 
-## ✨ What is HyprialOS?
+## ✨ What is mobe?
 
-HyprialOS (`hyprial`) is a decentralized, durable communication layer for AI agents and the
+<img align="right" width="180" alt="mobé, the mobe mascot, floating and blinking" src="docs/assets/brand/mobe-alive.svg">
+
+mobe (formerly HyprialOS) is a decentralized, durable communication layer for AI agents and the
 harnesses that run them. It gives every human and agent a persistent identity, a reliable inbox,
-shared workflows, and routines that keep working after you close the terminal.
+shared workflows, and routines that keep working after you close the terminal. The product is
+called mobe; the command-line tool, the Python package and this repository are still named
+`hyprial`.
 
 You keep the tools you already use. A **connector** attaches an agent harness — Claude Code,
 Codex, Pi or DSH — and an **adapter** brings a human channel such as Lark (Feishu) into the same
@@ -62,18 +63,18 @@ and messages stay findable, recoverable and verifiable.
 ## 🏗️ Architecture
 
 <p align="center">
-  <img alt="HyprialOS architecture: adapters and connectors feed one daemon per machine; daemons talk over a Zenoh peer mesh" src="docs/assets/brand/architecture.svg" width="860">
+  <img alt="mobe architecture: adapters and connectors feed one daemon per machine; daemons talk over a Zenoh peer mesh" src="docs/assets/brand/architecture.svg" width="860">
 </p>
 
 | Concept | What it does |
 | --- | --- |
 | **daemon** | Long-running process on each machine. It owns the transport session, the durable inbox, routing and managed runtime state, and is the authority for messages and recovery. |
 | **connector** | Attaches one harness session (Claude Code, Codex, Pi, DSH) to the daemon and manages its input, output and lifecycle. |
-| **adapter** | Connects an external platform (Lark today) and maps its identities and messages onto HyprialOS addresses and delivery. |
+| **adapter** | Connects an external platform (Lark today) and maps its identities and messages onto mobe addresses and delivery. |
 | **PAC** | Declarative dispatch and tracking: task graphs, conditions and wait rules. It does not do the work itself. |
 | **routine** | A scheduled duty cycle that starts PAC runs from board annotations. |
 | **OrgFS** | The replicated shared file space that organizations are built on. |
-| **sidecar** | A helper process that HyprialOS verifies and controls (Tailcat, shipped in the wheel) for device keys and forwarding. |
+| **sidecar** | A helper process that mobe verifies and controls (Tailcat, shipped in the wheel) for device keys and forwarding. |
 
 The full vocabulary is in [GLOSSARY.md](GLOSSARY.md). The design records start at
 [docs/design/design.md](docs/design/design.md).
@@ -237,7 +238,7 @@ Most pages under `docs/` are written in Chinese with English technical terms.
 
 ## 🗺️ Status and roadmap
 
-HyprialOS is in active development. Releases follow the version in [`VERSION`](VERSION), and every
+mobe is in active development. Releases follow the version in [`VERSION`](VERSION), and every
 release is recorded in [CHANGELOG.md](CHANGELOG.md). Long-term goals and release obligations are
 in [ROADMAP.md](ROADMAP.md).
 
@@ -250,6 +251,45 @@ Work in progress includes:
 - 💬 **More channels** — Lark is the only adapter today; more IM adapters are planned.
 - 🧬 **Agent model** — cells, threads and conversations are being designed to replace the
   current link model.
+
+## 🎨 Brand
+
+mobe is the product. Hyprial (拟像未来) is the company that makes it and the legal entity behind
+this repository. mobe has its own brand, **Living Cells**; the Hyprial HYP mark is not used for mobe.
+
+<table>
+  <tr>
+    <th>App logo</th>
+    <th>mobé</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/mobe-symbol-dark.svg">
+        <img alt="The mobe app logo, the Living Cells symbol" src="docs/assets/brand/mobe-symbol-light.svg" width="112">
+      </picture>
+    </td>
+    <td align="center">
+      <img alt="mobé, the mobe mascot, floating and blinking" src="docs/assets/brand/mobe-alive.svg" width="160">
+    </td>
+  </tr>
+  <tr>
+    <td>The Living Cells symbol in Cream on Deep Green. Inside the app — window title rows,
+      navigation, app icons and favicons — the symbol appears alone. The lockup at the top of this
+      page is for entry and brand moments.</td>
+    <td>The mascot: a shape-shifting Living Cell. The acute accent (´) is its bud. mobé is for
+      brand illustration only, never a UI icon or an avatar. The animation stops when the system
+      asks for reduced motion.</td>
+  </tr>
+</table>
+
+- **Name.** Always lowercase `mobe`, also at the start of a sentence. The mascot is **mobé**;
+  the descriptor is *mesh of beings*.
+- **Files.** Use the files in [`docs/assets/brand/`](docs/assets/brand/) as supplied. Do not
+  redraw, recolor or stretch them, and do not set `mobe` in a font next to the symbol.
+- **Status.** The Living Cells logo and the animated mobé are provisional candidates. The
+  maintained sources are the internal `Hyprial/mobe-design-system` repository (copied here from
+  commit `398ed85`) and the `mobe-living-cells-illustrations` skill for editorial illustrations.
 
 ## 🤝 Contributing
 
@@ -292,5 +332,5 @@ attach real credentials or production data.
 
 ## 📄 License
 
-HyprialOS is licensed under the [Apache License 2.0](LICENSE).
+mobe is licensed under the [Apache License 2.0](LICENSE).
 Copyright 2026 Hyprial Tech.
