@@ -50,27 +50,30 @@ def _wait_for(predicate):
 
 @pytest.mark.parametrize("field", ["generation", "pid", "processIdentity"])
 def test_release_never_removes_a_replacement_generation(
-    tmp_path, field, actor_host, generation_scheduler
+    tmp_path, field, actor_host, manual_schedulers
 ):
     lost = threading.Event()
+    scheduler = manual_schedulers()
     actor = HomeLeaseAuthority(
         tmp_path,
         keepalive_duration=0.03,
         identity_reader=lambda pid: "synthetic-identity",
         ownership_lost=lost.set,
         actor_host=actor_host,
-        scheduler=generation_scheduler,
+        scheduler=scheduler,
     )
-    actor.claim()
-    replacement = json.loads(actor.path.read_text())
-    replacement[field] = actor._core.pid + 1 if field == "pid" else "replacement"
-    raw = json.dumps(replacement)
-    actor.path.write_text(raw)
     try:
-        assert lost.wait(1)
+        actor.claim()
+        replacement = json.loads(actor.path.read_bytes())
+        replacement[field] = actor._core.pid + 1 if field == "pid" else "replacement"
+        raw = json.dumps(replacement).encode("utf-8")
+        actor.path.write_bytes(raw)
+        scheduler._entries["renew"][1].fire()
+        assert lost.wait(1), actor.status()
+        assert actor.status()["fenceReason"] == "ownership-record-lost:record-mismatch"
     finally:
         assert actor.close()
-    assert actor.path.read_text() == raw
+    assert actor.path.read_bytes() == raw
 
 
 def test_lease_claim_renew_release_keep_physical_generation_fence(
