@@ -111,6 +111,7 @@ class LoopbackAuthority:
         require_client_cert: bool = False,
         accept_timeout: float = 4.0,
         max_sessions: int = 1,
+        followup_accept_timeout: float = 0.5,
     ) -> None:
         self.ca = ca or binding_support.make_ca("client root")
         self.server_ca = server_ca or self.ca
@@ -119,6 +120,7 @@ class LoopbackAuthority:
         self.require_client_cert = require_client_cert
         self.accept_timeout = accept_timeout
         self.max_sessions = max_sessions
+        self.followup_accept_timeout = followup_accept_timeout
         self._listener: socket.socket | None = None
         self._port = 0
         self._thread: threading.Thread | None = None
@@ -187,7 +189,7 @@ class LoopbackAuthority:
             context = self._context()
             for index in range(max(1, self.max_sessions)):
                 self._listener.settimeout(
-                    self.accept_timeout if index == 0 else 0.5
+                    self.accept_timeout if index == 0 else self.followup_accept_timeout
                 )
                 try:
                     connection, _address = self._listener.accept()
