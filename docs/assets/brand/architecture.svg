@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title desc">
 <title id="title">mobe conceptual architecture</title>
-<desc id="desc">Clients use Daemon Request. Domain concepts include Cell, Graph, PAC, Message and Service. Agent Cell uses model capabilities only through Agent Runtime, which depends on Provider Port. Cell Runtime and Harness Runtime expose stable capabilities. Actor Engine and Virtual Actor Model provide execution semantics. Concrete Rust, Harness, Magpie, SQLite, Zenoh and OS implementations are hidden behind deep module boundaries.</desc>
+<desc id="desc">Clients use Daemon Request. Domain concepts include Cell, Graph, PAC, Message and Service. Agent Cell uses model capabilities only through Agent Runtime, which depends on Provider Port. Harness Runtime exposes stable execution capabilities. Actor Engine and the Virtual Actor Model host, activate and migrate cells. Concrete Rust, Harness, Magpie, SQLite, Zenoh and OS implementations are hidden behind deep module boundaries.</desc>
 <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#47678e"/></marker><marker id="g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#28765f"/></marker>
 <style>
 .t{font-family:Inter,"Noto Sans SC",-apple-system,"Segoe UI",sans-serif;fill:#18283d}.k{font-size:12px;font-weight:750;letter-spacing:1.8px;fill:#63758d}.h{font-size:20px;font-weight:750}.p{font-size:15px;font-weight:650}.s{font-size:13px;fill:#53677f}.sm{font-size:11.5px;fill:#60738a}.box{stroke-width:1.5}.line{fill:none;stroke:#47678e;stroke-width:2;marker-end:url(#a)}.contract{fill:none;stroke:#28765f;stroke-width:2.2;marker-end:url(#g)}
@@ -28,15 +28,14 @@
 <text class="t h" x="878" y="323">Message · Service</text><text class="t s" x="878" y="346">Address · Delivery · Public Interface</text><text class="t sm" x="878" y="379">主体通信与可靠投递</text><text class="t sm" x="878" y="398">服务发布 / 发现 / 授权 / 调用</text>
 <rect x="48" y="466" width="1104" height="174" rx="17" fill="#eaf5ef" stroke="#b9d9c9" class="box"/>
 <text class="t k" x="72" y="493">SYSTEM RUNTIMES &amp; STABLE PORTS</text>
-<rect x="72" y="511" width="238" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="90" y="539">Agent Runtime</text><text class="t sm" x="90" y="562">模型绑定 / 能力选择</text><text class="t sm" x="90" y="582">Cell → Agent Runtime</text><text class="t sm" x="90" y="600">→ Provider Port</text>
-<rect x="326" y="511" width="238" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="344" y="539">Cell Runtime</text><text class="t sm" x="344" y="562">结构解释 / 生命周期</text><text class="t sm" x="344" y="582">成员协调 / Teleport</text>
-<rect x="580" y="511" width="238" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="598" y="539">Harness Runtime</text><text class="t sm" x="598" y="562">执行会话 / I/O / 生命周期</text><text class="t sm" x="598" y="582">通过 Harness Port 接入实现</text>
-<rect x="834" y="511" width="294" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="852" y="539">Provider · Storage · Transport Ports</text><text class="t sm" x="852" y="562">模型能力 / 持久化 / 网络通信</text><text class="t sm" x="852" y="582">由适配器与基础设施实现</text>
+<rect x="72" y="511" width="336" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="90" y="539">Agent Runtime</text><text class="t sm" x="90" y="562">模型绑定 / 能力选择</text><text class="t sm" x="90" y="582">Cell → Agent Runtime</text><text class="t sm" x="90" y="600">→ Provider Port</text>
+<rect x="424" y="511" width="336" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="442" y="539">Harness Runtime</text><text class="t sm" x="442" y="562">执行会话 / I/O / 生命周期</text><text class="t sm" x="442" y="582">通过 Harness Port 接入实现</text>
+<rect x="776" y="511" width="352" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="794" y="539">Provider · Storage · Transport Ports</text><text class="t sm" x="794" y="562">模型能力 / 持久化 / 网络通信</text><text class="t sm" x="794" y="582">由适配器与基础设施实现</text>
 <path class="contract" d="M600 442 V464"/><text class="t sm" x="612" y="458">领域依赖稳定 Runtime 契约，不依赖具体实现</text>
 <rect x="48" y="662" width="1104" height="92" rx="15" fill="#eceff3" stroke="#cbd3dd" class="box"/>
 <text class="t k" x="72" y="688">SHARED EXECUTION MODEL &amp; HIDDEN IMPLEMENTATIONS</text>
 <text class="t h" x="72" y="718">Actor Engine · Virtual Actor Model</text>
-<text class="t sm" x="72" y="739">共享运行机制，不等于领域模型或模块依赖</text>
+<text class="t sm" x="72" y="739">Cell 的承载、激活与迁移；不等于领域模型或模块依赖</text>
 <line x1="540" y1="690" x2="540" y2="740" stroke="#cbd3dd"/>
 <text class="t p" x="568" y="714">Deep Modules</text><text class="t sm" x="568" y="739">Rust / PyO3 · Harness SDKs · Magpie Adapter · SQLite · Zenoh · OS</text>
 <path class="line" d="M600 640 V660"/><text class="t sm" x="612" y="655">Port 由隐藏实现承载</text>
