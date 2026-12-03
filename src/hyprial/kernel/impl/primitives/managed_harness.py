@@ -9,6 +9,11 @@ An install receipt alone is not activation: a version is usable by the daemon
 only when ``activation.json`` says a real launch in the isolated Hyprial home
 succeeded and names the same launcher.  The daemon re-checks the launcher on
 every read, so a stale or edited marker never becomes a launch pin.
+
+2026-12-03 (hc-intg S1/S3 merge): an implicit hc home is the home authority's
+answer (``default_hyprial_home`` in ``configuration/home``), not a home this
+module derives from the user's directory by itself.  ``_resolve_home`` is the
+one place in this module that turns ``None`` into a home.
 """
 
 from __future__ import annotations
@@ -18,6 +23,7 @@ import json
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
+from hyprial.kernel.impl.configuration.home import default_hyprial_home
 from hyprial.kernel.impl.manysys.interface import managed_launcher_names
 
 MANAGED_HARNESS_PACKAGE = "@earendil-works/pi-coding-agent"
@@ -157,7 +163,7 @@ def activated_managed_harness_command(
 
 
 def _resolve_home(home: Path | None) -> Path:
-    candidate = Path.home() / ".hyprial" if home is None else Path(home)
+    candidate = default_hyprial_home()[0] if home is None else Path(home)
     return candidate.resolve()
 
 

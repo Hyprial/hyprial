@@ -5942,7 +5942,7 @@
             "type": "array"
           },
           "cwd": {
-            "description": "Existing absolute working directory for this start. Omitted/null preserves the prior launch directory or registered workspace. A valid selection is saved before launch; a later launch failure does not roll back that selection. The Agent home is not moved.",
+            "description": "Existing absolute working directory for this start. Omitted/null preserves the prior launch directory or registered workspace. A valid selection is saved before launch. A plain start keeps that selection when the launch fails; a start with sessionRef instead restores the Agent it had before this request, including its directory. The Agent home is not moved.",
             "minLength": 1,
             "type": [
               "string",

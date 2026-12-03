@@ -70,7 +70,7 @@ class PrivateCoreSupervisor:
         cleanup: Callable[[str], Sequence[Path]] | None = None,
         version_remover: Callable[[str, Path], bool] | None = None,
         active_launch_rows: Iterable[Any] | None = None,
-        active_launch_rows_provider: Callable[[], Iterable[Any]] | None = None,
+        active_launch_rows_source: Callable[[], Iterable[Any]] | None = None,
         subscription_timeout: float = 0.2,
         startup_timeout: float = 5.0,
     ) -> None:
@@ -94,8 +94,8 @@ class PrivateCoreSupervisor:
         self._version_remover = version_remover or (
             lambda version, home: remove_hc_version_dir(version, home)
         )
-        if active_launch_rows_provider is not None:
-            self._active_launch_rows = active_launch_rows_provider
+        if active_launch_rows_source is not None:
+            self._active_launch_rows = active_launch_rows_source
         else:
             rows = tuple(active_launch_rows or ())
             self._active_launch_rows = lambda: rows

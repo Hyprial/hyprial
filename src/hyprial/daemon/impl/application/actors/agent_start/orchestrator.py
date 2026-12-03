@@ -9,9 +9,14 @@ Decision record (S4 unified start, 2026-12-02; A8 merge 2026-12-03)
   returned before the refusal propagates.
 - A8 (2026-12-03): the lifecycle result carries a bare neutral code, so a
   harness-related refusal from the funnel leaves through ``_with_harness``
-  here, after the rollback.  The wrapper is the package's own (it is defined
-  next to the other exit, the explicit Pi approval refusal); the import is
-  local because the package imports this module.
+  here.  The wrapper is the package's own (it is defined next to the other
+  exit, the explicit Pi approval refusal); the import is local because the
+  package imports this module.
+- The wrapping precedes the rollback on purpose.  A rollback that fails
+  raises its own error from the one it was handed, so an unwrapped refusal
+  would reach the caller without ``data.harness`` exactly when the Agent
+  could not be restored (merge review, 2026-12-03; locked by
+  ``neutral_codes/test_start_failure_harness_rollback.py``).
 """
 
 from threading import Lock
@@ -106,9 +111,9 @@ def _start_claimed_member(app, agent, launch, create, spec, *, retained, exclude
                 },
             )
     except DaemonRequestError as error:
-        if snapshots is not None:
-            restore_agent(app, snapshots, error, launch["operationId"], spec)
         updated = _with_harness(error, spec.harness)
+        if snapshots is not None:
+            restore_agent(app, snapshots, updated, launch["operationId"], spec)
         if updated is error:
             raise
         raise updated from error

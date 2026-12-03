@@ -175,7 +175,7 @@ def _has_expected_executable(root: Path, target: str) -> bool:
 def extract_hc_archive(
     archive_path: Path,
     target: str,
-    home: Path,
+    home: Path | None,
     version: str,
 ) -> Path:
     """Extract a verified hc archive into a private staging directory and commit it."""
@@ -252,7 +252,7 @@ def ensure_pinned_hc_installed(
         if sleep is not None:
             kwargs["sleep"] = sleep
         download_hc_archive(resolved_lock.target(target_name), archive, **kwargs)
-        extract_hc_archive(archive, target_name, home or Path.home() / ".hyprial", resolved_lock.version)
+        extract_hc_archive(archive, target_name, home, resolved_lock.version)
         return executable
     finally:
         try:

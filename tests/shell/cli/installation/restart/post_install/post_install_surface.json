@@ -162,7 +162,7 @@
     "hyprial.shell.impl.gui.apps",
     "hyprial.shell.impl.gui.errors"
   ],
-  "primedModuleCount": 626,
+  "primedModuleCount": 627,
   "primedModules": [
     "hyprial",
     "hyprial.biz",

@@ -616,6 +616,14 @@
       "owner": "adapter-worker-maintainers",
       "card": "PR #2578 CI inventory review",
       "reason": "The bounded _wait_readable call waits for one authenticated IPC frame on a child socket. It owns a socket read deadline, not actor lifecycle or restart policy."
+    },
+    {
+      "path": "src/hyprial/daemon/impl/terminals/supervisor/supervisor.py",
+      "symbol": "startup_timeout",
+      "kind": "parameter",
+      "owner": "hc-intg",
+      "card": "intg/hc-terminal-backend (#112, S3 private core supervisor)",
+      "reason": "Scanner false-positive classification for the readiness wait of an external pinned executable; the shrinking-only allowance for legacy supervision is unchanged. PrivateCoreSupervisor launches herdr-core itself (`server start` through the launcher, `server restart` through the restart runner) and talks to it over its local socket; `_wait_for_client` bounds only the wait for that socket to open after either command, and the idle stop bounds the wait for `server.stop` to land. Source audit 2026-12-03: public ActorRuntime exposes start/tell/snapshot/stop/reset/drain for daemon actors and ActorSpec has no ready-deadline for a process the daemon does not run as an actor; SupervisionPolicy controls actor restarts and cannot restart a second executable, so no capability of the actor_runtime family covers this site. The wait is one bounded attempt with no retry loop: a timed-out wait raises, the launch is refused (TERMINAL_HOST_UNAVAILABLE) and a later request tries again. The core is restarted only by the version switch, when a connected core reports another version than the pinned lock. Contract: docs/design/hc-terminal-backend-2026-11-27.md (S3). Evidence: daemon/terminals/supervisor/test_supervisor_lifecycle.py proves the first terminal starts the private core and subscribes, removing the last terminal stops the core and cleans the runtime, and daemon shutdown disconnects without stopping or killing it; daemon/terminals/supervisor/test_supervisor_version_switch.py proves the switch to the pinned executable and that a failed acquisition rejects a new terminal for an incompatible generation. Keep this exact symbol visible; do not rename it to evade the gate."
     }
   ]
 }

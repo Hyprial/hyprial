@@ -2,9 +2,7 @@
 
 Decision record (S4 unified start, 2026-11-27 design; merged 2026-12-03)
 - These cases moved here from ``test_start_inventory.py`` when the A8 survival
-  tests and the unified-start tests together passed the per-file line limit;
-  the ``pinned_binary`` fixture they share moved to the directory's
-  ``conftest.py``.
+  tests and the unified-start tests together passed the per-file line limit.
   The enumeration, survival and registry cases stay in that file.
 - One ``agent.start`` request runs the registered ``agent.create`` authority
   and the lifecycle launch for one harness member: a fresh headless start, an

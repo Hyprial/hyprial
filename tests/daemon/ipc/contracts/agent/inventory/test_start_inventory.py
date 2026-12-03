@@ -73,13 +73,6 @@ def test_inventory_covers_the_start_declaration_exactly() -> None:
 # --- implB3: the forward launch set survives legacy, registry and AF_UNIX ----
 
 
-@pytest.fixture
-def pinned_binary(monkeypatch):
-    import shutil as shutil_module
-
-    monkeypatch.setattr(shutil_module, "which", lambda name: f"/fake/bin/{name}")
-
-
 def _assert_start_survives(app, error_code: str) -> None:
     from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
 

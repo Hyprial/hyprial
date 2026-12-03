@@ -46,10 +46,10 @@ refusal from ``_ipc_lifecycle_start``) go through ``_with_harness``.
 callers and declares neither code.
 
 2026-12-03 S4 (hc-intg): the create and lifecycle authorities run under one
-request through ``orchestrator.start_member``.  The A8 wrapper therefore
-lives at that funnel's exit: ``_start_claimed_member`` routes a refusal from
-``_ipc_lifecycle_start`` through ``_with_harness`` after its own rollback.
-The explicit Pi approval refusal stays wrapped here.
+request through ``orchestrator.start_member``.  The A8 wrapper for the
+lifecycle refusal therefore sits at that funnel's exit, before its rollback,
+in ``_start_claimed_member``.  The explicit Pi approval refusal stays
+wrapped here.
 """
 
 from __future__ import annotations
