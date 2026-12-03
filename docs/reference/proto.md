@@ -587,8 +587,9 @@ owner：`runtime` 块加上原六组计量各自归到其 owner 名下（`sessio
 
 升级前已接纳的默认 Routine 登记仍由原 coordinator 按已有 operationId 结算。
 原操作发生终态失败时，补偿以 entityToken 核对原代次。同名重建的 Agent 保留。
-显式 Routine 修改与删除可返回 `ROUTINE_NAME_IMMUTABLE`、`ROUTINE_BINDING_IMMUTABLE`、
-`ROUTINE_LAST_BINDING`。既有错误码继续保留在错误词汇表中。
+显式 Routine 修改仍校验名称与绑定，分别使用 `ROUTINE_NAME_IMMUTABLE`、`ROUTINE_BINDING_IMMUTABLE`。
+`routine.remove` 可删除最后一条绑定。借用的 Agent 继续运行；Routine 自有的 coordinator 按登记代次回收。
+升级前已结算的删除操作以原 operationId 重放时仍可返回历史拒绝 `ROUTINE_LAST_BINDING`。
 
 ### 3.11 Agent migration admission
 

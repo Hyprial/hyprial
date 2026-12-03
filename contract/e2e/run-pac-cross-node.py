@@ -366,19 +366,8 @@ def main():
             "remote routine completion",
             lambda: status(occurrence_id)["state"] == "completed",
         )
-        sole_binding = origin.command(
-            "routine", "remove", "remote-routine", "--json", exits=(1,)
-        )
-        assert sole_binding.get("code") == "ROUTINE_LAST_BINDING", sole_binding
-        # #920 also fences the last binding of a remote borrowed actor.
-        # Supply a successor binding before exercising removal and proving
-        # that the borrowed native worker remains alive.
-        replacement = root / "routine-replacement.yaml"
-        replacement_spec = yaml.safe_load(routine.read_text())
-        replacement_spec["name"] = "remote-routine-replacement"
-        replacement.write_text(yaml.safe_dump(replacement_spec))
-        origin.command("routine", "add", str(replacement), "--json")
-        origin.command("routine", "remove", "remote-routine", "--json")
+        removed = origin.command("routine", "remove", "remote-routine", "--json")
+        assert removed["removed"] is True, removed
         latest_worker = worker_pid(executor.root, "borrowed")
         owned_pids.append(latest_worker)
         os.kill(latest_worker, 0)

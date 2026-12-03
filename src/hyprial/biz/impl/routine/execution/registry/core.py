@@ -7,9 +7,8 @@
 #   the comparison stays verbatim, exactly as before.  A key that raises
 #   compares unequal, so the immutability gate fails closed.
 # - routine.set keeps the requested YAML as given; only the gate changes.
-# - The last-binding count on remove and reserve-removal compares through
-#   the same key, so a routine bound to the other spelling of the same agent
-#   counts as its alternative.
+# - RD03 permits zero routines. Existing removal request digests retain the
+#   historical enforceLast field for durable replay. Reservations are per registration.
 """RoutineRegistry command, timer and recovery handling (mixin).
 
 in_flight 结算的决策与根因见 docs/notes/routine-inflight-settle-2026-11-04.md。
@@ -213,10 +212,6 @@ class _RegistryCore:
                 f"no such routine: {command.name}",
             )
             return
-        current = self._active.get(command.name)
-        binding = (
-            None if current is None else current.spec.actor or current.spec.produces
-        )
         reservation = self._store.removal_reservation(command.name)
         if command.reservation_id is not None:
             if (
@@ -237,29 +232,6 @@ class _RegistryCore:
                 f"routine {command.name!r} has a reserved removal",
             )
             return
-        if command.enforce_last and binding is not None and reservation is None:
-            reserved = self._store.reserved_removals()
-            bound = sum(
-                1
-                for name, item in self._active.items()
-                if same_binding(
-                    self._binding_key, item.spec.actor or item.spec.produces, binding
-                )
-                and name not in reserved
-            )
-            if bound <= 1:
-                self._reject(
-                    command.correlation_id,
-                    ipc_errors.ROUTINE_LAST_BINDING,
-                    f"routine {command.name!r} is the last routine bound to "
-                    f"{binding}; bind a new one first with `hyprial routine add`, "
-                    "or modify this one with `hyprial routine set`. If `routine "
-                    "set` answers ROUTINE_BUSY, add a short-lived placeholder "
-                    "routine first: that unbinds \"last\", so this `routine "
-                    "remove` goes through (M-hq-adjutant-0012)",
-                    data=(("routine", command.name), ("actor", binding)),
-                )
-                return
         version = self._next_version()
         self._store.apply(remove_routine=command.name)
         self._active.pop(command.name, None)
@@ -296,33 +268,6 @@ class _RegistryCore:
                 f"routine {command.name!r} has a reserved removal",
             )
             return
-        current = self._active.get(command.name)
-        binding = None if current is None else current.spec.actor or current.spec.produces
-        if command.enforce_last and binding is not None:
-            reserved = self._store.reserved_removals()
-            alternatives = sum(
-                1
-                for name, item in self._active.items()
-                if name != command.name
-                and name not in reserved
-                and same_binding(
-                    self._binding_key, item.spec.actor or item.spec.produces, binding
-                )
-            )
-            if alternatives == 0:
-                self._reject(
-                    command.correlation_id,
-                    ipc_errors.ROUTINE_LAST_BINDING,
-                    f"routine {command.name!r} is the last unreserved routine "
-                    f"bound to {binding}; bind a new one first with "
-                    "`hyprial routine add`, or modify this one with "
-                    "`hyprial routine set`. If `routine set` answers "
-                    "ROUTINE_BUSY, add a short-lived placeholder routine "
-                    "first: that unbinds \"last\", so this `routine remove` "
-                    "goes through (M-hq-adjutant-0012)",
-                    data=(("routine", command.name), ("actor", binding)),
-                )
-                return
         self._store.reserve_removal(
             command.name, command.reservation_id, row.registration_id
         )

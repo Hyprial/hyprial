@@ -6,8 +6,8 @@ S3 registers agents as cells next to session registration.
 ``agents`` and ``workflows`` record the daemon without routine or workflow
 services. Agent creation succeeds, and workflow requests report
 ``WORKFLOW_UNAVAILABLE``. ``routines`` ends with a resident agent created
-beside the explicitly configured routines. ``workflows-live`` runs a real
-``GraphWorkflowService``: start, list, status, node.inspect, complete, fail,
+after the final explicitly configured routine has been removed.
+``workflows-live`` runs a real ``GraphWorkflowService``: start, list, status, node.inspect, complete, fail,
 cancel and the PAC worker's ``message.reply`` to a ``workflow-<uuid>``
 dispatch, whose outbox row carries ``reply:workflow-<uuid>``.
 The routine service is the real ``RoutineService`` behind its shell adapter
@@ -18,11 +18,13 @@ The routine service is the real ``RoutineService`` behind its shell adapter
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 
 import pytest
 import yaml
 
 from hyprial.biz.impl.routine.execution.service import RoutineService
+from hyprial.daemon.impl.application import DaemonRequestError
 from hyprial.daemon.impl.cells.actor import CellActorRegistry
 from hyprial.daemon.impl.composition.cells import cell_runtime
 from hyprial.daemon.impl.pac.graphs.edits import add_node, create_graph
@@ -155,9 +157,6 @@ def scenario_routines(daemon: GoldenDaemon) -> Golden:
     golden.call("routine.audit", {"actor": OWNER_USER})
     golden.call("routine.remove", {"name": "golden-duty", "actor": OWNER_USER},
                 label="last-binding")
-    golden.call("routine.add", {"yaml": _routine("golden-duty-2", ALPHA), "actor": OWNER_USER},
-                label="second-binding")
-    golden.call("routine.remove", {"name": "golden-duty", "actor": OWNER_USER})
     golden.call("routine.list", {"actor": OWNER_USER}, label="after-remove")
     golden.call("agent.create", {"name": "delta"}, label="zero-routines")
     golden.call("routine.list", {"actor": OWNER_USER}, label="after-agent-create")
@@ -166,6 +165,32 @@ def scenario_routines(daemon: GoldenDaemon) -> Golden:
     golden.call("agent.create", {"name": "delta"}, label="duplicate")
     golden.call("routine.list", {"actor": OWNER_USER}, label="after-reuse")
     return golden
+
+
+def test_agent_exchanges_messages_after_its_final_routine_is_removed(
+    golden_daemon: Callable[..., GoldenDaemon],
+) -> None:
+    daemon = golden_daemon()
+    _enable_routines(daemon)
+    handle = partial(daemon.app.handle, _trusted_message_origin="ipc")
+    handle("routine.add", {"yaml": _routine("duty", ALPHA), "actor": OWNER_USER})
+    with pytest.raises(DaemonRequestError) as denied:
+        handle("routine.remove", {"name": "duty", "actor": BETA, "sessionRef": SESSIONS["beta"]})
+    assert denied.value.code == "CALLER_NOT_AUTHORIZED"
+    removed = handle("routine.remove", {"name": "duty", "actor": OWNER_USER})
+    assert removed["removed"] is True
+    assert handle("routine.list", {"actor": OWNER_USER})["routines"] == []
+
+    sender = {"from": ALPHA, "sessionRef": SESSIONS["alpha"]}
+    peer = {"from": BETA, "sessionRef": SESSIONS["beta"]}
+    sent = handle("message.send", {
+        **sender, "to": [BETA], "summary": "request", "message": "still here",
+        "idempotencyKey": "after-final-removal",
+    })
+    request_id = sent["messageId"]
+    assert handle("message.read_body", {**peer, "messageId": request_id})["message"] == "still here"
+    reply = handle("message.reply", {**peer, "messageId": request_id, "summary": "reply", "message": "received"})
+    assert handle("message.read_body", {**sender, "messageId": reply["replyMessageId"]})["message"] == "received"
 
 
 def _graph(daemon: GoldenDaemon) -> str:
