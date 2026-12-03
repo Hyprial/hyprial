@@ -4,6 +4,8 @@
 
 ### mesh of beings — 面向 Agent 与人的组织层
 
+由 [Hyprial（拟像未来）](https://www.hyprial.com/) 开发
+
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](../../pyproject.toml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-D22128)](../../LICENSE)
 [![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows%20(install%20only)-0048A8)](#-安装)
@@ -232,42 +234,6 @@ mobe 仍在积极开发中。版本号见 [`VERSION`](../../VERSION)，每次发
 - 🪟 **Windows**：安装可用；原生 daemon 启动与服务正在修复。
 - 💬 **更多渠道**：目前只有 Lark adapter，更多 IM adapter 在规划中。
 - 🧬 **Agent 模型**：cell、thread、conversation 的新模型正在设计，将取代现有的 link 模型。
-
-## 🎨 品牌
-
-mobe 是产品；Hyprial（拟像未来）是出品公司，也是本仓库背后的法律主体。mobe 有自己的品牌
-**Living Cells**，不使用 Hyprial 的 HYP 标志。
-
-<table>
-  <tr>
-    <th>应用 logo</th>
-    <th>mobé</th>
-  </tr>
-  <tr>
-    <td align="center">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/mobe-symbol-dark.svg">
-        <img alt="mobe 应用 logo：Living Cells 标志" src="../assets/brand/mobe-symbol-light.svg" width="112">
-      </picture>
-    </td>
-    <td align="center">
-      <img alt="mobe 吉祥物 mobé，正在漂浮、眨眼" src="../assets/brand/mobe-alive.svg" width="160">
-    </td>
-  </tr>
-  <tr>
-    <td>Cream on Deep Green 配色的 Living Cells 标志。应用内（窗口标题行、导航、应用图标、
-      favicon）只单独使用标志；本页顶部的 lockup 用于入口与品牌场合。</td>
-    <td>吉祥物 mobé 是一个会变形的 Living Cell，尖音符（´）是它的芽。mobé 只用于品牌插画，
-      不作界面图标或头像。系统要求减少动态效果时，动画会停止。</td>
-  </tr>
-</table>
-
-- **名称**：一律小写 `mobe`，句首也小写。吉祥物写作 **mobé**，副标为 *mesh of beings*。
-- **文件**：按原样使用 [`docs/assets/brand/`](../assets/brand/) 中的文件，不重绘、不改色、
-  不拉伸，也不要在标志旁用字体排出 `mobe`。
-- **状态**：Living Cells 标志与动态 mobé 目前是候选稿。维护来源是内部仓库
-  `Hyprial/mobe-design-system`（本仓库副本取自提交 `398ed85`），正文配图使用
-  `mobe-living-cells-illustrations` skill。
 
 ## 🤝 参与贡献
 

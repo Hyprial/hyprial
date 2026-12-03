@@ -4,6 +4,8 @@
 
 ### mesh of beings — the organization layer for Agents and humans
 
+Developed by [Hyprial](https://www.hyprial.com/) (拟像未来)
+
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-D22128)](LICENSE)
 [![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows%20(install%20only)-0048A8)](#-installation)
@@ -251,45 +253,6 @@ Work in progress includes:
 - 💬 **More channels** — Lark is the only adapter today; more IM adapters are planned.
 - 🧬 **Agent model** — cells, threads and conversations are being designed to replace the
   current link model.
-
-## 🎨 Brand
-
-mobe is the product. Hyprial (拟像未来) is the company that makes it and the legal entity behind
-this repository. mobe has its own brand, **Living Cells**; the Hyprial HYP mark is not used for mobe.
-
-<table>
-  <tr>
-    <th>App logo</th>
-    <th>mobé</th>
-  </tr>
-  <tr>
-    <td align="center">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/mobe-symbol-dark.svg">
-        <img alt="The mobe app logo, the Living Cells symbol" src="docs/assets/brand/mobe-symbol-light.svg" width="112">
-      </picture>
-    </td>
-    <td align="center">
-      <img alt="mobé, the mobe mascot, floating and blinking" src="docs/assets/brand/mobe-alive.svg" width="160">
-    </td>
-  </tr>
-  <tr>
-    <td>The Living Cells symbol in Cream on Deep Green. Inside the app — window title rows,
-      navigation, app icons and favicons — the symbol appears alone. The lockup at the top of this
-      page is for entry and brand moments.</td>
-    <td>The mascot: a shape-shifting Living Cell. The acute accent (´) is its bud. mobé is for
-      brand illustration only, never a UI icon or an avatar. The animation stops when the system
-      asks for reduced motion.</td>
-  </tr>
-</table>
-
-- **Name.** Always lowercase `mobe`, also at the start of a sentence. The mascot is **mobé**;
-  the descriptor is *mesh of beings*.
-- **Files.** Use the files in [`docs/assets/brand/`](docs/assets/brand/) as supplied. Do not
-  redraw, recolor or stretch them, and do not set `mobe` in a font next to the symbol.
-- **Status.** The Living Cells logo and the animated mobé are provisional candidates. The
-  maintained sources are the internal `Hyprial/mobe-design-system` repository (copied here from
-  commit `398ed85`) and the `mobe-living-cells-illustrations` skill for editorial illustrations.
 
 ## 🤝 Contributing
 

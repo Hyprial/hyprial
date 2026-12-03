@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
-  <title id="title">HyprialOS architecture</title>
+  <title id="title">mobe architecture</title>
   <desc id="desc">People reach the network through adapters such as Lark. Agent harnesses such as Claude Code, Codex, Pi and DSH reach it through connectors. Each machine runs one hyprial daemon that holds the durable inbox, routing, PAC workflows, routines, OrgFS, MCP tools and the request API. Daemons on different machines talk over a Zenoh peer mesh inside a tailnet, with the Tailcat sidecar for device keys and forwarding.</desc>
   <style>
     .t{font-family:Inter,"Noto Sans SC",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#17171b}
