@@ -32650,6 +32650,7 @@
                       "legacyConversationId": "conversation-1",
                       "nextCursor": null,
                       "ok": true,
+                      "pageCompleteness": "complete",
                       "recordAvailable": true
                     },
                     {
@@ -32671,6 +32672,7 @@
                       "legacyConversationId": "dc.example-default-conversation",
                       "nextCursor": null,
                       "ok": true,
+                      "pageCompleteness": "complete",
                       "recordAvailable": true
                     },
                     {
@@ -32705,6 +32707,7 @@
                       "legacyConversationId": "conversation-1",
                       "nextCursor": null,
                       "ok": true,
+                      "pageCompleteness": "complete",
                       "recordAvailable": true
                     },
                     {
@@ -32713,6 +32716,7 @@
                       "legacyConversationId": null,
                       "nextCursor": null,
                       "ok": true,
+                      "pageCompleteness": "complete",
                       "recordAvailable": true
                     },
                     {
@@ -32824,6 +32828,7 @@
                       },
                       "nextCursor": null,
                       "ok": true,
+                      "pageCompleteness": "complete",
                       "recordAvailable": true
                     }
                   ],
@@ -33003,6 +33008,14 @@
                     },
                     "ok": {
                       "const": true
+                    },
+                    "pageCompleteness": {
+                      "description": "Completeness of this query for the authenticated caller. Complete means the visible page can be confirmed. Syncing means pending record content may change this page; retry with the same mode, cursor and limit. Unknown means completeness could not be determined, such as when a record read failed and only the local queue answered. Treat an omitted field as unknown. A complete empty page only confirms that the requested range is empty.",
+                      "enum": [
+                        "complete",
+                        "syncing",
+                        "unknown"
+                      ]
                     },
                     "recordAvailable": {
                       "description": "False when the conversation record could not be read and the answer comes from the local delivery queue alone.",
@@ -33374,6 +33387,7 @@
               "legacyConversationId": "conversation-1",
               "nextCursor": null,
               "ok": true,
+              "pageCompleteness": "complete",
               "recordAvailable": true
             }
           },
@@ -33403,6 +33417,7 @@
               "legacyConversationId": "dc.example-default-conversation",
               "nextCursor": null,
               "ok": true,
+              "pageCompleteness": "complete",
               "recordAvailable": true
             }
           },
@@ -33445,6 +33460,7 @@
               "legacyConversationId": "conversation-1",
               "nextCursor": null,
               "ok": true,
+              "pageCompleteness": "complete",
               "recordAvailable": true
             }
           },
@@ -33462,6 +33478,7 @@
               "legacyConversationId": null,
               "nextCursor": null,
               "ok": true,
+              "pageCompleteness": "complete",
               "recordAvailable": true
             }
           },
@@ -33593,6 +33610,7 @@
               },
               "nextCursor": null,
               "ok": true,
+              "pageCompleteness": "complete",
               "recordAvailable": true
             }
           },
@@ -112289,7 +112307,7 @@
             },
             "type": "object"
           },
-          "description": "the caller is not a current member of this group"
+          "description": "the caller's current membership in this group could not be confirmed"
         },
         {
           "code": "DAEMON_UNAVAILABLE",
@@ -112542,6 +112560,14 @@
           "ok": {
             "const": true
           },
+          "pageCompleteness": {
+            "description": "Completeness of this query for the authenticated caller. Complete means the visible page can be confirmed. Syncing means pending record content may change this page; retry with the same mode, cursor and limit. Unknown means completeness could not be determined, such as when a record read failed and only the local queue answered. Treat an omitted field as unknown. A complete empty page only confirms that the requested range is empty.",
+            "enum": [
+              "complete",
+              "syncing",
+              "unknown"
+            ]
+          },
           "recordAvailable": {
             "description": "False when the conversation record could not be read and the answer comes from the local delivery queue alone.",
             "type": "boolean"
@@ -112584,6 +112610,7 @@
             "legacyConversationId": "conversation-1",
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -112613,6 +112640,7 @@
             "legacyConversationId": "dc.example-default-conversation",
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -112655,6 +112683,7 @@
             "legacyConversationId": "conversation-1",
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -112672,6 +112701,7 @@
             "legacyConversationId": null,
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -112803,6 +112833,7 @@
             },
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },

@@ -265,7 +265,7 @@ describe('ConnectedChatPage group send and reply', () => {
     fireEvent.keyDown(input, { key: 'Enter' });
 
     expect(postCalls).toHaveLength(1);
-    expect(screen.getByRole('status')).toHaveTextContent('发送中，请等待结果。');
+    expect(screen.getByText('发送中，请等待结果。')).toHaveAttribute('role', 'status');
     expect(screen.getByRole('button', { name: '发送' })).toBeDisabled();
     expect(historySpy).toHaveBeenCalledTimes(1);
 

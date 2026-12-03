@@ -396,7 +396,7 @@ describe('the connected page renders the document', () => {
     expect(within(omittedFold).getByText('这条消息的正文没有记录在会话中。')).toBeInTheDocument();
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(document.querySelector('.chat-workspace__history-state')!.textContent).toBe('');
+    expect(screen.getByText('本次读取仅返回本地队列中的消息。')).toBeInTheDocument();
   });
 });
 

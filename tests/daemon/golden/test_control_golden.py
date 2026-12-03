@@ -25,7 +25,6 @@ import yaml
 
 from hyprial.biz.impl.routine.execution.service import RoutineService
 from hyprial.daemon.impl.cells.actor import CellActorRegistry
-from hyprial.daemon.impl.cells.runtime import CellRuntime
 from hyprial.daemon.impl.composition.cells import cell_runtime
 from hyprial.daemon.impl.pac.graphs.edits import add_node, create_graph
 from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
@@ -316,7 +315,7 @@ def scenario_workflows_live(daemon: GoldenDaemon) -> Golden:
 
 
 def scenario_agents(daemon: GoldenDaemon) -> Golden:
-    """Read the bound Cell before and after its next explicit runtime pass."""
+    """Drive Cell runtime passes explicitly to sample the snapshot before the bind applies."""
     runtime = cell_runtime(daemon.app)
     assert runtime is not None
     registry: CellActorRegistry | None = getattr(daemon.app, "_cell_actor_registry", None)
@@ -382,6 +381,8 @@ def test_control_golden(
     golden_daemon: Callable[..., GoldenDaemon], name: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     if name == "agents":
+        from hyprial.daemon.impl.cells.runtime.service import CellRuntime
+
         monkeypatch.setattr(CellRuntime, "start", lambda _runtime: None)
     options, scenario = SCENARIOS[name]
     scenario(golden_daemon(**options)).check()

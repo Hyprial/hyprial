@@ -171,6 +171,7 @@ CONVERSATION_EXAMPLES = (
                     "nextCursor": None,
                     "legacyConversationId": _LEGACY_ID,
                     "recordAvailable": True,
+                    "pageCompleteness": "complete",
                 },
             ),
             MethodExample(
@@ -187,6 +188,7 @@ CONVERSATION_EXAMPLES = (
                     "nextCursor": None,
                     "legacyConversationId": _DEFAULT_LEGACY_ID,
                     "recordAvailable": True,
+                    "pageCompleteness": "complete",
                 },
             ),
             MethodExample(
@@ -212,6 +214,7 @@ CONVERSATION_EXAMPLES = (
                     "nextCursor": None,
                     "legacyConversationId": _LEGACY_ID,
                     "recordAvailable": True,
+                    "pageCompleteness": "complete",
                 },
             ),
             MethodExample(
@@ -225,6 +228,7 @@ CONVERSATION_EXAMPLES = (
                     "nextCursor": None,
                     "legacyConversationId": None,
                     "recordAvailable": True,
+                    "pageCompleteness": "complete",
                 },
                 reason="a conversation the caller has no row of answers an empty page",
             ),

@@ -8,11 +8,10 @@ Decision notes (plan §2.1, §11.1, R13, R15; brief RM1):
   of an owner's homes).  Reading never creates a space and never composes
   the cell runtime or OrgFS: ``fs`` answers the facade of an OrgFS that is
   already up, or raises.
-- ``cell_entries`` is the history read: one recursive ``listdir`` of the
-  conversation's record directory per home space, then ``read_text`` only
-  for segments whose node version changed since the last read (segments
-  only grow, and a rolled-over segment never changes again).  Parsed
-  segments with bodies are kept in a small LRU (``FULL_CACHE_SEGMENTS``).
+- ``read_cell`` lists one conversation's record directory per home space
+  and reads each segment missing from the versioned LRU
+  (``FULL_CACHE_SEGMENTS``). ``cell_entries`` projects the confirmed entries
+  for callers that only need the rows.
 - ``known_cells`` is the list read and must not scan OrgFS on every call.
   Conversations are enumerated from two sources:
   1. the recorder's own index ``conversation-records.sqlite3`` (opened
@@ -24,21 +23,13 @@ Decision notes (plan §2.1, §11.1, R13, R15; brief RM1):
      of ``cells/conversation`` per home space.  It finds conversations and
      segments other writers (another device of the owner, when the home
      space syncs) added, which no local marker shows.
-  A warm list therefore costs one local SQLite aggregate and no OrgFS call
-  unless a local write moved a marker; a cold list, and one list per
-  sweep period, costs one recursive listing per home space plus one
-  ``read_text`` per changed segment.  The list keeps entries without
-  bodies (heads need no text).
-- A conversation directory or segment that cannot be found
-  (``unknown-doc``, pending content) reads as empty, so a conversation
-  with no record is an empty document, not a failure; a segment read that
-  way is not cached, so it is read again on the next refresh even when its
-  node version did not move.
-  Any other OrgFS failure is ``RecordUnavailable``: the caller answers from
-  the delivery queue and says so.  A broken index file only costs
-  freshness until the next sweep.
-- The full and light cache entries use the version of the content read.
-  A listed version can differ if the segment changes after enumeration.
+  A warm list refreshes conversations with changed markers or pending
+  segments. Pending content can arrive without changing a tree version.
+  The list keeps entries without bodies (heads need no text).
+- ``unknown-doc`` reads as empty. ``ORGFS_CONTENT_PENDING`` marks an
+  incomplete read while leaving confirmed segments available. Other read
+  failures raise ``RecordUnavailable`` so callers can fall back to the
+  delivery queue. A broken index only costs freshness until the next sweep.
 - Entries are kept only when their ``cellId`` names the directory they were
   found in.
 """
@@ -52,6 +43,7 @@ import time
 from collections import OrderedDict
 from collections.abc import Callable, Sequence
 from contextlib import closing
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -68,7 +60,6 @@ from hyprial.kernel import ORGFS_CONTENT_PENDING
 SWEEP_S = 30.0
 FULL_CACHE_SEGMENTS = 32
 INDEX_TIMEOUT_S = 1.0
-_ABSENT_CODES = frozenset({"unknown-doc", ORGFS_CONTENT_PENDING})
 _SEGMENT_SUFFIX = ".jsonl"
 _WRITER_PREFIX = "rec-"
 
@@ -89,6 +80,12 @@ def _segment_cell(path: str, base: str) -> str | None:
     if not writer.startswith(_WRITER_PREFIX) or not name.endswith(_SEGMENT_SUFFIX):
         return None
     return cell_id
+
+
+@dataclass(frozen=True)
+class CellRead:
+    entries: tuple[RecordEntry, ...]
+    pending: bool
 
 
 class ConversationDocuments:
@@ -115,6 +112,7 @@ class ConversationDocuments:
             OrderedDict()
         )
         self._cells: dict[str, set[SegmentKey]] = {}
+        self._pending_cells: set[str] = set()
         self._markers: dict[str, tuple[int, int]] = {}
         self._swept_at: float | None = None
         self.reads = 0
@@ -123,13 +121,14 @@ class ConversationDocuments:
     def cell_entries(self, cell_id: str) -> tuple[RecordEntry, ...]:
         """Every entry of one conversation, bodies included; raises ``RecordUnavailable``."""
 
+        return self.read_cell(cell_id).entries
+
+    def read_cell(self, cell_id: str) -> CellRead:
+        """Confirmed entries with bodies and whether the document has pending content."""
+
         with self._lock:
             fs, spaces = self._open()
-            found = self._list_cell(fs, spaces, cell_id)
-            entries: list[RecordEntry] = []
-            for (space, path), version in sorted(found.items()):
-                entries.extend(self._full_segment(fs, space, path, version) or ())
-            return tuple(entry for entry in entries if entry.cell_id == cell_id)
+            return self._list_cell(fs, spaces, cell_id, with_bodies=True)
 
     def known_cells(self) -> dict[str, tuple[RecordEntry, ...]]:
         """Every known conversation's entries without bodies; raises ``RecordUnavailable``."""
@@ -142,9 +141,12 @@ class ConversationDocuments:
                 self._sweep(fs, spaces)
                 self._swept_at = now
             else:
-                for cell_id, marker in markers.items():
-                    if self._markers.get(cell_id) != marker:
-                        self._list_cell(fs, spaces, cell_id)
+                changed = {
+                    cell_id for cell_id, marker in markers.items()
+                    if self._markers.get(cell_id) != marker
+                }
+                for cell_id in sorted(changed | self._pending_cells):
+                    self._list_cell(fs, spaces, cell_id)
             self._markers = markers
             return {
                 cell_id: tuple(
@@ -171,7 +173,7 @@ class ConversationDocuments:
         try:
             return tuple(fs.listdir(space, path, recursive=True))
         except OrgFsError as error:
-            if error.code in _ABSENT_CODES:
+            if error.code == "unknown-doc":
                 return ()
             raise RecordUnavailable(str(error.code)) from error
         except Exception as error:  # noqa: BLE001 - any OrgFS failure falls back to the queue
@@ -191,30 +193,44 @@ class ConversationDocuments:
         return found
 
     def _list_cell(
-        self, fs: Any, spaces: Sequence[str], cell_id: str
-    ) -> dict[SegmentKey, str]:
+        self, fs: Any, spaces: Sequence[str], cell_id: str, *, with_bodies: bool = False
+    ) -> CellRead:
         found = self._segments_under(fs, spaces, f"{self._base}/{cell_id}").get(cell_id, {})
-        self._remember(fs, cell_id, found)
-        return found
+        return self._refresh(fs, cell_id, found, with_bodies=with_bodies)
 
     def _sweep(self, fs: Any, spaces: Sequence[str]) -> None:
         found = self._segments_under(fs, spaces, self._base)
-        for cell_id in set(self._cells) - set(found):
-            self._cells.pop(cell_id, None)
+        for cell_id in set(self._cells) - found.keys():
+            self._refresh(fs, cell_id, {})
         for cell_id, segments in found.items():
-            self._remember(fs, cell_id, segments)
+            self._refresh(fs, cell_id, segments)
 
-    def _remember(self, fs: Any, cell_id: str, segments: dict[SegmentKey, str]) -> None:
-        for key in self._cells.get(cell_id, set()) - set(segments):
+    def _refresh(
+        self, fs: Any, cell_id: str, segments: dict[SegmentKey, str], *, with_bodies: bool = False
+    ) -> CellRead:
+        for key in self._cells.get(cell_id, set()) - segments.keys():
             self._light.pop(key, None)
-        for (space, path), version in segments.items():
+            self._full.pop(key, None)
+        entries: list[RecordEntry] = []
+        pending = False
+        for (space, path), version in sorted(segments.items()):
             known = self._light.get((space, path))
-            if known is None or known[0] != version:
-                self._full_segment(fs, space, path, version)
+            if not with_bodies and known is not None and known[0] == version:
+                continue
+            segment = self._full_segment(fs, space, path, version)
+            if segment is None:
+                pending = True
+            elif with_bodies:
+                entries.extend(entry for entry in segment if entry.cell_id == cell_id)
         if segments:
             self._cells[cell_id] = set(segments)
         else:
             self._cells.pop(cell_id, None)
+        if pending:
+            self._pending_cells.add(cell_id)
+        else:
+            self._pending_cells.discard(cell_id)
+        return CellRead(tuple(entries), pending)
 
     def _full_segment(
         self, fs: Any, space: str, path: str, version: str
@@ -222,29 +238,27 @@ class ConversationDocuments:
         key = (space, path)
         cached = self._full.get(key)
         if cached is not None and cached[0] == version:
-            content_version, entries = cached
-        else:
-            self.reads += 1
-            try:
-                content, read_version = fs.read_text(space, path)
-            except OrgFsError as error:
-                if error.code in _ABSENT_CODES:
-                    return None
+            self._full.move_to_end(key)
+            return cached[1]
+        self.reads += 1
+        try:
+            content, read_version = fs.read_text(space, path)
+        except OrgFsError as error:
+            if error.code not in {"unknown-doc", ORGFS_CONTENT_PENDING}:
                 raise RecordUnavailable(str(error.code)) from error
-            except Exception as error:  # noqa: BLE001
-                raise RecordUnavailable(type(error).__name__) from error
-            content_version = str(read_version)
-            entries = tuple(parse_segment(str(content)).values())
-            self._full[key] = (content_version, entries)
+            self._light.pop(key, None)
+            self._full.pop(key, None)
+            return None if error.code == ORGFS_CONTENT_PENDING else ()
+        except Exception as error:  # noqa: BLE001 - any OrgFS failure falls back to the queue
+            raise RecordUnavailable(type(error).__name__) from error
+        entries = tuple(parse_segment(str(content)).values())
+        self._light[key] = (
+            str(read_version), tuple(dataclasses.replace(entry, body=b"") for entry in entries)
+        )
+        self._full[key] = (str(read_version), entries)
         self._full.move_to_end(key)
         while len(self._full) > FULL_CACHE_SEGMENTS:
             self._full.popitem(last=False)
-        known = self._light.get(key)
-        if known is None or known[0] != content_version:
-            self._light[key] = (
-                content_version,
-                tuple(dataclasses.replace(entry, body=b"") for entry in entries),
-            )
         return entries
 
     def _index_markers(self) -> dict[str, tuple[int, int]]:
