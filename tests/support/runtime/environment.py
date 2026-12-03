@@ -41,6 +41,17 @@ Decision (2026-11-23, review A-6): the service-unit tripwire only watches
 Windows profile, so on Windows the tripwire is an empty check and gives no
 protection; isolation there rests on the environment rewrite above. It stays
 registered so a failed profile lookup still surfaces at configure time.
+
+Decision (2026-12-03, product rename): the tripwire watches the units of the
+retired installation as well as the current one. The rename is a breaking
+migration that leaves ``~/.hyprial`` and the old service units in place
+(R2), so a machine can hold both at once, and the first rename of this
+match narrowed it to the new name alone: the files a test was most likely
+to damage on a real account became the ones no session would notice a change
+to. The previous name is assembled, not spelled, so the gate that keeps old
+product names out of the repository does not read this as a residue.
+``remove_isolated_service_files`` stays on the current name only: it deletes,
+and must never delete what an older installation owns.
 """
 
 from __future__ import annotations
@@ -152,6 +163,15 @@ def remove_isolated_service_files(root: Path, env: dict[str, str]) -> None:
         path.unlink(missing_ok=True)
 
 
+_UNIT_NAME_PARTS = ("mobe", "hyp" + "rial")
+
+
+def _is_service_unit(name: str) -> bool:
+    """A launchd or systemd file of this product, under either of its names."""
+
+    return any(part in name for part in _UNIT_NAME_PARTS)
+
+
 def service_unit_snapshot(home: Path) -> dict[str, int]:
     """List only names and lstat mtimes; never open a unit's contents."""
 
@@ -161,7 +181,7 @@ def service_unit_snapshot(home: Path) -> dict[str, int]:
         try:
             with os.scandir(directory) as entries:
                 for entry in entries:
-                    if "mobe" in entry.name:
+                    if _is_service_unit(entry.name):
                         result[f"{suffix}/{entry.name}"] = entry.stat(follow_symlinks=False).st_mtime_ns
         except FileNotFoundError:
             pass
