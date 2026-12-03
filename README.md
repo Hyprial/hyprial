@@ -1,10 +1,13 @@
 <div align="center">
 
-<img alt="mobe" src="docs/assets/brand/mobe-lockup.svg" width="320">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/mobe-lockup-dark.svg">
+  <img alt="mobe" src="docs/assets/brand/mobe-lockup-light.svg" width="320">
+</picture>
 
 ### mesh of beings — the organization layer for Agents and humans
 
-Developed with 💓 by [Hyprial](https://www.hyprial.com/)
+Built with ❤️ by [Hyprial](https://www.hyprial.com/)
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-D22128)](LICENSE)
@@ -250,15 +253,10 @@ Work in progress includes:
 
 ## 🤝 Contributing
 
-Thank you for your interest! Development currently happens on the internal network:
+Thank you for your interest! Report bugs and request features in
+[GitHub issues](https://github.com/Hyprial/hyprial/issues).
 
-- 🐛 **Everyone** can report bugs and request features in
-  [GitHub issues](https://github.com/Hyprial/hyprial/issues).
-- 🔧 **Code contributions need access to the development network.** Please contact a maintainer
-  to request access. The GitHub mirror does not accept pull requests yet.
-
-To read the code and run the tests, clone the public mirror. With development-network access,
-use the internal remote a maintainer gives you instead; the steps are the same.
+To read the code and run the tests:
 
 ```bash
 git clone https://github.com/Hyprial/hyprial.git

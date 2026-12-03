@@ -1,10 +1,13 @@
 <div align="center">
 
-<img alt="mobe" src="../assets/brand/mobe-lockup.svg" width="320">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/mobe-lockup-dark.svg">
+  <img alt="mobe" src="../assets/brand/mobe-lockup-light.svg" width="320">
+</picture>
 
 ### mesh of beings — 面向 Agent 与人的组织层
 
-由 [Hyprial](https://www.hyprial.com/) 用 💓 开发
+Built with ❤️ by [Hyprial](https://www.hyprial.com/)
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](../../pyproject.toml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-D22128)](../../LICENSE)
@@ -232,12 +235,9 @@ mobe 仍在积极开发中。版本号见 [`VERSION`](../../VERSION)，每次发
 
 ## 🤝 参与贡献
 
-感谢关注！开发目前在内网进行：
+感谢关注！问题与需求请提交到 [GitHub issues](https://github.com/Hyprial/hyprial/issues)。
 
-- 🐛 **所有人**都可以在 [GitHub issues](https://github.com/Hyprial/hyprial/issues) 报告问题、提出需求。
-- 🔧 **提交代码需要开发内网权限**，请联系 maintainer 申请。GitHub 镜像暂不接受 pull request。
-
-阅读代码和运行测试可以直接 clone 公网镜像；有开发内网权限时，改用 maintainer 提供的内网地址，其余步骤相同。
+阅读代码和运行测试：
 
 ```bash
 git clone https://github.com/Hyprial/hyprial.git
