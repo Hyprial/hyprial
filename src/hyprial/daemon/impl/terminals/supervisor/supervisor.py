@@ -1,4 +1,27 @@
-"""Private hc core lifecycle supervision."""
+"""Private hc core lifecycle supervision.
+
+Decision record (S3, 2026-11-27 design; bounded waits 2026-12-03)
+- Every wait this supervisor performs on a request's call chain is
+  bounded.  The pinned copy is acquired on the supervisor's own worker
+  (design proposal P5: a start request only waits for the copy to be
+  ready) and the request waits for it at most ``acquire_timeout``
+  seconds, both when it starts the core and when it switches a running
+  core to the pinned version.  ``Future.result`` without a timeout was
+  rejected by ``check_unbounded_waits`` when the branch met dev; the
+  design says this line adds no entry to that baseline, so the wait was
+  bounded instead.  A timed-out wait raises ``TimeoutError`` and leaves
+  the worker running; a later request finds the copy and starts the
+  core, and a compatible running core keeps serving in degraded mode.
+- ``acquire_timeout`` defaults to 30 seconds.  That number is this
+  merge's choice, not the design's: the downloader's own socket timeout
+  is 30 seconds and a pinned archive is 3 to 6 MiB.  It bounds what a
+  request waits, not what a download may take.
+- ``startup_timeout`` bounds the wait for the core's socket after
+  ``server start`` and after ``server restart``, in one attempt with no
+  retry loop; the idle stop waits at most one second for the socket to
+  close, reusing the same value.  It is the one symbol of this module
+  registered in ``tests/supervision_exemptions.json``.
+"""
 
 from __future__ import annotations
 
@@ -73,6 +96,7 @@ class PrivateCoreSupervisor:
         active_launch_rows_source: Callable[[], Iterable[Any]] | None = None,
         subscription_timeout: float = 0.2,
         startup_timeout: float = 5.0,
+        acquire_timeout: float = 30.0,
     ) -> None:
         self.home = Path(home).resolve()
         self.lock = lock
@@ -101,6 +125,7 @@ class PrivateCoreSupervisor:
             self._active_launch_rows = lambda: rows
         self._subscription_timeout = subscription_timeout
         self._startup_timeout = startup_timeout
+        self._acquire_timeout = acquire_timeout
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="hc-acquirer")
         self._acquire_future: Future[Path] | None = None
         self._subscription: HcEventSubscription | None = None
@@ -161,7 +186,7 @@ class PrivateCoreSupervisor:
                         "private hc core generation is incompatible with the pinned lock"
                     )
                 return client
-        executable = self._acquire().result()
+        executable = self._acquire().result(timeout=self._acquire_timeout)
         self._launcher((str(executable), "server", "start"), self._environment)
         client = self._wait_for_client()
         hello = client.hello()
@@ -279,7 +304,7 @@ class PrivateCoreSupervisor:
 
     def _connect_old_core(self, client: HcClient, hello: Any) -> None:
         try:
-            executable = self._acquire().result()
+            executable = self._acquire().result(timeout=self._acquire_timeout)
         except BaseException:
             with self._state_lock:
                 self._core_version = hello.version

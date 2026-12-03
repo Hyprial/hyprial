@@ -1,4 +1,17 @@
-"""Unified start through the registered daemon request."""
+"""Unified start through the registered daemon request.
+
+Decision record (S4 unified start, 2026-11-27 design; merge 2026-12-03)
+- The application's home is a short directory made with
+  ``tmp_path_factory.mktemp``, never the test's own ``tmp_path``.  An
+  interactive start checks that the private core's holder socket path
+  fits the local IPC limit (107 bytes on Linux), and the path grows from
+  the home: a home under ``/home/runner/work/_temp/pytest-tmp/...`` with
+  pytest's 30-character test directory name made the path 114 bytes, so
+  every interactive case was refused with ``TERMINAL_SOCKET_PATH_TOO_LONG``
+  on CI while passing on a short local temporary directory.  The socket
+  limit itself is covered by ``test_socket_length_refusal_precedes_creation``,
+  which sets the limit explicitly.
+"""
 
 from pathlib import Path
 import shutil
@@ -12,14 +25,14 @@ from tests.daemon.ipc.contracts.agent.inventory.enumeration import _application
 
 
 @pytest.fixture
-def app(tmp_path, monkeypatch):
+def app(tmp_path_factory, monkeypatch):
     original = shutil.which
     monkeypatch.setattr(
         shutil,
         "which",
         lambda cmd, *a, **kw: "/fake/pi" if cmd == "pi" else original(cmd, *a, **kw),
     )
-    instance = _application(tmp_path)
+    instance = _application(tmp_path_factory.mktemp("hc"))
     try:
         yield instance
     finally:

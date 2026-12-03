@@ -2,6 +2,8 @@ from pathlib import Path
 import threading
 import time
 
+import pytest
+
 from hyprial.daemon.impl.terminals.acquisition.lock import HcLock, HcTargetSpec
 from hyprial.daemon.impl.terminals.client.rpc import HcClient
 from hyprial.daemon.impl.terminals.supervisor.supervisor import PrivateCoreSupervisor
@@ -23,6 +25,12 @@ def _wait_until(predicate) -> None:
             return
         time.sleep(0.01)
     assert predicate()
+
+
+def _start(servers: list[FakeHcServer], endpoint: Path) -> FakeHcServer:
+    server = FakeHcServer(endpoint)
+    servers.append(server)
+    return server
 
 
 def test_idle_restore_does_not_acquire_or_spawn(tmp_path: Path) -> None:
@@ -230,4 +238,102 @@ def test_daemon_shutdown_disconnects_without_stopping_or_killing(
         assert "server.stop" not in methods
         assert HcClient(endpoint).terminal_get(terminal.address).state == "live"
     finally:
+        server.close()
+
+
+def test_start_waits_a_bounded_time_for_the_pinned_copy(tmp_path: Path) -> None:
+    """A start never blocks on the download for longer than ``acquire_timeout``."""
+    release = threading.Event()
+    submitted: list[int] = []
+    launches: list[tuple] = []
+
+    def acquire() -> Path:
+        submitted.append(len(submitted) + 1)
+        release.wait(10)
+        return tmp_path / "state" / "hc" / "bin" / "0.1.22" / "herdr-core"
+
+    supervisor = PrivateCoreSupervisor(
+        tmp_path,
+        lock=_lock(),
+        acquirer=acquire,
+        launcher=lambda argv, _env: launches.append(tuple(argv)),
+        acquire_timeout=0.05,
+    )
+    try:
+        started = time.monotonic()
+        with pytest.raises(TimeoutError):
+            supervisor.ensure_running()
+        assert time.monotonic() - started < 5
+        assert launches == []
+        assert supervisor.snapshot().running is False
+    finally:
+        release.set()
+        supervisor.close_for_daemon_shutdown()
+
+
+def test_a_timed_out_acquisition_keeps_downloading_in_the_background(
+    tmp_path: Path,
+) -> None:
+    """The request that timed out does not cancel the download; a later one starts the core."""
+    endpoint = tmp_path / "state" / "hc" / "core" / "hc.sock"
+    servers: list[FakeHcServer] = []
+    release = threading.Event()
+    finished = threading.Event()
+
+    def acquire() -> Path:
+        release.wait(10)
+        finished.set()
+        return tmp_path / "state" / "hc" / "bin" / "0.1.22" / "herdr-core"
+
+    supervisor = PrivateCoreSupervisor(
+        tmp_path,
+        lock=_lock(),
+        acquirer=acquire,
+        launcher=lambda _argv, _env: _start(servers, endpoint),
+        acquire_timeout=0.05,
+    )
+    try:
+        with pytest.raises(TimeoutError):
+            supervisor.ensure_running()
+        assert servers == []
+        assert finished.is_set() is False
+        release.set()
+        _wait_until(finished.is_set)
+        client = supervisor.ensure_running()
+        assert client.hello().version == "0.1.22"
+        assert len(servers) == 1
+        assert supervisor.snapshot().running is True
+    finally:
+        release.set()
+        supervisor.close_for_daemon_shutdown()
+        for server in servers:
+            server.close()
+
+
+def test_a_slow_acquisition_keeps_a_compatible_core_in_degraded_mode(
+    tmp_path: Path,
+) -> None:
+    """While the pinned copy is still downloading, a compatible core keeps serving."""
+    endpoint = tmp_path / "state" / "hc" / "core" / "hc.sock"
+    server = FakeHcServer(endpoint, version="0.1.21", generation=1)
+    release = threading.Event()
+    restarts: list[tuple] = []
+
+    supervisor = PrivateCoreSupervisor(
+        tmp_path,
+        lock=_lock("0.1.22"),
+        acquirer=lambda: (release.wait(10), tmp_path / "bin" / "0.1.22" / "herdr-core")[1],
+        restart_runner=lambda argv, _env: restarts.append(tuple(argv)),
+        acquire_timeout=0.05,
+    )
+    try:
+        supervisor.ensure_running()
+        snapshot = supervisor.snapshot()
+        assert snapshot.version_lagging is True
+        assert snapshot.core_version == "0.1.21"
+        assert restarts == []
+        assert "server.restart" not in [frame.get("method") for frame in server.frames]
+    finally:
+        release.set()
+        supervisor.close_for_daemon_shutdown()
         server.close()
