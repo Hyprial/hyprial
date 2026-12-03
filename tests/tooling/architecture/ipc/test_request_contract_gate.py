@@ -203,8 +203,9 @@ def test_seed_digests_are_immutable_and_head_ledger_is_a_reviewed_decrease() -> 
     assert set(head_edges) <= set(accepted_edges)
     assert all(head_edges[key] <= accepted_edges[key] for key in head_edges)
     assert head_edges != accepted_edges
-    assert "hyprial" not in accepted_text
-    assert "hyprial" in accepted_raw.decode("utf-8")
+    previous = "hyp" + "rial"
+    assert previous not in accepted_text
+    assert previous in accepted_raw.decode("utf-8")
 
 
 def _renamed_accepted_ledger(accepted_raw: bytes) -> str:

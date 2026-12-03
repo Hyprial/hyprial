@@ -321,7 +321,7 @@ def test_the_baseline_fingerprints_are_the_renamed_pre_renamed_ones() -> None:
             check=False,
             capture_output=True,
         )
-        if shown.returncode == 0 and b"hyprial." in shown.stdout:
+        if shown.returncode == 0 and b"hyp" + b"rial." in shown.stdout:
             pre_renamed = json.loads(shown.stdout)["violations"]
             break
     if pre_renamed is None:

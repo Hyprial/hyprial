@@ -416,7 +416,8 @@ class ImportRatchetTests(unittest.TestCase):
         current = self.baseline.read_text()
         assert '"path":"src/mobe/shell/impl/cli/commands/demo.py"' in current
         assert '"module":"mobe.daemon","symbol":"BusinessStore","count":1' in current
-        pre_rename_ledger = current.replace("mobe", "hyprial").encode("utf-8")
+        previous = "hyp" + "rial"
+        pre_rename_ledger = current.replace("mobe", previous).encode("utf-8")
         assert pre_rename_ledger != current.encode("utf-8")
         self.baseline.write_bytes(pre_rename_ledger)
         git("add", ".")

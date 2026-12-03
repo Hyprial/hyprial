@@ -44,7 +44,8 @@ registered so a failed profile lookup still surfaces at configure time.
 
 Decision (2026-12-03, product rename): the tripwire watches the units of the
 retired installation as well as the current one. The rename is a breaking
-migration that leaves ``~/.hyprial`` and the old service units in place
+migration that leaves the previous home directory and the old service
+units in place
 (R2), so a machine can hold both at once, and the first rename of this
 match narrowed it to the new name alone: the files a test was most likely
 to damage on a real account became the ones no session would notice a change

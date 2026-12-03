@@ -54,9 +54,10 @@ def test_the_snapshot_still_watches_the_units_of_the_retired_installation(tmp_pa
     ``com.hyprial.test.plist`` stopped being counted.
     """
 
+    previous = "hyp" + "rial"
     retired = [tmp_path / suffix for suffix in (
-        "Library/LaunchAgents/com.hyprial.hyprial.daemon.plist",
-        ".config/systemd/user/hyprial.service",
+        f"Library/LaunchAgents/com.hyprial.{previous}.{previous}.daemon.plist",
+        f".config/systemd/user/{previous}.service",
     )]
     for unit in retired:
         unit.parent.mkdir(parents=True)

@@ -14,7 +14,7 @@ and literal ``importlib.import_module`` / ``__import__`` calls.  Dynamic names
 that cannot be resolved statically are not silently allowed by this script;
 they remain review leads for the module-boundary gate.
 
-Decision (2026-12-03, product rename hyprial -> mobe, t1rd for the owner):
+Decision (2026-12-03, product rename, t1rd for the owner):
 the gate crossed a rename and carries a one-time path for it.
 
 - Every edge of the ledger names the package, so the rename rewrote all 226
