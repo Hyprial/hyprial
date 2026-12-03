@@ -25,7 +25,7 @@
 - Clients：CLI、GUI、MCP/SDK 与外部 Adapter。
 - System API：Daemon Request 等统一访问契约。
 - Domain Model：Cell、PAC、Message、Service，以及各自领域 Graph。
-- Runtime Contracts：Cell Runtime、Agent Runtime、Harness Runtime、Provider Port、Storage/Transport 等稳定能力边界。
+- Runtime Contracts：Agent Runtime、Harness Runtime、Provider Port、Storage/Transport 等稳定能力边界。Cell 不另设 Runtime 层：Cell 的规则与持久化属于领域，承载、激活与迁移由 Actor Engine 提供（2026-12-03 裁决，见[目标模块结构](module-structure-target-2026-12-03.md)）。
 - Hidden Implementations：Actor Engine、Harness 适配器、Magpie 适配器、SQLite、Zenoh 与 OS 资源。它们不是领域层级，也不应出现在 Cell 的直接依赖图中。
 
 ### 2.2 模块依赖视图
@@ -118,7 +118,7 @@ Cell 不直接指向 Model Provider Port 或 Harness Port；两条路径都经 A
 
 - Actor / Virtual Actor Model、Cell、Graph、PAC、Message。
 - System API、CLI、GUI、Daemon 等系统入口。
-- Cell Runtime、Harness Runtime、Provider Port 等稳定系统能力边界。
+- Agent Runtime、Harness Runtime、Provider Port 等稳定系统能力边界。
 - 领域之间通过何种公开契约协作，以及依赖方向。
 
 **默认隐藏在 Deep Module 中：**
@@ -137,5 +137,6 @@ Cell 不直接指向 Model Provider Port 或 Harness Port；两条路径都经 A
 ## 7. 相关设计记录
 
 - [原始架构设计记录](design.md)
+- [目标模块结构与迁移](module-structure-target-2026-12-03.md)
 - [Actor 资源与 Runtime 目标设计](actor-rustify-target-architecture-2026-10-24.md)
 - [Provider / Magpie 目标设计（PR #97 固定提交）](https://github.com/Hyprial/hyprial/blob/de958a94ce92b86db5fd1d3bf64a8e1c271b9933/docs/design/provider-magpie-2026-11-27.md)
