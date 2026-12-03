@@ -79,6 +79,7 @@ Frontend work: [frontend components](guides/frontend-components.md),
 
 - [Architecture overview](design/design.md) — the original three-layer design
   (adapter/connector · harness network · Zenoh). Later records refine it.
+- [Architecture boundaries and dependency rules](design/architecture-boundaries-2026-12-03.md) — concise conceptual architecture, Deep Module boundaries, Agent Runtime → Provider Port direction, and CI-checkable dependency rules.
 - [PAC workflow](design/design-pac-workflow.md) ·
   [PAC v2 graph/flag reactor](design/design-pac-graph-flag-reactor.md) ·
   [PAC expand](design/pac-expand/design-pac-expand.md)

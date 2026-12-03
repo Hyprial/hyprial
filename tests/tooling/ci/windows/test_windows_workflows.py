@@ -775,3 +775,30 @@ def test_suite_legs_import_the_native_module_before_waves() -> None:
             "$code = $LASTEXITCODE",
             "exit $code",
         ]
+
+
+def test_suite_wave_steps_overlay_pinned_libcst() -> None:
+    all_jobs = jobs(document(SUITE_WORKFLOW))
+    expected_prefixes = {
+        ("tier2-pytest", "Run tier 2 shard waves"): (
+            "uv run --locked --no-sync --python $env:PYTHON_VERSION --with libcst==1.9.0 "
+            "python scripts/ci/windows/run_waves.py "
+        ),
+        ("targets-run", "Run targets waves"): (
+            "uv run --locked --no-sync --python $env:PYTHON_VERSION --with libcst==1.9.0 "
+            "python scripts/ci/windows/run_waves.py "
+        ),
+        ("tier1-admission", "Run tier1-next waves"): (
+            "uv run --locked --no-sync --python $env:PYTHON_VERSION --with libcst==1.9.0 "
+            "python scripts/ci/windows/run_waves.py "
+        ),
+        ("arm-admission", "Run arm-next waves"): (
+            "uv run --locked --no-sync --python cpython-3.12-windows-x86_64 --with libcst==1.9.0 "
+            "python scripts/ci/windows/run_waves.py "
+        ),
+    }
+    for (job_name, step_name), prefix in expected_prefixes.items():
+        step = next(item for item in steps(all_jobs[job_name]) if item.get("name") == step_name)
+        lines = [line.strip() for line in str(step["run"]).splitlines() if line.strip()]
+        assert lines[0].startswith(prefix), (job_name, lines[0])
+        assert lines[1:] == ["$code = $LASTEXITCODE", "exit $code"], (job_name, lines)

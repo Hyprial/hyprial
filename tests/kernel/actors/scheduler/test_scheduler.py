@@ -93,6 +93,41 @@ def test_scheduler_shutdown_waits_for_active_callback() -> None:
     assert settled == [True]
 
 
+def test_scheduler_shutdown_joins_cancelled_timer_threads() -> None:
+    exited_wait = threading.Event()
+    release = threading.Event()
+    created: list[threading.Timer] = []
+
+    class _SlowExitTimer(threading.Timer):
+        def run(self) -> None:
+            self.finished.wait(self.interval)
+            exited_wait.set()
+            release.wait(2.0)
+
+    def timer_factory(
+        interval: float, function: object, args: tuple[object, ...]
+    ) -> threading.Timer:
+        timer = _SlowExitTimer(interval, function, args=args)
+        created.append(timer)
+        return timer
+
+    scheduler = GenerationScheduler(timer_factory=timer_factory)
+    assert scheduler.schedule("child", 1, 60.0, lambda _generation: None) is True
+    settled: list[bool] = []
+    stopping = threading.Thread(target=lambda: settled.append(scheduler.shutdown(2.0)))
+    stopping.start()
+    try:
+        assert exited_wait.wait(1.0)
+        time.sleep(0.05)
+        assert stopping.is_alive(), "shutdown returned before cancelled timer thread exited"
+    finally:
+        release.set()
+        stopping.join(2.0)
+    assert not stopping.is_alive()
+    assert settled == [True]
+    assert not created[0].is_alive()
+
+
 def test_scheduler_fences_a_replaced_timer_of_the_same_generation() -> None:
     timers: list[_FakeTimer] = []
     observed: list[int] = []
