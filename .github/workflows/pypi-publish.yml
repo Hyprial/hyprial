@@ -9,6 +9,11 @@
 #   builds and inspects the distributions.
 # - uv publish --trusted-publishing always is used instead of a third-party
 #   publish action so every action stays pinned to a reviewed SHA.
+# - Only the publish job runs in the GitHub environment pypi, whose required
+#   reviewer is the owner (D2 in docs/design/pypi-release-stable-2026-12-03.md):
+#   no upload reaches PyPI without approval, while dry runs need none.  PyPI
+#   publishers cannot be edited, so the PyPI side moves to environment pypi by
+#   adding a new publisher and then removing the (Any) one.
 
 name: pypi-publish
 
@@ -75,6 +80,9 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/dev' && inputs.dry_run == false
     runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/mobe/
     timeout-minutes: 10
     permissions:
       contents: read
