@@ -72,13 +72,6 @@ class _OrgApp:
         self.owner = owner
         self.user_id = user_id
         self.user_issuer = "https://login.example.com"
-        self.oidc_claims_verified = True
-        self.oidc_claims = {
-            "iss": self.user_issuer,
-            "sub": user_id,
-            "preferred_username": owner,
-        }
-        self.oidc_roster: dict[str, dict[str, Any]] | None = None
         self.node_id = node_id
         self._runtime = runtime or SimpleNamespace(
             facade=LocalOrgFs(author=f"user:{owner}")
@@ -109,15 +102,6 @@ class _OrgApp:
 
     def _require_orgfs_runtime(self) -> Any:
         return self._runtime
-
-    def authenticated_oidc_roster(self, _org: str) -> dict[str, dict[str, Any]] | None:
-        return self.oidc_roster
-
-    def authenticated_oidc_issuer(self, _org: str) -> str:
-        return self.user_issuer
-
-    def authenticated_oidc_claims(self) -> dict[str, str]:
-        return dict(self.oidc_claims)
 
     def _start_forwarding_supervisor(self) -> None:
         pass
@@ -274,10 +258,6 @@ def test_member_machine_org_cell_actor_is_readonly_and_does_not_hold_cells_for_o
     try:
         space_id = ipc_org_create(alice_app, {"org": "group-acme"})["spaceId"]
         invited = ipc_org_invite(alice_app, {"org": "group-acme", "user": f"user:{BOB_OWNER}"})
-        bob_app.oidc_roster = {
-            f"u.{ALICE_UID}": {"username": ALICE_OWNER},
-            f"u.{BOB_UID}": {"username": BOB_OWNER},
-        }
 
         link_replicas(alice_app, bob_app)
 

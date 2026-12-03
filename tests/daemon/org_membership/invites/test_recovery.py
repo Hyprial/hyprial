@@ -7,9 +7,11 @@ from types import SimpleNamespace
 import pytest
 
 from hyprial.daemon.impl.org.membership.invites import InviteService
+from hyprial.daemon.impl.org.membership.invites.journal import AcceptJournal
+from hyprial.daemon.impl.org.membership.invites.recovery import run_bootstrap
 from hyprial.daemon.impl.org.network.service import OrgNetworkService
 from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.identity import decode_invite, default_role_grants_document
+from hyprial.identity import decode_invite, default_role_grants_document, invite_identifier
 
 from .test_selection import _invite
 
@@ -80,8 +82,6 @@ def network(home: Path, fs: Fs, calls: Counter, *, fail_step=None):
     orgs._store = SimpleNamespace(list_devices=lambda org: fs.devices)
     orgs._role_of = lambda org: "member"
     orgs._org_state = lambda org: "active"
-    orgs._oidc_issuer = None
-    orgs._oidc_roster = None
     execute = orgs._execute_step
 
     def step(link, kind):
@@ -93,7 +93,14 @@ def network(home: Path, fs: Fs, calls: Counter, *, fail_step=None):
             return "registered"
         return execute(link, kind)
 
+    def resume_checkpoint(link):
+        """Exercise recovery after admission has already accepted the invitation."""
+        journal = AcceptJournal(home, invite_identifier(link))
+        journal.start()
+        return run_bootstrap(orgs, decode_invite(link), journal)
+
     orgs._execute_step = step
+    orgs.accept_invite = resume_checkpoint
     return orgs
 
 
@@ -164,8 +171,6 @@ def test_crash_after_directory_effect_before_checkpoint_resumes_without_rejoin(t
 
 @pytest.mark.parametrize("space_kind", ["directory", "acl"])
 def test_a_listed_space_whose_join_did_not_finish_is_joined_again(tmp_path, space_kind):
-    from hyprial.daemon.impl.org.membership.invites.journal import AcceptJournal
-
     payload, invite = _invite()
     link = decode_invite(invite["link"])
     fs, calls = Fs(link), Counter()
@@ -207,8 +212,6 @@ def test_spaces_alone_do_not_prove_membership(tmp_path, missing):
     "acl-applied", "space-bound", "join-org", "register-device", "connect-members",
 ])
 def test_crash_after_each_checkpoint_resumes(tmp_path, monkeypatch, phase):
-    from hyprial.daemon.impl.org.membership.invites.journal import AcceptJournal
-
     payload, invite = _invite()
     link = decode_invite(invite["link"])
     fs, calls = Fs(link), Counter()

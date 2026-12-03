@@ -46,7 +46,7 @@ def test_method_spec_still_rejects_malformed_error_codes(code):
 def test_join_is_declared_and_preserves_invalid_invite_error(monkeypatch):
     from hyprial.daemon.impl.org.network import ipc
 
-    monkeypatch.setattr(ipc, "_join_and_settle", lambda app, link, claims=None: decode_invite(link))
+    monkeypatch.setattr(ipc, "_join_and_settle", lambda app, link: decode_invite(link))
     assert "org.join" in METHOD_REGISTRY.names
     with pytest.raises(DaemonRequestError) as error:
         METHOD_REGISTRY.invoke(_App(), "org.join", {"link": "v2.invalid"})
@@ -60,7 +60,7 @@ def test_join_errors_keep_their_published_codes(monkeypatch, method, code):
     from hyprial.daemon.impl.org.network.service import OrgNetworkError
     from hyprial.daemon.impl.orgfs.api import OrgFsError
 
-    def fail(app, link, claims=None):
+    def fail(app, link):
         if code.isupper():
             raise OrgNetworkError(code, "unavailable")
         raise OrgFsError(code, {"spaceId": "space-acme"})

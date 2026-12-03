@@ -897,56 +897,6 @@ def create_meta_payload(state: str, sub_context: SubOrgContext | None) -> dict[s
     return payload
 
 
-def validate_join_identity_flow(
-    service: Any, parsed: Any, claims: Mapping[str, Any] | None
-) -> None:
-    """Validate OIDC roster and inherited sub-org parent membership on join."""
-
-    import hashlib
-
-    from hyprial.daemon.impl.org.network.service import OrgNetworkError
-    from hyprial.identity import JoinIdentityError, validate_oidc_join
-
-    sub_context: SubOrgContext | None = (
-        verify_sub_org_join_link(service, parsed)
-        if parsed.parent_org is not None
-        else None
-    )
-    if service._oidc_issuer is None and service._oidc_roster is None:
-        return
-    if service._oidc_issuer is None or service._oidc_roster is None or claims is None:
-        raise OrgNetworkError(
-            ipc_errors.IDENTITY_CONFLICT,
-            "authenticated OIDC identity is required",
-            {"conflictField": "issuer"},
-        )
-    try:
-        issuer = service._oidc_issuer(parsed.org)
-        roster = service._oidc_roster(parsed.org)
-        if not issuer or roster is None:
-            raise JoinIdentityError(
-                ipc_errors.IDENTITY_CONFLICT,
-                "OIDC organization identity is unavailable",
-                {"conflictField": "issuer"},
-            )
-        validate_oidc_join(claims, issuer=issuer, members=roster)
-        if sub_context is not None:
-            for ancestor_org in sub_context.chain:
-                anc_issuer = service._oidc_issuer(ancestor_org)
-                anc_roster = service._oidc_roster(ancestor_org)
-                if not anc_issuer or anc_roster is None:
-                    raise JoinIdentityError(
-                        "ORG_ACTION_NOT_AUTHORIZED",
-                        f"parent org {ancestor_org!r} identity roster is unavailable",
-                    )
-                validate_oidc_join(claims, issuer=anc_issuer, members=anc_roster)
-        service._join_tokens.consume(
-            hashlib.sha256(parsed.token.encode("utf-8")).hexdigest()
-        )
-    except JoinIdentityError as error:
-        raise OrgNetworkError(error.code, str(error), error.details) from error
-
-
 def list_orgs_payload(service: Any) -> dict[str, Any]:
     """Build ``org.list`` response preserving sub-org parent and inherited tailnetId."""
 

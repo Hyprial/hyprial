@@ -311,8 +311,8 @@ _INVITE_ERRORS = (
     _error("INVITE_VERSION_UNSUPPORTED", description="the link carries a v1 invitation"),
     _error("INVITE_DIGEST_MISMATCH", description="the embedded workflow digest does not match"),
     _error("INVITE_EXPIRED", description="the invitation expired"),
-    _error("INVITE_INVALID", description="the sidecar does not hold this invitation"),
-    _error("INVITE_CONSUMED", description="another device already redeemed it"),
+    _error("INVITE_INVALID", description="the invitation is invalid for the signed-in user"),
+    _error("INVITE_CONSUMED", description="the invitation was already consumed locally or redeemed by another device"),
     _error("MEMBERSHIP_NOT_INITIALIZED", description="the tailnet is not initialized"),
     _error(ipc_errors.MEMBERSHIP_SIDECAR_TIMEOUT, description="the sidecar missed the request budget"),
     _error("DEVICE_RECORD_MISSING", description="no local device record exists"),
@@ -331,7 +331,7 @@ _INVITE_ERRORS = (
     _error("unknown-space", _UNKNOWN_SPACE_DATA, "the invited space does not exist here"),
     _error("unavailable", _UNAVAILABLE_DATA, "orgfs is closing"),
     _error("ORG_ACTION_NOT_AUTHORIZED", description="joining or accepting requires confirmed parent membership"),
-    _error(ipc_errors.IDENTITY_CONFLICT, description="authenticated OIDC identity is unavailable or mismatches the roster"),
+    _error(ipc_errors.IDENTITY_CONFLICT, description="the local device identity is unreadable or does not match the signed-in identity"),
     _error("ORG_NETWORK_ERROR", description="an unexpected org-network failure"),
 )
 

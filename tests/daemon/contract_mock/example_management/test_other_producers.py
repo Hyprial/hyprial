@@ -117,6 +117,8 @@ def test_delete_error_is_actual_authorized_service_refusal(tmp_path):
 
 
 def test_execute_steps_match_actual_bootstrap_producer(tmp_path):
+    from hyprial.identity import parse_bootstrap_yaml
+
     service = object.__new__(OrgNetworkService)
     service._home = tmp_path
     service._log = lambda *args, **kwargs: None
@@ -128,8 +130,7 @@ def test_execute_steps_match_actual_bootstrap_producer(tmp_path):
     service._directory_peers_of = lambda org: service._tailnet_candidates(None)
     service._map_peer = lambda peer, address: 41002
     service._request_redial = None
-    service._oidc_issuer = None
-    service._oidc_roster = None
+    service._validate_join = lambda parsed: parse_bootstrap_yaml(parsed.workflow_yaml)
     service._join_with_retry = lambda space: None
     service._publish_into = lambda org: True
     case = example("org.execute", "bootstrap-complete")

@@ -129026,12 +129026,12 @@
         {
           "code": "INVITE_INVALID",
           "dataSchema": null,
-          "description": "the sidecar does not hold this invitation"
+          "description": "the invitation is invalid for the signed-in user"
         },
         {
           "code": "INVITE_CONSUMED",
           "dataSchema": null,
-          "description": "another device already redeemed it"
+          "description": "the invitation was already consumed locally or redeemed by another device"
         },
         {
           "code": "MEMBERSHIP_NOT_INITIALIZED",
@@ -129174,7 +129174,7 @@
         {
           "code": "IDENTITY_CONFLICT",
           "dataSchema": null,
-          "description": "authenticated OIDC identity is unavailable or mismatches the roster"
+          "description": "the local device identity is unreadable or does not match the signed-in identity"
         },
         {
           "code": "ORG_NETWORK_ERROR",
@@ -133261,12 +133261,12 @@
         {
           "code": "INVITE_INVALID",
           "dataSchema": null,
-          "description": "the sidecar does not hold this invitation for this owner"
+          "description": "the invitation is invalid for the signed-in user"
         },
         {
           "code": "INVITE_CONSUMED",
           "dataSchema": null,
-          "description": "the one-time invitation was already redeemed by another device"
+          "description": "the invitation was already consumed locally or redeemed by another device"
         },
         {
           "code": "MEMBERSHIP_NOT_INITIALIZED",
@@ -133515,7 +133515,7 @@
         {
           "code": "IDENTITY_CONFLICT",
           "dataSchema": null,
-          "description": "authenticated OIDC identity is unavailable or mismatches the roster"
+          "description": "the local device identity is unreadable or does not match the signed-in identity"
         }
       ],
       "httpBinding": {
