@@ -25,7 +25,7 @@
 - Clients：CLI、GUI、MCP/SDK 与外部 Adapter。
 - System API：Daemon Request 等统一访问契约。
 - Domain Model：Cell、PAC、Message，以及各自领域 Graph。
-- Runtime Contracts：Cell Runtime、Harness Runtime、Model Provider Port、Storage/Transport 等稳定能力边界。
+- Runtime Contracts：Cell Runtime、Harness Runtime、Agent Runtime、Harness Runtime、Provider Port、Storage/Transport 等稳定能力边界。
 - Hidden Implementations：Actor Engine、Harness 适配器、Magpie 适配器、SQLite、Zenoh 与 OS 资源。它们不是领域层级，也不应出现在 Cell 的直接依赖图中。
 
 ### 2.2 模块依赖视图
@@ -45,9 +45,9 @@ Clients
 
 约束：
 
-- Cell 只能依赖 Cell 自身领域模块和公开 Runtime 契约；不得 import Magpie、具体 Harness SDK、Harness 实现、Rust Engine/ABI 或其内部目录。
+- Cell 只能依赖 Cell 自身领域模块和公开 Runtime 契约；不得 import Magpie、具体 Harness SDK、Harness 实现、Rust Engine/ABI 或其内部目录。Agent Cell 的模型调用路径必须是 Cell → Agent Runtime → Provider Port，不允许 Cell 绕过 Agent Runtime 直接访问 Provider Port 的具体实现。
 - Harness Runtime 通过稳定的 Harness Port 接入具体 Harness；Cell 不直接构造、启动或控制某个 Harness 实现。
-- Model Provider Port 由 Provider Adapter 实现。Magpie 是该 Port 的一种实现/网关，不是 Cell、PAC 或通用 Runtime 的领域依赖。
+- Agent Runtime 向 Agent Cell 暴露模型能力；Agent Runtime 内部依赖稳定的 Provider Port，由 Provider Adapter 实现。Magpie 是 Provider Adapter/网关的一种具体实现：只有该适配器及 Provider Management 边界直接接触 Magpie 管理 API；Cell 和 PAC 均不感知 Magpie。
 - Provider Management（登录、账号、Key、模型目录管理）属于 Provider Adapter/管理边界；模型选择和成员配置属于 Hyprial 的领域服务。两者通过契约交互。
 - PAC 通过 Cell Address、Message 和 Runtime 契约委派任务；不得 import Cell 的实现模块或直接访问 Cell 私有存储。
 - Domain Graph 的读写经各自领域权威；禁止为了“统一 Graph”而绕过领域边界直接访问其他领域数据库。
@@ -92,8 +92,8 @@ Harness Adapters (Claude Code / Codex / Pi / ...)
 
 因此：
 
-- Cell 只知道“模型能力”与“执行能力”的稳定契约，不知道 Magpie 的包名、HTTP API、配置文件或进程管理方式。
-- Runtime 负责解析配置、选择 Provider/Harness Adapter、处理能力生命周期和错误语义。
+- Cell 只通过 Agent Runtime 使用“模型能力”，不直接依赖 Provider Port 的实现；Agent Runtime 再通过 Provider Port 调用当前 Provider Adapter。Cell 不知道 Magpie 的包名、HTTP API、配置文件或进程管理方式。
+- Agent Runtime 负责解析 Agent 的模型绑定、选择 Provider Adapter，并通过 Harness Runtime 管理执行能力生命周期和错误语义。Harness Runtime 通过 Harness Port 接入具体 Harness Adapter。
 - Magpie 可以被替换、升级或在特定部署中不存在，而不要求修改 Cell 领域代码。
 - 具体 Harness 可替换；Harness 特有协议与 SDK 限定在 Adapter 内。
 - 如果实现需要 Cell 直接依赖某个 Adapter，先检查是否缺少 Runtime Port，或 Port 是否泄漏了实现细节。
@@ -105,7 +105,7 @@ Harness Adapters (Claude Code / Codex / Pi / ...)
 | 规则 | 静态检查目标 | 失败条件 |
 | --- | --- | --- |
 | A1 Domain → Contract | Cell/PAC/Message 只依赖公开接口包 | import 其他领域的 impl/private 模块 |
-| A2 No Provider Leakage | Cell/PAC 不依赖 Magpie 或 Provider SDK | 领域目录出现 Magpie/Provider 实现 import |
+| A2 No Provider Leakage | Cell/PAC 不依赖 Magpie 或 Provider SDK；Agent Cell 只依赖 Agent Runtime | 领域目录出现 Magpie/Provider 实现 import，或 Agent Cell 绕过 Agent Runtime |
 | A3 No Harness Leakage | Cell/PAC 不依赖 Claude/Codex/Pi 等具体 Harness SDK | 领域目录直接 import Harness 实现或 SDK |
 | A4 Port Implementation | Provider/Harness 实现只依赖其 Port 与允许的基础设施 | Adapter 反向 import Cell/PAC 实现 |
 | A5 PAC Isolation | PAC 只通过 Cell Address/Message/公开能力协作 | PAC 直接访问 Cell 私有状态、私有存储或实现模块 |
