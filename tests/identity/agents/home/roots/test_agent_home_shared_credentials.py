@@ -360,6 +360,21 @@ def test_shared_link_and_explicit_environment_credential_cannot_coexist(
     assert raised.value.code == "SHARED_CREDENTIAL_CONFLICT"
 
 
+def test_shared_credential_status_omits_paths(tmp_path: Path) -> None:
+    target = tmp_path / "pi-shared-auth"
+    _write_target(target)
+    registry, _work, credential = _configured_registry(
+        tmp_path, harness="pi", target=target
+    )
+    credential.symlink_to(target)
+    try:
+        rows = shared_credential_status(registry=registry, agent=registry.require("worker"))
+        assert rows
+        assert all("nativePath" not in row and "targetPath" not in row for row in rows)
+    finally:
+        registry.close()
+
+
 def test_agent_status_reports_ready_warning_and_divergence(
     tmp_path: Path,
 ) -> None:
@@ -376,8 +391,6 @@ def test_agent_status_reports_ready_warning_and_divergence(
             {
                 "harness": "pi",
                 "authMode": "native-shared-link",
-                "nativePath": str(credential),
-                "targetPath": str(target),
                 "status": "warning",
                 "warning": (
                     "Pi 0.85.1 locks the per-agent link path, so concurrent "

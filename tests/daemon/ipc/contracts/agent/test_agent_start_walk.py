@@ -780,7 +780,7 @@ def test_pi_start_approval_carries_explicit_cwd_without_editing_stored_args(app,
 
 
 @pytest.mark.parametrize("params,code", [
-    ({"harness": "pi", "approve": False}, "PI_P2_LAUNCH_UNTRUSTED"),
+    ({"harness": "pi", "approve": False}, "HARNESS_LAUNCH_UNTRUSTED"),
     ({"harness": "pi", "approve": True}, "INVALID_ARGUMENT"),
     ({"harness": "pi", "approve": True, "cwd": None}, "INVALID_ARGUMENT"),
     ({"harness": "pi", "approve": True, "cwd": " "}, "INVALID_ARGUMENT"),

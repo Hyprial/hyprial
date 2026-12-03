@@ -122,7 +122,7 @@ def replay(root: Path, cohort: dict[str, Any]) -> dict[str, Any]:
         rows = commit_cohort(case)
         merge = "--merges" in case["gitArgs"]
         commits: list[dict[str, Any]] = []
-        counts = {"full": 0, "selected": 0, "docs-only": 0}
+        counts = {"full": 0, "selected": 0, "skip": 0, "docs-only": 0}
         selected_total = 0
         for commit, parents in rows:
             paths = changed_paths(commit, merge)
@@ -134,7 +134,7 @@ def replay(root: Path, cohort: dict[str, Any]) -> dict[str, Any]:
             reasons = decision.get("reasons")
             if not isinstance(tests, list) or not isinstance(reasons, list):
                 raise ValueError(f"selector returned an invalid plan for {commit}")
-            selected_count = len(tests) if mode == "selected" else len(pytest_impact.tracked_test_files(root))
+            selected_count = len(tests) if mode in {"selected", "skip"} else len(pytest_impact.tracked_test_files(root))
             selected_total += selected_count
             commits.append(
                 {

@@ -504,7 +504,7 @@ def test_start_codex_interactive_preflights_native_credential(
 
     assert result.exit_code == 1
     payload = json.loads(result.stdout)
-    assert payload["code"] == "CODEX_CREDENTIAL_MISSING"
+    assert payload["code"] == "HARNESS_CREDENTIAL_MISSING"
     assert payload["data"]["reason"] == "missing"
     assert "hyprial agent provider login codex --actor codex-tui" in payload["error"]
     assert str(native_root / "auth.json") in payload["error"]

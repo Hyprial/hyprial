@@ -19,6 +19,9 @@
 # - 2026-11-27: every test leg imports hyprial._core.actors right after uv sync and
 #   requires ENGINE_ABI_VERSION == 1, because restoring an empty native bundle does not
 #   fail and the waves would otherwise run without the native module.
+# - 2026-12-03: every wave runner step launches through
+#   `uv run --locked --no-sync --with libcst==1.9.0` (matching gate.yml and
+#   nightly-full.yml) so tests/tooling/refactor collects without altering the root lock.
 name: windows-suite
 
 on:
@@ -193,7 +196,7 @@ jobs:
           WINDOWS_SUITE_SHARD: ${{ matrix.shard }}
           WINDOWS_SUITE_ACL_PROBE: ${{ inputs.acl_probe || false }}
         run: |
-          .venv\Scripts\python.exe scripts/ci/windows/run_waves.py --tier 2 --plan-manifest "$env:RUNNER_TEMP\suite-in\plan\plan-manifest.json" --shard $env:WINDOWS_SUITE_SHARD --workers 4 --watchdog-seconds 600 --idle-seconds 900 --wave-minutes 40 --deadline-minutes 140 --step-minutes 150 --job-minutes 170 --basetemp-root "$env:USERPROFILE\pt\b" --results "$env:RUNNER_TEMP\suite-results" --ledger-root "$env:RUNNER_TEMP\suite-ledger" --report "$env:RUNNER_TEMP\suite-results\run-manifest.json"
+          uv run --locked --no-sync --python $env:PYTHON_VERSION --with libcst==1.9.0 python scripts/ci/windows/run_waves.py --tier 2 --plan-manifest "$env:RUNNER_TEMP\suite-in\plan\plan-manifest.json" --shard $env:WINDOWS_SUITE_SHARD --workers 4 --watchdog-seconds 600 --idle-seconds 900 --wave-minutes 40 --deadline-minutes 140 --step-minutes 150 --job-minutes 170 --basetemp-root "$env:USERPROFILE\pt\b" --results "$env:RUNNER_TEMP\suite-results" --ledger-root "$env:RUNNER_TEMP\suite-ledger" --report "$env:RUNNER_TEMP\suite-results\run-manifest.json"
           $code = $LASTEXITCODE
           exit $code
       - name: Upload shard results
@@ -254,7 +257,7 @@ jobs:
         env:
           WINDOWS_SUITE_ACL_PROBE: ${{ inputs.acl_probe || false }}
         run: |
-          .venv\Scripts\python.exe scripts/ci/windows/run_waves.py --tier 2 --plan-manifest "$env:RUNNER_TEMP\suite-in\plan\plan-manifest.json" --shard 0 --workers 2 --watchdog-seconds 600 --idle-seconds 900 --wave-minutes 20 --deadline-minutes 25 --step-minutes 30 --job-minutes 45 --basetemp-root "$env:USERPROFILE\pt\b" --results "$env:RUNNER_TEMP\suite-results" --ledger-root "$env:RUNNER_TEMP\suite-ledger" --report "$env:RUNNER_TEMP\suite-results\run-manifest.json"
+          uv run --locked --no-sync --python $env:PYTHON_VERSION --with libcst==1.9.0 python scripts/ci/windows/run_waves.py --tier 2 --plan-manifest "$env:RUNNER_TEMP\suite-in\plan\plan-manifest.json" --shard 0 --workers 2 --watchdog-seconds 600 --idle-seconds 900 --wave-minutes 20 --deadline-minutes 25 --step-minutes 30 --job-minutes 45 --basetemp-root "$env:USERPROFILE\pt\b" --results "$env:RUNNER_TEMP\suite-results" --ledger-root "$env:RUNNER_TEMP\suite-ledger" --report "$env:RUNNER_TEMP\suite-results\run-manifest.json"
           $code = $LASTEXITCODE
           exit $code
       - name: Upload targets results
@@ -315,7 +318,7 @@ jobs:
         env:
           WINDOWS_SUITE_ACL_PROBE: ${{ inputs.acl_probe || false }}
         run: |
-          .venv\Scripts\python.exe scripts/ci/windows/run_waves.py --tier 2 --plan-manifest "$env:RUNNER_TEMP\suite-in\plan\plan-manifest.json" --shard 0 --workers 2 --watchdog-seconds 300 --idle-seconds 600 --wave-minutes 20 --deadline-minutes 25 --step-minutes 30 --job-minutes 45 --basetemp-root "$env:USERPROFILE\pt\b" --results "$env:RUNNER_TEMP\suite-results" --ledger-root "$env:RUNNER_TEMP\suite-ledger" --report "$env:RUNNER_TEMP\suite-results\run-manifest.json"
+          uv run --locked --no-sync --python $env:PYTHON_VERSION --with libcst==1.9.0 python scripts/ci/windows/run_waves.py --tier 2 --plan-manifest "$env:RUNNER_TEMP\suite-in\plan\plan-manifest.json" --shard 0 --workers 2 --watchdog-seconds 300 --idle-seconds 600 --wave-minutes 20 --deadline-minutes 25 --step-minutes 30 --job-minutes 45 --basetemp-root "$env:USERPROFILE\pt\b" --results "$env:RUNNER_TEMP\suite-results" --ledger-root "$env:RUNNER_TEMP\suite-ledger" --report "$env:RUNNER_TEMP\suite-results\run-manifest.json"
           $code = $LASTEXITCODE
           exit $code
       - name: Upload tier1-next results
@@ -381,7 +384,7 @@ jobs:
         env:
           WINDOWS_SUITE_ACL_PROBE: ${{ inputs.acl_probe || false }}
         run: |
-          .venv\Scripts\python.exe scripts/ci/windows/run_waves.py --tier 2 --plan-manifest "$env:RUNNER_TEMP\suite-in\plan\plan-manifest.json" --shard 0 --workers 2 --watchdog-seconds 300 --idle-seconds 600 --wave-minutes 20 --deadline-minutes 25 --step-minutes 30 --job-minutes 45 --basetemp-root "$env:USERPROFILE\pt\b" --results "$env:RUNNER_TEMP\suite-results" --ledger-root "$env:RUNNER_TEMP\suite-ledger" --report "$env:RUNNER_TEMP\suite-results\run-manifest.json"
+          uv run --locked --no-sync --python cpython-3.12-windows-x86_64 --with libcst==1.9.0 python scripts/ci/windows/run_waves.py --tier 2 --plan-manifest "$env:RUNNER_TEMP\suite-in\plan\plan-manifest.json" --shard 0 --workers 2 --watchdog-seconds 300 --idle-seconds 600 --wave-minutes 20 --deadline-minutes 25 --step-minutes 30 --job-minutes 45 --basetemp-root "$env:USERPROFILE\pt\b" --results "$env:RUNNER_TEMP\suite-results" --ledger-root "$env:RUNNER_TEMP\suite-ledger" --report "$env:RUNNER_TEMP\suite-results\run-manifest.json"
           $code = $LASTEXITCODE
           exit $code
       - name: Upload arm-next results

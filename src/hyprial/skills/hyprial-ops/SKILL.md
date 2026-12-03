@@ -465,7 +465,7 @@ on_task_timeout: {action: escalate, escalate_to: 'user:owner'}
   原生复制仍用 `agent provider login claude --actor <owner> --default`。
   复制可刷新的 OAuth 登录给多个 agent，会使刷新相互干扰；共享默认宜用 `--setup-token`。
   旧版 provider-name 默认不支持 PAC 自动复制，必须重跑 `login claude --default --actor <owner>`。
-  缺少显式 auth 环境和自有 native 根时，P1 SDK 启动永久失败：`CLAUDE_CREDENTIAL_MISSING`。
+  缺少显式 auth 环境和自有 native 根时，P1 SDK 启动永久失败：`HARNESS_CREDENTIAL_MISSING`。
   工作流所有或启动时创建的 agent，其 PTY 启动也执行此检查。
   命令覆盖和交互式 CLI 不得绕过检查。不得为每个 agent 运行 `/login`。
   操作员创建的常驻 PTY 不因缺少凭据被拒绝，来源记为 `ambient`。

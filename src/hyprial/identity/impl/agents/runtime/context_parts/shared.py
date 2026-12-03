@@ -2,6 +2,7 @@
 
 Resolve context types inside calls to avoid a module initialization cycle and
 retain the original context-level validation and privacy-check seams.
+Status rows do not publish path fields.
 """
 
 from __future__ import annotations
@@ -157,12 +158,11 @@ def shared_credential_status(*, registry: Any, agent: Any) -> list[dict[str, obj
             {
                 "harness": harness,
                 "authMode": "native-shared-link",
-                "targetPath": target,
                 "status": "error",
                 "code": SHARED_CREDENTIAL_INVALID,
                 "error": f"agent {agent.actor} shared credential home is unavailable: {error}",
             }
-            for harness, target in config.shared_credentials
+            for harness, _target in config.shared_credentials
         ]
     rows: list[dict[str, object]] = []
     for harness, target in config.shared_credentials:
@@ -183,8 +183,6 @@ def shared_credential_status(*, registry: Any, agent: Any) -> list[dict[str, obj
         row: dict[str, object] = {
             "harness": harness,
             "authMode": "native-shared-link",
-            "nativePath": str(native),
-            "targetPath": target,
         }
         try:
             validate_shared_credential_binding(binding)

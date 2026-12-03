@@ -4964,9 +4964,9 @@
                 "actor": "worker",
                 "entryId": "entry-0001",
                 "environmentNames": [
-                  "ANTHROPIC_API_KEY"
+                  "EXAMPLE_API_KEY"
                 ],
-                "fieldName": "ANTHROPIC_API_KEY",
+                "fieldName": "EXAMPLE_API_KEY",
                 "grantId": "grant-0001",
                 "ownerActor": null,
                 "ownerEntityToken": null,

@@ -2,6 +2,17 @@
 
 ``USER_AGENT_IMMUTABLE`` is declared but outside the enumeration: the catalog
 dispatcher raises it before the start walk (UA1b).
+
+Decision record (A8, 2026-12-03; owner approved)
+- Two reachable codes are the neutral harness failures (``HARNESS_CREDENTIAL_MISSING``,
+  ``HARNESS_LAUNCH_UNTRUSTED``).  ``agent.start`` is the only method that declares
+  them, and it is where the requested harness is attached as ``data.harness``:
+  the lifecycle result carries a bare code, so the ``agent.start`` orchestration
+  is the one place that knows both the code and the harness.  The survival
+  check therefore expects ``{"harness": ...}`` for exactly these two codes on the
+  registry and IPC entries of ``agent.start``, and still expects no data for
+  every other code.  The ``lifecycle.start`` entry keeps the bare code: that
+  method does not declare the two codes and attaches no harness.
 """
 
 from __future__ import annotations
@@ -19,6 +30,10 @@ from .enumeration import (
     _desired_harness,
     _inventory_reachable,
     _wire_af_unix,
+)
+
+_NEUTRAL_HARNESS_CODES = frozenset(
+    {"HARNESS_CREDENTIAL_MISSING", "HARNESS_LAUNCH_UNTRUSTED"}
 )
 
 
@@ -83,6 +98,9 @@ def _assert_start_survives(app, error_code: str) -> None:
     assert getattr(legacy.value, "code", None) == error_code, (
         f"legacy lifecycle.start erased {error_code}: {legacy.value}"
     )
+    assert getattr(legacy.value, "data", None) is None, (
+        f"lifecycle.start does not declare {error_code} and attaches no data: {legacy.value}"
+    )
 
     app._lifecycle_manager = _TerminalManager(error_code)
     with pytest.raises(Exception) as routed:
@@ -90,13 +108,21 @@ def _assert_start_survives(app, error_code: str) -> None:
     assert routed.value.code == error_code, (
         f"registry erased {error_code}: {routed.value}"
     )
-    assert routed.value.data is None, error_code
+    assert routed.value.data == _expected_data(error_code), error_code
 
     app._lifecycle_manager = _TerminalManager(error_code)
     with pytest.raises(Exception) as ipc:
         app.handle("agent.start", {"name": "alpha"})
     assert ipc.value.code == routed.value.code, error_code
     assert ipc.value.data == routed.value.data, error_code
+
+
+def _expected_data(error_code: str) -> dict[str, str] | None:
+    """The data ``agent.start`` attaches to a surviving start failure."""
+
+    if error_code in _NEUTRAL_HARNESS_CODES:
+        return {"harness": "claude"}
+    return None
 
 
 @pytest.mark.parametrize(

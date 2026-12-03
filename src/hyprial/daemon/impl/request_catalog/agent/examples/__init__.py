@@ -1,5 +1,8 @@
 """Same-source Contract Mock cases for the Agent request methods.
 
+Decision record (A8, 2026-12-03)
+- Examples use neutral names instead of harness authentication variables.
+
 Decision record (UA1f, 2026-11-18)
 - ``agent.list`` gains a ``user-agent-opt-in`` case after the existing ones,
   so the mock's first success (``one-agent``) and its empty case stay what
@@ -158,8 +161,8 @@ _GRANT_ROW = {
     "grantId": "grant-0001",
     "source": "agent-private",
     "entryId": "entry-0001",
-    "fieldName": "ANTHROPIC_API_KEY",
-    "environmentNames": ["ANTHROPIC_API_KEY"],
+    "fieldName": "EXAMPLE_API_KEY",
+    "environmentNames": ["EXAMPLE_API_KEY"],
     "revision": 1,
     "ownerActor": None,
     "ownerEntityToken": None,
