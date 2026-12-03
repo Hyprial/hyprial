@@ -117,7 +117,7 @@ footer { color: var(--muted); font-size: 12px; }
   </header>
   <div class="top-grid">
     <section class="card wide"><h2>各阶段与总推进进度</h2><p class="progress-legend"><span class="key done"></span>已合入 dev 并归档　<span class="key busy"></span>在途</p><div id="progress"></div></section>
-    <section class="card"><h2>合入顺序与基线</h2><div class="stack"><div>开发自测 → 固定提交 → cc-routine-detach-review 独立审核 → 移出 Draft → CI 通过 → 等待合入 dev 并归档</div><div>前一片合入 dev 后再开始下一片。#127 保持 Draft，直到所有实施片收口。</div><div>dev <span id="dev">读取中</span> · 计划提交 <span id="plan-head">读取中</span><div>计划独审 <span id="plan-review">读取中</span></div></div></div></section>
+    <section class="card"><h2>合入顺序与基线</h2><div class="stack"><div>前片独审通过并移出 Draft 后，等 CI 时可领取后片。开发、独审、CI 和返工共用两个名额。</div><div>同一提交的独审与 CI 通过，登记待合并后释放名额。Owner 按依赖顺序合并，#127 最后收口。</div><div>dev <span id="dev">读取中</span> · 计划提交 <span id="plan-head">读取中</span><div>计划独审 <span id="plan-review">读取中</span></div></div></div></section>
     <section class="card"><h2>本线实时指标</h2><div class="stats-grid" id="stats"></div></section>
   </div>
   <section class="card"><h2>当前施工任务</h2><div id="active"></div></section>
@@ -174,13 +174,17 @@ const stateLabels = {SUCCESS:"通过", FAILURE:"失败", ERROR:"出错", PENDING
   CANCELLED:"取消", TIMED_OUT:"超时", SKIPPED:"跳过", NEUTRAL:"中性", ACTION_REQUIRED:"需处理", STALE:"已过期"};
 const stateText = state => stateLabels[state] || state || "待核实";
 
+function reviewNotes(card, role) {
+  return card.notes.map(note => bodyOf(note).split(/\s+/)).reverse().filter(words =>
+    words[0] === role && ["PASS","FAIL","CHANGES_REQUESTED","BLOCKED"].includes(words[1]) &&
+    /^[a-f0-9]{40}$/.test(words[2]) && words.length > 3);
+}
 function review(card, role, head) {
   if (!head) return "待核实";
   let previousHead = "";
-  for (const note of [...card.notes].reverse()) {
-    const words = bodyOf(note).split(/\s+/);
-    if (words[0] === role && ["PASS","FAIL","CHANGES_REQUESTED","BLOCKED"].includes(words[1]) && /^[a-f0-9]{40}$/.test(words[2]) && words[2] !== head && !previousHead) previousHead = words[2];
-    if (words[0] === role && ["PASS","FAIL","CHANGES_REQUESTED","BLOCKED"].includes(words[1]) && words[2] === head && words.length > 3) {
+  for (const words of reviewNotes(card, role)) {
+    if (words[2] !== head && !previousHead) previousHead = words[2];
+    if (words[2] === head) {
       const verdict = element("span");
       verdict.append(badge(words[1], words[1] === "PASS" ? "done" : "blocked"), " ", linked(words.slice(3).join(" ")));
       return verdict;
@@ -264,27 +268,46 @@ function progress(label, entries, total = false) {
   return panel;
 }
 
+const failedCI = pr => ["ERROR","FAILURE"].includes(pr?.ci) ||
+  pr?.checks?.some(c=>["FAILURE","ERROR","CANCELLED","TIMED_OUT","ACTION_REQUIRED","STALE"].includes(c.result));
+function canStartSuccessor(card, pr) {
+  if (mergedDev(pr)) return true;
+  if (pr?.state !== "OPEN" || pr.draft || failedCI(pr)) return false;
+  return reviewNotes(card,"cc-routine-detach-review").find(words=>words[2]===pr.head)?.[1] === "PASS";
+}
+
 function entry(card, github, byId) {
   const number = asNum(card.artifact), pr = github.prs?.[number];
   const waiting = card.dependencies.filter(id => {
     const dep = byId.get(id);
-    if (!dep || !archived(dep)) return true;
-    return /^RD\d+$/.test(id) && !mergedDev(github.prs?.[asNum(dep.artifact)]);
+    if (!dep) return true;
+    if (!/^RD\d+[a-z]?$/.test(id)) return !archived(dep);
+    const previous = github.prs?.[asNum(dep.artifact)];
+    if (card.id === "CLOSE") return !archived(dep) || !mergedDev(previous);
+    return Boolean(github.error) || !canStartSuccessor(dep,previous);
   });
   const done = archived(card) && mergedDev(pr);
-  const busy = !done && card.stage !== "maybe" && !archived(card) && (card.stage === "doing" || pr?.state === "OPEN" || (number && !pr));
+  const approved = !github.error && canStartSuccessor(card,pr);
+  const passedCI = pr?.ci === "SUCCESS" && pr.checks.length === pr.totalChecks &&
+    pr.checks.some(c=>c.result==="SUCCESS") && pr.checks.every(c=>["SUCCESS","SKIPPED","NEUTRAL"].includes(c.result));
+  const registered = pr?.state === "OPEN" && approved && passedCI && card.notes.some(note=>
+    bodyOf(note).startsWith("待合并 " + pr.head + " "));
+  const busy = !registered && !mergedDev(pr) && (card.stage === "doing" || Boolean(number));
   let label, color;
   if (done) [label,color]=["已合入 dev","done"];
   else if (card.stage === "maybe") [label,color]=["已搁置","blocked"];
-  else if (archived(card)) [label,color]=["已归档","done"];
+  else if (archived(card)) [label,color]=/^RD\d+/.test(card.id) ? ["已归档 · 待核实","wait"] : ["已归档","done"];
   else if (mergedDev(pr)) [label,color]=["已合入 · 待归档","ready"];
-  else if (pr?.state === "OPEN" && ["FAILURE","ERROR"].includes(pr.ci)) [label,color]=["CI 失败","blocked"];
+  else if (pr?.state === "OPEN" && failedCI(pr)) [label,color]=["CI 未通过","blocked"];
+  else if (registered) [label,color]=["已登记待合并","ready"];
+  else if (approved) [label,color]=[passedCI ? "待登记" : "等待 CI","review"];
+  else if (pr?.state === "OPEN" && !pr.draft) [label,color]=["待核对独审","review"];
   else if (pr?.state === "OPEN") [label,color]=prState(pr);
   else if (number && !pr) [label,color]=["PR 待核实","wait"];
   else if (busy) [label,color]=["施工中","working"];
   else if (waiting.length) [label,color]=["等待前置","wait"];
   else [label,color]=["待领取","ready"];
-  return {card,pr,number,waiting,label,color,done,busy};
+  return {card,pr,number,waiting,label,color,done,busy,registered};
 }
 
 const phases = [[1,3,"Agent 创建与零绑定"],[4,5,"暂停与超时结算"],[6,7,"内部 home 调用迁移"],[8,8,"存量与端到端验收"]];
@@ -308,7 +331,14 @@ function paint(board) {
   const active=main.filter(e=>e.busy);
   const blocked=main.filter(e=>e.card.stage==="maybe");
   const verify=main.filter(e=>archived(e.card) && !e.done);
-  const queue=main.filter(e=>e.card.stage==="todo" && !e.busy && !mergedDev(e.pr));
+  const queue=main.filter(e=>e.card.stage==="todo" && !e.number && !e.busy);
+  if (active.length >= 2) {
+    for (const entry of queue) {
+      entry.waiting.push("两个在制名额已占用");
+      entry.label = "等待名额";
+      entry.color = "wait";
+    }
+  }
   const ready=queue.filter(e=>!e.waiting.length), pending=queue.filter(e=>e.waiting.length);
   const merged=main.filter(e=>mergedDev(e.pr));
   root("dev").replaceChildren(commit(github.dev));
@@ -319,7 +349,7 @@ function paint(board) {
   root("progress").replaceChildren(progress("主线合计",main,true),...phases.map(([lo,hi,label])=>progress(label,main.filter(e=>{
     const n=parseInt(e.card.id.slice(2),10);return n>=lo && n<=hi;
   }))));
-  const counts=[[main.length,"主线任务"],[active.length,"在制任务"],[ready.length,ready.length ? "前置卡已满足 · " + ready[0].card.id : "前置卡已满足"],[blocked.length,blocked.length === 1 ? "已搁置 · " + blocked[0].card.id : "已搁置"],
+  const counts=[[main.length,"主线任务"],[active.length + "/2","在制名额"],[main.filter(e=>e.registered).length,"已登记待合并"],[ready.length,ready.length ? "可领取 · " + ready[0].card.id : "可领取"],[blocked.length,blocked.length === 1 ? "已搁置 · " + blocked[0].card.id : "已搁置"],
                 [merged.length,"已合入 dev"],[dec.filter(e=>!archived(e.card)).length,"待裁定"]];
   root("stats").replaceChildren(...counts.map(([n,s])=>{const v=element("div","","stat");v.append(element("b",String(n)),element("span",s));return v;}));
   cards("active",active,"当前没有在制的实施任务。");

@@ -21,11 +21,12 @@ Git 保存范围、可复验的验收条件和最终合并证据。本机 Kanban
 
 ## 评审和合入
 
-1. #127 是文档 PR，指向 dev。计划通过独立审核后保持 Draft。RD01 从最新 dev 开短分支。每次只推进一片，前片合入 dev 并记录 merge SHA 后才开始下一片。每个子 PR 的正文反链 #127。
+1. #127 是指向 dev 的文档 PR，计划通过独立审核后保持 Draft。按 RD01–RD08 顺序最多同时推进两张实施卡。前片在当前 head 独审通过并移出 Draft 后，等待 CI 期间可以领取后片。开发、独审、等待 CI 和返工各占一个名额；已有两张时先处理这两张。每个子 PR 正文反链 #127，写明直接依赖及合入 dev 的顺序。[User Cell 同步规则](https://github.com/Hyprial/mobe/pull/147)
 2. `codex-routine-detach` 开发、自测，固定 base/head/tree、文件差异和证据。行为变更附具名测试的红、绿结果。现状样本用基线读数和来源说明。预估超过约 50 个文件时先复核范围，按能独立合入的行为重新分片，含测试与生成物。
 3. `cc-routine-detach-review` 在独立检出审核固定提交，出具通过或退回意见。开发者逐项修改，提交变更后重新送审。实施 PR 审核通过才移出 Draft。
 4. 移出 Draft 后运行并核对 CI。当前 gate 监听 opened、synchronize、reopened，ready 本身不会触发。若该 head 的检查已提前结束，重新运行对应 gate；尚在运行则等待。修复 CI 时恢复 Draft，使用新提交重走独审与 CI，记录最后一次检查的 SHA、结果和链接。
-5. CI 通过后等待仓库授权方合并。卡片附 PR、merge SHA、独立审核结论、本地验证、CI 和未测范围。全部切片均合入 dev 或有等效落点经独审确认后，回填本文件的最终证据，再对 #127 最终提交独审、移出 Draft、跑 CI、等待合并。
+5. 同一 head 独审与 CI 均通过后，在 Kanban 登记“待合并”、完整 head 及 CI 链接，释放名额，等待 Owner 按依赖顺序合并。换 head 时旧记录失效，重新计入在制；若两个名额均已占用，优先处理返工，暂停领取后续卡。合入 dev 后记录 merge SHA 并归档。已登记待合并与已合入分开计数。
+6. 从最新 dev 开分支；依赖前片尚未合入的改动时，可从前片固定提交开分支，以前片为临时 PR base，只审增量。前片合入后将后片 base 切回 dev，核对实际差异和 CI 证据；head 变动则重新独审。全部实施片均合入 dev 或有经独审确认的等效落点后，回填本文件的最终证据，再对 #127 最终提交独审、移出 Draft、跑 CI、等待合并。
 
 ## 验证入口和交接
 
@@ -41,4 +42,4 @@ Git 保存范围、可复验的验收条件和最终合并证据。本机 Kanban
 
 计划首轮独审由 `cc-routine-detach-review` 于 2026-12-04 回报。审核 [410d960a](https://github.com/Hyprial/mobe/commit/410d960aa519770b496602da9122570397f79edf) 的结果为 CHANGES_REQUESTED，记录在 PAC `wf-bd6a7617a59b44e5b039346fd86976e2/review`。本次修订在 RD05 明确离线后的原期限、单次结算与重放，在 RD06/RD07 补入 teleport、readiness、Claude 启动及运维资料，也明确了 RD01 只读盘点和 RD03 按所有权回收的验收条件。
 
-实施卡归档时在这里补入子 PR、通过独审的提交、合并进 dev 的提交及验证链接。当前为计划评审阶段。
+第二轮独审通过 [1906b146](https://github.com/Hyprial/mobe/commit/1906b1464b6551266d7352f540d6a1963b2e7d88)，记录在 PAC `wf-439dcc2c223546b49e44a954a4ce892e/review`。RD01 已开 [#158](https://github.com/Hyprial/mobe/pull/158)，其直接前置是已通过的计划。实施卡归档时在这里补入通过独审的提交、dev 合并提交和验证链接。
