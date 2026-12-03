@@ -8873,20 +8873,12 @@
                                 "minLength": 1,
                                 "type": "string"
                               },
-                              "nativePath": {
-                                "minLength": 1,
-                                "type": "string"
-                              },
                               "status": {
                                 "enum": [
                                   "error",
                                   "warning",
                                   "ready"
                                 ]
-                              },
-                              "targetPath": {
-                                "minLength": 1,
-                                "type": "string"
                               },
                               "warning": {
                                 "minLength": 1,
@@ -8896,7 +8888,6 @@
                             "required": [
                               "harness",
                               "authMode",
-                              "targetPath",
                               "status"
                             ],
                             "type": "object"
@@ -12696,20 +12687,12 @@
                                   "minLength": 1,
                                   "type": "string"
                                 },
-                                "nativePath": {
-                                  "minLength": 1,
-                                  "type": "string"
-                                },
                                 "status": {
                                   "enum": [
                                     "error",
                                     "warning",
                                     "ready"
                                   ]
-                                },
-                                "targetPath": {
-                                  "minLength": 1,
-                                  "type": "string"
                                 },
                                 "warning": {
                                   "minLength": 1,
@@ -12719,7 +12702,6 @@
                               "required": [
                                 "harness",
                                 "authMode",
-                                "targetPath",
                                 "status"
                               ],
                               "type": "object"
@@ -19629,20 +19611,12 @@
                                 "minLength": 1,
                                 "type": "string"
                               },
-                              "nativePath": {
-                                "minLength": 1,
-                                "type": "string"
-                              },
                               "status": {
                                 "enum": [
                                   "error",
                                   "warning",
                                   "ready"
                                 ]
-                              },
-                              "targetPath": {
-                                "minLength": 1,
-                                "type": "string"
                               },
                               "warning": {
                                 "minLength": 1,
@@ -19652,7 +19626,6 @@
                             "required": [
                               "harness",
                               "authMode",
-                              "targetPath",
                               "status"
                             ],
                             "type": "object"
@@ -20688,9 +20661,9 @@
                           "actor": "worker",
                           "entryId": "entry-0001",
                           "environmentNames": [
-                            "ANTHROPIC_API_KEY"
+                            "EXAMPLE_API_KEY"
                           ],
-                          "fieldName": "ANTHROPIC_API_KEY",
+                          "fieldName": "EXAMPLE_API_KEY",
                           "grantId": "grant-0001",
                           "ownerActor": null,
                           "ownerEntityToken": null,
@@ -20887,9 +20860,9 @@
                   "actor": "worker",
                   "entryId": "entry-0001",
                   "environmentNames": [
-                    "ANTHROPIC_API_KEY"
+                    "EXAMPLE_API_KEY"
                   ],
-                  "fieldName": "ANTHROPIC_API_KEY",
+                  "fieldName": "EXAMPLE_API_KEY",
                   "grantId": "grant-0001",
                   "ownerActor": null,
                   "ownerEntityToken": null,
@@ -25518,11 +25491,15 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "CLAUDE_CREDENTIAL_MISSING"
+                          "const": "HARNESS_CREDENTIAL_MISSING"
                         },
                         "data": {
                           "additionalProperties": false,
                           "properties": {
+                            "harness": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
@@ -25545,38 +25522,15 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "CODEX_CREDENTIAL_MISSING"
+                          "const": "HARNESS_LAUNCH_UNTRUSTED"
                         },
                         "data": {
                           "additionalProperties": false,
                           "properties": {
-                            "lastError": {
+                            "harness": {
                               "minLength": 1,
                               "type": "string"
-                            }
-                          },
-                          "required": [],
-                          "type": "object"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "PI_P2_LAUNCH_UNTRUSTED"
-                        },
-                        "data": {
-                          "additionalProperties": false,
-                          "properties": {
+                            },
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
@@ -93741,20 +93695,12 @@
                       "minLength": 1,
                       "type": "string"
                     },
-                    "nativePath": {
-                      "minLength": 1,
-                      "type": "string"
-                    },
                     "status": {
                       "enum": [
                         "error",
                         "warning",
                         "ready"
                       ]
-                    },
-                    "targetPath": {
-                      "minLength": 1,
-                      "type": "string"
                     },
                     "warning": {
                       "minLength": 1,
@@ -93764,7 +93710,6 @@
                   "required": [
                     "harness",
                     "authMode",
-                    "targetPath",
                     "status"
                   ],
                   "type": "object"
@@ -96569,20 +96514,12 @@
                       "minLength": 1,
                       "type": "string"
                     },
-                    "nativePath": {
-                      "minLength": 1,
-                      "type": "string"
-                    },
                     "status": {
                       "enum": [
                         "error",
                         "warning",
                         "ready"
                       ]
-                    },
-                    "targetPath": {
-                      "minLength": 1,
-                      "type": "string"
                     },
                     "warning": {
                       "minLength": 1,
@@ -96592,7 +96529,6 @@
                   "required": [
                     "harness",
                     "authMode",
-                    "targetPath",
                     "status"
                   ],
                   "type": "object"
@@ -97297,20 +97233,12 @@
                       "minLength": 1,
                       "type": "string"
                     },
-                    "nativePath": {
-                      "minLength": 1,
-                      "type": "string"
-                    },
                     "status": {
                       "enum": [
                         "error",
                         "warning",
                         "ready"
                       ]
-                    },
-                    "targetPath": {
-                      "minLength": 1,
-                      "type": "string"
                     },
                     "warning": {
                       "minLength": 1,
@@ -97320,7 +97248,6 @@
                   "required": [
                     "harness",
                     "authMode",
-                    "targetPath",
                     "status"
                   ],
                   "type": "object"
@@ -98249,20 +98176,12 @@
                       "minLength": 1,
                       "type": "string"
                     },
-                    "nativePath": {
-                      "minLength": 1,
-                      "type": "string"
-                    },
                     "status": {
                       "enum": [
                         "error",
                         "warning",
                         "ready"
                       ]
-                    },
-                    "targetPath": {
-                      "minLength": 1,
-                      "type": "string"
                     },
                     "warning": {
                       "minLength": 1,
@@ -98272,7 +98191,6 @@
                   "required": [
                     "harness",
                     "authMode",
-                    "targetPath",
                     "status"
                   ],
                   "type": "object"
@@ -99523,20 +99441,12 @@
                         "minLength": 1,
                         "type": "string"
                       },
-                      "nativePath": {
-                        "minLength": 1,
-                        "type": "string"
-                      },
                       "status": {
                         "enum": [
                           "error",
                           "warning",
                           "ready"
                         ]
-                      },
-                      "targetPath": {
-                        "minLength": 1,
-                        "type": "string"
                       },
                       "warning": {
                         "minLength": 1,
@@ -99546,7 +99456,6 @@
                     "required": [
                       "harness",
                       "authMode",
-                      "targetPath",
                       "status"
                     ],
                     "type": "object"
@@ -104179,20 +104088,12 @@
                       "minLength": 1,
                       "type": "string"
                     },
-                    "nativePath": {
-                      "minLength": 1,
-                      "type": "string"
-                    },
                     "status": {
                       "enum": [
                         "error",
                         "warning",
                         "ready"
                       ]
-                    },
-                    "targetPath": {
-                      "minLength": 1,
-                      "type": "string"
                     },
                     "warning": {
                       "minLength": 1,
@@ -104202,7 +104103,6 @@
                   "required": [
                     "harness",
                     "authMode",
-                    "targetPath",
                     "status"
                   ],
                   "type": "object"
@@ -105107,9 +105007,9 @@
                 "actor": "worker",
                 "entryId": "entry-0001",
                 "environmentNames": [
-                  "ANTHROPIC_API_KEY"
+                  "EXAMPLE_API_KEY"
                 ],
-                "fieldName": "ANTHROPIC_API_KEY",
+                "fieldName": "EXAMPLE_API_KEY",
                 "grantId": "grant-0001",
                 "ownerActor": null,
                 "ownerEntityToken": null,
@@ -107672,10 +107572,14 @@
           "description": "The harness io port's launch-cwd validation refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
         },
         {
-          "code": "CLAUDE_CREDENTIAL_MISSING",
+          "code": "HARNESS_CREDENTIAL_MISSING",
           "dataSchema": {
             "additionalProperties": false,
             "properties": {
+              "harness": {
+                "minLength": 1,
+                "type": "string"
+              },
               "lastError": {
                 "minLength": 1,
                 "type": "string"
@@ -107684,13 +107588,17 @@
             "required": [],
             "type": "object"
           },
-          "description": "The claude credential preflight refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "The harness credential preflight (claude, codex) refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
         },
         {
-          "code": "CODEX_CREDENTIAL_MISSING",
+          "code": "HARNESS_LAUNCH_UNTRUSTED",
           "dataSchema": {
             "additionalProperties": false,
             "properties": {
+              "harness": {
+                "minLength": 1,
+                "type": "string"
+              },
               "lastError": {
                 "minLength": 1,
                 "type": "string"
@@ -107699,22 +107607,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "The codex credential preflight refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
-        },
-        {
-          "code": "PI_P2_LAUNCH_UNTRUSTED",
-          "dataSchema": {
-            "additionalProperties": false,
-            "properties": {
-              "lastError": {
-                "minLength": 1,
-                "type": "string"
-              }
-            },
-            "required": [],
-            "type": "object"
-          },
-          "description": "The pi p2 project-trust resolution refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
+          "description": "The pi project-trust resolution refused the forward launch; the start did not take effect and is never retried; data may name the harness's published refusal."
         },
         {
           "code": "AGENT_SECRET_RESOLUTION_FAILED",

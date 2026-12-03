@@ -120,7 +120,7 @@ def test_pac_default_missing_and_resident_native():
         assert node.ipc("agent.secret.list", {"actor": actor})["grants"] == grants
         missing = graph("no-default")
         failed = wait_for(lambda: (result if (result := inspect(missing))["node"]["state"] == "failed" else None))
-        assert "CLAUDE_CREDENTIAL_MISSING" in failed["node"]["reasonRef"]
+        assert "HARNESS_CREDENTIAL_MISSING" in failed["node"]["reasonRef"]
         assert "PROVIDER_AUTHENTICATION_FAILED" not in failed["node"]["reasonRef"]
         node.ipc("agent.create", {"name": "native-owner"})
         node.ipc("agent.provider.login", {"actor": "native-owner", "provider": "claude",

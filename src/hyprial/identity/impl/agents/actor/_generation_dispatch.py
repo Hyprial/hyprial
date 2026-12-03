@@ -1,3 +1,15 @@
+"""Command dispatch of one agent actor generation, and its agent-home effects.
+
+``_GenerationDispatchMixin`` is mixed into ``_AgentGeneration``: it takes each
+submitted command, routes it by kind, schedules the agent-home effects a
+launch needs, and turns their completions back into the caller's answer.
+
+Decision (A8, 2026-12-03; owner approved): a credential-preflight failure that
+an agent-home effect reports keeps its code and data when it is turned back
+into the caller's error, and that code is now the neutral
+``HARNESS_CREDENTIAL_MISSING`` (formerly ``CODEX_CREDENTIAL_MISSING``).
+"""
+
 from __future__ import annotations
 
 from hyprial.identity.impl.agents.actor.ports import AcquireAgentRuntimeLaunchCommand
@@ -732,7 +744,7 @@ class _GenerationDispatchMixin:
                             code=event.error_code,
                             data=event.error_data,
                         )
-                        if event.error_code == ipc_errors.CODEX_CREDENTIAL_MISSING
+                        if event.error_code == ipc_errors.HARNESS_CREDENTIAL_MISSING
                         else AgentHomeAccessError(event.error_detail or event.error_code)
                     )
                     complete(event.correlation_id, None, error)
