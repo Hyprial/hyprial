@@ -315,11 +315,11 @@ let signature = "", lastRead = "";
 function paint(board) {
   if (board.project !== "user-cell" || board.source !== "kanban" || !Array.isArray(board.cards)) throw Error("Invalid board");
   const github = board.github || {}, byId=new Map(board.cards.map(c=>[c.id,c]));
-  lastRead = date(new Date());
-  root("live").classList.remove("down");
+  lastRead = date(board.kanbanReadAt || new Date());
+  root("live").classList.toggle("down", Boolean(board.kanbanStale));
   root("stamp").textContent = "本机 Kanban · " + board.cards.length + " 张卡" + (board.updated ? " · 最近改卡 " + date(board.updated) : "");
   root("github-stamp").textContent = (github.updated ? "GitHub 核验 " + date(github.updated) : "GitHub 证据读取中") + " · 页面每 15 秒刷新";
-  root("error").textContent = github.error || "";
+  root("error").textContent = [board.kanbanStale && ("Kanban 暂不可用，当前显示 " + lastRead + " 读取的卡片。"), github.error].filter(Boolean).join(" ");
   const nextSignature=JSON.stringify([board.cards,github]);
   if (signature===nextSignature) return;
   const open = new Set([...document.querySelectorAll("details[open]")].map(el=>el.dataset.key));
