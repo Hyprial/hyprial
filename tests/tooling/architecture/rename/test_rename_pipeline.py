@@ -490,3 +490,78 @@ def test_the_allowlist_is_an_excluded_path_and_is_never_listed_as_exempt(
     assert paths.ALLOWLIST not in listed["files"]
     assert paths.ALLOWLIST not in listed["spans"]
     assert listed["spans"] == FORGEJO_HISTORY
+
+
+MOVED_OUT = {
+    "src/hyprial/a.py": 'X = "HYPRIAL_TRACK"\n',
+    "src/hyprial/deep/b.py": 'Y = "HYPRIAL_HOME"\n',
+    "docs/x.md": "run `hyprial agent list`\n",
+}
+
+
+def test_apply_removes_the_old_directories_that_its_moves_emptied(
+    tmp_path: Path,
+) -> None:
+    """Decision (2026-12-03): a moved directory does not stay behind as a shell.
+
+    ``git mv`` moves the files and leaves the directory. On an in-flight branch
+    that runs the rename in place, ``src/hyprial`` stayed on disk with nothing
+    in it: untracked, so no commit shows it, and in the way of import
+    discovery, packaging and editors. The tool removes a directory only when
+    the moves made it empty and it is empty now, walking up from the moved
+    path and never past the repository root.
+    """
+
+    root = _tree(tmp_path / "tree", MOVED_OUT)
+    _accepted(root, tmp_path)
+    assert (root / "src" / "hyprial" / "deep").is_dir()
+
+    code, output = _apply(root, tmp_path)
+
+    assert code == 0, output
+    assert (root / "src" / "mobe" / "a.py").is_file()
+    assert (root / "src" / "mobe" / "deep" / "b.py").is_file()
+    assert not (root / "src" / "hyprial").exists()
+    assert (root / "src").is_dir()
+
+
+def test_apply_leaves_an_old_directory_that_still_holds_something(
+    tmp_path: Path,
+) -> None:
+    """An untracked file is never removed, so its directory stays.
+
+    The shell that is left behind is then not empty and it is not the tool's
+    to empty: the user sees it and decides.
+    """
+
+    root = _tree(tmp_path / "tree", MOVED_OUT)
+    _accepted(root, tmp_path)
+    untracked = root / "src" / "hyprial" / "__pycache__" / "a.cpython-312.pyc"
+    untracked.parent.mkdir(parents=True)
+    untracked.write_bytes(b"\x00untracked")
+    tracked_kept = root / "src" / "hyprial" / "kept.txt"
+    tracked_kept.write_text("excluded by nothing, but not moved\n", encoding="utf-8")
+    subprocess.run(("git", "add", str(tracked_kept)), cwd=root, check=True, capture_output=True)
+
+    code, output = _apply(root, tmp_path)
+
+    assert code == 0, output
+    assert untracked.read_bytes() == b"\x00untracked"
+    assert (root / "src" / "hyprial").is_dir()
+
+
+def test_a_directory_emptied_by_the_moves_is_removed_up_to_the_root_only(
+    tmp_path: Path,
+) -> None:
+    """The walk stops at the repository root: the parent of the root is not ours."""
+
+    root = _tree(tmp_path / "tree", {"hyprial/a.py": 'X = "HYPRIAL_TRACK"\n'})
+    _accepted(root, tmp_path)
+    outside = tmp_path / "hyprial"
+
+    code, output = _apply(root, tmp_path)
+
+    assert code == 0, output
+    assert not (root / "hyprial").exists()
+    assert root.is_dir()
+    assert not outside.exists()

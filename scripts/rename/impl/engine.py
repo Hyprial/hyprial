@@ -29,6 +29,15 @@ Decision record (owner Allen, 2026-12-03, docs/design/product-rename-mobe-2026-1
   the moves that went by the old path would count neither the two deployed
   lines it keeps nor the runtime issuer it switches, and the count gate
   would then compare a number that does not describe the rename.
+- A directory the moves emptied is removed, and nothing else is. ``git mv``
+  moves files and leaves the directory, so on a branch that runs the rename in
+  place ``src/hyprial`` stayed on disk with nothing in it (measured
+  2026-12-03 on a copy of the unrenamed tree): untracked, so no commit showed
+  it, and in the way of import discovery, packaging and editors. After the
+  moves, the parent of each moved path is walked upwards and a directory is
+  removed only when it is inside the root and empty at that moment. One
+  untracked file (a ``__pycache__``, a local build) keeps its directory: the
+  tool never removes what it did not put there, and the user sees it.
 """
 
 from __future__ import annotations
@@ -267,6 +276,31 @@ def collisions(root: Path, moves: list[tuple[str, str]]) -> list[tuple[str, str]
     return clashes
 
 
+def _remove_emptied(root: Path, relatives: list[str]) -> list[str]:
+    """Remove the directories the moves emptied, walking up and never past ``root``.
+
+    A directory goes only when it is inside ``root`` and ``rmdir`` finds it
+    empty; anything else (not empty, already gone, a file) is left as it is.
+    Returns what was removed, deepest first.
+    """
+
+    root = root.resolve()
+    removed: list[str] = []
+    parents: set[Path] = set()
+    for relative in relatives:
+        parent = (root / relative).parent
+        while parent != root and root in parent.parents:
+            parents.add(parent)
+            parent = parent.parent
+    for directory in sorted(parents, key=lambda item: len(item.parts), reverse=True):
+        try:
+            directory.rmdir()
+        except OSError:
+            continue
+        removed.append(directory.relative_to(root).as_posix())
+    return removed
+
+
 def do_moves(root: Path, moves: list[tuple[str, str]]) -> int:
     done = 0
     for old, new in moves:
@@ -276,6 +310,7 @@ def do_moves(root: Path, moves: list[tuple[str, str]]) -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         _git(root, "mv", old, new)
         done += 1
+    _remove_emptied(root, [old for old, _ in moves])
     return done
 
 
