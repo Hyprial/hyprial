@@ -1,133 +1,188 @@
-# hyprial → mobe 改名：执行任务书（WIP）
+# hyprial → mobe 改名工具：使用说明
 
-本文件是改名 PR 的任务书，供新的 agent session 执行。依据是
-[改名设计记录](../../docs/design/product-rename-mobe-2026-12-03.md)，两者冲突时以设计记录为准。
-改名脚本完成后，本文件改写为脚本的使用说明。负责人：Allen；任务书写于 2026-12-03。
+把仓库里的产品名 `hyprial`（含更早的 `harness-bridge`）改成 `mobe`，并防止旧名回流。
+决定与依据见[改名设计记录](../../docs/design/product-rename-mobe-2026-12-03.md)；
+两者冲突时以设计记录为准。本文件原名是一份执行任务书，改名完成后改写为使用说明（任务书自身的要求）。
 
-## 给执行 agent 的 prompt
+本目录在改名中排除自身：工具、清单与本文保留原名和旧名，否则下一次运行就无从对照。
 
-> 你在 `Hyprial/mobe` 仓库执行产品改名 hyprial → mobe。这是一次破坏性迁移，一次完成。
-> 开工前通读以下文件：
-> - `AGENTS.md`
-> - `GLOSSARY.md`
-> - `docs/design/product-rename-mobe-2026-12-03.md`：决定 R1–R9、对照表、方法与验证清单。
-> - 本任务书全文。
->
-> **分支**
-> - 在 `refactor/rename-mobe` 上工作，它对应 Draft PR。负责人授权推送到这个分支。
-> - 先合并最新 `dev`。不要 force push，不要 rebase 已推送的提交。
-> - 保持 Draft，由负责人决定何时转为 ready。
->
-> **交付物**
-> 1. `scripts/rename/` 下一个可重复运行的改名脚本和一份机器可读的改名清单。清单包含：
->    规则、每条规则的预期匹配数、排除路径、保护模式、人工判定结果。
->    要求：
->    - 脚本幂等：对已改名的树再跑一次，不产生任何改动。
->    - 某条规则的实际匹配数与预期不符就停止。
->    - 改名后的标识撞名就停止，交人工定名。需要检查常量、环境变量、错误码和文件名，
->      重点是 `HYPRIAL_*` 与 `HARNESS_BRIDGE_*` 都会变成 `MOBE_*`。
-> 2. 在本分支上实际运行脚本得到的改名提交。脚本与运行结果分两个提交，便于审阅和在途分支复用。
-> 3. 防回流 CI 门禁。白名单以外出现 `hyprial`、`harness-bridge` 或 `harness_bridge` 即失败；
->    白名单只减不增，并与基线分支比较。
->    以 `tests/tooling/architecture/rename/` 中上一次改名（h2b → hyprial）的契约测试为蓝本，
->    把它们演进为 hyprial → mobe，不要另起一套。
-> 4. CHANGELOG 的 Unreleased 段写破坏性变更说明：先卸载旧版本，再全新安装；
->    旧的 `~/.hyprial` 和旧服务不读、不迁移、不清理。
-> 5. 残留报告：每一处剩余的旧名都写明所在位置和理由。
->
-> **执行顺序**（设计记录 5.1）
-> 1. 移动路径：`src/hyprial`、`crates/hyprial-*`、`sidecar/hyprial-tailcat`（含 `cmd/hyprial-tailcat*`），
->    以及文件名中带 `hyprial` 的其他文件。
->    例如 `.agents/skills/hyprial-*`、`contract/e2e/_hyprial_resolution.py`、`scripts/verify/check_hyprial_merge_residuals.py`、
->    `scripts/build/docker/Dockerfile.hyprial-worker`、测试文件名、`docs/design/hyprial-login-design.md`。
->    改了文件名，就同步更新所有指向它的链接。
-> 2. Python import：用 `scripts/refactor` 已钉住的 LibCST 1.9.0 做前缀改名（`libcst.tool codemod rename.RenameCommand`）。
->    并行参数要写成 `-j8`，不能写成 `-j 8`。需要一个 `.libcst.codemod.yaml`，用完不要提交。
->    改名设计 3.1 节实测过：import 用 AST 改是可靠的。
-> 3. 按规则替换文本。顺序固定，更具体的规则先执行：
->    `HyprialOS` / `Hyprial OS` / `hyprialos` → `mobe`；
->    `HARNESS_BRIDGE` → `MOBE`；
->    `harness-bridge` / `harness_bridge` / `Harness Bridge` → `mobe`；
->    `HYPRIAL` → `MOBE`；
->    `Hyprial` 后面紧跟大写字母、数字、`_` 或 `-` 时 → `Mobe`；
->    其余独立的 `Hyprial` 进入人工判定清单（指产品就改为 `mobe`，指公司就保留）；
->    `hyprial` → `mobe`。
->    对照表中的特定条目以设计记录第 4 节为准，例如：
->    - launchd 标签：`com.hyprial.hyprial.daemon` → `com.hyprial.mobe.daemon`
->    - HTTP 头：`X-Hyprial-*` → `X-Mobe-*`
->    - MCP 工具前缀：`mcp__harness-bridge__` → `mcp__mobe__`
->    - Go 模块路径：`github.com/Hyprial/mobe/sidecar/mobe-tailcat`（R9）
-> 4. 锁文件只用工具重新生成，不手工编辑：`uv lock`、`cargo generate-lockfile` 或 `cargo update -w`、`npm install --package-lock-only`、`go mod tidy`。
-> 5. 生成残留报告，运行验证。
->
-> **保护模式**：以下匹配一律不改。脚本先把它们遮住，替换完再还原。
-> - 公司域名：`([a-z0-9-]+\.)*hyprial\.(com|ai)`，包括邮箱和 `users.noreply.code.hyprial.com`。
-> - 反向域名前缀 `com.hyprial.`，只保护公司段。
-> - GitHub 组织 `Hyprial/`。
-> - Forgejo 历史引用：`HyprialOS/<repo>`，以及指向 `code.hyprial.com/...`、`git.internal.hyprial.com/...` 的链接。
->   例外：作为运行时标识的 Go 模块路径要改，见 R9。
-> - `Hyprial Tech`、`Hyprial（拟像未来）`、`拟像未来（上海）人工智能科技有限公司`。
-> - 外部仓库名 `harness-bridge-py`、`harness-bridge-ts`，以及以它们开头的名字。
->
-> **排除路径**（R6，原字节不动）：
-> - `gui/evidence/`、`scripts/archived/`
-> - `scripts/refactor/` 中带 `source_sha256` 或 SHA 钉住的快照，例如 `module-map.original.json`、`preview/`。
->   先逐个确认文件属于快照再排除。
-> - CHANGELOG 中已发布版本的段落
-> - `docs/design/product-rename-mobe-2026-12-03.md`、`docs/design/mobe-logo/`、`docs/assets/brand/hyprial-lockup-*.png`
-> - 本任务书
->
-> **必须停下来问负责人，不要自行决定**：
-> - 远端服务会校验或参与签名的字符串，改了可能使旧服务端拒绝。
->   先列清单，附文件、行号和用途，等待确认。可疑例子：
->   - `identity/impl/user_key/binding.py` 的 `"hyprial-user-key"`
->   - `identity/impl/device/client/http.py` 的 `"hyprial-mtls-"`
->   - 发往 `auth.hyprial.com`、`agents.hyprial.com`、`model.hyprial.ai`、`derpmap.hyprial.ai` 的 client_id、scope、audience、头部
->   - QQ 等平台适配器的 `User-Agent`
->   - Lark 应用配置
-> - `edge/hyprial-dl`：Cloudflare worker 名 `hyprial-dl` 和 R2 bucket `hyprial-releases` 是已部署的基础设施，建议保留。
->   worker 和安装脚本中的 wheel 文件名模式、`HYPRIAL_TRACK` 等改动不会自动部署，但下一次部署就会生效。
->   在 PR 里写明：部署必须等第一个 `mobe` wheel 发布之后。
-> - GUI 品牌资源：`gui/src/assets/brand/hyprial-mark*.svg`、`hyprial-lock-full.png`、`themes/hyprial-v5.css`。
->   只改文件名和标识符，不重画图像。在 PR 中列出仍显示旧品牌的图像，留作后续。
-> - 任何撞名，以及任何超出设计记录第 4 节对照表的新类别。
->
-> **验证**（设计记录第 8 节，逐项报告 PASS / FAIL / BLOCKED / NOT_RUN；skip 不是结论）：
-> - 改名前先在 `dev` 上记录失败基线，改名后对比失败集合，说明每一个新增失败。
->   全量 `uv run --with libcst==1.9.0 pytest tests/` 很慢：在后台运行，或按目录分片运行，不要被 600 秒的超时截断。
-> - `uv run ruff check .`
-> - 结构门：`check_structural_limits.py`、`check_module_boundaries.py`、`check_gui_request_paths.mjs`、`check_gui_mock_source.mjs`，以及新的防回流门。
-> - `./contract/run-all.sh --isolated-only`
-> - GUI：`npm --prefix gui` 的类型检查、单元测试、构建；能跑浏览器测试就跑。
-> - Rust：`cargo build`、`cargo test`，以及编译 native 扩展。
->   Go：sidecar 的构建与测试。上一个 session 的容器里没有 Go；装不上就报 BLOCKED，不要伪造。
-> - 构建 wheel，在隔离 home 中全新安装，然后运行 `mobe init`、`mobe doctor`，启动 daemon，运行 `mobe agent list`。
-> - 残留报告为空（白名单以外）。
-> - 能做到的话，让一个 harness 挂载 `mobe` MCP server，调用 `mcp__mobe__` 工具。
->
-> **红线**：
-> - 所有测试使用隔离的 home、socket、端口和缓存。
-> - 绝不读取、改写或清理任何现有的 `~/.hyprial`、生产 daemon、Lark App、凭据或用户级配置。
-> - 不新增行内注释，决策写进文件头决策块。
-> - PR 正文首行写 `Submitted-by: agent:claude-code`，并写 `Skill-Impact`（`.agents/skills` 会改名）
->   和 `Contract-Impact`（线路标识全部改名，是破坏性变更）。
->
-> **协调**：
-> - 改名要在模块结构迁移（`docs/design/module-structure-target-2026-12-03.md`）第 1 步之前合入。
->   开工时检查 `dev` 上该迁移的进度。如果它已经开始，先停下来报告。
-> - 合入前请负责人短暂冻结其他合并，再从最新的 `dev` 重新运行脚本，生成最终提交。
->
-> **完成后的人工修订**（规则覆盖不到）：
-> - `GLOSSARY.md` 的 mobe 与 Hyprial 两行：规则替换后，“改名不涉及 CLI 与 Python 包 …”和
->   “命令、包名与仓库名中的 `hyprial` 是技术标识”会变成错话。改写为：命令、包、仓库都已是 `mobe`，
->   `hyprial` 只出现在公司标识中。
-> - `README.md` 第 33 行 “The command-line tool, the Python package and this repository are named `hyprial`.”
->   与 `docs/i18n/README.zh-CN.md` 第 34 行“命令行工具、Python 包和本仓库名为 `hyprial`。”：改名后已是同义反复，删除即可。
-> - `docs/guides/release-rules.md` 与 `wheel-distribution.md` 中的安装示例，按改名后的实际命令核对一遍。
+## 它做什么
 
-## 已知背景
+`scripts/rename/rename.py` 只读写它所在的 git 工作树，不联网、不安装、不起服务。`apply` 按固定顺序执行：
 
-- GitHub 仓库已改名为 `Hyprial/mobe`（2026-12-03）。Forgejo `HyprialOS/hyprial` 已归档，不在其上运行（R9）。
-- PyPI 项目 `mobe` 由 `.github/workflows/pypi-publish.yml` 经 OIDC 发布。占位包 `mobe 0.0.0` 见
-  `packaging/pypi-placeholder/`。改名不改这两处。
-- Q3（破坏性版本的版本号）尚未决定。改名 PR 不改 `VERSION`。
+1. **移动路径**：目录与文件名里的旧名换成新名（`src/hyprial` → `src/mobe` 等，清单的 `directory_moves`）。
+2. **Python import**：用 `scripts/refactor` 已钉住的 LibCST 1.9.0 做前缀改名。
+3. **按规则替换文本**：顺序固定，更具体的规则先执行。公司标识（域名、反向域名前缀、GitHub 组织、
+   Forgejo 历史引用等）先遮住，替换完再还原。
+4. **残留报告**：每一处不在保护范围内、也不在排除路径里的旧名，写明文件、行、列与上下文。
+
+锁文件不由本工具改写：`apply` 之后用各自的工具重新生成（`uv lock`、`cargo generate-lockfile`、
+`npm install --package-lock-only`、`go mod tidy`）。
+
+## 前提
+
+- PATH 上有 `uv`。工具自己用 `uv run --no-project --python 3.12 --with libcst==1.9.0` 调 LibCST，
+  不需要预先安装任何东西，也不改动项目的依赖与锁。
+- 在仓库根目录运行，或用 `--root <仓库路径>`。`--manifest`、`--report`、`--allowlist` 的相对路径
+  按当前目录解析，建议写绝对路径。
+
+## 命令
+
+| 命令 | 作用 | 是否写文件 |
+|---|---|---|
+| `plan` | 量当前树，把每条规则的实际匹配数与清单比较，报告撞名 | 否 |
+| `apply` | 计数与清单一致、无撞名后执行改名 | 是（工作树 + 残留报告） |
+| `check` | 证明已改名的树没有待移动、待改写与残留 | 只写残留报告 |
+| `allowlist` | 生成防回流门的白名单 | 只写白名单文件 |
+
+```sh
+uv run --no-project --python 3.12 python scripts/rename/rename.py <命令>
+```
+
+常用选项：
+
+- `--manifest <路径>`：清单文件，默认 `scripts/rename/rename_manifest.json`。
+  **不想改动已提交清单的分支必须把它指到别处。**
+- `--accept-counts`（只对 `plan`）：不比较计数，而是把当前树的计数写成新的预期；
+  记录量的是哪棵树（`measured_on`）。树里有撞名时拒绝。
+- `--report <路径>`：残留报告，默认 `rename-report.json`（在工作目录下，不要提交）。
+- `--verbose`（只对 `check`）：逐条打印残留。
+- `--allowlist <路径>`（只对 `allowlist`）：白名单的输出位置，默认 `scripts/verify/mobe_rename_allowlist.json`。
+
+## 在途分支怎么跑
+
+一个在改名之前切出、还没改名的分支，先在自己身上跑一遍改名，再合并 `dev`。
+两侧对同一个旧标识做了相同的改名，产品代码由 git 自动合并。
+
+**顺序：取工具 → plan → 在私有清单上重测 → apply → check → 提交 → 合并 dev → 冲突取 dev 侧 → 再查一次。**
+
+```sh
+DEV=origin/dev   # 已含改名的 dev；先 git fetch origin dev
+
+# 1. 取工具，只取 scripts/rename/。改名之前切出的分支里没有它。
+#    不要合并整个 dev 来拿工具：那会带着几千个“一边旧名、一边新名”的冲突。
+git restore --source="$DEV" -- scripts/rename/
+
+# 2. 用已提交的清单量一遍。在途分支多出的旧名会让计数不符，
+#    这一步预期以退出码 1 结束并列出 MISMATCH。它不改任何文件。
+uv run --no-project --python 3.12 python scripts/rename/rename.py plan
+
+# 3. 在一份私有清单上重测。不要改仓库里的 scripts/rename/rename_manifest.json：
+#    它记录的是 dev 被改名时的计数，别人还要用它。
+#    路径放在仓库之外。不要放进 .git/：worktree 里 .git 是文件，不是目录。
+MANIFEST="$(mktemp -d)/rename-inflight-manifest.json"
+uv run --no-project --python 3.12 python scripts/rename/rename.py plan \
+  --accept-counts --manifest "$MANIFEST"
+
+# 4. 用私有清单执行改名，然后确认终态。
+uv run --no-project --python 3.12 python scripts/rename/rename.py apply --manifest "$MANIFEST"
+uv run --no-project --python 3.12 python scripts/rename/rename.py check
+#    check 应输出 "pending moves 0, pending rewrites 0, residues 0"，退出码 0。
+
+# 5. 提交改名结果。与你的功能改动分开提交，便于审阅。
+#    scripts/rename/ 下的文件原样来自 dev，不要改。
+
+# 6. 合并 dev。冲突先看一眼清单，属于下面「冲突取 dev 侧」列出的那些就取 dev 侧。
+git merge "$DEV"
+git diff --name-only --diff-filter=U            # 冲突清单
+git diff --name-only --diff-filter=U | xargs -r git checkout --theirs --
+git diff --name-only --diff-filter=U | xargs -r git add --
+git commit                                      # 有冲突时在这里完成合并提交；没有冲突时 merge 已自行提交，这一步无事可做
+
+# 7. 合并之后不要重跑 apply：树已是终态，计数比较没有意义。用这两条查残留。
+uv run --no-project --python 3.12 python scripts/rename/rename.py check
+uv run --no-project --python 3.12 python scripts/verify/check_mobe_merge_residuals.py
+```
+
+**冲突取 dev 侧。** 实测（2026-12-03）：在 `0ca475467e` 的副本上加一个带旧名的功能，按上面走完再合并
+`a2609d2e52`，51 个文件自动合并，13 个冲突——`CHANGELOG.md`、`GLOSSARY.md`、`README.md`、
+`docs/i18n/README.zh-CN.md`、`contract/daemon-request/openapi.json`、重录的 golden、
+以及残留门和它的测试。它们都是 dev 在改名**之后**做的手修与重录，在途分支上只有机械改名，
+所以取 dev 侧就是保留手修。13 个文件全部取 dev 侧后：`check` 残留 0，残留门通过，在途功能完好。
+
+这次演练的在途分支只**新增**了文件，没有修改既有的产品文件。真实分支改过的既有文件，
+两侧都只是被机械改名时 git 自动合并；dev 后来又改了同一处时才是真冲突，
+那与改名无关，照常判断哪一侧对，不要一律取 dev 侧。
+
+实测记录（同一次演练）：
+
+| 步骤 | 结果 |
+|---|---|
+| 取工具后 `plan`（已提交清单） | 退出码 1：`MISMATCH env_upper: expected 5495, actual 5497`、`MISMATCH identifier_lower: expected 48527, actual 48529` |
+| `plan --accept-counts --manifest <私有>` | 退出码 0，已提交清单未被触碰 |
+| `apply --manifest <私有>` | 退出码 0：moved 2022 files，LibCST transformed 5762 of 5762，rewrote 3252 files，residues 0 |
+| `check` | 退出码 0 |
+| 再跑一次 `apply` | 退出码 0：`nothing to rename … already carries the new name` |
+| 合并改名后的 dev，冲突取 dev 侧 | 13 个冲突文件，全部取 dev 侧后 `check` 残留 0、残留门通过 |
+
+注意：
+
+- **空目录。** 被移走的旧目录若被移动清空，工具会删掉它。里面还有文件（未跟踪的 `__pycache__`、
+  本地构建产物）时不动：工具不删它没放进去的东西。`apply` 之后 `ls src` 看一眼，旧目录还在就说明
+  里面有未跟踪的文件，由你决定。
+- 清单里“工具的描述”（规则、保护模式、排除路径、移动）必须等于当前代码导出的描述，
+  否则 `apply` 以退出码 5 拒绝、`plan` 报 `STALE <段落>`。改了 `scripts/rename/impl/` 里任何影响描述的东西，
+  就要在**未改名**的树上重新 `plan --accept-counts` 并提交新清单。
+- **白名单不要手改。** 在途分支带进来的旧名（新文件、新标识）要么改成新名，要么进已知问题；
+  `allowlist` 只在改名已完整、树里没有保护范围之外的旧名时才肯生成。合并 dev 之后，白名单
+  （`scripts/verify/mobe_rename_allowlist.json`）以 dev 的为准：在途分支没有带来新的受保护旧名时，
+  不需要重新生成，残留门会拦下手改。
+
+## 清单：`rename_manifest.json`
+
+机器可读，由 `plan --accept-counts` 生成，不要手工编辑。内容：
+
+- `rules`、`pre_rules`：规则表与前置规则（Go 模块路径、OIDC issuer）。
+- `expected_counts`：每条规则在**被改名的那棵树**上（移动与 LibCST 之前）的匹配数。
+  `apply` 只在计数完全相等时才动手。
+- `directory_moves`、`excluded_paths`、`protected_patterns`：移动、排除路径、保护模式。
+- `identifier_check`：撞名检查的范围与不报告的名字（`mobe`、`Mobe`、`MOBE` 是所有拼写的落点）。
+- `judgements`：每项人工判定——依据的原话、判成什么、它的保护在被测树上留下了多少处旧名。
+
+改名的两步是两个提交：`381cced596` 是工具与清单，`e9f0f8758e` 是在 `0ca475467e` 上运行它的结果。
+清单最后一次重测在 `0ca475467e` 上（`a2609d2e52`），那棵树就是实际被改名的树。
+
+## 防回流门
+
+`scripts/verify/check_mobe_merge_residuals.py` 在 CI 的 `static` job 里运行（`.github/workflows/gate.yml`），
+只依赖标准库，不导入本工具，也不认识任何规则。它读 `scripts/verify/mobe_rename_allowlist.json`：
+
+- `files`：整文件豁免，每条带理由（本目录、设计记录、品牌资源、只追加的证据、归档材料、SHA 钉住的快照）。
+- `spans`：按文件与拼写记录的旧名**精确个数**，以及保护它的类别。
+- `released`：`CHANGELOG.md` 已发布段落里的旧名个数，按位置保留，不改写。
+
+以下情况都会让门失败：白名单以外的旧名；某处旧名**多于**记录的个数；**少于**记录的个数
+（过时的条目会掩盖下一处）；锁文件里的旧名；白名单自己列出自己。
+
+白名单只减不增：`--base-ref <ref>` 给出基线分支时，每个条目都必须已在基线的白名单里且计数不低。
+CI 取 pull request 的 base 提交或 push 移动前的提交，按完整 SHA 取到浅克隆里再比较。
+基线没有白名单时记为 `absent(first seed)` 并通过；给了基线却取不到则失败。
+
+本地运行：
+
+```sh
+uv run --no-project --python 3.12 python scripts/verify/check_mobe_merge_residuals.py
+uv run --no-project --python 3.12 python scripts/verify/check_mobe_merge_residuals.py --base-ref origin/dev
+```
+
+退出码与摘要行里的 `residues=`、`failures=`、`base_allowlist=` 一并报告。
+
+## 退出码（`rename.py`）
+
+| 码 | 含义 | 写了什么 |
+|---|---|---|
+| 0 | 完成；或树已是终态（`apply` 报 `nothing to rename`） | 无 |
+| 1 | `plan`：计数不符、撞名或清单过期；`check`：仍有待办或残留；`allowlist`：树还没准备好 | 只写报告 |
+| 2 | `apply`：计数与清单不符 | 无 |
+| 3 | `apply`：改名后的路径与现有路径相撞 | 无 |
+| 4 | `apply`：两个标识会变成同一个新名字 | 无 |
+| 5 | `apply`：清单描述的是另一个版本的工具 | 无 |
+
+退出码 2–5 都在写第一个字节之前。
+
+## 残留报告
+
+`check` 与 `apply` 写 `rename-report.json`：`tree`（HEAD）、`moves`、`rewritten_files`、`scanned_files`、
+`rule_counts` 与 `residues`（路径、行、列、旧名、上下文）。
+改名本身的残留报告：白名单（`allowlist`）就是它——每一处保留下来的旧名都在 `spans` 或 `released` 里，
+带文件、拼写、个数与保护类别。它不提交到仓库。
