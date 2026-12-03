@@ -59,7 +59,7 @@ routine。命令行工具、Python 包和本仓库名为 `hyprial`。
 ## 🏗️ 架构
 
 <p align="center">
-  <img alt="mobe 架构：adapter 与 connector 接入每台机器上的 daemon，daemon 之间通过 Zenoh 对等网通信" src="../assets/brand/architecture.svg" width="860">
+  <img alt="mobe 概念架构：客户端经 Daemon Request 系统 API 访问领域模型（Cell、Graph、PAC、Message、Service）；领域依赖稳定的 Runtime 契约，Actor Engine 与具体实现封装在 Deep Module 内" src="../assets/brand/architecture.svg" width="860">
 </p>
 
 | 概念 | 作用 |
