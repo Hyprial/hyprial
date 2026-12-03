@@ -1,15 +1,19 @@
-"``hyprial login`` identity stage against the in-repo fake OIDC (login U2).\n\nEvery test runs the real flow over a real threaded ``http.server``\n(``tests/fixtures/network/fake_oidc.py``) with only the *clock* injected where the\nassertion is about rhythm (T4) — everything else is real HTTP on loopback.\n\n⚠️ The autouse home fixture sets ``HYPRIAL_OWNER``; step 7 of the flow treats a\nnon-empty *different* override as fatal, so every test here clears or\nmatches it explicitly (``monkeypatch.setenv``/``delenv``) — the spec's\nfixture reminder, honored per-test instead of trusted silently.\n"
+"``hyprial login`` identity stage against the in-repo fake OIDC (login U2).\n\nEvery test runs the real flow over a real threaded ``http.server``\n(``tests/fixtures/network/fake_oidc.py``) with only the *clock* injected where the\nassertion is about rhythm (T4) — everything else is real HTTP on loopback.\n\n⚠️ The autouse home fixture sets ``HYPRIAL_OWNER``; step 7 of the flow treats a\nnon-empty *different* override as fatal, so every test here clears or\nmatches it explicitly (``monkeypatch.setenv``/``delenv``) — the spec's\nfixture reminder, honored per-test instead of trusted silently.\n\nThe issuer host the T13 tripwire looks for is read from the default profile\nrather than typed here, so the tripwire follows a reviewed change of that host\nand keeps naming the host the login code must not type.\n"
 
 from __future__ import annotations
 
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'tests/fixtures'))
 
 
-from hyprial.daemon.impl.configuration.network_profile import NetworkProfile
+from hyprial.daemon.impl.configuration.network_profile import (
+    DEFAULT_PROFILE,
+    NetworkProfile,
+)
 from hyprial.shell.impl.login.flow import (
     CREDENTIAL_VERSION,
     LoginCredential,
@@ -18,7 +22,7 @@ from hyprial.shell.impl.login.flow import (
 )
 
 _SRC_ROOT = Path(__file__).resolve().parents[4] / 'src'
-_ISSUER_LITERAL = "auth.hyprial.com"
+_ISSUER_LITERAL = urlparse(DEFAULT_PROFILE.issuer).hostname
 
 
 # -- helpers -------------------------------------------------------------------

@@ -15,10 +15,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from urllib.parse import urlparse
 
 import pytest
 
 import hyprial.daemon.impl.configuration.network_profile as network_profile
+import hyprial.identity.impl.device.binding.profile as binding_profile
+import hyprial.identity.impl.device.tailnet.authority.profile as association_profile
 from hyprial.daemon.impl.configuration.identity import _settings_path
 from hyprial.daemon.impl.configuration.network_profile import (
     DEFAULT_PROFILE,
@@ -435,7 +438,26 @@ def test_write_profile_rejects_a_bad_invite_base_url(tmp_path: Path) -> None:
 
 
 _SRC_ROOT = Path(__file__).resolve().parents[3] / 'src'
-_ISSUER_LITERAL = "auth.hyprial.com"
+_SIGNUP_PAGE = "signup/app-hyprial"
+
+
+def _host(url: str) -> str:
+    """The host of ``url``, read from the constant under test rather than typed here."""
+
+    return urlparse(url).hostname or ""
+
+
+def _declaration_host(declaration: str) -> str:
+    """The host of a typed ``NAME = "https://host/..."`` declaration line."""
+
+    return _host(declaration.split('"', 2)[1])
+
+
+_ISSUER_HOST = _host(network_profile.DEFAULT_PROFILE.issuer)
+_NAMESPACE_HOSTS = (
+    _host(binding_profile.BINDING_URI_NAMESPACE),
+    _host(association_profile.NAMESPACE),
+)
 
 
 def _literal_occurrences(
@@ -456,13 +478,23 @@ def _literal_occurrences(
 
 
 def _assert_issuer_literal_owners(
-    source_root: Path, default_profile_path: Path
+    source_root: Path, default_profile_path: Path, host: str
 ) -> None:
-    occurrences = _literal_occurrences(_ISSUER_LITERAL, source_root)
+    """``host`` is named under ``source_root`` only by its reviewed owners.
+
+    The issuer host and the two namespace hosts are the same today.  They are
+    checked one at a time so a reviewed change of either does not loosen this
+    guard: a host that is only a namespace has no default-profile or signup
+    owner, and a host that is only the issuer owns no namespace declaration.
+    """
+
+    occurrences = _literal_occurrences(host, source_root)
     for relative, declaration in (
         (_BINDING_PROFILE_RELATIVE, _BINDING_DECLARATION),
         (_ASSOCIATION_PROFILE_RELATIVE, _ASSOCIATION_DECLARATION),
     ):
+        if _declaration_host(declaration) != host:
+            continue
         protocol_path = source_root / relative
         protocol_lines = occurrences.pop(protocol_path, [])
         assert len(protocol_lines) == 1, "each fixed protocol namespace must have one declaration"
@@ -476,12 +508,18 @@ def _assert_issuer_literal_owners(
         signup_lines = occurrences.pop(signup_path)
         assert len(signup_lines) == 1, "signup page has exactly one fixed declaration"
         signup_line = signup_path.read_text(encoding="utf-8").splitlines()[signup_lines[0] - 1]
-        assert signup_line.strip() == 'SIGNUP_URL = "https://auth.hyprial.com/signup/app-hyprial"', (
+        assert signup_line.strip() == f'SIGNUP_URL = "https://{host}/{_SIGNUP_PAGE}"', (
             "only the exact signup page declaration is a non-issuer URL"
         )
 
+    if host != _ISSUER_HOST:
+        assert occurrences == {}, (
+            f"{host} is a namespace host and must appear only in its declaration; found: "
+            f"{ {str(path): lines for path, lines in occurrences.items()} }"
+        )
+        return
     assert set(occurrences) == {default_profile_path}, (
-        f"{_ISSUER_LITERAL} must appear only in network_profile.py; found: "
+        f"{host} must appear only in network_profile.py; found: "
         f"{ {str(path): lines for path, lines in occurrences.items()} }"
     )
     lines = occurrences[default_profile_path]
@@ -503,9 +541,17 @@ def _assert_issuer_literal_owners(
     )
 
 
+def _assert_all_literal_owners(source_root: Path, default_profile_path: Path) -> None:
+    """The issuer host and every namespace host, each against its own owners."""
+
+    for host in dict.fromkeys((_ISSUER_HOST, *_NAMESPACE_HOSTS)):
+        _assert_issuer_literal_owners(source_root, default_profile_path, host)
+
+
 def test_t9_issuer_literal_only_in_default_profile() -> None:
     """Pin the fixed protocol namespace, then retain every default-issuer check."""
-    _assert_issuer_literal_owners(_SRC_ROOT, Path(network_profile.__file__))
+
+    _assert_all_literal_owners(_SRC_ROOT, Path(network_profile.__file__))
 
 
 _BINDING_PROFILE_RELATIVE = Path("hyprial/identity/impl/device/binding/profile.py")
@@ -522,7 +568,7 @@ def _guard_source_tree(tmp_path: Path) -> tuple[Path, Path, Path]:
     binding.parent.mkdir(parents=True)
     default.write_text(
         'DEFAULT_PROFILE = NetworkProfile(\n'
-        '    issuer="https://auth.hyprial.com",\n)\n',
+        f'    issuer="https://{_ISSUER_HOST}",\n)\n',
         encoding="utf-8",
     )
     binding.write_text(_BINDING_DECLARATION + "\n", encoding="utf-8")
@@ -534,7 +580,7 @@ def _guard_source_tree(tmp_path: Path) -> tuple[Path, Path, Path]:
 
 def test_t9_fixed_binding_namespace_has_a_separate_protocol_owner(tmp_path: Path) -> None:
     source_root, default, _ = _guard_source_tree(tmp_path)
-    _assert_issuer_literal_owners(source_root, default)
+    _assert_all_literal_owners(source_root, default)
 
 
 @pytest.mark.parametrize(
@@ -547,9 +593,9 @@ def test_t9_fixed_binding_namespace_has_a_separate_protocol_owner(tmp_path: Path
 def test_t9_rejects_unreviewed_literal_owners(tmp_path: Path, mutation: str) -> None:
     source_root, default, binding = _guard_source_tree(tmp_path)
     if mutation == "issuer_elsewhere":
-        (source_root / "other.py").write_text('issuer = "https://auth.hyprial.com"\n')
+        (source_root / "other.py").write_text(f'issuer = "https://{_ISSUER_HOST}"\n')
     elif mutation == "issuer_in_binding":
-        binding.write_text(_BINDING_DECLARATION + '\nissuer = "https://auth.hyprial.com"\n')
+        binding.write_text(_BINDING_DECLARATION + f'\nissuer = "https://{_ISSUER_HOST}"\n')
     elif mutation == "wrong_namespace":
         binding.write_text(
             'BINDING_URI_NAMESPACE = "https://authority.example.test/transport/binding/"\n'
@@ -559,13 +605,13 @@ def test_t9_rejects_unreviewed_literal_owners(tmp_path: Path, mutation: str) -> 
     elif mutation == "duplicate_namespace":
         (source_root / "other.py").write_text(_BINDING_DECLARATION + "\n")
     elif mutation == "same_line_duplicate":
-        binding.write_text(_BINDING_DECLARATION + "  # auth.hyprial.com\n")
+        binding.write_text(_BINDING_DECLARATION + f"  # {_declaration_host(_BINDING_DECLARATION)}\n")
     elif mutation == "duplicate_default":
-        default.write_text(default.read_text() + 'issuer = "https://auth.hyprial.com"\n')
+        default.write_text(default.read_text() + f'issuer = "https://{_ISSUER_HOST}"\n')
     else:
         raise AssertionError(mutation)
     with pytest.raises(AssertionError):
-        _assert_issuer_literal_owners(source_root, default)
+        _assert_all_literal_owners(source_root, default)
 
 
 def test_t9_default_profile_docstring_anchor_exists() -> None:
@@ -580,7 +626,7 @@ def test_t9_default_profile_docstring_anchor_exists() -> None:
     )
     assert "DEFAULT_PROFILE" in doc
     # The note must not *itself* re-type the literal it declares exclusive.
-    assert _ISSUER_LITERAL not in doc
+    assert _ISSUER_HOST not in doc
 
 
 _ASSOCIATION_PROFILE_RELATIVE = Path("hyprial/identity/impl/device/tailnet/authority/profile.py")
@@ -591,7 +637,7 @@ _ASSOCIATION_DECLARATION = (
 
 def test_t9_fixed_tailnet_association_namespace_has_a_protocol_owner(tmp_path: Path) -> None:
     source_root, default, _ = _guard_source_tree(tmp_path)
-    _assert_issuer_literal_owners(source_root, default)
+    _assert_all_literal_owners(source_root, default)
 
 
 @pytest.mark.parametrize("mutation", [
@@ -601,9 +647,9 @@ def test_t9_fixed_tailnet_association_namespace_has_a_protocol_owner(tmp_path: P
 def test_t9_rejects_unreviewed_tailnet_namespace_literals(tmp_path: Path, mutation: str) -> None:
     source_root, default, _ = _guard_source_tree(tmp_path)
     association = source_root / _ASSOCIATION_PROFILE_RELATIVE
-    _assert_issuer_literal_owners(source_root, default)
+    _assert_all_literal_owners(source_root, default)
     if mutation == "issuer_in_association":
-        association.write_text(_ASSOCIATION_DECLARATION + '\nissuer = "https://auth.hyprial.com"\n')
+        association.write_text(_ASSOCIATION_DECLARATION + f'\nissuer = "https://{_ISSUER_HOST}"\n')
     elif mutation == "wrong_namespace":
         association.write_text(_ASSOCIATION_DECLARATION.replace("tailnet-association/v1", "other/v2"))
     elif mutation == "wrong_symbol":
@@ -611,21 +657,21 @@ def test_t9_rejects_unreviewed_tailnet_namespace_literals(tmp_path: Path, mutati
     elif mutation == "duplicate_namespace":
         (source_root / "other.py").write_text(_ASSOCIATION_DECLARATION + "\n")
     elif mutation == "same_line_duplicate":
-        association.write_text(_ASSOCIATION_DECLARATION + "  # auth.hyprial.com\n")
+        association.write_text(_ASSOCIATION_DECLARATION + f"  # {_declaration_host(_ASSOCIATION_DECLARATION)}\n")
     elif mutation == "missing_namespace":
         association.write_text("")
     else:
         raise AssertionError(mutation)
     with pytest.raises(AssertionError):
-        _assert_issuer_literal_owners(source_root, default)
+        _assert_all_literal_owners(source_root, default)
 
 
 def test_t9_signup_page_is_a_fixed_non_issuer_url(tmp_path: Path) -> None:
     source_root, default, _ = _guard_source_tree(tmp_path)
     signup = source_root / 'hyprial/shell/impl/cli/commands/common/support.py'
     signup.parent.mkdir(parents=True)
-    signup.write_text('SIGNUP_URL = "https://auth.hyprial.com/signup/app-hyprial"\n')
-    _assert_issuer_literal_owners(source_root, default)
+    signup.write_text(f'SIGNUP_URL = "https://{_ISSUER_HOST}/{_SIGNUP_PAGE}"\n')
+    _assert_all_literal_owners(source_root, default)
 
 
 @pytest.mark.parametrize('mutation', ['issuer', 'symbol', 'path', 'duplicate'])
@@ -636,13 +682,13 @@ def test_t9_signup_exception_cannot_hide_an_issuer(tmp_path: Path, mutation: str
         relative = 'hyprial/shell/impl/cli/commands/common/other.py'
     signup = source_root / relative
     signup.parent.mkdir(parents=True)
-    declaration = 'SIGNUP_URL = "https://auth.hyprial.com/signup/app-hyprial"\n'
+    declaration = f'SIGNUP_URL = "https://{_ISSUER_HOST}/{_SIGNUP_PAGE}"\n'
     if mutation == 'issuer':
-        declaration = 'issuer="https://auth.hyprial.com"\n'
+        declaration = f'issuer="https://{_ISSUER_HOST}"\n'
     elif mutation == 'symbol':
         declaration = declaration.replace('SIGNUP_URL', 'ISSUER')
     elif mutation == 'duplicate':
         declaration *= 2
     signup.write_text(declaration)
     with pytest.raises(AssertionError):
-        _assert_issuer_literal_owners(source_root, default)
+        _assert_all_literal_owners(source_root, default)
