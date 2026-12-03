@@ -56,6 +56,7 @@ Frontend work: [frontend components](guides/frontend-components.md),
 
 ## Reference — how the system is today
 
+- [L1–L6 architecture reference and User Cell design](reference/architecture-2026-12-03/README.md) — six layer maps, source evidence, offline editions and original review archives.
 - [Known problems](reference/known-problems.md) — read before you fix a bug.
 - [dev red baseline 2026-11-15](reference/dev-red-baseline-2026-11-15.md) — work list of everything red on `dev` (CI, local, GUI browser scripts) with owners and fix order.
 - Architecture boundaries: [P1 transport/inbox](reference/p1-transport-inbox.md),
