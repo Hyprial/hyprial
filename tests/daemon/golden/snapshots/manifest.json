@@ -18,7 +18,7 @@
   "control/sessions.json": "72da0bfff078a9ef08d1af99cda22ee4beb3b2c384d66ac9a43353a4c767a2e7",
   "control/workflows-live.json": "5c7a60304479252b06728017ef81cc5395f3ba9844997bc458a75557b1c84c69",
   "control/workflows.json": "387ff365e1b21b5b19707b958cca34e9809f70cbdce4822194081f86a644964c",
-  "convergence/top-inspect.json": "1c085ed0407925215dc41c4192ca06840dce8fbc567dd793d8603eaefd68f276",
+  "convergence/top-inspect.json": "093c77d2481ffd54b61039f6afb7889636b2c55e97e27785f7136b3a683e8b48",
   "convergence/workflow-node-context.json": "8e08b9e858528b3f5f35778a5ee55024269f76797f9977e57d5801d598137559",
   "message/agent-roundtrip-enforced.json": "b86326d63bdd519355ef4e1fe97b1caec9d05852d506801e61a89d116b6afd43",
   "message/agent-roundtrip.json": "2f2b1a1bd04bd4417de219fdb90da39ab9fba920cac8c37dc1a7689fe8b752fa",
