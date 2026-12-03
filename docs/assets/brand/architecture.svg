@@ -1,91 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
-  <title id="title">mobe conceptual architecture</title>
-  <desc id="desc">Clients access the daemon through the system API. The domain model contains Cells, PAC, Messages and domain graphs. Domain modules depend on published Runtime interfaces. Runtime hides execution engines, harness integrations, model provider adapters and infrastructure behind deep module boundaries. External providers and transport are accessed only through adapters.</desc>
-  <defs>
-    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#47678e"/></marker>
-    <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#28765f"/></marker>
-    <style>
-      .t{font-family:Inter,"Noto Sans SC",-apple-system,"Segoe UI",sans-serif;fill:#18283d}
-      .k{font-size:12px;font-weight:750;letter-spacing:1.8px;fill:#63758d}
-      .h{font-size:21px;font-weight:750}
-      .s{font-size:14px;fill:#53677f}
-      .p{font-size:15px;font-weight:650}
-      .sm{font-size:12px;fill:#60738a}
-      .box{stroke-width:1.5}
-      .line{fill:none;stroke:#47678e;stroke-width:2;marker-end:url(#arrow)}
-      .contract{fill:none;stroke:#28765f;stroke-width:2.4;marker-end:url(#arrow-green)}
-    </style>
-  </defs>
-  <rect width="1200" height="720" rx="28" fill="#f4f6f9"/>
-  <text class="t k" x="48" y="42">MOBe / CONCEPTUAL ARCHITECTURE</text>
-  <text class="t h" x="48" y="78">自治主体与任务协作，通过稳定 Runtime 契约运行</text>
-  <text class="t s" x="48" y="104">图中表达领域职责与依赖方向；模块内部的引擎、语言和第三方实现属于 Deep Module。</text>
-
-  <rect x="48" y="132" width="1104" height="74" rx="16" fill="#e8edf5" class="box" stroke="#cbd6e4"/>
-  <text class="t k" x="72" y="158">CLIENTS</text>
-  <rect x="72" y="170" width="180" height="26" rx="13" fill="#fff"/>
-  <text class="t p" x="162" y="188" text-anchor="middle">CLI</text>
-  <rect x="266" y="170" width="180" height="26" rx="13" fill="#fff"/>
-  <text class="t p" x="356" y="188" text-anchor="middle">GUI</text>
-  <rect x="460" y="170" width="220" height="26" rx="13" fill="#fff"/>
-  <text class="t p" x="570" y="188" text-anchor="middle">MCP / SDK / Adapters</text>
-  <rect x="850" y="160" width="270" height="36" rx="18" fill="#fff4df" stroke="#e7d2a8"/>
-  <text class="t p" x="985" y="183" text-anchor="middle">System API · Daemon Request</text>
-
-  <path class="line" d="M985 206 V236"/>
-  <rect x="48" y="238" width="1104" height="238" rx="18" fill="#fff" class="box" stroke="#cbd6e4"/>
-  <text class="t k" x="72" y="267">DOMAIN MODEL</text>
-  <text class="t sm" x="72" y="289">领域概念与业务规则；相互协作只通过公开契约和稳定引用</text>
-
-  <rect x="72" y="310" width="500" height="138" rx="14" fill="#edf4ff" stroke="#b9cdea" class="box"/>
-  <text class="t h" x="96" y="342">Cell · 自治主体</text>
-  <text class="t s" x="96" y="366">Agent · User · Org</text>
-  <rect x="96" y="384" width="130" height="42" rx="9" fill="#fff" stroke="#c9d9ed"/>
-  <text class="t p" x="161" y="410" text-anchor="middle">Identity</text>
-  <rect x="238" y="384" width="142" height="42" rx="9" fill="#fff" stroke="#c9d9ed"/>
-  <text class="t p" x="309" y="410" text-anchor="middle">Lifecycle</text>
-  <rect x="392" y="384" width="154" height="42" rx="9" fill="#fff" stroke="#c9d9ed"/>
-  <text class="t p" x="469" y="410" text-anchor="middle">Capabilities</text>
-
-  <rect x="596" y="310" width="248" height="138" rx="14" fill="#fff5e6" stroke="#e8d3ac" class="box"/>
-  <text class="t h" x="620" y="342">PAC</text>
-  <text class="t s" x="620" y="366">任务图 · 依赖 · 进度</text>
-  <text class="t sm" x="620" y="402">委派 / 等待 / 结果证据</text>
-  <text class="t sm" x="620" y="422">不实现主体内部行为</text>
-
-  <rect x="868" y="310" width="260" height="138" rx="14" fill="#edf7f2" stroke="#c0dfd0" class="box"/>
-  <text class="t h" x="892" y="342">Message</text>
-  <text class="t s" x="892" y="366">Address · Mailbox · Delivery</text>
-  <text class="t sm" x="892" y="402">主体间通信与可靠投递</text>
-  <text class="t sm" x="892" y="422">Conversation 历史独立持久化</text>
-
-  <path class="line" d="M572 380 H594"/>
-  <path class="line" d="M844 380 H866"/>
-
-  <rect x="48" y="508" width="1104" height="112" rx="18" fill="#eaf5ef" class="box" stroke="#b9d9c9"/>
-  <text class="t k" x="72" y="536">RUNTIME CONTRACTS · STABLE PORTS</text>
-  <text class="t h" x="72" y="570">Cell Runtime</text>
-  <text class="t sm" x="72" y="594">主体生命周期 / 能力访问</text>
-  <line x1="330" y1="548" x2="330" y2="604" stroke="#c4ddcf"/>
-  <text class="t h" x="362" y="570">Harness Runtime</text>
-  <text class="t sm" x="362" y="594">执行会话 / 输入输出 / 生命周期</text>
-  <line x1="650" y1="548" x2="650" y2="604" stroke="#c4ddcf"/>
-  <text class="t h" x="682" y="570">Agent Runtime · Provider Port</text>
-  <text class="t sm" x="682" y="594">模型目录 / 调用能力 / 凭证边界</text>
-  <line x1="930" y1="548" x2="930" y2="604" stroke="#c4ddcf"/>
-  <text class="t h" x="956" y="570">Storage · Transport</text>
-  <text class="t sm" x="956" y="594">持久化 / 网络通信</text>
-
-  <path class="contract" d="M322 448 V490 H230 V506"/>
-  <path class="contract" d="M720 448 V490 H520 V506"/>
-  <path class="contract" d="M998 448 V490 H810 V506"/>
-
-  <rect x="48" y="646" width="1104" height="48" rx="12" fill="#e9edf2" stroke="#cbd3dd" class="box"/>
-  <text class="t k" x="72" y="675">HIDDEN IMPLEMENTATIONS</text>
-  <text class="t s" x="306" y="675">Actor Engine · Harness adapters · Magpie adapter · SQLite · Zenoh · OS resources</text>
-  <text class="t sm" x="1118" y="675" text-anchor="end">实现依赖接口，不反向泄漏到领域</text>
-  <path class="line" d="M230 620 V644"/>
-  <path class="line" d="M520 620 V644"/>
-  <path class="line" d="M810 620 V644"/>
-  <path class="line" d="M1040 620 V644"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title desc">
+<title id="title">HyprialOS conceptual architecture</title>
+<desc id="desc">Clients use Daemon Request. Domain concepts include Cell, Graph, PAC, Message and Service. Agent Cell uses model capabilities only through Agent Runtime, which depends on Provider Port. Cell Runtime and Harness Runtime expose stable capabilities. Actor Engine and Virtual Actor Model provide execution semantics. Concrete Rust, Harness, Magpie, SQLite, Zenoh and OS implementations are hidden behind deep module boundaries.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#47678e"/></marker><marker id="g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#28765f"/></marker>
+<style>
+.t{font-family:Inter,"Noto Sans SC",-apple-system,"Segoe UI",sans-serif;fill:#18283d}.k{font-size:12px;font-weight:750;letter-spacing:1.8px;fill:#63758d}.h{font-size:20px;font-weight:750}.p{font-size:15px;font-weight:650}.s{font-size:13px;fill:#53677f}.sm{font-size:11.5px;fill:#60738a}.box{stroke-width:1.5}.line{fill:none;stroke:#47678e;stroke-width:2;marker-end:url(#a)}.contract{fill:none;stroke:#28765f;stroke-width:2.2;marker-end:url(#g)}
+</style></defs>
+<rect width="1200" height="790" rx="28" fill="#f4f6f9"/>
+<text class="t k" x="48" y="42">HYPRIALOS / CONCEPTUAL ARCHITECTURE</text>
+<text class="t h" x="48" y="78">自治主体与任务协作，通过稳定 Runtime 契约运行</text>
+<text class="t s" x="48" y="103">表达稳定概念、职责和依赖方向；具体语言、运行库与第三方实现封装在 Deep Module 内。</text>
+<rect x="48" y="128" width="1104" height="68" rx="15" fill="#e8edf5" stroke="#cbd6e4" class="box"/>
+<text class="t k" x="70" y="151">CLIENTS &amp; SYSTEM ACCESS</text>
+<rect x="72" y="162" width="165" height="25" rx="12" fill="#fff"/><text class="t p" x="154" y="180" text-anchor="middle">CLI / GUI</text>
+<rect x="249" y="162" width="220" height="25" rx="12" fill="#fff"/><text class="t p" x="359" y="180" text-anchor="middle">MCP / SDK / Adapters</text>
+<rect x="765" y="154" width="350" height="34" rx="17" fill="#fff4df" stroke="#e7d2a8"/><text class="t p" x="940" y="176" text-anchor="middle">Daemon Request · System API</text>
+<path class="line" d="M940 196 V222"/>
+<rect x="48" y="224" width="1104" height="218" rx="17" fill="#fff" stroke="#cbd6e4" class="box"/>
+<text class="t k" x="72" y="251">DOMAIN MODEL</text>
+<text class="t sm" x="72" y="273">领域规则、状态权威与公开能力；跨域协作使用稳定引用和契约</text>
+<rect x="72" y="291" width="250" height="125" rx="12" fill="#edf4ff" stroke="#b9cdea" class="box"/>
+<text class="t h" x="94" y="323">Cell</text><text class="t s" x="94" y="346">自治主体 · Agent / User / Org</text><text class="t sm" x="94" y="379">身份 · 生命周期 · 能力</text><text class="t sm" x="94" y="398">逻辑身份独立于 Host / Harness</text>
+<rect x="340" y="291" width="230" height="125" rx="12" fill="#f1edfb" stroke="#d7cbed" class="box"/>
+<text class="t h" x="362" y="323">Graph</text><text class="t s" x="362" y="346">结构 · 引用 · 局部视图</text><text class="t sm" x="362" y="379">由各领域权威分别定义</text><text class="t sm" x="362" y="398">Cell Graph ≠ PAC Graph</text>
+<rect x="588" y="291" width="250" height="125" rx="12" fill="#fff5e6" stroke="#e8d3ac" class="box"/>
+<text class="t h" x="610" y="323">PAC</text><text class="t s" x="610" y="346">任务图 · 依赖 · 协作</text><text class="t sm" x="610" y="379">委派 · 等待 · 结果证据</text><text class="t sm" x="610" y="398">通过 Cell Address / Message 协作</text>
+<rect x="856" y="291" width="272" height="125" rx="12" fill="#edf7f2" stroke="#c0dfd0" class="box"/>
+<text class="t h" x="878" y="323">Message · Service</text><text class="t s" x="878" y="346">Address · Delivery · Public Interface</text><text class="t sm" x="878" y="379">主体通信与可靠投递</text><text class="t sm" x="878" y="398">服务发布 / 发现 / 授权 / 调用</text>
+<rect x="48" y="466" width="1104" height="174" rx="17" fill="#eaf5ef" stroke="#b9d9c9" class="box"/>
+<text class="t k" x="72" y="493">SYSTEM RUNTIMES &amp; STABLE PORTS</text>
+<rect x="72" y="511" width="238" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="90" y="539">Agent Runtime</text><text class="t sm" x="90" y="562">模型绑定 / 能力选择</text><text class="t sm" x="90" y="582">Cell → Agent Runtime</text><text class="t sm" x="90" y="600">→ Provider Port</text>
+<rect x="326" y="511" width="238" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="344" y="539">Cell Runtime</text><text class="t sm" x="344" y="562">结构解释 / 生命周期</text><text class="t sm" x="344" y="582">成员协调 / Teleport</text>
+<rect x="580" y="511" width="238" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="598" y="539">Harness Runtime</text><text class="t sm" x="598" y="562">执行会话 / I/O / 生命周期</text><text class="t sm" x="598" y="582">通过 Harness Port 接入实现</text>
+<rect x="834" y="511" width="294" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="852" y="539">Provider · Storage · Transport Ports</text><text class="t sm" x="852" y="562">模型能力 / 持久化 / 网络通信</text><text class="t sm" x="852" y="582">由适配器与基础设施实现</text>
+<path class="contract" d="M196 442 V462 H190 V509"/><path class="contract" d="M446 442 V462 H446 V509"/><path class="contract" d="M710 442 V462 H710 V509"/><path class="contract" d="M990 442 V462 H990 V509"/>
+<rect x="48" y="662" width="1104" height="92" rx="15" fill="#eceff3" stroke="#cbd3dd" class="box"/>
+<text class="t k" x="72" y="688">SHARED EXECUTION MODEL &amp; HIDDEN IMPLEMENTATIONS</text>
+<text class="t h" x="72" y="718">Actor Engine · Virtual Actor Model</text>
+<text class="t sm" x="72" y="739">共享运行机制，不等于领域模型或模块依赖</text>
+<line x1="540" y1="690" x2="540" y2="740" stroke="#cbd3dd"/>
+<text class="t p" x="568" y="714">Deep Modules</text><text class="t sm" x="568" y="739">Rust / PyO3 · Harness SDKs · Magpie Adapter · SQLite · Zenoh · OS</text>
+<path class="line" d="M190 640 V660"/><path class="line" d="M446 640 V660"/><path class="line" d="M710 640 V660"/><path class="line" d="M990 640 V660"/>
 </svg>
