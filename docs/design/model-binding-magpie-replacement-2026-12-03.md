@@ -1,6 +1,6 @@
 # 模型绑定与 GUI 的 Magpie 替代设计及实施台账
 
-- 日期：2026-12-03；状态：WIP，设计待独立评审，未实施。
+- 日期：2026-12-03；状态：WIP，初稿固定 `d3c541a` 独立设计评审 PASS；实施依赖尚未满足，未实施。2026-12-04 补执行检查。
 - 开发：codex-gui-orgs-review；独立评审：cc-gui-orgs。
 - 基线：`dev@4996472318ea17210040022247edb9c9e76e0220`；仓库：[Hyprial/mobe](https://github.com/Hyprial/mobe)。
 - 责任交还：负责人 2026-12-03 指示将 #84/#85/#86 的模型绑定与 GUI 后续交还原开发位；Magpie provider 管理和模型网关服务授权适配仍由 #97 线负责。
@@ -151,9 +151,9 @@ S1 只交可独立测试的新格式与端口实现，不切换现行公开配�
 
 | 顺序 | 计划 PR / 范围 | 合入前置 | 核心验收 | 当前状态 |
 |---|---|---|---|---|
-| S1 | daemon Agent Runtime：无凭据绑定格式、存储和恢复、Cell 协调端口、销毁与启动准入 | 设计评审；#142 骨架；#97 Provider Port 契约；人工格式切换方案 | CAS/回执/取消/并发销毁红绿；未知格式拒绝；不读旧凭据；架构负例 | 未开工，预计 20–40 文件 |
-| S2 | daemon request + CLI：三 model 方法、显式 create/start/stop、公共 schema/errors/例子/生成物/命令清单 | S1；#97 adapter 的实际装配及对应 Harness Port | 真实 IPC→同 handler 与 HTTP 对等；A8；部分创建恢复；CLI 只包装；真实隔离启动 | 未开工，预计 30–49 文件 |
-| S3 | GUI：模型配置/恢复/启动；连接页改接 provider 管理；首启与预览能力修正 | S2；#97 provider 管理公开契约 | 完整用户旅程、共享页面/能力差异、真实浏览器与错误矩阵 | 未开工，预计 25–45 文件 |
+| S1 | daemon Agent Runtime：无凭据绑定格式、存储和恢复、Cell 协调端口、销毁与启动准入 | 设计评审；#142 骨架；#97 Provider Port 契约；人工格式切换方案 | CAS/回执/取消/并发销毁红绿；未知格式拒绝；不读旧凭据；架构负例 | BLOCKED：设计已审，其他前置待固定交付；预计 20–40 文件 |
+| S2 | daemon request + CLI：三 model 方法、显式 create/start/stop、公共 schema/errors/例子/生成物/命令清单 | S1；#97 adapter 的实际装配及对应 Harness Port | 真实 IPC→同 handler 与 HTTP 对等；A8；部分创建恢复；CLI 只包装；真实隔离启动 | BLOCKED：前置未齐；预计 30–49 文件 |
+| S3 | GUI：模型配置/恢复/启动；连接页改接 provider 管理；首启与预览能力修正 | S2；#97 provider 管理公开契约 | 完整用户旅程、共享页面/能力差异、真实浏览器与错误矩阵 | BLOCKED：前置未齐；预计 25–45 文件 |
 | 收口 | 旧 PR 处置、#71 最终记录及本设计台账 | S1–S3 合入或明确替代；实际发布依赖完成 | merge SHA、剩余缺口、人工指南和真实验收逐项对照 | 待实施 |
 
 若 S2 的三 harness 接入或生成物超额，先在本表拆成独立可验证的片，不用“全部 UI 已完成”掩盖未接线的 harness。文件预算是计划，不是已统计 diff。
@@ -175,4 +175,21 @@ S1 只交可独立测试的新格式与端口实现，不切换现行公开配�
 
 真实测试必须隔离 home、IPC、端口与 Magpie 的 `XDG_CONFIG_HOME`、`MAGPIE_ADDR`、`MAGPIE_NO_ACCOUNTS=1`，不使用日常生产配置。实际账号用凭据测试另列授权与脱敏；成功和失败截图、日志均遮蔽 Key/Authorization。浏览器通过点击/填写完成旅程，不能用 URL 跳转或接口脚本替代操作证据。
 
-本轮只核对固定源码、已合入设计与前序 PR 处置，并提交本设计和索引。产品实现、真实 Magpie/浏览器旅程及替代实现 CI 均为 **NOT_RUN/UNKNOWN**；设计是否通过等待独立评审。文档检查的命令和实测结果记录在本 PR 正文，后续每片在此表补实际 PR、提交与结论，不提交重复全量日志。
+本轮只核对固定源码、已合入设计与前序 PR 处置，并提交本设计和索引。产品实现、真实 Magpie/浏览器旅程及替代实现 CI 均为 **NOT_RUN/UNKNOWN**。文档检查的命令和实测结果记录在本 PR 正文，后续每片在此表补实际 PR、提交与结论，不提交重复全量日志。
+
+## 9. 独立设计评审与实施前检查
+
+cc-gui-orgs 于 2026-12-03 15:59 UTC 对 `d3c541a3568e4c6a950ac9c4cf649ae4d8cc2299`（tree `8d9baec19dbcab34c2cf7a6db5d3d93bffcf0a58`，base 见页首，2 文件）给出设计 **PASS，无 P1**。其独立核对为 clean、文件范围、diff-check、设计内 24 处相对链接及所引用基线源码；开发位报告的 85 链接/172 策略测试/结构与模块门不是评审位的独立复跑结论。本节只把评审意见纳入执行检查，不把该固定对象的 PASS 扩大到以后提交的设计或实现。
+
+该固定初稿的 GitHub [pr-hygiene 47144872065](https://github.com/Hyprial/mobe/actions/runs/47144872065) 与 [gate 47144871969](https://github.com/Hyprial/mobe/actions/runs/47144871969) 均已完成 SUCCESS。它们是文档 PR 的选定检查，不是产品全量、Magpie 或浏览器验证。此后提交仍按自己的 SHA 记录 CI。
+
+| 评审检查项 | 完成时点与可核验材料 | 状态 |
+|---|---|---|
+| S2 文件预算接近 50 | 开工及提交前按产品/测试/契约/生成物/文档列文件清单和合计；OpenAPI/client/mock/CLI 超额则先拆片，保留原子切换 | 待 S2 |
+| 部分创建的公开结果 | S2 固定 agentId、operationId、配置状态的封闭 schema；给出 GUI 续办例子、失败与结果未知负例 | 待 S2，S3 消费 |
+| 旧 home 与旧格式拒绝 | S1/S2 的 preflight、操作员指南和负例必须覆盖；改名/新 home 切换前不向旧 home 部署 S2 | 待 S1/S2 |
+| group 实际后端变化 | S2/S3 验证 thinking 与会话兼容；#97 未交付或未实测时记 BLOCKED | 待 S2/S3 |
+| S1/S3 文件预算 | 同样列完整文件清单，包含生成物；每片 <50，不能只统计源码 | 待 S1/S3 |
+| 错误与 A8 | S2 固定 code/phase/reason/HTTP status/harness 字段及负例；不留到 GUI 片补定 | 待 S2 |
+
+上述检查是实施验收焦点，不要求设计阶段虚构代码文件计数或运行证据。S1–S3 的阻塞与第 6、7 节一致；#154 和 #71 保持 WIP/Draft，旧 #84/#85/#86 只补替代映射，不改代码、不关闭、不合并。
