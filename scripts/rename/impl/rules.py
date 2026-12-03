@@ -65,6 +65,14 @@ Decision record (owner Allen, 2026-12-03, docs/design/product-rename-mobe-2026-1
   adopted organisation document has it in its title.  Both are protected by
   file and by the exact phrase, so the display names of the product
   (``productName``, the volume name, the window title) still rename.
+- The upgrade note of the rename must name what it tells the user to leave
+  behind: the previous home directory and the previous service units (task
+  brief, deliverable 4: "旧的 ``~/.hyprial`` 和旧服务不读、不迁移、不清理").
+  Those exist on the user's machine under the old spelling, so renaming them
+  would point the note at paths no installation has (R2).  They are protected
+  in ``CHANGELOG.md`` and only in code spans of exactly those three spellings:
+  a narrative mention of the old name in the same file still renames and is
+  still reported.
 """
 
 from __future__ import annotations
@@ -165,6 +173,14 @@ FILE_PROTECTED: dict[str, tuple[str, re.Pattern[str]]] = {
     "tests/tooling/release/homepage/test_public_changelog_sync.py": (
         "organisation_name",
         re.compile(r"""\bscope(?:_zh)?["']?: ["']HyprialOS["']"""),
+    ),
+    "CHANGELOG.md": (
+        "retired_installation",
+        re.compile(
+            r"`~/\.hyprial`"
+            r"|`com\.hyprial\.hyprial\.daemon`"
+            r"|`hyprial(?:-<id>)?\.service`"
+        ),
     ),
 }
 

@@ -290,6 +290,69 @@ def test_organisation_document_title_keeps_the_name_only_in_its_own_file() -> No
     assert elsewhere == '        """# mobe organization\n\n```yaml\n'
 
 
+RETIRE_NOTE = "`~/.hyprial` `com.hyprial.hyprial.daemon` `hyprial.service` `hyprial-<id>.service`"
+RETIRE_MISSED = [
+    "~/.hyprial/state",
+    "com.hyprial.hyprial.daemon",
+    "hyprial.service",
+    "prefix-hyprial.service",
+    "hyprial-daemon.service",
+    "`hyprial`",
+    "`hyprial daemon stop`",
+    "the hyprial CLI",
+]
+
+
+def test_the_upgrade_note_names_the_retired_installation_as_it_is_on_disk() -> None:
+    """Decision (2026-12-03, task brief deliverable 4): the note names what stays.
+
+    The previous home directory and the previous service units exist on the
+    user's machine under the old spelling.  The note that tells the user to
+    leave them alone has to name them, so exactly those code spans are kept in
+    the CHANGELOG and nowhere else.
+    """
+
+    got, replaced = rules.apply_rules(RETIRE_NOTE, relative="CHANGELOG.md")
+    elsewhere, _ = rules.apply_rules(RETIRE_NOTE, relative="docs/guides/x.md")
+
+    assert got == RETIRE_NOTE
+    assert replaced == 0
+    assert rules.residual_hits(RETIRE_NOTE, "CHANGELOG.md") == []
+    assert elsewhere == (
+        "`~/.mobe` `com.hyprial.mobe.daemon` `mobe.service` `mobe-<id>.service`"
+    )
+
+
+@pytest.mark.parametrize("text", RETIRE_MISSED)
+def test_the_protection_does_not_reach_past_those_three_spellings(text: str) -> None:
+    """A wider protection would hide a real residue in the live CHANGELOG."""
+
+    got, _ = rules.apply_rules(text, relative="CHANGELOG.md")
+
+    assert got != text
+    assert rules.residual_hits(got, "CHANGELOG.md") == []
+
+
+def test_the_retired_spellings_are_residue_outside_the_changelog() -> None:
+    """The company segment of the launchd label is protected everywhere; the rest is not."""
+
+    assert rules.residual_hits(RETIRE_NOTE, "docs/guides/x.md") == ["hyprial"] * 4
+
+
+def test_a_changelog_whose_old_names_are_all_protected_leaves_no_residue() -> None:
+    text = (
+        "## [Unreleased]\n\n### Upgrade notes\n"
+        "- 先卸载旧版本，再全新安装；旧的 `~/.hyprial` 和旧服务不读、不迁移、不清理。\n"
+        "- launchd 为 `com.hyprial.hyprial.daemon`，systemd 为 `hyprial.service`。\n"
+    )
+
+    got, replaced = rules.apply_rules(text, relative="CHANGELOG.md")
+
+    assert got == text
+    assert replaced == 0
+    assert rules.residual_hits(text, "CHANGELOG.md") == []
+
+
 ISSUER_PROFILE = "src/mobe/daemon/impl/configuration/network_profile.py"
 ISSUER_TEST = "tests/daemon/network/test_network_profile.py"
 BINDING_PROFILE = "src/hyprial/identity/impl/device/binding/profile.py"
