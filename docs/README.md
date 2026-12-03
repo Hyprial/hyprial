@@ -88,6 +88,7 @@ Frontend work: [frontend components](guides/frontend-components.md),
   [CLI refactor plan](design/cli-surface/cli-refactor-plan.md)
 - [Tailcat cutover and sidecar protocol](design/tailnet-cutover-architecture-2026-10-03.md)
 - [Public snapshot denylist proposal](design/public-snapshot-denylist-2026-11-03.md)
+- [macOS manual signing reference (archived)](design/macos-manual-signing-reference-2026-12-03.md) — why PR #76 was not merged, where its code is kept, and its measured codesign results
 
 Dated files (`*-YYYY-MM-DD.md`) are records of a decision at that date. When two
 records disagree, the newer one wins unless it says otherwise.
