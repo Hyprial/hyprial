@@ -161,7 +161,7 @@ def test_start_claude_interactive_reports_missing_p2_credential(
 
     assert result.exit_code == 1
     payload = json.loads(result.stdout)
-    assert payload["code"] == "CLAUDE_CREDENTIAL_MISSING"
+    assert payload["code"] == "HARNESS_CREDENTIAL_MISSING"
     assert str(native_root / ".credentials.json") in payload["error"]
     assert "ANTHROPIC_API_KEY" in payload["error"]
     assert secret not in result.output
@@ -197,7 +197,7 @@ def test_workflow_legacy_cli_checks_own_source_before_spawn(monkeypatch, tmp_pat
         assert spawned and spawned[0]["CLAUDE_CONFIG_DIR"] == str(root)
     else:
         assert not spawned
-        assert json.loads(result.stdout)["code"] == "CLAUDE_CREDENTIAL_MISSING"
+        assert json.loads(result.stdout)["code"] == "HARNESS_CREDENTIAL_MISSING"
 
 
 def test_start_claude_interactive_p2_refuses_legacy_home_deepseek_auth(

@@ -184,7 +184,7 @@ def test_no_new_provider_port_keeps_existing_native_root(provider_registry, tmp_
         preflight_codex_credential(
             native_root=context.roots.native_root, actor=context.actor, model_provider=None,
         )
-    assert raised.value.code == "CODEX_CREDENTIAL_MISSING"
+    assert raised.value.code == "HARNESS_CREDENTIAL_MISSING"
     assert raised.value.data["reason"] == "missing"
     validate_shared_credential_environment(context, ["TEST_API_KEY"])
 

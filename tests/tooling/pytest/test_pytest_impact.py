@@ -97,16 +97,15 @@ def test_source_changes_run_the_full_suite(tmp_path):
     assert "product" in " ".join(result["reasons"])
 
 
-def test_unreferenced_docs_select_tests_tooling(tmp_path):
+def test_unreferenced_docs_skip_pytest(tmp_path):
     impact = _impact()
     root, _base, head = merge_fixture(
         tmp_path, {"docs/guides/new-page.md": "new page\n"}
     )
     result = impact.plan(root, event(head), "pull_request")
-    assert result["mode"] == "selected"
-    assert result["kind"] == "docs-only"
-    assert "tests/tooling/test_existing.py" in result["tests"]
-    assert all(path.startswith("tests/tooling/") for path in result["tests"])
+    assert result["mode"] == "skip"
+    assert result["kind"] == "no-python-impact"
+    assert result["tests"] == []
 
 
 def test_referenced_docs_fail_closed_to_full(tmp_path):
@@ -281,3 +280,147 @@ def test_full_metadata_rejects_an_empty_shard(tmp_path):
     decision = {"mode": "full", "kind": "full", "tests": ["tests/"]}
     with pytest.raises(ValueError, match="selected test set is empty"):
         impact.emit_shard(tmp_path, decision, 1, 4, tmp_path / "out", tmp_path / "meta")
+
+
+def test_pr135_docs_and_brand_assets_select_only_documentation_tests(tmp_path):
+    impact = _impact()
+    root, _base, head = merge_fixture(
+        tmp_path,
+        {
+            "README.md": "# mobe\n",
+            "docs/README.md": "# Docs\n",
+            "docs/assets/brand/architecture.svg": "<svg/>\n",
+            "docs/design/architecture-boundaries-2026-12-03.md": "# Boundaries\n",
+            "docs/i18n/README.zh-CN.md": "# mobe zh\n",
+        },
+        {
+            "tests/tooling/documentation/test_open_source_project_docs.py": "README = 'README.md'\n",
+            "tests/daemon/test_runtime.py": "def test_runtime(): pass\n",
+        },
+    )
+    result = impact.plan(root, event(head), "pull_request")
+    assert result["mode"] == "selected"
+    assert result["kind"] == "docs-only"
+    assert result["tests"] == ["tests/tooling/documentation/test_open_source_project_docs.py"]
+
+
+@pytest.mark.parametrize(
+    "changed_path",
+    [
+        "ROADMAP.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "edge/worker.ts",
+        ".gitignore",
+        ".gitattributes",
+        ".dockerignore",
+        "docs/README.md",
+    ],
+)
+def test_non_code_and_edge_only_changes_skip_pytest(tmp_path, changed_path):
+    impact = _impact()
+    root, _base, head = merge_fixture(
+        tmp_path,
+        {changed_path: "content\n"},
+        {"tests/tooling/documentation/test_open_source_project_docs.py": "DOC = 'README.md'\n"},
+    )
+    result = impact.plan(root, event(head), "pull_request")
+    assert result["mode"] == "skip"
+    assert result["kind"] == "no-python-impact"
+    assert result["tests"] == []
+
+
+@pytest.mark.parametrize(
+    "changed_path,expected_test",
+    [
+        ("CHANGELOG.md", "tests/tooling/release/changelog/test_check_changelog.py"),
+        ("docs/reference/known-problems.md", "tests/tooling/ci/windows/registries/test_markers.py"),
+        ("docs/guides/e2e-impact.md", "tests/tooling/ci/e2e_impact/test_workflow.py"),
+        ("docs/reference/cli-command-inventory.json", "tests/tooling/ci/planning/test_ci_cli_help_inventory.py"),
+        ("gui/src/app.ts", "tests/shell/gui/test_host.py"),
+        ("gui/package.json", "tests/tooling/release/test_bundle.py"),
+        ("clients/native/src/main.rs", "tests/tooling/release/shell/test_shell.py"),
+        ("packaging/clients/build.sh", "tests/tooling/release/shell/test_shell.py"),
+        ("sidecar/hyprial-tailcat/main.go", "tests/tooling/ci/tailcat_wheel/test_verify.py"),
+        (".agents/hooks/README.md", "tests/tooling/hooks/test_hooks.py"),
+    ],
+)
+def test_subsystem_and_specific_doc_changes_select_targeted_tests(tmp_path, changed_path, expected_test):
+    impact = _impact()
+    root, _base, head = merge_fixture(
+        tmp_path,
+        {changed_path: "updated\n"},
+        {
+            expected_test: "def test_target(): pass\n",
+            "tests/tooling/gui/test_gui_tooling.py": "def test_gui_tooling(): pass\n",
+            "tests/shell/gui/test_host.py": "def test_host(): pass\n",
+            "tests/tooling/documentation/test_docs.py": "def test_docs(): pass\n",
+            "tests/daemon/test_unrelated.py": "def test_unrelated(): pass\n",
+        },
+    )
+    result = impact.plan(root, event(head), "pull_request")
+    assert result["mode"] == "selected"
+    assert expected_test in result["tests"]
+    assert "tests/daemon/test_unrelated.py" not in result["tests"]
+
+
+@pytest.mark.parametrize(
+    "changed_path",
+    [
+        "crates/hyprial-py/src/lib.rs",
+        "docs/gui/org/serve.sh",
+        "docs/design/unknown.json",
+        "docs/domains/squire/SKILL-template.md",
+        "docs/guides/cutover-runbook.md",
+        "VERSION",
+        "install.sh",
+    ],
+)
+def test_code_and_non_doc_assets_under_docs_fail_closed_to_full(tmp_path, changed_path):
+    impact = _impact()
+    root, _base, head = merge_fixture(tmp_path, {changed_path: "data\n"})
+    result = impact.plan(root, event(head), "pull_request")
+    assert result["mode"] == "full"
+
+
+def test_emit_shard_supports_explicit_skip_plan(tmp_path):
+    impact = _impact()
+    output = tmp_path / "shard.txt"
+    meta = tmp_path / "meta.env"
+    decision = {
+        "mode": "skip",
+        "kind": "no-python-impact",
+        "tests": [],
+        "groups": [],
+        "reasons": ["non-code change requires no Python tests"],
+    }
+    assert impact.emit_shard(tmp_path, decision, 1, 4, output, meta) == 0
+    assert output.read_text(encoding="utf-8") == ""
+    text = meta.read_text(encoding="utf-8")
+    assert "PLAN_MODE=skip\n" in text
+    assert "PLAN_KIND=no-python-impact\n" in text
+    assert "PLAN_TOTAL=0\n" in text
+    assert "SHARD_COUNT=0\n" in text
+
+
+def test_real_repository_pr135_shape_and_docs_readme_do_not_fall_back_to_full():
+    impact = _impact()
+    docs_only_plan = impact.plan_paths(
+        ROOT,
+        [
+            "README.md",
+            "docs/README.md",
+            "docs/i18n/README.zh-CN.md",
+            "docs/assets/brand/architecture.svg",
+            "docs/assets/brand/banner.svg",
+        ],
+    )
+    assert docs_only_plan["mode"] == "selected"
+    assert docs_only_plan["kind"] == "docs-only"
+    assert docs_only_plan["tests"]
+    assert all(path.startswith("tests/tooling/documentation/") for path in docs_only_plan["tests"])
+
+    readme_only_plan = impact.plan_paths(ROOT, ["docs/README.md"])
+    assert readme_only_plan["mode"] == "skip"
+    assert readme_only_plan["kind"] == "no-python-impact"
+    assert readme_only_plan["tests"] == []

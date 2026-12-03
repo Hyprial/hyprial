@@ -223,7 +223,7 @@ _LATER_STAGE_CODES = frozenset({"CODEX_ATTACH_REGISTRATION_FAILED"})
 def _assert_command_error(
     payload: dict[str, Any], *, reason: str, path: Path
 ) -> str:
-    assert payload["code"] == "CODEX_CREDENTIAL_MISSING"
+    assert payload["code"] == "HARNESS_CREDENTIAL_MISSING"
     assert payload["data"]["reason"] == reason
     assert payload["data"]["path"] == str(path.resolve(strict=False))
     remediation = payload["data"]["remediation"]
@@ -234,7 +234,7 @@ def _assert_command_error(
 def _assert_manual_error(
     payload: dict[str, Any], *, reason: str, path: Path
 ) -> str:
-    assert payload["code"] == "CODEX_CREDENTIAL_MISSING"
+    assert payload["code"] == "HARNESS_CREDENTIAL_MISSING"
     assert payload["data"]["reason"] == reason
     resolved = path.resolve(strict=False)
     assert payload["data"]["path"] == str(resolved)

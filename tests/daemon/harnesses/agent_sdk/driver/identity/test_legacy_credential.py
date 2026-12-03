@@ -43,7 +43,7 @@ def test_ambient_native_login_fails_before_start(launch, tmp_path):
     native(root)
     with pytest.raises(ClaudeRuntimeError) as caught:
         _validated_claude_launch_environment(spec, env=None, worker_channel=channel, complete_launch=compose(root))
-    assert caught.value.code == "CLAUDE_CREDENTIAL_MISSING"
+    assert caught.value.code == "HARNESS_CREDENTIAL_MISSING"
     assert caught.value.permanent_start_failure is True
 
 
@@ -78,7 +78,7 @@ def test_p1_composes_own_private_root_and_missing_stays_missing(launch, tmp_path
         with pytest.raises(ClaudeRuntimeError) as caught:
             _validated_claude_launch_environment(
                 spec, env=None, worker_channel=channel, complete_launch=complete)
-        assert caught.value.code == "CLAUDE_CREDENTIAL_MISSING"
+        assert caught.value.code == "HARNESS_CREDENTIAL_MISSING"
 
 
 @pytest.mark.parametrize("existing_native", [False, True])
@@ -118,7 +118,7 @@ def test_env_grant_uses_own_native_and_session_roots(launch, tmp_path, existing_
     with pytest.raises(ClaudeRuntimeError) as caught:
         _validated_claude_launch_environment(
             spec, env=None, worker_channel=channel, complete_launch=compose(root))
-    assert caught.value.code == "CLAUDE_CREDENTIAL_MISSING"
+    assert caught.value.code == "HARNESS_CREDENTIAL_MISSING"
 
 
 def test_explicit_native_install_admits_a_launch_provisioned_root(launch, tmp_path):
@@ -136,7 +136,7 @@ def test_explicit_native_install_admits_a_launch_provisioned_root(launch, tmp_pa
     with pytest.raises(ClaudeRuntimeError) as caught:
         _validated_claude_launch_environment(
             spec, env=None, worker_channel=channel, complete_launch=compose(root))
-    assert caught.value.code == "CLAUDE_CREDENTIAL_MISSING"
+    assert caught.value.code == "HARNESS_CREDENTIAL_MISSING"
     install_native_credential_set(home, "claude", [(".credentials.json", b'{"synthetic":true}')])
     # Recompose after installation, as the next launch does.
     _, environment, _ = _validated_claude_launch_environment(

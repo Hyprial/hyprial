@@ -277,6 +277,18 @@
 # `deleted` marker or a committed deletion on this home, so create, invite,
 # remove and a new deletion of that name are refused.
 #
+# >>> HARNESS_CREDENTIAL_MISSING
+# 2026-12-03 A8 (owner approved): the Daemon Request contract names no concrete
+# harness, so a harness-related failure is one neutral code and `data.harness`
+# names the harness.  CLAUDE_CREDENTIAL_MISSING (formerly a constant local to
+# the Claude adapter) and CODEX_CREDENTIAL_MISSING merge into this code.  The
+# old names have no compatibility alias and no receiver branches on them.
+#
+# >>> HARNESS_LAUNCH_UNTRUSTED
+# 2026-12-03 A8 (owner approved): PI_P2_LAUNCH_UNTRUSTED (formerly a class
+# attribute of the Pi adapter's trust error) becomes this code, with the same
+# `data.harness`.
+#
 # >>> ALL_CODES
 #: Every registered proto-facing code.  Membership is frozen by test; a
 #: change here must be deliberate and reviewed as a protocol change.
@@ -345,6 +357,8 @@ DAEMON_UNAVAILABLE = "DAEMON_UNAVAILABLE"
 IPC_TIMEOUT = "IPC_TIMEOUT"
 DAEMON_DISCONNECTED = "DAEMON_DISCONNECTED"
 DAEMON_START_FAILED = "DAEMON_START_FAILED"
+HARNESS_CREDENTIAL_MISSING = "HARNESS_CREDENTIAL_MISSING"
+HARNESS_LAUNCH_UNTRUSTED = "HARNESS_LAUNCH_UNTRUSTED"
 HARNESS_START_FAILED = "HARNESS_START_FAILED"
 HARNESS_BINARY_MISSING = "HARNESS_BINARY_MISSING"
 DAEMON_START_TIMEOUT = "DAEMON_START_TIMEOUT"
@@ -392,7 +406,6 @@ AGENT_ADDRESS_RETIRED = "AGENT_ADDRESS_RETIRED"
 AGENT_CREATE_COMMIT_FAILED = "AGENT_CREATE_COMMIT_FAILED"
 AGENT_CREATE_ROLLBACK_PENDING = "AGENT_CREATE_ROLLBACK_PENDING"
 CODEX_RESUME_AGENT_RESTORE_FAILED = "CODEX_RESUME_AGENT_RESTORE_FAILED"
-CODEX_CREDENTIAL_MISSING = "CODEX_CREDENTIAL_MISSING"
 RESUME_AGENT_RESTORE_FAILED = "RESUME_AGENT_RESTORE_FAILED"
 RESUME_OUTCOME_UNKNOWN = "RESUME_OUTCOME_UNKNOWN"
 AGENT_MIGRATION_BUSY = "AGENT_MIGRATION_BUSY"

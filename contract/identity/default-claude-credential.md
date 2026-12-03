@@ -113,10 +113,10 @@ this change does not alter their launch behavior.
 Native root admission is not proof that a login exists or that vendor auth works.
 
 Missing credentials fail before spawn with permanent
-`CLAUDE_CREDENTIAL_MISSING`. No provider request occurred; this is not
+`HARNESS_CREDENTIAL_MISSING`. No provider request occurred; this is not
 `PROVIDER_AUTHENTICATION_FAILED`. PAC journal `launch_failed` includes nullable
 `errorCode`; the workflow `reasonRef` for this error is
-`pac:launch_failed:CLAUDE_CREDENTIAL_MISSING`.
+`pac:launch_failed:HARNESS_CREDENTIAL_MISSING`. The `data.harness` field identifies the harness.
 
 `worker.claude.credential_source` reports closed `credentialSource` values:
 `env-grant`, `agent-native`, `missing`, `ambient`. The logger permits only these values for

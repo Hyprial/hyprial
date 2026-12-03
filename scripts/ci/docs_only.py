@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# Decision record (2026-12-03, ci/pytest-code-only-scope):
+# - Runtime reference matching uses canonical repository-relative paths only,
+#   never basenames (PurePosixPath(path).name), which caused false positives on
+#   nested README.md/CHANGELOG.md docs.
+# - Python files under src/, tests/, and scripts/ are scanned via AST string
+#   literals excluding comments and docstrings so prose citations do not force
+#   full-suite pytest runs; syntax or read errors still fail closed.
+# - The classifier and selector unit test files are excluded from the runtime
+#   reference corpus because their synthetic fixture paths are not runtime reads.
 """Classify pull-request changes for the conservative documentation fast path.
 
 The classifier owns the shared two-parent pull-request diff protocol used by
@@ -10,6 +19,7 @@ be verified.
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
@@ -28,6 +38,12 @@ except ModuleNotFoundError:
 
 MAX_CHANGED_FILES = 5000
 _SHA40 = re.compile(r"[0-9a-f]{40}")
+_SELF_TEST_PATHS = frozenset(
+    {
+        "tests/tooling/ci/planning/test_ci_docs_only_classifier.py",
+        "tests/tooling/pytest/test_pytest_impact.py",
+    }
+)
 
 
 class Classification(NamedTuple):
@@ -98,7 +114,7 @@ def pull_request_diff(root: Path, event: object, event_name: str) -> PullRequest
     return PullRequestDiff(paths, base_ref, head_sha, merge_sha, parent_sha)
 
 
-def _path_is_regular(root: Path, path: str) -> bool:
+def path_is_regular(root: Path, path: str) -> bool:
     target = root / path
     if target.is_symlink():
         return False
@@ -112,12 +128,15 @@ def _path_is_regular(root: Path, path: str) -> bool:
     return target.is_file()
 
 
+_path_is_regular = path_is_regular
+
+
 def _is_allowed_doc(root: Path, path: str) -> bool:
     return (
         valid_repository_path(path)
         and path.startswith("docs/")
         and path.endswith(".md")
-        and _path_is_regular(root, path)
+        and path_is_regular(root, path)
     )
 
 
@@ -142,27 +161,49 @@ def regular_files(root: Path, directory: str) -> Iterable[Path]:
     return _iter_regular_files(root, directory)
 
 
-def _source_without_comments(path: Path) -> str:
+def _python_code_strings(path: Path) -> str:
     text = path.read_text(encoding="utf-8")
-    tokens = tokenize.generate_tokens(iter(text.splitlines(keepends=True)).__next__)
-    pieces: list[str] = []
-    for token in tokens:
-        if token.type != tokenize.COMMENT:
-            pieces.append(token.string)
-    return " ".join(pieces)
+    tree = ast.parse(text, filename=str(path))
+    docstring_ids: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            if (
+                node.body
+                and isinstance(node.body[0], ast.Expr)
+                and isinstance(node.body[0].value, ast.Constant)
+                and isinstance(node.body[0].value.value, str)
+            ):
+                docstring_ids.add(id(node.body[0].value))
+    strings = [
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and id(node) not in docstring_ids
+    ]
+    return "\n".join(strings)
 
 
 def _corpus(root: Path) -> str:
     pieces: list[str] = []
     for path in _iter_regular_files(root, "tests"):
-        pieces.append(path.read_text(encoding="utf-8"))
+        relative = path.relative_to(root).as_posix()
+        if relative in _SELF_TEST_PATHS:
+            continue
+        if path.suffix == ".py":
+            pieces.append(_python_code_strings(path))
+        else:
+            pieces.append(path.read_text(encoding="utf-8"))
     for directory in ("scripts", "contract"):
         for path in _iter_regular_files(root, directory, frozenset({".py", ".json", ".sh", ".mjs", ".yaml", ".yml"})):
             if directory == "scripts" and "archived" in path.relative_to(root).parts:
                 continue
-            pieces.append(path.read_text(encoding="utf-8"))
+            if path.suffix == ".py":
+                pieces.append(_python_code_strings(path))
+            else:
+                pieces.append(path.read_text(encoding="utf-8"))
     for path in _iter_regular_files(root, "src", frozenset({".py"})):
-        pieces.append(_source_without_comments(path))
+        pieces.append(_python_code_strings(path))
     pieces.extend(path.read_text(encoding="utf-8") for path in _iter_regular_files(root, ".github"))
     for path in (root / "pyproject.toml", root / "GLOSSARY.md"):
         pieces.append(path.read_text(encoding="utf-8"))
@@ -182,9 +223,9 @@ def classify_paths(paths: Iterable[str], *, root: Path | None = None) -> Classif
     try:
         corpus = _corpus(root)
         for path in changed:
-            if path in corpus or PurePosixPath(path).name in corpus:
+            if path in corpus:
                 return Classification(False, f"{path}: runtime reference")
-    except (OSError, tokenize.TokenError, IndentationError, UnicodeError):
+    except (OSError, SyntaxError, tokenize.TokenError, IndentationError, UnicodeError):
         return Classification(False, "runtime reference scan unavailable")
     return Classification(True, "every changed documentation path is unreferenced")
 

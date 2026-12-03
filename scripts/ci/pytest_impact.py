@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# Decision record (2026-12-03, ci/pytest-code-only-scope):
+# - Only code changes and specifically gated documents/subsystems run pytest on
+#   PRs targeting dev; push events and main/release targets always run full.
+# - Unreferenced prose documentation, repository root guidance/config files,
+#   and edge/ changes emit mode="skip", kind="no-python-impact" (0 test files)
+#   so the pytest job exits with explicit success rather than being skipped.
+# - Public/specification docs and brand image assets under docs/ map strictly
+#   to tests/tooling/documentation/ (kind="docs-only"); non-Python subsystems
+#   (gui/, clients/, packaging/, sidecar/, .agents/, .claude/) map to their
+#   owning Python test directories; all unmapped, executable-under-docs, or
+#   non-regular/symlinked paths fail closed to full.
 """Choose and shard the public GitHub-hosted pytest suite.
 
 The public workflow has one plan interface.  Pull requests may select tests
@@ -33,11 +44,70 @@ _FULL_FILES = frozenset(
         "scripts/git_environment.py",
         "pyproject.toml",
         "uv.lock",
+        "VERSION",
+        "install.sh",
+        "install.ps1",
+        "Makefile",
         "tests/conftest.py",
         "tests/__init__.py",
+        "docs/domains/squire/SKILL-template.md",
+        "docs/guides/cutover-runbook.md",
     }
 )
-_FULL_PREFIXES = (".github/actions/", "tests/support/", "tests/fixtures/")
+_FULL_PREFIXES = (
+    ".github/actions/",
+    "tests/support/",
+    "tests/fixtures/",
+    "src/",
+    "crates/",
+    "contract/",
+    "conformance/",
+)
+_DOC_ASSET_SUFFIXES = frozenset({".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico"})
+_PUBLIC_DOC_FILES = frozenset(
+    {
+        "README.md",
+        "CONTRIBUTING.md",
+        "LICENSE",
+        "GLOSSARY.md",
+        "docs/guides/operator-guide.md",
+        "docs/guides/agent-secrets.md",
+        "docs/design/design-at10-capability-entry-map.md",
+    }
+)
+_SPECIFIC_DOC_TARGETS: dict[str, tuple[str, ...]] = {
+    "CHANGELOG.md": (
+        "tests/tooling/ci/hygiene/test_release_changelog_gate.py",
+        "tests/tooling/release/changelog/",
+        "tests/tooling/release/homepage/",
+    ),
+    "docs/reference/known-problems.md": ("tests/tooling/ci/windows/registries/",),
+    "docs/guides/e2e-impact.md": ("tests/tooling/ci/e2e_impact/test_workflow.py",),
+    "docs/reference/cli-command-inventory.json": (
+        "tests/tooling/ci/planning/test_ci_cli_help_inventory.py",
+    ),
+}
+_NO_PYTHON_IMPACT_FILES = frozenset(
+    {
+        "ROADMAP.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        ".gitignore",
+        ".gitattributes",
+        ".dockerignore",
+    }
+)
+_NO_PYTHON_IMPACT_PREFIXES = ("edge/",)
+_GUI_RELEASE_FILES = frozenset({"gui/package.json", "gui/package-lock.json"})
+_SUBSYSTEM_TARGETS: tuple[tuple[str, tuple[str, ...], str], ...] = (
+    ("gui/", ("tests/shell/gui/", "tests/tooling/gui/"), "GUI change maps to Python GUI tests"),
+    ("clients/", ("tests/tooling/release/shell/",), "native client change maps to shell release tests"),
+    ("packaging/", ("tests/tooling/release/shell/",), "packaging change maps to shell release tests"),
+    ("sidecar/", ("tests/tooling/ci/tailcat_wheel/", "tests/tooling/release/install/"), "sidecar change maps to wheel and install tests"),
+    (".agents/", ("tests/tooling/hooks/", "tests/tooling/documentation/"), "agent config change maps to hook and documentation tests"),
+    (".claude/", ("tests/tooling/hooks/", "tests/tooling/documentation/"), "claude config change maps to hook and documentation tests"),
+)
+_DOC_TEST_PREFIX = "tests/tooling/documentation/"
 _ALLOWED_TEST_TOP_DIRS = frozenset({"kernel", "identity", "daemon", "biz", "shell", "integration", "tooling", "scripts"})
 ALL_PYTHON_GUARDS = (
     "tests/kernel/language/test_exception_handler_bindings.py",
@@ -221,17 +291,37 @@ def standalone_test_modules(root: Path, candidates: list[str]) -> set[str]:
     return {path for path in candidates if path not in reverse}
 
 
-def _docs_selection(root: Path, paths: list[str]) -> tuple[set[str], list[str]]:
-    docs = [path for path in paths if path.startswith("docs/") and path.endswith(".md")]
+def _is_public_doc_or_asset(path: str) -> bool:
+    if path in _PUBLIC_DOC_FILES:
+        return True
+    if path.startswith("docs/i18n/") and path.endswith(".md"):
+        return True
+    return path.startswith("docs/") and PurePosixPath(path).suffix.lower() in _DOC_ASSET_SUFFIXES
+
+
+def _is_no_python_impact_path(path: str) -> bool:
+    return path in _NO_PYTHON_IMPACT_FILES or path.startswith(_NO_PYTHON_IMPACT_PREFIXES)
+
+
+def _docs_selection(root: Path, paths: list[str]) -> tuple[bool, list[str]]:
+    docs = [
+        path
+        for path in paths
+        if path.startswith("docs/")
+        and path.endswith(".md")
+        and path not in _FULL_FILES
+        and path not in _SPECIFIC_DOC_TARGETS
+        and not _is_public_doc_or_asset(path)
+    ]
     if not docs:
-        return set(), []
+        return False, []
     try:
         result = docs_only.classify_paths(docs, root=root)
     except (OSError, ValueError, UnicodeError):
-        return set(), ["documentation reference scan unavailable"]
+        return False, ["documentation reference scan unavailable"]
     if not result.docs_only:
-        return set(), [result.reason]
-    return {"tests/tooling/"}, []
+        return False, [result.reason]
+    return True, []
 
 
 def _test_selection(root: Path, paths: list[str], available: list[str]) -> tuple[set[str], list[str]]:
@@ -271,40 +361,87 @@ def plan_paths(root: Path, paths: Iterable[str], target: str = "dev") -> dict[st
         available = tracked_test_files(root)
         if not available:
             return full("tracked test set is empty")
-        if any(path in _FULL_FILES or path.startswith(_FULL_PREFIXES) or path.startswith("src/") for path in changed):
+        if not changed:
+            return full("empty change list")
+        if any(
+            not docs_only.valid_repository_path(path) or not docs_only.path_is_regular(root, path)
+            for path in changed
+        ):
+            return full("non-regular or invalid changed path")
+        if any(path in _FULL_FILES or path.startswith(_FULL_PREFIXES) for path in changed):
             return full("product, fixture, or selector infrastructure changed")
         if any(path.startswith("scripts/") and not path.startswith("scripts/ci/") for path in changed):
             return full("environment script changed")
-        if any(path == "scripts/git_environment.py" for path in changed):
-            return full("git environment changed")
         selected: set[str] = set()
         reasons: list[str] = []
-        docs_selected, docs_reasons = _docs_selection(root, changed)
+        has_no_python_impact = False
+        has_public_docs = False
+        has_non_doc_selection = False
+        docs_unreferenced, docs_reasons = _docs_selection(root, changed)
         if docs_reasons:
             return full(docs_reasons[0])
-        selected.update(docs_selected)
-        if docs_selected:
-            reasons.append("unreferenced documentation maps to tests/tooling")
+        if docs_unreferenced:
+            has_no_python_impact = True
+            reasons.append("unreferenced documentation requires no Python tests")
         test_selected, test_reasons = _test_selection(root, changed, available)
         if test_reasons:
             return full(test_reasons[0])
-        selected.update(test_selected)
         if test_selected:
+            selected.update(test_selected)
+            has_non_doc_selection = True
             reasons.append("test-tree change with reverse dependency closure")
         for path in changed:
+            if path in _SPECIFIC_DOC_TARGETS:
+                selected.update(_SPECIFIC_DOC_TARGETS[path])
+                has_non_doc_selection = True
+                reasons.append(f"gated document change maps to targeted tests: {path}")
+                continue
+            if _is_public_doc_or_asset(path):
+                selected.add(_DOC_TEST_PREFIX)
+                has_public_docs = True
+                reasons.append("public documentation or asset maps to tests/tooling/documentation")
+                continue
             if path.startswith("docs/") and path.endswith(".md"):
                 continue
+            if _is_no_python_impact_path(path):
+                has_no_python_impact = True
+                reasons.append("non-code path requires no Python tests")
+                continue
             if path.startswith(".github/") or path.startswith("scripts/ci/"):
-                if path not in {"scripts/ci/pytest_impact.py", "scripts/ci/docs_only.py"}:
-                    selected.update(path for path in available if path.startswith("tests/tooling/"))
-                    reasons.append("CI change maps to tests/tooling")
+                selected.update(candidate for candidate in available if candidate.startswith("tests/tooling/"))
+                has_non_doc_selection = True
+                reasons.append("CI change maps to tests/tooling")
                 continue
             if path.startswith("tests/"):
+                continue
+            matched_subsystem = False
+            for prefix, targets, reason in _SUBSYSTEM_TARGETS:
+                if path.startswith(prefix):
+                    selected.update(targets)
+                    if path in _GUI_RELEASE_FILES:
+                        selected.add("tests/tooling/release/")
+                    has_non_doc_selection = True
+                    reasons.append(reason)
+                    matched_subsystem = True
+                    break
+            if matched_subsystem:
                 continue
             return full(f"unmapped change: {path}")
         selected, guard_reasons = _guard_selection(root, changed, selected)
         if guard_reasons:
             return full(guard_reasons[0])
+        if any(path.endswith(".py") for path in changed):
+            has_non_doc_selection = True
+        unique_reasons = list(dict.fromkeys(reasons))
+        if not selected and has_no_python_impact and not has_non_doc_selection:
+            return {
+                "mode": "skip",
+                "kind": "no-python-impact",
+                "tests": [],
+                "groups": [],
+                "reasons": unique_reasons or ["non-code change requires no Python tests"],
+                "changedCount": len(changed),
+            }
         selected_paths = {
             path
             for candidate in selected
@@ -314,10 +451,14 @@ def plan_paths(root: Path, paths: Iterable[str], target: str = "dev") -> dict[st
         tests = sorted(selected_paths, key=lambda value: value.encode())
         if not tests:
             return full("selection produced no tracked test files")
-        unique_reasons = list(dict.fromkeys(reasons))
+        is_docs_only_kind = (
+            has_public_docs
+            and not has_non_doc_selection
+            and all(path.startswith(_DOC_TEST_PREFIX) for path in tests)
+        )
         return {
             "mode": "selected",
-            "kind": "docs-only" if docs_selected and not test_selected and all(path.startswith("docs/") and path.endswith(".md") for path in changed) else "selected",
+            "kind": "docs-only" if is_docs_only_kind else "selected",
             "tests": tests,
             "groups": sorted({path.split("/", 2)[1] for path in tests}),
             "reasons": unique_reasons or ["selected test files"],
@@ -344,7 +485,7 @@ def plan(root: Path, event: object, event_name: str) -> dict[str, object]:
     try:
         comparison = docs_only.pull_request_diff(root, event, event_name)
         decision = plan_paths(root, comparison.paths, target)
-        if decision["mode"] == "selected":
+        if decision["mode"] in {"selected", "skip"}:
             decision.update(
                 parent1=comparison.parent_sha,
                 head=comparison.head_sha,
@@ -392,15 +533,24 @@ def _write_meta(
 
 
 def emit_shard(root: Path, decision: dict[str, object], index: int, count: int, output: Path, meta: Path) -> int:
-    if decision["mode"] == "full":
+    mode = str(decision["mode"])
+    if mode == "skip":
+        if str(decision["kind"]) != "no-python-impact" or _selected_paths(decision):
+            raise ValueError("skip plan must declare no-python-impact and zero tests")
+        all_selected: list[str] = []
+        shard_paths: list[str] = []
+    elif mode == "full":
         all_selected = tracked_test_files(root)
+        if not all_selected:
+            raise ValueError("selected test set is empty")
+        shard_paths = _shard_paths(all_selected, index, count, mode)
+        if not shard_paths:
+            raise ValueError("full shard is empty")
     else:
         all_selected = sorted(set(_selected_paths(decision)), key=lambda value: value.encode())
-    if not all_selected:
-        raise ValueError("selected test set is empty")
-    shard_paths = _shard_paths(all_selected, index, count, str(decision["mode"]))
-    if decision["mode"] == "full" and not shard_paths:
-        raise ValueError("full shard is empty")
+        if not all_selected:
+            raise ValueError("selected test set is empty")
+        shard_paths = _shard_paths(all_selected, index, count, mode)
     digest = hashlib.sha256(json.dumps(all_selected, separators=(",", ":")).encode()).hexdigest()
     output.write_text("".join(f"{path}\n" for path in shard_paths), encoding="utf-8")
     _write_meta(meta, decision, index, len(all_selected), len(shard_paths), digest)
