@@ -43,7 +43,8 @@
       "docs/assets/brand/hyprial-lockup-en-dark.png",
       "docs/assets/brand/hyprial-lockup-en-light.png",
       "docs/design/product-rename-mobe-2026-12-03.md",
-      "scripts/rename/README.md"
+      "scripts/rename/README.md",
+      "scripts/verify/mobe_rename_allowlist.json"
     ],
     "lock_files": [
       "Cargo.lock",
@@ -65,15 +66,15 @@
     ]
   },
   "expected_counts": {
-    "env_upper": 5526,
+    "env_upper": 5495,
     "go_module_path": 73,
-    "harness_bridge": 397,
+    "harness_bridge": 396,
     "identifier_camel": 120,
-    "identifier_lower": 48625,
+    "identifier_lower": 48527,
     "native_bundle_id": 0,
     "oidc_issuer": 18,
     "product_name": 423,
-    "product_name_caps": 219
+    "product_name_caps": 214
   },
   "identifier_check": {
     "code_suffixes": [
@@ -284,13 +285,13 @@
       "id": "company_identifiers",
       "kept": {
         "company_domain": {
-          "files": 113,
-          "spans": 334,
+          "files": 112,
+          "spans": 330,
           "spellings": {
-            "agents.hyprial.com": 17,
+            "agents.hyprial.com": 15,
             "api.hyprial.ai": 20,
-            "auth.hyprial.com": 55,
-            "code.hyprial.com": 20,
+            "auth.hyprial.com": 54,
+            "code.hyprial.com": 19,
             "derpmap.hyprial.ai": 11,
             "dl.hyprial.com": 59,
             "git.internal.hyprial.com": 8,
@@ -572,7 +573,7 @@
   ],
   "measured_on": {
     "date": "2026-12-03",
-    "head": "19000bdb534b50c37596ac519c34edb967930a76"
+    "head": "0ca475467e5e59df5d57b779c12011b051a07a48"
   },
   "pre_rules": [
     {
@@ -674,6 +675,11 @@
       "pattern": "DeepSeek、Hyprial 等非 OpenAI 模型厂商"
     },
     {
+      "category": "retired_installation",
+      "file": "CHANGELOG.md",
+      "pattern": "`~/\\.hyprial`|`com\\.hyprial\\.hyprial\\.daemon`|`hyprial(?:-<id>)?\\.service`"
+    },
+    {
       "category": "glossary_company_entry",
       "file": "GLOSSARY.md",
       "pattern": "(?m)^\\| Hyprial \\|.*$"
@@ -687,6 +693,16 @@
       "category": "company_model_service",
       "file": "gui/src/features/connections/credentials-view-model.ts",
       "pattern": "label: 'Hyprial'"
+    },
+    {
+      "category": "organisation_name",
+      "file": "tests/shell/cli/org/test_cli_org.py",
+      "pattern": "# HyprialOS organization"
+    },
+    {
+      "category": "organisation_name",
+      "file": "tests/tooling/release/homepage/test_public_changelog_sync.py",
+      "pattern": "\\bscope(?:_zh)?[\"']?: [\"']HyprialOS[\"']"
     }
   ],
   "rules": [
