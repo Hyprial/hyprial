@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import random
 
@@ -60,6 +61,38 @@ def test_reordered_duplicated_dropped_and_partitioned_broadcasts_converge(bus: B
     converge(nodes)
     assert same_state(*nodes)
     _close(*nodes)
+
+
+def test_remote_tree_reads_hold_the_host_lock(monkeypatch: pytest.MonkeyPatch) -> None:
+    source = MemoryHost("node-a")
+    receiver = MemoryHost("node-b")
+    source.write_text("doc-1", "body")
+    update, vector = source.read_update("tree", b"\x00")
+    tree = receiver._doc("tree")
+    get_map = Map._get_or_insert
+    observed = []
+
+    def try_host_lock() -> bool:
+        if receiver.lock.acquire(blocking=False):
+            receiver.lock.release()
+            return True
+        return False
+
+    with ThreadPoolExecutor(max_workers=1) as observer:
+        def check_map_read(root, name, doc):
+            if doc is tree and name == "nodes":
+                observed.append(name)
+                assert not observer.submit(try_host_lock).result(timeout=5), (
+                    "another thread acquired the host lock during a tree transaction"
+                )
+            return get_map(root, name, doc)
+
+        assert observer.submit(try_host_lock).result(timeout=5)
+        monkeypatch.setattr(Map, "_get_or_insert", check_map_read)
+        receiver.apply_remote("tree", update, vector, "node-a")
+
+    assert observed
+    assert receiver.visible == [("doc-1", None)]
 
 
 def test_pure_deletions_reach_a_peer_that_missed_the_broadcast(bus: Bus) -> None:

@@ -301,6 +301,18 @@ _HISTORY_RESULT = {
             ),
         },
         "recordAvailable": _RECORD_AVAILABLE,
+        "pageCompleteness": {
+            "enum": ["complete", "syncing", "unknown"],
+            "description": (
+                "Completeness of this query for the authenticated caller. Complete "
+                "means the visible page can be confirmed. Syncing means pending "
+                "record content may change this page; retry with the same mode, "
+                "cursor and limit. Unknown means completeness could not be determined, "
+                "such as when a record read failed and only the local queue answered. "
+                "Treat an omitted field as unknown. "
+                "A complete empty page only confirms that the requested range is empty."
+            ),
+        },
         **GROUP_HISTORY_PROPERTIES,
     },
     "required": [
@@ -352,7 +364,7 @@ _HISTORY_ERRORS = (
     ),
     MethodError(
         ipc_errors.CONVERSATION_NOT_MEMBER, _data(conversationId=_STRING),
-        description="the caller is not a current member of this group",
+        description="the caller's current membership in this group could not be confirmed",
     ),
     MethodError(
         ipc_errors.DAEMON_UNAVAILABLE,

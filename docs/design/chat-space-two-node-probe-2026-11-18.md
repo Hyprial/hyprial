@@ -6,6 +6,7 @@
 - 读数基线：`origin/dev` @ `564337f81`
 - 前置稿：`docs/design/chat-space-and-group-chat-probe-2026-11-17.md`（P3）
 - 标注：【已测】= 本次新增的测试固定了这一行为；【已核】= 读了代码，带 `文件:行`；【推断】= 由前两者推出，没有运行
+- join 后首次读取的产品承诺见[加入空间后的会话历史首读](conversation-history-first-read-2026-12-01.md)。下文保留探针当时的观测。
 - 路径省略 `src/hyprial/daemon/impl/`
 - 本稿只写统计与分析逻辑，不写访问控制机制
 

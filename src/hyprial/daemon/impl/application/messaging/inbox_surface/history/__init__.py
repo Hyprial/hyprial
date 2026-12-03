@@ -271,6 +271,8 @@ class _MessageHistoryMixin:
         to the cell's thread that the record lacks, the queue rows hydrated
         by the delivery facade exactly as ``message.history`` hydrates them.
         A conversation the caller has no message of answers an empty page.
+        If the daemon has no record placement, the queue-only response
+        keeps its legacy shape. An omitted completeness field means unknown.
         """
 
         from hyprial.daemon.impl.conversations import merged_read, thread_filtered
@@ -292,7 +294,7 @@ class _MessageHistoryMixin:
             ),
             None,
         )
-        recorded, available = record_messages_for(
+        recorded, available, pending = record_messages_for(
             self,
             cell_id,
             keys=self._consumer_read_keys(participant),
@@ -322,11 +324,15 @@ class _MessageHistoryMixin:
             conversation_id=cell_id,
             classed=True,
         )
-        return {
-            **page,
-            "legacyConversationId": legacy,
-            "recordAvailable": available,
-        }
+        completeness = "complete"
+        if not available:
+            completeness = "unknown"
+        elif pending and (head is not None or recorded):
+            completeness = "syncing"
+        page.update(legacyConversationId=legacy, recordAvailable=available)
+        if getattr(self, "_conversation_placement", None) is not None:
+            page["pageCompleteness"] = completeness
+        return page
 
     def _listed_heads(self, participant: str) -> tuple[tuple[Any, ...], bool]:
         """The caller's queue heads merged with its record heads (RM1)."""

@@ -101,8 +101,6 @@
   not recorded; the field, not an empty `message`, decides it. An entry with an
   empty `message` and no `bodyOmitted` renders as any other entry: the record
   answered no reason, so the page claims none.
-  `recordAvailable: false` changes nothing on the page: the answer came from
-  the local queue and is still the history (no indicator yet, KP-103).
 - Nothing is selected automatically. With a trusted send capability, a target
   without a discovered conversation can start one; reads follow acceptance.
 - The target directory is not the chat list: the view lists discovered conversations
@@ -149,6 +147,7 @@ import {
   type ChatSendApi,
 } from './daemon-api';
 import type { ConversationHead, ConversationKind, ConversationPage, GroupHead, HistoryPage, HistoryMode, QueryEntry } from './message-read-api';
+import { applyHistoryPage, EMPTY_HISTORY_PROGRESS, nextHistoryQuery, pollHistory, TAIL_HISTORY_QUERY, type HistoryProgress } from './history-progress';
 import { sendSessionsFromMessages, type SendDirectoryTarget } from './send-session-selection';
 import { agentTargetDisplayName } from '../../agent-chat';
 
@@ -187,7 +186,7 @@ export interface ConnectedChatOperation {
   readonly error?: string;
 }
 
-export interface ConnectedChatEntry {
+export interface ConnectedChatEntry extends HistoryProgress {
   /** The id `message.send` takes; also the session selector's value. */
   readonly conversationId: string | null;
   /** The conversation document (`c.` id) history is read from; null until a directory head names it. */
@@ -195,8 +194,6 @@ export interface ConnectedChatEntry {
   readonly historyStatus: 'loading' | 'ready' | 'error' | 'unconfirmed' | 'new' | 'unread';
   readonly historyError?: string;
   readonly messages: readonly ConversationMessage[];
-  readonly nextCursor?: string | null;
-  readonly headCursor?: string | null;
   readonly loadingMore?: boolean;
   readonly operation?: ConnectedChatOperation;
   /** Exact wire copy for the active dispatch; never a claim of delivery. */
@@ -327,7 +324,7 @@ export class ConnectedChatController {
   /** (peer, send id) → document id, filled only from `conversations.list` heads. */
   private documents = new Map<string, string>();
   private eligible: readonly ConnectedChatTargetRow[] = [];
-  private refreshing = false;
+  private refreshEpoch?: number;
   /** (peer, send id) → attach budget of an entry waiting for its document. */
   private attaching = new Map<string, AttachBudget>();
   private directoryRefused = false;
@@ -616,9 +613,10 @@ export class ConnectedChatController {
     }
     this.historyEpoch += 1;
     this.entry(targetId, {
+      ...EMPTY_HISTORY_PROGRESS,
       conversationId: null, documentId: null,
       historyStatus: this.unstartedStatus(),
-      historyError: undefined, messages: [], nextCursor: null, loadingMore: false,
+      historyError: undefined, messages: [], loadingMore: false,
     });
   }
 
@@ -664,6 +662,7 @@ export class ConnectedChatController {
       if (waiting) this.attaching.set(documentKey(targetId, adopted), { reads: 0, dueAtMs: 0 });
       this.update({ recoveryPending: false });
       this.entry(targetId, {
+        ...(current.conversationId === adopted ? {} : EMPTY_HISTORY_PROGRESS),
         conversationId: adopted,
         documentId: read ? current.documentId : this.knownDocument(targetId, adopted),
         historyStatus,
@@ -736,12 +735,12 @@ export class ConnectedChatController {
     const epoch = ++this.historyEpoch;
     const prior = this.snapshot.entries[targetId];
     if (!history) {
-      this.entry(targetId, { conversationId, documentId: null, historyStatus: 'unconfirmed', messages: [], nextCursor: null, loadingMore: false });
+      this.entry(targetId, { ...EMPTY_HISTORY_PROGRESS, conversationId, documentId: null, historyStatus: 'unconfirmed', messages: [], loadingMore: false });
       return;
     }
     this.entry(targetId, {
-      conversationId, documentId: null, historyStatus: 'loading', historyError: undefined, messages: [],
-      nextCursor: null, headCursor: null, loadingMore: false,
+      ...EMPTY_HISTORY_PROGRESS,
+      conversationId, documentId: null, historyStatus: 'loading', historyError: undefined, messages: [], loadingMore: false,
     });
     const key = documentKey(targetId, conversationId);
     const budget = this.attaching.get(key);
@@ -784,12 +783,12 @@ export class ConnectedChatController {
     const documentId = lookup.documentId;
     this.entry(targetId, { documentId });
     try {
-      const page = await history(documentId, undefined, 'tail');
+      const page = await history(documentId, ...TAIL_HISTORY_QUERY);
       if (epoch !== this.historyEpoch) return;
       this.attaching.delete(key);
       this.entry(targetId, {
+        ...applyHistoryPage(EMPTY_HISTORY_PROGRESS, TAIL_HISTORY_QUERY, page),
         conversationId, historyStatus: 'ready',
-        nextCursor: page.nextOlderCursor ?? page.nextCursor, headCursor: page.headCursor,
         messages: mergeMessages(sentRows(), page.entries, targetId, this.port.identity),
       });
     } catch (error) {
@@ -809,38 +808,51 @@ export class ConnectedChatController {
     }
   }
 
-  async refresh(): Promise<void> {
+  async refresh(reload = false): Promise<void> {
     const targetId = this.snapshot.activeTargetId;
     const entry = targetId ? this.snapshot.entries[targetId] : undefined;
     const history = this.port.history;
-    if (this.refreshing || !targetId || !history || !entry?.conversationId || entry.loadingMore) return;
+    if (!targetId || !history || !entry?.conversationId) return;
     const conversationId = entry.conversationId;
-    const budget = entry.historyStatus === 'unread' ? this.attaching.get(documentKey(targetId, conversationId)) : undefined;
-    if (budget) {
-      this.refreshing = true;
-      try { await this.attach(targetId, conversationId, budget, history); } finally { this.refreshing = false; }
+    if (reload && (entry.historyStatus !== 'ready' || !entry.pendingHistory?.size)) {
+      await this.loadHistory(targetId, conversationId);
       return;
     }
-    if (entry.historyStatus !== 'ready' || !entry.documentId) return;
-    const documentId = entry.documentId;
     const epoch = this.historyEpoch;
-    this.refreshing = true;
+    if (this.refreshEpoch === epoch || entry.loadingMore) return;
+    const budget = entry.historyStatus === 'unread' ? this.attaching.get(documentKey(targetId, conversationId)) : undefined;
+    this.refreshEpoch = epoch;
     try {
-      const headCursor = entry.headCursor ?? null;
-      const page = await history(documentId, headCursor ?? undefined, headCursor ? 'after' : 'tail');
+      if (budget) {
+        await this.attach(targetId, conversationId, budget, history);
+        return;
+      }
+      if (entry.historyStatus !== 'ready' || !entry.documentId) return;
+      const query = nextHistoryQuery(entry, entry.headCursor ? [entry.headCursor, 'after'] : TAIL_HISTORY_QUERY);
+      const page = await history(entry.documentId, ...query);
       if (epoch !== this.historyEpoch || this.snapshot.activeTargetId !== targetId) return;
       const current = this.snapshot.entries[targetId];
-      if (current?.conversationId !== conversationId) return;
+      if (current?.conversationId !== conversationId || current.historyStatus !== 'ready') return;
       this.entry(targetId, {
+        ...applyHistoryPage(current, query, page),
         messages: mergeMessages(current.messages, page.entries, targetId, this.port.identity),
-        headCursor: headCursor ? page.nextCursor ?? page.headCursor ?? headCursor : page.headCursor ?? null,
         historyError: undefined,
       });
     } catch (error) {
-      if (epoch === this.historyEpoch && this.snapshot.activeTargetId === targetId) {
-        this.entry(targetId, { historyError: `消息更新失败：${failureText(error)}` });
-      }
-    } finally { this.refreshing = false; }
+      if (epoch !== this.historyEpoch || this.snapshot.activeTargetId !== targetId) return;
+      const refusal = reload ? methodRefusal(error) : null;
+      if (refusal !== null) this.port.reportUnavailable?.('读取消息', refusal);
+      else this.historyReadFailed(targetId, error, `消息更新失败：${failureText(error)}`);
+    } finally {
+      if (this.refreshEpoch === epoch) this.refreshEpoch = undefined;
+    }
+  }
+
+  private historyReadFailed(targetId: string, error: unknown, historyError: string, loadingOlder = false): void {
+    const revoked = error instanceof ClientError && ['CONVERSATION_NOT_FOUND', 'CONVERSATION_NOT_MEMBER'].includes(error.code);
+    this.entry(targetId, revoked
+      ? { ...EMPTY_HISTORY_PROGRESS, historyStatus: 'error', historyError, messages: [], loadingMore: false }
+      : { historyError, ...(loadingOlder ? { loadingMore: false } : {}) });
   }
 
   /** One budgeted background attempt to find and read the document of an entry waiting for it. */
@@ -869,13 +881,13 @@ export class ConnectedChatController {
     }
     if (lookup.status === 'found') {
       try {
-        const page = await history(lookup.documentId, undefined, 'tail');
+        const page = await history(lookup.documentId, ...TAIL_HISTORY_QUERY);
         if (!fresh()) { budget.reads -= 1; return; }
         this.attaching.delete(key);
         this.entry(targetId, {
+          ...applyHistoryPage(EMPTY_HISTORY_PROGRESS, TAIL_HISTORY_QUERY, page),
           documentId: lookup.documentId, historyStatus: 'ready', historyError: undefined,
           messages: mergeMessages(this.snapshot.entries[targetId].messages, page.entries, targetId, this.port.identity),
-          headCursor: page.headCursor ?? null, nextCursor: page.nextOlderCursor ?? page.nextCursor,
         });
         return;
       } catch (error) {
@@ -900,28 +912,26 @@ export class ConnectedChatController {
     if (!history || this.snapshot.activeTargetId !== targetId || !entry?.documentId
       || !entry.nextCursor || entry.loadingMore || entry.historyStatus !== 'ready') return;
     const epoch = this.historyEpoch;
-    const cursor = entry.nextCursor;
+    const query = [entry.nextCursor, 'older'] as const;
     this.entry(targetId, { loadingMore: true, historyError: undefined });
     try {
-      const page = await history(entry.documentId, cursor, 'older');
-      if (epoch !== this.historyEpoch) return;
-      const messages = this.snapshot.entries[targetId].messages;
-      const ids = new Set(messages.map(message => message.id));
+      const page = await history(entry.documentId, ...query);
+      const current = this.snapshot.entries[targetId];
+      if (epoch !== this.historyEpoch || current.historyStatus !== 'ready') return;
       this.entry(targetId, {
+        ...applyHistoryPage(current, query, page, true),
         loadingMore: false,
-        nextCursor: (page.nextOlderCursor ?? page.nextCursor) === cursor ? null : (page.nextOlderCursor ?? page.nextCursor),
-        messages: [...page.entries.filter(message => !ids.has(message.messageId))
-          .map(message => messageOf(message, targetId, this.port.identity)), ...messages],
+        messages: mergeMessages(current.messages, page.entries, targetId, this.port.identity),
       });
     } catch (error) {
-      if (epoch !== this.historyEpoch) return;
+      if (epoch !== this.historyEpoch || this.snapshot.entries[targetId].historyStatus !== 'ready') return;
       const refusal = methodRefusal(error);
       if (refusal !== null) {
         this.entry(targetId, { loadingMore: false });
         this.port.reportUnavailable?.('读取消息', refusal);
         return;
       }
-      this.entry(targetId, { loadingMore: false, historyError: `历史消息读取失败：${failureText(error)}` });
+      this.historyReadFailed(targetId, error, `历史消息读取失败：${failureText(error)}`, true);
     }
   }
 }
@@ -946,25 +956,7 @@ export function useConnectedChat(
     capabilities.chatSession?.actor, reportUnavailable]);
   useEffect(() => {
     void controller.start();
-    let cancelled = false;
-    let reading = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const schedule = () => {
-      clearTimeout(timer);
-      if (cancelled || reading || document.visibilityState === 'hidden') return;
-      timer = setTimeout(async () => {
-        reading = true;
-        try { await controller.refresh(); }
-        finally { reading = false; schedule(); }
-      }, 2000);
-    };
-    schedule();
-    document.addEventListener('visibilitychange', schedule);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-      document.removeEventListener('visibilitychange', schedule);
-    };
+    return pollHistory(() => { void controller.refresh(); });
   }, [controller]);
   return controller;
 }

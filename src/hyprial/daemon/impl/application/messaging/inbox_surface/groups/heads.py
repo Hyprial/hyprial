@@ -5,8 +5,8 @@ Decision notes (group chat design draft §3.4, brief GC2):
 - The heads are computed from the group documents alone, never from the
   delivery queue: one listing of the group directories, then one read and
   fold per group, with no cache and no index.
-- A group is listed for a caller that is a current member of it; a
-  directory that does not fold to a ``created`` entry is not a group.
+- A group is listed when its log confirms creation and current membership
+  for the caller. A partial log can confirm only the group owner.
 - ``lastMessageAtMs`` is the newest entry of any class, so a new group sorts
   by its last membership entry; ``lastMessageId`` and ``messages`` count
   interaction messages.
@@ -68,9 +68,10 @@ def group_heads(app: Any, participant: str) -> tuple[tuple[GroupHead, ...], bool
         log = group_log(app)
         heads = []
         for group_id in log.groups():
-            entries = log.read(group_id)
+            read = log.read_status(group_id)
+            entries = read.entries
             state = fold_group(entries)
-            if state.created_by is None or state.member(member_id) is None:
+            if state.created_by is None or state.member(member_id, pending=read.pending) is None:
                 continue
             messages = [entry for entry in entries if entry.message_class == CLASS_INTERACTION]
             heads.append(GroupHead(

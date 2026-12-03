@@ -13,12 +13,24 @@ import { ClientError, methodRefusal } from '../../../client';
 import { useNotifyUnavailable } from '../../../components/notifications';
 import { useGuiCapabilities } from '../../../app/capabilities';
 import { useAgentDirectory, directoryRowToView, type AgentDirectoryRow } from '../../agents';
-import { agentUriDisplayName } from '../../agent-chat';
+import { agentUriDisplayName, BODY_NOT_RECORDED } from '../../agent-chat';
+import { applyHistoryPage, EMPTY_HISTORY_PROGRESS, historyNotice, nextHistoryQuery, pollHistory, type HistoryProgress } from './history-progress';
 import { type ConversationPage, type HistoryPage, type MessageReadApi } from './message-read-api';
 
 type ReadFailure = { readonly code: string; readonly requestId: string | null };
 type Directory = { state: 'loading' | 'unavailable' } | { state: 'error'; failure: ReadFailure } | { state: 'ready'; page: ConversationPage; loadingMore: boolean };
-type History = { state: 'loading'; conversationId: string | null } | { state: 'error'; conversationId: string; failure: ReadFailure } | { state: 'ready'; conversationId: string; page: HistoryPage; loadingMore: boolean; moreFailure?: ReadFailure };
+type ReadyHistory = HistoryProgress & {
+  state: 'ready'; conversationId: string; entries: HistoryPage['entries']; loadingMore: boolean; moreFailure?: ReadFailure;
+};
+type History = { state: 'loading'; conversationId: string | null } | { state: 'error'; conversationId: string; failure: ReadFailure } | ReadyHistory;
+
+const FIRST_HISTORY_QUERY = [] as const;
+
+function mergeEntries(current: HistoryPage['entries'], incoming: HistoryPage['entries']): HistoryPage['entries'] {
+  const entries = new Map(current.map(entry => [entry.messageId, entry]));
+  for (const entry of incoming) entries.set(entry.messageId, entry);
+  return [...entries.values()].sort((a, b) => a.createdAtMs - b.createdAtMs || a.messageId.localeCompare(b.messageId));
+}
 
 function failureOf(error: unknown): ReadFailure {
   return error instanceof ClientError
@@ -69,10 +81,44 @@ export function MessageSessionsSection({ api }: { readonly api?: MessageReadApi 
     let active = true;
     setHistoryEpoch(apiEpoch.current);
     setHistory({ state: 'loading', conversationId: selected });
-    void api.history(selected).then(page => { if (active && currentApi.current === api && historyGeneration.current === generation) setHistory({ state: 'ready', conversationId: selected, page, loadingMore: false }); })
-      .catch(error => { if (active && currentApi.current === api && historyGeneration.current === generation) setHistory({ state: 'error', conversationId: selected, failure: failureOf(error) }); });
+    void api.history(selected, ...FIRST_HISTORY_QUERY).then(page => {
+      if (active && currentApi.current === api && historyGeneration.current === generation) setHistory({
+        ...applyHistoryPage(EMPTY_HISTORY_PROGRESS, FIRST_HISTORY_QUERY, page),
+        state: 'ready', conversationId: selected, entries: mergeEntries([], page.entries), loadingMore: false,
+      });
+    }).catch(error => { if (active && currentApi.current === api && historyGeneration.current === generation) setHistory({ state: 'error', conversationId: selected, failure: failureOf(error) }); });
     return () => { active = false; };
   }, [api, selected]);
+
+  useEffect(() => {
+    if (!api || !selected || historyEpoch !== apiEpoch.current || history.state !== 'ready'
+      || history.conversationId !== selected || history.loadingMore || !history.pendingHistory?.size) return;
+    const generation = historyGeneration.current;
+    let active = true;
+    let reading = false;
+    const fresh = () => active && currentApi.current === api && historyGeneration.current === generation;
+    const stop = pollHistory(async () => {
+      if (!fresh() || reading) return;
+      const query = nextHistoryQuery(history, FIRST_HISTORY_QUERY);
+      reading = true;
+      try {
+        const page = await api.history(selected, ...query);
+        if (fresh()) setHistory({
+          ...history,
+          ...applyHistoryPage(history, query, page),
+          entries: mergeEntries(history.entries, page.entries),
+        });
+      } catch (error) {
+        const failure = failureOf(error);
+        if (fresh() && ['CONVERSATION_NOT_FOUND', 'CONVERSATION_NOT_MEMBER'].includes(failure.code)) {
+          setHistory({ state: 'error', conversationId: selected, failure });
+        }
+      } finally {
+        reading = false;
+      }
+    });
+    return () => { active = false; stop(); };
+  }, [api, selected, history, historyEpoch]);
 
   const conversations = directory.state === 'ready' ? directory.page.entries : [];
 
@@ -101,16 +147,26 @@ export function MessageSessionsSection({ api }: { readonly api?: MessageReadApi 
   async function more(cursor: string) {
     if (!api || !selected || history.state !== 'ready' || history.loadingMore) return;
     const conversationId = selected;
-    const current = history.page;
+    const query = [cursor] as const;
     const generation = ++historyGeneration.current;
     setHistory({ ...history, loadingMore: true, moreFailure: undefined });
     try {
-      const page = await api.history(conversationId, cursor);
+      const page = await api.history(conversationId, ...query);
       if (page.nextCursor === cursor) throw new Error('历史分页游标重复');
-      if (currentApi.current === api && historyGeneration.current === generation) setHistory(value => value.conversationId === conversationId ?
-        { state: 'ready', conversationId, page: { entries: [...current.entries, ...page.entries], nextCursor: page.nextCursor }, loadingMore: false } : value);
+      if (currentApi.current === api && historyGeneration.current === generation) setHistory(value => value.conversationId === conversationId ? {
+        ...history,
+        ...applyHistoryPage(history, query, page, true),
+        entries: mergeEntries(history.entries, page.entries),
+        loadingMore: false,
+        moreFailure: undefined,
+      } : value);
     } catch (error) {
       if (currentApi.current !== api || historyGeneration.current !== generation) return;
+      const failure = failureOf(error);
+      if (['CONVERSATION_NOT_FOUND', 'CONVERSATION_NOT_MEMBER'].includes(failure.code)) {
+        setHistory({ state: 'error', conversationId, failure });
+        return;
+      }
       const refusal = methodRefusal(error);
       if (refusal !== null) {
         setHistory(value => value.conversationId === conversationId ? { ...history, loadingMore: false } : value);
@@ -118,15 +174,18 @@ export function MessageSessionsSection({ api }: { readonly api?: MessageReadApi 
         return;
       }
       setHistory(value => value.conversationId === conversationId ?
-        { ...history, loadingMore: false, moreFailure: failureOf(error) } : value);
+        { ...history, loadingMore: false, moreFailure: failure } : value);
     }
   }
 
   const agents = useAgentDirectory(useGuiCapabilities().agents);
   const agentRows = agents.status === 'ready' ? agents.rows : [];
   const conversationForAgent = (row: AgentDirectoryRow) => conversations.find(conversation => conversation.peer === row.uri) ?? null;
+  const listedByAgent = new Set(agentRows.map(row => conversationForAgent(row)?.documentId));
+  const additionalConversations = conversations.filter(conversation => !listedByAgent.has(conversation.documentId));
+  const selectedConversation = conversations.find(conversation => conversation.documentId === selected);
   const selectedAgent = agentRows.find(row => row.actor === activeActor)
-    ?? agentRows.find(row => conversationForAgent(row)?.documentId === selected)
+    ?? agentRows.find(row => row.uri === selectedConversation?.peer)
     ?? null;
   const roleSummary = (row: AgentDirectoryRow) => directoryRowToView(row).role || '职责未确认';
   const availability = (row: AgentDirectoryRow) => row.runState.runtime === 'online'
@@ -162,21 +221,28 @@ export function MessageSessionsSection({ api }: { readonly api?: MessageReadApi 
         : null;
 
   const threadMessages = (() => {
-    if (!selectedAgent && !selected) return <p role="status">选择一个 Agent 开始对话。</p>;
-    if (selectedAgent && !conversationForAgent(selectedAgent)) return <p role="status">此 Agent 暂无消息。</p>;
-    if (!selected) return <p role="status">此 Agent 暂无消息。</p>;
+    if (!selectedAgent && !selected) return <p role="status">选择一个会话查看消息。</p>;
+    if (!selected) return <p role="status">尚未找到此 Agent 的历史会话。</p>;
     if (historyEpoch !== apiEpoch.current || history.conversationId !== selected || history.state === 'loading') return <p role="status">正在读取历史消息</p>;
     if (history.state === 'error') return <div role="alert"><p>消息暂时无法读取。请稍后再试。</p><FailureDetail failure={history.failure} /></div>;
-    if (history.page.entries.length === 0) return <p role="status">此会话暂无消息</p>;
-    return <ol>{history.page.entries.map(entry =>
-      <li key={entry.messageId} className="chat-message"><strong>{agentUriDisplayName(agentRows, entry.from)}</strong>：{entry.message}</li>)}</ol>;
+    const notice = historyNotice(history);
+    return <>
+      {notice && <p role="status">{notice}</p>}
+      {history.entries.length === 0 && history.historyEmpty && <p role="status">此会话暂无消息</p>}
+      {history.entries.length > 0 && <ol>{history.entries.map(entry =>
+        <li key={entry.messageId} className="chat-message">
+          <strong>{agentUriDisplayName(agentRows, entry.from)}</strong>：{entry.bodyOmitted === undefined ? entry.message : <span>{BODY_NOT_RECORDED}</span>}
+        </li>)}</ol>}
+    </>;
   })();
 
   const threadFooter = selected && historyEpoch === apiEpoch.current && history.conversationId === selected && history.state === 'ready' && history.moreFailure
     ? <div role="alert"><p>更多历史消息读取失败</p><FailureDetail failure={history.moreFailure} /></div>
     : null;
-  const loadMore = selected && historyEpoch === apiEpoch.current && history.conversationId === selected && history.state === 'ready' && history.page.nextCursor
-    ? <Button variant="text" size="compact" disabled={history.loadingMore} onClick={() => void more(history.page.nextCursor!)}>加载更多</Button>
+  const nextCursor = selected && historyEpoch === apiEpoch.current && history.conversationId === selected && history.state === 'ready'
+    ? history.nextCursor : null;
+  const loadMore = nextCursor && history.state === 'ready'
+    ? <Button variant="text" size="compact" disabled={history.loadingMore} onClick={() => void more(nextCursor)}>加载更多</Button>
     : null;
 
   return <section aria-label="历史会话目录" className="message-sessions">
@@ -196,7 +262,21 @@ export function MessageSessionsSection({ api }: { readonly api?: MessageReadApi 
                 <span className="chat-list-copy"><strong>{row.displayName}</strong><span>{roleSummary(row)}</span></span>
               </button>
             </li>;
-          })}</ul> : listPlaceholder}
+          })}</ul> : additionalConversations.length === 0 ? listPlaceholder : null}
+          {additionalConversations.length > 0 && <ul aria-label="会话">{additionalConversations.map(conversation => {
+            const name = agentUriDisplayName(agentRows, conversation.peer);
+            const active = selected === conversation.documentId;
+            return <li key={conversation.documentId}>
+              <button type="button" className={`chat-list-item${active ? ' chat-list-item--selected' : ''}`} aria-pressed={active}
+                onClick={() => {
+                  setSelectedActor(null);
+                  setSelection({ id: conversation.documentId, epoch: apiEpoch.current });
+                }}>
+                <span className="chat-list-avatar" aria-hidden="true">{name.slice(0, 1)}</span>
+                <span className="chat-list-copy"><strong>{name}</strong></span>
+              </button>
+            </li>;
+          })}</ul>}
           {noConversationsYet}
           {directory.state === 'ready' && directory.page.nextCursor &&
             <Button variant="text" size="compact" disabled={directory.loadingMore} onClick={() => void moreConversations()}>加载更多会话</Button>}
@@ -205,7 +285,7 @@ export function MessageSessionsSection({ api }: { readonly api?: MessageReadApi 
 
       <section className="chat-thread" aria-label="只读消息">
         <header className="chat-head">
-          <h2>{selectedAgent?.displayName ?? (selected ? '只读会话' : '选择 Agent')}</h2>
+          <h2>{selectedAgent?.displayName ?? (selectedConversation ? agentUriDisplayName(agentRows, selectedConversation.peer) : '选择会话')}</h2>
         </header>
         <div className="chat-messages">
           {threadMessages}

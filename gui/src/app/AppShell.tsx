@@ -65,6 +65,7 @@ import '../components/notification.css';
 import { Rail } from '../components/Rail';
 import { ChatPage } from '../pages/ChatPage';
 import { ConnectedChatPage } from '../pages/ConnectedChatPage';
+import { MessageSessionsSection, type MessageReadApi } from '../features/chat-channels';
 import { ConnectionsPage } from '../pages/ConnectionsPage';
 import { ContactsPage } from '../pages/ContactsPage';
 import { FirstRunPage } from '../pages/FirstRunPage';
@@ -104,6 +105,7 @@ function renderPage(
   state: AppState,
   dispatch: Dispatch<AppAction>,
   connected: boolean,
+  readOnlyChat?: MessageReadApi,
   orgModel?: OrgViewModel,
   orgCopy?: OrgCopyHandler,
   agentSeed?: AgentSeed,
@@ -123,6 +125,9 @@ function renderPage(
     : (agentId: string) => dispatch({ type: 'open-agent', agentId });
   switch (state.page) {
     case 'chat':
+      if (readOnlyChat) return <section className="page page-chat" data-page="chat">
+        <MessageSessionsSection api={readOnlyChat} />
+      </section>;
       if (connected) return <ConnectedChatPage initialTargetId={state.chatIntentTargetId}
         openedTargetIds={state.openedChatTargetIds}
         onIntentConsumed={() => dispatch({ type: 'clear-chat-intent' })} />;
@@ -192,6 +197,10 @@ export function AppShell({
   const domain = useOrgDomain();
   const capabilities = useGuiCapabilities();
   const methodAccess = capabilities.methodAccess;
+  const readOnlyChat = connected && !capabilities.chatTargets
+    && accessRefusal(methodAccess, 'conversations.list') === null
+    && accessRefusal(methodAccess, 'conversations.history') === null
+    ? capabilities.messageRead : undefined;
   const dispatch = useCallback<Dispatch<AppAction>>((action) => {
     if (action.type === 'open-agent-create') {
       const refusal = accessRefusal(methodAccess, 'agent.create');
@@ -226,7 +235,7 @@ export function AppShell({
     ...(!deviceHasCards && !deviceRecoveryVisible && (statusRefused || !account.hasDeviceInit || (authenticated && account.snapshot.device.status === 'ready'))
       || !account.hasDeviceInit && accountStatus.status === 'unauthenticated'
       ? ['device' as const] : []),
-    ...(connected && !(capabilities.chatTargets && capabilities.messageRead) ? ['chat' as const] : []),
+    ...(connected && !readOnlyChat && !(capabilities.chatTargets && capabilities.messageRead) ? ['chat' as const] : []),
   ]);
   hiddenPages.delete('start');
   const redirected = hiddenPages.has(committedState.page);
@@ -331,6 +340,7 @@ export function AppShell({
                 state,
                 dispatch,
                 connected,
+                readOnlyChat,
                 orgModel,
                 orgCopy,
                 agentSeed,

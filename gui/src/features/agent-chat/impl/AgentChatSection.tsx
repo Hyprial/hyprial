@@ -4,7 +4,7 @@ import { Button, EmptyState, Icon } from '../../../components/primitives';
 import type { SessionTarget, ConversationMessage } from '../../../state/gui-view-model';
 import { ChatComposer, type ChatComposerProps } from './ChatComposer';
 import { AgentTargetField } from './AgentTargetField';
-import { AgentHistoryField } from './AgentHistoryField';
+import { AgentHistoryField, type AgentHistoryState } from './AgentHistoryField';
 import { targetKindLabel, targetRoleLabel, targetSubtitle } from './target-presentation';
 import './chat.css';
 
@@ -43,12 +43,7 @@ export interface ChatWorkspaceViewProps {
   readonly unknownHint?: ChatComposerProps['unknownHint'];
   readonly onDismissUnknown?: ChatComposerProps['onDismissUnknown'];
   readonly operation?: ChatComposerProps['operation'];
-  readonly history: {
-    readonly targetId: string;
-    readonly status: 'loading' | 'ready' | 'error' | 'unconfirmed' | 'new' | 'unread';
-    readonly error?: string;
-    readonly stale?: boolean;
-  };
+  readonly history: AgentHistoryState & { readonly targetId: string };
   readonly infoExpanded: boolean;
   readonly onSelectTarget: (targetId: string) => void;
   readonly onDraftChange: ChatComposerProps['onDraftChange'];
