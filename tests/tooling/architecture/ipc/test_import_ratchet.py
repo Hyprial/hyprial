@@ -1,11 +1,17 @@
-"""Synthetic positive/negative controls for the A-03 exact import ratchet."""
+"""Synthetic positive/negative controls for the A-03 exact import ratchet.
 
+Decision (2026-12-03, product rename): the gate maps a base ledger through
+the rename's rules when that ledger is the last one written under the previous
+name.  The tests at the end of this file cover that path with the repository's
+real rule table, its growth ceiling over a mapped base, and the paired anchors.
+"""
 from __future__ import annotations
 
 import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -367,3 +373,185 @@ class ImportRatchetTests(unittest.TestCase):
         )
         assert current[edge] == 1
         assert edge in reexported
+
+    def _rename_git(self):
+        def git(*args):
+            return subprocess.run(
+                ["git", "-C", str(self.root), *args],
+                capture_output=True,
+                text=True,
+                check=True,
+                env={
+                    **os.environ,
+                    "GIT_AUTHOR_NAME": "ratchet",
+                    "GIT_AUTHOR_EMAIL": "ratchet@example.invalid",
+                    "GIT_COMMITTER_NAME": "ratchet",
+                    "GIT_COMMITTER_EMAIL": "ratchet@example.invalid",
+                },
+            )
+
+        return git
+
+    def _copy_rename_rules(self) -> Path:
+        """The repository's real rule table, at the path the gate loads it from."""
+
+        target = self.root / GATE.RENAME_RULES_RELATIVE_PATH
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / GATE.RENAME_RULES_RELATIVE_PATH, target)
+        return target
+
+    def _pre_rename_repository(self) -> tuple[bytes, Path]:
+        """A renamed tree whose committed base ledger is spelled under the previous name.
+
+        The gate writes the current ledger for the renamed tree.  The base
+        ledger is that text with the two package tokens spelled under the
+        previous name, committed as the base.  This control is about the
+        gate's behaviour around the mapping; that the rules map the real
+        ledger byte for byte is the repository-level test below.
+        """
+
+        git = self._rename_git()
+        git("init", "-q")
+        assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
+        current = self.baseline.read_text()
+        assert '"path":"src/mobe/shell/impl/cli/commands/demo.py"' in current
+        assert '"module":"mobe.daemon","symbol":"BusinessStore","count":1' in current
+        pre_rename_ledger = current.replace("mobe", "hyprial").encode("utf-8")
+        assert pre_rename_ledger != current.encode("utf-8")
+        self.baseline.write_bytes(pre_rename_ledger)
+        git("add", ".")
+        git("commit", "-q", "-m", "pre-rename")
+        self.baseline.write_text(current)
+        rules = self._copy_rename_rules()
+        self._anchor_pre_rename_ledger(pre_rename_ledger)
+        return pre_rename_ledger, rules
+
+    def _anchor_pre_rename_ledger(self, pre_rename_ledger: bytes) -> None:
+        original = GATE.PRE_RENAME_BASE_LEDGER_SHA256
+        self.addCleanup(setattr, GATE, "PRE_RENAME_BASE_LEDGER_SHA256", original)
+        GATE.PRE_RENAME_BASE_LEDGER_SHA256 = hashlib.sha256(pre_rename_ledger).hexdigest()
+
+    def test_a_pre_rename_base_ledger_is_mapped_through_the_rename_rules(self):
+        """Decision (2026-12-03, product rename): the base ledger is read under the new name.
+
+        The gate maps a base ledger through ``scripts/rename/impl/rules.py``
+        and only when the blob is anchored as the last pre-rename ledger.  The
+        control uses the repository's real rule table on a ledger whose paths
+        carry the previous package name; without the anchor the same text is
+        returned as it is and the renamed tree reads as growth.
+        """
+
+        pre_rename_ledger, rules = self._pre_rename_repository()
+        anchored = GATE.PRE_RENAME_BASE_LEDGER_SHA256
+        GATE.PRE_RENAME_BASE_LEDGER_SHA256 = "0" * 64
+
+        assert GATE._base_ledger_text(pre_rename_ledger, self.root) == (
+            pre_rename_ledger.decode("utf-8"), False
+        )
+        unanchored = GATE.check(self.root, self.baseline, base_ref="HEAD")
+        assert sorted(self.kinds(unanchored)) == [
+            "base-import-edge-growth",
+            "ledger-growth",
+        ], unanchored
+
+        GATE.PRE_RENAME_BASE_LEDGER_SHA256 = anchored
+        text, mapped = GATE._base_ledger_text(pre_rename_ledger, self.root)
+        assert mapped is True
+        assert text == self.baseline.read_text()
+        assert GATE.load_git_baseline(self.root, "HEAD") == GATE.load_baseline(self.baseline)
+        report = GATE.check(self.root, self.baseline, base_ref="HEAD")
+        assert report["status"] == "PASS", report
+
+        rules.unlink()
+        missing = GATE.check(self.root, self.baseline, base_ref="HEAD")
+        assert self.kinds(missing) == ["missing-base-ledger"], missing
+
+    def test_growth_over_a_mapped_base_ledger_still_fails(self):
+        """The mapping renames the base; it does not loosen the ceiling."""
+
+        self._pre_rename_repository()
+        base = GATE.load_git_baseline(self.root, "HEAD")
+        ledger = GATE.load_baseline(self.baseline)
+        assert base == ledger and len(base) == 1
+        assert GATE._base_growth(ledger, ledger, base) == []
+
+        edge, count = next(iter(base.items()))
+        grown = {edge: count + 1}
+        kinds = [row["kind"] for row in GATE._base_growth(grown, grown, base)]
+        assert sorted(kinds) == ["base-import-edge-growth", "ledger-growth"], kinds
+
+        new_edge = GATE.Edge(
+            "src/mobe/shell/impl/cli/commands/other.py", "mobe.daemon", "Thing"
+        )
+        kinds = [row["kind"] for row in GATE._base_growth({**ledger, new_edge: 1}, ledger, base)]
+        assert kinds == ["base-import-edge-growth"], kinds
+        kinds = [row["kind"] for row in GATE._base_growth(ledger, {**ledger, new_edge: 1}, base)]
+        assert kinds == ["ledger-growth"], kinds
+
+
+RENAMED_LEDGER_SHA256 = "cdea74c4c5cf78d1ba659c8219bdc61a175ec3f6c2b68305ba649e51a62cd1d2"
+RENAME_MERGE_PARENT = "0ca475467e"
+#: Refs that may hold the last pre-rename ledger, in the order they are tried:
+#: the first parent of a pull-request merge commit on a shallow CI runner, the
+#: base branch on a full clone, and the merge parent of the rename in history.
+#: A ref whose ledger is not the anchored blob is passed over, so the list
+#: stops matching by itself once the rename has reached the base branch.
+PRE_RENAME_REFS = ("HEAD^1", "origin/dev", RENAME_MERGE_PARENT)
+
+
+def _pre_rename_blob(refs: tuple[str, ...]) -> bytes | None:
+    """The anchored pre-rename ledger blob from the first ref that holds it, or None."""
+
+    for ref in refs:
+        result = subprocess.run(
+            ["git", "-C", str(ROOT), "show", f"{ref}:{GATE.BASELINE_RELATIVE_PATH}"],
+            capture_output=True,
+            check=False,
+        )
+        if (
+            result.returncode == 0
+            and hashlib.sha256(result.stdout).hexdigest() == GATE.PRE_RENAME_BASE_LEDGER_SHA256
+        ):
+            return result.stdout
+    return None
+
+
+def test_the_repository_keeps_the_pre_rename_and_renamed_anchors_as_pairs() -> None:
+    """Decision (2026-12-03, product rename): both anchors are kept, and each pair is one file.
+
+    The rename rewrote the ledger and the exception manifest, and the reviewed
+    digest was recomputed once without review.  The pre-rename anchors stay
+    beside the renamed ones.  The renamed files are a fixed point of the rules,
+    and where a pre-rename object is at hand the old ledger mapped through the
+    rules must equal the new one byte for byte, with the same edges and counts.
+    A shallow CI shard has no such object: there the test asserts the
+    fail-closed behaviour rather than skipping or pretending it verified.
+    """
+
+    exceptions = (ROOT / GATE.EXCEPTIONS_RELATIVE_PATH).read_bytes()
+    ledger = (ROOT / GATE.BASELINE_RELATIVE_PATH).read_bytes()
+    assert hashlib.sha256(exceptions).hexdigest() == GATE.REVIEWED_EXCEPTION_DIGEST
+    assert hashlib.sha256(ledger).hexdigest() == RENAMED_LEDGER_SHA256
+    assert GATE.PRE_RENAME_EXCEPTION_DIGEST != GATE.REVIEWED_EXCEPTION_DIGEST
+    assert GATE.PRE_RENAME_BASE_LEDGER_SHA256 != RENAMED_LEDGER_SHA256
+
+    rules = GATE._rename_rules(ROOT)
+    for raw, relative in (
+        (ledger, GATE.BASELINE_RELATIVE_PATH),
+        (exceptions, GATE.EXCEPTIONS_RELATIVE_PATH),
+    ):
+        again, replaced = rules.apply_rules(raw.decode("utf-8"), relative=relative)
+        assert (replaced, again.encode("utf-8")) == (0, raw)
+
+    pre_rename = _pre_rename_blob(PRE_RENAME_REFS)
+    if pre_rename is None:
+        report = GATE.check(ROOT, ROOT / GATE.BASELINE_RELATIVE_PATH, base_ref="no-such-base")
+        assert [row["kind"] for row in report["violations"]] == ["missing-base-ledger"]
+        return
+    text, mapped = GATE._base_ledger_text(pre_rename, ROOT)
+    assert mapped is True
+    assert text.encode("utf-8") == ledger
+    base = GATE._baseline_edges(json.loads(text))
+    current = GATE.load_baseline(ROOT / GATE.BASELINE_RELATIVE_PATH)
+    assert len(base) == len(current) == 226
+    assert base == current

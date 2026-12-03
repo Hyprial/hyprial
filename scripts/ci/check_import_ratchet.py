@@ -13,6 +13,29 @@ Coverage includes absolute/relative imports, aliases, function-local imports
 and literal ``importlib.import_module`` / ``__import__`` calls.  Dynamic names
 that cannot be resolved statically are not silently allowed by this script;
 they remain review leads for the module-boundary gate.
+
+Decision (2026-12-03, product rename hyprial -> mobe, t1rd for the owner):
+the gate crossed a rename and carries a one-time path for it.
+
+- Every edge of the ledger names the package, so the rename rewrote all 226
+  ledger entries and both reviewed manifests.  Against a base branch cut
+  before the rename, the renamed tree looked like it had added 226 edges.
+- The base ledger is mapped through the rename's own rules before it is
+  parsed: ``scripts/rename/impl/rules.py::apply_rules`` is the single
+  source of the mapping and this gate holds no table of its own.  The rules
+  module is standard library only and is loaded by path, so the gate stays
+  runnable without the locked environment.
+- The mapping runs only when the base ledger blob has the sha256 of the
+  last pre-rename ledger, ``PRE_RENAME_BASE_LEDGER_SHA256``.  A base cut
+  after the rename has a different blob and is read as it is, so this path
+  retires itself when the renamed dev is the base.
+- This path exists only to cross the rename.  It is to be deleted once every
+  branch cut before the rename has merged (``#112`` was the only one); the
+  infrastructure-migration line owns that deletion.
+- ``REVIEWED_EXCEPTION_DIGEST`` was recomputed once without review while
+  making the rename pass.  It is now a pair: the pre-rename anchor is kept
+  beside the renamed one, and the tests require that the old manifest
+  through the rules equals the new one byte for byte.
 """
 
 from __future__ import annotations
@@ -23,6 +46,7 @@ import hashlib
 import importlib.util
 import json
 import subprocess
+import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -41,9 +65,12 @@ BASELINE_RELATIVE_PATH = "scripts/ci/import-ratchet-baseline.json"
 BASELINE_VERSION = 1
 EXCEPTIONS_RELATIVE_PATH = "scripts/ci/import-ratchet-exceptions.json"
 EXCEPTIONS_VERSION = 1
+PRE_RENAME_EXCEPTION_DIGEST = "ab5af63c88a8b6f2040ff7881a0de3e880ee19d1a75f6f613da6f77dd0a7a010"
 # Reviewed digest of the exact bootstrap/offline/protocol/CLI input-output exception manifest.
 # Updating the manifest without updating this anchor fails closed.
 REVIEWED_EXCEPTION_DIGEST = "c606932aa5d70058c5d8bcf96b1a613cfe4a38f654e10e4e38eaf6f8ceafd79b"
+PRE_RENAME_BASE_LEDGER_SHA256 = "50c231f6b572b4142298f54b36591dc6a321f8eb71135c58794a5295ab42d982"
+RENAME_RULES_RELATIVE_PATH = "scripts/rename/impl/rules.py"
 EXCEPTION_CATEGORIES = frozenset({"bootstrap", "offline-maintenance", "protocol", "cli-input-output"})
 EXCEPTION_FIELDS = frozenset({"path", "module", "symbol", "count", "category", "condition"})
 ENTRY_FIELDS = frozenset({"path", "module", "symbol", "count"})
@@ -434,20 +461,54 @@ def load_baseline(path: Path) -> dict[Edge, int]:
     return _baseline_edges(document)
 
 
+def _rename_rules(root: Path) -> Any:
+    """The rename's rule table, loaded by path; nothing else maps the base ledger."""
+
+    path = root / RENAME_RULES_RELATIVE_PATH
+    if not path.is_file():
+        raise ValueError(f"missing rename rules {path}")
+    spec = importlib.util.spec_from_file_location("import_ratchet_rename_rules", path)
+    if spec is None or spec.loader is None:
+        raise ValueError(f"cannot load rename rules {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    try:
+        spec.loader.exec_module(module)
+    except Exception as error:
+        raise ValueError(f"rename rules {path} do not load: {error}") from error
+    if not callable(getattr(module, "apply_rules", None)):
+        raise ValueError(f"rename rules {path} have no apply_rules")
+    return module
+
+
+def _base_ledger_text(raw: bytes, root: Path) -> tuple[str, bool]:
+    """``raw`` mapped through the rename only when it is the last pre-rename ledger."""
+
+    if hashlib.sha256(raw).hexdigest() != PRE_RENAME_BASE_LEDGER_SHA256:
+        return raw.decode("utf-8"), False
+    mapped, _replaced = _rename_rules(root).apply_rules(
+        raw.decode("utf-8"), relative=BASELINE_RELATIVE_PATH
+    )
+    return mapped, True
+
+
 def load_git_baseline(root: Path, ref: str) -> dict[Edge, int]:
     """Read the ledger from an independent base ref; missing base fails closed."""
 
     result = subprocess.run(
         ["git", "-C", str(root), "show", f"{ref}:{BASELINE_RELATIVE_PATH}"],
         capture_output=True,
-        text=True,
         check=False,
     )
     if result.returncode != 0:
-        raise ValueError(f"cannot read {BASELINE_RELATIVE_PATH} from {ref!r}: {result.stderr.strip()}")
+        raise ValueError(
+            f"cannot read {BASELINE_RELATIVE_PATH} from {ref!r}: "
+            f"{result.stderr.decode('utf-8', 'replace').strip()}"
+        )
     try:
-        return _baseline_edges(json.loads(result.stdout))
-    except json.JSONDecodeError as error:
+        text, _mapped = _base_ledger_text(result.stdout, root)
+        return _baseline_edges(json.loads(text))
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise ValueError(f"base ledger from {ref!r} is not JSON: {error}") from error
 
 
