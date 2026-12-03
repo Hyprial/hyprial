@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Routine 解耦实施看板</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.6 "Source Sans 3", system-ui, sans-serif; }
+    body { max-width: 64rem; margin: 3rem auto; padding: 0 1rem; }
+    header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 1rem; }
+    h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
+    a { color: light-dark(#126268, #7fd7d6); }
+    #state { color: light-dark(#435565, #c3d0dc); }
+    article { padding: .75rem 0; border-top: 1px solid light-dark(#cbd5db, #53616b); }
+    summary { cursor: pointer; font-weight: 650; }
+    p { margin: .35rem 0; }
+  </style>
+</head>
+<body>
+  <header><h1>Routine 解耦实施看板</h1><a href="https://github.com/Hyprial/mobe/pull/127">设计 PR #127</a></header>
+  <p id="state" role="status">正在读取 Kanban…</p>
+  <main id="cards"></main>
+  <script>
+    const stages = {todo: "待开工", doing: "进行中", review: "审核中", done: "已完成", parked: "已暂停"};
+    const list = document.querySelector("#cards");
+    const statusLine = document.querySelector("#state");
+    function paragraph(text) {
+      const value = document.createElement("p");
+      value.textContent = text;
+      return value;
+    }
+    function renderCard(card, github, opened) {
+      const article = document.createElement("article");
+      const details = document.createElement("details");
+      details.dataset.id = card.id;
+      details.open = opened.has(card.id) || (!list.childElementCount && card.stage === "doing");
+      const summary = document.createElement("summary");
+      summary.textContent = [card.id, card.title, stages[card.stage] || card.stage].join(" · ");
+      details.append(summary, paragraph(card.body));
+      if (card.dependencies.length) details.append(paragraph("前置卡片　" + card.dependencies.join("、")));
+      for (const item of card.checklist) details.append(paragraph(item));
+      if (/^https:\/\/github\.com\/Hyprial\/mobe\/pull\/\d+\/?$/.test(card.artifact)) {
+        const link = document.createElement("a");
+        const number = card.artifact.split("/").filter(Boolean).at(-1);
+        link.href = card.artifact;
+        link.textContent = "PR #" + number;
+        details.append(link);
+        const pr = github?.prs?.[number];
+        if (pr) details.append(paragraph([pr.head.slice(0, 10), pr.draft ? "Draft" : pr.state, "CI " + (pr.ci || "待核实")].join(" · ")));
+      }
+      for (const note of card.notes) details.append(paragraph(note.text));
+      article.append(details);
+      return article;
+    }
+    async function refresh() {
+      try {
+        const result = await fetch("./api/status", {cache: "no-store"});
+        if (!result.ok) throw new Error();
+        const data = await result.json();
+        if (data.project !== "routine-detach") throw new Error();
+        const opened = new Set(Array.from(list.querySelectorAll("details[open]"), item => item.dataset.id));
+        list.replaceChildren(...data.cards.map(card => renderCard(card, data.github, opened)));
+        statusLine.textContent = data.cards.filter(c => c.stage === "done").length + " / " + data.cards.length +
+          " 张卡片已完成 · 最近变更 " + (data.updated ? new Date(data.updated).toLocaleString() : "暂无记录");
+        if (data.github?.error) statusLine.textContent += " · " + data.github.error;
+      } catch {
+        statusLine.textContent = "Kanban 暂不可用。已显示的卡片保留上次读数。";
+      } finally {
+        window.setTimeout(refresh, 15000);
+      }
+    }
+    refresh();
+  </script>
+</body>
+</html>
