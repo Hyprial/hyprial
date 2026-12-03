@@ -1,6 +1,11 @@
 """Real Unix clients, daemon dispatch and SQLite inbox behind a scoped relay.
 
 Supervisor projection and mesh transport are synthetic; no worker/model runs.
+
+Decision (2026-12-01): wait for ``relay._threads`` to drain after reading the
+error response in ``test_busy_relay_bounds_admission_and_recovers`` because
+``BoundWorkerRelay._serve`` writes the reply before releasing ``_slots`` in its
+``finally`` block, which can race the recovery request under single-core load.
 """
 
 from __future__ import annotations
@@ -504,6 +509,10 @@ def test_busy_relay_bounds_admission_and_recovers(isolated):
                 excess.connect(str(relay.socket_path))
                 assert excess.recv(1) == b""
             assert "error" in json.loads(first.recv(4096))
+        deadline = time.monotonic() + 1
+        while relay._threads and time.monotonic() < deadline:
+            time.sleep(0.005)
+        assert not relay._threads
         assert request(relay.socket_path, frame())["result"]["actor"] == binding.actor
 
 
