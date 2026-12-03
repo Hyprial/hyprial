@@ -2,7 +2,7 @@
 # - A crash during a join is taken as a byte copy of the joining node's state
 #   directory at the moment its meta (with the ``space`` root) is committed
 #   and before the tree arrives; a new runtime is then opened on the copy.
-# - The holder deliberately fails the formal node gate (trust off, no org
+# - The holder deliberately fails the formal node gate (no org
 #   directory and no hint resolve the owner's node), so the live join is
 #   refused with ``supplier-not-member``.  Opening the crashed copy must not
 #   turn that refused join into a space: ``complete_join``'s checks (this
@@ -43,8 +43,9 @@ def _crash_copy_after_meta(member: Peer, target: Path) -> list[bool]:
 
 
 def test_a_join_crashed_after_its_meta_landed_is_discarded_on_restart(peers: Peers, tmp_path: Path) -> None:
-    owner = peers.add("node-owner", OWNER, trust=False)
-    member = peers.add("node-member", MEMBER, trust=False)
+    owner = peers.add("node-owner", OWNER)
+    member = peers.add("node-member", MEMBER)
+    del peers.device_owners[owner.node_id]
     space_id = owner.fs.create_space("team").space_id
     owner.fs.invite(space_id, MEMBER, "rw")
     owner.fs.write_text(space_id, "shared.md", "base")
@@ -59,7 +60,7 @@ def test_a_join_crashed_after_its_meta_landed_is_discarded_on_restart(peers: Pee
 
     restarted = Peers(crashed)
     try:
-        node = restarted.add("node-member", MEMBER, trust=False)
+        node = restarted.add("node-member", MEMBER)
         assert space_id not in {info.space_id for info in node.fs.spaces()}
         assert not (node.spaces_root / space_id).exists()
         assert "orgfs.space.unfinished-discarded" in node.events.names()

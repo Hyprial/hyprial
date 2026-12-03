@@ -1,5 +1,10 @@
 """Producer-backed Agent row and snapshot schemas shared by the agent specs.
 
+Decision record (A8, 2026-12-03)
+- The public contract does not publish native credential link or target paths;
+  status rows retain ``harness``, ``authMode``, ``status``, ``code``,
+  ``error``, and ``warning``.
+
 Decision record (implBc round 2, 2026-11-02)
 - revBc round 2 (Bc-3) requires real nested entity schemas on ``agent.create``.
   The create result carries three entity shapes produced elsewhere: the status
@@ -194,14 +199,12 @@ _SHARED_CREDENTIAL_ROW = {
     "properties": {
         "harness": {"type": "string", "minLength": 1},
         "authMode": {"const": "native-shared-link"},
-        "nativePath": {"type": "string", "minLength": 1},
-        "targetPath": {"type": "string", "minLength": 1},
         "status": {"enum": ["error", "warning", "ready"]},
         "code": {"type": "string", "minLength": 1},
         "error": {"type": "string", "minLength": 1},
         "warning": {"type": "string", "minLength": 1},
     },
-    "required": ["harness", "authMode", "targetPath", "status"],
+    "required": ["harness", "authMode", "status"],
     "additionalProperties": False,
 }
 

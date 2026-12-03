@@ -64,6 +64,7 @@ from hyprial.shell.impl.cli.commands.agent import home as _agent_home  # noqa: F
 from hyprial.shell.impl.cli.commands.agent import restore as _agent_restore  # noqa: F401
 from hyprial.shell.impl.cli.commands.agent import secret as _agent_secret  # noqa: F401
 from hyprial.shell.impl.cli.commands.agent.cell import cell_app
+from hyprial.shell.impl.cli.commands.agent.model import model_app
 from hyprial.shell.impl.cli.commands.agent.harness_args import (
     args_app as agent_args_app,
     register_harness_args_commands,
@@ -80,6 +81,7 @@ from hyprial.shell.impl.cli.commands.adapter.data import identities_app, media_a
 from hyprial.shell.impl.cli.commands.routine.commands import routine_app
 from hyprial.shell.impl.cli.commands.workflow.run import workflow_app
 from hyprial.shell.impl.cli.commands.host import host_app
+from hyprial.shell.impl.cli.commands.service import grants as _service_grants  # noqa: F401
 from hyprial.shell.impl.cli.commands.service import network as _service_network  # noqa: F401
 from hyprial.shell.impl.cli.commands.profile.commands import profile_app
 from hyprial.shell.impl.cli.commands.adapter.lark_auth import user_auth_app
@@ -126,6 +128,7 @@ def build_app(runtime: CliRuntime) -> typer.Typer:
     runtime.add_family(tiers_app, name="tiers", parent=agent_app)
     runtime.add_family(provider_app, name="provider", parent=agent_app)
     runtime.add_family(cell_app, name="cell", parent=agent_app)
+    runtime.add_family(model_app, name="model", parent=agent_app)
     runtime.add_registrar(register_harness_args_commands, parent=agent_args_app)
     runtime.add_family(agent_args_app, name="args", parent=agent_app)
     runtime.add_family(adapter_app, name="adapter")

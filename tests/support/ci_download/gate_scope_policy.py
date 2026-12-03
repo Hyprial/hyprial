@@ -3,6 +3,11 @@
 This module imports common workflow readers from github_gate_policy.py in one
 direction.  Keeping these rules together prevents required-check ownership,
 selector behavior, and the scheduled backstop from drifting apart.
+
+The job token whitelist has one exception (owner 2026-12-03, D2 in
+docs/design/pypi-release-stable-2026-12-03.md): the publish job of
+pypi-publish.yml may hold id-token: write to exchange an OpenID Connect token
+with PyPI, and only while it runs in the approval-gated environment pypi.
 """
 
 from __future__ import annotations
@@ -37,6 +42,7 @@ REQUIRED_CONCURRENCY_GROUPS = {
     PR_HYGIENE_FILE: "pr-hygiene-${{ github.event.pull_request.number }}",
 }
 JOB_TOKEN_SCOPES = frozenset({"contents", "pull-requests"})
+OIDC_PUBLISH_JOBS = {("pypi-publish.yml", "publish"): "pypi"}
 STRICT_PREAMBLE = "set -euo pipefail"
 RUN_TOKEN = "${{ github.token }}"
 LIVE_PULL_REQUEST_API = "repos/${GITHUB_REPOSITORY}/pulls/"
@@ -214,6 +220,22 @@ def cancel_policy_offenders(documents: dict[str, dict[str, Any]]) -> list[Findin
     return [] if cancel == PR_ONLY_CANCEL else [Finding(GATE_FILE, 0, f"concurrency.cancel-in-progress is {cancel!r}, must be {PR_ONLY_CANCEL!r}")]
 
 
+def environment_name(job: dict[str, Any]) -> str | None:
+    """Return the name of the environment a job runs in, if it declares one."""
+
+    declared = job.get("environment")
+    if isinstance(declared, dict):
+        declared = declared.get("name")
+    return declared if isinstance(declared, str) else None
+
+
+def oidc_grant_allowed(name: str, job_name: str, job: dict[str, Any], scope: str, level: Any) -> bool:
+    """Return whether an id-token grant is the registered PyPI publishing exception."""
+
+    expected = OIDC_PUBLISH_JOBS.get((name, job_name))
+    return scope == "id-token" and level == "write" and expected is not None and environment_name(job) == expected
+
+
 def job_permission_offenders(document: dict[str, Any], name: str) -> list[Finding]:
     found: list[Finding] = []
     for job_name, job in jobs_of(document).items():
@@ -224,6 +246,8 @@ def job_permission_offenders(document: dict[str, Any], name: str) -> list[Findin
             found.append(Finding(name, 0, f"job {job_name} permissions {declared!r} is not a scope mapping"))
             continue
         for scope, level in declared.items():
+            if oidc_grant_allowed(name, job_name, job, scope, level):
+                continue
             if scope not in JOB_TOKEN_SCOPES or level != "read":
                 found.append(Finding(name, 0, f"job {job_name} permissions grants {scope}: {level}; only contents and pull-requests may be read"))
     return found
@@ -269,16 +293,43 @@ def live_body_offenders(document: dict[str, Any], name: str) -> list[Finding]:
     return found
 
 
+ALLOWED_PYTEST_SETUP_CONDITIONS: dict[str, str] = {
+    "Fetch the fixed selector replay history": "steps.select_tests.outputs.run_shard == 'true'",
+    "Install the locked environment": "steps.select_tests.outputs.run_shard == 'true'",
+    "Install the pinned Pi SDK": "steps.select_tests.outputs.needs_native == 'true'",
+    "Build and stage the native engine": "steps.select_tests.outputs.needs_native == 'true'",
+}
+SETUP_NODE_CONDITION = "steps.select_tests.outputs.needs_native == 'true'"
+
+
+def is_allowed_pytest_setup_condition(
+    step: dict[str, Any], index: int, select_index: int | None, run_index: int | None
+) -> bool:
+    if select_index is None or run_index is None or not (select_index < index < run_index):
+        return False
+    condition = _condition(step.get("if"))
+    name = str(step.get("name") or "")
+    if name in ALLOWED_PYTEST_SETUP_CONDITIONS:
+        return condition == ALLOWED_PYTEST_SETUP_CONDITIONS[name]
+    if str(step.get("uses") or "").startswith("actions/setup-node@"):
+        return condition == SETUP_NODE_CONDITION
+    return False
+
+
 def selector_wiring_offenders(document: dict[str, Any], name: str) -> list[Finding]:
-    """Validate selector invocation, no hidden step conditions, and S4 checks."""
+    """Validate selector invocation, bounded setup-only conditions, and S4 checks."""
 
     found: list[Finding] = []
     pytest_job = jobs_of(document).get("pytest") or {}
     if "if" in pytest_job:
         found.append(Finding(name, 0, "pytest job must not have a job-level if"))
     steps = [step for step in pytest_job.get("steps") or [] if isinstance(step, dict)]
+    select_indices = [idx for idx, step in enumerate(steps) if step.get("name") == "Select this shard's test files"]
+    run_indices = [idx for idx, step in enumerate(steps) if step.get("name") == "Run the shard"]
+    select_index = select_indices[0] if len(select_indices) == 1 else None
+    run_index = run_indices[0] if len(run_indices) == 1 else None
     for index, step in enumerate(steps):
-        if "if" in step and not is_instrumentation(step):
+        if "if" in step and not is_instrumentation(step) and not is_allowed_pytest_setup_condition(step, index, select_index, run_index):
             found.append(Finding(name, 0, f"pytest step[{index}] has a non-instrumentation if"))
     checkout = [step for step in steps if str(step.get("uses", "")).startswith("actions/checkout@")]
     if not checkout or any((step.get("with") or {}).get("fetch-depth") != 2 for step in checkout):
@@ -287,6 +338,8 @@ def selector_wiring_offenders(document: dict[str, Any], name: str) -> list[Findi
     if len(select) != 1:
         found.append(Finding(name, 0, "pytest must have exactly one selector step"))
     else:
+        if select[0].get("id") != "select_tests":
+            found.append(Finding(name, 0, "selector step must set id: select_tests"))
         script = str(select[0].get("run", ""))
         for marker in ("scripts/ci/pytest_impact.py", "--emit-shard", "${{ matrix.shard }}/4", "--out", "--meta", "grep -Eqv"):
             if marker not in script:
@@ -300,7 +353,7 @@ def selector_wiring_offenders(document: dict[str, Any], name: str) -> list[Findi
             found.append(Finding(name, 0, "shard runner weakens the pytest selection contract"))
         if script.count('-m "not gui_acceptance"') != 1:
             found.append(Finding(name, 0, "shard runner must use exactly one not gui_acceptance marker"))
-        for marker in ("PLAN_MODE", "PLAN_TOTAL", "SHARD_INDEX", "PYTEST_SHARD_EMPTY", "expected_total=", "git ls-files -z"):
+        for marker in ("PLAN_MODE", "PLAN_TOTAL", "SHARD_INDEX", "PYTEST_SHARD_EMPTY", "PYTEST_SKIPPED", "expected_total=", "git ls-files -z"):
             if marker not in script:
                 found.append(Finding(name, 0, f"shard runner is missing {marker!r}"))
     return found

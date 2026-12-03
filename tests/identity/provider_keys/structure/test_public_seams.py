@@ -108,6 +108,11 @@ def test_daemon_exports_keep_names_order_targets_and_lazy_loading():
         "BootstrapWireHost",
     )
     values["__all__"].remove("BootstrapWireHost")
+    assert values["_FACADE_EXPORTS"].pop("write_model_binding_operation_limit") == (
+        "hyprial.daemon.impl.application.model_binding.configure.settings",
+        "write_model_binding_operation_limit",
+    )
+    values["__all__"].remove("write_model_binding_operation_limit")
     ownerless = "hyprial.daemon.impl.application.onboarding.lifecycle.ownerless"
     for name, module in (
         ("BootstrapLaunchError", ownerless),
@@ -179,7 +184,7 @@ def test_no_new_provider_port_keeps_existing_native_root(provider_registry, tmp_
         preflight_codex_credential(
             native_root=context.roots.native_root, actor=context.actor, model_provider=None,
         )
-    assert raised.value.code == "CODEX_CREDENTIAL_MISSING"
+    assert raised.value.code == "HARNESS_CREDENTIAL_MISSING"
     assert raised.value.data["reason"] == "missing"
     validate_shared_credential_environment(context, ["TEST_API_KEY"])
 

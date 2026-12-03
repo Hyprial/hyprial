@@ -1,73 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
-  <title id="title">HyprialOS architecture</title>
-  <desc id="desc">People reach the network through adapters such as Lark. Agent harnesses such as Claude Code, Codex, Pi and DSH reach it through connectors. Each machine runs one hyprial daemon that holds the durable inbox, routing, PAC workflows, routines, OrgFS, MCP tools and the request API. Daemons on different machines talk over a Zenoh peer mesh inside a tailnet, with the Tailcat sidecar for device keys and forwarding.</desc>
-  <style>
-    .t{font-family:Inter,"Noto Sans SC",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#17171b}
-    .h{font-size:17px;font-weight:800}
-    .s{font-size:13px;font-weight:500;fill:#56565e}
-    .p{font-size:13px;font-weight:600}
-    .m{font-family:"Space Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.08em;fill:#6e6e76}
-    .w{fill:#ffffff}
-    .ln{stroke:#0048a8;stroke-width:2;fill:none}
-  </style>
-  <rect width="960" height="540" rx="28" fill="#f5f5f7"/>
-
-  <text class="t m" x="40" y="44">PEOPLE · ADAPTERS</text>
-  <rect x="40" y="56" width="300" height="78" rx="22" fill="#fff4cc"/>
-  <text class="t h" x="62" y="88">Lark / Feishu</text>
-  <text class="t s" x="62" y="112">Human identities · two-way messages</text>
-
-  <text class="t m" x="372" y="44">AGENT HARNESSES · CONNECTORS</text>
-  <rect x="372" y="56" width="548" height="78" rx="22" fill="#e7eeff"/>
-  <rect x="396" y="76" width="120" height="38" rx="19" class="w"/>
-  <text class="t p" x="456" y="100" text-anchor="middle">Claude Code</text>
-  <rect x="528" y="76" width="96" height="38" rx="19" class="w"/>
-  <text class="t p" x="576" y="100" text-anchor="middle">Codex</text>
-  <rect x="636" y="76" width="72" height="38" rx="19" class="w"/>
-  <text class="t p" x="672" y="100" text-anchor="middle">Pi</text>
-  <rect x="720" y="76" width="80" height="38" rx="19" class="w"/>
-  <text class="t p" x="760" y="100" text-anchor="middle">DSH</text>
-  <rect x="812" y="76" width="88" height="38" rx="19" class="w"/>
-  <text class="t p" x="856" y="100" text-anchor="middle">more…</text>
-
-  <path class="ln" d="M170 134 V176"/>
-  <path class="ln" d="M646 134 V176"/>
-  <path d="M164 170 L170 180 L176 170 Z M640 170 L646 180 L652 170 Z" fill="#0048a8"/>
-
-  <rect x="40" y="184" width="880" height="190" rx="28" class="w"/>
-  <text class="t m" x="68" y="216">ONE PER MACHINE</text>
-  <text class="t h" x="68" y="242">hyprial daemon</text>
-  <text class="t s" x="222" y="242">the authority for messages and recovery</text>
-
-  <rect x="68" y="262" width="150" height="40" rx="20" fill="#e7eeff"/>
-  <text class="t p" x="143" y="287" text-anchor="middle">Durable inbox</text>
-  <rect x="230" y="262" width="168" height="40" rx="20" fill="#e7eeff"/>
-  <text class="t p" x="314" y="287" text-anchor="middle">Routing · addresses</text>
-  <rect x="410" y="262" width="150" height="40" rx="20" fill="#fae0e3"/>
-  <text class="t p" x="485" y="287" text-anchor="middle">PAC workflows</text>
-  <rect x="572" y="262" width="110" height="40" rx="20" fill="#fae0e3"/>
-  <text class="t p" x="627" y="287" text-anchor="middle">Routines</text>
-  <rect x="694" y="262" width="198" height="40" rx="20" fill="#fff4cc"/>
-  <text class="t p" x="793" y="287" text-anchor="middle">Orgs · OrgFS</text>
-
-  <rect x="68" y="314" width="200" height="40" rx="20" fill="#ececef"/>
-  <text class="t p" x="168" y="339" text-anchor="middle">Agents · identities</text>
-  <rect x="280" y="314" width="160" height="40" rx="20" fill="#ececef"/>
-  <text class="t p" x="360" y="339" text-anchor="middle">MCP server</text>
-  <rect x="452" y="314" width="220" height="40" rx="20" fill="#ececef"/>
-  <text class="t p" x="562" y="339" text-anchor="middle">Request API (HTTP)</text>
-  <rect x="684" y="314" width="208" height="40" rx="20" fill="#ececef"/>
-  <text class="t p" x="788" y="339" text-anchor="middle">CLI · GUI</text>
-
-  <path class="ln" d="M480 374 V412"/>
-  <path d="M474 406 L480 416 L486 406 Z" fill="#0048a8"/>
-
-  <text class="t m" x="40" y="440">TRANSPORT</text>
-  <rect x="40" y="450" width="880" height="62" rx="22" fill="#dcf1e8"/>
-  <text class="t h" x="62" y="487">Zenoh peer mesh</text>
-  <text class="t s" x="232" y="487">inside your tailnet · Tailcat sidecar for device keys and forwarding</text>
-  <circle cx="808" cy="481" r="9" fill="#d81830"/>
-  <circle cx="840" cy="481" r="9" fill="#0048a8"/>
-  <circle cx="872" cy="481" r="9" fill="#ffd400"/>
-  <path d="M817 481 H831 M849 481 H863" stroke="#0a7a52" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title desc">
+<title id="title">mobe conceptual architecture</title>
+<desc id="desc">Clients use Daemon Request. Domain concepts include Cell, Graph, PAC, Message and Service. Agent Cell uses model capabilities only through Agent Runtime, which depends on Provider Port. Harness Runtime exposes stable execution capabilities. Actor Engine and the Virtual Actor Model host, activate and migrate cells. Concrete Rust, Harness, Magpie, SQLite, Zenoh and OS implementations are hidden behind deep module boundaries.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#47678e"/></marker><marker id="g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#28765f"/></marker>
+<style>
+.t{font-family:Inter,"Noto Sans SC",-apple-system,"Segoe UI",sans-serif;fill:#18283d}.k{font-size:12px;font-weight:750;letter-spacing:1.8px;fill:#63758d}.h{font-size:20px;font-weight:750}.p{font-size:15px;font-weight:650}.s{font-size:13px;fill:#53677f}.sm{font-size:11.5px;fill:#60738a}.box{stroke-width:1.5}.line{fill:none;stroke:#47678e;stroke-width:2;marker-end:url(#a)}.contract{fill:none;stroke:#28765f;stroke-width:2.2;marker-end:url(#g)}
+</style></defs>
+<rect width="1200" height="790" rx="28" fill="#f4f6f9"/>
+<text class="t k" x="48" y="42">MOBE / CONCEPTUAL ARCHITECTURE</text>
+<text class="t h" x="48" y="78">自治主体与任务协作，通过稳定 Runtime 契约运行</text>
+<text class="t s" x="48" y="103">表达稳定概念、职责和依赖方向；具体语言、运行库与第三方实现封装在 Deep Module 内。</text>
+<rect x="48" y="128" width="1104" height="68" rx="15" fill="#e8edf5" stroke="#cbd6e4" class="box"/>
+<text class="t k" x="70" y="151">CLIENTS &amp; SYSTEM ACCESS</text>
+<rect x="72" y="162" width="165" height="25" rx="12" fill="#fff"/><text class="t p" x="154" y="180" text-anchor="middle">CLI / GUI</text>
+<rect x="249" y="162" width="220" height="25" rx="12" fill="#fff"/><text class="t p" x="359" y="180" text-anchor="middle">MCP / SDK / Adapters</text>
+<rect x="765" y="154" width="350" height="34" rx="17" fill="#fff4df" stroke="#e7d2a8"/><text class="t p" x="940" y="176" text-anchor="middle">Daemon Request · System API</text>
+<path class="line" d="M940 196 V222"/>
+<rect x="48" y="224" width="1104" height="218" rx="17" fill="#fff" stroke="#cbd6e4" class="box"/>
+<text class="t k" x="72" y="251">DOMAIN MODEL</text>
+<text class="t sm" x="72" y="273">领域规则、状态权威与公开能力；跨域协作使用稳定引用和契约</text>
+<rect x="72" y="291" width="250" height="125" rx="12" fill="#edf4ff" stroke="#b9cdea" class="box"/>
+<text class="t h" x="94" y="323">Cell</text><text class="t s" x="94" y="346">自治主体 · Agent / User / Org</text><text class="t sm" x="94" y="379">身份 · 生命周期 · 能力</text><text class="t sm" x="94" y="398">逻辑身份独立于 Host / Harness</text>
+<rect x="340" y="291" width="230" height="125" rx="12" fill="#f1edfb" stroke="#d7cbed" class="box"/>
+<text class="t h" x="362" y="323">Graph</text><text class="t s" x="362" y="346">结构 · 引用 · 局部视图</text><text class="t sm" x="362" y="379">由各领域权威分别定义</text><text class="t sm" x="362" y="398">Cell Graph ≠ PAC Graph</text>
+<rect x="588" y="291" width="250" height="125" rx="12" fill="#fff5e6" stroke="#e8d3ac" class="box"/>
+<text class="t h" x="610" y="323">PAC</text><text class="t s" x="610" y="346">任务图 · 依赖 · 协作</text><text class="t sm" x="610" y="379">委派 · 等待 · 结果证据</text><text class="t sm" x="610" y="398">通过 Cell Address / Message 协作</text>
+<rect x="856" y="291" width="272" height="125" rx="12" fill="#edf7f2" stroke="#c0dfd0" class="box"/>
+<text class="t h" x="878" y="323">Message · Service</text><text class="t s" x="878" y="346">Address · Delivery · Public Interface</text><text class="t sm" x="878" y="379">主体通信与可靠投递</text><text class="t sm" x="878" y="398">服务发布 / 发现 / 授权 / 调用</text>
+<rect x="48" y="466" width="1104" height="174" rx="17" fill="#eaf5ef" stroke="#b9d9c9" class="box"/>
+<text class="t k" x="72" y="493">SYSTEM RUNTIMES &amp; STABLE PORTS</text>
+<rect x="72" y="511" width="336" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="90" y="539">Agent Runtime</text><text class="t sm" x="90" y="562">模型绑定 / 能力选择</text><text class="t sm" x="90" y="582">Cell → Agent Runtime</text><text class="t sm" x="90" y="600">→ Provider Port</text>
+<rect x="424" y="511" width="336" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="442" y="539">Harness Runtime</text><text class="t sm" x="442" y="562">执行会话 / I/O / 生命周期</text><text class="t sm" x="442" y="582">通过 Harness Port 接入实现</text>
+<rect x="776" y="511" width="352" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="794" y="539">Provider · Storage · Transport Ports</text><text class="t sm" x="794" y="562">模型能力 / 持久化 / 网络通信</text><text class="t sm" x="794" y="582">由适配器与基础设施实现</text>
+<path class="contract" d="M600 442 V464"/><text class="t sm" x="612" y="458">领域依赖稳定 Runtime 契约，不依赖具体实现</text>
+<rect x="48" y="662" width="1104" height="92" rx="15" fill="#eceff3" stroke="#cbd3dd" class="box"/>
+<text class="t k" x="72" y="688">SHARED EXECUTION MODEL &amp; HIDDEN IMPLEMENTATIONS</text>
+<text class="t h" x="72" y="718">Actor Engine · Virtual Actor Model</text>
+<text class="t sm" x="72" y="739">Cell 的承载、激活与迁移；不等于领域模型或模块依赖</text>
+<line x1="540" y1="690" x2="540" y2="740" stroke="#cbd3dd"/>
+<text class="t p" x="568" y="714">Deep Modules</text><text class="t sm" x="568" y="739">Rust / PyO3 · Harness SDKs · Magpie Adapter · SQLite · Zenoh · OS</text>
+<path class="line" d="M600 640 V660"/><text class="t sm" x="612" y="655">Port 由隐藏实现承载</text>
 </svg>

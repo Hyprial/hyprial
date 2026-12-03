@@ -44,10 +44,11 @@ def _bind_pair(tmp_path, monkeypatch: pytest.MonkeyPatch):
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     member_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     # Atomic birth is tested after private sidecar admission (§7).
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-owner", author="user:owner", trust_tailnet_members=True)
+    device_owners = {"node-owner": "user:owner", "node-member": "user:member"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-owner", author="user:owner", device_owner_hint=device_owners.get)
     member = OrgFsRuntime(
         tmp_path / "member", node_id="node-member", author="user:member",
-        trust_tailnet_members=True,
+        device_owner_hint=device_owners.get,
     )
     online = {"node-owner", "node-member"}.__contains__
     owner.bind_transport(owner_transport, supplier_online=online)

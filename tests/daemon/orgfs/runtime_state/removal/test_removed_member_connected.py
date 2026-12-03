@@ -45,7 +45,7 @@ class _FixedOwnerRuntime(OrgFsRuntime):
 
 
 def _add(peers: Peers, name: str):
-    return peers.add(name, OWNERS[name], trust=False, runtime_class=_FixedOwnerRuntime)
+    return peers.add(name, OWNERS[name], runtime_class=_FixedOwnerRuntime)
 
 
 def _names(peer, space_id: str) -> set[str]:

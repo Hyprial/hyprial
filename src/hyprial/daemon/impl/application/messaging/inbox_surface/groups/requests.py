@@ -48,6 +48,7 @@ from hyprial.daemon.impl.conversations.groups import (
     GroupEntry,
     GroupLog,
     GroupMember,
+    GroupRead,
     GroupState,
     SystemEvent,
     fold_group,
@@ -80,9 +81,9 @@ def _unavailable() -> DaemonRequestError:
     )
 
 
-def _read(log: GroupLog, group_id: str) -> tuple[GroupEntry, ...]:
+def _read(log: GroupLog, group_id: str) -> GroupRead:
     try:
-        return log.read(group_id)
+        return log.read_status(group_id)
     except RecordUnavailable:
         raise _unavailable() from None
 
@@ -95,15 +96,20 @@ def _write(log: GroupLog, group_id: str, entries: list[GroupEntry]) -> tuple[Gro
         raise _unavailable() from None
 
 
-def _existing(log: GroupLog, group_id: str) -> tuple[tuple[GroupEntry, ...], GroupState]:
-    entries = _read(log, group_id)
-    state = fold_group(entries)
+def _existing_read(log: GroupLog, group_id: str) -> tuple[GroupRead, GroupState]:
+    read = _read(log, group_id)
+    state = fold_group(read.entries)
     if state.created_by is None:
         raise DaemonRequestError(
             ipc_errors.CONVERSATION_NOT_FOUND, "no such group conversation",
             {"conversationId": group_id},
         )
-    return entries, state
+    return read, state
+
+
+def _existing(log: GroupLog, group_id: str) -> tuple[tuple[GroupEntry, ...], GroupState]:
+    read, state = _existing_read(log, group_id)
+    return read.entries, state
 
 
 def _not_member(group_id: str) -> DaemonRequestError:
@@ -192,7 +198,7 @@ def create_group(app: Any, params: dict[str, Any], *, trusted_origin: str | None
         raise _invalid("a group needs a non-empty title")
     log = group_log(app)
     group_id = mint_group_id(f"{owner}\0{params['idempotencyKey']}".encode())
-    entries = _read(log, group_id)
+    entries = _read(log, group_id).entries
     state = fold_group(entries)
     if state.created_by is not None:
         return _group_json(group_id, state)
@@ -223,8 +229,8 @@ def get_group(app: Any, params: dict[str, Any], *, trusted_origin: str | None) -
 
     caller = caller_member_id(app, "conversations.get", params, trusted_origin)
     group_id = str(params["conversationId"])
-    _entries, state = _existing(group_log(app), group_id)
-    member = None if caller is None else state.member(caller)
+    read, state = _existing_read(group_log(app), group_id)
+    member = None if caller is None else state.member(caller, pending=read.pending)
     if member is None:
         raise _not_member(group_id)
     return {**_group_json(group_id, state), "self": member.member_id,

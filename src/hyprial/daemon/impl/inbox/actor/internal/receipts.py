@@ -92,17 +92,19 @@ class _SubmissionReceiptConflict(RuntimeError):
 class _DurableCompletionHandoffs:
     """Bounded cross-thread notices backed by already-persisted outbox rows."""
 
-    def __init__(self, capacity: int) -> None:
+    def __init__(self, capacity: int, receipts: _CompletionReceipts) -> None:
         self._capacity = capacity
+        self._receipts = receipts
         self._lock = threading.Lock()
         self._correlations: set[str] = set()
 
-    def record(self, correlation_id: str) -> bool:
+    def record(self, correlation_id: str, receipt_token: str) -> bool:
+        """Expose durable handoff to the actor only after settling its receipt."""
+
         with self._lock:
-            if correlation_id in self._correlations:
-                return True
-            if len(self._correlations) >= self._capacity:
+            if correlation_id not in self._correlations and len(self._correlations) >= self._capacity:
                 return False
+            self._receipts.acknowledge(receipt_token, CompletionReceiptState.SETTLED)
             self._correlations.add(correlation_id)
             return True
 

@@ -1,4 +1,4 @@
-# Sidecar-owned tailnet admission (stdio v6)
+# Sidecar-owned tailnet admission (stdio v7)
 
 The frozen wire/control and store contract is
 [tailcat-cycle-fix](../../docs/design/tailcat-cycle-fix-contract-2026-10-27.md)
@@ -16,7 +16,7 @@ Directory-to-allow model. Python does not compute or replay admission sets.
 | Direct OrgFS mutation | Does not revoke tailnet membership |
 | Failed projection | Stop selecting stale candidates; retain diagnostic error |
 
-Managed v6 rejects `allow`, `allowAny` and open exposure admission. It requires
+Managed v7 rejects `allow`, `allowAny` and open exposure admission. It requires
 `tailnet-membership-v1`, `tailnet-control-v1`, `unix-inbound-v1` and private Unix
 inbound; no old-sidecar or TCP fallback. Per-server derivation and single-active
 DERP client generation remain unchanged. Before TCP dialing, the existing pooled
@@ -183,10 +183,13 @@ before a closed tailnet could answer `MEMBER_REVOKED`; redeeming an invite of a
 closed tailnet fails as before with `INVITE_INVALID` (the invite is revoked) or
 `MEMBER_REVOKED`, both declared on the join methods.
 
-Transitional trust bypasses OrgFS supplier/requester directory-member gates
-only on the private sidecar transport. It retains document/author validation,
-management permissions and sidecar admission. Zenoh ACL and complete inter-org
-isolation are NOT implemented in 0.5.5.1.
+On the private sidecar transport, the OrgFS supplier node gate resolves the
+candidate device's owner and checks that owner's current membership in the
+space. When serving sync or blob requests, OrgFS checks the request's author
+against the space membership. A removed author can sync only the space's `meta` document, which may include
+later membership changes. They cannot sync `tree` or content documents and
+cannot fetch blobs. Document validation, management permissions and sidecar
+admission apply independently.
 
 Daemon `forwarding.readiness` reports independent Boolean `sidecar`, `control`,
 `member`, `zenoh`, `orgfs`, plus `membershipObservedAtMs` (integer or null),

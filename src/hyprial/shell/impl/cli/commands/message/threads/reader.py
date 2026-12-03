@@ -10,6 +10,9 @@ who may read what.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from typing import Any
+
 from hyprial.shell.impl.cli.commands.common.services import get_services
 from hyprial.shell.impl.cli.commands.common.support import (
     JsonObject,
@@ -38,10 +41,49 @@ def text(value: object) -> str:
     return value if isinstance(value, str) and value else "-"
 
 
+def history_body_lines(entry: Mapping[str, Any]) -> list[str]:
+    """Render the message body or the daemon's reason for its omission."""
+
+    omitted = entry.get("bodyOmitted")
+    if isinstance(omitted, str) and omitted:
+        return [f"  [body omitted: {omitted}]"]
+    body = entry.get("message")
+    return [f"  {line}" for line in (body if isinstance(body, str) else "").splitlines() or [""]]
+
+
+def finish_history_page(
+    data: Mapping[str, Any], conversation: str, lines: list[str], *, mode: str | None
+) -> str:
+    """Add the page's status and any older-page cursor to its rendered entries."""
+
+    completeness = data.get("pageCompleteness")
+    if data.get("recordAvailable") is False:
+        lines.append("record unavailable. Showing the local queue.")
+    elif completeness == "syncing":
+        lines.append("history syncing. Rerun the same query to refresh this page.")
+    elif not lines:
+        if completeness == "complete":
+            page_mode = data.get("mode") or mode
+            if page_mode == "after":
+                lines.append("no newer messages")
+            elif page_mode == "older":
+                lines.append("no older messages")
+            else:
+                lines.append("no messages")
+        else:
+            lines.append("history completeness unknown")
+    older = data.get("nextOlderCursor")
+    if isinstance(older, str) and older:
+        lines.append(f"older: --conversation {conversation} --mode older --cursor {older}")
+    return "\n".join(lines)
+
+
 __all__ = [
     "FROM_HELP",
     "ON_BEHALF_HELP",
     "PAGE_MAX",
+    "finish_history_page",
+    "history_body_lines",
     "reader_params",
     "text",
 ]

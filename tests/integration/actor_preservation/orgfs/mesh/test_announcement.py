@@ -1,9 +1,9 @@
 # Decisions:
-# - Phase D, package T2.  This file was the production-entry (``bind_admitted``)
+# - Phase D, package T2.  This file was the production-entry (``bind_runtime``)
 #   twin of ``tests/daemon/orgfs/mesh/replication/presence/test_presence.py``.
 #   The twins of F5, F7 (triage "pending", kept) and F6 are deleted here: the
 #   daemon-side copies now run on ``OrgFsRuntime`` over the same loopback
-#   Zenoh, and ``bind_admitted`` only adds the admitted-peer binding, which
+#   Zenoh, and ``bind_runtime`` only adds the admitted-peer binding, which
 #   the directory tests already go through.
 # - ``test_d2_restart_retries_failed_catchup_then_accepts_live_delivery`` has
 #   no twin and is rewritten onto ``OrgFsRuntime``: the forced first

@@ -86,8 +86,9 @@ def test_text_writes_replicate_with_attribution_over_zenoh(tmp_path) -> None:
     endpoint = f"tcp/127.0.0.1:{_port()}"
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     peer_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-owner", author="user:owner", trust_tailnet_members=True)
-    peer = OrgFsRuntime(tmp_path / "peer", node_id="node-peer", author="user:peer", trust_tailnet_members=True)
+    device_owners = {"node-owner": "user:owner", "node-peer": "user:peer"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-owner", author="user:owner", device_owner_hint=device_owners.get)
+    peer = OrgFsRuntime(tmp_path / "peer", node_id="node-peer", author="user:peer", device_owner_hint=device_owners.get)
     try:
         time.sleep(0.3)
         online = {"node-owner", "node-peer"}.__contains__

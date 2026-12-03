@@ -219,10 +219,10 @@ def test_late_persistence_completion_reloads_desired_on_next_reconcile(
     release = threading.Event()
 
     class BlockingState(FakeStatePort):
-        def set_service_connection(self, name: str, local_port: int):
+        def set_service_connection(self, name: str, local_port: int, grant_origin=None):
             entered.set()
             assert release.wait(1.0)
-            return super().set_service_connection(name, local_port)
+            return super().set_service_connection(name, local_port, grant_origin)
 
     monkeypatch.setattr(manager_module, "SERVICE_CONTROL_TIMEOUT_SECONDS", 0.01)
     state = BlockingState()

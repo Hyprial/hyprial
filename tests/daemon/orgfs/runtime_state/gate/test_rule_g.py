@@ -30,7 +30,7 @@ def _runtime(state_dir: Any, **kwargs: Any) -> OrgFsRuntime:
 def _owner(peers: Peers, hint: dict[str, str] | None = None) -> Peer:
     HINT.clear()
     HINT.update(hint or {})
-    return peers.add("node-owner", OWNER, trust=False, runtime_class=_runtime)
+    return peers.add("node-owner", OWNER, runtime_class=_runtime)
 
 
 def _org(owner: Peer, name: str = "group-acme") -> str:

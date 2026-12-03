@@ -66,8 +66,9 @@ def test_cold_cache_blob_unavailable_then_fetches_when_holder_returns(tmp_path) 
     is_online = online.__contains__
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     reader_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-owner", author="user:owner", trust_tailnet_members=True)
-    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-reader", author="user:reader", trust_tailnet_members=True)
+    device_owners = {"node-owner": "user:owner", "node-reader": "user:reader"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-owner", author="user:owner", device_owner_hint=device_owners.get)
+    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-reader", author="user:reader", device_owner_hint=device_owners.get)
     returned_owner: OrgFsRuntime | None = None
     try:
         time.sleep(0.3)
@@ -99,7 +100,7 @@ def test_cold_cache_blob_unavailable_then_fetches_when_holder_returns(tmp_path) 
 
         online.add("node-owner")
         returned_owner = OrgFsRuntime(
-            tmp_path / "owner", node_id="node-owner", author="user:owner", trust_tailnet_members=True
+            tmp_path / "owner", node_id="node-owner", author="user:owner", device_owner_hint=device_owners.get
         )
         time.sleep(0.2)
         returned_owner.bind_transport(owner_transport, supplier_online=is_online)

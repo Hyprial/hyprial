@@ -10,7 +10,7 @@ cannot be replaced by a generic home-access failure. A refusal uses exit status
 ```json
 {
   "ok": false,
-  "code": "CODEX_CREDENTIAL_MISSING",
+  "code": "HARNESS_CREDENTIAL_MISSING",
   "error": "human-readable diagnostic",
   "data": {
     "reason": "missing",

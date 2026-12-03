@@ -17,9 +17,10 @@ from ..support import Peers
 
 
 def test_a_node_gate_refusal_outranks_a_later_offline_holder(peers: Peers) -> None:
-    owner = peers.add("node-a", "user:owner@example", trust=False)
-    member = peers.add("node-m", "user:member@example", trust=False)
-    offline = peers.add("node-z", "user:other@example", trust=False)
+    owner = peers.add("node-a", "user:owner@example")
+    member = peers.add("node-m", "user:member@example")
+    offline = peers.add("node-z", "user:other@example")
+    del peers.device_owners[owner.node_id]
     space_id = owner.fs.create_space("team").space_id
     owner.fs.invite(space_id, member.author, "rw")
     peers.disconnect(offline)

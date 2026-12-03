@@ -86,17 +86,18 @@ def replicas(tmp_path: Path):
     ]
     # Model private sidecar admission (§7) before cold directory replication.
     # Protected path/author/commit checks below remain real, including forgeries.
+    device_owners = {"node-owner": f"user:{OWNER}", "node-alice": f"user:{ALICE}", "node-bob": f"user:{BOB}", "node-carol": f"user:{CAROL}"}
     owner = OrgFsRuntime(
-        tmp_path / "owner", node_id="node-owner", author=f"user:{OWNER}", trust_tailnet_members=True
+        tmp_path / "owner", node_id="node-owner", author=f"user:{OWNER}", device_owner_hint=device_owners.get
     )
     alice = OrgFsRuntime(
-        tmp_path / "alice", node_id="node-alice", author=f"user:{ALICE}", trust_tailnet_members=True
+        tmp_path / "alice", node_id="node-alice", author=f"user:{ALICE}", device_owner_hint=device_owners.get
     )
     bob = OrgFsRuntime(
-        tmp_path / "bob", node_id="node-bob", author=f"user:{BOB}", trust_tailnet_members=True
+        tmp_path / "bob", node_id="node-bob", author=f"user:{BOB}", device_owner_hint=device_owners.get
     )
     carol = OrgFsRuntime(
-        tmp_path / "carol", node_id="node-carol", author=f"user:{CAROL}", trust_tailnet_members=True
+        tmp_path / "carol", node_id="node-carol", author=f"user:{CAROL}", device_owner_hint=device_owners.get
     )
     runtimes = (owner, alice, bob, carol)
     try:

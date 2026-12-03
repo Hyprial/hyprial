@@ -73,8 +73,16 @@ def full_suite_offenders(document: dict[str, Any]) -> list[str]:
     if "if" in pytest_job:
         found.append(f"pytest job is conditioned: if {pytest_job['if']!r}")
     steps = [step for step in pytest_job.get("steps") or [] if isinstance(step, dict)]
+    select_indices = [idx for idx, step in enumerate(steps) if step.get("name") == SELECT_STEP]
+    run_indices = [idx for idx, step in enumerate(steps) if step.get("name") == RUN_STEP]
+    select_index = select_indices[0] if len(select_indices) == 1 else None
+    run_index = run_indices[0] if len(run_indices) == 1 else None
     for index, step in enumerate(steps):
-        if "if" in step and not policy.is_instrumentation(step):
+        if (
+            "if" in step
+            and not policy.is_instrumentation(step)
+            and not scope.is_allowed_pytest_setup_condition(step, index, select_index, run_index)
+        ):
             found.append(f"pytest step[{index}] is conditioned: if {step['if']!r}")
         if "github.event" in str(step.get("if") or ""):
             found.append(f"pytest step[{index}] depends on the event")
@@ -268,6 +276,8 @@ def test_invariant_4_uses_the_shared_selector_and_four_shards():
     "case_id,mutate",
     [
         ("I4-pytest-job-if", lambda d: d["jobs"]["pytest"].update({"if": "needs.classify.outputs.docs_only != 'true'"})),
+        ("I4-select-step-if", lambda d: next(s for s in d["jobs"]["pytest"]["steps"] if s.get("name") == SELECT_STEP).update({"if": "steps.select_tests.outputs.run_shard == 'true'"})),
+        ("I4-setup-step-bad-if", lambda d: next(s for s in d["jobs"]["pytest"]["steps"] if s.get("name") == "Install the locked environment").update({"if": "false"})),
         ("I4-select-tooling-only", lambda d: next(s for s in d["jobs"]["pytest"]["steps"] if s.get("name") == SELECT_STEP).update(run="git ls-files 'tests/tooling/**/test_*.py' > x")),
         ("I4-run-shard-step-if", lambda d: d["jobs"]["pytest"]["steps"][-2].update({"if": "github.event_name == 'push'"})),
         ("I4-run-shard-always-false", lambda d: d["jobs"]["pytest"]["steps"][-2].update({"if": "always() && false"})),
@@ -331,23 +341,48 @@ def run_empty_shard(tmp_path: Path, metadata: str, event_name: str = "pull_reque
 
 
 @pytest.mark.parametrize(
-    "metadata,expected",
+    "metadata,expected,marker",
     [
-        ("PLAN_MODE=selected\nPLAN_KIND=docs-only\nPLAN_TOTAL=7\nSHARD_INDEX=2\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", True),
-        ("PLAN_MODE=full\nPLAN_KIND=full\nPLAN_TOTAL=7\nSHARD_INDEX=2\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", False),
-        ("PLAN_MODE=selected\nPLAN_KIND=docs-only\nPLAN_TOTAL=0\nSHARD_INDEX=2\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", False),
-        ("PLAN_MODE=selected\nPLAN_KIND=docs-only\nPLAN_TOTAL=17\nSHARD_INDEX=2\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", False),
-        ("PLAN_MODE=selected\nPLAN_KIND=docs-only\nPLAN_TOTAL=7\nSHARD_INDEX=1\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", False),
+        ("PLAN_MODE=selected\nPLAN_KIND=docs-only\nPLAN_TOTAL=7\nSHARD_INDEX=2\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", True, "PYTEST_SHARD_EMPTY"),
+        ("PLAN_MODE=skip\nPLAN_KIND=no-python-impact\nPLAN_TOTAL=0\nSHARD_INDEX=1\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", True, "PYTEST_SKIPPED"),
+        ("PLAN_MODE=skip\nPLAN_KIND=no-python-impact\nPLAN_TOTAL=1\nSHARD_INDEX=1\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", False, ""),
+        ("PLAN_MODE=skip\nPLAN_KIND=docs-only\nPLAN_TOTAL=0\nSHARD_INDEX=1\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", False, ""),
+        ("PLAN_MODE=full\nPLAN_KIND=full\nPLAN_TOTAL=7\nSHARD_INDEX=2\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", False, ""),
+        ("PLAN_MODE=selected\nPLAN_KIND=docs-only\nPLAN_TOTAL=0\nSHARD_INDEX=2\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", False, ""),
+        ("PLAN_MODE=selected\nPLAN_KIND=docs-only\nPLAN_TOTAL=17\nSHARD_INDEX=2\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", False, ""),
+        ("PLAN_MODE=selected\nPLAN_KIND=docs-only\nPLAN_TOTAL=7\nSHARD_INDEX=1\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n", False, ""),
     ],
 )
-def test_invariant_4_empty_shard_contract(metadata, expected, tmp_path):
+def test_invariant_4_empty_shard_contract(metadata, expected, marker, tmp_path):
     result = run_empty_shard(tmp_path, metadata)
     assert (result.returncode == 0) is expected, result.stderr
     if expected:
-        assert "PYTEST_SHARD_EMPTY" in result.stdout
+        assert marker in result.stdout
         assert not (tmp_path / "runner-temp" / "uv-called").exists()
     else:
         assert "PYTEST_SHARD_EMPTY" not in result.stdout
+        assert "PYTEST_SKIPPED" not in result.stdout
+
+
+def test_invariant_4_skip_metadata_is_rejected_on_push(tmp_path):
+    metadata = "PLAN_MODE=skip\nPLAN_KIND=no-python-impact\nPLAN_TOTAL=0\nSHARD_INDEX=1\nSHARD_COUNT=0\nPLAN_DIGEST=" + "a" * 64 + "\n"
+    result = run_empty_shard(tmp_path, metadata, event_name="push")
+    assert result.returncode != 0
+    assert "PYTEST_SKIPPED" not in result.stdout
+    assert not (tmp_path / "runner-temp" / "uv-called").exists()
+
+
+def test_invariant_4_selector_precedes_heavy_setup_steps():
+    steps = policy.jobs_of(TREE[GATE])["pytest"]["steps"]
+    names = [step.get("name") or step.get("uses", "") for step in steps]
+    select_idx = names.index(SELECT_STEP)
+    run_idx = names.index(RUN_STEP)
+    build_idx = names.index("Build and stage the native engine")
+    pi_idx = names.index("Install the pinned Pi SDK")
+    env_idx = names.index("Install the locked environment")
+    assert select_idx < pi_idx < run_idx
+    assert select_idx < env_idx < run_idx
+    assert select_idx < build_idx < run_idx
 
 
 @pytest.mark.parametrize(

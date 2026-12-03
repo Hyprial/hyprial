@@ -57,6 +57,8 @@ from hyprial.identity import (
 )
 from hyprial.kernel import ORGFS_CONTENT_PENDING, canonical_user_uri
 
+from .grant_docs import SERVICE_GRANTS_DIR, ServiceGrantDocuments
+
 _LOG = logging.getLogger(__name__)
 _OWNER_CREATED_DIRS = (
     "directory",
@@ -64,6 +66,7 @@ _OWNER_CREATED_DIRS = (
     PEOPLE_DIR,
     INVITES_DIR,
     LEAVES_DIR,
+    SERVICE_GRANTS_DIR,
 )
 
 
@@ -116,7 +119,7 @@ def network_directory_projection(
     return directory, pending
 
 
-class OrgFsDirectoryStore:
+class OrgFsDirectoryStore(ServiceGrantDocuments):
     """:class:`~hyprial.identity.impl.org_directory.DirectoryStore` over OrgFS.
 
     ``fs`` is the OrgFS facade (``OrgFsRuntime.facade``).  Every method
@@ -137,6 +140,12 @@ class OrgFsDirectoryStore:
         quarantine = invalid_devices or InvalidDeviceDiagnostics()
         self._invalid_device_quiet = quarantine.entries
         self._invalid_device_lock = quarantine.lock
+
+    @property
+    def orgfs(self) -> OrgFs:
+        """The OrgFS facade this store addresses, for a bounded scan beside it."""
+
+        return self._fs
 
     # -- DirectoryStore ---------------------------------------------------
 
@@ -206,7 +215,8 @@ class OrgFsDirectoryStore:
                         )
                         continue
                     quarantined = self._invalid_device_diagnostic(
-                        space_id, path, version=version
+                        space_id, path, version=version,
+                        content_arrived=entry.content_state == "arrived",
                     )
                     if quarantined is not None:
                         problem = {"org": org, **quarantined}
@@ -639,6 +649,7 @@ class OrgFsDirectoryStore:
         version: str = "",
         text: str | None = None,
         error: Exception | None = None,
+        content_arrived: bool = False,
     ) -> dict[str, object] | None:
         fingerprint = self._device_fingerprint(
             version=version, text=text, error=error
@@ -649,7 +660,12 @@ class OrgFsDirectoryStore:
         now = time.monotonic()
         with self._invalid_device_lock:
             state = self._invalid_device_quiet.get(key)
-            if state is None or state[0] != fingerprint or now >= state[1]:
+            if state is None or state[0] != fingerprint:
+                return None
+            if content_arrived and state[4]["reason"] == ORGFS_CONTENT_PENDING:
+                del self._invalid_device_quiet[key]
+                return None
+            if now >= state[1]:
                 return None
             self._invalid_device_quiet[key] = (
                 state[0], state[1], state[2], state[3] + 1, state[4]

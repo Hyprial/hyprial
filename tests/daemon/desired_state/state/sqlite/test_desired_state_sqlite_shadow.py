@@ -71,6 +71,9 @@ def test_legacy_interactive_rows_gain_process_columns_without_a_verdict(
 
 
 _TABLE_KEY: dict[str, tuple[str, ...]] = {
+    "model_bindings": ("agent_id", "member_id"),
+    "model_binding_operations": ("agent_id", "member_id", "operation_id"),
+    "model_agent_lifecycle": ("agent_id",),
     "desired_state_meta": ("key",),
     "root_state": ("id",),
     "harnesses": ("harness", "name", "member"),
@@ -83,6 +86,7 @@ _TABLE_KEY: dict[str, tuple[str, ...]] = {
     "deprecated_shared_channels": ("channel",),
     "zenoh_endpoints": ("direction", "ordinal"),
     "service_connections": ("name",),
+    "service_connection_origins": ("name",),
     "service_registry": ("id",),
     "service_registry_entries": ("ordinal",),
 }
@@ -115,6 +119,9 @@ def _expected_tables(state: DesiredState) -> dict[str, list[dict[str, Any]]]:
     """Derive every expected shadow row from the authoritative JSON state."""
 
     return {
+        "model_bindings": [],
+        "model_binding_operations": [],
+        "model_agent_lifecycle": [],
         "adapters": [],
         "adapter_model_backup": [],
         "desired_state_meta": [
@@ -152,6 +159,7 @@ def _expected_tables(state: DesiredState) -> dict[str, list[dict[str, Any]]]:
                 # assertion's observation method (test-local forward mapping
                 # vs the shadow's rows) is unchanged.
                 "status": item.status,
+                "model_binding_json": _json_text(dict(item.model_binding)) if item.model_binding is not None else None,
             }
             for item in state.harnesses
         ],
@@ -232,6 +240,13 @@ def _expected_tables(state: DesiredState) -> dict[str, list[dict[str, Any]]]:
         "service_connections": [
             {"name": item.name, "local_port": item.local_port}
             for item in state.service_connections
+        ],
+        "service_connection_origins": [
+            {
+                "name": item.name,
+                "grant_origin_json": None if item.grant_origin is None else json.dumps(item.grant_origin.to_json()),
+            }
+            for item in state.service_connections if item.origin_known
         ],
         "service_registry": (
             []

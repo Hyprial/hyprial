@@ -68,6 +68,12 @@ Decision notes (phase A, S3):
   runtime keeps its pre-I5 behaviour.  ``close_cell_runtime`` detaches the
   registry before stopping the runtime; the actors themselves live on the
   shared engine, whose own shutdown step stops them.
+- 2026-12-03: the compose retry timer is named ``cell-runtime-compose-retry``
+  for attribution, ``_compose_retry_now`` exits early if its timer slot was
+  already cleared under ``_retry_lock`` (avoiding lock inversion with
+  ``_compose_lock``), and ``_cancel_compose_retry`` joins the cancelled timer
+  thread within ``CELL_RUNTIME_CLOSE_TIMEOUT_S`` so no timer thread outlives
+  ``close_cell_runtime``.
 """
 
 from __future__ import annotations
@@ -136,6 +142,7 @@ def _arm_compose_retry(app: Any, delay: float) -> None:
         if getattr(app, "_cell_runtime_retry_timer", None) is not None:
             return
         retry = threading.Timer(delay, _compose_retry_now, args=(app,))
+        retry.name = "cell-runtime-compose-retry"
         retry.daemon = True
         app._cell_runtime_retry_timer = retry
         retry.start()
@@ -143,6 +150,8 @@ def _arm_compose_retry(app: Any, delay: float) -> None:
 
 def _compose_retry_now(app: Any) -> None:
     with _retry_lock(app):
+        if getattr(app, "_cell_runtime_retry_timer", None) is not threading.current_thread():
+            return
         app._cell_runtime_retry_timer = None
         if getattr(app, "_cell_runtime_closed", False):
             return
@@ -169,6 +178,8 @@ def _cancel_compose_retry(app: Any) -> None:
         app._cell_runtime_retry_timer = None
     if retry is not None:
         retry.cancel()
+        if retry is not threading.current_thread() and retry.is_alive():
+            retry.join(timeout=CELL_RUNTIME_CLOSE_TIMEOUT_S)
 
 
 def local_author(app: Any, fs: Any) -> str:

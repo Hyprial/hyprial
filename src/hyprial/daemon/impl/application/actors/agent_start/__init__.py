@@ -35,6 +35,15 @@ Pi approve is an explicit directory-bound launch approval, retained with cwd
 in desired state for automatic restoration, not a one-shot permission. False
 refuses before mutation even with stored --approve; omission preserves legacy
 callers. The existing argument merge and Pi project guard remain authoritative.
+
+2026-12-03 A8: a harness-related start failure reaches the caller as a
+neutral code plus ``data.harness``, and ``agent.start`` is the only method
+that declares these codes.  The lifecycle result carries a bare code, so
+this orchestration is the one place that knows both the code and the
+requested harness; both exits (the explicit Pi approval refusal and a
+refusal from ``_ipc_lifecycle_start``) go through ``_with_harness``.
+``lifecycle.start`` itself attaches nothing: it is shared with other
+callers and declares neither code.
 """
 
 from __future__ import annotations
@@ -57,6 +66,19 @@ from hyprial.daemon.impl.ipc.params import (
 )
 from hyprial.identity import RUNTIME_HEADLESS
 from hyprial.kernel import DECLARED_HARNESSES, DaemonRequestError, HarnessLaunchSpec, ipc_errors
+
+
+_HARNESS_FAILURE_CODES = frozenset({
+    ipc_errors.HARNESS_CREDENTIAL_MISSING, ipc_errors.HARNESS_LAUNCH_UNTRUSTED,
+})
+
+
+def _with_harness(error: DaemonRequestError, harness: str) -> DaemonRequestError:
+    """Add the requested harness to neutral start failures when absent."""
+    data = error.data if isinstance(error.data, dict) else {}
+    if error.code not in _HARNESS_FAILURE_CODES or "harness" in data:
+        return error
+    return DaemonRequestError(error.code, str(error), {**data, "harness": harness})
 
 
 class _AgentStartMixin:
@@ -83,7 +105,13 @@ class _AgentStartMixin:
         requested_model = _optional_string_param(params.get("model"), "model")
         requested_member = _optional_string_param(params.get("member"), "member")
         requested_cwd = _optional_string_param(params.get("cwd"), "cwd")
+        from hyprial.daemon.impl.application.model_binding.admission import pin, status
+
+        binding = (None if agent is None else status(
+            self, agent, requested_member if requested_member not in (None, name) else agent.uri,
+        ).binding)
         harness = requested_harness or (
+            binding.configuration.harness if binding is not None else
             agent.preferred_harness if agent is not None else None
         )
         if harness is None:
@@ -100,14 +128,20 @@ class _AgentStartMixin:
                 "agent.start needs a harness: pass harness, or register a "
                 "preferred harness by creating the agent first",
             )
+        selected = pin(self, HarnessLaunchSpec(harness, name, True, member=requested_member,
+                       model=requested_model, model_provider=requested_provider))
         if "approve" in params:
             if harness != "pi" or not isinstance(params["approve"], bool):
                 raise DaemonRequestError(
                     ipc_errors.INVALID_ARGUMENT, "approve is a Pi-only boolean"
                 )
             if params["approve"] is False:
-                raise DaemonRequestError(
-                    "PI_P2_LAUNCH_UNTRUSTED", "Pi working directory was not approved"
+                raise _with_harness(
+                    DaemonRequestError(
+                        ipc_errors.HARNESS_LAUNCH_UNTRUSTED,
+                        "Pi working directory was not approved",
+                    ),
+                    harness,
                 )
             if requested_cwd is None or not requested_cwd.strip():
                 raise DaemonRequestError(
@@ -190,9 +224,9 @@ class _AgentStartMixin:
             "cwd": str(cwd),
             "member": requested_member or name,
         }
-        if requested_provider is not None and harness != "jev":
+        if binding is None and requested_provider is not None and harness != "jev":
             create_params["provider"] = requested_provider
-        if requested_model is not None and harness != "jev":
+        if binding is None and requested_model is not None and harness != "jev":
             create_params["model"] = requested_model
         METHOD_REGISTRY.invoke(self, "agent.create", create_params)
         launch: JsonObject = {
@@ -211,7 +245,18 @@ class _AgentStartMixin:
             launch["modelProvider"] = requested_provider
         if requested_model is not None and harness != "jev":
             launch["model"] = requested_model
-        started = self._ipc_lifecycle_start("lifecycle.start", launch)
+        if selected.model_binding is not None:
+            launch.update(modelBinding=dict(selected.model_binding), model=selected.model,
+                          modelProvider=selected.model_provider)
+        if requested_member is not None:
+            launch["member"] = requested_member
+        try:
+            started = self._ipc_lifecycle_start("lifecycle.start", launch)
+        except DaemonRequestError as error:
+            updated = _with_harness(error, harness)
+            if updated is error:
+                raise
+            raise updated from error
         running = isinstance(started, dict) and started.get("readiness") != "unconfirmed"
         warnings = [
             warning

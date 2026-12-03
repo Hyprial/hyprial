@@ -12,6 +12,7 @@ from typing import Literal, get_args
 from hyprial.daemon.impl.desired_state  import (
     DesiredState, InteractiveSession,
     PendingSessionAgentEffect,
+    ServiceGrantOrigin,
     ServiceRegistry,
 )
 from hyprial.kernel import HarnessLaunchSpec
@@ -25,6 +26,7 @@ from hyprial.kernel  import (
 )
 from hyprial.kernel import DomainEffectClaim
 from hyprial.kernel import LifecycleMutationRequest
+from .model_bindings import ModelBindingCommand
 
 
 class DesiredQuery(StrEnum):
@@ -281,6 +283,7 @@ class SetServiceConnection:
     correlation_id: str
     name: str
     local_port: int
+    grant_origin: ServiceGrantOrigin | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -377,7 +380,8 @@ class BackfillDomainAttestedEffects:
 
 
 StateCommand = (
-    ReadDesiredQuery
+    ModelBindingCommand
+    | ReadDesiredQuery
     | ReadJournalQuery
     | NormalizeInteractiveSessions
     | CompareAndSaveDesired

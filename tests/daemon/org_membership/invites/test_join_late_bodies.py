@@ -69,6 +69,7 @@ from hyprial.identity import (
 from hyprial.identity.impl.device import DeviceRecord, write_device_record
 from hyprial.kernel import DaemonRequestError, ORGFS_CONTENT_PENDING
 from tests.daemon.orgfs.contracts.support.network import FakeNetwork
+from hyprial.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
 from tests.support.tailnet_membership import FakeMembershipSidecar
 
 OWNER = "owner@example"
@@ -309,7 +310,6 @@ class OwnerOrg:
             root / "owner-state",
             node_id="node-owner",
             author=f"user:{OWNER}",
-            trust_tailnet_members=True,
             actor_host=self.actor_hosts.host_for("orgfs"),
         )
         self.membership = FakeMembershipSidecar(
@@ -320,6 +320,9 @@ class OwnerOrg:
             supplier_online=network.online_for("node-owner"),
             holder_candidates=lambda: network.peers_of("node-owner"),
         )
+        self.runtime.bind_device_owner_hint(TailnetDeviceOwners(
+            lambda: self.membership.membership_request("membership-status", {}), ttl=0,
+        ))
         self.service = _service(
             self.runtime,
             _write_home(root / "owner-home", self.membership.local),
@@ -368,7 +371,6 @@ class InviteeNode:
             root / f"{node}-state",
             node_id=node,
             author=f"user:{INVITEE}",
-            trust_tailnet_members=True,
             actor_host=self.actor_hosts.host_for("orgfs"),
         )
         session = owner.network.add_node(node)
@@ -382,6 +384,9 @@ class InviteeNode:
             observe_supplier_online=owner.network.observe_for(node),
         )
         self.membership = owner.membership.for_device(INVITEE, node)
+        self.runtime.bind_device_owner_hint(TailnetDeviceOwners(
+            lambda: self.membership.membership_request("membership-status", {}), ttl=0,
+        ))
         self.service = _service(
             self.runtime,
             _write_home(self.home, self.membership.local),
@@ -675,6 +680,7 @@ def test_wait_exits_early_on_runtime_close(tmp_path: Path, owner_org: OwnerOrg) 
     acl_gate = SyncGate(owner_org.acl_id)
     invitee = InviteeNode(tmp_path, owner_org, gates=(acl_gate,))
     try:
+        invitee.service._redeem_tailnet(decode_invite(owner_org.link))
         invitee.runtime.facade.join(owner_org.acl_id)
         assert acl_gate.reached.wait(2.0)
 
@@ -703,6 +709,7 @@ def test_wait_exits_early_on_detach_sync(tmp_path: Path, owner_org: OwnerOrg) ->
     acl_gate = SyncGate(owner_org.acl_id)
     invitee = InviteeNode(tmp_path, owner_org, gates=(acl_gate,))
     try:
+        invitee.service._redeem_tailnet(decode_invite(owner_org.link))
         invitee.runtime.facade.join(owner_org.acl_id)
         assert acl_gate.reached.wait(2.0)
 
@@ -769,6 +776,7 @@ def test_recovery_reentering_bootstrap_with_committed_spaces_waits_for_late_bodi
     acl_gate = SyncGate(owner_org.acl_id)
     invitee = InviteeNode(tmp_path, owner_org, gates=(dir_gate, acl_gate))
     try:
+        invitee.service._redeem_tailnet(decode_invite(owner_org.link))
         invitee.runtime.facade.join(owner_org.directory_id)
         invitee.runtime.facade.join(owner_org.acl_id)
         assert dir_gate.reached.wait(2.0)
@@ -811,6 +819,7 @@ def test_await_text_non_pending_error_does_not_stat_or_await(
     owner_org.runtime.facade.write_bytes(owner_org.directory_id, "directory/blob.bin", b"payload")
     invitee = InviteeNode(tmp_path, owner_org)
     try:
+        invitee.service._redeem_tailnet(decode_invite(owner_org.link))
         invitee.runtime.facade.join(owner_org.directory_id)
         stat_calls: list[str] = []
         await_calls: list[str] = []
@@ -857,6 +866,7 @@ def test_await_text_non_positive_timeout_does_not_wait(
     acl_gate = SyncGate(owner_org.acl_id)
     invitee = InviteeNode(tmp_path, owner_org, gates=(acl_gate,))
     try:
+        invitee.service._redeem_tailnet(decode_invite(owner_org.link))
         invitee.runtime.facade.join(owner_org.directory_id)
         invitee.runtime.facade.join(owner_org.acl_id)
         assert acl_gate.reached.wait(2.0)
@@ -905,6 +915,7 @@ def test_body_wait_is_capped_by_join_budget_remaining(
     acl_gate = SyncGate(owner_org.acl_id)
     invitee = InviteeNode(tmp_path, owner_org, gates=(acl_gate,), join_timeout_seconds=30.0)
     try:
+        invitee.service._redeem_tailnet(decode_invite(owner_org.link))
         invitee.runtime.facade.join(owner_org.directory_id)
         invitee.runtime.facade.join(owner_org.acl_id)
         assert acl_gate.reached.wait(2.0)
@@ -939,6 +950,7 @@ def test_body_wait_is_capped_by_actor_headroom(
     acl_gate = SyncGate(owner_org.acl_id)
     invitee = InviteeNode(tmp_path, owner_org, gates=(acl_gate,), join_timeout_seconds=30.0)
     try:
+        invitee.service._redeem_tailnet(decode_invite(owner_org.link))
         invitee.runtime.facade.join(owner_org.directory_id)
         invitee.runtime.facade.join(owner_org.acl_id)
         assert acl_gate.reached.wait(2.0)

@@ -8,10 +8,11 @@ from dataclasses import dataclass, field
 from typing import Mapping
 from urllib.parse import urlsplit
 
+from hyprial.daemon.impl.desired_state import ServiceGrantOrigin
 from hyprial.kernel import ipc_errors
 
 
-_IDENTIFIER = re.compile(r"[a-z0-9][a-z0-9_-]{0,62}\Z")
+SERVICE_NAME_PATTERN = re.compile(r"[a-z0-9][a-z0-9_-]{0,62}\Z")
 _ENV_NAME = re.compile(r"[A-Z][A-Z0-9_]*\Z")
 _ENV_DENY_EXACT = frozenset(
     {
@@ -80,7 +81,7 @@ def invalid_registry(message: str = "service catalog is invalid") -> ServiceConn
 
 
 def _identifier(value: object, label: str) -> str:
-    if not isinstance(value, str) or _IDENTIFIER.fullmatch(value) is None:
+    if not isinstance(value, str) or SERVICE_NAME_PATTERN.fullmatch(value) is None:
         raise invalid_registry(f"{label} is invalid")
     return value
 
@@ -213,6 +214,30 @@ class CatalogEntry:
         return problems
 
 
+def failed_row(
+    name: str, entry: CatalogEntry | None, *, local_port: int | None, code: str
+) -> dict[str, object]:
+    """The row of a service that is wanted but has no usable mapping."""
+
+    return {
+        "name": name,
+        "deviceId": None if entry is None else entry.device_id,
+        "remotePort": None if entry is None else entry.remote_port,
+        "recordGeneration": None,
+        "localPort": local_port,
+        "activeConnections": 0,
+        "path": "unknown",
+        "pathDetail": None,
+        "observedAtMs": None,
+        "lastDialState": "unknown",
+        "lastDialMs": None,
+        "lastError": "service mapping is unavailable",
+        "lastErrorAtMs": None,
+        "state": "failed",
+        "errorCode": code,
+    }
+
+
 @dataclass(frozen=True, slots=True)
 class CatalogTrust:
     space_id: str
@@ -319,6 +344,17 @@ class RegistrySnapshot:
     #: see ``_merge_with_discovery``); this field is the observable signal
     #: that a shadowing happened, so nobody has to diff values to infer it.
     conflicts: tuple[str, ...] = ()
+    grant_origins: Mapping[str, ServiceGrantOrigin] = field(default_factory=dict)
+    pending_grant_origins: frozenset[ServiceGrantOrigin] = frozenset()
+    unknown_grantors: frozenset[tuple[str, str]] = frozenset()
+    unknown_orgs: frozenset[str] = frozenset()
+
+    def grant_origin_pending(self, origin: ServiceGrantOrigin | None) -> bool:
+        return origin is not None and (
+            origin in self.pending_grant_origins
+            or (origin.org, origin.grantor) in self.unknown_grantors
+            or origin.org in self.unknown_orgs
+        )
 
     def find(self, name: str) -> CatalogEntry | None:
         return next((entry for entry in self.entries if entry.name == name), None)

@@ -70,7 +70,7 @@ function sendPort() {
 const read: MessageReadApi = {
   query: async view => view === 'outbox'
     ? [{ messageId: 'm1', conversationId: 'c1', sender: 'user:owner', recipient: TARGET }] : [],
-  history: async () => ({ entries: [], nextCursor: null }),
+  history: async () => ({ entries: [], nextCursor: null, pageCompleteness: 'complete' }),
   lookup: async () => ({ status: 'unknown', reason: 'not-found' }),
   conversations: async () => ({ entries: [{ documentId: 'c.c1', conversationId: 'c1', peer: TARGET, lastMessageAtMs: 1 }], nextCursor: null }),
 };
@@ -336,9 +336,9 @@ describe('refused history read on the connected page', () => {
 
   it('raises one notification, keeps the loaded messages and shows no inline line on refresh', async () => {
     let refuse = false;
-    const messageRead = { ...read, query, history: async () => {
+    const messageRead: MessageReadApi = { ...read, query, history: async () => {
       if (refuse) throw refused;
-      return { entries: [historyEntry], nextCursor: null };
+      return { entries: [historyEntry], nextCursor: null, pageCompleteness: 'complete' };
     } };
     render(<NotifyShell>
       <GuiCapabilitiesProvider value={connected({ messageRead })}><ConnectedChatPage /></GuiCapabilitiesProvider>

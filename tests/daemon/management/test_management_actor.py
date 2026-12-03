@@ -1,8 +1,11 @@
+# Start the begin reply's timeout after snapshot entry to exercise cleanup
+# of an in-flight snapshot independently of actor scheduling latency.
 import threading
 
 import pytest
 
 from hyprial.daemon.impl.harnesses.runtime.ports import HarnessAdapterRegistrationProjection
+from hyprial.daemon.impl.operations import management_actor
 from hyprial.daemon.impl.operations.management_actor import RegistryManagementAuthority
 
 
@@ -38,12 +41,25 @@ def test_file_failure_compensates_on_owned_lane_and_releases_lease(actor_host):
         assert owner.close()
 
 
-def test_timed_out_begin_is_retired_after_snapshot_finishes(actor_host):
+def test_timed_out_begin_is_retired_after_snapshot_finishes(actor_host, monkeypatch):
     entered, release = threading.Event(), threading.Event()
+    start_snapshot = threading.Event()
     harnesses = Harnesses()
     original = harnesses.snapshot_adapter_registration
+    reply_type = management_actor._Reply
+
+    class SnapshotReplyReady(threading.Event):
+        def wait(self, timeout=None):
+            start_snapshot.set()
+            assert entered.wait(3)
+            return super().wait(timeout)
+
+    monkeypatch.setattr(
+        management_actor, "_Reply", lambda: reply_type(ready=SnapshotReplyReady())
+    )
 
     def snapshot(name):
+        assert start_snapshot.wait(3)
         entered.set()
         assert release.wait(3)
         return original(name)
@@ -61,6 +77,7 @@ def test_timed_out_begin_is_retired_after_snapshot_finishes(actor_host):
         assert entered.is_set()
         assert not owner.close(0.01)
     finally:
+        start_snapshot.set()
         release.set()
         assert owner.close(2)
     assert harnesses.events == []

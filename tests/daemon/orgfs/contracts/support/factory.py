@@ -18,8 +18,7 @@
 #   sync) and ``connect`` binds runtimes to one ``FakeNetwork`` (presence
 #   ``online_for``, online edges ``observe_for``).  Runtime failure injection
 #   wraps ``commit`` of the space stores open on entry, once.
-# - The runtime runs with ``trust_tailnet_members=False``, the daemon's
-#   production setting: the node gate (§3.5) is the only receiver-side check
+# - The node gate (§3.5) is the receiver-side check
 #   against a removed member.  The contract network has no org directory, so
 #   ``_ContractStateRuntime`` resolves a node to its device owner from the
 #   authors the factory created the runtimes with (the stand-in for device
@@ -118,7 +117,6 @@ class _ContractStateRuntime(OrgFsRuntime):
 
 def _state_runtime_class(owners: dict[str, str]) -> Any:
     def build(state_dir: Path, **kwargs: Any) -> OrgFsRuntime:
-        kwargs["trust_tailnet_members"] = False
         runtime = _ContractStateRuntime(state_dir, **kwargs)
         runtime.device_owners = owners
         return runtime

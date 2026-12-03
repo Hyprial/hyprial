@@ -1,6 +1,6 @@
 export { AgentChatSection, type ChatTargetInfo, type ChatWorkspaceViewProps as AgentChatSectionProps } from './impl/AgentChatSection';
 export { AgentTargetField } from './impl/AgentTargetField';
-export { AgentHistoryField } from './impl/AgentHistoryField';
+export { AgentHistoryField, BODY_NOT_RECORDED } from './impl/AgentHistoryField';
 export { ChatComposer, type ChatComposerProps } from './impl/ChatComposer';
 export {
   ChatController,

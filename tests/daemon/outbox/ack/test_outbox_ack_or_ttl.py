@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import os
 import sqlite3
 import threading
 import time
@@ -20,12 +22,18 @@ from hyprial.daemon.impl.inbox import (
     DeliveryCustodyFacade,
 )
 from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from hyprial.daemon.impl.inbox.contracts.ports import (
+    CloseInboxCommand,
+    InboxClosed,
+    ReceiveMessageCommand,
+)
 from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
 from hyprial.daemon.impl.inbox.service import InboxService
 from hyprial.daemon.impl.inbox.service.policy import RetryPolicy, online_retry_next_attempt_ms
 from hyprial.daemon.impl.runtime import settlement
 from hyprial.daemon.impl.runtime.reconcile import _BridgeReconcileMixin
-from hyprial.kernel import DEFAULT_POLICIES, EXTERNAL_IO
+from hyprial.kernel import DEFAULT_POLICIES, EXTERNAL_IO, PortAdmission
+from tests.conftest import _fd_set
 from tests.support.actor_hosts import new_actor_host
 
 SENDER = "agent:owner:node-a:sender"
@@ -536,7 +544,7 @@ def test_online_wake_advances_outbox_and_custody_only_for_live_target(
     assert int(_row(engine.database, "custody", "custody-expired")["next_attempt_ms"]) == expired
 
 
-def test_expired_row_is_never_delivered_and_records_ttl_reason(engine: _Engine) -> None:
+def _expire_outbox_row(engine: _Engine) -> None:
     start = engine.clock[0]
     expires = start + 100
     message = _message("expired", expires_at_ms=expires)
@@ -555,6 +563,107 @@ def test_expired_row_is_never_delivered_and_records_ttl_reason(engine: _Engine) 
     )
     assert record.state.value == "expired"
     assert record.reason == "TTL_EXPIRED"
+
+
+def test_expired_row_is_never_delivered_and_records_ttl_reason(engine: _Engine) -> None:
+    _expire_outbox_row(engine)
+
+
+def _database_fds(paths: dict[tuple[int, int], Path]) -> dict[int, Path]:
+    matches = {}
+    for fd in _fd_set():
+        try:
+            stat = os.fstat(fd)
+        except OSError:
+            continue
+        path = paths.get((stat.st_dev, stat.st_ino))
+        if path is not None:
+            matches[fd] = path
+    return matches
+
+
+def test_actor_close_waits_for_the_expiry_alarm(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    database = tmp_path / "actor.sqlite3"
+    engine = _engine("actor", database, monkeypatch)
+    facade = engine.authority
+    coordinator = facade._coordinator
+    handler = coordinator._active_handler
+    assert handler is not None
+    notice_started = threading.Event()
+    release_notice = threading.Event()
+    close_commands = []
+    closed_events = []
+    late_admissions = []
+    original_handle = handler._handle
+    original_publish = handler._publish
+    original_deliver_notice = engine.transport.deliver_notice
+
+    def deliver_notice(node: str, message: InboxMessage) -> bool:
+        notice_started.set()
+        assert release_notice.wait(5.0)
+        return original_deliver_notice(node, message)
+
+    def observe_close(command: object) -> None:
+        if not isinstance(command, CloseInboxCommand):
+            original_handle(command)
+            return
+        [pending] = handler._pending_io.values()
+        request = pending.request
+        assert request.completion_kind == "alarm"
+        assert request.alarm is not None and request.alarm.message_id == "expired"
+        assert request.alarm.reason == "TTL_EXPIRED" and not request.items
+        close_commands.append((command.correlation_id, request.receipt_token))
+        late = _message("late", expires_at_ms=engine.clock[0] + 100)
+        late_admissions.append(coordinator.submit(ReceiveMessageCommand("late", late)))
+        try:
+            original_handle(command)
+        finally:
+            release_notice.set()
+
+    def observe_events(event: object) -> None:
+        if isinstance(event, InboxClosed):
+            [(_, token)] = close_commands
+            closed_events.append((event, handler._receipts.is_settled(token)))
+        original_publish(event)
+
+    monkeypatch.setattr(engine.transport, "deliver_notice", deliver_notice)
+    monkeypatch.setattr(handler, "_handle", observe_close)
+    monkeypatch.setattr(handler, "_publish", observe_events)
+    finished = False
+    try:
+        _expire_outbox_row(engine)
+        assert notice_started.wait(2.0)
+        paths = {}
+        for suffix in ("", "-wal", "-shm"):
+            path = database.with_name(database.name + suffix)
+            stat = path.stat()
+            paths[stat.st_dev, stat.st_ino] = path
+        if os.name != "nt":
+            assert set(_database_fds(paths).values()) == set(paths.values())
+
+        facade.close()
+        finished = True
+
+        [(correlation_id, _)] = close_commands
+        [(closed, settled)] = closed_events
+        assert closed.correlation_id == correlation_id
+        assert closed.version == coordinator.version
+        assert settled is True
+        assert late_admissions == [PortAdmission.CLOSING]
+        assert coordinator.read_pending(RECIPIENT) == ()
+        assert _database_fds(paths) == {}
+        assert engine.transport.delivered == []
+        [(node, notice)] = engine.transport.notices
+        assert node == "node-a"
+        payload = json.loads(notice.payload)
+        assert payload["originalMessageId"] == "expired"
+        assert payload["reason"] == "TTL_EXPIRED"
+    finally:
+        release_notice.set()
+        if not finished:
+            assert coordinator.drain(2.0).complete
 
 
 def test_ack_records_the_canonical_reason(engine: _Engine) -> None:

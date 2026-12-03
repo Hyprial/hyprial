@@ -1,3 +1,5 @@
+# Keep the programming-error test's stale report behind a sink gate until
+# drain_telemetry so the assertion covers delivery as well as the rebuild latch.
 from __future__ import annotations
 
 import json
@@ -154,13 +156,23 @@ def test_coordinator_programming_error_is_visible_and_fails_closed(
     reports: list[dict[str, object]] = []
     rebuilds: list[str] = []
     errors: list[BaseException] = []
+    checking_reported = threading.Event()
+    release_stale = threading.Event()
     monkeypatch.setattr(
         threading,
         "excepthook",
         lambda args: errors.append(args.exc_value),
     )
 
+    def report_health(report: dict[str, object]) -> None:
+        if report["streamHealth"] == "stale":
+            release_stale.wait()
+        reports.append(report)
+        if report["streamHealth"] == "checking":
+            checking_reported.set()
+
     def broken_reconcile() -> ReconcileReport:
+        assert checking_reported.wait(timeout=1)
         raise NameError("missing reconcile symbol")
 
     health = LarkStreamHealthMonitor(
@@ -168,28 +180,40 @@ def test_coordinator_programming_error_is_visible_and_fails_closed(
         stale_after=900.0,
         rest_probe=lambda: None,
         rebuild=rebuilds.append,
-        report=reports.append,
+        report=report_health,
         monotonic=lambda: 0.0,
         utcnow=lambda: datetime(2026, 8, 10, tzinfo=UTC),
     )
     coordinator = lark_worker.ReconnectSweepCoordinator(
         name="programming-error",
         reconcile=broken_reconcile,
-        timeout=0.1,
+        timeout=1.0,
         health=health,
     )
-    assert health.connected() is True
-    assert coordinator.request() is True
+    drain_telemetry = health.drain_telemetry
 
-    deadline = time.monotonic() + 1.0
-    while (not errors or not rebuilds) and time.monotonic() < deadline:
-        time.sleep(0.001)
+    def release_stale_and_drain() -> bool:
+        release_stale.set()
+        return drain_telemetry()
 
-    assert len(errors) == 1
-    assert isinstance(errors[0], NameError)
-    assert rebuilds == ["history-probe-failed"]
-    assert health.rebuild_latched() is True
-    assert reports[-1]["streamHealth"] == "stale"
+    monkeypatch.setattr(health, "drain_telemetry", release_stale_and_drain)
+    try:
+        assert health.connected() is True
+        assert coordinator.request() is True
+
+        deadline = time.monotonic() + 2.0
+        while (not errors or not rebuilds) and time.monotonic() < deadline:
+            time.sleep(0.001)
+
+        assert len(errors) == 1
+        assert isinstance(errors[0], NameError)
+        assert rebuilds == ["history-probe-failed"]
+        assert health.rebuild_latched() is True
+        assert health.drain_telemetry()
+        assert reports[-1]["streamHealth"] == "stale"
+    finally:
+        release_stale.set()
+        assert health.close()
 
 
 def test_success_settlement_cannot_clear_concurrently_latched_rebuild() -> None:

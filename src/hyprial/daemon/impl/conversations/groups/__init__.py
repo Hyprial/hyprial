@@ -9,6 +9,7 @@ from hyprial.daemon.impl.conversations.groups.log import (
     WRITER_PREFIX,
     GroupLog,
     GroupPlacement,
+    GroupRead,
     parse_log,
 )
 from hyprial.daemon.impl.conversations.groups.model import (
@@ -50,6 +51,7 @@ __all__ = [
     "GroupLog",
     "GroupMember",
     "GroupPlacement",
+    "GroupRead",
     "GroupState",
     "ReplyTo",
     "SystemEvent",

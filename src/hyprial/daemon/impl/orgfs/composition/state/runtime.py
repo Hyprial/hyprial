@@ -94,7 +94,6 @@ class OrgFsRuntime(
         excluded_orgs: Callable[[], frozenset[str]] | None = None,
         space_binding_state: Callable[[str], Mapping[str, object] | None] | None = None,
         announce_instrumentation_enabled: bool = False,
-        trust_tailnet_members: bool = False,
         actor_host: ActorHost | None = None,
         device_owner_hint: Callable[[str], str | None] | None = None,
     ) -> None:
@@ -105,7 +104,6 @@ class OrgFsRuntime(
         self.logger = logger
         self._announce_instrumentation_enabled = announce_instrumentation_enabled
         self.owner_notifier = owner_notifier
-        self._trust_tailnet_members = trust_tailnet_members
         self._device_owner_hint = device_owner_hint
         self._directory_index_keys: dict[str, tuple[bytes, bytes]] = {}
         self._catalog_retries: dict[str, tuple[int, float]] = {}
