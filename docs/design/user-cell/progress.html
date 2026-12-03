@@ -30,8 +30,8 @@
 <main>
   <header>
     <nav aria-label="计划资料">
-      <a href="https://github.com/Hyprial/hyprial/pull/147">#147 计划 PR</a>
-      <a href="https://github.com/Hyprial/hyprial/blob/design/user-cell-architecture-plan/docs/design/user-cell/architecture-and-implementation.md">架构与首登示例</a>
+      <a href="https://github.com/Hyprial/mobe/pull/147">#147 计划 PR</a>
+      <a href="https://github.com/Hyprial/mobe/blob/design/user-cell-architecture-plan/docs/design/user-cell/architecture-and-implementation.md">架构与首登示例</a>
       <a href="implementation-tracker.md">实施台账原文</a>
     </nav>
     <h1>User Cell 实施进度</h1>
@@ -62,7 +62,7 @@
 
   function evidence(label, value) {
     const field = element("span", label + " ");
-    const links = /\[([^\]]+)\]\((https:\/\/github\.com\/Hyprial\/hyprial\/[^\s)]+)\)/g;
+    const links = /\[([^\]]+)\]\((https:\/\/github\.com\/Hyprial\/mobe\/[^\s)]+)\)/g;
     let offset = 0;
     for (const link of value.matchAll(links)) {
       field.append(value.slice(offset, link.index));

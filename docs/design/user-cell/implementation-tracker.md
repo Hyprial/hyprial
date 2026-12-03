@@ -1,8 +1,8 @@
 # User Cell 实施台账
 
-[设计与首登 JSON](architecture-and-implementation.md) · [WIP 文档 PR #147](https://github.com/Hyprial/hyprial/pull/147) · [进度页源文件](progress.html) · [L1–L6 架构、存储图及原始证据](https://github.com/Hyprial/hyprial/blob/24bd429e6cd2322f1d59ae9da6c7f6f9931ce89e/docs/reference/architecture-2026-12-03/README.md)
+[设计与首登 JSON](architecture-and-implementation.md) · [WIP 文档 PR #147](https://github.com/Hyprial/mobe/pull/147) · [进度页源文件](progress.html) · [L1–L6 架构、存储图及原始证据](https://github.com/Hyprial/mobe/blob/24bd429e6cd2322f1d59ae9da6c7f6f9931ce89e/docs/reference/architecture-2026-12-03/README.md)
 
-`codex-user-cell` 负责开发并维护 #147 计划。自 UC01 起，每个后续实施 PR 由 `cc-user-cell-review` 独立审核。实施依据为 #147，#143 的文件组、旧安装盘点及上游依赖用于核对遗漏。原设计读码基线为 `7325e9a1`，分片初稿核对至 `f71dfdba`；本轮对照 `dev@50a8369b` 已合入的 [#135 架构边界](https://github.com/Hyprial/hyprial/pull/135) 和 [#97 Magpie 设计](https://github.com/Hyprial/hyprial/pull/97)。每片开工前重新固定实际基线。
+`codex-user-cell` 负责开发并维护 #147 计划。自 UC01 起，每个后续实施 PR 由 `cc-user-cell-review` 独立审核。实施依据为 #147，#143 的文件组、旧安装盘点及上游依赖用于核对遗漏。原设计读码基线为 `7325e9a1`，分片初稿核对至 `f71dfdba`；本轮对照 `dev@50a8369b` 已合入的 [#135 架构边界](https://github.com/Hyprial/mobe/pull/135) 和 [#97 Magpie 设计](https://github.com/Hyprial/mobe/pull/97)。每片开工前重新固定实际基线。
 
 内网浏览入口与 daemon-request 看板同主机，User Cell 使用端口 18828、路径 `/user-cell/`。页面直接读取本目录的台账，刷新可见最近发布的版本；PR 与 CI 信息由负责人核实后回填。
 
@@ -37,7 +37,7 @@
 | D3 | 首版显式指定一台远端接收设备；交接未知暂停跨 owner 推送。 | owner 与 messaging 线在 UC08 前确认分区时的可用性取舍。 |
 | D4 | 离线端按最后验证的状态和时效限制准入。清理后重放需要可验证的撤销证明或可信快照。 | User、Org、Storage 联合确定机制、保留期和重连条件；UC13 在重放用例通过前保持未验。 |
 
-[#142](https://github.com/Hyprial/hyprial/pull/142) 仍为 Draft。其 §8.2 将新增 user kind 放在步骤 5，排在原生凭据退役、模型连接方案重做之后。UC01/02 可先固定现状；启动 UC03 前由本线与结构、Provider 两线核实替代工作落点和排期。#84–86 已冻结，不按原案等待其合入。该约束针对代码落位，首登和设备登记在运行时均独立于模型网关。UC03/04 同时对齐 cells 和 Storage Port 的公共类型、空间和 writer 校验。[#144](https://github.com/Hyprial/hyprial/pull/144) 对齐组织准入、授权段与空间；[#70](https://github.com/Hyprial/hyprial/pull/70) 和 [#60](https://github.com/Hyprial/hyprial/pull/60) 核对方法覆盖、旧入口及生成物。按实际受影响的接口协调合入顺序。[#127](https://github.com/Hyprial/hyprial/pull/127) 承接普通 Agent 生命周期和 PAC routine。模型绑定归 core/runtime/agent，User Cell 不消费模型 Key 或原生凭据。Teleport 的 User Cell 验收只核对目标侧代表用户的设备及授权。
+[#142](https://github.com/Hyprial/mobe/pull/142) 仍为 Draft。其 §8.2 将新增 user kind 放在步骤 5，排在原生凭据退役、模型连接方案重做之后。UC01/02 可先固定现状；启动 UC03 前由本线与结构、Provider 两线核实替代工作落点和排期。#84–86 已冻结，不按原案等待其合入。该约束针对代码落位，首登和设备登记在运行时均独立于模型网关。UC03/04 同时对齐 cells 和 Storage Port 的公共类型、空间和 writer 校验。[#144](https://github.com/Hyprial/mobe/pull/144) 对齐组织准入、授权段与空间；[#70](https://github.com/Hyprial/mobe/pull/70) 和 [#60](https://github.com/Hyprial/mobe/pull/60) 核对方法覆盖、旧入口及生成物。按实际受影响的接口协调合入顺序。[#127](https://github.com/Hyprial/mobe/pull/127) 承接普通 Agent 生命周期和 PAC routine。模型绑定归 core/runtime/agent，User Cell 不消费模型 Key 或原生凭据。Teleport 的 User Cell 验收只核对目标侧代表用户的设备及授权。
 
 ## 执行记录
 
@@ -63,7 +63,7 @@
 
 ## 开发、评审与最后合并
 
-1. 每片从最新 dev 建短分支。依赖前片且需要提前审增量时，base 指向前一实现分支。前置合入后重新核对祖先或等价内容、改回 dev、复核差异及生成物。#147 独立跟随 dev，只承载蓝本和台账。此约定沿用 [GUI Orgs 的 #71](https://github.com/Hyprial/hyprial/pull/71) 的文档收口经验。
+1. 每片从最新 dev 建短分支。依赖前片且需要提前审增量时，base 指向前一实现分支。前置合入后重新核对祖先或等价内容、改回 dev、复核差异及生成物。#147 独立跟随 dev，只承载蓝本和台账。此约定沿用 [GUI Orgs 的 #71](https://github.com/Hyprial/mobe/pull/71) 的文档收口经验。
 2. 每个实施 PR 在开发自测后固定 base、head、tree、实际 diff 和证据。审核负责人在独立 checkout 给出具体结论和未测范围。修正文档或代码后记录新 SHA，受影响部分重新审核；本地实测、独立审核、GitHub CI 和真实环境验收分别记账。
 3. 产品/测试结构变化前先跑两项结构门。行为变更先红后绿，焦点入口见设计 §6；修改 src/hyprial 后跑全量 pytest 与 Ruff。wire 变化同步契约并跑隔离跨实现套件；请求、GUI 变化同步生成物与共享界面的浏览器旅程。测试隔离账号、home、端口和缓存。真实 issuer、双 host、两 owner 三设备逐项贴 PASS/FAIL/BLOCKED，尚未运行记 UNKNOWN。
 4. 每个计划项均须能追到已入 dev 的实现。替代或拆片须列原 PR、替代 PR、覆盖的验收以及实际 merge SHA；关闭旧 PR 不抵扣缺失实现。收齐所有子 PR、决策及实测记录，开发负责人更新最终台账，将 #147 移出 Draft，按仓库的文档 PR 审查与合并流程最后合入 dev。
