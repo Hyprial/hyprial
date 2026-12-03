@@ -88,6 +88,7 @@ Frontend work: [frontend components](guides/frontend-components.md),
   [CLI refactor plan](design/cli-surface/cli-refactor-plan.md)
 - [Tailcat cutover and sidecar protocol](design/tailnet-cutover-architecture-2026-10-03.md)
 - [Public snapshot denylist proposal](design/public-snapshot-denylist-2026-11-03.md)
+- [User Cell architecture and implementation plan](design/user-cell/architecture-and-implementation.md) — identity, device membership, grants, delivery, cutover and acceptance criteria.
 
 Dated files (`*-YYYY-MM-DD.md`) are records of a decision at that date. When two
 records disagree, the newer one wins unless it says otherwise.
