@@ -22,8 +22,9 @@ from hyprial.daemon.impl.org.network.directory import (
 from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
 from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
 from hyprial.identity.impl.device import DeviceRecord, write_device_record
+from hyprial.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
-from tests.support.tailnet_daemon import bind_admitted
+from tests.support.tailnet_daemon import bind_runtime
 
 from ..orgfs.presence.test_orgfs_rebuild_catchup import _Bus
 
@@ -81,10 +82,13 @@ class _Org:
         self.runtime = OrgFsRuntime(
             tmp_path / "owner-state", node_id="node-owner", author=f"user:{OWNER}"
         )
-        bind_admitted(
+        bind_runtime(
             self.runtime, self.bus.session("node-owner"), supplier_online=lambda _peer: True,
         )
         self.membership = FakeMembershipSidecar(owner=OWNER, device_id="node-owner", now_ms=None)
+        self.runtime.bind_device_owner_hint(TailnetDeviceOwners(
+            lambda: self.membership.membership_request("membership-status", {}), ttl=0,
+        ))
         self.service = _service(
             self.runtime, _home(tmp_path / "owner-home", OWNER, "node-owner"),
             OWNER, "node-owner", self.membership,
@@ -120,13 +124,17 @@ def _joiner(tmp_path: Path, org: _Org, author: str, node_id: str) -> tuple[Any, 
         original_put(key, payload)
 
     session.put = recording_put  # type: ignore[method-assign]
-    bind_admitted(
+    bind_runtime(
         runtime, session,
         supplier_online=lambda _peer: True,
         holder_candidates=lambda: ("node-owner",),
     )
+    membership = org.membership.for_device(author, node_id)
+    runtime.bind_device_owner_hint(TailnetDeviceOwners(
+        lambda: membership.membership_request("membership-status", {}), ttl=0,
+    ))
     service = _service(runtime, _home(tmp_path / f"{node_id}-home", author, node_id),
-                       author, node_id, org.membership.for_device(author, node_id))
+                       author, node_id, membership)
     return (runtime, service), puts
 
 
@@ -188,7 +196,7 @@ def test_another_identity_declaring_itself_the_invitee_is_refused(tmp_path: Path
     runtime = OrgFsRuntime(
         tmp_path / "node-y-state", node_id="node-y", author=f"user:{INVITEE}"
     )
-    bind_admitted(
+    bind_runtime(
         runtime, org.bus.session("node-y"),
         supplier_online=lambda _peer: True,
         holder_candidates=lambda: ("node-owner",),

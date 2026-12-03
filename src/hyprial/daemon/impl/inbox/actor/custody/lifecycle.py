@@ -62,6 +62,7 @@ from ..events import (
     DispatchIoCompleted,
     DispatchIoFailed,
     ReassociateIoCompletion,
+    ReconcileIoHandoffs,
 )
 from ..internal import (
     OriginCustody,
@@ -103,6 +104,7 @@ class DeliveryCustodyLifecycleMixin:
         self._generation = generation
         self._version = projection.version
         self._pending_io: dict[str, _PendingDispatch] = {}
+        self._pending_close: CloseInboxCommand | None = None
         self._refresh_claimed_projection()
         self._service = _ActorOwnedInboxService(
             database,
@@ -118,6 +120,10 @@ class DeliveryCustodyLifecycleMixin:
     def __call__(self, command: object) -> None:
         try:
             self._handle(command)
+            if self._pending_close is not None and not self._pending_io:
+                command = self._pending_close
+                self._pending_close = None
+                self._close(command)
         except BaseException:
             # A failed runtime generation is never called again.  Release its
             # SQLite descriptors before guardian supervision constructs the
@@ -580,30 +586,24 @@ class DeliveryCustodyLifecycleMixin:
             self._publish_bool(command.correlation_id, "grant_body_release", granted)
             return
         if isinstance(command, CloseInboxCommand):
-            if self._pending_io:
-                self._publish(
-                    PortCommandRejected(
-                        correlation_id=command.correlation_id,
-                        domain="inbox",
-                        generation=self._generation,
-                        version=self._version,
-                        code="IO_DRAIN_REQUIRED",
-                        detail="delivery I/O must drain before storage closes",
-                    )
-                )
-                return
-            self._service.close()
-            self._version += 1
-            self._projection.advance_closed(self._version)
-            self._publish(
-                InboxClosed(
-                    correlation_id=command.correlation_id,
-                    generation=self._generation,
-                    version=self._version,
-                )
-            )
+            self._pending_close = command
+            return
+        if isinstance(command, ReconcileIoHandoffs):
             return
         raise TypeError(f"unsupported delivery command: {type(command).__name__}")
+
+    def _close(self, command: CloseInboxCommand) -> None:
+        self.close_storage()
+        self._version += 1
+        self._projection.advance_closed(self._version)
+        self._publish(
+            InboxClosed(
+                correlation_id=command.correlation_id,
+                generation=self._generation,
+                version=self._version,
+            )
+        )
+
     @staticmethod
     def _stable_reply_correlation(message: InboxMessage) -> str | None:
         """The durable command identity of a correlated reply submit.
@@ -755,6 +755,6 @@ class DeliveryCustodyLifecycleMixin:
     def _publish(self, event: DeliveryCustodyEvent) -> None:
         self._events.publish(event)
     def close_storage(self) -> None:
-        """Release this stopped generation's SQLite resources."""
+        """Release this generation's SQLite resources."""
 
         self._service.close()

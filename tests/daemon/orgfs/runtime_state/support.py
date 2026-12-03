@@ -4,12 +4,7 @@
 #   online edges ``observe_for``), the same seam ``StateImpl.connect`` uses.
 # - ``Peers`` keeps every node of one test, closes them in reverse order and
 #   can close and reopen one node on the same network.
-# - Nodes trust the tailnet unless a test asks otherwise; the node gate test
-#   builds a real org directory space with device rows and then turns trust
-#   off (the runtime reads the flag at every gate call, as the mesh did).
-# - Phase F1: ``Peer``/``Peers.add`` take an optional ``runtime_class`` (default
-#   ``OrgFsRuntime``) so one test can run the legacy ``OrgFsRuntime`` on
-#   the same network seam.
+# - The per-network device roster survives peer restarts.
 # - ``pull_all`` runs one design §4.3 round between every ordered pair of
 #   online nodes, which is what anti-entropy would do eventually.
 """In-process network helpers for the state runtime tests."""
@@ -49,7 +44,13 @@ class Peer:
     """One ``OrgFsRuntime`` bound to a ``FakeNetwork``."""
 
     def __init__(
-        self, network: FakeNetwork, root: Path, node_id: str, author: str, *, trust: bool,
+        self,
+        network: FakeNetwork,
+        root: Path,
+        node_id: str,
+        author: str,
+        *,
+        device_owner_hint: Callable[[str], str | None],
         runtime_class: Any = OrgFsRuntime,
     ) -> None:
         self.network = network
@@ -57,18 +58,20 @@ class Peer:
         self.state_dir = root / node_id
         self.node_id = node_id
         self.author = author
-        self.trust = trust
+        self.device_owner_hint = device_owner_hint
         self.events = Events()
         self.runtime: OrgFsRuntime | None = None
         self.open()
 
     def open(self) -> OrgFsRuntime:
+        runtime_kwargs: dict[str, Any] = {"logger": self.events}
+        if self.runtime_class is OrgFsRuntime:
+            runtime_kwargs["device_owner_hint"] = self.device_owner_hint
         runtime = self.runtime_class(
             self.state_dir,
             node_id=self.node_id,
             author=self.author,
-            trust_tailnet_members=self.trust,
-            logger=self.events,
+            **runtime_kwargs,
         )
         session = self.network.add_node(self.node_id)
         runtime.bind_transport(
@@ -116,12 +119,21 @@ class Peers:
         self.root = root
         self.network = FakeNetwork()
         self.nodes: list[Peer] = []
+        self.device_owners: dict[str, str] = {}
 
     def add(
-        self, node_id: str, author: str, *, trust: bool = True, runtime_class: Any = OrgFsRuntime,
+        self, node_id: str, author: str, *, runtime_class: Any = OrgFsRuntime,
     ) -> Peer:
         self.network.add_node(node_id)
-        peer = Peer(self.network, self.root, node_id, author, trust=trust, runtime_class=runtime_class)
+        self.device_owners[node_id] = author
+        peer = Peer(
+            self.network,
+            self.root,
+            node_id,
+            author,
+            device_owner_hint=self.device_owners.get,
+            runtime_class=runtime_class,
+        )
         self.nodes.append(peer)
         return peer
 

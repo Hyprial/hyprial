@@ -243,10 +243,9 @@ def test_tailnet_settings_override_defaults(tmp_path):
     inputs = _inputs(home, _candidate(tmp_path))
     store = str(home / 'private-membership.json')
     (home / 'settings.json').write_text(json.dumps({'forwarding': {'tailnet': {
-        'controlPort': 7449, 'membershipStore': store, 'trustMembersForUpperLayers': False}}}))
+        'controlPort': 7449, 'membershipStore': store}}}))
     up = _up(home, inputs)
     assert up['controlPort'] == 7449 and up['membershipStore'] == store
-    assert 'trustMembersForUpperLayers' not in up  # Python policy, not a wire extension.
 
 
 def test_detached_launcher_injects_resolved_environment():

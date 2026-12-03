@@ -25,15 +25,9 @@ from hyprial.identity.impl.device import DeviceRecord, read_device_record, write
 from tests.support.tailnet_membership import FakeMembershipSidecar
 
 
-def bind_admitted(runtime, transport, **kwargs):
-    """Bind a cold test runtime as an explicitly admitted private-path peer.
-
-    Daemon-shaped fixtures obtain their runtime from the real composition root,
-    so select the policy before any mesh is constructed. Loopback transport is
-    test I/O, not a claim that production admits arbitrary TCP peers.
-    """
-    assert not runtime._meshes, "admission policy must precede mesh construction"
-    runtime._trust_tailnet_members = True
+def bind_runtime(runtime, transport, **kwargs):
+    """Bind a test runtime to its transport before any mesh is constructed."""
+    assert not runtime._meshes, "transport binding must precede mesh construction"
     runtime.bind_transport(transport, **kwargs)
 
 

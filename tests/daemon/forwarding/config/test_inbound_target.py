@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from types import SimpleNamespace
 
 import pytest
 
@@ -144,37 +143,17 @@ def test_private_inbound_is_a_loopback_pair_on_windows(tmp_path, monkeypatch):
     assert capability_calls == [True]
 
 
-@pytest.mark.parametrize('listener', [
-    'tcp/127.0.0.1:39111', 'tcp/0.0.0.0:39111', 'tcp/192.168.1.2:39111',
-    'unixsock-stream/relative.sock',
-])
-def test_upper_layers_trust_only_managed_private_inbound(tmp_path, listener):
-    app = SimpleNamespace(
-        _forwarding_environment={'HYPRIAL_FORWARDING_UP': '{}'},
-        zenoh_listen=(listener,),
-        hyprial_home=tmp_path,
-    )
-    assert settings.trust_upper_layers(app) is False
-
-
-def test_upper_layers_tcp_is_platform_gated(tmp_path, monkeypatch):
-    app = SimpleNamespace(
-        _forwarding_environment={'HYPRIAL_FORWARDING_UP': '{}'},
-        zenoh_listen=('tcp/127.0.0.1:39111',),
-        hyprial_home=tmp_path,
-    )
+def test_managed_loopback_listener_is_platform_gated(monkeypatch):
     gate_calls = []
     monkeypatch.setattr(
         policy, 'loopback_inbound_supported', lambda: gate_calls.append(True) or False
     )
-    assert settings.trust_upper_layers(app) is False
     assert is_managed_private_inbound_listener('tcp/127.0.0.1:39111') is False
     assert is_private_inbound_listener('tcp/127.0.0.1:39111') is True
     monkeypatch.setattr(
         policy, 'loopback_inbound_supported', lambda: gate_calls.append(True) or True
     )
     assert is_managed_private_inbound_listener('tcp/127.0.0.1:39111') is True
-    assert settings.trust_upper_layers(app) is False
     assert gate_calls
 
 
