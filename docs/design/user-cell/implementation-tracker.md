@@ -14,7 +14,8 @@
 |---|---|---|---|---|
 | UC01 | 固定已有安装与请求样本 | 无 | 6–14 | 在隔离 home 记录永久绑定、含隐藏项的 registry、设备、目标、队列、conversationId、每目标回执及有效 grantId。保存已投递、推送结果未知、guest 无可信绑定三类脱敏样本，供 UC09 人工核对和隔离演练。 |
 | UC02 | 拆分当前收件策略、传输和回执 | UC01 | 12–24 | 封装 adapters/user_delivery 与 messaging 的交接，同片增加相应依赖规则和领域直连传输实现的反例。本机入队、跨 owner 推送、重复操作、超时及复制中断在改动前后给出相同回执。 |
-| UC03 | 增加 user kind 和受信 writer 校验 | UC01、D1、待步骤 5 两项实现合入 dev | 12–24 | codec 往返设计 §3 零成员 JSON；从可信 uid 复算 Cell ID，拒绝错 issuer、scope、writer、重复 ref 和私密字段。更新 kind 契约和术语，覆盖本机及副本读取入口。 |
+| UC03a | UC03 准备片：零成员 JSON、codec / writer 测试向量及 Storage 接口约定 | UC01 | 4 | 独立于 UC02 产品代码，使用真实 ID 派生和通用 writer 校验核对样本。UC03 接线时用同一批输入验证 user kind 往返和副本读取，UC04 验收条件提交及复制。 |
+| UC03 | 增加 user kind 和受信 writer 校验 | UC03a、D1、待步骤 5 两项实现合入 dev | 12–24 | codec 往返设计 §3 零成员 JSON；从可信 uid 复算 Cell ID，拒绝错 issuer、scope、writer、重复 ref 和私密字段。更新 kind 契约和术语，覆盖本机及副本读取入口。 |
 | UC04 | 建立 owner 私有存储和待复制记录 | UC03、Storage 公共面 | 12–26 | 未加入组织的用户可使用 owner-home；同 owner 多空间读并集、写最小 space id，只读不建空间。并发初次写、写后崩溃、复制失败再恢复，均重获同一 Cell；本人空间的 writer 与 ACL 得到验证。本地已提交与远端已复制分别可查。 |
 | UC05 | 接通首登、重登、登出恢复 | UC04 | 16–32 | daemon 只取已提交的 issuer/sub 和当前代次；两种 until 都能恢复。无组织、无 Agent、未安装 Magpie 且设备未就绪时仍有零成员 Cell，改名重登保持 ID，退出后旧操作失效，换账号沿用 home 冲突语义。identity.whoami 继续仅经 IPC 查询调用会话。 |
 | UC06 | 登记设备与公开密钥，按设备合并 | UC04、UC05 | 18–36 | 两台设备并发登记后均保留；同代撤销优先，同代不同 key 暂停使用；旧代次重放无效。逐次核验签名用途；私钥留本机，设备成员资格与组织准入分别验证。 |
@@ -64,7 +65,13 @@
 
 在实施卡用 `--artifact` 关联 GitHub PR。记录评审注记时写 `本机复核 PASS <完整 head SHA> <证据>` 或 `cc-user-cell-review PASS <完整 head SHA> <证据>`，结论也可以是 FAIL 或 BLOCKED。网页按当前 40 位 head 匹配，换提交后显示待重审。每次 CI 采集标记时间；跳过、失败和缺失检查分别展示。
 
-[UC01 · #156](https://github.com/Hyprial/mobe/pull/156) 在 `70f985c5` 已[独审通过](https://github.com/Hyprial/mobe/pull/156#issuecomment-7385493968)，[CI 通过](https://github.com/Hyprial/mobe/actions/runs/47153469132)，已登记待合并。[UC02 · #157](https://github.com/Hyprial/mobe/pull/157) 从该提交继续开发。合并顺序为 #156 → #157。实际合入后补记 merge SHA。
+| 实施交接 | 固定提交与证据 | 状态 |
+|---|---|---|
+| [UC01 · #156](https://github.com/Hyprial/mobe/pull/156) | `70f985c5`，[独审 PASS](https://github.com/Hyprial/mobe/pull/156#issuecomment-7385493968)，[CI 第二次 gate](https://github.com/Hyprial/mobe/actions/runs/47153469132/attempts/2) | 当前提交 12/12 通过，待合并。 |
+| [UC02 · #157](https://github.com/Hyprial/mobe/pull/157) | `05af6614`，[独审 PASS](https://github.com/Hyprial/mobe/pull/157#issuecomment-7387082197)，[CI](https://github.com/Hyprial/mobe/actions/runs/47164761964)，[macOS 对照复测](https://github.com/Hyprial/mobe/pull/157#issuecomment-7387070575) | 已转正式，当前提交 12/12 通过，待合并。 |
+| [UC03a · #160](https://github.com/Hyprial/mobe/pull/160) | `3ce2f4f0`，独立基线 `dev@2b9cbf47`，4 文件，58 项本地测试通过。[17 组数据及端口约定](https://github.com/Hyprial/mobe/blob/3ce2f4f06ad74c471588daa1a0b3ca5d5f5536ce/docs/design/user-cell/storage-and-codec-vectors.md) | 固定提交已送独审。 |
+
+合入顺序为 #156 → #157 → #160 → UC03 产品片。UC03a 拆自原计划允许先行的准备工作，D1 及步骤 5 的上游条件仍约束 UC03。实际合入后补记 merge SHA。
 
 ## 开发、评审与最后合并
 
