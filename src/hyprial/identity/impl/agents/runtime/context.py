@@ -7,6 +7,13 @@ author is resolved at runtime by runtime.tool_profile in the mandated order
 (per-agent pair, owner profile fields, owner global git config, agent identity,
 stable GIT_AUTHOR_UNRESOLVED error) and profile value types live in
 runtime.tool_profile, re-exported here for established import paths.
+
+Decision (A8, 2026-12-03; owner approved): the Codex credential preflight
+raises the neutral HARNESS_CREDENTIAL_MISSING instead of
+CODEX_CREDENTIAL_MISSING, because the Daemon Request contract names no
+concrete harness.  The error's own data (reason, path, remediation) is
+unchanged here; it does not reach the agent.start caller, and data.harness is
+attached by the agent.start orchestration.
 """
 
 from __future__ import annotations
@@ -248,7 +255,7 @@ def _raise_codex_credential_preflight(
     raise AgentRuntimeError(
         f"Codex credential preflight failed ({reason}) at {credential}: {message}. "
         f"Remediation: {action}",
-        code=ipc_errors.CODEX_CREDENTIAL_MISSING,
+        code=ipc_errors.HARNESS_CREDENTIAL_MISSING,
         data={
             "reason": reason,
             "path": str(credential),

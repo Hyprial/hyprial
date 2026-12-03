@@ -250,7 +250,7 @@ def test_explicit_start_revives_failed() -> None:
 
 def test_permanent_start_failure_keeps_code_and_disables_reconcile_retry() -> None:
     class _CredentialMissing(ValueError):
-        code = "CLAUDE_CREDENTIAL_MISSING"
+        code = "HARNESS_CREDENTIAL_MISSING"
         permanent_start_failure = True
 
     class _RefusingLauncher:
@@ -270,7 +270,7 @@ def test_permanent_start_failure_keeps_code_and_disables_reconcile_retry() -> No
     with pytest.raises(RuntimeError, match="fixture credential is missing") as raised:
         supervisor.start(_spec())
 
-    assert getattr(raised.value, "code", None) == "CLAUDE_CREDENTIAL_MISSING"
+    assert getattr(raised.value, "code", None) == "HARNESS_CREDENTIAL_MISSING"
     assert supervisor.status()[0]["state"] == "failed"
     for _ in range(3):
         supervisor.reconcile()

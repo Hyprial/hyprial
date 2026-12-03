@@ -34,6 +34,13 @@ synchronously while the worker process is constructed, and a bare
 with backoff and charges to the failure budget, while the trust error is a
 permanent start precondition failure that stops at once and is not retried.
 An ``OSError`` from ``stat`` of the root is left as it was.
+
+Decision (A8, 2026-12-03; owner approved): the Daemon Request contract names
+no concrete harness, so a project-trust refusal carries the neutral
+``HARNESS_LAUNCH_UNTRUSTED`` instead of ``PI_P2_LAUNCH_UNTRUSTED``.
+``data.harness`` (attached by the ``agent.start`` orchestration) says it was
+Pi.  The class, its message and its permanent-precondition classification are
+unchanged.
 """
 
 from __future__ import annotations
@@ -351,7 +358,7 @@ class PiProjectTrustError(PiStartPreconditionError):
     must stop retrying it.
     """
 
-    code = "PI_P2_LAUNCH_UNTRUSTED"
+    code = ipc_errors.HARNESS_LAUNCH_UNTRUSTED
 
 
 def _lexical_path(path: Path) -> Path:

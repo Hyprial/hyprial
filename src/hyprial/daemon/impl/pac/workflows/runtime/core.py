@@ -1,4 +1,10 @@
-"""GraphWorkflowService core: construction, delivery and projection."""
+"""GraphWorkflowService core: construction, delivery and projection.
+
+Decision (A8, 2026-12-03; owner approved): a dependent node's failure reason
+reference ends with the neutral ``HARNESS_CREDENTIAL_MISSING`` when the
+upstream launch failed for a missing credential, instead of the harness-named
+``CLAUDE_CREDENTIAL_MISSING`` (``pac:launch_failed:HARNESS_CREDENTIAL_MISSING``).
+"""
 
 from __future__ import annotations
 
@@ -608,8 +614,8 @@ class _GraphWorkflowServiceCore:
                             graph,
                             node.node_id,
                             f"pac:{bad['type']}" + (
-                                ":CLAUDE_CREDENTIAL_MISSING"
-                                if bad["error_code"] == "CLAUDE_CREDENTIAL_MISSING" else ""
+                                f":{ipc_errors.HARNESS_CREDENTIAL_MISSING}"
+                                if bad["error_code"] == ipc_errors.HARNESS_CREDENTIAL_MISSING else ""
                             ),
                             at,
                             reactor,

@@ -86,9 +86,10 @@ Frontend work: [frontend components](guides/frontend-components.md),
 - Service connect: the operator guide is [guides/service-connect.md](guides/service-connect.md); its design record is internal
 - [CLI target command surface](design/cli-surface/expected-commands.md) ·
   [CLI refactor plan](design/cli-surface/cli-refactor-plan.md)
+- [User Cell architecture and implementation plan](design/user-cell/architecture-and-implementation.md) — identity, device membership, grants, delivery, cutover and acceptance criteria.
 - [Tailcat cutover and sidecar protocol](design/tailnet-cutover-architecture-2026-10-03.md)
 - [Public snapshot denylist proposal](design/public-snapshot-denylist-2026-11-03.md)
-- [User Cell architecture and implementation plan](design/user-cell/architecture-and-implementation.md) — identity, device membership, grants, delivery, cutover and acceptance criteria.
+- [macOS manual signing reference (archived)](design/macos-manual-signing-reference-2026-12-03.md) — why PR #76 was not merged, where its code is kept, and its measured codesign results
 
 Dated files (`*-YYYY-MM-DD.md`) are records of a decision at that date. When two
 records disagree, the newer one wins unless it says otherwise.

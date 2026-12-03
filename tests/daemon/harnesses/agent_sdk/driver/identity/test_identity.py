@@ -11,7 +11,8 @@ from hyprial.identity.impl.agents.home.environment import CompleteChildEnvironme
 from hyprial.identity.impl.agents.runtime.context import resolve_agent_runtime_context
 from hyprial.kernel import HarnessLaunchSpec
 from hyprial.daemon.impl.harnesses.agent_sdk import AGENT_SDK_VERSION, ClaudeAgentSdkProcess, IsolatedAgentSdkClient, create_claude_sdk_client
-from hyprial.daemon.impl.harnesses.claude.runtime import CLAUDE_CREDENTIAL_MISSING, ClaudeRuntimeError, prepare_claude_runtime_context, validate_claude_auth_environment
+from hyprial.daemon.impl.harnesses.claude.runtime import ClaudeRuntimeError, prepare_claude_runtime_context, validate_claude_auth_environment
+from hyprial.kernel import ipc_errors
 from hyprial.daemon.impl.harnesses.model_provider import ModelProviderError
 
 from ..support import (
@@ -411,7 +412,7 @@ def test_claude_runtime_rejects_missing_p2_credential(tmp_path: Path) -> None:
     with pytest.raises(ClaudeRuntimeError) as raised:
         validate_claude_auth_environment(native_root, {})
 
-    assert raised.value.code == CLAUDE_CREDENTIAL_MISSING
+    assert raised.value.code == ipc_errors.HARNESS_CREDENTIAL_MISSING
     assert str(native_root / ".credentials.json") in str(raised.value)
 
     credentials = native_root / ".credentials.json"
@@ -419,7 +420,7 @@ def test_claude_runtime_rejects_missing_p2_credential(tmp_path: Path) -> None:
     os.chmod(credentials, 0o600)
     with pytest.raises(ClaudeRuntimeError) as empty:
         validate_claude_auth_environment(native_root, {})
-    assert empty.value.code == CLAUDE_CREDENTIAL_MISSING
+    assert empty.value.code == ipc_errors.HARNESS_CREDENTIAL_MISSING
 
 
 def test_claude_runtime_accepts_each_supported_credential_source(
@@ -500,7 +501,7 @@ def test_headless_claude_rejects_missing_credential_before_retry_loop(
             process.stop()
         registry.close()
 
-    assert raised.value.code == CLAUDE_CREDENTIAL_MISSING
+    assert raised.value.code == ipc_errors.HARNESS_CREDENTIAL_MISSING
     assert raised.value.permanent_start_failure is True
     assert str(context.roots.native_root / ".credentials.json") in str(raised.value)
     assert secret not in str(raised.value)
