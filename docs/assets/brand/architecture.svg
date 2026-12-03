@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title desc">
-<title id="title">HyprialOS conceptual architecture</title>
+<title id="title">mobe conceptual architecture</title>
 <desc id="desc">Clients use Daemon Request. Domain concepts include Cell, Graph, PAC, Message and Service. Agent Cell uses model capabilities only through Agent Runtime, which depends on Provider Port. Cell Runtime and Harness Runtime expose stable capabilities. Actor Engine and Virtual Actor Model provide execution semantics. Concrete Rust, Harness, Magpie, SQLite, Zenoh and OS implementations are hidden behind deep module boundaries.</desc>
 <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#47678e"/></marker><marker id="g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#28765f"/></marker>
 <style>
 .t{font-family:Inter,"Noto Sans SC",-apple-system,"Segoe UI",sans-serif;fill:#18283d}.k{font-size:12px;font-weight:750;letter-spacing:1.8px;fill:#63758d}.h{font-size:20px;font-weight:750}.p{font-size:15px;font-weight:650}.s{font-size:13px;fill:#53677f}.sm{font-size:11.5px;fill:#60738a}.box{stroke-width:1.5}.line{fill:none;stroke:#47678e;stroke-width:2;marker-end:url(#a)}.contract{fill:none;stroke:#28765f;stroke-width:2.2;marker-end:url(#g)}
 </style></defs>
 <rect width="1200" height="790" rx="28" fill="#f4f6f9"/>
-<text class="t k" x="48" y="42">HYPRIALOS / CONCEPTUAL ARCHITECTURE</text>
+<text class="t k" x="48" y="42">MOBE / CONCEPTUAL ARCHITECTURE</text>
 <text class="t h" x="48" y="78">自治主体与任务协作，通过稳定 Runtime 契约运行</text>
 <text class="t s" x="48" y="103">表达稳定概念、职责和依赖方向；具体语言、运行库与第三方实现封装在 Deep Module 内。</text>
 <rect x="48" y="128" width="1104" height="68" rx="15" fill="#e8edf5" stroke="#cbd6e4" class="box"/>
