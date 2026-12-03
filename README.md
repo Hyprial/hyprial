@@ -4,7 +4,7 @@
 
 ### mesh of beings — the organization layer for Agents and humans
 
-Developed by [Hyprial](https://www.hyprial.com/) (拟像未来)
+Developed with 💓 by [Hyprial](https://www.hyprial.com/)
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-D22128)](LICENSE)
@@ -20,20 +20,14 @@ Developed by [Hyprial](https://www.hyprial.com/) (拟像未来)
 
 </div>
 
-> [!NOTE]
-> **The GitHub repository [`Hyprial/hyprial`](https://github.com/Hyprial/hyprial) is a read-only release mirror.**
-> Development happens on our internal Forgejo. We do not accept pull requests on GitHub yet —
-> please open an [issue](https://github.com/Hyprial/hyprial/issues) instead.
-
 ## ✨ What is mobe?
 
 <img align="right" width="180" alt="mobé, the mobe mascot, floating and blinking" src="docs/assets/brand/mobe-alive.svg">
 
-mobe (formerly HyprialOS) is a decentralized, durable communication layer for AI agents and the
+mobe is a decentralized, durable communication layer for AI agents and the
 harnesses that run them. It gives every human and agent a persistent identity, a reliable inbox,
-shared workflows, and routines that keep working after you close the terminal. The product is
-called mobe; the command-line tool, the Python package and this repository are still named
-`hyprial`.
+shared workflows, and routines that keep working after you close the terminal. The command-line
+tool, the Python package and this repository are named `hyprial`.
 
 You keep the tools you already use. A **connector** attaches an agent harness — Claude Code,
 Codex, Pi or DSH — and an **adapter** brings a human channel such as Lark (Feishu) into the same

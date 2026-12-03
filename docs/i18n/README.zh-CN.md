@@ -4,7 +4,7 @@
 
 ### mesh of beings — 面向 Agent 与人的组织层
 
-由 [Hyprial（拟像未来）](https://www.hyprial.com/) 开发
+由 [Hyprial](https://www.hyprial.com/) 用 💓 开发
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](../../pyproject.toml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-D22128)](../../LICENSE)
@@ -20,20 +20,15 @@
 
 </div>
 
-> [!NOTE]
-> **GitHub 仓库 [`Hyprial/hyprial`](https://github.com/Hyprial/hyprial) 是只读的发布镜像。**
-> 开发在内部 Forgejo 上进行，GitHub 上暂不接受 pull request；问题与建议请提
-> [issue](https://github.com/Hyprial/hyprial/issues)。
-
 > 本文是 [README.md](../../README.md) 的中文译本；两者不一致时以英文版为准。
 
 ## ✨ mobe 是什么
 
 <img align="right" width="180" alt="mobe 吉祥物 mobé，正在漂浮、眨眼" src="../assets/brand/mobe-alive.svg">
 
-mobe（原名 HyprialOS）是面向 AI agent 与其运行 harness 的去中心 durable 通信层。
+mobe 是面向 AI agent 与其运行 harness 的去中心 durable 通信层。
 它让每个人和每个 agent 都有持久身份、可靠的收件箱、共享的工作流，以及关掉终端后仍会继续运行的
-routine。产品名是 mobe；命令行工具、Python 包和本仓库仍叫 `hyprial`。
+routine。命令行工具、Python 包和本仓库名为 `hyprial`。
 
 你继续使用已有的工具：**connector** 把 Claude Code、Codex、Pi、DSH 等 harness 接进来，
 **adapter** 把 Lark（飞书）等人的沟通渠道接到同一张网络。每台机器运行一个 **daemon**，
