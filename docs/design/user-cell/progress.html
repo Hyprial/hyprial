@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User Cell 实施进度</title>
+  <style>
+    :root { color-scheme: light; --paper: #f7f8f4; --ink: #193532; --label: #42615a; --line: #ced9d1; --green: #006657; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 "Source Sans 3", system-ui, sans-serif; }
+    main { max-width: 1120px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; }
+    header { border-top: 4px solid var(--green); padding-top: .8rem; }
+    nav, .facts { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
+    a { color: var(--green); text-underline-offset: .18em; }
+    h1 { margin: 1rem 0 .2rem; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.15; letter-spacing: -.04em; }
+    h2 { font-size: 1.35rem; margin: 2rem 0 .6rem; }
+    p { margin: .45rem 0; }
+    .facts, .evidence, #updated { color: var(--label); font-size: .9rem; }
+    #summary { margin-top: 1.4rem; font-size: 1.18rem; font-weight: 650; }
+    progress { display: block; width: 100%; height: .7rem; accent-color: var(--green); }
+    details, .decision { padding: .7rem 0; border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; padding: .2rem; }
+    .id { display: inline-block; min-width: 3.8em; color: var(--label); font-family: "IBM Plex Mono", monospace; }
+    .state { display: inline-block; margin-left: .8rem; font-size: .88rem; font-weight: 550; color: var(--green); }
+    details p { margin-left: 1.4rem; }
+    @media (max-width: 600px) { main { padding-top: 1rem; } details p { margin-left: 0; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <nav aria-label="计划资料">
+      <a href="https://github.com/Hyprial/hyprial/pull/147">#147 计划 PR</a>
+      <a href="https://github.com/Hyprial/hyprial/blob/design/user-cell-architecture-plan/docs/design/user-cell/architecture-and-implementation.md">架构与首登示例</a>
+      <a href="implementation-tracker.md">实施台账原文</a>
+    </nav>
+    <h1>User Cell 实施进度</h1>
+    <p class="facts"><span>开发 · codex-user-cell</span><span>独立审核 · cc-user-cell-review</span></p>
+  </header>
+  <p id="summary" role="status">正在读取实施台账…</p>
+  <progress id="meter" aria-label="已合入 dev 的计划项" hidden></progress>
+  <p id="updated"></p>
+  <section><h2>子 PR 与验收</h2><div id="slices"></div></section>
+  <section><h2>设计决策</h2><div id="decisions"></div></section>
+  <noscript>请打开上方的实施台账原文查看全部进度。</noscript>
+</main>
+<script type="module">
+  const source = "implementation-tracker.md";
+  const element = (tag, value, className) => {
+    const node = document.createElement(tag);
+    if (value) node.textContent = value;
+    if (className) node.className = className;
+    return node;
+  };
+
+  function table(markdown, heading) {
+    const lines = markdown.split(/^## /m).find(section => section.startsWith(heading + "\n"));
+    if (!lines) throw new Error("缺少章节 " + heading);
+    return lines.split("\n").filter(line => line.startsWith("|")).slice(2)
+      .map(line => line.slice(1, -1).split("|").map(cell => cell.trim()));
+  }
+
+  function evidence(label, value) {
+    const field = element("span", label + " ");
+    const links = /\[([^\]]+)\]\((https:\/\/github\.com\/Hyprial\/hyprial\/[^\s)]+)\)/g;
+    let offset = 0;
+    for (const link of value.matchAll(links)) {
+      field.append(value.slice(offset, link.index));
+      const anchor = element("a", link[1]);
+      anchor.href = link[2];
+      field.append(anchor);
+      offset = link.index + link[0].length;
+    }
+    field.append(value.slice(offset));
+    return field;
+  }
+
+  function render(markdown) {
+    const plan = table(markdown, "子 PR 和验收条件");
+    const records = table(markdown, "执行记录");
+    const byId = new Map(records.map(([id, ...rest]) => [id, rest]));
+    if (!plan.length || plan.length !== records.length || byId.size !== records.length ||
+        new Set(plan.map(([id]) => id)).size !== plan.length) throw new Error("计划项与执行记录不一致");
+    const cards = document.createDocumentFragment();
+    const counts = new Map();
+    for (const [id, title, dependencies, budget, outcome] of plan) {
+      const [state, pr, review, ci, merge] = byId.get(id);
+      counts.set(state, (counts.get(state) || 0) + 1);
+      const card = element("details");
+      card.open = ["实施中", "审核中", "阻塞"].includes(state);
+      const titleRow = element("summary");
+      titleRow.append(element("span", id, "id"), title, element("span", state, "state"));
+      const references = element("p", "", "facts");
+      references.append(evidence("实现 PR", pr), evidence("独立审核与本地实测", review),
+        evidence("GitHub CI", ci), evidence("dev 合并提交", merge));
+      card.append(titleRow, element("p", "前置 · " + dependencies + "　预计 " + budget + " 个文件", "facts"),
+        element("p", outcome), references);
+      cards.append(card);
+    }
+    const decisions = document.createDocumentFragment();
+    for (const [id, premise, gate] of table(markdown, "待裁定与跨线接口")) {
+      const item = element("div", "", "decision");
+      item.append(element("strong", id + " · " + premise), element("p", gate, "evidence"));
+      decisions.append(item);
+    }
+    const merged = counts.get("已合入") || 0;
+    document.querySelector("#summary").textContent = merged + " / " + plan.length + " 项已合入 dev　" +
+      [...counts].filter(([state]) => state !== "已合入").map(([state, n]) => state + " " + n).join(" · ");
+    const meter = document.querySelector("#meter");
+    meter.max = plan.length;
+    meter.value = merged;
+    meter.hidden = false;
+    const date = markdown.match(/更新日期 (\d{4}-\d{2}-\d{2})/);
+    document.querySelector("#updated").textContent = "台账更新 " + (date?.[1] || "日期未填写") +
+      " · 展开子 PR 可查看前置、验收和评审证据。";
+    document.querySelector("#slices").replaceChildren(cards);
+    document.querySelector("#decisions").replaceChildren(decisions);
+  }
+
+  try {
+    const response = await fetch(source, { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    render(await response.text());
+  } catch (error) {
+    document.querySelector("#summary").textContent = "实施台账加载失败。请查看台账原文或刷新页面。";
+  }
+</script>
+</body>
+</html>

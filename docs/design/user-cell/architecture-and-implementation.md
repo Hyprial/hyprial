@@ -4,6 +4,8 @@ User Cell 给同一个人在多台设备上提供稳定身份，并回答两件�
 
 本文承接 [User Cell 设计 #143](https://github.com/Hyprial/hyprial/pull/143)，对照 [目标模块结构 #142](https://github.com/Hyprial/hyprial/pull/142) 和 [Org Cell 设计 #144](https://github.com/Hyprial/hyprial/pull/144)。下文的「现状」固定于 [dev 的 7325e9a1](https://github.com/Hyprial/hyprial/tree/7325e9a1daf91fcb0684c40e2df643b597b50c14)；类型、调用链及验收条件描述拟议实现。
 
+各批次的子 PR、前置决策、负责人及合入证据见[实施台账](implementation-tracker.md)。内网进度页从同一台账读取状态。[进度页源文件](progress.html)
+
 ## 1. 为什么要拆出 User Cell
 
 | dev 上已有的实现 | 迁移时要保住的行为 |
