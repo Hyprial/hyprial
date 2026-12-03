@@ -719,14 +719,21 @@ def test_org_invite_parameter_rejection_and_fail_closed_policy(
 def test_org_join_parameter_rejection_and_real_decode_failures(
     org_http_server: HttpProcess,
 ) -> None:
-    status, _, payload = org_http_server.request(
-        "POST", "/daemon/request/org.join", body={}
-    )
-    assert (status, payload["code"], payload["dispatch"]) == (
-        400,
-        "INVALID_ARGUMENT",
-        "not-dispatched",
-    )
+    for body in (
+        {},
+        {"link": "synthetic-invite-marker", "owner": "synthetic-owner-marker"},
+        {"link": "synthetic-invite-marker", "claims": {"sub": "synthetic-subject-marker"}},
+    ):
+        status, _, payload = org_http_server.request(
+            "POST", "/daemon/request/org.join", body=body
+        )
+        assert (status, payload["code"], payload["dispatch"]) == (
+            400,
+            "INVALID_ARGUMENT",
+            "not-dispatched",
+        )
+        assert "data" not in payload
+        assert "synthetic-" not in json.dumps(payload)
 
     status, _, payload = org_http_server.request(
         "POST",

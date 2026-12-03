@@ -64,7 +64,7 @@ def host_machine_identifier() -> tuple[str, str]:
     elif system == "darwin":
         try:
             completed = subprocess.run(
-                ["ioreg", "-rd1", "-c", "IOPlatformExpertDevice"],
+                ["/usr/sbin/ioreg", "-rd1", "-c", "IOPlatformExpertDevice"],
                 capture_output=True,
                 check=False,
                 timeout=3,

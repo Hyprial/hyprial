@@ -1,12 +1,13 @@
 # Decision notes (OC6 V2 security regression suite):
 # - Verifies fail-closed parent ownership and active tailnet authority checks on
 #   sub-org create and repair (P1-1), non-reparentability of incomplete/unmarked
-#   top-level directory spaces (P2-1), and depth >= 2 OIDC ancestor claim checks
+#   top-level directory spaces (P2-1), and depth >= 2 OrgFS ancestor checks
 #   on sub-org join (P2-2).
-"""OC6 V2 critic regression tests for sub-org authorization, top-level lock, and OIDC chain validation."""
+"""OC6 V2 critic regression tests for sub-org authorization, top-level lock, and OrgFS chain validation."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 import json
 from pathlib import Path
@@ -26,7 +27,7 @@ from hyprial.daemon.impl.org.network.ipc import (
     ipc_org_repair,
 )
 from hyprial.daemon.impl.org.network.service import OrgNetworkError
-from hyprial.identity import ORG_META_DOC
+from hyprial.identity import ORG_META_DOC, decode_invite, encode_invite
 from hyprial.kernel import DaemonRequestError, keyed_cell_id
 from tests.daemon.org.cell_actor.test_org_cell_actor import (
     ALICE_DEVICE_UID,
@@ -38,10 +39,8 @@ from tests.daemon.org.cell_actor.test_org_cell_actor import (
     _OrgApp,
 )
 from tests.daemon.org.cell_actor.test_sub_org import (
-    CAROL_UID,
     _confirm_in_org,
     _network_orgs,
-    _seed_root_membership,
 )
 from tests.daemon.org.cell_actor.replica_support import link_replicas
 from tests.support.tailnet_membership import FakeMembershipSidecar
@@ -74,13 +73,10 @@ def test_non_owner_member_cannot_create_or_repair_sub_org_or_forge_parent_bindin
     try:
         root = ipc_org_create(app_a, {"org": "group-root"})
         root_space = root["spaceId"]
-        _seed_root_membership(app_a, "group-root")
 
         root_inv = ipc_org_invite(app_a, {"org": "group-root", "user": f"user:{BOB_OWNER}"})
-        app_b.oidc_roster = {f"u.{BOB_UID}": {"username": BOB_OWNER}}
         ipc_org_join(app_b, {"link": root_inv["link"]})
         _confirm_in_org(app_a, "group-root", BOB_OWNER, BOB_UID, BOB_DEVICE_UID)
-        app_b.oidc_roster = dict(app_a.oidc_roster)
 
         assert getattr(app_b, "_cell_runtime", None) is None
         with pytest.raises(DaemonRequestError) as create_err:
@@ -166,10 +162,8 @@ def test_non_authority_second_device_cannot_create_or_repair_sub_org(
     try:
         root = ipc_org_create(app_a, {"org": "group-root"})
         root_space = root["spaceId"]
-        _seed_root_membership(app_a, "group-root")
 
         root_inv = ipc_org_invite(app_a, {"org": "group-root", "user": f"user:{ALICE_OWNER}"})
-        app_a2.oidc_roster = dict(app_a.oidc_roster)
         ipc_org_join(app_a2, {"link": root_inv["link"]})
 
         status_a2 = app_a2._forwarding_supervisor.membership_request("membership-status", {})
@@ -245,7 +239,6 @@ def test_incomplete_or_unmarked_top_level_space_cannot_be_reparented(
     try:
         root = ipc_org_create(app, {"org": "group-root"})
         root_space = root["spaceId"]
-        _seed_root_membership(app, "group-root")
         facade = app._require_orgfs_runtime().facade
         store = OrgFsDirectoryStore(facade)
         runtime = cell_runtime(app)
@@ -336,10 +329,9 @@ def test_incomplete_or_unmarked_top_level_space_cannot_be_reparented(
         app.close()
 
 
-def test_depth_two_sub_org_join_validates_oidc_issuer_and_sub_across_all_ancestors(
+def test_depth_two_sub_org_join_checks_all_orgfs_ancestors_before_redeeming(
     tmp_path: Path,
 ) -> None:
-    """P2-2: depth-2 sub-org join checks OIDC issuer and sub across every ancestor org."""
     sidecar = FakeMembershipSidecar(owner=ALICE_OWNER, device_id="node-a", now_ms=None)
     app_a = _OrgApp(
         tmp_path,
@@ -360,13 +352,10 @@ def test_depth_two_sub_org_join_validates_oidc_issuer_and_sub_across_all_ancesto
     link_replicas(app_a, app_b)
     try:
         ipc_org_create(app_a, {"org": "group-root"})
-        _seed_root_membership(app_a, "group-root")
         ipc_org_create(app_a, {"org": "group-dept", "parent": "group-root"})
-        _seed_root_membership(app_a, "group-dept")
         ipc_org_create(app_a, {"org": "group-team", "parent": "group-dept"})
 
         root_inv = ipc_org_invite(app_a, {"org": "group-root", "user": f"user:{BOB_OWNER}"})
-        app_b.oidc_roster = {f"u.{BOB_UID}": {"username": BOB_OWNER}}
         ipc_org_join(app_b, {"link": root_inv["link"]})
         _confirm_in_org(app_a, "group-root", BOB_OWNER, BOB_UID, BOB_DEVICE_UID)
 
@@ -376,36 +365,30 @@ def test_depth_two_sub_org_join_validates_oidc_issuer_and_sub_across_all_ancesto
 
         team_inv = ipc_org_invite(app_a, {"org": "group-team", "user": f"user:{BOB_OWNER}"})
 
-        issuers = {
-            "group-root": app_b.user_issuer,
-            "group-dept": app_b.user_issuer,
-            "group-team": app_b.user_issuer,
-        }
-        rosters = {
-            name: {f"u.{BOB_UID}": {"username": BOB_OWNER}}
-            for name in ("group-root", "group-dept", "group-team")
-        }
-        app_b.authenticated_oidc_issuer = lambda org: issuers.get(org)
-        app_b.authenticated_oidc_roster = lambda org: rosters.get(org)
+        def redeem_count():
+            return sum(op == "invite-redeem" for op, _ in app_b._forwarding_supervisor.calls)
 
-        issuers["group-root"] = "https://other-idp.example.com"
-        with pytest.raises(DaemonRequestError) as iss_err:
+        before = redeem_count()
+        org_state.add_left_org(app_b.hyprial_home, "group-root")
+        with pytest.raises(DaemonRequestError) as left:
             ipc_org_join(app_b, {"link": team_inv["link"]})
-        assert iss_err.value.code == "IDENTITY_CONFLICT"
-        assert iss_err.value.data == {"conflictField": "issuer"}
+        assert left.value.code == "ORG_ACTION_NOT_AUTHORIZED"
+        assert redeem_count() == before
+        assert "group-team" not in _network_orgs(app_b)
+        org_state.clear_left_org(app_b.hyprial_home, "group-root")
+
+        ticket = decode_invite(team_inv["link"])
+        assert ticket.tailnet is not None
+        mismatched = encode_invite(replace(ticket, tailnet=ticket.tailnet | {"tailnetId": "unrelated"}))
+        with pytest.raises(DaemonRequestError) as mismatch:
+            ipc_org_join(app_b, {"link": mismatched})
+        assert mismatch.value.code == "ORG_ACTION_NOT_AUTHORIZED"
+        assert redeem_count() == before
         assert "group-team" not in _network_orgs(app_b)
 
-        issuers["group-root"] = app_b.user_issuer
-        rosters["group-root"] = {f"u.{CAROL_UID}": {"username": BOB_OWNER}}
-        with pytest.raises(DaemonRequestError) as sub_err:
-            ipc_org_join(app_b, {"link": team_inv["link"]})
-        assert sub_err.value.code == "IDENTITY_CONFLICT"
-        assert sub_err.value.data == {"conflictField": "sub"}
-        assert "group-team" not in _network_orgs(app_b)
-
-        rosters["group-root"] = {f"u.{BOB_UID}": {"username": BOB_OWNER}}
         joined = ipc_org_join(app_b, {"link": team_inv["link"]})
         assert joined["org"] == "group-team"
+        assert redeem_count() == before + 1
     finally:
         app_b.close()
         app_a.close()
