@@ -58,11 +58,11 @@
 
 在实施卡用 `--artifact` 关联 GitHub PR。记录评审注记时写 `本机复核 PASS <完整 head SHA> <证据>` 或 `cc-user-cell-review PASS <完整 head SHA> <证据>`，结论也可以是 FAIL 或 BLOCKED。网页按当前 40 位 head 匹配，换提交后显示待重审。每次 CI 采集标记时间；跳过、失败和缺失检查分别展示。
 
-首张实施卡为 [UC01 · #156](https://github.com/Hyprial/mobe/pull/156)。合并顺序为 UC01 → UC02。实时阶段和独立审核证据见 Kanban 卡，PR 合入后的提交在这里汇总。
+[UC01 · #156](https://github.com/Hyprial/mobe/pull/156) 在 `70f985c5` 已[独审通过](https://github.com/Hyprial/mobe/pull/156#issuecomment-7385493968)，[CI 通过](https://github.com/Hyprial/mobe/actions/runs/47153469132)，已登记待合并。[UC02 · #157](https://github.com/Hyprial/mobe/pull/157) 从该提交继续开发。合并顺序为 #156 → #157。实际合入后补记 merge SHA。
 
 ## 开发、评审与最后合并
 
-1. 线性开发，每次领一张实施卡并开 Draft/WIP PR。独立审核通过后移出 Draft 并去掉 WIP 标题，核实同一提交的 GitHub CI。CI 失败则修正、对新 head 重新送独审，直到通过。审核和 CI 均通过就记录「待合并」并领取下一张；实际合入 dev 后再归档。每个 PR 在正文列出直接前置、增量评审 base、head 和合并顺序。GitHub 的 gate、pr-hygiene 与 Windows 工作流只面向 dev/main，因此实现 PR 以 dev 为合并目标。需要前片代码时从已审且 CI 通过的前片 head 叠加；前置合入后按需更新，复核差异、评审和 CI。#147 只承载计划和台账，最后合入。
+1. 按依赖顺序领卡，每张卡开 Draft/WIP PR。每条线最多同时推进两张实施卡。前片独审通过、去掉 WIP 等 CI 时可以开下一片。如果两片都还占用名额，先处理已有的 CI、独审或返工。开发、独审、CI 和返工均占一个名额，同一 head 的独审和 CI 均通过并登记「待合并」后释放名额。负责人统一处理合并，实际合入 dev 后归档。CI 失败且需要改代码时，对新 head 重新独审并核实 CI。每个 PR 列出直接前置、增量评审 base、head 和合并顺序。实现 PR 以 dev 为合并目标以触发 GitHub gate、pr-hygiene 与 Windows 工作流。需要前片代码时固定前片已独审的 head；前片返工或合入后按需更新后片，复核差异、评审和 CI。#147 在所有相关实施 PR 之后合入。
 2. 每个实施 PR 在开发自测后固定 base、head、tree、实际 diff 和证据。审核负责人在独立 checkout 给出具体结论和未测范围。修正文档或代码后记录新 SHA，受影响部分重新审核；本地实测、独立审核、GitHub CI 和真实环境验收分别记账。
 3. 每次搬动领域代码，同一子 PR 将对应的 M1–M7 依赖规则加入边界检查器，提交会触发该规则的反例，并验证合法调用通过。首次及后续改变 Daemon Request 公开面时，同片按 M8/A8 检查 MethodSpec、生成契约、错误和示例。检查覆盖原生路径、凭据位置、启动环境变量、内部执行类型，以及以具体 Harness 或 Provider 命名的错误码；复用 [#146 的契约门](https://github.com/Hyprial/mobe/pull/146)，补齐本片新暴露面的反例。UC15 重跑各片规则和全量契约。
 4. 产品/测试结构变化前先跑两项结构门。行为变更先红后绿，焦点入口见设计 §6；修改 src/hyprial 后跑全量 pytest 与 Ruff。wire 变化同步契约并跑隔离跨实现套件；请求、GUI 变化同步生成物与共享界面的浏览器旅程。测试隔离账号、home、端口和缓存。真实 issuer、双 host、两 owner 三设备逐项贴 PASS/FAIL/BLOCKED，尚未运行记 UNKNOWN。
