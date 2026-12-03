@@ -100,10 +100,10 @@ def test_org_state_read_uses_its_own_error_declarations(
     assert str(failed.value) == f"org.network: {diagnostic}"
 
 
-@pytest.mark.posix_only("signal.SIGALRM")
 def test_transient_at_entrypoint_emits_single_safe_failure_line(tmp_path: Path) -> None:
     program = """
 import runpy
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -122,6 +122,9 @@ def fail():
 
 
 _daemon_runner.hyprial_executable = fail
+signal.SIGALRM = getattr(signal, 'SIGALRM', 0)
+signal.signal = lambda *args: None
+signal.alarm = lambda *args: None
 runpy.run_path(sys.argv[1], run_name='__main__')
 """
     completed = subprocess.run(
