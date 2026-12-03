@@ -70,7 +70,7 @@
   <text class="t h" x="362" y="570">Harness Runtime</text>
   <text class="t sm" x="362" y="594">执行会话 / 输入输出 / 生命周期</text>
   <line x1="650" y1="548" x2="650" y2="604" stroke="#c4ddcf"/>
-  <text class="t h" x="682" y="570">Model Provider Port</text>
+  <text class="t h" x="682" y="570">Agent Runtime · Provider Port</text>
   <text class="t sm" x="682" y="594">模型目录 / 调用能力 / 凭证边界</text>
   <line x1="930" y1="548" x2="930" y2="604" stroke="#c4ddcf"/>
   <text class="t h" x="956" y="570">Storage · Transport</text>
