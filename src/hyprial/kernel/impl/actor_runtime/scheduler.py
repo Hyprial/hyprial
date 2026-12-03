@@ -4,6 +4,9 @@
 #   fails (5.1 row 4b) and a reset (row 6) reschedule within the SAME
 #   generation, so a superseded timer that already fired and is waiting for
 #   the lock must not run the replacement's callback early (TMR-03).
+# - 2026-12-03: shutdown() joins cancelled threading.Thread timers (both pending
+#   entries and previously cancelled/replaced timers still unwinding) within the
+#   remaining deadline so cancelled Timer threads never outlive shutdown().
 from __future__ import annotations
 
 import threading
@@ -31,8 +34,16 @@ class GenerationScheduler:
         self._lock = threading.Lock()
         self._condition = threading.Condition(self._lock)
         self._entries: dict[str, tuple[int, TimerHandle, object]] = {}
+        self._cancelled_threads: list[threading.Thread] = []
         self._active_callbacks = 0
         self._closed = False
+
+    def _remember_cancelled_locked(self, timer: TimerHandle) -> None:
+        self._cancelled_threads = [
+            thread for thread in self._cancelled_threads if thread.is_alive()
+        ]
+        if isinstance(timer, threading.Thread) and timer.is_alive():
+            self._cancelled_threads.append(timer)
 
     def schedule(
         self,
@@ -47,6 +58,7 @@ class GenerationScheduler:
             previous = self._entries.pop(key, None)
             if previous is not None:
                 previous[1].cancel()
+                self._remember_cancelled_locked(previous[1])
             token = object()
             timer = self._timer_factory(
                 delay,
@@ -88,24 +100,40 @@ class GenerationScheduler:
 
         with self._lock:
             entry = self._entries.pop(key, None)
+            if entry is not None:
+                self._remember_cancelled_locked(entry[1])
         if entry is not None:
             entry[1].cancel()
         return entry is not None
 
     def shutdown(self, timeout: float = 5.0) -> bool:
-        """Cancel pending timers and wait a bounded time for active callbacks."""
+        """Cancel pending timers and wait a bounded time for callbacks and threads."""
 
         deadline = time.monotonic() + max(0.0, timeout)
         with self._condition:
             self._closed = True
             entries = tuple(self._entries.values())
             self._entries.clear()
+            cancelled_threads = list(self._cancelled_threads)
+            self._cancelled_threads.clear()
         for _, timer, _ in entries:
             timer.cancel()
+            if isinstance(timer, threading.Thread):
+                cancelled_threads.append(timer)
         with self._condition:
             while self._active_callbacks:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     return False
                 self._condition.wait(remaining)
+        current = threading.current_thread()
+        for thread in cancelled_threads:
+            if thread is current or not thread.is_alive():
+                continue
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return False
+            thread.join(remaining)
+            if thread.is_alive():
+                return False
         return True

@@ -747,3 +747,43 @@ def test_the_uid_is_resolved_once_per_serving_generation(
         assert local_cell_authority(app) == ALICE
     finally:
         app._close()
+
+
+def test_close_cell_runtime_names_and_joins_compose_retry_timer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import hyprial.daemon.impl.composition.cells.wiring as wiring
+
+    exited_wait = threading.Event()
+    release = threading.Event()
+    created: list[threading.Timer] = []
+
+    class _SlowExitTimer(threading.Timer):
+        def run(self) -> None:
+            self.finished.wait(self.interval)
+            exited_wait.set()
+            release.wait(2.0)
+
+    def timer_factory(
+        interval: float, function: Any, args: tuple[Any, ...] = ()
+    ) -> threading.Timer:
+        timer = _SlowExitTimer(interval, function, args=args)
+        created.append(timer)
+        return timer
+
+    monkeypatch.setattr(wiring.threading, "Timer", timer_factory)
+    app = _logging_app(tmp_path, user_id=None)
+    assert cell_runtime(app) is None
+    assert len(created) == 1
+    assert created[0].name == "cell-runtime-compose-retry"
+
+    closing = threading.Thread(target=close_cell_runtime, args=(app,))
+    closing.start()
+    try:
+        assert exited_wait.wait(1.0)
+        assert closing.is_alive(), "close_cell_runtime returned before retry timer thread exited"
+    finally:
+        release.set()
+        closing.join(2.0)
+    assert not closing.is_alive()
+    assert not created[0].is_alive()
