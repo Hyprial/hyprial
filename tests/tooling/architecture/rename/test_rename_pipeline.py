@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -427,3 +428,65 @@ def test_live_spans_of_another_file_are_the_whole_file() -> None:
 
     assert paths.live_spans(text, "docs/x.md") == [(0, len(text))]
     assert paths.live_spans("", "docs/x.md") == []
+
+
+ALLOWLIST_DATA = (
+    '{"schema": 1, "files": {}, "spans": {"docs/history.md": '
+    '{"hyprial": {"count": 2, "categories": ["forgejo_hosts"]}}}, "released": {}}\n'
+)
+FORGEJO_HISTORY = {
+    "docs/history.md": {
+        "Hyprial": {"count": 1, "categories": ["forgejo_hosts"]},
+        "hyprial": {"count": 2, "categories": ["forgejo_hosts"]},
+    }
+}
+RENAMED_FILES: dict[str, str] = {
+    "src/mobe/a.py": 'TRACK = "MOBE_TRACK"\n',
+    "docs/history.md": "see code.hyprial.com/HyprialOS/hyprial/pull/1\n",
+    paths.ALLOWLIST: ALLOWLIST_DATA,
+}
+
+
+def test_a_second_apply_on_a_renamed_tree_that_carries_its_allowlist_writes_nothing(
+    tmp_path: Path,
+) -> None:
+    """Decision (2026-12-03): the allowlist is data about the rename and is excluded.
+
+    The tool promises that a rerun on a renamed tree is a no-op. The allowlist
+    spells the old names in its keys, so for the text rules it is a file that
+    still holds them: on the real tree a second ``apply`` wanted to rewrite it
+    and ``check`` reported its 443 names as residues (found 2026-12-03 when the
+    re-measured manifest was tried on the renamed tree). Rewriting it would
+    have left the gate with an allowlist that allows nothing.
+    """
+
+    root = _tree(tmp_path / "tree", RENAMED_FILES)
+    before = _snapshot(root)
+
+    code, output = _apply(root, tmp_path)
+    checked, report = _run("check", root, tmp_path)
+
+    assert (code, checked) == (0, 0), (output, report)
+    assert "already carries the new name" in output
+    assert "pending moves 0, pending rewrites 0, residues 0" in report
+    assert _snapshot(root) == before
+
+
+def test_the_allowlist_is_an_excluded_path_and_is_never_listed_as_exempt(
+    tmp_path: Path,
+) -> None:
+    assert paths.is_excluded(paths.ALLOWLIST) is True
+
+    root = _tree(tmp_path / "tree", RENAMED_FILES)
+    target = tmp_path / "out" / "allowlist.json"
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        code = rename.main(
+            ["allowlist", "--root", str(root), "--allowlist", str(target)]
+        )
+
+    assert code == 0, output.getvalue()
+    listed = json.loads(target.read_text(encoding="utf-8"))
+    assert paths.ALLOWLIST not in listed["files"]
+    assert paths.ALLOWLIST not in listed["spans"]
+    assert listed["spans"] == FORGEJO_HISTORY

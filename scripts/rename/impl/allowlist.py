@@ -24,7 +24,10 @@ name outside the whitelist fails CI, and the whitelist only shrinks.
 - The allowlist file itself is never listed. It spells the old names in its
   keys, and the gate neither scans it nor lets it allow a name in itself; the
   only-shrinks comparison is what holds it in check. A rerun on a tree that
-  already carries the file reads the file as it is and skips it.
+  already carries the file reads the file as it is and skips it, before any
+  excluded path is listed: the rename tool excludes that file too (it is data
+  about the rename, see ``paths``), and listing it here as exempt would be the
+  file allowing a name in itself.
 - The gate and its tests spell no old name (each assembles it, as the gate
   before them did), so they are never in ``files`` and are scanned like any
   other file. Exempting them would make them files in which an old name goes
@@ -45,7 +48,7 @@ from pathlib import Path
 from . import engine, paths, rules
 
 GATE_PATH = "scripts/verify/check_mobe_merge_residuals.py"
-ALLOWLIST_PATH = "scripts/verify/mobe_rename_allowlist.json"
+ALLOWLIST_PATH = paths.ALLOWLIST
 SCHEMA = 1
 
 _POLICY = (

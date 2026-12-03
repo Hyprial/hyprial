@@ -28,6 +28,14 @@ Decision record (owner Allen, 2026-12-03, docs/design/product-rename-mobe-2026-1
   stranded under a directory that no longer exists.
 - A path component is renamed by exact, case-sensitive token rather than by the
   text rules, so a file name keeps its own capitalisation pattern.
+- The allowlist of the anti-regression gate
+  (``scripts/verify/mobe_rename_allowlist.json``) keeps its bytes and its name.
+  Its keys spell the old names on purpose, and by the text rules it is a file
+  that still holds them: on the renamed tree the rules wanted to rewrite it
+  (found 2026-12-03 when a second ``apply`` was not the no-op the tool
+  promises).  Only ``rename.py allowlist`` writes it.  It is excluded here and
+  the gate never scans it, so the two tools agree that the file is data about
+  the rename and not a file to rename.
 """
 
 from __future__ import annotations
@@ -37,6 +45,8 @@ from pathlib import PurePosixPath
 
 from .rules import NEW, OLD
 
+ALLOWLIST = "scripts/verify/mobe_rename_allowlist.json"
+
 EXCLUDED_ROOTS: tuple[str, ...] = ("gui/evidence/", "scripts/archived/")
 
 EXCLUDED_FILES: frozenset[str] = frozenset(
@@ -45,6 +55,7 @@ EXCLUDED_FILES: frozenset[str] = frozenset(
         "docs/assets/brand/hyprial-lockup-en-dark.png",
         "docs/assets/brand/hyprial-lockup-en-light.png",
         "scripts/rename/README.md",
+        ALLOWLIST,
     }
 )
 
