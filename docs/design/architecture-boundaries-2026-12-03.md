@@ -70,25 +70,22 @@ Cell 的逻辑身份不等于某个进程、Harness 或 Host。Runtime 可以重
 正确的抽象关系：
 
 ```text
-Cell / Agent Domain
+Agent Cell (Domain)
        │ uses
        ▼
-Hyprial Runtime · Model Provider Port
-       ▲
-       │ implements
-Provider Adapter (e.g. Magpie)
-       │
-       ▼
-Upstream Model Providers
-
-Cell / Agent Domain
-       │ uses
-       ▼
-Hyprial Runtime · Harness Port
-       ▲
-       │ implements
-Harness Adapters (Claude Code / Codex / Pi / ...)
+Agent Runtime ───────────────────────────┐
+       │ uses                            │ uses
+       ▼                                 ▼
+Model Provider Port               Harness Runtime
+       ▲                                 │ uses
+       │ implements                      ▼
+Provider Adapter (e.g. Magpie)    Harness Port
+       │                                 ▲
+       ▼                                 │ implements
+Upstream Model Providers          Harness Adapters (Claude Code / Codex / Pi / ...)
 ```
+
+Cell 不直接指向 Model Provider Port 或 Harness Port；两条路径都经 Agent Runtime。
 
 因此：
 

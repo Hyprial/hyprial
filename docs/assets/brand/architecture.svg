@@ -32,12 +32,12 @@
 <rect x="326" y="511" width="238" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="344" y="539">Cell Runtime</text><text class="t sm" x="344" y="562">结构解释 / 生命周期</text><text class="t sm" x="344" y="582">成员协调 / Teleport</text>
 <rect x="580" y="511" width="238" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="598" y="539">Harness Runtime</text><text class="t sm" x="598" y="562">执行会话 / I/O / 生命周期</text><text class="t sm" x="598" y="582">通过 Harness Port 接入实现</text>
 <rect x="834" y="511" width="294" height="103" rx="11" fill="#fff" stroke="#b9d9c9"/><text class="t p" x="852" y="539">Provider · Storage · Transport Ports</text><text class="t sm" x="852" y="562">模型能力 / 持久化 / 网络通信</text><text class="t sm" x="852" y="582">由适配器与基础设施实现</text>
-<path class="contract" d="M196 442 V462 H190 V509"/><path class="contract" d="M446 442 V462 H446 V509"/><path class="contract" d="M710 442 V462 H710 V509"/><path class="contract" d="M990 442 V462 H990 V509"/>
+<path class="contract" d="M600 442 V464"/><text class="t sm" x="612" y="458">领域依赖稳定 Runtime 契约，不依赖具体实现</text>
 <rect x="48" y="662" width="1104" height="92" rx="15" fill="#eceff3" stroke="#cbd3dd" class="box"/>
 <text class="t k" x="72" y="688">SHARED EXECUTION MODEL &amp; HIDDEN IMPLEMENTATIONS</text>
 <text class="t h" x="72" y="718">Actor Engine · Virtual Actor Model</text>
 <text class="t sm" x="72" y="739">共享运行机制，不等于领域模型或模块依赖</text>
 <line x1="540" y1="690" x2="540" y2="740" stroke="#cbd3dd"/>
 <text class="t p" x="568" y="714">Deep Modules</text><text class="t sm" x="568" y="739">Rust / PyO3 · Harness SDKs · Magpie Adapter · SQLite · Zenoh · OS</text>
-<path class="line" d="M190 640 V660"/><path class="line" d="M446 640 V660"/><path class="line" d="M710 640 V660"/><path class="line" d="M990 640 V660"/>
+<path class="line" d="M600 640 V660"/><text class="t sm" x="612" y="655">Port 由隐藏实现承载</text>
 </svg>

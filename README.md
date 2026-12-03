@@ -62,7 +62,7 @@ and messages stay findable, recoverable and verifiable.
 ## 🏗️ Architecture
 
 <p align="center">
-  <img alt="mobe architecture: adapters and connectors feed one daemon per machine; daemons talk over a Zenoh peer mesh" src="docs/assets/brand/architecture.svg" width="860">
+  <img alt="mobe conceptual architecture: clients reach the domain model (Cell, Graph, PAC, Message, Service) through the Daemon Request system API; the domain depends on stable runtime ports, and the actor engine and concrete implementations stay hidden in deep modules" src="docs/assets/brand/architecture.svg" width="860">
 </p>
 
 | Concept | What it does |
