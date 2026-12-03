@@ -117,6 +117,22 @@ def _admit_legacy_default(app):
     return original
 
 
+def test_accepted_legacy_add_can_complete_beside_a_new_unbound_agent(tmp_path: Path) -> None:
+    app = application(tmp_path)
+    enable_routines(app, tmp_path)
+    enable_routine_coordinator(app, tmp_path)
+    original = _admit_legacy_default(app)
+    operation_id = f"agent-default-routine:{original.entity_token}"
+    app._routine_coordinator.wait(operation_id, timeout=3)
+    receipt = app._agent_registry.home_receipt(original.actor)
+    assert app.handle("agent.create", {"name": "later"})["created"]
+    rows = app.handle("routine.list", {"actor": "user:op"})["routines"]
+    assert [(row["name"], row["actor"], row["enabled"]) for row in rows] == [
+        (legacy_home_template(original)[0], original.uri, True),
+    ]
+    assert app._agent_registry.home_receipt(original.actor) == receipt
+
+
 def _compensate_without_freezing(app, original) -> None:  # type: ignore[no-untyped-def]
     """Roll back ``original`` the way a saga compensation does.
     """

@@ -54,6 +54,8 @@ import pytest
 
 from hyprial.daemon.impl.adapters.lark import LarkSdkGateway
 from hyprial.daemon.impl.application import DaemonApplication, _LocalPresence
+from hyprial.daemon.impl.cells.runtime import CellRuntime
+from hyprial.daemon.impl.composition.cells import CELL_RUNTIME_CLOSE_TIMEOUT_S
 from hyprial.daemon.impl.configuration.identity import normalize_agent_recipient
 from hyprial.daemon.impl.inbox import (
     DeliveryCustodyCoordinator,
@@ -561,23 +563,28 @@ def golden_daemon(
 ) -> Iterator[Callable[..., GoldenDaemon]]:
     """A builder for isolated golden daemons, all closed at teardown."""
 
-    built: list[GoldenDaemon] = []
+    built: list[tuple[GoldenDaemon, CellRuntime | None]] = []
 
     def build(**options: Any) -> GoldenDaemon:
         root = tmp_path / f"daemon-{len(built) + 1}"
         root.mkdir()
         daemon = build_golden_daemon(root, monkeypatch, **options)
-        built.append(daemon)
+        built.append((daemon, getattr(daemon.app, "_cell_runtime", None)))
         return daemon
 
     try:
         yield build
     finally:
         try:
-            for daemon in reversed(built):
+            for daemon, created_runtime in reversed(built):
+                active_runtime = getattr(daemon.app, "_cell_runtime", None)
                 if daemon.workflows is not None:
                     daemon.app._workflow_service = None
                     daemon.workflows.close()
-                close_golden_daemon(daemon.app)
+                try:
+                    close_golden_daemon(daemon.app)
+                finally:
+                    if created_runtime is not None and created_runtime is not active_runtime:
+                        assert created_runtime.close(CELL_RUNTIME_CLOSE_TIMEOUT_S)
         finally:
             release_determinism()

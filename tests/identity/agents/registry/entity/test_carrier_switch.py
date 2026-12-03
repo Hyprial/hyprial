@@ -938,6 +938,10 @@ def test_gc_destroy_rechecks_selection_after_reservation(tmp_path, monkeypatch, 
     from hyprial.daemon.impl.pac.actors.coordinator import RuntimeObservation
 
     app = application(tmp_path)
+    if change == "adapter-bound":
+        from tests.support.identity.cell_runtime import registry_cell_runtime
+
+        registry_cell_runtime(app)
     app.handle("agent.create", {"name": "foo"})
     selected = app.agents.require("foo")
     reserve = app._reserve_agent_destroy

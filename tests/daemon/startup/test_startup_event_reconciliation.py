@@ -197,10 +197,6 @@ _STARTUP_EVENT_EXCLUSIONS: dict[str, str] = {
         "pending explicit upgrade work is an operator notice; the daemon remains "
         "ready and startup continues without running the steps"
     ),
-    "alias.source-unavailable": (
-        "message/PAC/routine input validation degrades one alias lookup to "
-        "outside-domain; it is a request-time warning, not a daemon startup failure"
-    ),
     "inbox.batch.spill_sweep_failed": "the actor-private inbox-batch spill cache "
     "is bounded cleanup only; failed sweep does not decide messages or stop startup",
     "agent.session_binding.retired_skipped": (

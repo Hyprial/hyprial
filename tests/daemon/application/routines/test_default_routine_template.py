@@ -1,6 +1,7 @@
 """Managed creation prepares a home; only IPC creation composes the Cell runtime."""
 
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
@@ -16,17 +17,21 @@ from tests.identity.agents.registry.entity.support import (
 
 @pytest.mark.parametrize("with_routines", [False, True])
 def test_agent_create_prepares_home_and_cell_independently_of_routines(
-    tmp_path: Path, with_routines: bool,
+    tmp_path: Path, with_routines: bool, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     app = application(tmp_path)
     if with_routines:
         enable_routines(app, tmp_path)
 
     assert getattr(app, "_cell_runtime", None) is None
-    created = app.handle("agent.create", {"name": "delta"})
+    routes = Mock()
+    with monkeypatch.context() as patch:
+        patch.setattr(app, "_routes", routes)
+        created = app.handle("agent.create", {"name": "delta"})
 
     assert created["ok"] and "routineWarning" not in created
     agent = app.agents.require("delta")
+    routes.ensure.assert_called_once_with(app._actor_route_spec(agent.uri), owner_lease=f"persona:{agent.uri}")
     assert app._agent_registry.home_receipt("delta").entity_token == agent.entity_token
     runtime = app._cell_runtime
     assert runtime is not None and runtime.identity.writer == f"user:{OWNER}"
