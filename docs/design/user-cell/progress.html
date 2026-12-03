@@ -3,159 +3,369 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>User Cell 实施进度</title>
+  <title>User Cell 施工看板 · Hyprial</title>
   <style>
-    :root { color-scheme: light; --paper: #f7f8f4; --ink: #193532; --label: #42615a; --line: #ced9d1; --green: #006657; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 "Source Sans 3", system-ui, sans-serif; }
-    main { max-width: 1120px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; }
-    header { border-top: 4px solid var(--green); padding-top: .8rem; }
-    nav, .facts { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
-    a { color: var(--green); text-underline-offset: .18em; }
-    h1 { margin: 1rem 0 .2rem; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.15; letter-spacing: -.04em; }
-    h2 { font-size: 1.35rem; margin: 2rem 0 .6rem; }
-    p { margin: .45rem 0; }
-    .facts, .evidence, #updated { color: var(--label); font-size: .9rem; }
-    #summary { margin-top: 1.4rem; font-size: 1.18rem; font-weight: 650; }
-    progress { display: block; width: 100%; height: .7rem; accent-color: var(--green); }
-    details { padding: .7rem 0; border-bottom: 1px solid var(--line); }
-    summary { cursor: pointer; padding: .2rem; }
-    .id { display: inline-block; min-width: 3.8em; color: var(--label); font-family: "IBM Plex Mono", monospace; }
-    .state { display: inline-block; margin-left: .8rem; font-size: .88rem; font-weight: 550; color: var(--green); }
-    details p { margin-left: 1.4rem; }
-    .body { white-space: pre-line; }
-    li { margin-bottom: .25rem; }
-    .evidence, a { overflow-wrap: anywhere; }
-    @media (max-width: 600px) { main { padding-top: 1rem; } details p { margin-left: 0; } }
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --surface-2: #f9fbfc; --fg: #142029; --muted: #5a6b77; --line: #dce3e8;
+  --accent: #0b6b78; --accent-soft: #dff1f3;
+  --run: #0a6975; --run-bg: #daf0f3; --review: #5c3d99; --review-bg: #ebe3fa;
+  --ready: #825d0a; --ready-bg: #f9efd2; --wait: #4b5a65; --wait-bg: #e7ecef;
+  --block: #a83828; --block-bg: #fae1dc; --done: #256b3b; --done-bg: #dcf0e2;
+  --hq: #1c5d99; --hq-bg: #dfeefb; --ps: #7a3e0d; --ps-bg: #faead9;
+  --font: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1419; --surface: #152028; --surface-2: #1b2832; --fg: #e5edf2; --muted: #92a4b0; --line: #263540;
+    --accent: #58c4d1; --accent-soft: #153238;
+    --run: #6cd2de; --run-bg: #13363d; --review: #c1abef; --review-bg: #2c2244;
+    --ready: #e6c66e; --ready-bg: #3b3013; --wait: #a8b7c2; --wait-bg: #233039;
+    --block: #f29281; --block-bg: #421f1a; --done: #7dd196; --done-bg: #163623;
+    --hq: #7cbaf2; --hq-bg: #162e47; --ps: #f0b07a; --ps-bg: #3d2412;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.55; }
+.wrap { max-width: 1380px; margin: 0 auto; padding: 24px 20px 64px; display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+h1 { font-size: 23px; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 16px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+.sub { color: var(--muted); margin: 6px 0 0; font-size: 13px; }
+code { font-family: var(--mono); font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); word-break: break-all; }
+a { color: var(--accent); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.top-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+@media (max-width: 960px) { .top-grid { grid-template-columns: 1fr; } }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.stat b { display: block; font-size: 21px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted); }
+.prow { display: grid; grid-template-columns: 170px 1fr 52px; gap: 12px; align-items: center; margin-bottom: 9px; }
+.prow:last-of-type { margin-bottom: 0; }
+.prow .lbl { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prow .pct { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.bar { height: 9px; border-radius: 999px; background: var(--wait-bg); overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; background: var(--run); transition: width 0.3s ease; }
+.bar i.done { background: var(--done); }
+.bar i.review { background: #2684c7; }
+.progress-total { padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); margin-bottom: 12px; }
+.progress-total .bar { height: 16px; }
+.progress-legend { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+.progress-phase { margin-top: 14px; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.s-working, .s-running, .s-run { color: var(--run); background: var(--run-bg); }
+.s-review { color: var(--review); background: var(--review-bg); }
+.s-ready, .s-idle { color: var(--ready); background: var(--ready-bg); }
+.s-wait { color: var(--wait); background: var(--wait-bg); }
+.s-blocked, .s-error, .s-block { color: var(--block); background: var(--block-bg); }
+.s-done, .s-approved, .s-aligned { color: var(--done); background: var(--done-bg); }
+.m-badge { font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+.m-hq { color: var(--hq); background: var(--hq-bg); }
+.m-ps { color: var(--ps); background: var(--ps-bg); }
+.slots { display: flex; flex-direction: column; gap: 8px; }
+.slot { background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--run); border-radius: 7px; padding: 9px 12px; display: grid; grid-template-columns: 200px 140px 130px 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
+@media (max-width: 900px) { .slot { grid-template-columns: 1fr; } }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; white-space: nowrap; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+.ev-list { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; }
+.ev { display: grid; grid-template-columns: 58px 1fr; gap: 10px; font-size: 13px; padding: 6px 8px; background: var(--surface-2); border-radius: 6px; border: 1px solid var(--line); }
+.ev time { font-family: var(--mono); color: var(--muted); font-weight: 600; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--done); display: inline-block; margin-right: 6px; }
+.s-work { color: var(--run); background: var(--run-bg); }
+.s-prebuilt { color: var(--ready); background: var(--ready-bg); }
+.s-merged, .s-open { color: var(--done); background: var(--done-bg); }
+.s-unknown { color: var(--wait); background: var(--wait-bg); }
+.mono { font-family: var(--mono); font-size: 12px; word-break: break-all; }
+.muted { color: var(--muted); font-size: 12px; }
+.err { color: var(--block); font-size: 12px; margin-top: 4px; max-width: 560px; }
+.ev { grid-template-columns: 92px 1fr; }
+.stack { display: flex; flex-direction: column; gap: 6px; }
+.dec { font-size: 12.5px; padding: 6px 9px; border-left: 3px solid var(--done); background: var(--surface-2); border-radius: 4px; }
+.dec-open { border-left-color: var(--ready); }
+.slot { grid-template-columns: 200px 140px 150px 1fr auto; }
+section.card{overflow:auto}summary{cursor:pointer;color:var(--accent);font-weight:600;padding:.4rem 0}
+details p{white-space:pre-line}details{border-bottom:1px solid var(--line);padding:3px 0}.stat span{display:block}
+header .status{text-align:right}.wide{grid-column:1/-1}.progress-total h3{margin:0 0 8px}.card table{min-width:520px}
+@media(max-width:640px){.wrap{padding:12px}.prow{grid-template-columns:105px 1fr 48px}header .status{text-align:left}}
+.card, .top-grid > *, .two-col > * { min-width: 0; }
+nav a { display: inline-block; }
+.unit { display: inline-block; font-family: var(--mono); min-width: 4em; }
+.key { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 2px; }
+.key.done { background: var(--done); }
+.key.busy { background: #2684c7; }
+.live-dot.down { background: var(--block); }
+.ev { grid-template-columns: 145px minmax(0,1fr); }
+.ev span, details p, td { overflow-wrap: anywhere; }
+#next summary { color: var(--ready); }
+#blocked .dec { margin-bottom: 8px; border-left-color: var(--block); }
+footer { color: var(--muted); font-size: 12px; }
+@media(max-width:640px){ .ev {grid-template-columns:105px minmax(0,1fr);} .progress-total {padding:8px;} .card{padding:12px;} }
   </style>
 </head>
 <body>
-<main>
+<main class="wrap">
+  <nav aria-label="相关看板与设计"><a href="http://100.79.192.7:18827/">Daemon Request 看板</a> · <a href="https://github.com/Hyprial/mobe/pull/147">User Cell 实施计划 #147</a> · <a href="https://github.com/Hyprial/mobe/blob/design/user-cell-architecture-plan/docs/design/user-cell/implementation-tracker.md">实施范围与验收条件</a> · <a href="https://github.com/Hyprial/mobe/blob/design/user-cell-architecture-plan/docs/design/user-cell/architecture-and-implementation.md">架构与首登示例</a></nav>
   <header>
-    <nav aria-label="计划资料">
-      <a href="https://github.com/Hyprial/mobe/pull/147">#147 计划 PR</a>
-      <a href="https://github.com/Hyprial/mobe/blob/design/user-cell-architecture-plan/docs/design/user-cell/architecture-and-implementation.md">架构与首登示例</a>
-      <a href="https://github.com/Hyprial/mobe/blob/design/user-cell-architecture-plan/docs/design/user-cell/implementation-tracker.md">计划与验收条件</a>
-    </nav>
-    <h1>User Cell 实施进度</h1>
-    <p class="facts"><span>开发 · codex-user-cell</span><span>实施 PR 审核 · cc-user-cell-review</span></p>
+    <div><h1>User Cell 施工看板</h1><p class="sub">用户身份、设备、收件与服务授权 · 开发 codex-user-cell · 实施 PR 审核 cc-user-cell-review</p></div>
+    <div class="status"><div><span id="live" class="live-dot"></span><span id="stamp">正在读取本机 Kanban</span></div><p class="muted" id="github-stamp"></p><div class="err" id="error" role="status"></div></div>
   </header>
-  <p id="summary" role="status">正在读取本机 Kanban…</p>
-  <progress id="meter" aria-label="已归档的实施项" hidden></progress>
-  <p id="updated"></p>
-  <section><h2>子 PR 与验收</h2><div id="slices"></div></section>
-  <section><h2>设计决策</h2><div id="decisions"></div></section>
-  <section><h2>项目跟进</h2><div id="other"></div></section>
-  <noscript>浏览器需要启用 JavaScript。也可直接打开<a href="api/status">只读 Kanban 数据</a>。</noscript>
+  <div class="top-grid">
+    <section class="card wide"><h2>各阶段与总推进进度</h2><p class="progress-legend"><span class="key done"></span>已合入 dev 并归档　<span class="key busy"></span>在途</p><div id="progress"></div></section>
+    <section class="card"><h2>合入顺序与基线</h2><div class="stack"><div>开发自测 → 固定提交 → cc-user-cell-review 独立审核 → CI 通过 → 合入 dev 并归档</div><div>每个子 PR 尽量控制在 50 个文件内。#147 在子 PR 全部合入后收口。</div><div>dev <span id="dev">读取中</span> · <a href="https://github.com/Hyprial/mobe/pull/147#issuecomment-7384153119">已通过的计划 9809699a</a></div></div></section>
+    <section class="card"><h2>本线实时指标</h2><div class="stats-grid" id="stats"></div></section>
+  </div>
+  <section class="card"><h2>当前施工任务</h2><div id="active"></div></section>
+  <section class="card"><h2>在途 PR</h2><div id="prs"></div></section>
+  <section class="card"><h2>下一项与待开发任务</h2><div id="next"></div><div id="queue"></div></section>
+  <section class="card"><h2>阻塞与条件项</h2><div id="blocked"></div></section>
+  <section class="card"><h2>已合入 dev 的本线 PR</h2><div id="merged"></div></section>
+  <section class="card"><h2>关联设计与上游 PR</h2><div id="related"></div></section>
+  <div class="two-col">
+    <section class="card"><h2>已拍板决策</h2><div class="stack" id="decided"></div></section>
+    <section class="card"><h2>待核事项</h2><div class="stack" id="questions"></div></section>
+  </div>
+  <section class="card"><h2>计划收口及其他任务</h2><div id="tracking"></div></section>
+  <section class="card"><h2>关键推进时间线</h2><div class="ev-list" id="events"></div></section>
+  <footer><a href="api/status">只读状态 JSON</a> · 本机 Kanban 项目 user-cell</footer>
+  <noscript>请启用 JavaScript，或打开只读状态 JSON。</noscript>
 </main>
 <script type="module">
-  const element = (tag, text, className) => {
-    const node = document.createElement(tag);
-    if (text) node.textContent = text;
-    if (className) node.className = className;
-    return node;
-  };
-
-  function linked(text) {
-    const part = document.createDocumentFragment();
-    const links = /https:\/\/github\.com\/Hyprial\/mobe\/[A-Za-z0-9_./#%=?&-]+/g;
-    let start = 0;
-    for (const match of text.matchAll(links)) {
-      part.append(text.slice(start, match.index));
-      const a = element("a", match[0]);
-      a.href = match[0];
-      part.append(a);
-      start = match.index + match[0].length;
-    }
-    part.append(text.slice(start));
-    return part;
+const repo = "https://github.com/Hyprial/mobe";
+const root = id => document.getElementById(id);
+const element = (tag, text = "", css = "") => {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (css) node.className = css;
+  return node;
+};
+const link = (url, text) => {
+  if (!url?.startsWith(repo + "/")) return element("span", text || url);
+  const a = element("a", text || url);
+  a.href = url;
+  return a;
+};
+function linked(text) {
+  const out = document.createDocumentFragment();
+  let start = 0;
+  for (const match of text.matchAll(/https:\/\/github\.com\/Hyprial\/mobe\/[A-Za-z0-9_./#%=?&-]+/g)) {
+    out.append(text.slice(start, match.index), link(match[0], match[0].replace(repo + "/pull/", "PR #")));
+    start = match.index + match[0].length;
   }
+  out.append(text.slice(start));
+  return out;
+}
+const short = sha => sha ? sha.slice(0, 12) : "待核实";
+const commit = sha => sha ? link(repo + "/commit/" + sha, short(sha)) : element("span", "待核实");
+const date = value => new Date(value).toLocaleString("zh-CN", {hour12:false});
+const badge = (value, color = "wait") => element("span", value, "pill s-" + color);
+const archived = card => card.status === "completed" && card.stage === "done";
+const mergedDev = pr => pr?.state === "MERGED" && pr.base === "dev";
+const bodyOf = note => note.text.replace(/^.*?\(kanban [^)]+\)\s*/, "");
+const asNum = artifact => artifact?.match(/^https:\/\/github\.com\/Hyprial\/mobe\/pull\/(\d+)\/?$/)?.[1];
+const prState = pr => !pr ? ["待核实", "wait"] : pr.state === "MERGED" ?
+  ["已合入 " + pr.base,"done"] : pr.state === "CLOSED" ? ["已关闭","wait"] : pr.draft ? ["Draft","review"] : ["待合并","working"];
+const stateLabels = {SUCCESS:"通过", FAILURE:"失败", ERROR:"出错", PENDING:"运行中", EXPECTED:"等待", QUEUED:"排队", IN_PROGRESS:"运行中",
+  CANCELLED:"取消", TIMED_OUT:"超时", SKIPPED:"跳过", NEUTRAL:"中性", ACTION_REQUIRED:"需处理", STALE:"已过期"};
+const stateText = state => stateLabels[state] || state || "待核实";
 
-  const stages = {todo: "待开工", doing: "进行中", maybe: "已搁置", done: "已归档"};
-  const byUuid = new Map();
-  let previous = "";
-  let lastRead = "";
-  const date = value => new Date(value).toLocaleString("zh-CN", {hour12: false});
-
-  function cardView(card) {
-    const panel = element("details");
-    panel.dataset.uuid = card.uuid;
-    panel.open = byUuid.get(card.uuid) ?? ["doing", "maybe"].includes(card.stage);
-    const heading = element("summary");
-    if (card.id !== card.uuid) heading.append(element("span", card.id, "id"));
-    heading.append(card.title, element("span", stages[card.stage] || card.stage || "阶段未登记", "state"));
-    panel.append(heading);
-    if (card.owner) panel.append(element("p", "负责人 · " + card.owner, "facts"));
-    if (card.dependencies.length) panel.append(element("p", "前置卡 · " + card.dependencies.join("、"), "facts"));
-    if (card.body) panel.append(element("p", card.body, "body"));
-    if (card.handoff) panel.append(element("p", "交接 · " + card.handoff));
-    if (card.artifact) {
-      const artifact = element("p", "产物 · ");
-      artifact.append(linked(card.artifact));
-      panel.append(artifact);
-    }
-    if (card.checklist.length) {
-      const items = element("ul");
-      for (const line of card.checklist) {
-        const done = /^- \[x\] /i.test(line);
-        items.append(element("li", (done ? "已完成 · " : "待完成 · ") + line.replace(/^- \[[ x]\] /i, "")));
-      }
-      panel.append(items);
-    }
-    for (const note of card.notes) {
-      const line = element("p", date(note.at) + " · ", "evidence");
-      line.append(linked(note.text.replace(/\s*\[ev-[\da-f]+\] \(kanban note\)/, "")));
-      panel.append(line);
-    }
-    return panel;
-  }
-
-  function render(board) {
-    if (board.project !== "user-cell" || board.source !== "kanban" || !Array.isArray(board.cards)) {
-      throw new Error("Kanban 项目数据不符");
-    }
-    const slices = board.cards.filter(c => /^UC\d+[a-z]?$/.test(c.id));
-    const archived = slices.filter(c => c.stage === "done" && c.status === "completed").length;
-    const counts = slices.reduce((all, c) => all.set(c.stage, (all.get(c.stage) || 0) + 1), new Map());
-    const summary = archived + " / " + slices.length + " 个实施项已归档　" +
-      [...counts].map(([stage, n]) => (stages[stage] || stage) + " " + n).join(" · ");
-    document.querySelector("#summary").textContent = summary;
-    const signature = JSON.stringify(board.cards);
-    if (signature !== previous) {
-      const focus = document.activeElement?.closest("details")?.dataset.uuid;
-      for (const node of document.querySelectorAll("details")) byUuid.set(node.dataset.uuid, node.open);
-      const groups = {slices: [], decisions: [], other: []};
-      for (const card of board.cards) {
-        const group = /^UC\d+[a-z]?$/.test(card.id) ? "slices" : /^D\d+$/.test(card.id) ? "decisions" : "other";
-        groups[group].push(cardView(card));
-      }
-      for (const [group, panels] of Object.entries(groups)) document.getElementById(group).replaceChildren(...panels);
-      if (focus) document.querySelector('details[data-uuid="' + CSS.escape(focus) + '"] summary')?.focus({preventScroll: true});
-      previous = signature;
-    }
-    const meter = document.querySelector("#meter");
-    meter.max = slices.length || 1;
-    meter.value = archived;
-    meter.hidden = !slices.length;
-    lastRead = new Date().toISOString();
-    document.querySelector("#updated").textContent = "本机 Kanban · user-cell · " + board.cards.length +
-      " 张卡" + (board.updated ? " · 最近改卡 " + date(board.updated) : "") + " · 每 15 秒刷新";
-  }
-
-  async function refresh() {
-    try {
-      const response = await fetch("api/status", {cache: "no-store"});
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      render(await response.json());
-    } catch {
-      document.querySelector("#summary").textContent = lastRead ?
-        "Kanban 暂不可用，当前显示 " + date(lastRead) + " 读取的数据。" : "本机 Kanban 暂不可用，正在等待重试。";
-    } finally {
-      window.setTimeout(refresh, 15000);
+function review(card, role, head) {
+  if (!head) return "待核实";
+  let previousHead = "";
+  for (const note of [...card.notes].reverse()) {
+    const words = bodyOf(note).split(/\s+/);
+    if (words[0] === role && ["PASS","FAIL","BLOCKED"].includes(words[1]) && /^[a-f0-9]{40}$/.test(words[2]) && words[2] !== head && !previousHead) previousHead = words[2];
+    if (words[0] === role && ["PASS","FAIL","BLOCKED"].includes(words[1]) && words[2] === head && words.length > 3) {
+      const verdict = element("span");
+      verdict.append(badge(words[1], words[1] === "PASS" ? "done" : "blocked"), " ", linked(words.slice(3).join(" ")));
+      return verdict;
     }
   }
+  return previousHead ? "旧提交 " + short(previousHead) + " · 待重审" : "待登记";
+}
 
-  refresh();
+function ci(pr) {
+  if (!pr?.ci) return element("span","待核实","muted");
+  const details = element("details");
+  details.dataset.key = "ci-" + pr.number;
+  const rollup = pr.checks.length && pr.totalChecks === pr.checks.length && pr.checks.every(c=>c.result==="SKIPPED") ? "全部跳过" : stateText(pr.ci);
+  const head = element("summary",rollup + " · " + pr.totalChecks + " 项");
+  details.append(head);
+  const priority = s => ["FAILURE","ERROR","CANCELLED","TIMED_OUT","ACTION_REQUIRED"].includes(s) ? 0 :
+    ["PENDING","IN_PROGRESS","QUEUED","EXPECTED"].includes(s) ? 1 : 2;
+  const checks = [...pr.checks].sort((a,b)=>priority(a.result)-priority(b.result) || Number(b.required)-Number(a.required));
+  for (const check of checks) {
+    const row = element("div","","muted");
+    row.append(link(check.url, stateText(check.result) + (check.required ? " · 必需" : "") + " · " + check.name));
+    details.append(row);
+  }
+  if (pr.totalChecks > pr.checks.length) details.append(link(pr.url + "/checks", "查看全部检查"));
+  return details;
+}
+
+function table(id, fields, rows, empty) {
+
+  const grid = element("table");
+  const head = grid.createTHead().insertRow(), body = grid.createTBody();
+  for (const field of fields) head.append(element("th",field));
+  for (const row of rows) {
+    const tr = body.insertRow();
+    for (const value of row) tr.insertCell().append(value ?? "—");
+  }
+  if (!rows.length) {
+    const placeholder=body.insertRow().insertCell();
+    placeholder.colSpan=fields.length;
+    placeholder.append(element("span",empty,"muted"));
+  }
+  root(id).replaceChildren(grid);
+}
+
+function cardView(entry, area) {
+  const {card, label, color, waiting} = entry;
+  const node = element("details");
+  node.dataset.key = area + "-" + card.uuid;
+  const heading = element("summary");
+  heading.append(element("span", card.id === card.uuid ? "" : card.id,"unit"), card.title, " ", badge(label,color));
+  const metadata = [card.owner && ("负责人 " + card.owner), card.dependencies.length && ("前置 " + card.dependencies.join("、")), card.handoff].filter(Boolean);
+  node.append(heading, element("p",metadata.join(" · "),"muted"),element("p",card.body));
+  if (waiting.length) node.append(element("p","等待 · " + waiting.join("、"),"muted"));
+  if (card.artifact) node.append(linked(card.artifact));
+  const items = element("ul");
+  for (const line of card.checklist) items.append(element("li",line.replace(/^- \[ \] /,"☐ ").replace(/^- \[x\] /i,"☑ ")));
+  node.append(items);
+  for (const note of card.notes) {
+    const line = element("p", date(note.at) + " · ", "muted");
+    line.append(linked(bodyOf(note)));
+    node.append(line);
+  }
+  return node;
+}
+function cards(id, entries, empty) {
+  root(id).replaceChildren(...(entries.length ? entries.map(e=>cardView(e,id)) : [element("p",empty,"muted")]));
+}
+function progress(label, entries, total = false) {
+  const row = element("div","","prow");
+  const merged = entries.filter(e=>e.done).length, active = entries.filter(e=>e.busy).length;
+  const track = element("div","","bar");
+  for (const [count, color] of [[merged,"done"],[active,"review"]]) {
+    const fill = element("i","",color);
+    fill.style.width = (entries.length ? 100*count/entries.length : 0) + "%";
+    track.append(fill);
+  }
+  row.append(element("span",label,"lbl"),track,element("b",merged+"/"+entries.length,"pct"));
+  if (!total) return row;
+  const panel=element("div","","progress-total");
+  panel.append(row);
+  return panel;
+}
+
+function entry(card, github, byId) {
+  const number = asNum(card.artifact), pr = github.prs?.[number];
+  const waiting = card.dependencies.filter(id=>!byId.get(id) || !archived(byId.get(id)));
+  const done = archived(card) && mergedDev(pr);
+  const busy = !done && card.stage !== "maybe" && !archived(card) && (card.stage === "doing" || pr?.state === "OPEN" || (number && !pr));
+  let label, color;
+  if (done) [label,color]=["已合入 dev","done"];
+  else if (card.stage === "maybe") [label,color]=["已搁置","blocked"];
+  else if (archived(card)) [label,color]=["已归档","done"];
+  else if (mergedDev(pr)) [label,color]=["已合入 · 待归档","ready"];
+  else if (pr?.state === "OPEN" && ["FAILURE","ERROR"].includes(pr.ci)) [label,color]=["CI 失败","blocked"];
+  else if (pr?.state === "OPEN") [label,color]=prState(pr);
+  else if (number && !pr) [label,color]=["PR 待核实","wait"];
+  else if (busy) [label,color]=["施工中","working"];
+  else if (waiting.length) [label,color]=["等待前置","wait"];
+  else [label,color]=["待领取","ready"];
+  return {card,pr,number,waiting,label,color,done,busy};
+}
+
+const phases = [[1,2,"现状与收件拆分"],[3,6,"身份、存储与设备"],[7,11,"稳定投递与切换"],[12,15,"授权、撤销与收口"]];
+let signature = "", lastRead = "";
+function paint(board) {
+  if (board.project !== "user-cell" || board.source !== "kanban" || !Array.isArray(board.cards)) throw Error("Invalid board");
+  const github = board.github || {}, byId=new Map(board.cards.map(c=>[c.id,c]));
+  lastRead = date(new Date());
+  root("live").classList.remove("down");
+  root("stamp").textContent = "本机 Kanban · " + board.cards.length + " 张卡" + (board.updated ? " · 最近改卡 " + date(board.updated) : "");
+  root("github-stamp").textContent = (github.updated ? "GitHub 核验 " + date(github.updated) : "GitHub 证据读取中") + " · 页面每 15 秒刷新";
+  root("error").textContent = github.error || "";
+  const nextSignature=JSON.stringify([board.cards,github]);
+  if (signature===nextSignature) return;
+  const open = new Set([...document.querySelectorAll("details[open]")].map(el=>el.dataset.key));
+  const focus = document.activeElement?.closest("details")?.dataset.key;
+  const entries = board.cards.map(c=>entry(c,github,byId));
+  const main = entries.filter(e=>/^UC\d+[a-z]?$/.test(e.card.id));
+  const dec = entries.filter(e=>/^D\d+$/.test(e.card.id));
+  const other = entries.filter(e=>!main.includes(e) && !dec.includes(e));
+  const active=main.filter(e=>e.busy);
+  const blocked=main.filter(e=>e.card.stage==="maybe");
+  const verify=main.filter(e=>archived(e.card) && !e.done);
+  const queue=main.filter(e=>e.card.stage==="todo" && !e.busy && !mergedDev(e.pr));
+  const ready=queue.filter(e=>!e.waiting.length), pending=queue.filter(e=>e.waiting.length);
+  const merged=main.filter(e=>mergedDev(e.pr));
+  root("dev").replaceChildren(commit(github.dev));
+  root("progress").replaceChildren(progress("主线合计",main,true),...phases.map(([lo,hi,label])=>progress(label,main.filter(e=>{
+    const n=parseInt(e.card.id.slice(2),10);return n>=lo && n<=hi;
+  }))));
+  const counts=[[main.length,"主线任务"],[active.length,"在制任务"],[ready.length,ready.length ? "前置卡已满足 · " + ready[0].card.id : "前置卡已满足"],[blocked.length,blocked.length === 1 ? "已搁置 · " + blocked[0].card.id : "已搁置"],
+                [merged.length,"已合入 dev"],[dec.filter(e=>!archived(e.card)).length,"待裁定"]];
+  root("stats").replaceChildren(...counts.map(([n,s])=>{const v=element("div","","stat");v.append(element("b",String(n)),element("span",s));return v;}));
+  cards("active",active,"当前没有在制的实施任务。");
+  cards("next",ready,"目前没有可领取的实施卡。");
+  cards("queue",pending,"待前置的队列为空。");
+  cards("blocked",blocked.concat(verify),"当前没有搁置或待核对合入证据的实施卡。");
+  if (verify.length) root("blocked").prepend(element("p","已归档待核对 dev 合入证据 · " + verify.map(e=>e.card.id).join("、"),"muted"));
+  if (blocked.length) {
+    const reasons = blocked.map(({card})=>{
+      const note=[...card.notes].reverse().find(n=>/阻塞|blocked|暂停/i.test(bodyOf(n)));
+      return element("div",card.id+" · "+(note?bodyOf(note):card.handoff || "原因待登记"),"dec dec-open");
+    });
+    root("blocked").prepend(...reasons);
+  }
+  const columns=["任务","PR","当前提交","本机复核","独立评审","GitHub CI","进度"];
+  function prRow(e) {
+    const {pr,card} = e;
+    return [card.id,link(card.artifact,"#"+e.number),commit(pr?.head),review(card,"本机复核",pr?.head),
+            review(card,"cc-user-cell-review",pr?.head),ci(pr),badge(e.label,e.color)];
+  }
+  table("prs",columns,main.filter(e=>e.number && (!e.pr || e.pr.state==="OPEN")).map(prRow),"当前没有已关联的在途实施 PR。");
+  table("merged",[...columns,"合并提交"],merged.map(e=>[...prRow(e),commit(e.pr.merge)]),"当前没有已合入 dev 的实施 PR。");
+  table("related",["归属","PR","状态","当前提交","CI"],Object.entries(github.related || {}).sort(([a],[b])=>Number(b==147)-Number(a==147)||Number(a)-Number(b)).map(([n,title])=>{
+    const pr=github.prs?.[n];
+    return [title,link(repo+"/pull/"+n,"#"+n),badge(...prState(pr)),commit(pr?.head),ci(pr)];
+  }),"正在核对关联设计。");
+  cards("questions",dec.filter(e=>!archived(e.card)),"当前没有待裁定事项。");
+  const decisions = dec.filter(e=>archived(e.card)).map(e=>cardView(e,"decided"));
+  const plan = byId.get("PLAN");
+  for (const note of plan?.notes || []) {
+    const value=bodyOf(note);
+    if (/^决议\s|计划获复核通过/.test(value)) {const n=element("div","","dec");n.append(linked(value));decisions.push(n);}
+  }
+  root("decided").replaceChildren(...(decisions.length?decisions:[element("p","尚无已登记的决议。","muted")]));
+  cards("tracking",other,"无其他项目任务。");
+  const timeline = board.cards.flatMap(c=>[...c.notes,...(c.events||[])].map(n=>({...n,id:c.id}))).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,50);
+  root("events").replaceChildren(...timeline.map(n=>{const v=element("div","","ev"),t=element("time",date(n.at)),msg=element("span",n.id+" · ");t.dateTime=n.at;msg.append(linked(bodyOf(n)));v.append(t,msg);return v;}));
+  for (const panel of document.querySelectorAll("details[data-key]")) {
+    if (open.has(panel.dataset.key)) panel.open = true;
+    if (panel.dataset.key===focus) panel.querySelector("summary")?.focus({preventScroll:true});
+  }
+  signature = nextSignature;
+}
+async function tick() {
+  try {
+    const response=await fetch("api/status",{cache:"no-store"});
+    if (!response.ok) throw Error(String(response.status));
+    paint(await response.json());
+  } catch {
+    root("live").classList.add("down");
+    root("error").textContent="Kanban 暂不可用。" + (lastRead ? "当前显示 "+ lastRead+" 读取的数据。" : "") + "15 秒后重试。";
+  } finally { setTimeout(tick,15000); }
+}
+tick();
 </script>
 </body>
 </html>
