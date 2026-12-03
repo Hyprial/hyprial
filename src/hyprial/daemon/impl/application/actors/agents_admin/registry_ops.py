@@ -442,6 +442,7 @@ class _AgentRegistryOpsMixin:
                         agent.uri, harness=harness_name,
                         interactive=params.get("runtime") == RUNTIME_INTERACTIVE,
                         cwd=effective_cwd,
+                        prepare_existing_home=True,
                         provider=_optional_string_param(
                             params.get("provider"), "provider"
                         ),

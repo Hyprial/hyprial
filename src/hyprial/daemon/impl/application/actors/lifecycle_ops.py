@@ -739,6 +739,7 @@ class _LifecycleOpsMixin(_HarnessArgsLifecycleMixin, _AgentStartMixin):
             )
         if resume_ref is not None:
             self._require_resumable_session(spec, resume_ref)
+        self._prepare_managed_agent_home(registered_agent)
         self._create_record_before_start(
             spec, fenced=expected_entity_token is not None
         )

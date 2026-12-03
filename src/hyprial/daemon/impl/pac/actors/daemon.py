@@ -184,9 +184,10 @@ class DaemonActorRuntime:
         operation_id: str,
         identity_marker: str,
     ) -> RuntimeObservation:
+        spec = self._launch_spec(actor_name, launch, identity_marker)
+        self.application._prepare_managed_agent_home(self.application.agents.get(actor_name))
         if launch.cwd_policy == "create" and launch.cwd is not None:
             Path(launch.cwd).mkdir(parents=True, exist_ok=True)
-        spec = self._launch_spec(actor_name, launch, identity_marker)
         self.application._run_lifecycle_operation(
             LifecycleOperation.create(
                 operation_id, self.application._lifecycle_spec(spec)

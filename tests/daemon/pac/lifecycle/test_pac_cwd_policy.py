@@ -16,6 +16,8 @@ def test_daemon_runtime_creates_cwd_only_for_explicit_create_policy(
 ) -> None:
     operations: list[object] = []
     application = SimpleNamespace(
+        agents={},
+        _prepare_managed_agent_home=lambda _agent: None,
         _lifecycle_spec=lambda spec: spec,
         _run_lifecycle_operation=operations.append,
     )

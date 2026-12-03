@@ -16,6 +16,10 @@ use.  Presence is the production ``_LocalPresence`` over ``RegisteredRoutes``
 (the raw tokens a node publishes for its registered session routes), so a
 registered local actor is present, as on a real node.
 
+The initial session fixtures have existing managed identities and workspaces.
+They enter through the registry before a scenario attaches its OrgFS source.
+The control goldens exercise new IPC creation after setup.
+
 Harness artifacts, i.e. recorded values that differ from a production home
 and that later slices must not preserve on purpose (``manifest.json`` repeats
 them under ``harnessArtifacts``):
@@ -54,8 +58,6 @@ import pytest
 
 from hyprial.daemon.impl.adapters.lark import LarkSdkGateway
 from hyprial.daemon.impl.application import DaemonApplication, _LocalPresence
-from hyprial.daemon.impl.cells.runtime import CellRuntime
-from hyprial.daemon.impl.composition.cells import CELL_RUNTIME_CLOSE_TIMEOUT_S
 from hyprial.daemon.impl.configuration.identity import normalize_agent_recipient
 from hyprial.daemon.impl.inbox import (
     DeliveryCustodyCoordinator,
@@ -74,7 +76,7 @@ from hyprial.daemon.impl.user_agent import CREATED, PRESENT, run_user_agent_ensu
 from hyprial.daemon.impl.user_agent.local_target import bind_local_user_target
 from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
 from hyprial.identity.impl.agents import addressing
-from hyprial.identity import org_space_name
+from hyprial.identity import AgentConfig, org_space_name
 from hyprial.kernel import canonical_agent_uri
 from hyprial.shell.impl.daemon_wiring import daemon_dependencies
 from tests.support.golden.snapshot import Golden
@@ -536,7 +538,11 @@ def build_golden_daemon(
             root=tmp_path,
         )
         for name in SESSIONS:
-            app.handle("agent.create", {"name": name})
+            workspace = Path(app._agent_session_domains.agent.resolve_workspace_path(name))
+            app.agents.create(
+                name, cwd=str(workspace), config=AgentConfig(str(workspace.parent / "config")).to_json(),
+            )
+            app._agent_session_domains.agent.prepare_workspace(name)
         if user_agent:
             assert run_user_agent_ensure(app) in (CREATED, PRESENT)
             assert bind_local_user_target(app)
@@ -563,28 +569,23 @@ def golden_daemon(
 ) -> Iterator[Callable[..., GoldenDaemon]]:
     """A builder for isolated golden daemons, all closed at teardown."""
 
-    built: list[tuple[GoldenDaemon, CellRuntime | None]] = []
+    built: list[GoldenDaemon] = []
 
     def build(**options: Any) -> GoldenDaemon:
         root = tmp_path / f"daemon-{len(built) + 1}"
         root.mkdir()
         daemon = build_golden_daemon(root, monkeypatch, **options)
-        built.append((daemon, getattr(daemon.app, "_cell_runtime", None)))
+        built.append(daemon)
         return daemon
 
     try:
         yield build
     finally:
         try:
-            for daemon, created_runtime in reversed(built):
-                active_runtime = getattr(daemon.app, "_cell_runtime", None)
+            for daemon in reversed(built):
                 if daemon.workflows is not None:
                     daemon.app._workflow_service = None
                     daemon.workflows.close()
-                try:
-                    close_golden_daemon(daemon.app)
-                finally:
-                    if created_runtime is not None and created_runtime is not active_runtime:
-                        assert created_runtime.close(CELL_RUNTIME_CLOSE_TIMEOUT_S)
+                close_golden_daemon(daemon.app)
         finally:
             release_determinism()

@@ -15,6 +15,7 @@ from hyprial.identity import (
     Agent,
     AgentAlreadyRunning,
     AgentError,
+    AgentHomeError,
     HandoverNotice,
 )
 from hyprial.identity import (
@@ -437,7 +438,6 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
                 self._canonical_harness_uri(spec.name, spec),
                 harness=spec.harness, interactive=False, cwd=spec.cwd,
                 args=spec.args, provider=spec.model_provider, model=spec.model,
-                prepare_existing_home=False,
             )
             self._agent_liveness.bind(
                 self._canonical_harness_uri(spec.name, spec),
@@ -468,7 +468,6 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
             self._ensure_agent(
                 session.actor, harness=_session_harness(session), interactive=True,
                 cwd=session.cwd,
-                prepare_existing_home=False,
                 provider=option_value(session.command, "--provider") or (agent.provider if agent else None),
                 model=option_value(session.command, "--model") or (agent.model if agent else None),
             )
@@ -530,9 +529,15 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
             return None
         return self.agents.local_actor(actor)
 
-    def _prepare_managed_agent_home(self, agent: Agent) -> None:
-        if agent_custody(agent) != CUSTODY_EXTERNAL:
+    def _prepare_managed_agent_home(self, agent: Agent | None) -> None:
+        if agent is None or agent_custody(agent) == CUSTODY_EXTERNAL:
+            return
+        try:
             self._agent_registry.ensure_home(agent.actor, expected_entity_token=agent.entity_token)
+        except AgentHomeError as error:
+            raise DaemonRequestError(AgentError.code, str(error)) from error
+        except AgentError as error:
+            raise DaemonRequestError(error.code, str(error)) from error
 
     def _ensure_agent(
         self,
@@ -545,7 +550,7 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
         provider: str | None = None,
         model: str | None = None,
         session_ref: str | None = None,
-        prepare_existing_home: bool = True,
+        prepare_existing_home: bool = False,
     ) -> Agent | None:
         """Get-or-create this machine's record for ``actor`` (A5).
 
@@ -689,7 +694,7 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
         )
         self._ensure_agent(
             actor, harness=harness, interactive=runtime == RUNTIME_INTERACTIVE,
-            cwd=cwd, args=args,
+            cwd=cwd, args=args, prepare_existing_home=True,
         )
         superseded = self._agent_liveness.displaced_by(
             actor, harness=harness, runtime=runtime
