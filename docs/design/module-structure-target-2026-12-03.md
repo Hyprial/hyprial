@@ -26,6 +26,7 @@
 | D4 | 服务授权是 Cell 的一种能力，归领域 `cells`；端口暴露、转发和连接归边缘 `services`。 |
 | D5 | 三圈结构：`domain`（cells、pac、messaging）、`runtime`（agent、harness、ports）、`edge`（api、adapters、services）。 |
 | D6 | 交互端（CLI、GUI host）放在顶层，只依赖共享底座和 Daemon Request 契约；其余收为 `core`，以后可以把交互端迁出成独立包。 |
+| D7 | 包名用 `core`，包内不再保留 `daemon` 这个词；daemon 只指运行 `core/app` 的进程（原 Q4）。 |
 
 ## 3. 目标结构
 
@@ -203,7 +204,7 @@ GLOSSARY 中对应条目在各自迁移 PR 中同步更新。
 
 | 步骤 | 内容 | 依赖 / 避让 |
 |---|---|---|
-| 0 | 建骨架：`core/`、三圈、`cli/`、`gui/` 的公共面；边界检查器支持新包与 M1–M7 规则（先以基线形式登记现有违规） | 无 |
+| 0 | 建骨架：`core/` 与三圈的公共面（交互端的 `cli/`、`gui/` 到第 8 步再建）；边界检查器支持新包与 M1–M7 规则（先以基线形式登记现有违规） | 无 |
 | 1 | `domain/pac`：`daemon/impl/pac` + `biz/routine` + `biz/workflow`；修掉 `pac → harnesses.model_provider` | 无在途线改动这些目录 |
 | 2 | `core/engine`：`kernel/impl/actor_runtime` 迁出 | 无 |
 | 3 | `domain/messaging`：inbox、delivery、conversations、dispatch、user_delivery | 与 conversation 线确认 |
@@ -216,12 +217,13 @@ GLOSSARY 中对应条目在各自迁移 PR 中同步更新。
 
 ## 9. 待定问题
 
-| # | 问题 | 选项 |
-|---|---|---|
-| Q1 | 交互端目录命名：仓库根已有 `gui/`（TypeScript 网页 UI），`src/hyprial/gui/` 会同名 | `cli/` + `gui/`；`cli/` + `gui_host/`；`shell/{cli,gui}` |
-| Q2 | GUI 会话 host 目前在自己的进程内提供 `request_http`（#2822 单一 Python host）。按 M1，HTTP 入口属于 `core/edge/api`，GUI host 若继续在进程内承载它，就要 import `core` | HTTP 入口回到 daemon 进程，GUI host 只反向代理；或接受 GUI host 依赖 `core/edge/api` 公共面，迁出时一起带走 |
-| Q3 | `biz/service`、各处 `hooks`、`packaging` 的归属 | 迁移到对应步骤时逐项确认 |
-| Q4 | 包内是否保留 `daemon` 这个词 | 本文用 `core`；daemon 只指运行 `core/app` 的进程 |
+以下问题不阻塞本文合入和第 0、1 步，在所列步骤开始前再定。原 Q4（包名）已由 D7 裁定。
+
+| # | 问题 | 选项 | 定于 |
+|---|---|---|---|
+| Q1 | 交互端目录命名：仓库根已有 `gui/`（TypeScript 网页 UI），`src/hyprial/gui/` 会同名 | `cli/` + `gui/`；`cli/` + `gui_host/`；`shell/{cli,gui}` | 第 8 步前（第 0 步的骨架暂不建交互端） |
+| Q2 | GUI 会话 host 目前在自己的进程内提供 `request_http`（#2822 单一 Python host）。按 M1，HTTP 入口属于 `core/edge/api`，GUI host 若继续在进程内承载它，就要 import `core` | HTTP 入口回到 daemon 进程，GUI host 只反向代理；或接受 GUI host 依赖 `core/edge/api` 公共面，迁出时一起带走 | 第 4 步前 |
+| Q3 | `biz/service`、各处 `hooks`、`packaging` 的归属 | 迁移到对应步骤时逐项确认 | 各自的迁移步骤 |
 
 ## 10. 证据状态
 
