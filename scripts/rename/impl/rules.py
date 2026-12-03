@@ -56,6 +56,15 @@ Decision record (owner Allen, 2026-12-03, docs/design/product-rename-mobe-2026-1
   ``HyprialOS.app``, and would have left four test assertions on the old name
   while the tools moved to ``mobe``.  A directory followed by a slash reads the
   same as a Forgejo history reference and is protected as one.
+- A capitalised ``HyprialOS`` that names the organisation is a company
+  identifier (R3), and the product-name rule cannot tell it from the product
+  display name (found 2026-12-03 by the diff against the base branch: the
+  rule rewrote both).  Two test inputs held one.  The release scope of the
+  homepage changelog manifest names the organisation, as does the
+  ``source_url`` of the same record that the Forgejo rules already keep; the
+  adopted organisation document has it in its title.  Both are protected by
+  file and by the exact phrase, so the display names of the product
+  (``productName``, the volume name, the window title) still rename.
 """
 
 from __future__ import annotations
@@ -149,6 +158,14 @@ FILE_PROTECTED: dict[str, tuple[str, re.Pattern[str]]] = {
         re.compile(r"label: 'Hyprial'"),
     ),
     "GLOSSARY.md": ("glossary_company_entry", re.compile(r"(?m)^\| Hyprial \|.*$")),
+    "tests/shell/cli/org/test_cli_org.py": (
+        "organisation_name",
+        re.compile(r"# HyprialOS organization"),
+    ),
+    "tests/tooling/release/homepage/test_public_changelog_sync.py": (
+        "organisation_name",
+        re.compile(r"""\bscope(?:_zh)?["']?: ["']HyprialOS["']"""),
+    ),
 }
 
 RULES: tuple[tuple[str, re.Pattern[str], str], ...] = (

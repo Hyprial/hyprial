@@ -255,6 +255,41 @@ def test_deployed_download_worker_keeps_its_names() -> None:
     )
 
 
+CHANGELOG_SYNC_TEST = "tests/tooling/release/homepage/test_public_changelog_sync.py"
+ORG_CLI_TEST = "tests/shell/cli/org/test_cli_org.py"
+
+
+def test_release_scope_keeps_the_organisation_name_only_as_a_scope_value() -> None:
+    """Decision (2026-12-03): ``HyprialOS`` is the organisation when it is a release scope.
+
+    The homepage changelog manifest takes a free-text scope; the base branch
+    had the organisation there.  Only that value is protected: the same
+    spelling as a product display name in the same file still renames.
+    """
+
+    text = (
+        '    "scope": "HyprialOS",\n    "scope_zh": "HyprialOS",\n'
+        "    'scope: \"HyprialOS\"\\n'\n    'scope_zh: \"HyprialOS\"\\n'\n"
+        '    "productName": "HyprialOS",\n'
+    )
+
+    got, _ = rules.apply_rules(text, relative=CHANGELOG_SYNC_TEST)
+    elsewhere, _ = rules.apply_rules(text, relative="tests/other.py")
+
+    assert got == text.replace('"productName": "HyprialOS"', '"productName": "mobe"')
+    assert elsewhere == text.replace("HyprialOS", "mobe")
+
+
+def test_organisation_document_title_keeps_the_name_only_in_its_own_file() -> None:
+    text = '        """# HyprialOS organization\n\n```yaml\n'
+
+    got, _ = rules.apply_rules(text, relative=ORG_CLI_TEST)
+    elsewhere, _ = rules.apply_rules(text, relative="tests/other.py")
+
+    assert got == text
+    assert elsewhere == '        """# mobe organization\n\n```yaml\n'
+
+
 ISSUER_PROFILE = "src/mobe/daemon/impl/configuration/network_profile.py"
 ISSUER_TEST = "tests/daemon/network/test_network_profile.py"
 BINDING_PROFILE = "src/hyprial/identity/impl/device/binding/profile.py"

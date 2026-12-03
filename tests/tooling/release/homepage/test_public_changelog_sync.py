@@ -45,8 +45,8 @@ MANIFEST = {
     "title_zh": "公网发布与 GUI 集成",
     "summary": "A concise, reviewed description of what users can notice.",
     "summary_zh": "一句经审阅的中文用户可感知变化说明。",
-    "scope": "mobe",
-    "scope_zh": "mobe",
+    "scope": "HyprialOS",
+    "scope_zh": "HyprialOS",
 }
 CHANGELOG = f"# Changelog\n\n## [{VERSION}] - 2026-09-16\n\n### Added\n- x\n"
 EXPECTED_RECORD = (
@@ -60,8 +60,8 @@ EXPECTED_RECORD = (
     'title_zh: "公网发布与 GUI 集成"\n'
     'summary: "A concise, reviewed description of what users can notice."\n'
     'summary_zh: "一句经审阅的中文用户可感知变化说明。"\n'
-    'scope: "mobe"\n'
-    'scope_zh: "mobe"\n'
+    'scope: "HyprialOS"\n'
+    'scope_zh: "HyprialOS"\n'
     'source_url: "https://code.hyprial.com/HyprialOS/harness-bridge/src/tag/v0.4.6/CHANGELOG.md"\n'
     "---\n"
 ).encode()

@@ -264,7 +264,7 @@ def test_org_show_full_prints_the_public_document_and_its_digest(tmp_path: Path)
     home = tmp_path / "home"
     incoming = tmp_path / "incoming.md"
     unsigned = parse_document(
-        """# mobe organization
+        """# HyprialOS organization
 
 ```yaml
 meta:
