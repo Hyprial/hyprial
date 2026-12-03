@@ -95,12 +95,10 @@ def _native_application_source() -> str:
                 methods[name] = inspect.getsource(function)
     if not methods:
         raise RuntimeError("Actual DaemonApplication MRO has no native methods")
-    # These are the three exact production Shell callbacks now injected into
-    # the former startup body. Follow their physical code, never waive a call.
     from hyprial.shell.impl.daemon_wiring.routines import (
-        routine_runtime_factory, routine_template_renderer, routine_text_loader,
+        routine_runtime_factory, routine_text_loader,
     )
-    providers = (routine_runtime_factory, routine_template_renderer, routine_text_loader)
+    providers = (routine_runtime_factory, routine_text_loader)
     bindings = _deep_module_daemon_dependencies()
     constructor = ast.parse(inspect.getsource(DaemonApplication)).body
     assignments = [node for owner in constructor for node in ast.walk(owner)

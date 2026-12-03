@@ -334,6 +334,25 @@ def _scheduled_routine(
     )
 
 
+def add_bound_routine(app: DaemonApplication, name: str, agent: str) -> str:
+    text = _scheduled_routine(name, address(app, agent))
+    return app.handle("routine.add", {"yaml": text, "actor": f"user:{OWNER}"})["name"]
+
+
+def legacy_home_template(agent: Any) -> tuple[str, str]:
+    """The stored name and template used by the last automatic producer."""
+    import hashlib
+
+    from hyprial.biz import render_template
+
+    digest = hashlib.sha256(agent.uri.encode()).hexdigest()[:16]
+    name = f"agent-home-setup-{digest}"
+    text = render_template(
+        "agent-home-setup", owner=agent.uri, escalate_to=f"user:{agent.owner}", name=name,
+    )
+    return name, text
+
+
 def address_of(agent: Any) -> str:
     """The official id-form address an agent record is reached at."""
 

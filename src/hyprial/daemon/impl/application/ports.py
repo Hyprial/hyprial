@@ -272,7 +272,6 @@ class RoutineTextLoader(Protocol):
     def __call__(self, text: str, *, label: str = "routine") -> RoutineSpecPort: ...
 
 
-RoutineTemplateRenderer = Callable[..., str]
 """Renders a routine template by name with keyword substitutions."""
 
 

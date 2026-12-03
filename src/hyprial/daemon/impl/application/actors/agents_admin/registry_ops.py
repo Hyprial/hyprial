@@ -30,6 +30,7 @@ from hyprial.kernel import DaemonRequestError, DurationParseError, ipc_errors, p
 from hyprial.daemon.impl.composition  import (
     DomainCommandError,
 )
+from hyprial.daemon.impl.composition.cells import cell_runtime
 from hyprial.daemon.impl.configuration.identity import (
     normalize_agent_recipient,
 )
@@ -407,11 +408,18 @@ class _AgentRegistryOpsMixin:
                     )
                     or harness_name,
                 )
-                routine_warning = self._finish_resident_agent_creation(agent)
+                runtime = cell_runtime(self)
+                registrar = getattr(self, "_agent_cell_registrar", None)
+                if (
+                    runtime is not None and registrar is not None
+                    and runtime.lookup(agent.cell_id) is None
+                ):
+                    registrar.settle(agent.actor)
                 self._declare_persona_route(agent.uri)
             else:
                 agent = existing
-                routine_warning = None
+                if harness_name is None:
+                    self._prepare_managed_agent_home(agent)
             if existing is None and requested_cwd is None:
                 self._agent_session_domains.agent.prepare_workspace(agent.actor)
             # A harness-bound create refuses a served agent before spawning a
@@ -478,11 +486,6 @@ class _AgentRegistryOpsMixin:
                 **(
                     {"harnessHandover": handover.to_json()}
                     if handover is not None
-                    else {}
-                ),
-                **(
-                    {"routineWarning": routine_warning}
-                    if routine_warning is not None
                     else {}
                 ),
             }

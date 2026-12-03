@@ -5,7 +5,7 @@
   "_adapters is None and no LarkReplyBridgeTransport is built: channel:lark reply bridging is not exercised, and route: sends reach the recording ChatGateway double.",
   "The workflow service (control/workflows-live) runs without the PAC graph authority, PacActorService or RemoteWorkflow, and its cadence runs only at explicit _tick calls; production runs it on its own threads.",
   "The link service thread is suppressed: every link pass is an explicit tick at a recorded point, so link states and inFlight counts are those after the ticks the scenario shows.",
-  "agents and workflows (control/agents.json, control/workflows.json) record a daemon with no routine or workflow service: AGENT_DEFAULT_ROUTINE_UNAVAILABLE and WORKFLOW_UNAVAILABLE are degraded-mode values; control/routines.json and control/workflows-live.json record the live services.",
+  "agents and workflows (control/agents.json, control/workflows.json) record a daemon with no routine or workflow service: agent creation succeeds and workflow requests return WORKFLOW_UNAVAILABLE; control/routines.json and control/workflows-live.json record the live services.",
   "Presence is the production _LocalPresence over the registered session routes; there is no remote node, so node-offline and remote presence branches are not recorded.",
   "retention/interaction-after-drop composes the S6 conversation recorder unstarted over an isolated in-process LocalOrgFs (no cell params, so the 7 d code default applies) and drives it and the inbox sweep at explicit steps; production runs both on their own threads and cadence.",
   "Agents are minted in name form (addressing.ID_FORM_MINTING pinned False by the harness): the goldens were recorded before release/v0.5.5.4 made id-form minting the default (UUID addressing, #2546); release's own suites cover the id-form default.",
@@ -13,8 +13,8 @@
   "request_methods/pac-gc-preview uses a real PacGc, GraphWorkflowService and AgentRegistry, with the PAC GC test Application and Runtime ports instead of production cell observation composition; production projection revision is covered separately."
  ],
  "snapshots": {
-  "control/agents.json": "5db9eda96cc934e9a161be2ec0c2a3e18b70386f9e07d9c133361b162989273a",
-  "control/routines.json": "dc5d3cce407bb4408938e5035a09956f7fb27bddc36a522a3842b64a3801d1dc",
+  "control/agents.json": "eb7c0fe72bbd937ba3ba178edc296f6043e606689789d77a026d49fccd523b6c",
+  "control/routines.json": "d32b98faa536297393969a54dd36d2253a5ab9b1cfecaac8edd51cd4640735bc",
   "control/sessions.json": "72da0bfff078a9ef08d1af99cda22ee4beb3b2c384d66ac9a43353a4c767a2e7",
   "control/workflows-live.json": "5c7a60304479252b06728017ef81cc5395f3ba9844997bc458a75557b1c84c69",
   "control/workflows.json": "387ff365e1b21b5b19707b958cca34e9809f70cbdce4822194081f86a644964c",

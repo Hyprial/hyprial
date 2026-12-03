@@ -424,10 +424,6 @@
       "revision": 6
      }
     },
-    "routineWarning": {
-     "code": "AGENT_DEFAULT_ROUTINE_UNAVAILABLE",
-     "message": "agent was created without a routine because the routine service is unavailable; repair the service, then bind one with `hyprial routine add`"
-    },
     "providerDefault": null
    }
   },

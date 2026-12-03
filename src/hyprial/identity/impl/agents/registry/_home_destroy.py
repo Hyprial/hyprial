@@ -301,7 +301,7 @@ class _RegistryHomeDestroyMixin:
                     "DELETE FROM lifecycle_resources WHERE resource_key=?",
                     (reservation.claim_key,),
                 )
-    def ensure_home(self, actor: str) -> HomeReceipt:
+    def ensure_home(self, actor: str, *, expected_entity_token: str | None = None) -> HomeReceipt:
         """Provision or validate the current entity's home in two phases.
 
         A ready home also carries its empty per-agent secret store, so the
@@ -314,6 +314,8 @@ class _RegistryHomeDestroyMixin:
         """
 
         agent = self.require(actor)
+        if expected_entity_token is not None and agent.entity_token != expected_entity_token:
+            raise AgentEntityConflict(f"agent {actor!r} changed before home preparation")
         if self._home is None:
             raise AgentHomeError("not-configured", agent.actor, "provision")
         with self._lock:
@@ -329,6 +331,8 @@ class _RegistryHomeDestroyMixin:
                     "invalid-registry-receipt", agent.actor, "ensure"
                 ) from error
             if bool(row["active"]) and receipt.status == "ready":
+                if receipt.actor != agent.actor or receipt.entity_token != agent.entity_token:
+                    raise AgentHomeError("receipt-mismatch", agent.actor, "ensure")
                 self._home.validate(receipt)
                 self._home.ensure_secret_store(receipt)
                 return receipt

@@ -306,7 +306,7 @@
   {
    "step": 19,
    "method": "agent.create",
-   "label": "default-routine",
+   "label": "zero-routines",
    "origin": "ipc",
    "params": {
     "name": "delta"
@@ -408,25 +408,6 @@
       "inFlight": [],
       "lastDispatchAtMs": null,
       "lastOutcome": null
-     },
-     {
-      "name": "agent-home-setup-efb52d30c9470f92",
-      "owner": "user:op",
-      "enabled": true,
-      "nextDueMs": 1800000900000,
-      "sourceErrorStreak": 0,
-      "outcomes": [],
-      "registrationId": "<uuid4#4>",
-      "mode": "scheduled",
-      "role": "dispatch",
-      "actor": "agent:op:node-1:delta",
-      "actorOwnership": "borrowed",
-      "launch": null,
-      "overlap": "skip",
-      "missedPeriods": "skip",
-      "inFlight": [],
-      "lastDispatchAtMs": null,
-      "lastOutcome": null
      }
     ]
    }
@@ -434,7 +415,7 @@
   {
    "step": 21,
    "method": "agent.create",
-   "label": "reuse-routine-bound",
+   "label": "reuse-unbound",
    "origin": "ipc",
    "params": {
     "name": "delta",
@@ -547,25 +528,6 @@
       "mode": "scheduled",
       "role": "review",
       "actor": "agent:op:node-1:alpha",
-      "actorOwnership": "borrowed",
-      "launch": null,
-      "overlap": "skip",
-      "missedPeriods": "skip",
-      "inFlight": [],
-      "lastDispatchAtMs": null,
-      "lastOutcome": null
-     },
-     {
-      "name": "agent-home-setup-efb52d30c9470f92",
-      "owner": "user:op",
-      "enabled": true,
-      "nextDueMs": 1800000900000,
-      "sourceErrorStreak": 0,
-      "outcomes": [],
-      "registrationId": "<uuid4#4>",
-      "mode": "scheduled",
-      "role": "dispatch",
-      "actor": "agent:op:node-1:delta",
       "actorOwnership": "borrowed",
       "launch": null,
       "overlap": "skip",

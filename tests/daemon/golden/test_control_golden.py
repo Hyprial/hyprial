@@ -3,11 +3,10 @@
 These are the control-plane methods phase A touches outside ``message.*``:
 S3 registers agents as cells next to session registration.
 
-``agents`` and ``workflows`` record the degraded daemon (no routine or
-workflow service: ``AGENT_DEFAULT_ROUTINE_UNAVAILABLE`` and
-``WORKFLOW_UNAVAILABLE``).  ``routines`` ends with ``agent.create`` against
-the live routine service, which binds the default ``agent-home-setup``
-routine, and ``workflows-live`` runs a real
+``agents`` and ``workflows`` record the daemon without routine or workflow
+services. Agent creation succeeds, and workflow requests report
+``WORKFLOW_UNAVAILABLE``. ``routines`` ends with a resident agent created
+beside the explicitly configured routines. ``workflows-live`` runs a real
 ``GraphWorkflowService``: start, list, status, node.inspect, complete, fail,
 cancel and the PAC worker's ``message.reply`` to a ``workflow-<uuid>``
 dispatch, whose outbox row carries ``reply:workflow-<uuid>``.
@@ -160,10 +159,10 @@ def scenario_routines(daemon: GoldenDaemon) -> Golden:
                 label="second-binding")
     golden.call("routine.remove", {"name": "golden-duty", "actor": OWNER_USER})
     golden.call("routine.list", {"actor": OWNER_USER}, label="after-remove")
-    golden.call("agent.create", {"name": "delta"}, label="default-routine")
+    golden.call("agent.create", {"name": "delta"}, label="zero-routines")
     golden.call("routine.list", {"actor": OWNER_USER}, label="after-agent-create")
     golden.call("agent.create", {"name": "delta", "existing": "reuse"},
-                label="reuse-routine-bound")
+                label="reuse-unbound")
     golden.call("agent.create", {"name": "delta"}, label="duplicate")
     golden.call("routine.list", {"actor": OWNER_USER}, label="after-reuse")
     return golden

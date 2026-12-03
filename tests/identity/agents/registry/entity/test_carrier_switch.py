@@ -789,7 +789,8 @@ def test_the_seam_answers_honestly_before_a_daemon_installs_a_registry() -> None
 # --------------------------------------------------------------------------
 
 
-def test_bindings_are_reseeded_so_a_restart_still_refuses(tmp_path: Path) -> None:
+@pytest.mark.parametrize("damaged_home", [False, True])
+def test_bindings_are_reseeded_so_a_restart_still_refuses(tmp_path: Path, damaged_home: bool) -> None:
     """Bindings are per daemon generation; without reseeding the guard reopens.
 
     A restarted daemon that has forgotten `foo` is on pi would accept an
@@ -799,6 +800,9 @@ def test_bindings_are_reseeded_so_a_restart_still_refuses(tmp_path: Path) -> Non
 
     first = application(tmp_path)
     start_headless(first, "pi", "foo")
+    if damaged_home:
+        receipt = first._agent_registry.home_receipt("foo")
+        (Path(receipt.path) / "state" / "home-receipt.json").rename(tmp_path / "saved-receipt")
 
     second = application(tmp_path)
     second._harnesses.running[("pi", "foo")] = True  # type: ignore[union-attr]
