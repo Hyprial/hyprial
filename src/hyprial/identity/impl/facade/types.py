@@ -292,6 +292,9 @@ if TYPE_CHECKING:
     from hyprial.identity.impl.agents.runtime.secrets import create_user_provider as create_user_provider
     from hyprial.identity.impl.agents.runtime.secrets import delete_user_provider as delete_user_provider
     from hyprial.identity.impl.agents.runtime.secrets import read_user_provider_value as read_user_provider_value
+    from hyprial.identity.impl.agents.runtime.secrets import (
+        update_user_provider_field_if_digest as update_user_provider_field_if_digest,
+    )
     from hyprial.identity.impl.agents.secret_store import secret_fingerprint as secret_fingerprint
     from hyprial.identity.impl.agents.actor.ports import (
         SetRestoreDispositionCommand as SetRestoreDispositionCommand, SettleAgentDestroyCommand as SettleAgentDestroyCommand,
@@ -435,6 +438,7 @@ __all__ = [
     'protected_directory_author_allowed', 'protected_directory_doc_id', 'protected_directory_node_id', 'read_device_record', 'read_user_provider_value', 'read_home_binding', 'read_identity_admission', 'read_identity_credential',
     'read_identity_snapshot', 'read_login_generation', 'read_onboarding_identity', 'read_onboarding_subject', 'read_machine_binding', 'read_settings_identity', 'read_settings_identity_metadata', 'read_settings_username', 'read_worker_proxy', 'remove_logout_artifacts', 'remove_native_credentials',
     'reserve_identity_generation', 'resolve_agent_runtime_context', 'capture_native_auth_launch', 'resolve_agent_secrets', 'resolve_agent_tool_profile', 'resolve_local_actor', 'resolve_node_owner', 'resolve_node_user_id', 'role_grants_from_document', 'runtime_capabilities',
+    'update_user_provider_field_if_digest',
     'secret_environment_name_is_allowed', 'secret_fingerprint', 'settings_path', 'shared_credential_status', 'snapshot_home_payload', 'validate_oidc_join', 'validate_shared_credential_binding',
     'validate_shared_credential_environment', 'verify_native_projection', 'visible_targets', 'whitelist_replacement_environment', 'worker_session_binding', 'write_device_record',
     'write_identity_credential', 'write_machine_binding', 'write_settings_identity', 'write_settings_owner', 'write_worker_proxy_field',

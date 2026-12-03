@@ -3,8 +3,8 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .impl.agents.runtime.secrets import update_user_provider_field_if_digest as update_user_provider_field_if_digest
     from .impl.facade.types import ModelConnection as ModelConnection
+    from .impl.facade.types import update_user_provider_field_if_digest as update_user_provider_field_if_digest
     from hyprial.identity.impl.provider_auth.helper import DeviceLoginRunner as DeviceLoginRunner
     from hyprial.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority as ProviderAuthAuthority
     from hyprial.identity.impl.agents.actor.ports import AgentHarnessArgsUpdated as AgentHarnessArgsUpdated
