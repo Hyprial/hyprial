@@ -63,15 +63,15 @@
 
 开工时用 `kanban claim` 领卡，获得实现 PR 后用 `kanban edit --artifact` 登记链接。用 `kanban check` 更新验收清单，用 `kanban note` 记固定 base/head/tree、实际文件数、测试、独立审核和 CI 的结论、链接与未测范围。等待上游时在卡内说明原因，确需暂停用 `park`，恢复用 `unpark`。实现或等价替代进入 dev 后登记合并 SHA、勾完验收并用 `archive` 归档。开发负责人将关键决策、合入证据及最终汇总回填 #147。每个子 PR 反链 #147。
 
-在实施卡用 `--artifact` 关联 GitHub PR。记录评审注记时写 `本机复核 PASS <完整 head SHA> <证据>` 或 `cc-user-cell-review PASS <完整 head SHA> <证据>`，结论也可以是 FAIL 或 BLOCKED。网页按当前 40 位 head 匹配，换提交后显示待重审。每次 CI 采集标记时间；跳过、失败和缺失检查分别展示。
+在实施卡用 `--artifact` 关联 GitHub PR。记录评审注记时写 `本机复核 PASS <完整 head SHA> <证据>` 或 `cc-user-cell-review PASS <完整 head SHA> <证据>`，结论也可以是 FAIL 或 BLOCKED。网页按当前 40 位 head 匹配，换提交后显示待重审。云上检查完成后登记 `CI PASS <完整 head SHA> <运行链接>` 和「待合并」交接。每次 CI 采集标记时间；跳过、失败和缺失检查分别展示。
 
 | 实施交接 | 固定提交与证据 | 状态 |
 |---|---|---|
 | [UC01 · #156](https://github.com/Hyprial/mobe/pull/156) | `70f985c5`，[独审 PASS](https://github.com/Hyprial/mobe/pull/156#issuecomment-7385493968)，[CI 第二次 gate](https://github.com/Hyprial/mobe/actions/runs/47153469132/attempts/2) | 当前提交 12/12 通过，待合并。 |
 | [UC02 · #157](https://github.com/Hyprial/mobe/pull/157) | `05af6614`，[独审 PASS](https://github.com/Hyprial/mobe/pull/157#issuecomment-7387082197)，[CI](https://github.com/Hyprial/mobe/actions/runs/47164761964)，[macOS 对照复测](https://github.com/Hyprial/mobe/pull/157#issuecomment-7387070575) | 已转正式，当前提交 12/12 通过，待合并。 |
-| [UC03a · #160](https://github.com/Hyprial/mobe/pull/160) | `3ce2f4f0`，独立基线 `dev@2b9cbf47`，4 文件，58 项本地测试通过。[17 组数据及端口约定](https://github.com/Hyprial/mobe/blob/3ce2f4f06ad74c471588daa1a0b3ca5d5f5536ce/docs/design/user-cell/storage-and-codec-vectors.md) | 固定提交已送独审。 |
+| [UC03a · #160](https://github.com/Hyprial/mobe/pull/160) | `3ce2f4f0`，独立基线 `dev@2b9cbf47`，4 文件，58 项本地测试通过。[17 组数据及端口约定](https://github.com/Hyprial/mobe/blob/3ce2f4f06ad74c471588daa1a0b3ca5d5f5536ce/docs/design/user-cell/storage-and-codec-vectors.md) | [独审 PASS](https://github.com/Hyprial/mobe/pull/160#issuecomment-7387323719)，[CI 12/12 通过](https://github.com/Hyprial/mobe/actions/runs/47167565745)，待合并。 |
 
-合入顺序为 #156 → #157 → #160 → UC03 产品片。UC03a 拆自原计划允许先行的准备工作，D1 及步骤 5 的上游条件仍约束 UC03。实际合入后补记 merge SHA。
+合入顺序为 #156 → #157 → #160 → UC03 产品片。UC03a 拆自原计划允许先行的准备工作。对 `dev@2b9cbf47` 再核对，原生登录、旧模型配置方法和原生凭据启动路径仍在。D1 及步骤 5 的两项实现证据待齐。[三张卡的交接记录](https://github.com/Hyprial/mobe/pull/147#issuecomment-7387749440)。实际合入后补记 merge SHA。
 
 ## 开发、评审与最后合并
 
