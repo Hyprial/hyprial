@@ -14,6 +14,13 @@
 #      Therefore <native_root>/projects uses manysys.link_directory /
 #      manysys.is_directory_link / manysys.unlink_directory_link (POSIX directory
 #      symlink, Windows unprivileged NTFS junction).
+#
+# Decision record (A8, 2026-12-03; owner approved)
+# - The Daemon Request contract names no concrete harness.  A missing Claude
+#   credential is refused with the neutral HARNESS_CREDENTIAL_MISSING instead
+#   of the adapter-local CLAUDE_CREDENTIAL_MISSING; `data.harness` (attached by
+#   the agent.start orchestration) says it was Claude.  The message and the
+#   permanent-start-failure classification are unchanged.
 """Claude-specific consumption of the shared agent-home P2 runtime context."""
 
 from __future__ import annotations
@@ -28,6 +35,7 @@ from pathlib import Path, PurePosixPath
 from hyprial.kernel import (
     PrivateAccessUnsupported,
     harden_private_path,
+    ipc_errors,
     manysys,
     private_metadata_violation,
 )
@@ -58,7 +66,6 @@ _EXPLICIT_AUTH_NAMES = (
     "ANTHROPIC_AUTH_TOKEN",
     _OAUTH_AUTH_NAME,
 )
-CLAUDE_CREDENTIAL_MISSING = "CLAUDE_CREDENTIAL_MISSING"
 
 
 class ClaudeRuntimeError(ValueError):
@@ -290,7 +297,7 @@ def _missing_claude_credential(credentials: Path) -> ClaudeRuntimeError:
         "Claude credential is missing: use agent provider login claude --actor <agent> "
         f"to install native credentials at {credentials}, or grant exactly one of "
         f"{methods} to the agent",
-        code=CLAUDE_CREDENTIAL_MISSING,
+        code=ipc_errors.HARNESS_CREDENTIAL_MISSING,
         permanent_start_failure=True,
     )
 

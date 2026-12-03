@@ -35,6 +35,15 @@ Pi approve is an explicit directory-bound launch approval, retained with cwd
 in desired state for automatic restoration, not a one-shot permission. False
 refuses before mutation even with stored --approve; omission preserves legacy
 callers. The existing argument merge and Pi project guard remain authoritative.
+
+2026-12-03 A8: a harness-related start failure reaches the caller as a
+neutral code plus ``data.harness``, and ``agent.start`` is the only method
+that declares these codes.  The lifecycle result carries a bare code, so
+this orchestration is the one place that knows both the code and the
+requested harness; both exits (the explicit Pi approval refusal and a
+refusal from ``_ipc_lifecycle_start``) go through ``_with_harness``.
+``lifecycle.start`` itself attaches nothing: it is shared with other
+callers and declares neither code.
 """
 
 from __future__ import annotations
@@ -57,6 +66,19 @@ from hyprial.daemon.impl.ipc.params import (
 )
 from hyprial.identity import RUNTIME_HEADLESS
 from hyprial.kernel import DECLARED_HARNESSES, DaemonRequestError, HarnessLaunchSpec, ipc_errors
+
+
+_HARNESS_FAILURE_CODES = frozenset({
+    ipc_errors.HARNESS_CREDENTIAL_MISSING, ipc_errors.HARNESS_LAUNCH_UNTRUSTED,
+})
+
+
+def _with_harness(error: DaemonRequestError, harness: str) -> DaemonRequestError:
+    """Add the requested harness to neutral start failures when absent."""
+    data = error.data if isinstance(error.data, dict) else {}
+    if error.code not in _HARNESS_FAILURE_CODES or "harness" in data:
+        return error
+    return DaemonRequestError(error.code, str(error), {**data, "harness": harness})
 
 
 class _AgentStartMixin:
@@ -114,8 +136,12 @@ class _AgentStartMixin:
                     ipc_errors.INVALID_ARGUMENT, "approve is a Pi-only boolean"
                 )
             if params["approve"] is False:
-                raise DaemonRequestError(
-                    "PI_P2_LAUNCH_UNTRUSTED", "Pi working directory was not approved"
+                raise _with_harness(
+                    DaemonRequestError(
+                        ipc_errors.HARNESS_LAUNCH_UNTRUSTED,
+                        "Pi working directory was not approved",
+                    ),
+                    harness,
                 )
             if requested_cwd is None or not requested_cwd.strip():
                 raise DaemonRequestError(
@@ -224,7 +250,13 @@ class _AgentStartMixin:
                           modelProvider=selected.model_provider)
         if requested_member is not None:
             launch["member"] = requested_member
-        started = self._ipc_lifecycle_start("lifecycle.start", launch)
+        try:
+            started = self._ipc_lifecycle_start("lifecycle.start", launch)
+        except DaemonRequestError as error:
+            updated = _with_harness(error, harness)
+            if updated is error:
+                raise
+            raise updated from error
         running = isinstance(started, dict) and started.get("readiness") != "unconfirmed"
         warnings = [
             warning
