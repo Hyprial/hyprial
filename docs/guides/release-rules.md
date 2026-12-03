@@ -73,7 +73,8 @@ PR edited 产生的轻量绿也不是完整候选证据，不用自报 PASS 字�
 
 公网 PyPI 项目 `mobe` 通过 OpenID Connect 信任 `Hyprial/mobe` 仓库的
 `.github/workflows/pypi-publish.yml`，不保存任何 API token。该工作流只能在 `dev` 上手动触发，
-`dry_run` 默认开启，只构建和检查，不上传。目前唯一的发布目标是
+`dry_run` 默认开启，只构建和检查，不上传。上传 job 运行在 GitHub environment `pypi` 中，
+须经负责人审批；PyPI 端的 publisher 只信任该 environment（负责人 2026-12-03）。目前唯一的发布目标是
 `packaging/pypi-placeholder` 中的占位包 `mobe 0.0.0`：它不含产品代码，`mobe` 命令只提示安装方式
 并以状态码 1 退出（负责人 2026-12-03）。正式产品 wheel 在 hyprial → mobe 改名合入、GitHub 上的
 分平台构建补齐后，再作为新的发布目标加入该工作流。PyPI 上的版本不可覆盖，已上传的版本号不能复用。

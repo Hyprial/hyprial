@@ -319,3 +319,31 @@ def test_a_s3_the_step_fails_closed_without_a_live_pull_request(tmp_path, case_i
     proc, _temp = run_check_step(tmp_path, stdout, exit_code)
     assert proc.returncode != 0, case_id
     assert not (tmp_path / "uv.args").exists(), case_id
+
+
+@pytest.mark.parametrize("environment", ["pypi", {"name": "pypi", "url": "https://pypi.org/project/mobe/"}])
+def test_the_pypi_publish_job_may_mint_an_oidc_token_inside_the_pypi_environment(environment):
+    job = {"environment": environment, "permissions": {"contents": "read", "id-token": "write"}}
+    document = {"jobs": {"publish": job}}
+    assert scope.job_permission_offenders(document, "pypi-publish.yml") == []
+
+
+@pytest.mark.parametrize(
+    ("name", "job_name", "environment"),
+    [
+        ("pypi-publish.yml", "publish", None),
+        ("pypi-publish.yml", "publish", "staging"),
+        ("pypi-publish.yml", "build", "pypi"),
+        ("gate.yml", "publish", "pypi"),
+    ],
+)
+def test_an_oidc_token_outside_the_pypi_publish_job_and_environment_is_reported(name, job_name, environment):
+    job = {"permissions": {"contents": "read", "id-token": "write"}}
+    if environment is not None:
+        job["environment"] = environment
+    assert scope.job_permission_offenders({"jobs": {job_name: job}}, name)
+
+
+def test_the_pypi_publish_job_gets_no_other_write_scope():
+    job = {"environment": "pypi", "permissions": {"contents": "write", "id-token": "write"}}
+    assert scope.job_permission_offenders({"jobs": {"publish": job}}, "pypi-publish.yml")
