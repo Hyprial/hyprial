@@ -323,9 +323,15 @@ class GroupState:
     created_at_ms: int | None = None
     members: tuple[GroupMember, ...] = ()
 
-    def member(self, member_id: str) -> GroupMember | None:
+    def member(self, member_id: str, *, pending: bool = False) -> GroupMember | None:
+        """On a partial read, only the owner who created the group has confirmed membership."""
+
         for member in self.members:
             if member.member_id == member_id:
+                if pending and (
+                    member_id != self.created_by or member.kind != MEMBER_USER or not member.manager
+                ):
+                    return None
                 return member
         return None
 

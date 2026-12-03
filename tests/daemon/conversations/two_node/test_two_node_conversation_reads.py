@@ -20,31 +20,42 @@ Decision notes (slice GC0):
 - ``conversations.list`` finds cells written by another node only through
   the periodic sweep (``SWEEP_S``) or after a history read of that cell;
   the test drives the read model's clock instead of waiting for the sweep.
+- A join supplies the directory before the body is guaranteed local.
+  The list discovery probe holds a later segment while reading the first
+  one. The other probes wait for the initial body so they can isolate the
+  sweep, live update and catch-up paths.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
 from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
+from hyprial.daemon.impl.conversations import SegmentStore
 from hyprial.daemon.impl.conversations.document import SWEEP_S
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.daemon.impl.delivery.ports import SOURCE_INBOX
 from hyprial.daemon.impl.conversations.keys import direct_key
+from hyprial.daemon.impl.delivery.ports import SOURCE_INBOX
+from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
 from tests.daemon.conversations.document.document_support import caller, cell_of, ids
 from tests.daemon.conversations.two_node.support import (
     NODE_A,
+    OWNER,
     announce_until_held,
     close,
+    content_arrived,
     entry,
     eventually,
     record,
     start_pair,
     updates_dropped,
 )
+from tests.daemon.conversations.two_node.test_first_read_completeness import Gate
 from tests.support.golden.app import ALPHA, BETA, golden_daemon as golden_daemon
 
 LEGACY = "conv-two-node"
@@ -63,10 +74,9 @@ def _lines(cell: str, message_id: str, at_ms: int) -> list[Any]:
     assert thread is not None
     sent = entry(cell, message_id, at_ms, sender=ALPHA, recipient=BETA,
                  conversation_id=LEGACY, thread_id=thread)
-    received = sent.__class__(**{
-        **{name: getattr(sent, name) for name in sent.__dataclass_fields__},
-        "key": f"{SOURCE_INBOX}:{at_ms}:{message_id}", "source": SOURCE_INBOX,
-    })
+    body = json.dumps({"message": f"body {message_id}"}).encode()
+    sent = replace(sent, body=body, payload_sha256=hashlib.sha256(body).hexdigest())
+    received = replace(sent, key=f"{SOURCE_INBOX}:{at_ms}:{message_id}", source=SOURCE_INBOX)
     return [sent, received]
 
 
@@ -106,15 +116,18 @@ def test_second_node_reads_first_nodes_conversation_only_after_an_explicit_join(
         assert before["recordAvailable"] is True
         assert ids(before) == []
         assert cell not in _listed(reader)
-
-        b.fs.join(home)
-
-        assert cell not in _listed(reader)
         documents = reader._conversation_documents
         swept_at = documents._swept_at
+        assert swept_at is not None
+        documents._clock = lambda: swept_at
+
+        b.fs.join(home)
+        content_arrived(b, home)
+
+        assert cell not in _listed(reader)
         documents._clock = lambda: swept_at + SWEEP_S
         assert cell in _listed(reader)
-        assert ids(_history(reader, cell)) == ["m1"]
+        _expect_complete_history(reader, cell, ["m1"])
     finally:
         close(b, a)
 
@@ -129,11 +142,12 @@ def test_second_node_reads_a_later_first_node_write_once_it_holds_the_home(
         home = record(a, cell, _lines(cell, "m1", 1))
         announce_until_held(a, home, b)
         b.fs.join(home)
-        assert ids(_history(reader, cell)) == ["m1"]
+        content_arrived(b, home)
+        _expect_complete_history(reader, cell, ["m1"])
 
         record(a, cell, _lines(cell, "m2", 2), seq=0)
 
-        eventually(lambda: _expect_ids(reader, cell, ["m1", "m2"]))
+        eventually(lambda: _expect_complete_history(reader, cell, ["m1", "m2"]))
     finally:
         close(b, a)
 
@@ -143,16 +157,36 @@ def test_a_history_read_on_the_second_node_puts_the_cell_into_its_list(
 ) -> None:
     _bus, a, b = start_pair(tmp_path)
     try:
-        reader = _reader_daemon(golden_daemon, monkeypatch, b.fs)
+        gate = Gate(b.fs)
+        reader = _reader_daemon(golden_daemon, monkeypatch, gate)
         cell = cell_of(ALPHA, BETA, LEGACY)
-        home = record(a, cell, _lines(cell, "m1", 1))
+        home = record(a, cell, _lines(cell, "seed", 1))
+        store = SegmentStore(fs=lambda: a.fs, space_for=lambda _owner: home, writer=a.node_id)
+        store.append(OWNER, cell, _lines(cell, "m1", 2), 1)
         announce_until_held(a, home, b)
         assert cell not in _listed(reader)
-        b.fs.join(home)
-        assert cell not in _listed(reader)
+        documents = reader._conversation_documents
+        swept_at = documents._swept_at
+        assert swept_at is not None
+        documents._clock = lambda: swept_at
 
-        assert ids(_history(reader, cell)) == ["m1"]
+        b.fs.join(home)
+        content_arrived(b, home)
+        held = gate.hold(store.segment_path(cell, 1))
+        assert cell not in _listed(reader)
+        assert gate.refused == []
+
+        first = _history(reader, cell)
+        assert gate.refused == [held]
+        assert first["recordAvailable"] is True
+        assert first["legacyConversationId"] == LEGACY
+        assert first["pageCompleteness"] == "syncing"
+        assert ids(first) == ["seed"]
+        assert [item["message"] for item in first["entries"]] == ["body seed"]
         assert cell in _listed(reader)
+
+        gate.release(held)
+        _expect_complete_history(reader, cell, ["seed", "m1"])
     finally:
         close(b, a)
 
@@ -167,19 +201,24 @@ def test_second_node_history_misses_a_lost_live_update_until_the_online_edge(
         home = record(a, cell, _lines(cell, "m1", 1))
         announce_until_held(a, home, b)
         b.fs.join(home)
-        assert ids(_history(reader, cell)) == ["m1"]
+        content_arrived(b, home)
+        _expect_complete_history(reader, cell, ["m1"])
 
         bus.drop_updates = True
         record(a, cell, _lines(cell, "m2", 2), seq=0)
         eventually(lambda: updates_dropped(bus, 1))
         bus.drop_updates = False
-        assert ids(_history(reader, cell)) == ["m1"]
+        _expect_complete_history(reader, cell, ["m1"])
 
         b.presence.emit_online(NODE_A)
-        eventually(lambda: _expect_ids(reader, cell, ["m1", "m2"]))
+        eventually(lambda: _expect_complete_history(reader, cell, ["m1", "m2"]))
     finally:
         close(b, a)
 
 
-def _expect_ids(app: Any, cell: str, expected: list[str]) -> None:
-    assert ids(_history(app, cell)) == expected
+def _expect_complete_history(app: Any, cell: str, expected: list[str]) -> None:
+    page = _history(app, cell)
+    assert page["recordAvailable"] is True
+    assert page["pageCompleteness"] == "complete"
+    assert ids(page) == expected
+    assert [item["message"] for item in page["entries"]] == [f"body {item}" for item in expected]

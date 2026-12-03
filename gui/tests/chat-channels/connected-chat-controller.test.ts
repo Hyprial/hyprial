@@ -101,7 +101,7 @@ it('coalesces refresh reads and rejects a late read after selecting another targ
 
 it('selects the newest discovered conversation and can read subsequent history pages', async () => {
   const history = vi.fn(async (_id: string, cursor?: string) => cursor
-    ? { entries: [{ ...ENTRY, messageId: 'second', message: 'older or later page' }], nextCursor: null }
+    ? { entries: [{ ...ENTRY, messageId: 'second', createdAtMs: 500, message: 'older page' }], nextCursor: null }
     : { entries: [ENTRY], nextCursor: 'page-2' });
   const controller = new ConnectedChatController({
     targets: async () => [row(TARGET)],

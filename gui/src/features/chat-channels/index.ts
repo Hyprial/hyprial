@@ -55,6 +55,7 @@ export { GroupCreateDialog, type GroupCreateDialogProps } from './impl/group/Gro
 export { GroupMembersPanel, type GroupMembersPanelProps } from './impl/group/GroupMembersPanel';
 export { GroupMentionPicker, type GroupMentionPickerProps } from './impl/group/GroupMentionPicker';
 export { MessageSessionsSection } from './impl/MessageSessionsSection';
+export { historyNotice } from './impl/history-progress';
 export {
   type SendDirectoryTarget,
   sendSessionsFromMessages,
