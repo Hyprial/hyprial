@@ -81,6 +81,7 @@ Frontend work: [frontend components](guides/frontend-components.md),
   (adapter/connector · harness network · Zenoh). Later records refine it.
 - [Architecture boundaries and dependency rules](design/architecture-boundaries-2026-12-03.md) — concise conceptual architecture, Deep Module boundaries, Agent Runtime → Provider Port direction, and CI-checkable dependency rules.
 - [Target module structure and migration](design/module-structure-target-2026-12-03.md) — Cell-centred `core` with domain / runtime / edge rings, clients at the top level, concept-to-code map and migration order.
+- [Org Cell, shared space and replicated storage](design/org-cell-2026-12-03.md) — roster and document authority, Storage Port semantics, and migration order.
 - [PAC workflow](design/design-pac-workflow.md) ·
   [PAC v2 graph/flag reactor](design/design-pac-graph-flag-reactor.md) ·
   [PAC expand](design/pac-expand/design-pac-expand.md)
