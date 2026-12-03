@@ -465,16 +465,6 @@ def test_host_machine_identifier_across_linux_darwin_windows_and_fallback(
     }
     assert real_value
 
-    monkeypatch.setattr(platform, "system", lambda: "Darwin")
-    monkeypatch.setattr(
-        account_module.subprocess,
-        "run",
-        lambda *_a, **_k: subprocess.CompletedProcess(
-            ["ioreg"], 0, '  "IOPlatformUUID" = "UUID-MAC-1"\n', ""
-        ),
-    )
-    assert host_machine_identifier() == ("darwin-platform-uuid", "UUID-MAC-1")
-
     class _FakeRegKey:
         def __enter__(self) -> _FakeRegKey:
             return self
@@ -495,3 +485,31 @@ def test_host_machine_identifier_across_linux_darwin_windows_and_fallback(
     fb_source, fb_value = host_machine_identifier()
     assert fb_source == "fallback-host-node"
     assert "\0" in fb_value
+
+
+def test_darwin_machine_identifier_uses_system_ioreg_with_limited_path(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def run(argv, *, capture_output, check, timeout, text):
+        if argv[0] != "/usr/sbin/ioreg":
+            raise FileNotFoundError(argv[0])
+        assert argv[1:] == ["-rd1", "-c", "IOPlatformExpertDevice"]
+        assert capture_output and text and not check and timeout == 3
+        return subprocess.CompletedProcess(argv, 0, '  "IOPlatformUUID" = "UUID-MAC-1"\n', "")
+
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    monkeypatch.setattr(platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(account_module.subprocess, "run", run)
+    assert host_machine_identifier() == ("darwin-platform-uuid", "UUID-MAC-1")
+
+
+@pytest.mark.parametrize("failure", [FileNotFoundError(), subprocess.TimeoutExpired("ioreg", 3)])
+def test_darwin_machine_identifier_falls_back_when_ioreg_fails(
+    monkeypatch: pytest.MonkeyPatch, failure: Exception,
+) -> None:
+    def run(*_args, **_kwargs):
+        raise failure
+
+    monkeypatch.setattr(platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(account_module.subprocess, "run", run)
+    assert host_machine_identifier()[0] == "fallback-host-node"

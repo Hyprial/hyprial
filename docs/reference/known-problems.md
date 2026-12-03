@@ -149,7 +149,7 @@
 | KP-161 | `org invite` 返回 `USER_DELIVERY_TIMEOUT` 但成员已经加入（不属于 OrgFS 改动） | 待查 |
 | KP-162 | 本机 IPC 请求超过 8 MiB 时直接断开，不回错误（不属于 OrgFS 改动） | 待查 |
 | KP-163 | 离开组织的请求在等待 owner 确认时没有日志（不属于 OrgFS 改动） | 待 org 负责人决定 |
-| KP-164 | 真实 daemon 上 `org join` 以 `IDENTITY_CONFLICT` 失败（不属于 OrgFS 改动） | dev 既有问题，已报 owner |
+| KP-164 | 真实 daemon 上 `org join` 以 `IDENTITY_CONFLICT` 失败（不属于 OrgFS 改动） | 修复候选，隔离 E2E-025 PASS，staging 待复验 |
 | KP-165 | 请求注册表把带数据的已声明错误改写成 `DAEMON_ERROR`（不属于 OrgFS 改动） | dev 既有问题，已报 owner |
 | KP-166 | 一次广播丢失后，其余节点在约一分钟内仍可能报 `synced: true` | 接受 |
 | KP-167 | 被移出空间的成员只在未改动的软件上收不到新内容；已取到的内容不追回 | 接受 |
@@ -1805,11 +1805,12 @@
 
 ## KP-164 真实 daemon 上 `org join` 以 `IDENTITY_CONFLICT` 失败
 
-- 现象：`org join` 要求已验证的 OIDC 身份声明，而 dev 上没有代码给真实 daemon 提供它，所以真实 daemon 上的加入必然以 `IDENTITY_CONFLICT` 失败。多节点验证只能经测试钩子注入身份后进行。
-- 影响：dev 上无法在真实 daemon 之间完成组织加入。
-- 规避：无（测试中经钩子注入身份）。
-- 决定：dev 上既有的问题，已报 owner，不在 OrgFS 改动里修。
-- 依据：真实三节点验证第一轮与读码。
+- 现象：旧版 `org join` 要求 serving daemon 提供已验证的 OIDC 声明，再查找受邀方本机尚未持有的 owner cell。两道门都能在兑换前触发 `IDENTITY_CONFLICT`。
+- 影响：受邀方首次加入受阻。M5 staging 的 E2E-025 已复现该失败。
+- 规避：在包含修复的版本上重新签发邀请并执行首次加入。
+- 决定：修复候选改用 serving daemon 的本机设备、受邀 owner 和祖先 OrgFS 校验，再消费本机 token 并向 Tailnet authority 兑换。部分完成后的同票重试仍见 KP-171。
+- 依据（2026-12-03）：真实双 `DaemonApplication` 回归在旧版失败、修复后通过。隔离 E2E-025 由两台 daemon 进程和真实 Tailcat sidecar 跑完四个加入步骤。受邀方目录权限为 `rw`、ACL 权限为 `ro`，邀请方副本读回的两把设备公钥与受邀方一致，OrgFS 双向读写通过。
+- 待复验：真实 staging 登录后的 E2E-025 与后续 E2E-033。
 - 负责人：org 加入与身份维护者。
 
 ## KP-165 请求注册表把带数据的已声明错误改写成 `DAEMON_ERROR`

@@ -172,15 +172,46 @@ def _read_address(daemon: IsolatedDaemon) -> str | None:
         return None
 
 
-def _directory_devices(daemon: IsolatedDaemon) -> list[str]:
-    result = daemon.command("org", "network", ORG, "--json", timeout=20)
+def _directory_rows(daemon: IsolatedDaemon) -> list[dict[str, Any]]:
+    result = _org_request(daemon, "org.network", {"org": ORG})
     directory = result.get("directory")
     rows = directory.get(ORG) if isinstance(directory, dict) else None
-    if not isinstance(rows, list):
-        raise AssertionError(f"org network returned no directory rows: {result}")
-    return sorted(
-        str(row.get("deviceId")) for row in rows if isinstance(row, dict)
-    )
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise AssertionError("org network returned invalid directory rows")
+    return rows
+
+
+def _directory_devices(daemon: IsolatedDaemon) -> list[str]:
+    return sorted(str(row.get("deviceId")) for row in _directory_rows(daemon))
+
+
+def _org_request(
+    daemon: IsolatedDaemon, method: str, params: dict[str, Any],
+) -> dict[str, Any]:
+    try:
+        return daemon.request(method, params)
+    except (AssertionError, OSError, ValueError) as error:
+        raise AssertionError(f"{method}: could not read organization state") from error
+
+
+def _invite_command(
+    daemon: IsolatedDaemon, action: str, *args: str, link: str | None = None,
+) -> dict[str, Any]:
+    try:
+        result = daemon.command(
+            "org", action, *args, "--json", exits=(0, 1), stdin=link, timeout=120,
+        )
+    except (AssertionError, OSError, subprocess.SubprocessError) as error:
+        raise AssertionError(f"org {action}: no structured result") from error
+    if result.get("ok") is not True:
+        code = result.get("code")
+        known_codes = (
+            "IDENTITY_CONFLICT", "INVITE_INVALID", "INVITE_CONSUMED", "INVITE_EXPIRED",
+            "INVITE_MALFORMED", "DAEMON_ERROR", "IPC_TIMEOUT", "ORG_ACTION_NOT_AUTHORIZED",
+        )
+        label = code if code in known_codes else "unclassified failure"
+        raise AssertionError(f"org {action}: {label}")
+    return result
 
 
 def _configure_tailcat(
@@ -265,6 +296,8 @@ def _assert_fetch_counts(
 
 
 def _run(binary: str, labrelay_path: str) -> int:
+    from hyprial.identity import read_device_record
+
     executable = hyprial_executable()
     a_listen = free_tcp_endpoint()
     b_listen = free_tcp_endpoint()
@@ -306,32 +339,53 @@ def _run(binary: str, labrelay_path: str) -> int:
                     )
                 created = daemon_a.command("org", "create", ORG, "--json")
                 if created.get("ok") is not True or created.get("org") != ORG:
-                    raise AssertionError(f"org create failed: {created}")
+                    raise AssertionError("org create failed")
                 if created.get("devicePublished") is not True:
-                    raise AssertionError(f"alice's device was not published: {created}")
-                space_id = created.get("spaceId")
+                    raise AssertionError("inviter's device was not published")
+                space_id, acl_space_id = created.get("spaceId"), created.get("aclSpaceId")
                 if not isinstance(space_id, str) or not space_id:
-                    raise AssertionError(f"org create returned no spaceId: {created}")
+                    raise AssertionError("org create returned no directory binding")
+                if not isinstance(acl_space_id, str) or not acl_space_id:
+                    raise AssertionError("org create returned no ACL binding")
                 evidence["spaceId"] = space_id
 
-                invited = daemon_a.command(
-                    "org", "invite", ORG, "--user", "bob", "--json"
-                )
+                orgs = _org_request(daemon_b, "org.list", {})["orgs"]
+                if any(row.get("org") == ORG for row in orgs):
+                    raise AssertionError("invitee already lists the test organization")
+                evidence["startsWithoutOrg"] = True
+                try:
+                    device = read_device_record(daemon_b.root / "home")
+                except (OSError, ValueError) as error:
+                    raise AssertionError("invitee device identity is unreadable") from error
+                if device is None or not device.client_public or not device.server_public:
+                    raise AssertionError("invitee device public keys are unavailable")
+
+                invited = _invite_command(daemon_a, "invite", ORG, "--user", "bob")
                 link = invited.get("link")
                 if not isinstance(link, str) or not link.startswith("https://"):
-                    raise AssertionError(f"org invite returned no https link: {invited}")
+                    raise AssertionError("org invite returned no HTTPS link")
 
-                joined = daemon_b.command(
-                    "org", "join", "-", "--json", stdin=link, timeout=120
-                )
-                if joined.get("ok") is not True or joined.get("org") != ORG:
-                    raise AssertionError(f"org join failed: {joined}")
+                joined = _invite_command(daemon_b, "join", "-", link=link)
+                if joined.get("org") != ORG or joined.get("spaceId") != space_id:
+                    raise AssertionError("org join returned an unexpected organization binding")
+                expected_steps = ["connect-inviter", "join-org", "register-device", "connect-members"]
                 steps = joined.get("steps")
-                if not isinstance(steps, list) or not all(
-                    isinstance(step, dict) and step.get("ok") is True for step in steps
+                if not isinstance(steps, list) or len(steps) != len(expected_steps) or not all(
+                    isinstance(step, dict) and step.get("kind") == kind and step.get("ok") is True
+                    for step, kind in zip(steps, expected_steps, strict=True)
                 ):
-                    raise AssertionError(f"join workflow steps failed: {joined}")
-                evidence["joinSteps"] = steps
+                    raise AssertionError("org join did not complete the four expected steps")
+                if steps[2].get("detail") != "registered this device in the org directory":
+                    raise AssertionError("org join skipped local device registration")
+                evidence["joinSteps"] = [{"kind": kind, "ok": True} for kind in expected_steps]
+
+                for role, bound_space, mode in (
+                    ("directory", space_id, "rw"), ("ACL", acl_space_id, "ro"),
+                ):
+                    members = _org_request(daemon_b, "orgfs.members", {"spaceId": bound_space})["members"]
+                    if not any(row.get("user") == "user:bob" and row.get("mode") == mode for row in members):
+                        raise AssertionError(f"invitee lacks expected {role} membership mode")
+                evidence["memberModes"] = {"directory": "rw", "acl": "ro"}
 
                 for daemon in (daemon_a, daemon_b):
                     _wait(
@@ -344,6 +398,15 @@ def _run(binary: str, labrelay_path: str) -> int:
                     "a": _directory_devices(daemon_a),
                     "b": _directory_devices(daemon_b),
                 }
+                invitee_rows = [
+                    row for row in _directory_rows(daemon_a)
+                    if row.get("owner") == device.owner and row.get("deviceId") == device.device_id
+                ]
+                if len(invitee_rows) != 1 or (
+                    invitee_rows[0].get("clientPublic"), invitee_rows[0].get("serverPublic"),
+                ) != (device.client_public, device.server_public):
+                    raise AssertionError("inviter directory does not match the invitee's device keys")
+                evidence["inviteeDeviceKeysMatch"] = True
 
                 # orgfs traffic in both directions through the org's space.
                 daemon_a.command(
