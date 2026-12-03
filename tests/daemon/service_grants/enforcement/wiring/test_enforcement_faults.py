@@ -553,6 +553,7 @@ def test_an_unexpose_during_a_maintenance_derivation_stuck_in_one_step_ends_with
     )["grant"]["grantId"]
     daemon.app._offer_service_admission_tick()
     daemon.wait_for_wire(op)
+    _wait_until(lambda: not daemon.fault_file.exists())
 
     started, unexposer, outcome = _unexpose(daemon, PORT)
     taken = _seconds_taken(started, unexposer, bound)
