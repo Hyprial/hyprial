@@ -85,7 +85,9 @@ def start_node(bus: _Bus, root: Path, node_id: str, peer: str) -> Node:
     session = bus.session(node_id)
     presence = _Presence(session)
     presence.online = {peer}
-    runtime = OrgFsRuntime(root / node_id, node_id=node_id, author=OWNER, trust_tailnet_members=True)
+    runtime = OrgFsRuntime(
+        root / node_id, node_id=node_id, author=OWNER, device_owner_hint={node_id: OWNER, peer: OWNER}.get,
+    )
     runtime.bind_transport(
         session,
         supplier_online=presence.supplier_online,

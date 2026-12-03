@@ -212,6 +212,10 @@ class FakeFs:
                     else None
                 ),
                 version="v1" if kind == "doc" else None,
+                content_state=(
+                    ("pending" if name in self.content_pending else "arrived")
+                    if kind == "doc" else None
+                ),
             )
             for name, kind in sorted(children.items())
         )
@@ -875,7 +879,6 @@ def test_an_explicit_join_undoes_an_earlier_leave(home: Path) -> None:
 
     assert read_left_orgs(home) == []
     assert service.list()["leftOrgs"] == []
-
 
 
 def test_a_join_clears_the_leave_even_when_a_later_step_fails(home: Path) -> None:

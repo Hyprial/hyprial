@@ -8873,20 +8873,12 @@
                                 "minLength": 1,
                                 "type": "string"
                               },
-                              "nativePath": {
-                                "minLength": 1,
-                                "type": "string"
-                              },
                               "status": {
                                 "enum": [
                                   "error",
                                   "warning",
                                   "ready"
                                 ]
-                              },
-                              "targetPath": {
-                                "minLength": 1,
-                                "type": "string"
                               },
                               "warning": {
                                 "minLength": 1,
@@ -8896,7 +8888,6 @@
                             "required": [
                               "harness",
                               "authMode",
-                              "targetPath",
                               "status"
                             ],
                             "type": "object"
@@ -12696,20 +12687,12 @@
                                   "minLength": 1,
                                   "type": "string"
                                 },
-                                "nativePath": {
-                                  "minLength": 1,
-                                  "type": "string"
-                                },
                                 "status": {
                                   "enum": [
                                     "error",
                                     "warning",
                                     "ready"
                                   ]
-                                },
-                                "targetPath": {
-                                  "minLength": 1,
-                                  "type": "string"
                                 },
                                 "warning": {
                                   "minLength": 1,
@@ -12719,7 +12702,6 @@
                               "required": [
                                 "harness",
                                 "authMode",
-                                "targetPath",
                                 "status"
                               ],
                               "type": "object"
@@ -19629,20 +19611,12 @@
                                 "minLength": 1,
                                 "type": "string"
                               },
-                              "nativePath": {
-                                "minLength": 1,
-                                "type": "string"
-                              },
                               "status": {
                                 "enum": [
                                   "error",
                                   "warning",
                                   "ready"
                                 ]
-                              },
-                              "targetPath": {
-                                "minLength": 1,
-                                "type": "string"
                               },
                               "warning": {
                                 "minLength": 1,
@@ -19652,7 +19626,6 @@
                             "required": [
                               "harness",
                               "authMode",
-                              "targetPath",
                               "status"
                             ],
                             "type": "object"
@@ -20688,9 +20661,9 @@
                           "actor": "worker",
                           "entryId": "entry-0001",
                           "environmentNames": [
-                            "ANTHROPIC_API_KEY"
+                            "EXAMPLE_API_KEY"
                           ],
-                          "fieldName": "ANTHROPIC_API_KEY",
+                          "fieldName": "EXAMPLE_API_KEY",
                           "grantId": "grant-0001",
                           "ownerActor": null,
                           "ownerEntityToken": null,
@@ -20887,9 +20860,9 @@
                   "actor": "worker",
                   "entryId": "entry-0001",
                   "environmentNames": [
-                    "ANTHROPIC_API_KEY"
+                    "EXAMPLE_API_KEY"
                   ],
-                  "fieldName": "ANTHROPIC_API_KEY",
+                  "fieldName": "EXAMPLE_API_KEY",
                   "grantId": "grant-0001",
                   "ownerActor": null,
                   "ownerEntityToken": null,
@@ -26991,11 +26964,15 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "CLAUDE_CREDENTIAL_MISSING"
+                          "const": "HARNESS_CREDENTIAL_MISSING"
                         },
                         "data": {
                           "additionalProperties": false,
                           "properties": {
+                            "harness": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
@@ -27035,55 +27012,15 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "CODEX_CREDENTIAL_MISSING"
+                          "const": "HARNESS_LAUNCH_UNTRUSTED"
                         },
                         "data": {
                           "additionalProperties": false,
                           "properties": {
-                            "lastError": {
+                            "harness": {
                               "minLength": 1,
                               "type": "string"
                             },
-                            "restoreError": {
-                              "additionalProperties": false,
-                              "properties": {
-                                "code": {
-                                  "const": "RESUME_AGENT_RESTORE_FAILED"
-                                },
-                                "message": {
-                                  "minLength": 1,
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "code",
-                                "message"
-                              ],
-                              "type": "object"
-                            }
-                          },
-                          "required": [],
-                          "type": "object"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "PI_P2_LAUNCH_UNTRUSTED"
-                        },
-                        "data": {
-                          "additionalProperties": false,
-                          "properties": {
                             "lastError": {
                               "minLength": 1,
                               "type": "string"
@@ -34429,6 +34366,7 @@
                       "legacyConversationId": "conversation-1",
                       "nextCursor": null,
                       "ok": true,
+                      "pageCompleteness": "complete",
                       "recordAvailable": true
                     },
                     {
@@ -34450,6 +34388,7 @@
                       "legacyConversationId": "dc.example-default-conversation",
                       "nextCursor": null,
                       "ok": true,
+                      "pageCompleteness": "complete",
                       "recordAvailable": true
                     },
                     {
@@ -34484,6 +34423,7 @@
                       "legacyConversationId": "conversation-1",
                       "nextCursor": null,
                       "ok": true,
+                      "pageCompleteness": "complete",
                       "recordAvailable": true
                     },
                     {
@@ -34492,6 +34432,7 @@
                       "legacyConversationId": null,
                       "nextCursor": null,
                       "ok": true,
+                      "pageCompleteness": "complete",
                       "recordAvailable": true
                     },
                     {
@@ -34603,6 +34544,7 @@
                       },
                       "nextCursor": null,
                       "ok": true,
+                      "pageCompleteness": "complete",
                       "recordAvailable": true
                     }
                   ],
@@ -34782,6 +34724,14 @@
                     },
                     "ok": {
                       "const": true
+                    },
+                    "pageCompleteness": {
+                      "description": "Completeness of this query for the authenticated caller. Complete means the visible page can be confirmed. Syncing means pending record content may change this page; retry with the same mode, cursor and limit. Unknown means completeness could not be determined, such as when a record read failed and only the local queue answered. Treat an omitted field as unknown. A complete empty page only confirms that the requested range is empty.",
+                      "enum": [
+                        "complete",
+                        "syncing",
+                        "unknown"
+                      ]
                     },
                     "recordAvailable": {
                       "description": "False when the conversation record could not be read and the answer comes from the local delivery queue alone.",
@@ -35153,6 +35103,7 @@
               "legacyConversationId": "conversation-1",
               "nextCursor": null,
               "ok": true,
+              "pageCompleteness": "complete",
               "recordAvailable": true
             }
           },
@@ -35182,6 +35133,7 @@
               "legacyConversationId": "dc.example-default-conversation",
               "nextCursor": null,
               "ok": true,
+              "pageCompleteness": "complete",
               "recordAvailable": true
             }
           },
@@ -35224,6 +35176,7 @@
               "legacyConversationId": "conversation-1",
               "nextCursor": null,
               "ok": true,
+              "pageCompleteness": "complete",
               "recordAvailable": true
             }
           },
@@ -35241,6 +35194,7 @@
               "legacyConversationId": null,
               "nextCursor": null,
               "ok": true,
+              "pageCompleteness": "complete",
               "recordAvailable": true
             }
           },
@@ -35372,6 +35326,7 @@
               },
               "nextCursor": null,
               "ok": true,
+              "pageCompleteness": "complete",
               "recordAvailable": true
             }
           },
@@ -57923,6 +57878,14 @@
                                 "string",
                                 "null"
                               ]
+                            },
+                            "encryptionKeyId": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "encryptionPublicKey": {
+                              "minLength": 1,
+                              "type": "string"
                             },
                             "firstPublishedAt": {
                               "type": "string"
@@ -95494,20 +95457,12 @@
                       "minLength": 1,
                       "type": "string"
                     },
-                    "nativePath": {
-                      "minLength": 1,
-                      "type": "string"
-                    },
                     "status": {
                       "enum": [
                         "error",
                         "warning",
                         "ready"
                       ]
-                    },
-                    "targetPath": {
-                      "minLength": 1,
-                      "type": "string"
                     },
                     "warning": {
                       "minLength": 1,
@@ -95517,7 +95472,6 @@
                   "required": [
                     "harness",
                     "authMode",
-                    "targetPath",
                     "status"
                   ],
                   "type": "object"
@@ -98322,20 +98276,12 @@
                       "minLength": 1,
                       "type": "string"
                     },
-                    "nativePath": {
-                      "minLength": 1,
-                      "type": "string"
-                    },
                     "status": {
                       "enum": [
                         "error",
                         "warning",
                         "ready"
                       ]
-                    },
-                    "targetPath": {
-                      "minLength": 1,
-                      "type": "string"
                     },
                     "warning": {
                       "minLength": 1,
@@ -98345,7 +98291,6 @@
                   "required": [
                     "harness",
                     "authMode",
-                    "targetPath",
                     "status"
                   ],
                   "type": "object"
@@ -99050,20 +98995,12 @@
                       "minLength": 1,
                       "type": "string"
                     },
-                    "nativePath": {
-                      "minLength": 1,
-                      "type": "string"
-                    },
                     "status": {
                       "enum": [
                         "error",
                         "warning",
                         "ready"
                       ]
-                    },
-                    "targetPath": {
-                      "minLength": 1,
-                      "type": "string"
                     },
                     "warning": {
                       "minLength": 1,
@@ -99073,7 +99010,6 @@
                   "required": [
                     "harness",
                     "authMode",
-                    "targetPath",
                     "status"
                   ],
                   "type": "object"
@@ -100002,20 +99938,12 @@
                       "minLength": 1,
                       "type": "string"
                     },
-                    "nativePath": {
-                      "minLength": 1,
-                      "type": "string"
-                    },
                     "status": {
                       "enum": [
                         "error",
                         "warning",
                         "ready"
                       ]
-                    },
-                    "targetPath": {
-                      "minLength": 1,
-                      "type": "string"
                     },
                     "warning": {
                       "minLength": 1,
@@ -100025,7 +99953,6 @@
                   "required": [
                     "harness",
                     "authMode",
-                    "targetPath",
                     "status"
                   ],
                   "type": "object"
@@ -101276,20 +101203,12 @@
                         "minLength": 1,
                         "type": "string"
                       },
-                      "nativePath": {
-                        "minLength": 1,
-                        "type": "string"
-                      },
                       "status": {
                         "enum": [
                           "error",
                           "warning",
                           "ready"
                         ]
-                      },
-                      "targetPath": {
-                        "minLength": 1,
-                        "type": "string"
                       },
                       "warning": {
                         "minLength": 1,
@@ -101299,7 +101218,6 @@
                     "required": [
                       "harness",
                       "authMode",
-                      "targetPath",
                       "status"
                     ],
                     "type": "object"
@@ -105932,20 +105850,12 @@
                       "minLength": 1,
                       "type": "string"
                     },
-                    "nativePath": {
-                      "minLength": 1,
-                      "type": "string"
-                    },
                     "status": {
                       "enum": [
                         "error",
                         "warning",
                         "ready"
                       ]
-                    },
-                    "targetPath": {
-                      "minLength": 1,
-                      "type": "string"
                     },
                     "warning": {
                       "minLength": 1,
@@ -105955,7 +105865,6 @@
                   "required": [
                     "harness",
                     "authMode",
-                    "targetPath",
                     "status"
                   ],
                   "type": "object"
@@ -106860,9 +106769,9 @@
                 "actor": "worker",
                 "entryId": "entry-0001",
                 "environmentNames": [
-                  "ANTHROPIC_API_KEY"
+                  "EXAMPLE_API_KEY"
                 ],
-                "fieldName": "ANTHROPIC_API_KEY",
+                "fieldName": "EXAMPLE_API_KEY",
                 "grantId": "grant-0001",
                 "ownerActor": null,
                 "ownerEntityToken": null,
@@ -110725,10 +110634,14 @@
           "description": "The harness io port's launch-cwd validation refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
-          "code": "CLAUDE_CREDENTIAL_MISSING",
+          "code": "HARNESS_CREDENTIAL_MISSING",
           "dataSchema": {
             "additionalProperties": false,
             "properties": {
+              "harness": {
+                "minLength": 1,
+                "type": "string"
+              },
               "lastError": {
                 "minLength": 1,
                 "type": "string"
@@ -110754,13 +110667,17 @@
             "required": [],
             "type": "object"
           },
-          "description": "The claude credential preflight refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
+          "description": "The harness credential preflight (claude, codex) refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
-          "code": "CODEX_CREDENTIAL_MISSING",
+          "code": "HARNESS_LAUNCH_UNTRUSTED",
           "dataSchema": {
             "additionalProperties": false,
             "properties": {
+              "harness": {
+                "minLength": 1,
+                "type": "string"
+              },
               "lastError": {
                 "minLength": 1,
                 "type": "string"
@@ -110786,39 +110703,7 @@
             "required": [],
             "type": "object"
           },
-          "description": "The codex credential preflight refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
-        },
-        {
-          "code": "PI_P2_LAUNCH_UNTRUSTED",
-          "dataSchema": {
-            "additionalProperties": false,
-            "properties": {
-              "lastError": {
-                "minLength": 1,
-                "type": "string"
-              },
-              "restoreError": {
-                "additionalProperties": false,
-                "properties": {
-                  "code": {
-                    "const": "RESUME_AGENT_RESTORE_FAILED"
-                  },
-                  "message": {
-                    "minLength": 1,
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "code",
-                  "message"
-                ],
-                "type": "object"
-              }
-            },
-            "required": [],
-            "type": "object"
-          },
-          "description": "The pi p2 project-trust resolution refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
+          "description": "The pi project-trust resolution refused the forward launch; the start did not take effect. Data may name the harness's published refusal."
         },
         {
           "code": "AGENT_SECRET_RESOLUTION_FAILED",
@@ -115746,7 +115631,7 @@
             },
             "type": "object"
           },
-          "description": "the caller is not a current member of this group"
+          "description": "the caller's current membership in this group could not be confirmed"
         },
         {
           "code": "DAEMON_UNAVAILABLE",
@@ -115999,6 +115884,14 @@
           "ok": {
             "const": true
           },
+          "pageCompleteness": {
+            "description": "Completeness of this query for the authenticated caller. Complete means the visible page can be confirmed. Syncing means pending record content may change this page; retry with the same mode, cursor and limit. Unknown means completeness could not be determined, such as when a record read failed and only the local queue answered. Treat an omitted field as unknown. A complete empty page only confirms that the requested range is empty.",
+            "enum": [
+              "complete",
+              "syncing",
+              "unknown"
+            ]
+          },
           "recordAvailable": {
             "description": "False when the conversation record could not be read and the answer comes from the local delivery queue alone.",
             "type": "boolean"
@@ -116041,6 +115934,7 @@
             "legacyConversationId": "conversation-1",
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -116070,6 +115964,7 @@
             "legacyConversationId": "dc.example-default-conversation",
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -116112,6 +116007,7 @@
             "legacyConversationId": "conversation-1",
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -116129,6 +116025,7 @@
             "legacyConversationId": null,
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -116260,6 +116157,7 @@
             },
             "nextCursor": null,
             "ok": true,
+            "pageCompleteness": "complete",
             "recordAvailable": true
           }
         },
@@ -134945,6 +134843,14 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "encryptionKeyId": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "encryptionPublicKey": {
+                    "minLength": 1,
+                    "type": "string"
                   },
                   "firstPublishedAt": {
                     "type": "string"
@@ -155197,6 +155103,952 @@
           "description": ""
         },
         {
+          "code": "PAYLOAD_INVALID",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_NOT_REGISTERED",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_DEVICE_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_NOT_AUTHORIZED",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "AGENT_SECRET_RESOLUTION_FAILED",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "DAEMON_RESTORING",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "DAEMON_NOT_READY",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "DAEMON_ERROR",
+          "dataSchema": null,
+          "description": ""
+        }
+      ],
+      "httpBinding": null,
+      "httpExposed": false,
+      "idempotency": {
+        "keyField": null,
+        "mode": "never",
+        "scope": "service.grant"
+      },
+      "mode": "unary",
+      "mutates": true,
+      "name": "service.grant",
+      "owner": "daemon.service_grants",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "credential": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "entryId": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "fieldName": {
+                    "minLength": 1,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "entryId"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "device": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "expiresAtMs": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "minLength": 1,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "org": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "protocol": {
+            "enum": [
+              "tcp",
+              "http",
+              null
+            ]
+          }
+        },
+        "required": [
+          "org",
+          "port",
+          "device"
+        ],
+        "type": "object"
+      },
+      "resultSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "grant": {
+            "additionalProperties": false,
+            "properties": {
+              "effective": {
+                "type": "boolean"
+              },
+              "expiresAtMs": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "grantId": {
+                "type": "string"
+              },
+              "grantedAtMs": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "grantor": {
+                "type": "string"
+              },
+              "hasCredential": {
+                "type": "boolean"
+              },
+              "org": {
+                "type": "string"
+              },
+              "recipient": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "const": "@members"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "deviceId": {
+                        "type": "string"
+                      },
+                      "owner": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "deviceId"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "revokedAtMs": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "schemaVersion": {
+                "const": 1,
+                "type": "integer"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "deviceId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "port": {
+                        "maximum": 65535,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "protocol": {
+                        "enum": [
+                          "tcp",
+                          "http"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "deviceId",
+                      "port",
+                      "name",
+                      "protocol",
+                      "note"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "updatedAtMs": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "org",
+              "grantor",
+              "schemaVersion",
+              "grantId",
+              "service",
+              "recipient",
+              "grantedAtMs",
+              "expiresAtMs",
+              "revokedAtMs",
+              "updatedAtMs",
+              "hasCredential",
+              "effective"
+            ],
+            "type": "object"
+          },
+          "updated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "grant",
+          "updated"
+        ],
+        "type": "object"
+      },
+      "retry": "never",
+      "x-hyprial-example-gaps": {
+        "empty": "A service grant always returns the created or updated grant view."
+      },
+      "x-hyprial-examples": [
+        {
+          "description": "success",
+          "kind": "success",
+          "name": "success",
+          "params": {
+            "credential": {
+              "entryId": "magpie",
+              "fieldName": "API_KEY"
+            },
+            "device": "bob/device-b",
+            "name": "magpie",
+            "org": "group-acme",
+            "port": 8447,
+            "protocol": "http"
+          },
+          "result": {
+            "grant": {
+              "effective": true,
+              "expiresAtMs": null,
+              "grantId": "sg.aaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "grantedAtMs": 1700000000000,
+              "grantor": "alice",
+              "hasCredential": true,
+              "org": "group-acme",
+              "recipient": {
+                "deviceId": "device-b",
+                "owner": "bob"
+              },
+              "revokedAtMs": null,
+              "schemaVersion": 1,
+              "service": {
+                "deviceId": "device-a",
+                "name": "magpie",
+                "note": null,
+                "port": 8447,
+                "protocol": "http"
+              },
+              "updatedAtMs": null
+            },
+            "updated": false
+          }
+        },
+        {
+          "description": "invalid params",
+          "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "service.grant params do not match the declared schema at <root>"
+          },
+          "kind": "invalid-params",
+          "name": "invalid-params",
+          "params": {
+            "device": "@members",
+            "extra": true,
+            "org": "group-acme",
+            "port": 8447
+          }
+        },
+        {
+          "description": "domain error",
+          "error": {
+            "code": "SERVICE_NOT_REGISTERED",
+            "message": "port 9999 is not currently exposed on this device"
+          },
+          "kind": "domain-error",
+          "name": "domain-error",
+          "params": {
+            "device": "bob/device-b",
+            "org": "group-acme",
+            "port": 9999
+          }
+        }
+      ]
+    },
+    {
+      "audience": [
+        "local-operator"
+      ],
+      "confirmation": "none",
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENT",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_NOT_REGISTERED",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_DEVICE_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_NOT_AUTHORIZED",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "DAEMON_RESTORING",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "DAEMON_NOT_READY",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "DAEMON_ERROR",
+          "dataSchema": null,
+          "description": ""
+        }
+      ],
+      "httpBinding": null,
+      "httpExposed": false,
+      "idempotency": {
+        "keyField": null,
+        "mode": "safe",
+        "scope": "service.grants"
+      },
+      "mode": "unary",
+      "mutates": false,
+      "name": "service.grants",
+      "owner": "daemon.service_grants",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "includeRevoked": {
+            "type": "boolean"
+          },
+          "org": {
+            "minLength": 1,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "resultSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "documentCount": {
+            "additionalProperties": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "documentLimit": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "granted": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "effective": {
+                  "type": "boolean"
+                },
+                "expiresAtMs": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "grantId": {
+                  "type": "string"
+                },
+                "grantedAtMs": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "grantor": {
+                  "type": "string"
+                },
+                "hasCredential": {
+                  "type": "boolean"
+                },
+                "org": {
+                  "type": "string"
+                },
+                "recipient": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "const": "@members"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "deviceId": {
+                          "type": "string"
+                        },
+                        "owner": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "owner",
+                        "deviceId"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "revokedAtMs": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "schemaVersion": {
+                  "const": 1,
+                  "type": "integer"
+                },
+                "service": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "deviceId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "note": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "port": {
+                          "maximum": 65535,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "protocol": {
+                          "enum": [
+                            "tcp",
+                            "http"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "deviceId",
+                        "port",
+                        "name",
+                        "protocol",
+                        "note"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "updatedAtMs": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "org",
+                "grantor",
+                "schemaVersion",
+                "grantId",
+                "service",
+                "recipient",
+                "grantedAtMs",
+                "expiresAtMs",
+                "revokedAtMs",
+                "updatedAtMs",
+                "hasCredential",
+                "effective"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "limitedGrantors": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "grantor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "org": {
+                  "type": "string"
+                },
+                "reason": {
+                  "enum": [
+                    "documents",
+                    "bytes",
+                    "grantors",
+                    "deadline"
+                  ]
+                }
+              },
+              "required": [
+                "org",
+                "grantor",
+                "reason"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "received": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "connected": {
+                  "type": "boolean"
+                },
+                "effective": {
+                  "type": "boolean"
+                },
+                "entryId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "expiresAtMs": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "grantId": {
+                  "type": "string"
+                },
+                "grantedAtMs": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "grantor": {
+                  "type": "string"
+                },
+                "hasCredential": {
+                  "type": "boolean"
+                },
+                "keyStored": {
+                  "type": "boolean"
+                },
+                "org": {
+                  "type": "string"
+                },
+                "recipient": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "const": "@members"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "deviceId": {
+                          "type": "string"
+                        },
+                        "owner": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "owner",
+                        "deviceId"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "revokedAtMs": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "schemaVersion": {
+                  "const": 1,
+                  "type": "integer"
+                },
+                "service": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "deviceId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "note": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "port": {
+                          "maximum": 65535,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "protocol": {
+                          "enum": [
+                            "tcp",
+                            "http"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "deviceId",
+                        "port",
+                        "name",
+                        "protocol",
+                        "note"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "serviceName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "updatedAtMs": {
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "org",
+                "grantor",
+                "schemaVersion",
+                "grantId",
+                "service",
+                "recipient",
+                "grantedAtMs",
+                "expiresAtMs",
+                "revokedAtMs",
+                "updatedAtMs",
+                "hasCredential",
+                "effective",
+                "keyStored",
+                "entryId",
+                "connected",
+                "serviceName"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "unreadableOrgs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "granted",
+          "received",
+          "documentCount",
+          "documentLimit",
+          "limitedGrantors",
+          "unreadableOrgs"
+        ],
+        "type": "object"
+      },
+      "retry": "safe",
+      "x-hyprial-examples": [
+        {
+          "description": "success",
+          "kind": "success",
+          "name": "success",
+          "params": {
+            "org": "group-acme",
+            "port": 8447
+          },
+          "result": {
+            "documentCount": {
+              "group-acme": 1
+            },
+            "documentLimit": 256,
+            "granted": [
+              {
+                "effective": true,
+                "expiresAtMs": null,
+                "grantId": "sg.aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "grantedAtMs": 1700000000000,
+                "grantor": "alice",
+                "hasCredential": true,
+                "org": "group-acme",
+                "recipient": {
+                  "deviceId": "device-b",
+                  "owner": "bob"
+                },
+                "revokedAtMs": null,
+                "schemaVersion": 1,
+                "service": {
+                  "deviceId": "device-a",
+                  "name": "magpie",
+                  "note": null,
+                  "port": 8447,
+                  "protocol": "http"
+                },
+                "updatedAtMs": null
+              }
+            ],
+            "limitedGrantors": [],
+            "received": [
+              {
+                "connected": false,
+                "effective": true,
+                "entryId": "grant.nunjecumgxrxrzsi4yvtpumadcmx7cp6nqogk5jjsegiwbp2kmha",
+                "expiresAtMs": null,
+                "grantId": "sg.aaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "grantedAtMs": 1700000000000,
+                "grantor": "alice",
+                "hasCredential": true,
+                "keyStored": true,
+                "org": "group-acme",
+                "recipient": {
+                  "deviceId": "device-b",
+                  "owner": "bob"
+                },
+                "revokedAtMs": null,
+                "schemaVersion": 1,
+                "service": {
+                  "deviceId": "device-a",
+                  "name": "magpie",
+                  "note": null,
+                  "port": 8447,
+                  "protocol": "http"
+                },
+                "serviceName": "magpie",
+                "updatedAtMs": null
+              }
+            ],
+            "unreadableOrgs": []
+          }
+        },
+        {
+          "description": "empty",
+          "kind": "empty",
+          "name": "empty",
+          "params": {
+            "org": "group-acme"
+          },
+          "reason": "No effective service grants exist for caller.",
+          "result": {
+            "documentCount": {
+              "group-acme": 0
+            },
+            "documentLimit": 256,
+            "granted": [],
+            "limitedGrantors": [],
+            "received": [],
+            "unreadableOrgs": []
+          }
+        },
+        {
+          "description": "invalid params",
+          "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "service.grants params do not match the declared schema at <root>"
+          },
+          "kind": "invalid-params",
+          "name": "invalid-params",
+          "params": {
+            "org": "group-acme",
+            "unknown": true
+          }
+        },
+        {
+          "description": "domain error",
+          "error": {
+            "code": "SERVICE_NOT_REGISTERED",
+            "message": "org directory space is not available"
+          },
+          "kind": "domain-error",
+          "name": "domain-error",
+          "params": {
+            "org": "group-missing"
+          }
+        }
+      ]
+    },
+    {
+      "audience": [
+        "local-operator"
+      ],
+      "confirmation": "none",
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENT",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
           "code": "SERVICE_INVALID_TARGET",
           "dataSchema": null,
           "description": ""
@@ -155711,6 +156563,159 @@
               "spaceId": null
             },
             "services": []
+          }
+        }
+      ]
+    },
+    {
+      "audience": [
+        "local-operator"
+      ],
+      "confirmation": "none",
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENT",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_NOT_REGISTERED",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_DEVICE_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_NOT_AUTHORIZED",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_REGISTRY_INVALID",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "DAEMON_RESTORING",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "DAEMON_NOT_READY",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "DAEMON_ERROR",
+          "dataSchema": null,
+          "description": ""
+        }
+      ],
+      "httpBinding": null,
+      "httpExposed": false,
+      "idempotency": {
+        "keyField": null,
+        "mode": "never",
+        "scope": "service.revoke"
+      },
+      "mode": "unary",
+      "mutates": true,
+      "name": "service.revoke",
+      "owner": "daemon.service_grants",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "grantId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "org": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "org",
+          "grantId"
+        ],
+        "type": "object"
+      },
+      "resultSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "grantId": {
+            "type": "string"
+          },
+          "revoked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "grantId",
+          "revoked"
+        ],
+        "type": "object"
+      },
+      "retry": "never",
+      "x-hyprial-examples": [
+        {
+          "description": "success",
+          "kind": "success",
+          "name": "success",
+          "params": {
+            "grantId": "sg.aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "org": "group-acme"
+          },
+          "result": {
+            "grantId": "sg.aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "revoked": true
+          }
+        },
+        {
+          "description": "empty",
+          "kind": "empty",
+          "name": "empty",
+          "params": {
+            "grantId": "sg.aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "org": "group-acme"
+          },
+          "reason": "Grant was already revoked or absent under caller.",
+          "result": {
+            "grantId": "sg.aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "revoked": false
+          }
+        },
+        {
+          "description": "invalid params",
+          "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "service.revoke params do not match the declared schema at <root>"
+          },
+          "kind": "invalid-params",
+          "name": "invalid-params",
+          "params": {
+            "org": "group-acme"
+          }
+        },
+        {
+          "description": "domain error",
+          "error": {
+            "code": "SERVICE_NOT_AUTHORIZED",
+            "message": "cannot revoke a service grant owned by another member"
+          },
+          "kind": "domain-error",
+          "name": "domain-error",
+          "params": {
+            "grantId": "sg.aaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "org": "group-acme"
           }
         }
       ]

@@ -31,7 +31,7 @@ def test_missing_approve_keeps_code_and_gives_a_full_command(tmp_path: Path) -> 
             cwd=str(project), runtime_args=(), **_COMMAND
         )
 
-    assert caught.value.code == "PI_P2_LAUNCH_UNTRUSTED"
+    assert caught.value.code == "HARNESS_LAUNCH_UNTRUSTED"
     message = str(caught.value)
     assert "Pi P2 headless launch requires explicit --approve trust" in message
     assert (
@@ -56,7 +56,7 @@ def test_non_git_cwd_keeps_code_and_names_qualification_and_command(
             },
         )
 
-    assert caught.value.code == "PI_P2_LAUNCH_UNTRUSTED"
+    assert caught.value.code == "HARNESS_LAUNCH_UNTRUSTED"
     message = str(caught.value)
     assert "Pi P2 cwd is not inside an approved Git repository" in message
     assert "directory inside a Git working tree" in message

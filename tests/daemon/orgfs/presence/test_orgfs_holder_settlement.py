@@ -68,13 +68,14 @@ def test_d3_liveliness_flicker_settles_holder_and_fetches_blob(
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     reader_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     # Holder settlement models private sidecar admission (§7), retaining presence gates.
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", trust_tailnet_members=True)
+    device_owners = {"node-a": "user:owner", "node-b": "user:reader"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", device_owner_hint=device_owners.get)
     events: list[tuple[str, str, dict[str, object]]] = []
     reader = OrgFsRuntime(
         tmp_path / "reader",
         node_id="node-b",
         author="user:reader",
-        trust_tailnet_members=True,
+        device_owner_hint=device_owners.get,
         logger=lambda level, event, **fields: events.append((level, event, fields)),
     )
     owner_token = reader_token = None
@@ -198,13 +199,14 @@ def test_d5_agent_liveliness_has_no_effect_before_host_syncs_over_loopback(
     endpoint = f"tcp/127.0.0.1:{_port()}"
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     reader_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
+    device_owners = {"node-owner": "user:owner", "node-reader": "user:reader"}
     owner = OrgFsRuntime(
         tmp_path / "owner", node_id="node-owner", author="user:owner",
-        trust_tailnet_members=True,  # Host/agent presence on the private path (§7).
+        device_owner_hint=device_owners.get,
     )
     reader = OrgFsRuntime(
         tmp_path / "reader", node_id="node-reader", author="user:reader",
-        trust_tailnet_members=True,  # Host/agent presence on the private path (§7).
+        device_owner_hint=device_owners.get,
     )
     agent = "agent:owner@example.com:node-owner:worker"
     agent_key = KeySpace().actor_liveliness(agent)

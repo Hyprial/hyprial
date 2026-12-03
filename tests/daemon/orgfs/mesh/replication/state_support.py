@@ -125,11 +125,13 @@ class StatePeers(Peers):
 
 
 def shared_space(peers: Peers, owner: Peer, *members: Peer, name: str = "team", mode: str = "rw") -> str:
-    """Create a space on ``owner``, invite and join every member; return its id."""
+    """Create a space, invite members, and open the owner mesh before they join."""
 
     space = owner.fs.create_space(name)
     for member in members:
         owner.fs.invite(space.space_id, member.author, mode)
+    if members:
+        owner.sync(space.space_id)
     for member in members:
         assert member.fs.join(space.space_id) == space
     return space.space_id

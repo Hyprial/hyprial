@@ -20,3 +20,10 @@ def app():
         finally:
             application._close()
             application._close_home_lease()
+
+
+@pytest.fixture
+def pinned_binary(monkeypatch):
+    import shutil as shutil_module
+
+    monkeypatch.setattr(shutil_module, "which", lambda name: f"/fake/bin/{name}")

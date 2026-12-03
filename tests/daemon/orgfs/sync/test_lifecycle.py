@@ -64,14 +64,31 @@ def test_close_discards_queued_broadcasts_then_never_calls_the_host(bus: Bus) ->
 def test_close_raises_when_the_deadline_passes_with_work_in_flight(bus: Bus) -> None:
     a = make_node(bus, "node-a")
     b = make_node(bus, "node-b")
-    gate = threading.Event()
-    b.host.block = gate
-    a.host.write_text("doc-1", "x")
-    with pytest.raises(TimeoutError):
-        b.sync.close(timeout=0.1)
-    gate.set()
-    b.sync.close(timeout=5.0)
-    a.sync.close()
+    entered = threading.Event()
+    expired = threading.Event()
+
+    class ApplyRelease(threading.Event):
+        def wait(self, timeout: float | None = None) -> bool:
+            entered.set()
+            released = super().wait(timeout)
+            if not released:
+                expired.set()
+            return released
+
+    release = ApplyRelease()
+    b.host.block = release
+    try:
+        a.host.write_text("doc-1", "x")
+        assert entered.wait(5.0)
+        with pytest.raises(TimeoutError):
+            b.sync.close(timeout=0.1)
+    finally:
+        release.set()
+        try:
+            b.sync.close(timeout=5.0)
+        finally:
+            a.sync.close(timeout=5.0)
+    assert not expired.is_set()
 
 
 def test_close_stops_a_round_before_its_next_host_call(bus: Bus) -> None:

@@ -12,6 +12,7 @@ from typing import Literal, get_args
 from hyprial.daemon.impl.desired_state  import (
     DesiredState, InteractiveSession,
     PendingSessionAgentEffect,
+    ServiceGrantOrigin,
     ServiceRegistry,
 )
 from hyprial.kernel import HarnessLaunchSpec
@@ -282,6 +283,7 @@ class SetServiceConnection:
     correlation_id: str
     name: str
     local_port: int
+    grant_origin: ServiceGrantOrigin | None = None
 
 
 @dataclass(frozen=True, slots=True)

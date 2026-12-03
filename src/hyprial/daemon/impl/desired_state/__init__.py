@@ -25,6 +25,7 @@ from .documents import (  # noqa: F401
 )
 from .services import (  # noqa: F401
     ServiceConnection,
+    ServiceGrantOrigin,
     ServiceRegistry,
     ServiceRegistryCache,
     ServiceRegistryEntry,

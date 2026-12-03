@@ -1,4 +1,18 @@
-"""Run the create and lifecycle authorities under one daemon request."""
+"""Run the create and lifecycle authorities under one daemon request.
+
+Decision record (S4 unified start, 2026-12-02; A8 merge 2026-12-03)
+- One request runs the registered ``agent.create`` authority and the lifecycle
+  launch under a per-member gate, so two starts of the same member cannot
+  interleave their create and launch.
+- A resume compensates only the Agent mutation it made itself: on a refusal
+  from the lifecycle funnel the Agent is restored from the snapshot the create
+  returned before the refusal propagates.
+- A8 (2026-12-03): the lifecycle result carries a bare neutral code, so a
+  harness-related refusal from the funnel leaves through ``_with_harness``
+  here, after the rollback.  The wrapper is the package's own (it is defined
+  next to the other exit, the explicit Pi approval refusal); the import is
+  local because the package imports this module.
+"""
 
 from threading import Lock
 from uuid import uuid4
@@ -36,6 +50,7 @@ def start_member(app, agent, launch, create, spec, *, retained, exclude_stored_p
 
 def _start_claimed_member(app, agent, launch, create, spec, *, retained, exclude_stored_pi_approval):
     from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
+    from . import _with_harness
 
     if spec.session_ref is not None:
         if agent is None:
@@ -93,7 +108,10 @@ def _start_claimed_member(app, agent, launch, create, spec, *, retained, exclude
     except DaemonRequestError as error:
         if snapshots is not None:
             restore_agent(app, snapshots, error, launch["operationId"], spec)
-        raise
+        updated = _with_harness(error, spec.harness)
+        if updated is error:
+            raise
+        raise updated from error
     warnings = [
         item for item in started.get("warnings", ()) if isinstance(item, str) and item
     ]

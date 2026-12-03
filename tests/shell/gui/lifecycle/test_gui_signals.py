@@ -1,11 +1,15 @@
+# Decision (2026-12-03): Keep the pre-startup signal exit deadline at 20 s.
+# Capture stderr in a file and snapshot the live process before timeout cleanup.
 """Foreground SIGTERM cleanup for the source-mode GUI command."""
 
 from __future__ import annotations
 
+from contextlib import suppress
 import json
 import os
 from pathlib import Path
 import queue
+import select
 import signal
 import socket
 import subprocess
@@ -20,6 +24,7 @@ from typer.testing import CliRunner
 from hyprial.shell.impl.gui import launcher, termination
 from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
 import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from tests.support.windows_suite.host import pid_alive
 
 POSIX = pytest.mark.skipif(
     os.name == "nt", reason="POSIX SIGTERM and process-group semantics"
@@ -228,12 +233,9 @@ def _wait_until_dead(*pids: int, timeout: float = 5.0) -> bool:
 
 def _is_dead(pid: int) -> bool:
     try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return True
+        return not pid_alive(pid)
     except PermissionError:
         return False
-    return False
 
 
 def _ports_free(*ports: int, timeout: float = 5.0) -> bool:
@@ -538,16 +540,108 @@ def test_cli_signal_during_blocking_opener_reclaims_children(
     assert "Traceback" not in stderr
 
 
+def _linux_process_snapshot(pid: int) -> str:
+    proc = Path("/proc") / str(pid)
+    fields = {"State", "PPid", "Threads", "SigPnd", "ShdPnd", "SigBlk", "SigIgn", "SigCgt"}
+    try:
+        status = (proc / "status").read_text(encoding="utf-8", errors="replace")
+        lines = [line for line in status.splitlines() if line.partition(":")[0] in fields]
+    except OSError as error:
+        lines = [f"/proc status unavailable: {type(error).__name__}"]
+    for label, path in (
+        ("wchan", proc / "wchan"),
+        ("children", proc / "task" / str(pid) / "children"),
+    ):
+        try:
+            lines.append(f"{label}: {path.read_text(encoding='ascii').strip()!r}")
+        except OSError as error:
+            lines.append(f"{label} unavailable: {type(error).__name__}")
+    return "\n".join(lines)
+
+
+def _wait_for_signal_exit(
+    process: subprocess.Popen[str],
+    signal_number: signal.Signals,
+    stderr_path: Path,
+    *,
+    timeout: float = 20,
+) -> str:
+    try:
+        process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        before_kill = process.poll()
+        snapshot = (
+            _linux_process_snapshot(process.pid)
+            if sys.platform.startswith("linux")
+            else f"/proc diagnostics unavailable on {sys.platform}"
+        )
+        cleanup_error = ""
+        if before_kill is None:
+            try:
+                process.kill()
+                process.wait(timeout=5)
+            except (OSError, subprocess.TimeoutExpired) as error:
+                cleanup_error = f" ({type(error).__name__} during cleanup)"
+        stderr = stderr_path.read_text(encoding="utf-8", errors="replace")
+        raise AssertionError(
+            f"child pid={process.pid} did not exit within {timeout}s after {signal_number.name}\n"
+            f"before kill: poll={before_kill}\n{snapshot}\n"
+            f"after kill: poll={process.poll()}{cleanup_error}\n"
+            f"stderr:\n{stderr}"
+        ) from None
+    return stderr_path.read_text(encoding="utf-8", errors="replace")
+
+
+@POSIX
+def test_signal_timeout_reports_stderr_and_process_state(tmp_path: Path) -> None:
+    stderr_path = tmp_path / "child.stderr"
+    script = (
+        "import signal, sys, time\n"
+        "signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})\n"
+        "print('child diagnostic', file=sys.stderr, flush=True)\n"
+        "print('ready', flush=True)\n"
+        "time.sleep(60)\n"
+    )
+    with stderr_path.open("wb") as stderr, subprocess.Popen(
+        [sys.executable, "-c", script], stdout=subprocess.PIPE, stderr=stderr, text=True
+    ) as process:
+        try:
+            assert process.stdout is not None
+            assert select.select([process.stdout], [], [], 5)[0], "child did not report ready"
+            assert process.stdout.readline().strip() == "ready"
+            process.send_signal(signal.SIGTERM)
+            with pytest.raises(AssertionError) as failure:
+                _wait_for_signal_exit(process, signal.SIGTERM, stderr_path, timeout=0.1)
+
+            diagnostic = str(failure.value)
+            assert "child diagnostic" in diagnostic
+            assert f"pid={process.pid}" in diagnostic
+            assert "SIGTERM" in diagnostic
+            assert "before kill: poll=None" in diagnostic
+            assert f"after kill: poll={-signal.SIGKILL}" in diagnostic
+            assert process.returncode == -signal.SIGKILL
+            if sys.platform.startswith("linux"):
+                for field in ("State", "SigBlk", "SigIgn", "SigCgt", "Threads"):
+                    assert f"{field}:" in diagnostic
+                blocked = diagnostic.partition("SigBlk:")[2].splitlines()[0]
+                assert int(blocked, 16) & (1 << (signal.SIGTERM - 1))
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait(timeout=5)
+
+
 @POSIX
 @pytest.mark.parametrize(
     ("signal_number", "expected_code"),
     [(signal.SIGTERM, 143), (signal.SIGINT, 130)],
 )
 def test_cli_signal_before_startup_json_exits_143_or_130(
-    signal_number: signal.Signals, expected_code: int
+    tmp_path: Path, signal_number: signal.Signals, expected_code: int
 ) -> None:
     """Discovery/auto-worktree startup is covered by the termination guard."""
     worktree = Path(__file__).resolve().parents[4]
+    stderr_path = tmp_path / "pre-startup.stderr"
     script = textwrap.dedent(
         """
         import time
@@ -585,40 +679,38 @@ def test_cli_signal_before_startup_json_exits_143_or_130(
             raise SystemExit(error.exit_code)
         """
     )
-    process = subprocess.Popen(
-        [sys.executable, "-c", script],
-        cwd=str(worktree),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
+    with stderr_path.open("wb") as output:
+        process = subprocess.Popen(
+            [sys.executable, "-c", script],
+            cwd=str(worktree),
+            stdout=subprocess.PIPE,
+            stderr=output,
+            text=True,
+        )
     first_line: queue.Queue[str] = queue.Queue()
 
     def read_first_line() -> None:
         first_line.put(process.stdout.readline() if process.stdout else "")
 
     threading.Thread(target=read_first_line, daemon=True).start()
-    stderr = ""
     try:
         try:
             line = first_line.get(timeout=10)
         except queue.Empty:
             line = ""
         assert line.strip() == "PRE_STARTUP_BUILD_PLAN", (
-            "no pre-startup marker before signal; stderr="
-            + (process.stderr.read() if process.stderr else "")
+            f"expected pre-startup marker, got {line!r}; poll={process.poll()}; stderr=\n"
+            + stderr_path.read_text(encoding="utf-8", errors="replace")
         )
         process.send_signal(signal_number)
-        process.wait(timeout=20)
-        stderr = process.stderr.read() if process.stderr else ""
+        stderr = _wait_for_signal_exit(process, signal_number, stderr_path)
     finally:
         if process.poll() is None:
-            process.kill()
-            process.wait(timeout=5)
+            with suppress(OSError, subprocess.TimeoutExpired):
+                process.kill()
+                process.wait(timeout=5)
         if process.stdout is not None:
             process.stdout.close()
-        if process.stderr is not None:
-            process.stderr.close()
 
     assert process.returncode == expected_code, stderr
     assert "Traceback" not in stderr

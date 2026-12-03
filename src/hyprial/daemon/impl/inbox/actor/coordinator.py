@@ -56,6 +56,7 @@ from .events import (
     DispatchIoKind,
     DispatchIoRequested,
     ReassociateIoCompletion,
+    ReconcileIoHandoffs,
 )
 from .internal import (
     OriginCustody,
@@ -101,8 +102,8 @@ class DeliveryCustodyCoordinator(InboxProjectionPort):
         self._factory_generation = 0
         self._active_handler: DeliveryCustody | None = None
         self._database = database
-        self._handoffs = _DurableCompletionHandoffs(io_capacity + 1)
         self._receipts = _CompletionReceipts(mailbox_capacity + io_capacity * 8)
+        self._handoffs = _DurableCompletionHandoffs(io_capacity + 1, self._receipts)
         self._completion_receipt_timeout = completion_receipt_timeout
         options = dict(service_options or {})
         alarm_human_delivery = options.pop("alarm_human_delivery", None)
@@ -426,7 +427,7 @@ class DeliveryCustodyCoordinator(InboxProjectionPort):
             return False
         if not self._table_holds_all("custody", custody_ids):
             return False
-        if not self._handoffs.record(request.correlation_id):
+        if not self._handoffs.record(request.correlation_id, request.receipt_token):
             return False
         try:
             self._events.publish(
@@ -440,11 +441,10 @@ class DeliveryCustodyCoordinator(InboxProjectionPort):
             )
         except Exception:
             pass
-        if request.receipt_token:
-            self._receipts.acknowledge(
-                request.receipt_token,
-                CompletionReceiptState.SETTLED,
-            )
+        with self._lifecycle_lock:
+            closing = self._closing
+        if closing:
+            self._cell.tell(ReconcileIoHandoffs(request.correlation_id))
         return True
 
     def _table_holds_all(self, table: str, message_ids: tuple[str, ...]) -> bool:

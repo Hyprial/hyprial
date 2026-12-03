@@ -18,7 +18,7 @@ from hyprial.daemon.impl.transport import (
     LivelinessDirectory,
 )
 from hyprial.kernel import TARGET_KIND_HOST
-from tests.support.tailnet_daemon import bind_admitted
+from tests.support.tailnet_daemon import bind_runtime
 
 
 def _port() -> int:
@@ -61,8 +61,9 @@ def _assert_equal(actual, expected):
 def _bind_with_daemon_presence(runtime, transport):
     """Use the same host-class + shared liveliness verdict as DaemonApplication."""
 
+    runtime.bind_device_owner_hint({"node-a": "user:owner", "node-b": "user:reader"}.get)
     presence = LivelinessDirectory(transport)
-    bind_admitted(
+    bind_runtime(
         runtime, transport,
         observe_supplier_online=presence.observe_actor_online,
         supplier_online=lambda supplier: (

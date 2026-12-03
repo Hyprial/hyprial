@@ -20,6 +20,10 @@ Decision (T2b, 2026-11-19 / A7(b)): retired the six ``LINK_*`` codes
 Decision (S3b, 2026-11-23 / ruling 12.1.4): retired ``TARGET_SQUIRE_UNCONFIGURED``
 and ``TARGET_SQUIRE_ADAPTER_UNAVAILABLE``; no receiver mints them and no
 consumer branches on them, with no compatibility reading for old peers.
+
+Decision (2026-12-03 A8, owner approved): CODEX_CREDENTIAL_MISSING retired;
+HARNESS_CREDENTIAL_MISSING and HARNESS_LAUNCH_UNTRUSTED added.
+CLAUDE_CREDENTIAL_MISSING and PI_P2_LAUNCH_UNTRUSTED were never in this registry.
 """
 
 from __future__ import annotations
@@ -99,7 +103,8 @@ FROZEN_CODES = frozenset(
         "CALLER_NOT_AUTHORIZED",
         "CHANNEL_LIVENESS_UNAVAILABLE",
         "CODEX_RESUME_AGENT_RESTORE_FAILED",
-        "CODEX_CREDENTIAL_MISSING",
+        "HARNESS_CREDENTIAL_MISSING",
+        "HARNESS_LAUNCH_UNTRUSTED",
         "CONTEXT_EXHAUSTED",
         "CREDENTIAL_ENVELOPE_INVALID",
         "CREDENTIAL_ENVELOPE_MISSING",
@@ -301,6 +306,15 @@ def test_retired_squire_codes_are_gone_from_the_registry() -> None:
         assert not hasattr(codes, name)
         assert not hasattr(ipc_errors, name)
         assert name not in ipc_errors.ALL_CODES
+
+
+def test_harness_named_credential_codes_are_retired() -> None:
+    from hyprial.error import codes
+
+    name = "CODEX_CREDENTIAL_MISSING"
+    assert not hasattr(codes, name)
+    assert not hasattr(ipc_errors, name)
+    assert name not in ipc_errors.ALL_CODES
 
 
 RETIRED_ROUTE_CODES = (

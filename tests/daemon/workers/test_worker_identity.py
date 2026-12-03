@@ -9,6 +9,9 @@ parser -- and (3) the daemon accepts the worker's session so ``identity.whoami``
 returns the WORKER actor and its fenced calls pass.
 
 None of this can be verified live without a coordinator restart; see the PR.
+
+The reduced options-probe environment preserves an ambient SYSTEMROOT when
+present. Exact MCP child-environment contracts remain deliberately unchanged.
 """
 
 from __future__ import annotations
@@ -190,10 +193,11 @@ def test_isolated_client_injects_worker_server_and_excludes_ambient() -> None:
 
 
 def test_worker_cli_policy_allows_the_product_cli_but_denies_state_changes() -> None:
-    """Allow ``hyprial`` but never daemon/org/init or destructive operations.
+    """Allow ``hyprial`` but deny the irreversible state-changing commands.
 
     The allow half is useless for a headless worker without the deny half:
-    ``Bash(hyprial:*)`` also matches ``hyprial daemon restart``.
+    ``Bash(hyprial:*)`` also matches ``hyprial daemon restart``.  B-min (owner
+    2026-11-24) keeps ``org`` subcommands allowed except ``org fs``.
     """
 
     channel = _worker_channel()
@@ -204,8 +208,7 @@ def test_worker_cli_policy_allows_the_product_cli_but_denies_state_changes() -> 
         "Bash(hyprial agent destroy:*)",
         "Bash(hyprial daemon:*)",
         "Bash(hyprial init:*)",
-        "Bash(hyprial org:*)",
-        "Bash(hyprial daemon upgrade:*)",
+        "Bash(hyprial org fs:*)",
     }
 
 
@@ -215,13 +218,16 @@ def test_worker_cli_policy_denies_deploy_and_destructive_commands() -> None:
 
     2026-11-04 ruling (Allen, relayed by hq-manager and hr-steward): the
     2026-10-17 'infra controlled window' covered DAEMON stop, not AGENT stop;
-    ``agent stop`` left this list on that ruling. ``daemon``/``init``/``org``
-    stay denied, so a managed worker still cannot restart the daemon.
+    ``agent stop`` left this list on that ruling. ``daemon``/``init`` stay
+    denied, so a managed worker still cannot restart the daemon; B-min (owner
+    2026-11-24) keeps only ``org fs`` denied under the ``org`` subtree and
+    drops the redundant ``daemon upgrade`` rule, which ``daemon`` already
+    covers.
     """
 
     channel = _worker_channel()
     deny = (
-        "Bash(hyprial daemon upgrade:*)",
+        "Bash(hyprial daemon:*)",
         "Bash(hyprial agent destroy:*)",
     )
     for rule in deny:
@@ -306,15 +312,18 @@ class ResultMessage:
     )
     options_json = client._env["HYPRIAL_AGENT_SDK_OPTIONS"]
     dump_path = tmp_path / "options.json"
+    environment = {
+        "PATH": os.environ.get("PATH", ""),
+        "PYTHONPATH": str(tmp_path),
+        "HYPRIAL_AGENT_SDK_OPTIONS": options_json,
+        "HYPRIAL_TEST_OPTIONS_DUMP": str(dump_path),
+    }
+    if "SYSTEMROOT" in os.environ:
+        environment["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
 
     result = subprocess.run(
         [sys.executable, str(worker), "--probe"],
-        env={
-            "PATH": os.environ.get("PATH", ""),
-            "PYTHONPATH": str(tmp_path),
-            "HYPRIAL_AGENT_SDK_OPTIONS": options_json,
-            "HYPRIAL_TEST_OPTIONS_DUMP": str(dump_path),
-        },
+        env=environment,
         capture_output=True,
         text=True,
         timeout=30,
@@ -330,11 +339,11 @@ class ResultMessage:
     assert "mcp__harness-bridge__harness_send" in dumped["allowed_tools"]
     assert "Bash(hyprial:*)" in dumped["allowed_tools"]
     assert dumped["disallowed_tools"] == list(WORKER_CLI_DENY_TOOLS)
-    # The deploy/destructive rules must survive the daemon -> worker hand-off,
+    # The destructive rules must survive the daemon -> worker hand-off,
     # not only exist in the constant.
     for rule in (
-        "Bash(hyprial daemon upgrade:*)",
         "Bash(hyprial agent destroy:*)",
+        "Bash(hyprial org fs:*)",
     ):
         assert rule in dumped["disallowed_tools"]
 

@@ -52,10 +52,15 @@ port on a failed row is not proof of a listener.
 ## Durability and ordering
 
 The only new durable fields are `serviceConnections` and optional
-`serviceRegistry`. Connections store names and ports; the registry cache stores
-only normalized orgfs overrides and its trust metadata. Neither stores private
-addresses, keys, sockets, or telemetry. Old documents load with no connections
-and no cache. A valid empty override is distinct from an absent cache.
+`serviceRegistry`. Connections store names, ports, and `grantOrigin`. A derived
+connection records its OrgFS document identity as `{org, grantor, grantId}`. A
+manual connection records `null`. A legacy row without `grantOrigin` loads but
+requires an explicit connect to establish its source. Reconciliation preserves
+a derived mapping's local port across catalog alias changes for the same grant.
+It removes the intent when the original grant is no longer offered. The registry
+cache stores normalized OrgFS overrides and their trust metadata. Neither stores
+private addresses, keys, sockets, or telemetry. A valid empty override is
+distinct from an absent cache.
 
 Validation of the catalog, sidecar capability, and current protected record
 precedes desired-state mutation. Connect persists intent, maps, then persists

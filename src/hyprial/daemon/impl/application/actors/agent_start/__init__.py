@@ -1,4 +1,56 @@
-"""Compose the public member start request into a registered Agent and a lifecycle launch."""
+"""The agent.start IPC orchestration, split out of ``lifecycle_ops``.
+
+Decision record (implB3, 2026-11-02; revB2 REJECT @ dd52727e49)
+- B2-2: ``_ipc_agent_start`` routes every start — fresh and existing — through
+  the registered ``agent.create`` authority with ``existing="reuse"`` before
+  the lifecycle attempt, restoring the CLI's create-before-start ordering
+  (``_create_agent_for_start``): the harness-bound create refuses a served
+  agent before its ``_ensure_agent`` mutation, so the running refusal still
+  precedes any mutation, and a failed start still leaves the requested
+  provider/model and runtime-capability updates applied.  The cwd/command
+  composition moved ahead of the create so the record update and the launch
+  carry the same cwd; the adapter, user-proxy and binary-pin preflights stay
+  ahead of the create so a refused start leaves no trace.
+- B2-3: direct agent-domain calls in this method (``native_actor``,
+  ``agents.get/require``, workspace resolution) no longer need their own
+  translation: the ``agent.start`` registry binding applies the single legacy
+  ``agent.*`` translation (``call_with_legacy_agent_errors``) around the
+  whole orchestration.
+
+Decision record (I2, UUID addressing merge into 0.5.5.4)
+- A registered agent is resolved through the registry (``agents.get``), so
+  every spelling the registry answers — its name, live display name, ``a.``
+  id or id URI — reaches the same record, and the record's actor key drives
+  the desired-state match, ``agent.create`` and the launch.  Only a name with
+  no record goes through ``native_actor``, the single creation gate.
+- The module is a one-file subpackage because ``actors/`` is at its direct
+  file limit; ``_LifecycleOpsMixin`` inherits this mixin, as
+  ``_AgentsRegistryMixin`` inherits ``_AgentAddressAdmissionMixin``.
+
+2026-11-14: explicit cwd overrides prior intent and uses the harness cwd
+validator before record mutation. Agent home, identity and credentials stay
+put. Once agent.create accepts it, a later launch failure retains the setting.
+
+Pi approve is an explicit directory-bound launch approval, retained with cwd
+in desired state for automatic restoration, not a one-shot permission. False
+refuses before mutation even with stored --approve; omission preserves legacy
+callers. The existing argument merge and Pi project guard remain authoritative.
+
+2026-12-03 A8: a harness-related start failure reaches the caller as a
+neutral code plus ``data.harness``, and ``agent.start`` is the only method
+that declares these codes.  The lifecycle result carries a bare code, so
+this orchestration is the one place that knows both the code and the
+requested harness; both exits (the explicit Pi approval refusal and a
+refusal from ``_ipc_lifecycle_start``) go through ``_with_harness``.
+``lifecycle.start`` itself attaches nothing: it is shared with other
+callers and declares neither code.
+
+2026-12-03 S4 (hc-intg): the create and lifecycle authorities run under one
+request through ``orchestrator.start_member``.  The A8 wrapper therefore
+lives at that funnel's exit: ``_start_claimed_member`` routes a refusal from
+``_ipc_lifecycle_start`` through ``_with_harness`` after its own rollback.
+The explicit Pi approval refusal stays wrapped here.
+"""
 
 from __future__ import annotations
 
@@ -23,6 +75,19 @@ from .preflight import check_member
 from .orchestrator import start_member
 from hyprial.identity import RUNTIME_HEADLESS, RUNTIME_INTERACTIVE
 from hyprial.kernel import DECLARED_HARNESSES, DaemonRequestError, HarnessLaunchSpec, ipc_errors
+
+
+_HARNESS_FAILURE_CODES = frozenset({
+    ipc_errors.HARNESS_CREDENTIAL_MISSING, ipc_errors.HARNESS_LAUNCH_UNTRUSTED,
+})
+
+
+def _with_harness(error: DaemonRequestError, harness: str) -> DaemonRequestError:
+    """Add the requested harness to neutral start failures when absent."""
+    data = error.data if isinstance(error.data, dict) else {}
+    if error.code not in _HARNESS_FAILURE_CODES or "harness" in data:
+        return error
+    return DaemonRequestError(error.code, str(error), {**data, "harness": harness})
 
 
 class _AgentStartMixin:
@@ -73,8 +138,12 @@ class _AgentStartMixin:
                     ipc_errors.INVALID_ARGUMENT, "approve is a Pi-only boolean"
                 )
             if params["approve"] is False:
-                raise DaemonRequestError(
-                    "PI_P2_LAUNCH_UNTRUSTED", "Pi working directory was not approved"
+                raise _with_harness(
+                    DaemonRequestError(
+                        ipc_errors.HARNESS_LAUNCH_UNTRUSTED,
+                        "Pi working directory was not approved",
+                    ),
+                    harness,
                 )
             if requested_cwd is None or not requested_cwd.strip():
                 raise DaemonRequestError(

@@ -215,23 +215,20 @@ def _assert_text(runtime, space_id: str, node_id: str, expected: str) -> None:
     assert runtime.facade.read_text(space_id, f"id:{node_id}")[0] == expected
 
 
-def _joined_pair(tmp_path, *, events=None):
+def _joined_pair(tmp_path, *, logger=None):
     bus = _Bus()
     owner_session = bus.session()
     reader_session = bus.session()
     presence = _Presence(reader_session)
     # Catch-up fixture models private sidecar admission, not directory enrollment (§7).
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-owner", author="user:owner", trust_tailnet_members=True)
+    device_owners = {"node-owner": "user:owner", "node-reader": "user:reader"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-owner", author="user:owner", device_owner_hint=device_owners.get)
     reader = OrgFsRuntime(
         tmp_path / "reader",
         node_id="node-reader",
         author="user:reader",
-        trust_tailnet_members=True,
-        logger=(
-            None
-            if events is None
-            else lambda level, event, **fields: events.append((level, event, fields))
-        ),
+        device_owner_hint=device_owners.get,
+        logger=logger,
     )
     owner.bind_transport(owner_session, supplier_online=lambda _peer: True)
     reader.bind_transport(
@@ -382,14 +379,15 @@ def test_directory_anti_entropy_closes_three_member_late_join_gap(
     bob_session = bus.session("node-bob")
     carol_session = bus.session("node-carol")
     # Directory convergence follows private sidecar admission (§7), not vice versa.
+    device_owners = {"node-alice": "user:alice@example", "node-bob": "user:bob@example", "node-carol": "user:carol@example"}
     alice = OrgFsRuntime(
-        tmp_path / "alice", node_id="node-alice", author="user:alice@example", trust_tailnet_members=True
+        tmp_path / "alice", node_id="node-alice", author="user:alice@example", device_owner_hint=device_owners.get
     )
     bob = OrgFsRuntime(
-        tmp_path / "bob", node_id="node-bob", author="user:bob@example", trust_tailnet_members=True
+        tmp_path / "bob", node_id="node-bob", author="user:bob@example", device_owner_hint=device_owners.get
     )
     carol = OrgFsRuntime(
-        tmp_path / "carol", node_id="node-carol", author="user:carol@example", trust_tailnet_members=True
+        tmp_path / "carol", node_id="node-carol", author="user:carol@example", device_owner_hint=device_owners.get
     )
     bob_online = {"node-alice"}
     runtimes = (alice, bob, carol)
@@ -502,7 +500,7 @@ def _expect_devices(runtime: OrgFsRuntime, expected: list[str]) -> None:
 
 
 def _state_three_members(state_peers: StatePeers) -> tuple[Peer, Peer, Peer, str]:
-    """Alice (creator) has not seen Carol online yet; Carol writes her device row."""
+    """Bob receives Carol's device row while Alice can pull from neither peer."""
 
     network = state_peers.network
     alice = state_peers.add("node-alice", "user:alice@example")
@@ -513,8 +511,15 @@ def _state_three_members(state_peers: StatePeers) -> tuple[Peer, Peer, Peer, str
     OrgFsDirectoryStore(alice.fs).ensure_org_directory_roots("group-late")
     OrgFsDirectoryStore(alice.fs).put_device("group-late", _device("alice@example", "node-alice"))
     eventually(lambda: _expect_state_devices(carol, ["node-alice"]))
+    runtime = alice.runtime
+    assert runtime is not None
+    bob.sync(space_id).announce()
+    _wait_for_sync_idle(runtime, space_id)
+    network.hide(alice.node_id, bob.node_id)
+    _wait_for_sync_idle(runtime, space_id)
     OrgFsDirectoryStore(carol.fs).put_device("group-late", _device("carol@example", "node-carol"))
     eventually(lambda: _expect_state_devices(bob, ["node-alice", "node-carol"]))
+    _wait_for_sync_idle(runtime, space_id)
     return alice, bob, carol, space_id
 
 
@@ -537,12 +542,19 @@ def _offline_rejections(peer: Peer) -> set[str]:
 def test_supplier_online_edge_applies_buffered_announce_before_sync(state_peers: StatePeers) -> None:
     """F1b: the race from the field (cr-old-3) heals on Carol's online edge, no tick."""
 
-    alice, _bob, carol, _space_id = _state_three_members(state_peers)
-    assert "node-carol" in _offline_rejections(alice)
+    alice, bob, carol, space_id = _state_three_members(state_peers)
+    runtime = alice.runtime
+    assert runtime is not None
+    assert carol.node_id in _offline_rejections(alice)
     holds(lambda: _expect_state_devices(alice, ["node-alice"]), duration=0.2)
 
-    carol.runtime._mesh(_space_id).announce()  # noqa: SLF001 - Carol's held-space announce
-    state_peers.network.show("node-alice", "node-carol")
+    carol.sync(space_id).announce()
+    eventually(lambda: assert_directory_drained(runtime))
+    assert carol.node_id in runtime._pending_announces
+    holders = runtime._holder_snapshot(space_id)
+    assert bob.node_id in holders
+    assert carol.node_id not in holders
+    state_peers.network.show(alice.node_id, carol.node_id)
 
     eventually(lambda: _expect_state_devices(alice, ["node-alice", "node-carol"]))
 
@@ -588,13 +600,14 @@ def test_four_member_sequential_join_earliest_joiner_converges_without_restart(
     bus = _Bus()
     nodes = ("alice", "bob", "carol", "dave")
     # Sequential cold joins on the private sidecar-admitted path (§7).
+    device_owners = {f"node-{name}": f"user:{name}@example" for name in nodes}
     runtimes = {
         name: OrgFsRuntime(
-            tmp_path / name, node_id=f"node-{name}", author=f"user:{name}@example", trust_tailnet_members=True
+            tmp_path / name, node_id=f"node-{name}", author=f"user:{name}@example", device_owner_hint=device_owners.get
         )
         for name in nodes
     }
-    bob_online = {f"node-{name}" for name in nodes}
+    bob_online = set(device_owners)
     try:
         for name, runtime in runtimes.items():
             runtime.bind_transport(
@@ -622,7 +635,7 @@ def test_four_member_sequential_join_earliest_joiner_converges_without_restart(
             if name == "bob":
                 _eventually(lambda: _expect_devices(bob, ["node-alice", "node-bob"]))
                 bob_online.clear()
-                bus.blocked_updates.update((peer, "node-bob") for peer in (f"node-{name}" for name in nodes) if peer != "node-bob")
+                bus.blocked_updates.update((peer, "node-bob") for peer in device_owners if peer != "node-bob")
                 _wait_for_sync_idle(bob, space.space_id)
         everyone = ["node-alice", "node-bob", "node-carol", "node-dave"]
         _eventually(lambda: _expect_devices(alice, everyone))
@@ -675,13 +688,14 @@ def test_concurrent_joiners_converge_on_each_other_by_anti_entropy(
     bus = _Bus()
     nodes = ("alice", "bob", "carol")
     # Concurrent cold joins on the private sidecar-admitted path (§7).
+    device_owners = {f"node-{name}": f"user:{name}@example" for name in nodes}
     runtimes = {
         name: OrgFsRuntime(
-            tmp_path / name, node_id=f"node-{name}", author=f"user:{name}@example", trust_tailnet_members=True
+            tmp_path / name, node_id=f"node-{name}", author=f"user:{name}@example", device_owner_hint=device_owners.get
         )
         for name in nodes
     }
-    online = {name: {f"node-{name}" for name in nodes} for name in nodes}
+    online = {name: set(device_owners) for name in nodes}
     try:
         for name, runtime in runtimes.items():
             runtime.bind_transport(
@@ -707,7 +721,7 @@ def test_concurrent_joiners_converge_on_each_other_by_anti_entropy(
         for name in ("bob", "carol"):
             online[name].clear()
             node = f"node-{name}"
-            bus.blocked_updates.update((peer, node) for peer in (f"node-{name}" for name in nodes) if peer != node)
+            bus.blocked_updates.update((peer, node) for peer in device_owners if peer != node)
             _wait_for_sync_idle(runtimes[name], space.space_id)
         OrgFsDirectoryStore(bob.facade).put_device(
             "group-late", _device("bob@example", "node-bob")
@@ -725,7 +739,7 @@ def test_concurrent_joiners_converge_on_each_other_by_anti_entropy(
             assert runtime.anti_entropy_tick(clock) == 0
         # Measured from every starting offset: within k = 2 online holders.
         for name in ("bob", "carol"):
-            online[name].update(f"node-{name}" for name in nodes)
+            online[name].update(device_owners)
         ticks = _ticks_to_converge(
             (bob, carol),
             clock,
@@ -814,13 +828,27 @@ def test_join_error_message_has_one_code_prefix(state_peers: StatePeers) -> None
 def test_successful_sync_logs_one_summary_line(tmp_path) -> None:
     """F4: one summary per call, never per commit; a no-op pull is only debug."""
 
-    events: list[tuple[str, str, dict[str, object]]] = []
+    capture = threading.local()
+
+    def record_summary(level, event, **fields):
+        rows = getattr(capture, "rows", None)
+        if rows is not None and event == "orgfs.sync.completed":
+            rows.append((level, event, fields))
+
     bus, owner, reader, _session, _presence, space = _joined_pair(
-        tmp_path, events=events
+        tmp_path, logger=record_summary
     )
 
-    def assert_summary(imported: int, level: str) -> None:
-        rows = [row for row in events if row[1] == "orgfs.sync.completed"]
+    def pull_with_summary(mesh):
+        rows = []
+        capture.rows = rows
+        try:
+            imported = mesh.sync_from("node-owner")
+        finally:
+            del capture.rows
+        return imported, rows
+
+    def assert_summary(rows, imported: int, level: str) -> None:
         assert len(rows) == 1
         actual_level, event, fields = rows[0]
         assert (actual_level, event) == (level, "orgfs.sync.completed")
@@ -841,17 +869,16 @@ def test_successful_sync_logs_one_summary_line(tmp_path) -> None:
     try:
         mesh = reader._meshes[space.space_id]
         mesh.sync_from("node-owner")
-        events.clear()
-        assert mesh.sync_from("node-owner") == 0
-        assert_summary(0, "debug")
+        imported, rows = pull_with_summary(mesh)
+        assert imported == 0
+        assert_summary(rows, 0, "debug")
 
         bus.drop_updates = True
         owner.facade.write_text(space.space_id, "missed.txt", "pulled later")
         bus.drop_updates = False
-        events.clear()
-        imported = mesh.sync_from("node-owner")
+        imported, rows = pull_with_summary(mesh)
         assert imported > 0
-        assert_summary(imported, "info")
+        assert_summary(rows, imported, "info")
     finally:
         reader.close()
         owner.close()
@@ -862,7 +889,7 @@ def test_rebuild_catchup_is_deduplicated_and_logged_once(tmp_path, monkeypatch) 
 
     events = []
     _bus, owner, reader, session, presence, space = _joined_pair(
-        tmp_path, events=events
+        tmp_path, logger=lambda level, event, **fields: events.append((level, event, fields))
     )
     try:
         mesh = reader._meshes[space.space_id]

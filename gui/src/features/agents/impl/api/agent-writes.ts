@@ -42,6 +42,7 @@
  *   管理方法上，这些方法的失败都经本文件的映射表，故只在 SHARED 表加一条文案。
  *   文案按本表惯例写出操作结果（操作未执行）；用"不接受"而非"不支持"，因为后者属于
  *   不可用文案词表，check_gui_unavailable_copy 只许该台账收缩。
+ * 2026-12-03 A8：三个 harness 命名码合并为两个中性码，名称来自 data.harness。
  */
 
 import { ClientError, DomainError, MethodRefusedError } from '../../../../client';
@@ -231,9 +232,8 @@ const START_ONLY_ERROR_TEXT: Readonly<Record<string, string>> = {
   USE_ADAPTER_COMMAND: '该 agent 需经 adapter 启动，本次请求未执行。',
   HARNESS_CWD_MISSING: '工作目录不存在或不是文件夹。',
   HARNESS_ARGS_INVALID: 'harness 参数未通过校验，启动未执行。',
-  CLAUDE_CREDENTIAL_MISSING: 'claude 凭据缺失，启动未完成。',
-  CODEX_CREDENTIAL_MISSING: 'codex 凭据缺失，启动未完成。',
-  PI_P2_LAUNCH_UNTRUSTED: 'pi 项目目录未被信任，启动未完成。',
+  HARNESS_CREDENTIAL_MISSING: '运行程序凭据缺失，启动未完成。',
+  HARNESS_LAUNCH_UNTRUSTED: '运行程序的项目目录未被信任，启动未完成。',
   AGENT_SECRET_RESOLUTION_FAILED: '启动所需服务秘钥解析失败，启动未完成。',
   AGENT_RUNTIME_LAUNCH_NOT_ACQUIRED: '运行启动托管租约未取得，启动未执行。',
   SHARED_CREDENTIAL_CONFLICT: '共享凭据环境冲突，启动未完成。',
@@ -366,7 +366,13 @@ export function startFailureMessage(error: unknown): AgentStartFailureMessage {
   const specific =
     declaredErrorText(error, START_DECLARED_ERROR_TEXT, '启动') ??
     TRANSPORT_ERROR_TEXT[error.code];
-  const text = specific ?? `启动未完成（${error.code}）。`;
+  const harness = asNonEmptyString((error.data as { harness?: unknown } | null)?.harness);
+  let text = specific ?? `启动未完成（${error.code}）。`;
+  if (harness && error.code === 'HARNESS_CREDENTIAL_MISSING') {
+    text = `${harness} 凭据缺失，启动未完成。`;
+  } else if (harness && error.code === 'HARNESS_LAUNCH_UNTRUSTED') {
+    text = `${harness} 项目目录未被信任，启动未完成。`;
+  }
   return {
     tone: 'error',
     text,

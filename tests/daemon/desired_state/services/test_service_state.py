@@ -43,7 +43,7 @@ def test_service_connection_and_registry_round_trip_without_secrets(tmp_path: Pa
     )
 
     state = store.load()
-    assert state.service_connections[0].to_json() == {"name": "api", "localPort": 0}
+    assert state.service_connections[0].to_json() == {"name": "api", "localPort": 0, "grantOrigin": None}
     assert state.service_registry is not None
     assert state.service_registry.entries[0].device_id == "device-1"
     assert "address" not in json.dumps(state.to_json())

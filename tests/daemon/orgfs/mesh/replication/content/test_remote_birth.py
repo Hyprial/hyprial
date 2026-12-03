@@ -8,9 +8,9 @@
 #   with broadcasts dropped: tree row before content (the row is known, the
 #   read says ``content-pending``, no event yet), and content before tree (the
 #   content is ``Pending("unknown-doc")``, so the later pull brings it again).
-#   The holder is partitioned while the test looks for "no event yet": a read
-#   of pending content asks the holder at once (read-first), which would
-#   otherwise deliver the content inside that window.
+#   In both cases the holder is partitioned and both syncs drain before the
+#   write. The resident pull scheduled by join can otherwise import the new
+#   tree or content before the manual delivery.
 # - ``stat`` of the remote-born document before any read reports
 #   ``arrived`` (design §9.1 §6-3: an unverified document reports
 #   ``arrived``); the test does not pin that, it is raised in the T2 report.
@@ -81,25 +81,37 @@ def _deliver(owner: Peer, peer: Peer, space_id: str, doc_id: str) -> object:
     return receiver.apply_remote(doc_id, found[0], found[1], owner.node_id)
 
 
+def _isolate_queries(state_peers: StatePeers, owner: Peer, peer: Peer, space_id: str) -> None:
+    state_peers.network.partition(owner.node_id)
+    owner_sync, peer_sync = owner.sync(space_id), peer.sync(space_id)
+
+    def assert_queries_isolated() -> None:
+        assert not state_peers.network.reachable(peer.node_id, owner.node_id)
+        assert owner_sync.idle() and peer_sync.idle()
+
+    eventually(assert_queries_isolated)
+
+
 def test_a_tree_row_ahead_of_its_content_is_not_an_empty_document(state_peers: StatePeers) -> None:
     state_peers.network.drop_updates = True
     owner = state_peers.add("node-owner", "user:owner")
     peer = state_peers.add("node-peer", "user:peer")
     space_id = shared_space(state_peers, owner, peer)
     seen = _Seen(peer, space_id)
+    _isolate_queries(state_peers, owner, peer, space_id)
     created = owner.fs.write_text(space_id, "new.md", "hello")
     assert created.doc_id is not None
 
     assert isinstance(_deliver(owner, peer, space_id, "tree"), Accepted)
-    state_peers.network.partition("node-owner")
     with pytest.raises(OrgFsError) as pending:
         peer.fs.read_text(space_id, "new.md")
     assert pending.value.code == "content-pending"
     holds(lambda: _assert_rows(seen, "new.md", []), duration=0.2)
 
-    state_peers.network.heal("node-owner")
-    assert isinstance(_deliver(owner, peer, space_id, created.doc_id), (Accepted, Pending))
+    assert isinstance(_deliver(owner, peer, space_id, created.doc_id), Accepted)
     eventually(lambda: _assert_rows(seen, "new.md", [("created", "hello")]))
+    state_peers.network.heal(owner.node_id)
+    holds(lambda: _assert_rows(seen, "new.md", [("created", "hello")]), duration=0.3)
 
 
 def test_content_ahead_of_its_tree_row_waits_for_the_pull(state_peers: StatePeers) -> None:
@@ -108,14 +120,28 @@ def test_content_ahead_of_its_tree_row_waits_for_the_pull(state_peers: StatePeer
     peer = state_peers.add("node-peer", "user:peer")
     space_id = shared_space(state_peers, owner, peer)
     seen = _Seen(peer, space_id)
+    state_peers.network.partition(owner.node_id)
+    owner_sync = owner.sync(space_id)
+    peer_sync = peer.sync(space_id)
+
+    def assert_isolated_and_drained() -> None:
+        assert not state_peers.network.reachable(peer.node_id, owner.node_id), "BLOCKED: query route open"
+        assert state_peers.network.drop_updates, "BLOCKED: update route open"
+        assert owner_sync.idle() and peer_sync.idle(), "BLOCKED: pre-partition sync still in flight"
+
+    eventually(assert_isolated_and_drained)
     created = owner.fs.write_text(space_id, "second.md", "world")
     assert created.doc_id is not None
 
+    local_rows = peer.fs.listdir(space_id, "", recursive=True)
+    assert all(row.doc_id != created.doc_id and row.path != "second.md" for row in local_rows), (
+        "BLOCKED: receiver already has the second.md tree row", local_rows
+    )
     assert _deliver(owner, peer, space_id, created.doc_id) == Pending("unknown-doc")
-    state_peers.network.partition("node-owner")
     assert isinstance(_deliver(owner, peer, space_id, "tree"), Accepted)
     holds(lambda: _assert_rows(seen, "second.md", []), duration=0.2)
-    state_peers.network.heal("node-owner")
+    state_peers.network.heal(owner.node_id)
 
     state_peers.pull_all(space_id)
     eventually(lambda: _assert_rows(seen, "second.md", [("created", "world")]))
+    holds(lambda: _assert_rows(seen, "second.md", [("created", "world")]), duration=0.3)

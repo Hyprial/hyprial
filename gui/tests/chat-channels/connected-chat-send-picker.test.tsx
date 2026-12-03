@@ -77,6 +77,7 @@ it('renders the shared chat layout from the capability bundle without an AppShel
   const queries: string[] = [];
   const scopedRead: MessageReadApi = {
     ...read,
+    history: async () => ({ entries: [], nextCursor: null, pageCompleteness: 'complete' }),
     query: async view => { queries.push(view); return read.query(view); },
   };
   const capabilities = {

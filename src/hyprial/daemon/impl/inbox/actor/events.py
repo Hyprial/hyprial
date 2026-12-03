@@ -84,6 +84,13 @@ class ReassociateIoCompletion:
     version: int
     request: DispatchIoRequested
     completion: DispatchIoCompleted | DispatchIoFailed
+
+@dataclass(frozen=True, slots=True)
+class ReconcileIoHandoffs:
+    """Wake a closing actor when work settled through durable handoff."""
+
+    correlation_id: str
+
 class CompletionReceiptState(StrEnum):
     PENDING = "pending"
     SETTLED = "settled"

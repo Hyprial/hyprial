@@ -79,6 +79,10 @@ Frontend work: [frontend components](guides/frontend-components.md),
 
 - [Architecture overview](design/design.md) — the original three-layer design
   (adapter/connector · harness network · Zenoh). Later records refine it.
+- [Architecture boundaries and dependency rules](design/architecture-boundaries-2026-12-03.md) — concise conceptual architecture, Deep Module boundaries, Agent Runtime → Provider Port direction, and CI-checkable dependency rules.
+- [Target module structure and migration](design/module-structure-target-2026-12-03.md) — Cell-centred `core` with domain / runtime / edge rings, clients at the top level, concept-to-code map and migration order.
+- [AST migration toolchain](design/ast-migration-toolchain-2026-12-03.md) — per-step LibCST coverage, boundary gates and a read-only PAC migration preview.
+- [Product rename: hyprial → mobe](design/product-rename-mobe-2026-12-03.md) — one breaking rename of the command, package, home (`~/.mobe`), `MOBE_*` variables, wire identifiers and the earlier name Harness Bridge; company identifiers stay.
 - [PAC workflow](design/design-pac-workflow.md) ·
   [PAC v2 graph/flag reactor](design/design-pac-graph-flag-reactor.md) ·
   [PAC expand](design/pac-expand/design-pac-expand.md)
@@ -87,6 +91,7 @@ Frontend work: [frontend components](guides/frontend-components.md),
   [CLI refactor plan](design/cli-surface/cli-refactor-plan.md)
 - [Tailcat cutover and sidecar protocol](design/tailnet-cutover-architecture-2026-10-03.md)
 - [Public snapshot denylist proposal](design/public-snapshot-denylist-2026-11-03.md)
+- [macOS manual signing reference (archived)](design/macos-manual-signing-reference-2026-12-03.md) — why PR #76 was not merged, where its code is kept, and its measured codesign results
 
 Dated files (`*-YYYY-MM-DD.md`) are records of a decision at that date. When two
 records disagree, the newer one wins unless it says otherwise.

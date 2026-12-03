@@ -42,8 +42,9 @@ def test_round4_f5_buffers_announce_until_announcer_liveliness(tmp_path) -> None
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     reader_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     # Private-path policy (§7) leaves the tested presence gate active.
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", trust_tailnet_members=True)
-    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-b", author="user:reader", trust_tailnet_members=True)
+    device_owners = {"node-a": "user:owner", "node-b": "user:reader"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", device_owner_hint=device_owners.get)
+    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-b", author="user:reader", device_owner_hint=device_owners.get)
     owner_token = None
     try:
         time.sleep(0.3)
@@ -240,8 +241,9 @@ def test_round4_f6_liveliness_auto_sync_recovers_dropped_startup_broadcast(
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     reader_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     # Restart presence recovery after private sidecar admission (§7).
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", trust_tailnet_members=True)
-    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-b", author="user:reader", trust_tailnet_members=True)
+    device_owners = {"node-a": "user:owner", "node-b": "user:reader"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", device_owner_hint=device_owners.get)
+    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-b", author="user:reader", device_owner_hint=device_owners.get)
     restarted_transport = None
     restarted = None
     owner_token = None
@@ -271,7 +273,7 @@ def test_round4_f6_liveliness_auto_sync_recovers_dropped_startup_broadcast(
         time.sleep(0.3)
         restarted = OrgFsRuntime(
             tmp_path / "reader", node_id="node-b", author="user:reader",
-            trust_tailnet_members=True,  # Same private-path fixture after restart (§7).
+            device_owner_hint=device_owners.get,
         )
         peer_live = {"node-a": False}
         restarted.bind_transport(
@@ -327,8 +329,9 @@ def test_round3_r4a_announces_all_held_spaces_without_evicting_omissions(
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     reader_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     # Holder discovery after private sidecar admission (§7), not enrollment.
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", trust_tailnet_members=True)
-    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-b", author="user:reader", trust_tailnet_members=True)
+    device_owners = {"node-a": "user:owner", "node-b": "user:reader"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", device_owner_hint=device_owners.get)
+    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-b", author="user:reader", device_owner_hint=device_owners.get)
     owner_presence = reader_presence = None
     owner_token = reader_token = announce_registration = None
     announcements: list[dict[str, object]] = []
@@ -423,8 +426,9 @@ def test_round3_r4b_restart_accepts_live_peer_without_join_or_sync(tmp_path) -> 
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     reader_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     # Restart holder discovery on the private sidecar-admitted path (§7).
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", trust_tailnet_members=True)
-    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-b", author="user:reader", trust_tailnet_members=True)
+    device_owners = {"node-a": "user:owner", "node-b": "user:reader"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", device_owner_hint=device_owners.get)
+    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-b", author="user:reader", device_owner_hint=device_owners.get)
     owner_presence = reader_presence = None
     owner_token = reader_token = None
     restarted_transport = None
@@ -466,7 +470,7 @@ def test_round3_r4b_restart_accepts_live_peer_without_join_or_sync(tmp_path) -> 
         )
         restarted = OrgFsRuntime(
             tmp_path / "reader", node_id="node-b", author="user:reader",
-            trust_tailnet_members=True,  # Same private-path fixture after restart (§7).
+            device_owner_hint=device_owners.get,
         )
         restarted_presence = LivelinessDirectory(restarted_transport)
         restarted.bind_transport(
@@ -554,8 +558,9 @@ def test_join_recovers_when_create_time_announce_is_lost(tmp_path) -> None:
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     reader_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     # Late subscription recovery on the private sidecar-admitted path (§7).
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", trust_tailnet_members=True)
-    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-b", author="user:reader", trust_tailnet_members=True)
+    device_owners = {"node-a": "user:owner", "node-b": "user:reader"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-a", author="user:owner", device_owner_hint=device_owners.get)
+    reader = OrgFsRuntime(tmp_path / "reader", node_id="node-b", author="user:reader", device_owner_hint=device_owners.get)
     subscribed = threading.Event()
     original_subscribe = reader_transport.subscribe
 

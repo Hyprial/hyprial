@@ -5,7 +5,7 @@
 # command for this Typer instance".
 from __future__ import annotations
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
-from tests.support.tailnet_daemon import bind_admitted
+from tests.support.tailnet_daemon import bind_runtime
 
 import os
 from pathlib import Path
@@ -97,8 +97,11 @@ def test_checkout_cli_end_to_end(tmp_path, monkeypatch: pytest.MonkeyPatch) -> N
         online = {"node-a", "node-peer"}.__contains__
         runtime = application._require_orgfs_runtime()
         # Cold loopback replicas model already-admitted private peers.
-        bind_admitted(runtime, application_transport, supplier_online=online)
-        bind_admitted(
+        device_owners = {"node-a": "user:owner@example.com", "node-peer": "user:peer"}
+        runtime.bind_device_owner_hint(device_owners.get)
+        peer.bind_device_owner_hint(device_owners.get)
+        bind_runtime(runtime, application_transport, supplier_online=online)
+        bind_runtime(
             peer, peer_transport,
             supplier_online=online,
             holder_candidates=lambda: ("node-a",),

@@ -1,11 +1,13 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/hyprial-lockup-en-dark.png">
-  <img alt="Hyprial" src="../assets/brand/hyprial-lockup-en-light.png" width="420">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/mobe-lockup-dark.svg">
+  <img alt="mobe" src="../assets/brand/mobe-lockup-light.svg" width="320">
 </picture>
 
-### 面向 Agent 与人的组织层
+### mesh of beings — 面向 Agent 与人的组织层
+
+Built with ❤️ by [Hyprial](https://www.hyprial.com/)
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](../../pyproject.toml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-D22128)](../../LICENSE)
@@ -21,18 +23,15 @@
 
 </div>
 
-> [!NOTE]
-> **GitHub 仓库 [`Hyprial/hyprial`](https://github.com/Hyprial/hyprial) 是只读的发布镜像。**
-> 开发在内部 Forgejo 上进行，GitHub 上暂不接受 pull request；问题与建议请提
-> [issue](https://github.com/Hyprial/hyprial/issues)。
-
 > 本文是 [README.md](../../README.md) 的中文译本；两者不一致时以英文版为准。
 
-## ✨ HyprialOS 是什么
+## ✨ mobe 是什么
 
-HyprialOS（命令行与包名 `hyprial`）是面向 AI agent 与其运行 harness 的去中心 durable 通信层。
+<img align="right" width="180" alt="mobe 吉祥物 mobé，正在漂浮、眨眼" src="../assets/brand/mobe-alive.svg">
+
+mobe 是面向 AI agent 与其运行 harness 的去中心 durable 通信层。
 它让每个人和每个 agent 都有持久身份、可靠的收件箱、共享的工作流，以及关掉终端后仍会继续运行的
-routine。
+routine。命令行工具、Python 包和本仓库名为 `hyprial`。
 
 你继续使用已有的工具：**connector** 把 Claude Code、Codex、Pi、DSH 等 harness 接进来，
 **adapter** 把 Lark（飞书）等人的沟通渠道接到同一张网络。每台机器运行一个 **daemon**，
@@ -60,18 +59,18 @@ routine。
 ## 🏗️ 架构
 
 <p align="center">
-  <img alt="HyprialOS 架构：adapter 与 connector 接入每台机器上的 daemon，daemon 之间通过 Zenoh 对等网通信" src="../assets/brand/architecture.svg" width="860">
+  <img alt="mobe 概念架构：客户端经 Daemon Request 系统 API 访问领域模型（Cell、Graph、PAC、Message、Service）；领域依赖稳定的 Runtime 契约，Actor Engine 与具体实现封装在 Deep Module 内" src="../assets/brand/architecture.svg" width="860">
 </p>
 
 | 概念 | 作用 |
 | --- | --- |
 | **daemon** | 每台机器上的长驻进程，持有传输会话、durable inbox、路由和受管运行时状态，是消息与恢复的权威边界。 |
 | **connector** | 把一个 harness 会话（Claude Code、Codex、Pi、DSH）接到 daemon，承接其输入、输出与生命周期。 |
-| **adapter** | 连接外部平台（目前是 Lark），把平台身份和消息映射到 HyprialOS 的寻址与投递模型。 |
+| **adapter** | 连接外部平台（目前是 Lark），把平台身份和消息映射到 mobe 的寻址与投递模型。 |
 | **PAC** | 声明式派单与跟踪：任务图、条件与等待规则；不替 worker 执行任务。 |
 | **routine** | 声明式周期职责，按看板标注产生 PAC run。 |
 | **OrgFS** | 组织赖以建立的复制式共享文件空间。 |
-| **sidecar** | 由 HyprialOS 校验并控制的辅助进程（Tailcat，随 wheel 分发），负责设备密钥与转发。 |
+| **sidecar** | 由 mobe 校验并控制的辅助进程（Tailcat，随 wheel 分发），负责设备密钥与转发。 |
 
 完整术语见 [GLOSSARY.md](../../GLOSSARY.md)，设计文档入口见
 [docs/design/design.md](../design/design.md)。
@@ -222,7 +221,7 @@ App 创建与权限说明见 [Lark App onboarding](../guides/lark-app-onboarding
 
 ## 🗺️ 状态与路线图
 
-HyprialOS 仍在积极开发中。版本号见 [`VERSION`](../../VERSION)，每次发布记录在
+mobe 仍在积极开发中。版本号见 [`VERSION`](../../VERSION)，每次发布记录在
 [CHANGELOG.md](../../CHANGELOG.md)；长期目标与发版义务见 [ROADMAP.md](../../ROADMAP.md)。
 
 正在进行的工作：
@@ -236,12 +235,9 @@ HyprialOS 仍在积极开发中。版本号见 [`VERSION`](../../VERSION)，每�
 
 ## 🤝 参与贡献
 
-感谢关注！开发目前在内网进行：
+感谢关注！问题与需求请提交到 [GitHub issues](https://github.com/Hyprial/hyprial/issues)。
 
-- 🐛 **所有人**都可以在 [GitHub issues](https://github.com/Hyprial/hyprial/issues) 报告问题、提出需求。
-- 🔧 **提交代码需要开发内网权限**，请联系 maintainer 申请。GitHub 镜像暂不接受 pull request。
-
-阅读代码和运行测试可以直接 clone 公网镜像；有开发内网权限时，改用 maintainer 提供的内网地址，其余步骤相同。
+阅读代码和运行测试：
 
 ```bash
 git clone https://github.com/Hyprial/hyprial.git
@@ -252,7 +248,8 @@ uv run ruff check .
 ./contract/run-all.sh --isolated-only
 ```
 
-功能分支先合入当前的 `release/v*` 集成分支；`dev` 只接受 `release/*` 与 `hotfix/*` 的 PR。
+分支命名为 `<type>/<slug>`（如 `feat/…`、`fix/…`、`docs/…`），PR 以唯一集成分支 `dev` 为目标；
+未完成的工作保持 Draft。发布从 `dev` 历史中已验证的提交中选取。
 测试要求、PR 清单与分支模型见 [CONTRIBUTING.md](../../CONTRIBUTING.md)；通过 coding agent
 贡献请读 [AGENTS.md](../../AGENTS.md)。
 
@@ -270,4 +267,4 @@ uv run ruff check .
 
 ## 📄 许可证
 
-HyprialOS 采用 [Apache License 2.0](../../LICENSE) 授权。Copyright 2026 Hyprial Tech.
+mobe 采用 [Apache License 2.0](../../LICENSE) 授权。Copyright 2026 Hyprial Tech.

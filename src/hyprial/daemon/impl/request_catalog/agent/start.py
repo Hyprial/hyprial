@@ -1,5 +1,19 @@
 """The ``agent.start`` declaration: params, result and the enumerated error set.
 
+Decision record (A8, 2026-12-03; owner approved)
+- The contract names no concrete harness.  ``CLAUDE_CREDENTIAL_MISSING`` and
+  ``CODEX_CREDENTIAL_MISSING`` are one code, ``HARNESS_CREDENTIAL_MISSING``;
+  ``PI_P2_LAUNCH_UNTRUSTED`` is ``HARNESS_LAUNCH_UNTRUSTED``.  A harness-related
+  failure is a neutral code plus ``data.harness``, which names the harness the
+  caller asked for, so these two codes declare ``_HARNESS_FAILURE_DATA``
+  (``lastError`` and ``harness``) while every other launch code keeps the bare
+  ``_START_ERROR_DATA``.  The old names have no compatibility alias.
+- ``agent.start`` is the only method that declares the two codes.  The
+  lifecycle result carries a bare code, and ``lifecycle.start`` is shared with
+  other callers, so the ``agent.start`` orchestration attaches the harness
+  (``_with_harness`` in ``application/actors/agent_start``); nothing here
+  depends on where it is attached.
+
 Decision record (implB3, 2026-11-02; revB2 REJECT @ dd52727e49)
 - The start declaration moved out of ``lifecycle.py`` because the forward
   launch enumeration (revB2 B2-1) pushed the shared module over the 1000-line
@@ -14,8 +28,8 @@ Decision record (implB3, 2026-11-02; revB2 REJECT @ dd52727e49)
   (``_finish_start_attempt`` preserves a non-empty ``failure.code`` from
   ``HarnessProcessStarted.error``).  The declared launch family covers
   ``HARNESS_CWD_MISSING`` (launch-cwd validation in the harness IO port),
-  ``CLAUDE_CREDENTIAL_MISSING``/``CODEX_CREDENTIAL_MISSING`` (credential
-  preflights), ``PI_P2_LAUNCH_UNTRUSTED`` (pi P2 project trust),
+  ``HARNESS_CREDENTIAL_MISSING`` (credential preflights),
+  ``HARNESS_LAUNCH_UNTRUSTED`` (pi P2 project trust),
   ``AGENT_SECRET_RESOLUTION_FAILED`` (launch-time grant resolution, both the
   child-environment resolver and the custody materializer),
   ``AGENT_RUNTIME_LAUNCH_NOT_ACQUIRED`` (runtime-launch custody lease),
@@ -23,7 +37,9 @@ Decision record (implB3, 2026-11-02; revB2 REJECT @ dd52727e49)
   validation), ``PROVIDER_UNSAFE_PATH`` and ``UNSUPPORTED`` (legacy Claude
   native-root preparation) and the per-launch ``WORKER_PROXY_SETTINGS_INVALID``
   /``WORKER_PROXY_URL_INVALID``/``WORKER_PROXY_VENDORS_INVALID`` read.  Each
-  carries only the additive optional ``data.lastError``: the underlying
+  carries only the additive optional ``data.lastError``, except the two
+  neutral harness failures of the A8 record above, which also carry
+  ``data.harness``: the underlying
   domain rejection loses everything but its code on this boundary, and
   ``_start_failure_with_harness_error`` may attach the harness's published
   refusal.  ``AGENT_RUNTIME_CONTEXT_STALE`` (custody seam) stays declared via
@@ -169,6 +185,18 @@ _START_ERROR_DATA = {
     "required": [],
     "additionalProperties": False,
 }
+_HARNESS_FAILURE_DATA = {
+    "type": "object",
+    "properties": {
+        "lastError": {"type": "string", "minLength": 1},
+        "harness": {"type": "string", "minLength": 1},
+    },
+    "required": [],
+    "additionalProperties": False,
+}
+_HARNESS_FAILURE_CODES = frozenset({
+    ipc_errors.HARNESS_CREDENTIAL_MISSING, ipc_errors.HARNESS_LAUNCH_UNTRUSTED,
+})
 _HARNESS_ARGS_ERROR_DATA = {
     "type": "object",
     "properties": {
@@ -288,9 +316,8 @@ def _start_lifecycle_errors() -> tuple[MethodError, ...]:
 #: boundary; ``_start_failure_with_harness_error`` may add ``lastError``.
 _START_LAUNCH_CODES = (
     "HARNESS_CWD_MISSING",
-    "CLAUDE_CREDENTIAL_MISSING",
-    ipc_errors.CODEX_CREDENTIAL_MISSING,
-    "PI_P2_LAUNCH_UNTRUSTED",
+    ipc_errors.HARNESS_CREDENTIAL_MISSING,
+    ipc_errors.HARNESS_LAUNCH_UNTRUSTED,
     ipc_errors.AGENT_SECRET_RESOLUTION_FAILED,
     "AGENT_RUNTIME_LAUNCH_NOT_ACQUIRED",
     "SHARED_CREDENTIAL_CONFLICT",
@@ -303,9 +330,8 @@ _START_LAUNCH_CODES = (
 
 _START_LAUNCH_PRODUCERS = {
     "HARNESS_CWD_MISSING": "the harness IO port's launch-cwd validation",
-    "CLAUDE_CREDENTIAL_MISSING": "the Claude credential preflight",
-    ipc_errors.CODEX_CREDENTIAL_MISSING: "the Codex credential preflight",
-    "PI_P2_LAUNCH_UNTRUSTED": "the pi P2 project-trust resolution",
+    ipc_errors.HARNESS_CREDENTIAL_MISSING: "the harness credential preflight (Claude, Codex)",
+    ipc_errors.HARNESS_LAUNCH_UNTRUSTED: "the pi project-trust resolution",
     ipc_errors.AGENT_SECRET_RESOLUTION_FAILED: "launch-time secret-grant resolution",
     "AGENT_RUNTIME_LAUNCH_NOT_ACQUIRED": "the runtime-launch custody lease",
     "SHARED_CREDENTIAL_CONFLICT": "the launch shared-credential check",
@@ -321,7 +347,7 @@ def _start_launch_errors() -> tuple[MethodError, ...]:
     return tuple(
         MethodError(
             code,
-            data_schema=_START_ERROR_DATA,
+            data_schema=_HARNESS_FAILURE_DATA if code in _HARNESS_FAILURE_CODES else _START_ERROR_DATA,
             description=(
                 f"{_START_LAUNCH_PRODUCERS[code].capitalize()} refused the "
                 "forward launch; the start did not take effect. Data may name "

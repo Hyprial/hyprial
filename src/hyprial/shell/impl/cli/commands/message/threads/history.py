@@ -30,6 +30,8 @@ from hyprial.shell.impl.cli.commands.message.threads.reader import (
     FROM_HELP,
     ON_BEHALF_HELP,
     PAGE_MAX,
+    finish_history_page,
+    history_body_lines,
     reader_params,
     text,
 )
@@ -41,23 +43,15 @@ def _entries(answer: object) -> list[Mapping[str, Any]]:
     return [row for row in rows or [] if isinstance(row, Mapping)]
 
 
-def _render(data: Mapping[str, Any], conversation: str) -> str:
-    entries = _entries(data)
-    if not entries:
-        return "no messages"
+def _render(data: Mapping[str, Any], conversation: str, *, mode: str | None) -> str:
     lines: list[str] = []
-    for entry in entries:
+    for entry in _entries(data):
         lines.append(
             f"{timestamp(entry.get('createdAtMs'))}  {text(entry.get('from'))} -> "
             f"{text(entry.get('to'))}  {text(entry.get('intent'))}  {text(entry.get('messageId'))}"
         )
-        body = entry.get("message")
-        for line in (body if isinstance(body, str) else "").splitlines() or [""]:
-            lines.append(f"  {line}")
-    older = data.get("nextOlderCursor")
-    if isinstance(older, str) and older:
-        lines.append(f"older: --conversation {conversation} --mode older --cursor {older}")
-    return "\n".join(lines)
+        lines.extend(history_body_lines(entry))
+    return finish_history_page(data, conversation, lines, mode=mode)
 
 
 @message_app.command("history")
@@ -102,13 +96,15 @@ def message_history(
             if value is not None:
                 params[key] = value
         result = services.runtime.request("conversations.history", params)
+        page_mode = mode or ("after" if cursor is not None else None)
         if isinstance(result, Mapping) and is_group(conversation_id) and not json_output:
             names = display_names(read_members(services, caller, conversation_id))
             return CliResult(
-                result, render=lambda data: render_group_history(data, conversation_id, names)
+                result,
+                render=lambda data: render_group_history(data, conversation_id, names, mode=page_mode),
             )
         if isinstance(result, Mapping):
-            return CliResult(result, render=lambda data: _render(data, conversation_id))
+            return CliResult(result, render=lambda data: _render(data, conversation_id, mode=page_mode))
         return result
 
     services.runtime.execute(operation, json_output=json_output)

@@ -27,7 +27,15 @@ const deliveryLabels: Readonly<Record<NonNullable<ConversationMessage['delivery'
   'not-sent': '尚未发送', pending: '发送中', sent: '已发送', failed: '发送失败', unknown: '发送结果未知',
 };
 
-const BODY_NOT_RECORDED = '这条消息的正文没有记录在会话中。';
+export const BODY_NOT_RECORDED = '这条消息的正文没有记录在会话中。';
+
+export interface AgentHistoryState {
+  readonly status: 'loading' | 'ready' | 'error' | 'unconfirmed' | 'new' | 'unread';
+  readonly error?: string;
+  readonly stale?: boolean;
+  readonly notice?: string;
+  readonly empty?: boolean;
+}
 
 function stamp(createdAt: string): string {
   return new Date(createdAt).toLocaleString('zh-CN', { hour12: false });
@@ -37,7 +45,7 @@ function stamp(createdAt: string): string {
 export function AgentHistoryField({ target, messages, history, busy = false, disabled = false, renderAfterMessage, scrollRef, ...scrollHandlers }: {
   readonly target: SessionTarget;
   readonly messages: readonly ConversationMessage[];
-  readonly history?: { readonly status: 'loading' | 'ready' | 'error' | 'unconfirmed' | 'new' | 'unread'; readonly error?: string; readonly stale?: boolean };
+  readonly history?: AgentHistoryState;
   readonly busy?: boolean;
   readonly disabled?: boolean;
   readonly renderAfterMessage?: (message: ConversationMessage) => ReactNode;
@@ -54,6 +62,7 @@ export function AgentHistoryField({ target, messages, history, busy = false, dis
         {history.status === 'new' && <p className="chat-workspace__stale" role="status">还没有会话；发送第一条消息后会开始新会话。</p>}
         {history.status === 'error' && <ErrorState title="历史消息加载失败。" message={history.error ?? '请稍后重新查看。'} />}
         {history.status === 'ready' && history.error && <p role="alert">{history.error}；当前保留已读取的消息。</p>}
+        {history.status === 'ready' && history.notice && <p className="chat-workspace__stale" role="status">{history.notice}</p>}
         {localOnly && <p className="chat-workspace__stale" role="status">历史尚未读取，这里只显示你刚发送的消息。</p>}
         {!localOnly && (history.stale || (history.status !== 'ready' && thread.length > 0)) && <p className="chat-workspace__stale" role="status">当前显示上次取得的消息。</p>}
       </>}
@@ -62,7 +71,7 @@ export function AgentHistoryField({ target, messages, history, busy = false, dis
       aria-label={target.kind === 'group' ? `群聊 ${target.displayName} 的消息` : `与 ${target.displayName} 的消息`}
       aria-live="polite" aria-relevant="additions" aria-busy={!history || history.status === 'loading' || busy}
       aria-disabled={disabled} tabIndex={disabled ? -1 : 0} {...scrollHandlers}>
-      {thread.length === 0 && history?.status === 'ready' && <EmptyState title="暂无消息。" />}
+      {thread.length === 0 && history?.status === 'ready' && (history.empty ?? true) && <EmptyState title="暂无消息。" />}
       {thread.map(message => <article key={message.id} data-message-id={message.id} className="chat-workspace__message"
         data-author={message.author} data-membership-event={message.membershipEvent ? 'true' : undefined} data-delivery={message.delivery}>
         {message.author === 'system' && message.membershipEvent ? (

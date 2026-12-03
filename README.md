@@ -1,11 +1,13 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/hyprial-lockup-en-dark.png">
-  <img alt="Hyprial" src="docs/assets/brand/hyprial-lockup-en-light.png" width="420">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/mobe-lockup-dark.svg">
+  <img alt="mobe" src="docs/assets/brand/mobe-lockup-light.svg" width="320">
 </picture>
 
-### The organization layer for Agents and humans
+### mesh of beings — the organization layer for Agents and humans
+
+Built with ❤️ by [Hyprial](https://www.hyprial.com/)
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-D22128)](LICENSE)
@@ -21,16 +23,14 @@
 
 </div>
 
-> [!NOTE]
-> **The GitHub repository [`Hyprial/hyprial`](https://github.com/Hyprial/hyprial) is a read-only release mirror.**
-> Development happens on our internal Forgejo. We do not accept pull requests on GitHub yet —
-> please open an [issue](https://github.com/Hyprial/hyprial/issues) instead.
+## ✨ What is mobe?
 
-## ✨ What is HyprialOS?
+<img align="right" width="180" alt="mobé, the mobe mascot, floating and blinking" src="docs/assets/brand/mobe-alive.svg">
 
-HyprialOS (`hyprial`) is a decentralized, durable communication layer for AI agents and the
+mobe is a decentralized, durable communication layer for AI agents and the
 harnesses that run them. It gives every human and agent a persistent identity, a reliable inbox,
-shared workflows, and routines that keep working after you close the terminal.
+shared workflows, and routines that keep working after you close the terminal. The command-line
+tool, the Python package and this repository are named `hyprial`.
 
 You keep the tools you already use. A **connector** attaches an agent harness — Claude Code,
 Codex, Pi or DSH — and an **adapter** brings a human channel such as Lark (Feishu) into the same
@@ -62,18 +62,18 @@ and messages stay findable, recoverable and verifiable.
 ## 🏗️ Architecture
 
 <p align="center">
-  <img alt="HyprialOS architecture: adapters and connectors feed one daemon per machine; daemons talk over a Zenoh peer mesh" src="docs/assets/brand/architecture.svg" width="860">
+  <img alt="mobe conceptual architecture: clients reach the domain model (Cell, Graph, PAC, Message, Service) through the Daemon Request system API; the domain depends on stable runtime ports, and the actor engine and concrete implementations stay hidden in deep modules" src="docs/assets/brand/architecture.svg" width="860">
 </p>
 
 | Concept | What it does |
 | --- | --- |
 | **daemon** | Long-running process on each machine. It owns the transport session, the durable inbox, routing and managed runtime state, and is the authority for messages and recovery. |
 | **connector** | Attaches one harness session (Claude Code, Codex, Pi, DSH) to the daemon and manages its input, output and lifecycle. |
-| **adapter** | Connects an external platform (Lark today) and maps its identities and messages onto HyprialOS addresses and delivery. |
+| **adapter** | Connects an external platform (Lark today) and maps its identities and messages onto mobe addresses and delivery. |
 | **PAC** | Declarative dispatch and tracking: task graphs, conditions and wait rules. It does not do the work itself. |
 | **routine** | A scheduled duty cycle that starts PAC runs from board annotations. |
 | **OrgFS** | The replicated shared file space that organizations are built on. |
-| **sidecar** | A helper process that HyprialOS verifies and controls (Tailcat, shipped in the wheel) for device keys and forwarding. |
+| **sidecar** | A helper process that mobe verifies and controls (Tailcat, shipped in the wheel) for device keys and forwarding. |
 
 The full vocabulary is in [GLOSSARY.md](GLOSSARY.md). The design records start at
 [docs/design/design.md](docs/design/design.md).
@@ -237,7 +237,7 @@ Most pages under `docs/` are written in Chinese with English technical terms.
 
 ## 🗺️ Status and roadmap
 
-HyprialOS is in active development. Releases follow the version in [`VERSION`](VERSION), and every
+mobe is in active development. Releases follow the version in [`VERSION`](VERSION), and every
 release is recorded in [CHANGELOG.md](CHANGELOG.md). Long-term goals and release obligations are
 in [ROADMAP.md](ROADMAP.md).
 
@@ -253,15 +253,10 @@ Work in progress includes:
 
 ## 🤝 Contributing
 
-Thank you for your interest! Development currently happens on the internal network:
+Thank you for your interest! Report bugs and request features in
+[GitHub issues](https://github.com/Hyprial/hyprial/issues).
 
-- 🐛 **Everyone** can report bugs and request features in
-  [GitHub issues](https://github.com/Hyprial/hyprial/issues).
-- 🔧 **Code contributions need access to the development network.** Please contact a maintainer
-  to request access. The GitHub mirror does not accept pull requests yet.
-
-To read the code and run the tests, clone the public mirror. With development-network access,
-use the internal remote a maintainer gives you instead; the steps are the same.
+To read the code and run the tests:
 
 ```bash
 git clone https://github.com/Hyprial/hyprial.git
@@ -272,10 +267,11 @@ uv run ruff check .
 ./contract/run-all.sh --isolated-only
 ```
 
-Feature branches go into the current `release/v*` integration branch; `dev` only accepts
-`release/*` and `hotfix/*` pull requests. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the test
-rules, pull-request checklist and branch model, and [AGENTS.md](AGENTS.md) if you contribute
-through a coding agent.
+Name branches `<type>/<slug>` (for example `feat/…`, `fix/…`, `docs/…`) and open pull
+requests against `dev`, the single integration branch; keep work in progress as a draft.
+Releases are cut from tested commits in `dev` history. Read [CONTRIBUTING.md](CONTRIBUTING.md)
+for the test rules, pull-request checklist and branch model, and [AGENTS.md](AGENTS.md) if you
+contribute through a coding agent.
 
 | Toolchain | Version | Needed for |
 | --- | --- | --- |
@@ -292,5 +288,5 @@ attach real credentials or production data.
 
 ## 📄 License
 
-HyprialOS is licensed under the [Apache License 2.0](LICENSE).
+mobe is licensed under the [Apache License 2.0](LICENSE).
 Copyright 2026 Hyprial Tech.

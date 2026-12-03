@@ -395,6 +395,7 @@ GROUP_HISTORY_CASES = (
             "nextCursor": None,
             "legacyConversationId": GROUP_ID,
             "recordAvailable": True,
+            "pageCompleteness": "complete",
             "memberNames": {
                 OPERATOR: "alice",
                 WORKER_ID: "worker",
