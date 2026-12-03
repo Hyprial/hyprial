@@ -100,27 +100,32 @@ def test_org_state_read_uses_its_own_error_declarations(
     assert str(failed.value) == f"org.network: {diagnostic}"
 
 
-def test_transient_at_entrypoint_emits_single_safe_failure_line() -> None:
+@pytest.mark.posix_only("signal.SIGALRM")
+def test_transient_at_entrypoint_emits_single_safe_failure_line(tmp_path: Path) -> None:
     program = """
 import runpy
+import subprocess
 import sys
 from pathlib import Path
-
-from hyprial.kernel import ipc_errors
 
 sys.path.insert(0, str(Path(sys.argv[1]).parent))
 import _daemon_runner
 
 
 def fail():
-    raise ipc_errors.IpcTimeoutError(sys.argv[2])
+    daemon = _daemon_runner.IsolatedDaemon(Path(sys.executable), Path(sys.argv[3]), 'test-node')
+    subprocess.run = lambda *args, **kwargs: subprocess.CompletedProcess(
+        [], 2, '{"ok":false,"code":"IPC_TIMEOUT"}', sys.argv[2],
+    )
+    daemon.command('org', 'create', 'group-test', '--json')
+    raise AssertionError('transient fixture did not fail')
 
 
 _daemon_runner.hyprial_executable = fail
 runpy.run_path(sys.argv[1], run_name='__main__')
 """
     completed = subprocess.run(
-        [sys.executable, "-c", program, str(SCENARIO), SENSITIVE_MARKER],
+        [sys.executable, "-c", program, str(SCENARIO), SENSITIVE_MARKER, str(tmp_path)],
         env={**os.environ, "HYPRIAL_TAILCAT_BINARY": sys.executable,
              "HYPRIAL_TAILCAT_LABRELAY": sys.executable},
         capture_output=True, text=True, timeout=15, check=False,
