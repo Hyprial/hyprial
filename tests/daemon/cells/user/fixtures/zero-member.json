@@ -1,0 +1,15 @@
+{
+  "schema": "hyprial-cell/v1",
+  "kind": "user",
+  "cellId": "c.wq7yxhtshi7grfd4h2coygbtri",
+  "binding": { "type": "subject", "value": "u.12345678-1234-4321-8123-123456789abc" },
+  "authority": "user:u.12345678-1234-4321-8123-123456789abc",
+  "scope": { "kind": "owner", "org": null },
+  "name": "Demo User",
+  "members": [],
+  "params": { "user.issuer": "https://issuer.example.org" },
+  "permissions": {},
+  "revision": 1,
+  "retired": false,
+  "updatedAtMs": 1796169600000
+}
