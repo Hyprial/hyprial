@@ -169,6 +169,7 @@
 | KP-181 | 接收方对某授权人的扫描超限时，看不到他其间的撤销 | 接受（「未知」不等于「没有授权」） |
 | KP-182 | `contract/run-all.sh --isolated-only` 在 dev 上固定红（11/14）：没有 daemon 时 `message send/ack/targets` 答 `NODE_ID_NOT_CONFIGURED`，runner 期望 `DAEMON_UNAVAILABLE` | 待修（由消息/身份线决定以哪边为准；不在 #112 内） |
 | KP-183 | `test_smoke_cleanup.py::test_a_pid_that_cannot_be_signalled_is_reported_left_and_the_others_are_still_stopped` 本机全量偶发一次：`assert len(others) >= 2` 实得 1 | 观察（确认 1 次；原因未知；空闲与超载下都没有复现，不凭猜测改断言或时限） |
+| KP-184 | `test_enforcement_faults.py` 的 `…ends_within_a_bound[a-derivation-stuck-on-the-push-of-that-port]` 偶发失败：最后一条断言 `fault_file.exists() is False`（与同文件其余用例一起跑时约 12%–23%，单独跑约 2%） | 观察（dev 上同样复现；重跑即可；原因是测试的等待点等不到任何东西，产品行为无误；不在别的分支上修） |
 
 ## KP-001 tailscale.com derphttp 经 HTTP 代理时被拒区域慢失败
 
@@ -1987,3 +1988,12 @@
 - 决定：观察，不改断言，不加等待。原因未知。
 - 依据：该文件及其目录与 dev 逐字节相同（`git diff --quiet 4996472318 <分支> -- tests/tooling/release/shell/daemon/`）。之后的运行都没有再出现：同一分支 `a7c536bb9a` 的本机全量一次；公开 CI 在 `a7c536bb9a` 上的全量（4 片）一次；空闲时整文件 8 次（每次 10 passed，约 124 秒）；64 个占满 CPU 的进程下该用例 20 次（每次约 45 秒）。「CPU 负载下第二个子进程来不及被看到」这个猜想因此不成立，没有采用。代码里读到的事实：`smoke_bundle.py` 在 `stop_daemon` 等到第一个 daemon 退出之后才第一次调用 `carriers()`，而测试替身每次调用都先记录再抛错，所以计数只来自这一次枚举；它需要在那一次枚举里看到两个进程。哪两个进程、那次少的是哪一个，没有确定。
 - 负责人：CI / 发布维护者。发现于 hc-intg 收口（#112）。下次出现时先保存那次运行的 `evidence["steps"]` 与 ledger 的 `describe()` 输出，再判断。
+
+## KP-184 `test_enforcement_faults.py` 的 unexpose 上界用例偶发失败：`assert daemon.fault_file.exists() is False`
+
+- 现象：`tests/daemon/service_grants/enforcement/wiring/test_enforcement_faults.py::test_an_unexpose_during_a_maintenance_derivation_stuck_in_one_step_ends_within_a_bound[a-derivation-stuck-on-the-push-of-that-port]` 偶发失败。前面的断言都通过（`taken < bound`、wire 上该端口的最后一条命令是 `unexpose`、它之后没有别的命令、grant 的撤销与保留），只有最后一条失败：`AssertionError: assert True is False`，即测试武装的一次性故障文件 `daemon/fault.json` 在用例结束时还在。失败的那次运行明显更短：用例单独计时 1.5 秒对通过时的 10.9 秒，连同同文件的其余用例 41.7 秒对 51 秒，差的正好是一个 sidecar 响应超时。公开 CI 上失败 1 次。
+- 影响：全量偶发一条红，会把无关 PR 的 CI 打红。失败的是测试自己的收尾断言，被测的 unexpose 上界与端口状态在该次运行里都符合预期；读到的失败现场里产品行为也是对的（见依据）。
+- 规避：重跑该用例、该文件或失败的分片。
+- 决定：观察，不改断言、不加等待。不在发现它的分支上修：该测试与它用到的夹具都和 dev 相同。原因已由失败现场确定，修法在一个受控实验里验证过：17 个用例原样重复 40 次，这一条失败 9 次；只把这一条用例的等待换成「故障文件已被 sidecar 消费」、其余不变，再重复 40 次，失败 0 次（每次运行的日志都记有替换生效的标记）。这个替换只用测试进程内的插件完成，没有改仓库里的文件。
+- 依据：相关目录与 dev 逐字节相同（`tests/daemon/service_grants/enforcement/`、`tests/fixtures/network/fake_forwarding_sidecar.py`、`src/hyprial/daemon/impl/service_grants/`、`src/hyprial/daemon/impl/forwarding/`，`git diff --quiet origin/dev <分支> -- <路径>`）。与同文件其余 15 个用例和 `test_two_node_conversation_reads.py` 的 1 个一起运行（共 17 个，单进程）：dev 的 `2b9cbf4725` 上 25 次里失败 4 次，`intg/hc-terminal-backend` 的 `99cfec0310` 上 25 次里失败 3 次，同一分支另 40 次里失败 9 次，每次都是这一条用例、这一条断言。单独运行这一条用例 43 次，失败 1 次。失败现场是这样读到的（在仓库之外用一份加了记录的夹具副本，仓库未改）：测试为 PORT 上的 `expose` 武装一次 `drop` 故障，然后调用 `wait_for_wire("expose")`，意思是等派生卡在对 PORT 的下发上；但启动时的重放和前面的 `network.expose` 已经把 `expose`（和 `membership-status`）写进 wire 记录了，所以这一步立刻返回，什么也没有等。接着测试的 `unexpose` 和派生的下发赛跑：派生先认领 PORT，下发才会发出、被故障丢弃、等满响应超时，用例通过；`unexpose` 先进入 `begin_removal`，派生的 `claim_port(PORT)` 返回 `False`，按设计不再下发一个正在撤销的端口，于是那条被丢弃的下发根本没有发出，没有谁去消费故障文件，PORT 在这次运行里没有被下发过，所以它在这个用例里收到的第一条命令就是 `unexpose`；那次现场里 `unexpose` 用了 5 毫秒就完成，端口与 grant 的状态符合预期，报出的失败只有最后这一条断言。两种顺序下产品行为都符合 enforcer 文件头写明的规则（派生不重开列表之后已开始撤销的端口）。同一参数化的另一个用例（`…on-the-roster-read`）的 `wait_for_wire("membership-status")` 出于同样的原因也等不到任何东西，那一条没有见到失败。同两轮 CI 里另有两个用例各失败过一次，原因都没有查，所在目录同样与 dev 逐字节相同：`tests/daemon/conversations/two_node/test_two_node_conversation_reads.py::test_second_node_reads_first_nodes_conversation_only_after_an_explicit_join`（把时钟拨过 sweep 间隔后 `assert cell in _listed(reader)` 得到空集合；它包含在上面那 17 个用例里，本机 170 次里没有复现），`tests/daemon/harnesses/actors/authority/lifecycle/test_lifecycle.py::test_failed_process_stop_is_retained_for_later_full_drain`（第二次 `stop(timeout=1.0)` 之后 `drain_complete` 仍为 `False`；没有在本机重复过）。同一次提交的 CI 重跑第 2 次、第 3 次之后全绿。
+- 负责人：CI / 发布维护者，与服务授权（service grants）强制执行线的维护者。发现于 hc-intg 收口（#112）。
