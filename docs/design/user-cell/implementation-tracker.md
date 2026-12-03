@@ -28,6 +28,12 @@
 | UC14 | 跨 owner 的参与者空间与 ACL | UC04、UC07、Org/Storage/Messaging 对齐 | 14–30 | messaging 按去重排序的参与者选择 chat space；同集合的不同会话有各自文档。加入第二人保持原私有空间 ACL，验证同组织第三人不可读，并发建立/恢复与退组不丢历史。 |
 | UC15 | 删除旧写入路径，实机验收及收口 | UC10、UC11、UC13、UC14 | 14–34 | 清点旧地址生成点、隐藏 agent 特例、旧写入口及调用方；全量复验各片已生效的 AST 规则与反例、Daemon Request 的 M8/A8 公开面及 CLI/GUI 请求和呈现边界。复演无 Agent 首登、旧安装切换、双机收件和三设备撤销。核对术语、指南、适用 skill 和最终 merge SHA。 |
 
+## 12 月 4 日的 dev 合入窗口
+
+按 Allen 在 [UC01](https://github.com/Hyprial/mobe/pull/156#issuecomment-7385837089) 和 [UC02](https://github.com/Hyprial/mobe/pull/157#issuecomment-7385838420) 的通知，[#155](https://github.com/Hyprial/mobe/pull/155) 合入后安排产品改名，最晚北京时间 12 月 4 日 03:00 冻结 dev 合入。以 [#152](https://github.com/Hyprial/mobe/pull/152) 的实际合入 SHA 为准。跨过窗口的分支先用已合入版本的 `scripts/rename/` 对本分支执行幂等改名，再合并改名后的 dev，核对新 base/head 的增量差异、独审及 CI。已待合并的卡需要改 head 时重新占用在制名额。负责人统一处理合并。
+
+改名后模块迁移顺序为 0 → 6 → 7 → 1–5 → 8–9。cells/user/org 在步骤 5 迁入 `core/domain/cells`；在途分支按对应 AST manifest 重放。步骤 7 后主线计划在 `core/runtime/agent`、`core/edge/adapters/provider` 实现模型绑定。按 [#154 的协调留言](https://github.com/Hyprial/mobe/pull/154#issuecomment-7385839374) 对照 #97/#135，并继续为 UC03 收集实际实现证据。
+
 ## UC03 合入证据
 
 可以先准备零成员 JSON、codec 测试向量、writer 拒绝样本和 Storage Port 接口约定。按 [#142 §8.2 步骤 5](https://github.com/Hyprial/mobe/blob/4996472318ea17210040022247edb9c9e76e0220/docs/design/module-structure-target-2026-12-03.md#L199-L214)，新增 user kind 的产品改动须等下表两项实现进入 dev。由 jjkysy 在 UC03 登记各自的实现 PR、dev 合并 SHA 和可复验的路径或测试，再更新状态。
