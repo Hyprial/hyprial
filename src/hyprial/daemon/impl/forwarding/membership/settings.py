@@ -1,4 +1,4 @@
-"""Private tailnet settings and the single transitional upper-layer policy."""
+"""Private tailnet settings."""
 from __future__ import annotations
 
 import json
@@ -70,7 +70,3 @@ def private_inbound(home: Path) -> str:
         return inbound_target_from_listener(reserve_loopback_listener())
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     return validate_inbound_target('unix:' + str(directory / 'zenoh.sock'))
-
-
-def trust_upper_layers(app) -> bool:
-    return False

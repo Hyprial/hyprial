@@ -86,6 +86,7 @@ _TABLE_KEY: dict[str, tuple[str, ...]] = {
     "deprecated_shared_channels": ("channel",),
     "zenoh_endpoints": ("direction", "ordinal"),
     "service_connections": ("name",),
+    "service_connection_origins": ("name",),
     "service_registry": ("id",),
     "service_registry_entries": ("ordinal",),
 }
@@ -239,6 +240,13 @@ def _expected_tables(state: DesiredState) -> dict[str, list[dict[str, Any]]]:
         "service_connections": [
             {"name": item.name, "local_port": item.local_port}
             for item in state.service_connections
+        ],
+        "service_connection_origins": [
+            {
+                "name": item.name,
+                "grant_origin_json": None if item.grant_origin is None else json.dumps(item.grant_origin.to_json()),
+            }
+            for item in state.service_connections if item.origin_known
         ],
         "service_registry": (
             []

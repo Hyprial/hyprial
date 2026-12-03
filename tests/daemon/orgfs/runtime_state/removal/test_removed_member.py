@@ -44,8 +44,8 @@ def _members(peer, space_id: str) -> set[str]:
 
 
 def test_a_removed_member_learns_its_removal_and_nothing_after_it(peers: Peers) -> None:
-    owner = peers.add("node-owner", OWNERS["node-owner"], trust=False, runtime_class=_FixedOwnerRuntime)
-    member = peers.add("node-member", OWNERS["node-member"], trust=False, runtime_class=_FixedOwnerRuntime)
+    owner = peers.add("node-owner", OWNERS["node-owner"], runtime_class=_FixedOwnerRuntime)
+    member = peers.add("node-member", OWNERS["node-member"], runtime_class=_FixedOwnerRuntime)
     space_id = owner.fs.create_space("team").space_id
     owner.fs.invite(space_id, member.author, "rw")
     member.fs.join(space_id)
@@ -81,8 +81,8 @@ def test_a_removed_member_learns_its_removal_and_nothing_after_it(peers: Peers) 
 
 
 def test_a_node_whose_author_never_was_a_member_is_refused(peers: Peers) -> None:
-    owner = peers.add("node-owner", OWNERS["node-owner"], trust=False, runtime_class=_FixedOwnerRuntime)
-    stranger = peers.add("node-stranger", OWNERS["node-stranger"], trust=False, runtime_class=_FixedOwnerRuntime)
+    owner = peers.add("node-owner", OWNERS["node-owner"], runtime_class=_FixedOwnerRuntime)
+    stranger = peers.add("node-stranger", OWNERS["node-stranger"], runtime_class=_FixedOwnerRuntime)
     space_id = owner.fs.create_space("team").space_id
     owner.fs.write_text(space_id, "shared.md", "base")
 

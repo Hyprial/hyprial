@@ -6,8 +6,7 @@
 #   observations go to it.  ``RuntimeDirectory`` calls ``schedule_sync_from``
 #   and ``announce`` on it unchanged.
 # - Design §3.5 as ruled after F1 (node gate ruling): the node gate is
-#   presence (checked by the sync itself) and, unless
-#   ``trust_tailnet_members`` (read at every call), ``principal(node)`` being
+#   presence (checked by the sync itself) and ``principal(node)`` being
 #   a current member of the space.  ``principal(node)`` is resolved the same
 #   way for every space, plain or org: the device-owner index (live rows and
 #   trash history, ``_device_owner_index``) of every org directory space this
@@ -261,8 +260,6 @@ class StateLifecycle:
         resolver = self._device_owner_resolver(space_id)
 
         def gate(node: str) -> bool:
-            if self._trust_tailnet_members:
-                return True
             try:
                 principal = resolver(node)
             except Exception as exc:

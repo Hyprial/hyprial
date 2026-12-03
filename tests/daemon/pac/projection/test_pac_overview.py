@@ -6,7 +6,7 @@ orgfs path is exercised by the multi-user scenario, not here.
 
 from __future__ import annotations
 
-from tests.support.tailnet_daemon import bind_admitted
+from tests.support.tailnet_daemon import bind_runtime
 import base64
 
 import json
@@ -378,14 +378,15 @@ def test_publish_exchanges_ipc_bytes_across_two_daemon_runtimes(
     peer_app = application("node-peer", "peer@example.test")
     try:
         time.sleep(0.3)
-        online = {"node-owner", "node-peer"}.__contains__
         owner_runtime = owner_app._require_orgfs_runtime()
         peer_runtime = peer_app._require_orgfs_runtime()
-        # Cold loopback replicas stand in for already-admitted private peers.
-        bind_admitted(owner_runtime, owner_transport, supplier_online=online)
-        bind_admitted(
+        device_owners = {"node-owner": "user:owner@example.test", "node-peer": "user:peer@example.test"}
+        owner_runtime.bind_device_owner_hint(device_owners.get)
+        peer_runtime.bind_device_owner_hint(device_owners.get)
+        bind_runtime(owner_runtime, owner_transport, supplier_online=device_owners.__contains__)
+        bind_runtime(
             peer_runtime, peer_transport,
-            supplier_online=online,
+            supplier_online=device_owners.__contains__,
             holder_candidates=lambda: ("node-owner",),
         )
         space_id = owner_app._handle_orgfs("orgfs.create", {"name": "overview"})[

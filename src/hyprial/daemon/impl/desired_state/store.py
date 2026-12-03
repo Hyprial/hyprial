@@ -38,7 +38,7 @@ from .documents import (
 )
 from .sessions import _DesiredStateSessionsMixin
 from .store_io import _DesiredStateStoreIoMixin
-from .services import ServiceRegistry
+from .services import ServiceConnection, ServiceGrantOrigin, ServiceRegistry
 from .settlements import _HarnessSettlementStoreMixin
 from .bindings.store import ModelBindingStore
 from .bindings.schema import migrate_launch_reference
@@ -223,10 +223,10 @@ class DesiredStateStore(
         finally:
             self._lock.release()
 
-    def set_service_connection(self, name: str, local_port: int) -> DesiredState:
-        from .services import ServiceConnection
-
-        connection = ServiceConnection.from_json({"name": name, "localPort": local_port})
+    def set_service_connection(
+        self, name: str, local_port: int, grant_origin: ServiceGrantOrigin | None = None,
+    ) -> DesiredState:
+        connection = ServiceConnection(name, local_port, grant_origin, origin_known=True)
         with self._lock:
             state = self.load()
             connections = {item.name: item for item in state.service_connections}

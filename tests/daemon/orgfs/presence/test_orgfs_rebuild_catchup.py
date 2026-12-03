@@ -221,12 +221,13 @@ def _joined_pair(tmp_path, *, logger=None):
     reader_session = bus.session()
     presence = _Presence(reader_session)
     # Catch-up fixture models private sidecar admission, not directory enrollment (§7).
-    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-owner", author="user:owner", trust_tailnet_members=True)
+    device_owners = {"node-owner": "user:owner", "node-reader": "user:reader"}
+    owner = OrgFsRuntime(tmp_path / "owner", node_id="node-owner", author="user:owner", device_owner_hint=device_owners.get)
     reader = OrgFsRuntime(
         tmp_path / "reader",
         node_id="node-reader",
         author="user:reader",
-        trust_tailnet_members=True,
+        device_owner_hint=device_owners.get,
         logger=logger,
     )
     owner.bind_transport(owner_session, supplier_online=lambda _peer: True)
@@ -378,14 +379,15 @@ def test_directory_anti_entropy_closes_three_member_late_join_gap(
     bob_session = bus.session("node-bob")
     carol_session = bus.session("node-carol")
     # Directory convergence follows private sidecar admission (§7), not vice versa.
+    device_owners = {"node-alice": "user:alice@example", "node-bob": "user:bob@example", "node-carol": "user:carol@example"}
     alice = OrgFsRuntime(
-        tmp_path / "alice", node_id="node-alice", author="user:alice@example", trust_tailnet_members=True
+        tmp_path / "alice", node_id="node-alice", author="user:alice@example", device_owner_hint=device_owners.get
     )
     bob = OrgFsRuntime(
-        tmp_path / "bob", node_id="node-bob", author="user:bob@example", trust_tailnet_members=True
+        tmp_path / "bob", node_id="node-bob", author="user:bob@example", device_owner_hint=device_owners.get
     )
     carol = OrgFsRuntime(
-        tmp_path / "carol", node_id="node-carol", author="user:carol@example", trust_tailnet_members=True
+        tmp_path / "carol", node_id="node-carol", author="user:carol@example", device_owner_hint=device_owners.get
     )
     bob_online = {"node-alice"}
     runtimes = (alice, bob, carol)
@@ -540,12 +542,19 @@ def _offline_rejections(peer: Peer) -> set[str]:
 def test_supplier_online_edge_applies_buffered_announce_before_sync(state_peers: StatePeers) -> None:
     """F1b: the race from the field (cr-old-3) heals on Carol's online edge, no tick."""
 
-    alice, _bob, carol, _space_id = _state_three_members(state_peers)
-    assert "node-carol" in _offline_rejections(alice)
+    alice, bob, carol, space_id = _state_three_members(state_peers)
+    runtime = alice.runtime
+    assert runtime is not None
+    assert carol.node_id in _offline_rejections(alice)
     holds(lambda: _expect_state_devices(alice, ["node-alice"]), duration=0.2)
 
-    carol.runtime._mesh(_space_id).announce()  # noqa: SLF001 - Carol's held-space announce
-    state_peers.network.show("node-alice", "node-carol")
+    carol.sync(space_id).announce()
+    eventually(lambda: assert_directory_drained(runtime))
+    assert carol.node_id in runtime._pending_announces
+    holders = runtime._holder_snapshot(space_id)
+    assert bob.node_id in holders
+    assert carol.node_id not in holders
+    state_peers.network.show(alice.node_id, carol.node_id)
 
     eventually(lambda: _expect_state_devices(alice, ["node-alice", "node-carol"]))
 
@@ -591,13 +600,14 @@ def test_four_member_sequential_join_earliest_joiner_converges_without_restart(
     bus = _Bus()
     nodes = ("alice", "bob", "carol", "dave")
     # Sequential cold joins on the private sidecar-admitted path (§7).
+    device_owners = {f"node-{name}": f"user:{name}@example" for name in nodes}
     runtimes = {
         name: OrgFsRuntime(
-            tmp_path / name, node_id=f"node-{name}", author=f"user:{name}@example", trust_tailnet_members=True
+            tmp_path / name, node_id=f"node-{name}", author=f"user:{name}@example", device_owner_hint=device_owners.get
         )
         for name in nodes
     }
-    bob_online = {f"node-{name}" for name in nodes}
+    bob_online = set(device_owners)
     try:
         for name, runtime in runtimes.items():
             runtime.bind_transport(
@@ -625,7 +635,7 @@ def test_four_member_sequential_join_earliest_joiner_converges_without_restart(
             if name == "bob":
                 _eventually(lambda: _expect_devices(bob, ["node-alice", "node-bob"]))
                 bob_online.clear()
-                bus.blocked_updates.update((peer, "node-bob") for peer in (f"node-{name}" for name in nodes) if peer != "node-bob")
+                bus.blocked_updates.update((peer, "node-bob") for peer in device_owners if peer != "node-bob")
                 _wait_for_sync_idle(bob, space.space_id)
         everyone = ["node-alice", "node-bob", "node-carol", "node-dave"]
         _eventually(lambda: _expect_devices(alice, everyone))
@@ -678,13 +688,14 @@ def test_concurrent_joiners_converge_on_each_other_by_anti_entropy(
     bus = _Bus()
     nodes = ("alice", "bob", "carol")
     # Concurrent cold joins on the private sidecar-admitted path (§7).
+    device_owners = {f"node-{name}": f"user:{name}@example" for name in nodes}
     runtimes = {
         name: OrgFsRuntime(
-            tmp_path / name, node_id=f"node-{name}", author=f"user:{name}@example", trust_tailnet_members=True
+            tmp_path / name, node_id=f"node-{name}", author=f"user:{name}@example", device_owner_hint=device_owners.get
         )
         for name in nodes
     }
-    online = {name: {f"node-{name}" for name in nodes} for name in nodes}
+    online = {name: set(device_owners) for name in nodes}
     try:
         for name, runtime in runtimes.items():
             runtime.bind_transport(
@@ -710,7 +721,7 @@ def test_concurrent_joiners_converge_on_each_other_by_anti_entropy(
         for name in ("bob", "carol"):
             online[name].clear()
             node = f"node-{name}"
-            bus.blocked_updates.update((peer, node) for peer in (f"node-{name}" for name in nodes) if peer != node)
+            bus.blocked_updates.update((peer, node) for peer in device_owners if peer != node)
             _wait_for_sync_idle(runtimes[name], space.space_id)
         OrgFsDirectoryStore(bob.facade).put_device(
             "group-late", _device("bob@example", "node-bob")
@@ -728,7 +739,7 @@ def test_concurrent_joiners_converge_on_each_other_by_anti_entropy(
             assert runtime.anti_entropy_tick(clock) == 0
         # Measured from every starting offset: within k = 2 online holders.
         for name in ("bob", "carol"):
-            online[name].update(f"node-{name}" for name in nodes)
+            online[name].update(device_owners)
         ticks = _ticks_to_converge(
             (bob, carol),
             clock,

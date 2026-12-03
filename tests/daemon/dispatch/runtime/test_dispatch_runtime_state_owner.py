@@ -718,27 +718,35 @@ def test_a_stampless_attempt_never_steers(
 def test_concurrent_dispatch_scans_offer_one_envelope_only(
     tmp_path: Path, actor_host,
 ) -> None:
-    harnesses = _CellHarnesses()
+    from .scan_window import ScanWindow
+
+    window = ScanWindow()
+
+    class ConcurrentPort(_CellPort):
+        def headless_envelope(self, worker, delivery):
+            envelope = super().headless_envelope(worker, delivery)
+            window.admissions.wait(5)
+            return envelope
+
+    class HeldHarnesses(_CellHarnesses):
+        def dispatch(self, envelope: object) -> bool:
+            return window.hold_dispatch(super().dispatch(envelope))
+
+    harnesses = HeldHarnesses()
     inbox = _CellInbox(_worker_message())
-    port = _CellPort(_cell_snapshot())
+    port = ConcurrentPort(_cell_snapshot())
     bridge = _cell_bridge(tmp_path, harnesses, inbox, port, actor_host=actor_host)
     bridge.start()
     try:
-        barrier = threading.Barrier(2)
+        def scan() -> int:
+            return bridge._dispatch_actor_deliveries("worker", frozenset())
 
-        def scan() -> None:
-            barrier.wait(2)
-            bridge._dispatch_actor_deliveries("worker", frozenset())
-
-        threads = [threading.Thread(target=scan) for _ in range(2)]
-        for thread in threads:
-            thread.start()
-        for thread in threads:
-            thread.join(5)
-        deadline = time.monotonic() + 5
-        while len(harnesses.envelopes) < 1 and time.monotonic() < deadline:
-            time.sleep(0.01)
-        assert len(harnesses.envelopes) == 1
+        with window.after_both_scans(scan):
+            assert window.entered.wait(5)
+            state = bridge._dispatch_offers.projection()
+            assert (state.pending, state.overloaded, state.completed) == (1, 1, 0)
+            assert len(harnesses.envelopes) == 1
+            assert not window.finished.is_set()
     finally:
         bridge.stop()
 

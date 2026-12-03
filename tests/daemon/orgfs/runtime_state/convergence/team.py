@@ -38,7 +38,7 @@ class FixedOwnerRuntime(OrgFsRuntime):
 
 
 def add(peers: Peers, name: str) -> Peer:
-    return peers.add(name, OWNERS[name], trust=False, runtime_class=FixedOwnerRuntime)
+    return peers.add(name, OWNERS[name], runtime_class=FixedOwnerRuntime)
 
 
 def team(peers: Peers) -> tuple[Peer, Peer, Peer, str]:

@@ -95,10 +95,11 @@ def test_four_member_sequential_join_converges_by_announce_catch_up_without_f2(
 
     bus = _Bus()
     nodes = ("alice", "bob", "carol", "dave")
+    device_owners = {f"node-{name}": f"user:{name}@example" for name in nodes}
     runtimes = {
         name: OrgFsRuntime(
             tmp_path / name, node_id=f"node-{name}", author=f"user:{name}@example",
-            trust_tailnet_members=True,  # Holder catch-up after private admission (§7).
+            device_owner_hint=device_owners.get,
         )
         for name in nodes
     }

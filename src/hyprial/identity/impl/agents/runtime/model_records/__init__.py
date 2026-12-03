@@ -8,8 +8,9 @@ the value. Grant route_required is checked separately at each resolution.
 from __future__ import annotations
 
 import json
+import os
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from uuid import uuid4
@@ -100,7 +101,8 @@ def read(path: Path) -> ModelSecretRecord:
 
 def write(path: Path, values: Mapping[str, str], *, route_field: str | None = None,
           route: ModelServiceRoute | None = None, create_only: bool = False,
-          connection: Mapping[str, object] | None = None, expected_revision: int | None = None) -> None:
+          connection: Mapping[str, object] | None = None, expected_revision: int | None = None,
+          before_publish: Callable[[os.stat_result], None] | None = None) -> None:
     updates = validate_values(values)
     if connection is not None:
         connection = configuration(connection)
@@ -144,4 +146,4 @@ def write(path: Path, values: Mapping[str, str], *, route_field: str | None = No
             if isinstance(saved_route, ModelConnection) and (name in updates or name == route_field):
                 validate_key(merged.get(name))
         record = ModelSecretRecord(merged, routes, configured, schema)
-        write_private_file_atomic(path, record.encode(), exclusive=create_only)
+        write_private_file_atomic(path, record.encode(), exclusive=create_only, before_publish=before_publish)

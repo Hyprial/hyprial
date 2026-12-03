@@ -78,11 +78,12 @@ def _pair(tmp_path):
     owner_transport = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     peer_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     # Verified hydration after private sidecar admission (§7); hashes stay enforced.
+    device_owners = {"node-owner": "user:owner", "node-peer": "user:peer"}
     owner = OrgFsRuntime(
-        tmp_path / "owner", node_id="node-owner", author="user:owner", trust_tailnet_members=True
+        tmp_path / "owner", node_id="node-owner", author="user:owner", device_owner_hint=device_owners.get
     )
     peer = OrgFsRuntime(
-        tmp_path / "peer", node_id="node-peer", author="user:peer", trust_tailnet_members=True
+        tmp_path / "peer", node_id="node-peer", author="user:peer", device_owner_hint=device_owners.get
     )
     time.sleep(0.3)
     online = {"node-owner", "node-peer"}.__contains__

@@ -3,12 +3,7 @@
 #   in the org directory space belongs to a current member.  This test builds
 #   a real org directory (``group-acme`` with the owner-created roots and one
 #   device row per node, written through ``OrgFsDirectoryStore`` as the org
-#   layer does) instead of trusting the tailnet.
-# - Bootstrap copies the legacy device-row tests (mesh/device_rows,
-#   mesh/test_orgfs_device_row_owner.py): the directory replicates while the
-#   tailnet is trusted, because a member's first device row can only reach
-#   the owner from that member's own, not yet known, device.  Trust is then
-#   switched off; the runtime reads the flag at every gate call.
+#   layer does). The fixture supplies device ownership during bootstrap.
 # - A member removed while partitioned keeps writing; after healing, the owner
 #   and the remaining member refuse its node and never show its writes.
 """Node gate of ``OrgFsRuntime`` over a real org directory space."""
@@ -63,9 +58,7 @@ def test_a_removed_members_node_fails_the_node_gate_and_its_writes_never_land(pe
     for peer in (owner, alice, bob):
         eventually(lambda peer=peer: _assert_equal(_devices(peer, space_id), expected))
 
-    for peer in (owner, alice, bob):
-        assert peer.runtime is not None
-        peer.runtime._trust_tailnet_members = False  # noqa: SLF001 - end of the trusted bootstrap
+    peers.device_owners.clear()
     assert _gate(owner, space_id, "node-alice") and _gate(owner, space_id, "node-bob")
     assert not _gate(owner, space_id, "node-stranger")
     alice.fs.write_text(space_id, "alice.md", "from alice")

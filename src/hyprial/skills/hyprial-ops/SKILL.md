@@ -161,7 +161,7 @@ stderr 只输出 `moved: hyprial <旧参数>  →  hyprial <新参数>` 一行�
   Casdoor 自动发现只登记待办，不代替操作员确认。`org delete` 拒绝隐式删除最后 authority。
   设备 key 在 `hyprial login` 时生成；
   `hyprial doctor` 的 `tailcat-sidecar`、`device-key` 两项缺失时为 warn，存在但无效时为 fail。
-- Tailnet 升级：daemon 与边车须同时升级到 stdio v6，维护窗口先升级固定 authority；
+- Tailnet 升级：daemon 与边车须同时升级到 stdio v7（跨机器的边车间控制协议仍为 v1，同机 daemon 与边车须同批升级），维护窗口先升级固定 authority；
   不支持混合版本或自动选举。旧邀请返回 `INVITE_VERSION_UNSUPPORTED`，须重新签发 v2。
   成员表只由边车维护；Directory 是发布副本，不是准入来源。一次性离线迁移遇到
   `MIGRATION_AUTHORITY_MISSING` 时补齐明确的 owner 设备 pin，禁止任意选择设备（0.5.5.1.1）：
@@ -187,9 +187,9 @@ stderr 只输出 `moved: hyprial <旧参数>  →  hyprial <新参数>` 一行�
   恢复 authority 时 member 可以立即为 true，普通成员须重新获取租约。就绪字段不等于消息已送达。
   首次 create/join 探测空成员表使用不带 tailnetId 的 status；未知 tailnet 的定向 status
   返回 `MEMBERSHIP_NOT_INITIALIZED`，不要把任意成员表错误当作空表。
-  `forwarding.tailnet.trustMembersForUpperLayers` 默认 true，仅作用于边车管理的私有 Unix
-  transport；它同时绕过 OrgFS supplier/requester 的目录成员检查，不绕过文档校验或管理权限。
-  0.5.5.1 未实现 Zenoh ACL，共用 session 不保证跨组织完全隔离；不要宣称设置 false 已补齐 ACL。
+  OrgFS 检查候选供方节点时，须能解析其设备归属，且所属主体须是目标 space 的当前成员。
+  处理同步和 blob 请求时，服务端检查请求中的 author 是否为该 space 的成员。已移除的 author
+  只能同步该 space 的 `meta` 文档（可包含后续成员变更），不能同步 `tree` 或内容文档，也不能获取 blob。
   re-pin 使用 `hyprial org repin <tailnetId> --authority <deviceId> [--control-port 7448] --yes`。
   先停止所有节点的写入与 daemon；命令持有本地 daemon ownership fence，运行中拒绝
   `NETWORK_NOT_QUIESCENT`。这里“离线”只指各节点业务停用，不是零网络：边车仍开 control/peer

@@ -219,7 +219,7 @@ def test_retire_replay_uses_original_mtls_and_target_after_local_ready_changes(
         w, _ = enroll_ready(c)
     old = w.read()
     with LoopbackAuthority(
-        [], ca=c.ca, require_client_cert=True, max_sessions=2
+        [], ca=c.ca, require_client_cert=True, max_sessions=2, followup_accept_timeout=4.0
     ) as server:
         c.binding = replace(
             c.binding, config=replace(c.binding.config, origin=server.origin)

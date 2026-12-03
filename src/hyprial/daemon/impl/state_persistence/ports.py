@@ -372,7 +372,7 @@ class _Generation:
                 self.projection.publish(self.desired.published_state())
             elif isinstance(command, SetServiceConnection):
                 result = self.desired.set_service_connection(
-                    command.name, command.local_port
+                    command.name, command.local_port, command.grant_origin
                 )
                 self.projection.publish(result)
             elif isinstance(command, RemoveServiceConnection):
