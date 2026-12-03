@@ -35,6 +35,7 @@ from tests.support.tailnet_membership import FakeMembershipSidecar, key
 from tests.support.tailnet_daemon import bind_runtime
 
 from ..orgfs.presence.test_orgfs_rebuild_catchup import _Bus
+from ..orgfs.runtime_state.support import eventually
 
 OWNER = "owner@example"
 INVITEE = "x@example"
@@ -253,6 +254,7 @@ def test_first_join_through_two_daemon_applications(
             for entry in invitee_fs.members(created[space])
         )
     device_doc = f"directory/devices/{INVITEE}/{invitee.node_id}.json"
+    eventually(lambda: inviter_runtime.facade.stat(created["spaceId"], device_doc))
     inviter_runtime.await_text(created["spaceId"], device_doc, timeout=5)
     rows = OrgFsDirectoryStore(inviter_runtime.facade).list_devices(ORG)
     (row,) = [entry for entry in rows if entry.owner == INVITEE and entry.device_id == invitee.node_id]
