@@ -1,6 +1,6 @@
-# PyPI 正式发版：只发 stable（2026-12-03，WIP）
+# PyPI 正式发版：只发 stable（2026-12-03）
 
-状态：WIP 设计，待负责人确认第 6 节的开放问题。
+状态：负责人已同意第 6 节的 D1–D3（Allen，2026-12-03）；O4 随改名设计的 Q3 决定。实现交给后续 session，见第 8 节。
 前置：[Hyprial/mobe#150](https://github.com/Hyprial/mobe/pull/150) 加入了 `pypi-publish.yml` 与占位包 `mobe 0.0.0`；
 [改名设计](product-rename-mobe-2026-12-03.md) 合入并完成改名后，本文的实现才开始。
 
@@ -37,8 +37,9 @@ dev ─→ 固定候选 SHA ───┤                  └─→ pypi-publish
 
 ## 3. 版本与构建
 
-- PyPI 版本号等于 `v<VERSION>` 的 `X.Y.Z`，不带 `+g<sha7>`。来源 SHA 写进 wheel 内置的
-  `_gui/release.json`（`sourceCommit`），并记录在发布记录里。
+- PyPI 版本号等于 `v<VERSION>` 的 `X.Y.Z`，不带 `+g<sha7>`。按 D1，stable 的 GitHub Release 与 R2 wheel
+  同样不带 `+g`，三处是同一批文件。来源 SHA 写进 wheel 内置的 `_gui/release.json`（`sourceCommit`），
+  并记录在发布记录里。nightly 与 internal 仍带 `+g<sha7>`。
 - 只上传 wheel，不上传 sdist。完整构建需要 Rust、Go 和 Node，用户机器上从 sdist 构建会失败，
   而且错误信息难以理解。没有对应 wheel 的平台应该得到“no matching distribution”。
 - 平台闭集与 R2 相同：`macosx_13_0_arm64`、`macosx_13_0_x86_64`、
@@ -53,11 +54,12 @@ dev ─→ 固定候选 SHA ───┤                  └─→ pypi-publish
 
 1. 输入 `tag=v<VERSION>`。tag 必须已经存在，并指向 dev 祖先链中的提交；
    GitHub 上 stable 轨道的 Release 必须已经指向该提交。PyPI 不会抢在 stable 之前发布。
-2. 从该 tag 的提交构建 5 个平台 wheel。复用 GitHub 上重建的分平台 wheel 构建工作流
-   （reusable workflow），并选择不加 local 段的版本样式。
+2. 不重新构建：从 stable 的 GitHub Release 下载 5 个 wheel 和 `SHA256SUMS`，逐个校验摘要。
+   按 D1，这批文件就是 R2 上的 stable 文件，PyPI 与 R2 字节一致。
 3. 检查：恰好 5 个文件，平台标签属于上述闭集，METADATA 版本等于 `X.Y.Z`，
    `release.json` 的 `sourceCommit` 等于 tag 的提交，不存在 sdist。
 4. 冒烟：每个平台在原生 runner 上新建 venv，安装 wheel，运行 `mobe --version`。
+   stable 发布链已对同一批文件做过完整验收，这里只确认下载到的文件可安装。
    测试 home 指向临时目录，不读取任何用户配置。
 5. 上传 job 使用 GitHub environment `pypi`，需要负责人审批，权限为 `id-token: write`，
    用 `uv publish --trusted-publishing always` 上传。
@@ -65,28 +67,41 @@ dev ─→ 固定候选 SHA ───┤                  └─→ pypi-publish
 ## 5. 与现有规则的关系
 
 - `release-rules.md` 第 3 节要求 Forgejo、GitHub 与 R2 三方 wheel 一致。Forgejo 已归档。
-  PyPI 的 wheel 版本字符串与 R2 不同（没有 `+g<sha7>`），所以字节一定不同。
-  一致性改为：同一来源 SHA，同一平台闭集，`release.json` 的 `sourceCommit` 相同。
-  见开放问题 O1。
+  按 D1，stable 改为 GitHub Release、R2 与 PyPI 三方一致：5 个 wheel 的 SHA-256 完全相同。
 - PyPI 版本不可覆盖。上传失败可以重试同一批文件，内容有误只能 yank 并发布新的补丁版本。
 - 发布记录增加 PyPI 一行：版本、来源 SHA、workflow run ID、5 个文件的 SHA-256。
 
-## 6. 开放问题（待负责人决定）
+## 6. 决定（Allen，2026-12-03）
 
-- **O1** stable 的 R2/GitHub wheel 是否也改为不带 `+g<sha7>`，使 PyPI 与 R2 的 stable 字节完全一致？
-  建议：改。stable 的来源已由 `v*` tag 唯一确定，`+g` 只对 nightly 和 internal 有区分作用。
-- **O2** PyPI publisher 目前的 Environment 是 `(Any)`。建议在 PyPI 端改为 `pypi`，同时在 GitHub
-  建立同名 environment，并设置必需审批人。这样只有经过审批的 job 能换取上传凭证。
-- **O3** PyPI 安装的用户没有安装器写下的 `install.json` 回执。`mobe daemon upgrade` 或自动升级遇到
-  这类安装时，建议只提示 `uv tool upgrade mobe`，不自行切换到 R2 轨道。
-- **O4** 第一个正式版本号由改名设计的 Q3（破坏性版本号）决定。
+- **D1** stable 的 GitHub Release、R2 与 PyPI 使用同一批不带 `+g<sha7>` 的 wheel，三处字节一致。
+  stable 的来源已由 `v*` tag 唯一确定，`+g` 只对 nightly 和 internal 有区分作用。
+  安装器、`SHA256SUMS` 解析和升级逻辑须接受 stable 文件名中没有 `+g` 段。
+- **D2** PyPI publisher 的 Environment 从 `(Any)` 改为 `pypi`。GitHub 上建立同名 environment，
+  设置负责人为必需审批人；`pypi-publish.yml` 的上传 job 声明 `environment: pypi`。
+  这样只有经过审批的 job 能换取上传凭证。顺序：先在 GitHub 建 environment 并合入声明它的工作流，
+  再改 PyPI 端，否则当前的占位工作流会被拒绝。
+- **D3** 从 PyPI 安装的用户没有安装器写下的 `install.json` 回执。`mobe daemon upgrade` 与自动升级
+  遇到这类安装时只提示 `uv tool upgrade mobe`，不自行切换到 R2 轨道。
+- **O4**（仍待定）第一个正式版本号，随改名设计的 Q3（破坏性版本号）决定。
 
 ## 7. 实施清单
 
 - [ ] 改名合入（`hyprial` → `mobe`，`HYPRIAL_TRACK` → `MOBE_TRACK`）。
-- [ ] GitHub 上重建分平台 wheel 构建工作流（5 个原生 runner + manylinux2014 镜像），增加版本样式输入。
+- [ ] GitHub 上重建分平台 wheel 构建工作流（5 个原生 runner + manylinux2014 镜像）；stable 构建不加 `+g`（D1）。
 - [ ] GitHub 上重建 `release-tag` 与 stable Release 发布（原工作流在已归档的 Forgejo 上）。
-- [ ] `pypi-publish.yml` 增加 `target: release`，实现第 4 节的检查与冒烟。
-- [ ] 负责人完成 O2：GitHub environment `pypi` 与 PyPI publisher 的 environment 设置。
+- [ ] 安装器、`SHA256SUMS` 解析与升级逻辑接受不带 `+g` 的 stable 文件名，并有测试（D1）。
+- [ ] `pypi-publish.yml` 增加 `target: release`，实现第 4 节的下载校验与冒烟。
+- [ ] 升级逻辑识别 PyPI 安装并只提示 `uv tool upgrade mobe`，并有测试（D3）。
+- [ ] D2：GitHub 建 environment `pypi`（审批人 Allen，需仓库管理员）→ 上传 job 声明 `environment: pypi` 并合入 → 负责人把 PyPI publisher 的 Environment 改为 `pypi`。
 - [ ] `release-rules.md` 与 `wheel-distribution.md` 写入 PyPI 入口与一致性规则。
 - [ ] 第一个正式版本：先 dry-run，再审批上传，并按第 5 节记录。
+
+## 8. 交接给后续 session
+
+- 本文 D1–D3 已定，实现前不必再问。O4 未定：实现不依赖它，但第一次正式上传前必须定。
+- 开工前检查改名是否已合入 `dev`（[Hyprial/mobe#152](https://github.com/Hyprial/mobe/pull/152)）。
+  未合入时只能做与名字无关的部分，不要用 `hyprial` 名字写新的发布代码。
+- GitHub environment 需要仓库管理员创建；session 的 `gh api` 不能读写 environments，
+  这一步交给负责人，并在 PR 里写明。
+- 占位包 `mobe 0.0.0` 已于 2026-12-03 上传（run `47131650153`，记录见 `release-rules.md` 的 PyPI 小节），
+  `target: placeholder` 保留以备复查，不再上传。
