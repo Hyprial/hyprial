@@ -312,6 +312,10 @@ def test_blocked_dormant_and_shared_credential_rows_match_the_declaration(
     assert rows["blocked"]["blockReason"] == "provider-quota"
     assert rows["dormant"]["workerState"] == "dormant"
     assert rows["dormant"]["idleAgeMs"] == 90_000
+    assert all(
+        "nativePath" not in row and "targetPath" not in row
+        for row in rows["shared"]["sharedCredentials"]
+    )
     assert rows["shared"]["sharedCredentials"][0]["harness"] == "claude"
     assert rows["shared"]["sharedCredentials"][0]["status"] in {
         "ready",
