@@ -210,6 +210,9 @@ function ci(pr) {
   const rollup = pr.checks.length && pr.totalChecks === pr.checks.length && pr.checks.every(c=>c.result==="SKIPPED") ? "全部跳过" : stateText(pr.ci);
   const head = element("summary",rollup + " · " + pr.totalChecks + " 项");
   details.append(head);
+  if (pr.commitCi && pr.commitCi !== pr.ci) {
+    details.append(link(pr.url + "/checks","同一提交在 GitHub 的总汇总 · " + stateText(pr.commitCi)));
+  }
   const priority = s => ["FAILURE","ERROR","CANCELLED","TIMED_OUT","ACTION_REQUIRED"].includes(s) ? 0 :
     ["PENDING","IN_PROGRESS","QUEUED","EXPECTED"].includes(s) ? 1 : 2;
   const checks = [...pr.checks].sort((a,b)=>priority(a.result)-priority(b.result) || Number(b.required)-Number(a.required));
