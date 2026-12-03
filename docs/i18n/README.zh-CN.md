@@ -248,7 +248,8 @@ uv run ruff check .
 ./contract/run-all.sh --isolated-only
 ```
 
-功能分支先合入当前的 `release/v*` 集成分支；`dev` 只接受 `release/*` 与 `hotfix/*` 的 PR。
+分支命名为 `<type>/<slug>`（如 `feat/…`、`fix/…`、`docs/…`），PR 以唯一集成分支 `dev` 为目标；
+未完成的工作保持 Draft。发布从 `dev` 历史中已验证的提交中选取。
 测试要求、PR 清单与分支模型见 [CONTRIBUTING.md](../../CONTRIBUTING.md)；通过 coding agent
 贡献请读 [AGENTS.md](../../AGENTS.md)。
 

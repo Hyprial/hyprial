@@ -267,10 +267,11 @@ uv run ruff check .
 ./contract/run-all.sh --isolated-only
 ```
 
-Feature branches go into the current `release/v*` integration branch; `dev` only accepts
-`release/*` and `hotfix/*` pull requests. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the test
-rules, pull-request checklist and branch model, and [AGENTS.md](AGENTS.md) if you contribute
-through a coding agent.
+Name branches `<type>/<slug>` (for example `feat/…`, `fix/…`, `docs/…`) and open pull
+requests against `dev`, the single integration branch; keep work in progress as a draft.
+Releases are cut from tested commits in `dev` history. Read [CONTRIBUTING.md](CONTRIBUTING.md)
+for the test rules, pull-request checklist and branch model, and [AGENTS.md](AGENTS.md) if you
+contribute through a coding agent.
 
 | Toolchain | Version | Needed for |
 | --- | --- | --- |
