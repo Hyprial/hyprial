@@ -24,8 +24,8 @@
 
 - Clients：CLI、GUI、MCP/SDK 与外部 Adapter。
 - System API：Daemon Request 等统一访问契约。
-- Domain Model：Cell、PAC、Message，以及各自领域 Graph。
-- Runtime Contracts：Cell Runtime、Harness Runtime、Agent Runtime、Harness Runtime、Provider Port、Storage/Transport 等稳定能力边界。
+- Domain Model：Cell、PAC、Message、Service，以及各自领域 Graph。
+- Runtime Contracts：Cell Runtime、Agent Runtime、Harness Runtime、Provider Port、Storage/Transport 等稳定能力边界。
 - Hidden Implementations：Actor Engine、Harness 适配器、Magpie 适配器、SQLite、Zenoh 与 OS 资源。它们不是领域层级，也不应出现在 Cell 的直接依赖图中。
 
 ### 2.2 模块依赖视图
@@ -94,7 +94,7 @@ Harness Adapters (Claude Code / Codex / Pi / ...)
 
 - Cell 只通过 Agent Runtime 使用“模型能力”，不直接依赖 Provider Port 的实现；Agent Runtime 再通过 Provider Port 调用当前 Provider Adapter。Cell 不知道 Magpie 的包名、HTTP API、配置文件或进程管理方式。
 - Agent Runtime 负责解析 Agent 的模型绑定、选择 Provider Adapter，并通过 Harness Runtime 管理执行能力生命周期和错误语义。Harness Runtime 通过 Harness Port 接入具体 Harness Adapter。
-- Magpie 可以被替换、升级或在特定部署中不存在，而不要求修改 Cell 领域代码。
+- Magpie 可以在 Provider Adapter 边界后被替换或升级，而不要求修改 Cell 领域代码。按照已批准的 Provider/Magpie 设计，Magpie 是目标部署中的必需网关依赖；“可替换”描述的是架构依赖方向，不代表当前设计支持无 Magpie 的模型执行。
 - 具体 Harness 可替换；Harness 特有协议与 SDK 限定在 Adapter 内。
 - 如果实现需要 Cell 直接依赖某个 Adapter，先检查是否缺少 Runtime Port，或 Port 是否泄漏了实现细节。
 
@@ -141,4 +141,4 @@ Harness Adapters (Claude Code / Codex / Pi / ...)
 
 - [原始架构设计记录](design.md)
 - [Actor 资源与 Runtime 目标设计](actor-rustify-target-architecture-2026-10-24.md)
-- [Provider / Magpie 目标设计](provider-magpie-2026-11-27.md)
+- [Provider / Magpie 目标设计（PR #97 固定提交）](https://github.com/Hyprial/hyprial/blob/de958a94ce92b86db5fd1d3bf64a8e1c271b9933/docs/design/provider-magpie-2026-11-27.md)
