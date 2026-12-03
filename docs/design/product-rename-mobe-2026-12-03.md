@@ -23,6 +23,7 @@ mobe 是正式产品名，Hyprial（拟像未来）只作公司名。代码里�
 | R6 | 只追加（WORM）材料与历史快照不改写：`docs/notes/`、`docs/evidence/`、`gui/evidence/`、`scripts/archived/`、refactor 工具里用 SHA 钉住的快照，以及 CHANGELOG 中已发布版本的段落。 |
 | R7 | 不保留 `hyprial` 命令或 `hyprial` Python 包作为兼容别名。旧安装仍有自己的 `hyprial` 命令，新安装只有 `mobe`。 |
 | R8 | 更早的产品名 Harness Bridge 一并改为 mobe：MCP server 名 `harness-bridge` 改为 `mobe`，agent 看到的工具前缀从 `mcp__harness-bridge__` 变为 `mcp__mobe__`；`HARNESS_BRIDGE_*` 常量、harness 扩展名和文档标题同样改名。指向内部仓库地址的链接按 Q2 处理。 |
+| R9 | 只处理 GitHub 仓库（原 Q2，2026-12-03）。Forgejo 上的 `HyprialOS/hyprial` 已归档，不再改名，也不在其上运行改名。文档里指向 `code.hyprial.com/HyprialOS/…` 的链接是历史引用，原样保留；作为运行时标识的 Forgejo 路径改为 GitHub 路径，例如 Go 模块路径改为 `github.com/Hyprial/mobe/sidecar/mobe-tailcat`。 |
 
 ## 3. 现状盘点（2026-12-03，`dev` @ `28c4e4d7`）
 
@@ -112,7 +113,9 @@ mobe 是正式产品名，Hyprial（拟像未来）只作公司名。代码里�
 
 ### 5.4 在哪个仓库运行
 
-GitHub 上的这个仓库是过滤后的副本，缺少 `docs/notes/`、`docs/evidence/` 等只追加目录，以及部分内部 skill。改名脚本要在内容最完整的仓库上运行，保证排除规则覆盖所有只追加目录；之后照常同步到 GitHub。具体在哪个仓库运行见待定问题 Q2。
+只在 GitHub 仓库上运行（R9）。`docs/notes/`、`docs/evidence/` 只存在于已归档的 Forgejo 仓库，不在 GitHub 仓库里，不受影响。仍在 GitHub 仓库中的只追加目录（`gui/evidence/`、`scripts/archived/`）照 R6 排除。
+
+与 Forgejo 交互的脚本（例如 `scripts/ci/attach_wheel_assets.py`、`scripts/ci/github_publish.py`、`scripts/ci/cancel-queue-plan.py`、`scripts/verify/tagaccept.sh`）随 Forgejo 归档已不再使用。它们是否退役另行处理，改名只替换其中的产品名。
 
 ## 6. 发布与外部操作
 
@@ -120,7 +123,7 @@ GitHub 上的这个仓库是过滤后的副本，缺少 `docs/notes/`、`docs/ev
 |---|---|---|
 | 公网 PyPI 占名 `mobe` | 有 PyPI 账号的维护者 | 现在即可。项目目前不往公网 PyPI 发布，占名是为了防止别人抢注。安装链路在内部包仓库之后回落到公网 PyPI，有人抢注同名包时会被错装。 |
 | Forgejo 包仓库里的包名改为 `mobe` | 有发布权限的维护者 | 第一次以 `mobe` 发布时 |
-| GitHub 仓库改名为 `Hyprial/mobe` | 仓库管理员 | 本设计记录合入后、改名 PR 开工前。GitHub 会把旧地址重定向到新地址，改名 PR 中写入的新地址可以当场验证 |
+| GitHub 仓库改名为 `Hyprial/mobe` | 仓库管理员 | 改名 PR 开工前（负责人 2026-12-03 决定立即执行）。GitHub 会把旧的网页、git 和 API 地址重定向到新地址；只要不再新建名为 `Hyprial/hyprial` 的仓库，重定向就一直有效 |
 | `dl.hyprial.com` 上的安装脚本和 wheel 文件名 | 发布链 | 改名后的第一个正式版本 |
 | CHANGELOG 破坏性变更说明、卸载旧版本的步骤 | 改名 PR | 与改名同时 |
 
@@ -128,11 +131,10 @@ PyPI 不能只占名不上传：项目名在第一次上传成功后才存在，
 
 ## 7. 待定问题
 
-原 Q1（是否改 Harness Bridge 这个名字）已由 R8 裁定。
+原 Q1（是否改 Harness Bridge 这个名字）已由 R8 裁定，原 Q2（在哪个仓库运行）已由 R9 裁定。
 
 | # | 问题 | 选项 | 何时定 |
 |---|---|---|---|
-| Q2 | 改名在哪个仓库运行；Forgejo 的组织 `HyprialOS`、仓库 `harness-bridge` 是否改名（影响 Go 模块路径、包仓库地址、内部 remote，以及文档里指向这些地址的链接） | 只改 GitHub；或 Forgejo 同时改名 | 改名脚本定稿前 |
 | Q3 | 破坏性版本的版本号 | 升主版本；或在当前版本线上发布 | 发布前 |
 
 ## 8. 验证
@@ -152,4 +154,4 @@ PyPI 不能只占名不上传：项目名在第一次上传成功后才存在，
 
 ## 9. 证据状态
 
-第 3 节的数字是 2026-12-03 在 `dev`（`28c4e4d7`，以及 LibCST 试跑时的 `e51b6b0f`）上统计的，试跑副本已删除。只追加目录不在本 GitHub 副本中，其中的 `hyprial` 数量未统计（UNKNOWN）。
+第 3 节的数字是 2026-12-03 在 `dev`（`28c4e4d7`，以及 LibCST 试跑时的 `e51b6b0f`）上统计的，试跑副本已删除。`docs/notes/`、`docs/evidence/` 只在已归档的 Forgejo 仓库中，不在本次范围内。
