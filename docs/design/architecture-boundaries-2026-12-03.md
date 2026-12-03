@@ -108,7 +108,7 @@ Cell 不直接指向 Model Provider Port 或 Harness Port；两条路径都经 A
 | A5 PAC Isolation | PAC 只通过 Cell Address/Message/公开能力协作 | PAC 直接访问 Cell 私有状态、私有存储或实现模块 |
 | A6 Graph Ownership | 领域 Graph 只由对应领域权威读写 | 跨域绕过接口直接访问数据库/表/文件 |
 | A7 Composition Root | 具体实现选择集中在 composition root | 领域模块隐式实例化或全局发现实现 |
-| A8 Stable Runtime Surface | 对外 API 不泄漏 Rust ABI、Engine、mailbox、线程或第三方类型 | 领域契约出现实现专属类型 |
+| A8 Stable Runtime Surface | 对外 API（Daemon Request 契约）不泄漏 Rust ABI、Engine、mailbox、线程或第三方类型，也不暴露 Harness/Provider 的实现细节：原生目录与文件路径、启动环境变量、凭据位置，以及以具体 Harness 或 Provider 命名的错误码；Harness 相关失败用中性错误码加 `harness` 字段表达 | 领域契约出现实现专属类型；契约 schema 或错误码出现上述实现细节 |
 
 检查应以 Python AST/import graph、包边界规则和必要的文本/配置扫描实现；文本扫描只作补充，不能替代语义 import 检查。每条规则应有允许列表、反例测试和明确的例外到期条件。对现存违规先建立基线，不应把历史债务误报为本次新增回归。
 
