@@ -1,6 +1,6 @@
 /**
  * Decision record (PR 4b-C/S3/S4 browser acceptance, 2026-11-17..2026-11-22)
- * - Tests `hyprial gui` with and without `--with-dev-tools` across
+ * - Tests `mobe gui` with and without `--with-dev-tools` across
  *   `contract-mock` (N, M) and the isolated real daemon (N-daemon, D).
  * - Under the single-process Python host (#2985), `gui.secrets.length === 0`
  *   (no `request-http` bearer capability file exists).
@@ -30,10 +30,10 @@ for (const scenario of [
 ]) {
   test(`actual CLI developer tools case ${scenario.name}: ${scenario.devTools ? '--with-dev-tools' : 'no flag'} over ${scenario.driver}`, { timeout: 420_000 }, async () => {
     if (!driverEnabled(scenario.driver)) {
-      recordNotRun(`actual-cli dev-tools ${scenario.name}`, 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+      recordNotRun(`actual-cli dev-tools ${scenario.name}`, 'filtered by MOBE_ACCEPTANCE_DRIVERS');
       return;
     }
-    await withRoot(`hyprial-gui-dev-tools-${scenario.name.toLowerCase()}-`, async (root) => {
+    await withRoot(`mobe-gui-dev-tools-${scenario.name.toLowerCase()}-`, async (root) => {
       let daemon = null;
       let gui = null;
       try {

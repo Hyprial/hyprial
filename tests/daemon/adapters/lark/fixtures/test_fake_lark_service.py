@@ -20,10 +20,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.contracts.endpoint import LARK_BASE_URL_ENV
-from hyprial.daemon.impl.adapters.lark.outbound.stream import LarkEventStream
-from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkSdkError
-from hyprial.daemon.impl.adapters.lark.outbound.sdk import LarkSdkGateway
+from mobe.daemon.impl.adapters.lark.contracts.endpoint import LARK_BASE_URL_ENV
+from mobe.daemon.impl.adapters.lark.outbound.stream import LarkEventStream
+from mobe.daemon.impl.adapters.lark.outbound.sdk_base import LarkSdkError
+from mobe.daemon.impl.adapters.lark.outbound.sdk import LarkSdkGateway
 
 ROOT = Path(__file__).resolve().parents[5]
 FAKE = ROOT / "contract" / "e2e" / "_fake_lark.py"

@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import manysys
-from hyprial.kernel.impl.manysys.fs import locality
+from mobe.kernel import manysys
+from mobe.kernel.impl.manysys.fs import locality
 
 
 def test_native_local_directory(tmp_path):

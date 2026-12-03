@@ -3,7 +3,7 @@
 Targets (0.5.5.2): ``service``→``org service``, ``fs``→``org fs``.
 Old paths keep no
 alias: they exit 2 and print one greppable
-``moved: hyprial <old>  →  hyprial <new>`` line.  A bare ``hyprial init`` must
+``moved: mobe <old>  →  mobe <new>`` line.  A bare ``mobe init`` must
 still initialize — ``init`` becomes a group, not help-only.
 """
 
@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.shell.impl.cli.runtime import entry as cli
 
 #: Old top-level name → its path under the owning group.
 MOVED_FAMILIES: dict[str, tuple[str, ...]] = {
@@ -22,7 +22,7 @@ MOVED_FAMILIES: dict[str, tuple[str, ...]] = {
     "fs": ("org", "fs"),
 }
 
-#: Old argv (without the ``hyprial`` program name) → new argv.
+#: Old argv (without the ``mobe`` program name) → new argv.
 MOVED_ARGV: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
     (("service",), ("org", "service")),
     (("fs",), ("org", "fs")),
@@ -44,7 +44,7 @@ def group_paths(group: Any, path: tuple[str, ...] = ()) -> dict[tuple[str, ...],
 
 
 def _render(old: tuple[str, ...], new: tuple[str, ...]) -> str:
-    return f"moved: hyprial {' '.join(old)}  →  hyprial {' '.join(new)}"
+    return f"moved: mobe {' '.join(old)}  →  mobe {' '.join(new)}"
 
 
 def test_moved_families_left_the_top_level() -> None:
@@ -58,9 +58,9 @@ def test_family_is_registered_under_its_new_parent(
     old: str, new_path: tuple[str, ...]
 ) -> None:
     groups = group_paths(cli.app)
-    assert new_path in groups, f"hyprial {' '.join(new_path)} is not a group"
+    assert new_path in groups, f"mobe {' '.join(new_path)} is not a group"
     siblings = {info.name for info in cli.app.registered_groups}
-    assert new_path[0] in siblings, f"hyprial {new_path[0]} is missing"
+    assert new_path[0] in siblings, f"mobe {new_path[0]} is missing"
 
 
 @pytest.mark.parametrize("old,new", MOVED_ARGV)
@@ -95,30 +95,30 @@ def test_old_path_line_is_exact(
 
 
 def test_service_move_points_at_org_service_only() -> None:
-    """`hyprial service` moves under org; `hyprial daemon service` stays separate."""
+    """`mobe service` moves under org; `mobe daemon service` stays separate."""
 
     result = CliRunner().invoke(cli.app, ["service"])
     printed = (result.stdout or "") + (result.stderr or "")
-    assert "moved: hyprial service  \u2192  hyprial org service" in printed, printed
+    assert "moved: mobe service  \u2192  mobe org service" in printed, printed
     assert "daemon service" not in printed, printed
 
 
 def test_moved_line_format_is_frozen() -> None:
     """Negative controls: prefix removal and arrow-spacing drift must both red."""
 
-    from hyprial.shell.impl.cli.runtime import legacy_paths
+    from mobe.shell.impl.cli.runtime import legacy_paths
 
     assert legacy_paths.MOVED_PREFIX == "moved: "
     assert legacy_paths.MOVED_ARROW == "  \u2192  "
     assert (
         legacy_paths.render_moved(("service",), ("org", "service"))
-        == "moved: hyprial service  \u2192  hyprial org service"
+        == "moved: mobe service  \u2192  mobe org service"
     )
     assert (
         legacy_paths.render_moved(
             ("fs", "space", "list"), ("org", "fs", "space", "list")
         )
-        == "moved: hyprial fs space list  \u2192  hyprial org fs space list"
+        == "moved: mobe fs space list  \u2192  mobe org fs space list"
     )
 
 
@@ -138,11 +138,11 @@ class _FakeRuntime:
 
 
 class _FakeInitServices:
-    """Just enough of the CLI service face for a bare ``hyprial init``."""
+    """Just enough of the CLI service face for a bare ``mobe init``."""
 
     # dev #2151 made autostart the default, so bare ``init`` now reaches the
     # supervisor install and catches its refusal on this services face.
-    from hyprial.shell.impl.cli.commands.common.support import CliError
+    from mobe.shell.impl.cli.commands.common.support import CliError
 
     def __init__(self) -> None:
         self.calls: list[dict[str, Any]] = []
@@ -150,7 +150,7 @@ class _FakeInitServices:
         self.home_initialized = False
         self.completed = False
 
-    def initialize_hyprial_home(self) -> None:
+    def initialize_mobe_home(self) -> None:
         self.home_initialized = True
 
     def _initialize_org_context(self) -> None:
@@ -167,7 +167,7 @@ class _FakeInitServices:
 def test_bare_init_still_initializes(monkeypatch: pytest.MonkeyPatch) -> None:
     """``init`` becomes a group, so guard that no arguments still initialize."""
 
-    from hyprial.shell.impl.cli.commands.init import init as init_module
+    from mobe.shell.impl.cli.commands.init import init as init_module
 
     fake = _FakeInitServices()
     monkeypatch.setattr(init_module, "get_services", lambda: fake)

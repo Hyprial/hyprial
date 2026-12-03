@@ -6,17 +6,17 @@ import os
 import shutil
 from pathlib import Path
 import pytest
-import hyprial.identity.impl.agents.migration.coordinator as migration_module
-from hyprial.identity.impl.agents import (
+import mobe.identity.impl.agents.migration.coordinator as migration_module
+from mobe.identity.impl.agents import (
     AgentConfig,
 )
-from hyprial.identity.impl.agents.migration._base import (
+from mobe.identity.impl.agents.migration._base import (
     AgentHomeMigrationError,
     AgentMigrationAuthorization,
     MigrationEntry,
     MigrationPhase,
 )
-from hyprial.identity.impl.agents.migration.coordinator import (
+from mobe.identity.impl.agents.migration.coordinator import (
     AgentMigrationCoordinator,
     )
 

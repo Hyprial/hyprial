@@ -1,12 +1,12 @@
 # Turn hooks and recap: mechanism in the daemon, policy outside it
 
 Author and owner: org-improver (organisation-optimisation line; Allen 2026-09-26: «不对，这个问题请你接手自己处理，不要转交，这属于组织优化的工作»).
-Implementation is dispatched through PAC; hyprial-cli-developer (PAC/daemon owner) may be asked to review the daemon seam.
+Implementation is dispatched through PAC; mobe-cli-developer (PAC/daemon owner) may be asked to review the daemon seam.
 Status: requirement and design draft, **not** an implementation.
 
 ## 1. Allen's words (Feishu, 2026-09-26, verbatim)
 
-1. «刚才我和hyprial-cli-developer核对,他将长程任务放在了自己的session中直接处理而没有派出pac,你觉得怎么样可以让agent在派出长程执行任务的时候,使用正确的执行方式?另外,现在agent是怎么判断一个信息应该发送给谁?jev可以帮助选择route吗?»
+1. «刚才我和mobe-cli-developer核对,他将长程任务放在了自己的session中直接处理而没有派出pac,你觉得怎么样可以让agent在派出长程执行任务的时候,使用正确的执行方式?另外,现在agent是怎么判断一个信息应该发送给谁?jev可以帮助选择route吗?»
 2. «简单来说是不是可以这样处理,在harness turn结束的时候挂一个hook,向jev kind agent发送信息,触发一个幸运饼干式的提示,判断此前进行的任务属于什么类型,下一步处理要注意什么?类似claude code里面的recap功能»
 3. «可以,请先调研一下claude的recap是怎么触发的,其它harness是否可以仿照?实际上,在合适的时间记录recap并留存在agent home中也是很有用的功能»
 4. «我同意这个方案,不过似乎有一点bad smell,如果实施的结构设计不好,会把用户侧的事情(编排业务逻辑)放进代码库并为后续的开发开个坏头»
@@ -20,14 +20,14 @@ task categories, PAC, routing tables, hint wording, or any of our organisation's
 Everything that encodes how we work is **policy**. Policy lives outside the codebase as configuration or data, and the
 organisation edits it without a release.
 
-**Boundary test, checked by the reviewer:** does any of these changes need a code change in `src/hyprial`?
+**Boundary test, checked by the reviewer:** does any of these changes need a code change in `src/mobe`?
 - changing the category list
 - rewording a hint
 - replacing jev with another classifier agent
 - adding a question
 - changing which messages are hooked
 
-The answer must be **no** for every one. Also: grep `src/hyprial` for `jev`, `PAC`/`pac` in hint text, or category names inside
+The answer must be **no** for every one. Also: grep `src/mobe` for `jev`, `PAC`/`pac` in hint text, or category names inside
 the hook code path. It must find nothing.
 
 Analogy: git provides hooks; what a repository's hook does is that repository's configuration.
@@ -36,11 +36,11 @@ Analogy: git provides hooks; what a repository's hook does is that repository's 
 
 Verified seams on dev 230da68 (read by org-improver line by line):
 - Every headless worker (claude SDK `ClaudeAgentSdkProcess`, codex `CodexAppServerProcess`, pi `PiRpcProcess`, dsh) runs
-  its turns through `StreamingTurnProcess` (`src/hyprial/harnesses/streaming.py`). It logs `worker.turn.started`, calls
+  its turns through `StreamingTurnProcess` (`src/mobe/harnesses/streaming.py`). It logs `worker.turn.started`, calls
   `client.query(delivery_prompt(current))`, then logs `worker.turn.<status>`. There is currently no completed-turn observer;
   the constructor takes only `on_turn_started` / `on_turn_failure`.
-- Delivery to a worker: `DaemonRuntime._dispatch_harness_deliveries` (`src/hyprial/daemon/runtime.py`, around :628-661) builds
-  `HarnessDelivery`, and `delivery_prompt()` (`src/hyprial/daemon/api.py:61-82`) renders the exact model text.
+- Delivery to a worker: `DaemonRuntime._dispatch_harness_deliveries` (`src/mobe/daemon/runtime.py`, around :628-661) builds
+  `HarnessDelivery`, and `delivery_prompt()` (`src/mobe/daemon/api.py:61-82`) renders the exact model text.
 - Turn results: `self.harnesses.drain_results()` loop (`runtime.py` around :770-775). `HarnessResult` carries delivery_id,
   recipient, status, output and error.
 
@@ -80,7 +80,7 @@ the per-harness hook script only forwards the neutral event to the configured ha
 - Claude Code: `Stop` (can inject by returning `{"decision":"block","reason":…}`, as hq's own
   `.claude/hooks/h2b-stop-check.sh:101` already does) and `UserPromptSubmit`.
 - codex: lifecycle hooks (Stop, UserPromptSubmit, `additionalContext`) are stable and on by default. **UNVERIFIED:** whether they
-  fire in app-server mode, which is how hyprial drives codex (`CodexAppServerProcess`).
+  fire in app-server mode, which is how mobe drives codex (`CodexAppServerProcess`).
 - pi: extension events `before_agent_start`, `turn_end` / `agent_end`, and `sendMessage(..., {deliverAs:"nextTurn"})`.
   **UNVERIFIED:** whether the installed pi 0.85.1 already has `BoundaryResult` / `agent_before_settle` (read on main, not the tag).
 Recommend: do §3 first; interactive sessions second.

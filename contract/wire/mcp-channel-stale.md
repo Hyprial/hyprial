@@ -1,7 +1,7 @@
 # MCP channel build skew (wire contract)
 
 A Claude interactive session keeps its stdio MCP channel process across a
-hyprial daemon upgrade.  That process compiles the tool schema it advertises (for
+mobe daemon upgrade.  That process compiles the tool schema it advertises (for
 example whether `harness_send` has a required `summary`), so a long-lived
 channel can be older than the daemon it talks to even when both report the
 same `channelProtocolVersion`.

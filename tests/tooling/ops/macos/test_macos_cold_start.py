@@ -132,7 +132,7 @@ def _fake_popen_failure(log_holder: dict[str, Any]) -> Any:
     ("platform_name", "expected_kwargs"),
     [
         ("darwin", {"prefix": "hsm-", "dir": "/tmp"}),
-        ("linux", {"prefix": "hyprial-smoke-isolated-"}),
+        ("linux", {"prefix": "mobe-smoke-isolated-"}),
     ],
 )
 def test_isolated_preflight_mkdtemp_prefix_and_dir_by_platform(
@@ -146,7 +146,7 @@ def test_isolated_preflight_mkdtemp_prefix_and_dir_by_platform(
     mkdtemp_calls: list[dict[str, Any]] = []
     iso_dir = tmp_path / "iso"
     iso_dir.mkdir()
-    fake_cli = iso_dir / "bin" / "hyprial"
+    fake_cli = iso_dir / "bin" / "mobe"
     fake_cli.parent.mkdir(parents=True, exist_ok=True)
     fake_cli.write_text("#!/bin/sh\nexit 0\n")
     fake_cli.chmod(0o755)
@@ -220,7 +220,7 @@ def test_cold_start_blocks_when_socket_exceeds_platform_limit(
     scratch = Path(tempfile.mkdtemp(prefix="hsm-t-", dir=str(base)))
     try:
         root = _make_root_for_socket_bytes(scratch, over_bytes)
-        binary = root / "hyprial"
+        binary = root / "mobe"
 
         instance.cold_start(binary, root)
 
@@ -269,7 +269,7 @@ def test_cold_start_blocks_on_resolved_symlink_path_exceeding_limit(
         raw_bytes = len(str(short_link / "cold-state" / "daemon.sock").encode("utf-8"))
         assert raw_bytes <= 103
 
-        instance.cold_start(short_link / "hyprial", short_link)
+        instance.cold_start(short_link / "mobe", short_link)
 
         c = check(instance, "isolated.cold-start")
         assert c.status == smoke.BLOCKED
@@ -308,7 +308,7 @@ def test_cold_start_blocks_on_raw_symlink_path_exceeding_limit(
         assert raw_bytes > 103
         assert resolved_bytes <= 103
 
-        instance.cold_start(long_link / "hyprial", long_link)
+        instance.cold_start(long_link / "mobe", long_link)
 
         c = check(instance, "isolated.cold-start")
         assert c.status == smoke.BLOCKED
@@ -341,7 +341,7 @@ def test_cold_start_measures_utf8_byte_length(
         assert len(resolved_sock) <= 103
         assert len(resolved_sock.encode("utf-8")) == 105
 
-        instance.cold_start(root / "hyprial", root)
+        instance.cold_start(root / "mobe", root)
 
         c = check(instance, "isolated.cold-start")
         assert c.status == smoke.BLOCKED
@@ -367,7 +367,7 @@ def test_isolated_preflight_keep_workdir_over_limit_leaves_no_cold_dirs(
     monkeypatch.setattr(subprocess, "Popen", _fake_popen_auth_blocked(popen_state))
     with _short_root("hsm-k-") as scratch:
         root = _make_root_for_socket_bytes(scratch, 110)
-        fake_cli = root / "bin" / "hyprial"
+        fake_cli = root / "bin" / "mobe"
         fake_cli.parent.mkdir(parents=True, exist_ok=True)
         fake_cli.write_text("#!/bin/sh\nexit 0\n")
         fake_cli.chmod(0o755)
@@ -409,7 +409,7 @@ def test_cold_start_exact_limit_proceeds_to_spawn(
     exact_limit: int,
 ) -> None:
     monkeypatch.setattr(sys, "platform", platform_name)
-    monkeypatch.delenv("HYPRIAL_NETWORK_ISOLATED", raising=False)
+    monkeypatch.delenv("MOBE_NETWORK_ISOLATED", raising=False)
     instance, _ = build_apply(
         tmp_path, mode="preflight", extra=["--cold-start-timeout", "5"]
     )
@@ -425,20 +425,20 @@ def test_cold_start_exact_limit_proceeds_to_spawn(
             assert node_id.exists()
             assert node_id.read_text(encoding="utf-8") == "smoke-cold-start\n"
             assert stat.S_IMODE(node_id.stat().st_mode) == 0o600
-            assert kwargs["env"]["HYPRIAL_NETWORK_ISOLATED"] == "1"
-            assert "HYPRIAL_NETWORK_ISOLATED" not in os.environ
+            assert kwargs["env"]["MOBE_NETWORK_ISOLATED"] == "1"
+            assert "MOBE_NETWORK_ISOLATED" not in os.environ
             return fake_popen(argv, **kwargs)
 
         monkeypatch.setattr(subprocess, "Popen", popen)
 
-        instance.cold_start(root / "hyprial", root)
+        instance.cold_start(root / "mobe", root)
 
         assert popen_state["called"] is True
-        assert "HYPRIAL_NETWORK_ISOLATED" not in os.environ
+        assert "MOBE_NETWORK_ISOLATED" not in os.environ
         node_id = root / "cold-home" / "node-id"
         assert node_id.read_text(encoding="utf-8") == "smoke-cold-start\n"
         assert stat.S_IMODE(node_id.stat().st_mode) == 0o600
-        assert popen_state["kwargs"]["env"]["HYPRIAL_NETWORK_ISOLATED"] == "1"
+        assert popen_state["kwargs"]["env"]["MOBE_NETWORK_ISOLATED"] == "1"
         c = check(instance, "isolated.cold-start")
         assert c.status == smoke.BLOCKED
         assert "device authorization" in c.detail
@@ -457,7 +457,7 @@ def test_cold_start_blocks_on_every_auth_marker(
         subprocess, "Popen", _fake_popen_auth_blocked(popen_state, marker=marker)
     )
     with _short_root("hsm-m-") as root:
-        instance.cold_start(root / "hyprial", root)
+        instance.cold_start(root / "mobe", root)
 
     assert popen_state["called"] is True
     c = check(instance, "isolated.cold-start")
@@ -487,7 +487,7 @@ def test_cold_start_passes_when_bootstrap_daemon_becomes_ready(
     monkeypatch.setattr(preflight_module.os, "getpgid", lambda pid: pid)
     monkeypatch.setattr(preflight_module.os, "killpg", killpg)
     with _short_root("hsm-p-") as root:
-        instance.cold_start(root / "hyprial", root)
+        instance.cold_start(root / "mobe", root)
 
     c = check(instance, "isolated.cold-start")
     assert c.status == smoke.PASS
@@ -506,7 +506,7 @@ def test_cold_start_fail_records_bounded_redacted_output_excerpt(
     popen_state: dict[str, Any] = {"called": False}
     monkeypatch.setattr(subprocess, "Popen", _fake_popen_failure(popen_state))
     with _short_root("hsm-f-") as root:
-        instance.cold_start(root / "hyprial", root)
+        instance.cold_start(root / "mobe", root)
 
     c = check(instance, "isolated.cold-start")
     assert c.status == smoke.FAIL

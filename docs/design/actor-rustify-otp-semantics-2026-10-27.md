@@ -156,7 +156,7 @@ SupervisionAlarm {
 
 - 告警是状态，不只是事件：进入端口快照（`ResourceSnapshot`已有`quarantined`与`failures_in_window`），在`status`/`doctor`类诊断面持续可见，直到`recovered`或运维确认。
 - 同一状态只在转移时告警一次，持续期间按`reminder_interval`复告，不刷屏、也不只告一次后沉默。
-- 运维可见路由：至少写日志+诊断快照+一条运维通知。**通知落到哪个渠道（既有availability/系统通知路径、`hyprial-all-member`群或Allen私信）未定，OPEN，交Allen裁定**；在裁定前，日志+诊断快照两项为最低硬门，但不满足“有人被告知”的目标。
+- 运维可见路由：至少写日志+诊断快照+一条运维通知。**通知落到哪个渠道（既有availability/系统通知路径、`mobe-all-member`群或Allen私信）未定，OPEN，交Allen裁定**；在裁定前，日志+诊断快照两项为最低硬门，但不满足“有人被告知”的目标。
 - 策略数据不能关闭告警；“只记warn日志”不算告警。
 
 ### 2.5 执行者
@@ -357,7 +357,7 @@ ExecutionLoss仍只使ticket转`in_doubt`；是否进一步形成key故障，按
 Allen 原话（经 hq-adjutant 转述）：「这看起来像是 actor-rustify 需要在监督树去处理的事情，发给 emergent 让它加入。」
 Allen 后续裁定（2026-10-27）：「actor 不管具体的业务，只是负责 actor 的生命周期。」
 
-观测（10-27 晚，`hyprial adapter status allen-squire`）：`status quarantined · online false · desired true · processRunning false`，错误 "Lark adapter allen-squire did not become online"。出站正常（发送由 daemon 直调，不经 adapter 进程），入站失效（无进程接收）。`desired ∧ ¬running` 一旦成立不会自行恢复，直到人工 `hyprial adapter start`。与 §0 两次事故同型：一处失败，停在无人知晓的终态。
+观测（10-27 晚，`mobe adapter status allen-squire`）：`status quarantined · online false · desired true · processRunning false`，错误 "Lark adapter allen-squire did not become online"。出站正常（发送由 daemon 直调，不经 adapter 进程），入站失效（无进程接收）。`desired ∧ ¬running` 一旦成立不会自行恢复，直到人工 `mobe adapter start`。与 §0 两次事故同型：一处失败，停在无人知晓的终态。
 
 ### 10.1 边界：监督树只管生命周期
 

@@ -3,7 +3,7 @@
 ## Capability boundary
 
 This attach mode is intentionally reply-only. It supports interactive attach,
-daemon wake/push, and the inbox carrier's automatic reply to an inbound hyprial
+daemon wake/push, and the inbox carrier's automatic reply to an inbound mobe
 message. It does **not** inject the Harness MCP tools, so the Codex model does
 not have `harness_send` or `harness_reply` and cannot proactively send to an
 arbitrary new target. Use the Codex headless app-server worker or Pi
@@ -146,8 +146,8 @@ uv run python contract/e2e/run-tui-attach-manual.py \
   --model deepseek-flash
 ```
 
-The Claude leg is real: it starts the branch's hyprial through `uv run`, uses a
-short `/tmp` Hyprial home with ambient daemon/socket/Zenoh variables removed,
+The Claude leg is real: it starts the branch's mobe through `uv run`, uses a
+short `/tmp` mobe home with ambient daemon/socket/Zenoh variables removed,
 asserts `channelConfirmed`, sends one marked message, and prints a
 `MANUAL_ACTION` for the TUI observation. For self-testing its isolated trust
 and Channel prompts can be approved with:

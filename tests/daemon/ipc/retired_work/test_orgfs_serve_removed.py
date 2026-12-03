@@ -4,7 +4,7 @@ Decision: orgfs-minimal-plan-2026-11-24 Q3 / A5 (owner 2026-11-25).  OrgFS no
 longer reports which changes other nodes still lack and keeps no resident
 holder role.  ``orgfs.serve`` leaves the request catalog, the migration record,
 the IPC stats table, the OrgFS bridge and the MCP tool list; ``OrgFs`` and the
-runtime lose ``serve``; the CLI loses ``hyprial org fs space serve``; directory
+runtime lose ``serve``; the CLI loses ``mobe org fs space serve``; directory
 announcements stop advertising a ``resident`` role and post-rebuild catch-up
 only schedules the deferred-peer half.  ``status``, ``checkout`` and the local
 space purge are untouched.
@@ -23,18 +23,18 @@ from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.application.messaging import orgfs_bridge
-from hyprial.daemon.impl.ipc.router import _IPC_STATS_METHODS
-from hyprial.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from hyprial.daemon.impl.orgfs.api import OrgFs
-from hyprial.daemon.impl.orgfs.composition import vocabulary
-from hyprial.daemon.impl.orgfs.composition.directory import RuntimeDirectory
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.request_catalog.migration import MIGRATED_METHODS
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.shell.impl.cli.commands.common.root import app as cli_root_app
-from hyprial.shell.impl.cli.commands.fs.commands import space_app
-from hyprial.shell.impl.cli.runtime import entry as _cli_entry
+from mobe.daemon.impl.application.messaging import orgfs_bridge
+from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
+from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.daemon.impl.orgfs.api import OrgFs
+from mobe.daemon.impl.orgfs.composition import vocabulary
+from mobe.daemon.impl.orgfs.composition.directory import RuntimeDirectory
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.request_catalog.migration import MIGRATED_METHODS
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.shell.impl.cli.commands.common.root import app as cli_root_app
+from mobe.shell.impl.cli.commands.fs.commands import space_app
+from mobe.shell.impl.cli.runtime import entry as _cli_entry
 
 _REMOVED_METHOD = "orgfs.serve"
 

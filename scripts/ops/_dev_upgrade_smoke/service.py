@@ -3,10 +3,10 @@
 Decisions (plan sections 3, 4.1 and 4.5; owner answers Q3 to Q7, 2026-11-20):
 - One path on Linux and macOS: every service action is a command of the live
   CLI, run by absolute path with the hardened live environment
-  (``SmokeBase.live_environment``): ``hyprial daemon service status --json``,
-  ``hyprial daemon stop --json`` and ``hyprial daemon start --json``.  hyprial
-  derives the per-home unit (``hyprial.service`` / ``hyprial-<id>.service``,
-  ``com.hyprial.hyprial.daemon[.<id>]``) from the home; ``--service`` is only
+  (``SmokeBase.live_environment``): ``mobe daemon service status --json``,
+  ``mobe daemon stop --json`` and ``mobe daemon start --json``.  mobe
+  derives the per-home unit (``mobe.service`` / ``mobe-<id>.service``,
+  ``com.hyprial.mobe.daemon[.<id>]``) from the home; ``--service`` is only
   compared with it (Q3).
 - A home is refused (exit 2) unless its unit is installed and attributable to
   this installation, and, when a daemon answers, the manager supervises it
@@ -55,7 +55,7 @@ Decisions (plan sections 3, 4.1 and 4.5; owner answers Q3 to Q7, 2026-11-20):
   (socket path too long) and a reachable daemon with an unhealthy database.  The start answer is kept: its
   ``version`` is the readiness version for a bootstrap daemon, whose
   ``daemon status`` carries none (Q7), when its ``pid`` is the status pid.
-- Custody and baseline pinning: ``HyprialServiceControl`` captures
+- Custody and baseline pinning: ``MobeServiceControl`` captures
   ``(platform, unit)`` on the baseline read and rejects any drift in
   pre-stop, stop, attribution, start confirmation, custody (``ready`` /
   ``post.service``) and failed-stop settle; during rollback stop, a shifted
@@ -81,7 +81,7 @@ Decisions (plan sections 3, 4.1 and 4.5; owner answers Q3 to Q7, 2026-11-20):
   unreadable service-status or stop response fails ``service.stop`` and
   the rollback (``ROLLBACK_FAILED``) instead of calling ``raw_stop`` on only
   the baseline unit or reinstalling over a potentially running daemon.
-  This raw stop exists only in the rollback; starts always go through hyprial.
+  This raw stop exists only in the rollback; starts always go through mobe.
 - Restore after a failed stop: ``daemon start`` returns at once when the old
   daemon still answers (it does not queue behind a pending stop job the way
   ``systemctl start`` does), so the restore first waits up to
@@ -118,9 +118,9 @@ START_COMMAND_FLOOR_SECONDS = 150.0
 STATUS_TIMEOUT_SECONDS = 30.0
 RESTORE_SETTLE_SECONDS = 60.0
 POLL_SECONDS = 2.0
-LEGACY_UNIT = "hyprial.service"
+LEGACY_UNIT = "mobe.service"
 SYSTEMD_NOT_LOADED_RC = 5
-HYPRIAL = "hyprial"
+MOBE = "mobe"
 LEGACY = "legacy-systemd"
 LAUNCHED_NOT_CONFIRMED = ("DAEMON_START_TIMEOUT",)
 
@@ -176,7 +176,7 @@ def classify_status(result: CommandResult, payload: Any) -> str:
         if payload.get("ok") is not True:
             return "error"
         if "supervision" in payload and "attributed" in payload:
-            return HYPRIAL
+            return MOBE
         return LEGACY
     return "unreadable"
 
@@ -193,8 +193,8 @@ def describe(status: dict[str, Any]) -> str:
     )
 
 
-class HyprialServiceControl:
-    name = HYPRIAL
+class MobeServiceControl:
+    name = MOBE
 
     def __init__(self, smoke: Any):
         self.smoke = smoke
@@ -247,14 +247,14 @@ class HyprialServiceControl:
             found.append((
                 "service.unit",
                 wanted == status.get("unit"),
-                f"--service {wanted} vs unit {status.get('unit')} derived by hyprial "
+                f"--service {wanted} vs unit {status.get('unit')} derived by mobe "
                 "for this home (--service is deprecated; omit it)",
             ))
         found.append((
             "service.installed",
             status.get("installed") is True,
             f"unit {status.get('unit')} installed={status.get('installed')}; the "
-            "script never installs one (install it with `hyprial daemon service "
+            "script never installs one (install it with `mobe daemon service "
             "install` first)",
         ))
         found.append((
@@ -699,12 +699,12 @@ class LegacySystemdControl:
         )
         unit_env = parse_environment(properties.get("Environment", ""))
         smoke.unit_environment = {
-            key: unit_env[key] for key in ("HYPRIAL_HOME", "HARNESS_STATE_DIR") if key in unit_env
+            key: unit_env[key] for key in ("MOBE_HOME", "HARNESS_STATE_DIR") if key in unit_env
         }
         smoke.home = smoke._resolve_home(unit_env)
         smoke.state_dir = smoke._resolve_state_dir(unit_env)
         for option, key, name in (
-            ("home", "HYPRIAL_HOME", "baseline.unit-home"),
+            ("home", "MOBE_HOME", "baseline.unit-home"),
             ("state_dir", "HARNESS_STATE_DIR", "baseline.unit-state"),
         ):
             given = getattr(smoke.options, option)
@@ -822,21 +822,21 @@ class ServiceMixin:
         return self.options.service
 
     def autostart_refusal(self) -> str | None:
-        if os.environ.get("HYPRIAL_DAEMON_AUTOSTART") == "0":
+        if os.environ.get("MOBE_DAEMON_AUTOSTART") == "0":
             return (
-                "HYPRIAL_DAEMON_AUTOSTART=0 is set: `hyprial daemon start` would "
+                "MOBE_DAEMON_AUTOSTART=0 is set: `mobe daemon start` would "
                 "bypass the service and spawn a detached daemon; unset it"
             )
         return None
 
     def select_service(self, label: str) -> int | None:
-        control = HyprialServiceControl(self)
+        control = MobeServiceControl(self)
         result, payload = control.read(label)
         kind = classify_status(result, payload)
-        if kind == HYPRIAL:
+        if kind == MOBE:
             self.service = control
             self.baseline["service"] = payload
-            self.check("service.control", PASS, "hyprial daemon service status / daemon stop / daemon start")
+            self.check("service.control", PASS, "mobe daemon service status / daemon stop / daemon start")
             self.check("baseline.service", PASS, describe(payload), payload)
             return None
         if kind == LEGACY:

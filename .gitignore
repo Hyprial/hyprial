@@ -5,7 +5,7 @@ __pycache__/
 .ruff_cache/
 .ci-cache/
 dist/
-.hyprial-test-home/
+.mobe-test-home/
 .agents/skills/forgejo-ops/.forgejo-token
 .agents/skills/forgejo-ops/.e2e-verifier-token
 /.zcode/
@@ -17,10 +17,10 @@ dist/
 # Native actor engine build artifacts (crates/) — staged copies are produced
 # by scripts/build/build_native_engine.sh, never committed.
 crates/target*/
-src/hyprial/_core/*.so
-src/hyprial/_core/*.dylib
-src/hyprial/_core/*.pyd
-src/hyprial/_core/*.stamp.json
+src/mobe/_core/*.so
+src/mobe/_core/*.dylib
+src/mobe/_core/*.pyd
+src/mobe/_core/*.stamp.json
 
 # dist-parity is the parity TEST artifact; never committed.
 dist-parity/

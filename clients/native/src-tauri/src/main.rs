@@ -1,15 +1,15 @@
-//! HyprialOS native shell: one window around `hyprial gui`, nothing else.
+//! mobe native shell: one window around `mobe gui`, nothing else.
 //!
 //! Decisions (shell-6.md §B.3 run-time sequence, §D.3 6b-5; review findings
 //! 3, 4, 5, 7, 8):
 //! - Single instance: a second start focuses the existing window and exits.
 //! - The window opens on the bundled status page. The launcher command comes
-//!   from `hyprial_shell_launcher::resolve_command` (`HYPRIAL_SHELL_LAUNCHER`,
-//!   else `<resources>/runtime/bin/python3.12 -I -m hyprial.cli`); when neither
+//!   from `mobe_shell_launcher::resolve_command` (`MOBE_SHELL_LAUNCHER`,
+//!   else `<resources>/runtime/bin/python3.12 -I -m mobe.cli`); when neither
 //!   exists the status page says so. stderr goes to `<app log dir>/launcher.log`.
-//! - The child runs on the app's own hyprial home: `app_environment` keeps an
-//!   explicit `HYPRIAL_HOME` from the app's environment, otherwise sets
-//!   `<user home>/.hyprialos` (created 0700 when missing) and drops
+//! - The child runs on the app's own mobe home: `app_environment` keeps an
+//!   explicit `MOBE_HOME` from the app's environment, otherwise sets
+//!   `<user home>/.mobe` (created 0700 when missing) and drops
 //!   `HARNESS_STATE_DIR` (decision and
 //!   socket-length reasoning in `launcher/src/home.rs`). The user home comes
 //!   from Tauri's path resolver. The bundled runtime is
@@ -31,7 +31,7 @@
 //! - SIGTERM or SIGKILL of the shell itself is not handled: the child sees EOF
 //!   on its stdin pipe and stops by `--stdin-stop`.
 
-use hyprial_shell_launcher::{
+use mobe_shell_launcher::{
     allowed_main_frame, app_environment, ensure_app_home, external_target, resolve_command, spawn,
     start, status_page_url, ChildProcess, LauncherError, StopBudget, STARTUP_TIMEOUT,
 };
@@ -76,8 +76,8 @@ fn launcher_log(app: &AppHandle) -> Option<PathBuf> {
 
 fn run_launcher(app: AppHandle, shell: Arc<Shell>) {
     let resources = app.path().resource_dir().ok();
-    let launcher_override = std::env::var_os("HYPRIAL_SHELL_LAUNCHER");
-    let explicit_home = std::env::var_os("HYPRIAL_HOME");
+    let launcher_override = std::env::var_os("MOBE_SHELL_LAUNCHER");
+    let explicit_home = std::env::var_os("MOBE_HOME");
     let user_home = app.path().home_dir().ok();
     let log = launcher_log(&app);
     let process = {
@@ -176,7 +176,7 @@ fn main() {
             let navigation_shell = Arc::clone(&setup_shell);
             let window_shell = Arc::clone(&setup_shell);
             WebviewWindowBuilder::new(app, WINDOW, WebviewUrl::App("index.html".into()))
-                .title("HyprialOS")
+                .title("mobe")
                 .inner_size(1180.0, 820.0)
                 .on_navigation(move |candidate| {
                     let origin = lock(&navigation_shell.origin).clone();
@@ -198,6 +198,6 @@ fn main() {
         .build(tauri::generate_context!());
     match built {
         Ok(app) => app.run(move |handle, event| on_event(handle, event, &shell)),
-        Err(error) => eprintln!("HyprialOS failed to start: {error}"),
+        Err(error) => eprintln!("mobe failed to start: {error}"),
     }
 }

@@ -19,8 +19,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.shell.impl.request_http import serve
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe.shell.impl.request_http import serve
+from mobe.shell.impl.request_http.server import RequestHttpServer
 from tests.shell.request_http.launch.support import (
     ACTOR,
     CALLS,

@@ -5,14 +5,14 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from hyprial.daemon.impl.dispatch.admission import DISPATCH_ROLES
-from hyprial.daemon.impl.dispatch.identity import (
+from mobe.daemon.impl.dispatch.admission import DISPATCH_ROLES
+from mobe.daemon.impl.dispatch.identity import (
     DISPATCH_SERVICE_ACTOR_NAME,
     dispatch_service_actor_uri,
 )
 
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "src" / "hyprial"
+SRC = ROOT / "src" / "mobe"
 SHARED_MODULES = (
     SRC / "kernel" / "impl" / "primitives" / "duration.py",
     SRC / "daemon" / "impl" / "dispatch" / "admission.py",
@@ -34,16 +34,16 @@ def test_shared_foundations_have_no_workflow_package_import() -> None:
     for path in SHARED_MODULES:
         for node in ast.walk(_tree(path)):
             if isinstance(node, ast.ImportFrom) and node.module and (
-                node.module == "hyprial.workflow"
-                or node.module.startswith("hyprial.workflow.")
+                node.module == "mobe.workflow"
+                or node.module.startswith("mobe.workflow.")
             ):
                 offenders.append(f"{path.relative_to(ROOT)}:{node.lineno}")
             elif isinstance(node, ast.Import):
                 offenders.extend(
                     f"{path.relative_to(ROOT)}:{node.lineno}"
                     for alias in node.names
-                    if alias.name == "hyprial.workflow"
-                    or alias.name.startswith("hyprial.workflow.")
+                    if alias.name == "mobe.workflow"
+                    or alias.name.startswith("mobe.workflow.")
                 )
     assert offenders == []
 

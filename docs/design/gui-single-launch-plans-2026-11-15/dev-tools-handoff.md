@@ -10,22 +10,22 @@ side landed. Section 4 below goes through it step by step and says what still ho
 
 ## 1. Goal, non-goals, binding owner goals
 
-**Goal.** `hyprial gui` gets two orthogonal switches, and nothing else starts a GUI:
+**Goal.** `mobe gui` gets two orthogonal switches, and nothing else starts a GUI:
 
 ```
-hyprial gui [dev] [--with-dev-tools] [--live-source] [--gui-home DIR] [--ip A] [--port N] [--no-open] [--stdin-stop] [--json]
-hyprial gui dev  ≡  hyprial gui --with-dev-tools --live-source
+mobe gui [dev] [--with-dev-tools] [--live-source] [--gui-home DIR] [--ip A] [--port N] [--no-open] [--stdin-stop] [--json]
+mobe gui dev  ≡  mobe gui --with-dev-tools --live-source
 ```
 
 - `--with-dev-tools`: the session host serves the developer tool layer (a floating panel outside `#root`) and
   an API docs page (Swagger UI over the daemon request contract), and tells the page so in the session response.
 - `--live-source`: page bytes come from a Vite dev server behind the same host (this half already exists as
-  `hyprial gui dev`, see 3.1).
+  `mobe gui dev`, see 3.1).
 
 **Binding owner goals.** These are not open for trade-offs:
 
-1. ONE launch path. `hyprial gui dev` ≡ `hyprial gui --with-dev-tools --live-source`.
-2. Developer tools exist only behind `--with-dev-tools`. A default `hyprial gui` (wheel, source checkout or the
+1. ONE launch path. `mobe gui dev` ≡ `mobe gui --with-dev-tools --live-source`.
+2. Developer tools exist only behind `--with-dev-tools`. A default `mobe gui` (wheel, source checkout or the
    native shell) serves none of the developer tool layer and no API docs.
 3. Delete first. An old path is removed, not kept behind a flag or an environment variable.
 4. No second page set. Preview and live share the same UI; only the data source, the capability adapter, the
@@ -34,7 +34,7 @@ hyprial gui dev  ≡  hyprial gui --with-dev-tools --live-source
 **Non-goals.**
 
 - Replacing the in-process fixtures with Contract Mock presets (Stage F), and deleting the fixture preview
-  (`HYPRIAL_GUI_DEV_PREVIEW`, `parity-composition.tsx`, `fixture-tools/**`, `dist-parity`).
+  (`MOBE_GUI_DEV_PREVIEW`, `parity-composition.tsx`, `fixture-tools/**`, `dist-parity`).
 - Folding the session host into `request_http` (design §7a).
 - The native shell (`clients/native/**`), packaging, the Docker entry (PR 7), Windows.
 - Any new daemon request method, and any change to the daemon.
@@ -47,7 +47,7 @@ hyprial gui dev  ≡  hyprial gui --with-dev-tools --live-source
 3. `AGENTS.md` at the repository root.
 4. `contract/gui-session/README.md` (§4 session model, §5 routes, §12 static resources, §13 versioning) and
    `contract/cli/README.md` with `contract/cli/gui-startup-record.v1.json`.
-5. The file-header decision blocks of `src/hyprial/shell/impl/gui/host/{__main__,app}.py`,
+5. The file-header decision blocks of `src/mobe/shell/impl/gui/host/{__main__,app}.py`,
    `host/web/{assets,live}.py`, `gui/backend/{config,source}.py`, `gui/install/launch.py`.
 
 ## 3. Current state on `dev` (verified)
@@ -56,10 +56,10 @@ hyprial gui dev  ≡  hyprial gui --with-dev-tools --live-source
 
 | Topic | Fact | Evidence |
 |---|---|---|
-| Grammar | positional `[dev]`, `--ip`, `--port` (0 allowed), `--no-open`, `--gui-home` (dev only), `--stdin-stop`, `--json`. Neither `--with-dev-tools` nor `--live-source` exists | `src/hyprial/shell/impl/cli/commands/gui/commands.py:65-110` |
-| Modes | `parse_action`: `""` → `normal`, `dev` → `dev`, anything else `INVALID_ARGUMENT` | `src/hyprial/shell/impl/gui/backend/config.py:131-142` |
-| One host | every launch (wheel, source, dev) runs `python -P -m hyprial.shell.impl.gui.host serve`. The Node host is deleted | `config.py:148-162`; `gui/server/` is absent; `gui/vite.config.ts` has no daemon-request plugin |
-| Normal, wheel | host `--root <site-packages>/hyprial/_gui` (manifest-verified) | `config.py:272-293` |
+| Grammar | positional `[dev]`, `--ip`, `--port` (0 allowed), `--no-open`, `--gui-home` (dev only), `--stdin-stop`, `--json`. Neither `--with-dev-tools` nor `--live-source` exists | `src/mobe/shell/impl/cli/commands/gui/commands.py:65-110` |
+| Modes | `parse_action`: `""` → `normal`, `dev` → `dev`, anything else `INVALID_ARGUMENT` | `src/mobe/shell/impl/gui/backend/config.py:131-142` |
+| One host | every launch (wheel, source, dev) runs `python -P -m mobe.shell.impl.gui.host serve`. The Node host is deleted | `config.py:148-162`; `gui/server/` is absent; `gui/vite.config.ts` has no daemon-request plugin |
+| Normal, wheel | host `--root <site-packages>/mobe/_gui` (manifest-verified) | `config.py:272-293` |
 | Normal, source | `npm run build`, then host `--root <gui>/dist` (unverified tree) | `config.py:309-312` |
 | `dev` | host without `--root`; one more owned child `npm run dev -- --host 127.0.0.1 --port 0 --strict-port`; the session appends `--live-upstream <origin>` after Vite's ready line | `config.py:313-326`; `backend/lifecycle/session.py:449-452,518-528` |
 | Host argv | `serve --host --port`, and exactly one of `--root DIR` / `--live-upstream URL`. No developer flag | `host/__main__.py:93-102` |
@@ -71,7 +71,7 @@ hyprial gui dev  ≡  hyprial gui --with-dev-tools --live-source
 | Session routes | `session`, `session/status`, `session/logout`, `readyz`, `request`, `request/{method}`; anything else under `/daemon/` is 404 `METHOD_NOT_FOUND` | `host/app.py:126-146`; corpus `routes` in `contract/gui-session/gui-session.v1.json` |
 | Backend child | the launcher still starts one `request_http` child per GUI session (or the Node Contract Mock); the daemon itself is ensured, not owned (DL-1). Dev tools must add no further backend | `backend/source.py:301-325`; `commands.py:49-62` |
 | Startup record | `contract/cli/gui-startup-record.v1.json` (v1): required keys `ok, record_version, mode, url, host, port, handoff_path, backend_driver, frontend_pid, backend_pid, assets_pid`; `mode` is `normal` or `dev`; `additionalProperties: true` | `gui/install/report.py:19-91`; `tests/tooling/contracts/cli_startup/test_gui_startup_record.py` |
-| Release wheel | a wheel whose manifest remote is `PUBLIC_SOURCE_REMOTE` refuses `gui dev` with `INVALID_ARGUMENT` unless `--gui-home` / `HYPRIAL_DEV_GUI_HOME` names a source; any other wheel keeps the managed exact-SHA worktree | `gui/install/launch.py:13-17,137-148`; `tests/shell/gui/installed/test_release_dev_refusal.py` |
+| Release wheel | a wheel whose manifest remote is `PUBLIC_SOURCE_REMOTE` refuses `gui dev` with `INVALID_ARGUMENT` unless `--gui-home` / `MOBE_DEV_GUI_HOME` names a source; any other wheel keeps the managed exact-SHA worktree | `gui/install/launch.py:13-17,137-148`; `tests/shell/gui/installed/test_release_dev_refusal.py` |
 | Native shell | spawns exactly `gui --no-open --json --port 0 --stdin-stop` | `clients/native/launcher/src/child.rs:64` |
 | Daemon request | `contract/daemon-request/openapi.json` has 128 paths (HTTP-exposed methods only), including the five `agent.secret.*` paths | counted from the file |
 
@@ -79,10 +79,10 @@ hyprial gui dev  ≡  hyprial gui --with-dev-tools --live-source
 
 | Thing | Where | Reachable in a default launch today? |
 |---|---|---|
-| Floating tool layer (ball, panel, module index) | `gui/src/dev/tools/**` (`index.ts`, `impl/{mount.tsx,DevToolsLayer.tsx,context.ts}`), split from the fixture composition by #2758 | **No.** On `dev`, `gui/src/main.tsx` imports only `./dev/parity-composition`, under the build tokens `__HYPRIAL_DEV_PREVIEW__` / `__HYPRIAL_PARITY__` (lines 92-98), both false in `dist`. The layer is mounted only by the fixture entry, `gui/src/dev/parity-composition.tsx:599-600` |
-| Fixture preview | `HYPRIAL_GUI_DEV_PREVIEW=1 npm --prefix gui run dev` | Not through the CLI: `HYPRIAL_GUI_DEV_PREVIEW` in the environment is refused with `GUI_CONFIG_CONFLICT` (`config.py:351-369`) |
-| `hyprial gui dev` | Vite source behind the host | The tool layer is **not mounted** (same `main.tsx`). The source files under `gui/src/dev/**` are fetchable through the relay like any other source file |
-| Swagger page (old) | `src/hyprial/shell/impl/http_contract/swagger.py` (239 lines) and `request_http/app.py:48-52,79,81,371-375,421-423,650-669,775-802,857-869` | Not on the GUI origin. It exists only on the `request_http` child's own loopback port, only when the caller's environment has `HYPRIAL_REQUEST_HTTP_DEV_SWAGGER=1` plus `HYPRIAL_REQUEST_HTTP_SWAGGER_ASSETS=<dir>`, and the page asks the operator to type the bearer. The launcher does **not** strip those two variables today: `request_http_environment` removes only `HARNESS_SOCKET_PATH` and `HYPRIAL_GUI_*` (`backend/source.py:313-325,867-870`) |
+| Floating tool layer (ball, panel, module index) | `gui/src/dev/tools/**` (`index.ts`, `impl/{mount.tsx,DevToolsLayer.tsx,context.ts}`), split from the fixture composition by #2758 | **No.** On `dev`, `gui/src/main.tsx` imports only `./dev/parity-composition`, under the build tokens `__MOBE_DEV_PREVIEW__` / `__MOBE_PARITY__` (lines 92-98), both false in `dist`. The layer is mounted only by the fixture entry, `gui/src/dev/parity-composition.tsx:599-600` |
+| Fixture preview | `MOBE_GUI_DEV_PREVIEW=1 npm --prefix gui run dev` | Not through the CLI: `MOBE_GUI_DEV_PREVIEW` in the environment is refused with `GUI_CONFIG_CONFLICT` (`config.py:351-369`) |
+| `mobe gui dev` | Vite source behind the host | The tool layer is **not mounted** (same `main.tsx`). The source files under `gui/src/dev/**` are fetchable through the relay like any other source file |
+| Swagger page (old) | `src/mobe/shell/impl/http_contract/swagger.py` (239 lines) and `request_http/app.py:48-52,79,81,371-375,421-423,650-669,775-802,857-869` | Not on the GUI origin. It exists only on the `request_http` child's own loopback port, only when the caller's environment has `MOBE_REQUEST_HTTP_DEV_SWAGGER=1` plus `MOBE_REQUEST_HTTP_SWAGGER_ASSETS=<dir>`, and the page asks the operator to type the bearer. The launcher does **not** strip those two variables today: `request_http_environment` removes only `HARNESS_SOCKET_PATH` and `MOBE_GUI_*` (`backend/source.py:313-325,867-870`) |
 | Swagger UI assets | not vendored anywhere on `dev` | — |
 | Session contract | `contract/gui-session/README.md` §12: nothing outside `/daemon/*` is served except `/`, `assets/*`, the SPA fallback and `/__gui/healthz`; flag-gated developer routes are named as a later additive change | — |
 
@@ -185,7 +185,7 @@ Legend: **valid** = do it as written; **changed** = do it, differently; **done**
 | H-5 `GET /daemon/openapi.json` | valid | `host/upstream.py:141-159` (`get_json`, bearer added by the host). The upstream document is built by `request_http/app.py:599-620,766-773`; whether it is bare or enveloped is still read-not-run: assert it first. UNKNOWN: what `request_http` answers for `/openapi.json` while the home is in the `bootstrap` phase |
 | H-6 `web/devtools.py`, `/docs`, `/docs-assets/*` | valid | `host/web/` holds 4 files, `host/` is at 7 / 7 (new module goes in `web/`); `host/app.py:301-304` (`_static_resource`) asks it first. `tests/shell/gui/host/web/` holds 5 files |
 | H-7 contract revision | valid | `contract/gui-session/gui-session.v1.json` (`routes` has 7 entries; `static.everythingElseOutsideDaemon: "not served"` must gain the flag-gated paths), README §5, §12, §15, §16. The "capability false for the Node driver" wording is obsolete: the Node host is deleted |
-| H-8 conformance case | changed | `gui/tests/daemon-request-host/host.test.ts` now always drives the Python host through `gui/tests/support/python-host.ts`; there is no `HYPRIAL_HOST_IMPL` switch to pass. That file is a sanctioned root of the request-paths gate; do not add another listener anywhere under `gui/tests` |
+| H-8 conformance case | changed | `gui/tests/daemon-request-host/host.test.ts` now always drives the Python host through `gui/tests/support/python-host.ts`; there is no `MOBE_HOST_IMPL` switch to pass. That file is a sanctioned root of the request-paths gate; do not add another listener anywhere under `gui/tests` |
 | "`request_http/**` and `http_contract/**` are not edited" | valid | they are in the coordination zone (section 9) |
 
 ### 4.3 PR 4b-C (launcher and CLI) — not started
@@ -197,7 +197,7 @@ Legend: **valid** = do it as written; **changed** = do it, differently; **done**
 | C-3 startup record keys `dev_tools`, `api_docs` | **changed** | the record now has a contract (PR 6a). Add both as optional properties to `contract/cli/gui-startup-record.v1.json` and its examples in the same PR; `record_version` stays 1 (no required key changes meaning). The native launcher embeds that file (`clients/native/launcher/src/record.rs:193`): run its tests or state BLOCKED. `tests/shell/gui/installed/test_installed_gui.py` is 989 / 1000 lines and its directory is at 7 / 7: new cases need a new subdirectory |
 | C-4 browser cases N, M, D | valid | `gui/tests/daemon-request-host/browser-acceptance.mjs` (`npm --prefix gui run test:daemon-request-browser`). Case D needs an isolated real daemon with a controlled identity; without one it is BLOCKED, not PASS |
 | C-5 inventory and surface | valid | `scripts/verify/check_cli_help_inventory.py`, `docs/reference/cli-command-inventory.json`, `scripts/verify/update_cli_surface_snapshot.py` → `contract/cli/surface.json` |
-| C-6 docs and skills | valid | `docs/guides/gui-dev-mode.md:758` (the "do not use the flags yet" sentence), `src/hyprial/skills/hyprial-ops/SKILL.md:211-226`, `gui/docs/dev-mode-user-guide.zh-CN.md`. A change to `AGENTS.md` needs the owner's sign-off |
+| C-6 docs and skills | valid | `docs/guides/gui-dev-mode.md:758` (the "do not use the flags yet" sentence), `src/mobe/skills/mobe-ops/SKILL.md:211-226`, `gui/docs/dev-mode-user-guide.zh-CN.md`. A change to `AGENTS.md` needs the owner's sign-off |
 | new | **added** | release wheels: Q-3. Native shell: a test that pins `CLI_ARGS` without the flag already exists on the Rust side; add a Python-side case that a default plan's host argv has no `--dev-tools` |
 
 ### 4.4 PR 4b-S2 (remove the bearer Swagger page) — not started
@@ -234,7 +234,7 @@ The plan said H → G → C → S2 → 5, with G after PR 3. Re-checked:
 | PR 5 after 4b-C | flag mapping on top of `dev_tools` |
 | 4b-S2 after 4b-C, when signed off | until then the launcher strips the two variables (C-2) |
 
-H and the G rework have no file in common (`src/hyprial` + `contract/gui-session` + `tests/shell` versus `gui/`)
+H and the G rework have no file in common (`src/mobe` + `contract/gui-session` + `tests/shell` versus `gui/`)
 and can be written in parallel. S2 can be prepared at any time and merged last.
 
 ## 6. Decisions
@@ -245,7 +245,7 @@ and can be written in parallel. S2 can be prepared at any time and merged last.
 |---|---|---|
 | OD-1 | One build; the tool layer ships in the wheel as a host-gated chunk; not loaded and not served by default | design §3 and §5 row 4b; implemented on the 4b-G branch |
 | OD-2 (first half) | The one host serves the API docs at `/docs`; Swagger UI assets ship in the wheel; the tool layer holds the entry | design §5 row 4b |
-| OD-6 | `hyprial gui dev` ≡ both flags | binding goal 1 |
+| OD-6 | `mobe gui dev` ≡ both flags | binding goal 1 |
 | OD-8 | An installed wheel keeps the managed exact-`sourceCommit` worktree. Later addition: a release wheel refuses live source without an explicit source (#2874) | design §3, §6; `install/launch.py:13-17` |
 | OD-9 | Flags only; no environment twin for either switch | binding goals 2 and 3 |
 | OD-11 | `mode` stays in the startup record (`normal` / `dev`) | it is a required key of `contract/cli/gui-startup-record.v1.json` |
@@ -293,7 +293,7 @@ Each has a recommendation; the developer follows the recommendation only after t
 - **Q-4 (OD-7). When may 4b-S2 edit `request_http/**` and `http_contract/**`?**
   Options: (a) right after 4b-C merges; (b) only after the session host is folded into `request_http` (§7a);
   (c) inside 4b-C. Recommendation: (a), as its own small PR, with the GUI line's sign-off recorded in the PR
-  before the first edit. Until then C-2 keeps `hyprial gui` from starting that page.
+  before the first edit. Until then C-2 keeps `mobe gui` from starting that page.
 - **Q-5 (finding F-1). How is G-7 reconciled with the shrink-only fixture ledger?**
   Options: (a) drop G-7 (revert `e01d30552`), move the 19 lines of `.dev-tools-api-docs` rules into a stylesheet
   under `gui/src/dev/tools/impl/` (an exempt root) imported by `DevToolsLayer.tsx`, and keep `dev-data-source` and
@@ -307,7 +307,7 @@ Each has a recommendation; the developer follows the recommendation only after t
   host's port the only public one and `assets_pid` already identifies the child; nothing reads the port.
 - **Q-7. Does a developer build of the native shell ever pass `--with-dev-tools`?**
   The plan (§H) offered it; the binding goal says the shell never enables the tools.
-  Options: (a) never: `CLI_ARGS` stays constant and a developer runs `hyprial gui --with-dev-tools` in a browser;
+  Options: (a) never: `CLI_ARGS` stays constant and a developer runs `mobe gui --with-dev-tools` in a browser;
   (b) a debug-only shell switch. Recommendation: (a). Nothing in this line touches `clients/native/**`.
 
 ## 7. Work packages
@@ -317,7 +317,7 @@ its verification commands on the untouched base and record the failing set.
 
 ### WP-H — `feat(gui): host serves developer tools and API docs behind --dev-tools` (4b-H)
 
-- **Scope.** `src/hyprial/shell/impl/gui/host/{__main__,app,session,upstream}.py`, `host/web/assets.py`, new
+- **Scope.** `src/mobe/shell/impl/gui/host/{__main__,app,session,upstream}.py`, `host/web/assets.py`, new
   `host/web/devtools.py`; `contract/gui-session/{gui-session.v1.json,README.md}`; tests under
   `tests/shell/gui/host/{.,app,web}`; one conformance case in `gui/tests/daemon-request-host/host.test.ts` (and
   `session-corpus.ts` if the corpus shape requires it).
@@ -358,13 +358,13 @@ its verification commands on the untouched base and record the failing set.
 - **Declarations.** `Skill-Impact: not-needed: no operator-visible change until the CLI flag exists`. No
   contract change (the client reads an optional field it previously ignored).
 
-### WP-C — `feat(cli): hyprial gui --with-dev-tools` (4b-C)
+### WP-C — `feat(cli): mobe gui --with-dev-tools` (4b-C)
 
 - **Scope.** `cli/commands/gui/commands.py`, `gui/launcher.py`, `gui/backend/config.py`, `gui/backend/source.py`
   (C-2 only), `gui/install/report.py`; `contract/cli/{surface.json,gui-startup-record.v1.json,README.md}`,
   `docs/reference/cli-command-inventory.json`; tests under `tests/shell/gui/**` (mind the 7-file and 1000-line
   limits listed in 4.3) and `tests/tooling/contracts/cli_startup/`; browser cases in
-  `gui/tests/daemon-request-host/browser-acceptance.mjs`; docs and the `hyprial-ops` skill.
+  `gui/tests/daemon-request-host/browser-acceptance.mjs`; docs and the `mobe-ops` skill.
 - **Behaviour.** `--with-dev-tools` is valid with and without `dev`; `dev` implies it. The plan carries
   `dev_tools`; the host argv gains `--dev-tools` only then. The `request_http` child never receives the two
   Swagger variables. The record gains `dev_tools` and `api_docs`; the human rendering gains one `dev tools` line.
@@ -382,13 +382,13 @@ its verification commands on the untouched base and record the failing set.
 - **Declarations.** `Skill-Impact: updated`. Contract: `contract/cli/surface.json` regenerated and the startup
   record extended additively in the same PR.
 
-### WP-L — `feat(cli): hyprial gui --live-source; dev is an alias` (PR 5)
+### WP-L — `feat(cli): mobe gui --live-source; dev is an alias` (PR 5)
 
 - **Scope.** `commands.py`, `gui/backend/config.py`, `gui/backend/lifecycle/session.py`,
   `gui/install/{launch,dev_source,report}.py`, `gui/project.py` (messages); the same contract and inventory files
   as WP-C; tests under `tests/shell/gui/**`; browser case L; docs and skills.
 - **Behaviour.** `--live-source` alone = live source without tools; `dev` = both; `dev --live-source` and
-  `dev --with-dev-tools` are accepted and idempotent. `--gui-home` and `HYPRIAL_DEV_GUI_HOME` are read only with
+  `dev --with-dev-tools` are accepted and idempotent. `--gui-home` and `MOBE_DEV_GUI_HOME` are read only with
   live source. With both flags the host argv has `--live-upstream`, `--dev-tools` and
   `--docs-assets <gui>/node_modules/swagger-ui-dist`. The release-wheel refusal stays and names `--live-source`.
   `hot_reload` equals `live_source`; `mode` is `dev` exactly when both are set.
@@ -427,7 +427,7 @@ its verification commands on the untouched base and record the failing set.
    parameter, storage key, cookie or header enables it (already so on the 4b-G branch, `main.tsx:131-135`).
 3. **No credential in a URL** beyond the existing one-use launch grant in the fragment. The docs entry is a
    plain link to `docs`; no generation, CSRF value, grant or bearer is put in a URL, a query or `sessionStorage`
-   by this line (the existing key `hyprial.gui.session-view` is reused as is).
+   by this line (the existing key `mobe.gui.session-view` is reused as is).
 4. **The upstream bearer never leaves the host.** No token form, no bearer in any page, script, response body or
    browser-visible header. Tests compare every response against the token of the run.
 5. **The Host / Origin exact-origin rule is unchanged** and applies to every new path: `require_same_origin` on
@@ -445,11 +445,11 @@ its verification commands on the untouched base and record the failing set.
 
 Do not edit any of these without the GUI line's sign-off, given in the PR before the edit:
 
-- `src/hyprial/kernel/impl/contracts/daemon/ipc_errors.py` (the kernel `ipc_errors`)
-- `src/hyprial/shell/impl/request_http/**`
-- `src/hyprial/shell/impl/http_contract/**`
-- `src/hyprial/daemon/impl/request_catalog/**`
-- `src/hyprial/shell/impl/cli/commands/common/support.py`
+- `src/mobe/kernel/impl/contracts/daemon/ipc_errors.py` (the kernel `ipc_errors`)
+- `src/mobe/shell/impl/request_http/**`
+- `src/mobe/shell/impl/http_contract/**`
+- `src/mobe/daemon/impl/request_catalog/**`
+- `src/mobe/shell/impl/cli/commands/common/support.py`
 - `contract/daemon-request/openapi.json`
 
 WP-S2 touches `request_http/**` and `http_contract/**` by design and is the only package that may, after sign-off.
@@ -475,14 +475,14 @@ version stays 1), `contract/cli/surface.json` and `docs/reference/cli-command-in
 - Questions for the owner or the GUI line go in a PR comment. Do not widen the scope on your own.
 - No skip or xfail, no automatic retry, no deleted test, no loosened assertion, no widened allowlist or ledger,
   no timeout stretched to go green. BLOCKED is not PASS; skip is not a conclusion.
-- Never read, change, start or stop a production daemon, the real `~/.hyprial`, credentials or user-level
+- Never read, change, start or stop a production daemon, the real `~/.mobe`, credentials or user-level
   configuration. Homes, sockets, ports and caches are isolated per run.
-- Never run `hyprial login` or `hyprial init` on an ownerless home without a controlled identity: they contact
+- Never run `mobe login` or `mobe init` on an ownerless home without a controlled identity: they contact
   the public identity issuer even under network isolation. Real login is BLOCKED, not PASS.
 - Python only through `uv`, Python 3.12 (`uv sync --extra test --python 3.12`, `uv run --python 3.12 …`); Node 24.
   Tests with `-n 2` / `--maxWorkers=2`.
 - No new inline comments (decisions go in the file-header block; docstrings stay). At most 7 direct files per
-  code directory and 1000 lines per file under `src/hyprial` and `tests/`. Documents go under `docs/`;
+  code directory and 1000 lines per file under `src/mobe` and `tests/`. Documents go under `docs/`;
   `docs/notes/**` is append-only. No machine names, user names, e-mail addresses or intranet host names in any
   repository file. CLI output only through `shell/impl/cli/output`.
 - Windows: do not delete existing Windows checks; do not add Windows code or tests.
@@ -505,7 +505,7 @@ node scripts/ci/check_gui_unavailable_copy.mjs --base-ref <dev> --base-branch de
 npm --prefix gui run build:dist-parity && npm --prefix gui run verify:dev-browser-parity
 npm --prefix gui run test:daemon-request-browser    # WP-C, WP-L
 
-# Python (every package that touches src/hyprial or tests/)
+# Python (every package that touches src/mobe or tests/)
 uv sync --extra test --python 3.12
 uv run --python 3.12 --with libcst==1.9.0 pytest -q -n 2 tests/shell/gui tests/shell/request_http tests/shell/http_contract \
   tests/integration/request_http tests/shell/compatibility tests/identity/provider_keys/structure \
@@ -527,32 +527,32 @@ baseline is not a new defect but must be listed.
 The line is done when all five packages are merged and each item below is reported PASS / FAIL / BLOCKED with the
 command and an output excerpt.
 
-Browser acceptance (Chromium, isolated home, real `hyprial gui` child):
+Browser acceptance (Chromium, isolated home, real `mobe gui` child):
 
 | # | Launch | Expectation |
 |---|---|---|
-| B-1 | `hyprial gui --no-open --json`, Contract Mock (source) | no `[data-dev-tools]`; no request under `/dev-tools/`; `GET /dev-tools/<real file>` 404; `GET /docs-assets/swagger-ui.css` 404; `GET /docs` is the app shell; session body has no `devTools` |
+| B-1 | `mobe gui --no-open --json`, Contract Mock (source) | no `[data-dev-tools]`; no request under `/dev-tools/`; `GET /dev-tools/<real file>` 404; `GET /docs-assets/swagger-ui.css` 404; `GET /docs` is the app shell; session body has no `devTools` |
 | B-2 | same, real isolated daemon | as B-1 |
-| B-3 | `hyprial gui --with-dev-tools`, Contract Mock | layer present with `data-dev-tools-source="backend"`; module index; no API docs entry; no explanatory copy |
-| B-4 | `hyprial gui --with-dev-tools`, real isolated daemon | API docs entry opens a tab; Swagger renders the HTTP-exposed methods; one read method returns 200 through "Try it out"; no browser request carries `Authorization`; the bearer is in no response body; the main tab's next call succeeds |
-| B-5 | `hyprial gui dev --gui-home <tmp>/gui` | tool layer present; an edit under `src/` appears within 10 s without a new grant; all HTTP and the WebSocket on the public port |
-| B-6 | `hyprial gui --live-source` | live source, no tool layer, `/docs` not served (per Q-2) |
+| B-3 | `mobe gui --with-dev-tools`, Contract Mock | layer present with `data-dev-tools-source="backend"`; module index; no API docs entry; no explanatory copy |
+| B-4 | `mobe gui --with-dev-tools`, real isolated daemon | API docs entry opens a tab; Swagger renders the HTTP-exposed methods; one read method returns 200 through "Try it out"; no browser request carries `Authorization`; the bearer is in no response body; the main tab's next call succeeds |
+| B-5 | `mobe gui dev --gui-home <tmp>/gui` | tool layer present; an edit under `src/` appears within 10 s without a new grant; all HTTP and the WebSocket on the public port |
+| B-6 | `mobe gui --live-source` | live source, no tool layer, `/docs` not served (per Q-2) |
 | B-7 | the page is the same UI in B-1 … B-6 | `verify:dev-product-parity` and `verify:dev-browser-parity` pass; no second page set was added |
 | B-8 | native shell arguments | `CLI_ARGS` unchanged; a launch with exactly those arguments behaves as B-1 |
 | B-9 | Firefox / Safari / WKWebView opener behaviour for the docs tab | Chromium only was measured by the plan (M8); otherwise UNKNOWN |
 
-Wheel acceptance (throwaway venv, isolated `HYPRIAL_HOME`, wheel built from the merged `dev`):
+Wheel acceptance (throwaway venv, isolated `MOBE_HOME`, wheel built from the merged `dev`):
 
 | # | Check | Expectation |
 |---|---|---|
-| W-1 | `unzip -l` and `release.json` | `hyprial/_gui/dev-tools/…` present and listed with hashes |
-| W-2 | `hyprial gui --no-open --json` | B-1 over the verified tree |
-| W-3 | `hyprial gui --with-dev-tools --no-open --json` | B-4 (or the refusal Q-3 decides) |
-| W-4 | release wheel (`sourceRemote` = the public repository): `hyprial gui dev` | `INVALID_ARGUMENT` naming `--live-source` / `--gui-home`; plain `hyprial gui` works |
+| W-1 | `unzip -l` and `release.json` | `mobe/_gui/dev-tools/…` present and listed with hashes |
+| W-2 | `mobe gui --no-open --json` | B-1 over the verified tree |
+| W-3 | `mobe gui --with-dev-tools --no-open --json` | B-4 (or the refusal Q-3 decides) |
+| W-4 | release wheel (`sourceRemote` = the public repository): `mobe gui dev` | `INVALID_ARGUMENT` naming `--live-source` / `--gui-home`; plain `mobe gui` works |
 | W-5 | wheel size | compressed and uncompressed delta against the base wheel, reported as numbers |
 
 Also required: the old bearer Swagger page is gone (`git grep SWAGGER -- src` is empty outside the session host),
-the docs (`docs/guides/gui-dev-mode.md`, the `hyprial-ops` skill, `gui/docs/dev-mode-user-guide.zh-CN.md`) describe
+the docs (`docs/guides/gui-dev-mode.md`, the `mobe-ops` skill, `gui/docs/dev-mode-user-guide.zh-CN.md`) describe
 the two flags, and `contract/` matches the code.
 
 ## 12. Size and parallelism

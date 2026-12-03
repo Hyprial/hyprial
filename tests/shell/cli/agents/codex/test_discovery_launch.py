@@ -11,10 +11,10 @@ from pathlib import Path
 from typing import Any
 import pytest
 from typer.testing import CliRunner
-from hyprial.shell.impl.cli.commands.agent.runtime import sessions as codex_sessions
-from hyprial.daemon.impl.harnesses import codex
-from hyprial.daemon.impl.mcp.channel import ownership as mcp_channel
-from hyprial.identity import install_native_credential, native_secrets_root
+from mobe.shell.impl.cli.commands.agent.runtime import sessions as codex_sessions
+from mobe.daemon.impl.harnesses import codex
+from mobe.daemon.impl.mcp.channel import ownership as mcp_channel
+from mobe.identity import install_native_credential, native_secrets_root
 
 from .support import (
     ACTOR,
@@ -22,12 +22,12 @@ from .support import (
     _legacy_runtime_context as _legacy_runtime_context,
     candidate,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.agent.runtime.interactive as _cli_owner_1
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.commands.agent.runtime.interactive as _cli_owner_1
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 @pytest.mark.parametrize(
@@ -276,7 +276,7 @@ def test_start_codex_interactive_golden(
 
     monkeypatch.setenv("HARNESS_CODEX_BIN", "/test/bin/codex")
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
-    monkeypatch.setattr("hyprial.daemon.CodexInteractiveAppServer", FakeServer)
+    monkeypatch.setattr("mobe.daemon.CodexInteractiveAppServer", FakeServer)
     monkeypatch.setattr(_cli_subprocess, "Popen", FakeProcess)
     monkeypatch.setattr(
         mcp_channel, "_read_process_identity", lambda _pid: "proc-starttime:99"
@@ -354,11 +354,11 @@ def test_start_codex_interactive_golden(
 def test_start_codex_merges_granted_secret_into_server_and_tui_only(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    canary = "HYPRIAL-CANARY-codex-interactive"
+    canary = "MOBE-CANARY-codex-interactive"
     home = tmp_path / "home"
     state = tmp_path / "state"
     home.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     monkeypatch.setenv("HTTPS_PROXY", "http://proxy.test:8443")
@@ -431,7 +431,7 @@ def test_start_codex_merges_granted_secret_into_server_and_tui_only(
             self.returncode = -9
 
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
-    monkeypatch.setattr("hyprial.daemon.CodexInteractiveAppServer", FakeServer)
+    monkeypatch.setattr("mobe.daemon.CodexInteractiveAppServer", FakeServer)
     monkeypatch.setattr(_cli_subprocess, "Popen", FakeProcess)
     monkeypatch.setattr(mcp_channel, "_read_process_identity", lambda _pid: None)
 
@@ -506,7 +506,7 @@ def test_start_codex_interactive_preflights_native_credential(
     payload = json.loads(result.stdout)
     assert payload["code"] == "HARNESS_CREDENTIAL_MISSING"
     assert payload["data"]["reason"] == "missing"
-    assert "hyprial agent provider login codex --actor codex-tui" in payload["error"]
+    assert "mobe agent provider login codex --actor codex-tui" in payload["error"]
     assert str(native_root / "auth.json") in payload["error"]
     assert "agent.runtime-launch.acquire" not in calls
     assert "ps" not in calls
@@ -553,7 +553,7 @@ def _install_from_recommended_login(
     source.parent.mkdir(parents=True)
     source.write_bytes(b'{"access_token":"isolated-test"}\n')
     monkeypatch.setenv("HOME", str(operator_home))
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
 
     def daemon_request(method: str, params=None, **_kwargs):
         assert method == "agent.provider.login"
@@ -575,7 +575,7 @@ def _install_from_recommended_login(
 
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
     arguments = shlex.split(command)
-    assert arguments.pop(0) == "hyprial"
+    assert arguments.pop(0) == "mobe"
     result = CliRunner().invoke(_cli_root_app, [*arguments, "--json"])
     assert result.exit_code == 0, result.output
 
@@ -663,8 +663,8 @@ def test_codex_credential_not_regular_names_manual_repair_without_refused_login(
     remediation = error.data["remediation"]
     assert remediation["kind"] == "manual"
     assert str(target) in remediation["instruction"]
-    assert "no hyprial cli command" in remediation["instruction"].lower()
-    assert "hyprial agent provider login" not in str(error)
+    assert "no mobe cli command" in remediation["instruction"].lower()
+    assert "mobe agent provider login" not in str(error)
 
 
 def test_codex_credential_inaccessible_names_manual_repair(
@@ -687,8 +687,8 @@ def test_codex_credential_inaccessible_names_manual_repair(
     remediation = error.data["remediation"]
     assert remediation["kind"] == "manual"
     assert str(target) in remediation["instruction"]
-    assert "no hyprial cli command" in remediation["instruction"].lower()
-    assert "hyprial agent provider login" not in str(error)
+    assert "no mobe cli command" in remediation["instruction"].lower()
+    assert "mobe agent provider login" not in str(error)
 
 
 def test_codex_shared_credential_names_external_target_and_config_repair(
@@ -707,8 +707,8 @@ def test_codex_shared_credential_names_external_target_and_config_repair(
     assert remediation["kind"] == "manual"
     assert str(target) in remediation["instruction"]
     assert "config.sharedCredentials.codex" in remediation["instruction"]
-    assert "no hyprial cli command" in remediation["instruction"].lower()
-    assert "hyprial agent provider login" not in str(error)
+    assert "no mobe cli command" in remediation["instruction"].lower()
+    assert "mobe agent provider login" not in str(error)
 
 
 def test_runtime_launch_custody_acquires_and_releases_opaque_token(
@@ -823,7 +823,7 @@ def test_runtime_launch_custody_rejects_invalid_secret_environment_and_releases(
 
 
 @pytest.mark.parametrize("flag", ["--remote", "--remote-auth-token-env"])
-def test_start_codex_rejects_hyprial_owned_remote_flags(
+def test_start_codex_rejects_mobe_owned_remote_flags(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, flag: str
 ) -> None:
     calls: list[str] = []
@@ -837,7 +837,7 @@ def test_start_codex_rejects_hyprial_owned_remote_flags(
         ["agent", "start", "codex", "--name", "codex-tui", "--cwd", str(tmp_path), "--", flag, "x"],
     )
     assert result.exit_code != 0
-    assert "hyprial owns" in " ".join(result.output.split())
+    assert "mobe owns" in " ".join(result.output.split())
     assert calls == []
 
 
@@ -868,7 +868,7 @@ def test_start_codex_interactive_passes_json_output_to_runtime_notices(
     home = tmp_path / "home"
     state = tmp_path / "state"
     home.mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
 
     def daemon_request(
@@ -944,7 +944,7 @@ def test_start_codex_interactive_passes_json_output_to_runtime_notices(
             self.returncode = -9
 
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
-    monkeypatch.setattr("hyprial.daemon.CodexInteractiveAppServer", FakeServer)
+    monkeypatch.setattr("mobe.daemon.CodexInteractiveAppServer", FakeServer)
     monkeypatch.setattr(_cli_subprocess, "Popen", FakeProcess)
 
     result = _cli_get_services()._start_interactive_codex(

@@ -31,7 +31,7 @@ const TOOL_LAYER_GRAPH = [
 ];
 
 const FORBIDDEN_PATH = /(^|\/)(mock|fixtures?|fixture-tools|session|org)(\/|$)|scenario|parity-composition|DevPreviewApp|SessionToolbar/i;
-const FORBIDDEN_TEXT = /hyprialScenario|hyprialFixture|hyprialFirstRun|fixture|mock/i;
+const FORBIDDEN_TEXT = /mobeScenario|mobeFixture|mobeFirstRun|fixture|mock/i;
 
 interface ImportEdge {
   readonly specifier: string;

@@ -5,10 +5,10 @@ import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.adapters.lark import ActorTarget, LarkAdapter, LarkApiError, LarkStateStore, ReconcileReport
-from hyprial.daemon.impl.adapters.lark.runtime.health import LarkStreamHealthMonitor
-from hyprial.daemon.impl.adapters.lark.worker.sweep import _reconcile_health_result
-from hyprial.kernel import Logger
+from mobe.daemon.impl.adapters.lark import ActorTarget, LarkAdapter, LarkApiError, LarkStateStore, ReconcileReport
+from mobe.daemon.impl.adapters.lark.runtime.health import LarkStreamHealthMonitor
+from mobe.daemon.impl.adapters.lark.worker.sweep import _reconcile_health_result
+from mobe.kernel import Logger
 
 from ..support import (
     LOOKBACK_SECONDS,
@@ -537,7 +537,7 @@ def test_the_sweep_started_count_separates_pre_loop_from_in_loop_failure(
     sdk_event(in_loop.handle_sdk_event, event_id="evt_1", message_id="om_one")
     in_loop_lark.history["oc_dm"] = (inbound_message("om_missed"),)
     monkeypatch.setattr(
-        "hyprial.daemon.impl.adapters.lark.inbound.reconcile._create_time_ms", _exploding_create_time
+        "mobe.daemon.impl.adapters.lark.inbound.reconcile._create_time_ms", _exploding_create_time
     )
     try:
         with pytest.raises(TypeError):

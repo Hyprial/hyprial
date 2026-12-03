@@ -17,19 +17,19 @@ I4b 退役 `route:<adapter>:<route>` 目标后（见[route 地址退役](migrati
 
 | 调用 | 结果 |
 |---|---|
-| `hyprial agent grant <actor> --capability channel --scope ...`（`agent.grant`） | `INVALID_ARGUMENT`（unknown capability），不写台账与 journal |
-| `hyprial agent grant <actor> check --capability channel ...`（`agent.grant.check`） | `ENFORCEMENT_SCOPE_INVALID`（CLI `--json` 为 `enforcement_scope_invalid`），unknown capability |
+| `mobe agent grant <actor> --capability channel --scope ...`（`agent.grant`） | `INVALID_ARGUMENT`（unknown capability），不写台账与 journal |
+| `mobe agent grant <actor> check --capability channel ...`（`agent.grant.check`） | `ENFORCEMENT_SCOPE_INVALID`（CLI `--json` 为 `enforcement_scope_invalid`），unknown capability |
 | 依赖 `CHANNEL_NOT_AUTHORIZED` 的客户端分支 | 不会再出现；`route:` 目标本身由 I4b 以 `UNSUPPORTED_TARGET` 拒绝 |
 
 ## 3. 已存的 `channel` 授权
 
 升级前记录过的 `channel` 授权行留在 `agents.sqlite3` 中，不迁移、不改写：
 
-- 读取台账时跳过：`agent.grants`（`hyprial agent grants`、`agent grant <actor> list`）不再列出它；
+- 读取台账时跳过：`agent.grants`（`mobe agent grants`、`agent grant <actor> list`）不再列出它；
   发送、`targets`、组织共享目录读等判定也不再读它。跳过只会收窄判定，不会放宽。
-- 仍可按 grant id 撤销：`hyprial agent grant <actor> revoke <grant-id>`，journal 记下原始
+- 仍可按 grant id 撤销：`mobe agent grant <actor> revoke <grant-id>`，journal 记下原始
   capability 与 scope。
-- grant id 可从审计历史查到：`hyprial agent grant <actor> list --audit` 中 `capability: "channel"`
+- grant id 可从审计历史查到：`mobe agent grant <actor> list --audit` 中 `capability: "channel"`
   的 `grant` 行。
 
 - 跳过的行不写日志，也没有跨 actor 的汇总查询：要确认某个 actor 是否还留有旧行，只能逐个

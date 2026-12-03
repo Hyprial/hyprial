@@ -16,10 +16,10 @@ from unittest.mock import Mock
 
 import pytest
 
-import hyprial.kernel.impl.primitives.node_identity as node_identity_module
-from hyprial.identity import AgentSecretStore
-from hyprial.identity.impl.agents import AgentRegistry, SecretSource
-from hyprial.identity.impl.agents.home.environment import (
+import mobe.kernel.impl.primitives.node_identity as node_identity_module
+from mobe.identity import AgentSecretStore
+from mobe.identity.impl.agents import AgentRegistry, SecretSource
+from mobe.identity.impl.agents.home.environment import (
     BASE_CHILD_ENVIRONMENT_NAMES,
     GENERATED_CHILD_ENVIRONMENT_NAMES,
     ChildEnvironmentLaunch,
@@ -27,8 +27,8 @@ from hyprial.identity.impl.agents.home.environment import (
     compose_worker_child_launch,
     whitelist_replacement_environment,
 )
-from hyprial.identity.impl.agents.runtime.secrets import SecretResolutionError
-from hyprial.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
+from mobe.identity.impl.agents.runtime.secrets import SecretResolutionError
+from mobe.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
 
 OLD, NEW = "old-owner", "new-owner"
 AMBIENT_SENTINEL = "P1BB1_AMBIENT_LEAK"
@@ -42,7 +42,7 @@ def _channel(tmp_path: Path, *, actor: str = "agent:p1b:node:worker") -> WorkerC
     return build_worker_channel(
         actor=actor,
         session_ref="sess-1",
-        hyprial_home=home,
+        mobe_home=home,
         state_dir=state,
         node_id="p1b-node",
         owner=NEW,
@@ -52,10 +52,10 @@ def _channel(tmp_path: Path, *, actor: str = "agent:p1b:node:worker") -> WorkerC
 def test_pac_local_identity_explicit_empty_node_id_never_returns_empty(
     monkeypatch,
 ) -> None:
-    from hyprial.daemon.impl.pac.views.context import _local_identity
+    from mobe.daemon.impl.pac.views.context import _local_identity
 
-    monkeypatch.setenv("HYPRIAL_NODE_ID", "   ")
-    home = node_identity_module.configured_hyprial_home()[0]
+    monkeypatch.setenv("MOBE_NODE_ID", "   ")
+    home = node_identity_module.configured_mobe_home()[0]
     node_identity_module.node_id_path(home).write_text(" pac-node \n", encoding="utf-8")
 
     _owner, machine = _local_identity()
@@ -64,7 +64,7 @@ def test_pac_local_identity_explicit_empty_node_id_never_returns_empty(
 
 
 def _spec(**kwargs):
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.kernel import HarnessLaunchSpec
 
     return HarnessLaunchSpec(harness="pi", name="worker", headless=True, **kwargs)
 
@@ -74,7 +74,7 @@ def _launch(channel: WorkerChannel, secrets=()) -> ChildEnvironmentLaunch:
         base={"PATH": "/usr/bin:/bin", "HOME": "/Users/who"},
         generated={
             **channel.identity_environment(),
-            "HYPRIAL_AGENT_DIR": "/opt/hyprial/agents/worker",
+            "MOBE_AGENT_DIR": "/opt/mobe/agents/worker",
         },
         secrets=secrets,
     )
@@ -111,13 +111,13 @@ async def _reap(client) -> None:
 def test_l3_names_are_generated_and_channel_mints_daemon_values(tmp_path):
     """The whitelist admits exactly what the channel injects (B1 fix)."""
 
-    assert {"HYPRIAL_NODE_ID", "HYPRIAL_OWNER", "HYPRIAL_MANAGED_WORKER"} <= (
+    assert {"MOBE_NODE_ID", "MOBE_OWNER", "MOBE_MANAGED_WORKER"} <= (
         GENERATED_CHILD_ENVIRONMENT_NAMES
     )
     identity = _channel(tmp_path).identity_environment()
-    assert identity["HYPRIAL_NODE_ID"] == "p1b-node"
-    assert identity["HYPRIAL_OWNER"] == NEW
-    assert identity["HYPRIAL_MANAGED_WORKER"] == "1"
+    assert identity["MOBE_NODE_ID"] == "p1b-node"
+    assert identity["MOBE_OWNER"] == NEW
+    assert identity["MOBE_MANAGED_WORKER"] == "1"
 
 
 def test_worker_pac_context_reads_daemon_machine_not_home_file(monkeypatch):
@@ -125,10 +125,10 @@ def test_worker_pac_context_reads_daemon_machine_not_home_file(monkeypatch):
     home's node-id file — a sentinel distinct from the file proves the
     file was never read."""
 
-    from hyprial.daemon.impl.pac.views.context import _local_identity
+    from mobe.daemon.impl.pac.views.context import _local_identity
 
-    monkeypatch.setenv("HYPRIAL_NODE_ID", "sentinel-node-id")
-    home = node_identity_module.configured_hyprial_home()[0]
+    monkeypatch.setenv("MOBE_NODE_ID", "sentinel-node-id")
+    home = node_identity_module.configured_mobe_home()[0]
     stored = node_identity_module.read_node_id(home)
     assert "sentinel-node-id" != stored  # otherwise the test proves nothing
     _owner, machine = _local_identity()
@@ -139,7 +139,7 @@ def test_worker_pac_context_reads_daemon_machine_not_home_file(monkeypatch):
 
 
 def _client(tmp_path: Path, launch: ChildEnvironmentLaunch, *, actor="agent:p1b:node:worker"):
-    from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
 
     return PiRpcClient(
         _spec(),
@@ -153,20 +153,20 @@ def _client(tmp_path: Path, launch: ChildEnvironmentLaunch, *, actor="agent:p1b:
 def test_spawn_environment_is_the_frozen_mapping_not_ambient(tmp_path, monkeypatch):
     client = _client(tmp_path, _launch(_channel(tmp_path)))
     monkeypatch.setenv(AMBIENT_SENTINEL, "leak")
-    monkeypatch.setenv("HYPRIAL_OWNER", "spoofed-from-parent")
+    monkeypatch.setenv("MOBE_OWNER", "spoofed-from-parent")
     environment = client._spawn_environment()
     assert AMBIENT_SENTINEL not in environment
-    assert environment["HYPRIAL_OWNER"] == NEW  # daemon value, not the spoof
-    assert environment["HYPRIAL_NODE_ID"] == "p1b-node"
+    assert environment["MOBE_OWNER"] == NEW  # daemon value, not the spoof
+    assert environment["MOBE_NODE_ID"] == "p1b-node"
     assert environment["HOME"] == "/Users/who"
-    assert environment["HYPRIAL_AGENT_DIR"] == "/opt/hyprial/agents/worker"
+    assert environment["MOBE_AGENT_DIR"] == "/opt/mobe/agents/worker"
 
 
 def test_legacy_env_without_complete_launch_still_merges_ambient(tmp_path, monkeypatch):
     """The B2-remaining sites keep today's behaviour — pinned, not silently
     changed by this slice."""
 
-    from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
 
     channel = _channel(tmp_path)
     client = PiRpcClient(
@@ -192,7 +192,7 @@ def test_real_child_process_sees_exactly_the_complete_environment(
         f"{str(dump)!r},'w'"
         "))"
     )
-    from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
 
     client = PiRpcClient(
         _spec(), "sess-1",
@@ -202,7 +202,7 @@ def test_real_child_process_sees_exactly_the_complete_environment(
         startup_timeout_seconds=2.0,
     )
     monkeypatch.setenv(AMBIENT_SENTINEL, "leak")
-    monkeypatch.setenv("HYPRIAL_OWNER", "spoofed-from-parent")
+    monkeypatch.setenv("MOBE_OWNER", "spoofed-from-parent")
 
     async def spawn():
         try:
@@ -226,14 +226,14 @@ def test_real_child_process_sees_exactly_the_complete_environment(
     extras = set(observed) - set(frozen)
     assert extras <= {"LC_CTYPE", "__CF_USER_TEXT_ENCODING"}
     assert AMBIENT_SENTINEL not in observed
-    assert observed["HYPRIAL_OWNER"] == NEW
+    assert observed["MOBE_OWNER"] == NEW
 
 
 def test_completion_receipt_names_identity_and_revisions_only(tmp_path):
     """§3.1.5: the receipt fires at spawn, naming actor + grant revisions;
     secret VALUES never appear (T07)."""
 
-    from hyprial.identity.impl.agents.runtime.secrets import SecretGrant
+    from mobe.identity.impl.agents.runtime.secrets import SecretGrant
 
     class _FakeSecrets:
         def __init__(self) -> None:
@@ -305,7 +305,7 @@ def _seeded_registry(tmp_path: Path, *, owner: str = NEW) -> AgentRegistry:
         tmp_path / "state" / "agents.sqlite3",
         owner=owner,
         machine="p1b-node",
-        hyprial_home=home,
+        mobe_home=home,
     )
     registry.create("alpha")
     registry.create("beta")
@@ -353,11 +353,11 @@ def _close_registries():
 def _compose_launch(registry: AgentRegistry, home: Path, channel: WorkerChannel):
     """The daemon factory, via the SAME shared implementation it calls."""
 
-    from hyprial.identity.impl.agents.home.environment import compose_worker_child_launch
+    from mobe.identity.impl.agents.home.environment import compose_worker_child_launch
 
     return compose_worker_child_launch(
         registry=registry,
-        hyprial_home=home,
+        mobe_home=home,
         channel=channel,
         environ={"PATH": "/bin"},
         agent_name=channel.actor.split(":")[-1],
@@ -414,11 +414,11 @@ def test_t07_launch_spec_projection_carries_no_private_env():
 def _host_claude_environment(registry, tmp_path):
     return compose_worker_child_launch(
         registry=registry,
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         channel=_channel(tmp_path, actor="agent:p1b:node:alpha"),
         environ={
             "PATH": "/bin",
-            "HYPRIAL_CLAUDE_EXECUTABLE": "/untrusted/parent/claude",
+            "MOBE_CLAUDE_EXECUTABLE": "/untrusted/parent/claude",
         },
         agent_name="alpha",
         harness="claude",
@@ -426,7 +426,7 @@ def _host_claude_environment(registry, tmp_path):
 
 
 def test_host_claude_executable_is_generated_only():
-    name = "HYPRIAL_CLAUDE_EXECUTABLE"
+    name = "MOBE_CLAUDE_EXECUTABLE"
     assert name in GENERATED_CHILD_ENVIRONMENT_NAMES
     assert name not in BASE_CHILD_ENVIRONMENT_NAMES
     with pytest.raises(ValueError, match="base child environment"):
@@ -441,8 +441,8 @@ def test_host_claude_executable_resolves_again_for_each_launch(tmp_path, monkeyp
     first = _host_claude_environment(registry, tmp_path)
     second = _host_claude_environment(registry, tmp_path)
 
-    assert first["HYPRIAL_CLAUDE_EXECUTABLE"] == "/tmp/fake-claude-A"
-    assert second["HYPRIAL_CLAUDE_EXECUTABLE"] == "/tmp/fake-claude-B"
+    assert first["MOBE_CLAUDE_EXECUTABLE"] == "/tmp/fake-claude-A"
+    assert second["MOBE_CLAUDE_EXECUTABLE"] == "/tmp/fake-claude-B"
     assert which.call_args_list == [(('claude',), {}), (('claude',), {})]
 
 
@@ -454,8 +454,8 @@ def test_host_claude_executable_fixed_lookup_control(tmp_path, monkeypatch):
     first = _host_claude_environment(registry, tmp_path)
     second = _host_claude_environment(registry, tmp_path)
 
-    assert first["HYPRIAL_CLAUDE_EXECUTABLE"] == "/tmp/fake-claude-A"
-    assert second["HYPRIAL_CLAUDE_EXECUTABLE"] == "/tmp/fake-claude-A"
+    assert first["MOBE_CLAUDE_EXECUTABLE"] == "/tmp/fake-claude-A"
+    assert second["MOBE_CLAUDE_EXECUTABLE"] == "/tmp/fake-claude-A"
     assert which.call_count == 2
 
 
@@ -466,23 +466,23 @@ def test_host_claude_executable_ignores_parent_and_logs_once(
     registry = _seeded_registry(tmp_path)
     which = Mock(return_value=discovered)
     monkeypatch.setattr("shutil.which", which)
-    monkeypatch.setenv("HYPRIAL_CLAUDE_EXECUTABLE", "/untrusted/parent/claude")
+    monkeypatch.setenv("MOBE_CLAUDE_EXECUTABLE", "/untrusted/parent/claude")
 
-    with caplog.at_level("INFO", logger="hyprial.identity.impl.agents.home.environment"):
+    with caplog.at_level("INFO", logger="mobe.identity.impl.agents.home.environment"):
         environment = _host_claude_environment(registry, tmp_path)
 
     which.assert_called_once_with("claude")
-    assert environment.get("HYPRIAL_CLAUDE_EXECUTABLE") != "/untrusted/parent/claude"
+    assert environment.get("MOBE_CLAUDE_EXECUTABLE") != "/untrusted/parent/claude"
     if discovered:
-        assert environment["HYPRIAL_CLAUDE_EXECUTABLE"] == discovered
+        assert environment["MOBE_CLAUDE_EXECUTABLE"] == discovered
         expected = f"系统 claude 路径: {discovered}"
     else:
-        assert "HYPRIAL_CLAUDE_EXECUTABLE" not in environment
+        assert "MOBE_CLAUDE_EXECUTABLE" not in environment
         expected = "系统 claude 未找到,回退 SDK bundled"
     messages = [
         record.getMessage()
         for record in caplog.records
-        if record.name == "hyprial.identity.impl.agents.home.environment"
+        if record.name == "mobe.identity.impl.agents.home.environment"
     ]
     assert messages == [expected]
     assert "/untrusted/parent/claude" not in caplog.text
@@ -521,7 +521,7 @@ def test_compose_worker_child_launch_passes_systemroot_and_filters_unlisted(tmp_
 
     environment = compose_worker_child_launch(
         registry=registry,
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         channel=_channel(tmp_path, actor="agent:p1b:node:alpha"),
         environ=parent,
         agent_name="alpha",
@@ -535,7 +535,7 @@ def test_compose_worker_child_launch_passes_systemroot_and_filters_unlisted(tmp_
 
     without_systemroot = compose_worker_child_launch(
         registry=registry,
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         channel=_channel(tmp_path, actor="agent:p1b:node:alpha"),
         environ={"PATH": "/bin"},
         agent_name="alpha",

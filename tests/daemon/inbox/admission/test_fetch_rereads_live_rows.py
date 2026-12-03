@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,

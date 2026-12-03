@@ -18,13 +18,13 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from hyprial.kernel import CHANNEL_HEARTBEAT_INTERVAL_SECONDS, CHANNEL_PROTOCOL_VERSION
+from mobe.kernel import CHANNEL_HEARTBEAT_INTERVAL_SECONDS, CHANNEL_PROTOCOL_VERSION
 
 
 def run_cli(
     daemon: Any, *args: str, timeout: float = 30.0
 ) -> tuple[int, str, str, dict[str, Any] | None]:
-    """Run one hyprial command, returning rc, stdout, stderr and parsed JSON."""
+    """Run one mobe command, returning rc, stdout, stderr and parsed JSON."""
 
     completed = subprocess.run(
         [str(daemon.executable), *args],
@@ -45,7 +45,7 @@ def run_cli(
 
 
 def cli(daemon: Any, *args: str, exits: tuple[int, ...] = (0,), timeout: float = 30.0) -> dict[str, Any]:
-    """Run one hyprial command through the runner's asserting wrapper."""
+    """Run one mobe command through the runner's asserting wrapper."""
 
     return daemon.command(*args, exits=exits, timeout=timeout)
 

@@ -20,8 +20,8 @@
 普通入口由 [main.tsx](../src/main.tsx) 调用
 [connectBrowserBackend](../src/app/backend/browser-session.ts)；建立连接失败时显示
 `BootstrapUnavailable`，不会注入 fixture。宿主在
-Python 会话 host（`src/hyprial/shell/impl/gui/host`，由 `hyprial gui` 启动）中运行，
-选择 `daemon` 或 `contract-mock` 驱动并限制监听地址；`hyprial gui dev` 时它反向代理
+Python 会话 host（`src/mobe/shell/impl/gui/host`，由 `mobe gui` 启动）中运行，
+选择 `daemon` 或 `contract-mock` 驱动并限制监听地址；`mobe gui dev` 时它反向代理
 [serve.mjs](../scripts/serve.mjs) 启动的 Vite dev server。浏览器只访问同源端点；上游 endpoint、bearer 与受信
 principal 留在宿主。`contract-mock` 是宿主上游驱动，前端 fixture 则只用于显式预览或测试。
 

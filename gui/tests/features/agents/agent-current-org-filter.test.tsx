@@ -74,7 +74,7 @@ it('shows all local agents by default and filters only after selecting an organi
   expect(screen.getByTestId('contact-agent-2')).toBeInTheDocument();
 
   await user.click(screen.getByLabelText('组织'));
-  await user.click(await screen.findByRole('option', { name: 'hyprial-dev' }));
+  await user.click(await screen.findByRole('option', { name: 'mobe-dev' }));
   expect(screen.queryByTestId('contact-agent-2')).not.toBeInTheDocument();
 
   rerender(

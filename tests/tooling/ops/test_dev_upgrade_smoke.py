@@ -30,22 +30,22 @@ from .fakes import FakeHost, build_apply  # noqa: E402
 def write_wheel(path: Path, version: str, commit: str) -> None:
     with zipfile.ZipFile(path, "w") as archive:
         archive.writestr(
-            f"hyprial-{version}.dist-info/METADATA",
-            f"Metadata-Version: 2.1\nName: hyprial\nVersion: {version}\n",
+            f"mobe-{version}.dist-info/METADATA",
+            f"Metadata-Version: 2.1\nName: mobe\nVersion: {version}\n",
         )
         archive.writestr(
-            "hyprial/_gui/release.json",
+            "mobe/_gui/release.json",
             json.dumps({"sourceCommit": commit}),
         )
-        archive.writestr("hyprial/_core/actors.abi3.so", b"\x7fELF")
+        archive.writestr("mobe/_core/actors.abi3.so", b"\x7fELF")
         archive.writestr(
-            f"hyprial-{version}.dist-info/WHEEL",
+            f"mobe-{version}.dist-info/WHEEL",
             "Wheel-Version: 1.0\nTag: cp312-abi3-manylinux_2_34_x86_64\n",
         )
 
 
 def test_inspects_wheel_version_commit_and_native_payload(tmp_path: Path) -> None:
-    wheel = tmp_path / "hyprial-0.2.0-py3-none-any.whl"
+    wheel = tmp_path / "mobe-0.2.0-py3-none-any.whl"
     write_wheel(wheel, "0.2.0", "abc1234")
 
     info, problems = smoke.inspect_wheel(wheel, None)
@@ -53,12 +53,12 @@ def test_inspects_wheel_version_commit_and_native_payload(tmp_path: Path) -> Non
     assert problems == []
     assert info["version"] == "0.2.0"
     assert info["sourceCommit"] == "abc1234"
-    assert info["nativeFiles"] == ["hyprial/_core/actors.abi3.so"]
+    assert info["nativeFiles"] == ["mobe/_core/actors.abi3.so"]
     assert info["sha256"] == hashlib.sha256(wheel.read_bytes()).hexdigest()
 
 
 def test_rejects_a_wheel_with_the_wrong_expected_sha(tmp_path: Path) -> None:
-    wheel = tmp_path / "hyprial-0.2.0-py3-none-any.whl"
+    wheel = tmp_path / "mobe-0.2.0-py3-none-any.whl"
     write_wheel(wheel, "0.2.0", "abc1234")
 
     _, problems = smoke.inspect_wheel(wheel, "0" * 64)

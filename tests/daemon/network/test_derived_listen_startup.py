@@ -14,17 +14,17 @@ import socket
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 def _application(tmp_path, monkeypatch, *, listen: tuple[str, ...] = ()):
-    monkeypatch.delenv("HYPRIAL_NETWORK_ISOLATED", raising=False)
+    monkeypatch.delenv("MOBE_NETWORK_ISOLATED", raising=False)
     app = DaemonApplication(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state" / "daemon.sock",
         node_id="derived-listen-test",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
         zenoh_listen=listen,
     **_deep_module_daemon_dependencies())

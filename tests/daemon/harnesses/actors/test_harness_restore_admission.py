@@ -1,6 +1,6 @@
 """Restore must not report failures for harnesses it never contacted.
 
-Postmortem 2026-08-28: an ``hyprial daemon upgrade`` on a 34-connector host came back
+Postmortem 2026-08-28: an ``mobe daemon upgrade`` on a 34-connector host came back
 with connectors missing, and the daemon had marked several of them
 quarantined -- retried never again, no self-heal, operator action the only
 way back.  None of them was broken.
@@ -33,9 +33,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.processes import supervisor as supervisor_module
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.daemon.impl.processes import supervisor as supervisor_module
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
 
 
 class _FakeProcess:
@@ -400,27 +400,27 @@ class _KillableProcess:
 
 
 def test_failure_budget_env_alias_and_legacy_name(monkeypatch) -> None:
-    """HYPRIAL_HARNESS_FAILURE_BUDGET wins; the pre-split name is still honored."""
+    """MOBE_HARNESS_FAILURE_BUDGET wins; the pre-split name is still honored."""
 
-    monkeypatch.delenv("HYPRIAL_HARNESS_FAILURE_BUDGET", raising=False)
-    monkeypatch.setenv("HYPRIAL_HARNESS_QUARANTINE_THRESHOLD", "7")
+    monkeypatch.delenv("MOBE_HARNESS_FAILURE_BUDGET", raising=False)
+    monkeypatch.setenv("MOBE_HARNESS_QUARANTINE_THRESHOLD", "7")
     assert supervisor_module._failure_budget() == 7
-    monkeypatch.setenv("HYPRIAL_HARNESS_FAILURE_BUDGET", "5")
+    monkeypatch.setenv("MOBE_HARNESS_FAILURE_BUDGET", "5")
     assert supervisor_module._failure_budget() == 5
 
 
 def test_cooldown_env_vars_warn_deprecation_once(monkeypatch, caplog) -> None:
     """The removed cooldown knobs are still read -- once, to say they are inert."""
 
-    monkeypatch.setenv("HYPRIAL_HARNESS_QUARANTINE_COOLDOWN", "30")
+    monkeypatch.setenv("MOBE_HARNESS_QUARANTINE_COOLDOWN", "30")
     monkeypatch.setattr(supervisor_module, "_cooldown_deprecation_warned", False)
-    with caplog.at_level(logging.WARNING, logger="hyprial.daemon.impl.processes.supervisor"):
+    with caplog.at_level(logging.WARNING, logger="mobe.daemon.impl.processes.supervisor"):
         supervisor_module._warn_cooldown_env_deprecated()
         supervisor_module._warn_cooldown_env_deprecated()
     notices = [
         record.getMessage()
         for record in caplog.records
-        if "HYPRIAL_HARNESS_QUARANTINE_COOLDOWN" in record.getMessage()
+        if "MOBE_HARNESS_QUARANTINE_COOLDOWN" in record.getMessage()
     ]
     assert len(notices) == 1
     assert "no longer have any effect" in notices[0]

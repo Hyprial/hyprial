@@ -6,18 +6,18 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.pac.contracts.expansion.types import PreparedExpansion
-from hyprial.daemon.impl.pac.contracts.roster import build_roster
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.expansion.transactions import child_graph_id
-from hyprial.daemon.impl.pac.workflows.expansion.results import child_result_summary
-from hyprial.daemon.impl.pac.workflows.graphs import (
+from mobe.daemon.impl.pac.contracts.expansion.types import PreparedExpansion
+from mobe.daemon.impl.pac.contracts.roster import build_roster
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.workflows.expansion.transactions import child_graph_id
+from mobe.daemon.impl.pac.workflows.expansion.results import child_result_summary
+from mobe.daemon.impl.pac.workflows.graphs import (
     compile_workflow,
     input_token,
     prepare_workflow_artifacts,
 )
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
 
 from .support import AGENT, USER, node, specification
 

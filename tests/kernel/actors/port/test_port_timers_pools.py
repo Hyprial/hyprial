@@ -17,7 +17,7 @@ from collections.abc import Callable
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import (
+from mobe.kernel.impl.actor_runtime import (
     ActorHandle,
     ActorSpec,
     ActorState,
@@ -25,8 +25,8 @@ from hyprial.kernel.impl.actor_runtime import (
     STATE_AUTHORITY,
     SupervisionPolicy,
 )
-from hyprial.kernel.impl.actor_runtime.effects import EffectCompleted
-from hyprial.kernel.impl.actor_runtime.port import (
+from mobe.kernel.impl.actor_runtime.effects import EffectCompleted
+from mobe.kernel.impl.actor_runtime.port import (
     ActorEngineConfig,
     ActorPoolSpec,
     create_engine,

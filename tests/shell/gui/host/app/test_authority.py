@@ -92,7 +92,7 @@ def test_rotation_revokes_business_sessions_and_a_refresh_keeps_the_view() -> No
         assert refreshed.json["csrf"] != initial.session["csrf"]
 
         spoof = await gateway.call(
-            "/daemon/session/status", method="POST", body={}, headers={**headers, "x-hyprial-view": "wrong"}
+            "/daemon/session/status", method="POST", body={}, headers={**headers, "x-mobe-view": "wrong"}
         )
         assert spoof.status == 401
         source.broken = True

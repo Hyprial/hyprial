@@ -1,6 +1,6 @@
 """The provider endpoint is configurable, and defaults to what it always was.
 
-Two separate needs meet here.  A deployment could not point hyprial's harnesses
+Two separate needs meet here.  A deployment could not point mobe's harnesses
 at its own inference service, because the vendor URL was a module constant;
 and E2E could not point them at a local server, for the same reason.  Both
 are the same missing lookup, so it is an ordinary configuration path rather
@@ -16,8 +16,8 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.model_provider import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.model_provider import (
     ANTHROPIC_BASE_URL_ENV,
     DEEPSEEK_ANTHROPIC_BASE_URL,
     DEEPSEEK_API_KEY_ENV,

@@ -59,4 +59,4 @@ kernel只保留IPC transport、协议词汇与纯数据类型；将业务helper�
 
 先提交本轮docs/design WIP，owner确认目标、精确例外、确认协议及批次后才实施。每批以真实方法+完整CLI调用链为单位；共享registry/migration/router串行集成，后合批更新到准确dev并重新生成OpenAPI。禁止碰gui、shell/impl/gui、contract_mock、clients、packaging；若CLI最终搬目录必须修改packaging，记录为独立owner依赖，不在本批强搬。
 
-验证包括纯registry/contract导出、CLI参数/JSON/text/exit对照、错误data与授权负控、真实隔离AF_UNIX调用、仅批准的例外负控、import/method/architecture ratchet不增长、结构/模块边界。实施时按当前AGENTS执行src/hyprial变更后的最终全量；设计文档不冒跑全量充数。基线问题如KP-038网络门、KP-041 org.join错误数据应单列，不借本次隐式放宽；BLOCKED/UNKNOWN不可写PASS。网络门须跟踪registry handler可达性，不能只把router旧分支删完即认验收。
+验证包括纯registry/contract导出、CLI参数/JSON/text/exit对照、错误data与授权负控、真实隔离AF_UNIX调用、仅批准的例外负控、import/method/architecture ratchet不增长、结构/模块边界。实施时按当前AGENTS执行src/mobe变更后的最终全量；设计文档不冒跑全量充数。基线问题如KP-038网络门、KP-041 org.join错误数据应单列，不借本次隐式放宽；BLOCKED/UNKNOWN不可写PASS。网络门须跟踪registry handler可达性，不能只把router旧分支删完即认验收。

@@ -6,11 +6,11 @@
 
 ## 1. 当前能力、缺口与具体修改文件
 
-路径约定：request_catalog/、application/、ipc/ 均展开为 src/hyprial/daemon/impl/；shell/ 位于 src/hyprial/；user-settings/ 位于 gui/src/features/。表中省略前缀的文件沿用所在 feature 目录，公共链路的具体文件见 [公共线](02-common.md)。
+路径约定：request_catalog/、application/、ipc/ 均展开为 src/mobe/daemon/impl/；shell/ 位于 src/mobe/；user-settings/ 位于 gui/src/features/。表中省略前缀的文件沿用所在 feature 目录，公共链路的具体文件见 [公共线](02-common.md)。
 
 | 现有操作 | GUI / bridge | MethodSpec/HTTP 与实际执行 | 修改 |
 |---|---|---|---|
-| targets.list | `gui/src/adapters/live/client.ts` → `gui/server/live/index.mjs` → `src/hyprial/shell/impl/gui/adapter/chat.py` | hosts 有 Spec；targets 为 legacy IPC，无对应 Spec | 给真实 targets 结果补声明/最小暴露或改用已足够的 declared agent.list；不能丢目标范围/可信 sender 语义。绑定既有 `daemon/impl/application/messaging/status/views.py` |
+| targets.list | `gui/src/adapters/live/client.ts` → `gui/server/live/index.mjs` → `src/mobe/shell/impl/gui/adapter/chat.py` | hosts 有 Spec；targets 为 legacy IPC，无对应 Spec | 给真实 targets 结果补声明/最小暴露或改用已足够的 declared agent.list；不能丢目标范围/可信 sender 语义。绑定既有 `daemon/impl/application/messaging/status/views.py` |
 | sessions.create | 同上 | 当前桥按 sender/target 派生稳定 session/conversation key，不是已声明 daemon 方法 | session 标识算法/权威放在 daemon 契约里，或证明是纯无状态客户端投影且不存第二份会话；不得在宿主继续拥有业务 session authority |
 | sessions.history | live client/chat-controller | message.history 已有 Spec/HTTP | 直接复用生成方法，不保留 bridge alias |
 | sessions.send | `gui/src/adapters/live/chat-controller.ts`；`shell/impl/gui/live/{runtime.py,backend.py,journal.py}` | message.send 有真实 IPC handler，未登记对应 Spec/HTTP；handler `daemon/impl/application/messaging/inbox_surface/send.py` | **新增子包** `request_catalog/message/send/{__init__.py,specs.py,examples.py}`；声明可信 sender、幂等 business key、接受/落库/投递语义、回执/unknown；不做无条件重试 |
@@ -43,7 +43,7 @@ C0 的本线业务 Spec/handler/幂等负例与 C1 adapter/控制器迁移同时
 
 ## 5. 可直接分派的 prompt
 
-> 负责人 lizhenyu，你承接 chat 线（C0/C1）。以总架构的固定 source SHA 为事实起点，执行从 coordinator 公布的 intg/gui-live-0554 固定 head 建本线短分支，PR base 为该容器。只实现本线范围，不直接推 intg、不发布、不代 merge、不访问日常 home/凭据/daemon。所有后端业务经注入的同一 GeneratedClient → HttpTransport → 同源转发 → HTTP FastAPI → daemon request → daemon 方法；MethodSpec 是契约唯一源。没有方法/契约就明确 unavailable，不能前端 fixture 成功兜底。模式只由宿主 HYPRIAL_GUI_BACKEND_DRIVER=daemon|contract-mock 决定，功能层不配 URL/token/principal。共享文件由公共线装配，生成物由生成器产生。可以在冻结接口上与其他线并行实现并使用仅测试替身；最终 live 验收依赖公共运行时，替身不算 PASS。提交精确 SHA、PR、改动路径、红→绿测试、CI、浏览器证据和未覆盖项给 codex-daemon-request；审核通过后交 emergent 统筹合入，修改 head 后重新复核。
+> 负责人 lizhenyu，你承接 chat 线（C0/C1）。以总架构的固定 source SHA 为事实起点，执行从 coordinator 公布的 intg/gui-live-0554 固定 head 建本线短分支，PR base 为该容器。只实现本线范围，不直接推 intg、不发布、不代 merge、不访问日常 home/凭据/daemon。所有后端业务经注入的同一 GeneratedClient → HttpTransport → 同源转发 → HTTP FastAPI → daemon request → daemon 方法；MethodSpec 是契约唯一源。没有方法/契约就明确 unavailable，不能前端 fixture 成功兜底。模式只由宿主 MOBE_GUI_BACKEND_DRIVER=daemon|contract-mock 决定，功能层不配 URL/token/principal。共享文件由公共线装配，生成物由生成器产生。可以在冻结接口上与其他线并行实现并使用仅测试替身；最终 live 验收依赖公共运行时，替身不算 PASS。提交精确 SHA、PR、改动路径、红→绿测试、CI、浏览器证据和未覆盖项给 codex-daemon-request；审核通过后交 emergent 统筹合入，修改 head 后重新复核。
 >
 > 负责 C0 协作和 C1。先按本文件能力表 逐操作确认 MethodSpec/HTTP/handler，message.send.lookup 已有 HTTP，不要重复造。message.send、targets、progress.list、adapter pins/pin 等缺声明的由本线补本域契约，交 codex-daemon-request 审核，公共线协调核心登记；Lark auth 不允许在 GUI host 直接持有业务服务。把 live client/controller 与主 chat、agent-chat 切到同一生成客户端。必须保留稳定 business key、发送接受与最终状态区分、lookup 确认、unknown 后刷新/重试不重复投递、CAS 与会话身份绑定。不得把 GUI IntentJournal 当投递权威。等同组件浏览器/真实 daemon 验证通过后，另 PR 清理旧 live bridge 产品依赖；具体文件按本文件能力表。
 >

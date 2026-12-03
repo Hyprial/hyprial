@@ -380,5 +380,5 @@ def test_a_registered_need_pattern_matches_the_module_it_names() -> None:
         pattern = REASON_PATTERNS[module]
         assert [bool(re.search(pattern, line)) for line in (f"import {module}", f"from {module} import something", f"import {module}_extra", f"import other, {module}x", f"x = '{module}.flock'")] == [True, True, False, False, False], module
     assert [bool(re.search(REASON_PATTERNS["SIGHUP"], line)) for line in ("signal.SIGHUP", "SIGHUP", "signal.SIGHUP_extra")] == [True, False, False]
-    for need, line in (("SIGUSR1", "signal.SIGUSR1"), ("SIGUSR2", "signal.SIGUSR2"), ("SIGTERM-exit-143", "assert process.returncode == 143"), ("SIGTERM-exit-143", "os.kill(pid, signal.SIGTERM)"), ("/proc", "open('/proc/self/fd')"), ("/proc", "os.listdir('/dev/fd')"), ("AF_UNIX-path", "socket.AF_UNIX"), ("AF_UNIX-path", 'mkdtemp(dir="/tmp")'), ("macos-bundle", "Contents/MacOS/hyprial-desktop")):
+    for need, line in (("SIGUSR1", "signal.SIGUSR1"), ("SIGUSR2", "signal.SIGUSR2"), ("SIGTERM-exit-143", "assert process.returncode == 143"), ("SIGTERM-exit-143", "os.kill(pid, signal.SIGTERM)"), ("/proc", "open('/proc/self/fd')"), ("/proc", "os.listdir('/dev/fd')"), ("AF_UNIX-path", "socket.AF_UNIX"), ("AF_UNIX-path", 'mkdtemp(dir="/tmp")'), ("macos-bundle", "Contents/MacOS/mobe-desktop")):
         assert re.search(REASON_PATTERNS[need], line), (need, line)

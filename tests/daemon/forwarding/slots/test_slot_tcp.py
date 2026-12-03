@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.bootstrap.discovery import ForwardingEndpoints
-from hyprial.daemon.impl.forwarding.slots import (
+from mobe.daemon.impl.bootstrap.discovery import ForwardingEndpoints
+from mobe.daemon.impl.forwarding.slots import (
     SLOT_TRANSPORT_ENV,
     TCP_SLOT_GROW_SPEC,
     SlotAssignments,
@@ -158,14 +158,14 @@ def test_forwarding_backend_persists_the_sidecar_reported_tcp_ports() -> None:
 def test_persisted_tcp_port_fallback_is_reported_and_logged(
     tmp_path: Path, monkeypatch
 ) -> None:
-    from hyprial.daemon.impl.application.netendpoints.forwarding import (
+    from mobe.daemon.impl.application.netendpoints.forwarding import (
         record_tcp_slot_ports,
     )
 
     monkeypatch.setenv(SLOT_TRANSPORT_ENV, "tcp")
 
     class App:
-        hyprial_home = tmp_path
+        mobe_home = tmp_path
 
         def __init__(self) -> None:
             self.events: list[tuple[str, str, str, dict[str, object]]] = []

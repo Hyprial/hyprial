@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.gui_host import GuiRuntimeHost
+from mobe.daemon.impl.application.onboarding.gui_host import GuiRuntimeHost
 
-SOURCE = Path(__file__).resolve().parents[4] / "src" / "hyprial"
+SOURCE = Path(__file__).resolve().parents[4] / "src" / "mobe"
 CHILD_MODULES = (
     SOURCE / "daemon" / "impl" / "application" / "onboarding" / "gui_host.py",
     SOURCE / "shell" / "impl" / "request_http" / "bootstrap" / "gui.py",

@@ -129,8 +129,8 @@ describe('real Contract Mock loopback', () => {
     const cookies = cookiesFrom(opened.headers);
     const sessionHeaders = {
       cookie: cookies,
-      'x-hyprial-view': String(opened.json.view),
-      'x-hyprial-generation': String(opened.json.generation),
+      'x-mobe-view': String(opened.json.view),
+      'x-mobe-generation': String(opened.json.generation),
     };
 
     const catalog = await call(origin, '/daemon/request', 'GET', undefined, sessionHeaders);
@@ -150,7 +150,7 @@ describe('real Contract Mock loopback', () => {
 
     const missing = await call(origin, '/daemon/request/agent.create', 'POST', { name: 'worker' }, {
       ...sessionHeaders,
-      'x-hyprial-csrf': String(opened.json.csrf),
+      'x-mobe-csrf': String(opened.json.csrf),
     });
     expect(missing.status).toBe(409);
     expect(missing.json).toMatchObject({

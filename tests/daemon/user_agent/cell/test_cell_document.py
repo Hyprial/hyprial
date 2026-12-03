@@ -20,17 +20,17 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application.actors.cell_admin import (
+from mobe.daemon.impl.application.actors.cell_admin import (
     get_agent_cell,
     update_agent_cell,
 )
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellScope, thaw_json
-from hyprial.daemon.impl.request_catalog.agent.cell import (
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellScope, thaw_json
+from mobe.daemon.impl.request_catalog.agent.cell import (
     AGENT_CELL_GET_SPEC,
     AGENT_CELL_UPDATE_SPEC,
 )
-from hyprial.daemon.impl.user_agent import admin
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.user_agent import admin
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.application.cell_admin.test_service import (
     OWNER,
     USER_AGENT_ID,
@@ -62,7 +62,7 @@ def _user_app(*, members: tuple[Any, ...] = (), params: dict[str, Any] | None = 
         authority=OWNER,
         scope=CellScope.of_org(),
         binding=CellBinding.subject(USER_AGENT_ID),
-        name="hyprial-user",
+        name="mobe-user",
         members=members,
         params=dict(USER_PARAMS if params is None else params),
         revision=1,
@@ -72,7 +72,7 @@ def _user_app(*, members: tuple[Any, ...] = (), params: dict[str, Any] | None = 
 
 
 def _update(app: Any, **fields: Any) -> dict[str, Any]:
-    return update_agent_cell(app, {"name": "hyprial-user", "expectedRevision": 1, **fields})
+    return update_agent_cell(app, {"name": "mobe-user", "expectedRevision": 1, **fields})
 
 
 def _refused(app: Any, **fields: Any) -> DaemonRequestError:
@@ -112,10 +112,10 @@ def test_apply_on_the_user_agent_returns_without_waiting_and_states_what_it_show
 
 
 def test_show_round_trips_through_apply_unchanged() -> None:
-    from hyprial.daemon.impl.cells.model import CellMember
+    from mobe.daemon.impl.cells.model import CellMember
 
     app = _user_app(members=(CellMember("im", "adapter"),), params=BOUND_PARAMS)
-    shown = get_agent_cell(app, {"name": "hyprial-user"})["cell"]
+    shown = get_agent_cell(app, {"name": "mobe-user"})["cell"]
 
     applied = _update(app, members=shown["members"], params=shown["params"])
 
@@ -212,7 +212,7 @@ def test_an_ordinary_cell_still_cannot_take_the_user_template() -> None:
 def test_the_local_operator_reads_the_user_agent_cell() -> None:
     app = _user_app()
 
-    shown = get_agent_cell(app, {"name": "hyprial-user"}, trusted_message_origin="ipc")
+    shown = get_agent_cell(app, {"name": "mobe-user"}, trusted_message_origin="ipc")
 
     assert shown["cell"]["cellId"] == USER_CELL_ID
     assert shown["cell"]["params"] == USER_PARAMS
@@ -222,7 +222,7 @@ def test_a_bound_agent_caller_cannot_read_the_user_agent_cell() -> None:
     app = _user_app()
 
     with pytest.raises(DaemonRequestError) as refused:
-        get_agent_cell(app, {"name": "hyprial-user"}, trusted_message_origin="worker")
+        get_agent_cell(app, {"name": "mobe-user"}, trusted_message_origin="worker")
 
     assert refused.value.code == ipc_errors.USER_AGENT_IMMUTABLE
     assert get_agent_cell(app, {"name": "worker"}, trusted_message_origin="worker")["ok"] is True
@@ -246,5 +246,5 @@ def test_a_user_agent_cell_without_its_template_seed_fails_closed() -> None:
     assert template.code == ipc_errors.USER_AGENT_IMMUTABLE
     assert adapter.code == ipc_errors.INVALID_ARGUMENT
     with pytest.raises(DaemonRequestError) as read:
-        get_agent_cell(app, {"name": "hyprial-user"}, trusted_message_origin="worker")
+        get_agent_cell(app, {"name": "mobe-user"}, trusted_message_origin="worker")
     assert read.value.code == ipc_errors.USER_AGENT_IMMUTABLE

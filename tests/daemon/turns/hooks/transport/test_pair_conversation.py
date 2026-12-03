@@ -13,13 +13,13 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.conversations.ids import default_conversation_id, endpoint_key
-from hyprial.daemon.impl.correlation.alarm import (
+from mobe.daemon.impl.conversations.ids import default_conversation_id, endpoint_key
+from mobe.daemon.impl.correlation.alarm import (
     failure_dedup_scope,
     is_default_conversation_id,
 )
-from hyprial.daemon.impl.harnesses.turn_delivery import InboxTurnHookInvoker
-from hyprial.daemon.impl.inbox.contracts.api import (
+from mobe.daemon.impl.harnesses.turn_delivery import InboxTurnHookInvoker
+from mobe.daemon.impl.inbox.contracts.api import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,

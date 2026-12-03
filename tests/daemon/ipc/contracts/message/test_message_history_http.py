@@ -1,6 +1,6 @@
 """The HTTP history read keeps the daemon's participant-scoped authority."""
 
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
 
 
 def test_history_has_bound_read_profile_and_original_handler() -> None:

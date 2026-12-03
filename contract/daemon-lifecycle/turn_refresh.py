@@ -6,8 +6,8 @@ ordering. It adds no business event and no durable authority. The second
 vector set pins the contact-gap acknowledgement owned by the session actor.
 """
 
-from hyprial.daemon.impl.cells.observability.projection import RunLedger
-from hyprial.daemon.impl.session_actor.internals import _SessionRuntimeState
+from mobe.daemon.impl.cells.observability.projection import RunLedger
+from mobe.daemon.impl.session_actor.internals import _SessionRuntimeState
 
 FENCE = ("agent:o:n:a", "entity", 1, "session-1")
 CAPABILITIES = {

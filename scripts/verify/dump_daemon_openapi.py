@@ -18,8 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from hyprial.daemon import daemon_openapi  # noqa: E402
-from hyprial.daemon.impl.request_catalog.registry import verify_registry  # noqa: E402
+from mobe.daemon import daemon_openapi  # noqa: E402
+from mobe.daemon.impl.request_catalog.registry import verify_registry  # noqa: E402
 
 TARGET = ROOT / "contract" / "daemon-request" / "openapi.json"
 

@@ -32,17 +32,17 @@ SUITE = Path(__file__).resolve().parents[4] / 'contract/e2e/run-hosted-suite.py'
 CORE = ("shell.impl.cli.runtime.entry", "daemon.impl.application", "identity.impl.agents.registry")
 
 
-def _hyprial_modules() -> set[str]:
-    return {name for name in sys.modules if name == "hyprial" or name.startswith("hyprial.")}
+def _mobe_modules() -> set[str]:
+    return {name for name in sys.modules if name == "mobe" or name.startswith("mobe.")}
 
 
 @pytest.fixture(autouse=True)
-def _drop_hyprial_modules_imported_by_the_test(monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
-    """Remove ``hyprial*`` modules a test imported from its synthetic tree.
+def _drop_mobe_modules_imported_by_the_test(monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
+    """Remove ``mobe*`` modules a test imported from its synthetic tree.
 
-    Some tests here delete every ``hyprial*`` module and re-import from a
+    Some tests here delete every ``mobe*`` module and re-import from a
     copied tree.  ``monkeypatch.delitem`` restores only the deleted entries,
-    so a module first imported during the test (e.g. ``hyprial.cli``) stayed
+    so a module first imported during the test (e.g. ``mobe.cli``) stayed
     behind, bound to the copy; a later test in the same worker then saw
     ``cli.main`` that is not ``shell...main`` (intermittent dev red in
     ``test_shell_cli_entry`` under ``--dist=loadfile``).  This teardown runs
@@ -50,9 +50,9 @@ def _drop_hyprial_modules_imported_by_the_test(monkeypatch: pytest.MonkeyPatch):
     names absent from the snapshot; monkeypatch then puts the originals back.
     """
 
-    before = _hyprial_modules()
+    before = _mobe_modules()
     yield
-    for name in _hyprial_modules() - before:
+    for name in _mobe_modules() - before:
         sys.modules.pop(name, None)
 
 
@@ -72,8 +72,8 @@ def _stop(process: Any) -> None:
 
 def _fake_tree(root: Path, cli_body: str = "def main():\n    import time\n    time.sleep(60)\n",
                extra: dict[str, str] | None = None) -> Path:
-    """A build tree whose src/hyprial has BOOTSTRAP's modules; ``cli.main`` just waits."""
-    package = root / "src" / "hyprial"
+    """A build tree whose src/mobe has BOOTSTRAP's modules; ``cli.main`` just waits."""
+    package = root / "src" / "mobe"
     files = {"__init__.py": "", "identity/__init__.py": "", "identity/impl/__init__.py": "",
              "identity/impl/agents/__init__.py": "", "identity/impl/agents/registry.py": "VALUE = 1\n",
              "daemon/__init__.py": "", "daemon/impl/__init__.py": "",
@@ -150,7 +150,7 @@ def test_source_check_time_is_never_counted_as_import(tmp_path: Path, monkeypatc
 
     def timed_import(name: str, *args: Any) -> Any:
         module = real_import(name, *args)
-        if name.startswith("hyprial."):
+        if name.startswith("mobe."):
             virtual["t"] += 1.0
         return module
 
@@ -159,7 +159,7 @@ def test_source_check_time_is_never_counted_as_import(tmp_path: Path, monkeypatc
             virtual["t"] += 7.0
         return real_read(self)
 
-    for name in [m for m in sys.modules if m == "hyprial" or m.startswith("hyprial.")]:
+    for name in [m for m in sys.modules if m == "mobe" or m.startswith("mobe.")]:
         monkeypatch.delitem(sys.modules, name)
     monkeypatch.syspath_prepend(str(tree / "src"))
     monkeypatch.setattr(importlib, "import_module", timed_import)

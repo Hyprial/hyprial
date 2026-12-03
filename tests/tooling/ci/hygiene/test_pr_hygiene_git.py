@@ -106,17 +106,17 @@ def minimal_repo(tmp_path: Path) -> tuple[Path, Path]:
 
     origin, work = seed(tmp_path)
     for root in (
-        "src/hyprial/daemon",
-        "src/hyprial/biz",
-        "src/hyprial/identity",
+        "src/mobe/daemon",
+        "src/mobe/biz",
+        "src/mobe/identity",
         "src/gui",
         "app/src",
         "tests",
     ):
         (work / root).mkdir(parents=True, exist_ok=True)
-    (work / "src/hyprial/__init__.py").write_text("", encoding="utf-8")
+    (work / "src/mobe/__init__.py").write_text("", encoding="utf-8")
     (work / "tests/test_smoke.py").write_text("def test_smoke():\n    assert True\n", encoding="utf-8")
-    module = work / "src/hyprial/kernel/feature"
+    module = work / "src/mobe/kernel/feature"
     module.mkdir(parents=True)
     for name in ("f1", "f2", "f3", "f4"):
         (module / f"{name}.py").write_text("VALUE = 1\n", encoding="utf-8")
@@ -350,7 +350,7 @@ def test_merge_tree_conflict_is_a_clear_red(tmp_path):
 
 def test_merge_tree_only_structural_red_is_green_on_the_head_alone(tmp_path):
     origin, work = minimal_repo(tmp_path)
-    module = work / "src/hyprial/kernel/feature"
+    module = work / "src/mobe/kernel/feature"
     git(work, "checkout", "-q", "-b", "feature")
     for name in ("h1", "h2"):
         (module / f"{name}.py").write_text("VALUE = 2\n", encoding="utf-8")
@@ -367,7 +367,7 @@ def test_merge_tree_only_structural_red_is_green_on_the_head_alone(tmp_path):
     assert hygiene.merge_tree_gate_errors(work, structural, fast_gate_commands=()) == []
 
     def add_base_files(repo: Path) -> None:
-        base_module = repo / "src/hyprial/kernel/feature"
+        base_module = repo / "src/mobe/kernel/feature"
         base_module.mkdir(parents=True, exist_ok=True)
         for name in ("b1", "b2"):
             (base_module / f"{name}.py").write_text("VALUE = 3\n", encoding="utf-8")
@@ -493,9 +493,9 @@ def test_git_env_supplies_the_fixed_gate_identity(monkeypatch):
 
     env = hygiene._git_env()
     assert env["GIT_AUTHOR_NAME"] == "pr-hygiene"
-    assert env["GIT_AUTHOR_EMAIL"] == "pr-hygiene@hyprial.invalid"
+    assert env["GIT_AUTHOR_EMAIL"] == "pr-hygiene@mobe.invalid"
     assert env["GIT_COMMITTER_NAME"] == "pr-hygiene"
-    assert env["GIT_COMMITTER_EMAIL"] == "pr-hygiene@hyprial.invalid"
+    assert env["GIT_COMMITTER_EMAIL"] == "pr-hygiene@mobe.invalid"
 
 
 def test_the_gates_own_git_operation_carries_its_own_identity(tmp_path, monkeypatch):

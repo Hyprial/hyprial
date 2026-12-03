@@ -6,11 +6,11 @@ import secrets
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.identity import AgentSecretStore
-from hyprial.kernel import DaemonRequestError
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.identity import AgentSecretStore
+from mobe.kernel import DaemonRequestError
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.runtime import entry as cli
 from tests.daemon.harnesses.providers.test_daemon_provider_login import provider_app as provider_app
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 
@@ -25,10 +25,10 @@ def seed(app):
 def test_default_ipc_cli_create_and_pac_ensure(provider_app, monkeypatch):
     app = provider_app
     seed(app)
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, params, **_kwargs: app.handle(method, params))
     runner = CliRunner()
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
     result = runner.invoke(cli.app, ["agent", "provider", "login", "claude", "--actor", "worker", "--setup-token", "--force", "--default", "--json"], input=secrets.token_hex(24))
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout)["default"]["defaultCredential"]["ownerActor"] == "worker"
@@ -63,7 +63,7 @@ def test_shared_grant_cli_and_invalid_default(provider_app, monkeypatch):
     app = provider_app
     seed(app)
     app.handle("agent.create", {"name": "consumer"})
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, params, **_kwargs: app.handle(method, params))
     runner = CliRunner()
     result = runner.invoke(cli.app, ["agent", "secret", "grant", "consumer", "--source", "agent-shared",

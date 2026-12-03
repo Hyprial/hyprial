@@ -1,4 +1,4 @@
-"""`hyprial message inbox` / `message outbox --actor` read and change nothing.
+"""`mobe message inbox` / `message outbox --actor` read and change nothing.
 
 The consumer surface, ``message.pending.list``, drains the actor's system
 notices on every call -- with or without the fetch marker.  A person "just
@@ -15,17 +15,17 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 READER = "agent:op:node-1:reader"
 

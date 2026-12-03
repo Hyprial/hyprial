@@ -9,14 +9,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application.netendpoints import services
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.service_grants.consumer import keys, maintenance, startup
-from hyprial.daemon.impl.service_grants.models import ServiceGrant
-from hyprial.daemon.impl.service_grants.queries import is_grant_effective
-from hyprial.identity import SecretResolver, protected_directory_doc_id
-from hyprial.kernel import ProcessFileLock, create_actor_host
+from mobe.daemon.impl.application.netendpoints import services
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.service_grants.consumer import keys, maintenance, startup
+from mobe.daemon.impl.service_grants.models import ServiceGrant
+from mobe.daemon.impl.service_grants.queries import is_grant_effective
+from mobe.identity import SecretResolver, protected_directory_doc_id
+from mobe.kernel import ProcessFileLock, create_actor_host
 from tests.daemon.service_connect.support import FakeController, ManualScheduler, write_access
 from tests.daemon.service_grants.fixes.test_reader_hardening import envelope_shape
 
@@ -98,7 +98,7 @@ class _Directory:
 
 class _Application(services._ServiceConnectOpsMixin):
     def __init__(self, home, directory, host):
-        self.hyprial_home = home
+        self.mobe_home = home
         self.state_dir = home / "state"
         self.owner = "bob"
         self._orgfs_runtime = SimpleNamespace(facade=directory) if directory is not None else None
@@ -129,7 +129,7 @@ class _Application(services._ServiceConnectOpsMixin):
 
 @pytest.fixture
 def startup_world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("HYPRIAL_ACTOR_BACKEND", "reference-abi")
+    monkeypatch.setenv("MOBE_ACTOR_BACKEND", "reference-abi")
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     directory = _Directory()

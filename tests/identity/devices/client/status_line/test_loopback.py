@@ -2,7 +2,7 @@
 
 import pytest
 
-from hyprial.identity.interface import (
+from mobe.identity.interface import (
     DeviceAuthorityConfig,
     DeviceTransportClient,
     TransportClientError,

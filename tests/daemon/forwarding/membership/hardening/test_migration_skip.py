@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.membership.migration import migrate_for_app, receipt_path
-from hyprial.daemon.impl.org.network.state import left_orgs_path
+from mobe.daemon.impl.forwarding.membership.migration import migrate_for_app, receipt_path
+from mobe.daemon.impl.org.network.state import left_orgs_path
 from tests.daemon.forwarding.membership.hardening.support import LOCAL_DEVICE, OWNER, LegacyHome, legacy_row
 
 

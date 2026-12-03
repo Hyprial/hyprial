@@ -14,10 +14,10 @@ from pathlib import Path
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
-from hyprial.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.service import InboxService
+from mobe.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.service import InboxService
 from tests.support.actor_hosts import new_actor_host
 
 NODE = "wp7-node"
@@ -94,7 +94,7 @@ def _expire(inbox: InboxService, message_id: str, at_ms: int) -> None:
 
 
 def _notice_port(inbox: Any, *, clock_ms: Any = None) -> Any:
-    from hyprial.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+    from mobe.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
         InboxReplyReminders,
     )
 
@@ -181,14 +181,14 @@ def test_p2_notice_summary_round_trips_everywhere(tmp_path: Path) -> None:
     assert port.post_reply_reminder(A_URI, ("r1",), TEXT) is True
 
     expected_id = str(
-        uuid5(NAMESPACE_URL, f"hyprial:reply-reminder:{A_URI}:r1")
+        uuid5(NAMESPACE_URL, f"mobe:reply-reminder:{A_URI}:r1")
     )
     notices = inbox.system_notices(A_URI)
     assert len(notices) == 1
     notice = notices[0]
     assert notice.message_id == expected_id
     assert notice.conversation_id == expected_id
-    assert notice.sender == f"system:hyprial:{NODE}"
+    assert notice.sender == f"system:mobe:{NODE}"
     assert notice.recipient == A_URI
     assert notice.intent == "system"
     assert notice.lifecycle is DeliveryLifecycle.ONLINE_ONLY
@@ -221,7 +221,7 @@ def test_p2_summary_survives_reopen_and_authority_read(tmp_path: Path) -> None:
     notices = reopened.system_notices(A_URI)
     assert len(notices) == 1 and notices[0].summary == TEXT
 
-    from hyprial.daemon.impl.inbox.authority.read import InboxReadProjection
+    from mobe.daemon.impl.inbox.authority.read import InboxReadProjection
 
     authority = InboxReadProjection(tmp_path / "roundtrip.sqlite3")
     authority_notices = authority.system_notices(A_URI)
@@ -253,7 +253,7 @@ def test_p2_old_database_is_migrated_to_carry_summary(tmp_path: Path) -> None:
         (
             "legacy-notice",
             "legacy-notice",
-            f"system:hyprial:{NODE}",
+            f"system:mobe:{NODE}",
             A_URI,
             b'{"message":"legacy"}',
             "system",
@@ -334,8 +334,8 @@ class _FlakyPostPort:
 def test_r2_interactive_replay_does_not_lose_the_fetched_request(
     tmp_path: Path,
 ) -> None:
-    from hyprial.biz.impl.hooks.reminder import ReplyReminderConsumer
-    from hyprial.kernel import HookEvent, turn_event_payload
+    from mobe.biz.impl.hooks.reminder import ReplyReminderConsumer
+    from mobe.kernel import HookEvent, turn_event_payload
 
     inbox = _inbox(tmp_path)
     _receive(inbox, "r1")
@@ -425,7 +425,7 @@ def test_r3_read_only_guard_notice_and_lookup_never_touch_custody(
     settle, no fetch, no retry: nothing that frees capacity or feeds a
     controller sample."""
 
-    from hyprial.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+    from mobe.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
         open_requests_by_sender,
     )
 
@@ -463,11 +463,11 @@ def test_r3_reclaim_drain_then_old_completed_yields_no_notice(
     """Review R3 (recycle drain): the request was acked (drained) before the
     old turn.completed is processed; no notice and no open-request field."""
 
-    from hyprial.biz.impl.hooks.reminder import ReplyReminderConsumer
-    from hyprial.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+    from mobe.biz.impl.hooks.reminder import ReplyReminderConsumer
+    from mobe.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
         open_requests_by_sender,
     )
-    from hyprial.kernel import HookEvent, turn_event_payload
+    from mobe.kernel import HookEvent, turn_event_payload
 
     inbox = _inbox(tmp_path)
     _receive(inbox, "r1")
@@ -510,7 +510,7 @@ def test_r3_owner_request_is_reminded_without_a_link_file(tmp_path: Path) -> Non
     """Review R3 (owner priority): a pending request from the owner is a
     reminder candidate and shows in the field; nothing filters by link files."""
 
-    from hyprial.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+    from mobe.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
         open_requests_by_sender,
     )
 

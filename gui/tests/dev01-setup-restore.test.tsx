@@ -52,7 +52,7 @@ describe('durable first-run state restoration', () => {
       }),
     })} />);
     expect(await screen.findByText('登录结果未知')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '登录 Hyprial' }));
+    await user.click(screen.getByRole('button', { name: '登录 mobe' }));
     await model(user);
     expect(await screen.findByText('已保存 DeepSeek Key')).toBeInTheDocument();
     expect(screen.queryByLabelText(/DeepSeek API Key/)).not.toBeInTheDocument();
@@ -80,7 +80,7 @@ describe('durable first-run state restoration', () => {
       })} />);
       await act(async () => { await vi.advanceTimersByTimeAsync(0); });
       expect(screen.getByText('登录结果未知')).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: '登录 Hyprial' }));
+      fireEvent.click(screen.getByRole('button', { name: '登录 mobe' }));
       await act(async () => { await vi.advanceTimersByTimeAsync(0); });
       expect(authenticateAccount).toHaveBeenCalledTimes(1);
       await act(async () => { await vi.advanceTimersByTimeAsync(90 * 1000); });
@@ -157,7 +157,7 @@ describe('durable first-run state restoration', () => {
       }),
     })} />);
     expect(await screen.findByText('登录结果未知')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '登录 Hyprial' }));
+    await user.click(screen.getByRole('button', { name: '登录 mobe' }));
     await model(user);
     expect(await screen.findByText('此前保存结果未知')).toBeInTheDocument();
     expect(screen.queryByText('已保存 DeepSeek Key')).not.toBeInTheDocument();
@@ -184,7 +184,7 @@ describe('durable first-run state restoration', () => {
       })} />);
       await act(async () => { await vi.advanceTimersByTimeAsync(0); });
       expect(screen.getByText('登录结果未知')).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: '登录 Hyprial' }));
+      fireEvent.click(screen.getByRole('button', { name: '登录 mobe' }));
       await act(async () => { await vi.advanceTimersByTimeAsync(0); });
       await act(async () => { await vi.advanceTimersByTimeAsync(90 * 1000); });
       fireEvent.click(screen.getByRole('button', { name: '重试登录' }));

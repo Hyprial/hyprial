@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.transfer.archive.envelope import (
+from mobe.daemon.impl.transfer.archive.envelope import (
     ENVELOPE_ALGORITHM,
     ENVELOPE_SCHEMA_VERSION,
     PROTOTYPE_PROTOCOL,

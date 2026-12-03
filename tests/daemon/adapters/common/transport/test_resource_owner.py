@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from hyprial.daemon.impl.adapters.common.transport import (
+from mobe.daemon.impl.adapters.common.transport import (
     ResourceCloseState,
     TransportResourceOwner,
 )

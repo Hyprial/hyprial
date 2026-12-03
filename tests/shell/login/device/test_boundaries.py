@@ -14,13 +14,13 @@ import time
 from pathlib import Path
 import pytest
 from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc  # noqa: E402
-from hyprial.shell.impl.login.flow import (
+from mobe.shell.impl.login.flow import (
     USER_AGENT,
     LoginError,
     credential_path,
     refresh_access_token,
 )
-from hyprial.daemon.impl.configuration.identity import (
+from mobe.daemon.impl.configuration.identity import (
     node_owner_or_none,
     resolve_node_owner,
     write_settings_identity,
@@ -62,8 +62,8 @@ def test_t11_daemon_tree_never_imports_login_or_names_the_credential() -> None:
 
     offenders = native_resident_offenders(_SRC_ROOT, _FORBIDDEN)
     assert offenders == {}, (
-        "src/hyprial/daemon must not import login or read secrets/login.json "
-        f"(offline identity is HYPRIAL_OWNER > settings > error): {offenders}"
+        "src/mobe/daemon must not import login or read secrets/login.json "
+        f"(offline identity is MOBE_OWNER > settings > error): {offenders}"
     )
 
 
@@ -125,7 +125,7 @@ def test_t11_login_docstring_anchor_exists() -> None:
     """The invariant's anchor: the login module docstring must keep the T11
     paragraph — note and tripwire point at each other (U1 T9's pattern)."""
 
-    import hyprial.shell.impl.login.flow as login
+    import mobe.shell.impl.login.flow as login
 
     doc = login.__doc__ or ""
     assert "T11 anchor" in doc, (
@@ -147,16 +147,16 @@ def test_t11_daemon_identity_from_settings_without_network_or_credential(
     import subprocess
 
     home = _home(tmp_path)
-    write_settings_owner("offline-owner", environ={"HYPRIAL_HOME": str(home)})
+    write_settings_owner("offline-owner", environ={"MOBE_HOME": str(home)})
     probe = subprocess.run(
         [
             sys.executable,
             "-c",
-            "import sys, hyprial.daemon.impl.application\n"
+            "import sys, mobe.daemon.impl.application\n"
             "forbidden = [\n"
-            "    'hyprial.login',\n"
-            "    'hyprial.identity.impl.onboarding.worker',\n"
-            "    'hyprial.identity.impl.onboarding.credentials',\n"
+            "    'mobe.login',\n"
+            "    'mobe.identity.impl.onboarding.worker',\n"
+            "    'mobe.identity.impl.onboarding.credentials',\n"
             "]\n"
             "loaded = [name for name in forbidden if name in sys.modules]\n"
             "assert loaded == [], loaded\n",
@@ -168,8 +168,8 @@ def test_t11_daemon_identity_from_settings_without_network_or_credential(
         timeout=120,
     )
     assert probe.returncode == 0, probe.stderr
-    assert resolve_node_owner({"HYPRIAL_OWNER": ""}, hyprial_home=home) == "offline-owner"
-    assert not credential_path({"HYPRIAL_HOME": str(home)}, hyprial_home=home).exists()
+    assert resolve_node_owner({"MOBE_OWNER": ""}, mobe_home=home) == "offline-owner"
+    assert not credential_path({"MOBE_HOME": str(home)}, mobe_home=home).exists()
 
 
 def test_persisted_reserved_owner_loads_at_startup(tmp_path: Path) -> None:
@@ -177,7 +177,7 @@ def test_persisted_reserved_owner_loads_at_startup(tmp_path: Path) -> None:
     (home / "settings.json").write_text(
         '{"version": 1, "owner": "a.persisted"}\n', encoding="utf-8"
     )
-    assert node_owner_or_none({}, hyprial_home=home) == "a.persisted"
+    assert node_owner_or_none({}, mobe_home=home) == "a.persisted"
 
 
 @pytest.mark.parametrize(
@@ -198,13 +198,13 @@ def test_settings_write_boundaries_reject_exact_identity_id_shapes(
 ) -> None:
     home = _home(tmp_path)
     with pytest.raises(ValueError, match="identity id shape"):
-        write_settings_owner(owner, hyprial_home=home)
+        write_settings_owner(owner, mobe_home=home)
     with pytest.raises(ValueError, match="identity id shape"):
         write_settings_identity(
             owner,
             mode="casdoor",
             issuer="https://issuer.example",
-            hyprial_home=home,
+            mobe_home=home,
         )
 
 
@@ -216,15 +216,15 @@ def test_settings_write_boundaries_accept_id_prefix_lookalikes(
     second = tmp_path / "two"
     first.mkdir(mode=0o700)
     second.mkdir(mode=0o700)
-    write_settings_owner(owner, hyprial_home=first)
+    write_settings_owner(owner, mobe_home=first)
     write_settings_identity(
         owner,
         mode="casdoor",
         issuer="https://issuer.example",
-        hyprial_home=second,
+        mobe_home=second,
     )
-    assert node_owner_or_none({}, hyprial_home=first) == owner
-    assert node_owner_or_none({}, hyprial_home=second) == owner
+    assert node_owner_or_none({}, mobe_home=first) == owner
+    assert node_owner_or_none({}, mobe_home=second) == owner
 
 
 # -- T13: no issuer literal in the new code ---------------------------------------------
@@ -238,12 +238,12 @@ def test_t13_no_issuer_literal_outside_default_profile() -> None:
     code may not name it at all.
     """
 
-    profile = "hyprial/daemon/impl/configuration/network_profile.py"
+    profile = "mobe/daemon/impl/configuration/network_profile.py"
     for relative in (
-        "hyprial/shell/impl/login/flow.py",
-        "hyprial/shell/impl/login/oidc.py",
+        "mobe/shell/impl/login/flow.py",
+        "mobe/shell/impl/login/oidc.py",
         profile,
-        "hyprial/shell/impl/cli/commands/login/commands.py",
+        "mobe/shell/impl/cli/commands/login/commands.py",
     ):
         text = (_SRC_ROOT / relative).read_text(encoding="utf-8")
         if relative == profile:
@@ -255,21 +255,21 @@ def test_t13_no_issuer_literal_outside_default_profile() -> None:
 # -- U2b: every outbound request identifies itself ----------------------------------------
 
 
-def test_u2b_every_request_carries_the_hyprial_user_agent(tmp_path: Path) -> None:
+def test_u2b_every_request_carries_the_mobe_user_agent(tmp_path: Path) -> None:
     """The Cloudflare edge in front of the real issuer rejects urllib's default
     ``Python-urllib/3.x`` with HTTP 403 (error 1010).  Discovery, device-auth,
     every token poll, userinfo and refresh must all carry the one module
     constant — removing the header from ``_request_json`` turns this red."""
 
-    assert USER_AGENT.startswith("hyprial-login/")
+    assert USER_AGENT.startswith("mobe-login/")
     assert "urllib" not in USER_AGENT.lower()
     home = _home(tmp_path)
     with fake_oidc() as server:
         _seed_credential(home, server.issuer)
         refresh_access_token(
             _profile_for(server),
-            environ={"HYPRIAL_HOME": str(home), "HYPRIAL_OWNER": ""},
-            hyprial_home=home,
+            environ={"MOBE_HOME": str(home), "MOBE_OWNER": ""},
+            mobe_home=home,
         )
         records = server.records
     assert {record.path for record in records} >= {
@@ -294,8 +294,8 @@ def test_u2b_discovery_403_names_the_user_agent_and_writes_nothing(
         with pytest.raises(LoginError) as caught:
             refresh_access_token(
                 _profile_for(server),
-                environ={"HYPRIAL_HOME": str(home), "HYPRIAL_OWNER": ""},
-                hyprial_home=home,
+                environ={"MOBE_HOME": str(home), "MOBE_OWNER": ""},
+                mobe_home=home,
             )
     assert caught.value.code == "DISCOVERY_UNAVAILABLE"
     message = str(caught.value)
@@ -325,8 +325,8 @@ def test_all_proxy_only_shell_routes_the_whole_login_through_the_proxy(
             _seed_credential(home, server.issuer)
             access = refresh_access_token(
                 _profile_for(server),
-                environ={"HYPRIAL_HOME": str(home), "HYPRIAL_OWNER": ""},
-                hyprial_home=home,
+                environ={"MOBE_HOME": str(home), "MOBE_OWNER": ""},
+                mobe_home=home,
             )
     finally:
         proxy.close()
@@ -357,13 +357,13 @@ def _identity_credential_offenders(sources: dict[str, str]) -> dict[str, list[in
         for node in ast.walk(ast.parse(source)):
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    if alias.name.startswith("hyprial.identity.impl"):
+                    if alias.name.startswith("mobe.identity.impl"):
                         lines.add(node.lineno)
             elif isinstance(node, ast.ImportFrom):
                 module = node.module or ""
-                if module.startswith("hyprial.identity.impl"):
+                if module.startswith("mobe.identity.impl"):
                     lines.add(node.lineno)
-                elif module == "hyprial.identity.impl.onboarding":
+                elif module == "mobe.identity.impl.onboarding":
                     if any(alias.name in {"credentials", "worker"} for alias in node.names):
                         lines.add(node.lineno)
             elif isinstance(node, ast.Call):
@@ -383,7 +383,7 @@ def _identity_credential_offenders(sources: dict[str, str]) -> dict[str, list[in
 
 
 def test_t11_daemon_never_imports_identity_credential_impl_or_calls_its_readers() -> None:
-    daemon_root = _SRC_ROOT / "hyprial" / "daemon"
+    daemon_root = _SRC_ROOT / "mobe" / "daemon"
     sources = {
         path.relative_to(_SRC_ROOT).as_posix(): path.read_text(encoding="utf-8")
         for path in sorted(daemon_root.rglob("*.py"))
@@ -391,7 +391,7 @@ def test_t11_daemon_never_imports_identity_credential_impl_or_calls_its_readers(
     assert _identity_credential_offenders(sources) == {}
     planted = {
         "daemon/impl/onboarding_probe.py": (
-            "from hyprial.identity.impl.onboarding.credentials import "
+            "from mobe.identity.impl.onboarding.credentials import "
             "read_login_credential\n"
             "def resident(home):\n"
             "    return read_login_credential(home)\n"
@@ -411,7 +411,7 @@ def test_t11_daemon_runtime_reads_settings_not_the_credential_canary(
     canary = secrets / "login.json"
     canary_text = '{"version": 1, "refreshToken": "canary-refresh-token"}\n'
     canary.write_text(canary_text, encoding="utf-8")
-    write_settings_owner("offline-owner", hyprial_home=home)
+    write_settings_owner("offline-owner", mobe_home=home)
     probe = subprocess.run(
         [
             sys.executable,
@@ -430,12 +430,12 @@ def test_t11_daemon_runtime_reads_settings_not_the_credential_canary(
             "    if os.path.realpath(os.fsdecode(value)) == canary_real:\n"
             "        raise RuntimeError('daemon read the identity credential')\n"
             "sys.addaudithook(hook)\n"
-            "from hyprial.daemon import resolve_node_owner\n"
-            "assert resolve_node_owner({'HYPRIAL_OWNER': ''}, hyprial_home=home) == 'offline-owner'\n"
-            "import hyprial.daemon.impl.application\n"
+            "from mobe.daemon import resolve_node_owner\n"
+            "assert resolve_node_owner({'MOBE_OWNER': ''}, mobe_home=home) == 'offline-owner'\n"
+            "import mobe.daemon.impl.application\n"
             "forbidden = [\n"
-            "    'hyprial.identity.impl.onboarding.worker',\n"
-            "    'hyprial.identity.impl.onboarding.credentials',\n"
+            "    'mobe.identity.impl.onboarding.worker',\n"
+            "    'mobe.identity.impl.onboarding.credentials',\n"
             "]\n"
             "loaded = [name for name in forbidden if name in sys.modules]\n"
             "assert loaded == [], loaded\n",
@@ -455,7 +455,7 @@ def test_t11_daemon_runtime_reads_settings_not_the_credential_canary(
 def test_t11_public_identity_proxy_loads_no_worker_credentials_daemon_or_shell() -> None:
     probe = (
         "import sys\n"
-        "from hyprial.identity import (\n"
+        "from mobe.identity import (\n"
         "    AuthProfile,\n"
         "    CommitPermit,\n"
         "    IdentityCredentialService,\n"
@@ -466,10 +466,10 @@ def test_t11_public_identity_proxy_loads_no_worker_credentials_daemon_or_shell()
         "assert IdentityCredentialService and AuthProfile and CommitPermit\n"
         "assert IdentityRecordError and read_identity_admission and read_identity_snapshot\n"
         "forbidden = [\n"
-        "    'hyprial.identity.impl.onboarding.worker',\n"
-        "    'hyprial.identity.impl.onboarding.credentials',\n"
-        "    'hyprial.daemon',\n"
-        "    'hyprial.shell',\n"
+        "    'mobe.identity.impl.onboarding.worker',\n"
+        "    'mobe.identity.impl.onboarding.credentials',\n"
+        "    'mobe.daemon',\n"
+        "    'mobe.shell',\n"
         "]\n"
         "loaded = [name for name in forbidden if name in sys.modules]\n"
         "assert loaded == [], loaded\n"
@@ -488,15 +488,15 @@ def test_t11_public_identity_proxy_loads_no_worker_credentials_daemon_or_shell()
 def test_t11_bootstrap_runtime_import_loads_no_worker_credentials_or_shell() -> None:
     probe = (
         "import sys\n"
-        "from hyprial.daemon.impl.onboarding.runtime import (\n"
+        "from mobe.daemon.impl.onboarding.runtime import (\n"
         "    BootstrapError,\n"
         "    BootstrapRuntime,\n"
         ")\n"
         "assert BootstrapRuntime and BootstrapError\n"
         "forbidden = [\n"
-        "    'hyprial.identity.impl.onboarding.worker',\n"
-        "    'hyprial.identity.impl.onboarding.credentials',\n"
-        "    'hyprial.shell',\n"
+        "    'mobe.identity.impl.onboarding.worker',\n"
+        "    'mobe.identity.impl.onboarding.credentials',\n"
+        "    'mobe.shell',\n"
         "]\n"
         "loaded = [name for name in forbidden if name in sys.modules]\n"
         "assert loaded == [], loaded\n"
@@ -539,7 +539,7 @@ def test_t11_bootstrap_admission_never_opens_the_credential_canary(
             "    if os.path.realpath(os.fsdecode(value)) == canary_real:\n"
             "        raise RuntimeError('daemon read the identity credential')\n"
             "sys.addaudithook(hook)\n"
-            "from hyprial.daemon.impl.onboarding.runtime import BootstrapRuntime\n"
+            "from mobe.daemon.impl.onboarding.runtime import BootstrapRuntime\n"
             "state = home / 'state'\n"
             "runtime = BootstrapRuntime.admit(\n"
             "    home=home, state_dir=state, socket_path=home / 'ipc.sock'\n"
@@ -550,9 +550,9 @@ def test_t11_bootstrap_admission_never_opens_the_credential_canary(
             "    runtime.close()\n"
             "assert not (state / 'bootstrap.json').exists()\n"
             "forbidden = [\n"
-            "    'hyprial.identity.impl.onboarding.worker',\n"
-            "    'hyprial.identity.impl.onboarding.credentials',\n"
-            "    'hyprial.shell',\n"
+            "    'mobe.identity.impl.onboarding.worker',\n"
+            "    'mobe.identity.impl.onboarding.credentials',\n"
+            "    'mobe.shell',\n"
             "]\n"
             "loaded = [name for name in forbidden if name in sys.modules]\n"
             "assert loaded == [], loaded\n",
@@ -573,13 +573,13 @@ def test_t11_worker_protocol_output_and_receipts_carry_no_credential_secrets(
     tmp_path: Path, monkeypatch
 ) -> None:
     from dataclasses import asdict
-    from hyprial.identity.impl.identity_transaction import IdentityTransactionLock
-    from hyprial.identity.impl.onboarding.ports import (
+    from mobe.identity.impl.identity_transaction import IdentityTransactionLock
+    from mobe.identity.impl.onboarding.ports import (
         AuthProfile,
         CommitPermit,
         IdentitySnapshot,
     )
-    from hyprial.identity.impl.onboarding.service import IdentityCredentialService
+    from mobe.identity.impl.onboarding.service import IdentityCredentialService
 
     class RecordingService(IdentityCredentialService):
         def __init__(self) -> None:
@@ -596,7 +596,7 @@ def test_t11_worker_protocol_output_and_receipts_carry_no_credential_secrets(
             self.outputs.append(asdict(response))
             return response
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = _home(tmp_path)
     with fake_oidc(FakeOidcConfig(pending_polls=1)) as server:
         profile = AuthProfile(issuer=server.issuer, client_id="fake-client-id")

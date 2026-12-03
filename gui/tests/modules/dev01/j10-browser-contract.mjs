@@ -8,8 +8,8 @@ import { browserExecutable, isStaticFavicon } from '../../support/browser.mjs';
 import { parityUrl, startParityProductionServer } from '../../support/dev-parity-browser.mjs';
 
 const chromePath = browserExecutable();
-const evidenceDir = process.env.HYPRIAL_BROWSER_EVIDENCE_DIR
-  ? resolve(process.env.HYPRIAL_BROWSER_EVIDENCE_DIR)
+const evidenceDir = process.env.MOBE_BROWSER_EVIDENCE_DIR
+  ? resolve(process.env.MOBE_BROWSER_EVIDENCE_DIR)
   : null;
 const viewports = [
   { width: 375, height: 320 },
@@ -21,10 +21,10 @@ const viewports = [
 ];
 const staticTypes = new Set(['document', 'script', 'stylesheet', 'image', 'font']);
 const referenceEntryPath = '/tests/reference/first-run-product-entry.html';
-process.env.HYPRIAL_GUI_HOME = resolve(import.meta.dirname, '..', '..', '..');
-process.env.HYPRIAL_BACKEND_ENDPOINT = '';
-process.env.HYPRIAL_DEV_MODULE_LABELS = '1';
-process.env.HYPRIAL_GUI_DEV_PREVIEW = '1';
+process.env.MOBE_GUI_HOME = resolve(import.meta.dirname, '..', '..', '..');
+process.env.MOBE_BACKEND_ENDPOINT = '';
+process.env.MOBE_DEV_MODULE_LABELS = '1';
+process.env.MOBE_GUI_DEV_PREVIEW = '1';
 
 
 async function openConnections(page) {
@@ -67,7 +67,7 @@ async function openReferenceFirstRun(page, server, label, query) {
   );
   await assertNoHorizontalOverflow(page, `reference entry settings ${label}`);
 
-  await page.evaluate(() => window.dispatchEvent(new Event('hyprial-test-open-first-run')));
+  await page.evaluate(() => window.dispatchEvent(new Event('mobe-test-open-first-run')));
   await page.locator('[data-page="first-run"]').waitFor();
   await page.getByRole('heading', { name: '登录', exact: true }).waitFor();
   assert.equal(
@@ -75,7 +75,7 @@ async function openReferenceFirstRun(page, server, label, query) {
     'account',
     `${label}: reference entry opens the account/device step`,
   );
-  await page.getByRole('button', { name: '登录 Hyprial', exact: true }).waitFor();
+  await page.getByRole('button', { name: '登录 mobe', exact: true }).waitFor();
   await page.getByText('尚未登录', { exact: true }).waitFor();
   assert.equal(await page.getByLabel('访问令牌', { exact: true }).count(), 0);
   assert.equal(
@@ -100,7 +100,7 @@ async function runReferenceEntryViewport(browser, server, viewport) {
   try {
     await openReferenceFirstRun(page, server, label, '');
 
-    await page.getByRole('button', { name: '登录 Hyprial', exact: true }).click();
+    await page.getByRole('button', { name: '登录 mobe', exact: true }).click();
     await page.getByText('账号已登录', { exact: true }).waitFor();
     await page.getByText('当前账号：fixture-owner', { exact: true }).waitFor();
     assert.equal(
@@ -160,7 +160,7 @@ async function runReferenceEntryUnknownViewport(browser, server, viewport) {
   try {
     await openReferenceFirstRun(page, server, label, '?account=unknown');
 
-    await page.getByRole('button', { name: '登录 Hyprial', exact: true }).click();
+    await page.getByRole('button', { name: '登录 mobe', exact: true }).click();
     await page.getByText('登录结果未知', { exact: true }).waitFor();
     await page.getByText('无法联系账号服务', { exact: true }).waitFor();
     assert.equal(
@@ -189,7 +189,7 @@ async function runReferenceEntryUnknownViewport(browser, server, viewport) {
       `${label}: an unknown login result must not offer device initialization`,
     );
     assert.equal(
-      await page.getByRole('button', { name: '登录 Hyprial', exact: true }).count(),
+      await page.getByRole('button', { name: '登录 mobe', exact: true }).count(),
       1,
       `${label}: the account step keeps the retry entry available`,
     );
@@ -381,7 +381,7 @@ async function runProductionViewport(browser, server, viewport) {
     );
     assert.equal(await page.getByLabel('访问令牌', { exact: true }).count(), 0);
     assert.equal(await page.getByRole('navigation', { name: '主导航', exact: true }).count(), 1);
-    await page.evaluate(() => window.dispatchEvent(new Event('hyprial-test-open-first-run')));
+    await page.evaluate(() => window.dispatchEvent(new Event('mobe-test-open-first-run')));
     await page.waitForTimeout(250);
     assert.equal(
       await page.locator('[data-page="first-run"]').count(),
@@ -456,7 +456,7 @@ console.log(JSON.stringify({
   referenceEntry,
   referenceEntryUnknown,
   dataSources: {
-    development: 'explicit dev-preview fixture (HYPRIAL_GUI_DEV_PREVIEW=1), isolated local callbacks only',
+    development: 'explicit dev-preview fixture (MOBE_GUI_DEV_PREVIEW=1), isolated local callbacks only',
     production: 'dev/product parity artifact with scenario default and firstRun=false',
     referenceEntry: 'test-only product entry composition (fixture first-run actions)',
     referenceEntryUnknown: 'same entry with ?account=unknown: authenticateAccount resolves unknown and never writes the login state',

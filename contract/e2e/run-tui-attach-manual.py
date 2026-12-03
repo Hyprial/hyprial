@@ -8,7 +8,7 @@ its protocol-specific probe.
 Shared convention for every leg: a leg that spawns isolated daemons or
 harness TUIs must strip the ambient worker environment first (see
 STRIP_ENV_KEYS / sanitized_env / env_strip_flags in _daemon_runner.py) —
-inside a hyprial worker, HYPRIAL_WORKER_* and the daemon socket roots otherwise
+inside a mobe worker, MOBE_WORKER_* and the daemon socket roots otherwise
 pin the PRODUCTION daemon and leak the worker's identity into the test.
 """
 
@@ -221,7 +221,7 @@ def claude_leg_launch_command(
     workspace: Path,
     root: Path,
     config_dir: Path,
-    hyprial: list[str],
+    mobe: list[str],
     name: str,
     cc_environment: dict[str, str],
 ) -> list[str]:
@@ -229,7 +229,7 @@ def claude_leg_launch_command(
 
     Same contract as E2E-008's build_cc_launch_command: DeepSeek rides its
     official Claude Code environment mapping (``cc_environment`` — see
-    _deepseek.claude_code_environment), not hyprial's ``--provider deepseek``
+    _deepseek.claude_code_environment), not mobe's ``--provider deepseek``
     whose mapping would overwrite the official table with the raw
     "deepseek-flash" id that CC's model catalog fatal-exits on. The
     selection stays catalog-known (CC_WORKER_MODEL = "haiku") and maps to
@@ -241,10 +241,10 @@ def claude_leg_launch_command(
 
     return [
         "tmux", "new-session", "-d", "-s", session, "-c", str(workspace), "--",
-        "env", f"HYPRIAL_HOME={root}", f"CLAUDE_CONFIG_DIR={config_dir}",
+        "env", f"MOBE_HOME={root}", f"CLAUDE_CONFIG_DIR={config_dir}",
         "UV_CACHE_DIR=/tmp/uv-cache-claude-leg", "TERM=xterm-256color",
         *[f"{key}={value}" for key, value in cc_environment.items()],
-        *hyprial, "agent", "start", "claude", "--name", name, "--cwd", str(workspace),
+        *mobe, "agent", "start", "claude", "--name", name, "--cwd", str(workspace),
         "--model", CC_WORKER_MODEL,
     ]
 
@@ -269,7 +269,7 @@ def run_claude(args: argparse.Namespace, deadline: float) -> str:
         stage("claude", "BLOCKED", "ci-onboarding-incomplete")
         return "BLOCKED"
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-claude-leg-", dir="/tmp"))
+    root = Path(tempfile.mkdtemp(prefix="mobe-claude-leg-", dir="/tmp"))
     workspace = root / "workspace"
     workspace.mkdir(mode=0o700)
     session = f"claude-attach-leg-{os.getpid()}-{uuid4().hex[:8]}"
@@ -278,23 +278,23 @@ def run_claude(args: argparse.Namespace, deadline: float) -> str:
     pane_pid: int | None = None
     last_prompt_action: tuple[str, ...] | None = None
     env = dict(os.environ)
-    for key in ("HARNESS_STATE_DIR", "HARNESS_SOCKET_PATH", "HYPRIAL_ZENOH_LISTEN", "HYPRIAL_ZENOH_CONNECT"):
+    for key in ("HARNESS_STATE_DIR", "HARNESS_SOCKET_PATH", "MOBE_ZENOH_LISTEN", "MOBE_ZENOH_CONNECT"):
         env.pop(key, None)
     env.update(
         {
-            "HYPRIAL_HOME": str(root),
-            "HYPRIAL_OWNER": "e2e",
-            "HYPRIAL_NODE_ID": f"claude-leg-{uuid4().hex[:8]}",
-            "HYPRIAL_NETWORK_ISOLATED": "1",
+            "MOBE_HOME": str(root),
+            "MOBE_OWNER": "e2e",
+            "MOBE_NODE_ID": f"claude-leg-{uuid4().hex[:8]}",
+            "MOBE_NETWORK_ISOLATED": "1",
             "CLAUDE_CONFIG_DIR": str(config_dir),
             "UV_CACHE_DIR": "/tmp/uv-cache-claude-leg",
         }
     )
-    hyprial = ["uv", "run", "--project", str(repo), "hyprial"]
+    mobe = ["uv", "run", "--project", str(repo), "mobe"]
 
     def command(*args_: str, timeout: float = 30.0) -> dict[str, object]:
         completed = subprocess.run(
-            [*hyprial, *args_],
+            [*mobe, *args_],
             cwd=repo,
             env=env,
             text=True,
@@ -304,12 +304,12 @@ def run_claude(args: argparse.Namespace, deadline: float) -> str:
         )
         if completed.returncode != 0:
             raise RuntimeError(
-                f"hyprial {' '.join(args_)} exited {completed.returncode}: "
+                f"mobe {' '.join(args_)} exited {completed.returncode}: "
                 f"{completed.stdout[-1000:]} {completed.stderr[-1000:]}"
             )
         value = json.loads(completed.stdout)
         if not isinstance(value, dict):
-            raise RuntimeError(f"hyprial {' '.join(args_)} returned non-object JSON")
+            raise RuntimeError(f"mobe {' '.join(args_)} returned non-object JSON")
         return value
 
     def kill_pid(pid: int | None) -> None:
@@ -362,8 +362,8 @@ def run_claude(args: argparse.Namespace, deadline: float) -> str:
             prompts.append("workspace trust")
         if "warning: loading development channels" in lower and "local development" in lower:
             prompts.append("local development Channel")
-        if "new mcp server found" in lower and "harness-bridge" in lower:
-            prompts.append("harness-bridge MCP")
+        if "new mcp server found" in lower and "mobe" in lower:
+            prompts.append("mobe MCP")
         signature = tuple(prompts)
         if not prompts:
             last_prompt_action = None
@@ -390,7 +390,7 @@ def run_claude(args: argparse.Namespace, deadline: float) -> str:
 
     try:
         stage("claude-daemon", "START")
-        print(f"HYPRIAL_SOURCE=uv run --project {repo}", flush=True)
+        print(f"MOBE_SOURCE=uv run --project {repo}", flush=True)
         init = command("init", "--json", timeout=min(30.0, max(0.1, deadline - time.monotonic())))
         # init's readiness answer is the flat ping payload on new builds;
         # older builds nested it under "daemon".
@@ -399,9 +399,9 @@ def run_claude(args: argparse.Namespace, deadline: float) -> str:
         if not isinstance(daemon_pid, int) or daemon.get("running") is not True:
             raise RuntimeError(f"isolated daemon not ready: {init}")
         warnings = init.get("warnings")
-        print(f"HYPRIAL_ISOLATION=HYPRIAL_HOME={root} HARNESS_STATE_DIR=unset HARNESS_SOCKET_PATH=unset HYPRIAL_ZENOH_LISTEN=unset", flush=True)
+        print(f"MOBE_ISOLATION=MOBE_HOME={root} HARNESS_STATE_DIR=unset HARNESS_SOCKET_PATH=unset MOBE_ZENOH_LISTEN=unset", flush=True)
         if warnings:
-            print(f"HYPRIAL_WARNINGS={warnings}", flush=True)
+            print(f"MOBE_WARNINGS={warnings}", flush=True)
         stage("claude-daemon", "OK", f"pid={daemon_pid}")
 
         stage("claude-tui", "START")
@@ -411,7 +411,7 @@ def run_claude(args: argparse.Namespace, deadline: float) -> str:
                 workspace=workspace,
                 root=root,
                 config_dir=config_dir,
-                hyprial=hyprial,
+                mobe=mobe,
                 name=name,
                 cc_environment=claude_code_environment(),
             ),
@@ -479,7 +479,7 @@ def run_claude(args: argparse.Namespace, deadline: float) -> str:
         )
         deliveries = sender.get("deliveries")
         if not isinstance(deliveries, list):
-            raise RuntimeError(f"isolated hyprial message send returned no deliveries: {sender}")
+            raise RuntimeError(f"isolated mobe message send returned no deliveries: {sender}")
         stage("claude-send", "OK", f"marker={marker}")
         wait_for("Claude TUI marker", lambda: marker in capture(), timeout=120)
         print(f"PASS claude TUI marker visible marker={marker}", flush=True)

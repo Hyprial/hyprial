@@ -64,7 +64,7 @@ def test_bootstrap_starts_with_probe_and_keeps_at02_literal(runner: Any) -> None
     assert runner.BOOTSTRAP.count("'identity.impl.agents.registry')") == 1
     assert "'identity.impl.agents.registry')" not in runner.PROBE
     assert "_at01_note('imports-done')" in runner.BOOTSTRAP
-    assert runner.BOOTSTRAP.index("_at01_note('cli-main')") < runner.BOOTSTRAP.index("hyprial.cli.main()")
+    assert runner.BOOTSTRAP.index("_at01_note('cli-main')") < runner.BOOTSTRAP.index("mobe.cli.main()")
 
 
 def test_probe_uses_only_stdlib(runner: Any) -> None:
@@ -74,7 +74,7 @@ def test_probe_uses_only_stdlib(runner: Any) -> None:
              for alias in node.names}
     names |= {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) and node.module}
     assert names <= set(sys.stdlib_module_names), names - set(sys.stdlib_module_names)
-    assert "hyprial" not in runner.PROBE
+    assert "mobe" not in runner.PROBE
 
 
 def test_hosted_upgrade_path_installs_probe() -> None:

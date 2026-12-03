@@ -18,10 +18,10 @@ import threading
 import time
 from typing import Any, Callable
 
-from hyprial.daemon.impl.orgfs.document.coordinator import MemoryStores, LocalOrgFs
-from hyprial.daemon.impl.orgfs.membership import Accepted, decode_vector, vector_covers
-from hyprial.daemon.impl.orgfs.state import MemoryBacking
-from hyprial.daemon.impl.orgfs.sync import PeerObservation
+from mobe.daemon.impl.orgfs.document.coordinator import MemoryStores, LocalOrgFs
+from mobe.daemon.impl.orgfs.membership import Accepted, decode_vector, vector_covers
+from mobe.daemon.impl.orgfs.state import MemoryBacking
+from mobe.daemon.impl.orgfs.sync import PeerObservation
 
 OWNER = "user:owner"
 EMPTY = b"\x00"

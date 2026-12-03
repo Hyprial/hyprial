@@ -11,7 +11,7 @@ seams in the next slice.
 
 ## P4-1: setup and profile core
 
-`hyprial squire setup` is a seven-step, re-entrant state machine:
+`mobe squire setup` is a seven-step, re-entrant state machine:
 
 1. register a managed, headless Pi provider named `squire` in daemon desired
    state, with `deepseek-flash` as the default model;
@@ -21,7 +21,7 @@ seams in the next slice.
 3. recommend an app visibility range without enforcing it;
 4. capture an app-scoped owner open_id behind a ten-minute misbinding code;
 5. record that trusted-intranet access has no owner-only or cross-user ACL;
-6. detect Claude Code and recommend the hyprial plugin when applicable;
+6. detect Claude Code and recommend the mobe plugin when applicable;
 7. point to the separate daemon service workflow.
 
 Every step can be rerun with `--step <id>`. A single-step app check does not
@@ -29,10 +29,10 @@ create local Squire state. Repeating a completed operation with identical
 inputs produces an empty `changed` array and byte-identical JSON state.
 
 Squire is the user's ordinary agent named `squire`. Its registry-owned home is
-`$HYPRIAL_HOME/agents/squire`, with work files in `workspace/` and its skill in
+`$MOBE_HOME/agents/squire`, with work files in `workspace/` and its skill in
 `config/shared/skills/squire/`. The agent uses an explicit config and the same
 home provisioner as other agents; routines bind to its normal agent URI. Setup
-requires its state directory to resolve inside `HYPRIAL_HOME`. On first setup,
+requires its state directory to resolve inside `MOBE_HOME`. On first setup,
 the three legacy files (`~/squire/profile.md`, `backlog.md`, and
 `skills/squire/SKILL.md`) are copied into the new layout when present. Old files
 are retained; conflicting destination content stops the first import before
@@ -40,15 +40,15 @@ copying. Later setup runs preserve edits in the new home.
 Known legacy paths inside the copied skill are rewritten to the new home;
 the original skill keeps its bytes.
 `--home` and its `--cwd` alias select a legacy source to read, never a new
-agent home outside `HYPRIAL_HOME`.
+agent home outside `MOBE_HOME`.
 
 Example local setup (the four host-side lookup flags are optional overrides
-since 2026-09-18 — omitted, `machine` is derived from `HYPRIAL_NODE_ID`
+since 2026-09-18 — omitted, `machine` is derived from `MOBE_NODE_ID`
 (else the hostname), `owner-key`/`machine-key` from the owner/machine
 slugs, and `login-name` from the platform (OS) login):
 
 ```sh
-hyprial squire setup \
+mobe squire setup \
   --channel channel:gregpaws:mac-studio:squire \
   --json
 ```
@@ -68,10 +68,10 @@ it as `senderOpenId`.
 Setup fails fast on the two misconfigurations that otherwise produce
 permanently undeliverable `user:` traffic behind a healthy-looking result:
 
-- `--machine` must equal the daemon node id. When `HYPRIAL_NODE_ID` is exported a
+- `--machine` must equal the daemon node id. When `MOBE_NODE_ID` is exported a
   mismatch is an error; without it a hostname mismatch is a warning, because
   the daemon then defaults its node id to the hostname. (A derived `--machine`
-  follows `HYPRIAL_NODE_ID`/hostname by construction, so only an explicit
+  follows `MOBE_NODE_ID`/hostname by construction, so only an explicit
   override can trip this — and it still fails loudly.)
 - When `channels.json` exists, the last `--channel` segment must name a
   configured adapter; otherwise setup lists the configured names and stops
@@ -84,8 +84,8 @@ A fresh install gains `user:<owner>` delivery through exactly these steps:
 
 1. Configure the Lark adapter in `channels.json` plus its
    `secrets/<credentialRef>.json` (migration or manual), then start the
-   daemon and the adapter (`hyprial adapter start <name>`).
-2. `hyprial squire setup ... --channel channel:<owner>:<machine>:<adapter>`.
+   daemon and the adapter (`mobe adapter start <name>`).
+2. `mobe squire setup ... --channel channel:<owner>:<machine>:<adapter>`.
 3. The owner DMs the dedicated app once; read `senderOpenId` from the
    daemon `send.received` log entry.
 4. Rerun setup with `--owner-open-id` and the `--binding-code` from step 2.
@@ -137,7 +137,7 @@ send an app-scoped open_id through another app.
 
 ## P4-2: receiver-owned `user:` addressing
 
-`harness_send` and `hyprial message send --to user:<owner>` resolve a user target through
+`harness_send` and `mobe message send --to user:<owner>` resolve a user target through
 the receiving daemon. The receiving daemon selects the profile's preferred
 machine, obtains the app-scoped owner open_id locally, and asks that user's own
 Squire adapter to send the DM (one path the receiving side may take; this page
@@ -148,7 +148,7 @@ The delivered text begins with `来自我的侍从，转述自 <sender>` so the 
 message is visibly a relay. If the receiving profile has no owner thread
 binding (phase B S10: `user:<owner>` is an alias of the owner's adapter
 thread), the operation fails with `TARGET_UNRESOLVED` and guidance that names
-`hyprial squire setup` as the remedy (`UNCONFIGURED_SQUIRE_MESSAGE`); a
+`mobe squire setup` as the remedy (`UNCONFIGURED_SQUIRE_MESSAGE`); a
 configured but unregistered adapter fails with `USER_DELIVERY_UNAVAILABLE`
 (definitely not sent) after one registry refresh, and an adapter send that
 raised fails with `USER_DELIVERY_FAILED` (maybe sent). Receivers older than

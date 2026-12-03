@@ -13,8 +13,8 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.envelope import (
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox.envelope import (
     PAYLOAD_ENVELOPE_KEY,
     PAYLOAD_ENVELOPE_VERSION,
     adopt_payload_envelope,
@@ -23,11 +23,11 @@ from hyprial.daemon.impl.inbox.envelope import (
     split_payload,
     stamp_payload,
 )
-from hyprial.daemon.impl.inbox.links.zenoh_link import (
+from mobe.daemon.impl.inbox.links.zenoh_link import (
     decode_delivery_frame,
     encode_delivery_frame,
 )
-from hyprial.kernel import MessageClass, mint_cell_id, mint_thread_id
+from mobe.kernel import MessageClass, mint_cell_id, mint_thread_id
 
 THREAD = mint_thread_id(b"payload-codec-thread")
 CELL = mint_cell_id(b"payload-codec-cell")
@@ -82,7 +82,7 @@ def test_the_sender_appends_one_canonical_versioned_object() -> None:
 
 def test_the_sender_writes_its_class_even_without_a_thread() -> None:
     notice = _message(
-        sender="system:hyprial:node-1",
+        sender="system:mobe:node-1",
         intent="system",
         payload=b'{"message":"disk almost full"}',
     )

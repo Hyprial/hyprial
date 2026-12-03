@@ -2,13 +2,13 @@
 
 - **Unit**: `sidecar-via-login` · **Author**: infra-op · 2026-09-11
 - **Requested by**: Allen, 2026-09-11(飞书原话):
-  > 将 sidecar 下载的功能从 hyprial install 的路径中移除,sidecar 的下载路径应该是 hyprial login,
-  > 1. 用户在执行 hyprial login 时,如果发现没有安装 sidecar 或者版本有升级,提示它下载安装
-  > 2. 可以使用 hyprial login --install-sidecar 跳过 y/n 确认
-  > 3. 也可以使用 hyprial login --only-install-sidecar 仅安装 sidecar 不登录
+  > 将 sidecar 下载的功能从 mobe install 的路径中移除,sidecar 的下载路径应该是 mobe login,
+  > 1. 用户在执行 mobe login 时,如果发现没有安装 sidecar 或者版本有升级,提示它下载安装
+  > 2. 可以使用 mobe login --install-sidecar 跳过 y/n 确认
+  > 3. 也可以使用 mobe login --only-install-sidecar 仅安装 sidecar 不登录
 - **Repo**: 本仓(`HyprialOS/harness-bridge`)
 - ✅ **Status(2026-09-12 更新)**:**已实现并已合入 dev** —— 实现者是 PR **#463**
-  (`login: move the sidecar acquisition step under hyprial login`),合入 dev 的 merge commit =
+  (`login: move the sidecar acquisition step under mobe login`),合入 dev 的 merge commit =
   **`2da21807`**。
   ⇒ 📌 **本文现在的定位是【设计档案】**,⛔ 不是待办 —— §1/§2/§3/§6 记录的是**为什么这样做**
   (三条命令形态、三处已定决策及其理由、同意形态不可动、§6 的结构前提),那些仍然有效。
@@ -29,25 +29,25 @@
 > ⛔ 在今天的 dev 上重跑会全部不命中,而那**不是本节出错**,是它描述的缺陷**已经被修掉了**。
 > ```
 > 基线 commit = 4da3a0c8b808…  (= 2da21807^1,即 #463 合入前的 dev 头)
->   src/hyprial/tsnet_join.py                     blob 7034dbcadd4c…
->   src/hyprial/cli.py                            blob e4c3df0955da…
+>   src/mobe/tsnet_join.py                     blob 7034dbcadd4c…
+>   src/mobe/cli.py                            blob e4c3df0955da…
 >   contract/e2e/05-uv-install-flow.md  blob 1ff826aa01a5…
 > 复核方式(与机器/cwd/checkout 无关):git show "<blob 或 sha>:<path>"
 > ```
 > ✅ 本节每一处引用都已在该基线上**逐条机械断言过**(下面每小节标了结果)。
 > 📌 对照:**今天的 dev**(`76bba4ca`,blob `tsnet_join.py` = `752774811216…`,
 > `cli.py` = `b128724ad04f…`,`05-uv-install-flow.md` = `a34d0a344044…`)上的实测是
-> 「`run: hyprial install` 0 命中 / `install_sidecar()` 唯一调用点在 `cli.py:771`(login 侧)/
+> 「`run: mobe install` 0 命中 / `install_sidecar()` 唯一调用点在 `cli.py:771`(login 侧)/
 > `05-uv-install-flow.md` 中 `sidecar` 3 命中」⇒ ⭐ 即三条缺陷都已消失。
 
 ### 0.1 ⛔ 今天的提示语是一句**照做必失败**的指令,而它有【两个独立病因】
 ```
-src/hyprial/tsnet_join.py:582 · :590 · :634 ⇒ 三处都写 "run: hyprial install"
+src/mobe/tsnet_join.py:582 · :590 · :634 ⇒ 三处都写 "run: mobe install"
 ✅ 基线上已断言:该字符串在 tsnet_join.py 中**恰好 3 次**,且就在 :582 / :590 / :634
 病因一:⛔ 命令缺必填参数
    cli.py:2711  name: str = typer.Argument(..., help="Application name from the trusted catalog.")
-   ⇒ 🔑 `hyprial install` 不带 app 名 ⇒ 直接报参数缺失
-病因二:⛔ 生产上 `hyprial` 这个命令**还不存在**(改名尚未到达各机器)
+   ⇒ 🔑 `mobe install` 不带 app 名 ⇒ 直接报参数缺失
+病因二:⛔ 生产上 `mobe` 这个命令**还不存在**(改名尚未到达各机器)
    ⇒ 🔑 所以今天连命令名本身都是错的
 ⇒ ⭐ 两个病因**互不相关**,📌 修一个不修另一个,提示仍然是坏的
 ```
@@ -56,9 +56,9 @@ src/hyprial/tsnet_join.py:582 · :590 · :634 ⇒ 三处都写 "run: hyprial ins
 ```
 install_sidecar() 在全仓只有一处调用点:cli.py:2806,在 `install` 命令体内(✅ 基线上已断言)
 ⇒ 而 catalog 里唯一的条目是 `gui`
-⇒ ⇒ 🔑 于是"取边车"的唯一办法是 `hyprial install gui` —— ⛔ 语义上说不通
+⇒ ⇒ 🔑 于是"取边车"的唯一办法是 `mobe install gui` —— ⛔ 语义上说不通
 📌 历史原因在代码注释里写着(cli.py:2775):
-   「the pinned hyprial-tsnet sidecar **rides the same consent shape**」
+   「the pinned mobe-tsnet sidecar **rides the same consent shape**」
    ⛔ **更正(2026-09-12)**:上一版把这条注释标为 `cli.py:2775` ⇒ 基线上实测它在 **`cli.py:2776`**
    (:2775 是空行)⇒ 📌 差一行。✅ 同基线上 `:2806` = `result["sidecar"] = install_sidecar(` 与
    `:2711` = 那个 `typer.Argument(...)` 两处**逐字命中**。
@@ -74,9 +74,9 @@ contract/e2e/05-uv-install-flow.md ⇒ grep sidecar / 边车 / install gui ⇒ 0
 ## 1. ⭐ 要建什么(按 Allen 的三条)
 
 ```
-① `hyprial login` ⇒ 发现边车【缺失】或【与 pin 不符】时,**提示并在同意后安装**,然后继续登录
-② `hyprial login --install-sidecar`      ⇒ 跳过 y/n(⭐ 同意形态的内容仍要打印,只是不问)
-③ `hyprial login --only-install-sidecar` ⇒ **只装边车,不做登录**
+① `mobe login` ⇒ 发现边车【缺失】或【与 pin 不符】时,**提示并在同意后安装**,然后继续登录
+② `mobe login --install-sidecar`      ⇒ 跳过 y/n(⭐ 同意形态的内容仍要打印,只是不问)
+③ `mobe login --only-install-sidecar` ⇒ **只装边车,不做登录**
 ```
 ⚠️ ②③ 互斥性与组合要明写:`--only-install-sidecar` 是否隐含 ②?⇒ ⭐ 承接方定并在 PR 写明理由。
 
@@ -97,7 +97,7 @@ contract/e2e/05-uv-install-flow.md ⇒ grep sidecar / 边车 / install gui ⇒ 0
 ```
 🔑 现在的形态(cli.py:2775-2805 注释与实现)是故意的,⭐ 搬家时必须原样带走:
   ① 下载前先亮:来源仓 + tag + 版本 + 期望 sha256
-  ② 只有 sha256 校验通过才落地 ⇒ 原子 rename 进 $HYPRIAL_HOME/bin/hyprial-tsnet
+  ② 只有 sha256 校验通过才落地 ⇒ 原子 rename 进 $MOBE_HOME/bin/mobe-tsnet
   ③ 不匹配 ⇒ 不留半个文件
   ④ 用户拒绝 ⇒ 跳过该步,⛔ 不把整条命令判失败
 ⇒ ⛔ 任何"简化同意"的改动一律退回 —— 📌 那是这条链唯一的信任根
@@ -113,18 +113,18 @@ A 三条形状各跑一次,并贴原文:
 B ⭐ 负控制:把 pin 的 sha256 改错一位 ⇒ ⇒ 必须 SIDECAR_SHA_MISMATCH 且 bin/ 下无残留
 C ⭐ 无 TTY:在无 tty 的环境跑 login ⇒ ⛔ 不得挂住 ⇒ 报 SIDECAR_MISSING 且提示里含 --install-sidecar
 D ⭐ `install` 侧:确认 install_sidecar 的调用点为 **0**(⛔ 不是"注释掉")
-   ⇒ 并且 `hyprial install gui` 仍然正常装应用(⛔ 不得因移除而回归)
+   ⇒ 并且 `mobe install gui` 仍然正常装应用(⛔ 不得因移除而回归)
    ✅ **已满足(#463)**:今天的 dev 上 `install_sidecar(` 的调用点只有 **`cli.py:771`**
       (login 的 `acquire_sidecar`),`install` 命令体内 **0 命中**;
       `tsnet_sidecar.py:273` 是 `def`,⛔ 不是调用点
 E ⛔ §0.1 那三处提示必须一起修好:
    ⇒ 提示里给出的命令,**逐字复制粘贴就能跑通**(⭐ 含 app 名/新命令名两个病因都修掉)
-   ✅ **已满足(#463)**:今天的 dev 上 `run: hyprial install` **0 命中**;
-      三处已改为 `run: hyprial login --install-sidecar`(:577 · :590 · :638),另有三处 hint 同改
+   ✅ **已满足(#463)**:今天的 dev 上 `run: mobe install` **0 命中**;
+      三处已改为 `run: mobe login --install-sidecar`(:577 · :590 · :638),另有三处 hint 同改
 F ⭐ 补 `contract/e2e/05-uv-install-flow.md`:把边车获取写进全新安装那条
    🔑 理由:§0.3 —— 它现在零覆盖,而修完若仍零覆盖,下一次照样没人知道它坏了
    ✅ **已满足(#463)**:今天的 dev 上该文件里 `sidecar` **3 命中**(:29 · :30 · :45),
-      都是 `hyprial login --only-install-sidecar`
+      都是 `mobe login --only-install-sidecar`
 ```
 
 ## 5. ⛔ 不在本单

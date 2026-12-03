@@ -16,12 +16,12 @@ from typing import Any
 
 import pytest
 
-import hyprial.daemon as daemon
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.provider_keys import context, storage
-from hyprial.daemon.impl.user_key.verifier import Lookup
-from hyprial.identity import UserKey
-from hyprial.identity.impl.agents import AgentRegistry
+import mobe.daemon as daemon
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.provider_keys import context, storage
+from mobe.daemon.impl.user_key.verifier import Lookup
+from mobe.identity import UserKey
+from mobe.identity.impl.agents import AgentRegistry
 
 OWNER = "alice@test.invalid"
 SUB = "casdoor-sub-synthetic"
@@ -94,13 +94,13 @@ class World:
         self.space_id = self.fs.create_space("personal-owner").space_id
         self.store = storage.FixedSpaceResolver(self.fs, self.space_id).store_for(SUB)
         self.registry = AgentRegistry(self.state / "agents.sqlite3", owner=OWNER, machine="pk-node",
-                                      hyprial_home=self.home)
+                                      mobe_home=self.home)
         self.agent = self.registry.create("worker")
         self.signer = bound_signer(self.state)
         self.anchor = Anchor(self.signer)
         self.clock = [NOW]
         self.app = SimpleNamespace(
-            hyprial_home=self.home, state_dir=self.state, owner=OWNER, agents=self.registry,
+            mobe_home=self.home, state_dir=self.state, owner=OWNER, agents=self.registry,
             _user_key_signer=self.signer,
             _provider_key_space_resolver=storage.FixedSpaceResolver(self.fs, self.space_id),
             _provider_key_owner_key_port=self.anchor,

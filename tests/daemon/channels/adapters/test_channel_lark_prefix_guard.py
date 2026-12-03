@@ -17,7 +17,7 @@ import re
 
 import pytest
 
-SRC = Path(__file__).resolve().parents[4] / "src/hyprial"
+SRC = Path(__file__).resolve().parents[4] / "src/mobe"
 
 _LITERAL = re.compile(r"""(?:\bf)?["']channel:["'A-Za-z{<]""")
 

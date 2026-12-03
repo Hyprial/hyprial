@@ -292,6 +292,6 @@ def test_life_04_loaded_backend_reports_exactly_int_one(backend) -> None:
 @case("LIFE-04")
 def test_life_04_absent_native_module_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
     """A native module that cannot be imported is a load error (fail closed), never a skip."""
-    monkeypatch.setattr(backends, "NATIVE_MODULE", "hyprial._core.no_such_engine_module")
+    monkeypatch.setattr(backends, "NATIVE_MODULE", "mobe._core.no_such_engine_module")
     with pytest.raises(backends.BackendLoadError):
         backends.load("native")

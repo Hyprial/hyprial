@@ -14,16 +14,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
-from hyprial.kernel import (
+from mobe.kernel import (
     connect_local_ipc,
     listen_local_ipc,
     local_ipc_path_limit,
 )
-from hyprial.kernel.impl.manysys.ipc import active_local_ipc_backend
-from hyprial.kernel.impl.manysys.ipc import local_ipc_backend
-from hyprial.kernel.impl.manysys.ipc import posix as local_ipc_posix
+from mobe.kernel.impl.manysys.ipc import active_local_ipc_backend
+from mobe.kernel.impl.manysys.ipc import local_ipc_backend
+from mobe.kernel.impl.manysys.ipc import posix as local_ipc_posix
 
 from .memory_backend import MemoryPipeBackend
 from .test_contract import close_pair, connect_pair, read_frame
@@ -33,7 +33,7 @@ _HAS_AF_UNIX = hasattr(socket, "AF_UNIX")
 
 @pytest.fixture
 def ipc_root() -> Iterator[Path]:
-    root = Path(tempfile.mkdtemp(prefix="hyprial-lipc-sel-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-lipc-sel-", dir=mobe_test_tmp_root()))
     try:
         yield root
     finally:

@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 
-from hyprial.identity import TailnetCredentialError, TransportClientError
+from mobe.identity import TailnetCredentialError, TransportClientError
 from tests.identity.devices.client.support import (
     error_envelope,
     raw_response,
@@ -120,7 +120,7 @@ def test_rejected_renewal_keeps_old_ready_and_cached_rejection(tmp_path):
 @pytest.mark.parametrize("kind", ["renew", "retire"])
 @pytest.mark.parametrize("tls", ["absent", "wrong"])
 def test_preparation_requires_exact_ready_mtls_before_side_effect(tmp_path, kind, tls):
-    from hyprial.identity import ClientTlsMaterial
+    from mobe.identity import ClientTlsMaterial
 
     with LoopbackAuthority([]) as server:
         c = connect_context(tmp_path, server)
@@ -207,7 +207,7 @@ def test_retire_replay_uses_original_mtls_and_target_after_local_ready_changes(
 ):
     from cryptography import x509
     from cryptography.hazmat.primitives import serialization
-    from hyprial.identity import (
+    from mobe.identity import (
         commit_transport_credential,
         validate_enrollment_response,
     )

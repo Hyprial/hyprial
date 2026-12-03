@@ -41,7 +41,7 @@ to be red, allowed to be retried, never verdict-blocking.
   auth.json — never printed or written) and selects the catalog-known
   `haiku` alias, which the mapping resolves to `deepseek-flash`; it does
   not consume Claude OAuth quota.
-- `tmux` and the checkout's current `hyprial` executable.
+- `tmux` and the checkout's current `mobe` executable.
 - `[ATTENDED]` One-time workspace or local Channel consent may be required.
 
 ## Steps

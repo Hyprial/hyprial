@@ -135,11 +135,11 @@ def reject_output(root: Path, output: Path) -> None:
 def load_mapping(path: Path) -> tuple[dict, str]:
     raw = path.read_bytes()
     mapping = json.loads(raw)
-    if mapping.get("source_root") != "src/hyprial" or set(
+    if mapping.get("source_root") != "src/mobe" or set(
         mapping.get("modules", {})
     ) != {"kernel", "identity", "daemon", "biz", "shell"}:
         raise ValueError(
-            "mapping must cover the five original modules under src/hyprial"
+            "mapping must cover the five original modules under src/mobe"
         )
     seen: set[str] = set()
     for spec in mapping["modules"].values():
@@ -164,9 +164,9 @@ def module_index(root: Path, files: list[str]) -> tuple[dict[str, str], dict[str
             continue
         local = rel[len(SRC_PREFIX) : -3]
         if rel == SRC_PREFIX + "__init__.py":
-            mod = "hyprial"
+            mod = "mobe"
         else:
-            mod = "hyprial" + (
+            mod = "mobe" + (
                 "." + local[: -len("/__init__")].replace("/", ".")
                 if local.endswith("/__init__")
                 else "." + local.replace("/", ".")
@@ -228,7 +228,7 @@ def scan(root: Path, output: Path, mapping_path: Path) -> dict:
             "binary": is_binary,
         }
         rec["scope"] = (
-            "hyprial-source"
+            "mobe-source"
             if rel.startswith(SRC_PREFIX)
             else next((s for s in REPO_SCOPES if rel.startswith(s + "/")), "other")
         )
@@ -243,7 +243,7 @@ def scan(root: Path, output: Path, mapping_path: Path) -> dict:
                 tree = ast.parse(data, filename=rel)
                 annotate_parents(tree)
                 rec["scope"] = (
-                    "hyprial-source"
+                    "mobe-source"
                     if rel.startswith(SRC_PREFIX)
                     else next(
                         (s for s in REPO_SCOPES if rel.startswith(s + "/")), "other"
@@ -256,7 +256,7 @@ def scan(root: Path, output: Path, mapping_path: Path) -> dict:
                     source_scope_counts[mod or why] += 1
             except (SyntaxError, UnicodeDecodeError) as exc:
                 scope = (
-                    "hyprial-source"
+                    "mobe-source"
                     if rel.startswith(SRC_PREFIX)
                     else next(
                         (s for s in REPO_SCOPES if rel.startswith(s + "/")), "other"
@@ -312,8 +312,8 @@ def scan(root: Path, output: Path, mapping_path: Path) -> dict:
             for target, alias, base, symbol in targets:
                 known = target in modules
                 internal_prefix = (
-                    target == "hyprial"
-                    or target.startswith("hyprial.")
+                    target == "mobe"
+                    or target.startswith("mobe.")
                     or (isinstance(node, ast.ImportFrom) and node.level > 0)
                 )
                 record = {
@@ -336,8 +336,8 @@ def scan(root: Path, output: Path, mapping_path: Path) -> dict:
                             "symbol": symbol,
                             "classification": "unresolved-product-import"
                             if rel.startswith(SRC_PREFIX)
-                            or target == "hyprial"
-                            or target.startswith("hyprial.")
+                            or target == "mobe"
+                            or target.startswith("mobe.")
                             else "outside-product-package-relative-import",
                             "source": site["source"],
                         }
@@ -503,8 +503,8 @@ def scan(root: Path, output: Path, mapping_path: Path) -> dict:
     product_unresolved = [
         r
         for r in unresolved
-        if r["target"] == "hyprial"
-        or r["target"].startswith("hyprial.")
+        if r["target"] == "mobe"
+        or r["target"].startswith("mobe.")
         or r["classification"] == "unresolved-product-import"
     ]
     coverage = {
@@ -586,7 +586,7 @@ def make_summary(
             "# C0 read-only refactor scan",
             "",
             f"- Tracked files: {len(files)}; parsed Python files: {len(parsed)}.",
-            f"- `src/hyprial` Python files: {len(srcpy)}; source lines: {lines}.",
+            f"- `src/mobe` Python files: {len(srcpy)}; source lines: {lines}.",
             f"- Import sites: {len({i['site'] for i in imports})}; target/symbol references: {len(imports)}; unresolved internal imports: {len(unresolved)}.",
             f"- Forbidden target-edge site sum: {sum(e['sites'] for e in forbidden)} across {len(forbidden)} source-module edges / {len({(e['from_module'], e['to_module']) for e in forbidden})} domain pairs; distinct statement count is in boundaries.json.",
             f"- Static mapped SCCs: {sum(len(c) > 1 for c in sccs)} cyclic components (runtime cycles are not established).",

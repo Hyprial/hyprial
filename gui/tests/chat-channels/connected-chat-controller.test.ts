@@ -457,7 +457,7 @@ it('labels targets by displayName, otherwise by the full targetUri', async () =>
 
 it('keeps an unsettled key actionable on the page without a selected target', async () => {
   const key = 'k'.repeat(43);
-  const { storage, values } = memoryStorage({ 'hyprial.gui.chat.send.operationKey': key });
+  const { storage, values } = memoryStorage({ 'mobe.gui.chat.send.operationKey': key });
   const intents: ChatSendParams[] = [];
   const lookups: string[] = [];
   const send = createChatSendApi({
@@ -482,12 +482,12 @@ it('keeps an unsettled key actionable on the page without a selected target', as
   controller.select(TARGET);
   await controller.send(TARGET, 'blocked');
   expect(intents).toEqual([]);
-  expect(values.get('hyprial.gui.chat.send.operationKey')).toBe(key);
+  expect(values.get('mobe.gui.chat.send.operationKey')).toBe(key);
 });
 
 it('abandons the local key only when the owner asks, without claiming the send failed', async () => {
   const key = 'k'.repeat(43);
-  const { storage, values } = memoryStorage({ 'hyprial.gui.chat.send.operationKey': key });
+  const { storage, values } = memoryStorage({ 'mobe.gui.chat.send.operationKey': key });
   const intents: ChatSendParams[] = [];
   const send = createChatSendApi({
     async send(params) {
@@ -521,7 +521,7 @@ it('abandons the local key only when the owner asks, without claiming the send f
 
 it('clears the pending recovery flag when the key lookup is durably accepted', async () => {
   const key = 'k'.repeat(43);
-  const { storage, values } = memoryStorage({ 'hyprial.gui.chat.send.operationKey': key });
+  const { storage, values } = memoryStorage({ 'mobe.gui.chat.send.operationKey': key });
   const send = createChatSendApi({
     async send() { return {}; },
     async keyLookup() {
@@ -579,7 +579,7 @@ it('clears a selected target unknown operation on explicit abandon and keeps the
 
 it('ignores a late unknown lookup that resolves after the owner abandons the key', async () => {
   const key = 'k'.repeat(43);
-  const { storage, values } = memoryStorage({ 'hyprial.gui.chat.send.operationKey': key });
+  const { storage, values } = memoryStorage({ 'mobe.gui.chat.send.operationKey': key });
   let finishLookup!: (value: unknown) => void;
   let markStarted!: () => void;
   const lookupStarted = new Promise<void>(resolve => { markStarted = resolve; });
@@ -668,7 +668,7 @@ it('clears another target abandoned unknown operation so returning to it can sen
 
 it('drops a late key lookup that resolves after another target abandons the key', async () => {
   const key = 'k'.repeat(43);
-  const { storage, values } = memoryStorage({ 'hyprial.gui.chat.send.operationKey': key });
+  const { storage, values } = memoryStorage({ 'mobe.gui.chat.send.operationKey': key });
   let finishLookup!: (value: unknown) => void;
   let markStarted!: () => void;
   const lookupStarted = new Promise<void>(resolve => { markStarted = resolve; });
@@ -753,7 +753,7 @@ it('projects a late unknown lookup onto the target that owns the key, not the on
 
 it('settles a late accepted lookup on its own target and drops the recovery notice', async () => {
   const key = 'k'.repeat(43);
-  const { storage, values } = memoryStorage({ 'hyprial.gui.chat.send.operationKey': key });
+  const { storage, values } = memoryStorage({ 'mobe.gui.chat.send.operationKey': key });
   const answers: unknown[] = [
     { status: 'unknown', reason: 'not-found' },
     { status: 'accepted', commandId: key, conversationId: CONVERSATION, messageId: 'message-1' },

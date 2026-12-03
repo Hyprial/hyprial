@@ -68,7 +68,7 @@ git diff --stat c3a18570101bc7c38337d1c8de4c93e43ad0381f <candidate-sha>
 | 分发与 canary | 三方产物回读、真实安装/升级、运行 epoch/版本与消息健康 | NOT_RUN，待发布决定 |
 
 执行命令和真实环境前置条件以[检查模板](release-checklist-template.md)及
-[`hyprial-e2e` 技能](../../.agents/skills/hyprial-e2e/SKILL.md)为准。真实账号与测试 App
+[`mobe-e2e` 技能](../../.agents/skills/mobe-e2e/SKILL.md)为准。真实账号与测试 App
 必须按场景要求准入，不用生产 daemon 或生产 App 补齐缺失前置条件。
 [ROADMAP G1](../../ROADMAP.md#g1--发版后必须跑一次含-lark-live-的-e2e) 的 Lark-live 义务
 包含 E2E-004、E2E-011 和 E2E-007；仅跑 credentialed workflow 不代表已经完成 G1。

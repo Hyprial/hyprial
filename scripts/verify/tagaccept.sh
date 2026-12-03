@@ -14,7 +14,7 @@
 #   ③ the green that moved it carries its OWN test summary line (⛔ merely "no failure")
 set -uo pipefail
 # ④: docker/容器名是宿主观设 ⇒ env 可覆盖;缺失时有自己的出口(见文件尾 note 行)。
-FORGEJO_CONTAINER="${FORGEJO_CONTAINER:-hyprial-forgejo-forgejo-1}"
+FORGEJO_CONTAINER="${FORGEJO_CONTAINER:-mobe-forgejo-forgejo-1}"
 DOCKER="${DOCKER:-docker}"
 # ③: job-log 读取器住在仓外 ⇒ 调用方给;缺失 ⇒ 响(exit 3),⛔ 静默成空日志。
 JOBLOG="${JOBLOG:-}"

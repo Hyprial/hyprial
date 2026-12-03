@@ -20,8 +20,8 @@ import base64
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.membership import Accepted, Rejected
-from hyprial.identity import (
+from mobe.daemon.impl.orgfs.membership import Accepted, Rejected
+from mobe.identity import (
     parse_protected_directory_node_id,
     protected_directory_node_id,
 )

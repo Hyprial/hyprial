@@ -29,9 +29,9 @@ from pathlib import Path
 from collections.abc import Callable
 from typing import Any
 
-from hyprial.kernel import daemon_request_once
+from mobe.kernel import daemon_request_once
 from tests.support.process_table import Ledger, alive, wait_until
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 from tests.support.runtime.environment import isolated_environment
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -45,18 +45,18 @@ class LifecycleHome:
     """One ownerless home plus the processes started against it."""
 
     def __init__(self) -> None:
-        self.root = Path(tempfile.mkdtemp(prefix="z2", dir=hyprial_test_tmp_root())).resolve()
+        self.root = Path(tempfile.mkdtemp(prefix="z2", dir=mobe_test_tmp_root())).resolve()
         self.home = self.root / "home"
         self.state = self.root / "state"
         self.socket = self.state / "daemon.sock"
         self.home.mkdir(mode=0o700)
         (self.home / "settings.json").write_text(json.dumps({"version": 1}), encoding="utf-8")
         self.env = isolated_environment(self.root)
-        self.env.pop("HYPRIAL_OWNER", None)
-        self.env.pop("HYPRIAL_USER_ID", None)
+        self.env.pop("MOBE_OWNER", None)
+        self.env.pop("MOBE_USER_ID", None)
         self.env.update({
-            "HYPRIAL_NODE_ID": "z2-node",
-            "HYPRIAL_PEER_DISCOVERY": "0",
+            "MOBE_NODE_ID": "z2-node",
+            "MOBE_PEER_DISCOVERY": "0",
             "PYTHONDONTWRITEBYTECODE": "1",
             "Z2_REPO_ROOT": str(REPO_ROOT),
             "Z2_RECORD": str(self.root / "record.jsonl"),
@@ -68,7 +68,7 @@ class LifecycleHome:
 
     def cli(self, *arguments: str, timeout: float = CLI_SECONDS) -> subprocess.CompletedProcess:
         return subprocess.run(
-            [sys.executable, "-m", "hyprial.cli", *arguments],
+            [sys.executable, "-m", "mobe.cli", *arguments],
             env=self.env, capture_output=True, text=True, timeout=timeout, cwd=str(self.root),
         )
 

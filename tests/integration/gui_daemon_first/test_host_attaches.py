@@ -1,7 +1,7 @@
 """KP-083 regression: the host attaches to a bootstrap daemon instead of taking its locks.
 
 Real processes on the native engine: an ownerless daemon in bootstrap and the real
-``hyprial gui`` host on the same isolated home.  Login and initialize go through the
+``mobe gui`` host on the same isolated home.  Login and initialize go through the
 host's session; the daemon promotes in place, the host follows in place (same
 origin, same process, a new generation of the same view), and ending the GUI leaves
 the daemon running.  Real OIDC and a real Tailcat sidecar are not exercised (the

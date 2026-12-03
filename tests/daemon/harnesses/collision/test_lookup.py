@@ -2,12 +2,12 @@
 from dataclasses import replace
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.desired_state import DesiredStateStore
 from .fixtures import migrated_state as DesiredState
-from hyprial.daemon.impl.harnesses.capabilities import worker_spec
-from hyprial.daemon.impl.state_persistence.ports import _Projection
-from hyprial.daemon.impl.teleport.wiring import source_ops
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.capabilities import worker_spec
+from mobe.daemon.impl.state_persistence.ports import _Projection
+from mobe.daemon.impl.teleport.wiring import source_ops
+from mobe.kernel import HarnessLaunchSpec
 
 
 def specs():

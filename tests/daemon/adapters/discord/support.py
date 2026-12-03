@@ -10,12 +10,12 @@ from typing import Awaitable, Callable
 
 import websockets
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.daemon.impl.adapters.contracts import (
     AdapterInstanceRef,
     CustodyReceipt,
     frozen_json_digest_v1,
 )
-from hyprial.daemon.impl.adapters.discord import DiscordCredentials
+from mobe.daemon.impl.adapters.discord import DiscordCredentials
 
 REASONS = {
     200: "OK",
@@ -192,7 +192,7 @@ def discord_api_handler(
 ) -> HttpHandler:
     def handler(exchange: HttpExchange) -> HttpResponse:
         if exchange.path == "/oauth2/applications/@me":
-            return json_response({"id": application_id, "name": "hyprial"})
+            return json_response({"id": application_id, "name": "mobe"})
         if exchange.path == "/users/@me":
             return json_response({"id": bot_user_id, "bot": True})
         if exchange.path == "/gateway/bot":

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.pac.views import work_items
+from mobe.daemon.impl.pac.views import work_items
 
 
 def _text(extra: str = "") -> str:

@@ -8,7 +8,7 @@ from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from hyprial.identity.interface import (
+from mobe.identity.interface import (
     TransportClientError,
     TransportCredentialError,
     stage_transport_credential,

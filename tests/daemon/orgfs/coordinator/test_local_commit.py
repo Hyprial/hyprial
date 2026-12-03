@@ -15,11 +15,11 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.document.coordinator import commit as commit_module
-from hyprial.daemon.impl.orgfs.document.coordinator.registry import BaseTexts
-from hyprial.daemon.impl.orgfs.membership import Accepted, decode_vector, vector_advanced
-from hyprial.daemon.impl.orgfs.state import COMPACTION_RECORDS
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.document.coordinator import commit as commit_module
+from mobe.daemon.impl.orgfs.document.coordinator.registry import BaseTexts
+from mobe.daemon.impl.orgfs.membership import Accepted, decode_vector, vector_advanced
+from mobe.daemon.impl.orgfs.state import COMPACTION_RECORDS
 
 from .support import EMPTY, OWNER, Node, RecordingSync, clone_node, eventually
 

@@ -89,7 +89,7 @@ def repo_with_base(tmp_path: Path) -> tuple[Path, str]:
         tmp_path,
         "base",
         {
-            "src/hyprial/daemon/application.py": BASE_APP,
+            "src/mobe/daemon/application.py": BASE_APP,
             "contract/e2e/01-two-machine-roundtrip.md": BASE_CONTRACT,
         },
     )
@@ -103,7 +103,7 @@ def test_value_replacement_reds(repo_with_base: tuple[Path, str]) -> None:
         repo,
         "widen meshHolders to all responders",
         {
-            "src/hyprial/daemon/application.py": BASE_APP.replace(
+            "src/mobe/daemon/application.py": BASE_APP.replace(
                 "list(mesh.holders)", "list(mesh.responded_holders)"
             ),
         },
@@ -121,7 +121,7 @@ def test_key_deletion_reds(repo_with_base: tuple[Path, str]) -> None:
         repo,
         "drop meshHolders from diagnostics",
         {
-            "src/hyprial/daemon/application.py": BASE_APP.replace(
+            "src/mobe/daemon/application.py": BASE_APP.replace(
                 '        "meshHolders": list(mesh.holders),\n', ""
             ),
         },
@@ -137,7 +137,7 @@ def test_key_rename_reds(repo_with_base: tuple[Path, str]) -> None:
         repo,
         "rename meshHolders to meshResponders",
         {
-            "src/hyprial/daemon/application.py": BASE_APP.replace(
+            "src/mobe/daemon/application.py": BASE_APP.replace(
                 '"meshHolders"', '"meshResponders"'
             ),
         },
@@ -155,7 +155,7 @@ def test_declaration_downgrades_to_notice(
         repo,
         "widen meshHolders to all responders",
         {
-            "src/hyprial/daemon/application.py": BASE_APP.replace(
+            "src/mobe/daemon/application.py": BASE_APP.replace(
                 "list(mesh.holders)", "list(mesh.responded_holders)"
             ),
         },
@@ -182,7 +182,7 @@ def test_declaration_with_empty_reason_is_not_a_release(
         repo,
         "widen meshHolders to all responders",
         {
-            "src/hyprial/daemon/application.py": BASE_APP.replace(
+            "src/mobe/daemon/application.py": BASE_APP.replace(
                 "list(mesh.holders)", "list(mesh.responded_holders)"
             ),
         },
@@ -200,7 +200,7 @@ def test_contract_synced_in_same_increment_greens(
         repo,
         "widen meshHolders and update the scenario",
         {
-            "src/hyprial/daemon/application.py": BASE_APP.replace(
+            "src/mobe/daemon/application.py": BASE_APP.replace(
                 "list(mesh.holders)", "list(mesh.responded_holders)"
             ),
             "contract/e2e/01-two-machine-roundtrip.md": BASE_CONTRACT
@@ -248,7 +248,7 @@ def test_pure_move_and_rewrap_do_not_fire(
         '        **({"localRecords": len(mesh.records)} if mesh.records else {}),\n',
     )
     head = _commit(repo, "move + rewrap, no semantics change", {
-        "src/hyprial/daemon/application.py": moved,
+        "src/mobe/daemon/application.py": moved,
     })
     result = _run(repo, base, head)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -261,7 +261,7 @@ def test_error_code_replacement_reds(repo_with_base: tuple[Path, str]) -> None:
         repo,
         "rename the offline error code",
         {
-            "src/hyprial/daemon/application.py": BASE_APP.replace(
+            "src/mobe/daemon/application.py": BASE_APP.replace(
                 'code="TARGET_OFFLINE"', 'code="TARGET_UNREACHABLE"'
             ),
         },
@@ -287,7 +287,7 @@ def test_generic_single_word_key_is_documented_out_of_scope(
         repo,
         "project records",
         {
-            "src/hyprial/daemon/application.py": BASE_APP.replace(
+            "src/mobe/daemon/application.py": BASE_APP.replace(
                 '"records": [record.to_json() for record in merged],',
                 '"records": projected,',
             ),
@@ -312,7 +312,7 @@ def test_added_side_only_does_not_fire(repo_with_base: tuple[Path, str]) -> None
         repo,
         "add a second meshHolders producer",
         {
-            "src/hyprial/daemon/application.py": BASE_APP.replace(
+            "src/mobe/daemon/application.py": BASE_APP.replace(
                 "def submit(mesh):",
                 "def alt(mesh):\n"
                 "    return {\n"
@@ -338,12 +338,12 @@ def test_whole_file_deletion_cites_the_real_source_path(
     must not inherit that placeholder as the source location.
     """
     repo, base = repo_with_base
-    (repo / "src/hyprial/daemon/application.py").unlink()
+    (repo / "src/mobe/daemon/application.py").unlink()
     head = _commit(repo, "delete the diagnostics source", {})
     result = _run(repo, base, head)
     assert result.returncode == 1, result.stdout + result.stderr
     assert "meshHolders" in result.stdout
-    assert "src/hyprial/daemon/application.py" in result.stdout
+    assert "src/mobe/daemon/application.py" in result.stdout
     assert "/dev/null" not in result.stdout
 
 

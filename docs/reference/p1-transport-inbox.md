@@ -1,22 +1,22 @@
 # P1 transport/inbox boundary
 
-This slice deliberately has no dependency on `hyprial.proto` or `hyprial.providers`.
+This slice deliberately has no dependency on `mobe.proto` or `mobe.providers`.
 Protocol serialization ends before this boundary: callers supply an opaque
 `bytes` payload plus the delivery metadata required to persist and route it.
 
 ## Public interfaces
 
-- `hyprial.transport.TransportSession` is the daemon-facing byte transport:
+- `mobe.transport.TransportSession` is the daemon-facing byte transport:
   put/get, subscriptions, queryables and liveliness. `ZenohTransport` is its
   Zenoh 1.9 implementation.
 - Durable inbox/outbox/custody state is owned by the local SQLite store. The
   daemon does not supervise a separate `zenohd` storage-manager process.
-- `hyprial.transport.PresenceView` exposes materialized actor and mailbox
+- `mobe.transport.PresenceView` exposes materialized actor and mailbox
   liveliness without leaking Zenoh samples into inbox policy.
-- `hyprial.inbox.DeliveryTransport` is the narrow network seam used by the durable
+- `mobe.inbox.DeliveryTransport` is the narrow network seam used by the durable
   queue. `ZenohDeliveryTransport` publishes delivery frames and waits for
   durable receipt query replies.
-- `hyprial.inbox.InboxPort` is the daemon/proto-facing state-machine seam:
+- `mobe.inbox.InboxPort` is the daemon/proto-facing state-machine seam:
   submit, receive, FIFO next, durable ack and retry.
 
 ## Durability order
@@ -77,19 +77,19 @@ boundary; headless workers continue to complete through daemon-owned ACK
 processing.
 
 Holds default to 12 hours (`DEFAULT_HOLD_TTL_MS = 43200000`) and 100 items, per daemon configurable through
-`HYPRIAL_HOLD_TTL_MS` and `HYPRIAL_HOLD_MAX_ITEMS`. Expiry is always measured on the
+`MOBE_HOLD_TTL_MS` and `MOBE_HOLD_MAX_ITEMS`. Expiry is always measured on the
 holder's own clock, from the instant it took the message; a sender's
 `created_at_ms` never enters the arithmetic, because clocks across machines
 disagree. FIFO order likewise stays on `arrival_id`, never on send time.
 
-Records are served on `hyprial/v1/msg/status/<sender>` (all) and
-`hyprial/v1/msg/status/<sender>/<message_id>` (one). Queried keys must be concrete:
+Records are served on `mobe/v1/msg/status/<sender>` (all) and
+`mobe/v1/msg/status/<sender>/<message_id>` (one). Queried keys must be concrete:
 a reply carries the query's own key expression, which a wildcard cannot be.
 Every current endpoint answers a valid query with a frame naming its `holder`,
 even when `records` is empty. That named empty reply proves the node answered and
 had no better record.
 
-Read them with `hyprial message status --from <actor> [--message-id <id>]`, which
+Read them with `mobe message status --from <actor> [--message-id <id>]`, which
 calls the daemon's `message.status`. Persisted, wire, and query terminal states
 are `fetched` / `expired`. A recipient machine that did not answer, returned an
 undecodable reply, or cannot be identified from the recipient URI never rewrites
@@ -115,14 +115,14 @@ expired item to the DLQ synchronously invoke `AlarmEmitter`. A Lark-originated
 message receives one native reply in its original conversation. An agent
 sender receives an `intent=system` notice containing the original `messageId`
 and reason. A remote terminal holder publishes it directly to the sender's
-daemon on `hyprial/v1/system-notice/<node>/<notice-id>`; that namespace has no
+daemon on `mobe/v1/system-notice/<node>/<notice-id>`; that namespace has no
 receipt queryable. The sender daemon persists the offered notice outside the
 ordinary inbox FIFO and removes it when offered to the sender; it creates no
 acknowledgement, result, receipt, or replay obligation. Alarm delivery failures
 only write `alarm.failed`.
 
 This does not change the correctness model above. Notifications can be
-throttled or fail while the sender is offline, so `hyprial message status` over
+throttled or fail while the sender is offline, so `mobe message status` over
 the persisted `msg/status` records remains the only authoritative answer.
 
 ## Contract gate
@@ -130,7 +130,7 @@ the persisted `msg/status` records remains the only authoritative answer.
 Run the owned slice with an isolated Zenoh loopback transport:
 
 ```sh
-UV_CACHE_DIR=/tmp/hyprial-p1-uv-cache uv run python contract/wire/golden/run-transport-inbox.py
+UV_CACHE_DIR=/tmp/mobe-p1-uv-cache uv run python contract/wire/golden/run-transport-inbox.py
 ```
 
 The full 30-case runner remains an integration gate. Cases owned by proto,

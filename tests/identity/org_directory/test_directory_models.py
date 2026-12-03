@@ -6,7 +6,7 @@ import base64
 
 import pytest
 
-from hyprial.identity.impl.org_directory.models import (
+from mobe.identity.impl.org_directory.models import (
     MAX_PROTECTED_DOC_ID_LENGTH,
     ProtectedDocIdTooLongError,
     DirectoryDevice,

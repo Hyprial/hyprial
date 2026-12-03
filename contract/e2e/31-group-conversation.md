@@ -8,10 +8,10 @@ Scenario package: `_group_conversation/` (`fixture.py`, `steps.py`,
 `harness.py`, `phases.py`); it reuses its own session fixture (`cli.py`,
 moved there from the retired `_send_links/`) and, for the opt-in stage, the mock-model loopback
 gate's agent setup (`run-real-harness-loopback.py`, `_fake_provider.py`).
-Feature: `hyprial message group create|list|show|members add|remove`,
-`hyprial message send --conversation g.<id> [--mention NAME] [--reply-to ID]`
-without `--to`, `hyprial message reply [--mention NAME] [--no-mention]`,
-`hyprial message history --conversation g.<id>`, and the group delivery rule.
+Feature: `mobe message group create|list|show|members add|remove`,
+`mobe message send --conversation g.<id> [--mention NAME] [--reply-to ID]`
+without `--to`, `mobe message reply [--mention NAME] [--no-mention]`,
+`mobe message history --conversation g.<id>`, and the group delivery rule.
 A group message wakes only the agent members it @-mentions. A group reply
 defaults to @-mentioning the current agent author of the replied-to message,
 except when that author is human, the replier itself, or no longer a member;
@@ -23,14 +23,14 @@ except when that author is human, the replier itself, or no longer a member;
 - `uv sync --extra test` and the editable native engine; no credentials, no
   provider account, no Feishu App, no IM adapter.
 - `real_environment_required: false`: one disposable daemon under a short temp
-  root, with its own `HYPRIAL_HOME`, `HARNESS_STATE_DIR`, socket and loopback
-  ports, `HYPRIAL_NETWORK_ISOLATED=1`. The runner refuses a home equal to
-  `$HOME/.hyprial` and never touches the production daemon.
+  root, with its own `MOBE_HOME`, `HARNESS_STATE_DIR`, socket and loopback
+  ports, `MOBE_NETWORK_ISOLATED=1`. The runner refuses a home equal to
+  `$HOME/.mobe` and never touches the production daemon.
 - Agents A, B and C are plain agents. Each gets one verified channel session
   (`session.register` with a fresh lease, kept alive by the session heartbeat
   thread). An agent's turn is what its harness would run from its shell: the
-  public CLI under that agent's session (`HYPRIAL_WORKER_ACTOR` /
-  `HYPRIAL_WORKER_SESSION_REF`). An agent send without that pair is refused
+  public CLI under that agent's session (`MOBE_WORKER_ACTOR` /
+  `MOBE_WORKER_SESSION_REF`). An agent send without that pair is refused
   `SENDER_NOT_AUTHENTICATED`, so the pair is the agent's identity, not a
   bypass. The owner writes as `user:<owner>` from the operator CLI.
 - Opt-in stage GC-11 (`--harness pi`) additionally needs `pi` on `PATH` and
@@ -59,7 +59,7 @@ except when that author is human, the replier itself, or no longer a member;
   `queued:false`, lands in history, and wakes nobody (no durable row for A, B
   or the owner). Then `message send --from user:<owner> --conversation <g>
   --mention A --mention B --summary m1 ...` gives A and B each one durable
-  inbox row for M1, whose id is `uuid5("hyprial:group-row:<g>:<M1>:<member>")`,
+  inbox row for M1, whose id is `uuid5("mobe:group-row:<g>:<M1>:<member>")`,
   whose payload names M1, and which `message.pending.list` shows once, from
   `user:<owner>`. The owner holds no row.
 - **GC-03 turns**: A and B each `message reply <row> --from <self>` under their

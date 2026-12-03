@@ -8,14 +8,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-PARAMS = ROOT / "src" / "hyprial" / "daemon" / "impl" / "cells" / "params"
+PARAMS = ROOT / "src" / "mobe" / "daemon" / "impl" / "cells" / "params"
 FORBIDDEN = (
-    "hyprial.daemon.impl.orgfs",
-    "hyprial.daemon.impl.cells.runtime",
-    "hyprial.daemon.impl.composition",
-    "hyprial.daemon.impl.delivery",
-    "hyprial.daemon.impl.threads",
-    "hyprial.daemon.impl.conversations",
+    "mobe.daemon.impl.orgfs",
+    "mobe.daemon.impl.cells.runtime",
+    "mobe.daemon.impl.composition",
+    "mobe.daemon.impl.delivery",
+    "mobe.daemon.impl.threads",
+    "mobe.daemon.impl.conversations",
 )
 
 
@@ -46,7 +46,7 @@ def test_every_params_module_imports_only_cell_data_and_the_kernel() -> None:
 def test_the_synthetic_red_case_is_caught(tmp_path: Path) -> None:
     probe = tmp_path / "probe.py"
     probe.write_text(
-        "from hyprial.daemon.impl.orgfs import LocalOrgFs\n", encoding="utf-8"
+        "from mobe.daemon.impl.orgfs import LocalOrgFs\n", encoding="utf-8"
     )
     assert any(name.startswith(FORBIDDEN) for name in _imports(probe))
 
@@ -54,7 +54,7 @@ def test_the_synthetic_red_case_is_caught(tmp_path: Path) -> None:
 def test_importing_the_params_face_loads_no_orgfs_or_runtime() -> None:
     probe = (
         "import sys\n"
-        "import hyprial.daemon.impl.cells.params\n"
+        "import mobe.daemon.impl.cells.params\n"
         f"bad = [m for m in sys.modules if m.startswith({FORBIDDEN!r})]\n"
         "print(','.join(bad))\n"
     )

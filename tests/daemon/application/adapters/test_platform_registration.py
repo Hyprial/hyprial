@@ -5,9 +5,9 @@ import stat
 
 import pytest
 
-from hyprial.daemon.impl.bootstrap import adapter_registration
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.bootstrap import adapter_registration
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError
 from tests.daemon.application.adapters.test_daemon_adapter_reload import _application, _close_application
 
 
@@ -31,21 +31,21 @@ def test_registration_persists_private_files_and_reloads_without_starting(regist
         "ok": True, "adapter": {"provider": "lark", "name": "demo", "appId": "cli_test"},
         "configured": True, "reloaded": True, "nextAction": "none",
     }
-    secret = app.hyprial_home / "secrets/lark-demo.json"
+    secret = app.mobe_home / "secrets/lark-demo.json"
     assert stat.S_IMODE(secret.stat().st_mode) == 0o600
     assert json.loads(secret.read_text()) == {"appSecret": "synthetic-app-secret"}
-    assert json.loads((app.hyprial_home / "channels.json").read_text())["gateways"][0]["routes"] == []
+    assert json.loads((app.mobe_home / "channels.json").read_text())["gateways"][0]["routes"] == []
     rows = app.handle("adapter.list", {})["adapters"]
     assert len(rows) == 1 and rows[0]["name"] == "demo"
     assert rows[0]["configured"] and not rows[0]["processRunning"] and not rows[0]["desired"]
     assert "synthetic-app-secret" not in json.dumps(result)
-    assert str(app.hyprial_home) not in json.dumps(result)
+    assert str(app.mobe_home) not in json.dumps(result)
 
 
 def test_duplicate_registration_never_overwrites_credentials(registration_app):
     app = registration_app
     app.handle("adapter.register", request())
-    paths = [app.hyprial_home / "channels.json", app.hyprial_home / "secrets/lark-demo.json"]
+    paths = [app.mobe_home / "channels.json", app.mobe_home / "secrets/lark-demo.json"]
     before = [path.read_bytes() for path in paths]
     with pytest.raises(DaemonRequestError) as error:
         app.handle("adapter.register", request(secret="replacement-must-not-land"))
@@ -68,11 +68,11 @@ def test_registration_admits_before_touching_files(registration_app, monkeypatch
 
 def test_invalid_name_is_rejected_without_creating_files(registration_app):
     app = registration_app
-    before = (app.hyprial_home / "channels.json").read_bytes()
+    before = (app.mobe_home / "channels.json").read_bytes()
     with pytest.raises(DaemonRequestError) as error:
         app.handle("adapter.register", request(name="../outside"))
     assert error.value.code == "INVALID_ARGUMENT"
-    assert (app.hyprial_home / "channels.json").read_bytes() == before
+    assert (app.mobe_home / "channels.json").read_bytes() == before
 
 
 def test_reload_failure_returns_saved_receipt_and_can_be_recovered(registration_app, monkeypatch):
@@ -117,7 +117,7 @@ def test_registration_declares_http_write_without_retry():
 
 
 def test_real_http_registration_then_list(registration_app, tmp_path, monkeypatch):
-    from hyprial.shell.impl.request_http.server import RequestHttpServer
+    from mobe.shell.impl.request_http.server import RequestHttpServer
     from tests.shell.request_http.test_agent_reference import _config, _fake_request_once, _post
 
     calls = []

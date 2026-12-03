@@ -170,7 +170,7 @@ Two qualifications:
    (D4). Authenticating authors belongs to OrgFS.
 2. **The parent directory belongs to the org owner.** Only the space owner can
    create `directory/service-grants`. A new org gets it from
-   `hyprial org create`. For an existing org, the org owner's upgraded daemon
+   `mobe org create`. For an existing org, the org owner's upgraded daemon
    creates it the next time it publishes its own device row (first publish
    right after its sidecar writes its address file, then at most every 10
    seconds). Until then a member's `service.grant` fails with
@@ -271,7 +271,7 @@ into one profile-parameterized primitive in identity:
 The provider-key profile stays signed and byte-for-byte unchanged. The
 service-grant profile:
 
-- is unsigned (no `sealedBy`), with wrap domain `hyprial/service-grant/wrap/v1`;
+- is unsigned (no `sealedBy`), with wrap domain `mobe/service-grant/wrap/v1`;
 - has exactly one recipient;
 - has header `{v: 1, alg: "A256GCM", wrap: "X25519-HKDF-SHA256-A256GCM", org,
   grantId, service: {owner, deviceId, port}, recipient: {owner, deviceId},
@@ -303,7 +303,7 @@ valid device row under the grantor named by the document path. The entry takes
 name, port, protocol and note from the grant and `serverPublic` and `address`
 from the grantor's device row, the same content the hand-placed catalog entry
 and `service-access.json` row would hold. It is a second source next to those
-records, kept in memory only; `hyprial org service connect <name>` creates the
+records, kept in memory only; `mobe org service connect <name>` creates the
 loopback mapping as before. A name that collides with an existing service
 becomes `<name>-<grantor>`. A grant without `service.name` produces no entry.
 
@@ -317,7 +317,7 @@ in that order. The daemon records the name in its private ledger
 entry created under this rule keep the same source tuple (D8), so the entry name
 stays the same. The daemon reopens changed ciphertext and replaces only `KEY`,
 preserving the user's other metadata. Consumers read `KEY` by the `entryId`
-returned by `service.grants`. Bob uses that name with `hyprial agent secret grant`.
+returned by `service.grants`. Bob uses that name with `mobe agent secret grant`.
 
 **Withdrawal.** When a grant stops applying (revoked, expired, credential
 cleared, the grantor's device row gone, this device left the org or is no
@@ -333,7 +333,7 @@ connections starts service-connect at daemon start when a startup check
 (budget 0.2 seconds) finds an effective grant addressed to it. If the first
 grant arrives after startup, the daemon re-checks about every 60 seconds while
 service-connect is not running and starts it on the first hit, then stops
-re-checking; any `hyprial org service list|guide|connect|disconnect` call also
+re-checking; any `mobe org service list|guide|connect|disconnect` call also
 starts it immediately. Neither path blocks maintenance.
 
 **Timing.** Once running, the recipient reconcile runs every 5 seconds and does
@@ -361,7 +361,7 @@ starts service-connect. With no running service manager, `connected` is false
 and `serviceName` is null; the listing does not re-derive the name just to
 answer this question.
 
-What Bob still does by hand: `hyprial org service connect <name>`; binding the
+What Bob still does by hand: `mobe org service connect <name>`; binding the
 key to an agent; and, when the service is a model gateway, creating a model
 connection that points at the local mapping port. Creating model connections
 automatically depends on the model-connection work and is not part of this
@@ -386,7 +386,7 @@ sidecar-internal period that decides when a new member's key appears.
 | Item | Shape |
 | --- | --- |
 | Methods | `service.grant {org, port, device, expiresAtMs?, name?, protocol?, note?, credential?: {entryId, fieldName?}}` → `{grant, updated}`; `service.revoke {org, grantId}` → `{grantId, revoked}`; `service.grants {org?, port?, includeRevoked?}` → `{granted, received, documentCount: {<org>: n}, documentLimit, limitedGrantors: [{org, grantor, reason}], unreadableOrgs}`. Each `received` row adds `{keyStored, entryId, connected, serviceName}`: Key-entry ownership/presence without reading its value, live mapping state, and the final derived name after collision renaming. With no manager, `connected=false` and `serviceName=null`. All `local-operator` only, not HTTP-exposed. `org` is the full directory-space name (`group-<name>`); `device` is `<owner>/<deviceId>` or `@members`. |
-| CLI | `hyprial org service grant PORT --org --device [--name] [--protocol] [--note] [--expires-at-ms] [--credential ENTRY[:FIELD]] [--json]`; `hyprial org service revoke GRANT_ID --org [--json]`; `hyprial org service grants [--org] [--port] [--include-revoked] [--json]` |
+| CLI | `mobe org service grant PORT --org --device [--name] [--protocol] [--note] [--expires-at-ms] [--credential ENTRY[:FIELD]] [--json]`; `mobe org service revoke GRANT_ID --org [--json]`; `mobe org service grants [--org] [--port] [--include-revoked] [--json]` |
 | Directory | device row keys `encryptionKeyId`, `encryptionPublicKey`; protected section `service-grants` with an owner-created parent directory |
 | Sidecar | stdio protocol v7: `expose` requires `admission`; `keys` mode with at most 4096 keys |
 | Events | `service.grant.*` and two `network.exposure.*` / `org.directory_roots.*` events, listed in the contract |

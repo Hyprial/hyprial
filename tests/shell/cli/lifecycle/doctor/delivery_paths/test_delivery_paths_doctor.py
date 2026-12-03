@@ -1,4 +1,4 @@
-"""``hyprial doctor`` delivery-paths check: reads the explicit probe file only."""
+"""``mobe doctor`` delivery-paths check: reads the explicit probe file only."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.shell.cli.lifecycle.doctor.doctor_support import (
     checks as _checks,
     doctor as _doctor,
@@ -20,19 +20,19 @@ def test_delivery_paths_doctor_warns_without_a_probe(
 ) -> None:
     """A fresh install has no probe yet: warn with the way forward, never fail
     (owner 2026-11-06), so the check alone cannot make doctor red."""
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path))
     result = _doctor(monkeypatch, _running_ps(None), delivery_paths_ok=False)
     check = _checks(result)["delivery-paths"]
     assert check["status"] == "warn"
     assert "NOT-EVALUABLE" in check["detail"]
     assert "route" not in check["detail"]
-    assert check["action"]["command"] == "hyprial message probe-delivery-paths"
+    assert check["action"]["command"] == "mobe message probe-delivery-paths"
 
 
 def test_delivery_paths_doctor_reads_the_epoch_and_family_verdicts(
     tmp_path: Path,
 ) -> None:
-    from hyprial.shell.impl.cli.commands.doctor.checks.delivery_paths import (
+    from mobe.shell.impl.cli.commands.doctor.checks.delivery_paths import (
         delivery_paths_doctor_check,
     )
 

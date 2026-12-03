@@ -23,10 +23,10 @@ class PipelineTests(RepoFixture):
         super().setUp()
         self._toolchain = Path(__file__).resolve().parents[4]
         standard_repo(self.root)
-        self.write("src/hyprial/agents/registry.py", "class AgentRegistry:\n    pass\n")
+        self.write("src/mobe/agents/registry.py", "class AgentRegistry:\n    pass\n")
         self.write(
-            "src/hyprial/agents/user.py",
-            "from hyprial.agents.registry import AgentRegistry\n\nx = AgentRegistry\n",
+            "src/mobe/agents/user.py",
+            "from mobe.agents.registry import AgentRegistry\n\nx = AgentRegistry\n",
         )
         self.write(
             "docs/notes/evidence/worm.txt",
@@ -38,12 +38,12 @@ class PipelineTests(RepoFixture):
         (evidence_dir / "references.json").write_text(json.dumps({
             "python_references": [
                 {"kind": "import_module", "path": "contract/e2e/run-host.py", "line": 5,
-                 "value": "hyprial.agents.registry"}
+                 "value": "mobe.agents.registry"}
             ],
             "tracked_text_path_references": [],
         }))
         self.head = self.commit_all()
-        self.registry_sha = sha((self.root / "src/hyprial/agents/registry.py").read_bytes())
+        self.registry_sha = sha((self.root / "src/mobe/agents/registry.py").read_bytes())
 
     def apply(self, manifest_path, extra=None):
         # plan first to obtain the token
@@ -124,11 +124,11 @@ class PipelineTests(RepoFixture):
             "status": "approved",
             "expected_matches": 1,
             "reason": "synthetic",
-            "source_path": "src/hyprial/agents/registry.py",
+            "source_path": "src/mobe/agents/registry.py",
             "source_sha256": self.registry_sha,
-            "old_module": "hyprial.agents.registry",
+            "old_module": "mobe.agents.registry",
             "old_symbol": "AgentRegistry",
-            "new_module": "hyprial.identity.registry",
+            "new_module": "mobe.identity.registry",
             "new_symbol": "AgentRegistry",
         }
         rule.update(overrides)
@@ -172,7 +172,7 @@ class PipelineTests(RepoFixture):
         plan = json.loads((out / "plan.json").read_text())
         self.assertTrue(plan["executable"])
         self.assertEqual(plan["stages"][0]["rules"][0]["matches"], 1)
-        self.assertIn("src/hyprial/agents/user.py", plan["changed_paths"])
+        self.assertIn("src/mobe/agents/user.py", plan["changed_paths"])
         after = {
             p.relative_to(self.root).as_posix(): p.read_bytes()
             for p in self.root.rglob("*")
@@ -188,10 +188,10 @@ class PipelineTests(RepoFixture):
             "status": "approved",
             "expected_matches": 1,
             "reason": "synthetic",
-            "source_path": "src/hyprial/agents/registry.py",
+            "source_path": "src/mobe/agents/registry.py",
             "source_sha256": self.registry_sha,
             "symbols": ["AgentRegistry"],
-            "target_path": "src/hyprial/kernel/contracts.py",
+            "target_path": "src/mobe/kernel/contracts.py",
             "dependencies": [],
         }
         rewrite = self.import_symbol_manifest()["rules"][0]
@@ -285,7 +285,7 @@ class PipelineTests(RepoFixture):
                     "kind": "import_module",
                     "path": "contract/other.py",
                     "line": 10,
-                    "value": "hyprial.agents.registry",
+                    "value": "mobe.agents.registry",
                 }
             ],
             "tracked_text_path_references": [],
@@ -320,7 +320,7 @@ class PipelineTests(RepoFixture):
         )
         plan = json.loads((out / "plan.json").read_text())
         self.assertTrue(
-            any(r["value"] == "hyprial.agents.registry" for r in plan["uncovered_references"]),
+            any(r["value"] == "mobe.agents.registry" for r in plan["uncovered_references"]),
             plan["uncovered_references"],
         )
 
@@ -332,8 +332,8 @@ class PipelineTests(RepoFixture):
         summary = json.loads(proc.stdout.strip().splitlines()[-1])
         self.assertEqual(summary["applied"], 1)
         self.assertEqual(
-            (self.root / "src/hyprial/agents/user.py").read_text(),
-            "from hyprial.identity.registry import AgentRegistry\n\nx = AgentRegistry\n",
+            (self.root / "src/mobe/agents/user.py").read_text(),
+            "from mobe.identity.registry import AgentRegistry\n\nx = AgentRegistry\n",
         )
         proc2, _ = self.apply(mp)
         self.assertEqual(proc2.returncode, 0, proc2.stderr)
@@ -448,7 +448,7 @@ class PipelineTests(RepoFixture):
     def test_apply_refuses_dirty_manifest_inputs(self):
         mp = self.write_manifest(self.import_symbol_manifest())
         # modify a manifest-touched file (source_path) without committing
-        path = self.root / "src/hyprial/agents/registry.py"
+        path = self.root / "src/mobe/agents/registry.py"
         path.write_text(path.read_text() + "# local edit\n")
         out = self.outside / "plan-dirty"
         subprocess.run(
@@ -540,8 +540,8 @@ class PipelineTests(RepoFixture):
         self.assertEqual(proc.returncode, runner.EXIT_RULES)
         # nothing was written
         self.assertEqual(
-            (self.root / "src/hyprial/agents/user.py").read_text().splitlines()[0],
-            "from hyprial.agents.registry import AgentRegistry",
+            (self.root / "src/mobe/agents/user.py").read_text().splitlines()[0],
+            "from mobe.agents.registry import AgentRegistry",
         )
         failure = None
         for state_dir in (self.root / ".refactor-state").glob("m-*"):
@@ -552,8 +552,8 @@ class PipelineTests(RepoFixture):
         self.assertEqual(failure["status"], "failed")
 
     def test_source_vanished_is_not_already_done(self):
-        (self.root / "src/hyprial/agents/user.py").write_text("x = 1\n")
-        self.git_add("src/hyprial/agents/user.py")
+        (self.root / "src/mobe/agents/user.py").write_text("x = 1\n")
+        self.git_add("src/mobe/agents/user.py")
         new_head = subprocess.run(
             ["git", "rev-parse", "HEAD"],
             cwd=self.root,
@@ -619,7 +619,7 @@ class PipelineTests(RepoFixture):
         proc, plan = self.apply(mp)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         # external edit AFTER completion: no longer satisfies the manifest
-        user = self.root / "src/hyprial/agents/user.py"
+        user = self.root / "src/mobe/agents/user.py"
         user.write_text("# externally reverted\n")  # left uncommitted on purpose
         proc2 = self.apply_raw(mp, plan["apply_token"])
         # the external edit is caught as a completed-record mismatch

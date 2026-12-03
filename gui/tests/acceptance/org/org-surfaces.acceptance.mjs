@@ -1,6 +1,6 @@
 /**
  * Decision record (2026-11-09/S3/S4 browser acceptance, 2026-11-09..2026-11-22)
- * - Under `HYPRIAL_NETWORK_ISOLATED=1` (`4cd766296`), `org.create` is local-only
+ * - Under `MOBE_NETWORK_ISOLATED=1` (`4cd766296`), `org.create` is local-only
  *   (`tailnetInitialized: false`, `published: null`, `devicePublished: null`),
  *   `org.invite` and `org.remove` preview fail typed with `组织网络尚未就绪`,
  *   and `InvitesSection` omits `[data-org-tab="received"]` when `claimInvite`
@@ -414,10 +414,10 @@ async function runOrgSurfacesBrowser(handoffPath, launchUrl, origin, orgName, sp
 
 test('actual CLI real-daemon org surfaces: invite, join, machines and settings are wired', { timeout: 420_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('org-surfaces', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('org-surfaces', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-org-surfaces-', async (root) => {
+  await withRoot('mobe-gui-org-surfaces-', async (root) => {
     let daemon = null;
     let gui = null;
     try {

@@ -10,7 +10,7 @@ that same PR and explain the change in its body.  Removing or renaming any
 command introduced after CLI refresh #1830 requires an explicit reason.
 
 The application import happens only after this process is pointed at fresh,
-private HOME/XDG/Hyprial directories.  Extraction walks Typer/Click metadata;
+private HOME/XDG/mobe directories.  Extraction walks Typer/Click metadata;
 it does not invoke a command, start a daemon, or connect to one.
 """
 
@@ -29,13 +29,13 @@ def _private_environment(root: Path) -> None:
     directories = {
         "HOME": root / "home",
         "XDG_CONFIG_HOME": root / "xdg",
-        "HYPRIAL_HOME": root / "hyprial",
+        "MOBE_HOME": root / "mobe",
         "HARNESS_STATE_DIR": root / "state",
     }
     for name, path in directories.items():
         path.mkdir(mode=0o700)
         os.environ[name] = str(path)
-    os.environ["HYPRIAL_NETWORK_ISOLATED"] = "1"
+    os.environ["MOBE_NETWORK_ISOLATED"] = "1"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -48,13 +48,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    with tempfile.TemporaryDirectory(prefix="hyprial-cli-surface-") as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-cli-surface-") as raw:
         _private_environment(Path(raw))
 
         # Import only after isolation. This is the same app object composed by
-        # hyprial.shell.main and therefore by the installed console entry point.
-        from hyprial.shell.impl.cli.runtime import entry as cli
-        from hyprial.shell.impl.cli.surface import extract_cli_surface, render_cli_surface
+        # mobe.shell.main and therefore by the installed console entry point.
+        from mobe.shell.impl.cli.runtime import entry as cli
+        from mobe.shell.impl.cli.surface import extract_cli_surface, render_cli_surface
 
         document = extract_cli_surface(cli.app)
         rendered = render_cli_surface(document)

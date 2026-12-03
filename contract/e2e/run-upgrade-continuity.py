@@ -5,7 +5,7 @@ Distinct from E2E-005 (install/upgrade/uninstall + version resolution, which
 never boots a daemon) and from E2E-002/003 (same-version restart survival):
 this scenario boots a live daemon on an *old* version with connectors, a
 registered interactive session, and in-flight durable messages, upgrades the
-package and lets ``hyprial upgrade`` gracefully restart the running daemon, then
+package and lets ``mobe upgrade`` gracefully restart the running daemon, then
 asserts the deployment came back automatically on a *different* version with
 
   * connectors recovered online (fresh worker PIDs),
@@ -16,10 +16,10 @@ asserts the deployment came back automatically on a *different* version with
 The version boundary is genuine: the OLD version is the whole ``v0.5.1``
 tree (the oldest supported channel with upgrade-safe logging), the NEW one the candidate; it reuses
 E2E-005's isolated uv-tool install against a disposable bare Git remote (no
-ambient uv/HOME state; real Forgejo read once for the old tag, never written). py's ``hyprial upgrade`` swaps the on-disk package
+ambient uv/HOME state; real Forgejo read once for the old tag, never written). py's ``mobe upgrade`` swaps the on-disk package
 (``uv tool install --force`` at the highest version tag), gracefully stops a
 running daemon, and launches the upgraded generation through the same detached
-``daemon run`` path as ``hyprial init``. Every check is PASS/FAIL and the runner
+``daemon run`` path as ``mobe init``. Every check is PASS/FAIL and the runner
 exits 0 only when nothing failed.
 """
 
@@ -57,11 +57,11 @@ from _daemon_runner import (
     write_project_version as write_project_version,
 )
 
-from hyprial.kernel import CHANNEL_PROTOCOL_VERSION as CHANNEL_PROTOCOL_VERSION
+from mobe.kernel import CHANNEL_PROTOCOL_VERSION as CHANNEL_PROTOCOL_VERSION
 
 ROOT = Path(__file__).resolve().parents[2]
 GIT_SOURCE = "ssh://git@git.internal.hyprial.com/HyprialOS/harness-bridge.git"
-OFFICIAL_GIT_SOURCE = "https://github.com/Hyprial/hyprial.git"
+OFFICIAL_GIT_SOURCE = "https://github.com/Hyprial/mobe.git"
 NODE_ID = "e2e-upgrade-continuity"
 DRIVER = "upgrade-driver"
 SESSION_ACTOR = "upgrade-cont-session"
@@ -73,7 +73,7 @@ UPGRADED_VERSION = "0.4.0"
 #: v0.5.1 is the oldest supported channel containing acc00a82d. A candidate
 #: cannot retrofit that logging fix into an already-running older channel.
 #: The pre-v0.5.1 limitation remains executable in the separately named runner.
-UPGRADE_FROM_ENV = "HYPRIAL_E2E_UPGRADE_FROM"
+UPGRADE_FROM_ENV = "MOBE_E2E_UPGRADE_FROM"
 UPGRADE_FROM_DEFAULT = "v0.5.1"
 
 
@@ -109,7 +109,7 @@ class Report:
         )
         print(
             "RESULT "
-            f"{overall} E2E-010 upgrade-continuity-{os.environ.get('HYPRIAL_E2E_UPGRADE_CASE', 'same-interpreter')} "
+            f"{overall} E2E-010 upgrade-continuity-{os.environ.get('MOBE_E2E_UPGRADE_CASE', 'same-interpreter')} "
             f"pass={counts['PASS']} fail={counts['FAIL']} "
             f"blocked={counts['BLOCKED']}",
             flush=True,
@@ -124,7 +124,7 @@ def _safe_tool_error_kind(error: BaseException) -> str:
 
 # --------------------------------------------------------------------------- #
 # Fake Lark worker: the isolation seam.  It signals readiness on the inherited
-# HYPRIAL_LARK_READY_FD exactly as the real worker does, then idles until SIGTERM.
+# MOBE_LARK_READY_FD exactly as the real worker does, then idles until SIGTERM.
 # No production credential or Lark network is touched.
 # --------------------------------------------------------------------------- #
 def fake_worker(name: str) -> int:
@@ -180,7 +180,7 @@ def channel_spawn(executable: str, inner_args: list[str]) -> tuple[str, list[str
 
 
 def read_target_process_identity(executable: Path, pid: int) -> str:
-    """Read the owner birth marker with the SAME hyprial build the child runs.
+    """Read the owner birth marker with the SAME mobe build the child runs.
 
     The marker is re-read and compared by the spawned channel child, so it
     must come from the child's own package: this probe runs the workspace
@@ -205,14 +205,14 @@ def run(*command: str | Path, env: dict[str, str], cwd: Path | None = None) -> s
     return _installation_impl.run({'subprocess': subprocess}, *command, env=env, cwd=cwd)
 
 
-def hyprial(
+def mobe(
     executable: Path, args: list[str], env: dict[str, str],
     *, exits: tuple[int, ...] = (0,),
 ) -> dict[str, object]:
-    # 300s, not 60: `hyprial upgrade` reinstalls through uv, and on a cold CI
+    # 300s, not 60: `mobe upgrade` reinstalls through uv, and on a cold CI
     # cache (run 488) the same step that takes seconds locally blew past 60s.
     # The bound still catches a hang; it just stops punishing cold caches.
-    return _installation_impl.hyprial({'json': json, 'subprocess': subprocess}, executable, args, env, exits=exits)
+    return _installation_impl.mobe({'json': json, 'subprocess': subprocess}, executable, args, env, exits=exits)
 
 
 def upgrade_command(executable: Path, env: dict[str, str]) -> list[str]:
@@ -277,13 +277,13 @@ _READ_DESIRED_STATE = """
 import json, sys
 from pathlib import Path
 try:
-    from hyprial.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
-    from hyprial.daemon.impl.state_db import StateDatabase
+    from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
+    from mobe.daemon.impl.state_db import StateDatabase
 except ModuleNotFoundError as error:
-    if error.name != "hyprial.daemon.impl":
+    if error.name != "mobe.daemon.impl":
         raise
-    from hyprial.daemon.desired_state_sqlite import DesiredStateSqliteShadow
-    from hyprial.daemon.state_db import StateDatabase
+    from mobe.daemon.desired_state_sqlite import DesiredStateSqliteShadow
+    from mobe.daemon.state_db import StateDatabase
 document = DesiredStateSqliteShadow(
     StateDatabase(Path(sys.argv[1]) / "lifecycle-operations.sqlite3")
 ).read_document()
@@ -353,7 +353,7 @@ def adapters_online(status: dict[str, object]) -> dict[str, object]:
 
 
 def wait_for_adapters(executable: Path, env: dict[str, str], timeout: float = 20.0):
-    return _inbox_impl.wait_for_adapters({'ADAPTER_NAMES': ADAPTER_NAMES, 'adapters_online': adapters_online, 'hyprial': hyprial, 'ps': daemon_ps, 'time': time}, executable, env, timeout)
+    return _inbox_impl.wait_for_adapters({'ADAPTER_NAMES': ADAPTER_NAMES, 'adapters_online': adapters_online, 'mobe': mobe, 'ps': daemon_ps, 'time': time}, executable, env, timeout)
 
 
 def pending_ids(status: dict[str, object]) -> list[str]:
@@ -432,7 +432,7 @@ def wait_for_channel_current(
     timeout: float = 45.0,
     actor_identity=None,
 ) -> dict[str, object]:
-    return _channel_probe_impl.wait_for_channel_current({'_channel_diagnostic': _channel_diagnostic, 'hyprial': hyprial, 'ps': daemon_ps, 'time': time, 'actor_identity': actor_identity}, executable, env, actor=actor, session_ref=session_ref, build_version=build_version, process=process, error_log=error_log, daemon_epoch=daemon_epoch, stage=stage, protocol_version=protocol_version, generation=generation, require_operational_liveness=require_operational_liveness, timeout=timeout)
+    return _channel_probe_impl.wait_for_channel_current({'_channel_diagnostic': _channel_diagnostic, 'mobe': mobe, 'ps': daemon_ps, 'time': time, 'actor_identity': actor_identity}, executable, env, actor=actor, session_ref=session_ref, build_version=build_version, process=process, error_log=error_log, daemon_epoch=daemon_epoch, stage=stage, protocol_version=protocol_version, generation=generation, require_operational_liveness=require_operational_liveness, timeout=timeout)
 
 
 def _channel_diagnostic(path: Path | None) -> str:
@@ -454,7 +454,7 @@ def wait_for_new_tool_call(
 
 
 def write_fake_claude_launcher(path: Path, *, facts: Path, phase: Path) -> None:
-    # The fake is spawned by the DAEMON, not by the `hyprial agent start` CLI that
+    # The fake is spawned by the DAEMON, not by the `mobe agent start` CLI that
     # carried these variables, and the daemon forwards only part of its
     # caller's environment -- so the paths travel inside the launcher, like
     # the interpreter and script path already do.
@@ -500,7 +500,7 @@ def main() -> int:
         'fake_worker': fake_worker,
         'free_tcp_endpoint': free_tcp_endpoint,
         'git_config': git_config,
-        'hyprial': hyprial,
+        'mobe': mobe,
         'init_daemon_identity': init_daemon_identity,
         'init_command': init_command,
         'ipc': ipc,

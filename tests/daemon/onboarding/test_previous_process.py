@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.onboarding import processes
+from mobe.daemon.impl.onboarding import processes
 from tests.support.windows_suite.host import pid_alive
 
 

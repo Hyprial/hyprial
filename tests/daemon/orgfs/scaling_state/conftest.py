@@ -31,7 +31,7 @@ from typing import Callable, Iterable
 import pytest
 
 from .fsprobe import FsProbe, fsync_disabled
-from hyprial.daemon.impl.orgfs.state import Batch
+from mobe.daemon.impl.orgfs.state import Batch
 
 from .reference_store import BATCH_MAGIC, ReferenceStateStore
 from .synthetic import content_updates, synthetic_meta_doc, synthetic_tree_doc
@@ -46,7 +46,7 @@ def _reference(space_dir: Path) -> ReferenceStateStore:
 
 
 def _state(space_dir: Path):
-    from hyprial.daemon.impl.orgfs.state import FileStateStore
+    from mobe.daemon.impl.orgfs.state import FileStateStore
 
     return FileStateStore.open(space_dir, create=True)
 

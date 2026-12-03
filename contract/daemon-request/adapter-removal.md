@@ -45,7 +45,7 @@ An uncertain result disables that confirmation; close, refresh and inspect befor
 requesting a new preview. Restart invalidates old preview tokens, not journal
 recovery responsibility.
 
-`hyprial adapter remove` keeps its existing flags, uses preview followed by
+`mobe adapter remove` keeps its existing flags, uses preview followed by
 confirmation while connected, and returns the safe removal result plus
 `daemonReload`. Its connected JSON result has `name`, `provider`, `removed: true`,
 `unboundAgent` and `credentialRemoved`, rather than the offline file-level

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hyprial.invalid/schemas/refactor-manifest-v1.json",
-  "title": "Hyprial deep-module refactor manifest",
+  "$id": "https://mobe.invalid/schemas/refactor-manifest-v1.json",
+  "title": "mobe deep-module refactor manifest",
   "description": "Staged S1-S6 refactor rules. Approval status lives per rule; apply refuses anything that is not 'approved'.",
   "type": "object",
   "required": [

@@ -10,7 +10,7 @@ from typing import Any
 
 import httpx
 
-from hyprial.shell.impl.gui.host.session import SESSION_COOKIE, SessionStore, random_token
+from mobe.shell.impl.gui.host.session import SESSION_COOKIE, SessionStore, random_token
 from tests.shell.gui.host.support import (
     GRANT,
     FakeClock,
@@ -137,8 +137,8 @@ def test_refresh_checks_the_control_cookie_before_it_probes_the_upstream() -> No
         outcomes = []
         for headers in (
             {},
-            {"cookie": "hyprial_gui_control=" + "x" * 43, "x-hyprial-view": str(opened.session["view"])},
-            {"cookie": opened.cookies, "x-hyprial-view": "wrong"},
+            {"cookie": "mobe_gui_control=" + "x" * 43, "x-mobe-view": str(opened.session["view"])},
+            {"cookie": opened.cookies, "x-mobe-view": "wrong"},
         ):
             reply = await gateway.call("/daemon/session", method="POST", body={}, headers=headers)
             outcomes.append((reply.status, reply.json["code"]))

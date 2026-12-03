@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import time
 
-from hyprial.kernel import ActorCell, AdmissionResult
-from hyprial.kernel.impl.actor_runtime.effects import EffectCompleted
-from hyprial.daemon.impl.ipc.ipc_request_owner import IpcRequestOwner
+from mobe.kernel import ActorCell, AdmissionResult
+from mobe.kernel.impl.actor_runtime.effects import EffectCompleted
+from mobe.daemon.impl.ipc.ipc_request_owner import IpcRequestOwner
 
 
 def test_request_remains_in_custody_after_lost_accepted_completion(actor_host, monkeypatch) -> None:

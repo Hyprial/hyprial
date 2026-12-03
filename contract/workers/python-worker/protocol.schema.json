@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hyprial.com/hyprial/python-worker/v1/protocol.schema.json",
-  "title": "hyprial python worker protocol v1",
+  "$id": "https://hyprial.com/mobe/python-worker/v1/protocol.schema.json",
+  "title": "mobe python worker protocol v1",
   "oneOf": [
     {
       "type": "object",

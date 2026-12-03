@@ -1,7 +1,7 @@
 """orgfs.import / orgfs.export go through path_authz for every caller kind (#1169).
 
 The gap this closes: over MCP or the socket, orgfs.import could copy any file
-the daemon can read (``~/.hyprial/secrets`` included) into a space that syncs
+the daemon can read (``~/.mobe/secrets`` included) into a space that syncs
 to other members, and orgfs.export could write any path the daemon can.
 """
 
@@ -12,8 +12,8 @@ from tests.support.runtime._owned_applications import owned_applications as owne
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.application.messaging import orgfs_bridge
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.application.messaging import orgfs_bridge
 from tests.daemon.path_authz.test_send_gate import ACTOR_NAME, _OPERATOR, _SESSION
 
 
@@ -51,16 +51,16 @@ def test_session_imports_from_its_workspace_and_cwd(gated) -> None:
     assert fs.read_bytes(space, "b.bin") == b"cwd bytes"
 
 
-def test_session_cannot_import_hyprial_secrets_or_outside_files(gated) -> None:
+def test_session_cannot_import_mobe_secrets_or_outside_files(gated) -> None:
     space = _space(gated)
-    secret = gated["home"] / "secrets" / "lark-alicesmith-hyprial-e2e.json"
+    secret = gated["home"] / "secrets" / "lark-alicesmith-mobe-e2e.json"
     (gated["outside"] / "private.txt").write_text("not yours")
     link = gated["repo"] / "creds.json"
     link.symlink_to(secret)
 
     for source, reason in (
-        (secret, "hyprial-home"),
-        (link, "hyprial-home"),
+        (secret, "mobe-home"),
+        (link, "mobe-home"),
         (gated["outside"] / "private.txt", "outside-allowed-roots"),
     ):
         error = _refused(gated, "orgfs.import", _SESSION, spaceId=space,
@@ -94,7 +94,7 @@ def test_session_exports_only_into_its_roots(gated) -> None:
     assert (gated["workspace"] / "n.md").read_text() == "hello"
 
     for destination, reason in (
-        (gated["home"] / "secrets" / "planted.json", "hyprial-home"),
+        (gated["home"] / "secrets" / "planted.json", "mobe-home"),
         (gated["home"] / "agents" / "other" / "workspace" / "x.md", "other-agent-home"),
         (gated["outside"] / "n.md", "outside-allowed-roots"),
     ):
@@ -110,7 +110,7 @@ def test_session_exports_only_into_its_roots(gated) -> None:
           destination=str(gated["workspace"] / "n.md"), overwrite=True)
 
 
-def test_operator_exports_anywhere_but_the_hyprial_home(gated) -> None:
+def test_operator_exports_anywhere_but_the_mobe_home(gated) -> None:
     space = _space(gated)
     _call(gated, "orgfs.write", _OPERATOR, spaceId=space, node="n.md", text="hello")
 
@@ -118,11 +118,11 @@ def test_operator_exports_anywhere_but_the_hyprial_home(gated) -> None:
           destination=str(gated["outside"] / "n.md"))
     assert (gated["outside"] / "n.md").read_text() == "hello"
 
-    secret = gated["home"] / "secrets" / "lark-alicesmith-hyprial-e2e.json"
+    secret = gated["home"] / "secrets" / "lark-alicesmith-mobe-e2e.json"
     secret_bytes = secret.read_bytes()
     error = _refused(gated, "orgfs.export", _OPERATOR, spaceId=space, node="n.md",
                      destination=str(secret))
-    assert error.data["reason"] == "hyprial-home"
+    assert error.data["reason"] == "mobe-home"
     rendered = f"{error} {error.data}"
     assert str(secret) not in rendered
     assert secret_bytes.decode() not in rendered
@@ -152,7 +152,7 @@ def test_export_judges_a_refused_destination_before_reading_node_content(
         destination=str(destination),
     )
 
-    assert error.data == {"reason": "hyprial-home"}
+    assert error.data == {"reason": "mobe-home"}
     assert not destination.exists()
 
 
@@ -191,7 +191,7 @@ def test_session_import_refuses_a_hardlinked_source(gated) -> None:
     """#1205: orgfs.import shares the read-side multiply-linked refusal."""
 
     space = _space(gated)
-    secret = gated["home"] / "secrets" / "lark-alicesmith-hyprial-e2e.json"
+    secret = gated["home"] / "secrets" / "lark-alicesmith-mobe-e2e.json"
     link = gated["repo"] / "innocent.bin"
     os.link(secret, link)
 

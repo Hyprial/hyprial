@@ -9,13 +9,13 @@ from tests.support.runtime.waiting_support import Budget, wait_until
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime.contracts import AdmissionResult
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.inbox.actor.coordinator import DeliveryCustodyCoordinator
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.contracts.ports import ReceiveMessageCommand, SubmissionCompleted
-from hyprial.daemon.impl.inbox.links.io import (
+from mobe.kernel.impl.actor_runtime.contracts import AdmissionResult
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.inbox.actor.coordinator import DeliveryCustodyCoordinator
+from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox.contracts.ports import ReceiveMessageCommand, SubmissionCompleted
+from mobe.daemon.impl.inbox.links.io import (
     CorrelatedInboxEventRouter,
     InboxDeliveryIoAdapter as WorkflowInboxIoAdapter,
     InboxIoDeferred as WorkflowIoDeferred,
@@ -222,7 +222,7 @@ def test_process_rebuild_reverse_mutation_without_d22_receipt_replays_transport(
 
     # Reverse mutation: deleting the receipt read recreates the original
     # process-rebuild bug and proves this test is sensitive to the D22 seam.
-    from hyprial.daemon.impl.inbox.actor.custody import DeliveryCustody
+    from mobe.daemon.impl.inbox.actor.custody import DeliveryCustody
 
     monkeypatch.setattr(
         DeliveryCustody,
@@ -258,7 +258,7 @@ def test_acknowledgement_uses_correlated_typed_inbox_command(tmp_path: Path) -> 
     wait_until(
         lambda: bool(coordinator.read_pending(SENDER)),
         budget=Budget.from_product(
-            "hyprial.daemon.impl.inbox.authority.facade.DELIVERY_CUSTODY_CALL_TIMEOUT_SECONDS"
+            "mobe.daemon.impl.inbox.authority.facade.DELIVERY_CUSTODY_CALL_TIMEOUT_SECONDS"
         ),
         proves=(
             "an accepted ReceiveMessageCommand lands in the "

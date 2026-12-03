@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     DIFFERENT_ACCOUNT_REASON,
     HOME_ACCOUNT_MIGRATION_GUIDE,
     LEGACY_BUSINESS_DATABASES,
@@ -54,7 +54,7 @@ def test_different_uid_with_any_legacy_item_refuses_zero_writes(
 ) -> None:
     """Every counted legacy storage triggers ``HOME_ACCOUNT_CONFLICT`` before permit burn."""
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path)
     populate_legacy_item(home, relpath)
     config = FakeOidcConfig(pending_polls=0, sub=OTHER_UID, preferred_username="bob")
@@ -101,7 +101,7 @@ def test_different_issuer_same_sub_with_legacy_data_conflicts(
 ) -> None:
     """Account equality requires matching both normalized issuer and ``userId``."""
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path)
     write_settings_json(
         home,
@@ -140,7 +140,7 @@ def test_different_uid_without_any_legacy_data_rewrites_home_account(
 ) -> None:
     """A pre-serving bound home with zero legacy files admits the new account cleanly."""
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path)
     write_settings_json(
         home,
@@ -179,7 +179,7 @@ def test_logged_in_different_uid_without_legacy_data_still_refuses_owner_mismatc
     while ``settings.owner`` is present the owner gate wins and nothing is written.
     """
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path)
     first, _ = run_oidc_login(
         home,

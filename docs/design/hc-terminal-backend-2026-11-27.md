@@ -41,8 +41,8 @@
 | 成员（member） | cell 文档里的一个 harness 成员。身份是 `(agent_id, member)`。旧文档里「某 agent 的交互会话」一律读作「交互式 harness 成员」。 |
 | 模式 | 成员是交互（interactive）还是无头（headless）。本机期望状态里启动行的一个字段，不进 OrgFS（裁决 R14）。 |
 | 成员终端 | hc 里承载一个交互成员的那个终端。一个终端只承载一个成员。Codex 例外地多占一个无人 attach 的终端跑 app-server（裁决 R9）。 |
-| 私有 core | hyprial 自己的 hc core：独立的 `HC_SESSION`、socket 和状态目录，只从 hyprial 固定的那份 hc 副本启动，与用户日常用的 core 互不可见（裁决 R2、R8）。 |
-| 固定副本 | hyprial 按仓库里的锁文件下载、校验后放在 `<home>/state/` 下的 hc 可执行文件（macOS 是整个签名 `.app`）。 |
+| 私有 core | mobe 自己的 hc core：独立的 `HC_SESSION`、socket 和状态目录，只从 mobe 固定的那份 hc 副本启动，与用户日常用的 core 互不可见（裁决 R2、R8）。 |
+| 固定副本 | mobe 按仓库里的锁文件下载、校验后放在 `<home>/state/` 下的 hc 可执行文件（macOS 是整个签名 `.app`）。 |
 | holder | hc 里实际持有终端程序的进程。core 重启时 holder 和程序不动，新 core 接管它们。holder 一直跑它启动时的那个版本。 |
 | carrier | harness 一侧替它与 daemon 通信的部件：Claude 的 stdio MCP 通道子进程、Pi 的 attach 扩展、Codex 的 app-server 加 carrier 线程。它负责拉收件箱、上报 turn 边界。 |
 | connector | 词汇表已有：把一个 harness 会话接到 daemon 的进程管理加注入层。本文每个 `(harness, 模式)` 一个。 |
@@ -56,8 +56,8 @@
 
 | 裁决 | 内容 | 日期 | 理由 |
 | --- | --- | --- | --- |
-| R1 | hc 完全取代 tmux 承载交互终端，不保留双后端；不用 hc 的委派能力。 | 2026-11-26 | 产品代码里 tmux 已删，只剩存储和线上的残留字段；两套后端等于两套恢复规则；hyprial 已有自己的派活能力。 |
-| R2 | 终端放在 hyprial 自己的私有 core，不进用户日常的 core。 | 2026-11-26 | 实验证明私有 core 与用户 core 的进程、socket、状态、可见性完全隔离。 |
+| R1 | hc 完全取代 tmux 承载交互终端，不保留双后端；不用 hc 的委派能力。 | 2026-11-26 | 产品代码里 tmux 已删，只剩存储和线上的残留字段；两套后端等于两套恢复规则；mobe 已有自己的派活能力。 |
+| R2 | 终端放在 mobe 自己的私有 core，不进用户日常的 core。 | 2026-11-26 | 实验证明私有 core 与用户 core 的进程、socket、状态、可见性完全隔离。 |
 | R3 | 所有交互启动都由 hc 承载；删除 CLI 前台 `subprocess.Popen` 路径；迁移 `contract/e2e/` 下 4 个 tmux 驱动；删除 `tmuxSession` 残留。GUI 终端视图另立线。 | 2026-11-26 | 只留一条启动路径，旧字段今天已无读者也无写者。 |
 | R4 | daemon 创建终端并拥有私有 core；CLI 只请求和 attach。 | 2026-11-26 | 仓库的既定规则：业务逻辑只在 daemon。 |
 | R5 | 无头在同一条线收敛：一个 daemon 启动请求覆盖两种模式；CLI 里的预检、创建、启动、回滚编排搬进 daemon。每个方法的迁移要负责人逐项同意。 | 2026-11-26 | 两种模式的调用路径统一后代码更整洁；启动路径只改一次；业务逻辑只在 daemon。 |
@@ -68,8 +68,8 @@
 
 | 裁决 | 内容 | 日期 | 理由 |
 | --- | --- | --- | --- |
-| R8 | hyprial 自己获取 hc 副本，用仓库里的锁文件固定版本（每个平台：url、sha256、size）。私有 core 只从这份副本运行，绝不复用用户安装的 hc。 | 2026-11-26 | 用户执行 `hc update` 会换掉他那份的版本；固定副本让行为可复现。 |
-| R19 | daemon 在第一次交互使用时把固定副本下载到 `<home>/state/` 下按版本分的目录，对照锁文件校验 sha256 和 size。wheel、源码、app 三种安装共用这一个机制。需要新写下载器（重试、代理、`User-Agent`）。 | 2026-11-27 | wheel 的门禁不允许 `hyprial/_bin/` 下多出文件；运行时下载对三种安装一视同仁。 |
+| R8 | mobe 自己获取 hc 副本，用仓库里的锁文件固定版本（每个平台：url、sha256、size）。私有 core 只从这份副本运行，绝不复用用户安装的 hc。 | 2026-11-26 | 用户执行 `hc update` 会换掉他那份的版本；固定副本让行为可复现。 |
+| R19 | daemon 在第一次交互使用时把固定副本下载到 `<home>/state/` 下按版本分的目录，对照锁文件校验 sha256 和 size。wheel、源码、app 三种安装共用这一个机制。需要新写下载器（重试、代理、`User-Agent`）。 | 2026-11-27 | wheel 的门禁不允许 `mobe/_bin/` 下多出文件；运行时下载对三种安装一视同仁。 |
 | R12 | daemon 经内核的本机 IPC 入口（W020）在 hc socket 上讲 JSON-RPC。固定副本的二进制只为三件事被执行：启动 core、给人用的 `attach`、把运行中的 core 挪到固定版本。 | 2026-11-26（换版本一项 2026-11-27 补） | 任何 hc 子命令都会顺手启动 core，执行越少越好；裸 RPC 重启选不了新 core 的版本。 |
 | R9 | daemon 有序停止（stop、升级重启）时终端和私有 core 继续运行，下一个 daemon 接管；最后一个终端移除后由 daemon 停掉 core。后果：Codex 的 app-server 也作为第二个无人 attach 的终端住进 hc；每个交互 harness 都要有重连路径，Codex 的 carrier 线程要从 CLI 进程搬进 daemon。 | 2026-11-26 | 升级不该打断用户正在用的 TUI。 |
 | R22 | 固定版本与运行中的私有 core 版本不同时：daemon 启动时下载固定副本并执行它的 `server restart`（程序不停，已 attach 的查看端掉线一次）。下载不到时，协议代数一致就继续用旧 core，并在状态里显示。旧版本目录在没有该版本的 holder 之后删除。 | 2026-11-27 | 实验：新旧版本互相驱动都可行；重启后谁来启动下一个 core，版本就跟谁。 |
@@ -89,7 +89,7 @@
 
 | 裁决 | 内容 | 日期 | 理由 |
 | --- | --- | --- | --- |
-| R13 | 命令 `hyprial agent tui attach <agent> [--member <m>]`。在真实终端里对交互成员执行 `agent start` 会立即 attach。对已在运行的成员执行 `start` 报错并指向 tui 命令。脱离用 hc 的 `ctrl+\`，不另设 detach 命令。daemon 更换成员的终端时，attach 命令跟到新终端。attach 只能在成员所在的机器上做。 | 2026-11-26（「跟随」一条 2026-11-27） | 入口只有一个；hc 已有脱离键。 |
+| R13 | 命令 `mobe agent tui attach <agent> [--member <m>]`。在真实终端里对交互成员执行 `agent start` 会立即 attach。对已在运行的成员执行 `start` 报错并指向 tui 命令。脱离用 hc 的 `ctrl+\`，不另设 detach 命令。daemon 更换成员的终端时，attach 命令跟到新终端。attach 只能在成员所在的机器上做。 | 2026-11-26（「跟随」一条 2026-11-27） | 入口只有一个；hc 已有脱离键。 |
 
 ### 2.5 密钥、策略与阻塞
 
@@ -123,7 +123,7 @@
 既定分层（`docs/design/cli-daemon-request-convergence-2026-11-14/architecture.md` §3）：CLI 只做参数、TTY、显式 IPC 调用和渲染；业务逻辑在 daemon；kernel 只留 IPC 传输、协议词汇和纯数据类型。
 
 ```
-CLI     hyprial agent start / agent tui attach
+CLI     mobe agent start / agent tui attach
           │ daemon 请求（本机 IPC）             │ exec 固定副本 attach（仅此一处执行二进制）
           ▼                                    ▼
 daemon  启动编排 ──► 分发表 (harness, 模式) ──► 交互 connector ──┐
@@ -135,12 +135,12 @@ daemon  启动编排 ──► 分发表 (harness, 模式) ──► 交互 conn
 hc      私有 core ── holder ── 成员终端（TUI）、Codex app-server 终端
 ```
 
-【提议 P1】新增一个 daemon 包 `src/hyprial/daemon/impl/terminals/`，放下面前三个组件；connector 放在各 harness 自己的包里。
+【提议 P1】新增一个 daemon 包 `src/mobe/daemon/impl/terminals/`，放下面前三个组件；connector 放在各 harness 自己的包里。
 结构门限是每个模块目录最多 7 个直接文件、每个代码文件最多 1000 行，实现时按此拆子包。
 
 | 组件 | 职责 | 层 | 是否碰启动路径 |
 | --- | --- | --- | --- |
-| hc 客户端 | 在 hc socket 上讲按行分隔的 JSON-RPC 2.0：`hello`、`server.status`、`server.stop`、`terminal.run / list / get / kill / rm / label`、`events.subscribe`。不实现帧模式，不做 `terminal.attach`。 | daemon；传输经 kernel 的 `connect_local_ipc`（`src/hyprial/kernel/impl/manysys/ipc/__init__.py:121`） | 否 |
+| hc 客户端 | 在 hc socket 上讲按行分隔的 JSON-RPC 2.0：`hello`、`server.status`、`server.stop`、`terminal.run / list / get / kill / rm / label`、`events.subscribe`。不实现帧模式，不做 `terminal.attach`。 | daemon；传输经 kernel 的 `connect_local_ipc`（`src/mobe/kernel/impl/manysys/ipc/__init__.py:121`） | 否 |
 | 私有 core 主管 | 拥有私有 core 的全部生命周期：构造不含密钥的环境、启动、探活、接管、版本比对与迁移、最后一个终端移除后停止；维护事件订阅，重启后从快照重建。 | daemon | 否 |
 | 固定副本获取 | 读锁文件、下载、校验 sha256 与 size、解包到按版本分的目录、删除旧版本目录（macOS 同时注销 Launch Services 记录）。 | daemon | 否 |
 | 交互 connector（claude / pi / codex 各一个） | 把启动规格变成 `terminal.run` 的参数和 carrier 的接线；实现接管、停止、终止与丢失处理所需的句柄。 | daemon，`harnesses/<harness>/` | 是 |
@@ -150,19 +150,19 @@ kernel 不新增业务代码。kernel 现有的本机 IPC 入口在 POSIX 上是
 
 ### 3.2 私有 core 主管
 
-- **身份。**【提议 P2】`HC_SESSION` 取 `hyprial-` 加 hyprial home 路径 SHA-256 的前 12 位十六进制，同一台机器上的两个 home 得到两个 core；值永远不是 `default`。socket、状态、配置、数据目录都放在 `<home>/state/hc/` 下（布局见 3.3）。
+- **身份。**【提议 P2】`HC_SESSION` 取 `mobe-` 加 mobe home 路径 SHA-256 的前 12 位十六进制，同一台机器上的两个 home 得到两个 core；值永远不是 `default`。socket、状态、配置、数据目录都放在 `<home>/state/hc/` 下（布局见 3.3）。
 - **环境。** 实验事实：任何 hc 子命令在该 session 没有 core 时都会启动一个（包括 `--version`、`server status`），所以每一次执行二进制都必须带齐私有变量。终端继承 core 的启动环境，且没有按终端取消某个变量的办法。
-  因此 core 只从一份白名单环境启动：私有变量（`HC_SESSION`、`HC_SOCKET`、指向 `<home>/state/hc/` 的 `XDG_STATE_HOME` / `XDG_CONFIG_HOME` / `XDG_DATA_HOME`）、`HOME`、`PATH`、语言区域变量，以及 Linux 上真实的 `XDG_RUNTIME_DIR`。其余一律不传，尤其是任何模型密钥和 hyprial 自己的凭据变量（裁决 R10）。
+  因此 core 只从一份白名单环境启动：私有变量（`HC_SESSION`、`HC_SOCKET`、指向 `<home>/state/hc/` 的 `XDG_STATE_HOME` / `XDG_CONFIG_HOME` / `XDG_DATA_HOME`）、`HOME`、`PATH`、语言区域变量，以及 Linux 上真实的 `XDG_RUNTIME_DIR`。其余一律不传，尤其是任何模型密钥和 mobe 自己的凭据变量（裁决 R10）。
   Linux 上保留真实 `XDG_RUNTIME_DIR` 的原因：换掉它，core 会成为调用者 cgroup 里的直接子进程，daemon 的服务单元一停它就跟着死，裁决 R9 落空。
 - **探活。** 判断 core 是否活着只连 socket，不执行二进制。
 - **路径长度。** AF_UNIX 路径有平台上限，holder 的 socket 与 `HC_SOCKET` 同目录且名字更长。主管在启动前用 `local_ipc_path_limit()`（`kernel/impl/manysys/ipc/__init__.py:128`）核对，超限就以明确原因拒绝交互启动。
-- **配置。** 私有 core 的 `config.toml` 由主管写出，关掉 hc 自己的便签等与 hyprial 无关的功能。
+- **配置。** 私有 core 的 `config.toml` 由主管写出，关掉 hc 自己的便签等与 mobe 无关的功能。
 - **停止。** 最后一个成员终端移除后，主管经 RPC `server.stop` 停 core。daemon 有序停止时不停 core，只断开连接。
 - **事件。** 主管持有一条 `events.subscribe` 连接。hc 每 15 秒发一次心跳，读超时按心跳的倍数设定，属于有界等待。core 重启时这条流只是结束，没有事件也没有错误行，序号从头开始；主管重连、取新快照、以快照为准重建，不依赖序号连续。
 
 ### 3.3 固定副本的获取与锁
 
-- **锁文件。**【提议 P3】放在 `src/hyprial/daemon/impl/terminals/hc-lock.json`，随 wheel 作为包数据分发（运行时要读，不能只留在 `packaging/`）。形状沿用现有的 `packaging/clients/runtime-lock.json`：
+- **锁文件。**【提议 P3】放在 `src/mobe/daemon/impl/terminals/hc-lock.json`，随 wheel 作为包数据分发（运行时要读，不能只留在 `packaging/`）。形状沿用现有的 `packaging/clients/runtime-lock.json`：
 
   ```
   { "version": "X.Y.Z", "generation": 1,
@@ -235,7 +235,7 @@ Codex 今天声明「daemon 重启后不恢复交互 app-server / TUI」（`harn
 
 1. CLI 发 `agent.start`（模式、成员、可选的恢复用会话引用）。CLI 不再做预检、创建、回滚；今天这些在 `shell/impl/cli/commands/agent/runtime/start.py:78-553`（启动路径）。
 2. daemon 拒绝检查，全部带明确原因：
-   - 该成员已在运行：报错并指向 `hyprial agent tui attach`（裁决 R13）。
+   - 该成员已在运行：报错并指向 `mobe agent tui attach`（裁决 R13）。
    - 该成员的旧终端还在收尾：拒绝；旧程序结束之后同样的请求必须被接受（见 5.2 与 10.2 的成对用例）。
    - 交互模式且模型连接是 Key 类：拒绝，说明第一版只支持原生 Auth（裁决 R11）。
    - 路径长度、固定副本不可得且没有可用的旧 core：拒绝。
@@ -269,7 +269,7 @@ Codex 今天声明「daemon 重启后不恢复交互 app-server / TUI」（`harn
    代价：core 换版本时终端没变，CLI 会把那一次掉线当成脱离而退出，与裁决 R22「查看端掉线一次」一致。
 
 脱离只有 `ctrl+\`，不设命令。attach 只在成员所在机器上可用：`agent.tui.attach` 只面向本机操作者。
-已有的 `hyprial agent attach` / `agent detach` 是把身份接入 cell 的另一件事，名字相近，文档和帮助里要写清区别。
+已有的 `mobe agent attach` / `agent detach` 是把身份接入 cell 的另一件事，名字相近，文档和帮助里要写清区别。
 
 ### 4.3 daemon 停止与启动（接管）
 
@@ -285,7 +285,7 @@ Codex 今天声明「daemon 重启后不恢复交互 app-server / TUI」（`harn
    - 找到身份匹配且 live 的终端：接管。程序没有被打断，carrier 会在发现 daemon 换代后重新报到并补报 turn 状态。
    - 找到身份匹配但已 finished 的终端：按 `reason` 归入 4.4（基础设施丢失重拉）或 4.5（TUI 终止保留行并标为 `stopped` / `restart_pending`），等同于 daemon 当时在场。
    - 找不到：按 4.4 重拉。
-4. 【提议 P11】带 hyprial 标签但没有对应启动行的终端：结束并移除。它只会出现在「终端已创建、启动行还没写下」的崩溃窗口里，与「从未成功的启动不留行」是同一条规则。
+4. 【提议 P11】带 mobe 标签但没有对应启动行的终端：结束并移除。它只会出现在「终端已创建、启动行还没写下」的崩溃窗口里，与「从未成功的启动不留行」是同一条规则。
 5. 接管完成后才放开 cell 成员 reconcile（沿用现有的启动闸 `CellReconcileStartBarrier`，`composition/cells/member_rows/rows.py:165`）。
 
 ### 4.4 终端基础设施丢失
@@ -403,14 +403,14 @@ terminal: {
 }
 ```
 
-TUI 终止后（4.5，裁决 R23），已结束的 hc 终端记录已被移除，成员自身状态为 `stopped`，`terminal.state` 为 `"absent"`、`terminal.restartPending` 为 `"terminated"`，表达「启动行与 `session_ref` 已保留、等待用户显式手动恢复」。`ps` 是已发布的输出，删数组、加对象都是契约变化，列在第 7 节。`hyprial doctor` 里读 `interactiveSessions` 的通道检查（`shell/impl/cli/commands/doctor/commands.py:572`）改读这个对象。
+TUI 终止后（4.5，裁决 R23），已结束的 hc 终端记录已被移除，成员自身状态为 `stopped`，`terminal.state` 为 `"absent"`、`terminal.restartPending` 为 `"terminated"`，表达「启动行与 `session_ref` 已保留、等待用户显式手动恢复」。`ps` 是已发布的输出，删数组、加对象都是契约变化，列在第 7 节。`mobe doctor` 里读 `interactiveSessions` 的通道检查（`shell/impl/cli/commands/doctor/commands.py:572`）改读这个对象。
 
 ## 6. 旧交互会话子系统的三向拆分
 
 旧子系统今天的样子：交互会话由 CLI 在前台启动，不受 daemon 监管；harness 一侧的 carrier 再经本机 IPC 回来「登记」，daemon 据此写一行 `InteractiveSession`、绑定 agent、声明路由、让它拉收件箱。每一层都以 actor（agent 的 URI）为键，一个 agent 只能有一个交互会话，没有成员这个维度。
 
 去向三种：**留 cell** 指留在 cell 一侧、键改为成员；**并入** 指改名改键并入 harness 运行时；**删** 指删除。
-表中路径的简写：`registry.py`、`routes.py`、`turns.py` 指 `daemon/impl/application/actors/sessions/` 下的文件；`runtime/` 指 `shell/impl/cli/commands/agent/runtime/`；其余 daemon 路径省略了 `src/hyprial/daemon/impl/` 前缀。
+表中路径的简写：`registry.py`、`routes.py`、`turns.py` 指 `daemon/impl/application/actors/sessions/` 下的文件；`runtime/` 指 `shell/impl/cli/commands/agent/runtime/`；其余 daemon 路径省略了 `src/mobe/daemon/impl/` 前缀。
 
 | 部件 | 今天的位置 | 去向 | 说明 |
 | --- | --- | --- | --- |
@@ -437,7 +437,7 @@ TUI 终止后（4.5，裁决 R23），已结束的 hc 终端记录已被移除�
 | `interactive_sessions` 表与 `InteractiveSession` | `desired_state/sqlite.py:82`，`desired_state/documents.py:45`，`desired_state/sessions.py` | 删 | 不迁移数据：旧行对应的前台进程不归 daemon 管，升级后由用户重新启动（迁移说明）。 |
 | `SessionActor` 及跨域绑定效果 | `session_actor/` 整个包 | 删 | agent 的绑定与释放改由统一的生命周期路径完成，与无头相同。 |
 | 本机 IPC 的 agent / 操作者归类及依赖它的拒绝检查 | `ipc/router.py:229-291` 及 9 个模块的调用点（`user_key/ipc.py:43`、`provider_keys/ipc.py:244`、`provider_keys/legacy.py:152`、`application/actors/agents_admin/adapters.py:76` 等、`application/actors/agents_admin/provider_credential.py:65` 等、`application/actors/cell_admin/service.py:399`、`request_catalog/agent/cell/__init__.py:33`、`request_catalog/agent/harness_args/__init__.py:403`、`request_catalog/preview.py:38`） | 删 | 裁决 R29：全部删除，关闭 `KP-130`；保留 `worker.channel.request` 信封及 15 方法白名单（`ipc/router.py:197-224`、`:407`、`:511`）与 `local-bootstrap` / `local-gui` 表面边界。 |
-| `tmux_session` / `tmuxSession` | `src/hyprial` 下 7 个文件共 21 行（存储、线上字段、投影的直通） | 删 | 今天没有写者，也没有行为上的读者。 |
+| `tmux_session` / `tmuxSession` | `src/mobe` 下 7 个文件共 21 行（存储、线上字段、投影的直通） | 删 | 今天没有写者，也没有行为上的读者。 |
 | CLI 前台启动 | `runtime/claude.py:502`，`runtime/sessions.py:309`、`:671`，`runtime/interactive.py:124` | 删 | 裁决 R3。 |
 | 交互启动的明文密钥环境 | CLI：`runtime/interactive.py:413-454`；daemon：`agents_admin/registry_ops.py:726-742` | 删 | 裁决 R10：删除而非搬迁。 |
 | `--replace-interactive` | `runtime/start.py:86`；`application/actors/lifecycle_ops.py:726-768` | 删 | 见第 7 节与 12.2：它靠出生栅栏去杀一个外部进程，该栅栏不再存在。 |
@@ -504,8 +504,8 @@ TUI 终止后（4.5，裁决 R23），已结束的 hc 终端记录已被移除�
 
 | 项 | 今天 | 提议 | 理由 |
 | --- | --- | --- | --- |
-| `hyprial agent tui attach` | 无 | 新命令，进 `contract/cli/surface.json` | 裁决 R13。 |
-| `hyprial agent start` | 在清单里（`contract/cli/surface.json:77`） | 去掉 `--replace-interactive`；加 `--member`；行为改为请求加 attach | 裁决 R3、R13。 |
+| `mobe agent tui attach` | 无 | 新命令，进 `contract/cli/surface.json` | 裁决 R13。 |
+| `mobe agent start` | 在清单里（`contract/cli/surface.json:77`） | 去掉 `--replace-interactive`；加 `--member`；行为改为请求加 attach | 裁决 R3、R13。 |
 | `ps` 的 `interactiveSessions[]` | 已发布输出 | 删除数组；成员视图加 `terminal` 对象（5.3） | 裁决 R3、R17。 |
 | 能力声明 | 交互 codex 的会话生命周期标为降级（`harnesses/capabilities.py:196-200`）；交互 claude 的权限设置标为不支持（`harnesses/capabilities.py:117`） | 前者改为原生；后者改为「经启动参数」 | 裁决 R9、R15。 |
 
@@ -524,7 +524,7 @@ TUI 终止后（4.5，裁决 R23），已结束的 hc 终端记录已被移除�
 | `scripts/ci/network-reachability-baseline.json` | 已审过的 IPC 根到网络边界的路径 | 目标是不新增（3.3 的 P5）；若门仍判定下载器为新路径，则新增一行 | 下载是真实的新出站访问，是否算作请求可达需实现时确认。 |
 | `tests/shell/cli/installation/restart/post_install/post_install_surface.json` | 列有 `agent.runtime` 下各模块、`desired_state.sessions`、`mcp.channel.*` | 重新生成；闭包里的增减逐个说明 | 自升级尾段允许执行哪些模块是受控面。 |
 | `scripts/ci/structural-baseline.json` | — | 不新增：新包遵守 7 文件、1000 行的上限 | — |
-| wheel 门禁 | `hyprial/_bin/`、`hyprial/_core/` 下不许多出文件 | 不变：hc 不进 wheel，锁文件是普通包数据 | 裁决 R19。 |
+| wheel 门禁 | `mobe/_bin/`、`mobe/_core/` 下不许多出文件 | 不变：hc 不进 wheel，锁文件是普通包数据 | 裁决 R19。 |
 | `scripts/ci/windows/` 下的测试清单 | Windows 一级测试清单、待入清单与拒收清单 | 新增的测试是否进一级清单逐个决定；进不了的按该清单现有规则登记，不为它们改规则 | 裁决 R20：现有 Windows 检查保持通过。 |
 | `contract/e2e/scenarios.json` 及场景文档 | E2E-008（`contract/e2e/scenarios.json:238`）等场景以 tmux 和「交互会话登记」描述步骤；`contract/e2e/08-cc-tui-worker.md`、`codex-interactive-attach-manual-review.md` 及 `21-orgfs-forwarding-redial.md`、`31-group-conversation.md` 同 | 随 4 个 tmux 驱动与 12 个非 tmux 脚本迁移同步改写：步骤改为经 daemon 启动、经 hc 观察或用受管桩成员 | 裁决 R3、R27。 |
 | 提到 `session.*` 的契约文档 | `contract/daemon-lifecycle/interactive-turn-refresh.md`、`contract/daemon-lifecycle/run-state.md`、`contract/wire/mcp-channel-stale.md`、`contract/identity/agent-addressing.md` | 按新的成员级方法改写；其中只描述已删除机制（租约、外部登记）的段落删除 | 契约文档与方法同步。 |
@@ -537,21 +537,21 @@ TUI 终止后（4.5，裁决 R23），已结束的 hc 终端记录已被移除�
 
 | 项 | 今天 | 提议 | 理由 |
 | --- | --- | --- | --- |
-| `connect_local_ipc` 作为 hc socket 的传输 | 规则 W020 禁止 kernel 之外的原始本机 IPC，且不允许有基线条目（`scripts/ci/check_windows_portability.py:190`）。入口至今只连 hyprial 自己的端点 | hc 客户端经这个入口连 hc 的 socket。POSIX 上不改 kernel 代码，不新增任何基线条目 | 裁决 R12。这是该入口第一次连第三方端点，所以单列一行。Windows 见【冲突 C2】。 |
+| `connect_local_ipc` 作为 hc socket 的传输 | 规则 W020 禁止 kernel 之外的原始本机 IPC，且不允许有基线条目（`scripts/ci/check_windows_portability.py:190`）。入口至今只连 mobe 自己的端点 | hc 客户端经这个入口连 hc 的 socket。POSIX 上不改 kernel 代码，不新增任何基线条目 | 裁决 R12。这是该入口第一次连第三方端点，所以单列一行。Windows 见【冲突 C2】。 |
 | kernel 里的路径辅助 | `managed_harness.py` 有同类先例 | 新增 `<home>/state/hc/` 的路径计算（纯函数） | 分层：路径词汇在 kernel，逻辑在 daemon。 |
 
 ## 8. 安全
 
 - **终端里没有密钥。** 交互启动不再从 daemon 取明文密钥环境（第 6 节）；第一版只允许原生 Auth（裁决 R11）。传给 `terminal.run` 的环境变量只有非密钥项。会话引用文件的路径在环境里，文件本身是私有权限，内容是会话引用，不是密钥。
 - **core 的环境里没有密钥。** core 只从白名单环境启动（3.2）。实验事实：`server restart` 启动的新 core 沿用旧 core 保存的环境，所以第一次启动干净，之后一直干净。CLI 执行 attach 也用同一份白名单（4.2）。
-- **明文文件。** 以下文件由 hc 写出，hyprial 改不了它们的内容，只能保证里面没有密钥：
+- **明文文件。** 以下文件由 hc 写出，mobe 改不了它们的内容，只能保证里面没有密钥：
   - 状态目录里的终端记录：每个终端的 `terminal.run` 环境变量明文保存到记录被移除为止，即使终端已结束。对策：只传非密钥项；结束的终端在分类后立即移除（4.5）。
   - Linux：core 停止后，运行时目录下留有 core 启动环境的明文文件，以及一个已退出的 systemd 单元。对策：白名单环境。【提议 P26】主管在停掉 core 之后清理它自己那个 core 留下的运行时目录；清理不到的记入状态而不是忽略。
 - **下载的信任锚。** 发布站没有签名，也没有版本索引；哈希只出现在它自己的清单里，可信程度等同于送达它的 HTTPS 通道。所以唯一的信任锚是仓库里锁文件的 sha256 与 size：改版本就是一次经过评审的提交。下载器不读发布站的清单，不跟随「最新版本」，校验不过就不解包、不执行。
   旧版本今天都还能下载，但发布方没有书面的保留承诺：某个被固定的版本一旦下架，新机器就无法首次启用交互，直到锁文件前移。
-- **私有 socket。** 在 hyprial home 下的私有目录里，只有同一操作系统用户能连。能连上的人可以直接操作终端和改标签；这与能写状态目录的人能做的事相当，不构成新的边界。用户自己的 hc 只要带上那两个私有变量也能驱动这个 core，文档里要说明不要这么做。
+- **私有 socket。** 在 mobe home 下的私有目录里，只有同一操作系统用户能连。能连上的人可以直接操作终端和改标签；这与能写状态目录的人能做的事相当，不构成新的边界。用户自己的 hc 只要带上那两个私有变量也能驱动这个 core，文档里要说明不要这么做。
 - **本机 IPC 调用者边界（裁决 R29）。** 删除 `ipc/router.py` 里的 `_interactive_identity_binding_peer`、`_identity_binding_operator` 及 9 个模块里依赖它们的 agent / 操作者本机拒绝检查，关闭 `KP-130`：同一操作系统用户下的本机 CLI 连接本来就无法靠对端 pid 与 agent 自己拉起的 shell 划出硬边界，AI 行为约束由 harness 工具权限承担。保留两道真实边界：受管 worker 通道仍走 `worker.channel.request` 信封（绑定 `actor`、`sessionRef`、`daemonEpoch` 并限制在 15 个方法白名单内，`ipc/router.py:197-224`、`:407`、`:511`）；onboarding 与 GUI 仍按 `local-bootstrap` / `local-gui` 表面隔离。
-- **macOS 隐私授权。** 隐私提示的归属是 hc 的签名身份而不是 hyprial：提示框上写的是上游应用的名字，授权在用户自己安装的那份与 hyprial 这份之间共享。hyprial 无法拥有自己的隐私身份。
+- **macOS 隐私授权。** 隐私提示的归属是 hc 的签名身份而不是 mobe：提示框上写的是上游应用的名字，授权在用户自己安装的那份与 mobe 这份之间共享。mobe 无法拥有自己的隐私身份。
 
 ## 9. 平台
 
@@ -611,7 +611,7 @@ issue #2 描述的是已删除的 tmux 闸门，但它的验收要求原样保�
 | --- | --- | --- | --- |
 | S1 固定副本 | daemon 能按仓库锁文件把指定版本的 hc 取到本机并验明正身；换版本只需改一个文件。此时还没有任何用户可见变化。 | 无 | 否 |
 | S2 hc 客户端 | daemon 能不执行任何二进制、只经 kernel 入口与一个 hc core 对话并跟随它的事件；同时有了供门内测试用的协议假实现。 | 无 | 否 |
-| S3 私有 core 主管 | hyprial 拥有一个与用户 core 隔离、环境里没有密钥的私有 core：能启动、跨 daemon 重启接管、换到固定版本、在空了之后停掉；状态里看得到它的版本。 | S1、S2 | 否 |
+| S3 私有 core 主管 | mobe 拥有一个与用户 core 隔离、环境里没有密钥的私有 core：能启动、跨 daemon 重启接管、换到固定版本、在空了之后停掉；状态里看得到它的版本。 | S1、S2 | 否 |
 | S4 统一启动 | 启动成为一个 daemon 请求：CLI 里的预检、创建、回滚搬进 daemon；启动行认识模式与 `stopped` 状态，摘要认识模式；分发表建立，固定与 provider / Magpie 线会合的启动输入边界。用户看到的无头启动行为不变，但 CLI 不再含业务逻辑。 | `#61`、`#81`、`#82`、`#83`、`#96` 合入（`#59` 已合入） | 是 |
 | S5 Claude 交互 | 第一个可用的交互成员：`agent start` 在 hc 里拉起 Claude TUI 并立即 attach，`agent tui attach` 可重连；daemon 重启接管；终端基础设施丢失重拉；TUI 终止保留启动行与 `session_ref`、标为 `stopped` / `restart_pending`、等显式手动恢复；配置和策略漂移按规则处理。成员级 turn 接口与 carrier.hello 随本片引入。 | S3、S4 | 是 |
 | S6 阻塞事实 | 没人 attach 的 TUI 卡在提示上时，成员状态和 cell 都能看到「阻塞、何种、自何时」。 | S5 | 否 |
@@ -631,7 +631,7 @@ issue #2 描述的是已删除的 tmux 闸门，但它的验收要求原样保�
 | --- | --- | --- | --- |
 | U1 | （已证伪）claude、codex、pi 在每一种正常退出方式下都返回 0，在崩溃或被杀时返回非 0 或死于信号。 | 原 R23（已由 Q28 改定，现设计不再依赖） | 2026-11-27 实验证伪：`pi` 收到 `SIGTERM` / `SIGHUP` 在 Linux 与 macOS 上都以 `0` 退出；`codex` 执行 `/quit` 在两系统上都因退出时 `account/read` 超时以 `1` 退出，`app-server` 被停时远端 TUI 也以 `1` 退出；`claude` 在启动期目录信任提示选退出以 `1` 退出，收到 `SIGTERM` / `SIGHUP` 以 `143` / `129` 退出。裁决 R23 据此改为不做区分、保留启动行与 `session_ref`、标为 `stopped` / `restart_pending` 并要求用户显式手动恢复（4.5）。 |
 | U2 | Claude TUI 接受允许 / 禁止工具的启动参数，且「允许」意为不再询问、「禁止」确实禁用。 | 裁决 R15，4.6 | 凭记忆，没有对照当前文档或实测。 |
-| U3 | macOS 上用户已给上游应用的隐私授权，会沿用到 hyprial 路径下的那份副本。 | 第 8、9 节 | 静态证据支持（两份的签名要求与代码哈希逐字节相同，要求里不含路径），没有做会弹框的动态测试。 |
+| U3 | macOS 上用户已给上游应用的隐私授权，会沿用到 mobe 路径下的那份副本。 | 第 8、9 节 | 静态证据支持（两份的签名要求与代码哈希逐字节相同，要求里不含路径），没有做会弹框的动态测试。 |
 | U4 | 以上所有行为在 Windows 上成立。 | 第 9 节 | 完全未测；hc 在 Windows 上用什么本机传输也没有确认。 |
 | U5 | `hc update --from` 只作用于指定的副本和 session。 | 未使用 | 未测，本设计不用它，换版本只用 `server restart`。 |
 | U6 | core 意外死亡（崩溃、被强杀）后，holder 的行为与计划内重启后相同。 | 4.4、4.7 的 P14 | 只测过计划内重启。 |
@@ -645,7 +645,7 @@ issue #2 描述的是已删除的 tmux 闸门，但它的验收要求原样保�
 | U14 | 真实的 claude、pi、codex 停在权限、提问、登录提示上时会上报 `blocked` 及其种类。 | 裁决 R16，4.8，验收第 7 项 | 实验用的是人工发出的状态序列。claude 与 pi 在一个在用的 core 上见过 `working` / `done`；codex 的支持只来自其二进制里的字符串。 |
 | U15 | 终端里的程序结束时，已 attach 的客户端以什么方式、什么退出码返回。 | 4.2 | 未测。设计不依赖它：CLI 不看退出码。 |
 | U16 | `keep: false` 的终端被信号杀死时，hc 记录里 `exit_code`、`signal`、`reason` 的取值。 | 4.5（改定后不再按退出码或信号分支） | Linux（`hc 0.1.22`）已实测：未捕获信号记为 `exit_code: null`、`signal: N`、`reason: "exited"`；被程序捕获的信号记为普通退出码与 `reason: "exited"`；`hc kill` 记为 `reason: "killed"`；若外包 `/bin/sh -c` 则记的是 shell 的状态。macOS 的 hc 记录未单独重跑。 |
-| U17 | 固定版本低于运行中的 core（hyprial 回滚到旧版本）时，换版本同样可行。 | 4.7 | 降级重启在 Linux 上测过一次，终端保留；macOS 未测。旧版 core 读取新版保存的、含 live 终端的状态未测。 |
+| U17 | 固定版本低于运行中的 core（mobe 回滚到旧版本）时，换版本同样可行。 | 4.7 | 降级重启在 Linux 上测过一次，终端保留；macOS 未测。旧版 core 读取新版保存的、含 live 终端的状态未测。 |
 
 ### 12.2 待负责人决定
 
@@ -663,7 +663,7 @@ issue #2 描述的是已删除的 tmux 闸门，但它的验收要求原样保�
 | 编号 | 裁决 | 对不上的地方 | 本文的处理 |
 | --- | --- | --- | --- |
 | C1 | R3、R17、R27 | 裁决 R3 点名迁移 4 个 tmux 驱动。但 `contract/e2e/` 下另有 12 个脚本与 2 份场景文档直接调用或描述 `session.register` / `session.heartbeat`，把自己伪装成一个在线的交互 carrier（跨节点、群聊、升级连续性等场景）；`tests/` 下有 93 个测试文件出现这两个方法名，一部分是旧子系统自己的测试，随它删除，其余把它当夹具用。裁决 R17 删除外部登记后它们全部失效，而它们不在 R3 的范围里。 | **已裁决（R27 / Q27）**：在 S9 之前单列切片 S8b，只把仍有产品覆盖价值的测试与脚本按所测对象迁往 daemon 启动的桩 harness、进程内假 hc socket 或 `agent.attach`，冗余或无必要的直接删除，不保留任何测试专用 `session.register` / `session.heartbeat` 后门。 |
-| C2 | R12、R20 | kernel 的本机 IPC 入口在 Windows 上走 hyprial 自己的命名管道后端，按 hyprial 的端点文件格式连接（`kernel/impl/manysys/ipc/windows.py:46-51`）。hc 在 Windows 上用什么传输没有确认。所以按 R12 写出的 hc 客户端在 Windows 上没有能用的传输；而 W020 不允许基线条目，不能绕过入口。 | POSIX 上按 R12 实现。Windows 上交互启动会在连接 core 时失败并给出原因，符合 R20「不保证可用、不预先拒绝」，但「新代码按跨平台写」在这一处做不到。要做到需先确认 hc 的 Windows 传输，再扩 kernel 入口。 |
+| C2 | R12、R20 | kernel 的本机 IPC 入口在 Windows 上走 mobe 自己的命名管道后端，按 mobe 的端点文件格式连接（`kernel/impl/manysys/ipc/windows.py:46-51`）。hc 在 Windows 上用什么传输没有确认。所以按 R12 写出的 hc 客户端在 Windows 上没有能用的传输；而 W020 不允许基线条目，不能绕过入口。 | POSIX 上按 R12 实现。Windows 上交互启动会在连接 core 时失败并给出原因，符合 R20「不保证可用、不预先拒绝」，但「新代码按跨平台写」在这一处做不到。要做到需先确认 hc 的 Windows 传输，再扩 kernel 入口。 |
 | C3 | R17、R29 | 本机 IPC 调用者被归为 agent 还是操作者，其中一条判据是「对端 pid 与出生标记匹配某个登记过进程的交互会话」（`ipc/router.py:229-291`，今天实际只有 codex 的 app-server 能匹配）。R17 删除 pid 与出生栅栏和会话表，这条判据随之消失，带来的是权限判定的变化而不只是清理。 | **已裁决（R29 / Q29）**：全部删除本机 IPC 上的 agent / 操作者归类（`_interactive_identity_binding_peer`、`_identity_binding_operator`）及 9 个模块里依赖它的本地拒绝检查，关闭 `KP-130`；保留传输层的 `worker.channel.request` 信封白名单与 `local-bootstrap` / `local-gui` 表面边界（第 6、7.2、8 节）。 |
 | C4 | R15 | 策略到启动参数的映射今天只有 claude（`cells/reconcile/policy.py:41`）；别的 harness 成员声明了策略会被拒绝启动。能力声明里交互的 claude、pi、codex 都把权限设置标为不支持（`harnesses/capabilities.py:117`、`:168`、`:210`）。所以「策略同样作用于交互成员」今天只可能对 claude 成立，且依赖 U2。 | claude 交互成员按 R15 实现。pi、codex 的交互成员若声明了策略，与它们的无头成员一样被拒绝启动（与 R24 的「同规则」一致）。若负责人的意思是三个 harness 都要生效，那是新增映射，不在现有代码里。 |
 | C5 | R22 | 「旧版本目录在没有该版本的 holder 之后删除」需要知道每个 holder 的版本。hc 的状态接口对 holder 只给 pid、实例、是否与 core 同版本、终端数，没有版本号。 | P15：以「所有 holder 都与 core 同版本且 core 已是固定版本」为删除条件。比裁决的字面更保守：有多个旧版本并存时会晚删，不会错删。 |

@@ -1,5 +1,5 @@
 {
- "schema": "hyprial-golden/v1",
+ "schema": "mobe-golden/v1",
  "group": "control",
  "scenario": "workflows-live",
  "steps": [
@@ -356,7 +356,7 @@
     "to": "agent:op:node-1:beta",
     "intent": "request",
     "summary": "轮到你:work workflow:wf-<uuid4#1>#work (event workflow-request:<uuid4#2>)",
-    "message": "work\n\nInput evidence references: []\nWorkflow roster: {\"digest\":\"7aa67ed00109a9c0a5e4da274d0db72e8bdf24d8cb63dad6a216aa8f6e827fc5\",\"graphId\":\"wf-<uuid4#1>\",\"nodes\":[{\"location\":\"local\",\"nodeId\":\"work\",\"owner\":\"agent:op:node-1:beta\",\"ownership\":\"borrowed\",\"role\":\"review\"}]}\nInspect current work before acting: hyprial workflow inspect wf-<uuid4#1> --node work --json\nGraph: wf-<uuid4#1>; node: work; role: review\nFixed deadline: 1800003600000 (epoch ms).\nComplete explicitly: hyprial workflow complete wf-<uuid4#1> work --request-id workflow-request:<uuid4#2> --reason-ref <evidence-reference> [--output-text <result>]\nReport failure: hyprial workflow fail wf-<uuid4#1> work --request-id workflow-request:<uuid4#2> --reason-ref <failure-reference> [--output-text <result>]\nWithout a shell, use the workflow_complete / workflow_fail tool with the same graphId, nodeId, requestId and reasonRef; outputText optionally carries the result inline.\nIf returnState is pending, the outcome is durably queued; inspect until accepted or rejected.\nA reply is not completion. Do not repeat a withdrawn request.\n",
+    "message": "work\n\nInput evidence references: []\nWorkflow roster: {\"digest\":\"7aa67ed00109a9c0a5e4da274d0db72e8bdf24d8cb63dad6a216aa8f6e827fc5\",\"graphId\":\"wf-<uuid4#1>\",\"nodes\":[{\"location\":\"local\",\"nodeId\":\"work\",\"owner\":\"agent:op:node-1:beta\",\"ownership\":\"borrowed\",\"role\":\"review\"}]}\nInspect current work before acting: mobe workflow inspect wf-<uuid4#1> --node work --json\nGraph: wf-<uuid4#1>; node: work; role: review\nFixed deadline: 1800003600000 (epoch ms).\nComplete explicitly: mobe workflow complete wf-<uuid4#1> work --request-id workflow-request:<uuid4#2> --reason-ref <evidence-reference> [--output-text <result>]\nReport failure: mobe workflow fail wf-<uuid4#1> work --request-id workflow-request:<uuid4#2> --reason-ref <failure-reference> [--output-text <result>]\nWithout a shell, use the workflow_complete / workflow_fail tool with the same graphId, nodeId, requestId and reasonRef; outputText optionally carries the result inline.\nIf returnState is pending, the outcome is durably queued; inspect until accepted or rejected.\nA reply is not completion. Do not repeat a withdrawn request.\n",
     "bodyBytes": 1258,
     "origin": {
      "via": "operator"

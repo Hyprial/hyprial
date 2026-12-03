@@ -10,7 +10,7 @@ A-04 的生成清单 `docs/reference/cli-command-inventory.json` 只记录当前
 
 ## 规则
 
-1. host 是名词：运行 hyprial daemon 的环境。用户可见的 CLI 名词、参数名、帮助文字、
+1. host 是名词：运行 mobe daemon 的环境。用户可见的 CLI 名词、参数名、帮助文字、
    输出字段和文档统一用 host。
 2. `cli-surface.md` §4 的用户零兼容要求优先于交接文档的“旧参数保留一版别名”。
    迁移时直接使用新名；不新增旧 `--machine`/`--node`/`--device` alias。
@@ -54,7 +54,7 @@ A-04 的生成清单 `docs/reference/cli-command-inventory.json` 只记录当前
 | `squire setup --machine/--machine-key`、错误 “node” | `--host/--host-key`、host | C DR-20 | 参数名改名；同步 contract 与消费者（按零兼容，不保 alias） |
 | `agent transfer bundle-export --machine`、`trust-source-add --source-machine`、`source_machine`/`sourceMachine` | `--host/--source-host`、`source_host`/`sourceHost` | C DR-28 | CLI、bundle manifest、trust 记录；迁移时同步 contract |
 | `agent transfer credential-*`、`recipient-key` 的 “target machine/this machine” | target host / this host | C DR-28 | 帮助与记录字段 |
-| 旧 `agent move --to` 的 “exact nodeId from this home's hyprial host list”、`another machine` | host/hostId（`--to` 仍是 agent 目标，不改 `--host`） | B move | 旧命令由 B 的 8 动作面替换；输入契约以 B 为准 |
+| 旧 `agent move --to` 的 “exact nodeId from this home's mobe host list”、`another machine` | host/hostId（`--to` 仍是 agent 目标，不改 `--host`） | B move | 旧命令由 B 的 8 动作面替换；输入契约以 B 为准 |
 | `upgrade` 的 “this machine's desired state/fleet” | this host's | C DR-25 | 帮助/通知文案 |
 | `user` 的 “node owner” | host owner | C DR-08 | 帮助文字；字段改名同步 contract |
 | `fs space list`/`daemon top` 的 “this node” 若指运行环境 | this host | C DR-14 / DR-21 | 仅当语义是 daemon 环境；OrgFS 节点保留 |

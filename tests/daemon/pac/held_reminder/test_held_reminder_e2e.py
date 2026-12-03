@@ -13,21 +13,21 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.links.io import (
+from mobe.daemon.impl.inbox.links.io import (
     CorrelatedInboxEventRouter,
     InboxDeliveryIoAdapter,
 )
-from hyprial.daemon.impl.inbox.links.local_link import LocalFirstDeliveryTransport
-from hyprial.daemon.impl.pac.actors.daemon import DaemonPacNotificationSender
-from hyprial.daemon.impl.pac.held_reminder import HeldReminder, HeldReminderConfig
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.inbox.links.local_link import LocalFirstDeliveryTransport
+from mobe.daemon.impl.pac.actors.daemon import DaemonPacNotificationSender
+from mobe.daemon.impl.pac.held_reminder import HeldReminder, HeldReminderConfig
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 
 from .support import HOUR_MS, Clock
 from tests.support.actor_hosts import new_actor_host
@@ -189,8 +189,8 @@ def test_application_composition_owns_the_reminder_and_runs_it_after_restore(
 ) -> None:
     """The daemon wires the reminder; restore's own call runs it immediately."""
 
-    monkeypatch.setenv("HYPRIAL_PAC_HELD_REMINDER", enabled)
-    monkeypatch.setenv("HYPRIAL_PAC_HELD_REMINDER_THRESHOLD_SECONDS", "3600")
+    monkeypatch.setenv("MOBE_PAC_HELD_REMINDER", enabled)
+    monkeypatch.setenv("MOBE_PAC_HELD_REMINDER_THRESHOLD_SECONDS", "3600")
     app = _app(tmp_path)
     coordinator, _facade, adapter = _inbox_adapter(tmp_path)
     app._pac_notification_io = adapter

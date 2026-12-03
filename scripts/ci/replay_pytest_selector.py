@@ -29,7 +29,7 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_COHORT = Path(__file__).with_name("pytest-selector-cohort.json")
-SCHEMA = "hyprial.ci.pytest-selector-replay/v1"
+SCHEMA = "mobe.ci.pytest-selector-replay/v1"
 
 
 def git(*args: str) -> bytes:

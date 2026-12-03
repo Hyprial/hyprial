@@ -1,15 +1,15 @@
 """Shared isolated harness for real-daemon claude Channel lifecycle tests.
 
 ``IsolatedHarness`` runs a REAL daemon subprocess and REAL ``python -m
-hyprial.daemon.impl.mcp.entry claude-channel`` stdio children under an isolated
-HYPRIAL_HOME/HARNESS_STATE_DIR/UV_TOOL_DIR; other channel tests import it.  The
+mobe.daemon.impl.mcp.entry claude-channel`` stdio children under an isolated
+MOBE_HOME/HARNESS_STATE_DIR/UV_TOOL_DIR; other channel tests import it.  The
 owner-switch scenario that once lived here was deleted with the owner migration
 (L3): a home is bound to one account and its owner never changes in place.
 """
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 from tests.support.runtime.environment import assert_root_local_environment, isolated_environment
 
 import inspect
@@ -80,26 +80,26 @@ class IsolatedHarness:
         self.socket_path = self.state / "daemon.sock"
         environment = isolated_environment(root)
         environment.update({
-            "HYPRIAL_HOME": str(self.home),
+            "MOBE_HOME": str(self.home),
             "HARNESS_STATE_DIR": str(self.state),
-            "HYPRIAL_NODE_ID": NODE,
+            "MOBE_NODE_ID": NODE,
             # An endpoints-less node is deliberately isolated: this run must
             # not touch (or be touched by) any real mesh.
-            "HYPRIAL_ZENOH_LISTEN": "",
-            "HYPRIAL_ZENOH_CONNECT": "",
+            "MOBE_ZENOH_LISTEN": "",
+            "MOBE_ZENOH_CONNECT": "",
             # WP2: the real link gate is wired now.  Link files live in an org
             # directory space, so this scenario creates one under each owner
             # instead of binding a permissive test double.
             # Peer discovery would derive this "isolated" node's tailnet
             # address and dial real peers; off keeps the endpoint lists empty
             # and the daemon truly standalone.
-            "HYPRIAL_PEER_DISCOVERY": "0",
+            "MOBE_PEER_DISCOVERY": "0",
             "UV_TOOL_DIR": str(root / "uv-tools"),
         })
-        # The suite's autouse fixtures pin HYPRIAL_OWNER for in-process tests; this
+        # The suite's autouse fixtures pin MOBE_OWNER for in-process tests; this
         # run's owner comes from the isolated settings.json (and moves A -> B),
         # so the injected value must not leak into either subprocess.
-        environment.pop("HYPRIAL_OWNER", None)
+        environment.pop("MOBE_OWNER", None)
         assert_root_local_environment(root, environment)
         self.environment = environment
         self.daemon: subprocess.Popen[Any] | None = None
@@ -114,7 +114,7 @@ class IsolatedHarness:
         self.daemon = subprocess.Popen(
             command or [
                 sys.executable, "-m",
-                "tests.support.tailnet_daemon" if self.membership else "hyprial.cli",
+                "tests.support.tailnet_daemon" if self.membership else "mobe.cli",
                 "daemon", "run",
             ],
             env=self.environment,
@@ -200,7 +200,7 @@ class IsolatedHarness:
         return [
             sys.executable,
             "-m",
-            "hyprial.daemon.impl.mcp.entry",
+            "mobe.daemon.impl.mcp.entry",
             "claude-channel",
             "--actor",
             ACTOR,
@@ -309,7 +309,7 @@ class IsolatedHarness:
 
 @pytest.fixture()
 def harness() -> Iterator[IsolatedHarness]:
-    root = Path(tempfile.mkdtemp(dir=hyprial_test_tmp_root(), prefix="hyprial-e2e-"))
+    root = Path(tempfile.mkdtemp(dir=mobe_test_tmp_root(), prefix="mobe-e2e-"))
     # Explicit local authority double; org.create retains its membership-init
     # prerequisite. The real CLI daemon and channel still run as subprocesses.
     value = IsolatedHarness(root, membership=True)

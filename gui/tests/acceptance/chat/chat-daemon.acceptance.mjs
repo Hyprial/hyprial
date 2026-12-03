@@ -1,7 +1,7 @@
 /**
  * Decision record (S5 real-daemon 1:1 chat browser acceptance, 2026-11-22)
  * - Covers the 8 real-daemon 1:1 chat browser checks (REPORT items 2, 3, 4, 5,
- *   7, 10, 11, 13) using isolated `hyprial daemon run` + `startActualGui` +
+ *   7, 10, 11, 13) using isolated `mobe daemon run` + `startActualGui` +
  *   Playwright Chromium without any `page.route`, `route.fulfill`, `route.abort`,
  *   or custom HTTP/net server code.
  * - Agents are created via real IPC `agent.create` and agent replies are written
@@ -159,10 +159,10 @@ async function settledReceipts(net) {
 
 test('real-daemon 1:1 chat happy path, reply, sender label, polling rate, and messageId parity', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('actual-cli chat-daemon happy-path', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli chat-daemon happy-path', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-chat-s5-t1-', async (root) => {
+  await withRoot('mobe-gui-chat-s5-t1-', async (root) => {
     let daemon = null;
     let gui = null;
     let browser = null;
@@ -277,10 +277,10 @@ test('real-daemon 1:1 chat happy path, reply, sender label, polling rate, and me
 
 test('real-daemon 1:1 chat recovers dropped message.send response and handles legacy conversationId', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('actual-cli chat-daemon recovery-legacy', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli chat-daemon recovery-legacy', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-chat-s5-t2-', async (root) => {
+  await withRoot('mobe-gui-chat-s5-t2-', async (root) => {
     let daemon = null;
     let gui = null;
     let browser = null;
@@ -401,10 +401,10 @@ test('real-daemon 1:1 chat recovers dropped message.send response and handles le
 
 test('real-daemon 1:1 chat survives daemon SIGTERM stop and recovers cleanly after restart', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('actual-cli chat-daemon restart-recovery', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli chat-daemon restart-recovery', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-chat-s5-t3-', async (root) => {
+  await withRoot('mobe-gui-chat-s5-t3-', async (root) => {
     let daemon = null;
     let gui = null;
     let browser = null;

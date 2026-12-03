@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.identity import TailnetCredentialError
+from mobe.identity import TailnetCredentialError
 from .support import Context, inventory, stage
 
 
@@ -264,7 +264,7 @@ def test_unsafe_device_identity_is_rejected_before_any_content_read(
 
 
 def test_public_face_declares_all_tailnet_workflow_exports():
-    import hyprial.identity as identity
+    import mobe.identity as identity
 
     names = {
         "TailnetAuthorityBinding",
@@ -283,7 +283,7 @@ def test_public_face_declares_all_tailnet_workflow_exports():
 
 
 def test_stage_uuid_failure_detaches_raw_credential_exception_chain(tmp_path):
-    from hyprial.identity import TransportCredentialError
+    from mobe.identity import TransportCredentialError
 
     c = Context(tmp_path)
     with pytest.raises(TransportCredentialError) as caught:

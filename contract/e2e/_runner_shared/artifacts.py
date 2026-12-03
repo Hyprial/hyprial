@@ -4,9 +4,9 @@ The failure artifact boundary is an allowlist, not a credential-name denylist.
 Both entries are daemon-owned diagnostics used directly by E2E assertions:
 
 - Logger.route_path selects state/logs/daemon.jsonl and Logger.redact sanitizes
-  every structured field (src/hyprial/kernel/impl/log/__init__.py:105-157).
+  every structured field (src/mobe/kernel/impl/log/__init__.py:105-157).
 - daemon startup redirects its output to state/daemon-launch.log
-  (src/hyprial/shell/impl/cli/commands/common/daemon_start.py:375,414-460).
+  (src/mobe/shell/impl/cli/commands/common/daemon_start.py:375,414-460).
 
 The paths below are exact and closed. Root-level daemons are used by
 run-daemon-restart-survival.py:23-24 and run-first-run-no-agent.py. Nested
@@ -71,16 +71,16 @@ def artifacts_root() -> Path:
     """Where scenario failure evidence is preserved for CI collection.
 
     The runner host persists /tmp across runs; the e2e workflow sets
-    HYPRIAL_E2E_ROOT per run, so artifacts land in a run-scoped directory and
+    MOBE_E2E_ROOT per run, so artifacts land in a run-scoped directory and
     the always() collection step lists them into the job log.  (This
     Forgejo instance mirrors no upload-artifact action -- `uses:` is allowed
     only with a pinned ref, tests/support/ci/ci_workflow_policy.py -- so host-persistent
     run-scoped directories are the artifact store.)
     """
 
-    configured = os.environ.get("HYPRIAL_E2E_ARTIFACTS") or (
-        os.environ.get("HYPRIAL_E2E_ROOT") + "/artifacts"
-        if os.environ.get("HYPRIAL_E2E_ROOT")
+    configured = os.environ.get("MOBE_E2E_ARTIFACTS") or (
+        os.environ.get("MOBE_E2E_ROOT") + "/artifacts"
+        if os.environ.get("MOBE_E2E_ROOT")
         else None
     )
     return Path(configured) if configured else Path.cwd() / "e2e-artifacts"
@@ -277,7 +277,7 @@ def scenario_tempdir(
     """TemporaryDirectory that preserves its contents on scenario failure."""
 
     with tempfile.TemporaryDirectory(
-        prefix=f"hyprial-{scenario}-",
+        prefix=f"mobe-{scenario}-",
         dir=directory,
     ) as temporary:
         try:
@@ -295,7 +295,7 @@ def scenario_tempdir(
 def short_temp_root() -> Path:
     """Return a writable short temp root suitable for Unix daemon sockets."""
 
-    configured = os.environ.get("HYPRIAL_TEST_TMP_ROOT")
+    configured = os.environ.get("MOBE_TEST_TMP_ROOT")
     if configured:
         # CI points this at the /ci-tmpfs RAM disk: daemons started on the
         # shared btrfs stall on its commits during startup (infra-ops,

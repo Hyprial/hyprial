@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pycrdt import Map
 
-from hyprial.daemon.impl.orgfs.membership import (
+from mobe.daemon.impl.orgfs.membership import (
     Accepted,
     MetaValue,
     Rejected,

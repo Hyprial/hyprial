@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to hyprial (Harness Bridge) are documented here.
+All notable changes to mobe (mobe) are documented here.
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)（版本倒序、
 每节带日期、Added / Changed / Fixed / Removed 分类）；版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
@@ -16,22 +16,22 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 
 ### Removed
 
-- OrgFS 内容清除公共面 D4a（owner 2026-11-25，Q4：只从当前状态删除，不做全网历史清除与封禁）：删除 daemon 请求 `orgfs.purge_plan`、`orgfs.purge`、`orgfs.purge_status`、`orgfs.unban`（请求目录声明与示例、迁移记录、IPC 统计表、OrgFS 桥分派与读写表）、MCP 工具 `orgfs_purge_status`、CLI `hyprial org fs purge plan|status|unban` 与 `hyprial org fs purge run` 的 `PLAN_ID` 参数、契约文档 `contract/orgfs/content-purge.md`，以及 `OrgFs` Protocol 的 `purge_plan`、`purge`、`purge_status`、`unban`、`parked_commits`、`document_covers_member_add` 和 `hyprial.daemon.impl.orgfs` 对 `PurgePlan`/`PurgeResult`/`PurgeStatus` 的导出（`PurgeTarget` 别名一并删除）。这四个请求现在以 `METHOD_NOT_FOUND` 拒绝。GUI 的 OrgFS 适配层不再提供 `purgePlan`/`purge`（此前没有界面入口使用它们）。本机空间清除 `orgfs.space_purge` 与 `hyprial org fs purge run SPACE [--yes]` 不变；`orgfs.status` 的 `parked_commits` 字段不变（由后续包处理）。旧宿主类上的实现保留到切换包删除旧实现。新的永久删除由后续的 `remove(permanent=True)` 提供。生成物（openapi、GUI 客户端、contract mock、golden manifest、CLI surface 与命令清单）由集成者重新生成。无迁移代码。
-- OrgFS 常驻持有方角色 A5（owner 2026-11-25，Q3）：删除 daemon 请求 `orgfs.serve`（请求目录声明与示例、迁移记录、IPC 统计表、OrgFS 桥分派与写表）、CLI `hyprial org fs space serve`、`OrgFs` Protocol 与运行时的 `serve`，以及它的 replica 创建/复用路径（`_ServeSpace`、`_serve_sync`、`_create_or_reuse_replica`）。目录公告不再带 `resident` 角色；重建后的追赶只调度被推迟的对端，`orgfs.sync.post-rebuild` 日志去掉 `residentSpaces` 与 `onlineHolderPairs` 字段。`orgfs.serve` 现在以 `METHOD_NOT_FOUND` 拒绝；本机不再出现在自己的 `holders_online` 里（以前只在 serve 之后出现）。`orgfs.status` 的字段、`checkout`、`fs space purge` 不变；`storage/replica*` 与 mesh 中的 replica 分支已无法进入，留待阶段 E 删除。已有的 `state/orgfs/replica/<space>` 目录不再被读取，仍由 `fs space purge` 清除。无迁移代码。
-- OrgFS 节点历史 A3（owner 2026-11-25，Q5，不做历史）：删除 daemon 请求 `orgfs.history`（请求目录声明与示例、`HISTORY_ENTRY`/`HISTORY_NODE` 线路 schema、迁移记录、IPC 统计表、OrgFS 桥分派与 org-context 读表）、MCP 工具 `orgfs_history`、CLI `hyprial org fs history`，以及 `OrgFs` Protocol 与 `LocalOrgFs` 的 `history`、值对象 `HistoryEntry` 和只服务于它的 `_snapshot_info`。该方法现在以 `METHOD_NOT_FOUND` 拒绝。`restore`、`trash`、purge、`document_authors`、`watch` 不变；内存快照与内存历史（`space.snapshots`、`space.history`）仍由写入路径维护、由 `restore`/purge/`document_authors` 使用。GUI 历史面板由 GUI 切片同时删除；生成物（openapi、GUI 客户端、contract mock、golden manifest、CLI surface 与命令清单）由集成者重新生成。无迁移代码。
-- OrgFS 结构化文档退役（owner 2026-11-25，Q6，未找到消费者）：删除 `OrgFs.open_doc` 与 `LocalOrgFs.open_doc`、`document/structured.py`（`StructuredOrgDoc`、`DocMap`、`DocList`、`DocText`）、`orgfs/api.py` 中的 `OrgDoc`/`DocMap`/`DocList`/`DocText` 协议与 `hyprial.daemon.impl.orgfs` 对它们的导出，以及只为它存在的空间状态命令 `_ApplyStructuredUpdate` 和遗留的 `_OrgDoc`。没有 daemon 请求方法、CLI、MCP 或 GUI 入口受影响；普通文本与字节写入路径不变。已由 `open_doc` 写入文档的 map/list 根仍留在 CRDT 状态里，不再有读写入口。无迁移代码。
+- OrgFS 内容清除公共面 D4a（owner 2026-11-25，Q4：只从当前状态删除，不做全网历史清除与封禁）：删除 daemon 请求 `orgfs.purge_plan`、`orgfs.purge`、`orgfs.purge_status`、`orgfs.unban`（请求目录声明与示例、迁移记录、IPC 统计表、OrgFS 桥分派与读写表）、MCP 工具 `orgfs_purge_status`、CLI `mobe org fs purge plan|status|unban` 与 `mobe org fs purge run` 的 `PLAN_ID` 参数、契约文档 `contract/orgfs/content-purge.md`，以及 `OrgFs` Protocol 的 `purge_plan`、`purge`、`purge_status`、`unban`、`parked_commits`、`document_covers_member_add` 和 `mobe.daemon.impl.orgfs` 对 `PurgePlan`/`PurgeResult`/`PurgeStatus` 的导出（`PurgeTarget` 别名一并删除）。这四个请求现在以 `METHOD_NOT_FOUND` 拒绝。GUI 的 OrgFS 适配层不再提供 `purgePlan`/`purge`（此前没有界面入口使用它们）。本机空间清除 `orgfs.space_purge` 与 `mobe org fs purge run SPACE [--yes]` 不变；`orgfs.status` 的 `parked_commits` 字段不变（由后续包处理）。旧宿主类上的实现保留到切换包删除旧实现。新的永久删除由后续的 `remove(permanent=True)` 提供。生成物（openapi、GUI 客户端、contract mock、golden manifest、CLI surface 与命令清单）由集成者重新生成。无迁移代码。
+- OrgFS 常驻持有方角色 A5（owner 2026-11-25，Q3）：删除 daemon 请求 `orgfs.serve`（请求目录声明与示例、迁移记录、IPC 统计表、OrgFS 桥分派与写表）、CLI `mobe org fs space serve`、`OrgFs` Protocol 与运行时的 `serve`，以及它的 replica 创建/复用路径（`_ServeSpace`、`_serve_sync`、`_create_or_reuse_replica`）。目录公告不再带 `resident` 角色；重建后的追赶只调度被推迟的对端，`orgfs.sync.post-rebuild` 日志去掉 `residentSpaces` 与 `onlineHolderPairs` 字段。`orgfs.serve` 现在以 `METHOD_NOT_FOUND` 拒绝；本机不再出现在自己的 `holders_online` 里（以前只在 serve 之后出现）。`orgfs.status` 的字段、`checkout`、`fs space purge` 不变；`storage/replica*` 与 mesh 中的 replica 分支已无法进入，留待阶段 E 删除。已有的 `state/orgfs/replica/<space>` 目录不再被读取，仍由 `fs space purge` 清除。无迁移代码。
+- OrgFS 节点历史 A3（owner 2026-11-25，Q5，不做历史）：删除 daemon 请求 `orgfs.history`（请求目录声明与示例、`HISTORY_ENTRY`/`HISTORY_NODE` 线路 schema、迁移记录、IPC 统计表、OrgFS 桥分派与 org-context 读表）、MCP 工具 `orgfs_history`、CLI `mobe org fs history`，以及 `OrgFs` Protocol 与 `LocalOrgFs` 的 `history`、值对象 `HistoryEntry` 和只服务于它的 `_snapshot_info`。该方法现在以 `METHOD_NOT_FOUND` 拒绝。`restore`、`trash`、purge、`document_authors`、`watch` 不变；内存快照与内存历史（`space.snapshots`、`space.history`）仍由写入路径维护、由 `restore`/purge/`document_authors` 使用。GUI 历史面板由 GUI 切片同时删除；生成物（openapi、GUI 客户端、contract mock、golden manifest、CLI surface 与命令清单）由集成者重新生成。无迁移代码。
+- OrgFS 结构化文档退役（owner 2026-11-25，Q6，未找到消费者）：删除 `OrgFs.open_doc` 与 `LocalOrgFs.open_doc`、`document/structured.py`（`StructuredOrgDoc`、`DocMap`、`DocList`、`DocText`）、`orgfs/api.py` 中的 `OrgDoc`/`DocMap`/`DocList`/`DocText` 协议与 `mobe.daemon.impl.orgfs` 对它们的导出，以及只为它存在的空间状态命令 `_ApplyStructuredUpdate` 和遗留的 `_OrgDoc`。没有 daemon 请求方法、CLI、MCP 或 GUI 入口受影响；普通文本与字节写入路径不变。已由 `open_doc` 写入文档的 map/list 根仍留在 CRDT 状态里，不再有读写入口。无迁移代码。
 - OrgFS 历史读取 A1（`orgfs-minimal-plan-2026-11-24` 阶段 A）：删除 daemon 请求 `orgfs.read_at`、`orgfs.stat_at`（请求目录声明与示例、迁移记录、IPC 统计表、OrgFS 桥分派与 org-context 读表）、MCP 工具 `orgfs_read_at`、`orgfs_stat_at`，以及 `OrgFs` Protocol 与 `LocalOrgFs` 的 `journal_history`、`read_at`、`stat_at`、值对象 `JournalHistory`/`JournalCommit` 和只服务于 `journal_history` 的 store 读 `document_history`。这两个方法现在以 `METHOD_NOT_FOUND` 拒绝。`orgfs.history`、`orgfs.restore`、`fs history` 不变。GUI 历史面板与生成客户端仍引用 `orgfs.read_at`，由后续 GUI 切片处理。无迁移代码。
 - `channel` 能力退役（owner 2026-11-24）：能力从授权词表、`GRANTABLE_CAPABILITIES`、`CAPABILITY_ENTRY_POINTS` 与 `agent.grant.check` 的 `entryPoints` 中删除，identity 不再导出 `check_channel`；冻结码 `CHANNEL_NOT_AUTHORIZED` 从码表、`message.send` 声明、HTTP 状态映射与 GUI 客户端中删除。新授予 `channel` 返回 `INVALID_ARGUMENT`，`agent.grant.check` 返回 `ENFORCEMENT_SCOPE_INVALID`。台账读取改为跳过不在词表中的能力行（此前整次读取失败），这类行仍可按 grant id 撤销。无迁移代码，见[迁移说明](docs/guides/migration-channel-capability-retired.md)。
 - I4b：`route:<adapter>:<route>` 地址退役完成：删除 `message.send` 的 `route:` 入口（改发 `user:<owner>`，`route:` 以 `UNSUPPORTED_TARGET` 拒绝）、`targetKind: channel_route`（`targets`、`message targets`、MCP/Pi `harness_targets`）、kernel `ROUTE_URI_PREFIX`/`parse_route_uri`/`TARGET_KIND_CHANNEL_ROUTE` 与 `route` 地址族、结果字段 `routeDelivery`/`chatId`/`fanoutOf`、`message probe-delivery-paths --route` 与 doctor 的 route 族；退役线路错误码 `ROUTE_ADAPTER_UNCONFIGURED`、`ROUTE_SEND_FAILED`、`ROUTE_RESOURCES_UNSUPPORTED`、`ROUTE_RESOURCE_REPLY_UNSUPPORTED`（注册表与冻结表中删除），`message.send` 不再声明 `ROUTE_NOT_CONFIGURED`、`ROUTE_FANOUT_MEMBER_INVALID`、`ROUTE_APP_*`、`ROUTE_OPERATOR_NOT_IN_CHAT`；附件改随 `user:<owner>` 的 cell 推送发出（其它目标 `UNSUPPORTED_TARGET`，带 `replyTo` 为 `INVALID_ARGUMENT`）；Lark 用户授权 `notifyRoute` 改为 adapter 路由名，由参数或环境变量给出的旧 `route:` 值以 `INVALID_ARGUMENT` 拒绝，状态文件里记住的旧值不阻断检查与刷新、只不发通知并报 `notify-route-retired`，通知经新增的本机 operator 请求 `adapter.routes.send` 发出。保留 `ROUTE_NOT_FOUND` 与 session-route-lease 三码。无迁移代码，见[迁移说明](docs/guides/migration-route-uri-retired.md)。
 - I4a：`route:<adapter>:<route>` 地址退役第一步：会话键与会话对键不再把 `route:` 当作端点（旧行按已存的归属戳读取，无戳的 `route:` 对端行不再归档）；失败/无进展告警不再把 `route:` 视为面向人的请求方，Lark 告警回推只认 `adapter:lark:<name>`。其余由 I4b 完成。无迁移代码，见[迁移说明](docs/guides/migration-route-uri-retired.md)。
-- F1a：删除只走本机 IPC 的兼容孪生请求 `adapter.route-config.list|candidates|add|remove`，`hyprial adapter route` 改用 `adapter.routes.*`；`route add --force` 删除（改绑先 `route remove` 再 `add`），`--json` 输出改为 `adapter.routes.*` 结果（去掉 `channelsPath`/`credentialRef`/`daemonReload`，增加 `revision`/`configured`/`reloaded`/`nextAction`/`chatName`/`namesStatus`），未配置 adapter 的 `route candidates` 返回 `ADAPTER_NOT_FOUND`、观察库不可读返回 `DAEMON_ERROR`；`route list` 必须给出 adapter 名；路由命令要求 adapter 已被运行中的 daemon 加载；`adapter.routes.add|remove` 的 `expectedRevision` 改为可选，CLI 每个命令只发一个请求。见[迁移说明](docs/guides/migration-adapter-route-config-retired.md)。
+- F1a：删除只走本机 IPC 的兼容孪生请求 `adapter.route-config.list|candidates|add|remove`，`mobe adapter route` 改用 `adapter.routes.*`；`route add --force` 删除（改绑先 `route remove` 再 `add`），`--json` 输出改为 `adapter.routes.*` 结果（去掉 `channelsPath`/`credentialRef`/`daemonReload`，增加 `revision`/`configured`/`reloaded`/`nextAction`/`chatName`/`namesStatus`），未配置 adapter 的 `route candidates` 返回 `ADAPTER_NOT_FOUND`、观察库不可读返回 `DAEMON_ERROR`；`route list` 必须给出 adapter 名；路由命令要求 adapter 已被运行中的 daemon 加载；`adapter.routes.add|remove` 的 `expectedRevision` 改为可选，CLI 每个命令只发一个请求。见[迁移说明](docs/guides/migration-adapter-route-config-retired.md)。
 - T2c：明确退役 `link.*` / `threads.*` daemon 请求、`agent link` 与 `message thread` CLI 面；公开 send-link/thread 术语不再作为操作入口。持久化 `thread_id`/`threadId` 归属戳与网络 `inbox/links` 传输继续作为内部兼容边界，详见 [迁移指南](docs/guides/send-link-and-thread-removal.md)。
-- T2b：移除 `link.add`/`link.drop`/`link.list`/`link.stats` 与 `threads.get`/`threads.list` daemon 请求及 IPC `link.*` 路由、移除 `readiness` 中的 `link-service` 探针、`hyprial message conversation list --thread` 与 `THREAD` 列、`hyprial agent top` 的 `W`/`OUT`/`INJQ` 列、外显 `holdReason`/`detail`/`evicted`/`threadId`/`capacityW`/`outboundInFlight`/`inboundAwaitingInjection` 字段、六个已退役 `LINK_*` 错误码（`LINK_MINTING`、`LINK_PEER_FULL`、`LINK_RECLAIMED`、`LINK_SELF_FULL`、`LINK_UNKNOWN`、`LINK_WINDOW_FULL`）、`link.minted`/`link.reclaimed` hook 事件、`hyprial.daemon` link 门面重导出与 `contract/wire/send-links.{md,json}`；保留网络传输、持久化 `thread_id` 归属戳、`read_body`/`settle_hint`、`replyTo` 校验与 `kind`/`peer`/`legacyConversationId`。含 `threadId` 的旧列表游标以 `INVALID_ARGUMENT` 拒绝，包含 `link.minted`/`link.reclaimed` 的 hook 配置以 `ValueError` 拒绝，详见 [迁移指南](docs/guides/send-link-and-thread-removal.md)。
+- T2b：移除 `link.add`/`link.drop`/`link.list`/`link.stats` 与 `threads.get`/`threads.list` daemon 请求及 IPC `link.*` 路由、移除 `readiness` 中的 `link-service` 探针、`mobe message conversation list --thread` 与 `THREAD` 列、`mobe agent top` 的 `W`/`OUT`/`INJQ` 列、外显 `holdReason`/`detail`/`evicted`/`threadId`/`capacityW`/`outboundInFlight`/`inboundAwaitingInjection` 字段、六个已退役 `LINK_*` 错误码（`LINK_MINTING`、`LINK_PEER_FULL`、`LINK_RECLAIMED`、`LINK_SELF_FULL`、`LINK_UNKNOWN`、`LINK_WINDOW_FULL`）、`link.minted`/`link.reclaimed` hook 事件、`mobe.daemon` link 门面重导出与 `contract/wire/send-links.{md,json}`；保留网络传输、持久化 `thread_id` 归属戳、`read_body`/`settle_hint`、`replyTo` 校验与 `kind`/`peer`/`legacyConversationId`。含 `threadId` 的旧列表游标以 `INVALID_ARGUMENT` 拒绝，包含 `link.minted`/`link.reclaimed` 的 hook 配置以 `ValueError` 拒绝，详见 [迁移指南](docs/guides/send-link-and-thread-removal.md)。
 - T1c：删除 `daemon/impl/links/`、`daemon/impl/threads/`、`daemon/impl/composition/links.py`、`daemon/impl/composition/link_spaces/`、`daemon/impl/composition/threads/` 与 `compose_link_service` 及其活动测试与支撑；保持 T2b 公开面不变，并保留 `link_ledger`/`LinkAdmission`（留待 T1d）、持久化 `thread_id`/`threadId` 归属戳与 `inbox/links/` 网络传输。
 - T1d：删除 `inbox/service/link_ledger.py`、`inbox/authority/rows.py`、`dispatch/admission.py` 中的 `LinkAdmission` / `LinkGate` / `link_governed`、`outbox.link_hold` 读写及账本维护接口与活动测试；不改变 `inbox`/`outbox` 事务边界与旧库既有表/列（新库不再创建），保持 T2b/T1c 公开面、网络 `inbox/links/` 传输与持久化 `thread_id`/`threadId` 归属戳不变。
 - S3b：删除 squire 协议残留与 owner-DM 死链：诊断唤醒路径 `squire.user.*` 改为 `user.*`；退役线路错误码 `TARGET_SQUIRE_UNCONFIGURED`、`TARGET_SQUIRE_ADAPTER_UNAVAILABLE`（从注册表、冻结表与 routine 告警终止集合中删除，无兼容读取）；删除 Lark `SendOwnerDm`/`send_owner_dm`/`send_owner_dm_settled` 端口与 `owner_notice_sender`。见[迁移说明](docs/guides/migration-remove-squire.md)。
 - S3a：删除 `org.receivers.get`/`org.receivers.set` daemon 请求（含全部参数与结果字段）、OrgFS `receivers.json` 受保护分区与 register 文档格式、`users.json` 的 `squireChannel`/`threadBindings` 读取与启动迁移、`user:<owner>` 会话到 owner adapter 线程的别名（相关会话 id 改变）、agents 库 `hostedBy=squire-container`（旧行需按说明手工修复后才能读取）与 org-context 成员字段 `squire`；无兼容读取、无迁移代码。见[迁移说明](docs/guides/migration-remove-squire.md)。
-- S3c：删除 `state/users.json` owner 档案（`UserProfileStore`/`UserProfileAuthority`、`deliveryAgent`、`preferredReceiver`、`notificationRules` 等全部字段与档案 actor）、`hyprial.identity`/`hyprial.daemon` 的档案门面（`UserProfile`、`UserProfileStore`、`UserProfileError`、`PreferredReceiver`、`NotificationRule`、`active_profile`、`probe_profile`）与 kernel `parse_channel_uri`；运行能力改存独立缓存 `state/runtime-capabilities.json`（`RuntimeCapabilityStore`），`hyprial agent tiers probe --json` 回执删除 `profile`/`deliveryAgentLive`、标识改为 `user-runtime-capability`、新增 `capabilities`；PAC 短名不再从档案取用户候选；跨 owner `user:` 投递只由本机 owner 且 user agent cell 有 adapter 目标的机器受理（同一 owner 多机时，该 adapter 成员也承担 I7a 的本机推送：多机都留会重复推送，只留一台则其余机器未绑定发送方没有 IM 副本，见迁移说明第 2 节第 4 步）。旧 `users.json` 不读取、不转换，需要的能力重新 probe。见[迁移说明](docs/guides/migration-remove-squire.md)。
+- S3c：删除 `state/users.json` owner 档案（`UserProfileStore`/`UserProfileAuthority`、`deliveryAgent`、`preferredReceiver`、`notificationRules` 等全部字段与档案 actor）、`mobe.identity`/`mobe.daemon` 的档案门面（`UserProfile`、`UserProfileStore`、`UserProfileError`、`PreferredReceiver`、`NotificationRule`、`active_profile`、`probe_profile`）与 kernel `parse_channel_uri`；运行能力改存独立缓存 `state/runtime-capabilities.json`（`RuntimeCapabilityStore`），`mobe agent tiers probe --json` 回执删除 `profile`/`deliveryAgentLive`、标识改为 `user-runtime-capability`、新增 `capabilities`；PAC 短名不再从档案取用户候选；跨 owner `user:` 投递只由本机 owner 且 user agent cell 有 adapter 目标的机器受理（同一 owner 多机时，该 adapter 成员也承担 I7a 的本机推送：多机都留会重复推送，只留一台则其余机器未绑定发送方没有 IM 副本，见迁移说明第 2 节第 4 步）。旧 `users.json` 不读取、不转换，需要的能力重新 probe。见[迁移说明](docs/guides/migration-remove-squire.md)。
 - F1b：删除 desired-state 的 `channel_pins` 存储（关闭 KP-116）：`channelPins` 键不再读写，新库不再建 `channel_pins` 表，删除 `SetChannelPin`/`RemoveChannelPin`/`RemoveMigratedChannelPins` 状态命令与 `adapter_registration` 读取；升级后遗留的表行保持原样、不再读取，无自动迁移。见[迁移说明 第 7 节](docs/guides/cell-authority-migration.md)。
 - F1c：退役 `channel:` 地址写法：八个通用 adapter（discord、imessage、mail、matrix、qq、slack、telegram、whatsapp）入站改写 `adapter:<kind>:<instance>:<chat>`；会话标识、IPC 生命周期默认值、来源展示、调用方分类与 Lark 回复桥不再把 `channel:` 读作 `adapter:`（仅用户档案 squire 端点仍读取，随 S3c 删除）；kernel 公共面删除 `CHANNEL_URI_PREFIX`，新增仅读 `adapter:` 的 `parse_adapter_uri`。旧 `channel:` 记录的会话 id 改变、已入记录的历史留在旧 id 下，仍用 `channel:` 端点的 owner 绑定不再生成 adapter 线程（`user:<owner>` 会话 id 改变）；对 `channel:` 发件人的待处理消息 `message.reply` 以 `MESSAGE_REPLY_UNAVAILABLE` 拒绝并保持待处理；无改写代码。见[迁移说明 第 8 节](docs/guides/cell-authority-migration.md)。
 
@@ -41,7 +41,7 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   cell 文档（成员与 params 白名单，`expectedRevision` 必填，冲突返回
   `INVALID_ARGUMENT` 携带 `expected`/`current`；OrgFS 断开时写失败关闭为
   `ORG_SOURCE_UNREACHABLE`）。HTTP exposed，CLI 为
-  `hyprial agent cell show|apply <agent>`（`apply` 经
+  `mobe agent cell show|apply <agent>`（`apply` 经
   `--expected-revision N --file CELL.json` 提交完整成员/params 片段）。
   adapter 绑定改由 cell 文档的 `role: "adapter"` 成员持有，`adapter.list` 的
   `agent` 字段由 cell 路由索引解析（跨 cell 冲突 fail-closed 为 `null`），
@@ -50,20 +50,20 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 
 ### Changed
 
-- **不兼容：OrgFS 改为只保存当前状态的最小实现**（owner 2026-11-25）。每个空间只保存各文档的当前 CRDT 状态，不再保存逐次提交的日志与历史；磁盘布局改为 `state/orgfs/spaces/<spaceId>/` 下的 `space.json`（`layoutVersion: 3`）与 `*.state`/`*.delta` 文件，二进制内容与引用表仍在 `state/orgfs/` 顶层共用。**磁盘布局与线路协议都不兼容**：新版本不读取、不转换、不改动旧格式空间（含 `journal.sqlite3` 的目录），对它们的请求（包括 `orgfs.space_purge` 与 `orgfs.checkout`）返回 `ORGFS_LAYOUT_UNSUPPORTED`（数据含 `spaceId`、`reason`、`guide`），其他空间照常打开、daemon 照常启动；新旧节点之间不交换 OrgFS 数据，同一组织的节点要一起升级。删除的功能：节点历史（`orgfs.history`、`orgfs.read_at`、`orgfs.stat_at`、`hyprial org fs history`、MCP `orgfs_history`、GUI 历史面板）、全网内容清除（`orgfs.purge_plan`、`orgfs.purge`、`orgfs.purge_status`、`orgfs.unban`、`hyprial org fs purge plan|status|unban`、MCP `orgfs_purge_status`）、常驻持有方与副本（`orgfs.serve`、`hyprial org fs space serve`）、结构化文档 `open_doc` 与实现切换变量 `HYPRIAL_ORGFS_IMPL`；这些请求以 `METHOD_NOT_FOUND` 拒绝。改变的命令与字段：`orgfs.remove` 新增 `permanent`、CLI `hyprial org fs rm --permanent`（从当前状态彻底删除节点及其后代并释放二进制引用，只有空间 owner 或节点作者可以执行，否则 `not-owner`；受保护路径 `protected-path`）；`orgfs.restore` 去掉 `version`，CLI 为 `hyprial org fs trash restore SPACE NODE [--recursive/--no-recursive]`，恢复节点删除前的最后状态及同一次删除的后代，GUI 的目录恢复随之可用，被覆盖前的旧正文不可恢复；`orgfs.status` / `hyprial org fs space status` 的结果为 `space_id`、`synced`（布尔或 `null`）、`holders_online`、`content_pending`、`rejected_updates`，删除 `unconfirmed_commits`、`durable_holders_seen`、`parked_commits`；`org.network` 的 `directoryPending.<org>` 去掉 `parkedCommits`；错误码 `log-key-conflict`、`purged`、`snapshot-barrier`、`stale-plan` 不再声明。本机空间清除 `hyprial org fs purge run SPACE [--yes]` 保留，但不能清除旧格式空间。无迁移代码：升级前用旧版本导出、升级后重新写入，步骤、不会带过来的内容、校验与回退见[迁移指南](docs/guides/migration-orgfs-minimal.md)；被移出空间的成员只继续收到成员表，读本地没有的内容返回 `not-a-member`，二进制内容的拉取请求带请求方并由持有方按成员资格拒绝（线路格式见 `contract/wire/orgfs-sync.md`）。仍存在的限制见 known-problems KP-143 至 KP-158 与 KP-166 至 KP-170，多节点验证中发现、不属于本次改动的问题见 KP-159 至 KP-165。
+- **不兼容：OrgFS 改为只保存当前状态的最小实现**（owner 2026-11-25）。每个空间只保存各文档的当前 CRDT 状态，不再保存逐次提交的日志与历史；磁盘布局改为 `state/orgfs/spaces/<spaceId>/` 下的 `space.json`（`layoutVersion: 3`）与 `*.state`/`*.delta` 文件，二进制内容与引用表仍在 `state/orgfs/` 顶层共用。**磁盘布局与线路协议都不兼容**：新版本不读取、不转换、不改动旧格式空间（含 `journal.sqlite3` 的目录），对它们的请求（包括 `orgfs.space_purge` 与 `orgfs.checkout`）返回 `ORGFS_LAYOUT_UNSUPPORTED`（数据含 `spaceId`、`reason`、`guide`），其他空间照常打开、daemon 照常启动；新旧节点之间不交换 OrgFS 数据，同一组织的节点要一起升级。删除的功能：节点历史（`orgfs.history`、`orgfs.read_at`、`orgfs.stat_at`、`mobe org fs history`、MCP `orgfs_history`、GUI 历史面板）、全网内容清除（`orgfs.purge_plan`、`orgfs.purge`、`orgfs.purge_status`、`orgfs.unban`、`mobe org fs purge plan|status|unban`、MCP `orgfs_purge_status`）、常驻持有方与副本（`orgfs.serve`、`mobe org fs space serve`）、结构化文档 `open_doc` 与实现切换变量 `MOBE_ORGFS_IMPL`；这些请求以 `METHOD_NOT_FOUND` 拒绝。改变的命令与字段：`orgfs.remove` 新增 `permanent`、CLI `mobe org fs rm --permanent`（从当前状态彻底删除节点及其后代并释放二进制引用，只有空间 owner 或节点作者可以执行，否则 `not-owner`；受保护路径 `protected-path`）；`orgfs.restore` 去掉 `version`，CLI 为 `mobe org fs trash restore SPACE NODE [--recursive/--no-recursive]`，恢复节点删除前的最后状态及同一次删除的后代，GUI 的目录恢复随之可用，被覆盖前的旧正文不可恢复；`orgfs.status` / `mobe org fs space status` 的结果为 `space_id`、`synced`（布尔或 `null`）、`holders_online`、`content_pending`、`rejected_updates`，删除 `unconfirmed_commits`、`durable_holders_seen`、`parked_commits`；`org.network` 的 `directoryPending.<org>` 去掉 `parkedCommits`；错误码 `log-key-conflict`、`purged`、`snapshot-barrier`、`stale-plan` 不再声明。本机空间清除 `mobe org fs purge run SPACE [--yes]` 保留，但不能清除旧格式空间。无迁移代码：升级前用旧版本导出、升级后重新写入，步骤、不会带过来的内容、校验与回退见[迁移指南](docs/guides/migration-orgfs-minimal.md)；被移出空间的成员只继续收到成员表，读本地没有的内容返回 `not-a-member`，二进制内容的拉取请求带请求方并由持有方按成员资格拒绝（线路格式见 `contract/wire/orgfs-sync.md`）。仍存在的限制见 known-problems KP-143 至 KP-158 与 KP-166 至 KP-170，多节点验证中发现、不属于本次改动的问题见 KP-159 至 KP-165。
 - cell 文档 harness 成员的 `cell.members.<ref>.allow` / `deny` 由成员 reconcile
   生效（I6-5a）：仅策略变化时按 `cell.member.policy.apply` 停启该成员、校验
   worker ready 帧回执的策略 digest，失败时重启上一次已验证的策略并把 cell
   标为 degraded（文档不被改写）；`allow`/`deny` 类型错误或重叠时整个修订
   不生效（`members-policy-type` / `members-policy-overlap`）。没有策略映射的
   harness（当前除 `claude` 外）声明策略时该成员失败。独立 authority 应用循环
-  不再随 daemon 启动，`HYPRIAL_AUTHORITY_SUPERVISOR` /
-  `HYPRIAL_AUTHORITY_STORE` / `HYPRIAL_AUTHORITY_AUDIT` 不再起作用。代码中不再有
+  不再随 daemon 启动，`MOBE_AUTHORITY_SUPERVISOR` /
+  `MOBE_AUTHORITY_STORE` / `MOBE_AUTHORITY_AUDIT` 不再起作用。代码中不再有
   受管 worker 的默认 CLI allow/deny：`claude` 成员未声明时由 agent cell registrar
-  把 `managed-worker` 模板规则写入 cell 文档，所有启动（`hyprial agent start`、
-  恢复、崩溃重启）只读 cell 文档，文档没有策略时 worker 只带 harness-bridge
+  把 `managed-worker` 模板规则写入 cell 文档，所有启动（`mobe agent start`、
+  恢复、崩溃重启）只读 cell 文档，文档没有策略时 worker 只带 mobe
   工具。restore 留下停机（行状态 `failed`）的 agent 不会被任何 cell 文档修订（包括模板种子）
-  启动，只有 `hyprial agent start` 会；与文档不一致的运行中 harness 对同一个期望配置
+  启动，只有 `mobe agent start` 会；与文档不一致的运行中 harness 对同一个期望配置
   最多重启一次（KP-122）。详见 [cell-authority-migration](docs/guides/cell-authority-migration.md) 第 9 节。
 
 ### Removed
@@ -76,12 +76,12 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   owner 批准（Q0-e）。详见
   [cell-authority-migration](docs/guides/cell-authority-migration.md) 第 10 节。
 - `adapter.pin` / `adapter.pins` / `adapter.unpin`（IPC、CLI
-  `hyprial adapter pin|unpin`）与 `authority.set` / `authority.get` /
-  `authority.list`（IPC、CLI `hyprial agent authority …`）：pins 表、identity
+  `mobe adapter pin|unpin`）与 `authority.set` / `authority.get` /
+  `authority.list`（IPC、CLI `mobe agent authority …`）：pins 表、identity
   pin 命令、removal pin custody 与公开 AuthoritySet 写/读面一并退役
   （独立 authority_service 仅 drain 既有任务，cell 文档的 allow/deny 到 I6-5
   才接入应用循环）。**升级不自动迁移**：升级前请导出 pins 与 AuthoritySet，
-  升级后用 `hyprial agent cell apply` 重建；未迁移的旧 pin 不再隐式生效。
+  升级后用 `mobe agent cell apply` 重建；未迁移的旧 pin 不再隐式生效。
   agent 行与 `ps` 不再有 `pinnedAdapters`；`agent.destroy.preview` 的
   `pinnedAdapters` 改名 `adapterBindings`、`agent.destroy` 的
   `unpinnedAdapters` 改名 `unboundAdapters`（同样来自 cell 文档）；
@@ -101,7 +101,7 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 - pac：owner 对处于 held 状态的 workflow graph 会收到提醒（`actor_alert`，仅提醒），其空闲 worker 保持停止；PAC schema 19→20（`workflow_graphs.held_at_ms`，含 journal backfill），**单向升级，不可回滚到 schema 19 的版本**（#2140）。
 - GUI：将 `intg/gui-v1` 合入本发布线，包含聊天与频道读取切片（#2279）；gui-v1 上已合并的测试等待预算调整（#2365）与 CI 规则清理（#2368）随同进入。
 - GUI：优化 Agent 详情的信息层级，固定“概览、凭据与授权、关联”三页签，并补强跨视口与浏览器合同测试。
-- 寻址：agent 稳定 id 寻址（UUID addressing，P2–P4，`ID_FORM_MINTING=True`）。每个 agent 有稳定的 `agentId`，官方地址改为 `agent:<owner>:<node>:a.<id>`；新增可改的显示名 `displayName` 与 `hyprial agent rename` / `agent.rename`（HTTP 暴露为 `/daemon/request/agent.rename`）；`targets`、`agent list`、`AGENT_IDENTITY_SNAPSHOT` 输出 `agentId`/`displayName`，`org.network` 输出 `deviceUid`。合约见 `contract/identity/agent-addressing.md`、`contract/identity/agent-naming.md`。
+- 寻址：agent 稳定 id 寻址（UUID addressing，P2–P4，`ID_FORM_MINTING=True`）。每个 agent 有稳定的 `agentId`，官方地址改为 `agent:<owner>:<node>:a.<id>`；新增可改的显示名 `displayName` 与 `mobe agent rename` / `agent.rename`（HTTP 暴露为 `/daemon/request/agent.rename`）；`targets`、`agent list`、`AGENT_IDENTITY_SNAPSHOT` 输出 `agentId`/`displayName`，`org.network` 输出 `deviceUid`。合约见 `contract/identity/agent-addressing.md`、`contract/identity/agent-naming.md`。
 - GUI：Org 成员页接入 `orgfs.members`，显示真实 space 成员；成员或机器读失败时保持“状态未确认”，不伪造 `isMe` 或机器关联（#2523）。
 
 - GUI：补齐身份与入门（identity/onboarding）daemon request 接线。launcher 以显式 home、state 目录和 daemon socket 准入 GUI request-http 子进程；`GuiRuntimeHost` 在 `bootstrap`（空 home）与 `serving`（已认证 owner）两阶段提供八个方法：`auth.login.begin`、`auth.operation.get`、`auth.operation.cancel`、`onboarding.status`、`auth.logout`、`auth.relogin`、`onboarding.device.ensure`、`onboarding.initialize`；GUI 账号控件改走生成的客户端，并按 operation receipt 呈现状态。
@@ -113,18 +113,18 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 ### Changed
 
 - 推送（I3，关闭 KP-113）：发送方的 cell 有 adapter 角色成员时，daemon 把发给 `user:<owner>` 的副本直接推到该 cell 写明的飞书聊天（`via: "cell"`；`pushCode` 可与 `pushed: true` 同时出现，表示有聊天没推到），不再转交 user-proxy；这份副本只在发送时尝试一次，不让已入队的发送失败，也不重试。读不到发送方 cell 时答 `USER_DELIVERY_UNAVAILABLE` 且不转交。`route:` 发送改走同一个按 (adapter, route) 的推送原语，答复不变。见[迁移说明](docs/guides/migration-im-push-by-agent-binding.md#3-绑定了飞书-adapter-的-agent推到它自己的聊天i3)。
-- 推送（I7a）：daemon 不再把 owner 的副本转交 user-proxy。没有 adapter 成员的 agent 与 operator 发给 `user:<owner>` 的副本，以及其他 owner 发来的消息，由 daemon 推到本机 user agent（`hyprial-user`）cell 写明的聊天（`via: "user-agent"`，取代 `via: "user-proxy"`）；只尝试一次。`agent.cell.get` / `agent.cell.update`（`hyprial agent cell show|apply hyprial-user`）对 user agent 开放：只能改 adapter 成员、其 `adapter` 与 `user` 连接，其余改动答 `INVALID_ARGUMENT`，改模板答 `USER_AGENT_IMMUTABLE`，只有本机操作者能读。user agent cell 只往外推、不接收：`adapter.list` 的 `agent` 不会是 user agent，同一 adapter 可同时绑定一个普通 agent。`message.send` 不再声明 `PROXY_SEND_REFUSED`。user-proxy 设置命令在本版本仍能运行但不再生效，同一发布内删除。见[迁移说明](docs/guides/migration-im-push-by-agent-binding.md#4-没有-adapter-的-agent-与-operator经-user-agent-cell-推送i7a)。
-- 组织与凭据（OC4）：取消个人 org（`ORG_KIND_PERSONAL`、`personal_org_for`、`org/membership/personal.py`、`org.personal.ensure`、`AGENT_LAST_ORG`/`AGENT_PERSONAL_ORG`），仅保留 `group-*` 工作组织且 agent 所属组织列表可为空（J10）；`owner_store` 与模型凭据授权迁至本机 `<HYPRIAL_HOME>/state/` 存储（J22）；清除遗留 `binding.json` 读写面并保留 `state/tailcat/machine-binding.json`（J21）。代码零自动迁移，手工步骤见[迁移指南](docs/guides/migration-org-no-personal.md)。
+- 推送（I7a）：daemon 不再把 owner 的副本转交 user-proxy。没有 adapter 成员的 agent 与 operator 发给 `user:<owner>` 的副本，以及其他 owner 发来的消息，由 daemon 推到本机 user agent（`mobe-user`）cell 写明的聊天（`via: "user-agent"`，取代 `via: "user-proxy"`）；只尝试一次。`agent.cell.get` / `agent.cell.update`（`mobe agent cell show|apply mobe-user`）对 user agent 开放：只能改 adapter 成员、其 `adapter` 与 `user` 连接，其余改动答 `INVALID_ARGUMENT`，改模板答 `USER_AGENT_IMMUTABLE`，只有本机操作者能读。user agent cell 只往外推、不接收：`adapter.list` 的 `agent` 不会是 user agent，同一 adapter 可同时绑定一个普通 agent。`message.send` 不再声明 `PROXY_SEND_REFUSED`。user-proxy 设置命令在本版本仍能运行但不再生效，同一发布内删除。见[迁移说明](docs/guides/migration-im-push-by-agent-binding.md#4-没有-adapter-的-agent-与-operator经-user-agent-cell-推送i7a)。
+- 组织与凭据（OC4）：取消个人 org（`ORG_KIND_PERSONAL`、`personal_org_for`、`org/membership/personal.py`、`org.personal.ensure`、`AGENT_LAST_ORG`/`AGENT_PERSONAL_ORG`），仅保留 `group-*` 工作组织且 agent 所属组织列表可为空（J10）；`owner_store` 与模型凭据授权迁至本机 `<MOBE_HOME>/state/` 存储（J22）；清除遗留 `binding.json` 读写面并保留 `state/tailcat/machine-binding.json`（J21）。代码零自动迁移，手工步骤见[迁移指南](docs/guides/migration-org-no-personal.md)。
 - cell：cell 种类收敛为 `agent` 与 `org`（OC1b），退役 `department`（由子 org 取代，J24）。新增 `org` cell 纯解析校验（`cells/org/`：`org.*` 参数、`members` 角色与 `u.<sub>` 去重、设备与密钥成对校验、`permissions={}`、必须显式指定 `scope.org`），参数来源仅保留 `agent`（`PARAM_SOURCE_KINDS = {"agent"}`），`agent` cell 拒绝 `org.*` 参数；旧 `department` 文档不再解码、不读取也不删除，参见 [迁移说明](docs/guides/migration-cell-authority-uid.md#8-退役-department-celloc1b)。
-- org：OC7 组织生命周期。`hyprial org delete` 改为在 tailnet authority 设备上执行的两步确认删除（预览绑定 revision、authority 与设备集合，确认时先复核再写 OrgFS 墓碑并关闭 tailnet，authority 保留已关闭名册供成员获知删除，之后由 owner `hyprial org leave` 清理）；没有 org cell 的存量 org 不再被任何入口自动补建，成员操作返回 `ORG_CELL_UNBOUND`；名单写入只在当前 tailnet authority 设备上接受（M2）。新增错误码 `ORG_CELL_UNBOUND`、`ORG_ALREADY_DELETED`，sidecar 新增 `tailnet-shutdown`/`tailnet-forget` 操作。有子 org 时按叶子优先删除：父 org 在仍有未删除的子 org 时返回 `OPERATION_CONFLICT`；删除子 org 不关闭、不遗忘它沿用的父 tailnet，只写墓碑、撤销子 org 成员并退役其 org cell；子 org 的名单写入与成员移除同样只在它沿用的 tailnet authority 设备上接受。GUI「删除组织」执行同样的两步删除：打开对话框时取预览并展示受影响设备、管理设备与不可恢复，输入组织名后带预览的 `operationId` 确认，只有确认阶段为 `complete` 才提示已删除；确认失败或阶段未完成时刷新组织列表并提示可能已部分执行、再次删除会继续完成。删除后同名 org 在本 home 不可重建，需换名重建并重新邀请成员，见[迁移说明](docs/guides/migration-oc7-org-lifecycle.md)。
-- CLI：`hyprial logout` 改为只发一次 daemon `auth.logout`（没有 daemon 时先启动），不再在进程内停 daemon、证明退出、取身份锁或删凭据；`--json` 的 `daemon` 字段改为 `{stopRequested}`。bootstrap daemon 对没有登录产物的 home 的 `auth.logout` 改为完成回执（`removed: []`），不再答 `BOOTSTRAP_IDENTITY_UNAVAILABLE`；`auth.logout` 错误闭集删除从不抛出的 `DAEMON_STOP_UNPROVEN`，logout 回执 `failure.reason` 与 `SUBMIT_OUTCOME_UNKNOWN` 数据的 `reason` 枚举删除无产出方的 `stop-unproven`；bootstrap 的 `expectedEpoch` 改与 `ping` 公布的 epoch 比较；`AUTH_OPERATION_CONFLICT`、`AUTH_OPERATION_NOT_FOUND`、`DEVICE_ENSURE_FAILED`、`REGISTRATION_UNAVAILABLE` 进入线路错误码登记（拼写不变）。脚本需人工调整，见[迁移说明](docs/guides/migration-logout-single-request.md)。
-- 群聊（group conversation）：群消息只唤醒 `mentions` 中明确 `@` 的 agent 成员，不论作者是人还是 agent；未 `@` 任何人的消息照常写入群文档供历史读取但不唤醒任何人（Allen 2026-11-21 裁定取代 R28 前两条）。经 `message.reply`（`hyprial message reply` 与 `harness_reply`）在群内回复时，daemon 默认把被回复消息的作者写入条目的 `mentions`（仅当该作者是另一个当前 `agent` 成员时；回复人类 owner、回复自己或原发件人已不是成员时不加），并支持 `--mention` / `mentions` 追加成员与 `--no-mention` / `noMention` 取消默认 `@`；注意两个 agent 之间互相回复会因此持续互相唤醒且没有跳数上限，需要收敛或中止互相唤醒时需显式传入 `--no-mention` / `noMention=true`。如需不被 `@` 也自动跟进群消息，由 agent 在运行时给自己添加定时查看群历史的 routine（以数据形式在运行中配置，不写死在代码里）。
-- internal：线路错误码常量与 `ALL_CODES` 由 `kernel` 的 `ipc_errors` 迁入根级共享包 `src/hyprial/error/codes.py`（错误词汇不属于后端逻辑，各层可直接导入）；`hyprial.kernel.ipc_errors` 重新导出全部常量，名称、取值、顺序不变，无已发布代码变化。
-- CLI：没有账号的 home 上的首次登录由 daemon 一次性完成（Z-5）。`hyprial login` 在没有 daemon 时先启动 bootstrap daemon，显示验证 URL 与用户码、打开浏览器（`--no-open` 不打开），然后只发一次 `auth.login.begin`（`until: serving`）和一次带 `waitSeconds` 的 `auth.operation.get`；授权、设备登记、用户密钥与进入 serving（同一进程）都在 daemon 里完成，Ctrl-C 只发一次 `auth.operation.cancel`（身份已提交时退出码 130，daemon 自己完成登录）。设备登记失败不使登录失败：退出 0、`device.ready:false`，daemon 在每次 serving 启动时尝试一次。同一变更修复了 bootstrap daemon 持有身份事务锁时首次登录在授权后 15 秒以 `IDENTITY_TRANSACTION_BUSY` 失败的缺陷。`login --json` 的发布键不变（`device`、`daemon` 块的内部键有差异，见 PR 的 Contract-Impact）。
-- CLI：`hyprial init` 不再登录。没有账号的 home 上它创建 home、启动 bootstrap daemon，输出 `phase: bootstrap`、`owner: null` 与 `nextSteps: ["hyprial login"]`，不再有 `identity`、`device`、`verificationUri`、`userCode`；安装脚本的提示改为 `Next: run "hyprial init", then "hyprial login".`。
-- 登录与账号模型（L3）：确立单 `HYPRIAL_HOME` 永久绑定单 uid；同一 `(issuer, userId)` 改名重新登录（含登出后再登录）保留绑定 `owner` 并只更新 `settings.username` 与 GUI 展示名（`username ?? owner`）；不同 uid 且存在遗留业务数据、或未绑定但存在遗留业务数据时在提交前以 `IDENTITY_CONFLICT` 零写入拒绝，见 [迁移说明：单 `HYPRIAL_HOME` 绑定单一账号](docs/guides/migration-account-binding.md)。
-- 升级注意（L3，KP-121）：升级前处于登录态的老 home 没有 `settings.homeAccount`，要在新版本上以同一账号重新登录一次才会写入；在此之前执行 `hyprial logout` 再登录会被 `IDENTITY_CONFLICT`（`reason=home-binding-missing`）拒绝，登出不会自动补写绑定。已发生时按迁移说明第 5 节手工补写 `homeAccount`。
-- GUI CLI：删除源码 checkout 的自动 `.worktrees/gui-dev-auto`（`hyprial gui dev` 改为直接使用该 checkout 自身的 `gui/`，不创建工作树、不 `npm ci`），并删除普通模式的 `--gui-home` / `HYPRIAL_GUI_HOME` 构建目录入口；普通 `hyprial gui` 传 `--gui-home` 返回 `INVALID_ARGUMENT`，调用环境中设置 `HYPRIAL_GUI_HOME` 返回 `GUI_CONFIG_CONFLICT`。
+- org：OC7 组织生命周期。`mobe org delete` 改为在 tailnet authority 设备上执行的两步确认删除（预览绑定 revision、authority 与设备集合，确认时先复核再写 OrgFS 墓碑并关闭 tailnet，authority 保留已关闭名册供成员获知删除，之后由 owner `mobe org leave` 清理）；没有 org cell 的存量 org 不再被任何入口自动补建，成员操作返回 `ORG_CELL_UNBOUND`；名单写入只在当前 tailnet authority 设备上接受（M2）。新增错误码 `ORG_CELL_UNBOUND`、`ORG_ALREADY_DELETED`，sidecar 新增 `tailnet-shutdown`/`tailnet-forget` 操作。有子 org 时按叶子优先删除：父 org 在仍有未删除的子 org 时返回 `OPERATION_CONFLICT`；删除子 org 不关闭、不遗忘它沿用的父 tailnet，只写墓碑、撤销子 org 成员并退役其 org cell；子 org 的名单写入与成员移除同样只在它沿用的 tailnet authority 设备上接受。GUI「删除组织」执行同样的两步删除：打开对话框时取预览并展示受影响设备、管理设备与不可恢复，输入组织名后带预览的 `operationId` 确认，只有确认阶段为 `complete` 才提示已删除；确认失败或阶段未完成时刷新组织列表并提示可能已部分执行、再次删除会继续完成。删除后同名 org 在本 home 不可重建，需换名重建并重新邀请成员，见[迁移说明](docs/guides/migration-oc7-org-lifecycle.md)。
+- CLI：`mobe logout` 改为只发一次 daemon `auth.logout`（没有 daemon 时先启动），不再在进程内停 daemon、证明退出、取身份锁或删凭据；`--json` 的 `daemon` 字段改为 `{stopRequested}`。bootstrap daemon 对没有登录产物的 home 的 `auth.logout` 改为完成回执（`removed: []`），不再答 `BOOTSTRAP_IDENTITY_UNAVAILABLE`；`auth.logout` 错误闭集删除从不抛出的 `DAEMON_STOP_UNPROVEN`，logout 回执 `failure.reason` 与 `SUBMIT_OUTCOME_UNKNOWN` 数据的 `reason` 枚举删除无产出方的 `stop-unproven`；bootstrap 的 `expectedEpoch` 改与 `ping` 公布的 epoch 比较；`AUTH_OPERATION_CONFLICT`、`AUTH_OPERATION_NOT_FOUND`、`DEVICE_ENSURE_FAILED`、`REGISTRATION_UNAVAILABLE` 进入线路错误码登记（拼写不变）。脚本需人工调整，见[迁移说明](docs/guides/migration-logout-single-request.md)。
+- 群聊（group conversation）：群消息只唤醒 `mentions` 中明确 `@` 的 agent 成员，不论作者是人还是 agent；未 `@` 任何人的消息照常写入群文档供历史读取但不唤醒任何人（Allen 2026-11-21 裁定取代 R28 前两条）。经 `message.reply`（`mobe message reply` 与 `harness_reply`）在群内回复时，daemon 默认把被回复消息的作者写入条目的 `mentions`（仅当该作者是另一个当前 `agent` 成员时；回复人类 owner、回复自己或原发件人已不是成员时不加），并支持 `--mention` / `mentions` 追加成员与 `--no-mention` / `noMention` 取消默认 `@`；注意两个 agent 之间互相回复会因此持续互相唤醒且没有跳数上限，需要收敛或中止互相唤醒时需显式传入 `--no-mention` / `noMention=true`。如需不被 `@` 也自动跟进群消息，由 agent 在运行时给自己添加定时查看群历史的 routine（以数据形式在运行中配置，不写死在代码里）。
+- internal：线路错误码常量与 `ALL_CODES` 由 `kernel` 的 `ipc_errors` 迁入根级共享包 `src/mobe/error/codes.py`（错误词汇不属于后端逻辑，各层可直接导入）；`mobe.kernel.ipc_errors` 重新导出全部常量，名称、取值、顺序不变，无已发布代码变化。
+- CLI：没有账号的 home 上的首次登录由 daemon 一次性完成（Z-5）。`mobe login` 在没有 daemon 时先启动 bootstrap daemon，显示验证 URL 与用户码、打开浏览器（`--no-open` 不打开），然后只发一次 `auth.login.begin`（`until: serving`）和一次带 `waitSeconds` 的 `auth.operation.get`；授权、设备登记、用户密钥与进入 serving（同一进程）都在 daemon 里完成，Ctrl-C 只发一次 `auth.operation.cancel`（身份已提交时退出码 130，daemon 自己完成登录）。设备登记失败不使登录失败：退出 0、`device.ready:false`，daemon 在每次 serving 启动时尝试一次。同一变更修复了 bootstrap daemon 持有身份事务锁时首次登录在授权后 15 秒以 `IDENTITY_TRANSACTION_BUSY` 失败的缺陷。`login --json` 的发布键不变（`device`、`daemon` 块的内部键有差异，见 PR 的 Contract-Impact）。
+- CLI：`mobe init` 不再登录。没有账号的 home 上它创建 home、启动 bootstrap daemon，输出 `phase: bootstrap`、`owner: null` 与 `nextSteps: ["mobe login"]`，不再有 `identity`、`device`、`verificationUri`、`userCode`；安装脚本的提示改为 `Next: run "mobe init", then "mobe login".`。
+- 登录与账号模型（L3）：确立单 `MOBE_HOME` 永久绑定单 uid；同一 `(issuer, userId)` 改名重新登录（含登出后再登录）保留绑定 `owner` 并只更新 `settings.username` 与 GUI 展示名（`username ?? owner`）；不同 uid 且存在遗留业务数据、或未绑定但存在遗留业务数据时在提交前以 `IDENTITY_CONFLICT` 零写入拒绝，见 [迁移说明：单 `MOBE_HOME` 绑定单一账号](docs/guides/migration-account-binding.md)。
+- 升级注意（L3，KP-121）：升级前处于登录态的老 home 没有 `settings.homeAccount`，要在新版本上以同一账号重新登录一次才会写入；在此之前执行 `mobe logout` 再登录会被 `IDENTITY_CONFLICT`（`reason=home-binding-missing`）拒绝，登出不会自动补写绑定。已发生时按迁移说明第 5 节手工补写 `homeAccount`。
+- GUI CLI：删除源码 checkout 的自动 `.worktrees/gui-dev-auto`（`mobe gui dev` 改为直接使用该 checkout 自身的 `gui/`，不创建工作树、不 `npm ci`），并删除普通模式的 `--gui-home` / `MOBE_GUI_HOME` 构建目录入口；普通 `mobe gui` 传 `--gui-home` 返回 `INVALID_ARGUMENT`，调用环境中设置 `MOBE_GUI_HOME` 返回 `GUI_CONFIG_CONFLICT`。
 - org-work：`org work ls/show` 仅作为普通 `orgfs.ls/read` 的只读快捷入口；`work/` 下的文档可用任意文件名，正文与历史保留。编辑、重命名、冲突处理和恢复统一使用 OrgFS；PAC 概览只展示当前文档及可选元数据诊断，不再依赖 work 专用历史或本机审批账本（#2214）。旧的 work 写命令、collect/finish 和全部 12 个 `work.*` IPC 已移除；自定义 agent skill/routine 中的旧调用需要同步改写，详见 [work 契约](contract/work-items/README.md)。
 - GUI：产品既有路由统一为本地 v13 视觉语言，共享按钮收敛为无蓝色胶囊与紧凑文本动作，窄屏导航改为响应式底部栏。
 - GUI：Connections 页面改由共享模块 surface 承载，保留正式 daemon/wiring，并为飞书解绑提供对账（unpin）流程。
@@ -196,22 +196,22 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 ### Removed
 
 - daemon：删除 `user-proxy` harness 种类（I7b-2）：其 python worker、`forward` 帧与「以 worker 身份转发」的发送路径，`message.send` 不再出现 `FORWARD_TARGET_UNKNOWN`，`contract/workers/user-proxy` 删除；desired state 里留有 `user-proxy` 启动记录的 home 读不出 desired state、daemon 起不来（无兼容代码），升级前须销毁 user-proxy，修复步骤见[迁移说明](docs/guides/migration-im-push-by-agent-binding.md#14-user-proxy-已删除i7b)。
-- CLI：删除 `hyprial user proxy setup|status` 与 `hyprial agent start user-proxy`（I7b-1），替代为 `hyprial agent cell show|apply hyprial-user`；`hyprial user-proxy` 不再提示 `moved:`。组织 ACL 空间的写入与 `org.acl.*` 不再单独放行 owner 的 user-proxy，只认 owner 的终端与显式授权的 agent（错误码不变）。已有 user-proxy 的 home 须在升级前销毁它，见[迁移说明](docs/guides/migration-im-push-by-agent-binding.md#14-user-proxy-已删除i7b)。
-- 登录与账号切换（L3）：删除 `src/hyprial/daemon/impl/owner_migration/`、startup 自动执行的 `migrate_owner_if_needed`、`ping.migration` 字段、`identity.owner_migration.applied` 启动日志事件，以及 `hyprial.daemon` 公共面的 8 个 `owner_migration` 导出；按 A7(b) 退役三个冻结错误码 `OWNER_MIGRATION_CUSTODY_CONFLICT`、`OWNER_MIGRATION_CUSTODY_UNREADABLE`、`OWNER_MIGRATION_HOSTED_CONFLICT`。
-- CLI：删除 `hyprial login --switch-account` 与 `--dry-run` 选项（`--force` 与 `--no-daemon` 均不存在）及遗留 CLI 进程内登录/切换/预览管线（`commands/login/flow.py`、`shell/impl/login/preview.py`、`shell/impl/login/user_key/`）。
+- CLI：删除 `mobe user proxy setup|status` 与 `mobe agent start user-proxy`（I7b-1），替代为 `mobe agent cell show|apply mobe-user`；`mobe user-proxy` 不再提示 `moved:`。组织 ACL 空间的写入与 `org.acl.*` 不再单独放行 owner 的 user-proxy，只认 owner 的终端与显式授权的 agent（错误码不变）。已有 user-proxy 的 home 须在升级前销毁它，见[迁移说明](docs/guides/migration-im-push-by-agent-binding.md#14-user-proxy-已删除i7b)。
+- 登录与账号切换（L3）：删除 `src/mobe/daemon/impl/owner_migration/`、startup 自动执行的 `migrate_owner_if_needed`、`ping.migration` 字段、`identity.owner_migration.applied` 启动日志事件，以及 `mobe.daemon` 公共面的 8 个 `owner_migration` 导出；按 A7(b) 退役三个冻结错误码 `OWNER_MIGRATION_CUSTODY_CONFLICT`、`OWNER_MIGRATION_CUSTODY_UNREADABLE`、`OWNER_MIGRATION_HOSTED_CONFLICT`。
+- CLI：删除 `mobe login --switch-account` 与 `--dry-run` 选项（`--force` 与 `--no-daemon` 均不存在）及遗留 CLI 进程内登录/切换/预览管线（`commands/login/flow.py`、`shell/impl/login/preview.py`、`shell/impl/login/user_key/`）。
 - 已销毁 agent 的名字不再冻结（owner 2026-11-19 决定，取消裁决 X 的名字账本）：`agent.create`、`agent.start`、`agent.attach`、`agent.host-invite` 与 `agent.rename` 接受曾用过的名字，用它新建的是新 agent（新 id，不继承旧 agent 的任何东西）。错误码 `AGENT_NAME_FROZEN` 与用户 agent 状态 `name-frozen` 一并删除（`AGENT_ADDRESS_RETIRED` 数据仍声明 `retired`，但不再产生）；名字形态地址不再有只读别名（任何 agent 都不读名字形态 URI 上的行）；已销毁 agent 的会话凭证按化身拒绝。旧数据库里的 `agent_name_ledger` 行不再被读取，无需迁移。见 `contract/identity/agent-naming.md`。
 - GUI startup record：删除信息性键 `m1_source`（从未列入 `required`，`record_version` 仍为 1；Rust launcher 不读取该键）；`business`/`note` 文案同步改为单一启动路径的描述。
-- CLI：删除 `hyprial login --no-daemon`（选项、`--switch-account --no-daemon` 的“只改身份、不碰 daemon”路径及其测试）和没有账号的 home 上的进程内首次登录路径。同一 owner 的重新登录与 `--switch-account` 保持进程内行为（KP-112）。
+- CLI：删除 `mobe login --no-daemon`（选项、`--switch-account --no-daemon` 的“只改身份、不碰 daemon”路径及其测试）和没有账号的 home 上的进程内首次登录路径。同一 owner 的重新登录与 `--switch-account` 保持进程内行为（KP-112）。
 - 客户端：删除旧原生壳（`clients/native/`）与桌面打包线（`packaging/clients/`），以及只为它们服务的独立
   App Core host 进程、mobile 配对适配（`shell/impl/gui/adapter/mobile`）和 Go `mobilebridge`/`mobileclient`。
-  `dev` 在最小壳重建前不产出桌面包；`hyprial gui` 与 daemon/CLI 行为不变。依据见
+  `dev` 在最小壳重建前不产出桌面包；`mobe gui` 与 daemon/CLI 行为不变。依据见
   `docs/design/gui-single-launch-2026-11-14.md` 第 4 节。
 
 - 登录：不再取得 Lark 绑定证明，登录与 `org join` 的流程里不再出现它。
-  - `hyprial login`（进程内）：不再发起第二次设备确认，只需一次；`login --json` 的 stdout 键不变，进度事件
+  - `mobe login`（进程内）：不再发起第二次设备确认，只需一次；`login --json` 的 stdout 键不变，进度事件
     `binding-device` 与 `binding-proof-failed`（错误码 `BINDING_PROOF_EXPIRED`、`BINDING_PROOF_INVALID`、
     `BINDING_ACCOUNT_MISMATCH`）不再出现。
-  - `hyprial org join`：不再在加入前尽力取得绑定证明（原先可能等待两次过期），直接加入，也不再有这两个事件。
+  - `mobe org join`：不再在加入前尽力取得绑定证明（原先可能等待两次过期），直接加入，也不再有这两个事件。
   - daemon 侧登录（`auth.login.begin` 到 worker 提交）：原本就不发起第二次确认，只保留同账号同 union id 的旧行、
     删除其他行；现在不再碰 `settings.identityBinding`。
   - settings 写入器（`write_settings_owner`、`write_settings_identity`）：不再接受 `identity_binding`，也不再读、写或
@@ -219,9 +219,9 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   - daemon 发布：属于另一账号的遗留行、或 `larkUnionId` 与账号当前已存声明不一致（或没有声明）的行被跳过
     （`identity.org-binding.publish-skipped`），行本身不删除。
   - 登录与 settings 写入只投影身份域持有的外部账号声明表 `EXTERNAL_ACCOUNT_CLAIM_KEYS` 中的键，存下的字节与之前一致。
-  没有命令能取得新的绑定证明。原先预告的可选显式确认步骤（`hyprial user bindings confirm`）已于 2026-11-18 取消：hyprial 用户不绑定 IM 身份，与 IM 相关的是 adapter；代码在运行时仍绑定用户，移除另行跟踪（PR #2950），见 KP-105。
+  没有命令能取得新的绑定证明。原先预告的可选显式确认步骤（`mobe user bindings confirm`）已于 2026-11-18 取消：mobe 用户不绑定 IM 身份，与 IM 相关的是 adapter；代码在运行时仍绑定用户，移除另行跟踪（PR #2950），见 KP-105。
 - 登录：daemon 是唯一能托管登录的进程；删除另一条经 HTTP 托管登录的旧路径及只为它服务的一切。
-  - `python -m hyprial.shell.impl.request_http bootstrap --home …`（无主 home 上的 HTTP 登录进程）与
+  - `python -m mobe.shell.impl.request_http bootstrap --home …`（无主 home 上的 HTTP 登录进程）与
     `BootstrapHttpHost` 删除；`serve` 的 `--launch-nonce-stdin`（`server.json` 的 `launchNonce`）删除，
     传入即 argparse 用法错误（退出码 2）。
   - request-http 配置的 `nativeHost` 块与 external promotion（`serve_external`）删除；带该块的配置按未知键以
@@ -229,14 +229,14 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   - HTTP contract v1 的 `/daemon/request` 目录应答、`server.json` 与 `CatalogResponse` 模式不再含
     `hostContractVersion`、`hostContract`（已发布的必需键，未发现读者）；`contract/native-host/` 与
     `contract/wire/daemon-login-http-bootstrap.md` 删除。
-  - `hyprial daemon run --bootstrap` 的终端登录循环（`launch_bootstrap_daemon`）删除；该循环在此之前已无命令行调用方，
-    该选项本身仍被接受、行为与之前相同，终端登录是 `hyprial login`。
+  - `mobe daemon run --bootstrap` 的终端登录循环（`launch_bootstrap_daemon`）删除；该循环在此之前已无命令行调用方，
+    该选项本身仍被接受、行为与之前相同，终端登录是 `mobe login`。
 - GUI launcher：删除没有调用方的遗留——聊天适配（`gui/adapter/{chat,host,errors}.py`）、launcher
   侧的登出协调与后端替换（`gui/backend/onboarding/`、`replace_backend`、
   `stop_backend_generation`、`transport/{replacement,client}.py`）、登出托管文件的写入
   （`logout-custody.json` 已无读者；旧版本留下的该文件仍在启动时清理）、daemon 的
-  `onboarding/operations/custody.py` 及其在 `hyprial.daemon` 的导出、退役的 GUI 生命周期垫片
-  （`gui/runtime.py` 与 `hyprial.shell` 里的对应名称）。CLI 命令面、HTTP 契约与 daemon 方法不变。
+  `onboarding/operations/custody.py` 及其在 `mobe.daemon` 的导出、退役的 GUI 生命周期垫片
+  （`gui/runtime.py` 与 `mobe.shell` 里的对应名称）。CLI 命令面、HTTP 契约与 daemon 方法不变。
 - daemon：删除 PTY 连接器启动路径——`PtyHarnessProcess`、Claude / Pi / Codex 三个 Connector、
   Windows ConPTY 传输（`protocol/windows_pty.py`）与 kernel 的 `platform/pty` 封装；`HarnessLauncher`
   不再接受命令覆盖。非无头的 claude / pi / codex 规格到达 daemon 启动器时得到 `HarnessStartError`。
@@ -244,52 +244,52 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   DSH api、python worker）不受影响；没有迁移步骤，因为该路径在生产中不可达（desired state 拒绝
   非无头规格，生产接线不传命令覆盖）。
 - cell：删除换 owner 时的 cell 重铸（rehome）与 alias 表，以及写出时删除并重写不可采纳 cell 文档的 repair（日志 `cell.rehomed`、`cell.document_repaired` 随之删除）；代码不再自动迁移或改写 cell 数据（cell 模型 OC1a）。
-- CLI：删除 `hyprial squire` 与 `hyprial squire setup` 设置面及其管理请求。现有 user-proxy 路由配置见
+- CLI：删除 `mobe squire` 与 `mobe squire setup` 设置面及其管理请求。现有 user-proxy 路由配置见
   [迁移说明](docs/guides/migration-im-push-by-agent-binding.md)。
-- CLI：`hyprial user proxy setup` 不再要求 `state/users.json` 的 owner 档案（不读、不写、不创建），默认名按本机 owner 计算为 `<identity_slug(owner)>-proxy`，不再取自档案的 `ownerKey`（默认写入的档案两者相同；用过 `squire setup --owner-key` 或 owner 改过名的 home 可能不同）；本机已有另一个名字的 user-proxy 时，不带 `--name` 以 `INVALID_ARGUMENT` 拒绝并提示用 `--name` 沿用它；`--json` 回执删除 `profile` 字段。见[迁移说明](docs/guides/migration-remove-squire.md)。
+- CLI：`mobe user proxy setup` 不再要求 `state/users.json` 的 owner 档案（不读、不写、不创建），默认名按本机 owner 计算为 `<identity_slug(owner)>-proxy`，不再取自档案的 `ownerKey`（默认写入的档案两者相同；用过 `squire setup --owner-key` 或 owner 改过名的 home 可能不同）；本机已有另一个名字的 user-proxy 时，不带 `--name` 以 `INVALID_ARGUMENT` 拒绝并提示用 `--name` 沿用它；`--json` 回执删除 `profile` 字段。见[迁移说明](docs/guides/migration-remove-squire.md)。
 - CLI：删除启动警告 `SQUIRE_USER_PROXY_NOT_CONFIGURED`（init、首次 login、daemon restart 不再提醒设置 user-proxy）与配置键 `hints.userProxy`；无替代、无改名。手工步骤见[迁移说明](docs/guides/migration-remove-squire.md)。
 
 ### Upgrade notes
 
-- cell authority 改为 uid（`user:u.<sub>`，cell 模型 OC1a）：旧写法的 cell 文档不再解码；没有 uid（`settings.userId` 或 `HYPRIAL_USER_ID`）时不组合 cell 运行时，无头消息保持 pending；旧的 `state/cells.sqlite3` 被拒绝组合、原样保留；OrgFS 上不可采纳的 cell 文档只读阻塞、不删除不重写。新增环境变量 `HYPRIAL_USER_ID`（与 `HYPRIAL_OWNER` 成对）；组合被拒的原因写在日志 `cell.runtime_unavailable` 的 `reason` 字段。代码不做任何迁移，升级步骤见
+- cell authority 改为 uid（`user:u.<sub>`，cell 模型 OC1a）：旧写法的 cell 文档不再解码；没有 uid（`settings.userId` 或 `MOBE_USER_ID`）时不组合 cell 运行时，无头消息保持 pending；旧的 `state/cells.sqlite3` 被拒绝组合、原样保留；OrgFS 上不可采纳的 cell 文档只读阻塞、不删除不重写。新增环境变量 `MOBE_USER_ID`（与 `MOBE_OWNER` 成对）；组合被拒的原因写在日志 `cell.runtime_unavailable` 的 `reason` 字段。代码不做任何迁移，升级步骤见
   [迁移说明](docs/guides/migration-cell-authority-uid.md)。
 - 发给你的消息不再按你的 IM 账号推送，daemon 的通知只写日志（PR #2970、#2989）：squire 私信与
   agent 机器人按 open_id 私信已删除；只有没有 pin adapter 的 agent 的消息会经 user-proxy 推到飞书，
   pin 了 adapter 的 agent 暂时什么都不推（等 cell 模型切片）；升级失败告警与重启前通知已删除；
-  `hyprial squire setup` 去掉 `--owner-open-id`、`--binding-code`、`--channel`。升级时要做的事、
+  `mobe squire setup` 去掉 `--owner-open-id`、`--binding-code`、`--channel`。升级时要做的事、
   日志里怎么查通知，以及升级前在旧版本上撤回组织绑定行的步骤，见
   [迁移说明](docs/guides/migration-im-push-by-agent-binding.md)。
-- 身份解析器与绑定证明链已删除（R3）：`hyprial user bind|unbind|whois|bindings …` 与
+- 身份解析器与绑定证明链已删除（R3）：`mobe user bind|unbind|whois|bindings …` 与
   `user list --source` 不再存在，`user list` 列出登记的人；daemon 方法 `identity.resolve`、
   `identity.override.set|clear`、`identity.bindings.list|audit`、`identity.binding.publish|withdraw`
-  删除；`adapter.identities.list` 去掉 `hyprialOwner`；登出不再移除 `settings.identityBinding`。
+  删除；`adapter.identities.list` 去掉 `mobeOwner`；登出不再移除 `settings.identityBinding`。
   只有名字的人员登记（`user add|show|list`）保留。撤回组织绑定行只能在升级之前、在旧版本上做；
   可以删除的旧文件见同一份[迁移说明](docs/guides/migration-im-push-by-agent-binding.md)第 9、10 节。
-- ⚠️ **node id 不再来自主机名**（Allen 2026-11-20）：本机 node id 只读 `HYPRIAL_NODE_ID`，未设置时读
-  `<HYPRIAL_HOME>/node-id`。新 home 由 `hyprial init` 写入随机的 `d.<32 位十六进制>`；**已有安装没有转换代码**，
+- ⚠️ **node id 不再来自主机名**（Allen 2026-11-20）：本机 node id 只读 `MOBE_NODE_ID`，未设置时读
+  `<MOBE_HOME>/node-id`。新 home 由 `mobe init` 写入随机的 `d.<32 位十六进制>`；**已有安装没有转换代码**，
   文件缺失时 daemon 拒绝启动（`NODE_ID_NOT_CONFIGURED`）。升级前把现在用的值原样写进文件一次，例如
-  `printf '%s\n' "${HYPRIAL_NODE_ID:-$(hostname)}" > "${HYPRIAL_HOME:-$HOME/.hyprial}/node-id"`；已存地址不变。见
+  `printf '%s\n' "${MOBE_NODE_ID:-$(hostname)}" > "${MOBE_HOME:-$HOME/.mobe}/node-id"`；已存地址不变。见
   [迁移说明](docs/guides/migration-im-push-by-agent-binding.md)第 13 节。
 - ⚠️ **升级到本版本是单向的；之后唯一支持的降级方式是恢复升级前的备份（Allen 2026-11-07）。**
   本版本的 daemon 第一次启动时执行 UUID 寻址 P4 迁移，把存储里名字形态的 agent URI 改写为
   id 形态（`agent:<owner>:<node>:a.<id>`），不设兼容窗（U1）。保留迁移后的数据直接运行旧版本
   （clean-row rollback）不再受支持：旧版本会带着它无法路由的 id 形态地址运行。
-- `hyprial daemon upgrade`（含自动更新）**不会**在 P4 之前自动备份状态。升级前请先
-  `hyprial daemon stop`，确认没有其他写入者，再备份 P4 会改写的全部文件（state 目录默认是
-  `~/.hyprial/state`，设置了 `HARNESS_STATE_DIR` 时以它为准）：
+- `mobe daemon upgrade`（含自动更新）**不会**在 P4 之前自动备份状态。升级前请先
+  `mobe daemon stop`，确认没有其他写入者，再备份 P4 会改写的全部文件（state 目录默认是
+  `~/.mobe/state`，设置了 `HARNESS_STATE_DIR` 时以它为准）：
   `state/agents.sqlite3`、`state/lifecycle-operations.sqlite3`（desired-state 与生命周期）、
   `state/adapters.sqlite3`、`state/routines.sqlite3`、`state/pac-graph.sqlite3`，
-  `HYPRIAL_HOME` 下的 `state/org/org-acl-grants.json`，以及 `HYPRIAL_HOME/agents/`（迁移标记
+  `MOBE_HOME` 下的 `state/org/org-acl-grants.json`，以及 `MOBE_HOME/agents/`（迁移标记
   `org-acl-grants.agent-uri-migrated.json` 由第一次 P4 写入，升级前并不存在）。
-  daemon 停止后可直接 `cp -a` 整个 `~/.hyprial`（连同各库的 `-wal`/`-shm`）；在线库只能用
+  daemon 停止后可直接 `cp -a` 整个 `~/.mobe`（连同各库的 `-wal`/`-shm`）；在线库只能用
   SQLite backup API（`sqlite3 <db> ".backup <dest>"`）。已开启 `autoUpgrade` 的机器请先备份再让它升级。
 - 降级步骤：停止新 daemon，另存当前状态（不要覆盖升级前备份）；
-  `hyprial daemon upgrade --tag <旧版本 tag> --no-restart` 装回旧版本；删掉上述库当前的
+  `mobe daemon upgrade --tag <旧版本 tag> --no-restart` 装回旧版本；删掉上述库当前的
   `-wal`/`-shm`，并删掉备份里没有、由新版本创建的文件（升级前不存在的 `adapters`/`routines`/
-  `pac-graph` 库及其 `-wal`/`-shm`，以及 `HYPRIAL_HOME/state/org/org-acl-grants.agent-uri-migrated.json`；
-  最简单的做法是清空整个 `~/.hyprial` 再还原），然后在原路径还原备份；启动旧版本之前，先把还原后
+  `pac-graph` 库及其 `-wal`/`-shm`，以及 `MOBE_HOME/state/org/org-acl-grants.agent-uri-migrated.json`；
+  最简单的做法是清空整个 `~/.mobe` 再还原），然后在原路径还原备份；启动旧版本之前，先把还原后
   `settings.json` 里的 `autoUpgrade` 设为 `false`，否则自动更新会把新版本装回来并在没有新备份的情况下
-  再次执行 P4；再用旧版本 `hyprial daemon start`。还原之后不要再运行新版本，否则 P4 会再次执行；
+  再次执行 P4；再用旧版本 `mobe daemon start`。还原之后不要再运行新版本，否则 P4 会再次执行；
   确定要重新升级时，先重新备份，再打开 `autoUpgrade` 或手动升级。消息库（如 `state/inbox.sqlite3`）P4 不改写，可以保留，但其中发给升级后才
   创建的 agent 的消息在旧版本里没有接收者。完整步骤见
   `docs/notes/runbook-agent-transfer-mvp-2026-09-25.md`。
@@ -307,7 +307,7 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 > 补丁版：从 dev 切出并合入 v0.5.5.3.3（补回 0.5.5.3.2/0.5.5.3.3 的发布工具链修复），再经集成分支合入
 > daemon runtime、identity/network、CI/tooling、docs、单 daemon 锁（filelock）与 Windows 兼容门禁，用于清理积压 PR。
 > 版本号 0.5.5.3.1–0.5.5.3.3 已发布，本版为 0.5.5.3.4。**升级与兼容须知**（公网镜像改黑名单、并发 login 语义、
-> 降级需重新 login、已装 service 需 `hyprial doctor --fix` 等）见单版本说明
+> 降级需重新 login、已装 service 需 `mobe doctor --fix` 等）见单版本说明
 > [CHANGELOG-v0.5.5.3.4.md](docs/notes/changelog/CHANGELOG-v0.5.5.3.4.md)。
 
 <!-- intg/daemon-runtime-fixes-0.5.5.3.4 -->
@@ -317,12 +317,12 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 - membership：#2319 的降级重试与 dev 上 #2484（不重放过期 invite）合并后的语义：pending redemption 若被 authority
   永久拒绝（`INVITE_EXPIRED`/`INVITE_INVALID`/`INVITE_CONSUMED`/`INVITE_VERSION_UNSUPPORTED`），daemon 仍降级启动，
   但之后的启动和后台重试都不再重放该 invite；degraded 记录标 `retryable: false`，doctor 提示用新 invite
-  `hyprial org join -`。用新 invite 加入或兑换完成（含启动时完成）会清除该 tailnet 的记录；多 tailnet 时 stale 记录
+  `mobe org join -`。用新 invite 加入或兑换完成（含启动时完成）会清除该 tailnet 的记录；多 tailnet 时 stale 记录
   不覆盖其他 tailnet 的记录；不可重试的记录不再让每个维护 tick 读盘。临时性失败照旧按退避重试。
 - readiness：harness supervisor 缺席时聚合不再抛错，`unknown` 判定照实记录（#2346 / #2090）。
 - pac：PAC 展开时按完整 principal 解析 `created_by`，agent 创建的父图不再因短名截断而失败（#2389）。
 - actor：effect 失败保留经脱敏、截断的安全错误细节（`EffectCompleted.detail`）（#2392）。
-- routine：图在两次轮询之间 completed 后仍被算作「进行中」，导致 `hyprial routine set` 长期返回
+- routine：图在两次轮询之间 completed 后仍被算作「进行中」，导致 `mobe routine set` 长期返回
   `ROUTINE_BUSY`（pause 后永不结算）。现在 `routine set` 在替换前只读探查在飞图，已结算
   （`done`/`escalated`）的轮次会清除 inFlight 并记入 outcomes；仍在跑或探查不了的轮次照旧拒绝（#2398）。
 - daemon：agent 的投影缓存在完整记录的运行时更新中可能把 `harness_args` 回写成旧值（双向）；
@@ -337,8 +337,8 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   前的停服改为 `launchctl bootout` / `systemctl --user stop`，不再出现 CLI spawn 与 `KeepAlive` /
   `Restart=always` 两个 launcher 抢锁、或 IPC 停服后被立即拉起。未安装 service 时行为不变。
   非 supervisor 管理的 daemon 遇到健康 holder 只做有界等待后退出（不再无限等待成常驻第二进程）。
-- upgrade：从 ≤0.5.5.3.3 升级时，旧解释器的升级尾段（`hyprial upgrade` / autoupdate 子进程，未装
-  service 时走 `restart_daemon`）仍持 identity flock 并经 `pass_fds` + `HYPRIAL_IDENTITY_TRANSACTION_FD`
+- upgrade：从 ≤0.5.5.3.3 升级时，旧解释器的升级尾段（`mobe upgrade` / autoupdate 子进程，未装
+  service 时走 `restart_daemon`）仍持 identity flock 并经 `pass_fds` + `MOBE_IDENTITY_TRANSACTION_FD`
   把 fd 交给新装的 `daemon run`。新 daemon 若另开 open file description 去 acquire，会被自己继承的 fd
   挡住，等满锁预算后以 `IDENTITY_TRANSACTION_BUSY` 退出、daemon 一直停着。现在 `daemon run` 保留一个
   只服务这一个版本的兼容分支（`IdentityTransactionLock.adopt_legacy`，0.5.5.4 删除）：pop 该变量，POSIX
@@ -349,16 +349,16 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   `daemon.lock`），login 不会在这段时间里一直报 `IDENTITY_TRANSACTION_BUSY`。拿到锁后 `chmod` 失败时
   立即释放，不再把锁泄漏在本进程里。
 - service：macOS 上 `daemon stop` / login 切号走 `launchctl bootout` 会卸载 LaunchAgent，之后
-  `hyprial daemon restart` 和 upgrade 的 supervisor restart 曾报 `SERVICE_SUPERVISION_LOST`
+  `mobe daemon restart` 和 upgrade 的 supervisor restart 曾报 `SERVICE_SUPERVISION_LOST`
   （installed but not loaded）。现在已安装、可归属、未加载且没有 serving daemon 的 unit 按 supervisor
   start 处理（与 `daemon start` 同一个 `bootstrap`）；仍有 daemon 在 supervisor 外运行时照旧报 lost。
   login 在 supervisor 停服之后、identity commit 之前失败（plan-stopped 拒绝、commit 失败、Ctrl-C）时，
   会再请求 supervisor 启动旧 daemon（结果记在 `data.daemon.restart`），`nextStep` 也写明
-  `hyprial daemon start`。
+  `mobe daemon start`。
 - service：supervisor 停服的 SIGTERM→SIGKILL 宽限期提到 120s（launchd 模板新增 `ExitTimeOut=120`，
   systemd `TimeoutStopSec` 45→120），不低于 daemon 自己的 teardown 预算加 exit backstop
   （`TEARDOWN_BUDGETED_SECONDS`=92s）加余量；CLI 等待 supervisor 停服命令的上限随之调到 150s。
-  **已安装的 unit 需要重新安装才能生效**：`hyprial doctor --fix`（或 `hyprial daemon service install`）；
+  **已安装的 unit 需要重新安装才能生效**：`mobe doctor --fix`（或 `mobe daemon service install`）；
   在此之前 doctor 报 template 不匹配，归属判断（attributed）不受影响。
 - service：login 切号的 supervisor 停服在 probe 没拿到 pid 时，先报 `DAEMON_STOP_IDENTITY_UNKNOWN`
   再决定是否停服（不再出现 daemon 已停、login 却失败）；旧进程的 process identity 在发停服命令之前读取，
@@ -368,10 +368,10 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   rotation 并报 `CREDENTIAL_WRITE_CONFLICT`。此前 refresh 与 login 交错时会把新账号的 refresh token
   覆盖成旧的、把 generation 回退，导致新 daemon 被误判 superseded、下一次 login 复用同一个 generation。
   desktop onboarding 的 `run_login` 也通过 `before_commit` 在同一把锁内 commit。
-- login：identity generation 跨 logout 保持单调（`HYPRIAL_HOME/.identity-generation` 记录高水位，
+- login：identity generation 跨 logout 保持单调（`MOBE_HOME/.identity-generation` 记录高水位，
   每次 commit 前先推进），同号碰撞不再掩盖插队；只有磁盘上是更大的 generation 时才报
   `IDENTITY_SUPERSEDED`，login.json 被删除或改写成其他值时报 `CREDENTIAL_CHANGED`。
-- windows：`hyprial doctor --fix` / upgrade steps 在原生 Windows 上因 `os.open(目录, O_RDONLY)` 抛
+- windows：`mobe doctor --fix` / upgrade steps 在原生 Windows 上因 `os.open(目录, O_RDONLY)` 抛
   `PermissionError [Errno 13]`（#1902 复现，`upgrade/runner.py` 与 `upgrade/steps/mcp_entry.py` 的目录
   fsync）。新增 kernel 唯一 seam `fsync_directory(path)`：按能力判断，目录打不开（`PermissionError`）就跳过
   目录 flush，`fsync` 本身的错误与目录不存在照常抛出；不写 `os.name` 分支，不移植 #1902 的
@@ -384,7 +384,7 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   alias）。平台无关代码，没有 `os.name` 分支（采用 #2035 d7d73d89b + a7d5345a9，合并为一个改动）。
 - windows：`uv tool install` / venv 环境里 `daemon start` / `init` 一直等到超时——launcher 的 readiness fence
   比较 `daemon.json` 的 `pid` 与 `Popen.pid`，而 Windows 上 venv 的 `python.exe` 是 redirector，真正的
-  daemon 是另一个进程，两者永远不等。现在每次 launch 生成 `uuid4` nonce，通过 `HYPRIAL_DAEMON_LAUNCH_ID`
+  daemon 是另一个进程，两者永远不等。现在每次 launch 生成 `uuid4` nonce，通过 `MOBE_DAEMON_LAUNCH_ID`
   交给子进程，daemon 写进 `daemon.json` 的 `launchId`，launcher 按 nonce 比对。三平台都用 nonce，没有
   `os.name` 分支（采用 #2035 0407fbd1e 但去掉其 `if os.name == "nt"`）；`daemon run` 一启动就 pop 该变量，
   launcher 也不转发继承来的值，后代进程（worker、harness、autoupdate 子进程）不会继承。常量放在 kernel
@@ -393,8 +393,8 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 
 ### Changed（daemon runtime）
 - cli：`route:<adapter>:<route>` 被用作 `escalate_to`/`report_to` 时，拒绝信息改为指向受支持的用法
-  `hyprial message send --to route:<adapter>:<route>` 和创建命令 `hyprial adapter route add <adapter> <route>=<native-chat-id>`。
-  新增显式探针 `hyprial message probe-delivery-paths`，向 agent/user/route 三族各发一条带 `hyprial-probe` 标记的消息，
+  `mobe message send --to route:<adapter>:<route>` 和创建命令 `mobe adapter route add <adapter> <route>=<native-chat-id>`。
+  新增显式探针 `mobe message probe-delivery-paths`，向 agent/user/route 三族各发一条带 `mobe-probe` 标记的消息，
   结果写入 `state/delivery-paths-probe.json`；`doctor` 新增只读检查 `delivery-paths`：从未跑过探针、或未配置 route 时
   为 warn（不影响 doctor 退出码），探针超过 24h 为 warn，已探测且未送达为 fail（#2092）。
 - routine：默认 `agent-home-setup` 初始化流程先为 agent 绑定其所 pin adapter 的 owner 私聊 route；
@@ -403,21 +403,21 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   `ProcessFileLock`（`fallback_to_soft=False`、`preserve_lock_file=True`、`thread_local=False`、
   `is_singleton=False`；`probe()` 在本进程持锁时返回 `self-owned`），架构测试禁止在别处直接构造
   `filelock`，并禁止模块顶层导入 POSIX-only 模块。`pywin32==312` 声明为 win32 直接依赖。
-- login：删除 CLI→daemon 的锁 fd 交接（`HYPRIAL_IDENTITY_TRANSACTION_FD`、`pass_fds`、
+- login：删除 CLI→daemon 的锁 fd 交接（`MOBE_IDENTITY_TRANSACTION_FD`、`pass_fds`、
   `acquire_or_adopt`）。CLI 在锁内 commit identity，并在 `secrets/login.json` 同一次原子写入里记录单调
-  递增的 `identityGeneration`，放锁后带 `HYPRIAL_EXPECTED_IDENTITY_GENERATION` 启动 daemon；daemon
+  递增的 `identityGeneration`，放锁后带 `MOBE_EXPECTED_IDENTITY_GENERATION` 启动 daemon；daemon
   自己先拿 identity 锁再读 identity，立即 pop 该变量，generation 不符时以退出码 76
   （`IDENTITY_TRANSACTION_STALE`）退出且不构造 runtime；supervisor 拉起的 daemon 从不带该变量。
   并发 login 语义由「后来者 BUSY」改为「后写入者生效」：被抢先的 login 报告 `IDENTITY_SUPERSEDED`。
 - login（T11 例外，需 owner 知情）：daemon 现在会打开 `secrets/login.json`，但只读取整数
   `identityGeneration` 做启动校验，从不读取 refresh token；identity 来源仍是
-  `HYPRIAL_OWNER > settings.owner`。
+  `MOBE_OWNER > settings.owner`。
 - 降级：0.5.5.3.4 写入的 `secrets/login.json` 多了 `identityGeneration` 字段，≤0.5.5.3.3 的
   `read_login_credential` 会以 `CREDENTIAL_UNPARSEABLE` 拒绝（org invite、shortlink、desktop status、
-  login session 失败）。**不支持在不重新登录的情况下降级**：装回旧版后运行 `hyprial login`（或手动删掉该字段）。
-- daemon：只有 `HYPRIAL_SERVICE_MANAGED=1` 的 daemon 会在健康 holder 后面无限等待 `daemon.lock`；
-  launchd/systemd 模板已设置。docker `restart: always`、k8s 等外部进程管理器以 `hyprial daemon run`
-  为 entrypoint 时也需要设置 `HYPRIAL_SERVICE_MANAGED=1`，否则 daemon 在有界等待后退出，进入外部
+  login session 失败）。**不支持在不重新登录的情况下降级**：装回旧版后运行 `mobe login`（或手动删掉该字段）。
+- daemon：只有 `MOBE_SERVICE_MANAGED=1` 的 daemon 会在健康 holder 后面无限等待 `daemon.lock`；
+  launchd/systemd 模板已设置。docker `restart: always`、k8s 等外部进程管理器以 `mobe daemon run`
+  为 entrypoint 时也需要设置 `MOBE_SERVICE_MANAGED=1`，否则 daemon 在有界等待后退出，进入外部
   supervisor 的重启循环。
 - CI（Windows 兼容原则）：不再逐个打 Windows 补丁、也不专门为 Windows 写代码路径，而是一开始就用跨平台库，
   并在 CI 里双向拦截 anti-pattern。新增纯 stdlib AST 闸门 `scripts/ci/check_windows_portability.py`
@@ -464,8 +464,8 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 - ci：去掉组件源分支规则（gui/sidecar 改动不再要求来自 `intg/<name>*`），dev → release 的同步 PR
   免检 release changelog 小节（#2324）。
 - 测试：单测一律在临时 HOME / XDG 目录下运行，不能再向真实的 launchd/systemd 域安装 unit；
-  `HYPRIAL_HOME` 不是 `$HOME/.hyprial` 时，service install/uninstall/restart/reconcile 拒绝执行，
-  并报 `service-home-nondefault`。**升级注意**：使用非默认 `HYPRIAL_HOME` 且已装过服务的用户，
+  `MOBE_HOME` 不是 `$HOME/.mobe` 时，service install/uninstall/restart/reconcile 拒绝执行，
+  并报 `service-home-nondefault`。**升级注意**：使用非默认 `MOBE_HOME` 且已装过服务的用户，
   不能再经 supervisor 重启 daemon（#2205）。
 
 ### Fixed（CI / tooling）
@@ -535,7 +535,7 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 - 发布：快照白名单加 `gui/`（wheel GUI 构建输入），排除项按 Allen 2026-09-16 对旧 `src/gui` 的裁定
   重新锚定到新路径——`gui/{docs,vendor,tests}/` 外加 `gui/evidence/`（WORM 材料）；
   fail-closed 的 `excluded_entries` 复查同步覆盖新条目。
-- 发布：快照写入 GUI 溯源戳 `gui/gui-source.json`（schema `hyprial.gui-snapshot/v1`，写入方
+- 发布：快照写入 GUI 溯源戳 `gui/gui-source.json`（schema `mobe.gui-snapshot/v1`，写入方
   `scripts/ci/github_publish_policy/guistamp.py`）：钉定提交的完整 40 位 SHA、发布目标 remote
   （公网镜像，绝不信源构建者的内网 origin）与逐文件 SHA-256；戳在扫描闸之前落入快照，
   发布步的纯净重抽逐字节复现，purity 门保持精确。
@@ -558,7 +558,7 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 > 范围说明（Allen 2026-11-02）：#2214（durable work validation evidence / `org work rebaseline`）与
 > #2244/#2245（org 成员模型第一波、org 邀请登录确认）**均不在本版**，整体移至 0.5.5.4；本 train
 > 按 5 个 PR 重建（#2216 #2229 #2213 #2242 #2243，基线含 #2255，零 GUI 路径变更）。
-> 本 train 对 openapi 的唯一新声明是 `session.turn.refresh`（`x-hyprial-methods` 11 → 12），
+> 本 train 对 openapi 的唯一新声明是 `session.turn.refresh`（`x-mobe-methods` 11 → 12），
 > GUI 参考客户端再生成仍不经本 train：紧随的 intg/gui* PR #2261（`intg/gui-0553-client-regen-r4`）
 > 它已基于本 train head 重生成，把客户端从 11 追平到 12（逐文件 before → after 见 train 证据 note）。
 
@@ -620,11 +620,11 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   截止对账按次重推（runtime 侧 expected_stage/attempt 护栏使重复成空操作），
   结算路径的一次性 pending 标记也只在中继受理后落定，被丢弃的 kept/settled/status-unknown 事实在压力缓解后重试，
   不再把泵永久卡在 FINAL_OBSERVED。新增恢复、过滤、清扫及对账日志。
-- CI: `scripts/ci/pytest_impact.py` 现在把 `tests.yml` 声明的 6 个 `HYPRIAL_*` 测试控制变量
-  （含 `HYPRIAL_BIN`，`contract/cli-blackbox/run.py` 靠它选择可执行文件）显式传给 pytest 子进程；
+- CI: `scripts/ci/pytest_impact.py` 现在把 `tests.yml` 声明的 6 个 `MOBE_*` 测试控制变量
+  （含 `MOBE_BIN`，`contract/cli-blackbox/run.py` 靠它选择可执行文件）显式传给 pytest 子进程；
   此前它们被不可信代码白名单拦掉，sandbox 屏蔽与等待预算在 `pytest_impact` 入口下失效。
 - cli: CLI 冷启动不再拖入 daemon 运行时模块——`daemon/service` 的两个 USER_BUS 原因常量改为比较处
-  懒加载，`import hyprial.cli` 的 daemon 模块计数回到 0（#2204 同源修复）。
+  懒加载，`import mobe.cli` 的 daemon 模块计数回到 0（#2204 同源修复）。
 - login: 设备流提示中的注册链接改为跟随已解析的 issuer 域名推导，自建 auth 域不再硬编码指向
   `auth.hyprial.com`。
 - daemon: 会话观测的身份裁剪改用内核 `parse_agent_uri` 原语（不再 `startswith("agent:")`）；系统通知
@@ -637,7 +637,7 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 条目随下次发版归档。
 
 ### Changed
-- daemon: 受管无界面 claude worker 不再被内置规则禁止执行 `hyprial agent stop`（`WORKER_CLI_DENY_TOOLS` 去掉该项；
+- daemon: 受管无界面 claude worker 不再被内置规则禁止执行 `mobe agent stop`（`WORKER_CLI_DENY_TOOLS` 去掉该项；
   `agent destroy`、`daemon`、`init`、`org`、`daemon upgrade` 等其余禁令不变）。依据 Allen 2026-11-04 18:08 的裁定
   （经 hq-manager 转述、hr-steward 转达；Allen 18:06 亦说明 2026-10-17 裁定的 "infra controlled window" 指的是
   **daemon 的 stop**，不是 agent stop）。影响面是**所有**受管无界面 claude agent 都能停止任意 agent；
@@ -652,7 +652,7 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   `refresh:true` 仅排队并合并后台刷新，受理字段位于 `refresh` 对象，投影报告操作结算。
   host 行新增 `observedAtMs`、`ageMs`、`stale` 与 `lastError`，证据过期时报告
   `unknown`；本版本没有 tailnet 状态生产者并显式报告 `unsupported`，不伪造在线或刷新结果。
-- cli: `hyprial agent start claude -- --allowedTools/--disallowedTools …` 现在会拒绝两类"被接受但不按字面生效"的权限规则
+- cli: `mobe agent start claude -- --allowedTools/--disallowedTools …` 现在会拒绝两类"被接受但不按字面生效"的权限规则
   （此前静默接受）：① `Write`/`MultiEdit`/`NotebookEdit`/`Glob` 的路径规则（Claude Code 只对 `Edit(...)`/`Read(...)` 做文件路径匹配，
   这些规则永不匹配；`Edit` 覆盖前三者，`Read` 覆盖 `Glob`，只写工具名则匹配该工具的全部使用）；② 单斜杠的绝对路径规则
   （CLI 参数里 `Edit(/x/**)` 锚在工作目录，绝对路径需写 `Edit(//x/**)`）——仅当根下存在 `/x` 且工作目录下不存在 `x` 时拒绝，
@@ -673,9 +673,9 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   被拒或挂住的候选仍会耗尽自己的份额。多节点区域里走代理的节点各自成为一个候选，
   首节点挂住时同区域的健康节点仍可在 30 秒内接上（`mixed-node-hung` 约 26 秒）；
   直连节点（无有效代理或命中 `NO_PROXY`）保持原来的整区候选，未设代理时行为不变。候选 tailscale
-  补丁（`sidecar/hyprial-tailcat/patches/`）本版本不包含、不激活。
+  补丁（`sidecar/mobe-tailcat/patches/`）本版本不包含、不激活。
 - orgfs：受保护目录文档 id 随真实用户名、设备名变长（`group-internal` 的邀请 id 达到 253 字符），
-  超过本地文件名上限，导致 `hyprial org invite` 失败。本地文档文件与 replica 文档目录
+  超过本地文件名上限，导致 `mobe org invite` 失败。本地文档文件与 replica 文档目录
   改为按 id 的哈希命名（`docs/h-<hash>.loro`，replica 下为 `h-<hash>/`），id 本身写在文件头
   或 `.docid` 里。id 编码与线上协议不变。
 
@@ -685,13 +685,13 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   被拒的那一条之后，该 writer 的所有树提交都会在这个节点上停住（`seq > next_seq` 被挂起），
   整个空间不再收敛，影响的不止那一条邀请。
 - ⚠️ 升级后首次打开 orgfs 时，会把旧的 `docs/<id>.loro` 文件和 replica 文档目录一次性迁移到
-  哈希命名，迁移不可逆。`hyprial upgrade` 不会备份状态：**升级前请自行备份 `state/orgfs/`；
+  哈希命名，迁移不可逆。`mobe upgrade` 不会备份状态：**升级前请自行备份 `state/orgfs/`；
   回滚到 0.5.2 时，必须先恢复这份备份。** 没有恢复就回滚的话，0.5.2 会在打开 store 时
   以 StoreError（invalid document id）明确报错，而不是把文档当作不存在。
 
 ### Removed
 - ⚠️ **破坏性变更**：整条删除 `agent host-invite`（owner 裁定 2026-11-21：不再使用；
-  teleport 只允许同一用户的 host 之间迁移）。删除 CLI 命令 `hyprial agent host-invite`、
+  teleport 只允许同一用户的 host 之间迁移）。删除 CLI 命令 `mobe agent host-invite`、
   请求方法 `agent.host-invite`（路由、方法清单、golden manifest 与 CLI/请求快照同步）、
   identity 注册表写入链（`create_host_invited` 及其命令/分发/回滚结算）、grant 账本的
   `host-invite` 动作写入；错误码 `AGENT_CREATE_COMMIT_FAILED` /
@@ -700,15 +700,15 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   读取侧对旧行保持容忍：`hostedBy` 枚举仍含 `host-invite` 值、已有库的 CHECK 约束原样保留，
   仅为让升级前的旧行继续可列出（见升级说明）。
   **升级前请先删除 host-invited 的 agent**：
-  `sqlite3 <HYPRIAL_HOME>/state/agents.sqlite3 "SELECT actor, owner FROM agents WHERE hosted_by='host-invite'"`
-  列出它们（或 `hyprial agent list --json` 后按 `hostedBy` 过滤），对每个执行
-  `hyprial agent destroy <actor> --yes`；升级后这些行无法再通过任何入口创建，
+  `sqlite3 <MOBE_HOME>/state/agents.sqlite3 "SELECT actor, owner FROM agents WHERE hosted_by='host-invite'"`
+  列出它们（或 `mobe agent list --json` 后按 `hostedBy` 过滤），对每个执行
+  `mobe agent destroy <actor> --yes`；升级后这些行无法再通过任何入口创建，
   保留不删则仍可列出和销毁，但不能启动，也不会收到无头消息（其 owner 仍是外来 owner、无 cell）；
   建议升级前销毁。
-- 退役 tsnet 边车（`sidecar/hyprial-tsnet`）及其发布/打包/CI 引用（sidecar.yml、
+- 退役 tsnet 边车（`sidecar/mobe-tsnet`）及其发布/打包/CI 引用（sidecar.yml、
   tsnet-windows.yml、E2E-022）；网络连接改用 Tailcat，新边车
-  `sidecar/hyprial-tailcat` 编译后随 wheel 分发（`hyprial/_bin/hyprial-tailcat`），
-  组织网络使用 `hyprial org create/invite/join`。
+  `sidecar/mobe-tailcat` 编译后随 wheel 分发（`mobe/_bin/mobe-tailcat`），
+  组织网络使用 `mobe org create/invite/join`。
 
 ## [0.5.5.2.3] - 2026-10-31
 

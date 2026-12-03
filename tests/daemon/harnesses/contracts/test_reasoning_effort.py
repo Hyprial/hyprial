@@ -8,29 +8,29 @@ import shutil
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.model_provider import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.model_provider import (
     claude_provider_environment,
     codex_provider_configuration,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.runtime import entry as cli
 
 
-@pytest.mark.parametrize("provider", [None, "openai", "deepseek", "hyprial"])
+@pytest.mark.parametrize("provider", [None, "openai", "deepseek", "mobe"])
 @pytest.mark.parametrize("effort", ["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"])
 @pytest.mark.parametrize("legacy", [False, True])
 def test_codex_explicit_effort(provider, effort, legacy):
     spec = HarnessLaunchSpec(
         "codex", "worker", True,
         model_provider=provider,
-        model="openai/gpt-test" if provider == "hyprial" else None,
+        model="openai/gpt-test" if provider == "mobe" else None,
         args=("-c", f'model_reasoning_effort="{effort}"'),
     )
     restored = HarnessLaunchSpec.from_json(spec.to_json(), "launch")
     args, _ = codex_provider_configuration(
-        restored, {"DEEPSEEK_API_KEY": "fake", "HYPRIAL_API_KEY": "fake"},
+        restored, {"DEEPSEEK_API_KEY": "fake", "MOBE_API_KEY": "fake"},
         allow_legacy_home_fallback=legacy,
     )
     assert [a for a in args if a.startswith("model_reasoning_effort=")] == [
@@ -38,18 +38,18 @@ def test_codex_explicit_effort(provider, effort, legacy):
     ]
 
 
-@pytest.mark.parametrize("provider", [None, "anthropic", "deepseek", "hyprial"])
+@pytest.mark.parametrize("provider", [None, "anthropic", "deepseek", "mobe"])
 @pytest.mark.parametrize("effort", ["low", "medium", "high", "xhigh", "max"])
 @pytest.mark.parametrize("legacy", [False, True])
 def test_claude_explicit_effort(provider, effort, legacy):
     spec = HarnessLaunchSpec(
         "claude", "worker", True,
         model_provider=provider,
-        model="anthropic/claude-test" if provider == "hyprial" else None,
+        model="anthropic/claude-test" if provider == "mobe" else None,
         args=("--effort", effort),
     )
     env = claude_provider_environment(
-        spec, {"DEEPSEEK_API_KEY": "fake", "HYPRIAL_API_KEY": "fake"},
+        spec, {"DEEPSEEK_API_KEY": "fake", "MOBE_API_KEY": "fake"},
         allow_legacy_home_fallback=legacy,
     )
     assert env["CLAUDE_CODE_EFFORT_LEVEL"] == effort
@@ -86,10 +86,10 @@ def test_start_rejects_invalid_effort_before_daemon(monkeypatch, harness, effort
 
 
 def test_legacy_provider_defaults_unchanged():
-    for provider in ("deepseek", "hyprial"):
+    for provider in ("deepseek", "mobe"):
         spec = HarnessLaunchSpec("codex", "worker", True, model_provider=provider,
-                                 model="vendor/model" if provider == "hyprial" else None)
-        env = {"DEEPSEEK_API_KEY": "fake", "HYPRIAL_API_KEY": "fake"}
+                                 model="vendor/model" if provider == "mobe" else None)
+        env = {"DEEPSEEK_API_KEY": "fake", "MOBE_API_KEY": "fake"}
         assert 'model_reasoning_effort="high"' in codex_provider_configuration(spec, env)[0]
         assert claude_provider_environment(replace(spec, harness="claude"), env)["CLAUDE_CODE_EFFORT_LEVEL"] == "max"
     assert codex_provider_configuration(HarnessLaunchSpec("codex", "w", True), {}) == ((), {})
@@ -104,7 +104,7 @@ def test_legacy_provider_defaults_unchanged():
     ("-cmodel_reasoning_effort=max",),
 ])
 def test_effort_config_reaches_thread_start_and_resume(tmp_path, args):
-    from hyprial.daemon.impl.harnesses.codex import CodexAppServerClient
+    from mobe.daemon.impl.harnesses.codex import CodexAppServerClient
 
     spec = HarnessLaunchSpec("codex", "worker", True, cwd=str(tmp_path), args=args)
     client = CodexAppServerClient(spec, command=("/fake/codex",), env={})
@@ -124,8 +124,8 @@ def test_effort_config_reaches_thread_start_and_resume(tmp_path, args):
 
 
 def test_thread_effort_merges_with_p2_tool_policy(tmp_path):
-    from hyprial.daemon.impl.harnesses.codex.app_server import _thread_execution_params
-    from hyprial.daemon.impl.harnesses.codex.native_env import _thread_config
+    from mobe.daemon.impl.harnesses.codex.app_server import _thread_execution_params
+    from mobe.daemon.impl.harnesses.codex.native_env import _thread_config
 
     execution = _thread_execution_params(("-c", 'model_reasoning_effort="low"', "--sandbox", "workspace-write"))
     config = _thread_config(tmp_path, execution, None, managed_environment=True)
@@ -138,7 +138,7 @@ def test_thread_effort_merges_with_p2_tool_policy(tmp_path):
 
 def test_p2_native_openai_effort_is_independent_of_provider(tmp_path):
     from tests.daemon.harnesses.codex.native_home.support import _native_responses
-    from hyprial.daemon.impl.harnesses.codex.native_env import _validate_codex_native_load
+    from mobe.daemon.impl.harnesses.codex.native_env import _validate_codex_native_load
 
     native, cwd, initialize, config, account, skills = _native_responses(tmp_path)
     config["layers"].insert(0, {
@@ -153,7 +153,7 @@ def test_p2_native_openai_effort_is_independent_of_provider(tmp_path):
 
 
 def test_claude_sdk_receives_explicit_effort(tmp_path):
-    from hyprial.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+    from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
 
     spec = HarnessLaunchSpec("claude", "worker", True, cwd=str(tmp_path),
                              model_provider="deepseek", args=("--effort", "low"))
@@ -192,7 +192,7 @@ def test_official_effort_reaches_interactive_launcher(monkeypatch, tmp_path, har
 
 
 def test_interactive_resume_effort_reaches_server(tmp_path):
-    from hyprial.daemon.impl.harnesses.codex.app_server import CodexInteractiveAppServer
+    from mobe.daemon.impl.harnesses.codex.app_server import CodexInteractiveAppServer
 
     server = CodexInteractiveAppServer(tmp_path / "app.sock", cwd=tmp_path)
     calls = []
@@ -235,8 +235,8 @@ def test_encoded_effort_is_consumed_before_desired_state_replay():
 
 
 def test_lifecycle_projection_drops_effort_but_keeps_encoded_args():
-    from hyprial.daemon.impl.composition.views import harness_launch_projection
-    from hyprial.daemon.impl.harnesses.actor.contracts import _launch_spec
+    from mobe.daemon.impl.composition.views import harness_launch_projection
+    from mobe.daemon.impl.harnesses.actor.contracts import _launch_spec
 
     spec = HarnessLaunchSpec(
         "codex", "worker", True,
@@ -250,7 +250,7 @@ def test_lifecycle_projection_drops_effort_but_keeps_encoded_args():
 
 
 def test_consumed_effort_survives_desired_state_replay(tmp_path):
-    from hyprial.daemon.impl.desired_state import DesiredStateStore
+    from mobe.daemon.impl.desired_state import DesiredStateStore
 
     spec = HarnessLaunchSpec(
         "codex", "worker", True,
@@ -268,7 +268,7 @@ def test_consumed_effort_survives_desired_state_replay(tmp_path):
 
 
 def test_managed_state_roundtrip_preserves_effort(tmp_path):
-    from hyprial.daemon.impl.desired_state import DesiredStateStore
+    from mobe.daemon.impl.desired_state import DesiredStateStore
 
     spec = HarnessLaunchSpec("codex", "worker", True, args=("-c", 'model_reasoning_effort="max"'))
     store = DesiredStateStore(tmp_path / "desired.json")

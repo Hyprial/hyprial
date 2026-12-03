@@ -99,7 +99,7 @@ describe('shared GUI with a native account capability', () => {
     }
     expect(await screen.findByLabelText('账号：尚未登录')).toBeInTheDocument();
     expect(screen.queryByLabelText('当前设备：尚未初始化')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '登录 Hyprial' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '登录 mobe' })).toBeInTheDocument();
     expect(screen.queryByText(/已就绪|已确认/)).not.toBeInTheDocument();
     expect(account.login).not.toHaveBeenCalled();
     expect(account.device).not.toHaveBeenCalled();
@@ -233,7 +233,7 @@ describe('shared GUI with a native account capability', () => {
     const user = userEvent.setup();
 
     render(<FirstRunOnboarding actions={actions} />);
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     await user.click(await screen.findByRole('button', { name: '继续到设备' }));
 
     expect(
@@ -243,7 +243,7 @@ describe('shared GUI with a native account capability', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/^当前账号：/)).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: '登录 Hyprial' }),
+      screen.queryByRole('button', { name: '登录 mobe' }),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: '重试设备初始化' }),
@@ -315,12 +315,12 @@ describe('shared GUI with a native account capability', () => {
     const user = userEvent.setup();
 
     render(<FirstRunOnboarding actions={actions} />);
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     expect(windowOpen).not.toHaveBeenCalled();
 
     act(() => progress({
       event: 'device',
-      verificationUri: 'https://auth.hyprial.com/device?code=1',
+      verificationUri: 'https://auth.hyprial.ai/device?code=1',
       expiresIn: 300,
       openAvailable: true,
       openOpened: true,
@@ -349,12 +349,12 @@ describe('shared GUI with a native account capability', () => {
     );
     await user.click(screen.getByRole('button', { name: '我的账号与 Agent 设置菜单' }));
     await user.click(screen.getByRole('menuitem', { name: '用户设置' }));
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     expect(windowOpen).not.toHaveBeenCalled();
 
     act(() => progress({
       event: 'device',
-      verificationUri: 'https://auth.hyprial.com/device?code=1',
+      verificationUri: 'https://auth.hyprial.ai/device?code=1',
       openAvailable: true,
     }));
     await user.click(screen.getByRole('button', { name: '打开授权页' }));
@@ -375,7 +375,7 @@ describe('shared GUI with a native account capability', () => {
       <AccountProgressPanel
         progress={{
           event: 'device',
-          verificationUri: 'https://auth.hyprial.com/device?code=1',
+          verificationUri: 'https://auth.hyprial.ai/device?code=1',
           openAvailable: true,
           openError: 'DESKTOP_ACCOUNT_OPEN_FAILED',
           openRetryable: true,

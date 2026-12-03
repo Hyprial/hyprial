@@ -1,17 +1,17 @@
 """Daemon adapter lifecycle and persistence contract tests.
 
-The editable ``hyprial`` executable is located by install scheme. ``sysconfig``'s
+The editable ``mobe`` executable is located by install scheme. ``sysconfig``'s
 ``venv`` scheme names the scripts directory of a virtual environment for the
 running platform (``Scripts`` on Windows, ``bin`` elsewhere), so the test holds
 no platform branch of its own. The base is the repository's ``.venv``, passed in
 explicitly rather than derived from the running interpreter's ``sys.prefix``.
-The file name comes from ``hyprial.kernel.executable_filename``, which is where
+The file name comes from ``mobe.kernel.executable_filename``, which is where
 the ``.exe`` suffix of Windows is decided.
 """
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 from tests.support.runtime.environment import isolated_environment
 
 import json
@@ -25,22 +25,22 @@ from pathlib import Path
 import pytest
 
 from tests.support.runtime._daemon_diagnostics import daemon_log_summary, write
-from hyprial.daemon.impl.application import (
+from mobe.daemon.impl.application import (
     TEARDOWN_BUDGETED_SECONDS,
     DaemonApplication,
     DaemonRequestError,
 )
-from hyprial.kernel import executable_filename
+from mobe.kernel import executable_filename
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 
 
 ROOT = Path(__file__).resolve().parents[4]
 VENV = ROOT / ".venv"
-HYPRIAL = Path(
+MOBE = Path(
     sysconfig.get_path("scripts", "venv", vars={"base": str(VENV), "platbase": str(VENV)})
-) / executable_filename("hyprial")
+) / executable_filename("mobe")
 FAKE_WORKER = ROOT / "tests" / "fixtures" / "lark" / "fake_lark_worker.py"
 DAEMON_STOP_TIMEOUT_SECONDS = TEARDOWN_BUDGETED_SECONDS + 5.0
 # These tests assert adapter lifecycle/persistence, not cold-start latency.
@@ -89,7 +89,7 @@ def _command(
     *args: str,
     timeout: float = 20.0,
 ) -> dict[str, object]:
-    command = [str(HYPRIAL), *args, "--json"]
+    command = [str(MOBE), *args, "--json"]
     if args[:1] == ("init",):
         # ``--no-service``: this home is disposable, and the per-user
         # supervisor is boot-persistent.  Without it every run installed a
@@ -149,7 +149,7 @@ def _command(
 
 def test_lark_package_imports_in_a_fresh_process() -> None:
     completed = subprocess.run(
-        [sys.executable, "-c", "import hyprial.daemon.impl.adapters.lark"],
+        [sys.executable, "-c", "import mobe.daemon.impl.adapters.lark"],
         cwd=ROOT,
         text=True,
         capture_output=True,
@@ -166,26 +166,26 @@ def test_provider_lifecycle_rejects_lark_without_persisting_desired_state(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "daemon.sock",
         node_id="adapter-contract",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         **_app_injections(),
     ))
     app._inbox = object()  # type: ignore[assignment]
     app._harnesses = object()  # type: ignore[assignment]
     app._presence = object()  # type: ignore[assignment]
 
-    with pytest.raises(DaemonRequestError, match="hyprial adapter start") as failure:
+    with pytest.raises(DaemonRequestError, match="mobe adapter start") as failure:
         app.handle("lifecycle.start", {"provider": "lark", "name": "wrong-seam"})
 
     assert failure.value.code == "USE_ADAPTER_COMMAND"
     assert app.desired_state.load().harnesses == ()
 
 
-@pytest.mark.skipif(not HYPRIAL.exists(), reason="editable hyprial executable is unavailable")
+@pytest.mark.skipif(not MOBE.exists(), reason="editable mobe executable is unavailable")
 def test_four_lark_adapters_are_online_and_restore_after_daemon_restart(
 ) -> None:
     # Keep the daemon's AF_UNIX socket path short on both Linux and macOS.
     # ``/private/tmp`` is macOS-specific; its portable short alias is ``/tmp``.
-    with tempfile.TemporaryDirectory(prefix="hyprial-adapter-", dir=hyprial_test_tmp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-adapter-", dir=mobe_test_tmp_root()) as raw:
         root = Path(raw)
         home = root / "home"
         state = root / "state"
@@ -193,17 +193,17 @@ def test_four_lark_adapters_are_online_and_restore_after_daemon_restart(
         env = isolated_environment(root)
         env.update(
             {
-                "HYPRIAL_HOME": str(home),
+                "MOBE_HOME": str(home),
                 "HARNESS_STATE_DIR": str(state),
-                "HYPRIAL_NODE_ID": "adapter-contract",
-                "HYPRIAL_LARK_WORKER_COMMAND": json.dumps(
+                "MOBE_NODE_ID": "adapter-contract",
+                "MOBE_LARK_WORKER_COMMAND": json.dumps(
                     [sys.executable, str(FAKE_WORKER)]
                 ),
                 # A developer shell may export production zenoh endpoints;
                 # inheriting them makes this daemon race the production
                 # listener for its port.  The test daemon stays isolated.
-                "HYPRIAL_ZENOH_LISTEN": "",
-                "HYPRIAL_ZENOH_CONNECT": "",
+                "MOBE_ZENOH_LISTEN": "",
+                "MOBE_ZENOH_CONNECT": "",
             }
         )
 
@@ -221,7 +221,7 @@ def test_four_lark_adapters_are_online_and_restore_after_daemon_restart(
                 "lark-4",
             ]
             assert {item["status"] for item in listed["adapters"]} == {"online"}  # type: ignore[index]
-            from hyprial.daemon.impl.desired_state import DesiredStateStore
+            from mobe.daemon.impl.desired_state import DesiredStateStore
 
             desired = DesiredStateStore(
                 state / "desired-state.json"
@@ -254,7 +254,7 @@ def test_four_lark_adapters_are_online_and_restore_after_daemon_restart(
 
             stopped = _command(env, "adapter", "stop", "lark-4")
             assert stopped["adapter"]["status"] == "stopped"  # type: ignore[index]
-            from hyprial.daemon.impl.desired_state import DesiredStateStore
+            from mobe.daemon.impl.desired_state import DesiredStateStore
 
             desired = DesiredStateStore(
                 state / "desired-state.json"
@@ -266,7 +266,7 @@ def test_four_lark_adapters_are_online_and_restore_after_daemon_restart(
             ]
         finally:
             subprocess.run(
-                [str(HYPRIAL), "daemon", "stop", "--json"],
+                [str(MOBE), "daemon", "stop", "--json"],
                 env=env,
                 text=True,
                 capture_output=True,
@@ -275,10 +275,10 @@ def test_four_lark_adapters_are_online_and_restore_after_daemon_restart(
             )
 
 
-@pytest.mark.skipif(not HYPRIAL.exists(), reason="editable hyprial executable is unavailable")
+@pytest.mark.skipif(not MOBE.exists(), reason="editable mobe executable is unavailable")
 def test_public_ipc_stop_persistence_failure_keeps_recoverable_desired_intent(
 ) -> None:
-    with tempfile.TemporaryDirectory(prefix="hyprial-adapter-fault-", dir=hyprial_test_tmp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-adapter-fault-", dir=mobe_test_tmp_root()) as raw:
         root = Path(raw)
         home = root / "home"
         state = root / "state"
@@ -286,14 +286,14 @@ def test_public_ipc_stop_persistence_failure_keeps_recoverable_desired_intent(
         env = isolated_environment(root)
         env.update(
             {
-                "HYPRIAL_HOME": str(home),
+                "MOBE_HOME": str(home),
                 "HARNESS_STATE_DIR": str(state),
-                "HYPRIAL_NODE_ID": "adapter-fault-contract",
-                "HYPRIAL_LARK_WORKER_COMMAND": json.dumps(
+                "MOBE_NODE_ID": "adapter-fault-contract",
+                "MOBE_LARK_WORKER_COMMAND": json.dumps(
                     [sys.executable, str(FAKE_WORKER)]
                 ),
-                "HYPRIAL_ZENOH_LISTEN": "",
-                "HYPRIAL_ZENOH_CONNECT": "",
+                "MOBE_ZENOH_LISTEN": "",
+                "MOBE_ZENOH_CONNECT": "",
             }
         )
 
@@ -308,7 +308,7 @@ def test_public_ipc_stop_persistence_failure_keeps_recoverable_desired_intent(
             desired_path.replace(saved_desired_path)
             desired_path.mkdir()
             failed = subprocess.run(
-                [str(HYPRIAL), "adapter", "stop", "lark-1", "--json"],
+                [str(MOBE), "adapter", "stop", "lark-1", "--json"],
                 env=env,
                 text=True,
                 capture_output=True,
@@ -323,7 +323,7 @@ def test_public_ipc_stop_persistence_failure_keeps_recoverable_desired_intent(
                 saved_desired_path.replace(desired_path)
 
         try:
-            from hyprial.daemon.impl.desired_state import DesiredStateStore
+            from mobe.daemon.impl.desired_state import DesiredStateStore
 
             desired = DesiredStateStore(
                 state / "desired-state.json"
@@ -358,7 +358,7 @@ def test_public_ipc_stop_persistence_failure_keeps_recoverable_desired_intent(
 
             stopped = _command(env, "adapter", "stop", "lark-1")
             assert stopped["adapter"]["status"] == "stopped"  # type: ignore[index]
-            from hyprial.daemon.impl.desired_state import DesiredStateStore
+            from mobe.daemon.impl.desired_state import DesiredStateStore
 
             desired = DesiredStateStore(
                 state / "desired-state.json"
@@ -369,7 +369,7 @@ def test_public_ipc_stop_persistence_failure_keeps_recoverable_desired_intent(
             )
         finally:
             subprocess.run(
-                [str(HYPRIAL), "daemon", "stop", "--json"],
+                [str(MOBE), "daemon", "stop", "--json"],
                 env=env,
                 text=True,
                 capture_output=True,

@@ -1,26 +1,26 @@
-"""Processes of one browser-driven E2E run: ready home, daemon, ``hyprial gui``, Node.
+"""Processes of one browser-driven E2E run: ready home, daemon, ``mobe gui``, Node.
 
 Decision record (E2E-032, 2026-11-21):
 - The throwaway root sits under ``short_temp_root()`` (AF_UNIX path budget)
   and never under the account HOME; ``tests.support.gui_home`` refuses such a
   target anyway. The owner is committed in the home's settings by that
-  helper; ``hyprial gui`` refuses ``HYPRIAL_OWNER`` (GUI_OWNER_OVERRIDE), so
+  helper; ``mobe gui`` refuses ``MOBE_OWNER`` (GUI_OWNER_OVERRIDE), so
   the daemon and GUI children run without it and only the CLI calls of
   ``IsolatedDaemon`` carry the same owner, which also satisfies its
-  no-external-trigger guard. The children get ``HOME``, ``HYPRIAL_HOME`` and
-  ``HARNESS_STATE_DIR`` inside that root, ``HYPRIAL_NETWORK_ISOLATED=1``, no
-  proxy variables, and ``HYPRIAL_SERVICE_AUTOINSTALL=0`` plus
-  ``HYPRIAL_DAEMON_AUTOSTART=0`` so neither the daemon nor ``hyprial gui``
+  no-external-trigger guard. The children get ``HOME``, ``MOBE_HOME`` and
+  ``HARNESS_STATE_DIR`` inside that root, ``MOBE_NETWORK_ISOLATED=1``, no
+  proxy variables, and ``MOBE_SERVICE_AUTOINSTALL=0`` plus
+  ``MOBE_DAEMON_AUTOSTART=0`` so neither the daemon nor ``mobe gui``
   installs, starts or touches an OS service unit.
-  The only inherited ``HYPRIAL_*`` variables are ``HYPRIAL_ACTOR_BACKEND``
+  The only inherited ``MOBE_*`` variables are ``MOBE_ACTOR_BACKEND``
   for the daemon (``reference-abi`` where no native engine is built) and
-  ``HYPRIAL_BROWSER_EXECUTABLE`` for the Node script.
-- The daemon is ``hyprial daemon run`` as a plain child in its own session,
-  not ``hyprial init``: init would try the identity issuer and would leave a
+  ``MOBE_BROWSER_EXECUTABLE`` for the Node script.
+- The daemon is ``mobe daemon run`` as a plain child in its own session,
+  not ``mobe init``: init would try the identity issuer and would leave a
   detached daemon. Isolation is still proven by the daemon's own report
   (``IsolatedDaemon.require_network_isolated``), and the IPC, CLI and stop
   paths are the ones every isolated scenario uses.
-- ``hyprial gui`` runs with ``--stdin-stop`` so the clean stop is one line on
+- ``mobe gui`` runs with ``--stdin-stop`` so the clean stop is one line on
   its stdin; the startup record's ``handoff_path`` must lie inside the root.
   From a source checkout the launcher builds ``gui/dist`` itself, so the
   prerequisites are Node, npm, ``gui/node_modules`` and a browser.
@@ -47,7 +47,7 @@ Decision record (E2E-032, 2026-11-21):
   wrapper are captured before exit). A child-reported PID in its own
   detached session under its expected parent (``pgid == pid`` and
   ``ppid == parent_pid`` — both ``chromium.launchServer`` under Node and
-  ``hyprial gui``'s ``frontend`` host via ``spawn_kwargs()``) is registered as
+  ``mobe gui``'s ``frontend`` host via ``spawn_kwargs()``) is registered as
   a tracked group in ``self.groups`` so surviving descendants are detected
   and signalled by PGID even if the leader exits.
 - Fail-closed signalling and unverified identities: ``_group_state`` and
@@ -91,7 +91,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from _daemon_runner import IsolatedDaemon, sanitized_env, short_temp_root
-from hyprial.kernel import (
+from mobe.kernel import (
     darwin_group_has_live_members,
     linux_group_has_live_members,
     process_birth_identity,
@@ -105,8 +105,8 @@ GUI_STARTUP_SECONDS = 300.0
 STOP_SECONDS = 30.0
 PROXY_KEYS = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy")
 LOOPBACK = "127.0.0.1,localhost,::1"
-BROWSER_OVERRIDE = "HYPRIAL_BROWSER_EXECUTABLE"
-ACTOR_BACKEND = "HYPRIAL_ACTOR_BACKEND"
+BROWSER_OVERRIDE = "MOBE_BROWSER_EXECUTABLE"
+ACTOR_BACKEND = "MOBE_ACTOR_BACKEND"
 _SECRET = re.compile(r"(grant=)[^\s\"'&]+|[A-Za-z0-9_\-]{32,}")
 _MAX_PID = 2_147_483_647
 
@@ -144,21 +144,21 @@ def scrub(text: str) -> str:
 
 
 def child_environment(root: Path) -> dict[str, str]:
-    """The isolated environment of the daemon and ``hyprial gui`` children."""
+    """The isolated environment of the daemon and ``mobe gui`` children."""
 
     env = {key: value for key, value in sanitized_env(dict(os.environ)).items()
-           if (key == ACTOR_BACKEND or not key.startswith(("HYPRIAL_", "HARNESS_")))
+           if (key == ACTOR_BACKEND or not key.startswith(("MOBE_", "HARNESS_")))
            and key not in PROXY_KEYS}
     env.update({
         "HOME": str(root / "user"),
-        "HYPRIAL_HOME": str(root / "home"),
+        "MOBE_HOME": str(root / "home"),
         "HARNESS_STATE_DIR": str(root / "state"),
-        "HYPRIAL_NETWORK_ISOLATED": "1",
-        "HYPRIAL_ZENOH_LISTEN": "",
-        "HYPRIAL_ZENOH_CONNECT": "",
-        "HYPRIAL_PEER_DISCOVERY": "0",
-        "HYPRIAL_SERVICE_AUTOINSTALL": "0",
-        "HYPRIAL_DAEMON_AUTOSTART": "0",
+        "MOBE_NETWORK_ISOLATED": "1",
+        "MOBE_ZENOH_LISTEN": "",
+        "MOBE_ZENOH_CONNECT": "",
+        "MOBE_PEER_DISCOVERY": "0",
+        "MOBE_SERVICE_AUTOINSTALL": "0",
+        "MOBE_DAEMON_AUTOSTART": "0",
         "NO_PROXY": LOOPBACK,
         "no_proxy": LOOPBACK,
     })
@@ -184,7 +184,7 @@ def node_environment(root: Path) -> dict[str, str]:
     """The Node browser script's isolated environment under ``root``."""
 
     env = {key: value for key, value in sanitized_env(dict(os.environ)).items()
-           if (key == BROWSER_OVERRIDE or not key.startswith(("HYPRIAL_", "HARNESS_")))
+           if (key == BROWSER_OVERRIDE or not key.startswith(("MOBE_", "HARNESS_")))
            and key not in PROXY_KEYS}
     isolated_dirs = {
         "HOME": root / "user",
@@ -488,7 +488,7 @@ def _probe_pid_file(pid_file: Path) -> tuple[str, str | None, int | None, int | 
 
 
 class GuiSession:
-    """One throwaway root with its daemon, ``hyprial gui`` host and browser script."""
+    """One throwaway root with its daemon, ``mobe gui`` host and browser script."""
 
     def __init__(self, executable: Path, root: Path, owner: str) -> None:
         self.root = root
@@ -496,7 +496,7 @@ class GuiSession:
         self.executable = executable
         self.env = child_environment(root)
         self.daemon = IsolatedDaemon(executable, root, "unused")
-        self.daemon.env = {**self.env, "HYPRIAL_OWNER": owner}
+        self.daemon.env = {**self.env, "MOBE_OWNER": owner}
         self.daemon_process: subprocess.Popen[Any] | None = None
         self.gui_process: subprocess.Popen[str] | None = None
         self.node_process: subprocess.Popen[str] | None = None
@@ -595,7 +595,7 @@ class GuiSession:
                                                              or summary.get("written_files") or [])}
 
     def start_daemon(self) -> int:
-        """Start ``hyprial daemon run`` as a child and prove it reports isolation."""
+        """Start ``mobe daemon run`` as a child and prove it reports isolation."""
 
         try:
             settings = json.loads((self.root / "home" / "settings.json").read_text(encoding="utf-8"))
@@ -638,7 +638,7 @@ class GuiSession:
         self._gui_lines.put(None)
 
     def start_gui(self) -> dict[str, Any]:
-        """Start ``hyprial gui`` and return its startup record (no URL, no grant)."""
+        """Start ``mobe gui`` and return its startup record (no URL, no grant)."""
 
         log = (self.root / "gui-child.log").open("w", encoding="utf-8")
         self.gui_process = subprocess.Popen(
@@ -652,14 +652,14 @@ class GuiSession:
         while True:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise AssertionError(f"hyprial gui published no startup record within "
+                raise AssertionError(f"mobe gui published no startup record within "
                                      f"{GUI_STARTUP_SECONDS:g}s: {self.log_tail('gui-child.log')}")
             try:
                 line = self._gui_lines.get(timeout=min(remaining, 1.0))
             except queue.Empty:
                 continue
             if line is None:
-                raise AssertionError(f"hyprial gui exited {self.gui_process.wait()} before its "
+                raise AssertionError(f"mobe gui exited {self.gui_process.wait()} before its "
                                      f"startup record: {scrub(''.join(self.gui_stdout)[-2000:])} "
                                      f"{self.log_tail('gui-child.log')}")
             try:
@@ -671,14 +671,14 @@ class GuiSession:
                     "unverified host pid: startup record integer exceeded string conversion limit"
                 )
                 raise AssertionError(
-                    f"hyprial gui startup record could not be parsed: {scrub(str(error))}"
+                    f"mobe gui startup record could not be parsed: {scrub(str(error))}"
                 ) from error
             if isinstance(payload, dict) and payload.get("ok") is True and "handoff_path" in payload:
                 break
         handoff = _validated_handoff_path(payload.get("handoff_path"), self.root)
         origin = _validated_loopback_origin(payload.get("url"), payload.get("port"))
         if payload.get("backend_driver") != "daemon":
-            raise AssertionError(f"hyprial gui did not select the daemon driver: "
+            raise AssertionError(f"mobe gui did not select the daemon driver: "
                                  f"{payload.get('backend_driver')!r}")
         if "frontend_pid" in payload and payload["frontend_pid"] is not None:
             self._record_frontend_pid(payload["frontend_pid"])

@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 import pytest
 
-from hyprial.kernel.impl.contracts.ports import PortCommandRejected
-from hyprial.daemon.impl.composition import CorrelatedDomainEvents, DomainCommandError
+from mobe.kernel.impl.contracts.ports import PortCommandRejected
+from mobe.daemon.impl.composition import CorrelatedDomainEvents, DomainCommandError
 
 
 @dataclass(frozen=True, slots=True)

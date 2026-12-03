@@ -15,7 +15,7 @@ import time
 import unittest
 from pathlib import Path
 
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     DeliveryStatus,
@@ -31,7 +31,7 @@ from hyprial.daemon.impl.inbox import (
     merge_delivery_status,
     query_delivery_status,
 )
-from hyprial.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
+from mobe.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
 
 TTL_MS = DEFAULT_HOLD_TTL_MS
 SENDER = "agent:alice:mac:sender"
@@ -365,7 +365,7 @@ class DeliveryStatusPullTests(unittest.TestCase):
         # This is the pre-change decoder shape: schema + records only.  The
         # additive envelope key must not make an older peer reject the frame.
         value = json.loads(frame)
-        if value.get("schema") != "hyprial-delivery-status/v1":
+        if value.get("schema") != "mobe-delivery-status/v1":
             raise ValueError("unsupported delivery status frame schema")
         decoded = tuple(DeliveryStatus.from_json(item) for item in value["records"])
 
@@ -375,14 +375,14 @@ class DeliveryStatusPullTests(unittest.TestCase):
     def test_status_keys_stay_inside_the_msg_namespace(self) -> None:
         keys = KeySpace()
         self.assertEqual(
-            keys.message_status_root(SENDER), f"hyprial/v1/msg/status/{SENDER}"
+            keys.message_status_root(SENDER), f"mobe/v1/msg/status/{SENDER}"
         )
         self.assertEqual(
-            keys.message_status(SENDER, "msg-1"), f"hyprial/v1/msg/status/{SENDER}/msg-1"
+            keys.message_status(SENDER, "msg-1"), f"mobe/v1/msg/status/{SENDER}/msg-1"
         )
-        self.assertEqual(keys.message_status_any(), "hyprial/v1/msg/status/**")
+        self.assertEqual(keys.message_status_any(), "mobe/v1/msg/status/**")
         # The agent-entity line owns registry/; the two never overlap.
-        self.assertTrue(keys.registry("actor").startswith("hyprial/v1/registry/"))
+        self.assertTrue(keys.registry("actor").startswith("mobe/v1/registry/"))
 
 
 if __name__ == "__main__":

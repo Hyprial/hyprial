@@ -73,7 +73,7 @@ lastError: pi harness failed to start: Pi SDK package root not found beside <CPy
 
 状态：PASS。
 
-位置：src/hyprial/kernel/impl/facts/launch_spec.py。
+位置：src/mobe/kernel/impl/facts/launch_spec.py。
 修复提交：4d50bb183。
 
 合并按选项组处理，不再按单个 token 去重。
@@ -103,7 +103,7 @@ routine 继续调用同一 lifecycle.start，没有第二套合并逻辑。
 
 状态：PASS，限定为首验要求的静态路径检查。
 
-位置：src/hyprial/daemon/impl/harnesses/pi/loader.py。
+位置：src/mobe/daemon/impl/harnesses/pi/loader.py。
 修复提交：3d94b6d53。
 
 workspace receipt 在 canonical 化之前保留并检查原路径。
@@ -135,7 +135,7 @@ resolve_approved_pi_project 未再把 canonical 路径直接作为 workspace rec
 状态：PASS。
 
 修复提交：b6726d9dd。
-位置：src/hyprial/daemon/impl/application/actors/agents_registry.py。
+位置：src/mobe/daemon/impl/application/actors/agents_registry.py。
 
 已存 Agent 的 _ensure_agent 不再回写 harness_args。
 本次启动参数继续保存在 desired state。
@@ -159,10 +159,10 @@ agent create 设置的默认参数仍参与合并。
 门禁记账提交：4bb5111e3。
 
 supervision_exemptions.json 只增加 1 条精确记录：
-path: src/hyprial/daemon/impl/harnesses/pi/rpc_process.py
+path: src/mobe/daemon/impl/harnesses/pi/rpc_process.py
 symbol: PI_RPC_STARTUP_TIMEOUT_SECONDS_DEFAULT
 kind: module constant
-owner: hyprial-developer
+owner: mobe-developer
 card: pi-p2-launch-trust
 
 该常量是 launcher 的 30 秒启动就绪预算。
@@ -219,7 +219,7 @@ C2 的原始负向失败得到解释，但其正向覆盖被删除。
 
 结构门原始结果为 FAIL，只有指定排除的 3 项既有违规：
 
-src/hyprial/daemon/impl/application/actors/agents_admin/registry_ops.py：1005 行。
+src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py：1005 行。
 tests/daemon/outbox：8 个直接文件。
 contract/e2e/_daemon_runner.py：1004 行。
 
@@ -257,12 +257,12 @@ skip、xfail 与 xpass 均未用作本次要求的通过证据。
 
 全量命令在上述环境清理包装器内执行：
 
-env -u HYPRIAL_NODE_ID -u HYPRIAL_MANAGED_WORKER -u HYPRIAL_WORKER_ACTOR -u HYPRIAL_WORKER_SESSION_REF -u HYPRIAL_TOOL_PROFILE_ID -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy -u GIT_CONFIG_GLOBAL -u GIT_CONFIG_NOSYSTEM NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost PATH=/Users/bobadmin/.npm/_npx/387698761821791d/node_modules/node/bin:$PATH uv run --with libcst==1.9.0 --with pytest-timeout pytest tests/ -q --timeout 600
+env -u MOBE_NODE_ID -u MOBE_MANAGED_WORKER -u MOBE_WORKER_ACTOR -u MOBE_WORKER_SESSION_REF -u MOBE_TOOL_PROFILE_ID -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy -u GIT_CONFIG_GLOBAL -u GIT_CONFIG_NOSYSTEM NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost PATH=/Users/bobadmin/.npm/_npx/387698761821791d/node_modules/node/bin:$PATH uv run --with libcst==1.9.0 --with pytest-timeout pytest tests/ -q --timeout 600
 
 全部 4 个失败项都按完整 node id 在首验基线和当前分支复跑。
 顺序为基线 → 当前 → 基线 → 当前。
 4 轮均为相同 4 项失败，分别耗时 6.49、6.22、5.88、5.97 秒。
-基线的实际 import 路径指向 baseline/src/hyprial。
+基线的实际 import 路径指向 baseline/src/mobe。
 基线解释器同为 CPython 3.12.13，未误用当前分支的包。
 基线未执行第二次全量；对照限定为全部失败项。
 
@@ -300,10 +300,10 @@ transfer 的修改版测试也通过，但其 Pi 正向断言已被绕过。
 GUI 依赖已用 Node v24.21.0 执行 npm ci --ignore-scripts。
 本 worktree 的解释器为 CPython 3.12.13。
 
-运行包装器清除了继承的 HYPRIAL_*、HARNESS_*、harness worker、Git 配置与代理变量。
+运行包装器清除了继承的 MOBE_*、HARNESS_*、harness worker、Git 配置与代理变量。
 NO_PROXY/no_proxy 均设为 127.0.0.1,localhost。
 Node 24 目录位于 PATH 首位。
-HYPRIAL_BIN 显式指向被测 worktree 的 .venv/bin/hyprial。
+MOBE_BIN 显式指向被测 worktree 的 .venv/bin/mobe。
 
 原始输出：/private/tmp/pi-p2-accept2-logs。
 未把大于 1 MB 的原始输出写入仓库。

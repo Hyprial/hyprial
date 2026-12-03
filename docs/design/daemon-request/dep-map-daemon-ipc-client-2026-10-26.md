@@ -56,7 +56,7 @@ graph TD
    ⇒ CLI 的用户面向错误类型被塞进 GUI 的适配层做翻译
 ```
 
-统计：`grep -rn 'from hyprial.shell.impl.cli.commands.common.support import' src` = **65** 处，
+统计：`grep -rn 'from mobe.shell.impl.cli.commands.common.support import' src` = **65** 处，
 其中**只有 1 处**在 `shell/impl/cli` 之外，就是 `gui/adapter/host.py:127`。
 
 ---
@@ -99,7 +99,7 @@ graph TD
 改变：socket 客户端与帧逻辑的**实现位置**（shell → kernel），错误族改抛 kernel 的
       (RequestPortError / ipc_errors.*)，socket 路径与时钟改为参数注入
 不变：CLI 的调用面（_daemon_request 签名与默认值）、GUI 的 import、adapter host config、
-      _socket_path 的 env 优先级（HARNESS_STATE_DIR/HYPRIAL_HOME 优先于 HARNESS_SOCKET_PATH）、
+      _socket_path 的 env 优先级（HARNESS_STATE_DIR/MOBE_HOME 优先于 HARNESS_SOCKET_PATH）、
       251 处 monkeypatch.setattr(cli, "_daemon_request", …)
 ```
 
@@ -139,7 +139,7 @@ graph TD
 **PR-B 的验收判据**
 
 ```
-grep -rn 'shell\.impl\.cli' src/hyprial/shell/impl/gui → 0
+grep -rn 'shell\.impl\.cli' src/mobe/shell/impl/gui → 0
 daemonSocketPath 缺失时：仍能连（回退旧解析）+ 日志恰好一条（⛔ 每次调用都打）
 ```
 
@@ -183,7 +183,7 @@ kernel DaemonRequestError             interface.py:122 · __all__:331
 ```
 改动集中在 daemon/impl/application/actors/**（sessions/registry · agents_registry ·
 lifecycle_ops · agents_admin/migration）与 harness 相关目录
-**未改** src/hyprial/daemon/impl/ipc/**（含 router.py）
+**未改** src/mobe/daemon/impl/ipc/**（含 router.py）
 ⇒ actor-rustify 改的是 daemon **内部**"谁持有状态、经谁到达"（每个 actor 独占状态，
   只经 mailbox 访问，handler 由 kernel actor runtime 的 CommandHandler 承接），
   ⛔ 不是"谁可以被调用"——IPC 方法面与两个客户端都不变
@@ -203,7 +203,7 @@ shell/impl/cli/commands/common/support.py            273680c5c     9c8fcb629    
 ```
 split 缺 #1892/#1913 的探测预算改动（_daemon_probe 的 budget = max(0.0, timeout)、
 _wait_for_daemon 里按 remaining 封顶）—— 这些在我们的 base 上已有
-而 split 的 _message_claim_params（from hyprial.biz import worker_binding + PAC_PRINCIPAL_UNVERIFIED）
+而 split 的 _message_claim_params（from mobe.biz import worker_binding + PAC_PRINCIPAL_UNVERIFIED）
 在我们的 base 上**已经存在且逐字相同**
 ⇒ 结论：两边的 support.py 差异不是"两边改同一段"，而是"split 落后一段"
    ⇒ rebase 时不会产生需要裁决的冲突，只会把落后的那段带过来（或由 dev 提供）

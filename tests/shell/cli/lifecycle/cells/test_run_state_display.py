@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as cli_support
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.kernel import ipc_errors
+from mobe.shell.impl.cli.commands.common import support as cli_support
+from mobe.shell.impl.cli.runtime import entry as cli
 
 CORPUS = json.loads((Path(__file__).parents[5] / "contract/daemon-lifecycle/run-state-display-vectors.json").read_text())
 
@@ -84,7 +84,7 @@ def test_unavailable_is_error_not_empty_fleet(monkeypatch, command, json_output)
 
 @pytest.mark.parametrize("value", [True, -1, "2000", None])
 def test_unknown_age_is_not_inferred_from_timestamps(value):
-    from hyprial.shell.impl.cli.output.status import format_run_state
+    from mobe.shell.impl.cli.output.status import format_run_state
 
     run = {**CORPUS["defaults"], "state": "in-turn", "reason": "turn-open",
            "turnAgeMs": value, "sinceMs": 1, "observedAtMs": 1000000}
@@ -92,7 +92,7 @@ def test_unknown_age_is_not_inferred_from_timestamps(value):
 
 
 def test_bounded_labels_do_not_render_raw_provider_or_permission_details():
-    from hyprial.shell.impl.cli.output.status import format_run_state
+    from mobe.shell.impl.cli.output.status import format_run_state
 
     run = {**CORPUS["defaults"], "state": "blocked", "reason": "private prompt",
            "suspicions": ["private tool arguments"], "permissionDetails": "private answer"}

@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.tracking.progress import encode_progress_event, ProgressEvent
-from hyprial.daemon.impl.inbox.service.delivery.outbox import (
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.tracking.progress import encode_progress_event, ProgressEvent
+from mobe.daemon.impl.inbox.service.delivery.outbox import (
     PROGRESS_EVENT_PER_DELIVERY_LIMIT,
     PROGRESS_EVENT_PER_RECIPIENT_LIMIT,
     PROGRESS_EVENT_TTL_MS,

@@ -17,8 +17,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.kernel import canonical_agent_uri
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.kernel import canonical_agent_uri
 from tests.daemon.routing.failloud.conftest import NODE, OWNER, name_uri, send
 
 UNKNOWN_ID = "a.aaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -170,7 +170,7 @@ def test_interactive_session_without_a_record_delivers(flipped, monkeypatch) -> 
 def test_routine_and_pac_escalation_refuse_a_retired_name(flipped) -> None:
     import yaml
 
-    from hyprial.daemon.impl.pac.contracts.workflow import load_workflow_text
+    from mobe.daemon.impl.pac.contracts.workflow import load_workflow_text
 
     worker = flipped.agents.require("worker")
     workflow = load_workflow_text(
@@ -196,7 +196,7 @@ def test_routine_and_pac_escalation_refuse_a_retired_name(flipped) -> None:
 
 
 def _routine_surface():
-    from hyprial.daemon.impl.alias_resolver import AliasSurface
+    from mobe.daemon.impl.alias_resolver import AliasSurface
 
     return AliasSurface.ROUTINE
 
@@ -204,7 +204,7 @@ def _routine_surface():
 def test_reply_to_a_retired_sender_fails_loud_and_keeps_the_request(
     flipped,
 ) -> None:
-    from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+    from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
 
     driver = flipped.agents.require("driver")
     request = InboxMessage(

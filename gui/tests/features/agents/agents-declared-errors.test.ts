@@ -33,7 +33,7 @@ interface ContractEntry {
 }
 
 function declaredCodes(method: string): readonly string[] {
-  const entry = (document['x-hyprial-methods'] as readonly ContractEntry[]).find(
+  const entry = (document['x-mobe-methods'] as readonly ContractEntry[]).find(
     (candidate) => candidate.name === method,
   );
   expect(entry, `${method} must stay declared in the contract`).toBeTruthy();

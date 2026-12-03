@@ -7,14 +7,14 @@ import time
 
 import pytest
 
-from hyprial.identity import IdentityPublicState
-from hyprial.daemon.impl.onboarding.lifecycle.admission import BootstrapAdmission
-from hyprial.daemon.impl.onboarding.lifecycle.identity import verify_worker_commit, verify_promotion_identity
+from mobe.identity import IdentityPublicState
+from mobe.daemon.impl.onboarding.lifecycle.admission import BootstrapAdmission
+from mobe.daemon.impl.onboarding.lifecycle.identity import verify_worker_commit, verify_promotion_identity
 
 
 @pytest.fixture
 def admitted(tmp_path, monkeypatch):
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     with BootstrapAdmission.acquire(tmp_path, tmp_path / "state", tmp_path / "ipc.sock") as value:
         yield value
 
@@ -75,7 +75,7 @@ def test_promotion_rechecks_identity_environment_and_lock_lifetime(admitted, mon
     elif change == "issuer":
         write_identity(admitted.home, issuer="https://other.example.test")
     elif change == "override":
-        monkeypatch.setenv("HYPRIAL_OWNER", "alice@example.test")
+        monkeypatch.setenv("MOBE_OWNER", "alice@example.test")
     else:
         admitted.close()
     with pytest.raises((RuntimeError, ValueError)):
@@ -93,11 +93,11 @@ def test_verification_cannot_cross_admitted_homes(admitted, tmp_path):
 
 
 def test_real_isolated_worker_commit_reconciles_under_continuous_locks(admitted):
-    from hyprial.identity import (
+    from mobe.identity import (
         AuthProfile, CommitPermit, IdentityCredentialService,
         IdentityTransactionBusy, IdentityTransactionLock,
     )
-    from hyprial.daemon.impl.configuration.ownership import DaemonOwnershipBusy, DaemonStateOwnershipFence
+    from mobe.daemon.impl.configuration.ownership import DaemonOwnershipBusy, DaemonStateOwnershipFence
     from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc
 
     with fake_oidc(FakeOidcConfig(pending_polls=0)) as server:

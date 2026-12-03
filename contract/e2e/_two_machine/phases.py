@@ -232,7 +232,7 @@ def delivery_terminal_state(ports, offline_message_id: str) -> None:
     )
     ports.run_container(
         ports.NODE_C,
-        extra_env={"HYPRIAL_HOLD_TTL_MS": str(ports.HOLD_TTL_MS)},
+        extra_env={"MOBE_HOLD_TTL_MS": str(ports.HOLD_TTL_MS)},
     )
     ports._capture_docker_state("c-launch")
     ports.wait_daemon_ready(ports.NODE_C)

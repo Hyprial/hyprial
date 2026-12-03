@@ -3,7 +3,7 @@
 The browser session contract between the GUI client (`gui/src/app/backend/browser-session.ts`)
 and the same-origin host that serves it. Two parties, possibly built from different commits:
 a JavaScript client and a host (the Python session host in
-`src/hyprial/shell/impl/gui/host/`; the Node host that predates it was deleted on
+`src/mobe/shell/impl/gui/host/`; the Node host that predates it was deleted on
 2026-11-16). This file is normative prose; `gui-session.v1.json` is the machine corpus
 (routes, headers, cookies, limits, check order, the closed error table, the session body
 schema). It is tested from both sides: the conformance suite in
@@ -27,7 +27,7 @@ ready line. Those are launcher-to-host details shipped from one wheel at one com
 
 | Party | Trust | Role |
 |---|---|---|
-| launcher (`hyprial gui`) | trusted | names the driver and the one-time grant; with the Contract Mock also the principal, the upstream endpoint and its bearer |
+| launcher (`mobe gui`) | trusted | names the driver and the one-time grant; with the Contract Mock also the principal, the upstream endpoint and its bearer |
 | host | trusted | owns browser sessions, same-origin admission, bounded framing; relays method calls as bytes |
 | browser view | untrusted | holds cookies and a view proof; never chooses an endpoint, a principal or a catalog |
 | upstream | trusted by the host only | `request_http` in the host's process (daemon driver) or the Contract Mock over loopback; a bearer the browser never sees |
@@ -67,7 +67,7 @@ The rule applies to every path the origin serves. A host MUST NOT answer CORS: i
 `Access-Control-*` header to any response and treats `OPTIONS` like any other method (the
 Origin step first, then 405 `HTTP_METHOD_NOT_ALLOWED` on a `/daemon/*` route).
 
-Header names are case-insensitive; an empty value of an `x-hyprial-*` request header counts
+Header names are case-insensitive; an empty value of an `x-mobe-*` request header counts
 as absent (section 6).
 
 ## 3. Launch
@@ -92,18 +92,18 @@ as absent (section 6).
 - The only other carrier is the 0600 handoff file (`launch.url`) written for `--no-open`. The
   host removes `launch.url` and `launch.ready` on grant consumption, on expiry and on close,
   regular files only, never through a symlink.
-- `hyprial gui --json` never contains the grant, the upstream bearer or a URL that carries a
+- `mobe gui --json` never contains the grant, the upstream bearer or a URL that carries a
   credential; `handoff_path` names the 0600 file.
 
 ## 4. Session model
 
 | Value | Carrier | Rotates |
 |---|---|---|
-| control id | cookie `hyprial_gui_control` | never during a view; revoked on logout and expiry |
-| business session id | cookie `hyprial_gui_session` | every handshake |
-| view proof | header `x-hyprial-view`; browser `sessionStorage` | never; a refresh must return the same view |
-| generation | header `x-hyprial-generation` | every handshake |
-| CSRF | header `x-hyprial-csrf` | every handshake |
+| control id | cookie `mobe_gui_control` | never during a view; revoked on logout and expiry |
+| business session id | cookie `mobe_gui_session` | every handshake |
+| view proof | header `x-mobe-view`; browser `sessionStorage` | never; a refresh must return the same view |
+| generation | header `x-mobe-generation` | every handshake |
+| CSRF | header `x-mobe-csrf` | every handshake |
 
 Both cookies: `Path=/daemon; Max-Age=<seconds, at least 1>; HttpOnly; SameSite=Strict`, no
 `Secure` (loopback HTTP), no `Domain`. Values are percent-encoded; tokens are 32 random bytes,
@@ -144,13 +144,13 @@ All `/daemon/*` routes first run the checks of section 5.1.
 | Route | Needs | Result |
 |---|---|---|
 | `POST /daemon/session` body `{"grant":"..."}` | Origin | check the grant, probe the upstream, consume the grant, remove launch files, mint control and business sessions. Body: `sessionResponse` (see corpus). Two `Set-Cookie`. |
-| `POST /daemon/session` body `{}` | Origin, control cookie, `x-hyprial-view` | probe the upstream, refresh as in section 4. Same body and cookies. |
-| `POST /daemon/session/status` body `{}` | Origin, control cookie, `x-hyprial-view` | `{"current": bool}`: is the presented session cookie and generation the live one for this control. Read-only: it does not contact the upstream. `false` when the session cookie is absent, retired or expired; 401 when the control proof is missing or wrong. |
-| `POST /daemon/session/logout` | Origin, session cookie, `x-hyprial-view`, `x-hyprial-generation`, `x-hyprial-csrf` | revoke session and control, expire both cookies, `{"revoked": true}` |
+| `POST /daemon/session` body `{}` | Origin, control cookie, `x-mobe-view` | probe the upstream, refresh as in section 4. Same body and cookies. |
+| `POST /daemon/session/status` body `{}` | Origin, control cookie, `x-mobe-view` | `{"current": bool}`: is the presented session cookie and generation the live one for this control. Read-only: it does not contact the upstream. `false` when the session cookie is absent, retired or expired; 401 when the control proof is missing or wrong. |
+| `POST /daemon/session/logout` | Origin, session cookie, `x-mobe-view`, `x-mobe-generation`, `x-mobe-csrf` | revoke session and control, expire both cookies, `{"revoked": true}` |
 | `GET /daemon/readyz` | session cookie, view, generation; optional digest pin | the upstream's readiness, relayed (the Contract Mock driver synthesises it from the session pin) |
 | `GET /daemon/request` | same | the upstream's catalog, query preserved (the Contract Mock driver synthesises it from the pin) |
 | `POST /daemon/request/{method}` | same, plus CSRF when the pinned catalog says `mutates` | the method call, relayed as bytes, query preserved |
-| `POST /daemon/session/attach` body `{}` (only with developer tools, section 12) | Origin, control cookie, session cookie, `x-hyprial-view` | `{generation, csrf, expiresAt}` of the live business session of that control (`attachResponse`). It contacts no upstream, rotates nothing and sets no cookie. 401 `SESSION_REQUIRED` when the control proof is missing or wrong, or the session cookie is absent, retired, expired or not of that control. |
+| `POST /daemon/session/attach` body `{}` (only with developer tools, section 12) | Origin, control cookie, session cookie, `x-mobe-view` | `{generation, csrf, expiresAt}` of the live business session of that control (`attachResponse`). It contacts no upstream, rotates nothing and sets no cookie. 401 `SESSION_REQUIRED` when the control proof is missing or wrong, or the session cookie is absent, retired, expired or not of that control. |
 | `GET /daemon/openapi.json` (only with developer tools and the daemon driver) | session cookie, view, generation | the upstream's request schema, projected: only the paths `/daemon/request` and `/daemon/request/*`; no `security`, no `servers`, no `components.securitySchemes`. The query is dropped. A non-200 upstream answer is reported like a failed probe (section 10). |
 | any other `/daemon/{anything else}` | none | 404 `METHOD_NOT_FOUND` |
 
@@ -226,27 +226,27 @@ digest.
 ## 6. Headers
 
 Names are case-insensitive; the corpus lists them in lower case. An empty value of an
-`x-hyprial-*` request header counts as absent.
+`x-mobe-*` request header counts as absent.
 
 | Direction | Header | Meaning |
 |---|---|---|
-| request | `x-hyprial-view` | view proof |
-| request | `x-hyprial-generation` | current generation |
-| request | `x-hyprial-csrf` | CSRF value, sent for mutating methods and logout |
-| request | `x-hyprial-catalog-digest` | the digest the session pinned, 409 `CATALOG_MISMATCH` on difference; absent means no check |
-| request | `x-hyprial-request-id` | browser request id, forwarded upstream when present |
-| request | `x-hyprial-session-contract` | the version the client speaks, on `POST /daemon/session`; absent means 1 |
-| response | `x-hyprial-request-id` | host-built: the envelope's `requestId`. Relayed: the upstream body's `requestId`, else the upstream's `x-hyprial-request-id` header, else absent |
-| response | `x-hyprial-catalog-digest` | host-built readiness and catalog: the pinned digest. Relayed: the upstream's `x-hyprial-catalog-digest` header, else the upstream body's `catalogDigest`, else the pinned digest |
-| response | `x-hyprial-dispatch` | relayed: the upstream's `x-hyprial-dispatch` header, else the body's `dispatch`, else absent. Never on a host-built response |
+| request | `x-mobe-view` | view proof |
+| request | `x-mobe-generation` | current generation |
+| request | `x-mobe-csrf` | CSRF value, sent for mutating methods and logout |
+| request | `x-mobe-catalog-digest` | the digest the session pinned, 409 `CATALOG_MISMATCH` on difference; absent means no check |
+| request | `x-mobe-request-id` | browser request id, forwarded upstream when present |
+| request | `x-mobe-session-contract` | the version the client speaks, on `POST /daemon/session`; absent means 1 |
+| response | `x-mobe-request-id` | host-built: the envelope's `requestId`. Relayed: the upstream body's `requestId`, else the upstream's `x-mobe-request-id` header, else absent |
+| response | `x-mobe-catalog-digest` | host-built readiness and catalog: the pinned digest. Relayed: the upstream's `x-mobe-catalog-digest` header, else the upstream body's `catalogDigest`, else the pinned digest |
+| response | `x-mobe-dispatch` | relayed: the upstream's `x-mobe-dispatch` header, else the body's `dispatch`, else absent. Never on a host-built response |
 
 Host-built responses carry `Content-Type: application/json; charset=utf-8`,
-`Cache-Control: no-store` and `X-Content-Type-Options: nosniff`, and `X-Hyprial-Request-Id`
+`Cache-Control: no-store` and `X-Content-Type-Options: nosniff`, and `X-Mobe-Request-Id`
 equal to the body's `requestId`.
 
 **To the upstream** the host forwards only: `accept: application/json`; `content-type:
-application/json` when there is a body; `x-hyprial-catalog-digest` set to the pinned digest
-(never the browser's); `x-hyprial-request-id`, the browser's when non-empty, otherwise the
+application/json` when there is a body; `x-mobe-catalog-digest` set to the pinned digest
+(never the browser's); `x-mobe-request-id`, the browser's when non-empty, otherwise the
 host's id; and its own `authorization: Bearer <token>`. Cookies, `origin`, `host`, view,
 generation, CSRF and every other browser header are never forwarded. The body is the browser's
 bytes, unchanged. Redirects are not followed (a redirect is a transport failure) and the
@@ -254,7 +254,7 @@ upstream timeout is 15 s.
 
 **From the upstream** the host relays the status code and the body bytes unchanged for any
 status, 2xx or not, and rebuilds the headers: the three fixed headers above, the three
-`x-hyprial-*` response headers by the rules in the table, and `Content-Length`. Every other
+`x-mobe-*` response headers by the rules in the table, and `Content-Length`. Every other
 upstream header (`set-cookie`, `content-type` variants, anything custom) is dropped. The body
 MUST parse as a JSON object, otherwise 502 `UPSTREAM_INVALID_RESPONSE` (for a write,
 `dispatch: unknown`). For `POST /daemon/request/{method}` the body MUST also be a method
@@ -272,8 +272,8 @@ dispatch}` plus optional `method` and `data`. Host request ids are `gui-<uuid>`.
   with a non-empty `<x>`) carries `method: "<x>"`, whatever the failing check (405, 401, 403,
   404, 409, 413, 415, 400, 502 from the relay), including a malformed name (its raw
   remainder). Failures on every other route, and on `GET /daemon/request`, carry no `method`.
-- A host failure carries `X-Hyprial-Request-Id` equal to its `requestId` and no
-  `x-hyprial-dispatch` header.
+- A host failure carries `X-Mobe-Request-Id` equal to its `requestId` and no
+  `x-mobe-dispatch` header.
 - `data` is present only where the corpus says so (`HTTP_NOT_READY`, `UPSTREAM_NOT_READY` and
   upstream-coded probe refusals: `data.upstreamCode`; `SESSION_CONTRACT_UNSUPPORTED`:
   `data.min`, `data.max`).
@@ -362,7 +362,7 @@ direct refusals below.
    `UPSTREAM_CONTRACT_MISMATCH`) and, for a bootstrap view, both `null`, for a serving view
    equal to the principal's `owner` and `actor`; otherwise 502 `PRINCIPAL_MISMATCH`.
 9. `catalogDigest` present, equal to the readiness digest and, when the upstream sent an
-   `x-hyprial-catalog-digest` header, equal to that too; `declarationDigest` present and equal
+   `x-mobe-catalog-digest` header, equal to that too; `declarationDigest` present and equal
    to the readiness one; otherwise 502 `CATALOG_MISMATCH`.
 10. `methods` an array, each entry with a non-empty `name`, boolean `mutates` and `callable`
     and non-empty `state`, else 502 `UPSTREAM_CONTRACT_MISMATCH`.
@@ -383,7 +383,7 @@ required. A host MUST NOT guess `false` and MUST NOT consult its own build's met
 declarations; it is not a contract mismatch and the probe still succeeds.
 
 The Contract Mock driver synthesises these two responses from the session pin, with
-`X-Hyprial-Request-Id` and the pinned `X-Hyprial-Catalog-Digest`:
+`X-Mobe-Request-Id` and the pinned `X-Mobe-Catalog-Digest`:
 
 - `GET /daemon/readyz`: `{schemaVersion: 1, ok: true, requestId, ready: true, transport:
   "ready", driver: "contract-mock", backend: {available: true, epoch}, catalog: {fresh: true,
@@ -436,7 +436,7 @@ ready line carries `devTools: bool` and `apiDocs: bool`. `apiDocs` is
 | Path | Without the flag | With the flag |
 |---|---|---|
 | `dev-tools/*` | 404 `NOT_FOUND`, never the single-page fallback, whatever the tree contains | the file, `Cache-Control: no-store`; a missing file is 404 |
-| `/docs-assets/*` | 404 `NOT_FOUND` | with `apiDocs`: `hyprial-docs.js`, `swagger-ui-bundle.js`, `swagger-ui.css`; anything else 404 |
+| `/docs-assets/*` | 404 `NOT_FOUND` | with `apiDocs`: `mobe-docs.js`, `swagger-ui-bundle.js`, `swagger-ui.css`; anything else 404 |
 | `/docs` | the single-page fallback; 404 `NOT_FOUND` in front of a live source | with `apiDocs`: the host's API docs document; otherwise as without the flag |
 | `POST /daemon/session/attach`, `GET /daemon/openapi.json` | 404 `METHOD_NOT_FOUND`, before the method check | section 5 |
 
@@ -453,7 +453,7 @@ The API docs document is a static shell with no schema, session value or credent
 with a `Content-Security-Policy` that allows scripts and connections from this origin only,
 `X-Frame-Options: DENY`, `nosniff` and `no-store`. Cookies are `Path=/daemon`, so the
 document cannot be cookie-gated; its script reads the per-view proof from the
-`sessionStorage` key `hyprial.gui.session-view`, which a tab opened from the page with its
+`sessionStorage` key `mobe.gui.session-view`, which a tab opened from the page with its
 opener kept inherits, calls `POST /daemon/session/attach`, then `GET /daemon/openapi.json`,
 and attaches again before each call it makes to `/daemon/request/{method}`. Without the proof,
 or when attach is refused, it navigates to `/` and shows no text. The upstream bearer never
@@ -469,7 +469,7 @@ one version to the session it mints.
 | Rule | Text |
 |---|---|
 | Host declares | the session body gains `sessionContract: {version, min, max}`. A body without it means `{1, 1, 1}`. `min` and `max` are the range the host serves; `version` is the version the host applied to this session: the client's declared version, 1 when the client declared none. |
-| Client declares | request header `x-hyprial-session-contract: <n>` on `POST /daemon/session`, both the grant and the refresh form. Absent means 1, so older GUI builds keep working. |
+| Client declares | request header `x-mobe-session-contract: <n>` on `POST /daemon/session`, both the grant and the refresh form. Absent means 1, so older GUI builds keep working. |
 | Header value | a decimal integer `>= 1` written as digits only, no sign, no leading zero, no fraction, no whitespace: `1`, `2`, `17` (corpus pattern `^[1-9][0-9]*$`). `abc`, `1.0`, `-1`, `+1`, `0`, `01`, the empty value and a header that appears more than once (more than one field line, whatever the values) are malformed and are refused like an out-of-range version. |
 | Refusal | a malformed value, or a version outside `[min, max]`, is 409 `SESSION_CONTRACT_UNSUPPORTED`, `not-dispatched`, `data: {min, max}` (integers). The client shows its bootstrap error page; it does not guess. |
 | Check order | the version check is the first step after the method and body checks of `POST /daemon/session` (section 5.1): before the grant check, the upstream probe, the control check and the consumption. A refused version therefore never consumes the grant and never contacts the upstream; a wrong grant sent with an unsupported version is reported as the version. |
@@ -480,7 +480,7 @@ one version to the session it mints.
 
 The upstream endpoint and bearer, runtime and private files (`launch.url`,
 `launch.ready`), the
-launcher-to-host environment, and the `HYPRIAL_GUI_READY` line. They are shipped together and
+launcher-to-host environment, and the `MOBE_GUI_READY` line. They are shipped together and
 may change with the wheel.
 
 ## 15. Conformance
@@ -500,7 +500,7 @@ the shared suite has no case for it. It is tested in-process by
 
 The Node host that served this contract before 2026-11-16 deviated from it in places that a
 conforming host does not share (it checked Host and Origin on `/daemon/*` only, was fronted by
-Vite's host-validation and CORS middleware, ignored `x-hyprial-session-contract`, and
+Vite's host-validation and CORS middleware, ignored `x-mobe-session-contract`, and
 started a Contract Mock session without a serving principal). It is deleted and the suite
 states only the contract.
 
@@ -514,7 +514,7 @@ the reference host's choice there is the contract, so that a later host does not
 |---|---|
 | the text of `message` (it MUST be non-empty); key order in JSON; HTTP status text | no client branches on them; `code` is the identifier |
 | the bytes of a token beyond "32 random bytes, base64url" | opaque to every party |
-| a repeated single-valued request header (`Origin`, `Host`, `x-hyprial-view`, ...) other than `Cookie` and the version header | HTTP stacks join or keep one value differently; a browser never sends one twice |
+| a repeated single-valued request header (`Origin`, `Host`, `x-mobe-view`, ...) other than `Cookie` and the version header | HTTP stacks join or keep one value differently; a browser never sends one twice |
 | IPv4 shorthand or non-decimal Host spellings of loopback (`127.1`, `0x7f.1`): WHATWG parsing turns them into `127.0.0.1`; a host MAY refuse them | no browser sends them for a `http://127.0.0.1:<port>` page |
 | a `Host` with a `?` or `#` suffix | a browser never sends one; the origin comparison still decides |
 | `//...` request targets and anything else outside `/daemon/*` | those are the static server's, not the host's |

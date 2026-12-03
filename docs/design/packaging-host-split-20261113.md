@@ -10,7 +10,7 @@
 
 - P0 初版归属：`OWNERSHIP.tsv`（A=101 / B=75 / C=66，待分析结果细化）。
 - P0.5 边界修订（Codex review 后）：新增 `A-BOUNDARY.md`/`A-BOUNDARY.json`，把 A 的允许、
-  遗留冻结、必须迁出和禁止路径写成机器可读清单；主页面停止注入 `__hyprialAccount`，
+  遗留冻结、必须迁出和禁止路径写成机器可读清单；主页面停止注入 `__mobeAccount`，
   `main.json` 移除 `allow-account-invoke`；CI 边界门见
   `scripts/ci/check_packaging_host_boundary.py`。
 - P1 已完成：A 层 native/打包已从 15c0b3707 干净移植到本分支（dev 在这两目录无改动），
@@ -39,7 +39,7 @@
 目标：
 
 - **新打包线独立**：只含 native 宿主、安装检测流程、打包脚本与宿主 CI；不含
-  `hyprial/gui` 业务内容，也不分叉 `src/hyprial` 业务。
+  `mobe/gui` 业务内容，也不分叉 `src/mobe` 业务。
 - **安装检测在业务之外**：成为 native 侧的独立 setup 页面，随打包线版本化。
 - **任意业务分支可打包**：打包脚本接受目标分支/SHA，构建时消费目标的 GUI dist 与 wheel，
   自动带上安装检测流程。
@@ -51,9 +51,9 @@
 
 | 层 | 归属 | 内容 | 不包含 |
 |---|---|---|---|
-| **A. 打包宿主线**（本分支） | packaging/native owner | native 宿主（窗口、boot、GUI host、setup/account 桥、product consent、promotion）、独立 setup 页面、安装检测编排、打包脚本（stage/bundle/verify/prepare-release）、宿主 CI 门 | `gui/**` 业务、`gui/src/client/generated`、`src/hyprial` 业务域 |
+| **A. 打包宿主线**（本分支） | packaging/native owner | native 宿主（窗口、boot、GUI host、setup/account 桥、product consent、promotion）、独立 setup 页面、安装检测编排、打包脚本（stage/bundle/verify/prepare-release）、宿主 CI 门 | `gui/**` 业务、`gui/src/client/generated`、`src/mobe` 业务域 |
 | **B. GUI/业务线**（如 PR #2727） | GUI/business owner | 页面、账号/设备 UI、Agent、平台、聊天；全部通过 daemon-request connected 端口取数 | StartupWizard/product-bootstrap、native capabilities、安装检测 |
-| **C. 后端业务 + native 宿主契约** | backend owner | `src/hyprial` 业务域 + 原生宿主契约：`request_http` local-gui/bootstrap 配置、`BootstrapHttpHost`、`onboarding.status`/`auth.login.begin`/`onboarding.device.ensure`、catalog/phase、auth.logout admission、harness CLI | native 宿主 UI、打包脚本 |
+| **C. 后端业务 + native 宿主契约** | backend owner | `src/mobe` 业务域 + 原生宿主契约：`request_http` local-gui/bootstrap 配置、`BootstrapHttpHost`、`onboarding.status`/`auth.login.begin`/`onboarding.device.ensure`、catalog/phase、auth.logout admission、harness CLI | native 宿主 UI、打包脚本 |
 
 ### 职责矩阵（关键路径）
 
@@ -81,7 +81,7 @@
   但不迁移 React 组件、不 import `gui/` 业务模块；按 `SETUP-PAGE.md` 用 plain ES modules
   在 `clients/native/setup-ui/` 新实现，保持文案与体验。`gui/**` 的 StartupWizard/
   product-bootstrap 文件归 B（2727 权威），A 不携带。
-- 预运行时检测使用 Tauri IPC：`__hyprialSetup`（harness 清单）与
+- 预运行时检测使用 Tauri IPC：`__mobeSetup`（harness 清单）与
   `product_prepare_state`/`product_prepare_consent`。**这是 host-level 例外，不走
   daemon-request**：后端尚未启动，不能依赖它要启动的服务。
 
@@ -90,7 +90,7 @@
 - B 线 Settings 使用 connected 端口（`auth.login.begin`/`onboarding.status`/
   `onboarding.device.ensure`），与 PR #2727 的实现一致。
 - A 线**不向业务 GUI 注入 native account capabilities**：主窗口 `init_script` 不注入
-  `window.__hyprialAccount`，`capabilities/power-pack/main.json` 不授予
+  `window.__mobeAccount`，`capabilities/power-pack/main.json` 不授予
   `allow-account-invoke`。`account_invoke`/旧 onboarding 窗口/`network-worker.py` 仅作为
   遗留冻结路径保留，不被业务 GUI 消费，后续单独删除。
 - 边界由 `A-BOUNDARY.md`/`A-BOUNDARY.json` 和 CI 门
@@ -111,7 +111,7 @@
 - 打包脚本增加显式目标：`--target <worktree|branch|sha>`。
 - 打包线提供：native 宿主构建产物（二进制 + setup 资源 + 版本/摘要 manifest）、打包脚本、
   uv 二进制、签名/标识/安装器模板。
-- 目标分支提供：`gui/` 源码与 `gui/dist` 构建、`src/hyprial` wheel、`uv.lock`。
+- 目标分支提供：`gui/` 源码与 `gui/dist` 构建、`src/mobe` wheel、`uv.lock`。
 - provenance 记录：host SHA、target SHA、wheel/uv.lock 摘要、打包版本、标识符。
 - 打包前做契约预检：启动目标后端，验证 phase/catalog/方法可用性；不匹配则失败而不是
   静默出包。
@@ -130,7 +130,7 @@
 
 - `gui/dist`：由目标分支的 `npm --prefix gui run build` 产出；打包线校验 `index.html`
   与资源相对引用（沿用 `build-shared-ui/tauri-bundle` 的校验）。
-- wheel：目标分支的 `src/hyprial` 构建；wheel 版本、源码 SHA 必须与目标分支一致。
+- wheel：目标分支的 `src/mobe` 构建；wheel 版本、源码 SHA 必须与目标分支一致。
 - `uv.lock`：目标分支的锁；与 wheel 同源。uv 二进制由 A 提供。
 
 ### 4.3 输出与标识
@@ -153,8 +153,8 @@ scripts/ci/                     # A: 宿主与打包 CI 门（不含 GUI 业务�
 禁止：
 
 - 不在 A 分支修改 `gui/**` 业务；不复制 `gui/src/client/generated`。
-- 不在 A 分支分叉 `src/hyprial` 业务；C 的契约改动由 backend PR 承载。
-- 不把 native account bridge 注入 B；主窗口不注入 `__hyprialAccount`、不授予
+- 不在 A 分支分叉 `src/mobe` 业务；C 的契约改动由 backend PR 承载。
+- 不把 native account bridge 注入 B；主窗口不注入 `__mobeAccount`、不授予
   `allow-account-invoke`。
 - 目标 GUI 只能经 `--target` staging 进入 `clients/native/src-tauri/ui/gui/`，不得提交进 A。
 - 以上禁止项由 `A-BOUNDARY.json` + `scripts/ci/check_packaging_host_boundary.py` 检查。
@@ -167,7 +167,7 @@ scripts/ci/                     # A: 宿主与打包 CI 门（不含 GUI 业务�
 - 把分类变成 `A-BOUNDARY.json` 可执行清单；CI 门检查 changed paths、主页面 account 注入、
   setup-ui import 和 `ui/gui` 跟踪状态。
 - 验收：每个改动文件有唯一归属；跨层依赖列出清单；门禁在 A 分支 PASS，在加入
-  `gui/**`/`src/hyprial/**` 的 fixture 上 FAIL。
+  `gui/**`/`src/mobe/**` 的 fixture 上 FAIL。
 
 ### P1 新线建立
 

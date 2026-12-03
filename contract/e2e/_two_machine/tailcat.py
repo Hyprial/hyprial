@@ -9,8 +9,8 @@ from urllib.parse import parse_qsl, urlsplit
 
 BACKEND = "unixsock-stream//data/home/net/zenoh.sock"
 SLOT_PREFIX = "unixsock-stream//data/home/state/tailcat/slots/slot-"
-BINARY = "/opt/hyprial/bin/hyprial-tailcat"
-LABRELAY = "/opt/hyprial/bin/hyprial-tailcat-labrelay"
+BINARY = "/opt/mobe/bin/mobe-tailcat"
+LABRELAY = "/opt/mobe/bin/mobe-tailcat-labrelay"
 
 
 def _private_ipv4(value) -> IPv4Address:
@@ -34,9 +34,9 @@ def _relay_ipv4(ports) -> str:
     if (
         network.get("Name") != ports.NETWORK or network.get("Driver") != "bridge"
         or network.get("Internal") is not True or not network.get("Id")
-        or (network.get("Labels") or {}).get("hyprial-e2e001") != "1"
+        or (network.get("Labels") or {}).get("mobe-e2e001") != "1"
         or relay.get("Name") != "/" + ports.RELAY
-        or relay.get("Config", {}).get("Labels", {}).get("hyprial-e2e001") != "1"
+        or relay.get("Config", {}).get("Labels", {}).get("mobe-e2e001") != "1"
         or relay.get("State", {}).get("Running") is not True
     ):
         raise AssertionError("relay must belong to the running owned internal bridge")
@@ -64,7 +64,7 @@ def _relay_ipv4(ports) -> str:
 def join_diagnostic(value, invite: str) -> dict:
     """Whitelist bounded public fields while removing the invite's secret forms."""
 
-    from hyprial.identity import decode_invite
+    from mobe.identity import decode_invite
 
     parsed = urlsplit(invite)
     secrets = [invite, parsed.fragment, *(item for _, item in parse_qsl(parsed.query))]
@@ -90,7 +90,7 @@ def join_diagnostic(value, invite: str) -> dict:
         for secret in secrets:
             if isinstance(secret, str) and secret:
                 raw = raw.replace(secret, "[redacted-invite]")
-        raw = re.sub(r'''(?:https?|hyprial)://[^\s<>'"\\]+''', "[redacted-link]", raw, flags=re.IGNORECASE)
+        raw = re.sub(r'''(?:https?|mobe)://[^\s<>'"\\]+''', "[redacted-link]", raw, flags=re.IGNORECASE)
         raw = re.sub(r"\b(?:v[12]\.[A-Za-z0-9_.=-]+|Bearer\s+[A-Za-z0-9._~+/-]+=*)", "[redacted-token]", raw, flags=re.IGNORECASE)
         raw = re.sub(r'''(?i)\b((?:access[_-]?)?token|secret|password|credential|private[_-]?key|authorization)\b["']?\s*[:=]\s*(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s,;}\]]+)''', r"\1=[redacted]", raw)
         raw = re.sub(r"\b[A-Za-z0-9_-]{40,}\b", "[redacted-opaque]", raw)
@@ -114,7 +114,7 @@ def start_relay(ports) -> None:
     ports._DERP.clear()
     ports.docker([
         "run", "-d", "-i", "--name", ports.RELAY, "--network", ports.NETWORK,
-        "--label", "hyprial-e2e001=1", "--entrypoint", LABRELAY, ports.IMAGE,
+        "--label", "mobe-e2e001=1", "--entrypoint", LABRELAY, ports.IMAGE,
         "--bind", "0.0.0.0", "--advertise-host", ports.RELAY,
     ], timeout=120.0)
 
@@ -136,14 +136,14 @@ def start_relay(ports) -> None:
 def environment(ports) -> dict[str, str]:
     _private_ipv4(ports._DERP.get("host"))
     return {
-        "HYPRIAL_ZENOH_LISTEN": BACKEND,
-        "HYPRIAL_FORWARDING": "on",
-        "HYPRIAL_FORWARDING_INBOUND_TARGET": "unix:/data/home/net/zenoh.sock",
-        "HYPRIAL_TAILCAT_BINARY": BINARY,
-        "HYPRIAL_TAILCAT_DERP": ports.json.dumps(ports._DERP, separators=(",", ":")),
-        "HYPRIAL_PEER_DISCOVERY": "0",
-        "HYPRIAL_ZENOH_GOSSIP": "0",
-        "HYPRIAL_USAGE_DISABLE": "1",
+        "MOBE_ZENOH_LISTEN": BACKEND,
+        "MOBE_FORWARDING": "on",
+        "MOBE_FORWARDING_INBOUND_TARGET": "unix:/data/home/net/zenoh.sock",
+        "MOBE_TAILCAT_BINARY": BINARY,
+        "MOBE_TAILCAT_DERP": ports.json.dumps(ports._DERP, separators=(",", ":")),
+        "MOBE_PEER_DISCOVERY": "0",
+        "MOBE_ZENOH_GOSSIP": "0",
+        "MOBE_USAGE_DISABLE": "1",
     }
 
 
@@ -182,7 +182,7 @@ def join_org(ports, node: str, space_id: str, *, actor: str) -> None:
         invite_owner(ports, ports.NODES[0], space_id, owner)
     link = ports._INVITES.pop(key)
     completed = ports.subprocess.run(
-        ["docker", "exec", "-i", node, "hyprial", "org", "join", "-", "--json"],
+        ["docker", "exec", "-i", node, "mobe", "org", "join", "-", "--json"],
         input=link, capture_output=True, text=True, timeout=60.0, check=False,
     )
     try:

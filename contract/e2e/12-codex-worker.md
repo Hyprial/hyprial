@@ -4,7 +4,7 @@ Status: executable via `run-codex-worker.py` with a DeepSeek API key.
 
 E2E-006 exercises Codex as one of three residents through the shared
 capability-table branch; this scenario is the dedicated Codex gate: it pins
-the managed app-server path (`hyprial agent start codex --headless`), the exact desired
+the managed app-server path (`mobe agent start codex --headless`), the exact desired
 state it persists, the daemon-mediated roundtrip, and the recovery semantics
 after a daemon restart.  The app-server thread identity assertion reads the
 capability table: native `SESSION_LIFECYCLE` means the daemon persists the
@@ -20,7 +20,7 @@ ever degraded again, the scenario retains the older fresh-thread assertion.
 - [REAL ENV] Codex writes thread rollouts under `$CODEX_HOME/sessions`
   (default `~/.codex/sessions`). The runner only reads this directory to
   observe thread identity; it never writes into the real Codex home.
-- The runner owns disposable `HYPRIAL_HOME` and `HARNESS_STATE_DIR` roots under a
+- The runner owns disposable `MOBE_HOME` and `HARNESS_STATE_DIR` roots under a
   short temp path and never uses the production daemon socket; the inherited
   environment's Zenoh endpoints are stripped by the shared isolated-daemon
   helper.
@@ -29,7 +29,7 @@ ever degraded again, the scenario retains the older fresh-thread assertion.
 
 1. Preflight: verify the Codex binary and DeepSeek credential; start a real Python
    daemon in a temporary state root.
-2. `hyprial agent start codex --name e2e-codex-worker --nickname e2e-codex
+2. `mobe agent start codex --name e2e-codex-worker --nickname e2e-codex
    --cwd <temp> --headless --provider deepseek --model deepseek-flash
    --json -- -a never -s
    workspace-write`. The managed headless default is the app-server path;
@@ -40,11 +40,11 @@ ever degraded again, the scenario retains the older fresh-thread assertion.
    `codex app-server --stdio` child is a live descendant of the daemon PID,
    and the schema-v1 desired state records the spec exactly (provider, name,
    nickname, cwd, headless, ownership, args).
-4. Send a Harness message carrying a unique nonce through `hyprial message send`, wait
+4. Send a Harness message carrying a unique nonce through `mobe message send`, wait
    for the correlated reply in the same conversation, and acknowledge it.
 5. [REAL ENV] Locate the thread rollout containing the nonce under the Codex
    sessions directory and record the thread ID from its filename.
-6. Restart the daemon (`hyprial daemon stop` + `hyprial init`) and assert the desired
+6. Restart the daemon (`mobe daemon stop` + `mobe init`) and assert the desired
    Codex worker recovers to `running=true`.
 7. Assert the recovered app-server child is a fresh PID (a descendant of the
    new daemon PID, different from the pre-restart child).

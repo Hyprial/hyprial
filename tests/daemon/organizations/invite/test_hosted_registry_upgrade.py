@@ -25,8 +25,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import agent_id_for_entity_token
-from hyprial.kernel import canonical_agent_uri, parse_agent_uri
+from mobe.identity import agent_id_for_entity_token
+from mobe.kernel import canonical_agent_uri, parse_agent_uri
 from tests.daemon.organizations.invite.support import (
     TABLES,
     app_factory as _app_factory,
@@ -197,7 +197,7 @@ def test_preserves_old_database_rows(tmp_path, app_factory):
     files = home_files(tmp_path / "home")
     app = app_factory()
     assert_rows_equal(before, database_rows(database), database)
-    assert home_files(app.hyprial_home) == files
+    assert home_files(app.mobe_home) == files
     for actor in ("native", "hosted"):
         receipt = app._agent_registry.home_receipt(actor)
         assert receipt.entity_token == app.agents.require(actor).entity_token
@@ -294,12 +294,12 @@ def test_schema_reopen_is_idempotent(tmp_path, app_factory):
     first.handle("agent.create", {"name": "newcomer"})
     before, files = (
         {**database_rows(database), "agents": agents_rows_projected(database)},
-        home_files(first.hyprial_home),
+        home_files(first.mobe_home),
     )
     first._close()
     second = app_factory()
     assert_rows_equal(before, database_rows(database), database)
-    assert home_files(second.hyprial_home) == files
+    assert home_files(second.mobe_home) == files
     assert (
         second._agent_registry.home_receipt("newcomer").entity_token
         == second.agents.require("newcomer").entity_token

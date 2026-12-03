@@ -2,7 +2,7 @@
 
 import pytest
 
-from hyprial.kernel import IdempotencySpec, MethodError, MethodSpec, MethodSpecError, validate_method_spec
+from mobe.kernel import IdempotencySpec, MethodError, MethodSpec, MethodSpecError, validate_method_spec
 
 
 def spec(code):

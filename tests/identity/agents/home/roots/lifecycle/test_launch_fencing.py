@@ -5,15 +5,15 @@ import threading
 import time
 from pathlib import Path
 import pytest
-import hyprial.identity.impl.agents.actor._core as agent_actor_module
-from hyprial.identity.impl.agents import (
+import mobe.identity.impl.agents.actor._core as agent_actor_module
+from mobe.identity.impl.agents import (
     Agent,
     AgentHomeError,
     AgentNotFoundError,
 )
-from hyprial.identity.impl.agents.home.provisioner import HomeReceipt
-from hyprial.identity.impl.agents.actor._core import AgentActor
-from hyprial.identity.impl.agents.actor.ports import (
+from mobe.identity.impl.agents.home.provisioner import HomeReceipt
+from mobe.identity.impl.agents.actor._core import AgentActor
+from mobe.identity.impl.agents.actor.ports import (
     AcquireAgentRuntimeLaunchCommand,
     AgentRuntimeLaunchLeaseCompleted,
     AgentMutationCompleted,
@@ -22,10 +22,10 @@ from hyprial.identity.impl.agents.actor.ports import (
     ReleaseAgentRuntimeLaunchCommand,
     UpdateAgentCommand,
 )
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import LifecycleMutationCompleted
-from hyprial.kernel import LifecycleMutationRequest
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.kernel import LifecycleMutationCompleted
+from mobe.kernel import LifecycleMutationRequest
 
 from .support import (
     _AgentEvents,

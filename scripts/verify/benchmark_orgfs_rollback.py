@@ -13,8 +13,8 @@ import sys
 import time
 import tracemalloc
 
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.orgfs.document.model import _ContentDocument
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.orgfs.document.model import _ContentDocument
 
 
 class Recorder:

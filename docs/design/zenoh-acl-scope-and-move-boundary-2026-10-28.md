@@ -13,7 +13,7 @@ Allen 对未获授权的搬迁明确要求：
 
 > 应该立刻拒绝
 
-他给出的用户流程是：Alice 先 DM Bob，请求把 agent-1 搬到 host-bob；Bob 执行 `hyprial agent invite <agent-full-address>` 写下授权；Alice 再执行 `hyprial agent move <agent-full-address> to <bob-host-full-address>`，迁移开始前检查授权，没有则立即报错，有则开始迁移。
+他给出的用户流程是：Alice 先 DM Bob，请求把 agent-1 搬到 host-bob；Bob 执行 `mobe agent invite <agent-full-address>` 写下授权；Alice 再执行 `mobe agent move <agent-full-address> to <bob-host-full-address>`，迁移开始前检查授权，没有则立即报错，有则开始迁移。
 
 这些命令是目标交互示意，不是已发布命令的说明。invite 在此表示写入授权，不重新引入此前撤回的邀请链接或 bearer token。
 
@@ -33,11 +33,11 @@ Allen 最终核对的职责边界：
 | --- | --- |
 | Tailnet / sidecar | 网络成员身份、固定 authority、lease 与设备连通；不从 OrgFS 邀请反推网络准入 |
 | Zenoh 传输 ACL | 根据可信连接身份、操作、网络资源标识，允许或拒绝访问 |
-| Hyprial 通用授权机制 | 可信主体模式、资源、动作的匹配，以及可复用的规则表示和判定接口；不硬编码 move 流程 |
+| mobe 通用授权机制 | 可信主体模式、资源、动作的匹配，以及可复用的规则表示和判定接口；不硬编码 move 流程 |
 | OrgFS | space／文档／blob 的保存、复制和资源映射，包括授权声明的持久化 |
 | move／host 业务层 | 管理邀请，解释它是否适用于本次搬迁，在业务执行点调用权限检查并处理结果 |
 
-原生 Zenoh ACL 与 Hyprial 主体授权不能混作一个概念。原生规则用 `subjects`、`rules`、`policies` 等配置表达；连接身份不自动等于同一 daemon 中每个 agent 的完整地址。多个 agent 共用连接时，上层必须提供可信的主体归属，不能仅对请求自报的地址匹配成功就认为身份可信。
+原生 Zenoh ACL 与 mobe 主体授权不能混作一个概念。原生规则用 `subjects`、`rules`、`policies` 等配置表达；连接身份不自动等于同一 daemon 中每个 agent 的完整地址。多个 agent 共用连接时，上层必须提供可信的主体归属，不能仅对请求自报的地址匹配成功就认为身份可信。
 
 OrgFS 提供可信的 space／资源映射，通用机制据此执行访问控制。目前 `orgfs_blob` key 含 digest，并不天然携带完整 space 或 actor 业务上下文；不能仅凭 payload 自报的 `spaceId` 推定授权。文档／manifest 的内容校验及写入后的处理仍归上层。
 

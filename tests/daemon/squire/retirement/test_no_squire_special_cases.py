@@ -9,9 +9,9 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-import hyprial
+import mobe
 
-SOURCE = Path(hyprial.__file__).parent
+SOURCE = Path(mobe.__file__).parent
 PROVIDER_GRANT_FILES = (
     "daemon/impl/application/actors/agents_admin/provider_credential.py",
     "daemon/impl/harnesses/model_provider.py",
@@ -109,6 +109,6 @@ def test_no_owner_dm_port_or_squire_code_remains_in_product_code() -> None:
 
 
 def test_user_wake_paths_carry_no_squire_prefix() -> None:
-    from hyprial.daemon.impl.application.messaging.delivery import wake
+    from mobe.daemon.impl.application.messaging.delivery import wake
 
     assert wake.WAKE_PATH_PREFIX == "user."

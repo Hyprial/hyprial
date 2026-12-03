@@ -1,4 +1,4 @@
-"""Every error code a group method declares reaches the ``hyprial message group`` user.
+"""Every error code a group method declares reaches the ``mobe message group`` user.
 
 The codes are read from the method declarations, so a code added to a
 method is covered here without editing this file.  A refusal keeps its code
@@ -15,8 +15,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common.support import CliError
+from mobe.kernel import ipc_errors
+from mobe.shell.impl.cli.commands.common.support import CliError
 from tests.shell.cli.groups.support import GROUP_ID, declared_codes, example, invoke, record
 
 COMMANDS = {

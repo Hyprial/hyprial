@@ -16,14 +16,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.provider_auth import (
+from mobe.identity.impl.provider_auth import (
     DeviceLoginRunner,
     HelperOutcome,
     announcement_from,
     find_pi_package_root,
     parse_helper_line,
 )
-from hyprial.identity.impl.provider_auth.helper import HELPER_SCRIPT
+from mobe.identity.impl.provider_auth.helper import HELPER_SCRIPT
 
 DEVICE_CODE_LINE = json.dumps(
     {

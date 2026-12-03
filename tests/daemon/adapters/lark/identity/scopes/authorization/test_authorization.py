@@ -5,14 +5,14 @@ import urllib.error
 from io import BytesIO
 from pathlib import Path
 from typer.testing import CliRunner
-from hyprial.daemon.impl.adapters.lark.credentials.scopes import diagnose_scopes
+from mobe.daemon.impl.adapters.lark.credentials.scopes import diagnose_scopes
 
 from ..support import (
     _configured_home,
     _interactive_authorize,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_doctor_distinguishes_granted_declared_and_undeclared() -> None:
@@ -52,7 +52,7 @@ def test_doctor_distinguishes_granted_declared_and_undeclared() -> None:
         "declaredScopes": ["im:message.group_at_msg:readonly"],
         "action": {
             "type": "request_admin_authorization",
-            "command": "hyprial adapter scopes authorize feishu-main",
+            "command": "mobe adapter scopes authorize feishu-main",
         },
     }
     assert by_id["message-resources"]["status"] == "undeclared"
@@ -91,9 +91,9 @@ def test_adapter_doctor_and_authorize_use_configured_app_with_fake_port(
             calls.append(("POST", "apply"))
             return {"code": 212004, "msg": "already requested"}
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home))
-    monkeypatch.setattr("hyprial.daemon.impl.adapters.lark.credentials.scopes.LarkScopeClient", FakeClient)
+    monkeypatch.setattr("mobe.daemon.impl.adapters.lark.credentials.scopes.LarkScopeClient", FakeClient)
     runner = CliRunner()
     doctor = runner.invoke(
         _cli_root_app, ["adapter", "scopes", "check", "feishu-main", "--json"]
@@ -119,14 +119,14 @@ def test_authorize_scope_generates_preselected_link_without_lark_calls(
     tmp_path: Path, monkeypatch
 ) -> None:  # type: ignore[no-untyped-def]
     home = _configured_home(tmp_path)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home))
 
     class UnexpectedClient:
         def __init__(self, *_args: object, **_kwargs: object) -> None:
             raise AssertionError("scope link generation must not build an HTTP client")
 
-    monkeypatch.setattr("hyprial.daemon.impl.adapters.lark.credentials.scopes.LarkScopeClient", UnexpectedClient)
+    monkeypatch.setattr("mobe.daemon.impl.adapters.lark.credentials.scopes.LarkScopeClient", UnexpectedClient)
     runner = CliRunner()
     arguments = [
         "adapter",
@@ -159,14 +159,14 @@ def test_authorize_scope_rejects_invalid_names_without_lark_calls(
     tmp_path: Path, monkeypatch
 ) -> None:  # type: ignore[no-untyped-def]
     home = _configured_home(tmp_path)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home))
 
     class UnexpectedClient:
         def __init__(self, *_args: object, **_kwargs: object) -> None:
             raise AssertionError("invalid scopes must be rejected before HTTP setup")
 
-    monkeypatch.setattr("hyprial.daemon.impl.adapters.lark.credentials.scopes.LarkScopeClient", UnexpectedClient)
+    monkeypatch.setattr("mobe.daemon.impl.adapters.lark.credentials.scopes.LarkScopeClient", UnexpectedClient)
     runner = CliRunner()
     for invalid in ("", "im: message", "im:message,contact:user"):
         result = runner.invoke(
@@ -189,7 +189,7 @@ def test_authorize_scope_is_separate_from_interactive_and_capability(
     tmp_path: Path, monkeypatch
 ) -> None:  # type: ignore[no-untyped-def]
     home = _configured_home(tmp_path)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home))
     runner = CliRunner()
     for conflicting in (
@@ -234,9 +234,9 @@ def test_authorize_dead_end_names_the_interactive_way_out(
         def apply_scopes(self):  # type: ignore[no-untyped-def]
             return {"code": 212002, "msg": "nothing to request"}
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home))
-    monkeypatch.setattr("hyprial.daemon.impl.adapters.lark.credentials.scopes.LarkScopeClient", FakeClient)
+    monkeypatch.setattr("mobe.daemon.impl.adapters.lark.credentials.scopes.LarkScopeClient", FakeClient)
     result = CliRunner().invoke(
         _cli_root_app, ["adapter", "scopes", "authorize", "feishu-main", "--json"]
     )
@@ -254,7 +254,7 @@ def test_authorize_refuses_capability_without_the_interactive_flow(
     tmp_path: Path, monkeypatch
 ) -> None:  # type: ignore[no-untyped-def]
     home = _configured_home(tmp_path)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home))
     result = CliRunner().invoke(
         _cli_root_app,
@@ -362,7 +362,7 @@ def test_interactive_authorize_reports_a_missing_adapter(
     tmp_path: Path, monkeypatch
 ) -> None:  # type: ignore[no-untyped-def]
     home = _configured_home(tmp_path)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home))
     result = CliRunner().invoke(
         _cli_root_app,
@@ -410,7 +410,7 @@ def test_v6_apply_uses_bearer_token_and_a_truly_empty_post(monkeypatch) -> None:
         return Response(b'{"code":0,"msg":"success"}')
 
     monkeypatch.setattr("urllib.request.urlopen", open_request)
-    from hyprial.daemon.impl.adapters.lark.credentials.scopes import LarkScopeClient
+    from mobe.daemon.impl.adapters.lark.credentials.scopes import LarkScopeClient
 
     result = LarkScopeClient(
         "cli_test", "app-secret", origin="https://fake.invalid"
@@ -419,7 +419,7 @@ def test_v6_apply_uses_bearer_token_and_a_truly_empty_post(monkeypatch) -> None:
 
 
 def test_http_error_business_json_is_bounded_and_secret_safe(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    from hyprial.daemon.impl.adapters.lark.credentials.scopes import LarkScopeClient
+    from mobe.daemon.impl.adapters.lark.credentials.scopes import LarkScopeClient
 
     def fail(payload: bytes):  # type: ignore[no-untyped-def]
         def open_request(_request, timeout):  # type: ignore[no-untyped-def]

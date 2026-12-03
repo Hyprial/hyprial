@@ -23,7 +23,7 @@ real credentials, so an isolated-only run must never pick it up.
 - [REAL ENV] `AGY_E2E_OAUTH_TOKEN` names a readable, non-empty, regular
   (non-symlink) Antigravity OAuth token file. The runner copies it exactly
   once into its one-shot temp root and stages that copy for
-  `hyprial agent provider login agy --source`; the bytes are never emitted
+  `mobe agent provider login agy --source`; the bytes are never emitted
   into logs, reports, argv, or commits, and the temp root is deleted in `finally`.
   Without this variable the whole run reports `BLOCKED`, never `PASS`.
 - [REAL ENV] Optional: `AGY_E2E_GEMINI_API_KEY` (or `GEMINI_API_KEY`) holds
@@ -32,10 +32,10 @@ real credentials, so an isolated-only run must never pick it up.
   piped via stdin to `agent secret provider-write`, never argv, never
   output. The runner strips `GEMINI_API_KEY` from the daemon environment so
   the OAuth legs cannot silently switch to the API-key auth path.
-- `HYPRIAL_BIN` is pinned to this checkout's `.venv/bin/hyprial`; any other
+- `MOBE_BIN` is pinned to this checkout's `.venv/bin/mobe`; any other
   resolution fails `preflight.checkout-binary` before a daemon starts. The
   runner prints the source SHA it tests.
-- The runner owns disposable `HYPRIAL_HOME` / `HARNESS_STATE_DIR` roots, uses
+- The runner owns disposable `MOBE_HOME` / `HARNESS_STATE_DIR` roots, uses
   only the isolated daemon's own socket, never reads the production daemon,
   and asserts the user's global `~/.gemini` filesystem metadata is unchanged
   before any `PASS` may stand.
@@ -45,10 +45,10 @@ real credentials, so an isolated-only run must never pick it up.
 1. Start one disposable, network-isolated daemon (`IsolatedDaemon`,
    loopback, no discovery), register the probe sender, and create a local
    org space so agent-to-agent sends are writable.
-2. `hyprial agent create` worker A, seed its native credential with
-   `hyprial agent provider login agy --actor A --source <staged copy>`, and
+2. `mobe agent create` worker A, seed its native credential with
+   `mobe agent provider login agy --actor A --source <staged copy>`, and
    start it headless with
-   `hyprial agent start agy --name A --headless -- --append-system-prompt
+   `mobe agent start agy --name A --headless -- --append-system-prompt
    <integrity nonce>`. Assert `ps` running, the exact schema-v1 desired
    state row (including the passthrough arg), and that the one-way
    native_root → session_root token projection exists under the agent's own
@@ -57,7 +57,7 @@ real credentials, so an isolated-only run must never pick it up.
    `harness_read` → `harness_reply` MCP tool chain: the reply must carry a
    fresh marker AND the nonce injected through `systemPrompt.append`
    (proving the appended system prompt reached the ACP session), and its
-   message id must equal `uuid5(url, "hyprial:reply:<request id>")` — a
+   message id must equal `uuid5(url, "mobe:reply:<request id>")` — a
    turn-result synthesis fails this check.
 4. Permission probe in default mode (no `--dangerously-skip-permissions`):
    the worker must call `harness_whoami` (auto-allowed harness tool), then
@@ -75,7 +75,7 @@ real credentials, so an isolated-only run must never pick it up.
    `worker.ready` names the SAME ACP sessionId (no fresh session), a second
    native roundtrip completes on the resumed session with the same nonce,
    and `harness_whoami` + `harness_reply` remain usable after recovery.
-8. `hyprial agent provider logout agy --actor A`, then daemon restart: the
+8. `mobe agent provider logout agy --actor A`, then daemon restart: the
    native_root token is gone, the session_root token copy is removed, the
    desired worker never becomes running again (no credential-less reuse),
    and an explicit `agent start agy` is refused.
@@ -92,7 +92,7 @@ real credentials, so an isolated-only run must never pick it up.
 - Every line and the final summary is classified `PASS`, `FAIL`, or
   `BLOCKED` under the `AGY-ACP-LIFECYCLE` identity; a missing token/key is
   `BLOCKED`, never a skip and never a `PASS`.
-- The tested binary is exactly this checkout's `.venv/bin/hyprial` and the
+- The tested binary is exactly this checkout's `.venv/bin/mobe` and the
   run reports its source SHA.
 - The native `harness_read`/`harness_reply` closed loop is the only
   accepted reply path (uuid5 discriminator); turn-result synthesis alone
@@ -116,7 +116,7 @@ real credentials, so an isolated-only run must never pick it up.
 Run (manual, on the final pinned SHA of the change under acceptance):
 
 ```sh
-HYPRIAL_BIN="$PWD/.venv/bin/hyprial" \
+MOBE_BIN="$PWD/.venv/bin/mobe" \
 AGY_E2E_OAUTH_TOKEN=/path/to/antigravity-oauth-token \
 uv run python contract/e2e/run-agy-acp-lifecycle.py
 ```

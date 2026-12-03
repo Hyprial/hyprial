@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     InboxMessage,

@@ -1,7 +1,7 @@
 """Consumer ack must never strand the sender's outbox.
 
 Incident shape: during an MCP disconnect the recipient consumed a delivered
-message through the CLI wire (`hyprial message ack` → daemon ``message.ack``) while the
+message through the CLI wire (`mobe message ack` → daemon ``message.ack``) while the
 sender's outbox still held the entry because every delivery-receipt query had
 failed ("receipt not confirmed", attempts climbing).  The receipt is answered
 from ``has_received``, which must remain true after the consumer ack so the
@@ -14,14 +14,14 @@ from tests.support.runtime._owned_applications import owned_applications as owne
 
 from pathlib import Path
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 ACTOR = "agent:allen:mac:hq-adjutant"
 
@@ -100,7 +100,7 @@ def test_cli_ack_then_receipt_heal_clears_sender_outbox(tmp_path: Path) -> None:
     assert sender.outbox_item("msg-incident").attempts == 1
     assert recipient_service.pending_count(ACTOR) == 1
 
-    # The exact CLI wire: `hyprial message ack --from <actor> <message-id>`.
+    # The exact CLI wire: `mobe message ack --from <actor> <message-id>`.
     acked = recipient.handle(
         "message.ack", {"from": ACTOR, "messageId": "msg-incident"}
     )

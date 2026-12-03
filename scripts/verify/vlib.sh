@@ -25,7 +25,7 @@
 #   ⇒ 📌 一条真话若只在【旧坐标】上成立,那搬动它的那一刻就该改它 —— 而这一步现在不需要任何人记得 ✓
 
 # ═══ PORTABILITY / MOVE RECORD (2026-09-19) ═══
-# 这一组文件【已搬进】 harness-bridge 仓(2026-09-19T02:29:23Z 冻结入 `tools/verify/`,
+# 这一组文件【已搬进】 mobe 仓(2026-09-19T02:29:23Z 冻结入 `tools/verify/`,
 # 2026-10-01 随仓库布局收拢迁 `scripts/verify/`;
 # 逐文件 sha256 见快照 README)。搬入时闭合了六处宿主/暂存假设 —— 「静默」的定义(hq-adjutant):
 # **它缺了之后,这台仪器的输出会变成【空】,而"空"在这里已经是一个合法读数**。
@@ -34,7 +34,7 @@
 #      (`VERIFY_REPO_DIR` 或 `git rev-parse --show-toplevel`,取不到就【点名报错】)✓
 #   ③ 绝对路径的 `…/hq-forgejo-job-log/tools/forgejo-job-log.sh` ⇒ ⛔ **SILENT**(缺 ⇒ `L` 空 ⇒ 落进"空 = 一个结果")·
 #      已修:`JOBLOG=${JOBLOG:-}` + 使用点 `need_exec "$JOBLOG" JOBLOG || exit 3` ✓
-#   ④ `docker exec hyprial-forgejo-forgejo-1` ⇒ ⛔ **SILENT**(缺 ⇒ md5/conf 读为空 ⇒ "不可读"被读成状态)·
+#   ④ `docker exec mobe-forgejo-forgejo-1` ⇒ ⛔ **SILENT**(缺 ⇒ md5/conf 读为空 ⇒ "不可读"被读成状态)·
 #      已修:`DOCKER` / `FORGEJO_CONTAINER` env 覆盖 + 缺失时自己的出口(exit 3 / 具名 UNREADABLE)✓
 #        ⚠️ 2026-09-19 实测:用**裸 `docker`** 时本机找不到它(只在 `/usr/local/bin`)⇒
 #          当时靠"分名"救了一次(`FIELD UNREADABLE` 而⛔ "一致")⇒ 见 devcheck.sh 的同一段 ✓

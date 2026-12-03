@@ -23,15 +23,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Iterator
 
-from hyprial.daemon.impl.forwarding.store import ExposureStore
-from hyprial.daemon.impl.org.network.directory import (
+from mobe.daemon.impl.forwarding.store import ExposureStore
+from mobe.daemon.impl.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
 )
-from hyprial.daemon.impl.org.network.service import OrgNetworkService
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.service_grants import ServiceGrantService
-from hyprial.identity import DeviceRecord, write_device_record
+from mobe.daemon.impl.org.network.service import OrgNetworkService
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.service_grants import ServiceGrantService
+from mobe.identity import DeviceRecord, write_device_record
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 
 ALICE = "alice"

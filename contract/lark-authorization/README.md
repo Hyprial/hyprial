@@ -1,7 +1,7 @@
 # Configured Lark App authorization service
 
 The public Python entry is
-`hyprial.daemon.create_lark_authorization_service(home, state_dir)`.
+`mobe.daemon.create_lark_authorization_service(home, state_dir)`.
 The trusted host owns this service and calls `close()` on shutdown. This is
 a reusable domain facade, not a new HTTP or CLI protocol. The GUI consumes it
 through the unified backend owner; it never shells out to a CLI.

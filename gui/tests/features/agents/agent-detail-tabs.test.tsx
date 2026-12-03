@@ -265,9 +265,9 @@ describe('agent detail four-tab shell (implG4)', () => {
     await user.click(within(dialog).getByRole('checkbox', { name: '信任此工作目录并允许自动恢复' }));
     expect(within(dialog).getByRole('button', { name: '保存并启动' })).toBeEnabled();
   });
-  it('requires vendor/model for a Hyprial Key before dispatch', async () => {
+  it('requires vendor/model for a mobe Key before dispatch', async () => {
     const { api, calls } = fixtureAgentsApi({ rows: [{ ...AGENTS_DETAIL_ROWS_HOME[0],
-      provider: 'hyprial', model: null, preferredHarness: 'claude',
+      provider: 'mobe', model: null, preferredHarness: 'claude',
       runState: { state: 'not-running', certainty: 'observed', observationHealth: 'current' } }] });
     const { user } = renderDirectoryApp(api);
     await openDetail(user);

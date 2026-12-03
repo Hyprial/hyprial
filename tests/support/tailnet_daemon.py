@@ -20,8 +20,8 @@ from pathlib import Path
 from threading import RLock
 from unittest.mock import patch
 
-from hyprial.daemon.impl.org.network import ipc
-from hyprial.identity.impl.device import DeviceRecord, read_device_record, write_device_record
+from mobe.daemon.impl.org.network import ipc
+from mobe.identity.impl.device import DeviceRecord, read_device_record, write_device_record
 from tests.support.tailnet_membership import FakeMembershipSidecar
 
 
@@ -49,10 +49,10 @@ def membership_services():
             return build_locked(app, membership_timeout)
 
     def build_locked(app, membership_timeout):
-        identity = (str(app.hyprial_home), str(app.owner), app.node_id)
+        identity = (str(app.mobe_home), str(app.owner), app.node_id)
         if identity not in sidecars:
-            home = Path(app.hyprial_home)
-            assert os.environ.get("HYPRIAL_NETWORK_ISOLATED") == "1"
+            home = Path(app.mobe_home)
+            assert os.environ.get("MOBE_NETWORK_ISOLATED") == "1"
             fake = FakeMembershipSidecar(owner=str(app.owner), device_id=app.node_id, now_ms=None)
             digest = hashlib.sha256(str(app.owner).encode()).hexdigest()[:16]
             store = home / "test-membership" / f"{digest}.json"
@@ -66,8 +66,8 @@ def membership_services():
             sidecars[identity] = (fake, store)
         fake, store = sidecars[identity]
         row = fake.local
-        existing = read_device_record(Path(app.hyprial_home))
-        write_device_record(Path(app.hyprial_home), DeviceRecord(
+        existing = read_device_record(Path(app.mobe_home))
+        write_device_record(Path(app.mobe_home), DeviceRecord(
             device_id=row["deviceId"],
             owner=row["owner"],
             client_public=row["masterPublic"],
@@ -99,8 +99,8 @@ def membership_services():
 
 if __name__ == "__main__":
     # Explicit test launcher around the unchanged CLI entry point. Other
-    # IsolatedHarness users continue to launch hyprial.cli directly.
-    from hyprial.cli import main
+    # IsolatedHarness users continue to launch mobe.cli directly.
+    from mobe.cli import main
 
     with membership_services():
         main()

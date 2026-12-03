@@ -1,7 +1,7 @@
 """One isolated daemon and the real CLI as subprocesses, for CLI end-to-end tests.
 
 ``environment`` builds a private home, state root and HOME with networking
-off; ``start_daemon`` runs ``python -m hyprial.cli daemon run`` there and
+off; ``start_daemon`` runs ``python -m mobe.cli daemon run`` there and
 waits until ``ping`` reports it ready; ``run_cli`` runs one CLI command and
 returns its streams and exit code.  The link parity gate and the thread and
 conversation end-to-end test share these helpers.
@@ -34,15 +34,15 @@ def environment(root: Path) -> dict[str, str]:
     env.update(
         {
             "HOME": str(root / "user"),
-            "HYPRIAL_HOME": str(root / "home"),
+            "MOBE_HOME": str(root / "home"),
             "HARNESS_STATE_DIR": str(root / "state"),
-            "HYPRIAL_NETWORK_ISOLATED": "1",
-            "HYPRIAL_ZENOH_LISTEN": "",
-            "HYPRIAL_ZENOH_CONNECT": "",
-            "HYPRIAL_PEER_DISCOVERY": "0",
-            "HYPRIAL_OWNER": OWNER,
-            "HYPRIAL_NODE_ID": NODE,
-            "HYPRIAL_LINKS_BYPASS": "0",
+            "MOBE_NETWORK_ISOLATED": "1",
+            "MOBE_ZENOH_LISTEN": "",
+            "MOBE_ZENOH_CONNECT": "",
+            "MOBE_PEER_DISCOVERY": "0",
+            "MOBE_OWNER": OWNER,
+            "MOBE_NODE_ID": NODE,
+            "MOBE_LINKS_BYPASS": "0",
         }
     )
     env.pop("HARNESS_SOCKET_PATH", None)
@@ -77,7 +77,7 @@ def ipc(socket_path: Path, method: str, params: dict[str, Any]) -> dict[str, Any
 def start_daemon(root: Path, env: dict[str, str]) -> tuple[subprocess.Popen[str], Any]:
     log = (root / "daemon.log").open("w", encoding="utf-8")
     process = subprocess.Popen(
-        [sys.executable, "-m", "hyprial.cli", "daemon", "run"],
+        [sys.executable, "-m", "mobe.cli", "daemon", "run"],
         cwd=root,
         env=env,
         stdout=log,
@@ -114,7 +114,7 @@ def start_daemon(root: Path, env: dict[str, str]) -> tuple[subprocess.Popen[str]
 
 def run_cli(env: dict[str, str], argv: list[str]) -> dict[str, Any]:
     completed = subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", *argv],
+        [sys.executable, "-m", "mobe.cli", *argv],
         env=env,
         capture_output=True,
         text=True,

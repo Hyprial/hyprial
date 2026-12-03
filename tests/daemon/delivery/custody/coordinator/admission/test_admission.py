@@ -5,15 +5,15 @@ import inspect
 import threading
 from dataclasses import replace
 from pathlib import Path
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.daemon.impl.adapters.lark.contracts.reply_bridge import LarkReplyBridgeTransport
-from hyprial.daemon.impl.inbox.actor import DeliveryCustody, DeliveryCustodyCoordinator, DispatchIoCompleted
-from hyprial.daemon.impl.inbox.authority import DeliveryCustodyFacade
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.contracts.ports import ReceiveCompleted, ReceiveMessageCommand, RetryDueCommand, RetryIoCompleted, SubmissionCompleted, SubmitMessageCommand
-from hyprial.daemon.impl.inbox.tracking.progress import PROGRESS_INTENT, ProgressEvent, encode_progress_event
-from hyprial.daemon.impl.inbox.links.pull import DEFAULT_HOLD_TTL_MS
-from hyprial.daemon.impl.inbox.service import InboxService
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.daemon.impl.adapters.lark.contracts.reply_bridge import LarkReplyBridgeTransport
+from mobe.daemon.impl.inbox.actor import DeliveryCustody, DeliveryCustodyCoordinator, DispatchIoCompleted
+from mobe.daemon.impl.inbox.authority import DeliveryCustodyFacade
+from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.contracts.ports import ReceiveCompleted, ReceiveMessageCommand, RetryDueCommand, RetryIoCompleted, SubmissionCompleted, SubmitMessageCommand
+from mobe.daemon.impl.inbox.tracking.progress import PROGRESS_INTENT, ProgressEvent, encode_progress_event
+from mobe.daemon.impl.inbox.links.pull import DEFAULT_HOLD_TTL_MS
+from mobe.daemon.impl.inbox.service import InboxService
 
 from ..support import (
     _BlockingTransport,
@@ -310,8 +310,8 @@ def test_queued_reply_receipt_advances_on_background_retry_without_duplicate_io(
 def test_reply_timeout_joins_late_durable_receipt_without_resubmit(
     tmp_path: Path, monkeypatch,
 ) -> None:
-    from hyprial.daemon.impl.inbox.actor.internal import projection as actor
-    from hyprial.daemon.impl.inbox.authority import facade as authority
+    from mobe.daemon.impl.inbox.actor.internal import projection as actor
+    from mobe.daemon.impl.inbox.authority import facade as authority
 
     events = _Events()
     entered = threading.Event()
@@ -546,8 +546,8 @@ def test_actor_path_preserves_legacy_sqlite_schema(tmp_path: Path) -> None:
 def test_failed_restart_factory_keeps_custody_generation_equal_to_engine(
     tmp_path: Path, monkeypatch
 ) -> None:
-    from hyprial.kernel.impl.actor_runtime import ActorState, AdmissionResult
-    from hyprial.daemon.impl.inbox.actor import coordinator as coordinator_module
+    from mobe.kernel.impl.actor_runtime import ActorState, AdmissionResult
+    from mobe.daemon.impl.inbox.actor import coordinator as coordinator_module
 
     events = _Events()
     host = _actor_host()

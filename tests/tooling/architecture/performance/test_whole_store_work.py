@@ -10,7 +10,7 @@ from collections import Counter
 from typing import Iterable
 
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "src" / "hyprial"
+SRC = ROOT / "src" / "mobe"
 
 # Each spelling below is a whole-document operation, not a row/key lookup.
 WHOLE_DOCUMENT_LOADERS = (
@@ -19,7 +19,7 @@ WHOLE_DOCUMENT_LOADERS = (
     "session_actor:self.store.load",  # Loads the session actor's complete store snapshot.
 )
 
-# Named from the PAC, lifecycle, and inbox schemas in src/hyprial.
+# Named from the PAC, lifecycle, and inbox schemas in src/mobe.
 GROWING_TABLES = (
     "notifications",
     "graphs",
@@ -41,7 +41,7 @@ GROWING_TABLES = (
 ALLOWLIST: tuple[tuple[str | int, ...], ...] = (
     # Card af23508b: the legacy delivery lane still filters after LIMIT 128.
     (
-        "src/hyprial/daemon/impl/pac/graphs/authority/__init__.py",
+        "src/mobe/daemon/impl/pac/graphs/authority/__init__.py",
         "_scan_deliveries",
         "R3",
         1,
@@ -49,7 +49,7 @@ ALLOWLIST: tuple[tuple[str | int, ...], ...] = (
     # 0.5.5.2 startup restores bindings from the one desired-state document;
     # the two loops call per-entity helpers that re-read the same snapshot.
     (
-        "src/hyprial/daemon/impl/application/actors/agents_registry.py",
+        "src/mobe/daemon/impl/application/actors/agents_registry.py",
         "_seed_agent_bindings",
         "R1",
         2,
@@ -401,7 +401,7 @@ def _r2_r3_findings(
 def scan_whole_store_work(source_root: Path) -> list[Finding]:
     findings: set[Finding] = set()
     for source in sorted(source_root.rglob("*.py")):
-        path = f"src/hyprial/{source.relative_to(source_root).as_posix()}"
+        path = f"src/mobe/{source.relative_to(source_root).as_posix()}"
         tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
         definitions = _function_definitions(tree)
         loader_functions = _direct_loader_functions(definitions, path)

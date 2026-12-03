@@ -5,7 +5,7 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from hyprial.daemon.impl.operations.service import (
+from mobe.daemon.impl.operations.service import (
     ServiceConfig,
     ServiceManager,
     ServiceOwnershipError,
@@ -24,14 +24,14 @@ def collision_manager(tmp_path, platform, local, commands):
         elif command[:3] == ("systemctl", "--user", "show"):
             stdout = (
                 "LoadState=loaded\nActiveState=active\nSubState=running\n"
-                "MainPID=5252\nFragmentPath=/foreign/hyprial.service\n"
+                "MainPID=5252\nFragmentPath=/foreign/mobe.service\n"
             )
         else:
             stdout = "no\n"
         return CompletedProcess(command, 0, stdout, "")
 
     manager = ServiceManager(
-        ServiceConfig(Path("/opt/hyprial"), home, home / ".hyprial", home / "state"),
+        ServiceConfig(Path("/opt/mobe"), home, home / ".mobe", home / "state"),
         platform=platform, runner=runner, uid=501, sleep=lambda _: None,
     )
     if local != "absent":
@@ -89,8 +89,8 @@ def test_all_mutations_refuse_collision_before_any_side_effect(
 def test_cli_restart_wrapper_keeps_collision_guard(tmp_path, monkeypatch, platform):
     from types import SimpleNamespace
 
-    from hyprial.shell.impl.cli.commands.common.support import CliError
-    from hyprial.shell.impl.cli.commands.daemon import service as cli
+    from mobe.shell.impl.cli.commands.common.support import CliError
+    from mobe.shell.impl.cli.commands.daemon import service as cli
 
     monkeypatch.setattr(cli, "get_services", lambda: SimpleNamespace(CliError=CliError))
     commands = []
@@ -104,7 +104,7 @@ def test_cli_restart_wrapper_keeps_collision_guard(tmp_path, monkeypatch, platfo
 @pytest.mark.parametrize("platform", ["launchd", "systemd"])
 @pytest.mark.parametrize("local", ["absent", "matching", "drift"])
 def test_doctor_fix_refuses_before_stopping_or_writing(tmp_path, monkeypatch, platform, local):
-    from hyprial.shell.impl.cli.commands.daemon import service as cli
+    from mobe.shell.impl.cli.commands.daemon import service as cli
 
     commands = []
     manager = collision_manager(tmp_path, platform, local, commands)

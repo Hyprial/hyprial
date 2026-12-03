@@ -17,10 +17,10 @@ import random
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.document.coordinator.registry import NodeIndex
-from hyprial.daemon.impl.orgfs.document.projection import FacadeProjection
-from hyprial.daemon.impl.orgfs.state import COMPACTION_RECORDS
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.document.coordinator.registry import NodeIndex
+from mobe.daemon.impl.orgfs.document.projection import FacadeProjection
+from mobe.daemon.impl.orgfs.state import COMPACTION_RECORDS
 
 from ..support import OWNER, Cluster, Node, clone_node
 

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.identity as identity
+import mobe.identity as identity
 
 ROOT = Path(__file__).resolve().parents[3]
 

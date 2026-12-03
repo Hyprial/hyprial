@@ -8,12 +8,12 @@ from types import SimpleNamespace
 import pytest
 
 
-HARNESS = Path(__file__).resolve().parents[4] / 'src/hyprial/daemon/impl/harnesses'
+HARNESS = Path(__file__).resolve().parents[4] / 'src/mobe/daemon/impl/harnesses'
 
 
 def test_process_fact_exports_are_the_single_native_objects():
-    from hyprial import kernel
-    from hyprial.kernel.impl.manysys.process import owned_process
+    from mobe import kernel
+    from mobe.kernel.impl.manysys.process import owned_process
 
     for name in ("darwin_group_has_live_members", "linux_group_has_live_members", "parse_linux_process_stat", "process_birth_identity"):
         assert name in kernel.__all__

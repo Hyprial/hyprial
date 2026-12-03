@@ -1,10 +1,10 @@
 /**
  * Decision record (S6 real-daemon group chat flow acceptance, 2026-11-22)
  * - Covers G1, G2, G3, G4, G5, G10, G11, and G12 using isolated
- *   `hyprial daemon run` + `startActualGui` + Playwright Chromium without any
+ *   `mobe daemon run` + `startActualGui` + Playwright Chromium without any
  *   `page.route`, `route.fulfill`, `route.abort`, or custom HTTP/net servers.
  * - Agents are created via real IPC `agent.create`, the Test 1 group is
- *   created via the real `hyprial message group create` CLI, and agent
+ *   created via the real `mobe message group create` CLI, and agent
  *   messages/replies are written via real IPC `message.send` (`from = agent
  *   URI`, no model involvement) so isolated homes without provider credentials
  *   exercise the real daemon group chat pipeline.
@@ -42,7 +42,7 @@ import {
 } from '../support/daemon.mjs';
 import {
   CONNECTED_READY,
-  HYPRIAL,
+  MOBE,
   OWNER,
   cleanEnvironment,
   delay,
@@ -231,10 +231,10 @@ async function installSentObserver(page, targetText) {
 
 test('real-daemon group list, polling isolation, messages, reply, and departed member names', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('actual-cli group-daemon-flow', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli group-daemon-flow', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-group-s6-flow-', async (root) => {
+  await withRoot('mobe-gui-group-s6-flow-', async (root) => {
     let daemon = null;
     let gui = null;
     let browser = null;
@@ -248,11 +248,11 @@ test('real-daemon group list, polling isolation, messages, reply, and departed m
       const rowB = await agentRow(daemon.socketPath, nameB);
       const cliEnv = {
         ...cleanEnvironment(root),
-        HYPRIAL_DAEMON_AUTOSTART: '0',
-        HYPRIAL_SERVICE_AUTOINSTALL: '0',
+        MOBE_DAEMON_AUTOSTART: '0',
+        MOBE_SERVICE_AUTOINSTALL: '0',
       };
       const { stdout: groupStdout } = await runCli(
-        HYPRIAL,
+        MOBE,
         ['message', 'group', 'create', '--title', '发布组', '--member', rowA.agentId, '--member', nameB, '--json'],
         { env: cliEnv, cwd: root, timeout: 60_000, maxBuffer: 1024 * 1024 },
       );
@@ -528,10 +528,10 @@ test('real-daemon group list, polling isolation, messages, reply, and departed m
 
 test('real-daemon group chat 390px narrow viewport and create-dialog keyboard accessibility', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('actual-cli group-daemon-narrow-a11y', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli group-daemon-narrow-a11y', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-group-s6-narrow-', async (root) => {
+  await withRoot('mobe-gui-group-s6-narrow-', async (root) => {
     let daemon = null;
     let gui = null;
     let browser = null;

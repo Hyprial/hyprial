@@ -16,19 +16,19 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.api import (
+from mobe.daemon.impl.api import (
     HarnessDelivery,
     HarnessResult,
     HarnessResultStatus,
     delivery_prompt,
 )
-from hyprial.daemon.impl.hooks import (
+from mobe.daemon.impl.hooks import (
     DaemonHookService,
     DeliveryHookService,
     consumer_intercept_context,
     harness_supports_delivery_intercept,
 )
-from hyprial.kernel import HookBus, HookEvent, HookInterceptPort
+from mobe.kernel import HookBus, HookEvent, HookInterceptPort
 
 from ..hooks.support import (
     HANDLER,
@@ -103,7 +103,7 @@ def test_intercept_reply_appears_verbatim(actor_host, tmp_path: Path) -> None:
     prepared = _prepare_until_decided(service, delivery)
     assert prepared.hook_text == opaque
     assert delivery_prompt(prepared).endswith(
-        "<<<HYPRIAL-HOOK>>>\n" + opaque + "\n<<<END-HYPRIAL-HOOK>>>"
+        "<<<MOBE-HOOK>>>\n" + opaque + "\n<<<END-MOBE-HOOK>>>"
     )
     assert len(invoker.calls) == 1
 
@@ -542,13 +542,13 @@ def test_shell_recap_consumer_serves_the_intercept_context_end_to_end(
     import json as _json
     from types import SimpleNamespace
 
-    from hyprial.daemon.impl.application.ports import HookConsumersDeps
-    from hyprial.daemon.impl.application.wiring.delivery_hooks import (
+    from mobe.daemon.impl.application.ports import HookConsumersDeps
+    from mobe.daemon.impl.application.wiring.delivery_hooks import (
         wire_delivery_hooks,
     )
-    from hyprial.daemon.impl.hooks import DaemonHookService
-    from hyprial.kernel import HookBus
-    from hyprial.shell.impl.daemon_wiring.hooks import hook_consumers
+    from mobe.daemon.impl.hooks import DaemonHookService
+    from mobe.kernel import HookBus
+    from mobe.shell.impl.daemon_wiring.hooks import hook_consumers
 
     home = tmp_path / "home"
     (home / "state").mkdir(parents=True)

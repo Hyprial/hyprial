@@ -15,7 +15,7 @@
 | 复现材料 | `docs/notes/repro` 可以追加 | 原始样本和日志堆**不进仓库**。PR 里只放结论和命令 |
 | CI-I（G0 ⑨ / 附录 I） | 按 base 名触发、两点 diff | 采用推荐方案：按 rustify 的路径和分支前缀触发，比较基准用 merge-base，step 级 env 加 guard。实现见 #2529（取代 #1945） |
 
-第一步终点（不变）：`HYPRIAL_ACTOR_BACKEND` 默认值为 native（prerequisites :324、handoff :53）。前提：
+第一步终点（不变）：`MOBE_ACTOR_BACKEND` 默认值为 native（prerequisites :324、handoff :53）。前提：
 1. 替换线做到 P7；
 2. native conformance 全绿；
 3. 5 个平台的 wheel 都能构建，并安装、调用通过；
@@ -59,7 +59,7 @@
 | P2c | `create_engine` / `create_actor_host` / `ActorHost`。端口要带上 `send_after` 和 pool（D3），B 批次迁移 EffectLane / GenerationScheduler 需要用到；conformance 的 pykka 适配层改走端口，不再碰 `_guardian` | P2b | 与 P4、W1 并行 | 2.5 |
 | P4 | #2521 engine-holding 门禁（71 个文件） | — | 已开 PR | 0（合入）+ 0.5（cell-model 进 release 后重新生成清单） |
 | P5 | 组合根接线 + `actor_host` fixture，先用隔离模式 | P2c、P4 | 与 P6 并行 | 2 |
-| P6 | `backends/native.py` + `HYPRIAL_ACTOR_BACKEND`（缺 `_core` 时 fail-closed） | P2c | 与 P5、B 并行 | 2.5 |
+| P6 | `backends/native.py` + `MOBE_ACTOR_BACKEND`（缺 `_core` 时 fail-closed） | P2c | 与 P5、B 并行 | 2.5 |
 | B2 | orgfs 9 个 + 透传 4 个（13 条豁免） | P5 | 第 1 波 | 3 |
 | B3 | lark 5 + transport 3 + transfer 2 + network 1（11 条） | P5 | 第 1 波 | 2.5 |
 | B6 | biz 3 + kernel log/hooks + application + operator_alarm 等（11 条） | P5 | 第 2 波 | 2 |
@@ -77,7 +77,7 @@
 
 - **CI-I 限制下只能加行**：4 个 workflow 文件只能加行。`wheel-release.yml` 现有的 `build-publish` job 在 `release-ci` 一台机器上循环 5 个 target。#2522 的 native stage 遇到"目标平台 ≠ 构建主机"会直接报错，所以必须先让这个循环不再依赖本机构建 native 模块。方案（全部是加行）：
   1. 新增按平台的 `native-*` job，各自在对应 runner 上构建 `_core`，然后用该平台自己构建的完整 wheel 做安装、import、公共调用冒烟。产物是模块文件加上它的 SHA-256。
-  2. 现有 job 加一行 `needs:`，再加一个 step 下载这些预构建模块，并导出 `HYPRIAL_NATIVE_PREBUILT_DIR`。build hook（`scripts/build/**` / `native_engine.py`，不在 workflow 守卫范围内）遇到预构建模块时直接装入、核对哈希、跳过 cargo。
+  2. 现有 job 加一行 `needs:`，再加一个 step 下载这些预构建模块，并导出 `MOBE_NATIVE_PREBUILT_DIR`。build hook（`scripts/build/**` / `native_engine.py`，不在 workflow 守卫范围内）遇到预构建模块时直接装入、核对哈希、跳过 cargo。
   3. 组装后的 wheel 里每个模块的哈希必须等于该平台冒烟时的哈希，否则发布失败。
 - **runner 映射**（以运维回报为准）：`release-ci` → linux/amd64（manylinux 容器）；`release-linux-arm64` → linux/arm64；`release-macos-arm64` → darwin/arm64；`release-windows-amd64` → windows/amd64。**darwin/amd64 没有计划中的 runner**，见 §5-2。
 - FREE-03 在 CI 上需要 free-threaded 解释器。D12 已经裁定 3.15t job 不阻断；而"native 全绿"要求 FREE-03 不是 BLOCKED，因此由 W2 在至少一个平台上安装 3.14t/3.15t 来跑 FREE-03。

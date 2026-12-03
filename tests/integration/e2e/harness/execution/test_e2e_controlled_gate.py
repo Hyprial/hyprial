@@ -1,7 +1,7 @@
 """Controlled-gate red lines, pinned as tests (feat/e2e-controlled-gate).
 
 The CI controlled gate injects the approved test App's credential through
-environment variables instead of reading production ~/.hyprial files.  These
+environment variables instead of reading production ~/.mobe files.  These
 tests pin the refusal semantics: a foreign injected App id (a production
 App above all), a half-set injection, or an env-mode run without an explicit
 chat pin must fail loudly before any file or network access — never fall
@@ -55,14 +55,14 @@ def run013():  # type: ignore[no-untyped-def]
 
 
 def test_004_unset_injection_keeps_file_mode(run004, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    monkeypatch.delenv("HYPRIAL_E2E_LARK_APP_ID", raising=False)
-    monkeypatch.delenv("HYPRIAL_E2E_LARK_APP_SECRET", raising=False)
+    monkeypatch.delenv("MOBE_E2E_LARK_APP_ID", raising=False)
+    monkeypatch.delenv("MOBE_E2E_LARK_APP_SECRET", raising=False)
     assert run004.injected_app_credentials() is None
 
 
 def test_004_half_set_injection_is_blocked(run004, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_ID", TEST_APP_ID)
-    monkeypatch.delenv("HYPRIAL_E2E_LARK_APP_SECRET", raising=False)
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_ID", TEST_APP_ID)
+    monkeypatch.delenv("MOBE_E2E_LARK_APP_SECRET", raising=False)
     with pytest.raises(run004.ContractBlocked, match="must be set together"):
         run004.injected_app_credentials()
 
@@ -70,8 +70,8 @@ def test_004_half_set_injection_is_blocked(run004, monkeypatch) -> None:  # type
 def test_004_foreign_injected_app_id_is_blocked(run004, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     """Injecting a production App id must refuse loudly, never run."""
 
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_ID", PRODUCTION_APP_ID)
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_SECRET", "irrelevant")
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_ID", PRODUCTION_APP_ID)
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_SECRET", "irrelevant")
     with pytest.raises(run004.ContractBlocked, match="approved E2E test App"):
         run004.injected_app_credentials()
 
@@ -79,23 +79,23 @@ def test_004_foreign_injected_app_id_is_blocked(run004, monkeypatch) -> None:  #
 def test_004_env_mode_requires_chat_pin_and_never_reads_production_files(  # type: ignore[no-untyped-def]
     run004, monkeypatch, tmp_path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_ID", TEST_APP_ID)
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_SECRET", "injected-secret")
-    monkeypatch.delenv("HYPRIAL_E2E_LARK_CHAT_ID", raising=False)
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_ID", TEST_APP_ID)
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_SECRET", "injected-secret")
+    monkeypatch.delenv("MOBE_E2E_LARK_CHAT_ID", raising=False)
     # If env mode touched the production config/secret files, these missing
     # paths would surface a different error than the intended refusal.
     monkeypatch.setattr(run004, "CHANNELS_PATH", tmp_path / "absent-channels.json")
     monkeypatch.setattr(run004, "SECRET_PATH", tmp_path / "absent-secret.json")
-    with pytest.raises(run004.ContractBlocked, match="HYPRIAL_E2E_LARK_CHAT_ID"):
+    with pytest.raises(run004.ContractBlocked, match="MOBE_E2E_LARK_CHAT_ID"):
         run004.load_approved_target(need_identity=False)
 
 
 def test_004_env_mode_resolves_without_production_files(  # type: ignore[no-untyped-def]
     run004, monkeypatch, tmp_path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_ID", TEST_APP_ID)
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_SECRET", "injected-secret")
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_CHAT_ID", "oc_test_chat")
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_ID", TEST_APP_ID)
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_SECRET", "injected-secret")
+    monkeypatch.setenv("MOBE_E2E_LARK_CHAT_ID", "oc_test_chat")
     monkeypatch.setattr(run004, "CHANNELS_PATH", tmp_path / "absent-channels.json")
     monkeypatch.setattr(run004, "SECRET_PATH", tmp_path / "absent-secret.json")
     target = run004.load_approved_target(need_identity=False)
@@ -110,15 +110,15 @@ def test_004_env_mode_resolves_without_production_files(  # type: ignore[no-unty
 def test_013_env_secret_wins_and_never_reads_production_file(  # type: ignore[no-untyped-def]
     run013, monkeypatch, tmp_path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_ID", TEST_APP_ID)
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_SECRET", "injected-secret")
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_ID", TEST_APP_ID)
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_SECRET", "injected-secret")
     monkeypatch.setattr(run013, "LARK_SECRET_PATH", tmp_path / "absent.json")
     assert run013.load_test_app_secret() == "injected-secret"
 
 
 def test_013_foreign_injected_app_id_raises(run013, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_ID", PRODUCTION_APP_ID)
-    monkeypatch.setenv("HYPRIAL_E2E_LARK_APP_SECRET", "irrelevant")
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_ID", PRODUCTION_APP_ID)
+    monkeypatch.setenv("MOBE_E2E_LARK_APP_SECRET", "irrelevant")
     with pytest.raises(ValueError, match="approved E2E test App"):
         run013.load_test_app_secret()
 
@@ -126,8 +126,8 @@ def test_013_foreign_injected_app_id_raises(run013, monkeypatch) -> None:  # typ
 def test_013_file_mode_reads_approved_local_secret(  # type: ignore[no-untyped-def]
     run013, monkeypatch, tmp_path
 ) -> None:
-    monkeypatch.delenv("HYPRIAL_E2E_LARK_APP_ID", raising=False)
-    monkeypatch.delenv("HYPRIAL_E2E_LARK_APP_SECRET", raising=False)
+    monkeypatch.delenv("MOBE_E2E_LARK_APP_ID", raising=False)
+    monkeypatch.delenv("MOBE_E2E_LARK_APP_SECRET", raising=False)
     secret_file = tmp_path / "secret.json"
     secret_file.write_text(json.dumps({"appSecret": "file-secret"}))
     monkeypatch.setattr(run013, "LARK_SECRET_PATH", secret_file)

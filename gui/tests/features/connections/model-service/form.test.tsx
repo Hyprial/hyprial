@@ -69,7 +69,7 @@ it('admits only an explicit supported Pi route, while retaining ordinary compati
 });
 
 it('keeps ordinary saving available without advertising an unsupported provider test', async () => {
-  const api = { ...setup(), testProviders: ['deepseek', 'openai', 'anthropic', 'hyprial'] };
+  const api = { ...setup(), testProviders: ['deepseek', 'openai', 'anthropic', 'mobe'] };
   render(<CredentialsSection api={api} />);
   const user = userEvent.setup();
   await screen.findByText('暂无 Key');

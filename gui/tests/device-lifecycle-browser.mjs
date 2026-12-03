@@ -24,9 +24,9 @@ try {
     await page.getByRole('menuitem', { name: '用户设置', exact: true }).click();
   };
   const device = () => page.getByRole('button', { name: '设备', exact: true }).click();
-  await page.goto(`${origin}/?hyprialScenario=j1=logged-out-init&hyprialFirstRun=false`);
+  await page.goto(`${origin}/?mobeScenario=j1=logged-out-init&mobeFirstRun=false`);
   await settings();
-  await page.getByRole('button', { name: '登录 Hyprial', exact: true }).waitFor();
+  await page.getByRole('button', { name: '登录 mobe', exact: true }).waitFor();
   for (const name of ['Agent', '聊天', '组织']) {
     await page.getByRole('button', { name, exact: true }).click();
     await page.getByText('请先登录', { exact: true }).waitFor();
@@ -44,7 +44,7 @@ try {
   await page.getByRole('button', { name: '初始化当前设备', exact: true }).click();
   await page.getByText('请先登录', { exact: true }).waitFor();
   await settings();
-  await page.getByRole('button', { name: '登录 Hyprial', exact: true }).click();
+  await page.getByRole('button', { name: '登录 mobe', exact: true }).click();
   await page.getByRole('button', { name: '退出本机登录', exact: true }).waitFor();
   await device();
   const initialize = page.getByRole('button', { name: '初始化当前设备', exact: true });
@@ -71,14 +71,14 @@ try {
   await settings();
   await page.getByRole('button', { name: '退出本机登录', exact: true }).click();
   await page.getByRole('button', { name: '确认退出', exact: true }).click();
-  await page.getByRole('button', { name: '登录 Hyprial', exact: true }).waitFor();
+  await page.getByRole('button', { name: '登录 mobe', exact: true }).waitFor();
   await device();
   await page.getByRole('button', { name: '初始化当前设备', exact: true }).click();
   await page.getByText('请先登录', { exact: true }).waitFor();
   assert.equal(await page.getByText('preview-daemon', { exact: true }).count(), 0);
   await page.screenshot({ path: `${output}/logged-out.png`, fullPage: true });
   await settings();
-  await page.getByRole('button', { name: '登录 Hyprial', exact: true }).click();
+  await page.getByRole('button', { name: '登录 mobe', exact: true }).click();
   await page.getByRole('button', { name: '退出本机登录', exact: true }).waitFor();
   await device();
   await page.getByText('preview-daemon', { exact: true }).waitFor();

@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from types import SimpleNamespace
 
-from hyprial.identity.impl.agents.home.native_imports import manifest
+from mobe.identity.impl.agents.home.native_imports import manifest
 
 
 def test_observation_succeeds_without_posix_dir_fd_or_nofollow_flags(monkeypatch, tmp_path):

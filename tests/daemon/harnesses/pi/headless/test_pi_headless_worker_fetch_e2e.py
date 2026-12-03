@@ -1,8 +1,8 @@
-"E2E: the F3 fetch fence does not reject the headless pi worker path.\n\nReview point for fix/mcp-actor-by-name: F3 rejects an explicit inbox fetch\n(``fetched=true``) that signs no sessionRef. This file proves, against a REAL\nisolated daemon, that the daemon-managed pi headless worker path is unaffected:\n\n* the daemon launches the worker (``lifecycle.start``, harness ``pi``,\n  ``--mode rpc``) with the provisioned worker-channel identity\n  (``HYPRIAL_WORKER_ACTOR`` / ``HYPRIAL_WORKER_SESSION_REF`` — exactly what\n  ``build_worker_channel`` injects and ``pi_harness_bridge.ts`` signs with);\n* a fetch signed with that identity — the same ``python -m hyprial.daemon.impl.mcp.entry agent-channel``\n  command the daemon composes for the worker — succeeds (the fence's\n  worker-session exemption, not a rejection);\n* the SAME actor's unfenced explicit fetch is rejected with STALE_SESSION\n  (that is the hole F3 closes, and the rejection is what the signed path is\n  exempt from);\n* one real dispatched request reaches the worker process (the in-tree\n  ``tests/fixtures/harnesses/fake_pi_rpc.py`` pi-RPC double records the prompt) and is\n  consumed by the harness path.\n"
+"E2E: the F3 fetch fence does not reject the headless pi worker path.\n\nReview point for fix/mcp-actor-by-name: F3 rejects an explicit inbox fetch\n(``fetched=true``) that signs no sessionRef. This file proves, against a REAL\nisolated daemon, that the daemon-managed pi headless worker path is unaffected:\n\n* the daemon launches the worker (``lifecycle.start``, harness ``pi``,\n  ``--mode rpc``) with the provisioned worker-channel identity\n  (``MOBE_WORKER_ACTOR`` / ``MOBE_WORKER_SESSION_REF`` — exactly what\n  ``build_worker_channel`` injects and ``pi_mobe.ts`` signs with);\n* a fetch signed with that identity — the same ``python -m mobe.daemon.impl.mcp.entry agent-channel``\n  command the daemon composes for the worker — succeeds (the fence's\n  worker-session exemption, not a rejection);\n* the SAME actor's unfenced explicit fetch is rejected with STALE_SESSION\n  (that is the hole F3 closes, and the rejection is what the signed path is\n  exempt from);\n* one real dispatched request reaches the worker process (the in-tree\n  ``tests/fixtures/harnesses/fake_pi_rpc.py`` pi-RPC double records the prompt) and is\n  consumed by the harness path.\n"
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import shutil
@@ -26,7 +26,7 @@ WORKER = "pi-worker"
 def harness() -> Iterator[IsolatedHarness]:
     # Under /tmp like the sibling e2e file: AF_UNIX paths are length-capped
     # and pytest's tmp_path is too long for the daemon socket.
-    root = Path(tempfile.mkdtemp(dir=hyprial_test_tmp_root(), prefix="hyprial-piw-"))
+    root = Path(tempfile.mkdtemp(dir=mobe_test_tmp_root(), prefix="mobe-piw-"))
     value = IsolatedHarness(root, membership=True)
     value.environment.update(
         {
@@ -70,7 +70,7 @@ async def test_pi_headless_worker_fetch_path_is_not_rejected(
         f"log = {str(harness.root / 'pi-env.json')!r}\n"
         "with open(log, 'w') as handle:\n"
         "    json.dump(\n"
-        "        {k: v for k, v in os.environ.items() if k.startswith('HYPRIAL_')},\n"
+        "        {k: v for k, v in os.environ.items() if k.startswith('MOBE_')},\n"
         "        handle,\n"
         "    )\n"
         f"os.execv(sys.executable, [sys.executable, {str(fake_pi)!r}, *sys.argv[1:]])\n"
@@ -108,8 +108,8 @@ async def test_pi_headless_worker_fetch_path_is_not_rejected(
     await _wait_until(worker_running, timeout=45.0)
     identity = worker_env()
     assert identity is not None
-    worker_uri = identity["HYPRIAL_WORKER_ACTOR"]
-    worker_ref = identity["HYPRIAL_WORKER_SESSION_REF"]
+    worker_uri = identity["MOBE_WORKER_ACTOR"]
+    worker_ref = identity["MOBE_WORKER_SESSION_REF"]
     assert worker_uri == started["actor"]
     assert worker_uri.startswith(f"agent:{OWNER}:{NODE}:a.")
 
@@ -121,7 +121,7 @@ async def test_pi_headless_worker_fetch_path_is_not_rejected(
         command=sys.executable,
         args=[
             "-m",
-            "hyprial.daemon.impl.mcp.entry",
+            "mobe.daemon.impl.mcp.entry",
             "agent-channel",
             "--actor",
             worker_uri,

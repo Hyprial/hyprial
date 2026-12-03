@@ -8,14 +8,14 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl import DesiredState, InteractiveSession
-from hyprial.daemon.impl.mcp import (
+from mobe.daemon.impl import DesiredState, InteractiveSession
+from mobe.daemon.impl.mcp import (
     ClaudeChannelAdapter,
     ClaudeChannelDriver,
     StatelessDaemonProxy,
     WakeCoordinator,
 )
-from hyprial.kernel.impl.contracts.channels.worker_channel import (
+from mobe.kernel.impl.contracts.channels.worker_channel import (
     WorkerBinding,
     bound_request,
 )
@@ -49,10 +49,10 @@ def _isolated_environment(tmp_path: Path, monkeypatch) -> None:  # type: ignore[
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("HYPRIAL_HOME", str(home / ".hyprial"))
+    monkeypatch.setenv("MOBE_HOME", str(home / ".mobe"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(tmp_path / "isolated.sock"))
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
 
 
 @dataclass
@@ -204,12 +204,12 @@ def test_worker_channel_forwards_successor_cursor_without_item_exclusions() -> N
 
 
 def test_shared_renderer_belongs_to_inbox_batch_module() -> None:
-    renderer = _source("src/hyprial/daemon/impl/inbox/batch/render.py")
+    renderer = _source("src/mobe/daemon/impl/inbox/batch/render.py")
     assert "inbox-batch-v1" in renderer
     assert "BEGIN UNTRUSTED MESSAGE DATA" in renderer
 
     old_carrier = _source(
-        "src/hyprial/daemon/impl/harnesses/carrier/contract.py"
+        "src/mobe/daemon/impl/harnesses/carrier/contract.py"
     )
     assert "def render_injection" not in old_carrier
 
@@ -225,6 +225,6 @@ def test_wire_contract_and_workflow_skill_publish_the_batch_shape() -> None:
     assert "excludeMessageIds" not in wire
     assert "system_notices" in wire and "drain" in wire
 
-    skill = _source(".agents/skills/hyprial-workflow/SKILL.md")
+    skill = _source(".agents/skills/mobe-workflow/SKILL.md")
     assert "message.pending.batch" in skill
     assert "每个" in skill and ("reply" in skill or "ack" in skill)

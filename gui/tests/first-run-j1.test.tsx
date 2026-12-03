@@ -58,7 +58,7 @@ describe('one first-run view through the App entry', () => {
   });
   it('keeps failure/retry in the shared account view', async () => {
     const user = userEvent.setup(); renderFirstRun('account-failure');
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('模拟：账号授权失败');
     await user.click(screen.getByRole('button', { name: '重试登录' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('模拟：账号授权失败');
@@ -83,7 +83,7 @@ describe('one first-run view through the App entry', () => {
   });
   it('does not replace the shared view when the service is unavailable', async () => {
     const user = userEvent.setup(); renderFirstRun('unavailable');
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     await screen.findAllByText('账号服务不可用');
     expect(screen.getByRole('heading', { name: '登录' })).toBeInTheDocument();
   });

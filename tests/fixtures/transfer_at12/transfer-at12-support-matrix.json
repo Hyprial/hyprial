@@ -5,7 +5,7 @@
   "sources": [
     "docs/evidence/handoff-transfer-to-redacted-name-2026-09-26.md §5",
     "docs/design/design-agent-standard-form.md §4 (owner 2026-09-26: pre-release harness x OS x landing matrix; unpack warns off-matrix, refuses only when the sandbox smoke fails)",
-    "src/hyprial/agents/migration-support-matrix.json (AT04-era agent-home migration matrix, adjacent but not this one)"
+    "src/mobe/agents/migration-support-matrix.json (AT04-era agent-home migration matrix, adjacent but not this one)"
   ],
   "statusValues": ["PASS", "UNSUPPORTED", "NOT_RUN"],
   "rows": [

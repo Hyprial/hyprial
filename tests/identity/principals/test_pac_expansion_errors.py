@@ -1,6 +1,6 @@
 """Public identity error vocabulary for PAC expansion."""
 
-import hyprial.identity as identity
+import mobe.identity as identity
 
 
 ERROR_CODES = {
