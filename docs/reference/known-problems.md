@@ -167,6 +167,8 @@
 | KP-179 | 登出不从组织目录撤下本设备的加密公钥 | 接受（不属于服务授权这次改动） |
 | KP-180 | 授权人身份来自 OrgFS「作者等于路径主体」规则，作者没有签名 | 接受（与 `devices` 段同等强度） |
 | KP-181 | 接收方对某授权人的扫描超限时，看不到他其间的撤销 | 接受（「未知」不等于「没有授权」） |
+| KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
+| KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
 
 ## KP-001 tailscale.com derphttp 经 HTTP 代理时被拒区域慢失败
 
@@ -1967,3 +1969,21 @@
 - 决定：接受。「未知」既不放行也不收回，是有意的取舍。
 - 依据：`docs/guides/service-grants-recipient.md` 第 7 节；`contract/service-grants/README.md`「Limits」。
 - 负责人：service grant 线。
+
+## KP-190 tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名
+
+- 现象：`contract/tailnet-credentials/golden/local-enroll-v1.json` 的四个十六进制字段（`requestHex`、`responseHex`、`businessRejection.requestHex`、`businessRejection.responseHex`）解码后，版本串与签名后的凭据里仍是改名前的产品名，共 6 处：传输版本串在每个字段各 1 处，`responseHex` 里另有凭据版本串与关联版本串各 1 处。同一个文件的明文部分（`association.version`）已是新名。
+- 影响：产品改名时派生了新的版本串，这份 golden 不再是现行报文的样本。它是一份历史记录，产品不读它；没有测试按名读取它。对照它去理解现行报文会得到错误的版本串。
+- 规避：需要现行报文样本时，不要用这份 golden；以 `src/mobe/identity/` 里的版本常量为准。改名收尾时对全仓库做过一次十六进制与 base64 解码扫描：解码后仍带旧产品名的只剩这一个文件（4 个字段、6 处）。
+- 决定：不修。报文带签名，签名用的私钥从未入库（`contract/tailnet-credentials/README.md` 记的是「private keys remain under /tmp」），所以改不了版本串再重签；把十六进制里的产品名直接替换会留下一份签名对不上的样本。
+- 依据：产品改名（2026-12-03，`docs/design/product-rename-mobe-2026-12-03.md`）；t1rd 代表负责人裁定（2026-12-03）：这类签名覆盖旧域名、又无法重签的样本登记为已知问题，不卡改名合入。文本规则够不到十六进制编码的内容，所以它不在防回流门的白名单里：门按明文扫描，这个文件里没有明文旧名。
+- 负责人：rename 线登记；裁定归负责人。下次有人能重新采集本地登记报文时，用新版本串重新生成这份 golden 并删除本条。
+
+## KP-191 `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库
+
+- 现象：`scripts/verify/` 的 `intggate.sh`、`onbranch.sh`、`postmerge.sh`、`premerge.sh`、`tagaccept.sh` 里各写死了一个 Forgejo 仓库：组织是 Forgejo 上的旧组织，仓库名是产品更早的名字（改名前 `devcheck.sh` 的默认值也是它）。其中 `intggate.sh` 可以用环境变量 `INTG_REPO` 覆盖，其余 4 个不能。`devcheck.sh` 的默认值已改为现仓库（见该脚本头部的决定记录）。
+- 影响：这些仪器靠 `tea api` 读 Forgejo、靠 `docker` 读 Forgejo 的任务日志（`tagaccept.sh`）。Forgejo 已归档（R9），按读码它们在现行 checkout 上取不到读数、给不出判决；**实际运行未测（BLOCKED）**：需要已登录的 `tea` 与 Forgejo 容器，这两样在归档后都不再提供。它们不在任何 CI 工作流里（`.github/workflows/` 没有调用），所以合并门不受影响。`scripts/verify/README.md` 仍把它们列为现行工具，`INTG_REPO` 的默认值也还写着旧仓库。
+- 规避：改用 GitHub 上的对应读数（PR 页、Actions 页、分支保护页）；`intggate.sh` 可设 `INTG_REPO`，但读数仍来自 Forgejo，设了也解决不了。
+- 决定：待裁定。2026-12-03 的裁定只点了 `devcheck.sh`（t1rd：「scripts/verify/ 不动是针对 request contract 门的冻结快照讲的」），其余 5 个是随 Forgejo 一起退役、还是逐个把默认值改到现仓库，由负责人决定。裁定之前它们保持原字节：这些写法是受保护的 Forgejo 历史引用（R9），改名规则不动它们。
+- 依据：`scripts/verify/README.md`；`docs/design/product-rename-mobe-2026-12-03.md` R9；改名 PR #152。
+- 负责人：rename 线登记；裁定归负责人，裁定后在本条补上执行的线。
