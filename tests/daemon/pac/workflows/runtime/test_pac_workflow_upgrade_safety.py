@@ -9,10 +9,11 @@ the daemon's real composition path without starting an external daemon.
 from __future__ import annotations
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 
+from contextlib import nullcontext
 import json
-import time
 from pathlib import Path
 import sqlite3
+import threading
 from types import SimpleNamespace
 from typing import Any, Callable
 
@@ -690,6 +691,17 @@ def test_startup_recovery_failure_degrades_and_does_not_report_zero_adopted(
 def test_recovery_cleanup_failure_is_logged_and_handle_retained(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    _check_cleanup_log(tmp_path, monkeypatch, "valid")
+
+
+@pytest.mark.parametrize("fault", ["invalid-json", "missing-cleanup", "failed-prefix"])
+def test_cleanup_log_rejects_single_fault(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str,
+) -> None:
+    _check_cleanup_log(tmp_path, monkeypatch, fault)
+
+
+def _check_cleanup_log(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
     monkeypatch.setattr(
         GraphWorkflowService,
         "recover",
@@ -705,21 +717,93 @@ def test_recovery_cleanup_failure_is_logged_and_handle_retained(
         app._start_runtime()
         assert app._workflow_service is None
         assert app._degraded_workflow_handles
-        deadline = time.monotonic() + 2
-        while time.monotonic() < deadline:
-            if any(
-                event.get("event") == "workflow.degrade_cleanup_failed"
-                for event in _daemon_events(app.state_dir)
-            ):
-                break
-            time.sleep(0.005)
-        assert any(
-            event.get("event") == "workflow.degrade_cleanup_failed"
-            for event in _daemon_events(app.state_dir)
+        partial = threading.Event()
+        finish = threading.Event()
+        completed = threading.Event()
+
+        def split_record(path: Path) -> None:
+            if partial.is_set():
+                return
+            with path.open("ab", buffering=0) as stream:
+                stream.write(b'{"event":"service.recovery.')
+                partial.set()
+                if not finish.wait(5.0):
+                    raise TimeoutError("split-record release missing")
+                suffix = b'completed"}\n' if fault != "invalid-json" else b'completed}\n'
+                stream.write(suffix)
+            completed.set()
+            if fault == "failed-prefix":
+                raise OSError("controlled captured append failure")
+
+        if fault == "failed-prefix":
+            startup = app._logger.writer_status()
+            assert startup is not None
+            assert app._logger.wait_for_writes(
+                target=startup.accepted, rejected_at_capture=startup.rejected, timeout=2.0
+            )
+        assert app._logger.rotation_hook is None
+        app._logger.rotation_hook = split_record
+        app._logger.info("test.split_record_barrier")
+        try:
+            assert partial.wait(2.0), "BLOCKED: split prefix did not reach disk"
+            assert app._logger.path.read_bytes().endswith(b'{"event":"service.recovery.'), (
+                "BLOCKED: split prefix not observed"
+            )
+            status = app._logger.writer_status()
+        finally:
+            finish.set()
+        assert status is not None
+        prefix_written = app._logger.wait_for_writes(
+            target=status.accepted, rejected_at_capture=status.rejected, timeout=2.0
         )
+        after = app._logger.writer_status()
+        if fault == "failed-prefix":
+            assert status.failed == status.rejected == 0
+            assert after is not None and after.failed == 1 and after.last_error == "OSError"
+            assert after.rejected == 0 and after.written + after.failed >= status.accepted
+        assert completed.is_set(), "BLOCKED: controlled record was not completed"
+        with (
+            pytest.raises(AssertionError, match=r"^captured PAC log prefix did not complete:")
+            if fault == "failed-prefix" else nullcontext()
+        ):
+            assert prefix_written, f"captured PAC log prefix did not complete: {after}"
     finally:
         monkeypatch.undo()
         app._close()
+
+    def is_cleanup(event: dict[str, Any]) -> bool:
+        return (
+            event.get("event") == "workflow.degrade_cleanup_failed"
+            and event.get("phase") == "workflow"
+            and event.get("exceptionClass") == "RuntimeError"
+            and event.get("detail") == "close failed"
+        )
+
+    path = app._logger.path
+    if fault == "missing-cleanup":
+        lines = path.read_bytes().splitlines(keepends=True)
+        matching = [line for line in lines if line.strip() and is_cleanup(json.loads(line))]
+        assert len(matching) == 1, "BLOCKED: missing-cleanup control requires one real cleanup record"
+        lines.remove(matching[0])
+        path.write_bytes(b"".join(lines))
+
+    if fault == "invalid-json":
+        malformed = '{"event":"service.recovery.completed}'
+        with pytest.raises(json.JSONDecodeError) as exc:
+            _daemon_events(app.state_dir)
+        assert exc.value.doc == malformed
+        assert exc.value.msg == "Unterminated string starting at" and exc.value.pos == 9
+        remaining = path.read_text().splitlines()
+        remaining.remove(malformed)
+        events = [json.loads(line) for line in remaining if line]
+    else:
+        events = _daemon_events(app.state_dir)
+
+    with (
+        pytest.raises(AssertionError, match=r"^injected workflow cleanup event missing(?:\n|$)")
+        if fault == "missing-cleanup" else nullcontext()
+    ):
+        assert any(is_cleanup(event) for event in events), "injected workflow cleanup event missing"
 
 
 def test_remote_constructor_partial_failure_cleans_wire(
