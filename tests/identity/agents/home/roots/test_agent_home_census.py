@@ -194,7 +194,9 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
     app: DaemonApplication, tmp_path: Path
 ) -> None:
     home = tmp_path / "home"
-    app.agents.create("migrate-me", cwd=str(tmp_path / "external"), preferred_harness="pi")
+    original = app.agents.create(
+        "migrate-me", cwd=str(tmp_path / "external"), preferred_harness="pi",
+    )
     registry_db = app._agent_registry._db  # noqa: SLF001
     with registry_db:
         registry_db.execute(
@@ -204,6 +206,13 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
     # A true legacy agent has neither the row nor the on-disk tree.
     shutil.rmtree(home / "agents" / "migrate-me")
 
+    reused = app.handle("agent.create", {"name": "migrate-me", "existing": "reuse"})
+    assert reused["created"] is False
+    assert reused["agent"]["uri"] == original.uri
+    census_before = app.handle("agent.home-census", {})["agents"]
+    assert [(row["uri"], row["homeProvisioned"]) for row in census_before] == [
+        (original.uri, False),
+    ]
     result = app.handle("agent.ensure-home", {"name": "migrate-me"})
 
     assert result["ok"] is True
@@ -214,6 +223,7 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
     )
     receipt = result["home"]
     assert receipt["actor"] == "migrate-me"
+    assert receipt["entityToken"] == original.entity_token
     assert receipt["status"] == "ready"
     assert receipt["path"] == str(home / "agents" / "migrate-me")
 

@@ -35,11 +35,21 @@ def test_new_agent_gets_one_default_routine_and_reuse_does_not_duplicate(
         },
     )
     first = app.handle("routine.list", {"actor": "user:op"})["routines"]
+    agent = app.agents.require("foo")
+    receipt = app._agent_registry.home_receipt("foo")
+    assert receipt.status == "ready" and receipt.entity_token == agent.entity_token
+    assert Path(receipt.path) == tmp_path / "agents" / "foo"
+    registered_cell = app._cell_runtime.lookup(agent.cell_id)
+    assert registered_cell is not None
     reused = app.handle("agent.create", {"name": "foo", "existing": "reuse"})
     second = app.handle("routine.list", {"actor": "user:op"})["routines"]
 
     assert created["created"] is True
     assert reused["created"] is False
+    assert created["agent"]["agentId"] == reused["agent"]["agentId"] == agent.agent_id
+    assert reused["agent"]["uri"] == agent.uri
+    assert app._agent_registry.home_receipt("foo") == receipt
+    assert app._cell_runtime.lookup(app.agents.require("foo").cell_id) == registered_cell
     assert len(first) == len(second) == 1
     assert first[0]["actor"] == address(app, "foo")
     assert first[0]["actorOwnership"] == "borrowed"
@@ -80,6 +90,7 @@ def test_agent_create_rolls_back_when_default_routine_registration_fails(
     enable_routines(app, tmp_path)
 
     def fail(**_kwargs: object) -> dict[str, object]:
+        assert app._agent_registry.home_receipt("foo").status == "ready"
         raise RoutineServiceError("SYNTHETIC_ROUTINE_FAILURE", "synthetic failure")
 
     assert app._routine_service is not None
@@ -91,6 +102,8 @@ def test_agent_create_rolls_back_when_default_routine_registration_fails(
     assert failure.value.code == "AGENT_DEFAULT_ROUTINE_FAILED"
     assert "SYNTHETIC_ROUTINE_FAILURE" in str(failure.value)
     assert app.agents.get("foo") is None
+    assert app.handle("agent.home-census", {})["agents"] == []
+    assert not (tmp_path / "agents" / "foo").exists()
 
 
 def test_agent_create_reports_missing_default_when_routines_are_unavailable(
@@ -104,6 +117,8 @@ def test_agent_create_reports_missing_default_when_routines_are_unavailable(
     assert created["created"] is True
     assert created["routineWarning"]["code"] == "AGENT_DEFAULT_ROUTINE_UNAVAILABLE"
     assert listed["agentsWithoutRoutine"] == [address(app, "foo")]
+    assert app._agent_registry.home_receipt("foo").status == "ready"
+    assert getattr(app, "_cell_runtime", None) is None
 
 
 def test_last_routine_cannot_be_removed_but_one_of_two_can(tmp_path: Path) -> None:

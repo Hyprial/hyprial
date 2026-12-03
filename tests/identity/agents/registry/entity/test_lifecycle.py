@@ -154,7 +154,11 @@ def test_default_routine_timeout_keeps_committed_agent(tmp_path: Path) -> None:
     with pytest.raises(DaemonRequestError) as failure:
         app.handle("agent.create", {"name": "foo"})
     assert failure.value.code == "AGENT_DEFAULT_ROUTINE_PENDING"
-    assert app.agents.get("foo") is not None
+    agent = app.agents.require("foo")
+    assert failure.value.data == {
+        "actor": agent.uri, "operationId": f"agent-default-routine:{agent.entity_token}",
+    }
+    assert app._agent_registry.home_receipt("foo").entity_token == agent.entity_token
 
 
 def _compensate_without_freezing(app, original) -> None:  # type: ignore[no-untyped-def]
