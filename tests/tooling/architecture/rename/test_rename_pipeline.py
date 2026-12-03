@@ -24,7 +24,7 @@ TOOL = ROOT / "scripts" / "rename"
 sys.path.insert(0, str(TOOL))
 
 import rename  # noqa: E402
-from impl import engine, identifiers, manifest, rules  # noqa: E402
+from impl import engine, identifiers, manifest, paths, rules  # noqa: E402
 
 MERGING: tuple[tuple[str, dict[str, str], str, tuple[str, ...]], ...] = (
     (
@@ -355,3 +355,75 @@ def test_a_clash_names_the_first_file_of_each_old_name(tmp_path: Path) -> None:
 )
 def test_code_files_are_told_by_their_own_suffix(relative: str, code: bool) -> None:
     assert identifiers.is_code(relative) is code
+
+
+CHANGELOG_HEAD = "# Changelog\n\nAll notable changes to hyprial.\n"
+RELEASED = "## [0.5.5] - 2026-11-08\n\n- hyprial daemon 1\n"
+RELEASED_EARLIER = "## [0.5.4] - 2026-11-01\n\n- HyprialOS\n"
+UNRELEASED = "## [Unreleased]\n\n### Changed\n\n- the hyprial CLI\n"
+HEAD_RENAMED = "# Changelog\n\nAll notable changes to mobe.\n"
+UNRELEASED_RENAMED = UNRELEASED.replace("hyprial", "mobe")
+
+
+def _renamed_changelog(tmp_path: Path, text: str) -> str:
+    """``apply`` on a tree holding only ``text`` as its CHANGELOG; what it became."""
+
+    root = _tree(tmp_path / "tree", {"CHANGELOG.md": text})
+    _accepted(root, tmp_path)
+    code, _ = _apply(root, tmp_path)
+    assert code == 0
+    return (root / "CHANGELOG.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("released", "unreleased_first"),
+    (
+        (RELEASED, False),
+        (RELEASED, True),
+        (RELEASED_EARLIER + RELEASED, False),
+    ),
+    ids=("unreleased below released", "unreleased above released", "unreleased last"),
+)
+def test_the_changelog_renames_its_preamble_and_unreleased_only(
+    tmp_path: Path, released: str, unreleased_first: bool
+) -> None:
+    """The preamble and ``[Unreleased]`` rename wherever each of them sits.
+
+    Found on the real tree 2026-12-03: the first implementation took
+    everything above ``[Unreleased]`` as the preamble, and on this repository
+    that heading sits below every released section, so 0.5.5.4 and earlier
+    were rewritten against R6.  A released section is history (R6) and keeps
+    its bytes whatever its position.
+    """
+
+    text = CHANGELOG_HEAD + (UNRELEASED + released if unreleased_first else released + UNRELEASED)
+    expected = HEAD_RENAMED + (
+        UNRELEASED_RENAMED + released if unreleased_first else released + UNRELEASED_RENAMED
+    )
+
+    assert _renamed_changelog(tmp_path, text) == expected
+
+
+def test_a_changelog_without_unreleased_renames_its_preamble_and_keeps_its_sections(
+    tmp_path: Path,
+) -> None:
+    """The preamble describes the file, not a release; it is live on its own."""
+
+    assert _renamed_changelog(tmp_path, CHANGELOG_HEAD + RELEASED) == HEAD_RENAMED + RELEASED
+
+
+def test_a_nested_unreleased_heading_does_not_start_the_live_section(tmp_path: Path) -> None:
+    """``### [Unreleased]`` is section text; only ``## [Unreleased]`` counts."""
+
+    after = _renamed_changelog(
+        tmp_path, CHANGELOG_HEAD + "### [Unreleased]\n\n- hyprial\n" + RELEASED
+    )
+
+    assert after == HEAD_RENAMED + "### [Unreleased]\n\n- mobe\n" + RELEASED
+
+
+def test_live_spans_of_another_file_are_the_whole_file() -> None:
+    text = "## [Unreleased]\nhyprial"
+
+    assert paths.live_spans(text, "docs/x.md") == [(0, len(text))]
+    assert paths.live_spans("", "docs/x.md") == []

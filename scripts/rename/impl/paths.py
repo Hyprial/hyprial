@@ -19,6 +19,11 @@ Decision record (owner Allen, 2026-12-03, docs/design/product-rename-mobe-2026-1
   the same directory and are renamed and evolved like any other file.
 - Released CHANGELOG sections are history (R6); only ``[Unreleased]`` and the
   preamble are live.  A section runs from one ``## [`` heading to the next.
+  The two live parts are found by their own boundaries and never by position:
+  on this repository ``## [Unreleased]`` sits below every released section,
+  and the first implementation took all of them for the preamble and rewrote
+  them (found 2026-12-03 when the allowlist generator refused the file).  The
+  preamble ends at the first level-two heading, whatever it is.
 - Multi-segment moves run before single-segment ones so a deeper path is never
   stranded under a directory that no longer exists.
 - A path component is renamed by exact, case-sensitive token rather than by the
@@ -60,7 +65,7 @@ SHA_PINNED_SNAPSHOTS: tuple[str, ...] = (
 
 CHANGELOG = "CHANGELOG.md"
 _LIVE_SECTION = "## [Unreleased]"
-_HEADING = "## ["
+_LEVEL_TWO = re.compile(r"(?m)^## ")
 
 DIRECTORY_MOVES: tuple[tuple[str, str], ...] = (
     ("src/hyprial", "src/mobe"),
@@ -109,17 +114,22 @@ def live_spans(text: str, relative: str) -> list[tuple[int, int]]:
 
     Every file is live in full except the CHANGELOG: its released sections are
     history and stay byte for byte, so only the preamble and ``[Unreleased]``
-    are handed to the rules.  A CHANGELOG without the live heading is history
-    in full and is reported as such rather than renamed.
+    are handed to the rules.  The preamble ends at the first level-two heading
+    and ``[Unreleased]`` runs to the next one, wherever each of them sits.  A
+    CHANGELOG without the live heading is still rewritten in its preamble: the
+    preamble describes the file and belongs to no release.
     """
 
     if relative != CHANGELOG:
         return [(0, len(text))] if text else []
-    start = text.find(_LIVE_SECTION)
-    if start < 0:
-        return []
-    end = text.find(_HEADING, start + len(_LIVE_SECTION))
-    return [(0, start), (start, len(text) if end < 0 else end)]
+    headings = [match.start() for match in _LEVEL_TWO.finditer(text)]
+    preamble = headings[0] if headings else len(text)
+    spans = [(0, preamble)] if preamble else []
+    for index, start in enumerate(headings):
+        if text.startswith(_LIVE_SECTION, start):
+            end = headings[index + 1] if index + 1 < len(headings) else len(text)
+            return [*spans, (start, end)]
+    return spans
 
 
 _EARLIER_NAME = re.compile(r"harness[-_]bridge", re.IGNORECASE)
