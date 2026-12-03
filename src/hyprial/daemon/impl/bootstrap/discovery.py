@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import subprocess
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from typing import Protocol, runtime_checkable
 
 # A directory query runs on the daemon's startup path, so it is bounded. A
@@ -70,7 +70,7 @@ class EndpointDiscovery(Protocol):
 
 @runtime_checkable
 class ForwardingController(Protocol):
-    """The daemon-owned protocol-v6 sidecar control surface."""
+    """The daemon-owned protocol-v7 sidecar control surface."""
 
     def status(self) -> tuple[tuple[str, ...], dict[str, str]]: ...
 
@@ -79,6 +79,16 @@ class ForwardingController(Protocol):
     def unmap_peer(self, peer: str) -> None: ...
 
     def close(self) -> None: ...
+
+
+class ForwardingExposureControl(Protocol):
+    def expose(
+        self, exposure: Mapping[str, object], *, admission: str, keys: Sequence[str] = (),
+    ) -> dict[str, object]: ...
+
+    def ensure_exposure(self, exposure: Mapping[str, object]) -> dict[str, object] | None: ...
+
+    def unexpose(self, port: int) -> None: ...
 
 
 class ForwardingEndpoints:
@@ -107,8 +117,10 @@ class ForwardingEndpoints:
         slots: Callable[[], tuple[str, ...]],
         slot_transport: str = "unix",
         on_slots_reported: Callable[[tuple[str, ...]], None] | None = None,
+        exposure_control: ForwardingExposureControl | None = None,
     ) -> None:
         self._controller = controller
+        self.exposure_control = exposure_control
         self._on_failure = on_failure
         self._on_success = on_success
         self._slots = slots

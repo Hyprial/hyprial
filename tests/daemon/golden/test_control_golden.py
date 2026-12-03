@@ -24,6 +24,8 @@ import pytest
 import yaml
 
 from hyprial.biz.impl.routine.execution.service import RoutineService
+from hyprial.daemon.impl.cells.actor import CellActorRegistry
+from hyprial.daemon.impl.composition.cells import cell_runtime
 from hyprial.daemon.impl.pac.graphs.edits import add_node, create_graph
 from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
 from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
@@ -314,10 +316,10 @@ def scenario_workflows_live(daemon: GoldenDaemon) -> Golden:
 
 def scenario_agents(daemon: GoldenDaemon) -> Golden:
     """Drive Cell runtime passes explicitly to sample the snapshot before the bind applies."""
-    from hyprial.daemon.impl.composition.cells import cell_runtime
-
     runtime = cell_runtime(daemon.app)
     assert runtime is not None
+    registry: CellActorRegistry | None = getattr(daemon.app, "_cell_actor_registry", None)
+    assert registry is not None
     golden = daemon.golden(GROUP, "agents")
     golden.call("agent.list", {})
     golden.call("agent.get", {"name": "alpha"})
@@ -329,10 +331,13 @@ def scenario_agents(daemon: GoldenDaemon) -> Golden:
     golden.call("agent.list", {}, label="after-create")
     delta = daemon.app.agents.get("delta")
     assert delta is not None
-    registry = getattr(daemon.app, "_cell_actor_registry", None)
-    assert registry is not None
+
+    def applied_revision() -> int:
+        snapshot = registry.snapshot(delta.cell_id)
+        return snapshot.effective_revision if snapshot is not None else 0
+
     runtime.run_once()
-    wait_until(lambda: registry.snapshot(delta.cell_id) is not None)
+    wait_until(lambda: applied_revision() == 1)
     golden.call("agent.cell.get", {"name": "delta"})
     golden.call(
         "agent.cell.update",
@@ -357,6 +362,8 @@ def scenario_agents(daemon: GoldenDaemon) -> Golden:
         label="cas-conflict",
     )
     golden.call("agent.cell.get", {"name": "nobody"}, label="missing")
+    runtime.run_once()
+    wait_until(lambda: applied_revision() == 2)
     return golden
 
 
@@ -376,6 +383,6 @@ def test_control_golden(
     if name == "agents":
         from hyprial.daemon.impl.cells.runtime.service import CellRuntime
 
-        monkeypatch.setattr(CellRuntime, "start", lambda _: None)
+        monkeypatch.setattr(CellRuntime, "start", lambda _runtime: None)
     options, scenario = SCENARIOS[name]
     scenario(golden_daemon(**options)).check()

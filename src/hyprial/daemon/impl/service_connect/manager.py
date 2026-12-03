@@ -8,12 +8,12 @@ import re
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Mapping
 from uuid import uuid4
 
-from hyprial.daemon.impl.desired_state import DesiredState, ServiceRegistry
+from hyprial.daemon.impl.desired_state import DesiredState, ServiceConnection, ServiceGrantOrigin, ServiceRegistry
 from hyprial.daemon.impl.desired_state_io import (
     DesiredStateIoCompleted,
     DesiredStateIoPort,
@@ -29,6 +29,15 @@ from hyprial.kernel import (
     ipc_errors,
 )
 
+from .derived import (
+    derived_access,
+    entry_for_origin,
+    grant_statuses,
+    merge_entries,
+    record_absent,
+    refresh_quietly,
+    with_derived_devices,
+)
 from .io import ServiceIo
 from .models import (
     CatalogEntry,
@@ -36,6 +45,7 @@ from .models import (
     RegistrySnapshot,
     SERVICE_CODES,
     ServiceConnectError,
+    failed_row,
 )
 from .registry import CatalogRegistry
 from .resolver import ProtectedResolver
@@ -72,6 +82,7 @@ class _Binding:
     record_generation: int
     local_port: int
     controller_id: int
+    grant_origin: ServiceGrantOrigin | None
 
 
 @dataclass(slots=True)
@@ -83,7 +94,6 @@ class _PersistenceWaiter:
 
 
 def _invalid_request() -> ServiceConnectError:
-    # One line: the arguments fit and this reads as the single verdict it is.
     return ServiceConnectError(ipc_errors.INVALID_ARGUMENT, "service request is invalid")
 
 
@@ -163,35 +173,7 @@ def _mapping(value: object, entry: CatalogEntry, device: ProtectedDevice) -> dic
 
 
 def _row(mapping: Mapping[str, object], *, state: str, error_code: str | None) -> dict[str, object]:
-    result = dict(mapping)
-    result.update({"state": state, "errorCode": error_code})
-    return result
-
-
-def _failed_row(
-    name: str,
-    entry: CatalogEntry | None,
-    *,
-    local_port: int | None,
-    code: str,
-) -> dict[str, object]:
-    return {
-        "name": name,
-        "deviceId": None if entry is None else entry.device_id,
-        "remotePort": None if entry is None else entry.remote_port,
-        "recordGeneration": None,
-        "localPort": local_port,
-        "activeConnections": 0,
-        "path": "unknown",
-        "pathDetail": None,
-        "observedAtMs": None,
-        "lastDialState": "unknown",
-        "lastDialMs": None,
-        "lastError": "service mapping is unavailable",
-        "lastErrorAtMs": None,
-        "state": "failed",
-        "errorCode": code,
-    }
+    return {**mapping, "state": state, "errorCode": error_code}
 
 
 class ServiceManager:
@@ -207,6 +189,7 @@ class ServiceManager:
         access_path: str | Path,
         scheduler, actor_host=None,
         service_discovery: Callable[[], tuple[CatalogEntry, ...]] | None = None,
+        derived_source=None,
     ) -> None:
         self._orgfs = orgfs
         self._state = state
@@ -215,6 +198,8 @@ class ServiceManager:
         self._resolver = ProtectedResolver(self.access_path)
         self._scheduler = scheduler
         self._service_discovery = service_discovery
+        self._derived = derived_source
+        self._catalog_grant_origins: Mapping[str, ServiceGrantOrigin] = {}
         self._io = ServiceIo(actor_host=actor_host)
         self._lock = threading.RLock()
         self._catalog_lock = threading.Lock()
@@ -240,7 +225,7 @@ class ServiceManager:
         snapshot = state.load()
         if not isinstance(snapshot, DesiredState):
             raise TypeError("service state port must load DesiredState")
-        self._desired = {item.name: item.local_port for item in snapshot.service_connections}
+        self._desired = {item.name: item for item in snapshot.service_connections}
         self._restore_pending = set(self._desired)
         self._cached_registry: ServiceRegistry | None = snapshot.service_registry
         self._rows: dict[str, dict[str, object]] = {}
@@ -262,6 +247,7 @@ class ServiceManager:
         catalog = None
         registry_error = None
         if method in {"service.list", "service.guide", "service.connect"}:
+            refresh_quietly(self._derived)
             try:
                 access = self._read_access()
                 catalog = self._read_catalog(access)
@@ -292,26 +278,20 @@ class ServiceManager:
         with self._lock:
             self._require_open()
             self._refresh_desired_if_dirty()
+            observed = self._desired.copy()
         # OrgFS and protected-file reads are bounded external I/O. They must
         # not hold the manager state lock and stall list/connect/disconnect.
+        refresh_quietly(self._derived)
         try:
             access = self._read_access()
             catalog = self._read_catalog(access)
         except ServiceConnectError as error:
-            try:
-                self.access_path.lstat()
-            except FileNotFoundError:
-                access_missing = True
-            except OSError:
-                access_missing = False
-            else:
-                access_missing = False
+            access_missing = record_absent(self.access_path)
             with self._lock:
                 if self._closed:
                     return
-                self._close_unauthorized(error.code)
-                for name in tuple(self._restore_pending):
-                    self._restore_failed(name, error.code)
+                self._refresh_desired_if_dirty()
+                self._close_unauthorized(error.code, observed)
                 if access_missing and not self._desired:
                     self._emit_transition(
                         "reconcile",
@@ -332,15 +312,12 @@ class ServiceManager:
         with self._lock:
             if self._closed:
                 return
+            self._refresh_desired_if_dirty()
             controller = self._controller_factory()
             if controller is None or not bool(
                 getattr(controller, "supports_service_connect", False)
             ):
-                self._close_unauthorized(ipc_errors.SERVICE_SIDECAR_UNSUPPORTED)
-                for name in tuple(self._restore_pending):
-                    self._restore_failed(
-                        name, ipc_errors.SERVICE_SIDECAR_UNSUPPORTED
-                    )
+                self._close_unauthorized(ipc_errors.SERVICE_SIDECAR_UNSUPPORTED, observed)
                 self._emit_transition(
                     "reconcile",
                     logging.WARNING,
@@ -374,8 +351,22 @@ class ServiceManager:
                     serviceName=name,
                     code=ipc_errors.SERVICE_UNAVAILABLE,
                 )
-            for name, remembered_port in tuple(self._desired.items()):
-                entry = catalog.find(name)
+            for name, intent in observed.items():
+                if self._desired.get(name) is not intent:
+                    continue
+                remembered_port = intent.local_port
+                entry = entry_for_origin(catalog, name, intent.grant_origin)
+                if not intent.origin_known or (intent.grant_origin is not None and entry is None):
+                    if intent.origin_known and catalog.grant_origin_pending(intent.grant_origin):
+                        self._close_one(name, controller, ipc_errors.SERVICE_DEVICE_UNAVAILABLE)
+                        continue
+                    try:
+                        self._disconnect(name)
+                    except ServiceConnectError as error:
+                        if name in self._desired:
+                            self._close_one(name, controller, error.code)
+                        failures += 1
+                    continue
                 if entry is None:
                     self._close_one(name, controller, ipc_errors.SERVICE_NOT_REGISTERED)
                     self._restore_failed(name, ipc_errors.SERVICE_NOT_REGISTERED)
@@ -406,7 +397,9 @@ class ServiceManager:
                         code="binding-changed",
                     )
                 try:
-                    self._map(entry, device, remembered_port, controller)
+                    self._map(entry, device, remembered_port, controller, intent.grant_origin)
+                    if remembered_port == 0:
+                        self._persist_mapped_port(intent, entry, controller)
                 except ServiceConnectError as error:
                     self._restore_failed(name, error.code)
                     failures += 1
@@ -469,6 +462,11 @@ class ServiceManager:
             self._lock.release()
         return drained
 
+    def grant_status(self) -> dict[ServiceGrantOrigin, dict[str, object]]:
+        with self._lock:
+            origins = {binding.grant_origin for binding in self._bindings.values()}
+            return grant_statuses(self._derived, self._catalog_grant_origins, origins)
+
     def _require_open(self) -> None:
         if self._admission_closed.is_set() or self._closed:
             raise RuntimeError("service manager is closed")
@@ -506,8 +504,11 @@ class ServiceManager:
                 self._resolver, SERVICE_REGISTRY_READ_TIMEOUT_SECONDS
             )
             self._clear_transition("access:record")
-            return access
+            return access if self._derived is None else with_derived_devices(access, self._derived)
         except ServiceConnectError as error:
+            derived = derived_access(self._derived, self.access_path)
+            if derived is not None:
+                return derived
             self._access_invalid(None, error.code)
             raise
         except BaseException as error:
@@ -534,8 +535,6 @@ class ServiceManager:
                     registry, SERVICE_REGISTRY_READ_TIMEOUT_SECONDS
                 )
             except ServiceConnectError:
-                # Already the operator-facing verdict (field-named); pass it
-                # through instead of the generic shape below (review ①).
                 raise
             except BaseException as error:
                 raise ServiceConnectError(
@@ -547,6 +546,9 @@ class ServiceManager:
             )
             if cache_changed:
                 self._cached_registry = snapshot.cache
+            if self._derived is not None:
+                snapshot = merge_entries(snapshot, self._derived)
+                self._catalog_grant_origins = snapshot.grant_origins
         if cache_changed:
             try:
                 self._persist(
@@ -612,57 +614,53 @@ class ServiceManager:
             self._access_invalid(name, error.code)
             raise
         self._clear_transition(f"access:{name}")
+        origin = catalog.grant_origins.get(name)
         remembered = self._desired.get(name)
-        requested_port = (
-            remembered
-            if remembered is not None and remembered > 0
-            else entry.local_port if entry.local_port is not None else 0
-        )
+        same_origin = remembered is not None and remembered.origin_known and remembered.grant_origin == origin
+        requested_port = (remembered.local_port if remembered is not None and same_origin else 0) or entry.local_port or 0
         binding = self._bindings.get(name)
-        if binding is not None and self._binding_matches(
+        if same_origin and binding is not None and self._binding_matches(
             binding, entry, device, requested_port, controller
         ):
-            row = self._rows[name]
-            return self._connect_result(entry, row)
-        if binding is not None:
+            return self._connect_result(entry, self._rows[name])
+        if binding is not None or name in self._teardowns:
             self._unmap(controller, name)
             self._bindings.pop(name, None)
-        if remembered is None:
+            self._rows.pop(name, None)
+            self._teardowns.discard(name)
+        intent = ServiceConnection(name, requested_port, origin, origin_known=True)
+        if not same_origin:
             self._persist(
                 DesiredStateOperation.SET_SERVICE_CONNECTION,
-                (name, requested_port),
-                context=("connect-intent", name),
+                (name, requested_port, origin), context=("connect-intent", name),
             )
-            self._desired[name] = requested_port
+            self._desired[name] = intent
         try:
-            row = self._map(entry, device, requested_port, controller)
+            row = self._map(entry, device, requested_port, controller, origin)
         except ServiceConnectError as error:
-            self._rows[name] = _failed_row(
-                name,
-                entry,
-                local_port=requested_port or None,
-                code=error.code,
+            self._rows[name] = failed_row(
+                name, entry, local_port=requested_port or None, code=error.code,
             )
             raise
-        actual_port = int(row["localPort"])
+        self._persist_mapped_port(intent, entry, controller)
+        return self._connect_result(entry, row)
+
+    def _persist_mapped_port(self, intent: ServiceConnection, entry: CatalogEntry, controller: object) -> None:
+        name = intent.name
+        actual_port = self._bindings[name].local_port
         try:
             self._persist(
                 DesiredStateOperation.SET_SERVICE_CONNECTION,
-                (name, actual_port),
-                context=("connect-port", name),
+                (name, actual_port, intent.grant_origin), context=("connect-port", name),
             )
         except ServiceConnectError:
             self._unmap(controller, name)
             self._bindings.pop(name, None)
-            self._rows[name] = _failed_row(
-                name,
-                entry,
-                local_port=self._desired.get(name) or None,
-                code=ipc_errors.SERVICE_UNAVAILABLE,
+            self._rows[name] = failed_row(
+                name, entry, local_port=self._desired[name].local_port or None, code=ipc_errors.SERVICE_UNAVAILABLE,
             )
             raise
-        self._desired[name] = actual_port
-        return self._connect_result(entry, row)
+        self._desired[name] = replace(intent, local_port=actual_port)
 
     def _map(
         self,
@@ -670,6 +668,7 @@ class ServiceManager:
         device: ProtectedDevice,
         local_port: int,
         controller: object,
+        grant_origin: ServiceGrantOrigin | None,
     ) -> dict[str, object]:
         try:
             value = self._io.control(
@@ -720,6 +719,7 @@ class ServiceManager:
             device.generation,
             int(mapped["localPort"]),
             id(controller),
+            grant_origin,
         )
         return row
 
@@ -745,6 +745,7 @@ class ServiceManager:
                 context=("disconnect", name),
             )
             self._desired.pop(name, None)
+            self._restore_pending.discard(name)
         removed = False
         if controller is not None:
             try:
@@ -773,13 +774,12 @@ class ServiceManager:
         if registry_error is None:
             registry_error = catalog.error
         rows = []
-        for name in sorted(self._desired):
+        for name, intent in sorted(self._desired.items()):
             row = self._rows.get(name)
             if row is None:
-                row = _failed_row(
-                    name,
-                    catalog.find(name),
-                    local_port=self._desired[name] or None,
+                row = failed_row(
+                    name, entry_for_origin(catalog, name, intent.grant_origin) if intent.origin_known else None,
+                    local_port=intent.local_port or None,
                     code=ipc_errors.SERVICE_UNAVAILABLE,
                 )
             rows.append(dict(row))
@@ -835,18 +835,18 @@ class ServiceManager:
             try:
                 self._unmap(controller, name)
             except ServiceConnectError:
-                self._rows[name] = _failed_row(
+                self._rows[name] = failed_row(
                     name,
                     entry,
-                    local_port=self._desired.get(name) or None,
+                    local_port=self._desired[name].local_port or None,
                     code=code,
                 )
                 return
         self._bindings.pop(name, None)
-        self._rows[name] = _failed_row(
+        self._rows[name] = failed_row(
             name,
             entry,
-            local_port=self._desired.get(name) or None,
+            local_port=self._desired[name].local_port or None,
             code=code,
         )
         if had_binding:
@@ -857,12 +857,14 @@ class ServiceManager:
                 code=code,
             )
 
-    def _close_unauthorized(self, code: str) -> None:
+    def _close_unauthorized(self, code: str, observed: Mapping[str, ServiceConnection]) -> None:
         controller = self._controller_factory()
         if controller is None:
             controller = object()
-        for name in tuple(self._desired):
-            self._close_one(name, controller, code)
+        for name, intent in observed.items():
+            if self._desired.get(name) is intent:
+                self._close_one(name, controller, code)
+                self._restore_failed(name, code)
 
     def _access_invalid(self, name: str | None, code: str) -> None:
         self._emit_transition(
@@ -974,9 +976,7 @@ class ServiceManager:
         if not isinstance(snapshot, DesiredState):
             raise TypeError("service state port must load DesiredState")
         previous = set(self._desired)
-        desired = {
-            item.name: item.local_port for item in snapshot.service_connections
-        }
+        desired = {item.name: item for item in snapshot.service_connections}
         current = set(desired)
         self._teardowns.update(previous - current)
         self._restore_pending.intersection_update(current)

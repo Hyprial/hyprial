@@ -5,7 +5,7 @@ import threading
 from dataclasses import replace
 from pathlib import Path
 
-from hyprial.daemon.impl.desired_state import DesiredState, ServiceConnection
+from hyprial.daemon.impl.desired_state import DesiredState, ServiceConnection, ServiceGrantOrigin
 
 
 SERVER_PUBLIC = "nodekey:" + "1" * 64
@@ -100,15 +100,15 @@ class FakeStatePort:
     def load(self) -> DesiredState:
         return DesiredState.from_json(self.snapshot.to_json())
 
-    def set_service_connection(self, name: str, local_port: int) -> DesiredState:
+    def set_service_connection(
+        self, name: str, local_port: int, grant_origin: ServiceGrantOrigin | None = None,
+    ) -> DesiredState:
         self.calls.append(("set", (name, local_port)))
         prior_sets = sum(call[0] == "set" for call in self.calls[:-1])
         if self.fail_actual_port and prior_sets > 0:
             raise RuntimeError("persist actual port failed")
         values = {value.name: value for value in self.snapshot.service_connections}
-        values[name] = ServiceConnection.from_json(
-            {"name": name, "localPort": local_port}
-        )
+        values[name] = ServiceConnection(name, local_port, grant_origin, origin_known=True)
         self.snapshot = replace(
             self.snapshot,
             service_connections=tuple(values[key] for key in sorted(values)),
