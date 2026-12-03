@@ -2,7 +2,7 @@
 
 [设计与首登 JSON](architecture-and-implementation.md) · [WIP 文档 PR #147](https://github.com/Hyprial/mobe/pull/147) · [进度页源文件](progress.html) · [L1–L6 架构、存储图及原始证据](https://github.com/Hyprial/mobe/blob/24bd429e6cd2322f1d59ae9da6c7f6f9931ce89e/docs/reference/architecture-2026-12-03/README.md)
 
-`codex-user-cell` 负责开发并维护 #147 计划。自 UC01 起，每个后续实施 PR 由 `cc-user-cell-review` 独立审核。实施依据为 #147，#143 的文件组、旧安装盘点及上游依赖用于核对遗漏。原设计读码基线为 `7325e9a1`，分片初稿核对至 `f71dfdba`；本轮对照 `dev@50a8369b` 已合入的 [#135 架构边界](https://github.com/Hyprial/mobe/pull/135) 和 [#97 Magpie 设计](https://github.com/Hyprial/mobe/pull/97)。每片开工前重新固定实际基线。
+`codex-user-cell` 负责开发并维护 #147 计划。自 UC01 起，每个后续实施 PR 由 `cc-user-cell-review` 独立审核。实施依据为 #147，#143 的文件组、旧安装盘点及上游依赖用于核对遗漏。原设计读码基线为 `7325e9a1`，分片初稿核对至 `f71dfdba`；本轮按 `dev@49964723` 核对已合入的 [#135 架构边界](https://github.com/Hyprial/mobe/pull/135)、[#97 Magpie 设计](https://github.com/Hyprial/mobe/pull/97) 和 [#142 目标模块结构](https://github.com/Hyprial/mobe/pull/142)。[计划评审](https://github.com/Hyprial/mobe/pull/147#issuecomment-7383719750) 已认可领域边界，UC01 可以开工，UC02 在 UC01 完成后继续；整份拆片计划等待复核。每片开工前重新固定实际基线。
 
 内网浏览入口与 daemon-request 看板同主机，User Cell 使用端口 18828、路径 `/user-cell/`。页面直接读取本目录的台账，刷新可见最近发布的版本；PR 与 CI 信息由负责人核实后回填。
 
@@ -13,31 +13,42 @@
 | 编号 | 交付 | 直接前置 | 文件估算 | 可观察的验收结果 |
 |---|---|---|---|---|
 | UC01 | 固定已有安装与请求样本 | 无 | 6–14 | 在隔离 home 记录永久绑定、含隐藏项的 registry、设备、目标、队列、conversationId、每目标回执及有效 grantId。保存已投递、推送结果未知、guest 无可信绑定三类脱敏样本，供 UC09 人工核对和隔离演练。 |
-| UC02 | 拆分当前收件策略、传输和回执 | UC01 | 12–24 | 封装 adapters/user_delivery 与 messaging 的交接。本机入队、跨 owner 推送、重复操作、超时及复制中断在改动前后给出相同回执。 |
-| UC03 | 增加 user kind 和受信 writer 校验 | UC01、D1、#142 步骤 5 排期 | 12–24 | codec 往返设计 §3 零成员 JSON；从可信 uid 复算 Cell ID，拒绝错 issuer、scope、writer、重复 ref 和私密字段。更新 kind 契约和术语，覆盖本机及副本读取入口。 |
+| UC02 | 拆分当前收件策略、传输和回执 | UC01 | 12–24 | 封装 adapters/user_delivery 与 messaging 的交接，同片增加相应依赖规则和领域直连传输实现的反例。本机入队、跨 owner 推送、重复操作、超时及复制中断在改动前后给出相同回执。 |
+| UC03 | 增加 user kind 和受信 writer 校验 | UC01、D1、待步骤 5 两项实现合入 dev | 12–24 | codec 往返设计 §3 零成员 JSON；从可信 uid 复算 Cell ID，拒绝错 issuer、scope、writer、重复 ref 和私密字段。更新 kind 契约和术语，覆盖本机及副本读取入口。 |
 | UC04 | 建立 owner 私有存储和待复制记录 | UC03、Storage 公共面 | 12–26 | 未加入组织的用户可使用 owner-home；同 owner 多空间读并集、写最小 space id，只读不建空间。并发初次写、写后崩溃、复制失败再恢复，均重获同一 Cell；本人空间的 writer 与 ACL 得到验证。本地已提交与远端已复制分别可查。 |
 | UC05 | 接通首登、重登、登出恢复 | UC04 | 16–32 | daemon 只取已提交的 issuer/sub 和当前代次；两种 until 都能恢复。无组织、无 Agent、未安装 Magpie 且设备未就绪时仍有零成员 Cell，改名重登保持 ID，退出后旧操作失效，换账号沿用 home 冲突语义。identity.whoami 继续仅经 IPC 查询调用会话。 |
 | UC06 | 登记设备与公开密钥，按设备合并 | UC04、UC05 | 18–36 | 两台设备并发登记后均保留；同代撤销优先，同代不同 key 暂停使用；旧代次重放无效。逐次核验签名用途；私钥留本机，设备成员资格与组织准入分别验证。 |
-| UC07 | 按稳定 uid 解析收件人并接入 durable inbox | UC02、UC05 | 14–28 | messaging 持有队列、历史与回执；改名保持同一对话。daemon 根据用户选择从可信目录解析 uid，guest 或重名项保持未解析。切换后旧 wire 地址明确拒绝。本机收件不依赖可用推送目标。 |
+| UC07 | 在 Messaging 内部按稳定 uid 解析并接入 durable inbox | UC02、UC05 | 14–28 | messaging 持有队列、历史与回执；改名保持同一对话。daemon 根据用户选择从可信目录解析 uid，guest 或重名项保持未解析。本片验证内部 uid 路径，公共收件入口在 UC11 切换并拒绝旧 wire。本机收件不依赖可用推送目标。 |
 | UC08 | 跨 host 接收设备与推送交接 | UC06、UC07、D3 | 16–32 | 显式选一台有目标的设备；旧机停收并结清或交接后启用新机。故障注入与真实双 host 分别验证推送后丢回执只查询原操作、不会二次推送；交接未明时本机仍能入队。 |
 | UC09 | 旧安装人工切换指南与隔离演练 | UC06、UC07、UC08、D2 | 6–14 | 用受支持操作演练备份、停写、重新配置目标、核对历史与未结回执、确认唯一接收设备和回退。对照 UC01 的 ID、数量和可见性；无法核实的条目留存原备份并标 BLOCKED。交付命令、核对表和演练证据，不编写迁移代码或旧版兼容路径。 |
-| UC10 | Routine 升级通知切换到 uid | UC07、UC09 | 8–20 | PAC 生成的新通知使用规范人地址。旧 escalate_to 由操作人核对、重新配置；在途未知回执沿用原操作查询。普通 Agent home 由 daemon 内部准备；首登及通知链路不调用 agent.ensure-home 或 agent.runtime-context。 |
-| UC11 | 切换人的公共入口，停止隐式创建 | UC09、UC10、D2、Daemon Request 契约对齐 | 26–46 | 同片切换 restore、规范人地址、旧用户 Agent 的配置与读取入口（含 ps.userAgent、includeUserAgent），同步 MethodSpec、OpenAPI、IPC、CLI、共享 GUI 与 Contract Mock。清洁 home 首登、重启、给自己发消息后，含隐藏项的 registry 零新增 Agent，零默认 routine/PAC 图。 |
+| UC10 | 准备 Routine 的 uid 通知目标 | UC07、UC09 | 8–20 | 测试从可信 uid 生成规范目标，缺少可信绑定时拒绝生成。生产 Routine 沿用既有目标。在 UC10 单独合入的版本以隔离 daemon 触发升级，验证正确用户收到通知并可查回执。切换前按 UC09 核对旧 escalate_to 和在途回执。 |
+| UC11 | 同版切换 Routine 发送与 uid 收件，停止隐式创建 | UC09、UC10、D2、Daemon Request 契约对齐 | 26–46 | 同版启用 UC10 的 PAC 目标和 UC07 的 Messaging 收件入口。一次真实 Routine 升级送达正确 uid，可查回执，旧 wire 被拒，同一操作重试只投一次并返回原回执。切换 restore、旧用户 Agent 的配置与读取入口（含 ps.userAgent、includeUserAgent），同步 MethodSpec、OpenAPI、IPC、CLI、共享 GUI 与 Contract Mock。清洁 home 首登、重启、给自己发消息后，含隐藏项的 registry 零新增 Agent，零默认 routine/PAC 图。 |
 | UC12 | 授权方策略、组织段与执行端 | UC06、Org 段与 writer 公共面 | 18–36 | 两 owner 三设备验证受保护段、组织加入/退出、指定接收设备及密文、@members 禁带凭据。同组合续订保留 grantId，撤销后重签获新 ID。暴露端重算准入，接收端仅按来源移除。模型网关分支只交接有效 grant、来源与撤销/到期事实。Provider 线负责两端 Magpie 的 Key 签发、登记与撤下；User Cell 不存模型 Key。 |
 | UC13 | 过期、离线撤销与旧快照重放 | UC12、D4 | 10–24 | 区分重联网、收到有效撤销、实际撤下权限三个时点；覆盖乱序、过期、断网后陈旧状态企图扩大准入、七天清理后的旧快照。按 D4 选定证据验证重放不能复活权限。 |
 | UC14 | 跨 owner 的参与者空间与 ACL | UC04、UC07、Org/Storage/Messaging 对齐 | 14–30 | messaging 按去重排序的参与者选择 chat space；同集合的不同会话有各自文档。加入第二人保持原私有空间 ACL，验证同组织第三人不可读，并发建立/恢复与退组不丢历史。 |
-| UC15 | 删除旧写入路径，实机验收及收口 | UC10、UC11、UC13、UC14 | 14–34 | 清点旧地址生成点、隐藏 agent 特例、旧写入口及调用方；AST 检查公共面和 daemon 组装；A8 检查公开 schema、错误与示例，排除凭据位置、原生路径、启动环境变量及 harness 专属错误码，CLI/GUI 只请求和呈现。复演无 Agent 首登、旧安装切换、双机收件和三设备撤销。核对术语、指南、适用 skill 和最终 merge SHA。 |
+| UC15 | 删除旧写入路径，实机验收及收口 | UC10、UC11、UC13、UC14 | 14–34 | 清点旧地址生成点、隐藏 agent 特例、旧写入口及调用方；全量复验各片已生效的 AST 规则与反例、Daemon Request 的 M8/A8 公开面及 CLI/GUI 请求和呈现边界。复演无 Agent 首登、旧安装切换、双机收件和三设备撤销。核对术语、指南、适用 skill 和最终 merge SHA。 |
+
+## UC03 合入证据
+
+可以先准备零成员 JSON、codec 测试向量、writer 拒绝样本和 Storage Port 接口约定。按 [#142 §8.2 步骤 5](https://github.com/Hyprial/mobe/blob/4996472318ea17210040022247edb9c9e76e0220/docs/design/module-structure-target-2026-12-03.md#L199-L214)，新增 user kind 的产品改动须等下表两项实现进入 dev。由 jjkysy 在 UC03 登记各自的实现 PR、dev 合并 SHA 和可复验的路径或测试，再更新状态。
+
+| 代码前置 | 实现落点与核对方法 | dev@49964723 的合入证据 |
+|---|---|---|
+| 原生凭据退役 | 按 #97 核对旧 `identity/impl/agents/home/native_imports` 的运行时读取、按 Agent 保存登录材料的入口和相关启动测试；Provider 登录由 Magpie 适配器接管。 | 待补实现 PR / 合并 SHA。该版仍发布 `agent.provider.login`，并有[原生凭据启动代码](https://github.com/Hyprial/mobe/blob/4996472318ea17210040022247edb9c9e76e0220/src/hyprial/identity/impl/agents/home/native_imports/launch.py)。 |
+| 模型连接按新方向完成或重做 | 按 #97 §1 第 15 项和 #71 的处置表对照 #84–86 的替代实现。核对绑定只引用目标模型配置、模型 Key 由 Magpie 管理，以及旧连接写入口的退役证据。绑定与 Provider 适配器的目录搬迁另按步骤 7 排期。 | 待补替代 PR / 合并 SHA。该版仍发布 `agent.secret.provider-configure`，[#84](https://github.com/Hyprial/mobe/pull/84)、[#85](https://github.com/Hyprial/mobe/pull/85)、[#86](https://github.com/Hyprial/mobe/pull/86) 保持冻结。 |
+
+以上现状见[该版公开方法](https://github.com/Hyprial/mobe/blob/4996472318ea17210040022247edb9c9e76e0220/contract/daemon-request/openapi.json)和 [#97 已合入的设计](https://github.com/Hyprial/mobe/commit/8467a31e8cfbc9b28f02d66e5b60aac92019e2cb)。上述顺序约束产品代码合入。UC05 的运行验收仍包括未安装 Magpie 的首登。
 
 ## 待裁定与跨线接口
 
 | 项 | #147 工作前提 | 谁确认、阻塞哪一步 |
 |---|---|---|
-| D1 | 首版单一受信 issuer，以受信原始 sub 派生 uid。 | 开发负责人提请 owner 与身份线确认后冻结 UC03 的 wire；多 issuer 方案须同时解决地址碰撞。 |
-| D2 | 用人工指南完成配置、队列、历史和回执核对后，退役每 host 隐藏用户 Agent。 | owner 与 messaging 线在 UC09/11 前确认取代旧约定和停收/回退条件。 |
-| D3 | 首版显式指定一台远端接收设备；交接未知暂停跨 owner 推送。 | owner 与 messaging 线在 UC08 前确认分区时的可用性取舍。 |
-| D4 | 离线端按最后验证的状态和时效限制准入。清理后重放需要可验证的撤销证明或可信快照。 | User、Org、Storage 联合确定机制、保留期和重连条件；UC13 在重放用例通过前保持未验。 |
+| D1 | 首版单一受信 issuer，以受信原始 sub 派生 uid。 | jjkysy 与身份接口负责人定案后冻结 UC03 的 wire；多 issuer 方案须同时解决地址碰撞。 |
+| D2 | 用人工指南完成配置、队列、历史和回执核对后，退役每 host 隐藏用户 Agent。 | jjkysy 与 Messaging 接口负责人在 UC09/11 前定案，记录取代旧约定和停收/回退条件。 |
+| D3 | 首版显式指定一台远端接收设备；交接未知暂停跨 owner 推送。 | jjkysy 与 Messaging 接口负责人在 UC08 前定案，记录分区时的可用性取舍。 |
+| D4 | 离线端按最后验证的状态和时效限制准入。清理后重放需要可验证的撤销证明或可信快照。 | User、Org、Storage 共同确定机制、保留期和重连条件，并在 UC13 共同验收清理后重放旧快照的结果。 |
 
-[#142](https://github.com/Hyprial/mobe/pull/142) 仍为 Draft。其 §8.2 将新增 user kind 放在步骤 5，排在原生凭据退役、模型连接方案重做之后。UC01/02 可先固定现状；启动 UC03 前由本线与结构、Provider 两线核实替代工作落点和排期。#84–86 已冻结，不按原案等待其合入。该约束针对代码落位，首登和设备登记在运行时均独立于模型网关。UC03/04 同时对齐 cells 和 Storage Port 的公共类型、空间和 writer 校验。[#144](https://github.com/Hyprial/mobe/pull/144) 对齐组织准入、授权段与空间；[#70](https://github.com/Hyprial/mobe/pull/70) 和 [#60](https://github.com/Hyprial/mobe/pull/60) 核对方法覆盖、旧入口及生成物。按实际受影响的接口协调合入顺序。[#127](https://github.com/Hyprial/mobe/pull/127) 承接普通 Agent 生命周期和 PAC routine。模型绑定归 core/runtime/agent，User Cell 不消费模型 Key 或原生凭据。Teleport 的 User Cell 验收只核对目标侧代表用户的设备及授权。
+按 [Allen 的交接](https://github.com/Hyprial/mobe/pull/147#issuecomment-7380078055)，D1–D3 由 jjkysy 与上述接口负责人定案。已合入的 #142 确定包名 `core`、user kind 薄声明、Engine 承载和 M1–M8。按 [#145 的 AST 搬迁设计](https://github.com/Hyprial/mobe/pull/145) 拆分机械搬迁和行为变更。UC03/04 同时对齐 cells 和 Storage Port 的公共类型、空间和 writer 校验。[#144](https://github.com/Hyprial/mobe/pull/144) 对齐组织准入、授权段与空间；[#70](https://github.com/Hyprial/mobe/pull/70) 和 [#60](https://github.com/Hyprial/mobe/pull/60) 核对方法覆盖、旧入口及生成物。按实际受影响的接口协调合入顺序。[#127](https://github.com/Hyprial/mobe/pull/127) 承接普通 Agent 生命周期和 PAC routine。模型绑定归 core/runtime/agent，User Cell 不消费模型 Key 或原生凭据。Teleport 的 User Cell 验收只核对目标侧代表用户的设备及授权。
 
 ## 执行记录
 
@@ -47,7 +58,7 @@
 |---|---|---|---|---|---|
 | UC01 | 待开工 | — | — | — | — |
 | UC02 | 待开工 | — | — | — | — |
-| UC03 | 待开工 | — | — | — | — |
+| UC03 | 阻塞 | — | 可准备向量；两项上游产品合入证据待补 | — | — |
 | UC04 | 待开工 | — | — | — | — |
 | UC05 | 待开工 | — | — | — | — |
 | UC06 | 待开工 | — | — | — | — |
@@ -65,8 +76,9 @@
 
 1. 每片从最新 dev 建短分支。依赖前片且需要提前审增量时，base 指向前一实现分支。前置合入后重新核对祖先或等价内容、改回 dev、复核差异及生成物。#147 独立跟随 dev，只承载蓝本和台账。此约定沿用 [GUI Orgs 的 #71](https://github.com/Hyprial/mobe/pull/71) 的文档收口经验。
 2. 每个实施 PR 在开发自测后固定 base、head、tree、实际 diff 和证据。审核负责人在独立 checkout 给出具体结论和未测范围。修正文档或代码后记录新 SHA，受影响部分重新审核；本地实测、独立审核、GitHub CI 和真实环境验收分别记账。
-3. 产品/测试结构变化前先跑两项结构门。行为变更先红后绿，焦点入口见设计 §6；修改 src/hyprial 后跑全量 pytest 与 Ruff。wire 变化同步契约并跑隔离跨实现套件；请求、GUI 变化同步生成物与共享界面的浏览器旅程。测试隔离账号、home、端口和缓存。真实 issuer、双 host、两 owner 三设备逐项贴 PASS/FAIL/BLOCKED，尚未运行记 UNKNOWN。
-4. 每个计划项均须能追到已入 dev 的实现。替代或拆片须列原 PR、替代 PR、覆盖的验收以及实际 merge SHA；关闭旧 PR 不抵扣缺失实现。收齐所有子 PR、决策及实测记录，开发负责人更新最终台账，将 #147 移出 Draft，按仓库的文档 PR 审查与合并流程最后合入 dev。
+3. 每次搬动领域代码，同一子 PR 将对应的 M1–M7 依赖规则加入边界检查器，提交会触发该规则的反例，并验证合法调用通过。首次及后续改变 Daemon Request 公开面时，同片按 M8/A8 检查 MethodSpec、生成契约、错误和示例。检查覆盖原生路径、凭据位置、启动环境变量、内部执行类型，以及以具体 Harness 或 Provider 命名的错误码；复用 [#146 的契约门](https://github.com/Hyprial/mobe/pull/146)，补齐本片新暴露面的反例。UC15 重跑各片规则和全量契约。
+4. 产品/测试结构变化前先跑两项结构门。行为变更先红后绿，焦点入口见设计 §6；修改 src/hyprial 后跑全量 pytest 与 Ruff。wire 变化同步契约并跑隔离跨实现套件；请求、GUI 变化同步生成物与共享界面的浏览器旅程。测试隔离账号、home、端口和缓存。真实 issuer、双 host、两 owner 三设备逐项贴 PASS/FAIL/BLOCKED，尚未运行记 UNKNOWN。
+5. 每个计划项均须能追到已入 dev 的实现。替代或拆片须列原 PR、替代 PR、覆盖的验收以及实际 merge SHA；关闭旧 PR 不抵扣缺失实现。收齐所有子 PR、决策及实测记录，开发负责人更新最终台账，将 #147 移出 Draft，按仓库的文档 PR 审查与合并流程最后合入 dev。
 
 结构与产品验证命令沿用仓库规定：
 
