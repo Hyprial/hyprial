@@ -4,6 +4,12 @@ Decision (2026-12-03, product rename): the gate maps a base ledger through
 the rename's rules when that ledger is the last one written under the previous
 name.  The tests at the end of this file cover that path with the repository's
 real rule table, its growth ceiling over a mapped base, and the paired anchors.
+``PRE_RENAME_REFS`` names the refs that may hold the last pre-rename ledger, in
+the order they are tried: the first parent of a pull-request merge commit on a
+shallow CI runner, the base branch on a full clone, and the merge parent of the
+rename in history.  A ref whose ledger is not the anchored blob is passed over,
+so the list stops matching by itself once the rename has reached the base
+branch.
 """
 from __future__ import annotations
 
@@ -492,11 +498,6 @@ class ImportRatchetTests(unittest.TestCase):
 
 RENAMED_LEDGER_SHA256 = "cdea74c4c5cf78d1ba659c8219bdc61a175ec3f6c2b68305ba649e51a62cd1d2"
 RENAME_MERGE_PARENT = "0ca475467e"
-#: Refs that may hold the last pre-rename ledger, in the order they are tried:
-#: the first parent of a pull-request merge commit on a shallow CI runner, the
-#: base branch on a full clone, and the merge parent of the rename in history.
-#: A ref whose ledger is not the anchored blob is passed over, so the list
-#: stops matching by itself once the rename has reached the base branch.
 PRE_RENAME_REFS = ("HEAD^1", "origin/dev", RENAME_MERGE_PARENT)
 
 

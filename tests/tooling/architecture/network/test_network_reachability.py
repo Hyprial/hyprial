@@ -1,4 +1,14 @@
-"""Negative controls for the conservative IPC-to-network reachability gate."""
+"""Negative controls for the conservative IPC-to-network reachability gate.
+
+Decision (2026-12-03, product rename): ``PRE_RENAME_FINGERPRINTS`` are the
+fingerprints of the baseline as it stood under the previous product name
+(``origin/dev`` at the rename, the merge parent ``0ca475467e``), in file order.
+A fingerprint is the sha256 of the ``root``, ``caller`` and ``boundary`` names,
+so it changes when the package does.  ``PRE_RENAME_REFS`` names the refs that
+may hold the pre-rename baseline, tried in order: the first parent of a
+pull-request merge commit on a shallow CI runner, the base branch on a full
+clone, the merge parent of the rename in history.
+"""
 
 from __future__ import annotations
 
@@ -239,10 +249,6 @@ def test_owned_attribute_named_after_its_class_survives_many_same_named_methods(
     ]
 
 
-#: The fingerprints of the baseline as it stood under the previous product
-#: name (``origin/dev`` at the rename, the merge parent ``0ca475467e``), in
-#: file order.  A fingerprint is the sha256 of the ``root``, ``caller`` and
-#: ``boundary`` names, so it changes when the package does.
 PRE_RENAME_FINGERPRINTS = (
     "af1cbdc7961d670b46bb7760453d3d8c400f8aa631d0d300276c48aa9de6e98f",
     "b9cdbd2f05f04a8cdfa1712d259ad0370c9b0154fc9fa4953c73580abc3964f0",
@@ -263,9 +269,6 @@ PRE_RENAME_FINGERPRINTS = (
     "cb408e0789015247e6657da953e3d5b98fbde7fdf9db89821ae67787ace9edfc",
 )
 BASELINE = ROOT / "scripts/ci/network-reachability-baseline.json"
-#: Refs that may hold the pre-rename baseline, tried in order: the first
-#: parent of a pull-request merge commit on a shallow CI runner, the base
-#: branch on a full clone, the merge parent of the rename in history.
 PRE_RENAME_REFS = ("HEAD^1", "origin/dev", "0ca475467e")
 
 
