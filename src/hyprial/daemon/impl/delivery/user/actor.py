@@ -17,9 +17,9 @@ from uuid import uuid4
 from hyprial.kernel import ActorSpec, AdmissionResult
 from hyprial.kernel import EffectCompleted, EffectRequest
 from hyprial.kernel import ipc_errors
-from .ledger_actor import LedgerOutcomeUnknown, UserDeliveryLedgerAuthority
-from .ports import UserDeliveryRequest, UserDeliveryResult
-from .receiver import ReceiverUserDelivery
+from hyprial.daemon.impl.delivery.user.ledger_actor import LedgerOutcomeUnknown, UserDeliveryLedgerAuthority
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
 
 
 @dataclass(frozen=True, slots=True)

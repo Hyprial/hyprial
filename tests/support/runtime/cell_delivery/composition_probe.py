@@ -57,9 +57,12 @@ def _probe(monkeypatch: Any, tmp_path: Path) -> tuple[Any, dict[str, object], No
     )
     monkeypatch.setattr(wiring, "ZenohInboxEndpoint", probe._CompositionEndpoint)
     monkeypatch.setattr(wiring, "DeliveryStatusEndpoint", probe._CloseOnly)
-    monkeypatch.setattr(wiring, "ReceiverUserDelivery", probe._CloseOnly)
-    monkeypatch.setattr(wiring, "ZenohUserDeliveryEndpoint", probe._CloseOnly)
-    monkeypatch.setattr(wiring, "ZenohUserDeliveryTransport", probe._CloseOnly)
+    from hyprial.daemon.impl.adapters.user_delivery import transport as user_wire
+    from hyprial.daemon.impl.delivery.user import actor as user_actor
+
+    monkeypatch.setattr(user_actor, "UserDeliveryActor", probe._CloseOnly)
+    monkeypatch.setattr(user_wire, "ZenohUserDeliveryEndpoint", probe._CloseOnly)
+    monkeypatch.setattr(user_wire, "ZenohUserDeliveryTransport", probe._CloseOnly)
     monkeypatch.setattr(wiring, "OrgContextMesh", probe._OrgEndpoint)
     monkeypatch.setattr(wiring, "DaemonEventBridge", RecordingRuntime)
     monkeypatch.setattr(

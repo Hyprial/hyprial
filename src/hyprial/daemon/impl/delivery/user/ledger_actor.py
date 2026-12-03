@@ -11,7 +11,7 @@ from uuid import uuid4
 from hyprial.kernel import ActorSpec, AdmissionResult
 
 if TYPE_CHECKING:
-    from .ports import UserDeliveryReceipts, UserDeliveryResult
+    from hyprial.daemon.impl.delivery.user.ports import UserDeliveryReceipts, UserDeliveryResult
 
 
 @dataclass(frozen=True, slots=True)

@@ -6,7 +6,7 @@ import threading
 from collections.abc import Callable
 
 from hyprial.kernel import ipc_errors
-from .ports import UserDeliveryReceipts, UserDeliveryRequest, UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryReceipts, UserDeliveryRequest, UserDeliveryResult
 
 
 NO_USER_AGENT_TARGET_MESSAGE = (
