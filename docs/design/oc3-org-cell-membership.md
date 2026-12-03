@@ -5,10 +5,21 @@ actor writes the roster and the Tailnet authority. Member daemons keep a
 read-only projection and can announce only their own device.
 
 Roster entries use `uidRef`, `username`, `role`, `joinedAtMs`, and device
-records. Device identifiers are unique across the roster. The owner cell is
-bounded to 64 members. OIDC joins bind `iss`, `sub`, and
-`preferred_username` atomically to the owner roster. A consumed join token
-cannot be reused.
+records. The owner actor enforces unique device identifiers and a 64-member
+limit when writing this roster.
 
-Casdoor remains available for login compatibility and historical reads. It is
-not a membership authority and does not grant cell or Tailnet access.
+For a first join, the daemon checks the local device record against the
+signed-in owner and serving node. The invitation must name that owner. A
+sub-organization also requires current ancestor membership and matching
+OrgFS space and Tailnet bindings. After those checks and workflow validation,
+the daemon consumes the local invitation token by its digest. The Tailnet
+authority separately redeems the addressed device ticket. A consumed local
+invitation is refused on replay, including after a partial bootstrap. See
+[KP-171](../reference/known-problems.md#kp-171-接受邀请在一次性-token-消费之后失败重试只得到-invite_consumed).
+
+The invitee joins the directory with `rw` access and the ACL space with `ro`
+access, then publishes its own device record. The inviter can read the
+replicated `clientPublic` and `serverPublic` values from its OrgFS directory.
+Owner-cell roster updates and user signing-key registration are separate
+operations. Casdoor remains available for login compatibility and historical
+reads. The organization and Tailnet authorities control membership.
