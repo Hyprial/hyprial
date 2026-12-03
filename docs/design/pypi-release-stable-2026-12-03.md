@@ -78,8 +78,9 @@ dev ─→ 固定候选 SHA ───┤                  └─→ pypi-publish
   安装器、`SHA256SUMS` 解析和升级逻辑须接受 stable 文件名中没有 `+g` 段。
 - **D2** PyPI publisher 的 Environment 从 `(Any)` 改为 `pypi`。GitHub 上建立同名 environment，
   设置负责人为必需审批人；`pypi-publish.yml` 的上传 job 声明 `environment: pypi`。
-  这样只有经过审批的 job 能换取上传凭证。顺序：先在 GitHub 建 environment 并合入声明它的工作流，
-  再改 PyPI 端，否则当前的占位工作流会被拒绝。
+  这样只有经过审批的 job 能换取上传凭证。PyPI 的 trusted publisher 不能编辑，只能新增绑定 `pypi`
+  的 publisher，再删除 `(Any)` 那个。2026-12-03 已完成：负责人建好 environment 并替换了 publisher，
+  工作流声明见 [Hyprial/mobe#153](https://github.com/Hyprial/mobe/pull/153)（合入前 `dev` 上的工作流无法上传）。
 - **D3** 从 PyPI 安装的用户没有安装器写下的 `install.json` 回执。`mobe daemon upgrade` 与自动升级
   遇到这类安装时只提示 `uv tool upgrade mobe`，不自行切换到 R2 轨道。
 - **O4**（仍待定）第一个正式版本号，随改名设计的 Q3（破坏性版本号）决定。
@@ -92,7 +93,7 @@ dev ─→ 固定候选 SHA ───┤                  └─→ pypi-publish
 - [ ] 安装器、`SHA256SUMS` 解析与升级逻辑接受不带 `+g` 的 stable 文件名，并有测试（D1）。
 - [ ] `pypi-publish.yml` 增加 `target: release`，实现第 4 节的下载校验与冒烟。
 - [ ] 升级逻辑识别 PyPI 安装并只提示 `uv tool upgrade mobe`，并有测试（D3）。
-- [ ] D2：GitHub 建 environment `pypi`（审批人 Allen，需仓库管理员）→ 上传 job 声明 `environment: pypi` 并合入 → 负责人把 PyPI publisher 的 Environment 改为 `pypi`。
+- [x] D2：GitHub environment `pypi`、PyPI publisher 替换（负责人，2026-12-03）；工作流声明见 #153。
 - [ ] `release-rules.md` 与 `wheel-distribution.md` 写入 PyPI 入口与一致性规则。
 - [ ] 第一个正式版本：先 dry-run，再审批上传，并按第 5 节记录。
 
@@ -101,7 +102,6 @@ dev ─→ 固定候选 SHA ───┤                  └─→ pypi-publish
 - 本文 D1–D3 已定，实现前不必再问。O4 未定：实现不依赖它，但第一次正式上传前必须定。
 - 开工前检查改名是否已合入 `dev`（[Hyprial/mobe#152](https://github.com/Hyprial/mobe/pull/152)）。
   未合入时只能做与名字无关的部分，不要用 `hyprial` 名字写新的发布代码。
-- GitHub environment 需要仓库管理员创建；session 的 `gh api` 不能读写 environments，
-  这一步交给负责人，并在 PR 里写明。
+- D2 已完成。session 的 `gh api` 不能读写 environments；需要改 environment 时交给负责人。
 - 占位包 `mobe 0.0.0` 已于 2026-12-03 上传（run `47131650153`，记录见 `release-rules.md` 的 PyPI 小节），
   `target: placeholder` 保留以备复查，不再上传。
