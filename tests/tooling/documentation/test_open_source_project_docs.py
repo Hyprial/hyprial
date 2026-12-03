@@ -15,7 +15,7 @@ def _text(path: str) -> str:
 
 
 README_SECTIONS = [
-    "## ✨ What is HyprialOS?",
+    "## ✨ What is mobe?",
     "## 🚀 Features",
     "## 🏗️ Architecture",
     "## 📦 Installation",
@@ -27,6 +27,7 @@ README_SECTIONS = [
     "## 📄 License",
 ]
 README_ZH = "docs/i18n/README.zh-CN.md"
+PUBLIC_REPO = "https://github.com/Hyprial/hyprial"
 
 
 def _section(readme: str, heading: str) -> str:
@@ -38,7 +39,10 @@ def test_readme_has_the_public_project_entrypoint_sections() -> None:
     headings = re.findall(r"^#{1,2} .+$", readme, flags=re.MULTILINE)
     assert headings == README_SECTIONS
     intro = _section(readme, README_SECTIONS[0])
-    first_paragraph = intro.strip().split("\n\n", 1)[0]
+    first_paragraph = next(
+        block for block in intro.strip().split("\n\n") if not block.startswith("<img ")
+    )
+    assert first_paragraph.startswith("mobe is ")
     assert "AI agent" in first_paragraph
     assert "decentralized" in first_paragraph
     assert "durable" in first_paragraph
@@ -64,11 +68,9 @@ def test_readme_images_exist_in_the_repository() -> None:
             assert resolved.is_file(), f"{path}: missing image {image}"
 
 
-def test_readme_declares_the_public_repository_a_read_only_mirror() -> None:
-    readme = _text("README.md")
-    head = readme.split(README_SECTIONS[0], 1)[0]
-    assert "read-only release mirror" in head
-    assert "do not accept pull requests" in head
+def test_readmes_link_to_public_github_issues() -> None:
+    for path, heading in (("README.md", "## 🤝 Contributing"), (README_ZH, "## 🤝 参与贡献")):
+        assert f"]({PUBLIC_REPO}/issues)" in _section(_text(path), heading), path
 
 
 def test_operator_details_are_preserved_in_the_linked_runbook() -> None:
@@ -89,9 +91,6 @@ def test_operator_details_are_preserved_in_the_linked_runbook() -> None:
         "登录与设备准备",
     ):
         assert re.search(rf"^#{{2,3}} {re.escape(heading)}$", runbook, re.MULTILINE)
-
-
-PUBLIC_REPO = "https://github.com/Hyprial/hyprial"
 
 
 PUBLIC_INSTALLERS = (
@@ -135,15 +134,13 @@ def test_readmes_name_no_internal_host() -> None:
         assert "git clone https://github.com/Hyprial/hyprial.git" in text, path
 
 
-def test_readme_routes_contributors_through_the_maintainer() -> None:
-    """公网读者要能看出:补丁需要先加入开发内网,而入口是联系 maintainer。"""
-    readme = _text("README.md")
-    dev_section = _section(readme, "## 🤝 Contributing")
-    assert "contact a maintainer" in dev_section
-    assert "development network" in dev_section
-    translation = _text(README_ZH)
-    assert "联系 maintainer" in translation
-    assert "内网" in translation
+def test_readmes_direct_pull_requests_to_dev() -> None:
+    dev_section = _section(_text("README.md"), "## 🤝 Contributing")
+    assert "pull requests against `dev`" in " ".join(dev_section.split())
+    assert "[CONTRIBUTING.md](CONTRIBUTING.md)" in dev_section
+    translated_section = _section(_text(README_ZH), "## 🤝 参与贡献")
+    assert "PR 以唯一集成分支 `dev` 为目标" in translated_section
+    assert "[CONTRIBUTING.md](../../CONTRIBUTING.md)" in translated_section
 
 
 def test_license_is_the_complete_apache_2_text() -> None:
