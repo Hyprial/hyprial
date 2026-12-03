@@ -52,6 +52,13 @@
 #   scheduled full-suite backstop. Each shard runs every file given to it, and
 #   collection errors do not hide the remaining tests. No job here is conditioned
 #   on changed paths, and the triggers carry no path filter.
+# - Code-only pytest scope (2026-12-03, ci/pytest-code-only-scope): the selector
+#   runs right after checkout and setup-uv so shards with SHARD_COUNT=0 (mode=skip
+#   for non-code PRs or empty shards of small selections) bypass heavy setup
+#   (Node/Pi SDK/uv sync/Rust build), and docs-only selections bypass Node/Pi SDK/
+#   Rust while still running tests/tooling/documentation/. Both the selector step
+#   and "Run the shard" stay unconditional so the pytest job never finishes
+#   skipped; non-code PRs exit 0 explicitly with PYTEST_SKIPPED.
 # - The Pi SDK is installed at the version the internal gate pinned (0.85.1):
 #   tests that need it report BLOCKED as a failure when it is absent.
 # - `gate` is the single job a branch rule requires. It fails unless every
@@ -119,37 +126,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 2
-      - name: Fetch the fixed selector replay history
-        run: |
-          set -euo pipefail
-          if test "$(git rev-parse --is-shallow-repository)" = true; then
-            git fetch --no-tags --unshallow origin
-          fi
-          git cat-file -e 22eb4003760a4af0cac43db5030c7dc8cb748921^{commit}
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: ${{ env.UV_VERSION }}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: "24"
-      - name: Install the pinned Pi SDK
-        run: |
-          set -euo pipefail
-          npm install -g --no-audit --no-fund @earendil-works/pi-coding-agent@0.85.1
-          test "$(pi --version)" = "0.85.1"
-          echo "HYPRIAL_REQUIRE_PI_SDK=1" >> "${GITHUB_ENV}"
-      - name: Install the locked environment
-        run: |
-          set -euo pipefail
-          uv sync --locked --python "${PYTHON_VERSION}" --extra test
-          uv run --locked --no-sync --with libcst==1.9.0 python -c 'import libcst'
-      - name: Build and stage the native engine
-        run: |
-          set -euo pipefail
-          rustup toolchain install "${RUST_VERSION}" --profile minimal
-          bash scripts/build/build_native_engine.sh
-          uv run --locked --no-sync python -c 'import hyprial._core.actors as a; print(a.ENGINE_ABI_VERSION)'
       - name: Select this shard's test files
+        id: select_tests
         run: |
           set -euo pipefail
           uv run --no-project --python "${PYTHON_VERSION}" python scripts/ci/pytest_impact.py \
@@ -162,9 +143,9 @@ jobs:
             if grep -Eqv '^[A-Z_]+=[A-Za-z0-9._-]+$' "${metadata}"; then return 1; fi
             while IFS='=' read -r key value || [[ -n "${key}" ]]; do
               case "${key}" in
-                PLAN_MODE) test "${seen_mode}" -eq 0 || return 1; [[ "${value}" =~ ^(full|selected)$ ]] || return 1; seen_mode=1 ;;
-                PLAN_KIND) test "${seen_kind}" -eq 0 || return 1; [[ "${value}" =~ ^(full|docs-only|selected)$ ]] || return 1; seen_kind=1 ;;
-                PLAN_TOTAL) test "${seen_total}" -eq 0 || return 1; [[ "${value}" =~ ^[1-9][0-9]*$ ]] || return 1; seen_total=1 ;;
+                PLAN_MODE) test "${seen_mode}" -eq 0 || return 1; [[ "${value}" =~ ^(full|selected|skip)$ ]] || return 1; seen_mode=1 ;;
+                PLAN_KIND) test "${seen_kind}" -eq 0 || return 1; [[ "${value}" =~ ^(full|docs-only|selected|no-python-impact)$ ]] || return 1; seen_kind=1 ;;
+                PLAN_TOTAL) test "${seen_total}" -eq 0 || return 1; [[ "${value}" =~ ^[0-9]+$ ]] || return 1; seen_total=1 ;;
                 SHARD_INDEX) test "${seen_index}" -eq 0 || return 1; [[ "${value}" =~ ^[1-9][0-9]*$ ]] || return 1; seen_index=1 ;;
                 SHARD_COUNT) test "${seen_count}" -eq 0 || return 1; [[ "${value}" =~ ^[0-9]+$ ]] || return 1; seen_count=1 ;;
                 PLAN_DIGEST) test "${seen_digest}" -eq 0 || return 1; [[ "${value}" =~ ^[0-9a-f]{64}$ ]] || return 1; seen_digest=1 ;;
@@ -182,7 +163,51 @@ jobs:
           done < "${RUNNER_TEMP}/pytest-plan.env"
           actual_count="$(wc -l < "${RUNNER_TEMP}/shard-files.txt" | tr -d ' ')"
           test "${actual_count}" -eq "${SHARD_COUNT}"
-          echo "shard ${{ matrix.shard }}: ${actual_count} test files"
+          run_shard="false"
+          needs_native="false"
+          if test "${SHARD_COUNT}" -gt 0; then
+            run_shard="true"
+            if test "${PLAN_KIND}" != docs-only; then
+              needs_native="true"
+            fi
+          fi
+          if test -n "${GITHUB_OUTPUT:-}"; then
+            echo "run_shard=${run_shard}" >> "${GITHUB_OUTPUT}"
+            echo "needs_native=${needs_native}" >> "${GITHUB_OUTPUT}"
+          fi
+          echo "shard ${{ matrix.shard }}: ${actual_count} test files (mode=${PLAN_MODE}, kind=${PLAN_KIND})"
+      - name: Fetch the fixed selector replay history
+        if: steps.select_tests.outputs.run_shard == 'true'
+        run: |
+          set -euo pipefail
+          if test "$(git rev-parse --is-shallow-repository)" = true; then
+            git fetch --no-tags --unshallow origin
+          fi
+          git cat-file -e 22eb4003760a4af0cac43db5030c7dc8cb748921^{commit}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        if: steps.select_tests.outputs.needs_native == 'true'
+        with:
+          node-version: "24"
+      - name: Install the pinned Pi SDK
+        if: steps.select_tests.outputs.needs_native == 'true'
+        run: |
+          set -euo pipefail
+          npm install -g --no-audit --no-fund @earendil-works/pi-coding-agent@0.85.1
+          test "$(pi --version)" = "0.85.1"
+          echo "HYPRIAL_REQUIRE_PI_SDK=1" >> "${GITHUB_ENV}"
+      - name: Install the locked environment
+        if: steps.select_tests.outputs.run_shard == 'true'
+        run: |
+          set -euo pipefail
+          uv sync --locked --python "${PYTHON_VERSION}" --extra test
+          uv run --locked --no-sync --with libcst==1.9.0 python -c 'import libcst'
+      - name: Build and stage the native engine
+        if: steps.select_tests.outputs.needs_native == 'true'
+        run: |
+          set -euo pipefail
+          rustup toolchain install "${RUST_VERSION}" --profile minimal
+          bash scripts/build/build_native_engine.sh
+          uv run --locked --no-sync python -c 'import hyprial._core.actors as a; print(a.ENGINE_ABI_VERSION)'
       - name: Run the shard
         env:
           HYPRIAL_CI_PROFILE: "1"
@@ -194,9 +219,9 @@ jobs:
             if grep -Eqv '^[A-Z_]+=[A-Za-z0-9._-]+$' "${metadata}"; then return 1; fi
             while IFS='=' read -r key value || [[ -n "${key}" ]]; do
               case "${key}" in
-                PLAN_MODE) test "${seen_mode}" -eq 0 || return 1; [[ "${value}" =~ ^(full|selected)$ ]] || return 1; seen_mode=1 ;;
-                PLAN_KIND) test "${seen_kind}" -eq 0 || return 1; [[ "${value}" =~ ^(full|docs-only|selected)$ ]] || return 1; seen_kind=1 ;;
-                PLAN_TOTAL) test "${seen_total}" -eq 0 || return 1; [[ "${value}" =~ ^[1-9][0-9]*$ ]] || return 1; seen_total=1 ;;
+                PLAN_MODE) test "${seen_mode}" -eq 0 || return 1; [[ "${value}" =~ ^(full|selected|skip)$ ]] || return 1; seen_mode=1 ;;
+                PLAN_KIND) test "${seen_kind}" -eq 0 || return 1; [[ "${value}" =~ ^(full|docs-only|selected|no-python-impact)$ ]] || return 1; seen_kind=1 ;;
+                PLAN_TOTAL) test "${seen_total}" -eq 0 || return 1; [[ "${value}" =~ ^[0-9]+$ ]] || return 1; seen_total=1 ;;
                 SHARD_INDEX) test "${seen_index}" -eq 0 || return 1; [[ "${value}" =~ ^[1-9][0-9]*$ ]] || return 1; seen_index=1 ;;
                 SHARD_COUNT) test "${seen_count}" -eq 0 || return 1; [[ "${value}" =~ ^[0-9]+$ ]] || return 1; seen_count=1 ;;
                 PLAN_DIGEST) test "${seen_digest}" -eq 0 || return 1; [[ "${value}" =~ ^[0-9a-f]{64}$ ]] || return 1; seen_digest=1 ;;
@@ -214,6 +239,15 @@ jobs:
           done < "${RUNNER_TEMP}/pytest-plan.env"
           if test "${GITHUB_EVENT_NAME}" != pull_request; then
             test "${PLAN_MODE}" = full
+          fi
+          if test "${PLAN_MODE}" = skip; then
+            test "${GITHUB_EVENT_NAME}" = pull_request
+            test "${PLAN_KIND}" = no-python-impact
+            test "${PLAN_TOTAL}" -eq 0
+            test "${SHARD_COUNT}" -eq 0
+            test ! -s "${RUNNER_TEMP}/shard-files.txt"
+            echo "PYTEST_SKIPPED plan=skip kind=${PLAN_KIND} total=0 shard=${SHARD_INDEX}/4"
+            exit 0
           fi
           expected_total="$(git ls-files -z -- 'tests/**/test_*.py' 'tests/test_*.py' 'tests/**/*_test.py' 'tests/*_test.py' | tr -dc '\0' | wc -c | tr -d '[:space:]')"
           test "${PLAN_TOTAL}" -ge 1

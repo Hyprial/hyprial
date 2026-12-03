@@ -124,3 +124,30 @@ def test_cli_path_arguments_use_the_repository_runtime_corpus(capsys):
     output = capsys.readouterr().out
     assert "docs_only=false" in output
     assert "runtime reference" in output
+
+
+def test_basename_collision_does_not_mark_nested_doc_as_runtime_referenced(tmp_path):
+    root = _runtime_root(tmp_path)
+    (root / "tests" / "test_readme.py").write_text(
+        "ROOT_README = 'README.md'\n", encoding="utf-8"
+    )
+    (root / "docs").mkdir()
+    (root / "docs" / "README.md").write_text("# Docs index\n", encoding="utf-8")
+    result = _classifier().classify_paths(["docs/README.md"], root=root)
+    assert result.docs_only, result.reason
+
+
+def test_python_docstrings_in_tests_do_not_mark_docs_as_runtime_referenced(tmp_path):
+    root = _runtime_root(tmp_path)
+    (root / "tests" / "test_doc_citation.py").write_text(
+        '"""See docs/design/cited-in-docstring.md for context."""\n'
+        'def test_one():\n'
+        '    """Also cites docs/design/cited-in-fn-doc.md."""\n'
+        '    value = "docs/design/actual-literal.md"\n'
+        '    assert value\n',
+        encoding="utf-8",
+    )
+    classifier = _classifier()
+    assert classifier.classify_paths(["docs/design/cited-in-docstring.md"], root=root).docs_only
+    assert classifier.classify_paths(["docs/design/cited-in-fn-doc.md"], root=root).docs_only
+    assert not classifier.classify_paths(["docs/design/actual-literal.md"], root=root).docs_only
