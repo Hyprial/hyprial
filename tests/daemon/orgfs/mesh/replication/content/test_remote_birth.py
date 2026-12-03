@@ -120,10 +120,23 @@ def test_content_ahead_of_its_tree_row_waits_for_the_pull(state_peers: StatePeer
     peer = state_peers.add("node-peer", "user:peer")
     space_id = shared_space(state_peers, owner, peer)
     seen = _Seen(peer, space_id)
-    _isolate_queries(state_peers, owner, peer, space_id)
+    state_peers.network.partition(owner.node_id)
+    owner_sync = owner.sync(space_id)
+    peer_sync = peer.sync(space_id)
+
+    def assert_isolated_and_drained() -> None:
+        assert not state_peers.network.reachable(peer.node_id, owner.node_id), "BLOCKED: query route open"
+        assert state_peers.network.drop_updates, "BLOCKED: update route open"
+        assert owner_sync.idle() and peer_sync.idle(), "BLOCKED: pre-partition sync still in flight"
+
+    eventually(assert_isolated_and_drained)
     created = owner.fs.write_text(space_id, "second.md", "world")
     assert created.doc_id is not None
 
+    local_rows = peer.fs.listdir(space_id, "", recursive=True)
+    assert all(row.doc_id != created.doc_id and row.path != "second.md" for row in local_rows), (
+        "BLOCKED: receiver already has the second.md tree row", local_rows
+    )
     assert _deliver(owner, peer, space_id, created.doc_id) == Pending("unknown-doc")
     assert isinstance(_deliver(owner, peer, space_id, "tree"), Accepted)
     holds(lambda: _assert_rows(seen, "second.md", []), duration=0.2)

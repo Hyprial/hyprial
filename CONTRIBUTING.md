@@ -64,8 +64,6 @@ CI planner 实际读取它；流程说明见 [dev-first PR 规则](docs/guides/d
 发布写入保持冻结，详见 [发布规则](docs/guides/release-rules.md) 和
 [dev 来源分支规则](docs/guides/dev-source-branch-rule.md)。
 
-公网 GitHub 仓库 `Hyprial/hyprial` 是只读发布镜像，不接受 PR；补丁请在内部 Forgejo 提交。
-
 ## 提交与 Pull Request
 
 1. 从目标分支的新 head 建立短分支，保持每个提交可读、可测试。
