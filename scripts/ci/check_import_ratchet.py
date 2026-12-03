@@ -43,7 +43,7 @@ EXCEPTIONS_RELATIVE_PATH = "scripts/ci/import-ratchet-exceptions.json"
 EXCEPTIONS_VERSION = 1
 # Reviewed digest of the exact bootstrap/offline/protocol/CLI input-output exception manifest.
 # Updating the manifest without updating this anchor fails closed.
-REVIEWED_EXCEPTION_DIGEST = "ab5af63c88a8b6f2040ff7881a0de3e880ee19d1a75f6f613da6f77dd0a7a010"
+REVIEWED_EXCEPTION_DIGEST = "c606932aa5d70058c5d8bcf96b1a613cfe4a38f654e10e4e38eaf6f8ceafd79b"
 EXCEPTION_CATEGORIES = frozenset({"bootstrap", "offline-maintenance", "protocol", "cli-input-output"})
 EXCEPTION_FIELDS = frozenset({"path", "module", "symbol", "count", "category", "condition"})
 ENTRY_FIELDS = frozenset({"path", "module", "symbol", "count"})
