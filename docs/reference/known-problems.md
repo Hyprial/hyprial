@@ -892,6 +892,7 @@
   - 本 PR 的改动：该 helper 改为每个文件只解析一次、只保留 imports、legacy 原因和函数名，语法树随即丢弃；需要任意节点的两个全仓扫描在检查内按需解析、不缓存。检查的文件范围、断言与失败信息（名称、路径、行号）不变，全仓 helper 输出在改动前后逐字相同。实测：同一进程跑完该 helper 的全部公共函数，峰值 RSS 由约 588 MB 降到约 39 MB；`pytest -n 2` 跑 `tests/daemon/teleport/legacy_removal` 时进程树中最大的单个进程峰值由 885 MB 降到 335 MB。另外 CI 日志现在留下内存证据：`ci-step.sh` 在每个步骤开始与结束各打一行 `CI_MEMORY`（cgroup 的 `memory.max`、`memory.current`、`memory.peak`、`oom_kill` 计数，结束行带 `oom_kill_delta`；缺失或格式不对的值写 `-`，不影响步骤），`CI_WORKER_EXIT` 增加 `oom_kill` 与 `oom_kill_since_start` 两个字段（读不到为 `null`）。
   - 仍是 UNKNOWN：内核是否确实是 OOM killer 杀了该 worker（要等下一次 worker 被杀的运行里看 `oom_kill` 计数）；本改动后 shard 4 是否转绿（尚未观察到任何运行）；信号 11、daemon 未就绪与 relay 错误帧三类现象不在此更新范围内，仍按上文处理。
   - 本 PR 未采取、仍可选的做法：把 pytest 的 `tmp_path_retention_policy` 设为 `"failed"`，或把 basetemp 移出 RAM 盘，以限制 RAM 盘增长；像 teleport 那样把启动真实进程的集成目录隔离出共享 shard（见 `e1d3c408d4`）。是否采用待上述证据出现后再定。
+- 状态更新（2026-12-03）：[CI run 47033657438](https://github.com/Hyprial/hyprial/actions/runs/47033657438) 中 `test_worker_relay.py` 的 sender-auth 重试用例报 `KeyError: 'result'`，同期 `app._serve_connection` 写应答时出现 `BrokenPipeError`。本地受控延迟复现了 relay 先于 daemon 应答关闭连接的症状。预期成功的请求现在断言并打印完整应答帧，普通用例的 relay fixture 预算从 0.5 秒调到 5 秒，超时专项用例保留原短预算。
 
 ## KP-074 定时 macOS E2E 两条 lane 失败
 
