@@ -1,0 +1,770 @@
+{
+  "directory_moves": [
+    {
+      "from": "src/hyprial",
+      "to": "src/mobe"
+    },
+    {
+      "from": "crates/hyprial-core",
+      "to": "crates/mobe-core"
+    },
+    {
+      "from": "crates/hyprial-py",
+      "to": "crates/mobe-py"
+    },
+    {
+      "from": "sidecar/hyprial-tailcat",
+      "to": "sidecar/mobe-tailcat"
+    },
+    {
+      "from": "sidecar/mobe-tailcat/cmd/hyprial-tailcat",
+      "to": "sidecar/mobe-tailcat/cmd/mobe-tailcat"
+    },
+    {
+      "from": "sidecar/mobe-tailcat/cmd/hyprial-tailcat-labrelay",
+      "to": "sidecar/mobe-tailcat/cmd/mobe-tailcat-labrelay"
+    },
+    {
+      "from": ".agents/skills/hyprial-e2e",
+      "to": ".agents/skills/mobe-e2e"
+    },
+    {
+      "from": ".agents/skills/hyprial-workflow",
+      "to": ".agents/skills/mobe-workflow"
+    },
+    {
+      "from": "edge/hyprial-dl",
+      "to": "edge/mobe-dl"
+    }
+  ],
+  "excluded_paths": {
+    "changelog": "only the preamble and [Unreleased] are rewritten",
+    "files": [
+      "docs/assets/brand/hyprial-lockup-en-dark.png",
+      "docs/assets/brand/hyprial-lockup-en-light.png",
+      "docs/design/product-rename-mobe-2026-12-03.md",
+      "scripts/rename/README.md"
+    ],
+    "lock_files": [
+      "Cargo.lock",
+      "go.sum",
+      "package-lock.json",
+      "uv.lock"
+    ],
+    "roots": [
+      "gui/evidence/",
+      "scripts/archived/",
+      "scripts/refactor/module-map.original.json",
+      "scripts/refactor/preview/"
+    ],
+    "tool": "scripts/rename/",
+    "tool_tests": [
+      "tests/tooling/architecture/rename/test_rename_manifest.py",
+      "tests/tooling/architecture/rename/test_rename_pipeline.py",
+      "tests/tooling/architecture/rename/test_rename_rules.py"
+    ]
+  },
+  "expected_counts": {
+    "env_upper": 5526,
+    "go_module_path": 73,
+    "harness_bridge": 397,
+    "identifier_camel": 120,
+    "identifier_lower": 48625,
+    "native_bundle_id": 0,
+    "oidc_issuer": 18,
+    "product_name": 423,
+    "product_name_caps": 219
+  },
+  "identifier_check": {
+    "code_suffixes": [
+      ".c",
+      ".cfg",
+      ".conf",
+      ".cpp",
+      ".css",
+      ".go",
+      ".h",
+      ".hpp",
+      ".html",
+      ".ini",
+      ".js",
+      ".json",
+      ".jsonc",
+      ".jsx",
+      ".m",
+      ".mm",
+      ".plist",
+      ".py",
+      ".rs",
+      ".sh",
+      ".swift",
+      ".toml",
+      ".ts",
+      ".tsx",
+      ".yaml",
+      ".yml"
+    ],
+    "never_reported": [
+      "MOBE",
+      "Mobe",
+      "mobe"
+    ],
+    "report": "two old names on one new name, or an old name on a name a code file already holds",
+    "shapes": [
+      "(?<![A-Za-z0-9_-])[A-Z0-9]+(?:[_-][A-Z0-9]+)+(?![A-Za-z0-9_-])",
+      "(?<![A-Za-z0-9_])[A-Za-z0-9_]+(?![A-Za-z0-9_])"
+    ]
+  },
+  "judgements": [
+    {
+      "authority": "owner 2026-12-03: 我全部判定 (I judge every one of them)",
+      "id": "standalone_capitalised_product_name",
+      "kept": {
+        "company_brand": {
+          "files": 1,
+          "spans": 1,
+          "spellings": {
+            "不是 Hyprial（公司品牌）": 1
+          }
+        },
+        "company_byline": {
+          "files": 3,
+          "spans": 3,
+          "spellings": {
+            "by [Hyprial]": 3
+          }
+        },
+        "company_mention": {
+          "files": 2,
+          "spans": 2,
+          "spellings": {
+            "GitHub 上 Hyprial": 1,
+            "公司 Hyprial": 1
+          }
+        },
+        "company_model_service": {
+          "files": 3,
+          "spans": 3,
+          "spellings": {
+            "DeepSeek、Hyprial 等非 OpenAI 模型厂商": 1,
+            "Hyprial": 1,
+            "label: 'Hyprial'": 1
+          }
+        },
+        "glossary_company_entry": {
+          "files": 1,
+          "spans": 1,
+          "spellings": {
+            "| Hyprial | 公司品牌（拟像未来），mobe 的出品方与法律主体 | 不是产品名；Hyprial 的 HYP 标志不用于 mobe；命令、包名与仓库名中的 `hyprial` 是技术标识，不是品牌称呼 | README.md |": 1
+          }
+        }
+      },
+      "kept_by": [
+        "company_byline",
+        "company_mention",
+        "company_brand",
+        "company_model_service",
+        "glossary_company_entry"
+      ],
+      "kind": "human_judgement",
+      "question": "Does a standalone `Hyprial` name the product or the company?",
+      "result": "it names the product: renamed to mobe"
+    },
+    {
+      "authority": "owner 2026-12-03: 全部改为 mobe (rename every one of them)",
+      "id": "strings_a_remote_service_validates",
+      "kept": {},
+      "kept_by": [],
+      "kind": "human_judgement",
+      "question": "Rename the strings a remote service validates or signs?",
+      "result": "renamed to mobe; the remote side has to follow"
+    },
+    {
+      "authority": "t1rd for the owner, 2026-12-03: server-registered identifiers are handled like the strings a remote service validates, apart from the issuer host",
+      "id": "identity_server_registrations",
+      "kept": {},
+      "kept_by": [],
+      "kind": "human_judgement",
+      "question": "app-hyprial in the signup path, the OIDC client_id, redirect URIs",
+      "result": "renamed to mobe"
+    },
+    {
+      "authority": "owner 2026-12-03: 按建议 (follow the suggestion)",
+      "id": "categories_outside_the_table",
+      "kept": {
+        "historical_label": {
+          "files": 9,
+          "spans": 40,
+          "spellings": {
+            "com.hyprial.daemon": 27,
+            "com.hyprial.daemon-watchdog.plist": 2,
+            "com.hyprial.daemon.plist": 3,
+            "com.hyprial.infra-ops-daemon-reinstall.plist": 2,
+            "com.hyprial.infra-ops-daemon-supervise.plist": 2,
+            "com.hyprial.infra-ops-daemon-upgrade.plist": 2,
+            "com.hyprial.test.plist": 2
+          }
+        },
+        "local_path": {
+          "files": 3,
+          "spans": 4,
+          "spellings": {
+            "HyprialOS-hq-harness-bridge": 2,
+            "HyprialOS-libp2p": 2
+          }
+        }
+      },
+      "kept_by": [
+        "historical_label",
+        "local_path"
+      ],
+      "kind": "human_judgement",
+      "question": "Native bundle id, historical launchd labels, local paths, display names",
+      "result": "display names and artifacts become mobe; the native bundle id keeps its com.hyprial company segment and takes mobe as its product segment"
+    },
+    {
+      "authority": "t1rd for the owner, 2026-12-03",
+      "id": "download_worker_and_bucket",
+      "kept": {
+        "deployed_infrastructure": {
+          "files": 1,
+          "spans": 2,
+          "spellings": {
+            "bucket_name = \"hyprial-releases\"": 1,
+            "name = \"hyprial-dl\"": 1
+          }
+        }
+      },
+      "kept_by": [
+        "deployed_infrastructure"
+      ],
+      "kind": "human_judgement",
+      "question": "edge worker hyprial-dl and its R2 bucket hyprial-releases",
+      "result": "only the directory moves, to edge/mobe-dl"
+    },
+    {
+      "authority": "t1rd for the owner, 2026-12-03",
+      "id": "oidc_issuer_host",
+      "kept": {
+        "namespace_prefix": {
+          "files": 8,
+          "spans": 12,
+          "spellings": {
+            "auth.hyprial.com": 12
+          }
+        }
+      },
+      "kept_by": [
+        "namespace_prefix"
+      ],
+      "kind": "human_judgement",
+      "question": "auth.hyprial.com as issuer and as the owner of two signed namespaces",
+      "result": "the issuer and its endpoints move to auth.hyprial.ai, in the listed files only"
+    },
+    {
+      "authority": "design record R9",
+      "id": "go_module_path",
+      "kept": {},
+      "kept_by": [],
+      "kind": "human_judgement",
+      "question": "The Go module path lives under the archived Forgejo host",
+      "result": "github.com/Hyprial/mobe/sidecar/mobe-tailcat, inside the sidecar package"
+    },
+    {
+      "authority": "tool decision 2026-12-03, reported in the pull request",
+      "id": "bare_product_name",
+      "kept": {},
+      "kept_by": [],
+      "kind": "human_judgement",
+      "question": "Does the bare name mobe collide with the placeholder package?",
+      "result": "not reported as a collision"
+    },
+    {
+      "authority": "design record R3",
+      "id": "company_identifiers",
+      "kept": {
+        "company_domain": {
+          "files": 113,
+          "spans": 334,
+          "spellings": {
+            "agents.hyprial.com": 17,
+            "api.hyprial.ai": 20,
+            "auth.hyprial.com": 55,
+            "code.hyprial.com": 20,
+            "derpmap.hyprial.ai": 11,
+            "dl.hyprial.com": 59,
+            "git.internal.hyprial.com": 8,
+            "head.hyprial.ai": 3,
+            "hyprial.ai": 98,
+            "hyprial.com": 13,
+            "model.hyprial.ai": 12,
+            "users.noreply.code.hyprial.com": 6,
+            "www.hyprial.com": 12
+          }
+        },
+        "company_legal": {
+          "files": 6,
+          "spans": 6,
+          "spellings": {
+            "Hyprial Tech": 5,
+            "Hyprial（拟像未来）": 1
+          }
+        },
+        "company_org_mention": {
+          "files": 1,
+          "spans": 3,
+          "spellings": {
+            "HyprialOS HQ Adjutant": 3
+          }
+        },
+        "forgejo_hosts": {
+          "files": 83,
+          "spans": 227,
+          "spellings": {
+            "code.hyprial.com/": 9,
+            "code.hyprial.com/HyprialOS/": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge": 4,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/1372": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/1381": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/1382": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/1383": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/1402": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/1897": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/1897#issuecomment-27506": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/1897#issuecomment-27578": 3,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/2004": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/2147": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/2351": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/2401": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/2539": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/487#issuecomment-11936": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/pulls/494#issuecomment-12030": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/sidecar/hyprial-tailcat": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/sidecar/hyprial-tailcat/internal/buildinfo": 2,
+            "code.hyprial.com/HyprialOS/harness-bridge/sidecar/hyprial-tailcat/internal/engine": 11,
+            "code.hyprial.com/HyprialOS/harness-bridge/sidecar/hyprial-tailcat/internal/exposuregate": 5,
+            "code.hyprial.com/HyprialOS/harness-bridge/sidecar/hyprial-tailcat/internal/keys": 12,
+            "code.hyprial.com/HyprialOS/harness-bridge/sidecar/hyprial-tailcat/internal/labrelay": 11,
+            "code.hyprial.com/HyprialOS/harness-bridge/sidecar/hyprial-tailcat/internal/membership": 11,
+            "code.hyprial.com/HyprialOS/harness-bridge/sidecar/hyprial-tailcat/internal/outbound": 6,
+            "code.hyprial.com/HyprialOS/harness-bridge/sidecar/hyprial-tailcat/internal/privatefs": 5,
+            "code.hyprial.com/HyprialOS/harness-bridge/sidecar/hyprial-tailcat/internal/proto": 7,
+            "code.hyprial.com/HyprialOS/harness-bridge/sidecar/hyprial-tailcat/internal/serve": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/sidecar/hyprial-tailcat/internal/servicehost": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/3252c112c2ddc29374ce04c3fda1463334d36f65": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/44c3b55ea7bdbd5e47e3230b76c3f9a9a2c9b4c8": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/485dab4dbaee3c1af8bf8f9adcfc375a46ca7343/docs/design/daemon-request/cli-surface.md": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/630c54fd019ddacc73b9d8f762eac5b6b14a4121/docs/notes/inbox-perf-0551-20261024/post055-performance.md": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/69941b81bec3a9e496580e6d6dd188370278db1b/docs/evidence/transfer-plan-revision-20261027/README.md": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/6f6ad4c6afe190eef0a58ab1b1a6c47d34573e12/contract/identity/transport-credential.md": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/b50d930d5da37f378ea54cd24225c6baf8120792/docs/evidence/transfer-plan-r2-20261027/README.md": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/.forgejo/workflows/sidecar.yml": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/sidecar/hyprial-tsnet/internal/forward/forward.go#L376": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/sidecar/hyprial-tsnet/internal/node/backend.go#L72": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/cli.py#L1549": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/daemon/application.py#L14054": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/daemon/discovery.py": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/daemon/discovery.py#L96": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/daemon/identity.py#L74": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/desktop_network.py#L15": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/dispatch/remote_workflow.py#L1": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/forwarding_config.py#L272": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/inbox/zenoh_link.py#L27": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/network_profile.py#L130": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/orgfs/mesh.py#L880": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/orgfs/web.py#L1": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/orgfs/webserver.py#L818": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/tailnet_identity.py#L72": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/transfer/orchestrator.py#L284": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/transfer/ssh.py#L88": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/transport/zenoh.py#L512": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/tsnet_join.py": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/tsnet_sidecar.py": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/uri.py": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/c9242a9a4321dd748387ba1115d10f2b54890160/docs/design/design-agent-move-2026-10-27.md": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/c9242a9a4321dd748387ba1115d10f2b54890160/docs/notes/handoff-agent-move-devusr-2026-10-27.md": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/d85c6252d558e2f4ea81b1ea2ef537f04c09502f/docs/evidence/transfer-structure-audit-20261027/files-and-disposition.md": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/commit/f7cd7b5f5a58ccfddf83e77dd15bbde09acc1895/docs/design/daemon-request/handoff-2026-10-27.md": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/tag": 1,
+            "code.hyprial.com/HyprialOS/harness-bridge/src/tag/v0.4.6/CHANGELOG.md": 1,
+            "code.hyprial.com/HyprialOS/homepage.git": 1,
+            "code.hyprial.com/HyprialOS/hyprial/": 1,
+            "code.hyprial.com/HyprialOS/hyprial/actions/runs/41367": 1,
+            "code.hyprial.com/HyprialOS/hyprial/actions/runs/41557": 1,
+            "code.hyprial.com/HyprialOS/hyprial/actions/runs/41786": 1,
+            "code.hyprial.com/HyprialOS/hyprial/actions/runs/41797": 1,
+            "code.hyprial.com/HyprialOS/hyprial/actions/runs/41919": 1,
+            "code.hyprial.com/HyprialOS/hyprial/actions/runs/41940": 1,
+            "code.hyprial.com/HyprialOS/hyprial/actions/runs/41957": 1,
+            "code.hyprial.com/HyprialOS/hyprial/actions/runs/41979": 1,
+            "code.hyprial.com/HyprialOS/hyprial/actions/runs/41991": 1,
+            "code.hyprial.com/HyprialOS/hyprial/actions/runs/42009": 1,
+            "code.hyprial.com/HyprialOS/hyprial/actions/runs/42040": 1,
+            "code.hyprial.com/HyprialOS/hyprial/actions/runs/42047": 1,
+            "code.hyprial.com/HyprialOS/hyprial/issues/1746": 1,
+            "code.hyprial.com/HyprialOS/hyprial/issues/1759": 1,
+            "code.hyprial.com/HyprialOS/hyprial/issues/1778": 1,
+            "code.hyprial.com/HyprialOS/hyprial/issues/2425": 1,
+            "code.hyprial.com/HyprialOS/hyprial/issues/9": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2147": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2195": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2578": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2580": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2587": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2588": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2727": 3,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2742": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2755": 2,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2756": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2758": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2760": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2762": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2763": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2764": 2,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2784": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2785": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2786": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2787": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2788": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2789": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2790": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2791": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2792": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2793": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2794": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2795": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2796": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2797": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2798": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2799": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2807": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2808": 1,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/2883": 3,
+            "code.hyprial.com/HyprialOS/hyprial/pulls/3134": 2,
+            "code.hyprial.com/HyprialOS/hyprial/src/commit/51f7efd1898251e5ac04ca331a9514c8cca2e51d/docs/notes/gui-agent-config-2026-11-13/verification-001/README.md": 1,
+            "code.hyprial.com/HyprialOS/hyprial/src/commit/51f7efd1898251e5ac04ca331a9514c8cca2e51d/docs/notes/gui-agent-detail-polish-2026-11-13/RESULT.json": 1,
+            "code.hyprial.com/HyprialOS/hyprial/src/commit/51f7efd1898251e5ac04ca331a9514c8cca2e51d/docs/notes/gui-demo-4181-recovery-2026-11-13/README.md": 1,
+            "code.hyprial.com/HyprialOS/hyprial/src/commit/51f7efd1898251e5ac04ca331a9514c8cca2e51d/docs/notes/gui-demo-4181-recovery-2026-11-13/ready-observation.json": 1,
+            "code.hyprial.com/HyprialOS/hyprial/src/commit/51f7efd1898251e5ac04ca331a9514c8cca2e51d/docs/notes/gui-harness-credential-matrix-2026-11-13/README.md": 2,
+            "code.hyprial.com/HyprialOS/hyprial/src/commit/98a0308901be62561332e73a0f1729e936309c13/docs/design/gui-deep-module-structure-2026-11-08.md": 1,
+            "code.hyprial.com/HyprialOS/socialware-registry/raw/branch/main/catalog-v2.json": 1,
+            "code.hyprial.com/api/packages/HyprialOS/pypi": 3,
+            "code.hyprial.com/api/packages/HyprialOS/pypi/simple/": 1,
+            "code.hyprial.com/api/v1": 4,
+            "code.hyprial.com/devusr/llmrouter/src/commit/b48a86c4f764946402368fbbb32ba2f0a0d5b3f6": 1,
+            "code.hyprial.com/devusr/llmrouter/src/commit/b48a86c4f764946402368fbbb32ba2f0a0d5b3f6/docs/plan/m2-09-performance-readout.md": 1,
+            "code.hyprial.com/devusr/llmrouter/src/commit/b48a86c4f764946402368fbbb32ba2f0a0d5b3f6/src/llmrouter/client.py": 1,
+            "code.hyprial.com/devusr/llmrouter/src/commit/b48a86c4f764946402368fbbb32ba2f0a0d5b3f6/src/llmrouter/config.py": 1,
+            "git.internal.hyprial.com/": 1,
+            "git.internal.hyprial.com/HyprialOS/harness-bridge.git": 4
+          }
+        },
+        "forgejo_owner_literal": {
+          "files": 1,
+          "spans": 1,
+          "spellings": {
+            "FORGEJO_OWNER=\"HyprialOS\"": 1
+          }
+        },
+        "github_org": {
+          "files": 43,
+          "spans": 114,
+          "spellings": {
+            "Hyprial/": 114
+          }
+        },
+        "github_team": {
+          "files": 1,
+          "spans": 11,
+          "spellings": {
+            "@Hyprial/dev": 6,
+            "@Hyprial/operator": 1,
+            "@Hyprial/prod": 4
+          }
+        },
+        "reverse_dns": {
+          "files": 50,
+          "spans": 142,
+          "spellings": {
+            "com.hyprial.": 142
+          }
+        }
+      },
+      "kept_by": [
+        "company_domain",
+        "company_legal",
+        "company_org_mention",
+        "forgejo_hosts",
+        "forgejo_owner_literal",
+        "github_org",
+        "github_team",
+        "reverse_dns"
+      ],
+      "kind": "rule_decision",
+      "question": "Company domains, the reverse DNS company segment, GitHub and Forgejo owners",
+      "result": "never renamed"
+    },
+    {
+      "authority": "design record R6 and R9",
+      "id": "forgejo_history_and_external_repositories",
+      "kept": {
+        "external_repo": {
+          "files": 10,
+          "spans": 69,
+          "spellings": {
+            "harness-bridge-py": 14,
+            "harness-bridge-py.git": 4,
+            "harness-bridge-ts": 51
+          }
+        },
+        "forgejo_history": {
+          "files": 58,
+          "spans": 93,
+          "spellings": {
+            "HyprialOS/.smoke": 1,
+            "HyprialOS/.worktrees": 5,
+            "HyprialOS/actions": 1,
+            "HyprialOS/agents": 1,
+            "HyprialOS/gui-fix-records": 1,
+            "HyprialOS/harness-bridge": 35,
+            "HyprialOS/harness-bridge-py": 1,
+            "HyprialOS/harness-bridge-py.git": 6,
+            "HyprialOS/harness-bridge.git": 18,
+            "HyprialOS/homepage": 10,
+            "HyprialOS/hq": 1,
+            "HyprialOS/hyprial": 4,
+            "HyprialOS/hyprial.git": 1,
+            "HyprialOS/orgfs-min": 2,
+            "HyprialOS/pypi": 2,
+            "HyprialOS/worktrees": 3,
+            "HyprialOS/wt": 1
+          }
+        }
+      },
+      "kept_by": [
+        "forgejo_history",
+        "external_repo"
+      ],
+      "kind": "rule_decision",
+      "question": "References to the archived Forgejo repositories and to the external ones",
+      "result": "kept as history"
+    },
+    {
+      "authority": "tool decision 2026-12-03, reported in the pull request",
+      "id": "retired_packages",
+      "kept": {
+        "retired_package": {
+          "files": 3,
+          "spans": 4,
+          "spellings": {
+            "@hyprial/harness-bridge": 4
+          }
+        }
+      },
+      "kept_by": [
+        "retired_package"
+      ],
+      "kind": "rule_decision",
+      "question": "The npm package of the retired TypeScript CLI, named in the uninstall step",
+      "result": "kept under its published name: npm uninstall only knows that one"
+    }
+  ],
+  "measured_on": {
+    "date": "2026-12-03",
+    "head": "19000bdb534b50c37596ac519c34edb967930a76"
+  },
+  "pre_rules": [
+    {
+      "name": "go_module_path",
+      "pattern": "(?m)^(module )(code\\.hyprial\\.com/HyprialOS/harness\\-bridge/sidecar/hyprial\\-tailcat)(?=\\s*(?:\\n|$))",
+      "replacement": "github.com/Hyprial/mobe/sidecar/mobe-tailcat",
+      "scope": "sidecar/**"
+    },
+    {
+      "name": "oidc_issuer",
+      "pattern": "auth\\.hyprial\\.com",
+      "replacement": "auth.hyprial.ai",
+      "scope": [
+        "edge/model-gateway/test/core.test.ts",
+        "edge/model-gateway/test/handler.test.ts",
+        "edge/model-gateway/wrangler.toml",
+        "gui/tests/auth-client.test.ts",
+        "gui/tests/native-host.test.tsx",
+        "src/mobe/daemon/impl/configuration/network_profile.py",
+        "tests/daemon/network/test_network_profile.py",
+        "tests/integration/identity/contracts/test_person_registry_without_binding.py",
+        "tests/shell/login/device/support.py",
+        "tests/shell/profiles/test_profile_cli.py"
+      ],
+      "skipped_lines": "/transport/(?:binding|tailnet-association)/"
+    }
+  ],
+  "protected_patterns": [
+    {
+      "category": "company_domain",
+      "pattern": "([a-z0-9-]+\\.)*hyprial\\.(com|ai)"
+    },
+    {
+      "category": "forgejo_hosts",
+      "pattern": "(?:git\\.internal|code)\\.hyprial\\.com/[^\\s\\\"'`)<>,;]*"
+    },
+    {
+      "category": "github_org",
+      "pattern": "\\bHyprial/"
+    },
+    {
+      "category": "forgejo_owner_literal",
+      "pattern": "FORGEJO_OWNER\\s*=\\s*\"HyprialOS\""
+    },
+    {
+      "category": "forgejo_history",
+      "pattern": "\\bHyprialOS/[A-Za-z0-9_.-]+"
+    },
+    {
+      "category": "company_org_mention",
+      "pattern": "HyprialOS HQ Adjutant"
+    },
+    {
+      "category": "reverse_dns",
+      "pattern": "\\bcom\\.hyprial\\."
+    },
+    {
+      "category": "historical_label",
+      "pattern": "\\bcom\\.hyprial\\.(?:daemon(?:-watchdog)?|infra-ops-daemon-[a-z]+|test)(?:\\.plist)?\\b"
+    },
+    {
+      "category": "local_path",
+      "pattern": "\\bHyprialOS-(?:libp2p|hq)(?:-[A-Za-z0-9_]+)*|\\bHyprialOS(?=\\\\)"
+    },
+    {
+      "category": "company_legal",
+      "pattern": "Hyprial Tech|Hyprial（拟像未来）|拟像未来（上海）人工智能科技有限公司"
+    },
+    {
+      "category": "external_repo",
+      "pattern": "\\bharness-bridge-(?:py|ts)\\b[A-Za-z0-9_.-]*"
+    },
+    {
+      "category": "retired_package",
+      "pattern": "@hyprial/harness-bridge\\b"
+    },
+    {
+      "category": "github_team",
+      "pattern": "@Hyprial/[A-Za-z0-9_-]+"
+    },
+    {
+      "category": "company_byline",
+      "pattern": "by \\[Hyprial\\]"
+    },
+    {
+      "category": "company_mention",
+      "pattern": "(?:公司|组织) Hyprial|GitHub 上 Hyprial"
+    },
+    {
+      "category": "company_brand",
+      "pattern": "不是 Hyprial（公司品牌）"
+    },
+    {
+      "category": "company_model_service",
+      "pattern": "Hyprial(?=\\s*`https://model\\.hyprial\\.ai)"
+    },
+    {
+      "category": "company_model_service",
+      "pattern": "DeepSeek、Hyprial 等非 OpenAI 模型厂商"
+    },
+    {
+      "category": "glossary_company_entry",
+      "file": "GLOSSARY.md",
+      "pattern": "(?m)^\\| Hyprial \\|.*$"
+    },
+    {
+      "category": "deployed_infrastructure",
+      "file": "edge/mobe-dl/wrangler.toml",
+      "pattern": "(?m)^(name\\s*=\\s*\"hyprial-dl\"|bucket_name\\s*=\\s*\"hyprial-releases\")$"
+    },
+    {
+      "category": "company_model_service",
+      "file": "gui/src/features/connections/credentials-view-model.ts",
+      "pattern": "label: 'Hyprial'"
+    }
+  ],
+  "rules": [
+    {
+      "name": "native_bundle_id",
+      "pattern": "com\\.hyprial\\.hyprialos\\.binarycookies",
+      "replacement": "com.hyprial.mobe.binarycookies"
+    },
+    {
+      "name": "native_bundle_id",
+      "pattern": "com\\.hyprial\\.hyprialos",
+      "replacement": "com.hyprial.mobe"
+    },
+    {
+      "name": "product_name_caps",
+      "pattern": "HyprialOS",
+      "replacement": "mobe"
+    },
+    {
+      "name": "product_name_caps",
+      "pattern": "Hyprial OS",
+      "replacement": "mobe"
+    },
+    {
+      "name": "harness_bridge",
+      "pattern": "HARNESS_BRIDGE",
+      "replacement": "MOBE"
+    },
+    {
+      "name": "harness_bridge",
+      "pattern": "harness-bridge",
+      "replacement": "mobe"
+    },
+    {
+      "name": "harness_bridge",
+      "pattern": "harness_bridge",
+      "replacement": "mobe"
+    },
+    {
+      "name": "harness_bridge",
+      "pattern": "Harness Bridge",
+      "replacement": "mobe"
+    },
+    {
+      "name": "harness_bridge",
+      "pattern": "harness bridge",
+      "replacement": "mobe"
+    },
+    {
+      "name": "harness_bridge",
+      "pattern": "HarnessBridge",
+      "replacement": "Mobe"
+    },
+    {
+      "name": "env_upper",
+      "pattern": "HYPRIAL",
+      "replacement": "MOBE"
+    },
+    {
+      "name": "product_name_caps",
+      "pattern": "hyprialos",
+      "replacement": "mobe"
+    },
+    {
+      "name": "identifier_camel",
+      "pattern": "Hyprial(?=[A-Z0-9_-])",
+      "replacement": "Mobe"
+    },
+    {
+      "name": "product_name",
+      "pattern": "Hyprial",
+      "replacement": "mobe"
+    },
+    {
+      "name": "identifier_lower",
+      "pattern": "hyprial",
+      "replacement": "mobe"
+    }
+  ],
+  "schema_version": 2
+}
