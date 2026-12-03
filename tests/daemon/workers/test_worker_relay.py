@@ -1,3 +1,7 @@
+# Decision (2026-12-03): CI run 47033657438 exposed the functional relay
+# fixture's 0.5 s deadline during daemon dispatch. Give functional requests 5 s
+# and keep the client waiting long enough to report the complete relay frame.
+# Half-frame and admission tests retain independent short deadlines.
 """Real Unix clients, daemon dispatch and SQLite inbox behind a scoped relay.
 
 Supervisor projection and mesh transport are synthetic; no worker/model runs.
@@ -72,7 +76,7 @@ class Presence:
 
 
 @pytest.fixture
-def isolated(monkeypatch: pytest.MonkeyPatch):
+def isolated(monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest):
     root = Path(
         tempfile.mkdtemp(
             prefix="wrelay-",
@@ -130,7 +134,7 @@ def isolated(monkeypatch: pytest.MonkeyPatch):
             directory=root / "relay",
             daemon_socket=app.socket_path,
             binding=binding,
-            timeout=0.5,
+            timeout=getattr(request, "param", 5.0),
         ) as relay:
             yield root, app, relay, binding
     finally:
@@ -149,11 +153,29 @@ def frame(method="identity.whoami", params=None, request_id="test-id"):
 
 def request(path, document):
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-        client.settimeout(3)
+        client.settimeout(6)
         client.connect(str(path))
         client.sendall(json.dumps(document).encode() + b"\n")
         with client.makefile("rb") as stream:
             return json.loads(stream.readline())
+
+
+def _result_payload(reply):
+    assert "result" in reply, f"expected result frame, got {reply!r}"
+    return reply["result"]
+
+
+def test_result_frame_diagnostic_includes_complete_error_frame() -> None:
+    reply = {
+        "version": 1,
+        "id": "test-id",
+        "error": {"code": "DAEMON_UNAVAILABLE", "message": "busy"},
+    }
+
+    with pytest.raises(AssertionError) as error:
+        _result_payload(reply)
+
+    assert repr(reply) in str(error.value)
 
 
 def _bob(app):
@@ -179,13 +201,13 @@ def test_identity_and_inbox_remain_bound(isolated):
     _, app, relay, binding = isolated
     app._inbox.receive(message(binding.actor, "a"))
     app._inbox.receive(message(_bob(app), "b"))
-    identity = request(relay.socket_path, frame())["result"]
+    identity = _result_payload(request(relay.socket_path, frame()))
     assert identity["actor"] == binding.actor
     assert identity["sessionRegistered"] is True
-    result = request(
+    reply = request(
         relay.socket_path, frame("message.pending.list", {"fetched": True})
     )
-    assert [m["messageId"] for m in result["result"]["messages"]] == ["a"]
+    assert [m["messageId"] for m in _result_payload(reply)["messages"]] == ["a"]
     assert app._inbox.consumption_state("b").value == "pending"
 
 
@@ -270,12 +292,8 @@ def test_expired_binding_never_renews(isolated, change):
 def test_send_retry_and_cross_worker_id_namespace(isolated):
     root, app, relay, binding = isolated
     sent = frame("message.send", {"to": [_bob(app)], "summary": "hello", "message": "hello"})
-    reply = request(relay.socket_path, sent)
-    assert "result" in reply, request(
-        app.socket_path, frame("worker.channel.request", binding.envelope(sent))
-    )
-    first = reply["result"]
-    second = request(relay.socket_path, sent)["result"]
+    first = _result_payload(request(relay.socket_path, sent))
+    second = _result_payload(request(relay.socket_path, sent))
     assert first["messageId"] == second["messageId"]
     assert app._inbox.outbox_count() == 1
     row = app._inbox.outbox_item(first["messageId"])
@@ -285,7 +303,7 @@ def test_send_retry_and_cross_worker_id_namespace(isolated):
         daemon_socket=app.socket_path,
         binding=replace(binding, actor=_bob(app), session_ref="bob-session"),
     ) as other:
-        third = request(other.socket_path, sent)["result"]
+        third = _result_payload(request(other.socket_path, sent))
     assert third["messageId"] != first["messageId"]
     assert app._inbox.outbox_count() == 2
     assert (
@@ -309,8 +327,9 @@ def test_enforced_sender_auth_preserves_scoped_relay_identity_and_retry(enforced
     _, app, relay, binding = enforced_isolated
     assert app._sender_auth_enforced is True
     sent = frame("message.send", {"to": [_bob(app)], "summary": "relay-auth", "message": "relay-auth"})
-    first = request(relay.socket_path, sent)["result"]
-    assert request(relay.socket_path, sent)["result"]["messageId"] == first["messageId"]
+    first = _result_payload(request(relay.socket_path, sent))
+    retry = _result_payload(request(relay.socket_path, sent))
+    assert retry["messageId"] == first["messageId"]
     assert app._inbox.outbox_count() == 1
     row = app._inbox.outbox_item(first["messageId"])
     assert row.message.sender == binding.actor
@@ -363,6 +382,7 @@ def test_python_and_typescript_clients_use_same_socket(isolated, monkeypatch):
     assert parsed["result"]["actor"] == binding.actor
 
 
+@pytest.mark.parametrize("isolated", [0.5], indirect=True)
 def test_half_frame_deadline_and_close_revoke_connections(isolated):
     _, _, relay, binding = isolated
     client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -371,7 +391,7 @@ def test_half_frame_deadline_and_close_revoke_connections(isolated):
     client.sendall(b'{"version":')
     assert json.loads(client.recv(4096))["error"]["code"] == "DAEMON_UNAVAILABLE"
     client.close()
-    assert request(relay.socket_path, frame())["result"]["actor"] == binding.actor
+    assert _result_payload(request(relay.socket_path, frame()))["actor"] == binding.actor
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as old:
         old.connect(str(relay.socket_path))
         old.sendall(b"{")
@@ -400,7 +420,7 @@ def test_limit_and_unknown_payloads_leave_channel_usable(isolated, monkeypatch):
         {**frame(), "extra": 1},
     ):
         assert "error" in request(relay.socket_path, value)
-    assert request(relay.socket_path, frame())["result"]["actor"] == binding.actor != ACTOR
+    assert _result_payload(request(relay.socket_path, frame()))["actor"] == binding.actor != ACTOR
 
 
 def test_worker_mcp_read_crosses_bound_relay_and_returns_daemon_batch(isolated):
@@ -474,7 +494,7 @@ def test_cannot_ack_or_reply_to_other_workers_message(isolated):
         ("message.reply", {"messageId": "other-private", "message": "forged"}),
     ):
         result = request(relay.socket_path, frame(method, params))
-        assert "error" in result or result["result"].get("ok") is False
+        assert "error" in result or _result_payload(result).get("ok") is False, result
     assert app._inbox.consumption_state("other-private").value == "pending"
     assert app._inbox.outbox_count() == 0
 
@@ -513,7 +533,7 @@ def test_busy_relay_bounds_admission_and_recovers(isolated):
         while relay._threads and time.monotonic() < deadline:
             time.sleep(0.005)
         assert not relay._threads
-        assert request(relay.socket_path, frame())["result"]["actor"] == binding.actor
+        assert _result_payload(request(relay.socket_path, frame()))["actor"] == binding.actor
 
 
 def test_listen_and_forward_go_through_the_ipc_seam(isolated):
@@ -528,7 +548,7 @@ def test_listen_and_forward_go_through_the_ipc_seam(isolated):
             binding=binding,
         ) as seam_relay:
             assert (
-                request(seam_relay.socket_path, frame())["result"]["actor"]
+                _result_payload(request(seam_relay.socket_path, frame()))["actor"]
                 == binding.actor
             )
     assert recorder.listens == [(seam_relay.socket_path, 4)]
