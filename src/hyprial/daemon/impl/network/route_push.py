@@ -71,7 +71,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
-from hyprial.daemon.impl.adapters.user_delivery import display_sender
+from hyprial.daemon.impl.delivery.user.ports import display_sender
 from hyprial.daemon.impl.ipc.params import JsonObject
 from hyprial.daemon.impl.network.route_delivery import (
     RouteDeliveryError,

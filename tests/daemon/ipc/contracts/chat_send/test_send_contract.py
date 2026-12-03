@@ -257,7 +257,7 @@ def _user_send_app(user_delivery) -> SimpleNamespace:
     ipc_errors.USER_DELIVERY_UNAVAILABLE,
 ))
 def test_s10_user_delivery_refusal_survives_the_registry(code: str) -> None:
-    from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryResult
+    from hyprial.daemon.impl.delivery.user.ports import UserDeliveryResult
 
     registry = MethodRegistry.from_bindings(_module().MESSAGE_SEND_BINDINGS)
     seen: list[object] = []
@@ -317,10 +317,9 @@ def test_a_user_agent_cell_push_refusal_survives_the_registry(tmp_path) -> None:
     it to ``DAEMON_ERROR``.
     """
 
-    from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryResult
-    from hyprial.daemon.impl.adapters.user_delivery.receiver import (
-        ReceiverUserDelivery, UserDeliveryLedger,
-    )
+    from hyprial.daemon.impl.delivery.user.ports import UserDeliveryResult
+    from hyprial.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
+    from hyprial.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
     receiver = ReceiverUserDelivery(
         node_id="node", owns=lambda owner: True,
         ledger=UserDeliveryLedger(tmp_path / "user-deliveries.json"),

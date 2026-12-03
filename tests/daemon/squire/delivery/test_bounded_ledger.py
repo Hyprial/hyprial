@@ -2,11 +2,9 @@ from __future__ import annotations
 
 import threading
 
-from hyprial.daemon.impl.adapters.user_delivery.receiver import (
-    UserDeliveryLedger,
-    UserDeliveryResult,
-)
-from hyprial.daemon.impl.adapters.user_delivery.ledger_actor import (
+from hyprial.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.ledger_actor import (
     LedgerCommandReceipt,
     LedgerOutcomeUnknown,
     UserDeliveryLedgerAuthority,

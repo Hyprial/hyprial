@@ -21,7 +21,7 @@ from hyprial.daemon.impl.application import DaemonApplication
 from hyprial.daemon.impl.application.messaging.operator_alarm import (
     OperatorAlarmDelivery,
 )
-from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
 from hyprial.kernel import HarnessLaunchSpec
 from hyprial.shell.impl.daemon_wiring import daemon_dependencies
 

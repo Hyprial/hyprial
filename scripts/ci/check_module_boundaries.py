@@ -219,7 +219,13 @@ KERNEL_NON_MANYSYS = kernel_non_manysys()
 ISOLATED_FROM_CELLS = tuple(f"{DAEMON_IMPL}.{name}" for name in ("orgfs", "cells", "conversations"))
 ISOLATED_FROM_THREADS = (*ISOLATED_FROM_CELLS, f"{DAEMON_IMPL}.threads")
 MESSAGING_DELIVERY = f"{DAEMON_IMPL}.application.messaging.delivery"
+USER_DELIVERY = f"{DAEMON_IMPL}.delivery.user"
+USER_ADAPTER = f"{DAEMON_IMPL}.adapters.user_delivery"
 INTRA_DOMAIN_RULES = (
+    IntraRule("intra/user-delivery-policy", (USER_DELIVERY,), (USER_ADAPTER, f"{DAEMON_IMPL}.transport")),
+    IntraRule("intra/messaging-user-port", (f"{DAEMON_IMPL}.application.messaging",), (USER_ADAPTER,)),
+    IntraRule("intra/user-delivery-port-only", (USER_ADAPTER, f"{USER_DELIVERY}.ports"),
+              tuple(f"{USER_DELIVERY}.{name}" for name in ("actor", "ledger_actor", "receiver"))),
     IntraRule("intra/manysys-leaf", (f"{KERNEL_IMPL}.manysys",), KERNEL_NON_MANYSYS),
     IntraRule("intra/network-isolation", (f"{DAEMON_IMPL}.network",), ISOLATED_FROM_CELLS),
     IntraRule("intra/delivery-isolation", (f"{DAEMON_IMPL}.delivery",), ISOLATED_FROM_CELLS),
@@ -260,10 +266,6 @@ def witness_of(rule: IntraRule, via: tuple[str, ...]) -> str:
     """The first hop of an import chain that leaves the rule's own source packages."""
 
     return next((module for module in via if not any(under(module, prefix) for prefix in rule.sources)), via[0])
-
-
-def intra_rules_for(module: str) -> list[IntraRule]:
-    return [rule for rule in INTRA_DOMAIN_RULES if any(under(module, prefix) for prefix in rule.sources)]
 
 
 def intra_forbidden(rule: IntraRule, module: str) -> str | None:

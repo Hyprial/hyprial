@@ -4,7 +4,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.adapters.user_delivery.receiver import NO_USER_AGENT_TARGET_MESSAGE, ReceiverUserDelivery, UserDeliveryLedger, UserDeliveryResult
+from hyprial.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.receiver import NO_USER_AGENT_TARGET_MESSAGE, ReceiverUserDelivery
 
 from ..support import (
     FakeUserDelivery,

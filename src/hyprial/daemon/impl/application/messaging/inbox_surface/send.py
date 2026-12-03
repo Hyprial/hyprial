@@ -74,9 +74,7 @@ from hyprial.daemon.impl.inbox import (
     InboxMessage,
 )
 from hyprial.daemon.impl.inbox.contracts.summary import check_summary
-from hyprial.daemon.impl.adapters.user_delivery import (
-    is_user_target,
-)
+from hyprial.daemon.impl.delivery.user.ports import is_user_target
 from hyprial.daemon.impl.dispatch.admission import dispatch_gate
 from hyprial.daemon.impl.alias_resolver import AliasSurface
 from hyprial.daemon.impl.configuration.identity import (

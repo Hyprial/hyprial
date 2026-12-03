@@ -50,9 +50,7 @@ from hyprial.daemon.impl.org.network.state import (
     read_left_orgs,
     read_org_acl_grants,
 )
-from hyprial.daemon.impl.adapters.user_delivery import (
-    UserDeliveryRequest,
-)
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest
 from hyprial.kernel import (
     canonical_user_uri,
 )

@@ -17,13 +17,10 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.adapters.user_delivery.actor import UserDeliveryActor
-from hyprial.daemon.impl.adapters.user_delivery.receiver import (
-    ReceiverUserDelivery,
-    UserDeliveryLedger,
-    UserDeliveryRequest,
-    UserDeliveryResult,
-)
+from hyprial.daemon.impl.delivery.user.actor import UserDeliveryActor
+from hyprial.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
 from hyprial.daemon.impl.application.messaging.inbox_surface.send_targets.user import (
     accepts_owner_copy,
 )
@@ -249,10 +246,7 @@ def test_receiver_owns_is_exactly_the_injected_predicate(tmp_path) -> None:
 def test_prepare_delivery_passes_the_owner_through_without_profiles(
     tmp_path, actor_host
 ) -> None:
-    from hyprial.daemon.impl.adapters.user_delivery.actor import (
-        DeliveryPrepared,
-        PrepareDelivery,
-    )
+    from hyprial.daemon.impl.delivery.user.actor import DeliveryPrepared, PrepareDelivery
 
     receiver = ReceiverUserDelivery(
         node_id="n", ledger=UserDeliveryLedger(tmp_path / "d.json"),

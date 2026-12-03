@@ -29,12 +29,6 @@ from hyprial.daemon.impl.inbox import (
 )
 from hyprial.daemon.impl.inbox.tracking.fetch_receipts import FetchReceiptPublisher
 from hyprial.daemon.impl.org import OrgContextMesh, OrgContextStore
-from hyprial.daemon.impl.adapters.user_delivery import (
-    ReceiverUserDelivery,
-    UserDeliveryLedger,
-    ZenohUserDeliveryEndpoint,
-    ZenohUserDeliveryTransport,
-)
 from hyprial.daemon.impl.correlation.deprecations  import deprecation_notices
 from hyprial.daemon.impl.bootstrap.discovery import merge_endpoints
 from hyprial.daemon.impl.transport import (
@@ -777,6 +771,11 @@ class _WiringTransportMixin:
 
     def _startup_compose_runtime_bridge(self, graph: _StartupGraph, desired: DesiredState) -> None:
         """Bind service endpoints, start the bridge, retain the composition."""
+        from hyprial.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
+        from hyprial.daemon.impl.adapters.user_delivery.transport import ZenohUserDeliveryEndpoint, ZenohUserDeliveryTransport
+        from hyprial.daemon.impl.delivery.user.actor import UserDeliveryActor
+        from hyprial.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
+
         endpoint = ZenohInboxEndpoint(
             graph.transport,
             graph.inbox,
@@ -812,7 +811,7 @@ class _WiringTransportMixin:
             ),
         )
         user_host = self._agent_session_domains.actor_hosts.host_for("user-delivery")
-        user_endpoint = ZenohUserDeliveryEndpoint(graph.transport, user_receiver, actor_host=user_host)
+        user_endpoint = ZenohUserDeliveryEndpoint(graph.transport, UserDeliveryActor(user_receiver, actor_host=user_host))
         user_delivery = ZenohUserDeliveryTransport(
             graph.transport,
             logger=self._logger.bind(component="user-delivery"),

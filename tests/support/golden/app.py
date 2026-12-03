@@ -70,7 +70,7 @@ from hyprial.daemon.impl.pac.actors.daemon import DaemonPacNotificationSender
 from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
 from hyprial.daemon.impl.user_agent import CREATED, PRESENT, run_user_agent_ensure
 from hyprial.daemon.impl.user_agent.local_target import bind_local_user_target
-from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
 from hyprial.identity.impl.agents import addressing
 from hyprial.identity import org_space_name
 from hyprial.kernel import canonical_agent_uri

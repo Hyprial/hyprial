@@ -10,11 +10,7 @@ from typing import Any, TYPE_CHECKING
 from uuid import uuid4
 
 from hyprial.daemon import Alarm
-from hyprial.daemon.impl.adapters.user_delivery import (
-    UserDeliveryPort,
-    UserDeliveryRequest,
-    UserDeliveryResult,
-)
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryPort, UserDeliveryRequest, UserDeliveryResult
 from hyprial.kernel import (
     AdmissionResult,
     EffectCompleted,

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from hyprial.daemon.impl.application import DaemonRequestError
 from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.adapters.user_delivery.receiver import UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryResult
 
 from ..support import (
     FakeUserDelivery,

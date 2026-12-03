@@ -4,8 +4,8 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.daemon.impl.adapters.user_delivery.receiver import UserDeliveryRequest, UserDeliveryResult
-from hyprial.daemon.impl.adapters.user_delivery.actor import UserDeliveryActor
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.actor import UserDeliveryActor
 
 
 class _Gateways:
@@ -39,10 +39,8 @@ class _Gateways:
 def _real_receiver(tmp_path, gateways):
     """A real receiver whose owner push (I7a) is a native send per owner."""
 
-    from hyprial.daemon.impl.adapters.user_delivery.receiver import (
-        ReceiverUserDelivery,
-        UserDeliveryLedger,
-    )
+    from hyprial.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
+    from hyprial.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
 
     native = _Gateways(gateways)
     receiver = ReceiverUserDelivery(
@@ -205,25 +203,15 @@ def test_delivery_exception_settles_and_does_not_kill_authority(actor_host):
         assert actor.close(2)
 
 
-def test_endpoint_registration_failure_drains_allocated_authority(
-    monkeypatch, actor_host
-):
+def test_endpoint_registration_failure_drains_allocated_authority(actor_host):
     import pytest
-    from hyprial.daemon.impl.adapters.user_delivery import receiver as addressing
+    from hyprial.daemon.impl.adapters.user_delivery import transport as addressing
 
-    owners = []
     closed = []
-    real = addressing.UserDeliveryActor
-
-    def construct(receiver, **kwargs):
-        result = real(receiver, **kwargs)
-        owners.append(result)
-        return result
 
     def subscribe(*args):
         raise OSError("synthetic declaration failure")
 
-    monkeypatch.setattr(addressing, "UserDeliveryActor", construct)
     session = SimpleNamespace(
         declare_queryable=lambda *args: SimpleNamespace(
             close=lambda: closed.append(True)
@@ -231,13 +219,14 @@ def test_endpoint_registration_failure_drains_allocated_authority(
         subscribe=subscribe,
     )
     receiver = SimpleNamespace(owns=lambda owner: True, handle=lambda request: None)
+    owner = UserDeliveryActor(receiver, actor_host=actor_host)
     with pytest.raises(OSError, match="declaration failure"):
         addressing.ZenohUserDeliveryEndpoint(
-            session, receiver, actor_host=actor_host
+            session, owner
         )
     assert closed == [True]
-    assert owners[0].snapshot().closed
-    assert owners[0].close(0)
+    assert owner.snapshot().closed
+    assert owner.close(0)
 
 
 def test_native_success_ledger_failure_is_outcome_unknown_without_resend(
@@ -312,7 +301,7 @@ def test_outcome_unknown_result_stays_exactly_once_through_actor(
 
 
 def test_delivery_certainty_survives_receipt_wire():
-    from hyprial.daemon.impl.adapters.user_delivery.receiver import encode_user_result, decode_user_result
+    from hyprial.daemon.impl.adapters.user_delivery.frames import encode_user_result, decode_user_result
 
     for certain in (False, True):
         result = UserDeliveryResult("id", False, definitely_not_sent=certain)

@@ -28,7 +28,7 @@ from typing import Any
 import pytest
 
 from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkSdkError
-from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
 from hyprial.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.acceptance.acceptance_support import send
 from tests.daemon.conversations.bypass.bypass_support import boot, settle, stored

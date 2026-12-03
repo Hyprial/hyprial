@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
 from hyprial.identity.impl.agents import addressing
 from hyprial.kernel import canonical_agent_uri
 from tests.kernel.actors.identity.support import application

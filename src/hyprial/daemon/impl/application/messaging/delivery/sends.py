@@ -59,7 +59,7 @@ from hyprial.kernel import (
 )
 from hyprial.daemon.impl.inbox.contracts.summary import summary_from_text
 from hyprial.daemon.impl.application.messaging.delivery.wake import observe_user_wake
-from hyprial.daemon.impl.adapters.user_delivery import (
+from hyprial.daemon.impl.delivery.user.ports import (
     UserDeliveryRequest,
     UserDeliveryResult,
     UserDeliveryTarget,

@@ -6,17 +6,18 @@ from dataclasses import replace
 from pathlib import Path
 import pytest
 from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.adapters.user_delivery.receiver import (
-    display_sender,
+from hyprial.daemon.impl.adapters.user_delivery.ledger import (
     USER_DELIVERY_LEDGER_MAX_ENTRIES,
     USER_DELIVERY_LEDGER_RETENTION_DAYS,
-    ReceiverUserDelivery,
     UserDeliveryLedger,
-    UserDeliveryRequest,
-    UserDeliveryResult,
+)
+from hyprial.daemon.impl.adapters.user_delivery.transport import (
     ZenohUserDeliveryEndpoint,
     ZenohUserDeliveryTransport,
 )
+from hyprial.daemon.impl.delivery.user.ports import display_sender, UserDeliveryRequest, UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
+from hyprial.daemon.impl.delivery.user.actor import UserDeliveryActor
 from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
 from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.golden.app import golden_daemon as golden_daemon
@@ -251,7 +252,7 @@ def test_two_daemons_route_to_the_receivers_owner_push_and_retry_idempotently(
     receiver_session = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     sender_session = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     receiver_endpoint = ZenohUserDeliveryEndpoint(
-        receiver_session, receiver, actor_host=actor_host
+        receiver_session, UserDeliveryActor(receiver, actor_host=actor_host)
     )
     sender = ZenohUserDeliveryTransport(sender_session, receipt_timeout=2.0)
     try:

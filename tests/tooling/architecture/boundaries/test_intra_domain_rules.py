@@ -78,6 +78,21 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.module("conversations", f"from {IMPL}.cells.leaf import VALUE\nfrom {IMPL}.orgfs.leaf import VALUE as OTHER\n")
         self.assert_clean()
 
+    def test_user_delivery_rules_reject_concrete_imports_and_accept_the_port(self):
+        self.module("delivery/user", "class UserDeliveryPort: pass", "ports")
+        self.module("delivery/user", "class ReceiverUserDelivery: pass", "receiver")
+        self.module("adapters/user_delivery", "class ZenohUserDeliveryTransport: pass", "transport")
+        for source, target, symbol, rule, forbidden in (
+            ("delivery/user", "adapters.user_delivery.transport", "ZenohUserDeliveryTransport", "user-delivery-policy", "adapters.user_delivery"),
+            ("application/messaging", "adapters.user_delivery.transport", "ZenohUserDeliveryTransport", "messaging-user-port", "adapters.user_delivery"),
+            ("adapters/user_delivery", "delivery.user.receiver", "ReceiverUserDelivery", "user-delivery-port-only", "delivery.user.receiver"),
+        ):
+            with self.subTest(source=source):
+                self.module(source, f"from {IMPL}.{target} import {symbol}")
+                self.assert_rule("intra/" + rule, forbidden)
+                self.module(source, f"from {IMPL}.delivery.user.ports import UserDeliveryPort")
+                self.assert_clean()
+
     def test_network_direct_imports_of_each_forbidden_package_fail(self):
         for forbidden in ("orgfs", "cells", "conversations"):
             with self.subTest(forbidden=forbidden):
@@ -385,7 +400,13 @@ class IntraDomainRuleTableTests(unittest.TestCase):
         self.assertEqual(rows["intra/conversations-isolation"], ((f"{IMPL}.conversations",), tuple(
             f"{IMPL}.{name}" for name in ("inbox", "application", "network", "composition", "links", "threads"))))
         self.assertEqual(rows["intra/user-delivery-isolation"], ((f"{IMPL}.adapters.user_delivery",), (*isolated, f"{IMPL}.threads")))
-        self.assertEqual(len(rows), 8)
+        user = f"{IMPL}.delivery.user"
+        adapter = f"{IMPL}.adapters.user_delivery"
+        self.assertEqual(rows["intra/user-delivery-policy"], ((user,), (adapter, f"{IMPL}.transport")))
+        self.assertEqual(rows["intra/messaging-user-port"], ((f"{IMPL}.application.messaging",), (adapter,)))
+        self.assertEqual(rows["intra/user-delivery-port-only"], ((adapter, f"{user}.ports"),
+                         tuple(f"{user}.{name}" for name in ("actor", "ledger_actor", "receiver"))))
+        self.assertEqual(len(rows), 11)
 
     def test_allowances_are_pinned(self):
         self.assertEqual({(row.source, row.target) for row in GATE.INTRA_DOMAIN_ALLOWANCES}, set())

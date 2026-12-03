@@ -16,6 +16,8 @@ import weakref
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryPort
+from hyprial.daemon.impl.transport import Registration
 from uuid import uuid4
 from hyprial.daemon.impl.composition.actors import ActorHostRegistry, create_generation_scheduler
 from hyprial.daemon.impl.correlation.bounded_cadence  import BoundedCadence
@@ -58,7 +60,6 @@ from hyprial.daemon.impl.org import OrgContextMesh
 from hyprial.daemon.impl.org.network.directory import InvalidDeviceQuarantine
 from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
 from hyprial.kernel import PersistentConfigStore
-from hyprial.daemon.impl.adapters.user_delivery import ZenohUserDeliveryEndpoint, ZenohUserDeliveryTransport
 from hyprial.kernel import (
     FORWARDING_COMMAND_ENV,
     FORWARDING_UP_ENV,
@@ -469,8 +470,8 @@ class DaemonApplication(
         self._init_adapter_operations()
         self._endpoint: ZenohInboxEndpoint | None = None
         self._status_endpoint: DeliveryStatusEndpoint | None = None
-        self._user_endpoint: ZenohUserDeliveryEndpoint | None = None
-        self._user_delivery: ZenohUserDeliveryTransport | None = None
+        self._user_endpoint: Registration | None = None
+        self._user_delivery: UserDeliveryPort | None = None
         # True only between the runtime assigning ``_user_delivery`` and
         # shutdown clearing it: outside that span a missing transport is
         # "not wired yet / already torn down", not "not configured".

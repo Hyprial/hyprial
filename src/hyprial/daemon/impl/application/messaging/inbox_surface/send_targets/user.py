@@ -122,7 +122,7 @@ from hyprial.daemon.impl.cells.structure.parse import (
 )
 from hyprial.daemon.impl.composition.cells import cell_runtime
 from hyprial.daemon.impl.application.messaging.delivery.wake import observe_user_request
-from hyprial.daemon.impl.adapters.user_delivery import (
+from hyprial.daemon.impl.delivery.user.ports import (
     UserDeliveryRequest,
     UserDeliveryResult,
     UserDeliveryTarget,

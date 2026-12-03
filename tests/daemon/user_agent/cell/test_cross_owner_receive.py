@@ -25,12 +25,10 @@ from typing import Any
 import pytest
 
 from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError, LarkSdkError
-from hyprial.daemon.impl.adapters.user_delivery.actor import UserDeliveryActor
-from hyprial.daemon.impl.adapters.user_delivery.receiver import (
-    ReceiverUserDelivery,
-    UserDeliveryLedger,
-    UserDeliveryRequest,
-)
+from hyprial.daemon.impl.delivery.user.actor import UserDeliveryActor
+from hyprial.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest
+from hyprial.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
 from hyprial.kernel import ipc_errors
 from tests.daemon.conversations.user_target.user_target_support import boot_with_user_agent
 from tests.support.golden.app import ADAPTER, golden_daemon as golden_daemon
@@ -92,7 +90,7 @@ def test_a_remote_message_is_posted_once_through_the_user_agent_cell(
 def test_no_user_agent_cell_target_is_refused_and_not_recorded(
     golden_daemon, monkeypatch, tmp_path
 ) -> None:
-    from hyprial.daemon.impl.adapters.user_delivery.receiver import NO_USER_AGENT_TARGET_MESSAGE
+    from hyprial.daemon.impl.delivery.user.receiver import NO_USER_AGENT_TARGET_MESSAGE
 
     booted = _booted(golden_daemon, monkeypatch, members={})
     app = booted.app

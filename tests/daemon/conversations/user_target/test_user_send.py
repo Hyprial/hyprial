@@ -256,3 +256,33 @@ def test_targets_list_the_owner_and_hide_user_agent_rows(golden_daemon, monkeypa
     local = user_agent_id_address(booted.app)
     assert not any("hyprial-user" in row["targetUri"] or row["targetUri"] == local
                    for row in targets)
+
+
+def test_user_receipt_survives_conversation_storage_outage(golden_daemon, monkeypatch) -> None:
+    booted = boot_with_user_agent(golden_daemon, monkeypatch)
+    app = booted.app
+    settle(booted)
+    answer = send(app, ALPHA, OWNER_USER, "uc02-outage-operation-01")
+    message_id = answer["messageId"]
+    params = {**session(ALPHA), "operationKey": "key-uc02-outage-operation-01"}
+    receipt = app.handle("message.send.key_lookup", params)
+    assert receipt == {
+        "status": "accepted",
+        "commandId": params["operationKey"],
+        "messageId": message_id,
+        "conversationId": answer["conversationId"],
+    }
+
+    cells = app._require_orgfs_runtime().facade
+    cells.down = True
+    try:
+        failed = booted.recorder.run_once()
+        assert failed.failed or failed.unavailable
+        assert cells.refused
+        assert app.handle("message.send.key_lookup", params) == receipt
+        assert set(stored(app, message_id)) == {"inbox", "sender_copies"}
+    finally:
+        cells.down = False
+
+    assert settle(booted).sources(message_id) == ["inbox", "sender_copies"]
+    assert app.handle("message.send.key_lookup", params) == receipt

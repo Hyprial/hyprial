@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
 from hyprial.daemon.impl.conversations.ids import default_conversation_id, endpoint_key
 from hyprial.daemon.impl.dispatch.alarm import DispatchAlarm
 from tests.daemon.conversations.bypass.bypass_support import settle

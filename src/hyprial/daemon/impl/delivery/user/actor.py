@@ -12,22 +12,14 @@ import threading
 import time
 from collections import OrderedDict
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from hyprial.kernel import ActorSpec, AdmissionResult
 from hyprial.kernel import EffectCompleted, EffectRequest
 from hyprial.kernel import ipc_errors
-from hyprial.daemon.impl.adapters.user_delivery.ledger_actor  import (
-    LedgerOutcomeUnknown,
-    UserDeliveryLedgerAuthority,
-)
-
-if TYPE_CHECKING:
-    from hyprial.daemon.impl.adapters.user_delivery.receiver  import (
-        ReceiverUserDelivery,
-        UserDeliveryRequest,
-        UserDeliveryResult)
+from .ledger_actor import LedgerOutcomeUnknown, UserDeliveryLedgerAuthority
+from .ports import UserDeliveryRequest, UserDeliveryResult
+from .receiver import ReceiverUserDelivery
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,8 +68,6 @@ class UserDeliveryActor:
         receipt_capacity=4096,
         actor_host=None,
     ):
-        from hyprial.daemon.impl.adapters.user_delivery.receiver  import ReceiverUserDelivery
-
         if capacity < 1 or receipt_capacity < 1:
             raise ValueError("delivery capacities must be positive")
         if actor_host is None:
@@ -142,8 +132,6 @@ class UserDeliveryActor:
         # EffectLane retries completion until ACK; only never-begun ingress
         # needs explicit retirement here. Native work is never replayed.
         if isinstance(command, DeliverToUser):
-            from hyprial.daemon.impl.adapters.user_delivery.receiver  import UserDeliveryResult
-
             self._publish(command.operation_id, UserDeliveryResult(
                 command.request.message_id, False, code=reason,
                 message="receiver restarted before delivery began",
@@ -154,8 +142,6 @@ class UserDeliveryActor:
                 self._rejected += 1
 
     def _execute(self, effect):
-        from hyprial.daemon.impl.adapters.user_delivery.receiver import UserDeliveryResult
-
         request = effect.command.request
         if isinstance(effect, PrepareDelivery):
             if not self._receiver.owns(request.owner):
@@ -203,7 +189,6 @@ class UserDeliveryActor:
         admitted = self._effects.submit(EffectRequest(token, self._generation, effect))
         if admitted is not AdmissionResult.ACCEPTED:
             self._effect_owners.pop(token, None)
-            from hyprial.daemon.impl.adapters.user_delivery.receiver  import UserDeliveryResult
 
             with self._guard:
                 self._rejected += 1
@@ -219,8 +204,6 @@ class UserDeliveryActor:
             )
 
     def _receive(self, command):
-        from hyprial.daemon.impl.adapters.user_delivery.receiver  import UserDeliveryResult
-
         if isinstance(command, DeliverToUser):
             with self._guard:
                 duplicate = (

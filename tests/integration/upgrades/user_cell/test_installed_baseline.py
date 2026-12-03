@@ -7,11 +7,9 @@ import re
 from pathlib import Path
 
 from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkSdkError
-from hyprial.daemon.impl.adapters.user_delivery.receiver import (
-    ReceiverUserDelivery,
-    UserDeliveryLedger,
-    UserDeliveryRequest,
-)
+from hyprial.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
+from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest
+from hyprial.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
 from hyprial.identity import UserStore, read_home_binding
 from tests.daemon.acceptance.acceptance_support import send
 from tests.daemon.conversations.bypass.bypass_support import settle, stored
