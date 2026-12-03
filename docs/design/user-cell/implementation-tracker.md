@@ -1,10 +1,10 @@
 # User Cell 实施台账
 
-[设计与首登 JSON](architecture-and-implementation.md) · [WIP 文档 PR #147](https://github.com/Hyprial/mobe/pull/147) · [进度页源文件](progress.html) · [L1–L6 架构、存储图及原始证据](https://github.com/Hyprial/mobe/blob/24bd429e6cd2322f1d59ae9da6c7f6f9931ce89e/docs/reference/architecture-2026-12-03/README.md)
+[设计与首登 JSON](architecture-and-implementation.md) · [WIP 文档 PR #147](https://github.com/Hyprial/mobe/pull/147) · [内网实时进度](http://100.79.192.7:18828/user-cell/) · [L1–L6 架构、存储图及原始证据](https://github.com/Hyprial/mobe/blob/24bd429e6cd2322f1d59ae9da6c7f6f9931ce89e/docs/reference/architecture-2026-12-03/README.md)
 
-`codex-user-cell` 负责开发并维护 #147 计划。自 UC01 起，每个后续实施 PR 由 `cc-user-cell-review` 独立审核。实施依据为 #147，#143 的文件组、旧安装盘点及上游依赖用于核对遗漏。原设计读码基线为 `7325e9a1`，分片初稿核对至 `f71dfdba`；本轮按 `dev@49964723` 核对已合入的 [#135 架构边界](https://github.com/Hyprial/mobe/pull/135)、[#97 Magpie 设计](https://github.com/Hyprial/mobe/pull/97) 和 [#142 目标模块结构](https://github.com/Hyprial/mobe/pull/142)。[计划评审](https://github.com/Hyprial/mobe/pull/147#issuecomment-7383719750) 已认可领域边界，UC01 可以开工，UC02 在 UC01 完成后继续；整份拆片计划等待复核。每片开工前重新固定实际基线。
+`codex-user-cell` 负责开发并维护 #147 计划。自 UC01 起，每个后续实施 PR 由 `cc-user-cell-review` 独立审核。实施依据为 #147，#143 的文件组、旧安装盘点及上游依赖用于核对遗漏。原设计读码基线为 `7325e9a1`，分片初稿核对至 `f71dfdba`；本轮按 `dev@49964723` 核对已合入的 [#135 架构边界](https://github.com/Hyprial/mobe/pull/135)、[#97 Magpie 设计](https://github.com/Hyprial/mobe/pull/97) 和 [#142 目标模块结构](https://github.com/Hyprial/mobe/pull/142)。[计划复核已通过](https://github.com/Hyprial/mobe/pull/147#issuecomment-7384153119)，按 15 片的依赖顺序推进。UC01 可以开工，UC02 在 UC01 完成后继续。每片开工前重新固定实际基线。
 
-内网浏览入口与 daemon-request 看板同主机，User Cell 使用端口 18828、路径 `/user-cell/`。页面直接读取本目录的台账，刷新可见最近发布的版本；PR 与 CI 信息由负责人核实后回填。
+本机 Kanban 项目 `user-cell` 记录实施项、决策及 #147 收口任务。每张卡保留前置、验收清单、产物和进度注记。内网页面每 15 秒从项目只读接口刷新，浏览器可直接查看。[打开内网进度页](http://100.79.192.7:18828/user-cell/)
 
 ## 子 PR 和验收条件
 
@@ -52,25 +52,9 @@
 
 ## 执行记录
 
-更新日期 2026-12-03。每片开工、拆分、换基、送审、CI 终态和合并时，开发负责人同步此表和 #147 正文。每个子 PR 反链 #147；表中的证据链接应能定位固定 base/head/tree、实际文件数、焦点测试与独立评审，以及 CI 和合入 dev 的提交。状态使用「待开工」「实施中」「审核中」「阻塞」「已合入」。合入 dev 或替代实现已合入并覆盖原验收后方可记「已合入」；PR、评审、CI 和合并提交各列可填写带说明的 GitHub 链接。
+实施进度统一写入本机 Kanban 的 `user-cell` 项目，按 UC 编号查找实施卡，按 D 编号查找决策卡。新增或拆分任务时先建卡并登记依赖，再同步本计划的范围与验收归属。#147 的 PLAN 卡记录计划通过、进度页发布与最终合入。
 
-| 编号 | 状态 | 实现 PR | 独立评审与本地实测 | GitHub CI | dev 合并提交 |
-|---|---|---|---|---|---|
-| UC01 | 待开工 | — | — | — | — |
-| UC02 | 待开工 | — | — | — | — |
-| UC03 | 阻塞 | — | 可准备向量；两项上游产品合入证据待补 | — | — |
-| UC04 | 待开工 | — | — | — | — |
-| UC05 | 待开工 | — | — | — | — |
-| UC06 | 待开工 | — | — | — | — |
-| UC07 | 待开工 | — | — | — | — |
-| UC08 | 待开工 | — | — | — | — |
-| UC09 | 待开工 | — | — | — | — |
-| UC10 | 待开工 | — | — | — | — |
-| UC11 | 待开工 | — | — | — | — |
-| UC12 | 待开工 | — | — | — | — |
-| UC13 | 待开工 | — | — | — | — |
-| UC14 | 待开工 | — | — | — | — |
-| UC15 | 待开工 | — | — | — | — |
+开工时用 `kanban claim` 领卡，获得实现 PR 后用 `kanban edit --artifact` 登记链接。用 `kanban check` 更新验收清单，用 `kanban note` 记固定 base/head/tree、实际文件数、测试、独立审核和 CI 的结论、链接与未测范围。等待上游时在卡内说明原因，确需暂停用 `park`，恢复用 `unpark`。实现或等价替代进入 dev 后登记合并 SHA、勾完验收并用 `archive` 归档。开发负责人将关键决策、合入证据及最终汇总回填 #147。每个子 PR 反链 #147。
 
 ## 开发、评审与最后合并
 

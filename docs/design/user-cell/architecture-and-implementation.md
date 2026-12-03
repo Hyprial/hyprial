@@ -6,7 +6,7 @@ User Cell 给同一个人在多台设备上提供稳定身份，并回答两件�
 
 评审基线为 `dev@49964723`。#135 的 A1–A8、#97 的 Magpie 设计和 #142 的 D1–D7、M1–M8 已合入 dev。#142 定下包名 `core`、User Cell 薄声明、Actor Engine 承载和 Agent Runtime 模型绑定。组织准入与受保护段对照 #144 草案，逐域搬迁和反例测试对照已合入的 [#145 AST 工具设计](https://github.com/Hyprial/mobe/pull/145)。
 
-各批次的子 PR、前置决策、负责人及合入证据见[实施台账](implementation-tracker.md)。内网进度页从同一台账读取状态。[进度页源文件](progress.html)
+各批次的子 PR、前置决策、负责人及合入证据见[实施台账](implementation-tracker.md)。实施状态与验收进度记录在本机 Kanban 的 `user-cell` 项目，内网进度页只读展示这些卡片。[内网进度页](http://100.79.192.7:18828/user-cell/)
 
 ## 1. 为什么要拆出 User Cell
 
