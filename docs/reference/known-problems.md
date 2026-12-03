@@ -168,6 +168,7 @@
 | KP-180 | 授权人身份来自 OrgFS「作者等于路径主体」规则，作者没有签名 | 接受（与 `devices` 段同等强度） |
 | KP-181 | 接收方对某授权人的扫描超限时，看不到他其间的撤销 | 接受（「未知」不等于「没有授权」） |
 | KP-182 | `contract/run-all.sh --isolated-only` 在 dev 上固定红（11/14）：没有 daemon 时 `message send/ack/targets` 答 `NODE_ID_NOT_CONFIGURED`，runner 期望 `DAEMON_UNAVAILABLE` | 待修（由消息/身份线决定以哪边为准；不在 #112 内） |
+| KP-183 | `test_smoke_cleanup.py::test_a_pid_that_cannot_be_signalled_is_reported_left_and_the_others_are_still_stopped` 本机全量偶发一次：`assert len(others) >= 2` 实得 1 | 观察（确认 1 次；原因未知；空闲与超载下都没有复现，不凭猜测改断言或时限） |
 
 ## KP-001 tailscale.com derphttp 经 HTTP 代理时被拒区域慢失败
 
@@ -1977,3 +1978,12 @@
 - 决定：待修，不在 #112 内修。#112（hc terminal backend）不涉及消息命令、node id 与 `DaemonEventBridge` 的构造参数；改它等于改变已发布的报错先后（node id 缺失先于 daemon 不可达），需要消息/身份线决定以哪边为准：让 runner 的隔离 home 先有 node id，或让 CLI 先答 `DAEMON_UNAVAILABLE`。`daemon-lifecycle/run.py` 需要随 `cell_delivery` 参数补齐。
 - 依据：`contract/cli-blackbox/run.py` 的 `unavailable_command`（断言 `code == "DAEMON_UNAVAILABLE"`、错误串含 `daemon.sock`）；`docs/guides/migration-im-push-by-agent-binding.md`「node id file」一节；`src/hyprial/daemon/impl/runtime/bridge.py` 的 `DaemonEventBridge.__init__`。dev 与 #112 合并树（`cdafa098d3`）逐行相同：黑盒各 11/14，daemon-lifecycle 各以同一 `TypeError` 退出。
 - 负责人：消息/身份线（node id 前置条件的所有者）。发现于 hc-intg 收口（#112）。
+
+## KP-183 `test_a_pid_that_cannot_be_signalled_is_reported_left_and_the_others_are_still_stopped` 本机全量偶发一次：`assert len(others) >= 2` 实得 1
+
+- 现象：`tests/tooling/release/shell/daemon/test_smoke_cleanup.py` 的这个用例在 hc-intg 收口的全量里失败一次（分支 `intg/hc-terminal-backend` 的 `9e2423ae6a`，`-n 4`）：`AssertionError: the fake app and the second daemon were not seen`，`assert 1 >= 2`，其中 `1 = len([3172548])`。同一轮里同文件的其余用例通过。
+- 影响：只是全量偶发一条红；没有证据表明产品的 smoke 或清理行为有问题（该用例跑的是真实的 `smoke_bundle.py` 与假 app，失败在测试自己的计数断言上）。
+- 规避：重跑该用例或该文件。
+- 决定：观察，不改断言，不加等待。原因未知。
+- 依据：该文件及其目录与 dev 逐字节相同（`git diff --quiet 4996472318 <分支> -- tests/tooling/release/shell/daemon/`）。之后的运行都没有再出现：同一分支 `a7c536bb9a` 的本机全量一次；公开 CI 在 `a7c536bb9a` 上的全量（4 片）一次；空闲时整文件 8 次（每次 10 passed，约 124 秒）；64 个占满 CPU 的进程下该用例 20 次（每次约 45 秒）。「CPU 负载下第二个子进程来不及被看到」这个猜想因此不成立，没有采用。代码里读到的事实：`smoke_bundle.py` 在 `stop_daemon` 等到第一个 daemon 退出之后才第一次调用 `carriers()`，而测试替身每次调用都先记录再抛错，所以计数只来自这一次枚举；它需要在那一次枚举里看到两个进程。哪两个进程、那次少的是哪一个，没有确定。
+- 负责人：CI / 发布维护者。发现于 hc-intg 收口（#112）。下次出现时先保存那次运行的 `evidence["steps"]` 与 ledger 的 `describe()` 输出，再判断。
