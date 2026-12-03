@@ -262,18 +262,19 @@ def pair(tmp_path, golden_daemon, monkeypatch) -> Iterator[Pair]:
     daemon = golden_daemon(id_form=True, user_agent=True)
     gate = Gate(b.fs)
     runtime = SimpleNamespace(facade=gate, close=lambda: None)
-    monkeypatch.setattr(daemon.app, "_require_orgfs_runtime", lambda: runtime, raising=False)
-    monkeypatch.setattr(daemon.app, "_orgfs_runtime", runtime, raising=False)
-    assert compose_conversation_recorder(
-        daemon.app, fs=gate, start=False, clock_ms=daemon.clock.ms
-    ) is not None
-    home = a.write_space()
-    assert home is not None
     try:
-        yield Pair(
-            a=a, b=b, gate=gate, app=daemon.app, clock_ms=daemon.clock,
-            home=home,
-        )
+        with monkeypatch.context() as patch:
+            patch.setattr(daemon.app, "_require_orgfs_runtime", lambda: runtime)
+            patch.setattr(daemon.app, "_orgfs_runtime", runtime)
+            assert compose_conversation_recorder(
+                daemon.app, fs=gate, start=False, clock_ms=daemon.clock.ms
+            ) is not None
+            home = a.write_space()
+            assert home is not None
+            yield Pair(
+                a=a, b=b, gate=gate, app=daemon.app, clock_ms=daemon.clock,
+                home=home,
+            )
     finally:
         close(b, a)
 

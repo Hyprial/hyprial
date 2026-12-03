@@ -18,6 +18,7 @@ from typing import Any
 
 import pytest
 
+from hyprial.daemon.impl.application import DaemonApplication
 from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
 from hyprial.daemon.impl.conversations import conversation_cell_id
 from hyprial.daemon.impl.delivery import DEFAULT_BODY_RETENTION_MS
@@ -36,6 +37,14 @@ from tests.support.golden.app import (
 )
 
 NAMES = {ALPHA: "alpha", BETA: "beta", GAMMA: "gamma"}
+
+
+@pytest.fixture(autouse=True)
+def offline_orgfs(monkeypatch):
+    def unavailable(_app):
+        raise RuntimeError("OrgFS unavailable")
+
+    monkeypatch.setattr(DaemonApplication, "_require_orgfs_runtime", unavailable)
 
 
 def _session(actor: str) -> dict[str, str]:

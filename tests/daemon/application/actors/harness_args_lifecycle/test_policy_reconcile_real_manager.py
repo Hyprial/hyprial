@@ -231,6 +231,7 @@ def test_a_kind_mismatch_stops_nothing_and_a_revert_recovers(real_rig: Any) -> N
 
 
 def _unseeded_running_then_composed(app: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
+    app.agents.create("foo", preferred_harness="claude")
     monkeypatch.setattr(cell_agents, "SEED_HARNESS", "seeding-disabled")
     _start(app)
     assert getattr(app, "_cell_runtime", None) is None

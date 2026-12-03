@@ -416,9 +416,6 @@ def test_kp116_legacy_channel_pin_never_binds_a_new_same_name_agent(
         from hyprial.daemon.impl.composition.cells import (
             agent_adapter_bindings_or_unknown,
         )
-        from tests.support.identity.cell_runtime import registry_cell_runtime
-
-        registry_cell_runtime(app)
         assert agent_adapter_bindings_or_unknown(app, new) == ()
     finally:
         _TEST_APPLICATIONS.remove(app)

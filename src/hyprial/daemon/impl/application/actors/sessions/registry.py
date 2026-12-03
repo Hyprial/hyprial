@@ -469,6 +469,7 @@ class _SessionRegistryMixin:
             interactive=True,
             cwd=command.cwd,
             session_ref=command.session_ref,
+            prepare_existing_home=False,
             provider=option_value(command.command, "--provider")
             or (existing_agent.provider if same_harness else None),
             model=option_value(command.command, "--model")

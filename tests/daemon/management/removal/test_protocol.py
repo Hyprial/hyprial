@@ -21,6 +21,7 @@ from tests.identity.agents.home.roots.lifecycle.support import (
 @pytest.fixture
 def app(tmp_path):
     app = _application(tmp_path)
+    registry_cell_runtime(app)
     app.handle("agent.create", {"name": "worker"})
     config = ChannelConfiguration(gateways=(replace(_gateway("app"), credential_ref="lark-app"),))
     (app.hyprial_home / "channels.json").write_text(json.dumps(config.to_json()))
@@ -34,7 +35,6 @@ def app(tmp_path):
     app._lark_client = LarkPortClient(runtime, events)
     app._harnesses = Harnesses()
     app._harnesses.status = lambda: ()
-    registry_cell_runtime(app)
     return app
 
 

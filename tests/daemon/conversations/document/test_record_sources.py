@@ -105,9 +105,11 @@ def test_a_daemon_reads_the_record_through_its_composed_orgfs(golden_daemon, mon
     booted.settle()
     booted.forget(sent)
     cell = cell_of(ALPHA, BETA, "conv-up")
-    assert booted.history(ALPHA, cell)["recordAvailable"] is False
-    monkeypatch.setattr(app, "_orgfs_runtime", runtime, raising=False)
-    page = booted.history(ALPHA, cell)
+    with monkeypatch.context() as sources:
+        sources.setattr(app, "_orgfs_runtime", None)
+        assert booted.history(ALPHA, cell)["recordAvailable"] is False
+        sources.setattr(app, "_orgfs_runtime", runtime)
+        page = booted.history(ALPHA, cell)
     assert page["recordAvailable"] is True
     assert ids(page) == [sent]
 
@@ -284,9 +286,9 @@ def test_a_record_split_across_two_homes_reads_as_one_document(held_home: int) -
 def _start(
     root: Path, monkeypatch: Any, before: Callable[[Path], None] = lambda _state: None
 ) -> RecordDaemon:
+    before(root / "home" / "state")
     daemon = build_golden_daemon(root, monkeypatch)
     app = daemon.app
-    before(Path(app.state_dir))
     runtime = app._require_orgfs_runtime()
     assert isinstance(runtime, OrgFsRuntime)
     recorder = compose_conversation_recorder(app, start=False, clock_ms=daemon.clock.ms)

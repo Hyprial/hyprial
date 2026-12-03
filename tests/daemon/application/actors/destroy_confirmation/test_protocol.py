@@ -110,12 +110,13 @@ def test_expired_preview_does_not_stop_agent(app, monkeypatch):
 
 @pytest.mark.parametrize('change', ['adapter-binding', 'routine'])
 def test_changed_dependencies_require_new_preview(app, monkeypatch, change):
-    from tests.support.identity.cell_runtime import bind_adapters, registry_cell_runtime
+    from tests.support.identity.cell_runtime import RegistryCellRuntime
 
-    registry_cell_runtime(app)
     preview = call(app, 'agent.destroy.preview', {'name': 'worker'})
     if change == 'adapter-binding':
-        bind_adapters(app, app.agents.require('worker'), ('lark-isolated-test',))
+        cells = RegistryCellRuntime(app.agents)
+        cells.bound[app.agents.require('worker').cell_id] = ('lark-isolated-test',)
+        monkeypatch.setattr(app._cell_runtime, 'lookup', cells.lookup)
     else:
         monkeypatch.setattr(app, '_routines_bound_to', lambda actor: [{'name': 'new', 'registrationId': 'r1'}])
     effects = []

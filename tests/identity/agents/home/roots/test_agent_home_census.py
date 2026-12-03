@@ -11,6 +11,7 @@ import pytest
 from typer.testing import CliRunner
 
 from hyprial.daemon.impl.application import DaemonApplication
+from hyprial.daemon.impl.composition.cells import close_cell_runtime
 from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from hyprial.shell.impl.cli.commands.common import support as _cli_support
 from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
@@ -593,6 +594,7 @@ def test_public_p2_defaults_and_census_share_classifier_without_writes(
 ) -> None:
     app.handle("agent.create", {"name": "public-p2", "preferredHarness": "pi"})
     app.agents.create("legacy-direct", preferred_harness="pi")
+    close_cell_runtime(app)
     before = _tree_snapshot(tmp_path / "home", tmp_path / "state")
     census = app.handle("agent.home-census", {})
     assert _tree_snapshot(tmp_path / "home", tmp_path / "state") == before
