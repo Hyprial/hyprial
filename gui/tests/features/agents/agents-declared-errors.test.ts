@@ -250,6 +250,36 @@ describe('agent.start declared error codes have honest UI wording (implS2)', () 
     });
   });
 
+  it.each([
+    ['HARNESS_CREDENTIAL_MISSING', 'claude', 'claude 凭据缺失，启动未完成。'],
+    ['HARNESS_CREDENTIAL_MISSING', 'codex', 'codex 凭据缺失，启动未完成。'],
+    ['HARNESS_LAUNCH_UNTRUSTED', 'pi', 'pi 项目目录未被信任，启动未完成。'],
+  ] as const)('%s names the harness from data.harness', (code, harness, expected) => {
+    const error = new AgentRequestError(code, 'private-path-sentinel', 'dispatched', { harness }, true);
+    expect(startFailureMessage(error)).toMatchObject({ dispatch: 'dispatched', text: expected });
+  });
+
+  it.each([
+    ['HARNESS_CREDENTIAL_MISSING', /凭据缺失，启动未完成/],
+    ['HARNESS_LAUNCH_UNTRUSTED', /项目目录未被信任，启动未完成/],
+  ] as const)('%s without data.harness keeps the neutral text', (code, reason) => {
+    const { text } = startFailureMessage(
+      new AgentRequestError(code, 'contract error', 'dispatched', null, true),
+    );
+    expect(text).toMatch(reason);
+  });
+
+  it('no start text is keyed by a concrete harness or vendor name', () => {
+    const retired = /CLAUDE_|CODEX_|PI_P2_|ANTHROPIC_|OPENAI_|GEMINI_/;
+    expect(Object.keys(START_DECLARED_ERROR_TEXT).filter((code) => retired.test(code))).toEqual([]);
+    for (const code of START_CODES) {
+      const { text } = startFailureMessage(
+        new AgentRequestError(code, 'contract error', 'dispatched', null, true),
+      );
+      expect(text, code).not.toMatch(retired);
+    }
+  });
+
   it('unknown dispatch stays 结果未知 and never claims success', () => {
     const { text, dispatch } = startFailureMessage(
       new AgentRequestError('DAEMON_ERROR', 'lost', 'unknown'),

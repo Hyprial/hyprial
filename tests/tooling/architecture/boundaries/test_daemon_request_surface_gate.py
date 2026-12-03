@@ -23,11 +23,25 @@ approved 2026-12-03)
   ``vendor-named-error-code`` -- the code itself names a Harness or a model
   vendor.  ``credential-location-field`` -- a declared property that carries a
   native directory or file path, or a projection or session root.
-  ``vendor-credential-example`` -- an example value that is a named vendor's
-  credential environment variable.  An example is documentation of the wire,
-  so a vendor credential there teaches the vendor layout just as a schema
-  field would; the vendor must be a named one, so a neutral fixture such as
-  ``EXAMPLE_API_KEY`` is user data and stays legal.
+  ``vendor-credential-example`` -- an example value that is a variable a
+  concrete harness reads as its own authentication.  An example is
+  documentation of the wire, so a harness auth variable there teaches the
+  harness's credential layout just as a schema field would.
+- The example rule is an explicit table of harness auth variables
+  (``HARNESS_AUTH_EXAMPLES``), not a name pattern (owner decision D4,
+  2026-12-03).  The table is a recorded decision, not something a scan of the
+  adapters can derive, and the reason is the status of each NAME:
+  ``DEEPSEEK_API_KEY`` is the spelling the product mandates for the grant a
+  DeepSeek model route reads (``model_provider.py``, ``model_routes``): a
+  user who wants DeepSeek must create the grant under that exact name, so the
+  example shows real usage and is user data.  ``ANTHROPIC_API_KEY`` and the
+  other three are the names a concrete harness accepts as its own login
+  (``_EXPLICIT_AUTH_NAMES`` in ``harnesses/claude/runtime.py``; the agy
+  adapter reads ``GEMINI_API_KEY``): no product rule makes an owner choose
+  them, so an example using one is teaching the harness's credential layout.
+  ``OPENAI_API_KEY`` and ``KIMI_API_KEY`` appear in no example and are not
+  in the table.  A neutral fixture such as ``EXAMPLE_API_KEY`` is user data
+  and stays legal.
 - Two names from the ruling are deliberately NOT in the field set, because
   reading their producers showed they are the user's own data or another
   domain, not Harness/Provider detail:
@@ -90,8 +104,13 @@ CREDENTIAL_LOCATION_FIELDS: frozenset[str] = frozenset(
     }
 )
 
-VENDOR_CREDENTIAL_EXAMPLE = re.compile(
-    r"^(?:" + "|".join(HARNESS_AND_VENDOR_NAMES) + r")_(?:API_KEY|TOKEN|SECRET)$"
+HARNESS_AUTH_EXAMPLES: frozenset[str] = frozenset(
+    {
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "CLAUDE_CODE_OAUTH_TOKEN",
+        "GEMINI_API_KEY",
+    }
 )
 
 
@@ -165,12 +184,12 @@ def _scan_schemas(node: Any, where: str, record: Any) -> None:
 
 
 def _scan_examples(node: Any, where: str, record: Any) -> None:
-    """Example values that are a named vendor's credential variable."""
+    """Example values that are a concrete harness's own authentication variable."""
 
     leaves: list[tuple[str, Any]] = []
     _walk_value(node, where, leaves)
     for path, value in leaves:
-        if isinstance(value, str) and VENDOR_CREDENTIAL_EXAMPLE.match(value):
+        if isinstance(value, str) and value in HARNESS_AUTH_EXAMPLES:
             record("vendor-credential-example", path, value)
 
 
@@ -342,8 +361,8 @@ def test_scan_flags_each_rule_on_a_synthetic_document() -> None:
     for field in sorted(CREDENTIAL_LOCATION_FIELDS):
         assert _kinds(_synthetic(field=field)) == ["credential-location-field"], field
 
-    assert _kinds(_synthetic(example="ANTHROPIC_API_KEY")) == ["vendor-credential-example"]
-    assert _kinds(_synthetic(example="OPENAI_API_KEY")) == ["vendor-credential-example"]
+    for example in sorted(HARNESS_AUTH_EXAMPLES):
+        assert _kinds(_synthetic(example=example)) == ["vendor-credential-example"], example
 
 
 def test_scan_is_quiet_on_neutral_spellings() -> None:
@@ -351,6 +370,7 @@ def test_scan_is_quiet_on_neutral_spellings() -> None:
 
     for code in (
         "HARNESS_CREDENTIAL_MISSING",
+        "HARNESS_LAUNCH_UNTRUSTED",
         "PROVIDER_KEY_NOT_FOUND",
         "PINE_LAUNCH_FAILED",
         "AGENT_HOME_ACCESS_FAILED",
@@ -363,8 +383,48 @@ def test_scan_is_quiet_on_neutral_spellings() -> None:
     for field in ("targetUri", "agentHomeMtimeMs", "cwd", "environmentPathDigest"):
         assert _kinds(_synthetic(field=field)) == [], field
 
-    assert _kinds(_synthetic(example="EXAMPLE_API_KEY")) == []
-    assert _kinds(_synthetic(example="MY_SERVICE_TOKEN")) == []
+    for example in (
+        "EXAMPLE_API_KEY",
+        "MY_SERVICE_TOKEN",
+        "DEEPSEEK_API_KEY",
+        "OPENAI_API_KEY",
+        "KIMI_API_KEY",
+    ):
+        assert _kinds(_synthetic(example=example)) == [], example
+
+
+def test_harness_failure_codes_carry_the_harness_field() -> None:
+    """A harness-related failure is a neutral code plus ``harness`` in ``data``.
+
+    ``agent.start`` must declare both neutral codes, so this is red while
+    either is missing or still named after its harness, and red again when a
+    declared one stops carrying the harness.  The set is exact: the harness
+    belongs to these two codes and to ``HARNESS_ARGS_INVALID``, which carried
+    it before this decision.  Every other launch code keeps the bare
+    ``lastError`` data, so a ``harness`` on one of them is a published field
+    nothing sends.
+    """
+
+    document = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+    method = next(
+        entry for entry in document["x-hyprial-methods"] if entry["name"] == "agent.start"
+    )
+    declared = {error["code"]: error for error in method["errors"]}
+    for code in ("HARNESS_CREDENTIAL_MISSING", "HARNESS_LAUNCH_UNTRUSTED"):
+        assert code in declared, f"agent.start does not declare {code}"
+    with_harness = {
+        code
+        for code, error in declared.items()
+        if "harness" in ((error.get("dataSchema") or {}).get("properties") or {})
+    }
+    assert with_harness == {
+        "HARNESS_CREDENTIAL_MISSING",
+        "HARNESS_LAUNCH_UNTRUSTED",
+        "HARNESS_ARGS_INVALID",
+    }, f"agent.start codes whose data declares harness: {sorted(with_harness)}"
+    for code in ("HARNESS_CREDENTIAL_MISSING", "HARNESS_LAUNCH_UNTRUSTED"):
+        properties = (declared[code].get("dataSchema") or {}).get("properties") or {}
+        assert properties["harness"].get("type") == "string", code
 
 
 def test_scan_reports_the_nested_location_of_a_finding() -> None:
@@ -453,7 +513,7 @@ def test_user_data_and_other_domains_are_not_credential_locations() -> None:
     ``environmentNames`` is what the owner named a grant's variables;
     ``env`` is the service-connect guide.  Neither is a Harness/Provider
     location, so neither is in the field set, and a neutral value inside them
-    is not flagged.  A named vendor's credential inside them still is.
+    is not flagged.  A harness's own auth variable inside them still is.
     """
 
     assert not {"environment", "environmentNames"} & CREDENTIAL_LOCATION_FIELDS
