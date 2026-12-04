@@ -5,13 +5,13 @@ import time
 import pytest
 from pathlib import Path
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.composition import CorrelatedDomainEvents, HarnessPortClient
-from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
-from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection, RemoveHarnessCommand
-from mobe.daemon.impl.lifecycle.lifecycle_receipts import LifecycleMutationFailed
+from mobe.core.app.composition import CorrelatedDomainEvents, HarnessPortClient
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.actor.facade import HarnessRuntimeFacade
+from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection, RemoveHarnessCommand
+from mobe.core.app.lifecycle.lifecycle_receipts import LifecycleMutationFailed
 from mobe.kernel import LifecycleMutationCompleted
 from mobe.kernel import LifecycleMutationRequest
 

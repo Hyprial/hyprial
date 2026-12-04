@@ -8,21 +8,21 @@ from pathlib import Path
 import pytest
 
 from contract_mock.contract import load_contract
-from mobe.daemon.impl.request_catalog.org.management_examples import (
+from mobe.core.edge.api.request_catalog.org.management_examples import (
     ORG_MANAGEMENT_EXAMPLES,
 )
-from mobe.daemon.impl.request_catalog.org.network_specs import (
+from mobe.core.edge.api.request_catalog.org.network_specs import (
     ORG_NETWORK_SPEC,
     ORG_PUBLISH_SPEC,
     ORG_REPAIR_SPEC,
 )
-from mobe.daemon.impl.request_catalog.org.removal_specs import (
+from mobe.core.edge.api.request_catalog.org.removal_specs import (
     ORG_DELETE_SPEC,
     ORG_EXECUTE_SPEC,
     ORG_LEAVE_SPEC,
     ORG_REMOVE_SPEC,
 )
-from mobe.daemon.impl.request_catalog.org.view_specs import (
+from mobe.core.edge.api.request_catalog.org.view_specs import (
     HOSTS_SPEC,
     TOP_SNAPSHOT_SPEC,
 )
@@ -74,7 +74,7 @@ def test_management_examples_are_consumed_by_contract_mock_loader(
 
 
 def test_success_gap_cannot_coexist_with_success_case() -> None:
-    from mobe.daemon.impl.request_catalog.org.management_examples.values import (
+    from mobe.core.edge.api.request_catalog.org.management_examples.values import (
         delete_complete,
     )
     from mobe.kernel import MethodExample, MethodExampleSet
@@ -111,10 +111,10 @@ def test_missing_success_without_explicit_gap_still_fails():
 
 def test_full_params_validation_precedes_http_identity_projection():
     from dataclasses import replace
-    from mobe.daemon.impl.request_catalog.org.orgfs.write_examples import (
+    from mobe.core.edge.api.request_catalog.org.orgfs.write_examples import (
         ORGFS_WRITE_EXAMPLES,
     )
-    from mobe.daemon.impl.request_catalog.org.orgfs.write_specs import (
+    from mobe.core.edge.api.request_catalog.org.orgfs.write_specs import (
         ORGFS_EXPORT_SPEC,
     )
     from mobe.kernel import ExampleSpecError

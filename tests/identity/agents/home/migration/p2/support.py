@@ -7,18 +7,18 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     AgentConfig,
     AgentRegistry,
 )
-from mobe.identity.impl.agents.migration._base import (
+from mobe.core.domain.cells.kinds.agent.migration._base import (
     AgentMigrationAuthorization,
     MigrationEntry,
     SupportKey,
     SupportMatrix,
     SupportRow,
 )
-from mobe.identity.impl.agents.migration.coordinator import (
+from mobe.core.domain.cells.kinds.agent.migration.coordinator import (
     AgentMigrationCoordinator,
     )
 

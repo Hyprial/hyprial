@@ -18,11 +18,11 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.model_provider import (
+from mobe.core.runtime.harness.model_provider import (
     DEEPSEEK_MODEL,
     DEEPSEEK_PROVIDER,
 )
-from mobe.daemon.impl.harnesses.pi.loader import (
+from mobe.core.edge.adapters.harness.pi.loader import (
     PiProjectTrustReceipt,
     pi_sdk_launch_from_public_projection,
 )

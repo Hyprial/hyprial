@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import legacy
+from mobe.core.edge.adapters.provider.provider_key_management import legacy
 from mobe.identity import ProviderKeys
 from mobe.kernel import DaemonRequestError, ipc_errors
 

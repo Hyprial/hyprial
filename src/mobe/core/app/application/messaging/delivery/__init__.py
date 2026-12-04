@@ -1,0 +1,13 @@
+"""Cluster package for the delivery application surface."""
+
+from mobe.core.app.application.messaging.delivery.lark import _LarkGatewayMixin
+from mobe.core.app.application.messaging.delivery.sends import _UserDeliveryMixin
+from mobe.core.app.application.messaging.delivery.status_queries import _DeliveryStatusMixin
+
+class _LarkGatewayComposite(
+    _LarkGatewayMixin,
+    _UserDeliveryMixin,
+    _DeliveryStatusMixin,
+):
+    """Composition of the cluster's parts."""
+

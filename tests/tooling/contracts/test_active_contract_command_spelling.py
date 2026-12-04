@@ -31,7 +31,7 @@ from typer.main import get_command
 # app whose commands existed only if an earlier test in the same process had
 # imported the entry (it passed in full runs, failed alone and under layered
 # selection; first seen on #2552 shard 3).
-from mobe.shell.impl.cli.runtime.entry import app
+from mobe.cli.runtime.entry import app
 
 ROOT = Path(__file__).resolve().parents[3]
 CONTRACT = ROOT / "contract"

@@ -96,7 +96,7 @@ mobe 目前有三个**互相独立、版本空间互不重叠**的协议面。�
 
 **稳定性**:基础帧 2026-08-07(`5e349bbc`);`origin_node` additive 扩展 2026-08-19(`43fc4d75`)。**标签:STABLE**——已经扛过一次真实的 additive 扩展且没有破坏旧解码器。
 
-**payload 内层 envelope(cell model 阶段 B,wire 方案 B,Allen 2026-11-03)**:①的帧逐字节不变;发送方把自己的 thread、conversation cell 与 class 写进**消息内层 schema**,即 payload JSON 对象的顶层键 `envelope`。定义/编解码:`src/mobe/daemon/impl/inbox/envelope/payload.py`;发送方写入点:`inbox/envelope/transport.py` 的 `EnvelopeStampingTransport`(包在 `ZenohDeliveryTransport` 外,只作用于 `deliver` 与 `transfer_custody`;daemon 经 `inbox/network.py` 的 `stamped_network_transport` 组装);接收方读取点:`InboxService.receive` 与 `accept_custody` 入口。
+**payload 内层 envelope(cell model 阶段 B,wire 方案 B,Allen 2026-11-03)**:①的帧逐字节不变;发送方把自己的 thread、conversation cell 与 class 写进**消息内层 schema**,即 payload JSON 对象的顶层键 `envelope`。定义/编解码:`src/mobe/core/domain/messaging/inbox/envelope/payload.py`;发送方写入点:`inbox/envelope/transport.py` 的 `EnvelopeStampingTransport`(包在 `ZenohDeliveryTransport` 外,只作用于 `deliver` 与 `transfer_custody`;daemon 经 `inbox/network.py` 的 `stamped_network_transport` 组装);接收方读取点:`InboxService.receive` 与 `accept_custody` 入口。
 
 | 键 | 类型 | 必选? | 语义 |
 |---|---|---|---|
@@ -252,7 +252,7 @@ that protocol: the durable outcome carries authored text, canonical digest,
 and attempt number, while the generic transport continues to treat the JSON
 frame as opaque bytes. The full encoded request remains capped at 256 KiB.
 
-自述位置:`src/mobe/cli.py:525`,原文"the daemon's version-1 newline-delimited JSON IPC protocol"。三套独立客户端实现共享同一套线格式:`cli.py:522`(`_daemon_request`,同步 CLI 客户端)、`mcp/unix.py:17`(`UnixDaemonConnection._request_sync`,MCP 门面客户端)、`daemon/application.py:1707-1801`(服务端)。
+自述位置:`src/mobe/cli/__main__.py:525`,原文"the daemon's version-1 newline-delimited JSON IPC protocol"。三套独立客户端实现共享同一套线格式:`cli.py:522`(`_daemon_request`,同步 CLI 客户端)、`mcp/unix.py:17`(`UnixDaemonConnection._request_sync`,MCP 门面客户端)、`daemon/application.py:1707-1801`(服务端)。
 
 ### 3.1 传输
 
@@ -551,7 +551,7 @@ daemon 意外丢失后，查询为空也不能证明此前的原生工作已经�
 重新计数。`processCpuSeconds` 仍只用于同一测量窗口的进程总量分母，不能
 代替各线程计数。原验收门槛保持：归因覆盖至少 70%，且 coverage CPU
 不得超过同窗口进程 CPU；未覆盖部分不得自动归为 IPC 工作。完整计算规则
-见 `src/mobe/daemon/impl/ipc/ipc_stats.py`，并由 IPC counter、后台工作、迟到完成和
+见 `src/mobe/core/edge/api/ipc/ipc_stats.py`，并由 IPC counter、后台工作、迟到完成和
 generation 重启控制测试约束。
 
 全 actor/effect 补充层新增 `runtime`，在通用 `ActorRuntime` 消息派发、通用
@@ -867,7 +867,7 @@ Allen 点名的两种漂移,给出代码里已经发生过的真实案例做反�
 
 - Zenoh key space:`src/mobe/transport/keys.py`
 - 现存五个 schema:`src/mobe/inbox/zenoh_link.py`(①)、`progress.py`(②)、`pull.py`(③)、`src/mobe/squire/addressing.py`(④⑤)。⑥`mobe-resource-manifest/v1` 已删除,历史存档见 git 历史(`src/mobe/proto/mapping.py`,已随整包删除)
-- daemon IPC:`src/mobe/cli.py:361-601`、`src/mobe/mcp/unix.py`、`src/mobe/daemon/application.py:1707-1801,1802-3387`
+- daemon IPC:`src/mobe/cli/__main__.py:361-601`、`src/mobe/mcp/unix.py`、`src/mobe/daemon/application.py:1707-1801,1802-3387`
 - channel protocol:`src/mobe/contracts/channel.py`、`src/mobe/mcp/channel.py`、`src/mobe/daemon/application.py:2155-2365,5443-5528`、`src/mobe/daemon/desired_state.py:142-219`
 - 演进反例(786d5ab 事故):`contract/e2e/run-upgrade-continuity.py:544-673`、`tests/test_upgrade_continuity_runner.py:68-`
 - 契约测试:`contract/wire/golden/{expectations,envelopes}.json`、`src/mobe/contracts/wire.py`、`tests/test_wire_contract_adapter.py`、`contract/wire/golden/validate.py`

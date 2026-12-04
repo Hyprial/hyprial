@@ -77,7 +77,7 @@ Allen 2026-09-14 G6 两句原话（逐字）：
 | `_ensure_agent` 生成、写入/合并 runtime capabilities | `D:src/mobe/daemon/application.py:6195–6251`，blob `68a5a8421b9fb9381dc1e3f6702423beb37923f4`；`D:src/mobe/agents/capabilities.py`，blob `a0fb32bb07aa2dac7c9aa4d15483af11cb4cc6f6` | 当前字段包含 harness/interactive/provider/model/tier/proactive_send/tool_injection/updated_at_ms；这与 Agent 的“no runtime state whatsoever”断言冲突 |
 | 注册刷新现状已有测试钉住 | `D:tests/test_agent_entity.py:75–110` 的 `test_capmx_*` | 这些旧断言读 Agent.capabilities；未来移动写入权威时需保留其事实检验、改为读 daemon 运行投影，不能直接删掉测试 |
 | managed CREATE 先 agent.create、后 harness.ensure | `D:src/mobe/daemon/lifecycle_manager.py:1179–1209,1247–1249,917–935,1083–1091`；blob `b42a05832846a19d842c5753b5bc2879e503188e` | 静态接线及等待次序，不是全部竞态的实跑证明；§3 单独列入口 |
-| CLI headless 与三个 TUI 提前请求 agent.create | `D:src/mobe/cli.py:5660–5690`；claude `4619/4834`、pi `5126/5217`、codex `5327/5374`；blob `9e1a8590e8c5a1a865ca3616c8603bcda62a3e7d` | 不用 session 注册倒推这些入口的创建时点 |
+| CLI headless 与三个 TUI 提前请求 agent.create | `D:src/mobe/cli/__main__.py:5660–5690`；claude `4619/4834`、pi `5126/5217`、codex `5327/5374`；blob `9e1a8590e8c5a1a865ca3616c8603bcda62a3e7d` | 不用 session 注册倒推这些入口的创建时点 |
 | 外部 session 接入可补建；恢复也有 seed 接线 | `D:src/mobe/daemon/application.py:3573–3588,6143–6182` | 补建/更新依赖行是否已存在；不把一个注册样例写成所有入口或所有恢复路径的全称 |
 | D 的 `src/mobe/pac/` 为 0 个条目 | `git ls-tree -r --name-only "${D}" -- src/mobe/pac/` | 正控：同次读取 D 的 Agent 字段成功；不存在 PAC 测试不能算 PAC 通过 |
 | P 的 LaunchSpec 七字段为 harness/provider/model/cwd/args/tier/probes | `P:src/mobe/pac/lifecycle.py:31–63`；blob `46fbdc3e2fab246bb4763fce067a3cd34c6bf53f` | PAC 当前保存运行配方，与目标的交身份边界有距离 |

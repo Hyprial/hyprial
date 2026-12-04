@@ -14,7 +14,7 @@ from tests.daemon.delivery.message.test_message_history import (
     _HistoryHarness,
 )
 
-from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.core.domain.messaging.conversations.keys import direct_key
 from mobe.kernel import mint_thread_id
 
 history_harness = history.harness

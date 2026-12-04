@@ -14,10 +14,10 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.cells.codec import encode
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellScope
-from mobe.daemon.impl.cells.ports import CellSpec
-from mobe.daemon.impl.cells.runtime import CellCache
+from mobe.core.domain.cells.codec import encode
+from mobe.core.domain.cells.model import Cell, CellBinding, CellScope
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.domain.cells.runtime import CellCache
 from mobe.identity import org_space_name
 
 from tests.daemon.cells.runtime.cell_runtime_support import (
@@ -265,7 +265,7 @@ def test_t_d1_8_an_undecodable_cache_row_is_skipped_counted_and_kept(
 
 
 def test_t_d1_10_one_blocked_space_never_stops_the_other(tmp_path: Path) -> None:
-    from mobe.daemon.impl.composition.cells.spaces import CellSpaces
+    from mobe.core.app.composition.cells.spaces import CellSpaces
 
     inner, first_space = org_fs()
     inner.create_space(org_space_name("group-beta"))

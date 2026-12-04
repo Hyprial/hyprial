@@ -11,10 +11,10 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.identity import AgentSecretStore
-from mobe.shell.impl.cli.commands.agent import secret as secret_commands
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.agent import secret as secret_commands
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 @pytest.fixture

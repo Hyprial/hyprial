@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.shell.impl.invites.casdoor import (
+from mobe.core.app.invites.casdoor import (
     USER_AGENT,
     CasdoorAccountClient,
     InvitePickupError,

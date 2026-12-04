@@ -20,14 +20,14 @@ import pytest
 from mcp.client.session import ClientSession
 from mcp.shared.memory import create_client_server_memory_streams
 
-from mobe.daemon.impl.mcp import (
+from mobe.core.edge.api.mcp import (
     StatelessDaemonProxy,
     UnixDaemonConnectionFactory,
     run_channel_session,
 )
-from mobe.daemon.impl.mcp.channel import ownership as channel_module
-from mobe.daemon.impl.mcp.channel import loops as channel_loops
-from mobe.daemon.impl.mcp.channel.ownership import (
+from mobe.core.edge.api.mcp.channel import ownership as channel_module
+from mobe.core.edge.api.mcp.channel import loops as channel_loops
+from mobe.core.edge.api.mcp.channel.ownership import (
     _identity_components,
     _owner_process_status,
     _OwnerProcessStatus,

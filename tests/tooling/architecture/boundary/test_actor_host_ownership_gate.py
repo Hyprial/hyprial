@@ -64,7 +64,7 @@ def test_mutation_new_private_registry_is_red(tmp_path: Path) -> None:
     shutil.copytree(SRC, tree, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     mutant = tree / "daemon" / "impl" / "leaked_owner.py"
     mutant.write_text(
-        "from mobe.daemon.impl.composition.actors import ActorHostRegistry\n"
+        "from mobe.core.app.composition.actors import ActorHostRegistry\n"
         "\n"
         "registry = ActorHostRegistry()\n",
         encoding="utf-8",
@@ -80,7 +80,7 @@ def test_mutation_attribute_style_construction_is_red(tmp_path: Path) -> None:
     shutil.copytree(SRC, tree, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     mutant = tree / "biz" / "impl" / "leaked_owner.py"
     mutant.write_text(
-        "from mobe.daemon.impl.composition import actors\n"
+        "from mobe.core.app.composition import actors\n"
         "\n"
         "registry = actors.ActorHostRegistry()\n",
         encoding="utf-8",

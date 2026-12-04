@@ -335,7 +335,7 @@ def test_first_seed_refuses_import_ledger_growth(tmp_path: Path) -> None:
         repo,
         lambda edges: edges.append(
             {
-                "path": "src/mobe/shell/impl/cli/commands/demo.py",
+                "path": "src/mobe/cli/commands/demo.py",
                 "module": "mobe.daemon",
                 "symbol": "BusinessStore",
                 "count": 1,
@@ -381,7 +381,7 @@ def test_first_seed_does_not_stringify_symbol_none(tmp_path: Path) -> None:
     def add_string_none(edges):
         edges.append(
             {
-                "path": "src/mobe/shell/impl/cli/commands/demo.py",
+                "path": "src/mobe/cli/commands/demo.py",
                 "module": "mobe.daemon",
                 "symbol": "None",
                 "count": 1,

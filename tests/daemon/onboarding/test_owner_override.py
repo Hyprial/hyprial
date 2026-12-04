@@ -2,11 +2,11 @@
 
 import pytest
 
-from mobe.daemon.impl.configuration.ownership import (
+from mobe.core.app.configuration.ownership import (
     DaemonOwnershipBusy,
     DaemonStateOwnershipFence,
 )
-from mobe.daemon.impl.onboarding.locks import BootstrapLocks
+from mobe.core.app.onboarding.locks import BootstrapLocks
 from mobe.identity import IdentityTransactionBusy, IdentityTransactionLock
 
 

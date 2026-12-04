@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.common.support import CliError
+from mobe.cli.commands.common.support import CliError
 from tests.shell.cli.groups.support import GROUP_ID, declared_codes, example, invoke, record
 
 COMMANDS = {

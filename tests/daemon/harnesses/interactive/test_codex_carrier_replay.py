@@ -7,12 +7,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessDelivery
-from mobe.daemon.impl.harnesses.carrier.codex_carrier_store import CodexCarrierStore
-from mobe.daemon.impl.harnesses.carrier.interactive_carrier_runtime import (
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.runtime.harness.carrier.codex_carrier_store import CodexCarrierStore
+from mobe.core.runtime.harness.carrier.interactive_carrier_runtime import (
     CarrierFetched,
 )
-from mobe.daemon.impl.harnesses.codex.carrier import CodexInteractiveCarrier
+from mobe.core.edge.adapters.harness.codex.carrier import CodexInteractiveCarrier
 
 ACTOR = "agent:probe:isolated:replay"
 SESSION = "replay-session"
@@ -57,10 +57,10 @@ def rig(tmp_path, monkeypatch):
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(tmp_path / "unused.sock"))
     monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
-    from mobe.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
+    from mobe.core.runtime.harness.streaming.process import StreamingTurnProcess
 
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.streaming.process.StreamingTurnProcess", Pump
+        "mobe.core.runtime.harness.streaming.process.StreamingTurnProcess", Pump
     )
     context = SimpleNamespace(
         now=1000.0,
@@ -269,7 +269,7 @@ def test_changed_turn_progress_resets_deadline_but_read_errors_do_not(rig):
 
 def test_real_pump_advances_after_unknown_without_native_interrupt(rig, monkeypatch):
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.streaming.process.StreamingTurnProcess",
+        "mobe.core.runtime.harness.streaming.process.StreamingTurnProcess",
         rig.real_pump,
     )
     rig.pending = {"a", "b", "c"}
@@ -308,7 +308,7 @@ def test_real_pump_advances_after_unknown_without_native_interrupt(rig, monkeypa
 
 
 def test_reopened_daemon_inbox_controls_recovered_batch(rig, tmp_path):
-    from mobe.daemon.impl.inbox import (
+    from mobe.core.domain.messaging.inbox import (
         DeliveryLifecycle,
         InboxMessage,
         InboxService,
@@ -453,7 +453,7 @@ def test_native_delta_activity_keeps_unchanged_thread_read_alive(rig):
 def test_socket_activity_is_turn_scoped_and_excludes_level_status():
     import threading
 
-    from mobe.daemon.impl.harnesses.codex.transport.connection import CodexRpcConnection
+    from mobe.core.edge.adapters.harness.codex.transport.connection import CodexRpcConnection
 
     connection = object.__new__(CodexRpcConnection)
     connection._turn_activity = {}
@@ -484,7 +484,7 @@ def test_socket_activity_is_turn_scoped_and_excludes_level_status():
 
 
 def test_late_final_after_unknown_is_ignored_without_reenqueue(rig):
-    from mobe.daemon.impl.harnesses.carrier.interactive_carrier_runtime import (
+    from mobe.core.runtime.harness.carrier.interactive_carrier_runtime import (
         CarrierFinalObserved,
     )
 
@@ -558,7 +558,7 @@ def test_batch_settled_while_waiting_in_fifo_never_reshows_settled_members(
     from dataclasses import replace
 
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.streaming.process.StreamingTurnProcess",
+        "mobe.core.runtime.harness.streaming.process.StreamingTurnProcess",
         rig.real_pump,
     )
     rig.pending = {"first", "a", "b"}
@@ -636,13 +636,13 @@ def test_reopened_inbox_cursor_is_replayed_by_daemon_not_locally(
     from dataclasses import replace
     from pathlib import Path
 
-    from mobe.daemon.impl.inbox import (
+    from mobe.core.domain.messaging.inbox import (
         DeliveryLifecycle,
         InboxMessage,
         InboxService,
         MemoryDeliveryTransport,
     )
-    from mobe.daemon.impl.inbox.batch.service import capture_batch
+    from mobe.core.domain.messaging.inbox.batch.service import capture_batch
 
     path = tmp_path / "cursor-inbox.sqlite3"
     private = tmp_path / "actor-state"

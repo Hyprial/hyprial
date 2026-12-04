@@ -74,7 +74,7 @@ class ModuleIndexTests(unittest.TestCase):
 
     def test_relative_form_minimal(self):
         index = ModuleIndex([])
-        self.assertEqual(index.relative_form("mobe.daemon.impl.sub", "mobe.kernel.c"), (4, "kernel.c"))
+        self.assertEqual(index.relative_form("mobe.core.app.sub", "mobe.kernel.c"), (4, "kernel.c"))
         self.assertEqual(index.relative_form("mobe.kernel", "mobe.kernel.impl.x"), (1, "impl.x"))
         self.assertEqual(index.relative_form("mobe", "mobe.x"), (1, "x"))
 

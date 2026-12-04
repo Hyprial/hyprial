@@ -11,9 +11,9 @@ from datetime import timedelta
 import pytest
 
 from tests.daemon.adapters.lark.outbound.test_lark_submission_outcome_unknown import make_rig as make_rig
-from mobe.daemon.impl.adapters.lark import LarkAdapter, LarkStateStore
-from mobe.daemon.impl.adapters.lark.state import store as state_module
-from mobe.daemon.impl.adapters.lark.worker.daemon_link import _Harness
+from mobe.core.edge.adapters.platform.lark import LarkAdapter, LarkStateStore
+from mobe.core.edge.adapters.platform.lark.state import store as state_module
+from mobe.core.edge.adapters.platform.lark.worker.daemon_link import _Harness
 from mobe.kernel import ipc_errors
 
 
@@ -100,7 +100,7 @@ def test_old_pending_schema_migrates_serially_across_adapter_processes(tmp_path)
     script = '''
 import sys
 from pathlib import Path
-from mobe.daemon.impl.adapters.lark.state.store import LarkStateStore
+from mobe.core.edge.adapters.platform.lark.state.store import LarkStateStore
 print('READY',flush=True)
 sys.stdin.readline()
 store=LarkStateStore(Path(sys.argv[1]),adapter=sys.argv[2])

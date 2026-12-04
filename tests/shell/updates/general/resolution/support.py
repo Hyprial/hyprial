@@ -12,11 +12,11 @@ from pathlib import Path
 import pytest
 
 
-import mobe.daemon.impl.updates as updates
+import mobe.core.app.updates as updates
 from urllib.parse import urlsplit
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 _FORGEJO_HOST = urlsplit(updates.FORGEJO_GIT_URL).hostname
 _OLD_VERSION = "0.4.0.dev0"

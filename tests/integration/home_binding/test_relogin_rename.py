@@ -12,14 +12,14 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.onboarding.account_lifecycle import (
+import mobe.cli.runtime.entry  # noqa: F401
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
-from mobe.daemon.impl.onboarding.operations import OperationService
-from mobe.daemon.impl.onboarding.runtime import BootstrapRuntime
-from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
+from mobe.core.app.onboarding.operations import OperationService
+from mobe.core.app.onboarding.runtime import BootstrapRuntime
+from mobe.core.edge.api.request_catalog.onboarding import CallContext, Surface
 from mobe.identity import (
     DIFFERENT_ACCOUNT_REASON,
     HOME_ACCOUNT_MIGRATION_GUIDE,
@@ -41,11 +41,11 @@ from mobe.identity import (
     write_device_record,
 )
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services
-from mobe.shell.impl.cli.commands.common.support import CliError
-from mobe.shell.impl.cli.commands.login import first_login
-from mobe.shell.impl.daemon_wiring import (
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services
+from mobe.cli.commands.common.support import CliError
+from mobe.cli.commands.login import first_login
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc
@@ -505,10 +505,10 @@ def test_daemon_startup_omits_ping_migration_and_never_rewrites_databases(
 def test_serving_and_bootstrap_share_the_default_conflict_reason() -> None:
     """A ``HOME_ACCOUNT_CONFLICT`` without a usable reason reads the same on both surfaces."""
 
-    from mobe.daemon.impl.application.onboarding.lifecycle.relogin import (
+    from mobe.core.app.application.onboarding.lifecycle.relogin import (
         _translated_identity_error,
     )
-    from mobe.daemon.impl.onboarding.lifecycle.identity import (
+    from mobe.core.app.onboarding.lifecycle.identity import (
         project_home_account_conflict,
     )
     from mobe.identity import IdentityError, IdentityPublicState

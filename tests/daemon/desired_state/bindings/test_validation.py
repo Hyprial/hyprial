@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from mobe.daemon.impl.desired_state.store import DesiredStateStore
+from mobe.core.runtime.agent.desired_state.store import DesiredStateStore
 from mobe.kernel import DesiredStateError, HarnessLaunchSpec
 from .test_transactions import candidate, prepare
 
@@ -69,7 +69,7 @@ def test_historical_receipt_does_not_claim_current_revision(tmp_path):
 def test_optional_snapshot_column_does_not_repeat_ghost_resolution(
     tmp_path, monkeypatch
 ):
-    from mobe.daemon.impl.desired_state import sqlite
+    from mobe.core.runtime.agent.desired_state import sqlite
 
     store = DesiredStateStore(tmp_path / "desired-state.json")
     store.save(store.load())
@@ -116,12 +116,12 @@ def test_inconsistent_operation_authority_refused_before_mutation(tmp_path, dama
             db.execute("DELETE FROM model_binding_operations WHERE operation_id='op-2'")
             db.execute("DELETE FROM model_bindings")
         else:
-            from mobe.daemon.impl.desired_state.bindings.models import (
+            from mobe.core.runtime.agent.desired_state.bindings.models import (
                 Configuration,
                 Operation,
                 request_digest,
             )
-            from mobe.daemon.impl.desired_state.bindings.schema import (
+            from mobe.core.runtime.agent.desired_state.bindings.schema import (
                 insert_operation,
             )
 

@@ -20,7 +20,7 @@ import struct
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.bootstrap import peer
+from mobe.core.app.application.onboarding.bootstrap import peer
 from mobe.kernel.impl.manysys.ipc import posix as local_ipc_posix
 
 

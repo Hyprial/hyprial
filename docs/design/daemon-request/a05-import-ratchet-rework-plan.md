@@ -30,7 +30,7 @@ day.
 
 Add `mobe.shell.prime_post_install_imports() -> frozenset[str]`:
 
-- implementation: `src/mobe/shell/impl/upgrade_bootstrap.py`
+- implementation: `src/mobe/core/app/upgrade_bootstrap.py`
 - public facade: add the exact symbol to `src/mobe/shell/interface.py`
   `_FACADE_EXPORTS`/`__all__`
 - it imports the 25 daemon, 5 identity and 1 kernel symbol currently in

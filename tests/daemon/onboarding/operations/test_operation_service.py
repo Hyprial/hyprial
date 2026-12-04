@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.onboarding.operations.journal as journal_module
-from mobe.daemon.impl.onboarding.operations import (
+import mobe.core.app.onboarding.operations.journal as journal_module
+from mobe.core.app.onboarding.operations import (
     OPERATION_STORE_COMMIT_UNCONFIRMED,
     OPERATION_STORE_CORRUPT,
     OPERATION_STORE_INSECURE,
@@ -29,7 +29,7 @@ from mobe.daemon.impl.onboarding.operations import (
     RECOVERY_SCOPE_MISMATCH,
     RecoveryAuthority,
 )
-from mobe.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     AUTH_OPERATION_CONFLICT,
     AUTH_OPERATION_NOT_FOUND,
     CallContext,
@@ -73,7 +73,7 @@ RECORD_FIELDS = {
 _FIFO_CHILD = """
 import sys
 from pathlib import Path
-import mobe.daemon.impl.onboarding.operations.journal as journal
+import mobe.core.app.onboarding.operations.journal as journal
 
 root = Path(sys.argv[1])
 journal._precheck_journal = lambda path: None

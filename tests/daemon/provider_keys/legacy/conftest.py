@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.provider_keys.api import AgentRef
+from mobe.core.edge.adapters.provider.provider_key_management.api import AgentRef
 from mobe.identity import ProviderKeys, SecretSource
 from mobe.kernel import DaemonRequestError, ipc_errors
 

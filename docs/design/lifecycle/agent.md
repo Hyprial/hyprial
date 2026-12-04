@@ -37,9 +37,9 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | owner | 创建 Agent | 后端确认后进入详情；未授权模型凭据也可存在 | `mobe agent create --name <name>` | `agent.create` | 有差异 | dev@4d676ec37 `src/mobe/shell/impl/cli/commands/agent/create.py:17-19`（name 为必填选项）；`src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py:348-405`；契约：有差异：无契约（MethodSpec 未声明）；#2210 也未声明 create。行为/字段：支持独立身份和偏好，但不接收/校验职责必填 |
-| 2 | owner | 编辑 Agent 配置 | 保存成功才更新详情；失败保留输入 | —（`mobe agent config rebind` 仅配置根迁移，不是详情编辑） | —（无通用 Agent 详情更新方法） | 缺口 | dev@4d676ec37 `src/mobe/daemon/impl/ipc/router.py:56-89`；`contract/cli/surface.json:33-76`：无职责/名称/偏好统一编辑入口；create 的 reuse 分支不是配置更新契约 |
-| 3 | owner | 确认删除 Agent | 后端确认后从列表消失 | `mobe agent destroy <name>` | `agent.destroy`（CLI 先调 `agent.destroy.preview`） | 有差异 | dev@4d676ec37 `src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py:795-865`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：不可逆删除，preview 未绑定 operationId |
+| 1 | owner | 创建 Agent | 后端确认后进入详情；未授权模型凭据也可存在 | `mobe agent create --name <name>` | `agent.create` | 有差异 | dev@4d676ec37 `src/mobe/cli/commands/agent/create.py:17-19`（name 为必填选项）；`src/mobe/core/app/application/actors/agents_admin/registry_ops.py:348-405`；契约：有差异：无契约（MethodSpec 未声明）；#2210 也未声明 create。行为/字段：支持独立身份和偏好，但不接收/校验职责必填 |
+| 2 | owner | 编辑 Agent 配置 | 保存成功才更新详情；失败保留输入 | —（`mobe agent config rebind` 仅配置根迁移，不是详情编辑） | —（无通用 Agent 详情更新方法） | 缺口 | dev@4d676ec37 `src/mobe/core/edge/api/ipc/router.py:56-89`；`contract/cli/surface.json:33-76`：无职责/名称/偏好统一编辑入口；create 的 reuse 分支不是配置更新契约 |
+| 3 | owner | 确认删除 Agent | 后端确认后从列表消失 | `mobe agent destroy <name>` | `agent.destroy`（CLI 先调 `agent.destroy.preview`） | 有差异 | dev@4d676ec37 `src/mobe/core/app/application/actors/agents_admin/registry_ops.py:795-865`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：不可逆删除，preview 未绑定 operationId |
 
 异常：名称或职责缺失时停在表单。详情目标不存在时显示“找不到该 Agent”。后端未接通时显示暂不可用，不使用开发预览的内存成功结果。
 
@@ -51,10 +51,10 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | owner | 查看 Agent 的凭据授权状态 | 显示后端返回的授权或未知状态 | `mobe agent secret ls <actor>`（不是 `secret list`） | `agent.secret.list`（PR #2210 有契约） | 有差异 | PR #2210@49d5f8dfe `src/mobe/daemon/impl/request_catalog/agent.py:463-487`；dev@4d676ec37 `src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py:258-279`：返回活动 grants，不含已撤销历史/待原主人/解封失败状态；不得补造统一状态 |
-| 2 | owner | 授予服务商凭据 | 授权成功后更新 grant 记录；不回显 Key | `mobe agent secret grant <actor> --source user-provider …`；`mobe agent provider grant-key …` | `agent.secret.grant`（批量 CLI 还读取 `agent.secret.list`） | 有差异 | dev@4d676ec37 `src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py:198-257`；`src/mobe/shell/impl/cli/commands/agent/provider/grant_key.py:83-153`；契约（grant）：有差异：无契约（MethodSpec 未声明）。行为/字段：grant 已实现，批量防覆盖编排仍在 CLI |
-| 3.a | owner | 启动 Agent | 运行态确认后显示实际 harness 与模型 | `mobe agent start pi --name <name> --headless …` | `lifecycle.start`（启动前另做身份/配置预检） | 有差异 | dev@4d676ec37 `src/mobe/shell/impl/cli/commands/agent/runtime/start.py:462-479`；`src/mobe/daemon/impl/ipc/router.py:626-634`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：启动已有 IPC，后续运行态另查 |
-| 3.b | owner | 启动 Agent | 运行态确认后显示实际 harness 与模型 | `mobe agent list --json`（`ps` 无对应 CLI） | `agent.list` / `ps`（运行态读取） | 有差异 | PR #2210@49d5f8dfe `src/mobe/daemon/impl/request_catalog/agent.py:442-461` 声明 list；dev@4d676ec37 `src/mobe/daemon/impl/application/actors/agents_registry.py:731-776`；`src/mobe/daemon/impl/ipc/router.py:478-479`（ps 仅 daemon 方法）；契约（ps）：有差异：无契约（MethodSpec 未声明）；list 已在 PR #2210 声明。行为/字段：harness/运行态来自 liveness，model 来自 Agent 记录，不能保证是进程内实际模型 |
+| 1 | owner | 查看 Agent 的凭据授权状态 | 显示后端返回的授权或未知状态 | `mobe agent secret ls <actor>`（不是 `secret list`） | `agent.secret.list`（PR #2210 有契约） | 有差异 | PR #2210@49d5f8dfe `src/mobe/core/edge/api/request_catalog/agent.py:463-487`；dev@4d676ec37 `src/mobe/core/app/application/actors/agents_admin/registry_ops.py:258-279`：返回活动 grants，不含已撤销历史/待原主人/解封失败状态；不得补造统一状态 |
+| 2 | owner | 授予服务商凭据 | 授权成功后更新 grant 记录；不回显 Key | `mobe agent secret grant <actor> --source user-provider …`；`mobe agent provider grant-key …` | `agent.secret.grant`（批量 CLI 还读取 `agent.secret.list`） | 有差异 | dev@4d676ec37 `src/mobe/core/app/application/actors/agents_admin/registry_ops.py:198-257`；`src/mobe/cli/commands/agent/provider/grant_key.py:83-153`；契约（grant）：有差异：无契约（MethodSpec 未声明）。行为/字段：grant 已实现，批量防覆盖编排仍在 CLI |
+| 3.a | owner | 启动 Agent | 运行态确认后显示实际 harness 与模型 | `mobe agent start pi --name <name> --headless …` | `lifecycle.start`（启动前另做身份/配置预检） | 有差异 | dev@4d676ec37 `src/mobe/cli/commands/agent/runtime/start.py:462-479`；`src/mobe/core/edge/api/ipc/router.py:626-634`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：启动已有 IPC，后续运行态另查 |
+| 3.b | owner | 启动 Agent | 运行态确认后显示实际 harness 与模型 | `mobe agent list --json`（`ps` 无对应 CLI） | `agent.list` / `ps`（运行态读取） | 有差异 | PR #2210@49d5f8dfe `src/mobe/core/edge/api/request_catalog/agent.py:442-461` 声明 list；dev@4d676ec37 `src/mobe/core/app/application/actors/agents_registry.py:731-776`；`src/mobe/core/edge/api/ipc/router.py:478-479`（ps 仅 daemon 方法）；契约（ps）：有差异：无契约（MethodSpec 未声明）；list 已在 PR #2210 声明。行为/字段：harness/运行态来自 liveness，model 来自 Agent 记录，不能保证是进程内实际模型 |
 
 异常：凭据已撤销、等待原主人设备或解封失败时，按后端结果分别显示。启动失败或状态未知时不显示在线。GUI 的启动、停止、授权和撤销按钮目前是占位动作，不表示生产写能力已接通。
 
@@ -66,9 +66,9 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Agent owner | 发起加入或移出组织 | 以组织权限和后端确认结果为准 | — | —（`org.acl.grant/revoke` 不是 Agent 组织归属） | 缺口 | dev@4d676ec37 `src/mobe/daemon/impl/ipc/router.py:56-89,246-266`；PR #2217@06a2aee3b `src/mobe/daemon/impl/request_catalog/org/context.py:178-182`：无 Agent 加入/移出组织及最后组织约束的公开方法 |
-| 2.a | Agent owner | 选择目标机器并确认迁移 | 成功后 owner 不变；目标机器接管运行 | `mobe host list`；`mobe agent move <name> --to <host> --dry-run --yes` | `hosts`；`transfer.plan` / `transfer.precheck`（编排预检） | 有差异 | dev@4d676ec37 `src/mobe/shell/impl/cli/commands/transfer/move.py:48-74,122-161`；`src/mobe/daemon/impl/ipc/router.py:637-645`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：SSH 冷迁移预检而非 GUI 目标选择 |
-| 2.b | Agent owner | 选择目标机器并确认迁移 | 成功后 owner 不变；目标机器接管运行 | `mobe agent move <name> --to <host> --yes` | `transfer.quiesce` / `transfer.receive` / `transfer.resume` / `transfer.complete` 等 | 有差异 | dev@4d676ec37 `src/mobe/shell/impl/cli/commands/transfer/move.py:106-161`；`src/mobe/daemon/impl/ipc/router.py:637-652`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：CLI/SSH 编排同 owner 冷迁移，非单一 GUI 迁移操作 |
+| 1 | Agent owner | 发起加入或移出组织 | 以组织权限和后端确认结果为准 | — | —（`org.acl.grant/revoke` 不是 Agent 组织归属） | 缺口 | dev@4d676ec37 `src/mobe/core/edge/api/ipc/router.py:56-89,246-266`；PR #2217@06a2aee3b `src/mobe/core/edge/api/request_catalog/org/context.py:178-182`：无 Agent 加入/移出组织及最后组织约束的公开方法 |
+| 2.a | Agent owner | 选择目标机器并确认迁移 | 成功后 owner 不变；目标机器接管运行 | `mobe host list`；`mobe agent move <name> --to <host> --dry-run --yes` | `hosts`；`transfer.plan` / `transfer.precheck`（编排预检） | 有差异 | dev@4d676ec37 `src/mobe/cli/commands/transfer/move.py:48-74,122-161`；`src/mobe/core/edge/api/ipc/router.py:637-645`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：SSH 冷迁移预检而非 GUI 目标选择 |
+| 2.b | Agent owner | 选择目标机器并确认迁移 | 成功后 owner 不变；目标机器接管运行 | `mobe agent move <name> --to <host> --yes` | `transfer.quiesce` / `transfer.receive` / `transfer.resume` / `transfer.complete` 等 | 有差异 | dev@4d676ec37 `src/mobe/cli/commands/transfer/move.py:106-161`；`src/mobe/core/edge/api/ipc/router.py:637-652`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：CLI/SSH 编排同 owner 冷迁移，非单一 GUI 迁移操作 |
 
 异常：移出最后一个组织应拒绝，是在途约束。组织加入审批的状态与事件仍待确认；不能设计成已上线按钮。迁移失败时须以后端回滚或恢复结果为准，不从页面进度推断完成。
 

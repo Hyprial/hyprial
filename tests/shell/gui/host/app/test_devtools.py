@@ -18,7 +18,7 @@ from typing import Any
 import httpx
 import pytest
 
-from mobe.shell.impl.gui.host.web.devtools import ATTACH_PATH, SCHEMA_PATH, DevTools
+from mobe.gui.host.web.devtools import ATTACH_PATH, SCHEMA_PATH, DevTools
 from tests.shell.gui.host.support import (
     ENDPOINT,
     UPSTREAM_TOKEN,

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
-from mobe.daemon.impl.application.netendpoints.endpoints import (
+from mobe.core.app.application.netendpoints.endpoints import (
     compose_daemon_worker_launch,
 )
 from .test_destroy import app as app, prepare

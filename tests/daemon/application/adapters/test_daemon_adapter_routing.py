@@ -18,15 +18,15 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from mobe.daemon.impl.composition.events import CorrelatedDomainEvents
-from mobe.daemon.impl.composition.ports import LarkPortClient
-from mobe.shell.impl.cli.commands.common.root import app
-from mobe.daemon.impl.application import DaemonApplication
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.app.composition.events import CorrelatedDomainEvents
+from mobe.core.app.composition.ports import LarkPortClient
+from mobe.cli.commands.common.root import app
+from mobe.core.app.application import DaemonApplication
+import mobe.cli.runtime.entry  # noqa: F401
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
-from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.cli.commands.common import support as _cli_support
 from tests.support.identity.cell_runtime import bound_cell, cell_runtime_stub
 
 OWNER = "alice"

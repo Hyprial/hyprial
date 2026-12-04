@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-import mobe.shell.impl.cli.commands.doctor.checks.org_metadata as org_metadata_module
-from mobe.shell.impl.cli.commands.common import support as _cli_support
+import mobe.cli.commands.doctor.checks.org_metadata as org_metadata_module
+from mobe.cli.commands.common import support as _cli_support
 
 
 def test_org_metadata_data_problems_warn_with_reported_values(

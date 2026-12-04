@@ -25,8 +25,8 @@ from collections.abc import Callable
 
 import pytest
 
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.links.zenoh_link import (
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.links.zenoh_link import (
     decode_delivery_frame,
     encode_delivery_frame,
 )

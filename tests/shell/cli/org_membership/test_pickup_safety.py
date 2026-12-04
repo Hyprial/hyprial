@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from mobe.shell.impl.invites import pending
+from mobe.core.app.invites import pending
 
 
 def test_failure_text_does_not_echo_account_or_bearer_secrets(monkeypatch, tmp_path):
@@ -31,7 +31,7 @@ def test_login_never_requests_bulk_accept(monkeypatch, tmp_path, json_output, is
     # This test also runs against the pre-O2c login implementation.
     import inspect
     from types import SimpleNamespace
-    from mobe.shell.impl.cli.commands.login import aftercare
+    from mobe.cli.commands.login import aftercare
 
     calls = []
 

@@ -2,9 +2,9 @@
 import json
 from pathlib import Path
 
-from mobe.daemon.impl.cells.observability.model import RunFacts
-from mobe.daemon.impl.cells.observability.policy import RunPolicies
-from mobe.daemon.impl.cells.observability.projection import RunProjection
+from mobe.core.domain.cells.observability.model import RunFacts
+from mobe.core.domain.cells.observability.policy import RunPolicies
+from mobe.core.domain.cells.observability.projection import RunProjection
 
 
 def _validate(value, schema):
@@ -59,7 +59,7 @@ def exercise_run_state() -> int:
 
 def exercise_run_state_display() -> int:
     """The same human diagnostics on list/top, without rewriting JSON facts."""
-    from mobe.shell.impl.cli.output.status import format_run_state
+    from mobe.cli.output.status import format_run_state
 
     corpus = json.loads(Path(__file__).with_name("run-state-display-vectors.json").read_text())
     for case in corpus["cases"]:

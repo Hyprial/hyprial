@@ -21,10 +21,10 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.service_connect import ServiceConnectError
-from mobe.daemon.impl.service_connect.derived import alternative_name
-from mobe.daemon.impl.service_connect.models import CatalogEntry
-from mobe.daemon.impl.service_grants.consumer import GrantConsumer
+from mobe.core.edge.services.service_connect import ServiceConnectError
+from mobe.core.edge.services.service_connect.derived import alternative_name
+from mobe.core.edge.services.service_connect.models import CatalogEntry
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer
 from mobe.kernel import ipc_errors
 from tests.daemon.service_connect.support import write_access
 from tests.daemon.service_grants.consumer.support import (
@@ -246,8 +246,8 @@ class _Source:
 def test_the_seam_keeps_the_record_drops_the_disagreeing_derived_device_and_tells_the_source() -> None:
     """The rule lives in service-connect's seam, so a source of any kind meets it."""
 
-    from mobe.daemon.impl.service_connect.derived import with_derived_devices
-    from mobe.daemon.impl.service_connect.models import AccessSnapshot, ProtectedDevice
+    from mobe.core.edge.services.service_connect.derived import with_derived_devices
+    from mobe.core.edge.services.service_connect.models import AccessSnapshot, ProtectedDevice
 
     record = ProtectedDevice.from_json({**_device(), "ports": [8080]})
     disagreeing = ProtectedDevice.from_json(_device(address="tcSomewhereElseForTests"))
@@ -261,8 +261,8 @@ def test_the_seam_keeps_the_record_drops_the_disagreeing_derived_device_and_tell
 
 
 def test_the_seam_merges_an_agreeing_device_and_tells_the_source_nothing_is_contested() -> None:
-    from mobe.daemon.impl.service_connect.derived import derived_access, with_derived_devices
-    from mobe.daemon.impl.service_connect.models import AccessSnapshot, ProtectedDevice
+    from mobe.core.edge.services.service_connect.derived import derived_access, with_derived_devices
+    from mobe.core.edge.services.service_connect.models import AccessSnapshot, ProtectedDevice
 
     record = ProtectedDevice.from_json({**_device(), "ports": [8080]})
     agreeing = ProtectedDevice.from_json(_device())

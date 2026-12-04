@@ -25,8 +25,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.orgfs import OrgFsError
-from mobe.daemon.impl.orgfs.composition.state.stores import JOIN_MARKER
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state.stores import JOIN_MARKER
 from mobe.kernel import atomic_json_write
 
 from ..support import Peer, Peers, eventually, text

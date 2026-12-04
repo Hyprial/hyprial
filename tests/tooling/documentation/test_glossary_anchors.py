@@ -209,15 +209,15 @@ class RealGlossaryAnchorTests(unittest.TestCase):
 
     def test_real_glossary_with_a_synthetic_bad_anchor_fails(self):
         text = (REPO / "GLOSSARY.md").read_text(encoding="utf-8")
-        anchor = "src/mobe/daemon/impl/cells/runtime/"
+        anchor = "src/mobe/core/domain/cells/runtime/"
         self.assertIn(f"| {anchor}", text)
         with tempfile.TemporaryDirectory(prefix="mobe-glossary-drift-") as directory:
             glossary = Path(directory) / "GLOSSARY.md"
-            glossary.write_text(text.replace(f"| {anchor}", "| src/mobe/daemon/impl/cells/runtime_gone/", 1), encoding="utf-8")
+            glossary.write_text(text.replace(f"| {anchor}", "| src/mobe/core/domain/cells/runtime_gone/", 1), encoding="utf-8")
             report = GATE.scan(REPO, glossary=glossary)
         self.assertEqual(report["status"], "FAIL")
         self.assertEqual([(row["kind"], row["anchor"]) for row in report["violations"]],
-                         [("missing-anchor-path", "src/mobe/daemon/impl/cells/runtime_gone/")])
+                         [("missing-anchor-path", "src/mobe/core/domain/cells/runtime_gone/")])
 
 
 if __name__ == "__main__":

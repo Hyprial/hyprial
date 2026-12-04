@@ -20,9 +20,9 @@ import ast
 import inspect
 from pathlib import Path
 
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService
-from mobe.daemon.impl.inbox import MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.tracking.watchdog import (
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage, InboxService
+from mobe.core.domain.messaging.inbox import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.tracking.watchdog import (
     REPEAT_AFTER_MS,
     UNFETCHED_ALERT_MS,
     InboxWatchdog,
@@ -34,8 +34,8 @@ NOW = 10_000_000
 
 
 def _native_watchdog_source() -> str:
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.daemon.impl.application.messaging.maintenance import _MaintenanceMixin
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.application.messaging.maintenance import _MaintenanceMixin
 
     assert DaemonApplication._watch_inbox_collection is _MaintenanceMixin._watch_inbox_collection
     assert DaemonApplication._on_dispatch_tick_completed is _MaintenanceMixin._on_dispatch_tick_completed

@@ -33,7 +33,7 @@ class PlanApplyEquivalenceTests(RepoFixture):
         )
         self.write(
             "src/mobe/agents/user.py",
-            "import mobe.daemon.impl.desired\n\nx = mobe.daemon.impl.desired.LaunchSpec\n",
+            "import mobe.core.app.desired\n\nx = mobe.core.app.desired.LaunchSpec\n",
         )
         self.write("docs/evidence/refactor-c0-2026-10-01/scan-final/references.json",
                    json.dumps({"python_references": [], "tracked_text_path_references": []}))
@@ -64,7 +64,7 @@ class PlanApplyEquivalenceTests(RepoFixture):
                 "status": "approved",
                 "expected_matches": 2,
                 "reason": "consumer rewrite",
-                "old_module": "mobe.daemon.impl.desired",
+                "old_module": "mobe.core.app.desired",
                 "new_module": "mobe.kernel.contracts",
                 "old_symbol": None,
                 "new_symbol": None,

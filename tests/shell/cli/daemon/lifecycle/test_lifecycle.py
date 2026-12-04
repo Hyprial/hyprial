@@ -27,8 +27,8 @@ import signal
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.bootstrap import wire
-from mobe.daemon.impl.application.onboarding.lifecycle import ownerless as lifecycle
+from mobe.core.app.application.onboarding.bootstrap import wire
+from mobe.core.app.application.onboarding.lifecycle import ownerless as lifecycle
 from mobe.kernel import process_birth_identity
 
 
@@ -288,9 +288,9 @@ def test_the_ready_marker_names_the_process_and_is_removed_only_when_it_is_ours(
 def test_daemon_process_entry_sets_private_umask_once_across_phases(monkeypatch, tmp_path):
     import sys
     import mobe.kernel as kernel_module
-    from mobe.daemon.impl.application import startup as startup_module
-    from mobe.shell.impl.cli.runtime import entry as cli_entry
-    from mobe.shell.impl.gui.host import __main__ as gui_host_main
+    from mobe.core.app.application import startup as startup_module
+    from mobe.cli.runtime import entry as cli_entry
+    from mobe.gui.host import __main__ as gui_host_main
 
     assert not hasattr(lifecycle, "apply_private_umask")
     assert not hasattr(startup_module, "apply_private_umask")

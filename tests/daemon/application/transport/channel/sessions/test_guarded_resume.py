@@ -9,7 +9,7 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonRequestError
+from mobe.core.app.application import DaemonRequestError
 
 from ..support import (
     FakeInbox,

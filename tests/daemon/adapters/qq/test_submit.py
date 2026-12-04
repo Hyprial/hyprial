@@ -6,7 +6,7 @@ import asyncio
 from pathlib import Path
 from types import SimpleNamespace
 
-from mobe.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AudienceSnapshot,
     ChatRef,
     NativeSubmissionOutcome,
@@ -74,7 +74,7 @@ class SubmitEnv:
             await self.http.stop()
 
     async def build(self, *, inbound: tuple[str, int] = ("message-1", 1_000_000)):
-        from mobe.daemon.impl.adapters.qq.provider import QQOfficialBotRuntime
+        from mobe.core.edge.adapters.platform.qq.provider import QQOfficialBotRuntime
 
         self.components = build_components(
             http=self.http,
@@ -314,7 +314,7 @@ def test_reconcile_keeps_ambiguous_outcome_unknown_without_http(tmp_path: Path) 
 
 def test_resolve_rejects_proactive_send_and_foreign_scope(tmp_path: Path) -> None:
     async def scenario() -> None:
-        from mobe.daemon.impl.adapters.contracts import AuthorizedChatTarget
+        from mobe.core.edge.adapters.platform.contracts import AuthorizedChatTarget
 
         async with SubmitEnv(tmp_path) as env:
             runtime = await env.build()
@@ -328,7 +328,7 @@ def test_resolve_rejects_proactive_send_and_foreign_scope(tmp_path: Path) -> Non
                 None,
                 None,
             )
-            from mobe.daemon.impl.adapters.contracts import AdapterInstanceRef
+            from mobe.core.edge.adapters.platform.contracts import AdapterInstanceRef
 
             foreign_instance = AdapterInstanceRef(
                 "qq-9",

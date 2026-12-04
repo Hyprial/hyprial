@@ -18,12 +18,12 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.netendpoints.reconcile_requests import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.netendpoints.reconcile_requests import (
     ForwardingReconcileRequests,
 )
-from mobe.daemon.impl.correlation.bounded_cadence import CadenceCompleted
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.correlation.bounded_cadence import CadenceCompleted
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 
@@ -196,7 +196,7 @@ def test_request_without_a_supervisor_is_refused_loudly(application) -> None:
 
 def test_access_changed_without_a_supervisor_logs_unscheduled(application) -> None:
     """Through the handler helper, not the inner scheduler (review 0d910d1d2 P2)."""
-    from mobe.daemon.impl.org.network.ipc import _access_changed
+    from mobe.core.domain.cells.kinds.org.network.ipc import _access_changed
 
     app, log = application
     app._forwarding_supervisor = None

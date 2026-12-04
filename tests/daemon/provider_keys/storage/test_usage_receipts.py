@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.provider_keys.storage import receipts
+from mobe.core.edge.adapters.provider.provider_key_management.storage import receipts
 from mobe.kernel.impl.manysys.fs import private_access
 
 KEY_ID = "pk.mfrggzdfmztwq2lknnwg23tpob"

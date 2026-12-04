@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError
 from tests.identity.agents.home.roots.lifecycle.support import (
     _application,
@@ -146,8 +146,8 @@ def test_claimed_failure_replays_without_repeating_effect(app, monkeypatch):
 
 
 def test_gui_confirmation_is_bound_to_admitted_view(app):
-    from mobe.daemon.impl.application.onboarding import admitted_onboarding_context
-    from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
+    from mobe.core.app.application.onboarding import admitted_onboarding_context
+    from mobe.core.edge.api.request_catalog.onboarding import CallContext, Surface
 
     def context(view):
         return CallContext(Surface('home', 'control', view, 'generation'), 'serving', 'local-gui')

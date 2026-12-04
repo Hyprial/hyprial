@@ -4,7 +4,7 @@ import copy
 import json
 from pathlib import Path
 
-from mobe.daemon.impl.ipc.wire import evaluate_case
+from mobe.core.edge.api.ipc.wire import evaluate_case
 
 ROOT = Path(__file__).resolve().parents[3] / 'contract/wire/golden'
 

@@ -18,8 +18,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
-from mobe.daemon.impl.inbox.contracts.api import (
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.domain.messaging.inbox.contracts.api import (
     DeliveryLifecycle,
     InboxMessage,
 )
@@ -222,7 +222,7 @@ def test_an_undeliverable_in_channel_notice_is_held_not_diverted(
 
 
 def _default_conversation_request(message_id: str, sender: str) -> InboxMessage:
-    from mobe.daemon.impl.conversations.ids import default_conversation_id
+    from mobe.core.domain.messaging.conversations.ids import default_conversation_id
 
     return InboxMessage(
         message_id=message_id,

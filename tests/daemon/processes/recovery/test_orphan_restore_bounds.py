@@ -5,9 +5,9 @@ import weakref
 
 import pytest
 
-from mobe.daemon.impl.processes.orphan.models import _OrphanEntry
-from mobe.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
-from mobe.daemon.impl.processes.storage.journal import CustodyJournal
+from mobe.core.app.processes.orphan.models import _OrphanEntry
+from mobe.core.app.processes.orphan_processes import OrphanProcessRegistry
+from mobe.core.app.processes.storage.journal import CustodyJournal
 from mobe.kernel import ProcessLiveness, ProcessLivenessState, atomic_json_write
 
 

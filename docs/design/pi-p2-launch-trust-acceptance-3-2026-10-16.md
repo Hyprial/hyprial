@@ -19,8 +19,8 @@ C2 的正向断言已恢复，先红证据成立。
 状态：FAIL。
 
 位置：
-src/mobe/daemon/impl/harnesses/pi/loader.py，find_pi_package_root_or_none。
-src/mobe/daemon/impl/harnesses/pi/rpc_client.py，PiRpcClient.__init__。
+src/mobe/core/edge/adapters/harness/pi/loader.py，find_pi_package_root_or_none。
+src/mobe/core/edge/adapters/harness/pi/rpc_client.py，PiRpcClient.__init__。
 
 新增 helper 捕获 find_pi_package_root 的 ValueError，返回 None。
 PiRpcClient 随即使用普通 CLI 的 RPC 模式。

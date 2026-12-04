@@ -11,8 +11,8 @@
   - `dev@bccc754d`（本文件所在分支的基线）；
   - `refactor/reconstruct-modules@d59a58a2`（深模块重构线，将合入 dev）。
   - **清单取自重构线**：它就是即将落到 dev 的命令树，命令实现位于
-    `src/mobe/shell/impl/cli/commands/`（下文简写为 `cc/`），一级注册汇总于
-    `src/mobe/shell/impl/cli/runtime/entry.py:254-282`。下文所有代码 `file:line` 均为重构线路径；
+    `src/mobe/cli/commands/`（下文简写为 `cc/`），一级注册汇总于
+    `src/mobe/cli/runtime/entry.py:254-282`。下文所有代码 `file:line` 均为重构线路径；
     两棵树的差异单列在 3.1。重构线随后（#1125，已合入）把 `cli_commands/`、`cli_runtime/` 移到
     `shell/impl/cli/{commands,runtime}/`，文件名与行号不变，只是目录前缀不同；本文路径已按新前缀更新。
 - 范围：只分析 Python CLI 的命令面（一级为主，完整列出二、三级）；本文件不修改任何命令、IPC 或运行时行为
@@ -86,7 +86,7 @@
 
 导出方法：`typer.main.get_command(app)` 后对每层 `list_commands/get_command` 递归，读取
 `hidden` 与 `invoke_without_command`；dev 从 `mobe.cli`、重构线从
-`mobe.shell.impl.cli_runtime.entry` 取 `app`。两树一级名与可见性逐行一致；二级及帮助文案差异只有：
+`mobe.core.app.cli_runtime.entry` 取 `app`。两树一级名与可见性逐行一致；二级及帮助文案差异只有：
 
 | 位置 | dev@bccc754d | refactor@d59a58a2 |
 |---|---|---|
@@ -209,7 +209,7 @@ warning → hide → usage gate → remove 周期**没有执行**，是直接删
 | E 观察面等 actor-status | **前置已满足，未做** | `94f0995e`（2026-08-24）合入统一 actor-status；观察面又新增 `worktrees`、`query` |
 | F `agent` 不并入 `start/down` | **维持** | `agent` 已扩到 11 叶 + 3 个三级组，仍与 runtime binding 分开 |
 | G `lark-auth` → `adapter user-auth` | **已做** | R9 已删除旧一级入口，并同步 runner 与人工完成提示 |
-| H `mcp` 内部化 | **未做**，面变大 | 新增隐藏 `claude-turn-ended`（`cc/adapters/mcp.py:84`，`17730bc5` 2026-09-30），同日即被 stdlib 模块 `mobe.biz.impl.turn_pulse` 取代为 Stop hook（`cb3d004a`），仓内只剩测试调用 |
+| H `mcp` 内部化 | **未做**，面变大 | 新增隐藏 `claude-turn-ended`（`cc/adapters/mcp.py:84`，`17730bc5` 2026-09-30），同日即被 stdlib 模块 `mobe.core.app.turn_pulse` 取代为 Stop hook（`cb3d004a`），仓内只剩测试调用 |
 | I 隐藏 `transfer-*` → `transfer internal` | **未做**，面变大 | 隐藏一级从 3 个增至 5 个（新增 `cred-stage`、`container-home`），另有 7 个可见 bundle/credential 一级 |
 | J `daemon run` / `autoupdate run` 保留 | **维持** | `daemon run` 新增 desktop 调用者（`runtime/boot.rs:235`） |
 | K 退役 `channel` | **已做**（直接删除） | 见 4.1 |
@@ -465,7 +465,7 @@ destructive quiesce **之前**通过 capability/version 协商选择拼写；持
 #### AA（新）. 隐藏 `mcp claude-turn-ended`：产品内已无调用者
 
 `17730bc5`（2026-09-30）加入它作为 Claude Stop hook；同日 `cb3d004a` 因 `mobe.cli` 导入耗时超过
-hook 超时，把 Stop hook 换成 stdlib 模块 `python -m mobe.biz.impl.turn_pulse`。当前仓内只有
+hook 超时，把 Stop hook 换成 stdlib 模块 `python -m mobe.core.app.turn_pulse`。当前仓内只有
 `tests/shell/cli/agents/claude/test_hooks.py:51-70` 调用它。唯一可能的真实调用者是
 `17730bc5`–`cb3d004a` 之间版本启动、至今未重启的 Claude 会话。建议保留 parser 一个发布周期后删除
 （它已隐藏，不占 help）。破坏性：**低**。

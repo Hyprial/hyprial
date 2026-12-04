@@ -14,9 +14,9 @@ import json
 import signal
 import threading
 
-from mobe.shell.impl.gui.host import __main__ as host_main
-from mobe.shell.impl.gui.host.app import HostApp
-from mobe.shell.impl.gui.host.local import LocalDaemon
+from mobe.gui.host import __main__ as host_main
+from mobe.gui.host.app import HostApp
+from mobe.gui.host.local import LocalDaemon
 from tests.shell.gui.host.local.support import world
 from tests.shell.gui.host.local.test_serve_local import RUN_BOUND_SECONDS, arguments, launcher_environment
 from tests.shell.request_http.rebind.support import OWNER, write_home

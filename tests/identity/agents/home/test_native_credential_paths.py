@@ -17,13 +17,13 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents.home.native_credential import (
+from mobe.core.runtime.agent.home.native_credential import (
     NativeCredentialError,
     install_native_credential_set,
     native_secrets_root,
     remove_native_credentials,
 )
-from mobe.identity.impl.agents.runtime.context import _ensure_private_directory
+from mobe.core.domain.cells.kinds.agent.runtime.context import _ensure_private_directory
 from mobe.kernel import ipc_errors
 
 SECRET = b'{"k":"never-echo-sk-ant-oat-0123456789"}'

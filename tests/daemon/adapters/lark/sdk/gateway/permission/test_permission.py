@@ -4,8 +4,8 @@ import json
 from types import SimpleNamespace
 import lark_oapi as lark
 from lark_oapi.api.im.v1 import CreateMessageResponse
-from mobe.daemon.impl.adapters.lark import LarkApiError, LarkSdkGateway
-from mobe.daemon.impl.adapters.lark.credentials.scopes import LarkScopeRecovery
+from mobe.core.edge.adapters.platform.lark import LarkApiError, LarkSdkGateway
+from mobe.core.edge.adapters.platform.lark.credentials.scopes import LarkScopeRecovery
 
 from ..support import (
     FakeClient,

@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.teleport.wiring import source_ops
-from mobe.daemon.impl.runtime import DaemonEventBridge
+from mobe.core.app.application import DaemonApplication
+from mobe.core.engine.teleport.wiring import source_ops
+from mobe.core.app.runtime import DaemonEventBridge
 
 
 SOURCE_ROOT = Path(__file__).resolve().parents[4] / 'src/mobe'
@@ -112,7 +112,7 @@ def _assert_runtime_inbox_composition(tree: ast.Module) -> None:
     assert sum(isinstance(base, ast.Name) and base.id == '_WiringTransportMixin'
                for base in application.bases) == 1
     assert any(isinstance(node, ast.ImportFrom)
-               and node.module == 'mobe.daemon.impl.application.wiring.transport'
+               and node.module == 'mobe.core.app.application.wiring.transport'
                and any(alias.name == '_WiringTransportMixin' for alias in node.names)
                for node in tree.body)
     wiring = unique_class('_WiringTransportMixin')

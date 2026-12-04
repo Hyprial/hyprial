@@ -5,7 +5,7 @@ Only files the launcher itself persisted under the selected state root:
 - `<state>/claude-channel-<sessionRef>-<nonce>.json`: per-launch Claude MCP
   config. Rewrite `mcpServers.*.args` where the prefix is exactly
   `["-m", "mobe.cli", "mcp", <entry>, ...]` to
-  `["-m", "mobe.daemon.impl.mcp.entry", <entry>, ...]`.
+  `["-m", "mobe.core.edge.api.mcp.entry", <entry>, ...]`.
 - Any settings-shaped JSON discovered beside it (current releases pass
   `--settings` inline, so normally none): recursively rewrite
   `hooks.*[].hooks[].args` only under the same exact prefix.

@@ -16,12 +16,12 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
-from mobe.daemon.impl.request_catalog import agent as agent_catalog
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
+from mobe.core.edge.api.request_catalog import agent as agent_catalog
 from mobe.identity import SecretSource
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 OWNER = "spec-owner"
 NODE = "spec-node"
@@ -353,8 +353,8 @@ def test_an_unmigrated_agent_method_still_routes_through_the_legacy_branch(
 def test_start_failure_projection_is_fenced_and_does_not_echo_worker_output():
     from dataclasses import replace
     from types import SimpleNamespace
-    from mobe.daemon.impl.application.messaging.status.snapshots import _WorkerSnapshotMixin
-    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
+    from mobe.core.app.application.messaging.status.snapshots import _WorkerSnapshotMixin
+    from mobe.core.app.lifecycle_manager import LifecycleOperation
     from tests.daemon.lifecycle.process.manager.support import _spec
 
     target = _spec("worker")

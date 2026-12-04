@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.request_catalog.registry import (
+from mobe.core.edge.api.request_catalog.registry import (
     METHOD_REGISTRY,
     MethodRegistry,
     verify_registry,

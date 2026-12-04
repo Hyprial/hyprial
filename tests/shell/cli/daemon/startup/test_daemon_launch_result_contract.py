@@ -25,11 +25,11 @@ import pytest
 
 from mobe.kernel import ipc_errors
 from mobe.kernel import DaemonLaunchResult
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.common.support as _cli_owner_1
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.support as _cli_owner_1
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 # Mirror the runner import convention (tests/test_e2e_runner_teardown.py):
 # the scenario helpers live outside the package and put their own directory

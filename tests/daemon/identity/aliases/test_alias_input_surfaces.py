@@ -8,20 +8,20 @@ from pathlib import Path
 import pytest
 import yaml
 
-from mobe.daemon.impl.alias_resolver import (
+from mobe.core.app.alias_resolver import (
     AliasKind,
     AliasRecord,
     AliasResolver,
     StaticAliasSource,
 )
 from mobe.identity import AgentError
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.pac.graphs.reactor import NullSender
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from mobe.daemon.impl.pac.workflows.runtime.types import WorkflowServiceError
-from mobe.daemon.impl.pac.contracts.workflow import load_workflow_text
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.workflows.runtime.types import WorkflowServiceError
+from mobe.core.domain.pac.contracts.workflow import load_workflow_text
 from mobe.identity import DeviceRecord, write_device_record
-from mobe.daemon.impl.configuration.identity import write_settings_identity
+from mobe.core.app.configuration.identity import write_settings_identity
 from tests.kernel.actors.identity.support import _registered, application
 from tests.support.runtime._owned_applications import close_application
 

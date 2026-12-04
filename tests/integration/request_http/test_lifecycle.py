@@ -14,8 +14,8 @@ import pytest
 
 from mobe import __version__
 from mobe.daemon import daemon_catalog as local_catalog
-from mobe.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from mobe.shell.impl.request_http.server import RequestHttpServer, StartupRefusal
+from mobe.core.edge.api.request_http.config import Budgets, RequestHttpConfig
+from mobe.core.edge.api.request_http.server import RequestHttpServer, StartupRefusal
 
 OWNER = "h01-owner"
 NODE = "h01-node"
@@ -32,7 +32,7 @@ from tests.integration.request_http.conftest import (  # noqa: E402
 def _start_invalid(isolation, payload: dict) -> subprocess.CompletedProcess[str]:
     config = write_config(isolation, payload)
     return subprocess.run(
-        [sys.executable, "-m", "mobe.shell.impl.request_http", "serve", "--config", str(config)],
+        [sys.executable, "-m", "mobe.core.edge.api.request_http", "serve", "--config", str(config)],
         cwd=isolation.root,
         env=_clean_env(),
         capture_output=True,
@@ -61,7 +61,7 @@ def test_capability_file_is_private_and_the_endpoint_is_loopback(http_server: Ht
 def test_second_instance_exits_4_without_touching_the_first(http_server: HttpProcess) -> None:
     config = http_server.isolation.root / "request-http.json"
     second = subprocess.run(
-        [sys.executable, "-m", "mobe.shell.impl.request_http", "serve", "--config", str(config)],
+        [sys.executable, "-m", "mobe.core.edge.api.request_http", "serve", "--config", str(config)],
         cwd=http_server.isolation.root,
         env=_clean_env(),
         capture_output=True,
@@ -79,7 +79,7 @@ def test_second_instance_exits_4_without_touching_the_first(http_server: HttpPro
 def test_sigterm_drains_and_removes_the_capability_file(isolation, daemon) -> None:
     config = write_config(isolation)
     process = subprocess.Popen(
-        [sys.executable, "-m", "mobe.shell.impl.request_http", "serve", "--config", str(config)],
+        [sys.executable, "-m", "mobe.core.edge.api.request_http", "serve", "--config", str(config)],
         cwd=isolation.root,
         env=_clean_env(),
         stdin=subprocess.DEVNULL,
@@ -219,7 +219,7 @@ def test_a_local_gui_config_is_refused_by_the_standalone_entry_and_hosts_nothing
     config = _local_gui_config(isolation, owner=None, actor=None)
 
     process = subprocess.Popen(
-        [sys.executable, "-m", "mobe.shell.impl.request_http", "serve", "--config", str(config)],
+        [sys.executable, "-m", "mobe.core.edge.api.request_http", "serve", "--config", str(config)],
         cwd=isolation.root,
         env=isolation.env,
         stdin=subprocess.DEVNULL,

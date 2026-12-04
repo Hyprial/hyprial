@@ -8,10 +8,10 @@ from pathlib import Path
 
 from tests.support.runtime._tmp import mobe_test_tmp_root
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
-from mobe.daemon.impl.route_registration import RouteRegistrationClient, RouteRegistrationIo
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.route_registration import RouteRegistrationClient, RouteRegistrationIo
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
@@ -24,9 +24,9 @@ from mobe.daemon.impl.inbox import (
     ZenohInboxEndpoint,
     publish_fetch_receipt,
 )
-from mobe.daemon.impl.inbox.tracking.progress import ProgressEvent, encode_progress_event
-from mobe.daemon.impl.transport import LivelinessDirectory, ZenohConfig, ZenohTransport
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.domain.messaging.inbox.tracking.progress import ProgressEvent, encode_progress_event
+from mobe.core.edge.adapters.transport.transport import LivelinessDirectory, ZenohConfig, ZenohTransport
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.actor_hosts import new_actor_host
 
 

@@ -17,7 +17,7 @@ from __future__ import annotations
 import pytest
 
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.model_provider import (
+from mobe.core.runtime.harness.model_provider import (
     ANTHROPIC_BASE_URL_ENV,
     DEEPSEEK_ANTHROPIC_BASE_URL,
     DEEPSEEK_API_KEY_ENV,

@@ -6,10 +6,10 @@ import sys
 import typer
 from typer.testing import CliRunner
 
-import mobe.shell.impl.cli.runtime.entry as cli
-from mobe.shell.impl.cli.commands.common.services import get_services
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry as cli
+from mobe.cli.commands.common.services import get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
 
 
 def _probe_app(raised: BaseException) -> typer.Typer:

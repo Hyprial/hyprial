@@ -50,9 +50,9 @@ def seed(repo: Path) -> tuple[Path, str]:
     for number, name in ((1, "adapter"), (2, "delivery")):
         value["scenarios"].append({
             "id": f"E2E-{number:03d}", "runner": f"run-{name}.py", "document": f"{name}.md",
-            "covers": [f"src/mobe/daemon/impl/{name}/**", "contract/cli/shared.md"],
+            "covers": [f"src/mobe/core/app/{name}/**", "contract/cli/shared.md"],
         })
-        write(repo, f"src/mobe/daemon/impl/{name}/interface.py", "def invoke(): return 1\n")
+        write(repo, f"src/mobe/core/app/{name}/interface.py", "def invoke(): return 1\n")
         write(repo, f"contract/e2e/run-{name}.py", "from _shared import invoke\ninvoke()\n")
         write(repo, f"contract/e2e/{name}.md", f"{name} scenario\n")
     write(repo, "contract/e2e/_shared.py", "def invoke(): return 1\n")

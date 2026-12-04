@@ -177,7 +177,7 @@ def _directory_address(
     owner: str,
     device_id: str,
 ) -> str | None:
-    from mobe.identity.impl.org_directory.models import directory_device_path
+    from mobe.core.domain.cells.kinds.org.org_directory.models import directory_device_path
 
     value = daemon.command(
         "org", "fs",

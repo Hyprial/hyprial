@@ -367,7 +367,7 @@ A protocol timeout does not prove the mutation failed. Retry using its operation
 ## 9. Deletion and lifecycle inventory
 
 Line numbers below refer to base `80a5baafa`, except rows explicitly marked `9dd`.
-`D` = `src/mobe/daemon/impl`, `G` = `sidecar/mobe-tailcat/internal`.
+`D` = `src/mobe/core/app`, `G` = `sidecar/mobe-tailcat/internal`.
 These are mandatory semantic changes, not permission to delete unrelated validation.
 
 | Location | Required change |
@@ -390,7 +390,7 @@ These are mandatory semantic changes, not permission to delete unrelated validat
 | `D/forwarding_config.py:113–130,146–160` | Replace TCP matching-listener prerequisite with private Unix configuration |
 | `D/org/network/casdoor/sync.py:511–522`; `D/org/network/casdoor/membership.py:200–216` | Route managed removal through durable confirmed revoke phases |
 | `D/orgfs/webserver/ipc.py:192` | Resolve derived identity from sidecar projection |
-| `src/mobe/identity/impl/org_directory/models.py:99–108,216` (9dd) | Do not merge global compat-read for admission, use a one-time migration parser |
+| `src/mobe/core/domain/cells/kinds/org/org_directory/models.py:99–108,216` (9dd) | Do not merge global compat-read for admission, use a one-time migration parser |
 | `D/org/network/directory.py:312–329`; `D/org/network/access/snapshot.py:216–223` (9dd) | Remove misleading republish-to-recover-admission warnings |
 | `D/upgrade/steps/directory_record.py:1–25`; `D/application/netendpoints/forwarding.py:431–444` (9dd) | Do not merge forced republish recovery, replace with explicit one-time migration |
 | `D/org/network/service.py:587–608`; `D/org/network/ipc.py:451–467` (9dd) | Keep per-org publish containment and structured error reporting |

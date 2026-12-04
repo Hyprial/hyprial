@@ -46,11 +46,11 @@ free-threaded支持单独立项，不设置未经验证的无GIL声明；标准G
 
 ## 3. 构建与安装接线
 
-> **模块路径更正（HQ R5，2026-11-04）**：本ADR原写的`mobe._core`扩展与`mobe/_core.abi3.so`已被冻结的[原生ABI规范](actor-engine-native-abi-spec-2026-11-01.md)取代；正式模块路径是`mobe._core.actors`（命名空间包`mobe._core`下的扩展），下文与上文均按此更正。实现见`src/mobe/shell/impl/packaging/native_engine.py`与[wheel分发指南](../guides/wheel-distribution.md#native-engine)。
+> **模块路径更正（HQ R5，2026-11-04）**：本ADR原写的`mobe._core`扩展与`mobe/_core.abi3.so`已被冻结的[原生ABI规范](actor-engine-native-abi-spec-2026-11-01.md)取代；正式模块路径是`mobe._core.actors`（命名空间包`mobe._core`下的扩展），下文与上文均按此更正。实现见`src/mobe/cli/packaging/native_engine.py`与[wheel分发指南](../guides/wheel-distribution.md#native-engine)。
 
 > **固定vendor尚未落地（待HQ追认，2026-11-04）**：第1节“Cargo使用固定vendor”“公开快照/sdist也携带……固定vendor”目前未实现。wheel native阶段执行`cargo build --release --locked`，依赖按`crates/Cargo.lock`钉死版本与校验和，但在构建时从crates.io下载；`crates/`没有`vendor/`和`.cargo/config.toml`源替换，sdist与公开快照也不携带vendor。依赖不可达的构建主机（如DinD release-ci）因此失败，对应格按G0记BLOCKED。vendoring（`cargo vendor` + 源替换 + `--frozen`/`--offline`，并进入sdist与`SNAPSHOT_WHITELIST`）延到第4节native目标矩阵一并落地。
 
-建议入口保持薄：Hatch hook编排GUI、Go和native阶段，具体native构建逻辑归`src/mobe/shell/impl/packaging/`，可从公开源码直接使用。编译输出只暂存于构建目录，通过force_include作为私有扩展`mobe._core.actors`进入wheel（Unix的`mobe/_core/actors.abi3.so`，Windows的`mobe/_core/actors.pyd`；`mobe._core`是无`__init__.py`的PEP 420命名空间包）；仅kernel adapter导入它。源码留crates并进入sdist，不把整个target目录打入wheel。
+建议入口保持薄：Hatch hook编排GUI、Go和native阶段，具体native构建逻辑归`src/mobe/cli/packaging/`，可从公开源码直接使用。编译输出只暂存于构建目录，通过force_include作为私有扩展`mobe._core.actors`进入wheel（Unix的`mobe/_core/actors.abi3.so`，Windows的`mobe/_core/actors.pyd`；`mobe._core`是无`__init__.py`的PEP 420命名空间包）；仅kernel adapter导入它。源码留crates并进入sdist，不把整个target目录打入wheel。
 
 hook使用uv管理的构建解释器，并把其绝对路径作为PYO3_PYTHON传给Cargo；不依赖PyO3自动找到系统python。pure core的构建/测试不需要Python解释器。
 

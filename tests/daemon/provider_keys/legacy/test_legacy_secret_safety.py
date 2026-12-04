@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import legacy
+from mobe.core.edge.adapters.provider.provider_key_management import legacy
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 SENTINEL = "sk-legacy-sentinel-value-000"
@@ -134,7 +134,7 @@ def test_raw_grant_and_list_failures_map_to_the_fixed_codes(app, service, regist
 
 
 def test_a_raw_owner_context_failure_is_a_fixed_refusal(app, monkeypatch: pytest.MonkeyPatch) -> None:
-    from mobe.daemon.impl.provider_keys import context
+    from mobe.core.edge.adapters.provider.provider_key_management import context
 
     def broken(app: Any) -> Any:
         raise RuntimeError("/home/owner/.mobe/settings.json")

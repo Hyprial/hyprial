@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import uuid
 
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from mobe.daemon.impl.cells.reconcile import (
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.domain.cells.reconcile import (
     CellReconcileCoordinator,
     CellReconcileState,
     DictLocalMemberFacts,

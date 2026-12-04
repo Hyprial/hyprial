@@ -22,15 +22,15 @@ import time
 from pathlib import Path
 from typing import Any
 
-from mobe.kernel.impl.actor_runtime.policies import DEFAULT_POLICIES, PROCESS_LIFECYCLE
-from mobe.kernel.impl.actor_runtime.scheduler import GenerationScheduler
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.forwarding import (
+from mobe.core.engine.policies import DEFAULT_POLICIES, PROCESS_LIFECYCLE
+from mobe.core.engine.scheduler import GenerationScheduler
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.services.forwarding import (
     ForwardingControllerAuthority,
     ForwardingSidecarError,
     ForwardingSidecarSupervisor,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 FIXTURE = Path(__file__).resolve().parents[4] / 'tests/fixtures/network/fake_forwarding_sidecar.py'
 
@@ -488,7 +488,7 @@ def _app(tmp_path: Path, monkeypatch, *, command: str) -> DaemonApplication:
 
 def test_forwarding_ops_do_not_import_service_grants() -> None:
     source = Path(
-        "src/mobe/daemon/impl/application/netendpoints/forwarding.py"
+        "src/mobe/core/app/application/netendpoints/forwarding.py"
     ).read_text(encoding="utf-8")
 
     assert "service_grants" not in source
@@ -498,7 +498,7 @@ def test_forwarding_start_waits_for_orgfs_before_service_admission(
     tmp_path, monkeypatch
 ) -> None:
     app = _app(tmp_path, monkeypatch, command=json.dumps([sys.executable, str(FIXTURE)]))
-    from mobe.daemon.impl.service_grants.enforcement import wiring
+    from mobe.core.domain.cells.service_grants.enforcement import wiring
 
     installed: list[DaemonApplication] = []
     monkeypatch.setattr(wiring, "install", installed.append)
@@ -530,7 +530,7 @@ def test_status_payload_exposes_off_running_and_failed(tmp_path, monkeypatch) ->
 
     app = _app(tmp_path, monkeypatch, command='["/missing/candidate","forward"]')
     try:
-        from mobe.daemon.impl.forwarding.slots import slot_endpoints
+        from mobe.core.edge.services.forwarding.slots import slot_endpoints
 
         # A failed start still dials the fixed slot set (derivable from the
         # home -- design §5), never an empty or fallback set.
@@ -583,7 +583,7 @@ def test_daemon_relaunches_real_sidecar_after_exit_and_recovers(
         lambda _level, _component, event, **fields: events.append((event, fields)),
     )
     try:
-        from mobe.daemon.impl.forwarding.slots import slot_endpoints
+        from mobe.core.edge.services.forwarding.slots import slot_endpoints
 
         slots = slot_endpoints(tmp_path / "home", 2)
         # The connect set is the fixed slot set across the exit and relaunch

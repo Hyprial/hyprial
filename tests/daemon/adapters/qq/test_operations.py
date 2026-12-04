@@ -7,15 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AudienceSnapshot,
     ChatRef,
     HydratedEvent,
     PrincipalRef,
 )
-from mobe.daemon.impl.adapters.qq.components import QQOperationStore
-from mobe.daemon.impl.adapters.qq.errors import QQMsgSeqLimit
-from mobe.daemon.impl.adapters.qq.codec import QQEventCodec
+from mobe.core.edge.adapters.platform.qq.components import QQOperationStore
+from mobe.core.edge.adapters.platform.qq.errors import QQMsgSeqLimit
+from mobe.core.edge.adapters.platform.qq.codec import QQEventCodec
 
 from .support import APP_ID, BOT_ID, qq_instance
 
@@ -221,7 +221,7 @@ def test_media_state_round_trips_across_restart(tmp_path: Path) -> None:
 
 
 def _hydrated(frame: dict) -> HydratedEvent:
-    from mobe.daemon.impl.adapters.contracts import (
+    from mobe.core.edge.adapters.platform.contracts import (
         IngressObservation,
         NativeAlias,
         PlatformEventEnvelope,
@@ -328,7 +328,7 @@ def _reply_target(parent_id: str | None):
         content = ()
         attachments = ()
 
-    from mobe.daemon.impl.adapters.contracts import AuthorizedChatTarget
+    from mobe.core.edge.adapters.platform.contracts import AuthorizedChatTarget
 
     return AuthorizedChatTarget("t-1", chat, audience, "reply", parent_id), _Message()
 
@@ -349,6 +349,6 @@ def test_codec_render_is_passive_only_and_carries_msg_id() -> None:
 
 
 def _resolved(target):
-    from mobe.daemon.impl.adapters.contracts import NativeTargetResolution
+    from mobe.core.edge.adapters.platform.contracts import NativeTargetResolution
 
     return NativeTargetResolution(target, "resolved", "group-1", None, None)

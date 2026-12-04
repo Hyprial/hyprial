@@ -6,8 +6,8 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common.root import app
-from mobe.biz.impl.routine.templates import template_text
+from mobe.cli.commands.common.root import app
+from mobe.core.domain.pac.routine.templates import template_text
 
 
 def test_templates_list_without_initialized_home(monkeypatch, tmp_path):
@@ -54,8 +54,8 @@ def test_templates_show_packaged_yaml():
 
 
 def test_agent_home_setup_template_renders_for_a_borrowed_interactive_agent():
-    from mobe.biz.impl.routine.contracts.schema import load_routine_text
-    from mobe.biz.impl.routine.templates import render_template
+    from mobe.core.domain.pac.routine.contracts.schema import load_routine_text
+    from mobe.core.domain.pac.routine.templates import render_template
 
     actor = "agent:owner:node:empty-agent"
     spec = load_routine_text(

@@ -14,10 +14,10 @@ import sys
 import tempfile
 
 from mobe.daemon import DaemonStateOwnershipFence, ensure_device_key, verify_tailcat_sidecar
-from mobe.daemon.impl.forwarding.controller import ForwardingSidecarController
-from mobe.daemon.impl.forwarding.membership.maintenance import TailnetMaintenance
-from mobe.daemon.impl.forwarding.membership.removal import RemovalJournal
-from mobe.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION, ForwardingSidecarError
+from mobe.core.edge.services.forwarding.controller import ForwardingSidecarController
+from mobe.core.edge.services.forwarding.membership.maintenance import TailnetMaintenance
+from mobe.core.edge.services.forwarding.membership.removal import RemovalJournal
+from mobe.core.edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION, ForwardingSidecarError
 from mobe.identity import address_path, device_key_path
 
 

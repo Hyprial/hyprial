@@ -29,8 +29,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Protocol
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.kernel.impl.actor_runtime.effects import EffectCompleted, EffectRequest
+from mobe.core.engine import AdmissionResult
+from mobe.core.engine.effects import EffectCompleted, EffectRequest
 
 from mobe.kernel.impl.hooks.events  import EVENT_NAMES, HookEvent
 

@@ -18,13 +18,13 @@ import pytest
 
 from mobe import __version__
 from mobe.daemon import daemon_catalog
-from mobe.daemon.impl.application.onboarding.bootstrap.dispatcher import (
+from mobe.core.app.application.onboarding.bootstrap.dispatcher import (
     WIRE_POLICY,
     BootstrapDispatcher,
 )
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.gui.backend import admission
-from mobe.shell.impl.gui.errors import GuiError
+from mobe.gui.backend import admission
+from mobe.gui.errors import GuiError
 
 OWNER = "admission-owner"
 NODE = "admission-node"

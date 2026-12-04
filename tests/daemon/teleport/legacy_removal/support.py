@@ -60,10 +60,10 @@ LEGACY_DDL = re.compile(
 )
 
 TELEPORT_SEEDS = (
-    "mobe.daemon.impl.teleport",
-    "mobe.daemon.impl.lifecycle.primitives",
-    "mobe.daemon.impl.request_catalog.teleport",
-    "mobe.shell.impl.cli.commands.agent.teleport",
+    "mobe.core.engine.teleport",
+    "mobe.core.app.lifecycle.primitives",
+    "mobe.core.edge.api.request_catalog.teleport",
+    "mobe.cli.commands.agent.teleport",
 )
 
 _DOTTED = re.compile(r"^mobe(\.[A-Za-z_][A-Za-z0-9_]*)+$")

@@ -32,7 +32,7 @@ import mobe.kernel.impl.ipc.client as client_module
 from mobe.kernel.impl.contracts.daemon import ipc_errors
 from mobe.kernel.impl.contracts.ports import RequestPortError
 from mobe.kernel.impl.ipc.endpoint import daemon_socket_path
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 
 
 def _explode() -> Path:
@@ -314,7 +314,7 @@ class _ScriptedSocket:
 
 
 def _install_socket(monkeypatch: pytest.MonkeyPatch, payload: bytes) -> _ScriptedSocket:
-    import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (service resolver)
+    import mobe.cli.runtime.entry  # noqa: F401  (service resolver)
 
     socket = _ScriptedSocket(payload)
     monkeypatch.setattr(
@@ -328,7 +328,7 @@ def test_invalid_json_keeps_the_decode_error_as_cause(
 ) -> None:
     """The malformed-frame refusal chained the decode error in the base client."""
 
-    import mobe.shell.impl.cli.commands.common.support as support
+    import mobe.cli.commands.common.support as support
 
     socket = _install_socket(monkeypatch, b"{not json}\n")
 
@@ -349,7 +349,7 @@ def test_other_refusals_keep_no_explicit_cause(
 ) -> None:
     """Every non-JSON refusal was raised bare in the base client."""
 
-    import mobe.shell.impl.cli.commands.common.support as support
+    import mobe.cli.commands.common.support as support
 
     _install_socket(
         monkeypatch,
@@ -371,8 +371,8 @@ def test_cli_request_port_delegates_to_the_kernel_client(
 ) -> None:
     """The shell adapter must not re-implement transport decisions."""
 
-    import mobe.shell.impl.cli.commands.common.support as support
-    from mobe.shell.impl.cli.commands.common.services import get_services
+    import mobe.cli.commands.common.support as support
+    from mobe.cli.commands.common.services import get_services
 
     state = tmp_path / "state"
     state.mkdir()
@@ -414,8 +414,8 @@ def test_cli_request_uses_the_injected_service_endpoint_on_every_retry(
     the same provider -- and the kernel re-resolves it on every restore retry.
     """
 
-    import mobe.shell.impl.cli.commands.common.support as support
-    from mobe.shell.impl.cli.commands.common.services import get_services
+    import mobe.cli.commands.common.support as support
+    from mobe.cli.commands.common.services import get_services
 
     paths = iter(
         [
@@ -465,7 +465,7 @@ def test_cli_socket_path_does_not_evaluate_the_state_root_for_an_explicit_socket
 ) -> None:
     """The shell route keeps the kernel endpoint rule, not just the function."""
 
-    import mobe.shell.impl.cli.commands.common.support as support
+    import mobe.cli.commands.common.support as support
 
     monkeypatch.delenv("HARNESS_STATE_DIR", raising=False)
     monkeypatch.delenv("MOBE_HOME", raising=False)
@@ -483,7 +483,7 @@ def test_cli_socket_path_does_not_evaluate_the_state_root_for_an_explicit_socket
 def test_cli_socket_path_uses_the_isolation_state_root(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import mobe.shell.impl.cli.commands.common.support as support
+    import mobe.cli.commands.common.support as support
 
     state = tmp_path / "state"
     state.mkdir()
@@ -512,8 +512,8 @@ _REMOVED_SHELL_TRANSPORT_NAMES = (
 def test_shell_no_longer_owns_the_transport() -> None:
     """The old shell copy, its constants, and the entry re-export are gone."""
 
-    import mobe.shell.impl.cli.runtime.entry as entry
-    import mobe.shell.impl.cli.commands.common.support as support
+    import mobe.cli.runtime.entry as entry
+    import mobe.cli.commands.common.support as support
 
     for name in _REMOVED_SHELL_TRANSPORT_NAMES:
         assert not hasattr(support, name), f"shell still defines {name}"

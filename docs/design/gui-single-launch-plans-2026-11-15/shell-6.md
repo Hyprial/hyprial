@@ -34,7 +34,7 @@
 | `clients/native/`, `packaging/clients/` | absent | `ls` | rebuilt by PR 6 |
 | `.forgejo/workflows/*desktop*` | absent; never existed at `4796a6f80^` | F1 | new workflow in PR 6 |
 | `scripts/build/` | `build-wheel.sh`, `build_native_engine.sh`, `manylinux_native_evidence.sh`, `docker/` — none is desktop packaging | `ls scripts/build` | reused (wheel) |
-| `src/mobe/shell/impl/desktop_network.py` (126 lines) | no product caller; exported from `shell/interface.py:9,26,62`; one test | `git grep desktop_network` | **6-pre: delete** |
+| `src/mobe/core/app/desktop_network.py` (126 lines) | no product caller; exported from `shell/interface.py:9,26,62`; one test | `git grep desktop_network` | **6-pre: delete** |
 | `tests/integration/desktop/test_desktop_network.py` (195) | tests only the module above | line 10 | **6-pre: delete** |
 | `tests/integration/desktop/test_desktop_sdk_bootstrap.py` (28) | tests `sdk_worker_command` with `MOBE_BUNDLED_SDK_BOOTSTRAP` (`daemon/impl/harnesses/agent_sdk/__init__.py:248`). The variable was set by the old payload | — | not in 6-pre (daemon code; owner of the harness decides). Move the file out of `desktop/` only if the directory is deleted |
 | `MOBE_BUNDLED_NODE` (`shell/impl/onboarding/harnesses.py:208`) | same origin | — | not in 6-pre; listed for PR 7 |
@@ -260,7 +260,7 @@ Conventions for every step: write the named test first and see it fail for the s
 
 | Step | Red test first | Change | Run |
 |---|---|---|---|
-| pre-1 | a test next to the existing `mobe.shell` interface tests (locate with `git grep -n "shell.interface" tests/`): `mobe.shell` exports no `desktop_network` (fails today) | delete `src/mobe/shell/impl/desktop_network.py`; remove `shell/interface.py:9,26,62`; delete `tests/integration/desktop/test_desktop_network.py`; move `test_desktop_sdk_bootstrap.py` to `tests/daemon/…/agent_sdk/` (same content) and delete `tests/integration/desktop/`; remove the two rows from `scripts/ci/pytest-durations.json:1451-1452`; fix the row in `docs/guides/network-isolation.md:169` | `uv run pytest -q tests/shell/cli tests/tooling/architecture -n 2`; the moved test |
+| pre-1 | a test next to the existing `mobe.shell` interface tests (locate with `git grep -n "shell.interface" tests/`): `mobe.shell` exports no `desktop_network` (fails today) | delete `src/mobe/core/app/desktop_network.py`; remove `shell/interface.py:9,26,62`; delete `tests/integration/desktop/test_desktop_network.py`; move `test_desktop_sdk_bootstrap.py` to `tests/daemon/…/agent_sdk/` (same content) and delete `tests/integration/desktop/`; remove the two rows from `scripts/ci/pytest-durations.json:1451-1452`; fix the row in `docs/guides/network-isolation.md:169` | `uv run pytest -q tests/shell/cli tests/tooling/architecture -n 2`; the moved test |
 | pre-2 | — | `.forgejo/workflows/gate-python.yml:151` comment: drop "Tauri" | — |
 | pre-3 | — | gates | `uv run ruff check .`; `uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py`; `… check_module_boundaries.py`; `… check_network_reachability.py` (`docs/guides/network-isolation.md:169` lists the module; whether the gate's own table names it was not checked — if it does, remove that row in the same commit) |
 

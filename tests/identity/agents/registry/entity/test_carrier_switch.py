@@ -7,8 +7,8 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.identity.impl.agents import (
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.cells.kinds.agent import (
     Agent,
     AgentLiveness,
     AgentRegistry,
@@ -120,8 +120,8 @@ def test_replace_interactive_switches_the_same_actor_to_headless(
             "channelConfirmed": True,
         },
     )
-    from mobe.daemon.impl.application.actors.agents_admin import destroys
-    import mobe.daemon.impl.mcp.channel.ownership as ownership
+    from mobe.core.app.application.actors.agents_admin import destroys
+    import mobe.core.edge.api.mcp.channel.ownership as ownership
 
     class _Status:
         def __init__(self, value: str) -> None:
@@ -240,8 +240,8 @@ def test_switch_failure_leaves_no_headless_binding(
             "channelConfirmed": True,
         },
     )
-    from mobe.daemon.impl.application.actors.agents_admin import destroys
-    import mobe.daemon.impl.mcp.channel.ownership as ownership
+    from mobe.core.app.application.actors.agents_admin import destroys
+    import mobe.core.edge.api.mcp.channel.ownership as ownership
 
     class _Status:
         def __init__(self, value: str) -> None:
@@ -325,8 +325,8 @@ def test_switch_refusal_preserves_existing_headless_state(
 def test_verify_failure_compensates_the_headless_intent(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.daemon.impl.application.actors.agents_admin import destroys
-    import mobe.daemon.impl.mcp.channel.ownership as ownership
+    from mobe.core.app.application.actors.agents_admin import destroys
+    import mobe.core.edge.api.mcp.channel.ownership as ownership
 
     app = application(tmp_path)
     app.handle(
@@ -387,8 +387,8 @@ def test_verify_failure_compensates_the_headless_intent(
 def test_compensation_failure_does_not_mask_strict_resume_failed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.daemon.impl.application.actors.agents_admin import destroys
-    import mobe.daemon.impl.mcp.channel.ownership as ownership
+    from mobe.core.app.application.actors.agents_admin import destroys
+    import mobe.core.edge.api.mcp.channel.ownership as ownership
 
     app = application(tmp_path)
     app.handle(
@@ -460,7 +460,7 @@ def test_compensation_failure_does_not_mask_strict_resume_failed(
 def test_switch_poll_unknown_is_not_treated_as_exit(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import mobe.daemon.impl.mcp.channel.ownership as ownership
+    import mobe.core.edge.api.mcp.channel.ownership as ownership
 
     app = application(tmp_path)
     app.handle(
@@ -489,7 +489,7 @@ def test_switch_poll_unknown_is_not_treated_as_exit(
         kills.append((pid, birth_marker))
         killed["value"] = True
         return True
-    from mobe.daemon.impl.application.actors.agents_admin import destroys
+    from mobe.core.app.application.actors.agents_admin import destroys
 
     monkeypatch.setattr(ownership, "_owner_process_status", status)
     monkeypatch.setattr(destroys, "terminate_fenced_process", record_terminate)
@@ -553,8 +553,8 @@ def test_switch_timeout_refuses_and_keeps_the_interactive_state(
             "channelConfirmed": True,
         },
     )
-    from mobe.daemon.impl.application.actors.agents_admin import destroys
-    import mobe.daemon.impl.mcp.channel.ownership as ownership
+    from mobe.core.app.application.actors.agents_admin import destroys
+    import mobe.core.edge.api.mcp.channel.ownership as ownership
 
     class _Status:
         value = "alive"
@@ -584,8 +584,8 @@ def test_interactive_carrier_is_signalled_and_waited(
 ) -> None:
     from types import SimpleNamespace
 
-    from mobe.daemon.impl.application.actors.agents_admin import destroys
-    import mobe.daemon.impl.mcp.channel.ownership as ownership
+    from mobe.core.app.application.actors.agents_admin import destroys
+    import mobe.core.edge.api.mcp.channel.ownership as ownership
 
     app = application(tmp_path)
     calls: list[tuple[int, str | None]] = []
@@ -850,10 +850,10 @@ def test_agent_migration_effect_keeps_mailbox_live_and_close_pending(
     """An accepted filesystem migration holds its lease through effect ACK."""
 
     import time
-    import mobe.identity.impl.agents.actor._core as actor_module
-    from mobe.identity.impl.agents.actor._core import AgentActor
-    from mobe.identity.impl.agents.migration.actor import MigrationOutcome, MigrationOwnerCall
-    from mobe.identity.impl.agents.actor.ports import UpdateAgentCommand
+    import mobe.core.domain.cells.kinds.agent.actor._core as actor_module
+    from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+    from mobe.core.domain.cells.kinds.agent.migration.actor import MigrationOutcome, MigrationOwnerCall
+    from mobe.core.domain.cells.kinds.agent.actor.ports import UpdateAgentCommand
     from mobe.kernel.impl.contracts.ports import PortCommandRejected
 
     registry = AgentRegistry(
@@ -934,8 +934,8 @@ def test_agent_migration_effect_keeps_mailbox_live_and_close_pending(
 @pytest.mark.parametrize("change", ["replace", "adapter-bound", "online"])
 def test_gc_destroy_rechecks_selection_after_reservation(tmp_path, monkeypatch, change):
     """A scan result cannot authorize effects on changed ownership/liveness."""
-    from mobe.daemon.impl.pac.actors.daemon import DaemonActorRuntime
-    from mobe.daemon.impl.pac.actors.coordinator import RuntimeObservation
+    from mobe.core.domain.pac.actors.daemon import DaemonActorRuntime
+    from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
 
     app = application(tmp_path)
     if change == "adapter-bound":

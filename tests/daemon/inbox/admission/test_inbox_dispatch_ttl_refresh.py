@@ -25,12 +25,12 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResult, HarnessResultStatus
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.app.api import HarnessDelivery, HarnessResult, HarnessResultStatus
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.runtime import DaemonEventBridge
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.runtime import DaemonEventBridge
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.domain.messaging.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     HoldPolicy,
@@ -38,7 +38,7 @@ from mobe.daemon.impl.inbox import (
     InboxService,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.inbox.tracking.progress import PHASE_TOOL_CALL, ProgressEvent
+from mobe.core.domain.messaging.inbox.tracking.progress import PHASE_TOOL_CALL, ProgressEvent
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
 OWNER = "op"

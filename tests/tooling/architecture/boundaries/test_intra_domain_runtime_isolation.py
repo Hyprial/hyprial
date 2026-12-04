@@ -11,7 +11,7 @@ import subprocess
 import sys
 import unittest
 
-IMPL = "mobe.daemon.impl"
+IMPL = "mobe.core.app"
 ISOLATED = tuple(f"{IMPL}.{name}" for name in ("orgfs", "cells", "conversations"))
 
 PROBE = """

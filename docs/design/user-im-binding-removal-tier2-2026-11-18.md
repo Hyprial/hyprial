@@ -152,11 +152,11 @@ Allen 要求把 user 与 IM 身份的绑定全部清除。GUI 线已派出只读
 - **安全优先于清除。** 入站身份判断的任何替换，在替代形态就位并有测试之前不删除原有判断。「删掉之后任何人发的都被当成 owner」是不可接受的中间状态。
 - **需要真实飞书环境的验证。** 出入站行为的改变不能只靠单元测试合入；验证方式在实施前定。
 - **与在途工作的文件冲突。** 以下文件曾在 conversation 线的未合入分支上有改动（UA2；#2941）。第一档请避开它们，或等这两片合入后再动：
-  - `src/mobe/daemon/impl/application/messaging/inbox_surface/send_targets/user.py`
-  - `src/mobe/daemon/impl/adapters/user_delivery/receiver.py`
-  - `src/mobe/daemon/impl/org/membership/receivers.py`
-  - `src/mobe/daemon/impl/user_agent/`
-  - `src/mobe/daemon/impl/application/messaging/delivery/sends.py`
+  - `src/mobe/core/app/application/messaging/inbox_surface/send_targets/user.py`
+  - `src/mobe/core/domain/messaging/user_delivery/receiver.py`
+  - `src/mobe/core/domain/cells/kinds/org/membership/receivers.py`
+  - `src/mobe/core/domain/cells/user_agent/`
+  - `src/mobe/core/app/application/messaging/delivery/sends.py`
   （2026-11-19 注：#2941 与 UA2 系列均已合入，#2955 未碰这些文件；这条约束对第二档自身不再构成冲突。）
 - **不添加复杂机制**（Allen 2026-11-18）。不新造并行的身份体系。
 - **结构测试的范围**（#2955 扩大后）：`daemon/impl/{conversations,delivery,links,threads,dispatch,forwarding,session_actor,transport,lifecycle,lifecycle_manager,onboarding}` 里不得出现绑定相关词或 `lark`；新设计若要在这些目录里提到 adapter，先与 GUI 线商量。

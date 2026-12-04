@@ -9,9 +9,9 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.application import DaemonRequestError
+from mobe.core.app.application import DaemonRequestError
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.shell.impl.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
+from mobe.core.app.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
 
 from mobe.kernel import HarnessLaunchSpec
 
@@ -149,7 +149,7 @@ def _compensate_without_freezing(app, original) -> None:  # type: ignore[no-unty
 def test_default_routine_timeout_late_failure_cas_compensates_original(
     tmp_path: Path, recreate: bool,
 ) -> None:
-    from mobe.biz.impl.routine.execution.coordinator import (
+    from mobe.core.domain.pac.routine.execution.coordinator import (
         RoutineCoordinator,
         RoutineCoordinatorError,
     )
@@ -207,8 +207,8 @@ def test_default_routine_compensation_joins_accepted_destroy_after_home_timeout(
     correlation until the real Agent owner settles cleanup.
     """
 
-    from mobe.identity.impl.agents.home.effects import CleanupHome
-    from mobe.biz.impl.routine.execution.coordinator import (
+    from mobe.core.runtime.agent.home.effects import CleanupHome
+    from mobe.core.domain.pac.routine.execution.coordinator import (
         RoutineCoordinator,
         RoutineCoordinatorError,
     )
@@ -277,7 +277,7 @@ def test_default_routine_compensation_joins_accepted_destroy_after_home_timeout(
 def test_exact_agent_destroy_settlement_recovers_revoked_home_after_restart(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.composition import DomainCommandError
+    from mobe.core.app.composition import DomainCommandError
 
     first = application(tmp_path)
     original = first.agents.create("foo")
@@ -345,7 +345,7 @@ def test_exact_agent_destroy_settlement_retires_pin_on_refused_admission(
     monkeypatch: pytest.MonkeyPatch,
     admission: PortAdmission,
 ) -> None:
-    from mobe.daemon.impl.composition import DomainCommandError
+    from mobe.core.app.composition import DomainCommandError
 
     app = application(tmp_path)
     agent = app.agents.create("foo")
@@ -367,7 +367,7 @@ def test_exact_agent_destroy_settlement_retires_pin_on_refused_admission(
 
 
 def test_concurrent_removals_allow_zero_bindings(tmp_path: Path) -> None:
-    from mobe.biz.impl.routine.execution.service import RoutineServiceError
+    from mobe.core.domain.pac.routine.execution.service import RoutineServiceError
 
     app = application(tmp_path)
     enable_routines(app, tmp_path)
@@ -653,7 +653,7 @@ def test_the_stop_remedy_named_for_an_id_address_stops_the_running_agent(
 ) -> None:
     """A refusal raised without a record name names the ``a.`` id; that command must work."""
 
-    from mobe.identity.impl.agents.state.liveness import AgentAlreadyRunning
+    from mobe.core.domain.cells.kinds.agent.state.liveness import AgentAlreadyRunning
 
     app = application(tmp_path)
     start_headless(app, "pi", "foo")

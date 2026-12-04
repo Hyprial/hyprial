@@ -147,8 +147,8 @@ def test_channels_bytes_match_shared_atomic_writer(tmp_path: Path) -> None:
 def test_round_trips_through_daemon_config_loader(tmp_path: Path) -> None:
     """The daemon's own loader must accept what we wrote (adapter start finds it)."""
 
-    from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-    from mobe.daemon.impl.adapters.lark.worker.process import LarkWorkerLauncher
+    from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+    from mobe.core.edge.adapters.platform.lark.worker.process import LarkWorkerLauncher
     from mobe.kernel import PersistentConfigStore
 
     home = tmp_path / "home"
@@ -394,8 +394,8 @@ def test_channels_write_failure_removes_orphan_new_secret(
 
     import pytest
 
-    import mobe.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from mobe.daemon.impl.bootstrap.adapter_registration import RouteInput, add_lark_gateway
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.app.bootstrap.adapter_registration import RouteInput, add_lark_gateway
 
     home = tmp_path / "home"
     real_writer = adapter_registration.atomic_json_write
@@ -426,8 +426,8 @@ def test_force_write_failure_preserves_original_secret(
 
     import pytest
 
-    import mobe.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from mobe.daemon.impl.bootstrap.adapter_registration import RouteInput, add_lark_gateway
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.app.bootstrap.adapter_registration import RouteInput, add_lark_gateway
 
     home = tmp_path / "home"
     # A first, successful registration establishes the working credential.

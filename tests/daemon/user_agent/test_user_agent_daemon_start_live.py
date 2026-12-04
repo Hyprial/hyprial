@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.user_agent import USER_AGENT_NAME
+from mobe.core.domain.cells.user_agent import USER_AGENT_NAME
 from tests.daemon.channels.mcp.lifecycle.test_mcp_channel_owner_migration_e2e import IsolatedHarness
 from tests.support.runtime._tmp import mobe_test_tmp_root
 

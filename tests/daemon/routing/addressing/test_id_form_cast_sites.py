@@ -62,7 +62,7 @@ def test_service_actor_keeps_its_name_address(app_with_worker) -> None:
 
 
 def _routine_app(coordinator_uri: str):
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     app = object.__new__(DaemonApplication)
     app.owner = "test"
@@ -105,7 +105,7 @@ def test_first_registration_and_start_answer_the_record_address(
     after the boundary read the name, so both answer the stored URI (the
     name URI with the switch off, the a.<id> URI with it on)."""
 
-    from mobe.identity.impl.agents import addressing
+    from mobe.core.domain.cells.kinds.agent import addressing
     from tests.identity.agents.registry.entity.support import (
         NODE as ENTITY_NODE,
         OWNER as ENTITY_OWNER,
@@ -146,7 +146,7 @@ def test_agent_create_of_a_taken_name_names_destroy_as_the_remedy(
     """A destroy frees the name (owner decision 2026-11-19), so AGENT_EXISTS
     advises destroying the holder to reuse it (integrator decision D10)."""
 
-    from mobe.identity.impl.agents import addressing
+    from mobe.core.domain.cells.kinds.agent import addressing
     from mobe.kernel import DaemonRequestError
     from tests.identity.agents.registry.entity.support import application
 
@@ -178,8 +178,8 @@ def test_lifecycle_start_without_a_record_plans_the_record_address(
     its actor, route, liveliness and inbox keys at the address of the record
     the start creates, never at a name route."""
 
-    from mobe.daemon.impl.transport.keys import KeySpace
-    from mobe.identity.impl.agents import addressing
+    from mobe.core.edge.adapters.transport.transport.keys import KeySpace
+    from mobe.core.domain.cells.kinds.agent import addressing
     from tests.identity.agents.registry.entity.support import (
         NODE as ENTITY_NODE,
         OWNER as ENTITY_OWNER,
@@ -225,7 +225,7 @@ def test_lifecycle_start_of_a_landed_record_reuses_it_at_its_address(
     neither refuse it as taken (AGENT_EXISTS) nor mint a second record: it
     starts the landed incarnation at the landed record's own ``a.`` URI."""
 
-    from mobe.identity.impl.agents import addressing
+    from mobe.core.domain.cells.kinds.agent import addressing
     from tests.identity.agents.registry.entity.support import (
         NODE as ENTITY_NODE,
         OWNER as ENTITY_OWNER,
@@ -271,7 +271,7 @@ def test_lifecycle_start_without_a_record_creates_a_managed_launch_record(
     keeps the step's published facts, so ``ps`` shows the same
     ``creationOrigin`` whether or not the switch creates it early."""
 
-    from mobe.identity.impl.agents import addressing
+    from mobe.core.domain.cells.kinds.agent import addressing
     from tests.identity.agents.registry.entity.support import (
         application,
         start_headless,

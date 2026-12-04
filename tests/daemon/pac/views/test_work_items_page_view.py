@@ -20,15 +20,15 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.pac.views import overview
+from mobe.core.domain.pac.views import overview
 
 _ASSET = (
-    resources.files("mobe.daemon.impl.pac.views")
+    resources.files("mobe.core.domain.pac.views")
     .joinpath("work_items_view.js")
     .read_text("utf-8")
 )
 _PAGE = (
-    resources.files("mobe.daemon.impl.pac.views")
+    resources.files("mobe.core.domain.pac.views")
     .joinpath("overview_page.html")
     .read_text("utf-8")
 )

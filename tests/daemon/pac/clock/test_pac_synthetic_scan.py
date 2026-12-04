@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from mobe.daemon.impl.pac.storage.store import (
+from mobe.core.domain.pac.storage.store import (
     PacGraphStore,
     _notification_row,
     default_database_path,

@@ -24,7 +24,7 @@ GUI 线的开发环境是受限沙箱，可能构建不出带原生 actor 引擎
    3. 使用全新的隔离 `MOBE_HOME`（临时目录）。准备一个“已登录且 daemon 在运行”的 home；
       做法参照 `tests/integration/request_http/onboarding/test_gui_admission.py` 及其 fixture 建立隔离 home 与 daemon 的方式。
    4. 运行 `mobe gui --no-open --json --port <空闲端口>`，解析 stdout 的 JSON（必须恰好一个对象且含 `ok`），
-      读取启动地址（运行目录下的 `launch.url`，位置以 `src/mobe/shell/impl/gui/backend/source.py` 为准）。
+      读取启动地址（运行目录下的 `launch.url`，位置以 `src/mobe/gui/backend/source.py` 为准）。
    5. 用 Chromium（Playwright）打开该地址，断言：Start 页出现；浏览器发出的 `/daemon/request/*` 至少有一次返回 200；
       没有任何请求命中 `not implemented: mobe backend not wired`。
    6. 结束 GUI 进程，确认 GUI 子进程退出；**daemon 不应因 GUI 关闭而停止**（设计要求），随后由脚本显式停止它并清理临时目录。
@@ -43,7 +43,7 @@ GUI 线的开发环境是受限沙箱，可能构建不出带原生 actor 引擎
 - 一律用 `uv` 管理 Python，不裸跑 `python`。
 - 不用 skip/xfail 冒充结论；BLOCKED 不是 PASS。
 - 不新增行内注释（决策写文件头决策块，docstring 保留）；不提交凭据、内网主机名或邮箱。
-- 不修改 `src/mobe/shell/impl/gui/**`、`gui/**`、`contract/gui-session/**`（2b/2c 正在改）。
+- 不修改 `src/mobe/gui/**`、`gui/**`、`contract/gui-session/**`（2b/2c 正在改）。
   发现产品缺陷时在 PR 评论里报告，由 GUI 线处理。
 - 不接入 CI workflow：本脚本先作为手动验收入口；是否进 CI 由 GUI 线在 2c 之后决定。
 

@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 
 from tests.support.runtime._daemon_diagnostics import daemon_log_summary, write
-from mobe.daemon.impl.application import (
+from mobe.core.app.application import (
     TEARDOWN_BUDGETED_SECONDS,
     DaemonApplication,
     DaemonRequestError,
@@ -33,7 +33,7 @@ from mobe.daemon.impl.application import (
 from mobe.kernel import executable_filename
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -149,7 +149,7 @@ def _command(
 
 def test_lark_package_imports_in_a_fresh_process() -> None:
     completed = subprocess.run(
-        [sys.executable, "-c", "import mobe.daemon.impl.adapters.lark"],
+        [sys.executable, "-c", "import mobe.core.edge.adapters.platform.lark"],
         cwd=ROOT,
         text=True,
         capture_output=True,
@@ -221,7 +221,7 @@ def test_four_lark_adapters_are_online_and_restore_after_daemon_restart(
                 "lark-4",
             ]
             assert {item["status"] for item in listed["adapters"]} == {"online"}  # type: ignore[index]
-            from mobe.daemon.impl.desired_state import DesiredStateStore
+            from mobe.core.runtime.agent.desired_state import DesiredStateStore
 
             desired = DesiredStateStore(
                 state / "desired-state.json"
@@ -254,7 +254,7 @@ def test_four_lark_adapters_are_online_and_restore_after_daemon_restart(
 
             stopped = _command(env, "adapter", "stop", "lark-4")
             assert stopped["adapter"]["status"] == "stopped"  # type: ignore[index]
-            from mobe.daemon.impl.desired_state import DesiredStateStore
+            from mobe.core.runtime.agent.desired_state import DesiredStateStore
 
             desired = DesiredStateStore(
                 state / "desired-state.json"
@@ -323,7 +323,7 @@ def test_public_ipc_stop_persistence_failure_keeps_recoverable_desired_intent(
                 saved_desired_path.replace(desired_path)
 
         try:
-            from mobe.daemon.impl.desired_state import DesiredStateStore
+            from mobe.core.runtime.agent.desired_state import DesiredStateStore
 
             desired = DesiredStateStore(
                 state / "desired-state.json"
@@ -358,7 +358,7 @@ def test_public_ipc_stop_persistence_failure_keeps_recoverable_desired_intent(
 
             stopped = _command(env, "adapter", "stop", "lark-1")
             assert stopped["adapter"]["status"] == "stopped"  # type: ignore[index]
-            from mobe.daemon.impl.desired_state import DesiredStateStore
+            from mobe.core.runtime.agent.desired_state import DesiredStateStore
 
             desired = DesiredStateStore(
                 state / "desired-state.json"

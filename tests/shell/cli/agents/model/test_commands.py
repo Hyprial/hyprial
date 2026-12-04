@@ -5,9 +5,9 @@ import json
 from typer.testing import CliRunner
 
 from mobe.kernel import RequestPortError
-from mobe.shell.impl.cli.commands.common import support
-from mobe.shell.impl.cli.commands.common.root import app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.cli.commands.common import support
+from mobe.cli.commands.common.root import app
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 def test_configuration_sends_exact_arguments_once(monkeypatch):
@@ -53,7 +53,7 @@ def test_status_cancel_and_error_are_not_hidden_or_retried(monkeypatch):
 
 
 def test_capacity_setting_is_offline_and_preserves_other_settings(tmp_path, monkeypatch):
-    from mobe.shell.impl.cli.commands.common.services import get_services
+    from mobe.cli.commands.common.services import get_services
 
     monkeypatch.setattr(get_services(), "_mobe_home", lambda: tmp_path)
     monkeypatch.setattr(support, "_daemon_request", lambda *_a, **_k: (_ for _ in ()).throw(

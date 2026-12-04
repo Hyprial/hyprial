@@ -4,14 +4,14 @@ import threading
 import time
 from pathlib import Path
 
-from mobe.identity.impl.agents import AgentActor, AgentRegistry
-from mobe.identity.impl.agents.actor.ports import BindAgentCommand, CreateAgentCommand, DestroyAgentCommand
+from mobe.core.domain.cells.kinds.agent import AgentActor, AgentRegistry
+from mobe.core.domain.cells.kinds.agent.actor.ports import BindAgentCommand, CreateAgentCommand, DestroyAgentCommand
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-import mobe.daemon.impl.harnesses.actor as harness_actor_module
-from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection, HarnessTimerCompleted, HarnessTimerElapsedCommand, RemoveHarnessCommand
-from mobe.daemon.impl.lifecycle.lifecycle_receipts import LifecycleMutationFailed
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+import mobe.core.runtime.harness.actor as harness_actor_module
+from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection, HarnessTimerCompleted, HarnessTimerElapsedCommand, RemoveHarnessCommand
+from mobe.core.app.lifecycle.lifecycle_receipts import LifecycleMutationFailed
 from mobe.kernel import LifecycleMutationCompleted, LifecycleMutationRequest
 
 from ..support import (

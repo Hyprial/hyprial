@@ -93,8 +93,8 @@ def scan_bypasses(src_root: Path) -> tuple[Bypass, ...]:
         service_providers = {
                 "mobe.inbox",
                 "mobe.daemon",
-                "mobe.daemon.impl.inbox",
-                "mobe.daemon.impl.inbox.service",
+                "mobe.core.domain.messaging.inbox",
+                "mobe.core.domain.messaging.inbox.service",
         }
         package = module_name(label)
         if not label.endswith('/__init__.py'):
@@ -108,7 +108,7 @@ def scan_bypasses(src_root: Path) -> tuple[Bypass, ...]:
                 for alias in node.names:
                     if alias.name == "InboxService":
                         service_symbols.add(alias.asname or alias.name)
-            elif isinstance(node, ast.ImportFrom) and module == 'mobe.daemon.impl.inbox.actor.internal':
+            elif isinstance(node, ast.ImportFrom) and module == 'mobe.core.domain.messaging.inbox.actor.internal':
                 for alias in node.names:
                     if alias.name == '_ActorOwnedInboxService':
                         service_symbols.add(alias.asname or alias.name)

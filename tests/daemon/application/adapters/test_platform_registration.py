@@ -5,8 +5,8 @@ import stat
 
 import pytest
 
-from mobe.daemon.impl.bootstrap import adapter_registration
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.app.bootstrap import adapter_registration
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError
 from tests.daemon.application.adapters.test_daemon_adapter_reload import _application, _close_application
 
@@ -117,7 +117,7 @@ def test_registration_declares_http_write_without_retry():
 
 
 def test_real_http_registration_then_list(registration_app, tmp_path, monkeypatch):
-    from mobe.shell.impl.request_http.server import RequestHttpServer
+    from mobe.core.edge.api.request_http.server import RequestHttpServer
     from tests.shell.request_http.test_agent_reference import _config, _fake_request_once, _post
 
     calls = []

@@ -8,11 +8,11 @@ import pytest
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from mobe.daemon.impl.provider_keys import storage
+from mobe.core.edge.adapters.provider.provider_key_management import storage
 from mobe.identity import ProviderKeys
-from mobe.identity.impl.provider_keys.envelope import PROFILE as PROVIDER_KEY_PROFILE
-from mobe.identity.impl.provider_keys.models import encode
-from mobe.identity.impl.sealed_envelope.core import _unwrap
+from mobe.core.edge.adapters.provider.provider_keys.envelope import PROFILE as PROVIDER_KEY_PROFILE
+from mobe.core.edge.adapters.provider.provider_keys.models import encode
+from mobe.kernel.impl.sealed_envelope.core import _unwrap
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 from .conftest import DEVICE, NOW, OTHER_SECRET, SECRET, SUB, bound_signer

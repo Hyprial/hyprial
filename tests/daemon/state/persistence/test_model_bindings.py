@@ -5,7 +5,7 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.desired_state.bindings.store import ModelBindingStore
+from mobe.core.runtime.agent.desired_state.bindings.store import ModelBindingStore
 from mobe.kernel import DesiredStateError
 from .test_state_persistence_authority import _authority
 

@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.pac.actors.daemon import DaemonActorRuntime
-from mobe.daemon.impl.pac.actors.marker import pac_worker_marker
+from mobe.core.domain.pac.actors.daemon import DaemonActorRuntime
+from mobe.core.domain.pac.actors.marker import pac_worker_marker
 
 
 @pytest.mark.parametrize(
@@ -38,7 +38,7 @@ def test_pac_worker_marker_is_a_strict_five_field_grammar(
     ("other", "pac:g:n:1:effect", False),
 ])
 def test_registry_reuse_retains_only_matching_pac_ownership(name, nickname, managed):
-    from mobe.daemon.impl.pac.actors.marker import retain_managed_creation
+    from mobe.core.domain.pac.actors.marker import retain_managed_creation
 
     original = {"harness": "claude"}
     facts = retain_managed_creation("worker", original, [SimpleNamespace(name=name, nickname=nickname)])

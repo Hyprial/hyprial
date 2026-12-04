@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from mobe.biz.impl.hooks.reminder import (
+from mobe.core.app.biz_hooks.reminder import (
     REPLY_REMINDER_EVENTS,
     ReplyReminderConsumer,
 )
 from mobe.kernel import HookEvent, turn_event_payload
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 A = "agent:owner:node:worker"
 

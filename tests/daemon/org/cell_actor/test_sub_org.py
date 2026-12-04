@@ -11,18 +11,18 @@ import uuid
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.composition.cells import cell_runtime
-from mobe.daemon.impl.org.cell_actor import (
+from mobe.core.app.composition.cells import cell_runtime
+from mobe.core.domain.cells.kinds.org.cell_actor import (
     OrgMemberWrite,
     ensure_owner_org_cell,
     org_cell_actors,
     retire_owner_org_cell,
 )
-from mobe.daemon.impl.org.cell_actor.sub_org import resolve_org_parent_param
-from mobe.daemon.impl.org.network import state as org_state
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.org.network.service import OrgNetworkError
-from mobe.daemon.impl.org.network.ipc import (
+from mobe.core.domain.cells.kinds.org.cell_actor.sub_org import resolve_org_parent_param
+from mobe.core.domain.cells.kinds.org.network import state as org_state
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     ipc_org_create,
     ipc_org_invite,
     ipc_org_join,
@@ -32,11 +32,11 @@ from mobe.daemon.impl.org.network.ipc import (
     ipc_org_repair,
     process_leave_requests_for_app,
 )
-from mobe.daemon.impl.org.membership.context import for_app
-from mobe.daemon.impl.orgfs import LocalOrgFs
-from mobe.daemon.impl.request_catalog.org import ORG_LIST_SPEC
+from mobe.core.domain.cells.kinds.org.membership.context import for_app
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.edge.api.request_catalog.org import ORG_LIST_SPEC
 from mobe.identity import ORG_META_DOC
-from mobe.identity.impl.org_directory import decode_invite
+from mobe.core.domain.cells.kinds.org.org_directory import decode_invite
 from mobe.kernel import DaemonRequestError, keyed_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import uid_for
 from tests.daemon.org.cell_actor.test_org_cell_actor import (

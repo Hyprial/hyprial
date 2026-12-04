@@ -22,7 +22,7 @@
    - 焦点：`PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon/links tests/daemon/dispatch tests/daemon/delivery tests/identity tests/daemon/ipc/error tests/daemon/application/messaging -q` → 1395 passed, 3 skipped。
    - 全量：`tests/daemon tests/kernel -q` → 3 failed, 6807 passed, 5 skipped, 5 xfailed, 1 xpassed。三条均为既有红：pi controlled_loader t04-t06；ipc cost test_four_sides_cover_a_pure_heartbeat_load；kernel test_posix_listener_keeps_request_owner_and_reserve_fd。wait_without_polling 本次未出现。
    - check_structural_limits.py exit 0；check_module_boundaries.py exit 0；`uv run ruff check .` → All checks passed!
-   - `git diff c6a03e83d HEAD -- src/mobe/daemon/impl/links/ports.py` 为空。
+   - `git diff c6a03e83d HEAD -- src/mobe/core/app/links/ports.py` 为空。
 
 ## 合并就绪
 

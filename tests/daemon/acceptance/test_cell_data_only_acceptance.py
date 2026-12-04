@@ -27,8 +27,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from mobe.daemon.impl.cells.params import DELIVERY_BODY_RETENTION_MS
-from mobe.daemon.impl.composition.cells import cell_runtime
+from mobe.core.domain.cells.params import DELIVERY_BODY_RETENTION_MS
+from mobe.core.app.composition.cells import cell_runtime
 from tests.daemon.acceptance.acceptance_support import (
     HOUR_MS,
     OrgCellDocs,

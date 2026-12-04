@@ -67,13 +67,13 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessRestoreProjection
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.harness.runtime.ports import HarnessRestoreProjection
 from mobe.kernel import executable_filename, secure_private_directory
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
-import mobe.shell.impl.cli.commands.common.daemon_start as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+import mobe.cli.commands.common.daemon_start as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[3]
 VENV = ROOT / ".venv"
@@ -95,7 +95,7 @@ def _native_application_source() -> str:
                 methods[name] = inspect.getsource(function)
     if not methods:
         raise RuntimeError("Actual DaemonApplication MRO has no native methods")
-    from mobe.shell.impl.daemon_wiring.routines import (
+    from mobe.core.app.daemon_wiring.routines import (
         routine_runtime_factory, routine_text_loader,
     )
     providers = (routine_runtime_factory, routine_text_loader)

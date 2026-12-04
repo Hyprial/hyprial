@@ -27,20 +27,20 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.first_run.selection import (
+from mobe.core.app.application.onboarding.first_run.selection import (
     reply_reader,
     send_binding_reader,
 )
-from mobe.daemon.impl.application.onboarding.first_run.service import (
+from mobe.core.app.application.onboarding.first_run.service import (
     AgentSelection,
     FirstRunAttemptService,
 )
-from mobe.daemon.impl.onboarding.first_run import (
+from mobe.core.app.onboarding.first_run import (
     FIRST_RUN_REPLY_UNVERIFIED,
     FirstRunStore,
     FirstRunVerificationError,
 )
-from mobe.daemon.impl.onboarding.first_run_attempt import (
+from mobe.core.app.onboarding.first_run_attempt import (
     FirstRunAttemptStore,
     FirstRunCredentialBinding,
 )

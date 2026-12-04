@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import time
 
-from mobe.daemon.impl.inbox import DEFAULT_HOLD_TTL_MS, DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox import DEFAULT_HOLD_TTL_MS, DeliveryLifecycle, InboxMessage
 from tests.daemon.acceptance.acceptance_support import HOUR_MS, session
 from tests.daemon.conversations.bypass.bypass_support import settle, stored
 from tests.daemon.conversations.user_target.user_target_support import (
@@ -41,7 +41,7 @@ def settled_status(booted, message_id: str) -> dict[str, str]:
     from contextlib import closing
     import sqlite3
 
-    from mobe.daemon.impl.conversations import RECORDS_DATABASE
+    from mobe.core.domain.messaging.conversations import RECORDS_DATABASE
 
     with closing(sqlite3.connect(booted.app.state_dir / RECORDS_DATABASE)) as db:
         rows = db.execute("SELECT source, position, payload_sha256, status FROM records").fetchall()
@@ -93,7 +93,7 @@ def test_reply_to_the_owner_is_recorded_acked_and_never_dead_lettered(
 def _spy_expired_notices(monkeypatch) -> list[str]:
     """Message ids the inbox asked to build an "expired unread" notice for."""
 
-    from mobe.daemon.impl.inbox.service.delivery.notices import InboxServiceNoticesMixin
+    from mobe.core.domain.messaging.inbox.service.delivery.notices import InboxServiceNoticesMixin
 
     noticed: list[str] = []
     real = InboxServiceNoticesMixin._expired_sender_notice

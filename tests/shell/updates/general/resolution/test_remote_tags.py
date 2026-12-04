@@ -9,7 +9,7 @@ from itertools import pairwise
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-import mobe.daemon.impl.updates as updates
+import mobe.core.app.updates as updates
 
 from .support import (
     RemoteFixture,
@@ -18,8 +18,8 @@ from .support import (
     _isolate_home,
     remote as remote,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 # --- PEP 440 tag resolution ------------------------------------------------ #
@@ -162,7 +162,7 @@ def test_resolver_retries_one_timeout_then_succeeds_and_logs_each_attempt(
             argv, 0, "a" * 40 + "\trefs/tags/v1.2.3\n", ""
         )
 
-    with caplog.at_level(logging.INFO, logger="mobe.daemon.impl.updates.installation"):
+    with caplog.at_level(logging.INFO, logger="mobe.core.app.updates.installation"):
         resolved = updates.resolve_remote(
             "ssh://git@example.test/mobe.git", runner=run
         )

@@ -16,13 +16,13 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.api import (
+from mobe.core.app.api import (
     HarnessDelivery,
     HarnessResult,
     HarnessResultStatus,
     delivery_prompt,
 )
-from mobe.daemon.impl.hooks import (
+from mobe.core.app.hooks import (
     DaemonHookService,
     DeliveryHookService,
     consumer_intercept_context,
@@ -542,13 +542,13 @@ def test_shell_recap_consumer_serves_the_intercept_context_end_to_end(
     import json as _json
     from types import SimpleNamespace
 
-    from mobe.daemon.impl.application.ports import HookConsumersDeps
-    from mobe.daemon.impl.application.wiring.delivery_hooks import (
+    from mobe.core.app.application.ports import HookConsumersDeps
+    from mobe.core.app.application.wiring.delivery_hooks import (
         wire_delivery_hooks,
     )
-    from mobe.daemon.impl.hooks import DaemonHookService
+    from mobe.core.app.hooks import DaemonHookService
     from mobe.kernel import HookBus
-    from mobe.shell.impl.daemon_wiring.hooks import hook_consumers
+    from mobe.core.app.daemon_wiring.hooks import hook_consumers
 
     home = tmp_path / "home"
     (home / "state").mkdir(parents=True)

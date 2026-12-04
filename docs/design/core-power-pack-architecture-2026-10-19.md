@@ -129,7 +129,7 @@ Core 的运行时不依赖 Node/Python；桌面 Power Pack 的载荷与构建工
 - Core UI：`src/gui/core/README.md`、`connection.mjs`、`chat.mjs`、`views/`。
 - 本地管理：`app/src-tauri/src/power_pack/{mod,management,agents}.rs`。
 - 桌面启动与进程：`app/src-tauri/src/runtime/`、`startup/`、`supervisor/`。
-- 节点适配：`src/mobe/shell/impl/gui/adapter/{chat,host,envelope}.py`。
+- 节点适配：`src/mobe/gui/adapter/{chat,host,envelope}.py`。
 - 移动桥：`app/src-tauri/src/bridge/mobile.rs`、`sidecar/mobe-tailcat/mobilebridge/`。
 - Android producer：`app/scripts/build-android.cjs`。
 - [最小聊天原始方案](app-core-chat-mvp-2026-10-08.md)、[host 配置与认证契约](app-core-host-address-config-20261017.md)。旧文档中的实施状态可能早于本文，具体状态以快照与实测证据为准。

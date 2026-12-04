@@ -5,8 +5,8 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from mobe.daemon.impl.dispatch.admission import DISPATCH_ROLES
-from mobe.daemon.impl.dispatch.identity import (
+from mobe.core.domain.messaging.dispatch.admission import DISPATCH_ROLES
+from mobe.core.domain.messaging.dispatch.identity import (
     DISPATCH_SERVICE_ACTOR_NAME,
     dispatch_service_actor_uri,
 )

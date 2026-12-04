@@ -6,7 +6,7 @@
 - 读数基线：`origin/dev` @ `787037c19`
 - 依据：conversation 收口实施计划（2026-11-17）§1 的 R7、R9、R11–R14 与 §2 的 D4；讨论稿（2026-11-16）§8、§14；本稿写成后 owner 追加的三项裁定（§0.1）
 - 标注：【已核】= 读了代码，带 `文件:行`；【已测】= 在隔离环境运行得到（方法见 §4.2）；【推断】= 由已核事实推出，没有运行验证
-- 路径省略 `src/mobe/daemon/impl/`；`orgfs/ops/` 指 `orgfs/document/operations/`
+- 路径省略 `src/mobe/core/app/`；`orgfs/ops/` 指 `orgfs/document/operations/`
 - 本稿只保留统计与分析逻辑。与访问控制有关的若干问题只记「存在、需另行评估」，不写机制（§5）
 
 ## 0. 结论

@@ -8,7 +8,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from mobe.kernel.impl.actor_runtime.contracts import ActorSpec, AdmissionResult
+from mobe.core.engine.contracts import ActorSpec, AdmissionResult
 
 
 @dataclass(frozen=True, slots=True)

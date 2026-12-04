@@ -15,9 +15,9 @@ from tests.integration.request_http.conftest import (
 )
 
 _REGISTRATION = '''
-from mobe.daemon.impl.request_catalog import registry as registry
-import mobe.daemon.impl.request_catalog as package
-from mobe.daemon.impl.request_catalog.identity import IDENTITY_BINDINGS
+from mobe.core.edge.api.request_catalog import registry as registry
+import mobe.core.edge.api.request_catalog as package
+from mobe.core.edge.api.request_catalog.identity import IDENTITY_BINDINGS
 
 def build():
     names = {spec.name for spec, _ in IDENTITY_BINDINGS}

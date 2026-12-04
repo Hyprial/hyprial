@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.pac.graphs.projection import Projection, ProjectionState, fold_event, restate
-from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.graphs.projection import Projection, ProjectionState, fold_event, restate
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
 from tests.support.pac.builders import build_allen_graph, principal_uri
 
 
@@ -125,7 +125,7 @@ def test_projection_is_strictly_read_only(allen_flow, tmp_path: Path) -> None:
     if wal_before is not None:
         assert hashlib.sha256(wal.read_bytes()).hexdigest() == wal_before
     # the read-only connection itself refuses to write
-    from mobe.daemon.impl.pac.storage.store import connect
+    from mobe.core.domain.pac.storage.store import connect
 
     connection = connect(database, read_only=True)
     try:
@@ -151,8 +151,8 @@ def test_incremental_fold_equals_full_snapshot(allen_flow) -> None:
         if not changes["events"]:
             break
         if structure is None or changes["version"] != structure["version"]:
-            from mobe.daemon.impl.pac.graphs.projection import _load_structure
-            from mobe.daemon.impl.pac.storage.store import connect
+            from mobe.core.domain.pac.graphs.projection import _load_structure
+            from mobe.core.domain.pac.storage.store import connect
 
             connection = connect(store.path, read_only=True)
             try:

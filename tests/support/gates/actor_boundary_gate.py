@@ -1,12 +1,12 @@
 # Engine-holding rule (actor-rustify P4, prerequisites 2026-11-01 section 3):
-# - Region: only src/mobe/kernel/impl/actor_runtime/** and the explicit
+# - Region: only src/mobe/core/engine/** and the explicit
 #   ENGINE_COMPOSITION_ROOTS may hold the engine.  The allowlist starts empty;
 #   P5 adds each host composition root by path in its own reviewed diff.
 # - Held names are matched by name, not by resolved origin, so a renamed import
 #   path cannot hide a construction: ActorGuardian, GenerationScheduler,
 #   EffectLane (plus every subclass found in the tree and any subscripted form)
 #   and the port objects create_engine, create_actor_host and ActorHost of
-#   mobe.kernel.impl.actor_runtime.port.  P8 removed ActorRuntime, the
+#   mobe.core.engine.port.  P8 removed ActorRuntime, the
 #   compatibility facade, from this list along with the module.  ActorEngine
 #   (a Protocol type) is not held.
 # - Holding means a runtime import of a held name from a mobe module
@@ -462,8 +462,8 @@ def validate_legacy_manifest(src_root: Path, manifest_path: Path) -> list[str]:
 
 ENGINE_HOLDING_RULE = "engine-holding"
 ENGINE_REGION = Path("kernel/impl/actor_runtime")
-ENGINE_PACKAGE = "mobe.kernel.impl.actor_runtime"
-ENGINE_PORT_MODULE = "mobe.kernel.impl.actor_runtime.port"
+ENGINE_PACKAGE = "mobe.core.engine"
+ENGINE_PORT_MODULE = "mobe.core.engine.port"
 ENGINE_PORT_NAMES = frozenset({"create_engine", "create_actor_host", "ActorHost"})
 ENGINE_HELD_NAMES = (
     frozenset({"ActorGuardian", "GenerationScheduler", "EffectLane"})

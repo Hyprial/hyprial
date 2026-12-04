@@ -164,7 +164,7 @@ class TouchedPathsTests(RepoFixture):
         self._toolchain = Path(__file__).resolve().parents[4]
         standard_repo(self.root)
         self.write("src/mobe/daemon/core.py", "class Pump:\n    pass\n")
-        self.write("src/mobe/agents/consumer.py", "from mobe.daemon.impl.core import Pump\n\nx = Pump\n")
+        self.write("src/mobe/agents/consumer.py", "from mobe.core.app.core import Pump\n\nx = Pump\n")
         self.write("src/mobe/agents/dir/inner.py", "A = 1\n")
         self.head = self.commit_all()
 
@@ -205,7 +205,7 @@ class TouchedPathsTests(RepoFixture):
             "reason": "test",
             "source_path": "src/mobe/daemon/core.py",
             "source_sha256": sha((self.root / "src/mobe/daemon/core.py").read_bytes()),
-            "old_module": "mobe.daemon.impl.core",
+            "old_module": "mobe.core.app.core",
             "old_symbol": "Pump",
             "new_module": "mobe.kernel.contracts",
             "new_symbol": "Pump",

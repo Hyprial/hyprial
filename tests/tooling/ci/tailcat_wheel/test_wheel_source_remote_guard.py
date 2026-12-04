@@ -23,7 +23,7 @@ from scripts.ci import wheel_source_remote as guard
 from tests.support.ci.ci_workflow_policy import ROOT
 
 GUARD = ROOT / "scripts/ci/wheel_source_remote.py"
-RESOURCES = ROOT / "src/mobe/shell/impl/gui/install/resources.py"
+RESOURCES = ROOT / "src/mobe/gui/install/resources.py"
 DEPENDENTS = "attach_wheel_assets.py, publish_wheels.py, verify_tailcat_wheels.py"
 PUBLIC = "https://github.com/Hyprial/mobe.git"
 

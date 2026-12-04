@@ -28,7 +28,7 @@ from mobe.identity import (
     resolve_node_owner,
     resolve_node_user_id,
 )
-from mobe.identity.impl.onboarding import identity_record
+from mobe.core.domain.cells.kinds.user.onboarding import identity_record
 
 from .support import (
     OTHER_ISSUER,

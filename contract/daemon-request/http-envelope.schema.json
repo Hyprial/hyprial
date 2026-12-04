@@ -88,9 +88,9 @@
   "x-mobe-source": {
     "commit": "02b9001fae32bd998a75654c0ea259d94276c7c5",
     "classes": [
-      "mobe.shell.impl.request_http.app.SuccessEnvelope",
-      "mobe.shell.impl.request_http.app.ErrorEnvelope",
-      "mobe.shell.impl.request_http.server._error_payload"
+      "mobe.core.edge.api.request_http.app.SuccessEnvelope",
+      "mobe.core.edge.api.request_http.app.ErrorEnvelope",
+      "mobe.core.edge.api.request_http.server._error_payload"
     ],
     "note": "Field shape and status mapping were read from the H-01 candidate on 2026-10-31. This file is the M-side mock seam; HM-01 owns the combined replacement check."
   },

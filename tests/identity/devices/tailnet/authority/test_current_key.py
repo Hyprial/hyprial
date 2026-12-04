@@ -76,7 +76,7 @@ def test_database_and_auxiliary_files_are_checked_before_sqlite_use(tmp_path, na
 
 
 def test_image_capacity_is_rejected_before_publication_with_old_image_unchanged(tmp_path, monkeypatch):
-    from mobe.identity.impl.device.tailnet.authority import store
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority import store
     context = LocalContext(tmp_path / "home")
     assert call(context, body(context, csr="bad CSR"))[0] == 400
     path = state(context.home) / "authority/store.sqlite3"
@@ -113,7 +113,7 @@ def test_corrupt_image_is_unsafe_not_a_retryable_network_failure(tmp_path):
 
 
 def test_partial_store_initialization_is_preserved_without_automatic_reset(tmp_path, monkeypatch):
-    from mobe.identity.impl.device.tailnet.authority import store
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority import store
     context = LocalContext(tmp_path / "home")
 
     def interrupt(name):
@@ -186,7 +186,7 @@ def test_image_metadata_is_bound_to_home_tailnet_and_ca(tmp_path, field, value):
 
 @pytest.mark.parametrize("next_operation", ["exact_replay", "new_transaction"])
 def test_initialized_image_above_one_mib_remains_usable_below_its_capacity(tmp_path, next_operation):
-    from mobe.identity.impl.device.tailnet.authority.store import MAX_IMAGE_BYTES
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority.store import MAX_IMAGE_BYTES
     context = LocalContext(tmp_path / "home")
     path = state(context.home) / "authority/store.sqlite3"
     # Grow a real initialized image using valid bounded requests and durable

@@ -42,7 +42,7 @@ def test_service_connect_manifest_stays_fail_closed() -> None:
 
 
 def test_missing_native_resident_file_cannot_reduce_the_tripwire(tmp_path):
-    missing = tmp_path / "mobe/daemon/impl/ipc/router.py"
+    missing = tmp_path / "mobe/core/edge/api/ipc/router.py"
     assert missing in resident_offenders(tmp_path, _LOGIN_PATTERN)
 
 

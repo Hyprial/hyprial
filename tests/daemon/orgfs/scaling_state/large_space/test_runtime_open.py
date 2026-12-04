@@ -17,8 +17,8 @@ from pathlib import Path
 import time
 import uuid
 
-from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from mobe.daemon.impl.orgfs.state import Batch, FileStateStore
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.state import Batch, FileStateStore
 from pycrdt import Map
 
 from ..fsprobe import FsProbe, fsync_disabled

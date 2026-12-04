@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.operations.top import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.operations.top import (
     InteractiveTurnStats,
     TopThresholds,
     WorkerTurnStats,
@@ -26,14 +26,14 @@ from mobe.daemon.impl.operations.top import (
     classify_actor,
     read_worker_turn_stats,
 )
-from mobe.shell.impl.cli.commands.daemon.top import _render_top, _top_state_label
-from mobe.daemon.impl.inbox import (
+from mobe.cli.commands.daemon.top import _render_top, _top_state_label
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 NOW_MS = 1_800_000_000_000  # fixed reference instant for every test
 

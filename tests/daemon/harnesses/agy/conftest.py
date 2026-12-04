@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from mobe.daemon.impl.api import HarnessDelivery
+from mobe.core.app.api import HarnessDelivery
 from mobe.kernel import HarnessLaunchSpec
 
 FAKE_ACP = Path(__file__).resolve().parent / "fake_acp_server.py"

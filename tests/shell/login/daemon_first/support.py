@@ -21,12 +21,12 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
-from mobe.daemon.impl.configuration.network_profile import NetworkProfile
+import mobe.cli.runtime.entry  # noqa: F401
+from mobe.core.app.configuration.network_profile import NetworkProfile
 from mobe.kernel import RequestPortError, ipc_errors
-from mobe.shell.impl.cli.commands.common import support
-from mobe.shell.impl.cli.commands.common.root import app
-from mobe.shell.impl.cli.commands.common.services import get_services
+from mobe.cli.commands.common import support
+from mobe.cli.commands.common.root import app
+from mobe.cli.commands.common.services import get_services
 
 OWNER = "alicesmith"
 OPERATION_ID = "op-first-login-0001"
@@ -203,8 +203,8 @@ def install(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(services, "_launch_daemon_process", launch)
     monkeypatch.setattr(services, "resolve_profile", lambda *a, **k: (profile, "profile.json"))
     monkeypatch.setattr(services, "_initialize_org_context", lambda: None)
-    import mobe.shell.impl.cli.commands.login.aftercare as cli_aftercare
-    import mobe.shell.impl.login.flow as login_flow
+    import mobe.cli.commands.login.aftercare as cli_aftercare
+    import mobe.core.app.login.flow as login_flow
 
     monkeypatch.setattr(
         login_flow, "open_verification_uri", lambda url: world.opened.append(url) or True, raising=False
@@ -217,5 +217,5 @@ def install(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(cli_aftercare, "_pickup_org_invites_after_login", pickup)
     monkeypatch.setattr(
-        "mobe.shell.impl.cli.commands.login.commands._squire_setup_warning", lambda: None, raising=False
+        "mobe.cli.commands.login.commands._squire_setup_warning", lambda: None, raising=False
     )

@@ -13,8 +13,8 @@ from tests.support.runtime._owned_applications import close_application, owned_a
 import json
 from pathlib import Path
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     DeliveryStatus,
@@ -26,7 +26,7 @@ from mobe.daemon.impl.inbox import (
     conflicting_message_ids,
     merge_delivery_status,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.actor_hosts import new_actor_host
 
 TTL_MS = DEFAULT_HOLD_TTL_MS
@@ -878,7 +878,7 @@ def test_the_production_facade_answers_the_recipient_too(tmp_path: Path) -> None
     """The daemon's real inbox is DeliveryCustodyFacade over a coordinator
     (application.py), whose reads run their own SQL -- pin that path too."""
 
-    from mobe.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+    from mobe.core.domain.messaging.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
 
     class _Events:
         def publish(self, _event: object) -> None:

@@ -20,14 +20,14 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.harnesses.pi import PI_HARNESS_ATTACH_EXTENSION
-from mobe.daemon.impl.harnesses.pi.loader import PI_CONTROLLED_LOADER
-from mobe.daemon.impl.harnesses.pi import loader as pi_loader
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.core.edge.adapters.harness.pi import PI_HARNESS_ATTACH_EXTENSION
+from mobe.core.edge.adapters.harness.pi.loader import PI_CONTROLLED_LOADER
+from mobe.core.edge.adapters.harness.pi import loader as pi_loader
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SESSION_REF = "11111111-2222-3333-4444-555555555555"
 ACTOR = "agent:op:node-1:pi-tui"
@@ -37,7 +37,7 @@ SECRET_CANARY = "MOBE-CANARY-pi-interactive"
 def _pi_session(
     agent_dir: Path, cwd: Path, session_id: str, *, stamp: str = "2026-10-06"
 ) -> Path:
-    from mobe.daemon.impl.transfer.archive.session_files import pi_session_dir_name
+    from mobe.core.engine.transfer.archive.session_files import pi_session_dir_name
 
     directory = agent_dir / "sessions" / pi_session_dir_name(str(cwd))
     directory.mkdir(parents=True, exist_ok=True)
@@ -477,7 +477,7 @@ def test_start_pi_registration_timeout_terminates_the_tui(
     # aborts as soon as the deadline passes.
     # Patch the wait's own clock, never the process-global time.monotonic:
     # a leaked thread could take the first tick and the wait would never end.
-    from mobe.shell.impl.cli.commands.agent.runtime import sessions
+    from mobe.cli.commands.agent.runtime import sessions
 
     ticks = iter([0.0] + [200.0] * 100)
     monkeypatch.setattr(sessions, "_registration_clock", lambda: next(ticks, 200.0))
@@ -685,13 +685,13 @@ def test_start_pi_resume_refuses_duplicate_exact_files(
 
 
 def test_pi_session_id_translation_is_deterministic_and_lossless() -> None:
-    from mobe.daemon.impl.harnesses.pi.session import pi_session_id
+    from mobe.core.edge.adapters.harness.pi.session import pi_session_id
 
     assert pi_session_id("clean-ref_1.2") == "clean-ref_1.2"
     assert pi_session_id("squire:alw:usrb") == "squire.alw.usrb"
     assert pi_session_id("a:b/c d") == "a.b.c.d"
     # The RPC connector consumes the same translation (one boundary, #192).
-    from mobe.daemon.impl.harnesses.pi.rpc_client import _pi_session_id
+    from mobe.core.edge.adapters.harness.pi.rpc_client import _pi_session_id
 
     assert _pi_session_id is pi_session_id
 
@@ -729,7 +729,7 @@ def test_a_stolen_global_clock_tick_cannot_hang_the_registration_wait(
 ) -> None:
     """A leaked thread consuming the global clock first must not hang the wait (#1233)."""
 
-    from mobe.shell.impl.cli.commands.agent.runtime import sessions
+    from mobe.cli.commands.agent.runtime import sessions
 
     launch_rig["register"] = False
     seam = iter([0.0] + [200.0] * 100)
@@ -749,7 +749,7 @@ def test_a_stolen_global_clock_tick_cannot_hang_the_registration_wait(
 def test_interactive_actor_follows_an_id_minted_registry_record() -> None:
     """UUID addressing: compare against the address the daemon registers."""
 
-    from mobe.shell.impl.cli.commands.agent.runtime.interactive import (
+    from mobe.cli.commands.agent.runtime.interactive import (
         _interactive_actor,
     )
 
@@ -774,7 +774,7 @@ def test_pi_attach_registration_compares_the_official_address() -> None:
     """D12 for pi: ``ps`` lists the session at the record's id URI, not at the
     name URI the CLI minted before the record existed."""
 
-    from mobe.shell.impl.cli.commands.agent.runtime.interactive import (
+    from mobe.cli.commands.agent.runtime.interactive import (
         _pi_attach_registration,
     )
 
@@ -828,7 +828,7 @@ def test_start_pi_interactive_passes_json_output_to_runtime_notices(
 
     from types import SimpleNamespace
 
-    from mobe.shell.impl.cli.commands.agent.runtime.interactive import (
+    from mobe.cli.commands.agent.runtime.interactive import (
         _runtime_context_environment as _real_runtime_context_environment,
     )
 

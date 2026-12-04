@@ -8,11 +8,11 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.cells.runtime import CellCache, CellRuntime
+from mobe.core.domain.cells.runtime import CellCache, CellRuntime
 from tests.daemon.cells.runtime.cell_runtime_support import identity_for
-from mobe.daemon.impl.composition.cells.spaces import CellSpaces
-from mobe.daemon.impl.orgfs import LocalOrgFs
-from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.core.app.composition.cells.spaces import CellSpaces
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 
 OWNER_PRINCIPAL = "user:op"
 _GUARDED = frozenset(

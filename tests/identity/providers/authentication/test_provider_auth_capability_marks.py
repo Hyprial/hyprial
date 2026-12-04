@@ -27,9 +27,9 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-from mobe.daemon.impl.dispatch import matrix
+from mobe.core.domain.messaging.dispatch import matrix
 from mobe.identity import RuntimeCapabilityStore
-from mobe.identity.impl.provider_auth import (
+from mobe.core.edge.adapters.provider.provider_auth import (
     REASON_PROVIDER_AUTH_INVALID,
     DeviceCodeAnnouncement,
     HelperOutcome,

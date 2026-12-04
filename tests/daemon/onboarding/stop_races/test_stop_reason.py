@@ -13,7 +13,7 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication, _StopRequestTrace
+from mobe.core.app.application import DaemonApplication, _StopRequestTrace
 
 
 @pytest.fixture

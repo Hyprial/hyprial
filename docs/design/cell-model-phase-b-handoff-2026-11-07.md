@@ -8,8 +8,8 @@
 
 - 集成分支：`intg/cell-model-phase-b`；目标分支：`dev`。仅含交接文档阶段的 rebase 已完成，当前交接提交落在 `dev@284dcf72942b1b1b2495c9bbddc1e646cfc386a3` 之上。
 - #2513 的最终提交 `54d8637680897d65fef4632937f068fc723f99ce` 是当前 HEAD 的祖先。原 `release/v0.5.5.4` 分支已删除，不再要求新 session 对该引用执行不可用的祖先检查。
-- `src/mobe/daemon/impl/{cells,threads,delivery,conversations}/` 均存在。
-- `src/mobe/daemon/impl/squire/` 不存在。squire 已由 `agent_templates/squire` 创建为普通 agent，角色在 cell params，user delivery 在 `adapters/user_delivery/`；**不得恢复 squire 代码特例目录**。
+- `src/mobe/core/app/{cells,threads,delivery,conversations}/` 均存在。
+- `src/mobe/core/app/squire/` 不存在。squire 已由 `agent_templates/squire` 创建为普通 agent，角色在 cell params，user delivery 在 `adapters/user_delivery/`；**不得恢复 squire 代码特例目录**。
 - S8 attach 已在树中：`daemon/impl/composition/cells/attach.py` 存在。`agent.attach/detach` 仍按既定决定只走 IPC。
 - `threads.get/list` 已是 HTTP exposed，使用 `local-owner-user-selector`，并具有 examples 和真实 HTTP 测试。
 - `conversations.list/history` 已注册 IPC handler，但两个 MethodSpec 仍为 `http_exposed=False`，没有 HTTP examples；这就是第一个子 PR 的起点。

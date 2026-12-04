@@ -49,7 +49,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 EXAMPLE_CONSTRUCTORS = frozenset({"MethodExample", "MethodExampleError", "MethodExampleSet"})
-EXAMPLE_MODULE_ROOT = "src/mobe/daemon/impl/request_catalog/"
+EXAMPLE_MODULE_ROOT = "src/mobe/core/edge/api/request_catalog/"
 DATA_NODES = (ast.Dict, ast.List, ast.Tuple, ast.Set, ast.keyword)
 TREE_WALKS = frozenset({"walk", "fwalk", "rglob"})
 CHMODS = frozenset({"chmod", "lchmod"})

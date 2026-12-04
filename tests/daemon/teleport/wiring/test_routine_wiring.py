@@ -1,6 +1,6 @@
 """Slice 6 wiring: the real ``TargetRoutines`` adapter and its daemon hookup.
 
-Contract pinned here (module ``mobe.daemon.impl.teleport.wiring.routines``):
+Contract pinned here (module ``mobe.core.engine.teleport.wiring.routines``):
 
 - ``rewrite_agent_uri(yaml_text, *, source_uri, target_uri) -> str`` replaces
   a value equal to ``source_uri`` in the agent slots a routine spec has
@@ -36,10 +36,10 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.teleport import TeleportError
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
-from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.core.app.application import DaemonApplication
+from mobe.core.engine.teleport import TeleportError
+from mobe.core.app.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
 from tests.biz.routines.teleport.support import (
     ALPHA,
     BETA,
@@ -60,7 +60,7 @@ OWNER = "owner"
 
 
 def routines_module():
-    return importlib.import_module("mobe.daemon.impl.teleport.wiring.routines")
+    return importlib.import_module("mobe.core.engine.teleport.wiring.routines")
 
 
 def rewrite(text: str) -> str:

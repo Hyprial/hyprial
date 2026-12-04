@@ -14,10 +14,10 @@ from typing import Any, Iterator
 
 import pytest
 
-from mobe.daemon.impl.forwarding.store import ExposureStore
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.service_grants import ServiceGrantService
+from mobe.core.edge.services.forwarding.store import ExposureStore
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.domain.cells.service_grants import ServiceGrantService
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 from tests.daemon.service_grants.test_ipc_and_cli import _RouterApp

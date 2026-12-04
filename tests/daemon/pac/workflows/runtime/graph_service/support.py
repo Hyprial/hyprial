@@ -1,12 +1,12 @@
 import pytest
 import yaml
 
-from mobe.daemon.impl.pac.actors.coordinator import (
+from mobe.core.domain.pac.actors.coordinator import (
     RuntimeObservation,
 )
-from mobe.daemon.impl.pac.graphs.reactor import PacReactor
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
 USER = "user:test"
 AGENT = "agent:test:machine:existing"

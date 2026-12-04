@@ -18,8 +18,8 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
 
 from ..support import (
     _eventually,

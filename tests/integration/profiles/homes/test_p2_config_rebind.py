@@ -11,15 +11,15 @@ from typing import ClassVar
 
 import pytest
 
-import mobe.daemon.impl.harnesses.runtime.launcher as launcher_module
-import mobe.identity.impl.agents.config_rebind.service as rebind_service
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+import mobe.core.runtime.harness.runtime.launcher as launcher_module
+import mobe.core.domain.cells.kinds.agent.config_rebind.service as rebind_service
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
 from mobe.identity import (
     AgentConfig,
     agent_config_digest,
 )
 from mobe.kernel import HarnessLaunchSpec
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 
