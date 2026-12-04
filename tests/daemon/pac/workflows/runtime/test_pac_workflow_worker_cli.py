@@ -15,6 +15,7 @@ from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService, Workflo
 from mobe.cli.commands.common import support as _cli_support
 from mobe.cli.commands.common.root import app as _cli_root_app
 import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from tests.support.pac import load_authored_workflow
 
 
 OWNER = "user:test"
@@ -40,6 +41,7 @@ def service(tmp_path: Path):
         machine="node",
         sender=sender,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     yield svc, sender
     assert svc.close()

@@ -39,6 +39,7 @@ from mobe.core.domain.pac.workflows.graphs import (
 )
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 from mobe.kernel import HookBus, HookEvent, HookEventPublisher
+from tests.support.pac import load_authored_workflow
 
 USER = "user:test"
 AGENT = "agent:test:machine:worker"
@@ -115,6 +116,7 @@ def _service(tmp_path: Path, clock: list[int], publisher=None) -> GraphWorkflowS
         clock_ms=lambda: clock[0],
         start_thread=False,
         hook_publisher=publisher,
+        load_authored=load_authored_workflow,
     )
 
 

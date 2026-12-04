@@ -13,6 +13,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mobe.core.domain.pac.routine.templates import render_template
+from mobe.kernel import TIERS
 from _daemon_runner import IsolatedDaemon, mobe_executable, short_temp_root
 
 ROUTINE = "pac-template-e2e"
@@ -30,21 +31,22 @@ def main() -> int:
     try:
         started = True
         daemon.start()
-        helpers["register"](daemon, ACTOR, SESSION)
+        actor = helpers["register"](daemon, ACTOR, SESSION)["actor"]
         # Derive the packaged template explicitly for a borrowed interactive
         # coordinator. The owned native coordinator is covered by E2E-015.
         document = yaml.safe_load(
             render_template(
                 "selfdrive",
-                owner=ACTOR,
+                owner=actor,
                 escalate_to="user:e2e",
                 name=ROUTINE,
                 interval="1m",
                 idle_threshold="1s",
+                tier_launches={tier: pool[0] for tier, pool in TIERS.items()},
             )
         )
         document.pop("produces")
-        document["actor"] = ACTOR
+        document["actor"] = actor
         path = root / "routine.yaml"
         path.write_text(yaml.safe_dump(document, allow_unicode=True))
         daemon.command("routine", "add", str(path), "--json")
@@ -57,7 +59,7 @@ def main() -> int:
                     "nodes": [
                         {
                             "id": "work",
-                            "owner": ACTOR,
+                            "owner": actor,
                             "role": "dispatch",
                             "task": "Coordinate pending work.",
                             "timeout": "10m",
@@ -77,20 +79,19 @@ def main() -> int:
         wake_graph = next(
             r["graphId"] for r in generated["runs"] if r["routineName"] == ROUTINE
         )
-        wake = daemon.wait(
-            lambda: helpers["pending"](daemon, ACTOR, SESSION),
-            lambda messages: any(
-                graph in str(m.get("summary"))
-                and "你被 routine 唤醒:" in str(m.get("summary"))
-                for m in messages
-            ),
-        )
-        assert any(
-            ACTOR in str(m.get("summary")) and "idle for" in str(m.get("summary"))
-            for m in wake
-        )
-        node = daemon.command("workflow", "status", wake_graph, "--json")["nodes"][0]
-        assert node["owner"] == ACTOR and node["state"] == "requested"
+        def wake_body():
+            for item in helpers["pending"](daemon, actor, SESSION):
+                if item.get("conversationId") != f"pac-{wake_graph}":
+                    continue
+                body = helpers["body_text"](daemon, item["messageId"], actor, SESSION)
+                if graph in body and "你被 routine 唤醒:" in body:
+                    return body
+            return None
+
+        wake = daemon.wait(wake_body, lambda body: body is not None)
+        assert actor in wake and "idle for" in wake
+        node = daemon.command("workflow", "inspect", wake_graph, "--json")["nodes"][0]
+        assert node["owner"] == actor and node["state"] == "requested"
         daemon.request(
             "workflow.complete",
             {
@@ -98,15 +99,15 @@ def main() -> int:
                 "nodeId": node["nodeId"],
                 "requestId": node["requestId"],
                 "reasonRef": "e2e:journal-wake",
-                "actor": ACTOR,
+                "actor": actor,
                 "sessionRef": SESSION,
             },
         )
         daemon.wait(
-            lambda: daemon.command("workflow", "status", wake_graph, "--json"),
+            lambda: daemon.command("workflow", "inspect", wake_graph, "--json"),
             lambda value: value["state"] == "completed",
         )
-        daemon.command("routine", "rm", ROUTINE, "--json")
+        assert daemon.command("routine", "remove", ROUTINE, "--json")["removed"]
         daemon.command("workflow", "cancel", graph, "--json")
     finally:
         if started:

@@ -18,11 +18,8 @@ and no ``release.json``, so the variable is never named.  Adding the product
 wheel to that workflow makes it a ``publish`` workflow, which must be declared
 again with its own obligation test.
 
-The other two kinds have no workflow in this tree and no test of their own
-here: ``publish`` (wheels go to the registry, R2 or a release; every build
-step sets the variable) and ``snapshot`` (the publish snapshot's stamp decides
-the remote; setting the variable is a build error).  A workflow of either kind
-needs its obligation written as a test here, not only a table entry.
+The wheel-release matrix records the public remote on each build entry,
+including the manylinux wrapper which runs the build inside a container.
 
 The macOS package script ``package-macos-shell.sh`` still counts as a build
 step, so a workflow that called it would have to be declared here. Owner
@@ -48,12 +45,16 @@ PUBLIC_REMOTE = runpy.run_path(
     str(ROOT / "src/mobe/gui/install/resources.py")
 )["PUBLIC_SOURCE_REMOTE"]
 BUILD = re.compile(
-    r"uv build\b|python3? -m build\b|pip wheel\b|hatch build\b|build-wheel\.sh|package-macos-shell\.sh"
+    r"uv build\b|python3? -m build\b|pip wheel\b|hatch build\b|build-wheel\.sh|wheel-manylinux\.sh|package-macos-shell\.sh"
 )
 PUBLISHING = re.compile(
     r"publish_wheels\.py|attach_wheel_assets\.py|uv publish|api/packages|r2_upload|gh release"
 )
-DECLARED: dict[str, str] = {"windows-smoke.yml": "candidate", "pypi-publish.yml": "placeholder"}
+DECLARED = {
+    "windows-smoke.yml": "candidate",
+    "pypi-publish.yml": "placeholder",
+    "wheel-release.yml": "publish",
+}
 PLACEHOLDER_BUILD = re.compile(r"^uv build(?: --[a-z-]+ \S+)* packaging/pypi-placeholder$")
 MANUAL_PACKAGING = ROOT / "packaging" / "clients" / "README.md"
 
@@ -80,12 +81,22 @@ def _build_steps(path: Path):
 def _sets_public_remote(step: dict) -> bool:
     env = step.get("env") or {}
     inline = f"{ENV}={PUBLIC_REMOTE}" in str(step.get("run") or "")
-    return env.get(ENV) == PUBLIC_REMOTE or inline
+    repository_url = "${{ github.server_url }}/${{ github.repository }}.git"
+    return env.get(ENV) in (PUBLIC_REMOTE, repository_url) or inline
 
 
 def test_every_wheel_building_workflow_is_declared() -> None:
     building = {path.name for path in workflow_files() if _build_steps(path)}
     assert building == set(DECLARED)
+
+
+def test_publication_builds_set_the_public_remote() -> None:
+    for name, kind in DECLARED.items():
+        if kind == "publish":
+            steps = _build_steps(WORKFLOW_DIR / name)
+            assert steps, name
+            for job, step in steps:
+                assert _sets_public_remote(step), f"{name}::{job}"
 
 
 def test_candidate_only_workflows_contain_no_publish_or_attach_command() -> None:

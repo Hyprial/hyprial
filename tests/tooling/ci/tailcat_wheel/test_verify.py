@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import struct
 import warnings
@@ -45,8 +47,11 @@ def write_wheel(
     dist: Path,
     target: str,
     *,
+    version: str = VERSION,
+    commit: str = COMMIT,
     payload: bytes | None = None,
     duplicate: bool = False,
+    corrupt_record: bool = False,
     duplicate_tag: bool = False,
     traversal: bool = False,
     include_gui_script: bool = True,
@@ -55,12 +60,12 @@ def write_wheel(
     source_remote: str | None = PUBLIC_REMOTE,
 ) -> Path:
     platform_tag, binary_path, kind, machine = TARGETS[target]
-    wheel_name = f"mobe-{VERSION}-{abi}-{platform_tag}.whl"
+    wheel_name = f"mobe-{version}-{abi}-{platform_tag}.whl"
     path = dist / wheel_name
     path.parent.mkdir(parents=True, exist_ok=True)
     data = payload if payload is not None else native_header(kind, machine)
-    metadata_path = f"mobe-{VERSION}.dist-info/WHEEL"
-    package_metadata_path = f"mobe-{VERSION}.dist-info/METADATA"
+    metadata_path = f"mobe-{version}.dist-info/WHEEL"
+    package_metadata_path = f"mobe-{version}.dist-info/METADATA"
     expanded_platforms = platform_tag.split(".")
     metadata = "Wheel-Version: 1.0\nRoot-Is-Purelib: false\n" + "".join(
         f"Tag: {abi}-{platform}\n" for platform in expanded_platforms
@@ -71,16 +76,25 @@ def write_wheel(
         files = [
             (binary_path, data, 0o100755),
             (metadata_path, metadata.encode(), 0o100644),
-            (package_metadata_path, f"Metadata-Version: 2.4\nName: mobe\nVersion: {VERSION}\n".encode(), 0o100644),
+            (package_metadata_path, f"Metadata-Version: 2.4\nName: mobe\nVersion: {version}\n".encode(), 0o100644),
         ]
         if source_remote is not None:
-            manifest = {"schemaVersion": 1, "sourceRemote": source_remote}
+            manifest = {"schemaVersion": 1, "sourceRemote": source_remote, "sourceCommit": commit, "packageVersion": version}
             files.append(("mobe/_gui/release.json", json.dumps(manifest).encode(), 0o100644))
         if include_gui_script:
             files.append(("mobe/_gui/scripts/start-gui.sh", b"#!/bin/sh\nexit 0\n", 0o100755))
         if abi == "cp312-abi3" and include_actor:
             actor_name = "actors.pyd" if kind == "pe" else "actors.abi3.so"
             files.append((f"mobe/_core/{actor_name}", native_header(kind, machine), 0o100755))
+        record = f"mobe-{version}.dist-info/RECORD"
+        rows = []
+        for name, content, _mode in files:
+            digest = base64.urlsafe_b64encode(hashlib.sha256(content).digest()).rstrip(b"=").decode("ascii")
+            rows.append(f"{name},sha256={digest},{len(content)}\n")
+        if corrupt_record:
+            rows.pop(0)
+        rows.append(f"{record},,\n")
+        files.append((record, "".join(rows).encode(), 0o100644))
         for name, content, mode in files:
             info = zipfile.ZipInfo(name)
             info.create_system = 3
@@ -233,3 +247,30 @@ def test_release_guard_and_product_share_the_public_remote_definition() -> None:
     from scripts.ci.wheel_source_remote import PUBLIC_SOURCE_REMOTE
 
     assert PUBLIC_SOURCE_REMOTE == PUBLIC_REMOTE
+
+
+@pytest.mark.parametrize(("track", "version"), [("stable", "0.5.5.5"), ("nightly", VERSION), ("internal", VERSION)])
+def test_track_wheels_require_exact_source_commit(tmp_path, track, version):
+    for target in TARGETS:
+        write_wheel(tmp_path, target, version=version, abi="cp312-abi3")
+    assert len(verify_set(tmp_path, version, COMMIT, track=track)) == 5
+    with pytest.raises(WheelError, match="sourceCommit"):
+        verify_set(tmp_path, version, COMMIT[:-1] + "9", track=track)
+
+
+@pytest.mark.parametrize(("track", "version"), [("stable", VERSION), ("internal", "0.5.5.5"), ("nightly", "0.5.5.5+g9876543")])
+def test_track_version_policy(tmp_path, track, version):
+    with pytest.raises(WheelError, match="version"):
+        verify_set(tmp_path, version, COMMIT, track=track)
+
+def test_stable_release_requires_native_actor(tmp_path):
+    for target in TARGETS:
+        write_wheel(tmp_path, target, version="0.5.5.5")
+    with pytest.raises(WheelError, match="native actor"):
+        verify_set(tmp_path, "0.5.5.5", COMMIT, track="stable")
+
+
+def test_wheel_record_must_cover_native_payload(tmp_path):
+    path = write_wheel(tmp_path, "linux/arm64", abi="cp312-abi3", corrupt_record=True)
+    with pytest.raises(WheelError, match="RECORD"):
+        verify_wheel(path, VERSION, "linux/arm64")
