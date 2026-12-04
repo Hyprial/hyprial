@@ -10,7 +10,7 @@ from check_release_changelog import section_spans
 from release_tracks import TrackError, Tracks
 
 
-def prepare(tag: str, sha: str, *, create: bool, notes: Path | None) -> None:
+def prepare(tag: str, sha: str, *, create: bool, notes: Path | None, resume: bool = False) -> None:
     if not re.fullmatch(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2,3}", tag):
         raise TrackError("expected v followed by a stable release version")
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
@@ -29,10 +29,14 @@ def prepare(tag: str, sha: str, *, create: bool, notes: Path | None) -> None:
     lines = changelog.splitlines()[start - 1:end - 1]
     if not any(line.strip() and not line.lstrip().startswith(("#", "<!--")) for line in lines[1:]):
         raise TrackError("empty candidate CHANGELOG section")
-    if tracks.tag(tag)[0]:
-        raise TrackError(f"immutable tag already exists: {tag}")
+    version_object, version_commit = tracks.tag(tag)
     previous, stable = tracks.tag("stable")
     nightly_object, nightly = tracks.tag("nightly")
+    if version_object:
+        if resume and create and version_commit == stable == sha and nightly and tracks.ancestor(sha, nightly):
+            print(f"Verified completed atomic tag transaction for {tag} at {sha}")
+            return
+        raise TrackError(f"immutable tag already exists: {tag}")
     if stable and not tracks.ancestor(stable, sha):
         raise TrackError("refusing backwards or divergent stable move")
     refs = {tag: "", "stable": previous}
@@ -56,9 +60,10 @@ def main() -> int:
     parser.add_argument("sha")
     parser.add_argument("--create", action="store_true")
     parser.add_argument("--notes", type=Path)
+    parser.add_argument("--resume", action="store_true", help="Reconcile a previous successful push on a job retry")
     args = parser.parse_args()
     try:
-        prepare(args.tag, args.sha, create=args.create, notes=args.notes)
+        prepare(args.tag, args.sha, create=args.create, notes=args.notes, resume=args.resume)
     except TrackError as error:
         print(error, file=sys.stderr)
         return 1

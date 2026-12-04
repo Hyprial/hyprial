@@ -89,7 +89,9 @@ jobs:
         run: |
           set -euo pipefail
           gh auth setup-git --hostname github.com
-          uv run --no-project --python 3.12 python scripts/ci/release_candidate.py "$TAG" "$CANDIDATE" --create
+          resume=()
+          if (( GITHUB_RUN_ATTEMPT > 1 )); then resume+=(--resume); fi
+          uv run --no-project --python 3.12 python scripts/ci/release_candidate.py "$TAG" "$CANDIDATE" --create "${resume[@]}"
 
   releases:
     needs: tags

@@ -23,6 +23,10 @@ def test_formal_dry_run_then_atomic_publication(repo):
     assert all(remote(repo, tag) == sha for tag in ["v0.5.5.5", "stable", "nightly"])
     assert remote(repo, "internal") == repo[2][2]
     assert run(repo, *args, "--create").returncode != 0
+    assert run(repo, *args, "--create", "--resume").returncode == 0
+    repo[1]("push", "--force", "origin", f"{repo[2][0]}:refs/tags/stable")
+    assert run(repo, *args, "--create", "--resume").returncode != 0
+    assert remote(repo, "stable") == repo[2][0]
 
 
 def test_static_checks_read_candidate_objects(repo):
