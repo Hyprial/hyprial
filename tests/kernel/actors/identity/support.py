@@ -13,13 +13,13 @@ import json
 from pathlib import Path
 
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox import (
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
 
 
@@ -33,7 +33,7 @@ def seed_legacy_row(inbox: InboxService, message: InboxMessage) -> None:
     both in one transaction.
     """
 
-    from hyprial.daemon.impl.inbox import HoldReason, TerminalState
+    from mobe.daemon.impl.inbox import HoldReason, TerminalState
 
     with inbox._db:  # type: ignore[attr-defined]
         inbox._db.execute(  # type: ignore[attr-defined]

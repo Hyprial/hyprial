@@ -10,15 +10,15 @@ import os
 import sqlite3
 from pathlib import Path
 import pytest
-from hyprial.identity.impl.agents import (
+from mobe.identity.impl.agents import (
     Agent,
     AgentExistsError,
     AgentRegistry,
     InvalidAgentNameError,
 )
-from hyprial.identity.impl.agents.registry import _base as registry_base
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.desired_state import (
+from mobe.identity.impl.agents.registry import _base as registry_base
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.desired_state import (
     DesiredStateStore,
     InteractiveSession,
 )
@@ -87,7 +87,7 @@ def test_agent_id_is_derived_from_incarnation_and_changes_on_recreate(
         assert re.fullmatch(r"a\.[a-z2-7]{26}", first.agent_id)
         raw_token = bytes.fromhex(first.entity_token)
         expected = base64.b32encode(
-            hashlib.sha256(b"hyprial-agent-id-v1" + raw_token).digest()[:16]
+            hashlib.sha256(b"mobe-agent-id-v1" + raw_token).digest()[:16]
         ).decode("ascii").rstrip("=").lower()
         reversible = base64.b32encode(raw_token).decode("ascii").rstrip("=").lower()
         assert first.agent_id == f"a.{expected}"
@@ -497,7 +497,7 @@ def test_an_agent_name_is_a_name_not_a_harness(tmp_path: Path) -> None:
 def test_starting_a_running_agent_is_refused_and_names_the_remedy(
     tmp_path: Path,
 ) -> None:
-    """`hyprial agent start` does not attach to an agent that already has a connector.
+    """`mobe agent start` does not attach to an agent that already has a connector.
 
     Refusing rather than stopping the incumbent is the point: a headless
     worker must not lose in-flight work silently, and an interactive session
@@ -513,7 +513,7 @@ def test_starting_a_running_agent_is_refused_and_names_the_remedy(
     assert failure.value.code == "AGENT_ALREADY_RUNNING"
     message = str(failure.value)
     assert "pi" in message
-    assert "hyprial agent stop foo" in message
+    assert "mobe agent stop foo" in message
     # It must not read as a name conflict -- foo is one agent, and stays one.
     assert "not a name conflict" in message
     # The refused start left nothing behind.
@@ -641,7 +641,7 @@ def test_down_releases_the_binding_even_without_a_desired_state_entry(
 
     A binding whose desired-state entry vanished without a clean stop would
     otherwise strand the agent's name behind an error whose own remedy
-    ('hyprial agent stop <name>') does nothing.
+    ('mobe agent stop <name>') does nothing.
     """
 
     app = application(tmp_path)
@@ -700,7 +700,7 @@ def test_duplicate_actor_is_refused_by_the_primary_key(tmp_path: Path) -> None:
         registry.create("foo", cwd="/second")
     assert failure.value.code == "AGENT_EXISTS"
     assert address_of(registry.require("foo")) in str(failure.value)
-    assert "To reuse the name, destroy that agent first ('hyprial agent destroy foo'" in str(failure.value)
+    assert "To reuse the name, destroy that agent first ('mobe agent destroy foo'" in str(failure.value)
     # The loser wrote nothing.
     assert registry.require("foo").cwd == "/first"
 
@@ -863,7 +863,7 @@ def test_startup_imports_pre_agent_registry_interactive_session(
 
 
 def test_agent_create_rpc_reuses_an_existing_agent_for_start(tmp_path: Path) -> None:
-    """`existing: reuse` is what separates `hyprial agent start` from `hyprial agent create`."""
+    """`existing: reuse` is what separates `mobe agent start` from `mobe agent create`."""
 
     app = application(tmp_path)
     first = app.handle("agent.create", {"name": "foo", "cwd": "/work"})

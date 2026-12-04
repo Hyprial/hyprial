@@ -113,7 +113,7 @@ application 协作者的输入是字段/方法依赖清单、state owner、start
 
 “完整脚本”意味着全部阶段都有具体变换和验证命令；`TODO`、空阶段、成功退出的占位代码或在 apply 中询问模型如何设计，都不能通过审阅。
 
-Python import 变换必须使用 LibCST 的作用域、限定名和位置元数据，或提供等价的明确绑定分析。例如 `import hyprial.agents.registry` 后使用 `hyprial.agents.registry.Registry`，只改 import 行会让使用处断裂；局部变量遮蔽、alias、模块重导出和混合 from-import 都必须有针对性测试。涉及动态反射但无法证明绑定的引用，进入待决清单并中止相应变换。
+Python import 变换必须使用 LibCST 的作用域、限定名和位置元数据，或提供等价的明确绑定分析。例如 `import mobe.agents.registry` 后使用 `mobe.agents.registry.Registry`，只改 import 行会让使用处断裂；局部变量遮蔽、alias、模块重导出和混合 from-import 都必须有针对性测试。涉及动态反射但无法证明绑定的引用，进入待决清单并中止相应变换。
 
 最少测试集合包括：多层相对 import；`from package import child`；一个站点导入多个符号；旧模块中不同符号迁往不同公共面；显式 alias 和无 alias 的绑定使用；局部名称遮蔽；懒加载不因 package import 提前触发；编码/CRLF/尾部注释保留；Windows 大小写路径冲突；资源随包迁移；生成配置的旧入口迁移；已有豁免身份保持；二次执行零 diff；故障后明确阶段状态；WORM 文件哈希保持。
 
@@ -126,11 +126,11 @@ Python import 变换必须使用 LibCST 的作用域、限定名和位置元数�
   "stage": "S2",
   "rule_id": "example-only-not-approved",
   "kind": "import_symbol",
-  "source_path": "src/hyprial/agents/worker_state.py",
+  "source_path": "src/mobe/agents/worker_state.py",
   "source_sha256": "filled-from-C0",
-  "old_module": "hyprial.daemon.desired_state",
+  "old_module": "mobe.daemon.desired_state",
   "old_symbol": "HarnessLaunchSpec",
-  "new_module": "hyprial.kernel",
+  "new_module": "mobe.kernel",
   "new_symbol": "HarnessLaunchSpec",
   "expected_matches": 1,
   "reason": "shared launch contract; concrete dependency audit required"
@@ -141,7 +141,7 @@ Python import 变换必须使用 LibCST 的作用域、限定名和位置元数�
 
 ### 执行约束
 
-- 输入 pin 到 commit + 文件 SHA-256；基线漂移或相关路径有未记录本地改动就拒绝执行。保留用户 `.idea/hyprial.iml`、`uv.toml` 等现有改动。
+- 输入 pin 到 commit + 文件 SHA-256；基线漂移或相关路径有未记录本地改动就拒绝执行。保留用户 `.idea/mobe.iml`、`uv.toml` 等现有改动。
 - `plan` 产生完整 moves、每条规则的匹配计数、unified diff、尚未覆盖的引用、预计影响的 gate/consumer；不修改产品输入。
 - `apply` 仅用于已经完成主模型审阅的隔离 checkout；准确标记身份，不对 clone/worktree 所在父目录进行删除。
 - 写入前验证所有目标和前置条件；每阶段生成输入/输出哈希、规则日志和完成记录；失败明确非零退出。
@@ -176,7 +176,7 @@ Python import 变换必须使用 LibCST 的作用域、限定名和位置元数�
 | LibCST 1.9.0 | 1,236 / 0 | 354 / 0 | 无操作输出全部逐字节一致；选为重写引擎 |
 | Bowler 0.9.0 / Fissix 24.4.24 | 1,223 / 13 | 353 / 1 | 未覆盖本仓全部有效语法；不作为主重写引擎 |
 
-Bowler 对照按默认 `Query(python_version=3)` 实际传入的 `print_function=True` 配置执行。初次使用 Fissix 默认语法的 88 个失败结果已被修正报告替代，不能作为工具结论。产品失败点为 `src/hyprial/transfer/smolvm.py` 的上下文管理器语法；其他失败在 contract、desktop、tests，均被 Python AST 和 LibCST 成功解析。
+Bowler 对照按默认 `Query(python_version=3)` 实际传入的 `print_function=True` 配置执行。初次使用 Fissix 默认语法的 88 个失败结果已被修正报告替代，不能作为工具结论。产品失败点为 `src/mobe/transfer/smolvm.py` 的上下文管理器语法；其他失败在 contract、desktop、tests，均被 Python AST 和 LibCST 成功解析。
 
 完整证据：`docs/evidence/refactor-c0-2026-10-01/parser-probe.json`。字节一致性只证明无操作解析/生成保持源码，不证明任何后续变换的语义正确。
 
@@ -211,7 +211,7 @@ Bowler 对照按默认 `Query(python_version=3)` 实际传入的 `print_function
 
 API/协作者报告是静态候选：调用候选基于 import 拼写，尚未证明词法绑定；字段读写不覆盖别名、容器原地修改、descriptor 或方法副作用。报告明确 `product_scan_complete=true`、`refactor_authorized_by_scan=false`，不会把 C0 完成误写成领域/API/生命周期审定完成。本轮未执行全量 pytest、构建或 E2E，也未修改产品源码。
 
-任务分工使用仓库 `.agents/skills/hyprial-workflow/SKILL.md`；因 `hyprial ps --json` 返回 daemon 未运行，按该技能的回退规则采用内置快模型（gpt-6-luna）和独立 checkout，不启动或重配置 Harness Network。
+任务分工使用仓库 `.agents/skills/mobe-workflow/SKILL.md`；因 `mobe ps --json` 返回 daemon 未运行，按该技能的回退规则采用内置快模型（gpt-6-luna）和独立 checkout，不启动或重配置 Harness Network。
 
 ### 后续开工前的明确输入
 
@@ -226,9 +226,9 @@ API/协作者报告是静态候选：调用候选基于 import 拼写，尚未�
 在仓库根目录执行；证据输出必须选择新的目录/文件，不覆盖本轮结果。
 
 ```sh
-uv run --no-project --python 3.12 python scripts/refactor/c0_scan.py --root . --output /private/tmp/hyprial-c0-new
-uv run --no-project --python 3.12 --with libcst==1.9.0 --with bowler==0.9.0 --with fissix==24.4.24 python scripts/refactor/parser_probe.py --root . --output /private/tmp/hyprial-parser-new.json --compare-bowler
-uv run --no-project --python 3.12 python scripts/refactor/gate_baseline.py --root . --output /private/tmp/hyprial-authority-new.json
+uv run --no-project --python 3.12 python scripts/refactor/c0_scan.py --root . --output /private/tmp/mobe-c0-new
+uv run --no-project --python 3.12 --with libcst==1.9.0 --with bowler==0.9.0 --with fissix==24.4.24 python scripts/refactor/parser_probe.py --root . --output /private/tmp/mobe-parser-new.json --compare-bowler
+uv run --no-project --python 3.12 python scripts/refactor/gate_baseline.py --root . --output /private/tmp/mobe-authority-new.json
 uv run --no-project --python 3.12 python -m unittest discover -s tests/refactor -p test_c0_scan.py -v
 uv run --no-project --python 3.12 --with ruff==0.16.9 ruff check scripts/refactor tests/refactor/test_c0_scan.py
 ```

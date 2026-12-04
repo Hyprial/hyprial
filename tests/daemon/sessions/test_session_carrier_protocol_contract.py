@@ -1,4 +1,4 @@
-'Layer-1 protocol contract: a neutral fake session carrier, no terminal.\n\nThree-layer TUI test split (docs/notes/tui-test-layering.md, Allen\'s ruling):\n\n1. Protocol contract — register / lease / heartbeat / supersede / unregister /\n   generation confirm, exercised by a carrier that *speaks the same protocol*\n   but has no terminal, no stdio MCP child, and no Claude Code process.\n2. Real-TUI smoke — one thin "real claude starts, attaches, registers" path;\n   non-gating.\n3. Human experience — a manual checklist; never automated.\n\nThis file is layer 1. ``FakeCarrier`` drives the real ``DaemonApplication``\nthrough the exact IPC methods a production carrier uses\n(``session.register`` / ``session.refresh`` / ``session.heartbeat`` /\n``session.unregister`` and the fenced ``message.pending.list`` fetch), so a\nprotocol regression — e.g. the session-generation handover defect behind\n``agent ... already has a live connector`` in E2E-006/008/010/013 — goes red\nhere first, in milliseconds, with no PTY flake mixed in.\n\nWhat is deliberately NOT here: ``hyprial.mcp.channel`` (the Claude carrier\'s\nclient-side behavior — going quiet on SESSION_SUPERSEDED, reconnecting after a\ndaemon restart — is already pinned by tests/daemon/channels/mcp/lifecycle/test_mcp_channel_supersede.py and\ntests/daemon/channels/mcp/lifecycle/test_mcp_channel_restart.py). This file pins the *daemon-side* verdicts\nevery carrier of any source (claude-channel, pi-extension, codex-app-server)\nmust be able to rely on.\n'
+'Layer-1 protocol contract: a neutral fake session carrier, no terminal.\n\nThree-layer TUI test split (docs/notes/tui-test-layering.md, Allen\'s ruling):\n\n1. Protocol contract — register / lease / heartbeat / supersede / unregister /\n   generation confirm, exercised by a carrier that *speaks the same protocol*\n   but has no terminal, no stdio MCP child, and no Claude Code process.\n2. Real-TUI smoke — one thin "real claude starts, attaches, registers" path;\n   non-gating.\n3. Human experience — a manual checklist; never automated.\n\nThis file is layer 1. ``FakeCarrier`` drives the real ``DaemonApplication``\nthrough the exact IPC methods a production carrier uses\n(``session.register`` / ``session.refresh`` / ``session.heartbeat`` /\n``session.unregister`` and the fenced ``message.pending.list`` fetch), so a\nprotocol regression — e.g. the session-generation handover defect behind\n``agent ... already has a live connector`` in E2E-006/008/010/013 — goes red\nhere first, in milliseconds, with no PTY flake mixed in.\n\nWhat is deliberately NOT here: ``mobe.mcp.channel`` (the Claude carrier\'s\nclient-side behavior — going quiet on SESSION_SUPERSEDED, reconnecting after a\ndaemon restart — is already pinned by tests/daemon/channels/mcp/lifecycle/test_mcp_channel_supersede.py and\ntests/daemon/channels/mcp/lifecycle/test_mcp_channel_restart.py). This file pins the *daemon-side* verdicts\nevery carrier of any source (claude-channel, pi-extension, codex-app-server)\nmust be able to rely on.\n'
 
 from __future__ import annotations
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
@@ -10,21 +10,21 @@ from typing import Any
 
 import pytest
 
-from hyprial.identity.impl.agents.state.liveness import AGENT_HEARTBEAT_TTL_SECONDS, RUNTIME_HEADLESS
-from hyprial.kernel import CHANNEL_PROTOCOL_VERSION
-from hyprial.kernel import session_fetch_params
-from hyprial.daemon.impl.application import (
+from mobe.identity.impl.agents.state.liveness import AGENT_HEARTBEAT_TTL_SECONDS, RUNTIME_HEADLESS
+from mobe.kernel import CHANNEL_PROTOCOL_VERSION
+from mobe.kernel import session_fetch_params
+from mobe.daemon.impl.application import (
     DaemonApplication,
     DaemonRequestError,
     _LocalPresence,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
     SubmissionResult,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
 OWNER = "op"
@@ -521,7 +521,7 @@ def test_live_headless_worker_refuses_interactive_takeover(
     carrier = rig.carrier("session-tui")
     assert error_code(carrier.register) == "AGENT_ALREADY_RUNNING"
 
-    # Once the worker is really gone (binding released, as `hyprial agent stop` does),
+    # Once the worker is really gone (binding released, as `mobe agent stop` does),
     # the same register succeeds — the remedy named in the error always works.
     rig.app._agent_liveness.release(rig.address())
     assert carrier.register()["ok"] is True

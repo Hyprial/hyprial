@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import legacy
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.provider_keys import legacy
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 SENTINEL = "sk-legacy-sentinel-value-000"
 WRITE = {"entryId": "deepseek", "fieldName": "key", "value": SENTINEL}
@@ -102,11 +102,11 @@ def test_a_lower_revision_racing_a_higher_one_is_rejected(app, service, registry
 
 class _StoreError(Exception):
     def __init__(self) -> None:
-        super().__init__("/var/hyprial/orgfs/space/directory/provider-keys/meta.json stale")
+        super().__init__("/var/mobe/orgfs/space/directory/provider-keys/meta.json stale")
         self.code = "stale-write"
 
 
-@pytest.mark.parametrize("error", [OSError("/home/owner/.hyprial/secret path"), ValueError("bad record"),
+@pytest.mark.parametrize("error", [OSError("/home/owner/.mobe/secret path"), ValueError("bad record"),
                                    _StoreError()])
 @pytest.mark.parametrize("step", ["find_key_by_legacy_ref", "login"])
 def test_raw_write_failures_map_to_the_fixed_refusal(app, service, error, step) -> None:
@@ -119,7 +119,7 @@ def test_raw_write_failures_map_to_the_fixed_refusal(app, service, error, step) 
     assert str(refused.value) == legacy.REFUSED
 
 
-@pytest.mark.parametrize("error", [OSError("/home/owner/.hyprial/x"), _StoreError()])
+@pytest.mark.parametrize("error", [OSError("/home/owner/.mobe/x"), _StoreError()])
 def test_raw_grant_and_list_failures_map_to_the_fixed_codes(app, service, registry, error) -> None:
     registry.add("alpha")
     service.fail["grants_for"] = error
@@ -134,10 +134,10 @@ def test_raw_grant_and_list_failures_map_to_the_fixed_codes(app, service, regist
 
 
 def test_a_raw_owner_context_failure_is_a_fixed_refusal(app, monkeypatch: pytest.MonkeyPatch) -> None:
-    from hyprial.daemon.impl.provider_keys import context
+    from mobe.daemon.impl.provider_keys import context
 
     def broken(app: Any) -> Any:
-        raise RuntimeError("/home/owner/.hyprial/settings.json")
+        raise RuntimeError("/home/owner/.mobe/settings.json")
 
     monkeypatch.setattr(context, "service_for", broken)
 

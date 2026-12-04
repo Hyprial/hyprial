@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pycrdt import Doc, Map
 
-from hyprial.daemon.impl.orgfs.membership import (
+from mobe.daemon.impl.orgfs.membership import (
     REJECTION_MEMORY_CAPACITY,
     RejectionMemory,
     policy_generation,

@@ -9,19 +9,19 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon import audience_for_sender
-from hyprial.daemon.impl.adapters.lark.contracts.reply_bridge import (
+from mobe.daemon import audience_for_sender
+from mobe.daemon.impl.adapters.lark.contracts.reply_bridge import (
     lark_alarm_destination,
     lark_reply_adapter,
 )
-from hyprial.daemon.impl.api import visible_message_origin
-from hyprial.daemon.impl.conversations.ids import endpoint_key
-from hyprial.daemon.impl.conversations.keys import direct_endpoint
-from hyprial.daemon.impl.conversations.record.contracts import pair_endpoint
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle
-from hyprial.daemon.impl.ipc.wire import _lifecycle
-import hyprial.kernel as kernel
-from hyprial.kernel import (
+from mobe.daemon.impl.api import visible_message_origin
+from mobe.daemon.impl.conversations.ids import endpoint_key
+from mobe.daemon.impl.conversations.keys import direct_endpoint
+from mobe.daemon.impl.conversations.record.contracts import pair_endpoint
+from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle
+from mobe.daemon.impl.ipc.wire import _lifecycle
+import mobe.kernel as kernel
+from mobe.kernel import (
     ADAPTER_URI_PREFIX,
     parse_adapter_short_uri,
     parse_adapter_uri,
@@ -64,7 +64,7 @@ def test_lark_reply_bridge_reads_only_the_adapter_spelling() -> None:
 def test_lark_alarm_destination_accepts_only_the_reply_bridge_shape() -> None:
     assert lark_alarm_destination("adapter:lark:squire") == "squire"
     assert lark_alarm_destination("channel:lark:squire") is None
-    assert lark_alarm_destination("route:hyprial-introducer-feishu:customer-dm") is None
+    assert lark_alarm_destination("route:mobe-introducer-feishu:customer-dm") is None
 
 
 def test_lark_alarm_destination_rejects_shapes_without_a_chat_handle() -> None:

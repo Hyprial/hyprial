@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.dispatch import matrix
-from hyprial.daemon.impl.harnesses import probe as probe_module
-from hyprial.daemon.impl.harnesses.probe import ProbeRun
-from hyprial.identity import RuntimeCapability, RuntimeCapabilityStore
-from hyprial.kernel import TIERS
+from mobe.daemon.impl.dispatch import matrix
+from mobe.daemon.impl.harnesses import probe as probe_module
+from mobe.daemon.impl.harnesses.probe import ProbeRun
+from mobe.identity import RuntimeCapability, RuntimeCapabilityStore
+from mobe.kernel import TIERS
 
 OWNER = "alicesmith"
 RECEIPT_KEYS = {
@@ -27,7 +27,7 @@ def state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     directory = tmp_path / "state"
     directory.mkdir()
     monkeypatch.setenv("HARNESS_STATE_DIR", str(directory))
-    monkeypatch.setenv("HYPRIAL_OWNER", OWNER)
+    monkeypatch.setenv("MOBE_OWNER", OWNER)
     return directory
 
 
@@ -171,7 +171,7 @@ def test_recorded_candidate_json_reads_the_new_cache(state) -> None:
 def test_tier_report_shows_recorded_availability_without_probing(
     state, monkeypatch
 ) -> None:
-    from hyprial.shell.impl.cli.commands.workflow.internal.dispatch import tier_report
+    from mobe.shell.impl.cli.commands.workflow.internal.dispatch import tier_report
 
     selected = TIERS["super"][0]
     cache(state).set(OWNER, RuntimeCapability(
@@ -201,8 +201,8 @@ def test_tier_view_on_a_home_without_an_owner_reads_nothing(
     home = tmp_path / "home"
     (home / "state").mkdir(parents=True)
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home / "state"))
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.setenv("MOBE_HOME", str(home))
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
 
     assert matrix.recorded_capabilities() == ()
     candidate = TIERS[next(iter(TIERS))][0]

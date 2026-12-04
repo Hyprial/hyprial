@@ -10,7 +10,7 @@ is the reviewable reason.  ``scripts/ci/github_publish.py`` re-exports it as
 from __future__ import annotations
 
 SNAPSHOT_DENYLIST: dict[str, str] = {
-    "crates/hyprial-py/tests/": "native binding Python helpers are not cargo build inputs",
+    "crates/mobe-py/tests/": "native binding Python helpers are not cargo build inputs",
     ".github/": "intranet CI: runners, hosts and secret names; never runs on GitHub",
     ".idea/": "local IDE configuration",
     ".agents/skills/forgejo-ops/": "internal Forgejo operations runbook",

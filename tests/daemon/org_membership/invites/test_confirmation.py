@@ -3,10 +3,10 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.org.membership.invites import InviteService
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.identity import decode_invite, encode_invite, invite_view
-from hyprial.kernel import DaemonRequestError, MethodError, validate_method_spec
+from mobe.daemon.impl.org.membership.invites import InviteService
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.identity import decode_invite, encode_invite, invite_view
+from mobe.kernel import DaemonRequestError, MethodError, validate_method_spec
 from .test_selection import _invite, _Orgs, _App
 
 
@@ -44,7 +44,7 @@ def test_method_spec_still_rejects_malformed_error_codes(code):
 
 
 def test_join_is_declared_and_preserves_invalid_invite_error(monkeypatch):
-    from hyprial.daemon.impl.org.network import ipc
+    from mobe.daemon.impl.org.network import ipc
 
     monkeypatch.setattr(ipc, "_join_and_settle", lambda app, link, claims=None: decode_invite(link))
     assert "org.join" in METHOD_REGISTRY.names
@@ -56,9 +56,9 @@ def test_join_is_declared_and_preserves_invalid_invite_error(monkeypatch):
 @pytest.mark.parametrize("method", ["org.join", "org.invites.accept"])
 @pytest.mark.parametrize("code", ["no-holder-online", "not-a-member", "AUTHORITY_UNREACHABLE"])
 def test_join_errors_keep_their_published_codes(monkeypatch, method, code):
-    from hyprial.daemon.impl.org.network import ipc
-    from hyprial.daemon.impl.org.network.service import OrgNetworkError
-    from hyprial.daemon.impl.orgfs.api import OrgFsError
+    from mobe.daemon.impl.org.network import ipc
+    from mobe.daemon.impl.org.network.service import OrgNetworkError
+    from mobe.daemon.impl.orgfs.api import OrgFsError
 
     def fail(app, link, claims=None):
         if code.isupper():

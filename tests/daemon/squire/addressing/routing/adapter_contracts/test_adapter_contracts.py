@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.delivery.user.ports import UserDeliveryResult
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.delivery.user.ports import UserDeliveryResult
 
 from ..support import (
     FakeUserDelivery,
@@ -28,7 +28,7 @@ def test_daemon_rejects_channel_route_target_instead_of_silently_queuing(
             "message.send",
             {
                 "from": app.agents.get("worker").uri,
-                "to": ["channel:alice:mac:feishu-main:hyprial-all-member"],
+                "to": ["channel:alice:mac:feishu-main:mobe-all-member"],
                 "summary": "kanban broadcast",
                 "message": "kanban broadcast",
                 "idempotencyKey": "operation-1",

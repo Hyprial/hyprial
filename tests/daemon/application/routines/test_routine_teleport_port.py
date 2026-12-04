@@ -19,10 +19,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon import RoutinePortError
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.application.ports import RoutineServicePort
-from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.daemon import RoutinePortError
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.application.ports import RoutineServicePort
+from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
 from tests.identity.agents.registry.entity.support import (
     _close_test_applications as _close_test_applications,
     _scheduled_routine,

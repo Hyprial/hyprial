@@ -22,11 +22,11 @@ from typing import Any
 
 import pytest
 
-import hyprial.daemon.impl.application.messaging.delivery.wake as wake_module
-from hyprial.daemon.impl.application.messaging.delivery.sends import _UserDeliveryMixin
-from hyprial.daemon.impl.delivery import WOULD_SUPPRESS_EVENT
-from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
-from hyprial.kernel import DISPATCH_MESSAGE_PREFIX
+import mobe.daemon.impl.application.messaging.delivery.wake as wake_module
+from mobe.daemon.impl.application.messaging.delivery.sends import _UserDeliveryMixin
+from mobe.daemon.impl.delivery import WOULD_SUPPRESS_EVENT
+from mobe.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
+from mobe.kernel import DISPATCH_MESSAGE_PREFIX
 
 OWNER = "op"
 NODE = "node-1"

@@ -48,7 +48,7 @@ export async function captureChatLayout(page, name) {
       insideChat: Boolean(active?.closest('[data-page="chat"]')),
     };
   });
-  const directory = process.env.HYPRIAL_CHAT_EVIDENCE_DIR;
+  const directory = process.env.MOBE_CHAT_EVIDENCE_DIR;
   if (directory) {
     await mkdir(directory, { recursive: true });
     await page.screenshot({ path: join(directory, `${name}-desktop.png`), fullPage: true });
@@ -215,13 +215,13 @@ export async function runDevToolsBrowser(gui, { layer, apiDocs, live = false }) 
     if (!layer) {
       await delay(1_500);
       assert.equal(await page.locator('[data-dev-tools]').count(), 0, 'no tool layer without the flag');
-      assert.equal(await page.locator('#hyprial-dev-tools').count(), 0);
+      assert.equal(await page.locator('#mobe-dev-tools').count(), 0);
       for (const path of await builtToolPaths()) {
         const answer = await probe(gui.origin, path);
         assert.equal(answer.status, 404, `${path} must be 404 without the flag`);
         assert.equal(JSON.parse(answer.body).code, 'NOT_FOUND');
       }
-      for (const path of ['/docs-assets/hyprial-docs.js', '/docs-assets/swagger-ui-bundle.js']) {
+      for (const path of ['/docs-assets/mobe-docs.js', '/docs-assets/swagger-ui-bundle.js']) {
         assert.equal((await probe(gui.origin, path)).status, 404, path);
       }
       const docs = await probe(gui.origin, '/docs');
@@ -240,7 +240,7 @@ export async function runDevToolsBrowser(gui, { layer, apiDocs, live = false }) 
     if (layer && !apiDocs) {
       const docs = await probe(gui.origin, '/docs');
       assert.equal(docs.body, shell.body, '/docs is the app shell when the host serves no API docs');
-      assert.equal((await probe(gui.origin, '/docs-assets/hyprial-docs.js')).status, 404);
+      assert.equal((await probe(gui.origin, '/docs-assets/mobe-docs.js')).status, 404);
     }
     if (apiDocs) {
       const [docs] = await Promise.all([

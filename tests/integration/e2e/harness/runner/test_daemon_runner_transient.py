@@ -38,8 +38,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import ipc_errors
-from hyprial.kernel.impl.contracts.daemon.ipc_errors import TransientDaemonError
+from mobe.kernel import ipc_errors
+from mobe.kernel.impl.contracts.daemon.ipc_errors import TransientDaemonError
 
 REPO = Path(__file__).resolve().parents[5]
 
@@ -394,7 +394,7 @@ def test_preserve_failure_state_captures_daemon_logs(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     artifacts = tmp_path / "artifacts"
-    monkeypatch.setenv("HYPRIAL_E2E_ARTIFACTS", str(artifacts))
+    monkeypatch.setenv("MOBE_E2E_ARTIFACTS", str(artifacts))
     state = tmp_path / "scenario" / "state"
     (state / "logs").mkdir(parents=True)
     (state / "logs" / "daemon.jsonl").write_text('{"event":"daemon.ready"}\n')
@@ -467,7 +467,7 @@ def test_failure_artifacts_exclude_credentials_and_unsafe_paths(
     through_failure_context: bool,
 ) -> None:
     artifacts = tmp_path / "artifacts"
-    monkeypatch.setenv("HYPRIAL_E2E_ARTIFACTS", str(artifacts))
+    monkeypatch.setenv("MOBE_E2E_ARTIFACTS", str(artifacts))
     sentinel = b"E2E-CREDENTIAL-SENTINEL-1778"
     outside = tmp_path / "outside-login.json"
     outside.write_bytes(sentinel)
@@ -524,7 +524,7 @@ def test_failure_artifacts_exclude_credentials_and_unsafe_paths(
 def test_scenario_tempdir_never_masks_failure_when_reporting_breaks(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_E2E_ARTIFACTS", str(tmp_path / "artifacts"))
+    monkeypatch.setenv("MOBE_E2E_ARTIFACTS", str(tmp_path / "artifacts"))
 
     def broken_print(*args: object, **kwargs: object) -> None:
         raise BrokenPipeError("closed artifact report")
@@ -538,7 +538,7 @@ def test_scenario_tempdir_never_masks_failure_when_reporting_breaks(
 def test_scenario_tempdir_preserves_only_failures(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_E2E_ARTIFACTS", str(tmp_path / "artifacts"))
+    monkeypatch.setenv("MOBE_E2E_ARTIFACTS", str(tmp_path / "artifacts"))
 
     with runner.scenario_tempdir("e2e-ok") as kept:
         (kept / "state").mkdir()

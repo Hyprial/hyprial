@@ -9,9 +9,9 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import legacy, storage
-from hyprial.daemon.impl.provider_keys.api import GRANT_TTL_MS
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.provider_keys import legacy, storage
+from mobe.daemon.impl.provider_keys.api import GRANT_TTL_MS
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from ..conftest import NOW, SECRET
 
@@ -90,7 +90,7 @@ def _renew(world, ref, at: int = HALF):
 
 
 def test_a_renewal_racing_the_rotate_scan_still_reissues_the_grant(world, monkeypatch):
-    from hyprial.daemon.impl.provider_keys.ops import grants
+    from mobe.daemon.impl.provider_keys.ops import grants
 
     key = world.login()
     ref = world.ref()

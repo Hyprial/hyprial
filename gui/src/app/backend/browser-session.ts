@@ -27,10 +27,10 @@ import { methodMetadata } from '../../client/generated';
 import { createBackendConnection } from './connection';
 import type { BackendDriver, BackendDescriptor, BackendMethod, BackendTransition, ManagedBackendConnection } from './types';
 
-const VIEW_STORAGE_KEY = 'hyprial.gui.session-view';
+const VIEW_STORAGE_KEY = 'mobe.gui.session-view';
 const HANDSHAKE_PATH = '/daemon/session';
 const STATUS_PATH = '/daemon/session/status';
-const SESSION_CONTRACT_HEADER = 'x-hyprial-session-contract';
+const SESSION_CONTRACT_HEADER = 'x-mobe-session-contract';
 const SESSION_CONTRACT_VERSION = 1;
 
 function generatedMutates(method: string): boolean {
@@ -233,7 +233,7 @@ export function requestSessionStatus(
       credentials: 'include',
       redirect: 'error',
       cache: 'no-store',
-      headers: { 'content-type': 'application/json', 'x-hyprial-view': session.view, 'x-hyprial-generation': session.generation },
+      headers: { 'content-type': 'application/json', 'x-mobe-view': session.view, 'x-mobe-generation': session.generation },
       body: '{}',
       signal: AbortSignal.timeout(10_000),
     },
@@ -258,7 +258,7 @@ export async function connectBrowserBackend(options: BrowserSessionOptions = {})
     'content-type': 'application/json',
     [SESSION_CONTRACT_HEADER]: String(SESSION_CONTRACT_VERSION),
   });
-  if (grant === null && storedView) headers.set('x-hyprial-view', storedView);
+  if (grant === null && storedView) headers.set('x-mobe-view', storedView);
   let response: Response;
   try {
     response = await fetcher(new URL(HANDSHAKE_PATH, location.origin), {

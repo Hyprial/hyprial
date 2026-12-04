@@ -1,4 +1,4 @@
-# Hyprial GUI 组件目录
+# mobe GUI 组件目录
 
 文档版本：2026-10-28
 
@@ -46,7 +46,7 @@ import {
 
 ## 2. 基础 token
 
-完整定义见 [`src/styles/tokens.css`](../src/styles/tokens.css)，值来自 [主题文件](../src/styles/themes/hyprial-v5.css)（说明见 [主题系统](theming.zh-CN.md)）；契约测试见 [`tests/token-contract.test.ts`](../tests/token-contract.test.ts) 与 [`tests/theme-contract.test.ts`](../tests/theme-contract.test.ts)。新增 primitive 只能消费已声明的 `--ui-*` token，不得硬编码颜色、阴影、字体族、远程字体、`@import` 或外部 `url(...)`。
+完整定义见 [`src/styles/tokens.css`](../src/styles/tokens.css)，值来自 [主题文件](../src/styles/themes/mobe-v5.css)（说明见 [主题系统](theming.zh-CN.md)）；契约测试见 [`tests/token-contract.test.ts`](../tests/token-contract.test.ts) 与 [`tests/theme-contract.test.ts`](../tests/theme-contract.test.ts)。新增 primitive 只能消费已声明的 `--ui-*` token，不得硬编码颜色、阴影、字体族、远程字体、`@import` 或外部 `url(...)`。
 
 | 类别 | 当前 token | 说明 |
 | --- | --- | --- |
@@ -443,7 +443,7 @@ if (view.status === 'error') {
 ### 4.1 Rail / RailFrame
 
 - [`Rail.tsx`](../src/components/Rail.tsx)：把页面枚举映射到导航并渲染账号菜单。
-- [`RailFrame.tsx`](../src/components/RailFrame.tsx)：`aside.rail`、HYP 图形标（`.brand` 带 `role="img"` 与 `aria-label="Hyprial OS"`，内含深色底与浅色底两个 `img`，由 CSS 择一显示）、分组导航、footer；`active`、`onSelect`、`footer`、`showOrg`。不再有文字字标。
+- [`RailFrame.tsx`](../src/components/RailFrame.tsx)：`aside.rail`、HYP 图形标（`.brand` 带 `role="img"` 与 `aria-label="mobe"`，内含深色底与浅色底两个 `img`，由 CSS 择一显示）、分组导航、footer；`active`、`onSelect`、`footer`、`showOrg`。不再有文字字标。
 
 当前导航分组：开始；工作（聊天、任务）；查找（Agent、组织、设备）。设置与连接在账号菜单里。`showOrg=false` 可隐藏组织项。≥641px 是 72px 黑色图标栏（IM 式）：顶部图形标，中间 56px 方块导航项（选中为青柠底），底部通知铃铛与账号头像，账号菜单与通知面板从侧栏右侧弹出；≤640px 是顶栏（图形标 + 通知 + 账号）加底部标签栏。样式类为 `.rail`、`.brand-mark`、`.nav-item`、`.rail-foot`，颜色只用 `--ui-rail*`。
 

@@ -255,10 +255,10 @@ async function runOrgRefreshFailureBrowser(handoffPath, launchUrl, origin, proxy
 
 test('actual CLI real-daemon orgfs.write drops one response without retry', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('org-write-unknown', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('org-write-unknown', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-org-write-unknown-', async (root) => {
+  await withRoot('mobe-gui-org-write-unknown-', async (root) => {
     let daemon = null;
     let gui = null;
     try {
@@ -300,10 +300,10 @@ test('actual CLI real-daemon orgfs.write drops one response without retry', { ti
 
 test('actual CLI real-daemon folder restore keeps a partial unknown batch without retry', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('org-folder-partial', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('org-folder-partial', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-org-folder-partial-', async (root) => {
+  await withRoot('mobe-gui-org-folder-partial-', async (root) => {
     let daemon = null;
     let gui = null;
     try {
@@ -362,10 +362,10 @@ test('actual CLI real-daemon folder restore keeps a partial unknown batch withou
 
 test('actual CLI real-daemon org refresh failure keeps the write result and needs manual refresh', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('org-refresh-failure', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('org-refresh-failure', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-org-refresh-fail-', async (root) => {
+  await withRoot('mobe-gui-org-refresh-fail-', async (root) => {
     let daemon = null;
     let gui = null;
     try {

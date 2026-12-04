@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError
+from mobe.kernel import DaemonRequestError
 from tests.daemon.application.adapters.authorization.test_status import app as app_fixture
 
 app = app_fixture
@@ -13,7 +13,7 @@ app = app_fixture
 
 @pytest.fixture(autouse=True)
 def chat_names(monkeypatch):
-    from hyprial.daemon.impl.adapters.lark.credentials import identities
+    from mobe.daemon.impl.adapters.lark.credentials import identities
 
     pages = {None: ((SimpleNamespace(chat_id='oc_group', name='测试群'),), None)}
     calls = []
@@ -46,7 +46,7 @@ def add(app, *, route='main', chat='oc_group', default=False, revision=None):
 def test_route_add_read_remove_uses_existing_configuration(app):
     before = routes(app)
     assert before['routes'] == [] and before['defaultRoute'] is None
-    secret = app.hyprial_home / 'secrets/lark-demo.json'
+    secret = app.mobe_home / 'secrets/lark-demo.json'
     secret_before = secret.read_bytes()
     saved = add(app)
     assert saved['configured'] is True and saved['reloaded'] is True
@@ -82,10 +82,10 @@ def test_default_route_removal_requires_explicit_clear(app):
 
 
 def test_app_replacement_invalidates_route_expectation(app):
-    from hyprial.daemon.impl.bootstrap.adapter_registration import add_lark_gateway
+    from mobe.daemon.impl.bootstrap.adapter_registration import add_lark_gateway
 
     before = routes(app)
-    add_lark_gateway(hyprial_home=app.hyprial_home, state_dir=app.state_dir,
+    add_lark_gateway(mobe_home=app.mobe_home, state_dir=app.state_dir,
         name='demo', app_id='cli_replaced', app_secret='synthetic-replacement',
         routes=(), allow_no_routes=True, force=True)
     with pytest.raises(DaemonRequestError) as error:
@@ -95,7 +95,7 @@ def test_app_replacement_invalidates_route_expectation(app):
 
 
 def test_unknown_mutation_is_not_retried(app, monkeypatch):
-    from hyprial.daemon.impl.bootstrap import adapter_registration
+    from mobe.daemon.impl.bootstrap import adapter_registration
 
     calls = []
 
@@ -150,8 +150,8 @@ def test_unreadable_candidates_do_not_pretend_to_be_empty(app):
 
 
 def test_candidates_are_namespaced_observed_chats(app):
-    from hyprial.daemon.impl.adapters.lark.state.records import RequestCorrelation
-    from hyprial.daemon.impl.adapters.lark.state.store import LarkStateStore
+    from mobe.daemon.impl.adapters.lark.state.records import RequestCorrelation
+    from mobe.daemon.impl.adapters.lark.state.store import LarkStateStore
 
     path = app.state_dir / 'adapters.sqlite3'
     stores = []
@@ -267,7 +267,7 @@ def test_remove_with_stale_expected_revision_is_refused(app):
     ('adapter.routes.remove', {'route': 'main', 'clearDefault': False}),
 ])
 def test_write_schema_keeps_expected_revision_optional_but_well_formed(method, extra):
-    from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
 
     schema = METHOD_REGISTRY.get(method).spec.params_schema
     assert 'expectedRevision' in schema['properties']

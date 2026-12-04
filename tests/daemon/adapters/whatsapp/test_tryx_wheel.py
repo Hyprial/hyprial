@@ -11,8 +11,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import NativeSubmissionOutcome, freeze_json_v1
-from hyprial.daemon.impl.adapters.worker.wire import WorkerIdentity
+from mobe.daemon.impl.adapters.contracts import NativeSubmissionOutcome, freeze_json_v1
+from mobe.daemon.impl.adapters.worker.wire import WorkerIdentity
 
 from .support import instance, operation
 
@@ -34,7 +34,7 @@ class _ExactDriverWorker:
 
 
 def _driver(tmp_path: Path, generation: int):
-    from hyprial.daemon.impl.adapters.whatsapp.worker.tryx_driver import (
+    from mobe.daemon.impl.adapters.whatsapp.worker.tryx_driver import (
         TryxNativeDriver,
     )
 
@@ -74,7 +74,7 @@ def _make_submit_unknown(driver, provider_message_id: str) -> None:
 
 
 async def _start_runtime(driver, generation: int):
-    from hyprial.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppRuntime
+    from mobe.daemon.impl.adapters.whatsapp import ArtifactStatus, WhatsAppRuntime
 
     runtime = WhatsAppRuntime(
         _ExactDriverWorker(driver),
@@ -90,7 +90,7 @@ def test_exact_wheel_no_account_native_objects_map_jid_empty_edit_and_quote() ->
     from tryx.types import JID, MessageInfo
     from tryx.waproto.whatsapp_pb2 import Message
 
-    from hyprial.daemon.impl.adapters.whatsapp.worker.tryx_driver import (
+    from mobe.daemon.impl.adapters.whatsapp.worker.tryx_driver import (
         _event_kind,
         _jid_text,
         _quoted_message_id,
@@ -110,7 +110,7 @@ def test_exact_wheel_no_account_native_objects_map_jid_empty_edit_and_quote() ->
 def test_exact_wheel_no_account_store_and_client_construct_on_stable_path(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon.impl.adapters.whatsapp.worker.tryx_driver import (
+    from mobe.daemon.impl.adapters.whatsapp.worker.tryx_driver import (
         _durable_directory,
     )
 
@@ -122,8 +122,8 @@ def test_exact_wheel_no_account_store_and_client_construct_on_stable_path(
             sys.executable,
             "-c",
             "from pathlib import Path; from types import SimpleNamespace; import sys; "
-            "from hyprial.daemon.impl.adapters.worker.wire import WorkerIdentity; "
-            "from hyprial.daemon.impl.adapters.whatsapp.worker.tryx_driver import TryxNativeDriver; "
+            "from mobe.daemon.impl.adapters.worker.wire import WorkerIdentity; "
+            "from mobe.daemon.impl.adapters.whatsapp.worker.tryx_driver import TryxNativeDriver; "
             "session=Path(sys.argv[1]); session.mkdir(parents=True); "
             "context=SimpleNamespace(identity=WorkerIdentity('wa-main','whatsapp',8),"
             "session_dir=session,emit_callback=lambda value: True); "
@@ -146,9 +146,9 @@ def test_exact_wheel_text_unknown_replay_and_reconcile_survive_w1_restart(
     tmp_path: Path, evidence: str
 ) -> None:
     child_marker = f"text-{evidence}"
-    if os.environ.get("HYPRIAL_WHATSAPP_EXACT_CHILD") != child_marker:
+    if os.environ.get("MOBE_WHATSAPP_EXACT_CHILD") != child_marker:
         environment = dict(os.environ)
-        environment["HYPRIAL_WHATSAPP_EXACT_CHILD"] = child_marker
+        environment["MOBE_WHATSAPP_EXACT_CHILD"] = child_marker
         child = subprocess.run(
             [
                 sys.executable,
@@ -234,9 +234,9 @@ def test_exact_wheel_media_unknown_restage_is_reconcile_only_across_w1_restart(
     tmp_path: Path,
 ) -> None:
     child_marker = "media"
-    if os.environ.get("HYPRIAL_WHATSAPP_EXACT_CHILD") != child_marker:
+    if os.environ.get("MOBE_WHATSAPP_EXACT_CHILD") != child_marker:
         environment = dict(os.environ)
-        environment["HYPRIAL_WHATSAPP_EXACT_CHILD"] = child_marker
+        environment["MOBE_WHATSAPP_EXACT_CHILD"] = child_marker
         child = subprocess.run(
             [
                 sys.executable,

@@ -3,11 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.pac.contracts.expansion.policy import (
+from mobe.daemon.impl.pac.contracts.expansion.policy import (
     effective_limits,
     load_expansion_policy,
 )
-from hyprial.identity import PAC_EXPANSION_INVALID, PAC_EXPANSION_POLICY_UNAVAILABLE, PacError
+from mobe.identity import PAC_EXPANSION_INVALID, PAC_EXPANSION_POLICY_UNAVAILABLE, PacError
 
 
 def write_policy(home: Path, raw: str) -> None:

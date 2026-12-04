@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
 # Decisions (shell-6.md §E.2 M4, M5, M6; packaging/clients/README.md):
-# - Black-box smoke of a built `HyprialOS.app` with its bundled runtime: the
-#   app binary `Contents/MacOS/hyprial-desktop` is executed directly (never
+# - Black-box smoke of a built `mobe.app` with its bundled runtime: the
+#   app binary `Contents/MacOS/mobe-desktop` is executed directly (never
 #   through `open`, which would hand the start to LaunchServices and lose
 #   the environment) in its own session, with the isolation environment of
-#   verify_runtime.py under a fresh root. `--app-home` leaves HYPRIAL_HOME
+#   verify_runtime.py under a fresh root. `--app-home` leaves MOBE_HOME
 #   and HARNESS_STATE_DIR unset so the app's own choice
-#   (`<HOME>/.hyprialos`, HOME being the isolated one) is exercised.
+#   (`<HOME>/.mobe`, HOME being the isolated one) is exercised.
 #   The smoke's own `daemon stop` then names that home explicitly
-#   (HYPRIAL_HOME=<HOME>/.hyprialos): a CLI started without it selects
-#   `<HOME>/.hyprial`, which is not the app's home. The top-level
+#   (MOBE_HOME=<HOME>/.mobe): a CLI started without it selects
+#   `<HOME>/.mobe`, which is not the app's home. The top-level
 #   `fallbackKilled` is everything any fallback had to stop, the one inside
 #   the daemon-stop step included.
-# - Refusals before anything starts (BLOCKED): another `hyprial-desktop`
+# - Refusals before anything starts (BLOCKED): another `mobe-desktop`
 #   already runs (the single-instance plugin would hand our start to it),
 #   or the isolated socket path does not fit AF_UNIX.
 # - launch: `<state>/gui/daemon/launch.url` must appear within the startup
 #   budget and disappear while the 60 s grant TTL has not passed, with the
 #   CLI still running; removal before TTL means the webview loaded the page
 #   and opened the session (shell-6.md §E.2 M4). The app home is checked by
-#   where `launch.url` appears (`<HOME>/.hyprialos/state` with --app-home,
+#   where `launch.url` appears (`<HOME>/.mobe/state` with --app-home,
 #   else the explicit isolated state directory) and by the unused isolated
-#   directories staying empty; the CLI child's own HYPRIAL_HOME is NOT
+#   directories staying empty; the CLI child's own MOBE_HOME is NOT
 #   checked, macOS shows no other process's environment. Exactly one CLI
 #   child must exist. Unix sockets under the isolated root are listed with
 #   their byte length (AF_UNIX evidence for the app home).
@@ -30,7 +30,7 @@
 # - --hold keeps the running app for that many seconds after the launch
 #   step and the second start, for a person or a screenshot to look at the
 #   (refocused) window.
-# - daemon (daemon-first, KP-083; verify_runtime.py header): `hyprial gui`
+# - daemon (daemon-first, KP-083; verify_runtime.py header): `mobe gui`
 #   ensures the daemon of the selected home in every state and closing the GUI
 #   never stops it, so the daemon of the home used by this run is expected,
 #   not a leftover. While the app runs, exactly one daemon must exist for the
@@ -43,7 +43,7 @@
 #   one, restarts the app with the same app-chosen home and asserts the new
 #   app is attached to that same daemon (same pid, still exactly one), then
 #   stops the restarted app with SIGTERM.
-# - daemon-stop: the expected daemon is stopped with `hyprial daemon stop
+# - daemon-stop: the expected daemon is stopped with `mobe daemon stop
 #   --json` for that home through the bundled runtime (verify_runtime.
 #   stop_daemon) and its exit confirmed; if the pid outlives the bound the
 #   fallback kill_carriers acts and the step FAILs as a failed graceful stop.
@@ -68,7 +68,7 @@
 #   command contains THIS run's absolute bundled interpreter path; the failure
 #   is a `cleanup` BLOCKED step, so the run is never PASS. Every process
 #   carrying the root is stopped, the root is removed unless --keep. WebKit data the app writes under the real
-#   `~/Library/{WebKit,Caches,HTTPStorages}/com.hyprial.hyprialos` is not
+#   `~/Library/{WebKit,Caches,HTTPStorages}/com.hyprial.mobe` is not
 #   redirected by HOME (README "App data"); the caller lists and removes it.
 # - Never signal a process that is not this run's (decision smoke-foreign-
 #   process-20261120; the smoke runs on a release operator's Mac next to the
@@ -93,7 +93,7 @@
 #   `finally` (a sigmask swap shrinks that window but cannot close it), and
 #   one arriving between `Popen` returning and `shells.append` leaves that
 #   app unnamed by handle; the interpreter selector still finds it.
-"""Launch smoke of a built HyprialOS.app with its bundled runtime (macOS).
+"""Launch smoke of a built mobe.app with its bundled runtime (macOS).
 
 Exit status 0 PASS, 1 FAIL, 2 BLOCKED; one verdict line on stdout. An interrupted
 run is never PASS and exits 128 + the signal: 130 SIGINT, 143 SIGTERM, 129 SIGHUP.
@@ -119,13 +119,13 @@ from typing import Any, NamedTuple
 
 HERE = Path(__file__).resolve().parent
 GRANT_TTL = 60.0
-BINARY = "Contents/MacOS/hyprial-desktop"
+BINARY = "Contents/MacOS/mobe-desktop"
 INTERRUPTS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
 INTERRUPT_STATUS = {"SIGINT": 130, "SIGTERM": 143, "SIGHUP": 129}
 
 
 def _load_verify() -> Any:
-    spec = importlib.util.spec_from_file_location("_hyprialos_verify_runtime", HERE / "verify_runtime.py")
+    spec = importlib.util.spec_from_file_location("_mobe_verify_runtime", HERE / "verify_runtime.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -148,7 +148,7 @@ def _processes() -> list[tuple[int, int, str]]:
 
 
 def running_shells() -> list[int]:
-    return sorted(pid for pid, _, text in _processes() if text.split(" ", 1)[0].endswith("/hyprial-desktop") or text.startswith("hyprial-desktop"))
+    return sorted(pid for pid, _, text in _processes() if text.split(" ", 1)[0].endswith("/mobe-desktop") or text.startswith("mobe-desktop"))
 
 
 def children(pid: int) -> list[tuple[int, str]]:
@@ -199,21 +199,21 @@ def _drive(app: Path, steps: list[Step], evidence: dict[str, Any], held: _Held, 
 
     others = running_shells()
     if others:
-        steps.append(Step("preflight", "BLOCKED", f"hyprial-desktop already running: {others}"))
+        steps.append(Step("preflight", "BLOCKED", f"mobe-desktop already running: {others}"))
         return
     root = Path(tempfile.mkdtemp(prefix="sm-", dir=root_parent))
     interpreter = str(app / "Contents" / "Resources" / "runtime" / verify.INTERPRETER)
     held.root, held.interpreter, shells = root, interpreter, held.shells
     env = verify.isolated_environment(root)
     if app_home:
-        env.pop("HYPRIAL_HOME")
+        env.pop("MOBE_HOME")
         env.pop("HARNESS_STATE_DIR")
-        state = root / "u" / ".hyprialos" / "state"
-        expected_home = root / "u" / ".hyprialos"
+        state = root / "u" / ".mobe" / "state"
+        expected_home = root / "u" / ".mobe"
     else:
         state = root / "s"
         expected_home = root / "h"
-    stop_env = {**env, "HYPRIAL_HOME": str(expected_home)} if app_home else env
+    stop_env = {**env, "MOBE_HOME": str(expected_home)} if app_home else env
     socket_bytes = len(os.fsencode(state / "daemon.sock"))
     fits = socket_bytes <= verify.SOCKET_LIMIT
     steps.append(Step("preflight", "PASS" if fits else "BLOCKED", f"no other shell; daemon socket path {socket_bytes} bytes"))
@@ -464,7 +464,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--app", type=Path, required=True)
     parser.add_argument("--root-parent", type=Path, default=Path(tempfile.gettempdir()))
     parser.add_argument("--stop", choices=("sigterm", "kill9"), default="sigterm")
-    parser.add_argument("--app-home", action="store_true", help="leave HYPRIAL_HOME unset: the app picks <isolated HOME>/.hyprialos")
+    parser.add_argument("--app-home", action="store_true", help="leave MOBE_HOME unset: the app picks <isolated HOME>/.mobe")
     parser.add_argument("--second-start", action="store_true")
     parser.add_argument("--startup-timeout", type=float, default=200.0)
     parser.add_argument("--hold", type=float, default=0.0, help="seconds to keep the app running after the launch step")

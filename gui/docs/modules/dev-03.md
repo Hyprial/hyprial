@@ -75,17 +75,17 @@ J1 为默认 simulate 时，J3 下拉选择非基线本地场景会直接进入�
 
 页脚 dev-01 至 dev-06 是静态开发模块索引，按原实现统一标注「暂不可用」，不是连接或服务健康检查。dev-03 的标签不代表聊天后端、飞书或真实 Agent 已接通；顶部本地测试数据说明持续显示。正式入口仍使用同一展示组件，并保持各能力现有不可用边界。
 
-验证记录（代码 `d379c7e71`）：初版 48 项焦点测试通过，review 修正后的 22 项焦点测试通过；typecheck、生产构建与生产文案门禁通过，独立复审通过。当前 `hyprial gui dev` 的 4189 入口完成 12 次场景切换、消息计数、失败不添加成功历史、原未知请求查询确认、连续两轮发送顺序、J1 显式失败与默认 simulate 切换，全部 PASS，pageErrors 为空。本轮未重复运行全量测试和无代码变动的真实 daemon 验收；服务保持运行供样式验收。
+验证记录（代码 `d379c7e71`）：初版 48 项焦点测试通过，review 修正后的 22 项焦点测试通过；typecheck、生产构建与生产文案门禁通过，独立复审通过。当前 `mobe gui dev` 的 4189 入口完成 12 次场景切换、消息计数、失败不添加成功历史、原未知请求查询确认、连续两轮发送顺序、J1 显式失败与默认 simulate 切换，全部 PASS，pageErrors 为空。本轮未重复运行全量测试和无代码变动的真实 daemon 验收；服务保持运行供样式验收。
 
 ## M 场景聊天对象对齐
 
 M-06/M-07/M-08/M-23 使用与聊天契约共享的 `fixtures/chat-directory.ts`：名称 `Fixture Squire`，身份 `agent:fixture@example.test:fixture-node:squire`。列表、聊天标题、作者名称和发送/重试的目标引用一致，不再继承四个通用角色；模型标签和能力保持未提供，不编造配置。M-06 仍需连接，其余场景保留各自历史与操作状态。默认连续会话、J2 和正式入口不改动。
 
-代码 `4bcf8abdc`：79 项焦点测试、生产构建与文案门禁、独立 review PASS；全量 805/806 PASS，唯一失败仍为已在基线复现的 dev01-onboarding-browser.mjs:461 旧 `.message` 断言。当前 `hyprial gui dev` 4189 入口实际完成契约与四个 M 场景往返、URI 对象发送/重试、组织数据开启后的覆盖检查，全部 PASS，无 page error。服务继续运行供人工验收。
+代码 `4bcf8abdc`：79 项焦点测试、生产构建与文案门禁、独立 review PASS；全量 805/806 PASS，唯一失败仍为已在基线复现的 dev01-onboarding-browser.mjs:461 旧 `.message` 断言。当前 `mobe gui dev` 4189 入口实际完成契约与四个 M 场景往返、URI 对象发送/重试、组织数据开启后的覆盖检查，全部 PASS，无 page error。服务继续运行供人工验收。
 
 J3 聊天样例的 M-06/07/08/23 与已填充契约场景共用四个显式 fixture 对象：Fixture Squire、Fixture Researcher、Fixture Writer、Fixture Reviewer，URI 分别为 `agent:fixture@example.test:fixture-node:squire`、`researcher`、`writer`、`reviewer`（后三个沿用相同 URI 前缀）。前三个在线，Reviewer 需要连接；M-06 全部需要连接。M-08 全部无消息；M-23 前三个可用对象有独立短对话；Reviewer 表示尚未连接，保持空历史并禁止发送。契约 mock 按对象隔离会话、历史、原请求和结果确认；unknown 的预置原请求仅属于 Squire。空数据、读取失败、未配置场景不填充目录。
 
-四对象验收（代码 `08639292d`）：134 项焦点测试、typecheck、生产构建及文案门禁通过。独立 review 无阻塞问题，另行复跑修改文件对应的 32 项测试通过。当前 `hyprial gui dev` 4189 浏览器实测 M-08 和契约成功的草稿/消息隔离、M-06 四对象禁发、unknown 原请求仅归属 Squire 且可查询确认、M-23 各对象不同历史，全部 PASS，无 page error。[验收数据](../images/agent-chat/j3-four-targets.json)、[桌面截图](../images/agent-chat/dev-j3-four-targets.png)、[375px 截图](../images/agent-chat/dev-j3-four-targets-375.png)。本轮仅扩充 fixture，未重复全量测试和真实传输验收；此前全量测试的基线失败记录保持有效。
+四对象验收（代码 `08639292d`）：134 项焦点测试、typecheck、生产构建及文案门禁通过。独立 review 无阻塞问题，另行复跑修改文件对应的 32 项测试通过。当前 `mobe gui dev` 4189 浏览器实测 M-08 和契约成功的草稿/消息隔离、M-06 四对象禁发、unknown 原请求仅归属 Squire 且可查询确认、M-23 各对象不同历史，全部 PASS，无 page error。[验收数据](../images/agent-chat/j3-four-targets.json)、[桌面截图](../images/agent-chat/dev-j3-four-targets.png)、[375px 截图](../images/agent-chat/dev-j3-four-targets-375.png)。本轮仅扩充 fixture，未重复全量测试和真实传输验收；此前全量测试的基线失败记录保持有效。
 
 Reviewer 空历史修正：M-06/07/08/23 与契约成功/失败/未知共七场景实测 Reviewer 空历史、发送禁用；其他对象的历史及草稿隔离仍通过，无 page error。35 项焦点测试通过（修正前 3 项失败），生产构建与文案门禁通过。仅更改 fixture 数据生成，不按连接状态过滤真实历史。[浏览器验收](../images/agent-chat/j3-reviewer-empty.json)。
 

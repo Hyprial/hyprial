@@ -8,15 +8,15 @@ import sqlite3
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore, ServiceRegistry
-from hyprial.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION
-from hyprial.daemon.impl.service_connect import ServiceConnectError, ServiceManager
-from hyprial.daemon.impl.service_connect.models import RegistrySnapshot
-from hyprial.daemon.impl.service_connect.models import CatalogEntry
-from hyprial.kernel import RequestPortError
+from mobe.daemon.impl.desired_state import DesiredStateStore, ServiceRegistry
+from mobe.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION
+from mobe.daemon.impl.service_connect import ServiceConnectError, ServiceManager
+from mobe.daemon.impl.service_connect.models import RegistrySnapshot
+from mobe.daemon.impl.service_connect.models import CatalogEntry
+from mobe.kernel import RequestPortError
 
 
-from hyprial.shell.impl.cli.commands.service import commands
+from mobe.shell.impl.cli.commands.service import commands
 
 from .support import (
 
@@ -75,7 +75,7 @@ def test_every_declared_event_is_emitted_at_its_operational_site(
     actor_host, tmp_path, caplog, monkeypatch
 ) -> None:
     caplog.set_level(
-        logging.INFO, logger="hyprial.daemon.impl.service_connect.manager"
+        logging.INFO, logger="mobe.daemon.impl.service_connect.manager"
     )
 
     controller = FakeController()
@@ -164,7 +164,7 @@ class _CliServices:
         return value
 
     def _execute(self, operation, *, json_output: bool, **_kwargs) -> None:
-        from hyprial.shell.impl.cli.output import run_command
+        from mobe.shell.impl.cli.output import run_command
 
         run_command(operation, json_output=json_output, require_home=None)
 
@@ -172,13 +172,13 @@ class _CliServices:
 @pytest.fixture
 def leak_surfaces(actor_host, tmp_path, caplog, monkeypatch) -> dict[str, str]:
     caplog.set_level(
-        logging.INFO, logger="hyprial.daemon.impl.service_connect.manager"
+        logging.INFO, logger="mobe.daemon.impl.service_connect.manager"
     )
     controller = FakeController()
-    controller.argv = ["hyprial-tailcat", "forward"]
+    controller.argv = ["mobe-tailcat", "forward"]
     controller.environ = {
-        "HYPRIAL_FORWARDING_COMMAND": '["hyprial-tailcat","forward"]',
-        "HYPRIAL_FORWARDING_UP": json.dumps(
+        "MOBE_FORWARDING_COMMAND": '["mobe-tailcat","forward"]',
+        "MOBE_FORWARDING_UP": json.dumps(
             {
                 "v": FORWARD_PROTOCOL_VERSION,
                 "op": "up",

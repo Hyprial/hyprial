@@ -2,7 +2,7 @@
 """E2E-025: org invite → join → orgfs traffic over real Tailcat sidecars.
 
 Two disposable daemons, each with its own device key and real
-``hyprial-tailcat`` sidecar, meet through a local labrelay DERP (every leg
+``mobe-tailcat`` sidecar, meet through a local labrelay DERP (every leg
 loopback).  Alice creates org ``demo``, invites bob; bob joins through the
 https invite link read from stdin; both then see two directory devices and
 exchange orgfs documents in both directions.  The path proof is read off
@@ -11,8 +11,8 @@ ports and alice's real Zenoh listener never appears in bob's connect set.
 
 Prerequisites (RESULT BLOCKED when missing, never a silent skip):
 
-* ``HYPRIAL_TAILCAT_BINARY``   -- the pinned protocol-v7 sidecar build
-* ``HYPRIAL_TAILCAT_LABRELAY`` -- the local DERP relay fixture
+* ``MOBE_TAILCAT_BINARY``   -- the pinned protocol-v7 sidecar build
+* ``MOBE_TAILCAT_LABRELAY`` -- the local DERP relay fixture
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from _daemon_runner import (  # noqa: E402
     IsolatedDaemon,
     artifacts_root,
     free_tcp_endpoint,
-    hyprial_executable,
+    mobe_executable,
     scenario_tempdir,
     short_temp_root,
 )
@@ -47,9 +47,9 @@ ADDRESS_WAIT_SECONDS = 45
 DIRECTORY_WAIT_SECONDS = 60
 REPLICATE_WAIT_SECONDS = 60
 
-TAILCAT_BINARY_ENV = "HYPRIAL_TAILCAT_BINARY"
-LABRELAY_ENV = "HYPRIAL_TAILCAT_LABRELAY"
-TAILCAT_DERP_ENV = "HYPRIAL_TAILCAT_DERP"
+TAILCAT_BINARY_ENV = "MOBE_TAILCAT_BINARY"
+LABRELAY_ENV = "MOBE_TAILCAT_LABRELAY"
+TAILCAT_DERP_ENV = "MOBE_TAILCAT_DERP"
 
 # A minimal accepted org-context for alice.  Its only job is to give the
 # mesh a real answer: bob has not adopted anything yet, so his org.fetch
@@ -193,7 +193,7 @@ def _configure_tailcat(
 ) -> None:
     """Provision a device and private Unix backend before the v7 control startup."""
 
-    from hyprial.daemon import ensure_device_key
+    from mobe.daemon import ensure_device_key
 
     home = daemon.root / "home"
     home.mkdir(parents=True, exist_ok=True)
@@ -206,19 +206,19 @@ def _configure_tailcat(
     backend = home / 'net'
     backend.mkdir(mode=0o700, parents=True, exist_ok=True)
     target = 'unix:' + str(backend / 'zenoh.sock')
-    daemon.env['HYPRIAL_ZENOH_LISTEN'] = 'unixsock-stream/' + str(backend / 'zenoh.sock')
+    daemon.env['MOBE_ZENOH_LISTEN'] = 'unixsock-stream/' + str(backend / 'zenoh.sock')
     daemon.env.update(
         {
-            "HYPRIAL_OWNER": owner,
-            "HYPRIAL_FORWARDING": "on",
-            "HYPRIAL_FORWARDING_INBOUND_TARGET": target,
+            "MOBE_OWNER": owner,
+            "MOBE_FORWARDING": "on",
+            "MOBE_FORWARDING_INBOUND_TARGET": target,
             TAILCAT_BINARY_ENV: binary,
             TAILCAT_DERP_ENV: json.dumps(derp, separators=(",", ":")),
             # First start with a real sidecar handshake comfortably exceeds
             # the product's 30s idle budget on a loaded host (observed ~35s
             # from CLI start to ping-ready); the harness-side timeout in
             # IsolatedDaemon derives from the same variable.
-            "HYPRIAL_INIT_READY_TIMEOUT": "90",
+            "MOBE_INIT_READY_TIMEOUT": "90",
         }
     )
 
@@ -265,7 +265,7 @@ def _assert_fetch_counts(
 
 
 def _run(binary: str, labrelay_path: str) -> int:
-    executable = hyprial_executable()
+    executable = mobe_executable()
     a_listen = free_tcp_endpoint()
     b_listen = free_tcp_endpoint()
     labrelay, derp = _start_labrelay(labrelay_path)
@@ -396,7 +396,7 @@ def _run(binary: str, labrelay_path: str) -> int:
                     )
                 zenoh = ps_b.get("zenoh") if isinstance(ps_b.get("zenoh"), dict) else {}
                 connect = [str(item) for item in zenoh.get("connect", [])]
-                a_backend = daemon_a.env['HYPRIAL_ZENOH_LISTEN']
+                a_backend = daemon_a.env['MOBE_ZENOH_LISTEN']
                 if a_listen in connect or a_backend in connect:
                     raise AssertionError(
                         f"bob dials alice's Zenoh listener directly: {connect}"

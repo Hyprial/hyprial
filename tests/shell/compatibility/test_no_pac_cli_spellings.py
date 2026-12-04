@@ -10,11 +10,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SCAN_ROOTS = (
-    ROOT / "src/hyprial/skills",
+    ROOT / "src/mobe/skills",
     ROOT / ".agents/skills",
-    ROOT / "src/hyprial/biz/impl/routine/templates",
-    ROOT / "src/hyprial/routine/pac_dispatch.py",
-    ROOT / 'src/hyprial/daemon/impl/pac/workflows/runtime/__init__.py',
+    ROOT / "src/mobe/biz/impl/routine/templates",
+    ROOT / "src/mobe/routine/pac_dispatch.py",
+    ROOT / 'src/mobe/daemon/impl/pac/workflows/runtime/__init__.py',
     ROOT / "contract",
 )
 TEXT_SUFFIXES = {".py", ".md", ".yaml", ".yml"}
@@ -74,14 +74,14 @@ def retired_cli_offenders(roots: Iterable[Path]) -> tuple[list[Path], list[str]]
         source = path.read_text(encoding="utf-8")
         lines = source.splitlines()
         for number, line in enumerate(lines, 1):
-            if re.search(r"\bhyprial\s+pac(?:\s|$)", line):
+            if re.search(r"\bmobe\s+pac(?:\s|$)", line):
                 offenders.append(f"{path}:{number}: {line.strip()}")
         for number in _retired_argv_lines(path, source):
             offenders.append(f"{path}:{number}: retired pac argv list")
     return paths, offenders
 
 
-def test_packaged_skills_templates_dispatch_and_contract_emit_no_hyprial_pac() -> None:
+def test_packaged_skills_templates_dispatch_and_contract_emit_no_mobe_pac() -> None:
     paths, offenders = retired_cli_offenders(SCAN_ROOTS)
     assert paths, "retired CLI spelling guard scanned no files"
     assert not offenders, "retired command emitted by operational text:\n" + "\n".join(

@@ -71,7 +71,7 @@ class Report:
 
 
 def _operation(document: dict[str, Any], method: str) -> dict[str, Any] | None:
-    for entry in document.get("x-hyprial-methods", []):
+    for entry in document.get("x-mobe-methods", []):
         if entry.get("name") == method and (
             not entry.get("httpExposed")
             or (entry.get("httpBinding") or {}).get("readOnlyParamsSchema") is not None
@@ -96,13 +96,13 @@ def evaluate(
         if operation is None:
             report.missing_methods.append(method)
             continue
-        examples = operation.get("x-hyprial-examples")
+        examples = operation.get("x-mobe-examples")
         if not isinstance(examples, list) or not examples:
-            report.failures.append(f"{method}: no x-hyprial-examples")
+            report.failures.append(f"{method}: no x-mobe-examples")
             report.examples[method] = 0
             continue
         report.examples[method] = len(examples)
-        gaps = operation.get("x-hyprial-example-gaps")
+        gaps = operation.get("x-mobe-example-gaps")
         gaps = gaps if isinstance(gaps, dict) else {}
         kinds = {
             case.get("kind")
@@ -132,12 +132,12 @@ def evaluate(
                 continue
             operation = entry.get("post")
             if isinstance(operation, dict) and isinstance(
-                operation.get("x-hyprial-examples"), list
+                operation.get("x-mobe-examples"), list
             ):
-                material[path] = operation["x-hyprial-examples"]
+                material[path] = operation["x-mobe-examples"]
     material["declarations"] = [
-        entry.get("x-hyprial-examples", [])
-        for entry in document.get("x-hyprial-methods", [])
+        entry.get("x-mobe-examples", [])
+        for entry in document.get("x-mobe-methods", [])
     ]
     report.sensitive.extend(scan_value(material, "examples"))
     if report.failures or report.sensitive:

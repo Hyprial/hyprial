@@ -26,7 +26,7 @@ BASELINE = ROOT / "scripts/ci/legacy-method-baseline.json"
 
 class MethodRegistrationTests(unittest.TestCase):
     def setUp(self):
-        directory = tempfile.TemporaryDirectory(prefix="hyprial-method-registration-")
+        directory = tempfile.TemporaryDirectory(prefix="mobe-method-registration-")
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         self.router = self.write(
@@ -56,14 +56,14 @@ class MethodRegistrationTests(unittest.TestCase):
         return [row["kind"] for row in report["violations"]]
 
     def test_repository_router_baseline_matches(self):
-        from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+        from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
 
         report = GATE.check(ROOT, BASELINE, registry_names=set(METHOD_REGISTRY.names))
         self.assertEqual(report["status"], "PASS", report)
 
     def test_external_api_method_name_is_not_an_ipc_route(self):
         self.write(
-            "src/hyprial/daemon/impl/adapters/slack/transport.py",
+            "src/mobe/daemon/impl/adapters/slack/transport.py",
             '''
             async def call(self, method):
                 api_method = method
@@ -109,14 +109,14 @@ class MethodRegistrationTests(unittest.TestCase):
                               report["violations"], report)
 
     def compiled_handle(self):
-        from hyprial.daemon.impl.ipc.router import _NAMES_CHECKED_BEFORE_REFUSAL
-        from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-        from hyprial.daemon.impl.request_catalog.migration import (
+        from mobe.daemon.impl.ipc.router import _NAMES_CHECKED_BEFORE_REFUSAL
+        from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+        from mobe.daemon.impl.request_catalog.migration import (
             MIGRATED_FAMILIES,
             MIGRATED_METHODS,
             ROUTER_ONLY_METHODS,
         )
-        from hyprial.kernel import (
+        from mobe.kernel import (
             DaemonRequestError,
             IPC_MESSAGE_READ_BODY,
             IPC_MESSAGE_SETTLE_HINT,
@@ -158,7 +158,7 @@ class MethodRegistrationTests(unittest.TestCase):
         return namespace["handle"], app
 
     def test_all_registered_names_return_before_legacy_routes(self):
-        from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+        from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
 
         handle, app = self.compiled_handle()
         for method in METHOD_REGISTRY.names:
@@ -171,7 +171,7 @@ class MethodRegistrationTests(unittest.TestCase):
                 )
 
     def test_unregistered_legacy_routes_keep_authorization_and_unknown_rejection(self):
-        from hyprial.kernel import DaemonRequestError, ipc_errors
+        from mobe.kernel import DaemonRequestError, ipc_errors
 
         handle, app = self.compiled_handle()
         app._handle_agent = lambda method, params: ("legacy-agent", method)
@@ -256,7 +256,7 @@ class MethodRegistrationTests(unittest.TestCase):
                 )
 
     def test_registered_membership_and_imported_constant_shadows_are_rejected(self):
-        self.write("src/hyprial/daemon/impl/ipc/ports.py", 'NAME = "probe.read"\n')
+        self.write("src/mobe/daemon/impl/ipc/ports.py", 'NAME = "probe.read"\n')
         self.router.write_text(
             "from .ports import NAME\n\n"
             "def handle(method):\n"
@@ -527,12 +527,12 @@ class MethodRegistrationTests(unittest.TestCase):
         )
         report = GATE.check(self.root, self.baseline)
         forms = {row.get("form") for row in report["violations"]}
-        self.assertIn("unresolved-method-comparison:src/hyprial/daemon/impl/ipc/router.py", forms, report)
-        self.assertIn("unresolved-method-prefix:src/hyprial/daemon/impl/ipc/router.py", forms, report)
+        self.assertIn("unresolved-method-comparison:src/mobe/daemon/impl/ipc/router.py", forms, report)
+        self.assertIn("unresolved-method-prefix:src/mobe/daemon/impl/ipc/router.py", forms, report)
 
     def test_relative_imported_constant_is_resolved(self):
         self.write(
-            "src/hyprial/daemon/impl/ipc/ports.py",
+            "src/mobe/daemon/impl/ipc/ports.py",
             'NAME = "probe.new"\n',
         )
         self.router.write_text(
@@ -565,7 +565,7 @@ class MethodRegistrationTests(unittest.TestCase):
 
         self.router.write_text("def handle(method):\n    return 0\n")
         self.write(
-            "src/hyprial/daemon/impl/request_catalog/other.py",
+            "src/mobe/daemon/impl/request_catalog/other.py",
             "def handle(method, handlers):\n"
             '    if method == "ping":\n'
             "        return handlers[method]()\n"

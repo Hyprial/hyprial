@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     TransportCredentialError,
     commit_transport_credential,
     read_transport_credential,

@@ -6,14 +6,14 @@
 - 读数基线：`origin/dev` @ `787037c19`
 - 依据：conversation 收口实施计划（2026-11-17）§1 的 R7、R9、R11–R14 与 §2 的 D4；讨论稿（2026-11-16）§8、§14；本稿写成后 owner 追加的三项裁定（§0.1）
 - 标注：【已核】= 读了代码，带 `文件:行`；【已测】= 在隔离环境运行得到（方法见 §4.2）；【推断】= 由已核事实推出，没有运行验证
-- 路径省略 `src/hyprial/daemon/impl/`；`orgfs/ops/` 指 `orgfs/document/operations/`
+- 路径省略 `src/mobe/daemon/impl/`；`orgfs/ops/` 指 `orgfs/document/operations/`
 - 本稿只保留统计与分析逻辑。与访问控制有关的若干问题只记「存在、需另行评估」，不写机制（§5）
 
 ## 0. 结论
 
 1. **space 的成员是 owner，不是设备，也不是 agent。** 计划 §2.1 的这条假设成立。成员增减只有 space 的 owner 能做，owner 字段不可变。权限只到 space 一级，没有按文档或路径的权限。
 2. **实时同步是推送，本机回环上写入到对端 watch 回调的 p50 约 30 ms、p95 约 32–48 ms。** 延迟不构成 1:1 改用文档同步的障碍。
-3. **构成障碍的是可靠性。** 广播发出即不管，接收入口有容量上限、满了丢弃，实时路径上没有缺口修复。补拉只在对端上线、收到 announce、传输重建时发生；定时补拉只覆盖 org 目录与 ACL space，不覆盖 `hyprial-home`，也不会覆盖新的 chat space。双方都在线时丢掉的一条更新，要等到下一次这类事件才补上。（2026-11-18 更正：把 home 加进定时补拉并不便宜，每轮重发整个 space 的内容，见 `chat-space-two-node-probe-2026-11-18.md` §3.1。）
+3. **构成障碍的是可靠性。** 广播发出即不管，接收入口有容量上限、满了丢弃，实时路径上没有缺口修复。补拉只在对端上线、收到 announce、传输重建时发生；定时补拉只覆盖 org 目录与 ACL space，不覆盖 `mobe-home`，也不会覆盖新的 chat space。双方都在线时丢掉的一条更新，要等到下一次这类事件才补上。（2026-11-18 更正：把 home 加进定时补拉并不便宜，每轮重发整个 space 的内容，见 `chat-space-two-node-probe-2026-11-18.md` §3.1。）
 4. **默认部署下，org 目录以外的 space 可以跨节点同步。** 这依赖开关 `forwarding.tailnet.trustMembersForUpperLayers`（默认开）。开关关闭时，测试中对端加入被拒绝。
 5. **现有记录不是「一份文档」，也不是读模型。** 它是每个写入节点各自追加的分段文件，目前只用于按引用取回正文；`conversations.*` 的列表与历史读的是本地队列。群聊需要先把它变成可读、可被对端消费的记录。
 6. **conversation cell 的 id 与校验都绑定单一 owner。** 两个 owner 按现有公式会得到两个不同的目录，共享文档必须换一个不含 owner 的键。
@@ -54,11 +54,11 @@ agent 不是成员，这意味着群的「成员表」有两层：space 成员�
 | 数量上限 | 没有硬上限。节点的每次 announce 列出它所在的全部 space；对离线节点缓存的 announce 每条最多保留 256 个 space | 【已核】`orgfs/composition/directory.py:809-828,905,930`、`orgfs/network/protocol.py:30` |
 | 成员如何得知并加入 | 没有自动加入。`join` 需要 space id 和一个在线的持有节点 | 【已核】`orgfs/composition/lifecycle.py:639-656` |
 
-**`hyprial-home` 的查找与竞态**【已核】`composition/cells/spaces.py:8-22,83-119`：
+**`mobe-home` 的查找与竞态**【已核】`composition/cells/spaces.py:8-22,83-119`：
 
-- 只探查名字为 `hyprial-home` 的 space，再读 meta 里的 `kind = hyprial-owner-home`；owner 就是 space 自己的 owner。
+- 只探查名字为 `mobe-home` 的 space，再读 meta 里的 `kind = mobe-owner-home`；owner 就是 space 自己的 owner。
 - 同一 owner 的两台设备各建了一个时：读取取并集，写入取 space id 最小的那个，两边收敛到同一个写入目标。
-- 建完 space、写标记之前崩溃：留下没有标记的 `hyprial-home`，下次补上标记并沿用，不再新建。
+- 建完 space、写标记之前崩溃：留下没有标记的 `mobe-home`，下次补上标记并沿用，不再新建。
 - 只为本机的 author 创建，只在写入需要时创建。
 
 **「为 owner 集合 {X, Y} 找到或创建 chat space」**【推断】：
@@ -136,7 +136,7 @@ R7 要求闸门由 daemon 代码执行。文档当作传输时，闸门可以放
 
 与评估结果无关、设计上就做不到的两点【推断】：对别的 owner 的 daemon 无法强制发送侧限流，只能在接收侧丢弃，丢弃后条目仍留在文档里；已同步的条目无法撤回，被移除的成员保有已同步的内容。
 
-## 6. `hyprial-home` 改为 chat space（问题 6）
+## 6. `mobe-home` 改为 chat space（问题 6）
 
 引用名字或标记的位置【已核】：
 
@@ -157,7 +157,7 @@ R7 要求闸门由 daemon 代码执行。文档当作传输时，闸门可以放
 - 已发放的正文引用里写着 space id 与路径（`rec1 <space> <path> <key>`，`conversations/record/contracts.py:17-19,84-97`），存在各节点本地的队列库里。搬走旧数据会让这些引用失效【推断】。
 - owner-home 里除了 conversation 记录，还有其他 owner 范围的 cell 文档（现在是 `conversation` 与 `graph` 两种，`cells/model.py:48-52,344`）。K1 删除 `graph` 之后只剩 conversation，R14「owner-home 不再是单独概念」才完全成立【推断】。
 
-建议：**不迁移，新旧并存。** 查找规则同时认旧的（名字 `hyprial-home`、标记 `hyprial-owner-home`）与新的标记；只有一个 owner 的 chat space 继续使用已有的 `hyprial-home`，新建时才用新名字。读取取并集、写入取最小 id 的规则不变。本轮 GUI 只覆盖单个 owner 的 chat space，按这个建议不需要任何数据改动。
+建议：**不迁移，新旧并存。** 查找规则同时认旧的（名字 `mobe-home`、标记 `mobe-owner-home`）与新的标记；只有一个 owner 的 chat space 继续使用已有的 `mobe-home`，新建时才用新名字。读取取并集、写入取最小 id 的规则不变。本轮 GUI 只覆盖单个 owner 的 chat space，按这个建议不需要任何数据改动。
 
 ## 7. 群聊的机制（问题 7）
 
@@ -228,7 +228,7 @@ R7 要求闸门由 daemon 代码执行。文档当作传输时，闸门可以放
 | 切片 | 内容 | 涉及的文件 | 依赖 |
 |---|---|---|---|
 | CS0 来源检查（**有条件**） | 仅当开关 `trustMembersForUpperLayers` 被移除时需要（2026-11-03 的一份设计稿把它列为计划移除）：届时要为 org 目录以外的 space 提供替代的来源检查。开关保留则不做 | `orgfs/composition/`、`orgfs/mesh.py` | §5 的评估 |
-| CS1 chat space 的查找与创建 | 新的标记（kind 与排序后的 owner 列表）；按「名字加标记加成员集合」查找；读并集、写最小 id；认旧的 `hyprial-home`；崩溃后沿用无标记的 space | `composition/cells/spaces.py`、`cells/ports.py` | 无 |
+| CS1 chat space 的查找与创建 | 新的标记（kind 与排序后的 owner 列表）；按「名字加标记加成员集合」查找；读并集、写最小 id；认旧的 `mobe-home`；崩溃后沿用无标记的 space | `composition/cells/spaces.py`、`cells/ports.py` | 无 |
 | CS2 邀请与加入 | 创建方邀请对端 owner；space id 随队列信封带到对端；对端 daemon 加入，失败时重试 | `composition/conversations/placement.py`、发送入口里带 space id 的一处、`delivery/ports.py` | CS1、P2 |
 | CS3 不含 owner 的 conversation 键 | 共享 space 里的记录目录按 conversation 定键，不经过 owner 范围的 cell；或新增一种 cell 范围（待裁 3） | `conversations/record/contracts.py`、`segments.py`、`cells/codec.py` | CS1 |
 | CS4 定时补拉覆盖 chat space（2026-11-18 更正：本轮不做，代价见 `chat-space-two-node-probe-2026-11-18.md` §3.1） | 把 60 秒的定时补拉扩展到 chat space | `orgfs/composition/directory.py` | CS1 |

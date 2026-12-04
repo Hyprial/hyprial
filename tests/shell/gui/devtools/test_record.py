@@ -1,4 +1,4 @@
-# Decision record (hyprial gui --with-dev-tools, PR 4b-C, 2026-11-17):
+# Decision record (mobe gui --with-dev-tools, PR 4b-C, 2026-11-17):
 # - The startup record gains two optional booleans, dev_tools and api_docs.
 #   dev_tools is the plan's; api_docs is what the host said on its ready line
 #   (the launcher does not probe /docs). record_version stays 1: no required
@@ -18,8 +18,8 @@ from typing import Any
 import jsonschema
 import pytest
 
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.backend import source as backend_source
+from mobe.shell.impl.gui import launcher
+from mobe.shell.impl.gui.backend import source as backend_source
 from tests.shell.gui.backend import test_source_session as fixtures
 
 CORPUS = Path(__file__).resolve().parents[4] / "contract" / "cli" / "gui-startup-record.v1.json"

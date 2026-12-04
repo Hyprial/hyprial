@@ -26,13 +26,13 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import OrgFsError
-from hyprial.daemon.impl.orgfs.composition.state.sync import (
+from mobe.daemon.impl.orgfs import OrgFsError
+from mobe.daemon.impl.orgfs.composition.state.sync import (
     CATALOG_RETRY_BASE_SECONDS,
     CATALOG_RETRY_MAX_SECONDS,
 )
-from hyprial.daemon.impl.orgfs.sync import pull as pull_module
-from hyprial.daemon.impl.orgfs.sync.interface import SYNC_BLOB_FETCH_TIMEOUT_SECONDS, SYNC_MIN_PAGE_BYTES
+from mobe.daemon.impl.orgfs.sync import pull as pull_module
+from mobe.daemon.impl.orgfs.sync.interface import SYNC_BLOB_FETCH_TIMEOUT_SECONDS, SYNC_MIN_PAGE_BYTES
 
 from ..support import Peer, Peers, eventually
 

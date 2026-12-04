@@ -25,12 +25,12 @@ from nio import (
     WhoamiResponse,
 )
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.daemon.impl.adapters.contracts import (
     CustodyReceipt,
     canonical_json_v1,
     freeze_json_v1,
 )
-from hyprial.daemon.impl.adapters.matrix import (
+from mobe.daemon.impl.adapters.matrix import (
     MatrixCryptoBlocked,
     MatrixEventCodec,
     MatrixNioCryptoBackend,
@@ -316,7 +316,7 @@ def _operation(*, key: str, encrypted: bool) -> SimpleNamespace:
     state = "encrypted" if encrypted else "plaintext"
     digest = hashlib.sha256(
         (
-            "hyprial-matrix-room-encryption-v1\0"
+            "mobe-matrix-room-encryption-v1\0"
             f"matrix-main\0{3}\0{room_id}\0{state}"
         ).encode("utf-8")
     ).hexdigest()
@@ -392,7 +392,7 @@ def test_json_credential_ref_and_https_authority_are_fixed_before_login(
         }
         assert FakeAsyncClient.created[0].homeserver == "https://matrix.example"
         assert FakeAsyncClient.created[0].login_calls == [
-            ("receiver-password", "hyprial:matrix-main:3", None)
+            ("receiver-password", "mobe:matrix-main:3", None)
         ]
 
     asyncio.run(scenario())

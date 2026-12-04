@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-import hyprial.daemon as daemon
+import mobe.daemon as daemon
 from tests.daemon.adapters.lark.identity.authorization.test_service import (
     Effect, Registrar, eventually, grants, home as home,
 )

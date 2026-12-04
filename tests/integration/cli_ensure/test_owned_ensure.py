@@ -19,7 +19,7 @@ def _own(lifecycle) -> None:
 
 def test_the_command_starts_the_daemon_and_returns_its_result(lifecycle):
     _own(lifecycle)
-    lifecycle.env.pop("HYPRIAL_DAEMON_AUTOSTART", None)
+    lifecycle.env.pop("MOBE_DAEMON_AUTOSTART", None)
 
     code, agents = lifecycle.cli_json("agent", "list", "--json")
     assert code == 0 and agents["ok"] is True, agents
@@ -35,7 +35,7 @@ def test_the_command_starts_the_daemon_and_returns_its_result(lifecycle):
 
 def test_the_opt_out_keeps_the_unavailable_refusal_and_starts_nothing(lifecycle):
     _own(lifecycle)
-    assert lifecycle.env["HYPRIAL_DAEMON_AUTOSTART"] == "0"
+    assert lifecycle.env["MOBE_DAEMON_AUTOSTART"] == "0"
 
     code, refused = lifecycle.cli_json("agent", "list", "--json")
 

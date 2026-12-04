@@ -3,12 +3,12 @@
 import threading
 import time
 from types import SimpleNamespace
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
-from hyprial.identity.impl.provider_auth.coordinator._base import (
+from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
+from mobe.identity.impl.provider_auth.coordinator._base import (
     AuthNoticeIntent,
 )
-from hyprial.identity.impl.provider_auth.helper import HelperOutcome, DeviceCodeAnnouncement
+from mobe.identity.impl.provider_auth.helper import HelperOutcome, DeviceCodeAnnouncement
 
 from .support import (
     _authority,

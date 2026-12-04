@@ -26,7 +26,7 @@ def _load():
     return module
 
 
-README = "uv tool install git+https://github.com/Hyprial/hyprial.git@internal\n"
+README = "uv tool install git+https://github.com/Hyprial/mobe.git@internal\n"
 
 
 def _fake(module, tag_responses: list[int]):
@@ -51,7 +51,7 @@ def _run(monkeypatch, capsys, tag_responses):
     get, calls = _fake(module, list(tag_responses))
     monkeypatch.setattr(module, "_get", get)
     monkeypatch.setattr(module, "_sleep", lambda _s: None, raising=False)
-    monkeypatch.setattr("sys.argv", ["verify", "--repo", "Hyprial/hyprial", "--commit", "b" * 40])
+    monkeypatch.setattr("sys.argv", ["verify", "--repo", "Hyprial/mobe", "--commit", "b" * 40])
     code = module.main()
     return code, capsys.readouterr().out, calls
 

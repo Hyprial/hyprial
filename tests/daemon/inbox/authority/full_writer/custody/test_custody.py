@@ -27,20 +27,20 @@ import threading
 import time
 from pathlib import Path
 import pytest
-from hyprial.kernel.impl.actor_runtime import ActorState, AdmissionResult
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.daemon import ALARM_THROTTLE_WINDOW_MS, Alarm, AlarmResult
-from hyprial.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade, DeliveryLifecycle, InboxMessage, MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.tracking.progress import ProgressEvent
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.daemon.impl.inbox.actor import (
+from mobe.kernel.impl.actor_runtime import ActorState, AdmissionResult
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.daemon import ALARM_THROTTLE_WINDOW_MS, Alarm, AlarmResult
+from mobe.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade, DeliveryLifecycle, InboxMessage, MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.tracking.progress import ProgressEvent
+from mobe.daemon.impl.inbox.service import InboxService
+from mobe.daemon.impl.inbox.actor import (
     DispatchIoCompleted,
     DispatchIoFailed,
     DispatchIoKind,
     DispatchIoRequested,
     ReassociateIoCompletion,
 )
-from hyprial.daemon.impl.inbox.contracts.ports import AlarmCompleted, BoolMutationCompleted, EmitAlarmCommand, SubmitProgressCommand
+from mobe.daemon.impl.inbox.contracts.ports import AlarmCompleted, BoolMutationCompleted, EmitAlarmCommand, SubmitProgressCommand
 
 from ..support import (
     _BlockingFinalEvents,
@@ -284,7 +284,7 @@ def test_alarm_throttle_in_a_default_conversation_is_per_message(
     authority: tuple[DeliveryCustodyFacade, object, object, object],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hyprial.daemon.impl.conversations.ids import default_conversation_id
+    from mobe.daemon.impl.conversations.ids import default_conversation_id
 
     now_ms = ALARM_THROTTLE_WINDOW_MS + 100
     monkeypatch.setattr(InboxService, "_now_ms", staticmethod(lambda: now_ms))

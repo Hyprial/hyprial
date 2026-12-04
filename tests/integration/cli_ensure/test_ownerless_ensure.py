@@ -1,8 +1,8 @@
 """A business command on an ownerless home starts the bootstrap daemon and refuses once (Z-4).
 
 Decision: daemon-first-z4-ownerless-ensure-20261117.  Real CLI, native engine,
-isolated short-path home; ``HYPRIAL_DAEMON_AUTOSTART`` is removed from the
-child environment only (``HYPRIAL_SERVICE_AUTOINSTALL=0`` stays, so no unit is
+isolated short-path home; ``MOBE_DAEMON_AUTOSTART`` is removed from the
+child environment only (``MOBE_SERVICE_AUTOINSTALL=0`` stays, so no unit is
 ever installed).  No login is performed; the identity service is not involved.
 """
 
@@ -16,13 +16,13 @@ DAEMON_TEXT = "this daemon has no account yet; sign in first"
 
 
 def test_a_business_command_starts_the_daemon_and_ends_with_account_required(lifecycle):
-    lifecycle.env.pop("HYPRIAL_DAEMON_AUTOSTART", None)
-    assert lifecycle.env["HYPRIAL_SERVICE_AUTOINSTALL"] == "0"
+    lifecycle.env.pop("MOBE_DAEMON_AUTOSTART", None)
+    assert lifecycle.env["MOBE_SERVICE_AUTOINSTALL"] == "0"
 
     code, refused = lifecycle.cli_json("agent", "list", "--json")
     assert code == 1 and refused["ok"] is False, refused
     assert refused["code"] == "ACCOUNT_REQUIRED" and refused["error"] == DAEMON_TEXT, refused
-    assert refused["data"]["nextSteps"] == ["hyprial login"]
+    assert refused["data"]["nextSteps"] == ["mobe login"]
 
     code, status = lifecycle.cli_json("daemon", "status", "--json")
     assert code == 0 and status["daemon"]["running"] is True
@@ -41,7 +41,7 @@ def test_a_business_command_starts_the_daemon_and_ends_with_account_required(lif
 
 @pytest.mark.parametrize("arguments", [["org", "list"], ["user", "list"], ["adapter", "list"]])
 def test_other_command_groups_end_with_the_daemons_refusal(lifecycle, arguments):
-    lifecycle.env.pop("HYPRIAL_DAEMON_AUTOSTART", None)
+    lifecycle.env.pop("MOBE_DAEMON_AUTOSTART", None)
 
     code, refused = lifecycle.cli_json(*arguments, "--json")
     assert code == 1, refused
@@ -52,7 +52,7 @@ def test_other_command_groups_end_with_the_daemons_refusal(lifecycle, arguments)
 
 
 def test_the_opt_out_keeps_the_unavailable_refusal_and_starts_nothing(lifecycle):
-    assert lifecycle.env["HYPRIAL_DAEMON_AUTOSTART"] == "0"
+    assert lifecycle.env["MOBE_DAEMON_AUTOSTART"] == "0"
 
     result = lifecycle.cli("agent", "list", "--json")
 
@@ -67,7 +67,7 @@ def test_the_opt_out_keeps_the_unavailable_refusal_and_starts_nothing(lifecycle)
 
 
 def test_a_status_probe_never_starts_the_daemon(lifecycle):
-    lifecycle.env.pop("HYPRIAL_DAEMON_AUTOSTART", None)
+    lifecycle.env.pop("MOBE_DAEMON_AUTOSTART", None)
 
     code, status = lifecycle.cli_json("daemon", "status", "--json")
 
@@ -81,6 +81,6 @@ def test_a_status_probe_and_a_human_failure_with_the_opt_out_print_the_unchanged
 
     assert result.returncode == 1 and result.stdout == ""
     assert result.stderr == (
-        f"hyprial: cannot connect to the Harness daemon socket {socket}: [Errno 2] No such file or directory\n"
+        f"mobe: cannot connect to the Harness daemon socket {socket}: [Errno 2] No such file or directory\n"
     )
     assert lifecycle.recorded_pids() == set()

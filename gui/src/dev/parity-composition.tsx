@@ -2,11 +2,11 @@
  * Decision record (WP1 parity/dev composition module, 2026-11-09; deep modules
  * 2026-11-10):
 - This module holds the mock composition: the scenario URL contract
-  (`hyprialScenario` + `hyprialFirstRun`), the scenario id codec, the fixture
+  (`mobeScenario` + `mobeFirstRun`), the scenario id codec, the fixture
   kit and both mock entry renderers. It lives under `src/dev` because it
   statically consumes the development scenario/mock modules; it is only
-  reachable through dynamic imports inside the `__HYPRIAL_DEV_PREVIEW__` and
-  `__HYPRIAL_PARITY__` branches of the entry, so the formal `dist` DCEs the
+  reachable through dynamic imports inside the `__MOBE_DEV_PREVIEW__` and
+  `__MOBE_PARITY__` branches of the entry, so the formal `dist` DCEs the
   module (and every scenario string with it) while `dist-parity` keeps it.
 - The `dist-parity` build registers the chat mock port exactly like the
   development entry: the wizard conversation step needs the contract runtime,
@@ -82,8 +82,8 @@ import type { MachineSectionModel, TopologyModel } from '../features/network';
 import type { OrgViewModel } from '../pages/org/org-view-model';
 import type { StartSummary } from '../pages/start/start-summary';
 
-const SCENARIO_PARAM = 'hyprialScenario';
-const FIRST_RUN_PARAM = 'hyprialFirstRun';
+const SCENARIO_PARAM = 'mobeScenario';
+const FIRST_RUN_PARAM = 'mobeFirstRun';
 const DEFAULT_SCENARIO_ID = 'default';
 
 const FIRST_RUN_MODES: readonly FirstRunMode[] = [

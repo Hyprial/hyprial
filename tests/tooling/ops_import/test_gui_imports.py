@@ -25,7 +25,7 @@ Decisions:
   smoke test starts a real process, and it is inherited by every subdirectory.
   Nothing here changes that fixture.
 - The package is loaded from ``scripts/ops`` by path, as the smoke tests do,
-  so no child interpreter needs an installed ``hyprial``.  The children of
+  so no child interpreter needs an installed ``mobe``.  The children of
   the first two cases need no test extras either; the child of the third
   imports a test module, which imports ``pytest``, so that case needs the
   ``test`` extra.

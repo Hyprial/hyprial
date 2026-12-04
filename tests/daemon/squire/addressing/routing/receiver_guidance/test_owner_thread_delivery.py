@@ -14,15 +14,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
-from hyprial.daemon.impl.delivery.user.ports import (
+from mobe.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
+from mobe.daemon.impl.delivery.user.ports import (
     UserDeliveryRequest,
     UserDeliveryResult,
     UserDeliveryTarget,
     is_user_target,
 )
-from hyprial.daemon.impl.delivery.user.receiver import NO_USER_AGENT_TARGET_MESSAGE, ReceiverUserDelivery
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.delivery.user.receiver import NO_USER_AGENT_TARGET_MESSAGE, ReceiverUserDelivery
+from mobe.kernel import ipc_errors
 
 from ..support import _request
 
@@ -88,7 +88,7 @@ def test_the_receiver_no_longer_mints_squire_specific_codes() -> None:
     import ast
     import inspect
 
-    from hyprial.daemon.impl.delivery.user import receiver as addressing
+    from mobe.daemon.impl.delivery.user import receiver as addressing
 
     tree = ast.parse(inspect.getsource(addressing))
     minted = {
@@ -109,8 +109,8 @@ def test_mixed_versions_exchange_the_unchanged_v1_result_frame() -> None:
 
     import json
 
-    from hyprial.daemon.impl.adapters.user_delivery.frames import encode_user_result
-    from hyprial.daemon.impl.delivery.user.ports import UserDeliveryResult
+    from mobe.daemon.impl.adapters.user_delivery.frames import encode_user_result
+    from mobe.daemon.impl.delivery.user.ports import UserDeliveryResult
 
     frame = json.loads(encode_user_result(UserDeliveryResult(
         "m-2", False, code=ipc_errors.TARGET_UNRESOLVED, definitely_not_sent=True,
@@ -119,7 +119,7 @@ def test_mixed_versions_exchange_the_unchanged_v1_result_frame() -> None:
         "schema", "message_id", "accepted", "native_message_id", "duplicate",
         "code", "message", "definitely_not_sent",
     }
-    assert frame["schema"] == "hyprial-user-delivery-result/v1"
+    assert frame["schema"] == "mobe-user-delivery-result/v1"
     assert frame["code"] == "TARGET_UNRESOLVED"
 
 

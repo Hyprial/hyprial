@@ -8,11 +8,11 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.runtime import DaemonEventBridge, _coalesce_progress_events
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.tracking.progress import decode_progress_event, ProgressEvent
+from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.runtime import DaemonEventBridge, _coalesce_progress_events
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.tracking.progress import decode_progress_event, ProgressEvent
 
 OWNER = "op"
 NODE = "node-1"

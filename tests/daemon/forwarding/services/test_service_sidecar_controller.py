@@ -8,9 +8,9 @@ from collections.abc import Iterator
 
 import pytest
 
-from hyprial.daemon.impl.forwarding import controller as controller_module
+from mobe.daemon.impl.forwarding import controller as controller_module
 
-from hyprial.daemon.impl.forwarding import (
+from mobe.daemon.impl.forwarding import (
     ForwardingSidecarController,
     ForwardingSidecarError,
     ServiceControlError,

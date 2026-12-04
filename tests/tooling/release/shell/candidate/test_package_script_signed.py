@@ -23,7 +23,7 @@ from tests.tooling.release.shell.candidate.test_package_script_run import _summa
 
 SHA1 = "0123456789ABCDEF0123456789ABCDEF01234567"
 SIGNED_STAGES = ["source", "host", "node", "toolchain", "sign_preflight", "tauri_cli", "wheel", "stage", "verify_staged", "build_app", "verify_bundle", "sign", "verify_signed", "smoke_sigterm", "smoke_kill9", "collect"]
-SIGNED_DMG = "HyprialOS_0.0.0_aarch64-signed.dmg"
+SIGNED_DMG = "mobe_0.0.0_aarch64-signed.dmg"
 
 
 def _setup(tmp_path: Path):
@@ -69,16 +69,16 @@ def test_a_signed_run_signs_after_the_ad_hoc_check_and_smokes_the_signed_app(tmp
     rows = _summary(result.stdout)
     assert list(rows) == SIGNED_STAGES and set(rows.values()) == {"PASSED"}
     final = repo / "dist" / "shell-macos-work" / "final"
-    copied_app = str(final / "app" / "HyprialOS.app")
+    copied_app = str(final / "app" / "mobe.app")
     smokes = [line for line in log if "smoke_bundle.py" in line]
     assert len(smokes) == 2 and all(f"--app {copied_app} " in line for line in smokes)
     verify = next(line for line in log if "sign_bundle.py" in line and "--verify-only" in line)
     assert verify.endswith(f"--extract-to {final} --mark-unfinished") and str(repo / "dist" / "shell-macos-work" / "signed") in verify
     adhoc = [line for line in log if "verify_runtime.py" in line and ".app/Contents" in line]
-    assert adhoc and "/bundle/macos/HyprialOS.app/" in adhoc[0]
+    assert adhoc and "/bundle/macos/mobe.app/" in adhoc[0]
     sign = next(line for line in log if "sign_bundle.py" in line and "--check-only" not in line and "--verify-only" not in line)
     assert f"--identity={SHA1}" in sign and "--notary-profile test-profile" in sign and "--notary-timeout-minutes" not in sign
-    assert "/bundle/macos/HyprialOS.app " in sign
+    assert "/bundle/macos/mobe.app " in sign
     assert sign.endswith(" --mark-unfinished")
 
 
@@ -91,7 +91,7 @@ def test_a_signed_run_collects_only_the_signed_dmg_and_states_signing(tmp_path: 
         "BUILD-INFO.txt", SIGNED_DMG, "SHA256SUMS", "runtime-manifest.json", "sign-bundle.json", "sign-preflight.json",
         "smoke-kill9.json", "smoke-sigterm.json", "verify-bundle.json", "verify-signed.json", "verify-staged.json",
     ])
-    assert (repo / "clients/native/src-tauri/target/release/bundle/dmg/HyprialOS_0.0.0_aarch64.dmg").exists()
+    assert (repo / "clients/native/src-tauri/target/release/bundle/dmg/mobe_0.0.0_aarch64.dmg").exists()
     assert (out / "runtime-manifest.json").read_text(encoding="utf-8") == '{"files": {"signed": true}}\n'
     sums = (out / "SHA256SUMS").read_text(encoding="utf-8").split()
     assert sums[1::2] == [SIGNED_DMG, "runtime-manifest.json"]
@@ -147,12 +147,12 @@ def test_a_failed_preflight_stops_before_the_long_build(tmp_path: Path) -> None:
 def test_the_discover_form_and_the_test_tool_path_variable(tmp_path: Path) -> None:
     repo, head, path = _setup(tmp_path)
     args = ["--developer-id", "--discover-identity", "--notary-profile", "p", "--source-sha", head]
-    result = run_script(repo, args, path, {"HYPRIAL_SIGN_BUNDLE_TOOL_PATH": str(tmp_path / "fakes")})
+    result = run_script(repo, args, path, {"MOBE_SIGN_BUNDLE_TOOL_PATH": str(tmp_path / "fakes")})
     assert result.returncode == 0, result.stdout + result.stderr
     calls = [line for line in fake_log(repo) if "sign_bundle.py" in line]
     assert len(calls) == 3 and all("--discover-identity" in line and "--identity=" not in line for line in calls)
     seen = (repo.parent / "fake.log.env").read_text(encoding="utf-8").splitlines()
-    assert all("HYPRIAL_SIGN_BUNDLE" not in line for line in seen if line.startswith("uv "))
+    assert all("MOBE_SIGN_BUNDLE" not in line for line in seen if line.startswith("uv "))
 
 
 @pytest.mark.parametrize("args", [
@@ -201,7 +201,7 @@ def test_without_the_switch_signing_lookalike_variables_change_nothing(tmp_path:
     assert not [line for line in fake_log(repo) if "sign_bundle.py" in line or "wheel_source_remote.py" in line]
     rows = _summary(result.stdout)
     assert len(rows) == 13 and "sign" not in rows and "sign_preflight" not in rows
-    assert "HyprialOS_0.0.0_aarch64.dmg" in _names(_out(repo))
+    assert "mobe_0.0.0_aarch64.dmg" in _names(_out(repo))
     assert "Developer ID signing requested" not in result.stdout
     info = (_out(repo) / "BUILD-INFO.txt").read_text(encoding="utf-8")
     assert "signing: ad hoc (" in info and "distributable: no (" in info

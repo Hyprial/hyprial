@@ -5,7 +5,7 @@
 // from intg/<name>*) and the cli-command-surface carve-out that served it are
 // removed; comparison/verification safety and component suite selection stay.
 // Allen 2026-11-10: the Python suite binds to the product tree only
-// (src/hyprial/): tests, scripts and Python config (pyproject.toml, uv.lock)
+// (src/mobe/): tests, scripts and Python config (pyproject.toml, uv.lock)
 // no longer select it. Shared CI/unknown inputs keep full and the wide gates
 // but no longer force Python, and the retired package gate stays selected
 // only when a branch restores the src/gui tree; schedule/dispatch, main and
@@ -60,16 +60,16 @@ const pythonRunnerInputs = new Set([
 const pythonDocumentInputs = new Set([
   'GLOSSARY.md', 'docs/domains/squire/SKILL-template.md', 'docs/guides/cutover-runbook.md',
 ]);
-const pythonInput = path => path.startsWith('src/hyprial/') || pythonRunnerInputs.has(path)
+const pythonInput = path => path.startsWith('src/mobe/') || pythonRunnerInputs.has(path)
   || pythonDocumentInputs.has(path) || (path.startsWith('tests/') && path.endsWith('.py'));
 const nativeExactInputs = new Set([
   'pyproject.toml', 'uv.lock',
   'docs/design/actor-engine-native-abi-spec-2026-11-01.md',
   'docs/design/actor-engine-native-abi-spec-clarifications-2026-11-03.md',
   'docs/design/actor-rustify-build-distribution-adr-2026-10-24.md',
-  'src/hyprial/kernel/interface.py', 'src/hyprial/kernel/__init__.py',
-  'src/hyprial/shell/impl/packaging/native_engine.py', 'src/hyprial/gui_build_hook.py',
-  'src/hyprial/shell/impl/packaging/native_editable.py',
+  'src/mobe/kernel/interface.py', 'src/mobe/kernel/__init__.py',
+  'src/mobe/shell/impl/packaging/native_engine.py', 'src/mobe/gui_build_hook.py',
+  'src/mobe/shell/impl/packaging/native_editable.py',
   'scripts/build/build_native_engine.sh', 'scripts/build/manylinux_native_evidence.sh',
   'scripts/build/build-wheel.sh', 'scripts/ci/ci-ensure-rust.sh', 'scripts/ci/ci-ensure-uv.sh',
   'scripts/ci/ci-ensure-cpython-mirror.sh', 'scripts/ci/ci-uv-cache.sh',
@@ -77,7 +77,7 @@ const nativeExactInputs = new Set([
   '.github/workflows/kp027-native-candidate.yml', '.github/workflows/wheel-release.yml',
 ]);
 export const nativeInput = path => path.startsWith('crates/') || path.startsWith('conformance/')
-  || path.startsWith('src/hyprial/_core/') || path.startsWith('src/hyprial/kernel/impl/actor_runtime/')
+  || path.startsWith('src/mobe/_core/') || path.startsWith('src/mobe/kernel/impl/actor_runtime/')
   || nativeExactInputs.has(path);
 // The approved PAC replacement spans daemon/CLI and the workflow workbench.
 const pacBranch = ref => ref === 'intg/pac-v2-full-impl';
@@ -94,10 +94,10 @@ export function infrastructure(path) {
 }
 export function component(path) {
   if (prose(path) || infrastructure(path)) return null;
-  if (path.startsWith('gui/') || path.startsWith('src/gui/') || path.startsWith('src/hyprial/gui/') || /^src\/hyprial\/gui[^/]*\.py$/.test(path)
-      || path.startsWith('src/hyprial/shell/impl/gui/')
-      || path.startsWith('src/hyprial/daemon/impl/application/onboarding/')
-      || path.startsWith('src/hyprial/daemon/impl/request_catalog/onboarding/')
+  if (path.startsWith('gui/') || path.startsWith('src/gui/') || path.startsWith('src/mobe/gui/') || /^src\/mobe\/gui[^/]*\.py$/.test(path)
+      || path.startsWith('src/mobe/shell/impl/gui/')
+      || path.startsWith('src/mobe/daemon/impl/application/onboarding/')
+      || path.startsWith('src/mobe/daemon/impl/request_catalog/onboarding/')
       || path.startsWith('tests/gui/') || path.startsWith('tests/shell/gui/') || path.startsWith('tests/integration/gui/')
       || path.startsWith('tests/support/gui_home/')
       || /^tests\/test_gui_/.test(path)) return 'gui';
@@ -272,7 +272,7 @@ function routePlan(event, eventName, root, { fetch = true } = {}) {
   const code = paths.filter(path => !prose(path));
   const shared = code.some(path => infrastructure(path)
     || (!component(path) && !pythonDocumentInputs.has(path)
-      && !path.startsWith('src/hyprial/') && !path.startsWith('tests/')));
+      && !path.startsWith('src/mobe/') && !path.startsWith('tests/')));
   const native = shared || paths.some(nativeInput)
     || (eventName === 'pull_request' && base.startsWith('release/'));
   if (eventName === 'pull_request' && batchBranch(base)) {

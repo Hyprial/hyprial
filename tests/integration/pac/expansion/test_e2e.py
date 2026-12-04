@@ -4,18 +4,18 @@ import json
 import time
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.application.workflows import _WorkflowSurfaceMixin
-from hyprial.daemon.impl.dispatch.remote.expansion import preview_origin_expansion
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.daemon.impl.pac.graphs.authority.expansion import prepare_expansion
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.contracts.expansion import (
+from mobe.daemon.impl.application.workflows import _WorkflowSurfaceMixin
+from mobe.daemon.impl.dispatch.remote.expansion import preview_origin_expansion
+from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
+from mobe.daemon.impl.pac.graphs.authority.expansion import prepare_expansion
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.contracts.expansion import (
     load_expansion_policy,
     validate_parent,
 )
-from hyprial.daemon.impl.pac.workflows.graphs import read_specification
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.pac.workflows.graphs import read_specification
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
 
 from .support import PLANNER, child_document, parent_graph
 from .support import policy_home, repository
@@ -216,7 +216,7 @@ def test_earlier_planner_deadline_does_not_shorten_binding_cap(tmp_path):
 class _PreviewApplication(_WorkflowSurfaceMixin):
     def __init__(self, database, home, context):
         self.state_dir = database.parent
-        self.hyprial_home = home
+        self.mobe_home = home
         self.node_id = "machine"
         self.owner = "test"
         self._remote_workflow = None

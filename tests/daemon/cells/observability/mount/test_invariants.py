@@ -3,9 +3,9 @@
 import ast
 from pathlib import Path
 
-from hyprial.daemon.impl.composition.cell_observation import CellObservationView
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport, InboxMessage, DeliveryLifecycle
-from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
+from mobe.daemon.impl.composition.cell_observation import CellObservationView
+from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport, InboxMessage, DeliveryLifecycle
+from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
 from tests.daemon.cells.observability.mount.test_mount import composed as composed, registered, settle
 
 
@@ -31,7 +31,7 @@ def test_mount_reads_preserve_pending_message_sender_grants_and_home(composed, t
         pending = inbox.pending_all()
         assert pending[0].message_id == "cell-pending"
         assert pending[0].sender == "agent:sender:node:source"
-        before_files = {p.relative_to(app.hyprial_home) for p in app.hyprial_home.rglob("*")}
+        before_files = {p.relative_to(app.mobe_home) for p in app.mobe_home.rglob("*")}
         first = domains.cells.snapshot(spec.actor)
         for _ in range(5):
             assert domains.cells.snapshot(spec.actor) == first
@@ -52,14 +52,14 @@ def test_mount_reads_preserve_pending_message_sender_grants_and_home(composed, t
         assert domains.agent.read_agent("worker") == agent
         assert domains.agent.read_binding(spec.actor) == binding
         assert app._routes.owners(spec.actor) == routes
-        assert {p.relative_to(app.hyprial_home) for p in app.hyprial_home.rglob("*")} == before_files
+        assert {p.relative_to(app.mobe_home) for p in app.mobe_home.rglob("*")} == before_files
         assert launcher.starts == 1 and launcher.processes[0].running
     finally:
         inbox.close()
 
 
 def test_cell_modules_contain_no_execution_or_business_commands():
-    root = Path(__file__).resolve().parents[5] / "src/hyprial/daemon/impl"
+    root = Path(__file__).resolve().parents[5] / "src/mobe/daemon/impl"
     forbidden = {"ActorSpec", "Thread", "Queue", "Timer", "tell", "send", "receive",
                  "reply", "ack", "spawn", "stop", "kill", "approve", "submit"}
     for package in (root / "cells/observability", root / "composition/cell_observation"):

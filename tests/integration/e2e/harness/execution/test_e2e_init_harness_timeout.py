@@ -1,6 +1,6 @@
-"""The harness never kills ``hyprial init`` before the product's own wait ends.
+"""The harness never kills ``mobe init`` before the product's own wait ends.
 
-2026-09-27, task 36275: the E2E gates set HYPRIAL_INIT_READY_TIMEOUT=45 (#907)
+2026-09-27, task 36275: the E2E gates set MOBE_INIT_READY_TIMEOUT=45 (#907)
 while ``IsolatedDaemon.command`` still killed every command at a flat 30 s, so
 E2E-002/E2E-003 ended in subprocess.TimeoutExpired with no product verdict.
 """
@@ -33,7 +33,7 @@ runner = _load_runner()
 
 @pytest.mark.parametrize("ready", ["", "15", "45", "120", "garbage", "0"])
 def test_init_harness_timeout_is_strictly_above_the_product_wait(ready: str) -> None:
-    environment = {"HYPRIAL_INIT_READY_TIMEOUT": ready} if ready else {}
+    environment = {"MOBE_INIT_READY_TIMEOUT": ready} if ready else {}
     product = runner.product_init_ready_seconds(environment)
     harness = runner.init_harness_timeout(environment)
     assert harness > product
@@ -55,7 +55,7 @@ def test_init_command_waits_longer_than_the_gate_readiness_setting(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     daemon = runner.IsolatedDaemon(Path("/bin/echo"), Path("/tmp"), "test-node")
-    daemon.env["HYPRIAL_INIT_READY_TIMEOUT"] = "45"
+    daemon.env["MOBE_INIT_READY_TIMEOUT"] = "45"
     seen = _captured_timeouts(monkeypatch, daemon)
 
     daemon.command("init", "--json")
@@ -69,8 +69,8 @@ def test_init_command_waits_longer_than_the_gate_readiness_setting(
 
 
 def test_stop_harness_timeout_outlasts_the_teardown_budget_and_the_stall_dump() -> None:
-    from hyprial.kernel import TEARDOWN_BUDGETED_SECONDS
-    from hyprial.daemon.impl.processes.shutdown_stall import STALL_SECONDS
+    from mobe.kernel import TEARDOWN_BUDGETED_SECONDS
+    from mobe.daemon.impl.processes.shutdown_stall import STALL_SECONDS
 
     harness = runner.stop_harness_timeout()
     assert harness > TEARDOWN_BUDGETED_SECONDS
@@ -80,7 +80,7 @@ def test_stop_harness_timeout_outlasts_the_teardown_budget_and_the_stall_dump() 
 def test_daemon_stop_waits_longer_than_the_teardown_budget(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hyprial.kernel import TEARDOWN_BUDGETED_SECONDS
+    from mobe.kernel import TEARDOWN_BUDGETED_SECONDS
 
     daemon = runner.IsolatedDaemon(Path("/bin/echo"), Path("/tmp"), "test-node")
     seen = _captured_timeouts(monkeypatch, daemon)

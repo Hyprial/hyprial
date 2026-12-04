@@ -19,14 +19,14 @@ routine 的 `route:self` / `route:worker:<name>` 标签（它们是 routine 路�
 agent 不再点名 `route:<adapter>:<route>`。改为：
 
 ```sh
-hyprial message send --from <自身 URI> --to user:<owner> --summary "<≤512 字节>" "<正文>"
+mobe message send --from <自身 URI> --to user:<owner> --summary "<≤512 字节>" "<正文>"
 ```
 
 由**发送方 agent 所在 cell** 的 `on: "user"` 连接决定推到哪个 chat：连接上的 `route` 是 adapter
 自己的路由名，不写则用该 adapter 的默认路由；cell 里没有任何成员持有 `on: "user"` 连接时按 cell 的默认推送规则处理；连接由同一 cell 的其它成员
 持有时，本成员的发送没有推送目标（`TARGET_UNRESOLVED`），不会退回默认规则
 （见 [按 agent 绑定推送](migration-im-push-by-agent-binding.md)）。想换 chat，改 cell 文档
-（`hyprial agent cell show|apply`），不要在发送命令里写地址。
+（`mobe agent cell show|apply`），不要在发送命令里写地址。
 
 **文件和图片**（`--file` / `--image`）也发给 `user:<owner>`，见第 4 节。
 
@@ -40,22 +40,22 @@ hyprial message send --from <自身 URI> --to user:<owner> --summary "<≤512 �
 
 ## 3. `route:` 发送入口已删除（I4b）
 
-- `hyprial message send --to route:<adapter>:<route>`、MCP `harness_send`、Pi `harness_send`
+- `mobe message send --to route:<adapter>:<route>`、MCP `harness_send`、Pi `harness_send`
   发给 `route:` 地址，一律在入队和推送之前以 `UNSUPPORTED_TARGET` 拒绝（`data.target` 是该地址）。
   改发 `user:<owner>`（第 1 节）。
-- `targets` 请求、`hyprial message targets`、MCP / Pi `harness_targets` 不再列出
+- `targets` 请求、`mobe message targets`、MCP / Pi `harness_targets` 不再列出
   `targetKind: channel_route` 的行，`kind: channel_route` 以 `INVALID_ARGUMENT` 拒绝。
-  查看配置的路由用 `hyprial adapter route list <adapter>`。
+  查看配置的路由用 `mobe adapter route list <adapter>`。
 - `message.send` 的结果不再有 `routeDelivery`、`chatId`、`fanoutOf` 字段。
-- `hyprial message probe-delivery-paths` 只探 agent 与 user 两族，`--route` 选项已删除；
-  `hyprial doctor` 的 `delivery-paths` 检查只看这两族，旧探针文件里的 `route` 项被忽略。
+- `mobe message probe-delivery-paths` 只探 agent 与 user 两族，`--route` 选项已删除；
+  `mobe doctor` 的 `delivery-paths` 检查只看这两族，旧探针文件里的 `route` 项被忽略。
 - 出站队列里收件人是 `route:` 的旧行视为不可投递（`route:` 发送从不入队，正常不会有这种行）。
 - `channel` 能力授权：`message.send` 不再有它的入口，这类授权不再影响任何发送；能力本身随后退役，见[channel 能力退役](migration-channel-capability-retired.md)。
 
 ## 4. 附件改走 cell 推送（I4b）
 
 ```sh
-hyprial message send --from <自身 URI> --to user:<owner> --summary "<≤512 字节>" --file <路径> "<说明>"
+mobe message send --from <自身 URI> --to user:<owner> --summary "<≤512 字节>" --file <路径> "<说明>"
 ```
 
 - 附件随文字副本推到同一批 chat（第 1 节的规则），每个 chat 先发文字、再按顺序发附件；结果里
@@ -67,7 +67,7 @@ hyprial message send --from <自身 URI> --to user:<owner> --summary "<≤512 �
   `send.user_push`。文字已发出而某个附件失败时，结果是 `pushed: true` 带该附件的 `pushCode`，
   `resourceDeliveries[]` 只列失败之前已发出的附件，同一 chat 余下的附件不再尝试（日志 reason
   `resource-partial`）。以同一个 `idempotencyKey` 重试 `message.send` 时每条推送沿用原来的 key，由飞书按 key 去重；
-  CLI 的 `hyprial message send` 每次换新 key，重发会让文字再到一次。push-only 路径同样
+  CLI 的 `mobe message send` 每次换新 key，重发会让文字再到一次。push-only 路径同样
   答 accepted 并带 `pushCode`，不再报“没有推送任何副本”。
 
 ## 5. 线路错误码（I4b）
@@ -87,16 +87,16 @@ hyprial message send --from <自身 URI> --to user:<owner> --summary "<≤512 �
 
 ## 6. Lark 用户授权通知：`notifyRoute` 是路由名（I4b）
 
-- `hyprial adapter user-auth check --notify-route <路由名>`、环境变量
-  `HYPRIAL_LARK_REAUTH_NOTIFY_ROUTE` 与状态文件里记住的 `notifyRoute` 现在都是 adapter 自己的路由名
-  （`hyprial adapter route list <adapter>` 里的 name），例如 `dm`。
+- `mobe adapter user-auth check --notify-route <路由名>`、环境变量
+  `MOBE_LARK_REAUTH_NOTIFY_ROUTE` 与状态文件里记住的 `notifyRoute` 现在都是 adapter 自己的路由名
+  （`mobe adapter route list <adapter>` 里的 name），例如 `dm`。
 - 由 `--notify-route` 或环境变量给出的旧值 `route:<adapter>:<route>` 在调用 lark-cli 之前以
   `INVALID_ARGUMENT` 拒绝，提示指向本文。
 - 状态文件里记住的旧值不阻断检查：检测、lark-cli 的惰性刷新与授权链接照常进行，只是不发通知，
   结果（含自动更新定时器的检查记录，字段 `notifyError`）带 `error: notify-route-retired`，CLI 另有一条警告。
   记住的旧值不会被自动改写。改法：用新值重跑一次 `check`（`--notify-route dm`），凭据健康时也会
   覆盖记住的旧值；或设置环境变量。
-- `hyprial adapter user-auth complete` 遇到记住的旧值时照常完成授权，但不发恢复通知，结果带
+- `mobe adapter user-auth complete` 遇到记住的旧值时照常完成授权，但不发恢复通知，结果带
   `error: notify-route-retired`。
 - 通知经新的 daemon 请求 `adapter.routes.send`（`{route, message, sender}`，仅本机 operator；`sender` 用于 `转述自` 前缀，按 `message.send` 的 `onBehalfOf` 同样解析，且必须是本机已注册的 agent，未注册的名字或完整 `agent:` URI 都答 `SENDER_UNRESOLVED`；每次发出与平台拒绝都以 `adapter.routes.send` 记入 daemon 日志，带 adapter、路由、发送方与 `larkCode`）发出：
   daemon 找出唯一配置了该路由名的 adapter，带 `转述自 <发送方>：` 前缀发出。没有 adapter 有这个

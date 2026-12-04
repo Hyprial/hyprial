@@ -10,7 +10,7 @@
 # - HOME, TMPDIR and XDG dirs point at a private directory for the whole run so
 #   no case can read or write user or production state (AGENTS.md).
 # - A faulthandler watchdog turns a hung case into a loud process failure; its
-#   limit grows with WAIT (HYPRIAL_CONFORMANCE_WAIT_SCALE), never below 120 s.
+#   limit grows with WAIT (MOBE_CONFORMANCE_WAIT_SCALE), never below 120 s.
 # - Session verdict (support.verdict, HQ review): PASS / FAIL / BLOCKED is the
 #   last terminal-summary section ("CONFORMANCE VERDICT: ..."), the exit
 #   status is 0 only for PASS, 7 for BLOCKED, pytest's non-zero status for
@@ -41,7 +41,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption("--actor-backend", action="store", default="reference-abi",
                      choices=backends.BACKENDS, help="engine backend under test")
     parser.addoption("--free-threaded-python", action="store", default=os.environ.get(
-        "HYPRIAL_CONFORMANCE_FT_PYTHON", ""), help="free-threaded interpreter for FREE-03")
+        "MOBE_CONFORMANCE_FT_PYTHON", ""), help="free-threaded interpreter for FREE-03")
     parser.addoption("--verdict-json", action="store", default="",
                      help="write the session verdict (PASS/FAIL/BLOCKED and counts) as JSON to this path")
 

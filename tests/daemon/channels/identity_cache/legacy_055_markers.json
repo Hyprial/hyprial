@@ -2,7 +2,7 @@
   "release": "0.5.5",
   "syntheticProbes": true,
   "head": "90d5c535b719567661ab74125ff7648fba1d0440",
-  "source": "/private/tmp/hyprial-daemon-algorithms-intg-base/src/hyprial/daemon/impl/mcp/channel/ownership.py",
+  "source": "/private/tmp/mobe-daemon-algorithms-intg-base/src/mobe/daemon/impl/mcp/channel/ownership.py",
   "sourceSha256": "20c9a6f698b514134e6dd63bf29049413effe1b05b1cbeff107638196b4a5f41",
   "markers": [
     {

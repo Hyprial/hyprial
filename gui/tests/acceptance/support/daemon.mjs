@@ -1,7 +1,7 @@
 /**
  * Decision record (S3/S4 browser acceptance, 2026-11-21..2026-11-22)
- * - Starts an isolated `hyprial daemon run` (or `tests.support.tailnet_daemon`
- *   when `membershipDouble` is requested) under `HYPRIAL_NETWORK_ISOLATED=1`.
+ * - Starts an isolated `mobe daemon run` (or `tests.support.tailnet_daemon`
+ *   when `membershipDouble` is requested) under `MOBE_NETWORK_ISOLATED=1`.
  * - Waits until `ping` reports `serving`/`reconciled` with `restorePending !== true`
  *   and an `epoch` matching `daemon.catalog`, then calls
  *   `onboarding.firstRun.skip` over IPC when `skipFirstRun` is enabled and
@@ -19,7 +19,7 @@ import { rename } from 'node:fs/promises';
 import { connect as connectNet } from 'node:net';
 import { join } from 'node:path';
 import {
-  HYPRIAL,
+  MOBE,
   PYTHON,
   cleanEnvironment,
   prepareDaemonHome,
@@ -122,7 +122,7 @@ export async function startRealDaemon(root, {
   const env = cleanEnvironment(root);
   const argv = membershipDouble
     ? [PYTHON, '-m', 'tests.support.tailnet_daemon', 'daemon', 'run']
-    : [HYPRIAL, 'daemon', 'run'];
+    : [MOBE, 'daemon', 'run'];
   const child = launch(argv[0], argv.slice(1), {
     env,
     stdio: ['ignore', 'pipe', 'pipe'],

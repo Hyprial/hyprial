@@ -13,7 +13,7 @@ constructs every client with the same `material.ClientPrivate`. Each client owns
 a separate backend. DERP selects one active connection for a node key, so two
 backends registered under that key can receive each other's frames. The isolated
 DERP regression in
-`sidecar/hyprial-tailcat/internal/derpidentity/shared_client_key_test.go`
+`sidecar/mobe-tailcat/internal/derpidentity/shared_client_key_test.go`
 reproduces lost or misrouted sustained traffic and duplicate-client
 registration.
 
@@ -35,7 +35,7 @@ Version 1 is:
 ```text
 IKM  = raw32(master ClientPrivate)
 salt = empty
-info = "hyprial-tailcat/client-per-server/v1\x00" || raw32(serverPublic)
+info = "mobe-tailcat/client-per-server/v1\x00" || raw32(serverPublic)
 OKM  = HKDF-SHA256(IKM, salt, info, 32)
 key  = X25519-clamp(OKM)
 ```
@@ -196,7 +196,7 @@ transport and migrates its leases before the replacement can dial; it never
 retains two live generations with the same derived identity.
 
 Current behavior is **not normally two tunnels per device pair**. Code in
-`src/hyprial/daemon/impl/org/network/dialing/__init__.py` orders devices by
+`src/mobe/daemon/impl/org/network/dialing/__init__.py` orders devices by
 membership `added_at` and device id: the later device dials the earlier one.
 The executable fixture
 `tests/daemon/org/test_org_dial_direction.py::test_every_pair_has_exactly_one_dialer_and_everyone_dials_the_owner`

@@ -39,10 +39,10 @@ function reverseKeys(value) {
 function addMethod(contract, name) {
   contract.paths[`/daemon/request/${name}`] = {
     post: {
-      'x-hyprial-method': name,
-      'x-hyprial-state': 'callable',
-      'x-hyprial-retry': 'never',
-      'x-hyprial-mutates': false,
+      'x-mobe-method': name,
+      'x-mobe-state': 'callable',
+      'x-mobe-retry': 'never',
+      'x-mobe-mutates': false,
       requestBody: {
         required: true,
         content: { 'application/json': { schema: { type: 'object', properties: {} } } },
@@ -125,10 +125,10 @@ describe('HTTP OpenAPI client generator', () => {
     const grown = structuredClone(fixture);
     grown.paths['/daemon/request/internal.diagnostics'] = {
       post: {
-        'x-hyprial-method': 'internal.diagnostics',
-        'x-hyprial-state': 'callable',
-        'x-hyprial-retry': 'safe',
-        'x-hyprial-mutates': false,
+        'x-mobe-method': 'internal.diagnostics',
+        'x-mobe-state': 'callable',
+        'x-mobe-retry': 'safe',
+        'x-mobe-mutates': false,
         requestBody: {
           required: true,
           content: { 'application/json': { schema: { type: 'object', properties: {} } } },
@@ -208,7 +208,7 @@ describe('HTTP OpenAPI client generator', () => {
     const drifted = structuredClone(fixture);
     drifted.paths['/agents/list'] = {
       post: {
-        'x-hyprial-method': 'agent.list',
+        'x-mobe-method': 'agent.list',
         responses: { 200: { description: 'ok', content: { 'application/json': { schema: { type: 'object' } } } } },
       },
     };
@@ -217,9 +217,9 @@ describe('HTTP OpenAPI client generator', () => {
     expect(() => collectMethods(drifted)).toThrowError(/NON_CANONICAL_PATH/);
   });
 
-  it('rejects a path whose method does not match x-hyprial-method', () => {
+  it('rejects a path whose method does not match x-mobe-method', () => {
     const drifted = structuredClone(fixture);
-    drifted.paths['/daemon/request/agent.list'].post['x-hyprial-method'] = 'agent.secret.list';
+    drifted.paths['/daemon/request/agent.list'].post['x-mobe-method'] = 'agent.secret.list';
 
     expect(() => collectMethods(drifted)).toThrowError(/METHOD_PATH_MISMATCH/);
   });
@@ -228,9 +228,9 @@ describe('HTTP OpenAPI client generator', () => {
     const drifted = structuredClone(fixture);
     drifted.paths['/daemon/request/agent'] = {
       post: {
-        'x-hyprial-method': 'agent',
-        'x-hyprial-retry': 'never',
-        'x-hyprial-mutates': false,
+        'x-mobe-method': 'agent',
+        'x-mobe-retry': 'never',
+        'x-mobe-mutates': false,
         requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', properties: {} } } } },
         responses: {
           200: {
@@ -270,11 +270,11 @@ describe('HTTP OpenAPI client generator', () => {
     expect(index).toContain("transport.invoke<AgentProviderLogoutResult>('agent.provider.logout'");
   });
 
-  it('reads identity from x-hyprial-http-binding when the flat extension is absent', () => {
+  it('reads identity from x-mobe-http-binding when the flat extension is absent', () => {
     const contract = structuredClone(fixture);
     const post = contract.paths['/daemon/request/agent.provider.logout'].post;
-    delete post['x-hyprial-identity'];
-    post['x-hyprial-http-binding'] = { identity: { mode: 'local-owner-user-selector', param: 'actor' } };
+    delete post['x-mobe-identity'];
+    post['x-mobe-http-binding'] = { identity: { mode: 'local-owner-user-selector', param: 'actor' } };
 
     const method = collectMethods(contract).find((entry) => entry.name === 'agent.provider.logout');
 
@@ -297,7 +297,7 @@ describe('HTTP OpenAPI client generator', () => {
 
   it('refuses to generate a mutating method with the safe read retry policy', () => {
     const drifted = structuredClone(fixture);
-    drifted.paths['/daemon/request/agent.provider.logout'].post['x-hyprial-retry'] = 'safe';
+    drifted.paths['/daemon/request/agent.provider.logout'].post['x-mobe-retry'] = 'safe';
 
     expect(() => collectMethods(drifted)).toThrowError(/UNSAFE_RETRY/);
   });

@@ -6,7 +6,7 @@ import yaml
 
 import pytest
 
-from hyprial.identity.impl.org_directory.bootstrap import (
+from mobe.identity.impl.org_directory.bootstrap import (
     BOOTSTRAP_STEP_KINDS,
     BootstrapStep,
     bootstrap_yaml,

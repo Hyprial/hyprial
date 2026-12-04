@@ -5,8 +5,8 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.shell.impl.cli.commands.common import support
+from mobe.shell.impl.cli.runtime import entry as cli
 from tests.daemon.ipc.contracts.agent.grant_simulation.test_grant_simulation import online as online, server as server, app as app
 
 

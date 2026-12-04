@@ -13,26 +13,26 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from hyprial.daemon.impl.application.messaging.inbox_surface.queries import (
+from mobe.daemon.impl.application.messaging.inbox_surface.queries import (
     _MessageQueriesMixin,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.envelope import (
+from mobe.daemon.impl.inbox.envelope import (
     EnvelopeStampingTransport,
     message_class_of,
     stamp_payload,
 )
-from hyprial.daemon.impl.inbox.history import conversation_messages
-from hyprial.daemon.impl.inbox.links.zenoh_link import (
+from mobe.daemon.impl.inbox.history import conversation_messages
+from mobe.daemon.impl.inbox.links.zenoh_link import (
     decode_delivery_frame,
     encode_delivery_frame,
 )
-from hyprial.kernel import MessageClass, mint_cell_id, mint_thread_id
+from mobe.kernel import MessageClass, mint_cell_id, mint_thread_id
 
 THREAD = mint_thread_id(b"payload-receive-thread")
 CELL = mint_cell_id(b"payload-receive-cell")

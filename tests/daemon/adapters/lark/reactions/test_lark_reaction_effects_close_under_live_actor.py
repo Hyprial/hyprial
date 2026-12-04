@@ -25,7 +25,7 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
-from hyprial.daemon.impl.adapters.lark.outbound.reactions import (
+from mobe.daemon.impl.adapters.lark.outbound.reactions import (
     ReactionEffectAdmission,
     ReactionEffectKind,
     ReactionEffectsRuntime,

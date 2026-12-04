@@ -33,9 +33,9 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
 from tests.daemon.orgfs.mesh.replication.state_support import (
     StatePeers,
     open_state_peers,

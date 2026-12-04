@@ -42,7 +42,7 @@
 
 未修改：
 
-- `src/hyprial`、`contract`、`.forgejo`、根 `scripts`；
+- `src/mobe`、`contract`、`.forgejo`、根 `scripts`；
 - `gui/package.json`、依赖、全局 CSS、`App`、`AppShell`、共享状态、
   adapters、runtime、共享测试；
 - `ConnectionsPage.tsx`、`FirstRunPage.tsx`；

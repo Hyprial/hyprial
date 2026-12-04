@@ -3,7 +3,7 @@
 The delivery package is the authority over the inbox engine (plan Q11), and
 the boundary rule says delivery never reaches orgfs, cells or conversations.
 The package is stricter than that: every module imports only the standard
-library, ``hyprial.kernel`` and itself.  The inbox engine imports delivery
+library, ``mobe.kernel`` and itself.  The inbox engine imports delivery
 leaf modules, so an inbox import from inside delivery would also be a cycle.
 """
 
@@ -15,16 +15,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-DELIVERY = ROOT / "src" / "hyprial" / "daemon" / "impl" / "delivery"
+DELIVERY = ROOT / "src" / "mobe" / "daemon" / "impl" / "delivery"
 FORBIDDEN = (
-    "hyprial.daemon.impl.orgfs",
-    "hyprial.daemon.impl.cells",
-    "hyprial.daemon.impl.conversations",
-    "hyprial.daemon.impl.threads",
-    "hyprial.daemon.impl.composition",
+    "mobe.daemon.impl.orgfs",
+    "mobe.daemon.impl.cells",
+    "mobe.daemon.impl.conversations",
+    "mobe.daemon.impl.threads",
+    "mobe.daemon.impl.composition",
 )
-RUNTIME_FORBIDDEN = (*FORBIDDEN, "hyprial.daemon.impl.inbox")
-ALLOWED_HYPRIAL = ("hyprial.kernel", "hyprial.daemon.impl.delivery")
+RUNTIME_FORBIDDEN = (*FORBIDDEN, "mobe.daemon.impl.inbox")
+ALLOWED_MOBE = ("mobe.kernel", "mobe.daemon.impl.delivery")
 
 
 def _imports(source: str) -> set[str]:
@@ -44,9 +44,9 @@ def _violations(source: str) -> set[str]:
         root = module.split(".")[0]
         if module.startswith(FORBIDDEN):
             bad.add(module)
-        elif root == "hyprial" and not module.startswith(ALLOWED_HYPRIAL):
+        elif root == "mobe" and not module.startswith(ALLOWED_MOBE):
             bad.add(module)
-        elif root not in stdlib and root not in {"hyprial", "__future__"}:
+        elif root not in stdlib and root not in {"mobe", "__future__"}:
             bad.add(module)
     return bad
 
@@ -69,17 +69,17 @@ def test_every_delivery_module_imports_only_stdlib_kernel_and_itself() -> None:
 
 
 def test_the_seam_scan_rejects_each_forbidden_import() -> None:
-    for module in (*FORBIDDEN, "hyprial.daemon.impl.inbox.envelope"):
+    for module in (*FORBIDDEN, "mobe.daemon.impl.inbox.envelope"):
         assert _violations(f"from {module} import x\n") == {module}
         assert _violations(f"import {module}.y\n") == {f"{module}.y"}
-    assert _violations("import json\nfrom hyprial.kernel import MessageClass\n") == set()
+    assert _violations("import json\nfrom mobe.kernel import MessageClass\n") == set()
 
 
 def test_importing_delivery_loads_no_orgfs_cells_conversations_or_inbox() -> None:
     probe = (
         "import sys\n"
-        "import hyprial.daemon.impl.delivery\n"
-        "import hyprial.daemon.impl.delivery.ports\n"
+        "import mobe.daemon.impl.delivery\n"
+        "import mobe.daemon.impl.delivery.ports\n"
         f"bad = [m for m in sys.modules if m.startswith({RUNTIME_FORBIDDEN!r})]\n"
         "print(','.join(sorted(bad)))\n"
     )

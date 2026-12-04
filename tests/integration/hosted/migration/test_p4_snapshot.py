@@ -16,7 +16,7 @@ import sqlite3
 
 import pytest
 
-from hyprial.identity import AgentRegistry
+from mobe.identity import AgentRegistry
 
 ROOT = Path(__file__).resolve().parents[4]
 spec = importlib.util.spec_from_file_location("hosted_registry_p4", ROOT / "contract/e2e/run-hosted-registry.py")
@@ -39,7 +39,7 @@ def sql(root: Path, statement: str, *params: object) -> None:
 
 def open_registry(root: Path) -> None:
     AgentRegistry(root / "state/agents.sqlite3", owner="host-owner", machine="host-node",
-                  hyprial_home=root / "home").close()
+                  mobe_home=root / "home").close()
 
 
 def migrated(root: Path) -> dict:

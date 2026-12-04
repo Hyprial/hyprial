@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     AgentSecretStore,
     FingerprintUnavailable,
     secret_fingerprint,
@@ -631,25 +631,25 @@ def test_fingerprint_forms_detect_an_old_value_reappearing(
 def test_public_existence_probe_is_non_creating_and_rejects_symlinks(
     tmp_path: Path,
 ) -> None:
-    from hyprial import identity as identity_public
+    from mobe import identity as identity_public
 
-    hyprial_home = tmp_path / "hyprial"
-    agent_home = hyprial_home / "agents" / "worker"
+    mobe_home = tmp_path / "mobe"
+    agent_home = mobe_home / "agents" / "worker"
     agent_home.mkdir(parents=True, mode=0o700)
     before = tuple(agent_home.iterdir())
     probe = getattr(identity_public, "agent_secret_store_exists")
 
-    assert probe(hyprial_home, "worker") is False
+    assert probe(mobe_home, "worker") is False
     assert tuple(agent_home.iterdir()) == before
 
     store = AgentSecretStore(agent_home)
-    assert probe(hyprial_home, "worker") is True
+    assert probe(mobe_home, "worker") is True
 
     store.path.unlink()
     target = tmp_path / "not-the-secret-database"
     target.write_bytes(b"not sqlite")
     store.path.symlink_to(target)
-    assert probe(hyprial_home, "worker") is False
+    assert probe(mobe_home, "worker") is False
 
 
 def test_acceptance_9_rotation_and_completed_revoke_leave_no_value_copy(

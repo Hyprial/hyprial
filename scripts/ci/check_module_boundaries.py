@@ -4,11 +4,11 @@
 #   it; every other source hits `native-module-import`. The allowance is by
 #   literal module name because the extension has no Python source file for the
 #   normal internal-module resolution.
-# - `intra/manysys-leaf` pins `hyprial.kernel.impl.manysys` as a pure OS/stdlib
+# - `intra/manysys-leaf` pins `mobe.kernel.impl.manysys` as a pure OS/stdlib
 #   leaf package: `kernel_non_manysys(root)` merges the static sibling baseline
 #   with dynamic discovery of every direct subpackage/module under
-#   `src/hyprial/kernel/impl` (excluding `manysys` and `__init__`) for each
-#   scanned root. Skipping ancestor expansion of `"hyprial.kernel"` when
+#   `src/mobe/kernel/impl` (excluding `manysys` and `__init__`) for each
+#   scanned root. Skipping ancestor expansion of `"mobe.kernel"` when
 #   `parent_only=True` in `Audit.intra_walk` is strictly scoped to
 #   `rule.rule_id == "intra/manysys-leaf"` so all other intra-domain rules
 #   retain identical facade-traversal behavior.
@@ -35,12 +35,12 @@ import tokenize
 DOMAINS = ("kernel", "identity", "daemon", "biz", "shell")
 RANK = {name: index for index, name in enumerate(DOMAINS)}
 OUTER_ENTRIES = {"cli.py", "gui_build_hook.py"}
-SHARED_PACKAGES = ("hyprial.error",)
-PUBLIC_FACES = {f"hyprial.{domain}{suffix}" for domain in DOMAINS for suffix in ("", ".interface")}
+SHARED_PACKAGES = ("mobe.error",)
+PUBLIC_FACES = {f"mobe.{domain}{suffix}" for domain in DOMAINS for suffix in ("", ".interface")}
 
-NATIVE_MODULE_IMPORTERS = {"hyprial._core.actors": frozenset({"hyprial.kernel.impl.actor_runtime.backends.native"})}
+NATIVE_MODULE_IMPORTERS = {"mobe._core.actors": frozenset({"mobe.kernel.impl.actor_runtime.backends.native"})}
 
-# `src/hyprial/skills/**` is DATA, not a sixth domain.  It holds skill payloads -- SKILL.md
+# `src/mobe/skills/**` is DATA, not a sixth domain.  It holds skill payloads -- SKILL.md
 # plus, for some skills, linters and build tools -- that ship inside the wheel;
 # `ste100/SKILL.md` documents its linter by a path RELATIVE to the skill directory, so the
 # payload has to stay in the package and cannot be moved out.  The five-domain rule is
@@ -52,20 +52,20 @@ NATIVE_MODULE_IMPORTERS = {"hyprial._core.actors": frozenset({"hyprial.kernel.im
 # whether the payload can be packaged at all, and would force the imports below onto a weaker
 # resolver: a relaxed path must not be a weaker path.
 #
-# INVARIANT, ENFORCED IN BOTH DIRECTIONS: `src/hyprial/skills/**` is data -- product code
+# INVARIANT, ENFORCED IN BOTH DIRECTIONS: `src/mobe/skills/**` is data -- product code
 # must NOT import it, and it must NOT import product code.  The failures are
 # `data-area-import` and `data-area-imports-product-code`.
 #
 # `scripts/ci/check_structural_limits.py` is deliberately NOT relaxed: it measures file and
 # line budgets, not domains.  Pinned by `test_structural_limits_still_governs_the_data_area`.
-DATA_AREAS = ("src/hyprial/skills",)
+DATA_AREAS = ("src/mobe/skills",)
 
 
 def in_data_area(path: str) -> bool:
     """True when a repo-relative path is inside a data area, compared BY PATH SEGMENT.
 
     Segment-wise on purpose: a string prefix would also swallow a sibling directory such as
-    `src/hyprial/skills-extra/`.
+    `src/mobe/skills-extra/`.
     """
 
     parts = Path(path).parts
@@ -77,7 +77,7 @@ def digest(data: bytes) -> str:
 
 
 def internal(module: str) -> bool:
-    return module == "hyprial" or module.startswith("hyprial.")
+    return module == "mobe" or module.startswith("mobe.")
 
 
 def module_name(relative: str) -> str:
@@ -86,8 +86,8 @@ def module_name(relative: str) -> str:
 
 # The MODULE heads of the data areas, derived ONCE through `module_name()` -- the same helper
 # the file rule uses -- so the `src/` prefix and the `pkg/__init__` shape cannot drift apart
-# from it.  Deriving them any other way is how `src.hyprial.skills` gets compared against
-# `hyprial.skills`.  This has to sit below `module_name()`'s definition; computing it above
+# from it.  Deriving them any other way is how `src.mobe.skills` gets compared against
+# `mobe.skills`.  This has to sit below `module_name()`'s definition; computing it above
 # raises NameError at import, which is how the first version of this patch failed.
 DATA_AREA_MODULE_HEADS = tuple(module_name(f"{area}/__init__.py") for area in DATA_AREAS)
 
@@ -95,7 +95,7 @@ DATA_AREA_MODULE_HEADS = tuple(module_name(f"{area}/__init__.py") for area in DA
 def module_in_data_area(module: str | None) -> bool:
     """True when a MODULE name belongs to a data area.
 
-    Note that `hyprial` itself is NOT a data-area module, so a data-area script importing the
+    Note that `mobe` itself is NOT a data-area module, so a data-area script importing the
     package root is a direction-2 failure.  That is DELIBERATE: the invariant is "the payload
     must not import product code", and the package root is product code.
     """
@@ -192,8 +192,8 @@ class IntraDirty:
     reason: str
 
 
-DAEMON_IMPL = "hyprial.daemon.impl"
-KERNEL_IMPL = "hyprial.kernel.impl"
+DAEMON_IMPL = "mobe.daemon.impl"
+KERNEL_IMPL = "mobe.kernel.impl"
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 STATIC_KERNEL_SIBLINGS = (
     "actor_runtime", "configuration", "contracts", "facts", "hooks",
@@ -203,15 +203,15 @@ STATIC_KERNEL_SIBLINGS = (
 
 def kernel_non_manysys(root: Path = DEFAULT_ROOT) -> tuple[str, ...]:
     names = set(STATIC_KERNEL_SIBLINGS)
-    impl_dir = root / "src/hyprial/kernel/impl"
+    impl_dir = root / "src/mobe/kernel/impl"
     if impl_dir.is_dir():
         for entry in impl_dir.iterdir():
             name = entry.name if entry.is_dir() else entry.stem if entry.suffix in {".py", ".pyi"} else ""
             if name and not name.startswith(".") and name not in {"__pycache__", "__init__", "manysys"}:
                 names.add(name)
     return (
-        "hyprial.kernel.interface", *(f"{KERNEL_IMPL}.{name}" for name in sorted(names)),
-        *SHARED_PACKAGES, *(f"hyprial.{domain}" for domain in DOMAINS if domain != "kernel"),
+        "mobe.kernel.interface", *(f"{KERNEL_IMPL}.{name}" for name in sorted(names)),
+        *SHARED_PACKAGES, *(f"mobe.{domain}" for domain in DOMAINS if domain != "kernel"),
     )
 
 
@@ -286,12 +286,12 @@ def in_shared_package(module: str | None) -> bool:
 
 
 def domain_of(module: str) -> str | None:
-    if module == "hyprial":
+    if module == "mobe":
         return "kernel"
     parts = module.split(".")
-    if len(parts) > 1 and parts[0] == "hyprial" and parts[1] in DOMAINS:
+    if len(parts) > 1 and parts[0] == "mobe" and parts[1] in DOMAINS:
         return parts[1]
-    if module in {f"hyprial.{Path(name).stem}" for name in OUTER_ENTRIES}:
+    if module in {f"mobe.{Path(name).stem}" for name in OUTER_ENTRIES}:
         return "shell"
     return None
 
@@ -379,9 +379,9 @@ class Audit:
         self.violations.append({"kind": kind, **(self.location(source, node) if source else {}), **details})
 
     def collect(self):
-        base = self.root / "src/hyprial"
+        base = self.root / "src/mobe"
         if not base.is_dir() or base.is_symlink():
-            self.error("missing-product-root", path="src/hyprial")
+            self.error("missing-product-root", path="src/mobe")
             return
         for directory, names, files in os.walk(base, followlinks=False):
             names[:] = sorted(name for name in names if name != "__pycache__")
@@ -420,7 +420,7 @@ class Audit:
                     pass
                 elif source.domain is None:
                     self.error("unmapped-product-file", source)
-                elif mod != "hyprial" and mod.split(".")[1] in DOMAINS:
+                elif mod != "mobe" and mod.split(".")[1] in DOMAINS:
                     # Domain code lives under impl, with only two explicit public face files.
                     tail = mod.split(".")[2:]
                     if tail and tail != ["interface"] and tail[0] != "impl":
@@ -428,8 +428,8 @@ class Audit:
         for face in sorted(PUBLIC_FACES):
             if face not in self.sources:
                 self.error("missing-public-face", module=face)
-        if "hyprial" not in self.sources:
-            self.error("missing-package-metadata", path="src/hyprial/__init__.py")
+        if "mobe" not in self.sources:
+            self.error("missing-package-metadata", path="src/mobe/__init__.py")
 
     def type_checking(self, source: Source, node: ast.AST) -> bool:
         if source.module not in self.tc_bindings:
@@ -516,7 +516,7 @@ class Audit:
                         self.error("duplicate-export", source, node)
             elif isinstance(node, ast.ImportFrom) and any(alias.name == "__all__" for alias in node.names):
                 forwarded = relative_target(source, node.module, node.level)
-                expected = module + ".interface" if module in {f"hyprial.{d}" for d in DOMAINS} else None
+                expected = module + ".interface" if module in {f"mobe.{d}" for d in DOMAINS} else None
                 if forwarded != expected or any(alias.name == "__all__" and alias.asname not in (None, "__all__") for alias in node.names):
                     self.error("invalid-all-forwarding", source, node, target=forwarded)
                     forwarded = None
@@ -730,7 +730,7 @@ class Audit:
             self.error("reverse-domain", source, node, target=target, sourceDomain=source.domain, targetDomain=destination)
         if source.domain == destination:
             return
-        if target == "hyprial" and symbol == "__version__" and "__version__" in self.bindings.get("hyprial", {}):
+        if target == "mobe" and symbol == "__version__" and "__version__" in self.bindings.get("mobe", {}):
             return
         if target not in PUBLIC_FACES:
             self.error("public-face-bypass", source, node, target=target)
@@ -814,7 +814,7 @@ class Audit:
                 continue
             if module != origin and any(under(module, prefix) for prefix in rule.sources):
                 continue
-            if rule.rule_id == "intra/manysys-leaf" and parent_only and module == "hyprial.kernel":
+            if rule.rule_id == "intra/manysys-leaf" and parent_only and module == "mobe.kernel":
                 continue
             key = (module, child_exempt, witness_of(rule, via) if dirty else None)
             if key in seen:
@@ -876,7 +876,7 @@ class Audit:
                     target = None
             if callable_name == "run_path":
                 path = self.literal_source_path(source, first)
-                if path is not None and path.is_relative_to(self.root / "src/hyprial"):
+                if path is not None and path.is_relative_to(self.root / "src/mobe"):
                     self.dynamic_covered += 1
                     self.edge(source, node, module_name(path.relative_to(self.root).as_posix()), None, "dynamic-source-path")
                     continue

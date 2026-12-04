@@ -8,9 +8,9 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.inbox.batch.contract import BatchCursor, BatchMember
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.kernel import ActorState
+from mobe.daemon.impl.inbox.batch.contract import BatchCursor, BatchMember
+from mobe.daemon.impl.inbox.service import InboxService
+from mobe.kernel import ActorState
 
 from ..support import _message, _wait_until, authority as authority
 

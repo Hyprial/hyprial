@@ -265,7 +265,7 @@ def main() -> int:
 
         if mode == "permission_str_id":
             for perm_id, tool_name in (
-                ("1", "mcp_harness-bridge_harness_read"),
+                ("1", "mcp_mobe_harness_read"),
                 (99, "run_command"),
             ):
                 _write(
@@ -421,7 +421,7 @@ def main() -> int:
                     "update": {
                         "sessionUpdate": "tool_call",
                         "toolCallId": "tc-1",
-                        "name": "mcp_harness-bridge_harness_whoami",
+                        "name": "mcp_mobe_harness_whoami",
                         "status": "in_progress",
                         "kind": "mcp",
                         "title": "harness_whoami",
@@ -438,7 +438,7 @@ def main() -> int:
                     "update": {
                         "sessionUpdate": "tool_call_update",
                         "toolCallId": "tc-1",
-                        "name": "mcp_harness-bridge_harness_whoami",
+                        "name": "mcp_mobe_harness_whoami",
                         "status": "completed",
                         "title": "harness_whoami",
                     },

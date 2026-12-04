@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from hyprial.kernel import LogPager, LogCursorInvalid
+from mobe.kernel import LogPager, LogCursorInvalid
 
 
 def line(number=1):
@@ -91,7 +91,7 @@ def test_budget_boundary_does_not_drop_a_valid_record(tmp_path):
 
 
 def test_truncation_and_expiry_fail_closed(tmp_path, monkeypatch):
-    import hyprial.kernel.impl.log.paging as paging
+    import mobe.kernel.impl.log.paging as paging
     path = tmp_path / "daemon.jsonl"
     path.write_bytes(line() * 3)
     pager = LogPager(tmp_path)

@@ -15,24 +15,24 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.org.membership.invites import (
+from mobe.daemon.impl.org.membership.invites import (
     InviteService,
     account_state,
     snapshot_views,
 )
-from hyprial.daemon.impl.org.membership.invites.service import _accepted
-from hyprial.daemon.impl.org.network import ipc as org_ipc
-from hyprial.daemon.impl.request_catalog import (
+from mobe.daemon.impl.org.membership.invites.service import _accepted
+from mobe.daemon.impl.org.network import ipc as org_ipc
+from mobe.daemon.impl.request_catalog import (
     ORG_INVITES_ACCEPT_SPEC,
     ORG_INVITES_LIST_SPEC,
     METHOD_REGISTRY,
 )
-from hyprial.daemon.impl.request_catalog.migration import (
+from mobe.daemon.impl.request_catalog.migration import (
     MIGRATED_FAMILIES,
     MIGRATED_METHODS,
 )
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.identity import (
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.identity import (
     InviteError,
     InviteLink,
     bootstrap_yaml,
@@ -84,7 +84,7 @@ def _invite(
         },
     )
     encoded = encode_invite(link)
-    payload = encoded.removeprefix("hyprial-invite:v2:")
+    payload = encoded.removeprefix("mobe-invite:v2:")
     return payload, {
         "org": org,
         "spaceId": link.space_id,
@@ -129,7 +129,7 @@ class _Orgs:
         }
 
     def invite_missing_step(self, link: str) -> str | None:
-        from hyprial.identity import decode_invite
+        from mobe.identity import decode_invite
         return None if decode_invite(link).space_id in self.held else "directory-committed"
 
     def join(self, link: str) -> dict[str, Any]:
@@ -311,7 +311,7 @@ def test_accept_lets_a_join_failure_carry_its_own_type() -> None:
 
 
 class _App:
-    hyprial_home = None
+    mobe_home = None
 
     def __init__(self) -> None:
         self.events: list[tuple[str, str, dict[str, Any]]] = []
@@ -349,7 +349,7 @@ def test_the_ipc_accept_handler_maps_every_failure_onto_a_declared_code(
     wired: _Orgs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _payload, invited = _invite("group-acme")
-    from hyprial.kernel import DaemonRequestError
+    from mobe.kernel import DaemonRequestError
 
     with pytest.raises(DaemonRequestError) as mismatch:
         org_ipc.ipc_org_invites_accept(
@@ -465,6 +465,6 @@ def test_the_fixture_examples_still_validate_against_the_declarations() -> None:
         if "partialError" in examples:
             error = examples["partialError"]
             declaration = next(item for item in spec.errors if item.code == error["code"])
-            from hyprial.daemon.impl.request_catalog.registry import _plain
+            from mobe.daemon.impl.request_catalog.registry import _plain
             Draft202012Validator(_plain(declaration.data_schema)).validate(error["data"])
     assert fixture["events"]["org.invite.pending"]["never"] == ["payload", "token"]

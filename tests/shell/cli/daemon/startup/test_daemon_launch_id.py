@@ -17,10 +17,10 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application.startup import _StartupMixin
-from hyprial.kernel import DAEMON_LAUNCH_ID_ENV
-from hyprial.shell.impl.login.generation import take_launch_id
-from hyprial.shell.impl.cli.commands.common import support
+from mobe.daemon.impl.application.startup import _StartupMixin
+from mobe.kernel import DAEMON_LAUNCH_ID_ENV
+from mobe.shell.impl.login.generation import take_launch_id
+from mobe.shell.impl.cli.commands.common import support
 
 
 def _state(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, marker: dict[str, Any]) -> None:
@@ -79,14 +79,14 @@ def test_daemon_run_pops_the_nonce_so_descendants_cannot_inherit_it() -> None:
 def test_launcher_sets_a_fresh_nonce_on_every_platform_and_waits_on_it(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (CLI composition)
-    from hyprial.daemon.impl.mcp import channel as mcp_channel
-    from hyprial.kernel import ipc_errors
-    from hyprial.shell.impl.cli.commands.common import daemon_start
-    from hyprial.shell.impl.cli.commands.common.services import get_services
+    import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (CLI composition)
+    from mobe.daemon.impl.mcp import channel as mcp_channel
+    from mobe.kernel import ipc_errors
+    from mobe.shell.impl.cli.commands.common import daemon_start
+    from mobe.shell.impl.cli.commands.common.services import get_services
 
     services = get_services()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home_with_node_id(tmp_path / "home")))
+    monkeypatch.setenv("MOBE_HOME", str(home_with_node_id(tmp_path / "home")))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv(DAEMON_LAUNCH_ID_ENV, "inherited-from-an-ancestor")
     monkeypatch.setattr(mcp_channel, "_read_process_identity", lambda _pid: None)

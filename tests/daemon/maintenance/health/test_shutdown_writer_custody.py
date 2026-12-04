@@ -1,6 +1,6 @@
 """The previous epoch must stop its heartbeat writer before releasing home."""
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 import pytest
 
 
@@ -12,7 +12,7 @@ def test_heartbeat_writer_drains_before_home_lock_release(tmp_path, own_daemon_a
     state.mkdir(mode=0o700)
     app = own_daemon_application(DaemonApplication(
         state_dir=state, socket_path=state / "daemon.sock", node_id="health-close",
-        hyprial_home=home, owner="fixture", **daemon_dependencies(),
+        mobe_home=home, owner="fixture", **daemon_dependencies(),
     ))
     observations = []
 

@@ -4,18 +4,18 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents.home.environment import compose_worker_child_launch
-from hyprial.identity.impl.agents.runtime import context as context_module
-from hyprial.identity.impl.agents.runtime.context import (
+from mobe.identity.impl.agents import AgentRegistry
+from mobe.identity.impl.agents.home.environment import compose_worker_child_launch
+from mobe.identity.impl.agents.runtime import context as context_module
+from mobe.identity.impl.agents.runtime.context import (
     AgentRuntimeError,
     resolve_agent_runtime_context,
     shared_credential_status,
     validate_shared_credential_environment,
 )
-from hyprial.daemon.impl.harnesses.codex.native_env import prepare_codex_runtime_context
-from hyprial.daemon.impl.harnesses.claude.runtime import ClaudeRuntimeError
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.daemon.impl.harnesses.codex.native_env import prepare_codex_runtime_context
+from mobe.daemon.impl.harnesses.claude.runtime import ClaudeRuntimeError
+from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 
@@ -39,13 +39,13 @@ def _configured_registry(
 
     work = tmp_path / f"{harness}-work"
     work.mkdir()
-    home = tmp_path / f"{harness}-hyprial"
+    home = tmp_path / f"{harness}-mobe"
     home.mkdir()
     registry = AgentRegistry(
         tmp_path / f"{harness}-agents.sqlite3",
         owner="owner",
         machine="node",
-        hyprial_home=home,
+        mobe_home=home,
     )
     try:
         registry.create(
@@ -308,18 +308,18 @@ def test_shared_link_accepts_ordinary_runtime_environment_without_a_secret_grant
             tool_profile=TEST_TOOL_PROFILE,
         )
         assert context is not None
-        hyprial_home = tmp_path / "codex-hyprial"
+        mobe_home = tmp_path / "codex-mobe"
         channel = build_worker_channel(
             actor=registry.require("worker").uri,
             session_ref="shared-ordinary-runtime",
-            hyprial_home=hyprial_home,
+            mobe_home=mobe_home,
             state_dir=tmp_path / "state",
             runtime_context=context,
         )
 
         launch = compose_worker_child_launch(
             registry=registry,
-            hyprial_home=hyprial_home,
+            mobe_home=mobe_home,
             channel=channel,
             environ={"PATH": "/usr/bin:/bin", runtime_name: runtime_value},
             agent_name="worker",

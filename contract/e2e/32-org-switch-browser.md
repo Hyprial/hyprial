@@ -1,4 +1,4 @@
-# E2E-032: switching the viewed organization in `hyprial gui`
+# E2E-032: switching the viewed organization in `mobe gui`
 
 Runner: `run-org-switch-browser.py` (isolated; runs in
 `.github/workflows/gate-gui.yml` `gui-acceptance`, see "CI" below).
@@ -6,7 +6,7 @@ Scenario package: `_org_switch/` (`phases.py` for the Python run and
 assertions, `browser.mjs` for the browser steps). Shared browser-scenario
 pieces: `_gui_browser/` (`session.py` for the processes, `page.mjs` for the
 browser launch, the handoff and the request recorder).
-Feature: the org page of the GUI served by `hyprial gui`; the viewed-org
+Feature: the org page of the GUI served by `mobe gui`; the viewed-org
 selector (查看组织) next to the org title, the org detail read for the newly
 viewed org, and the 刷新 action on the 成员 section header.
 
@@ -26,18 +26,18 @@ asserted:
   成员 → 设备 opens, the 成员 header has an enabled 刷新 button, clicking it
   rereads the org list and the viewed org's detail, and no top-level 机器 tab
   exists.
-- The two organizations are created by two local `hyprial org create` calls on
+- The two organizations are created by two local `mobe org create` calls on
   the isolated home. Nothing is joined.
 
 ## Preconditions
 
 - `uv sync --extra test`, the native actor engine
   (`scripts/build/build_native_engine.sh`), Node and npm on `PATH`, and
-  `npm --prefix gui ci`. From a source checkout `hyprial gui` runs the GUI
+  `npm --prefix gui ci`. From a source checkout `mobe gui` runs the GUI
   production build itself (`npm run build`) before serving `gui/dist`, so
   installed `gui/node_modules` is the prerequisite, not a prebuilt `dist`.
 - A browser found by `gui/tests/support/browser.mjs`:
-  `HYPRIAL_BROWSER_EXECUTABLE`, an installed Google Chrome, or the Chromium of
+  `MOBE_BROWSER_EXECUTABLE`, an installed Google Chrome, or the Chromium of
   the `playwright-core` version locked in `gui/package.json`. It runs
   headless. The repository has no Python browser driver; the runner calls a
   Node script for the browser part.
@@ -45,26 +45,26 @@ asserted:
   non-object JSON browser probe) is BLOCKED (exit 2) with the reason, checked
   before any process starts. BLOCKED is never a pass.
 - `real_environment_required: false`: one throwaway root under the short temp
-  root (`/private/tmp` on macOS, `HYPRIAL_TEST_TMP_ROOT` when set) holding
-  `HOME`, `HYPRIAL_HOME` and `HARNESS_STATE_DIR` for daemon/GUI children, and
+  root (`/private/tmp` on macOS, `MOBE_TEST_TMP_ROOT` when set) holding
+  `HOME`, `MOBE_HOME` and `HARNESS_STATE_DIR` for daemon/GUI children, and
   isolated `HOME`, XDG config/cache/data/state, `TMPDIR`/`TMP`/`TEMP` and
   `npm_config_cache` (0700) for the Node/browser process (keeping
   `PLAYWRIGHT_BROWSERS_PATH` or an existing host default Playwright browser
   cache when unset). The runner refuses a root under the account HOME. No
-  credential, no identity issuer, no `hyprial init`, no `hyprial login`.
+  credential, no identity issuer, no `mobe init`, no `mobe login`.
 - The home is prepared by `python -m tests.support.gui_home prepare --home
   <root>/home --state-dir <root>/state --owner e2e-org-switch --json`, which
   commits the owner and a synthetic device record so the connected GUI treats
   the home as device-ready. It writes no first-run record; the runner sends
   the real request `onboarding.firstRun.skip`.
-- The daemon is `hyprial daemon run`, a plain child of the runner in its own
-  process group, with `HYPRIAL_NETWORK_ISOLATED=1`, empty Zenoh endpoints,
-  `HYPRIAL_PEER_DISCOVERY=0`, `HYPRIAL_SERVICE_AUTOINSTALL=0` and
-  `HYPRIAL_DAEMON_AUTOSTART=0`, and without proxy variables. It must report
-  itself isolated (`IsolatedDaemon.require_network_isolated`). `hyprial gui`
-  rejects `HYPRIAL_OWNER` (`GUI_OWNER_OVERRIDE`), so neither child carries it;
+- The daemon is `mobe daemon run`, a plain child of the runner in its own
+  process group, with `MOBE_NETWORK_ISOLATED=1`, empty Zenoh endpoints,
+  `MOBE_PEER_DISCOVERY=0`, `MOBE_SERVICE_AUTOINSTALL=0` and
+  `MOBE_DAEMON_AUTOSTART=0`, and without proxy variables. It must report
+  itself isolated (`IsolatedDaemon.require_network_isolated`). `mobe gui`
+  rejects `MOBE_OWNER` (`GUI_OWNER_OVERRIDE`), so neither child carries it;
   the owner comes from the prepared settings.
-- `hyprial gui --no-open --json --port 0 --stdin-stop` is the second child,
+- `mobe gui --no-open --json --port 0 --stdin-stop` is the second child,
   with the same environment, the daemon driver and the default session TTL.
   Its startup record's `handoff_path` must be a 0600 regular non-symlink
   `launch.url` owned by the current user inside the throwaway root, and `url`
@@ -78,11 +78,11 @@ asserted:
 - **OS-00 fixture**: prepare the home; start the daemon; send
   `onboarding.firstRun.skip {expectedRevision: 0, operationKey}` over the
   daemon socket and require `firstRun.state == "recorded"`; run
-  `hyprial org create e2e032-a-<nonce> --json` and
-  `hyprial org create e2e032-b-<nonce> --json` and extract their two distinct
+  `mobe org create e2e032-a-<nonce> --json` and
+  `mobe org create e2e032-b-<nonce> --json` and extract their two distinct
   non-empty `org` ids; read `org.list` over the socket and require its `org`
   id set to match the two created ids exactly.
-- Start `hyprial gui`. The Node script reads the private `launch.url`, verifies
+- Start `mobe gui`. The Node script reads the private `launch.url`, verifies
   it parses as a loopback HTTP URL matching the startup record's origin, opens
   it at 1440 x 900, waits for the connected shell (`main#main-content`) and
   requires the handoff file to be gone and the page URL to remain on the
@@ -109,8 +109,8 @@ asserted:
 - **Refresh**: click that 刷新. Barrier: an `org.list` and an `org.network`
   with the target id are answered in the `refresh` phase. Take a full-page
   screenshot.
-- Teardown, always: browser script, browser, `hyprial gui` (one `shutdown`
-  line on its stdin), daemon (`hyprial daemon stop`, then the daemon lock);
+- Teardown, always: browser script, browser, `mobe gui` (one `shutdown`
+  line on its stdin), daemon (`mobe daemon stop`, then the daemon lock);
   each started process group (`daemon`, `gui`, `browserScript`, and the
   detached Chromium browser group whose PID is written atomically to
   `browser.pid` before `chromium.connect` and observed live via a watcher)
@@ -153,7 +153,7 @@ asserted:
   alive (any survivors are force-killed before removing the root, and any
   survivors after `stop()` or force-kill still fail OS-07), the throwaway root
   is gone, and on macOS `launchctl list` succeeds and the number of launchd
-  jobs labelled `com.hyprial` is the same integer before and after.
+  jobs labelled `com.mobe` is the same integer before and after.
 
 Deliberately not asserted:
 
@@ -180,7 +180,7 @@ The runner prints `RESULT <status> E2E-032 <step>` per assertion, one
 `EVIDENCE OS-REQUESTS` line with the recorded requests (phase, method, `org`,
 status, error code), and a final `RESULT <verdict> E2E-032 org-switch-browser`
 line, and writes `result.json` plus the screenshot to
-`<artifacts>/E2E-032/` (`HYPRIAL_E2E_ARTIFACTS`, else `$HYPRIAL_E2E_ROOT/artifacts`,
+`<artifacts>/E2E-032/` (`MOBE_E2E_ARTIFACTS`, else `$MOBE_E2E_ROOT/artifacts`,
 else `./e2e-artifacts`). `result.json` also holds the fixture's org rows, the
 page facts, the daemon log counts (`supplier-not-member`,
 `orgfs.update.rejected`, error lines, with the line total as positive
@@ -192,7 +192,7 @@ fragments and long opaque tokens.
 ## CI
 
 `E2E-032` runs in `.github/workflows/gate-gui.yml` (the `gui-acceptance` job,
-with `HYPRIAL_ACTOR_BACKEND=native` on schedule and `reference-abi` on pull
+with `MOBE_ACTOR_BACKEND=native` on schedule and `reference-abi` on pull
 requests after the GUI build and Chromium provisioning steps).
 `tests/tooling/ci/runner/test_ci_e2e_baseline.py` enforces the invariant that
 `EXPECTED_IDS` is completely partitioned into disjoint `ISOLATED_IDS`,

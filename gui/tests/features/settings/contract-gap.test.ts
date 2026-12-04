@@ -9,15 +9,15 @@ const document = JSON.parse(await readFile(
   fileURLToPath(new URL('../../../../contract/daemon-request/openapi.json', import.meta.url)),
   'utf8',
 )) as {
-  paths: Record<string, Record<string, { operationId: string; 'x-hyprial-http-binding'?: unknown; 'x-hyprial-examples'?: unknown }>>;
-  'x-hyprial-methods': Array<{ name: string; httpExposed?: boolean }>;
+  paths: Record<string, Record<string, { operationId: string; 'x-mobe-http-binding'?: unknown; 'x-mobe-examples'?: unknown }>>;
+  'x-mobe-methods': Array<{ name: string; httpExposed?: boolean }>;
 };
 
 const operations = Object.entries(document.paths).flatMap(([path, entry]) =>
   Object.entries(entry).map(([method, operation]) => ({ path, method, ...operation })));
 const ids = new Set(operations.map(operation => operation.operationId));
-const declared = new Set(document['x-hyprial-methods'].map(method => method.name));
-const httpExposed = new Set(document['x-hyprial-methods']
+const declared = new Set(document['x-mobe-methods'].map(method => method.name));
+const httpExposed = new Set(document['x-mobe-methods']
   .filter(method => method.httpExposed === true).map(method => method.name));
 
 describe('daemon request HTTP projection gap', () => {
@@ -34,7 +34,7 @@ describe('daemon request HTTP projection gap', () => {
     expect(ids.has('org.receivers.get')).toBe(false);
     expect(ids.size).toBe(operations.length);
     expect(operations.every(operation => operation.method === 'post')).toBe(true);
-    expect(operations.every(operation => operation['x-hyprial-http-binding'] !== undefined)).toBe(true);
+    expect(operations.every(operation => operation['x-mobe-http-binding'] !== undefined)).toBe(true);
   });
 
   it('keeps hosts and top.snapshot HTTP-bound with declared examples', () => {
@@ -42,15 +42,15 @@ describe('daemon request HTTP projection gap', () => {
       const operation = operations.find(candidate => candidate.operationId === method);
       expect(operation, method).toBeTruthy();
       expect(operation?.path).toBe('/daemon/request/' + method);
-      expect(operation?.['x-hyprial-http-binding']).toBeDefined();
-      expect(operation?.['x-hyprial-examples']).toBeDefined();
+      expect(operation?.['x-mobe-http-binding']).toBeDefined();
+      expect(operation?.['x-mobe-examples']).toBeDefined();
     }
   });
 
   it('requires a nonempty examples array on every HTTP projection', () => {
     const methodsMissingExamples = operations
       .filter(operation => {
-        const examples = operation['x-hyprial-examples'];
+        const examples = operation['x-mobe-examples'];
         return !Array.isArray(examples) || examples.length === 0;
       })
       .map(operation => operation.operationId);
@@ -138,8 +138,8 @@ describe('daemon request HTTP projection gap', () => {
     ]) {
       expect(ids.has(method), method).toBe(false);
     }
-    expect(document['x-hyprial-methods']).toHaveLength(167);
-    expect(declared.size).toBe(document['x-hyprial-methods'].length);
+    expect(document['x-mobe-methods']).toHaveLength(167);
+    expect(declared.size).toBe(document['x-mobe-methods'].length);
     expect(declared.has('org.personal.ensure')).toBe(false);
     expect(declared.has('agent.rename')).toBe(true);
     expect(declared.has('teleport.run')).toBe(true);

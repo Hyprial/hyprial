@@ -1,5 +1,5 @@
 {
- "schema": "hyprial-golden/v1",
+ "schema": "mobe-golden/v1",
  "group": "control",
  "scenario": "agents",
  "steps": [
@@ -426,7 +426,7 @@
     },
     "routineWarning": {
      "code": "AGENT_DEFAULT_ROUTINE_UNAVAILABLE",
-     "message": "agent was created without a routine because the routine service is unavailable; repair the service, then bind one with `hyprial routine add`"
+     "message": "agent was created without a routine because the routine service is unavailable; repair the service, then bind one with `mobe routine add`"
     },
     "providerDefault": null
    }
@@ -441,7 +441,7 @@
    },
    "error": {
     "code": "AGENT_EXISTS",
-    "message": "the name 'delta' is already taken on this node (op@node-1) — agent:op:node-1:delta exists. One name is one agent, whether or not anything is currently running under it. To reuse the name, destroy that agent first ('hyprial agent destroy delta', which is irreversible); to run this agent on a different harness, just start it there — that is a rebinding of the same agent, not a new one.",
+    "message": "the name 'delta' is already taken on this node (op@node-1) — agent:op:node-1:delta exists. One name is one agent, whether or not anything is currently running under it. To reuse the name, destroy that agent first ('mobe agent destroy delta', which is irreversible); to run this agent on a different harness, just start it there — that is a rebinding of the same agent, not a new one.",
     "data": {
      "actor": "agent:op:node-1:delta",
      "agent": "delta"

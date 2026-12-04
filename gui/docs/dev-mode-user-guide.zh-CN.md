@@ -1,12 +1,12 @@
-# Hyprial GUI 开发模式操作手册
+# mobe GUI 开发模式操作手册
 
-文档更新日期：2026-11-14。适用于在源码 checkout 内直接使用其自身 `gui/` 的 `hyprial gui dev`。具体参数和功能以所使用版本的命令帮助及发行说明为准。
+文档更新日期：2026-11-14。适用于在源码 checkout 内直接使用其自身 `gui/` 的 `mobe gui dev`。具体参数和功能以所使用版本的命令帮助及发行说明为准。
 
-> 2026-11-16：`hyprial gui dev` 由 Python 会话 host 在公开端口前承载（Vite dev server 在其后，
+> 2026-11-16：`mobe gui dev` 由 Python 会话 host 在公开端口前承载（Vite dev server 在其后，
 > 只经 loopback 随机端口出资源与 HMR，不持有 backend 变量、grant 或 bearer），一次性 launch grant、
 > 可信 principal 与会话都由该 host 提供；已不再有 Node host，也没有 `npm start`。
 > 操作与进程契约见 [`docs/guides/gui-dev-mode.md`](../../docs/guides/gui-dev-mode.md)。
-> 仅需组件视觉预览时，可显式使用 `HYPRIAL_GUI_DEV_PREVIEW=1 npm --prefix gui run dev`。
+> 仅需组件视觉预览时，可显式使用 `MOBE_GUI_DEV_PREVIEW=1 npm --prefix gui run dev`。
 
 面向产品设计人员、GUI 研发人员及协助修改界面的 AI agent。
 
@@ -14,10 +14,10 @@
 
 完整流程：**启动预览 → 交给 agent 修改 → 浏览器查看效果 → 验证 → 提交 PR → 合入后更新使用版本**。
 
-在源码 checkout 内，`hyprial gui dev` 直接编辑并服务该 checkout 自身的 `gui/`，不创建自动工作树；它启动支持热更新的网页，并默认打开浏览器。修改源码并保存后，一般无需重启服务或重新打安装包。
+在源码 checkout 内，`mobe gui dev` 直接编辑并服务该 checkout 自身的 `gui/`，不创建自动工作树；它启动支持热更新的网页，并默认打开浏览器。修改源码并保存后，一般无需重启服务或重新打安装包。
 
 显式 fixture 预览中的示例数据不代表真实业务状态；登录、模型配置、Squire 聊天等功能是否
-可用，需以对应版本的后端接线和验收结果为准。安装包里的 `hyprial gui` 经 admission 与
+可用，需以对应版本的后端接线和验收结果为准。安装包里的 `mobe gui` 经 admission 与
 `request_http` 接入真实 daemon（默认 driver 为 `daemon`），不再返回
 `not implemented` 占位；daemon 未运行时会给出明确的启动错误。普通页面不会回退到占位后端，
 也不会把 fixture 当作成功。
@@ -31,24 +31,24 @@ dev/product 等价改造确立（集成 PR #2612），落地状态以集成验�
 
 2026-11-14 起，浮动工具层（`src/dev/tools`）与 fixture 组合专用工具（`src/dev/fixture-tools`）在源码上分开，
 为之后在真实后端组合上按运行时开关加载工具层做准备。本版行为不变：浮动工具仍只在
-`HYPRIAL_GUI_DEV_PREVIEW=1` 的开发预览构建中挂载，并与 fixture 数据一起出现。
+`MOBE_GUI_DEV_PREVIEW=1` 的开发预览构建中挂载，并与 fixture 数据一起出现。
 
 2026-11-15 起（PR 4b-G，GUI 部分）：同一份正式构建把浮动工具层作为按需加载的 chunk 放在 `dist/dev-tools/`，
 只有宿主返回的会话响应带 `devTools` 能力时，入口才在连接成功后动态加载并挂载它；浏览器无法自行开启
 （没有 URL 参数、存储键、全局变量或构建开关）。没有该能力时不请求、不渲染任何工具。真实后端下面板只含
 模块索引；`devTools.apiDocs` 为真时多一个“API 文档”链接。仅作用于 fixture 的工具不在此渲染。
-2026-11-17 起（PR 4b-H、4b-C）：`hyprial gui --with-dev-tools` 让会话 host 返回 `devTools`，工具层随之挂载；
-`hyprial gui dev` 自带该开关。不带参数的 `hyprial gui` 不返回该能力，工具层保持未挂载，host 对
+2026-11-17 起（PR 4b-H、4b-C）：`mobe gui --with-dev-tools` 让会话 host 返回 `devTools`，工具层随之挂载；
+`mobe gui dev` 自带该开关。不带参数的 `mobe gui` 不返回该能力，工具层保持未挂载，host 对
 `/dev-tools/*` 回 404。“API 文档”链接只在 daemon 驱动下出现，打开 host 的 `/docs` 页面（沿用当前会话，
-无需 bearer）。同日起（PR 5）`hyprial gui --live-source` 单独提供源码热更新而不带工具层；
-`hyprial gui dev` 等价于 `--with-dev-tools --live-source`，API 文档文件取自所选 `gui/node_modules/swagger-ui-dist`。
+无需 bearer）。同日起（PR 5）`mobe gui --live-source` 单独提供源码热更新而不带工具层；
+`mobe gui dev` 等价于 `--with-dev-tools --live-source`，API 文档文件取自所选 `gui/node_modules/swagger-ui-dist`。
 
 开发模式不会自动启动 AI agent，不会自动提交、推送或合并代码，也不会自动更新其他客户端。
 
 ### 当前旅程与归档场景（2026-11-13）
 
 纯前端预览中，点击右下角“开发”，默认在“当前旅程”选择未登录或已登录的初始化起点。
-当前 Agent 开发使用 `?hyprialScenario=logged-in-init&hyprialFirstRun=false`：模拟账号已登录、设备就绪，Agent、凭据与平台接入为空。
+当前 Agent 开发使用 `?mobeScenario=logged-in-init&mobeFirstRun=false`：模拟账号已登录、设备就绪，Agent、凭据与平台接入为空。
 
 需要参考旧数据时，切到“归档场景”，选择 J1/J2/J3/J5/J6/J7 或组织数据，再点击“打开归档场景”。
 新标签页仍运行共享界面，原标签页的数据不变；归档选择编码在 URL 中，刷新恢复所选起点。
@@ -59,7 +59,7 @@ dev/product 等价改造确立（集成 PR #2612），落地状态以集成验�
 
 需要研发环境已经具备：
 
-- 支持上述 `gui dev` 功能的 Hyprial CLI，以及含 `gui/` 的 Git 源码工作树。
+- 支持上述 `gui dev` 功能的 mobe CLI，以及含 `gui/` 的 Git 源码工作树。
 - Git、Node.js 24 或以上版本、npm。
 - 首次安装依赖所需的网络或缓存。
 - 能打开预览地址的浏览器。
@@ -69,8 +69,8 @@ dev/product 等价改造确立（集成 PR #2612），落地状态以集成验�
 可检查：
 
 ```bash
-hyprial version
-hyprial gui --help
+mobe version
+mobe gui --help
 git --version
 node --version
 npm --version
@@ -83,7 +83,7 @@ macOS、Linux 用户在相应终端执行命令；Windows + WSL 用户可在 WSL
 在已准备好的环境中执行：
 
 ```bash
-hyprial gui dev
+mobe gui dev
 ```
 
 运行会启动网页与占位后端（不创建工作树、不自动安装依赖；`gui/node_modules` 缺失时先在该目录运行 `npm ci --ignore-scripts`），并调用浏览器打开预览。默认地址：
@@ -98,20 +98,20 @@ http://localhost:4173/
 
 ```bash
 # 使用另一个端口
-hyprial gui dev --port 4174
+mobe gui dev --port 4174
 
 # 不自动打开浏览器，只输出预览信息
-hyprial gui dev --no-open
+mobe gui dev --no-open
 
 # 输出结构化启动信息，适合 agent 收集路径和状态
-hyprial gui dev --json
+mobe gui dev --json
 ```
 
 `--json` 启动成功后仍保持前台运行，不是执行完立即退出的查询命令。
 
 ## 4. 找到实际编辑目录
 
-使用启动输出的 `HYPRIAL_GUI_HOME`，或 JSON 的 `gui_home`。它指向含 `package.json` 的 GUI 项目目录。
+使用启动输出的 `MOBE_GUI_HOME`，或 JSON 的 `gui_home`。它指向含 `package.json` 的 GUI 项目目录。
 
 源码 checkout 下的目录结构：
 
@@ -120,9 +120,9 @@ hyprial gui dev --json
 └── gui/                    ← GUI_HOME，编辑这里
 ```
 
-`hyprial gui dev` 直接使用该 checkout 自身的 `gui/`，包括其中未提交的修改。该路径没有工作树隔离：CLI 直接读取并运行该目录，未提交的修改立即生效，也没有文件系统沙箱。旧版本留下的 `.worktrees/gui-dev-auto` 与分支 `work/gui-dev-auto` 不再使用，CLI 也不会删除；确认其中没有未提交工作后，可用 `git worktree remove .worktrees/gui-dev-auto` 与 `git branch -D work/gui-dev-auto` 清理。
+`mobe gui dev` 直接使用该 checkout 自身的 `gui/`，包括其中未提交的修改。该路径没有工作树隔离：CLI 直接读取并运行该目录，未提交的修改立即生效，也没有文件系统沙箱。旧版本留下的 `.worktrees/gui-dev-auto` 与分支 `work/gui-dev-auto` 不再使用，CLI 也不会删除；确认其中没有未提交工作后，可用 `git worktree remove .worktrees/gui-dev-auto` 与 `git branch -D work/gui-dev-auto` 清理。
 
-启动命令不会修改父终端的环境变量，所以另开终端后不能假设 `$HYPRIAL_GUI_HOME` 已存在。复制输出路径进入目录，例如：
+启动命令不会修改父终端的环境变量，所以另开终端后不能假设 `$MOBE_GUI_HOME` 已存在。复制输出路径进入目录，例如：
 
 ```bash
 cd /实际源码路径/gui
@@ -137,7 +137,7 @@ dev 使用发现到的源码 checkout，不会自动 fetch 或选择最新远程
 将以下模板中的目录和任务替换后交给 agent：
 
 ```text
-请修改当前 Hyprial GUI 开发预览。
+请修改当前 mobe GUI 开发预览。
 
 GUI_HOME：<启动输出的 gui_home 完整路径>
 预览地址：<启动输出的 URL>
@@ -153,7 +153,7 @@ GUI_HOME：<启动输出的 gui_home 完整路径>
 7. 本次先不提交、不推送；待我确认效果后再进入交付流程。
 ```
 
-例如：将“Hyprial OS”标题调大、调整导航间距、完善窄屏布局。多人或多个 agent 不要同时修改同一工作树中的相同文件；并行任务交由协调者安排独立工作树。
+例如：将“mobe”标题调大、调整导航间距、完善窄屏布局。多人或多个 agent 不要同时修改同一工作树中的相同文件；并行任务交由协调者安排独立工作树。
 
 ## 6. 查看效果和撤销
 
@@ -206,21 +206,21 @@ npm run verify
 想检查同一份修改构建后的普通网页效果，先在 dev 终端按 Ctrl+C，然后进入该工作树运行普通入口：
 
 ```bash
-cd <工作树> && hyprial gui
+cd <工作树> && mobe gui
 ```
 
-该命令先构建再启动普通网页，不提供开发热更新，也不生成桌面安装包。普通 `hyprial gui` 不接受 `--gui-home`（返回 `INVALID_ARGUMENT`），也不接受调用环境中设置的 `HYPRIAL_GUI_HOME`（返回 `GUI_CONFIG_CONFLICT`）。
+该命令先构建再启动普通网页，不提供开发热更新，也不生成桌面安装包。普通 `mobe gui` 不接受 `--gui-home`（返回 `INVALID_ARGUMENT`），也不接受调用环境中设置的 `MOBE_GUI_HOME`（返回 `GUI_CONFIG_CONFLICT`）。
 
 ## 9. 停止和下次继续
 
-在运行预览的终端按 **Ctrl+C**，停止本次网页服务及命令自行创建的占位后端。它不会删除代码、未提交修改或停止 Hyprial daemon。
+在运行预览的终端按 **Ctrl+C**，停止本次网页服务及命令自行创建的占位后端。它不会删除代码、未提交修改或停止 mobe daemon。
 
 关闭浏览器标签页不会停止预览服务。若采用了外部指定的后端，本次命令也不会替你停止那个外部服务。
 
 下次从同一源环境执行：
 
 ```bash
-hyprial gui dev
+mobe gui dev
 ```
 
 继续使用同一 checkout 的 `gui/`，保留已修改文件和未跟踪文件。不会自动拉取更新、rebase、清理改动或安装、更新依赖。
@@ -250,11 +250,11 @@ hyprial gui dev
 | `--ip 127.0.0.1` | 设置绑定地址，默认仅本机 |
 | `--no-open` | 不自动打开浏览器 |
 | `--json` | 输出结构化启动记录 |
-| `--gui-home /路径/gui` | 仅 dev：使用指定 Git 工作树中的 GUI 项目；普通 `hyprial gui` 返回 `INVALID_ARGUMENT` |
+| `--gui-home /路径/gui` | 仅 dev：使用指定 Git 工作树中的 GUI 项目；普通 `mobe gui` 返回 `INVALID_ARGUMENT` |
 
-`--gui-home` 优先于 `HYPRIAL_DEV_GUI_HOME`，两者都未指定时使用当前源码 checkout 的 `gui/`。源码 checkout 与显式指定的开发目录的依赖由使用者管理：首次使用前运行 `npm --prefix <GUI 目录> ci --ignore-scripts`；缺失时 CLI 在启动任何子进程前以 `GUI_HOME_INVALID` 报错并给出该命令，不会自动安装。仅安装态 wheel 的受管工作树会自行安装依赖。
+`--gui-home` 优先于 `MOBE_DEV_GUI_HOME`，两者都未指定时使用当前源码 checkout 的 `gui/`。源码 checkout 与显式指定的开发目录的依赖由使用者管理：首次使用前运行 `npm --prefix <GUI 目录> ci --ignore-scripts`；缺失时 CLI 在启动任何子进程前以 `GUI_HOME_INVALID` 报错并给出该命令，不会自动安装。仅安装态 wheel 的受管工作树会自行安装依赖。
 
-本版只公开 `hyprial gui` 和 `hyprial gui dev`；不要使用旧的 `gui start/status/stop/upgrade` 命令。
+本版只公开 `mobe gui` 和 `mobe gui dev`；不要使用旧的 `gui start/status/stop/upgrade` 命令。
 
 ## 12. 参考文档
 

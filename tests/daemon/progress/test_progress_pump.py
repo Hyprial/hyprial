@@ -10,9 +10,9 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from hyprial.daemon.impl.harnesses.streaming.protocol import ProgressObservation
-from hyprial.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
+from mobe.daemon.impl.api import HarnessDelivery, HarnessResultStatus
+from mobe.daemon.impl.harnesses.streaming.protocol import ProgressObservation
+from mobe.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
 
 
 @dataclass(frozen=True)

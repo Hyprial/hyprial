@@ -26,12 +26,12 @@ def _contract(path: Path):
 @pytest.mark.parametrize("method", PROVIDER_KEY_METHODS)
 def test_local_operator_provider_key_examples(method: str) -> None:
     document = json.loads(DEFAULT_CONTRACT.read_text(encoding="utf-8"))
-    declaration = next(item for item in document["x-hyprial-methods"] if item["name"] == method)
+    declaration = next(item for item in document["x-mobe-methods"] if item["name"] == method)
     operation = document["paths"][f"/daemon/request/{method}"]["post"]
     assert declaration["audience"] == ["local-operator"]
-    cases = operation.get("x-hyprial-examples", [])
+    cases = operation.get("x-mobe-examples", [])
     assert {"success", "invalid-params", "domain-error"} <= {case["kind"] for case in cases}
-    assert cases == declaration["x-hyprial-examples"]
+    assert cases == declaration["x-mobe-examples"]
     failures = {case["error"]["code"] for case in cases if case["kind"] == "domain-error"}
     assert "CALLER_NOT_AUTHORIZED" in failures
     assert failures - {"CALLER_NOT_AUTHORIZED"}
@@ -72,7 +72,7 @@ def test_sensitive_material_is_rejected_by_the_checks(
 ) -> None:
     document = json.loads(contract_file.read_text(encoding="utf-8"))
     operation = document["paths"]["/daemon/request/demo.write"]["post"]
-    operation["x-hyprial-examples"][0]["params"]["setupToken"] = "sk-real-secret"
+    operation["x-mobe-examples"][0]["params"]["setupToken"] = "sk-real-secret"
     tampered = tmp_path / "tampered.json"
     tampered.write_text(json.dumps(document), encoding="utf-8")
     contract = load_contract(tampered)
@@ -104,8 +104,8 @@ def test_no_product_import_is_used_by_the_mock(contract_file: Path) -> None:
     package = Path(__file__).resolve().parents[3] / "contract" / "daemon-request" / "contract_mock"
     for source in package.glob("*.py"):
         text = source.read_text(encoding="utf-8")
-        assert "from hyprial" not in text, source
-        assert "import hyprial" not in text, source
+        assert "from mobe" not in text, source
+        assert "import mobe" not in text, source
 
 
 
@@ -115,12 +115,12 @@ def test_a_method_without_examples_is_skipped_not_faked(
 ) -> None:
     document = json.loads(contract_file.read_text(encoding="utf-8"))
     operation = document["paths"]["/daemon/request/demo.list"]["post"]
-    del operation["x-hyprial-examples"]
+    del operation["x-mobe-examples"]
     skipped = tmp_path / "one-skipped.json"
     skipped.write_text(json.dumps(document), encoding="utf-8")
     contract = load_contract(skipped)
     assert set(contract.methods) == {"demo.write"}
-    assert contract.skipped == {"demo.list": "no x-hyprial-examples"}
+    assert contract.skipped == {"demo.list": "no x-mobe-examples"}
 
 
 def test_examples_without_any_mockable_method_are_blocked(
@@ -130,7 +130,7 @@ def test_examples_without_any_mockable_method_are_blocked(
     for operation in (
         entry["post"] for entry in document["paths"].values()
     ):
-        del operation["x-hyprial-examples"]
+        del operation["x-mobe-examples"]
     blocked = tmp_path / "no-examples.json"
     blocked.write_text(json.dumps(document), encoding="utf-8")
     with pytest.raises(ContractError, match="no mockable methods"):
@@ -140,7 +140,7 @@ def test_examples_without_any_mockable_method_are_blocked(
 def test_the_real_registered_method_projection_loads_and_passes_the_checks(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon import daemon_openapi
+    from mobe.daemon import daemon_openapi
 
     document = daemon_openapi()
     path = tmp_path / "openapi.json"
@@ -268,18 +268,18 @@ def test_the_real_registered_method_projection_loads_and_passes_the_checks(
         "conversations.members.remove",
         "conversations.post",
     }
-    declarations = document["x-hyprial-methods"]
+    declarations = document["x-mobe-methods"]
     http_with_examples = {
         entry["name"] for entry in declarations
-        if entry["httpExposed"] and entry.get("x-hyprial-examples")
+        if entry["httpExposed"] and entry.get("x-mobe-examples")
     }
     ipc_with_examples = {
         entry["name"] for entry in declarations
-        if not entry["httpExposed"] and entry.get("x-hyprial-examples")
+        if not entry["httpExposed"] and entry.get("x-mobe-examples")
     }
     ipc_without_examples = {
         entry["name"] for entry in declarations
-        if not entry["httpExposed"] and not entry.get("x-hyprial-examples")
+        if not entry["httpExposed"] and not entry.get("x-mobe-examples")
     }
     assert http_with_examples == expected_http_methods
     assert set(contract.methods) == expected_http_methods | ipc_with_examples
@@ -305,16 +305,16 @@ def test_echo_validation_rejects_unknown_param_or_result_fields(
 ) -> None:
     document = json.loads(contract_file.read_text(encoding="utf-8"))
     operation = document["paths"]["/daemon/request/demo.write"]["post"]
-    operation["x-hyprial-mock-echo"] = {"actor": "missingResultField"}
+    operation["x-mobe-mock-echo"] = {"actor": "missingResultField"}
     bad_result = tmp_path / "bad-echo-result.json"
     bad_result.write_text(json.dumps(document), encoding="utf-8")
-    with pytest.raises(ContractError, match="x-hyprial-mock-echo"):
+    with pytest.raises(ContractError, match="x-mobe-mock-echo"):
         load_contract(bad_result)
 
-    operation["x-hyprial-mock-echo"] = {"missingParam": "actor"}
+    operation["x-mobe-mock-echo"] = {"missingParam": "actor"}
     bad_param = tmp_path / "bad-echo-param.json"
     bad_param.write_text(json.dumps(document), encoding="utf-8")
-    with pytest.raises(ContractError, match="x-hyprial-mock-echo"):
+    with pytest.raises(ContractError, match="x-mobe-mock-echo"):
         load_contract(bad_param)
 
 
@@ -326,17 +326,17 @@ def test_echo_validation_rejects_explicit_null_and_empty_mapping(
     document = json.loads(contract_file.read_text(encoding="utf-8"))
     operation = document["paths"]["/daemon/request/demo.write"]["post"]
     declaration = next(
-        entry for entry in document["x-hyprial-methods"] if entry["name"] == "demo.write"
+        entry for entry in document["x-mobe-methods"] if entry["name"] == "demo.write"
     )
     if location == "path":
-        operation["x-hyprial-mock-echo"] = echo
+        operation["x-mobe-mock-echo"] = echo
     else:
-        del operation["x-hyprial-examples"]
+        del operation["x-mobe-examples"]
         declaration["httpExposed"] = False
-        declaration["x-hyprial-mock-echo"] = echo
+        declaration["x-mobe-mock-echo"] = echo
     bad_echo = tmp_path / f"bad-echo-{location}-{echo is None}.json"
     bad_echo.write_text(json.dumps(document), encoding="utf-8")
-    with pytest.raises(ContractError, match="x-hyprial-mock-echo"):
+    with pytest.raises(ContractError, match="x-mobe-mock-echo"):
         load_contract(bad_echo)
 
 
@@ -346,12 +346,12 @@ def test_echo_validation_accepts_missing_echo_on_path_and_declaration(
     document = json.loads(contract_file.read_text(encoding="utf-8"))
     operation = document["paths"]["/daemon/request/demo.write"]["post"]
     declaration = next(
-        entry for entry in document["x-hyprial-methods"] if entry["name"] == "demo.write"
+        entry for entry in document["x-mobe-methods"] if entry["name"] == "demo.write"
     )
-    operation.pop("x-hyprial-mock-echo", None)
-    del operation["x-hyprial-examples"]
+    operation.pop("x-mobe-mock-echo", None)
+    del operation["x-mobe-examples"]
     declaration["httpExposed"] = False
-    declaration.pop("x-hyprial-mock-echo", None)
+    declaration.pop("x-mobe-mock-echo", None)
     missing_echo = tmp_path / "missing-echo.json"
     missing_echo.write_text(json.dumps(document), encoding="utf-8")
     contract = load_contract(missing_echo)

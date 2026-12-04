@@ -37,7 +37,7 @@ export const AGENTS_DETAIL_ROWS_HOME: readonly AgentsDetailRowFixture[] = [
     harness: 'claude',
     preferredHarness: 'claude',
     capabilities: { 资料检索: true, 对比分析: true, 长文撰写: false },
-    cwd: '~/.hyprial/agents/researcher',
+    cwd: '~/.mobe/agents/researcher',
     lastActiveAtMs: 1793604120000,
     activityHints: {
       agentHomeMtimeMs: 1793604060000,
@@ -324,7 +324,7 @@ export function censusResponse(
   return {
     ok: true,
     readAtMs: 1793604060000,
-    registry: { path: '/tmp/hyprial-example/state/agents.sqlite3', version: 1 },
+    registry: { path: '/tmp/mobe-example/state/agents.sqlite3', version: 1 },
     agents: row === null ? [] : [{ ...row }],
     totals: {
       agents: row === null ? 0 : 1,

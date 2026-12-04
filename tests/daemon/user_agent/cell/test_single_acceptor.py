@@ -17,15 +17,15 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.delivery.user.actor import UserDeliveryActor
-from hyprial.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
-from hyprial.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
-from hyprial.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
-from hyprial.daemon.impl.application.messaging.inbox_surface.send_targets.user import (
+from mobe.daemon.impl.delivery.user.actor import UserDeliveryActor
+from mobe.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
+from mobe.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
+from mobe.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
+from mobe.daemon.impl.application.messaging.inbox_surface.send_targets.user import (
     accepts_owner_copy,
 )
-from hyprial.daemon.impl.cells.model import CellMember
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
+from mobe.daemon.impl.cells.model import CellMember
+from mobe.kernel.impl.actor_runtime import AdmissionResult
 from tests.daemon.conversations.user_target.user_target_support import boot_with_user_agent
 from tests.support.golden.app import ADAPTER, golden_daemon as golden_daemon
 from tests.support.identity.cell_push import edit_gateway, install_cell, user_agent_cell
@@ -246,7 +246,7 @@ def test_receiver_owns_is_exactly_the_injected_predicate(tmp_path) -> None:
 def test_prepare_delivery_passes_the_owner_through_without_profiles(
     tmp_path, actor_host
 ) -> None:
-    from hyprial.daemon.impl.delivery.user.actor import DeliveryPrepared, PrepareDelivery
+    from mobe.daemon.impl.delivery.user.actor import DeliveryPrepared, PrepareDelivery
 
     receiver = ReceiverUserDelivery(
         node_id="n", ledger=UserDeliveryLedger(tmp_path / "d.json"),

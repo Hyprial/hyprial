@@ -1,7 +1,7 @@
 """Catalog registration for the existing PAC GC preview."""
 
-from hyprial.daemon.impl.pac.actors.gc import PacGc
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.daemon.impl.pac.actors.gc import PacGc
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
 from tests.daemon.ipc.contracts.agent.test_relations_specs import app as app
 
 
@@ -20,8 +20,8 @@ def test_real_empty_preview_has_a_registry_binding(app, tmp_path):
 
 
 def test_preview_with_database_advances_observation_without_destroying(app):
-    from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-    from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.daemon.impl.pac.graphs.reactor import NullSender
+    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
 
     service = GraphWorkflowService(state_dir=app.state_dir, owner=app.owner, machine=app.node_id,
                                    sender=NullSender(), start_thread=False)
@@ -41,7 +41,7 @@ def test_preview_with_database_advances_observation_without_destroying(app):
 
 def test_unavailable_preserves_code_message_and_no_data(app):
     import pytest
-    from hyprial.kernel import DaemonRequestError
+    from mobe.kernel import DaemonRequestError
 
     app._pac_gc = None
     with pytest.raises(DaemonRequestError) as caught:
@@ -53,7 +53,7 @@ def test_unavailable_preserves_code_message_and_no_data(app):
 
 def test_restore_gate_and_missing_binding_do_not_call_collector(app, monkeypatch):
     import pytest
-    from hyprial.kernel import DaemonRequestError, ipc_errors
+    from mobe.kernel import DaemonRequestError, ipc_errors
 
     class Collector:
         def preview(self):
@@ -78,7 +78,7 @@ def test_restore_gate_and_missing_binding_do_not_call_collector(app, monkeypatch
 
 def test_worker_relay_does_not_expose_preview():
     import pytest
-    from hyprial.kernel import WorkerBinding, WorkerChannelError, bound_request, ipc_errors
+    from mobe.kernel import WorkerBinding, WorkerChannelError, bound_request, ipc_errors
 
     binding = WorkerBinding('agent:owner:node:worker', 'session-1', 'epoch-1')
     with pytest.raises(WorkerChannelError) as caught:
@@ -92,8 +92,8 @@ def test_real_socket_refuses_nonobject_before_unavailable(app):
     from uuid import uuid4
 
     import pytest
-    from hyprial.kernel import RequestPortError, daemon_request, example_to_json, ipc_errors
-    from hyprial.daemon.impl.request_catalog.pac_gc.examples import EXAMPLES
+    from mobe.kernel import RequestPortError, daemon_request, example_to_json, ipc_errors
+    from mobe.daemon.impl.request_catalog.pac_gc.examples import EXAMPLES
     from tests.integration.service_connect.test_service_connect_integration import _IdleRuntime
 
     app.socket_path = Path('/tmp') / f'pac-gc-{uuid4().hex}.sock'
@@ -131,8 +131,8 @@ def test_real_socket_returns_populated_collector_without_deleting(app, tmp_path)
     from pathlib import Path
     from uuid import uuid4
 
-    from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-    from hyprial.kernel import daemon_request
+    from mobe.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.kernel import daemon_request
     from tests.daemon.pac.lifecycle.test_pac_gc import (
         Application, Runtime, _close, _gc, _register_owned_worker, _service, _start_owned,
     )

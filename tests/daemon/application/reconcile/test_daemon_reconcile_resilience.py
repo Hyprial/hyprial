@@ -14,7 +14,7 @@ this host exceeds it.
 from __future__ import annotations
 
 from tests.support.identity.cell_runtime import registry_cell_runtime
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import shutil
@@ -27,16 +27,16 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     MemoryDeliveryTransport,
 )
-from hyprial.biz.impl.routine.execution.service import RoutineService
+from mobe.biz.impl.routine.execution.service import RoutineService
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.actor_hosts import new_actor_host
 
 #: How long `routine.remove` may take while the source query is blocked.  It
@@ -99,7 +99,7 @@ def _app(state: Path) -> DaemonApplication:
         state_dir=state / "state",
         socket_path=state / "state" / "daemon.sock",
         node_id="reconcile-resilience-test",
-        hyprial_home=state / "home",
+        mobe_home=state / "home",
         **_app_injections(),
     )
 
@@ -268,7 +268,7 @@ def _ipc_ps(socket_path: Path, *, timeout: float = 2.0) -> dict[str, Any]:
 
 
 def test_failed_reconcile_tick_is_logged_and_the_daemon_survives() -> None:
-    root = Path(tempfile.mkdtemp(prefix="hyprial-rc-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-rc-", dir=mobe_test_tmp_root()))
     app = _app(root)
     _wire(app, root)
     runtime = _RaisingRuntime()
@@ -316,7 +316,7 @@ def test_failed_reconcile_tick_is_logged_and_the_daemon_survives() -> None:
 def test_failed_workflow_tick_is_logged_and_the_daemon_survives() -> None:
     """A workflow tick crash is logged and cannot unwind the accept loop."""
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-rc-wf-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-rc-wf-", dir=mobe_test_tmp_root()))
     app = _app(root)
     _wire(app, root)
     app._runtime = _WorkingRuntime()  # type: ignore[assignment]
@@ -367,7 +367,7 @@ def test_slow_workflow_tick_does_not_block_daemon_ipc() -> None:
     into a missing/late ACK on every adapter.
     """
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-rc-wf-ipc-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-rc-wf-ipc-", dir=mobe_test_tmp_root()))
     app = _app(root)
     _wire(app, root)
     app._runtime = _WorkingRuntime()  # type: ignore[assignment]
@@ -406,7 +406,7 @@ def test_slow_workflow_tick_does_not_block_daemon_ipc() -> None:
 def test_workflow_status_waiting_for_tick_does_not_convoy_adapter_ipc() -> None:
     """A service-lock waiter must not retain the daemon-wide IPC lock."""
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-rc-wf-convoy-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-rc-wf-convoy-", dir=mobe_test_tmp_root()))
     app = _app(root)
     _wire(app, root)
     app._runtime = _WorkingRuntime()  # type: ignore[assignment]
@@ -459,7 +459,7 @@ def test_workflow_status_waiting_for_tick_does_not_convoy_adapter_ipc() -> None:
 def test_routine_remove_bypasses_external_io_and_cannot_be_resurrected() -> None:
     """Source I/O is outside the actor; its stale completion cannot resurrect."""
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-rc-routine-lock-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-rc-routine-lock-", dir=mobe_test_tmp_root()))
     app = _app(root)
     _wire(app, root)
     app._runtime = _WorkingRuntime()  # type: ignore[assignment]
@@ -568,7 +568,7 @@ def test_maintenance_ticks_orgfs_anti_entropy_each_pass(
     The tick itself never raises (see the orgfs anti-entropy tests).
     """
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-rc-ae-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-rc-ae-", dir=mobe_test_tmp_root()))
     app = _app(root)
     _wire(app, root)
     app._runtime = _WorkingRuntime()  # type: ignore[assignment]

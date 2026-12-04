@@ -2,7 +2,7 @@
 
 Decisions pinned by these tests (docs/design/agent-teleport-protocol.md §2):
 
-- The public surface is ``hyprial.daemon.impl.teleport.protocol``; it is
+- The public surface is ``mobe.daemon.impl.teleport.protocol``; it is
   imported lazily through ``protocol()`` so a missing package fails each test
   on its own instead of failing collection.
 - Every message is a frozen dataclass with snake_case attributes and keyword
@@ -32,7 +32,7 @@ import base64
 import importlib
 from types import ModuleType
 
-PROTOCOL = "hyprial.daemon.impl.teleport.protocol"
+PROTOCOL = "mobe.daemon.impl.teleport.protocol"
 OPERATION_ID = "op-4a"
 PUBLIC_KEY = bytes(range(32))
 PUBLIC_KEY_B64 = base64.b64encode(PUBLIC_KEY).decode("ascii")

@@ -29,9 +29,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.service_grants.enforcement import wiring
-from hyprial.daemon.impl.service_grants.service import ServiceGrantService
-from hyprial.kernel import AdmissionResult
+from mobe.daemon.impl.service_grants.enforcement import wiring
+from mobe.daemon.impl.service_grants.service import ServiceGrantService
+from mobe.kernel import AdmissionResult
 from tests.daemon.service_grants.enforcement._support import (
     ALICE_NODE,
     BOB_NODE,

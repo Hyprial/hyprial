@@ -13,10 +13,10 @@ import json
 import threading
 import time
 
-from hyprial.shell.impl.request_http import config as config_module
-from hyprial.shell.impl.request_http import server as server_module
-from hyprial.shell.impl.request_http.config import server_json_path
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe.shell.impl.request_http import config as config_module
+from mobe.shell.impl.request_http import server as server_module
+from mobe.shell.impl.request_http.config import server_json_path
+from mobe.shell.impl.request_http.server import RequestHttpServer
 
 from .support import OTHER, OWNER, Gate, PhaseDaemon, get, gui_config, with_owner, write_home
 

@@ -110,7 +110,7 @@ class Expected(AssertionError):
 
 def run_json(daemon: Any, *args: str, exits: tuple[int, ...] = (0, 1),
              env: dict[str, str] | None = None) -> dict[str, Any]:
-    """One hyprial command with ``--json``; the parsed object (a failure is data)."""
+    """One mobe command with ``--json``; the parsed object (a failure is data)."""
 
     if env is None:
         return daemon.command(*args, "--json", exits=exits)
@@ -132,7 +132,7 @@ def require_ok(command: str, result: dict[str, Any], expected: str = "ok:true") 
 def group_row_id(group_id: str, entry_id: str, member_id: str) -> str:
     """The row id the daemon derives for one member's row of one entry."""
 
-    return str(uuid5(NAMESPACE_URL, f"hyprial:group-row:{group_id}:{entry_id}:{member_id}"))
+    return str(uuid5(NAMESPACE_URL, f"mobe:group-row:{group_id}:{entry_id}:{member_id}"))
 
 
 def durable_rows(daemon: Any, conversation_id: str) -> list[dict[str, Any]]:

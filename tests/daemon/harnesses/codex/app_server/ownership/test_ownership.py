@@ -15,8 +15,8 @@ import threading
 import time
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.harnesses.codex import _managed_process_group, _spawn_managed_codex, CodexAppServerClient, _OwnedProcessGroup, _process_birth_identity
-from hyprial.daemon.impl.harnesses.streaming import StreamingTurnProcess
+from mobe.daemon.impl.harnesses.codex import _managed_process_group, _spawn_managed_codex, CodexAppServerClient, _OwnedProcessGroup, _process_birth_identity
+from mobe.daemon.impl.harnesses.streaming import StreamingTurnProcess
 
 from ..support import (
     _FakeWindowsProcessGroup,
@@ -77,11 +77,11 @@ def test_windows_codex_spawn_requires_and_uses_a_job_owned_group(
         return "fallback-proc"
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.codex.process.asyncio.create_subprocess_exec",
+        "mobe.daemon.impl.harnesses.codex.process.asyncio.create_subprocess_exec",
         fake_exec,
     )
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.codex.process.spawn_kwargs",
+        "mobe.daemon.impl.harnesses.codex.process.spawn_kwargs",
         lambda: {"creationflags": 512},
         raising=False,
     )
@@ -95,10 +95,10 @@ def test_windows_codex_spawn_requires_and_uses_a_job_owned_group(
 def test_npm_platform_selects_win32_when_file_modes_are_insignificant(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hyprial.daemon.impl.harnesses.codex import process as codex_process
+    from mobe.daemon.impl.harnesses.codex import process as codex_process
 
     monkeypatch.setattr(
-        "hyprial.kernel.impl.manysys.interface.file_modes_are_significant",
+        "mobe.kernel.impl.manysys.interface.file_modes_are_significant",
         lambda: False,
     )
     assert codex_process._npm_platform() == "win32"
@@ -107,7 +107,7 @@ def test_npm_platform_selects_win32_when_file_modes_are_insignificant(
 def test_interactive_app_server_spawns_and_stops_via_manysys_seams(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import hyprial.daemon.impl.harnesses.codex.app_server as app_server_module
+    import mobe.daemon.impl.harnesses.codex.app_server as app_server_module
 
     _fake_windows_process_group(monkeypatch)
     popen_calls: list[dict[str, object]] = []
@@ -232,11 +232,11 @@ def test_force_close_refuses_reused_process_group_identity(monkeypatch) -> None:
     owner = _OwnedProcessGroup()
     identities = iter(("birth-original", "birth-reused"))
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.codex.process._process_birth_identity", lambda _pid: next(identities)
+        "mobe.daemon.impl.harnesses.codex.process._process_birth_identity", lambda _pid: next(identities)
     )
     signals: list[tuple[int, int]] = []
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.codex.process.os.killpg",
+        "mobe.daemon.impl.harnesses.codex.process.os.killpg",
         lambda pid, signum: signals.append((pid, signum)),
     )
     owner.register(4242)
@@ -277,7 +277,7 @@ def test_stop_during_register_identity_query_is_sticky_and_cleans_new_group(
         assert release.wait(2.0)
         return original(pid)
 
-    monkeypatch.setattr("hyprial.daemon.impl.harnesses.codex.process._process_birth_identity", delayed_identity)
+    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.process._process_birth_identity", delayed_identity)
     outcome: list[BaseException | None] = []
 
     def register() -> None:
@@ -320,7 +320,7 @@ def test_stop_after_identity_before_ownership_publish_rejects_register(
         return identity
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.codex.process._process_birth_identity", stop_after_identity
+        "mobe.daemon.impl.harnesses.codex.process._process_birth_identity", stop_after_identity
     )
     try:
         with pytest.raises(ConnectionError, match="stopping"):
@@ -339,7 +339,7 @@ def test_repeated_force_close_completes_a_previously_incomplete_cleanup(
     destructive_signals = 0
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.codex.process._process_birth_identity", lambda _pid: "birth"
+        "mobe.daemon.impl.harnesses.codex.process._process_birth_identity", lambda _pid: "birth"
     )
 
     def killpg(_pid: int, signum: int) -> None:
@@ -352,7 +352,7 @@ def test_repeated_force_close_completes_a_previously_incomplete_cleanup(
         if destructive_signals >= 4:
             alive = False
 
-    monkeypatch.setattr("hyprial.daemon.impl.harnesses.codex.process.os.killpg", killpg)
+    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.process.os.killpg", killpg)
     owner.register(4242)
 
     owner.force_close()
@@ -368,10 +368,10 @@ def test_unreadable_rejected_generation_is_not_reported_stopped(
 ) -> None:
     owner = _OwnedProcessGroup()
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.codex.process._process_birth_identity", lambda _pid: None
+        "mobe.daemon.impl.harnesses.codex.process._process_birth_identity", lambda _pid: None
     )
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.codex.process.os.killpg",
+        "mobe.daemon.impl.harnesses.codex.process.os.killpg",
         lambda *_a, **_k: (_ for _ in ()).throw(PermissionError()),
     )
 
@@ -397,9 +397,9 @@ def test_process_stop_before_spawn_rejects_late_generation_within_deadline(
         return process
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.codex.process.asyncio.create_subprocess_exec", delayed_spawn
+        "mobe.daemon.impl.harnesses.codex.process.asyncio.create_subprocess_exec", delayed_spawn
     )
-    monkeypatch.setattr("hyprial.daemon.impl.harnesses.codex.client.PROCESS_STOP_TIMEOUT_SECONDS", 0.1)
+    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.client.PROCESS_STOP_TIMEOUT_SECONDS", 0.1)
     process = fake_process("complete")
     stop_error: list[BaseException] = []
 
@@ -445,8 +445,8 @@ def test_process_stop_during_identity_rejects_generation_within_deadline(
         assert release.wait(2.0)
         return original(pid)
 
-    monkeypatch.setattr("hyprial.daemon.impl.harnesses.codex.process._process_birth_identity", delayed_identity)
-    monkeypatch.setattr("hyprial.daemon.impl.harnesses.codex.client.PROCESS_STOP_TIMEOUT_SECONDS", 0.1)
+    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.process._process_birth_identity", delayed_identity)
+    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.client.PROCESS_STOP_TIMEOUT_SECONDS", 0.1)
     process = fake_process("complete")
     stop_error: list[BaseException] = []
 

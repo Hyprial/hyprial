@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:hyprial:pac:public-events:v1",
+  "$id": "urn:mobe:pac:public-events:v1",
   "oneOf": [
     {
       "$ref": "#/$defs/snapshot"

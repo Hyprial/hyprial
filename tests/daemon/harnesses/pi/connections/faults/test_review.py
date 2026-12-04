@@ -7,7 +7,7 @@ import subprocess
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.pi.loader import PI_CONTROLLED_LOADER
+from mobe.daemon.impl.harnesses.pi.loader import PI_CONTROLLED_LOADER
 from ..support import options, reservation, running
 from .test_claims import instrumented
 
@@ -67,13 +67,13 @@ def test_receipt_symlink_reports_storage_failure_before_sdk(tmp_path):
     receipt = Path(payload["receiptPath"])
     receipt.parent.mkdir()
     target = tmp_path / "foreign.json"
-    target.write_text('{"schema":"hyprial-pi-loader-v1"}')
+    target.write_text('{"schema":"mobe-pi-loader-v1"}')
     receipt.symlink_to(target)
     child = instrumented(tmp_path, payload, env, "")
     _, stderr = child.communicate('', timeout=15)
-    assert "HYPRIAL_PI_START_FAILURE:MODEL_COMBINATION_UNSUPPORTED\nadmission/session-storage" in stderr
+    assert "MOBE_PI_START_FAILURE:MODEL_COMBINATION_UNSUPPORTED\nadmission/session-storage" in stderr
     assert not reservation(payload).exists()
-    assert target.read_text() == '{"schema":"hyprial-pi-loader-v1"}'
+    assert target.read_text() == '{"schema":"mobe-pi-loader-v1"}'
 
 
 @pytest.mark.parametrize("cost", [0, None, {"total": 0}])

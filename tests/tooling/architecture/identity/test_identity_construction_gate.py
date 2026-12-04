@@ -6,7 +6,7 @@ import ast
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
-SOURCE_ROOT = REPO_ROOT / "src" / "hyprial"
+SOURCE_ROOT = REPO_ROOT / "src" / "mobe"
 
 # Compatibility-only construction from pre-validation stored/migration data.
 # Each call preserves the former f"user:{value}" output; new identity writers

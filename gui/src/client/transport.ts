@@ -188,12 +188,12 @@ export class HttpTransport {
       }
       // Transport-owned headers always win over caller-supplied values.
       headers.delete('authorization');
-      headers.delete('x-hyprial-view');
-      headers.delete('x-hyprial-generation');
-      headers.delete('x-hyprial-csrf');
-      headers.delete('x-hyprial-catalog-digest');
+      headers.delete('x-mobe-view');
+      headers.delete('x-mobe-generation');
+      headers.delete('x-mobe-csrf');
+      headers.delete('x-mobe-catalog-digest');
       for (const [name, value] of Object.entries(authHeaders)) headers.set(name, value);
-      if (expectedDigest) headers.set('x-hyprial-catalog-digest', expectedDigest);
+      if (expectedDigest) headers.set('x-mobe-catalog-digest', expectedDigest);
 
       try {
         response = await fetchImpl(`${this.#baseUrl}/daemon/request/${method}`, {
@@ -226,8 +226,8 @@ export class HttpTransport {
       if (caller) caller.removeEventListener('abort', onCallerAbort);
     }
 
-    const actualDigest = response.headers.get('x-hyprial-catalog-digest');
-    const requestIdHeader = response.headers.get('x-hyprial-request-id');
+    const actualDigest = response.headers.get('x-mobe-catalog-digest');
+    const requestIdHeader = response.headers.get('x-mobe-request-id');
     const status = response.status;
     let parsed: unknown;
     try {
@@ -465,10 +465,10 @@ export class HttpTransport {
       if (caller) caller.removeEventListener('abort', onCallerAbort);
     }
 
-    const actualDigest = response.headers.get('x-hyprial-catalog-digest');
+    const actualDigest = response.headers.get('x-mobe-catalog-digest');
     const base: RequestDiagnostics = {
       method: 'catalog',
-      requestId: response.headers.get('x-hyprial-request-id'),
+      requestId: response.headers.get('x-mobe-request-id'),
       status: response.status,
       dispatch: 'dispatched',
       catalogDigest: actualDigest,
@@ -629,9 +629,9 @@ export class HttpTransport {
       includeCsrf ? this.#credential(this.#auth.csrf, 'CSRF') : Promise.resolve(''),
     ]);
     return {
-      'x-hyprial-view': view,
-      'x-hyprial-generation': generation,
-      ...(includeCsrf ? { 'x-hyprial-csrf': csrf } : {}),
+      'x-mobe-view': view,
+      'x-mobe-generation': generation,
+      ...(includeCsrf ? { 'x-mobe-csrf': csrf } : {}),
     };
   }
 

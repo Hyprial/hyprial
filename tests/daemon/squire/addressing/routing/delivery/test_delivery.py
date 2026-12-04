@@ -5,21 +5,21 @@ import time
 from dataclasses import replace
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.adapters.user_delivery.ledger import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.adapters.user_delivery.ledger import (
     USER_DELIVERY_LEDGER_MAX_ENTRIES,
     USER_DELIVERY_LEDGER_RETENTION_DAYS,
     UserDeliveryLedger,
 )
-from hyprial.daemon.impl.adapters.user_delivery.transport import (
+from mobe.daemon.impl.adapters.user_delivery.transport import (
     ZenohUserDeliveryEndpoint,
     ZenohUserDeliveryTransport,
 )
-from hyprial.daemon.impl.delivery.user.ports import display_sender, UserDeliveryRequest, UserDeliveryResult
-from hyprial.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
-from hyprial.daemon.impl.delivery.user.actor import UserDeliveryActor
-from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.daemon.impl.delivery.user.ports import display_sender, UserDeliveryRequest, UserDeliveryResult
+from mobe.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
+from mobe.daemon.impl.delivery.user.actor import UserDeliveryActor
+from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.golden.app import golden_daemon as golden_daemon
 
 from ..support import (
@@ -451,8 +451,8 @@ def test_missing_user_delivery_is_transient_while_starting_or_stopping(
     # A drain in either window must retry, or every restart would terminally
     # fail alerts that were merely early.  Only a settled daemon with no user
     # delivery configured is a permanent refusal.
-    from hyprial.kernel import ipc_errors
-    from hyprial.daemon.impl.inbox.links.io import InboxIoError
+    from mobe.kernel import ipc_errors
+    from mobe.daemon.impl.inbox.links.io import InboxIoError
 
     app = DaemonApplication(
         state_dir=tmp_path / "state",

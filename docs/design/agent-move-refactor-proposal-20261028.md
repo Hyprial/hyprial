@@ -10,7 +10,7 @@ R3.1 的独立复核仅绑定 `275573d88d86b1e06572d39344dfddbe3fdfe250`：P1–
 
 2026-10-29 设计收简：Q1 的六项确认信息已获 cc-sw-review 对 `9d5110cafd10d1d506d3181ebe2c63cbe424af1e` 独立复核成立。本次按用户新裁决补 Q2 的唯一业务归属、领域事实归属及待定责任的确定人/时间，撤掉 Q3 的跨单替代机制。`--replaces` 是作者在 `3ac5381d0` 草稿中增加、未经用户单独选定的参数；当前不提供 `--replace`/`--replaces` 或 `replacesMoveId` 字段，也不管理后继链。只管理每张单自己的生命周期，以源端唯一选择和既有执行围栏处理竞争。本 head 另交精确 SHA 复核，不能沿用旧判词；其余领域接口和实施前置仍开放。
 
-目标：**0.5.5.2，集成分支 `intg/agent-move`**。先交付真实 Squire/headless Pi 的完整迁移，再交付 DeepSeek SDK，最终覆盖所有支持通过 hyprial 入网的 agent 形态。Pi 使用 DeepSeek 模型不等于 DeepSeek SDK。
+目标：**0.5.5.2，集成分支 `intg/agent-move`**。先交付真实 Squire/headless Pi 的完整迁移，再交付 DeepSeek SDK，最终覆盖所有支持通过 mobe 入网的 agent 形态。Pi 使用 DeepSeek 模型不等于 DeepSeek SDK。
 
 ## 1. 审核基准：#2006 不能被讨论记录替代
 
@@ -32,7 +32,7 @@ R3.1 的独立复核仅绑定 `275573d88d86b1e06572d39344dfddbe3fdfe250`：P1–
 
 **明确请求审核方确认的变更，不能暗中视为已批准：**
 
-1. **F1／命令树**：#2006 §2.1 是 `agent move <name>` 加顶层 `hyprial move`；用户要求所有动作归 `hyprial agent move`。本案改成纯组 + `start`，消除原位置参数冲突，移除独立顶层协议组。协议细节原则上留 daemon；确需用户诊断的仍放本组。
+1. **F1／命令树**：#2006 §2.1 是 `agent move <name>` 加顶层 `mobe move`；用户要求所有动作归 `mobe agent move`。本案改成纯组 + `start`，消除原位置参数冲突，移除独立顶层协议组。协议细节原则上留 daemon；确需用户诊断的仍放本组。
 2. **握手**：用源 request、目标 invite 对同一不可变计划确认，允许任一先发起，替代单向 approve；不恢复已取消的邀请链接。双方齐备只表示可申请开始，不自动搬迁。R4 按用户选择固定 moveId→planDigest；改变批准条件另建单，不继承旧同意。
 3. **兼容探测实现需修订，版本门保持**：#2006 §2.3 引用的旧 runtime probe 实际是本地 smolvm 实验，并非远端版本探测。本案经认证的网络能力端口核对版本及所需能力，不通过试执行迁移动作或猜测错误来判版本；不可达、未授权与协议不支持分开。最低 host 版本采用单一契约常量 `MIN_MOVE_HOST_VERSION`，提议值为 `0.5.5.2`，最终随组织确认的首发版本钉定；版本号不能代替 ACL/所需能力实际可用。可认证地判定低于下界/缺必要协议时返回 `MOVE_PROTOCOL_UNAVAILABLE`，正文含对端版本及需升级下界。先升级目标 B、再升级源 A；无旧动词 alias、无静默试旧协议或 SSH 回退。端口 owner/schema/信任锚及防枚举仍待 §13 M2 关闭，不能把替换探测实现说成已完成。
 4. **失败自报**：目标不能启动时不能由 CLI/daemon 冒名自报；如实显示“落地但未恢复、自报缺失”，保留源 hold。S4 应覆盖这个不能伪造成功的分支。
@@ -85,7 +85,7 @@ A 上已经在工作的 agent，保留角色、可恢复的会话、工作目录
 
 源 owner 决定“我的 agent 愿不愿意搬”；B 的有权管理员决定“我是否接收这一个实例，给它什么运行条件”。agent 的 owner 不因换 host 变更。不同 owner 管理两台 host 的托管，需要双方合法授权；不能把它偷换为跨 org，或默认为转让 agent 所有权。
 
-首轮验收为 **Squire/headless Pi**，Pi 原生凭据和 `hyprial secret` 两条来源分别验证。第二优先级为 **DeepSeek SDK**。最终按已注册 harness 的能力适配扩展 headless/TUI 等形态，不以现在白名单里的一行字宣称全部支持。
+首轮验收为 **Squire/headless Pi**，Pi 原生凭据和 `mobe secret` 两条来源分别验证。第二优先级为 **DeepSeek SDK**。最终按已注册 harness 的能力适配扩展 headless/TUI 等形态，不以现在白名单里的一行字宣称全部支持。
 
 安全范围遵照用户澄清：防其他普通用户和 agent 读取或篡改秘密、上下文、工作目录；root/管理员不在防护范围内。host 控制面可完成受控落地和必要的运行绑定，不允许操作者脚本随意改 agent 的 token、会话或工作树；不以“修复信任”为由 `git init`。整包保密与运行隔离分别验收。
 
@@ -97,16 +97,16 @@ A 上已经在工作的 agent，保留角色、可恢复的会话、工作目录
 
 | 动作／形式 | 完整语法 | 操作主体和效果 |
 |---|---|---|
-| check | `hyprial agent move check --agent squire --to B` | 源有权操作者/A：查身份、协议、接收策略、运行/隔离能力、凭据处置和资源；不建单、不停车、不导出秘密 |
-| request 创建 | `hyprial agent move request --agent squire --to B` | 源有权操作者/A：原子确认本实例未选其他未结束单，固定计划、建 M、记源意向及唯一选择，通知目标 |
-| request 同意 | `hyprial agent move request M` | 源有权操作者/A：原子选择已有邀请 M 并对固定计划记源意向；已有其他未结束选择则冲突 |
-| invite 创建 | `hyprial agent move invite --agent <source-agent-uri>` | 有权接收者/B：以当前 host 为目标，核实精确源实例并建 M，记目标意向及权威授权引用；多目标可邀请，不占源选择、不建空 agent |
-| invite 同意 | `hyprial agent move invite M` | 有权接收者/B：对已有申请的固定计划记目标接纳及权威授权引用 |
-| list | `hyprial agent move list` | 有读权限的参与方：发现已授权可见的迁移单，不扫描全 org 私有记录 |
-| status | `hyprial agent move status M` | 有读权限的参与方：看计划摘要、双方同意、授权/进度/证据、新鲜度和下一步 |
-| start | `hyprial agent move start M` | 源有权操作者/A：复核当前双方同意与授权，绑定唯一 operation；取得目标接纳后停源、传送，B 自动恢复 |
-| cancel | `hyprial agent move cancel M [--reason TEXT]` | 有权参与方：按实际阶段记录本人撤回、对方提议拒绝或执行取消请求；结果见 §7 |
-| retry | `hyprial agent move retry M` | 有恢复权限者：查询收据并继续原 operation 的允许步骤，复核授权；不另起执行、不强解锁 |
+| check | `mobe agent move check --agent squire --to B` | 源有权操作者/A：查身份、协议、接收策略、运行/隔离能力、凭据处置和资源；不建单、不停车、不导出秘密 |
+| request 创建 | `mobe agent move request --agent squire --to B` | 源有权操作者/A：原子确认本实例未选其他未结束单，固定计划、建 M、记源意向及唯一选择，通知目标 |
+| request 同意 | `mobe agent move request M` | 源有权操作者/A：原子选择已有邀请 M 并对固定计划记源意向；已有其他未结束选择则冲突 |
+| invite 创建 | `mobe agent move invite --agent <source-agent-uri>` | 有权接收者/B：以当前 host 为目标，核实精确源实例并建 M，记目标意向及权威授权引用；多目标可邀请，不占源选择、不建空 agent |
+| invite 同意 | `mobe agent move invite M` | 有权接收者/B：对已有申请的固定计划记目标接纳及权威授权引用 |
+| list | `mobe agent move list` | 有读权限的参与方：发现已授权可见的迁移单，不扫描全 org 私有记录 |
+| status | `mobe agent move status M` | 有读权限的参与方：看计划摘要、双方同意、授权/进度/证据、新鲜度和下一步 |
+| start | `mobe agent move start M` | 源有权操作者/A：复核当前双方同意与授权，绑定唯一 operation；取得目标接纳后停源、传送，B 自动恢复 |
+| cancel | `mobe agent move cancel M [--reason TEXT]` | 有权参与方：按实际阶段记录本人撤回、对方提议拒绝或执行取消请求；结果见 §7 |
+| retry | `mobe agent move retry M` | 有恢复权限者：查询收据并继续原 operation 的允许步骤，复核授权；不另起执行、不强解锁 |
 
 ### 4.1 参数、身份与确认边界
 
@@ -130,23 +130,23 @@ request/invite 无 MOVE_ID 时为创建，必须有上述创建参数；带 MOVE
 
 采用现有输出层和可信 request 上下文。适用 IPC 预览的动作只提交其绑定的 preview operationId，不重传可替换计划；短命预览 ID 不替代持久 moveId/双方同意/执行 operation。无需额外 `--yes` 或等价强制弹窗，明确动作承载意图，后端仍校验授权和固定计划。
 
-R4.2 不提供 `revise`、用户 `--revision`、跨单替代参数或旧 `--id` 同义写法；创建和确认 schema 都不接受跨单关联字段，不能把它保留为隐藏高级选项。撤回/拒绝统一到 cancel，用户恢复入口为 retry。没有独立 `agent invite`、顶层 `hyprial move`、approve 或 `--request`。包、凭据、落地、resume、receipt 是后端步骤，不逐项暴露用户命令。旧入口按 §10.5 处置，实际消费者同批更新，无 alias/shim。
+R4.2 不提供 `revise`、用户 `--revision`、跨单替代参数或旧 `--id` 同义写法；创建和确认 schema 都不接受跨单关联字段，不能把它保留为隐藏高级选项。撤回/拒绝统一到 cancel，用户恢复入口为 retry。没有独立 `agent invite`、顶层 `mobe move`、approve 或 `--request`。包、凭据、落地、resume、receipt 是后端步骤，不逐项暴露用户命令。旧入口按 §10.5 处置，实际消费者同批更新，无 alias/shim。
 
 `--json` 服从统一输出；筛选与持续观察暂不额外发明参数。现有 `--all` 含义并不统一，本稿不把它定义为“含终态”；若采用 `--follow`，需与公共层明确流式声明、游标、终止和输出格式，普通查询不自动变流。
 
 ### 4.2 源先申请：谁在哪里执行，如何知道单号
 
-1. A 的有权操作者执行 `hyprial agent move check --agent squire --to B`；检查不保留运行位置，也不代替 start 时复核。
-2. A 执行 `hyprial agent move request --agent squire --to B`，源权威原子登记 M1/固定 planDigest、源意向及本实例唯一选择后安排通知。显示“待目标同意”，投递未完成另列 delivery 状态；此时已不能另向 C 发起第二张申请，但 agent 继续正常运行至 start。
-3. B 的有权接收者通过既有通知得知 M1，也可用 `hyprial agent move list` 找到已授权收到的单，执行 `hyprial agent move status M1` 阅读 §4.1 的完整变更清单。
-4. B 执行 `hyprial agent move invite M1`；接纳/ACL 权威收据有效后，双方条件齐备才显示 ready。收到通知的 ACK 不替代此同意。
-5. A 执行 `hyprial agent move start M1`；A/B 当前事实重新核验后才开始。B 自动接收、落地、严格恢复；双方用 `hyprial agent move status M1` 查目标作者自报、网络续答和源退休证据。
+1. A 的有权操作者执行 `mobe agent move check --agent squire --to B`；检查不保留运行位置，也不代替 start 时复核。
+2. A 执行 `mobe agent move request --agent squire --to B`，源权威原子登记 M1/固定 planDigest、源意向及本实例唯一选择后安排通知。显示“待目标同意”，投递未完成另列 delivery 状态；此时已不能另向 C 发起第二张申请，但 agent 继续正常运行至 start。
+3. B 的有权接收者通过既有通知得知 M1，也可用 `mobe agent move list` 找到已授权收到的单，执行 `mobe agent move status M1` 阅读 §4.1 的完整变更清单。
+4. B 执行 `mobe agent move invite M1`；接纳/ACL 权威收据有效后，双方条件齐备才显示 ready。收到通知的 ACK 不替代此同意。
+5. A 执行 `mobe agent move start M1`；A/B 当前事实重新核验后才开始。B 自动接收、落地、严格恢复；双方用 `mobe agent move status M1` 查目标作者自报、网络续答和源退休证据。
 
 ### 4.3 目标先邀请
 
-1. B 的有权接收者执行 `hyprial agent move invite --agent <A上Squire的完整URI>`，核实精确实例与必需条件后建 M2，记目标意向并通知源方。
-2. A 的有权操作者通过通知或 `hyprial agent move list` 发现 M2，执行 `hyprial agent move status M2` 阅读 §4.1 的完整变更清单，再以 `hyprial agent move request M2` 原子选择并同意；本实例已有其他未结束选择则拒绝，不覆盖旧选择。
-3. 双方有效同意绑定同一计划且当前授权满足后，A 执行 `hyprial agent move start M2`；后续同源先申请流程。
+1. B 的有权接收者执行 `mobe agent move invite --agent <A上Squire的完整URI>`，核实精确实例与必需条件后建 M2，记目标意向并通知源方。
+2. A 的有权操作者通过通知或 `mobe agent move list` 发现 M2，执行 `mobe agent move status M2` 阅读 §4.1 的完整变更清单，再以 `mobe agent move request M2` 原子选择并同意；本实例已有其他未结束选择则拒绝，不覆盖旧选择。
+3. 双方有效同意绑定同一计划且当前授权满足后，A 执行 `mobe agent move start M2`；后续同源先申请流程。
 4. A 若需要不同 runtime/权限/凭据范围，必须按 §7.1 处置旧单、独立建新单，双方重新确认；不能把新增条件塞回 M2 或沿用旧 invite。
 
 多个目标 B/C 可以分别建邀请 M2/M3，均为 `pending-source`，不会锁住源 agent。源只选择一张；选中 M2 后，M3 保留待源确认/本次未选中，不能变成 ready 或启动，也不自动伪造拒绝或替用户选择。源可按权限拒绝其余邀请，邀请方可撤回，或按各单期限到期。成功迁移后，旧源实例/host 绑定的其他邀请不可在新位置继续使用。
@@ -301,7 +301,7 @@ B 的接纳与撤销在 B 的权威端口串行判定；A 的 start/cancel/签�
 
 | 分类 | 判据与操作 | 负例／阻塞 |
 |---|---|---|
-| 可授权随 agent 搬运 | 该 agent 合法使用的 provider/native 凭据，owner 明确选择，导出/安装由 identity 权威端口完成 | 多带未选择项、其他 agent/owner 的凭据即失败；Pi native 与 hyprial secret 分别实测 |
+| 可授权随 agent 搬运 | 该 agent 合法使用的 provider/native 凭据，owner 明确选择，导出/安装由 identity 权威端口完成 | 多带未选择项、其他 agent/owner 的凭据即失败；Pi native 与 mobe secret 分别实测 |
 | 需目标重新签发或重新认证 | host/设备绑定或不可导出的身份材料，按所属 identity/provider 的连续性规则处理 | 禁止复制源设备私钥冒充 B；缺重签/reauth 时显示阻塞，不能冷启冒充续接 |
 | 禁止携带 | 宿主凭据、其他主体秘密、原 secrets.sqlite/HMAC/WAL 及整库内容 | 合成植入禁带文件/条目，必须在导出和落地两侧拒绝；测试不使用生产秘密 |
 
@@ -325,7 +325,7 @@ B 控制面在准备期间拥有隔离 staging；home 属主交接由 identity/r
 
 agent 自报必须由 **B 上实际迁移后的 agent 身份** 通过既有 messaging 发送。CLI 不能代写 author；daemon 的 operation 状态也不能冒充 agent 说“我已搬好”。消息权威仍是原 messaging durable inbox/outbox 与其作者认证；move 事件只保存 messageId/作者/operation/摘要引用，查询经消息公共读取端口取得原文，不建第二 inbox。
 
-自报包含旧/新 URI、host 绑定、harness/runtime 版本、strict resume 结果引用、landedAt、未完成标记、需 reauth 项及 `hyprial agent move status M`。作者必须匹配当前目标实例与 epoch，同 org 且在该单读权限范围内传播，不公开凭据或会话内容。
+自报包含旧/新 URI、host 绑定、harness/runtime 版本、strict resume 结果引用、landedAt、未完成标记、需 reauth 项及 `mobe agent move status M`。作者必须匹配当前目标实例与 epoch，同 org 且在该单读权限范围内传播，不公开凭据或会话内容。
 
 目标只有落地、无法恢复或无实际 worker：daemon 可以报告 `landed-unverified`、`resume-unverified` 和 `agentReport: missing`，**不得强行启动空 agent 凑自报**。若真实目标 agent 能发送失败自报，也只反映其已验证事实。S4 明确分这两种情况，交审核方确认补充。
 
@@ -501,11 +501,11 @@ identity 落地按 `reserved → materializing → credentials-installing → bi
 
 P2 先建立传输和幂等基础，P3 再接完整握手，遵循 #2006 D1→D2→D3→D4 的依赖目的；隔离、凭据和失败负例从相关片就开始。生产可用前所有授权门必须齐全，不能以切片顺序为由先发布无 ACL 的迁移。
 
-**SSH 删除条件完整承接 #2006 §3.3**，三项同时成立后才删：① S1–S4 均在 Zenoh-only 下通过，**PATH 中没有 ssh 二进制也能运行**；② S5 真双机在 Zenoh 下 PASS、经确认的验收范围对应矩阵行更新且附原始读数，不能用未获批准的 harness 缩减绕过；③ runbook 的 SSH 前置（`--remote-hyprial`、SSH 免密、SSH 控制面）**整节删除**并留下“已退役”记录。
+**SSH 删除条件完整承接 #2006 §3.3**，三项同时成立后才删：① S1–S4 均在 Zenoh-only 下通过，**PATH 中没有 ssh 二进制也能运行**；② S5 真双机在 Zenoh 下 PASS、经确认的验收范围对应矩阵行更新且附原始读数，不能用未获批准的 harness 缩减绕过；③ runbook 的 SSH 前置（`--remote-mobe`、SSH 免密、SSH 控制面）**整节删除**并留下“已退役”记录。
 
 退役 PR 的证据还必须逐项写“退役会丢什么”，不能只有改名或删除行数：
 
-- `src/hyprial/daemon/impl/transfer/execution/ssh.py` 及其专用测试，包括 `tests/integration/transfer/runtime/test_transfer_ssh.py`；若先改名则列旧→新路径映射，再记录删除。
+- `src/mobe/daemon/impl/transfer/execution/ssh.py` 及其专用测试，包括 `tests/integration/transfer/runtime/test_transfer_ssh.py`；若先改名则列旧→新路径映射，再记录删除。
 - runbook “运维窗口”中依赖远端 shell 的预检步骤；列删除的实际条目及替代的 Zenoh/ACL 诊断。
 - “SSH 是否可用”类诊断器的旧意义、入口与消费者；说明删除或转为网络路由/ACL 诊断的结果。
 

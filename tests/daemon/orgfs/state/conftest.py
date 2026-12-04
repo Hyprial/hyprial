@@ -11,8 +11,8 @@ from typing import Any
 import pytest
 from pycrdt import Decoder, Doc, Map, Text
 
-from hyprial.daemon.impl.orgfs.state import FileStateStore, MemoryStateStore, StateStore
-from hyprial.identity import protected_directory_doc_id
+from mobe.daemon.impl.orgfs.state import FileStateStore, MemoryStateStore, StateStore
+from mobe.identity import protected_directory_doc_id
 
 SPACE_ID = "a2b5fb64-de25-4897-aaf1-0e25e2d83e93"
 OWNER = "user:bob.smith@example.com"

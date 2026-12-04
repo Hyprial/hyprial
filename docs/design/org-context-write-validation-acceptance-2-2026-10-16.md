@@ -23,7 +23,7 @@ R1 的读取改动又使合法 CRLF 文件的格式预检失败。
 Node 为 v24.21.0。
 所有 Python 命令均经 uv run 执行。
 手工探针使用临时 home；两套全量使用各自的 home 和 state。
-测试环境设置 HYPRIAL_NETWORK_ISOLATED=1。
+测试环境设置 MOBE_NETWORK_ISOLATED=1。
 未手工读取生产 org 槽、生产 daemon、凭据或用户配置。
 未启用 extensions.worktreeConfig，未使用 git config --worktree。
 未 push，未开 PR，未给其他 agent 发消息。
@@ -33,8 +33,8 @@ Node 为 v24.21.0。
 
 2.1 org status 没有恢复正文中的可展示字段。
 
-位置：src/hyprial/daemon/impl/org/store.py:400-446。
-位置：src/hyprial/shell/impl/cli/commands/org/commands.py:753-767。
+位置：src/mobe/daemon/impl/org/store.py:400-446。
+位置：src/mobe/shell/impl/cli/commands/org/commands.py:753-767。
 正文可解析、但对应采纳记录缺失时，status 返回成功和警告。
 不过结果没有正文的 version、publisher 或摘要。
 警告声称 showing the parsed body only，与实际输出不符。
@@ -62,7 +62,7 @@ tests/daemon/organizations/store/test_org_store.py 的对应测试也未核正�
 
 2.2 人读模式的警告同时进入 stdout。
 
-位置：src/hyprial/shell/impl/cli/commands/org/commands.py:723-737、763-766。
+位置：src/mobe/shell/impl/cli/commands/org/commands.py:723-737、763-766。
 org show、org show --full、org status 均调用 warn 输出 stderr。
 三条命令又把 warnings 放入结果，由通用渲染器写入 stdout。
 因此警告并非只走 stderr。
@@ -74,7 +74,7 @@ warnings:
   message: accepted org-context has no readable adoption record; showing the parsed body only
 
 stderr 同时包含：
-hyprial: accepted org-context has no readable adoption record; showing the parsed body only
+mobe: accepted org-context has no readable adoption record; showing the parsed body only
 
 JSON 模式符合纪律：stdout 恰好 1 个对象，warnings 位于对象内。
 人读模式不符合警告只走 stderr 的要求。
@@ -87,13 +87,13 @@ JSON 模式符合纪律：stdout 恰好 1 个对象，warnings 位于对象内�
 
 2.3 R1 的原始字节读取改动使 CRLF 格式预检退化。
 
-位置：src/hyprial/shell/impl/cli/commands/org/commands.py:106-131。
+位置：src/mobe/shell/impl/cli/commands/org/commands.py:106-131。
 validate 从 read_text 改成 read_bytes 后直接 decode，再交给 parser。
 原始字节用于摘要是正确的，但 parser 的围栏规则只接受 LF。
 把同一合法样本的换行全部改成 CRLF 后，--path 预检现在失败。
 这属于首验已通过的合法 --path 格式路径退化。
 
-命令：uv run python -m hyprial.cli org context validate --path /private/tmp/oc2-crlf.md --json。
+命令：uv run python -m mobe.cli org context validate --path /private/tmp/oc2-crlf.md --json。
 首验 bf5c47e5b：退出 0、ok:true、valid:true。
 当前 6fd9ff7ed：退出 1、ok:false、valid:false，错误为：
 org-context must contain exactly one fenced YAML block（line 1，column 1）。
@@ -196,8 +196,8 @@ docs/domains/org-context.example.md 已补预检命令。
 
 通用环境前缀记录在证据目录的 env.sh。
 前缀清除派单指定的 worker、代理和 GIT_CONFIG_* 变量。
-另清除 HYPRIAL_AGENT_DIR、HARNESS_SOCKET_PATH、HARNESS_CONFIG。
-设置独立 HYPRIAL_HOME、HARNESS_STATE_DIR 和网络隔离。
+另清除 MOBE_AGENT_DIR、HARNESS_SOCKET_PATH、HARNESS_CONFIG。
+设置独立 MOBE_HOME、HARNESS_STATE_DIR 和网络隔离。
 NO_PROXY/no_proxy 均为 127.0.0.1,localhost。
 PATH 前置派单指定的 Node 24 目录。
 

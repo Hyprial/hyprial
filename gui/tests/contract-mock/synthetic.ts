@@ -39,9 +39,9 @@ function operation(name: string, params: Doc, result: Doc, errors: Doc[], exampl
       '200': { content: { 'application/json': { schema: result } }, description: `${name} result` },
       default: { content: { 'application/json': { schema: { oneOf: errors } } }, description: 'Domain error envelope' },
     },
-    'x-hyprial-examples': examples,
-    ...(Object.keys(gaps).length > 0 ? { 'x-hyprial-example-gaps': gaps } : {}),
-    'x-hyprial-mutates': name === 'demo.write',
+    'x-mobe-examples': examples,
+    ...(Object.keys(gaps).length > 0 ? { 'x-mobe-example-gaps': gaps } : {}),
+    'x-mobe-mutates': name === 'demo.write',
   };
 }
 
@@ -151,7 +151,7 @@ export function syntheticOpenapi(): Doc {
     openapi: '3.1.0',
     info: { title: 'synthetic', version: '1' },
     paths,
-    'x-hyprial-methods': [],
+    'x-mobe-methods': [],
   };
 }
 

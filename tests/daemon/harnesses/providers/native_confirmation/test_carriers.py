@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.model_provider import pi_provider_environment
-from hyprial.daemon.impl.harnesses.agent_sdk import _validated_claude_launch_environment
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.model_provider import pi_provider_environment
+from mobe.daemon.impl.harnesses.agent_sdk import _validated_claude_launch_environment
 from tests.daemon.harnesses.agent_sdk.driver.identity.test_legacy_credential import launch as launch
 
 
@@ -36,7 +36,7 @@ def test_unsupported_pi_source_keeps_confirmation_unknown(tmp_path):
 @pytest.mark.parametrize("grant", [False, True])
 def test_claude_selects_native_only_without_environment_grant(launch, tmp_path, grant):
     registry, channel, spec, compose = launch
-    from hyprial.identity import install_native_credential_set
+    from mobe.identity import install_native_credential_set
 
     home = Path(registry.home_receipt("worker").path)
     install_native_credential_set(home, "claude", [(".credentials.json", b'{"synthetic":true}')],

@@ -26,15 +26,15 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import InvalidDeviceQuarantine
-from hyprial.daemon.impl.org.network.service import OrgNetworkService
-from hyprial.daemon.impl.orgfs.membership import Accepted, Rejected
-from hyprial.identity import (
+from mobe.daemon.impl.org.network.directory import InvalidDeviceQuarantine
+from mobe.daemon.impl.org.network.service import OrgNetworkService
+from mobe.daemon.impl.orgfs.membership import Accepted, Rejected
+from mobe.identity import (
     identity_slug,
     protected_directory_doc_id,
     protected_directory_node_id,
 )
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
+from mobe.identity.impl.device import DeviceRecord, write_device_record
 
 from tests.support.tailnet_membership import FakeMembershipSidecar, member
 

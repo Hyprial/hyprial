@@ -17,7 +17,7 @@ from pathlib import Path
 
 
 def scope(path: str) -> str:
-    if path.startswith("src/hyprial/"):
+    if path.startswith("src/mobe/"):
         return "product"
     if path.startswith(("notes/", "docs/notes/")):
         return "history"

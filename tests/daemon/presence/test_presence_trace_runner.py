@@ -75,7 +75,7 @@ def test_e2e001_diagnostic_failures_preserve_cli_result(tmp_path, monkeypatch) -
 
     monkeypatch.setattr(runner, "ALL_NODES", ())
     monkeypatch.setattr(runner, "artifacts_root", lambda: tmp_path)
-    monkeypatch.setenv("HYPRIAL_E2E_ROOT", str(tmp_path))
+    monkeypatch.setenv("MOBE_E2E_ROOT", str(tmp_path))
     monkeypatch.setattr(trace, "write", lambda _path: (_ for _ in ()).throw(OSError("write failed")))
     evidence = runner.capture_failure()
     assert evidence.is_dir()
@@ -105,7 +105,7 @@ def test_e2e001_original_failure_survives_inspect_and_trace_loss(
     monkeypatch.setattr(runner, "docker", lambda *_args, **_kwargs: (_ for _ in ()).throw(OSError("inspect unavailable")))
     monkeypatch.setattr(runner, "ALL_NODES", ())
     monkeypatch.setattr(runner, "artifacts_root", lambda: tmp_path)
-    monkeypatch.setenv("HYPRIAL_E2E_ROOT", str(tmp_path))
+    monkeypatch.setenv("MOBE_E2E_ROOT", str(tmp_path))
     monkeypatch.setattr(runner.PRESENCE_TRACE, "write", lambda _path: (_ for _ in ()).throw(OSError("trace unavailable")))
     monkeypatch.setattr(runner, "remove_resources", list)
     monkeypatch.setattr(runner, "self_check", list)

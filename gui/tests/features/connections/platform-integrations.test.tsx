@@ -256,7 +256,7 @@ describe('平台接入模块', () => {
     const table = await within(row).findByRole('table', { name: '平台身份明细' });
     expect(within(table).getAllByText('已采集')).toHaveLength(3);
     expect(within(table).getByRole('columnheader', { name: '记录状态' })).toBeVisible();
-    expect(within(table).queryByRole('columnheader', { name: 'Hyprial 账号' })).toBeNull();
+    expect(within(table).queryByRole('columnheader', { name: 'mobe 账号' })).toBeNull();
     expect(within(table).queryByRole('columnheader', { name: '身份绑定' })).toBeNull();
     expect(within(table).queryByRole('button', { name: '查询绑定' })).toBeNull();
     expect(within(table).queryByRole('button', { name: '配置绑定' })).toBeNull();
@@ -295,7 +295,7 @@ describe('平台接入模块', () => {
     expect(within(table).getByText('李四')).toBeVisible();
     expect(within(table).getByText('已核验')).toBeVisible();
     expect(within(table).getByText('张三')).toBeVisible();
-    expect(within(table).queryByRole('columnheader', { name: 'Hyprial 账号' })).toBeNull();
+    expect(within(table).queryByRole('columnheader', { name: 'mobe 账号' })).toBeNull();
   });
 
   it('does not show rows from a stale list after switching platforms', async () => {

@@ -2,9 +2,9 @@
 
 - **Unit**: `sidecar-rename-reachability` · **Author**: infra-op · 2026-09-11
 - **Base**: `origin/dev` at `c4d53fdb` (all line numbers below are read at that SHA)
-- **Repo to change**: `HyprialOS/harness-bridge` — `src/hyprial/home_migration.py` and
+- **Repo to change**: `HyprialOS/harness-bridge` — `src/mobe/home_migration.py` and
   `tests/test_home_migration.py`
-- **Found by**: hyprial-developer, 2026-09-11, reviewing #440's rename line
+- **Found by**: mobe-developer, 2026-09-11, reviewing #440's rename line
 - **Status**: spec. ⛔ infra-op does not implement this.
 - ⚠️ **Separate from `docs/design/design-sidecar-via-login.md` (#458)** on purpose: that unit changes
   the *install* flow and its reviewer is the install/consent surface; this one changes *home
@@ -22,14 +22,14 @@ home_migration.py:66  def _migrate_sidecar_binary_name(destination: Path) -> Non
                                                           ⭐ "already-migrated"
 ⇒ but the ONLY call is :174, and :174 sits AFTER :152's early return:
    :152  return LegacyHomeMigrationResult(False, "destination-exists", source, destination)
-⇒ ⇒ 🔑 an already-migrated home (`~/.hyprial` exists) returns at :152 and never reaches :174
+⇒ ⇒ 🔑 an already-migrated home (`~/.mobe` exists) returns at :152 and never reaches :174
 ⇒ ⇒ ⇒ ⛔ so the function never runs in the exact situation its docstring names
 ```
 
 ### 0.2 ⛔ INVALID reachability story — do not use this one
 
 The first framing was "machines that migrated before the rename code existed". That set is
-**empty by construction**, and hyprial-developer verified it and withdrew it:
+**empty by construction**, and mobe-developer verified it and withdrew it:
 
 ```
 899b0fbc^1 (dev before #440) ⇒ home_migration file count = 0
@@ -64,8 +64,8 @@ old sidecar" and you find zero, and the obvious reading of that zero is "this do
 ## 0.4 ⚠️ And the consequence is BOUNDED — write the bound, or this gets mis-prioritised
 
 ```
-⭐ READING: `h2b-tsnet` appears 0 times in src/hyprial/tsnet_sidecar.py
-⇒ 🔑 verify_installed_sidecar() looks only at bin/hyprial-tsnet ⇒ returns SIDECAR_MISSING
+⭐ READING: `h2b-tsnet` appears 0 times in src/mobe/tsnet_sidecar.py
+⇒ 🔑 verify_installed_sidecar() looks only at bin/mobe-tsnet ⇒ returns SIDECAR_MISSING
 ⇒ ⇒ ✅ so the machine still WORKS: login reports the sidecar as absent and offers to fetch it
 ```
 
@@ -86,21 +86,21 @@ does not do, which is the kind of defect that survives review by being believed.
 ## 0.5 ⭐ The part that is worse than the residue: it fails a daemon start
 
 ```
-cli.py:3959  `hyprial daemon run` calls migrate_legacy_default_home() BEFORE
-             require_initialized_hyprial_home()
+cli.py:3959  `mobe daemon run` calls migrate_legacy_default_home() BEFORE
+             require_initialized_mobe_home()
 ⇒ 🔑 sidecar-bin-rename-failed therefore aborts daemon startup
 ⇒ ⇒ ⭐ and the NEXT start succeeds, because :152 returns early
 ⇒ ⇒ ⇒ ⚠️ so a real, diagnosable failure presents as a one-off flake that "cleared itself"
 ```
 
-Other call sites, for completeness — ⛔ it is **not** only `hyprial init`:
+Other call sites, for completeness — ⛔ it is **not** only `mobe init`:
 
 ```
-(all at c4d53fdb; src/hyprial/cli.py is blob e4c3df09 there)
-cli.py:3959   hyprial daemon run        ⇐ ⭐ THE one that matters — see below
+(all at c4d53fdb; src/mobe/cli.py is blob e4c3df09 there)
+cli.py:3959   mobe daemon run        ⇐ ⭐ THE one that matters — see below
 cli.py:6258   _perform_upgrade
 cli.py:7085   autoupdate run            ⇐ the 12-hourly timer
-home.py:126   initialize_hyprial_home   ⇐ hyprial init only
+home.py:126   initialize_mobe_home   ⇐ mobe init only
 ```
 
 ⭐ `daemon run` is not merely the heaviest call site — it is **designed to be the one that
@@ -171,12 +171,12 @@ key that rots. ⛔ Not "the code is hard to find".
 ### ⚠️ Two further keys that look usable and are not
 
 ```
-1 the class-level `code` (:37 HYPRIAL_HOME_MIGRATION_FAILED) is shared by ALL FIVE reasons
+1 the class-level `code` (:37 MOBE_HOME_MIGRATION_FAILED) is shared by ALL FIVE reasons
   this module can raise — rename-failed · sidecar-bin-rename-failed · daemon-state-unfenced
   · daemon-lock-unreadable · daemon-running
   ⇒ ⛔ so even under --json the `code` field does NOT discriminate. Only data.reason does.
 2 stderr is not empty: :180 carries the prose
-  "legacy HYPRIAL home migrated, but the sidecar binary rename failed: {error}"
+  "legacy MOBE home migrated, but the sidecar binary rename failed: {error}"
   plus the raw OSError text
   ⇒ ⚠️ but that is a PROSE key. It drifts with any wording edit, and nothing fails when
     it drifts ⇒ 🔑 a grep built on it silently stops matching
@@ -204,8 +204,8 @@ it is written here so the fix is never justified by a query that cannot be run.
 ## 1. ⭐ Not a regression — an incomplete follow-up
 
 ```
-git log -S'_migrate_sidecar_binary_name(destination)' -- src/hyprial/home_migration.py
-⇒ c2f6bb48  fix(migration): 整目录迁移之后补一步 bin/h2b-tsnet → bin/hyprial-tsnet(Allen 裁 ii)
+git log -S'_migrate_sidecar_binary_name(destination)' -- src/mobe/home_migration.py
+⇒ c2f6bb48  fix(migration): 整目录迁移之后补一步 bin/h2b-tsnet → bin/mobe-tsnet(Allen 裁 ii)
 ```
 
 ⇒ 🔑 The call was added *after* the directory migration, as a follow-up, and was placed only
@@ -280,7 +280,7 @@ branch gets a defensive call rather than a dismissal.
 ⚠️ It was put to me that ①②③ would all stay green against a `:158`-only fix. ⛔ **They would
 not**, and checking this matters because believing it would add a redundant test.
 
-⛔⛔ **STANDING OF THIS PARAGRAPH: unreviewed.** It is *my reasoning plus hyprial-developer's
+⛔⛔ **STANDING OF THIS PARAGRAPH: unreviewed.** It is *my reasoning plus mobe-developer's
 acceptance* — ⛔ **not** a review conclusion. codex-astra never saw it, deliberately: handing it
 over would have turned his own reachability item from an independent reading into a
 restatement. ⇒ 🔑 It is labelled rather than quietly presented because a correct-looking label
@@ -292,7 +292,7 @@ the **implementation PR**, where ①②③ are real code and can simply be run a
 ① already-migrated home + legacy binary ⇒ :150 returns ⇒ helper never runs ⇒ not renamed
    ⇒ ✅ RED (its assertion is "it MUST be renamed")
 ②c after the failure, destination exists and source is gone ⇒ :150 returns
-   ⇒ ✅ RED (asserts bin/hyprial-tsnet exists and bin/h2b-tsnet does not)
+   ⇒ ✅ RED (asserts bin/mobe-tsnet exists and bin/h2b-tsnet does not)
 ③ asserts the helper was called exactly once ⇒ a :158-only fix calls it 0 times
    ⇒ ✅ RED
 ```
@@ -305,11 +305,11 @@ next person's instinct on reading §2.1a will be to add a case for it.
 
 The naive fix is a bare `_migrate_sidecar_binary_name(destination)` before the
 `destination-exists` return. ⛔ **Do not write that.** Consider a *persistent* cause —
-`~/.hyprial/bin/` owned by root after a sudo'd install, a read-only mount:
+`~/.mobe/bin/` owned by root after a sudo'd install, a read-only mount:
 
 ```
 today        :174 raises once ⇒ then :152 returns early forever ⇒ ⭐ loud ONCE, then silent
-bare call    every `hyprial daemon run` raises OSError out of migrate_legacy_default_home()
+bare call    every `mobe daemon run` raises OSError out of migrate_legacy_default_home()
              ⇒ _execute's broad except ⇒ _fail ⇒ exit 1
 ⇒ ⇒ ⛔ §0.4's BOUNDED residue (an orphan file, machine works) becomes a PERMANENT
    daemon-start failure ⇒ 🔑 the fix would be strictly worse than the defect
@@ -399,7 +399,7 @@ reasoning goes in the diff as a comment — §2.2's rule applies here too.
 ```
 _legacy_daemon_stopped(source) (:82) fences **source** — it flocks
   source/state/daemon.lock and refuses on a live legacy daemon
-⇒ but the destination-exists branch touches only **destination** (~/.hyprial/bin/)
+⇒ but the destination-exists branch touches only **destination** (~/.mobe/bin/)
 ⇒ ⇒ 🔑 and no live code references h2b-tsnet at all (0 occurrences in tsnet_sidecar.py)
 ⇒ ⇒ ⇒ ✅ so renaming or unlinking that file cannot race a running process
 ```
@@ -421,7 +421,7 @@ _legacy_daemon_stopped, :87-:101
 ⇒ ⇒ ✅ so the guard is a NO-OP and raises nothing. The hazard I named cannot happen.
 ```
 
-⭐ **The hazard is the opposite precondition.** `destination-exists` says `~/.hyprial` exists;
+⭐ **The hazard is the opposite precondition.** `destination-exists` says `~/.mobe` exists;
 it says nothing about `~/.h2b`, so **both can be present** — a still-installed legacy `h2b`
 distribution that runs once recreates `~/.h2b` and its state databases. On *that* machine:
 
@@ -470,12 +470,12 @@ the docstring must name the exclusion instead of describing the general case.
    ⚠️ and per §0.2 this starting state has no real-world producer — it is a STAND-IN for ②
 
 ② ⭐ the real path: make the rename fail ONCE, then succeed
-   a. a legacy home with bin/h2b-tsnet, no ~/.hyprial
+   a. a legacy home with bin/h2b-tsnet, no ~/.mobe
    b. inject a single OSError into _migrate_sidecar_binary_name
       ⇒ assert the raise carries reason == "sidecar-bin-rename-failed"
-      ⇒ assert ~/.hyprial EXISTS (the home did migrate) and bin/h2b-tsnet is still there
+      ⇒ assert ~/.mobe EXISTS (the home did migrate) and bin/h2b-tsnet is still there
    c. run migrate_legacy_default_home() again, with no injection
-      ⇒ assert bin/hyprial-tsnet exists and bin/h2b-tsnet does not
+      ⇒ assert bin/mobe-tsnet exists and bin/h2b-tsnet does not
    🔑 ② is the only starting point a real machine can reach, and its start state is a
      HALF-FINISHED one — which only a failure can produce
    ⇒ ⭐ a fixture that starts from "a clean legacy home" can never reach it. That was the
@@ -541,7 +541,7 @@ text above previously conflated them.**
 ```
 ⇒ 📌 So: ③ must be read **together with** ②, and the MUST-FAIL rule must ⛔ **not** be
 re-expressed as "③ alone must be red on the baseline". ⭐ Keep the distinction explicit
-wherever either statement appears — ⚠️ hyprial-developer and I spent a whole exchange arguing
+wherever either statement appears — ⚠️ mobe-developer and I spent a whole exchange arguing
 about what "③ green on baseline" meant, and the answer was that the question was malformed.
 
 ⭐⭐ REQUIRED SELF-CHECK before trusting any case here — fill in this table, by hand:
@@ -580,7 +580,7 @@ Every line number and count above was read at `origin/dev` `c4d53fdb` on 2026-09
 ```
 1 _migrate_sidecar_binary_name has exactly ONE call site
 2 destination-exists is returned at two places, one outside and one inside the guard
-3 h2b-tsnet occurs 0 times in src/hyprial/tsnet_sidecar.py
+3 h2b-tsnet occurs 0 times in src/mobe/tsnet_sidecar.py
 4 sidecar-bin-rename-failed occurs 0 times in tests/
 ```
 
@@ -592,9 +592,9 @@ A reviewer reading these numbers from a different tree reported every `cli.py` n
 **+25**, and explained it as "dev moved between us". ⛔ It had not:
 
 ```
-git rev-parse 899b0fbc:src/hyprial/cli.py  ⇒ e4c3df09…
-git rev-parse c4d53fdb:src/hyprial/cli.py  ⇒ e4c3df09…   ⭐ the SAME blob
-git diff --stat 899b0fbc c4d53fdb -- src/hyprial/cli.py ⇒ empty
+git rev-parse 899b0fbc:src/mobe/cli.py  ⇒ e4c3df09…
+git rev-parse c4d53fdb:src/mobe/cli.py  ⇒ e4c3df09…   ⭐ the SAME blob
+git diff --stat 899b0fbc c4d53fdb -- src/mobe/cli.py ⇒ empty
 ⇒ 🔑 the file is byte-identical at both commits, so a +25 offset cannot come from the commit
 ⇒ ⇒ ⛔ and no remote ref produces 3984 either (scanned) ⇒ the reading came from an
    uncommitted working tree, not from a different revision

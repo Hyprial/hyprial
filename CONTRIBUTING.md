@@ -1,6 +1,6 @@
-# Contributing to Harness Bridge
+# Contributing to mobe
 
-感谢你改进 Harness Bridge。提交补丁前，请先说明问题、保持改动聚焦，并为行为
+感谢你改进 mobe。提交补丁前，请先说明问题、保持改动聚焦，并为行为
 变化补上能够先失败再通过的测试。不要把凭据、生产状态或本机私有配置写入提交。
 
 ## 开发环境
@@ -14,14 +14,14 @@ uv run ruff check .
 ```
 
 旧独立 GUI（`src/gui`）与旧 Tauri 外壳（`app`）已退场，仓库里不再有；共享网页 UI
-以根 `gui/` 为唯一主线。CLI 只公开裸 `hyprial gui`
-（先 `npm run build`，再由 Python 会话 host 提供 `gui/dist`）和 `hyprial gui dev`（Vite 热更新，
+以根 `gui/` 为唯一主线。CLI 只公开裸 `mobe gui`
+（先 `npm run build`，再由 Python 会话 host 提供 `gui/dist`）和 `mobe gui dev`（Vite 热更新，
 Python 会话 host 反向代理 Vite dev server），在包含
-`gui/package.json` 的源码 checkout 内运行；`hyprial gui dev` 可用 `--gui-home` 或
-`HYPRIAL_DEV_GUI_HOME` 指向另一个工作树的 `gui/`。`dev` 等价于 `--with-dev-tools --live-source`
+`gui/package.json` 的源码 checkout 内运行；`mobe gui dev` 可用 `--gui-home` 或
+`MOBE_DEV_GUI_HOME` 指向另一个工作树的 `gui/`。`dev` 等价于 `--with-dev-tools --live-source`
 两个独立开关（开发工具层、源码热更新），详见 `docs/guides/gui-dev-mode.md`。它经 admission 接入真实 daemon：会话 host 在自己的进程内提供 `request_http`
-（安装态与源码态同由 Python 会话 host 承载，已无 Node host，`hyprial gui` 只起一个 Python 子进程），
-不恢复旧 Python Web/backend。daemon 是唯一常驻后端：`hyprial gui` 在 home 的每种状态下都先确保
+（安装态与源码态同由 Python 会话 host 承载，已无 Node host，`mobe gui` 只起一个 Python 子进程），
+不恢复旧 Python Web/backend。daemon 是唯一常驻后端：`mobe gui` 在 home 的每种状态下都先确保
 daemon（前提：home 目录已存在且为私有，否则先报 `GUI_HOME_NOT_INITIALIZED` / `GUI_HOME_UNSAFE`），关闭 GUI 不停 daemon，登录与登出在原 GUI 进程内换绑 principal。最小原生壳在 `clients/native/`，
 打包在 `packaging/clients/`。操作契约见
 [docs/guides/gui-dev-mode.md](docs/guides/gui-dev-mode.md)，退场与恢复范围见
@@ -41,7 +41,7 @@ daemon（前提：home 目录已存在且为私有，否则先报 `GUI_HOME_NOT_
 - 涉及跨实现协议时，运行 `./contract/run-all.sh --isolated-only`；需要真实环境的
   场景必须明确报告 PASS、FAIL 或 BLOCKED，不能用 skip 代替结论。
 - daemon、provider、Lark 和分发链路的选择与证据要求见
-  [.agents/skills/hyprial-e2e/SKILL.md](.agents/skills/hyprial-e2e/SKILL.md)。
+  [.agents/skills/mobe-e2e/SKILL.md](.agents/skills/mobe-e2e/SKILL.md)。
 
 测试产生的 home、socket、端口和缓存必须与日常环境隔离。不要读取、改写或清理
 生产 daemon、Lark App、凭据与用户级配置。
@@ -77,7 +77,7 @@ CI planner 实际读取它；流程说明见 [dev-first PR 规则](docs/guides/d
 
 Forgejo 的认证、SSH transport、PR 和 CI 操作遵循
 [.agents/skills/forgejo-ops/SKILL.md](.agents/skills/forgejo-ops/SKILL.md)；PAC 派单工作流
-遵循 [.agents/skills/hyprial-workflow/SKILL.md](.agents/skills/hyprial-workflow/SKILL.md)。
+遵循 [.agents/skills/mobe-workflow/SKILL.md](.agents/skills/mobe-workflow/SKILL.md)。
 
 ## 报告安全问题
 

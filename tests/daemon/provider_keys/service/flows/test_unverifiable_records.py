@@ -10,9 +10,9 @@ import uuid
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import storage
-from hyprial.identity import ProviderKeys
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.provider_keys import storage
+from mobe.identity import ProviderKeys
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from ..conftest import NOW, SECRET
 

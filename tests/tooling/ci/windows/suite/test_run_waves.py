@@ -252,7 +252,7 @@ def test_xunit2_duplicate_detection_and_unreported_synthesis(tmp_path: Path) -> 
     synthesize_unreported(unreported, ["tests/missing.py"])
     cases = list(ET.parse(unreported).getroot().iter("testcase"))
     assert len(cases) == 1
-    assert cases[0].attrib["classname"] == "hyprial.ci.windows_watchdog"
+    assert cases[0].attrib["classname"] == "mobe.ci.windows_watchdog"
     assert cases[0].attrib["name"] == "unreported::tests/missing.py"
     assert "file" not in cases[0].attrib
     assert cases[0].find("error") is not None
@@ -514,7 +514,7 @@ def test_leak_timeout_with_a_hang_file_is_a_worker_crash(tmp_path: Path) -> None
         ],
     )
     (ledger / "hang-gw0.txt").write_text(
-        "hyprial watchdog: leak-timeout worker=gw0 exit_code=97 {}\nThread 0x1:\n",
+        "mobe watchdog: leak-timeout worker=gw0 exit_code=97 {}\nThread 0x1:\n",
         encoding="utf-8",
     )
 
@@ -537,7 +537,7 @@ def test_leak_timeout_fallback_exit_is_a_worker_crash(tmp_path: Path) -> None:
     write_junit(junit, [{"classname": "tests.a", "name": "test_ok"}])
     write_complete_ledger(ledger, ["tests/a.py::test_ok"])
     (ledger / "hang-gw0.txt").write_text(
-        "hyprial watchdog: leak-timeout worker=gw0 exit_code=97 {}\nTimeout (0:02:30)!\n",
+        "mobe watchdog: leak-timeout worker=gw0 exit_code=97 {}\nTimeout (0:02:30)!\n",
         encoding="utf-8",
     )
 
@@ -808,7 +808,7 @@ def test_run_one_propagates_acl_probe_env(
     monkeypatch.setattr(run_waves_module, "_ManagedChild", FakeChild)
     monkeypatch.setattr(run_waves_module, "_wait_with_watchdogs", lambda child, **kw: (0, None))
     monkeypatch.setattr(run_waves_module, "_query_windows_processes", lambda needles: [])
-    monkeypatch.delenv("HYPRIAL_TEST_ACL_PROBE", raising=False)
+    monkeypatch.delenv("MOBE_TEST_ACL_PROBE", raising=False)
 
     base_args = argparse.Namespace(
         tier="2", files=None, plan_manifest=tmp_path / "plan.json", shard=0, acl_probe=True,
@@ -826,5 +826,5 @@ def test_run_one_propagates_acl_probe_env(
         files=["tests/a.py"], deselect=[], args=base_args, run_number=2, wave_number=1,
         wave_deadline=1000.0, job_deadline=2000.0, root=tmp_path,
     )
-    assert captured_envs[0].get("HYPRIAL_TEST_ACL_PROBE") == "1"
-    assert "HYPRIAL_TEST_ACL_PROBE" not in captured_envs[1]
+    assert captured_envs[0].get("MOBE_TEST_ACL_PROBE") == "1"
+    assert "MOBE_TEST_ACL_PROBE" not in captured_envs[1]

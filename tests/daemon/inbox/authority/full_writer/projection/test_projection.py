@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import ast
 import inspect
-from hyprial.daemon.impl.inbox import authority as authority_module
+from mobe.daemon.impl.inbox import authority as authority_module
 
 from ..support import (
     authority as authority,

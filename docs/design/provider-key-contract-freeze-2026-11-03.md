@@ -62,7 +62,7 @@ E1 只签信封和 grant。元数据和 grant 状态里也有安全相关字段�
 
 ```text
 record          = {payload, sealedBy: {keyId, sig}}
-signingInput    = UTF8("hyprial/provider-key/record/v1") || 0x00 || SHA-256(enc(payload))
+signingInput    = UTF8("mobe/provider-key/record/v1") || 0x00 || SHA-256(enc(payload))
 payload.type    ∈ {"provider-key", "provider-grant-state"}
 ```
 
@@ -150,7 +150,7 @@ r1 草案里的本地 `legacy-index.json` 已删除。旧接口需要的 `entryI
 - **目标空间 = #2323 阶段 A S3 的 owner scope**（方案 §1.1：`CellRuntimePort` 的 owner scope 映射到 owner-home 空间）。HQ 裁定 F-4：provider 记录与 S3 owner scope 共用同一个空间，不另设第二个存储位置。
 - **过渡适配器**：S3 落地之前，端口适配到个人 org 目录空间（#2078 H1 的 `personal_org_for(owner)`）；S3 落地之后，只替换适配器，provider key 代码不改。
 - **现状（`release/v0.5.5.4` @ `e63971574`）**：S3 的 `CellSpaces.private_space` 和 #2078 的 `personal_org_for` 都还不存在，生产适配器返回 `PROVIDER_STORE_UNAVAILABLE`（§7.1）。测试注入隔离的 OrgFS 空间。
-- **两者是否同一个空间**：按 #2323 计划 §2.2，owner-home 是 `CellSpaces.private_space(owner)`，标签为 `{kind:'hyprial-owner-home', owner}`；个人 org 是 Casdoor group `personal-<userKey>` 对应的空间。按现有计划，两者**不是同一个空间**，因此不满足“各留一句确认”的前提，改为在 #2195 报告这一差异（§13 r3）。
+- **两者是否同一个空间**：按 #2323 计划 §2.2，owner-home 是 `CellSpaces.private_space(owner)`，标签为 `{kind:'mobe-owner-home', owner}`；个人 org 是 Casdoor group `personal-<userKey>` 对应的空间。按现有计划，两者**不是同一个空间**，因此不满足“各留一句确认”的前提，改为在 #2195 报告这一差异（§13 r3）。
 - 写入侧准入（§4.5）按空间类型挂接：个人 org 目录空间走受保护分区 hook；owner-home 空间走 S3 的 `codec.verify`（作者必须等于 authority）。读取侧对两者一律验签（fail closed），不依赖写入侧准入。
 - §4.2 的路径在两种空间下相同。
 
@@ -285,13 +285,13 @@ status 只报告本机看得到的状态，不代表“启动一定成功”（�
 
 | 命令 | IPC |
 | --- | --- |
-| `hyprial user provider login <provider> --api-key-stdin [--label L] [--env NAME]... [--json]` | `user.provider.login` |
-| `hyprial user provider list [--provider P] [--all] [--json]` | `user.provider.list` |
-| `hyprial user provider logout <keyId> [--yes] [--json]` | `user.provider.logout` |
-| `hyprial user provider rotate <keyId> [--replace-stdin] [--json]` | `user.provider.rotate` |
-| `hyprial agent provider allow --actor <agent> --provider <p> [--key <keyId>] [--env NAME]... [--replace] [--json]` | `agent.provider.allow` |
-| `hyprial agent provider revoke --actor <agent> --provider <p> [--json]` | `agent.provider.revoke` |
-| `hyprial agent provider status --actor <agent> [--provider <p>] [--json]` | `agent.provider.status` |
+| `mobe user provider login <provider> --api-key-stdin [--label L] [--env NAME]... [--json]` | `user.provider.login` |
+| `mobe user provider list [--provider P] [--all] [--json]` | `user.provider.list` |
+| `mobe user provider logout <keyId> [--yes] [--json]` | `user.provider.logout` |
+| `mobe user provider rotate <keyId> [--replace-stdin] [--json]` | `user.provider.rotate` |
+| `mobe agent provider allow --actor <agent> --provider <p> [--key <keyId>] [--env NAME]... [--replace] [--json]` | `agent.provider.allow` |
+| `mobe agent provider revoke --actor <agent> --provider <p> [--json]` | `agent.provider.revoke` |
+| `mobe agent provider status --actor <agent> [--provider <p>] [--json]` | `agent.provider.status` |
 
 - 秘钥只从 stdin 读一行；stdin 是 TTY 时拒绝（同旧 `provider-write`）。不支持 argv 和环境变量传秘钥。
 - 在 worker shell 里，七个命令都在联系 daemon 之前被拒绝（`_refuse_in_worker_shell`），daemon 侧再由 preauthorize 拒绝一次。
@@ -535,7 +535,7 @@ r2（`860dcf8d3`）对 4 项差异的回应全部接受。F-1 到 F-10 的裁定
 | ID | 裁定 |
 | --- | --- |
 | F-1 | 同意新增 `PROVIDER_STORE_UNAVAILABLE`、`PROVIDER_STORE_CONFLICT`，同步 `contract/` 和错误码注册表 |
-| F-2 | 同意新增 purpose `hyprial/provider-key/record/v1`。编码落地时 HQ 单独派安全评审，范围：签名覆盖哪些字段、防重放、拒绝回滚、轮换。**安全评审不过不能合** |
+| F-2 | 同意新增 purpose `mobe/provider-key/record/v1`。编码落地时 HQ 单独派安全评审，范围：签名覆盖哪些字段、防重放、拒绝回滚、轮换。**安全评审不过不能合** |
 | F-3 | 不冲突，统一如下：grant 绑定化身标识（entity_token 对应的 UUID，即 `agent_id` 的来源）。销毁重建换新化身后，旧 grant 失效，这是预期行为（与 #1886 D1 一致）。move 不改变化身标识，所以绑定随 agent 走（与 #2078 R9 一致）；但 move 到目标域后，能否取钥由目标域的 OrgPolicy 重新判定，不自动生效（与 HQ 给 move 线 codex-sw 的裁定相同） |
 | F-4 | 不同意两套存储位置：必须与阶段 A S3 的 owner scope 用同一个空间（#2323 方案 §1.1）。经存储端口访问；S3 落地前先接个人 org 目录空间，但只走这个端口；S3 落地后切过去，provider key 代码不改（§4.1） |
 | F-5 | 同意“本地强一致 + 24h 限时 grant”。到期后续期的路径要有测试 |

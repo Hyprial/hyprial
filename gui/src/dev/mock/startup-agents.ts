@@ -180,7 +180,7 @@ export function createStartupMockAgents(
             const provider = params.provider ?? (sameHarness ? target.provider : null);
             const model = params.model ?? (sameHarness ? target.model : null);
             if (harness === 'pi' && provider && !model) throw new Error('请设置模型后启动。');
-            if (provider === 'hyprial' && (!model || !String(model).includes('/'))) {
+            if (provider === 'mobe' && (!model || !String(model).includes('/'))) {
               throw new Error('模型格式：服务商/模型。');
             }
             if (harness === 'codex' && provider === 'deepseek' && model && model !== 'deepseek-flash') {

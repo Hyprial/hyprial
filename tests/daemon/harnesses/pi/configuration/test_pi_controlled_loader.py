@@ -18,13 +18,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents.home.environment import compose_worker_child_launch
-from hyprial.identity.impl.agents.runtime import (
+from mobe.identity.impl.agents import AgentRegistry
+from mobe.identity.impl.agents.home.environment import compose_worker_child_launch
+from mobe.identity.impl.agents.runtime import (
     resolve_agent_runtime_context,
 )
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.pi.loader import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.pi.loader import (
     PI_CONTROLLED_LOADER,
     PI_SUPPORTED_MAX_VERSION,
     pi_version_supported,
@@ -34,11 +34,11 @@ from hyprial.daemon.impl.harnesses.pi.loader import (
     pi_loader_probe_argv,
     pi_sdk_launch_from_runtime_context,
 )
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PI_HARNESS_BRIDGE_EXTENSION, PiRpcClient
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
-from hyprial.identity.impl.provider_auth import HelperOutcome, ProviderAuthCoordinator
-from hyprial.identity import RuntimeCapabilityStore
-from hyprial.daemon.impl.transfer.archive.session_files import (
+from mobe.daemon.impl.harnesses.pi.rpc_client import PI_MOBE_EXTENSION, PiRpcClient
+from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.identity.impl.provider_auth import HelperOutcome, ProviderAuthCoordinator
+from mobe.identity import RuntimeCapabilityStore
+from mobe.daemon.impl.transfer.archive.session_files import (
     locate_session_file,
     session_target_path,
 )
@@ -68,9 +68,9 @@ def _pi_package_root() -> Path | None:
 PI_ROOT = _pi_package_root()
 FIXTURE = Path(__file__).resolve().parents[5] / 'tests/fixtures/agent_home_p20/pi'
 
-if os.environ.get("HYPRIAL_REQUIRE_PI_SDK") and (NODE is None or PI_ROOT is None):
+if os.environ.get("MOBE_REQUIRE_PI_SDK") and (NODE is None or PI_ROOT is None):
     # CI installs the pinned SDK; a missing one there is a broken guard, not a skip.
-    raise RuntimeError("HYPRIAL_REQUIRE_PI_SDK is set but node or the pi SDK is missing")
+    raise RuntimeError("MOBE_REQUIRE_PI_SDK is set but node or the pi SDK is missing")
 
 pytestmark = pytest.mark.skipif(
     NODE is None or PI_ROOT is None,
@@ -504,13 +504,13 @@ def _real_p22_context(tmp_path: Path, *, seeded_settings: bool = True):
         )
     context_file = config / "native" / "pi" / "AGENTS.md"
     context_file.write_text("P23_PI_P22_CONTEXT\n", encoding="utf-8")
-    hyprial_home = tmp_path / "hyprial"
-    hyprial_home.mkdir()
+    mobe_home = tmp_path / "mobe"
+    mobe_home.mkdir()
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3",
         owner="p23-owner",
         machine="p23-node",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
     )
     registry.create(
         "worker",
@@ -532,13 +532,13 @@ def _real_p22_context(tmp_path: Path, *, seeded_settings: bool = True):
     channel = build_worker_channel(
         actor=registry.require("worker").uri,
         session_ref="p23-channel",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
         state_dir=tmp_path / "daemon-state",
         runtime_context=context,
     )
     launch = compose_worker_child_launch(
         registry=registry,
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
         channel=channel,
         environ={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": "/ambient"},
         agent_name="worker",
@@ -616,8 +616,8 @@ if (settings.getDefaultThinkingLevel() !== undefined) throw new Error('reload di
 def test_operator_rebind_recovers_real_pi_corruption_without_erasing_evidence(
     tmp_path: Path, chmod_before_rebind: bool,
 ):
-    from hyprial.identity.impl.agents import AgentConfigError
-    from hyprial.identity.impl.agents.config_rebind.service import run_config_rebind
+    from mobe.identity.impl.agents import AgentConfigError
+    from mobe.identity.impl.agents.config_rebind.service import run_config_rebind
 
     registry, _repository, cwd, context, _channel, _complete = _real_p22_context(
         tmp_path, seeded_settings=False,
@@ -776,7 +776,7 @@ def test_headless_pi_client_uses_p22_context_and_sdk_bridge(tmp_path: Path) -> N
         assert payload["repositoryRoot"] == str(repository)
         assert payload["sessionId"] == "p23.session"
         assert payload["additionalExtensionPaths"] == [
-            str(PI_HARNESS_BRIDGE_EXTENSION)
+            str(PI_MOBE_EXTENSION)
         ]
         assert client._env == complete.environment.for_exec()
     finally:

@@ -15,7 +15,7 @@ and it reports no stall at all.
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import shutil
@@ -25,14 +25,14 @@ import time
 from pathlib import Path
 from typing import Any
 
-from hyprial.shell.impl.cli.commands.doctor.commands import _maintenance_doctor_check
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.lifecycle.maintenance_watchdog import MaintenanceWatchdog
-from hyprial.daemon.impl.runtime import ReconcileSummary
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.shell.impl.cli.commands.doctor.commands import _maintenance_doctor_check
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.lifecycle.maintenance_watchdog import MaintenanceWatchdog
+from mobe.daemon.impl.runtime import ReconcileSummary
+from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 
 
 class _Clock:
@@ -64,7 +64,7 @@ def _block_in_forwarding_redial(entered: threading.Event, release: threading.Eve
 
 def test_a_hung_phase_is_reported_with_its_phase_stack_and_lock_holder() -> None:
     clock, log = _Clock(), _Log()
-    holder = {"thread": "hyprial-daemon-ipc-client", "role": "lock", "heldSeconds": 42.0, "stack": "..."}
+    holder = {"thread": "mobe-daemon-ipc-client", "role": "lock", "heldSeconds": 42.0, "stack": "..."}
     watchdog = MaintenanceWatchdog(stall_seconds=60, log=log, diagnostics=lambda: holder, clock=clock)
     entered, release = threading.Event(), threading.Event()
     tick = threading.Thread(
@@ -123,7 +123,7 @@ def test_a_scheduler_that_stops_starting_ticks_is_reported() -> None:
 
 
 def test_the_real_tick_reports_the_phase_it_hangs_in() -> None:
-    root = Path(tempfile.mkdtemp(prefix="mwd-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mwd-", dir=mobe_test_tmp_root()))
     try:
         (root / "state").mkdir()
         (root / "state" / "desired-state.json.v1").write_text(
@@ -134,7 +134,7 @@ def test_the_real_tick_reports_the_phase_it_hangs_in() -> None:
             state_dir=root / "state",
             socket_path=root / "state" / "daemon.sock",
             node_id="maintenance-watchdog-test",
-            hyprial_home=root / "home",
+            mobe_home=root / "home",
         **_app_injections(),
         )
         entered, release = threading.Event(), threading.Event()

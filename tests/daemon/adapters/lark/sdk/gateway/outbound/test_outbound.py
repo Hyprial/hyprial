@@ -6,8 +6,8 @@ from types import SimpleNamespace
 from uuid import NAMESPACE_URL, uuid5
 import pytest
 from lark_oapi.api.im.v1 import ReplyMessageRequestBody
-from hyprial.daemon.impl.adapters.lark import LarkApiError, LarkSdkGateway
-from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import lark_file_type
+from mobe.daemon.impl.adapters.lark import LarkApiError, LarkSdkGateway
+from mobe.daemon.impl.adapters.lark.outbound.sdk_base import lark_file_type
 
 from ..support import (
     FakeClient,
@@ -135,7 +135,7 @@ def test_sdk_gateway_uploads_and_sends_file_with_file_message_type() -> None:
     assert sent.request_body.msg_type == "file"
     assert json.loads(sent.request_body.content) == {"file_key": "file_uploaded"}
     assert sent.request_body.uuid == str(
-        uuid5(NAMESPACE_URL, "hyprial:lark-route-file:operation:file:0")
+        uuid5(NAMESPACE_URL, "mobe:lark-route-file:operation:file:0")
     )
     assert evidence == {
         "kind": "file",
@@ -185,7 +185,7 @@ def test_sdk_gateway_uploads_and_sends_image_without_regressing_image_path() -> 
     assert sent.request_body.msg_type == "image"
     assert json.loads(sent.request_body.content) == {"image_key": "img_uploaded"}
     assert sent.request_body.uuid == str(
-        uuid5(NAMESPACE_URL, "hyprial:lark-route-image:operation:image:0")
+        uuid5(NAMESPACE_URL, "mobe:lark-route-image:operation:image:0")
     )
     assert evidence == {
         "kind": "image",
@@ -215,6 +215,6 @@ def test_reply_derives_a_stable_bounded_lark_uuid() -> None:
     uuids = [body.uuid for body in bodies]
     assert uuids[0] == uuids[1]
     assert uuids[0] == str(
-        uuid5(NAMESPACE_URL, f"hyprial:lark-reply:{business_key}")
+        uuid5(NAMESPACE_URL, f"mobe:lark-reply:{business_key}")
     )
     assert len(uuids[0]) <= 50

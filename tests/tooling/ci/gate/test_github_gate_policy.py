@@ -504,7 +504,7 @@ def relaxed(smoke: dict | None = None, step: dict | None = None) -> str:
             "windows-smoke": {
                 "runs-on": "windows-2025",
                 "continue-on-error": True,
-                "steps": [{"run": "hyprial --version"}],
+                "steps": [{"run": "mobe --version"}],
             }
         },
     }

@@ -67,7 +67,7 @@ def test_the_final_copy_directory_is_marked_before_the_app_is_copied_into_it(ben
     bench.knob(FAKE_FAIL="")
     other = bench.tmp / "final2"
     assert _verify(bench, other, "--mark-unfinished") == 0, bench.evidence_json()["problems"]
-    assert (other / MARKER).is_file() and (other / "app" / "HyprialOS.app").is_dir()
+    assert (other / MARKER).is_file() and (other / "app" / "mobe.app").is_dir()
 
 
 @pytest.mark.parametrize("argv", [

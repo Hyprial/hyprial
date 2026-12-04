@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark import HarnessReceipt, LarkAdapter, LarkInboundMessage, LarkStateStore
-from hyprial.daemon.impl.adapters.lark.worker import daemon_link as worker
-from hyprial.kernel.impl.contracts.daemon.ipc_errors import DaemonRestoringError
+from mobe.daemon.impl.adapters.lark import HarnessReceipt, LarkAdapter, LarkInboundMessage, LarkStateStore
+from mobe.daemon.impl.adapters.lark.worker import daemon_link as worker
+from mobe.kernel.impl.contracts.daemon.ipc_errors import DaemonRestoringError
 
 
 class _Lark:
@@ -151,7 +151,7 @@ def test_successfully_queried_absent_binding_stays_no_target(tmp_path: Path, mon
 
 
 def _cell_runtime_unavailable():
-    from hyprial.kernel import DaemonRequestError
+    from mobe.kernel import DaemonRequestError
 
     return DaemonRequestError("DAEMON_NOT_READY", "cell runtime is unavailable")
 

@@ -15,10 +15,10 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import DaemonLaunchResult, ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.kernel import DaemonLaunchResult, ipc_errors
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.runtime import entry as cli
 
 from .support import (
     FRESH_LAUNCH_PING,
@@ -91,8 +91,8 @@ def test_slow_supervised_restart_uses_the_upgrade_hard_cap(
 ) -> None:
     """A1-supervised: the real manager waits past 10s and 30s, then succeeds."""
 
-    from hyprial.daemon import ServiceConfig, ServiceManager
-    import hyprial.shell.impl.cli.commands.daemon.service as service_module
+    from mobe.daemon import ServiceConfig, ServiceManager
+    import mobe.shell.impl.cli.commands.daemon.service as service_module
 
     events = _fake_upgrade(monkeypatch, tmp_path)
     original_request = _cli_support._daemon_request
@@ -104,7 +104,7 @@ def test_slow_supervised_restart_uses_the_upgrade_hard_cap(
     config = ServiceConfig(
         executable=Path(sys.executable),
         home=tmp_path / "service-home",
-        hyprial_home=tmp_path / "service-home" / ".hyprial",
+        mobe_home=tmp_path / "service-home" / ".mobe",
         state_dir=tmp_path / "state",
     )
 
@@ -124,7 +124,7 @@ def test_slow_supervised_restart_uses_the_upgrade_hard_cap(
             )
         if command[:2] == ("loginctl", "show-user"):
             return subprocess.CompletedProcess(command, 0, "yes\n", "")
-        if command[:4] == ("systemctl", "--user", "restart", "hyprial.service"):
+        if command[:4] == ("systemctl", "--user", "restart", "mobe.service"):
             restarted[0] = True
             return subprocess.CompletedProcess(command, 0, "", "")
         raise AssertionError(command)
@@ -197,7 +197,7 @@ def _supervised_status(
 ) -> SimpleNamespace:
     return SimpleNamespace(
         platform="launchd",
-        unit="com.hyprial.hyprial.daemon",
+        unit="com.hyprial.mobe.daemon",
         unit_path=tmp_path / "service.plist",
         installed=True,
         loaded=True,
@@ -225,7 +225,7 @@ def _run_supervised_failure(
     probe_after: dict[str, Any] | BaseException,
 ) -> tuple[Any, list[float], list[str]]:
     _fake_upgrade(monkeypatch, tmp_path)
-    import hyprial.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.shell.impl.cli.commands.daemon.service as service_module
 
     restarted = False
     observed: list[float] = []
@@ -477,16 +477,16 @@ def test_post_install_path_cannot_import_outside_the_primed_module_map(
         fromlist: tuple[str, ...] = (),
         level: int = 0,
     ) -> Any:
-        if name.startswith("hyprial.") and name not in primed:
+        if name.startswith("mobe.") and name not in primed:
             raise ImportError("old process refused lazy new-package module: " + name)
         return original_import(name, globals, locals, fromlist, level)
 
-    class RejectUnprimedHyprialModules:
+    class RejectUnprimedMobeModules:
         def find_spec(
             self, fullname: str, path: object = None, target: object = None
         ) -> None:
             del path, target
-            if fullname.startswith("hyprial.") and fullname not in primed:
+            if fullname.startswith("mobe.") and fullname not in primed:
                 raise ImportError(
                     "old process refused lazy new-package module: " + fullname
                 )
@@ -494,7 +494,7 @@ def test_post_install_path_cannot_import_outside_the_primed_module_map(
 
     def install(argv: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
         events.append("install")
-        new_package = tmp_path / "new-install" / "hyprial"
+        new_package = tmp_path / "new-install" / "mobe"
         for name in primed:
             module = sys.modules.get(name)
             package_path = getattr(module, "__path__", None)
@@ -507,7 +507,7 @@ def test_post_install_path_cannot_import_outside_the_primed_module_map(
             monkeypatch.setattr(module, "__path__", [str(replacement)])
         new_kernel = new_package / "kernel" / "__init__.py"
         new_kernel.write_text("ONLY_IN_NEW_KERNEL = object()\n", encoding="utf-8")
-        old_kernel = sys.modules["hyprial.kernel"]
+        old_kernel = sys.modules["mobe.kernel"]
         assert hasattr(old_kernel, "DaemonLaunchResult")
         assert not hasattr(old_kernel, "ONLY_IN_NEW_KERNEL")
         assert "DaemonLaunchResult" not in new_kernel.read_text(encoding="utf-8")
@@ -515,7 +515,7 @@ def test_post_install_path_cannot_import_outside_the_primed_module_map(
         monkeypatch.setattr(
             sys,
             "meta_path",
-            [RejectUnprimedHyprialModules(), *sys.meta_path],
+            [RejectUnprimedMobeModules(), *sys.meta_path],
         )
         return subprocess.CompletedProcess(argv, 0, "installed\n", "")
 
@@ -526,7 +526,7 @@ def test_post_install_path_cannot_import_outside_the_primed_module_map(
 
     assert outcome.exit_code == 0, outcome.output
     assert events.index("prime") < events.index("install")
-    assert "hyprial.kernel" in old_package_paths
+    assert "mobe.kernel" in old_package_paths
     assert json.loads(outcome.stdout)["restart"]["restarted"] is True
 
 
@@ -536,26 +536,26 @@ def test_import_drift_guard_rejects_every_module_loading_route(
 ) -> None:
     """B1 mutation controls: every Python module loader reaches the fence."""
 
-    import hyprial.daemon as daemon_facade
+    import mobe.daemon as daemon_facade
 
-    target = "hyprial.daemon.impl.configuration.home_guard"
+    target = "mobe.daemon.impl.configuration.home_guard"
     primed = _REAL_PRIME_POST_INSTALL_IMPORTS() - {target}
     monkeypatch.delitem(sys.modules, target, raising=False)
     monkeypatch.delitem(daemon_facade.__dict__, "live_daemon_pid", raising=False)
 
-    class RejectUnprimedHyprialModules:
+    class RejectUnprimedMobeModules:
         def find_spec(
             self, fullname: str, path: object = None, target: object = None
         ) -> None:
             del path, target
-            if fullname.startswith("hyprial.") and fullname not in primed:
+            if fullname.startswith("mobe.") and fullname not in primed:
                 raise ImportError(
                     "old process refused lazy new-package module: " + fullname
                 )
             return None
 
     monkeypatch.setattr(
-        sys, "meta_path", [RejectUnprimedHyprialModules(), *sys.meta_path]
+        sys, "meta_path", [RejectUnprimedMobeModules(), *sys.meta_path]
     )
 
     with pytest.raises(ImportError, match="old process refused"):
@@ -581,12 +581,12 @@ def test_old_process_primes_the_complete_post_install_module_map() -> None:
 import builtins
 import json
 import sys
-import hyprial.cli
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from hyprial.shell.impl.cli.runtime import entry as cli
+import mobe.cli
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.runtime import entry as cli
 
-sdk = 'hyprial.daemon.impl.adapters.lark.outbound.sdk'
+sdk = 'mobe.daemon.impl.adapters.lark.outbound.sdk'
 assert sdk not in sys.modules
 primed = _cli_get_services()._prime_post_install_restart_imports()
 assert isinstance(primed, frozenset)
@@ -594,18 +594,18 @@ assert sdk not in primed and sdk not in sys.modules
 original = builtins.__import__
 
 def old_process_import(name, globals=None, locals=None, fromlist=(), level=0):
-    if name.startswith('hyprial.') and name not in primed:
+    if name.startswith('mobe.') and name not in primed:
         raise ImportError('old process refused lazy new-package module: ' + name)
     return original(name, globals, locals, fromlist, level)
 
 builtins.__import__ = old_process_import
 try:
-    import hyprial.daemon.impl.adapters.lark.outbound.sdk
+    import mobe.daemon.impl.adapters.lark.outbound.sdk
 except ImportError:
     refused = True
 else:
     refused = False
-from hyprial.shell.impl.cli.commands.daemon.service import restart_supervised_daemon
+from mobe.shell.impl.cli.commands.daemon.service import restart_supervised_daemon
 print(json.dumps({'sdkRefused': refused, 'restart': callable(restart_supervised_daemon)}))
 """
     completed = subprocess.run(
@@ -627,7 +627,7 @@ def test_a_restart_failure_posts_no_im_alert(
     """R2 (owner ruling 2026-11-19): with the daemon down nothing is posted to
     any IM; the failure is in the result, the marker file and the exit code."""
 
-    import hyprial.daemon.impl.adapters.lark.outbound.sdk as lark_sdk
+    import mobe.daemon.impl.adapters.lark.outbound.sdk as lark_sdk
 
     def no_post(*_args: Any, **_kwargs: Any) -> Any:
         pytest.fail("the upgrade must not build an IM gateway")

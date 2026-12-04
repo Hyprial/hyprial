@@ -20,15 +20,15 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from hyprial.identity.impl.agents.registry._core import AgentRegistry
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.harnesses.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
     RemoveHarnessCommand,
 )
-from hyprial.kernel import LifecycleMutationRequest
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.kernel import LifecycleMutationRequest
+from mobe.daemon.impl.lifecycle_manager import (
     backfill_domain_attested_effects,
 )
 
@@ -253,7 +253,7 @@ def test_claims_reader_and_backfill_journal_the_domain_attestation(
 def test_registry_expiry_preserves_agents_and_reports_claims(
     tmp_path: Path,
 ) -> None:
-    from hyprial.identity.impl.agents.actor.ports import CreateAgentCommand
+    from mobe.identity.impl.agents.actor.ports import CreateAgentCommand
 
     registry = AgentRegistry(tmp_path / "agents.sqlite3", owner="o", machine="m")
     request = LifecycleMutationRequest(
@@ -293,7 +293,7 @@ def test_saga_bind_does_not_fence_off_the_creates_compensation(
     compensation.
     """
 
-    from hyprial.identity.impl.agents.actor.ports import BindAgentCommand, CreateAgentCommand, DestroyAgentCommand
+    from mobe.identity.impl.agents.actor.ports import BindAgentCommand, CreateAgentCommand, DestroyAgentCommand
 
     registry = AgentRegistry(tmp_path / "agents.sqlite3", owner="o", machine="m")
     create = LifecycleMutationRequest(
@@ -328,7 +328,7 @@ def test_external_replacement_still_fences_the_compensation(
     saga) still drifts the agent-record fence payload, rotates the token
     and fences the destroy carrying the old token off."""
 
-    from hyprial.identity.impl.agents.actor.ports import CreateAgentCommand, DestroyAgentCommand
+    from mobe.identity.impl.agents.actor.ports import CreateAgentCommand, DestroyAgentCommand
 
     registry = AgentRegistry(tmp_path / "agents.sqlite3", owner="o", machine="m")
     create = LifecycleMutationRequest(

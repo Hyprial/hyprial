@@ -78,21 +78,21 @@ SCENARIOS: tuple[tuple[str, str], ...] = (
 DEPENDS_ON: dict[str, tuple[str, ...]] = {}
 
 #: The per-scenario workflow steps did NOT all export the same environment:
-#: every step but E2E-005 and E2E-010 set HYPRIAL_BIN.  The driver must keep
+#: every step but E2E-005 and E2E-010 set MOBE_BIN.  The driver must keep
 #: reproducing that difference exactly (批复 §3a) — a scenario that never
-#: saw HYPRIAL_BIN must not start seeing it just because the gate is now one
+#: saw MOBE_BIN must not start seeing it just because the gate is now one
 #: process.  Pinned by test_env_differences_match_the_old_workflow_steps.
-NO_HYPRIAL_BIN = frozenset({"E2E-005", "E2E-010"})
+NO_MOBE_BIN = frozenset({"E2E-005", "E2E-010"})
 
 
 def diag_dir() -> Path:
     """Where per-scenario logs and steps.tsv go: the run-scoped diag/ root
     under CI, a scratch directory for standalone host runs."""
 
-    root = os.environ.get("HYPRIAL_E2E_ROOT")
+    root = os.environ.get("MOBE_E2E_ROOT")
     if root:
         return Path(root) / "diag"
-    return Path(tempfile.gettempdir()) / "hyprial-e2e-gate-diag"
+    return Path(tempfile.gettempdir()) / "mobe-e2e-gate-diag"
 
 
 class StepsLog:
@@ -130,8 +130,8 @@ def scenario_environment(scenario: str) -> dict[str, str]:
     # this process's environment (workflow env, runner, launchd, wrapper).
     for name in BYPASS_ENVIRONMENT:
         environment.pop(name, None)
-    if scenario in NO_HYPRIAL_BIN:
-        environment.pop("HYPRIAL_BIN", None)
+    if scenario in NO_MOBE_BIN:
+        environment.pop("MOBE_BIN", None)
     return environment
 
 
@@ -139,8 +139,8 @@ def run_scenario(scenario: str, script: str, *, log_path: Path, echo) -> int:
     """Run one scenario runner, streaming its output to the log and stdout.
 
     Under CI the inherited environment is exactly what the per-scenario
-    workflow steps used to set (HYPRIAL_HOME, proxies, ...); the only
-    per-step difference — HYPRIAL_BIN — is restored per scenario above, so
+    workflow steps used to set (MOBE_HOME, proxies, ...); the only
+    per-step difference — MOBE_BIN — is restored per scenario above, so
     scenario behavior does not depend on who launched the gate.
     """
 
@@ -165,15 +165,15 @@ def precompile_bytecode_targets() -> list[Path]:
 
     CI builds the gate venv with ``uv sync`` (no ``--compile-bytecode``) from
     a fresh checkout, so the FIRST daemon any scenario starts pays the whole
-    compile of hyprial and its dependencies before its first log line.  On
-    2026-09-27 that was E2E-002: ``hyprial init`` waited 15 s, the daemon
+    compile of mobe and its dependencies before its first log line.  On
+    2026-09-27 that was E2E-002: ``mobe init`` waited 15 s, the daemon
     logged its first line at ~15 s and was ready 0.65 s later (task 35833,
     loadavg ~15.7).  Measured locally from a fresh CI-shaped venv: ~8 s of
     compile on the first run, none after.
     """
 
     targets = [ROOT / "src"]
-    binary = os.environ.get("HYPRIAL_BIN")
+    binary = os.environ.get("MOBE_BIN")
     venv = Path(binary).resolve().parent.parent if binary else Path(sys.prefix)
     targets.extend(sorted(venv.glob("lib/python*/site-packages")))
     return [target for target in targets if target.is_dir()]
@@ -229,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     run_id = os.environ.get("GITHUB_RUN_ID")
     steps = StepsLog(diag / "steps.tsv")
     if run_id:
-        steps = StepsLog(diag / "steps.tsv", Path(f"/tmp/hyprial-e2e-trace-{run_id}.tsv"))
+        steps = StepsLog(diag / "steps.tsv", Path(f"/tmp/mobe-e2e-trace-{run_id}.tsv"))
 
     def echo(line: str) -> None:
         sys.stdout.write(line)
@@ -269,8 +269,8 @@ def main(argv: list[str] | None = None) -> int:
         # Exit 3 = the scenario refused to start on this machine: it would
         # run a daemon that cannot be network-isolated (docs/network-
         # isolation.md; E2E-005/E2E-010 start released builds that predate
-        # HYPRIAL_NETWORK_ISOLATED).  Shown by name, never folded into FAIL:
-        # a FAIL here would make HYPRIAL_E2E_ALLOW_UNISOLATED_DAEMON=1 the
+        # MOBE_NETWORK_ISOLATED).  Shown by name, never folded into FAIL:
+        # a FAIL here would make MOBE_E2E_ALLOW_UNISOLATED_DAEMON=1 the
         # cheapest way to a green gate, defeating the refusal it overrides.
         verdicts[scenario] = (
             "PASS" if returncode == 0 else "REFUSED" if returncode == 3 else "FAIL"

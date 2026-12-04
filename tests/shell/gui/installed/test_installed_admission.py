@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.backend.admission import SourceAdmission
-from hyprial.shell.impl.gui.errors import GuiError
-from hyprial.shell.impl.gui.install import launch as target_launch
+from mobe.shell.impl.gui import launcher
+from mobe.shell.impl.gui.backend.admission import SourceAdmission
+from mobe.shell.impl.gui.errors import GuiError
+from mobe.shell.impl.gui.install import launch as target_launch
 
 from .test_installed_gui import _admission, _assets
 
@@ -37,7 +37,7 @@ def test_installed_plan_goes_through_admission_and_the_python_host(
     plan = launcher.build_plan(
         "",
         port=4999,
-        environ={"HYPRIAL_GUI_BACKEND_DRIVER": "daemon"},
+        environ={"MOBE_GUI_BACKEND_DRIVER": "daemon"},
         cwd=tmp_path,
         inspect=lambda *a, **k: pytest.fail("installed assets reached source inspection"),
         admit=admit,
@@ -55,7 +55,7 @@ def test_installed_plan_goes_through_admission_and_the_python_host(
         sys.executable,
         "-P",
         "-m",
-        "hyprial.shell.impl.gui.host",
+        "mobe.shell.impl.gui.host",
         "serve",
         "--root",
         str(root.resolve()),
@@ -85,8 +85,8 @@ def test_installed_driver_defaults_to_the_daemon_when_unset(
         "", environ=caller_environ, cwd=tmp_path, admit=admit
     )
 
-    assert seen[0]["HYPRIAL_GUI_BACKEND_DRIVER"] == "daemon"
-    assert "HYPRIAL_GUI_BACKEND_DRIVER" not in caller_environ
+    assert seen[0]["MOBE_GUI_BACKEND_DRIVER"] == "daemon"
+    assert "MOBE_GUI_BACKEND_DRIVER" not in caller_environ
     assert plan.driver == "daemon"
 
 
@@ -98,7 +98,7 @@ def test_installed_unset_driver_reaches_daemon_admission_for_a_missing_home(
     with pytest.raises(GuiError) as caught:
         launcher.build_plan(
             "",
-            environ={"HYPRIAL_HOME": str(tmp_path / "absent-home")},
+            environ={"MOBE_HOME": str(tmp_path / "absent-home")},
             cwd=tmp_path,
         )
 
@@ -111,10 +111,10 @@ def test_installed_entry_checks_existing_home_before_runtime_creation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: int,
 ) -> None:
     _installed(tmp_path, monkeypatch)
-    home = tmp_path / "hyprial-home"
+    home = tmp_path / "mobe-home"
     home.mkdir(mode=mode)
     home.chmod(mode)
-    environment = {"HYPRIAL_HOME": str(home), "HYPRIAL_NODE_ID": "private-home-test"}
+    environment = {"MOBE_HOME": str(home), "MOBE_NODE_ID": "private-home-test"}
     if mode == 0o755:
         with pytest.raises(GuiError) as caught:
             launcher.build_plan("", environ=environment, cwd=tmp_path)
@@ -136,8 +136,8 @@ def test_installed_blank_driver_is_still_an_error(
         launcher.build_plan(
             "",
             environ={
-                "HYPRIAL_GUI_BACKEND_DRIVER": " ",
-                "HYPRIAL_HOME": str(tmp_path / "absent-home"),
+                "MOBE_GUI_BACKEND_DRIVER": " ",
+                "MOBE_HOME": str(tmp_path / "absent-home"),
             },
             cwd=tmp_path,
         )
@@ -153,7 +153,7 @@ def test_installed_contract_mock_is_refused_before_admission(
     with pytest.raises(GuiError) as caught:
         launcher.build_plan(
             "",
-            environ={"HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock"},
+            environ={"MOBE_GUI_BACKEND_DRIVER": "contract-mock"},
             cwd=tmp_path,
             admit=_must_not_admit,
         )

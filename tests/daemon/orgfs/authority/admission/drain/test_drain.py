@@ -15,9 +15,9 @@ from tests.daemon.orgfs.runtime_state.support import Peers
 def test_idle_runtime_tick_expires_pending_without_an_import(tmp_path, monkeypatch):
     """The maintenance tick makes progress on an idle space without a pull."""
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     peers = Peers(tmp_path / "idle-runtime")
     try:
         receiver = peers.add("node-receiver", "user:owner")

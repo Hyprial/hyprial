@@ -163,7 +163,7 @@ export const ORG_COPY = {
 /** 删除组织专用的失败文案；未列出的码沿用 ORG_FAILURE_REASONS。 */
 export const ORG_DELETE_REASONS: Readonly<Record<string, string>> = {
   AUTHORITY_REQUIRED:
-    '只能在该组织的管理设备上删除组织。请在管理设备上打开组织设置删除，或在那台电脑上运行 hyprial org delete。',
+    '只能在该组织的管理设备上删除组织。请在管理设备上打开组织设置删除，或在那台电脑上运行 mobe org delete。',
   OPERATION_CONFLICT: '请先删除它的子组织（从最下层开始），组织没有删除。daemon 说明：',
   ORG_ALREADY_DELETED: '该组织已经删除，组织列表已刷新；如果它仍在列表中，请在组织设置里离开该组织完成清理。',
   REVISION_CONFLICT: '组织网络名册在删除过程中变化了。',

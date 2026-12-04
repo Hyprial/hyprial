@@ -4,7 +4,7 @@ While the daemon's restore gate is closed, heavy IPC methods are refused
 at dispatch with ``DAEMON_RESTORING`` BEFORE any side effect, so a refused
 mutation never executed and waiting the refusal out is safe.  F4①'s CLI
 half: ``_daemon_request`` retries that code inside a bounded budget
-(``HYPRIAL_DAEMON_RESTORE_WAIT_SECONDS``, default 120s, 0 disables) instead of
+(``MOBE_DAEMON_RESTORE_WAIT_SECONDS``, default 120s, 0 disables) instead of
 handing the user an immediate ``ok:false`` hard error.
 
 The daemon double below speaks the real version-1 newline-delimited
@@ -15,7 +15,7 @@ so the stub cannot drift from the wire shape.
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import shutil
@@ -27,11 +27,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import ipc_errors
-from hyprial.kernel.impl.contracts.daemon.ipc_errors import DaemonRestoringError
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import ipc_errors
+from mobe.kernel.impl.contracts.daemon.ipc_errors import DaemonRestoringError
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 class RestoringDaemon:
@@ -106,7 +106,7 @@ class RestoringDaemon:
 def root() -> Path:
     """A short AF_UNIX root (pytest tmp_path can exceed the path limit)."""
 
-    path = Path(tempfile.mkdtemp(prefix="hyprial-restore-", dir=hyprial_test_tmp_root()))
+    path = Path(tempfile.mkdtemp(prefix="mobe-restore-", dir=mobe_test_tmp_root()))
     yield path
     shutil.rmtree(path, ignore_errors=True)
 
@@ -120,11 +120,11 @@ def _install(
 ) -> RestoringDaemon:
     state = root / "state"
     state.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("HYPRIAL_HOME", str(root / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(root / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.delenv("HYPRIAL_DAEMON_RESTORE_WAIT_SECONDS", raising=False)
+    monkeypatch.delenv("MOBE_DAEMON_RESTORE_WAIT_SECONDS", raising=False)
     if restore_wait is not None:
-        monkeypatch.setenv("HYPRIAL_DAEMON_RESTORE_WAIT_SECONDS", restore_wait)
+        monkeypatch.setenv("MOBE_DAEMON_RESTORE_WAIT_SECONDS", restore_wait)
     daemon = RestoringDaemon(state / "daemon.sock", **kwargs)
     return daemon
 

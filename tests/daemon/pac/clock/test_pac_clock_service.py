@@ -11,18 +11,18 @@ from typing import Any, Callable
 
 import pytest
 
-from hyprial.daemon.impl.pac.actors.daemon import DaemonActorRuntime, GraphClockAuthority, PacActorService
-from hyprial.daemon.impl.pac.actors import daemon as pac_actor
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, close_graph, create_graph
-from hyprial.daemon.impl.pac.actors.coordinator import (
+from mobe.daemon.impl.pac.actors.daemon import DaemonActorRuntime, GraphClockAuthority, PacActorService
+from mobe.daemon.impl.pac.actors import daemon as pac_actor
+from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, close_graph, create_graph
+from mobe.daemon.impl.pac.actors.coordinator import (
     ActorCoordinator,
     FileLaunchResolver,
     LaunchSpec,
     RuntimeObservation,
 )
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
 
 
 def _clock_graph(
@@ -34,7 +34,7 @@ def _clock_graph(
     closed: bool = False,
     with_task: bool = False,
 ) -> str:
-    graph_id = create_graph(store, name=name, created_by="user:hyprial-unit-owner")["graphId"]
+    graph_id = create_graph(store, name=name, created_by="user:mobe-unit-owner")["graphId"]
     version = 1
     if with_task:
         version = add_node(
@@ -42,7 +42,7 @@ def _clock_graph(
             state_dir,
             graph_id=graph_id,
             node_id="task",
-            owner="user:hyprial-unit-owner",
+            owner="user:mobe-unit-owner",
             brief_ref=f"brief#{name}-task",
             expect_version=version,
         )["version"]
@@ -51,7 +51,7 @@ def _clock_graph(
         state_dir,
         graph_id=graph_id,
         node_id="deadline",
-        owner="user:hyprial-unit-owner",
+        owner="user:mobe-unit-owner",
         brief_ref=f"brief#{name}-deadline",
         kind="clock",
         deadline_ms=1,
@@ -66,9 +66,9 @@ def _clock_graph(
             expect_version=version,
         )
     if active:
-        activate_graph(store, graph_id, actor="user:hyprial-unit-owner")
+        activate_graph(store, graph_id, actor="user:mobe-unit-owner")
     if closed:
-        close_graph(store, graph_id, actor="user:hyprial-unit-owner")
+        close_graph(store, graph_id, actor="user:mobe-unit-owner")
     return graph_id
 
 
@@ -177,7 +177,7 @@ def _actor_graph(
     graph_id = create_graph(
         store,
         name=name,
-        created_by="user:hyprial-unit-owner",
+        created_by="user:mobe-unit-owner",
     )["graphId"]
     version = 1
     for index in range(actor_count):
@@ -186,16 +186,16 @@ def _actor_graph(
             state_dir,
             graph_id=graph_id,
             node_id=f"actor-{index:03d}",
-            owner="user:hyprial-unit-owner",
+            owner="user:mobe-unit-owner",
             brief_ref=f"brief#{name}-{index:03d}",
             kind="actor",
             actor_name=f"{name}-worker-{index:03d}",
             launch_ref="launch/worker.yaml",
             expect_version=version,
         )["version"]
-    activate_graph(store, graph_id, actor="user:hyprial-unit-owner")
+    activate_graph(store, graph_id, actor="user:mobe-unit-owner")
     if closed:
-        close_graph(store, graph_id, actor="user:hyprial-unit-owner")
+        close_graph(store, graph_id, actor="user:mobe-unit-owner")
     return graph_id
 
 
@@ -250,7 +250,7 @@ def _close_with_live_unmanaged_actors(
     for node in store.nodes(graph_id):
         if node.kind == "actor":
             coordinator.reconcile(graph_id, node.node_id)
-    close_graph(store, graph_id, actor="user:hyprial-unit-owner")
+    close_graph(store, graph_id, actor="user:mobe-unit-owner")
 
 
 def _drain_actor_queue(service: PacActorService) -> list[tuple[str, str]]:
@@ -283,10 +283,10 @@ def pac_state(
     state_dir = tmp_path / "state"
     home.mkdir()
     state_dir.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state_dir))
-    monkeypatch.setenv("HYPRIAL_OWNER", "hyprial-unit-owner")
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_OWNER", "mobe-unit-owner")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(tmp_path / "daemon.sock"))
     store = PacGraphStore(default_database_path(state_dir))
     yield state_dir, store
@@ -308,7 +308,7 @@ def test_resident_tick_expires_task_clock_graph_without_actor_nodes(pac_state) -
 
     overdue = store.notifications_by_synthetic_event(graph_id)
     assert len(overdue) == 2
-    assert {item.recipient for item in overdue} == {"user:hyprial-unit-owner"}
+    assert {item.recipient for item in overdue} == {"user:mobe-unit-owner"}
     assert {item.edge for item in overdue} == {
         "clock:deadline",
         "clock-up:task->deadline",
@@ -456,14 +456,14 @@ def test_resident_service_still_admits_actor_reconciliation(
 ) -> None:
     state_dir, store = pac_state
     graph_id = create_graph(
-        store, name="actor-regression", created_by="user:hyprial-unit-owner"
+        store, name="actor-regression", created_by="user:mobe-unit-owner"
     )["graphId"]
     version = add_node(
         store,
         state_dir,
         graph_id=graph_id,
         node_id="gate",
-        owner="user:hyprial-unit-owner",
+        owner="user:mobe-unit-owner",
         brief_ref="brief#gate",
         expect_version=1,
     )["version"]
@@ -472,7 +472,7 @@ def test_resident_service_still_admits_actor_reconciliation(
         state_dir,
         graph_id=graph_id,
         node_id="worker",
-        owner="user:hyprial-unit-owner",
+        owner="user:mobe-unit-owner",
         brief_ref="brief#worker",
         kind="actor",
         actor_name="clock-test-worker",
@@ -486,7 +486,7 @@ def test_resident_service_still_admits_actor_reconciliation(
         to_node="worker",
         expect_version=version,
     )
-    activate_graph(store, graph_id, actor="user:hyprial-unit-owner")
+    activate_graph(store, graph_id, actor="user:mobe-unit-owner")
     _seed_pending_activations(store, graph_id)
     reconciled = threading.Event()
     original = ActorCoordinator.reconcile
@@ -687,7 +687,7 @@ def test_closed_graph_with_live_actor_is_still_reclaimed(pac_state) -> None:
     state_dir, store = pac_state
     workflow = GraphWorkflowService(
         state_dir=state_dir,
-        owner="hyprial-unit-owner",
+        owner="mobe-unit-owner",
         machine="unit-machine",
         sender=NullSender(),
         start_thread=False,
@@ -700,7 +700,7 @@ nodes:
   - id: work
     task: work
 """,
-        sender="user:hyprial-unit-owner",
+        sender="user:mobe-unit-owner",
         operation_key="live-reclaim",
     )["graphId"]
     _seed_pending_activations(store, graph_id)
@@ -716,7 +716,7 @@ nodes:
         service.submit_tick()
         _wait_until(lambda: len(runtime.starts) == 1)
         worker_name = runtime.starts[0]
-        workflow.cancel(run_id=graph_id, actor="user:hyprial-unit-owner")
+        workflow.cancel(run_id=graph_id, actor="user:mobe-unit-owner")
         assert workflow.status(run_id=graph_id)["workerCleanup"] == "pending"
         service.submit_tick()
         _wait_until(lambda: runtime.stops == [worker_name])
@@ -737,7 +737,7 @@ def test_closed_cleanup_is_admitted_under_continuous_open_backlog(pac_state) -> 
     state_dir, store = pac_state
     workflow = GraphWorkflowService(
         state_dir=state_dir,
-        owner="hyprial-unit-owner",
+        owner="mobe-unit-owner",
         machine="unit-machine",
         sender=NullSender(),
         start_thread=False,
@@ -750,7 +750,7 @@ nodes:
   - id: work
     task: work
 """,
-        sender="user:hyprial-unit-owner",
+        sender="user:mobe-unit-owner",
         operation_key="cleanup-share",
     )["graphId"]
     _seed_pending_activations(store, graph_id)
@@ -764,7 +764,7 @@ nodes:
         assert starter.close()
 
     worker_name = runtime.starts[0]
-    workflow.cancel(run_id=graph_id, actor="user:hyprial-unit-owner")
+    workflow.cancel(run_id=graph_id, actor="user:mobe-unit-owner")
     assert workflow.status(run_id=graph_id)["workerCleanup"] == "pending"
     closed_job = next(
         (graph_id, node.node_id)
@@ -841,7 +841,7 @@ def test_actor_backlog_is_deferred_not_drained_on_close(
     """
     state_dir, store = pac_state
     graph_id = create_graph(
-        store, name="actor-backlog", created_by="user:hyprial-unit-owner"
+        store, name="actor-backlog", created_by="user:mobe-unit-owner"
     )["graphId"]
     version = 1
     for index in range(130):
@@ -850,14 +850,14 @@ def test_actor_backlog_is_deferred_not_drained_on_close(
             state_dir,
             graph_id=graph_id,
             node_id=f"actor-{index:03d}",
-            owner="user:hyprial-unit-owner",
+            owner="user:mobe-unit-owner",
             brief_ref=f"brief#actor-{index:03d}",
             kind="actor",
             actor_name=f"backlog-worker-{index:03d}",
             launch_ref="launch/worker.yaml",
             expect_version=version,
         )["version"]
-    activate_graph(store, graph_id, actor="user:hyprial-unit-owner")
+    activate_graph(store, graph_id, actor="user:mobe-unit-owner")
     _seed_pending_activations(store, graph_id)
 
     entered = threading.Event()

@@ -6,12 +6,12 @@ from types import SimpleNamespace
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
 
 
 def _isolated_step_client(tmp_path):
-    from hyprial import daemon
+    from mobe import daemon
 
     def request(method, params=None, **kwargs):
         if method == "upgrade.steps.run":
@@ -49,7 +49,7 @@ def test_doctor_exposes_fix_and_daemon_upgrade_is_the_only_executor() -> None:
 
 
 def test_autoupdate_scheduler_calls_daemon_upgrade_run(monkeypatch, tmp_path) -> None:
-    from hyprial.daemon.impl.autoupdate import InProcessAutoUpdateScheduler
+    from mobe.daemon.impl.autoupdate import InProcessAutoUpdateScheduler
 
     commands: list[list[str]] = []
 
@@ -59,18 +59,18 @@ def test_autoupdate_scheduler_calls_daemon_upgrade_run(monkeypatch, tmp_path) ->
             returncode = 0
         return Result()
 
-    scheduler = InProcessAutoUpdateScheduler(state_dir=tmp_path, runner=runner, hyprial_home=tmp_path)
+    scheduler = InProcessAutoUpdateScheduler(state_dir=tmp_path, runner=runner, mobe_home=tmp_path)
     scheduler._execute("test")
-    assert commands[0][2:5] == ["hyprial.cli", "daemon", "upgrade"]
+    assert commands[0][2:5] == ["mobe.cli", "daemon", "upgrade"]
     assert commands[0][5] == "run"
 
 
 def test_doctor_reports_pending_steps_and_fix_runs_them(tmp_path, monkeypatch) -> None:
-    from hyprial.shell.impl.cli.commands.doctor import upgrade_steps as module
+    from mobe.shell.impl.cli.commands.doctor import upgrade_steps as module
 
     (tmp_path / "home").mkdir()
     monkeypatch.setattr(module, "get_services", lambda: _isolated_step_client(tmp_path))
-    monkeypatch.setattr("hyprial.daemon.impl.upgrade.steps.mcp_entry.legacy_processes", lambda **_: [])
+    monkeypatch.setattr("mobe.daemon.impl.upgrade.steps.mcp_entry.legacy_processes", lambda **_: [])
     pending = module._upgrade_steps_doctor_check(fix=False)
     assert pending["name"] == "upgrade-steps"
     assert pending["status"] == "warn"
@@ -81,12 +81,12 @@ def test_doctor_reports_pending_steps_and_fix_runs_them(tmp_path, monkeypatch) -
 
 
 def test_doctor_warns_and_marks_relaunch_for_live_legacy_process(tmp_path, monkeypatch) -> None:
-    from hyprial.shell.impl.cli.commands.doctor import upgrade_steps as module
+    from mobe.shell.impl.cli.commands.doctor import upgrade_steps as module
 
     (tmp_path / "home").mkdir()
     (tmp_path / "state").mkdir()
     monkeypatch.setattr(module, "get_services", lambda: _isolated_step_client(tmp_path))
-    monkeypatch.setattr("hyprial.daemon.legacy_processes",
+    monkeypatch.setattr("mobe.daemon.legacy_processes",
                         lambda **_: [{"pid": 123, "entry": "agent-channel", "actor": "a"}])
     check = module._upgrade_steps_doctor_check(fix=False)
     assert check["status"] == "warn"
@@ -96,16 +96,16 @@ def test_doctor_warns_and_marks_relaunch_for_live_legacy_process(tmp_path, monke
 
 def test_doctor_detects_late_legacy_file_without_writing(tmp_path, monkeypatch) -> None:
     import json
-    from hyprial.shell.impl.cli.commands.doctor import upgrade_steps as module
+    from mobe.shell.impl.cli.commands.doctor import upgrade_steps as module
 
     (tmp_path / "home").mkdir()
     (tmp_path / "state").mkdir()
     late = tmp_path / "state" / "claude-channel-late-1-aaaa.json"
-    late.write_text(json.dumps({"mcpServers": {"x": {"args": ["-m", "hyprial.cli", "mcp", "agent-channel"]}}}),
+    late.write_text(json.dumps({"mcpServers": {"x": {"args": ["-m", "mobe.cli", "mcp", "agent-channel"]}}}),
                     encoding="utf-8")
     before = late.read_bytes()
     monkeypatch.setattr(module, "get_services", lambda: _isolated_step_client(tmp_path))
-    monkeypatch.setattr("hyprial.daemon.impl.upgrade.steps.mcp_entry.legacy_processes", lambda **_: [])
+    monkeypatch.setattr("mobe.daemon.impl.upgrade.steps.mcp_entry.legacy_processes", lambda **_: [])
     check = module._upgrade_steps_doctor_check(fix=False)
     assert check["status"] == "warn"
     assert check["legacyArgvFiles"] == [str(late)]
@@ -115,7 +115,7 @@ def test_doctor_detects_late_legacy_file_without_writing(tmp_path, monkeypatch) 
 def test_doctor_reports_a_malformed_upgrade_status_as_unavailable(monkeypatch) -> None:
     """``steps`` and ``pending`` are required; their absence is not 'all done'."""
 
-    from hyprial.shell.impl.cli.commands.doctor import upgrade_steps
+    from mobe.shell.impl.cli.commands.doctor import upgrade_steps
 
     services = SimpleNamespace(
         runtime=SimpleNamespace(request=lambda method, params=None, **kw: {"running": True}),

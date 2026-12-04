@@ -11,18 +11,18 @@ import uuid
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.composition.cells import cell_runtime
-from hyprial.daemon.impl.org.cell_actor import (
+from mobe.daemon.impl.composition.cells import cell_runtime
+from mobe.daemon.impl.org.cell_actor import (
     OrgMemberWrite,
     ensure_owner_org_cell,
     org_cell_actors,
     retire_owner_org_cell,
 )
-from hyprial.daemon.impl.org.cell_actor.sub_org import resolve_org_parent_param
-from hyprial.daemon.impl.org.network import state as org_state
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.org.network.service import OrgNetworkError
-from hyprial.daemon.impl.org.network.ipc import (
+from mobe.daemon.impl.org.cell_actor.sub_org import resolve_org_parent_param
+from mobe.daemon.impl.org.network import state as org_state
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.org.network.service import OrgNetworkError
+from mobe.daemon.impl.org.network.ipc import (
     ipc_org_create,
     ipc_org_invite,
     ipc_org_join,
@@ -32,12 +32,12 @@ from hyprial.daemon.impl.org.network.ipc import (
     ipc_org_repair,
     process_leave_requests_for_app,
 )
-from hyprial.daemon.impl.org.membership.context import for_app
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.request_catalog.org import ORG_LIST_SPEC
-from hyprial.identity import ORG_META_DOC
-from hyprial.identity.impl.org_directory import decode_invite
-from hyprial.kernel import DaemonRequestError, keyed_cell_id
+from mobe.daemon.impl.org.membership.context import for_app
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.request_catalog.org import ORG_LIST_SPEC
+from mobe.identity import ORG_META_DOC
+from mobe.identity.impl.org_directory import decode_invite
+from mobe.kernel import DaemonRequestError, keyed_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import uid_for
 from tests.daemon.org.cell_actor.test_org_cell_actor import (
     ALICE_DEVICE_UID,
@@ -478,7 +478,7 @@ def test_sub_org_leave_and_repair_preserve_inherited_tailnet(tmp_path: Path) -> 
         broken = "group-broken-sub"
         broken_space = str(uuid.uuid4())
         org_state.begin_org_create(
-            app_a.hyprial_home,
+            app_a.mobe_home,
             org=broken,
             node_id="node-a",
             owner=f"user:{ALICE_OWNER}",
@@ -488,7 +488,7 @@ def test_sub_org_leave_and_repair_preserve_inherited_tailnet(tmp_path: Path) -> 
             tailnet_id=root_space,
         )
         org_state.update_org_create(
-            app_a.hyprial_home,
+            app_a.mobe_home,
             broken,
             directory_space_id=broken_space,
         )
@@ -656,7 +656,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
 
         ok_space = str(uuid.uuid4())
         org_state.begin_org_create(
-            app.hyprial_home,
+            app.mobe_home,
             org="group-sub-ok",
             node_id="node-a",
             owner=f"user:{ALICE_OWNER}",
@@ -666,7 +666,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
             tailnet_id=root_space,
         )
         org_state.update_org_create(
-            app.hyprial_home, "group-sub-ok", directory_space_id=ok_space
+            app.mobe_home, "group-sub-ok", directory_space_id=ok_space
         )
         facade.create_space("group-sub-ok", space_id=ok_space)
 
@@ -687,7 +687,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
         stale_parent_space = str(uuid.uuid4())
         stale_space = str(uuid.uuid4())
         org_state.begin_org_create(
-            app.hyprial_home,
+            app.mobe_home,
             org="group-sub-stale",
             node_id="node-a",
             owner=f"user:{ALICE_OWNER}",
@@ -697,7 +697,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
             tailnet_id=root_space,
         )
         org_state.update_org_create(
-            app.hyprial_home, "group-sub-stale", directory_space_id=stale_space
+            app.mobe_home, "group-sub-stale", directory_space_id=stale_space
         )
         facade.create_space("group-sub-stale", space_id=stale_space)
 
@@ -720,7 +720,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
 
         missing_psid_space = str(uuid.uuid4())
         org_state.begin_org_create(
-            app.hyprial_home,
+            app.mobe_home,
             org="group-sub-missing-psid",
             node_id="node-a",
             owner=f"user:{ALICE_OWNER}",
@@ -729,7 +729,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
             tailnet_id=root_space,
         )
         org_state.update_org_create(
-            app.hyprial_home,
+            app.mobe_home,
             "group-sub-missing-psid",
             directory_space_id=missing_psid_space,
         )
@@ -759,7 +759,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
         other_space = str(uuid.uuid4())
         bad_tailnet_space = str(uuid.uuid4())
         org_state.begin_org_create(
-            app.hyprial_home,
+            app.mobe_home,
             org="group-sub-bad-tailnet",
             node_id="node-a",
             owner=f"user:{ALICE_OWNER}",
@@ -769,7 +769,7 @@ def test_repair_validates_parent_space_id_and_preserves_sub_org_fields(
             tailnet_id=other_space,
         )
         org_state.update_org_create(
-            app.hyprial_home,
+            app.mobe_home,
             "group-sub-bad-tailnet",
             directory_space_id=bad_tailnet_space,
         )

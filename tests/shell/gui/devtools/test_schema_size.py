@@ -19,12 +19,12 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog
-from hyprial.shell.impl.gui.host.envelope import MAX_RESPONSE_BYTES
-from hyprial.shell.impl.gui.host.web.devtools import SCHEMA_PATH, DevTools
-from hyprial.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe import __version__
+from mobe.daemon import daemon_catalog
+from mobe.shell.impl.gui.host.envelope import MAX_RESPONSE_BYTES
+from mobe.shell.impl.gui.host.web.devtools import SCHEMA_PATH, DevTools
+from mobe.shell.impl.request_http.config import Budgets, RequestHttpConfig
+from mobe.shell.impl.request_http.server import RequestHttpServer
 from tests.shell.gui.host.support import FakeUpstream, Gateway, run_gateway
 
 OWNER = "owner"

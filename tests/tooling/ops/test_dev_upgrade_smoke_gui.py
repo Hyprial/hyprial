@@ -1,14 +1,14 @@
 """GUI check, rollback semantics and stop-timeout behaviour of the dev-upgrade smoke.
 
 Everything runs through the fake runner, fake GUI child and fake clock of
-``gui_support``: no systemctl, systemd-run, hyprial or daemon is ever executed
-and nothing sleeps.  The daemon service is driven through the hyprial seam
-(``hyprial daemon stop|start``); the GUI is a child of the script started
+``gui_support``: no systemctl, systemd-run, mobe or daemon is ever executed
+and nothing sleeps.  The daemon service is driven through the mobe seam
+(``mobe daemon stop|start``); the GUI is a child of the script started
 through ``Runner.spawn``.  The listener checks use a real loopback socket owned
 by the test.
 
 Decisions pinned here:
-- the GUI child gets the same home and state dir as every other hyprial command;
+- the GUI child gets the same home and state dir as every other mobe command;
 - a GUI check failure rolls the upgrade back (owner decision 2026-11-20);
 - the GUI child is stopped on success and on failure, the daemon service never;
 - a stop that times out leaves the old wheel installed and the daemon started
@@ -63,7 +63,7 @@ def test_the_gui_child_carries_the_target_home_and_state_dir(
     instance.run_apply()
 
     [spawn] = runner.gui_spawns()
-    assert spawn["env"]["HYPRIAL_HOME"] == str(instance.home)
+    assert spawn["env"]["MOBE_HOME"] == str(instance.home)
     assert spawn["env"]["HARNESS_STATE_DIR"] == str(instance.state_dir)
 
 
@@ -74,10 +74,10 @@ def test_live_environment_and_gui_child_share_one_home_source(
 
     env = instance.live_environment()
 
-    assert env["HYPRIAL_HOME"] == str(instance.home)
+    assert env["MOBE_HOME"] == str(instance.home)
     assert env["HARNESS_STATE_DIR"] == str(instance.state_dir)
     assert instance.live_home_variables() == {
-        "HYPRIAL_HOME": str(instance.home),
+        "MOBE_HOME": str(instance.home),
         "HARNESS_STATE_DIR": str(instance.state_dir),
     }
 

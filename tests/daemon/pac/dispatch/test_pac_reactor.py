@@ -13,15 +13,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     PAC_FLAG_ALREADY_SET,
     PAC_FLAG_NOT_OWNER,
     PAC_FLAG_NOT_SET,
     PacError,
 )
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
 from tests.support.pac.builders import build_allen_graph, principal_uri  # noqa: TID252 - shared spec script
 
 
@@ -29,7 +29,7 @@ from tests.support.pac.builders import build_allen_graph, principal_uri  # noqa:
 def allen(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[PacReactor, PacGraphStoreLike, str, NullSender]:
     state = tmp_path / "state"
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("HARNESS_STATE_DIR", raising=False)
     (tmp_path / "home").mkdir(exist_ok=True)
     store, graph_id = build_allen_graph(state)
@@ -141,7 +141,7 @@ def test_concurrent_set_on_converge_node_notifies_once(tmp_path: Path, monkeypat
 
     state = tmp_path / "state"
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("HARNESS_STATE_DIR", raising=False)
     (tmp_path / "home").mkdir(exist_ok=True)
     store, graph_id = build_allen_graph(state)
@@ -238,8 +238,8 @@ def test_reset_never_withdraws_an_edge_that_never_turned(tmp_path: Path, monkeyp
 
     state = tmp_path / "state"
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     monkeypatch.delenv("HARNESS_STATE_DIR", raising=False)
     (tmp_path / "home").mkdir(exist_ok=True)
     store = PacGraphStore(default_database_path(state_dir=state))

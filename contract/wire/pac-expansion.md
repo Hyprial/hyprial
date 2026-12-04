@@ -9,7 +9,7 @@ workers.
 ## F1. Policy and grammar
 
 The daemon alone loads trusted policy from
-`<HYPRIAL_HOME>/pac-expansion.json`. The document is a string-keyed JSON object:
+`<MOBE_HOME>/pac-expansion.json`. The document is a string-keyed JSON object:
 
 ```json
 {
@@ -68,7 +68,7 @@ explicit cwd remains visible and carries an isolation-bypass warning.
 
 ## F2. Errors
 
-The identity-domain error vocabulary, exported by `hyprial.identity`, is:
+The identity-domain error vocabulary, exported by `mobe.identity`, is:
 
 - `PAC_EXPANSION_INVALID`
 - `PAC_EXPANSION_POLICY_UNAVAILABLE`
@@ -87,7 +87,7 @@ The identity-domain error vocabulary, exported by `hyprial.identity`, is:
 Existing `WORKFLOW_SCHEMA_ERROR`, `WORKFLOW_OUTCOME_CONFLICT`,
 `WORKFLOW_REQUEST_STALE`, `WORKFLOW_DEADLINE_EXPIRED`, and
 `WORKFLOW_OUTPUT_INVALID` retain their meanings. Generic daemon errors remain
-registered through `hyprial.kernel.ipc_errors`; implementations do not define
+registered through `mobe.kernel.ipc_errors`; implementations do not define
 duplicate IPC literals. Worktree error data is bounded to graphId, nodeId,
 path, and stage, and contains no environment or secrets. An unsupported peer
 returns existing `WORKFLOW_REMOTE_INVALID` with

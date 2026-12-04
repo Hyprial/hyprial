@@ -1,7 +1,7 @@
 """Durable reopen and source adapter regressions without personal orgs.
 
 Decision (phase D, package T3, 2026-11-25): the durable work space is held by
-``OrgFsRuntime`` (built directly, independent of ``HYPRIAL_ORGFS_IMPL``),
+``OrgFsRuntime`` (built directly, independent of ``MOBE_ORGFS_IMPL``),
 not by a journal store handed to the legacy facade.  The companion
 ``test_revision.py`` was deleted: the contract suite's ``content/test_revision.py``
 pins the same durable content revision on every implementation.
@@ -9,7 +9,7 @@ pins the same durable content revision on every implementation.
 import json
 from dataclasses import replace
 
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
 from tests.daemon.org_membership.migration.test_migration import OWNER, fixture, implementation, run_step
 
 
@@ -60,7 +60,7 @@ def test_durable_work_space_migration_survives_reopen(tmp_path):
 
 
 def _journal_from_before_s3a(home, *, user_phase):
-    from hyprial.daemon.impl.org.membership.migration.journal import digest
+    from mobe.daemon.impl.org.membership.migration.journal import digest
 
     path = home / "state" / "org-membership-v1" / "journal.json"
     data = json.loads(path.read_text())

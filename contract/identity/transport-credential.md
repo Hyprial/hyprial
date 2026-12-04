@@ -6,7 +6,7 @@ The TLS `credentialGeneration` is a distinct, authority-assigned counter.
 
 ## Local files
 
-All paths are relative to the Hyprial home.
+All paths are relative to the mobe home.
 
 | Path | Mode | Owner and content |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ Before commit, validation requires all of the following:
   `https://auth.hyprial.com/transport/binding/` namespace, and its full value is
   `https://auth.hyprial.com/transport/binding/v1/sha256/<digest>` where the
   digest is the lowercase SHA-256 of the RFC 8785 JCS UTF-8 bytes of the exact
-  ten claims (`profile` = `hyprial.transport.binding.v1`, `policyIssuer`,
+  ten claims (`profile` = `mobe.transport.binding.v1`, `policyIssuer`,
   `bindingId`, `ownerUserId`, `owner`, `deviceUid`, `credentialGeneration`,
   `spkiSha256`, `renewableUntil`, `trustBundleId`) recomputed from the response
   projection; missing, duplicate, unknown-version, malformed or mismatched
@@ -138,7 +138,7 @@ its trust bundle is installed. Before any mutation, staging preflights every
 base directory, the operation-scoped root, and existing key/enrollment paths,
 including directory modes. Commit preflights both destination roots and the
 staged key's operation root; committed-key crash recovery does not require an
-obsolete operation root. Device-record reads open `HYPRIAL_HOME`, `state`, and
+obsolete operation root. Device-record reads open `MOBE_HOME`, `state`, and
 `tailcat` in sequence with descriptor-relative no-follow directory opens, then
 open the owner-only, single-link, mode-checked file relative to the validated
 `tailcat` descriptor. Retirement inspects both root parents, both root types,

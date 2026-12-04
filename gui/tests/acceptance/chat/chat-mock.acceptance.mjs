@@ -90,13 +90,13 @@ async function runChatMockBrowser(handoffPath, launchUrl, origin) {
       await page.getByText('browser hello', { exact: true }).waitFor();
       await waitFor(async () => (await composer.inputValue()) === '', 'composer cleared after accepted send', 10_000);
       await waitFor(async () => (await recoveryRow.count()) === 0, 'recovery row absent after accepted send', 10_000);
-      assert.equal(await page.evaluate(() => sessionStorage.getItem('hyprial.gui.chat.send.operationKey')), null);
+      assert.equal(await page.evaluate(() => sessionStorage.getItem('mobe.gui.chat.send.operationKey')), null);
     } else {
       await recoveryRow.waitFor();
       await lookupButton.waitFor();
       await abandonButton.waitFor();
       await delay(300);
-      keyAfterSend = await page.evaluate(() => sessionStorage.getItem('hyprial.gui.chat.send.operationKey'));
+      keyAfterSend = await page.evaluate(() => sessionStorage.getItem('mobe.gui.chat.send.operationKey'));
       assert.equal(typeof keyAfterSend, 'string');
       const lookupResponsePromise = page.waitForResponse((response) => {
         const url = new URL(response.url());
@@ -108,7 +108,7 @@ async function runChatMockBrowser(handoffPath, launchUrl, origin) {
       const lookupBody = await lookupResponse.json();
       assert.equal(lookupBody.ok, true);
       await delay(300);
-      keyAfterLookup = await page.evaluate(() => sessionStorage.getItem('hyprial.gui.chat.send.operationKey'));
+      keyAfterLookup = await page.evaluate(() => sessionStorage.getItem('mobe.gui.chat.send.operationKey'));
       const lookupAccepted = lookupBody.result?.status === 'accepted'
         && lookupBody.result?.commandId === keyAfterSend;
       lookupOutcome = lookupAccepted ? 'accepted' : 'unknown';
@@ -167,10 +167,10 @@ async function runChatMockBrowser(handoffPath, launchUrl, origin) {
 
 test('actual CLI Contract Mock chat workspace reads, sends and recovers without resending', { timeout: 300_000 }, async () => {
   if (!driverEnabled('contract-mock')) {
-    recordNotRun('actual-cli chat-mock', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli chat-mock', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-chat-mock-', async (root) => {
+  await withRoot('mobe-gui-chat-mock-', async (root) => {
     let gui = null;
     try {
       await prepareRoot(root);

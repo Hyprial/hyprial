@@ -38,7 +38,7 @@
 #   The unanswered ones end for the daemon in its own response timeout. With
 #   "once" the file is removed by the first command that acted on it. Without
 #   the variable nothing changes.
-"""Protocol-v7 fixture pinned to sidecar/hyprial-tailcat's stdio JSON lines."""
+"""Protocol-v7 fixture pinned to sidecar/mobe-tailcat's stdio JSON lines."""
 
 from __future__ import annotations
 

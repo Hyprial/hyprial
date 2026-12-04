@@ -25,8 +25,8 @@ def expected_failure(code: int, output: str) -> bool:
 def main() -> int:
     result = subprocess.run(
         [sys.executable, str(Path(__file__).with_name("run-upgrade-continuity.py"))],
-        env={**os.environ, "HYPRIAL_E2E_UPGRADE_FROM": BASELINE,
-             "HYPRIAL_E2E_UPGRADE_CASE": "known-limitation-pre051"},
+        env={**os.environ, "MOBE_E2E_UPGRADE_FROM": BASELINE,
+             "MOBE_E2E_UPGRADE_CASE": "known-limitation-pre051"},
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=1800,
     )
     print(result.stdout, end="")

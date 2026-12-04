@@ -13,11 +13,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.identity import LEGACY_BUSINESS_TEXT_FILES
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.identity import LEGACY_BUSINESS_TEXT_FILES
+from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
 from tests.identity.agents.registry.entity.support import StubPresence
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 TABLES = (
     "agents",
@@ -62,7 +62,7 @@ def app_factory(tmp_path, own_daemon_application):
                 socket_path=root / "daemon.sock",
                 owner=owner,
                 node_id="host-node",
-                hyprial_home=home,
+                mobe_home=home,
             **_deep_module_daemon_dependencies())
         )
         app._inbox = InboxService(root / "inbox.sqlite3", MemoryDeliveryTransport())

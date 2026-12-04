@@ -77,7 +77,7 @@ def contract_patterns(openapi: dict[str, Any]) -> list[str]:
     for item in openapi["paths"].values():
         body = item["post"].get("requestBody", {}).get("content", {}).get("application/json", {})
         collect(body.get("schema"), found)
-    for entry in openapi.get("x-hyprial-methods", []):
+    for entry in openapi.get("x-mobe-methods", []):
         collect(entry.get("paramsSchema"), found)
     return sorted(found)
 

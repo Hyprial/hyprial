@@ -1,10 +1,10 @@
 """Card 88fa866a: E2E-004's second isolated daemon must carry its own owner.
 
 Controlled #4971 was the first run to reach A16 (outbound-file-route) after
-#399 fixed the DM lookup, and `hyprial init` for the outbound-daemon home refused
-to start: "user identity is not set: HYPRIAL_OWNER is unset or empty".  The home
+#399 fixed the DM lookup, and `mobe init` for the outbound-daemon home refused
+to start: "user identity is not set: MOBE_OWNER is unset or empty".  The home
 is built by the 004 runner itself, not by _daemon_runner, so it never got the
-`HYPRIAL_OWNER=e2e` that every other isolated daemon gets.
+`MOBE_OWNER=e2e` that every other isolated daemon gets.
 """
 
 from __future__ import annotations
@@ -36,28 +36,28 @@ def load_runner():  # type: ignore[no-untyped-def]
 def test_outbound_daemon_home_gets_the_isolation_owner(
     monkeypatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "developer-real-identity")
-    monkeypatch.setenv("HYPRIAL_ZENOH_CONNECT", "tcp/should-be-scrubbed:7447")
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:prod:node:worker")
-    monkeypatch.setenv("HYPRIAL_WORKER_SESSION_REF", "production-session")
+    monkeypatch.setenv("MOBE_OWNER", "developer-real-identity")
+    monkeypatch.setenv("MOBE_ZENOH_CONNECT", "tcp/should-be-scrubbed:7447")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:prod:node:worker")
+    monkeypatch.setenv("MOBE_WORKER_SESSION_REF", "production-session")
     runner = load_runner()
     root = tmp_path / "outbound-daemon"
     environment = runner.outbound_daemon_environment(root / "home", root / "state")
-    assert environment["HYPRIAL_OWNER"] == "e2e"
-    assert environment["HYPRIAL_HOME"] == str(root / "home")
+    assert environment["MOBE_OWNER"] == "e2e"
+    assert environment["MOBE_HOME"] == str(root / "home")
     assert environment["HARNESS_STATE_DIR"] == str(root / "state")
-    assert "HYPRIAL_ZENOH_CONNECT" not in environment
-    assert "HYPRIAL_WORKER_ACTOR" not in environment
-    assert "HYPRIAL_WORKER_SESSION_REF" not in environment
+    assert "MOBE_ZENOH_CONNECT" not in environment
+    assert "MOBE_WORKER_ACTOR" not in environment
+    assert "MOBE_WORKER_SESSION_REF" not in environment
 
 
 def test_outbound_cli_binds_a_session_with_attachment_cwd(monkeypatch, tmp_path):
     runner = load_runner()
     outbound = runner._transports_outbound
-    executable = tmp_path / "hyprial"
+    executable = tmp_path / "mobe"
     executable.write_text("#!/bin/sh\n")
     executable.chmod(0o700)
-    monkeypatch.setenv("HYPRIAL_BIN", str(executable))
+    monkeypatch.setenv("MOBE_BIN", str(executable))
     calls = []
     registrations = []
 
@@ -73,7 +73,7 @@ def test_outbound_cli_binds_a_session_with_attachment_cwd(monkeypatch, tmp_path)
             return {"cell": {"revision": 3, "members": [{"ref": "harness", "role": "harness"}], "params": {}}}
         return {"ok": True}
 
-    monkeypatch.setattr(runner, "hyprial_cli", cli)
+    monkeypatch.setattr(runner, "mobe_cli", cli)
     _, environment, _ = runner.prepare_outbound_daemon(tmp_path, chat_id="fixture-chat")
     root, method, params = registrations[0]
     assert root == tmp_path / "outbound-daemon"
@@ -81,8 +81,8 @@ def test_outbound_cli_binds_a_session_with_attachment_cwd(monkeypatch, tmp_path)
     assert params["actor"] == runner.OUTBOUND_SENDER
     assert params["cwd"] == str((tmp_path / "outbound-workspace").resolve())
     assert not root.is_relative_to(Path(params["cwd"]))
-    assert environment["HYPRIAL_WORKER_SESSION_REF"] == params["sessionRef"]
-    assert environment["HYPRIAL_WORKER_ACTOR"].endswith(":" + runner.OUTBOUND_SENDER)
+    assert environment["MOBE_WORKER_SESSION_REF"] == params["sessionRef"]
+    assert environment["MOBE_WORKER_ACTOR"].endswith(":" + runner.OUTBOUND_SENDER)
     assert any(call[2:4] == ("agent", "create") for call in calls)
     [applied] = [call for call in calls if call[2:5] == ("agent", "cell", "apply")]
     assert applied[applied.index("--expected-revision") + 1] == "3"

@@ -67,8 +67,8 @@ describe('floating dev tools layer', () => {
 
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(url.searchParams.get('hyprialScenario')).toBe('j1=account-ready;j2=m04;j3=m23;orgData=owner');
-    expect(url.searchParams.get('hyprialFirstRun')).toBe('true');
+    expect(url.searchParams.get('mobeScenario')).toBe('j1=account-ready;j2=m04;j3=m23;orgData=owner');
+    expect(url.searchParams.get('mobeFirstRun')).toBe('true');
     expect(store.getScenario()).toBe(scenario);
     expect(store.getSession()).toBe(session);
     expect(window.location.href).toBe(originalUrl);
@@ -311,7 +311,7 @@ describe('parity hooks and URL mirror', () => {
 
     await user.click(target!);
 
-    const mirrored = new URLSearchParams(window.location.search).get('hyprialScenario');
+    const mirrored = new URLSearchParams(window.location.search).get('mobeScenario');
     expect(mirrored).toBe('logged-in-init');
     expect(getDevPreviewStore().getScenario()).toMatchObject({ j1: 'logged-in-init', j2: 'm05' });
 
@@ -343,12 +343,12 @@ describe('parity hooks and URL mirror', () => {
 
     const params = new URLSearchParams(window.location.search);
     expect(params.get('keep')).toBe('1');
-    expect(params.get('hyprialScenario')).toBe('logged-in-init');
+    expect(params.get('mobeScenario')).toBe('logged-in-init');
     window.history.replaceState(null, '', '/');
   });
 
-  it('mirrors into hyprialScenario only and drops the legacy hyprialFixture alias', async () => {
-    window.history.replaceState(null, '', '/?hyprialFixture=stale&keep=1');
+  it('mirrors into mobeScenario only and drops the legacy mobeFixture alias', async () => {
+    window.history.replaceState(null, '', '/?mobeFixture=stale&keep=1');
     const user = userEvent.setup({ delay: null });
     render(<DevPreviewApp />);
     const panel = await openTools(user);
@@ -359,8 +359,8 @@ describe('parity hooks and URL mirror', () => {
     await user.click(target!);
 
     const params = new URLSearchParams(window.location.search);
-    expect(params.get('hyprialScenario')).toBe('logged-in-init');
-    expect(params.get('hyprialFixture')).toBeNull();
+    expect(params.get('mobeScenario')).toBe('logged-in-init');
+    expect(params.get('mobeFixture')).toBeNull();
     expect(params.get('keep')).toBe('1');
     window.history.replaceState(null, '', '/');
   });
@@ -377,7 +377,7 @@ describe('parity hooks and URL mirror', () => {
     await user.click(complete!);
 
     expect(getDevPreviewStore().getScenario()).toMatchObject({ j1: 'logged-in-init', j2: 'm05' });
-    expect(new URLSearchParams(window.location.search).get('hyprialScenario')).toBe(
+    expect(new URLSearchParams(window.location.search).get('mobeScenario')).toBe(
       'logged-in-init',
     );
   });

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """CAPMX acceptance: three controlled checks through one real isolated daemon.
 
-This runner uses the checkout's hyprial executable and the installed Pi binary.  It
+This runner uses the checkout's mobe executable and the installed Pi binary.  It
 never substitutes a fake harness protocol, sends a model turn, or touches the
-ambient ~/.hyprial daemon/state.  The interactive leg registers through the same
+ambient ~/.mobe daemon/state.  The interactive leg registers through the same
 public session.register IPC used by MCP/interactive carriers.
 """
 
@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _daemon_runner import (
     ROOT,
     IsolatedDaemon,
-    hyprial_executable,
+    mobe_executable,
     sanitized_env,
     scenario_tempdir,
     short_temp_root,
@@ -66,7 +66,7 @@ def agent_by_name(listing: dict[str, Any], name: str) -> dict[str, Any]:
 
 
 def main() -> int:
-    executable = hyprial_executable()
+    executable = mobe_executable()
     sha = subprocess.run(
         ["git", "rev-parse", "HEAD"],
         cwd=ROOT,
@@ -75,13 +75,13 @@ def main() -> int:
         timeout=10,
         check=True,
     ).stdout.strip()
-    print(f"SUBJECT sha={sha} hyprial={executable}", flush=True)
+    print(f"SUBJECT sha={sha} mobe={executable}", flush=True)
 
     with scenario_tempdir(SCENARIO.lower(), directory=short_temp_root()) as root:
         daemon = IsolatedDaemon(executable, root, "capmx-controlled-node")
         daemon.env = sanitized_env(daemon.env)
-        if Path(daemon.env["HYPRIAL_HOME"]).resolve() == (Path.home() / ".hyprial").resolve():
-            raise AssertionError("isolated HYPRIAL_HOME resolved to production ~/.hyprial")
+        if Path(daemon.env["MOBE_HOME"]).resolve() == (Path.home() / ".mobe").resolve():
+            raise AssertionError("isolated MOBE_HOME resolved to production ~/.mobe")
 
         with teardown_guard(daemon.stop):
             daemon.start()

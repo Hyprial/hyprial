@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.identity import WorkerSessionBinding
-from hyprial.shell.impl.cli.commands.common.support import _message_claim_params
-import hyprial.shell.impl.cli.runtime.entry as entry
+from mobe.identity import WorkerSessionBinding
+from mobe.shell.impl.cli.commands.common.support import _message_claim_params
+import mobe.shell.impl.cli.runtime.entry as entry
 
 
 def test_resolved_binding_is_reused_without_a_second_read(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     is_agent_id_segment,
     is_cell_id_segment,
     is_device_id_segment,
@@ -15,8 +15,8 @@ from hyprial.kernel import (
     mint_group_id,
     mint_thread_id,
 )
-from hyprial.kernel.interface import is_group_id_segment as face_is_group_id_segment
-from hyprial.kernel.interface import mint_group_id as face_mint_group_id
+from mobe.kernel.interface import is_group_id_segment as face_is_group_id_segment
+from mobe.kernel.interface import mint_group_id as face_mint_group_id
 
 
 def test_a_seeded_group_id_is_pinned_and_deterministic() -> None:

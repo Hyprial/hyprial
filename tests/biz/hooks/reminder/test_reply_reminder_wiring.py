@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from hyprial.biz.impl.hooks.reminder import (
+from mobe.biz.impl.hooks.reminder import (
     REPLY_REMINDER_EVENTS,
     ReplyReminderConsumer,
 )
-from hyprial.kernel import HookEvent, turn_event_payload
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.kernel import HookEvent, turn_event_payload
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 
 A = "agent:owner:node:worker"
 

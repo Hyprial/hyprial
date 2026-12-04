@@ -6,17 +6,17 @@ an agent's private native root without requiring a credential file.
 
 ## CLI and ownership
 
-- `hyprial agent provider login claude --setup-token --actor OWNER [--default]`
+- `mobe agent provider login claude --setup-token --actor OWNER [--default]`
   reads one long-lived token from non-TTY stdin. Obtain it with `claude setup-token`.
   `--source` is incompatible with `--setup-token`. The actor is the sole owner;
   the value is written once to that agent's SQLite `claude` entry, field
   `CLAUDE_CODE_OAUTH_TOKEN`. It is never placed in argv, logs, ordinary files or
   `secrets/`. Existing values require `--force`.
-- `hyprial agent provider login claude --actor OWNER --default` keeps the native
+- `mobe agent provider login claude --actor OWNER --default` keeps the native
   copy operation. The default references that owner's installed native login.
   Copying a refreshable OAuth login to several agents makes their refreshes
   interfere. `--setup-token` is recommended for defaults that many agents share.
-- `hyprial agent provider default [--clear]` reads/clears the single default.
+- `mobe agent provider default [--clear]` reads/clears the single default.
   Clearing affects future creation only; existing grants and native copies stay.
 - Remove `agent secret default` and IPC `agent.secret.default`. There is no second
   designation entry point. `agent.provider.login` accepts `setupToken` and
@@ -109,7 +109,7 @@ never asserts successful provider authentication.
 
 R&D ruling (`4709fa2b-61c3-53b2-b2ad-edbf384251aa`): keep round-1 admission;
 record negative provision provenance across retries. This implementation uses
-the approved fixed marker alternative, `.hyprial-launch-provisioned`, an empty
+the approved fixed marker alternative, `.mobe-launch-provisioned`, an empty
 non-secret file in the native root. The identity native installer has no registry
 parameter; keeping the marker beside its installation target lets all callers
 clear it through that one authority. New roots are staged with the marker before

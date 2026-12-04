@@ -26,7 +26,7 @@ const SRC = join(GUI_ROOT, 'src');
 const THEME_DIR = 'src/styles/themes/';
 const TOKENS = 'src/styles/tokens.css';
 const SHADCN = 'src/styles/shadcn.css';
-const THEME_FILE = 'src/styles/themes/hyprial-v5.css';
+const THEME_FILE = 'src/styles/themes/mobe-v5.css';
 
 const SHADCN_NAMES = [
   'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground',

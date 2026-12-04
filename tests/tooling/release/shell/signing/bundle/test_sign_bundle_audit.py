@@ -25,7 +25,7 @@ from tests.tooling.release.shell.signing.bundle.bundle_fakes import OTHER_LEAF, 
 from tests.tooling.release.shell.support import load
 
 sign_bundle = load("sign_bundle")
-DMG = f"HyprialOS_{VERSION}_aarch64-signed.dmg"
+DMG = f"mobe_{VERSION}_aarch64-signed.dmg"
 
 
 @pytest.fixture
@@ -108,14 +108,14 @@ def test_the_app_inside_the_final_dmg_is_mounted_read_only_and_checked(bench: Be
     attach = bench.of("hdiutil-attach")[0]["argv"]
     mount = Path(attach[attach.index("-mountpoint") + 1])
     assert attach[:4] == ["attach", "-readonly", "-nobrowse", "-noautoopen"] and Path(attach[-1]).name == DMG
-    app = str(mount / "HyprialOS.app")
+    app = str(mount / "mobe.app")
     assert any(call["argv"][-1] == app and "--deep" in call["argv"] and "--strict" in call["argv"] for call in bench.of("codesign-verify"))
     assert any(call["argv"] == ["stapler", "validate", app] for call in bench.of("stapler-validate"))
     assert any(call["argv"][:3] == ["--assess", "--type", "execute"] and call["argv"][-1] == app for call in bench.of("spctl"))
     assert [call["argv"] for call in bench.of("hdiutil-detach")] == [["detach", str(mount)]]
     steps = [entry["step"] for entry in bench.evidence_json()["steps"]]
     assert steps[-2:] == ["verify-dmg-app", "collect"]
-    assert bench.evidence_json()["dmgApp"]["gatekeeper"] == ["HyprialOS.app: accepted", "source=Notarized Developer ID"]
+    assert bench.evidence_json()["dmgApp"]["gatekeeper"] == ["mobe.app: accepted", "source=Notarized Developer ID"]
 
 
 @pytest.mark.parametrize(("tamper", "needle"), [("FAKE_TAMPER=image-content", "codesign --verify failed"), ("FAKE_TAMPER=image-mode", "runtime manifest of the app in the dmg"), ("FAKE_FAIL=stapler-validate@mnt", "xcrun stapler failed"), ("FAKE_FAIL=spctl@mnt", "Gatekeeper (execute)")])

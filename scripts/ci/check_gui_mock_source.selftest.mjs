@@ -50,10 +50,10 @@ const PY_SERVICE = `Mock${'Service'}`;
 const OPENAPI = {
   openapi: '3.1.0',
   paths: {},
-  'x-hyprial-methods': [
-    { name: 'agent.list', 'x-hyprial-examples': [{ name: 'one-agent' }, { name: 'empty-registry' }] },
-    { name: 'agent.create', 'x-hyprial-examples': [{ name: 'created' }] },
-    { name: 'hosts', 'x-hyprial-examples': [{ name: 'online-host' }] },
+  'x-mobe-methods': [
+    { name: 'agent.list', 'x-mobe-examples': [{ name: 'one-agent' }, { name: 'empty-registry' }] },
+    { name: 'agent.create', 'x-mobe-examples': [{ name: 'created' }] },
+    { name: 'hosts', 'x-mobe-examples': [{ name: 'online-host' }] },
   ],
 };
 const PRESETS = {
@@ -87,7 +87,7 @@ const CLEAN = {
   'contract/daemon-request/contract_mock/envelope.py': 'ENVELOPE = 1\n',
   'contract/daemon-request/contract_mock/sensitive.py': 'SENTINEL = 1\n',
   '.github/workflows/gate.yml': 'name: gate\njobs: {}\n',
-  'src/hyprial/x.py': 'X = 1\n',
+  'src/mobe/x.py': 'X = 1\n',
   'tests/x.py': 'X = 1\n',
   'scripts/x.sh': 'echo ok\n',
 };

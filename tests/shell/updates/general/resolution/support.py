@@ -12,11 +12,11 @@ from pathlib import Path
 import pytest
 
 
-import hyprial.daemon.impl.updates as updates
+import mobe.daemon.impl.updates as updates
 from urllib.parse import urlsplit
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 _FORGEJO_HOST = urlsplit(updates.FORGEJO_GIT_URL).hostname
 _OLD_VERSION = "0.4.0.dev0"
@@ -24,7 +24,7 @@ _NEW_VERSION = "0.5.0rc1"
 _RENAMED_GIT_URL = (
     f"ssh://git@{_FORGEJO_HOST}/HyprialOS/harness-bridge.git"
 )
-_OFFICIAL_GIT_URL = "https://github.com/Hyprial/hyprial.git"
+_OFFICIAL_GIT_URL = "https://github.com/Hyprial/mobe.git"
 _OLD_GIT_URL = (
     f"ssh://git@{_FORGEJO_HOST}/HyprialOS/harness-bridge-py.git"
 )
@@ -40,10 +40,10 @@ def _git(*args: str | Path, cwd: Path) -> str:
         env={
             **os.environ,
             "GIT_CONFIG_NOSYSTEM": "1",
-            "GIT_AUTHOR_NAME": "hyprial tests",
-            "GIT_AUTHOR_EMAIL": "hyprial-tests@example.invalid",
-            "GIT_COMMITTER_NAME": "hyprial tests",
-            "GIT_COMMITTER_EMAIL": "hyprial-tests@example.invalid",
+            "GIT_AUTHOR_NAME": "mobe tests",
+            "GIT_AUTHOR_EMAIL": "mobe-tests@example.invalid",
+            "GIT_COMMITTER_NAME": "mobe tests",
+            "GIT_COMMITTER_EMAIL": "mobe-tests@example.invalid",
         },
     )
     return completed.stdout
@@ -51,7 +51,7 @@ def _git(*args: str | Path, cwd: Path) -> str:
 
 def _write_version(seed: Path, version: str) -> None:
     (seed / "pyproject.toml").write_text(
-        f'[project]\nname = "hyprial"\nversion = "{version}"\n', encoding="utf-8"
+        f'[project]\nname = "mobe"\nversion = "{version}"\n', encoding="utf-8"
     )
 
 
@@ -113,7 +113,7 @@ def _installation(
 
 def _isolate_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     (tmp_path / "home").mkdir(parents=True, exist_ok=True, mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
 
 
@@ -128,7 +128,7 @@ class _ProbeClock:
         self.value += seconds
 
 
-# --- hyprial daemon upgrade ------------------------------------------------------------ #
+# --- mobe daemon upgrade ------------------------------------------------------------ #
 
 
 class _UpgradeHarness:
@@ -209,7 +209,7 @@ class _UpgradeHarness:
             self.installation = dataclasses.replace(
                 self.installation, commit=fetched, requested_revision=requested
             )
-        return subprocess.CompletedProcess(argv, 0, stdout="installed hyprial\n", stderr="")
+        return subprocess.CompletedProcess(argv, 0, stdout="installed mobe\n", stderr="")
 
 
 def _write_track(home: Path, track: str) -> None:
@@ -219,7 +219,7 @@ def _write_track(home: Path, track: str) -> None:
     )
 
 
-# devusr-dev, 2026-09-26: `hyprial daemon upgrade --tag internal` moved b6cd834 ->
+# devusr-dev, 2026-09-26: `mobe daemon upgrade --tag internal` moved b6cd834 ->
 # e9dec894, reported upgraded=true "resolved tag unchanged; restart not
 # needed", and left the daemon on the old code.  The restart decision compared
 # the tag NAME (PEP 610 requested_revision) while uv reinstalled a new commit.

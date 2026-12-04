@@ -26,10 +26,10 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.pac.views import overview
+from mobe.daemon.impl.pac.views import overview
 import yaml
 
-from hyprial.daemon.impl.pac.views.missions import parse_mission
+from mobe.daemon.impl.pac.views.missions import parse_mission
 
 NODE = "e2e-node"
 DAY_MS = 24 * 3600 * 1000
@@ -43,7 +43,7 @@ CAROL = "agent:carol@example.test:hq-node:carol-bot"
 HOSTILE = "<img src=x onerror=alert(1)>"
 
 _ASSET = (
-    resources.files("hyprial.daemon.impl.pac.views")
+    resources.files("mobe.daemon.impl.pac.views")
     .joinpath("work_items_view.js")
     .read_text("utf-8")
 )

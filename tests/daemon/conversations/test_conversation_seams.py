@@ -12,11 +12,11 @@ import ast
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-IMPL = ROOT / "src" / "hyprial" / "daemon" / "impl"
-CONVERSATIONS = "hyprial.daemon.impl.conversations"
+IMPL = ROOT / "src" / "mobe" / "daemon" / "impl"
+CONVERSATIONS = "mobe.daemon.impl.conversations"
 NO_CONVERSATIONS = ("network", "inbox", "delivery", "threads", "cells", "orgfs")
 CONVERSATIONS_FORBIDDEN = tuple(
-    f"hyprial.daemon.impl.{name}"
+    f"mobe.daemon.impl.{name}"
     for name in ("inbox", "application", "network", "composition", "links", "threads")
 )
 

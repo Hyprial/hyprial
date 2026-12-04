@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 
-from hyprial.identity.interface import (
+from mobe.identity.interface import (
     DeviceRecord,
     TransportCredentialError,
     retire_transport_credential,

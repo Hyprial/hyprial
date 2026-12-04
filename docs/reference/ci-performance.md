@@ -1,4 +1,4 @@
-# Hyprial CI performance baseline
+# mobe CI performance baseline
 
 Each measured step sources `scripts/ci/ci-step.sh`. It prints a `CI_TIMING` line
 with elapsed seconds and the original command exit status, including failures,
@@ -69,7 +69,7 @@ tests are not retried or suppressed. `go-modules` timings separate transfer from
 compilation. This is a network resilience change; persistent module/build caching
 is a further optimization and has not been claimed here.
 
-`sidecar/hyprial-tsnet/e2e/download-modules.sh` retains the CI entrypoint and
+`sidecar/mobe-tsnet/e2e/download-modules.sh` retains the CI entrypoint and
 delegates to the adjacent standard-library-only Python 3 script. It does not
 require GNU `timeout` (absent on a stock macOS installation). Each download
 gets its own process group: after 240 seconds it receives SIGTERM, followed
@@ -89,7 +89,7 @@ was 1308s. Its 50 slowest phases total 331.43s (25.5%), so they alone cannot exp
 increased by about 916.95 CPU seconds and throttling by only 0.274s, so the
 2-CPU quota is not an established bottleneck for that run.
 
-With HYPRIAL_CI_PROFILE=1 (set by unit CI), the test harness emits
+With MOBE_CI_PROFILE=1 (set by unit CI), the test harness emits
 CI_TEST_PROGRESS every 500 completed tests and CI_TEST_PROFILE at completion,
 including collection time, setup/call/teardown totals, cumulative GC time and
 collection counts by generation, and the 15 slowest files by summed phases.
@@ -138,14 +138,14 @@ observed two-CPU job quota; it never expands to the runner host's CPU count.
 restart. The existing unit job, scope selection, full test selection, timeout,
 and successful-push-only dev tag gate remain in place. Each worker runs the
 same FD hygiene fixture. xdist gives workers separate pytest temporary roots;
-test-owned Hyprial homes and state directories remain per-test temporary directories.
+test-owned mobe homes and state directories remain per-test temporary directories.
 
 Local invocations remain serial unless `-n` is supplied. Reproduce either mode
 with the same installed test extra and checkout:
 
 ```sh
-HYPRIAL_CI_PROFILE=1 uv run --locked --extra test pytest tests/ -q -n 0
-HYPRIAL_CI_PROFILE=1 uv run --locked --extra test pytest tests/ -q -n 2 --dist=loadfile --max-worker-restart=0
+MOBE_CI_PROFILE=1 uv run --locked --extra test pytest tests/ -q -n 0
+MOBE_CI_PROFILE=1 uv run --locked --extra test pytest tests/ -q -n 2 --dist=loadfile --max-worker-restart=0
 ```
 
 The final profile includes the selected test count and a SHA-256 digest of the
@@ -177,7 +177,7 @@ separate subprocess runs, requiring failure without a profiler internal error.
 The two-worker change originates in PR #451, commit
 `8c0351558f9495250bc1bd79cfd7279e86f7267a`, by gregpaws. It was refreshed
 against dev `2a192f44`; the original author attribution is retained. The refresh
-keeps the current CLI installation tests and Hyprial 0.4.5 lock metadata, adding
+keeps the current CLI installation tests and mobe 0.4.5 lock metadata, adding
 only pytest-xdist and execnet to the locked test environment. No production
 dependency, sidecar E2E gate, or worker-crash retry policy changes.
 

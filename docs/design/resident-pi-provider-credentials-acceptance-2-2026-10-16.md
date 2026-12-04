@@ -29,7 +29,7 @@ R1、R2 均已修复；未发现本轮新增回归。
 旧脚本未捕获拒启异常，因此该退出码符合本轮预期。
 拒绝文字包含以下操作：
 
-    hyprial agent secret grant <agent> ... --environment-name DEEPSEEK_API_KEY
+    mobe agent secret grant <agent> ... --environment-name DEEPSEEK_API_KEY
 
 另复跑返工 probe，两个版本的读数相同：
 
@@ -183,7 +183,7 @@ GUI 前置安装为 12 packages、0 vulnerabilities。
 3. tests/kernel/platform/test_platform_actor_preservation.py::test_posix_listener_keeps_request_owner_and_reserve_fd
    原文：OSError: AF_UNIX path too long。
 4. tests/tooling/architecture/authority/test_inbox_authority_gate.py::test_current_raw_bypasses_are_exactly_in_the_shrinking_manifest
-   原文：unmanifested inbox bypass: src/hyprial/daemon/impl/runtime/forwards.py:_BridgeForwardsMixin._log_missing_failure_route:alarm_emitter。
+   原文：unmanifested inbox bypass: src/mobe/daemon/impl/runtime/forwards.py:_BridgeForwardsMixin._log_missing_failure_route:alarm_emitter。
 
 当前树另单跑 3 条非版本失败，仍为 3 failed。
 没有据此把全量结果改写成 PASS。
@@ -194,9 +194,9 @@ GUI 前置安装为 12 packages、0 vulnerabilities。
 所有测试和探针均先清理 worker 身份及代理环境。
 全量命令与任务要求一致：
 
-    env -u HYPRIAL_NODE_ID -u HYPRIAL_MANAGED_WORKER \
-      -u HYPRIAL_WORKER_ACTOR -u HYPRIAL_WORKER_SESSION_REF \
-      -u HYPRIAL_TOOL_PROFILE_ID \
+    env -u MOBE_NODE_ID -u MOBE_MANAGED_WORKER \
+      -u MOBE_WORKER_ACTOR -u MOBE_WORKER_SESSION_REF \
+      -u MOBE_TOOL_PROFILE_ID \
       -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY \
       -u http_proxy -u https_proxy -u all_proxy \
       -u GIT_CONFIG_GLOBAL -u GIT_CONFIG_NOSYSTEM \

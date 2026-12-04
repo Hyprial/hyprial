@@ -14,7 +14,7 @@
     {
       "number": 1165,
       "verdict": "ok",
-      "first_line": "Submitted-by: agent:owner@example.com:example-hq.example.net:hyprial-cli-developer",
+      "first_line": "Submitted-by: agent:owner@example.com:example-hq.example.net:mobe-cli-developer",
       "title": "fix(cli): worktrees won't suggest removing a tree in use; user-proxy reminder ca",
       "head": "1a7d33d318fb545d2657cc28e3ff7768976ba2b2",
       "base": "intg/batch-1008",
@@ -177,7 +177,7 @@
       "number": 1344,
       "verdict": "not-first-line",
       "first_line": "The custody/notice deadlines were CI-flaky at the code default (1.0s, then 5.0s after #1343). Settin",
-      "title": "ci: declare HYPRIAL_TEST_WAIT_SECONDS in the test jobs",
+      "title": "ci: declare MOBE_TEST_WAIT_SECONDS in the test jobs",
       "head": "0a97feb1be6465db850313945877761c6915b6bc",
       "base": "intg/batch-1008",
       "created_at": "2026-10-09T21:19:22"

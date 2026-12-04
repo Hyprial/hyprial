@@ -1,4 +1,4 @@
-# `hyprial org invite` short-link field
+# `mobe org invite` short-link field
 
 The org invite JSON result keeps every existing daemon field and adds one
 shell-owned field:
@@ -7,9 +7,9 @@ shell-owned field:
 {
   "ok": true,
   "link": "https://invite.example/join#v1...",
-  "deepLink": "hyprial://join#v1...",
-  "command": "hyprial org join '...'",
-  "invite": "hyprial-invite:v1:...",
+  "deepLink": "mobe://join#v1...",
+  "command": "mobe org join '...'",
+  "invite": "mobe-invite:v1:...",
   "expiresAt": "2026-10-04T00:00:00Z",
   "short": "https://hyprial.ai/j/<id>"
 }
@@ -49,7 +49,7 @@ declared in `contract/daemon-request/openapi.json` and the examples are frozen
 in `contract/fixtures/org-membership/invites.json`.
 
 Ownership boundary: the **shell** reads the signed-in account
-(`hyprialInvites`) because the access token lives in `secrets/login.json` and
+(`mobeInvites`) because the access token lives in `secrets/login.json` and
 the daemon must never read that file (T11). The **daemon** decides what this
 device still owes an answer and performs the join through the org network
 service `org.join` already uses. The account snapshot is a parameter; the
@@ -88,7 +88,7 @@ Rules the daemon enforces:
   An incomplete acceptance checkpoint keeps the invite pending until every
   bootstrap step completes. Pending partial rows include `status="partial"`
   and `missingStep`. Left orgs remain settled without rejoining; only explicit
-  `hyprial org join` can undo a deliberate leave.
+  `mobe org join` can undo a deliberate leave.
 - Concurrent accepts of the same `inviteId` on one home share a single flight
   across IPC worker threads and return the same result or failure. A waiter
   has a 120-second bound; expiry returns `no-holder-online` with partial

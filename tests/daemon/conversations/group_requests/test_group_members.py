@@ -8,7 +8,7 @@ once.
 
 from __future__ import annotations
 
-from hyprial.kernel import mint_group_id
+from mobe.kernel import mint_group_id
 from tests.daemon.conversations.group_requests.group_request_support import (
     OWNER,
     group_daemon,
@@ -85,7 +85,7 @@ def test_adding_the_user_agent_is_the_owner_and_changes_nothing(golden_daemon, m
     booted = group_daemon(golden_daemon, monkeypatch)
     group = _group(booted, "alpha")
 
-    for index, reference in enumerate(("hyprial-user", booted.user_agent().uri, OWNER)):
+    for index, reference in enumerate(("mobe-user", booted.user_agent().uri, OWNER)):
         answer = booted.call("conversations.members.add", conversationId=group,
                              member=reference, idempotencyKey=f"add-user-{index}")
         assert answer["entryId"] is None

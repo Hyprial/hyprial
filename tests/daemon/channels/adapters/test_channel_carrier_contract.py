@@ -17,18 +17,18 @@ from typing import Any
 
 import pytest
 
-from hyprial.biz.impl.turn_pulse import signal_turn_ended
-from hyprial.daemon.impl import DesiredState, InteractiveSession
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.mcp import (
+from mobe.biz.impl.turn_pulse import signal_turn_ended
+from mobe.daemon.impl import DesiredState, InteractiveSession
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.mcp import (
     ClaudeChannelAdapter,
     ClaudeChannelDriver,
     StatelessDaemonProxy,
     WakeCoordinator,
 )
-from hyprial.daemon.impl.mcp.api import DaemonDisconnected, DaemonRequestRejected
-from hyprial.daemon.impl.mcp.channel.loops import _forward_turn_signals
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.mcp.api import DaemonDisconnected, DaemonRequestRejected
+from mobe.daemon.impl.mcp.channel.loops import _forward_turn_signals
+from mobe.kernel import DaemonRequestError
 from tests.daemon.harnesses.carrier.turns.test_turn_reports import (
     A_NAME,
     X_URI,

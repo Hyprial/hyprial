@@ -1,4 +1,4 @@
-"""github-publish: push a denylist-filtered harness-bridge snapshot to GitHub.
+"""github-publish: push a denylist-filtered mobe snapshot to GitHub.
 
 This module is the single home of every publish-side constant (spec
 2026-09-14, deliverable 1):
@@ -36,7 +36,7 @@ module (structural-limit split, 2026-10-08) and are re-exported below;
 this module keeps every constant, the CLI surface and all historical
 helper names.  The ``crates/`` entries carry the native engine's cargo
 sources (build ADR: the public snapshot carries the full build sources);
-``crates/hyprial-py/tests/`` holds Python helpers, never cargo inputs.
+``crates/mobe-py/tests/`` holds Python helpers, never cargo inputs.
 
 Only the Python standard library is used: in CI this runs under the
 container's system python3 before any uv environment exists.
@@ -107,9 +107,9 @@ VERSION_FILE: str = "VERSION"
 SNAPSHOT_DENYLIST: dict[str, str] = _denylist.SNAPSHOT_DENYLIST
 
 SNAPSHOT_EXCLUDE_GLOBS: tuple[str, ...] = (
-    "sidecar/hyprial-tailcat/*_test.go",
-    "sidecar/hyprial-tailcat/testdata/*",
-    "sidecar/hyprial-tailcat/*/testdata/*",
+    "sidecar/mobe-tailcat/*_test.go",
+    "sidecar/mobe-tailcat/testdata/*",
+    "sidecar/mobe-tailcat/*/testdata/*",
     "*.gitleaks.toml",
     "*.gitleaksignore",
 )
@@ -118,12 +118,12 @@ SNAPSHOT_REQUIRED: tuple[str, ...] = (
     "src/",
     "gui/package.json",
     "gui/package-lock.json",
-    "sidecar/hyprial-tailcat/go.mod",
-    "sidecar/hyprial-tailcat/go.sum",
+    "sidecar/mobe-tailcat/go.mod",
+    "sidecar/mobe-tailcat/go.sum",
     "crates/Cargo.toml",
     "crates/Cargo.lock",
-    "crates/hyprial-core/",
-    "crates/hyprial-py/",
+    "crates/mobe-core/",
+    "crates/mobe-py/",
     "pyproject.toml",
     "uv.lock",
     VERSION_FILE,
@@ -132,14 +132,14 @@ SNAPSHOT_REQUIRED: tuple[str, ...] = (
 )
 
 INTRANET_RULES: tuple[tuple[str, re.Pattern[bytes]], ...] = (
-    ("intranet-git-host", re.compile(rb"(?i)git\.internal\.hyprial\.com")),
+    ("intranet-git-host", re.compile(rb"(?i)git\.internal\.mobe\.com")),
     ("tsnet-hostname", re.compile(rb"(?i)\.ts\.net")),
     ("credential-client-id", re.compile(rb"(?i)oc_[0-9a-f]{20,}")),
     ("cgnat-range", re.compile(rb"100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.")),
     # Public product domains (owner decision 2026-11-06): agent identities at
     # agents.hyprial.com and Forgejo noreply addresses at code.hyprial.com are
     # not staff mailboxes, so they are not hits.
-    ("staff-email", re.compile(rb"(?i)[A-Za-z0-9._%+-]+(?:@|%40)(?!(?:agents\.hyprial\.com|(?:users\.noreply\.)?code\.hyprial\.com)(?![A-Za-z0-9.-]))(?:[A-Za-z0-9-]+\.)*hyprial\.(?:com|ai)(?![A-Za-z0-9-])")),
+    ("staff-email", re.compile(rb"(?i)[A-Za-z0-9._%+-]+(?:@|%40)(?!(?:agents\.mobe\.com|(?:users\.noreply\.)?code\.mobe\.com)(?![A-Za-z0-9.-]))(?:[A-Za-z0-9-]+\.)*mobe\.(?:com|ai)(?![A-Za-z0-9-])")),
     ("mdns-device-name", re.compile(rb"(?i)(?<![A-Za-z0-9_.-])[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\.local(?![A-Za-z0-9_(-])")),
     ("lark-app-id", re.compile(rb"(?i)(?<![A-Za-z0-9_])cli_[0-9a-f]{16}(?![0-9a-f])")),
 )
@@ -163,13 +163,13 @@ RETIRED_TRACK_TAGS: dict[str, str] = {
 VERSION_TAG_RE = re.compile(r"^v\d[0-9A-Za-z.+-]*$")
 SHA1_HEX_RE = re.compile(r"^[0-9a-f]{40}$")
 
-BOT_COMMIT_IDENT = ("hyprial-ci", "ci@example.invalid")
+BOT_COMMIT_IDENT = ("mobe-ci", "ci@example.invalid")
 
 # --- bounded retry for transient network failures -----------------------------
 
 ASKPASS_USERNAME = "x-access-token"
 
-DEFAULT_TARGET_REMOTE = "https://github.com/Hyprial/hyprial.git"
+DEFAULT_TARGET_REMOTE = "https://github.com/Hyprial/mobe.git"
 DEFAULT_API_ORIGIN = "https://api.github.com"
 
 
@@ -890,7 +890,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("snapshot", help="materialize the denylist-filtered tree")
-    p.add_argument("--source", default=".", help="harness-bridge worktree/git dir")
+    p.add_argument("--source", default=".", help="mobe worktree/git dir")
     p.add_argument("--rev", required=True)
     p.add_argument("--out", required=True, help="directory to create (must not exist)")
     p.set_defaults(func=_cmd_snapshot)
@@ -906,7 +906,7 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=_cmd_leaks)
 
     p = sub.add_parser("version", help="print the release version a snapshot stamps")
-    p.add_argument("--source", default=".", help="harness-bridge worktree/git dir")
+    p.add_argument("--source", default=".", help="mobe worktree/git dir")
     p.set_defaults(func=_cmd_version)
 
     p = sub.add_parser("policy", help="print mutability for a tag, refuse invalid")
@@ -923,7 +923,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.add_argument(
         "--source", default=".",
-        help="harness-bridge worktree/git dir holding the source commit",
+        help="mobe worktree/git dir holding the source commit",
     )
     p.add_argument(
         "--manifest", required=True,
@@ -934,7 +934,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--dry-run", default="false")
     p.add_argument("--target", default=os.environ.get("GH_TARGET_REMOTE", DEFAULT_TARGET_REMOTE))
     p.add_argument("--api-origin", default=os.environ.get("GH_API_ORIGIN", DEFAULT_API_ORIGIN))
-    p.add_argument("--repo-slug", default=os.environ.get("GH_TARGET_REPO", "Hyprial/hyprial"))
+    p.add_argument("--repo-slug", default=os.environ.get("GH_TARGET_REPO", "Hyprial/mobe"))
     p.set_defaults(func=_cmd_publish)
 
     args = parser.parse_args(argv)

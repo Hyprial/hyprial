@@ -16,24 +16,24 @@ from typing import Mapping, Sequence
 
 import pytest
 
-from hyprial.daemon.impl.transfer.archive.bundle import export_bundle, load_manifest
-from hyprial.daemon.impl.transfer.archive.envelope import (
+from mobe.daemon.impl.transfer.archive.bundle import export_bundle, load_manifest
+from mobe.daemon.impl.transfer.archive.envelope import (
     CredentialPolicy,
     CredentialRecord,
     generate_keypair,
     seal_envelope,
 )
-from hyprial.daemon.impl.transfer.landing.credentials import (
+from mobe.daemon.impl.transfer.landing.credentials import (
     CredentialEnvelopeInvalid,
     CredentialEnvelopeMissing,
     CredentialHostKeyRefused,
     plan_credential_landing,
 )
-from hyprial.daemon.impl.transfer.landing.registry import (
+from mobe.daemon.impl.transfer.landing.registry import (
     CUSTODY_RECEIPT,
     land_bundle_into_registry,
 )
-from hyprial.identity.impl.agents.registry._core import AgentRegistry
+from mobe.identity.impl.agents.registry._core import AgentRegistry
 
 ACTOR = "codex-sw"
 OWNER = "owner@example.com"
@@ -99,7 +99,7 @@ def _registry(tmp_path: Path) -> AgentRegistry:
         tmp_path / "agents.sqlite3",
         owner=OWNER,
         machine=MACHINE,
-        hyprial_home=target_home,
+        mobe_home=target_home,
     )
 
 

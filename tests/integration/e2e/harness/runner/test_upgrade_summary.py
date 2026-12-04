@@ -20,7 +20,7 @@ def test_old_send_summary_option_matches_help(help_text: str, expected: list[str
 
     assert installation.message_summary_args(
         {"subprocess": type("Processes", (), {"run": staticmethod(run)})},
-        Path("/tmp/hr-upgrade-summary/bin/hyprial"), {}, "hello",
+        Path("/tmp/hr-upgrade-summary/bin/mobe"), {}, "hello",
     ) == expected
 
 
@@ -34,12 +34,12 @@ def test_summary_probe_failure_does_not_silently_choose_legacy() -> None:
     with pytest.raises(AssertionError, match="message send help failed"):
         installation.message_summary_args(
             {"subprocess": type("Processes", (), {"run": staticmethod(run)})},
-            Path("/tmp/hr-upgrade-summary/bin/hyprial"), {}, "hello",
+            Path("/tmp/hr-upgrade-summary/bin/mobe"), {}, "hello",
         )
     assert calls == [["message", "send", "--help"]]
 
 
-@pytest.mark.parametrize("help_text,expected", [("--summary TEXT", ["--summary", "hello"]), ("Usage: hyprial send", [])])
+@pytest.mark.parametrize("help_text,expected", [("--summary TEXT", ["--summary", "hello"]), ("Usage: mobe send", [])])
 def test_pre_grouping_cli_uses_its_real_top_level_send_help(
     help_text: str, expected: list[str],
 ) -> None:
@@ -54,7 +54,7 @@ def test_pre_grouping_cli_uses_its_real_top_level_send_help(
 
     assert installation.message_summary_args(
         {"subprocess": type("Processes", (), {"run": staticmethod(run)})},
-        Path("/tmp/hr-upgrade-summary/bin/hyprial"), {}, "hello",
+        Path("/tmp/hr-upgrade-summary/bin/mobe"), {}, "hello",
     ) == expected
     assert calls == [["message", "send", "--help"], ["send", "--help"]]
 
@@ -73,7 +73,7 @@ def test_init_avoids_service_registration_when_the_installed_cli_supports_it(
 
     assert installation.init_command(
         {"subprocess": type("Processes", (), {"run": staticmethod(run)})},
-        Path("/tmp/hr-upgrade-summary/bin/hyprial"), {},
+        Path("/tmp/hr-upgrade-summary/bin/mobe"), {},
     ) == expected
 
 
@@ -84,7 +84,7 @@ def test_failed_init_help_does_not_assume_a_legacy_safe_surface() -> None:
     with pytest.raises(AssertionError, match="init help failed"):
         installation.init_command(
             {"subprocess": type("Processes", (), {"run": staticmethod(run)})},
-            Path("/tmp/hr-upgrade-summary/bin/hyprial"), {},
+            Path("/tmp/hr-upgrade-summary/bin/mobe"), {},
         )
 
 

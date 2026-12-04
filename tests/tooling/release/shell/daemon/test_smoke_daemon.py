@@ -1,6 +1,6 @@
 """``smoke_bundle.py`` with the daemon of the home: expected while the app runs, stopped gracefully, kill -9 then restart attaches to the same one.
 
-A fake ``HyprialOS.app`` (``fakes.app``) starts the fake bundled CLI the way the
+A fake ``mobe.app`` (``fakes.app``) starts the fake bundled CLI the way the
 shell does; the CLI ensures a detached daemon and closing it never stops it.
 ``codesign`` is a stub on PATH. Roots live under a short ``/tmp`` directory
 (AF_UNIX path limit); the ``parent`` fixture is in ``conftest.py``.

@@ -3,12 +3,12 @@
 
 Attended layer-2/3 companion of the layer-1 contracts.  Flow:
 
-  preflight  pi + tmux + hyprial executable must exist
-  temp-state disposable HYPRIAL_HOME/HARNESS_STATE_DIR/workspaces (printed for
+  preflight  pi + tmux + mobe executable must exist
+  temp-state disposable MOBE_HOME/HARNESS_STATE_DIR/workspaces (printed for
              the wrapper's last-resort cleanup)
   daemon     worker daemon (zenoh listen) + sender daemon (connect), both
              isolated; actor identity is read back from `ps`
-  tui        `hyprial agent start pi --name <bare>` inside tmux; the leg waits for the
+  tui        `mobe agent start pi --name <bare>` inside tmux; the leg waits for the
              carrier's session.register (source pi-extension) and surfaces
              pi's project-trust prompt as a MANUAL_ACTION if it appears
   inject     a marked message is sent from the sender daemon while Allen is
@@ -43,7 +43,7 @@ from _daemon_runner import (  # noqa: E402
     IsolatedDaemon,
     env_strip_flags,
     free_tcp_endpoint,
-    hyprial_executable,
+    mobe_executable,
     preserve_failure_state,
     sanitized_env,
     short_temp_root,
@@ -167,7 +167,7 @@ def tmux_env(env: dict[str, str]) -> list[str]:
     return [
         "env",
         *env_strip_flags(),
-        f"HYPRIAL_HOME={env['HYPRIAL_HOME']}",
+        f"MOBE_HOME={env['MOBE_HOME']}",
         f"HARNESS_STATE_DIR={env['HARNESS_STATE_DIR']}",
         "TERM=xterm-256color",
     ]
@@ -192,15 +192,15 @@ def main() -> int:
             raise Blocked("tmux is required for a real interactive PTY")
         if shutil.which("pi") is None:
             raise Blocked("pi executable is not installed")
-        executable = hyprial_executable()
+        executable = mobe_executable()
         pi_version = run("pi", "--version", timeout=10)
         version_text = (pi_version.stdout or pi_version.stderr).strip().splitlines()
         print(f"CLI_VERSION=pi {version_text[0] if version_text else 'unknown'}", flush=True)
-        emit_stage(stage, "OK", "pi+tmux+hyprial")
+        emit_stage(stage, "OK", "pi+tmux+mobe")
 
         stage = "temp-state"
         emit_stage(stage, "START")
-        root = Path(tempfile.mkdtemp(prefix="hyprial-pi-attach-", dir=short_temp_root()))
+        root = Path(tempfile.mkdtemp(prefix="mobe-pi-attach-", dir=short_temp_root()))
         emit_stage(stage, "OK", f"root={root}")
 
         stage = "daemon"
@@ -256,7 +256,7 @@ def main() -> int:
 
         stage = "tui"
         emit_stage(stage, "START")
-        session = f"hyprial-pi-attach-{os.getpid()}"
+        session = f"mobe-pi-attach-{os.getpid()}"
         workspace = worker.root / "pi-workspace"
         workspace.mkdir(mode=0o700, exist_ok=True)
         command = [
@@ -327,12 +327,12 @@ def main() -> int:
         emit_stage(stage, "START")
         emit_manual(
             f"请 `tmux attach -t {session}`,在 pi 输入框里**持续慢慢打字(不要回车)**。"
-            f"约 20 秒后会注入一条 hyprial 消息;请确认:① 你的打字不被打断、输入不丢;"
+            f"约 20 秒后会注入一条 mobe 消息;请确认:① 你的打字不被打断、输入不丢;"
             f"② 消息不会插进当前 turn。确认后停止打字等待。"
         )
         time.sleep(20.0)
         text = (
-            f"hyprial 连通性检查:请把标记 {marker} 原样放进回复里,不要加其他内容。"
+            f"mobe 连通性检查:请把标记 {marker} 原样放进回复里,不要加其他内容。"
         )
         sent = sender.command(
             "message", "send", "--from", sender_name, "--to", actor,
@@ -341,7 +341,7 @@ def main() -> int:
         if sent.get("ok") is not True:
             raise ProbeFailure(f"marker send was not accepted: {sent}")
         emit_manual(
-            "hyprial 消息已发出。请停止打字,观察 [Harness Network message ...] "
+            "mobe 消息已发出。请停止打字,观察 [Harness Network message ...] "
             "是否作为 followUp 出现并开始作答。"
         )
 

@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.pac.graphs.projection import Projection, restate
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.graphs.projection import Projection, restate
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
 from tests.support.pac.builders import build_allen_graph, principal_uri
 
 # The slice-1 flow script (ruling 丙): set/reset/back in execution order —
@@ -101,7 +101,7 @@ EXPECTED_FLOW = [
 def recorded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     state = tmp_path / "state"
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("HARNESS_STATE_DIR", raising=False)
     (tmp_path / "home").mkdir(exist_ok=True)
     store, graph_id = build_allen_graph(state)
@@ -141,8 +141,8 @@ def test_restatement_uses_only_the_event_stream(recorded) -> None:
     into the pure fold — same answer as the live snapshot."""
 
     store, graph_id, projection = recorded
-    from hyprial.daemon.impl.pac.graphs.projection import _events_since, _load_structure
-    from hyprial.daemon.impl.pac.storage.store import connect
+    from mobe.daemon.impl.pac.graphs.projection import _events_since, _load_structure
+    from mobe.daemon.impl.pac.storage.store import connect
 
     connection = connect(store.path, read_only=True)
     try:

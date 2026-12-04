@@ -11,15 +11,15 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError, LarkSdkError
-from hyprial.daemon.impl.network.route_delivery import RouteResource
-from hyprial.daemon.impl.network.route_push import (
+from mobe.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError, LarkSdkError
+from mobe.daemon.impl.network.route_delivery import RouteResource
+from mobe.daemon.impl.network.route_push import (
     NOT_SENT,
     UNKNOWN,
     PushFailure,
     push_to_adapter_route,
 )
-from hyprial.kernel import PersistentConfigError
+from mobe.kernel import PersistentConfigError
 from tests.daemon.routing.front_door.support import ADAPTER, Gateway, make_app
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 

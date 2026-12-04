@@ -10,17 +10,17 @@ from threading import Barrier
 import pytest
 from typer.main import get_command
 
-import hyprial.daemon.impl.pac.graphs.edits as graph_module
-from hyprial.daemon.impl.pac.views.context import node_context
-from hyprial.identity import PacError
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, close_graph, create_graph
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from hyprial.daemon.impl.pac.graphs.subscription import snapshot
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.daemon.impl.pac.graphs.edits as graph_module
+from mobe.daemon.impl.pac.views.context import node_context
+from mobe.identity import PacError
+from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, close_graph, create_graph
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.daemon.impl.pac.graphs.subscription import snapshot
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
-OWNER = "user:hyprial-unit-owner"
+OWNER = "user:mobe-unit-owner"
 
 
 @pytest.fixture()

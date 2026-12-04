@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents import addressing
+from mobe.identity.impl.agents import AgentRegistry
+from mobe.identity.impl.agents import addressing
 
 OWNER = "op"
 NODE = "node-1"

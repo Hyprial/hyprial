@@ -12,9 +12,9 @@ line per assertion and never prints an App secret or access token.
 
 - `[REAL ENV]` `/opt/homebrew/bin/lark-cli` has a verified, unexpired user
   identity with message send/read/reaction scopes.
-- `[REAL ENV]` The exact App is `allenwoods-hyprial-e2e`
+- `[REAL ENV]` The exact App is `allenwoods-mobe-e2e`
   (`cli_aaf9ea19d4b8dbe4`); only its read-only local credential files are used.
-  The three production Apps (`hq-adjutant-feishu`, `hyprial-kanban`,
+  The three production Apps (`hq-adjutant-feishu`, `mobe-kanban`,
   `mac-studio-feishu`) are a red line and must never be used for testing.
 - `[REAL ENV]` The contract target is the App's shared test GROUP chat selected
   by the gateway's `py-test` route. Its native chat ID remains in local
@@ -23,7 +23,7 @@ line per assertion and never prints an App secret or access token.
   whole team. A p2p DM with the bot is a per-developer private conversation
   that others cannot access; **no DM chat id may ever be committed to the
   repo** (docs, skills, runners, evidence). To run against your own DM, pin
-  it via `HYPRIAL_E2E_LARK_CHAT_ID` locally.
+  it via `MOBE_E2E_LARK_CHAT_ID` locally.
 - `[REAL ENV]` The target is resolved, never hard-coded: the runner reads
   the App's gateway configuration (exactly one direct route required) and
   verifies at preflight that the resolved chat is accessible; assertions
@@ -44,7 +44,7 @@ line per assertion and never prints an App secret or access token.
   to the group, no `im.message.receive_v1` event is produced). Opening the DM
   once from Feishu is enough; a missing DM blocks at preflight with that
   instruction.
-- The runner can allocate a disposable `HYPRIAL_HOME`, `HARNESS_STATE_DIR`,
+- The runner can allocate a disposable `MOBE_HOME`, `HARNESS_STATE_DIR`,
   correlation store, command directory, and evidence log.
 
 ## Steps
@@ -126,12 +126,12 @@ reachable as "unknown" either, so the unknown-type case is deterministic too.
   `[Lark file: <name> ref:<message_id>/<file_key>]` and an `image` message as
   `[Lark image ref:<message_id>/<image_key>]`: never empty, never an
   `[Unreadable ...]` or `[Unsupported ...]` placeholder. The `ref` handle is
-  the input to `hyprial adapter media get` (2026-08-14 ruling: media retrieval is
+  the input to `mobe adapter media get` (2026-08-14 ruling: media retrieval is
   a directed pull through the adapter, not a coordinator API replay). The
   Harness request names the exact command with its configured adapter name.
   Each is answered by a native reply and neither is dead-lettered.
-- `[REAL ENV]` The exact checkout's public `hyprial message send --file` command, running
-  against a disposable `HYPRIAL_HOME`/`HARNESS_STATE_DIR`, uploads a file through
+- `[REAL ENV]` The exact checkout's public `mobe message send --file` command, running
+  against a disposable `MOBE_HOME`/`HARNESS_STATE_DIR`, uploads a file through
   the approved test App and sends a native `file` message to the user's bot DM.
   Its route result contains the text message ID plus one file-level native
   message ID, file name, MIME type, byte size, upload type, and file key. The
@@ -143,7 +143,7 @@ reachable as "unknown" either, so the unknown-type case is deterministic too.
   dead-lettered. A child image/file ref is shell-aware:
   `ref:<top-level-shell-message-id>/<child-message-id>/<resource-key>`. Nested
   leaves retain the same top-level shell ID, and the request carries
-  `hyprial adapter media get <adapter> <ref>` with `<adapter>` filled in.
+  `mobe adapter media get <adapter> <ref>` with `<adapter>` filled in.
 - An unsupported message type, unreadable content, and an event that fails
   normalization each produce their own explicit status
   (`unsupported-message-type`, `invalid-message-content`, `normalize-error`),
@@ -169,7 +169,7 @@ Run with the project environment that contains `lark-oapi`:
 uv run python contract/e2e/run-feishu-roundtrip.py
 # Or pin a different chat explicitly (e.g. your own DM with the bot;
 # DM ids are personal and must never be committed):
-HYPRIAL_E2E_LARK_CHAT_ID=REPLACE_WITH_PRIVATE_CHAT_ID \
+MOBE_E2E_LARK_CHAT_ID=REPLACE_WITH_PRIVATE_CHAT_ID \
   uv run python contract/e2e/run-feishu-roundtrip.py
 ```
 

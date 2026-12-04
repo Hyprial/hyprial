@@ -7,7 +7,7 @@ import subprocess
 
 import pytest
 
-from hyprial.daemon.impl.mcp.channel.ownership import (
+from mobe.daemon.impl.mcp.channel.ownership import (
     _process_identities_match,
     _read_process_identity,
 )
@@ -66,7 +66,7 @@ process.stdout.write(identity ?? "");
 
 
 def test_pi_win32_birth_identity_matches_daemon_filetime_grammar() -> None:
-    from hyprial.daemon.impl.mcp.channel.ownership import (
+    from mobe.daemon.impl.mcp.channel.ownership import (
         _OwnerProcessStatus,
         _owner_process_status,
     )

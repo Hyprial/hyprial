@@ -1,5 +1,5 @@
 # Decision (OrgFS package D4b, 2026-11-25): the CLI is the built app of
-# ``hyprial.shell.impl.cli.runtime.entry``; ``commands.common.root.app`` holds
+# ``mobe.shell.impl.cli.runtime.entry``; ``commands.common.root.app`` holds
 # no command until ``build_app`` has run, so a run of this file alone (or an
 # xdist worker that collected nothing else) failed with "Could not get a
 # command for this Typer instance".
@@ -15,11 +15,11 @@ import time
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.runtime.entry import app
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.cli.runtime.entry import app
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 @pytest.fixture(autouse=True)
@@ -67,7 +67,7 @@ def _application(tmp_path) -> DaemonApplication:
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "daemon.sock",
         node_id="node-a",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="owner@example.com",
     **_deep_module_daemon_dependencies())
 
@@ -87,7 +87,7 @@ def test_checkout_cli_end_to_end(tmp_path, monkeypatch: pytest.MonkeyPatch) -> N
     peer_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     peer = OrgFsRuntime(tmp_path / "peer", node_id="node-peer", author="user:peer")
     monkeypatch.setattr(
-        'hyprial.shell.impl.cli.commands.common.support._daemon_request',
+        'mobe.shell.impl.cli.commands.common.support._daemon_request',
         lambda method, params=None, **_kwargs: application._handle_orgfs(
             method, params or {}
         ),

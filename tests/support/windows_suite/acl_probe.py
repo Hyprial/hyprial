@@ -1,6 +1,6 @@
 """ACL probe: record where Windows test runs create directories.
 
-Enabled by ``HYPRIAL_TEST_ACL_PROBE=1`` together with the ledger on Windows.
+Enabled by ``MOBE_TEST_ACL_PROBE=1`` together with the ledger on Windows.
 An audit hook appends one line per ``os.mkdir`` and ``tempfile.mkdtemp`` event
 to ``acl-probe.jsonl`` in the ledger directory, with ``event``, ``path``,
 ``mode`` (``os.mkdir`` only), ``mono``, ``pid`` and the current ``nodeid``.

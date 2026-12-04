@@ -7,20 +7,20 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
+from mobe.daemon.impl.lifecycle_manager import (
     LifecyclePorts,
     LifecycleProcessManager,
     LifecycleState,
     _LifecycleStore,
 )
-from hyprial.daemon.impl.lifecycle_manager.steps import (
+from mobe.daemon.impl.lifecycle_manager.steps import (
     CELL_MEMBER_ENSURE,
     CELL_MEMBER_POLICY_APPLY,
     CELL_MEMBER_STOP,
     cell_member_effect_operation_id,
 )
-from hyprial.daemon.impl.state_db import StateDatabase
+from mobe.daemon.impl.state_db import StateDatabase
 
 from ..support import TERMINAL_WAIT_SECONDS
 

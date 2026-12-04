@@ -13,14 +13,14 @@ from __future__ import annotations
 from pathlib import Path
 
 
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
+from mobe.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
+from mobe.daemon.impl.lifecycle_manager import (
     LifecycleOperation,
     LifecyclePorts,
     LifecycleState,
 )
-from hyprial.kernel.impl.contracts.ports import PortAdmission
+from mobe.kernel.impl.contracts.ports import PortAdmission
 
 from ..support import TERMINAL_WAIT_SECONDS, _CompletionPorts, _spec
 

@@ -6,18 +6,18 @@ import sys
 import time
 from pathlib import Path
 import pytest
-import hyprial.daemon.impl.harnesses.agent_sdk as agent_sdk_module
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from hyprial.daemon.impl.inbox import (
+import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk_module
+from mobe.daemon.impl.api import HarnessDelivery, HarnessResultStatus
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.agent_sdk import ClaudeAgentSdkProcess, IsolatedAgentSdkClient
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
-from hyprial.kernel.impl.log import Logger
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.agent_sdk import ClaudeAgentSdkProcess, IsolatedAgentSdkClient
+from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.kernel.impl.log import Logger
 
 from ..support import (
     BlockingResponse,
@@ -61,7 +61,7 @@ def _fifo_process(
     channel = build_worker_channel(
         actor="agent:alice:mac:claude-worker",
         session_ref="session-pending-fence",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=state_dir,
     )
     process = ClaudeAgentSdkProcess(
@@ -133,13 +133,13 @@ def test_fifo_prompts_a_system_notice_without_an_inbox_row(
     client = FakeClient(["notice handled"])
     process, inbox = _fifo_process(tmp_path, client)
     monkeypatch.setattr(
-        "hyprial.daemon.impl.inbox.authority.read.delivery_pending",
+        "mobe.daemon.impl.inbox.authority.read.delivery_pending",
         lambda *_args, **_kwargs: pytest.fail("notice consulted inbox projection"),
     )
     notice = HarnessDelivery(
         "notice-delivery",
         "notice-conversation",
-        "system:hyprial:remote-node",
+        "system:mobe:remote-node",
         "claude-worker",
         '{"message":"delivery failed","systemNotice":true}',
         notice=True,
@@ -148,7 +148,7 @@ def test_fifo_prompts_a_system_notice_without_an_inbox_row(
         assert process.enqueue(notice)
         assert wait_for_results(process, 1)[0].status is HarnessResultStatus.COMPLETED
         assert client.queries == [
-            "[Harness Network message from system:hyprial:remote-node "
+            "[Harness Network message from system:mobe:remote-node "
             "to claude-worker]\n"
             '{"message":"delivery failed","systemNotice":true}'
         ]
@@ -237,7 +237,7 @@ def test_worker_turn_emits_correlated_start_and_completion_events(
     channel = build_worker_channel(
         actor="agent:alice:mac:claude-worker",
         session_ref="session-trajectory",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=tmp_path / "state",
     )
     sdk = ClaudeAgentSdkProcess(

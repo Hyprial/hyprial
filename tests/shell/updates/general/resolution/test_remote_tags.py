@@ -9,7 +9,7 @@ from itertools import pairwise
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-import hyprial.daemon.impl.updates as updates
+import mobe.daemon.impl.updates as updates
 
 from .support import (
     RemoteFixture,
@@ -18,8 +18,8 @@ from .support import (
     _isolate_home,
     remote as remote,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 # --- PEP 440 tag resolution ------------------------------------------------ #
@@ -137,10 +137,10 @@ def test_resolver_uses_one_all_tags_probe() -> None:
             argv, 0, "a" * 40 + "\trefs/tags/v1.2.3\n", ""
         )
 
-    resolved = updates.resolve_remote("ssh://git@example.test/hyprial.git", runner=run)
+    resolved = updates.resolve_remote("ssh://git@example.test/mobe.git", runner=run)
     assert resolved.tag == "v1.2.3"
     assert calls == [
-        ["git", "ls-remote", "--tags", "ssh://git@example.test/hyprial.git"]
+        ["git", "ls-remote", "--tags", "ssh://git@example.test/mobe.git"]
     ]
 
 
@@ -162,9 +162,9 @@ def test_resolver_retries_one_timeout_then_succeeds_and_logs_each_attempt(
             argv, 0, "a" * 40 + "\trefs/tags/v1.2.3\n", ""
         )
 
-    with caplog.at_level(logging.INFO, logger="hyprial.daemon.impl.updates.installation"):
+    with caplog.at_level(logging.INFO, logger="mobe.daemon.impl.updates.installation"):
         resolved = updates.resolve_remote(
-            "ssh://git@example.test/hyprial.git", runner=run
+            "ssh://git@example.test/mobe.git", runner=run
         )
 
     assert resolved.tag == "v1.2.3"
@@ -189,7 +189,7 @@ def test_resolver_reports_both_timeout_elapsed_values_and_total_budget(
         raise subprocess.TimeoutExpired(argv, timeout)
 
     with pytest.raises(updates.UpdateProbeError) as raised:
-        updates.resolve_remote("ssh://git@example.test/hyprial.git", runner=run)
+        updates.resolve_remote("ssh://git@example.test/mobe.git", runner=run)
 
     assert str(raised.value) == (
         "git ls-remote --tags timed out: attempt 1 45.2s/45s, "
@@ -211,7 +211,7 @@ def test_resolver_does_not_retry_non_timeout_failure(
         return subprocess.CompletedProcess(argv, 128, "", "permission denied")
 
     with pytest.raises(updates.UpdateProbeError, match="permission denied"):
-        updates.resolve_remote("ssh://git@example.test/hyprial.git", runner=run)
+        updates.resolve_remote("ssh://git@example.test/mobe.git", runner=run)
 
     assert calls == 1
 
@@ -273,4 +273,4 @@ def test_missing_or_unparseable_tags_fail_loud(tmp_path: Path) -> None:
 
 def test_probe_errors_on_unreachable_remote() -> None:
     with pytest.raises(updates.UpdateProbeError):
-        updates.resolve_remote("file:///nonexistent/hyprial-remote.git")
+        updates.resolve_remote("file:///nonexistent/mobe-remote.git")

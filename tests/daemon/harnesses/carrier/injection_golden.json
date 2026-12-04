@@ -13,7 +13,7 @@
         "bodyBytes": 15,
         "message": "BODY-SENTINEL-ORD"
       },
-      "expected": "summary: Please review the patch\n(intent: request, kind: message, messageId: m-1, bodyBytes: 15)\nFull body: harness_read_body(\"m-1\") or `hyprial message read m-1`. Reply with harness_reply(\"m-1\", …); if no reply is needed, harness_ack(\"m-1\")."
+      "expected": "summary: Please review the patch\n(intent: request, kind: message, messageId: m-1, bodyBytes: 15)\nFull body: harness_read_body(\"m-1\") or `mobe message read m-1`. Reply with harness_reply(\"m-1\", …); if no reply is needed, harness_ack(\"m-1\")."
     },
     {
       "name": "reply_intent",
@@ -27,7 +27,7 @@
         "bodyBytes": 2,
         "message": "BODY-SENTINEL-REPLY"
       },
-      "expected": "summary: ok, done\n(intent: reply, kind: message, messageId: m-2, bodyBytes: 2)\nFull body: harness_read_body(\"m-2\") or `hyprial message read m-2`. Reply with harness_reply(\"m-2\", …); if no reply is needed, harness_ack(\"m-2\")."
+      "expected": "summary: ok, done\n(intent: reply, kind: message, messageId: m-2, bodyBytes: 2)\nFull body: harness_read_body(\"m-2\") or `mobe message read m-2`. Reply with harness_reply(\"m-2\", …); if no reply is needed, harness_ack(\"m-2\")."
     },
     {
       "name": "no_summary",
@@ -41,7 +41,7 @@
         "bodyBytes": 2048,
         "message": "BODY-SENTINEL-NOSUMMARY"
       },
-      "expected": "summary: (none; the sender gave no summary)\n(intent: request, kind: message, messageId: m-3, bodyBytes: 2048)\nFull body: harness_read_body(\"m-3\") or `hyprial message read m-3`. Reply with harness_reply(\"m-3\", …); if no reply is needed, harness_ack(\"m-3\")."
+      "expected": "summary: (none; the sender gave no summary)\n(intent: request, kind: message, messageId: m-3, bodyBytes: 2048)\nFull body: harness_read_body(\"m-3\") or `mobe message read m-3`. Reply with harness_reply(\"m-3\", …); if no reply is needed, harness_ack(\"m-3\")."
     },
     {
       "name": "notice",
@@ -69,7 +69,7 @@
         "bodyBytes": 42,
         "message": "BODY-SENTINEL-UTF8"
       },
-      "expected": "summary: 第一行\n第二行 🙂\n(intent: request, kind: message, messageId: m-5, bodyBytes: 42)\nFull body: harness_read_body(\"m-5\") or `hyprial message read m-5`. Reply with harness_reply(\"m-5\", …); if no reply is needed, harness_ack(\"m-5\")."
+      "expected": "summary: 第一行\n第二行 🙂\n(intent: request, kind: message, messageId: m-5, bodyBytes: 42)\nFull body: harness_read_body(\"m-5\") or `mobe message read m-5`. Reply with harness_reply(\"m-5\", …); if no reply is needed, harness_ack(\"m-5\")."
     },
     {
       "name": "zero_body_bytes",
@@ -83,7 +83,7 @@
         "bodyBytes": 0,
         "message": "BODY-SENTINEL-EMPTY"
       },
-      "expected": "summary: tiny\n(intent: request, kind: message, messageId: m-6, bodyBytes: 0)\nFull body: harness_read_body(\"m-6\") or `hyprial message read m-6`. Reply with harness_reply(\"m-6\", …); if no reply is needed, harness_ack(\"m-6\")."
+      "expected": "summary: tiny\n(intent: request, kind: message, messageId: m-6, bodyBytes: 0)\nFull body: harness_read_body(\"m-6\") or `mobe message read m-6`. Reply with harness_reply(\"m-6\", …); if no reply is needed, harness_ack(\"m-6\")."
     }
   ]
 }

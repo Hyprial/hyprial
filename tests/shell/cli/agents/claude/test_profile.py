@@ -6,23 +6,23 @@ from pathlib import Path
 from typing import Any
 import pytest
 from typer.testing import CliRunner
-from hyprial.daemon.impl.harnesses.model_provider import ModelProviderError
+from mobe.daemon.impl.harnesses.model_provider import ModelProviderError
 
 from .support import (
     _initialized_command_home as _initialized_command_home,
     _legacy_runtime_context as _legacy_runtime_context,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_start_claude_interactive_consumes_p2_profile_and_setting_slots(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from hyprial.daemon.impl.mcp import channel as mcp_channel
+    from mobe.daemon.impl.mcp import channel as mcp_channel
 
     state_dir = tmp_path / "state"
     profile = {
@@ -32,8 +32,8 @@ def test_start_claude_interactive_consumes_p2_profile_and_setting_slots(
         "XDG_DATA_HOME": str(tmp_path / "xdg-data"),
         "XDG_STATE_HOME": str(tmp_path / "xdg-state"),
         "CLAUDE_CONFIG_DIR": str(tmp_path / "native-claude"),
-        "HYPRIAL_TOOL_PROFILE_ID": "p23-tui",
-        "HYPRIAL_TEA_LOGIN": "code.hyprial.com",
+        "MOBE_TOOL_PROFILE_ID": "p23-tui",
+        "MOBE_TEA_LOGIN": "code.hyprial.com",
     }
     observed: dict[str, Any] = {}
 
@@ -73,7 +73,7 @@ def test_start_claude_interactive_consumes_p2_profile_and_setting_slots(
             self.returncode = 0
             return 0
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state_dir))
     monkeypatch.setenv("HARNESS_CLAUDE_BIN", "/test/bin/claude")
     monkeypatch.setenv("HOME", "/ambient/home")
@@ -112,7 +112,7 @@ def test_start_claude_interactive_consumes_p2_profile_and_setting_slots(
     assert environment["HOME"] == profile["HOME"]
     assert environment["CLAUDE_CONFIG_DIR"] == profile["CLAUDE_CONFIG_DIR"]
     assert environment["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] == "1"
-    assert environment["HYPRIAL_TOOL_PROFILE_ID"] == "p23-tui"
+    assert environment["MOBE_TOOL_PROFILE_ID"] == "p23-tui"
     assert "SSH_AUTH_SOCK" not in environment
 
 
@@ -177,9 +177,9 @@ def test_workflow_legacy_cli_checks_own_source_before_spawn(monkeypatch, tmp_pat
         root.mkdir(parents=True, mode=0o700)
         root.parent.chmod(0o700)
         root.parent.parent.chmod(0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "hyprial"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "mobe"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(_cli_get_services(), "_runtime_context_environment", lambda **kw: None)
     monkeypatch.setattr(_cli_get_services(), "_create_agent_for_start", lambda **kw: {
         "agent": {"capabilities": {"creationOrigin": "managed-launch"}}})

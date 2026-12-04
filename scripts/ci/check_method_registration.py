@@ -27,8 +27,8 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
-ROUTER = "src/hyprial/daemon/impl/ipc/router.py"
-DISPATCH_ROOT = "src/hyprial/daemon/impl"
+ROUTER = "src/mobe/daemon/impl/ipc/router.py"
+DISPATCH_ROOT = "src/mobe/daemon/impl"
 BASELINE_RELATIVE_PATH = "scripts/ci/legacy-method-baseline.json"
 BASELINE_VERSION = 1
 METHOD_NAME = re.compile(r"^[a-z][A-Za-z0-9]*(?:[._-][A-Za-z0-9]+)*$")
@@ -148,7 +148,7 @@ def _facade_target(root: Path, module: str, symbol: str) -> tuple[str, str] | No
     """Resolve a daemon/identity/biz/kernel public-facade lazily mapped symbol."""
 
     parts = module.split(".")
-    if len(parts) != 2 or parts[0] != "hyprial" or parts[1] not in {
+    if len(parts) != 2 or parts[0] != "mobe" or parts[1] not in {
         "kernel", "identity", "daemon", "biz",
     }:
         return None
@@ -220,7 +220,7 @@ class _Resolver:
         )
 
 
-REGISTRY_FILE = "src/hyprial/daemon/impl/request_catalog/registry.py"
+REGISTRY_FILE = "src/mobe/daemon/impl/request_catalog/registry.py"
 
 
 def _reviewed_registry_comparison(relative: str, node: ast.AST) -> bool:
@@ -749,7 +749,7 @@ def write_baseline(
 
 def _registry_names(root: Path) -> set[str]:
     sys.path.insert(0, str(root / "src"))
-    from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
 
     return set(METHOD_REGISTRY.names)
 

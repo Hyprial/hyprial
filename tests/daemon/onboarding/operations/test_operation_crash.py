@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.onboarding.operations import (
+from mobe.daemon.impl.onboarding.operations import (
     OPERATION_STORE_IN_USE,
     OperationReceiptError,
     OperationService,
@@ -23,7 +23,7 @@ from hyprial.daemon.impl.onboarding.operations import (
     RECOVERY_PROOF_REQUIRED,
     RecoveryAuthority,
 )
-from hyprial.daemon.impl.request_catalog.onboarding import (
+from mobe.daemon.impl.request_catalog.onboarding import (
     AUTH_OPERATION_CONFLICT,
     CallContext,
     OnboardingStateError,
@@ -39,8 +39,8 @@ _CHILD = """
 import os
 import sys
 from pathlib import Path
-from hyprial.daemon.impl.onboarding.operations import OperationService
-from hyprial.daemon.impl.request_catalog.onboarding import CallContext, Surface
+from mobe.daemon.impl.onboarding.operations import OperationService
+from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
 
 root = Path(sys.argv[1])
 mode = sys.argv[2]
@@ -65,7 +65,7 @@ os._exit(0)
 _LIVE_CHILD = """
 import sys
 from pathlib import Path
-from hyprial.daemon.impl.onboarding.operations import (
+from mobe.daemon.impl.onboarding.operations import (
     OPERATION_STORE_IN_USE,
     OperationReceiptError,
     OperationService,
@@ -98,12 +98,12 @@ def child_environment(tmp_path: Path) -> dict[str, str]:
     config = tmp_path / "config"
     cache = tmp_path / "cache"
     data = tmp_path / "data"
-    for path in (home / ".hyprial", state, config, cache, data):
+    for path in (home / ".mobe", state, config, cache, data):
         path.mkdir(parents=True, exist_ok=True)
     return {
         **os.environ,
         "HOME": str(home),
-        "HYPRIAL_HOME": str(home / ".hyprial"),
+        "MOBE_HOME": str(home / ".mobe"),
         "XDG_STATE_HOME": str(state),
         "XDG_CONFIG_HOME": str(config),
         "XDG_CACHE_HOME": str(cache),

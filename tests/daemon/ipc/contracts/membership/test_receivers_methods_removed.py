@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.request_catalog import daemon_catalog, daemon_openapi
-from hyprial.daemon.impl.request_catalog.migration import MIGRATED_METHODS
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.request_catalog import daemon_catalog, daemon_openapi
+from mobe.daemon.impl.request_catalog.migration import MIGRATED_METHODS
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
 from tests.identity.agents.registry.entity.support import (
     _close_test_applications as _close_test_applications,
     application,
@@ -39,7 +39,7 @@ def test_the_live_catalog_does_not_list_them() -> None:
 
 def test_the_live_and_committed_openapi_do_not_list_them() -> None:
     for document in (daemon_openapi(), json.loads(SNAPSHOT.read_text(encoding="utf-8"))):
-        names = [entry["name"] for entry in document["x-hyprial-methods"]]
+        names = [entry["name"] for entry in document["x-mobe-methods"]]
         paths = [path.rsplit("/", 1)[-1] for path in document["paths"]]
         assert [name for name in METHODS if name in names] == []
         assert [name for name in METHODS if name in paths] == []
