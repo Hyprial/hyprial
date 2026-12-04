@@ -22,7 +22,7 @@ from mobe.cli.commands.common.support import JsonObject, _RESTORE_FOLLOWUP_POLL_
 
 
 if TYPE_CHECKING:
-    from mobe.core.app.updates import Installation
+    from mobe.daemon import updates
 
 
 def _package_index_upgrade_hint() -> JsonObject:
@@ -210,7 +210,7 @@ def _perform_upgrade(
     ref: str | None = None,
     restart: bool = True,
     awaiting_confirmation: bool = False,
-    installation: Installation | None = None,
+    installation: updates.Installation | None = None,
 ) -> JsonObject:
     """Install one exact tag and restart an existing daemon when it changes.
 
@@ -663,7 +663,7 @@ def upgrade(
     services = get_services()
 
     def operation() -> JsonObject | CliResult:
-        from mobe.core.app import updates
+        from mobe.daemon import updates
 
         installation = updates.read_installation()
         if installation.from_package_index:
