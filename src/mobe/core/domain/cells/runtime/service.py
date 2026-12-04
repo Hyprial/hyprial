@@ -104,7 +104,7 @@ from mobe.core.domain.cells.ports import (
     SpaceRef,
     WriterBindings,
 )
-from mobe.core.domain.cells.runtime.cache import CellCache
+from mobe.core.domain.cells.persistence.cache import CellCache
 from mobe.core.domain.cells.codec import encode
 from mobe.core.domain.cells.runtime.mirror import (
     CellMirror,
