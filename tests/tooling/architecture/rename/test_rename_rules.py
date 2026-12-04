@@ -521,6 +521,8 @@ MOVED_PATHS: tuple[tuple[str, str], ...] = (
 EXCLUDED_PATHS: tuple[str, ...] = (
     "scripts/rename/README.md",
     "scripts/rename/impl/rules.py",
+    "docs/notes/hyprial/pac-draft.json",
+    "docs/evidence/hyprial/uv.lock",
     "gui/evidence/hyprial/x.png",
     "scripts/archived/hyprial_tool.py",
     "docs/design/product-rename-mobe-2026-12-03.md",

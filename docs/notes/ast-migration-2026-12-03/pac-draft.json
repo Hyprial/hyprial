@@ -12,433 +12,433 @@
       "expected_matches": 86,
       "moves": [
         {
-          "from": "src/mobe/daemon/impl/pac/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/__init__.py",
+          "from": "src/hyprial/daemon/impl/pac/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/__init__.py",
           "sha256": "b6ee00f5ead01cb8f083cbbd372e624608e4885241261041e9cf2931614e750a"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/assignments.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/assignments.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/assignments.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/assignments.py",
           "sha256": "aa0717029bd303414818b95d549a1d460b3ff5d45ef06ae3894a8e41c7ecfdef"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/clocks.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/clocks.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/clocks.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/clocks.py",
           "sha256": "efc4784136817bfce02d9fc088ea7eb61844a62361d07f4422edeacea62b4664"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/coordinator/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/coordinator/__init__.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/coordinator/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/coordinator/__init__.py",
           "sha256": "e64892bcc8709659af8cd0985eb8810514a6107a18492eeebe7e85a0040b3b73"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/coordinator/core.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/coordinator/core.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/coordinator/core.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/coordinator/core.py",
           "sha256": "709ee769a8dd973dd6eef28b9e42fbdf29c57820325c7bcde1d93052327960a0"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/coordinator/start.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/coordinator/start.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/coordinator/start.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/coordinator/start.py",
           "sha256": "63fe62fb0b51b3eea2b8e99796651bcde0d9c05e809e15a9035293864d1288e0"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/coordinator/stop.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/coordinator/stop.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/coordinator/stop.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/coordinator/stop.py",
           "sha256": "2530eb669739a81155a61178e93175f000eb45bbe375e66eedbdbed2d9b71d07"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/coordinator/types.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/coordinator/types.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/coordinator/types.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/coordinator/types.py",
           "sha256": "676c933944926c6a82136590bb2bfd024876959ee86cdab5ea34aa5b89e7a122"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/daemon.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/daemon.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/daemon.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/daemon.py",
           "sha256": "658165f463ffa2f42536566bd56df933ed46255ccb2ba656be7160bee969c75f"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/gc.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/gc.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/gc.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/gc.py",
           "sha256": "97b0162c1777d285944397aff07d87f149b80c5908d53fa5e4f79907f9a3e3d1"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/marker.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/marker.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/marker.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/marker.py",
           "sha256": "5445eb6a654dbd641a347801fa6c816035070f153fa28b66133bc00a9ad9b105"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/reconcile.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/reconcile.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/reconcile.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/reconcile.py",
           "sha256": "0bbc919c72e9346a250a0214fd588c80e8afb869a779800e8b655a97269e991a"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/worktrees/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/worktrees/__init__.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/worktrees/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/worktrees/__init__.py",
           "sha256": "3f9bddf77b6ea07a1704625ac625fb14d3ab9a0aca53df2e9195d54353e442b3"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/actors/worktrees/git.py",
-          "to": "src/mobe/core/domain/pac/impl/actors/worktrees/git.py",
+          "from": "src/hyprial/daemon/impl/pac/actors/worktrees/git.py",
+          "to": "src/hyprial/core/domain/pac/impl/actors/worktrees/git.py",
           "sha256": "2c0245d73aafafecd0e35e81606b29909ad595cd92cff753a0008e834091afcb"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/contracts/bindings.py",
-          "to": "src/mobe/core/domain/pac/impl/contracts/bindings.py",
+          "from": "src/hyprial/daemon/impl/pac/contracts/bindings.py",
+          "to": "src/hyprial/core/domain/pac/impl/contracts/bindings.py",
           "sha256": "2765beac64e0304ca4b15c7e8c784a94524be4ead4d265b13a95b35b0d306361"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/contracts/delivery.py",
-          "to": "src/mobe/core/domain/pac/impl/contracts/delivery.py",
+          "from": "src/hyprial/daemon/impl/pac/contracts/delivery.py",
+          "to": "src/hyprial/core/domain/pac/impl/contracts/delivery.py",
           "sha256": "193c9568133f5c9210bbbd4d02e3708547c15419080f99292ba95a0ddbc6d006"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/contracts/expansion/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/contracts/expansion/__init__.py",
+          "from": "src/hyprial/daemon/impl/pac/contracts/expansion/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/contracts/expansion/__init__.py",
           "sha256": "e5a6428e47d523f0e3fc641c394e539a961894b63edb6912fff4416c1b8f75c6"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/contracts/expansion/document.py",
-          "to": "src/mobe/core/domain/pac/impl/contracts/expansion/document.py",
+          "from": "src/hyprial/daemon/impl/pac/contracts/expansion/document.py",
+          "to": "src/hyprial/core/domain/pac/impl/contracts/expansion/document.py",
           "sha256": "1a8b3c5b221a49ddc9fb8d3f561233872a87c6c1c82b15385ec0a319033cc2cb"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/contracts/expansion/policy.py",
-          "to": "src/mobe/core/domain/pac/impl/contracts/expansion/policy.py",
+          "from": "src/hyprial/daemon/impl/pac/contracts/expansion/policy.py",
+          "to": "src/hyprial/core/domain/pac/impl/contracts/expansion/policy.py",
           "sha256": "fa2120c8dd51bc42c4d6dc3bbef7c1cb8302da5561c1a27a0dff1e98f964518e"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/contracts/expansion/types.py",
-          "to": "src/mobe/core/domain/pac/impl/contracts/expansion/types.py",
+          "from": "src/hyprial/daemon/impl/pac/contracts/expansion/types.py",
+          "to": "src/hyprial/core/domain/pac/impl/contracts/expansion/types.py",
           "sha256": "7050a1334f3303b559c46be1b4402e43f91f1f090c157999199da77e99dc2937"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/contracts/expansion/validation.py",
-          "to": "src/mobe/core/domain/pac/impl/contracts/expansion/validation.py",
+          "from": "src/hyprial/daemon/impl/pac/contracts/expansion/validation.py",
+          "to": "src/hyprial/core/domain/pac/impl/contracts/expansion/validation.py",
           "sha256": "1a36a885548980e23668e0e1266c7cc4be653f8f9cce66d49fed3949ef504520"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/contracts/principals.py",
-          "to": "src/mobe/core/domain/pac/impl/contracts/principals.py",
+          "from": "src/hyprial/daemon/impl/pac/contracts/principals.py",
+          "to": "src/hyprial/core/domain/pac/impl/contracts/principals.py",
           "sha256": "39658648c3347168d39c856341f7920afb8c9b42ccba5909f90a836f21758cb6"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/contracts/restore.py",
-          "to": "src/mobe/core/domain/pac/impl/contracts/restore.py",
+          "from": "src/hyprial/daemon/impl/pac/contracts/restore.py",
+          "to": "src/hyprial/core/domain/pac/impl/contracts/restore.py",
           "sha256": "8274e2f9319d084fd895acd334a2f48525829486ee42081d0f0babcdd19b8088"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/contracts/roster.py",
-          "to": "src/mobe/core/domain/pac/impl/contracts/roster.py",
+          "from": "src/hyprial/daemon/impl/pac/contracts/roster.py",
+          "to": "src/hyprial/core/domain/pac/impl/contracts/roster.py",
           "sha256": "2235979fa1a6e16697b40b0cc38f8b7af1028cfb0c0e648dc997051271b62249"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/contracts/workflow.py",
-          "to": "src/mobe/core/domain/pac/impl/contracts/workflow.py",
+          "from": "src/hyprial/daemon/impl/pac/contracts/workflow.py",
+          "to": "src/hyprial/core/domain/pac/impl/contracts/workflow.py",
           "sha256": "40e7d18da408feec6ffe462a0df87919b0291a69597e4d5e33a1f0c76bb5d7a7"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/graphs/authority/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/graphs/authority/__init__.py",
+          "from": "src/hyprial/daemon/impl/pac/graphs/authority/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/graphs/authority/__init__.py",
           "sha256": "a26b31e28f3681cc5311e0e9c4cc43e9642f143fbc87431fffde39e662cb49f3"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/graphs/authority/clock_batch.py",
-          "to": "src/mobe/core/domain/pac/impl/graphs/authority/clock_batch.py",
+          "from": "src/hyprial/daemon/impl/pac/graphs/authority/clock_batch.py",
+          "to": "src/hyprial/core/domain/pac/impl/graphs/authority/clock_batch.py",
           "sha256": "1942cf756985b3dd1c0b87c72ccb06c10eb8c7395b0abb1cb31881b0d06926b5"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/graphs/authority/commands.py",
-          "to": "src/mobe/core/domain/pac/impl/graphs/authority/commands.py",
+          "from": "src/hyprial/daemon/impl/pac/graphs/authority/commands.py",
+          "to": "src/hyprial/core/domain/pac/impl/graphs/authority/commands.py",
           "sha256": "4b151067d53befce647e67ff985b44a9a6b019d829714de39b7c4d7fdf69de18"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/graphs/authority/expansion.py",
-          "to": "src/mobe/core/domain/pac/impl/graphs/authority/expansion.py",
+          "from": "src/hyprial/daemon/impl/pac/graphs/authority/expansion.py",
+          "to": "src/hyprial/core/domain/pac/impl/graphs/authority/expansion.py",
           "sha256": "23d740c71a5a10f6780d42b653151a48d605c1f3850ba66b1b5b7f3aff9ad6dc"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/graphs/authority/generation.py",
-          "to": "src/mobe/core/domain/pac/impl/graphs/authority/generation.py",
+          "from": "src/hyprial/daemon/impl/pac/graphs/authority/generation.py",
+          "to": "src/hyprial/core/domain/pac/impl/graphs/authority/generation.py",
           "sha256": "20f278d19db14772b8befe6815efada89e4fbc86fffe2742b67d6ea4a8a56e01"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/graphs/edits.py",
-          "to": "src/mobe/core/domain/pac/impl/graphs/edits.py",
+          "from": "src/hyprial/daemon/impl/pac/graphs/edits.py",
+          "to": "src/hyprial/core/domain/pac/impl/graphs/edits.py",
           "sha256": "d21468ee6973d492d7c0b617395497c0a6697659cf18117183de21fcc5efc26c"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/graphs/events.py",
-          "to": "src/mobe/core/domain/pac/impl/graphs/events.py",
+          "from": "src/hyprial/daemon/impl/pac/graphs/events.py",
+          "to": "src/hyprial/core/domain/pac/impl/graphs/events.py",
           "sha256": "d0313216bb49ac3fbb887064d3fb181ebd2e1844488edc4c48cab304678cb5e3"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/graphs/flags.py",
-          "to": "src/mobe/core/domain/pac/impl/graphs/flags.py",
+          "from": "src/hyprial/daemon/impl/pac/graphs/flags.py",
+          "to": "src/hyprial/core/domain/pac/impl/graphs/flags.py",
           "sha256": "0f2dbfd0a0acda9e9bfee5d538f128aa9d526a3d3e548ca80818ace3fabcb738"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/graphs/projection.py",
-          "to": "src/mobe/core/domain/pac/impl/graphs/projection.py",
+          "from": "src/hyprial/daemon/impl/pac/graphs/projection.py",
+          "to": "src/hyprial/core/domain/pac/impl/graphs/projection.py",
           "sha256": "5f1d674cdb0e6d8064b32ccaa4b77d24e98c5dfbee7baf2c38af8fb0b769edf0"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/graphs/reactor.py",
-          "to": "src/mobe/core/domain/pac/impl/graphs/reactor.py",
+          "from": "src/hyprial/daemon/impl/pac/graphs/reactor.py",
+          "to": "src/hyprial/core/domain/pac/impl/graphs/reactor.py",
           "sha256": "8910d8bff84b6123bfba770c5b22b4581ebb837aec9f727fb6bd38e12b812438"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/graphs/subscription.py",
-          "to": "src/mobe/core/domain/pac/impl/graphs/subscription.py",
+          "from": "src/hyprial/daemon/impl/pac/graphs/subscription.py",
+          "to": "src/hyprial/core/domain/pac/impl/graphs/subscription.py",
           "sha256": "5a268f39818c165a8a012c0495639649d65afd676472e7192cecb34bc9450418"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/held_reminder/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/held_reminder/__init__.py",
+          "from": "src/hyprial/daemon/impl/pac/held_reminder/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/held_reminder/__init__.py",
           "sha256": "bc2d885b68ad3794fc8320a4c091b9e2b9094af4bb2a336cb83d2c4553afb547"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/held_reminder/core.py",
-          "to": "src/mobe/core/domain/pac/impl/held_reminder/core.py",
+          "from": "src/hyprial/daemon/impl/pac/held_reminder/core.py",
+          "to": "src/hyprial/core/domain/pac/impl/held_reminder/core.py",
           "sha256": "2e3b90880d0f121f4bb28a7d2d0604927b649ccd5a0e850ce7215effc596cbf4"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/held_reminder/detection.py",
-          "to": "src/mobe/core/domain/pac/impl/held_reminder/detection.py",
+          "from": "src/hyprial/daemon/impl/pac/held_reminder/detection.py",
+          "to": "src/hyprial/core/domain/pac/impl/held_reminder/detection.py",
           "sha256": "ca931608d100c902fc453245dd6703b40b9c8236bd7f77fd2a4558dcddf2e229"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/held_reminder/types.py",
-          "to": "src/mobe/core/domain/pac/impl/held_reminder/types.py",
+          "from": "src/hyprial/daemon/impl/pac/held_reminder/types.py",
+          "to": "src/hyprial/core/domain/pac/impl/held_reminder/types.py",
           "sha256": "dc6426c3e65f92ed213507fc7e62fc980c2e9c6cef6720a92de4a89af426693f"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/storage/agent_uris.py",
-          "to": "src/mobe/core/domain/pac/impl/storage/agent_uris.py",
+          "from": "src/hyprial/daemon/impl/pac/storage/agent_uris.py",
+          "to": "src/hyprial/core/domain/pac/impl/storage/agent_uris.py",
           "sha256": "fee16773ec094761333fed866b1dd17bb04566dd54e7d8ff0ba264e4484ee852"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/storage/assignments.py",
-          "to": "src/mobe/core/domain/pac/impl/storage/assignments.py",
+          "from": "src/hyprial/daemon/impl/pac/storage/assignments.py",
+          "to": "src/hyprial/core/domain/pac/impl/storage/assignments.py",
           "sha256": "c50a7af49a72966c42e112b7cfd3b246b0f2f8ae1da2f0bb1ee38ae2dfa101e2"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/storage/definitions.py",
-          "to": "src/mobe/core/domain/pac/impl/storage/definitions.py",
+          "from": "src/hyprial/daemon/impl/pac/storage/definitions.py",
+          "to": "src/hyprial/core/domain/pac/impl/storage/definitions.py",
           "sha256": "58c22d6637f97ddad0a3d96c9e55a80bd6c3d1c3c712800f8fa50734023d53e4"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/storage/journal.py",
-          "to": "src/mobe/core/domain/pac/impl/storage/journal.py",
+          "from": "src/hyprial/daemon/impl/pac/storage/journal.py",
+          "to": "src/hyprial/core/domain/pac/impl/storage/journal.py",
           "sha256": "eabb63467c0711ad2f14ac6365f40e12c70d4bec125a02e37585e712513f5025"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/storage/legacy.py",
-          "to": "src/mobe/core/domain/pac/impl/storage/legacy.py",
+          "from": "src/hyprial/daemon/impl/pac/storage/legacy.py",
+          "to": "src/hyprial/core/domain/pac/impl/storage/legacy.py",
           "sha256": "8d2be5ba977582d9b80d64e4c94c73b2c9edddc40dbaea8cf249aa9a4a624b74"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/storage/legacy_barrier.sql",
-          "to": "src/mobe/core/domain/pac/impl/storage/legacy_barrier.sql",
+          "from": "src/hyprial/daemon/impl/pac/storage/legacy_barrier.sql",
+          "to": "src/hyprial/core/domain/pac/impl/storage/legacy_barrier.sql",
           "sha256": "14e1a8e49c1c54783784275f6c799a88849fc3c8a661cec4c090bb699c75bdeb"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/storage/migrations/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/storage/migrations/__init__.py",
+          "from": "src/hyprial/daemon/impl/pac/storage/migrations/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/storage/migrations/__init__.py",
           "sha256": "e5ce93ae944a9da4a5b843b5b7b2959190ea47a3d40161f42dde1211d4dd46e5"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/storage/migrations/expansion.py",
-          "to": "src/mobe/core/domain/pac/impl/storage/migrations/expansion.py",
+          "from": "src/hyprial/daemon/impl/pac/storage/migrations/expansion.py",
+          "to": "src/hyprial/core/domain/pac/impl/storage/migrations/expansion.py",
           "sha256": "90daa02acce157a344bc377ff0441bdb02750d12700aa856ab02e017846226b5"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/storage/migrations/upgrades.py",
-          "to": "src/mobe/core/domain/pac/impl/storage/migrations/upgrades.py",
+          "from": "src/hyprial/daemon/impl/pac/storage/migrations/upgrades.py",
+          "to": "src/hyprial/core/domain/pac/impl/storage/migrations/upgrades.py",
           "sha256": "6e9e96d67a5c768ce0cd76ccad8d9c32ea93677546931c1dfd84a4c08c692201"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/storage/store.py",
-          "to": "src/mobe/core/domain/pac/impl/storage/store.py",
+          "from": "src/hyprial/daemon/impl/pac/storage/store.py",
+          "to": "src/hyprial/core/domain/pac/impl/storage/store.py",
           "sha256": "87d4dd2e464ede5c7676fd86f9efac2ed059918c95ca3cdc58ec47b5e4f555ad"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/views/context.py",
-          "to": "src/mobe/core/domain/pac/impl/views/context.py",
+          "from": "src/hyprial/daemon/impl/pac/views/context.py",
+          "to": "src/hyprial/core/domain/pac/impl/views/context.py",
           "sha256": "30fa57695c72eee9f5b99c24a99aaf7b3fb9faf84d8e65f3f90db8d82e15bf31"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/views/missions.py",
-          "to": "src/mobe/core/domain/pac/impl/views/missions.py",
+          "from": "src/hyprial/daemon/impl/pac/views/missions.py",
+          "to": "src/hyprial/core/domain/pac/impl/views/missions.py",
           "sha256": "b1def3a860e3b4323e16a286d1958420f6cad89d3561b37b2979dae35f888a6b"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/views/overview.py",
-          "to": "src/mobe/core/domain/pac/impl/views/overview.py",
+          "from": "src/hyprial/daemon/impl/pac/views/overview.py",
+          "to": "src/hyprial/core/domain/pac/impl/views/overview.py",
           "sha256": "f11c70d0094f96f671ef4d7ca3e3f5c404c1c5a90c30386ffc653546f35dd357"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/views/overview_page.html",
-          "to": "src/mobe/core/domain/pac/impl/views/overview_page.html",
+          "from": "src/hyprial/daemon/impl/pac/views/overview_page.html",
+          "to": "src/hyprial/core/domain/pac/impl/views/overview_page.html",
           "sha256": "db2a2728a4f6d9f94d846be2eb8a6ad46e2e5f50c1089ae5c750ff46719eee45"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/views/work_items.py",
-          "to": "src/mobe/core/domain/pac/impl/views/work_items.py",
+          "from": "src/hyprial/daemon/impl/pac/views/work_items.py",
+          "to": "src/hyprial/core/domain/pac/impl/views/work_items.py",
           "sha256": "3cc7efebc2764836ef7682773acf2a294081e63c46710871ecc5003b152fe305"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/views/work_items_view.js",
-          "to": "src/mobe/core/domain/pac/impl/views/work_items_view.js",
+          "from": "src/hyprial/daemon/impl/pac/views/work_items_view.js",
+          "to": "src/hyprial/core/domain/pac/impl/views/work_items_view.js",
           "sha256": "a19b3ffb02a73da2e14cc1c71615ec611bba93000af8a14b3eadefb2322cd386"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/workflows/expansion/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/workflows/expansion/__init__.py",
+          "from": "src/hyprial/daemon/impl/pac/workflows/expansion/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflows/expansion/__init__.py",
           "sha256": "519b79a3645aba36145396ee8ab379d1e90b99dcb51f07cf9b7a3322db9f9d0a"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/workflows/expansion/projection.py",
-          "to": "src/mobe/core/domain/pac/impl/workflows/expansion/projection.py",
+          "from": "src/hyprial/daemon/impl/pac/workflows/expansion/projection.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflows/expansion/projection.py",
           "sha256": "74a59592b456066886126200e58d818726bf4ff7da477224351a146fa1871e07"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/workflows/expansion/results.py",
-          "to": "src/mobe/core/domain/pac/impl/workflows/expansion/results.py",
+          "from": "src/hyprial/daemon/impl/pac/workflows/expansion/results.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflows/expansion/results.py",
           "sha256": "01bc2b68eb51077ccc5830222610400130b246aba5e9a5dc2b8f4ca0d36cbcb8"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/workflows/expansion/storage.py",
-          "to": "src/mobe/core/domain/pac/impl/workflows/expansion/storage.py",
+          "from": "src/hyprial/daemon/impl/pac/workflows/expansion/storage.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflows/expansion/storage.py",
           "sha256": "618a013d96ce44c597920d19601cb37e1fc53f54a8155af5cbf08c1c9c277880"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/workflows/expansion/transactions.py",
-          "to": "src/mobe/core/domain/pac/impl/workflows/expansion/transactions.py",
+          "from": "src/hyprial/daemon/impl/pac/workflows/expansion/transactions.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflows/expansion/transactions.py",
           "sha256": "d0b4ebdf706bfe46db68de9ae63924da6e3c20b4d563538b10700b385b2e697c"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/workflows/graphs.py",
-          "to": "src/mobe/core/domain/pac/impl/workflows/graphs.py",
+          "from": "src/hyprial/daemon/impl/pac/workflows/graphs.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflows/graphs.py",
           "sha256": "a5d49e45b1837e103f74d01b26a5d62bf0f169d5d1b6ac172f37044f798eb6b6"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/workflows/outputs.py",
-          "to": "src/mobe/core/domain/pac/impl/workflows/outputs.py",
+          "from": "src/hyprial/daemon/impl/pac/workflows/outputs.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflows/outputs.py",
           "sha256": "8f8be1deeb0c29d60835265f5ca6f4a5beabd45a473f16f454559091b85f8bf2"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/workflows/runtime/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/workflows/runtime/__init__.py",
+          "from": "src/hyprial/daemon/impl/pac/workflows/runtime/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflows/runtime/__init__.py",
           "sha256": "f05caa2d4a6f6e3c203606c6a33da164f5b2fee5e01039e7e3df232472676a4d"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/workflows/runtime/core.py",
-          "to": "src/mobe/core/domain/pac/impl/workflows/runtime/core.py",
+          "from": "src/hyprial/daemon/impl/pac/workflows/runtime/core.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflows/runtime/core.py",
           "sha256": "b89393595c02c2df1a97070acbd366fc55cf79141b08483647107a47aa529f2e"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/workflows/runtime/operations.py",
-          "to": "src/mobe/core/domain/pac/impl/workflows/runtime/operations.py",
+          "from": "src/hyprial/daemon/impl/pac/workflows/runtime/operations.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflows/runtime/operations.py",
           "sha256": "b292290431b981d40414d584b898ffc83e708811658c3f3b4a3f17f03c27b9e6"
         },
         {
-          "from": "src/mobe/daemon/impl/pac/workflows/runtime/types.py",
-          "to": "src/mobe/core/domain/pac/impl/workflows/runtime/types.py",
+          "from": "src/hyprial/daemon/impl/pac/workflows/runtime/types.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflows/runtime/types.py",
           "sha256": "f769017f6848a4dbd721c91ede2230d946fbd0b0495495a1b5a9b1c86401674d"
         },
         {
-          "from": "src/mobe/biz/impl/routine/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/__init__.py",
+          "from": "src/hyprial/biz/impl/routine/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/__init__.py",
           "sha256": "0f49611e1d97680a316191f89dae5e78f3e2c3cf6eadb7fbf17597e0fb63578c"
         },
         {
-          "from": "src/mobe/biz/impl/routine/contracts/ports.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/contracts/ports.py",
+          "from": "src/hyprial/biz/impl/routine/contracts/ports.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/contracts/ports.py",
           "sha256": "f8735e2283ef4604da6e1fdd9be7c51aa025a90d9d9d7bb36a391f8b704b82fa"
         },
         {
-          "from": "src/mobe/biz/impl/routine/contracts/schema.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/contracts/schema.py",
+          "from": "src/hyprial/biz/impl/routine/contracts/schema.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/contracts/schema.py",
           "sha256": "e416f25db384a4a9beb6c1c1e8df330c819343529c67451fcde0ca070cdddd0a"
         },
         {
-          "from": "src/mobe/biz/impl/routine/execution/coordinator/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/execution/coordinator/__init__.py",
+          "from": "src/hyprial/biz/impl/routine/execution/coordinator/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/execution/coordinator/__init__.py",
           "sha256": "c192bb1cbea571101048a44a356723259045fe98c4e6f3c3227814bb93be487e"
         },
         {
-          "from": "src/mobe/biz/impl/routine/execution/coordinator/generation.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/execution/coordinator/generation.py",
+          "from": "src/hyprial/biz/impl/routine/execution/coordinator/generation.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/execution/coordinator/generation.py",
           "sha256": "a5584163a17abd3ce2d28d9a62b32f23dd56761435806080391e6d1f4ba77afe"
         },
         {
-          "from": "src/mobe/biz/impl/routine/execution/pac_dispatch.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/execution/pac_dispatch.py",
+          "from": "src/hyprial/biz/impl/routine/execution/pac_dispatch.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/execution/pac_dispatch.py",
           "sha256": "b7629c8882d43649d4e1e6c8348eee403fb035be3282ba7b01e68ffea13c524e"
         },
         {
-          "from": "src/mobe/biz/impl/routine/execution/registry/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/execution/registry/__init__.py",
+          "from": "src/hyprial/biz/impl/routine/execution/registry/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/execution/registry/__init__.py",
           "sha256": "6ceda3b04e741296e4c9bbdd143cc489e4601e291c9e546ca00b12d145d966a7"
         },
         {
-          "from": "src/mobe/biz/impl/routine/execution/registry/core.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/execution/registry/core.py",
+          "from": "src/hyprial/biz/impl/routine/execution/registry/core.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/execution/registry/core.py",
           "sha256": "1fe6a7df47be6be05e731a5c7efd4159e96f3a6f7ddc2ce24f769031467e6145"
         },
         {
-          "from": "src/mobe/biz/impl/routine/execution/registry/effects.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/execution/registry/effects.py",
+          "from": "src/hyprial/biz/impl/routine/execution/registry/effects.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/execution/registry/effects.py",
           "sha256": "d0b90040aebc702da85058e353f75dfe608908d3dc1815d80786022731a7d3cd"
         },
         {
-          "from": "src/mobe/biz/impl/routine/execution/registry/events.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/execution/registry/events.py",
+          "from": "src/hyprial/biz/impl/routine/execution/registry/events.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/execution/registry/events.py",
           "sha256": "d786fe6acfc7abc7831e511832502c6849e95e5a1515422dd352fff44cfb3d44"
         },
         {
-          "from": "src/mobe/biz/impl/routine/execution/service.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/execution/service.py",
+          "from": "src/hyprial/biz/impl/routine/execution/service.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/execution/service.py",
           "sha256": "d9d1c5b7690a3f05b31e638909070a2e70a017d037f4e0070bdb59c19e21d37f"
         },
         {
-          "from": "src/mobe/biz/impl/routine/execution/source.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/execution/source.py",
+          "from": "src/hyprial/biz/impl/routine/execution/source.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/execution/source.py",
           "sha256": "4eb86e0fa509ea8c48a1d3890c202186d752a486a0c4f7cede1cd8b73109f675"
         },
         {
-          "from": "src/mobe/biz/impl/routine/storage/agent_uris.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/storage/agent_uris.py",
+          "from": "src/hyprial/biz/impl/routine/storage/agent_uris.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/storage/agent_uris.py",
           "sha256": "083ed5e5fbd9df7e5a4a71605805daed56b510a3dc64cf0f0bacbfff7d3ceccc"
         },
         {
-          "from": "src/mobe/biz/impl/routine/storage/store.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/storage/store.py",
+          "from": "src/hyprial/biz/impl/routine/storage/store.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/storage/store.py",
           "sha256": "c41ec8d53e2e77dc45de73e516619c0e05b3c90f0a3c23507f6ac70048277ac5"
         },
         {
-          "from": "src/mobe/biz/impl/routine/templates/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/routine/templates/__init__.py",
+          "from": "src/hyprial/biz/impl/routine/templates/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/routine/templates/__init__.py",
           "sha256": "f31845ec9d0ce71e73c8b0f5aa85355211a38eb6d669ce1e65069a7e34ea5bf9"
         },
         {
-          "from": "src/mobe/biz/impl/routine/templates/agent-home-setup.yaml",
-          "to": "src/mobe/core/domain/pac/impl/routine/templates/agent-home-setup.yaml",
+          "from": "src/hyprial/biz/impl/routine/templates/agent-home-setup.yaml",
+          "to": "src/hyprial/core/domain/pac/impl/routine/templates/agent-home-setup.yaml",
           "sha256": "9adff3e8642258c72d8bd844bfbb5aea2153c1cd86ebef2081791794dc9e0c83"
         },
         {
-          "from": "src/mobe/biz/impl/routine/templates/selfdrive.yaml",
-          "to": "src/mobe/core/domain/pac/impl/routine/templates/selfdrive.yaml",
+          "from": "src/hyprial/biz/impl/routine/templates/selfdrive.yaml",
+          "to": "src/hyprial/core/domain/pac/impl/routine/templates/selfdrive.yaml",
           "sha256": "23b3a34cf42ebd4cc66c9580e161e42bb9311a96ac4f1b333eb0a0bd633266c5"
         },
         {
-          "from": "src/mobe/biz/impl/workflow/__init__.py",
-          "to": "src/mobe/core/domain/pac/impl/workflow/__init__.py",
+          "from": "src/hyprial/biz/impl/workflow/__init__.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflow/__init__.py",
           "sha256": "25c54cfb4897c431c37b324478594be48b9154b5f7914b89228dd2f1daaba036"
         },
         {
-          "from": "src/mobe/biz/impl/workflow/identity.py",
-          "to": "src/mobe/core/domain/pac/impl/workflow/identity.py",
+          "from": "src/hyprial/biz/impl/workflow/identity.py",
+          "to": "src/hyprial/core/domain/pac/impl/workflow/identity.py",
           "sha256": "d5d5981671f3b964fcb0bd3defdb48501b63dfd0627a22b0962fc9e1e4ebe536"
         }
       ]
@@ -449,14 +449,14 @@
       "kind": "reference_rule",
       "status": "draft",
       "reason": "Resolve both package resource lookups against the relocated views package.",
-      "source_path": "src/mobe/core/domain/pac/impl/views/overview.py",
+      "source_path": "src/hyprial/core/domain/pac/impl/views/overview.py",
       "expected_matches": 2,
       "format": "python",
       "operations": [
         {
           "op": "module_string",
-          "old": "mobe.daemon.impl.pac.views",
-          "new": "mobe.core.domain.pac.impl.views",
+          "old": "hyprial.daemon.impl.pac.views",
+          "new": "hyprial.core.domain.pac.impl.views",
           "count": 2
         }
       ]

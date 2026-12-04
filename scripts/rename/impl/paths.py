@@ -47,7 +47,12 @@ from .rules import NEW, OLD
 
 ALLOWLIST = "scripts/verify/mobe_rename_allowlist.json"
 
-EXCLUDED_ROOTS: tuple[str, ...] = ("gui/evidence/", "scripts/archived/")
+EXCLUDED_ROOTS: tuple[str, ...] = (
+    "docs/notes/",
+    "docs/evidence/",
+    "gui/evidence/",
+    "scripts/archived/",
+)
 
 EXCLUDED_FILES: frozenset[str] = frozenset(
     {

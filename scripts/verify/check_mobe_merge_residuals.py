@@ -101,7 +101,7 @@ LOCK_FILES = frozenset(
         "go.sum",
     }
 )
-_LOCK_DIRECTORIES = ("scripts/archived/", "gui/evidence/")
+_LOCK_DIRECTORIES = ("docs/notes/", "docs/evidence/", "gui/evidence/", "scripts/archived/")
 RELEASED_FILES = frozenset({CHANGELOG})
 
 

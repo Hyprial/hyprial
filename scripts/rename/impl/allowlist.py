@@ -64,6 +64,8 @@ _REASONS: tuple[tuple[str, str], ...] = (
     ("scripts/rename/", "the rename tool names the old product on every line"),
     ("docs/design/product-rename-mobe-2026-12-03.md", "the design record of the rename"),
     ("docs/assets/brand/", "a brand asset keeps the file name it is published under"),
+    ("docs/notes/", "append-only notes (R6)"),
+    ("docs/evidence/", "append-only evidence (R6)"),
     ("gui/evidence/", "append-only evidence (R6)"),
     ("scripts/archived/", "archived material (R6)"),
     ("scripts/refactor/preview/", "a snapshot pinned by sha in the refactor tooling (R6)"),

@@ -53,6 +53,8 @@
       "uv.lock"
     ],
     "roots": [
+      "docs/notes/",
+      "docs/evidence/",
       "gui/evidence/",
       "scripts/archived/",
       "scripts/refactor/module-map.original.json",

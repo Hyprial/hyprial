@@ -3,6 +3,7 @@
     "docs/assets/brand/hyprial-lockup-en-dark.png": "a brand asset keeps the file name it is published under",
     "docs/assets/brand/hyprial-lockup-en-light.png": "a brand asset keeps the file name it is published under",
     "docs/design/product-rename-mobe-2026-12-03.md": "the design record of the rename",
+    "docs/notes/ast-migration-2026-12-03/pac-draft.json": "append-only notes (R6)",
     "gui/evidence/dev01-v17-visual-20261028/README.md": "append-only evidence (R6)",
     "gui/evidence/dev01-v17-visual-20261028/full-vitest.json": "append-only evidence (R6)",
     "gui/evidence/dev01-v17-visual-20261028/visual/1440-implementation.png": "append-only evidence (R6)",
