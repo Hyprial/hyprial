@@ -174,6 +174,7 @@
 | KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
 | KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
 | KP-210 | 双节点会话读取测试中，第二节点显式加入并推进一个扫描周期后，会话列表偶发为空 | 暂不修，根因 UNKNOWN，保留断言并在复现时取证 |
+| KP-211 | POSIX 上只改 `HOME` 跑 pytest，服务单元保护检查仍会枚举宿主账号的服务目录 | 待修；用 bwrap 提供假 passwd 和假 home，保留保护检查 |
 
 ## KP-001 tailscale.com derphttp 经 HTTP 代理时被拒区域慢失败
 
@@ -2047,3 +2048,12 @@
 - 本地对照：在 #244 第二轮合成树 `fcc5980be3` 和同期 dev 上分别以四个 xdist worker 单跑原用例，各 10/10 通过。单用例运行未覆盖 CI 整个分片的调度与负载。
 - 规避与决定：尚无可靠复现或规避方法。按 #244 之前已出现的间歇性失败登记，根因 UNKNOWN，暂不修，保留原断言。下次自然复现时保留该轮分片日志、扫描到的 segment 路径及列表筛选前后的会话 ID，供定位。
 - 负责人：org-cell 线。
+
+## KP-211 只改 `HOME` 跑 pytest，服务单元保护检查仍会枚举宿主账号的服务目录
+
+- 现象：在 POSIX 上，`tests/conftest.py` 注册 `ServiceUnitTripwire(real_account_home())`。`real_account_home()` 用 `pwd.getpwuid(os.getuid()).pw_dir` 而非 `HOME` 取账号目录。即使 `HOME`、`XDG_*` 和测试数据都指向临时目录，只要 passwd 指向宿主 home 且该目录可见，pytest 在会话开始、结束时仍会访问其中的 `.config/systemd/user` 和 `Library/LaunchAgents`。`--collect-only` 同样会触发会话钩子。
+- 影响：保护检查枚举服务目录中的文件名，并对匹配的服务单元读取修改时间。这些是宿主用户级配置的元数据；没有证据表明此次检查读取过文件内容或改写过配置。向临时 `HOME` 写入测试结果不能证明这些元数据已隔离。
+- 规避：在 Linux 上用非特权 bwrap 提供假 passwd 和假 home，不挂载真实 home。启动 pytest 前，在该环境内验证当前 UID 解析到假 home，保护检查只能看到假 home 中的测试单元。保留保护检查，不以关闭钩子规避问题。
+- 依据：`tests/support/runtime/environment.py` 中的 `real_account_home()`、`service_unit_snapshot()`、`ServiceUnitTripwire.pytest_sessionstart()` 和 `pytest_sessionfinish()`；#244 第三轮后的本地隔离核查。
+- 决定：本批只登记；测试隔离修复由 core-restructure 线另行处理。此条不用于豁免测试失败。
+- 负责人：core-restructure 线。
