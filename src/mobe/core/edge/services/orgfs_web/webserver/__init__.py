@@ -33,12 +33,12 @@ A long-running, front-agnostic read-only web front for orgfs:
   GET and HEAD only; anything else is 405.
 """
 from __future__ import annotations
-from mobe.core.edge.adapters.storage.replicated_spaces.webserver.config import (
+from mobe.core.edge.services.orgfs_web.webserver.config import (
     ListenEndpoint,
     WebServiceConfig,
     check_config,
     parse_listen)
-from mobe.core.edge.adapters.storage.replicated_spaces.webserver.identity import (
+from mobe.core.edge.services.orgfs_web.webserver.identity import (
     CLIENT_ADDRESS_MODES,
     CLIENT_ADDRESS_PROXY_V2,
     CLIENT_ADDRESS_SOCKET,
@@ -52,13 +52,13 @@ from mobe.core.edge.adapters.storage.replicated_spaces.webserver.identity import
     ProxyProtocolError,
     parse_proxy_v2_block,
     read_proxy_v2_header)
-from mobe.core.edge.adapters.storage.replicated_spaces.webserver.ipc import (
+from mobe.core.edge.services.orgfs_web.webserver.ipc import (
     DAEMON_IPC_TIMEOUT_SECONDS,
     DirectoryNodeKeyResolver,
     OrgfsIpcError,
     daemon_request,
     default_daemon_socket)
-from mobe.core.edge.adapters.storage.replicated_spaces.webserver.server import build_server, serve
+from mobe.core.edge.services.orgfs_web.webserver.server import build_server, serve
 
 __all__ = [
     "CLIENT_ADDRESS_MODES",

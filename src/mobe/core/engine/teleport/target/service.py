@@ -59,7 +59,7 @@ from mobe.core.engine.teleport.protocol import (
 )
 from mobe.core.engine.teleport.staging import StagingReceiver
 from mobe.core.engine.teleport.target import pipeline
-from mobe.core.engine.teleport.target.ports import TargetHost, TargetRoutines
+from mobe.core.engine.teleport.target.ports import TargetHost, TargetRoutines, UnpackStream
 from mobe.core.engine.teleport.target.query import handle_query
 from mobe.core.edge.adapters.transport.transport import KeySpace
 
@@ -84,6 +84,7 @@ class TeleportTargetService:
         *,
         host: TargetHost,
         receiver: StagingReceiver,
+        unpack_stream: UnpackStream,
         routines: TargetRoutines | None = None,
         reply_margin_seconds: float = 60.0,
         commit_timeout_seconds: float = 15.0,
@@ -93,6 +94,7 @@ class TeleportTargetService:
         self.host = host
         self.close_wait_seconds = close_wait_seconds
         self.receiver = receiver
+        self._unpack_stream = unpack_stream
         self.routines = routines
         self.reply_margin_seconds = reply_margin_seconds
         self.commit_timeout_seconds = commit_timeout_seconds
@@ -304,7 +306,9 @@ class TeleportTargetService:
             )
         try:
             self._recheck_routines(names)
-            bundle_dir = pipeline.unpack_and_verify(self.receiver, request)
+            bundle_dir = pipeline.unpack_and_verify(
+                self.receiver, request, unpack_stream=self._unpack_stream
+            )
             return pipeline.land_and_start(
                 self.host,
                 bundle_dir,

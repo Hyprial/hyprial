@@ -9,6 +9,7 @@ upstream launch failed for a missing credential, instead of the harness-named
 from __future__ import annotations
 
 from collections.abc import Callable
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -36,7 +37,7 @@ from mobe.core.domain.pac.workflows.graphs  import (
     read_specification,
     replay_graph,
 )
-from mobe.core.domain.pac.contracts.workflow  import WorkflowSchemaError, WorkflowSpec, load_workflow_text
+from mobe.core.domain.pac.contracts.workflow  import WorkflowSchemaError, WorkflowSpec
 from mobe.core.domain.pac.workflows.runtime.types import (
     NotificationReceiptAuthority,
     TERMINAL,
@@ -73,7 +74,8 @@ class _GraphWorkflowServiceCore:
         owner: str,
         machine: str,
         sender: NotificationSender,
-        admit: Callable[[WorkflowSpec, str], None] | None = None,
+        admit: Callable[[WorkflowSpec, str], WorkflowSpec | None] | None = None,
+        load_authored: Callable[[str], WorkflowSpec],
         clock_ms: Callable[[], int] | None = None,
         logger: Any = None,
         start_thread: bool = True,
@@ -89,6 +91,7 @@ class _GraphWorkflowServiceCore:
         self.owner, self.machine = owner, machine
         self.sender = WorkflowSender(self.database, sender)
         self.admit = admit
+        self._load_authored = load_authored
         self._agent_reader = agent_reader
         self.clock = clock_ms or (lambda: time_ns() // 1_000_000)
         self.logger = logger
@@ -260,7 +263,7 @@ class _GraphWorkflowServiceCore:
                 ipc_errors.WORKFLOW_UNAVAILABLE, "workflow service is closing"
             )
         try:
-            spec = load_workflow_text(yaml_text)
+            spec = self._load_authored(yaml_text)
             # An omitted key means retry/restart of this exact dispatch identity.
             # A deliberate second run must supply a new explicit operation key.
             resolved_operation_key = operation_key or _implicit_operation_key(
@@ -283,12 +286,15 @@ class _GraphWorkflowServiceCore:
                 replay_store.close()
             if self._graph_authority is not None:
                 if graph_id is None:
+                    writer_spec = spec
                     if self.admit:
+                        spec = deepcopy(spec)
                         admitted = self.admit(spec, sender)
                         if admitted is not None:
                             spec = admitted
+                    if spec.expansion_policy is not None:
+                        writer_spec = spec
                     graph_id = self._graph_authority.start_workflow(
-                        yaml_text=yaml_text,
                         sender=sender,
                         machine=self.machine,
                         local_owner=self.owner,
@@ -296,7 +302,7 @@ class _GraphWorkflowServiceCore:
                         at=self.clock(),
                         routine_name=routine_name,
                         task_key=task_key,
-                        **({"spec": spec} if spec.expansion_policy is not None else {}),
+                        spec=writer_spec,
                     )
             else:
                 if graph_id is None:

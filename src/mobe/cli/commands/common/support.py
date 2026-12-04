@@ -9,12 +9,12 @@ from mobe.cli.commands.common.services import get_services
 from mobe.cli.commands.common.ensure import JSON_OUTPUT, OFF, ON, SCOPE, ensure_listening, with_next_step
 from mobe.cli.output import emit_error, emit_value, json_failure, run_command, tables
 
-from typing import Any, NoReturn
+from typing import Any, NamedTuple, NoReturn
 from collections.abc import Callable
 from mobe.kernel import RequestPortError, daemon_request, daemon_socket_absent, daemon_socket_path
 from pathlib import Path
 from datetime import UTC, datetime
-from mobe.kernel import canonical_user_uri, parse_agent_uri
+from mobe.kernel import canonical_user_uri, parse_agent_uri, read_worker_session_claim
 from mobe.error import codes
 from mobe.kernel import ipc_errors
 import json
@@ -521,6 +521,23 @@ def _overview_table(
     return tables.render_table(title, headers, cells, truncate_column=truncate_column)
 
 
+class _WorkerSessionClaim(NamedTuple):
+    actor: str
+    session_ref: str
+
+
+def _unverified_worker_principal(message: str, data: JsonObject | None = None) -> Exception:
+    from mobe.identity import PAC_PRINCIPAL_UNVERIFIED, PacError
+
+    return PacError(PAC_PRINCIPAL_UNVERIFIED, message, data)
+
+
+def worker_session_binding() -> _WorkerSessionClaim | None:
+    """Resolve the CLI's carrier claim using its existing PAC error vocabulary."""
+
+    return read_worker_session_claim(_WorkerSessionClaim, _unverified_worker_principal)
+
+
 _UNRESOLVED_BINDING = object()
 
 
@@ -548,14 +565,11 @@ def _message_claim_params(
         and (source == worker_actor or (parsed is not None and source == parsed[2]))
     )
     if binding is not None and not same_actor:
-        from mobe.identity import PAC_PRINCIPAL_UNVERIFIED, PacError
-
         message = (
             f"--from {source!r} disagrees with the verified acting principal "
             f"{worker_actor!r}"
         )
-        raise PacError(
-            PAC_PRINCIPAL_UNVERIFIED,
+        raise _unverified_worker_principal(
             message,
             {"claimed": source, "verified": worker_actor},
         )

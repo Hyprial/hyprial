@@ -12,6 +12,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
+from tests.support.pac import load_authored_workflow
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -173,6 +174,7 @@ def test_real_routine_adapter_preserves_generation_fenced_timer_admission(tmp_pa
     workflow = GraphWorkflowService(
         state_dir=tmp_path, owner="test", machine="node", sender=lambda notice: True,
         admit=lambda **keywords: None, clock_ms=lambda: 500, start_thread=False,
+        load_authored=load_authored_workflow,
     )
     runtime = None
     commands = []
