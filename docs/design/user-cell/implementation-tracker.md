@@ -73,7 +73,7 @@
 |---|---|
 | [UC01 #156](https://github.com/Hyprial/mobe/pull/156) | `5dae2a7d`，7 文件，[独审 284 项通过](https://github.com/Hyprial/mobe/pull/156#issuecomment-7398914833)。正式 PR；同一 head 重跑 Lark 失败分片后，PR CI 12/12、提交 SUCCESS（14 项），已登记待合并。[CI 与基线对照](https://github.com/Hyprial/mobe/pull/156#issuecomment-7399307892)。 |
 | [UC02 #157](https://github.com/Hyprial/mobe/pull/157) | `ddd310d9`，增量 43 文件，对 dev 共 49 文件。[独审 355 + 30 项](https://github.com/Hyprial/mobe/pull/157#issuecomment-7399213574)，[分支 CI 12/12](https://github.com/Hyprial/mobe/actions/runs/47252430317)，提交总判定 SUCCESS（14 项）。本机 macOS 全量另行核对。 |
-| [UC03a #160](https://github.com/Hyprial/mobe/pull/160) | `d15c6fc6`，对 `dev@084303fc` 有 4 文件，固定零成员 JSON、17 组正反例及 Storage 约定。原 cellId 在新 kernel 下 4 项失败，已复算并同步本计划 §3。 |
+| [UC03a #160](https://github.com/Hyprial/mobe/pull/160) | `d15c6fc6`，对 dev 有 4 文件。按新 kernel 复算 cellId 后，§3 与样本逐字段一致。[独审 58 项通过](https://github.com/Hyprial/mobe/pull/160#issuecomment-7399519900)。已转正式，等待云 CI。 |
 | [UC03 #162](https://github.com/Hyprial/mobe/pull/162) | 等待前片。产品在本片启用 user kind 并接入永久身份、writer 与副本校验。 |
 
 ### 改名前的实施记录
