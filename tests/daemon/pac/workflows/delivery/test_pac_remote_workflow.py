@@ -15,6 +15,7 @@ from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
 from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 from mobe.core.edge.adapters.transport.transport.api import TransportSample
+from tests.support.pac import load_authored_workflow
 
 
 class Mesh:
@@ -87,6 +88,7 @@ def application(tmp_path, name, mesh, actor_host):
         machine=name,
         sender=Sender(app),
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     app.remote = RemoteWorkflow(app, mesh)
     return app

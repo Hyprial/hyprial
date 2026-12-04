@@ -22,6 +22,7 @@ from mobe.core.domain.messaging.inbox import (
 from mobe.core.domain.messaging.inbox.contracts.api import InboxPruneItem
 from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 
 AGENT = "agent:test:machine:worker"
@@ -104,6 +105,7 @@ def test_pac_request_queued_behind_long_turn_outlives_generic_inbox_ttl(
         sender=DaemonPacNotificationSender(application),
         clock_ms=lambda: clock[0],
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         graph_id = workflow.start(
@@ -154,6 +156,7 @@ def _workflow(tmp_path, sender: RecordingSender):
         sender=sender,
         clock_ms=lambda: clock[0],
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     graph_id = service.start(
         yaml_text=yaml.safe_dump(

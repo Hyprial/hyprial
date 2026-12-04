@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS routines (
     outcomes TEXT NOT NULL DEFAULT '[]',
     created_at_ms INTEGER NOT NULL,
     version INTEGER NOT NULL DEFAULT 1,
-    rearm_after_created_at_ms INTEGER NOT NULL DEFAULT 0
+    rearm_after_created_at_ms INTEGER NOT NULL DEFAULT 0,
+    next_status_check_ms INTEGER NOT NULL DEFAULT 0
 );
 -- Address migrations performed at load: one row per rewritten field, keyed
 -- so a repeated startup is idempotent (INSERT OR IGNORE).
@@ -45,6 +46,8 @@ CREATE TABLE IF NOT EXISTS in_flight (
     run_id TEXT NOT NULL,
     target TEXT NOT NULL,
     started_at_ms INTEGER NOT NULL,
+    next_check_ms INTEGER NOT NULL DEFAULT 0,
+    missing_reported INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (routine, task_uuid)
 );
 CREATE TABLE IF NOT EXISTS routine_cycles (
@@ -103,6 +106,7 @@ class RoutineRow:
     quarantine_reason: str | None = None
     registration_id: str | None = None
     rearm_after_created_at_ms: int = 0
+    next_status_check_ms: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -204,6 +208,14 @@ class RoutineStore:
                     "ALTER TABLE routines ADD COLUMN rearm_after_created_at_ms "
                     "INTEGER NOT NULL DEFAULT 0"
                 )
+            if "next_status_check_ms" not in columns:
+                self._db.execute(
+                    "ALTER TABLE routines ADD COLUMN next_status_check_ms INTEGER NOT NULL DEFAULT 0"
+                )
+            flight_columns = {row[1] for row in self._db.execute("PRAGMA table_info(in_flight)")}
+            for column in ("next_check_ms", "missing_reported"):
+                if column not in flight_columns:
+                    self._db.execute(f"ALTER TABLE in_flight ADD COLUMN {column} INTEGER NOT NULL DEFAULT 0")
             cycle_columns = {
                 str(row[1])
                 for row in self._db.execute("PRAGMA table_info(routine_cycles)")
@@ -307,6 +319,7 @@ class RoutineStore:
         put_in_flight: tuple[InFlightRow, ...] = (),
         remove_in_flight: tuple[tuple[str, str], ...] = (),
         add_effects: tuple[RoutineEffectRow, ...] = (),
+        status_polled_at_ms: int | None = None,
         delete_effects: tuple[str, ...] = (),
         schedule_events: tuple[tuple[str, int, str, int, str, int], ...] = (),
     ) -> None:
@@ -341,8 +354,8 @@ class RoutineStore:
                        (name, yaml_text, owner, enabled, next_due_ms,
                         source_error_streak, outcomes, created_at_ms, version,
                         quarantine_reason, registration_id,
-                        rearm_after_created_at_ms)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        rearm_after_created_at_ms, next_status_check_ms)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                        ON CONFLICT(name) DO UPDATE SET
                            yaml_text = excluded.yaml_text,
                            owner = excluded.owner,
@@ -353,7 +366,8 @@ class RoutineStore:
                            version = excluded.version,
                            quarantine_reason = excluded.quarantine_reason,
                            registration_id = excluded.registration_id,
-                           rearm_after_created_at_ms = excluded.rearm_after_created_at_ms""",
+                           rearm_after_created_at_ms = excluded.rearm_after_created_at_ms,
+                           next_status_check_ms = excluded.next_status_check_ms""",
                     (
                         routine.name,
                         routine.yaml_text,
@@ -367,6 +381,7 @@ class RoutineStore:
                         routine.quarantine_reason,
                         routine.registration_id,
                         routine.rearm_after_created_at_ms,
+                        routine.next_status_check_ms,
                     ),
                 )
             if remove_cycle is not None:
@@ -407,6 +422,10 @@ class RoutineStore:
                        (routine, task_uuid, run_id, target, started_at_ms)
                        VALUES (?, ?, ?, ?, ?)
                        ON CONFLICT(routine, task_uuid) DO UPDATE SET
+                           next_check_ms = CASE WHEN in_flight.run_id = excluded.run_id
+                               THEN in_flight.next_check_ms ELSE 0 END,
+                           missing_reported = CASE WHEN in_flight.run_id = excluded.run_id
+                               THEN in_flight.missing_reported ELSE 0 END,
                            run_id = excluded.run_id,
                            target = excluded.target,
                            started_at_ms = excluded.started_at_ms""",
@@ -430,6 +449,13 @@ class RoutineStore:
             for effect in add_effects:
                 payload = dict(effect.payload)
                 payload["generation"] = effect.generation
+                if status_polled_at_ms is not None and payload.get("operation") == "pac.status":
+                    self._db.execute(
+                        """UPDATE in_flight SET next_check_ms = ? + MIN(60000, MAX(8000, ? - started_at_ms + 8000))
+                           WHERE routine = ? AND task_uuid = ? AND run_id = ?""",
+                        (status_polled_at_ms, status_polled_at_ms, effect.routine_name,
+                         payload["task_uuid"], payload["graph_id"]),
+                    )
                 self._db.execute(
                     """INSERT OR REPLACE INTO routine_effects
                        (effect_id, parent_correlation_id, routine_name,
@@ -616,11 +642,39 @@ class RoutineStore:
             for routine, in_flight in grouped.values()
         )
 
-    def in_flight(self, *, routine: str) -> tuple[InFlightRow, ...]:
+    def tracks_graph(self, routine: str, task_uuid: str, graph_id: str | None) -> bool:
+        with self._lock:
+            return self._db.execute(
+                "SELECT 1 FROM in_flight WHERE routine = ? AND task_uuid = ? AND run_id = ?",
+                (routine, task_uuid, graph_id),
+            ).fetchone() is not None
+
+    def has_in_flight(self, routine: str) -> bool:
+        """Drain includes a claimed PAC start until its graph receipt is committed."""
+        with self._lock:
+            row = self._db.execute(
+                """SELECT EXISTS(SELECT 1 FROM in_flight WHERE routine = ?)
+                       OR EXISTS(SELECT 1 FROM routine_effects
+                                 WHERE routine_name = ? AND attempts > 0
+                                   AND json_extract(payload_json, '$.operation') = 'pac.start')""",
+                (routine, routine),
+            ).fetchone()
+            return bool(row[0])
+
+    def mark_missing_effect(self, routine: str, task_uuid: str, graph_id: str) -> bool:
+        """Claim the one diagnostic for this tracked run across actor and daemon restarts."""
+        with self._lock, self._db:
+            return self._db.execute(
+                """UPDATE in_flight SET missing_reported = 1
+                   WHERE routine = ? AND task_uuid = ? AND run_id = ? AND missing_reported = 0""",
+                (routine, task_uuid, graph_id),
+            ).rowcount == 1
+
+    def in_flight(self, *, routine: str, due_by_ms: int | None = None) -> tuple[InFlightRow, ...]:
         with self._lock:
             rows = self._db.execute(
-                "SELECT * FROM in_flight WHERE routine = ? ORDER BY rowid",
-                (routine,),
+                "SELECT * FROM in_flight WHERE routine = ? AND (? IS NULL OR next_check_ms <= ?) ORDER BY rowid",
+                (routine, due_by_ms, due_by_ms),
             ).fetchall()
             return tuple(
                 InFlightRow(
@@ -648,6 +702,13 @@ class RoutineStore:
                 (correlation_id,),
             ).fetchone()
             return None if row is None else self._cycle_row(row)
+
+    def effects_for_cycle(self, correlation_id: str) -> tuple[RoutineEffectRow, ...]:
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT * FROM routine_effects WHERE parent_correlation_id = ?", (correlation_id,)
+            ).fetchall()
+            return tuple(self._effect_row(row) for row in rows)
 
     def effect(self, effect_id: str) -> RoutineEffectRow | None:
         with self._lock:
@@ -723,6 +784,7 @@ class RoutineStore:
                 None if row["quarantine_reason"] is None else str(row["quarantine_reason"])
             ),
             rearm_after_created_at_ms=int(row["rearm_after_created_at_ms"]),
+            next_status_check_ms=int(row["next_status_check_ms"]),
         )
 
     def set_quarantine(self, name: str, reason: str | None) -> None:

@@ -105,7 +105,7 @@ from mobe.core.domain.cells.ports import (
     UserCellStorageStatus,
     WriterBindings,
 )
-from mobe.core.domain.cells.runtime.cache import CellCache
+from mobe.core.domain.cells.persistence.cache import CellCache
 from mobe.core.domain.cells.codec import encode
 from mobe.core.domain.cells.kinds.user.interface import user_identity_error, validate_user_cell
 from mobe.core.domain.cells.runtime.mirror import (

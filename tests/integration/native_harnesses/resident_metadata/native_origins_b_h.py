@@ -25,6 +25,7 @@ NATIVE_ORIGINS_PART = {
     "daemon/impl/composition/cell_observation/wiring.py": ("resident", ("new-module: cell run-state observation (cell slices A-D)",)),
     "core/domain/messaging/interface.py": ("resident", ("public user delivery composition interface",)),
     "core/edge/adapters/storage/user_delivery/interface.py": ("resident", ("public user delivery composition interface",)),
+    "core/edge/services/orgfs_web/webserver/interface.py": ("binding", ("new-module: OrgFS HTTPS public face (#163 item 1)",)),
     "core/edge/adapters/transport/user_delivery/interface.py": ("resident", ("public user delivery composition interface",)),
     "core/domain/messaging/user_delivery/__init__.py": ("resident", ("src/mobe/core/domain/messaging/user_delivery/",)),
     "core/domain/messaging/user_delivery/actor.py": ("resident", ("src/mobe/core/domain/messaging/user_delivery/",)),
@@ -360,4 +361,6 @@ NATIVE_ORIGINS_PART = {
     "core/edge/adapters/provider/magpie/accounts.py": ("resident", ("new-module: operator model account management (#233)",)),
     "core/edge/api/request_catalog/provider_accounts/__init__.py": ("resident", ("new-module: operator model account request handlers (#233)",)),
     "core/edge/api/request_catalog/provider_accounts/examples.py": ("resident", ("new-module: operator model account contract examples (#233)",)),
+    "core/edge/adapters/storage/bundle_stream/__init__.py": ("binding", ("new-module: Teleport bundle extractor composition (#163 item 2)",)),
+    "core/edge/adapters/storage/bundle_stream/interface.py": ("binding", ("new-module: Teleport bundle extractor composition (#163 item 2)",)),
 }

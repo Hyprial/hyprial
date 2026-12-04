@@ -24,6 +24,7 @@ from mobe.cli.commands.common.services import get_services as _cli_get_services
 import mobe.cli.commands.doctor.commands as _cli_owner_1
 import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.identity.cell_runtime import RegistryCellRuntime
+from tests.support.pac import load_authored_workflow
 
 
 USER = "user:test"
@@ -69,6 +70,7 @@ def _service(tmp_path: Path) -> GraphWorkflowService:
         machine="machine",
         sender=NullSender(),
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
 
 

@@ -13,6 +13,7 @@ from ..support import (
     service as service,
     start,
 )
+from tests.support.pac import load_authored_workflow
 
 
 def test_failure_inline_output_survives_reopen_and_reaches_graph_sender(service):
@@ -46,6 +47,7 @@ def test_failure_inline_output_survives_reopen_and_reaches_graph_sender(service)
         sender=sender,
         clock_ms=svc.clock,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         node = reopened.status(run_id=graph)["nodes"][0]

@@ -10,10 +10,12 @@ from mobe.core.domain.pac.contracts.expansion.policy import load_expansion_polic
 from mobe.core.domain.pac.contracts.expansion.validation import validate_parent
 from mobe.core.domain.pac.contracts.workflow import load_workflow_text
 from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.expansion.transactions import child_graph_id
 from mobe.core.domain.pac.workflows.graphs import (
     compile_workflow,
     input_token,
 )
+from tests.support.pac import TIER_LAUNCHES
 
 
 USER = "user:test"
@@ -92,7 +94,8 @@ nodes:
       worktree:
         repo: {repo}
         base: HEAD
-"""
+""",
+        tier_launches=TIER_LAUNCHES,
     )
     parent = validate_parent(parent, policy=load_expansion_policy(home))
     state = tmp_path / "state"
@@ -119,18 +122,36 @@ nodes:
     return store, graph_id, token, home, work_root, base_oid
 
 
-def child_document(count: int = 2) -> str:
+def child_document(count: int = 2, *, launch: dict[str, str] | None = None) -> str:
     nodes = [
         {
             "id": f"work{index}",
             "task": f"do work {index}",
             "role": "execute",
-            "launch": {"tier": "fast"},
+            "launch": {"tier": "fast"} if launch is None else launch,
             "timeout": "2m",
         }
         for index in range(1, count + 1)
     ]
     return json.dumps({"version": 2, "nodes": nodes})
+
+
+def assert_expansion_unpublished(database: Path, graph_id: str, request_id: str) -> None:
+    read = PacGraphStore(database, read_only=True)
+    try:
+        child_id = child_graph_id(graph_id, "slot")
+        assert read.graph(child_id) is None
+        assert read._db.execute(
+            "SELECT 1 FROM workflow_graphs WHERE graph_id=?", (child_id,)
+        ).fetchone() is None
+        assert read._db.execute(
+            "SELECT 1 FROM workflow_expansions WHERE parent_graph_id=?", (graph_id,)
+        ).fetchone() is None
+        assert read._db.execute(
+            "SELECT 1 FROM workflow_outcome_receipts WHERE request_id=?", (request_id,)
+        ).fetchone() is None
+    finally:
+        read.close()
 
 
 def close_store(store: PacGraphStore) -> None:

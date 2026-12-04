@@ -1,6 +1,7 @@
 """cli_claude_interactive: launch scenarios."""
 
 from __future__ import annotations
+
 import json
 import os
 import sys
@@ -705,7 +706,7 @@ def test_runtime_context_notice_is_warned_not_crashed(
         ],
     }
     monkeypatch.setattr(
-        _cli_support, "_daemon_request", lambda *_args, **_kwargs: projection
+        _cli_support, "_daemon_request", lambda method, params, **kw: {"projection": projection}
     )
 
     environment = _runtime_context_environment(
@@ -759,8 +760,8 @@ def test_start_claude_interactive_passes_json_output_to_runtime_notices(
         response: dict[str, Any] = {
             "daemon": {"running": True, "nodeId": "node-1", "owner": "op"}
         }
-        if method == "agent.runtime-context":
-            return {
+        if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+            projection = {
                 "ok": True,
                 "mode": "agent-home-p2",
                 "environment": {
@@ -779,6 +780,7 @@ def test_start_claude_interactive_passes_json_output_to_runtime_notices(
                     }
                 ],
             }
+            return {"projection": projection}
         if "session_ref" in observed:
             response["interactiveSessions"] = [
                 {

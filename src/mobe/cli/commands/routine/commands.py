@@ -159,6 +159,7 @@ def routine_add(
                     template, owner=coordinator, escalate_to=escalate_to,
                     name=name, interval=interval, source=source, filter_expr=filter_expr,
                     idle_threshold=idle_threshold,
+                    tier_launches=services.runtime.workflow_tier_launches(),
                 )
             except RoutineSchemaError as error:
                 raise services.CliError(codes.ROUTINE_SCHEMA_ERROR, str(error)) from None

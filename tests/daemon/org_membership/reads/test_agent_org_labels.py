@@ -33,7 +33,6 @@ from mobe.core.domain.cells.kinds.org.network.member_agents import (
 from mobe.core.edge.adapters.storage.replicated_spaces.api import MemberInfo
 from mobe.core.engine.teleport.source import SourceAgent
 from mobe.core.engine.teleport.wiring.source_export import export_agent_stream
-from mobe.core.engine.teleport.stream import unpack_stream
 from mobe.core.engine.transfer.archive.envelope import (
     ensure_recipient_key,
     recipient_key_path,
@@ -46,6 +45,7 @@ from mobe.identity import (
 )
 from mobe.kernel import canonical_user_uri, is_agent_id_segment
 from tests.daemon.org_membership.storage.support import FakeFacade
+from tests.daemon.teleport.stream.samples import unpack_stream
 
 OWNER = "alice@example.test"
 NODE_ID = "node-1"
