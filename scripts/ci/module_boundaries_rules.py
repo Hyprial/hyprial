@@ -87,6 +87,8 @@ DECLARED_CORE_FACES = frozenset({
     "mobe.core.engine.port",
     "mobe.core.edge.api.http_contract",
     "mobe.core.edge.api.request_http",
+    "mobe.core.edge.services.orgfs_web.web",
+    "mobe.core.edge.services.orgfs_web.webserver.interface",
 })
 OUTER_ENTRIES = ("mobe.gui_build_hook", "mobe")
 
