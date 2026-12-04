@@ -301,7 +301,10 @@ def test_main_reuses_exact_local_artifacts_on_retry(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "argv", [str(SCRIPT), *_args(tmp_path)])
     monkeypatch.setenv("GH_TOKEN", "fixture")
     monkeypatch.setattr(module, "require_current_track", lambda *args: None)
-    assets = []
+    assets = [
+        {"id": 99, "name": "SHA256SUMS", "body": b"previous", "url": "https://asset.invalid/99"},
+        {"id": 98, "name": "SHA256SUMS.0.4.0", "body": b"stale", "url": "https://asset.invalid/98"},
+    ]
     uploads = []
 
     def http(url, *, method="GET", data=None, headers=None):
@@ -319,6 +322,9 @@ def test_main_reuses_exact_local_artifacts_on_retry(monkeypatch, tmp_path):
             assets.append(dict(asset, body=data))
             return 201, json.dumps(asset).encode(), {}
         item = next(asset for asset in assets if asset["id"] == int(url.rsplit("/", 1)[-1]))
+        if method == "DELETE":
+            assets.remove(item)
+            return 204, b"", {}
         if method == "PATCH":
             item["name"] = json.loads(data)["name"]
             return 200, b"{}", {}
@@ -326,6 +332,8 @@ def test_main_reuses_exact_local_artifacts_on_retry(monkeypatch, tmp_path):
 
     monkeypatch.setattr(module, "_http", http)
     assert module.main() == 0
+    assert "SHA256SUMS.0.4.0" not in {item["name"] for item in assets}
+    assets.append({"id": 100, "name": "SHA256SUMS.0.4.1", "body": b"retry", "url": "https://asset.invalid/100"})
     assert module.main() == 0
     assert len(uploads) == 6
     assert {obj["name"]: obj["body"] for obj in assets} == {

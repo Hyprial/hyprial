@@ -371,6 +371,17 @@ def _swap_manifest_pointer(
     return 4
 
 
+def remove_obsolete(repo: str, token: str, assets: list, selected: set[str]) -> bool:
+    success = True
+    for item in assets:
+        name = str(item["name"])
+        obsolete_manifest = re.fullmatch(r"SHA256SUMS\.(?:previous-[0-9]+|[0-9][A-Za-z0-9.+_!-]*)", name)
+        if obsolete_manifest or (name.endswith(".whl") and name not in selected):
+            if not _delete_asset(repo, int(item["id"]), token, dry_run=False):
+                success = False
+    return success
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tag", required=True, choices=sorted(TRACKS))
@@ -459,15 +470,7 @@ def main() -> int:
         print("NOT EVALUABLE: existing SHA256SUMS could not be read; refusing mutation", file=sys.stderr)
         return 2
     if old_body == desired_sums:
-        stale = [
-            item for name, item in by_name.items()
-            if (name.endswith(".whl") and name not in names)
-            or name.startswith("SHA256SUMS.previous-")
-        ]
-        failed = [item for item in stale if not _delete_asset(
-            args.github_repo, int(item["id"]), token, dry_run=args.dry_run
-        )]
-        if failed:
+        if not remove_obsolete(args.github_repo, token, assets, set(names)):
             print("FAIL: complete set is selected, but obsolete assets could not all be removed", file=sys.stderr)
             return 1
         print(f"attached complete 6/6 asset set to {args.tag} (already selected)")
@@ -513,17 +516,7 @@ def main() -> int:
         print("FAIL: canonical manifest read-back failed after swap", file=sys.stderr)
         return 1
 
-    cleanup = [
-        item for name, item in by_name.items()
-        if (name.endswith(".whl") and name not in names)
-        or name.startswith("SHA256SUMS.previous-")
-    ]
-    if old is not None:
-        cleanup.append(old)
-    failed_cleanup = [item for item in cleanup if not _delete_asset(
-        args.github_repo, int(item["id"]), token, dry_run=args.dry_run
-    )]
-    if failed_cleanup:
+    if not remove_obsolete(args.github_repo, token, published["assets"], set(names)):
         print("FAIL: new complete set is selected, but old complete assets could not all be removed", file=sys.stderr)
         return 1
     print(f"attached complete 6/6 asset set to {args.tag}; manifest swapped last")
