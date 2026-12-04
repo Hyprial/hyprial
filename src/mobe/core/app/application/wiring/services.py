@@ -483,6 +483,8 @@ class _WiringServicesMixin:
         )
 
         try:
+            from mobe.core.edge.adapters.storage.bundle_stream.interface import unpack_stream
+
             host = RegistryTargetHost(
                 node_id=self.node_id,
                 owner=self.owner,
@@ -498,6 +500,7 @@ class _WiringServicesMixin:
             self._teleport_target = start_teleport_target(
                 transport,
                 host=host,
+                unpack_stream=unpack_stream,
                 mobe_home=self.mobe_home,
                 state_dir=self.state_dir,
                 routines=AppTargetRoutines(self),
