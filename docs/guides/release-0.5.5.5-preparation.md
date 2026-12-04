@@ -13,7 +13,7 @@
 | PyPI 与升级 | `ci/0555-pypi-publish`、`fix/0555-pypi-upgrade` | stable Release 下载校验、OIDC 环境审批、手动与自动升级提示 | 客户端已分派 |
 | 首发与公网验收 | `v0.5.5.5` | 记录候选 CI、run ID、三方五份文件摘要、公网实装结果 | NOT_RUN |
 
-版本写入前先完成固定 SHA 的五平台演练；PyPI 的 Release 下载演练在 stable 附件就位后执行。任何部分失败都记录到对应阶段。公共安装测试使用独立 home 和工具环境。
+推送版本 tag 前先完成固定 SHA 的五平台演练；PyPI 的 Release 下载演练在 stable 附件就位后执行。任何部分失败都记录到对应阶段。公共安装测试使用独立 home 和工具环境。
 
 依据：交接 PR #217、设计 PR #151、[静态发布规则](release-rules.md)。
 
@@ -48,3 +48,23 @@ GitHub 读回确认 #151 仍为 Draft，尚未合入；stable Release 当前可�
 读回内置 sourceCommit 等于预演提交，sourceRemote 匹配公开仓库。独立工具环境执行 `mobe version --json` 得到完整 packageVersion `0.5.5.5`，原生 actor ABI 为 1。用本地 simple index 按包名安装同一 wheel，确认无 direct_url.json，执行 `mobe daemon upgrade --json` 得到 `ok=true, skipped=true, upgraded=false, skipReason="uv tool upgrade mobe"`。此行摘要归本机预演；正式五行摘要由受保护 dev 候选的 Actions run 另行填写。
 
 前置分支 `fix/organization-review-secret@35c81866` 对基线组织 Secret 查找做了兼容修复。4 处残留归零，13 项焦点测试与 172 项 CI 路由测试通过，结构和模块门通过。客户端 D3 扩展回归 253 PASS；初次缺失原生扩展造成的 16 项失败/错误在准备真实引擎后消除。
+
+### 合入预演与线上基线 · 2026-12-05
+
+从更新后的 `origin/dev@c8c0079be7f86539c15c102f8c344cf8470f7377` 建独立工作树，按下表顺序逐项合并。每一行都在该行实际合并树上运行了结构、模块边界和 `--base-ref origin/dev` 残留门。表内提交属于本地合入预演，正式 PR 更新 head 后需读取对应的线上检查。
+
+| 工作包 | 已推送分支 head | 本地累积合并 SHA | 三门 |
+|---|---|---|---|
+| 上游组织凭据名称修复 | `35c81866` | `6f764d73` | PASS |
+| #151 D1–D3 与 O4 | `d1672f91` | `eeab384d` | PASS |
+| 版本、迁移、两份 ruleset | `7ab10a2c` | `b6f61f5b` | PASS |
+| D1 构建、附件与重试 | `32c0cc07` | `f965982c` | PASS |
+| 五平台 wheel 矩阵 | `08248fa3` | `5be5cfcf` | PASS |
+| tag 和 R2 安装脚本 | `072ea709` | `6f73a6d1` | PASS |
+| D3 手动及自动升级 | `f8f09a53` | `39b3baf4` | PASS |
+| PyPI 正式入口与公网实装 | `352c20dd` | `035a7fde` | PASS |
+| 阶段记录与指南初稿 | `164285f0`、`f4fc0d45` | `5f3131d6`、`d13ae2ec` | 均 PASS |
+
+另一独立集成树 `29b0380b2fb2d374c929605c8873dbb9a4d66d4a` 的残留扫描覆盖 7,849 个文件，残留 0、失败 0。相同功能组合的较早预演中，分发与 CI 回归 640 PASS、2 项 Windows 用例在 macOS 上 skip。在更新后的 dev 上复测 358 PASS、2 skip，工作流策略 141 PASS。D3 的 E2E-005 在隔离工具目录完成安装、升级和卸载，结果 PASS。使用本地 simple index 还实测了定时升级入口；从开发机回环地址走 `install.sh` 安装同一 macOS arm64 wheel，安装器校验摘要并写出回执。
+
+匿名检查 `publish_installers.py --check` 退出 1，报告生产 R2 的 `install.sh` 与源码不一致。待安装脚本正式同步后重跑留证。公开 Git 与 PyPI 均未找到 0.5.5.5。本地 Git SSH 能推送开发分支，GitHub API 写权限等待本机登录。#151 已推送更新，仍为 Draft，#217 保留原 WIP。正式候选 SHA、四个 Actions 演练、PyPI 环境审批、五平台公网实装及三方五行摘要均待执行。
