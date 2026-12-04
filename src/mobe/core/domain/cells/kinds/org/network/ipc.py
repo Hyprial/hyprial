@@ -495,6 +495,7 @@ def ipc_org_invites_accept(app: Any, params: JsonObject) -> dict:
 def ipc_org_leave(app: Any, params: JsonObject) -> dict:
     org = _required_string(params.get("org"), "org")
     actors = _org_actors(app)
+    complete = False
     try:
         with actors.use_org(org) as actor:
             result = actor.org_leave(
@@ -502,13 +503,18 @@ def ipc_org_leave(app: Any, params: JsonObject) -> dict:
                 operation_id=params.get('operationId'),
                 device_ids=params.get('deviceIds'),
             )
+            complete = result.get("phase") == "complete"
+            if complete:
+                with actors.retire_after_leave(actor):
+                    return _access_changed(app, "org-leave", result, org=org)
         return _access_changed(app, "org-leave", result, org=org)
     except OrgFsError as error:
         raise _translate(error) from error
     except (InviteError, OrgNetworkError, ValueError) as error:
         raise _translate(error) from error
     finally:
-        actors.prune_if_unowned(org)
+        if not complete:
+            actors.prune_if_unowned(org)
 
 
 def ipc_org_remove(app: Any, params: JsonObject) -> dict:

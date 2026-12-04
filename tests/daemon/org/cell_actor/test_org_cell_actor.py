@@ -21,6 +21,7 @@ from mobe.core.domain.cells.kinds.org.cell_actor import (
     org_cell_actors,
     read_org_roster,
 )
+from mobe.core.domain.cells.kinds.org.cell_actor import registry as actor_registry
 from mobe.core.domain.cells.kinds.org.cell_actor.sync import _normalize_devices
 from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
 from mobe.core.domain.cells.kinds.org.network.ipc import (
@@ -35,11 +36,13 @@ from mobe.core.domain.cells.kinds.org.network.ipc import (
     publish_self_for_app,
 )
 from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
+from mobe.core.domain.cells.kinds.org.network.state import read_left_orgs
 from mobe.core.domain.cells.kinds.org.network.tailnet import TailnetLifecycle
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
 from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.core.domain.cells.kinds.user.device import DeviceRecord, address_path, write_device_record
-from mobe.kernel import DaemonRequestError, atomic_json_write, keyed_cell_id
+from mobe.kernel import ActorCell, AdmissionResult, DaemonRequestError, atomic_json_write, keyed_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import uid_for
 from tests.daemon.org.cell_actor.replica_support import link_replicas
 from tests.support.tailnet_membership import (
@@ -354,6 +357,119 @@ def joined_org(tmp_path: Path):
     finally:
         bob_app.close()
         alice_app.close()
+
+
+@pytest.mark.parametrize("outcome", ["native-tail", "accepted-command", "budget-exhausted"])
+def test_confirmed_leave_waits_for_native_retirement(joined_org, monkeypatch, outcome):
+    inviter, app, org, _ = joined_org
+    queued = outcome != "native-tail"
+    deferred = outcome == "budget-exhausted"
+    registry = org_cell_actors(app)
+    actor = registry.for_org(org)
+    cell = actor._cell
+    host = app._actor_hosts.host_for("org-cell")
+    preview = ipc_org_leave(app, {"org": org, "confirmed": False})
+    params = {"org": org, "confirmed": True, "operationId": preview["operationId"],
+              "deviceIds": list(preview["deviceIds"])}
+    leaving, settle, release_tail, advancing, draining = (Event() for _ in range(5))
+    admitted, executing, release_command = (Event() for _ in range(3))
+    tell = ActorCell.tell
+    drain = ActorCell.drain
+    commits = []
+    notifications = []
+    monkeypatch.setattr(app, "_request_forwarding_reconcile", lambda reason, **fields: notifications.append(reason))
+    if deferred:
+        monkeypatch.setattr(actor, "_stop_timeout_s", 0.15)
+        monkeypatch.setattr(actor_registry, "DEFAULT_STOP_TIMEOUT_S", 0.2)
+        retry_link = ipc_org_invite(inviter, {"org": org, "user": BOB_OWNER})["link"]
+
+    class PausedCompletion(Event):
+        def set(self):
+            commits.append(org)
+            leaving.set()
+            assert settle.wait(4)
+            super().set()
+            assert release_tail.wait(4)
+
+    def later_command():
+        executing.set()
+        assert release_command.wait(4)
+        return "done"
+
+    def observe_tell(target, message):
+        if target is cell and message.fn.__qualname__ == "OrgCellActor.org_leave.<locals>._op":
+            message.done = PausedCompletion()
+        result = tell(target, message)
+        if target is cell and message.fn is later_command:
+            assert result is AdmissionResult.ACCEPTED
+            admitted.set()
+        return result
+
+    def observe_drain(target, timeout):
+        if target is cell:
+            draining.set()
+            advancing.set()
+        return drain(target, timeout)
+
+    monkeypatch.setattr(ActorCell, "tell", observe_tell)
+    monkeypatch.setattr(ActorCell, "drain", observe_drain)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        leave = pool.submit(ipc_org_leave, app, params)
+        leave.add_done_callback(lambda _future: advancing.set())
+        try:
+            assert leaving.wait(3)
+            assert cell.snapshot().in_flight == 1
+            if queued:
+                command = pool.submit(actor._dispatch, later_command)
+                assert admitted.wait(3)
+                assert cell.snapshot().queued == 1
+            settle.set()
+            assert advancing.wait(3)
+            assert draining.is_set()
+            assert notifications == ["org-leave"]
+            assert host.find("org-cell", org).handle == cell.handle
+            other = pool.submit(registry.for_org, "group-other")
+            assert other.result(timeout=2).org == "group-other"
+            if deferred:
+                assert leave.result(timeout=2)["phase"] == "complete"
+                assert org in read_left_orgs(app.mobe_home)
+                assert registry._retirement_worker is not None
+                assert host.find("org-cell", org).handle == cell.handle
+                with pytest.raises(DaemonRequestError) as unavailable:
+                    METHOD_REGISTRY.invoke(app, "org.join", {"link": retry_link})
+                assert (unavailable.value.code, unavailable.value.data) == ("unavailable", None)
+            else:
+                assert not leave.done()
+            release_tail.set()
+            if queued:
+                assert executing.wait(3)
+                assert leave.done() is deferred
+                assert host.find("org-cell", org).handle == cell.handle
+        finally:
+            settle.set()
+            release_tail.set()
+            release_command.set()
+        if queued:
+            assert command.result(timeout=3) == "done"
+        assert leave.result(timeout=3)["phase"] == "complete"
+    assert commits == [org]
+    assert notifications == ["org-leave"]
+    if deferred:
+        with registry._changed:
+            assert registry._changed.wait_for(
+                lambda: registry._retirement_worker is None,
+                timeout=3,
+            )
+    assert org not in registry.snapshots()
+    assert host.find("org-cell", org) is None
+    assert [row["org"] for row in ipc_org_list(app, {})["orgs"]] == []
+    if deferred:
+        replacement = registry.for_org(org)
+        assert replacement._cell.handle != cell.handle
+        with registry.retire_after_leave(actor):
+            pass
+        assert registry.for_org(org) is replacement
+        assert host.find("org-cell", org).handle == replacement._cell.handle
 
 
 @pytest.mark.parametrize("side", ["owner", "replica"])
