@@ -67,6 +67,7 @@ def test_release_builds_five_native_platforms_and_promotes_verified_artifact():
     assert len(rows) == 5
     assert all("@sha256:" in r["image"] for r in rows if r["target"].startswith("linux/"))
     assert jobs["publish"]["concurrency"]["group"] == "mobe-r2-publication"
+    assert jobs["publish"]["concurrency"]["queue"] == "max"
     assert not jobs["publish"]["concurrency"]["cancel-in-progress"]
     steps = jobs["publish"]["steps"]
     download, = (s for s in steps if "actions/download-artifact@" in s.get("uses", ""))

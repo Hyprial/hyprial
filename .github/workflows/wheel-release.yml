@@ -196,6 +196,7 @@ jobs:
       contents: write
     concurrency:
       group: mobe-r2-publication
+      queue: max
       cancel-in-progress: false
     env:
       MOBE_TAILCAT_SOURCE_COMMIT: ${{ inputs.sha }}
