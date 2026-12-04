@@ -317,7 +317,7 @@ def daemon_request_once(
                         try:
                             tty_context.enter_context(client.send_tty(tty_fd))
                         except (ValueError, NotImplementedError, OSError) as error:
-                            raise RequestPortError("INVALID_ARGUMENT", "cannot hand over local terminal") from error
+                            raise RequestPortError(ipc_errors.INVALID_ARGUMENT, "cannot hand over local terminal") from error
                         handoff_phase = "sent"
                     elif phase == "started" and handoff_phase == "sent":
                         client.settimeout(None)
