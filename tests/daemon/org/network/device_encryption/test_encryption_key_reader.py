@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.org.network.device_key as device_key_module
-from mobe.daemon.impl.org.network.device_key import (
+import mobe.core.domain.cells.kinds.org.network.device_key as device_key_module
+from mobe.core.domain.cells.kinds.org.network.device_key import (
     KEY_UNAVAILABLE,
     encryption_key_reader,
     ensure_encryption_key,

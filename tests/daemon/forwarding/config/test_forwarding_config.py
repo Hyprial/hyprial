@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.forwarding_config import ForwardingConfigurationError, daemon_forwarding_environment
-from mobe.daemon.impl.forwarding.membership.settings import private_inbound
-from mobe.daemon.impl.forwarding.slots import slot_pool_size, slot_socket_paths
-from mobe.daemon.impl.network.tailcat import BINARY_ENV
-from mobe.identity.impl.device import DeviceRecord, address_path, device_key_path, write_device_record
-from mobe.shell.impl.cli.commands.common import daemon_start
-from mobe.shell.impl.daemon_wiring import daemon_dependencies, usage_factory
+from mobe.core.app.configuration.impl.forwarding_config import ForwardingConfigurationError, daemon_forwarding_environment
+from mobe.core.edge.services.forwarding.membership.settings import private_inbound
+from mobe.core.edge.services.forwarding.slots import slot_pool_size, slot_socket_paths
+from mobe.core.edge.adapters.transport.network.tailcat import BINARY_ENV
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, address_path, device_key_path, write_device_record
+from mobe.cli.commands.common import daemon_start
+from mobe.core.app.daemon_wiring import daemon_dependencies, usage_factory
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 from tests.support.runtime.environment import isolated_environment
 
@@ -76,7 +76,7 @@ def test_managed_tcp_inbound_is_refused(tmp_path, target):
 
 
 def test_managed_loopback_tcp_inbound_is_accepted_on_windows(tmp_path, monkeypatch):
-    import mobe.daemon.impl.forwarding.policy as policy
+    import mobe.core.edge.services.forwarding.policy as policy
     gate_calls = []
     monkeypatch.setattr(
         policy, 'loopback_inbound_supported', lambda: gate_calls.append(True) or True
@@ -110,7 +110,7 @@ def test_no_forwarding_configuration_keeps_existing_daemon_path(tmp_path):
 
 
 def test_listener_helper_derives_the_managed_target_on_windows(tmp_path, monkeypatch):
-    import mobe.daemon.impl.forwarding.policy as policy
+    import mobe.core.edge.services.forwarding.policy as policy
     from mobe.daemon import managed_inbound_target_from_listener
     gate_calls = []
     monkeypatch.setattr(
@@ -123,7 +123,7 @@ def test_listener_helper_derives_the_managed_target_on_windows(tmp_path, monkeyp
 
 
 def test_listener_helper_refuses_loopback_tcp_off_windows(tmp_path, monkeypatch):
-    import mobe.daemon.impl.forwarding.policy as policy
+    import mobe.core.edge.services.forwarding.policy as policy
     from mobe.daemon import managed_inbound_target_from_listener
     gate_calls = []
     monkeypatch.setattr(
@@ -136,7 +136,7 @@ def test_listener_helper_refuses_loopback_tcp_off_windows(tmp_path, monkeypatch)
 
 
 def test_listener_helper_keeps_unix_targets_platform_neutral(tmp_path, monkeypatch):
-    import mobe.daemon.impl.forwarding.policy as policy
+    import mobe.core.edge.services.forwarding.policy as policy
     from mobe.daemon import managed_inbound_target_from_listener
     directory = tmp_path / 'tailnet'
     directory.mkdir(mode=0o700)
@@ -176,7 +176,7 @@ import mobe.kernel as kernel
 import mobe.kernel.interface as kernel_interface
 import mobe.identity as identity
 import mobe.identity.interface as identity_interface
-assert 'mobe.daemon.impl.forwarding' not in sys.modules
+assert 'mobe.core.edge.services.forwarding' not in sys.modules
 if {missing!r} == 'kernel-budget':
     del kernel.MEMBERSHIP_BUDGETS
     del kernel_interface.MEMBERSHIP_BUDGETS
@@ -186,7 +186,7 @@ else:
     vars(identity_interface).pop('MachineBinding', None)
     vars(identity).pop('MachineBinding', None)
     missing_name = 'MachineBinding'
-from mobe.daemon.impl.forwarding_config import daemon_forwarding_environment
+from mobe.core.app.configuration.impl.forwarding_config import daemon_forwarding_environment
 if {configured!r}:
     try:
         daemon_forwarding_environment(Path(sys.argv[1]), {{'MOBE_FORWARDING_INBOUND_TARGET': 'unix:/not-used.sock'}}, node_id='e2e')
@@ -196,7 +196,7 @@ if {configured!r}:
         raise AssertionError('configured forwarding hid its missing policy dependency')
 else:
     assert daemon_forwarding_environment(Path(sys.argv[1]), {{}}, node_id='e2e') == {{}}
-    assert 'mobe.daemon.impl.forwarding' not in sys.modules
+    assert 'mobe.core.edge.services.forwarding' not in sys.modules
 '''
     child = subprocess.run(
         [sys.executable, '-c', script, str(tmp_path / 'home')], env=environment,
@@ -266,7 +266,7 @@ def _direct(tmp_path, monkeypatch, inputs):
         monkeypatch.delenv(name, raising=False)
     for name, value in inputs.items():
         monkeypatch.setenv(name, value)
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
     return DaemonApplication.from_environment(state_dir=tmp_path / 'state',
         socket_path=tmp_path / 'state/daemon.sock', usage_factory=usage_factory, **daemon_dependencies())
 
@@ -282,7 +282,7 @@ def test_direct_daemon_resolves_operator_inputs(tmp_path, monkeypatch):
 
 
 def test_supervisor_receives_resolved_environment(tmp_path, monkeypatch):
-    import mobe.daemon.impl.application.netendpoints.forwarding as module
+    import mobe.core.app.application.netendpoints.forwarding as module
     seen = []
     class Supervisor:
         def __init__(self, environ, **kwargs):

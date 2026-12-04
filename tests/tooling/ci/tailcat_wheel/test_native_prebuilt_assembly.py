@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.shell.impl.packaging import native_engine
-from mobe.shell.impl.packaging.tailcat_wheel import platform_tag
+from mobe.cli.packaging import native_engine
+from mobe.cli.packaging.tailcat_wheel import platform_tag
 from scripts.ci import assemble_native_prebuilt as assembly
 
 REPO = Path(__file__).resolve().parents[4]

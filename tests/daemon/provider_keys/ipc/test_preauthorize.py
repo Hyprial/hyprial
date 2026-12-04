@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import api
-from mobe.daemon.impl.provider_keys.ipc import preauthorize
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.adapters.provider.provider_key_management import api
+from mobe.core.edge.adapters.provider.provider_key_management.ipc import preauthorize
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 from .conftest import KEY_ID, SECRET
@@ -74,7 +74,7 @@ def test_interactive_session_peer_is_refused(app, service, method, monkeypatch):
 
 def test_interactive_peer_detection_uses_the_real_router_check(app, service):
     """A registered interactive session whose pid and birth identity match the peer is refused."""
-    from mobe.daemon.impl.mcp.channel import ownership
+    from mobe.core.edge.api.mcp.channel import ownership
 
     identity = ownership._read_process_identity(os.getpid())
     if identity is None:

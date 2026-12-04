@@ -30,15 +30,15 @@ from mobe.kernel import DAEMON_LAUNCH_ID_ENV, ipc_errors
 # Import the startup-failure dependency before replacing subprocess.Popen.
 # The MCP SDK evaluates Popen[bytes] annotations during its first import;
 # collecting unrelated MCP tests must not be required for this module to run.
-from mobe.daemon.impl.mcp import channel as mcp_channel
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.common.daemon_start as _cli_owner_2
-import mobe.shell.impl.cli.commands.common.support as _cli_owner_1
+from mobe.core.edge.api.mcp import channel as mcp_channel
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.daemon_start as _cli_owner_2
+import mobe.cli.commands.common.support as _cli_owner_1
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 @pytest.fixture(autouse=True)
@@ -50,7 +50,7 @@ def _stub_supervisor(monkeypatch: Any) -> None:
     that care about the supervisor override this fixture explicitly.
     """
 
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     monkeypatch.setattr(
         service_module,
@@ -116,7 +116,7 @@ def _isolate(monkeypatch: Any, tmp_path: Path) -> None:
 
 
 def test_removed_onboarding_group_does_not_initialize(monkeypatch: Any) -> None:
-    from mobe.shell.impl.cli.commands.init import init as init_module
+    from mobe.cli.commands.init import init as init_module
 
     def unexpected_init() -> None:
         raise AssertionError("a removed onboarding path must not run the parent initialization")
@@ -143,7 +143,7 @@ def test_init_installs_the_supervisor_service_by_default(
     # then stays down until a human starts it.  Autostart is therefore the
     # default; ``--no-service`` is the exception, for hosts where a supervisor
     # is someone else's job (containers, CI).
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     _isolate(monkeypatch, tmp_path)
     monkeypatch.setattr(
@@ -180,7 +180,7 @@ def test_init_survives_a_supervisor_it_cannot_install(
 ) -> None:
     # The daemon is already serving by the time init reaches the supervisor, so
     # an uninstallable service is a reported condition, not an init failure.
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     _isolate(monkeypatch, tmp_path)
     monkeypatch.setattr(
@@ -732,7 +732,7 @@ def test_init_returns_before_restore_completes(
     import shutil
     import tempfile
 
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     # AF_UNIX paths are length-limited and pytest's tmp_path exceeds the
     # limit on this host, so the state root lives under /tmp.
@@ -827,8 +827,8 @@ def test_init_latency_independent_of_fleet_size(
     import shutil
     import tempfile
 
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
     fleet = 32
     root = Path(tempfile.mkdtemp(prefix="mobe-init-fleet-", dir=mobe_test_tmp_root()))

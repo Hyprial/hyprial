@@ -17,20 +17,20 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
-from mobe.daemon.impl.forwarding import slots
-from mobe.daemon.impl.org.network import ipc
-from mobe.daemon.impl.org.network.directory import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.messaging.orgfs_bridge import TailnetDeviceOwners
+from mobe.core.edge.services.forwarding import slots
+from mobe.core.domain.cells.kinds.org.network import ipc
+from mobe.core.domain.cells.kinds.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
 )
-from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.identity import DeviceRecord, read_device_record, write_device_record
 from mobe.kernel import DaemonRequestError
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 from tests.support.tailnet_daemon import bind_runtime
 

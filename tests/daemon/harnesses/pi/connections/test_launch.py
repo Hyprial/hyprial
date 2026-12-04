@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.harnesses.pi.bindings.launch import bind_launch, PiModelBindingError, start_failure
+from mobe.core.edge.adapters.harness.pi.bindings.launch import bind_launch, PiModelBindingError, start_failure
 from .test_binding import binding
 
 

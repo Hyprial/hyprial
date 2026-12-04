@@ -20,16 +20,16 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application.actors.cell_admin import (
+from mobe.core.app.application.actors.cell_admin import (
     get_agent_cell,
     update_agent_cell,
 )
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellScope, thaw_json
-from mobe.daemon.impl.request_catalog.agent.cell import (
+from mobe.core.domain.cells.model import Cell, CellBinding, CellScope, thaw_json
+from mobe.core.edge.api.request_catalog.agent.cell import (
     AGENT_CELL_GET_SPEC,
     AGENT_CELL_UPDATE_SPEC,
 )
-from mobe.daemon.impl.user_agent import admin
+from mobe.core.domain.cells.user_agent import admin
 from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.application.cell_admin.test_service import (
     OWNER,
@@ -112,7 +112,7 @@ def test_apply_on_the_user_agent_returns_without_waiting_and_states_what_it_show
 
 
 def test_show_round_trips_through_apply_unchanged() -> None:
-    from mobe.daemon.impl.cells.model import CellMember
+    from mobe.core.domain.cells.model import CellMember
 
     app = _user_app(members=(CellMember("im", "adapter"),), params=BOUND_PARAMS)
     shown = get_agent_cell(app, {"name": "mobe-user"})["cell"]

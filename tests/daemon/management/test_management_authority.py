@@ -9,10 +9,10 @@ import time
 from pathlib import Path
 
 import pytest
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
-from mobe.daemon.impl.configuration.ownership import DaemonOwnershipBusy, DaemonStateOwnershipFence
-from mobe.daemon.impl.operations.management import OfflineManagementLease
+from mobe.core.app.configuration.ownership import DaemonOwnershipBusy, DaemonStateOwnershipFence
+from mobe.core.app.operations.management import OfflineManagementLease
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -54,7 +54,7 @@ def test_cli_setup_and_adapter_remove_have_no_raw_registry_constructors() -> Non
 
     forbidden = {"AgentRegistry", "DesiredStateStore", "AgentSessionDomains"}
     for relative in (
-        "src/mobe/daemon/impl/bootstrap/adapter_registration.py",
+        "src/mobe/core/app/bootstrap/adapter_registration.py",
     ):
         path = ROOT / relative
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -67,7 +67,7 @@ def test_cli_setup_and_adapter_remove_have_no_raw_registry_constructors() -> Non
 
 
 def test_identity_free_sqlite_pin_mutation_bypass_is_retired() -> None:
-    registry_sources = sorted((ROOT / "src/mobe/identity/impl/agents/registry").glob("*.py"))
+    registry_sources = sorted((ROOT / "src/mobe/core/domain/cells/kinds/agent/registry").glob("*.py"))
     if not registry_sources:
         raise RuntimeError("No native AgentRegistry implementation sources")
     registry = ast.parse("\n".join(path.read_text(encoding="utf-8") for path in registry_sources))
@@ -84,7 +84,7 @@ def test_identity_free_sqlite_pin_mutation_bypass_is_retired() -> None:
 def test_concurrent_first_ipc_constructs_one_management_handler(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import mobe.daemon.impl.application as application_module
+    import mobe.core.app.application as application_module
 
     app = application_module.DaemonApplication(
         state_dir=tmp_path / "state",

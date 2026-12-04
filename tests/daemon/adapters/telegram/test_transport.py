@@ -5,13 +5,13 @@ import asyncio
 import httpx
 import pytest
 
-from mobe.daemon.impl.adapters.common.transport import HttpEffectState
-from mobe.daemon.impl.adapters.telegram import TelegramCredentials
-from mobe.daemon.impl.adapters.telegram.errors import (
+from mobe.core.edge.adapters.platform.common.transport import HttpEffectState
+from mobe.core.edge.adapters.platform.telegram import TelegramCredentials
+from mobe.core.edge.adapters.platform.telegram.errors import (
     TelegramPollRetry,
     TelegramProtocolError,
 )
-from mobe.daemon.impl.adapters.telegram.transport import (
+from mobe.core.edge.adapters.platform.telegram.transport import (
     HttpxTelegramTransport,
 )
 

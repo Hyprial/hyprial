@@ -5,9 +5,9 @@ import threading
 from dataclasses import replace
 from pathlib import Path
 import pytest
-import mobe.daemon.impl.application as daemon_application
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.operations.session_ports import (
+import mobe.core.app.application as daemon_application
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.app.operations.session_ports import (
     RegisterSessionCommand,
     UnregisterSessionCommand,
 )

@@ -9,14 +9,14 @@ from typer.testing import CliRunner
 from mobe.daemon import DaemonApplication
 import mobe.identity as identity
 from mobe.kernel import DaemonRequestError
-from mobe.shell.impl.cli.commands.common.root import app as cli
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.cli.commands.common.root import app as cli
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 def policy():
     core = getattr(identity, "UserKey", None)
     assert core is not None, "user-key core required"
-    from mobe.daemon.impl.user_key.policy import Caller, RateLimiter, authorize
+    from mobe.core.app.user_key.policy import Caller, RateLimiter, authorize
     return core, Caller, RateLimiter, authorize
 
 
@@ -55,7 +55,7 @@ def test_internal_derived_and_ledger_rate():
 
 @pytest.mark.parametrize("command", [["status"], ["rotate"], ["renew"], ["revoke", "--device", "test-device"]])
 def test_worker_cli_refuses_without_request(command, monkeypatch):
-    from mobe.shell.impl.cli.commands.common.services import get_services
+    from mobe.cli.commands.common.services import get_services
     monkeypatch.setenv("MOBE_WORKER_ACTOR", "synthetic-worker")
     def no_request(*args, **kwargs):
         pytest.fail("worker command must not contact daemon")
@@ -101,7 +101,7 @@ def _app(tmp_path):
 ])
 @pytest.mark.parametrize("origin", ["worker", "ipc"])
 def test_registry_preauthorizes_before_schema_validation(tmp_path, method, origin):
-    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
     # Direct registry invocation cannot rely on a legacy router prefix guard.
     # Claimed actor identity is not operator authorization, even with ipc origin.
@@ -114,8 +114,8 @@ def test_registry_preauthorizes_before_schema_validation(tmp_path, method, origi
 
 
 def test_renew_is_registry_only_and_fails_closed_when_unbound(tmp_path, monkeypatch):
-    from mobe.daemon.impl.ipc import router
-    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY, MethodRegistry
+    from mobe.core.edge.api.ipc import router
+    from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY, MethodRegistry
 
     app = _app(tmp_path)
     with pytest.raises(DaemonRequestError) as caught:
@@ -128,7 +128,7 @@ def test_renew_is_registry_only_and_fails_closed_when_unbound(tmp_path, monkeypa
     monkeypatch.setattr(router, "METHOD_REGISTRY", registry)
     def no_signer(*args, **kwargs):
         pytest.fail("unbound method must not reach user-key service through legacy routing")
-    monkeypatch.setattr("mobe.daemon.impl.user_key.ipc.signer_for", no_signer)
+    monkeypatch.setattr("mobe.core.app.user_key.ipc.signer_for", no_signer)
     for origin in ("ipc", "worker"):
         with pytest.raises(DaemonRequestError) as missing:
             app.handle("userKey.renew", {}, _trusted_message_origin=origin)

@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 @pytest.fixture(autouse=True)

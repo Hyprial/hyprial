@@ -23,8 +23,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.shell.impl.packaging import native_engine
-from mobe.shell.impl.packaging.tailcat_wheel import TARGET_ENV, host_target
+from mobe.cli.packaging import native_engine
+from mobe.cli.packaging.tailcat_wheel import TARGET_ENV, host_target
 
 from .test_stage import (
     REPO,
@@ -308,10 +308,10 @@ _SDIST_TREE = (
     "VERSION",
     ".gitignore",
     "src/mobe/gui_build_hook.py",
-    "src/mobe/shell/impl/packaging/tailcat_wheel.py",
-    "src/mobe/shell/impl/packaging/native_engine.py",
-    "src/mobe/shell/impl/packaging/native_editable.py",
-    "src/mobe/shell/impl/gui/install/resources.py",
+    "src/mobe/cli/packaging/tailcat_wheel.py",
+    "src/mobe/cli/packaging/native_engine.py",
+    "src/mobe/cli/packaging/native_editable.py",
+    "src/mobe/gui/install/resources.py",
     "crates/Cargo.toml",
     "crates/Cargo.lock",
     "crates/mobe-py/Cargo.toml",

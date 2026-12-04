@@ -21,10 +21,10 @@ from typer.testing import CliRunner
 
 from mobe.daemon import BootstrapWireHost
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.daemon.commands as _daemon_commands
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.daemon.commands as _daemon_commands
+import mobe.cli.runtime.entry  # noqa: F401
 from tests.support.runtime._tmp import mobe_test_tmp_root
 
 PROBE = {
@@ -145,7 +145,7 @@ def test_status_against_a_real_bootstrap_socket_reports_the_phase(served) -> Non
 
 
 def test_name_collision_check_is_not_evaluable_against_a_real_bootstrap_socket(served) -> None:
-    from mobe.shell.impl.cli.commands.doctor.checks.names import name_collision_check
+    from mobe.cli.commands.doctor.checks.names import name_collision_check
 
     check = name_collision_check()
 
@@ -156,7 +156,7 @@ def test_name_collision_check_is_not_evaluable_against_a_real_bootstrap_socket(s
 
 
 def test_doctor_reports_a_bootstrap_daemon_as_one_json_object(served) -> None:
-    from mobe.shell.impl.cli.commands.doctor import commands as doctor_commands
+    from mobe.cli.commands.doctor import commands as doctor_commands
 
     report = doctor_commands._doctor_result()
 
@@ -171,7 +171,7 @@ def test_doctor_reports_a_bootstrap_daemon_as_one_json_object(served) -> None:
 def test_doctor_still_fails_for_a_refusal_that_is_not_bootstrap(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from mobe.shell.impl.cli.commands.doctor import commands as doctor_commands
+    from mobe.cli.commands.doctor import commands as doctor_commands
 
     monkeypatch.delenv("MOBE_OWNER", raising=False)
     services = _cli_get_services()

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.probe import (
+from mobe.core.runtime.harness.probe import (
     ProbeRun,
     RuntimeProber,
     _subprocess_runner,

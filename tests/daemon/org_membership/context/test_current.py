@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.org.network.state import add_left_org
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.kinds.org.network.state import add_left_org
 from mobe.kernel import DaemonRequestError
 from tests.daemon.org_membership.context.support import org_daemon as _org_daemon  # noqa: F401
 
@@ -55,8 +55,8 @@ def test_documents_on_space_outside_active_orgs_remain_readable(org_daemon):
 
 
 def test_org_list_does_not_repair_stale_selection(tmp_path):
-    from mobe.daemon.impl.org.membership.context.resolver import OrgContext
-    from mobe.daemon.impl.org.membership.context.settings import write_current
+    from mobe.core.domain.cells.kinds.org.membership.context.resolver import OrgContext
+    from mobe.core.domain.cells.kinds.org.membership.context.settings import write_current
 
     write_current(tmp_path, "group-stale")
     path = tmp_path / "state/org/current.json"

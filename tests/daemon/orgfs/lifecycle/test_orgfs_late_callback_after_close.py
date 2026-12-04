@@ -22,8 +22,8 @@ from collections.abc import Iterator
 
 import pytest
 
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.membership.contract import Accepted
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.membership.contract import Accepted
 from tests.daemon.orgfs.mesh.replication.state_support import (
     StatePeers,
     open_state_peers,

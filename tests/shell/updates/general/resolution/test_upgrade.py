@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-import mobe.daemon.impl.updates as updates
+import mobe.core.app.updates as updates
 
 from .support import (
     RemoteFixture,
@@ -21,9 +21,9 @@ from .support import (
     _record_restart_decision,
     remote as remote,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.root import app as _cli_root_app
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_upgrade_explicit_tag_overrides_latest(

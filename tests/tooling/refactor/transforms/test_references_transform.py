@@ -34,26 +34,26 @@ class ReferenceTests(RepoFixture):
 
     def test_python_module_string_rewrite(self):
         self.write(
-            "src/mobe/cli.py",
-            "import importlib\n\n\ndef warm():\n    return importlib.import_module('mobe.daemon.impl.desired_state')\n",
+            "src/mobe/cli/__main__.py",
+            "import importlib\n\n\ndef warm():\n    return importlib.import_module('mobe.core.runtime.agent.desired_state')\n",
         )
         outcome, _, _ = self.outcome(
-            source_path="src/mobe/cli.py",
+            source_path="src/mobe/cli/__main__.py",
             format="python",
-            operations=[{"op": "module_string", "old": "mobe.daemon.impl.desired_state", "new": "mobe.kernel.contracts", "count": 1}],
+            operations=[{"op": "module_string", "old": "mobe.core.runtime.agent.desired_state", "new": "mobe.kernel.contracts", "count": 1}],
         )
         self.assertEqual(outcome.status, "applied", outcome.diagnostics)
         self.assertIn(
             "importlib.import_module('mobe.kernel.contracts')",
-            self.assertRead("src/mobe/cli.py"),
+            self.assertRead("src/mobe/cli/__main__.py"),
         )
 
     def test_python_module_string_count_mismatch_refused(self):
-        self.write("src/mobe/cli.py", "A = 'mobe.daemon.impl.x'\nB = 'mobe.daemon.impl.x'\n")
+        self.write("src/mobe/cli/__main__.py", "A = 'mobe.core.app.x'\nB = 'mobe.core.app.x'\n")
         outcome, _, _ = self.outcome(
-            source_path="src/mobe/cli.py",
+            source_path="src/mobe/cli/__main__.py",
             format="python",
-            operations=[{"op": "module_string", "old": "mobe.daemon.impl.x", "new": "mobe.kernel.y", "count": 1}],
+            operations=[{"op": "module_string", "old": "mobe.core.app.x", "new": "mobe.kernel.y", "count": 1}],
         )
         self.assertRefused(outcome, "MATCH-COUNT")
 
@@ -76,12 +76,12 @@ class ReferenceTests(RepoFixture):
     def test_json_field_rewrite(self):
         self.write(
             "scripts/config.json",
-            json.dumps({"scripts": {"mobe": "src/mobe/cli.py"}, "keep": 1}, indent=2) + "\n",
+            json.dumps({"scripts": {"mobe": "src/mobe/cli/__main__.py"}, "keep": 1}, indent=2) + "\n",
         )
         outcome, _, _ = self.outcome(
             source_path="scripts/config.json",
             format="json",
-            operations=[{"op": "json_field", "field": ["scripts", "mobe"], "old": "src/mobe/cli.py", "new": "src/mobe/shell/cli_main.py", "count": 1}],
+            operations=[{"op": "json_field", "field": ["scripts", "mobe"], "old": "src/mobe/cli/__main__.py", "new": "src/mobe/shell/cli_main.py", "count": 1}],
         )
         self.assertEqual(outcome.status, "applied", outcome.diagnostics)
         data = json.loads(self.assertRead("scripts/config.json"))

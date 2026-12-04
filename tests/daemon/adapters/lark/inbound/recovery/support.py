@@ -26,7 +26,7 @@ from pathlib import Path
 import pytest
 from lark_oapi import EventDispatcherHandler
 
-from mobe.daemon.impl.adapters.lark import (
+from mobe.core.edge.adapters.platform.lark import (
     ActorTarget,
     HarnessReceipt,
     LarkAdapter,

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from mobe.identity import AgentRegistry, SecretResolver, SecretSource
 
-from mobe.daemon.impl.application.onboarding.first_run.selection import (
+from mobe.core.app.application.onboarding.first_run.selection import (
     agent_selection_reader,
     current_attempt_reader,
     reply_reader,

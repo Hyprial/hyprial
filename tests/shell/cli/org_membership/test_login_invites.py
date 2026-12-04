@@ -29,9 +29,9 @@ from mobe.identity import (
     select_invites,
     write_device_record,
 )
-from mobe.shell.impl.cli.commands.login import aftercare as login_aftercare
-from mobe.shell.impl.cli.commands.login.invites import prompts as prompts_module
-from mobe.shell.impl.invites import pending as pending_module
+from mobe.cli.commands.login import aftercare as login_aftercare
+from mobe.cli.commands.login.invites import prompts as prompts_module
+from mobe.core.app.invites import pending as pending_module
 
 _DEVICE_ID = "node-a"
 _REFRESH_TOKEN = "refresh-token-secret"
@@ -39,7 +39,7 @@ _REFRESH_TOKEN = "refresh-token-secret"
 
 @pytest.mark.parametrize("field", ["pending", "failed"])
 def test_partial_invite_human_output_names_missing_step(field):
-    from mobe.shell.impl.cli.commands.org.member.render import render_pending
+    from mobe.cli.commands.org.member.render import render_pending
 
     text = render_pending({field: [{"org": "group-acme", "inviter": "bob",
         "code": "no-holder-online", "status": "partial", "missingStep": "acl-applied"}]})

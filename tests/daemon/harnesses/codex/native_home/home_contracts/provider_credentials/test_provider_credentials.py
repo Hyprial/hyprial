@@ -3,8 +3,8 @@ from __future__ import annotations
 import stat
 from pathlib import Path
 
-from mobe.daemon.impl.harnesses.codex import prepare_codex_runtime_context
-from mobe.identity.impl.agents import (
+from mobe.core.edge.adapters.harness.codex import prepare_codex_runtime_context
+from mobe.core.domain.cells.kinds.agent import (
     AgentRegistry,
     resolve_agent_runtime_context,
 )

@@ -17,14 +17,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 DELIVERY = ROOT / "src" / "mobe" / "daemon" / "impl" / "delivery"
 FORBIDDEN = (
-    "mobe.daemon.impl.orgfs",
-    "mobe.daemon.impl.cells",
-    "mobe.daemon.impl.conversations",
-    "mobe.daemon.impl.threads",
-    "mobe.daemon.impl.composition",
+    "mobe.core.edge.adapters.storage.replicated_spaces",
+    "mobe.core.domain.cells",
+    "mobe.core.domain.messaging.conversations",
+    "mobe.core.app.threads",
+    "mobe.core.app.composition",
 )
-RUNTIME_FORBIDDEN = (*FORBIDDEN, "mobe.daemon.impl.inbox")
-ALLOWED_MOBE = ("mobe.kernel", "mobe.daemon.impl.delivery")
+RUNTIME_FORBIDDEN = (*FORBIDDEN, "mobe.core.domain.messaging.inbox")
+ALLOWED_MOBE = ("mobe.kernel", "mobe.core.domain.messaging.delivery")
 
 
 def _imports(source: str) -> set[str]:
@@ -69,7 +69,7 @@ def test_every_delivery_module_imports_only_stdlib_kernel_and_itself() -> None:
 
 
 def test_the_seam_scan_rejects_each_forbidden_import() -> None:
-    for module in (*FORBIDDEN, "mobe.daemon.impl.inbox.envelope"):
+    for module in (*FORBIDDEN, "mobe.core.domain.messaging.inbox.envelope"):
         assert _violations(f"from {module} import x\n") == {module}
         assert _violations(f"import {module}.y\n") == {f"{module}.y"}
     assert _violations("import json\nfrom mobe.kernel import MessageClass\n") == set()
@@ -78,8 +78,8 @@ def test_the_seam_scan_rejects_each_forbidden_import() -> None:
 def test_importing_delivery_loads_no_orgfs_cells_conversations_or_inbox() -> None:
     probe = (
         "import sys\n"
-        "import mobe.daemon.impl.delivery\n"
-        "import mobe.daemon.impl.delivery.ports\n"
+        "import mobe.core.domain.messaging.delivery\n"
+        "import mobe.core.domain.messaging.delivery.ports\n"
         f"bad = [m for m in sys.modules if m.startswith({RUNTIME_FORBIDDEN!r})]\n"
         "print(','.join(sorted(bad)))\n"
     )

@@ -5,8 +5,8 @@ from types import SimpleNamespace
 import pytest
 
 from mobe.daemon import DaemonStateOwnershipFence
-from mobe.daemon.impl.forwarding.membership.maintenance import TailnetMaintenance
-from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
+from mobe.core.edge.services.forwarding.membership.maintenance import TailnetMaintenance
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
 from tests.support.tailnet_membership import FakeMembershipSidecar, member
 
 
@@ -130,7 +130,7 @@ def test_revision_conflict_requires_new_preview_and_confirmation(maintenance):
 
 def test_maintenance_launch_has_no_backend_slots_or_public_inbound(tmp_path, monkeypatch):
     from pathlib import Path
-    from mobe.daemon.impl.forwarding.membership import maintenance as module
+    from mobe.core.edge.services.forwarding.membership import maintenance as module
     from mobe.kernel import FORWARDING_UP_ENV
     observed = {}
     monkeypatch.setattr(module, 'read_device_record', lambda _home: SimpleNamespace(device_id='local'))
@@ -157,7 +157,7 @@ def test_maintenance_launch_has_no_backend_slots_or_public_inbound(tmp_path, mon
 
 
 def test_windows_maintenance_launch_reserves_nonzero_loopback_port(tmp_path, monkeypatch):
-    from mobe.daemon.impl.forwarding.membership import maintenance as module
+    from mobe.core.edge.services.forwarding.membership import maintenance as module
     from mobe.kernel import FORWARDING_UP_ENV
 
     observed = {}

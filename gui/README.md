@@ -138,7 +138,7 @@ selection. Only loopback hosts are accepted. It serves no data: it refuses a
 exists.
 
 The ordinary source host is the Python session host
-(`src/mobe/shell/impl/gui/host`), started by `mobe gui` (it serves
+(`src/mobe/gui/host`), started by `mobe gui` (it serves
 `gui/dist` after `npm run build`) or by `mobe gui dev` (it relays to this
 Vite dev server). It reads `MOBE_GUI_BACKEND_DRIVER` (`daemon` or
 `contract-mock`), `MOBE_BACKEND_ENDPOINT`, `MOBE_GUI_PRINCIPAL`,

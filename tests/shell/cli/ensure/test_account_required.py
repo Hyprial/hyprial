@@ -12,7 +12,7 @@ import pytest
 import typer
 
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.common import support
+from mobe.cli.commands.common import support
 
 from .conftest import refusal
 
@@ -55,7 +55,7 @@ def test_ensure_daemon_false_sees_the_original_answer(ensure_env, capsys):
 
 
 def test_the_shell_spelling_is_the_daemons_constant():
-    from mobe.daemon.impl.application.onboarding.bootstrap.dispatcher import ACCOUNT_REQUIRED
-    from mobe.shell.impl.cli.commands.common.ensure.scope import ACCOUNT_REQUIRED as SHELL_SPELLING
+    from mobe.core.app.application.onboarding.bootstrap.dispatcher import ACCOUNT_REQUIRED
+    from mobe.cli.commands.common.ensure.scope import ACCOUNT_REQUIRED as SHELL_SPELLING
 
     assert SHELL_SPELLING == ACCOUNT_REQUIRED

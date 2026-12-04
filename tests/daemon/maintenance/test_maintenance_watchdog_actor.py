@@ -20,7 +20,7 @@ import pytest
 @pytest.fixture
 def watchdog_module() -> ModuleType:
     path = (
-        Path(__file__).resolve().parents[3] / 'src/mobe/daemon/impl/lifecycle/maintenance_watchdog.py'
+        Path(__file__).resolve().parents[3] / 'src/mobe/core/app/lifecycle/maintenance_watchdog.py'
     )
     spec = importlib.util.spec_from_file_location("watchdog_actor_under_test", path)
     assert spec is not None and spec.loader is not None

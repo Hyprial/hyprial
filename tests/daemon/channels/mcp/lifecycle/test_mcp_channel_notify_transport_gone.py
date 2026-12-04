@@ -25,8 +25,8 @@ from __future__ import annotations
 import anyio
 import pytest
 
-from mobe.daemon.impl.mcp.channel.notifier import ClaudeChannelDriver, StdioChannelNotifier
-from mobe.daemon.impl.mcp.wake import WakeCommand, WakeStatus
+from mobe.core.edge.api.mcp.channel.notifier import ClaudeChannelDriver, StdioChannelNotifier
+from mobe.core.edge.api.mcp.wake import WakeCommand, WakeStatus
 
 
 def _command() -> WakeCommand:

@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents.actor._home_calls import (
+from mobe.core.domain.cells.kinds.agent.actor._home_calls import (
     HomeCallRegistry, HomeOperationConflict, HomeOperationUnknown,
 )
-from mobe.identity.impl.agents.home.provisioner import snapshot_home_payload
+from mobe.core.runtime.agent.home.provisioner import snapshot_home_payload
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 
@@ -103,7 +103,7 @@ def test_unknown_after_eviction_is_not_absent_but_explicit_submission_is_new(hom
 
 
 def test_submission_detaches_payload_sequence_before_mailbox(home_owner, monkeypatch):
-    from mobe.identity.impl.agents.home.provisioner import HomePayloadFile
+    from mobe.core.runtime.agent.home.provisioner import HomePayloadFile
 
     _registry, actor, agent = home_owner(configured=False)
     item = HomePayloadFile("state/item", 1, "a" * 64, 0o600)

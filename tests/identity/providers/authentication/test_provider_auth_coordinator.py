@@ -18,13 +18,13 @@ from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 
-from mobe.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     AgentConfig,
     AgentRegistry,
     resolve_agent_runtime_context,
 )
-from mobe.daemon.impl.dispatch import matrix
-from mobe.identity.impl.provider_auth import (
+from mobe.core.domain.messaging.dispatch import matrix
+from mobe.core.edge.adapters.provider.provider_auth import (
     MAX_ROUNDS,
     REASON_PROVIDER_AUTH_ACCOUNT,
     REASON_PROVIDER_AUTH_INVALID,

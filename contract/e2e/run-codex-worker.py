@@ -51,7 +51,7 @@ from _deepseek import (
     deepseek_environment,
     selection_args,
 )
-from mobe.daemon.impl.harnesses.capabilities import support
+from mobe.core.runtime.harness.capabilities import support
 from mobe.kernel import SupportLevel
 from mobe.kernel import Capability
 

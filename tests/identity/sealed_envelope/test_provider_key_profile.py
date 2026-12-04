@@ -60,7 +60,7 @@ def test_reseal_reproduces_baseline_bytes(provider, vector, baseline, materials,
 
 
 def test_provider_key_binding_runs_on_the_primitive(sealed):
-    from mobe.identity.impl.provider_keys import envelope
+    from mobe.core.edge.adapters.provider.provider_keys import envelope
 
     profile = envelope.PROFILE
     assert isinstance(profile, sealed.Profile)
@@ -82,7 +82,7 @@ def test_profile_rejects_weak_recipients_by_default(sealed):
 
 
 def test_unwrap_row_helper_is_removed(sealed, sealed_core):
-    from mobe.identity.impl.provider_keys import envelope
+    from mobe.core.edge.adapters.provider.provider_keys import envelope
 
     assert not hasattr(sealed, "unwrap_row")
     assert not hasattr(sealed_core, "unwrap_row")
@@ -90,7 +90,7 @@ def test_unwrap_row_helper_is_removed(sealed, sealed_core):
 
 
 def test_primitive_with_provider_profile_reproduces_contract_vector(sealed_core, vector, materials, entropy):
-    from mobe.identity.impl.provider_keys import envelope
+    from mobe.core.edge.adapters.provider.provider_keys import envelope
 
     signer, owner, recipients = materials
     entropy(vector["randomValues"])
@@ -103,7 +103,7 @@ def test_primitive_with_provider_profile_reproduces_contract_vector(sealed_core,
 
 
 def test_signed_profile_refuses_a_missing_signer(sealed_core, vector, materials):
-    from mobe.identity.impl.provider_keys import envelope
+    from mobe.core.edge.adapters.provider.provider_keys import envelope
 
     _, _, recipients = materials
     with pytest.raises(envelope.Error) as caught:
@@ -122,7 +122,7 @@ def test_signed_profile_refuses_an_unsigned_envelope(provider, vector, materials
 
 @pytest.mark.parametrize("public", [bytes(32), bytes([1]) + bytes(31)], ids=["zero", "one"])
 def test_provider_profile_keeps_its_weak_recipient_code(provider, vector, materials, public):
-    from mobe.identity.impl.user_key.encryption.crypto import key_id
+    from mobe.core.domain.cells.kinds.user.user_key.encryption.crypto import key_id
 
     signer, _, _ = materials
     weak = provider.Recipient(key_id(public), public)

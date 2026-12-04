@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.application import _HarnessActorRegistration
+from mobe.core.app.application import _HarnessActorRegistration
 from mobe.kernel.impl.log import Logger
 
 

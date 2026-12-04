@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
@@ -45,8 +45,8 @@ def _request(message_id: str, recipient: str) -> InboxMessage:
 def worker(tmp_path: Path, request, *, actor_host):
     """A real inbox and runtime for the id-minted headless ``worker``."""
 
-    from mobe.daemon.impl import DaemonEventBridge
-    from mobe.daemon.impl.desired_state import DesiredStateStore
+    from mobe.core.app import DaemonEventBridge
+    from mobe.core.runtime.agent.desired_state import DesiredStateStore
     from mobe.kernel import HarnessLaunchSpec
     from tests.identity.providers.lifecycle.availability.support import (
         FakeHarnessFarm,
@@ -97,7 +97,7 @@ def test_python_worker_kind_is_read_through_the_official_address(
 def test_python_worker_result_at_the_id_uri_is_answered_by_the_mechanism(
     worker, monkeypatch
 ) -> None:
-    from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
+    from mobe.core.app.api import HarnessResult, HarnessResultStatus
 
     harness, inbox, runtime = worker
     if harness == "pi":

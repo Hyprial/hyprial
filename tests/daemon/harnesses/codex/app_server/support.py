@@ -16,17 +16,17 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.api import (
+from mobe.core.app.api import (
     HarnessDelivery,
 )
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.codex import (
+from mobe.core.edge.adapters.harness.codex import (
     CodexAppServerClient,
     CodexAppServerProcess,
     _OwnedProcessGroup,
     _parse_linux_process_stat,
 )
-from mobe.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
+from mobe.core.runtime.harness.worker_channel import WorkerChannel, build_worker_channel
 from mobe.kernel.impl.log import Logger
 from tests.support.windows_suite.host import pid_alive
 
@@ -56,7 +56,7 @@ def _fake_windows_process_group(monkeypatch: pytest.MonkeyPatch) -> None:
     module = types.ModuleType("mobe.kernel.impl.manysys.process.windows_owned_process")
     module.WindowsOwnedProcessGroup = _FakeWindowsProcessGroup
     monkeypatch.setitem(sys.modules, module.__name__, module)
-    process_module = importlib.import_module("mobe.daemon.impl.harnesses.codex.process")
+    process_module = importlib.import_module("mobe.core.edge.adapters.harness.codex.process")
     class _WindowsOs:
         name = "nt"
         def __getattr__(self, name: str):

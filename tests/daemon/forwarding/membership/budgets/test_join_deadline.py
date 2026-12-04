@@ -4,11 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
 
 
 def test_two_orgfs_joins_share_remaining_budget(monkeypatch):
-    from mobe.daemon.impl.org.network.tailnet.budget import JoinBudget
+    from mobe.core.domain.cells.kinds.org.network.tailnet.budget import JoinBudget
 
     clock = [0.0]
     calls = []
@@ -33,7 +33,7 @@ def test_two_orgfs_joins_share_remaining_budget(monkeypatch):
 
 
 def test_expired_deadline_names_stage_without_starting_next_effect():
-    from mobe.daemon.impl.org.network.tailnet.budget import JoinBudget
+    from mobe.core.domain.cells.kinds.org.network.tailnet.budget import JoinBudget
 
     clock = [0.0]
     budget = JoinBudget(clock=lambda: clock[0])
@@ -47,9 +47,9 @@ def test_expired_deadline_names_stage_without_starting_next_effect():
 
 
 def test_ipc_membership_redial_and_mapping_draw_from_shared_deadline(monkeypatch, tmp_path):
-    from mobe.daemon.impl.forwarding import slots
-    from mobe.daemon.impl.org.network.ipc import _request_service
-    from mobe.daemon.impl.org.network.tailnet.budget import JoinBudget
+    from mobe.core.edge.services.forwarding import slots
+    from mobe.core.domain.cells.kinds.org.network.ipc import _request_service
+    from mobe.core.domain.cells.kinds.org.network.tailnet.budget import JoinBudget
 
     calls = []
     app = SimpleNamespace(
@@ -79,8 +79,8 @@ def test_ipc_membership_redial_and_mapping_draw_from_shared_deadline(monkeypatch
 @pytest.mark.parametrize("timeout,expected", [(7, 7), (None, 120)])
 @pytest.mark.parametrize("operation", ["join", "checkout", "open-mesh"])
 def test_orgfs_lifecycle_bounds_wait_without_cancelling_accepted_operation(monkeypatch, timeout, expected, operation):
-    from mobe.daemon.impl.orgfs.api import OrgFsError
-    from mobe.daemon.impl.orgfs.composition import lifecycle
+    from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+    from mobe.core.edge.adapters.storage.replicated_spaces.composition import lifecycle
     from mobe.kernel import AdmissionResult
 
     waits = []
@@ -130,8 +130,8 @@ def test_orgfs_lifecycle_bounds_wait_without_cancelling_accepted_operation(monke
 
 
 def test_join_returns_at_shared_deadline_when_orgfs_never_answers(monkeypatch):
-    from mobe.daemon.impl.org.network import service as module
-    from mobe.daemon.impl.orgfs.api import OrgFsError
+    from mobe.core.domain.cells.kinds.org.network import service as module
+    from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 
     clock = [0.0]
     calls = []
@@ -161,7 +161,7 @@ def test_join_returns_at_shared_deadline_when_orgfs_never_answers(monkeypatch):
 
 
 def test_join_cli_budget_and_stage_plan_use_stderr(capsys):
-    from mobe.shell.impl.invites.join import request_join
+    from mobe.core.app.invites.join import request_join
 
     calls = []
     runtime = SimpleNamespace(request=lambda *args, **kwargs: calls.append((args, kwargs)))

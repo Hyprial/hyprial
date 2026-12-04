@@ -5,15 +5,15 @@ import threading
 import time
 from pathlib import Path
 import pytest
-import mobe.identity.impl.agents.actor._core as agent_actor_module
-from mobe.identity.impl.agents import (
+import mobe.core.domain.cells.kinds.agent.actor._core as agent_actor_module
+from mobe.core.domain.cells.kinds.agent import (
     Agent,
     AgentHomeError,
     AgentNotFoundError,
 )
-from mobe.identity.impl.agents.home.provisioner import HomeReceipt
-from mobe.identity.impl.agents.actor._core import AgentActor
-from mobe.identity.impl.agents.actor.ports import (
+from mobe.core.runtime.agent.home.provisioner import HomeReceipt
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     AcquireAgentRuntimeLaunchCommand,
     AgentRuntimeLaunchLeaseCompleted,
     AgentMutationCompleted,
@@ -23,7 +23,7 @@ from mobe.identity.impl.agents.actor.ports import (
     UpdateAgentCommand,
 )
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.kernel import LifecycleMutationCompleted
 from mobe.kernel import LifecycleMutationRequest
 

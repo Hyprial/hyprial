@@ -9,11 +9,11 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 import pytest
-import mobe.daemon.impl.adapters.lark.worker.entry as lark_worker
-from mobe.daemon.impl.adapters.lark import ActorTarget, ReconcileReport
-from mobe.daemon.impl.adapters.lark.runtime.health import LarkStreamHealthMonitor, _PendingHealthReport
-from mobe.daemon.impl.adapters.lark.worker.entry import _rebuild_after_stale
-from mobe.daemon.impl.adapters.lark.worker.sweep import STALE_REBUILD_EXIT_CODE
+import mobe.core.edge.adapters.platform.lark.worker.entry as lark_worker
+from mobe.core.edge.adapters.platform.lark import ActorTarget, ReconcileReport
+from mobe.core.edge.adapters.platform.lark.runtime.health import LarkStreamHealthMonitor, _PendingHealthReport
+from mobe.core.edge.adapters.platform.lark.worker.entry import _rebuild_after_stale
+from mobe.core.edge.adapters.platform.lark.worker.sweep import STALE_REBUILD_EXIT_CODE
 from mobe.kernel import Logger
 
 from ..support import (
@@ -515,7 +515,7 @@ def test_end_to_end_phase_and_class_together_separate_the_two_cells(
         sdk_event(adapter.handle_sdk_event, event_id="evt_1", message_id="om_one")
         lark.history["oc_dm"] = (inbound_message("om_missed"),)
         monkeypatch.setattr(
-            "mobe.daemon.impl.adapters.lark.inbound.reconcile._create_time_ms",
+            "mobe.core.edge.adapters.platform.lark.inbound.reconcile._create_time_ms",
             lambda _value: (_ for _ in ()).throw(
                 TypeError("synthetic in-loop failure")
             ),

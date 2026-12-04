@@ -21,7 +21,7 @@ from typing import Any, Callable, Mapping
 
 from pycrdt import Array, Doc, Map, Text
 
-from mobe.daemon.impl.orgfs.membership import (
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import (
     Accepted,
     AdmissionResult,
     StagedDoc,

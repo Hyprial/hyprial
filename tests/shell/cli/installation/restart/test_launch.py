@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from typing import Any
 import pytest
 from typer.testing import CliRunner
-from mobe.daemon.impl.operations.service import (
+from mobe.core.app.operations.service import (
     ServiceConfig,
     ServiceManager,
     ServiceStatus,
@@ -20,11 +20,11 @@ from .support import (
     _fake_upgrade,
     _locked_constraints as _locked_constraints,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.common.daemon_start as _cli_owner_2
-import mobe.shell.impl.cli.commands.common.support as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.daemon_start as _cli_owner_2
+import mobe.cli.commands.common.support as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_upgrade_success_restarts_running_daemon_and_reports_pid_and_version(
@@ -144,8 +144,8 @@ def test_upgrade_refuses_unmanaged_fallback_when_manager_probe_fails(
     returncode: int,
     stderr: str,
 ) -> None:
-    import mobe.daemon.impl.operations.service.supervisor as backend_service_module
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.core.app.operations.service.supervisor as backend_service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     # The probe failure is the subject here. Since #2145 a failed
     # ``systemctl --user`` is first classified by the *host's* user-bus state,
@@ -201,7 +201,7 @@ def test_upgrade_refuses_unmanaged_fallback_when_manager_probe_fails(
 def test_upgrade_reports_lost_when_supervisor_ownership_is_refused(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     events = _fake_upgrade(monkeypatch, tmp_path)
 
@@ -242,7 +242,7 @@ def test_upgrade_maps_every_manager_command_failure_to_lost_supervision(
     manager_error: Exception,
     supervision_reason: str,
 ) -> None:
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     events = _fake_upgrade(monkeypatch, tmp_path)
     unit = tmp_path / "service.plist"
@@ -290,7 +290,7 @@ def test_upgrade_maps_every_manager_command_failure_to_lost_supervision(
 def test_upgrade_does_not_fall_back_when_loaded_supervisor_file_is_missing(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     events = _fake_upgrade(monkeypatch, tmp_path)
     missing_unit = tmp_path / "missing.plist"
@@ -328,7 +328,7 @@ def test_upgrade_does_not_fall_back_when_loaded_supervisor_file_is_missing(
 def test_upgrade_restart_failure_detail_is_wired_to_this_launch_and_process(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from mobe.daemon.impl.mcp.channel import ownership as channel
+    from mobe.core.edge.api.mcp.channel import ownership as channel
 
     class FailedDaemonProcess:
         pid = 44710

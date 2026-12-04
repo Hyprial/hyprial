@@ -18,7 +18,7 @@
 
 - 真实产品缺陷须同一精确回归用例在未修复基线红、候选绿；用例覆盖错误状态与修复后行为。
 - 不使用 skip、xfail、自动 retry、放宽断言、单纯加长预算或改分支保护制造绿灯。调查阶段的重复执行是测量，每次结果均保留，不是失败重试策略。
-- 禁止修改 `gui/`、`src/mobe/shell/impl/gui/`、`clients/`、`packaging/`。GUI 线只允许测试等待改造，且须对齐最新 `design/gui-single-launch-2026-11-14.md` 及 #2756/#2758/#2760/#2762。
+- 禁止修改 `gui/`、`src/mobe/gui/`、`clients/`、`packaging/`。GUI 线只允许测试等待改造，且须对齐最新 `design/gui-single-launch-2026-11-14.md` 及 #2756/#2758/#2760/#2762。
 - workflow 变更独立列出并交授权维护者合入。设计/实现方不自行放宽 matrix、required check、timeout 或 runner label。
 - HOME、socket、端口、缓存、临时 Git config、daemon 均隔离；不读改清理生产状态、凭据或用户级配置。
 - Python/pytest 通过 uv 运行，遵守结构门、模块边界、Contract-Impact、Skill-Impact、无新增行内注释等最新 AGENTS 规则。

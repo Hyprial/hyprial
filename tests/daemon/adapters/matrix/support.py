@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Mapping
 
-from mobe.daemon.impl.adapters.contracts import AdapterInstanceRef
+from mobe.core.edge.adapters.platform.contracts import AdapterInstanceRef
 
 
 def instance(generation: int = 3) -> AdapterInstanceRef:
@@ -50,7 +50,7 @@ class StateStore:
         payload_digest: str,
         outcome: str,
     ) -> None:
-        from mobe.daemon.impl.adapters.matrix import MatrixOutboundRecord
+        from mobe.core.edge.adapters.platform.matrix import MatrixOutboundRecord
 
         assert instance_id == "matrix-main"
         assert generation == 3
@@ -68,7 +68,7 @@ class StateStore:
 
 class Credentials:
     async def resolve(self, credential_ref: str):
-        from mobe.daemon.impl.adapters.matrix import MatrixCredentials
+        from mobe.core.edge.adapters.platform.matrix import MatrixCredentials
 
         assert credential_ref == "receiver:matrix"
         return MatrixCredentials(

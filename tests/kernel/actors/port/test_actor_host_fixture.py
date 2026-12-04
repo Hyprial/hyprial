@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from mobe.kernel.impl.actor_runtime import (
+from mobe.core.engine import (
     ActorSpec,
     ActorState,
     AdmissionResult,
 )
-from mobe.kernel.impl.actor_runtime.port import (
+from mobe.core.engine.port import (
     ActorCell,
     ActorHost,
     create_actor_host,

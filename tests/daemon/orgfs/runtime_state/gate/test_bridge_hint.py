@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application.messaging import orgfs_bridge
-from mobe.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
+from mobe.core.app.application.messaging import orgfs_bridge
+from mobe.core.app.application.messaging.orgfs_bridge import TailnetDeviceOwners
 
 
 def _status(*members: dict[str, Any], ready: bool = True, tailnet: str = "t-1") -> dict[str, Any]:

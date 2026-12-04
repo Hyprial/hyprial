@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.pac.contracts import principals
-from mobe.daemon.impl.pac.contracts.principals import resolve_owner
+from mobe.core.domain.pac.contracts import principals
+from mobe.core.domain.pac.contracts.principals import resolve_owner
 from mobe.identity import PAC_OWNER_AMBIGUOUS, PAC_OWNER_UNRESOLVED, PacError
-from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
 
 MACHINE = "test-node"
 

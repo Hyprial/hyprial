@@ -19,10 +19,10 @@ import pytest
 
 from mobe import __version__
 from mobe.daemon import daemon_catalog as local_catalog
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.shell.impl.request_http.catalog import build_view
-from mobe.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from mobe.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.edge.api.request_http.catalog import build_view
+from mobe.core.edge.api.request_http.config import Budgets, RequestHttpConfig
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 from tests.daemon.conversations.group_requests.group_request_support import (
     OWNER,
     GroupDaemon,

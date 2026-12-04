@@ -17,19 +17,19 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.state.readers import (
+from mobe.core.edge.adapters.platform.lark.state.readers import (
     ObservedChat,
     observed_chats,
     replied_chats,
     retire_legacy_state,
 )
-from mobe.daemon.impl.adapters.lark.state.records import (
+from mobe.core.edge.adapters.platform.lark.state.records import (
     STATE_SCHEMA_VERSION,
     DeadLetter,
     ReplyRoute,
     RequestCorrelation,
 )
-from mobe.daemon.impl.adapters.lark.state.store import LarkStateStore
+from mobe.core.edge.adapters.platform.lark.state.store import LarkStateStore
 _SQLITE_MAGIC = b"SQLite format 3\x00"
 
 
@@ -295,7 +295,7 @@ def test_two_adapter_processes_write_concurrently_without_loss(
     script = (
         "import sys\n"
         "from pathlib import Path\n"
-        "from mobe.daemon.impl.adapters.lark.state.records import DeadLetter\nfrom mobe.daemon.impl.adapters.lark.state.store import LarkStateStore\n"
+        "from mobe.core.edge.adapters.platform.lark.state.records import DeadLetter\nfrom mobe.core.edge.adapters.platform.lark.state.store import LarkStateStore\n"
         "path, adapter, count = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3])\n"
         "store = LarkStateStore(path, adapter=adapter)\n"
         "for index in range(count):\n"

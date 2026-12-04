@@ -35,13 +35,13 @@ import pytest
 
 from mobe.kernel.impl.contracts.ports import PortAdmission
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.runtime.ports import (
     HarnessLaunchProjection,
     HarnessRestoreCompleted,
     RestoreHarnessesCommand,
 )
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
 
 class _FakeProcess:
@@ -342,7 +342,7 @@ def test_lost_settlement_times_out_within_the_derived_budget(
     real_emit = managed._actor._emit_completion
 
     def drop_start_timers(command: object) -> None:
-        from mobe.daemon.impl.harnesses.runtime.ports import HarnessStartTimerElapsedCommand
+        from mobe.core.runtime.harness.runtime.ports import HarnessStartTimerElapsedCommand
 
         if isinstance(command, HarnessStartTimerElapsedCommand):
             return  # the settlement signal is lost

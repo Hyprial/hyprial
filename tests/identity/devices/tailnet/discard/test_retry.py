@@ -186,7 +186,7 @@ def test_terminal_receipt_precedes_all_file_access_and_protects_new_operation(
 def test_post_send_interrupt_preserves_unknown_and_material_then_exactly_recovers(
     tmp_path, monkeypatch, route, interrupt_type
 ):
-    from mobe.identity.impl.device.client import http
+    from mobe.core.domain.cells.kinds.user.device.client import http
 
     with operation_authority(tmp_path, route) as (c, w, h, send, server, mutations):
         original_client = w._operations[h].client

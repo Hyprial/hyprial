@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.identity.impl.device.client import mtls
+from mobe.core.domain.cells.kinds.user.device.client import mtls
 from mobe.identity.interface import TransportCredentialError, load_client_tls_material
 
 from . import support as s

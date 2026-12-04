@@ -4,18 +4,18 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import AgentRegistry
-from mobe.identity.impl.agents.home.environment import compose_worker_child_launch
-from mobe.identity.impl.agents.runtime import context as context_module
-from mobe.identity.impl.agents.runtime.context import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.environment import compose_worker_child_launch
+from mobe.core.domain.cells.kinds.agent.runtime import context as context_module
+from mobe.core.domain.cells.kinds.agent.runtime.context import (
     AgentRuntimeError,
     resolve_agent_runtime_context,
     shared_credential_status,
     validate_shared_credential_environment,
 )
-from mobe.daemon.impl.harnesses.codex.native_env import prepare_codex_runtime_context
-from mobe.daemon.impl.harnesses.claude.runtime import ClaudeRuntimeError
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.edge.adapters.harness.codex.native_env import prepare_codex_runtime_context
+from mobe.core.edge.adapters.harness.claude.runtime import ClaudeRuntimeError
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 

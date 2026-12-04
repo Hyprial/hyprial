@@ -11,9 +11,9 @@ matches nothing.
 
 from __future__ import annotations
 
-from mobe.daemon.impl.service_grants.consumer.derive import derive_org
-from mobe.daemon.impl.service_grants.enforcement.roster import admission_keys
-from mobe.daemon.impl.service_grants.models import ServiceGrant, StoredServiceGrant
+from mobe.core.domain.cells.service_grants.consumer.derive import derive_org
+from mobe.core.domain.cells.service_grants.enforcement.roster import admission_keys
+from mobe.core.domain.cells.service_grants.models import ServiceGrant, StoredServiceGrant
 from tests.daemon.service_grants.consumer.support import ORG, PORT, device_row
 
 

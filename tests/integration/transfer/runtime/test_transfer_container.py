@@ -20,7 +20,7 @@ import pytest
 from mobe.kernel import DesiredStateError
 
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.transfer.execution.container import (
+from mobe.core.engine.transfer.execution.container import (
     CONTAINER_HOME,
     CONTAINER_PI_EXTENSION,
     CONTAINER_SDK_WORKER,
@@ -179,7 +179,7 @@ def test_wrap_worker_launch_uses_spec_fields(tmp_path: Path) -> None:
 
 
 def test_rewrite_inner_argv_replaces_host_path_with_image_binary() -> None:
-    from mobe.daemon.impl.transfer.execution.container import rewrite_inner_argv
+    from mobe.core.engine.transfer.execution.container import rewrite_inner_argv
 
     # The launcher feeds resolved_command's host absolute path; inside the
     # container only the image's PATH-pinned binary exists.
@@ -232,7 +232,7 @@ def _docker_env_keys(argv: tuple[str, ...]) -> set[str]:
 
 
 def _assert_env_whitelist(argv: tuple[str, ...]) -> None:
-    from mobe.daemon.impl.transfer.execution.container import (
+    from mobe.core.engine.transfer.execution.container import (
         CONTAINER_ENV_FIXED,
         CONTAINER_ENV_PREFIXES,
         PASSTHROUGH_ENV)
@@ -243,7 +243,7 @@ def _assert_env_whitelist(argv: tuple[str, ...]) -> None:
 
 
 def test_pi_client_env_delta_within_whitelist(tmp_path: Path) -> None:
-    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
 
     client = PiRpcClient(
         _container_spec("pi", tmp_path), "ref-1", worker_channel=_channel(tmp_path)
@@ -252,7 +252,7 @@ def test_pi_client_env_delta_within_whitelist(tmp_path: Path) -> None:
 
 
 def test_codex_client_env_delta_within_whitelist(tmp_path: Path) -> None:
-    from mobe.daemon.impl.harnesses.codex.client import CodexAppServerClient
+    from mobe.core.edge.adapters.harness.codex.client import CodexAppServerClient
 
     client = CodexAppServerClient(
         _container_spec("codex", tmp_path),
@@ -263,7 +263,7 @@ def test_codex_client_env_delta_within_whitelist(tmp_path: Path) -> None:
 
 
 def test_claude_client_env_delta_within_whitelist(tmp_path: Path) -> None:
-    from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+    from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
 
     client = IsolatedAgentSdkClient(
         _container_spec("claude", tmp_path), worker_channel=_channel(tmp_path)
@@ -417,7 +417,7 @@ def test_dockerfile_never_copies_credentials() -> None:
 
 
 def _channel(tmp_path: Path):
-    from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+    from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
     return build_worker_channel(
         actor="agent:amyws:hq:wk",
@@ -439,7 +439,7 @@ def _container_spec(harness: str, tmp_path: Path) -> HarnessLaunchSpec:
 
 
 def test_pi_client_containerized_wraps_command(tmp_path: Path) -> None:
-    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
 
     channel = _channel(tmp_path)
     spec = _container_spec("pi", tmp_path)
@@ -455,7 +455,7 @@ def test_pi_client_containerized_wraps_command(tmp_path: Path) -> None:
 
 
 def test_codex_client_containerized_wraps_command(tmp_path: Path) -> None:
-    from mobe.daemon.impl.harnesses.codex.client import CodexAppServerClient
+    from mobe.core.edge.adapters.harness.codex.client import CodexAppServerClient
 
     channel = _channel(tmp_path)
     spec = _container_spec("codex", tmp_path)
@@ -465,7 +465,7 @@ def test_codex_client_containerized_wraps_command(tmp_path: Path) -> None:
 
 
 def test_claude_client_containerized_uses_image_paths(tmp_path: Path) -> None:
-    from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+    from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
 
     channel = _channel(tmp_path)
     spec = _container_spec("claude", tmp_path)
@@ -479,7 +479,7 @@ def test_claude_client_containerized_uses_image_paths(tmp_path: Path) -> None:
 def test_claude_options_env_uses_bare_docker_key_and_child_environment(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+    from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
 
     channel = _channel(tmp_path)
     spec = _container_spec("claude", tmp_path)

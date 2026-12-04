@@ -32,10 +32,10 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.org.network.ipc import ipc_org_remove
-from mobe.daemon.impl.org.network.policy import ACL_POLICY_DOC
-from mobe.daemon.impl.orgfs.membership import Accepted, Rejected
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.cells.kinds.org.network.ipc import ipc_org_remove
+from mobe.core.domain.cells.kinds.org.network.policy import ACL_POLICY_DOC
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted, Rejected
 from mobe.identity import (
     default_role_grants_document,
     directory_device_path,

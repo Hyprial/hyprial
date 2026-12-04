@@ -36,26 +36,26 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.composition.cells.spaces import (
+from mobe.core.app.composition.cells.spaces import (
     OWNER_HOME_KIND,
     OWNER_HOME_NAME,
     CellSpaces,
 )
-from mobe.daemon.impl.composition.conversations import (
+from mobe.core.app.composition.conversations import (
     OwnerHomePlacement,
     compose_conversation_recorder,
 )
-from mobe.daemon.impl.conversations import (
+from mobe.core.domain.messaging.conversations import (
     ConversationDocuments,
     RecordEntry,
     RecordUnavailable,
     SegmentStore,
     visible_messages,
 )
-from mobe.daemon.impl.delivery.ports import SOURCE_INBOX, SOURCE_SENDER_COPY
-from mobe.daemon.impl.orgfs import LocalOrgFs
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.core.domain.messaging.delivery.ports import SOURCE_INBOX, SOURCE_SENDER_COPY
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.kernel import ORGFS_CONTENT_PENDING
 from tests.daemon.conversations.conversation_support import OWNER_PRINCIPAL, record_lines
 from tests.daemon.conversations.document.document_support import (

@@ -9,12 +9,12 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.orgfs import ChangeEvent, LocalOrgFs
-from mobe.daemon.impl.orgfs.projection.checkout import (
+from mobe.core.edge.adapters.storage.replicated_spaces import ChangeEvent, LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.projection.checkout import (
     ORGFS_CHECKOUT_STATUS_FILE,
     CheckoutManager)
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.transport import KeySpace, TransportSample
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.transport.transport import KeySpace, TransportSample
 
 
 class _BlobStore:
@@ -143,7 +143,7 @@ def test_apply_events_converges_with_atomic_replace(
             target_replacements += 1
         real_replace(source, destination)
 
-    monkeypatch.setattr('mobe.daemon.impl.orgfs.projection.checkout.os.replace', replace)
+    monkeypatch.setattr('mobe.core.edge.adapters.storage.replicated_spaces.projection.checkout.os.replace', replace)
     facade.write_bytes(space_id, f"id:{node.node_id}", replacement)
     checkout.apply(_latest(facade, space_id))
     stop.set()

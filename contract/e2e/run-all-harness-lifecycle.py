@@ -350,7 +350,7 @@ def claude_cli_pids(owner_pid: int) -> tuple[int, ...]:
     so the cwd assertion must target it.  Its argv0 basename is ``claude``,
     which excludes both wrappers (their commands merely *mention*
     ``claude-agent-sdk``) and the worker's
-    ``python -m mobe.daemon.impl.mcp.entry agent-channel``
+    ``python -m mobe.core.edge.api.mcp.entry agent-channel``
     python child.
     """
     return _processes_impl.claude_cli_pids({'_is_claude_cli_command': _is_claude_cli_command, 'daemon_descendant_pids': daemon_descendant_pids}, owner_pid)

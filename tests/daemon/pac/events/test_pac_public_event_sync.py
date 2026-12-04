@@ -9,11 +9,11 @@ import pytest
 from pathlib import Path
 from types import SimpleNamespace
 
-import mobe.daemon.impl.pac.graphs.subscription as subscription
-from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_node, create_graph
-from mobe.daemon.impl.pac.graphs.projection import Projection
-from mobe.daemon.impl.pac.graphs.reactor import PacReactor
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
+import mobe.core.domain.pac.graphs.subscription as subscription
+from mobe.core.domain.pac.graphs.edits import activate_graph, add_node, create_graph
+from mobe.core.domain.pac.graphs.projection import Projection
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore
 
 
 def _load_runner():

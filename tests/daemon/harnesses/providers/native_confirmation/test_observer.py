@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResult, HarnessResultStatus
-from mobe.daemon.impl.harnesses.runtime.native_auth import native_auth_observer
+from mobe.core.app.api import HarnessDelivery, HarnessResult, HarnessResultStatus
+from mobe.core.runtime.harness.runtime.native_auth import native_auth_observer
 
 
 @pytest.mark.parametrize("change", [

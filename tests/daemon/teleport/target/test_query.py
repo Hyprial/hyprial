@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from ..support import teleport
 from .support import (

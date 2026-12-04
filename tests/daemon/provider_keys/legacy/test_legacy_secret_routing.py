@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import legacy
+from mobe.core.edge.adapters.provider.provider_key_management import legacy
 from mobe.identity import ProviderKeys
 from mobe.kernel import DaemonRequestError, ipc_errors
 
@@ -97,7 +97,7 @@ def test_an_open_gate_with_an_unavailable_store_refuses_instead_of_falling_back(
 def test_an_injected_service_whose_store_is_unavailable_refuses(
     method: str, params: dict, code: str, registry, make_app, new_service, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mobe.daemon.impl.provider_keys import context
+    from mobe.core.edge.adapters.provider.provider_key_management import context
 
     def unavailable(app):
         raise ProviderKeys.Error(ipc_errors.PROVIDER_STORE_UNAVAILABLE)
@@ -136,7 +136,7 @@ def test_a_damaged_gate_file_refuses_instead_of_falling_back(
 def test_the_adapter_uses_the_single_storage_gate_reader(
     method: str, registry, inventory, make_app, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mobe.daemon.impl.provider_keys.storage import gate
+    from mobe.core.edge.adapters.provider.provider_key_management.storage import gate
 
     homes = []
 
@@ -165,7 +165,7 @@ def test_the_adapter_uses_the_single_storage_gate_reader(
 def test_an_open_gate_with_a_broken_owner_context_never_falls_back(
     method: str, params: dict, code: str, registry, make_app, new_service, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mobe.daemon.impl.provider_keys import context
+    from mobe.core.edge.adapters.provider.provider_key_management import context
 
     def broken(app):
         raise ProviderKeys.Error(ipc_errors.USER_KEY_UNBOUND)

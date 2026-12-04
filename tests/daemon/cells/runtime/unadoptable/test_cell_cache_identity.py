@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.cells.model import CellBinding
-from mobe.daemon.impl.cells.ports import CellSpec
-from mobe.daemon.impl.cells.runtime import (
+from mobe.core.domain.cells.model import CellBinding
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.domain.cells.runtime import (
     CellCache,
     CellCacheConflict,
     CellCacheIdentity,
@@ -185,8 +185,8 @@ def test_t_id_5_the_check_reads_a_live_cache_without_changing_or_adding_files(
     try:
         fs, _space = org_fs()
         from tests.daemon.cells.runtime.cell_runtime_support import Clock, Log
-        from mobe.daemon.impl.cells.runtime import CellRuntime
-        from mobe.daemon.impl.composition.cells.spaces import CellSpaces
+        from mobe.core.domain.cells.runtime import CellRuntime
+        from mobe.core.app.composition.cells.spaces import CellSpaces
         from tests.daemon.cells.runtime.cell_runtime_support import identity_for
 
         cells = CellRuntime(fs=fs, spaces=CellSpaces(fs), cache=cache,

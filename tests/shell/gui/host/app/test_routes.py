@@ -7,7 +7,7 @@ import json
 import httpx
 import pytest
 
-from mobe.shell.impl.gui.host.envelope import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES
+from mobe.gui.host.envelope import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES
 from tests.shell.gui.host.support import (
     FakeClock,
     DIGEST,

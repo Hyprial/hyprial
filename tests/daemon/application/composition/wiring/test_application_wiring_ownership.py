@@ -9,11 +9,11 @@ import socket
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.wiring import graph as graph_module
-from mobe.daemon.impl.transport import ZenohConfig
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.wiring import graph as graph_module
+from mobe.core.edge.adapters.transport.transport import ZenohConfig
 from mobe.kernel import DaemonRequestError, DaemonStartupPhase, ipc_errors
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
 
 
@@ -134,7 +134,7 @@ def test_live_bridge_harnesses_expose_the_steer_port(application, monkeypatch):
     notice instead of steering.  This pins the object the live wiring actually
     passes, and that it is the same one the lifecycle manager owns.
     """
-    from mobe.daemon.impl.composition import HarnessPortClient
+    from mobe.core.app.composition import HarnessPortClient
     from tests.daemon.harnesses.actors.authority.support import _steer_envelope
 
     _start_native_runtime(application, monkeypatch)
@@ -224,8 +224,8 @@ def test_the_production_cell_port_admits_a_registered_agent(application, monkeyp
     """
     import time as _time
 
-    from mobe.daemon.impl.api import HarnessDelivery
-    from mobe.daemon.impl.composition.cell_delivery import (
+    from mobe.core.app.api import HarnessDelivery
+    from mobe.core.app.composition.cell_delivery import (
         compose_headless_cell_delivery,
     )
     from mobe.kernel import HarnessLaunchSpec

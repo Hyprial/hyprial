@@ -20,8 +20,8 @@ SPEC = importlib.util.spec_from_file_location("check_node_net_apis", SCRIPT)
 GATE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GATE)
 
-OTHER_FILE = "src/mobe/daemon/impl/harnesses/pi/resources/pi_mobe.ts"
-SHARED_MODULE = "src/mobe/daemon/impl/harnesses/pi/resources/pi_local_ipc.ts"
+OTHER_FILE = "src/mobe/core/edge/adapters/harness/pi/resources/pi_mobe.ts"
+SHARED_MODULE = "src/mobe/core/edge/adapters/harness/pi/resources/pi_local_ipc.ts"
 
 
 def findings(source: str, path: str = OTHER_FILE) -> list[str]:

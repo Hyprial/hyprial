@@ -12,8 +12,8 @@ from tests.support.runtime._owned_applications import owned_applications as owne
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.application.messaging import orgfs_bridge
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.app.application.messaging import orgfs_bridge
 from tests.daemon.path_authz.test_send_gate import ACTOR_NAME, _OPERATOR, _SESSION
 
 

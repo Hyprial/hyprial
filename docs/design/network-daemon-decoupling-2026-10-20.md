@@ -42,7 +42,7 @@ and session recovery. It does not create a second message authority.
 
 ## 2. Why this is required
 
-The IPC server admits 64 clients (`src/mobe/daemon/impl/ipc/server.py:32`),
+The IPC server admits 64 clients (`src/mobe/core/edge/api/ipc/server.py:32`),
 runs each client on a thread (`server.py:327`), and allows a request to occupy a
 request slot for 90 seconds (`server.py:40`, `server.py:543`). It now rejects
 overflow and releases timed-out slots, which correctly contains the resource
@@ -57,11 +57,11 @@ remote receipt.
 Three unbounded waits make the outer 90-second deadline particularly unsafe:
 
 - lifecycle reservation calls `answer.get()` with no deadline at
-  `src/mobe/daemon/impl/lifecycle/lifecycle_coordinator.py:574`;
+  `src/mobe/core/app/lifecycle/lifecycle_coordinator.py:574`;
 - the squire ledger calls `reply.ready.wait()` with no deadline at
-  `src/mobe/daemon/impl/squire/actors/ledger.py:83`;
+  `src/mobe/core/app/squire/actors/ledger.py:83`;
 - harness `_AwaitSettlement` reaches `reply.wait()` with no timeout at
-  `src/mobe/daemon/impl/harnesses/actor/facade.py:401`.
+  `src/mobe/core/runtime/harness/actor/facade.py:401`.
 
 Timing out the IPC response does not cancel those accepted commands and cannot
 prove whether their durable mutation or remote effect occurred. Retrying can
@@ -791,7 +791,7 @@ move publish/query callers out of IPC.
 The actual overlap requiring reconciliation is in these files:
 
 - `tests/fixtures/network/fake_forwarding_sidecar.py`;
-- `src/mobe/shell/impl/cli/commands/doctor/commands.py`;
+- `src/mobe/cli/commands/doctor/commands.py`;
 - `tests/integration/native_harnesses/test_native_resident_tripwires.py`; and
 - `tests/shell/cli/lifecycle/test_cli_doctor.py`.
 

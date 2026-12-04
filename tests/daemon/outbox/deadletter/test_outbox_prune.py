@@ -15,17 +15,17 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import (
+from mobe.core.app.application import (
     DaemonApplication,
     _undeliverable_outbox_recipient,
 )
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 def _message(message_id: str, recipient: str, created_at_ms: int = 0) -> InboxMessage:

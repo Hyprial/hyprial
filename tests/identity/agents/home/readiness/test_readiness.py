@@ -14,13 +14,13 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.identity.impl.agents.home.config import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.agent.home.config import (
     AgentConfig,
     build_native_projection,
     materialize_native_projection,
 )
-from mobe.identity.impl.agents.home.readiness import (
+from mobe.core.runtime.agent.home.readiness import (
     BLOCKED,
     PASS,
     ROLE_TEMPLATES,
@@ -31,15 +31,15 @@ from mobe.identity.impl.agents.home.readiness import (
     assess_agent_readiness,
     parse_tool_declaration,
 )
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.support.runtime._owned_applications import (
     owned_applications as owned_applications,
 )
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 
 ENTITY = "readiness-entity"
 FJ_HOST = "code.hyprial.com"
@@ -816,7 +816,7 @@ def test_running_native_settings_symlink_is_confined_to_agent_home(
 def test_cli_is_a_gate_and_forwards_explicit_options(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.shell.impl.cli.runtime import entry as cli
+    from mobe.cli.runtime import entry as cli
 
     calls: list[tuple[str, Any]] = []
     payloads = [

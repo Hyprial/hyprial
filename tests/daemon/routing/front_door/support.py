@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark import LarkSdkGateway
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox import AckResult, InboxMessage, SubmissionResult
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.edge.adapters.platform.lark import LarkSdkGateway
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import AckResult, InboxMessage, SubmissionResult
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 ADAPTER = "front-door"
 ROUTES: list[dict[str, object]] = [

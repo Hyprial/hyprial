@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 
-ROOT = Path(__file__).resolve().parents[4] / 'src/mobe/daemon/impl'
+ROOT = Path(__file__).resolve().parents[4] / 'src/mobe/core/app'
 OWNED = ("org", "orgfs", "transfer", "squire")
 
 

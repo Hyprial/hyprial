@@ -18,7 +18,7 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.conversations import (
+from mobe.core.domain.messaging.conversations import (
     RecordDraft,
     RecordEntry,
     RecordRef,
@@ -30,10 +30,10 @@ from mobe.daemon.impl.conversations import (
     entry_key,
     no_redaction,
 )
-from mobe.daemon.impl.conversations.record.contracts import pair_endpoint
-from mobe.daemon.impl.delivery.ports import BODY_REF_MAX_CHARS, BodyGrant
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.core.domain.messaging.conversations.record.contracts import pair_endpoint
+from mobe.core.domain.messaging.delivery.ports import BODY_REF_MAX_CHARS, BodyGrant
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.conversations.keys import direct_key
 from mobe.kernel import canonical_agent_uri, is_thread_id_segment, keyed_cell_id
 
 ALPHA = canonical_agent_uri("op", "node-1", "alpha")

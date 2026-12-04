@@ -55,7 +55,7 @@ path itself.
 
 * Python: the kernel local-IPC wrapper (listen and connect).
 * Node: exactly one shared client module,
-  `src/mobe/daemon/impl/harnesses/pi/resources/pi_local_ipc.ts`
+  `src/mobe/core/edge/adapters/harness/pi/resources/pi_local_ipc.ts`
   (`resolveLocalIpcEndpoint` / `connectLocalIpc`). Node only **connects**;
   listening lives in the Python wrapper. `scripts/ci/check_node_net_apis.py`
   keeps `net.createConnection` / `net.connect` / `net.createServer` out of

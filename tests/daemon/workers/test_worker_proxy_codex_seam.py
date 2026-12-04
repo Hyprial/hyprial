@@ -27,15 +27,15 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import AgentRegistry
-from mobe.identity.impl.agents.home.environment import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.environment import (
     NO_PROXY_ENVIRONMENT_NAMES,
     PROXY_ENVIRONMENT_NAMES,
 )
-from mobe.daemon.impl.application import compose_daemon_worker_launch
+from mobe.core.app.application import compose_daemon_worker_launch
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.codex.client import CodexAppServerClient
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.edge.adapters.harness.codex.client import CodexAppServerClient
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
 SETTING_PROXY = "http://127.0.0.1:7896"
 AMBIENT_PROXY = "http://10.9.9.9:3128"

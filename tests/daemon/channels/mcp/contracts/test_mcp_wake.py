@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl import DesiredState, InteractiveSession
+from mobe.core.app import DesiredState, InteractiveSession
 from mobe.kernel.impl.log import Logger
-from mobe.daemon.impl.mcp import WakeAttempt, WakeCoordinator, WakeDeliveryState, WakeStatus
+from mobe.core.edge.api.mcp import WakeAttempt, WakeCoordinator, WakeDeliveryState, WakeStatus
 
 
 @dataclass

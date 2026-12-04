@@ -4,9 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 import threading
 import time
 
-from mobe.daemon.impl.adapters.lark import LarkHistoryBatch
+from mobe.core.edge.adapters.platform.lark import LarkHistoryBatch
 
-from mobe.daemon.impl.adapters.lark import LarkAdapter, LarkStateStore
+from mobe.core.edge.adapters.platform.lark import LarkAdapter, LarkStateStore
 from mobe.kernel import Logger
 
 from ..support import NOW_MS, actor as actor, inbound_message, make_adapter

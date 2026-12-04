@@ -18,14 +18,14 @@ from typing import Any
 
 import pytest
 
-import mobe.daemon.impl.composition.cells.wiring as cell_wiring
-from mobe.daemon.impl.cells.codec import decode, encode
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
-from mobe.daemon.impl.composition.delivery_params import bind_body_retention_params
-from mobe.daemon.impl.conversations import ConversationRecorder
-from mobe.daemon.impl.orgfs import LocalOrgFs
-from mobe.daemon.impl.orgfs.api import OrgFsError
+import mobe.core.app.composition.cells.wiring as cell_wiring
+from mobe.core.domain.cells.codec import decode, encode
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.app.composition.conversations import compose_conversation_recorder
+from mobe.core.app.composition.delivery_params import bind_body_retention_params
+from mobe.core.domain.messaging.conversations import ConversationRecorder
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.identity import org_space_name
 from mobe.kernel import subject_cell_id
 from mobe.kernel.impl.log import Logger

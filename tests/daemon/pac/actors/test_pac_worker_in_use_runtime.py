@@ -13,12 +13,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mobe.daemon.impl.pac.actors.daemon import DaemonActorRuntime
-from mobe.daemon.impl.pac.actors.gc import PacGc
-from mobe.daemon.impl.pac.graphs.edits import close_graph
-from mobe.daemon.impl.pac.graphs.reactor import NullSender
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.actors.daemon import DaemonActorRuntime
+from mobe.core.domain.pac.actors.gc import PacGc
+from mobe.core.domain.pac.graphs.edits import close_graph
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 from tests.identity.agents.registry.entity.support import (
     NODE,
     OWNER,
@@ -158,7 +158,7 @@ def test_guard_fails_closed_when_the_session_registry_cannot_answer(
 def test_gc_report_names_the_reason_the_destroy_recheck_refused(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.pac.actors.coordinator import RuntimeObservation
+    from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
 
     class _Blind:
         def observe(self, _actor_name: str) -> RuntimeObservation:
@@ -220,7 +220,7 @@ def test_gc_report_names_the_reason_the_destroy_recheck_refused(
 def test_gc_report_carries_an_adapter_bound_refusal_too(tmp_path: Path) -> None:
     """Kills review mutation Y2: the reason is passed through, not fixed."""
 
-    from mobe.daemon.impl.pac.actors.coordinator import RuntimeObservation
+    from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
 
     class _Blind:
         def observe(self, _actor_name: str) -> RuntimeObservation:
@@ -248,7 +248,7 @@ def test_gc_report_carries_an_adapter_bound_refusal_too(tmp_path: Path) -> None:
         logger=lambda *args, **kwargs: None,
         start_thread=False,
     )
-    from mobe.daemon.impl.pac.actors.gc import _Candidate, _Selection
+    from mobe.core.domain.pac.actors.gc import _Candidate, _Selection
 
     gc._select = lambda: _Selection(
         (_Candidate("wf-graph", agent.uri, agent.actor, agent.entity_token),),

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.configuration.launchd_jobs import same_installation_program
+from mobe.core.app.configuration.launchd_jobs import same_installation_program
 
 
 @pytest.fixture

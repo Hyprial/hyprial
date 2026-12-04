@@ -8,8 +8,8 @@ import shutil
 
 import pytest
 
-from mobe.daemon.impl.harnesses.codex import CodexAppServerClient
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.edge.adapters.harness.codex import CodexAppServerClient
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 from mobe.identity import compose_worker_child_launch, resolve_agent_runtime_context
 from mobe.kernel import HarnessLaunchSpec
 from tests.daemon.harnesses.providers.test_daemon_provider_login import (

@@ -4,11 +4,11 @@ import os
 
 import pytest
 
-import mobe.daemon.impl.harnesses.codex.process as codex_harness
-from mobe.daemon.impl.api import ProcessLivenessProbeError
+import mobe.core.edge.adapters.harness.codex.process as codex_harness
+from mobe.core.app.api import ProcessLivenessProbeError
 from mobe.kernel import ProcessLivenessState
-from mobe.daemon.impl.harnesses.codex.process import _OwnedProcessGroup
-from mobe.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
+from mobe.core.edge.adapters.harness.codex.process import _OwnedProcessGroup
+from mobe.core.runtime.harness.streaming.process import StreamingTurnProcess
 
 
 def _record_observation(

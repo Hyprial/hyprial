@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.adapters.lark import Identity
+from mobe.core.edge.adapters.platform.lark import Identity
 
 from ..support import (
     _minimal_adapter,

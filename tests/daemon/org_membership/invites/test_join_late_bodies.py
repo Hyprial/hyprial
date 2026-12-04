@@ -43,21 +43,21 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.composition.actors import ActorHostRegistry
-from mobe.daemon.impl.org.network import ipc
-from mobe.daemon.impl.org.cell_actor.registry import close_org_cell_actors
-from mobe.daemon.impl.org.membership.invites.journal import AcceptJournal
-from mobe.daemon.impl.org.membership.invites.recovery import run_bootstrap
-from mobe.daemon.impl.org.network import binding as org_binding
-from mobe.daemon.impl.org.network.directory import InvalidDeviceQuarantine
-from mobe.daemon.impl.org.network.policy import ACL_POLICY_DOC
-from mobe.daemon.impl.org.network.service import OrgNetworkService
-from mobe.daemon.impl.org.network.tailnet.budget import JoinBudget
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.orgfs.sync import FrameError, SyncRequest, decode_request, encode_request
-from mobe.daemon.impl.orgfs.sync.interface import CATALOG_DOC_IDS
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.app.composition.actors import ActorHostRegistry
+from mobe.core.domain.cells.kinds.org.network import ipc
+from mobe.core.domain.cells.kinds.org.cell_actor.registry import close_org_cell_actors
+from mobe.core.domain.cells.kinds.org.membership.invites.journal import AcceptJournal
+from mobe.core.domain.cells.kinds.org.membership.invites.recovery import run_bootstrap
+from mobe.core.domain.cells.kinds.org.network import binding as org_binding
+from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
+from mobe.core.domain.cells.kinds.org.network.policy import ACL_POLICY_DOC
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
+from mobe.core.domain.cells.kinds.org.network.tailnet.budget import JoinBudget
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.sync import FrameError, SyncRequest, decode_request, encode_request
+from mobe.core.edge.adapters.storage.replicated_spaces.sync.interface import CATALOG_DOC_IDS
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.identity import (
     ACTION_READ,
     ORG_META_DOC,
@@ -66,10 +66,10 @@ from mobe.identity import (
     invite_identifier,
     role_grants_from_document,
 )
-from mobe.identity.impl.device import DeviceRecord, write_device_record
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
 from mobe.kernel import DaemonRequestError, ORGFS_CONTENT_PENDING
 from tests.daemon.orgfs.contracts.support.network import FakeNetwork
-from mobe.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
+from mobe.core.app.application.messaging.orgfs_bridge import TailnetDeviceOwners
 from tests.support.tailnet_membership import FakeMembershipSidecar
 
 OWNER = "owner@example"

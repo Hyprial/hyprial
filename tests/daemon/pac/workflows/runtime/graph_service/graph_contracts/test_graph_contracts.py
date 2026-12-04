@@ -2,10 +2,10 @@ import pytest
 import yaml
 import time
 import threading
-from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from mobe.daemon.impl.pac.storage.store import default_database_path
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService, WorkflowServiceError
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.storage.store import default_database_path
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService, WorkflowServiceError
 
 from ..support import (
     AGENT,
@@ -305,7 +305,7 @@ def test_failure_policy_is_applied_and_alert_survives_close(service, policy, exp
 
 
 def test_delivery_binding_exists_before_transport_and_is_revoked_on_close(service):
-    from mobe.daemon.impl.pac.contracts.delivery import delivery_current
+    from mobe.core.domain.pac.contracts.delivery import delivery_current
 
     svc, _, clock = service
     graph = start(svc, [{"id": "work", "task": "work", "owner": AGENT}])

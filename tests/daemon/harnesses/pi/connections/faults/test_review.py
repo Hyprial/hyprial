@@ -7,7 +7,7 @@ import subprocess
 
 import pytest
 
-from mobe.daemon.impl.harnesses.pi.loader import PI_CONTROLLED_LOADER
+from mobe.core.edge.adapters.harness.pi.loader import PI_CONTROLLED_LOADER
 from ..support import options, reservation, running
 from .test_claims import instrumented
 

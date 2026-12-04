@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
 )
-from mobe.daemon.impl.lifecycle.lifecycle_receipts import LifecycleMutationFailed
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.app.lifecycle.lifecycle_receipts import LifecycleMutationFailed
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 from mobe.kernel import (
     HarnessLaunchSpec,
     LifecycleMutationRequest,

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from mobe.daemon.impl.service_grants import (
+from mobe.core.domain.cells.service_grants import (
     GrantRecipient,
     ServiceEndpoint,
     ServiceGrant,

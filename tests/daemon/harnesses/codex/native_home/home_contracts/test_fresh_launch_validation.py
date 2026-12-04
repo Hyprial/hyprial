@@ -8,18 +8,18 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.codex import (
+from mobe.core.edge.adapters.harness.codex import (
     CodexAgentHomeError,
     CodexInteractiveAppServer,
     _validate_codex_native_load,
     prepare_codex_runtime_context,
 )
-from mobe.daemon.impl.harnesses.codex.launch.inputs import (
+from mobe.core.edge.adapters.harness.codex.launch.inputs import (
     build_codex_launch_inputs,
 )
-from mobe.identity.impl.agents import AgentRegistry
-from mobe.identity.impl.agents.home.config import AgentConfig
-from mobe.identity.impl.agents.runtime import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.config import AgentConfig
+from mobe.core.domain.cells.kinds.agent.runtime import (
     resolve_agent_runtime_context,
 )
 from mobe.kernel import HarnessLaunchSpec
@@ -275,7 +275,7 @@ def test_native_loader_validates_portable_system_config_layer(
     from mobe.kernel import private_metadata_violation as real_violation
 
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.codex.launch.validation.private_metadata_violation",
+        "mobe.core.edge.adapters.harness.codex.launch.validation.private_metadata_violation",
         lambda path, metadata, *, mode: real_violation(path, metadata, mode=mode),
     )
     monkeypatch.setattr(

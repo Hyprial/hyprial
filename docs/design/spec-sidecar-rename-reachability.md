@@ -96,7 +96,7 @@ cli.py:3959  `mobe daemon run` calls migrate_legacy_default_home() BEFORE
 Other call sites, for completeness — ⛔ it is **not** only `mobe init`:
 
 ```
-(all at c4d53fdb; src/mobe/cli.py is blob e4c3df09 there)
+(all at c4d53fdb; src/mobe/cli/__main__.py is blob e4c3df09 there)
 cli.py:3959   mobe daemon run        ⇐ ⭐ THE one that matters — see below
 cli.py:6258   _perform_upgrade
 cli.py:7085   autoupdate run            ⇐ the 12-hourly timer
@@ -592,9 +592,9 @@ A reviewer reading these numbers from a different tree reported every `cli.py` n
 **+25**, and explained it as "dev moved between us". ⛔ It had not:
 
 ```
-git rev-parse 899b0fbc:src/mobe/cli.py  ⇒ e4c3df09…
-git rev-parse c4d53fdb:src/mobe/cli.py  ⇒ e4c3df09…   ⭐ the SAME blob
-git diff --stat 899b0fbc c4d53fdb -- src/mobe/cli.py ⇒ empty
+git rev-parse 899b0fbc:src/mobe/cli/__main__.py  ⇒ e4c3df09…
+git rev-parse c4d53fdb:src/mobe/cli/__main__.py  ⇒ e4c3df09…   ⭐ the SAME blob
+git diff --stat 899b0fbc c4d53fdb -- src/mobe/cli/__main__.py ⇒ empty
 ⇒ 🔑 the file is byte-identical at both commits, so a +25 offset cannot come from the commit
 ⇒ ⇒ ⛔ and no remote ref produces 3984 either (scanned) ⇒ the reading came from an
    uncommitted working tree, not from a different revision

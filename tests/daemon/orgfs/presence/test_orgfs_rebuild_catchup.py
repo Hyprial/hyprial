@@ -39,13 +39,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.orgfs.composition import directory as directory_composition
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.transport import TransportSample
-from mobe.daemon.impl.transport.presence_actor import ActorOnlineTransition
-from mobe.identity.impl.org_directory import DirectoryDevice
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.composition import directory as directory_composition
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.transport.transport import TransportSample
+from mobe.core.edge.adapters.transport.transport.presence_actor import ActorOnlineTransition
+from mobe.core.domain.cells.kinds.org.org_directory import DirectoryDevice
 from tests.daemon.orgfs.mesh.replication.state_support import (
     StateNetwork,
     StatePeers,

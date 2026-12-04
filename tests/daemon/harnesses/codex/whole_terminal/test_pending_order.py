@@ -5,8 +5,8 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.harnesses.codex.observation import whole_session
-from mobe.daemon.impl.harnesses.codex.observation.whole_session import WholeTerminalTurns
+from mobe.core.edge.adapters.harness.codex.observation import whole_session
+from mobe.core.edge.adapters.harness.codex.observation.whole_session import WholeTerminalTurns
 
 from .support import THREAD_ID
 from .test_failure_recovery import wait_until

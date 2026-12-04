@@ -11,10 +11,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from mobe.daemon.impl.cells.codec import encode
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellScope
-from mobe.daemon.impl.cells.ports import CellSpec
-from mobe.daemon.impl.cells.runtime.agents import register_agents
+from mobe.core.domain.cells.codec import encode
+from mobe.core.domain.cells.model import Cell, CellBinding, CellScope
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.domain.cells.runtime.agents import register_agents
 from mobe.identity import org_space_name
 from mobe.kernel import keyed_cell_id, subject_cell_id
 

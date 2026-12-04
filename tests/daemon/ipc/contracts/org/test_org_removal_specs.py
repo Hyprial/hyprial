@@ -14,8 +14,8 @@ import pytest
 
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog.org import ORG_BINDINGS
-from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.org import ORG_BINDINGS
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 _EXPECTED = (
@@ -151,7 +151,7 @@ def test_delete_declares_the_lifecycle_and_sidecar_codes() -> None:
 def test_each_removal_handler_forwards_to_its_ipc_entry(
     monkeypatch: pytest.MonkeyPatch, method: str
 ) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     calls: list[tuple[str, dict[str, Any]]] = []
 
@@ -219,7 +219,7 @@ def test_revision_refresh_and_audit_accept_the_real_journal_shape() -> None:
 def test_execute_keeps_no_holder_and_not_a_member_data(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     for code, data in (
         ("no-holder-online", {"spaceId": "space-x"}),
@@ -246,7 +246,7 @@ def test_execute_keeps_no_holder_and_not_a_member_data(
 def test_removal_keeps_casdoor_and_supervisor_error_codes(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mobe.daemon.impl.org.network import ipc as org_ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc as org_ipc
 
     for method in ("org.leave", "org.remove"):
         for code in ("CASDOOR_GROUP_WRITE_FAILED", "AUTHORITY_UNREACHABLE"):

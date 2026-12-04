@@ -21,9 +21,9 @@ from typing import Any
 from typer.main import get_command
 
 import mobe.cli as installed_cli
-from mobe.shell.impl.cli.runtime import entry as cli
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.runtime import machine_argv as _cli_machine_argv
+from mobe.cli.runtime import entry as cli
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.runtime import machine_argv as _cli_machine_argv
 
 
 ROOT = Path(__file__).resolve().parents[3]

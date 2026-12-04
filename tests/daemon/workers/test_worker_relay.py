@@ -34,20 +34,20 @@ from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
 from mobe.kernel import WorkerBinding
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.kernel import HarnessLaunchSpec
 from mobe.kernel.impl.manysys.ipc import local_ipc_backend
-from mobe.daemon.impl.harnesses.worker_relay import BoundWorkerRelay
-from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.service import InboxService
-from mobe.daemon.impl.mcp import create_mcp_server
+from mobe.core.runtime.harness.worker_relay import BoundWorkerRelay
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.edge.api.mcp import create_mcp_server
 from tests.kernel.ipc.local_ipc.recording_backend import RecordingBackend
-from mobe.daemon.impl.mcp.proxy import StatelessDaemonProxy
-from mobe.daemon.impl.mcp.unix import UnixDaemonConnectionFactory
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.edge.api.mcp.proxy import StatelessDaemonProxy
+from mobe.core.edge.api.mcp.unix import UnixDaemonConnectionFactory
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 ACTOR = "agent:test:isolated:alice"
 OTHER = "agent:test:isolated:bob"
@@ -367,7 +367,7 @@ def test_python_and_typescript_clients_use_same_socket(isolated, monkeypatch):
     if (major, minor) < (22, 6):
         pytest.skip("Node lacks native TypeScript stripping: actual TS carrier NOT_RUN")
     source = (
-        Path(__file__).resolve().parents[3] / 'src/mobe/daemon/impl/harnesses/pi/resources/pi_daemon_ipc.ts'
+        Path(__file__).resolve().parents[3] / 'src/mobe/core/edge/adapters/harness/pi/resources/pi_daemon_ipc.ts'
     )
     script = f"import {{daemonSocketPath,callDaemon}} from {json.dumps(source.as_uri())}; console.log(JSON.stringify({{socket:daemonSocketPath(), result:await callDaemon('identity.whoami',{{actor:{json.dumps(binding.actor)},sessionRef:{json.dumps(binding.session_ref)}}},false)}}));"
     result = subprocess.run(
@@ -404,7 +404,7 @@ def test_half_frame_deadline_and_close_revoke_connections(isolated):
 
 def test_limit_and_unknown_payloads_leave_channel_usable(isolated, monkeypatch):
     _, _, relay, binding = isolated
-    import mobe.daemon.impl.harnesses.turn_delivery.channel.worker_relay as module
+    import mobe.core.runtime.harness.turn_delivery.channel.worker_relay as module
 
     monkeypatch.setattr(module, "MAX_FRAME_BYTES", 4096)
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as peer:

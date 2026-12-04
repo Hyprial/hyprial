@@ -13,8 +13,8 @@ import time
 
 import pytest
 
-from mobe.identity.impl.identity_transaction import IdentityTransactionLock
-from mobe.identity.impl.onboarding.ports import (
+from mobe.core.app.identity.impl.identity_transaction import IdentityTransactionLock
+from mobe.core.domain.cells.kinds.user.onboarding.ports import (
     AuthProfile,
     CommitPermit,
     HttpTransport,
@@ -22,7 +22,7 @@ from mobe.identity.impl.onboarding.ports import (
     IdentityPublicState,
     IdentitySnapshot,
 )
-from mobe.identity.impl.onboarding.service import IdentityCredentialService
+from mobe.core.domain.cells.kinds.user.onboarding.service import IdentityCredentialService
 from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc
 
 

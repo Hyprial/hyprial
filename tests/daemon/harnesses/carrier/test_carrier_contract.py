@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from mobe.daemon.impl.harnesses.carrier.contract import (
+from mobe.core.runtime.harness.carrier.contract import (
     IPC_SESSION_TURN_ENDED,
     IPC_SESSION_TURN_STARTED,
     CarrierPort,
@@ -18,8 +18,8 @@ from mobe.daemon.impl.harnesses.carrier.contract import (
     SettleOutcome,
     settle_injected,
 )
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.batch import (
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.batch import (
     BatchRow,
     BatchSelection,
     BatchBounds,
@@ -27,8 +27,8 @@ from mobe.daemon.impl.inbox.batch import (
     render_full,
     render_scalar_summary,
 )
-from mobe.daemon.impl.inbox.contracts.settlement import settle_hint_for
-from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
+from mobe.core.domain.messaging.inbox.contracts.settlement import settle_hint_for
+from mobe.core.edge.api.ipc.router import _IPC_STATS_METHODS
 from tests.daemon.application.transport.channel.support import (
     _close_application_domains as _close_application_domains,
 )
@@ -240,9 +240,9 @@ def test_harness_result_defaults_to_done_for_streaming_and_turn_carriers() -> No
     from dataclasses import fields
     import pytest
 
-    from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
-    from mobe.daemon.impl.harnesses.streaming.process import SequentialTurnProcess
-    from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import (
+    from mobe.core.app.api import HarnessResult, HarnessResultStatus
+    from mobe.core.runtime.harness.streaming.process import SequentialTurnProcess
+    from mobe.core.runtime.harness.turn_delivery.turn.turn_runtime import (
         TurnDeliveryProjection,
         TurnResultProjection,
     )
@@ -298,7 +298,7 @@ def test_harness_result_defaults_to_done_for_streaming_and_turn_carriers() -> No
 def test_codex_carrier_store_hardens_parent_and_sqlite_file_via_manysys(
     monkeypatch, tmp_path: Path
 ) -> None:
-    import mobe.daemon.impl.harnesses.carrier.codex_carrier_store as store_module
+    import mobe.core.runtime.harness.carrier.codex_carrier_store as store_module
     from mobe.kernel import harden_private_path as real_harden
 
     hardened: list[tuple[Path, int]] = []

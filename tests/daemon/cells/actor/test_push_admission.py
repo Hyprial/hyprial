@@ -9,7 +9,7 @@ restart republishes an equivalent entry.  Nothing here drives delivery.
 
 from __future__ import annotations
 
-from mobe.daemon.impl.cells.actor import (
+from mobe.core.domain.cells.actor import (
     CellActorRegistry,
     CellActorSnapshot,
     CellActorState,
@@ -21,7 +21,7 @@ from mobe.kernel import (
     STATE_AUTHORITY,
     SupervisionPolicy,
 )
-from mobe.kernel.impl.actor_runtime.contracts import ActorFailedError
+from mobe.core.engine.contracts import ActorFailedError
 from tests.daemon.cells.actor.actor_support import (
     Log,
     PoisonExtension,

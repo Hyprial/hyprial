@@ -117,7 +117,7 @@ footer { color: var(--muted); font-size: 12px; }
   </header>
   <div class="top-grid">
     <section class="card wide"><h2>各阶段与总推进进度</h2><p class="progress-legend"><span class="key done"></span>已合入 dev 并归档　<span class="key busy"></span>在途</p><div id="progress"></div></section>
-    <section class="card"><h2>合入顺序与基线</h2><div class="stack"><div>开发自测 → 固定提交 → cc-user-cell-review 独立审核 → CI 通过 → 合入 dev 并归档</div><div>最多两张卡同时开发、独审或等 CI。独审和 CI 通过并登记待合并后释放名额。每个子 PR 尽量控制在 50 个文件内。#147 在子 PR 全部合入后收口。</div><div>dev <span id="dev">读取中</span> · <a data-repo-path="/pull/147#issuecomment-7384153119">已通过的计划 9809699a</a></div></div></section>
+    <section class="card"><h2>合入顺序与基线</h2><div class="stack"><div>开发自测 → 固定提交 → cc-user-cell-review 独立审核 → CI 与基线核对 → 合入 dev 并归档</div><div>最多两张卡同时开发、独审或等 CI。独审通过，CI 全绿或已核实仅继承基线失败，登记待合并后释放名额。每个子 PR 尽量控制在 50 个文件内。#147 在子 PR 全部合入后收口。</div><div>dev <span id="dev">读取中</span> · <a data-repo-path="/pull/147#issuecomment-7384153119">已通过的计划 9809699a</a></div></div></section>
     <section class="card"><h2>本线实时指标</h2><div class="stats-grid" id="stats"></div></section>
   </div>
   <section class="card"><h2>当前施工任务</h2><div id="active"></div></section>
@@ -190,10 +190,21 @@ function ciState(pr) {
   return states.find(s => s !== "SUCCESS") || "SUCCESS";
 }
 
+function inheritedFailure(card, pr) {
+  if (card.handoff !== "待合并（基线同红）" || ciState(pr) !== "FAILURE" || !pr.checks?.length) return false;
+  const finished = ["SUCCESS","FAILURE","SKIPPED","NEUTRAL"];
+  if (pr.checks.some(check => !finished.includes(check.result))) return false;
+  const gate = pr.checks.find(check => check.name === "gate" && check.result === "FAILURE");
+  const run = gate?.url?.split("/job/")[0];
+  if (!run || verdict(card,"基线对照",pr.head) !== "PASS") return false;
+  return [...card.notes].reverse().map(note => bodyOf(note).split(/\s+/)).find(words =>
+    words[0] === "基线对照" && words[2] === pr.head)?.[3] === run;
+}
+
 function canStack(card, pr, github) {
   return !github.error && /^UC\d+[a-z]?$/.test(card.id) && card.stage !== "maybe" && pr?.state === "OPEN"
     && !pr.draft && pr.base === "dev" && /^[a-f0-9]{40}$/.test(pr.head)
-    && ["SUCCESS","PENDING","EXPECTED","IN_PROGRESS","QUEUED"].includes(ciState(pr))
+    && (["SUCCESS","PENDING","EXPECTED","IN_PROGRESS","QUEUED"].includes(ciState(pr)) || inheritedFailure(card, pr))
     && verdict(card,"cc-user-cell-review",pr.head) === "PASS";
 }
 
@@ -298,8 +309,9 @@ function entry(card, github, byId) {
     const dependencyPr = github.prs?.[asNum(dependency.artifact)];
     return !archived(dependency) && !mergedDev(dependencyPr) && !canStack(dependency,dependencyPr,github);
   });
-  const released = canStack(card,pr,github) && ciState(pr) === "SUCCESS" && card.handoff === "待合并"
+  const green = pr?.state === "OPEN" && ciState(pr) === "SUCCESS" && card.handoff === "待合并"
     && pr.checks.some(check=>check.result === "SUCCESS") && verdict(card,"CI",pr.head) === "PASS";
+  const released = canStack(card,pr,github) && (green || inheritedFailure(card, pr));
   const done = archived(card) && mergedDev(pr);
   const busy = !released && !mergedDev(pr) && !done && card.stage !== "maybe" && !archived(card) && (card.stage === "doing" || pr?.state === "OPEN" || (number && !pr));
   let label, color;
@@ -307,7 +319,7 @@ function entry(card, github, byId) {
   else if (card.stage === "maybe") [label,color]=["已搁置","blocked"];
   else if (archived(card)) [label,color]=["已归档","done"];
   else if (mergedDev(pr)) [label,color]=["已合入 · 待归档","ready"];
-  else if (released) [label,color]=["待合并","ready"];
+  else if (released) [label,color]=[card.handoff,"ready"];
   else if (pr?.state === "OPEN" && ciState(pr) === "FAILURE") [label,color]=["CI 失败","blocked"];
   else if (pr?.state === "OPEN" && !pr.draft && canStack(card,pr,github))
     [label,color]=ciState(pr) === "SUCCESS" ? ["待登记","working"] : ["等待 CI","working"];

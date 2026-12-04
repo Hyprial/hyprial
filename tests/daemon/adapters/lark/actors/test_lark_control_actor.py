@@ -1,6 +1,6 @@
 import threading
 
-from mobe.daemon.impl.adapters.lark.worker.control import ControlIoOwner
+from mobe.core.edge.adapters.platform.lark.worker.control import ControlIoOwner
 
 
 def test_control_timeout_keeps_native_receipt_custody_and_bounds_next_admission():

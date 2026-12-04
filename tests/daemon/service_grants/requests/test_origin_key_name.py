@@ -7,12 +7,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
-from mobe.daemon.impl.service_connect import ServiceManager
-from mobe.daemon.impl.service_grants import service as grant_service
-from mobe.daemon.impl.service_grants.consumer import LEDGER_RELPATH, GrantConsumer
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.services.service_connect import ServiceManager
+from mobe.core.domain.cells.service_grants import service as grant_service
+from mobe.core.domain.cells.service_grants.consumer import LEDGER_RELPATH, GrantConsumer
 from mobe.identity import DeviceRecord, read_user_provider_value, write_device_record
 from mobe.kernel import create_actor_host
 from tests.daemon.service_connect.support import FakeController, ManualScheduler

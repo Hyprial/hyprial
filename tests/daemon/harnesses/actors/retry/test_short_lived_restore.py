@@ -2,7 +2,7 @@
 import time
 
 from mobe.kernel import HarnessLaunchSpec, ProcessLiveness, ProcessLivenessState
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
 
 class Process:

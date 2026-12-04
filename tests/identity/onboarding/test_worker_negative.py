@@ -18,11 +18,11 @@ from typing import Any
 
 import pytest
 
-from mobe.identity.impl.identity_transaction import IdentityTransactionLock
-from mobe.identity.impl.onboarding.credentials import flow as credential_flow
-from mobe.identity.impl.onboarding.credentials import permit_ledger
-from mobe.identity.impl.onboarding.identity_record import write_settings_identity
-from mobe.identity.impl.onboarding.ports import (
+from mobe.core.app.identity.impl.identity_transaction import IdentityTransactionLock
+from mobe.core.domain.cells.kinds.user.onboarding.credentials import flow as credential_flow
+from mobe.core.domain.cells.kinds.user.onboarding.credentials import permit_ledger
+from mobe.core.domain.cells.kinds.user.onboarding.identity_record import write_settings_identity
+from mobe.core.domain.cells.kinds.user.onboarding.ports import (
     AuthProfile,
     CommitPermit,
     IdentityError,
@@ -30,7 +30,7 @@ from mobe.identity.impl.onboarding.ports import (
     IdentityWorkerError,
     IdentityWorkerProtocolError,
 )
-from mobe.identity.impl.onboarding.service import IdentityCredentialService
+from mobe.core.domain.cells.kinds.user.onboarding.service import IdentityCredentialService
 from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -914,10 +914,10 @@ def test_concurrent_begin_allows_one_operation_and_does_not_overwrite_op(
 def test_public_proxy_imports_no_worker_or_credential_module() -> None:
     probe = (
         "import sys\n"
-        "import mobe.identity.impl.onboarding.service\n"
+        "import mobe.core.domain.cells.kinds.user.onboarding.service\n"
         "forbidden = [\n"
-        "    'mobe.identity.impl.onboarding.worker',\n"
-        "    'mobe.identity.impl.onboarding.credentials',\n"
+        "    'mobe.core.domain.cells.kinds.user.onboarding.worker',\n"
+        "    'mobe.core.domain.cells.kinds.user.onboarding.credentials',\n"
         "    'mobe.daemon',\n"
         "    'mobe.shell',\n"
         "]\n"

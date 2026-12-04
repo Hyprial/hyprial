@@ -10,7 +10,7 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import RequestPortError
-from mobe.shell.impl.cli.commands.service import commands, network
+from mobe.cli.commands.service import commands, network
 
 
 class FakeServices:
@@ -31,7 +31,7 @@ class FakeServices:
         return self.response
 
     def _execute(self, operation, *, json_output: bool, **_: object) -> None:
-        from mobe.shell.impl.cli.output import run_command
+        from mobe.cli.output import run_command
 
         run_command(operation, json_output=json_output, require_home=None)
 

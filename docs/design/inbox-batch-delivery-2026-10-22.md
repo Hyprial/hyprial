@@ -25,7 +25,7 @@ not create a second inbox or a durable batch ledger.
 
 ## 2. Placement and dependency direction
 
-Add the deep module `mobe.daemon.impl.inbox.batch`:
+Add the deep module `mobe.core.domain.messaging.inbox.batch`:
 
 - `contract.py`: immutable snapshot/item/render result types, wire projection, class
   and expected-action classification;

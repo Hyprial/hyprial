@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.provider_keys.launch import held_slots, launch_resolver
+from mobe.core.edge.adapters.provider.provider_key_management.launch import held_slots, launch_resolver
 from mobe.identity import SecretResolutionError
 from mobe.kernel import ipc_errors
 
@@ -120,8 +120,8 @@ def test_the_environment_cannot_open_the_gate(harness, monkeypatch):
 
 
 def test_launch_uses_the_single_storage_gate_reader(harness, monkeypatch):
-    from mobe.daemon.impl.provider_keys import launch
-    from mobe.daemon.impl.provider_keys.storage import gate
+    from mobe.core.edge.adapters.provider.provider_key_management import launch
+    from mobe.core.edge.adapters.provider.provider_key_management.storage import gate
 
     homes = []
 

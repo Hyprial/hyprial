@@ -59,9 +59,9 @@ def test_kernel_has_no_parse_channel_uri() -> None:
 @pytest.mark.parametrize(
     "module",
     [
-        "mobe.identity.impl.users.profile",
-        "mobe.identity.impl.users._store_lock",
-        "mobe.daemon.impl.identity.profiles",
+        "mobe.core.domain.cells.kinds.user.users.profile",
+        "mobe.core.domain.cells.kinds.user.users._store_lock",
+        "mobe.core.app.identity.profiles",
     ],
 )
 def test_retired_modules_do_not_import(module: str) -> None:
@@ -70,7 +70,7 @@ def test_retired_modules_do_not_import(module: str) -> None:
 
 
 def test_the_capability_store_module_is_the_one_survivor_of_users() -> None:
-    module = importlib.import_module("mobe.identity.impl.users.runtime_capabilities")
+    module = importlib.import_module("mobe.core.domain.cells.kinds.user.users.runtime_capabilities")
 
     for name in ("RuntimeCapability", "RuntimeCapabilityError", "RuntimeCapabilityStore"):
         assert hasattr(module, name)

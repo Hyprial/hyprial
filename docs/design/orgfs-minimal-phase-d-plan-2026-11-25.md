@@ -5,7 +5,7 @@
 冲突或设计未覆盖之处列在 §6，不在本文里自行变通。
 
 基线：分支 `design/orgfs-phase-d-plan`，已合入 `intg/orgfs-minimal` 的 `9ce104fe73`（C1–C5 已在树内）。
-路径相对仓库根；`orgfs/` 指 `src/mobe/daemon/impl/orgfs/`，表中省略该前缀。证据等级：**[码]** 读代码确认；
+路径相对仓库根；`orgfs/` 指 `src/mobe/core/edge/adapters/storage/replicated_spaces/`，表中省略该前缀。证据等级：**[码]** 读代码确认；
 **[推]** 推断；**[报]** 取自阶段 A / C 报告、本人没有复核。
 
 ## 0. 读了什么、没读什么

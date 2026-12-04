@@ -3,10 +3,10 @@ from __future__ import annotations
 import sqlite3
 from types import SimpleNamespace
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.biz.impl.routine.execution.service import RoutineFacade, RoutineService
-from mobe.biz.impl.routine.storage.store import RoutineRow, RoutineSnapshot
-from mobe.biz.impl.routine.templates import render_template
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.pac.routine.execution.service import RoutineFacade, RoutineService
+from mobe.core.domain.pac.routine.storage.store import RoutineRow, RoutineSnapshot
+from mobe.core.domain.pac.routine.templates import render_template
 
 
 class _RoutineList:
@@ -207,7 +207,7 @@ def test_routine_coordinator_uses_shared_matrix_resolver(monkeypatch) -> None:
         calls.append(tier)
         return choice
 
-    monkeypatch.setattr("mobe.daemon.impl.dispatch.matrix.resolve", resolve)
+    monkeypatch.setattr("mobe.core.domain.messaging.dispatch.matrix.resolve", resolve)
     app.handle = lambda method, params: {
         "actor": "agent:test:isolated:coordinator",
         "operation": params["operationId"],

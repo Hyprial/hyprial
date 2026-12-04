@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from mobe.daemon.impl.application.onboarding.first_run.port import FirstRunAttemptPort
-from mobe.daemon.impl.request_catalog.onboarding.handlers import onboarding_status
-from mobe.daemon.impl.request_catalog.onboarding.state import CallContext, Surface
+from mobe.core.app.application.onboarding.first_run.port import FirstRunAttemptPort
+from mobe.core.edge.api.request_catalog.onboarding.handlers import onboarding_status
+from mobe.core.edge.api.request_catalog.onboarding.state import CallContext, Surface
 
 SURFACE = Surface(
     home_binding="/tmp/home",

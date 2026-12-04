@@ -2,11 +2,11 @@ import json
 import threading
 import time
 
-from mobe.daemon.impl.inbox.tracking.watchdog import UNFETCHED_ALERT_MS
-from mobe.daemon.impl.operations.watchdog_actor import AsyncInboxWatchdog, AsyncQuotaWatchdog, AlertDeliveryOutcome
-from mobe.biz.impl.usage import SourceSnapshot, QuotaWindow
+from mobe.core.domain.messaging.inbox.tracking.watchdog import UNFETCHED_ALERT_MS
+from mobe.core.app.operations.watchdog_actor import AsyncInboxWatchdog, AsyncQuotaWatchdog, AlertDeliveryOutcome
+from mobe.core.app.usage.collection import SourceSnapshot, QuotaWindow
 from mobe.daemon import QuotaWatchdogDeps
-from mobe.shell.impl.daemon_wiring.quota import quota_evaluator_factory
+from mobe.core.app.daemon_wiring.quota import quota_evaluator_factory
 
 
 def _wait(predicate):
@@ -174,9 +174,9 @@ def test_uncertain_receipt_retry_preserves_native_identity(tmp_path, actor_host)
 
 
 def test_old_failed_completion_cannot_acknowledge_new_alert_attempt(tmp_path, actor_host):
-    from mobe.kernel.impl.actor_runtime import AdmissionResult
-    from mobe.kernel.impl.actor_runtime.effects import EffectCompleted
-    from mobe.daemon.impl.operations.watchdog_actor import RetryAlerts
+    from mobe.core.engine import AdmissionResult
+    from mobe.core.engine.effects import EffectCompleted
+    from mobe.core.app.operations.watchdog_actor import RetryAlerts
 
     entered, release = threading.Event(), threading.Event()
     calls = []
@@ -213,7 +213,7 @@ def test_old_failed_completion_cannot_acknowledge_new_alert_attempt(tmp_path, ac
 
 
 def test_new_alert_after_cooldown_has_a_distinct_durable_identity(tmp_path, actor_host):
-    from mobe.daemon.impl.inbox.tracking.watchdog import REPEAT_AFTER_MS
+    from mobe.core.domain.messaging.inbox.tracking.watchdog import REPEAT_AFTER_MS
 
     now = [UNFETCHED_ALERT_MS + 1]
     deliveries = []

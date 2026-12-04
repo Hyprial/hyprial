@@ -5,7 +5,7 @@ from importlib.util import resolve_name
 from pathlib import Path
 import re
 
-_LOGIN_MODULES = {"mobe.login", "mobe.shell.login", "mobe.shell.impl.login", "mobe.shell.impl.login.flow", "mobe.shell.impl.login.oidc"}
+_LOGIN_MODULES = {"mobe.login", "mobe.shell.login", "mobe.core.app.login", "mobe.core.app.login.flow", "mobe.core.app.login.oidc"}
 _GETTER = ast.parse('''
 def __getattr__(name: str):
     try:

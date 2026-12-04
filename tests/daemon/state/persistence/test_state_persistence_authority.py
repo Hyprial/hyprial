@@ -8,19 +8,19 @@ from pathlib import Path
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import ActorState, AdmissionResult
-from mobe.daemon.impl.desired_state import (
+from mobe.core.engine import ActorState, AdmissionResult
+from mobe.core.runtime.agent.desired_state import (
     DesiredState, DesiredStateStore, InteractiveSession,
 )
 from mobe.kernel import DesiredStateError, HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
-from mobe.daemon.impl.state_db import StateDatabase
+from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
+from mobe.core.app.state_db import StateDatabase
 from mobe.kernel import LifecycleMutationRequest
-from mobe.daemon.impl.operations.session_ports import RegisterSessionCommand
-from mobe.daemon.impl.session_actor import SessionActor
-from mobe.daemon.impl.operations.session_ports import SessionMutationCompleted
+from mobe.core.app.operations.session_ports import RegisterSessionCommand
+from mobe.core.runtime.harness.session_actor import SessionActor
+from mobe.core.app.operations.session_ports import SessionMutationCompleted
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.state_persistence import (
+from mobe.core.app.state_persistence import (
     DesiredQuery,
     JournalQuery,
     RecordSessionAgentEffects,
@@ -40,7 +40,7 @@ def _authority(tmp_path: Path, actor_host, **kwargs) -> StatePersistenceAuthorit
 
 def test_start_failures_are_readable_through_the_production_journal_port(tmp_path, actor_host):
     from dataclasses import replace
-    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation, LifecycleState
+    from mobe.core.app.lifecycle_manager import LifecycleOperation, LifecycleState
     from tests.daemon.lifecycle.process.manager.support import _spec
 
     authority = _authority(tmp_path, actor_host)

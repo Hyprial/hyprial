@@ -15,17 +15,17 @@ from pathlib import Path
 import pytest
 
 import mobe.identity as identity_api
-from mobe.identity.impl.agents.runtime.secrets import (
+from mobe.core.domain.cells.kinds.agent.runtime.secrets import (
     SecretEnvironmentNameRejected,
     SecretGrant,
     SecretSource,
 )
 
-from mobe.daemon.impl.transfer.archive.bundle import export_bundle, load_manifest
-from mobe.daemon.impl.transfer.archive.env_credentials import (
+from mobe.core.engine.transfer.archive.bundle import export_bundle, load_manifest
+from mobe.core.engine.transfer.archive.env_credentials import (
     resolve_env_credentials,
 )
-from mobe.daemon.impl.transfer.archive.envelope import (
+from mobe.core.engine.transfer.archive.envelope import (
     ENVELOPE_RELPATH,
     EnvCredential,
     envelope_json_bytes,
@@ -33,7 +33,7 @@ from mobe.daemon.impl.transfer.archive.envelope import (
     plan_credential_seal,
     seal_credential_envelope,
 )
-from mobe.daemon.impl.transfer.landing.credentials import (
+from mobe.core.engine.transfer.landing.credentials import (
     CREDENTIAL_REAUTH_REQUIRED,
     CREDENTIAL_RESTORABLE,
     plan_credential_landing,

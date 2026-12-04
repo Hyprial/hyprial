@@ -17,7 +17,7 @@ REPOSITORY: Final = next(
 )
 SOURCE_PACKAGE: Final = REPOSITORY / "src" / "mobe"
 SURFACE_DATA: Final = Path(__file__).with_name("post_install_surface.json")
-LAZY_TARGET: Final = "mobe.daemon.impl.configuration.home_guard"
+LAZY_TARGET: Final = "mobe.core.app.configuration.home_guard"
 SCENARIOS: Final = (
     "reconciled",
     "not-reconciled",
@@ -99,7 +99,7 @@ def mutate_function_statement(
 
 
 def add_called_helper(package_root: Path) -> str:
-    module = "mobe.shell.impl.cli.commands.common.pending_restart"
+    module = "mobe.cli.commands.common.pending_restart"
     path = _module_path(package_root, module)
     source = path.read_text(encoding="utf-8")
     tree = ast.parse(source)
@@ -349,7 +349,7 @@ sys.path.insert(0, package_root)
 # Reject the dedicated mutation target from process start so it cannot become
 # resident before the general post-swap fence is activated.
 blocked_imports = []
-mutation_target = "mobe.daemon.impl.configuration.home_guard"
+mutation_target = "mobe.core.app.configuration.home_guard"
 class RejectMutationTarget:
     def find_spec(self, fullname, path=None, target=None):
         del path, target
@@ -362,9 +362,9 @@ class RejectMutationTarget:
 mutation_fence = RejectMutationTarget()
 sys.meta_path.insert(0, mutation_fence)
 
-import mobe.shell.impl.cli.runtime.entry  # installs the explicit CLI composition
-from mobe.shell.impl.cli.commands.common import support as _support
-from mobe.shell.impl.cli.commands.common.services import get_services as _get_services
+import mobe.cli.runtime.entry  # installs the explicit CLI composition
+from mobe.cli.commands.common import support as _support
+from mobe.cli.commands.common.services import get_services as _get_services
 _services = _get_services()
 
 # The old interpreter resolves every dependency before the destructive install.
@@ -372,19 +372,19 @@ prime_result = _services._prime_post_install_restart_imports()
 primed = prime_result if isinstance(prime_result, frozenset) else frozenset(
     name for name in sys.modules if name == "mobe" or name.startswith("mobe.")
 )
-assert "mobe.daemon.impl.configuration.home_guard" not in primed
+assert "mobe.core.app.configuration.home_guard" not in primed
 
 def old_module(name):
     # This fixture dependency is loaded from the OLD tree before the swap. It
     # must not assume that a newer primer already includes the r5 surface.
     return sys.modules.get(name) or importlib.import_module(name)
 
-commands = old_module("mobe.shell.impl.cli.commands.upgrade.commands")
-pending = old_module("mobe.shell.impl.cli.commands.common.pending_restart")
-service = old_module("mobe.shell.impl.cli.commands.daemon.service")
-alert = old_module("mobe.daemon.impl.autoupdate.alert")
-updates = old_module("mobe.daemon.impl.updates")
-old_module("mobe.shell.impl.gui.apps")
+commands = old_module("mobe.cli.commands.upgrade.commands")
+pending = old_module("mobe.cli.commands.common.pending_restart")
+service = old_module("mobe.cli.commands.daemon.service")
+alert = old_module("mobe.core.app.autoupdate.alert")
+updates = old_module("mobe.core.app.updates")
+old_module("mobe.gui.apps")
 
 # Record every replacement of a loaded product function. M2 may replace only
 # true process/socket/service/transport boundaries, never a function in the M1

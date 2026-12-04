@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from mobe.biz.impl.hooks.reminder import reply_reminder_text
+from mobe.core.app.biz_hooks.reminder import reply_reminder_text
 
 HINT = "；回复用 reply，无需回复用 ack"
 

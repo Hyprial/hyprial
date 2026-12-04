@@ -6,8 +6,8 @@ from types import SimpleNamespace
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 def _isolated_step_client(tmp_path):
@@ -49,7 +49,7 @@ def test_doctor_exposes_fix_and_daemon_upgrade_is_the_only_executor() -> None:
 
 
 def test_autoupdate_scheduler_calls_daemon_upgrade_run(monkeypatch, tmp_path) -> None:
-    from mobe.daemon.impl.autoupdate import InProcessAutoUpdateScheduler
+    from mobe.core.app.autoupdate import InProcessAutoUpdateScheduler
 
     commands: list[list[str]] = []
 
@@ -66,11 +66,11 @@ def test_autoupdate_scheduler_calls_daemon_upgrade_run(monkeypatch, tmp_path) ->
 
 
 def test_doctor_reports_pending_steps_and_fix_runs_them(tmp_path, monkeypatch) -> None:
-    from mobe.shell.impl.cli.commands.doctor import upgrade_steps as module
+    from mobe.cli.commands.doctor import upgrade_steps as module
 
     (tmp_path / "home").mkdir()
     monkeypatch.setattr(module, "get_services", lambda: _isolated_step_client(tmp_path))
-    monkeypatch.setattr("mobe.daemon.impl.upgrade.steps.mcp_entry.legacy_processes", lambda **_: [])
+    monkeypatch.setattr("mobe.core.app.upgrade.steps.mcp_entry.legacy_processes", lambda **_: [])
     pending = module._upgrade_steps_doctor_check(fix=False)
     assert pending["name"] == "upgrade-steps"
     assert pending["status"] == "warn"
@@ -81,7 +81,7 @@ def test_doctor_reports_pending_steps_and_fix_runs_them(tmp_path, monkeypatch) -
 
 
 def test_doctor_warns_and_marks_relaunch_for_live_legacy_process(tmp_path, monkeypatch) -> None:
-    from mobe.shell.impl.cli.commands.doctor import upgrade_steps as module
+    from mobe.cli.commands.doctor import upgrade_steps as module
 
     (tmp_path / "home").mkdir()
     (tmp_path / "state").mkdir()
@@ -96,7 +96,7 @@ def test_doctor_warns_and_marks_relaunch_for_live_legacy_process(tmp_path, monke
 
 def test_doctor_detects_late_legacy_file_without_writing(tmp_path, monkeypatch) -> None:
     import json
-    from mobe.shell.impl.cli.commands.doctor import upgrade_steps as module
+    from mobe.cli.commands.doctor import upgrade_steps as module
 
     (tmp_path / "home").mkdir()
     (tmp_path / "state").mkdir()
@@ -105,7 +105,7 @@ def test_doctor_detects_late_legacy_file_without_writing(tmp_path, monkeypatch) 
                     encoding="utf-8")
     before = late.read_bytes()
     monkeypatch.setattr(module, "get_services", lambda: _isolated_step_client(tmp_path))
-    monkeypatch.setattr("mobe.daemon.impl.upgrade.steps.mcp_entry.legacy_processes", lambda **_: [])
+    monkeypatch.setattr("mobe.core.app.upgrade.steps.mcp_entry.legacy_processes", lambda **_: [])
     check = module._upgrade_steps_doctor_check(fix=False)
     assert check["status"] == "warn"
     assert check["legacyArgvFiles"] == [str(late)]
@@ -115,7 +115,7 @@ def test_doctor_detects_late_legacy_file_without_writing(tmp_path, monkeypatch) 
 def test_doctor_reports_a_malformed_upgrade_status_as_unavailable(monkeypatch) -> None:
     """``steps`` and ``pending`` are required; their absence is not 'all done'."""
 
-    from mobe.shell.impl.cli.commands.doctor import upgrade_steps
+    from mobe.cli.commands.doctor import upgrade_steps
 
     services = SimpleNamespace(
         runtime=SimpleNamespace(request=lambda method, params=None, **kw: {"running": True}),

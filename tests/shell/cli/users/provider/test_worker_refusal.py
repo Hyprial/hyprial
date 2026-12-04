@@ -49,7 +49,7 @@ SECRET_COMMANDS = [
 
 
 def _spy_reader(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    from mobe.shell.impl.cli.commands.user import provider as user_provider
+    from mobe.cli.commands.user import provider as user_provider
 
     reads: list[str] = []
 

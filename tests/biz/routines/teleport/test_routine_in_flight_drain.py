@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.biz.impl.routine.execution.service import RoutineServiceError
+from mobe.core.domain.pac.routine.execution.service import RoutineServiceError
 
 from .support import (
     ALPHA,

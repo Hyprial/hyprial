@@ -6,7 +6,7 @@ import pytest
 import websockets
 from websockets.exceptions import ConnectionClosed
 
-from mobe.daemon.impl.adapters.common.transport import (
+from mobe.core.edge.adapters.platform.common.transport import (
     WebSocketCloseOrigin,
     WebSocketLocalClose,
     WebSocketOpenError,

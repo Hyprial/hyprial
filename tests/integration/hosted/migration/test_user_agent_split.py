@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.user_agent import CREATED, ensure_user_agent
+from mobe.core.domain.cells.user_agent import CREATED, ensure_user_agent
 from mobe.identity import AgentRegistry
 
 ROOT = Path(__file__).resolve().parents[4]

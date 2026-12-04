@@ -25,7 +25,7 @@ Step 2 (between prepare and quiesce)
 - D: the drain timeout is ``AgentTeleportService(..., drain_timeout_seconds=
   ROUTINE_DRAIN_TIMEOUT_SECONDS)``, the module constant
   ``ROUTINE_DRAIN_TIMEOUT_SECONDS = 120.0`` in
-  ``mobe.daemon.impl.teleport.source.service`` (§2 "routine 在途等待上限缺省
+  ``mobe.core.engine.teleport.source.service`` (§2 "routine 在途等待上限缺省
   120 s"); the keyword overrides it per service.
 - D: then ``export(name)`` for every migrating routine (listed order), still
   before ``host.quiesce``, so an unreadable definition fails before the home
@@ -74,7 +74,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.teleport.protocol import (
+from mobe.core.engine.teleport.protocol import (
     CommitReply,
     CommitRequest,
     ReceiveReply,
@@ -249,7 +249,7 @@ def routine_rig(tmp_path: Path, **service_kwargs: Any) -> RoutineRig:
 
 
 def service_module() -> Any:
-    return importlib.import_module("mobe.daemon.impl.teleport.source.service")
+    return importlib.import_module("mobe.core.engine.teleport.source.service")
 
 
 def original_state() -> dict[str, bool]:

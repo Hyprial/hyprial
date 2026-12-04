@@ -14,15 +14,15 @@ from typer.testing import CliRunner
 
 from mobe.kernel import ipc_errors
 
-import mobe.daemon.impl.updates as updates
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.upgrade.autoupdate as _cli_owner_1
+import mobe.core.app.updates as updates
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.upgrade.autoupdate as _cli_owner_1
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from urllib.parse import urlsplit as _urlsplit
-from mobe.daemon.impl.updates import FORGEJO_GIT_URL as _FORGEJO_GIT_URL
+from mobe.core.app.updates import FORGEJO_GIT_URL as _FORGEJO_GIT_URL
 _FORGEJO_HOST = _urlsplit(_FORGEJO_GIT_URL).hostname
 
 
@@ -53,7 +53,7 @@ def _enable_auto_upgrade(home: Path) -> None:
 
 def test_post_install_import_failure_reports_daemon_recovery(monkeypatch, tmp_path):
     """A restart import failure after install reports daemon recovery."""
-    from mobe.shell.impl.cli.commands.upgrade import commands
+    from mobe.cli.commands.upgrade import commands
 
     monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
@@ -67,7 +67,7 @@ def test_post_install_import_failure_reports_daemon_recovery(monkeypatch, tmp_pa
     monkeypatch.setattr(commands, "_install_locked_requirement", lambda **kw: (subprocess.CompletedProcess([], 0, "installed", ""), new))
 
     def broken_restart(*args, **kwargs):
-        raise ModuleNotFoundError("No module named 'mobe.identity.impl.identity_transaction'")
+        raise ModuleNotFoundError("No module named 'mobe.core.app.identity.impl.identity_transaction'")
 
     monkeypatch.setattr(commands, "_restart_daemon_onto_install", broken_restart)
     with pytest.raises(_cli_get_services().CliError) as caught:
@@ -80,7 +80,7 @@ def test_post_install_import_failure_reports_daemon_recovery(monkeypatch, tmp_pa
 
 def test_post_install_path_is_primed_before_install(monkeypatch, tmp_path):
     """No old/new module mixture is deferred to the recovery catch path."""
-    from mobe.shell.impl.cli.commands.upgrade import commands
+    from mobe.cli.commands.upgrade import commands
 
     monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
@@ -443,7 +443,7 @@ def test_lark_auth_timer_check_degrades_and_never_raises(
     """The hook must be invisible on machines without lark-cli and must
     collapse any failure into the record instead of failing the timer."""
 
-    from mobe.daemon.impl.adapters.lark.credentials import reauth
+    from mobe.core.edge.adapters.platform.lark.credentials import reauth
 
     monkeypatch.setattr(reauth, "find_lark_cli", lambda: None)
     assert _cli_get_services()._lark_auth_timer_check() is None

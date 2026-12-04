@@ -18,7 +18,7 @@ from mcp.client.session import ClientSession
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server  # noqa: E402
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server  # noqa: E402
 
 
 GROUP_ID = "g.contractgroupaaaaaaaaaaaaa"

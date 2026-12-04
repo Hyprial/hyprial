@@ -65,7 +65,7 @@ Agent/platform deletion needs separate domain and GUI acceptance.
 ## Principal change in place (`local-gui`)
 
 The `local-gui` principal is served by the GUI host inside its own process; the
-standalone `python -m mobe.shell.impl.request_http serve` entry refuses a
+standalone `python -m mobe.core.edge.api.request_http serve` entry refuses a
 `local-gui` config (`CONFIG_INVALID`, exit 2) and serves `local-operator` only.
 The config's former `transport` block is retired: a `transport` key in a config
 file is refused as an unknown key (`CONFIG_INVALID`, exit 2), and `server.json`

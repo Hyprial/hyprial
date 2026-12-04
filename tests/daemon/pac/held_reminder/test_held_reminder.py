@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.pac.held_reminder import (
+from mobe.core.domain.pac.held_reminder import (
     HELD_REMINDER_KEY,
     HeldReminder,
     HeldReminderConfig,
@@ -291,7 +291,7 @@ def test_v19_database_gains_a_dated_hold_backfilled_from_the_journal(tmp_path):
 
     import sqlite3
 
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.storage.store import PacGraphStore
 
     sender = Sender()
     clock = Clock()
@@ -331,8 +331,8 @@ def test_local_user_creator_is_resolvable(tmp_path):
     be judged from this node at all.
     """
 
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.daemon_wiring import daemon_dependencies
 
     state = tmp_path / "state"
     state.mkdir(parents=True, exist_ok=True)
@@ -364,7 +364,7 @@ def test_local_user_creator_is_resolvable(tmp_path):
 def test_worker_state_is_reported_as_activation_not_observed_liveness(harness):
     """A worker whose up activation is merely settled is not proven live."""
 
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.storage.store import PacGraphStore
 
     workflow, sender, clock, tmp_path = harness
     graph = start_graph(workflow, [{"id": "worker", "task": "do it"}], key="up-worker")

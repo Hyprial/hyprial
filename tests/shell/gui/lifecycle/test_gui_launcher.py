@@ -22,11 +22,11 @@ import threading
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.backend.admission import SourceAdmission
-from mobe.shell.impl.gui.errors import GuiError
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.gui import launcher
+from mobe.gui.backend.admission import SourceAdmission
+from mobe.gui.errors import GuiError
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 class FakeRunner:
@@ -165,7 +165,7 @@ def test_build_plan_normal_selects_the_explicit_source_driver_and_the_python_hos
         sys.executable,
         "-P",
         "-m",
-        "mobe.shell.impl.gui.host",
+        "mobe.gui.host",
         "serve",
         "--root",
         str(project.home / "dist"),
@@ -214,7 +214,7 @@ def test_build_plan_dev_runs_the_python_host_in_front_of_a_vite_child_without_a_
         sys.executable,
         "-P",
         "-m",
-        "mobe.shell.impl.gui.host",
+        "mobe.gui.host",
         "serve",
         "--host",
         "127.0.0.1",
@@ -674,8 +674,8 @@ def test_gui_json_startup_is_flushed_before_the_foreground_wait() -> None:
         """
         import time
         from types import SimpleNamespace
-        from mobe.shell.impl.cli.commands.gui import commands
-        from mobe.shell.impl.gui import launcher
+        from mobe.cli.commands.gui import commands
+        from mobe.gui import launcher
 
         class Session:
             def wait(self):

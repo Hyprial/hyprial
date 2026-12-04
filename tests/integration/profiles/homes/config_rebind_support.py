@@ -12,9 +12,9 @@ import socket
 from pathlib import Path
 from typing import ClassVar
 
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.kernel import HarnessLaunchSpec
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.support.runtime.environment import UNIT_USER_ID

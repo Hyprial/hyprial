@@ -14,14 +14,14 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.service_grants import (
+from mobe.core.domain.cells.service_grants import (
     ALL_MEMBERS,
     GrantRecipient,
     ServiceEndpoint,
     ServiceGrant,
     StoredServiceGrant,
 )
-from mobe.daemon.impl.service_grants.enforcement import (
+from mobe.core.domain.cells.service_grants.enforcement import (
     AdmissionProjection,
     AdmissionSet,
     UnresolvedGrant,

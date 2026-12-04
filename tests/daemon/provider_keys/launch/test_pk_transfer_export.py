@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from mobe.daemon.impl.transfer.archive.env_credentials import env_credentials_for_quiesce
+from mobe.core.engine.transfer.archive.env_credentials import env_credentials_for_quiesce
 from mobe.identity import ProviderKeys
 from mobe.kernel import ipc_errors
 

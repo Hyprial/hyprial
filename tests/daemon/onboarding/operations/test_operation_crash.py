@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.onboarding.operations import (
+from mobe.core.app.onboarding.operations import (
     OPERATION_STORE_IN_USE,
     OperationReceiptError,
     OperationService,
@@ -23,7 +23,7 @@ from mobe.daemon.impl.onboarding.operations import (
     RECOVERY_PROOF_REQUIRED,
     RecoveryAuthority,
 )
-from mobe.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     AUTH_OPERATION_CONFLICT,
     CallContext,
     OnboardingStateError,
@@ -39,8 +39,8 @@ _CHILD = """
 import os
 import sys
 from pathlib import Path
-from mobe.daemon.impl.onboarding.operations import OperationService
-from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
+from mobe.core.app.onboarding.operations import OperationService
+from mobe.core.edge.api.request_catalog.onboarding import CallContext, Surface
 
 root = Path(sys.argv[1])
 mode = sys.argv[2]
@@ -65,7 +65,7 @@ os._exit(0)
 _LIVE_CHILD = """
 import sys
 from pathlib import Path
-from mobe.daemon.impl.onboarding.operations import (
+from mobe.core.app.onboarding.operations import (
     OPERATION_STORE_IN_USE,
     OperationReceiptError,
     OperationService,

@@ -7,14 +7,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from mobe.daemon.impl.harnesses.python_worker import (
+from mobe.core.app.api import HarnessDelivery, HarnessResultStatus
+from mobe.core.edge.adapters.harness.python_worker import (
     MAX_ROUTE_LABEL_LEN,
     MAX_TERMINAL_OUTPUT_BYTES,
     PythonWorkerTurnAdapter,
 )
-from mobe.daemon.impl.harnesses.python_worker import _python_worker as worker
-from mobe.daemon.impl.harnesses.python_worker.__init__ import _DeliveryState
+from mobe.core.edge.adapters.harness.python_worker import _python_worker as worker
+from mobe.core.edge.adapters.harness.python_worker.__init__ import _DeliveryState
 from mobe.kernel import HarnessLaunchSpec
 
 
@@ -195,8 +195,8 @@ def test_a_forward_frame_is_an_unknown_frame_for_every_worker_kind(kind: str) ->
 
     from dataclasses import fields
 
-    from mobe.daemon.impl.api import HarnessResult
-    from mobe.daemon.impl.harnesses.python_worker import PYTHON_WORKER_KINDS
+    from mobe.core.app.api import HarnessResult
+    from mobe.core.edge.adapters.harness.python_worker import PYTHON_WORKER_KINDS
 
     assert PYTHON_WORKER_KINDS == frozenset({"jev"})
     assert "forward_to" not in {field.name for field in fields(HarnessResult)}

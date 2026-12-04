@@ -8,17 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
 )
-from mobe.daemon.impl.lifecycle.lifecycle_receipts import (
+from mobe.core.app.lifecycle.lifecycle_receipts import (
     StoredLifecycleReceipt,
     StoredLifecycleResource,
 )
-from mobe.daemon.impl.state_db import StateDatabase
-from mobe.daemon.impl.state_persistence import StatePersistenceAuthority
+from mobe.core.app.state_db import StateDatabase
+from mobe.core.app.state_persistence import StatePersistenceAuthority
 from mobe.kernel import HarnessLaunchSpec, LifecycleMutationRequest, MutationProvenance
 
 

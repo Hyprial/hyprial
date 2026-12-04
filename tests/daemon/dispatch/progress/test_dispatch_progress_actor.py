@@ -3,8 +3,8 @@ from __future__ import annotations
 import threading
 
 from mobe.kernel import AdmissionResult
-from mobe.daemon.impl.dispatch.runtime.progress import ProgressPublishCoordinator
-from mobe.daemon.impl.inbox.tracking.progress import ProgressEvent
+from mobe.core.domain.messaging.dispatch.runtime.progress import ProgressPublishCoordinator
+from mobe.core.domain.messaging.inbox.tracking.progress import ProgressEvent
 
 
 def _event(delivery_id: str) -> ProgressEvent:

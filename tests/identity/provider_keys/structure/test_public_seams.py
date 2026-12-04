@@ -107,26 +107,26 @@ def test_daemon_exports_keep_names_order_targets_and_lazy_loading():
         if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
     }
     assert values["_FACADE_EXPORTS"].pop("UserKey") == (
-        "mobe.daemon.impl.user_key", "UserKey"
+        "mobe.core.app.user_key", "UserKey"
     )
     values["__all__"].remove("UserKey")
     assert values["_FACADE_EXPORTS"].pop("BootstrapWireHost") == (
-        "mobe.daemon.impl.application.onboarding.bootstrap.wire",
+        "mobe.core.app.application.onboarding.bootstrap.wire",
         "BootstrapWireHost",
     )
     values["__all__"].remove("BootstrapWireHost")
     assert values["_FACADE_EXPORTS"].pop("write_model_binding_operation_limit") == (
-        "mobe.daemon.impl.application.model_binding.configure.settings",
+        "mobe.core.app.application.model_binding.configure.settings",
         "write_model_binding_operation_limit",
     )
     values["__all__"].remove("write_model_binding_operation_limit")
-    ownerless = "mobe.daemon.impl.application.onboarding.lifecycle.ownerless"
+    ownerless = "mobe.core.app.application.onboarding.lifecycle.ownerless"
     for name, module in (
         ("BootstrapLaunchError", ownerless),
-        ("STOP_LOGOUT", "mobe.daemon.impl.application.onboarding.lifecycle.stop_reason"),
+        ("STOP_LOGOUT", "mobe.core.app.application.onboarding.lifecycle.stop_reason"),
         ("check_native_engine", ownerless),
         ("launch_daemon_lifecycle", ownerless),
-        ("leave_interpreter_after_loop", "mobe.daemon.impl.bootstrap.exit_independence"),
+        ("leave_interpreter_after_loop", "mobe.core.app.bootstrap.exit_independence"),
     ):
         assert values["_FACADE_EXPORTS"].pop(name) == (module, name)
         values["__all__"].remove(name)
@@ -141,11 +141,11 @@ def test_daemon_exports_keep_names_order_targets_and_lazy_loading():
 import sys
 import mobe.daemon as daemon
 from mobe.daemon import interface
-assert 'mobe.daemon.impl.application' not in sys.modules
+assert 'mobe.core.app.application' not in sys.modules
 assert set(dir(interface)) == set(interface.__all__)
 assert daemon.ServiceConnectError is interface.ServiceConnectError
 assert interface.ServiceConnectError is interface.ServiceConnectError
-assert 'mobe.daemon.impl.application' not in sys.modules
+assert 'mobe.core.app.application' not in sys.modules
 try:
     interface.not_a_public_name
 except AttributeError:

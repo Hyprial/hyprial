@@ -14,16 +14,16 @@ import json
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.org.network.device_key import (
+from mobe.core.domain.cells.kinds.org.network.device_key import (
     EncryptionKeyCache,
     encryption_key_reader,
     ensure_encryption_key,
 )
-from mobe.daemon.impl.org.network.directory import InvalidDeviceQuarantine
-from mobe.daemon.impl.org.network.service import OrgNetworkService
-from mobe.daemon.impl.service_connect import ServiceManager
-from mobe.daemon.impl.service_grants import ServiceGrantService
-from mobe.daemon.impl.service_grants.consumer import GrantConsumer
+from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
+from mobe.core.edge.services.service_connect import ServiceManager
+from mobe.core.domain.cells.service_grants import ServiceGrantService
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer
 from mobe.identity import DeviceRecord, write_device_record
 from mobe.kernel import atomic_json_write
 from tests.daemon.service_connect.support import FakeController, FakeStatePort, ManualScheduler
@@ -169,7 +169,7 @@ class World(Harness):
     def fill(self, owner: str, count: int, *, revoked_at_ms: int) -> list[str]:
         """Write ``count`` revoked documents under ``owner``'s path, as ``owner``."""
 
-        from mobe.daemon.impl.service_grants.models import (
+        from mobe.core.domain.cells.service_grants.models import (
             SCHEMA_VERSION,
             GrantRecipient,
             ServiceEndpoint,

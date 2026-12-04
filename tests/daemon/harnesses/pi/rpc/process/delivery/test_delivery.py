@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessResultStatus
-from mobe.daemon.impl.harnesses import HarnessLauncher, HarnessStartError
+from mobe.core.app.api import HarnessResultStatus
+from mobe.core.runtime.harness import HarnessLauncher, HarnessStartError
 
 from ..support import (
     _prompt,
@@ -230,8 +230,8 @@ def test_default_launcher_refuses_a_p2_cwd_outside_its_own_workspace(
 
     from types import SimpleNamespace
 
-    from mobe.daemon.impl.harnesses.pi.loader import PiProjectTrustError
-    from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+    from mobe.core.edge.adapters.harness.pi.loader import PiProjectTrustError
+    from mobe.core.runtime.harness.worker_channel import build_worker_channel
     from mobe.kernel import HarnessLaunchSpec
 
     workspace = tmp_path / "agents" / "pi-worker" / "workspace"
@@ -257,7 +257,7 @@ def test_default_launcher_refuses_a_p2_cwd_outside_its_own_workspace(
 
 
 def test_launcher_keeps_a_definite_configuration_refusal():
-    from mobe.daemon.impl.harnesses.pi.loader import PiStartPreconditionError
+    from mobe.core.edge.adapters.harness.pi.loader import PiStartPreconditionError
 
     class Refused:
         p2_managed = True

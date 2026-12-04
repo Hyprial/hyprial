@@ -24,8 +24,8 @@ Agent 迁移向导。
 
 | 能力 | CLI / IPC 入口 | MethodSpec | HTTP 暴露 | 判定 |
 | --- | --- | --- | --- | --- |
-| 组织列表 `org.list` | `mobe org list`；IPC `org.list`（ipc-inventory.md DR-27）；HTTP `POST /daemon/request/org.list` | 有：`src/mobe/daemon/impl/request_catalog/org/__init__.py:161`（`ORG_LIST_SPEC`） | `http_exposed=True`，读画像（`mutates=false`、`retry=safe`、identity `none`） | **改造：本线** / MethodSpec 已声明 / 已注册 / 已准入 / 可调用；真实多节点验收 UNKNOWN |
-| 组织配置同步 `org.fetch` | `mobe org context fetch`；IPC `org.fetch`（ipc-inventory.md）；HTTP `POST /daemon/request/org.fetch` | 有：`src/mobe/daemon/impl/request_catalog/org/__init__.py:177`（`ORG_FETCH_SPEC`） | `http_exposed=True`，写画像（`mutates=true`、`retry=never`、confirmation `none`、identity `none`） | **改造：本线** / MethodSpec 已声明 / 已注册 / 已准入 / 可调用；只有显式「同步组织配置」动作调用；真实候选需组织 mesh，单机 0 应答与真实候选结果 UNKNOWN/BLOCKED |
+| 组织列表 `org.list` | `mobe org list`；IPC `org.list`（ipc-inventory.md DR-27）；HTTP `POST /daemon/request/org.list` | 有：`src/mobe/core/edge/api/request_catalog/org/__init__.py:161`（`ORG_LIST_SPEC`） | `http_exposed=True`，读画像（`mutates=false`、`retry=safe`、identity `none`） | **改造：本线** / MethodSpec 已声明 / 已注册 / 已准入 / 可调用；真实多节点验收 UNKNOWN |
+| 组织配置同步 `org.fetch` | `mobe org context fetch`；IPC `org.fetch`（ipc-inventory.md）；HTTP `POST /daemon/request/org.fetch` | 有：`src/mobe/core/edge/api/request_catalog/org/__init__.py:177`（`ORG_FETCH_SPEC`） | `http_exposed=True`，写画像（`mutates=true`、`retry=never`、confirmation `none`、identity `none`） | **改造：本线** / MethodSpec 已声明 / 已注册 / 已准入 / 可调用；只有显式「同步组织配置」动作调用；真实候选需组织 mesh，单机 0 应答与真实候选结果 UNKNOWN/BLOCKED |
 | 创建/修复组织 | `mobe org create/repair`；IPC `org.create`、`org.repair`（ipc-inventory.md） | 无 | 无 | **需先做 daemon request 改造**（写；经 H-03 后接 HTTP） |
 | 邀请与加入 | `mobe org invite/join/pending`、`org group invite`；IPC `org.invite`、`org.join`（ipc-inventory.md） | 无 | 无 | **需先做 daemon request 改造**（`org.pending` 后端尚无，拟新增，见 cli-inventory.md） |
 | 离开/删除组织 | `mobe org leave/delete`；IPC `org.leave`、`org.delete`（ipc-inventory.md） | 无 | 无 | **需先做 daemon request 改造** |

@@ -45,10 +45,10 @@ def test_missing_runner_receipt_drains_without_acknowledging_other_helper(
 ):
     import threading
 
-    from mobe.kernel.impl.actor_runtime import AdmissionResult
-    from mobe.kernel.impl.actor_runtime.effects import EffectCompleted
-    from mobe.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
-    from mobe.identity.impl.provider_auth.helper import HelperOutcome
+    from mobe.core.engine import AdmissionResult
+    from mobe.core.engine.effects import EffectCompleted
+    from mobe.core.edge.adapters.provider.provider_auth.actor._authority import ProviderAuthAuthority
+    from mobe.core.edge.adapters.provider.provider_auth.helper import HelperOutcome
     from tests.identity.providers.authentication.episodes.support import _authority, _fail
 
     entered = {name: threading.Event() for name in ("kimi-coding", "openai-codex")}
