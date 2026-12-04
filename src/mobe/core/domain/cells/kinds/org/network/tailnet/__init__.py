@@ -13,6 +13,7 @@ from mobe.core.edge.services.forwarding.membership.projection import candidates
 from mobe.core.edge.services.forwarding.membership.removal import RemovalJournal
 from mobe.core.edge.services.forwarding.membership.settings import tailnet_settings
 from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
+from mobe.identity import directory_owner_principal
 
 
 class TailnetLifecycle:
@@ -173,11 +174,25 @@ class TailnetLifecycle:
                                    tailnet_id=tailnet_id, user=user, confirmed=confirmed,
                                    upper=upper, self_leave=self_leave, operation_id=operation_id,
                                    device_ids=device_ids)
+
+        def can_replay_upper():
+            if self_leave:
+                return (not self._store.is_member(org, user)
+                        or self._store.leave_request_covers_current_add(org, user))
+            principal = directory_owner_principal(user)
+            acl = self._require_acl_space(org)
+            return all(
+                directory_owner_principal(member) != principal
+                for space_id in (space.space_id, acl.space_id)
+                for member in self._orgfs_member_users(space_id)
+            )
+
         try:
             return journal.remove(space.space_id, user, confirmed=confirmed, upper=upper,
                                   only_device=self._node_id if self_leave else None,
                                   reason='casdoor-removal' if casdoor else 'operator-removal',
-                                  operation_id=operation_id, device_ids=device_ids)
+                                  operation_id=operation_id, device_ids=device_ids,
+                                  can_replay_upper=can_replay_upper)
         except ForwardingSidecarError as error:
             from ..service import OrgNetworkError
             raise OrgNetworkError(error.code, str(error), error.details) from error

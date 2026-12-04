@@ -194,7 +194,16 @@ member row in the org's directory space at the moment the request is filed.
 The writer omits it only when that row cannot be read; such a request is never
 fulfilled.
 
-The owner/admin sweep (`process_leave_requests`) fulfils a request only when:
+For a root org, a member with no active local Tailnet device can confirm an
+`org.leave` preview with `deviceIds: []`. Completion records the protected
+request and the node's local departure with `tailnetUnchanged: true`. The
+owner/admin sweep can prepare the whole-member `org.remove` preview. Directory
+and ACL seats remain active until the pinned Tailnet authority confirms that
+removal. A completed whole-member receipt can be reused with no device targets
+only while the member is absent from both spaces. A new seat requires a new
+preview and confirmation.
+
+The owner/admin sweep (`process_leave_requests`) admits a request only when:
 
 - the filename names a valid user;
 - the document's authors are exactly that user; and

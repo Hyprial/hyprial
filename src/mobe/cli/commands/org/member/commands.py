@@ -148,7 +148,7 @@ def org_leave(
 def org_remove(
     org: str = typer.Argument(..., help="Organization name."),
     user: str = typer.Argument(..., help="Username to remove from the org."),
-    device: list[str] | None = typer.Option(None, '--device', help='Only revoke these active device IDs (repeatable); retain user memberships. Requires --yes. Refuses the last active device. Without this option, remove the user and all their devices.'),
+    device: list[str] | None = typer.Option(None, '--device', help='Only revoke these active device IDs (repeatable); retain user memberships. Requires --yes. Selecting the last active device also retains membership. Without this option, remove the user and all their devices.'),
     yes: bool = typer.Option(False, '--yes', help='Confirm device cutoff.'),
     json_output: bool = typer.Option(False, "--json", help="Emit JSON only."),
 ) -> None:

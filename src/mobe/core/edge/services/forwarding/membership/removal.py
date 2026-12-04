@@ -6,6 +6,7 @@ import json
 import os
 import time
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 
 from mobe.kernel import ipc_errors, lock_exclusive, unlock
@@ -35,7 +36,8 @@ class RemovalJournal:
 
     def remove(self, tailnet_id: str, owner: str, *, confirmed: bool, upper,
                only_device: str | None = None, reason: str = 'operator-removal',
-               operation_id: str | None = None, device_ids: list[str] | None = None) -> dict:
+               operation_id: str | None = None, device_ids: list[str] | None = None,
+               can_replay_upper: Callable[[], bool] | None = None) -> dict:
         if confirmed and (not isinstance(operation_id, str) or not operation_id
                           or not isinstance(device_ids, list)
                           or any(not isinstance(device, str) for device in device_ids)):
@@ -48,7 +50,7 @@ class RemovalJournal:
         try:
             lock_exclusive(descriptor)
             return self._remove(path, tailnet_id, owner, confirmed, upper, only_device, reason,
-                                operation_id, device_ids)
+                                operation_id, device_ids, can_replay_upper)
         finally:
             unlock(descriptor)
             os.close(descriptor)
@@ -148,19 +150,14 @@ class RemovalJournal:
         if missing:
             raise ForwardingSidecarError(
                 f'Device IDs are not active devices of {owner}: {missing}', code='DEVICE_NOT_FOUND')
-        self._remaining(table, owner, selected)
         return selected
 
     def _remaining(self, table, owner, selected):
-        remaining = sorted(set(self._targets(table, owner, None)) - set(selected))
-        if not remaining:
-            raise ForwardingSidecarError(
-                'Cannot remove the last active device with deviceIds; omit the device selection '
-                'to remove the user and their memberships.', code='LAST_DEVICE_REFUSED')
-        return remaining
+        return sorted(set(self._targets(table, owner, None)) - set(selected))
 
     def _same_targets(self, operation, table, only_device):
         return (operation['authorityDeviceId'] == table['authorityDeviceId']
+                and (only_device is None or only_device != table['authorityDeviceId'])
                 and operation['deviceIds'] == self._targets(
                     table, operation['owner'], only_device, operation.get('selectedDeviceIds'))
                 and operation['targetIdentityDigests'] == {
@@ -168,7 +165,7 @@ class RemovalJournal:
                     if row['deviceId'] in operation['deviceIds']})
 
     def _remove(self, path, tailnet_id, owner, confirmed, upper, only_device, reason,
-                operation_id, device_ids):
+                operation_id, device_ids, can_replay_upper):
         try:
             operation = json.loads(path.read_text())
         except FileNotFoundError:
@@ -199,10 +196,12 @@ class RemovalJournal:
             if selected is not None:
                 selected = self._selection(tailnet, owner, selected)
             targets = self._targets(tailnet, owner, only_device, selected)
-            if operation is not None and not targets and selected == operation.get('selectedDeviceIds'):
-                return operation
-            if tailnet['authorityDeviceId'] in targets:
+            authority = tailnet['authorityDeviceId']
+            if authority in targets or (only_device is not None and only_device == authority):
                 raise ForwardingSidecarError('Authority cannot be removed; use a transfer maintenance procedure.', code='LAST_AUTHORITY_REFUSED')
+            if (operation is not None and not targets and selected == operation.get('selectedDeviceIds')
+                    and (selected is not None or can_replay_upper is None or can_replay_upper())):
+                return operation
             if self.local_device in targets and only_device != self.local_device:
                 raise ForwardingSidecarError('Local device requires an explicit self-leave.', code='SELF_REVOKE_REFUSED')
             operation = {'operationId': uuid.uuid4().hex, 'tailnetId': tailnet_id,
@@ -240,13 +239,21 @@ class RemovalJournal:
             operation['confirmed'] = True
             operation.pop('revisionConflictProof', None)
             atomic_json_write(path, operation)
+        local_zero_target_leave = (
+            not operation['deviceIds'] and only_device == self.local_device
+            and owner == self.operator.removeprefix('user:')
+        )
+        requires_authority = (
+            operation['role'] != 'authority' and operation['deviceIds'] != [self.local_device]
+            and not local_zero_target_leave
+        )
         if not confirmed and not operation['confirmed']:
-            if operation['role'] != 'authority' and operation['deviceIds'] != [self.local_device]:
+            if requires_authority:
                 operation['phase'] = 'pending-authority'
                 atomic_json_write(path, operation)
             return operation
         operation['confirmed'] = True
-        if operation['role'] != 'authority' and operation['deviceIds'] != [self.local_device]:
+        if requires_authority:
             operation['phase'] = 'pending-authority'
             atomic_json_write(path, operation)
             return operation
