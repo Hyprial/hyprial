@@ -13,6 +13,8 @@ key in two parts.
 NATIVE_ORIGINS_PART = {
     'daemon/impl/composition/agent_pins/__init__.py': ('resident', ('src/mobe/daemon/composition.py',)),
     'daemon/impl/composition/agent_pins/facade.py': ('resident', ('src/mobe/daemon/composition.py',)),
+    "core/domain/cells/kinds/user/impl/document.py": ("resident", ("new-module: user cell validation and home identity admission",)),
+    "core/domain/cells/kinds/user/interface.py": ("resident", ("new-module: public user cell validation and admission contract",)),
     "daemon/impl/cells/observability/__init__.py": ("resident", ("new-module: cell run-state observation (cell slices A-D)",)),
     "daemon/impl/cells/observability/model.py": ("resident", ("new-module: cell run-state observation (cell slices A-D)",)),
     "daemon/impl/cells/observability/mount.py": ("resident", ("new-module: cell run-state observation (cell slices A-D)",)),

@@ -69,11 +69,25 @@ class RoutineAlarmEffect:
     sender: str = ""
 
 
+@dataclass(frozen=True, slots=True)
+class ClaimRoutineStart:
+    correlation_id: str
+    effect_id: str
+    generation: int
+
+
+@dataclass(frozen=True, slots=True)
+class RoutineStartAdmission:
+    correlation_id: str
+    admitted: bool
+
+
 RoutineEffect: TypeAlias = (
     RoutineSourceQueryEffect | RoutinePacEffect | RoutineAlarmEffect
 )
 RegistryOutput: TypeAlias = (
     RoutineEffect
+    | RoutineStartAdmission
     | RoutineMutationCompleted
     | RoutineMutationRejected
     | RoutinesRecovered
