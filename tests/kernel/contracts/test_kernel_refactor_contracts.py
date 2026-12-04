@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 from dataclasses import FrozenInstanceError, is_dataclass
 import importlib
+import subprocess
 import sys
 from pathlib import Path
 
@@ -44,15 +45,125 @@ def test_kernel_modules_fit_structural_limits() -> None:
             assert len(path.read_bytes().splitlines()) <= 1000, path
 
 
+_LAZY_EXPORTS_BY_MODULE = {
+    "mobe.core.engine": (
+        "ActorEvent",
+        "ActorEventKind",
+        "ActorHandle",
+        "ActorState",
+        "DrainReport",
+        "ExpectedActorError",
+        "STATE_AUTHORITY",
+    ),
+    "mobe.core.engine.contracts": ("ActorSpec", "AdmissionResult"),
+    "mobe.core.engine.effects": ("EffectCompleted", "EffectLane", "EffectRequest"),
+    "mobe.core.engine.policies": (
+        "DEFAULT_POLICIES",
+        "EXTERNAL_IO",
+        "PROCESS_LIFECYCLE",
+        "SupervisionPolicy",
+    ),
+    "mobe.core.engine.port": (
+        "ActorCell",
+        "ActorEngine",
+        "ActorEngineConfig",
+        "ActorHost",
+        "ActorPoolSpec",
+        "ActorSpawnRefused",
+        "ActorSpawner",
+        "create_actor_host",
+        "create_engine",
+    ),
+    "mobe.core.engine.scheduler": ("GenerationScheduler",),
+    "mobe.kernel.impl.hooks": (
+        "DEFAULT_LANE_QUEUE",
+        "EVENT_NAMES",
+        "GRAPH_END_STATES",
+        "HOOK_EVENT_SCHEMA_VERSION",
+        "HOOKS_CONFIG_NAME",
+        "INTERCEPT_EVENT_NAMES",
+        "GraphEndState",
+        "HookBus",
+        "HookEvent",
+        "HookInterceptPort",
+        "HookEventPublisher",
+        "HookRegistration",
+        "HooksConfig",
+        "InterceptDecision",
+        "InterceptRequest",
+        "LaneProjection",
+        "ObserverHook",
+        "delivery_event_payload",
+        "graph_closed_event_payload",
+        "redact_turn_excerpt",
+        "safe_turn_identifier",
+        "safe_turn_tool_names",
+        "turn_event_payload",
+        "usage_refreshed_payload",
+        "worker_cleanup_complete_event_payload",
+    ),
+}
+
+
 def test_kernel_public_face_is_explicit() -> None:
     kernel = importlib.import_module("mobe.kernel")
     interface = importlib.import_module("mobe.kernel.interface")
-    assert "__getattr__" not in vars(interface)
-    assert "__getattr__" not in vars(kernel)
-    assert "ProcessLivenessProbeError" in kernel.__all__
-    assert "ManagedHarnessProcess" in kernel.__all__
-    for name in kernel.__all__:
-        assert getattr(kernel, name) is getattr(interface, name)
+    lazy_exports = {
+        name: (module, name)
+        for module, names in _LAZY_EXPORTS_BY_MODULE.items()
+        for name in names
+    }
+    assert interface._ENGINE_AND_HOOK_EXPORTS == lazy_exports
+    assert kernel.__getattr__ is interface.__getattr__
+    assert kernel.__all__ == interface.__all__
+    public = set(kernel.__all__)
+    assert len(public) == len(kernel.__all__)
+    assert {"ProcessLivenessProbeError", "ManagedHarnessProcess"} <= public
+    assert lazy_exports.keys() <= public
+    eager = public - lazy_exports.keys()
+    assert eager <= vars(kernel).keys()
+    assert eager <= vars(interface).keys()
+
+    for name in public:
+        assert getattr(kernel, name) is getattr(interface, name), name
+    for module, names in _LAZY_EXPORTS_BY_MODULE.items():
+        provider = importlib.import_module(module)
+        for name in names:
+            assert getattr(interface, name) is getattr(provider, name), (module, name)
+
+    assert hasattr(importlib.import_module("mobe.core.engine"), "ActorSnapshot")
+    assert hasattr(importlib.import_module("mobe.kernel.impl.hooks"), "TURN_EXCERPT_CHARS")
+    for name in ("ActorSnapshot", "TURN_EXCERPT_CHARS", "unregistered_kernel_export"):
+        assert name not in public
+        for face in (kernel, interface):
+            with pytest.raises(AttributeError):
+                getattr(face, name)
+
+
+def test_kernel_compatibility_exports_resolve_on_first_access() -> None:
+    code = """
+import sys
+import mobe.kernel as kernel
+from mobe.kernel import interface
+
+names = interface._ENGINE_AND_HOOK_EXPORTS.keys()
+for face in (kernel, interface):
+    assert names <= set(dir(face)), face.__name__
+    assert not names & vars(face).keys(), face.__name__
+
+for face, name, target in (
+    (kernel, "ActorCell", "mobe.core.engine.port"),
+    (interface, "HookBus", "mobe.kernel.impl.hooks"),
+):
+    assert target not in sys.modules, target
+    value = getattr(face, name)
+    assert value is getattr(sys.modules[target], name), name
+    assert value is vars(interface)[name], name
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_home_initialization_preserves_order_and_policy_path(tmp_path, monkeypatch) -> None:

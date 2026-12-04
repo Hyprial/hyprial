@@ -42,9 +42,11 @@ def test_the_runtime_has_no_author_and_nothing_reads_one() -> None:
     assert not hasattr(CellRuntime, "author")
     reads = re.compile(r"getattr\([^)]*_cell_runtime[^)]*\)[^\n]*[\"']author[\"']"
                        r"|getattr\(runtime, [\"']author[\"']")
+    paths = sorted(SRC.rglob("*.py"))
+    assert paths, SRC
     hits = [
         f"{path.relative_to(SRC)}:{number}"
-        for path in sorted(SRC.rglob("*.py"))
+        for path in paths
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
         if reads.search(line)
     ]
@@ -55,7 +57,8 @@ def test_conversation_placement_never_needs_the_cell_authority() -> None:
     fs = LocalOrgFs(author="user:alice")
     app = SimpleNamespace(owner="alice", user_id=None)
     assert OwnerHomePlacement(app, fs=fs).authority() == "user:alice"
-    placement = (SRC / "daemon/impl/composition/conversations/placement.py").read_text(
+    placement = (SRC / "core/app/composition/conversations/placement.py").read_text(
         encoding="utf-8"
     )
+    assert placement.strip()
     assert "local_cell_authority" not in placement

@@ -56,10 +56,103 @@ class MethodRegistrationTests(unittest.TestCase):
         return [row["kind"] for row in report["violations"]]
 
     def test_repository_router_baseline_matches(self):
-        from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
-
-        report = GATE.check(ROOT, BASELINE, registry_names=set(METHOD_REGISTRY.names))
+        completed = subprocess.run(
+            [sys.executable, str(SCRIPT), "--root", str(ROOT), "--json"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        report = json.loads(completed.stdout)
         self.assertEqual(report["status"], "PASS", report)
+        self.assertGreaterEqual(report["routerMethods"], len(json.loads(BASELINE.read_text())["methods"]))
+        self.assertGreater(report["registryMethods"], 0)
+
+    def test_reviewed_registry_shapes_apply_only_at_the_moved_paths(self):
+        router = "src/mobe/core/edge/api/ipc/router.py"
+        registry = "src/mobe/core/edge/api/request_catalog/registry.py"
+        old_root = "src/mobe/daemon/impl"
+        router_copy = router.removesuffix(".py") + "_copy.py"
+        registry_copy = registry.removesuffix(".py") + "_copy.py"
+        router_source = """\
+        def handle(method):
+            if method in METHOD_REGISTRY:
+                return METHOD_REGISTRY.invoke(self, method, {})
+        """
+        registry_source = """\
+        def supports(self, method):
+            if method == "ping" and method in self._bindings:
+                return self._bindings[method]
+        """
+        for relative in (router, f"{old_root}/ipc/router.py", router_copy):
+            self.write(relative, router_source)
+        for relative in (registry, f"{old_root}/request_catalog/registry.py", registry_copy):
+            self.write(relative, registry_source)
+
+        report = GATE.collect(self.root)
+
+        self.assertEqual(report["methods"], ["ping"])
+        self.assertEqual(set(report["unsupported"]), {
+            f"unresolved-method-comparison:{router_copy}",
+            f"unresolved-method-comparison:{registry_copy}",
+            f"subscript-dispatch:{registry_copy}",
+        })
+        self.assertFalse(GATE._reviewed_registry_comparison(f"{old_root}/ipc/router.py", ast.Name(id="METHOD_REGISTRY")))
+        lookup = ast.parse("self._bindings[method]", mode="eval").body
+        self.assertFalse(GATE._reviewed_registry_subscript(f"{old_root}/request_catalog/registry.py", lookup))
+
+    def test_moved_http_validators_are_not_ipc_dispatch_but_nearby_routes_are(self):
+        app = "src/mobe/core/edge/api/request_http/app.py"
+        projection = "src/mobe/core/edge/api/http_contract/projection.py"
+        regex = 're.compile(r"^[a-z][A-Za-z0-9]*(?:[._-][A-Za-z0-9]+)*$")'
+        http = f"""\
+        import re
+        _METHOD_PATH = {regex}
+
+        class RequestContextMiddleware:
+            def _validate_route(self, scope):
+                method = str(scope.get("method", ""))
+                if scope.get("path") == "/healthz":
+                    allowed = {{"GET"}}
+                else:
+                    allowed = {{"POST"}}
+                if method not in allowed:
+                    raise ValueError("unexpected HTTP verb")
+        """
+        self.write(app, http)
+        self.write(projection, f"import re\n_METHOD_NAME = {regex}\n")
+        self.assertEqual(GATE.collect(self.root)["unsupported"], [])
+        self.assertEqual(GATE.write_baseline(self.root, self.baseline)["status"], "PASS")
+
+        self.write(app, http + '\n        if method == "probe.http":\n            handle()\n')
+        self.write(projection, "def dispatch(method, targets):\n    if method in targets:\n        return None\n")
+        lookalike = app.replace("app.py", "app_copy.py")
+        self.write(lookalike, http)
+        result = GATE.check(self.root, self.baseline)
+
+        self.assertEqual(result["status"], "FAIL", result)
+        self.assertIn({"kind": "unregistered-router-method", "method": "probe.http"}, result["violations"])
+        self.assertEqual({row["form"] for row in result["violations"] if "form" in row}, {
+            f"unresolved-method-comparison:{projection}",
+            f"unresolved-method-comparison:{lookalike}",
+            f"unresolved-method-table:{lookalike}",
+        })
+
+        self.write(app, http.replace('allowed = {"POST"}', 'allowed = load_methods()'))
+        self.assertIn(f"unresolved-method-comparison:{app}", GATE.collect(self.root)["unsupported"])
+        self.write(app, http.replace(regex, "load_methods()"))
+        self.assertIn(f"unresolved-method-table:{app}", GATE.collect(self.root)["unsupported"])
+
+    def test_old_router_cannot_stand_in_for_missing_core_router(self):
+        self.router.unlink()
+        self.write("src/mobe/daemon/impl/ipc/router.py", "def handle(method):\n    return None\n")
+        self.baseline.parent.mkdir(parents=True)
+        self.baseline.write_text(json.dumps({"version": 1, "methods": [], "prefixes": []}))
+
+        report = GATE.check(self.root, self.baseline)
+
+        self.assertEqual(report["status"], "FAIL", report)
+        self.assertIn("missing-router:src/mobe/core/edge/api/ipc/router.py", {
+            row.get("form") for row in report["violations"]
+        })
 
     def test_external_api_method_name_is_not_an_ipc_route(self):
         self.write(
