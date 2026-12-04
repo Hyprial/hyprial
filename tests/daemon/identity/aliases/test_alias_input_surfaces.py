@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from mobe.core.app.alias_resolver import (
+from mobe.core.app.identity.impl.alias_resolver import (
     AliasKind,
     AliasRecord,
     AliasResolver,

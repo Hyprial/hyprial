@@ -22,7 +22,7 @@ from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 from mobe.cli.commands.common import daemon_start
 import pytest
 
-from mobe.core.app.forwarding_config import ForwardingPolicy
+from mobe.core.app.configuration.impl.forwarding_config import ForwardingPolicy
 from mobe.core.app.bootstrap.discovery import (
     EndpointDiscovery,
     StaticEndpoints,
