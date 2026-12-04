@@ -19,6 +19,7 @@ import pytest
 from mobe.core.app.composition.cells import cell_runtime
 from mobe.core.domain.cells.kinds.org.cell_actor import (
     OrgMemberWrite,
+    ensure_org_cell_actors,
     lookup_owner_org_cell,
     org_cell_actors,
 )
@@ -37,6 +38,7 @@ from mobe.core.domain.cells.kinds.org.network.ipc import (
 )
 from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
 from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.kernel import DaemonRequestError, keyed_cell_id
 
 from tests.daemon.org.cell_actor.replica_support import link_replicas
@@ -234,6 +236,136 @@ def test_ipc_device_removal_preserves_the_member_until_explicit_removal(
         app.close()
 
 
+@pytest.mark.parametrize(
+    "retry", ["confirm", "preview", "write-committed", "repin", "replacement", "reused-keys", "new-seat"],
+)
+def test_ipc_device_removal_recovers_the_cell_write_after_restart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, retry: str,
+) -> None:
+    org = "group-acme"
+    user = f"user:{BOB_OWNER}"
+    uid_ref = f"u.{BOB_UID}"
+    owner = dict(owner=ALICE_OWNER, user_id=ALICE_UID, node_id="node-a", device_uid=ALICE_DEVICE_UID)
+    state = tmp_path / "home-node-a" / "state"
+    fs_runtime = OrgFsRuntime(state, node_id="node-a", author=f"user:{ALICE_OWNER}")
+    app = _OrgApp(tmp_path, runtime=fs_runtime, **owner)
+    sidecar = app._forwarding_supervisor
+    bob = _OrgApp(
+        tmp_path, owner=BOB_OWNER, user_id=BOB_UID, node_id="node-b",
+        device_uid=BOB_DEVICE_UID, sidecar=sidecar.for_device(BOB_OWNER, "node-b"),
+    )
+    params = {"org": org, "user": user, "deviceIds": ["node-b"]}
+    try:
+        created = ipc_org_create(app, {"org": org})
+        spaces = (created["spaceId"], created["aclSpaceId"])
+        invite = ipc_org_invite(app, {"org": org, "user": user})
+        link_replicas(app, bob)
+        ipc_org_join(bob, {"link": invite["link"]})
+        tailnet = sidecar.tailnets[spaces[0]]
+        removed = tailnet["members"]["node-b"]
+        actor = org_cell_actors(app).for_org(org)
+        write = replace(_bob_write(), devices=({
+            "deviceUid": f"d.{BOB_DEVICE_UID}",
+            "masterPublic": removed["masterPublic"], "serverPublic": removed["serverPublic"],
+        },))
+        cell = actor.upsert_member(write)
+        initial_member = cell.param("org.members")[uid_ref]
+        preview = ipc_org_remove(app, params)
+        assert not {"_memberSeat", "_cellProjection"} & preview.keys()
+        confirmation = {**params, "confirmed": True, "operationId": preview["operationId"]}
+        runtime = cell_runtime(app)
+        assert runtime is not None
+
+        update = type(runtime).update
+
+        def fail_write(*args, **kwargs):
+            assert removed["state"] == "tombstone"
+            if retry == "write-committed":
+                update(*args, **kwargs)
+            raise OSError("injected Cell write failure after Tailnet commit")
+
+        with monkeypatch.context() as outage:
+            outage.setattr(type(runtime), "update", fail_write)
+            with pytest.raises(OSError, match="injected Cell write failure"):
+                ipc_org_remove(app, confirmation)
+        before_retry = runtime.lookup(cell.cell_id)
+        expected_devices = [] if retry == "write-committed" else initial_member["devices"]
+        assert before_retry.param("org.members")[uid_ref] == {**initial_member, "devices": expected_devices}
+        assert not next(item for item in actor.roster().members if item.username == BOB_OWNER).devices
+    finally:
+        bob.close()
+        app.close()
+        fs_runtime.close()
+
+    reopened_fs = OrgFsRuntime(state, node_id="node-a", author=f"user:{ALICE_OWNER}")
+    reopened = _OrgApp(tmp_path, runtime=reopened_fs, sidecar=sidecar, **owner)
+    try:
+        runtime = cell_runtime(reopened)
+        assert runtime is not None
+        assert runtime.lookup(cell.cell_id) == before_retry
+        with pytest.raises(DaemonRequestError) as wrong_operation:
+            ipc_org_remove(reopened, {**confirmation, "operationId": "wrong-operation"})
+        assert wrong_operation.value.code == "REMOVAL_CONFIRMATION_STALE"
+        assert runtime.lookup(cell.cell_id) == before_retry
+        fs = reopened_fs.facade
+        if retry == "replacement":
+            tailnet["members"]["node-b"] = member(BOB_OWNER, "replacement") | {"deviceId": "node-b"}
+        if retry == "reused-keys":
+            tailnet["members"]["node-c"] = {**removed, "deviceId": "node-c", "state": "active"}
+        if retry == "new-seat":
+            for space_id in spaces:
+                fs.remove_member(space_id, user)
+            ipc_org_invite(reopened, {"org": org, "user": user})
+        if retry == "repin":
+            _repin(reopened, spaces[0], "new-authority")
+        if retry in {"replacement", "reused-keys", "new-seat", "repin"}:
+            with pytest.raises(DaemonRequestError) as stale:
+                ipc_org_remove(reopened, confirmation)
+            assert stale.value.code == "REMOVAL_CONFIRMATION_STALE"
+            assert runtime.lookup(cell.cell_id).param("org.members")[uid_ref] == initial_member
+            if retry == "reused-keys":
+                assert tailnet["members"]["node-c"]["state"] == "active"
+            if retry == "replacement":
+                assert tailnet["members"]["node-b"]["state"] == "active"
+                fresh = ipc_org_remove(reopened, params)
+                assert fresh["phase"] == "pending-confirmation"
+                assert fresh["operationId"] != preview["operationId"]
+        else:
+            retained_devices = []
+            if retry == "confirm":
+                enrolled = member(BOB_OWNER, "node-c")
+                tailnet["members"]["node-c"] = enrolled
+                new_proof = {
+                    "deviceUid": "d." + "c" * 12 + "4" + "c" * 3 + "8" + "c" * 15,
+                    "masterPublic": enrolled["masterPublic"], "serverPublic": enrolled["serverPublic"],
+                }
+                actor = ensure_org_cell_actors(reopened).for_org(org)
+                updated = actor.upsert_member(replace(
+                    write, joined_at_ms=initial_member["joinedAtMs"], devices=(*write.devices, new_proof),
+                ))
+                retained_devices = updated.param("org.members")[uid_ref]["devices"][1:]
+            result = ipc_org_remove(reopened, params if retry == "preview" else confirmation)
+            assert result["phase"] == "complete"
+            assert result["operationId"] == preview["operationId"]
+            assert result["deviceIds"] == ["node-b"]
+            assert not {"_memberSeat", "_cellProjection"} & result.keys()
+            repaired = runtime.lookup(cell.cell_id)
+            assert repaired.members == cell.members
+            assert repaired.param("org.members")[uid_ref] == {**initial_member, "devices": retained_devices}
+            assert ipc_org_remove(reopened, confirmation) == result
+            assert runtime.lookup(cell.cell_id) == repaired
+            if retry == "write-committed":
+                assert repaired == before_retry
+            if retry == "confirm":
+                assert tailnet["members"]["node-c"]["state"] == "active"
+        assert all(user in {row.user for row in fs.members(space_id)} for space_id in spaces)
+        assert sum(op == "member-revoke" for op, _ in sidecar.calls) == 1
+        assert len(sidecar.backups) == 1
+    finally:
+        reopened.close()
+        reopened_fs.close()
+
+
 def test_ipc_device_removal_preserves_a_cell_device_without_matching_key_evidence(
     tmp_path: Path,
 ) -> None:
@@ -349,6 +481,47 @@ def test_ipc_zero_device_self_leave_submits_for_authority_confirmation(
     finally:
         bob.close()
         owner.close()
+
+
+@pytest.mark.parametrize("replace_seat", ["absent", "directory", "acl"])
+def test_ipc_zero_target_confirmation_cannot_remove_a_new_seat(
+    tmp_path: Path, replace_seat: str,
+) -> None:
+    app = _OrgApp(
+        tmp_path, owner=ALICE_OWNER, user_id=ALICE_UID,
+        node_id="node-a", device_uid=ALICE_DEVICE_UID,
+    )
+    try:
+        org = "group-acme"
+        user = f"user:{BOB_OWNER}"
+        params = {"org": org, "user": user}
+        created = ipc_org_create(app, {"org": org})
+        fs = app._require_orgfs_runtime().facade
+        spaces = {"directory": created["spaceId"], "acl": created["aclSpaceId"]}
+        if replace_seat != "absent":
+            ipc_org_invite(app, params)
+        preview = ipc_org_remove(app, params)
+        assert preview["phase"] == "pending-confirmation"
+        assert preview["deviceIds"] == []
+        assert ipc_org_remove(app, params)["operationId"] == preview["operationId"]
+        if replace_seat != "absent":
+            fs.remove_member(spaces[replace_seat], user)
+        ipc_org_invite(app, params)
+        confirmation = {"confirmed": True, "deviceIds": [], **params}
+        with pytest.raises(DaemonRequestError) as stale:
+            ipc_org_remove(app, {**confirmation, "operationId": preview["operationId"]})
+        assert stale.value.code == "REMOVAL_CONFIRMATION_STALE"
+        assert all(user in {row.user for row in fs.members(space_id)} for space_id in spaces.values())
+        fresh = ipc_org_remove(app, params)
+        assert fresh["operationId"] != preview["operationId"]
+        assert fresh["phase"] == "pending-confirmation"
+        result = ipc_org_remove(app, {**confirmation, "operationId": fresh["operationId"]})
+        assert result["phase"] == "complete"
+        assert result["tailnetUnchanged"] is True
+        assert all(user not in {row.user for row in fs.members(space_id)} for space_id in spaces.values())
+        assert all(op != "member-revoke" for op, _ in app._forwarding_supervisor.calls)
+    finally:
+        app.close()
 
 
 def test_ipc_whole_member_removal_does_not_reuse_receipt_for_a_new_zero_device_seat(
@@ -538,6 +711,32 @@ def test_sub_org_member_removal_is_refused_off_the_inherited_authority(
                 {**params, "confirmed": True, "operationId": preview["operationId"]},
             )
         assert refused_confirm.value.code == "ORG_ACTION_NOT_AUTHORIZED"
+    finally:
+        app.close()
+
+
+def test_sub_org_zero_target_confirmation_cannot_remove_a_new_seat(tmp_path: Path) -> None:
+    app, created = _sub_org_app(tmp_path)
+    try:
+        user = f"user:{BOB_OWNER}"
+        params = {"org": "group-dept", "user": user}
+        preview = ipc_org_remove(app, params)
+        assert preview["deviceIds"] == []
+        ipc_org_invite(app, params)
+        fs = app._require_orgfs_runtime().facade
+        spaces = (created["spaceId"], created["aclSpaceId"])
+        with pytest.raises(DaemonRequestError) as stale:
+            ipc_org_remove(app, {
+                **params, "confirmed": True, "operationId": preview["operationId"], "deviceIds": [],
+            })
+        assert stale.value.code == "REMOVAL_CONFIRMATION_STALE"
+        assert all(user in {row.user for row in fs.members(space_id)} for space_id in spaces)
+        fresh = confirm_ipc_removal(ipc_org_remove, app, params)
+        assert fresh["phase"] == "complete"
+        assert fresh["operationId"] != preview["operationId"]
+        assert fresh["tailnetUnchanged"] is True
+        assert all(user not in {row.user for row in fs.members(space_id)} for space_id in spaces)
+        assert all(op != "member-revoke" for op, _ in app._forwarding_supervisor.calls)
     finally:
         app.close()
 

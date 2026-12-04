@@ -37,7 +37,9 @@ class RemovalJournal:
     def remove(self, tailnet_id: str, owner: str, *, confirmed: bool, upper,
                only_device: str | None = None, reason: str = 'operator-removal',
                operation_id: str | None = None, device_ids: list[str] | None = None,
-               can_replay_upper: Callable[[], bool] | None = None) -> dict:
+               can_replay_upper: Callable[[], bool] | None = None,
+               member_seat: Callable[[], dict] | None = None,
+               project_devices: Callable[[dict], None] | None = None) -> dict:
         if confirmed and (not isinstance(operation_id, str) or not operation_id
                           or not isinstance(device_ids, list)
                           or any(not isinstance(device, str) for device in device_ids)):
@@ -49,8 +51,9 @@ class RemovalJournal:
         descriptor = os.open(self.root / (key + '.lock'), os.O_CREAT | os.O_RDWR, 0o600)
         try:
             lock_exclusive(descriptor)
-            return self._remove(path, tailnet_id, owner, confirmed, upper, only_device, reason,
-                                operation_id, device_ids, can_replay_upper)
+            operation = self._remove(path, tailnet_id, owner, confirmed, upper, only_device, reason,
+                                     operation_id, device_ids, can_replay_upper, member_seat, project_devices)
+            return {key: value for key, value in operation.items() if key not in ('_memberSeat', '_cellProjection')}
         finally:
             unlock(descriptor)
             os.close(descriptor)
@@ -164,8 +167,45 @@ class RemovalJournal:
                     row['deviceId']: _identity_digest(row) for row in table['members']
                     if row['deviceId'] in operation['deviceIds']})
 
+    @staticmethod
+    def _same_seat(operation, member_seat):
+        """Allow an already confirmed removal to resume after a partial OrgFS write."""
+        current = member_seat()
+        original = operation.get('_memberSeat')
+        if original is None or original.keys() != current.keys():
+            return False
+        if operation['phase'] == 'orgfs-pending' and not operation.get('selectedDeviceIds'):
+            return all(rows.items() <= original[space_id].items() for space_id, rows in current.items())
+        return current == original
+
+    def _can_project(self, operation, member_seat):
+        if member_seat is None or not self._same_seat(operation, member_seat):
+            return False
+        table = self._table(operation['tailnetId'])
+        if (table['authorityDeviceId'] != operation['authorityDeviceId']
+                or table['role'] != 'authority'):
+            return False
+        identities = operation['targetIdentityDigests']
+        target_keys = set(operation['targetKeyDigests'])
+        for row in table['members']:
+            device = row['deviceId']
+            if device in identities and (row['state'] == 'active' or _identity_digest(row) != identities[device]):
+                return False
+            if row['state'] == 'active' and _key_digests(row) & target_keys:
+                return False
+        return True
+
+    @staticmethod
+    def _finish_projection(path, operation, project_devices):
+        """Settle the local write after the Tailnet receipt is durable."""
+        if operation['_cellProjection'] == 'pending':
+            project_devices(operation)
+            operation['_cellProjection'] = 'complete'
+            atomic_json_write(path, operation)
+        return operation
+
     def _remove(self, path, tailnet_id, owner, confirmed, upper, only_device, reason,
-                operation_id, device_ids, can_replay_upper):
+                operation_id, device_ids, can_replay_upper, member_seat, project_devices):
         try:
             operation = json.loads(path.read_text())
         except FileNotFoundError:
@@ -173,13 +213,19 @@ class RemovalJournal:
         selected = operation.get('selectedDeviceIds') if operation and confirmed else None
         if not confirmed and only_device is None and device_ids is not None:
             selected = self._normalize_selection(device_ids)
-            if operation is None or operation['phase'] in ('pending-confirmation', 'pending-authority', 'complete'):
-                selected = self._selection(self._table(tailnet_id), owner, selected)
-        if confirmed:
-            if (operation is None or operation['operationId'] != operation_id
-                    or operation['deviceIds'] != device_ids):
-                self._stale_confirmation()
-            if operation['phase'] == 'complete':
+        track_projection = selected is not None and project_devices is not None
+        if confirmed and (operation is None or operation['operationId'] != operation_id
+                          or operation['deviceIds'] != device_ids):
+            self._stale_confirmation()
+        if operation and operation['phase'] == 'complete':
+            projection = operation.get('_cellProjection')
+            if (projection == 'pending' or (projection == 'complete' and confirmed)) and self._can_project(
+                operation, member_seat
+            ):
+                if project_devices is None or selected != operation['selectedDeviceIds']:
+                    self._stale_confirmation()
+                return self._finish_projection(path, operation, project_devices)
+            if confirmed:
                 self._stale_confirmation()
         if (not confirmed and operation and operation['phase'] != 'complete'
                 and selected != operation.get('selectedDeviceIds')):
@@ -187,10 +233,12 @@ class RemovalJournal:
                 self._stale_confirmation()
             operation = None
         if operation and operation['phase'] in ('pending-confirmation', 'pending-authority', 'orgfs-pending'):
-            if not self._same_targets(operation, self._table(tailnet_id), only_device):
-                if confirmed or operation['phase'] == 'orgfs-pending':
+            seat_required = member_seat is not None and (not operation['deviceIds'] or track_projection)
+            if (not self._same_targets(operation, self._table(tailnet_id), only_device)
+                    or (seat_required and not self._same_seat(operation, member_seat))):
+                if confirmed or (operation['phase'] == 'orgfs-pending' and operation['deviceIds']):
                     self._stale_confirmation()
-                operation = None  # A new preview is safe only before upper-layer work.
+                operation = None
         if operation is None or operation['phase'] == 'complete':
             tailnet = self._table(tailnet_id)
             if selected is not None:
@@ -215,10 +263,15 @@ class RemovalJournal:
             if selected is not None:
                 operation.update(selectedDeviceIds=selected, membershipAction='preserved',
                                  remainingDeviceIds=self._remaining(tailnet, owner, selected))
+            if member_seat is not None and (not targets or track_projection):
+                operation['_memberSeat'] = member_seat()
             atomic_json_write(path, operation)
         if selected is not None:
-            remaining = self._remaining(self._table(tailnet_id), owner, operation['deviceIds'])
-            operation['remainingDeviceIds'] = remaining
+            if '_memberSeat' in operation and (
+                project_devices is None or member_seat is None or not self._same_seat(operation, member_seat)
+            ):
+                self._stale_confirmation()
+            operation['remainingDeviceIds'] = self._remaining(self._table(tailnet_id), owner, operation['deviceIds'])
         if operation['phase'] == 'revision-conflict':
             operation['revisionRefresh'] = self._refresh_revision(operation)
             operation['phase'] = 'revision-confirmation'
@@ -268,26 +321,30 @@ class RemovalJournal:
             operation['zenohDeny'] = 'not-implemented-0.5.5.1'
             operation['phase'] = 'tailnet-pending'
             atomic_json_write(path, operation)
+        if operation['phase'] != 'tailnet-pending':
+            return operation
         pending_targets = operation.get('pendingDeviceIds', operation['deviceIds'])
-        if operation['phase'] == 'tailnet-pending' and not pending_targets:
-            # No tailnet mutation exists to back up or revoke. The Go command
-            # deliberately rejects empty deviceIds; do not forge its receipt.
-            operation.update(phase='complete', tailnetUnchanged=True)
-            atomic_json_write(path, operation)
-        if operation['phase'] == 'tailnet-pending':
+        if not pending_targets:
+            operation['tailnetUnchanged'] = True
+        else:
             params = {key: operation[key] for key in (
-                'operationId', 'tailnetId', 'deviceIds', 'expectedRevision', 'reason')}
+                'operationId', 'tailnetId', 'expectedRevision', 'reason')}
             params['confirmed'] = True
             params['deviceIds'] = pending_targets
             try:
-                result = self.rpc('member-revoke', params)
+                operation['result'] = self.rpc('member-revoke', params)
             except ForwardingSidecarError as error:
                 if error.code == 'REVISION_CONFLICT':
                     operation.update(phase='revision-conflict', confirmed=False,
                                      revisionConflictProof='authority-rejected-before-commit')
                     atomic_json_write(path, operation)
                 raise
-            operation['result'] = result
-            operation['phase'] = 'complete'
-            atomic_json_write(path, operation)
+        operation['phase'] = 'complete'
+        if selected is not None and '_memberSeat' in operation:
+            operation['_cellProjection'] = 'pending'
+        atomic_json_write(path, operation)
+        if operation.get('_cellProjection') == 'pending':
+            if not self._can_project(operation, member_seat):
+                self._stale_confirmation()
+            return self._finish_projection(path, operation, project_devices)
         return operation
