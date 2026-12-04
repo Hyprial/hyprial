@@ -363,4 +363,10 @@ NATIVE_ORIGINS_PART = {
     "core/edge/api/request_catalog/provider_accounts/examples.py": ("resident", ("new-module: operator model account contract examples (#233)",)),
     "core/edge/adapters/storage/bundle_stream/__init__.py": ("binding", ("new-module: Teleport bundle extractor composition (#163 item 2)",)),
     "core/edge/adapters/storage/bundle_stream/interface.py": ("binding", ("new-module: Teleport bundle extractor composition (#163 item 2)",)),
+    "core/app/onboarding/lifecycle/user_cell.py": ("resident", ("new-module: User Cell device membership onboarding lifecycle (UC06)",)),
+    "core/domain/cells/interface.py": ("binding", ("new-module: User Cell public domain interface (UC05)",)),
+    "core/domain/cells/kinds/user/impl/devices.py": ("resident", ("new-module: signed User Cell device membership registry (UC06)",)),
+    "core/domain/cells/kinds/user/impl/document.py": ("resident", ("new-module: User Cell document validation (UC03)",)),
+    "core/domain/cells/kinds/user/interface.py": ("binding", ("new-module: User Cell public kind interface (UC03)",)),
+    "core/edge/adapters/storage/replicated_spaces/interface.py": ("binding", ("new-module: replicated User Cell storage interface (UC04)",)),
 }

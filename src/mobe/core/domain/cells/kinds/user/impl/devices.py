@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import base64
+import hashlib
+import json
 from dataclasses import dataclass
 from typing import Iterable
 
@@ -11,8 +13,6 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 
 from mobe.core.domain.cells.model import CellError, CellMember
 from mobe.core.domain.cells.ports import CellIdentity
-from mobe.core.domain.cells.kinds.user.user_key.crypto import canonical_bytes, decode, key_id
-from mobe.core.domain.cells.kinds.user.user_key.models import Error as UserKeyError
 from mobe.kernel import is_device_id_segment
 
 _FIELDS = frozenset({
@@ -62,12 +62,12 @@ class DeviceEvent:
         }
         _validate_values(values, identity)
         try:
-            private = Ed25519PrivateKey.from_private_bytes(decode(private_key, 32))
-            public = decode(public_key, 32)
-            if private.public_key().public_bytes_raw() != public or key_id(public) != key_id_value:
+            private = Ed25519PrivateKey.from_private_bytes(_decode_bytes(private_key, 32))
+            public = _decode_bytes(public_key, 32)
+            if private.public_key().public_bytes_raw() != public or _key_id(public) != key_id_value:
                 raise ValueError
             signature = base64.b64encode(private.sign(_signing_input(values))).decode("ascii")
-        except (ValueError, TypeError, CellError, UserKeyError):
+        except (ValueError, TypeError, CellError):
             raise CellError("device-proof-invalid", "device possession proof is invalid") from None
         return cls.from_values(values, signature)
 
@@ -79,11 +79,12 @@ class DeviceEvent:
         values = {key: value[key] for key in _FIELDS if key != "signature"}
         _validate_values(values, identity)
         try:
-            public = Ed25519PublicKey.from_public_bytes(decode(values["publicKey"], 32))
-            if key_id(decode(values["publicKey"], 32)) != values["keyId"]:
+            public_bytes = _decode_bytes(values["publicKey"], 32)
+            public = Ed25519PublicKey.from_public_bytes(public_bytes)
+            if _key_id(public_bytes) != values["keyId"]:
                 raise ValueError
-            public.verify(decode(signature, 64), _signing_input(values))
-        except (InvalidSignature, ValueError, TypeError, CellError, UserKeyError):
+            public.verify(_decode_bytes(signature, 64), _signing_input(values))
+        except (InvalidSignature, ValueError, TypeError, CellError):
             raise CellError("device-proof-invalid", "device possession proof is invalid") from None
         return cls.from_values(values, signature)
 
@@ -127,7 +128,52 @@ def _validate_values(values: dict[str, object], identity: CellIdentity) -> None:
 
 
 def _signing_input(values: dict[str, object]) -> bytes:
-    return DEVICE_MEMBERSHIP_PURPOSE.encode("ascii") + b"\0" + canonical_bytes(values)
+    return DEVICE_MEMBERSHIP_PURPOSE.encode("ascii") + b"\0" + _canonical_bytes(values)
+
+
+def _canonical_bytes(value: object) -> bytes:
+    def checked(item: object, depth: int = 0) -> object:
+        if depth > 20:
+            raise ValueError
+        if item is None or type(item) is bool:
+            return item
+        if type(item) is int and abs(item) <= 9007199254740991:
+            return item
+        if isinstance(item, str):
+            item.encode("utf-8", errors="strict")
+            return item
+        if isinstance(item, list):
+            return [checked(entry, depth + 1) for entry in item]
+        if isinstance(item, dict) and all(isinstance(key, str) for key in item):
+            return {
+                key: checked(item[key], depth + 1)
+                for key in sorted(item, key=lambda entry: entry.encode("utf-16-be"))
+            }
+        raise ValueError
+
+    try:
+        encoded = json.dumps(
+            checked(value), ensure_ascii=False, separators=(",", ":"), allow_nan=False
+        ).encode()
+        if len(encoded) > 65536:
+            raise ValueError
+        return encoded
+    except (ValueError, TypeError, UnicodeError, RecursionError):
+        raise ValueError from None
+
+
+def _decode_bytes(value: str, length: int) -> bytes:
+    try:
+        raw = base64.b64decode(value, validate=True)
+        if len(raw) != length or base64.b64encode(raw).decode() != value:
+            raise ValueError
+        return raw
+    except (ValueError, TypeError):
+        raise ValueError from None
+
+
+def _key_id(public: bytes) -> str:
+    return "ed25519:" + hashlib.sha256(public).hexdigest()[:32]
 
 
 class DeviceRegistry:
