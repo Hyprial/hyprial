@@ -89,6 +89,11 @@ def test_the_two_reads_are_declared_by_exact_name_and_the_family_stays_open() ->
             "agent.harness-args.clear",
             "agent.cell.get",
             "agent.cell.update",
+            "agent.member.carrier.hello",
+            "agent.member.turn.ended",
+            "agent.member.turn.refresh",
+            "agent.member.turn.started",
+            "agent.tui.attach",
         }
     )
     assert "agent" not in MIGRATED_FAMILIES

@@ -64,7 +64,7 @@ class MemberCarrierRelay:
     def _check_current(self):
         current = self.current()
         if current is None:
-            raise DaemonRequestError(ipc_errors.DAEMON_UNAVAILABLE, "Cannot verify member launch")
+            raise ipc_errors.DaemonUnavailableError("Cannot verify member launch")
         if current != self.binding:
             raise DaemonRequestError(
                 ipc_errors.SESSION_SUPERSEDED, "Member launch changed"
@@ -135,9 +135,7 @@ class MemberCarrierRelay:
                     ipc_errors.CALLER_NOT_AUTHORIZED, "Invalid member peer"
                 )
             if self._closed.is_set():
-                raise DaemonRequestError(
-                    ipc_errors.DAEMON_UNAVAILABLE, "Member relay closed"
-                )
+                raise ipc_errors.DaemonUnavailableError("Member relay closed")
             result = invoke_member_report(self.reports, method, frame["params"])
             return {"version": 1, "id": request_id, "result": result}
         except DaemonRequestError as error:
