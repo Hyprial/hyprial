@@ -1,5 +1,13 @@
 # Provider-key daemon methods (IPC, r3)
 
+## Model account requests
+
+`user.provider.list` returns the gateway's provider IDs, account and key references, and their enabled state. Use `user.provider.login` with `kind=api-key` and a write-only `secret` to add one key, or `kind=subscription` to begin sign-in. `user.provider.login.status` reads progress by `operationId`. `user.provider.login.callback` accepts the write-only callback URL. `user.provider.login.cancel` acknowledges a cancellation request, including one for an absent operation. Use `user.provider.logout` with `provider` and exactly one of `keyId` or `accountId`. The daemon confirms removal by reading the gateway again. A refusal to remove the last key in use is reported as `MODEL_CONFIGURATION_CONFLICT`. `user.provider.rotate` has retired.
+
+The current schemas and examples are in `contract/daemon-request/openapi.json`. The r3 user-method rows below record the superseded wire contract. The agent grant methods and their backing storage still serve existing agent launches pending D3.
+
+## Historical r3 contract
+
 Source of truth: `docs/design/provider-key-contract-freeze-2026-11-03.md` §5 (MethodSpec),
 §5.3 (GUI admission), §7.2 (errors), HQ rulings F-1 and F-9. This page records what the
 daemon declares in `mobe.core.edge.adapters.provider.provider_key_management.ipc` (`PROVIDER_KEY_BINDINGS`) and
