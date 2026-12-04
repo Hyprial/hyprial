@@ -17,6 +17,8 @@ request, restarts, verifies deduplication, then cleans its daemon.
 
 ## Assertions
 
+The last routine of a separate borrowed agent is removed while the source-mode
+routine is registered. The remaining routine dispatches and settles its task.
 Tagged task selection and untagged positive control; source-mode
 routine registration; route:self dispatch to the explicit borrowed actor; an
 ordinary DONE reply leaves the graph running; owner/session/current-request

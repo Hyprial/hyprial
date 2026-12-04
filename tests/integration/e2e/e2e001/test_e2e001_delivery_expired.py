@@ -11,24 +11,14 @@ RUNNER = ROOT / "contract" / "e2e" / "run-two-machine-roundtrip.py"
 DOC = ROOT / "contract" / "e2e" / "01-two-machine-roundtrip.md"
 PHASES = ROOT / "contract" / "e2e" / "_two_machine" / "phases.py"
 PORTS = ROOT / "contract" / "e2e" / "_two_machine" / "ports.py"
-STATUS_QUERY = (
-    ROOT
-    / "src"
-    / "mobe"
-    / "daemon"
-    / "impl"
-    / "application"
-    / "messaging"
-    / "delivery"
-    / "status_queries.py"
-)
+STATUS_QUERY = ROOT / "src/mobe/core/app/application/messaging/delivery/status_queries.py"
 
 
-def _scenario_source() -> str:
-    return "\n".join(
-        path.read_text(encoding="utf-8")
-        for path in (RUNNER, PHASES, PORTS, STATUS_QUERY)
-    )
+def _scenario_source(*, projection: str | None = None) -> str:
+    if projection is None:
+        projection = STATUS_QUERY.read_text(encoding="utf-8")
+    runner_sources = (path.read_text(encoding="utf-8") for path in (RUNNER, PHASES, PORTS))
+    return "\n".join((*runner_sources, projection))
 
 
 def _assert_runner_wiring(source: str) -> None:
@@ -41,7 +31,7 @@ def _assert_runner_wiring(source: str) -> None:
     assert "assert_unconfirmed_record" not in source
     assert "observedState" not in source
     assert "observedReason" not in source
-    assert 'projected["state"] = "unconfirmed"' not in source
+    assert 'projected["state"] = "unconfirmed"' not in source, "terminal expiry projection must stay terminal"
     assert "missingRecipientHolders" in source
     assert "RESULT ok phase6e absentRecipientExpired=true" in source
     assert '"absentRecipientExpired=true "' in source
@@ -83,16 +73,12 @@ def test_runner_contract_mutations_are_rejected(old: str, new: str) -> None:
 
 
 def test_projection_mutation_is_rejected() -> None:
-    source = _scenario_source()
-    anchor = "projected = record.to_json()"
-    mutated = source.replace(
-        anchor,
-        f'{anchor}\n    projected["state"] = "unconfirmed"',
-        1,
-    )
-    assert mutated != source
-    with pytest.raises(AssertionError):
-        _assert_runner_wiring(mutated)
+    projection = STATUS_QUERY.read_text(encoding="utf-8")
+    anchor = "            projected = record.to_json()\n"
+    assert projection.count(anchor) == 1
+    mutated = projection.replace(anchor, anchor + '            projected["state"] = "unconfirmed"\n')
+    with pytest.raises(AssertionError, match="terminal expiry projection must stay terminal"):
+        _assert_runner_wiring(_scenario_source(projection=mutated))
 
 
 def test_doc_semantics_mutation_is_rejected() -> None:

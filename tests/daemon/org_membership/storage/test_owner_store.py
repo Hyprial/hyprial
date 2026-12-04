@@ -109,10 +109,26 @@ def test_local_owner_store_uses_mobe_home_state_and_exports_public_face(tmp_path
             scope.read_text(escape)
 
 
-def test_source_removes_legacy_binding_json_and_personal_org_markers_and_keeps_machine_binding() -> None:
-    machine_binding = SRC_ROOT / "identity" / "impl" / "device" / "machine_binding.py"
+def test_source_removes_legacy_binding_json_and_personal_org_markers_and_keeps_machine_binding(
+    tmp_path: Path,
+) -> None:
+    from mobe.core.domain.cells.kinds.user.device import (
+        MachineBinding,
+        machine_binding_path,
+        read_machine_binding,
+        write_machine_binding,
+    )
+
+    machine_binding = SRC_ROOT / "core/domain/cells/kinds/user/device/machine_binding.py"
     assert machine_binding.is_file()
     assert "state/tailcat/machine-binding.json" in machine_binding.read_text(encoding="utf-8")
+    expected_path = tmp_path / "state/tailcat/machine-binding.json"
+    binding = MachineBinding(machine_fingerprint="a" * 64)
+    assert machine_binding_path(tmp_path) == expected_path
+    assert read_machine_binding(tmp_path) is None
+    write_machine_binding(tmp_path, binding)
+    assert json.loads(expected_path.read_text(encoding="utf-8")) == binding.as_record()
+    assert read_machine_binding(tmp_path) == binding
 
     forbidden = (
         "ORG_KIND_PERSONAL",
@@ -124,10 +140,8 @@ def test_source_removes_legacy_binding_json_and_personal_org_markers_and_keeps_m
     )
     for path in sorted(SRC_ROOT.rglob("*.py")):
         text = path.read_text(encoding="utf-8")
-        if path != machine_binding:
-            for line in text.splitlines():
-                if "binding.json" in line:
-                    assert "machine-binding.json" in line, f"{path}: {line}"
+        for line in text.splitlines():
+            assert "binding.json" not in line.replace("machine-binding.json", ""), f"{path}: {line}"
         for marker in forbidden:
             assert marker not in text, f"{path} still references {marker}"
 

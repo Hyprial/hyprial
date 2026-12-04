@@ -5,7 +5,8 @@
 //! Decisions:
 //! - Injection goes through the Rust-side `register_native_factory` during
 //!   module init, before the process registry is populated; it is not a
-//!   public ABI entry point and adds no Python-visible registration surface.
+//!   production ABI entry point. This feature also exposes `_test_panic_sink`
+//!   solely to exercise the dead-letter panic-isolation boundary.
 //! - Two factories are registered, mirroring the suite's Python twins in
 //!   `conformance/actor_engine/backends/__init__.py`:
 //!   - `conformance.trampoline` (twin `trampoline`): a `str` command equal
@@ -44,6 +45,11 @@ pub(crate) const ENV_PANIC_FACTORY: &str = "conformance.env_panic_factory";
 
 /// Environment variable that makes `ENV_PANIC_FACTORY`'s `build()` panic.
 pub(crate) const BUILD_PANIC_ENV: &str = "MOBE_CONFORMANCE_BUILD_PANIC";
+
+#[pyfunction(name = "_test_panic_sink")]
+pub(crate) fn panic_sink(_command: Py<PyAny>, _reason: &str) {
+    panic!("conformance dead-letter sink panic");
+}
 
 struct Trampoline;
 

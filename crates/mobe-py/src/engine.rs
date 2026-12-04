@@ -966,4 +966,29 @@ impl Engine {
     fn test_release_pump_start_hold(&self) {
         self.inner.test_pump_hold.release();
     }
+
+    #[cfg(feature = "conformance-handlers")]
+    #[pyo3(name = "_test_timer_hold", signature = (action, points=None))]
+    fn test_timer_hold(&self, action: &str, points: Option<&str>) -> PyResult<usize> {
+        let hold = &self.inner.timers.test_hold;
+        match action {
+            "arm" => {
+                hold.arm(
+                    points.ok_or_else(|| PyValueError::new_err("timer hold points required"))?,
+                )?;
+                Ok(0)
+            }
+            "reached" => Ok(hold.reached()),
+            "release" | "clear" => {
+                if action == "clear" {
+                    hold.clear();
+                } else {
+                    hold.release();
+                }
+                Ok(0)
+            }
+            "finished" => Ok(usize::from(hold.fire_finished())),
+            _ => Err(PyValueError::new_err("unknown timer hold action")),
+        }
+    }
 }

@@ -11,10 +11,11 @@
 //!
 //! Decisions:
 //! - The native handler registry is process-global: module init stages the
-//!   optional test-only conformance factories (`conformance-handlers`
-//!   feature, CL-2), then populates the registry exactly once, before any
-//!   class is added; every `Engine` looks factories up there, so a second
-//!   `Engine` in the same process sees the same names as the first.
+//!   optional test-only conformance factories and panic sink
+//!   (`conformance-handlers` feature, CL-2), then populates the registry
+//!   exactly once, before any class is added; every `Engine` looks factories
+//!   up there, so a second `Engine` in the same process sees the same names
+//!   as the first.
 //! - A duplicate factory name fails module init with `ImportError` instead
 //!   of panicking (spec section 4: duplicate names abort module init).
 //! - The exported classes `Engine`, `EffectCompleted` and
@@ -54,6 +55,8 @@ fn actors(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // re-enable the GIL because of this module.
     #[cfg(feature = "conformance-handlers")]
     conformance::register();
+    #[cfg(feature = "conformance-handlers")]
+    m.add_function(wrap_pyfunction!(conformance::panic_sink, m)?)?;
     handlers::populate_registry()?;
     gate::register_exit_hook(m)?;
     m.add("ENGINE_ABI_VERSION", 1u32)?;
