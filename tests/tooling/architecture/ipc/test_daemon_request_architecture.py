@@ -60,7 +60,7 @@ def _git(root: Path, *args: str) -> str:
 
 def test_registered_direct_and_wrapper_requests_do_not_raise_method_findings(tmp_path: Path) -> None:
     _catalog(tmp_path)
-    _write(
+    source = _write(
         tmp_path,
         "src/mobe/cli/commands/demo.py",
         '''import typer
@@ -84,6 +84,10 @@ def demo():
     assert "undeclared-method" not in kinds
     assert "dynamic-method" not in kinds
     assert "command-without-request" not in kinds
+
+    with source.open("a", encoding="utf-8") as stream:
+        stream.write('\n_call("unknown.method", {})\n')
+    assert GATE.scan(tmp_path)["summary"].get("undeclared-method") == 1
 
 
 def test_unknown_dynamic_loop_and_fanout_requests_are_findings(tmp_path: Path) -> None:
@@ -166,7 +170,7 @@ def test_backend_authority_file_and_process_sites_are_findings(tmp_path: Path) -
     _catalog(tmp_path)
     _write(
         tmp_path,
-        "src/mobe/gui/live/backend.py",
+        "src/mobe/gui/adapter/operations/demo.py",
         '''import sqlite3
 import subprocess
 from mobe.daemon import PacReactor
@@ -268,6 +272,48 @@ def test_base_comparison_rejects_growth_even_when_the_head_ledger_is_edited(tmp_
     assert "ledger-growth" in _kinds(report)
 
 
+@pytest.mark.parametrize("tree", ("cli/commands", "gui/adapter"))
+def test_base_comparison_projects_only_the_pinned_legacy_ledger(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tree: str,
+) -> None:
+    _catalog(tmp_path)
+    relative = f"src/mobe/{tree}/demo.py"
+    source = _write(tmp_path, relative, "from mobe.daemon import PacReactor\n")
+    findings = GATE.scan(tmp_path)["findings"]
+    assert findings == [{
+        "kind": "backend-import", "path": relative, "subject": "mobe.daemon:PacReactor", "count": 1,
+    }]
+    historical = [{**findings[0], "path": f"src/mobe/shell/impl/{tree}/demo.py"}]
+    baseline = _write(
+        tmp_path, GATE.BASELINE_RELATIVE_PATH, json.dumps(GATE._baseline_document(historical)),
+    )
+    old_digest = GATE._digest(baseline)
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "commit", "-qm", "legacy reviewed ledger")
+    baseline.unlink()
+    assert GATE.write_baseline(tmp_path, baseline)["status"] == "PASS"
+    unrecognized = GATE.check(tmp_path, baseline, base_ref="HEAD", base_branch="dev")
+    assert set(_kinds(unrecognized)) == {"base-architecture-growth", "ledger-growth"}
+
+    monkeypatch.setattr(GATE, "PRE_CORE_BASELINE_SHA256", GATE.PRE_CORE_BASELINE_SHA256 | {old_digest})
+    projected = GATE.check(tmp_path, baseline, base_ref="HEAD", base_branch="dev")
+    assert projected["status"] == "PASS", projected
+    assert projected["firstSeedUsed"] is False
+
+    with source.open("a", encoding="utf-8") as stream:
+        stream.write("from mobe.daemon import PacReactor\n")
+    baseline.write_text(
+        json.dumps(GATE._baseline_document(GATE.scan(tmp_path)["findings"])), encoding="utf-8",
+    )
+    growth = GATE.check(tmp_path, baseline, base_ref="HEAD", base_branch="dev")
+    assert growth["status"] == "FAIL"
+    assert set(_kinds(growth)) == {"base-architecture-growth", "ledger-growth"}
+    assert {(row["path"], row["count"], row["base"]) for row in growth["violations"]} == {
+        (relative, 2, 1),
+    }
+
+
 def test_missing_base_ledger_fails_closed_unless_first_seed_is_explicit(tmp_path: Path) -> None:
     _catalog(tmp_path)
     _write(
@@ -321,9 +367,12 @@ def test_missing_base_ledger_fails_closed_unless_first_seed_is_explicit(tmp_path
 
 
 def test_real_repository_baseline_matches() -> None:
-    report = GATE.check(ROOT, BASELINE)
+    report = GATE.check(ROOT, BASELINE, base_ref="HEAD", base_branch="dev")
 
     assert report["status"] == "PASS", report
+    assert report["firstSeedUsed"] is False
+    for root in ("src/mobe/cli/commands/", "src/mobe/gui/adapter/"):
+        assert any(row["path"].startswith(root) for row in report["findings"]), root
     assert report["summary"]["backend-import"] > 0
     assert report["summary"]["request-fanout"] > 0
 
@@ -344,7 +393,7 @@ def test_legitimate_shrink_passes_existing_base_but_cannot_be_a_new_first_seed(t
     _catalog(tmp_path)
     source = _write(
         tmp_path,
-        "src/mobe/gui/live/backend.py",
+        "src/mobe/gui/adapter/operations/demo.py",
         "from mobe.daemon import PacReactor\n",
     )
     _git(tmp_path, "init", "-q")
@@ -577,11 +626,17 @@ def test_reviewed_cli_exceptions_are_exactly_tiers_probe_and_offline_capacity() 
 def test_offline_capacity_exception_does_not_admit_extra_or_other_imports() -> None:
     row = {"kind": "backend-import", "path": "src/mobe/cli/commands/config/settings.py",
            "subject": "mobe.daemon:write_model_binding_operation_limit", "count": 1}
-    for change in ({"count": 2}, {"path": "src/mobe/cli/commands/agent/model/__init__.py"},
+    kept, audit = GATE._reviewed_rows([row])
+    assert kept == []
+    assert audit[0]["applied"] == 1
+
+    kept, _ = GATE._reviewed_rows([{**row, "count": 2}])
+    assert kept == [row]
+    for change in ({"path": "src/mobe/cli/commands/agent/model/__init__.py"},
                    {"subject": "mobe.daemon:ModelBindingStore"}):
         candidate = {**row, **change}
         kept, _ = GATE._reviewed_rows([candidate])
-        assert kept, candidate
+        assert kept == [candidate]
 
 
 def test_real_cli_tree_reports_exactly_the_reviewed_cli_rows() -> None:
