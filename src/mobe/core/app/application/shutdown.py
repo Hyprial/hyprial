@@ -823,6 +823,13 @@ class _ShutdownMixin:
             if getattr(harnesses, "drain_complete", True) is False:
                 raise RuntimeError("harness domain did not drain before deadline")
             self._harnesses = None
+        supervisor = getattr(self, "_member_terminal_supervisor", None)
+        if supervisor is not None:
+            supervisor.close_for_daemon_shutdown()
+        connector = getattr(self, "_claude_member_connector", None)
+        if connector is not None:
+            connector.close()
+            self._claude_member_connector = None
         provider_auth = getattr(self, "_provider_auth", None)
         if provider_auth is not None:
             if not provider_auth.close(5.0):

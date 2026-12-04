@@ -5,7 +5,6 @@ import os
 import sys
 from pathlib import Path
 
-from typer.testing import CliRunner
 
 from mobe.core.edge.api.mcp import entry as mcp_entry
 
@@ -13,7 +12,6 @@ from .support import (
     _initialized_command_home as _initialized_command_home,
     _legacy_runtime_context as _legacy_runtime_context,
 )
-from mobe.cli.commands.common.root import app as _cli_root_app
 import subprocess as _cli_subprocess
 from mobe.cli.commands.common import support as _cli_support
 import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
@@ -91,6 +89,7 @@ def test_user_prompt_submit_writes_a_start_pulse(tmp_path: Path) -> None:
     import json
     from typing import Any
 
+    from .support import run_legacy_launcher
     import pytest
 
     mp = pytest.MonkeyPatch()
@@ -132,10 +131,7 @@ def test_user_prompt_submit_writes_a_start_pulse(tmp_path: Path) -> None:
         mp.setenv("HARNESS_CLAUDE_BIN", "/test/bin/claude")
         mp.setattr(_cli_support, "_daemon_request", daemon_request)
         mp.setattr(_cli_subprocess, "Popen", Process)
-        result = CliRunner().invoke(
-            _cli_root_app,
-            ["agent", "start", "claude", "--name", "worker-node", "--cwd", str(tmp_path), "--json"],
-        )
+        result = run_legacy_launcher("worker-node", tmp_path)
     finally:
         mp.undo()
 

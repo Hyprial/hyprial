@@ -10,8 +10,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from .support import run_legacy_launcher
 import pytest
-from typer.testing import CliRunner
 
 from mobe.core.app.application import DaemonApplication
 from mobe.core.runtime.harness.model_provider import (
@@ -25,7 +25,6 @@ from tests.support.runtime._owned_applications import (
     owned_applications as owned_applications,
 )
 from mobe.cli.commands.common import support as _cli_support
-from mobe.cli.commands.common.root import app as _cli_root_app
 from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
 import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
@@ -315,23 +314,7 @@ def test_t7_spawn_failure_text_json_and_state_do_not_contain_secret(
         lambda *_args, **_kwargs: (_ for _ in ()).throw(OSError("spawn failed")),
     )
 
-    result = CliRunner().invoke(
-        _cli_root_app,
-        [
-            "agent",
-            "start",
-            "claude",
-            "--name",
-            "worker",
-            "--cwd",
-            str(tmp_path),
-            "--provider",
-            "deepseek",
-            "--model",
-            "deepseek-flash",
-            "--json",
-        ],
-    )
+    result = run_legacy_launcher("worker", tmp_path, model_provider="deepseek", model="deepseek-flash")
 
     assert result.exit_code == 1
     assert "spawn failed" in result.output

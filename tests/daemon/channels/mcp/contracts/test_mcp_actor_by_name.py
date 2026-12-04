@@ -27,7 +27,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from typer.testing import CliRunner
 
 from mobe.core.app.application import DaemonApplication, DaemonRequestError
 from mobe.core.domain.messaging.inbox import (
@@ -38,7 +37,6 @@ from mobe.core.domain.messaging.inbox import (
     RetryPolicy,
 )
 from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.cli.commands.common.root import app as _cli_root_app
 import subprocess as _cli_subprocess
 from mobe.cli.commands.common import support as _cli_support
 from mobe.cli.commands.common.services import get_services as _cli_get_services
@@ -252,11 +250,10 @@ def test_start_claude_config_and_argv_carry_the_bare_name(tmp_path: Path) -> Non
     monkey.setattr(_cli_support, "_daemon_request", daemon_request)
     monkey.setattr(_cli_subprocess, "Popen", Process)
     try:
-        result = CliRunner().invoke(
-            _cli_root_app,
-            ["agent", "start", "claude", "--name", "alice", "--cwd", str(tmp_path)],
+        _cli_get_services()._start_interactive_claude(
+            name="alice", nickname=None, cwd=tmp_path, resume=None, runtime_args=(),
+            model_provider=None, model=None, json_output=False,
         )
-        assert result.exit_code == 0, result.output
     finally:
         monkey.undo()
 

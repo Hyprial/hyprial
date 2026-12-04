@@ -4,8 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any
+from .support import run_legacy_launcher
 import pytest
-from typer.testing import CliRunner
 from mobe.core.runtime.harness.model_provider import ModelProviderError
 
 from .support import (
@@ -13,7 +13,6 @@ from .support import (
     _legacy_runtime_context as _legacy_runtime_context,
 )
 from mobe.cli.commands.common import support as _cli_support
-from mobe.cli.commands.common.root import app as _cli_root_app
 from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
 import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
@@ -90,19 +89,7 @@ def test_start_claude_interactive_consumes_p2_profile_and_setting_slots(
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
     monkeypatch.setattr(_cli_subprocess, "Popen", Process)
 
-    result = CliRunner().invoke(
-        _cli_root_app,
-        [
-            "agent",
-            "start",
-            "claude",
-            "--name",
-            "worker-node",
-            "--cwd",
-            str(tmp_path),
-            "--json",
-        ],
-    )
+    result = run_legacy_launcher("worker-node", tmp_path)
 
     assert result.exit_code == 0, result.output
     argv = observed["argv"]
@@ -145,19 +132,7 @@ def test_start_claude_interactive_reports_missing_p2_credential(
         or {"daemon": {"nodeId": "node", "owner": "owner"}},
     )
 
-    result = CliRunner().invoke(
-        _cli_root_app,
-        [
-            "agent",
-            "start",
-            "claude",
-            "--name",
-            "worker-node",
-            "--cwd",
-            str(tmp_path),
-            "--json",
-        ],
-    )
+    result = run_legacy_launcher("worker-node", tmp_path)
 
     assert result.exit_code == 1
     payload = json.loads(result.stdout)
@@ -191,8 +166,7 @@ def test_workflow_legacy_cli_checks_own_source_before_spawn(monkeypatch, tmp_pat
         spawned.append(kwargs["env"])
         raise RuntimeError("synthetic spawn reached")
     monkeypatch.setattr(_cli_subprocess, "Popen", spawn)
-    result = CliRunner().invoke(_cli_root_app, ["agent", "start", "claude", "--name", "worker",
-                                        "--cwd", str(tmp_path), "--json"])
+    result = run_legacy_launcher("worker", tmp_path)
     if native:
         assert spawned and spawned[0]["CLAUDE_CONFIG_DIR"] == str(root)
     else:

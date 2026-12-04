@@ -153,12 +153,10 @@ class ProcessIoPort:
                     with terminal_errors():
                         raw_process = self._launcher.start(validated_spec)
                 identity = self._capture_identity(raw_process)
-                self._orphan_processes.observe_start(
-                    harness_id,
-                    raw_process,
-                    pid=identity.pid,
-                    marker=identity.marker,
-                )
+                if validated_spec.headless:
+                    self._orphan_processes.observe_start(
+                        harness_id, raw_process, pid=identity.pid, marker=identity.marker
+                    )
                 try:
                     process = own_process(
                         raw_process,
@@ -170,9 +168,10 @@ class ProcessIoPort:
                 except BaseException:
                     self._stop_checked(raw_process, identity, harness_id=harness_id)
                     raise
-                self._orphan_processes.observe_start(
-                    harness_id, process, pid=identity.pid, marker=identity.marker
-                )
+                if validated_spec.headless:
+                    self._orphan_processes.observe_start(
+                        harness_id, process, pid=identity.pid, marker=identity.marker
+                    )
                 with self._lock:
                     self._process_owners.add(process)
             except BaseException as error:  # completion carries failures to actor

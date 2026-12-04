@@ -101,6 +101,23 @@ Configuration-domain error codes and messages are preserved; unexpected local
 exceptions now cross the standard IPC error boundary and may receive a
 `DAEMON_ERROR` code.
 
+## Local member terminal
+
+`mobe agent start claude --name AGENT [--member MEMBER]` sends `agent.start` with
+`mode: interactive`. With a local input and output TTY it then runs the same
+attach operation as `mobe agent tui attach AGENT [--member MEMBER]`. Redirected
+I/O and `--json` return the start receipt with `attachCommand` for reconnection.
+Headless start continues to use `mode: headless`.
+
+The attach command queries `agent.tui.attach` through local operator IPC. It does
+not implicitly start a daemon. With redirected I/O or `--json` it reports the
+current `terminalState` and `attachCommand` without opening a viewer. On a TTY,
+the viewer uses the local terminal until it exits or the operator detaches with
+`Ctrl+\\`. The next query carries the previous opaque terminal reference. The
+same reference finishes the command. A new reference opens its viewer. A run
+of 20 pending replies (250 ms between polls) returns `terminalState: pending`
+with the reconnection command. An ended member requires explicit start.
+
 ## PAC launch validation
 
 Ordinary workflow and routine compilation validates the shape of explicit

@@ -34,7 +34,9 @@ import threading
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
+from uuid import UUID, uuid4
 
+from mobe.core.runtime.ports import MemberTerminalKey, ObservedTerminal
 from mobe.kernel import cleanup_private_hc_runtime_dirs
 from mobe.kernel import hc_bin_root
 from mobe.kernel import hc_core_socket_path
@@ -56,6 +58,7 @@ from .environment import write_private_hc_config
 from .naming import member_terminal_labels
 from .naming import member_terminal_name
 from .naming import reconcile_orphan_terminals
+from .observations import member_observations
 
 
 class HcGenerationIncompatibleError(RuntimeError):
@@ -156,6 +159,23 @@ class PrivateCoreSupervisor:
                 tracked_terminals=tuple(sorted(self._tracked)),
             )
 
+    def member_snapshot(
+        self, key: MemberTerminalKey,
+    ) -> tuple[ObservedTerminal, ...] | None:
+        """Read one member from this home's compatible core without starting it."""
+        client = self._client_factory(self._socket)
+        try:
+            hello = client.hello()
+            if hello.generation != self.lock.generation or not hello.core.id:
+                return None
+            records = client.terminal_list(all=True)
+            after = client.hello()
+            if (after.core.id, after.generation) != (hello.core.id, hello.generation):
+                return None
+        except HcTransportError:
+            return None
+        return member_observations(records, key, hello.core.id)
+
     def probe_on_restore(self) -> SupervisorSnapshot:
         """Adopt a live socket without starting hc when no work is requested."""
         if not probe_socket_alive(self._socket):
@@ -203,6 +223,7 @@ class PrivateCoreSupervisor:
         member: str,
         role: str,
         spec_digest: str,
+        launch_id: UUID | None = None,
         cwd: str | None = None,
         env: Mapping[str, str] | None = None,
         keep: bool = False,
@@ -218,11 +239,14 @@ class PrivateCoreSupervisor:
                         raise HcGenerationIncompatibleError(
                             "new terminals are refused while hc generation is incompatible"
                         )
+                labels = member_terminal_labels(agent_id, member, role, spec_digest)
+                labels["mobe.launch_id"] = (launch_id or uuid4()).hex
+                labels["mobe.hc_version"] = self._core_version
                 terminal = client.terminal_run(
                     argv,
                     cwd=cwd,
                     env=env,
-                    labels=member_terminal_labels(agent_id, member, role, spec_digest),
+                    labels=labels,
                     name=member_terminal_name(agent_id, member, role),
                     keep=keep,
                     no_parent=True,
@@ -238,6 +262,35 @@ class PrivateCoreSupervisor:
         finally:
             with self._state_lock:
                 self._pending_launches -= 1
+
+    def viewer_executable(self) -> Path:
+        return self._acquire().result(timeout=self._acquire_timeout)
+
+    def start_viewer(self, executable: Path, address: str, tty_fd: int) -> subprocess.Popen:
+        return subprocess.Popen(
+            [str(executable), "attach", address], env=self._environment,
+            stdin=tty_fd, stdout=tty_fd, stderr=tty_fd, close_fds=True,
+        )
+
+    def stop_member_terminal(self, observed: ObservedTerminal, *, ended_only: bool = False) -> None:
+        """Stop and remove only the identified terminal on the observed core connection."""
+        with self._lifecycle_lock:
+            client = self._client_factory(self._socket)
+            hello = client.hello()
+            if hello.generation != self.lock.generation or hello.core.id != observed.core_id:
+                raise RuntimeError("Cannot stop a terminal after the core identity changed")
+            record = client.terminal_get(observed.ref)
+            matches = member_observations((record,), observed.key, hello.core.id)
+            if not matches or not observed.launch_id or matches[0].launch_id != observed.launch_id:
+                raise RuntimeError("Cannot stop a different member launch")
+            if ended_only and record.state != "finished":
+                return
+            if record.state == "live":
+                client.terminal_kill(record.address)
+            client.terminal_rm(record.address)
+            with self._state_lock:
+                self._tracked.pop(record.address, None)
+            self._maybe_stop_when_idle()
 
     def remove_terminal(self, terminal: str) -> Mapping[str, Any]:
         with self._lifecycle_lock:

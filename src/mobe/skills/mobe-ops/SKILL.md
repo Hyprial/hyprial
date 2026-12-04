@@ -515,6 +515,7 @@ on_task_timeout: {action: escalate, escalate_to: 'user:owner'}
     `mobe agent provider default [--clear]` 查/清默认。
     ⛔ 不回溯已有 agent;`--preferred-harness` 与默认不同 ⇒ skipped;只有 operator shell 能改默认;
     不给非本机 owner 的 agent 种入。`--provider mobe`(#1407)走 `MOBE_API_KEY` 的 secret grant,不经此路。
+- `mobe agent tui attach <agent> [--member <member>]` 在成员所在机器接回已启动的 Claude 交互终端。`mobe agent start claude --name <agent>` 在真实 TTY 上启动后直接接回，非 TTY 或 `--json` 返回 `attachCommand`。按 `Ctrl+\` 离开查看器，成员继续运行。Claude 程序自行结束时 daemon 保留会话引用，显式重新启动该成员可恢复已有会话。
 - `mobe agent start claude|codex|pi|jev --name ... [--headless] --cwd ... -- <harness args>`
   `jev` is a packaged, headless TypeSafe worker: it accepts no script or model-vendor selector,
   model, or positional runtime arguments. It finds `TYPESAFE_API_KEY` the same

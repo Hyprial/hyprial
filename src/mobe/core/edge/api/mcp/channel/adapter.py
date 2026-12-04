@@ -45,6 +45,7 @@ from mobe.core.edge.api.mcp.api  import (
     DaemonDisconnected,
     DaemonRequestRejected,
 )
+from mobe.core.edge.api.mcp.channel.member import MemberReportClient
 from mobe.core.edge.api.mcp.channel.ownership import _DAEMON_CONTACT_ERRORS
 from mobe.core.edge.api.mcp.channel.ownership import (
     _read_process_identity as process_birth_identity,
@@ -57,6 +58,12 @@ from mobe.core.edge.api.mcp.channel.notifier import (
 )
 
 _logger = logging.getLogger(__name__)
+
+_MEMBER_TURN_REPORTS = {
+    "session.turn.started": "agent.member.turn.started",
+    "session.turn.ended": "agent.member.turn.ended",
+    "session.turn.refresh": "agent.member.turn.refresh",
+}
 
 #: Deterministic refusals of the current-run refresh: retrying cannot help in
 #: this daemon generation, so the obligation is dropped instead of looping.
@@ -150,6 +157,7 @@ class ClaudeChannelAdapter:
         command: tuple[str, ...],
         owner_fence: bool = False,
         lease_token: str | None = None,
+        member_reports: MemberReportClient | None = None,
         turn_signal_dir: Path | None = None,
         poll_interval_ms: int = 500,
         heartbeat_interval_ms: int = int(CHANNEL_HEARTBEAT_INTERVAL_SECONDS * 1000),
@@ -165,7 +173,8 @@ class ClaudeChannelAdapter:
         self.cwd = cwd
         self.command = command
         self.owner_fence = owner_fence
-        self._lease_token = lease_token or secrets.token_urlsafe(32)
+        self.member_reports = member_reports
+        self._lease_token = None if member_reports else lease_token or secrets.token_urlsafe(32)
         self._message_deliveries: dict[str, str] = {}
         #: cursor -> ordered member ids of the snapshot that cursor froze.
         self._batch_members: dict[str, tuple[str, ...]] = {}
@@ -221,7 +230,22 @@ class ClaudeChannelAdapter:
         except _DAEMON_CONTACT_ERRORS:
             return Unreachable()
 
+    @property
+    def producer_epoch(self) -> str:
+        return self._producer_epoch
+
     async def _request(self, action: Request) -> dict[str, Any]:
+        if self.member_reports is not None and isinstance(action, (Register, Refresh, Heartbeat)):
+            answer = await self.member_reports.report(self, "agent.member.carrier.hello", {
+                "channelBuildVersion": __version__, "channelProtocolVersion": CHANNEL_PROTOCOL_VERSION,
+                "capabilities": self._turn_capabilities(),
+            }, mutation=False)
+            self._confirm_turn_refresh_epoch(answer)
+            self._channel_stale = None if answer["ready"] else {"code": ipc_errors.MCP_CHANNEL_STALE}
+            if answer["ready"]:
+                self._turn_refresh_owed |= answer["refreshRequired"] or isinstance(action, Refresh)
+                await self.service_turn_refresh()
+            return answer
         if isinstance(action, Register):
             return await self._register()
         if isinstance(action, Refresh):
@@ -285,6 +309,12 @@ class ClaudeChannelAdapter:
         return self._channel_stale
 
     async def _call(self, method: str, params: dict[str, Any], *, mutation: bool) -> dict[str, Any]:
+        member_method = _MEMBER_TURN_REPORTS.get(method) if self.member_reports is not None else None
+        if member_method is not None:
+            return await self.member_reports.report(
+                self, member_method,
+                {**params, "daemonEpoch": self._turn_refresh_epoch}, mutation=mutation,
+            )
         return await self.proxy.call(
             actor=self.actor,
             session_ref=self.session_ref,
@@ -423,6 +453,8 @@ class ClaudeChannelAdapter:
                 self.watch.list_now()
 
     async def stop(self) -> dict[str, Any]:
+        if self.member_reports is not None:
+            return {"ok": True}
         return await self._call("session.unregister", {}, mutation=True)
 
     async def delivery_edge(self, delivery_id: str) -> bool:
@@ -615,14 +647,14 @@ class ClaudeChannelAdapter:
             "daemonEpoch": self._turn_refresh_epoch,
             "seq": self._producer_seq,
             "openRuns": runs,
-            "capabilities": {
-                "wholeSessionTurns": True,
-                "preparation": True,
-                "permissionWait": False,
-                "producerActivity": False,
-            },
-            "channelLeaseToken": self._lease_token,
+            "capabilities": self._turn_capabilities(),
+            **({"channelLeaseToken": self._lease_token} if self.member_reports is None else {}),
         }
+
+    @staticmethod
+    def _turn_capabilities() -> dict[str, bool]:
+        return {"wholeSessionTurns": True, "preparation": True,
+                "permissionWait": False, "producerActivity": False}
 
     # -- model turns (wp5c.md §4) ------------------------------------------
 
