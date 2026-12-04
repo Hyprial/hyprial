@@ -42,7 +42,7 @@ from mobe.core.domain.cells.model import (
 )
 from mobe.core.domain.cells.org import validate_org_cell
 from mobe.core.domain.cells.ports import CellIdentity
-from mobe.core.domain.cells.user import user_identity_error, validate_user_cell, validate_user_document
+from mobe.core.domain.cells.kinds.user.interface import user_identity_error, validate_user_cell, validate_user_document
 
 CELL_SCHEMA = "mobe-cell/v1"
 MAX_DOCUMENT_BYTES = 256 * 1024

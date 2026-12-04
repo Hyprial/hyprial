@@ -17,7 +17,7 @@ from pathlib import Path
 from mobe.identity import read_device_record
 from mobe.kernel import FORWARDING_UP_ENV, loopback_inbound_supported
 from .....app.configuration.ownership import DaemonOwnershipBusy, DaemonStateOwnershipFence
-from .....app.forwarding_config import FORWARDING_TARGET_ENV, daemon_forwarding_environment
+from .....app.configuration.impl.forwarding_config import FORWARDING_TARGET_ENV, daemon_forwarding_environment
 from ..controller import ForwardingSidecarController
 from ..policy import (
     ForwardingSidecarError,

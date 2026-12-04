@@ -9,7 +9,7 @@ from mobe.kernel import DaemonRequestError
 from mobe.core.domain.pac.workflows.runtime.types import WorkflowServiceError
 from mobe.core.domain.messaging.dispatch.admission import dispatch_gate
 from mobe.core.domain.messaging.dispatch.identity import dispatch_service_actor_uri
-from mobe.core.app.alias_resolver import AliasSurface
+from mobe.core.app.identity.impl.alias_resolver import AliasSurface
 from mobe.core.domain.pac.contracts.workflow import WorkflowSpec
 from mobe.kernel import (
     canonical_user_uri,

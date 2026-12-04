@@ -294,13 +294,23 @@ def test_update_probe_retry_is_registered_as_non_supervision_retry() -> None:
 
 
 def test_core_defines_the_capabilities_and_is_therefore_exempt(tmp_path: Path) -> None:
-    """A hit inside ``actor_runtime`` is core doing its job, not a violation."""
+    """Managed definitions are exempt within the actor engine footprint."""
 
-    _write(tmp_path, "kernel/impl/actor_runtime/api.py", "START_TIMEOUT_SECONDS = 5.0\n")
+    source = "START_TIMEOUT_SECONDS = 5.0\n"
+    _write(tmp_path, "core/engine/policies.py", source)
     assert owned_symbols(tmp_path) == set()
 
-    _write(tmp_path, "daemon/impl/api.py", "START_TIMEOUT_SECONDS = 5.0\n")
-    assert owned_symbols(tmp_path) == {("src/mobe/core/app/api.py", "START_TIMEOUT_SECONDS")}
+    outside_engine = (
+        "core/app/api.py",
+        "core/engine/teleport/api.py",
+        "core/engine/transfer/api.py",
+        "core/engine/unknown/api.py",
+    )
+    for relative in outside_engine:
+        _write(tmp_path, relative, source)
+    assert owned_symbols(tmp_path) == {
+        (f"src/mobe/{relative}", "START_TIMEOUT_SECONDS") for relative in outside_engine
+    }
 
 
 def test_findings_are_keyed_without_line_numbers() -> None:

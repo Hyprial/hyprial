@@ -40,7 +40,7 @@ from mobe.core.domain.cells.runtime.layout import (
     cell_path,
     kind_directory,
 )
-from mobe.core.domain.cells.user import is_user_home, user_identity_error
+from mobe.core.domain.cells.kinds.user.interface import is_user_home, user_identity_error
 from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFs, OrgFsError
 
 _ABSENT_CODES = frozenset({"unknown-doc", "unknown-space", "content_pending", "ORGFS_CONTENT_PENDING"})

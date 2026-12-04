@@ -128,6 +128,22 @@ uv run --no-project --python 3.12 python scripts/verify/check_mobe_merge_residua
   （`scripts/verify/mobe_rename_allowlist.json`）以 dev 的为准：在途分支没有带来新的受保护旧名时，
   不需要重新生成，残留门会拦下手改。
 
+## 重放 `core` 目录迁移
+
+目录迁移与产品改名是两次独立操作。`core_layout.json` 是旧 Python 模块前缀到新前缀的映射，最长前缀优先；`core_layout.py` 用 Git 跟踪的路径计算移动，用 LibCST 重定位相对 import，然后改写模块名和源码路径引用。已有目标文件时直接拒绝；不会移动未跟踪文件，不改证据、发布历史或锁文件。四个旧深模块的公共面仍是转发层，不能用作新代码的归属依据。
+
+在途分支先在自己的干净工作树重放，再合并含迁移的 `origin/dev`：
+
+```sh
+git fetch origin dev
+git restore --source=origin/dev -- scripts/rename/core_layout.py scripts/rename/core_layout.json
+uv run --no-project --python 3.12 --with libcst==1.9.0 python scripts/rename/core_layout.py plan > /tmp/core-layout-plan.json
+uv run --no-project --python 3.12 --with libcst==1.9.0 python scripts/rename/core_layout.py apply
+uv run --no-project --python 3.12 --with libcst==1.9.0 python scripts/rename/core_layout.py plan
+```
+
+检查第一份计划的目标与撞名。最后一份计划应为空。把机械搬迁单独提交，再 `git merge origin/dev`。对相同搬迁引起的冲突取 dev 侧（`git checkout --theirs -- <路径>`），并核实在途功能改动未丢；有业务改动的真冲突按新位置恢复该改动，不整批覆盖。合并后重新生成受影响的 OpenAPI、GUI client、CLI surface 快照等产物，跑焦点测试与源码编译，不沿用旧路径产物。没有依赖变化时不改锁文件。
+
 ## 清单：`rename_manifest.json`
 
 机器可读，由 `plan --accept-counts` 生成，不要手工编辑。内容：

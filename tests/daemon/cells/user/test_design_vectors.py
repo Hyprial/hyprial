@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -33,7 +34,7 @@ def test_first_login_has_a_stable_identity_before_device_registration() -> None:
 
 def test_cases_are_distinct_and_have_a_verification_stage() -> None:
     assert len({case["id"] for case in CASES}) == len(CASES)
-    assert {case["stage"] for case in CASES} == {"codec", "writer", "adoption"}
+    assert Counter(case["stage"] for case in CASES) == {"codec": 7, "writer": 6, "adoption": 4}
     assert {case["expect"] for case in CASES} == {"accept", "reject"}
     for case in CASES:
         assert case["expect"] in {"accept", "reject"}

@@ -145,13 +145,12 @@ mock 数据只有一个来源（owner 2026-11-15）：例子只在契约 `contra
   （design/guides/reference/domains/evidence 五桶），
   证据与复现材料归 `docs/notes/`（WORM，只追加）；脚本归 `scripts/`（ci/build/verify/archived）。
 - 根目录不新增 md 文件（白名单：README、ROADMAP、CHANGELOG、CONTRIBUTING、LICENSE、AGENTS.md、CLAUDE.md、GLOSSARY.md）。
-- Python 按 `kernel/identity/daemon/biz/shell` 五个深模块组织，每域由 `interface.py` 定义公共面，
-  包入口导出该面，实现隐藏在 `impl/`。跨域只消费公共面，不导入另一域 `impl`，也不复制其权威逻辑；
-  依赖按 kernel → identity → daemon → biz → shell 分层，上层消费下层。
-  除五个深模块外，`src/mobe/error/` 存放各层共享的线路错误词汇（现为错误码，异常类型后续迁入），
-  它不导入任何产品模块，可被所有层直接导入。
-  根 `cli.py`、`gui_build_hook.py` 是薄入口；`gui_build_hook.py` 负责 tailcat 与 wheel
-  内置 GUI 资源/清单载荷，旧 GUI 生命周期已删除。
+- Python 源码按 [目标模块结构](docs/design/module-structure-target-2026-12-03.md#3-目标结构) 搬至
+  `kernel/`、`core/{app,engine,domain,runtime,edge}/`、`cli/` 与 `gui/`。`daemon` 指运行 `core/app` 的进程。
+  `identity/daemon/biz/shell` 的 `interface.py` 暂留作旧公共面的兼容转发；新实现不放回旧包。
+  本次是机械搬迁，不声明 M1–M7 已达标；边界、公共面及结构债后续按模块修复，不复制权威逻辑。
+  `src/mobe/error/` 存放共享线路错误词汇，不导入产品模块。CLI 入口是 `mobe.cli:main` 与
+  `mobe.cli.__main__`；根 `gui_build_hook.py` 负责 tailcat 与 wheel 内置 GUI 资源/清单载荷。
 - 本机 IPC（unix socket 与 Windows named pipe）一律走 kernel 封装
   `mobe.kernel.listen_local_ipc` / `connect_local_ipc`；平台层（`kernel/impl/platform/`）之外
   不得出现 `AF_UNIX`（任何写法，含 `hasattr`/`getattr` 探测）、asyncio/socketserver 的 unix 端点

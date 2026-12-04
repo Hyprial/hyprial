@@ -909,7 +909,7 @@ def test_env_configured_home_and_state_dir_preserve_links_and_reparse_for_hard_g
 
 
 def test_cli_entry_applies_private_umask() -> None:
-    from mobe.core.app.worker_context import apply_process_umask
+    from mobe.core.app.bootstrap.impl.worker_context import apply_process_umask
 
     previous = apply_process_umask()
     try:

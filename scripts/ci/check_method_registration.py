@@ -6,7 +6,7 @@ A declared ``MethodSpec`` may be added without touching the legacy dispatch
 branch is also rejected: it is a shadow route outside the declaration catalog.
 A NEW literal method branch elsewhere is different: it is reachable outside
 the declaration catalog.  This gate scans
-the daemon implementation for method comparisons, membership tests, prefix
+the core implementation for method comparisons, membership tests, prefix
 matchers and ``*_METHODS`` tables, resolves imported/local string constants
 (including literal concatenation), freezes the pre-registry set, and fails when
 dispatch grows a name that is neither frozen nor declared.  The ledger may only
@@ -27,8 +27,14 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
-ROUTER = "src/mobe/daemon/impl/ipc/router.py"
-DISPATCH_ROOT = "src/mobe/daemon/impl"
+DISPATCH_ROOT = "src/mobe/core"
+ROUTER = f"{DISPATCH_ROOT}/edge/api/ipc/router.py"
+REGISTRY_FILE = f"{DISPATCH_ROOT}/edge/api/request_catalog/registry.py"
+HTTP_APP = f"{DISPATCH_ROOT}/edge/api/request_http/app.py"
+HTTP_NAME_PATTERNS = {
+    HTTP_APP: "_METHOD_PATH",
+    f"{DISPATCH_ROOT}/edge/api/http_contract/projection.py": "_METHOD_NAME",
+}
 BASELINE_RELATIVE_PATH = "scripts/ci/legacy-method-baseline.json"
 BASELINE_VERSION = 1
 METHOD_NAME = re.compile(r"^[a-z][A-Za-z0-9]*(?:[._-][A-Za-z0-9]+)*$")
@@ -220,9 +226,6 @@ class _Resolver:
         )
 
 
-REGISTRY_FILE = "src/mobe/daemon/impl/request_catalog/registry.py"
-
-
 def _reviewed_registry_comparison(relative: str, node: ast.AST) -> bool:
     """Only the real registry call sites are not literal method branches."""
 
@@ -247,6 +250,66 @@ def _reviewed_registry_subscript(relative: str, node: ast.Subscript) -> bool:
         and node.value.value.id == "self"
         and node.value.attr in {"_bindings", "_params", "_results"}
     )
+
+
+def _reviewed_http_name_pattern(relative: str, node: ast.Assign) -> bool:
+    """Recognize the two HTTP validators that compile the method name grammar."""
+
+    return (
+        len(node.targets) == 1
+        and isinstance(node.targets[0], ast.Name)
+        and node.targets[0].id == HTTP_NAME_PATTERNS.get(relative)
+        and isinstance(node.value, ast.Call)
+        and ast.unparse(node.value.func) == "re.compile"
+        and not node.value.keywords
+        and len(node.value.args) == 1
+        and isinstance(node.value.args[0], ast.Constant)
+        and node.value.args[0].value == METHOD_NAME.pattern
+    )
+
+
+def _reviewed_http_verb_check(
+    relative: str, node: ast.Compare, parents: dict[ast.AST, ast.AST],
+) -> bool:
+    """Recognize the middleware's rejection of unexpected HTTP verbs."""
+
+    if relative != HTTP_APP or ast.unparse(node) != "method not in allowed":
+        return False
+    branch = parents.get(node)
+    if not isinstance(branch, ast.If) or branch.test is not node or branch.orelse:
+        return False
+    if len(branch.body) != 1 or not isinstance(branch.body[0], ast.Raise):
+        return False
+    function = parents.get(branch)
+    if not isinstance(function, ast.FunctionDef) or function.name != "_validate_route":
+        return False
+    owner = parents.get(function)
+    if not isinstance(owner, ast.ClassDef) or owner.name != "RequestContextMiddleware":
+        return False
+
+    checked = {node.left, node.comparators[0]}
+    assignments = [
+        (item, parents[item]) for item in ast.walk(function)
+        if isinstance(item, ast.Name) and item.id in {"method", "allowed"} and item not in checked
+    ]
+    methods = 0
+    verb_sets = 0
+    for target, assignment in assignments:
+        if not isinstance(assignment, ast.Assign) or assignment.targets != [target]:
+            return False
+        if target.id == "method":
+            if assignment not in function.body or ast.unparse(assignment.value) != "str(scope.get('method', ''))":
+                return False
+            methods += 1
+        else:
+            value = assignment.value
+            if not isinstance(value, ast.Set) or not all(
+                isinstance(item, ast.Constant) and item.value in ("GET", "POST")
+                for item in value.elts
+            ):
+                return False
+            verb_sets += 1
+    return methods == 1 and verb_sets > 0
 
 
 def _mentions_method(node: ast.AST) -> bool:
@@ -439,6 +502,8 @@ def collect(root: Path) -> dict[str, Any]:
     names: set[str] = set()
     prefixes: set[str] = set()
     unsupported: set[str] = set()
+    if not (root / ROUTER).is_file():
+        unsupported.add(f"missing-router:{ROUTER}")
     shadows: list[dict[str, str]] = []
     for path in sorted((root / DISPATCH_ROOT).rglob("*.py")):
         relative = path.relative_to(root).as_posix()
@@ -456,14 +521,17 @@ def collect(root: Path) -> dict[str, Any]:
         router = relative == ROUTER
         local_names: set[str] = set()
         local_prefixes: set[str] = set()
+        tables: set[str] = set()
         for node in tree.body:
             if not isinstance(node, ast.Assign):
                 continue
-            if not any(
-                isinstance(target, ast.Name) and "METHOD" in target.id.upper()
-                for target in node.targets
-            ):
+            targets = {
+                target.id for target in node.targets
+                if isinstance(target, ast.Name) and "METHOD" in target.id.upper()
+            }
+            if not targets or _reviewed_http_name_pattern(relative, node):
                 continue
+            tables.update(targets)
             values = resolver.resolve(node.value)
             if values is None:
                 unsupported.add(f"unresolved-method-table:{relative}")
@@ -471,15 +539,8 @@ def collect(root: Path) -> dict[str, Any]:
                 for value in values:
                     if _accept(value, router=router):
                         local_names.add(value)
-        tables = {
-            target.id
-            for node in tree.body
-            if isinstance(node, ast.Assign)
-            for target in node.targets
-            if isinstance(target, ast.Name) and "METHOD" in target.id.upper()
-        }
         for node in ast.walk(tree):
-            if isinstance(node, ast.Compare):
+            if isinstance(node, ast.Compare) and not _reviewed_http_verb_check(relative, node, parents):
                 operands = [node.left, *node.comparators]
                 if any(_mentions_method(item) for item in operands):
                     for side in operands:
@@ -749,7 +810,7 @@ def write_baseline(
 
 def _registry_names(root: Path) -> set[str]:
     sys.path.insert(0, str(root / "src"))
-    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
     return set(METHOD_REGISTRY.names)
 

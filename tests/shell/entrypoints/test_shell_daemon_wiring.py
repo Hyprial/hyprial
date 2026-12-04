@@ -121,7 +121,7 @@ def test_real_usage_factory_never_allocates_collectors_when_disabled_or_isolated
 
 def test_enabled_factory_constructs_real_usage_authority_without_starting_collectors(monkeypatch):
     from mobe.biz import UsageAuthority
-    from mobe.core.app import usage as policy
+    from mobe.core.app.usage import collection as policy
     from mobe.core.app.daemon_wiring.usage import usage_factory
 
     def forbidden(*arguments, **keywords):
@@ -153,7 +153,7 @@ def test_routine_schema_errors_are_not_leaked_up_the_daemon_port():
 
 def test_real_quota_evaluator_does_not_commit_before_daemon_settlement(tmp_path):
     from mobe.biz import QuotaWatchdog
-    from mobe.core.app.usage import QuotaWindow, SourceSnapshot
+    from mobe.core.app.usage.collection import QuotaWindow, SourceSnapshot
     from mobe.daemon import QuotaWatchdogDeps
     from mobe.core.app.daemon_wiring.quota import quota_evaluator_factory
 

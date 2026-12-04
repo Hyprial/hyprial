@@ -3,36 +3,57 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from mobe.core.app.application import DaemonApplication
-    from mobe.core.app.runtime import DaemonRecoverySummary, DaemonEventBridge, ReconcileSummary
-    from mobe.core.app.processes.supervisor import HarnessRestoreSummary, ManagedHarnessRuntime
+    from mobe.core.app.application import DaemonApplication as DaemonApplication
+    from mobe.core.app.runtime import DaemonRecoverySummary as DaemonRecoverySummary
+    from mobe.core.app.runtime import DaemonEventBridge as DaemonEventBridge
+    from mobe.core.app.runtime import ReconcileSummary as ReconcileSummary
+    from mobe.core.app.processes.supervisor import HarnessRestoreSummary as HarnessRestoreSummary
+    from mobe.core.app.processes.supervisor import ManagedHarnessRuntime as ManagedHarnessRuntime
+    from mobe.kernel import ManagedHarnessProcess as ManagedHarnessProcess
+    from mobe.core.app.api import HarnessDelivery as HarnessDelivery
+    from mobe.core.app.api import HarnessLauncher as HarnessLauncher
+    from mobe.core.app.api import HarnessResult as HarnessResult
+    from mobe.core.app.api import HarnessResultStatus as HarnessResultStatus
+    from mobe.core.app.api import StreamingHarnessProcess as StreamingHarnessProcess
+    from mobe.core.runtime.agent.desired_state import DesiredState as DesiredState
+    from mobe.core.runtime.agent.desired_state import DesiredStateStore as DesiredStateStore
+    from mobe.core.runtime.agent.desired_state import InteractiveSession as InteractiveSession
+    from mobe.core.runtime.agent.desired_state import ZenohEndpoints as ZenohEndpoints
+    from mobe.kernel import DesiredStateError as DesiredStateError
+    from mobe.kernel import HarnessLaunchSpec as HarnessLaunchSpec
+    from mobe.core.app.operations.service import LAUNCHD_LABEL as LAUNCHD_LABEL
+    from mobe.core.app.operations.service import ServiceConfig as ServiceConfig
+    from mobe.core.app.operations.service import ServiceManager as ServiceManager
+    from mobe.core.app.operations.service import ServiceOwnershipError as ServiceOwnershipError
+    from mobe.core.app.operations.service import ServiceStatus as ServiceStatus
+    from mobe.core.app.operations.service import ServiceTemplates as ServiceTemplates
 
-from mobe.kernel import (
-    ManagedHarnessProcess,
-    )
-from mobe.core.app.api import (
-    HarnessDelivery,
-    HarnessLauncher,
-    HarnessResult,
-    HarnessResultStatus,
-    StreamingHarnessProcess,
-)
-from mobe.core.runtime.agent.desired_state import (
-    DesiredState,
-    DesiredStateStore,
-    InteractiveSession,
-    ZenohEndpoints,
-)
-from mobe.kernel  import DesiredStateError
-from mobe.kernel  import HarnessLaunchSpec
-from mobe.core.app.operations.service import (
-    LAUNCHD_LABEL,
-    ServiceConfig,
-    ServiceManager,
-    ServiceOwnershipError,
-    ServiceStatus,
-    ServiceTemplates,
-)
+_EXPORTS = {
+    'DaemonApplication': ('mobe.core.app.application', 'DaemonApplication'),
+    'DaemonRecoverySummary': ('mobe.core.app.runtime', 'DaemonRecoverySummary'),
+    'DaemonEventBridge': ('mobe.core.app.runtime', 'DaemonEventBridge'),
+    'ReconcileSummary': ('mobe.core.app.runtime', 'ReconcileSummary'),
+    'HarnessRestoreSummary': ('mobe.core.app.processes.supervisor', 'HarnessRestoreSummary'),
+    'ManagedHarnessRuntime': ('mobe.core.app.processes.supervisor', 'ManagedHarnessRuntime'),
+    'ManagedHarnessProcess': ('mobe.kernel', 'ManagedHarnessProcess'),
+    'HarnessDelivery': ('mobe.core.app.api', 'HarnessDelivery'),
+    'HarnessLauncher': ('mobe.core.app.api', 'HarnessLauncher'),
+    'HarnessResult': ('mobe.core.app.api', 'HarnessResult'),
+    'HarnessResultStatus': ('mobe.core.app.api', 'HarnessResultStatus'),
+    'StreamingHarnessProcess': ('mobe.core.app.api', 'StreamingHarnessProcess'),
+    'DesiredState': ('mobe.core.runtime.agent.desired_state', 'DesiredState'),
+    'DesiredStateStore': ('mobe.core.runtime.agent.desired_state', 'DesiredStateStore'),
+    'InteractiveSession': ('mobe.core.runtime.agent.desired_state', 'InteractiveSession'),
+    'ZenohEndpoints': ('mobe.core.runtime.agent.desired_state', 'ZenohEndpoints'),
+    'DesiredStateError': ('mobe.kernel', 'DesiredStateError'),
+    'HarnessLaunchSpec': ('mobe.kernel', 'HarnessLaunchSpec'),
+    'LAUNCHD_LABEL': ('mobe.core.app.operations.service', 'LAUNCHD_LABEL'),
+    'ServiceConfig': ('mobe.core.app.operations.service', 'ServiceConfig'),
+    'ServiceManager': ('mobe.core.app.operations.service', 'ServiceManager'),
+    'ServiceOwnershipError': ('mobe.core.app.operations.service', 'ServiceOwnershipError'),
+    'ServiceStatus': ('mobe.core.app.operations.service', 'ServiceStatus'),
+    'ServiceTemplates': ('mobe.core.app.operations.service', 'ServiceTemplates'),
+}
 
 __all__ = [
     "LAUNCHD_LABEL",
@@ -63,22 +84,13 @@ __all__ = [
 
 
 def __getattr__(name: str):
-    # Guest MCP clients read the state contracts but never instantiate the
-    # daemon or its native mesh transport. Keep the public facade compatible.
-    if name == "DaemonApplication":
-        from .application import DaemonApplication as value
-    elif name == "DaemonRecoverySummary":
-        from .runtime import DaemonRecoverySummary as value
-    elif name == "DaemonEventBridge":
-        from .runtime import DaemonEventBridge as value
-    elif name == "ReconcileSummary":
-        from .runtime import ReconcileSummary as value
-    elif name == "HarnessRestoreSummary":
-        from .processes.supervisor import HarnessRestoreSummary as value
-    elif name == "ManagedHarnessRuntime":
-        from .processes.supervisor import ManagedHarnessRuntime as value
-    else:
-        raise AttributeError(name)
+    try:
+        module, symbol = _EXPORTS[name]
+    except KeyError:
+        raise AttributeError(name) from None
+    from importlib import import_module
+
+    value = getattr(import_module(module), symbol)
     globals()[name] = value
     return value
 
