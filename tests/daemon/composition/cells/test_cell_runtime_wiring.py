@@ -10,6 +10,7 @@ dying runtime's hooks.
 
 from __future__ import annotations
 
+import json
 import threading
 import uuid
 from pathlib import Path
@@ -21,7 +22,7 @@ import pytest
 from hyprial.daemon.impl.cells.actor.contracts import (
     CellActorWakeup,
 )
-from hyprial.daemon.impl.cells.model import CellBinding
+from hyprial.daemon.impl.cells.model import CellBinding, CellError
 from hyprial.daemon.impl.cells.ports import CellIndex, CellRuntimeHealth, CellRuntimePort, CellSpec
 from hyprial.daemon.impl.composition.cells import (
     CELL_RUNTIME_CLOSE_TIMEOUT_S,
@@ -787,3 +788,37 @@ def test_close_cell_runtime_names_and_joins_compose_retry_timer(
         closing.join(2.0)
     assert not closing.is_alive()
     assert not created[0].is_alive()
+
+@pytest.mark.parametrize("pinned", ["same", "other-sub", "other-issuer", "other-owner", "missing", "invalid"])
+def test_user_ensure_uses_only_matching_immutable_home_binding(tmp_path: Path, pinned: str) -> None:
+    app = _app(tmp_path)
+    app.user_issuer = "https://id.example"
+    active = {"owner": app.owner, "userId": app.user_id, "identityIssuer": app.user_issuer}
+    binding = {"owner": app.owner, "userId": app.user_id, "issuer": app.user_issuer + "/"}
+    if pinned == "other-sub":
+        binding["userId"] = uid_for("user:other")
+    if pinned == "other-issuer":
+        binding["issuer"] = "https://other.example"
+    if pinned == "other-owner":
+        binding["owner"] = "other"
+    if pinned != "missing":
+        active["homeAccount"] = binding if pinned != "invalid" else {}
+    app.hyprial_home.mkdir()
+    (app.hyprial_home / "settings.json").write_text(json.dumps(active))
+    try:
+        cells = cell_runtime(app)
+        assert cells is not None
+        spec = CellSpec(
+            kind="user",
+            binding=CellBinding.subject("u." + app.user_id),
+            params={"user.issuer": app.user_issuer},
+        )
+        if pinned == "same":
+            assert cells.ensure(spec).authority == ALICE
+        else:
+            with pytest.raises(CellError) as rejected:
+                cells.ensure(spec)
+            assert rejected.value.code == "authority-unbound"
+            assert cells.index().of_kind("user") == ()
+    finally:
+        close_cell_runtime(app)

@@ -50,7 +50,7 @@ def user_identity_error(
     authority: str, params: Mapping[str, Any], identity: CellIdentity | None,
 ) -> str | None:
     """Match the proposed owner and issuer against the serving identity."""
-    if identity is None or not identity.issuer.strip() or not identity.writer:
+    if identity is None or not identity.home_bound or not identity.issuer.strip() or not identity.writer:
         return "authority-unbound"
     if authority != identity.authority:
         return "subject-mismatch"
@@ -61,6 +61,6 @@ def user_identity_error(
 
 def is_user_home(space: SpaceRef, identity: CellIdentity | None) -> bool:
     return (
-        identity is not None and bool(identity.issuer.strip()) and bool(identity.writer)
+        identity is not None and identity.home_bound and bool(identity.issuer.strip()) and bool(identity.writer)
         and space.role == "owner-home" and space.org is None and space.owner == identity.writer
     )

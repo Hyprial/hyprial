@@ -18,7 +18,7 @@ from hyprial.daemon.impl.orgfs import LocalOrgFs
 
 from tests.daemon.cells.runtime.cell_runtime_support import identity_for, runtime
 
-IDENTITY = identity_for("user:alice", "https://id.example")
+IDENTITY = replace(identity_for("user:alice", "https://id.example"), home_bound=True)
 SPEC = CellSpec(
     kind="user",
     binding=CellBinding.subject(IDENTITY.authority.removeprefix("user:")),

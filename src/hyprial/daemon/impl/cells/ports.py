@@ -128,6 +128,7 @@ class CellIdentity:
     authority: str
     issuer: str
     writer: str
+    home_bound: bool = False
 
 
 WriterBindings = Callable[[], Mapping[str, str]]

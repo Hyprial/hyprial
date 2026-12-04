@@ -15,7 +15,9 @@ fields before constructing a Cell. The existing Cell limits on size,
 revision, timestamp and JSON values apply.
 
 A reader recomputes the Cell ID and matches both issuer and subject to its
-committed identity. The document must come from the expected path in that
+committed identity. The serving subject, issuer and OrgFS writer must also
+match the pinned home account. Missing or inconsistent binding facts prevent
+User Cell admission. The document must come from the expected path in that
 writer's owner-home. The trusted authority-to-writer binding must resolve
 to the local OrgFS writer, and every observed document author must equal
 that writer. At least one author is required. The same identity check applies

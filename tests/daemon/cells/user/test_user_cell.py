@@ -36,6 +36,7 @@ def test_codec_and_replica_admission(case: dict) -> None:
         authority="user:u." + context["committedSub"],
         issuer=context["trustedIssuer"],
         writer="user:demo",
+        home_bound=True,
     )
     fs = LocalOrgFs(author=context["spaceOwner"])
     space_id = fs.create_space("home").space_id

@@ -104,6 +104,7 @@ from hyprial.daemon.impl.composition.cells.reconcile import (
 )
 from hyprial.daemon.impl.composition.cells.spaces import CellSpaces
 from hyprial.daemon.impl.forwarding.membership.hardening.left_orgs import read_left_orgs
+from hyprial.identity import IdentityRecordError, normalize_issuer, read_home_binding
 from hyprial.kernel import canonical_user_uri
 
 CELL_RUNTIME_CLOSE_TIMEOUT_S = 5.0
@@ -246,14 +247,28 @@ def _open_cache(state_dir: Path, identity: CellIdentity) -> CellCache:
     return CellCache(path)
 
 
+def _matches_home_binding(home: Path, authority: str, issuer: str, writer: str) -> bool:
+    if not issuer.strip():
+        return False
+    try:
+        binding = read_home_binding(home, pinned_only=True)
+    except IdentityRecordError:
+        return False
+    return (
+        binding is not None and authority == "user:u." + binding.user_id
+        and normalize_issuer(issuer) == binding.issuer and writer == "user:" + binding.owner
+    )
+
+
 def _compose(app: Any) -> CellRuntime:
     authority = local_cell_authority(app)
     fs = app._require_orgfs_runtime().facade
     home = Path(app.hyprial_home)
+    issuer = str(getattr(app, "user_issuer", "") or "")
+    writer = local_author(app, fs)
     identity = CellIdentity(
-        authority=authority,
-        issuer=str(getattr(app, "user_issuer", "") or ""),
-        writer=local_author(app, fs),
+        authority=authority, issuer=issuer, writer=writer,
+        home_bound=_matches_home_binding(home, authority, issuer, writer),
     )
     cache = _open_cache(Path(app.state_dir), identity)
     try:
