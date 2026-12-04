@@ -83,12 +83,17 @@ class _RegistryEvents:
         if not self._store.has_in_flight(row.name):
             self._finish_cycle(row, active, cycle)
             return True
+        if not row.enabled and at_ms < row.next_status_check_ms:
+            return True
         cycle = replace(cycle, generation=self._generation, version=row.version)
         effects = self._status_effects(row, active, cycle, at_ms)
         if effects:
-            self._store.apply(cycle=replace(cycle, pending_status=len(effects)),
-                              add_effects=tuple(self.effect_row(item) for item in effects),
-                              status_polled_at_ms=at_ms)
+            self._store.apply(
+                routine=None if row.enabled else replace(row, next_status_check_ms=at_ms + _PAUSED_STATUS_INTERVAL_MS),
+                cycle=replace(cycle, pending_status=len(effects)),
+                add_effects=tuple(self.effect_row(item) for item in effects),
+                status_polled_at_ms=at_ms,
+            )
             for effect in effects:
                 self._publish(effect)
         return True

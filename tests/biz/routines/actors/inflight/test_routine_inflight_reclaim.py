@@ -14,6 +14,7 @@ Two facts must hold together:
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 from mobe.core.domain.pac.routine.contracts.ports import RoutinePacIoCompleted, RoutineTimerElapsedCommand
@@ -710,5 +711,41 @@ def test_tick_discards_empty_pending_status_cycle(tmp_path: Path) -> None:
         reg(RoutineTimerElapsedCommand("empty", 1, 1, Clock.now_ms))
         assert store.cycle_for_routine("cli-dev-duty") is None
         assert _outcomes(store) == "[]"
+    finally:
+        store.close()
+
+def test_orphaned_paused_cycle_waits_for_full_minute_with_multiple_graphs(tmp_path: Path) -> None:
+    store = RoutineStore(tmp_path / "routines.sqlite3")
+    clock, published = Clock(), []
+    try:
+        seed_in_flight(store, enabled=False)
+        due = clock.now_ms + 60_000
+        row = store.get_routine("cli-dev-duty")
+        store.apply(routine=replace(row, next_status_check_ms=due),
+                    put_in_flight=(InFlightRow(row.name, "second", "graph-two", row.owner, clock.now_ms),))
+        registry = RoutineRegistry(store=store, generation=1, publish=published.append,
+                                   clock_ms=lambda: clock.now_ms)
+        registry(RoutineTimerElapsedCommand("early", 1, 1, due - 1))
+        assert not any(isinstance(item, RoutinePacEffect) for item in published)
+        clock.now_ms = due
+        registry(RoutineTimerElapsedCommand("due", 1, 2, due))
+        polls = [item for item in published if isinstance(item, RoutinePacEffect)]
+        assert {item.graph_id for item in polls} == {GRAPH_ID, "graph-two"}
+        assert store.get_routine(row.name).next_status_check_ms == due + 60_000
+        first, second = polls
+        store.apply(delete_effects=(second.effect_id,))
+        registry(_event(correlation_id=first.effect_id, task_uuid=first.task_uuid, version=first.version,
+                        graph_id=first.graph_id, state="done"))
+        registry(RoutineTimerElapsedCommand("again", 1, 3, due + 59_999))
+        assert len([item for item in published if isinstance(item, RoutinePacEffect)]) == 2
+        assert [item.run_id for item in store.in_flight(routine=row.name)] == [second.graph_id]
+        clock.now_ms += 60_000
+        registry(RoutineTimerElapsedCommand("next", 1, 4, clock.now_ms))
+        last = [item for item in published if isinstance(item, RoutinePacEffect)][-1]
+        assert last.graph_id == second.graph_id and last.effect_id != second.effect_id
+        registry(_event(correlation_id=last.effect_id, task_uuid=last.task_uuid, version=last.version,
+                        graph_id=last.graph_id, state="escalated"))
+        assert json.loads(_outcomes(store)) == ["done", "escalated"]
+        assert store.cycle_for_routine(row.name) is None
     finally:
         store.close()
