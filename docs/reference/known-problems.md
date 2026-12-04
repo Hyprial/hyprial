@@ -1987,3 +1987,12 @@
 - 决定：待裁定。2026-12-03 的裁定只点了 `devcheck.sh`（t1rd：「scripts/verify/ 不动是针对 request contract 门的冻结快照讲的」），其余 5 个是随 Forgejo 一起退役、还是逐个把默认值改到现仓库，由负责人决定。裁定之前它们保持原字节：这些写法是受保护的 Forgejo 历史引用（R9），改名规则不动它们。
 - 依据：`scripts/verify/README.md`；`docs/design/product-rename-mobe-2026-12-03.md` R9；改名 PR #152。
 - 负责人：rename 线登记；裁定归负责人，裁定后在本条补上执行的线。
+
+## KP-192 服务管理测试的夹具用真实家目录做「假」家目录，用户名恰为旧产品名时 `installed` 误报
+
+- 现象：`tests/daemon/application/composition/service/test_service_supervision.py` 的 `_systemd_manager` 给 `ServiceManager` 传的 `service_home` 是写死的 `/home/<旧产品名>`，不是 `tmp_path`。`test_exit_four_without_any_fragment_output_reports_not_loaded` 断言 `status.installed is False`，而 `installed` 的定义是单元文件是否存在于磁盘（`manager.status()` 里 `self.unit_path.is_file()`）。在一台用户名就是这个旧产品名、并且装过旧名 systemd 用户单元的机器上，这个文件真实存在，断言失败。改名把夹具里的字面值换成了新名字，那个目录在现有机器上不存在，测试转绿。
+- 影响：这个测试的结果取决于运行它的机器。旧名下已实测：在一台用户名是旧产品名、旧单元装在 `~/.config/systemd/user/` 下的机器上，dev 基线全量运行里它失败。新名下是推断、未实测（NOT_RUN）：代码路径没有变，在一台用户名是新名字、同样装了新单元的机器上会以同样的方式失败。改名只是把夹具里的字面值换成了新名字，隐患原样保留：`_systemd_manager` 仍然指向一个写死的真实路径，而不是临时目录。受影响的只有经由 `_systemd_manager` 的这一个测试；同文件其它断言 `installed is False` 的测试都以 `tmp_path` 作 `service_home`，不受影响。它只做存在性探测（`is_file()`），不写；`status()` 对外的两条命令都经打桩的 runner，不会真的调用 `systemctl` 或 `loginctl`。
+- 规避：在这类机器上跑这个文件时，把这一次失败当作已知误报；判定时以 `loaded` 与 `status()` 的其余字段为准。
+- 决定：暂不修，不在改名 PR 里修。修法是让 `_systemd_manager` 像 `test_a_derived_home_addresses_its_own_unit_everywhere` 那样接受 `tmp_path`，但它改变的是 dev 上既有测试的夹具，按线归属应由服务管理（service）线或负责人安排，不并入改名。发现于改名前后的全量对比：这一条在 dev 基线上失败、在改名分支上通过，是三个「失败消失」之一，记录在此以免被误读成改名修好了产品缺陷——产品代码没有变，`unit_path()` 一直按传入的 `service_home` 解析，这是对的。
+- 依据：dev 基线全量运行的失败输出（`ServiceStatus(unit_path=…/.config/systemd/user/…)`，`installed` 为 `True`）；`src/mobe/daemon/impl/operations/service/manager.py` 的 `status()` 与 `identity.unit_path()`；改名 PR #152 的基线对比记录。
+- 负责人：rename 线登记；修复归服务管理线，由负责人指派。
