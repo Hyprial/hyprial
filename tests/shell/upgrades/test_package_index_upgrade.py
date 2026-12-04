@@ -11,6 +11,7 @@ from typer.testing import CliRunner
 
 import mobe.cli.runtime.entry  # noqa: F401
 from mobe.cli.commands.common.root import app
+from mobe.cli.commands.upgrade import commands
 from mobe.cli.commands.common.services import get_services
 from mobe.core.app import updates
 
@@ -50,7 +51,9 @@ def test_index_install_prints_upgrade_command_before_init_or_resolution(
                 }
             )
         )
-    monkeypatch.setattr(get_services(), "_perform_upgrade_and_report", forbid_upgrade)
+    monkeypatch.setattr(get_services(), "require_initialized_mobe_home", forbid_upgrade)
+    monkeypatch.setattr(commands, "_resolve_upgrade_target", forbid_upgrade)
+    monkeypatch.setattr(commands, "_run_upgrade_steps", forbid_upgrade)
     result = CliRunner().invoke(app, ["daemon", "upgrade", "--force"])
     assert result.exit_code == 0, result.exception
     assert result.stdout.strip() == "uv tool upgrade mobe"

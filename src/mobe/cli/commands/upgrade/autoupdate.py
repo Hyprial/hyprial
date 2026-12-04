@@ -387,7 +387,6 @@ def autoupdate_run(
                 source="official",
                 restart=False,
                 awaiting_confirmation=True,
-                installation=installation,
             )
         except (services.CliError, ipc_errors.TransientDaemonError) as error:
             failure_record: JsonObject = attach({
