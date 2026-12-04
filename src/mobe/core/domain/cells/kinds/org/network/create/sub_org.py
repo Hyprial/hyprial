@@ -821,6 +821,9 @@ def sub_org_removal(
 
     from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
 
+    if device_ids or (not confirmed and device_ids is not None):
+        raise OrgNetworkError("INVALID_ARGUMENT", "Manage network devices in the root org.")
+
     target_owner = user.removeprefix("user:")
     op_dir = Path(home) / "state" / "sub-org-removal"
     op_dir.mkdir(parents=True, exist_ok=True)
@@ -854,6 +857,7 @@ def sub_org_removal(
     if (
         saved is None
         or saved.get("phase") != "pending-confirmation"
+        or saved.get("deviceIds") != []
         or operation_id != saved.get("operationId")
     ):
         raise OrgNetworkError(

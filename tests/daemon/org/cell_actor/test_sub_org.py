@@ -306,6 +306,26 @@ def test_sub_org_membership_requires_parent_and_is_non_transitive(tmp_path: Path
         app_a.close()
 
 
+def test_sub_org_refuses_device_selection_and_keeps_membership(tmp_path: Path) -> None:
+    from mobe.core.domain.cells.kinds.org.network.create.sub_org import sub_org_removal
+    from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
+
+    removed = []
+    request = dict(home=tmp_path, org="child", space_id="child-space", tailnet_id="root-space",
+                   user="user:member", self_leave=False, upper=lambda: removed.append(True))
+    with pytest.raises(OrgNetworkError, match="root org") as refused:
+        sub_org_removal(**request, confirmed=False, operation_id=None, device_ids=["device-a"])
+    assert refused.value.code == "INVALID_ARGUMENT"
+    assert not list(tmp_path.rglob("*.json"))
+    preview = sub_org_removal(**request, confirmed=False, operation_id=None, device_ids=None)
+    with pytest.raises(OrgNetworkError) as stale_selection:
+        sub_org_removal(**request, confirmed=True, operation_id=preview["operationId"], device_ids=["device-a"])
+    assert stale_selection.value.code == "INVALID_ARGUMENT"
+    assert removed == []
+    done = sub_org_removal(**request, confirmed=True, operation_id=preview["operationId"], device_ids=[])
+    assert done["tailnetUnchanged"] and removed == [True]
+
+
 def test_parent_removal_and_leave_converge_without_auto_pruning_or_revoking_on_sub_org_only(
     tmp_path: Path,
 ) -> None:
