@@ -12,16 +12,17 @@ after the planned daemon restart.
 ## Steps
 
 Run `uv run python contract/e2e/run-selfdrive-routine.py`.
-The runner creates its own task source and daemon, dispatches and completes one
-request, restarts, verifies deduplication, then cleans its daemon.
+The runner dispatches one request, pauses its routine, and restarts the isolated
+daemon. It completes the original request while paused, verifies the outcome,
+resumes the routine, then cleans up.
 
 ## Assertions
 
 Tagged task selection and untagged positive control; source-mode
 routine registration; route:self dispatch to the explicit borrowed actor; an
 ordinary DONE reply leaves the graph running; owner/session/current-request
-completion records evidence; source-slot dedup prevents replaying one admitted
-slot;
+completion records evidence under the original request ID and deadline after
+restart; the paused routine records one outcome for the only graph;
 routine registration and outcome ledger survive daemon restart; exact daemon
 cleanup precedes PASS. Each PAC run is checked by its durable
 `routine:<routine>:<task UUID>:<slot ms>` operation key, so the same admitted

@@ -628,6 +628,29 @@ def test_a_cycle_builds_a_real_graph_and_closes_it_when_the_owner_is_done(
         service.close()
 
 
+def test_paused_task_times_out_once_at_its_original_pac_deadline(tmp_path: Path) -> None:
+    task = SourceTask(uuid="pending", description="hold", tags=("route:self",))
+    service, plane, clock, _ = make_service(tmp_path, [task])
+    try:
+        service.submit_timer()
+        _wait(lambda: service.status(name=ROUTINE)["inFlight"])
+        graph_id = service.status(name=ROUTINE)["inFlight"][0]["runId"]
+        deadline = nodes(tmp_path, graph_id)[DEADLINE_NODE].deadline_ms
+        service.pause(name=ROUTINE)
+        clock.now_ms = deadline
+        assert tick(tmp_path, graph_id, clock=clock) == []
+        assert nodes(tmp_path, graph_id)[DEADLINE_NODE].deadline_ms == deadline
+        clock.now_ms += 1
+        assert [event.recipient for event in tick(tmp_path, graph_id, clock=clock)] == [ESCALATE_TO]
+        service.submit_timer()
+        _wait(lambda: service.status(name=ROUTINE)["outcomes"] == ["escalated"])
+        assert tick(tmp_path, graph_id, clock=clock) == []
+        assert service.status(name=ROUTINE)["inFlight"] == []
+        assert len(plane.queued) == len(graphs(tmp_path)) == 1
+    finally:
+        service.close()
+
+
 def test_a_settled_task_the_source_keeps_listing_does_not_trip_the_breaker(
     tmp_path: Path,
 ) -> None:

@@ -96,6 +96,7 @@ def test_running_graph_still_blocks_set_while_add_succeeds(case):
     assert rejected.value.code == "ROUTINE_BUSY"
     assert case.svc.status(name="actor-routine")["inFlight"] == [record]
     case.pac.statuses[record["runId"]]["state"] = "done"
+    case.clock.now_ms += 60_000
     case.svc.submit_timer()
     wait_for(lambda: not case.svc.status(name="actor-routine")["inFlight"])
     wait_for(lambda: case.svc._projection.cycle_for_routine("actor-routine") is None)
