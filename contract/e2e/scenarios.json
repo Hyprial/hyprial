@@ -842,7 +842,7 @@
         "contract/e2e/_daemon_runner.py",
         "contract/e2e/_runner_shared/artifacts.py",
         "contract/e2e/_tailcat_isolation.py",
-        "src/mobe/core/domain/cells/kinds/org/membership/invites/**",
+        "src/mobe/core/app/invites/join.py",
         "src/mobe/cli/commands/login/**",
         "src/mobe/cli/commands/org/member/**",
         "sidecar/mobe-tailcat/internal/labrelay/**",
