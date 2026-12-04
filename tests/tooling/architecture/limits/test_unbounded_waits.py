@@ -212,11 +212,11 @@ def shutdown(thread):
         workflow = (SCRIPT.parents[2] / ".github/workflows/gate.yml").read_text(
             encoding="utf-8"
         )
-        block = workflow.split("- name: Structural and boundary gates", 1)[1].split("- name:", 1)[0]
+        block = workflow.split("- name: Additional static gates", 1)[1].split("- name:", 1)[0]
         self.assertIn("check_unbounded_waits", block.split("do", 1)[0])
         self.assertIn('python "scripts/ci/${gate}.py"', block)
         self.assertLess(
-            workflow.index("Structural and boundary gates"),
+            workflow.index("Additional static gates"),
             workflow.index("Install the locked environment"),
         )
 
