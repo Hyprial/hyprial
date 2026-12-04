@@ -6,7 +6,7 @@ import threading
 from collections.abc import Callable
 
 from mobe.kernel import ipc_errors
-from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryReceipts, UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryReceipts, UserDeliveryRequest, UserDeliveryResult
 
 
 NO_USER_AGENT_TARGET_MESSAGE = (

@@ -79,19 +79,31 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.assert_clean()
 
     def test_user_delivery_rules_reject_concrete_imports_and_accept_the_port(self):
-        self.module("delivery/user", "class UserDeliveryPort: pass", "ports")
-        self.module("delivery/user", "class ReceiverUserDelivery: pass", "receiver")
-        self.module("adapters/user_delivery", "class ZenohUserDeliveryTransport: pass", "transport")
-        for source, target, symbol, rule, forbidden in (
-            ("delivery/user", "adapters.user_delivery.transport", "ZenohUserDeliveryTransport", "user-delivery-policy", "adapters.user_delivery"),
-            ("application/messaging", "adapters.user_delivery.transport", "ZenohUserDeliveryTransport", "messaging-user-port", "adapters.user_delivery"),
-            ("adapters/user_delivery", "delivery.user.receiver", "ReceiverUserDelivery", "user-delivery-port-only", "delivery.user.receiver"),
+        policy = "mobe.core.domain.messaging.user_delivery"
+        wire = "mobe.core.edge.adapters.transport.user_delivery"
+        ledger = "mobe.core.edge.adapters.storage.user_delivery_ledger"
+        app = "mobe.core.app.application.messaging"
+        def put(module, contents):
+            self.write("src/" + module.replace(".", "/") + ".py", contents)
+
+        put(policy + ".ports", "class UserDeliveryPort: pass")
+        put(policy + ".receiver", "class Receiver: pass")
+        put(wire + ".transport", "class Transport: pass")
+        put(ledger, "class Ledger: pass")
+        for origin, target, name, rule in (
+            (policy + ".example", wire + ".transport", "Transport", "user-delivery-policy"),
+            (policy + ".example", ledger, "Ledger", "user-delivery-policy"),
+            (app + ".example", wire + ".transport", "Transport", "messaging-user-port"),
+            (app + ".example", ledger, "Ledger", "messaging-user-port"),
+            (wire + ".example", policy + ".receiver", "Receiver", "user-delivery-port-only"),
+            (ledger, policy + ".receiver", "Receiver", "user-delivery-port-only"),
         ):
-            with self.subTest(source=source):
-                self.module(source, f"from {IMPL}.{target} import {symbol}")
-                self.assert_rule("intra/" + rule, forbidden)
-                self.module(source, f"from {IMPL}.delivery.user.ports import UserDeliveryPort")
-                self.assert_clean()
+            with self.subTest(origin=origin, target=target):
+                put(origin, f"from {target} import {name}")
+                _, violations = self.intra()
+                self.assertIn("intra/" + rule, {v["rule"] for v in violations})
+                put(origin, f"from {policy}.ports import UserDeliveryPort")
+                self.assertEqual(self.intra()[1], [])
 
     def test_network_direct_imports_of_each_forbidden_package_fail(self):
         for forbidden in ("orgfs", "cells", "conversations"):
@@ -400,11 +412,11 @@ class IntraDomainRuleTableTests(unittest.TestCase):
         self.assertEqual(rows["intra/conversations-isolation"], ((f"{IMPL}.conversations",), tuple(
             f"{IMPL}.{name}" for name in ("inbox", "application", "network", "composition", "links", "threads"))))
         self.assertEqual(rows["intra/user-delivery-isolation"], ((f"{IMPL}.adapters.user_delivery",), (*isolated, f"{IMPL}.threads")))
-        user = f"{IMPL}.delivery.user"
-        adapter = f"{IMPL}.adapters.user_delivery"
-        self.assertEqual(rows["intra/user-delivery-policy"], ((user,), (adapter, f"{IMPL}.transport")))
-        self.assertEqual(rows["intra/messaging-user-port"], ((f"{IMPL}.application.messaging",), (adapter,)))
-        self.assertEqual(rows["intra/user-delivery-port-only"], ((adapter, f"{user}.ports"),
+        user = "mobe.core.domain.messaging.user_delivery"
+        adapters = ("mobe.core.edge.adapters.transport.user_delivery", "mobe.core.edge.adapters.storage.user_delivery_ledger")
+        self.assertEqual(rows["intra/user-delivery-policy"], ((user,), ("mobe.core.edge.adapters.transport", adapters[1])))
+        self.assertEqual(rows["intra/messaging-user-port"], (("mobe.core.app.application.messaging",), adapters))
+        self.assertEqual(rows["intra/user-delivery-port-only"], ((*adapters, f"{user}.ports"),
                          tuple(f"{user}.{name}" for name in ("actor", "ledger_actor", "receiver"))))
         self.assertEqual(len(rows), 11)
 

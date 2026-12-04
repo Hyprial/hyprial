@@ -7,9 +7,9 @@ import re
 from pathlib import Path
 
 from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkSdkError
-from mobe.core.domain.messaging.user_delivery.ledger import UserDeliveryLedger
-from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryRequest
-from mobe.core.domain.messaging.delivery.user.receiver import ReceiverUserDelivery
+from mobe.core.edge.adapters.storage.user_delivery_ledger import UserDeliveryLedger
+from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryRequest
+from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
 from mobe.identity import UserStore, read_home_binding
 from tests.daemon.acceptance.acceptance_support import send
 from tests.daemon.conversations.bypass.bypass_support import settle, stored

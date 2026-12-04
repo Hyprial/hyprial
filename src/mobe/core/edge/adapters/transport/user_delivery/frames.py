@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import asdict
 
-from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryRequest, UserDeliveryResult, optional_receipt_text
 
 
 def encode_user_delivery(request: UserDeliveryRequest) -> bytes:
@@ -28,7 +28,7 @@ def decode_user_delivery(payload: bytes) -> UserDeliveryRequest:
         sender=_string(raw.get("sender"), "sender"),
         message=_string(raw.get("message"), "message"),
         conversation_id=_string(raw.get("conversation_id"), "conversation_id"),
-        attempt_id=optional_string(raw.get("attempt_id")),
+        attempt_id=optional_receipt_text(raw.get("attempt_id")),
     )
 
 
@@ -48,10 +48,10 @@ def decode_user_result(payload: bytes) -> UserDeliveryResult:
     return UserDeliveryResult(
         message_id=_string(raw.get("message_id"), "message_id"),
         accepted=raw.get("accepted") is True,
-        native_message_id=optional_string(raw.get("native_message_id")),
+        native_message_id=optional_receipt_text(raw.get("native_message_id")),
         duplicate=raw.get("duplicate") is True,
-        code=optional_string(raw.get("code")),
-        message=optional_string(raw.get("message")),
+        code=optional_receipt_text(raw.get("code")),
+        message=optional_receipt_text(raw.get("message")),
         definitely_not_sent=raw.get("definitely_not_sent") is True,
     )
 
@@ -60,9 +60,3 @@ def _string(value: object, label: str) -> str:
     if not isinstance(value, str) or not value:
         raise ValueError(f"{label} must be a non-empty string")
     return value
-
-
-def optional_string(value: object) -> str | None:
-    if value is None:
-        return None
-    return _string(value, "optional value")

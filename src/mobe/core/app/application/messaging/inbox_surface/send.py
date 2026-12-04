@@ -74,9 +74,9 @@ from mobe.core.domain.messaging.inbox import (
     InboxMessage,
 )
 from mobe.core.domain.messaging.inbox.contracts.summary import check_summary
-from mobe.core.domain.messaging.delivery.user.ports import is_user_target
+from mobe.core.domain.messaging.user_delivery.ports import is_user_target
 from mobe.core.domain.messaging.dispatch.admission import dispatch_gate
-from mobe.core.app.alias_resolver import AliasSurface
+from mobe.core.app.identity.impl.alias_resolver import AliasSurface
 from mobe.core.app.configuration.identity import (
     classify_target_identity,
     normalize_agent_recipient,

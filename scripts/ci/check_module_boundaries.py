@@ -219,12 +219,13 @@ KERNEL_NON_MANYSYS = kernel_non_manysys()
 ISOLATED_FROM_CELLS = tuple(f"{DAEMON_IMPL}.{name}" for name in ("orgfs", "cells", "conversations"))
 ISOLATED_FROM_THREADS = (*ISOLATED_FROM_CELLS, f"{DAEMON_IMPL}.threads")
 MESSAGING_DELIVERY = f"{DAEMON_IMPL}.application.messaging.delivery"
-USER_DELIVERY = f"{DAEMON_IMPL}.delivery.user"
-USER_ADAPTER = f"{DAEMON_IMPL}.adapters.user_delivery"
+USER_DELIVERY = "mobe.core.domain.messaging.user_delivery"
+USER_LEDGER = "mobe.core.edge.adapters.storage.user_delivery_ledger"
+USER_ADAPTERS = ("mobe.core.edge.adapters.transport.user_delivery", USER_LEDGER)
 INTRA_DOMAIN_RULES = (
-    IntraRule("intra/user-delivery-policy", (USER_DELIVERY,), (USER_ADAPTER, f"{DAEMON_IMPL}.transport")),
-    IntraRule("intra/messaging-user-port", (f"{DAEMON_IMPL}.application.messaging",), (USER_ADAPTER,)),
-    IntraRule("intra/user-delivery-port-only", (USER_ADAPTER, f"{USER_DELIVERY}.ports"),
+    IntraRule("intra/user-delivery-policy", (USER_DELIVERY,), ("mobe.core.edge.adapters.transport", USER_LEDGER)),
+    IntraRule("intra/messaging-user-port", ("mobe.core.app.application.messaging",), USER_ADAPTERS),
+    IntraRule("intra/user-delivery-port-only", (*USER_ADAPTERS, f"{USER_DELIVERY}.ports"),
               tuple(f"{USER_DELIVERY}.{name}" for name in ("actor", "ledger_actor", "receiver"))),
     IntraRule("intra/manysys-leaf", (f"{KERNEL_IMPL}.manysys",), KERNEL_NON_MANYSYS),
     IntraRule("intra/network-isolation", (f"{DAEMON_IMPL}.network",), ISOLATED_FROM_CELLS),

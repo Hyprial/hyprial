@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from mobe.core.runtime.harness.model_provider import claude_provider_environment as claude_provider_environment
     from mobe.core.runtime.harness.model_provider import with_reasoning_effort as with_reasoning_effort
     from mobe.core.runtime.harness.model_provider import codex_provider_configuration as codex_provider_configuration
-    from mobe.core.app.forwarding_config import managed_inbound_target_from_listener as managed_inbound_target_from_listener
+    from mobe.core.app.configuration.impl.forwarding_config import managed_inbound_target_from_listener as managed_inbound_target_from_listener
     from mobe.core.runtime.harness.model_provider import pi_model_args as pi_model_args
     from mobe.core.runtime.harness.model_provider import pi_provider_environment as pi_provider_environment
     from mobe.core.runtime.harness.model_provider import validate_model_selection as validate_model_selection
@@ -126,8 +126,8 @@ _FACADE_EXPORTS = {
     'wait_for_state_ownership': ('mobe.core.app.configuration.ownership', 'wait_for_state_ownership'),
     'DesiredStateStore': ('mobe.core.runtime.agent.desired_state.store', 'DesiredStateStore'),
     'EnvelopeError': ('mobe.core.engine.transfer.archive.envelope', 'EnvelopeError'),
-    'FORWARDING_SETTINGS_KEY': ('mobe.core.app.forwarding_config', 'FORWARDING_SETTINGS_KEY'),
-    'ForwardingConfigurationError': ('mobe.core.app.forwarding_config', 'ForwardingConfigurationError'),
+    'FORWARDING_SETTINGS_KEY': ('mobe.core.app.configuration.impl.forwarding_config', 'FORWARDING_SETTINGS_KEY'),
+    'ForwardingConfigurationError': ('mobe.core.app.configuration.impl.forwarding_config', 'ForwardingConfigurationError'),
     'HookConsumersDeps': ('mobe.core.app.application.ports', 'HookConsumersDeps'),
     'IDENTITY_KINDS': ('mobe.core.edge.adapters.platform.lark.state.records', 'IDENTITY_KINDS'),
     'Identity': ('mobe.core.edge.adapters.platform.lark.state.records', 'Identity'),
@@ -211,8 +211,8 @@ _FACADE_EXPORTS = {
     'create_graph': ('mobe.core.domain.pac.graphs.edits', 'create_graph'),
     'credentials_reauth': ('mobe.core.edge.adapters.platform.lark.credentials.reauth', None),
     'daemon_catalog': ('mobe.core.edge.api.request_catalog.registry', 'daemon_catalog'),
-    'daemon_forwarding_environment': ('mobe.core.app.forwarding_config', 'daemon_forwarding_environment'),
-    'managed_inbound_target_from_listener': ('mobe.core.app.forwarding_config', 'managed_inbound_target_from_listener'),
+    'daemon_forwarding_environment': ('mobe.core.app.configuration.impl.forwarding_config', 'daemon_forwarding_environment'),
+    'managed_inbound_target_from_listener': ('mobe.core.app.configuration.impl.forwarding_config', 'managed_inbound_target_from_listener'),
     'daemon_openapi': ('mobe.core.edge.api.request_catalog.registry', 'daemon_openapi'),
     'declare': ('mobe.core.runtime.harness.capabilities', 'declare'),
     'default_database_path': ('mobe.core.domain.pac.storage.store', 'default_database_path'),
@@ -333,7 +333,7 @@ _FACADE_EXPORTS = {
     'workflow_reminders': ('mobe.core.domain.messaging.dispatch.matrix', 'workflow_reminders'),
     'write_envelope': ('mobe.core.engine.transfer.archive.envelope', 'write_envelope'),
     'write_failure_marker': ('mobe.core.app.autoupdate.alert', 'write_failure_marker'),
-    'write_forwarding_mode': ('mobe.core.app.forwarding_config', 'write_forwarding_mode'),
+    'write_forwarding_mode': ('mobe.core.app.configuration.impl.forwarding_config', 'write_forwarding_mode'),
     'write_model_binding_operation_limit': ('mobe.core.app.application.model_binding.configure.settings', 'write_model_binding_operation_limit'),
     'write_last_run': ('mobe.core.app.autoupdate', 'write_last_run'),
     'write_org_fetch_source': ('mobe.core.domain.cells.kinds.org.orgfs_migration', 'write_org_fetch_source'),

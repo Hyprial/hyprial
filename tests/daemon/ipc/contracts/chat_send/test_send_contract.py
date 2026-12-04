@@ -14,7 +14,7 @@ from mobe.core.edge.api.request_catalog.daemon.message_lookup import MESSAGE_SEN
 from mobe.core.app.application.messaging.inbox_surface.send import _MessageSendMixin
 from mobe.core.app.application.messaging.visibility import _VisibilityMixin
 from mobe.core.app.application.messaging.delivery.sends import _require_deliverable_send_target
-from mobe.core.app.alias_resolver import AliasKind, AliasStatus, AliasValidationError
+from mobe.core.app.identity.impl.alias_resolver import AliasKind, AliasStatus, AliasValidationError
 from mobe.kernel import DaemonRequestError, ipc_errors, validate_method_example_set
 from mobe.kernel.impl.contracts.daemon.http_params import project_http_params_schema
 
@@ -257,7 +257,7 @@ def _user_send_app(user_delivery) -> SimpleNamespace:
     ipc_errors.USER_DELIVERY_UNAVAILABLE,
 ))
 def test_s10_user_delivery_refusal_survives_the_registry(code: str) -> None:
-    from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryResult
+    from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryResult
 
     registry = MethodRegistry.from_bindings(_module().MESSAGE_SEND_BINDINGS)
     seen: list[object] = []
@@ -317,9 +317,9 @@ def test_a_user_agent_cell_push_refusal_survives_the_registry(tmp_path) -> None:
     it to ``DAEMON_ERROR``.
     """
 
-    from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryResult
-    from mobe.core.domain.messaging.user_delivery.ledger import UserDeliveryLedger
-    from mobe.core.domain.messaging.delivery.user.receiver import ReceiverUserDelivery
+    from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryResult
+    from mobe.core.edge.adapters.storage.user_delivery_ledger import UserDeliveryLedger
+    from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
     receiver = ReceiverUserDelivery(
         node_id="node", owns=lambda owner: True,
         ledger=UserDeliveryLedger(tmp_path / "user-deliveries.json"),

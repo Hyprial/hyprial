@@ -99,3 +99,9 @@ class UserDeliveryIngress(Protocol):
     def admit(self, request: UserDeliveryRequest) -> AdmissionResult: ...
     def receipt(self, attempt: str) -> UserDeliveryResult | None: ...
     def close(self) -> bool: ...
+
+
+def optional_receipt_text(value: object) -> str | None:
+    if value is not None and (not isinstance(value, str) or not value):
+        raise ValueError("optional value must be a non-empty string")
+    return value

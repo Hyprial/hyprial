@@ -4,9 +4,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 from mobe.core.app.application import DaemonRequestError
-from mobe.core.domain.messaging.user_delivery.ledger import UserDeliveryLedger
-from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryResult
-from mobe.core.domain.messaging.delivery.user.receiver import NO_USER_AGENT_TARGET_MESSAGE, ReceiverUserDelivery
+from mobe.core.edge.adapters.storage.user_delivery_ledger import UserDeliveryLedger
+from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryResult
+from mobe.core.domain.messaging.user_delivery.receiver import NO_USER_AGENT_TARGET_MESSAGE, ReceiverUserDelivery
 
 from ..support import (
     FakeUserDelivery,

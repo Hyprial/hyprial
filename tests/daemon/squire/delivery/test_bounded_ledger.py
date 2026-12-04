@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import threading
 
-from mobe.core.domain.messaging.user_delivery.ledger import UserDeliveryLedger
-from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryResult
-from mobe.core.domain.messaging.delivery.user.ledger_actor import (
+from mobe.core.edge.adapters.storage.user_delivery_ledger import UserDeliveryLedger
+from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryResult
+from mobe.core.domain.messaging.user_delivery.ledger_actor import (
     LedgerCommandReceipt,
     LedgerOutcomeUnknown,
     UserDeliveryLedgerAuthority,

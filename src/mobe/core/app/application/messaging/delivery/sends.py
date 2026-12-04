@@ -59,7 +59,7 @@ from mobe.kernel import (
 )
 from mobe.core.domain.messaging.inbox.contracts.summary import summary_from_text
 from mobe.core.app.application.messaging.delivery.wake import observe_user_wake
-from mobe.core.domain.messaging.delivery.user.ports import (
+from mobe.core.domain.messaging.user_delivery.ports import (
     UserDeliveryRequest,
     UserDeliveryResult,
     UserDeliveryTarget,

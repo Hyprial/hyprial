@@ -17,9 +17,9 @@ from uuid import uuid4
 from mobe.kernel import ActorSpec, AdmissionResult
 from mobe.kernel import EffectCompleted, EffectRequest
 from mobe.kernel import ipc_errors
-from mobe.core.domain.messaging.delivery.user.ledger_actor import LedgerOutcomeUnknown, UserDeliveryLedgerAuthority
-from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
-from mobe.core.domain.messaging.delivery.user.receiver import ReceiverUserDelivery
+from mobe.core.domain.messaging.user_delivery.ledger_actor import LedgerOutcomeUnknown, UserDeliveryLedgerAuthority
+from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
 
 
 @dataclass(frozen=True, slots=True)

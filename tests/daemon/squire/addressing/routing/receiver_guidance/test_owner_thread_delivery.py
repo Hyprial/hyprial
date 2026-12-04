@@ -14,14 +14,14 @@ from pathlib import Path
 
 import pytest
 
-from mobe.core.domain.messaging.user_delivery.ledger import UserDeliveryLedger
-from mobe.core.domain.messaging.delivery.user.ports import (
+from mobe.core.edge.adapters.storage.user_delivery_ledger import UserDeliveryLedger
+from mobe.core.domain.messaging.user_delivery.ports import (
     UserDeliveryRequest,
     UserDeliveryResult,
     UserDeliveryTarget,
     is_user_target,
 )
-from mobe.core.domain.messaging.delivery.user.receiver import NO_USER_AGENT_TARGET_MESSAGE, ReceiverUserDelivery
+from mobe.core.domain.messaging.user_delivery.receiver import NO_USER_AGENT_TARGET_MESSAGE, ReceiverUserDelivery
 from mobe.kernel import ipc_errors
 
 from ..support import _request
@@ -88,7 +88,7 @@ def test_the_receiver_no_longer_mints_squire_specific_codes() -> None:
     import ast
     import inspect
 
-    from mobe.core.domain.messaging.delivery.user import receiver as addressing
+    from mobe.core.domain.messaging.user_delivery import receiver as addressing
 
     tree = ast.parse(inspect.getsource(addressing))
     minted = {
@@ -109,8 +109,8 @@ def test_mixed_versions_exchange_the_unchanged_v1_result_frame() -> None:
 
     import json
 
-    from mobe.core.domain.messaging.user_delivery.frames import encode_user_result
-    from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryResult
+    from mobe.core.edge.adapters.transport.user_delivery.frames import encode_user_result
+    from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryResult
 
     frame = json.loads(encode_user_result(UserDeliveryResult(
         "m-2", False, code=ipc_errors.TARGET_UNRESOLVED, definitely_not_sent=True,

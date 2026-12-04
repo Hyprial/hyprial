@@ -6,18 +6,18 @@ from dataclasses import replace
 from pathlib import Path
 import pytest
 from mobe.core.app.application import DaemonApplication
-from mobe.core.domain.messaging.user_delivery.ledger import (
+from mobe.core.edge.adapters.storage.user_delivery_ledger import (
     USER_DELIVERY_LEDGER_MAX_ENTRIES,
     USER_DELIVERY_LEDGER_RETENTION_DAYS,
     UserDeliveryLedger,
 )
-from mobe.core.domain.messaging.user_delivery.transport import (
+from mobe.core.edge.adapters.transport.user_delivery.transport import (
     ZenohUserDeliveryEndpoint,
     ZenohUserDeliveryTransport,
 )
-from mobe.core.domain.messaging.delivery.user.ports import display_sender, UserDeliveryRequest, UserDeliveryResult
-from mobe.core.domain.messaging.delivery.user.receiver import ReceiverUserDelivery
-from mobe.core.domain.messaging.delivery.user.actor import UserDeliveryActor
+from mobe.core.domain.messaging.user_delivery.ports import display_sender, UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
+from mobe.core.domain.messaging.user_delivery.actor import UserDeliveryActor
 from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
 from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.golden.app import golden_daemon as golden_daemon

@@ -16,9 +16,10 @@ import weakref
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
-from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryPort
-from mobe.core.edge.adapters.transport.transport import Registration
 from uuid import uuid4
+
+from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryPort
+from mobe.core.edge.adapters.transport.transport import Registration
 from mobe.core.app.composition.actors import ActorHostRegistry, create_generation_scheduler
 from mobe.core.app.correlation.bounded_cadence  import BoundedCadence
 from mobe.core.edge.services.service_connect  import CatalogEntry
@@ -64,7 +65,7 @@ from mobe.kernel import (
     FORWARDING_COMMAND_ENV,
     FORWARDING_UP_ENV,
 )
-from mobe.core.app.forwarding_config import (
+from mobe.core.app.configuration.impl.forwarding_config import (
     FORWARDING_DEFAULT_MODE,
     AutomaticForwarding,
     ForwardingPolicy,
@@ -201,7 +202,7 @@ from mobe.core.app.application.messaging.status.views import (
 from mobe.core.app.application.messaging.maintenance import (
     _BoundedRecipientWakes as _BoundedRecipientWakes,
 )
-from mobe.core.app.alias_resolver import daemon_alias_resolver
+from mobe.core.app.identity.impl.alias_resolver import daemon_alias_resolver
 from mobe.core.app.application.shutdown import (_StopRequestTrace as _StopRequestTrace)
 from mobe.core.app.application.wiring.transport import (
     _HarnessActorRegistration as _HarnessActorRegistration,

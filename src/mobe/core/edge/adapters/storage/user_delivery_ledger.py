@@ -12,9 +12,8 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryResult
+from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryResult, optional_receipt_text
 from mobe.kernel import harden_private_path, ipc_errors
-from .frames import optional_string
 
 
 USER_DELIVERY_LEDGER_RETENTION_DAYS = 30
@@ -181,9 +180,9 @@ class UserDeliveryLedger:
         return UserDeliveryResult(
             message_id=str(value["message_id"]),
             accepted=value.get("accepted") is True,
-            native_message_id=optional_string(value.get("native_message_id")),
+            native_message_id=optional_receipt_text(value.get("native_message_id")),
             duplicate=value.get("duplicate") is True,
-            code=optional_string(value.get("code")),
-            message=optional_string(value.get("message")),
+            code=optional_receipt_text(value.get("code")),
+            message=optional_receipt_text(value.get("message")),
             definitely_not_sent=value.get("definitely_not_sent") is True,
         )

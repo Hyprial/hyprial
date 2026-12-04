@@ -70,7 +70,7 @@ from mobe.core.domain.pac.actors.daemon import DaemonPacNotificationSender
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 from mobe.core.domain.cells.user_agent import CREATED, PRESENT, run_user_agent_ensure
 from mobe.core.domain.cells.user_agent.local_target import bind_local_user_target
-from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryRequest, UserDeliveryResult
 from mobe.core.domain.cells.kinds.agent import addressing
 from mobe.identity import org_space_name
 from mobe.kernel import canonical_agent_uri

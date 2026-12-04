@@ -71,7 +71,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError
-from mobe.core.domain.messaging.delivery.user.ports import display_sender
+from mobe.core.domain.messaging.user_delivery.ports import display_sender
 from mobe.core.edge.api.ipc.params import JsonObject
 from mobe.core.edge.adapters.transport.network.route_delivery import (
     RouteDeliveryError,

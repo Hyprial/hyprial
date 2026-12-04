@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from mobe.core.app.application import DaemonApplication, DaemonRequestError
-from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryRequest, UserDeliveryResult
 from mobe.core.domain.cells.kinds.agent import addressing
 from mobe.kernel import canonical_agent_uri
 from tests.kernel.actors.identity.support import application
