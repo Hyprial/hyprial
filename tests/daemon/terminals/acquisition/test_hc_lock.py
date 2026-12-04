@@ -69,8 +69,8 @@ def test_session_name_is_stable_and_home_specific(tmp_path: Path) -> None:
     first.mkdir()
     second.mkdir()
     assert hc_session_name(first) == hc_session_name(Path(str(first) + "/"))
-    assert hc_session_name(first).startswith("mobe-")
-    assert len(hc_session_name(first)) == 20
+    digest = hashlib.sha256(str(first.resolve()).encode("utf-8")).hexdigest()[:12]
+    assert hc_session_name(first) == f"mobe-{digest}"
     assert hc_session_name(first) != "default"
     assert hc_session_name(first) != hc_session_name(second)
 
