@@ -46,7 +46,7 @@ from mobe.kernel import RequestPortError
 from mobe.cli.commands.common import support
 from mobe.cli.commands.common.root import app
 from mobe.shell import worker_session_binding
-from mobe.core.app.worker_context import apply_process_umask
+from mobe.core.app.bootstrap.impl.worker_context import apply_process_umask
 from mobe.cli.output import report_error
 from mobe.cli.runtime.composition import CliRuntime
 from mobe.cli.runtime.machine_argv import (

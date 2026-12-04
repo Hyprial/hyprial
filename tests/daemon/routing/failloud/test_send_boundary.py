@@ -196,7 +196,7 @@ def test_routine_and_pac_escalation_refuse_a_retired_name(flipped) -> None:
 
 
 def _routine_surface():
-    from mobe.core.app.alias_resolver import AliasSurface
+    from mobe.core.app.identity.impl.alias_resolver import AliasSurface
 
     return AliasSurface.ROUTINE
 

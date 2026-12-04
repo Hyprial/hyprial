@@ -14,7 +14,7 @@ from typing import Mapping
 from uuid import uuid4
 
 from mobe.core.runtime.agent.desired_state import DesiredState, ServiceConnection, ServiceGrantOrigin, ServiceRegistry
-from mobe.core.app.desired_state_io import (
+from mobe.core.app.state_persistence.impl.desired_state_io import (
     DesiredStateIoCompleted,
     DesiredStateIoPort,
     DesiredStateIoRequest,

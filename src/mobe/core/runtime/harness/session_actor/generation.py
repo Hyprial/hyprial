@@ -17,7 +17,7 @@ from mobe.core.runtime.agent.desired_state  import (
     InteractiveSession,
     PendingSessionAgentEffect,
 )
-from mobe.core.app.desired_state_io  import (
+from mobe.core.app.state_persistence.impl.desired_state_io  import (
     DesiredStateIoCompleted,
     DesiredStateIoRequest,
     DesiredStateOperation,

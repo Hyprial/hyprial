@@ -25,7 +25,7 @@ from mobe.kernel  import (
 )
 from mobe.core.runtime.agent.desired_state  import DesiredStateStore
 from mobe.kernel import HarnessLaunchSpec
-from mobe.core.app.desired_state_io  import (
+from mobe.core.app.state_persistence.impl.desired_state_io  import (
     DesiredStateIoCompleted,
     DesiredStateIoPort,
     DesiredStateOperation,

@@ -22,7 +22,7 @@ import pytest
 
 import mobe.core.app.application.netendpoints.endpoints as netendpoints_module
 from mobe.core.app.application import DaemonApplication
-from mobe.core.app.forwarding_config import (
+from mobe.core.app.configuration.impl.forwarding_config import (
     AutomaticForwarding,
     ForwardingConfigurationError,
     ForwardingPolicy,
@@ -244,7 +244,7 @@ def test_a_damaged_setting_refuses_rather_than_falling_back_to_auto(
 
 
 def test_the_writer_keeps_unrelated_settings(tmp_path) -> None:
-    from mobe.core.app.forwarding_config import write_forwarding_mode
+    from mobe.core.app.configuration.impl.forwarding_config import write_forwarding_mode
 
     home = tmp_path / "home"
     _settings(home, {"owner": "o", "autoUpgrade": True, "forwarding": {"x": 1}})

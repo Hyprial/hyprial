@@ -12,7 +12,7 @@ from mobe.core.engine import ActorState, AdmissionResult
 from mobe.kernel.impl.contracts.ports import PortCommandRejected
 from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.kernel import HarnessLaunchSpec
-from mobe.core.app.desired_state_io import DesiredStateIoPort, DesiredStateOperation
+from mobe.core.app.state_persistence.impl.desired_state_io import DesiredStateIoPort, DesiredStateOperation
 from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
 from mobe.core.runtime.harness.actor.facade import HarnessRuntimeFacade
 from mobe.core.runtime.harness.runtime.ports import HarnessRestoreCompleted

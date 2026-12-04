@@ -1,6 +1,6 @@
 # Decision record (W2B-1, 2026-11-21):
 # - Delegates private file hardening (capture and launch lock) and detached
-#   daemon process spawning to mobe.core.app.daemon_spawn (backed by
+#   daemon process spawning to mobe.core.app.bootstrap.daemon_spawn (backed by
 #   mobe.kernel.{harden_private_path,spawn_detached_daemon}) so daemon launch
 #   carries zero direct POSIX session/chmod assumptions or CLI->backend edges.
 # - The launch state directory is created through
@@ -14,7 +14,7 @@ from __future__ import annotations
 from mobe.cli.output import notice
 
 from mobe.cli.commands.common.services import get_services
-from mobe.core.app.daemon_spawn import (
+from mobe.core.app.bootstrap.daemon_spawn import (
     harden_private_path,
     prepare_private_state_dir,
     spawn_detached_daemon,

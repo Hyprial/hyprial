@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from mobe.core.app.identity_transaction import IdentityTransactionLock
+from mobe.core.app.identity.impl.identity_transaction import IdentityTransactionLock
 from mobe.core.domain.cells.kinds.user.onboarding.credentials import flow as credential_flow
 from mobe.core.domain.cells.kinds.user.onboarding.credentials import permit_ledger
 from mobe.core.domain.cells.kinds.user.onboarding.identity_record import write_settings_identity
