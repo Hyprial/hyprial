@@ -187,9 +187,18 @@ class StructuralLimitsTests(unittest.TestCase):
         self.assertNotIn("scope.outputs.unit", block)
         self.assertNotIn("if:", block)
         self.assertIn('python "scripts/ci/${gate}.py"', block)
-        for gate in ("check_structural_limits", "check_module_boundaries", "check_network_reachability"):
+        for gate in ("check_structural_limits", "check_network_reachability"):
             self.assertIn(gate, block.split("do", 1)[0])
-        self.assertLess(workflow.index("Structural and boundary gates"), workflow.index("Install the locked environment"))
+        boundary = workflow.split("- name: Module boundary gate", 1)[1].split("- name:", 1)[0]
+        self.assertNotIn("if:", boundary)
+        self.assertIn("github.event.pull_request.base.sha || github.event.before", boundary)
+        self.assertIn('git fetch --no-tags --depth=1 origin "${MODULE_BOUNDARY_BASE_SHA}"', boundary)
+        self.assertIn('scripts/ci/check_module_boundaries.py', boundary)
+        self.assertIn('--base-ref "${MODULE_BOUNDARY_BASE_SHA}"', boundary)
+        self.assertIn('git fetch --no-tags --depth=1 origin d331ad2ce369c5633663e5815b7772b6db834940', boundary)
+        self.assertNotIn('--allow-initial-replay', boundary)
+        self.assertLess(workflow.index("Structural and boundary gates"), workflow.index("Module boundary gate"))
+        self.assertLess(workflow.index("Module boundary gate"), workflow.index("Install the locked environment"))
 
     def test_test_modules_are_not_outside_the_size_gate(self):
         root = self.tree()

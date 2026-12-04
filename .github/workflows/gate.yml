@@ -75,6 +75,9 @@
 #   push that created the branch carries the all-zero SHA; there is nothing to
 #   compare against, so the gate runs without a base and says so. A base that
 #   is named and cannot be fetched fails the step; it is never dropped.
+# - The module boundary ratchet fetches the exact event base. The first seed
+#   scans the published #163 merge when the pinned rollout base has no ledger.
+#   Subsequent runs take the ceiling from the event base's committed ledger.
 name: gate
 
 on:
@@ -109,13 +112,28 @@ jobs:
       - name: Structural and boundary gates
         run: |
           set -euo pipefail
-          for gate in check_structural_limits check_module_boundaries \
+          for gate in check_structural_limits \
               check_network_reachability check_unbounded_waits \
               check_windows_portability check_node_net_apis \
               check_node_platform_idioms check_import_ratchet; do
             echo "== ${gate}"
             uv run --no-project --python "${PYTHON_VERSION}" python "scripts/ci/${gate}.py"
           done
+      - name: Module boundary gate
+        env:
+          MODULE_BOUNDARY_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${MODULE_BOUNDARY_BASE_SHA}" =~ ^[0-9a-f]{40}$ || "${MODULE_BOUNDARY_BASE_SHA}" =~ ^0+$ ]]; then
+            echo "Invalid module boundary base SHA from the GitHub event" >&2
+            exit 1
+          fi
+          git fetch --no-tags --depth=1 origin "${MODULE_BOUNDARY_BASE_SHA}"
+          if ! git --no-replace-objects cat-file -e "${MODULE_BOUNDARY_BASE_SHA}:scripts/ci/module-boundary-baseline.json"; then
+            git fetch --no-tags --depth=1 origin d331ad2ce369c5633663e5815b7772b6db834940
+          fi
+          uv run --no-project --python "${PYTHON_VERSION}" python scripts/ci/check_module_boundaries.py \
+            --base-ref "${MODULE_BOUNDARY_BASE_SHA}"
       - name: Old product names outside the whitelist
         env:
           EVENT_NAME: ${{ github.event_name }}
