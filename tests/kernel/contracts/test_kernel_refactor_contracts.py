@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 from dataclasses import FrozenInstanceError, is_dataclass
 import importlib
+import pickle
 import subprocess
 import sys
 from pathlib import Path
@@ -138,6 +139,20 @@ def test_kernel_public_face_is_explicit() -> None:
         for face in (kernel, interface):
             with pytest.raises(AttributeError):
                 getattr(face, name)
+
+
+def test_kernel_pac_dispatch_exports_and_pickle_path_are_retired() -> None:
+    names = {"DEADLINE_NODE", "STATE_DONE", "STATE_ESCALATED", "WORK_NODE", "operation_key"}
+    for module in ("mobe.kernel", "mobe.kernel.interface"):
+        face = importlib.import_module(module)
+        assert names.isdisjoint(face.__all__)
+        assert not any(hasattr(face, name) for name in names)
+
+    old_module = "mobe.kernel.impl.facts.pac_dispatch_vocab"
+    old_reference = b"cmobe.kernel.impl.facts.pac_dispatch_vocab\noperation_key\n."
+    with pytest.raises(ModuleNotFoundError) as error:
+        pickle.loads(old_reference)
+    assert error.value.name == old_module
 
 
 def test_kernel_compatibility_exports_resolve_on_first_access() -> None:

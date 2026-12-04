@@ -1,0 +1,1 @@
+"""Bundle stream storage adapter."""

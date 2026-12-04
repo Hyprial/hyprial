@@ -20,6 +20,7 @@ from mobe.core.domain.pac.routine.execution.registry import (
 from mobe.core.domain.pac.routine.execution.service import RoutineService, RoutineServiceError
 from mobe.core.domain.pac.routine.execution.source import SourceTask
 from mobe.core.domain.pac.routine.storage.store import RoutineCycleRow, RoutineRow, RoutineStore
+from tests.support.pac import load_authored_routine
 
 
 VALID = """
@@ -157,6 +158,7 @@ def test_removal_reservation_fences_cadence_before_pause(tmp_path: Path) -> None
         state_dir=tmp_path,
         clock_ms=lambda: clock.now_ms,
         source_query=source,
+        load_authored=load_authored_routine,
     )
     try:
         service.add(yaml_text=VALID, owner="agent:o:n:duty")
@@ -179,6 +181,7 @@ def test_reserved_delete_is_fenced_to_original_registration(tmp_path: Path) -> N
         alarm=Alarm(),
         state_dir=tmp_path,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     try:
         service.add(yaml_text=VALID, owner="agent:o:n:duty")
@@ -256,6 +259,7 @@ def test_blocked_source_does_not_block_mutation_and_late_completion_is_stale(
         state_dir=tmp_path,
         clock_ms=lambda: clock.now_ms,
         source_query=blocked_source,
+        load_authored=load_authored_routine,
     )
     service.add(yaml_text=VALID, owner="agent:o:n:duty")
     clock.now_ms = 100_000
@@ -293,6 +297,7 @@ def test_blocked_source_does_not_starve_another_routine_effect(
     service = RoutineService(
         pac=IdempotentPac(), alarm=Alarm(), state_dir=tmp_path,
         clock_ms=lambda: clock.now_ms, source_query=source,
+        load_authored=load_authored_routine,
     )
     try:
         service.add(yaml_text=VALID, owner="agent:o:n:duty")
@@ -415,6 +420,7 @@ def test_stale_refill_does_not_duplicate_published_alarms(
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: tasks,
         mailbox_capacity=1 if task_count == 20 else 128,
+        load_authored=load_authored_routine,
     )
     try:
         schedule.attach(service, monkeypatch)
@@ -451,6 +457,7 @@ def test_effect_queue_full_replays_every_durable_alarm(
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: tasks,
         mailbox_capacity=1,
+        load_authored=load_authored_routine,
     )
     request.addfinalizer(service.close)
     store = RoutineStore(tmp_path / "routines.sqlite3")
@@ -521,6 +528,7 @@ def test_start_failure_alarm_retries_only_transient_delivery_failures(
         source_query=lambda _filter: [
             SourceTask("u1", "human task", ("route:self",))
         ],
+        load_authored=load_authored_routine,
     )
     try:
         service.add(yaml_text=VALID, owner="agent:o:n:duty")
@@ -560,6 +568,7 @@ def test_completion_overload_retries_until_actor_accepts(
         state_dir=tmp_path,
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     service.add(yaml_text=VALID, owner="agent:o:n:duty")
     cell = service._handle
@@ -621,6 +630,7 @@ def test_remote_start_accepted_completion_lost_restart_is_still_exactly_once(
         alarm=Alarm(),
         state_dir=tmp_path,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     assert pac.accepted.wait(1.0)
     if pause_before_restart:
@@ -640,6 +650,7 @@ def test_remote_start_accepted_completion_lost_restart_is_still_exactly_once(
         alarm=Alarm(),
         state_dir=tmp_path,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     wait_for(lambda: bool(second.status(name="actor-routine")["inFlight"]))
     [graph_id] = pac.created
@@ -666,6 +677,7 @@ def test_actor_restart_closes_old_writer_and_recovers(
         alarm=Alarm(),
         state_dir=tmp_path,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     original_writer = id(service._writer_store)
     assert service.submit(object()).value == "accepted"
@@ -686,6 +698,7 @@ def test_failed_restart_factory_keeps_routine_generation_equal_to_engine(
         alarm=Alarm(),
         state_dir=tmp_path,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     original_init = RoutineStore.__init__
     opened = 0
@@ -723,6 +736,7 @@ def test_timer_sequence_is_generation_fenced_not_store_version_fenced(
         clock_ms=lambda: 0,
         source_query=lambda _filter: [],
         event_sink=events.append,
+        load_authored=load_authored_routine,
     )
     service.add(yaml_text=VALID, owner="agent:o:n:duty")
     # Mutations advance the Store epoch independently of timer sequence.
@@ -771,6 +785,7 @@ def test_busy_tick_does_not_orphan_the_in_flight_cycle(tmp_path: Path) -> None:
         state_dir=tmp_path,
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: pytest.fail("scheduled mode queries no source"),
+        load_authored=load_authored_routine,
     )
     try:
         service.add(yaml_text=SCHEDULED, owner="agent:o:n:duty")
@@ -839,6 +854,7 @@ def test_set_compares_the_binding_through_the_injected_key(
         pac=IdempotentPac(), alarm=Alarm(), state_dir=tmp_path,
         clock_ms=lambda: 0, source_query=lambda _query: [],
         binding_key=binding_key,
+        load_authored=load_authored_routine,
     )
     try:
         service.add(

@@ -3,6 +3,7 @@
 from mobe.core.domain.pac.actors.gc import PacGc
 from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from tests.daemon.ipc.contracts.agent.test_relations_specs import app as app
+from tests.support.pac import load_authored_workflow
 
 
 def test_real_empty_preview_has_a_registry_binding(app, tmp_path):
@@ -24,7 +25,7 @@ def test_preview_with_database_advances_observation_without_destroying(app):
     from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
     service = GraphWorkflowService(state_dir=app.state_dir, owner=app.owner, machine=app.node_id,
-                                   sender=NullSender(), start_thread=False)
+                                   sender=NullSender(), start_thread=False, load_authored=load_authored_workflow)
     try:
         app.agents.create('gc-observation')
         collector = PacGc(state_dir=app.state_dir, application=app, runtime=object(),
