@@ -10,7 +10,7 @@ from types import MappingProxyType
 
 from mobe.kernel import ActorSpec, AdmissionResult
 from mobe.kernel import EffectRequest, EffectCompleted
-from mobe.core.app.usage import UsageCache, SourceSnapshot, SOURCES, REFRESH_INTERVAL_SECONDS
+from mobe.core.app.usage.collection import UsageCache, SourceSnapshot, SOURCES, REFRESH_INTERVAL_SECONDS
 
 
 @dataclass(frozen=True, slots=True)

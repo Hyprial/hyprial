@@ -15,7 +15,7 @@ from mobe.core.app.application.onboarding.account_lifecycle import (
 from mobe.core.edge.api.ipc import server as ipc_server
 from mobe.core.app.onboarding.operations import OperationService, journal
 from mobe.kernel import ipc_errors
-from mobe.core.app.identity_transaction import IdentityTransactionLock
+from mobe.core.app.identity.impl.identity_transaction import IdentityTransactionLock
 from mobe.core.domain.cells.kinds.user.onboarding.ports import (
     AuthProfile,
     HttpTransport,

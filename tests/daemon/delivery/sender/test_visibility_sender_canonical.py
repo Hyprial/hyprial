@@ -13,7 +13,7 @@ from mobe.identity import agent_id_for_entity_token
 from mobe.core.domain.cells.kinds.agent.runtime.grants import CapabilityGrant
 from mobe.core.domain.cells.kinds.agent.runtime.visibility import visible_targets
 from mobe.kernel import ipc_errors
-from mobe.core.app.alias_resolver import daemon_alias_resolver
+from mobe.core.app.identity.impl.alias_resolver import daemon_alias_resolver
 from mobe.core.app.application import DaemonApplication, DaemonRequestError
 from mobe.core.domain.messaging.inbox import SubmissionResult
 from mobe.core.domain.messaging.inbox.authority.errors import InboxSubmissionOutcomeUnknown

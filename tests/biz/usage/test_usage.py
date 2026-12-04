@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-import mobe.core.app.usage as usage
-from mobe.core.app.usage import (
+import mobe.core.app.usage.collection as usage
+from mobe.core.app.usage.collection import (
     UsageCache,
     collect_claude,
     collect_codex,
