@@ -4,10 +4,11 @@ This module imports common workflow readers from github_gate_policy.py in one
 direction.  Keeping these rules together prevents required-check ownership,
 selector behavior, and the scheduled backstop from drifting apart.
 
-The job token whitelist has one exception (owner 2026-12-03, D2 in
-docs/design/pypi-release-stable-2026-12-03.md): the publish job of
-pypi-publish.yml may hold id-token: write to exchange an OpenID Connect token
-with PyPI, and only while it runs in the approval-gated environment pypi.
+The publish job of pypi-publish.yml may hold id-token: write to exchange an
+OpenID Connect token with PyPI in the approval-gated environment pypi
+(owner 2026-12-03, D2 in docs/design/pypi-release-stable-2026-12-03.md).
+The evaluate job of architecture-review.yml may hold statuses: write to
+publish a commit status (owner approval for #222).
 """
 
 from __future__ import annotations
@@ -236,6 +237,12 @@ def oidc_grant_allowed(name: str, job_name: str, job: dict[str, Any], scope: str
     return scope == "id-token" and level == "write" and expected is not None and environment_name(job) == expected
 
 
+def commit_status_grant_allowed(name: str, job_name: str, scope: str, level: Any) -> bool:
+    """Return whether a grant is the architecture review commit status exception."""
+
+    return (name, job_name, scope, level) == ("architecture-review.yml", "evaluate", "statuses", "write")
+
+
 def job_permission_offenders(document: dict[str, Any], name: str) -> list[Finding]:
     found: list[Finding] = []
     for job_name, job in jobs_of(document).items():
@@ -246,7 +253,9 @@ def job_permission_offenders(document: dict[str, Any], name: str) -> list[Findin
             found.append(Finding(name, 0, f"job {job_name} permissions {declared!r} is not a scope mapping"))
             continue
         for scope, level in declared.items():
-            if oidc_grant_allowed(name, job_name, job, scope, level):
+            if oidc_grant_allowed(name, job_name, job, scope, level) or commit_status_grant_allowed(
+                name, job_name, scope, level
+            ):
                 continue
             if scope not in JOB_TOKEN_SCOPES or level != "read":
                 found.append(Finding(name, 0, f"job {job_name} permissions grants {scope}: {level}; only contents and pull-requests may be read"))
