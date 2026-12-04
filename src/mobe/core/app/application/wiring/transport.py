@@ -66,6 +66,7 @@ from mobe.kernel import (
     canonical_agent_uri,
 )
 from mobe.core.app.runtime  import DaemonEventBridge
+from mobe.core.app.terminals import terminal_errors
 from mobe.core.runtime.harness.turn_delivery.service  import (
     InboxTurnHookInvoker,
     )
@@ -729,6 +730,7 @@ class _WiringTransportMixin:
             restart_backoff_seconds=1.0, actor_host=self._agent_session_domains.actor_hosts.host_for("daemon-runtime"),
             orphan_state_path=self.state_dir / "orphan-processes.json",
             orphan_logger=self._log,
+            interactive_start_errors=terminal_errors,
             event_sink=harness_events,
             desired_state=getattr(
                 self._state_persistence, "settled_desired", self.desired_state

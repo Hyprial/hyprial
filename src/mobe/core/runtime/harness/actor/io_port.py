@@ -11,6 +11,7 @@ import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import CancelledError, ThreadPoolExecutor
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import replace
 from pathlib import Path
 from typing import cast
@@ -71,11 +72,13 @@ class ProcessIoPort:
         max_workers: int = 4,
         observe: Callable[[object], AdmissionResult] | None = None,
         actor_host=None,
+        interactive_start_errors: Callable[[], AbstractContextManager[None]] = nullcontext,
     ) -> None:
         if actor_host is None:
             raise ValueError("process I/O port requires an actor host")
         self._actor_host = actor_host
         self._launcher = launcher
+        self._interactive_start_errors = interactive_start_errors
         self._emit = emit
         self._observe = observe or (lambda event: self._emit(event)[0])
         self._delivery_failed = delivery_failed
@@ -148,9 +151,7 @@ class ProcessIoPort:
                 if validated_spec.headless:
                     raw_process = self._launcher.start(validated_spec)
                 else:
-                    from mobe.core.app.terminals import terminal_errors
-
-                    with terminal_errors():
+                    with self._interactive_start_errors():
                         raw_process = self._launcher.start(validated_spec)
                 identity = self._capture_identity(raw_process)
                 self._orphan_processes.observe_start(

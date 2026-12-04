@@ -10,7 +10,7 @@ import uuid
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
-from mobe.core.edge.adapters.transport.network.proxy_route import url_opener
+from mobe.core.edge.adapters.transport.network.interface import url_opener
 from mobe.kernel import secure_private_directory
 from mobe.kernel import user_agent
 from mobe.kernel import with_user_agent

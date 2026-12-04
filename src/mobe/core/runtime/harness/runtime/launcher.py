@@ -32,7 +32,7 @@ from mobe.core.edge.adapters.harness.codex.client  import (
     CodexAppServerProcess,
     )
 from mobe.core.runtime.harness.protocol.common  import HarnessStartError
-from mobe.core.edge.adapters.harness.pi.bindings import KEY_ENV
+from mobe.core.runtime.ports import PI_CONNECTION_KEY_ENV
 from mobe.core.edge.adapters.harness.pi.rpc_process import (
     PI_RPC_STARTUP_TIMEOUT_SECONDS_DEFAULT,
     PiRpcProcess,
@@ -81,7 +81,7 @@ class InteractiveHarnessStartError(HarnessStartError):
 
 def _has_interactive_credentials(environment: Mapping[str, str]) -> bool:
     return any(
-        value and (name.upper() == KEY_ENV or name.upper().endswith(_CREDENTIAL_SUFFIXES))
+        value and (name.upper() == PI_CONNECTION_KEY_ENV or name.upper().endswith(_CREDENTIAL_SUFFIXES))
         for name, value in environment.items()
     )
 

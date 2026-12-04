@@ -23,7 +23,7 @@ from threading import Lock
 from uuid import uuid4
 from weakref import WeakValueDictionary
 
-from mobe.core.runtime.agent.desired_state.documents import (
+from mobe.core.runtime.agent import (
     HarnessMemberOwnerConflict,
     check_harness_member_owner,
 )
@@ -54,7 +54,7 @@ def start_member(app, agent, launch, create, spec, *, retained, exclude_stored_p
 
 
 def _start_claimed_member(app, agent, launch, create, spec, *, retained, exclude_stored_pi_approval):
-    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api import invoke_registered_request
     from . import _with_harness
 
     if spec.session_ref is not None:
@@ -66,7 +66,7 @@ def _start_claimed_member(app, agent, launch, create, spec, *, retained, exclude
         create["includeResumeSnapshot"] = True
     try:
         if spec.session_ref is None:
-            created = METHOD_REGISTRY.invoke(app, "agent.create", create)
+            created = invoke_registered_request(app, "agent.create", create)
         else:
             created = app._handle_agent(
                 "agent.create", create, resume_token=agent.entity_token

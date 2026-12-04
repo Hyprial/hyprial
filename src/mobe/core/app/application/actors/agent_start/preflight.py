@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from mobe.core.runtime.harness.runtime.interactive_env import safe_gateway_setting
+from mobe.core.runtime.harness import safe_gateway_setting
 from mobe.identity import AgentAlreadyRunning, AgentHomeError, AgentSecretStore
 from mobe.kernel import DaemonRequestError, hc_core_socket_path, ipc_errors
 from mobe.core.app.terminals import HcClient, probe_socket_alive, terminal_errors

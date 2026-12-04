@@ -14,9 +14,9 @@ from types import MappingProxyType
 from collections.abc import Mapping
 from unicodedata import category
 
+from mobe.core.runtime.ports import PI_CONNECTION_KEY_ENV as KEY_ENV
 from mobe.identity import ModelConnection
 
-KEY_ENV = "MOBE_PI_CONNECTION_KEY"
 TEMPLATE = "openai-chat-text/v1"
 
 

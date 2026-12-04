@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 import uuid
 from dataclasses import replace
-from mobe.core.runtime.agent.desired_state.documents import (
+from mobe.core.runtime.agent import (
     HarnessMemberOwnerConflict,
     StoppedHarnessSuperseded,
 )

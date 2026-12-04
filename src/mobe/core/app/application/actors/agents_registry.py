@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from __future__ import annotations
 import time
 from mobe.core.edge.adapters.platform.spec import is_adapter_provider
 from mobe.core.app.composition.cells import CUSTODY_EXTERNAL, agent_custody
 from collections.abc import Mapping
 from dataclasses import replace
-from typing import Any, TYPE_CHECKING
+from typing import Any
 from mobe.identity import (
     RUNTIME_HEADLESS,
     RUNTIME_INTERACTIVE,
@@ -17,22 +16,17 @@ from mobe.identity import (
     AgentError,
     AgentHomeError,
     HandoverNotice,
-)
-from mobe.identity import (
     desired_generation,
     is_inactive,
 )
-from mobe.kernel import ipc_errors, member_actor_uri
-from mobe.kernel import DaemonRequestError
+from mobe.kernel import DaemonRequestError, ipc_errors, member_actor_uri
 from .status_projection import actor_status_snapshot
 from mobe.core.runtime.agent.desired_state  import (
     DesiredState,
     InteractiveSession,
 )
 from mobe.kernel import HarnessLaunchSpec
-from mobe.core.app.composition  import (
-    DomainCommandError,
-)
+from mobe.core.app.composition import DomainCommandError
 from mobe.kernel import (
     canonical_agent_uri,
     is_agent_id_segment,
@@ -46,16 +40,11 @@ from mobe.core.app.identity.impl.alias_resolver import (
 from mobe.core.app.application.actors.address_admission import (
     _AgentAddressAdmissionMixin,
 )
-if TYPE_CHECKING:
-    pass
-
 from mobe.core.app.application.actors.sessions.registry import (
     _session_harness,
 )
 from mobe.core.app.lifecycle.primitives import session_ref_for
-from mobe.core.edge.api.ipc.params import (
-    JsonObject,
-)
+from mobe.core.edge.api.ipc.params import JsonObject
 
 
 class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
