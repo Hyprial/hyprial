@@ -4,6 +4,7 @@ from importlib.resources import files
 
 import yaml
 
+from mobe.core.domain.pac.contracts.workflow import ExactTierLaunches
 from mobe.core.domain.pac.routine.contracts.schema import load_routine_text
 from mobe.kernel import parse_agent_uri
 
@@ -21,6 +22,7 @@ def render_template(
     *,
     owner: str,
     escalate_to: str,
+    tier_launches: ExactTierLaunches,
     name: str | None = None,
     interval: str | None = None,
     source: str | None = None,
@@ -70,5 +72,5 @@ def render_template(
         if idle_threshold is not None:
             document["source"]["idle_threshold"] = idle_threshold
     text = yaml.safe_dump(document, allow_unicode=True, sort_keys=False)
-    load_routine_text(text)
+    load_routine_text(text, tier_launches=tier_launches)
     return text

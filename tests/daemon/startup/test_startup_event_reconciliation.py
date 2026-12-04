@@ -92,7 +92,14 @@ def _native_application_source() -> str:
         for name, value in vars(owner).items():
             function = value.__func__ if isinstance(value, staticmethod | classmethod) else value
             if inspect.isfunction(function) and name not in methods:
-                methods[name] = inspect.getsource(function)
+                source = inspect.getsource(function)
+                if name != function.__name__ or not source.startswith((" ", "\t")):
+                    (definition,) = ast.parse(textwrap.dedent(source)).body
+                    if not isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        raise RuntimeError(f"Expected method source for {owner.__qualname__}.{name}")
+                    definition.name = name
+                    source = textwrap.indent(ast.unparse(definition), "    ")
+                methods[name] = source
     if not methods:
         raise RuntimeError("Actual DaemonApplication MRO has no native methods")
     from mobe.core.app.daemon_wiring.routines import (

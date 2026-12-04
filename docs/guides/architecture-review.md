@@ -6,7 +6,7 @@
 
 ## 启用顺序
 
-1. 在 GitHub 组织 Settings → Secrets and variables → Actions 配置 **Actions secret** `HYPRIAL_DEEPSEEK_API_KEY`。Repository access 选择 Selected repositories 并包含本仓库（公开仓库不能使用仅限 private repositories 的组织 secret）。用独立、有余额和消费告警的 DeepSeek API key，不把 key 放到变量、评论、命令行或日志里。
+1. 在 GitHub 组织 Settings → Secrets and variables → Actions 配置 **Actions secret**，名称由组织名和后缀 `_DEEPSEEK_API_KEY` 组成。工作流从 `github.repository_owner` 取组织名，GitHub 按大小写不敏感的名称查找 secret。Repository access 选择 Selected repositories 并包含本仓库（公开仓库不能使用仅限 private repositories 的组织 secret）。用独立、有余额和消费告警的 DeepSeek API key，不把 key 放到变量、评论、命令行或日志里。
 2. 将 workflow、脚本合入默认分支 `dev`。使用受信任的 `workflow_run` 是为了让 fork PR 和同仓 PR 走同一路径：`gate` 的 PR run 被请求时触发架构评审；读取 GitHub API 的 PR 元数据和 diff，不 checkout 或执行 PR 提供的代码，不读取上游 workflow 的 artifact。PR 本身不能改写本次执行的评审脚本。
 3. 在 Actions → **Architecture review** → Run workflow，选择 `dev`，输入一个开放的、目标为 `dev` 的 PR 编号。也可以运行 `gh workflow run architecture-review.yml --ref dev -f pr=123`（替换编号）。检查 PR 当前 head 上出现 `architecture-review`，且 Details 指向本次运行；有真实模型摘要才证明 secret 和调用均生效。首次上线本 workflow 的 PR 不会自举该检查。
 4. 冒烟通过后由维护者在 Settings → Rules → Rulesets 的 `dev` 规则中添加必需状态 **`architecture-review`**，选择 GitHub Actions 为来源（如可选）。不要选默认分支上的 job `Evaluate PR architecture`。保留原有 `gate` 和 `pr-hygiene`。回滚时先移除这一个必需状态，再停 workflow；无需删除其他检查。组织策略需允许 workflow 读 PR、读 contents 和写 commit statuses。

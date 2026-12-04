@@ -9,6 +9,9 @@ transcript in the reference did not change and is still compared in full.
 Decision (#163, core layout): verify the existing scenario digest by reversing
 only the four exact import line moves. Run the current scenario against the
 full decision transcript from the same released reference.
+
+Decision (D8): reverse the two exact loader-injection lines for the historical
+source check. The current composed loader still runs for the transcript check.
 """
 
 import hashlib
@@ -31,5 +34,11 @@ def test_tick_decisions_match_the_released_reference(tmp_path):
         migrated = f'from {current} import {symbol}\n'.encode('ascii')
         assert source.count(migrated) == 1, migrated
         source = source.replace(migrated, f'from {previous} import {symbol}\n'.encode('ascii'), 1)
+    for injection in (
+        b'from tests.support.pac import load_authored_workflow\n',
+        b'        load_authored=load_authored_workflow,\n',
+    ):
+        assert source.count(injection) == 1, injection
+        source = source.replace(injection, b'', 1)
     assert hashlib.sha256(source).hexdigest() == reference['scenarioSha256']
     assert scenario.transcript(tmp_path / 'candidate') == reference['decisions']

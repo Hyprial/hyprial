@@ -36,6 +36,7 @@ from tests.biz.routines.actors.inflight.test_routine_paused_completion_orphan im
     seed_in_flight,
     wait_for,
 )
+from tests.support.pac import load_authored_routine
 
 LOG_EVENT = "routine.pac.effect_missing_reclaimed"
 
@@ -50,6 +51,7 @@ def _registry(
         clock_ms=lambda: Clock.now_ms,
         logger=logger,
         **kwargs,
+        load_authored=load_authored_routine,
     )
 
 
@@ -224,6 +226,7 @@ def _dispatched(tmp_path: Path, pac: FakePac) -> tuple[RoutineService, str]:
         state_dir=tmp_path / "state",
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     service.add(yaml_text=SCHEDULED, owner="agent:o:n:duty")
     clock.now_ms += 120_000
@@ -267,6 +270,7 @@ def test_proven_absence_after_restart_reclaims_too(tmp_path: Path) -> None:
         state_dir=tmp_path / "state",
         clock_ms=lambda: Clock.now_ms,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     try:
         updated = restarted.set(
@@ -380,6 +384,7 @@ def test_mixed_rows_only_reclaim_the_proven_ones(tmp_path: Path) -> None:
         state_dir=tmp_path / "state",
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     try:
         busy_code: str | None = None
@@ -429,6 +434,7 @@ def test_existing_failure_policy_counts_every_io_failure(tmp_path: Path) -> None
         state_dir=tmp_path / "state",
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     try:
         service.add(yaml_text=SCHEDULED, owner="agent:o:n:duty")
@@ -653,6 +659,7 @@ def test_pending_status_orphan_cycle_still_blocks_set(tmp_path: Path) -> None:
         state_dir=state,
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     try:
         busy_code: str | None = None

@@ -23,6 +23,7 @@ from mobe.core.domain.pac.actors.coordinator import (
 from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
 from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 
 def _clock_graph(
@@ -691,6 +692,7 @@ def test_closed_graph_with_live_actor_is_still_reclaimed(pac_state) -> None:
         machine="unit-machine",
         sender=NullSender(),
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     graph_id = workflow.start(
         yaml_text="""
@@ -741,6 +743,7 @@ def test_closed_cleanup_is_admitted_under_continuous_open_backlog(pac_state) -> 
         machine="unit-machine",
         sender=NullSender(),
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     graph_id = workflow.start(
         yaml_text="""

@@ -27,6 +27,7 @@ from .support import (
     enable_routines,
     start_headless,
 )
+from tests.support.pac import TIER_LAUNCHES, load_authored_routine
 
 
 
@@ -48,8 +49,9 @@ def test_default_routine_renderer_preserves_name_substitution():
     text = render_template(
         "agent-home-setup", owner=URI, escalate_to="user:op",
         name="resident-home-setup",
+        tier_launches=TIER_LAUNCHES,
     )
-    spec = load_routine_text(text)
+    spec = load_routine_text(text, tier_launches=TIER_LAUNCHES)
 
     assert spec.name == "resident-home-setup"
     assert spec.actor == URI
@@ -97,6 +99,7 @@ def test_default_routine_renderer_rejects_unknown_template_with_name_substitutio
         render_template(
             "protocol-negative", owner=URI, escalate_to="user:op",
             name="resident-home-setup",
+            tier_launches=TIER_LAUNCHES,
         )
 
 
@@ -174,6 +177,7 @@ def test_default_routine_timeout_late_failure_cas_compensates_original(
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
         compensate_agent=app._compensate_default_agent_incarnation,
+        load_authored=load_authored_routine,
     )
     app._routine_coordinator = RoutineCoordinatorAdapter(coordinator)
     settled_wait = coordinator.wait
@@ -244,6 +248,7 @@ def test_default_routine_compensation_joins_accepted_destroy_after_home_timeout(
         retire_coordinator=lambda _routine: None,
         close_graph=lambda _graph, _actor: None,
         compensate_agent=app._compensate_default_agent_incarnation,
+        load_authored=load_authored_routine,
     )
     app._routine_coordinator = RoutineCoordinatorAdapter(coordinator)
     settled_wait = coordinator.wait
