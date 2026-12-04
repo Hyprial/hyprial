@@ -314,6 +314,12 @@ def _translate(error: BaseException) -> DaemonRequestError:
         return DaemonRequestError(error.code, str(error), error.details)
     if isinstance(error, InviteError):
         return DaemonRequestError(error.code, str(error))
+    if isinstance(error, OrgNetworkError) and error.code == ipc_errors.ORG_ACTOR_TIMEOUT:
+        return DaemonRequestError(
+            error.code,
+            "the organization actor did not respond in time; the operation outcome is unknown",
+            {"timeoutSeconds": error.details.get("timeoutSeconds")},
+        )
     if isinstance(error, (OrgNetworkError, ForwardingSidecarError)):
         return DaemonRequestError(error.code, str(error), error.details or None)
     if isinstance(error, ValueError):
@@ -530,6 +536,8 @@ def ipc_org_delete(app: Any, params: JsonObject) -> dict:
     except OrgFsError as error:
         raise _translate(error) from error
     except (OrgNetworkError, ForwardingSidecarError) as error:
+        if isinstance(error, OrgNetworkError) and error.code == ipc_errors.ORG_ACTOR_TIMEOUT:
+            raise _translate(error) from error
         raise DaemonRequestError(error.code, str(error)) from error
     except (InviteError, ValueError) as error:
         raise _translate(error) from error

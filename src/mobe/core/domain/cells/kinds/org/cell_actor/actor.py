@@ -183,7 +183,7 @@ class OrgCellActor:
             )
         if not cmd.done.wait(timeout=self._call_timeout_s):
             raise OrgNetworkError(
-                "ORG_ACTOR_TIMEOUT",
+                ipc_errors.ORG_ACTOR_TIMEOUT,
                 f"org cell actor for {self._org!r} did not respond in time",
                 {"org": self._org, "timeoutSeconds": self._call_timeout_s},
             )
