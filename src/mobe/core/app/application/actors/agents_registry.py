@@ -5,7 +5,7 @@ from __future__ import annotations
 from __future__ import annotations
 import time
 from mobe.core.edge.adapters.platform.spec import is_adapter_provider
-from mobe.core.domain.cells.runtime.agents import CUSTODY_EXTERNAL, agent_custody
+from mobe.core.app.composition.cells import CUSTODY_EXTERNAL, agent_custody
 from collections.abc import Mapping
 from dataclasses import replace
 from typing import Any, TYPE_CHECKING

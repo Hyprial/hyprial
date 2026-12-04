@@ -51,7 +51,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "d672d2231c03b9c8d5cc37dd52c5b9fb",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#2>",
        "revision": 1
       },
@@ -107,7 +107,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "8234835d0b19a5e07cd29bd6205b2d1d",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#2>",
        "revision": 1
       },
@@ -163,7 +163,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "317983ce652a84b9f6ada16e4ac7e601",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#2>",
        "revision": 1
       },

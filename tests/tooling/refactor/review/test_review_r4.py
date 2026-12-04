@@ -17,8 +17,8 @@ from scripts.refactor.transforms.scope_policy import ScopePolicy, classify_path
 
 CFG = {
     "roots": ["src/mobe"],
-    "layer_order": ["kernel", "biz"],
-    "layer_of_module": {"mobe.kernel": "kernel", "mobe.biz": "biz"},
+    "layer_order": ["kernel", "app"],
+    "layer_of_module": {"mobe.kernel": "kernel", "mobe.core.app": "app"},
 }
 
 
@@ -29,39 +29,37 @@ class DynamicFactsTests(RepoFixture):
         super().setUp()
         self.write("src/mobe/kernel/__init__.py", "")
         self.write("src/mobe/kernel/local.py", "value = 1\n")
-        self.write("src/mobe/biz/__init__.py", "")
         self.write("src/mobe/core/app/__init__.py", "")
         self.write("src/mobe/core/app/work.py", "value = 1\n")
 
     def _check(self, code):
         self.write("src/mobe/kernel/use.py", code)
-        return verify_module.check_boundary_direction(self.root, CFG)
+        report = verify_module.check_boundary_direction(self.root, CFG)
+        self.assertEqual(report["product_files_covered"], 5, report)
+        return report
+
+    def _assert_reverse_import(self, report):
+        self.assertEqual(report["status"], verify_module.FAILED, report)
+        self.assertEqual(report["pending_dynamic_refs"], [], report)
+        self.assertEqual(report["cross_layer_edges"], 1, report)
+        self.assertEqual(
+            [(row.get("path"), row.get("import_kind"), row.get("target")) for row in report["violations"]],
+            [("src/mobe/kernel/use.py", "dynamic", "mobe.core.app.work")],
+            report,
+        )
 
     def test_module_aliased_importlib_reverse_is_caught(self):
         report = self._check(
             "import importlib as il\nil.import_module('mobe.core.app.work')\n"
         )
-        self.assertIn(
-            report["status"], (verify_module.FAILED, verify_module.BLOCKED), report
-        )
-        self.assertEqual(report["status"], verify_module.FAILED, report)
-        self.assertTrue(
-            any(v.get("target") == "mobe.core.app.work" for v in report["violations"]),
-            report["violations"],
-        )
+        self._assert_reverse_import(report)
 
     def test_builtin_dunder_import_reverse_is_caught(self):
         report = self._check("__import__('mobe.core.app.work')\n")
-        self.assertEqual(report["status"], verify_module.FAILED, report)
-        self.assertTrue(
-            any(v.get("target") == "mobe.core.app.work" for v in report["violations"]),
-            report["violations"],
-        )
+        self._assert_reverse_import(report)
 
     def test_same_name_constant_in_unrelated_scope_stops_inference(self):
-        # outer target points at biz; an unrelated function-local constant of
-        # the same name pointing at kernel must NOT mask the reverse target.
-        # Conservative outcome: stop inferring -> BLOCKED (lead, not a gate).
+        """A kernel-local binding must not mask the outer target in core/app."""
         report = self._check(
             "from importlib import import_module as load\n"
             "target = 'mobe.core.app.work'\n"
@@ -69,13 +67,19 @@ class DynamicFactsTests(RepoFixture):
             "load(target)\n"
         )
         self.assertEqual(report["status"], verify_module.BLOCKED, report)
-        self.assertTrue(report["pending_dynamic_refs"], report)
+        self.assertEqual(report["violations"], [], report)
+        self.assertEqual(report["cross_layer_edges"], 0, report)
+        self.assertEqual(
+            [(row["path"], row["target"], row["lead"]) for row in report["pending_dynamic_refs"]],
+            [("src/mobe/kernel/use.py", None, True)],
+            report,
+        )
 
     def test_control_plain_importlib_still_failed(self):
         report = self._check(
             "import importlib\nimportlib.import_module('mobe.core.app.work')\n"
         )
-        self.assertEqual(report["status"], verify_module.FAILED, report)
+        self._assert_reverse_import(report)
 
     def test_conservative_leads_are_labelled_not_gates(self):
         report = self._check(
@@ -84,6 +88,7 @@ class DynamicFactsTests(RepoFixture):
             "def unrelated():\n    target = 'mobe.kernel.local'\n"
             "load(target)\n"
         )
+        self.assertTrue(report["pending_dynamic_refs"], report)
         for row in report["pending_dynamic_refs"]:
             self.assertTrue(row.get("lead"), "unresolved leads must be labelled as leads")
 

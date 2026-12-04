@@ -67,36 +67,36 @@ _PRODUCER_CALLS = frozenset(
 #: Every producer module the stop/create walks reach for error codes.  The
 #: set is the enumeration's scope; the evidence note lists each file's role.
 _PRODUCER_MODULES = (
-    "daemon/impl/lifecycle/lifecycle_coordinator.py",
-    "daemon/impl/lifecycle/atomic_lifecycle_ports.py",
-    "daemon/impl/lifecycle_manager/process.py",
-    "daemon/impl/lifecycle_manager/store.py",
-    "daemon/impl/composition/events.py",
-    "daemon/impl/composition/domains.py",
-    "daemon/impl/route_registration/io.py",
-    "daemon/impl/harnesses/actor/actor.py",
-    "daemon/impl/harnesses/actor/behaviors/lifecycle.py",
-    "daemon/impl/harnesses/actor/behaviors/desired.py",
-    "daemon/impl/harnesses/actor/behaviors/process_events.py",
-    "daemon/impl/harnesses/actor/behaviors/delivery/__init__.py",
-    "daemon/impl/harnesses/actor/behaviors/delivery/gate.py",
-    "daemon/impl/harnesses/actor/io_port.py",
-    "daemon/impl/harnesses/claude/runtime.py",
-    "daemon/impl/harnesses/pi/loader.py",
-    "daemon/impl/harnesses/codex/app_server.py",
-    "daemon/impl/harnesses/codex/native_env.py",
-    "daemon/impl/application/actors/agents_admin/registry_ops.py",
-    "daemon/impl/application/actors/harness_args/__init__.py",
-    "identity/impl/agents/runtime/context.py",
-    "identity/impl/agents/runtime/secrets.py",
-    "identity/impl/agents/home/native_credential.py",
-    "identity/impl/agents/state/worker_proxy.py",
-    "identity/impl/agents/actor/_core.py",
-    "identity/impl/agents/actor/_generation_ops.py",
-    "identity/impl/agents/actor/_base.py",
-    "identity/impl/agents/registry/_base.py",
-    "identity/impl/agents/state/liveness.py",
-    "kernel/impl/actor_runtime/guardian.py",
+    "core/app/lifecycle/lifecycle_coordinator.py",
+    "core/app/lifecycle/atomic_lifecycle_ports.py",
+    "core/app/lifecycle_manager/process.py",
+    "core/app/lifecycle_manager/store.py",
+    "core/app/composition/events.py",
+    "core/app/composition/domains.py",
+    "core/app/route_registration/io.py",
+    "core/runtime/harness/actor/actor.py",
+    "core/runtime/harness/actor/behaviors/lifecycle.py",
+    "core/runtime/harness/actor/behaviors/desired.py",
+    "core/runtime/harness/actor/behaviors/process_events.py",
+    "core/runtime/harness/actor/behaviors/delivery/__init__.py",
+    "core/runtime/harness/actor/behaviors/delivery/gate.py",
+    "core/runtime/harness/actor/io_port.py",
+    "core/edge/adapters/harness/claude/runtime.py",
+    "core/edge/adapters/harness/pi/loader.py",
+    "core/edge/adapters/harness/codex/app_server.py",
+    "core/edge/adapters/harness/codex/native_env.py",
+    "core/app/application/actors/agents_admin/registry_ops.py",
+    "core/app/application/actors/harness_args/__init__.py",
+    "core/domain/cells/kinds/agent/runtime/context.py",
+    "core/domain/cells/kinds/agent/runtime/secrets.py",
+    "core/runtime/agent/home/native_credential.py",
+    "core/domain/cells/kinds/agent/state/worker_proxy.py",
+    "core/domain/cells/kinds/agent/actor/_core.py",
+    "core/domain/cells/kinds/agent/actor/_generation_ops.py",
+    "core/domain/cells/kinds/agent/actor/_base.py",
+    "core/domain/cells/kinds/agent/registry/_base.py",
+    "core/domain/cells/kinds/agent/state/liveness.py",
+    "core/engine/guardian.py",
 )
 
 #: The typed-raise walk from the registry binding down to the coordinator.
@@ -108,52 +108,52 @@ _PRODUCER_MODULES = (
 #: too, so a code change there fails the guard until declared.
 _BOUNDARY_FUNCTIONS: tuple[tuple[str, str, frozenset[str]], ...] = (
     (
-        "daemon/impl/request_catalog/agent/lifecycle.py",
+        "core/edge/api/request_catalog/agent/lifecycle.py",
         "agent_stop",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/request_catalog/agent/lifecycle.py",
+        "core/edge/api/request_catalog/agent/start.py",
         "agent_start",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/application/actors/agent_start/__init__.py",
+        "core/app/application/actors/agent_start/__init__.py",
         "_ipc_agent_start",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/application/actors/lifecycle_ops.py",
+        "core/app/application/actors/lifecycle_ops.py",
         "_ipc_down",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/application/actors/lifecycle_ops.py",
+        "core/app/application/actors/lifecycle_ops.py",
         "_run_lifecycle_operation",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/application/actors/lifecycle_ops.py",
+        "core/app/application/actors/lifecycle_ops.py",
         "_lifecycle_spec",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/application/actors/lifecycle_ops.py",
+        "core/app/application/actors/lifecycle_ops.py",
         "_ipc_lifecycle_start",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/application/actors/agents_admin/destroys.py",
+        "core/app/application/actors/agents_admin/destroys.py",
         "_refuse_if_running",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/cells/runtime/agents.py",
+        "core/domain/cells/runtime/agents.py",
         "refuse_external_launch",
         frozenset({"DaemonRequestError"}),
     ),
     (
-        "daemon/impl/cells/runtime/agents.py",
+        "core/domain/cells/runtime/agents.py",
         "refuse_reserved_capabilities",
         frozenset({"DaemonRequestError"}),
     ),
@@ -164,7 +164,7 @@ _PORT_ADMISSION_CODES = frozenset({"PORT_CLOSING", "PORT_OVERLOADED"})
 #: Modules where an ``ipc_errors.X`` attribute anywhere is a producer code
 #: (the route IO fails commands through locally-bound code variables).
 _MODULE_WIDE_IPC_ERRORS = frozenset(
-    {"daemon/impl/route_registration/io.py"}
+    {"core/app/route_registration/io.py"}
 )
 
 
@@ -280,17 +280,18 @@ def _scan_module(path: Path, module_wide_ipc_errors: bool = False) -> set[str]:
 
 def _scan_boundary(path: Path, function: str, errors: frozenset[str]) -> set[str]:
     tree = ast.parse(path.read_text(encoding="utf-8"))
+    functions = [
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef) and node.name == function
+    ]
+    assert len(functions) == 1, f"{path}:{function} expected one definition, found {len(functions)}"
     found: set[str] = set()
-    for node in ast.walk(tree):
-        if not (isinstance(node, ast.FunctionDef) and node.name == function):
+    for child in ast.walk(functions[0]):
+        if not isinstance(child, ast.Raise):
             continue
-        for child in ast.walk(node):
-            if not isinstance(child, ast.Raise) or child.exc is None:
-                continue
-            exc = child.exc
-            if isinstance(exc, ast.Call) and _call_name(exc) in errors:
-                if exc.args:
-                    found.update(_resolve_code_expr(exc.args[0]))
+        exc = child.exc
+        if isinstance(exc, ast.Call) and _call_name(exc) in errors and exc.args:
+            found.update(_resolve_code_expr(exc.args[0]))
     return found
 
 

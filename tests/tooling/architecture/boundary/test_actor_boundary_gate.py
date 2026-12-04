@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 from tests.support.gates.actor_boundary_gate import (
+    ASK_EXEMPTION,
     scan_actor_boundaries,
     validate_legacy_manifest,
 )
@@ -49,7 +50,7 @@ def test_mutation_rejects_pykka_import_outside_the_backend(tmp_path: Path) -> No
 def test_mutation_rejects_pykka_import_at_the_deleted_backend_site(tmp_path: Path) -> None:
     _write_module(
         tmp_path,
-        "kernel/impl/actor_runtime/backends/pykka.py",
+        "core/engine/backends/pykka.py",
         "import pykka\n_private_ref: pykka.ActorRef[object]\n",
     )
     violations = scan_actor_boundaries(tmp_path)
@@ -133,10 +134,13 @@ def test_mutation_rejects_blocking_ask_but_not_explicit_nonblocking_ask(
 def test_mutation_allows_blocking_ask_only_in_the_sanctioned_port_implementations(
     tmp_path: Path,
 ) -> None:
-    for name in ("port/cell.py", "port/engine.py", "backends/abi.py"):
+    expected = {Path(f"core/engine/{name}") for name in ("port/cell.py", "port/engine.py", "backends/abi.py")}
+    assert ASK_EXEMPTION == expected
+    assert all((SRC / relative).is_file() and not (SRC / relative).is_symlink() for relative in expected)
+    for relative in expected:
         _write_module(
             tmp_path,
-            f"kernel/impl/actor_runtime/{name}",
+            relative.as_posix(),
             "def ask(engine: object, command: object) -> object:\n"
             "    return engine.ask(command)\n",
         )
@@ -148,7 +152,7 @@ def test_mutation_rejects_blocking_ask_in_backend_siblings(tmp_path: Path) -> No
     for name in names:
         _write_module(
             tmp_path,
-            f"kernel/impl/actor_runtime/backends/{name}",
+            f"core/engine/backends/{name}",
             "def call(engine: object) -> object:\n"
             "    return engine.ask({\"command\": \"run\"})\n",
         )
@@ -165,7 +169,7 @@ def test_mutation_rejects_blocking_ask_in_a_same_region_non_target(
 ) -> None:
     _write_module(
         tmp_path,
-        "kernel/impl/actor_runtime/guardian.py",
+        "core/engine/guardian.py",
         "def guard(engine: object) -> object:\n"
         "    return engine.ask({\"command\": \"run\"})\n",
     )
@@ -175,7 +179,7 @@ def test_mutation_rejects_blocking_ask_in_a_same_region_non_target(
 def test_mutation_rejects_blocking_ask_in_a_port_non_target(tmp_path: Path) -> None:
     _write_module(
         tmp_path,
-        "kernel/impl/actor_runtime/port/host.py",
+        "core/engine/port/host.py",
         "def call(engine: object) -> object:\n"
         "    return engine.ask({\"command\": \"run\"})\n",
     )
@@ -191,7 +195,7 @@ def test_mutation_rejects_blocking_ask_through_a_symlinked_exempt_path(
         "    return engine.ask({\"command\": \"run\"})\n",
         encoding="utf-8",
     )
-    link = tmp_path / "kernel/impl/actor_runtime/port/cell.py"
+    link = tmp_path / "core/engine/port/cell.py"
     link.parent.mkdir(parents=True, exist_ok=True)
     link.symlink_to(outside)
     assert "blocking-ask" in _rules(tmp_path)
@@ -200,7 +204,7 @@ def test_mutation_rejects_blocking_ask_through_a_symlinked_exempt_path(
 def test_mutation_rejects_new_unmanifested_legacy_symbol(tmp_path: Path) -> None:
     _write_module(
         tmp_path,
-        "daemon/impl/inbox/service/__init__.py",
+        "core/domain/messaging/inbox/service/__init__.py",
         "class InboxService:\n    pass\n\nclass ShadowService:\n    pass\n",
     )
     manifest = tmp_path / "manifest.json"
@@ -230,7 +234,7 @@ def test_mutation_rejects_new_unmanifested_legacy_symbol(tmp_path: Path) -> None
 def test_mutation_rejects_stale_legacy_exemption_after_cutover(
     tmp_path: Path,
 ) -> None:
-    _write_module(tmp_path, "daemon/impl/inbox/service/__init__.py", "class ActorInbox:\n    pass\n")
+    _write_module(tmp_path, "core/domain/messaging/inbox/service/__init__.py", "class ActorInbox:\n    pass\n")
     manifest = tmp_path / "manifest.json"
     manifest.write_text(
         json.dumps(
@@ -255,9 +259,27 @@ def test_mutation_rejects_stale_legacy_exemption_after_cutover(
     ]
 
 
+def test_missing_legacy_owner_file_keeps_the_exemption_red(tmp_path: Path) -> None:
+    path = "src/mobe/core/domain/messaging/inbox/service/__init__.py"
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "policy": "shrinking-only",
+                "exemptions": [{"path": path, "symbol": "InboxService", "reason": "fixture"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert validate_legacy_manifest(tmp_path, manifest) == [
+        f"stale legacy exemption must shrink now: {path}:InboxService"
+    ]
+
+
 def test_duplicate_native_owner_cannot_hide_behind_one_legacy_record(tmp_path: Path) -> None:
     source = 'class InboxService:\n    pass\n\nclass InboxService:\n    pass\n'
-    _write_module(tmp_path, 'daemon/impl/inbox/service/__init__.py', source)
+    _write_module(tmp_path, 'core/domain/messaging/inbox/service/__init__.py', source)
     manifest = tmp_path / 'manifest.json'
     manifest.write_text(json.dumps({'schema_version': 1, 'policy': 'shrinking-only',
         'exemptions': [{'path': 'src/mobe/core/domain/messaging/inbox/service/__init__.py',

@@ -10,6 +10,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[4] / 'scripts/ci/check_module_boundaries.py'
 SPEC = importlib.util.spec_from_file_location("module_boundaries", SCRIPT)
@@ -23,12 +24,29 @@ LIMITS = importlib.util.module_from_spec(LIMITS_SPEC)
 sys.modules[LIMITS_SPEC.name] = LIMITS
 LIMITS_SPEC.loader.exec_module(LIMITS)
 
+OLD = ("biz", "identity", "shell")
+PLACEHOLDERS = tuple(f"mobe.{domain}.impl{tail}" for domain in OLD for tail in ("", ".thing", ".use")) + (
+    "mobe.daemon.impl.thing", "mobe.daemon.impl.use")
+
 
 class ModuleBoundaryTests(unittest.TestCase):
     def setUp(self):
+        """Build the five-domain tree and declare its test-only modules undecided.
+
+        The gate maps every product module to a logical module of the target
+        structure and reports one it cannot place (`unmapped-logical-module`).
+        This tree writes an `impl` package, a `thing` module and, through
+        `consumer`, a `use` module that the real tree does not have under the
+        old domains, so they are `pending` here. No assertion depends on it.
+        """
+
         directory = tempfile.TemporaryDirectory(prefix="mobe-module-boundaries-")
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
+        owners = mock.patch.object(GATE.rules, "PENDING", GATE.rules.PENDING + tuple(
+            GATE.rules.Pending(name, False, "placeholder of a synthetic tree") for name in PLACEHOLDERS))
+        owners.start()
+        self.addCleanup(owners.stop)
         self.write("src/mobe/__init__.py", '__version__ = "test"\n')
         for domain in GATE.DOMAINS:
             base = f"src/mobe/{domain}"
@@ -54,7 +72,7 @@ class ModuleBoundaryTests(unittest.TestCase):
     def consumer(self, source, domain="daemon"):
         self.write(f"src/mobe/{domain}/impl/use.py", source)
 
-    def lazy(self, value="'mobe.core.app.thing'", symbol="name"):
+    def lazy(self, value="'mobe.identity.impl.thing'", symbol="name"):
         self.write("src/mobe/identity/__init__.py", """
             from .interface import __all__ as __all__
             from .interface import __getattr__ as __getattr__
@@ -132,7 +150,7 @@ class ModuleBoundaryTests(unittest.TestCase):
         self.assert_kind("unmapped-product-file")
 
     def test_only_exact_outer_entry_modules_are_allowed(self):
-        self.write("src/mobe/cli/__main__.py", "from mobe.shell import Thing\n")
+        self.write("src/mobe/cli.py", "from mobe.shell import Thing\n")
         self.write("src/mobe/gui_build_hook.py", "from mobe.shell import Thing\n")
         self.assertEqual(self.report()["status"], "PASS")
         self.write("src/mobe/gui_runtime.py", "")
@@ -187,12 +205,12 @@ class ModuleBoundaryTests(unittest.TestCase):
         self.assertTrue(any(row["kind"] == "lazy-provider" for row in report["edges"]))
 
     def test_lazy_semantic_symbol_alias_is_supported(self):
-        self.lazy("('mobe.core.app.thing', 'Thing')", "symbol_name")
+        self.lazy("('mobe.identity.impl.thing', 'Thing')", "symbol_name")
         path = self.root / "src/mobe/identity/interface.py"
         path.write_text(path.read_text().replace("module_path = _FACADE_EXPORTS[name]", "module_path, symbol_name = _FACADE_EXPORTS[name]"))
         report = self.report()
         self.assertEqual(report["status"], "PASS", report)
-        self.write("src/mobe/core/app/thing.py", "class Different:\n    pass\n")
+        self.write("src/mobe/identity/impl/thing.py", "class Different:\n    pass\n")
         self.assert_kind("missing-export-provider")
 
     def test_lazy_map_keys_must_match_all(self):
@@ -206,17 +224,17 @@ class ModuleBoundaryTests(unittest.TestCase):
         self.assert_kind("invalid-lazy-provider-map")
         self.lazy()
         path = self.root / "src/mobe/identity/interface.py"
-        path.write_text(path.read_text().replace("{'Thing': 'mobe.core.app.thing'}", "{'Thing': 'mobe.core.app.thing', 'Thing': 'mobe.core.app.thing'}"))
+        path.write_text(path.read_text().replace("{'Thing': 'mobe.identity.impl.thing'}", "{'Thing': 'mobe.identity.impl.thing', 'Thing': 'mobe.identity.impl.thing'}"))
         self.assert_kind("invalid-lazy-provider-map")
 
     def test_lazy_foreign_impl_or_higher_provider_is_an_ordinary_edge(self):
         self.lazy("'mobe.kernel.impl.thing'")
         self.assert_kind("public-face-bypass")
-        self.lazy("'mobe.core.app.thing'")
+        self.lazy("'mobe.daemon.impl.thing'")
         self.assert_kind("reverse-domain")
 
     def test_lazy_missing_provider_fails(self):
-        self.lazy("'mobe.core.app.missing'")
+        self.lazy("'mobe.identity.impl.missing'")
         self.assert_kind("missing-internal-module")
 
     def test_changed_lazy_call_shape_stays_blocked(self):
@@ -238,11 +256,11 @@ class ModuleBoundaryTests(unittest.TestCase):
     def test_mutating_lazy_table_is_rejected(self):
         self.lazy()
         path = self.root / "src/mobe/identity/interface.py"
-        path.write_text(path.read_text() + "\n_FACADE_EXPORTS['Thing'] = 'mobe.core.app.thing'\n")
+        path.write_text(path.read_text() + "\n_FACADE_EXPORTS['Thing'] = 'mobe.shell.impl.thing'\n")
         self.assert_kind("mutated-export-table")
 
     def test_lazy_provider_table_without_getattr_cannot_claim_exports(self):
-        self.write("src/mobe/identity/interface.py", "_FACADE_EXPORTS={'Thing':'mobe.core.app.thing'}\n__all__=['Thing']\n")
+        self.write("src/mobe/identity/interface.py", "_FACADE_EXPORTS={'Thing':'mobe.identity.impl.thing'}\n__all__=['Thing']\n")
         self.assert_kind("missing-lazy-facade")
 
     def test_forwarding_all_alone_does_not_forward_public_attributes(self):
@@ -298,11 +316,11 @@ class ModuleBoundaryTests(unittest.TestCase):
         report = self.report()
         self.assertEqual(report["status"], "PASS", report)
         face = next(row for row in report["publicFaces"] if row["module"] == "mobe.daemon")
-        self.assertEqual(face["canonicalExports"]["Alias"], {"module": "mobe.core.app.thing", "symbol": "Thing"})
+        self.assertEqual(face["canonicalExports"]["Alias"], {"module": "mobe.daemon.impl.thing", "symbol": "Thing"})
 
     def test_literal_module_object_alias_has_exact_provider_handler(self):
         self.write("src/mobe/identity/interface.py", """
-            _FACADE_EXPORTS = {'Thing': ('mobe.core.app.thing', None)}
+            _FACADE_EXPORTS = {'Thing': ('mobe.identity.impl.thing', None)}
             def __getattr__(name):
                 try:
                     module_path, symbol_name = _FACADE_EXPORTS[name]
@@ -319,7 +337,7 @@ class ModuleBoundaryTests(unittest.TestCase):
         report = self.report()
         self.assertEqual(report["status"], "PASS", {"status": report["status"], "violations": report["violations"], "unknown": report["unknownDynamicCalls"]})
         face = next(row for row in report["publicFaces"] if row["module"] == "mobe.identity")
-        self.assertEqual(face["canonicalExports"]["Thing"], {"module": "mobe.core.app.thing", "symbol": None})
+        self.assertEqual(face["canonicalExports"]["Thing"], {"module": "mobe.identity.impl.thing", "symbol": None})
 
     def test_literal_and_aliased_dynamic_internal_edges_obey_direction(self):
         self.consumer("from importlib import import_module as load\nload('mobe.shell')\n", "kernel")
@@ -335,13 +353,14 @@ class ModuleBoundaryTests(unittest.TestCase):
         self.consumer("import importlib\nimportlib.import_module('json')\nclass Tool:\n    def import_module(self, x): pass\nTool().import_module(unknown)\n")
         self.assertEqual(self.report()["status"], "PASS")
 
-    def test_native_engine_import_is_pinned_to_the_kernel_adapter(self):
+    def test_native_engine_import_is_pinned_to_the_engine_backend(self):
         self.write(
             "src/mobe/core/engine/backends/native.py",
             "import importlib\nnative = importlib.import_module('mobe._core.actors')\n",
         )
         self.assertEqual(self.report()["status"], "PASS", self.report())
-        self.consumer("import importlib\nimportlib.import_module('mobe._core.actors')\n")
+        self.write("src/mobe/kernel/impl/actor_runtime/backends/native.py",
+                   "import importlib\nimportlib.import_module('mobe._core.actors')\n")
         self.assert_kind("native-module-import")
 
     def test_native_engine_allowance_is_exact(self):
@@ -425,7 +444,7 @@ class DataAreaTests(ModuleBoundaryTests):
 
         self.write(
             "src/mobe/skills/stc/tools/cli.py",
-            "from mobe.core.app.thing import Thing\n",
+            "from mobe.daemon.impl.thing import Thing\n",
         )
         self.assert_kind("data-area-imports-product-code")
 
@@ -460,7 +479,7 @@ class DataAreaTests(ModuleBoundaryTests):
         self.write(
             "src/mobe/skills/stc/tools/cli.py",
             "import importlib\n"
-            "MODULE = importlib.import_module(\"mobe.core.app.thing\")\n",
+            "MODULE = importlib.import_module(\"mobe.daemon.impl.thing\")\n",
         )
         self.assert_kind("data-area-imports-product-code")
 
@@ -557,7 +576,8 @@ class LazyFacadeBudgetTests(unittest.TestCase):
                     f"budget is {self.BUDGET} (keep the export tables, move data out)",
                 )
 
-                types_path = self.REPO / "src" / "mobe" / domain / "impl" / "facade" / "types.py"
+                types_module = {"daemon": "edge/api/facade", "identity": "app/identity_facade"}[domain]
+                types_path = self.REPO / "src/mobe/core" / types_module / "types.py"
                 self.assertTrue(types_path.is_file(), types_path)
                 types_tree = ast.parse(types_path.read_text(encoding="utf-8"))
                 types_all = [
@@ -579,8 +599,7 @@ class LazyFacadeBudgetTests(unittest.TestCase):
                     f"{types_path} must not duplicate a facade-kept name",
                 )
                 self.assertLessEqual(
-                    len((self.REPO / "src" / "mobe" / domain / "impl" / "facade" / "types.py")
-                        .read_text(encoding="utf-8").splitlines()),
+                    len(types_path.read_text(encoding="utf-8").splitlines()),
                     1000,
                     f"{types_path} must stay inside the 1000-line structural limit",
                 )

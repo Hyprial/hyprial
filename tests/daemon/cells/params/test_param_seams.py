@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-PARAMS = ROOT / "src" / "mobe" / "daemon" / "impl" / "cells" / "params"
+PARAMS = ROOT / "src/mobe/core/domain/cells/params"
 FORBIDDEN = (
     "mobe.core.edge.adapters.storage.replicated_spaces",
     "mobe.core.domain.cells.runtime",

@@ -14,6 +14,7 @@ from .guard_support import (
     copy_package,
     mutate_function,
     mutate_function_statement,
+    module_path,
     run_profile,
     run_static_scan,
     surface_data,
@@ -319,6 +320,26 @@ def test_profile_rejects_a_new_called_helper_until_data_is_updated(
     assert helper in set(payload["trace"]) - set(functions)
 
 
+def test_primer_loads_whole_module_scan_targets_before_the_package_swap(
+    tmp_path: Path,
+) -> None:
+    old_root = copy_package(tmp_path / "old")
+    new_root = copy_package(tmp_path / "new")
+
+    completed = run_profile(
+        old_root,
+        "reconciled",
+        mode="stale",
+        new_package_root=new_root,
+    )
+    payload = _payload(completed)
+
+    assert {
+        "mobe.core.domain.cells.kinds.agent.registry._core",
+        "mobe.core.runtime.harness.capabilities",
+    } <= set(payload["primed"])
+
+
 def test_stale_old_package_runs_restart_marker_and_real_renderer(
     tmp_path: Path,
 ) -> None:
@@ -333,7 +354,7 @@ def test_stale_old_package_runs_restart_marker_and_real_renderer(
         + f"\n{future_name} = 'new-files-only'\n",
         encoding="utf-8",
     )
-    new_alert = new_root / "mobe" / "daemon" / "impl" / "autoupdate" / "alert.py"
+    new_alert = module_path(new_root, "mobe.core.app.autoupdate.alert")
     new_alert.write_text(
         new_alert.read_text(encoding="utf-8")
         + f"\nfrom mobe.kernel import {future_name}\n",

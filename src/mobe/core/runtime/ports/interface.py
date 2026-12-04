@@ -1,0 +1,28 @@
+"""Model availability and launch inputs consumed by the Agent Runtime."""
+
+from dataclasses import dataclass
+from typing import Protocol
+
+
+class ModelProviderError(RuntimeError):
+    """A provider failure identified by a neutral reason without upstream payloads."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+@dataclass(frozen=True, slots=True)
+class ModelExecution:
+    model_id: str
+    gateway_url: str
+
+
+class ModelProviderPort(Protocol):
+    def list_models(self) -> tuple[str, ...]:
+        """Read the exact logical IDs at the local gateway without starting it."""
+        ...
+
+    def prepare_model(self, model_id: str) -> ModelExecution:
+        """Ensure the gateway is serving this logical ID and return launch inputs."""
+        ...
