@@ -1,0 +1,121 @@
+name: native-timer-conformance-probe
+
+on:
+  push:
+    branches: [probe/core-native-timer-conformance]
+
+permissions:
+  contents: read
+
+env:
+  UV_VERSION: "0.11.7"
+  PYTHON_VERSION: "3.12"
+  RUST_VERSION: "1.93.1"
+  NO_COLOR: "1"
+
+jobs:
+  conformance:
+    name: ${{ matrix.backend }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [reference-abi, native]
+    env:
+      MOBE_CI_PROFILE: "1"
+      MOBE_DAEMON_AUTOSTART: "0"
+      MOBE_SERVICE_AUTOINSTALL: "0"
+      PYTHONDONTWRITEBYTECODE: "1"
+      UV_NO_CONFIG: "1"
+      GIT_CONFIG_NOSYSTEM: "1"
+    steps:
+      - name: Prepare private runner directories
+        run: |
+          set -euo pipefail
+          umask 077
+          home="${RUNNER_TEMP}/conformance-home"
+          tmp_dir="${RUNNER_TEMP}/conformance-tmp"
+          config="${RUNNER_TEMP}/conformance-config"
+          cache="${RUNNER_TEMP}/conformance-cache"
+          data="${RUNNER_TEMP}/conformance-data"
+          state="${RUNNER_TEMP}/conformance-state"
+          output="${RUNNER_TEMP}/conformance-results"
+          install -d -m 700 "$home" "$tmp_dir" "$config" "$cache" "$data" "$state" "$output"
+          {
+            echo "HOME=$home"
+            echo "TMPDIR=$tmp_dir"
+            echo "XDG_CONFIG_HOME=$config"
+            echo "XDG_CACHE_HOME=$cache"
+            echo "XDG_DATA_HOME=$data"
+            echo "XDG_STATE_HOME=$state"
+            echo "UV_CACHE_DIR=$cache/uv"
+            echo "CONFORMANCE_OUTPUT=$output"
+          } >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: false
+      - name: Install the locked test environment and free-threaded interpreter
+        run: |
+          set -euo pipefail
+          uv sync --locked --python "$PYTHON_VERSION" --extra test
+          uv python install 3.14t
+          ft="$(uv python find 3.14t)"
+          "$ft" -I -c 'import sys, sysconfig; assert sys.version_info[:2] == (3, 14); assert sysconfig.get_config_var("Py_GIL_DISABLED") == 1'
+          echo "MOBE_CONFORMANCE_FT_PYTHON=$ft" >> "$GITHUB_ENV"
+      - name: Build both native conformance extensions
+        if: matrix.backend == 'native'
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          bash scripts/build/build_native_engine.sh --conformance
+          bash scripts/build/build_native_engine.sh --free-threaded --conformance
+          echo "MOBE_CONFORMANCE_FT_PATH=$GITHUB_WORKSPACE/crates/target-ft/stage" >> "$GITHUB_ENV"
+          uv run --locked --no-sync python -c 'import mobe._core.actors as actors; assert actors.ENGINE_ABI_VERSION == 1; assert callable(actors._test_panic_sink)'
+      - name: Run and verify the conformance verdict
+        env:
+          CONFORMANCE_BACKEND: ${{ matrix.backend }}
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD HEAD^ > "$CONFORMANCE_OUTPUT/commits.txt"
+          git diff --name-only HEAD^ HEAD > "$CONFORMANCE_OUTPUT/workflow-only.txt"
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/native-timer-conformance-probe.yml
+          set +e
+          uv run --locked --no-sync pytest conformance/actor_engine --actor-backend="$CONFORMANCE_BACKEND" -q \
+            --verdict-json="$CONFORMANCE_OUTPUT/verdict.json" --junitxml="$CONFORMANCE_OUTPUT/junit.xml" \
+            --basetemp="$TMPDIR/pytest-conformance" 2>&1 | tee "$CONFORMANCE_OUTPUT/pytest.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${statuses[0]}" > "$CONFORMANCE_OUTPUT/pytest-exit.txt"
+          test "${statuses[0]}" -eq 0
+          test "${statuses[1]}" -eq 0
+          grep -F 'CONFORMANCE VERDICT: PASS' "$CONFORMANCE_OUTPUT/pytest.log"
+          jq -e --arg backend "$CONFORMANCE_BACKEND" '
+            .verdict == "PASS" and .backend == $backend and .exit_status == 0 and
+            .pytest_exit_status == 0 and .passed > 0 and .failed == 0 and .errors == 0 and
+            .collection_errors == 0 and .xpassed == 0 and .blocked == [] and .unprefixed_skips == []
+          ' "$CONFORMANCE_OUTPUT/verdict.json"
+          uv run --locked --no-sync python -I - "$CONFORMANCE_OUTPUT/junit.xml" <<'PY'
+          import sys
+          from xml.etree import ElementTree
+
+          free03 = [
+              case for case in ElementTree.parse(sys.argv[1]).iter("testcase")
+              if case.get("name") == "test_free_03_module_import_keeps_gil_disabled"
+          ]
+          assert len(free03) == 1, "FREE-03 must run exactly once"
+          assert not any(node.tag in {"skipped", "failure", "error"} for node in free03[0]), "FREE-03 did not pass"
+          PY
+      - name: Upload conformance evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: native-timer-conformance-${{ matrix.backend }}
+          path: ${{ runner.temp }}/conformance-results/
+          if-no-files-found: error
+          retention-days: 14
