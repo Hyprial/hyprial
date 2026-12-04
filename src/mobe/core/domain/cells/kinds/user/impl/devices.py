@@ -15,8 +15,12 @@ from mobe.core.domain.cells.kinds.user.user_key.crypto import canonical_bytes, d
 from mobe.core.domain.cells.kinds.user.user_key.models import Error as UserKeyError
 from mobe.kernel import is_device_id_segment
 
-_FIELDS = frozenset({"authority", "issuer", "device", "generation", "state", "keyId", "publicKey", "signature"})
+_FIELDS = frozenset({
+    "authority", "issuer", "device", "generation", "state", "keyId", "publicKey",
+    "purpose", "signature",
+})
 _STATES = frozenset({"active", "revoked"})
+DEVICE_MEMBERSHIP_PURPOSE = "mobe-user-device-membership-v1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +32,7 @@ class DeviceEvent:
     state: str
     key_id: str
     public_key: str
+    purpose: str
     signature: str
 
     @property
@@ -53,6 +58,7 @@ class DeviceEvent:
             "state": state,
             "keyId": key_id_value,
             "publicKey": public_key,
+            "purpose": DEVICE_MEMBERSHIP_PURPOSE,
         }
         _validate_values(values, identity)
         try:
@@ -60,7 +66,7 @@ class DeviceEvent:
             public = decode(public_key, 32)
             if private.public_key().public_bytes_raw() != public or key_id(public) != key_id_value:
                 raise ValueError
-            signature = base64.b64encode(private.sign(canonical_bytes(values))).decode("ascii")
+            signature = base64.b64encode(private.sign(_signing_input(values))).decode("ascii")
         except (ValueError, TypeError, CellError, UserKeyError):
             raise CellError("device-proof-invalid", "device possession proof is invalid") from None
         return cls.from_values(values, signature)
@@ -76,7 +82,7 @@ class DeviceEvent:
             public = Ed25519PublicKey.from_public_bytes(decode(values["publicKey"], 32))
             if key_id(decode(values["publicKey"], 32)) != values["keyId"]:
                 raise ValueError
-            public.verify(decode(signature, 64), canonical_bytes(values))
+            public.verify(decode(signature, 64), _signing_input(values))
         except (InvalidSignature, ValueError, TypeError, CellError, UserKeyError):
             raise CellError("device-proof-invalid", "device possession proof is invalid") from None
         return cls.from_values(values, signature)
@@ -85,7 +91,7 @@ class DeviceEvent:
     def from_values(cls, values: dict[str, object], signature: str) -> "DeviceEvent":
         return cls(
             values["authority"], values["issuer"], values["device"], values["generation"],
-            values["state"], values["keyId"], values["publicKey"], signature,
+            values["state"], values["keyId"], values["publicKey"], values["purpose"], signature,
         )
 
     def wire(self) -> dict[str, object]:
@@ -97,6 +103,7 @@ class DeviceEvent:
             "state": self.state,
             "keyId": self.key_id,
             "publicKey": self.public_key,
+            "purpose": self.purpose,
             "signature": self.signature,
         }
 
@@ -112,9 +119,15 @@ def _validate_values(values: dict[str, object], identity: CellIdentity) -> None:
         raise CellError("device-record-invalid", "device generation is invalid")
     if values.get("state") not in _STATES:
         raise CellError("device-record-invalid", "device state is invalid")
+    if values.get("purpose") != DEVICE_MEMBERSHIP_PURPOSE:
+        raise CellError("device-record-invalid", "device signature purpose is invalid")
     for key in ("authority", "issuer", "keyId", "publicKey"):
         if not isinstance(values.get(key), str) or not values[key]:
             raise CellError("device-record-invalid", "device record text is invalid")
+
+
+def _signing_input(values: dict[str, object]) -> bytes:
+    return DEVICE_MEMBERSHIP_PURPOSE.encode("ascii") + b"\0" + canonical_bytes(values)
 
 
 class DeviceRegistry:

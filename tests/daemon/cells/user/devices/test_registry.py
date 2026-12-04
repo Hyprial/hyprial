@@ -3,7 +3,11 @@ from itertools import permutations
 
 import pytest
 
-from mobe.core.domain.cells.kinds.user.impl.devices import DeviceEvent, DeviceRegistry
+from mobe.core.domain.cells.kinds.user.impl.devices import (
+    DEVICE_MEMBERSHIP_PURPOSE,
+    DeviceEvent,
+    DeviceRegistry,
+)
 from mobe.core.domain.cells.kinds.user.user_key import crypto
 from mobe.core.domain.cells.model import CellError
 from mobe.core.domain.cells.ports import CellIdentity
@@ -41,6 +45,10 @@ def test_conflicting_keys_are_unusable_until_verified_higher_generation():
         assert registry.state(PHONE) == "conflict"
         assert registry.members() == ()
         assert registry.signing_key(PHONE, first.key_id) is None
+        repair = event(generation=2)
+        repaired = DeviceRegistry(ALICE, seq + (repair,))
+        assert repaired.state(PHONE) == "active"
+        assert repaired.members() == (repair.member,)
 
 
 @pytest.mark.parametrize("field,value", [
@@ -62,3 +70,4 @@ def test_current_registry_checks_purpose_for_every_signature():
     assert registry.signing_key(PHONE, trusted.key_id) == trusted.public_key
     assert registry.signing_key(LAPTOP, trusted.key_id) is None
     assert DeviceEvent.read(ALICE, trusted.wire()) == trusted
+    assert trusted.purpose == DEVICE_MEMBERSHIP_PURPOSE
