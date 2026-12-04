@@ -1,6 +1,6 @@
 """Superseded / orphaned Claude Code Channel stdio children are reaped.
 
-Two failure modes let stale ``python -m hyprial.daemon.impl.mcp.entry
+Two failure modes let stale ``python -m mobe.daemon.impl.mcp.entry
 claude-channel`` children accumulate and
 compete for one actor's inbound delivery ("flap"):
 
@@ -29,7 +29,7 @@ minimal container's pid 1 has not reaped yet) as gone, on POSIX and Windows.
 from __future__ import annotations
 
 from tests.support.process_table import alive
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import shutil
@@ -44,10 +44,10 @@ from typing import Any
 import anyio
 import pytest
 
-from hyprial.daemon.impl import DesiredState, InteractiveSession
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox_watch import InboxWatch, Ok
-from hyprial.daemon.impl.mcp import (
+from mobe.daemon.impl import DesiredState, InteractiveSession
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox_watch import InboxWatch, Ok
+from mobe.daemon.impl.mcp import (
     SESSION_SUPERSEDED_CODE,
     ClaudeChannelAdapter,
     ClaudeChannelDriver,
@@ -56,7 +56,7 @@ from hyprial.daemon.impl.mcp import (
     UnixDaemonConnectionFactory,
     WakeCoordinator,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 pytestmark = pytest.mark.anyio
@@ -247,7 +247,7 @@ class _Reject(Exception):
 class FakeSupersedeDaemon:
     """A real-socket daemon with last-writer-wins register and a supersede fence.
 
-    Mirrors the real ``hyprial`` daemon closely enough to drive the production
+    Mirrors the real ``mobe`` daemon closely enough to drive the production
     ``unix.py`` error-envelope path: ``message.pending.list`` from a session that
     no longer owns the actor comes back as a ``SESSION_SUPERSEDED`` envelope,
     which ``unix.py`` raises as ``DaemonRequestRejected``.
@@ -369,7 +369,7 @@ class FakeSupersedeDaemon:
 @pytest.fixture
 def sock_path() -> Iterator[Path]:
     # AF_UNIX paths are length-capped; pytest tmp_path is too long on macOS.
-    directory = Path(tempfile.mkdtemp(dir=hyprial_test_tmp_root(), prefix="hyprialsup"))
+    directory = Path(tempfile.mkdtemp(dir=mobe_test_tmp_root(), prefix="mobesup"))
     try:
         yield directory / "d.sock"
     finally:

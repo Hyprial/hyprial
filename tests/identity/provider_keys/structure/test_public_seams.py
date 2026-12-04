@@ -67,6 +67,13 @@ OwnerMigrationAborted, OwnerMigrationHostedConflict, build_plan,
 detect_previous_owner, migrate_owner, migrate_owner_if_needed,
 plan_owner_migration). The digest was re-pinned for exactly that removal; every
 other binding and the order are unchanged.
+
+Decision (2026-12-03, product rename): the digest was re-pinned because the
+package was renamed and every target module path in the projection begins with
+it. No binding was added, removed or moved: the projection of the source before
+the rename (merge parent ``0ca475467e``), taken with this test's code, gave the
+previous digest, the same 268 names in the same order, and targets that differ
+only in the package prefix.
 """
 
 import ast
@@ -78,7 +85,7 @@ import sys
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     AgentRuntimeError,
     SharedCredentialBinding,
     preflight_codex_credential,
@@ -89,7 +96,7 @@ from hyprial.identity import (
 
 
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "src" / "hyprial"
+SRC = ROOT / "src" / "mobe"
 
 
 def test_daemon_exports_keep_names_order_targets_and_lazy_loading():
@@ -100,26 +107,26 @@ def test_daemon_exports_keep_names_order_targets_and_lazy_loading():
         if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
     }
     assert values["_FACADE_EXPORTS"].pop("UserKey") == (
-        "hyprial.daemon.impl.user_key", "UserKey"
+        "mobe.daemon.impl.user_key", "UserKey"
     )
     values["__all__"].remove("UserKey")
     assert values["_FACADE_EXPORTS"].pop("BootstrapWireHost") == (
-        "hyprial.daemon.impl.application.onboarding.bootstrap.wire",
+        "mobe.daemon.impl.application.onboarding.bootstrap.wire",
         "BootstrapWireHost",
     )
     values["__all__"].remove("BootstrapWireHost")
     assert values["_FACADE_EXPORTS"].pop("write_model_binding_operation_limit") == (
-        "hyprial.daemon.impl.application.model_binding.configure.settings",
+        "mobe.daemon.impl.application.model_binding.configure.settings",
         "write_model_binding_operation_limit",
     )
     values["__all__"].remove("write_model_binding_operation_limit")
-    ownerless = "hyprial.daemon.impl.application.onboarding.lifecycle.ownerless"
+    ownerless = "mobe.daemon.impl.application.onboarding.lifecycle.ownerless"
     for name, module in (
         ("BootstrapLaunchError", ownerless),
-        ("STOP_LOGOUT", "hyprial.daemon.impl.application.onboarding.lifecycle.stop_reason"),
+        ("STOP_LOGOUT", "mobe.daemon.impl.application.onboarding.lifecycle.stop_reason"),
         ("check_native_engine", ownerless),
         ("launch_daemon_lifecycle", ownerless),
-        ("leave_interpreter_after_loop", "hyprial.daemon.impl.bootstrap.exit_independence"),
+        ("leave_interpreter_after_loop", "mobe.daemon.impl.bootstrap.exit_independence"),
     ):
         assert values["_FACADE_EXPORTS"].pop(name) == (module, name)
         values["__all__"].remove(name)
@@ -127,18 +134,18 @@ def test_daemon_exports_keep_names_order_targets_and_lazy_loading():
         [values["__all__"], values["_FACADE_EXPORTS"]], sort_keys=True
     ).encode()
     assert hashlib.sha256(encoded).hexdigest() == (
-        "b262c657cd5d3e8f71c2a9d7d9f53b1de1db19952be82e2c26fadcc743765c0d"
+        "af014ae4d4adce9380e6e743550381f05178fff33bcff4347adfb5e56de746b8"
     )
     result = subprocess.run(
         [sys.executable, "-c", """
 import sys
-import hyprial.daemon as daemon
-from hyprial.daemon import interface
-assert 'hyprial.daemon.impl.application' not in sys.modules
+import mobe.daemon as daemon
+from mobe.daemon import interface
+assert 'mobe.daemon.impl.application' not in sys.modules
 assert set(dir(interface)) == set(interface.__all__)
 assert daemon.ServiceConnectError is interface.ServiceConnectError
 assert interface.ServiceConnectError is interface.ServiceConnectError
-assert 'hyprial.daemon.impl.application' not in sys.modules
+assert 'mobe.daemon.impl.application' not in sys.modules
 try:
     interface.not_a_public_name
 except AttributeError:

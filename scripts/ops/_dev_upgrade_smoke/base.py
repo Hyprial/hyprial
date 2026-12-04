@@ -2,27 +2,27 @@
 
 Decisions (plan section 4.1, owner answers Q3 and Q6, 2026-11-20):
 - Every live CLI command gets one hardened environment
-  (``live_environment``): the target ``HYPRIAL_HOME`` / ``HARNESS_STATE_DIR``,
+  (``live_environment``): the target ``MOBE_HOME`` / ``HARNESS_STATE_DIR``,
   ``PATH`` with the resolved live CLI's directory first (``--bin-dir`` or the
   fallback ``<tool-dir>/bin`` when the shim is absent, so the CLI's own
-  ``shutil.which("hyprial")`` names this installation and attribution matches
+  ``shutil.which("mobe")`` names this installation and attribution matches
   the unit while ``UV_TOOL_BIN_DIR`` keeps ``--bin-dir``), and without
-  ``HYPRIAL_DAEMON_AUTOSTART``, ``HYPRIAL_SERVICE_AUTOINSTALL``,
-  ``HARNESS_SOCKET_PATH``, ``HYPRIAL_OWNER`` and ``HYPRIAL_NODE_ID``, so a start
+  ``MOBE_DAEMON_AUTOSTART``, ``MOBE_SERVICE_AUTOINSTALL``,
+  ``HARNESS_SOCKET_PATH``, ``MOBE_OWNER`` and ``MOBE_NODE_ID``, so a start
   can neither install a unit nor bypass it, and no other socket, owner or node
   is addressed.  The product's units set none of these, so the supervised
   daemon resolves socket, owner and node from the home (``<home>/node-id``);
-  an ambient ``HYPRIAL_NODE_ID`` made the CLI disagree with it
+  an ambient ``MOBE_NODE_ID`` made the CLI disagree with it
   (``GUI_DAEMON_IDENTITY``, mismatch ``node``, real macOS drill 2026-11-21).
   ``droppedEnvironment`` in the summary names each dropped variable that was
   set in the caller's environment, never its value.
 - A ``uv-receipt.toml`` ``python`` that is not an existing absolute path is the
   request string given to ``uv`` (``"3.12"``), not an interpreter; the tool
   environment's own ``bin/python`` is used instead.
-- The summary schema is ``hyprial-dev-upgrade-smoke/v2``: ``service`` is the unit
-  hyprial derives for the home, ``serviceControl`` names the control
-  (``hyprial`` or ``legacy-systemd``), ``baseline.service`` is the
-  ``hyprial daemon service status --json`` object (the systemctl properties on
+- The summary schema is ``mobe-dev-upgrade-smoke/v2``: ``service`` is the unit
+  mobe derives for the home, ``serviceControl`` names the control
+  (``mobe`` or ``legacy-systemd``), ``baseline.service`` is the
+  ``mobe daemon service status --json`` object (the systemctl properties on
   the legacy control), and ``serviceLogs`` lists the copied service log windows.
 - A refusal found while preparing sets ``refusal_code`` (exit 2 usage/safety,
   exit 4 blocked); the dispatcher ends the run with it.
@@ -65,11 +65,11 @@ from .logs import ServiceLogs
 from .process import ProcessProbe
 
 LIVE_ENV_DROPPED = (
-    "HYPRIAL_DAEMON_AUTOSTART",
-    "HYPRIAL_SERVICE_AUTOINSTALL",
+    "MOBE_DAEMON_AUTOSTART",
+    "MOBE_SERVICE_AUTOINSTALL",
     "HARNESS_SOCKET_PATH",
-    "HYPRIAL_OWNER",
-    "HYPRIAL_NODE_ID",
+    "MOBE_OWNER",
+    "MOBE_NODE_ID",
 )
 
 
@@ -84,7 +84,7 @@ class SmokeBase:
         self.hostname = socket.gethostname()
         if options.artifacts_dir is None:
             stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-            options.artifacts_dir = Path.home() / "hyprial-dev-upgrade-smoke" / stamp
+            options.artifacts_dir = Path.home() / "mobe-dev-upgrade-smoke" / stamp
         self.artifacts_dir = Path(options.artifacts_dir).expanduser().resolve()
         self.artifacts_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.recorder = Recorder(self.artifacts_dir)
@@ -198,7 +198,7 @@ class SmokeBase:
     def live_home_variables(self) -> dict[str, str]:
         variables: dict[str, str] = {}
         if self.home is not None:
-            variables["HYPRIAL_HOME"] = str(self.home)
+            variables["MOBE_HOME"] = str(self.home)
         if self.state_dir is not None:
             variables["HARNESS_STATE_DIR"] = str(self.state_dir)
         return variables
@@ -238,7 +238,7 @@ class SmokeBase:
                     NOT_RUN,
                     f"uv tool dir failed; using fallback {tool_root}",
                 )
-            self.tool_dir = tool_root / "hyprial"
+            self.tool_dir = tool_root / "mobe"
 
         if self.options.bin_dir:
             self.bin_dir = Path(self.options.bin_dir).expanduser()
@@ -257,9 +257,9 @@ class SmokeBase:
                     NOT_RUN,
                     f"uv tool dir --bin failed; using fallback {self.bin_dir}",
                 )
-        self.live_cli = self.bin_dir / "hyprial"
+        self.live_cli = self.bin_dir / "mobe"
         if not self.live_cli.exists():
-            alternate = self.tool_dir / "bin" / "hyprial"
+            alternate = self.tool_dir / "bin" / "mobe"
             if alternate.exists():
                 self.live_cli = alternate
         self.python_tried = []
@@ -290,10 +290,10 @@ class SmokeBase:
     def _resolve_home(self, unit_env: dict[str, str]) -> Path | None:
         if self.options.home:
             return Path(self.options.home)
-        value = unit_env.get("HYPRIAL_HOME") or os.environ.get("HYPRIAL_HOME")
+        value = unit_env.get("MOBE_HOME") or os.environ.get("MOBE_HOME")
         if value:
             return Path(value).expanduser()
-        return Path.home() / ".hyprial"
+        return Path.home() / ".mobe"
 
     def _resolve_state_dir(self, unit_env: dict[str, str]) -> Path | None:
         if self.options.state_dir:
@@ -309,7 +309,7 @@ class SmokeBase:
         env = {
             key: value
             for key, value in os.environ.items()
-            if not key.startswith(("HYPRIAL_", "HARNESS_", "GIT_"))
+            if not key.startswith(("MOBE_", "HARNESS_", "GIT_"))
         }
         for key in ("PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP", "VIRTUAL_ENV"):
             env.pop(key, None)

@@ -24,8 +24,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.acceptance.acceptance_support import session
 from tests.support.golden.app import (
     ALPHA,

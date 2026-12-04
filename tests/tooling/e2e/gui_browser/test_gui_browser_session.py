@@ -68,7 +68,7 @@ class _FakeProcess:
 def _make_session(tmp_path: Path) -> browser_session.GuiSession:
     root = tmp_path / "root"
     root.mkdir(parents=True)
-    return browser_session.GuiSession(tmp_path / "hyprial", root, "e2e-org-switch")
+    return browser_session.GuiSession(tmp_path / "mobe", root, "e2e-org-switch")
 
 
 def test_missing_prerequisites_handles_non_dict_json_probe_output(
@@ -601,7 +601,7 @@ def test_start_gui_converts_oversized_json_integer_value_error_to_assertion_erro
     monkeypatch.setattr(browser_session.os, "kill", lambda pid, sig: os_kill_calls.append((pid, sig)))
     monkeypatch.setattr(browser_session.os, "killpg", lambda pgid, sig: os_killpg_calls.append((pgid, sig)))
 
-    with pytest.raises(AssertionError, match="hyprial gui startup record could not be parsed"):
+    with pytest.raises(AssertionError, match="mobe gui startup record could not be parsed"):
         gui_session.start_gui()
 
     assert gui_session.unverified_identities == [

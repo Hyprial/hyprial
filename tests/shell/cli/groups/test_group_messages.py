@@ -7,6 +7,12 @@ history --conversation <g.>`` reads the group document and renders authors,
 mentions, replies and membership changes by name.  ``--json`` stays the
 daemon answer.  The direct path is pinned in
 ``tests/shell/cli/threads/test_cli_direct_unchanged.py``.
+
+Decision (2026-12-04, product rename): ``ASKED``, ``POSTED`` and the id on
+the worker's line are the three message ids of the catalog's ``group-page``
+history case, which ``_page`` renders.  They are derived from the product
+name, so the rename moved them; they are pinned as literals on purpose so
+that the rendered text is compared with an exact expected string.
 """
 
 from __future__ import annotations
@@ -16,11 +22,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.conversations.group_examples import (
+from mobe.daemon.impl.request_catalog.conversations.group_examples import (
     GROUP_HISTORY_CASES,
 )
-from hyprial.daemon.impl.request_catalog.message.send.specs import MESSAGE_SEND_SPEC
-from hyprial.shell.impl.cli.commands.common.support import CliError
+from mobe.daemon.impl.request_catalog.message.send.specs import MESSAGE_SEND_SPEC
+from mobe.shell.impl.cli.commands.common.support import CliError
 from tests.shell.cli.groups.support import (
     GROUP_ID,
     OPERATOR,
@@ -33,8 +39,9 @@ from tests.shell.cli.groups.support import (
 from tests.shell.cli.threads.support import invoke as invoke_message
 
 GROUP = example("conversations.get", "release-group")
-ASKED = "8a6a4329-6c56-52bd-bf24-4f2dfe08022a"
-POSTED = "4adbe4a7-0c35-5e04-95ea-f5b7ffca27b4"
+ANSWERED = "e92ae14b-dccb-57c9-ae32-6ec373320caa"
+ASKED = "9d8a1d0a-a425-54aa-aa4e-cf4181c07c44"
+POSTED = "177b169b-10bc-5b64-b466-385489614053"
 SENT = {
     "ok": True,
     "conversationId": GROUP_ID,
@@ -72,7 +79,7 @@ def test_a_group_send_has_no_recipient(monkeypatch: pytest.MonkeyPatch) -> None:
             },
         )
     ]
-    assert result.stdout == f"sent    {GROUP_ID}  8a6a…\n"
+    assert result.stdout == f"sent    {GROUP_ID}  {ASKED[:4]}…\n"
 
 
 def test_mentions_are_named_and_sent_as_member_ids(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -158,7 +165,7 @@ def test_group_history_renders_names_mentions_and_replies(
         f'  in reply to alice {ASKED}: "please cut the release"\n'
         "  mentions: worker\n"
         "  please tag the release\n"
-        "2026-09-21T14:18:20Z  worker  b602ca69-3f2b-51ff-ac6b-4aa7a54cde63\n"
+        f"2026-09-21T14:18:20Z  worker  {ANSWERED}\n"
         f'  in reply to alice {POSTED}: "please tag the release"\n'
         "  tag is pushed\n"
     )

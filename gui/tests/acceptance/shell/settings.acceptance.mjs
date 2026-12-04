@@ -90,7 +90,7 @@ async function runSettingsBrowser(handoffPath, launchUrl, origin, secrets = []) 
 
 test('actual CLI Settings reads are wired and read-only for both drivers', { timeout: 420_000 }, async () => {
   const evidence = [];
-  const requested = process.env.HYPRIAL_SETTINGS_DRIVERS?.split(',').filter(Boolean);
+  const requested = process.env.MOBE_SETTINGS_DRIVERS?.split(',').filter(Boolean);
   const allCases = [
     { driver: 'contract-mock', scenario: 'success' },
     { driver: 'daemon', scenario: 'empty' },
@@ -98,18 +98,18 @@ test('actual CLI Settings reads are wired and read-only for both drivers', { tim
   const cases = [];
   for (const entry of allCases) {
     if (!driverEnabled(entry.driver)) {
-      recordNotRun(`settings-reads ${entry.driver}/${entry.scenario}`, 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+      recordNotRun(`settings-reads ${entry.driver}/${entry.scenario}`, 'filtered by MOBE_ACCEPTANCE_DRIVERS');
       continue;
     }
     if (requested !== undefined && !requested.includes(entry.driver)) {
-      recordNotRun(`settings-reads ${entry.driver}/${entry.scenario}`, 'filtered by HYPRIAL_SETTINGS_DRIVERS');
+      recordNotRun(`settings-reads ${entry.driver}/${entry.scenario}`, 'filtered by MOBE_SETTINGS_DRIVERS');
       continue;
     }
     cases.push(entry);
   }
   if (cases.length === 0) return;
   for (const { driver, scenario } of cases) {
-    await withRoot(`hyprial-gui-settings-${driver}-`, async (root) => {
+    await withRoot(`mobe-gui-settings-${driver}-`, async (root) => {
       let daemon = null;
       let gui = null;
       try {

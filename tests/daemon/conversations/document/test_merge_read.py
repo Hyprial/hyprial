@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from hyprial.daemon.impl.conversations import (
+from mobe.daemon.impl.conversations import (
     RecordEntry,
     merged_read,
     visible_messages,

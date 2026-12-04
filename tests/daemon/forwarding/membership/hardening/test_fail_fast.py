@@ -3,10 +3,10 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.membership.migration import (
+from mobe.daemon.impl.forwarding.membership.migration import (
     migrate_for_app, plan_migrations, receipt_path, start_before_transport,
 )
-from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
+from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
 from tests.daemon.forwarding.membership.hardening.support import LOCAL_DEVICE, OWNER, LegacyHome, legacy_row
 
 LISTEN = ('unixsock-stream//tmp/hr-migfix-zenoh.sock',)
@@ -59,14 +59,14 @@ def test_plan_is_executed_once_even_when_passed_explicitly(node):
 # --- Round 2: a 0.5.5.1 `pending` receipt is advisory, never replayed verbatim ---
 
 def sidecar_row(row: dict) -> dict:
-    from hyprial.daemon.impl.forwarding.membership.migration import parse_legacy_member
+    from mobe.daemon.impl.forwarding.membership.migration import parse_legacy_member
     return {key: value for key, value in parse_legacy_member(row).items() if key != 'updatedAt'}
 
 
 def legacy_pending_receipt(node, space, rows, *, authority_device, last_error=None):
     """Write a receipt exactly as 0.5.5.1 left it: params replayed verbatim on every start."""
     import hashlib
-    from hyprial.daemon.impl.forwarding.membership.settings import durable_json_write
+    from mobe.daemon.impl.forwarding.membership.settings import durable_json_write
     members = [sidecar_row(row) for row in rows]
     authority = next(row for row in members if row['deviceId'] == authority_device)
     params = {'operationId': 'migration-' + hashlib.sha256(space.encode()).hexdigest(),

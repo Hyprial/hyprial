@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.actor import HarnessRuntimeActor, HarnessRuntimeFacade
-from hyprial.daemon.impl.harnesses.runtime.ports import HarnessDesiredStateManaged
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor, HarnessRuntimeFacade
+from mobe.daemon.impl.harnesses.runtime.ports import HarnessDesiredStateManaged
 
 from tests.daemon.lifecycle.lifecycle.ports.support import _Launcher
 

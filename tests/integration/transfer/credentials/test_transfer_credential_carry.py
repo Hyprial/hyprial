@@ -16,12 +16,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.transfer.archive.bundle import (
+from mobe.daemon.impl.transfer.archive.bundle import (
     BundlePathError,
     export_bundle,
     validate_bundle,
 )
-from hyprial.daemon.impl.transfer.archive.envelope import (
+from mobe.daemon.impl.transfer.archive.envelope import (
     ENVELOPE_RELPATH,
     KNOWN_NATIVE_CREDENTIAL_PATHS,
     EnvCredential,
@@ -30,7 +30,7 @@ from hyprial.daemon.impl.transfer.archive.envelope import (
     plan_credential_seal,
     seal_credential_envelope,
 )
-from hyprial.daemon.impl.transfer.archive.envelope import generate_keypair
+from mobe.daemon.impl.transfer.archive.envelope import generate_keypair
 
 OWNER = "owner@example.com"
 ACTOR = "wk"
@@ -214,7 +214,7 @@ def test_the_env_credential_wire_form_round_trips_and_is_validated() -> None:
 
 
 def test_the_seal_table_matches_the_home_projection_table() -> None:
-    from hyprial.identity.impl.agents.home import config as home_config
+    from mobe.identity.impl.agents.home import config as home_config
 
     assert KNOWN_NATIVE_CREDENTIAL_PATHS == home_config._KNOWN_NATIVE_CREDENTIAL_PATHS
 

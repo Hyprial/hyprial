@@ -7,7 +7,7 @@
 - 前置稿：`docs/design/chat-space-and-group-chat-probe-2026-11-17.md`（P3）
 - 标注：【已测】= 本次新增的测试固定了这一行为；【已核】= 读了代码，带 `文件:行`；【推断】= 由前两者推出，没有运行
 - join 后首次读取的产品承诺见[加入空间后的会话历史首读](conversation-history-first-read-2026-12-01.md)。下文保留探针当时的观测。
-- 路径省略 `src/hyprial/daemon/impl/`
+- 路径省略 `src/mobe/daemon/impl/`
 - 本稿只写统计与分析逻辑，不写访问控制机制
 
 ## 0. 结论
@@ -63,10 +63,10 @@
 | 做法 | 内容 | 需要 OrgFS 层提供什么 | 代价与风险 |
 |---|---|---|---|
 | 0. 手动加入（今天就能用） | 在 A 上查到 home 的 space id，在 B 上手动按 id 加入 | 无 | 不需要写代码；要靠人操作，新设备每次都要做一遍。两台机器已经各建了 home 时，要互相加入 |
-| A. announce 时同 owner 自动加入 home | announce 里每个 space 增加可选字段（名字、owner，或 kind 标记）。接收方见到「owner 是本机 author、名字是 `hyprial-home`、本机没有持有」的 space，就排队一次 `join` | announce 增加可选字段。目录一侧只读 `spaceId`（`directory.py:982-989`），也没有找到其他读 announce 的地方，所以应当可以向后兼容【推断】。注意：announce 超过信封大小时会退化为只带 `spaceId`（`orgfs/network/ingress.py:255-266`），新字段在这种情况下会丢失，需要另行处理；目录 actor 里的一个「待加入」效果，交给生命周期 actor 执行，不在目录 actor 里阻塞 | 小：一处协议字段、一处效果。announce 变大（每项多两个短字段）。不加字段的话，接收方分不出哪个 space 是 home，只能逐个试着加入，成本高，也会在别人的 space 上反复失败 |
+| A. announce 时同 owner 自动加入 home | announce 里每个 space 增加可选字段（名字、owner，或 kind 标记）。接收方见到「owner 是本机 author、名字是 `mobe-home`、本机没有持有」的 space，就排队一次 `join` | announce 增加可选字段。目录一侧只读 `spaceId`（`directory.py:982-989`），也没有找到其他读 announce 的地方，所以应当可以向后兼容【推断】。注意：announce 超过信封大小时会退化为只带 `spaceId`（`orgfs/network/ingress.py:255-266`），新字段在这种情况下会丢失，需要另行处理；目录 actor 里的一个「待加入」效果，交给生命周期 actor 执行，不在目录 actor 里阻塞 | 小：一处协议字段、一处效果。announce 变大（每项多两个短字段）。不加字段的话，接收方分不出哪个 space 是 home，只能逐个试着加入，成本高，也会在别人的 space 上反复失败 |
 | B. 启动或登录时按已知 id 加入 | 把 home 的 space id 写进两台机器本来就同步的位置（例如个人 org space 里的一份文档）；daemon 启动时读出 id 并加入 | 不需要改 OrgFS；需要一个两台机器都已持有的 space | 依赖个人 org 已经建好（它的建立依赖外部组服务）。没有个人 org 的部署仍然看不到。启动时多一次 join |
 | C. 由 owner 身份派生唯一的 home id | 两台机器算出同一个 space id。谁先到谁建，另一台加入 | 让同一 space 的两份创世提交可以合并，或者能产生逐字节相同的创世。现在后到的创世在已有 meta 的副本上被拒收（见 P3 §2） | 最大：要改 OrgFS 准入。两台机器同时离线创建时仍要处理 |
-| D.（与 A–C 叠加）home 进入定时补拉 | `_anti_entropy_tick` 的筛选同时认 `hyprial-home`（以后加上 chat space） | 筛选条件本身约 5 行；但每轮补拉都要重发空间的全部内容，要让它便宜，还得改一次补拉交换什么内容（见 §3.1） | **更正（2026-11-18）：原稿写「很小」，实测不成立。** 筛选改动小，代价不小：每 60 秒一轮，每轮传输量随历史线性增长，home 有 300 个 conversation 时一轮在预算内做不完。它能修复 §0 第 4 条（在线期间丢失的更新），不解决发现 |
+| D.（与 A–C 叠加）home 进入定时补拉 | `_anti_entropy_tick` 的筛选同时认 `mobe-home`（以后加上 chat space） | 筛选条件本身约 5 行；但每轮补拉都要重发空间的全部内容，要让它便宜，还得改一次补拉交换什么内容（见 §3.1） | **更正（2026-11-18）：原稿写「很小」，实测不成立。** 筛选改动小，代价不小：每 60 秒一轮，每轮传输量随历史线性增长，home 有 300 个 conversation 时一轮在预算内做不完。它能修复 §0 第 4 条（在线期间丢失的更新），不解决发现 |
 
 建议（2026-11-18 更正）：原稿写「A 加 D 是最小组合」，D 的代价被低估，该推荐撤回，见 §3.1。A 仍可让 B 自动持有 A 的 home，但在补拉变便宜之前，在线期间丢失的更新没有便宜的补法。B 适合不想改 announce 时用。C 不建议在本轮做。
 

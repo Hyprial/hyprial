@@ -5,13 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 import time
 
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog as local_catalog
-from hyprial.kernel import DaemonRequestError, RequestPortError, ipc_errors
-from hyprial.shell.impl.request_http.catalog import build_view
-from hyprial.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from hyprial.shell.impl.request_http.errors import HttpFailure, retryable
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe import __version__
+from mobe.daemon import daemon_catalog as local_catalog
+from mobe.kernel import DaemonRequestError, RequestPortError, ipc_errors
+from mobe.shell.impl.request_http.catalog import build_view
+from mobe.shell.impl.request_http.config import Budgets, RequestHttpConfig
+from mobe.shell.impl.request_http.errors import HttpFailure, retryable
+from mobe.shell.impl.request_http.server import RequestHttpServer
 
 PING = {
     "version": __version__,

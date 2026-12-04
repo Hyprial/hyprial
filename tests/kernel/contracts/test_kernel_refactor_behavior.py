@@ -7,7 +7,7 @@ import threading
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     ActorEngineConfig,
     ActorSpec,
     AdmissionResult,

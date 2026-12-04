@@ -1,7 +1,7 @@
 """Session-file locators: the harness-private layouts, consumed exactly once.
 
 Each rule is pinned against a real observed layout (see the module docstring
-in ``hyprial.transfer.session_files``); a harness that changes its layout must
+in ``mobe.transfer.session_files``); a harness that changes its layout must
 fail these tests rather than silently cold-start a transferred worker.
 """
 
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.transfer.archive.session_files import (
+from mobe.daemon.impl.transfer.archive.session_files import (
     TRANSFERABLE_HARNESSES,
     SessionFileAmbiguous,
     SessionFileError,
@@ -35,16 +35,16 @@ from hyprial.daemon.impl.transfer.archive.session_files import (
 
 
 def test_claude_project_dir_encoding_matches_observed_layout() -> None:
-    # Observed live (claude 2.1.235): /private/tmp/hyprial-q1-a -> -private-tmp-hyprial-q1-a
-    assert claude_project_dir_name("/private/tmp/hyprial-q1-a") == "-private-tmp-hyprial-q1-a"
+    # Observed live (claude 2.1.235): /private/tmp/mobe-q1-a -> -private-tmp-mobe-q1-a
+    assert claude_project_dir_name("/private/tmp/mobe-q1-a") == "-private-tmp-mobe-q1-a"
     assert claude_project_dir_name("/Users/alice/work space/x.y") == (
         "-Users-alice-work-space-x-y"
     )
 
 
 def test_pi_session_dir_encoding_matches_observed_layout() -> None:
-    # Observed live (pi >=0.76): /private/tmp/hyprial-cmp-a -> --private-tmp-hyprial-cmp-a--
-    assert pi_session_dir_name("/private/tmp/hyprial-cmp-a") == "--private-tmp-hyprial-cmp-a--"
+    # Observed live (pi >=0.76): /private/tmp/mobe-cmp-a -> --private-tmp-mobe-cmp-a--
+    assert pi_session_dir_name("/private/tmp/mobe-cmp-a") == "--private-tmp-mobe-cmp-a--"
     assert pi_session_dir_name("/") == "----"
     assert pi_session_dir_name("/srv/work:alt") == "--srv-work-alt--"
 

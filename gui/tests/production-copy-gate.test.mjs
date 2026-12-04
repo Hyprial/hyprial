@@ -16,11 +16,11 @@ it.each(['/api/reference/mock-success', 'example-not-a-credential', 'ZXhhbXBsZS1
 
 describe('production copy gate', () => {
   it('accepts a bundle without development or placeholder copy', () => {
-    expect(findProductionCopyViolations('Hyprial GUI')).toEqual([]);
+    expect(findProductionCopyViolations('mobe GUI')).toEqual([]);
   });
 
   it('rejects the J6 synthetic system name in a full phrase', () => {
-    expect(findProductionCopyViolations('Hyprial macOS 合成系统')).toContain(
+    expect(findProductionCopyViolations('mobe macOS 合成系统')).toContain(
       '合成系统',
     );
   });
@@ -59,15 +59,15 @@ describe('production copy gate', () => {
     '不会更改连接状态',
     'add-failure',
     'authorize-failure',
-    'hyprialFixture',
-    'hyprialScenario',
-    'hyprialFirstRun',
+    'mobeFixture',
+    'mobeScenario',
+    'mobeFirstRun',
     'mockComposition',
     'mock-composition',
   ])(
     'rejects production copy containing %s',
     (copy) => {
-      expect(findProductionCopyViolations(`Hyprial ${copy}`)).toContain(copy);
+      expect(findProductionCopyViolations(`mobe ${copy}`)).toContain(copy);
     },
   );
 
@@ -158,7 +158,7 @@ describe('production artifact scopes (product closure, dev-tools, vendored docs)
       'dev-module-scroll-hint', 'dev-scenario', '样例',
     ]);
     expect(findToolLayerCopyViolations(`x ${OWN_MARKER}`)).toEqual([]);
-    expect(findToolLayerCopyViolations('hyprialScenario')).toEqual(['hyprialScenario']);
+    expect(findToolLayerCopyViolations('mobeScenario')).toEqual(['mobeScenario']);
     expect(findProductionCopyViolations(OWN_MARKER)).toEqual([OWN_MARKER]);
   });
 
@@ -168,7 +168,7 @@ describe('production artifact scopes (product closure, dev-tools, vendored docs)
   });
 
   it('fails mock, fixture and scenario data inside dev-tools', async () => {
-    expect((await problems({ 'dev-tools/x.js': 'hyprialScenario' })).join('\n')).toContain('hyprialScenario');
+    expect((await problems({ 'dev-tools/x.js': 'mobeScenario' })).join('\n')).toContain('mobeScenario');
     expect((await problems({ 'dev-tools/x.css': '.a::after{content:"Mock"}' })).join('\n')).toContain('Mock');
   });
 
@@ -188,7 +188,7 @@ describe('production artifact scopes (product closure, dev-tools, vendored docs)
   });
 
   it('does not scan vendored docs as tool layer copy', async () => {
-    expect(await problems({ ...docs({ 'swagger-ui-bundle.js': 'Mock fixture hyprialScenario' }) }, { ...DOCS_FILES, 'swagger-ui-bundle.js': 'Mock fixture hyprialScenario' })).toEqual([]);
+    expect(await problems({ ...docs({ 'swagger-ui-bundle.js': 'Mock fixture mobeScenario' }) }, { ...DOCS_FILES, 'swagger-ui-bundle.js': 'Mock fixture mobeScenario' })).toEqual([]);
   });
 
   it('passes without a dev-tools directory, so the layer can be reverted', async () => {

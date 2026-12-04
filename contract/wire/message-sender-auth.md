@@ -114,21 +114,21 @@ value is additionally counted per process and logged throttled as
 `origin.platform_created_at.unparsable`. A missing key means "the platform
 said nothing": a reader must not reconstruct or guess a timestamp for it.
 
-The single rollout setting is `HYPRIAL_SENDER_AUTH_MODE`. Its default is
+The single rollout setting is `MOBE_SENDER_AUTH_MODE`. Its default is
 `observe`; explicit `enforce` enables rejection. Both modes emit one
 bounded `send.sender_unauthenticated` record per rejected or observed claim,
 with the method, claimed actor, count, and caller PID when Unix peer credentials
 make it available.
 
 Managed CLI subprocesses resolve one actor/session binding. Headless workers
-receive `HYPRIAL_WORKER_ACTOR` and `HYPRIAL_WORKER_SESSION_REF` directly.
-Interactive Pi, Claude, and Codex sessions receive `HYPRIAL_WORKER_ACTOR`,
-`HYPRIAL_AGENT_SESSION=1`, and an owner-only absolute
-`HYPRIAL_WORKER_SESSION_REF_FILE`; the CLI reads the opaque ref from that file.
-They do not receive `HYPRIAL_MANAGED_WORKER`, which remains a headless-worker
+receive `MOBE_WORKER_ACTOR` and `MOBE_WORKER_SESSION_REF` directly.
+Interactive Pi, Claude, and Codex sessions receive `MOBE_WORKER_ACTOR`,
+`MOBE_AGENT_SESSION=1`, and an owner-only absolute
+`MOBE_WORKER_SESSION_REF_FILE`; the CLI reads the opaque ref from that file.
+They do not receive `MOBE_MANAGED_WORKER`, which remains a headless-worker
 marker and is not an interactive-session authority.
 The CLI forwards the ref only when the actor is the same actor as `--from` (or
-when interactive `hyprial message send` defaults an omitted `--from` to that actor).
+when interactive `mobe message send` defaults an omitted `--from` to that actor).
 Operator sends use `--from user:<owner> --on-behalf-of <actor>`. No managed
 session reference is placed in process arguments. Every agent claim remains
 subject to the daemon's live actor/session fence.
@@ -136,7 +136,7 @@ subject to the daemon's live actor/session fence.
 Successful daemon responses for `message.send` and `workflow.start/complete/fail`
 include `actingPrincipal`, the canonical user or agent principal accepted by
 its live session fence. The CLI copies that field unchanged into successful
-JSON from `hyprial message send` and `hyprial workflow run/complete/fail`; it never
+JSON from `mobe message send` and `mobe workflow run/complete/fail`; it never
 reconstructs the value from `--from` or its environment claim. The returned
 value therefore reflects bare-alias canonicalization and owner-only relocation.
 This field reports attribution; it never substitutes for the live session fence.
@@ -186,7 +186,7 @@ under their original keys; migration does not report them as acknowledged. Sourc
 failures roll back the whole migration pass, including replay removal, and retry
 on the next construction. An admission-time resolver failure preserves the offer
 under its original key for later reconciliation; it does not guess an identity.
-`hyprial daemon status --json` exposes `daemon.systemNotices.pending` and
+`mobe daemon status --json` exposes `daemon.systemNotices.pending` and
 `daemon.systemNotices.quarantined` as read-only row counts. `quarantined` counts
 retained bare recipients other than the current node key; `pending` counts the
 remaining addressed notices. A pending count is not proof of recipient liveness.

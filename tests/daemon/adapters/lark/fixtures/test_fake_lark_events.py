@@ -35,8 +35,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.contracts.endpoint import LARK_BASE_URL_ENV
-from hyprial.daemon.impl.adapters.lark.outbound.stream import LarkEventStream
+from mobe.daemon.impl.adapters.lark.contracts.endpoint import LARK_BASE_URL_ENV
+from mobe.daemon.impl.adapters.lark.outbound.stream import LarkEventStream
 
 ROOT = Path(__file__).resolve().parents[5]
 SCENARIOS = ROOT / "contract" / "e2e"

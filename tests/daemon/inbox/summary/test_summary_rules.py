@@ -9,14 +9,14 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError, SUMMARY_MAX_BYTES, ipc_errors
-from hyprial.daemon.impl.inbox.contracts.summary import (
+from mobe.kernel import DaemonRequestError, SUMMARY_MAX_BYTES, ipc_errors
+from mobe.daemon.impl.inbox.contracts.summary import (
     body_bytes,
     body_text,
     check_summary,
     summary_from_text,
 )
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
 
 
 def _message(payload: bytes) -> InboxMessage:

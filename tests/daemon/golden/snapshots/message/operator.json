@@ -1,5 +1,5 @@
 {
- "schema": "hyprial-golden/v1",
+ "schema": "mobe-golden/v1",
  "group": "message",
  "scenario": "operator",
  "steps": [
@@ -27,14 +27,14 @@
     "deliveries": [
      {
       "target": "agent:op:node-1:beta",
-      "messageId": "8afb626a-28c4-5bbc-96da-c2639797a05d",
+      "messageId": "6cd20a51-9d46-524b-b03d-2ab0f7f7b976",
       "accepted": true,
       "queued": false,
       "conversationId": "conv-operator"
      }
     ],
     "replyPathUnavailable": true,
-    "messageId": "8afb626a-28c4-5bbc-96da-c2639797a05d"
+    "messageId": "6cd20a51-9d46-524b-b03d-2ab0f7f7b976"
    }
   },
   {
@@ -60,14 +60,14 @@
     "deliveries": [
      {
       "target": "agent:op:node-1:beta",
-      "messageId": "ded8440d-ad53-5af4-9c32-32eb62f95cc3",
+      "messageId": "72642166-26e4-56a3-9374-aeb3dce6cdc6",
       "accepted": true,
       "queued": false,
       "conversationId": "conv-owner"
      }
     ],
     "replyPathUnavailable": true,
-    "messageId": "ded8440d-ad53-5af4-9c32-32eb62f95cc3"
+    "messageId": "72642166-26e4-56a3-9374-aeb3dce6cdc6"
    }
   },
   {
@@ -99,8 +99,8 @@
     "ok": true,
     "messages": [
      {
-      "messageId": "8afb626a-28c4-5bbc-96da-c2639797a05d",
-      "deliveryId": "8afb626a-28c4-5bbc-96da-c2639797a05d",
+      "messageId": "6cd20a51-9d46-524b-b03d-2ab0f7f7b976",
+      "deliveryId": "6cd20a51-9d46-524b-b03d-2ab0f7f7b976",
       "conversationId": "conv-operator",
       "from": "user:op",
       "to": "agent:op:node-1:beta",
@@ -114,8 +114,8 @@
       }
      },
      {
-      "messageId": "ded8440d-ad53-5af4-9c32-32eb62f95cc3",
-      "deliveryId": "ded8440d-ad53-5af4-9c32-32eb62f95cc3",
+      "messageId": "72642166-26e4-56a3-9374-aeb3dce6cdc6",
+      "deliveryId": "72642166-26e4-56a3-9374-aeb3dce6cdc6",
       "conversationId": "conv-owner",
       "from": "user:op",
       "to": "agent:op:node-1:beta",
@@ -147,7 +147,7 @@
     "entries": [
      {
       "kind": "message",
-      "messageId": "8afb626a-28c4-5bbc-96da-c2639797a05d",
+      "messageId": "6cd20a51-9d46-524b-b03d-2ab0f7f7b976",
       "conversationId": "conv-operator",
       "from": "user:op",
       "to": "agent:op:node-1:beta",
@@ -161,7 +161,7 @@
      },
      {
       "kind": "message",
-      "messageId": "ded8440d-ad53-5af4-9c32-32eb62f95cc3",
+      "messageId": "72642166-26e4-56a3-9374-aeb3dce6cdc6",
       "conversationId": "conv-owner",
       "from": "user:op",
       "to": "agent:op:node-1:beta",
@@ -182,7 +182,7 @@
    "params": {
     "from": "user:op",
     "onBehalfOf": "agent:op:node-1:alpha",
-    "messageId": "8afb626a-28c4-5bbc-96da-c2639797a05d"
+    "messageId": "6cd20a51-9d46-524b-b03d-2ab0f7f7b976"
    },
    "result": {
     "ok": true,
@@ -204,7 +204,7 @@
      "duplicateHolderRecords": [],
      "noKnownLoss": true
     },
-    "messageId": "8afb626a-28c4-5bbc-96da-c2639797a05d",
+    "messageId": "6cd20a51-9d46-524b-b03d-2ab0f7f7b976",
     "state": "unknown"
    }
   },
@@ -215,11 +215,11 @@
    "params": {
     "from": "user:op",
     "onBehalfOf": "agent:op:node-1:beta",
-    "messageId": "8afb626a-28c4-5bbc-96da-c2639797a05d"
+    "messageId": "6cd20a51-9d46-524b-b03d-2ab0f7f7b976"
    },
    "result": {
     "ok": true,
-    "messageId": "8afb626a-28c4-5bbc-96da-c2639797a05d",
+    "messageId": "6cd20a51-9d46-524b-b03d-2ab0f7f7b976",
     "acknowledged": true
    }
   },

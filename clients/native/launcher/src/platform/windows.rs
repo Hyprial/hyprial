@@ -7,11 +7,11 @@
 //!   its only handle is held by `Process` and is not inheritable, so when the
 //!   shell exits, crashes or drops the last `ChildProcess`, the system kills
 //!   every process still in the job. That is the POSIX "group" guarantee: the
-//!   shell never leaves `hyprial gui` or its descendants behind.
+//!   shell never leaves `mobe gui` or its descendants behind.
 //! - The job also sets `JOB_OBJECT_LIMIT_BREAKAWAY_OK` (and not
 //!   `SILENT_BREAKAWAY_OK`): a descendant leaves the job only when it is
 //!   created with `CREATE_BREAKAWAY_FROM_JOB`, the Windows counterpart of
-//!   `start_new_session` on POSIX. The long-lived daemon `hyprial gui` ensures
+//!   `start_new_session` on POSIX. The long-lived daemon `mobe gui` ensures
 //!   must outlive the GUI ("closing the GUI does not stop the daemon"), so the
 //!   Python side has to spawn it that way; everything else stays inside.
 //! - No race between spawn and assignment: the child is created with
@@ -24,7 +24,7 @@
 //!   cannot leave threads suspended. If assignment or resume fails the
 //!   suspended child is terminated and reaped and the spawn fails with that
 //!   error; nothing runs outside a job.
-//! - `CREATE_NO_WINDOW`: the shell is a GUI-subsystem process and `hyprial
+//! - `CREATE_NO_WINDOW`: the shell is a GUI-subsystem process and `mobe
 //!   gui` is a console program; without it Windows would open a console
 //!   window for the child.
 //! - Stdio is std's: std holds its process-creation lock while the child's

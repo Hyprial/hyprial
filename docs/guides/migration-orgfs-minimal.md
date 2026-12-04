@@ -1,7 +1,7 @@
 # OrgFS 精简实现迁移指南
 
 > 本指南写给执行迁移的 agent 或操作员。产品代码不包含任何迁移、转换或兼容读取：升级后的
-> hyprial 不读旧格式的 OrgFS 空间，也不改动它们。旧数据要带过来，只能按本指南在升级**前**
+> mobe 不读旧格式的 OrgFS 空间，也不改动它们。旧数据要带过来，只能按本指南在升级**前**
 > 用旧版本导出、升级**后**用新版本重新写入。CHANGELOG 中 OrgFS 精简实现一条链接到这里。
 >
 > 本指南的步骤在三台隔离的测试节点上按原文实际走过一遍（旧版本导出、升级、新建并写入、校验、
@@ -10,7 +10,7 @@
 
 ## 1. 先弄清几个词
 
-- **OrgFS**：hyprial 的组织文件空间。每个**空间**（space）有一个 UUID 形式的空间 ID、一个名字、
+- **OrgFS**：mobe 的组织文件空间。每个**空间**（space）有一个 UUID 形式的空间 ID、一个名字、
   一个 owner 和一张成员表；空间里是目录和文件**节点**（node），每个节点有自己的节点 ID。
 - **文本文档**（`kind: doc`）：用 `org fs write` 写入、可以继续编辑的文本。
 - **二进制文件**（`kind: blob`）：用 `org fs import` 导入的文件内容，不可编辑，只能整体替换或删除。
@@ -24,22 +24,22 @@
 升级前这台机器上有任何 OrgFS 空间的安装都需要迁移。检查方法（daemon 运行时，用旧版本）：
 
 ```sh
-hyprial org fs space list --json
+mobe org fs space list --json
 ```
 
 `spaces` 为空的安装不需要做任何事，直接升级即可。
 
 在磁盘上，旧格式的空间是 `<state>/orgfs/spaces/<spaceId>/` 下带 `journal.sqlite3` 的目录
-（`<state>` 默认是 `~/.hyprial/state`；设置了 `HYPRIAL_HOME` 时是它下面的 `state`，设置了
+（`<state>` 默认是 `~/.mobe/state`；设置了 `MOBE_HOME` 时是它下面的 `state`，设置了
 `HARNESS_STATE_DIR` 时以它为准）：
 
 ```sh
-STATE="${HARNESS_STATE_DIR:-${HYPRIAL_HOME:-$HOME/.hyprial}/state}"
+STATE="${HARNESS_STATE_DIR:-${MOBE_HOME:-$HOME/.mobe}/state}"
 ls "$STATE"/orgfs/spaces/*/journal.sqlite3 2>/dev/null
 ```
 
-本指南里凡是用到 `STATE` 的代码段都用这一行定义它：没有设置 `HYPRIAL_HOME` 时（默认安装就是
-这样）取 `~/.hyprial`。不要把 `HYPRIAL_HOME` 设为空串。
+本指南里凡是用到 `STATE` 的代码段都用这一行定义它：没有设置 `MOBE_HOME` 时（默认安装就是
+这样）取 `~/.mobe`。不要把 `MOBE_HOME` 设为空串。
 
 ## 3. 改了什么，哪些不兼容
 
@@ -95,21 +95,21 @@ ls "$STATE"/orgfs/spaces/*/journal.sqlite3 2>/dev/null
 
 ### 5.1 准备工作目录与备份
 
-`org fs export` 只能写到当前工作目录或工作区之内，不能写进 hyprial home 或 state 目录。
+`org fs export` 只能写到当前工作目录或工作区之内，不能写进 mobe home 或 state 目录。
 
 ```sh
 mkdir -p ~/orgfs-migration/export && cd ~/orgfs-migration
-hyprial org fs space list --json > spaces.json
+mobe org fs space list --json > spaces.json
 jq -r '.spaces[] | "\(.space_id)\t\(.name)\t\(.owner)"' spaces.json
 ```
 
 升级前还要整体备份 OrgFS 数据目录，它是回退（第 9 节）的唯一依据。先停 daemon，再复制：
 
 ```sh
-STATE="${HARNESS_STATE_DIR:-${HYPRIAL_HOME:-$HOME/.hyprial}/state}"
+STATE="${HARNESS_STATE_DIR:-${MOBE_HOME:-$HOME/.mobe}/state}"
 BK="$HOME/orgfs-backup-$(date +%Y%m%d)"
 if [ -d "$STATE/orgfs/spaces" ] && [ ! -e "$BK" ]; then
-  hyprial daemon stop && { cp -a "$STATE/orgfs" "$BK"; rc=$?; hyprial daemon start
+  mobe daemon stop && { cp -a "$STATE/orgfs" "$BK"; rc=$?; mobe daemon start
     [ "$rc" -eq 0 ] && echo "backup ok: $BK" || echo "backup FAILED (cp exit $rc)"; }
 else
   echo "stop: no $STATE/orgfs/spaces, or $BK already exists"
@@ -123,8 +123,8 @@ fi
 
 ```sh
 SPACE=<旧空间 ID>
-hyprial org fs member list "$SPACE" --json > "members-$SPACE.json"
-hyprial org fs trash list "$SPACE" --json > "trash-$SPACE.json"
+mobe org fs member list "$SPACE" --json > "members-$SPACE.json"
+mobe org fs trash list "$SPACE" --json > "trash-$SPACE.json"
 ```
 
 回收站列表默认有条数上限；条目多时加 `--limit <N>`。
@@ -141,7 +141,7 @@ hyprial org fs trash list "$SPACE" --json > "trash-$SPACE.json"
 SPACE=<旧空间 ID>
 : > "nodes-$SPACE.tsv"; : > "failed-$SPACE.tsv"
 walk() {
-  hyprial org fs ls "$SPACE" "$1" --json |
+  mobe org fs ls "$SPACE" "$1" --json |
     jq -r '.nodes[] | [.kind, .path, .node_id] | @tsv' |
     while IFS=$'\t' read -r kind path node; do
       printf '%s\t%s\t%s\n' "$kind" "$path" "$node" >> "nodes-$SPACE.tsv"
@@ -150,7 +150,7 @@ walk() {
       else
         dest="export/$SPACE/$path"
         mkdir -p "$(dirname "$dest")"
-        hyprial org fs export "$SPACE" "id:$node" "$dest" --wait 10 --json \
+        mobe org fs export "$SPACE" "id:$node" "$dest" --wait 10 --json \
           < /dev/null > /dev/null 2>> "failed-$SPACE.log" ||
           printf '%s\t%s\n' "$path" "$node" >> "failed-$SPACE.tsv"
       fi
@@ -173,15 +173,15 @@ walk ""
 
 同一组织的所有节点都升级完成后再做。对旧空间的读写都返回 `ORGFS_LAYOUT_UNSUPPORTED`，这是
 预期的。升级后旧空间**不再出现**在 `org fs space list` 里，旧组织也不出现在 `org list` 里；
-要处理哪些空间以第 5.1 节的 `spaces.json` 为准。升级后如果看到一个名为 `hyprial-home` 的新空间，
+要处理哪些空间以第 5.1 节的 `spaces.json` 为准。升级后如果看到一个名为 `mobe-home` 的新空间，
 它是本机收件通知用的，不是遗漏的旧空间。
 
 ### 6.1 确认旧空间被拒绝
 
 ```sh
-hyprial org fs ls <旧空间 ID> --json
+mobe org fs ls <旧空间 ID> --json
 # 预期：退出码 1，ok:false，code ORGFS_LAYOUT_UNSUPPORTED，data.reason legacy-journal，
-# data.guide 指向本指南。不带 --json 时输出一行以 "hyprial: ORGFS_LAYOUT_UNSUPPORTED:" 开头的说明。
+# data.guide 指向本指南。不带 --json 时输出一行以 "mobe: ORGFS_LAYOUT_UNSUPPORTED:" 开头的说明。
 ```
 
 ### 6.2 新建空间与目录
@@ -190,10 +190,10 @@ hyprial org fs ls <旧空间 ID> --json
 
 ```sh
 OLD=<旧空间 ID>
-NEW=$(hyprial org fs space create "<原空间名>" --json | jq -r '.space_id')
+NEW=$(mobe org fs space create "<原空间名>" --json | jq -r '.space_id')
 printf '%s\t%s\n' "$OLD" "$NEW" >> space-map.tsv
 awk -F'\t' '$1=="dir"{print $2}' "nodes-$OLD.tsv" | sort |
-  while IFS= read -r dir; do hyprial org fs mkdir "$NEW" "$dir" --json < /dev/null > /dev/null; done
+  while IFS= read -r dir; do mobe org fs mkdir "$NEW" "$dir" --json < /dev/null > /dev/null; done
 ```
 
 `space create --json` 输出中新空间 ID 的字段名是 `space_id`。
@@ -215,9 +215,9 @@ while IFS=$'\t' read -r kind path node; do
   case "$kind" in
     doc)
       text=$(cat "$src"; printf x); text=${text%x}
-      hyprial org fs write "$NEW" "$path" "$text" --json < /dev/null > /dev/null ;;
+      mobe org fs write "$NEW" "$path" "$text" --json < /dev/null > /dev/null ;;
     blob)
-      hyprial org fs import "$NEW" "$path" "$src" --json < /dev/null > /dev/null ;;
+      mobe org fs import "$NEW" "$path" "$src" --json < /dev/null > /dev/null ;;
   esac || printf '%s\t%s\n' "$kind" "$path" >> "import-failed-$OLD.tsv"
 done < "nodes-$OLD.tsv"
 ```
@@ -239,16 +239,16 @@ done < "nodes-$OLD.tsv"
 原样重跑。对方在自己的节点上加入：
 
 ```sh
-ME=$(hyprial org fs member list "$NEW" --json |
+ME=$(mobe org fs member list "$NEW" --json |
   jq -r '[.members[] | select(.user == .added_by) | .user] | if length == 1 then .[0] else error("creator not unique") end')
 [ -n "$ME" ] || echo "stop: cannot tell which member is you"
 jq -r --arg me "$ME" '.members[] | select(.user != $me) | "\(.user)\t\(.mode)"' "members-$OLD.json" |
   while IFS=$'\t' read -r user mode; do
-    hyprial org fs member invite "$NEW" "$user" --mode "$mode" --no-notify --json < /dev/null
+    mobe org fs member invite "$NEW" "$user" --mode "$mode" --no-notify --json < /dev/null
   done
-hyprial org fs member list "$NEW" --json      # 以成员表为准，核对每个人与模式
+mobe org fs member list "$NEW" --json      # 以成员表为准，核对每个人与模式
 # 在成员自己的节点上：
-hyprial org fs space join <新空间 ID>
+mobe org fs space join <新空间 ID>
 ```
 
 这里用 `--no-notify`，新空间 ID 由你另行告知成员。不加它时，邀请命令会等对方节点的回执，实测
@@ -258,11 +258,11 @@ hyprial org fs space join <新空间 ID>
 
 ### 6.5 重建 checkout 与更新引用
 
-- 原来开启过 checkout 的空间，按新空间 ID 重新开启：`hyprial org fs space checkout <新空间 ID> --enable`
+- 原来开启过 checkout 的空间，按新空间 ID 重新开启：`mobe org fs space checkout <新空间 ID> --enable`
   。投影在 `<state>/orgfs/spaces/<新空间 ID>/checkout`，其中的文件与目录都是只读的。
 - 把 `space-map.tsv` 发给使用这些空间的人与 agent。凡是写着旧空间 ID 或旧 `orgfs:` URI 的
   地方（文档里的链接、脚本、agent 的配置）都要改成新 ID；节点 ID 也都变了，按路径重新解析：
-  `hyprial org fs resolve <新空间 ID> "<路径>" --json`。
+  `mobe org fs resolve <新空间 ID> "<路径>" --json`。
 
 ## 7. org 目录空间与 ACL 空间
 
@@ -273,8 +273,8 @@ hyprial org fs space join <新空间 ID>
   文件只作留底。
 - **org 目录空间**（名字就是组织名）不导入。设计上的做法是组织的各节点在升级后重新加入组织，
   由组织流程重新生成目录空间。做法：owner 在升级后的节点上重新建立组织
-  （`hyprial org create <组织名>`），再给每个成员生成邀请（`hyprial org invite <组织名> --user <用户>`），
-  成员用 `hyprial org join <邀请链接>` 加入。旧目录空间仍在磁盘上时可以用同一个组织名重建，
+  （`mobe org create <组织名>`），再给每个成员生成邀请（`mobe org invite <组织名> --user <用户>`），
+  成员用 `mobe org join <邀请链接>` 加入。旧目录空间仍在磁盘上时可以用同一个组织名重建，
   得到新的目录空间与 ACL 空间。这一步在测试节点上走通过，但测试环境的登录身份是测试替身；
   在真实登录身份下执行前与组织 owner 确认窗口，并把实际结果记下来。
 
@@ -288,7 +288,7 @@ while IFS=$'\t' read -r kind path node; do
   [ "$kind" = dir ] && continue
   [ -f "export/$OLD/$path" ] || continue
   dest="readback/$OLD/$path"; mkdir -p "$(dirname "$dest")"
-  hyprial org fs export "$NEW" "$path" "$dest" --json < /dev/null > /dev/null ||
+  mobe org fs export "$NEW" "$path" "$dest" --json < /dev/null > /dev/null ||
     echo "readback failed: $path"
 done < "nodes-$OLD.tsv"
 (cd "readback/$OLD" && find . -type f -print0 | sort -z | xargs -0 shasum -a 256) \
@@ -301,7 +301,7 @@ diff "sha256-old-$OLD.txt" "sha256-new-$OLD.txt" && echo "PASS $OLD"
 
 ```sh
 awk -F'\t' '$1=="dir"{print $2}' "nodes-$OLD.tsv" | while IFS= read -r path; do
-  hyprial org fs resolve "$NEW" "$path" --json < /dev/null 2>/dev/null |
+  mobe org fs resolve "$NEW" "$path" --json < /dev/null 2>/dev/null |
     jq -e 'any(.nodes[]?; .kind == "dir" and .deleted != true)' > /dev/null || echo "missing dir: $path"
 done
 ```
@@ -315,11 +315,11 @@ done
 - **还没升级任何节点**：什么都不用做，导出文件只是副本。
 - **已经升级、要回到旧版本**：
   1. 在新版本上把迁移后又写入新空间的内容按第 5.3 节导出（备份里没有这些改动）。
-  2. 停 daemon：`hyprial daemon stop`。
+  2. 停 daemon：`mobe daemon stop`。
   3. 把当前的 OrgFS 目录移开，换回升级前的备份：
 
      ```sh
-     STATE="${HARNESS_STATE_DIR:-${HYPRIAL_HOME:-$HOME/.hyprial}/state}"
+     STATE="${HARNESS_STATE_DIR:-${MOBE_HOME:-$HOME/.mobe}/state}"
      BK="$HOME/orgfs-backup-<日期>"
      if [ -d "$STATE/orgfs" ] && [ -d "$BK/spaces" ]; then
        mv "$STATE/orgfs" "$STATE/orgfs.after-upgrade-$(date +%Y%m%d)" && cp -a "$BK" "$STATE/orgfs" &&
@@ -329,7 +329,7 @@ done
      fi
      ```
 
-  4. 按原来的安装方式装回升级前的版本，再 `hyprial daemon start`。
+  4. 按原来的安装方式装回升级前的版本，再 `mobe daemon start`。
   5. 同一组织的其他节点也要一起回退，否则新旧节点之间不同步。
 
   在测试数据上，旧版本能启动并忽略混放其中的新格式空间目录；但二进制内容的存储与引用计数是
@@ -347,15 +347,15 @@ done
 3. 确定不再回退，且第 5.1 节的备份已另存到别处。
 
 ```sh
-STATE="${HARNESS_STATE_DIR:-${HYPRIAL_HOME:-$HOME/.hyprial}/state}"
+STATE="${HARNESS_STATE_DIR:-${MOBE_HOME:-$HOME/.mobe}/state}"
 [ -d "$STATE/orgfs/spaces" ] || echo "stop: no $STATE/orgfs/spaces"
-hyprial daemon stop
+mobe daemon stop
 for d in "$STATE"/orgfs/spaces/*/; do
   [ -f "$d/journal.sqlite3" ] && echo "$d"
 done
 # 逐个核对上面列出的目录确实是要删的旧空间，再用字面路径删除：
 rm -rf "${STATE:?}/orgfs/spaces/<旧空间 ID>"
-hyprial daemon start
+mobe daemon start
 ```
 
 只删 `spaces/` 下的旧空间目录。`$STATE/orgfs/blobs/` 与 `blob-refs.sqlite3` 由新空间共用，

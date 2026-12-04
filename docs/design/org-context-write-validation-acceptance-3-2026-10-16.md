@@ -19,8 +19,8 @@ org-context 写前校验三次验收，2026-10-16
 解释器为 worktree .venv 的 CPython 3.12.13。
 验收环境前置 Node v24.21.0。
 所有 shell 中的 Python 命令均经 uv run 执行。
-HOME、HYPRIAL_HOME、state 和 uv 缓存均指向本轮临时目录。
-设置 HYPRIAL_NETWORK_ISOLATED=1。
+HOME、MOBE_HOME、state 和 uv 缓存均指向本轮临时目录。
+设置 MOBE_NETWORK_ISOLATED=1。
 最终焦点及红绿复跑均显式指定本轮独立 --basetemp。
 未读取生产 org 槽、生产 daemon、凭据或用户级配置。
 未启用 extensions.worktreeConfig，未使用 git config --worktree。
@@ -31,7 +31,7 @@ HOME、HYPRIAL_HOME、state 和 uv 缓存均指向本轮临时目录。
 
 2.1 org status 恢复正文信息：PASS。
 
-位置：src/hyprial/daemon/impl/org/store.py 的 status。
+位置：src/mobe/daemon/impl/org/store.py 的 status。
 正文可解析、对应采纳记录缺失时，status 仍成功返回。
 返回的 meta 为正文的 version、issuedAt、publisher。
 status 和 show 均取自 OrgMeta.to_json，不另造字段映射。
@@ -46,7 +46,7 @@ status 和 show 均取自 OrgMeta.to_json，不另造字段映射。
 
 2.2 人读模式的警告只走 stderr：PASS。
 
-位置：src/hyprial/shell/impl/cli/commands/org/commands.py。
+位置：src/mobe/shell/impl/cli/commands/org/commands.py。
 show、show --full、status 均返回带 _org_human_view 的 CliResult。
 人读渲染去掉 warnings；warn 通道仍负责 stderr。
 --json 的数据保留结构化 warnings，不调用人读渲染。

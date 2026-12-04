@@ -16,15 +16,15 @@ from typing import Any
 
 import pytest
 
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog
-from hyprial.daemon.impl.application.onboarding.bootstrap.dispatcher import (
+from mobe import __version__
+from mobe.daemon import daemon_catalog
+from mobe.daemon.impl.application.onboarding.bootstrap.dispatcher import (
     WIRE_POLICY,
     BootstrapDispatcher,
 )
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.gui.backend import admission
-from hyprial.shell.impl.gui.errors import GuiError
+from mobe.kernel import ipc_errors
+from mobe.shell.impl.gui.backend import admission
+from mobe.shell.impl.gui.errors import GuiError
 
 OWNER = "admission-owner"
 NODE = "admission-node"
@@ -83,10 +83,10 @@ def _home(tmp_path: Path, *, owner: str | None) -> Path:
 def _environ(home: Path) -> dict[str, str]:
     return {
         "HOME": str(home.parent / "user"),
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home / "state"),
-        "HYPRIAL_NODE_ID": NODE,
-        "HYPRIAL_GUI_BACKEND_DRIVER": "daemon",
+        "MOBE_NODE_ID": NODE,
+        "MOBE_GUI_BACKEND_DRIVER": "daemon",
     }
 
 

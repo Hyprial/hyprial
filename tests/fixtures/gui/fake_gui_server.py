@@ -29,8 +29,8 @@ server = HTTPServer(("127.0.0.1", 0), Handler)
 server.timeout = 0.1
 signal.signal(signal.SIGTERM, stop)
 url = f"http://127.0.0.1:{server.server_port}"
-Path(os.environ["HYPRIAL_GUI_LAUNCH_INFO_FILE"]).write_text(
-    json.dumps({"schema": "hyprial.gui-launch/v1", "url": url}),
+Path(os.environ["MOBE_GUI_LAUNCH_INFO_FILE"]).write_text(
+    json.dumps({"schema": "mobe.gui-launch/v1", "url": url}),
     encoding="utf-8",
 )
 while running:

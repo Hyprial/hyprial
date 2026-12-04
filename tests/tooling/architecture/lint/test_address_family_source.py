@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-import hyprial.kernel as kernel
-from hyprial.kernel.impl.primitives import uri as uri_module
+import mobe.kernel as kernel
+from mobe.kernel.impl.primitives import uri as uri_module
 
 RETIRED_NAMES = ("ROUTE_URI_PREFIX", "parse_route_uri", "TARGET_KIND_CHANNEL_ROUTE")
 
@@ -37,14 +37,14 @@ def test_channel_route_is_not_a_target_kind() -> None:
 
 
 @pytest.mark.parametrize(
-    "value", ["route:a:b", "route:hyprial-introducer-feishu:customer-dm", "route:only-adapter"]
+    "value", ["route:a:b", "route:mobe-introducer-feishu:customer-dm", "route:only-adapter"]
 )
 def test_a_route_string_is_the_generic_undeliverable_address(value: str) -> None:
     message = uri_module.delivery_address_error(value)
 
     assert message is not None
     assert "is not a deliverable address" in message
-    assert "hyprial adapter route add" not in message
+    assert "mobe adapter route add" not in message
     assert "outbound chat sends" not in message
 
 

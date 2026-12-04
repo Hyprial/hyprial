@@ -13,7 +13,7 @@ well as commands serialized by the identity mailbox.
 
 `agent_config_digest` normalizes a config to `AgentConfig.to_json()` (or null
 for no config), serializes JSON with sorted keys, ASCII escaping and compact
-separators, prefixes bytes `hyprial-agent-config-v1` followed by one NUL, and
+separators, prefixes bytes `mobe-agent-config-v1` followed by one NUL, and
 returns the lowercase SHA-256 hex digest. This identifies the config **value**,
 not referenced files, a manifest, or the global projection version. Absence
 has the digest of prefixed JSON null; an empty string is not a wildcard.
@@ -43,11 +43,11 @@ admin writes between read and commit, both fences, and preservation of fields.
 
 ## Supported P2 config-root rebind
 
-`hyprial agent config rebind <name> --source <absolute-private-directory>` is
+`mobe agent config rebind <name> --source <absolute-private-directory>` is
 the operator entry for repairing an existing P2 config root. `--dry-run`
 performs the same quiescence and source validation without writing a receipt,
 publishing files, or changing the binding. The corresponding compensation is
-`hyprial agent config rebind <name> --rollback <receipt-id>`; rollback does not
+`mobe agent config rebind <name> --rollback <receipt-id>`; rollback does not
 accept `--dry-run`.
 
 A successful JSON result has `ok`, canonical actor `name`, `dryRun`, `state`,

@@ -1,4 +1,4 @@
-"""Serving relogin is ONE daemon operation on ``hyprial daemon run``."""
+"""Serving relogin is ONE daemon operation on ``mobe daemon run``."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 from .conftest import pytestmark  # noqa: F401
 from .entry import ISSUER, OWNER, UID

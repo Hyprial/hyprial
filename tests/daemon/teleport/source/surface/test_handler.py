@@ -1,8 +1,8 @@
 """``teleport.run`` through the registry: one handler for run and dry-run.
 
 The handler reaches the source service only through the module-level name
-``source_service(app)`` in ``hyprial.daemon.impl.request_catalog.teleport``
-(imported from ``hyprial.daemon.impl.teleport.wiring.source``); tests replace
+``source_service(app)`` in ``mobe.daemon.impl.request_catalog.teleport``
+(imported from ``mobe.daemon.impl.teleport.wiring.source``); tests replace
 that name with a fake service.
 """
 
@@ -13,13 +13,13 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from ..fakes import source
 
-CATALOG = "hyprial.daemon.impl.request_catalog.teleport"
-WIRING = "hyprial.daemon.impl.teleport.wiring.source"
+CATALOG = "mobe.daemon.impl.request_catalog.teleport"
+WIRING = "mobe.daemon.impl.teleport.wiring.source"
 
 RESULT = {
     "ok": True,

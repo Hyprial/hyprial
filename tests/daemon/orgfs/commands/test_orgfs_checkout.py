@@ -9,12 +9,12 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import ChangeEvent, LocalOrgFs
-from hyprial.daemon.impl.orgfs.projection.checkout import (
+from mobe.daemon.impl.orgfs import ChangeEvent, LocalOrgFs
+from mobe.daemon.impl.orgfs.projection.checkout import (
     ORGFS_CHECKOUT_STATUS_FILE,
     CheckoutManager)
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.transport import KeySpace, TransportSample
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.transport import KeySpace, TransportSample
 
 
 class _BlobStore:
@@ -143,7 +143,7 @@ def test_apply_events_converges_with_atomic_replace(
             target_replacements += 1
         real_replace(source, destination)
 
-    monkeypatch.setattr('hyprial.daemon.impl.orgfs.projection.checkout.os.replace', replace)
+    monkeypatch.setattr('mobe.daemon.impl.orgfs.projection.checkout.os.replace', replace)
     facade.write_bytes(space_id, f"id:{node.node_id}", replacement)
     checkout.apply(_latest(facade, space_id))
     stop.set()

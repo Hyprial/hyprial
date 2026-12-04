@@ -7,9 +7,9 @@ import stat
 
 import pytest
 
-import hyprial.identity as identity
-from hyprial.daemon import DaemonApplication, export_bundle
-from hyprial.kernel import DaemonRequestError
+import mobe.identity as identity
+from mobe.daemon import DaemonApplication, export_bundle
+from mobe.kernel import DaemonRequestError
 
 
 def api():
@@ -138,7 +138,7 @@ def test_worker_cannot_claim_operator_through_ipc(tmp_path, method):
     app._inbox = app._harnesses = app._presence = object()
     app.owner = "alice@test.invalid"
     app.state_dir = tmp_path / "state"
-    app.hyprial_home = tmp_path
+    app.mobe_home = tmp_path
     with pytest.raises(DaemonRequestError) as caught:
         app.handle(method, {"purpose": "org.join", "payload": {},
                             "caller": "operator", "actor": "user:alice@test.invalid"},

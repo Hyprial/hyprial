@@ -19,7 +19,7 @@ CONTRACT_MOCK_ROOT = ROOT / "contract" / "daemon-request"
 if str(CONTRACT_MOCK_ROOT) not in sys.path:
     sys.path.insert(0, str(CONTRACT_MOCK_ROOT))
 
-from hyprial.kernel import (  # noqa: E402
+from mobe.kernel import (  # noqa: E402
     MethodError,
     MethodExample,
     MethodExampleError,

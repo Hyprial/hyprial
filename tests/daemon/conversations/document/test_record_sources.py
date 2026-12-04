@@ -36,27 +36,27 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.composition.cells.spaces import (
+from mobe.daemon.impl.composition.cells.spaces import (
     OWNER_HOME_KIND,
     OWNER_HOME_NAME,
     CellSpaces,
 )
-from hyprial.daemon.impl.composition.conversations import (
+from mobe.daemon.impl.composition.conversations import (
     OwnerHomePlacement,
     compose_conversation_recorder,
 )
-from hyprial.daemon.impl.conversations import (
+from mobe.daemon.impl.conversations import (
     ConversationDocuments,
     RecordEntry,
     RecordUnavailable,
     SegmentStore,
     visible_messages,
 )
-from hyprial.daemon.impl.delivery.ports import SOURCE_INBOX, SOURCE_SENDER_COPY
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.kernel import ORGFS_CONTENT_PENDING
+from mobe.daemon.impl.delivery.ports import SOURCE_INBOX, SOURCE_SENDER_COPY
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.kernel import ORGFS_CONTENT_PENDING
 from tests.daemon.conversations.conversation_support import OWNER_PRINCIPAL, record_lines
 from tests.daemon.conversations.document.document_support import (
     RecordDaemon,

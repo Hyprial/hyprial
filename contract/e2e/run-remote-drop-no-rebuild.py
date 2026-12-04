@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _daemon_runner import (  # noqa: E402
     IsolatedDaemon,
     free_tcp_endpoint,
-    hyprial_executable,
+    mobe_executable,
     scenario_tempdir,
     short_temp_root,
 )
@@ -40,7 +40,7 @@ OVERALL_TIMEOUT_SECONDS = 300
 BUILD_TIMEOUT_SECONDS = 180
 WAIT_SECONDS = 60
 ROOT = Path(__file__).resolve().parents[2]
-TAILCAT_SOURCE = ROOT / "sidecar" / "hyprial-tailcat"
+TAILCAT_SOURCE = ROOT / "sidecar" / "mobe-tailcat"
 
 _TAILCAT = runpy.run_path(
     str(Path(__file__).with_name("run-tailcat-org-invite-join.py"))
@@ -110,10 +110,10 @@ def _build(source: Path, package: str, output: Path) -> None:
 def _build_sidecars(root: Path) -> tuple[Path, Path, str]:
     output = root / "tailcat-bin"
     output.mkdir(parents=True)
-    tailcat = output / "hyprial-tailcat"
-    labrelay = output / "hyprial-tailcat-labrelay"
-    _build(TAILCAT_SOURCE, "./cmd/hyprial-tailcat", tailcat)
-    _build(TAILCAT_SOURCE, "./cmd/hyprial-tailcat-labrelay", labrelay)
+    tailcat = output / "mobe-tailcat"
+    labrelay = output / "mobe-tailcat-labrelay"
+    _build(TAILCAT_SOURCE, "./cmd/mobe-tailcat", tailcat)
+    _build(TAILCAT_SOURCE, "./cmd/mobe-tailcat-labrelay", labrelay)
     digest = hashlib.sha256(tailcat.read_bytes()).hexdigest()
     return tailcat, labrelay, digest
 
@@ -177,7 +177,7 @@ def _directory_address(
     owner: str,
     device_id: str,
 ) -> str | None:
-    from hyprial.identity.impl.org_directory.models import directory_device_path
+    from mobe.identity.impl.org_directory.models import directory_device_path
 
     value = daemon.command(
         "org", "fs",
@@ -289,14 +289,14 @@ def _run(root: Path) -> int:
     a_listen = free_tcp_endpoint()
     b_listen = free_tcp_endpoint()
     daemon_a = IsolatedDaemon(
-        hyprial_executable(),
+        mobe_executable(),
         root / "a",
         "remote-drop-a",
         listen=a_listen,
         tailcat_forwarding=True,
     )
     daemon_b = IsolatedDaemon(
-        hyprial_executable(),
+        mobe_executable(),
         root / "b",
         "remote-drop-b",
         listen=b_listen,

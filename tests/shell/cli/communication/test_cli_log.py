@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel.impl.log import Logger
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.log.log as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel.impl.log import Logger
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.commands.log.log as _cli_owner_1
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_log_queries_nested_worker_files_by_scope_level_and_time(

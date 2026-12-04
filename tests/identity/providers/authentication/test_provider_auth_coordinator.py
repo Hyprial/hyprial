@@ -18,13 +18,13 @@ from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 
-from hyprial.identity.impl.agents import (
+from mobe.identity.impl.agents import (
     AgentConfig,
     AgentRegistry,
     resolve_agent_runtime_context,
 )
-from hyprial.daemon.impl.dispatch import matrix
-from hyprial.identity.impl.provider_auth import (
+from mobe.daemon.impl.dispatch import matrix
+from mobe.identity.impl.provider_auth import (
     MAX_ROUNDS,
     REASON_PROVIDER_AUTH_ACCOUNT,
     REASON_PROVIDER_AUTH_INVALID,
@@ -33,7 +33,7 @@ from hyprial.identity.impl.provider_auth import (
     HelperOutcome,
     ProviderAuthCoordinator,
 )
-from hyprial.identity import RuntimeCapabilityStore
+from mobe.identity import RuntimeCapabilityStore
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 KIMI_A = (
@@ -160,7 +160,7 @@ def _kimi_combos() -> list[tuple[str, str, str]]:
 
 
 def _cap(harness, provider, model, status, reason=None):
-    from hyprial.identity import RuntimeCapability
+    from mobe.identity import RuntimeCapability
 
     return RuntimeCapability(
         harness=harness,
@@ -230,7 +230,7 @@ def test_t14_codex_p2_failure_notifies_per_context_without_owner_global_mark(
         tmp_path / "state" / "agents.sqlite3",
         owner="owner",
         machine="node",
-        hyprial_home=tmp_path / "hyprial-home",
+        mobe_home=tmp_path / "mobe-home",
     )
     try:
         agent = registry.create("worker", config=AgentConfig(str(config)))
@@ -567,7 +567,7 @@ def test_b_failure_alerts_without_login(tmp_path: Path) -> None:
     text = notifier.texts()[0]
     assert "重新登录无法解决" in text
     assert "astra-agent-home" in text
-    assert "hyprial agent tiers probe" in text
+    assert "mobe agent tiers probe" in text
     assert "squire" not in text
     assert runner.calls == []  # no login flow for account-side failures
     marks = [

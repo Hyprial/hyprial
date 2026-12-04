@@ -47,9 +47,9 @@
     "source": {
       "commit": "02b9001fae32bd998a75654c0ea259d94276c7c5",
       "classes": [
-        "hyprial.shell.impl.request_http.app.SuccessEnvelope",
-        "hyprial.shell.impl.request_http.app.ErrorEnvelope",
-        "hyprial.shell.impl.request_http.server._error_payload"
+        "mobe.shell.impl.request_http.app.SuccessEnvelope",
+        "mobe.shell.impl.request_http.app.ErrorEnvelope",
+        "mobe.shell.impl.request_http.server._error_payload"
       ],
       "note": "Field shape and status mapping were read from the H-01 candidate on 2026-10-31. This file is the M-side mock seam; HM-01 owns the combined replacement check."
     }
@@ -545,7 +545,7 @@
       "gaps": {},
       "examples": [
         {
-          "description": "observations do not imply a Hyprial account",
+          "description": "observations do not imply a mobe account",
           "kind": "success",
           "name": "observed-person",
           "params": {
@@ -2742,7 +2742,7 @@
             "ok": true,
             "readAtMs": 1760000000000,
             "registry": {
-              "path": "/tmp/hyprial-example/state/agents.sqlite3",
+              "path": "/tmp/mobe-example/state/agents.sqlite3",
               "version": 1
             },
             "totals": {
@@ -2786,7 +2786,7 @@
             "ok": true,
             "readAtMs": 1760000000000,
             "registry": {
-              "path": "/tmp/hyprial-example/state/agents.sqlite3",
+              "path": "/tmp/mobe-example/state/agents.sqlite3",
               "version": 1
             },
             "totals": {
@@ -2813,7 +2813,7 @@
             "ok": true,
             "readAtMs": 1760000000000,
             "registry": {
-              "path": "/tmp/hyprial-example/state/agents.sqlite3",
+              "path": "/tmp/mobe-example/state/agents.sqlite3",
               "version": 1
             },
             "totals": {
@@ -2982,7 +2982,7 @@
                   "createdAtMs": 1760000000000,
                   "hasLastSessionId": false
                 },
-                "actor": "hyprial-user",
+                "actor": "mobe-user",
                 "agentId": "a.jdabi7xber55h2fgqxbmhajhw4",
                 "capabilities": {
                   "template": "user"
@@ -3608,15 +3608,15 @@
         "additionalProperties": false,
         "examples": [
           {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           },
           {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           },
           {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           }
         ],
@@ -3689,7 +3689,7 @@
           "kind": "success",
           "name": "allowed",
           "params": {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           },
           "result": {
@@ -3697,7 +3697,7 @@
             "grant": {
               "actor": "example-worker",
               "agent": "11111111-1111-4111-8111-111111111111",
-              "agentId": "a.6sli3ixnjxsna4mmwnmijm73gi",
+              "agentId": "a.i6qhweclbeo6rbh3qrdkcjixda",
               "dekVersion": 1,
               "environmentNames": [
                 "EXAMPLE_API_KEY"
@@ -3736,7 +3736,7 @@
           "kind": "domain-error",
           "name": "no-provider-key",
           "params": {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           }
         },
@@ -3749,7 +3749,7 @@
           "kind": "domain-error",
           "name": "denied",
           "params": {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           }
         }
@@ -4108,7 +4108,7 @@
             "files": [
               {
                 "bytes": 24,
-                "path": "/tmp/hyprial-example/.credentials.json",
+                "path": "/tmp/mobe-example/.credentials.json",
                 "replaced": false,
                 "unchanged": false
               }
@@ -4231,7 +4231,7 @@
             "ok": true,
             "provider": "claude",
             "removed": [
-              "/tmp/hyprial-example/.credentials.json"
+              "/tmp/mobe-example/.credentials.json"
             ]
           }
         },
@@ -4246,7 +4246,7 @@
           "reason": "removing an already-absent credential is a legal empty removal",
           "result": {
             "absent": [
-              "/tmp/hyprial-example/.credentials.json"
+              "/tmp/mobe-example/.credentials.json"
             ],
             "actor": "worker",
             "ok": true,
@@ -4299,15 +4299,15 @@
         "additionalProperties": false,
         "examples": [
           {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           },
           {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           },
           {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           }
         ],
@@ -4361,7 +4361,7 @@
           "kind": "success",
           "name": "revoked",
           "params": {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           },
           "result": {
@@ -4369,7 +4369,7 @@
             "grant": {
               "actor": "example-worker",
               "agent": "11111111-1111-4111-8111-111111111111",
-              "agentId": "a.6sli3ixnjxsna4mmwnmijm73gi",
+              "agentId": "a.i6qhweclbeo6rbh3qrdkcjixda",
               "dekVersion": null,
               "environmentNames": [
                 "EXAMPLE_API_KEY"
@@ -4411,7 +4411,7 @@
           "kind": "domain-error",
           "name": "no-grant",
           "params": {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           }
         },
@@ -4424,7 +4424,7 @@
           "kind": "domain-error",
           "name": "denied",
           "params": {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           }
         }
@@ -4436,17 +4436,17 @@
         "additionalProperties": false,
         "examples": [
           {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           },
           {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi"
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda"
           },
           {
             "agent": "missing-worker"
           },
           {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           }
         ],
@@ -4497,13 +4497,13 @@
           "kind": "success",
           "name": "active-grant",
           "params": {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           },
           "result": {
             "actor": "example-worker",
             "agent": "11111111-1111-4111-8111-111111111111",
-            "agentId": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agentId": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "grants": [
               {
                 "code": null,
@@ -4525,13 +4525,13 @@
           "kind": "empty",
           "name": "no-grants",
           "params": {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi"
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda"
           },
           "reason": "An unfiltered agent can have no grants.",
           "result": {
             "actor": "example-worker",
             "agent": "11111111-1111-4111-8111-111111111111",
-            "agentId": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agentId": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "grants": []
           }
         },
@@ -4568,7 +4568,7 @@
           "kind": "domain-error",
           "name": "denied",
           "params": {
-            "agent": "a.6sli3ixnjxsna4mmwnmijm73gi",
+            "agent": "a.i6qhweclbeo6rbh3qrdkcjixda",
             "provider": "example"
           }
         }
@@ -7202,7 +7202,7 @@
             "title": "release"
           },
           "result": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "createdAtMs": 1790000120000,
             "createdBy": "user:alice",
             "kind": "group",
@@ -7299,7 +7299,7 @@
         "additionalProperties": false,
         "examples": [
           {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4"
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu"
           },
           {
             "conversationId": "g.unknowngroupaaaaaaaaaaaaaa"
@@ -7331,11 +7331,11 @@
           "kind": "success",
           "name": "release-group",
           "params": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4"
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu"
           },
           "result": {
             "canManageMembers": true,
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "createdAtMs": 1790000120000,
             "createdBy": "user:alice",
             "kind": "group",
@@ -7419,7 +7419,7 @@
             "conversationId": "c.conversationoneaaaaaaaaaaa"
           },
           {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4"
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu"
           },
           {
             "conversationId": "g.unknowngroupaaaaaaaaaaaaaa"
@@ -7598,73 +7598,73 @@
           "kind": "success",
           "name": "group-page",
           "params": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4"
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu"
           },
           "result": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "entries": [
               {
-                "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+                "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
                 "createdAtMs": 1790000120000,
                 "from": "user:alice",
                 "intent": "request",
                 "kind": "message",
                 "message": "alice created the group \"release\"",
                 "messageClass": "system",
-                "messageId": "5ab32029-8c44-5b8e-bcbe-c86ec030c109",
+                "messageId": "167aa57a-a088-589d-9f8c-0bdd17980c55",
                 "origin": {},
                 "system": {
                   "event": "created",
                   "memberId": "user:alice"
                 },
-                "to": "g.4lvgrfdnb4vtmpxk36wa55phb4"
+                "to": "g.5nwm5tv7i6fkxiryphjufinzvu"
               },
               {
-                "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+                "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
                 "createdAtMs": 1790000120001,
                 "from": "user:alice",
                 "intent": "request",
                 "kind": "message",
                 "message": "alice added worker",
                 "messageClass": "system",
-                "messageId": "1671b8fb-a962-5c8b-8691-d1b916ad24f1",
+                "messageId": "e69a67a1-4c5b-5882-9eb1-3f2cf52fda99",
                 "origin": {},
                 "system": {
                   "event": "member-added",
                   "memberId": "a.workeraaaaaaaaaaaaaaaaaaaa"
                 },
-                "to": "g.4lvgrfdnb4vtmpxk36wa55phb4"
+                "to": "g.5nwm5tv7i6fkxiryphjufinzvu"
               },
               {
-                "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+                "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
                 "createdAtMs": 1790000120002,
                 "from": "user:alice",
                 "intent": "request",
                 "kind": "message",
                 "message": "alice added reviewer",
                 "messageClass": "system",
-                "messageId": "8b41f47b-b650-54ea-bd75-560d3a59193b",
+                "messageId": "aeb4877f-228d-5c54-a7d3-d9efdde85930",
                 "origin": {},
                 "system": {
                   "event": "member-added",
                   "memberId": "a.revieweraaaaaaaaaaaaaaaaaa"
                 },
-                "to": "g.4lvgrfdnb4vtmpxk36wa55phb4"
+                "to": "g.5nwm5tv7i6fkxiryphjufinzvu"
               },
               {
-                "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+                "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
                 "createdAtMs": 1790000180000,
                 "from": "user:alice",
                 "intent": "request",
                 "kind": "message",
                 "message": "please cut the release",
                 "messageClass": "interaction",
-                "messageId": "8a6a4329-6c56-52bd-bf24-4f2dfe08022a",
+                "messageId": "9d8a1d0a-a425-54aa-aa4e-cf4181c07c44",
                 "origin": {},
-                "to": "g.4lvgrfdnb4vtmpxk36wa55phb4"
+                "to": "g.5nwm5tv7i6fkxiryphjufinzvu"
               },
               {
-                "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+                "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
                 "createdAtMs": 1790000240000,
                 "from": "user:alice",
                 "intent": "reply",
@@ -7674,34 +7674,34 @@
                 ],
                 "message": "please tag the release",
                 "messageClass": "interaction",
-                "messageId": "4adbe4a7-0c35-5e04-95ea-f5b7ffca27b4",
+                "messageId": "177b169b-10bc-5b64-b466-385489614053",
                 "origin": {},
                 "replyTo": {
                   "excerpt": "please cut the release",
                   "from": "user:alice",
-                  "messageId": "8a6a4329-6c56-52bd-bf24-4f2dfe08022a"
+                  "messageId": "9d8a1d0a-a425-54aa-aa4e-cf4181c07c44"
                 },
-                "to": "g.4lvgrfdnb4vtmpxk36wa55phb4"
+                "to": "g.5nwm5tv7i6fkxiryphjufinzvu"
               },
               {
-                "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+                "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
                 "createdAtMs": 1790000300000,
                 "from": "a.workeraaaaaaaaaaaaaaaaaaaa",
                 "intent": "reply",
                 "kind": "message",
                 "message": "tag is pushed",
                 "messageClass": "interaction",
-                "messageId": "b602ca69-3f2b-51ff-ac6b-4aa7a54cde63",
+                "messageId": "e92ae14b-dccb-57c9-ae32-6ec373320caa",
                 "origin": {},
                 "replyTo": {
                   "excerpt": "please tag the release",
                   "from": "user:alice",
-                  "messageId": "4adbe4a7-0c35-5e04-95ea-f5b7ffca27b4"
+                  "messageId": "177b169b-10bc-5b64-b466-385489614053"
                 },
-                "to": "g.4lvgrfdnb4vtmpxk36wa55phb4"
+                "to": "g.5nwm5tv7i6fkxiryphjufinzvu"
               }
             ],
-            "legacyConversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "legacyConversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "memberNames": {
               "a.revieweraaaaaaaaaaaaaaaaaa": "reviewer",
               "a.workeraaaaaaaaaaaaaaaaaaaa": "worker",
@@ -7862,11 +7862,11 @@
           "result": {
             "conversations": [
               {
-                "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+                "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
                 "kind": "group",
                 "lastMessageAtMs": 1790000300000,
-                "lastMessageId": "b602ca69-3f2b-51ff-ac6b-4aa7a54cde63",
-                "legacyConversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+                "lastMessageId": "e92ae14b-dccb-57c9-ae32-6ec373320caa",
+                "legacyConversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
                 "memberCount": 3,
                 "messageClass": "interaction",
                 "messages": 3,
@@ -7911,11 +7911,11 @@
           "result": {
             "conversations": [
               {
-                "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+                "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
                 "kind": "group",
                 "lastMessageAtMs": 1790000300000,
-                "lastMessageId": "b602ca69-3f2b-51ff-ac6b-4aa7a54cde63",
-                "legacyConversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+                "lastMessageId": "e92ae14b-dccb-57c9-ae32-6ec373320caa",
+                "legacyConversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
                 "memberCount": 3,
                 "messageClass": "interaction",
                 "messages": 3,
@@ -7936,17 +7936,17 @@
         "additionalProperties": false,
         "examples": [
           {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-add",
             "member": "reviewer"
           },
           {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-add-again",
             "member": "a.workeraaaaaaaaaaaaaaaaaaaa"
           },
           {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-add-ghost",
             "member": "ghost"
           }
@@ -7989,13 +7989,13 @@
           "kind": "success",
           "name": "add-reviewer",
           "params": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-add",
             "member": "reviewer"
           },
           "result": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
-            "entryId": "f4c36e3a-2b42-5e79-b9e8-4eee2d76d69d",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
+            "entryId": "058578ff-4309-5f4e-9261-c5424bc445c9",
             "members": [
               {
                 "addedBy": "user:alice",
@@ -8032,12 +8032,12 @@
           "kind": "success",
           "name": "already-a-member",
           "params": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-add-again",
             "member": "a.workeraaaaaaaaaaaaaaaaaaaa"
           },
           "result": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "entryId": null,
             "members": [
               {
@@ -8079,7 +8079,7 @@
           "kind": "invalid-params",
           "name": "missing-member",
           "params": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-add"
           }
         },
@@ -8095,7 +8095,7 @@
           "kind": "domain-error",
           "name": "unknown-agent",
           "params": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-add-ghost",
             "member": "ghost"
           }
@@ -8108,22 +8108,22 @@
         "additionalProperties": false,
         "examples": [
           {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-remove",
             "memberId": "a.revieweraaaaaaaaaaaaaaaaaa"
           },
           {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-remove-worker",
             "memberId": "a.workeraaaaaaaaaaaaaaaaaaaa"
           },
           {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-remove-again",
             "memberId": "a.revieweraaaaaaaaaaaaaaaaaa"
           },
           {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-leave",
             "memberId": "user:alice"
           }
@@ -8167,13 +8167,13 @@
           "kind": "success",
           "name": "remove-reviewer",
           "params": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-remove",
             "memberId": "a.revieweraaaaaaaaaaaaaaaaaa"
           },
           "result": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
-            "entryId": "6ec9a083-b66c-5e7f-89c6-6a81c2d5a6cf",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
+            "entryId": "aba9be73-451f-5ce8-b9aa-b864e56c0b13",
             "members": [
               {
                 "addedBy": "user:alice",
@@ -8201,13 +8201,13 @@
           "kind": "success",
           "name": "remove-worker",
           "params": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-remove-worker",
             "memberId": "a.workeraaaaaaaaaaaaaaaaaaaa"
           },
           "result": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
-            "entryId": "a15f9ec5-94e9-57ce-a8b4-1b3d26f399cf",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
+            "entryId": "f3fbb8c8-631c-5b70-acdf-ef44c98a213b",
             "members": [
               {
                 "addedBy": "user:alice",
@@ -8235,12 +8235,12 @@
           "kind": "success",
           "name": "not-a-member",
           "params": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-remove-again",
             "memberId": "a.revieweraaaaaaaaaaaaaaaaaa"
           },
           "result": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "entryId": null,
             "members": [
               {
@@ -8273,7 +8273,7 @@
           "kind": "invalid-params",
           "name": "missing-member-id",
           "params": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-remove"
           }
         },
@@ -8286,7 +8286,7 @@
           "kind": "domain-error",
           "name": "owner-cannot-leave",
           "params": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-leave",
             "memberId": "user:alice"
           }
@@ -8299,13 +8299,13 @@
         "additionalProperties": false,
         "examples": [
           {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-post-release-tag-01",
             "mentions": [
               "a.workeraaaaaaaaaaaaaaaaaaaa"
             ],
             "message": "please tag the release",
-            "replyTo": "8a6a4329-6c56-52bd-bf24-4f2dfe08022a",
+            "replyTo": "9d8a1d0a-a425-54aa-aa4e-cf4181c07c44",
             "summary": "please tag the release"
           },
           {
@@ -8315,7 +8315,7 @@
               "a.workeraaaaaaaaaaaaaaaaaaaa"
             ],
             "message": "please tag the release",
-            "replyTo": "8a6a4329-6c56-52bd-bf24-4f2dfe08022a",
+            "replyTo": "9d8a1d0a-a425-54aa-aa4e-cf4181c07c44",
             "summary": "please tag the release"
           }
         ],
@@ -8380,28 +8380,28 @@
           "kind": "success",
           "name": "owner-posts-reply",
           "params": {
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "idempotencyKey": "example-post-release-tag-01",
             "mentions": [
               "a.workeraaaaaaaaaaaaaaaaaaaa"
             ],
             "message": "please tag the release",
-            "replyTo": "8a6a4329-6c56-52bd-bf24-4f2dfe08022a",
+            "replyTo": "9d8a1d0a-a425-54aa-aa4e-cf4181c07c44",
             "summary": "please tag the release"
           },
           "result": {
             "actingPrincipal": "user:alice",
-            "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
+            "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
             "deliveries": [
               {
                 "accepted": true,
-                "conversationId": "g.4lvgrfdnb4vtmpxk36wa55phb4",
-                "messageId": "4adbe4a7-0c35-5e04-95ea-f5b7ffca27b4",
+                "conversationId": "g.5nwm5tv7i6fkxiryphjufinzvu",
+                "messageId": "177b169b-10bc-5b64-b466-385489614053",
                 "queued": false,
-                "target": "g.4lvgrfdnb4vtmpxk36wa55phb4"
+                "target": "g.5nwm5tv7i6fkxiryphjufinzvu"
               }
             ],
-            "messageId": "4adbe4a7-0c35-5e04-95ea-f5b7ffca27b4",
+            "messageId": "177b169b-10bc-5b64-b466-385489614053",
             "ok": true,
             "operationId": "example-post-release-tag-01"
           }
@@ -8421,7 +8421,7 @@
               "a.workeraaaaaaaaaaaaaaaaaaaa"
             ],
             "message": "please tag the release",
-            "replyTo": "8a6a4329-6c56-52bd-bf24-4f2dfe08022a",
+            "replyTo": "9d8a1d0a-a425-54aa-aa4e-cf4181c07c44",
             "summary": "please tag the release"
           }
         },
@@ -8443,7 +8443,7 @@
               "a.workeraaaaaaaaaaaaaaaaaaaa"
             ],
             "message": "please tag the release",
-            "replyTo": "8a6a4329-6c56-52bd-bf24-4f2dfe08022a",
+            "replyTo": "9d8a1d0a-a425-54aa-aa4e-cf4181c07c44",
             "summary": "please tag the release"
           }
         }
@@ -10820,19 +10820,19 @@
         "additionalProperties": false,
         "examples": [
           {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           {
             "org": "Not A Name"
           },
           {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           }
         ],
         "properties": {
@@ -10865,29 +10865,29 @@
           "kind": "success",
           "name": "created-and-published",
           "params": {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           "result": {
             "aclExisted": false,
             "aclSpace": {
               "createdAt": "2026-11-02T09:30:00Z",
-              "name": "group-hyprial-dev-acl",
+              "name": "group-mobe-dev-acl",
               "owner": "user:lin",
-              "spaceId": "space-hyprial-dev-acl"
+              "spaceId": "space-mobe-dev-acl"
             },
-            "aclSpaceId": "space-hyprial-dev-acl",
+            "aclSpaceId": "space-mobe-dev-acl",
             "casdoorGroup": "verified",
             "devicePublished": true,
             "existed": false,
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "published": true,
             "space": {
               "createdAt": "2026-11-02T09:30:00Z",
-              "name": "group-hyprial-dev",
+              "name": "group-mobe-dev",
               "owner": "user:lin",
-              "spaceId": "space-hyprial-dev"
+              "spaceId": "space-mobe-dev"
             },
-            "spaceId": "space-hyprial-dev",
+            "spaceId": "space-mobe-dev",
             "tailnetInitialized": true
           }
         },
@@ -10896,29 +10896,29 @@
           "kind": "success",
           "name": "resumed-without-republishing",
           "params": {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           "result": {
             "aclExisted": true,
             "aclSpace": {
               "createdAt": "2026-11-02T09:30:00Z",
-              "name": "group-hyprial-dev-acl",
+              "name": "group-mobe-dev-acl",
               "owner": "user:lin",
-              "spaceId": "space-hyprial-dev-acl"
+              "spaceId": "space-mobe-dev-acl"
             },
-            "aclSpaceId": "space-hyprial-dev-acl",
+            "aclSpaceId": "space-mobe-dev-acl",
             "casdoorGroup": "not-configured",
             "devicePublished": true,
             "existed": true,
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "published": true,
             "space": {
               "createdAt": "2026-11-02T09:30:00Z",
-              "name": "group-hyprial-dev",
+              "name": "group-mobe-dev",
               "owner": "user:lin",
-              "spaceId": "space-hyprial-dev"
+              "spaceId": "space-mobe-dev"
             },
-            "spaceId": "space-hyprial-dev",
+            "spaceId": "space-mobe-dev",
             "tailnetInitialized": true
           }
         },
@@ -10950,26 +10950,26 @@
             "code": "ambiguous-space",
             "data": {
               "count": 2,
-              "space": "group-hyprial-dev"
+              "space": "group-mobe-dev"
             },
             "message": "ambiguous-space: ambiguous-space"
           },
           "kind": "domain-error",
           "name": "ambiguous-directory-space",
           "params": {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           }
         },
         {
           "description": "the node has no device key to seed the new tailnet with",
           "error": {
             "code": "DEVICE_RECORD_MISSING",
-            "message": "no device record under the hyprial home; run login to provision the device key first"
+            "message": "no device record under the mobe home; run login to provision the device key first"
           },
           "kind": "domain-error",
           "name": "device-record-missing",
           "params": {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           }
         }
       ]
@@ -10981,20 +10981,20 @@
         "examples": [
           {
             "confirmed": false,
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           {
             "confirmed": true,
             "operationId": "00000000000000000000000000000002",
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           {
             "confirmed": true,
             "operationId": "stale",
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           }
         ],
         "properties": {
@@ -11032,7 +11032,7 @@
           "name": "preview",
           "params": {
             "confirmed": false,
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           "result": {
             "authorityDeviceId": "node-authority",
@@ -11044,10 +11044,10 @@
             "irreversible": true,
             "migrationDoc": "docs/guides/migration-oc7-org-lifecycle.md",
             "operationId": "00000000000000000000000000000002",
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "orgfsMarked": false,
             "phase": "pending-confirmation",
-            "spaceId": "space-hyprial-dev",
+            "spaceId": "space-mobe-dev",
             "tailnetClosed": false,
             "tailnetForgotten": false,
             "tailnetPhase": null
@@ -11060,12 +11060,12 @@
           "params": {
             "confirmed": true,
             "operationId": "00000000000000000000000000000002",
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           "result": {
             "authorityDeviceId": "node-authority",
             "confirmed": true,
-            "deletedRecord": "/home/alice/.hyprial/state/org/deleted-orgs/group-hyprial-dev.json",
+            "deletedRecord": "/home/alice/.mobe/state/org/deleted-orgs/group-mobe-dev.json",
             "deviceIds": [
               "node-1"
             ],
@@ -11073,10 +11073,10 @@
             "irreversible": true,
             "migrationDoc": "docs/guides/migration-oc7-org-lifecycle.md",
             "operationId": "00000000000000000000000000000002",
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "orgfsMarked": true,
             "phase": "complete",
-            "spaceId": "space-hyprial-dev",
+            "spaceId": "space-mobe-dev",
             "tailnetClosed": true,
             "tailnetForgotten": false,
             "tailnetPhase": "shutdown"
@@ -11098,26 +11098,26 @@
           "description": "the confirmation does not name the journaled preview operation",
           "error": {
             "code": "REMOVAL_CONFIRMATION_STALE",
-            "message": "Deletion confirmation for org 'group-hyprial-dev' is stale; re-run the preview and confirm its exact operation."
+            "message": "Deletion confirmation for org 'group-mobe-dev' is stale; re-run the preview and confirm its exact operation."
           },
           "kind": "domain-error",
           "name": "confirmation-stale",
           "params": {
             "confirmed": true,
             "operationId": "stale",
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           }
         },
         {
           "description": "the org is already marked deleted on this home",
           "error": {
             "code": "ORG_ALREADY_DELETED",
-            "message": "org 'group-hyprial-dev' is already marked deleted; follow docs/guides/migration-oc7-org-lifecycle.md"
+            "message": "org 'group-mobe-dev' is already marked deleted; follow docs/guides/migration-oc7-org-lifecycle.md"
           },
           "kind": "domain-error",
           "name": "already-deleted",
           "params": {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           }
         }
       ]
@@ -11128,10 +11128,10 @@
         "additionalProperties": false,
         "examples": [
           {
-            "link": "hyprial-invite:v2:eyJhY2xTcGFjZUlkIjoic3BhY2UtaHlwcmlhbC1kZXYtYWNsIiwiZXhwaXJlc0F0IjoiOTk5OS0wMS0wMVQwMDowMDowMFoiLCJpbnZpdGVyIjoiYWxpY2UiLCJpbnZpdGVyQWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImludml0ZXJEZXZpY2UiOiJub2RlLWF1dGhvcml0eSIsIm9yZyI6Imdyb3VwLWh5cHJpYWwtZGV2Iiwic3BhY2VJZCI6InNwYWNlLWh5cHJpYWwtZGV2IiwidGFpbG5ldCI6eyJhdXRob3JpdHkiOnsiYWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImNvbnRyb2xQb3J0Ijo3NDQ4LCJkZXZpY2VJZCI6Im5vZGUtYXV0aG9yaXR5IiwibWFzdGVyUHVibGljIjoibm9kZWtleToxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExIiwib3duZXIiOiJhbGljZSIsInNlcnZlclB1YmxpYyI6Im5vZGVrZXk6MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMiJ9LCJleHBpcmVzQXRNcyI6MjUzMzcwNzY0ODAwMDAwLCJpbnZpdGVJZCI6Imludml0ZS1leGFtcGxlIiwib3duZXIiOiJib2IiLCJ0YWlsbmV0SWQiOiJzcGFjZS1oeXByaWFsLWRldiIsInRva2VuIjoic3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NzcyIsInZlcnNpb24iOjJ9LCJ0b2tlbiI6InN5bnRoZXRpYy1leGFtcGxlIiwid29ya2Zsb3dTaGEyNTYiOiJmNWZmNzQ1MDkyNTMxNjUyNTZiMzllMDlkYTJiNmFhZWM3NWFmOTJlNzRlZWQ4NzZlOTEzYTE4YTgyMTY5MmRjIiwid29ya2Zsb3dZYW1sIjoic3RlcHM6XG4tIGtpbmQ6IGNvbm5lY3QtaW52aXRlclxuLSBraW5kOiBqb2luLW9yZ1xuLSBraW5kOiByZWdpc3Rlci1kZXZpY2Vcbi0ga2luZDogY29ubmVjdC1tZW1iZXJzXG52ZXJzaW9uOiAxXG4ifQ"
+            "link": "mobe-invite:v2:eyJhY2xTcGFjZUlkIjoic3BhY2UtbW9iZS1kZXYtYWNsIiwiZXhwaXJlc0F0IjoiOTk5OS0wMS0wMVQwMDowMDowMFoiLCJpbnZpdGVyIjoiYWxpY2UiLCJpbnZpdGVyQWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImludml0ZXJEZXZpY2UiOiJub2RlLWF1dGhvcml0eSIsIm9yZyI6Imdyb3VwLW1vYmUtZGV2Iiwic3BhY2VJZCI6InNwYWNlLW1vYmUtZGV2IiwidGFpbG5ldCI6eyJhdXRob3JpdHkiOnsiYWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImNvbnRyb2xQb3J0Ijo3NDQ4LCJkZXZpY2VJZCI6Im5vZGUtYXV0aG9yaXR5IiwibWFzdGVyUHVibGljIjoibm9kZWtleToxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExIiwib3duZXIiOiJhbGljZSIsInNlcnZlclB1YmxpYyI6Im5vZGVrZXk6MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMiJ9LCJleHBpcmVzQXRNcyI6MjUzMzcwNzY0ODAwMDAwLCJpbnZpdGVJZCI6Imludml0ZS1leGFtcGxlIiwib3duZXIiOiJib2IiLCJ0YWlsbmV0SWQiOiJzcGFjZS1tb2JlLWRldiIsInRva2VuIjoic3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NzcyIsInZlcnNpb24iOjJ9LCJ0b2tlbiI6InN5bnRoZXRpYy1leGFtcGxlIiwid29ya2Zsb3dTaGEyNTYiOiJmNWZmNzQ1MDkyNTMxNjUyNTZiMzllMDlkYTJiNmFhZWM3NWFmOTJlNzRlZWQ4NzZlOTEzYTE4YTgyMTY5MmRjIiwid29ya2Zsb3dZYW1sIjoic3RlcHM6XG4tIGtpbmQ6IGNvbm5lY3QtaW52aXRlclxuLSBraW5kOiBqb2luLW9yZ1xuLSBraW5kOiByZWdpc3Rlci1kZXZpY2Vcbi0ga2luZDogY29ubmVjdC1tZW1iZXJzXG52ZXJzaW9uOiAxXG4ifQ"
           },
           {
-            "link": "hyprial-invite:v2:eyJhY2xTcGFjZUlkIjoic3BhY2UtaHlwcmlhbC1kZXYtYWNsIiwiZXhwaXJlc0F0IjoiMjAwMC0wMS0wMVQwMDowMDowMFoiLCJpbnZpdGVyIjoiYWxpY2UiLCJpbnZpdGVyQWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImludml0ZXJEZXZpY2UiOiJub2RlLWF1dGhvcml0eSIsIm9yZyI6Imdyb3VwLWh5cHJpYWwtZGV2Iiwic3BhY2VJZCI6InNwYWNlLWh5cHJpYWwtZGV2IiwidGFpbG5ldCI6eyJhdXRob3JpdHkiOnsiYWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImNvbnRyb2xQb3J0Ijo3NDQ4LCJkZXZpY2VJZCI6Im5vZGUtYXV0aG9yaXR5IiwibWFzdGVyUHVibGljIjoibm9kZWtleToxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExIiwib3duZXIiOiJhbGljZSIsInNlcnZlclB1YmxpYyI6Im5vZGVrZXk6MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMiJ9LCJleHBpcmVzQXRNcyI6OTQ2Njg0ODAwMDAwLCJpbnZpdGVJZCI6Imludml0ZS1leGFtcGxlIiwib3duZXIiOiJib2IiLCJ0YWlsbmV0SWQiOiJzcGFjZS1oeXByaWFsLWRldiIsInRva2VuIjoic3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NzcyIsInZlcnNpb24iOjJ9LCJ0b2tlbiI6InN5bnRoZXRpYy1leGFtcGxlIiwid29ya2Zsb3dTaGEyNTYiOiJmNWZmNzQ1MDkyNTMxNjUyNTZiMzllMDlkYTJiNmFhZWM3NWFmOTJlNzRlZWQ4NzZlOTEzYTE4YTgyMTY5MmRjIiwid29ya2Zsb3dZYW1sIjoic3RlcHM6XG4tIGtpbmQ6IGNvbm5lY3QtaW52aXRlclxuLSBraW5kOiBqb2luLW9yZ1xuLSBraW5kOiByZWdpc3Rlci1kZXZpY2Vcbi0ga2luZDogY29ubmVjdC1tZW1iZXJzXG52ZXJzaW9uOiAxXG4ifQ"
+            "link": "mobe-invite:v2:eyJhY2xTcGFjZUlkIjoic3BhY2UtbW9iZS1kZXYtYWNsIiwiZXhwaXJlc0F0IjoiMjAwMC0wMS0wMVQwMDowMDowMFoiLCJpbnZpdGVyIjoiYWxpY2UiLCJpbnZpdGVyQWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImludml0ZXJEZXZpY2UiOiJub2RlLWF1dGhvcml0eSIsIm9yZyI6Imdyb3VwLW1vYmUtZGV2Iiwic3BhY2VJZCI6InNwYWNlLW1vYmUtZGV2IiwidGFpbG5ldCI6eyJhdXRob3JpdHkiOnsiYWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImNvbnRyb2xQb3J0Ijo3NDQ4LCJkZXZpY2VJZCI6Im5vZGUtYXV0aG9yaXR5IiwibWFzdGVyUHVibGljIjoibm9kZWtleToxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExIiwib3duZXIiOiJhbGljZSIsInNlcnZlclB1YmxpYyI6Im5vZGVrZXk6MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMiJ9LCJleHBpcmVzQXRNcyI6OTQ2Njg0ODAwMDAwLCJpbnZpdGVJZCI6Imludml0ZS1leGFtcGxlIiwib3duZXIiOiJib2IiLCJ0YWlsbmV0SWQiOiJzcGFjZS1tb2JlLWRldiIsInRva2VuIjoic3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NzcyIsInZlcnNpb24iOjJ9LCJ0b2tlbiI6InN5bnRoZXRpYy1leGFtcGxlIiwid29ya2Zsb3dTaGEyNTYiOiJmNWZmNzQ1MDkyNTMxNjUyNTZiMzllMDlkYTJiNmFhZWM3NWFmOTJlNzRlZWQ4NzZlOTEzYTE4YTgyMTY5MmRjIiwid29ya2Zsb3dZYW1sIjoic3RlcHM6XG4tIGtpbmQ6IGNvbm5lY3QtaW52aXRlclxuLSBraW5kOiBqb2luLW9yZ1xuLSBraW5kOiByZWdpc3Rlci1kZXZpY2Vcbi0ga2luZDogY29ubmVjdC1tZW1iZXJzXG52ZXJzaW9uOiAxXG4ifQ"
           }
         ],
         "properties": {
@@ -11157,11 +11157,11 @@
           "kind": "success",
           "name": "bootstrap-complete",
           "params": {
-            "link": "hyprial-invite:v2:eyJhY2xTcGFjZUlkIjoic3BhY2UtaHlwcmlhbC1kZXYtYWNsIiwiZXhwaXJlc0F0IjoiOTk5OS0wMS0wMVQwMDowMDowMFoiLCJpbnZpdGVyIjoiYWxpY2UiLCJpbnZpdGVyQWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImludml0ZXJEZXZpY2UiOiJub2RlLWF1dGhvcml0eSIsIm9yZyI6Imdyb3VwLWh5cHJpYWwtZGV2Iiwic3BhY2VJZCI6InNwYWNlLWh5cHJpYWwtZGV2IiwidGFpbG5ldCI6eyJhdXRob3JpdHkiOnsiYWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImNvbnRyb2xQb3J0Ijo3NDQ4LCJkZXZpY2VJZCI6Im5vZGUtYXV0aG9yaXR5IiwibWFzdGVyUHVibGljIjoibm9kZWtleToxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExIiwib3duZXIiOiJhbGljZSIsInNlcnZlclB1YmxpYyI6Im5vZGVrZXk6MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMiJ9LCJleHBpcmVzQXRNcyI6MjUzMzcwNzY0ODAwMDAwLCJpbnZpdGVJZCI6Imludml0ZS1leGFtcGxlIiwib3duZXIiOiJib2IiLCJ0YWlsbmV0SWQiOiJzcGFjZS1oeXByaWFsLWRldiIsInRva2VuIjoic3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NzcyIsInZlcnNpb24iOjJ9LCJ0b2tlbiI6InN5bnRoZXRpYy1leGFtcGxlIiwid29ya2Zsb3dTaGEyNTYiOiJmNWZmNzQ1MDkyNTMxNjUyNTZiMzllMDlkYTJiNmFhZWM3NWFmOTJlNzRlZWQ4NzZlOTEzYTE4YTgyMTY5MmRjIiwid29ya2Zsb3dZYW1sIjoic3RlcHM6XG4tIGtpbmQ6IGNvbm5lY3QtaW52aXRlclxuLSBraW5kOiBqb2luLW9yZ1xuLSBraW5kOiByZWdpc3Rlci1kZXZpY2Vcbi0ga2luZDogY29ubmVjdC1tZW1iZXJzXG52ZXJzaW9uOiAxXG4ifQ"
+            "link": "mobe-invite:v2:eyJhY2xTcGFjZUlkIjoic3BhY2UtbW9iZS1kZXYtYWNsIiwiZXhwaXJlc0F0IjoiOTk5OS0wMS0wMVQwMDowMDowMFoiLCJpbnZpdGVyIjoiYWxpY2UiLCJpbnZpdGVyQWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImludml0ZXJEZXZpY2UiOiJub2RlLWF1dGhvcml0eSIsIm9yZyI6Imdyb3VwLW1vYmUtZGV2Iiwic3BhY2VJZCI6InNwYWNlLW1vYmUtZGV2IiwidGFpbG5ldCI6eyJhdXRob3JpdHkiOnsiYWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImNvbnRyb2xQb3J0Ijo3NDQ4LCJkZXZpY2VJZCI6Im5vZGUtYXV0aG9yaXR5IiwibWFzdGVyUHVibGljIjoibm9kZWtleToxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExIiwib3duZXIiOiJhbGljZSIsInNlcnZlclB1YmxpYyI6Im5vZGVrZXk6MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMiJ9LCJleHBpcmVzQXRNcyI6MjUzMzcwNzY0ODAwMDAwLCJpbnZpdGVJZCI6Imludml0ZS1leGFtcGxlIiwib3duZXIiOiJib2IiLCJ0YWlsbmV0SWQiOiJzcGFjZS1tb2JlLWRldiIsInRva2VuIjoic3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NzcyIsInZlcnNpb24iOjJ9LCJ0b2tlbiI6InN5bnRoZXRpYy1leGFtcGxlIiwid29ya2Zsb3dTaGEyNTYiOiJmNWZmNzQ1MDkyNTMxNjUyNTZiMzllMDlkYTJiNmFhZWM3NWFmOTJlNzRlZWQ4NzZlOTEzYTE4YTgyMTY5MmRjIiwid29ya2Zsb3dZYW1sIjoic3RlcHM6XG4tIGtpbmQ6IGNvbm5lY3QtaW52aXRlclxuLSBraW5kOiBqb2luLW9yZ1xuLSBraW5kOiByZWdpc3Rlci1kZXZpY2Vcbi0ga2luZDogY29ubmVjdC1tZW1iZXJzXG52ZXJzaW9uOiAxXG4ifQ"
           },
           "result": {
-            "org": "group-hyprial-dev",
-            "spaceId": "space-hyprial-dev",
+            "org": "group-mobe-dev",
+            "spaceId": "space-mobe-dev",
             "steps": [
               {
                 "detail": "tailnet redeemed; selected roster candidates mapped",
@@ -11207,7 +11207,7 @@
           "kind": "domain-error",
           "name": "expired-invite",
           "params": {
-            "link": "hyprial-invite:v2:eyJhY2xTcGFjZUlkIjoic3BhY2UtaHlwcmlhbC1kZXYtYWNsIiwiZXhwaXJlc0F0IjoiMjAwMC0wMS0wMVQwMDowMDowMFoiLCJpbnZpdGVyIjoiYWxpY2UiLCJpbnZpdGVyQWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImludml0ZXJEZXZpY2UiOiJub2RlLWF1dGhvcml0eSIsIm9yZyI6Imdyb3VwLWh5cHJpYWwtZGV2Iiwic3BhY2VJZCI6InNwYWNlLWh5cHJpYWwtZGV2IiwidGFpbG5ldCI6eyJhdXRob3JpdHkiOnsiYWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImNvbnRyb2xQb3J0Ijo3NDQ4LCJkZXZpY2VJZCI6Im5vZGUtYXV0aG9yaXR5IiwibWFzdGVyUHVibGljIjoibm9kZWtleToxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExIiwib3duZXIiOiJhbGljZSIsInNlcnZlclB1YmxpYyI6Im5vZGVrZXk6MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMiJ9LCJleHBpcmVzQXRNcyI6OTQ2Njg0ODAwMDAwLCJpbnZpdGVJZCI6Imludml0ZS1leGFtcGxlIiwib3duZXIiOiJib2IiLCJ0YWlsbmV0SWQiOiJzcGFjZS1oeXByaWFsLWRldiIsInRva2VuIjoic3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NzcyIsInZlcnNpb24iOjJ9LCJ0b2tlbiI6InN5bnRoZXRpYy1leGFtcGxlIiwid29ya2Zsb3dTaGEyNTYiOiJmNWZmNzQ1MDkyNTMxNjUyNTZiMzllMDlkYTJiNmFhZWM3NWFmOTJlNzRlZWQ4NzZlOTEzYTE4YTgyMTY5MmRjIiwid29ya2Zsb3dZYW1sIjoic3RlcHM6XG4tIGtpbmQ6IGNvbm5lY3QtaW52aXRlclxuLSBraW5kOiBqb2luLW9yZ1xuLSBraW5kOiByZWdpc3Rlci1kZXZpY2Vcbi0ga2luZDogY29ubmVjdC1tZW1iZXJzXG52ZXJzaW9uOiAxXG4ifQ"
+            "link": "mobe-invite:v2:eyJhY2xTcGFjZUlkIjoic3BhY2UtbW9iZS1kZXYtYWNsIiwiZXhwaXJlc0F0IjoiMjAwMC0wMS0wMVQwMDowMDowMFoiLCJpbnZpdGVyIjoiYWxpY2UiLCJpbnZpdGVyQWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImludml0ZXJEZXZpY2UiOiJub2RlLWF1dGhvcml0eSIsIm9yZyI6Imdyb3VwLW1vYmUtZGV2Iiwic3BhY2VJZCI6InNwYWNlLW1vYmUtZGV2IiwidGFpbG5ldCI6eyJhdXRob3JpdHkiOnsiYWRkcmVzcyI6InRjcDovLzEyNy4wLjAuMTo3NDQ3I3N5bnRoZXRpYyIsImNvbnRyb2xQb3J0Ijo3NDQ4LCJkZXZpY2VJZCI6Im5vZGUtYXV0aG9yaXR5IiwibWFzdGVyUHVibGljIjoibm9kZWtleToxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExIiwib3duZXIiOiJhbGljZSIsInNlcnZlclB1YmxpYyI6Im5vZGVrZXk6MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMiJ9LCJleHBpcmVzQXRNcyI6OTQ2Njg0ODAwMDAwLCJpbnZpdGVJZCI6Imludml0ZS1leGFtcGxlIiwib3duZXIiOiJib2IiLCJ0YWlsbmV0SWQiOiJzcGFjZS1tb2JlLWRldiIsInRva2VuIjoic3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NzcyIsInZlcnNpb24iOjJ9LCJ0b2tlbiI6InN5bnRoZXRpYy1leGFtcGxlIiwid29ya2Zsb3dTaGEyNTYiOiJmNWZmNzQ1MDkyNTMxNjUyNTZiMzllMDlkYTJiNmFhZWM3NWFmOTJlNzRlZWQ4NzZlOTEzYTE4YTgyMTY5MmRjIiwid29ya2Zsb3dZYW1sIjoic3RlcHM6XG4tIGtpbmQ6IGNvbm5lY3QtaW52aXRlclxuLSBraW5kOiBqb2luLW9yZ1xuLSBraW5kOiByZWdpc3Rlci1kZXZpY2Vcbi0ga2luZDogY29ubmVjdC1tZW1iZXJzXG52ZXJzaW9uOiAxXG4ifQ"
           }
         }
       ]
@@ -11277,7 +11277,7 @@
           "result": {
             "candidates": [
               {
-                "path": "/tmp/hyprial-example/org-context/pending.json",
+                "path": "/tmp/mobe-example/org-context/pending.json",
                 "publisher": "user:lin",
                 "receivedAt": "2026-11-02T09:30:00Z",
                 "source": "node-2",
@@ -11321,7 +11321,7 @@
           "result": {
             "candidates": [
               {
-                "path": "/tmp/hyprial-example/org-context/pending.json",
+                "path": "/tmp/mobe-example/org-context/pending.json",
                 "publisher": "user:lin",
                 "receivedAt": "2026-11-02T09:30:00Z",
                 "source": "node-2",
@@ -11338,7 +11338,7 @@
             "responseCount": 1,
             "source": "orgfs",
             "sourceTargetHint": "use --from user:<name>",
-            "spaceId": "space-hyprial-context"
+            "spaceId": "space-mobe-context"
           }
         },
         {
@@ -11362,7 +11362,7 @@
                 "node-2"
               ]
             },
-            "message": "org-context source is not an online hyprial target"
+            "message": "org-context source is not an online mobe target"
           },
           "kind": "domain-error",
           "name": "source-unreachable",
@@ -11376,7 +11376,7 @@
           "error": {
             "code": "ORG_SPACE_NOT_JOINED",
             "data": {
-              "hint": "hyprial org fs space join <spaceId>"
+              "hint": "mobe org fs space join <spaceId>"
             },
             "message": "this node has not joined the org-context space"
           },
@@ -11392,8 +11392,8 @@
             "code": "ambiguous-space",
             "data": {
               "count": 2,
-              "org": "group-hyprial-dev",
-              "space": "group-hyprial-dev"
+              "org": "group-mobe-dev",
+              "space": "group-mobe-dev"
             },
             "message": "more than one space carries the org directory name"
           },
@@ -11412,11 +11412,11 @@
         "additionalProperties": false,
         "examples": [
           {
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "user": "user:bob@example"
           },
           {
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "user": "a:b"
           },
           {
@@ -11424,7 +11424,7 @@
             "user": "user:bob@example"
           },
           {
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "user": "user:bob@example"
           }
         ],
@@ -11459,28 +11459,28 @@
           "kind": "success",
           "name": "invite-created",
           "params": {
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "user": "user:bob@example"
           },
           "result": {
             "aclMember": {
               "mode": "ro",
-              "spaceId": "space-hyprial-dev-acl",
+              "spaceId": "space-mobe-dev-acl",
               "user": "user:bob@example"
             },
-            "aclSpaceId": "space-hyprial-dev-acl",
-            "command": "hyprial org join 'https://hyprial.ai/join#v2.example-payload'",
-            "deepLink": "hyprial://join#v2.example-payload",
+            "aclSpaceId": "space-mobe-dev-acl",
+            "command": "mobe org join 'https://hyprial.ai/join#v2.example-payload'",
+            "deepLink": "mobe://join#v2.example-payload",
             "expiresAt": "2026-11-02T10:30:00Z",
-            "invite": "hyprial-invite:v2:example-payload",
+            "invite": "mobe-invite:v2:example-payload",
             "link": "https://hyprial.ai/join#v2.example-payload",
             "member": {
               "mode": "rw",
-              "spaceId": "space-hyprial-dev",
+              "spaceId": "space-mobe-dev",
               "user": "user:bob@example"
             },
-            "org": "group-hyprial-dev",
-            "spaceId": "space-hyprial-dev",
+            "org": "group-mobe-dev",
+            "spaceId": "space-mobe-dev",
             "user": "user:bob@example"
           }
         },
@@ -11493,7 +11493,7 @@
           "kind": "invalid-params",
           "name": "user-missing",
           "params": {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           }
         },
         {
@@ -11505,7 +11505,7 @@
           "kind": "semantic-param-error",
           "name": "user-not-a-user-uri",
           "params": {
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "user": "a:b"
           }
         },
@@ -11531,7 +11531,7 @@
           "kind": "domain-error",
           "name": "address-not-written",
           "params": {
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "user": "user:bob@example"
           }
         }
@@ -11668,8 +11668,8 @@
             "link": "https://hyprial.ai/join#v2.example-payload"
           },
           "result": {
-            "org": "group-hyprial-dev",
-            "spaceId": "space-hyprial-dev",
+            "org": "group-mobe-dev",
+            "spaceId": "space-mobe-dev",
             "steps": [
               {
                 "detail": "tailnet redeemed; selected roster candidates mapped",
@@ -11733,7 +11733,7 @@
           "error": {
             "code": "no-holder-online",
             "data": {
-              "spaceId": "space-hyprial-dev"
+              "spaceId": "space-mobe-dev"
             },
             "message": "no-holder-online: sync timed out waiting for a holder"
           },
@@ -11751,10 +11751,10 @@
         "additionalProperties": false,
         "examples": [
           {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           }
         ],
         "properties": {
@@ -11799,7 +11799,7 @@
           "kind": "success",
           "name": "pending-confirmation",
           "params": {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           "result": {
             "authorityDeviceId": "node-authority",
@@ -11809,13 +11809,13 @@
             ],
             "expectedRevision": 3,
             "operationId": "00000000000000000000000000000001",
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "owner": "alice",
             "phase": "pending-confirmation",
             "reason": "operator-removal",
             "role": "member",
-            "spaceId": "space-hyprial-dev",
-            "tailnetId": "space-hyprial-dev",
+            "spaceId": "space-mobe-dev",
+            "tailnetId": "space-mobe-dev",
             "targetIdentityDigests": {
               "node-1": "ff0c09a66b307adf9ec40813a6e4c8d67836af263c12da35b6096ec152dfe2a2"
             },
@@ -11846,7 +11846,7 @@
           "kind": "domain-error",
           "name": "authority-refused",
           "params": {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           }
         }
       ]
@@ -11884,9 +11884,9 @@
                 "current": false,
                 "devices": 3,
                 "kind": "work",
-                "org": "group-hyprial-dev",
+                "org": "group-mobe-dev",
                 "role": "owner",
-                "spaceId": "space-hyprial-dev",
+                "spaceId": "space-mobe-dev",
                 "state": "active"
               }
             ]
@@ -11933,7 +11933,7 @@
             "code": "ambiguous-space",
             "data": {
               "count": 2,
-              "space": "group-hyprial-dev"
+              "space": "group-mobe-dev"
             },
             "message": "more than one space carries the org directory name"
           },
@@ -11949,11 +11949,11 @@
         "additionalProperties": false,
         "examples": [
           {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           {},
           {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           }
         ],
         "properties": {
@@ -11980,12 +11980,12 @@
           "kind": "success",
           "name": "configured-network",
           "params": {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           },
           "result": {
             "dataProblems": [],
             "directory": {
-              "group-hyprial-dev": [
+              "group-mobe-dev": [
                 {
                   "addressPresent": true,
                   "clientPublic": "nodekey:2222222222222222222222222222222222222222222222222222222222222222",
@@ -12000,7 +12000,7 @@
               ]
             },
             "directoryPending": {
-              "group-hyprial-dev": {
+              "group-mobe-dev": {
                 "contentPending": []
               }
             },
@@ -12012,7 +12012,7 @@
               }
             ],
             "orgs": [
-              "group-hyprial-dev"
+              "group-mobe-dev"
             ],
             "paneStatus": {
               "directory": {
@@ -12139,15 +12139,15 @@
           "error": {
             "code": "unknown-space",
             "data": {
-              "org": "group-hyprial-dev",
-              "space": "group-hyprial-dev"
+              "org": "group-mobe-dev",
+              "space": "group-mobe-dev"
             },
             "message": "unknown-space"
           },
           "kind": "domain-error",
           "name": "unknown-space",
           "params": {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           }
         }
       ]
@@ -12189,7 +12189,7 @@
           "kind": "invalid-params",
           "name": "schema-invalid",
           "params": {
-            "org": "group-hyprial-dev"
+            "org": "group-mobe-dev"
           }
         },
         {
@@ -12210,11 +12210,11 @@
         "additionalProperties": false,
         "examples": [
           {
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "user": "user:alex"
           },
           {
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "user": "user:alex"
           }
         ],
@@ -12266,7 +12266,7 @@
           "kind": "success",
           "name": "pending-confirmation",
           "params": {
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "user": "user:alex"
           },
           "result": {
@@ -12277,13 +12277,13 @@
             ],
             "expectedRevision": 3,
             "operationId": "00000000000000000000000000000001",
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "owner": "alex",
             "phase": "pending-confirmation",
             "reason": "operator-removal",
             "role": "authority",
-            "spaceId": "space-hyprial-dev",
-            "tailnetId": "space-hyprial-dev",
+            "spaceId": "space-mobe-dev",
+            "tailnetId": "space-mobe-dev",
             "targetIdentityDigests": {
               "node-alex": "39dc5614918a3ca7b85bc3374a1350ca5f5f04fef5f3b412769bfee2ce45c553"
             },
@@ -12303,7 +12303,7 @@
           "kind": "invalid-params",
           "name": "schema-invalid",
           "params": {
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "user": 4
           }
         },
@@ -12316,7 +12316,7 @@
           "kind": "domain-error",
           "name": "authority-refused",
           "params": {
-            "org": "group-hyprial-dev",
+            "org": "group-mobe-dev",
             "user": "user:alex"
           }
         }
@@ -12367,10 +12367,10 @@
             "apply": true,
             "candidates": [
               {
-                "org": "group-hyprial-dev",
+                "org": "group-mobe-dev",
                 "reason": "missing-acl-policy",
                 "repairable": true,
-                "spaceId": "space-hyprial-dev"
+                "spaceId": "space-mobe-dev"
               }
             ],
             "repaired": [
@@ -12378,23 +12378,23 @@
                 "aclExisted": true,
                 "aclSpace": {
                   "createdAt": "2026-11-03T00:00:00+00:00",
-                  "name": "group-hyprial-dev-acl",
+                  "name": "group-mobe-dev-acl",
                   "owner": "user:alice",
-                  "spaceId": "space-hyprial-dev-acl"
+                  "spaceId": "space-mobe-dev-acl"
                 },
-                "aclSpaceId": "space-hyprial-dev-acl",
+                "aclSpaceId": "space-mobe-dev-acl",
                 "casdoorGroup": "not-configured",
                 "devicePublished": false,
                 "existed": true,
-                "org": "group-hyprial-dev",
+                "org": "group-mobe-dev",
                 "published": false,
                 "space": {
                   "createdAt": "2026-11-03T00:00:00+00:00",
-                  "name": "group-hyprial-dev",
+                  "name": "group-mobe-dev",
                   "owner": "user:alice",
-                  "spaceId": "space-hyprial-dev"
+                  "spaceId": "space-mobe-dev"
                 },
-                "spaceId": "space-hyprial-dev",
+                "spaceId": "space-mobe-dev",
                 "tailnetInitialized": true
               }
             ]
@@ -12492,7 +12492,7 @@
           },
           "result": {
             "enabled": true,
-            "path": "/tmp/hyprial-write-example/state/orgfs/spaces/b363d762-a06e-496d-94d0-e4695b66e206/checkout",
+            "path": "/tmp/mobe-write-example/state/orgfs/spaces/b363d762-a06e-496d-94d0-e4695b66e206/checkout",
             "spaceId": "b363d762-a06e-496d-94d0-e4695b66e206"
           }
         },
@@ -12521,7 +12521,7 @@
           "reason": "Disabling an unconfigured checkout returns enabled=false and its deterministic checkout path.",
           "result": {
             "enabled": false,
-            "path": "/tmp/hyprial-write-example/state/orgfs/spaces/b363d762-a06e-496d-94d0-e4695b66e206/checkout",
+            "path": "/tmp/mobe-write-example/state/orgfs/spaces/b363d762-a06e-496d-94d0-e4695b66e206/checkout",
             "spaceId": "b363d762-a06e-496d-94d0-e4695b66e206"
           }
         },
@@ -12614,12 +12614,12 @@
         "additionalProperties": false,
         "examples": [
           {
-            "destination": "/tmp/hyprial-write-example/output.bin",
+            "destination": "/tmp/mobe-write-example/output.bin",
             "node": "orgfs:example:b363d762-a06e-496d-94d0-e4695b66e206:89fd8adf4f8f43f48f475bef6914c61f",
             "spaceId": "b363d762-a06e-496d-94d0-e4695b66e206"
           },
           {
-            "destination": "/tmp/hyprial-write-example/output.bin",
+            "destination": "/tmp/mobe-write-example/output.bin",
             "node": "orgfs:example:b363d762-a06e-496d-94d0-e4695b66e206:89fd8adf4f8f43f48f475bef6914c61f",
             "spaceId": "missing-space"
           },
@@ -12629,7 +12629,7 @@
             "spaceId": "b363d762-a06e-496d-94d0-e4695b66e206"
           },
           {
-            "destination": "/tmp/hyprial-write-example/output.bin",
+            "destination": "/tmp/mobe-write-example/output.bin",
             "node": "orgfs:example:b363d762-a06e-496d-94d0-e4695b66e206:89fd8adf4f8f43f48f475bef6914c61f",
             "spaceId": "b363d762-a06e-496d-94d0-e4695b66e206"
           }
@@ -12676,7 +12676,7 @@
           "kind": "success",
           "name": "producer-success",
           "params": {
-            "destination": "/tmp/hyprial-write-example/output.bin",
+            "destination": "/tmp/mobe-write-example/output.bin",
             "node": "orgfs:example:b363d762-a06e-496d-94d0-e4695b66e206:89fd8adf4f8f43f48f475bef6914c61f",
             "spaceId": "b363d762-a06e-496d-94d0-e4695b66e206"
           },
@@ -12710,7 +12710,7 @@
           "kind": "domain-error",
           "name": "missing-space",
           "params": {
-            "destination": "/tmp/hyprial-write-example/output.bin",
+            "destination": "/tmp/mobe-write-example/output.bin",
             "node": "orgfs:example:b363d762-a06e-496d-94d0-e4695b66e206:89fd8adf4f8f43f48f475bef6914c61f",
             "spaceId": "missing-space"
           }
@@ -12738,7 +12738,7 @@
           "kind": "empty",
           "name": "empty-export",
           "params": {
-            "destination": "/tmp/hyprial-write-example/output.bin",
+            "destination": "/tmp/mobe-write-example/output.bin",
             "node": "orgfs:example:b363d762-a06e-496d-94d0-e4695b66e206:89fd8adf4f8f43f48f475bef6914c61f",
             "spaceId": "b363d762-a06e-496d-94d0-e4695b66e206"
           },
@@ -12780,12 +12780,12 @@
         "examples": [
           {
             "path": "payload.bin",
-            "source": "/tmp/hyprial-write-example/input.bin",
+            "source": "/tmp/mobe-write-example/input.bin",
             "spaceId": "b363d762-a06e-496d-94d0-e4695b66e206"
           },
           {
             "path": "payload.bin",
-            "source": "/tmp/hyprial-write-example/input.bin",
+            "source": "/tmp/mobe-write-example/input.bin",
             "spaceId": "missing-space"
           },
           {
@@ -12795,7 +12795,7 @@
           },
           {
             "path": "payload.bin",
-            "source": "/tmp/hyprial-write-example/input.bin",
+            "source": "/tmp/mobe-write-example/input.bin",
             "spaceId": "b363d762-a06e-496d-94d0-e4695b66e206"
           }
         ],
@@ -12836,7 +12836,7 @@
           "name": "producer-success",
           "params": {
             "path": "payload.bin",
-            "source": "/tmp/hyprial-write-example/input.bin",
+            "source": "/tmp/mobe-write-example/input.bin",
             "spaceId": "b363d762-a06e-496d-94d0-e4695b66e206"
           },
           "result": {
@@ -12870,7 +12870,7 @@
           "name": "missing-space",
           "params": {
             "path": "payload.bin",
-            "source": "/tmp/hyprial-write-example/input.bin",
+            "source": "/tmp/mobe-write-example/input.bin",
             "spaceId": "missing-space"
           }
         },
@@ -12897,16 +12897,16 @@
           "error": {
             "code": "ATTACHMENT_PATH_REFUSED",
             "data": {
-              "path": "/tmp/hyprial-write-example/input.bin",
+              "path": "/tmp/mobe-write-example/input.bin",
               "reason": "empty"
             },
-            "message": "/tmp/hyprial-write-example/input.bin is empty"
+            "message": "/tmp/mobe-write-example/input.bin is empty"
           },
           "kind": "domain-error",
           "name": "empty-file-refused",
           "params": {
             "path": "payload.bin",
-            "source": "/tmp/hyprial-write-example/input.bin",
+            "source": "/tmp/mobe-write-example/input.bin",
             "spaceId": "b363d762-a06e-496d-94d0-e4695b66e206"
           }
         },
@@ -15087,7 +15087,7 @@
                 "phase": "thinking",
                 "progressEvent": true,
                 "recipient": "user:alice",
-                "schema": "hyprial-progress-event/v1",
+                "schema": "mobe-progress-event/v1",
                 "seq": 1,
                 "summary": "working"
               }

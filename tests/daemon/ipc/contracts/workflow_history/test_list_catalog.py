@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
 from tests.daemon.ipc.contracts.agent.selector_fence.test_selector_fence import (
     _register_live_session, app as app,
 )
@@ -75,7 +75,7 @@ def test_nonowner_archive_is_filtered_by_verified_caller(app):
 
 
 def test_missing_binding_cannot_fall_back_to_legacy(archive, monkeypatch):
-    from hyprial.daemon.impl.ipc import router
+    from mobe.daemon.impl.ipc import router
     from tests.daemon.ipc.contracts.fallback_guard.test_migrated_fallbacks import _WithoutOne
 
     name = "workflow.history.list"
@@ -97,7 +97,7 @@ def test_limit_is_clamped_to_500_with_descending_archive_order(archive):
 
 
 def test_worker_relay_still_refuses_history_list():
-    from hyprial.kernel import WorkerBinding, WorkerChannelError, bound_request
+    from mobe.kernel import WorkerBinding, WorkerChannelError, bound_request
 
     binding = WorkerBinding("agent:op:node-1:worker", "session", "epoch")
     with pytest.raises(WorkerChannelError) as caught:
@@ -119,7 +119,7 @@ def test_socket_preserves_nonobject_validation_and_restore(tmp_path, monkeypatch
     import os
     import threading
 
-    from hyprial.kernel import RequestPortError, daemon_request_once, ipc_errors
+    from mobe.kernel import RequestPortError, daemon_request_once, ipc_errors
     from tests.daemon.application.transport.resilience.support import _IdleRuntime
 
     app = application(tmp_path)

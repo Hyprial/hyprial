@@ -1,4 +1,4 @@
-"""CLI contract for ``hyprial user``: the name-only person registry.
+"""CLI contract for ``mobe user``: the name-only person registry.
 
 R3 of the user-to-IM binding removal: ``add``, ``show`` and ``list`` read and
 write ``identity.users.add|list``; ``bind``, ``unbind``, ``whois``, the
@@ -15,10 +15,10 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 class FakeIdentityDaemon:
@@ -85,7 +85,7 @@ def identity_cli(
     (home / "settings.json").write_text(
         json.dumps({"version": 1, "owner": "owner@example.com"}), encoding="utf-8"
     )
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
     daemon = FakeIdentityDaemon()
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon)

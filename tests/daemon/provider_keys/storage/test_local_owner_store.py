@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import storage
-from hyprial.identity import ProviderKeys
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.provider_keys import storage
+from mobe.identity import ProviderKeys
+from mobe.kernel import ipc_errors
 
 KEY_ID = "pk.mfrggzdfmztwq2lknnwg23tpob"
 AGENT = "0123abcd-4567-4890-abcd-ef0123456789"
@@ -35,7 +35,7 @@ def _cas_worker(home_str: str, path: str, expect_version: str | None, create_onl
     (sync_dir / f"{value}.json").write_text(json.dumps(outcome), encoding="utf-8")
 
 
-def test_local_resolver_stores_under_hyprial_home_state(tmp_path: Path) -> None:
+def test_local_resolver_stores_under_mobe_home_state(tmp_path: Path) -> None:
     resolver = storage.LocalSpaceResolver(tmp_path)
     assert isinstance(resolver, storage.OwnerSpaceResolver)
 

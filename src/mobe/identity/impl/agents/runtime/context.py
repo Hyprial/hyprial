@@ -1,0 +1,783 @@
+"""Resolved agent-home P2 roots and non-secret tool environment profiles.
+This shared boundary resolves one durable Agent identity into immutable launch roots.
+
+Decision (agent-git-identity, 2026-11-03): the built-in person tool profile
+constant and its personal literals were removed; the git
+author is resolved at runtime by runtime.tool_profile in the mandated order
+(per-agent pair, owner profile fields, owner global git config, agent identity,
+stable GIT_AUTHOR_UNRESOLVED error) and profile value types live in
+runtime.tool_profile, re-exported here for established import paths.
+
+Decision (A8, 2026-12-03; owner approved): the Codex credential preflight
+raises the neutral HARNESS_CREDENTIAL_MISSING instead of
+CODEX_CREDENTIAL_MISSING, because the Daemon Request contract names no
+concrete harness.  The error's own data (reason, path, remediation) is
+unchanged here; it does not reach the agent.start caller, and data.harness is
+attached by the agent.start orchestration.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import shlex
+import stat
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Iterable
+
+from mobe.kernel import (
+    PrivateAccessUnsupported,
+    harden_private_path,
+    ipc_errors,
+    private_metadata_violation,
+)
+
+from mobe.identity.impl.agents.home.config  import (
+    NATIVE_CONFIG_MAPPING_VERSION,
+    ConfigManifest,
+    ConfigProjectionReceipt,
+    NativeConfigProjection,
+    build_native_projection,
+    materialize_native_projection,
+    require_agent_config,
+    validate_agent_config_location,
+)
+from mobe.identity.impl.agents.home.provisioner  import HomeReceipt
+from mobe.identity.impl.agents.runtime.notices import AgentRuntimeNotice
+from mobe.identity.impl.agents.runtime.private_paths import (
+    ensure_private_directory,
+)
+from mobe.identity.impl.agents.runtime.tool_profile import (
+    AgentRuntimeError,
+    AgentToolProfile,
+    SshToolAuthorization,
+    resolve_agent_tool_profile,
+    retire_legacy_tool_profile,
+)
+
+__all__ = [
+    "AgentRuntimeContext", "AgentRuntimeError", "AgentRuntimeNotice",
+    "AgentRuntimeRoots", "AgentRuntimePreparation", "AgentToolProfile",
+    "SHARED_CREDENTIAL_DIVERGED",
+    "SHARED_CREDENTIAL_CONFLICT", "SHARED_CREDENTIAL_INVALID",
+    "SHARED_CREDENTIAL_UNSUPPORTED", "SharedCredentialBinding",
+    "SshToolAuthorization", "agent_home_mode", "derive_runtime_roots",
+    "runtime_environment_for_roots", "tool_profile_environment",
+    "resolve_agent_runtime_context", "build_agent_runtime_preparation",
+    "materialize_agent_runtime_context", "preflight_codex_credential",
+    "shared_credential_status", "validate_shared_credential_binding",
+    "validate_shared_credential_environment",
+]
+
+_P2_HARNESSES = frozenset({"claude", "codex", "pi", "agy"})
+_NATIVE_ROOT_ENV = {
+    "claude": "CLAUDE_CONFIG_DIR",
+    "codex": "CODEX_HOME",
+    "pi": "PI_CODING_AGENT_DIR",
+}
+_NATIVE_CREDENTIAL_NAME = {
+    "claude": ".credentials.json",
+    "codex": "auth.json",
+    "pi": "auth.json",
+    "agy": "antigravity-oauth-token",
+}
+SHARED_CREDENTIAL_DIVERGED = "SHARED_CREDENTIAL_DIVERGED"
+SHARED_CREDENTIAL_CONFLICT = "SHARED_CREDENTIAL_CONFLICT"
+SHARED_CREDENTIAL_INVALID = "SHARED_CREDENTIAL_INVALID"
+SHARED_CREDENTIAL_UNSUPPORTED = "SHARED_CREDENTIAL_UNSUPPORTED"
+
+
+def agent_home_mode(agent: Any, harness: str | None) -> tuple[str, str | None]:
+    """Classify the runtime branch without materializing an agent home.
+
+    This is the single predicate shared by launch resolution and the census.
+    The reason order is deliberate: an agent without an explicit C is legacy
+    regardless of which harness happens to be selected.
+    """
+
+    if agent.config is None:
+        return "legacy", "no_config"
+    if harness not in _P2_HARNESSES:
+        return "legacy", "harness_not_p2"
+    return "p2", None
+
+@dataclass(frozen=True, slots=True)
+class AgentRuntimeRoots:
+    """All roots for one selected harness, derived from one home receipt."""
+
+    agent_home: Path
+    config_source: Path
+    projection_root: Path
+    native_root: Path
+    session_root: Path
+    tool_home: Path
+    xdg_config_home: Path
+    xdg_cache_home: Path
+    xdg_data_home: Path
+    xdg_state_home: Path
+    tool_profile_root: Path
+
+    def __post_init__(self) -> None:
+        for value in (
+            self.agent_home,
+            self.config_source,
+            self.projection_root,
+            self.native_root,
+            self.session_root,
+            self.tool_home,
+            self.xdg_config_home,
+            self.xdg_cache_home,
+            self.xdg_data_home,
+            self.xdg_state_home,
+            self.tool_profile_root,
+        ):
+            if not value.is_absolute():
+                raise AgentRuntimeError("runtime roots must be absolute")
+
+    @property
+    def workspace_root(self) -> Path:
+        """The agent's private default workspace, sibling of its home state."""
+
+        return self.agent_home / "workspace"
+
+
+@dataclass(frozen=True, slots=True)
+class SharedCredentialBinding:
+    """One explicit native link-to-target claim, containing no credential value."""
+
+    actor: str
+    harness: str
+    native_path: Path
+    target_path: Path
+    agent_cwd: Path | None
+
+
+def preflight_codex_credential(
+    *,
+    native_root: Path,
+    actor: str,
+    model_provider: str | None,
+    shared_credential: SharedCredentialBinding | None = None,
+) -> None:
+    if model_provider not in {None, "openai"}:
+        return
+    credential = (
+        shared_credential.target_path
+        if shared_credential is not None
+        else native_root / "auth.json"
+    )
+    is_shared = shared_credential is not None
+    try:
+        metadata = credential.lstat()
+    except FileNotFoundError:
+        metadata = None
+    except OSError as error:
+        reason = "shared-target" if is_shared else "inaccessible"
+        instruction = (
+            "No mobe CLI command can repair the configured external target "
+            f"{credential}. Repair access and restore it as a non-empty 0600 regular "
+            "file, or remove/change config.sharedCredentials.codex."
+            if is_shared
+            else "No mobe CLI command can safely repair an inaccessible credential "
+            f"path. Repair access to {credential} and make it a non-empty 0600 "
+            "regular file."
+        )
+        _raise_codex_credential_preflight(
+            reason=reason,
+            credential=credential,
+            message=f"cannot inspect it: {error.strerror or error}",
+            remediation={"kind": "manual", "instruction": instruction},
+        )
+    if (
+        metadata is not None
+        and stat.S_ISREG(metadata.st_mode)
+        and stat.S_IMODE(metadata.st_mode) == 0o600
+        and metadata.st_size > 0
+    ):
+        return
+    if is_shared:
+        _raise_codex_credential_preflight(
+            reason="shared-target",
+            credential=credential,
+            message="the configured shared credential target is missing or unusable",
+            remediation={
+                "kind": "manual",
+                "instruction": "No mobe CLI command can repair the configured external "
+                f"target {credential}. Restore it as a non-empty 0600 regular file, or "
+                "remove/change config.sharedCredentials.codex to a usable credential path.",
+            },
+        )
+    login = f"mobe agent provider login codex --actor {shlex.quote(actor)}"
+    if metadata is None:
+        reason = "missing"
+        detail = "the credential file does not exist"
+        remediation = {"kind": "command", "command": login}
+    elif not stat.S_ISREG(metadata.st_mode):
+        reason = "not-regular"
+        detail = "the credential path is not a regular file"
+        remediation = {
+            "kind": "manual",
+            "instruction": "No mobe CLI command can safely replace a non-regular "
+            f"credential path. Remove or relocate {credential} manually, then install a "
+            "non-empty 0600 regular file there.",
+        }
+    elif metadata.st_size == 0:
+        reason = "empty"
+        detail = "the credential file is empty"
+        remediation = {"kind": "command", "command": login + " --force"}
+    else:
+        reason = "permissions"
+        detail = (
+            "the credential permissions are "
+            f"{stat.S_IMODE(metadata.st_mode):04o}, not 0600"
+        )
+        remediation = {
+            "kind": "command",
+            "command": f"chmod 600 {shlex.quote(str(credential))}",
+        }
+    _raise_codex_credential_preflight(
+        reason=reason,
+        credential=credential,
+        message=detail,
+        remediation=remediation,
+    )
+
+
+def _raise_codex_credential_preflight(
+    *,
+    reason: str,
+    credential: Path,
+    message: str,
+    remediation: dict[str, object],
+) -> None:
+    action = remediation.get("command") or remediation.get("instruction")
+    raise AgentRuntimeError(
+        f"Codex credential preflight failed ({reason}) at {credential}: {message}. "
+        f"Remediation: {action}",
+        code=ipc_errors.HARNESS_CREDENTIAL_MISSING,
+        data={
+            "reason": reason,
+            "path": str(credential),
+            "remediation": remediation,
+        },
+    )
+
+
+def validate_shared_credential_binding(binding: SharedCredentialBinding) -> None:
+    """Fail closed unless the native path is the exact designated private link."""
+    from .context_parts.shared import validate_shared_credential_binding as validate
+
+    validate(binding)
+
+
+def validate_shared_credential_environment(
+    subject: AgentRuntimeContext | SharedCredentialBinding,
+    credential_environment_names: Iterable[str],
+) -> None:
+    """Check only grant-declared credential names, not the complete environment."""
+    from .context_parts.shared import validate_shared_credential_environment as validate
+
+    validate(subject, credential_environment_names)
+
+
+def shared_credential_status(*, registry: Any, agent: Any) -> list[dict[str, object]]:
+    """Project configured link health for ``agent list`` without reading values."""
+    from .context_parts.shared import shared_credential_status as status
+
+    return status(registry=registry, agent=agent)
+
+
+@dataclass(frozen=True, slots=True)
+class AgentRuntimeContext:
+    """One incarnation-bound P2 context carried to the final exec boundary."""
+
+    actor: str
+    entity_token: str = field(repr=False)
+    harness: str
+    manifest: ConfigManifest
+    projection: NativeConfigProjection
+    projection_receipt: ConfigProjectionReceipt
+    roots: AgentRuntimeRoots
+    tool_profile_id: str
+    environment_items: tuple[tuple[str, str], ...] = field(repr=False)
+    model_provider: str | None = None
+    auth_method: str | None = None
+    auth_revision: str | None = None
+    shared_credential: SharedCredentialBinding | None = field(
+        default=None, repr=False
+    )
+    designated_shared_credential_target: Path | None = field(
+        default=None, repr=False
+    )
+    authority_prepared: bool = False
+    home_resource_token: str | None = field(default=None, repr=False)
+    launch_token: str | None = field(default=None, repr=False)
+    notices: tuple[AgentRuntimeNotice, ...] = ()
+
+    @staticmethod
+    def session_root_for(agent_home: Path, harness: str) -> Path:
+        """The identity-owned session layout shared by derivation and admission."""
+        return agent_home / "state" / "pi" if harness == "pi" else agent_home / "state" / "sessions" / harness
+
+    def __post_init__(self) -> None:
+        if self.harness not in _P2_HARNESSES:
+            raise AgentRuntimeError(f"unsupported P2 harness {self.harness!r}")
+        if not self.actor or not self.entity_token or not self.tool_profile_id:
+            raise AgentRuntimeError("runtime context identity must not be blank")
+        names = [name for name, _value in self.environment_items]
+        if names != sorted(names) or len(names) != len(set(names)):
+            raise AgentRuntimeError("runtime environment names must be sorted and unique")
+
+    @property
+    def config_revision(self) -> str:
+        return self.manifest.revision
+
+    def environment(self) -> dict[str, str]:
+        """Return only generated roots/profile selectors; never credentials."""
+
+        return dict(self.environment_items)
+
+    def public_projection(self) -> dict[str, object]:
+        """Non-secret CLI handoff with an opaque incarnation launch fence."""
+
+        return {
+            "mode": "agent-home-p2",
+            "authorityPrepared": self.authority_prepared,
+            **(
+                {"launchToken": self.launch_token}
+                if self.authority_prepared and self.launch_token is not None
+                else {}
+            ),
+            "actor": self.actor,
+            "harness": self.harness,
+            "configRevision": self.config_revision,
+            "mappingVersion": NATIVE_CONFIG_MAPPING_VERSION,
+            "projectionRoot": str(self.roots.projection_root),
+            "nativeRoot": str(self.roots.native_root),
+            "sessionRoot": str(self.roots.session_root),
+            "toolProfileId": self.tool_profile_id,
+            "environment": self.environment(),
+            "notices": [notice.to_json() for notice in self.notices],
+            "auth": (
+                {"method": self.auth_method, "revision": self.auth_revision}
+                if self.auth_method is not None and self.auth_revision is not None
+                else None
+            ),
+            "sharedCredential": (
+                {
+                    "authMode": "native-shared-link",
+                    "nativePath": str(self.shared_credential.native_path),
+                    "targetPath": str(self.shared_credential.target_path),
+                }
+                if self.shared_credential is not None
+                else None
+            ),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class AgentRuntimePreparation:
+    """Immutable home-incarnation input admitted to the filesystem authority."""
+
+    actor: str
+    actor_name: str
+    entity_token: str
+    config: object
+    home_receipt: HomeReceipt
+    harness: str
+    cwd: str | None
+    tool_profile: AgentToolProfile
+    model_provider: str | None = None
+    containerized: bool = False
+    credential_preflight: bool = False
+
+
+def build_agent_runtime_preparation(
+    *,
+    registry: Any,
+    agent_name: str,
+    harness: str,
+    cwd: str | None,
+    tool_profile: AgentToolProfile | None,
+    containerized: bool = False,
+    credential_preflight: bool = False,
+    validate_home: bool = True,
+    legacy_reporter: Callable[[str, str], None] | None = None,
+    expected_entity_token: str | None = None,
+) -> AgentRuntimePreparation | None:
+    agent = registry.require(agent_name)
+    if expected_entity_token is not None and agent.entity_token != expected_entity_token:
+        # Registry imports filesystem plans, which import this module. Resolve
+        # its existing domain error lazily, after module composition is complete.
+        from mobe.identity.impl.agents.registry._base import AgentEntityConflict
+
+        raise AgentEntityConflict(f"agent {agent_name!r} changed before runtime preparation")
+    mode, legacy_reason = agent_home_mode(agent, harness)
+    if mode == "legacy":
+        assert legacy_reason is not None
+        if legacy_reporter is not None:
+            legacy_reporter(agent.uri, legacy_reason)
+        return None
+    if tool_profile is None:
+        tool_profile = resolve_agent_tool_profile(agent)
+    receipt = registry.home_receipt(
+        agent.actor, validate_mirror=validate_home
+    )
+    return AgentRuntimePreparation(
+        actor=agent.uri,
+        actor_name=agent.actor,
+        entity_token=agent.entity_token,
+        config=agent.config,
+        home_receipt=receipt,
+        harness=harness,
+        cwd=cwd,
+        tool_profile=tool_profile,
+        model_provider=agent.provider,
+        containerized=containerized,
+        credential_preflight=credential_preflight,
+    )
+
+
+def resolve_agent_runtime_context(
+    *,
+    registry: Any,
+    agent_name: str,
+    harness: str,
+    cwd: str | None,
+    tool_profile: AgentToolProfile | None = None,
+    containerized: bool = False,
+    credential_preflight: bool = False,
+    legacy_reporter: Callable[[str, str], None] | None = None,
+) -> AgentRuntimeContext | None:
+    """Resolve/materialize one P2 context, or return ``None`` for legacy mode.
+
+    An explicit Agent config opts that identity into P2 for the three supported
+    harnesses.  Residents without an explicit C stay untouched.  A P2
+    context never silently falls back when its entry cannot carry the contract.
+    A ``None`` tool profile resolves the agent's git author at launch time via
+    runtime.tool_profile; an explicit profile pins it (tests, readiness).
+    """
+
+    preparation = build_agent_runtime_preparation(
+        registry=registry,
+        agent_name=agent_name,
+        harness=harness,
+        cwd=cwd,
+        tool_profile=tool_profile,
+        containerized=containerized,
+        credential_preflight=credential_preflight,
+        legacy_reporter=legacy_reporter,
+    )
+    if preparation is None:
+        return None
+    return materialize_agent_runtime_context(preparation)
+
+
+def derive_runtime_roots(
+    *,
+    agent_home: Path,
+    entity_token: str,
+    harness: str,
+    config_revision: str,
+    tool_profile_id: str,
+    config_source: Path = Path(""),
+) -> AgentRuntimeRoots:
+    """Compute the P2 roots without creating, reading, or verifying any of them.
+
+    This is the single mapping also used by the materializer.  Read-only
+    consumers (readiness preflight, status) must not call the materializer:
+    it publishes the native projection and writes the tool profile.
+    """
+
+    revision_root = agent_home / "state" / "config" / entity_token / config_revision
+    xdg_root = agent_home / "state" / "xdg"
+    return AgentRuntimeRoots(
+        agent_home=agent_home,
+        config_source=config_source,
+        projection_root=revision_root / "native" / harness,
+        native_root=agent_home / "secrets" / "native" / harness,
+        session_root=AgentRuntimeContext.session_root_for(agent_home, harness),
+        tool_home=agent_home / "state" / "home",
+        xdg_config_home=agent_home / "secrets" / "tools" / "xdg",
+        xdg_cache_home=xdg_root / "cache",
+        xdg_data_home=xdg_root / "data",
+        xdg_state_home=xdg_root / "state",
+        tool_profile_root=revision_root / "tools" / tool_profile_id,
+    )
+
+
+def tool_profile_environment(
+    root: Path, profile: AgentToolProfile
+) -> dict[str, str]:
+    """The non-secret environment a materialized tool profile contributes.
+
+    Pure: the caller materializes ``gitconfig``/``ssh_config`` first.  Readiness
+    uses this with a root that may not exist yet, so the environment it checks
+    is the one the next start would compose, not an operator-shell guess.
+    """
+
+    environment = {
+        "GIT_CONFIG_GLOBAL": str(root / "gitconfig"),
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_AUTHOR_NAME": profile.git_author_name,
+        "GIT_AUTHOR_EMAIL": profile.git_author_email,
+        "GIT_COMMITTER_NAME": profile.git_author_name,
+        "GIT_COMMITTER_EMAIL": profile.git_author_email,
+        "MOBE_TOOL_PROFILE_ID": profile.profile_id,
+        "MOBE_TEA_LOGIN": profile.tea_login,
+    }
+    if profile.ssh is None:
+        return environment
+    ssh = profile.ssh
+    environment.update(
+        {
+            "GIT_CONFIG_COUNT": "1",
+            "GIT_CONFIG_KEY_0": (
+                f"url.{profile.git_rewrite_target}.insteadOf"
+            ),
+            "GIT_CONFIG_VALUE_0": profile.git_rewrite_source,
+            "SSH_AUTH_SOCK": ssh.auth_sock,
+            "GIT_SSH_COMMAND": f"ssh -F {shlex.quote(str(root / 'ssh_config'))}",
+        }
+    )
+    return environment
+
+
+def runtime_environment_for_roots(
+    roots: AgentRuntimeRoots,
+    harness: str,
+    profile: AgentToolProfile,
+) -> dict[str, str]:
+    """The profile selectors that overlay the daemon environment for one launch."""
+
+    environment = {
+        "HOME": str(roots.tool_home),
+        "XDG_CONFIG_HOME": str(roots.xdg_config_home),
+        "XDG_CACHE_HOME": str(roots.xdg_cache_home),
+        "XDG_DATA_HOME": str(roots.xdg_data_home),
+        "XDG_STATE_HOME": str(roots.xdg_state_home),
+        **tool_profile_environment(roots.tool_profile_root, profile),
+    }
+    native_env = _NATIVE_ROOT_ENV.get(harness)
+    if native_env:
+        environment[native_env] = str(roots.native_root)
+    return environment
+
+
+def materialize_agent_runtime_context(
+    preparation: AgentRuntimePreparation,
+) -> AgentRuntimeContext:
+    """Materialize one already-fenced preparation on the home FS owner."""
+
+    if preparation.containerized:
+        raise AgentRuntimeError(
+            "agent-home P2 is not supported for containerized launches"
+        )
+    config = require_agent_config(preparation.config, actor=preparation.actor_name)
+    receipt = preparation.home_receipt
+    agent_home = Path(receipt.path)
+    validate_agent_config_location(
+        config, agent_home=agent_home, cwd=preparation.cwd
+    )
+    manifest = config.freeze_manifest()
+    projection = build_native_projection(manifest, preparation.harness)
+    shared_target = config.shared_credential_path(preparation.harness)
+    custom_codex_provider = (
+        preparation.harness == "codex"
+        and preparation.model_provider not in {None, "openai"}
+    )
+    shared_credential = (
+        None
+        if shared_target is None or custom_codex_provider
+        else SharedCredentialBinding(
+            actor=preparation.actor_name,
+            harness=preparation.harness,
+            native_path=Path(receipt.path)
+            / "secrets"
+            / "native"
+            / preparation.harness
+            / _NATIVE_CREDENTIAL_NAME[preparation.harness],
+            target_path=Path(shared_target),
+            agent_cwd=None if preparation.cwd is None else Path(preparation.cwd),
+        )
+    )
+    if preparation.harness == "codex" and preparation.credential_preflight:
+        preflight_codex_credential(
+            native_root=Path(receipt.path) / "secrets" / "native" / "codex",
+            actor=preparation.actor_name,
+            model_provider=preparation.model_provider,
+            shared_credential=shared_credential,
+        )
+
+    roots = derive_runtime_roots(
+        agent_home=agent_home,
+        entity_token=preparation.entity_token,
+        harness=preparation.harness,
+        config_revision=manifest.revision,
+        tool_profile_id=preparation.tool_profile.profile_id,
+        config_source=Path(config.source),
+    )
+    revision_root = (
+        agent_home / "state" / "config" / preparation.entity_token / manifest.revision
+    )
+    projection_parent = revision_root / "native"
+    projection_root = roots.projection_root
+    native_root = roots.native_root
+    session_root = roots.session_root
+    tool_home = roots.tool_home
+    xdg_config_home = roots.xdg_config_home
+    tool_profile_root = roots.tool_profile_root
+
+    for directory in (
+        revision_root,
+        projection_parent,
+        native_root,
+        session_root,
+        tool_home,
+        xdg_config_home,
+        roots.xdg_cache_home,
+        roots.xdg_data_home,
+        roots.xdg_state_home,
+        tool_profile_root,
+    ):
+        _ensure_private_directory(agent_home, directory)
+
+    incumbent = None
+    if projection_root.exists() or projection_root.is_symlink():
+        incumbent = ConfigProjectionReceipt(
+            actor=preparation.actor,
+            entity_token=preparation.entity_token,
+            source_digest=projection.source_digest,
+            harness=projection.harness,
+            mapping_version=projection.mapping_version,
+            projection_digest=projection.digest,
+            projection_root=str(projection_root),
+            items=projection.items,
+        )
+    projection_receipt = materialize_native_projection(
+        config,
+        manifest,
+        projection,
+        actor=preparation.actor,
+        entity_token=preparation.entity_token,
+        projection_root=projection_root,
+        incumbent=incumbent,
+    )
+    _materialize_tool_profile(tool_profile_root, preparation.tool_profile)
+    migration_notice = retire_legacy_tool_profile(
+        config_root=agent_home / "state" / "config" / preparation.entity_token,
+        actor=preparation.actor_name,
+        resolved_profile_id=preparation.tool_profile.profile_id,
+    )
+    environment = runtime_environment_for_roots(
+        roots, preparation.harness, preparation.tool_profile
+    )
+    context = AgentRuntimeContext(
+        actor=preparation.actor,
+        entity_token=preparation.entity_token,
+        harness=preparation.harness,
+        manifest=manifest,
+        projection=projection,
+        projection_receipt=projection_receipt,
+        roots=roots,
+        tool_profile_id=preparation.tool_profile.profile_id,
+        environment_items=tuple(sorted(environment.items())),
+        model_provider=preparation.model_provider,
+        auth_method="native-shared-link" if shared_credential is not None else None,
+        auth_revision="designated-v1" if shared_credential is not None else None,
+        shared_credential=shared_credential,
+        designated_shared_credential_target=(
+            None if shared_target is None else Path(shared_target)
+        ),
+        home_resource_token=receipt.resource_token,
+        notices=(migration_notice,) if migration_notice is not None else (),
+    )
+    if shared_credential is not None:
+        validate_shared_credential_binding(shared_credential)
+    return context
+
+
+def _materialize_tool_profile(
+    root: Path, profile: AgentToolProfile
+) -> dict[str, str]:
+    gitconfig = root / "gitconfig"
+    git_body = (
+        "[user]\n"
+        f"\tname = {profile.git_author_name}\n"
+        f"\temail = {profile.git_author_email}\n"
+    ).encode()
+    if profile.ssh is not None:
+        git_body += (
+            f"[url \"{profile.git_rewrite_target}\"]\n"
+            f"\tinsteadOf = {profile.git_rewrite_source}\n"
+        ).encode()
+    _write_or_verify_private_file(gitconfig, git_body)
+    if profile.ssh is None:
+        return tool_profile_environment(root, profile)
+    ssh = profile.ssh
+    ssh_config = root / "ssh_config"
+    ssh_body = (
+        f"Host {ssh.host} {ssh.hostname}\n"
+        f"    HostName {ssh.hostname}\n"
+        f"    User {ssh.user}\n"
+        "    IdentitiesOnly yes\n"
+        f"    IdentityFile {ssh.identity_file}\n"
+        f"    IdentityAgent {ssh.auth_sock}\n"
+        f"    UserKnownHostsFile {ssh.known_hosts_file}\n"
+        "    StrictHostKeyChecking yes\n"
+        "    PasswordAuthentication no\n"
+        "    KbdInteractiveAuthentication no\n"
+    ).encode()
+    _write_or_verify_private_file(ssh_config, ssh_body)
+    return tool_profile_environment(root, profile)
+
+
+def _ensure_private_directory(root: Path, target: Path) -> None:
+    ensure_private_directory(root, target, error_type=AgentRuntimeError)
+
+
+def _write_or_verify_private_file(path: Path, body: bytes) -> None:
+    expected = hashlib.sha256(body).digest()
+    try:
+        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        try:
+            metadata = path.lstat()
+            actual = path.read_bytes()
+        except OSError as error:
+            raise AgentRuntimeError(f"cannot verify tool profile file {path.name}") from error
+        try:
+            violation = private_metadata_violation(path, metadata, mode=0o600)
+        except OSError as error:
+            raise AgentRuntimeError(
+                f"cannot inspect tool profile file {path.name}"
+            ) from error
+        if (
+            stat.S_ISLNK(metadata.st_mode)
+            or not stat.S_ISREG(metadata.st_mode)
+            or violation is not None
+            or hashlib.sha256(actual).digest() != expected
+        ):
+            raise AgentRuntimeError(f"tool profile file {path.name} drifted")
+        return
+    try:
+        harden_private_path(path, mode=0o600)
+    except PrivateAccessUnsupported as error:
+        os.close(descriptor)
+        raise AgentRuntimeError(
+            f"tool profile file {path.name} cannot be made private on this "
+            f"platform: {error}"
+        ) from error
+    except OSError as error:
+        os.close(descriptor)
+        raise AgentRuntimeError(
+            f"cannot make tool profile file {path.name} private"
+        ) from error
+    try:
+        with os.fdopen(descriptor, "wb", closefd=False) as stream:
+            stream.write(body)
+            stream.flush()
+            os.fsync(stream.fileno())
+    finally:
+        os.close(descriptor)

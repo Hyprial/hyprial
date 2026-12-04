@@ -1,6 +1,6 @@
 # Cell attachment observation (0.5.5.3, slice B)
 
-This additive internal Python surface is exported as `hyprial.daemon.cell_observation`:
+This additive internal Python surface is exported as `mobe.daemon.cell_observation`:
 `CellObservationPort` and immutable `CellSnapshot`. It does not add CLI/IPC
 commands or change existing status fields. Run-state publication is a later slice.
 

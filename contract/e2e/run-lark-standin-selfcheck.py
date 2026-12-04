@@ -56,9 +56,9 @@ def main() -> int:
     rest = _load("_fake_lark")
     events = _load("_fake_lark_ws")
 
-    from hyprial.daemon.impl.adapters.lark.contracts.endpoint import LARK_BASE_URL_ENV
-    from hyprial.daemon.impl.adapters.lark.outbound.stream import LarkEventStream
-    from hyprial.daemon.impl.adapters.lark.outbound.sdk import LarkSdkGateway
+    from mobe.daemon.impl.adapters.lark.contracts.endpoint import LARK_BASE_URL_ENV
+    from mobe.daemon.impl.adapters.lark.outbound.stream import LarkEventStream
+    from mobe.daemon.impl.adapters.lark.outbound.sdk import LarkSdkGateway
 
     failures: list[str] = []
 

@@ -60,7 +60,7 @@ checks. Full capacity does not block existing-ID replay, cancel, finalize or rea
 Receipts have no expiry/eviction. Ordinary whole-document writers must carry exactly
 the committed model projection, or fail; they cannot erase or revive operations.
 
-Errors consume existing `hyprial.error.codes`: configuration-invalid (validate /
+Errors consume existing `mobe.error.codes`: configuration-invalid (validate /
 invalid-connection or operation-limit-setting), conflict (bind / revision-mismatch,
 operation-digest-mismatch, operation-already-completed), incomplete (bind /
 operation-in-progress, destroy-cleanup-pending), capacity-exceeded (bind /
@@ -129,7 +129,7 @@ Preparation atomically stores the candidate and the original Cell member's kind/
 cellId, expectedRevision and previousIntent. Digest version=2 includes that plan.
 Existing uncoordinated operations keep digest version=1 and remain readable; public
 cancel refuses them with `coordination-unavailable` because compensation is unproven.
-SQLite candidate_json uses a `hyprial-model-operation/v2` envelope containing
+SQLite candidate_json uses a `mobe-model-operation/v2` envelope containing
 configuration and coordination. JSON operations include the closed coordination
 object. Readers from stage 4a reject these new operation shapes instead of ignoring
 the recovery data; no automatic downgrade is available after the first such write.
@@ -157,7 +157,7 @@ No operation response contains Key bytes. Transport deadlines do not cancel dura
 configuration writes; after a lost response, inspect status or explicitly retry the
 same operation ID and payload, never a newly generated ID.
 
-`hyprial config set modelBinding.operationLimit 20000` writes the existing private
+`mobe config set modelBinding.operationLimit 20000` writes the existing private
 settings.json atomically and offline, preserving other settings. Default=10000;
 valid range=10000..2147483647. It affects the next new operation. Invalid/unreadable
 settings refuse new IDs; replay/cancel/finalize of existing operations remain usable.

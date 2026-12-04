@@ -12,7 +12,7 @@ import threading
 import traceback
 from typing import Any
 
-from hyprial.daemon.impl.processes.process_diagnostics import process_cpu_sample
+from mobe.daemon.impl.processes.process_diagnostics import process_cpu_sample
 
 
 DAEMON_TIMEOUT_EVIDENCE_LABEL = "DAEMON_TIMEOUT_EVIDENCE="

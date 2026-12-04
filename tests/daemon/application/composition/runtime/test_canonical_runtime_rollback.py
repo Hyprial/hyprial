@@ -15,33 +15,33 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl import application as application_module
-from hyprial.daemon.impl.application.actors.agents_admin.adapters import _AdapterAdminMixin
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl import application as application_module
+from mobe.daemon.impl.application.actors.agents_admin.adapters import _AdapterAdminMixin
 from tests.daemon.startup.test_startup_event_reconciliation import _native_application_source
 
 
 def _candidate_source() -> str:
-    explicit = os.environ.get("HYPRIAL_CONSTRUCTOR_SOURCE")
+    explicit = os.environ.get("MOBE_CONSTRUCTOR_SOURCE")
     return Path(explicit).read_text(encoding="utf-8") if explicit else _native_application_source()
 
 
 def _application_path() -> Path:
     root = Path(
         os.environ.get(
-            "HYPRIAL_CONSTRUCTOR_SOURCE_ROOT", Path(__file__).resolve().parents[5]
+            "MOBE_CONSTRUCTOR_SOURCE_ROOT", Path(__file__).resolve().parents[5]
         )
     )
-    return Path(os.environ.get("HYPRIAL_CONSTRUCTOR_SOURCE", root / "src/hyprial/daemon/impl/application/__init__.py"))
+    return Path(os.environ.get("MOBE_CONSTRUCTOR_SOURCE", root / "src/mobe/daemon/impl/application/__init__.py"))
 
 
 def _runtime_path() -> Path:
     root = Path(
         os.environ.get(
-            "HYPRIAL_CONSTRUCTOR_SOURCE_ROOT", Path(__file__).resolve().parents[5]
+            "MOBE_CONSTRUCTOR_SOURCE_ROOT", Path(__file__).resolve().parents[5]
         )
     )
-    return Path(os.environ.get("HYPRIAL_RUNTIME_SOURCE", root / "src/hyprial/daemon/impl/runtime/bridge.py"))
+    return Path(os.environ.get("MOBE_RUNTIME_SOURCE", root / "src/mobe/daemon/impl/runtime/bridge.py"))
 
 
 def _method(source: str, name: str):
@@ -324,7 +324,7 @@ def test_harness_incomplete_retains_wake_and_transport_until_retry() -> None:
 
 def test_partial_runtime_owner_allocation_is_drained_by_stop(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, actor_host) -> None:
     path = _runtime_path()
-    spec = importlib.util.spec_from_file_location("hyprial.daemon.impl.runtime.runtime_candidate", path)
+    spec = importlib.util.spec_from_file_location("mobe.daemon.impl.runtime.runtime_candidate", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -376,7 +376,7 @@ def test_partial_dispatch_state_failed_close_remains_retryable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, actor_host
 ) -> None:
     path = _runtime_path()
-    spec = importlib.util.spec_from_file_location("hyprial.daemon.impl.runtime.runtime_candidate_retry", path)
+    spec = importlib.util.spec_from_file_location("mobe.daemon.impl.runtime.runtime_candidate_retry", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -436,7 +436,7 @@ def test_registration_close_failure_keeps_dispatch_state_for_retry(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, actor_host
 ) -> None:
     path = _runtime_path()
-    spec = importlib.util.spec_from_file_location("hyprial.daemon.impl.runtime.runtime_candidate_registration", path)
+    spec = importlib.util.spec_from_file_location("mobe.daemon.impl.runtime.runtime_candidate_registration", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module

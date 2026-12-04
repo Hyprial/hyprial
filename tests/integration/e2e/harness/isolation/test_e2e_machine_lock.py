@@ -76,7 +76,7 @@ def _run(lock: Path, label: str, *command: str) -> subprocess.CompletedProcess[s
             capture_output=True,
             text=True,
             timeout=20,
-            env={**os.environ, "HYPRIAL_E2E_LOCK_PATH": str(lock)},
+            env={**os.environ, "MOBE_E2E_LOCK_PATH": str(lock)},
         )
     except subprocess.TimeoutExpired:
         pytest.fail(
@@ -129,7 +129,7 @@ def test_a_second_run_is_refused_and_its_child_never_starts(tmp_path: Path) -> N
             "-c",
             "import time; time.sleep(30)",
         ],
-        env={**os.environ, "HYPRIAL_E2E_LOCK_PATH": str(lock)},
+        env={**os.environ, "MOBE_E2E_LOCK_PATH": str(lock)},
     )
     try:
         _wait_for_holder(lock)
@@ -183,7 +183,7 @@ def test_a_killed_holder_leaves_no_stale_lock(tmp_path: Path) -> None:
             "-c",
             "import time; time.sleep(30)",
         ],
-        env={**os.environ, "HYPRIAL_E2E_LOCK_PATH": str(lock)},
+        env={**os.environ, "MOBE_E2E_LOCK_PATH": str(lock)},
     )
     _wait_for_holder(lock)
     holder.kill()

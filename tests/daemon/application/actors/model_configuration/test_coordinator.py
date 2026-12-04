@@ -5,17 +5,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.cells.model import CellBinding, CellMember, thaw_json
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.daemon.impl.desired_state.bindings.models import Configuration
-from hyprial.daemon.impl.desired_state.store import DesiredStateStore
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.cells.model import CellBinding, CellMember, thaw_json
+from mobe.daemon.impl.cells.ports import CellSpec
+from mobe.daemon.impl.desired_state.bindings.models import Configuration
+from mobe.daemon.impl.desired_state.store import DesiredStateStore
+from mobe.kernel import DaemonRequestError
 from tests.daemon.cells.runtime.cell_runtime_support import org_fs, runtime
 
 
 @pytest.fixture
 def setup(tmp_path):
-    from hyprial.daemon.impl.application.model_binding.configure.coordinator import Coordinator
+    from mobe.daemon.impl.application.model_binding.configure.coordinator import Coordinator
 
     fs, _ = org_fs()
     cells, _ = runtime(tmp_path, fs)
@@ -42,7 +42,7 @@ def setup(tmp_path):
 
 def test_finalize_failure_keeps_blocker_and_restart_recovers_once(setup, monkeypatch):
     app, agent, config, build, authorized = setup
-    from hyprial.daemon.impl.desired_state.bindings.store import ModelBindingStore
+    from mobe.daemon.impl.desired_state.bindings.store import ModelBindingStore
 
     original = ModelBindingStore.finalize
     monkeypatch.setattr(ModelBindingStore, "finalize", lambda *a: (_ for _ in ()).throw(OSError()))
@@ -62,7 +62,7 @@ def test_finalize_failure_keeps_blocker_and_restart_recovers_once(setup, monkeyp
 
 def test_cancel_first_configuration_preserves_unrelated_updates(setup, monkeypatch):
     app, agent, config, build, _ = setup
-    from hyprial.daemon.impl.desired_state.bindings.store import ModelBindingStore
+    from mobe.daemon.impl.desired_state.bindings.store import ModelBindingStore
 
     monkeypatch.setattr(ModelBindingStore, "finalize", lambda *a: (_ for _ in ()).throw(OSError()))
     with pytest.raises(DaemonRequestError):
@@ -86,7 +86,7 @@ def test_cancel_first_configuration_preserves_unrelated_updates(setup, monkeypat
 
 def test_unknown_cell_outcome_remains_cancelling_and_retry_cannot_finalize(setup, monkeypatch):
     app, agent, config, build, _ = setup
-    from hyprial.daemon.impl.desired_state.bindings.store import ModelBindingStore
+    from mobe.daemon.impl.desired_state.bindings.store import ModelBindingStore
 
     monkeypatch.setattr(ModelBindingStore, "finalize", lambda *a: (_ for _ in ()).throw(OSError()))
     with pytest.raises(DaemonRequestError):
@@ -105,7 +105,7 @@ def test_unknown_cell_outcome_remains_cancelling_and_retry_cannot_finalize(setup
 
 def test_cell_conflict_never_overwrites_changed_member(setup, monkeypatch):
     app, agent, config, build, _ = setup
-    from hyprial.daemon.impl.desired_state.bindings.store import ModelBindingStore
+    from mobe.daemon.impl.desired_state.bindings.store import ModelBindingStore
 
     monkeypatch.setattr(ModelBindingStore, "finalize", lambda *a: (_ for _ in ()).throw(OSError()))
     with pytest.raises(DaemonRequestError):
@@ -138,7 +138,7 @@ def test_stale_revision_and_other_pending_refuse_before_secret_or_cell(setup):
 
 def test_recreated_name_between_read_and_write_cannot_mutate_new_cell(setup, monkeypatch):
     app, agent, config, build, _ = setup
-    from hyprial.daemon.impl.application.actors.cell_admin import service
+    from mobe.daemon.impl.application.actors.cell_admin import service
 
     other = app._cell_runtime.ensure(CellSpec(
         "agent", CellBinding.subject("a.recreated"),
@@ -157,7 +157,7 @@ def test_recreated_name_between_read_and_write_cannot_mutate_new_cell(setup, mon
 
 def test_compensation_write_before_crash_can_finish_without_second_cell_write(setup, monkeypatch):
     app, agent, config, build, _ = setup
-    from hyprial.daemon.impl.desired_state.bindings.store import ModelBindingStore
+    from mobe.daemon.impl.desired_state.bindings.store import ModelBindingStore
 
     monkeypatch.setattr(ModelBindingStore, "finalize", lambda *a: (_ for _ in ()).throw(OSError()))
     with pytest.raises(DaemonRequestError):
@@ -217,7 +217,7 @@ def test_same_cell_configure_and_cancel_serialize_without_global_storage_lock(se
 
 def test_invalid_operation_limit_refuses_new_but_allows_existing_recovery(setup, monkeypatch):
     app, agent, config, build, _ = setup
-    from hyprial.daemon.impl.desired_state.bindings.store import ModelBindingStore
+    from mobe.daemon.impl.desired_state.bindings.store import ModelBindingStore
 
     with pytest.raises(DaemonRequestError, match="operation-limit-setting"):
         build().configure("new", 0, 1, config, operation_limit=None)

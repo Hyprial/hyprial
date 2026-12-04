@@ -19,14 +19,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding import _OnboardingAssemblyMixin
-from hyprial.daemon.impl.application.onboarding.account_lifecycle import ServingOnboardingGateway
-from hyprial.daemon.impl.application.onboarding.first_run.port import FirstRunAttemptPort
-from hyprial.daemon.impl.onboarding.operations import OperationService
-from hyprial.daemon.impl.onboarding.operations import journal
-from hyprial.daemon.impl.request_catalog.onboarding.handlers import auth_logout
-from hyprial.identity import inspect_logout_artifacts
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.application.onboarding import _OnboardingAssemblyMixin
+from mobe.daemon.impl.application.onboarding.account_lifecycle import ServingOnboardingGateway
+from mobe.daemon.impl.application.onboarding.first_run.port import FirstRunAttemptPort
+from mobe.daemon.impl.onboarding.operations import OperationService
+from mobe.daemon.impl.onboarding.operations import journal
+from mobe.daemon.impl.request_catalog.onboarding.handlers import auth_logout
+from mobe.identity import inspect_logout_artifacts
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 ISSUER = "https://issuer.example.test"
 OWNER = "alice@example.test"
@@ -46,7 +46,7 @@ class _AssemblyApp(_OnboardingAssemblyMixin):
     """The attributes the real assembly mixin reads from its application."""
 
     def __init__(self, home: Path) -> None:
-        self.hyprial_home = home
+        self.mobe_home = home
         self.state_dir = home / "state"
         self.epoch = EPOCH
         self.stop_requests: list[str] = []
@@ -148,15 +148,15 @@ def test_known_problem_kp120_env_owner_without_login_is_not_ready(
 ) -> None:
     """Registered known problem KP-120, pinned as it is today, not as desired.
 
-    With ``HYPRIAL_OWNER`` set the daemon serves an owner from the environment,
+    With ``MOBE_OWNER`` set the daemon serves an owner from the environment,
     but a home with no login has no owner in its identity snapshot, so the
     serving assembly installs no account port and a repeated
-    ``hyprial logout`` (one ``auth.logout``) is refused with DAEMON_NOT_READY
+    ``mobe logout`` (one ``auth.logout``) is refused with DAEMON_NOT_READY
     instead of an idempotent not-logged-in.  Change this test together with
     the KP-120 entry when the owner decides the behaviour.
     """
 
-    monkeypatch.setenv("HYPRIAL_OWNER", "alice")
+    monkeypatch.setenv("MOBE_OWNER", "alice")
     home = tmp_path / "home"
     home.mkdir(parents=True)
     (home / "settings.json").write_text(

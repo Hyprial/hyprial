@@ -2,7 +2,7 @@
 
 Decisions pinned here:
 
-- Key: ``hyprial/v1/agent-teleport/<targetNode>/<op>/<operationId>``; node and
+- Key: ``mobe/v1/agent-teleport/<targetNode>/<op>/<operationId>``; node and
   operationId segments use ``KeySpace.encode_identity`` so any character that
   Zenoh treats specially is escaped.  ``KeySpace.agent_teleport_all(node)`` is
   the declaration-side wildcard ``.../agent-teleport/<node>/**``.
@@ -21,7 +21,7 @@ import struct
 
 import pytest
 
-from hyprial.daemon.impl.transport import KeySpace
+from mobe.daemon.impl.transport import KeySpace
 
 from .support import FROZEN_ERROR_CODES, sha256_hex, teleport
 
@@ -59,9 +59,9 @@ def test_keyspace_builds_plain_teleport_key() -> None:
     keys = KeySpace()
     assert (
         keys.agent_teleport("node-a", "chunk", "op-1")
-        == "hyprial/v1/agent-teleport/node-a/chunk/op-1"
+        == "mobe/v1/agent-teleport/node-a/chunk/op-1"
     )
-    assert keys.agent_teleport_all("node-a") == "hyprial/v1/agent-teleport/node-a/**"
+    assert keys.agent_teleport_all("node-a") == "mobe/v1/agent-teleport/node-a/**"
 
 
 @pytest.mark.parametrize("op", OPS)
@@ -85,7 +85,7 @@ def test_key_round_trips_for_every_op(op: str) -> None:
 def test_key_escapes_unsafe_segments_and_round_trips(node: str, operation_id: str) -> None:
     module = teleport()
     key = KeySpace().agent_teleport(node, "abort", operation_id)
-    assert key.startswith("hyprial/v1/agent-teleport/")
+    assert key.startswith("mobe/v1/agent-teleport/")
     assert len(key.split("/")) == 6
     assert not any(ch in key for ch in "*?$# ")
     parsed = module.parse_teleport_key(key)
@@ -115,12 +115,12 @@ def test_keyspace_rejects_invalid_parts(node: str, op: str, operation_id: str) -
 @pytest.mark.parametrize(
     "key",
     [
-        "hyprial/v1/inbox/node-a/chunk/op-1",
-        "hyprial/v2/agent-teleport/node-a/chunk/op-1",
-        "hyprial/v1/agent-teleport/node-a/chunk",
-        "hyprial/v1/agent-teleport/node-a/chunk/op-1/extra",
-        "hyprial/v1/agent-teleport/node-a/push/op-1",
-        "hyprial/v1/agent-teleport/node-a/**",
+        "mobe/v1/inbox/node-a/chunk/op-1",
+        "mobe/v2/agent-teleport/node-a/chunk/op-1",
+        "mobe/v1/agent-teleport/node-a/chunk",
+        "mobe/v1/agent-teleport/node-a/chunk/op-1/extra",
+        "mobe/v1/agent-teleport/node-a/push/op-1",
+        "mobe/v1/agent-teleport/node-a/**",
     ],
 )
 def test_parse_rejects_foreign_keys(key: str) -> None:

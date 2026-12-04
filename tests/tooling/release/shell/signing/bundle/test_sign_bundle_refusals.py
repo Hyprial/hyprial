@@ -50,8 +50,8 @@ def test_refuses_off_macos_arm64(bench: Bench, system: str, machine: str) -> Non
 
 def test_refuses_a_missing_app_without_printing_the_home_path(bench: Bench, capsys: pytest.CaptureFixture[str]) -> None:
     argv = bench.argv()
-    argv[argv.index("--app") + 1] = str(bench.tmp / "nowhere" / "HyprialOS.app")
-    _assert_refused(bench, sign_bundle.main(argv), "~/nowhere/HyprialOS.app")
+    argv[argv.index("--app") + 1] = str(bench.tmp / "nowhere" / "mobe.app")
+    _assert_refused(bench, sign_bundle.main(argv), "~/nowhere/mobe.app")
     printed = capsys.readouterr()
     assert "~/nowhere" in printed.out
     for text in (printed.out, printed.err, bench.evidence.read_text(encoding="utf-8")):

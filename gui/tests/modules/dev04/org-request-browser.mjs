@@ -2,7 +2,7 @@
  * Contract Mock browser contract: the org page's org.list primary read and the explicit org.fetch sync.
  *
  * Run: node --test tests/modules/dev04/org-request-browser.mjs
- * Env: HYPRIAL_BROWSER_EXECUTABLE (optional) points at an installed Chromium/Chrome.
+ * Env: MOBE_BROWSER_EXECUTABLE (optional) points at an installed Chromium/Chrome.
  *
  * Decision record (1e-3, 2026-11-15)
  * - Data comes from the Contract Mock through tests/support/contract-mock-gui.mjs and the product
@@ -82,7 +82,7 @@ function orgMethods(requests) {
 }
 
 async function openVersionSettings(page) {
-  await page.getByRole('heading', { name: 'hyprial-dev', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'mobe-dev', exact: true }).waitFor();
   const orgTabs = page.getByRole('tablist', { name: '组织子页签' });
   await orgTabs.getByRole('tab', { name: /^设置/ }).click();
   await page.getByText('设备数').waitFor();
@@ -135,7 +135,7 @@ test('org page reads org.list and only org.fetch on the explicit sync action', a
       local: localStorage.length,
       session: Object.keys(sessionStorage),
     }));
-    assert.deepEqual(storage, { local: 0, session: ['hyprial.gui.session-view'] });
+    assert.deepEqual(storage, { local: 0, session: ['mobe.gui.session-view'] });
     assert.deepEqual(problems, []);
   });
 });

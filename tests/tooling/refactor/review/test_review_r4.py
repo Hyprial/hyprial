@@ -16,9 +16,9 @@ from scripts.refactor.transforms.common import ToolError, Workspace
 from scripts.refactor.transforms.scope_policy import ScopePolicy, classify_path
 
 CFG = {
-    "roots": ["src/hyprial"],
+    "roots": ["src/mobe"],
     "layer_order": ["kernel", "biz"],
-    "layer_of_module": {"hyprial.kernel": "kernel", "hyprial.biz": "biz"},
+    "layer_of_module": {"mobe.kernel": "kernel", "mobe.biz": "biz"},
 }
 
 
@@ -27,34 +27,34 @@ class DynamicFactsTests(RepoFixture):
 
     def setUp(self):
         super().setUp()
-        self.write("src/hyprial/kernel/__init__.py", "")
-        self.write("src/hyprial/kernel/local.py", "value = 1\n")
-        self.write("src/hyprial/biz/__init__.py", "")
-        self.write("src/hyprial/biz/impl/__init__.py", "")
-        self.write("src/hyprial/biz/impl/work.py", "value = 1\n")
+        self.write("src/mobe/kernel/__init__.py", "")
+        self.write("src/mobe/kernel/local.py", "value = 1\n")
+        self.write("src/mobe/biz/__init__.py", "")
+        self.write("src/mobe/biz/impl/__init__.py", "")
+        self.write("src/mobe/biz/impl/work.py", "value = 1\n")
 
     def _check(self, code):
-        self.write("src/hyprial/kernel/use.py", code)
+        self.write("src/mobe/kernel/use.py", code)
         return verify_module.check_boundary_direction(self.root, CFG)
 
     def test_module_aliased_importlib_reverse_is_caught(self):
         report = self._check(
-            "import importlib as il\nil.import_module('hyprial.biz.impl.work')\n"
+            "import importlib as il\nil.import_module('mobe.biz.impl.work')\n"
         )
         self.assertIn(
             report["status"], (verify_module.FAILED, verify_module.BLOCKED), report
         )
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertTrue(
-            any(v.get("target") == "hyprial.biz.impl.work" for v in report["violations"]),
+            any(v.get("target") == "mobe.biz.impl.work" for v in report["violations"]),
             report["violations"],
         )
 
     def test_builtin_dunder_import_reverse_is_caught(self):
-        report = self._check("__import__('hyprial.biz.impl.work')\n")
+        report = self._check("__import__('mobe.biz.impl.work')\n")
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertTrue(
-            any(v.get("target") == "hyprial.biz.impl.work" for v in report["violations"]),
+            any(v.get("target") == "mobe.biz.impl.work" for v in report["violations"]),
             report["violations"],
         )
 
@@ -64,8 +64,8 @@ class DynamicFactsTests(RepoFixture):
         # Conservative outcome: stop inferring -> BLOCKED (lead, not a gate).
         report = self._check(
             "from importlib import import_module as load\n"
-            "target = 'hyprial.biz.impl.work'\n"
-            "def unrelated():\n    target = 'hyprial.kernel.local'\n"
+            "target = 'mobe.biz.impl.work'\n"
+            "def unrelated():\n    target = 'mobe.kernel.local'\n"
             "load(target)\n"
         )
         self.assertEqual(report["status"], verify_module.BLOCKED, report)
@@ -73,15 +73,15 @@ class DynamicFactsTests(RepoFixture):
 
     def test_control_plain_importlib_still_failed(self):
         report = self._check(
-            "import importlib\nimportlib.import_module('hyprial.biz.impl.work')\n"
+            "import importlib\nimportlib.import_module('mobe.biz.impl.work')\n"
         )
         self.assertEqual(report["status"], verify_module.FAILED, report)
 
     def test_conservative_leads_are_labelled_not_gates(self):
         report = self._check(
             "from importlib import import_module as load\n"
-            "target = 'hyprial.biz.impl.work'\n"
-            "def unrelated():\n    target = 'hyprial.kernel.local'\n"
+            "target = 'mobe.biz.impl.work'\n"
+            "def unrelated():\n    target = 'mobe.kernel.local'\n"
             "load(target)\n"
         )
         for row in report["pending_dynamic_refs"]:
@@ -93,30 +93,30 @@ class ContainmentTests(RepoFixture):
 
     def test_symlink_to_checkout_parent_refused(self):
         outside_parent = self.root.parent
-        (self.root / "src/hyprial").mkdir(parents=True)
-        (self.root / "src/hyprial/escape").symlink_to(outside_parent, target_is_directory=True)
+        (self.root / "src/mobe").mkdir(parents=True)
+        (self.root / "src/mobe/escape").symlink_to(outside_parent, target_is_directory=True)
         ws = Workspace(self.root, [])
         with self.assertRaises(ToolError):
-            ws.write("src/hyprial/escape/virtual-only.py", b"value = 1\n")
+            ws.write("src/mobe/escape/virtual-only.py", b"value = 1\n")
 
     def test_inward_symlink_also_refused(self):
         # a symlink pointing INTO the protected tree is refused too: this
         # call path does not distinguish, it refuses all symlink writes
-        (self.root / "src/hyprial").mkdir(parents=True)
+        (self.root / "src/mobe").mkdir(parents=True)
         (self.root / "docs/notes").mkdir(parents=True)
         (self.root / "docs/notes/example.py").write_text("E\n")
-        (self.root / "src/hyprial/alias").symlink_to(
+        (self.root / "src/mobe/alias").symlink_to(
             self.root / "docs/notes", target_is_directory=True
         )
         ws = Workspace(self.root, [])
         with self.assertRaises(ToolError):
-            ws.write("src/hyprial/alias/evil.py", b"x\n")
+            ws.write("src/mobe/alias/evil.py", b"x\n")
 
     def test_plain_path_still_writable(self):
-        (self.root / "src/hyprial").mkdir(parents=True)
+        (self.root / "src/mobe").mkdir(parents=True)
         ws = Workspace(self.root, [])
-        ws.write("src/hyprial/plain.py", b"x = 1\n")
-        self.assertEqual(ws.read("src/hyprial/plain.py"), b"x = 1\n")
+        ws.write("src/mobe/plain.py", b"x = 1\n")
+        self.assertEqual(ws.read("src/mobe/plain.py"), b"x = 1\n")
 
 
 class ScopeFloorTests(unittest.TestCase):
@@ -148,9 +148,9 @@ class ScopeFloorTests(unittest.TestCase):
             self.assertFalse(decision["writable"], f"{rel}: {decision}")
 
     def test_extra_still_works_inside_writable_scopes(self):
-        policy = ScopePolicy(read_only_extra=("src/hyprial/frozen.py",))
-        self.assertFalse(classify_path("src/hyprial/frozen.py", policy)["writable"])
-        self.assertTrue(classify_path("src/hyprial/other.py", policy)["writable"])
+        policy = ScopePolicy(read_only_extra=("src/mobe/frozen.py",))
+        self.assertFalse(classify_path("src/mobe/frozen.py", policy)["writable"])
+        self.assertTrue(classify_path("src/mobe/other.py", policy)["writable"])
 
 
 if __name__ == "__main__":

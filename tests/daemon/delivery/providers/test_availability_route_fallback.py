@@ -17,11 +17,11 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
-from hyprial.daemon.impl.inbox.links.io import CorrelatedInboxEventRouter
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.runtime import DaemonEventBridge
+from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
+from mobe.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+from mobe.daemon.impl.inbox.links.io import CorrelatedInboxEventRouter
+from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
+from mobe.daemon.impl.runtime import DaemonEventBridge
 
 from tests.daemon.delivery.providers.test_provider_failure_settlement import (
     ACTOR,

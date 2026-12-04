@@ -6,14 +6,14 @@ import sqlite3
 
 import pytest
 
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.authority.read import InboxReadProjection
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.inbox.authority.read import InboxReadProjection
+from mobe.kernel import DaemonRequestError
 
 ACTOR = "agent:owner:local:worker"
 OTHER = "agent:owner:local:other"
@@ -23,7 +23,7 @@ def notice(mid="notice", recipient=ACTOR):
     return InboxMessage(
         message_id=mid,
         conversation_id="notices",
-        sender="system:hyprial:node",
+        sender="system:mobe:node",
         recipient=recipient,
         payload=b"{}",
         intent="system",
@@ -98,7 +98,7 @@ def test_bounds_use_receive_clock_and_never_ack_pruned_rows(store, monkeypatch):
 
 
 def test_receive_and_ack_apply_caps_without_an_explicit_sweep(store, monkeypatch):
-    from hyprial.daemon.impl.inbox.service.delivery import system_notices
+    from mobe.daemon.impl.inbox.service.delivery import system_notices
 
     monkeypatch.setattr(system_notices, "SYSTEM_NOTICE_MAX_ROWS", 2)
     for i in range(4):
@@ -128,7 +128,7 @@ def test_legacy_schema_and_text_payload_remain_readable(tmp_path):
             (
                 "legacy",
                 "conv",
-                "system:hyprial:old",
+                "system:mobe:old",
                 "old-node",
                 "{}",
                 "system",
@@ -209,7 +209,7 @@ def test_migration_failure_rolls_back_whole_pass_then_retries(store):
 
 
 def test_transactional_failure_notice_path_obeys_replay_and_bounds(store, monkeypatch):
-    from hyprial.daemon.impl.inbox.service.delivery import system_notices
+    from mobe.daemon.impl.inbox.service.delivery import system_notices
 
     monkeypatch.setattr(system_notices, "SYSTEM_NOTICE_MAX_ROWS", 2)
     store.receive_system_notice(notice("acked"))
@@ -298,7 +298,7 @@ def test_bare_notice_admission_checks_canonical_tombstone(store, allow_replay):
 
 @pytest.mark.parametrize("tombstone", ["active", "expired", "other-recipient"])
 def test_migration_suppresses_only_live_matching_canonical_tombstones(store, tombstone):
-    from hyprial.daemon.impl.inbox.service.delivery.system_notices import (
+    from mobe.daemon.impl.inbox.service.delivery.system_notices import (
         SYSTEM_NOTICE_RETENTION_MS,
     )
 

@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import hyprial.daemon.impl.updates as updates
+import mobe.daemon.impl.updates as updates
 
 
 ROOT = Path(__file__).resolve().parents[4]
-OFFICIAL_GIT_URL = "https://github.com/Hyprial/hyprial.git"
+OFFICIAL_GIT_URL = "https://github.com/Hyprial/mobe.git"
 
 
 def test_shared_repository_default_stays_on_internal_ssh() -> None:
@@ -27,7 +27,7 @@ def test_retired_ts_install_is_removed_before_fresh_python_install() -> None:
     cutover = (ROOT / "docs" / "guides" / "cutover-runbook.md").read_text(encoding="utf-8")
 
     for text in (readme, operator_guide, cutover):
-        assert "hyprial-migrate-from-ts" not in text
+        assert "mobe-migrate-from-ts" not in text
     assert "npm uninstall -g @hyprial/harness-bridge" in operator_guide
     assert "uv tool install --force" in operator_guide
     assert "不迁移旧状态" in operator_guide

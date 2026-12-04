@@ -3,7 +3,7 @@ from itertools import combinations
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.membership.projection import candidates
+from mobe.daemon.impl.forwarding.membership.projection import candidates
 
 
 @pytest.mark.parametrize('keys', [('a', 'b', 'c', 'd'), ('same',) * 4])

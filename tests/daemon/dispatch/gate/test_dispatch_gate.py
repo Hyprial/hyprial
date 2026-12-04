@@ -5,16 +5,16 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from hyprial.identity import PacError
-from hyprial.kernel import ipc_errors
-from hyprial.daemon.impl.dispatch.admission import dispatch_gate
-from hyprial.daemon.impl.dispatch.remote import RemoteWorkflow
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.daemon.impl.pac.contracts.workflow import WorkflowSchemaError, load_workflow_text
-from hyprial.biz.impl.routine.contracts.schema import load_routine_text
-from hyprial.biz.impl.routine.templates import render_template
+from mobe.identity import PacError
+from mobe.kernel import ipc_errors
+from mobe.daemon.impl.dispatch.admission import dispatch_gate
+from mobe.daemon.impl.dispatch.remote import RemoteWorkflow
+from mobe.daemon.impl.pac.graphs.reactor import NullSender
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.pac.contracts.workflow import WorkflowSchemaError, load_workflow_text
+from mobe.biz.impl.routine.contracts.schema import load_routine_text
+from mobe.biz.impl.routine.templates import render_template
 from tests.daemon.dispatch.without.test_dispatch_without_pac import DRIVER_URI, PI_URI, _register_driver, _send
 from tests.daemon.dispatch.without.test_dispatch_without_pac import harness as harness
 

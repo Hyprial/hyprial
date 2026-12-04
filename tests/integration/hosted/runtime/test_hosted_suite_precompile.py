@@ -1,8 +1,8 @@
 """run-hosted-suite.py warms both build trees before the first scenario (AT04).
 
 The isolated daemon starts with PYTHONDONTWRITEBYTECODE=1, while mock-model-harness-e2e
-builds both venvs with ``uv sync`` (no bytecode) and imports hyprial through
-PYTHONPATH=<tree>/src, so every daemon/CLI start re-read and compiled hyprial and
+builds both venvs with ``uv sync`` (no bytecode) and imports mobe through
+PYTHONPATH=<tree>/src, so every daemon/CLI start re-read and compiled mobe and
 its dependencies from source inside its readiness window (task 37735: the SIGUSR2
 stack sat in ``get_code`` reading source). The suite now compiles each tree with
 its own interpreter, imports once in a fresh interpreter with the daemon's env, and
@@ -43,8 +43,8 @@ def _load_suite() -> Any:
 
 
 def _fake_tree(root: Path) -> Path:
-    """A minimal build tree: BOOTSTRAP's four modules under src/hyprial, one dependency in .venv."""
-    src = root / "src" / "hyprial"
+    """A minimal build tree: BOOTSTRAP's four modules under src/mobe, one dependency in .venv."""
+    src = root / "src" / "mobe"
     for rel in ("__init__.py", "cli.py", "identity/__init__.py", "identity/impl/__init__.py",
                 "identity/impl/agents/__init__.py", "identity/impl/agents/registry.py",
                 "daemon/__init__.py", "daemon/impl/__init__.py", "daemon/impl/application.py",
@@ -126,7 +126,7 @@ def test_stale_bytecode_is_detected_as_source_compile(tmp_path: Path) -> None:
     suite = _load_suite()
     tree = _fake_tree(tmp_path / "tree")
     report = suite.warm_tree(tree)
-    target = tree / "src/hyprial/daemon/impl/application.py"
+    target = tree / "src/mobe/daemon/impl/application.py"
     target.write_text("VALUE = 2  # edited after compileall\n")
     os.utime(target, (time.time() + 10, time.time() + 10))
     probe = suite.import_probe(tree)
@@ -141,7 +141,7 @@ def test_wrong_magic_bytecode_is_detected_as_source_compile(tmp_path: Path) -> N
     suite = _load_suite()
     tree = _fake_tree(tmp_path / "tree")
     suite.warm_tree(tree)
-    cache = _pyc(tree / "src/hyprial/identity/impl/agents/registry.py")
+    cache = _pyc(tree / "src/mobe/identity/impl/agents/registry.py")
     data = bytearray(cache.read_bytes())
     data[0:4] = b"\x00\x00\x0d\x0a"
     cache.write_bytes(bytes(data))
@@ -156,13 +156,13 @@ def test_runtime_compile_of_a_module_file_is_not_a_source_fallback(tmp_path: Pat
     is not the loader falling back to source and must not count as one."""
     suite = _load_suite()
     tree = _fake_tree(tmp_path / "tree")
-    (tree / "src/hyprial/identity/impl/agents/registry.py").write_text(
+    (tree / "src/mobe/identity/impl/agents/registry.py").write_text(
         "import ast\nast.parse(open(__file__).read(), __file__)\n"
         "compile(open(__file__).read(), __file__, 'exec', ast.PyCF_ONLY_AST)\nVALUE = 1\n")
     report = suite.warm_tree(tree)
     probe = report["import"]
     assert probe["sourceCompiles"] == 0
-    assert probe["runtimeCompiledPaths"] == [str((tree / "src/hyprial/identity/impl/agents/registry.py").resolve())]
+    assert probe["runtimeCompiledPaths"] == [str((tree / "src/mobe/identity/impl/agents/registry.py").resolve())]
     assert suite.precompile_verdict({"new": report, "old": report})["effective"]
 
 
@@ -181,8 +181,8 @@ def test_probe_env_is_the_isolated_daemons_env(tmp_path: Path) -> None:
     env = suite.daemon_env(tree, scratch)
     assert set(env) == set(reference)
     assert env["PYTHONPATH"] == str(tree / "src") and env["AT01_SOURCE"] == str(tree)
-    assert env["PYTHONDONTWRITEBYTECODE"] == "1" and env["HYPRIAL_NETWORK_ISOLATED"] == "1"
-    for key in ("HOME", "HYPRIAL_HOME", "HARNESS_STATE_DIR", "TMPDIR", "XDG_CONFIG_HOME"):
+    assert env["PYTHONDONTWRITEBYTECODE"] == "1" and env["MOBE_NETWORK_ISOLATED"] == "1"
+    for key in ("HOME", "MOBE_HOME", "HARNESS_STATE_DIR", "TMPDIR", "XDG_CONFIG_HOME"):
         assert Path(env[key]).resolve().is_relative_to(scratch.resolve())
     assert {k: v for k, v in env.items() if k not in {"PYTHONPATH", "AT01_SOURCE"} and not v.startswith(str(scratch))} \
         == {k: v for k, v in reference.items() if k not in {"PYTHONPATH", "AT01_SOURCE"}
@@ -196,7 +196,7 @@ def test_inherited_cache_prefix_and_optimize_do_not_leak(tmp_path: Path, monkeyp
     monkeypatch.setenv("PYTHONOPTIMIZE", "2")
     report = suite.warm_tree(tree)
     assert not (tmp_path / "elsewhere").exists()
-    assert _pyc(tree / "src/hyprial/cli.py").exists()
+    assert _pyc(tree / "src/mobe/cli.py").exists()
     assert report["import"]["sourceCompiles"] == 0 and report["import"]["optimize"] == 0
 
 
@@ -343,7 +343,7 @@ class _Clock:
 def _good_probe() -> dict[str, Any]:
     return {"status": "ok", "sourceCompiles": 0, "modulesInTree": 5, "bytecodeAdopted": 5,
             "dontWriteBytecode": True, "pycachePrefix": None, "optimize": 0, "preloadedInTree": [],
-            "bootstrap": {name: {"origin": f"/t/src/hyprial/{name}.py", "underSrc": True,
+            "bootstrap": {name: {"origin": f"/t/src/mobe/{name}.py", "underSrc": True,
                                  "compiledFromSource": False, "preloaded": False} for name in BOOTSTRAP_MODULES}}
 
 
@@ -358,7 +358,7 @@ def test_modules_imported_before_the_audit_hook_are_not_counted_as_bytecode(tmp_
     tree = _fake_tree(tmp_path / "tree")
     site = tree / ".venv" / SITE
     (site / "preload.pth").write_text(
-        "import importlib; [importlib.import_module('hyprial.' + n) for n in "
+        "import importlib; [importlib.import_module('mobe.' + n) for n in "
         "('shell.impl.cli.runtime.entry', 'daemon.impl.application', 'identity.impl.agents.registry')]\n")
     probe = suite.import_probe(tree)
     assert probe["status"] == "ok"

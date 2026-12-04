@@ -7,11 +7,11 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.kernel import HarnessLaunchSpec
 from tests.daemon.harnesses.pi.configuration.test_pi_controlled_loader import _real_p22_context
 from .support import reservation, sdk_root
 from .test_binding import binding
@@ -64,7 +64,7 @@ def test_bound_resume_never_falls_back_to_a_fresh_session(launch_context, actor_
         assert not process.wait_ready(timeout=20)
         wait_for(lambda: "MODEL_RESUME_MISMATCH" in str(process.last_error))
         assert process._session_ref == "missing-session"
-        assert not list(context.roots.session_root.glob(".hyprial-loader-receipts/*.json"))
+        assert not list(context.roots.session_root.glob(".mobe-loader-receipts/*.json"))
     finally:
         process.stop()
 
@@ -127,7 +127,7 @@ def test_concurrent_start_terminal_results_and_stale_child_cleanup(launch_contex
         for process in processes:
             process.stop()
     assert clients and all(child.returncode is not None for child in clients)
-    assert not list(context.roots.session_root.glob(".hyprial-session-reservations/*"))
+    assert not list(context.roots.session_root.glob(".mobe-session-reservations/*"))
 
 
 @pytest.mark.parametrize("path", ["restore", "reconcile"])
@@ -176,4 +176,4 @@ def test_automatic_paths_respect_existing_session_writer(launch_context, actor_h
             child.stop()
         if incumbent:
             incumbent.stop()
-    assert not list(context.roots.session_root.glob(".hyprial-session-reservations/*"))
+    assert not list(context.roots.session_root.glob(".mobe-session-reservations/*"))

@@ -5,7 +5,7 @@ requires public agent-target absence and the test owner's stopped-container
 fact as well. All observations share the original caller deadline.
 """
 
-from hyprial.kernel import parse_agent_uri
+from mobe.kernel import parse_agent_uri
 
 
 def _rows(value, key):

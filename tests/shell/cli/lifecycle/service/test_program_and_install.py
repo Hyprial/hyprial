@@ -15,13 +15,13 @@ from types import SimpleNamespace
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.shell.impl.cli.commands.daemon.service as service_module
-from hyprial.daemon.impl.operations.service import ServiceConfig, ServiceManager
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.commands.daemon.service as service_module
+from mobe.daemon.impl.operations.service import ServiceConfig, ServiceManager
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
-MODULE_ARGS = ("-m", "hyprial.cli", "daemon", "run")
+MODULE_ARGS = ("-m", "mobe.cli", "daemon", "run")
 
 
 @pytest.fixture
@@ -34,7 +34,7 @@ def venvs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
         python = tmp_path / name / "bin" / "python"
         python.parent.mkdir(parents=True)
         python.symlink_to(base)
-        script = python.parent / "hyprial"
+        script = python.parent / "mobe"
         script.write_text(f"#!{python}\nimport sys\n")
         paths[f"{name}-python"] = python
         paths[f"{name}-script"] = script
@@ -47,7 +47,7 @@ def _render(tmp_path: Path, executable: Path, args: tuple[str, ...], platform: s
         ServiceConfig(
             executable=executable,
             home=tmp_path / "account",
-            hyprial_home=tmp_path / "account" / ".hyprial",
+            mobe_home=tmp_path / "account" / ".mobe",
             state_dir=tmp_path / "state",
             path_env="/usr/bin",
             proxy_env={},
@@ -72,7 +72,7 @@ def test_a_foreign_venv_script_first_on_path_is_not_written_into_the_unit(
     assert (executable, args) == (venvs["mine-python"], MODULE_ARGS)
     systemd = _render(tmp_path, executable, args, "systemd")
     launchd = _render(tmp_path, executable, args, "launchd")
-    assert f'ExecStart="{venvs["mine-python"]}" -m hyprial.cli daemon run' in systemd
+    assert f'ExecStart="{venvs["mine-python"]}" -m mobe.cli daemon run' in systemd
     assert plistlib.loads(launchd.encode())["ProgramArguments"] == [
         str(venvs["mine-python"]),
         *MODULE_ARGS,
@@ -95,7 +95,7 @@ def test_this_installations_own_console_script_is_accepted(
 def test_a_symlinked_own_script_resolves_to_the_venv_script(
     monkeypatch: pytest.MonkeyPatch, venvs: dict[str, Path], tmp_path: Path
 ) -> None:
-    link = tmp_path / "local" / "bin" / "hyprial"
+    link = tmp_path / "local" / "bin" / "mobe"
     link.parent.mkdir(parents=True)
     link.symlink_to(venvs["mine-script"])
     monkeypatch.setattr(service_module.shutil, "which", lambda name: str(link))
@@ -134,7 +134,7 @@ def test_own_script_whose_shebang_spells_the_venv_through_a_symlink_is_accepted(
 def test_a_script_in_the_same_bin_directory_is_this_installations_own(
     monkeypatch: pytest.MonkeyPatch, venvs: dict[str, Path], tmp_path: Path
 ) -> None:
-    venvs["mine-script"].write_text("#!/usr/bin/env hyprial-no-such-interpreter\n")
+    venvs["mine-script"].write_text("#!/usr/bin/env mobe-no-such-interpreter\n")
     monkeypatch.setattr(
         service_module.shutil, "which", lambda name: str(venvs["mine-script"])
     )
@@ -148,7 +148,7 @@ def test_a_foreign_script_is_still_rejected_through_a_symlinked_directory(
     alias = tmp_path / "foreign-alias"
     alias.symlink_to(tmp_path / "foreign", target_is_directory=True)
     monkeypatch.setattr(
-        service_module.shutil, "which", lambda name: str(alias / "bin" / "hyprial")
+        service_module.shutil, "which", lambda name: str(alias / "bin" / "mobe")
     )
 
     assert service_module._daemon_program() == (venvs["mine-python"], MODULE_ARGS)
@@ -169,8 +169,8 @@ def test_the_interpreter_is_never_resolved_to_the_base_python(
 @pytest.fixture
 def lost_install(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):  # type: ignore[no-untyped-def]
     services = _cli_get_services()
-    monkeypatch.setattr(services, "require_initialized_hyprial_home", lambda: tmp_path)
-    monkeypatch.setattr(services, "_hyprial_home", lambda: tmp_path)
+    monkeypatch.setattr(services, "require_initialized_mobe_home", lambda: tmp_path)
+    monkeypatch.setattr(services, "_mobe_home", lambda: tmp_path)
     monkeypatch.setattr(services, "_state_dir", lambda: tmp_path / "state")
 
     def build(revert):  # type: ignore[no-untyped-def]
@@ -180,7 +180,7 @@ def lost_install(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):  # type: igno
             calls.append("wait")
             return SimpleNamespace(
                 platform="launchd",
-                unit="com.hyprial.hyprial.daemon",
+                unit="com.hyprial.mobe.daemon",
                 unit_path=tmp_path / "x.plist",
                 installed=True,
                 loaded=True,
@@ -252,7 +252,7 @@ def test_install_says_so_when_the_revert_itself_fails(lost_install) -> None:
 def _doctor(monkeypatch: pytest.MonkeyPatch, **overrides: object):  # type: ignore[no-untyped-def]
     values = {
         "platform": "launchd",
-        "unit": "com.hyprial.hyprial.daemon",
+        "unit": "com.hyprial.mobe.daemon",
         "unit_path": Path("/tmp/x.plist"),
         "installed": True,
         "loaded": False,
@@ -284,7 +284,7 @@ def test_doctor_does_not_show_a_deliberate_stop_as_a_failure(
     assert check["status"] == "warn"
     assert check["metrics"]["reason"] == "stopped-on-request"
     assert check["metrics"]["supervision"] == "lost"
-    assert check["action"]["command"] == "hyprial daemon start"
+    assert check["action"]["command"] == "mobe daemon start"
 
 
 @pytest.mark.parametrize(

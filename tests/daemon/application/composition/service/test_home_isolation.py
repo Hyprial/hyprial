@@ -7,12 +7,12 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from hyprial.daemon.impl.operations.service import (
+from mobe.daemon.impl.operations.service import (
     ServiceConfig,
     ServiceManager,
     ServiceOwnershipError,
 )
-from hyprial.daemon.impl.operations.service import identity
+from mobe.daemon.impl.operations.service import identity
 
 
 def _not_loaded_answer(platform, command):
@@ -51,7 +51,7 @@ def test_nondefault_home_install_reaches_the_fake_runner(
 
     manager = ServiceManager(
         ServiceConfig(
-            Path("/opt/hyprial"), tmp_path, tmp_path / "test-home", tmp_path / "state"
+            Path("/opt/mobe"), tmp_path, tmp_path / "test-home", tmp_path / "state"
         ),
         platform=platform,
         runner=runner,
@@ -67,7 +67,7 @@ def test_nondefault_home_install_reaches_the_fake_runner(
     assert status.loaded is False
     assert manager.unit_path.is_file()
     written = manager.unit_path.read_text(encoding="utf-8")
-    assert "HYPRIAL_SERVICE_UNIT" in written
+    assert "MOBE_SERVICE_UNIT" in written
     if platform == "systemd":
         assert (
             "systemctl",
@@ -105,10 +105,10 @@ def test_a_home_outside_the_operating_home_is_still_refused_before_any_command(
     operating_home = tmp_path / "operating-home"
     operating_home.mkdir()
     config = ServiceConfig(
-        Path("/opt/hyprial"),
+        Path("/opt/mobe"),
         operating_home,
-        tmp_path / "elsewhere" / "hyprial",
-        tmp_path / "elsewhere" / "hyprial" / "state",
+        tmp_path / "elsewhere" / "mobe",
+        tmp_path / "elsewhere" / "mobe" / "state",
     )
     manager = ServiceManager(
         config,
@@ -124,18 +124,18 @@ def test_a_home_outside_the_operating_home_is_still_refused_before_any_command(
             )
         else:
             getattr(manager, operation)()
-    assert caught.value.reason == "hyprial-home-outside-operating-home"
+    assert caught.value.reason == "mobe-home-outside-operating-home"
     assert commands == []
     assert not manager.unit_path.exists()
 
 
 @pytest.mark.parametrize("platform", ["launchd", "systemd"])
 def test_fake_home_cannot_reach_real_user_manager(tmp_path, monkeypatch, platform):
-    import hyprial.daemon.impl.operations.service.supervisor as service
+    import mobe.daemon.impl.operations.service.supervisor as service
 
     monkeypatch.setattr(service.subprocess, "run", lambda *a, **k: pytest.fail("real manager invoked"))
     manager = ServiceManager(
-        ServiceConfig(Path("/opt/hyprial"), tmp_path, tmp_path / ".hyprial", tmp_path / "state"),
+        ServiceConfig(Path("/opt/mobe"), tmp_path, tmp_path / ".mobe", tmp_path / "state"),
         platform=platform,
     )
     with pytest.raises(ServiceOwnershipError) as caught:
@@ -148,7 +148,7 @@ def test_fake_home_cannot_reach_real_user_manager(tmp_path, monkeypatch, platfor
 def test_default_account_home_still_reaches_runner(tmp_path, monkeypatch, platform):
     import pwd
     from types import SimpleNamespace
-    import hyprial.daemon.impl.operations.service.supervisor as service
+    import mobe.daemon.impl.operations.service.supervisor as service
 
     commands = []
     monkeypatch.setattr(pwd, "getpwuid", lambda _: SimpleNamespace(pw_dir=str(tmp_path)))
@@ -159,7 +159,7 @@ def test_default_account_home_still_reaches_runner(tmp_path, monkeypatch, platfo
 
     monkeypatch.setattr(service.subprocess, "run", run)
     manager = ServiceManager(
-        ServiceConfig(Path("/opt/hyprial"), tmp_path, tmp_path / ".hyprial", tmp_path / "state"),
+        ServiceConfig(Path("/opt/mobe"), tmp_path, tmp_path / ".mobe", tmp_path / "state"),
         platform=platform,
     )
     manager._require_service_home()
@@ -219,7 +219,7 @@ def test_additional_daemon_builders_own_home_and_xdg(tmp_path, monkeypatch, buil
             from tests.integration.pac.principal import test_interactive_cli_principal_e2e as principal
 
             def capture_cli(env, *args):
-                assert_root_local(env, Path(env["HYPRIAL_HOME"]).parent)
+                assert_root_local(env, Path(env["MOBE_HOME"]).parent)
                 raise CapturedEnvironment
 
             monkeypatch.setattr(principal, "_cli", capture_cli)
@@ -231,7 +231,7 @@ def test_additional_daemon_builders_own_home_and_xdg(tmp_path, monkeypatch, buil
 
         def capture(*args, **kwargs):
             env = kwargs["env"]
-            assert_root_local(env, Path(env["HYPRIAL_HOME"]))
+            assert_root_local(env, Path(env["MOBE_HOME"]))
             raise CapturedEnvironment
 
         monkeypatch.setattr("subprocess.Popen", capture)

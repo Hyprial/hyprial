@@ -1,15 +1,15 @@
-"""CLI rendering for ``hyprial agent top``: one ps sweep, ppid-subtree totals, verdicts."""
+"""CLI rendering for ``mobe agent top``: one ps sweep, ppid-subtree totals, verdicts."""
 
 from __future__ import annotations
 
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.daemon.impl.operations.top as daemon_top
-import hyprial.shell.impl.cli.commands.daemon.top as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.daemon.impl.operations.top as daemon_top
+import mobe.shell.impl.cli.commands.daemon.top as _cli_owner_1
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 NOW_MS = 1_800_000_000_000
 
@@ -352,7 +352,7 @@ def test_top_text_and_json_keep_distinct_methods_and_timeouts(monkeypatch):
 
 
 def test_top_text_old_daemon_fails_without_local_sampling(monkeypatch):
-    from hyprial.kernel import RequestPortError
+    from mobe.kernel import RequestPortError
 
     calls = []
 

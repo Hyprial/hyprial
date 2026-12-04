@@ -2,14 +2,14 @@
 """Build and assemble the per-target native module set for wheel assembly.
 
 ``receipt`` runs on each target host after that host built and smoke-tested
-its own wheel: it extracts ``hyprial/_core/actors.*`` from the wheel, checks
+its own wheel: it extracts ``mobe/_core/actors.*`` from the wheel, checks
 the payload's format and architecture, and writes the module beside a
 ``receipt.json``.
 
 ``assemble`` runs once on the wheel-assembly host: it verifies every receipt
 against the module bytes, the shared source identity and the requested
 target set, then writes ``native-prebuilt.json`` for
-``HYPRIAL_NATIVE_PREBUILT_DIR``.  The build hook consumes that directory
+``MOBE_NATIVE_PREBUILT_DIR``.  The build hook consumes that directory
 without a cargo toolchain or a host-only target check, so one machine can
 assemble all five wheels while every module was compiled and import-checked
 on its own host.
@@ -29,15 +29,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 _NATIVE = runpy.run_path(
-    str(ROOT / "src/hyprial/shell/impl/packaging/native_engine.py")
+    str(ROOT / "src/mobe/shell/impl/packaging/native_engine.py")
 )
 _TAILCAT = runpy.run_path(
-    str(ROOT / "src/hyprial/shell/impl/packaging/tailcat_wheel.py")
+    str(ROOT / "src/mobe/shell/impl/packaging/tailcat_wheel.py")
 )
 _NATIVE_ERROR = _NATIVE["NativeEngineError"]
-RECEIPT_SCHEMA = "hyprial.native-prebuilt-receipt/v1"
+RECEIPT_SCHEMA = "mobe.native-prebuilt-receipt/v1"
 WHEEL_NAME = re.compile(
-    r"^hyprial-(?P<version>[^-]+)-(?P<tag>cp312-abi3-(?P<platform>.+))\.whl$"
+    r"^mobe-(?P<version>[^-]+)-(?P<tag>cp312-abi3-(?P<platform>.+))\.whl$"
 )
 
 
@@ -113,14 +113,14 @@ def receipt(args: argparse.Namespace) -> int:
         fail(f"{wheel} is not a file")
     match = WHEEL_NAME.fullmatch(wheel.name)
     if match is None:
-        fail(f"{wheel.name} is not a hyprial cp312-abi3 wheel")
+        fail(f"{wheel.name} is not a mobe cp312-abi3 wheel")
     if match.group("platform") != platform_tag:
         fail(
             f"{wheel.name} carries platform {match.group('platform')!r}; "
             f"{target} needs {platform_tag!r}"
         )
     module_name = _module_name(target)
-    expected_member = f"hyprial/_core/{module_name}"
+    expected_member = f"mobe/_core/{module_name}"
     try:
         with zipfile.ZipFile(wheel) as archive:
             names = [info.filename for info in archive.infolist() if not info.is_dir()]
@@ -130,7 +130,7 @@ def receipt(args: argparse.Namespace) -> int:
             hidden = [
                 name
                 for name in names
-                if name.startswith("hyprial/_core/")
+                if name.startswith("mobe/_core/")
                 and Path(name).name.startswith("actors.")
                 and name != expected_member
             ]

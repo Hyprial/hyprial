@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.inbox.batch.contract import (
+from mobe.daemon.impl.inbox.batch.contract import (
     BatchBounds,
     BatchItem,
     BatchSnapshot,
 )
-from hyprial.daemon.impl.inbox.batch.service import _render_response
+from mobe.daemon.impl.inbox.batch.service import _render_response
 
 
 def _snapshot(*origins: dict[str, object]) -> BatchSnapshot:

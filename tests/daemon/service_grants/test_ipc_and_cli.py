@@ -2,7 +2,7 @@
 
 Decision (service grant documents, 2026-11-26): exercises the real ``METHOD_REGISTRY``
 and ``_IpcDispatchMixin.handle`` dispatch path (unknown fields -> ``INVALID_ARGUMENT``,
-audience/http_exposed contract) plus ``hyprial org service grant|revoke|grants`` CLI.
+audience/http_exposed contract) plus ``mobe org service grant|revoke|grants`` CLI.
 """
 
 from __future__ import annotations
@@ -16,14 +16,14 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.forwarding.store import ExposureStore
-from hyprial.daemon.impl.ipc.router import _IpcDispatchMixin
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.identity import DeviceRecord, DirectoryDevice, write_device_record
-from hyprial.kernel import DaemonRequestError, RequestPortError, ipc_errors
-from hyprial.shell.impl.cli.commands.service import commands, grants as cli_grants
+from mobe.daemon.impl.forwarding.store import ExposureStore
+from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.identity import DeviceRecord, DirectoryDevice, write_device_record
+from mobe.kernel import DaemonRequestError, RequestPortError, ipc_errors
+from mobe.shell.impl.cli.commands.service import commands, grants as cli_grants
 
 ORG = "group-acme"
 GRANT_ID = "sg.abcdefghijklmnopqrstuvwxyz"
@@ -31,8 +31,8 @@ GRANT_ID = "sg.abcdefghijklmnopqrstuvwxyz"
 
 class _RouterApp(_IpcDispatchMixin):
     def __init__(self, tmp_path: Path, runtime: OrgFsRuntime, exposures: ExposureStore) -> None:
-        self.hyprial_home = tmp_path / "home"
-        self.hyprial_home.mkdir(parents=True, exist_ok=True, mode=0o700)
+        self.mobe_home = tmp_path / "home"
+        self.mobe_home.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.state_dir = tmp_path / "state"
         self.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.owner = "alice"
@@ -47,7 +47,7 @@ class _RouterApp(_IpcDispatchMixin):
         self._ipc_peer = None
         self.events: list[tuple[str, str, str, dict[str, Any]]] = []
         write_device_record(
-            self.hyprial_home,
+            self.mobe_home,
             DeviceRecord(
                 device_id="device-a",
                 owner="alice",
@@ -84,7 +84,7 @@ class _FakeCliServices:
         return self.response
 
     def _execute(self, operation: Any, *, json_output: bool, **_: object) -> None:
-        from hyprial.shell.impl.cli.output import run_command
+        from mobe.shell.impl.cli.output import run_command
 
         run_command(operation, json_output=json_output, require_home=None)
 

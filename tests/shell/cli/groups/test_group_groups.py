@@ -1,4 +1,4 @@
-"""``hyprial message group create|show|list`` over the group conversation methods.
+"""``mobe message group create|show|list`` over the group conversation methods.
 
 ``create`` sends the title, the members as typed and a fresh idempotency key
 to ``conversations.create``; ``show`` reads ``conversations.get``; ``list``

@@ -21,21 +21,21 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon import daemon_catalog, daemon_openapi
-from hyprial.daemon.impl.request_catalog.org import (
+from mobe.daemon import daemon_catalog, daemon_openapi
+from mobe.daemon.impl.request_catalog.org import (
     ORG_BINDINGS,
     ORG_FETCH_SPEC,
     ORG_LIST_SPEC,
     org_fetch,
     org_list,
 )
-from hyprial.daemon.impl.request_catalog.registry import (
+from mobe.daemon.impl.request_catalog.registry import (
     METHOD_REGISTRY,
     MIGRATED_FAMILIES,
     MethodRegistry,
 )
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.request_http.catalog import build_view
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.shell.impl.request_http.catalog import build_view
 
 PING = {
     "version": "test",
@@ -50,8 +50,8 @@ _ORG_LIST_RESULT = {
     "notices": [],
     "orgs": [
         {
-            "org": "group-hyprial-dev",
-            "spaceId": "space-hyprial-dev",
+            "org": "group-mobe-dev",
+            "spaceId": "space-mobe-dev",
             "role": "owner",
             "devices": 3,
             "state": "active",
@@ -93,7 +93,7 @@ _ORG_FETCH_ORGFS = {
     **_ORG_FETCH_MESH,
     "source": "orgfs",
     "refreshed": True,
-    "spaceId": "space-hyprial-context",
+    "spaceId": "space-mobe-context",
     "deprecatedSourceTarget": True,
     "sourceTargetHint": "use --from user:<name>",
 }
@@ -282,7 +282,7 @@ def test_org_fetch_result_rejects_undeclared_shapes(result: dict[str, Any]) -> N
 
 
 def test_org_list_handler_forwards_to_the_real_ipc_entry(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    from hyprial.daemon.impl.org.network import ipc as org_ipc
+    from mobe.daemon.impl.org.network import ipc as org_ipc
 
     calls: list[tuple[Any, dict[str, Any]]] = []
 
@@ -291,7 +291,7 @@ def test_org_list_handler_forwards_to_the_real_ipc_entry(monkeypatch: pytest.Mon
         return _ORG_LIST_RESULT
 
     monkeypatch.setattr(org_ipc, "ipc_org_list", recorder)
-    app = SimpleNamespace(hyprial_home=tmp_path, _log=lambda *args, **kw: None)
+    app = SimpleNamespace(mobe_home=tmp_path, _log=lambda *args, **kw: None)
     result = METHOD_REGISTRY.invoke(app, "org.list", {})
     assert result == _ORG_LIST_RESULT
     assert calls == [(app, {})]
@@ -326,16 +326,16 @@ def test_declared_org_fetch_errors_keep_their_code_and_data() -> None:
     not_joined = DaemonRequestError(
         ipc_errors.ORG_SPACE_NOT_JOINED,
         "not joined",
-        {"hint": "hyprial org fs space join <spaceId>"},
+        {"hint": "mobe org fs space join <spaceId>"},
     )
     with pytest.raises(DaemonRequestError) as raised:
         METHOD_REGISTRY.invoke(_FetchApp(error=not_joined), "org.fetch", {})
     assert raised.value.code == ipc_errors.ORG_SPACE_NOT_JOINED
-    assert raised.value.data == {"hint": "hyprial org fs space join <spaceId>"}
+    assert raised.value.data == {"hint": "mobe org fs space join <spaceId>"}
 
 
 def test_org_list_network_fallback_survives_the_registry(monkeypatch: pytest.MonkeyPatch) -> None:
-    from hyprial.daemon.impl.org.network import ipc as org_ipc
+    from mobe.daemon.impl.org.network import ipc as org_ipc
 
     def failing(app: Any, params: dict[str, Any]) -> dict[str, Any]:
         raise DaemonRequestError("ORG_NETWORK_ERROR", "orgfs failed")
@@ -351,13 +351,13 @@ def test_declared_lowercase_orgfs_codes_keep_their_code_and_data() -> None:
         error=DaemonRequestError(
             "ambiguous-space",
             "duplicate spaces",
-            {"space": "group-hyprial-dev", "count": 2},
+            {"space": "group-mobe-dev", "count": 2},
         )
     )
     with pytest.raises(DaemonRequestError) as raised:
         METHOD_REGISTRY.invoke(app, "org.fetch", {})
     assert raised.value.code == "ambiguous-space"
-    assert raised.value.data == {"space": "group-hyprial-dev", "count": 2}
+    assert raised.value.data == {"space": "group-mobe-dev", "count": 2}
 
 
 def test_an_unfrozen_lowercase_code_cannot_claim_the_contract() -> None:
@@ -418,7 +418,7 @@ def test_the_legacy_router_does_not_shadow_the_declared_org_methods() -> None:
     router = (
         Path(__file__).resolve().parents[5]
         / "src"
-        / "hyprial"
+        / "mobe"
         / "daemon"
         / "impl"
         / "ipc"
@@ -450,10 +450,10 @@ def test_both_org_methods_are_admitted_with_their_profiles() -> None:
 
 
 def test_the_projection_carries_mesh_orgfs_and_error_examples() -> None:
-    methods = {entry["name"]: entry for entry in daemon_openapi()["x-hyprial-methods"]}
+    methods = {entry["name"]: entry for entry in daemon_openapi()["x-mobe-methods"]}
     assert methods["org.list"]["httpExposed"] is True
     assert methods["org.fetch"]["httpExposed"] is True
-    fetch_examples = methods["org.fetch"]["x-hyprial-examples"]
+    fetch_examples = methods["org.fetch"]["x-mobe-examples"]
     assert any(case["result"].get("source") == "orgfs" for case in fetch_examples)
     assert any(
         case["error"]["code"] == ipc_errors.ORG_SOURCE_UNREACHABLE

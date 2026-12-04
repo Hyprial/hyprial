@@ -12,11 +12,11 @@
 #   of handlers meets at a Barrier that needs all of them in flight at once
 #   (12; also LIV-01: a blocked handler must not stall other actors).
 # - FREE-03 (fail closed, never skipped):
-#   * `--free-threaded-python PATH` (or env HYPRIAL_CONFORMANCE_FT_PYTHON)
+#   * `--free-threaded-python PATH` (or env MOBE_CONFORMANCE_FT_PYTHON)
 #     names a free-threaded interpreter. A subprocess of it puts env
-#     HYPRIAL_CONFORMANCE_FT_PATH (optional) FIRST on sys.path, then the suite
+#     MOBE_CONFORMANCE_FT_PATH (optional) FIRST on sys.path, then the suite
 #     dir (never the repo `src/`, whose abi3 module cannot load there),
-#     imports the backend module (native: hyprial._core.actors; reference:
+#     imports the backend module (native: mobe._core.actors; reference:
 #     backends.reference_abi) and asserts sys._is_gil_enabled() is False
 #     before and after the import. The gating report covers ONLY the import
 #     (12: import must not crash nor re-enable the GIL); behaviour on
@@ -36,8 +36,8 @@
 #     support.verdict.BLOCKED_PREFIX. The session verdict (conftest) turns
 #     that into CONFORMANCE VERDICT: BLOCKED with exit status 7 - never PASS,
 #     never a silent skip (any other skip makes the verdict FAIL).
-#   The current-interpreter probe never receives HYPRIAL_CONFORMANCE_FT_PATH:
-#   that stage directory holds a bare `hyprial` package (only `_core`) and
+#   The current-interpreter probe never receives MOBE_CONFORMANCE_FT_PATH:
+#   that stage directory holds a bare `mobe` package (only `_core`) and
 #   would shadow the real one.
 #   PYTHON_GIL is removed from the child environment so it cannot mask the
 #   module's own declaration.
@@ -221,7 +221,7 @@ def test_free_02_ring_of_handlers_runs_concurrently(h) -> None:
 
 IMPORT_PROBE = r"""
 import importlib, json, os, sys, sysconfig
-extra = os.environ.get("HYPRIAL_CONFORMANCE_FT_PATH", "")
+extra = os.environ.get("MOBE_CONFORMANCE_FT_PATH", "")
 paths = [p for p in (extra, SUITE) if p]
 sys.path[0:0] = paths
 gil = getattr(sys, "_is_gil_enabled", lambda: True)
@@ -253,7 +253,7 @@ def _probe(interpreter: str, backend_name: str, use: bool) -> dict:
     code = probe.replace("SUITE", repr(str(SUITE))).replace("TARGET", repr(TARGETS[backend_name]))
     env = {key: value for key, value in os.environ.items() if key not in ("PYTHON_GIL", "PYTHONPATH")}
     if use:
-        env.pop("HYPRIAL_CONFORMANCE_FT_PATH", None)
+        env.pop("MOBE_CONFORMANCE_FT_PATH", None)
     completed = subprocess.run([interpreter, "-c", code], cwd=str(SUITE), env=env, capture_output=True,
                                text=True, timeout=60)
     assert completed.returncode == 0, (f"FREE-03 probe failed under {interpreter} (rc={completed.returncode})\n"
@@ -277,7 +277,7 @@ def test_free_03_module_import_keeps_gil_disabled(pytestconfig: pytest.Config, b
         if backend_name == "native":
             pytest.skip(f"{BLOCKED_PREFIX} FREE-03 needs a free-threaded interpreter for the native "
                         "backend and none was given: pass --free-threaded-python=PATH (or set "
-                        "HYPRIAL_CONFORMANCE_FT_PYTHON, plus HYPRIAL_CONFORMANCE_FT_PATH for a staged "
+                        "MOBE_CONFORMANCE_FT_PYTHON, plus MOBE_CONFORMANCE_FT_PATH for a staged "
                         "cp3xxt module); the free-threaded import claim is UNPROVEN on this run, not passed")
         report = _probe(sys.executable, backend_name, use=True)
         assert report["after_import"] == report["before"]

@@ -18,15 +18,15 @@ def issuer():
     signing = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     public = ed25519.Ed25519PrivateKey.generate().public_key().public_bytes_raw()
     key_id = "ed25519:" + hashlib.sha256(public).hexdigest()[:32]
-    binding = dict(iss="https://issuer.test.invalid", aud="hyprial-user-key",
-                   sub="test-sub", name="alice@test.invalid", owner="hyprial",
+    binding = dict(iss="https://issuer.test.invalid", aud="mobe-user-key",
+                   sub="test-sub", name="alice@test.invalid", owner="mobe",
                    keyId=key_id, publicKey=base64.b64encode(public).decode(),
                    keyAlg="Ed25519", deviceUid="test-device", iat=1000, nbf=1000,
                    exp=1000 + 30 * 86400, jti="test-jti")
-    revocations = dict(iss=binding["iss"], aud="hyprial-user-key", sub="test-sub",
+    revocations = dict(iss=binding["iss"], aud="mobe-user-key", sub="test-sub",
                        seq=1, revokedKeyIds=[], iat=1000, exp=1000 + 86400)
 
-    def token(claims, typ="hyprial-user-key-binding+jwt", **header_changes):
+    def token(claims, typ="mobe-user-key-binding+jwt", **header_changes):
         header = dict(alg="RS256", kid="test-rsa", typ=typ)
         header.update(header_changes)
         content = ".".join(b64(json.dumps(v, separators=(",", ":")).encode()) for v in (header, claims))

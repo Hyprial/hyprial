@@ -1,5 +1,5 @@
 {
- "schema": "hyprial-golden/v1",
+ "schema": "mobe-golden/v1",
  "group": "control",
  "scenario": "agents",
  "steps": [
@@ -46,7 +46,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.xa4pwi5jeushubtbdk6brszvne",
+      "agentId": "a.d5fzl7j5u5tggtslc7hrxd723q",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -84,7 +84,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "09d4626153dcaeff0b2c4c0e51570ec6",
+       "runtimeIncarnation": "c6d8d6dfbac2d5f136fcc735dfe76320",
        "epoch": "<uuid4#1>",
        "revision": 4
       }
@@ -124,7 +124,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.lh4ntqrpwqlevs6xu57drajbdm",
+      "agentId": "a.u4i7jmpyp4wpl64m3g4fikxwxe",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -162,7 +162,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "adbbfa596c92e8647f0380a26b2016f5",
+       "runtimeIncarnation": "2001edd7c2dec5329bf1a25f2435773a",
        "epoch": "<uuid4#1>",
        "revision": 4
       }
@@ -202,7 +202,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.wuelf3hfdltue656ff5jjzbcoy",
+      "agentId": "a.w3hpft2evf5hzrpfb5bezwmaxy",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -240,7 +240,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "6600a9fc2adc0171f4bcf03421f79b25",
+       "runtimeIncarnation": "02ba9a70b26e81107837e023b0d12572",
        "epoch": "<uuid4#1>",
        "revision": 4
       }
@@ -296,7 +296,7 @@
      "createdAtMs": 1800000000000,
      "hosted": false,
      "hostedBy": null,
-     "agentId": "a.xa4pwi5jeushubtbdk6brszvne",
+     "agentId": "a.d5fzl7j5u5tggtslc7hrxd723q",
      "displayName": null,
      "status": "online",
      "harness": "claude",
@@ -329,7 +329,7 @@
        "quietAfterMs": null
       },
       "lastKnown": null,
-      "runtimeIncarnation": "09d4626153dcaeff0b2c4c0e51570ec6",
+      "runtimeIncarnation": "c6d8d6dfbac2d5f136fcc735dfe76320",
       "epoch": "<uuid4#1>",
       "revision": 5
      }
@@ -386,7 +386,7 @@
      "createdAtMs": 1800000000000,
      "hosted": false,
      "hostedBy": null,
-     "agentId": "a.pc6pkqhuopzxey2tasj3mfsoka",
+     "agentId": "a.vfmppvk5idrfxsxx3eccqy3k64",
      "displayName": null,
      "status": "offline",
      "harness": null,
@@ -419,14 +419,14 @@
        "quietAfterMs": null
       },
       "lastKnown": null,
-      "runtimeIncarnation": "c2000bfe537b5adc34494c3c53f880e3",
+      "runtimeIncarnation": "8b38508322481122e42f53e7d1447e1d",
       "epoch": "<uuid4#1>",
       "revision": 6
      }
     },
     "routineWarning": {
      "code": "AGENT_DEFAULT_ROUTINE_UNAVAILABLE",
-     "message": "agent was created without a routine because the routine service is unavailable; repair the service, then bind one with `hyprial routine add`"
+     "message": "agent was created without a routine because the routine service is unavailable; repair the service, then bind one with `mobe routine add`"
     },
     "providerDefault": null
    }
@@ -441,7 +441,7 @@
    },
    "error": {
     "code": "AGENT_EXISTS",
-    "message": "the name 'delta' is already taken on this node (op@node-1) — agent:op:node-1:delta exists. One name is one agent, whether or not anything is currently running under it. To reuse the name, destroy that agent first ('hyprial agent destroy delta', which is irreversible); to run this agent on a different harness, just start it there — that is a rebinding of the same agent, not a new one.",
+    "message": "the name 'delta' is already taken on this node (op@node-1) — agent:op:node-1:delta exists. One name is one agent, whether or not anything is currently running under it. To reuse the name, destroy that agent first ('mobe agent destroy delta', which is irreversible); to run this agent on a different harness, just start it there — that is a rebinding of the same agent, not a new one.",
     "data": {
      "actor": "agent:op:node-1:delta",
      "agent": "delta"
@@ -485,7 +485,7 @@
      "createdAtMs": 1800000000000,
      "hosted": false,
      "hostedBy": null,
-     "agentId": "a.pc6pkqhuopzxey2tasj3mfsoka",
+     "agentId": "a.vfmppvk5idrfxsxx3eccqy3k64",
      "displayName": null,
      "status": "offline",
      "harness": null,
@@ -518,7 +518,7 @@
        "quietAfterMs": null
       },
       "lastKnown": null,
-      "runtimeIncarnation": "c2000bfe537b5adc34494c3c53f880e3",
+      "runtimeIncarnation": "8b38508322481122e42f53e7d1447e1d",
       "epoch": "<uuid4#1>",
       "revision": 7
      }
@@ -583,7 +583,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.xa4pwi5jeushubtbdk6brszvne",
+      "agentId": "a.d5fzl7j5u5tggtslc7hrxd723q",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -621,7 +621,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "09d4626153dcaeff0b2c4c0e51570ec6",
+       "runtimeIncarnation": "c6d8d6dfbac2d5f136fcc735dfe76320",
        "epoch": "<uuid4#1>",
        "revision": 9
       }
@@ -661,7 +661,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.lh4ntqrpwqlevs6xu57drajbdm",
+      "agentId": "a.u4i7jmpyp4wpl64m3g4fikxwxe",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -699,7 +699,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "adbbfa596c92e8647f0380a26b2016f5",
+       "runtimeIncarnation": "2001edd7c2dec5329bf1a25f2435773a",
        "epoch": "<uuid4#1>",
        "revision": 9
       }
@@ -730,7 +730,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.pc6pkqhuopzxey2tasj3mfsoka",
+      "agentId": "a.vfmppvk5idrfxsxx3eccqy3k64",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -768,7 +768,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "c2000bfe537b5adc34494c3c53f880e3",
+       "runtimeIncarnation": "8b38508322481122e42f53e7d1447e1d",
        "epoch": "<uuid4#1>",
        "revision": 9
       }
@@ -808,7 +808,7 @@
       "createdAtMs": 1800000000000,
       "hosted": false,
       "hostedBy": null,
-      "agentId": "a.wuelf3hfdltue656ff5jjzbcoy",
+      "agentId": "a.w3hpft2evf5hzrpfb5bezwmaxy",
       "displayName": null,
       "activityHints": {
        "createdAtMs": 1800000000000,
@@ -846,7 +846,7 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "6600a9fc2adc0171f4bcf03421f79b25",
+       "runtimeIncarnation": "02ba9a70b26e81107837e023b0d12572",
        "epoch": "<uuid4#1>",
        "revision": 9
       }
@@ -870,7 +870,7 @@
    "result": {
     "ok": true,
     "cell": {
-     "cellId": "c.ofjqueljvybcmngsefai4w3g6a",
+     "cellId": "c.i4fz665cbjt2rfxo7vuwpga5lu",
      "revision": 1,
      "members": [
       {
@@ -881,13 +881,13 @@
      "params": {}
     },
     "snapshot": {
-     "cellId": "c.ofjqueljvybcmngsefai4w3g6a",
+     "cellId": "c.i4fz665cbjt2rfxo7vuwpga5lu",
      "epoch": "ce-00000000000000000001-<uuid4#2>",
      "sequence": 1,
      "revision": 1,
      "effectiveRevision": 1,
-     "observedDocumentDigest": "a4ac7107d80eb8e7adc5e5728c4f500cb5fa2794cc304efe7a80a1cc9e45d018",
-     "effectiveDocumentDigest": "a4ac7107d80eb8e7adc5e5728c4f500cb5fa2794cc304efe7a80a1cc9e45d018",
+     "observedDocumentDigest": "c1d9c81d0df70a766a065dc8829e876dd0af3bb3e035619c9560ec40987ffe27",
+     "effectiveDocumentDigest": "c1d9c81d0df70a766a065dc8829e876dd0af3bb3e035619c9560ec40987ffe27",
      "entryMember": "agent:op:node-1:delta",
      "state": "active",
      "reason": null,
@@ -945,7 +945,7 @@
    },
    "result": {
     "ok": true,
-    "cellId": "c.ofjqueljvybcmngsefai4w3g6a",
+    "cellId": "c.i4fz665cbjt2rfxo7vuwpga5lu",
     "revision": 2,
     "appliedRevision": 1,
     "state": "active"
@@ -962,7 +962,7 @@
    "result": {
     "ok": true,
     "cell": {
-     "cellId": "c.ofjqueljvybcmngsefai4w3g6a",
+     "cellId": "c.i4fz665cbjt2rfxo7vuwpga5lu",
      "revision": 2,
      "members": [
       {
@@ -985,13 +985,13 @@
      }
     },
     "snapshot": {
-     "cellId": "c.ofjqueljvybcmngsefai4w3g6a",
+     "cellId": "c.i4fz665cbjt2rfxo7vuwpga5lu",
      "epoch": "ce-00000000000000000001-<uuid4#2>",
      "sequence": 1,
      "revision": 1,
      "effectiveRevision": 1,
-     "observedDocumentDigest": "a4ac7107d80eb8e7adc5e5728c4f500cb5fa2794cc304efe7a80a1cc9e45d018",
-     "effectiveDocumentDigest": "a4ac7107d80eb8e7adc5e5728c4f500cb5fa2794cc304efe7a80a1cc9e45d018",
+     "observedDocumentDigest": "c1d9c81d0df70a766a065dc8829e876dd0af3bb3e035619c9560ec40987ffe27",
+     "effectiveDocumentDigest": "c1d9c81d0df70a766a065dc8829e876dd0af3bb3e035619c9560ec40987ffe27",
      "entryMember": "agent:op:node-1:delta",
      "state": "active",
      "reason": null,

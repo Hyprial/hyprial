@@ -19,19 +19,19 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents.home.environment import (
+from mobe.identity.impl.agents import AgentRegistry
+from mobe.identity.impl.agents.home.environment import (
     ChildEnvironmentLaunch,
     CompleteChildEnvironment,
     apply_runtime_environment_profile,
     compose_worker_child_launch,
     whitelist_replacement_environment,
 )
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
-from hyprial.daemon.impl.harnesses.codex.client import CodexAppServerClient
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+from mobe.daemon.impl.harnesses.codex.client import CodexAppServerClient
+from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
 
 ROOTS = {
     "CLAUDE_CONFIG_DIR": "/Users/ci/.claude-ci",
@@ -73,21 +73,21 @@ def _compose(tmp_path: Path, environ: dict[str, str]) -> dict[str, str]:
         state / "agents.sqlite3",
         owner="new-owner",
         machine="roots-node",
-        hyprial_home=home,
+        mobe_home=home,
     )
     try:
         registry.create("worker")
         channel = build_worker_channel(
             actor="agent:roots:node:worker",
             session_ref="sess-1",
-            hyprial_home=home,
+            mobe_home=home,
             state_dir=state,
             node_id="roots-node",
             owner="new-owner",
         )
         return compose_worker_child_launch(
             registry=registry,
-            hyprial_home=home,
+            mobe_home=home,
             channel=channel,
             environ={"PATH": "/usr/bin:/bin", **environ},
             agent_name="worker",
@@ -177,7 +177,7 @@ def test_p1_claude_launch_uses_the_agent_native_root(tmp_path: Path) -> None:
     launch = _p1_launch(
         "CLAUDE_CONFIG_DIR",
         native_root,
-        extra={"HYPRIAL_AGENT_DIR": str(agent_home), "ANTHROPIC_API_KEY": "test"},
+        extra={"MOBE_AGENT_DIR": str(agent_home), "ANTHROPIC_API_KEY": "test"},
     )
 
     client = IsolatedAgentSdkClient(

@@ -53,7 +53,7 @@ def test_the_guide_with_a_placeholder_identity_stops_resumes_and_finishes(work: 
     flags = ("--keychain", str(login), "--allow-other-type")
     private = account / "devid-private"
 
-    first = _wizard(account, ["", "", EMAIL, "Hyprial Placeholder Test", "y", "q"], *flags)
+    first = _wizard(account, ["", "", EMAIL, "mobe Placeholder Test", "y", "q"], *flags)
     assert first.returncode == 1, first.stdout + first.stderr
     assert AGAIN in first.stderr and "-----BEGIN CERTIFICATE REQUEST-----" in first.stdout
     assert oct((private / "devid.key").stat().st_mode & 0o777) == "0o600"

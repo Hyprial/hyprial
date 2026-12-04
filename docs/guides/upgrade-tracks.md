@@ -1,4 +1,4 @@
-# hyprial 三通道升级轨道
+# mobe 三通道升级轨道
 
 发布规则唯一事实源：[发布规则](release-rules.md)（Allen 2026-10-28，0.5.5.2 起执行）。
 本文保留客户端行为与历史；历史裁定不覆盖最新发布规则。
@@ -20,26 +20,26 @@ Allen 原话：
 
 ## 2026-09-27 安装源与锁定规则
 
-- 持久升级源固定为 `https://github.com/Hyprial/hyprial.git`。PEP 610
+- 持久升级源固定为 `https://github.com/Hyprial/mobe.git`。PEP 610
   `direct_url.json` 只报告当前安装来自哪里，不参与下一次升级的选源。
 - 每次安装前都从选定源抓取解析到的确切 commit，在临时 checkout 内执行
   `uv export --frozen --no-hashes --no-emit-project --no-dev`，并把结果以
   `uv tool install --constraints <file>` 传入。抓取、`uv.lock` 或导出任一步
   失败都会终止；没有未锁定回退。
-- `hyprial daemon upgrade --source forgejo --ref <完整提交或标签>` 是一次性的早期
+- `mobe daemon upgrade --source forgejo --ref <完整提交或标签>` 是一次性的早期
   测试入口。它把安装钉到解析 commit，但不写持久源；下一次普通升级或自动
   更新仍检查公网发布仓。
 - 当早期测试版本高于公网版本时，无人值守自动更新与普通升级都报告
   `declinedDowngrade` 并跳过。确需回退时，操作员显式使用公网 `--tag`；显式
   tag 保留既有允许回退语义。
-- `hyprial version` 分别显示持久升级源、PEP 610 当前安装来源，以及当前环境
+- `mobe version` 分别显示持久升级源、PEP 610 当前安装来源，以及当前环境
   是否符合上次安装时从该 commit 锁文件导出的 pins。旧安装没有锁回执时明确
   报 `unknown`，不伪装成匹配。
 
 三个可移动 tag 的语义、唯一写入方、main 发布链与并发红线统一见
 [发布规则](release-rules.md#1-四条规则与执行机制)，不在本文重复定义。
 
-## 客户端行为(PR-C,`src/hyprial/updates.py`)
+## 客户端行为(PR-C,`src/mobe/updates.py`)
 
 - `settings.json` `updateTrack` 是轨道选择器:`internal` / `nightly` / `stable`
   各解析同名可移动 tag;**缺省见下文「缺省翻转」**。
@@ -49,18 +49,18 @@ Allen 原话：
   daemon —— 两条劣化都有回归测试钉死。
 - track tag 缺失 = `UPGRADE_CHECK_FAILED`,**绝不 fallback** 到最高版本
   tag;非法值 / 坏 settings.json 同样 fail-loud 不猜。
-- `hyprial daemon upgrade --tag <t>` 是人工逃生门,永远优先于 track 配置。
+- `mobe daemon upgrade --tag <t>` 是人工逃生门,永远优先于 track 配置。
 - ⭐ `settings.json` `autoUpgrade`(布尔,2026-09-15 Allen 定案)是**自动
-  升级总开关,缺省 = 关**:未显式 `hyprial config set autoUpgrade true`
+  升级总开关,缺省 = 关**:未显式 `mobe config set autoUpgrade true`
   的机器,daemon 调度器到点只记 `autoupdate.run.skipped`
   (`reason=disabled`)不起子进程;隐藏的 `upgrade run` 只接受 daemon 调度器
   子进程路径,daemon 不在线时直接跳过;`upgrade status` 的
   `autoUpgradeEnabled` 读出开/关。
-  手动 `hyprial daemon upgrade` 不受此开关约束。开启后另有两道防线:本地
+  手动 `mobe daemon upgrade` 不受此开关约束。开启后另有两道防线:本地
   (`file://`/路径/editable)安装源拒绝升级(`UPGRADE_LOCAL_SOURCE`),
   以及 `uv tool install` 调用点校验本进程位于 uv 将写入的 tool 目录内
   (`UPGRADE_TOOL_DIR_MISMATCH`,解析不出 fail-closed)。
-- daemon 自动更新调度器(每日 03:17 / 15:17 本地)跑 `hyprial daemon upgrade`,
+- daemon 自动更新调度器(每日 03:17 / 15:17 本地)跑 `mobe daemon upgrade`,
   轨道经 settings.json 生效。旧 launchd/systemd 单元在 daemon 启动时迁移删除。
 
 ## ⛔ 三条硬规矩(本轮实证得出,违反会摧毁体系地基)
@@ -130,11 +130,11 @@ registry 拒收**内容不同**的同名版本文件。同一版本、**字节�
 
 ## 机队 track 策略(ops 决策项,Allen 裁定)
 
-- 默认建议:全员 `stable`;追随每日验证的机器设 `nightly`;仅 hyprial 开发机
+- 默认建议:全员 `stable`;追随每日验证的机器设 `nightly`;仅 mobe 开发机
   设 `internal`（跟随 dev，可能未过 E2E）。
-- 设置方式:直接编辑目标机 `~/.hyprial/settings.json` 加
-  `"updateTrack": "<track>"`(无 CLI 写路径,`hyprial set update_track` 已
-  移除)。下一次 timer tick(最迟 12h)或手动 `hyprial daemon upgrade` 生效。
+- 设置方式:直接编辑目标机 `~/.mobe/settings.json` 加
+  `"updateTrack": "<track>"`(无 CLI 写路径,`mobe set update_track` 已
+  移除)。下一次 timer tick(最迟 12h)或手动 `mobe daemon upgrade` 生效。
 - **切换语义**:换轨后解析到的 commit 与已装不同即重装 —— 包括"向
   后"移动(如从 internal 轨退回 stable 轨会装回 stable 指向的较早 commit)。
   这是治理意图内的行为,不是故障。

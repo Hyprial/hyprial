@@ -32,7 +32,7 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
-PRODUCT_ROOTS = ("src/hyprial",)
+PRODUCT_ROOTS = ("src/mobe",)
 TEST_ROOTS = ("tests",)
 OPTIONAL_PRODUCT_ROOTS = ("clients/native",)
 OPTIONAL_CODE_COLLECTION_ROOTS = ("scripts", "contract", "sidecar")
@@ -40,7 +40,7 @@ CODE_SUFFIXES = {".py", ".pyi", ".mjs", ".cjs", ".js", ".ts", ".tsx", ".jsx", ".
 EXCLUDED_DIRECTORIES = {".git", ".venv", "node_modules", "__pycache__"}
 # Known dependency/release payloads, not arbitrary names that can hide new code.
 EXCLUDED_PATHS = {
-    "src/hyprial/_gui",
+    "src/mobe/_gui",
     "clients/native/target",
     "clients/native/src-tauri/target",
     "clients/native/src-tauri/gen",

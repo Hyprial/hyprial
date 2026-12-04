@@ -11,13 +11,13 @@ import { startGuiServer } from '../scripts/serve.mjs';
 import { browserExecutable } from './support/browser.mjs';
 
 const chromePath = browserExecutable();
-const evidenceDir = process.env.HYPRIAL_BROWSER_EVIDENCE_DIR
-  ? resolve(process.env.HYPRIAL_BROWSER_EVIDENCE_DIR)
+const evidenceDir = process.env.MOBE_BROWSER_EVIDENCE_DIR
+  ? resolve(process.env.MOBE_BROWSER_EVIDENCE_DIR)
   : null;
 const VIEWPORT_WIDTHS = [375, 760, 800, 900, 1440];
 const NAV_ITEMS = ['开始', '聊天', 'Agent', '组织'];
 
-process.env.HYPRIAL_GUI_DEV_PREVIEW = '1';
+process.env.MOBE_GUI_DEV_PREVIEW = '1';
 
 const server = await startGuiServer({
   mode: 'development',

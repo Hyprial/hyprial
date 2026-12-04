@@ -1,4 +1,4 @@
-"""HYPRIAL_HOME plugin loading: manifest parsing and per-harness injection plans."""
+"""MOBE_HOME plugin loading: manifest parsing and per-harness injection plans."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.shell.impl.plugins import (
+from mobe.shell.impl.plugins import (
     RESERVED_MCP_SERVER,
     McpServerSpec,
     PluginManifestError,
@@ -65,8 +65,8 @@ def test_builtin_skills_are_packaged_with_frontmatter() -> None:
         )
         assert declared, f"{directory} declares an empty name"
         names.add(declared)
-    assert {"hyprial-ops", "stc", "asd-ste100"} <= names
-    assert {path.name for path in packaged} >= {"hyprial-ops", "stc", "ste100"}
+    assert {"mobe-ops", "stc", "asd-ste100"} <= names
+    assert {path.name for path in packaged} >= {"mobe-ops", "stc", "ste100"}
 
 
 def test_full_manifest_produces_per_harness_plans(tmp_path: Path) -> None:
@@ -174,9 +174,9 @@ def test_plan_support_is_derived_from_capability_declaration(
 ) -> None:
     """Mutating the one capability row changes planning without planner edits."""
 
-    from hyprial.daemon.impl.harnesses import capabilities
-    from hyprial.daemon.impl.harnesses.capabilities import CapabilitySupport
-    from hyprial.kernel import SupportLevel
+    from mobe.daemon.impl.harnesses import capabilities
+    from mobe.daemon.impl.harnesses.capabilities import CapabilitySupport
+    from mobe.kernel import SupportLevel
 
     skill_rel = _payload_dir(tmp_path, "skills/team-notes")
     _write_manifest(
@@ -275,8 +275,8 @@ def test_materialized_claude_skill_plugin_shape(tmp_path: Path) -> None:
 
     assert produced == target
     meta = json.loads((target / ".claude-plugin" / "plugin.json").read_text())
-    assert meta["name"] == "hyprial"
-    assert (target / "skills" / "hyprial-ops" / "SKILL.md").exists()
+    assert meta["name"] == "mobe"
+    assert (target / "skills" / "mobe-ops" / "SKILL.md").exists()
     assert (target / "skills" / "my-skill" / "SKILL.md").read_text().endswith("body\n")
 
     # Re-materializing over the same target (a crashed earlier launch's
@@ -289,7 +289,7 @@ def test_materialized_claude_skill_plugin_shape(tmp_path: Path) -> None:
 def test_launch_cleanup_removes_the_materialized_skill_plugin(tmp_path: Path) -> None:
     """The skill payload must not outlive the launch that generated it."""
 
-    from hyprial.daemon.impl.harnesses.runtime._launch_cleanup import cleanup_launch_resources
+    from mobe.daemon.impl.harnesses.runtime._launch_cleanup import cleanup_launch_resources
 
     state_dir = tmp_path / "state"
     state_dir.mkdir()
@@ -297,7 +297,7 @@ def test_launch_cleanup_removes_the_materialized_skill_plugin(tmp_path: Path) ->
     config_path.write_text("{}", encoding="utf-8")
     target = state_dir / f"{config_path.stem}-skills"
     materialize_claude_skill_plugin(builtin_skill_dirs(), target)
-    assert (target / "skills" / "hyprial-ops" / "SKILL.md").exists()
+    assert (target / "skills" / "mobe-ops" / "SKILL.md").exists()
 
     cleanup_launch_resources(config_path)
 
@@ -307,10 +307,10 @@ def test_launch_cleanup_removes_the_materialized_skill_plugin(tmp_path: Path) ->
 
 
 @pytest.mark.skipif(
-    not os.environ.get("HYPRIAL_TEST_LIVE_CLAUDE_SESSION"),
+    not os.environ.get("MOBE_TEST_LIVE_CLAUDE_SESSION"),
     reason=(
         "starts a real authenticated Claude session (billable); "
-        "set HYPRIAL_TEST_LIVE_CLAUDE_SESSION=1 to run it"
+        "set MOBE_TEST_LIVE_CLAUDE_SESSION=1 to run it"
     ),
 )
 @pytest.mark.skipif(
@@ -347,7 +347,7 @@ def test_generated_plugin_is_loadable_by_the_real_claude_binary(tmp_path: Path) 
     )
 
     assert completed.returncode == 0, completed.stderr
-    assert "hyprial-ops" in completed.stdout, completed.stdout
+    assert "mobe-ops" in completed.stdout, completed.stdout
 
 
 @pytest.mark.skipif(
@@ -357,10 +357,10 @@ def test_generated_plugin_is_loadable_by_the_real_claude_binary(tmp_path: Path) 
 def test_codex_overrides_are_accepted_by_the_real_codex_binary(tmp_path: Path) -> None:
     """Same reasoning for codex's dotted-path TOML override surface."""
 
-    from hyprial.shell.impl.plugins import _codex_overrides
+    from mobe.shell.impl.plugins import _codex_overrides
 
     overrides = _codex_overrides(
-        "hyprial-probe",
+        "mobe-probe",
         McpServerSpec(
             command="/usr/bin/python3", args=["-m", "probe"], env={"K": "v"}
         ),
@@ -375,7 +375,7 @@ def test_codex_overrides_are_accepted_by_the_real_codex_binary(tmp_path: Path) -
 
     assert completed.returncode == 0, completed.stderr
     # Codex materialized the injected server rather than rejecting the syntax.
-    assert "hyprial-probe" in completed.stdout, completed.stdout
+    assert "mobe-probe" in completed.stdout, completed.stdout
     assert "/usr/bin/python3" in completed.stdout, completed.stdout
 
 
@@ -393,10 +393,10 @@ def test_codex_overrides_parse_in_the_app_server_position(tmp_path: Path) -> Non
     it parses the same argv without binding the app-server's socket.
     """
 
-    from hyprial.shell.impl.plugins import _codex_overrides
+    from mobe.shell.impl.plugins import _codex_overrides
 
     overrides = _codex_overrides(
-        "hyprial-probe",
+        "mobe-probe",
         McpServerSpec(
             command="/usr/bin/python3", args=["-m", "probe"], env={"K": "v"}
         ),

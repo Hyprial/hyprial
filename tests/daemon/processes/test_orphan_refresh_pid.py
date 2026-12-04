@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
+from mobe.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
 
 
 def test_refresh_pid_backfills_an_unidentified_entry(tmp_path) -> None:
@@ -63,7 +63,7 @@ def test_authority_refresh_pid_end_to_end(tmp_path, actor_host) -> None:
     registry-injected test sees) silently worked.
     """
 
-    from hyprial.daemon.impl.processes.orphan_processes import OrphanProcessAuthority
+    from mobe.daemon.impl.processes.orphan_processes import OrphanProcessAuthority
 
     authority = OrphanProcessAuthority(
         tmp_path / "orphan-processes.json", identity_reader=lambda _pid: None, actor_host=actor_host

@@ -10,7 +10,7 @@
   a real agent read, a real message read, org refresh and an upstream request id.
 
  * Decision record (UA1f, 2026-11-18; PR 2941 second review)
-- The daemon creates the owner's user agent (hyprial-user) on its own thread
+- The daemon creates the owner's user agent (mobe-user) on its own thread
   after start, but agent.list hides it unless the request sets
   includeUserAgent: true. The GUI agent read sends no such flag, so the agent
   list of this owner, who created no agents, stays exactly [] and the
@@ -72,21 +72,21 @@ async function waitForUserAgent(origin: string, headers: Record<string, string>)
 
 function cleanEnvironment(root: string): NodeJS.ProcessEnv {
   const env = Object.fromEntries(Object.entries(process.env)
-    .filter(([name]) => !name.startsWith('HYPRIAL_') && !name.startsWith('HARNESS_')));
+    .filter(([name]) => !name.startsWith('MOBE_') && !name.startsWith('HARNESS_')));
   return {
     ...env,
     HOME: join(root, 'user'),
-    HYPRIAL_HOME: join(root, 'home'),
+    MOBE_HOME: join(root, 'home'),
     HARNESS_STATE_DIR: join(root, 'state'),
     // gate-gui does not build the native extension; this request-path test
     // starts the isolated daemon on the packaged pure-Python ABI backend.
-    HYPRIAL_ACTOR_BACKEND: 'reference-abi',
-    HYPRIAL_NETWORK_ISOLATED: '1',
-    HYPRIAL_ZENOH_LISTEN: '',
-    HYPRIAL_ZENOH_CONNECT: '',
-    HYPRIAL_PEER_DISCOVERY: '0',
-    HYPRIAL_OWNER: OWNER,
-    HYPRIAL_NODE_ID: NODE,
+    MOBE_ACTOR_BACKEND: 'reference-abi',
+    MOBE_NETWORK_ISOLATED: '1',
+    MOBE_ZENOH_LISTEN: '',
+    MOBE_ZENOH_CONNECT: '',
+    MOBE_PEER_DISCOVERY: '0',
+    MOBE_OWNER: OWNER,
+    MOBE_NODE_ID: NODE,
     NO_PROXY: '127.0.0.1,localhost,::1',
     no_proxy: '127.0.0.1,localhost,::1',
     UV_CACHE_DIR: join(root, 'uv-cache'),
@@ -173,7 +173,7 @@ function startPython(args: readonly string[], env: NodeJS.ProcessEnv, logPath: s
 }
 
 async function startRealServices(): Promise<{ readonly endpoint: string; readonly token: string }> {
-  const root = await mkdtemp(join(process.platform === 'win32' ? tmpdir() : '/tmp', 'hyprial-gui-'));
+  const root = await mkdtemp(join(process.platform === 'win32' ? tmpdir() : '/tmp', 'mobe-gui-'));
   cleanups.push(() => rm(root, { recursive: true, force: true }));
   for (const name of ['home', 'state', 'user', 'runtime']) {
     await mkdir(join(root, name), { recursive: true, mode: 0o700 });
@@ -193,14 +193,14 @@ async function startRealServices(): Promise<{ readonly endpoint: string; readonl
   }), { mode: 0o600 });
   const env = cleanEnvironment(root);
   const daemonLog = join(root, 'daemon.log');
-  const daemon = startPython(['-m', 'hyprial.cli', 'daemon', 'run'], env, daemonLog);
+  const daemon = startPython(['-m', 'mobe.cli', 'daemon', 'run'], env, daemonLog);
   cleanups.push(() => stopChild(daemon));
   const socketPath = join(root, 'state', 'daemon.sock');
   await waitForChildFile(daemon, socketPath, daemonLog, 60_000);
 
   const httpLog = join(root, 'request-http.log');
   const http = startPython([
-    '-m', 'hyprial.shell.impl.request_http', 'serve', '--config', configPath,
+    '-m', 'mobe.shell.impl.request_http', 'serve', '--config', configPath,
   ], env, httpLog);
   cleanups.push(() => stopChild(http));
   const serverJson = join(root, 'runtime', 'server.json');
@@ -414,8 +414,8 @@ describe('real isolated daemon loopback', () => {
 
     const authenticated = {
       cookie: transport.cookieHeader(),
-      'x-hyprial-view': bootstrap.session.view,
-      'x-hyprial-generation': bootstrap.session.generation,
+      'x-mobe-view': bootstrap.session.view,
+      'x-mobe-generation': bootstrap.session.generation,
     };
     const ready = await call(origin, '/daemon/readyz', 'GET', undefined, authenticated);
     expect(ready.status).toBe(200);

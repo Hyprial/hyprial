@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.identity as identity
+import mobe.identity as identity
 
 
 @pytest.fixture

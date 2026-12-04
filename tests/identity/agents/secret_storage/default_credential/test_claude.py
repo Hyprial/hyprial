@@ -5,7 +5,7 @@ import secrets
 
 import pytest
 
-from hyprial.identity import AgentRegistry, AgentSecretStore, SecretResolver, SecretResolutionError
+from mobe.identity import AgentRegistry, AgentSecretStore, SecretResolver, SecretResolutionError
 
 FIELD = "CLAUDE_CODE_OAUTH_TOKEN"
 
@@ -14,7 +14,7 @@ FIELD = "CLAUDE_CODE_OAUTH_TOKEN"
 def custody(tmp_path):
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
-    registry = AgentRegistry(tmp_path / "agents.sqlite3", owner="owner", machine="host", hyprial_home=home)
+    registry = AgentRegistry(tmp_path / "agents.sqlite3", owner="owner", machine="host", mobe_home=home)
     registry.create("custodian")
     store = AgentSecretStore(Path(registry.home_receipt("custodian").path))
     value = secrets.token_hex(24)
@@ -83,7 +83,7 @@ def test_default_and_revocation_survive_registry_reopen(custody):
     registry.create("worker", preferred_harness="claude")
     registry.revoke_secret_grant("worker", "default-claude")
     reopened = AgentRegistry(registry.database, owner="owner", machine="host",
-                             hyprial_home=resolver.hyprial_home)
+                             mobe_home=resolver.mobe_home)
     try:
         assert reopened.default_claude_credential()["ownerActor"] == "custodian"
         assert reopened.secret_inventory("worker") == ()

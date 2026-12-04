@@ -12,18 +12,18 @@ from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'tests/fixtures'))
 
 
-from hyprial.daemon.impl.configuration.network_profile import NetworkProfile
-from hyprial.daemon.impl.network import tailcat as tailcat_module
-from hyprial.identity.impl.agents import AgentRegistry, SecretSource
-from hyprial.identity.impl.device import DeviceRecord
-from hyprial.kernel import DaemonLaunchResult
+from mobe.daemon.impl.configuration.network_profile import NetworkProfile
+from mobe.daemon.impl.network import tailcat as tailcat_module
+from mobe.identity.impl.agents import AgentRegistry, SecretSource
+from mobe.identity.impl.device import DeviceRecord
+from mobe.kernel import DaemonLaunchResult
 
 OLD = "old-owner"
 NEW = "alicesmith"
@@ -65,7 +65,7 @@ def _seed_agent_with_grant(state: Path, home: Path, *, owner: str = OLD) -> None
         state / "agents.sqlite3",
         owner=owner,
         machine="node",
-        hyprial_home=home,
+        mobe_home=home,
     )
     try:
         registry.create("worker")
@@ -84,7 +84,7 @@ def _seed_agent_with_grant(state: Path, home: Path, *, owner: str = OLD) -> None
 
 def _seed_hosted_collision(state: Path, home: Path, hosted_owner: str) -> None:
     registry = AgentRegistry(
-        state / "agents.sqlite3", owner=OLD, machine="node", hyprial_home=home,
+        state / "agents.sqlite3", owner=OLD, machine="node", mobe_home=home,
     )
     try:
         registry.create("native")
@@ -106,10 +106,10 @@ def _environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path,
     state = tmp_path / "state"
     home_with_node_id(home)
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     return home, state
 
 

@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.runtime import entry as cli
-from hyprial.daemon.impl.adapters import lark
-from hyprial.daemon.impl import application
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.daemon.impl.adapters import lark
+from mobe.daemon.impl import application
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -22,15 +22,15 @@ def _native_source_tree(root: Path) -> str:
 
 
 def test_removed_packages_and_future_only_exports_cannot_regrow() -> None:
-    proto_spec = importlib.util.find_spec("hyprial.proto")
+    proto_spec = importlib.util.find_spec("mobe.proto")
     # A source checkout may retain an untracked ``__pycache__`` directory
     # after the tracked package is deleted.  That is an empty namespace, not
     # a loadable product module.  Gate the actual regression: no loader and
     # no Python source may recreate the retired codec.
     assert proto_spec is None or proto_spec.loader is None
-    proto_root = ROOT / "src" / "hyprial" / "proto"
+    proto_root = ROOT / "src" / "mobe" / "proto"
     assert not tuple(proto_root.glob("*.py"))
-    assert importlib.util.find_spec("hyprial.daemon.impl.squire") is None
+    assert importlib.util.find_spec("mobe.daemon.impl.squire") is None
     assert not hasattr(lark, "RoomMirrorPort")
 
 
@@ -50,7 +50,7 @@ def test_retired_irc_channel_cli_and_ipc_are_absent() -> None:
 def test_retired_pin_and_authority_cli_and_ipc_are_absent() -> None:
     """I6-4: adapter pins and the public authority.* surface are retired."""
 
-    from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
 
     for method in (
         "adapter.pin",
@@ -88,12 +88,12 @@ def test_shipped_text_never_teaches_the_retired_pin_commands() -> None:
 
     import re
 
-    retired = re.compile(r"hyprial adapter (?:un)?pins?\b|hyprial agent authority\b|adapter pin\b")
+    retired = re.compile(r"mobe adapter (?:un)?pins?\b|mobe agent authority\b|adapter pin\b")
     shipped = (
-        ROOT / "src" / "hyprial" / "skills" / "hyprial-ops" / "SKILL.md",
-        ROOT / "src" / "hyprial" / "biz" / "impl" / "routine" / "templates" / "agent-home-setup.yaml",
-        ROOT / "src" / "hyprial" / "daemon" / "impl" / "bootstrap" / "adapter_registration.py",
-        ROOT / "src" / "hyprial" / "shell" / "impl" / "cli" / "commands" / "adapter" / "admin.py",
+        ROOT / "src" / "mobe" / "skills" / "mobe-ops" / "SKILL.md",
+        ROOT / "src" / "mobe" / "biz" / "impl" / "routine" / "templates" / "agent-home-setup.yaml",
+        ROOT / "src" / "mobe" / "daemon" / "impl" / "bootstrap" / "adapter_registration.py",
+        ROOT / "src" / "mobe" / "shell" / "impl" / "cli" / "commands" / "adapter" / "admin.py",
     )
     offenders = [
         f"{path.relative_to(ROOT)}:{number}"
@@ -141,7 +141,7 @@ def test_retired_org_spellings_cannot_regrow() -> None:
 
     root = CliRunner()
     for argv in (
-        ["org", "execute", "hyprial-invite:v1:abc"],
+        ["org", "execute", "mobe-invite:v1:abc"],
         ["org", "show"],
         ["org", "status"],
         ["org", "fetch"],
@@ -211,14 +211,14 @@ def test_retired_top_level_ps_command_cannot_regrow() -> None:
 
 
 def test_e2e_skill_uses_grouped_status_and_refresh_commands() -> None:
-    skill = (ROOT / ".agents/skills/hyprial-e2e/SKILL.md").read_text(
+    skill = (ROOT / ".agents/skills/mobe-e2e/SKILL.md").read_text(
         encoding="utf-8"
     )
 
-    assert "hyprial ps --json" not in skill
-    assert "hyprial ps --refresh" not in skill
-    assert "hyprial daemon status --json" in skill
-    assert "hyprial host list --refresh --json" in skill
+    assert "mobe ps --json" not in skill
+    assert "mobe ps --refresh" not in skill
+    assert "mobe daemon status --json" in skill
+    assert "mobe host list --refresh --json" in skill
 
 
 def test_retired_top_level_install_cannot_regrow() -> None:
@@ -288,7 +288,7 @@ def test_retired_fs_leaf_spellings_cannot_regrow() -> None:
 
 
 def test_retired_agent_link_and_message_thread_cli_cannot_regrow() -> None:
-    """T2a removed ``hyprial agent link`` and ``hyprial message thread`` without aliases."""
+    """T2a removed ``mobe agent link`` and ``mobe message thread`` without aliases."""
 
     runner = CliRunner()
     for argv in (
@@ -307,22 +307,22 @@ def test_retired_agent_link_and_message_thread_cli_cannot_regrow() -> None:
         assert result.exit_code == 2, (argv, result.exit_code, result.output)
         assert "moved:" not in (result.stdout or "") + (result.stderr or ""), argv
 
-    link_spec = importlib.util.find_spec("hyprial.shell.impl.cli.commands.link")
+    link_spec = importlib.util.find_spec("mobe.shell.impl.cli.commands.link")
     assert link_spec is None or link_spec.loader is None
-    assert not tuple((ROOT / "src" / "hyprial" / "shell" / "impl" / "cli" / "commands" / "link").glob("*.py"))
-    assert importlib.util.find_spec("hyprial.shell.impl.cli.commands.message.threads.thread") is None
+    assert not tuple((ROOT / "src" / "mobe" / "shell" / "impl" / "cli" / "commands" / "link").glob("*.py"))
+    assert importlib.util.find_spec("mobe.shell.impl.cli.commands.message.threads.thread") is None
 
 
 def test_retired_link_and_thread_requests_and_contracts_cannot_regrow() -> None:
     """T2b retired ``link.*``, ``threads.*``, link error codes, hooks and facade re-exports."""
 
-    import hyprial.daemon as daemon_face
-    from hyprial.daemon.impl.ipc.router import _IPC_STATS_METHODS
-    from hyprial.daemon.impl.request_catalog.daemon.readiness import READINESS_PROBES
-    from hyprial.daemon.impl.request_catalog.migration import MIGRATED_FAMILIES, MIGRATED_METHODS
-    from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-    from hyprial.error import codes
-    from hyprial.kernel import EVENT_NAMES, ipc_errors
+    import mobe.daemon as daemon_face
+    from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
+    from mobe.daemon.impl.request_catalog.daemon.readiness import READINESS_PROBES
+    from mobe.daemon.impl.request_catalog.migration import MIGRATED_FAMILIES, MIGRATED_METHODS
+    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.error import codes
+    from mobe.kernel import EVENT_NAMES, ipc_errors
 
     retired_methods = {"link.list", "link.stats", "link.add", "link.drop", "threads.list", "threads.get"}
     assert retired_methods.isdisjoint(set(METHOD_REGISTRY.names))
@@ -332,9 +332,9 @@ def test_retired_link_and_thread_requests_and_contracts_cannot_regrow() -> None:
     assert "link-service" not in READINESS_PROBES
 
     for module_name in (
-        "hyprial.daemon.impl.request_catalog.link",
-        "hyprial.daemon.impl.request_catalog.link_examples",
-        "hyprial.daemon.impl.request_catalog.threads",
+        "mobe.daemon.impl.request_catalog.link",
+        "mobe.daemon.impl.request_catalog.link_examples",
+        "mobe.daemon.impl.request_catalog.threads",
     ):
         spec = importlib.util.find_spec(module_name)
         assert spec is None or spec.loader is None, module_name
@@ -353,7 +353,7 @@ def test_retired_link_and_thread_requests_and_contracts_cannot_regrow() -> None:
 
     assert "link.minted" not in EVENT_NAMES
     assert "link.reclaimed" not in EVENT_NAMES
-    from hyprial.kernel.impl.hooks.config import HooksConfig
+    from mobe.kernel.impl.hooks.config import HooksConfig
 
     for event in ("link.minted", "link.reclaimed"):
         with pytest.raises(ValueError, match="unknown hook event"):
@@ -415,21 +415,21 @@ def test_retired_link_and_thread_requests_and_contracts_cannot_regrow() -> None:
 def test_retired_link_and_thread_packages_cannot_regrow() -> None:
     """T1c removed ``daemon.impl.links``, ``daemon.impl.threads``, and their composition."""
 
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.daemon.impl.application.shutdown import _CLOSE_UNBUDGETED_STEPS
-    from hyprial.daemon.impl.application.wiring import services as wiring_services
-    from hyprial.daemon.impl.cells.params import PARAM_REGISTRY
+    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.daemon.impl.application.shutdown import _CLOSE_UNBUDGETED_STEPS
+    from mobe.daemon.impl.application.wiring import services as wiring_services
+    from mobe.daemon.impl.cells.params import PARAM_REGISTRY
 
     for module_name in (
-        "hyprial.daemon.impl.links",
-        "hyprial.daemon.impl.links.ports",
-        "hyprial.daemon.impl.links.service",
-        "hyprial.daemon.impl.threads",
-        "hyprial.daemon.impl.threads.ids",
-        "hyprial.daemon.impl.threads.service",
-        "hyprial.daemon.impl.composition.links",
-        "hyprial.daemon.impl.composition.link_spaces",
-        "hyprial.daemon.impl.composition.threads",
+        "mobe.daemon.impl.links",
+        "mobe.daemon.impl.links.ports",
+        "mobe.daemon.impl.links.service",
+        "mobe.daemon.impl.threads",
+        "mobe.daemon.impl.threads.ids",
+        "mobe.daemon.impl.threads.service",
+        "mobe.daemon.impl.composition.links",
+        "mobe.daemon.impl.composition.link_spaces",
+        "mobe.daemon.impl.composition.threads",
     ):
         try:
             spec = importlib.util.find_spec(module_name)
@@ -443,8 +443,8 @@ def test_retired_link_and_thread_packages_cannot_regrow() -> None:
         "daemon/impl/composition/link_spaces",
         "daemon/impl/composition/threads",
     ):
-        assert not (ROOT / "src" / "hyprial" / rel_dir).exists(), rel_dir
-    assert not (ROOT / "src" / "hyprial" / "daemon" / "impl" / "composition" / "links.py").exists()
+        assert not (ROOT / "src" / "mobe" / rel_dir).exists(), rel_dir
+    assert not (ROOT / "src" / "mobe" / "daemon" / "impl" / "composition" / "links.py").exists()
 
     for rel_test_dir in (
         "tests/daemon/links",
@@ -469,17 +469,17 @@ def test_retired_link_ledger_and_admission_cannot_regrow() -> None:
 
     from dataclasses import fields
 
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.daemon.impl.dispatch import admission as dispatch_admission
-    from hyprial.daemon.impl.inbox.contracts.api import OutboxItem
+    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.daemon.impl.dispatch import admission as dispatch_admission
+    from mobe.daemon.impl.inbox.contracts.api import OutboxItem
 
     try:
-        spec = importlib.util.find_spec("hyprial.daemon.impl.inbox.service.link_ledger")
+        spec = importlib.util.find_spec("mobe.daemon.impl.inbox.service.link_ledger")
     except ModuleNotFoundError:
         spec = None
     assert spec is None or spec.loader is None
     assert not (
-        ROOT / "src" / "hyprial" / "daemon" / "impl" / "inbox" / "service" / "link_ledger.py"
+        ROOT / "src" / "mobe" / "daemon" / "impl" / "inbox" / "service" / "link_ledger.py"
     ).exists()
 
     for attr in ("LinkAdmission", "LinkGate", "link_governed", "LINK_HELD_EVENT", "LINK_ADMITTED_EVENT"):
@@ -490,17 +490,17 @@ def test_retired_link_ledger_and_admission_cannot_regrow() -> None:
 
 
 def test_retired_user_proxy_cli_cannot_regrow() -> None:
-    """I7b-1 deleted ``hyprial user proxy setup|status`` and ``agent start user-proxy``."""
+    """I7b-1 deleted ``mobe user proxy setup|status`` and ``agent start user-proxy``."""
 
     from typer.main import get_command
 
-    from hyprial.shell.impl.cli.runtime.legacy_paths import MOVED_PREFIXES
+    from mobe.shell.impl.cli.runtime.legacy_paths import MOVED_PREFIXES
 
     root = get_command(_cli_root_app)
     assert "proxy" not in root.commands["user"].commands
     assert "user-proxy" not in root.commands
     assert (("user-proxy",), ("user", "proxy")) not in MOVED_PREFIXES
-    assert importlib.util.find_spec("hyprial.shell.impl.cli.commands.squire") is None
+    assert importlib.util.find_spec("mobe.shell.impl.cli.commands.squire") is None
 
     runner = CliRunner()
     for argv in (["user", "proxy", "setup"], ["user", "proxy", "status"]):
@@ -523,17 +523,17 @@ def test_retired_authority_set_packages_cannot_regrow() -> None:
 
     import inspect
 
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.daemon.impl.application.shutdown import _CLOSE_UNBUDGETED_STEPS
-    from hyprial.daemon.impl.application.wiring import services as wiring_services
+    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.daemon.impl.application.shutdown import _CLOSE_UNBUDGETED_STEPS
+    from mobe.daemon.impl.application.wiring import services as wiring_services
 
     for module_name in (
-        "hyprial.daemon.impl.authority_set",
-        "hyprial.daemon.impl.authority_set.audit",
-        "hyprial.daemon.impl.authority_set.store",
-        "hyprial.daemon.impl.authority_set.supervisor",
-        "hyprial.daemon.impl.authority_service",
-        "hyprial.daemon.impl.authority_service.service",
+        "mobe.daemon.impl.authority_set",
+        "mobe.daemon.impl.authority_set.audit",
+        "mobe.daemon.impl.authority_set.store",
+        "mobe.daemon.impl.authority_set.supervisor",
+        "mobe.daemon.impl.authority_service",
+        "mobe.daemon.impl.authority_service.service",
     ):
         try:
             spec = importlib.util.find_spec(module_name)
@@ -542,7 +542,7 @@ def test_retired_authority_set_packages_cannot_regrow() -> None:
         assert spec is None or spec.loader is None, module_name
 
     for rel_dir in ("daemon/impl/authority_set", "daemon/impl/authority_service"):
-        assert not (ROOT / "src" / "hyprial" / rel_dir).exists(), rel_dir
+        assert not (ROOT / "src" / "mobe" / rel_dir).exists(), rel_dir
     for rel_test_dir in ("tests/daemon/authority_set", "tests/daemon/authority_service"):
         assert not (ROOT / rel_test_dir).exists(), rel_test_dir
 
@@ -559,26 +559,26 @@ def test_retired_route_config_twin_cannot_regrow() -> None:
 
     import json
 
-    from hyprial.daemon.impl.request_catalog.migration import MIGRATED_METHODS, ROUTER_ONLY_METHODS
-    from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.daemon.impl.request_catalog.migration import MIGRATED_METHODS, ROUTER_ONLY_METHODS
+    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
 
     retired = {f"adapter.route-config.{action}" for action in ("list", "candidates", "add", "remove")}
     assert retired.isdisjoint(set(METHOD_REGISTRY.names))
     assert retired.isdisjoint(MIGRATED_METHODS | ROUTER_ONLY_METHODS)
     assert {f"adapter.routes.{action}" for action in ("list", "candidates", "add", "remove")} <= set(METHOD_REGISTRY.names)
     for module_name in (
-        "hyprial.daemon.impl.request_catalog.adapter.routes.compat",
-        "hyprial.daemon.impl.request_catalog.adapter.routes.compat_examples",
+        "mobe.daemon.impl.request_catalog.adapter.routes.compat",
+        "mobe.daemon.impl.request_catalog.adapter.routes.compat_examples",
     ):
         spec = importlib.util.find_spec(module_name)
         assert spec is None or spec.loader is None, module_name
     openapi = (ROOT / "contract" / "daemon-request" / "openapi.json").read_text(encoding="utf-8")
     assert "adapter.route-config." not in openapi
     surface = json.loads((ROOT / "contract" / "cli" / "surface.json").read_text(encoding="utf-8"))
-    rows = [row for row in surface["commands"] if row.get("path") == "hyprial adapter route add"]
+    rows = [row for row in surface["commands"] if row.get("path") == "mobe adapter route add"]
     assert len(rows) == 1
     flags = {flag for option in rows[0]["options"] for flag in option["flags"]}
     assert "--default" in flags
     assert "--force" not in flags
-    cli_source = (ROOT / "src" / "hyprial" / "shell" / "impl" / "cli" / "commands" / "adapter" / "routes.py").read_text(encoding="utf-8")
+    cli_source = (ROOT / "src" / "mobe" / "shell" / "impl" / "cli" / "commands" / "adapter" / "routes.py").read_text(encoding="utf-8")
     assert "\"adapter.route-config." not in cli_source

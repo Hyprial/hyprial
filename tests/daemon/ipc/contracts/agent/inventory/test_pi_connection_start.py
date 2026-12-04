@@ -2,9 +2,9 @@
 
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.composition import AgentIdentityProjectionView, CorrelatedDomainEvents, HarnessPortClient
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.composition import AgentIdentityProjectionView, CorrelatedDomainEvents, HarnessPortClient
+from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+from mobe.kernel import HarnessLaunchSpec
 from tests.daemon.harnesses.pi.configuration.test_pi_controlled_loader import _real_p22_context
 from tests.daemon.harnesses.pi.connections.test_lifecycle import make_process
 from .enumeration import _wire_af_unix

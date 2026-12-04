@@ -14,18 +14,18 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.org.network.device_key import (
+from mobe.daemon.impl.org.network.device_key import (
     EncryptionKeyCache,
     encryption_key_reader,
     ensure_encryption_key,
 )
-from hyprial.daemon.impl.org.network.directory import InvalidDeviceQuarantine
-from hyprial.daemon.impl.org.network.service import OrgNetworkService
-from hyprial.daemon.impl.service_connect import ServiceManager
-from hyprial.daemon.impl.service_grants import ServiceGrantService
-from hyprial.daemon.impl.service_grants.consumer import GrantConsumer
-from hyprial.identity import DeviceRecord, write_device_record
-from hyprial.kernel import atomic_json_write
+from mobe.daemon.impl.org.network.directory import InvalidDeviceQuarantine
+from mobe.daemon.impl.org.network.service import OrgNetworkService
+from mobe.daemon.impl.service_connect import ServiceManager
+from mobe.daemon.impl.service_grants import ServiceGrantService
+from mobe.daemon.impl.service_grants.consumer import GrantConsumer
+from mobe.identity import DeviceRecord, write_device_record
+from mobe.kernel import atomic_json_write
 from tests.daemon.service_connect.support import FakeController, FakeStatePort, ManualScheduler
 from tests.daemon.service_grants.consumer.support import (
     ISSUER,
@@ -169,7 +169,7 @@ class World(Harness):
     def fill(self, owner: str, count: int, *, revoked_at_ms: int) -> list[str]:
         """Write ``count`` revoked documents under ``owner``'s path, as ``owner``."""
 
-        from hyprial.daemon.impl.service_grants.models import (
+        from mobe.daemon.impl.service_grants.models import (
             SCHEMA_VERSION,
             GrantRecipient,
             ServiceEndpoint,

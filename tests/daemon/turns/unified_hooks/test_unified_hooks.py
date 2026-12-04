@@ -25,19 +25,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.api import (
+from mobe.daemon.impl.api import (
     HarnessDelivery,
     HarnessResult,
     HarnessResultStatus,
 )
-from hyprial.daemon.impl.harnesses.streaming import StreamingTurnProcess
-from hyprial.daemon.impl.harnesses.turn_delivery import InboxTurnHookInvoker
-from hyprial.daemon.impl.hooks import DaemonHookService, TurnObserver
-from hyprial.daemon.impl.hooks import service as hook_service_module
-from hyprial.daemon.impl.inbox.contracts.api import SubmissionResult
-from hyprial.identity.impl.agents.state.read_port import AgentReadTimeout
-from hyprial.kernel import HookBus, HookEvent
-from hyprial.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.harnesses.streaming import StreamingTurnProcess
+from mobe.daemon.impl.harnesses.turn_delivery import InboxTurnHookInvoker
+from mobe.daemon.impl.hooks import DaemonHookService, TurnObserver
+from mobe.daemon.impl.hooks import service as hook_service_module
+from mobe.daemon.impl.inbox.contracts.api import SubmissionResult
+from mobe.identity.impl.agents.state.read_port import AgentReadTimeout
+from mobe.kernel import HookBus, HookEvent
+from mobe.kernel.impl.contracts.ports import PortAdmission
 
 
 RECIPIENT = "agent:owner:node:worker"
@@ -400,7 +400,7 @@ def _run_turn(observer):  # type: ignore[no-untyped-def]
 def test_no_hooks_config_preserves_turn_result_record_resolver_and_threads_exactly(
     actor_host, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hyprial.daemon.impl.harnesses.streaming import process as process_module
+    from mobe.daemon.impl.harnesses.streaming import process as process_module
 
     monkeypatch.setattr(process_module.time, "time_ns", lambda: 10_000_000)
     baseline_results, baseline_records = _run_turn(None)

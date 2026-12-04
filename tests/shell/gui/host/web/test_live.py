@@ -1,4 +1,4 @@
-"""The live relay behind ``hyprial gui dev``: Vite assets and the HMR socket, nothing else."""
+"""The live relay behind ``mobe gui dev``: Vite assets and the HMR socket, nothing else."""
 
 from __future__ import annotations
 
@@ -16,8 +16,8 @@ from websockets.asyncio.client import connect
 from websockets.asyncio.server import serve
 from websockets.exceptions import InvalidStatus
 
-from hyprial.shell.impl.gui.host.app import build_app
-from hyprial.shell.impl.gui.host.web.live import LiveOriginError, LiveUpstream, parse_live_origin
+from mobe.shell.impl.gui.host.app import build_app
+from mobe.shell.impl.gui.host.web.live import LiveOriginError, LiveUpstream, parse_live_origin
 from tests.shell.gui.host.relay.test_http_limits import run_server
 from tests.shell.gui.host.support import ORIGIN, Gateway, host_config, run_gateway
 from tests.shell.gui.host.test_process import MODULE, child_env, ready_line, refused, stop
@@ -101,9 +101,9 @@ def test_the_request_is_relayed_with_an_exact_header_allowlist_and_the_normalise
         "/src/a/../main.tsx?t=17&import",
         handler,
         headers={
-            "cookie": "hyprial_gui_session=secret",
+            "cookie": "mobe_gui_session=secret",
             "authorization": "Bearer never",
-            "x-hyprial-csrf": "never",
+            "x-mobe-csrf": "never",
             "accept": "*/*",
             "if-none-match": 'W/"etag"',
             "user-agent": "browser",
@@ -494,7 +494,7 @@ def test_the_socket_survives_the_read_deadlines_that_bound_an_ordinary_request(m
 
 
 async def _serve(scenario: Any, monkeypatch: pytest.MonkeyPatch, app: Any) -> Any:
-    from hyprial.shell.impl.gui.host import __main__ as entry
+    from mobe.shell.impl.gui.host import __main__ as entry
 
     monkeypatch.setattr(entry, "READ_IDLE_SECONDS", 0.4)
     monkeypatch.setattr(entry, "REQUEST_DEADLINE_SECONDS", 0.4)
@@ -565,7 +565,7 @@ def test_the_child_in_live_mode_says_development_serves_no_assets_and_stops_clea
     assert payload["mode"] == "development" and payload["dataMode"] == "hosted" and payload["driver"] == "daemon"
     assert health["mode"] == "development" and "assets" not in health
     assert unreachable.status == 502
-    assert code == 0 and out.strip().splitlines()[-1] == "HYPRIAL_GUI_STOPPED {}"
+    assert code == 0 and out.strip().splitlines()[-1] == "MOBE_GUI_STOPPED {}"
 
 
 @pytest.mark.parametrize(
@@ -602,4 +602,4 @@ def test_exactly_one_of_root_and_live_upstream_is_required(argv: list[str]) -> N
         text=True,
         timeout=30,
     )
-    assert done.returncode == 2 and "HYPRIAL_GUI_READY" not in done.stdout
+    assert done.returncode == 2 and "MOBE_GUI_READY" not in done.stdout

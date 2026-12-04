@@ -15,14 +15,14 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.cells.reconcile import CellReconcileState, ReconcileMemberPhase
-from hyprial.daemon.impl.cells.reconcile.policy import (
+from mobe.daemon.impl.cells.reconcile import CellReconcileState, ReconcileMemberPhase
+from mobe.daemon.impl.cells.reconcile.policy import (
     document_launch_policy,
     resolve_member_policy,
 )
-from hyprial.daemon.impl.cells.structure import parse_structure
-from hyprial.daemon.impl.composition.cells import agents as cell_agents
-from hyprial.daemon.impl.composition.cells.reconcile import (
+from mobe.daemon.impl.cells.structure import parse_structure
+from mobe.daemon.impl.composition.cells import agents as cell_agents
+from mobe.daemon.impl.composition.cells.reconcile import (
     CellReconcileStartBarrier,
     nudge_member_reconcile,
 )

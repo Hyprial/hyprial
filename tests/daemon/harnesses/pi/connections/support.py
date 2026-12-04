@@ -10,12 +10,12 @@ import shutil
 import subprocess
 import threading
 
-from hyprial.daemon.impl.harnesses.pi.loader import PI_CONTROLLED_LOADER
+from mobe.daemon.impl.harnesses.pi.loader import PI_CONTROLLED_LOADER
 from .test_binding import binding
 
 
 def sdk_root():
-    override = os.environ.get("HYPRIAL_TEST_PI_PACKAGE_ROOT")
+    override = os.environ.get("MOBE_TEST_PI_PACKAGE_ROOT")
     if override:
         return Path(override)
     command = shutil.which("pi")
@@ -42,13 +42,13 @@ def options(tmp_path, *, selected=None):
         "sessionRoot": str(paths["sessions"]), "sessionId": "fixture-session",
         "managedSessionRoot": str(paths["sessions"]), "agentHome": str(root),
         "projectTrusted": True, "requireExistingSession": False,
-        "receiptPath": str(paths["sessions"] / ".hyprial-loader-receipts" / (sha256(b"fixture-session").hexdigest() + ".json")),
+        "receiptPath": str(paths["sessions"] / ".mobe-loader-receipts" / (sha256(b"fixture-session").hexdigest() + ".json")),
         "modelProvider": selected.provider_id, "model": selected.model,
         "modelBinding": selected.snapshot(), "modelDefinitions": selected.definitions(),
     }
     env = {"PATH": os.environ.get("PATH", ""), "HOME": str(paths["home"]),
            "PI_CODING_AGENT_DIR": str(paths["native"]), "PI_OFFLINE": "1", "PI_TELEMETRY": "0",
-           "HYPRIAL_PI_CONNECTION_KEY": selected.key, "NO_PROXY": "*", "no_proxy": "*"}
+           "MOBE_PI_CONNECTION_KEY": selected.key, "NO_PROXY": "*", "no_proxy": "*"}
     return payload, env
 
 
@@ -92,9 +92,9 @@ def refused(payload, env, code, *, command="run-rpc"):
     process = start(payload, env, command)
     stdout, stderr = process.communicate('{"type":"get_state","id":"ready"}\n', timeout=25)
     assert process.returncode != 0, (stdout, stderr)
-    assert f"HYPRIAL_PI_START_FAILURE:{code}" in stderr, stderr
+    assert f"MOBE_PI_START_FAILURE:{code}" in stderr, stderr
     assert "synthetic-pi-test-key" not in stdout + stderr
 
 
 def reservation(payload):
-    return Path(payload["sessionRoot"]) / ".hyprial-session-reservations" / sha256(payload["sessionId"].encode()).hexdigest()
+    return Path(payload["sessionRoot"]) / ".mobe-session-reservations" / sha256(payload["sessionId"].encode()).hexdigest()

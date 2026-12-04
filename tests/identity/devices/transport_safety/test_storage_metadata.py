@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import TransportCredentialError
-from hyprial.identity.impl.device import transport_storage
-from hyprial.kernel import PrivateAccessUnsupported
+from mobe.identity import TransportCredentialError
+from mobe.identity.impl.device import transport_storage
+from mobe.kernel import PrivateAccessUnsupported
 
 
 def _synthetic_stat(mode: int, *, uid: int = 0, nlink: int = 1) -> os.stat_result:
@@ -212,11 +212,11 @@ def test_complete_paths_present_enforces_posix_modes_owner_and_absence(
 ) -> None:
     paths = _credential_paths(tmp_path / "home")
     monkeypatch.setattr(
-        "hyprial.kernel.impl.manysys.fs.private_access.posix_metadata_enforced",
+        "mobe.kernel.impl.manysys.fs.private_access.posix_metadata_enforced",
         lambda: True,
     )
     monkeypatch.setattr(
-        "hyprial.kernel.impl.manysys.fs.private_access.current_uid",
+        "mobe.kernel.impl.manysys.fs.private_access.current_uid",
         lambda: 1000,
     )
     valid: dict[Path, os.stat_result | BaseException] = {

@@ -8,7 +8,7 @@ Decisions:
   DDL of the historical ``transfer_p2_*`` tables.  The code teleport keeps
   (bundle, landing, envelope, lifecycle primitives) may stay or move freely.
 - Imports are read from the AST, including relative imports and the lazy
-  ``'name': ('hyprial.x.y', 'attr')`` export tables, never from raw text.
+  ``'name': ('mobe.x.y', 'attr')`` export tables, never from raw text.
 - Each file is parsed once and only its facts (imports, legacy reasons, function
   names) are kept; the 1800 syntax trees are not cached because holding them
   cost hundreds of MB in a worker on a 4 GB CI runner (KP-073).  Checks that
@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 SRC = ROOT / "src"
-PACKAGE = SRC / "hyprial"
+PACKAGE = SRC / "mobe"
 
 LEGACY_METHODS = frozenset(
     {
@@ -60,13 +60,13 @@ LEGACY_DDL = re.compile(
 )
 
 TELEPORT_SEEDS = (
-    "hyprial.daemon.impl.teleport",
-    "hyprial.daemon.impl.lifecycle.primitives",
-    "hyprial.daemon.impl.request_catalog.teleport",
-    "hyprial.shell.impl.cli.commands.agent.teleport",
+    "mobe.daemon.impl.teleport",
+    "mobe.daemon.impl.lifecycle.primitives",
+    "mobe.daemon.impl.request_catalog.teleport",
+    "mobe.shell.impl.cli.commands.agent.teleport",
 )
 
-_DOTTED = re.compile(r"^hyprial(\.[A-Za-z_][A-Za-z0-9_]*)+$")
+_DOTTED = re.compile(r"^mobe(\.[A-Za-z_][A-Za-z0-9_]*)+$")
 
 
 @dataclass(frozen=True)
@@ -104,7 +104,7 @@ def _read_imports(tree: ast.Module, name: str, is_package: bool) -> frozenset[st
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
             if _DOTTED.match(node.value):
                 names.add(node.value)
-    return frozenset(name for name in names if name.startswith("hyprial"))
+    return frozenset(name for name in names if name.startswith("mobe"))
 
 
 def _read_reasons(tree: ast.Module) -> tuple[str, ...]:
@@ -128,7 +128,7 @@ def _read_functions(tree: ast.Module) -> frozenset[str]:
 
 @functools.cache
 def product_modules() -> dict[str, Module]:
-    """Every ``src/hyprial`` module keyed by dotted name."""
+    """Every ``src/mobe`` module keyed by dotted name."""
 
     modules: dict[str, Module] = {}
     for path in sorted(PACKAGE.rglob("*.py")):

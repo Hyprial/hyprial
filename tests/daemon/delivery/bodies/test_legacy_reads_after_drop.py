@@ -15,7 +15,7 @@ import time
 from contextlib import closing
 from dataclasses import replace
 
-from hyprial.daemon.impl.delivery import (
+from mobe.daemon.impl.delivery import (
     MIN_BODY_RETENTION_MS,
     SOURCE_INBOX,
     SOURCE_SENDER_COPY,
@@ -23,9 +23,9 @@ from hyprial.daemon.impl.delivery import (
     BodyRef,
     payload_sha256,
 )
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.send_lookup import key_lookup_send, lookup_send
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.send_lookup import key_lookup_send, lookup_send
+from mobe.kernel import DaemonRequestError
 from tests.daemon.delivery.message.test_message_pending_wait import (
     READER,
     SESSION,

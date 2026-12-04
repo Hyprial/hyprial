@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.network.routing.session_route_coordinator import (
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.network.routing.session_route_coordinator import (
     SessionRefRetirement,
     SessionRouteKind,
 )

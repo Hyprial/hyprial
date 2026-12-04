@@ -11,8 +11,8 @@ describes the old implementation only.
 The only `org work` commands are read shortcuts:
 
 ```sh
-hyprial org work ls --org "<org>" --json
-hyprial org work show "<filename>" --org "<org>" --wait 10 --json
+mobe org work ls --org "<org>" --json
+mobe org work show "<filename>" --org "<org>" --wait 10 --json
 ```
 
 `ls` resolves the organization and calls `orgfs.ls` on `work`. `show` calls
@@ -25,16 +25,16 @@ document. Organization resolution keeps its explicit/current/unique selection
 rules and may clear an unavailable local current selection; the document read
 itself does not write OrgFS.
 
-Use `hyprial org list --json` to identify the organization's actual directory
+Use `mobe org list --json` to identify the organization's actual directory
 space ID; do not construct an ID from its display name. The generic commands
 use that ID. Replace the angle-bracket placeholders with the actual values:
 
 ```sh
-hyprial org fs ls "<space-id>" work --json
-hyprial org fs read "<space-id>" "work/<filename>" --json
-hyprial org fs write "<space-id>" "work/<filename>" "<complete updated text>" \
+mobe org fs ls "<space-id>" work --json
+mobe org fs read "<space-id>" "work/<filename>" --json
+mobe org fs write "<space-id>" "work/<filename>" "<complete updated text>" \
   --expect-version "<version returned by read>" --json
-hyprial org fs read "<space-id>" "work/<filename>" --json
+mobe org fs read "<space-id>" "work/<filename>" --json
 ```
 
 `write` takes the complete desired text as its third positional argument;
@@ -97,9 +97,9 @@ resolve first, inspect each `id:<nodeId>`, and obtain the intended resolution
 before moving or deleting a copy:
 
 ```sh
-hyprial org fs resolve "<space-id>" "work/<filename>" --json
-hyprial org fs read "<space-id>" "id:<node-id>" --json
-hyprial org fs mv "<space-id>" "id:<node-id>" "work/<distinct-filename>" --json
+mobe org fs resolve "<space-id>" "work/<filename>" --json
+mobe org fs read "<space-id>" "id:<node-id>" --json
+mobe org fs mv "<space-id>" "id:<node-id>" "work/<distinct-filename>" --json
 ```
 
 When deletion or restoration is intended, use the standard soft-delete/trash
@@ -108,12 +108,12 @@ before deletion together with the descendants removed in the same batch. It
 does not certify a task state or find a special last-valid work version:
 
 ```sh
-hyprial org fs rm "<space-id>" "id:<node-id>" --json
-hyprial org fs trash list "<space-id>" --json
-hyprial org fs trash restore "<space-id>" "id:<node-id>" --json
+mobe org fs rm "<space-id>" "id:<node-id>" --json
+mobe org fs trash list "<space-id>" --json
+mobe org fs trash restore "<space-id>" "id:<node-id>" --json
 ```
 
-OrgFS no longer offers a node history: `hyprial org fs history` and
+OrgFS no longer offers a node history: `mobe org fs history` and
 `orgfs.history` were removed (orgfs-minimal-plan Q5), and text overwritten
 before deletion cannot be restored. Soft delete, `trash list` and
 `trash restore` remain. Removing the

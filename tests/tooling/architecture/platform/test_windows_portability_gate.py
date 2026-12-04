@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -36,7 +37,7 @@ SPEC.loader.exec_module(GATE)
 # release/v0.5.5.4, recorded as debt-0.5.5.4; no new code (402 pending
 # Allen's confirmation).
 MAX_BASELINE_FINDINGS = 36
-PROBE = "src/hyprial/daemon/impl/probe.py"
+PROBE = "src/mobe/daemon/impl/probe.py"
 
 
 def rules(source: str, path: str = PROBE) -> list[str]:
@@ -94,7 +95,7 @@ def rules(source: str, path: str = PROBE) -> list[str]:
         ("import os\nos.kill(pid, 0)\n", "W009"),
         ("from os import kill\nkill(pid, 0)\n", "W009"),
         ("import os, signal\nos.kill(pid, signal.SIGTERM)\n", "W010"),
-        ("TMP = '/tmp/hyprial'\n", "W011"),
+        ("TMP = '/tmp/mobe'\n", "W011"),
         ("import os\nos.chmod(path, 0o600)\n", "W012"),
         ("path.chmod(0o700)\n", "W012"),
         ("link.symlink_to(target)\n", "W013"),
@@ -207,7 +208,7 @@ def test_genuine_guards_and_portable_forms_pass(source: str) -> None:
         "import platform\np = '/private/tmp' if platform.system() == 'Darwin' else '/tmp'\n",
         "import select\nif hasattr(select, 'poll'):\n    select.poll()\nelse:\n    select.kqueue()\n",
         # a platform-named flag imported from elsewhere is not a guard
-        "import os\nfrom hyprial.kernel import IS_POSIX\nif IS_POSIX:\n    os.fork()\n",
+        "import os\nfrom mobe.kernel import IS_POSIX\nif IS_POSIX:\n    os.fork()\n",
     ],
 )
 def test_a_guard_on_another_capability_or_the_wrong_side_is_not_a_guard(source: str) -> None:
@@ -220,8 +221,8 @@ def test_a_guarded_import_that_re_raises_is_not_a_guard() -> None:
 
 
 def test_platform_seams_are_exempt_but_windows_code_outside_is_always_counted() -> None:
-    assert GATE.PLATFORM_SEAMS == ("src/hyprial/kernel/impl/manysys/",)
-    seam = "src/hyprial/kernel/impl/manysys/fs/file_lock.py"
+    assert GATE.PLATFORM_SEAMS == ("src/mobe/kernel/impl/manysys/",)
+    seam = "src/mobe/kernel/impl/manysys/fs/file_lock.py"
     source = "import os\nif os.name == 'nt':\n    import msvcrt\nelse:\n    import fcntl\n"
     assert rules(source, seam) == []
     assert rules(source) == ["W015", "W019"]
@@ -231,7 +232,7 @@ def test_platform_seams_are_exempt_but_windows_code_outside_is_always_counted() 
         "import os\ndef f(p):\n    d = os.open(p, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))\n"
         "    os.fsync(d)\n"
     )
-    assert rules(flush, "src/hyprial/kernel/impl/manysys/fs/durability.py") == []
+    assert rules(flush, "src/mobe/kernel/impl/manysys/fs/durability.py") == []
     assert rules(flush) == ["W007"]
 
 
@@ -301,7 +302,7 @@ def test_a_fixed_finding_leaves_a_stale_key_that_is_red(tmp_path: Path) -> None:
         {PROBE: {"W002": _entry(count=True)}},
         {PROBE: {"W002": {**_entry(), "scope": "f"}}},
         {PROBE: {}},
-        {"src/hyprial/kernel/impl/manysys/fs/file_lock.py": {"W001": _entry()}},
+        {"src/mobe/kernel/impl/manysys/fs/file_lock.py": {"W001": _entry()}},
     ],
 )
 def test_a_malformed_baseline_fails_closed(tmp_path: Path, bad: dict[str, dict[str, object]]) -> None:
@@ -355,7 +356,7 @@ def test_the_base_comparison_rejects_new_keys_and_raised_counts() -> None:
 
 
 def test_first_seed_against_git_base_passes_once_and_locks_thereafter(tmp_path: Path) -> None:
-    other = "src/hyprial/daemon/impl/other.py"
+    other = "src/mobe/daemon/impl/other.py"
     root = _tree(tmp_path, KILLPG + "    if not hasattr(os, 'fork'):\n        raise RuntimeError('x')\n")
     (root / other).write_text("import os\ndef g():\n    if os.name == 'nt':\n        raise RuntimeError('x')\n",
                               encoding="utf-8")
@@ -459,6 +460,35 @@ def test_rule_ids_agree_across_gate_ci_and_pr_template() -> None:
     assert "W001-W015 and W019-W021" in (GATE.__doc__ or "")
 
 
+def _commands(script: str) -> list[str]:
+    """The commands of a ``run:`` block: continuation lines joined, blanks and comments dropped."""
+    joined = script.replace("\\\n", " ")
+    return [line.strip() for line in joined.split("\n") if line.strip() and not line.strip().startswith("#")]
+
+
+def _windows_gate_commands(script: str) -> list[str]:
+    """The commands of ``script`` that run the Windows portability gate.
+
+    A command runs it when it names the gate, or when it sits in the body of a
+    ``for gate in ...`` loop whose word list names the gate (the way
+    ``gate.yml`` runs its gates, one after another, through ``${gate}.py``).
+    """
+    found: list[str] = []
+    inside = False
+    loop_variable = ""
+    for command in _commands(script):
+        header = re.match(r"for (\w+) in (.*?); do$", command)
+        if header is not None:
+            loop_variable, words = header.group(1), header.group(2).split()
+            inside = "check_windows_portability" in words
+            continue
+        if inside and command == "done":
+            inside = False
+        if "check_windows_portability" in command or (inside and "${" + loop_variable + "}" in command):
+            found.append(command)
+    return found
+
+
 def test_the_windows_ratchet_is_not_yet_wired_into_the_merge_gate() -> None:
     """The per-key ratchet (``--base-ref``) ran in the retired internal gate.
 
@@ -466,11 +496,53 @@ def test_the_windows_ratchet_is_not_yet_wired_into_the_merge_gate() -> None:
     when the ratchet is wired back, which is the reminder to pin it properly:
     a PR must not be able to add a Windows anti-pattern by editing the
     baseline. Until then the fixed ceiling above is the only control.
+
+    It judges the commands that run this gate, not the whole workflow
+    (2026-12-03): the old-name gate of the product rename runs in the same
+    job and takes ``--base-ref`` for a whitelist of its own, and a search for
+    the option anywhere in the file went red on that line.
     """
 
     workflow = (ROOT / ".github" / "workflows" / "gate.yml").read_text(encoding="utf-8")
-    assert "check_windows_portability" in workflow
-    assert "--base-ref" not in workflow
+    commands = _windows_gate_commands(workflow)
+    assert commands, "gate.yml no longer runs check_windows_portability"
+    assert not [command for command in commands if "--base-ref" in command], commands
+
+
+@pytest.mark.parametrize(
+    "wired",
+    (
+        'for gate in check_windows_portability check_node_net_apis; do\n'
+        '  uv run python "scripts/ci/${gate}.py" --base-ref "${BASE}"\n'
+        "done",
+        'uv run python scripts/ci/check_windows_portability.py --base-ref "${BASE}"',
+        'uv run --no-project python check_windows_portability.py \\\n  --base-ref "${BASE}"',
+    ),
+    ids=("through the loop", "by name", "by name across a continuation line"),
+)
+def test_the_sentinel_sees_the_windows_gate_wired_with_a_base_reference(wired: str) -> None:
+    """The sentinel above must go red for every way of wiring the ratchet in."""
+    assert any("--base-ref" in command for command in _windows_gate_commands(wired))
+
+
+@pytest.mark.parametrize(
+    "other",
+    (
+        'uv run python scripts/verify/check_mobe_merge_residuals.py --base-ref "${BASE}"',
+        'for gate in check_structural_limits check_import_ratchet; do\n'
+        '  uv run python "scripts/ci/${gate}.py" --base-ref "${BASE}"\n'
+        "done",
+        "for gate in check_structural_limits check_import_ratchet; do\n"
+        '  uv run python "scripts/ci/${gate}.py" --base-ref "${BASE}"\n'
+        "done\n"
+        'uv run python scripts/ci/check_windows_portability.py',
+    ),
+    ids=("another gate", "a loop without the windows gate", "the loop, then the windows gate alone"),
+)
+def test_the_sentinel_leaves_other_commands_alone(other: str) -> None:
+    assert _windows_gate_commands(other) == [] or all(
+        "--base-ref" not in command for command in _windows_gate_commands(other)
+    )
 
 
 def test_the_fixed_0_5_5_3_4_blockers_stay_out_of_the_baseline() -> None:
@@ -478,9 +550,9 @@ def test_the_fixed_0_5_5_3_4_blockers_stay_out_of_the_baseline() -> None:
 
     keys = set(GATE.load_baseline(ROOT / GATE.BASELINE_RELATIVE_PATH))
     for blocked in [
-        ("src/hyprial/shell/impl/cli/commands/common/daemon_start.py", "W004"),
-        ("src/hyprial/daemon/impl/upgrade/runner.py", "W007"),
-        ("src/hyprial/daemon/impl/upgrade/steps/mcp_entry.py", "W007"),
-        ("src/hyprial/shell/impl/request_http/config.py", "W001"),
+        ("src/mobe/shell/impl/cli/commands/common/daemon_start.py", "W004"),
+        ("src/mobe/daemon/impl/upgrade/runner.py", "W007"),
+        ("src/mobe/daemon/impl/upgrade/steps/mcp_entry.py", "W007"),
+        ("src/mobe/shell/impl/request_http/config.py", "W001"),
     ]:
         assert blocked not in keys, blocked

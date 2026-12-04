@@ -4,11 +4,11 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.route_registration import (
+from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
+from mobe.daemon.impl.route_registration import (
     RouteRegistrationClient,
 )
-from hyprial.daemon.impl.operations.session_ports import (
+from mobe.daemon.impl.operations.session_ports import (
     RegisterSessionCommand,
     UnregisterSessionCommand,
 )

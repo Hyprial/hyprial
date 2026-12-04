@@ -12,7 +12,7 @@
  * - A request whose selector fields (fields the published result also speaks
  *   about, such as `conversationId` or `view`) contradict every case is refused
  *   with 409 `MOCK_EXAMPLE_MISSING`, never answered with another conversation.
- *   Keys declared in `x-hyprial-mock-echo` (caller-minted identity keys) are
+ *   Keys declared in `x-mobe-mock-echo` (caller-minted identity keys) are
  *   excluded from selectors and echoed into matching success results.
  * - Also here, from the org management and orgfs increments: a send to several
  *   targets is refused before the success scenario, and host-injected fields
@@ -143,7 +143,7 @@ describe('chat reads', () => {
     expect(notFound.payload.result).toEqual({ status: 'unknown', reason: 'not-found' });
 
     const posted = mock.handle('conversations.post', {
-      conversationId: 'g.4lvgrfdnb4vtmpxk36wa55phb4',
+      conversationId: 'g.5nwm5tv7i6fkxiryphjufinzvu',
       message: 'typed preview post',
       summary: 'typed preview post',
       idempotencyKey: fresh,

@@ -1,8 +1,8 @@
-"""Stop, start and readiness of the apply flow through the hyprial service seam.
+"""Stop, start and readiness of the apply flow through the mobe service seam.
 
 Decisions pinned here (plan sections 4.1 and 4.3, owner answers Q3, Q4, Q7):
-- the daemon is stopped with ``hyprial daemon stop --json`` and started with
-  ``hyprial daemon start --json`` of the live CLI, never ``systemctl``;
+- the daemon is stopped with ``mobe daemon stop --json`` and started with
+  ``mobe daemon start --json`` of the live CLI, never ``systemctl``;
 - a stop answer that says the manager may restart the daemon, or that does
   not name this home's supervisor, fails before anything is installed;
 - a stop is proven by the service status (not running, no pid), ``daemon
@@ -27,7 +27,7 @@ import pytest
 from ..fakes import FIRST_PID, build_apply, check, smoke, summary_of
 
 
-def test_healthy_upgrade_goes_through_hyprial_commands_only(tmp_path) -> None:
+def test_healthy_upgrade_goes_through_mobe_commands_only(tmp_path) -> None:
     instance, host = build_apply(tmp_path)
 
     rc = instance.finish(instance.run_apply())

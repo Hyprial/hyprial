@@ -54,7 +54,7 @@ slug 用在：文档、分支名、fixture 目录。各线详情：`user-setting
 Allen 2026-11-01（原文）：「注意组件实施时的 fixtures 应该这样进行：在第一次时，各方根据自己的
 理解补全上下游 fixtures，并在最终提交集成分支的时候，与相关的其他线进行比对，cherry-pick 他们的
 实施进行完善。例如，用户配置业务线的开发者，先按照自己的理解添加 org 相关的 fixture，在开发的
-时候，不需要接入真实的 hyprial org 状态，而是使用自己生产的 org-fixture，但在最终提交时，如果
+时候，不需要接入真实的 mobe org 状态，而是使用自己生产的 org-fixture，但在最终提交时，如果
 org 线已经完成，需要 cherry-pick 对方的 org 相关 fixture 替换掉自己生产的 org数据」
 
 执行细则：
@@ -116,7 +116,7 @@ org 线已经完成，需要 cherry-pick 对方的 org 相关 fixture 替换掉�
 ## 6. 能力覆盖矩阵
 
 来源：`docs/reference/cli-command-inventory.json`（实际注册树，25 源码族）、daemon request 目录
-（`src/hyprial/daemon/impl/request_catalog/`）与用户旅程（各模块 J1–J10）。规则：每个用户可见能力
+（`src/mobe/daemon/impl/request_catalog/`）与用户旅程（各模块 J1–J10）。规则：每个用户可见能力
 归属恰好一条业务线；故意不进 GUI v1 的能力逐项给一行理由；不允许未分配的能力。
 
 判定列含义见各线文档：**可直接接入** / **需先做 daemon request 改造** / **后端尚无此能力**。

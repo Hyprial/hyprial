@@ -6,7 +6,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime.port import ActorHost, create_actor_host
+from mobe.kernel.impl.actor_runtime.port import ActorHost, create_actor_host
 
 
 @pytest.fixture

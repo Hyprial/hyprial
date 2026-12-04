@@ -20,7 +20,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "src" / "hyprial"
+SRC = ROOT / "src" / "mobe"
 
 # Realistic prune spellings: plain DELETE, quoted identifiers, DROP TABLE
 # (with or without IF EXISTS), across any whitespace/case.

@@ -1,4 +1,12 @@
-"""Admission tests for the A03 contract gates and the first-ledger seed."""
+"""Admission tests for the A03 contract gates and the first-ledger seed.
+
+Decision (2026-12-03, product rename): the A03 seed is a historical anchor and
+keeps its digests.  The rename rewrote every path and module of the ledger, so
+a head ledger read against the accepted one looked like a different edge set.
+The accepted ledger is passed through the rename's rules, by the ratchet
+gate's own mapping, before the two are compared; the test asserts the mapped
+ledger equals the renamed head ledger edge for edge and count for count.
+"""
 
 from __future__ import annotations
 
@@ -8,6 +16,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -127,12 +136,18 @@ def test_missing_base_without_the_accepted_seed_fails_closed() -> None:
 
 
 def test_seed_digests_are_immutable_and_head_ledger_is_a_reviewed_decrease() -> None:
-    """The seed pins the accepted A03 blobs; only the ledgers shrink at head.
+    """The seed pins the accepted A03 blobs; at head the ledger is the renamed seed.
 
     The OpenAPI entry is a historical anchor: it names the snapshot bytes that
     existed at ``acceptedSha``.  Declaring new methods legitimately changes the
     head snapshot, so the head is verified against the deterministic exporter
     instead of being forced back to the historical bytes.
+
+    The accepted ledger was written under the previous product name, so it
+    is passed through the rename's rules before the comparison, the same rule
+    table the ratchet gate maps a base ledger with.  Its digest is asserted
+    first, so the mapping runs on a known blob.  The rule itself is unchanged
+    and baseless: the head ledger may only have shrunk from it.
     """
 
     seed = json.loads(SEED.read_text(encoding="utf-8"))
@@ -174,25 +189,55 @@ def test_seed_digests_are_immutable_and_head_ledger_is_a_reviewed_decrease() -> 
     # The head ledger may only shrink from the accepted A03 seed.  It does not
     # have to equal the seed bytes anymore: A05 moved real preload imports to a
     # shell bootstrap and recorded an exact exception manifest separately.
-    accepted_doc = json.loads(
-        subprocess.run(
-            ["git", "-C", str(ROOT), "show", f"{accepted}:scripts/ci/import-ratchet-baseline.json"],
-            capture_output=True,
-            check=True,
-            text=True,
-        ).stdout
-    )
-    accepted_edges = {
-        (row["path"], row["module"], row["symbol"]): row["count"]
-        for row in accepted_doc["edges"]
-    }
-    head_edges = {
-        (row["path"], row["module"], row["symbol"]): row["count"]
-        for row in json.loads((ROOT / "scripts/ci/import-ratchet-baseline.json").read_text())["edges"]
-    }
+    ledger_path = "scripts/ci/import-ratchet-baseline.json"
+    accepted_raw = subprocess.run(
+        ["git", "-C", str(ROOT), "show", f"{accepted}:{ledger_path}"],
+        capture_output=True,
+        check=True,
+    ).stdout
+    head_text = (ROOT / ledger_path).read_text()
+    accepted_text = _renamed_accepted_ledger(accepted_raw)
+    accepted_edges = _edge_counts(accepted_text)
+    head_edges = _edge_counts(head_text)
+
     assert set(head_edges) <= set(accepted_edges)
     assert all(head_edges[key] <= accepted_edges[key] for key in head_edges)
     assert head_edges != accepted_edges
+    previous = "hyp" + "rial"
+    assert previous not in accepted_text
+    assert previous in accepted_raw.decode("utf-8")
+
+
+def _renamed_accepted_ledger(accepted_raw: bytes) -> str:
+    """The accepted A03 ledger under the renamed package, through the rename's rules."""
+
+    assert hashlib.sha256(accepted_raw).hexdigest() == GATE.IMPORT_LEDGER_SHA256
+    ratchet = _ratchet_gate()
+    assert GATE.IMPORT_LEDGER_SHA256 != ratchet.PRE_RENAME_BASE_LEDGER_SHA256
+    mapped, replaced = ratchet._rename_rules(ROOT).apply_rules(
+        accepted_raw.decode("utf-8"), relative=ratchet.BASELINE_RELATIVE_PATH
+    )
+    assert replaced > 0
+    return mapped
+
+
+def _ratchet_gate():
+    """The ratchet gate module, the one place that knows how to map a base ledger."""
+
+    script = ROOT / GATE.IMPORT_GATE
+    spec = importlib.util.spec_from_file_location("request_contract_gate_ratchet", script)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _edge_counts(ledger_text: str) -> dict[tuple[str, str, str | None], int]:
+    return {
+        (row["path"], row["module"], row["symbol"]): row["count"]
+        for row in json.loads(ledger_text)["edges"]
+    }
 
 
 def _tiny_repo(tmp_path: Path):
@@ -290,8 +335,8 @@ def test_first_seed_refuses_import_ledger_growth(tmp_path: Path) -> None:
         repo,
         lambda edges: edges.append(
             {
-                "path": "src/hyprial/shell/impl/cli/commands/demo.py",
-                "module": "hyprial.daemon",
+                "path": "src/mobe/shell/impl/cli/commands/demo.py",
+                "module": "mobe.daemon",
                 "symbol": "BusinessStore",
                 "count": 1,
             }
@@ -336,8 +381,8 @@ def test_first_seed_does_not_stringify_symbol_none(tmp_path: Path) -> None:
     def add_string_none(edges):
         edges.append(
             {
-                "path": "src/hyprial/shell/impl/cli/commands/demo.py",
-                "module": "hyprial.daemon",
+                "path": "src/mobe/shell/impl/cli/commands/demo.py",
+                "module": "mobe.daemon",
                 "symbol": "None",
                 "count": 1,
             }

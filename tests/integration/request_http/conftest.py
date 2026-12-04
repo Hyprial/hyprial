@@ -26,7 +26,7 @@ import urllib.request
 
 import pytest
 
-from hyprial.kernel import daemon_request_once
+from mobe.kernel import daemon_request_once
 from tests.support.runtime.environment import UNIT_USER_ID
 
 
@@ -68,7 +68,7 @@ def _clean_env() -> dict[str, str]:
     return {
         key: value
         for key, value in os.environ.items()
-        if not key.startswith(("HYPRIAL_", "HARNESS_"))
+        if not key.startswith(("MOBE_", "HARNESS_"))
     }
 
 
@@ -102,15 +102,15 @@ def isolation(request: pytest.FixtureRequest) -> Isolation:
     env.update(
         {
             "HOME": str(user),
-            "HYPRIAL_HOME": str(home),
+            "MOBE_HOME": str(home),
             "HARNESS_STATE_DIR": str(state),
-            "HYPRIAL_NETWORK_ISOLATED": "1",
-            "HYPRIAL_ZENOH_LISTEN": "",
-            "HYPRIAL_ZENOH_CONNECT": "",
-            "HYPRIAL_PEER_DISCOVERY": "0",
-            "HYPRIAL_OWNER": OWNER,
-            "HYPRIAL_USER_ID": UNIT_USER_ID,
-            "HYPRIAL_NODE_ID": NODE,
+            "MOBE_NETWORK_ISOLATED": "1",
+            "MOBE_ZENOH_LISTEN": "",
+            "MOBE_ZENOH_CONNECT": "",
+            "MOBE_PEER_DISCOVERY": "0",
+            "MOBE_OWNER": OWNER,
+            "MOBE_USER_ID": UNIT_USER_ID,
+            "MOBE_NODE_ID": NODE,
             "NO_PROXY": "127.0.0.1,localhost,::1",
             "no_proxy": "127.0.0.1,localhost,::1",
         }
@@ -125,7 +125,7 @@ class DaemonProcess:
         isolation: Isolation,
         *,
         pythonpath: Path | None = None,
-        module: str = "hyprial.cli",
+        module: str = "mobe.cli",
     ) -> None:
         self.isolation = isolation
         self.pythonpath = pythonpath
@@ -346,7 +346,7 @@ def _spawn_request_http(
     log = log_path.open("w", encoding="utf-8")
     env = _pythonpath_env(isolation, pythonpath)
     process = subprocess.Popen(
-        [sys.executable, "-m", "hyprial.shell.impl.request_http", "serve", "--config", str(config)],
+        [sys.executable, "-m", "mobe.shell.impl.request_http", "serve", "--config", str(config)],
         cwd=isolation.root,
         env=env,
         stdin=subprocess.DEVNULL,

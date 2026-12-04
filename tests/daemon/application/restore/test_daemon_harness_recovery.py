@@ -30,11 +30,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.harnesses.runtime.ports import HarnessRestoreProjection
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.harnesses.runtime.ports import HarnessRestoreProjection
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.runtime.environment import UNIT_USER_ID
 
 NODE = "recovery-node"
@@ -100,7 +100,7 @@ def _application(
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id=NODE,
-        hyprial_home=home,
+        mobe_home=home,
         owner=OWNER, user_id=UNIT_USER_ID,
         **_app_injections(),
     )
@@ -119,7 +119,7 @@ def test_declared_harnesses_come_back_and_lark_is_left_to_its_owner(
 
     app = own_daemon_application(_application(
         tmp_path,
-        desired=[_provider("pi", "squire"), _provider("lark", "alicesmith-hyprial-e2e")],
+        desired=[_provider("pi", "squire"), _provider("lark", "alicesmith-mobe-e2e")],
     ))
     harnesses = _RecordingHarnesses()
     app._harnesses = harnesses  # type: ignore[assignment]
@@ -204,7 +204,7 @@ def test_both_recovery_halves_reach_the_launch_summary() -> None:
     outage this work exists to close, one layer up.
     """
 
-    from hyprial.shell.impl.cli.commands.common.daemon_start import _SAFE_DAEMON_STARTUP_EVENTS
+    from mobe.shell.impl.cli.commands.common.daemon_start import _SAFE_DAEMON_STARTUP_EVENTS
 
     missing = {"adapter.recovery.completed", "harness.recovery.completed"} - set(
         _SAFE_DAEMON_STARTUP_EVENTS

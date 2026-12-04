@@ -15,11 +15,11 @@ from typing import Any
 
 import pytest
 
-import hyprial.daemon.impl.org.network.directory as directory_module
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.org.network.ipc import ipc_org_create, publish_self_for_app
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.identity import ORG_META_DOC
+import mobe.daemon.impl.org.network.directory as directory_module
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.org.network.ipc import ipc_org_create, publish_self_for_app
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.identity import ORG_META_DOC
 
 from tests.daemon.org.network.test_org_network_ipc import OWNER, _FakeApp, app
 

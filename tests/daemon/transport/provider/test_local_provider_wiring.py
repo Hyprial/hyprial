@@ -19,8 +19,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.model_provider import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.model_provider import (
     DEEPSEEK_MODEL,
     claude_provider_environment,
     codex_provider_configuration,
@@ -53,7 +53,7 @@ def _spec(harness: str) -> HarnessLaunchSpec:
 
 
 def test_configured_launch_reaches_the_local_provider_not_the_vendor() -> None:
-    """End to end through the real seam: helper -> hyprial config -> live server.
+    """End to end through the real seam: helper -> mobe config -> live server.
 
     To make this red, drop the override lookup in model_provider: the
     environment goes back to the vendor URL, nothing arrives locally, and the
@@ -69,7 +69,7 @@ def test_configured_launch_reaches_the_local_provider_not_the_vendor() -> None:
             anthropic_base_url=provider.anthropic_base_url,
         )
 
-        # The harness-facing configuration hyprial would actually launch with.
+        # The harness-facing configuration mobe would actually launch with.
         claude_env = claude_provider_environment(_spec("claude"), environment)
         assert claude_env["ANTHROPIC_BASE_URL"] == provider.anthropic_base_url
 

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.interface import TransportClientError
+from mobe.identity.interface import TransportClientError
 from tests.identity.devices.binding import support as binding_support
 from tests.identity.devices.client import support
 

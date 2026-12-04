@@ -9,7 +9,7 @@ lines, while new calls fail and repaired entries remain red until deleted.
 An intentional exception must be declared in the first 20 physical lines of
 its file, with a reason, for example::
 
-    # hyprial-unbounded-wait-allow: join - shutdown has already closed all producers
+    # mobe-unbounded-wait-allow: join - shutdown has already closed all producers
 
 The declaration applies only to the named method in that file.  Inline
 suppression is not recognized, and an unused declaration is stale and red.
@@ -28,17 +28,17 @@ from typing import Any
 
 
 SCAN_ROOTS = (
-    "src/hyprial/daemon",
-    "src/hyprial/biz",
-    "src/hyprial/identity",
+    "src/mobe/daemon",
+    "src/mobe/biz",
+    "src/mobe/identity",
 )
 BASELINE_RELATIVE_PATH = "scripts/ci/unbounded-waits-baseline.json"
 BASELINE_VERSION = 2
 BLOCKING_METHODS = frozenset({"wait", "get", "result", "join", "acquire"})
 HEADER_LINES = 20
-HEADER_PREFIX = "# hyprial-unbounded-wait-allow:"
+HEADER_PREFIX = "# mobe-unbounded-wait-allow:"
 HEADER_PATTERN = re.compile(
-    r"^\s*#\s*hyprial-unbounded-wait-allow:\s*"
+    r"^\s*#\s*mobe-unbounded-wait-allow:\s*"
     r"(?P<method>wait|get|result|join|acquire)\s+-\s+(?P<reason>\S(?:.*\S)?)\s*$"
 )
 BASELINE_FIELDS = frozenset({"path", "line", "method", "call", "reason"})
@@ -140,7 +140,7 @@ def _header_allowlist(text: str, relative: str) -> tuple[list[dict[str, Any]], l
     errors: list[str] = []
     seen: set[str] = set()
     for line_number, line in enumerate(text.splitlines()[:HEADER_LINES], start=1):
-        if "hyprial-unbounded-wait-allow:" not in line:
+        if "mobe-unbounded-wait-allow:" not in line:
             continue
         match = HEADER_PATTERN.fullmatch(line)
         if match is None:

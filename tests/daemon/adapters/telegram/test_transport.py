@@ -5,13 +5,13 @@ import asyncio
 import httpx
 import pytest
 
-from hyprial.daemon.impl.adapters.common.transport import HttpEffectState
-from hyprial.daemon.impl.adapters.telegram import TelegramCredentials
-from hyprial.daemon.impl.adapters.telegram.errors import (
+from mobe.daemon.impl.adapters.common.transport import HttpEffectState
+from mobe.daemon.impl.adapters.telegram import TelegramCredentials
+from mobe.daemon.impl.adapters.telegram.errors import (
     TelegramPollRetry,
     TelegramProtocolError,
 )
-from hyprial.daemon.impl.adapters.telegram.transport import (
+from mobe.daemon.impl.adapters.telegram.transport import (
     HttpxTelegramTransport,
 )
 

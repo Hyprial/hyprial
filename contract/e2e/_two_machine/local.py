@@ -66,13 +66,13 @@ def roundtrip_local(ports,
     print(f"RESULT ok {phase} roundtrip {text}")
 
 def run_local(ports, ) -> None:
-    executable = ports.hyprial_executable()
+    executable = ports.mobe_executable()
     # Keep Unix-socket paths well under the 104-byte sun_path limit: the
     # default macOS temp root resolves /var/folders -> /private/var/folders,
     # which alone can push `<root>/<node>/state/daemon.sock` past it.
     short_base = ports.Path("/tmp")
     with ports.tempfile.TemporaryDirectory(
-        prefix="hyprial-e2e001-", dir=short_base
+        prefix="mobe-e2e001-", dir=short_base
     ) as temporary:
         root = ports.Path(temporary)
         host_a = ports.free_tcp_endpoint()

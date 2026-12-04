@@ -1,7 +1,7 @@
 {
   mode: "router",
   listen: {
-    endpoints: [__HYPRIAL_LISTEN_ENDPOINT__],
+    endpoints: [__MOBE_LISTEN_ENDPOINT__],
   },
   scouting: {
     multicast: { enabled: false },
@@ -15,15 +15,15 @@
   },
   plugins: {
     storage_manager: {
-      __path__: [__HYPRIAL_STORAGE_MANAGER_PLUGIN__],
-      backend_search_dirs: [__HYPRIAL_BACKEND_SEARCH_DIR__],
+      __path__: [__MOBE_STORAGE_MANAGER_PLUGIN__],
+      backend_search_dirs: [__MOBE_BACKEND_SEARCH_DIR__],
       volumes: {
         fs: {},
       },
       storages: {
-        hyprial_inbox: {
-          key_expr: "hyprial/v1/inbox/**",
-          strip_prefix: "hyprial/v1/inbox",
+        mobe_inbox: {
+          key_expr: "mobe/v1/inbox/**",
+          strip_prefix: "mobe/v1/inbox",
           volume: {
             id: "fs",
             dir: "inbox",

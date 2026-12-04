@@ -12,7 +12,7 @@ def write_json(_entry: dict[str, Any], /, path, value):
 
 
 def write_channel_config(_entry: dict[str, Any], /, home, *, include_real_lark, lark_chat_id, lark_secret):
-    """Write the disposable gateways before ``hyprial init`` loads them.
+    """Write the disposable gateways before ``mobe init`` loads them.
 
     The probe gateway exists only for pin semantics and is never started;
     its credential is fabricated.  The real test-App gateway rides only when

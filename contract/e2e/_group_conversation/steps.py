@@ -2,7 +2,7 @@
 # - The agents of the base stage are plain agents with one registered channel
 #   session each.  An agent's turn is what its harness
 #   would run from its shell: the public CLI under that agent's verified
-#   session (HYPRIAL_WORKER_ACTOR / HYPRIAL_WORKER_SESSION_REF).  An agent send
+#   session (MOBE_WORKER_ACTOR / MOBE_WORKER_SESSION_REF).  An agent send
 #   without that pair is refused SENDER_NOT_AUTHENTICATED, so the pair is the
 #   agent's identity here, not a shortcut.
 # - The owner writes as ``user:<owner>`` from the operator CLI.
@@ -64,7 +64,7 @@ class World:
 
     def worker_env(self, name: str) -> dict[str, str]:
         uri = self.agents[name]
-        return {"HYPRIAL_WORKER_ACTOR": uri, "HYPRIAL_WORKER_SESSION_REF": self.sessions[uri]}
+        return {"MOBE_WORKER_ACTOR": uri, "MOBE_WORKER_SESSION_REF": self.sessions[uri]}
 
     def as_agent(self, name: str, *args: str) -> dict[str, Any]:
         self.heartbeat.check()

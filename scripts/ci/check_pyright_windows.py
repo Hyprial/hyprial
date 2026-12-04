@@ -8,7 +8,7 @@ Windows.  The repository keeps no pyright configuration or lock entry: pyright
 is fetched pinned (``uvx --from pyright==PYRIGHT_VERSION``), so ``pyproject.toml``
 and ``uv.lock`` stay untouched.
 
-Only Python files the change touches under ``src/hyprial`` (added or modified
+Only Python files the change touches under ``src/mobe`` (added or modified
 between the base and ``HEAD``; the kernel ``PLATFORM_SEAMS`` of
 ``check_windows_portability.py`` and the vendored GUI excluded) are checked, with
 ``--pythonplatform Windows``.  Only ``reportAttributeAccessIssue`` diagnostics of
@@ -49,7 +49,7 @@ except ModuleNotFoundError:
 
 PYRIGHT_VERSION = "1.1.407"
 DEFAULT_PYRIGHT = f"uvx --from pyright=={PYRIGHT_VERSION} pyright"
-SCAN_ROOT = "src/hyprial/"
+SCAN_ROOT = "src/mobe/"
 EXCLUDED_PARTS = frozenset({"_gui", "__pycache__"})
 MODULES = frozenset({"os", "signal", "fcntl", "socket", "select", "pwd", "termios", "resource"})
 RULE = "reportAttributeAccessIssue"
@@ -103,7 +103,7 @@ def files_in(root: Path, commit: str, files: list[str]) -> list[str]:
 
 
 def snapshot(root: Path, commit: str, destination: Path) -> None:
-    """The base's ``src/hyprial`` tree, so its imports resolve against itself."""
+    """The base's ``src/mobe`` tree, so its imports resolve against itself."""
 
     archive = _git(root, "archive", "--format=tar", commit, "--", SCAN_ROOT.rstrip("/"), binary=True)
     if archive.returncode != 0:

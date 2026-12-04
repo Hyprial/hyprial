@@ -4,7 +4,7 @@ import json
 import threading
 import pytest
 
-from hyprial.kernel.impl.log import Logger
+from mobe.kernel.impl.log import Logger
 
 
 def test_async_logger_requires_a_host(tmp_path):

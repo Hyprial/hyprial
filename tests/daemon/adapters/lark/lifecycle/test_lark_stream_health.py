@@ -15,8 +15,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.worker.sweep import _reconcile_health_result
-from hyprial.daemon.impl.adapters.lark.runtime.health import (
+from mobe.daemon.impl.adapters.lark.worker.sweep import _reconcile_health_result
+from mobe.daemon.impl.adapters.lark.runtime.health import (
     DEFAULT_HEALTH_CHECK_INTERVAL_SECONDS,
     DEFAULT_IDLE_RECONCILE_TIMEOUT_SECONDS,
     DEFAULT_RECONCILE_LOOKBACK_SECONDS,

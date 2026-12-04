@@ -10,8 +10,8 @@ import sqlite3
 
 import pytest
 
-import hyprial.identity.impl.agents.addressing as addressing
-from hyprial.daemon.impl.application import DaemonRequestError
+import mobe.identity.impl.agents.addressing as addressing
+from mobe.daemon.impl.application import DaemonRequestError
 from tests.daemon.organizations.invite import support
 
 app_factory = support.app_factory

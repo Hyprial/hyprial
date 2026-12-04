@@ -5,7 +5,7 @@ Covers the 2026-09-15 grammar fix: the production owner is a tailnet login
 while keeping the pre-fix hygiene -- whitespace, ``':'``, ``'/'``, control
 characters and over-length names stay rejected, and the legacy bare short
 name keeps parsing.  The judgment under test is
-:func:`hyprial.org.document.is_person_name`, reached both directly and
+:func:`mobe.org.document.is_person_name`, reached both directly and
 through the real :func:`parse_document` path (the mutation check for this
 suite reverts ``_PERSON_NAME`` to the pre-``@`` pattern).
 """
@@ -16,7 +16,7 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.org.document import OrgDocumentError, is_person_name, parse_document
+from mobe.daemon.impl.org.document import OrgDocumentError, is_person_name, parse_document
 
 
 def _source(publisher: str) -> str:
@@ -112,7 +112,7 @@ def test_at_sign_members_and_targets_still_parse() -> None:
         "  issued_at: 2026-09-15\n"
         "  publisher: bob.smith@example.com\n"
         "lines:\n"
-        "  - {line: hyprial, owner: gregpaws, repos: [harness-bridge]}\n"
+        "  - {line: mobe, owner: gregpaws, repos: [mobe]}\n"
         "members:\n"
         "  - {username: bob.smith@example.com, display: 林懿伦}\n"
         "routing:\n"

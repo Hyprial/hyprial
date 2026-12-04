@@ -25,9 +25,9 @@ All later work branches start at the then-current `intg/daemon-inbox-perf` head.
 
 | Role | Path | Branch |
 |---|---|---|
-| Discussion and integration | `/private/tmp/hyprial-daemon-inbox-perf-intg` | `intg/daemon-inbox-perf` |
-| Existing implementation work | `/private/tmp/hyprial-daemon-perf-0551` | `fix/daemon-perf-0551` |
-| Pre-tag measurement baseline | `/private/tmp/hyprial-daemon-perf-0551-baseline` | `test/daemon-perf-0551-baseline-local` |
+| Discussion and integration | `/private/tmp/mobe-daemon-inbox-perf-intg` | `intg/daemon-inbox-perf` |
+| Existing implementation work | `/private/tmp/mobe-daemon-perf-0551` | `fix/daemon-perf-0551` |
+| Pre-tag measurement baseline | `/private/tmp/mobe-daemon-perf-0551-baseline` | `test/daemon-perf-0551-baseline-local` |
 | Measurement candidate | Create a separate disposable worktree at the measured candidate | Local measurement branch only |
 
 Use explicit cwd for each command. Do not change or clean other worktrees, including the original user workspace. Only integration and implementation branches may be pushed; never use `git push --all` or `--mirror`.
@@ -59,9 +59,9 @@ Initial pinned #1889 head: `8e088188538fa45d12dab4a12ef4568393e3af6b` (`fix/hear
 
 For pre-tag comparisons, merge that exact same #1889 head into a disposable candidate measurement branch. A refreshed heartbeat head requires preparing and measuring both sides again. Never attribute #1889's improvement to this work.
 
-Every workload must launch with an explicitly isolated home, HYPRIAL_HOME, state directory, socket, XDG directories, uv cache and ports, with inherited worker binding removed and network isolation selected. Do not start an unqualified product CLI or test collector that can resolve production defaults. Do not inspect, open SQLite from, signal, restart or query production daemon or `~/.hyprial`.
+Every workload must launch with an explicitly isolated home, MOBE_HOME, state directory, socket, XDG directories, uv cache and ports, with inherited worker binding removed and network isolation selected. Do not start an unqualified product CLI or test collector that can resolve production defaults. Do not inspect, open SQLite from, signal, restart or query production daemon or `~/.mobe`.
 
-Use `hyprial daemon status --json` only against that isolated instance. Preserve raw start/end snapshots and workload results under `docs/notes`, along with:
+Use `mobe daemon status --json` only against that isolated instance. Preserve raw start/end snapshots and workload results under `docs/notes`, along with:
 
 - exact baseline/candidate and heartbeat SHAs, Python/runtime versions and load parameters;
 - same concurrency, session/space/message inventory, warmup and measurement duration;

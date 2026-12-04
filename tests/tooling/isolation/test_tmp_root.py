@@ -2,25 +2,25 @@ from __future__ import annotations
 
 import pytest
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 
-def test_hyprial_test_tmp_root_uses_configured_root_or_local_default(
+def test_mobe_test_tmp_root_uses_configured_root_or_local_default(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_TEST_TMP_ROOT", "/ci-tmpfs")
-    assert hyprial_test_tmp_root() == "/ci-tmpfs"
+    monkeypatch.setenv("MOBE_TEST_TMP_ROOT", "/ci-tmpfs")
+    assert mobe_test_tmp_root() == "/ci-tmpfs"
 
-    monkeypatch.delenv("HYPRIAL_TEST_TMP_ROOT")
-    assert hyprial_test_tmp_root() == "/tmp"
+    monkeypatch.delenv("MOBE_TEST_TMP_ROOT")
+    assert mobe_test_tmp_root() == "/tmp"
 
 
-def test_hyprial_test_tmp_root_rejects_a_root_that_cannot_fit_a_typical_socket(
+def test_mobe_test_tmp_root_rejects_a_root_that_cannot_fit_a_typical_socket(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_TEST_TMP_ROOT", "/" + "x" * 80)
+    monkeypatch.setenv("MOBE_TEST_TMP_ROOT", "/" + "x" * 80)
     with pytest.raises(AssertionError, match="too long"):
-        hyprial_test_tmp_root()
+        mobe_test_tmp_root()
 
 
 def test_real_daemon_short_roots_follow_the_ci_ram_disk(
@@ -50,12 +50,12 @@ def test_real_daemon_short_roots_follow_the_ci_ram_disk(
     finally:
         sys.path.remove(str(runner_path.parent))
 
-    monkeypatch.setenv("HYPRIAL_TEST_TMP_ROOT", "/ci-tmpfs")
+    monkeypatch.setenv("MOBE_TEST_TMP_ROOT", "/ci-tmpfs")
     assert test_home_guard._short_temp_root() == "/ci-tmpfs"
     assert test_network_isolated._short_root() == "/ci-tmpfs"
     assert test_profile_two_homes._short_temp_root() == "/ci-tmpfs"
     assert runner.short_temp_root() == Path("/ci-tmpfs")
 
-    monkeypatch.delenv("HYPRIAL_TEST_TMP_ROOT")
+    monkeypatch.delenv("MOBE_TEST_TMP_ROOT")
     assert test_home_guard._short_temp_root() != "/ci-tmpfs"
     assert runner.short_temp_root() != Path("/ci-tmpfs")

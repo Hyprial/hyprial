@@ -18,17 +18,17 @@ class BoundaryDirectionTests(unittest.TestCase):
         try:
             root = fixture.root
             fixture.write(
-                "src/hyprial/kernel/bad.py",
-                "import hyprial.biz.workflow\n",
+                "src/mobe/kernel/bad.py",
+                "import mobe.biz.workflow\n",
             )
-            fixture.write("src/hyprial/biz/workflow.py", "X = 1\n")
+            fixture.write("src/mobe/biz/workflow.py", "X = 1\n")
             report = verify_module.check_boundary_direction(
                 root,
                 {
                     "layer_order": ["kernel", "identity", "daemon", "biz", "shell"],
                     "layer_of_module": {
-                        "hyprial.kernel": "kernel",
-                        "hyprial.biz": "biz",
+                        "mobe.kernel": "kernel",
+                        "mobe.biz": "biz",
                     },
                 },
             )
@@ -36,16 +36,16 @@ class BoundaryDirectionTests(unittest.TestCase):
             self.assertEqual(len(report["violations"]), 1)
             self.assertEqual(report["violations"][0]["from"].startswith("kernel"), True)
             # allowed direction: biz imports kernel (violation file removed)
-            (root / "src/hyprial/kernel/bad.py").unlink()
-            fixture.write("src/hyprial/kernel/base.py", "X = 1\n")
-            fixture.write("src/hyprial/biz/ok.py", "import hyprial.kernel.base\n")
+            (root / "src/mobe/kernel/bad.py").unlink()
+            fixture.write("src/mobe/kernel/base.py", "X = 1\n")
+            fixture.write("src/mobe/biz/ok.py", "import mobe.kernel.base\n")
             report = verify_module.check_boundary_direction(
                 root,
                 {
                     "layer_order": ["kernel", "identity", "daemon", "biz", "shell"],
                     "layer_of_module": {
-                        "hyprial.kernel": "kernel",
-                        "hyprial.biz": "biz",
+                        "mobe.kernel": "kernel",
+                        "mobe.biz": "biz",
                     },
                 },
             )
@@ -60,21 +60,21 @@ class PublicFaceGateTests(unittest.TestCase):
         fixture.setUp()
         try:
             root = fixture.root
-            fixture.write("src/hyprial/daemon/user.py", "import hyprial.biz.internal_thing\n")
-            fixture.write("src/hyprial/biz/internal_thing.py", "X = 1\n")
+            fixture.write("src/mobe/daemon/user.py", "import mobe.biz.internal_thing\n")
+            fixture.write("src/mobe/biz/internal_thing.py", "X = 1\n")
             config = {
-                "layer_of_module": {"hyprial.daemon": "daemon", "hyprial.biz": "biz"},
-                "public_faces": ["hyprial.biz"],
+                "layer_of_module": {"mobe.daemon": "daemon", "mobe.biz": "biz"},
+                "public_faces": ["mobe.biz"],
             }
             # a registered face does not whitelist its own submodules:
-            # hyprial.biz.internal_thing stays a bypass
+            # mobe.biz.internal_thing stays a bypass
             report = verify_module.check_public_face_gate(root, config)
             self.assertEqual(report["status"], verify_module.FAILED, report["violations"])
             # importing the face itself is the allowed form
-            (root / "src/hyprial/daemon/user.py").write_text(
-                "import hyprial.biz\n", encoding="utf-8"
+            (root / "src/mobe/daemon/user.py").write_text(
+                "import mobe.biz\n", encoding="utf-8"
             )
-            (root / "src/hyprial/biz/__init__.py").write_text("", encoding="utf-8")
+            (root / "src/mobe/biz/__init__.py").write_text("", encoding="utf-8")
             report = verify_module.check_public_face_gate(root, config)
             self.assertEqual(report["status"], verify_module.PASSED, report["violations"])
             config_bad = {"layer_of_module": config["layer_of_module"], "public_faces": []}
@@ -91,7 +91,7 @@ class AuthorityManifestTests(unittest.TestCase):
         try:
             root = fixture.root
             baseline = [
-                {"path": "src/hyprial/agents/registry.py", "reason": "Pre-cutover owner.", "symbol": "AgentRegistry"},
+                {"path": "src/mobe/agents/registry.py", "reason": "Pre-cutover owner.", "symbol": "AgentRegistry"},
             ]
             import hashlib as _h
             baseline_text = json.dumps(baseline, indent=2) + "\n"
@@ -104,7 +104,7 @@ class AuthorityManifestTests(unittest.TestCase):
                         "preserved_from": "tests/baseline.json",
                         "pin_sha256": _h.sha256(baseline_text.encode()).hexdigest(),
                         "allowed_moves": [
-                            {"from": "src/hyprial/agents/registry.py", "to": "src/hyprial/identity/registry.py"}
+                            {"from": "src/mobe/agents/registry.py", "to": "src/mobe/identity/registry.py"}
                         ],
                     }
                 ]
@@ -113,7 +113,7 @@ class AuthorityManifestTests(unittest.TestCase):
             fixture.write(
                 "tests/current.json",
                 json.dumps(
-                    [{"path": "src/hyprial/identity/registry.py", "reason": "Pre-cutover owner.", "symbol": "AgentRegistry"}],
+                    [{"path": "src/mobe/identity/registry.py", "reason": "Pre-cutover owner.", "symbol": "AgentRegistry"}],
                     indent=2,
                 )
                 + "\n",
@@ -124,7 +124,7 @@ class AuthorityManifestTests(unittest.TestCase):
             fixture.write(
                 "tests/current.json",
                 json.dumps(
-                    [{"path": "src/hyprial/identity/registry.py", "reason": "Rewritten reason.", "symbol": "AgentRegistry"}],
+                    [{"path": "src/mobe/identity/registry.py", "reason": "Rewritten reason.", "symbol": "AgentRegistry"}],
                     indent=2,
                 )
                 + "\n",
@@ -159,9 +159,9 @@ class ResourceAndCommandTests(unittest.TestCase):
         fixture.setUp()
         try:
             root = fixture.root
-            fixture.write("src/hyprial/routine/templates/daily.txt", "DAY")
+            fixture.write("src/mobe/routine/templates/daily.txt", "DAY")
             report = verify_module.check_resource_present(
-                root, {"paths": ["src/hyprial/routine/templates/daily.txt"]}
+                root, {"paths": ["src/mobe/routine/templates/daily.txt"]}
             )
             self.assertEqual(report["status"], verify_module.PASSED)
             report = verify_module.check_resource_present(root, {"paths": ["missing/file.txt"]})

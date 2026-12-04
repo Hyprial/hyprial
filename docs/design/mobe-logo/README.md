@@ -102,16 +102,16 @@
 1. 三个方向选哪一个继续。
 2. mobe 的读法。
 3. 头像规则是否采用。
-4. Hyprial 的盒子是否要在 mobe 标志里留痕迹（第三轮按“不留”做）。
+4. mobe 的盒子是否要在 mobe 标志里留痕迹（第三轮按“不留”做）。
 5. 定稿后 mobe design system 需要改哪些条款。
 
 ## 历史探索文件
 
 原 PR 的探索文件不进入 `dev`，仍可从原 PR head `eaaee178f376c69580eb71a56e6b5d2fe4b083c7` 读取：
 
-- [第三轮完整探索页](https://github.com/Hyprial/hyprial/blob/eaaee178f376c69580eb71a56e6b5d2fe4b083c7/docs/design/mobe-logo/round-3.html)
-- [头像提案页](https://github.com/Hyprial/hyprial/blob/eaaee178f376c69580eb71a56e6b5d2fe4b083c7/docs/design/mobe-logo/mobe-avatar-system.html)
-- [三个方向的浅深讨论用 SVG](https://github.com/Hyprial/hyprial/tree/eaaee178f376c69580eb71a56e6b5d2fe4b083c7/docs/design/mobe-logo/svg)
+- [第三轮完整探索页](https://github.com/Hyprial/mobe/blob/eaaee178f376c69580eb71a56e6b5d2fe4b083c7/docs/design/mobe-logo/round-3.html)
+- [头像提案页](https://github.com/Hyprial/mobe/blob/eaaee178f376c69580eb71a56e6b5d2fe4b083c7/docs/design/mobe-logo/mobe-avatar-system.html)
+- [三个方向的浅深讨论用 SVG](https://github.com/Hyprial/mobe/tree/eaaee178f376c69580eb71a56e6b5d2fe4b083c7/docs/design/mobe-logo/svg)
 
 第二轮原记录提到提交 `be755e7e`，但该提交不在原 PR head 的可达历史中，因此这里不提供无法核对的链接。
 

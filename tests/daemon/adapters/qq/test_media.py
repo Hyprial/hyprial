@@ -9,8 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.common.transport import NativeMediaScope
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.daemon.impl.adapters.common.transport import NativeMediaScope
+from mobe.daemon.impl.adapters.contracts import (
     AudienceSnapshot,
     ChatRef,
     NativeTargetResolution,
@@ -73,7 +73,7 @@ class MediaScript:
         if path == "/app/getAppAccessToken":
             return json_response(200, {"access_token": "tok-1", "expires_in": 7200})
         if path == "/users/@me":
-            return json_response(200, {"id": BOT_ID, "username": "hyprial", "bot": True})
+            return json_response(200, {"id": BOT_ID, "username": "mobe", "bot": True})
         if path.endswith("/upload_prepare"):
             self.prepare_calls += 1
             if self.prepare_status is not None:
@@ -188,7 +188,7 @@ class MediaEnv:
         return media_ref, media_scope
 
     async def build(self):
-        from hyprial.daemon.impl.adapters.qq.provider import QQOfficialBotRuntime
+        from mobe.daemon.impl.adapters.qq.provider import QQOfficialBotRuntime
 
         self.components = build_components(
             http=self.http,
@@ -518,7 +518,7 @@ def test_private_presigned_urls_are_rejected_before_put(tmp_path: Path) -> None:
 def test_adapter_media_seam_rejects_misrouted_stream_handles(tmp_path: Path) -> None:
     async def scenario() -> None:
         async with MediaEnv(tmp_path) as env:
-            from hyprial.daemon.impl.adapters.qq.media import QQMedia
+            from mobe.daemon.impl.adapters.qq.media import QQMedia
 
             await env.build()
             media_ref, media_scope = env.seal()
@@ -551,7 +551,7 @@ def test_adapter_media_seam_rejects_misrouted_stream_handles(tmp_path: Path) -> 
                 async def aclose(self) -> None:
                     return None
 
-            from hyprial.daemon.impl.adapters.contracts import AuthorizedChatTarget
+            from mobe.daemon.impl.adapters.contracts import AuthorizedChatTarget
 
             target = NativeTargetResolution(
                 AuthorizedChatTarget("t-1", chat, audience, "reply", "message-1"),

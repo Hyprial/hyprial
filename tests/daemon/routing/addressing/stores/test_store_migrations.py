@@ -12,26 +12,26 @@ import json
 import sqlite3
 from pathlib import Path
 
-from hyprial.biz import migrate_routine_agent_uris
-from hyprial.biz.impl.routine.storage.store import (
+from mobe.biz import migrate_routine_agent_uris
+from mobe.biz.impl.routine.storage.store import (
     InFlightRow,
     RoutineEffectRow,
     RoutineRow,
     RoutineStore,
 )
-from hyprial.daemon.impl.adapters.lark.state.agent_uris import (
+from mobe.daemon.impl.adapters.lark.state.agent_uris import (
     migrate_reply_route_agent_uris,
 )
-from hyprial.daemon.impl.adapters.lark.state.records import ReplyRoute
-from hyprial.daemon.impl.adapters.lark.state.store import LarkStateStore
-from hyprial.daemon.impl.org.network.state import (
+from mobe.daemon.impl.adapters.lark.state.records import ReplyRoute
+from mobe.daemon.impl.adapters.lark.state.store import LarkStateStore
+from mobe.daemon.impl.org.network.state import (
     add_org_acl_grant,
     migrate_org_acl_grant_agents,
     read_org_acl_grants,
 )
-from hyprial.daemon.impl.pac.storage.agent_uris import migrate_pac_agent_uris
-from hyprial.daemon.impl.pac.storage.migrations import SCHEMA_VERSION
-from hyprial.daemon.impl.pac.storage.store import connect
+from mobe.daemon.impl.pac.storage.agent_uris import migrate_pac_agent_uris
+from mobe.daemon.impl.pac.storage.migrations import SCHEMA_VERSION
+from mobe.daemon.impl.pac.storage.store import connect
 from tests.support.pac.migrations import strip_held_v20, strip_tick_v19
 
 NAME_URI = "agent:op:node-1:worker"

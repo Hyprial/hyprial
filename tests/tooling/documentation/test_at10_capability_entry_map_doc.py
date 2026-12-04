@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.identity.impl.agents.runtime.enforcement import CAPABILITY_ENTRY_POINTS, GRANTABLE_CAPABILITIES
+from mobe.identity.impl.agents.runtime.enforcement import CAPABILITY_ENTRY_POINTS, GRANTABLE_CAPABILITIES
 
 ROOT = Path(__file__).resolve().parents[3]
 DOC = ROOT / "docs" / "design" / "design-at10-capability-entry-map.md"

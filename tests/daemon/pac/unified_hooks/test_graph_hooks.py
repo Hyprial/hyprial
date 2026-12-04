@@ -15,34 +15,34 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.pac.actors.coordinator import (
+from mobe.daemon.impl.pac.actors.coordinator import (
     ActorCoordinator,
     FileLaunchResolver,
     RuntimeObservation,
 )
-from hyprial.daemon.impl.pac.contracts.expansion.types import PreparedExpansion
-from hyprial.daemon.impl.pac.contracts.workflow import WorkflowNode, WorkflowSpec
-from hyprial.daemon.impl.pac.graphs.edits import (
+from mobe.daemon.impl.pac.contracts.expansion.types import PreparedExpansion
+from mobe.daemon.impl.pac.contracts.workflow import WorkflowNode, WorkflowSpec
+from mobe.daemon.impl.pac.graphs.edits import (
     activate_graph,
     add_edge,
     add_node,
     close_graph,
     create_graph,
 )
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from hyprial.daemon.impl.pac.workflows.expansion.transactions import child_graph_id
-from hyprial.daemon.impl.pac.workflows.graphs import (
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.daemon.impl.pac.workflows.expansion.transactions import child_graph_id
+from mobe.daemon.impl.pac.workflows.graphs import (
     compile_workflow,
     input_token,
     prepare_workflow_artifacts,
 )
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.kernel import HookBus, HookEvent, HookEventPublisher
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.kernel import HookBus, HookEvent, HookEventPublisher
 
 USER = "user:test"
 AGENT = "agent:test:machine:worker"
-OWNER = "user:hyprial-unit-owner"
+OWNER = "user:mobe-unit-owner"
 
 
 class _Capture:
@@ -93,7 +93,7 @@ class _Runtime:
 def state_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     state = tmp_path / "state"
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("HARNESS_STATE_DIR", raising=False)
     (tmp_path / "home").mkdir(exist_ok=True)
     return state

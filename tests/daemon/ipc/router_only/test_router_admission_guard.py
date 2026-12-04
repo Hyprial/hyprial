@@ -12,15 +12,15 @@ import types
 
 import pytest
 
-from hyprial.daemon.impl.application.actors.agents_admin import (
+from mobe.daemon.impl.application.actors.agents_admin import (
     migration as agents_migration,
 )
-from hyprial.daemon.impl.application.actors.agents_admin import (
+from mobe.daemon.impl.application.actors.agents_admin import (
     registry_ops as agents_registry_ops,
 )
-from hyprial.daemon.impl.ipc import router as ipc_router
-from hyprial.daemon.impl.request_catalog.migration import ROUTER_ONLY_METHODS
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.ipc import router as ipc_router
+from mobe.daemon.impl.request_catalog.migration import ROUTER_ONLY_METHODS
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 SENTINEL = object()
 

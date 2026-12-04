@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from hyprial.daemon.impl.service_connect import ProtectedResolver, ServiceConnectError
+from mobe.daemon.impl.service_connect import ProtectedResolver, ServiceConnectError
 
 from .support import ADDRESS, SERVER_PUBLIC, write_access
 

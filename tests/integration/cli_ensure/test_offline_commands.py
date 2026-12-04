@@ -1,7 +1,7 @@
 """Commands that rely on "no daemon answers" keep doing so with autostart enabled (Z-4).
 
 Decision: daemon-first-z4-offline-commands-20261117.  Real CLI on an isolated
-owned home with ``HYPRIAL_DAEMON_AUTOSTART`` removed from the child
+owned home with ``MOBE_DAEMON_AUTOSTART`` removed from the child
 environment: each command below must not start a daemon, and its result is the
 one the same command gives without this change (captured on the base commit
 with autostart off).
@@ -21,7 +21,7 @@ def owned(lifecycle):
     (lifecycle.home / "settings.json").write_text(
         json.dumps({"version": 1, "owner": "z4-owner@example.test"}), encoding="utf-8"
     )
-    lifecycle.env.pop("HYPRIAL_DAEMON_AUTOSTART", None)
+    lifecycle.env.pop("MOBE_DAEMON_AUTOSTART", None)
     return lifecycle
 
 
@@ -62,7 +62,7 @@ def test_agent_tiers_reports_without_a_daemon(owned):
     _assert_no_daemon(owned)
 
 
-ORG_CONTEXT = """# Harness Bridge organization
+ORG_CONTEXT = """# mobe organization
 
 The owner-adopted view.
 
@@ -72,7 +72,7 @@ meta:
   issued_at: 2026-08-16
   publisher: alicesmith
 lines:
-  - {line: hyprial, owner: gregpaws}
+  - {line: mobe, owner: gregpaws}
 members: []
 routing: []
 norms:
@@ -85,7 +85,7 @@ residents: []
 
 
 def test_org_context_import_adopts_and_its_best_effort_publish_starts_nothing(owned, tmp_path):
-    from hyprial.daemon import parse_document, serialize_document
+    from mobe.daemon import parse_document, serialize_document
 
     incoming = tmp_path / "incoming.md"
     incoming.write_text(serialize_document(parse_document(ORG_CONTEXT)), encoding="utf-8")

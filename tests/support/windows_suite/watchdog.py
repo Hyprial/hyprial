@@ -2,13 +2,13 @@
 
 Everything here is enabled by :func:`configure`, which the root
 ``tests/conftest.py`` calls from ``pytest_configure``.  Without
-``HYPRIAL_TEST_LEDGER_DIR`` the ledger and the watchdogs are not registered,
+``MOBE_TEST_LEDGER_DIR`` the ledger and the watchdogs are not registered,
 nothing is opened and nothing is armed.  No ``-p`` plugin is used: ``-p``
 imports too early and would also load for runs without xdist.
 
 Decision (2026-11-26): ``configure`` also registers the POSIX-only plugin
 (``collection.PosixOnlyPlugin``) before the ledger check and on every
-platform, so it is registered whether or not ``HYPRIAL_TEST_LEDGER_DIR`` is
+platform, so it is registered whether or not ``MOBE_TEST_LEDGER_DIR`` is
 set.  That plugin acts only on Windows, where it stops the collection of the
 paths registered in ``scripts/ci/windows/posix-only.json`` and skips test cases
 carrying the ``posix_only`` marker; on POSIX both of its hooks return at once.
@@ -42,11 +42,11 @@ line written with ``flush`` and ``fsync`` and carries ``event``, ``worker``,
 
 Exits
 -----
-- L1, test timeout (xdist worker only, ``HYPRIAL_TEST_WATCHDOG_SECONDS``):
+- L1, test timeout (xdist worker only, ``MOBE_TEST_WATCHDOG_SECONDS``):
   exit code 96 on the primary path, 1 on the fallback path.
-- L2, worker does not exit after the session (``HYPRIAL_TEST_LEAK_SECONDS``,
+- L2, worker does not exit after the session (``MOBE_TEST_LEAK_SECONDS``,
   default 120): exit code 97 on the primary path, 1 on the fallback path.
-- L3, controller (``HYPRIAL_TEST_STACK_SECONDS``, default 60): never exits.
+- L3, controller (``MOBE_TEST_STACK_SECONDS``, default 60): never exits.
 
 Decision (2026-11-26): primary path plus faulthandler fallback.
 ``faulthandler.dump_traceback_later(T, exit=True)`` cannot be combined with a
@@ -58,7 +58,7 @@ therefore a Python daemon thread: at ``T`` it dumps every thread with
 event (flushed and fsynced) and only then calls ``os._exit``.  A thread that
 holds the GIL in native code keeps that Python thread from running, so each
 arming also arms ``faulthandler.dump_traceback_later(T + grace, exit=True)``
-on the same file (grace 30 seconds, ``HYPRIAL_TEST_WATCHDOG_GRACE_SECONDS``
+on the same file (grace 30 seconds, ``MOBE_TEST_WATCHDOG_GRACE_SECONDS``
 for the self-test).  That fallback writes faulthandler's ``Timeout (...)!``
 dump and exits with 1 and no ``crash`` event.  ``run_waves.py`` reads the two
 paths differently: the primary path leaves a hang file and a ``crash`` event,
@@ -104,21 +104,21 @@ from typing import Any
 
 import pytest
 
-LEDGER_ENV = "HYPRIAL_TEST_LEDGER_DIR"
-WATCHDOG_ENV = "HYPRIAL_TEST_WATCHDOG_SECONDS"
-LEAK_ENV = "HYPRIAL_TEST_LEAK_SECONDS"
-STACK_ENV = "HYPRIAL_TEST_STACK_SECONDS"
-GRACE_ENV = "HYPRIAL_TEST_WATCHDOG_GRACE_SECONDS"
-ACL_PROBE_ENV = "HYPRIAL_TEST_ACL_PROBE"
+LEDGER_ENV = "MOBE_TEST_LEDGER_DIR"
+WATCHDOG_ENV = "MOBE_TEST_WATCHDOG_SECONDS"
+LEAK_ENV = "MOBE_TEST_LEAK_SECONDS"
+STACK_ENV = "MOBE_TEST_STACK_SECONDS"
+GRACE_ENV = "MOBE_TEST_WATCHDOG_GRACE_SECONDS"
+ACL_PROBE_ENV = "MOBE_TEST_ACL_PROBE"
 TEST_TIMEOUT_EXIT = 96
 LEAK_TIMEOUT_EXIT = 97
 FALLBACK_EXIT = 1
 DEFAULT_LEAK_SECONDS = 120
 DEFAULT_STACK_SECONDS = 60
 DEFAULT_GRACE_SECONDS = 30
-RECORDER_PLUGIN = "hyprial-windows-ledger"
-STACKS_PLUGIN = "hyprial-windows-stacks"
-COLLECTION_PLUGIN = "hyprial-windows-collection"
+RECORDER_PLUGIN = "mobe-windows-ledger"
+STACKS_PLUGIN = "mobe-windows-stacks"
+COLLECTION_PLUGIN = "mobe-windows-collection"
 MESSAGE_LIMIT = 500
 
 _ACTIVE: RunRecorder | None = None
@@ -268,7 +268,7 @@ class RunRecorder:
         self._test_seconds = test_seconds if hang is not None else None
         self._leak_seconds = leak_seconds
         self._grace_seconds = grace_seconds
-        self._alarm = Alarm("hyprial-test-watchdog") if hang is not None else None
+        self._alarm = Alarm("mobe-test-watchdog") if hang is not None else None
         self._reports: dict[str, list[pytest.TestReport]] = {}
         self._excinfo: dict[str, dict[str, str]] = {}
 
@@ -370,7 +370,7 @@ class RunRecorder:
         assert self._hang is not None
         try:
             self._hang.header(
-                f"hyprial watchdog: {reason} worker={self.ledger.worker} "
+                f"mobe watchdog: {reason} worker={self.ledger.worker} "
                 f"exit_code={exit_code} {json.dumps(fields, default=str)}"
             )
             faulthandler.dump_traceback(file=self._hang.stream, all_threads=True)
@@ -425,7 +425,7 @@ def _release(dumps: list[DumpFile]) -> None:
 
 
 def configure(config: pytest.Config) -> None:
-    """Register the POSIX-only plugin always, and the ledger harness when ``HYPRIAL_TEST_LEDGER_DIR`` is set."""
+    """Register the POSIX-only plugin always, and the ledger harness when ``MOBE_TEST_LEDGER_DIR`` is set."""
 
     from tests.support.windows_suite import collection
 

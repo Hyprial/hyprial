@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from hyprial.daemon.impl.adapters.lark import LarkSdkGateway
-from hyprial.daemon.impl.adapters.lark.contracts.messages import MAX_MERGE_FORWARD_DEPTH, MAX_MERGE_FORWARD_ITEMS, normalize_lark_message_content
-from hyprial.daemon.impl.adapters.lark.outbound.sdk import SDK_HTTP_TIMEOUT_SECONDS
+from mobe.daemon.impl.adapters.lark import LarkSdkGateway
+from mobe.daemon.impl.adapters.lark.contracts.messages import MAX_MERGE_FORWARD_DEPTH, MAX_MERGE_FORWARD_ITEMS, normalize_lark_message_content
+from mobe.daemon.impl.adapters.lark.outbound.sdk import SDK_HTTP_TIMEOUT_SECONDS
 
 from ..support import (
     FakeClient,

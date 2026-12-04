@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""E2E-032: switch the viewed organization on the org page of ``hyprial gui``.
+"""E2E-032: switch the viewed organization on the org page of ``mobe gui``.
 
-Starts an isolated daemon on a GUI-ready throwaway home, ``hyprial gui`` and a
+Starts an isolated daemon on a GUI-ready throwaway home, ``mobe gui`` and a
 headless browser; see 32-org-switch-browser.md and ._org_switch.phases for the
 assertions. Stands on its own when loaded by path, so the scenario directory
 is added to sys.path explicitly.

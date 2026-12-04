@@ -8,12 +8,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import HarnessLaunchSpec, LifecycleTarget
-from hyprial.daemon.impl.harnesses.streaming.process import SequentialTurnProcess
-from hyprial.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
-from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
-from hyprial.daemon.impl.lifecycle_manager import LifecyclePorts
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
+from mobe.kernel import HarnessLaunchSpec, LifecycleTarget
+from mobe.daemon.impl.harnesses.streaming.process import SequentialTurnProcess
+from mobe.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
+from mobe.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
+from mobe.daemon.impl.lifecycle_manager import LifecyclePorts
+from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
 
 
 @pytest.mark.parametrize("case", ["unknown", "reconnect", "stopping", "verified-stop"])

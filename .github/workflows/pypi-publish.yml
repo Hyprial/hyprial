@@ -2,7 +2,7 @@
 # - The PyPI project mobe trusts this exact file name (pypi-publish.yml) on
 #   Hyprial/mobe through OpenID Connect; no API token is stored anywhere.
 # - The first upload is the placeholder in packaging/pypi-placeholder (0.0.0):
-#   it proves the publishing path before the hyprial -> mobe rename lands and
+#   it proves the publishing path before the mobe -> mobe rename lands and
 #   carries no product code, so it cannot collide with existing installs.
 # - Publishing is manual (workflow_dispatch) from dev only; main stays
 #   historical per .github/git-flow.json. dry_run defaults to true and only

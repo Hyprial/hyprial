@@ -15,8 +15,8 @@
 #   The temp root is always deleted in finally, the production daemon socket is never
 #   touched, and the user's global ~/.gemini is asserted unchanged before any
 #   PASS is allowed to stand.
-# - HYPRIAL_BIN and editable source provenance: binary must match this
-#   checkout's .venv/bin/hyprial, src_dir must match ROOT, tree_head must
+# - MOBE_BIN and editable source provenance: binary must match this
+#   checkout's .venv/bin/mobe, src_dir must match ROOT, tree_head must
 #   match git HEAD, and assert_tree_matches_declared_sha must agree when set.
 # - GEMINI_API_KEY coverage is grant-driven only (`agent secret provider-write`
 #   + `agent secret grant --environment-name GEMINI_API_KEY`), never ambient
@@ -24,7 +24,7 @@
 #   silently switch to the API-key auth path. Without a key the google leg is
 #   BLOCKED, never PASS.
 # - Evidence reuse: IsolatedDaemon, _runner_shared org bootstrapping, and the
-#   uuid5("hyprial:reply:<id>") native-reply discriminator come from
+#   uuid5("mobe:reply:<id>") native-reply discriminator come from
 #   run-resident-providers.py; ACP resume and permission evidence combine a
 #   transparent stdio wire-tap recording session/request_permission pairs with
 #   the daemon's own worker logs and session transcript under the disposable root.
@@ -93,10 +93,10 @@ from _agy_acp_helpers import (
     wait_running,
 )
 from _daemon_runner import IsolatedDaemon, ROOT, teardown_guard
-from _hyprial_resolution import (
+from _mobe_resolution import (
     assert_tree_matches_declared_sha,
     record_resolution,
-    resolve_hyprial,
+    resolve_mobe,
 )
 from _runner_shared import org as _org
 
@@ -514,10 +514,10 @@ def validate_google_key(
 
 
 def _check_checkout_provenance(report: Report) -> object | None:
-    resolution = resolve_hyprial()
+    resolution = resolve_mobe()
     record_resolution(resolution)
     print(f"RESULT NOTE {SCENARIO} source-sha={resolution.tree_head or '-'} executable={resolution.path}", flush=True)
-    pinned = (ROOT / ".venv" / "bin" / "hyprial").resolve()
+    pinned = (ROOT / ".venv" / "bin" / "mobe").resolve()
     tree_head = subprocess.run(
         ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
         capture_output=True, text=True, timeout=10, check=False,
@@ -525,7 +525,7 @@ def _check_checkout_provenance(report: Report) -> object | None:
     checkout_head = tree_head.stdout.strip() if tree_head.returncode == 0 else ""
     provenance_error: str | None = None
     if resolution.path != pinned:
-        provenance_error = f"HYPRIAL_BIN must be pinned to this checkout's {pinned}, got {resolution.path}"
+        provenance_error = f"MOBE_BIN must be pinned to this checkout's {pinned}, got {resolution.path}"
     elif resolution.src_dir is None or resolution.src_dir.resolve() != ROOT.resolve():
         provenance_error = f"executable editable source {resolution.src_dir} does not match checkout {ROOT}"
     elif not checkout_head or not resolution.tree_head or resolution.tree_head != checkout_head:
@@ -594,7 +594,7 @@ def main() -> int:
     gemini_before = snapshot_tree(gemini_home)
 
     temp_parent = os.environ.get("TMPDIR") or ("/var/tmp" if Path("/var/tmp").is_dir() else None)
-    with tempfile.TemporaryDirectory(prefix="hyprial-agy-acp-lifecycle-", dir=temp_parent) as temporary:
+    with tempfile.TemporaryDirectory(prefix="mobe-agy-acp-lifecycle-", dir=temp_parent) as temporary:
         root = Path(temporary)
         stage_oauth_token(root, source_path)
         case_a = WorkerCase("agyacp-agy-a", "agyacp-agy-a", root / "work-a")
@@ -652,7 +652,7 @@ def main() -> int:
                 report.add(
                     "PASS",
                     "preflight.isolated-daemon",
-                    f"HYPRIAL_HOME={root / 'home'} HARNESS_STATE_DIR={root / 'state'} loopback+isolated",
+                    f"MOBE_HOME={root / 'home'} HARNESS_STATE_DIR={root / 'state'} loopback+isolated",
                 )
                 actor_uri = validate_core(daemon, root, case_a, nonce_a, report, reply_timeout)
                 if actor_uri is None:

@@ -1,10 +1,10 @@
-//! `hyprial_shell_launcher`: everything the native shell does that is not a
+//! `mobe_shell_launcher`: everything the native shell does that is not a
 //! window. No Tauri, no webview.
 //!
 //! Decisions (shell-6.md §B.3, §C.4, §D.3):
 //! - `start` reads the startup record, derives the origin and reads the
 //!   handoff. On any error it stops the child before returning, so a failed
-//!   start never leaves `hyprial gui` running behind a status page.
+//!   start never leaves `mobe gui` running behind a status page.
 //! - `STARTUP_TIMEOUT` is 200 s (GUI line decision, review round 2): above the
 //!   sum of the CLI's own stage budgets (daemon start 30 s, restore wait 60 s,
 //!   backend ready 60 s, frontend 30 s = 180 s), so the CLI's own failure line

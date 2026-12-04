@@ -4,7 +4,7 @@
 
 ## 已确认约束
 
-- 工作树：`harness-bridge/.worktrees/dev-03`；工作分支：`feat/gui-dev-03`。
+- 工作树：`mobe/.worktrees/dev-03`；工作分支：`feat/gui-dev-03`。
 - PR 目标仅为 `intg/gui-init`。开工刷新后，HEAD、`origin/feat/gui-dev-03`、`origin/intg/gui-init` 均为 `e703c6690b3bbcd16f558cb7293503d3c4208bb2`。
 - 任务来源：`docs/guides/dev-03-development-prompt.txt`；用户已明确将其中“仅准备”的状态更新为“开始执行”。范围与权限遵循 `docs/design/gui-init-tracks.md` 第 6、9、10、11、12 节。
 - 每完成一项可验收工作，通过李震宇的 Squire 通知结果及未完成边界。接收者：`agent:jo.carter@example.com:usrb-dev:squire`；消息以获授权的 `user:jo.carter@example.com` 发出，不借用其他 agent 身份。
@@ -32,7 +32,7 @@
 | 请求就绪与重复提交 | ChatPage 调用 `useStubAction.run('chat.send')`；`useStubAction` 只有局部 busy | 缺少已验证后端就绪证据；共享 adapter/runtime 接线由 work-developer 修改 | 未就绪业务请求数 0；忙碌不重复提交；未知结果不重发 |
 | 消息历史与去重 | `gui/src/state/messages.ts` 有按 ID 合并、快照和 local 对账 helper | helper 不是正式历史/事件接线；共享状态不得复制到页面 | 真实权威 ID 对账、重连不重复、受理与回复区分 |
 | 飞书渠道 | `gui/src/pages/ConnectionsPage.tsx` 与模型区域同页，动作仍是 `connection.adapter.*` 占位调用 | 共页拆分和公共入口先由集成人确认；本 track 不改模型区域 | 四步独立状态、未授权未连接、失败保留选择 |
-| daemon 底层调用 | `src/hyprial/shell/impl/gui/adapter/chat.py` / `host.py` 提供既有映射 | 不证明浏览器链路 ready；不把 demo request 三步验收等同于 daemon request 源码存在 | 获取林懿伦/姚升悦核验记录或黄佳佳标准版本 |
+| daemon 底层调用 | `src/mobe/shell/impl/gui/adapter/chat.py` / `host.py` 提供既有映射 | 不证明浏览器链路 ready；不把 demo request 三步验收等同于 daemon request 源码存在 | 获取林懿伦/姚升悦核验记录或黄佳佳标准版本 |
 | 浏览器门禁 | `gui/tests/dev-overlay-interaction.mjs` 和 `safe-r1-browser-contract.mjs` 硬编码 macOS Chrome 路径 | 共用测试仅由 work-developer 修改；当前主机为 Linux/WSL | 请求跨平台浏览器定位能力或精确提交的 macOS 验证；不得假造路径规避检查 |
 
 ## 共享接口提案 v0（待集成人确认，非已发布契约）
@@ -48,7 +48,7 @@
 
 ## 协调记录
 
-- 已通过 Hyprial 向 Squire 请求 `work-developer` 的准确 URI、三个冻结文件的位置/版本、当前 dev-03 是否已有其他执行者，以及 demo request/替代标准的就绪证据。
+- 已通过 mobe 向 Squire 请求 `work-developer` 的准确 URI、三个冻结文件的位置/版本、当前 dev-03 是否已有其他执行者，以及 demo request/替代标准的就绪证据。
 - 开工消息：`817d06e3-19b0-5b88-acfb-6fcaf26d35f4`；conversation：`2ce3ed2e-dce9-426f-904b-7292db18d4ad`。
 - 已查询到 `fetched / ACK_RECEIVED`，证明接收者领取；不等于依赖已经解决。
 - 第 1a 项完成通知：`fb41eca6-7765-579a-beb5-983c94eae494`，已确认 `fetched / ACK_RECEIVED`。

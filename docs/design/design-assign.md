@@ -15,7 +15,7 @@
 base 改为 `dev`。原文里「本 PR 不能先于 #235 合入」的那句**已经失效**,在此作废而不是删除
 —— 它被引用过,而删掉会让读过旧版的人和没读过的人拿到两份互不冲突的文本。
 
-⇒ 而**内容上从来不依赖 #235 合入**:routine 实体早就在 `dev` 的 `src/hyprial/routine/` 里(§A)。
+⇒ 而**内容上从来不依赖 #235 合入**:routine 实体早就在 `dev` 的 `src/mobe/routine/` 里(§A)。
 依赖的一直是**阅读顺序**,不是代码。
 
 ---
@@ -94,14 +94,14 @@ Allen 让 hq-adjutant 清理旧 worker ⇒ 它手上【只有 running=false 这�
 
 ---
 
-## §A 现状核查:assign 这条边今天在 hyprial 里有没有
+## §A 现状核查:assign 这条边今天在 mobe 里有没有
 
 **三态回答:【部分存在,只服务一个生产者,且是瞬态的】。**
 
 ### A.1 存在的那一半(附 file:line)
 
 ```
-src/hyprial/routine/store.py:31
+src/mobe/routine/store.py:31
   CREATE TABLE IF NOT EXISTS in_flight (
       routine TEXT NOT NULL,  task_uuid TEXT NOT NULL,
       run_id  TEXT NOT NULL,  target    TEXT NOT NULL,
@@ -113,7 +113,7 @@ src/hyprial/routine/store.py:31
 
 ```
 ① 只有一个生产者:只有 routine 驱动的派发会写它
-   ⇒ 手工 hyprial workflow run、PAC 直接派发、agent create 之后的手工使用,【都不写】
+   ⇒ 手工 mobe workflow run、PAC 直接派发、agent create 之后的手工使用,【都不写】
 ② 键是 task_uuid,不是 actor ⇒ 它回答"这个任务在驱吗",不回答"这个 actor 有活吗"
 ③ 🔑 瞬态:store.py:243-245 `DELETE FROM in_flight WHERE routine=? AND task_uuid=?`
    ⇒ 完成即删 ⇒ 【一张会被删空的表算不出生命周期状态】
@@ -122,10 +122,10 @@ src/hyprial/routine/store.py:31
 ### A.2 routine 实体(已存在)
 
 ```
-src/hyprial/routine/store.py:20  routines(name PK, yaml_text, owner, enabled,
+src/mobe/routine/store.py:20  routines(name PK, yaml_text, owner, enabled,
                                       next_due_ms, source_error_streak, outcomes,
                                       created_at_ms, version)
-src/hyprial/routine/{cli,ports,registry,schema,service,source,store}.py  —— 均已在 dev
+src/mobe/routine/{cli,ports,registry,schema,service,source,store}.py  —— 均已在 dev
 ```
 ⇒ 与任务书给的一致:**只支持 interval,不支持 cron**(schema 见 `routine/schema.py`)。
 ⚠️ 注意 `routines.owner` —— **这是命名雷区的第三个 owner**(§4 雷区表),新字段不能再撞它。
@@ -134,7 +134,7 @@ src/hyprial/routine/{cli,ports,registry,schema,service,source,store}.py  —— 
 
 ```
 ⛔ agents 侧没有指向 routine / run 的边
-   查了:src/hyprial/daemon/desired_state.py 的 provider 记录、agent create 的落库路径
+   查了:src/mobe/daemon/desired_state.py 的 provider 记录、agent create 的落库路径
         (cli.py:3272 @agent_app.command("create"))、以及 `ps` 返回的形状
    ⇒ 均无 run/routine 引用字段
 ⛔ 没有"actor → 它的 assign 集合"的任何查询面
@@ -231,13 +231,13 @@ hq/notes/design-dispatch-always-pac-2026-09-03.md §三② 拍板的门层,观�
 ```
 写 assign   PAC 派发成功送达即写 workflow assign(E2 已实现:registry 在
             deliver:target 成功回执处 record_workflow_assign,assign_ref=run_id);
-            手工 hyprial workflow run 之外的裸派单没有 assign 可写 ⇒ 只能数
+            手工 mobe workflow run 之外的裸派单没有 assign 可写 ⇒ 只能数
 definition  派单形状 =「非 workflow 发出 + intent=request + 发件方是协调者/人 +
             收件方是本机 agent」。workflow 派发走 inbox(workflow:{effect_id}
             幂等键),天然不经 message.send,故 message.send 边界即「非 workflow」
 事件        daemon.jsonl `dispatch.without_pac(sender, recipient, messageId)`;
             ⛔ 只记不拦、不改投递 —— 先要绕过率的分子,拦不拦等 Allen 定
-计数        hyprial ps / hyprial agent top 暴露 daemon.dispatchWithoutPacCount(本 daemon
+计数        mobe ps / mobe agent top 暴露 daemon.dispatchWithoutPacCount(本 daemon
             epoch 内的内存计数;持久真源是 daemon.jsonl 的事件流)
 ```
 
@@ -360,7 +360,7 @@ def lifecycle(actor, rows, run_states, routine_states, runtime_alive) -> str:
 **核实结果(任务书给的行号 622 对得上,结论要修正两处):**
 
 ```
-src/hyprial/workflow/executor.py:629  （dev,_maybe_finish 内)
+src/mobe/workflow/executor.py:629  （dev,_maybe_finish 内)
     except WorkflowDispatchError:
         self._report_next_attempt_ms = now + REPORT_RETRY_BACKOFF_MS   # 51: 30_000
         return
@@ -460,11 +460,11 @@ daemon 里 WorkflowExecutor 只在三处构造(registry.py:390 / 513 / 1076)
 
 | 命令 | 现在 | 之后 |
 |---|---|---|
-| `hyprial agent create` (cli.py:3272) | 建名字,无归属 | 可**当场声明** assign(可选);不声明 = `created` 待命,合法 |
-| `hyprial agent destroy` (cli.py:3330) | 人工 | 保留;回收路径**复用**它,不另造一条销毁语义 |
-| `hyprial up` / `hyprial agent stop` | 运行时轴 | **不变** —— 它们是运行时,不是生命周期(§D 两根轴) |
-| `hyprial ps` (cli.py:1866) | 在线/离线 | 增一列生命周期状态;⚠️ 与运行时状态**分列**,不合并成一个词 |
-| `hyprial agent top` (cli.py:2278) | 运行时 | 增"有主无事"计数(§7.4 那个"正面画像") |
+| `mobe agent create` (cli.py:3272) | 建名字,无归属 | 可**当场声明** assign(可选);不声明 = `created` 待命,合法 |
+| `mobe agent destroy` (cli.py:3330) | 人工 | 保留;回收路径**复用**它,不另造一条销毁语义 |
+| `mobe up` / `mobe agent stop` | 运行时轴 | **不变** —— 它们是运行时,不是生命周期(§D 两根轴) |
+| `mobe ps` (cli.py:1866) | 在线/离线 | 增一列生命周期状态;⚠️ 与运行时状态**分列**,不合并成一个词 |
+| `mobe agent top` (cli.py:2278) | 运行时 | 增"有主无事"计数(§7.4 那个"正面画像") |
 
 ⚠️ **`agent create` 不强制要求 assign** —— 直接采纳 HQ §7.4:强制会催生垃圾 routine,
 而"待命"是一个有意义的状态。**它不需要被禁止,只需要被看见。**

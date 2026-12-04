@@ -7,9 +7,9 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from contract_mock import ContractError, check_contract, load_contract
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
-from hyprial.kernel import DaemonRequestError, export_openapi, validate_method_example_set
-from hyprial.kernel.impl.contracts.daemon.examples import ExampleSpecError, example_to_json
+from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.kernel import DaemonRequestError, export_openapi, validate_method_example_set
+from mobe.kernel.impl.contracts.daemon.examples import ExampleSpecError, example_to_json
 
 from .helpers import DATA_SCHEMA, declaration, examples
 
@@ -72,7 +72,7 @@ def test_mock_load_and_checks_preserve_missing_or_present_data(tmp_path, data):
     """Load a modified populated document independently of example validation."""
     document = export_openapi((declaration(),), example_sets=(examples({"field": "x"}),))
     operation = document["paths"]["/daemon/request/probe.error"]["post"]
-    for case in operation["x-hyprial-examples"]:
+    for case in operation["x-mobe-examples"]:
         if "error" in case:
             if data is None:
                 case["error"].pop("data")
@@ -97,7 +97,7 @@ def test_serialized_mock_errors_reject_explicit_null_invalid_and_undeclared_data
     seed = {"field": "x"} if schema else None
     document = export_openapi((declaration(schema),), example_sets=(examples(seed),))
     operation = document["paths"]["/daemon/request/probe.error"]["post"]
-    operation["x-hyprial-examples"][-1]["error"]["data"] = data
+    operation["x-mobe-examples"][-1]["error"]["data"] = data
     path = tmp_path / "contract.json"
     path.write_text(json.dumps(document))
     with pytest.raises(ContractError, match="data"):
@@ -111,7 +111,7 @@ def test_optional_example_data_does_not_change_declaration_or_http_digest():
     for data in (None, {}, {"field": "summary"}):
         doc = export_openapi((declaration(),), example_sets=(examples(data),))
         rows = [{**row, "declared": True, "state": "available", "callable": True,
-                 "reason": None} for row in doc["x-hyprial-methods"]]
+                 "reason": None} for row in doc["x-mobe-methods"]]
         views.append(_view(rows))
     assert len({view.declaration_digest for view in views}) == 1
     assert len({view.http_contract_digest for view in views}) == 1

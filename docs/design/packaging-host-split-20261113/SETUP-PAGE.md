@@ -10,7 +10,7 @@
 | 源码根 | `clients/native/setup-ui/`，随 A 分支版本化 |
 | 构建入口 | `npm --prefix clients/native run build:setup` → `node ../packaging/clients/scripts/install-setup-ui.cjs` |
 | 运行时依赖 | 零 npm 依赖；只用浏览器 API + `__TAURI_INTERNALS__.invoke` |
-| 禁止 import | `gui/**`、`src/hyprial`、`react`、`vite`、`@hyprial/gui-app` |
+| 禁止 import | `gui/**`、`src/mobe`、`react`、`vite`、`@mobe/gui-app` |
 | 版本来源 | 宿主 `src-tauri/tauri.conf.json` 的 `version` + host SHA，由 install 脚本写入 `ui/setup/version.json`；页面只读不改 |
 | 资源嵌入 | 复制到 `src-tauri/ui/setup/`；`tauri.conf.json` `frontendDist: "ui"` 自动嵌入；`ui/setup` 与 `ui/gui` 分离 |
 | CSP | `script-src 'self'`；外部脚本/样式禁用；`verifyBundlePage(target,'index.html','setup UI')` |
@@ -28,8 +28,8 @@
 | `setup.css` | 现有 `startup-wizard.css` 的 token 子集 + 纯按钮样式（不依赖 shadcn/Tailwind） |
 | `setup.js` | 状态机：读取 product state、同意/重试、harness 行、进入信号 |
 | `product-bootstrap.js` | 从 `gui/src/platform/product-bootstrap/{contract,client}.ts` 移植的 envelope 解析与 Tauri invoke（`product_prepare_state`/`product_prepare_consent`） |
-| `harness.js` | `window.__hyprialSetup.harnesses()` 调用与行投影（不引入 `platform/setup` 的 transport） |
-| `assets/hyprial-mark.svg` | 品牌 mark |
+| `harness.js` | `window.__mobeSetup.harnesses()` 调用与行投影（不引入 `platform/setup` 的 transport） |
+| `assets/mobe-mark.svg` | 品牌 mark |
 | `tests/*.test.mjs` | 纯解析/状态机测试（不依赖浏览器） |
 
 不迁移：`StartupWizard.tsx` 的 React 结构/`FirstRunActions`/`startup-connection`/
@@ -42,7 +42,7 @@
 2. `needs-consent`：展示同意卡片；点击后调用一次 `product_prepare_consent`（长调用，
    显示“准备中”）；返回后重新读取 state。`blocked`/`initializing`/失败 → 显示原因/重试，
    重试先重读 state，不重复写。
-3. `ready`/`not-applicable`：展示 Python 版本/来源；调用 `__hyprialSetup.harnesses()`，
+3. `ready`/`not-applicable`：展示 Python 版本/来源；调用 `__mobeSetup.harnesses()`，
    `SETUP_UNAVAILABLE` 重试（20×500ms）；Pi/Claude Code/Codex 仅展示，不阻塞。
 4. 进入：调用新的 `setup_invoke {action:'enter'}`（或专用 `product_prepare_enter`），
    页面只显示“正在启动”，导航交给 native。**不调用 `/daemon/session`**，不自己起后端。
@@ -53,7 +53,7 @@
   `is_shell_surface(url, origin)`（setup|main|host）。不改 `main_page()`/`SHARED_PAGE`
   （app-core relay、probe、product driver 都断言它）。
 - `windows.rs`：主窗口初始 `WebviewUrl::App(SETUP_PAGE)`；导航守卫改用 `is_shell_surface`。
-  `core::init_script(false, false)` 已注入 `__hyprialSetup`；`capabilities/power-pack/main.json`
+  `core::init_script(false, false)` 已注入 `__mobeSetup`；`capabilities/power-pack/main.json`
   已有权限。
 - Sender fence：`power_pack/product_consent.rs` 与 `setup/mod.rs` 的 `sender_allowed` /
   `setup_sender_allowed` 增加 `is_setup_page`；否则 `product_prepare_*`/`setup_invoke`

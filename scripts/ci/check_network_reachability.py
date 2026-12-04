@@ -22,61 +22,61 @@ from typing import Any
 
 
 DEFAULT_BASELINE = Path("scripts/ci/network-reachability-baseline.json")
-IPC_MODULE = "hyprial.daemon.impl.ipc.router"
+IPC_MODULE = "mobe.daemon.impl.ipc.router"
 IPC_ROOT_SUFFIX = "._IpcDispatchMixin.handle"
 
 # Exact effect ports from network-daemon-decoupling §8.2.  Calls through an
 # injected receiver resolve conservatively to every matching method name.
 BOUNDARIES = frozenset(
     {
-        "hyprial.daemon.impl.transport.zenoh.transport.ZenohTransport.put",
-        "hyprial.daemon.impl.transport.zenoh.transport.ZenohTransport.get",
-        "hyprial.daemon.impl.transport.zenoh.transport.ZenohTransport.query",
-        "hyprial.daemon.impl.transport.zenoh.transport.ZenohTransport.reconfigure_connect",
-        "hyprial.daemon.impl.transport.zenoh.transport.ZenohTransport.subscribe",
-        "hyprial.daemon.impl.transport.zenoh.transport.ZenohTransport.declare_queryable",
-        "hyprial.daemon.impl.transport.zenoh.transport.ZenohTransport.declare_query_handler",
-        "hyprial.daemon.impl.transport.zenoh.transport.ZenohTransport.get_liveliness",
-        "hyprial.daemon.impl.transport.zenoh.transport.ZenohTransport.declare_liveliness",
-        "hyprial.daemon.impl.transport.zenoh.transport.ZenohTransport.observe_liveliness",
-        "hyprial.daemon.impl.transport.session_actor.TransportSessionAuthority._call",
-        "hyprial.daemon.impl.transport.session_actor.TransportSessionAuthority.put",
-        "hyprial.daemon.impl.transport.session_actor.TransportSessionAuthority.get",
-        "hyprial.daemon.impl.transport.session_actor.TransportSessionAuthority.query",
-        "hyprial.daemon.impl.transport.session_actor.TransportSessionAuthority.reconfigure_connect",
-        "hyprial.daemon.impl.transport.session_actor.TransportSessionAuthority.subscribe",
-        "hyprial.daemon.impl.transport.session_actor.TransportSessionAuthority.declare_queryable",
-        "hyprial.daemon.impl.transport.session_actor.TransportSessionAuthority.declare_query_handler",
-        "hyprial.daemon.impl.transport.session_actor.TransportSessionAuthority.get_liveliness",
-        "hyprial.daemon.impl.transport.session_actor.TransportSessionAuthority.declare_liveliness",
-        "hyprial.daemon.impl.transport.session_actor.TransportSessionAuthority.observe_liveliness",
-        "hyprial.daemon.impl.forwarding.controller.ForwardingControllerAuthority._call",
-        "hyprial.daemon.impl.forwarding.controller.ForwardingSidecarController._send",
-        "hyprial.daemon.impl.forwarding.controller.ForwardingSidecarController._request",
-        "hyprial.daemon.impl.dispatch.remote.wire.RemoteWire.call",
-        "hyprial.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups._bearer",
-        "hyprial.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups._call",
-        "hyprial.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups.member_state",
-        "hyprial.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups.require_member",
-        "hyprial.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups.add_member",
-        "hyprial.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups.remove_member",
-        "hyprial.daemon.impl.adapters.lark.outbound.gateway.GatewayIoAuthority._call",
-        "hyprial.daemon.impl.adapters.lark.outbound.gateway.GatewayIoAuthority.send_chat",
-        "hyprial.daemon.impl.adapters.lark.outbound.gateway.GatewayIoAuthority.send_chat_file",
-        "hyprial.daemon.impl.adapters.lark.outbound.gateway.GatewayIoAuthority.send_chat_image",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.bot_info",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.list_chats_page",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.list_chat_members_page",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.add_reaction",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.send_chat",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.send_chat_file",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.send_chat_image",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.clear_reaction",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.reply",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.get_message",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.get_inbound_message",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.download_message_resource",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.list_chat_messages",
+        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.put",
+        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.get",
+        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.query",
+        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.reconfigure_connect",
+        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.subscribe",
+        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.declare_queryable",
+        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.declare_query_handler",
+        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.get_liveliness",
+        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.declare_liveliness",
+        "mobe.daemon.impl.transport.zenoh.transport.ZenohTransport.observe_liveliness",
+        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority._call",
+        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.put",
+        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.get",
+        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.query",
+        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.reconfigure_connect",
+        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.subscribe",
+        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.declare_queryable",
+        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.declare_query_handler",
+        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.get_liveliness",
+        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.declare_liveliness",
+        "mobe.daemon.impl.transport.session_actor.TransportSessionAuthority.observe_liveliness",
+        "mobe.daemon.impl.forwarding.controller.ForwardingControllerAuthority._call",
+        "mobe.daemon.impl.forwarding.controller.ForwardingSidecarController._send",
+        "mobe.daemon.impl.forwarding.controller.ForwardingSidecarController._request",
+        "mobe.daemon.impl.dispatch.remote.wire.RemoteWire.call",
+        "mobe.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups._bearer",
+        "mobe.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups._call",
+        "mobe.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups.member_state",
+        "mobe.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups.require_member",
+        "mobe.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups.add_member",
+        "mobe.daemon.impl.org.network.casdoor.client.HttpCasdoorGroups.remove_member",
+        "mobe.daemon.impl.adapters.lark.outbound.gateway.GatewayIoAuthority._call",
+        "mobe.daemon.impl.adapters.lark.outbound.gateway.GatewayIoAuthority.send_chat",
+        "mobe.daemon.impl.adapters.lark.outbound.gateway.GatewayIoAuthority.send_chat_file",
+        "mobe.daemon.impl.adapters.lark.outbound.gateway.GatewayIoAuthority.send_chat_image",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.bot_info",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.list_chats_page",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.list_chat_members_page",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.add_reaction",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.send_chat",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.send_chat_file",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.send_chat_image",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.clear_reaction",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.reply",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.get_message",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.get_inbound_message",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.download_message_resource",
+        "mobe.daemon.impl.adapters.lark.outbound.sdk.LarkSdkGateway.list_chat_messages",
     }
 )
 
@@ -186,7 +186,7 @@ def _load(root: Path) -> tuple[dict[str, Function], dict[str, dict[str, str]], l
     functions: dict[str, Function] = {}
     imports: dict[str, dict[str, str]] = {}
     errors: list[dict[str, Any]] = []
-    source = root / "src" / "hyprial" / "daemon"
+    source = root / "src" / "mobe" / "daemon"
     if not source.is_dir():
         return functions, imports, [{"kind": "missing-source", "path": str(source)}]
     for path in sorted(source.rglob("*.py")):

@@ -19,21 +19,21 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from hyprial.daemon.impl.pac.actors.reconcile import (
+from mobe.daemon.impl.pac.actors.reconcile import (
     AssignReconcileReport,
     AssignSourceVerdict,
     run_reconciliation_pass,
 )
-from hyprial.biz.impl.routine.storage.store import RoutineStore
+from mobe.biz.impl.routine.storage.store import RoutineStore
 from enum import StrEnum
-from hyprial.daemon.impl.pac.storage.assignments import AssignStore
+from mobe.daemon.impl.pac.storage.assignments import AssignStore
 
 class RunState(StrEnum):
     RUNNING = "running"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
 
-SRC = Path(__file__).resolve().parents[4] / 'src/hyprial'
+SRC = Path(__file__).resolve().parents[4] / 'src/mobe'
 
 DOC = """
 version: 1
@@ -428,7 +428,7 @@ def test_the_verdict_table_has_no_ambiguous_branch_landing_on_dead() -> None:
 
 
 def judge(kind, *, run_state, routine_exists):
-    from hyprial.daemon.impl.pac.actors.reconcile import judge_assign_source
+    from mobe.daemon.impl.pac.actors.reconcile import judge_assign_source
 
     return judge_assign_source(
         kind, "ref", run_state=run_state, routine_exists=routine_exists

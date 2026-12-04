@@ -1,7 +1,7 @@
 """S8 review: custody=external is enforced, not only documented.
 
 - The daemon never launches a harness for an external-custody agent:
-  ``agent.create`` bound to a harness (what ``hyprial agent start`` sends
+  ``agent.create`` bound to a harness (what ``mobe agent start`` sends
   first), ``agent.start.preflight``, ``lifecycle.start`` (the launch,
   restore and routine-wake funnel) and the release's background
   ``agent.start`` (create-on-start through ``agent.create``, merge onto the
@@ -19,9 +19,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application.actors.lifecycle_ops import _LifecycleOpsMixin
-from hyprial.daemon.impl.desired_state import DesiredState
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.application.actors.lifecycle_ops import _LifecycleOpsMixin
+from mobe.daemon.impl.desired_state import DesiredState
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.attach.attach_support import attach
 from tests.support.golden.app import golden_daemon as golden_daemon
 
@@ -71,7 +71,7 @@ def test_lifecycle_start_refuses_an_attached_agent_before_any_launch(tmp_path) -
         capabilities={"custody": "external", "attached": True},
     )
     app = SimpleNamespace(
-        hyprial_home=tmp_path,
+        mobe_home=tmp_path,
         agents=SimpleNamespace(native_actor=lambda name: name, get=lambda _name: attached),
         desired_state=SimpleNamespace(load=DesiredState),
     )

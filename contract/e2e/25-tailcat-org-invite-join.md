@@ -4,34 +4,34 @@
 
 Two real daemons use disposable homes and state directories, each with its
 own device key (minted through the sidecar's `genkey`, the login flow's
-job performed here directly) and its own real `hyprial-tailcat` sidecar.
+job performed here directly) and its own real `mobe-tailcat` sidecar.
 Both sidecars meet through the local labrelay DERP fixture, so every leg —
 Zenoh listeners, Tailcat tunnel, DERP — is loopback.  Peer discovery,
 gossip, and usage fetches are off; there is no host tailscale in the
 product at all.  `real_environment_required: false`.
 
-The daemon forbids forwarding under `HYPRIAL_NETWORK_ISOLATED=1`, so this
+The daemon forbids forwarding under `MOBE_NETWORK_ISOLATED=1`, so this
 scenario is the one sanctioned user of `IsolatedDaemon`'s
 `tailcat_forwarding=True` opt-in: the blanket switch is replaced by the
 narrower guarantees `require_tailcat_forwarding_isolation()` asserts —
 loopback-only Zenoh endpoints from the daemon's own `ps`,
-`HYPRIAL_PEER_DISCOVERY=0`, `HYPRIAL_ZENOH_GOSSIP=0`,
-`HYPRIAL_USAGE_DISABLE=1` — plus the runner's own half,
-`HYPRIAL_TAILCAT_DERP` pinning both sidecars to the local labrelay.
+`MOBE_PEER_DISCOVERY=0`, `MOBE_ZENOH_GOSSIP=0`,
+`MOBE_USAGE_DISABLE=1` — plus the runner's own half,
+`MOBE_TAILCAT_DERP` pinning both sidecars to the local labrelay.
 
 Required executables (missing ⇒ `RESULT BLOCKED`, never a skip):
 
-* `HYPRIAL_TAILCAT_BINARY` — the pinned sidecar build (forwarding protocol
+* `MOBE_TAILCAT_BINARY` — the pinned sidecar build (forwarding protocol
   v5, tailcat `b4dc28e8`)
-* `HYPRIAL_TAILCAT_LABRELAY` — the local DERP relay; it prints one
+* `MOBE_TAILCAT_LABRELAY` — the local DERP relay; it prints one
   `{"v":3,"derp":{...}}` line on stdout and exits when its stdin closes
 
 Run with an explicit executable from the checkout under test:
 
 ```sh
-PYTHONPATH=$PWD/src HYPRIAL_BIN=$PWD/.venv/bin/hyprial \
-  HYPRIAL_TAILCAT_BINARY=/path/to/hyprial-tailcat \
-  HYPRIAL_TAILCAT_LABRELAY=/path/to/hyprial-tailcat-labrelay \
+PYTHONPATH=$PWD/src MOBE_BIN=$PWD/.venv/bin/mobe \
+  MOBE_TAILCAT_BINARY=/path/to/mobe-tailcat \
+  MOBE_TAILCAT_LABRELAY=/path/to/mobe-tailcat-labrelay \
   .venv/bin/python contract/e2e/run-tailcat-org-invite-join.py
 ```
 
@@ -42,22 +42,22 @@ teardown stops exactly the two daemons it started plus the labrelay
 ## Steps
 
 1. Start the labrelay and read its `derp` config; pass it to both daemons
-   as `HYPRIAL_TAILCAT_DERP`.
+   as `MOBE_TAILCAT_DERP`.
 2. In alice's and bob's disposable homes, ensure the device key and record
-   (`hyprial.daemon.ensure_device_key`, owner `alice`/`bob`, device id = the
+   (`mobe.daemon.ensure_device_key`, owner `alice`/`bob`, device id = the
    node id `a`/`b`).
-3. Start both daemons with `HYPRIAL_FORWARDING=on`, the explicit loopback
+3. Start both daemons with `MOBE_FORWARDING=on`, the explicit loopback
    Zenoh listener as the forwarding inbound target, and the pinned sidecar
    binary.  Wait for both Tailcat address files (bounded).
-4. Alice: `hyprial org create group-demo --json` (device published), then
-   `hyprial org invite group-demo --user bob --json`; take the https link.
-5. Bob: `hyprial org join - --json` with the link on stdin; require
+4. Alice: `mobe org create group-demo --json` (device published), then
+   `mobe org invite group-demo --user bob --json`; take the https link.
+5. Bob: `mobe org join - --json` with the link on stdin; require
    `ok` and `org=demo` with every bootstrap step reporting `ok`.
 6. Verify, all with bounded waits:
-   * both nodes' `hyprial org network demo --json` list devices `a` and `b`;
+   * both nodes' `mobe org network demo --json` list devices `a` and `b`;
    * alice `fs write`s a document into the org space and bob `fs read`s the
      same content; then bob writes and alice reads;
-   * path proof on bob's `hyprial daemon status --json`: `forwarding.endpoints` are
+   * path proof on bob's `mobe daemon status --json`: `forwarding.endpoints` are
      sidecar-mapped `tcp/127.0.0.1:<port>` entries, all present in bob's
      Zenoh connect set, and alice's real Zenoh listener is absent from
      that set — business traffic rides Tailcat, never a direct dial;

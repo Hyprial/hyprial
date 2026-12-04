@@ -139,7 +139,7 @@ with resident_root(lambda: False) as root:
     log.write_text('{{"event":"worker.started"}}\\n')
     os.kill(os.getpid(),signal.SIGTERM)
 '''
-    result = subprocess.run([sys.executable, "-c", script], env={**os.environ, "HYPRIAL_E2E_ROOT": str(tmp_path / "evidence")}, capture_output=True, text=True, timeout=20)
+    result = subprocess.run([sys.executable, "-c", script], env={**os.environ, "MOBE_E2E_ROOT": str(tmp_path / "evidence")}, capture_output=True, text=True, timeout=20)
     assert result.returncode == 143, result.stderr
     assert not Path(marker.read_text()).exists()
     assert list((tmp_path / "evidence/artifacts").glob("e2e006-protocol-*.json"))

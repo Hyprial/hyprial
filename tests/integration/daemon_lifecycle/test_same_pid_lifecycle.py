@@ -2,7 +2,7 @@
 
 Decision: daemon-first-z2-same-pid-20261116.  This is the measurement design
 section 5.2 left UNKNOWN (a second promotion in the same interpreter on the
-shipped native engine) taken through the unmodified ``hyprial daemon run``
+shipped native engine) taken through the unmodified ``mobe daemon run``
 path.  The identity port, issuer profile and device provisioner are the only
 controlled parts (``child_entry.py``); real OIDC and a real Tailcat sidecar are
 not exercised and nothing here claims they are.
@@ -16,8 +16,8 @@ import time
 
 import pytest
 
-from hyprial.daemon import DaemonStateOwnershipFence
-from hyprial.kernel import ipc_errors
+from mobe.daemon import DaemonStateOwnershipFence
+from mobe.kernel import ipc_errors
 
 from .conftest import pytestmark  # noqa: F401
 

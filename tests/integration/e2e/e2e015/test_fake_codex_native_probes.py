@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from hyprial.daemon.impl.harnesses.codex.native_env import _validate_codex_native_load
+from mobe.daemon.impl.harnesses.codex.native_env import _validate_codex_native_load
 
 
 def test_fake_answers_mandatory_native_probes(tmp_path):

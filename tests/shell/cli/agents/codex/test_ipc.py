@@ -1,7 +1,7 @@
 """cli_codex_interactive: ipc scenarios."""
 
 from __future__ import annotations
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 import json
 import shutil
 import socket
@@ -10,7 +10,7 @@ import threading
 import time
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.harnesses import codex
+from mobe.daemon.impl.harnesses import codex
 
 from .support import (
     batch_route,
@@ -59,7 +59,7 @@ def test_codex_interactive_carrier_settles_through_public_unix_ipc(
         "message": "ipc question",
     }
     # Keep AF_UNIX below macOS' path limit while remaining valid on Linux CI.
-    root = Path(tempfile.mkdtemp(prefix="hyprial-cx-ipc-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-cx-ipc-", dir=mobe_test_tmp_root()))
     socket_path = root / "daemon.sock"
     listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     listener.bind(str(socket_path))

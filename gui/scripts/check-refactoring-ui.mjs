@@ -237,7 +237,7 @@ export function themeVariableNames(root = GUI_ROOT) {
   if (root === GUI_ROOT && cachedThemeNames) return cachedThemeNames;
   const names = new Set();
   try {
-    const text = stripCssComments(readFileSync(join(root, THEME_DIR, 'hyprial-v5.css'), 'utf8'));
+    const text = stripCssComments(readFileSync(join(root, THEME_DIR, 'mobe-v5.css'), 'utf8'));
     for (const match of text.matchAll(/(?:^|[;{\s])--([a-z0-9-]+)\s*:/g)) names.add(match[1]);
   } catch {
     return names;

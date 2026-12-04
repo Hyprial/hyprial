@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.autoupdate as autoupdate
-from hyprial.daemon.impl.autoupdate import (
+import mobe.daemon.impl.autoupdate as autoupdate
+from mobe.daemon.impl.autoupdate import (
     AUTOUPDATE_LABEL,
     LAST_RUN_FILENAME,
     SYSTEMD_SERVICE_UNIT,
@@ -17,8 +17,8 @@ from hyprial.daemon.impl.autoupdate import (
     read_last_run,
     write_last_run,
 )
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 
 
 def completed(
@@ -151,8 +151,8 @@ def test_daemon_startup_reports_pending_steps_without_running_them(
 
     monkeypatch.setattr(autoupdate, "_run_legacy_timer_command", runner)
     monkeypatch.setattr(autoupdate.sys, "platform", "darwin")
-    hyprial_home = tmp_path / "hyprial-home"
-    hyprial_home.mkdir()
+    mobe_home = tmp_path / "mobe-home"
+    mobe_home.mkdir()
     state_dir = tmp_path / "state"
 
     app = own_daemon_application(
@@ -160,7 +160,7 @@ def test_daemon_startup_reports_pending_steps_without_running_them(
             state_dir=state_dir,
             socket_path=state_dir / "daemon.sock",
             node_id="legacy-timer-pending-test",
-            hyprial_home=hyprial_home,
+            mobe_home=mobe_home,
             owner="tester",
             legacy_timer_home=service_home,
             **daemon_dependencies(),
@@ -182,4 +182,4 @@ def test_daemon_startup_reports_pending_steps_without_running_them(
     pending = [row for row in records if row["event"] == "upgrade.steps.pending"]
     assert len(pending) == 1
     assert "mcp-entry-v1" in pending[0]["steps"]
-    assert "hyprial daemon upgrade" in pending[0]["detail"]
+    assert "mobe daemon upgrade" in pending[0]["detail"]

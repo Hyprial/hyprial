@@ -29,7 +29,7 @@ from tests.biz.routines.actors.inflight.test_routine_paused_completion_orphan im
 def _store_with_graph(state: Path) -> str:
     """Create one real graph row and return its id (the probe reads this row)."""
 
-    from hyprial.daemon import PacGraphStore, create_graph
+    from mobe.daemon import PacGraphStore, create_graph
 
     store = PacGraphStore(default_graph_db(state))
     try:
@@ -44,13 +44,13 @@ def _store_with_graph(state: Path) -> str:
 
 
 def default_graph_db(state: Path):
-    from hyprial.daemon import default_database_path
+    from mobe.daemon import default_database_path
 
     return default_database_path(state)
 
 
 def _dispatch(state: Path):
-    from hyprial.biz.impl.routine.execution.pac_dispatch import PacRoutineDispatch
+    from mobe.biz.impl.routine.execution.pac_dispatch import PacRoutineDispatch
 
     return PacRoutineDispatch(
         state_dir=state,
@@ -65,7 +65,7 @@ def test_probe_closes_on_success_with_and_without_a_row(tmp_path: Path) -> None:
     state.mkdir()
     present = _store_with_graph(state)
     closed: list[str] = []
-    import hyprial.biz.impl.routine.execution.pac_dispatch as module
+    import mobe.biz.impl.routine.execution.pac_dispatch as module
 
     original = module.PacGraphStore
 
@@ -95,7 +95,7 @@ def test_probe_closes_when_the_read_raises(tmp_path: Path) -> None:
     state = tmp_path / "state"
     state.mkdir()
     closed: list[str] = []
-    import hyprial.biz.impl.routine.execution.pac_dispatch as module
+    import mobe.biz.impl.routine.execution.pac_dispatch as module
 
     original = module.PacGraphStore
 
@@ -345,7 +345,7 @@ def test_a_failed_probe_keeps_the_row_and_stays_busy(
         blocker.execute("BEGIN EXCLUSIVE")
 
     service, _graph_id = _dispatched(tmp_path, pac)
-    import hyprial.biz.impl.routine.execution.pac_dispatch as module
+    import mobe.biz.impl.routine.execution.pac_dispatch as module
 
     original_graph = module.PacGraphStore.graph
 

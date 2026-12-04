@@ -32,7 +32,7 @@ export function errorResponse(code: ErrCode, detail: string): Response {
       : code === "QUOTA_SERVICE_UNAVAILABLE"
         ? "额度服务暂不可用，已按 fail-closed 拒绝本次请求；请稍后重试。"
         : code === "UNAUTHENTICATED"
-          ? "请先运行 hyprial login。"
+          ? "请先运行 mobe login。"
           : code === "BAD_REQUEST"
             ? "请求格式或模型 id 不合法（模型需形如 <provider>/<model>）。"
             : "上游错误，请重试；若持续请报障。";

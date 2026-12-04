@@ -7,15 +7,15 @@ import test from 'node:test';
 import { changedPaths, classify, select } from './ci-scope.mjs';
 
 for (const [name, paths, project, expected] of [
-  ['README script is code', ['README.py'], 'hyprial', [true, false]],
+  ['README script is code', ['README.py'], 'mobe', [true, false]],
   ['translated README', ['README.zh-CN.md'], 'gui', [false, false]],
   ['README only', ['README.md'], 'gui', [false, false]],
-  ['sidecar documentation', ['sidecar/hyprial-tailcat/README.md'], 'hyprial', [false, false]],
-  ['guide only', ['docs/domains/gui/team-hyprial-api-client-guide.md'], 'gui', [false, false]],
-  ['HYPRIAL docs', ['README.md', 'docs/notes/design.md'], 'hyprial', [false, false]],
-  ['ROADMAP only', ['ROADMAP.md'], 'hyprial', [false, false]],
+  ['sidecar documentation', ['sidecar/mobe-tailcat/README.md'], 'mobe', [false, false]],
+  ['guide only', ['docs/domains/gui/team-mobe-api-client-guide.md'], 'gui', [false, false]],
+  ['MOBE docs', ['README.md', 'docs/notes/design.md'], 'mobe', [false, false]],
+  ['ROADMAP only', ['ROADMAP.md'], 'mobe', [false, false]],
   ['ROADMAP and ordinary docs', ['ROADMAP.md', 'docs/reference/known-problems.md'], 'gui', [false, false]],
-  ['glossary is an exact test input', ['GLOSSARY.md'], 'hyprial', [true, false]],
+  ['glossary is an exact test input', ['GLOSSARY.md'], 'mobe', [true, false]],
   ['empty change', [], 'gui', [false, false]],
   ['legacy browser client', ['imskin-plugin.js', 'static/client.js'], 'gui', [true, false]],
   ['GUI browser UI', ['client/gui-workspace.inc.js'], 'gui', [true, true]],
@@ -29,11 +29,11 @@ for (const [name, paths, project, expected] of [
   ['unknown input', ['new-component/config.json'], 'gui', [true, true]],
   ['mixed docs and UI', ['README.md', 'client/gui-workspace.inc.js'], 'gui', [true, true]],
   ['both UIs', ['client/workflow.js', 'client/gui-workspace.inc.js'], 'gui', [true, true]],
-  ['HYPRIAL source', ['src/hyprial/gui_apps.py'], 'hyprial', [true, false]],
-  ['runtime Markdown', ['src/hyprial/skills/hyprial-ops/SKILL.md'], 'hyprial', [true, false]],
-  ['runtime doc template', ['docs/domains/squire/SKILL-template.md'], 'hyprial', [true, false]],
-  ['contract doc input', ['docs/guides/cutover-runbook.md'], 'hyprial', [true, false]],
-  ['script under docs is not prose', ['docs/example.py'], 'hyprial', [true, false]],
+  ['MOBE source', ['src/mobe/gui_apps.py'], 'mobe', [true, false]],
+  ['runtime Markdown', ['src/mobe/skills/mobe-ops/SKILL.md'], 'mobe', [true, false]],
+  ['runtime doc template', ['docs/domains/squire/SKILL-template.md'], 'mobe', [true, false]],
+  ['contract doc input', ['docs/guides/cutover-runbook.md'], 'mobe', [true, false]],
+  ['script under docs is not prose', ['docs/example.py'], 'mobe', [true, false]],
 ]) test(name, () => {
   const result = classify(paths, project);
   assert.deepEqual([result.unit, result.browser], expected);
@@ -127,8 +127,8 @@ test('repository scope authority runs without any GUI package files', async t =>
   const entry = join(directory, 'ci-scope.mjs');
   writeFileSync(entry, source);
   const independent = await import(new URL(`file://${entry}`));
-  assert.equal(independent.classify(['src/gui/client/gui-workspace.inc.js'], 'hyprial').unit, false);
-  assert.equal(independent.classify(['src/gui/scripts/start-gui.sh'], 'hyprial').unit, true);
+  assert.equal(independent.classify(['src/gui/client/gui-workspace.inc.js'], 'mobe').unit, false);
+  assert.equal(independent.classify(['src/gui/scripts/start-gui.sh'], 'mobe').unit, true);
 });
 
 for (const path of ['src/gui/client/index.mjs', 'src/gui/session/index.mjs',
@@ -155,8 +155,8 @@ for (const path of ['tests/tooling/ci/execution/test_ci_internal_origin.py',
   });
 }
 
-const nativeSource = 'src/gui/integration/hyprial-cli.mjs';
-const nativeTest = 'src/gui/tests/hyprial-cli.test.mjs';
+const nativeSource = 'src/gui/integration/mobe-cli.mjs';
+const nativeTest = 'src/gui/tests/mobe-cli.test.mjs';
 test('audited native CLI changes preserve every GUI gate and Python integration', () => {
   const result = classify([nativeSource, nativeTest, 'docs/example.md'], 'all');
   assert.equal(result.python, false);
@@ -164,7 +164,7 @@ test('audited native CLI changes preserve every GUI gate and Python integration'
 });
 for (const path of ['src/gui/integration/new-helper.mjs', 'src/gui/integration/pac-service.py',
   'src/gui/scripts/install-local.sh', 'src/gui/package-lock.json', '.github/workflows/gate-python.yml',
-  'src/gui/scripts/ci-scope.mjs', 'src/hyprial/cli.py', 'tests/conftest.py']) {
+  'src/gui/scripts/ci-scope.mjs', 'src/mobe/cli.py', 'tests/conftest.py']) {
   test(`native CLI mixed with ${path} retains full Python`, () => {
     assert.equal(classify([nativeSource, path], 'all').python, true);
   });
@@ -199,13 +199,13 @@ test('missing audited CLI history and manual execution cannot select a subset', 
   const event = { pull_request: { base: { sha: 'a'.repeat(40) }, head: { sha: 'b'.repeat(40) } } };
   for (const name of ['pull_request', 'workflow_dispatch']) {
     assert.equal(select(event, name, 'all', process.cwd(), false).python, true);
-    assert.equal(select(event, name, 'hyprial', process.cwd(), false).unit, true);
+    assert.equal(select(event, name, 'mobe', process.cwd(), false).unit, true);
   }
 });
 
 for (const target of ['dev', 'main', 'intg/gui']) {
   for (const path of ['README.md', 'src/gui/client/gui-workspace.inc.js', nativeSource,
-    'src/hyprial/cli.py', '.github/workflows/gate-python.yml', 'src/gui/integration/unknown.mjs']) {
+    'src/mobe/cli.py', '.github/workflows/gate-python.yml', 'src/gui/integration/unknown.mjs']) {
     test(`tier ${target}: ${path}`, t => {
       const r = repository(t);
       const base = r.commit('README.md', 'base');
@@ -213,7 +213,7 @@ for (const target of ['dev', 'main', 'intg/gui']) {
       const event = { pull_request: { base: { sha: base, ref: target }, head: { sha: head } } };
       const focused = target === 'intg/gui' &&
         ['README.md', 'src/gui/client/gui-workspace.inc.js', nativeSource].includes(path);
-      for (const project of ['all', 'hyprial']) {
+      for (const project of ['all', 'mobe']) {
         const result = select(event, 'pull_request', project, r.cwd, false);
         assert.equal(project === 'all' ? result.python : result.unit, !focused);
         assert.equal(result.gui_integration, !(target === 'intg/gui' && path === 'README.md'));
@@ -248,11 +248,11 @@ test('shallow PR history deepens to a real diff instead of failing comparison', 
   r.git('checkout', '-b', 'pr');
   // 130 commits between the merge base and head: the fixed depth of 128 is
   // three short, while the object itself remains present from the base fetch.
-  for (let i = 0; i < 130; i += 1) r.commit('src/hyprial/daemon/example.py', `change ${i}`);
+  for (let i = 0; i < 130; i += 1) r.commit('src/mobe/daemon/example.py', `change ${i}`);
   const head = r.git('rev-parse', 'HEAD');
   const checkout = mkdtempSync(join(tmpdir(), 'ci-scope-shallow-pr-'));
   t.after(() => rmSync(checkout, { recursive: true, force: true }));
   execFileSync('git', ['clone', '--depth=1', '--branch', 'pr', `file://${r.cwd}`, checkout], { stdio: 'pipe' });
   const event = { pull_request: { base: { sha: base }, head: { sha: head } } };
-  assert.deepEqual(changedPaths(event, 'pull_request', checkout, true), ['src/hyprial/daemon/example.py']);
+  assert.deepEqual(changedPaths(event, 'pull_request', checkout, true), ['src/mobe/daemon/example.py']);
 });

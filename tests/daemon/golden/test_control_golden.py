@@ -23,12 +23,12 @@ from collections.abc import Callable
 import pytest
 import yaml
 
-from hyprial.biz.impl.routine.execution.service import RoutineService
-from hyprial.daemon.impl.cells.actor import CellActorRegistry
-from hyprial.daemon.impl.composition.cells import cell_runtime
-from hyprial.daemon.impl.pac.graphs.edits import add_node, create_graph
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.biz.impl.routine.execution.service import RoutineService
+from mobe.daemon.impl.cells.actor import CellActorRegistry
+from mobe.daemon.impl.composition.cells import cell_runtime
+from mobe.daemon.impl.pac.graphs.edits import add_node, create_graph
+from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
 from tests.daemon.cells.actor.actor_support import wait_until
 from tests.support.golden.app import (
     ALPHA,
@@ -381,7 +381,7 @@ def test_control_golden(
     golden_daemon: Callable[..., GoldenDaemon], name: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     if name == "agents":
-        from hyprial.daemon.impl.cells.runtime.service import CellRuntime
+        from mobe.daemon.impl.cells.runtime.service import CellRuntime
 
         monkeypatch.setattr(CellRuntime, "start", lambda _runtime: None)
     options, scenario = SCENARIOS[name]

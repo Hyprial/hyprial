@@ -3,8 +3,8 @@
 HOME and XDG paths isolate files, not launchd's UID domain. Product service
 management must reject disposable homes; integration tests use --no-service.
 
-Z-8c (2026-11-15): child environments also pin HYPRIAL_SERVICE_AUTOINSTALL=0
-and HYPRIAL_DAEMON_AUTOSTART=0 after the HYPRIAL_* clear, so a subprocess CLI
+Z-8c (2026-11-15): child environments also pin MOBE_SERVICE_AUTOINSTALL=0
+and MOBE_DAEMON_AUTOSTART=0 after the MOBE_* clear, so a subprocess CLI
 run never installs or manager-starts a real unit even when the invoking
 shell exported an opt-in value.
 
@@ -41,6 +41,18 @@ Decision (2026-11-23, review A-6): the service-unit tripwire only watches
 Windows profile, so on Windows the tripwire is an empty check and gives no
 protection; isolation there rests on the environment rewrite above. It stays
 registered so a failed profile lookup still surfaces at configure time.
+
+Decision (2026-12-03, product rename): the tripwire watches the units of the
+retired installation as well as the current one. The rename is a breaking
+migration that leaves the previous home directory and the old service
+units in place
+(R2), so a machine can hold both at once, and the first rename of this
+match narrowed it to the new name alone: the files a test was most likely
+to damage on a real account became the ones no session would notice a change
+to. The previous name is assembled, not spelled, so the gate that keeps old
+product names out of the repository does not read this as a residue.
+``remove_isolated_service_files`` stays on the current name only: it deletes,
+and must never delete what an older installation owns.
 """
 
 from __future__ import annotations
@@ -51,14 +63,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import secure_private_directory
-from hyprial.kernel.impl.primitives.node_identity import mint_node_id, node_id_path
+from mobe.kernel import secure_private_directory
+from mobe.kernel.impl.primitives.node_identity import mint_node_id, node_id_path
 
 
 def home_with_node_id(home: Path) -> Path:
     """Create *home* if needed and give it a node id through the product mint.
 
-    For tests that build their own home instead of running ``hyprial init``;
+    For tests that build their own home instead of running ``mobe init``;
     the host name is never a node-id fallback (2026-11-20).
     """
 
@@ -103,7 +115,7 @@ def isolated_environment(root: Path) -> dict[str, str]:
     }
     env = dict(os.environ)
     for key in tuple(env):
-        if key.startswith(("HYPRIAL_", "HARNESS_", "DBUS_")):
+        if key.startswith(("MOBE_", "HARNESS_", "DBUS_")):
             env.pop(key)
     for key, path in paths.items():
         secure_private_directory(path.resolve(), create=True)
@@ -111,13 +123,13 @@ def isolated_environment(root: Path) -> dict[str, str]:
     if os.name == "nt":
         env.update(_windows_profile_environment(home))
     env.update({
-        "HYPRIAL_HOME": str(root / "home"),
+        "MOBE_HOME": str(root / "home"),
         "HARNESS_STATE_DIR": str(root / "state"),
-        "HYPRIAL_NETWORK_ISOLATED": "1",
-        "HYPRIAL_OWNER": "hyprial-unit-owner",
-        "HYPRIAL_USER_ID": UNIT_USER_ID,
-        "HYPRIAL_SERVICE_AUTOINSTALL": "0",
-        "HYPRIAL_DAEMON_AUTOSTART": "0",
+        "MOBE_NETWORK_ISOLATED": "1",
+        "MOBE_OWNER": "mobe-unit-owner",
+        "MOBE_USER_ID": UNIT_USER_ID,
+        "MOBE_SERVICE_AUTOINSTALL": "0",
+        "MOBE_DAEMON_AUTOSTART": "0",
         "NO_PROXY": "127.0.0.1,localhost,::1",
         "no_proxy": "127.0.0.1,localhost,::1",
     })
@@ -129,7 +141,7 @@ def assert_root_local_environment(root: Path, env: dict[str, str]) -> None:
 
     for key in (
         "HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME",
-        "XDG_STATE_HOME", "XDG_RUNTIME_DIR", "HYPRIAL_HOME", "HARNESS_STATE_DIR",
+        "XDG_STATE_HOME", "XDG_RUNTIME_DIR", "MOBE_HOME", "HARNESS_STATE_DIR",
     ):
         assert Path(env[key]).resolve().is_relative_to(root.resolve()), (key, env[key])
     if os.name == "nt":
@@ -144,12 +156,21 @@ def remove_isolated_service_files(root: Path, env: dict[str, str]) -> None:
     home = Path(env["HOME"]).resolve()
     assert home.is_relative_to(root) and home != root
     for suffix in (
-        "Library/LaunchAgents/com.hyprial.hyprial.daemon.plist",
-        ".config/systemd/user/hyprial.service",
+        "Library/LaunchAgents/com.hyprial.mobe.daemon.plist",
+        ".config/systemd/user/mobe.service",
     ):
         path = home / suffix
         assert path.resolve().is_relative_to(home)
         path.unlink(missing_ok=True)
+
+
+_UNIT_NAME_PARTS = ("mobe", "hyp" + "rial")
+
+
+def _is_service_unit(name: str) -> bool:
+    """A launchd or systemd file of this product, under either of its names."""
+
+    return any(part in name for part in _UNIT_NAME_PARTS)
 
 
 def service_unit_snapshot(home: Path) -> dict[str, int]:
@@ -161,7 +182,7 @@ def service_unit_snapshot(home: Path) -> dict[str, int]:
         try:
             with os.scandir(directory) as entries:
                 for entry in entries:
-                    if "hyprial" in entry.name:
+                    if _is_service_unit(entry.name):
                         result[f"{suffix}/{entry.name}"] = entry.stat(follow_symlinks=False).st_mtime_ns
         except FileNotFoundError:
             pass

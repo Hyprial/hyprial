@@ -7,38 +7,38 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents.actor.ports import AgentMutationCompleted, BindAgentCommand
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.kernel import (
+from mobe.identity.impl.agents.actor.ports import AgentMutationCompleted, BindAgentCommand
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.kernel import (
     LIFECYCLE_OPERATION_DEADLINE_SECONDS,
     LIFECYCLE_WAIT_MARGIN_SECONDS,
 )
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.correlation.correlation import CompletionReceipt
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
+from mobe.daemon.impl.correlation.correlation import CompletionReceipt
+from mobe.daemon.impl.harnesses.runtime.ports import (
     HarnessLaunchProjection,
     HarnessMutationCompleted,
 )
-from hyprial.daemon.impl.lifecycle.lifecycle_receipts import (
+from mobe.daemon.impl.lifecycle.lifecycle_receipts import (
     LifecycleMutationFailed,
     MutationProvenance,
 )
-from hyprial.kernel import LifecycleMutationCompleted
-from hyprial.kernel import LifecycleMutationRequest
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.kernel import LifecycleMutationCompleted
+from mobe.kernel import LifecycleMutationRequest
+from mobe.daemon.impl.lifecycle_manager import (
     LifecyclePorts,
     LifecycleProcessManager,
     LifecycleSpec,
     SessionLifecycleSpec,
 )
-from hyprial.daemon.impl.network.route_ports import (
+from mobe.daemon.impl.network.route_ports import (
     DropRouteCommand,
     EnsureRouteCommand,
     RouteMutationCompleted,
     RouteMutationFailed,
     RouteSpec,
 )
-from hyprial.daemon.impl.operations.session_ports import (
+from mobe.daemon.impl.operations.session_ports import (
     SessionMutationCompleted,
     SessionMutationProjection,
 )
