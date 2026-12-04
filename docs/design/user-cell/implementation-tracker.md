@@ -70,7 +70,7 @@
 | [UC01 · #156](https://github.com/Hyprial/mobe/pull/156) | `70f985c5`，[独审 PASS](https://github.com/Hyprial/mobe/pull/156#issuecomment-7385493968)，[CI 第二次 gate](https://github.com/Hyprial/mobe/actions/runs/47153469132/attempts/2) | 本 PR 的 12 项通过；同一 head 的[另一运行](https://github.com/Hyprial/mobe/actions/runs/47156929116)留下失败 gate，已收回交接，等待 GitHub 提交总判定和本 PR 检查均通过。 |
 | [UC02 · #157](https://github.com/Hyprial/mobe/pull/157) | `05af6614`，[独审 PASS](https://github.com/Hyprial/mobe/pull/157#issuecomment-7387082197)，[CI](https://github.com/Hyprial/mobe/actions/runs/47164761964)，[macOS 对照复测](https://github.com/Hyprial/mobe/pull/157#issuecomment-7387070575) | 已转正式，当前提交 12/12 通过，待合并。 |
 | [UC03a · #160](https://github.com/Hyprial/mobe/pull/160) | `3ce2f4f0`，独立基线 `dev@2b9cbf47`，4 文件，58 项本地测试通过。[17 组数据及端口约定](https://github.com/Hyprial/mobe/blob/3ce2f4f06ad74c471588daa1a0b3ca5d5f5536ce/docs/design/user-cell/storage-and-codec-vectors.md) | [独审 PASS](https://github.com/Hyprial/mobe/pull/160#issuecomment-7387323719)，[CI 12/12 通过](https://github.com/Hyprial/mobe/actions/runs/47167565745)，待合并。 |
-| [UC03 · #162](https://github.com/Hyprial/mobe/pull/162) | 基于 #160 的 `3ce2f4f0`，head `b170609c`，增量 11 文件。17 组 codec 和副本输入及 Cell 测试 555 项通过，已送独审。 | WIP 开发与验证按单一受信 issuer 的假设推进。定稿需 D1，合入还需步骤 5 两项前置进入 dev。 |
+| [UC03 · #162](https://github.com/Hyprial/mobe/pull/162) | 基于 #160 的 `3ce2f4f0`，head `af2bdb4d`，增量 15 文件。补上从永久绑定核对 issuer、sub 和 writer 的正常组装入口；5 个回归样本由红转绿，Cell、组装与账号绑定测试 710 项通过，已就新提交送独审。 | WIP 开发与验证按单一受信 issuer 的假设推进。定稿需 D1，合入还需步骤 5 两项前置进入 dev。 |
 
 合入顺序为 #156 → #157 → #160 → UC03 产品片。UC03a 拆自原计划允许先行的准备工作。对 `dev@2b9cbf47` 再核对，原生登录、旧模型配置方法和原生凭据启动路径仍在。D1 及步骤 5 的两项实现证据待齐。[三张卡的交接记录](https://github.com/Hyprial/mobe/pull/147#issuecomment-7387749440)。实际合入后补记 merge SHA。
 
