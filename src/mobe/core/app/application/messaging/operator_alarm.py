@@ -10,11 +10,7 @@ from typing import Any, TYPE_CHECKING
 from uuid import uuid4
 
 from mobe.daemon import Alarm
-from mobe.core.domain.messaging.user_delivery import (
-    UserDeliveryPort,
-    UserDeliveryRequest,
-    UserDeliveryResult,
-)
+from mobe.core.runtime.ports.interface import UserDeliveryPort, UserDeliveryRequest, UserDeliveryResult
 from mobe.kernel import (
     AdmissionResult,
     EffectCompleted,

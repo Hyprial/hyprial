@@ -11,7 +11,7 @@ from uuid import uuid4
 from mobe.kernel import ActorSpec, AdmissionResult
 
 if TYPE_CHECKING:
-    from mobe.core.domain.messaging.user_delivery.receiver  import UserDeliveryResult
+    from mobe.core.runtime.ports.interface import UserDeliveryReceipts, UserDeliveryResult
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,13 +68,12 @@ class _Reply:
 
 class UserDeliveryLedgerAuthority:
     def __init__(
-        self, store, *, capacity=128, completion_timeout=2.0, actor_host=None
+        self, store: UserDeliveryReceipts, *, capacity=128, completion_timeout=2.0, actor_host=None
     ):
         if completion_timeout <= 0:
             raise ValueError("completion_timeout must be positive")
         if actor_host is None:
             raise ValueError("user delivery ledger authority requires an actor host")
-        self.path = store.path
         self._store = store
         self._capacity = capacity
         self._completion_timeout = completion_timeout

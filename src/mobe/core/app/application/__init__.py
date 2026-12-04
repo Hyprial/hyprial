@@ -17,6 +17,8 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
+
+from mobe.core.runtime.ports.interface import Registration, UserDeliveryPort
 from mobe.core.app.composition.actors import ActorHostRegistry, create_generation_scheduler
 from mobe.core.app.correlation.bounded_cadence  import BoundedCadence
 from mobe.core.edge.services.service_connect  import CatalogEntry
@@ -58,7 +60,6 @@ from mobe.core.domain.cells.kinds.org import OrgContextMesh
 from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
 from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.kernel import PersistentConfigStore
-from mobe.core.domain.messaging.user_delivery import ZenohUserDeliveryEndpoint, ZenohUserDeliveryTransport
 from mobe.kernel import (
     FORWARDING_COMMAND_ENV,
     FORWARDING_UP_ENV,
@@ -90,7 +91,6 @@ from mobe.core.app.application.ports import (
     RoutineRuntimeFactory,
     RoutineServicePort,
     RoutineTextLoader,
-    RoutineTemplateRenderer,
     UsageCollection,
 )
 from mobe.core.app.operations.watchdog_actor import AsyncInboxWatchdog as InboxWatchdog
@@ -107,7 +107,9 @@ from mobe.core.runtime.agent.desired_state  import (
     DesiredStateStore,
 )
 from mobe.core.app.composition.cells.reconcile import CellReconcileStartBarrier
-from mobe.core.app.composition  import (
+from mobe.core.app.composition import (
+    build_model_provider,
+    build_provider_accounts,
     AgentSessionDomains,
     CorrelatedDomainEvents,
     HarnessPortClient,
@@ -274,7 +276,6 @@ class DaemonApplication(
         reply_reminder_consumer_factory: ReplyReminderConsumerFactory | None = None,
         routine_runtime_factory: RoutineRuntimeFactory,
         routine_text_loader: RoutineTextLoader,
-        routine_template_renderer: RoutineTemplateRenderer,
         keepalive_duration: float = 5.0,
         forwarding_discovery: ForwardingEndpoints | None = None,
         forwarding_environment: Mapping[str, str] | None = None,
@@ -286,6 +287,8 @@ class DaemonApplication(
         legacy_timer_home: Path | None = None,
     ) -> None:
         self.state_dir = Path(state_dir)
+        self.model_provider = build_model_provider(self.state_dir)
+        self.provider_accounts = build_provider_accounts(self.state_dir)
         self._exposure_store = ExposureStore(self.state_dir / "network-exposures.json")
         self.socket_path = Path(socket_path)
         self.node_id = node_id
@@ -423,7 +426,6 @@ class DaemonApplication(
         # biz imports (IR-DAEMON-003).
         self._routine_runtime_factory = routine_runtime_factory
         self._routine_text_loader = routine_text_loader
-        self._routine_template_renderer = routine_template_renderer
         self._hook_consumers_factory = hook_consumers
         self._hook_consumers: Mapping[str, Any] | None = None
         self._service_discovery = service_discovery
@@ -469,8 +471,8 @@ class DaemonApplication(
         self._init_adapter_operations()
         self._endpoint: ZenohInboxEndpoint | None = None
         self._status_endpoint: DeliveryStatusEndpoint | None = None
-        self._user_endpoint: ZenohUserDeliveryEndpoint | None = None
-        self._user_delivery: ZenohUserDeliveryTransport | None = None
+        self._user_endpoint: Registration | None = None
+        self._user_delivery: UserDeliveryPort | None = None
         # True only between the runtime assigning ``_user_delivery`` and
         # shutdown clearing it: outside that span a missing transport is
         # "not wired yet / already torn down", not "not configured".
@@ -881,7 +883,6 @@ class DaemonApplication(
         usage_factory: UsageCollectionFactory,
         routine_runtime_factory: RoutineRuntimeFactory,
         routine_text_loader: RoutineTextLoader,
-        routine_template_renderer: RoutineTemplateRenderer,
         quota_evaluator_factory: QuotaEvaluatorFactory | None = None,
         quota_hook_consumer_factory: QuotaHookConsumerFactory | None = None,
         reply_reminder_consumer_factory: ReplyReminderConsumerFactory | None = None,
@@ -924,7 +925,6 @@ class DaemonApplication(
             service_discovery=service_discovery,
             routine_runtime_factory=routine_runtime_factory,
             routine_text_loader=routine_text_loader,
-            routine_template_renderer=routine_template_renderer,
             keepalive_duration=keepalive_duration_from_environment(),
             forwarding_environment=forwarding_environment,
             forwarding_policy=policy,

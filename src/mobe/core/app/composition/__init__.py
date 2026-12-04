@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+from mobe.core.edge.adapters.provider.magpie.interface import MagpieAccounts, MagpieManagement, MagpieProvider
+from mobe.core.runtime.ports import ModelProviderPort
+
 from .events import (  # noqa: F401
     CorrelatedDomainEvents,
     DomainCommandError,
@@ -32,7 +37,18 @@ from .views import (  # noqa: F401
     harness_launch_projection,
 )
 
+def build_model_provider(state_dir: Path) -> ModelProviderPort:
+    """Create the runtime port without starting a service or opening credentials."""
+    return MagpieProvider(state_dir / "model-provider")
+
+
+def build_provider_accounts(state_dir: Path) -> MagpieAccounts:
+    return MagpieAccounts(MagpieManagement(MagpieProvider(state_dir / "model-provider")))
+
+
 __all__ = [
+    "build_provider_accounts",
+    "build_model_provider",
     "AgentSessionDomains", "AgentDirectoryFacade", "AgentIdentityProjectionView",
     "AgentLivenessProjectionFacade", "CorrelatedDomainEvents", "DomainCommandError",
     "HarnessPortClient", "LarkDesiredStatePort", "LarkPortClient", "harness_launch_projection",

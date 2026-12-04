@@ -17,10 +17,11 @@ Normalisation is an explicit allowlist and nothing else:
 
 - the test's tmp root (and with it the socket path) becomes ``<tmp>``;
 - a ``pid`` key holding this process id becomes ``<pid>``;
-- the keys in ``KEY_PLACEHOLDERS`` (a filesystem mtime and a monotonic age,
-  neither driven by the frozen wall clock) become their named placeholder
-  suffixed with the value's JSON type (``<fs-mtime-ms:int>``), so a type
-  change of those fields still shows in the diff;
+- the keys in ``KEY_PLACEHOLDERS`` (a filesystem mtime, a monotonic age and
+  the opaque runtime-incarnation diagnostic hash, none driven by the frozen
+  wall clock) become their named placeholder suffixed with the value's JSON
+  type (``<fs-mtime-ms:int>``), so a type change of those fields still shows
+  in the diff;
 - the MAC half of an inbox-batch cursor (``<payload>.<mac>``) becomes
   ``<cursor-mac>``: its key hashes the inbox database path, i.e. the tmp root.
   The cursor payload itself is kept verbatim;
@@ -57,6 +58,7 @@ _CURSOR = re.compile(r"(eyJ[A-Za-z0-9_-]{16,})\.[A-Za-z0-9_-]{22}(?![A-Za-z0-9_-
 KEY_PLACEHOLDERS = {
     "agentHomeMtimeMs": "fs-mtime-ms",
     "heartbeatAgeSeconds": "monotonic-age-s",
+    "runtimeIncarnation": "runtime-incarnation",
 }
 SNAPSHOT_ROOT = (
     Path(__file__).resolve().parents[2] / "daemon" / "golden" / "snapshots"
@@ -131,12 +133,12 @@ class _Normaliser:
             return {str(k): self(v, str(k)) for k, v in value.items()}
         if isinstance(value, list):
             return [self(item) for item in value]
+        if key in KEY_PLACEHOLDERS and value is not None:
+            return f"<{KEY_PLACEHOLDERS[key]}:{_json_type(value)}>"
         if isinstance(value, str):
             return self._string(value)
         if key == "pid" and value == os.getpid():
             return "<pid>"
-        if key in KEY_PLACEHOLDERS and value is not None:
-            return f"<{KEY_PLACEHOLDERS[key]}:{_json_type(value)}>"
         return value
 
 

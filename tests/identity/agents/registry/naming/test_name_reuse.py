@@ -62,6 +62,35 @@ def test_every_create_path_reuses_a_destroyed_name_as_a_new_agent(
 
 
 @pytest.mark.usefixtures("id_form")
+def test_named_release_checks_owner_incarnation_and_preserves_default_binding(registry):
+    from dataclasses import replace
+    from mobe.identity import BindAgentCommand, ReleaseAgentCommand
+    from mobe.core.domain.cells.kinds.agent.registry.config_binding import AgentIncarnationMismatch
+    from mobe.kernel import canonical_agent_uri, member_actor_uri
+
+    original = registry.create("foo")
+    member_uri = canonical_agent_uri(OWNER, NODE, member_actor_uri("foo", "editor"))
+    release = _lifecycle("forward", 1, ReleaseAgentCommand("r", member_uri))
+    registry.destroy("foo")
+    current = registry.create("foo")
+    old, _, _ = registry.apply_lifecycle(
+        _lifecycle("forward", 0, BindAgentCommand("b", current.uri, "pi", "headless", "prior"))
+    )
+    active, _, _ = registry.apply_lifecycle(
+        _lifecycle("forward", 2, BindAgentCommand("b2", current.uri, "pi", "headless", "live"))
+    )
+    assert active.resource_token != old.resource_token
+    stale = _lifecycle("compensation", 3, ReleaseAgentCommand("r2", current.uri), old.resource_token)
+    rejected, _, _ = registry.apply_lifecycle(replace(stale, expected_entity_token=current.entity_token))
+    assert not rejected.changed
+    with pytest.raises(AgentIncarnationMismatch):
+        registry.apply_lifecycle(replace(release, expected_entity_token=original.entity_token))
+    receipt, _, _ = registry.apply_lifecycle(replace(release, expected_entity_token=current.entity_token))
+    assert not receipt.changed
+    assert registry.lifecycle_binding(current.uri)["sessionId"] == "live"
+
+
+@pytest.mark.usefixtures("id_form")
 def test_the_home_create_claim_reuses_a_destroyed_name(homed: AgentRegistry) -> None:
     first = homed.create("foo")
     homed.destroy("foo")

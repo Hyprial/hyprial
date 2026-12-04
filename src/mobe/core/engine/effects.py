@@ -1,4 +1,11 @@
 # Decision record (file header; no inline comments by repository rule):
+# - Constructor rollback (2026-12-04): if any worker's start raises, the
+#   lane is closed under its condition so already-started workers see
+#   closed with no pending tokens and return, then only the started threads
+#   are joined under one shared deadline before the original exception
+#   propagates. Normal idle parking stays an untimed condition wait; the
+#   exact wait/join call surface is pinned by the unbounded-waits gate test.
+# mobe-unbounded-wait-allow: wait - idle workers release the lane condition and recheck queue, closed and pending on submit, settle, close or constructor-rollback notification
 # - Completion re-send (D2 hazard): an owner keeps its mailbox across a
 #   restart and accepts tells while restart_pending, so re-sending every
 #   retry interval regardless of the admission result would pile duplicate
@@ -140,8 +147,19 @@ class EffectLane(Generic[RequestT, ResultT]):
             threading.Thread(target=self._run, name=f"{name}-{i}", daemon=True)
             for i in range(workers)
         )
-        for thread in self._threads:
-            thread.start()
+        started: list[threading.Thread] = []
+        try:
+            for thread in self._threads:
+                thread.start()
+                started.append(thread)
+        except BaseException:
+            with self._condition:
+                self._closed = True
+                self._condition.notify_all()
+            deadline = time.monotonic() + 5.0
+            for thread in started:
+                thread.join(max(0.0, deadline - time.monotonic()))
+            raise
 
     def submit(self, request: EffectRequest[RequestT]) -> AdmissionResult:
         result = self.reserve(request.operation_id, request.generation)

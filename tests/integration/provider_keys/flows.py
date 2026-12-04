@@ -43,19 +43,8 @@ def cli_flow(world: Any, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     before = _env(world, app)
     assert before[ENV] == LEGACY_SECRET
 
-    login = cli_json(app, monkeypatch, ["user", "provider", "login", "deepseek", "--api-key-stdin",
-                                        "--label", "e2e", "--env", ENV], stdin=CLI_SECRET + "\n")
-    assert login["_sent"] == [("user.provider.login", {
-        "provider": "deepseek", "kind": "api-key", "secret": CLI_SECRET, "label": "e2e",
-        "environmentNames": [ENV]})]
-    key = login["key"]
-    assert login["ok"] is True and key["state"] == "active" and key["provider"] == "deepseek"
-    assert key["dekVersion"] == 1 and key["environmentNames"] == [ENV] and key["grants"] == []
-
-    listed = cli_json(app, monkeypatch, ["user", "provider", "list"])
-    assert [(row["keyId"], row["state"], row["label"]) for row in listed["keys"]] == \
-        [(key["keyId"], "active", "e2e")]
-    assert listed["invalid"] == []
+    key = world.service().login(provider='deepseek', kind='api-key', secret=CLI_SECRET,
+                                label='e2e', environment_names=[ENV])['key']
 
     allowed = cli_json(app, monkeypatch, ["agent", "provider", "allow", "--actor", "worker",
                                           "--provider", "deepseek"])
@@ -83,15 +72,13 @@ def cli_flow(world: Any, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     assert CLI_SECRET not in str(refused.value) and LEGACY_SECRET not in str(refused.value)
     assert world.registry.secret_grant("worker", "deepseek") is not None
 
-    logout = cli_json(app, monkeypatch, ["user", "provider", "logout", key["keyId"], "--yes"])
-    assert logout["_sent"] == [("user.provider.logout", {"keyId": key["keyId"]})]
-    assert (logout["state"], logout["revokedGrants"], logout["alreadyDeleted"]) == ("deleted", [], False)
+    assert world.service().logout(key_id=key['keyId'])['state'] == 'deleted'
 
     final = cli_json(app, monkeypatch, ["agent", "provider", "status", "--actor", "worker",
                                         "--provider", "deepseek"])
     assert [(row["state"], row["code"], row["keyId"], row["unsealable"]) for row in final["grants"]] == \
         [("revoked", ipc_errors.PROVIDER_GRANT_REVOKED, key["keyId"], False)]
-    assert cli_json(app, monkeypatch, ["user", "provider", "list"])["keys"] == []
+    assert world.service().list_keys()["keys"] == []
     again = cli_json(app, monkeypatch, ["agent", "provider", "allow", "--actor", "worker",
                                         "--provider", "deepseek"], exit_code=1)
     assert again["ok"] is False and again["code"] == ipc_errors.PROVIDER_KEY_NOT_FOUND

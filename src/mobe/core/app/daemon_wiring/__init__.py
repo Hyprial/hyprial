@@ -1,6 +1,6 @@
 """Explicit upper composition callbacks for DaemonApplication."""
 
-from .routines import routine_runtime_factory, routine_template_renderer, routine_text_loader
+from .routines import routine_runtime_factory, routine_text_loader
 from .usage import usage_factory
 from .quota import quota_evaluator_factory, quota_hook_consumer_factory
 from .hooks import hook_consumers, reply_reminder_consumer_factory
@@ -43,7 +43,6 @@ def daemon_dependencies():
         "hook_consumers": hook_consumers,
         "routine_runtime_factory": routine_runtime_factory,
         "routine_text_loader": routine_text_loader,
-        "routine_template_renderer": routine_template_renderer,
         "service_discovery": service_discovery,
     }
 

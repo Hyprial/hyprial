@@ -97,6 +97,35 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.module("conversations", f"from {IMPL}.cells.leaf import VALUE\nfrom {IMPL}.orgfs.leaf import VALUE as OTHER\n")
         self.assert_clean()
 
+    def test_user_delivery_rules_reject_concrete_imports_and_accept_the_port(self):
+        policy = "mobe.core.domain.messaging.user_delivery"
+        wire = "mobe.core.edge.adapters.transport.user_delivery"
+        ledger = "mobe.core.edge.adapters.storage.user_delivery.ledger"
+        app = "mobe.core.app.application.messaging"
+        def put(module, contents):
+            self.write("src/" + module.replace(".", "/") + ".py", contents)
+
+        port = "mobe.core.runtime.ports.interface"
+        put(port, '__all__ = ["UserDeliveryPort"]\nclass UserDeliveryPort: pass')
+        put(policy + ".receiver", "class Receiver: pass")
+        put(wire + ".transport", "class Transport: pass")
+        put(ledger, "class Ledger: pass")
+        for origin, target, name, rule in (
+            (policy + ".example", wire + ".transport", "Transport", "user-delivery-policy"),
+            (policy + ".example", ledger, "Ledger", "user-delivery-policy"),
+            (app + ".example", wire + ".transport", "Transport", "messaging-user-port"),
+            (app + ".example", ledger, "Ledger", "messaging-user-port"),
+            (wire + ".example", policy + ".receiver", "Receiver", "user-delivery-port-only"),
+            (ledger, policy + ".receiver", "Receiver", "user-delivery-port-only"),
+            ("mobe.core.runtime.ports.user_delivery", policy + ".receiver", "Receiver", "user-delivery-port-only"),
+        ):
+            with self.subTest(origin=origin, target=target):
+                put(origin, f"from {target} import {name}")
+                _, violations = self.intra()
+                self.assertIn("intra/" + rule, {v["rule"] for v in violations})
+                put(origin, f"from {port} import UserDeliveryPort")
+                self.assertEqual(self.intra()[1], [])
+
     def test_network_direct_imports_of_each_forbidden_package_fail(self):
         for forbidden in ("orgfs", "cells", "conversations"):
             with self.subTest(forbidden=forbidden):
@@ -405,7 +434,13 @@ class IntraDomainRuleTableTests(unittest.TestCase):
         self.assertEqual(rows["intra/conversations-isolation"], ((f"{IMPL}.conversations",), tuple(
             f"{IMPL}.{name}" for name in ("inbox", "application", "network", "composition", "links", "threads"))))
         self.assertEqual(rows["intra/user-delivery-isolation"], ((f"{IMPL}.adapters.user_delivery",), (*isolated, f"{IMPL}.threads")))
-        self.assertEqual(len(rows), 8)
+        user = "mobe.core.domain.messaging.user_delivery"
+        adapters = ("mobe.core.edge.adapters.transport.user_delivery", "mobe.core.edge.adapters.storage.user_delivery.ledger")
+        self.assertEqual(rows["intra/user-delivery-policy"], ((user,), ("mobe.core.edge.adapters.transport", adapters[1])))
+        self.assertEqual(rows["intra/messaging-user-port"], (("mobe.core.app.application.messaging",), adapters))
+        self.assertEqual(rows["intra/user-delivery-port-only"], ((*adapters, "mobe.core.runtime.ports.interface", "mobe.core.runtime.ports.user_delivery"),
+                         tuple(f"{user}.{name}" for name in ("actor", "ledger_actor", "receiver"))))
+        self.assertEqual(len(rows), 11)
 
     def test_allowances_are_pinned(self):
         self.assertEqual({(row.source, row.target) for row in GATE.INTRA_DOMAIN_ALLOWANCES}, set())

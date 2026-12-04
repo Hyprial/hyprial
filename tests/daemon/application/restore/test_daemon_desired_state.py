@@ -241,7 +241,7 @@ def test_interactive_channel_telemetry_rejects_unsafe_shapes(
         InteractiveSession.from_json(record, "interactiveSessions[0]")
 
 
-def test_provider_registry_is_keyed_and_only_restores_managed_headless_specs(
+def test_member_launches_persist_and_stopped_members_are_excluded_from_restore(
     tmp_path: Path,
 ) -> None:
     store = DesiredStateStore(tmp_path / "desired-state.json")
@@ -254,9 +254,21 @@ def test_provider_registry_is_keyed_and_only_restores_managed_headless_specs(
     assert store.load().harnesses == (replacement,)
     assert store.remove_harness("pi", "squire").harnesses == ()
 
-    invalid = HarnessLaunchSpec("codex", "tui", False)
-    with pytest.raises(DesiredStateError, match="must be headless"):
-        store.upsert_harness(invalid)
+    from threading import Event
+    from types import SimpleNamespace
+    from mobe.core.app.application.restore import _RestoreMixin
+
+    interactive = HarnessLaunchSpec("codex", "tui", False, status="stopped", session_ref="saved")
+    store.upsert_harness(interactive)
+    store.upsert_harness(replacement)
+    reopened = DesiredStateStore(tmp_path / "desired-state.json")
+    assert interactive in reopened.load().harnesses
+    candidates = []
+    app = SimpleNamespace(_harnesses=object(), stop_event=Event(), desired_state=reopened,
+                          _classify_restore_specs=lambda specs: candidates.extend(specs) or (),
+                          _log=lambda *args, **kw: None)
+    _RestoreMixin._restore_harnesses(app)
+    assert candidates == [replacement]
 
 
 def _write_legacy_document(path: Path, channel_pins: object) -> None:
@@ -416,9 +428,6 @@ def test_kp116_legacy_channel_pin_never_binds_a_new_same_name_agent(
         from mobe.core.app.composition.cells import (
             agent_adapter_bindings_or_unknown,
         )
-        from tests.support.identity.cell_runtime import registry_cell_runtime
-
-        registry_cell_runtime(app)
         assert agent_adapter_bindings_or_unknown(app, new) == ()
     finally:
         _TEST_APPLICATIONS.remove(app)

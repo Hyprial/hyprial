@@ -47,8 +47,7 @@ def _refused_launch(world, app) -> SecretResolutionError:
 
 def test_replayed_grant_after_revoke_and_restart_is_refused_at_launch(world, launch_clock):
     app = ipc_app(world)
-    key = invoke(app, api.USER_PROVIDER_LOGIN, {"provider": "deepseek", "kind": "api-key", "secret": CLI_SECRET,
-                                                "environmentNames": [ENV]})["key"]
+    key = world.service().login(provider='deepseek', kind='api-key', secret=CLI_SECRET, environment_names=[ENV])['key']
     invoke(app, api.AGENT_PROVIDER_ALLOW, {"agent": "worker", "provider": "deepseek", "keyId": key["keyId"]})
     assert dict(compose(world, app).environment.for_exec())[ENV] == CLI_SECRET
     path = storage.grant_path(world.ref().agent, "deepseek")

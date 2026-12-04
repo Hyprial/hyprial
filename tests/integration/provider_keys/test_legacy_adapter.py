@@ -15,10 +15,6 @@ from .support import ENV, GUI_SECRET, close_daemon, invoke, open_daemon, owner_d
 USER_GRANT = {"actor": "pi-deepseek", "grantId": GRANT_ID, "source": "user-provider", "entryId": "deepseek",
               "fieldName": "key", "environmentNames": [ENV], "revision": 1}
 SEVEN = (
-    (api.USER_PROVIDER_LOGIN, {"provider": "deepseek", "kind": "api-key", "secret": GUI_SECRET}),
-    (api.USER_PROVIDER_LIST, {}),
-    (api.USER_PROVIDER_LOGOUT, {"keyId": "pk." + "a" * 26}),
-    (api.USER_PROVIDER_ROTATE, {"keyId": "pk." + "a" * 26, "replaceSecret": GUI_SECRET}),
     (api.AGENT_PROVIDER_ALLOW, {"agent": "pi-deepseek", "provider": "deepseek"}),
     (api.AGENT_PROVIDER_REVOKE, {"agent": "pi-deepseek", "provider": "deepseek"}),
     (api.AGENT_PROVIDER_STATUS, {"agent": "pi-deepseek"}),

@@ -67,6 +67,18 @@ def test_distinct_adapters_in_one_family_have_distinct_implementation_ownership(
     assert GATE.rules.selector_matches("=edge.adapters", "mobe.core.edge.adapters.impl.selection")
 
 
+def test_magpie_has_its_own_concrete_provider_boundary():
+    provider = "mobe.core.edge.adapters.provider"
+    source = f"{provider}.magpie.service"
+    own = f"{provider}.magpie.gateway"
+    other = f"{provider}.provider_keys.policy"
+    files = {path(source): f"from {own} import X\n", path(own): "X = 1\n"}
+    assert not GATE.judge(files)["red"]
+    report = GATE.judge({**files, path(source): f"from {other} import X\n", path(other): "X = 1\n"})
+    assert hits(report)[source, "edge.adapters.provider"]["target"] == other
+    assert any(row["kind"] == "public-face-bypass" and row["target"] == other for row in report["others"])
+
+
 def test_concrete_storage_and_app_assembly_are_implementations():
     storage = "mobe.core.edge.adapters.storage.replicated_spaces.state.interface"
     domain = "mobe.core.domain.cells.kinds.org.membership.store"

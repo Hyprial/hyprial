@@ -789,7 +789,8 @@ def test_the_seam_answers_honestly_before_a_daemon_installs_a_registry() -> None
 # --------------------------------------------------------------------------
 
 
-def test_bindings_are_reseeded_so_a_restart_still_refuses(tmp_path: Path) -> None:
+@pytest.mark.parametrize("damaged_home", [False, True])
+def test_bindings_are_reseeded_so_a_restart_still_refuses(tmp_path: Path, damaged_home: bool) -> None:
     """Bindings are per daemon generation; without reseeding the guard reopens.
 
     A restarted daemon that has forgotten `foo` is on pi would accept an
@@ -799,6 +800,9 @@ def test_bindings_are_reseeded_so_a_restart_still_refuses(tmp_path: Path) -> Non
 
     first = application(tmp_path)
     start_headless(first, "pi", "foo")
+    if damaged_home:
+        receipt = first._agent_registry.home_receipt("foo")
+        (Path(receipt.path) / "state" / "home-receipt.json").rename(tmp_path / "saved-receipt")
 
     second = application(tmp_path)
     second._harnesses.running[("pi", "foo")] = True  # type: ignore[union-attr]
@@ -934,6 +938,10 @@ def test_gc_destroy_rechecks_selection_after_reservation(tmp_path, monkeypatch, 
     from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
 
     app = application(tmp_path)
+    if change == "adapter-bound":
+        from tests.support.identity.cell_runtime import registry_cell_runtime
+
+        registry_cell_runtime(app)
     app.handle("agent.create", {"name": "foo"})
     selected = app.agents.require("foo")
     reserve = app._reserve_agent_destroy
