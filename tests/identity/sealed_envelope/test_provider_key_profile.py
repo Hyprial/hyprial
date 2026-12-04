@@ -5,8 +5,19 @@ provider_key_baseline.json was written by the provider-key code at ef4f983a24,
 before the refactor, with fixed randomness. The contract vector is built
 independently by the provider-key tests. Both must still verify, open and
 reproduce byte for byte.
+
+Decision (product rename, 2026-12-04): the baseline's two envelopes were
+recorded again. The signing purpose and the wrap domain both carry the
+product name, so the rename moved every ``wrappedDek`` (the wrap domain is
+part of the key derivation's ``info``) and every ``sealedBy`` signature.
+The headers, the payloads and the recorded random values are the ones the
+old code wrote: the replay feeds exactly the recorded inputs to ``seal`` and
+``reseal`` and nothing else is drawn. This is a breaking move for stored
+envelopes, ruled with the rename; the old bytes stay in history.
 """
 import base64
+import hashlib
+import json
 
 import pytest
 
@@ -118,3 +129,32 @@ def test_provider_profile_keeps_its_weak_recipient_code(provider, vector, materi
     with pytest.raises(provider.Error) as caught:
         provider.seal(b"synthetic", header=vector["envelope"]["header"], recipients=[weak], signer=signer)
     assert caught.value.code == "PROVIDER_KEY_UNSEAL_FAILED"
+
+
+NAME_FREE_BASELINE = {
+    "single": "f0f30b2f8e7205e03527d2e748a2c7bbe2408fcc369e26c87a8819f7c60dcdee",
+    "reseal": "0200fb4fd5628e8fcab4045b032e611380ca6dafda7413b9d3c1affe0eb801d4",
+}
+
+
+def _name_free(case):
+    """The case without the two parts that carry the product name."""
+    envelope = {key: value for key, value in case["envelope"].items() if key != "sealedBy"}
+    envelope["recipients"] = [
+        {key: row[key] for key in ("epk", "nonce", "recipientKeyId")} for row in envelope["recipients"]
+    ]
+    return {**{key: value for key, value in case.items() if key != "envelope"}, "envelope": envelope}
+
+
+@pytest.mark.parametrize("name", sorted(NAME_FREE_BASELINE))
+def test_the_rerecorded_baseline_keeps_what_the_old_code_wrote(baseline, name):
+    """Only ``wrappedDek`` and the signature moved with the rename.
+
+    The digest is over the baseline as the code at ef4f983a24 wrote it,
+    without ``wrappedDek`` and ``sealedBy``: the header, the payload, the
+    recipient ephemeral keys and nonces, the secret, the recorded random
+    values and the recipient choices.
+    """
+    canonical = json.dumps(_name_free(baseline[name]), sort_keys=True, separators=(",", ":")).encode()
+
+    assert hashlib.sha256(canonical).hexdigest() == NAME_FREE_BASELINE[name]

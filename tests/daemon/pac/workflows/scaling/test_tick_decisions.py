@@ -1,4 +1,11 @@
-"""Scheduling changes retain the released tick's durable decisions."""
+"""Scheduling changes retain the released tick's durable decisions.
+
+Decision (2026-12-03, product rename): ``scenarioSha256`` was recorded again.
+The product rename changed four import lines of the scenario module and
+nothing else in it, so its bytes and their digest moved; the decision
+transcript in the reference did not change and is still compared in full.
+``baselineHead`` is a historical commit and stays.
+"""
 
 import hashlib
 import json

@@ -6,6 +6,14 @@ from a frame (a peer cannot stamp a local field).  PIN: these pass on the
 first run against an unchanged codec.  Each guard also runs against a seeded
 red case, a synthetic codec that emits ``thread_id`` or a decoder that picks
 it up, and must reject it.
+
+Decision (2026-12-03, product rename): the pinned frame and its digest were
+recorded again. The frame's ``schema`` names the product and moved with the
+rename; a peer that still speaks the previous name is refused by the decoder,
+which is the breaking migration (R2). The renamed frame equals the previous one
+with only the schema name replaced, and the previous digest was that of the
+frame the codec gave before the rename. ``THREAD`` and ``CELL`` are inputs and
+moved with the kernel mint tags.
 """
 
 from __future__ import annotations
@@ -35,7 +43,7 @@ _PINNED_FRAME = (
     b'"schema":"mobe-delivery-frame/v1","sender":"agent:op:node-1:driver",'
     b'"summary":"S"}'
 )
-_PINNED_FRAME_SHA256 = "dd125ab51d7a8bcc578b7f713cb814280923846fcf84f7673c208c4c56c780f5"
+_PINNED_FRAME_SHA256 = "e1153e18ebd73d144ff538a77669f27feeb380797111ebcbeb685fbf2e849bcc"
 
 
 def _legacy() -> InboxMessage:
