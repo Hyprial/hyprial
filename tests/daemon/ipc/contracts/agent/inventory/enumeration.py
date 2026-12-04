@@ -107,11 +107,11 @@ _PRODUCER_MODULES = (
 #: funnel, ``refuse_reserved_capabilities`` on create) are boundary raises
 #: too, so a code change there fails the guard until declared.
 _BOUNDARY_FUNCTIONS: tuple[tuple[str, str, frozenset[str]], ...] = (
-    ("daemon/impl/terminals/__init__.py", "terminal_errors", frozenset({"DaemonRequestError"})),
-    ("daemon/impl/application/actors/agent_start/preflight.py", "check_member", frozenset({"DaemonRequestError"})),
-    ("daemon/impl/application/actors/agent_start/orchestrator.py", "start_member", frozenset({"DaemonRequestError"})),
-    ("daemon/impl/application/actors/agent_start/rollback.py", "take_snapshots", frozenset({"DaemonRequestError"})),
-    ("daemon/impl/application/actors/agent_start/rollback.py", "restore_agent", frozenset({"DaemonRequestError"})),
+    ("core/app/terminals/__init__.py", "terminal_errors", frozenset({"DaemonRequestError"})),
+    ("core/app/application/actors/agent_start/preflight.py", "check_member", frozenset({"DaemonRequestError"})),
+    ("core/app/application/actors/agent_start/orchestrator.py", "start_member", frozenset({"DaemonRequestError"})),
+    ("core/app/application/actors/agent_start/rollback.py", "take_snapshots", frozenset({"DaemonRequestError"})),
+    ("core/app/application/actors/agent_start/rollback.py", "restore_agent", frozenset({"DaemonRequestError"})),
     (
         "core/edge/api/request_catalog/agent/lifecycle.py",
         "agent_stop",
