@@ -18,6 +18,7 @@ permissions:
 concurrency:
   group: mobe-r2-publication
   cancel-in-progress: false
+  queue: max
 
 jobs:
   installers:
