@@ -1,0 +1,240 @@
+name: wheel-release
+run-name: wheel-release ${{ inputs.track }} ${{ inputs.sha }} dry_run=${{ inputs.dry_run }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        type: choice
+        description: Distribution track
+        options: [stable, nightly, internal]
+        required: true
+        default: stable
+      sha:
+        type: string
+        description: Full commit SHA in protected dev history
+        required: true
+      dry_run:
+        type: boolean
+        description: Build, install and stage the five wheels
+        required: true
+        default: true
+      staged_run_id:
+        type: string
+        description: Successful dry-run ID for publication
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  SOURCE_SHA: ${{ inputs.sha }}
+  MOBE_RELEASE_TRACK: ${{ inputs.track }}
+  UV_VERSION: "0.11.7"
+  RUSTUP_TOOLCHAIN: "1.93.1"
+
+jobs:
+  admit:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.source.outputs.version }}
+      base_version: ${{ steps.source.outputs.base_version }}
+      artifact: ${{ steps.source.outputs.artifact }}
+    steps:
+      - name: Require dev dispatch
+        env:
+          DISPATCH_REF: ${{ github.ref }}
+        run: test "$DISPATCH_REF" = refs/heads/dev
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: false
+      - id: source
+        env:
+          STAGED_RUN_ID: ${{ inputs.staged_run_id }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --no-project --python 3.12 python scripts/ci/wheel_release_run.py admit
+
+  build:
+    needs: admit
+    if: github.ref == 'refs/heads/dev' && inputs.dry_run
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: macos-15, target: darwin/arm64, slug: darwin-arm64}
+          - {runner: macos-15-intel, target: darwin/amd64, slug: darwin-amd64}
+          - {runner: windows-2025, target: windows/amd64, slug: windows-amd64}
+          - runner: ubuntu-24.04
+            target: linux/amd64
+            slug: linux-amd64
+            image: quay.io/pypa/manylinux2014_x86_64@sha256:8519110f0fe4b92533ca2a75f9207491ca15cca74a26937de3e21897d9f5f7ab
+          - runner: ubuntu-24.04-arm
+            target: linux/arm64
+            slug: linux-arm64
+            image: quay.io/pypa/manylinux2014_aarch64@sha256:54f092237039c3772945045afc19e9ff6786bf1eb4590b1b754c240506c6c23e
+    defaults:
+      run:
+        shell: bash
+    env:
+      MOBE_TAILCAT_TARGET: ${{ matrix.target }}
+      UV_PYTHON: "3.12"
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: sidecar/mobe-tailcat/go.mod
+          cache: false
+      - if: runner.os != 'Linux'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Verify native host and select toolchains
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = "$MOBE_TAILCAT_TARGET"
+          go version
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustc -vV
+          uv python install 3.12
+      - name: Build Linux wheel in manylinux2014
+        if: runner.os == 'Linux'
+        env:
+          IMAGE: ${{ matrix.image }}
+          MOBE_BUILD_SOURCE_REMOTE: ${{ github.server_url }}/${{ github.repository }}.git
+        run: bash scripts/build/wheel-manylinux.sh "$IMAGE" "$RUNNER_TEMP/wheels"
+      - name: Build macOS or Windows wheel
+        if: runner.os != 'Linux'
+        env:
+          MOBE_BUILD_SOURCE_REMOTE: ${{ github.server_url }}/${{ github.repository }}.git
+        run: bash scripts/build/build-wheel.sh "$RUNNER_TEMP/wheels"
+      - name: Install and check the wheel on its native host
+        env:
+          EXPECTED_VERSION: ${{ needs.admit.outputs.version }}
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          uv venv --python 3.12 wheel-smoke
+          bin=wheel-smoke/bin
+          if [[ "$RUNNER_OS" == Windows ]]; then bin=wheel-smoke/Scripts; fi
+          wheels=(wheels/*.whl)
+          test "${#wheels[@]}" = 1
+          uv pip install --python "$bin/python" "${wheels[0]}"
+          "$bin/python" -I -c 'import os; from importlib.metadata import version; from mobe._core import actors; assert actors.ENGINE_ABI_VERSION == 1; assert version("mobe") == os.environ["EXPECTED_VERSION"]'
+          MOBE_HOME="$RUNNER_TEMP/smoke-home" "$bin/mobe" version --json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: wheel-part-${{ matrix.slug }}
+          overwrite: true
+          path: ${{ runner.temp }}/wheels/*.whl
+          if-no-files-found: error
+          compression-level: 0
+
+  stage:
+    needs: [admit, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MOBE_TAILCAT_SOURCE_COMMIT: ${{ inputs.sha }}
+      MOBE_TAILCAT_WHEEL_VERSION: ${{ needs.admit.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: wheel-part-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/wheels
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: false
+      - name: Verify five native wheels and record their digests
+        run: |
+          uv run --no-project --python 3.12 python scripts/ci/verify_tailcat_wheels.py "$RUNNER_TEMP/wheels"
+          uv run --no-project --python 3.12 python scripts/ci/wheel_release_run.py make-manifest "$RUNNER_TEMP/wheels"
+          cat "$RUNNER_TEMP/wheels/SHA256SUMS" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: mobe-wheels-${{ inputs.track }}-${{ inputs.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/wheels/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  publish:
+    needs: admit
+    if: github.ref == 'refs/heads/dev' && !inputs.dry_run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: mobe-r2-publication
+      cancel-in-progress: false
+    env:
+      MOBE_TAILCAT_SOURCE_COMMIT: ${{ inputs.sha }}
+      MOBE_TAILCAT_WHEEL_VERSION: ${{ needs.admit.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.staged_run_id }}
+          name: ${{ needs.admit.outputs.artifact }}
+          path: ${{ runner.temp }}/wheels
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: false
+      - name: Verify the staged set and immutable source tag
+        env:
+          BASE_VERSION: ${{ needs.admit.outputs.base_version }}
+        run: |
+          if [[ "$MOBE_RELEASE_TRACK" = stable ]]; then
+            test "$(git rev-parse "refs/tags/v${BASE_VERSION}^{commit}")" = "$SOURCE_SHA"
+          fi
+          uv run --no-project --python 3.12 python scripts/ci/verify_tailcat_wheels.py "$RUNNER_TEMP/wheels"
+          uv run --no-project --python 3.12 python scripts/ci/wheel_release_run.py check-manifest "$RUNNER_TEMP/wheels"
+      - name: Publish and read back R2 wheels
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: uv run --no-project --python 3.12 python scripts/ci/publish_wheels.py --directory "$RUNNER_TEMP/wheels" --track "$MOBE_RELEASE_TRACK" --source-sha "$SOURCE_SHA"
+      - name: Recheck track and attach the same bytes to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          uv run --no-project --python 3.12 python -c 'import os, sys; sys.path.insert(0,"scripts/ci"); from publish_wheels import require_current_track; require_current_track(os.environ["MOBE_RELEASE_TRACK"], os.environ["SOURCE_SHA"])'
+          uv run --no-project --python 3.12 python scripts/ci/attach_wheel_assets.py --directory "$RUNNER_TEMP/wheels" --tag "$MOBE_RELEASE_TRACK" --version "$MOBE_TAILCAT_WHEEL_VERSION" --source-sha "$SOURCE_SHA" --github-repo "$GITHUB_REPOSITORY"
+          cat "$RUNNER_TEMP/wheels/SHA256SUMS" >> "$GITHUB_STEP_SUMMARY"
