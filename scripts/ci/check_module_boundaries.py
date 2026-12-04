@@ -489,10 +489,13 @@ class Audit:
                 if not isinstance(parent, ast.Subscript) or parent.value is not node:
                     self.error("escaped-export-table", source, node)
                     valid = False
-        call = astread.lazy_call_shape(self, source, table, table_name)
         if not any(isinstance(node, ast.FunctionDef) and node.name == "__getattr__" for node in source.tree.body):
             self.error("missing-lazy-facade", source)
-        if call is None or not valid:
+        if not valid:
+            return {}
+        provider_modules = {provider["module"] for provider in providers.values()}
+        call = astread.lazy_call_shape(source.tree, table, table_name, provider_modules)
+        if call is None:
             return {}
         self.managed_calls.add((source.module, id(call)))
         self.lazy_edges.extend((source, call, name, provider) for name, provider in providers.items())

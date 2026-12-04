@@ -36,6 +36,18 @@ the gate crossed a rename and carries a one-time path for it.
   making the rename pass.  It is now a pair: the pre-rename anchor is kept
   beside the renamed one, and the tests require that the old manifest
   through the rules equals the new one byte for byte.
+
+Decision (2026-12-04, #163 core layout): the CLI root moved to ``mobe.cli``.
+The last ledger under the old CLI root is pinned by SHA-256. Replay changes
+only its consumer paths according to the reviewed ``core_layout.json`` move.
+The forward ledger keeps its existing backend domains. The reverse check
+follows backend code into core, and the re-export check follows moved shell
+helpers, including those now under core and GUI.
+
+The #163 kernel face and five core faces each perform one lazy lookup from
+an audited literal export table. Their exact paths join the reviewed public
+faces. The native editable bootstrap runs a literal Python sibling after
+its imports, so that expression resolves to a module like a literal import.
 """
 
 from __future__ import annotations
@@ -53,12 +65,15 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
-CLI_ROOT = "src/mobe/shell/impl/cli"
+CLI_ROOT = "src/mobe/cli"
+PRE_LAYOUT_CLI_ROOT = "src/mobe/shell/impl/cli"
+REEXPORT_ROOTS = (CLI_ROOT, "src/mobe/core", "src/mobe/gui", "src/mobe/shell")
 BACKEND_ROOTS = (
     "src/mobe/kernel",
     "src/mobe/identity",
     "src/mobe/daemon",
     "src/mobe/biz",
+    "src/mobe/core",
 )
 BACKEND_DOMAINS = frozenset({"kernel", "identity", "daemon", "biz"})
 BASELINE_RELATIVE_PATH = "scripts/ci/import-ratchet-baseline.json"
@@ -68,22 +83,25 @@ EXCEPTIONS_VERSION = 1
 PRE_RENAME_EXCEPTION_DIGEST = "ab5af63c88a8b6f2040ff7881a0de3e880ee19d1a75f6f613da6f77dd0a7a010"
 # Reviewed digest of the exact bootstrap/offline/protocol/CLI input-output exception manifest.
 # Updating the manifest without updating this anchor fails closed.
-REVIEWED_EXCEPTION_DIGEST = "c606932aa5d70058c5d8bcf96b1a613cfe4a38f654e10e4e38eaf6f8ceafd79b"
+REVIEWED_EXCEPTION_DIGEST = "366a54dcc60e473d178369e5ff09e451e613d7dd8aeeead873824330e3e1d7e9"
+PRE_LAYOUT_BASE_LEDGER_SHA256 = "cdea74c4c5cf78d1ba659c8219bdc61a175ec3f6c2b68305ba649e51a62cd1d2"
 PRE_RENAME_BASE_LEDGER_SHA256 = "50c231f6b572b4142298f54b36591dc6a321f8eb71135c58794a5295ab42d982"
 RENAME_RULES_RELATIVE_PATH = "scripts/rename/impl/rules.py"
 EXCEPTION_CATEGORIES = frozenset({"bootstrap", "offline-maintenance", "protocol", "cli-input-output"})
 EXCEPTION_FIELDS = frozenset({"path", "module", "symbol", "count", "category", "condition"})
 ENTRY_FIELDS = frozenset({"path", "module", "symbol", "count"})
 
-#: The three public faces use ``importlib.import_module(module_path)`` over
-#: their literal ``_FACADE_EXPORTS`` table (verified separately by the module
-#: boundary gate).  These exact paths may have a non-literal dynamic call;
-#: every other unresolved dynamic import is a hard violation.
 REVIEWED_DYNAMIC_IMPORT_PATHS = frozenset(
     {
         "src/mobe/biz/interface.py",
+        "src/mobe/core/app/__init__.py",
+        "src/mobe/core/domain/cells/kinds/agent/__init__.py",
+        "src/mobe/core/domain/cells/kinds/org/network/__init__.py",
+        "src/mobe/core/engine/__init__.py",
+        "src/mobe/core/runtime/harness/__init__.py",
         "src/mobe/daemon/interface.py",
         "src/mobe/identity/interface.py",
+        "src/mobe/kernel/interface.py",
     }
 )
 
@@ -125,7 +143,48 @@ def _backend_target(module: str | None, symbol: str | None) -> tuple[str, str | 
     return None
 
 
-def _dynamic_targets(tree: ast.AST) -> tuple[list[str], list[str]]:
+def _literal_sibling_run_path(relative: str, tree: ast.Module, call: ast.Call) -> str | None:
+    """Resolve the editable bootstrap's literal sibling in its import prelude."""
+
+    match call.args[0]:
+        case ast.Call(
+            func=ast.Name(id="str"),
+            args=[ast.Call(
+                func=ast.Attribute(
+                    value=ast.Call(func=ast.Name(id="Path"), args=[ast.Name(id="__file__")], keywords=[]),
+                    attr="with_name",
+                ),
+                args=[ast.Constant(value=str() as filename)],
+                keywords=[],
+            )],
+            keywords=[],
+        ) if filename.endswith(".py") and filename[:-3].isidentifier():
+            stem = filename[:-3]
+        case _:
+            return None
+
+    has_path = False
+    for statement in tree.body:
+        match statement:
+            case ast.Assign(value=value) | ast.Expr(value=value) if value is call:
+                if has_path:
+                    package = _package(relative)
+                    return package if stem == "__init__" else f"{package}.{stem}"
+                break
+            case ast.ImportFrom(module="pathlib", level=0, names=[ast.alias(name="Path", asname=None)]):
+                has_path = True
+            case ast.Import(names=aliases) | ast.ImportFrom(names=aliases):
+                if any((alias.asname or alias.name.split(".")[0]) in {"Path", "str", "__file__", "*"}
+                       for alias in aliases):
+                    break
+            case ast.Expr(value=ast.Constant(value=str())):
+                continue
+            case _:
+                break
+    return None
+
+
+def _dynamic_targets(relative: str, tree: ast.Module) -> tuple[list[str], list[str]]:
     names: dict[str, str] = {"__import__": "__import__"}
     modules: dict[str, str] = {}
     for node in ast.walk(tree):
@@ -153,7 +212,11 @@ def _dynamic_targets(tree: ast.AST) -> tuple[list[str], list[str]]:
             continue
         first = node.args[0]
         if not isinstance(first, ast.Constant) or not isinstance(first.value, str):
-            unresolved.append("<non-literal>")
+            sibling = _literal_sibling_run_path(relative, tree, node) if callable_name == "run_path" else None
+            if sibling is None:
+                unresolved.append("<non-literal>")
+            else:
+                targets.append(sibling)
             continue
         value = first.value
         package = next(
@@ -180,7 +243,7 @@ def _dynamic_targets(tree: ast.AST) -> tuple[list[str], list[str]]:
 
 
 def _scan_imports(
-    relative: str, tree: ast.AST
+    relative: str, tree: ast.Module
 ) -> tuple[list[tuple[str, str | None]], list[str]]:
     found: list[tuple[str, str | None]] = []
     for node in ast.walk(tree):
@@ -191,7 +254,7 @@ def _scan_imports(
         elif isinstance(node, ast.Import):
             for alias in node.names:
                 found.append((alias.name, None))
-    targets, unresolved = _dynamic_targets(tree)
+    targets, unresolved = _dynamic_targets(relative, tree)
     for target in targets:
         found.append((target, None))
     return found, unresolved
@@ -204,17 +267,14 @@ def _is_type_checking(test: ast.AST) -> bool:
 
 
 def _build_reexports(root: Path) -> dict[str, dict[str, tuple[str, str | None]]]:
-    """Module-level shell re-exports resolved through arbitrary shell hops.
+    """Resolve module-level re-exports through CLI and former shell modules.
 
-    Pass one records every module-level ``ImportFrom`` alias (shell or
-    backend).  Pass two resolves an alias chain until it reaches a backend
-    domain symbol; cycles terminate without a false negative.  A CLI import of
-    such a local name is a backend dependency even though its ``ImportFrom``
-    names a shell module.
+    Pass one records the aliases. Pass two resolves chains to the backend
+    domain symbols they expose, with cycle detection.
     """
 
     raw: dict[str, dict[str, tuple[str, str | None]]] = {}
-    for path in sorted((root / "src/mobe/shell").rglob("*.py")):
+    for path in sorted(path for base in REEXPORT_ROOTS for path in (root / base).rglob("*.py")):
         relative = path.relative_to(root).as_posix()
         package = _package(relative)
         module_name = package if path.name == "__init__.py" else f"{package}.{path.stem}"
@@ -328,16 +388,10 @@ def scan(
                         }
                     )
                     continue
-                if target and (target == "mobe.shell" or target.startswith("mobe.shell.")):
-                    reverse.append(
-                        {
-                            "kind": "reverse-backend-import",
-                            "path": relative,
-                            "module": target,
-                            "symbol": symbol,
-                        }
-                    )
-                if target and target in {"mobe.cli"}:
+                if target and (
+                    target in {"mobe.shell", "mobe.cli"}
+                    or target.startswith(("mobe.shell.", "mobe.cli."))
+                ):
                     reverse.append(
                         {
                             "kind": "reverse-backend-import",
@@ -507,6 +561,8 @@ def load_git_baseline(root: Path, ref: str) -> dict[Edge, int]:
         )
     try:
         text, _mapped = _base_ledger_text(result.stdout, root)
+        if hashlib.sha256(text.encode("utf-8")).hexdigest() == PRE_LAYOUT_BASE_LEDGER_SHA256:
+            text = text.replace(f'"path":"{PRE_LAYOUT_CLI_ROOT}/', f'"path":"{CLI_ROOT}/')
         return _baseline_edges(json.loads(text))
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise ValueError(f"base ledger from {ref!r} is not JSON: {error}") from error

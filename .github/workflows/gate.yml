@@ -68,9 +68,8 @@
 # - The old-name gate (2026-12-03, product rename, task brief deliverable 3)
 #   runs in `static` before the locked environment is installed, like the other
 #   gates there, so it stays standard library only. Its whitelist only shrinks
-#   against the base branch, and the default checkout is one commit deep, so
-#   the base commit is fetched by its full SHA right before it: the base of the
-#   pull request, or the commit a push to dev or main moved from. The SHA is
+#   against the base branch. The gate fetches the exact pull request base or
+#   the commit a push to dev or main moved from, using the full SHA. It is
 #   fetched with no ref name, so a fork's pull request needs no extra ref. A
 #   push that created the branch carries the all-zero SHA; there is nothing to
 #   compare against, so the gate runs without a base and says so. A base that
@@ -78,6 +77,9 @@
 # - The module boundary ratchet fetches the exact event base. The first seed
 #   scans the published #163 merge when the pinned rollout base has no ledger.
 #   Subsequent runs take the ceiling from the event base's committed ledger.
+# - Native resident source verification regenerates its evidence from a fixed
+#   Git anchor. The static job checks out full history and verifies it before
+#   any exact event-base fetch with --depth=1 can truncate that history.
 name: gate
 
 on:
@@ -106,11 +108,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: ${{ env.UV_VERSION }}
       - name: Structural limits
         run: uv run --no-project --python "${PYTHON_VERSION}" python scripts/ci/check_structural_limits.py
+      - name: Native resident source verification
+        run: uv run --no-project --python "${PYTHON_VERSION}" python scripts/rename/shared_root_sources.py check
       - name: Module boundary gate
         env:
           MODULE_BOUNDARY_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
