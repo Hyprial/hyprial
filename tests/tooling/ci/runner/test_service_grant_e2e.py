@@ -41,7 +41,7 @@ def test_cli_profile_arguments(runner, capsys):
 
 def test_role_profiles_are_private_and_ignore_ambient_identity(runner, tmp_path, monkeypatch):
     from mobe.daemon import read_profile, write_profile
-    from mobe.daemon.impl.service_connect import parse_catalog_document
+    from mobe.core.edge.services.service_connect import parse_catalog_document
 
     ops = importlib.import_module("_service_grant_runtime")
     options = runner["parse_args"](["--issuer", ISSUER, "--client-id", CLIENT])
