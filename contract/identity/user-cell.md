@@ -1,0 +1,29 @@
+# User Cell document
+
+A User Cell uses the existing `mobe-cell/v1` envelope with `kind: "user"`.
+The current single-issuer design derives `uid = "u." + sub` from the committed
+home binding. The binding is `{"type":"subject","value":uid}`, the authority is
+`"user:" + uid`, and the document ID must equal `subject_cell_id("user", uid)`.
+Changing the display name preserves that ID.
+
+The scope is `{"kind":"owner","org":null}` and permissions is an empty object.
+Each member has exactly a device ID in `ref` and `"device"` in `role`.
+The initial member list can be empty. Duplicate device references are invalid.
+The `params` map contains the canonical public `user.issuer` string.
+The codec checks the exact envelope, binding, scope, member and parameter
+fields before constructing a Cell. The existing Cell limits on size,
+revision, timestamp and JSON values apply.
+
+A reader recomputes the Cell ID and matches both issuer and subject to its
+committed identity. The serving subject, issuer and OrgFS writer must also
+match the pinned home account. Missing or inconsistent binding facts prevent
+User Cell admission. The document must come from the expected path in that
+writer's owner-home. The trusted authority-to-writer binding must resolve
+to the local OrgFS writer, and every observed document author must equal
+that writer. At least one author is required. The same identity check applies
+when creating a local intent or restoring it from cache.
+
+The [zero-member document](../../tests/daemon/cells/user/fixtures/zero-member.json)
+and [admission cases](../../tests/daemon/cells/user/fixtures/cases.json) are
+executable examples. Login orchestration, device registration and delivery
+configuration are tracked in implementation plan #147.
