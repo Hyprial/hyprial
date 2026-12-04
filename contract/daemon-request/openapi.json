@@ -136434,6 +136434,28 @@
           "code": "DAEMON_NOT_READY",
           "dataSchema": null,
           "description": ""
+        },
+        {
+          "code": "unavailable",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "budgetSeconds": {
+                "type": "number"
+              },
+              "leg": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "spaceId": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "description": "the organization directory membership table could not be read"
         }
       ],
       "httpBinding": null,
@@ -136548,6 +136570,28 @@
           "code": "DAEMON_NOT_READY",
           "dataSchema": null,
           "description": ""
+        },
+        {
+          "code": "unavailable",
+          "dataSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "budgetSeconds": {
+                "type": "number"
+              },
+              "leg": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "spaceId": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "description": "the organization directory membership table could not be read"
         }
       ],
       "httpBinding": null,
