@@ -501,7 +501,7 @@ class _IpcServerMixin:
             return
         with self._ipc_clients_lock:
             if sum(peer.tty_reserved for peer in self._ipc_client_states.values()) >= _IPC_MAX_TTY_VIEWERS:
-                raise DaemonRequestError(ipc_errors.DAEMON_UNAVAILABLE, "Terminal viewer capacity exhausted")
+                raise ipc_errors.DaemonUnavailableError("Terminal viewer capacity exhausted")
             state.tty_reserved = True
         envelope = {"version": 1, "id": request["id"]}
         try:
