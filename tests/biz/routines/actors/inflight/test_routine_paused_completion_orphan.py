@@ -21,13 +21,18 @@ Two guarantees are asserted here:
 
 from __future__ import annotations
 
+from dataclasses import replace
+import json
 import threading
 import time
 from pathlib import Path
 
+import pytest
 
 from mobe.core.domain.pac.routine.contracts.ports import (
+    PauseRoutineCommand,
     RemoveRoutineCommand,
+    ResumeRoutineCommand,
     RoutineMutationCompleted,
     RoutinePacIoCompleted,
 )
@@ -42,6 +47,7 @@ from mobe.core.domain.pac.routine.storage.store import (
     RoutineRow,
     RoutineStore,
 )
+from tests.support.pac import load_authored_routine
 
 SCHEDULED = """
 version: 2
@@ -216,6 +222,7 @@ def test_completion_without_effect_reclaims_its_in_flight_row(tmp_path: Path) ->
             publish=lambda output: None,
             clock_ms=lambda: Clock.now_ms,
             logger=logger,
+            load_authored=load_authored_routine,
         )
         # The effect for this completion is gone: this is exactly the state
         # `pause` used to leave behind.
@@ -259,6 +266,7 @@ def test_pause_after_dispatch_leaves_set_usable(tmp_path: Path) -> None:
         state_dir=tmp_path / "state",
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: [],
+        load_authored=load_authored_routine,
     )
     try:
         service.add(yaml_text=SCHEDULED, owner="agent:o:n:duty")
@@ -312,6 +320,7 @@ def test_remove_settles_the_last_routine_without_a_placeholder(
             generation=1,
             publish=published.append,
             clock_ms=lambda: Clock.now_ms,
+            load_authored=load_authored_routine,
         )
         registry(
             RemoveRoutineCommand(
@@ -328,8 +337,8 @@ def test_remove_settles_the_last_routine_without_a_placeholder(
         store.close()
 
 
-def test_completion_while_enabled_clears_in_flight(tmp_path: Path) -> None:
-    """Baseline: the healthy round.  A fix that breaks this one is over-reach."""
+@pytest.mark.parametrize("interleaving", ["active", "pause", "pause-resume"])
+def test_status_receipts_settle_once_and_release_the_cycle(tmp_path: Path, interleaving: str) -> None:
 
     store = RoutineStore(tmp_path / "routines.sqlite3")
     published: list[object] = []
@@ -342,6 +351,7 @@ def test_completion_while_enabled_clears_in_flight(tmp_path: Path) -> None:
             publish=published.append,
             clock_ms=lambda: Clock.now_ms,
             logger=logger,
+            load_authored=load_authored_routine,
         )
         effect = RoutinePacEffect(
             effect_id="effect-status-1",
@@ -356,20 +366,25 @@ def test_completion_while_enabled_clears_in_flight(tmp_path: Path) -> None:
         )
         store.apply(add_effects=(RoutineRegistry.effect_row(effect),))
 
-        registry(
-            RoutinePacIoCompleted(
-                correlation_id=effect.effect_id,
-                generation=1,
-                version=1,
-                routine_name="cli-dev-duty",
-                task_uuid=TASK_UUID,
-                operation="pac.status",
-                graph_id=GRAPH_ID,
-                state="done",
-            )
+        terminal = RoutinePacIoCompleted(
+            correlation_id=effect.effect_id,
+            generation=1,
+            version=1,
+            routine_name="cli-dev-duty",
+            task_uuid=TASK_UUID,
+            operation="pac.status",
+            graph_id=GRAPH_ID,
+            state="done",
         )
+        if interleaving != "active":
+            registry(PauseRoutineCommand("pause", effect.routine_name))
+            if interleaving == "pause-resume":
+                registry(ResumeRoutineCommand("resume", effect.routine_name))
+            registry(replace(terminal, correlation_id="late-terminal"))
+        registry(terminal)
 
         assert store.in_flight(routine="cli-dev-duty") == ()
+        assert json.loads(store.get_routine("cli-dev-duty").outcomes) == ["done"]
         # The healthy path finishes the cycle once its only task settles.
         assert store.cycle_for_routine("cli-dev-duty") is None
         # The completion was consumed as a real effect transition, not by the

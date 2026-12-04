@@ -1194,7 +1194,15 @@
    "covered": false,
    "reason": "User provider credentials were added after G0; the golden harness has no external provider account."
   },
-  "user.provider.rotate": {
+  "user.provider.login.callback": {
+   "covered": false,
+   "reason": "User provider credentials were added after G0; the golden harness has no external provider account."
+  },
+  "user.provider.login.cancel": {
+   "covered": false,
+   "reason": "User provider credentials were added after G0; the golden harness has no external provider account."
+  },
+  "user.provider.login.status": {
    "covered": false,
    "reason": "User provider credentials were added after G0; the golden harness has no external provider account."
   },

@@ -20,6 +20,7 @@ import yaml
 from mobe.core.domain.pac.graphs.reactor import PacReactor
 from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 CREATOR = "user:test"
 W1 = "agent:test:node:worker-1"
@@ -46,6 +47,7 @@ def service(tmp_path: Path):
         machine="node",
         sender=sender,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     yield svc, sender
     assert svc.close()

@@ -41,6 +41,8 @@ from mobe.core.domain.cells.model import (
     thaw_json,
 )
 from mobe.core.domain.cells.org import validate_org_cell
+from mobe.core.domain.cells.ports import CellIdentity
+from mobe.core.domain.cells.kinds.user.interface import user_identity_error, validate_user_cell, validate_user_document
 
 CELL_SCHEMA = "mobe-cell/v1"
 MAX_DOCUMENT_BYTES = 256 * 1024
@@ -51,6 +53,9 @@ def _invalid(message: str) -> CellError:
 
 
 def _validate_kind_rules(cell: Cell) -> None:
+    if cell.kind == "user":
+        validate_user_cell(cell)
+        return
     if cell.kind == "org":
         validate_org_cell(cell)
         return
@@ -111,6 +116,8 @@ def from_document(document: object) -> Cell:
         raise _invalid(f"unsupported cell schema {document.get('schema')!r}")
     members = _field(document, "members", list)
     kind = _field(document, "kind", str)
+    if kind == "user":
+        validate_user_document(document, members)
     try:
         parsed_members = tuple(CellMember.from_json(item) for item in members)
         if kind == "org":
@@ -161,6 +168,7 @@ def verify(
     cell_id: str | None = None,
     space_role: str | None = None,
     space_org: str | None = None,
+    identity: CellIdentity | None = None,
 ) -> str | None:
     """None when a reader may trust *cell* as read from OrgFS, else the reason."""
 
@@ -171,6 +179,14 @@ def verify(
     writer = writer_of(cell.authority)
     if writer is None:
         return "authority-unbound"
+    if cell.kind == "user":
+        reason = user_identity_error(cell.authority, cell.params, identity)
+        if reason:
+            return reason
+        if space_role != "owner-home" or space_org is not None:
+            return "space-role-mismatch"
+        if identity is None or writer != identity.writer:
+            return "author-mismatch"
     if not authors or any(author != writer for author in authors):
         return "author-mismatch"
     if cell.scope.kind == "owner" and space_owner != writer:

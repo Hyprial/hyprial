@@ -34,7 +34,7 @@ from mobe.kernel import PortAdmission
 from mobe.daemon import ActorHostCustody
 
 from mobe.core.domain.pac.routine.execution.service  import RoutineServiceError
-from mobe.core.domain.pac.routine.contracts.schema  import RoutineSchemaError, load_routine_text
+from mobe.core.domain.pac.routine.contracts.schema  import RoutineLoader, RoutineSchemaError
 from mobe.core.domain.pac.routine.execution.registry.core import same_binding
 from mobe.core.domain.pac.routine.execution.coordinator.generation import (
     AgentCreationCompensation,
@@ -74,6 +74,7 @@ class RoutineCoordinator:
 
     def __init__(
         self, *, state_dir: Path, routines: RoutinePort,
+        load_authored: RoutineLoader,
         ensure_coordinator: Callable[[dict[str, object]], dict[str, object] | None],
         retire_coordinator: Callable[[dict[str, object]], dict[str, object] | None],
         close_graph: Callable[[str, str], object],
@@ -84,6 +85,7 @@ class RoutineCoordinator:
         actor_host: ActorHost | None = None,
     ) -> None:
         self._binding_key = binding_key
+        self._load_authored = load_authored
         self.database = Path(state_dir) / "routine-coordinator.sqlite3"
         self.database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         db = sqlite3.connect(self.database)
@@ -142,7 +144,7 @@ class RoutineCoordinator:
     def begin(self, command: BeginAdd | BeginRemove, timeout: float = 5.0) -> PortAdmission:
         if isinstance(command, BeginAdd):
             try:
-                spec = load_routine_text(command.yaml_text)
+                spec = self._load_authored(command.yaml_text)
             except RoutineSchemaError as error:
                 raise RoutineCoordinatorError(
                     ipc_errors.ROUTINE_SCHEMA_ERROR, str(error), command.operation_id

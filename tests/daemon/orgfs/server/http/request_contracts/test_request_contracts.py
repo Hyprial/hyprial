@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.core.edge.adapters.storage.replicated_spaces import webserver
+from mobe.core.edge.services.orgfs_web import webserver
 from mobe.core.edge.services.forwarding.membership.projection import owner_for_key
-from mobe.core.edge.adapters.storage.replicated_spaces.webserver import (
+from mobe.core.edge.services.orgfs_web.webserver import (
     CLIENT_ADDRESS_PROXY_V2,
     CLIENT_ADDRESS_SOCKET,
     PROXY_V2_IDENTITY_TLV_TYPE,
@@ -23,7 +23,7 @@ from mobe.core.edge.adapters.storage.replicated_spaces.webserver import (
     check_config,
     parse_listen,
 )
-from mobe.core.edge.adapters.storage.replicated_spaces.webserver import identity as identity_owner
+from mobe.core.edge.services.orgfs_web.webserver import identity as identity_owner
 
 from ..support import (
     BLOB_BYTES,

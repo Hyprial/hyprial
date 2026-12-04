@@ -24,20 +24,33 @@ class Gateway:
         return f"http://{host}:{self.port}"
 
     def get(self, path: str, *, token: str | None = None) -> dict:
-        connection = http.client.HTTPConnection(self.host, self.port, timeout=2)
+        return self.request(path, token=token)
+
+    def request(self, path: str, *, token: str | None, payload: dict | None = None) -> dict:
+        connection = http.client.HTTPConnection(self.host, self.port, timeout=15 if payload is not None else 2)
         headers = {"Accept": "application/json"}
         if token is not None:
             headers["Authorization"] = f"Bearer {token}"
         try:
-            connection.request("GET", path, headers=headers)
+            if payload is None:
+                connection.request("GET", path, headers=headers)
+            else:
+                headers['Content-Type'] = 'application/json'
+                connection.request('POST', path, json.dumps(payload).encode(), headers)
             response = connection.getresponse()
-            if response.status != 200:
-                reason = (
-                    "authorization_rejected"
-                    if response.status == 401
-                    else "gateway_response"
-                )
+            if response.status == 204 and path.endswith(('/cancel', '/callback')):
+                return {}
+            if response.status == 400 and token is not None:
+                reason = 'request_refused'
+                raw = response.read(8192)
+                if b"that's the only key in use" in raw:
+                    reason = 'last_key_in_use'
+                elif b'subscription accounts are off' in raw:
+                    reason = 'account_discovery_disabled'
                 raise ModelProviderError(reason)
+            if response.status != 200:
+                reasons = {401: 'authorization_rejected', 403: 'authorization_rejected', 404: 'target_not_found'}
+                raise ModelProviderError(reasons.get(response.status, 'gateway_response'))
             body = response.read(4 * 1024 * 1024 + 1)
             if len(body) > 4 * 1024 * 1024:
                 raise ModelProviderError("gateway_response")

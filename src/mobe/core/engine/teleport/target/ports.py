@@ -1,4 +1,4 @@
-"""The two ports the teleport target service drives, and what a landing returns.
+"""The ports the teleport target service drives, and what a landing returns.
 
 Decisions:
 
@@ -13,10 +13,22 @@ Decisions:
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
+
+
+class UnpackStream(Protocol):
+    def __call__(
+        self,
+        path: Path,
+        dest: Path,
+        /,
+        *,
+        total: int,
+        invalid_stream: Callable[[str], Exception],
+    ) -> None: ...
 
 
 @dataclass(frozen=True, slots=True)

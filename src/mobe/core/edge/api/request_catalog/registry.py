@@ -406,9 +406,11 @@ def _build_registry() -> MethodRegistry:
         BoundMethod(spec, handler, preauthorize=partial(preauthorize, spec.name))
         for spec, handler in USER_KEY_BINDINGS
     )
+    from .provider_accounts import BINDINGS as account_bindings
+
     owner_keys = (
         BoundMethod(spec, handler, preauthorize=partial(pk_preauthorize, spec.name))
-        for spec, handler in PROVIDER_KEY_BINDINGS
+        for spec, handler in (*PROVIDER_KEY_BINDINGS, *account_bindings)
     )
     registry = MethodRegistry.from_bindings((
         *CATALOG_BINDINGS, *ADAPTER_BINDINGS, *ADAPTER_LIFECYCLE_BINDINGS,
@@ -492,6 +494,7 @@ def daemon_openapi() -> JsonObject:
     from .adapter.identities import ADAPTER_IDENTITY_EXAMPLES
     from .adapter.registration import ADAPTER_REGISTRATION_EXAMPLES
     from .adapter.removal.examples import EXAMPLES as ADAPTER_REMOVAL_EXAMPLES
+    from .provider_accounts.examples import EXAMPLES as ACCOUNT_EXAMPLES
     from .adapter.authorization import ADAPTER_AUTHORIZATION_EXAMPLES
     from .adapter.routes.examples import EXAMPLES as ADAPTER_ROUTE_EXAMPLES
     from .agent.grant_simulation.examples import EXAMPLES as GRANT_SIMULATION_EXAMPLES
@@ -538,7 +541,7 @@ def daemon_openapi() -> JsonObject:
             *ORG_MANAGEMENT_EXAMPLES, *TOP_INSPECT_EXAMPLES, *ORGFS_READ_EXAMPLES, *ORGFS_WRITE_EXAMPLES,
             *ONBOARDING_EXAMPLES, *SERVICE_EXAMPLES, *ROUTINE_EXAMPLES, *ROUTINE_PLAN_EXAMPLES, *WORKFLOW_CONTEXT_EXAMPLES,
             *PAC_GC_EXAMPLES, *WORKFLOW_HISTORY_EXAMPLES,
-            *CONVERSATION_EXAMPLES, *PROVIDER_KEY_EXAMPLES,
+            *CONVERSATION_EXAMPLES, *PROVIDER_KEY_EXAMPLES, *ACCOUNT_EXAMPLES,
             *MODEL_EXAMPLES,
         ),
     )

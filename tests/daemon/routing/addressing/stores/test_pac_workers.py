@@ -18,6 +18,7 @@ from mobe.core.domain.pac.storage.agent_uris import migrate_pac_agent_uris
 from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 from mobe.kernel import is_agent_id_segment, parse_agent_uri
+from tests.support.pac import load_authored_workflow
 
 USER = "user:test"
 BORROWED = "agent:test:machine:helper"
@@ -67,6 +68,7 @@ def test_worker_owned_nodes_keep_their_owner_and_the_roster_still_validates(
         sender=_Sender(),
         clock_ms=lambda: 1000,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         graph_id = service.start(
