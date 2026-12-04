@@ -15,6 +15,7 @@ from mobe.core.edge.adapters.transport.transport import ZenohConfig
 from mobe.kernel import DaemonRequestError, DaemonStartupPhase, ipc_errors
 from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
+from tests.support.pac import TIER_LAUNCHES
 
 
 @pytest.fixture
@@ -191,6 +192,7 @@ def test_real_routine_probe_preserves_presence_facts(application, monkeypatch, p
             "agent-home-setup", name=name,
             owner="agent:wiring-owner:wiring-ownership:resident",
             escalate_to="user:wiring-owner",
+            tier_launches=TIER_LAUNCHES,
         )
         application._routine_service.add(
             yaml_text=text, owner="user:wiring-owner", enabled=False,

@@ -8,6 +8,7 @@ from typer.testing import CliRunner
 
 from mobe.cli.commands.common.root import app
 from mobe.core.domain.pac.routine.templates import template_text
+from tests.support.pac import TIER_LAUNCHES
 
 
 def test_templates_list_without_initialized_home(monkeypatch, tmp_path):
@@ -64,7 +65,9 @@ def test_agent_home_setup_template_renders_for_a_borrowed_interactive_agent():
             owner=actor,
             escalate_to="user:owner",
             name="agent-home-setup-empty-agent",
-        )
+            tier_launches=TIER_LAUNCHES,
+        ),
+        tier_launches=TIER_LAUNCHES,
     )
     assert spec.mode == "scheduled"
     assert spec.interval_seconds == 900

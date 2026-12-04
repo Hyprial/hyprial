@@ -42,7 +42,7 @@ from mobe.core.domain.pac.routine.contracts.ports import (
     RoutinesRecovered,
     SetRoutineCommand,
 )
-from mobe.core.domain.pac.routine.contracts.schema import RoutineSchemaError, RoutineSpec, load_routine_text
+from mobe.core.domain.pac.routine.contracts.schema import RoutineLoader, RoutineSchemaError, RoutineSpec
 from mobe.core.domain.pac.routine.storage.store import RoutineCycleRow, RoutineRow, RoutineStore
 from mobe.core.domain.pac.routine.execution.registry.effects import (
     ClaimRoutineStart,
@@ -81,6 +81,7 @@ class _RegistryCore:
         generation: int,
         publish: Callable[[RegistryOutput], None],
         clock_ms: Callable[[], int],
+        load_authored: RoutineLoader,
         migrate_address: Callable[[str], str | None] | None = None,
         graph_state: Callable[[str], str] | None = None,
         graph_absent: Callable[[str], bool] | None = None,
@@ -88,6 +89,7 @@ class _RegistryCore:
         binding_key: Callable[[str], Hashable] | None = None,
     ) -> None:
         self._store = store
+        self._load_authored = load_authored
         self._binding_key = binding_key
         self._generation = generation
         self._publish = publish
@@ -108,12 +110,12 @@ class _RegistryCore:
             spec: RoutineSpec | None = None
             error: RoutineSchemaError | None = None
             try:
-                spec = load_routine_text(row.yaml_text, label=f"stored routine {row.name}")
+                spec = self._load_authored(row.yaml_text, label=f"stored routine {row.name}")
             except RoutineSchemaError as first_error:
                 migrated = self._migrate_stored_addresses(row)
                 if migrated is not None:
                     try:
-                        spec = load_routine_text(migrated, label=f"stored routine {row.name}")
+                        spec = self._load_authored(migrated, label=f"stored routine {row.name}")
                         row = replace(row, yaml_text=migrated)
                     except RoutineSchemaError as second_error:
                         error = second_error
@@ -174,7 +176,7 @@ class _RegistryCore:
             self._reject(command.correlation_id, "ROUTINE_REGISTRATION_INVALID", "registration ID is blank")
             return
         try:
-            spec = load_routine_text(command.yaml_text)
+            spec = self._load_authored(command.yaml_text)
         except RoutineSchemaError as error:
             self._reject(command.correlation_id, ipc_errors.ROUTINE_SCHEMA_ERROR, str(error))
             return
@@ -325,7 +327,7 @@ class _RegistryCore:
         refreshed = self._store.get_routine(command.name)
         row = row if refreshed is None else refreshed
         try:
-            spec = load_routine_text(command.yaml_text)
+            spec = self._load_authored(command.yaml_text)
         except RoutineSchemaError as error:
             self._reject(command.correlation_id, ipc_errors.ROUTINE_SCHEMA_ERROR, str(error))
             return

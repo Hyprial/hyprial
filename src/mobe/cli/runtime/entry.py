@@ -1,6 +1,6 @@
 # Decision record (W1E-2, 2026-11-21):
 # - main() applies the private process umask (0o077 on POSIX, no-op on Windows)
-#   once at process entry via apply_process_umask, covering both interactive CLI
+#   once at process entry via kernel.apply_private_umask, covering both interactive CLI
 #   commands and every real ``mobe daemon run`` child process (detached
 #   start, launchd/systemd service, and manual foreground run).
 """Native Shell process entry for mobe.
@@ -19,8 +19,10 @@ owner of the real ports, so replacing ``support._daemon_request`` or
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import os
 import sys
+from types import MappingProxyType
 
 # Typer's Rich help renderer treats CI as a terminal and its bundled
 # ``NO_COLOR`` handling only removes color styles, not all ANSI styling.  Set
@@ -42,11 +44,9 @@ except ImportError:  # pragma: no cover - compatibility across Typer layouts
     from click import Abort as TyperAbort
 
 from mobe.error import codes
-from mobe.kernel import RequestPortError
+from mobe.kernel import Candidate, RequestPortError, TIERS
 from mobe.cli.commands.common import support
 from mobe.cli.commands.common.root import app
-from mobe.shell import worker_session_binding
-from mobe.core.app.bootstrap.impl.worker_context import apply_process_umask
 from mobe.cli.output import report_error
 from mobe.cli.runtime.composition import CliRuntime
 from mobe.cli.runtime.machine_argv import (
@@ -56,6 +56,11 @@ from mobe.cli.runtime.machine_argv import (
 from mobe.cli.runtime.registration import build_app
 from mobe.cli.runtime.services import install_services
 
+
+def _workflow_tier_launches() -> Mapping[str, Candidate]:
+    return MappingProxyType({tier: pool[0] for tier, pool in TIERS.items()})
+
+
 # The public composition boundary B/C register against.  Providers read the
 # owning support module on every call, so replacing support._daemon_request /
 # support._execute is honored without an entry-module lookup authority.
@@ -63,7 +68,8 @@ runtime = CliRuntime(
     app=app,
     request_resolver=lambda: support._daemon_request,
     execute_resolver=lambda: support._execute,
-    worker_session_resolver=lambda: worker_session_binding(),
+    worker_session_resolver=lambda: support.worker_session_binding(),
+    workflow_tier_resolver=_workflow_tier_launches,
 )
 
 app = build_app(runtime)
@@ -73,7 +79,9 @@ install_services(runtime)
 def main() -> None:
     """Installed ``mobe`` entry point."""
 
-    apply_process_umask()
+    from mobe.kernel import apply_private_umask
+
+    apply_private_umask()
     raw_argv = tuple(sys.argv[1:])
     compatibility = resolve_machine_compatibility(raw_argv)
     if compatibility is not None and compatibility.target == "mcp":
