@@ -32,7 +32,7 @@ def test_bootstrap_status_does_not_mix_a_later_identity_with_the_receipt(
     try:
         surface = _surface()
         _begin(gateway, surface)
-        _authenticate(runtime, fake, surface, user_id="u-1")
+        _authenticate(runtime, fake, surface, user_id="12345678-1234-4321-8123-123456789abc")
         _write_device(runtime.home)
         subject = read_onboarding_subject(runtime.home)
         assert subject is not None

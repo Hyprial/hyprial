@@ -161,21 +161,17 @@ def test_a_claimed_run_with_the_device_not_ready_never_completes_initialize(open
 @pytest.mark.parametrize("until", ["authenticated", "serving"])
 def test_committed_login_has_a_zero_member_cell_before_device_readiness(open_driven, until):
     from dataclasses import replace
-    import json
 
     from mobe.core.domain.cells.runtime import CACHE_FILENAME, read_cached_cell
     from mobe.kernel import subject_cell_id
-    from tests.daemon.onboarding.wire.wire_support import ControlledIdentity, ISSUER
+    from tests.daemon.onboarding.wire.wire_support import ControlledIdentity, ISSUER, commit_test_account
 
     uid = "12345678-1234-4321-8123-123456789abc"
 
     class BoundIdentity(ControlledIdentity):
         def poll_public(self, operation_id):
             state = super().poll_public(operation_id)
-            path = self.home / "settings.json"
-            record = json.loads(path.read_text())
-            record.update(userId=uid, homeAccount={"issuer": ISSUER, "userId": uid, "owner": OWNER})
-            path.write_text(json.dumps(record))
+            commit_test_account(self.home, owner=OWNER, issuer=ISSUER, user_id=uid)
             return replace(state, user_id=uid)
 
     running = open_driven(identity=BoundIdentity(), provisioner=FailingDevice())
@@ -186,6 +182,12 @@ def test_committed_login_has_a_zero_member_cell_before_device_readiness(open_dri
     if until == "authenticated":
         result = ask(running, "auth.operation.get", {"operationId": operation["operationId"]})
         assert result["operation"]["state"] == "authenticated"
+        status = ask(running, "onboarding.status", {})
+        assert status["userCell"] == {
+            "cellId": subject_cell_id("user", "u." + uid),
+            "localRevision": 1, "replication": "pending",
+        }
+        assert status["deviceReady"] is False
     else:
         assert running.wait() == "promote"
         assert running.host.dispatcher.first_login.latest().completion()["device"]["ready"] is False

@@ -44,3 +44,21 @@ bound to the exact encoded Cell and survives a restart. When a revision has
 no such receipt, replication remains pending, including while the device is
 offline. A later change starts a fresh confirmation. A receipt records a
 past observation of that revision on the named holder.
+
+## Login and restart
+
+Both login completion modes commit the same zero-member User Cell after the
+identity transaction has committed a trusted issuer, subject and login generation.
+A device, organization, Agent or model connection is unnecessary. The daemon replays
+the local commit on startup after an interruption. Reauthentication for the same
+issuer and subject preserves the existing Cell ID, revision and members, including
+when the display name changes. Logout leaves the permanent account binding in
+place. A retired login cannot create a cell or report its storage status.
+
+For an authenticated, bound account, `onboarding.status` can include `userCell`
+with `cellId`, `localRevision` and `replication`. The value `pending` means that
+the daemon has committed the revision locally. The value `confirmed` requires
+a stored receipt for that same document from another admitted holder. Device
+readiness remains in `deviceReady`. When evidence for the current account is
+unavailable, the response omits `userCell`. Reading status never creates a Cell
+or contacts a peer.

@@ -127,6 +127,26 @@ class CellCache:
                 (cell.cell_id, cell.kind, cell.authority, cell.revision, int(dirty), document),
             )
 
+    def ensure_user(self, cell: Cell) -> Cell:
+        """Create the local intent once, retaining a previously edited or replicated document."""
+        from mobe.core.domain.cells.kinds.user.interface import validate_user_cell
+
+        validate_user_cell(cell)
+        with self._lock:
+            self._connection.execute(
+                "INSERT INTO cells (cell_id, kind, authority, revision, dirty, document)"
+                " VALUES (?, ?, ?, ?, 1, ?) ON CONFLICT(cell_id) DO NOTHING",
+                (cell.cell_id, cell.kind, cell.authority, cell.revision, encode(cell)),
+            )
+            document, = self._connection.execute(
+                "SELECT document FROM cells WHERE cell_id = ?", (cell.cell_id,)
+            ).fetchone()
+        existing = decode(document)
+        if (existing.kind != cell.kind or existing.cell_id != cell.cell_id or existing.retired
+                or existing.authority != cell.authority or existing.params != cell.params):
+            raise CellError("invalid-cell", "stored user cell conflicts with the logged-in identity")
+        return existing
+
     def replica_node(self, cell: Cell) -> str | None:
         with self._lock:
             row = self._connection.execute(
@@ -216,6 +236,27 @@ def read_cached_cell(path: Path, cell_id: str) -> Cell | None:
     return cell
 
 
+def read_user_storage(path: Path, cell_id: str, authority: str, issuer: str) -> tuple[int, bool] | None:
+    """Read the committed document and its exact replica receipt in one SQLite snapshot."""
+    if not path.is_file():
+        return None
+    connection = sqlite3.connect("file:" + quote(str(path)) + "?mode=ro", uri=True, isolation_level=None)
+    try:
+        row = connection.execute(
+            "SELECT c.document, r.peer_node FROM cells AS c LEFT JOIN user_replica_receipts AS r"
+            " ON r.cell_id = c.cell_id AND r.document = c.document WHERE c.cell_id = ?", (cell_id,)
+        ).fetchone()
+    finally:
+        connection.close()
+    if row is None:
+        return None
+    cell = decode(row[0])
+    if (cell.kind != "user" or cell.retired or cell.cell_id != cell_id or cell.authority != authority
+            or cell.params.get("user.issuer") != issuer):
+        return None
+    return cell.revision, row[1] is not None
+
+
 def create_cell_cache(path: Path, *, authority: str, issuer: str, writer: str) -> None:
     """Create a new cache file at *path* recording one identity, atomically.
 
@@ -265,4 +306,5 @@ __all__ = [
     "CellCache",
     "create_cell_cache",
     "read_cached_cell",
+    "read_user_storage",
 ]

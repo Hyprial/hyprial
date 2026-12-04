@@ -10735,6 +10735,11 @@
             ],
             "owner": "user:alice@example.test",
             "phase": "bootstrap",
+            "userCell": {
+              "cellId": "c.oy6rf2dbkbaoc66o2k2vupqroa",
+              "localRevision": 1,
+              "replication": "pending"
+            },
             "username": "user:alice@example.test"
           }
         },

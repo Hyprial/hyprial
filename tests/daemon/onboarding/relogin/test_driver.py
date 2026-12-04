@@ -13,7 +13,9 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
 
+from mobe.core.app.application.onboarding.errors import OnboardingGatewayError
 from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
@@ -30,11 +32,12 @@ from mobe.identity import (
     IdentitySnapshot,
 )
 from mobe.kernel import ipc_errors
+from tests.daemon.onboarding.wire.wire_support import commit_test_account
 
 OWNER = "alice@example.test"
 ISSUER = "https://issuer.example.test"
-UID = "uid-alice-001"
-OTHER_UID = "uid-bob-999"
+UID = "12345678-1234-4321-8123-123456789abc"
+OTHER_UID = "bbbbbbbb-1234-4321-8123-123456789abc"
 RELOGIN_KEY = "relogin-key-000001"
 
 
@@ -92,7 +95,8 @@ class _PendingIdentity:
         self.released.set()
 
     def begin(self, *, profile, home, permit, lock_fd=None, transport=None):
-        del profile, home, lock_fd, transport
+        del profile, lock_fd, transport
+        self.home = home
         self.begins += 1
         return IdentityBegin(
             permit.operation_id,
@@ -106,6 +110,11 @@ class _PendingIdentity:
         self.polls.append(threading.current_thread().name)
         if not self.released.is_set():
             return IdentityPublicState(operation_id, "pending", retry_after_seconds=1.0)
+        return self._commit(operation_id)
+
+    def _commit(self, operation_id):
+        if self.owner == OWNER and self.issuer == ISSUER and self.user_id == UID:
+            commit_test_account(self.home, owner=self.owner, issuer=self.issuer, user_id=self.user_id)
         return IdentityPublicState(
             operation_id,
             "committed",
@@ -118,14 +127,7 @@ class _PendingIdentity:
     def cancel(self, operation_id: str) -> IdentityPublicState:
         self.cancels += 1
         if self.commit_on_cancel:
-            return IdentityPublicState(
-                operation_id,
-                "committed",
-                self.owner,
-                self.issuer,
-                {"credentialCommitted": True, "settingsCommitted": True},
-                user_id=self.user_id,
-            )
+            return self._commit(operation_id)
         return IdentityPublicState(operation_id, "cancelled")
 
     def close(self) -> None:
@@ -168,6 +170,8 @@ def _harness(
 ):
     home = tmp_path / "home"
     home.mkdir(parents=True, exist_ok=True)
+    if expected_uid is not None:
+        commit_test_account(home, owner=OWNER, issuer=ISSUER, user_id=expected_uid)
     service = OperationService.open(tmp_path / "operations")
     state: dict = {"device": device}
     lock = _FakeLock()
@@ -439,5 +443,44 @@ def test_relogin_without_until_keeps_legacy_client_polled_behavior(
         done = h.gateway.get(_serving_context(), operation_id=begun["operationId"])
         assert done["operation"]["state"] == "authenticated"
         assert "completion" not in done["operation"]
+    finally:
+        h.gateway.close()
+
+
+def test_replayed_worker_commit_cannot_use_an_earlier_login_generation(tmp_path: Path) -> None:
+
+    class ReplayedIdentity(_PendingIdentity):
+        def _commit(self, operation_id):
+            return IdentityPublicState(
+                operation_id, "committed", self.owner, self.issuer,
+                {"credentialCommitted": True, "settingsCommitted": True}, user_id=self.user_id,
+            )
+
+    h = _harness(tmp_path, identity=ReplayedIdentity())
+    try:
+        begun = h.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
+        with pytest.raises(OnboardingGatewayError) as exc:
+            h.gateway.get(_serving_context(), operation_id=begun["operationId"])
+        assert exc.value.code == ipc_errors.IDENTITY_CONFLICT
+        result = h.gateway.get(_serving_context(), operation_id=begun["operationId"])
+        assert result["operation"]["state"] == "unknown"
+        assert not (h.service.root.parent / "cells.sqlite3").exists()
+    finally:
+        h.gateway.close()
+
+
+def test_unreadable_cell_store_keeps_relogin_unconfirmed(tmp_path: Path) -> None:
+    h = _harness(tmp_path)
+    try:
+        cell_store = h.service.root.parent / "cells.sqlite3"
+        cell_store.mkdir()
+        begun = h.gateway.relogin(_serving_context(), operation_key=RELOGIN_KEY)
+        with pytest.raises(OnboardingGatewayError) as exc:
+            h.gateway.get(_serving_context(), operation_id=begun["operationId"])
+        assert exc.value.code == ipc_errors.DAEMON_ERROR
+        assert str(cell_store) not in str(exc.value)
+        result = h.gateway.get(_serving_context(), operation_id=begun["operationId"])
+        assert result["operation"]["state"] == "unknown"
+        assert h.lock.closed
     finally:
         h.gateway.close()

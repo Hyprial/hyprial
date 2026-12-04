@@ -220,7 +220,12 @@ def _authenticate(
     *,
     user_id: str | None = None,
 ) -> None:
-    _write_identity(runtime.home, user_id=user_id)
+    if user_id is not None:
+        from tests.daemon.onboarding.wire.wire_support import commit_test_account
+
+        commit_test_account(runtime.home, owner=OWNER, issuer=ISSUER, user_id=user_id)
+    else:
+        _write_identity(runtime.home)
     state = runtime.poll_authentication(surface=surface)
     assert state.state == "committed"
     assert fake.closed
@@ -924,7 +929,7 @@ def test_bootstrap_status_reads_the_subject_first_run_receipt_after_login(tmp_pa
         surface = _surface()
         subject = OnboardingSubject(
             issuer=ISSUER,
-            user_id="u-1",
+            user_id="12345678-1234-4321-8123-123456789abc",
             device_uid="12345678123442348234123456789abc",
         )
         FirstRunStore(runtime.operation_service.root).confirm(
@@ -936,7 +941,7 @@ def test_bootstrap_status_reads_the_subject_first_run_receipt_after_login(tmp_pa
         )
         assert gateway.status(_context())["firstRun"]["state"] == "none"
         _begin(gateway, surface)
-        _authenticate(runtime, fake, surface, user_id="u-1")
+        _authenticate(runtime, fake, surface, user_id="12345678-1234-4321-8123-123456789abc")
         _write_device(runtime.home)
         assert read_onboarding_subject(runtime.home) == subject
         status = gateway.status(_context())

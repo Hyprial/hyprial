@@ -203,3 +203,27 @@ def test_same_account_logs_in_to_the_same_process_after_an_owned_logout_preservi
     assert fresh.wait(timeout=90) == 0, lifecycle.child_log(fresh)
     lifecycle.assert_nothing_left(fresh.pid)
 
+
+
+def test_restart_after_identity_commit_recovers_user_cell_before_device_or_org(lifecycle):
+    from mobe.core.domain.cells.runtime import CACHE_FILENAME, read_cached_cell
+    from mobe.kernel import subject_cell_id
+    from tests.daemon.onboarding.wire.wire_support import commit_test_account
+    from tests.support.runtime.environment import home_with_node_id
+
+    sub = "12345678-1234-4321-8123-123456789abc"
+    home_with_node_id(lifecycle.home)
+    commit_test_account(lifecycle.home, owner=LOGIN_OWNER, issuer=ISSUER, user_id=sub)
+    cell_id = subject_cell_id("user", "u." + sub)
+    assert not (lifecycle.state / CACHE_FILENAME).exists()
+    child = lifecycle.spawn(Z3_SERVING_DEVICE="fail")
+    lifecycle.serving(child)
+    status = lifecycle.call("onboarding.status")
+    assert status["authenticated"] is True
+    assert status["deviceReady"] is False
+    assert status["userCell"] == {"cellId": cell_id, "localRevision": 1, "replication": "pending"}
+    local = read_cached_cell(lifecycle.state / CACHE_FILENAME, cell_id)
+    assert local is not None and not local.members
+    child.send_signal(signal.SIGTERM)
+    assert child.wait(timeout=90) == 0, lifecycle.child_log(child)
+    lifecycle.assert_nothing_left(child.pid)

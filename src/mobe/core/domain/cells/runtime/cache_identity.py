@@ -30,7 +30,9 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
 
+from mobe.core.domain.cells.ports import CellIdentity
 from mobe.core.domain.cells.runtime.cache import CACHE_FILENAME, IDENTITY_KEYS, NEW_SUFFIX
+from mobe.core.domain.cells.runtime.cache import CellCache, create_cell_cache, read_user_storage
 
 UNREADABLE: Literal["cache-unreadable"] = "cache-unreadable"
 MISMATCH: Literal["cache-identity-mismatch"] = "cache-identity-mismatch"
@@ -134,9 +136,43 @@ def cell_cache_identity_conflict(
     return CellCacheConflict(MISMATCH, mismatched) if mismatched else None
 
 
+class CellRuntimeUnavailable(Exception):
+    """Composition refused: no uid, or a cell cache of another identity."""
+
+    def __init__(self, reason: str, keys: str = "") -> None:
+        super().__init__(reason if not keys else f"{reason}:{keys}")
+        self.reason = reason
+        self.keys = keys
+
+
+def open_identity_cache(state_dir: Path, identity: CellIdentity) -> CellCache:
+    conflict = cell_cache_identity_conflict(
+        state_dir, authority=identity.authority, issuer=identity.issuer, writer=identity.writer
+    )
+    if conflict is not None:
+        raise CellRuntimeUnavailable(conflict.reason, conflict.keys_csv)
+    path = state_dir / CACHE_FILENAME
+    if read_cell_cache_identity(state_dir) == "absent":
+        create_cell_cache(
+            path, authority=identity.authority, issuer=identity.issuer, writer=identity.writer
+        )
+    return CellCache(path)
+
+
+def committed_user_storage(state_dir: Path, identity: CellIdentity, cell_id: str, issuer: str) -> tuple[int, bool] | None:
+    if cell_cache_identity_conflict(
+        state_dir, authority=identity.authority, issuer=identity.issuer, writer=identity.writer,
+    ):
+        return None
+    return read_user_storage(state_dir / CACHE_FILENAME, cell_id, identity.authority, issuer)
+
+
 __all__ = [
     "CellCacheConflict",
     "CellCacheIdentity",
+    "CellRuntimeUnavailable",
+    "committed_user_storage",
+    "open_identity_cache",
     "cache_files",
     "cell_cache_identity_conflict",
     "read_cell_cache_identity",

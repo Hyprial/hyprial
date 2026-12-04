@@ -241,6 +241,15 @@ class _StartupMixin:
             except Exception as error:  # noqa: BLE001 - startup must continue
                 self._warn_log_migration_failure(error)
             self._warn_if_worker_proxy_absent()
+            from mobe.core.app.onboarding.lifecycle.user_cell import recover_login_cell
+            from mobe.identity import IdentitySnapshot
+
+            if getattr(self, "user_id", None) and getattr(self, "user_issuer", None):
+                recover_login_cell(
+                    Path(self.mobe_home), Path(self.state_dir),
+                    IdentitySnapshot(self.owner, "casdoor", self.user_issuer, self.user_id),
+                    lock_held=identity_transaction_stream is not None,
+                )
             step(self._start_runtime, DaemonStartupPhase.ACTOR_RUNTIME)
             from mobe.core.app.operations.adapter_removal.service import recover_removals
 

@@ -676,6 +676,7 @@ def test_relogin_refuses_a_bootstrap_operator_surface(tmp_path):
 def test_relogin_coordinator_requires_a_committed_owner(tmp_path):
     coordinator = ServingRelogin(
         home=tmp_path / "home",
+        state_dir=tmp_path / "state",
         profile_resolver=lambda _home: PROFILE,
         identity_reader=lambda _home: IdentitySnapshot(),
         identity_factory=FakeIdentity,
@@ -696,6 +697,7 @@ def test_relogin_coordinator_holds_lock_across_committed_poll_until_close(tmp_pa
     home.mkdir()
     coordinator = ServingRelogin(
         home=home,
+        state_dir=tmp_path / "state",
         profile_resolver=lambda _home: PROFILE,
         identity_reader=lambda _home: expected,
         identity_factory=lambda: identity,
@@ -739,6 +741,7 @@ def test_relogin_coordinator_releases_lock_on_non_committed_poll_and_verify_erro
         lock = FakeLock()
         coordinator = ServingRelogin(
             home=home,
+            state_dir=tmp_path / "state",
             profile_resolver=lambda _home: PROFILE,
             identity_reader=lambda _home: expected,
             identity_factory=lambda: identity,
@@ -759,6 +762,7 @@ def test_relogin_coordinator_releases_lock_on_non_committed_poll_and_verify_erro
     failing_lock = FakeLock()
     failing_coordinator = ServingRelogin(
         home=home,
+        state_dir=tmp_path / "state",
         profile_resolver=lambda _home: PROFILE,
         identity_reader=lambda _home: expected,
         identity_factory=lambda: failing_identity,
@@ -774,6 +778,7 @@ def test_relogin_coordinator_releases_lock_on_non_committed_poll_and_verify_erro
     conflict_lock = FakeLock()
     conflict_coordinator = ServingRelogin(
         home=home,
+        state_dir=tmp_path / "state",
         profile_resolver=lambda _home: PROFILE,
         identity_reader=lambda _home: expected,
         identity_factory=lambda: conflict_identity,
