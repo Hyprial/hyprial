@@ -108,10 +108,10 @@ def test_agent_cell_encode_golden_bytes() -> None:
     assert encode(cell) == expected
 
 
-def test_cell_kinds_are_converged_to_agent_and_org() -> None:
-    assert CELL_KINDS == frozenset({"agent", "org"})
+def test_registered_cell_kinds_and_default_scopes() -> None:
+    assert CELL_KINDS == frozenset({"agent", "org", "user"})
     assert EAGER_KINDS == CELL_KINDS
-    assert set(get_args(CellKind)) == {"agent", "org"}
+    assert set(get_args(CellKind)) == {"agent", "org", "user"}
     assert default_scope("agent") == CellScope.of_org()
     with pytest.raises(CellError) as raised:
         default_scope("org")

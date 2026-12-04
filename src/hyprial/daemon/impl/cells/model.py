@@ -5,7 +5,7 @@ Decision notes (phase A, S3):
 - A cell is data: kind, members, a permission surface and a first-class
   ``params`` map.  Code supplies the runtime and the gates; org rosters
   and flow parameters are cell data (design §5, contract OC0 §2).
-- Kinds are a closed set: ``agent`` and ``org`` (contract OC0 §2.5).
+- Kinds are a closed set: ``agent``, ``org`` and ``user`` (contract OC0 §2.5).
   ``department``, ``workflow-definition``, ``graph``, ``routine`` and
   ``conversation`` do not exist as kinds: ``department`` was superseded by
   sub-orgs (owner ruling J24); graphs and routines belong to
@@ -55,11 +55,11 @@ from hyprial.kernel import (
     subject_cell_id,
 )
 
-CellKind = Literal["agent", "org"]
+CellKind = Literal["agent", "org", "user"]
 ScopeKind = Literal["org", "owner"]
 BindingType = Literal["keyed", "subject", "minted"]
 
-CELL_KINDS: frozenset[str] = frozenset({"agent", "org"})
+CELL_KINDS: frozenset[str] = frozenset({"agent", "org", "user"})
 EAGER_KINDS: frozenset[str] = CELL_KINDS
 PERMISSION_ACTIONS: tuple[str, ...] = ("read", "write", "admin")
 MEMBERS_TOKEN = "@members"
@@ -325,6 +325,8 @@ class Cell:
         for member in self.members:
             if not isinstance(member, CellMember):
                 raise _invalid("members must be CellMember values")
+            if self.kind == "user" and member.ref in members:
+                raise _invalid("duplicate device reference in user cell")
             members.setdefault(member.ref, member)
         object.__setattr__(self, "members", tuple(sorted(members.values())))
         if not isinstance(self.params, Mapping):
@@ -363,7 +365,7 @@ def default_scope(kind: str) -> CellScope:
         raise _invalid(f"unknown cell kind {kind!r}")
     if kind == "org":
         raise _invalid("org cells require an explicit org scope")
-    return CellScope.of_org()
+    return CellScope.owner() if kind == "user" else CellScope.of_org()
 
 
 __all__ = [

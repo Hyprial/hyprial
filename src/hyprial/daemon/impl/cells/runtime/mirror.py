@@ -33,13 +33,14 @@ from typing import Any
 
 from hyprial.daemon.impl.cells.codec import decode, encode, verify
 from hyprial.daemon.impl.cells.model import Cell, CellError
-from hyprial.daemon.impl.cells.ports import SpaceRef
+from hyprial.daemon.impl.cells.ports import CellIdentity, SpaceRef
 from hyprial.daemon.impl.cells.runtime.layout import (
     CELLS_ROOT,
     cell_id_from_filename,
     cell_path,
     kind_directory,
 )
+from hyprial.daemon.impl.cells.user import is_user_home, user_identity_error
 from hyprial.daemon.impl.orgfs.api import OrgFs, OrgFsError
 
 _ABSENT_CODES = frozenset({"unknown-doc", "unknown-space", "content_pending", "ORGFS_CONTENT_PENDING"})
@@ -75,8 +76,11 @@ ReadResult = RemoteCopy | Rejection
 class CellMirror:
     """Stateless OrgFS reader/writer for cell documents."""
 
-    def __init__(self, fs: OrgFs, *, logger: Callable[..., None] | None = None) -> None:
+    def __init__(
+        self, fs: OrgFs, *, identity: CellIdentity | None = None, logger: Callable[..., None] | None = None,
+    ) -> None:
         self._fs = fs
+        self._identity = identity
         self._logger = logger
         self._rejected: OrderedDict[tuple[str, str, str], str] = OrderedDict()
         self._directories: set[tuple[str, str]] = set()
@@ -97,6 +101,8 @@ class CellMirror:
     ) -> tuple[ReadResult, ...]:
         """Every *kind* document in *space* whose (id, version) is not *unchanged*."""
 
+        if kind == "user" and not is_user_home(space, self._identity):
+            return ()
         try:
             entries = self._fs.listdir(space.space_id, kind_directory(kind))
         except OrgFsError as error:
@@ -118,12 +124,17 @@ class CellMirror:
     def write(self, space: SpaceRef, cell: Cell, expect_version: str | None) -> tuple[str, str]:
         """Write *cell* to *space*; returns (node_id, version).  Raises OrgFsError."""
 
+        if cell.kind == "user":
+            reason = user_identity_error(cell.authority, cell.params, self._identity)
+            if reason or not is_user_home(space, self._identity):
+                raise CellError(reason or "space-mismatch", "user cell requires its owner home")
+        content = encode(cell)
         self._ensure_directory(space.space_id, cell.kind)
         options: dict[str, Any] = (
             {"create_only": True} if expect_version is None else {"expect_version": expect_version}
         )
         node = self._fs.write_text(
-            space.space_id, cell_path(cell.kind, cell.cell_id), encode(cell), **options
+            space.space_id, cell_path(cell.kind, cell.cell_id), content, **options
         )
         return node.node_id, str(node.version)
 
@@ -171,6 +182,7 @@ class CellMirror:
             cell_id=cell_id,
             space_role=space.role,
             space_org=space.org,
+            identity=self._identity,
         )
         if reason is not None:
             return self._reject(cell_id, key, reason)
