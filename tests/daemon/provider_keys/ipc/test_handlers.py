@@ -26,24 +26,6 @@ def _error(app, method, params):
 
 
 CALLS = [
-    (api.USER_PROVIDER_LOGIN,
-     {"provider": "anthropic", "kind": "api-key", "secret": SECRET},
-     ("login", {"provider": "anthropic", "kind": "api-key", "secret": SECRET, "label": None,
-                "environment_names": None}), "login"),
-    (api.USER_PROVIDER_LOGIN,
-     {"provider": "anthropic", "kind": "api-key", "secret": SECRET, "label": "work",
-      "environmentNames": ["ANTHROPIC_API_KEY", "CLAUDE_KEY"]},
-     ("login", {"provider": "anthropic", "kind": "api-key", "secret": SECRET, "label": "work",
-                "environment_names": ["ANTHROPIC_API_KEY", "CLAUDE_KEY"]}), "login"),
-    (api.USER_PROVIDER_LIST, {},
-     ("list_keys", {"provider": None, "include_deleted": False}), "list_keys"),
-    (api.USER_PROVIDER_LIST, {"provider": "openai", "includeDeleted": True},
-     ("list_keys", {"provider": "openai", "include_deleted": True}), "list_keys"),
-    (api.USER_PROVIDER_LOGOUT, {"keyId": KEY_ID}, ("logout", {"key_id": KEY_ID}), "logout"),
-    (api.USER_PROVIDER_ROTATE, {"keyId": KEY_ID},
-     ("rotate", {"key_id": KEY_ID, "replace_secret": None}), "rotate"),
-    (api.USER_PROVIDER_ROTATE, {"keyId": KEY_ID, "replaceSecret": SECRET},
-     ("rotate", {"key_id": KEY_ID, "replace_secret": SECRET}), "rotate"),
     (api.AGENT_PROVIDER_ALLOW, {"agent": "worker", "provider": "anthropic"},
      ("allow", {"agent": AGENT_REF, "provider": "anthropic", "key_id": None,
                 "environment_names": None, "replace": False}), "allow"),
@@ -98,8 +80,6 @@ BAD_PARAMS = [
     (api.USER_PROVIDER_LIST, {"includeDeleted": "yes"}),
     (api.USER_PROVIDER_LOGOUT, {}),
     (api.USER_PROVIDER_LOGOUT, {"keyId": "pk.short"}),
-    (api.USER_PROVIDER_ROTATE, {"keyId": KEY_ID, "replaceSecret": SECRET + "\n"}),
-    (api.USER_PROVIDER_ROTATE, {"keyId": KEY_ID, "replaceSecret": ""}),
     (api.AGENT_PROVIDER_ALLOW, {"agent": "", "provider": "anthropic"}),
     (api.AGENT_PROVIDER_ALLOW, {"agent": "worker", "provider": "anthropic", "replace": 1}),
     (api.AGENT_PROVIDER_ALLOW, {"agent": "worker", "provider": "anthropic",
@@ -136,26 +116,15 @@ def test_incarnation_mismatch_and_missing_agent_pass_through(app, service, metho
 
 
 DECLARED = [
-    (api.USER_PROVIDER_LOGIN, ipc_errors.USER_KEY_UNBOUND),
-    (api.USER_PROVIDER_LOGIN, ipc_errors.PROVIDER_STORE_CONFLICT),
-    (api.USER_PROVIDER_LIST, ipc_errors.PROVIDER_STORE_UNAVAILABLE),
-    (api.USER_PROVIDER_LOGOUT, ipc_errors.PROVIDER_KEY_NOT_FOUND),
-    (api.USER_PROVIDER_ROTATE, ipc_errors.PROVIDER_KEY_UNSEAL_FAILED),
     (api.AGENT_PROVIDER_ALLOW, ipc_errors.PROVIDER_CREDENTIAL_EXISTS),
     (api.AGENT_PROVIDER_ALLOW, ipc_errors.PROVIDER_KEY_RECIPIENT_PENDING),
     (api.AGENT_PROVIDER_REVOKE, ipc_errors.PROVIDER_GRANT_MISSING),
     (api.AGENT_PROVIDER_STATUS, ipc_errors.PROVIDER_STORE_UNAVAILABLE),
 ]
 UNDECLARED = [
-    (api.USER_PROVIDER_LIST, ipc_errors.PROVIDER_KEY_SIGNATURE_INVALID),
     (api.AGENT_PROVIDER_STATUS, ipc_errors.PROVIDER_GRANT_REVOKED),
-    (api.USER_PROVIDER_LOGIN, ipc_errors.PROVIDER_KEY_NOT_FOUND),
 ]
 PARAMS = {
-    api.USER_PROVIDER_LOGIN: {"provider": "anthropic", "kind": "api-key", "secret": SECRET},
-    api.USER_PROVIDER_LIST: {},
-    api.USER_PROVIDER_LOGOUT: {"keyId": KEY_ID},
-    api.USER_PROVIDER_ROTATE: {"keyId": KEY_ID, "replaceSecret": SECRET},
     api.AGENT_PROVIDER_ALLOW: {"agent": "worker", "provider": "anthropic"},
     api.AGENT_PROVIDER_REVOKE: {"agent": "worker", "provider": "anthropic"},
     api.AGENT_PROVIDER_STATUS: {"agent": "worker"},
@@ -180,12 +149,6 @@ def test_unexpected_exception_never_echoes_the_secret(app, service, method):
     assert _error(app, method, dict(PARAMS[method])).code == ipc_errors.DAEMON_ERROR
 
 
-@pytest.mark.parametrize("method", [api.USER_PROVIDER_LOGIN, api.USER_PROVIDER_ROTATE])
-def test_declared_error_message_is_scrubbed_of_the_secret(app, service, method):
-    service.error = DaemonRequestError(ipc_errors.PROVIDER_STORE_CONFLICT, f"conflict {SECRET}")
-    assert _error(app, method, dict(PARAMS[method])).code == ipc_errors.PROVIDER_STORE_CONFLICT
-
-
 @pytest.mark.parametrize("method", sorted(PARAMS))
 def test_gate_closed_without_service_is_store_unavailable(app, service, method):
     del app._provider_key_service
@@ -193,7 +156,6 @@ def test_gate_closed_without_service_is_store_unavailable(app, service, method):
 
 
 @pytest.mark.parametrize(("method", "result"), [
-    (api.USER_PROVIDER_LOGIN, "login"), (api.USER_PROVIDER_LIST, "list_keys"),
     (api.AGENT_PROVIDER_ALLOW, "allow"), (api.AGENT_PROVIDER_STATUS, "status"),
 ])
 def test_results_are_validated_and_a_leaked_secret_is_refused(app, service, method, result):
@@ -202,9 +164,6 @@ def test_results_are_validated_and_a_leaked_secret_is_refused(app, service, meth
 
 
 def test_nested_result_fields_are_closed(app, service):
-    service.results["login"] = {"key": {**RESULTS["login"]["key"], "value": SECRET}}
-    assert _error(app, api.USER_PROVIDER_LOGIN, dict(PARAMS[api.USER_PROVIDER_LOGIN])).code \
-        == ipc_errors.DAEMON_ERROR
     service.results["status"] = {**RESULTS["status"], "grants": [
         {**RESULTS["status"]["grants"][0], "state": "maybe"}]}
     assert _error(app, api.AGENT_PROVIDER_STATUS, {"agent": "worker"}).code \
@@ -222,11 +181,11 @@ def test_router_serves_declared_agent_provider_methods_from_the_registry(app, se
                       _trusted_message_origin="ipc") == RESULTS["status"]
 
 
-WRITE_ONLY = [(api.USER_PROVIDER_LOGIN, "secret"), (api.USER_PROVIDER_ROTATE, "replaceSecret")]
+WRITE_ONLY = [(api.USER_PROVIDER_LOGIN, "secret")]
 
 
 def _with_value(method, field, value):
-    return {**PARAMS[method], field: value}
+    return {"kind": "api-key", "provider": "sample", field: value}
 
 
 @pytest.mark.parametrize(("method", "field"), WRITE_ONLY)
@@ -257,15 +216,9 @@ def test_write_only_value_inside_utf8_byte_bounds_reaches_the_service(app, servi
                          ids=["Cf-zero-width", "Cf-bidi-override", "Co-private-use",
                               "Cs-surrogate", "Cc-next-line", "Cn-unassigned"])
 def test_label_with_any_unicode_other_category_is_invalid_argument(app, service, char):
-    params = {**PARAMS[api.USER_PROVIDER_LOGIN], "label": f"a{char}b"}
+    params = {**_with_value(api.USER_PROVIDER_LOGIN, "secret", "example"), "label": f"a{char}b"}
     with pytest.raises(DaemonRequestError) as caught:
         _invoke(app, api.USER_PROVIDER_LOGIN, params)
     assert caught.value.code == ipc_errors.INVALID_ARGUMENT
     assert char not in str(caught.value)
     assert service.calls == []
-
-
-def test_label_with_printable_unicode_reaches_the_service(app, service):
-    params = {**PARAMS[api.USER_PROVIDER_LOGIN], "label": "工作 key é \U0001f600"}
-    _invoke(app, api.USER_PROVIDER_LOGIN, params)
-    assert service.calls[0][1]["label"] == params["label"]

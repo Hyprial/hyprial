@@ -583,8 +583,9 @@ def test_completion_overload_retries_until_actor_accepts(
     service.close()
 
 
+@pytest.mark.parametrize("pause_before_restart", [False, True])
 def test_remote_start_accepted_completion_lost_restart_is_still_exactly_once(
-    tmp_path: Path,
+    tmp_path: Path, pause_before_restart: bool,
 ) -> None:
     database = tmp_path / "routines.sqlite3"
     pac = IdempotentPac()
@@ -622,6 +623,8 @@ def test_remote_start_accepted_completion_lost_restart_is_still_exactly_once(
         source_query=lambda _filter: [],
     )
     assert pac.accepted.wait(1.0)
+    if pause_before_restart:
+        first.pause(name="actor-routine")
     started_close = time.monotonic()
     first.close()
     assert time.monotonic() - started_close < 2.5
@@ -640,6 +643,7 @@ def test_remote_start_accepted_completion_lost_restart_is_still_exactly_once(
     )
     wait_for(lambda: bool(second.status(name="actor-routine")["inFlight"]))
     [graph_id] = pac.created
+    assert second.status(name="actor-routine")["enabled"] == (not pause_before_restart)
     assert second.status(name="actor-routine")["inFlight"] == [
         {"taskUuid": "u1", "runId": graph_id, "target": "agent:o:n:duty"}
     ]

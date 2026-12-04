@@ -42,7 +42,7 @@ from mobe.core.domain.pac.routine.execution.registry.effects import (
     _ActiveRoutine,
 )
 
-
+_PAUSED_STATUS_INTERVAL_MS = 60_000
 
 def _alarm_sender(active: Any) -> str:
     """The routine's agent: its actor, else what it produces, else its owner.
@@ -73,7 +73,7 @@ class _RegistryEvents:
             for item in self._store.in_flight(routine=row.name)
         )
 
-    def _poll_in_flight(self, row: RoutineRow, active: _ActiveRoutine) -> None:
+    def _poll_in_flight(self, row: RoutineRow, active: _ActiveRoutine, observed_at_ms: int) -> None:
         """Reconcile accepted graphs without dispatching or advancing cadence."""
         if self._store.cycle_for_routine(row.name) is not None:
             return
@@ -88,7 +88,11 @@ class _RegistryEvents:
         )
         effects = self._status_effects(row, active, cycle)
         self._store.apply(
-            routine=replace(row, version=cycle.version),
+            routine=replace(
+                row,
+                version=cycle.version,
+                next_status_check_ms=0 if row.enabled else observed_at_ms + _PAUSED_STATUS_INTERVAL_MS,
+            ),
             cycle=replace(cycle, pending_status=len(effects)),
             add_effects=tuple(self.effect_row(item) for item in effects),
         )
@@ -171,14 +175,6 @@ class _RegistryEvents:
     def _pac_completed(self, event: RoutinePacIoCompleted) -> None:
         effect_row = self._store.effect(event.correlation_id)
         if effect_row is None:
-            # The effect can be gone before its completion lands: pause, resume
-            # and re-add all discard a routine's work, and every failure branch
-            # deletes the effect it was working on.  Returning silently here
-            # stranded the ``in_flight`` row -- the durable proof that the task
-            # was open -- and nothing else ever removed it, so ``routine set``
-            # answered ROUTINE_BUSY forever (M-hq-adjutant-0012).
-            # A missing input is not a missing outcome: the event still names
-            # the routine and the task, so reclaim that row and say so out loud.
             self._reclaim_completion_without_effect(event)
             return
         effect = self.decode_effect(effect_row.payload)
@@ -197,7 +193,11 @@ class _RegistryEvents:
             return
         if not isinstance(effect, RoutinePacEffect):
             return
-        row, active, cycle = self._valid_completion(effect)
+        if (event.generation, event.version, event.routine_name, event.task_uuid, event.operation) != (
+            effect.generation, effect.version, effect.routine_name, effect.task_uuid, effect.operation
+        ):
+            return
+        row, active, cycle = self._valid_completion(effect, admitted_start=effect_row.attempts > 0)
         if row is None or active is None or cycle is None:
             self._store.apply(delete_effects=(effect.effect_id,))
             return
@@ -269,12 +269,17 @@ class _RegistryEvents:
             outcomes = list(json.loads(row.outcomes))
             outcomes.append(event.state)
             window = active.spec.limits.circuit_breaker.window_runs
+            cycle = self._store.cycle_for_routine(routine)
+            if cycle is not None:
+                samples = [*json.loads(cycle.outcomes_json), event.state]
+                cycle = replace(cycle, outcomes_json=json.dumps(samples[-window:]))
             self._store.apply(
                 routine=replace(
                     row,
                     outcomes=json.dumps(outcomes[-window:]),
-                    version=self._next_version(),
+                    version=row.version if cycle is not None else self._next_version(),
                 ),
+                cycle=cycle,
                 remove_in_flight=((routine, task_uuid),),
             )
             outcome_recorded = True
@@ -308,14 +313,16 @@ class _RegistryEvents:
     ) -> None:
         outcomes = list(json.loads(cycle.outcomes_json))
         removals: tuple[tuple[str, str], ...] = ()
-        if event.code is not None or event.state != "running":
+        if event.code is None and event.state in _SETTLED_GRAPH_STATES:
+            if event.graph_id == effect.graph_id and self._store.tracks_graph(row.name, effect.task_uuid, effect.graph_id):
+                outcomes.append(event.state)
+                removals = ((row.name, effect.task_uuid),)
+        elif row.enabled and (event.code is not None or event.state != "running"):
             outcomes.append(
                 "escalated"
                 if event.code is not None or event.state in {None, "escalated"}
                 else "done"
             )
-            if event.code is None and event.state in {"done", "escalated"}:
-                removals = ((row.name, effect.task_uuid),)
         remaining = max(0, cycle.pending_status - 1)
         cycle = replace(
             cycle,
@@ -611,7 +618,7 @@ class _RegistryEvents:
             self._publish(item)
 
     def _valid_completion(
-        self, effect: RoutineEffect
+        self, effect: RoutineEffect, *, admitted_start: bool = False
     ) -> tuple[RoutineRow | None, _ActiveRoutine | None, RoutineCycleRow | None]:
         row = self._store.get_routine(effect.routine_name)
         active = self._active.get(effect.routine_name)
@@ -620,7 +627,8 @@ class _RegistryEvents:
             row is None
             or active is None
             or cycle is None
-            or (not row.enabled and effect.operation != "pac.status")
+            or (not row.enabled and effect.operation != "pac.status"
+                and not (effect.operation == "pac.start" and admitted_start))
             or effect.generation != self._generation
             or cycle.generation != self._generation
             or effect.version != cycle.version
