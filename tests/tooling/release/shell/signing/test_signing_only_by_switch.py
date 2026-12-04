@@ -135,6 +135,7 @@ ENTRY_POINT_NAMERS = {
     "scripts/ci/wheel_source_remote.py": "docstring: the signed run uses it for BUILD-INFO.txt; it calls nothing",
     "packaging/clients/stage_runtime.py": "docstring: sign_bundle.py reuses its manifest function",
     "packaging/clients/signing/archives.py": "failure message naming sign_bundle.py",
+    "scripts/verify/mobe_rename_allowlist.json": "data: the rename's whitelist lists the package script as a file that keeps an old name; it calls nothing",
     "tests/tooling/ci/tailcat_wheel/test_wheel_builds_record_public_remote.py": "test: the script counts as a wheel build step",
     _SHELL_TESTS + "candidate/script_support.py": "test harness: runs the script with fake tools",
     _SHELL_TESTS + "candidate/signed/__init__.py": "test package docstring",
