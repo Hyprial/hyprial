@@ -1067,14 +1067,12 @@ an approved disposable environment, including restart and error cases.
 Publication policy has one source: `docs/guides/release-rules.md` (Allen,
 2026-11-08 dev-first flow). Prepare VERSION and CHANGELOG on dev and pin a full
 candidate SHA from its history. `release-tag.yml` validates that candidate;
-main pushes no longer request a release. Internal publication and formal tag
-writes are held during 0.5.5.4 convergence; dry-run checks are not evidence that
-Python, GUI, migration E2E or all five native wheel builds passed. Complete the
-exact-SHA matrix and release decision before separately removing a hold.
-Verify GitHub Release assets, Forgejo registry files and all five anonymous R2
-wheel downloads using the release-rules checklist. Local policy tests do not
-prove live publication. Do not cancel an automatic publication without Allen's
-explicit approval.
+main pushes no longer request a release. For stable, verify the exact candidate on five native runners, then the
+identical wheel files on GitHub Release, R2 and PyPI. Record the tag and
+candidate SHA, Actions run IDs/attempts, five SHA-256 digests, actual push CI
+conclusion and public installation results. A CI exception for 0.5.5.5 covers
+that candidate's CI verdict only. Count the PyPI upload after environment
+approval and the five public checks after the packages become downloadable.
 
 1. **Measure baseline and candidate repeatedly.** Before and after the release
    candidate change, capture gate/scenario outcomes against named SHAs by exact

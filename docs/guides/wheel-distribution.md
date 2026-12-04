@@ -1,13 +1,6 @@
-# Wheel 分发链路（Forgejo CI → R2 / packages / GitHub）
+# Wheel 分发链路
 
-`internal`、`nightly`、`stable` 发布时，Forgejo CI 构建带 commit 戳的
-五平台 wheel，先直接发布到 `dl.hyprial.com` 的 R2，再发布到 Forgejo
-packages（PyPI registry，mobe org）及 GitHub release。
-公网安装器从 R2 的 `SHA256SUMS` 选择并校验，不经过 GitHub 下载。
-
-- 状态:spike 判据 **GO**(2026-08-20,Forgejo 15.0.5 实证,见下文)
-- 交界:tag 移动逻辑(nightly-promote / 人工 SOP)归 up-gate;本链路只消费
-  tag-push 事件,不触碰 `updates.py`/autoupdate/任何 tag 逻辑。
+GitHub Actions 将一个固定提交构建为五个原生 wheel。stable 的 GitHub Release、R2 与 PyPI 复用同一批文件；nightly/internal 使用带提交戳的版本。操作顺序及已完成运行见[发布规则](release-rules.md)。
 
 ## Public one-line install
 
@@ -59,6 +52,10 @@ checks consistency with that source; it is not an independent release signature.
 The public script itself can also be downloaded and inspected before execution;
 its companion `.sha256` object contains the script hash.
 
+## 从 PyPI 安装 stable
+
+正式上传后可执行 `uv tool install mobe==0.5.5.5`。使用 `mobe version --json` 查看完整的 `packageVersion`。索引安装由 uv 管理；手动和自动升级都会提示 `uv tool upgrade mobe`。
+
 ## Direct R2 publication and drift check
 
 `release-install-scripts.yml` runs on relevant `dev` changes and manual `dev` dispatches.
@@ -76,7 +73,7 @@ unsigned. A mismatch or inaccessible object fails with `dl out of sync with repo
 No periodic schedule is configured; use an explicit dev dispatch for a fresh check.
 
 `wheel-release.yml` calls `publish_wheels.py` immediately after local build and
-verification, before registry publication or GitHub asset attachment. It rejects
+verification, before attaching the same files to the GitHub track Release. It rejects
 incomplete, mixed-version, duplicate-platform or bad-hash sets before touching R2.
 Publication requires `--source-sha` (the full immutable build commit). Before any
 upload and immediately before each manifest PUT attempt, including retries, the
@@ -112,48 +109,12 @@ uses fresh unsigned requests and checks exact bytes, not S3 ETags as SHA-256.
 Real R2 publication and real installations on each OS require separate acceptance;
 local S3/uv fixtures do not establish those results.
 
-## 版本方案:PEP 440 本地段
+## 版本、构建与发布
 
-仓库 `pyproject.toml` 永远只携带手工声明的基版 `X.Y.Z`;构建产物额外打
-**本地版本段** `+g<short7>`,使命名到确切 commit:
-
-```
-pyproject: 0.4.2          →  wheel: mobe-0.4.2+g8cd97b4-py3-none-any.whl
-```
-
-- 戳只存在于构建产物;注入用 `uv version "<基版>+g<short7>" --no-sync`,
-  本地构建后必须恢复工作树(`scripts/build/build-wheel.sh` 的 trap 模式),
-  CI 容器一次性则无需恢复。
-- Forgejo registry 已实证**完整保留** `+` 本地段,且
-  `uv pip install 'mobe==0.4.2+g8cd97b4'` 精确 pin 命中(Gitea 系早期版本
-  对 `+` 的规范化坑在 15.0.5 不复现)。
-- registry **拒收内容不同的重复版本文件**:发布步用 `uv publish --check-url`,
-  字节相同的同名文件(重跑,或 nightly==stable SHA)幂等跳过;sha256 不一致则
-  响亮失败 —— 这是防覆盖的正确行为,查明不可复现的原因,绝不删除重传。
-
-## 构建
-
-本地(手工/实验):
-
-```bash
-scripts/build/build-wheel.sh [outdir]   # trap 恢复 pyproject/uv.lock;树脏会警告
-```
-
-CI(`.github/workflows/wheel-release.yml`):
-
-- `nightly`/`stable`:由 `on.push.tags` 的字面 tag push 触发。
-- CI 自己写 tag 不会再触发 tag-push workflow。`gate-python.yml` 在核对 internal
-  指针后直接 dispatch `wheel-release`，再 dispatch 独立的 `github-publish`；
-  GitHub 失败不阻塞 R2。正式版本的 stable/nightly writer 和 nightly 晋升
-  同样先派发 wheel，再派发 GitHub。三轨均传轨道名和已固定的完整 `source_sha`。
-- 构建对象:push 事件用 `github.sha`;三轨 dispatch 用输入的完整
-  `source_sha`。两条路径都 checkout 该 SHA 并核对 HEAD,**绝不重新解析
-  tag 名**(构建中途 tag 可能再次 force-move,重解析 = 半态)。
-- `v*` 不构建 wheel(见文末 open question)。
-- 并发:`concurrency: wheel-<track>`,`cancel-in-progress: false`
-  (发布半截取消会在 registry 留脏态)。
-- 步骤:checkout 事件 SHA → 装 uv 0.11.7 → preflight 校验 secret 存在 →
-  stamp + `uv build --wheel` → 校验并直接发布 R2 → `uv publish`。
+- 指定 `MOBE_RELEASE_TRACK=stable` 构建时，版本来自候选树的 VERSION。nightly/internal 保留 `+g<sha7>`。每个 wheel 的内置清单还包含完整提交 SHA。
+- `wheel-release.yml` 分别在 macOS arm64、macOS x86_64、Linux x86_64、Linux aarch64、Windows amd64 宿主运行。Linux 的原生模块在对应架构的 manylinux2014 镜像构建，审计 GLIBC ≤ 2.17 及动态库依赖。macOS 两架构均使用 13.0 部署目标。
+- stable dry-run 产生五个 `cp312-abi3` wheel。聚合 job 校验原生载荷、平台、版本、公开 sourceRemote、完整 sourceCommit 和摘要。正式 writer 通过演练 run ID 与 attempt 选择这套产物，依次发布到 R2 和 stable Release，最后切换各自的清单。安装器继续支持历史轨道上的 `py3-none`。
+- PyPI 独立审批；上传前从已发布的 stable Release 再取这五份文件。上传目标只接收 wheel。匿名公网比对与 Windows、Linux、macOS 安装结果随版本留档。
 
 ### GUI source remote（2026-11-16）
 
@@ -233,103 +194,9 @@ Hatch hook（`src/mobe/gui_build_hook.py`）在 tailcat 与 GUI 之后运行 nat
   `MOBE_BUILD_SKIP_NATIVE=1`（只认值 `1`）构建不含 native 引擎的 wheel 并在 stderr 警告；这种 wheel
   不得发布。`MOBE_TAILCAT_ALLOW_MISSING` 不是 native 退出开关。
 
-现状（未改 `.github` workflow）：`wheel-release.yml` 在一台 Ubuntu 上循环五个 Go 目标且无 Rust，
-`github-publish.yml` 的 publish-github runner 也没有 Rust（`scripts/ci/github_publish.py` 的快照白名单已含
-`crates/` 构建源码）；本线进入任何构建 wheel 的分支前须先落 ADR 第 4 节的 native 目标矩阵（每目标原生
-runner，Rust 1.93.1），否则这两条链路按设计 fail closed。Cargo 依赖尚未 vendor：构建时按
-`crates/Cargo.lock` 从 crates.io 下载，依赖不可达的主机失败（ADR 第 3 节“固定vendor尚未落地”）。
+## 旧版发布审计
 
-wheel 文件名随 native 阶段从 `py3-none-<plat>` 变为 `cp312-abi3-<plat>`（Linux 正式产物仍为
-`manylinux_2_17_*.manylinux2014_*`）。下列已发布产物的消费者仍硬编码 `py3-none-`，本线进入发布分支前须
-全部改为接受新标签（并考虑已在用户机器上的旧安装脚本）：`scripts/ci/verify_tailcat_wheels.py` 的
-`expected_tags`/`expected_name`、`scripts/ci/publish_wheels.py` 的 `WHEEL` 正则与 `PLATFORMS`、
-`scripts/ci/attach_wheel_assets.py`、`install.sh` 与 `install.ps1` 的文件名匹配及版本截取，以及下文
-“GitHub internal release 的完整集”一节的示例 URL 和“版本方案”一节的示例文件名。否则 verify 步骤失败；即使越过 verify，旧安装脚本也会在 `SHA256SUMS` 中找到
-0 个 wheel。worker 镜像（`scripts/build/docker/Dockerfile.mobe-worker`）暂以
-显式退出开关构建，默认后端切换前须加入 Rust 构建阶段并移除该开关。
-
-## 发布
-
-上传端点与认证:
-
-```
-URL:  https://code.hyprial.com/api/packages/HyprialOS/pypi   (uv publish / twine 通用)
-auth: basic = PKG_PUBLISH_USER : PKG_PUBLISH_TOKEN
-```
-
-CI job 只按名引用 repo secret `PKG_PUBLISH_USER` / `PKG_PUBLISH_TOKEN`
-(经 `UV_PUBLISH_URL/USERNAME/PASSWORD` 环境变量传入,凭据只活在进程
-env:不进 argv、不落盘、不进任何持久化 URL)。**workflow 与文档零
-secret 值。**
-
-## 装回(消费端)
-
-registry 读侧需认证(org packages 未开放匿名读),依赖仍需回落 PyPI:
-
-```bash
-uv venv ~/.venvs/mobe   # 或任何隔离位置;实验不要动 uv tool 全局位
-UV_INDEX_URL="https://${PKG_PUBLISH_USER}:${PKG_PUBLISH_TOKEN}@code.hyprial.com/api/packages/HyprialOS/pypi/simple/" \
-UV_EXTRA_INDEX_URL="https://pypi.org/simple" \
-uv pip install --python ~/.venvs/mobe/bin/python 'mobe==0.4.2+g<short7>'
-```
-
-- 精确 pin 本地段保证装回的就是那个 commit 的构建,不受后续同基版发布
-  影响。
-- 凭据经 env 注入;不要写进 shell rc、netrc 或任何会被提交的脚本。
-- 若日后 org packages 开放匿名读,消费侧凭据面归零(Allen 裁定项)。
-
-## 凭据面(谁持有什么,零值)
-
-| 凭据 | 形态 | scope | 持有/配置方 | 消费方 |
-|---|---|---|---|---|
-| `PKG_PUBLISH_TOKEN` | Forgejo access token(pkg-bot) | package write+read | Allen → repo secret | wheel-release.yml 发布步 |
-| `PKG_PUBLISH_USER` | 字面 `pkg-bot`(非密) | — | 同上 | 同上 |
-| 消费侧 read 凭据 | 同上 token 或低配 read token | package read | 各消费端自行注入 env | 装回命令 |
-
-GitHub attach 还需要已有 repo secret `GH_PUBLISH_TOKEN`(目标仓 Contents RW);
-内部 workflow dispatch 使用已有 `GITHUB_TOKEN`。`internal` 不需要
-`ATTACH_WHEEL_ASSETS` repo variable;它是强制路径。该 variable 只控制既有
-`nightly`/`stable` attach。
-
-红线:任何 agent 不得自行寻找/铸造 token;发现凭据缺失只报需求。
-
-## GitHub internal release 的完整集与两步指针切换
-
-GitHub release asset 名字唯一,也没有 rename-over 或多对象事务,所以这里
-**不承诺原子替换**。`attach_wheel_assets.py` 先从 registry 取齐并校验**恰好
-五个**平台文件,再上传带版本戳的五个候选 wheel 和临时名
-`SHA256SUMS.<version>`;每个上传对象都从 GitHub 读回并核对。候选集完整前,
-旧 `SHA256SUMS` 不动。
-
-切换窗口明确为两步:先把旧指针改名为 `SHA256SUMS.previous-<asset-id>`,再把
-已验证的 staging manifest 改名为 `SHA256SUMS`。因此两次 rename 之间会短暂
-没有 canonical `SHA256SUMS`;每次 rename 和 rollback 都按同一网络策略最多
-尝试 3 次,退避 10 秒、30 秒。第二步失败而 rollback 成功时,run 置红且旧完整
-集合重新成为 canonical。第二步与 rollback 都失败时,run 以 rc=4 置红,输出
-`CANONICAL SHA256SUMS IS MISSING`,并明确列出 backup asset 与不含凭据的
-`python3 scripts/ci/attach_wheel_assets.py ...` 修复命令;此时不清理任何旧资产。
-
-每次重跑在候选上传或清理之前先自修复:若 canonical 缺失,就检查所有
-`SHA256SUMS.previous-*` 和 staging manifest,逐个验证其引用的五个 wheel 与
-SHA-256,再把 asset id 最新的完整 manifest 恢复成 `SHA256SUMS`。所以构建
-失败、registry 不全或候选上传/验证失败时旧指针不变;指针切换后的旧文件清理
-失败也会置红,但新完整集合已被选择,重跑继续清理。
-
-`dl.hyprial.com` bucket 归 infra-ops。此前由 infra-ops 从 GitHub `internal`
-release 镜像；现在由本仓 CI 直接发布三轨。以下是 internal 的六个对象示例，
-nightly/stable 使用各自同名目录（文件名以当次 `SHA256SUMS` 为准）：
-
-```text
-dl.hyprial.com/wheel/internal/SHA256SUMS
-dl.hyprial.com/wheel/internal/mobe-<version>+g<sha7>-py3-none-macosx_13_0_arm64.whl
-dl.hyprial.com/wheel/internal/mobe-<version>+g<sha7>-py3-none-macosx_13_0_x86_64.whl
-dl.hyprial.com/wheel/internal/mobe-<version>+g<sha7>-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
-dl.hyprial.com/wheel/internal/mobe-<version>+g<sha7>-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
-dl.hyprial.com/wheel/internal/mobe-<version>+g<sha7>-py3-none-win_amd64.whl
-```
-
-CI 先上传五个 wheel 并逐条匿名回读核对，最后替换 `SHA256SUMS`；
-installer 从 SUMS URL 推导同目录，因此 manifest 是切换点。
+以下记录保留早期实验的版本和来源；当前发布入口、分发位置和凭据范围以上文为准。
 
 ### 0.5.4 `g14e3281` 的来源审计
 
