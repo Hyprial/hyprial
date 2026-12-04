@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# - The two pinned legacy ledgers are the original Core projection base and
+#   its #112 revision, which deletes two CLI start findings before projection.
 """Fail closed when CLI, GUI adapter, or Native code grows daemon-request drift.
 
 The gate treats BFF and adapter processes as clients. It checks declared method
@@ -81,7 +83,10 @@ DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 BASELINE_RELATIVE_PATH = "scripts/ci/daemon-request-architecture-baseline.json"
 REVIEWED_BASELINE_SHA256 = "37a29315ac33988c74e004f00e402256bb71342398d30a5aff3c1e06007ba4eb"
 FIRST_SEED_BASES = frozenset({"dev", "main"})
-PRE_CORE_BASELINE_SHA256 = "bd1dc4706bb02837668021147d68b36fb6dd0d58d4811d35201ff34ebc11be52"
+PRE_CORE_BASELINE_SHA256 = frozenset({
+    "bd1dc4706bb02837668021147d68b36fb6dd0d58d4811d35201ff34ebc11be52",
+    "02a29395823a22ed6fb46faa95bf725a2c7a1e712c88accd9214bfc90ec5a701",
+})
 PYTHON_ROOTS = ("src/mobe/cli/commands", "src/mobe/gui/adapter")
 _PRE_CORE_CLIENT_ROOTS = (
     ("src/mobe/shell/impl/cli/commands/", "src/mobe/cli/commands/"),
@@ -219,7 +224,7 @@ def _load_git_baseline(root: Path, ref: str) -> dict[tuple[str, str, str], int] 
         raise ValueError(f"cannot read {BASELINE_RELATIVE_PATH} from {ref}")
     raw = result.stdout
     try:
-        return _baseline_counts(raw, project_pre_core=hashlib.sha256(raw).hexdigest() == PRE_CORE_BASELINE_SHA256)
+        return _baseline_counts(raw, project_pre_core=hashlib.sha256(raw).hexdigest() in PRE_CORE_BASELINE_SHA256)
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError(f"cannot read baseline from {ref}: {error}") from error
 

@@ -69,6 +69,7 @@ class _ProcessEventsBehavior:
                 self._settle_deferred_restore_target(key, batch_id)
             return
         record.generation += 1
+        record.launch_attempt_token = None
         # Capture diagnostic association once at this execution admission. Never
         # re-label an old running process from a later Agent binding on reads.
         record.observation_entity_token = None

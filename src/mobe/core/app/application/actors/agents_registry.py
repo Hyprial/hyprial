@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from __future__ import annotations
 import time
 from mobe.core.edge.adapters.platform.spec import is_adapter_provider
 from mobe.core.app.composition.cells import CUSTODY_EXTERNAL, agent_custody
 from collections.abc import Mapping
 from dataclasses import replace
-from typing import Any, TYPE_CHECKING
+from typing import Any
 from mobe.identity import (
     RUNTIME_HEADLESS,
     RUNTIME_INTERACTIVE,
@@ -17,22 +16,17 @@ from mobe.identity import (
     AgentError,
     AgentHomeError,
     HandoverNotice,
-)
-from mobe.identity import (
     desired_generation,
     is_inactive,
 )
-from mobe.kernel import ipc_errors, member_actor_uri
-from mobe.kernel import DaemonRequestError
+from mobe.kernel import DaemonRequestError, ipc_errors, member_actor_uri
 from .status_projection import actor_status_snapshot
 from mobe.core.runtime.agent.desired_state  import (
     DesiredState,
     InteractiveSession,
 )
 from mobe.kernel import HarnessLaunchSpec
-from mobe.core.app.composition  import (
-    DomainCommandError,
-)
+from mobe.core.app.composition import DomainCommandError
 from mobe.kernel import (
     canonical_agent_uri,
     is_agent_id_segment,
@@ -46,16 +40,11 @@ from mobe.core.app.identity.impl.alias_resolver import (
 from mobe.core.app.application.actors.address_admission import (
     _AgentAddressAdmissionMixin,
 )
-if TYPE_CHECKING:
-    pass
-
 from mobe.core.app.application.actors.sessions.registry import (
     _session_harness,
 )
 from mobe.core.app.lifecycle.primitives import session_ref_for
-from mobe.core.edge.api.ipc.params import (
-    JsonObject,
-)
+from mobe.core.edge.api.ipc.params import JsonObject
 
 
 class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
@@ -434,15 +423,19 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
         state = self.desired_state.load()
         self._agent_recovery_failures.clear()
         for spec in state.harnesses:
-            self._ensure_agent(
-                self._canonical_harness_uri(spec.name, spec),
-                harness=spec.harness, interactive=False, cwd=spec.cwd,
-                args=spec.args, provider=spec.model_provider, model=spec.model,
-            )
+            owner_uri = self._agent_address(spec.name, spec.pinned_owner)
+            running = spec.status == "running"
+            if running or self.agents.get(owner_uri) is None:
+                self._ensure_agent(
+                    owner_uri, harness=spec.harness, interactive=not spec.headless,
+                    cwd=spec.cwd, args=spec.args, provider=spec.model_provider, model=spec.model,
+                )
+            if not running:
+                continue
             self._agent_liveness.bind(
                 self._canonical_harness_uri(spec.name, spec),
                 harness=spec.harness,
-                runtime=RUNTIME_HEADLESS,
+                runtime=RUNTIME_HEADLESS if spec.headless else RUNTIME_INTERACTIVE,
                 session_id=spec.session_ref,
             )
         for session in state.interactive_sessions:
@@ -550,6 +543,7 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
         provider: str | None = None,
         model: str | None = None,
         session_ref: str | None = None,
+        expected_agent: Agent | None = None,
         prepare_existing_home: bool = False,
     ) -> Agent | None:
         """Get-or-create this machine's record for ``actor`` (A5).
@@ -570,7 +564,7 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
         from mobe.core.runtime.harness.capabilities import declare
         from mobe.core.domain.pac.actors.marker import retain_managed_creation
 
-        agent = self.agents.current(name)
+        agent = expected_agent if expected_agent is not None else self.agents.current(name)
         same_harness = agent is not None and (
             agent.capabilities.get("harness", agent.preferred_harness) == harness
         )
@@ -625,7 +619,11 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
         }
         if cwd is not None and agent.cwd != cwd:
             changes["cwd"] = cwd
-        if changes:
+        if expected_agent is not None:
+            agent = replace(expected_agent, **changes)
+            if not self.agents.compare_and_swap(expected_agent, agent):
+                raise DaemonRequestError(ipc_errors.AGENT_VERSION_CONFLICT, "Agent changed during resume registration.")
+        else:
             agent = self.agents.save(replace(agent, **changes), preserve_harness_args=True)
         self._publish_agent_restore_allow(agent)
         return agent

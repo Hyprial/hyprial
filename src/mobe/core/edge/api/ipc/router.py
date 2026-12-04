@@ -431,14 +431,13 @@ class _IpcDispatchMixin:
             return self._ipc_message_pending_wait(method, params, _trusted_message_origin=_trusted_message_origin)
         if method.startswith("routine.") and method not in METHOD_REGISTRY:
             routine_caller = self._workflow_caller(params)
-            if method in (
-                "routine.remove",
-                "routine.set",
-            ) and self._routine_service is not None:
+            if (
+                method in {"routine.remove", "routine.set"}
+                and self._routine_service is not None
+                and routine_caller != canonical_user_uri(self.owner)
+            ):
                 current = self._routine_service.status(name=_required_string(params.get("name"), "name"))
-                if routine_caller != canonical_user_uri(self.owner) and not self._routine_caller_is(
-                    routine_caller, current["owner"], current.get("actor")
-                ):
+                if not self._routine_caller_is(routine_caller, current["owner"], current.get("actor")):
                     raise DaemonRequestError(ipc_errors.CALLER_NOT_AUTHORIZED, "caller does not own this routine")
         if method == "routine.add":
             return self._ipc_routine_add(params)

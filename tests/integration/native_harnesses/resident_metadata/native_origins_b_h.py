@@ -209,6 +209,7 @@ NATIVE_ORIGINS_PART = {
     "daemon/impl/harnesses/python_worker/_user_proxy_worker.py": ("other-original", ("src/mobe/harnesses/",)),
     "daemon/impl/harnesses/runtime/__init__.py": ("other-original", ("src/mobe/harnesses/",)),
     "daemon/impl/harnesses/runtime/_launch_cleanup.py": ("other-original", ("src/mobe/harnesses/",)),
+    "daemon/impl/harnesses/runtime/interactive_env.py": ("resident", ("new-module: interactive harness environment projection",)),
     "daemon/impl/harnesses/runtime/launcher.py": ("other-original", ("src/mobe/harnesses/",)),
     "daemon/impl/harnesses/runtime/ports.py": ("resident", ("src/mobe/daemon/harness_ports.py",)),
     "daemon/impl/harnesses/runtime/tmux.py": ("other-original", ("src/mobe/harnesses/",)),
@@ -352,4 +353,8 @@ NATIVE_ORIGINS_PART = {
     "core/edge/adapters/provider/magpie/service.py": ("resident", ("new-module: Magpie provider adapter service (fc85db7a16, #165)",)),
     "core/runtime/ports/__init__.py": ("binding", ("new-module: model provider runtime port public face (fc85db7a16)",)),
     "core/app/composition/cell_observation/member_runtime.py": ("resident", ("new-module: fenced managed harness observations and verified stops (9f0a890b64)",)),
+    "core/app/interface/__init__.py": ("binding", ("new-module: terminal error vocabulary facade (#112)",)),
+    "core/edge/adapters/transport/network/interface.py": ("binding", ("new-module: proxy-aware network adapter facade (#112)",)),
+    "core/edge/api/__init__.py": ("resident", ("new-module: registered daemon request invocation (#112)",)),
+    "core/runtime/agent/__init__.py": ("resident", ("new-module: lazy Agent runtime provider resolution (#112)",)),
 }

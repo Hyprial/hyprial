@@ -296,7 +296,7 @@ def test_base_comparison_projects_only_the_pinned_legacy_ledger(
     unrecognized = GATE.check(tmp_path, baseline, base_ref="HEAD", base_branch="dev")
     assert set(_kinds(unrecognized)) == {"base-architecture-growth", "ledger-growth"}
 
-    monkeypatch.setattr(GATE, "PRE_CORE_BASELINE_SHA256", old_digest)
+    monkeypatch.setattr(GATE, "PRE_CORE_BASELINE_SHA256", GATE.PRE_CORE_BASELINE_SHA256 | {old_digest})
     projected = GATE.check(tmp_path, baseline, base_ref="HEAD", base_branch="dev")
     assert projected["status"] == "PASS", projected
     assert projected["firstSeedUsed"] is False

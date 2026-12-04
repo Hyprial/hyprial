@@ -44,10 +44,17 @@ requested harness; both exits (the explicit Pi approval refusal and a
 refusal from ``_ipc_lifecycle_start``) go through ``_with_harness``.
 ``lifecycle.start`` itself attaches nothing: it is shared with other
 callers and declares neither code.
+
+2026-12-03 S4 (hc-intg): the create and lifecycle authorities run under one
+request through ``orchestrator.start_member``.  The A8 wrapper for the
+lifecycle refusal therefore sits at that funnel's exit, before its rollback,
+in ``_start_claimed_member``.  The explicit Pi approval refusal stays
+wrapped here.
 """
 
 from __future__ import annotations
 
+from dataclasses import replace
 import os
 import shutil
 import sys
@@ -64,7 +71,9 @@ from mobe.core.edge.api.ipc.params import (
     _optional_string_param,
     _required_string,
 )
-from mobe.identity import RUNTIME_HEADLESS
+from .preflight import check_member
+from .orchestrator import start_member
+from mobe.identity import RUNTIME_HEADLESS, RUNTIME_INTERACTIVE
 from mobe.kernel import DECLARED_HARNESSES, DaemonRequestError, HarnessLaunchSpec, ipc_errors
 
 
@@ -85,18 +94,6 @@ class _AgentStartMixin:
     """Application cluster mixin; the state owner is DaemonApplication."""
 
     def _ipc_agent_start(self, params) -> Any:
-        """Background-start one registered agent behind the agent.start IPC name.
-
-        The CLI's fresh-headless orchestration (A5 create, running refusal,
-        durable launch intent, lifecycle.start funnel) moves here so the CLI
-        and the GUI drive the same daemon path.  Interactive/terminal starts
-        and resume/replace flows stay on lifecycle.start: the declared
-        agent.start params carry no sessionRef, replaceInteractive
-        or per-invocation runtime args.
-        """
-
-        from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
-
         plain_name = _required_string(params.get("name"), "name")
         agent = self.agents.get(plain_name)
         name = agent.actor if agent is not None else self.agents.native_actor(plain_name)
@@ -105,21 +102,26 @@ class _AgentStartMixin:
         requested_model = _optional_string_param(params.get("model"), "model")
         requested_member = _optional_string_param(params.get("member"), "member")
         requested_cwd = _optional_string_param(params.get("cwd"), "cwd")
+        session_ref = _optional_string_param(params.get("sessionRef"), "sessionRef")
+        if session_ref is not None and agent is None:
+            raise DaemonRequestError(ipc_errors.AGENT_NOT_FOUND, "Resume requires an existing Agent.")
+        members = [item for item in self.desired_state.load().harnesses
+                   if item.name == name and (item.member or name) == (requested_member or name)]
+        retained = next((item for item in members if item.status == "stopped" and requested_harness in (None, item.harness)), None)
+        mode = params.get("mode", "headless")
+        headless = mode == "headless"
         from mobe.core.app.application.model_binding.admission import pin, status
 
         binding = (None if agent is None else status(
             self, agent, requested_member if requested_member not in (None, name) else agent.uri,
         ).binding)
         harness = requested_harness or (
+            retained.harness if retained is not None else
             binding.configuration.harness if binding is not None else
             agent.preferred_harness if agent is not None else None
         )
         if harness is None:
-            intents = [
-                item.harness
-                for item in self.desired_state.load().harnesses
-                if item.name == name
-            ]
+            intents = [item.harness for item in members]
             if len(intents) == 1:
                 harness = intents[0]
         if harness is None:
@@ -128,7 +130,7 @@ class _AgentStartMixin:
                 "agent.start needs a harness: pass harness, or register a "
                 "preferred harness by creating the agent first",
             )
-        selected = pin(self, HarnessLaunchSpec(harness, name, True, member=requested_member,
+        selected = pin(self, HarnessLaunchSpec(harness, name, headless, member=requested_member,
                        model=requested_model, model_provider=requested_provider))
         if "approve" in params:
             if harness != "pi" or not isinstance(params["approve"], bool):
@@ -159,16 +161,8 @@ class _AgentStartMixin:
                 f"unknown harness {harness!r}; expected one of "
                 f"{', '.join(sorted(DECLARED_HARNESSES))}",
             )
-        prior = next(
-            (
-                item
-                for item in self.desired_state.load().harnesses
-                if item.harness == harness
-                and item.name == name
-                and (item.member or item.name) == (requested_member or name)
-            ),
-            None,
-        )
+        check_member(self, agent, selected, members)
+        prior = next((item for item in members if item.harness == harness), None)
         pinned_binary: str | None = None
         if harness in {"claude", "pi", "codex", "agy"} and (
             prior is None or not prior.command
@@ -194,7 +188,9 @@ class _AgentStartMixin:
                     "jev",
                 ]
             else:
-                command = [os.path.abspath(pinned_binary)]
+                command = None
+        if pinned_binary is not None:
+            command = [os.path.abspath(pinned_binary)]
         if requested_cwd is not None:
             if not Path(requested_cwd).is_absolute():
                 raise DaemonRequestError(
@@ -202,25 +198,31 @@ class _AgentStartMixin:
                 )
             try:
                 validate_harness_cwd(
-                    HarnessLaunchSpec(harness, name, headless=True, cwd=requested_cwd)
+                    HarnessLaunchSpec(harness, name, headless=headless, cwd=requested_cwd)
                 )
             except HarnessCwdMissingError as error:
                 raise DaemonRequestError(error.code, str(error)) from error
             cwd = requested_cwd
-            if params.get("approve") is True:
-                try:
-                    cwd = str(Path(requested_cwd).resolve(strict=True))
-                except OSError as error:
-                    raise DaemonRequestError(
-                        "HARNESS_CWD_MISSING", "Approved working directory is unavailable"
-                    ) from error
         if cwd is None:
             cwd = self._agent_session_domains.agent.resolve_workspace_path(name)
+        exclude_stored_pi_approval = False
+        if harness == "pi" and (retained is not None or params.get("approve") is True):
+            try:
+                canonical_cwd = Path(cwd).resolve(strict=True)
+            except (OSError, RuntimeError) as error:
+                if requested_cwd is not None:
+                    raise DaemonRequestError(
+                        HarnessCwdMissingError.code, "Working directory is unavailable"
+                    ) from error
+                exclude_stored_pi_approval = True
+            else:
+                cwd = str(canonical_cwd)
+                exclude_stored_pi_approval = retained is not None and cwd != retained.cwd
         create_params: JsonObject = {
             "name": name,
             "existing": "reuse",
             "harness": harness,
-            "runtime": RUNTIME_HEADLESS,
+            "runtime": RUNTIME_HEADLESS if headless else RUNTIME_INTERACTIVE,
             "cwd": str(cwd),
             "member": requested_member or name,
         }
@@ -228,12 +230,19 @@ class _AgentStartMixin:
             create_params["provider"] = requested_provider
         if binding is None and requested_model is not None and harness != "jev":
             create_params["model"] = requested_model
-        METHOD_REGISTRY.invoke(self, "agent.create", create_params)
+        inherited = retained.args if retained is not None else ()
+        args = list(params.get("args", inherited))
+        if exclude_stored_pi_approval and ("args" not in params or requested_cwd is None):
+            args = [arg for arg in args if arg != "--approve"]
+        if params.get("approve") is True and "--approve" not in args:
+            args.append("--approve")
+        if session_ref is None and retained is not None:
+            session_ref = retained.session_ref
         launch: JsonObject = {
             "provider": harness,
             "name": name,
-            "headless": True,
-            "args": ["--approve"] if params.get("approve") is True else [],
+            "headless": headless,
+            "args": args,
             "cwd": str(cwd),
             "ignoreStoredHarnessArgs": (
                 params.get("ignoreStoredHarnessArgs") is True
@@ -250,25 +259,14 @@ class _AgentStartMixin:
                           modelProvider=selected.model_provider)
         if requested_member is not None:
             launch["member"] = requested_member
-        try:
-            started = self._ipc_lifecycle_start("lifecycle.start", launch)
-        except DaemonRequestError as error:
-            updated = _with_harness(error, harness)
-            if updated is error:
-                raise
-            raise updated from error
-        running = isinstance(started, dict) and started.get("readiness") != "unconfirmed"
-        warnings = [
-            warning
-            for warning in (started.get("warnings", ()) if isinstance(started, dict) else ())
-            if isinstance(warning, str) and warning
-        ]
-        return {
-            "ok": True,
-            "accepted": True,
-            "running": bool(running),
-            **({"warnings": warnings} if warnings else {}),
-        }
+        for key in ("effort", "nickname"):
+            if key in params:
+                launch[key] = params[key]
+        if session_ref is not None:
+            launch["sessionRef"] = session_ref
+        return start_member(self, agent, launch, create_params,
+                            replace(selected, cwd=str(cwd), args=tuple(args), session_ref=session_ref),
+                            retained=retained, exclude_stored_pi_approval=exclude_stored_pi_approval)
 
 
 __all__ = ["_AgentStartMixin"]
