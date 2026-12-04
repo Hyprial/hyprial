@@ -15,4 +15,10 @@
 
 版本写入前先完成固定 SHA 的五平台演练；PyPI 的 Release 下载演练在 stable 附件就位后执行。任何部分失败都记录到对应阶段。公共安装测试使用独立 home 和工具环境。
 
-依据：[交接 #217](https://github.com/Hyprial/mobe/pull/217)、[PyPI 设计 #151](https://github.com/Hyprial/mobe/pull/151)、[静态发布规则](release-rules.md)。
+依据：交接 PR #217、设计 PR #151、[静态发布规则](release-rules.md)。
+
+### 开工基线实测
+
+- `check_structural_limits.py` 和 `check_module_boundaries.py` 均退出 0。模块门报告 PASS，含原有诊断。
+- `scripts/verify/check_mobe_merge_residuals.py --base-ref origin/dev` 退出 1，四处命中同一既有组织 Secret 名（架构审查 workflow、指南、脚本和测试）。需按 PR 要求恢复门禁后合入；各工作包记录其相对基线的变化。
+- 本次使用本机会话的三个 worker，在独立 worktree 开发；本机会话没有绑定 PAC。Git SSH 可读取仓库，GitHub CLI 待本机登录。
