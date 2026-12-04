@@ -97,8 +97,13 @@ Reuse of an operator-created record does not add this marker. An old workflow
 incarnation with a matching strict PAC desired-state marker retains that fact
 in creation metadata on reuse. The complete child launch carries this non-secret
 provenance to the connector. Interactive CLI reuse also consumes the registry
-metadata: a marked P1 agent uses the existing `agent.ensure-home` receipt to
-validate its own native selector before subprocess spawn. No new secret
+metadata. On a foreground launch the daemon prepares the named agent's home.
+A marked P1 agent validates its own native selector using that receipt path.
+For P2, the foreground CLI first reserves the spawn lease and receives the
+public projection. Immediately before spawning the child it presents the launch
+token and the same operation ID. The daemon rechecks the incarnation and grants
+and supplies the child environment under that lease. Abandoned preflight and
+completed spawn both release the reservation. No new secret
 transport is added; absent auth in that launch is still refused. Operator
 interactive CLI admission is otherwise not tightened in this round; it remains
 part of the 0.5.5.2 secrets work.

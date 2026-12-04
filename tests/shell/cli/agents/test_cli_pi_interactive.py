@@ -844,8 +844,8 @@ def test_start_pi_interactive_passes_json_output_to_runtime_notices(
     def daemon_request(
         method: str, params: dict[str, Any] | None = None, **kwargs: Any
     ) -> dict[str, Any]:
-        if method == "agent.runtime-context":
-            return {
+        if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+            projection = {
                 "ok": True,
                 "mode": "agent-home-p2",
                 "environment": {
@@ -864,6 +864,7 @@ def test_start_pi_interactive_passes_json_output_to_runtime_notices(
                     }
                 ],
             }
+            return {"operationId": params["operationId"], "leaseToken": "lease", "projection": projection}
         return original_request(method, params, **kwargs)
 
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)

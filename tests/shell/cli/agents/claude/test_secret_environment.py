@@ -90,6 +90,7 @@ def _prepare(
     (personality / "native" / "claude").mkdir(parents=True)
     for actor_name in ("worker", "empty"):
         actor_cwd = tmp_path / "workspaces" / actor_name
+        actor_cwd.mkdir(parents=True, exist_ok=True)
         app.handle(
             "agent.create",
             {
@@ -125,17 +126,8 @@ def _prepare(
         via="cli",
         at_ms=1,
     )
-    runtime_context = app.handle(
-        "agent.runtime-context",
-        {
-            "name": launch_name,
-            "harness": "claude",
-            "cwd": str(tmp_path / "workspaces" / launch_name),
-        },
-    )
-    monkeypatch.setattr(
-        _cli_get_services(), "_runtime_context_environment", lambda **_kwargs: runtime_context
-    )
+    from mobe.cli.commands.agent.runtime.interactive import _runtime_context_environment
+    monkeypatch.setattr(_cli_get_services(), "_runtime_context_environment", _runtime_context_environment)
 
     def request(
         method: str, params: dict[str, Any] | None = None, **_kwargs: Any
@@ -143,6 +135,13 @@ def _prepare(
         calls.append(method)
         if method in {"agent.runtime-launch.acquire", "agent.runtime-launch.release"}:
             result = app.handle(method, params or {})
+            if "launch" in (params or {}):
+                assert CANARY not in repr(result)
+                assert "secretEnvironment" not in result
+                assert app.handle("agent.runtime-launch.custody", {"operationId": result["operationId"]})["custody"] == [
+                    {"actor": app.agents.require(params["launch"]["name"]).uri,
+                     "operationId": result["operationId"], "leaseToken": result["leaseToken"]}
+                ]
             if method == "agent.runtime-launch.acquire" and old_daemon:
                 result.pop("secretEnvironment", None)
                 result.pop("secretGrants", None)
@@ -162,6 +161,31 @@ def _prepare(
 
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
     return app
+
+
+def test_lost_reservation_reply_releases_only_its_own_lease(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from mobe.cli.commands.agent.runtime.interactive import _InteractiveLaunch
+
+    app = _prepare(monkeypatch, tmp_path, calls=[])
+    descriptor = {"name": "worker", "harness": "claude", "cwd": str(tmp_path / "workspaces" / "worker")}
+    held = app.handle("agent.runtime-launch.acquire", {"operationId": "other", "launch": descriptor})
+
+    def request(method: str, params: dict[str, Any]) -> dict[str, Any]:
+        result = app.handle(method, params)
+        if method == "agent.runtime-launch.acquire":
+            raise ConnectionError("reservation reply interrupted")
+        return result
+
+    monkeypatch.setattr(_cli_support, "_daemon_request", request)
+    try:
+        with pytest.raises(ConnectionError, match="reservation reply interrupted"):
+            _InteractiveLaunch().reserve(descriptor)
+        custody = app.handle("agent.runtime-launch.custody", {})["custody"]
+        assert [(item["operationId"], item["leaseToken"]) for item in custody] == [("other", held["leaseToken"])]
+    finally:
+        app.handle("agent.runtime-launch.release", {"operationId": "other", "leaseToken": held["leaseToken"]})
 
 
 @pytest.mark.parametrize(
@@ -191,7 +215,7 @@ def test_r2_no_grant_refuses_interactive_claude_with_named_error(
         _cli_get_services()._start_interactive_claude(
             name="empty",
             nickname=None,
-            cwd=tmp_path,
+            cwd=tmp_path / "workspaces" / "empty",
             resume=None,
             runtime_args=(),
             model_provider="deepseek",
@@ -199,7 +223,7 @@ def test_r2_no_grant_refuses_interactive_claude_with_named_error(
             json_output=True,
         )
 
-    assert calls.count("agent.runtime-launch.acquire") == 1
+    assert calls.count("agent.runtime-launch.acquire") == 2
     assert calls.count("agent.runtime-launch.release") == 1
     assert CANARY not in os.environ.values()
     source = tmp_path / "home" / "secrets" / "providers" / "deepseek.json"
@@ -245,7 +269,7 @@ def test_t5_secret_exists_only_in_spawn_environment(
     result = _cli_get_services()._start_interactive_claude(
         name="worker",
         nickname=None,
-        cwd=tmp_path,
+        cwd=tmp_path / "workspaces" / "worker",
         resume=None,
         runtime_args=(),
         model_provider="deepseek",
@@ -260,7 +284,7 @@ def test_t5_secret_exists_only_in_spawn_environment(
     assert all(CANARY not in item for item in observed["argv"])  # type: ignore[union-attr]
     assert dict(os.environ) == ambient
     assert result["ok"] is True
-    assert calls.count("agent.runtime-launch.acquire") == 1
+    assert calls.count("agent.runtime-launch.acquire") == 2
     assert calls.count("agent.runtime-launch.release") == 1
 
 
@@ -281,7 +305,7 @@ def test_t6_real_child_receives_grant_and_provider_environment(
     _cli_get_services()._start_interactive_claude(
         name="worker",
         nickname=None,
-        cwd=tmp_path,
+        cwd=tmp_path / "workspaces" / "worker",
         resume=None,
         runtime_args=(),
         model_provider="deepseek",
@@ -324,7 +348,7 @@ def test_t7_spawn_failure_text_json_and_state_do_not_contain_secret(
             "--name",
             "worker",
             "--cwd",
-            str(tmp_path),
+            str(tmp_path / "workspaces" / "worker"),
             "--provider",
             "deepseek",
             "--model",

@@ -180,11 +180,14 @@ def test_workflow_legacy_cli_checks_own_source_before_spawn(monkeypatch, tmp_pat
     monkeypatch.setenv("MOBE_HOME", str(tmp_path / "mobe"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
-    monkeypatch.setattr(_cli_get_services(), "_runtime_context_environment", lambda **kw: None)
+    from mobe.cli.commands.agent.runtime.interactive import _runtime_context_environment
+
+    monkeypatch.setattr(_cli_get_services(), "_runtime_context_environment", _runtime_context_environment)
     monkeypatch.setattr(_cli_get_services(), "_create_agent_for_start", lambda **kw: {
         "agent": {"capabilities": {"creationOrigin": "managed-launch"}}})
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, *a, **kw: (
-        {"home": {"path": str(home)}} if method == "agent.ensure-home"
+        {"operationId": a[0]["operationId"], "projection": {"mode": "legacy", "agentHome": str(home)}}
+        if method == "agent.runtime-launch.acquire"
         else {"daemon": {"nodeId": "node", "owner": "owner"}}))
     spawned = []
     def spawn(*args, **kwargs):

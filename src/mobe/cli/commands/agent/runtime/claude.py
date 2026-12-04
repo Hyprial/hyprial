@@ -13,7 +13,7 @@ import os
 import subprocess
 import sys
 
-from mobe.cli.commands.agent.runtime.interactive import _announce_plugin_skips, _channel_registration_confirmed, _handover_prompt, _interactive_actor, _interactive_actor_name, _interactive_cli_identity, _plugin_skip_warnings, _publish_session_ref, _runtime_launch_custody, _terminate_process, _wait_foreground, _with_plugin_warnings, _write_launch_config
+from mobe.cli.commands.agent.runtime.interactive import _InteractiveLaunch, _foreground_launch, _announce_plugin_skips, _channel_registration_confirmed, _handover_prompt, _interactive_actor, _interactive_actor_name, _interactive_cli_identity, _plugin_skip_warnings, _publish_session_ref, _runtime_launch_custody, _terminate_process, _wait_foreground, _with_plugin_warnings, _write_launch_config
 from mobe.cli.commands.common.support import JsonObject
 _CLAUDE_HARNESS_TOOLS = (
     "harness_ack",
@@ -66,6 +66,7 @@ def _legacy_pty_admission(
     name: str,
     state_dir: Path,
     runtime_error: type[Exception],
+    managed_home: str | None,
 ) -> None:
     """No new secret transport: admit only this launch's existing auth sources.
 
@@ -81,8 +82,9 @@ def _legacy_pty_admission(
     try:
         if managed:
             # Only daemon-verified ownership/home metadata, never a guessed path.
-            receipt = services.runtime.request("agent.ensure-home", {"name": name})
-            home = Path(receipt["home"]["path"])
+            if not isinstance(managed_home, str) or not Path(managed_home).is_absolute():
+                raise services.CliError(codes.INVALID_ARGUMENT, "daemon did not confirm the managed Agent home")
+            home = Path(managed_home)
             environment["MOBE_AGENT_DIR"] = str(home)
             native = home / "secrets/native/claude"
             if native.is_dir():
@@ -99,8 +101,10 @@ def _legacy_pty_admission(
         _log_credential_source(state_dir, name=name, source=source, runtime_mode="legacy")
 
 
+@_foreground_launch
 def _start_interactive_claude(
     *,
+    launch: _InteractiveLaunch,
     name: str,
     nickname: str | None,
     cwd: Path,
@@ -139,7 +143,20 @@ def _start_interactive_claude(
         if model is not None and model_provider in {None, "anthropic"}
         else ()
     )
+    def create_for_start():
+        return services._create_agent_for_start(
+            name=name,
+            harness="claude",
+            runtime="interactive",
+            cwd=cwd,
+            provider=model_provider,
+            model=model,
+        )
+
+    if resume is None:
+        creation = create_for_start()
     runtime_payload = services._runtime_context_environment(
+        launch=launch,
         name=name,
         harness="claude",
         cwd=cwd,
@@ -180,14 +197,8 @@ def _start_interactive_claude(
                 f"cannot resume Claude session {resume!r}: {error}; "
                 "no Agent was changed and nothing was started",
             ) from error
-    creation = services._create_agent_for_start(
-        name=name,
-        harness="claude",
-        runtime="interactive",
-        cwd=cwd,
-        provider=model_provider,
-        model=model,
-    )
+    if resume is not None:
+        creation = create_for_start()
     available_stored_args = tuple(
         creation.get("agent", {}).get("harnessArgs", {}).get("claude", ())
     )
@@ -439,7 +450,7 @@ def _start_interactive_claude(
         ),
     ]
     process: subprocess.Popen[Any] | None = None
-    with _runtime_launch_custody(runtime_projection) as secret_environment:
+    with _runtime_launch_custody(runtime_projection, launch) as secret_environment:
         profile_base = apply_runtime_environment_profile(
             os.environ, runtime_environment, secret_environment
         )
@@ -490,6 +501,7 @@ def _start_interactive_claude(
                 name=name,
                 state_dir=state_dir,
                 runtime_error=ClaudeRuntimeError,
+                managed_home=launch.legacy_home,
             )
         # M2: the attached TUI (and every shell it runs) carries the carrier's
         # daemon-bound identity. Build a child-only map; never mutate os.environ.

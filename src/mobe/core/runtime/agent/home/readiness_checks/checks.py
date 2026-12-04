@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import stat
 from pathlib import Path
+from shlex import quote
 
 from mobe.kernel import private_metadata_violation
 
@@ -22,19 +23,17 @@ from mobe.core.runtime.agent.home.readiness_checks.model import (
 )
 
 
-def _home_check(agent_home: Path | None) -> ReadinessCheck:
+def _home_check(agent_home: Path | None, *, actor: str, harness: str) -> ReadinessCheck:
+    start_action = f"run `mobe agent start {quote(harness)} --name {quote(actor)} --headless`, then rerun readiness"
     if agent_home is None:
         return ReadinessCheck(
             name="home",
             status=BLOCKED,
             detail=(
-                "the P2 agent home is not provisioned; HOME/XDG/native roots "
+                "the agent home is not provisioned; its directories "
                 "cannot be checked"
             ),
-            action=(
-                "provision the P2 home explicitly (agent ensure-home) and rerun; "
-                "readiness never creates it"
-            ),
+            action=start_action,
         )
     try:
         metadata = agent_home.lstat()
@@ -42,21 +41,21 @@ def _home_check(agent_home: Path | None) -> ReadinessCheck:
         return ReadinessCheck(
             name="home",
             status=BLOCKED,
-            detail="the P2 agent home recorded by the registry is missing",
-            action="provision the P2 home explicitly and rerun readiness",
+            detail="the agent home recorded by the registry is missing",
+            action=start_action,
         )
     if stat.S_ISLNK(metadata.st_mode):
         return ReadinessCheck(
             name="home",
             status=BLOCKED,
-            detail="the P2 agent home is a symbolic link",
+            detail="the agent home is a symbolic link",
             action="replace it with an agent-owned 0700 directory",
         )
     if not stat.S_ISDIR(metadata.st_mode):
         return ReadinessCheck(
             name="home",
             status=BLOCKED,
-            detail="the P2 agent home path is not a directory",
+            detail="the agent home path is not a directory",
             action="repair the agent home",
         )
     try:
@@ -65,34 +64,34 @@ def _home_check(agent_home: Path | None) -> ReadinessCheck:
         return ReadinessCheck(
             name="home",
             status=BLOCKED,
-            detail="the P2 agent home's private access cannot be inspected",
+            detail="the agent home's private access cannot be inspected",
             action="repair access control explicitly; readiness will not change it",
         )
     if violation == "wrong-owner":
         return ReadinessCheck(
             name="home",
             status=BLOCKED,
-            detail="the P2 agent home is not owned by the daemon user",
+            detail="the agent home is not owned by the daemon user",
             action="repair ownership explicitly; readiness will not chmod/chown",
         )
     if violation == "unsafe-mode":
         return ReadinessCheck(
             name="home",
             status=BLOCKED,
-            detail="the P2 agent home is not mode 0700",
+            detail="the agent home is not mode 0700",
             action="repair the mode explicitly; readiness will not change it",
         )
     if violation is not None:
         return ReadinessCheck(
             name="home",
             status=BLOCKED,
-            detail=f"the P2 agent home is not account-private ({violation})",
+            detail=f"the agent home is not account-private ({violation})",
             action="repair access control explicitly; readiness will not change it",
         )
     return ReadinessCheck(
         name="home",
         status=PASS,
-        detail="agent-owned P2 home is present with mode 0700; nothing was written",
+        detail="agent-owned home is present with mode 0700; nothing was written",
     )
 
 

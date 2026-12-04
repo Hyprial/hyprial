@@ -184,8 +184,8 @@ def test_interactive_codex_resume_uses_guarded_commit_without_plain_fallback(
         daemon_calls.append((method, payload))
         if method == "agent.start.preflight":
             return {"ok": True, "resumeCommitGuardVersion": 1}
-        if method == "agent.runtime-context":
-            return {"ok": True, "mode": "legacy", "environment": {}}
+        if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+            return {"operationId": params["operationId"], "projection": {"ok": True, "mode": "legacy", "environment": {}}}
         if method == "ps":
             return {"daemon": {"owner": "op", "nodeId": "node-1"}}
         if method == "session.register_guarded":
@@ -358,11 +358,11 @@ def test_start_interactive_codex_uses_portable_temp_root(
     short_tmp = Path(stdlib_tempfile.mkdtemp(prefix="cx-t-"))
     observed_sockets: list[Path] = []
     try:
-        def daemon_request(method: str, _params=None, **_kwargs):  # type: ignore[no-untyped-def]
+        def daemon_request(method: str, params=None, **_kwargs):  # type: ignore[no-untyped-def]
             if method == "ps":
                 return {"daemon": {"owner": "op", "nodeId": "node-1"}}
-            if method == "agent.runtime-context":
-                return {"ok": True, "mode": "legacy", "environment": {}}
+            if method == "agent.runtime-launch.acquire" and "launch" in (params or {}):
+                return {"operationId": params["operationId"], "projection": {"ok": True, "mode": "legacy", "environment": {}}}
             return {"ok": True}
 
         class FakeServer:

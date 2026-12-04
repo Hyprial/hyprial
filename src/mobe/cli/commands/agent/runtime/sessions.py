@@ -21,7 +21,7 @@ import sys
 import tempfile
 import time
 
-from mobe.cli.commands.agent.runtime.interactive import _announce_plugin_skips, _handover_prompt, _interactive_actor, _interactive_cli_identity, _plugin_skip_warnings, _preflight_codex_credential, _publish_session_ref, _runtime_context_projection, _runtime_launch_custody, _terminate_process, _wait_foreground, _with_plugin_warnings
+from mobe.cli.commands.agent.runtime.interactive import _InteractiveLaunch, _foreground_launch, _announce_plugin_skips, _handover_prompt, _interactive_actor, _interactive_cli_identity, _plugin_skip_warnings, _preflight_codex_credential, _publish_session_ref, _runtime_context_projection, _runtime_launch_custody, _terminate_process, _wait_foreground, _with_plugin_warnings
 from mobe.cli.commands.common.support import JsonObject
 _PI_SESSION_IDENTITY_FLAGS = frozenset(
     {
@@ -64,8 +64,10 @@ def _registration_clock() -> float:
     return time.monotonic()
 
 
+@_foreground_launch
 def _start_interactive_pi(
     *,
+    launch: _InteractiveLaunch,
     name: str,
     nickname: str | None,
     cwd: Path,
@@ -130,6 +132,7 @@ def _start_interactive_pi(
             )
         handover = None
     runtime_projection = services._runtime_context_environment(
+        launch=launch,
         name=name,
         harness="pi",
         cwd=cwd,
@@ -227,7 +230,7 @@ def _start_interactive_pi(
     session_ref_file = state_dir / f"interactive-binding-{services.uuid4().hex}.ref"
     _publish_session_ref(session_ref_file, session_ref)
     process: subprocess.Popen[Any] | None = None
-    with _runtime_launch_custody(runtime_projection) as secret_environment:
+    with _runtime_launch_custody(runtime_projection, launch) as secret_environment:
         environment = apply_runtime_environment_profile(
             os.environ,
             runtime_environment,
@@ -458,8 +461,10 @@ def _codex_attach_temp_root() -> Path:
     return Path(tempfile.mkdtemp(prefix="mobe-codex-attach-", dir=temp_dir))
 
 
+@_foreground_launch
 def _start_interactive_codex(
     *,
+    launch: _InteractiveLaunch,
     name: str,
     nickname: str | None,
     cwd: Path,
@@ -528,6 +533,7 @@ def _start_interactive_codex(
                 "daemon does not confirm atomic interactive Codex resume support",
             )
     runtime_projection = _runtime_context_projection(
+        launch=launch,
         name=name,
         harness="codex",
         cwd=cwd,
@@ -576,7 +582,7 @@ def _start_interactive_codex(
     model_args = ("--model", model) if model is not None else ()
     argv: list[str] = []
     try:
-        with _runtime_launch_custody(runtime_projection) as secret_environment:
+        with _runtime_launch_custody(runtime_projection, launch) as secret_environment:
             profile_base = apply_runtime_environment_profile(
                 os.environ, runtime_environment, secret_environment
             )
