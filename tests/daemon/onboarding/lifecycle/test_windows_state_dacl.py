@@ -26,7 +26,7 @@ from mobe import kernel
 from mobe.core.app.onboarding.lifecycle import admission as admission_module
 from mobe.core.app.onboarding.lifecycle.admission import BootstrapAdmission
 from mobe.kernel.impl.manysys.fs import private_access
-from mobe.core.app import daemon_spawn
+from mobe.core.app.bootstrap import daemon_spawn
 from mobe.cli.commands.common import daemon_start
 from mobe.cli.commands.common.services import get_services
 import mobe.cli.runtime.entry  # noqa: F401

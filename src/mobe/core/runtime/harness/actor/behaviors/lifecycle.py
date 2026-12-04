@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import cast
 from mobe.kernel import AdmissionResult
-from mobe.core.app.desired_state_io  import (
+from mobe.core.app.state_persistence.impl.desired_state_io  import (
     DesiredStateOperation,
 )
 from mobe.core.runtime.harness.runtime.ports  import (

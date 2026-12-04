@@ -111,7 +111,7 @@ class IdentityCredentialService(IdentityCredentialPort):
                 raise IdentityWorkerError(
                     "PERMIT_INVALID", "permit bootstrap must be boolean"
                 )
-            from mobe.core.app.identity_transaction import IdentityTransactionLock
+            from mobe.core.app.identity.impl.identity_transaction import IdentityTransactionLock
 
             if not IdentityTransactionLock.is_held_in_process(target_home):
                 raise IdentityWorkerError(
@@ -174,7 +174,7 @@ class IdentityCredentialService(IdentityCredentialPort):
             if operation.state != "pending":
                 return self._public_state(operation)
             epoch = self._cancellation_epoch
-        from mobe.core.app.identity_transaction import IdentityTransactionLock
+        from mobe.core.app.identity.impl.identity_transaction import IdentityTransactionLock
 
         if not IdentityTransactionLock.is_held_in_process(operation.home):
             raise IdentityWorkerError(
@@ -292,7 +292,7 @@ class IdentityCredentialService(IdentityCredentialPort):
             if not self._can_progress(operation, epoch):
                 operation.clear_secrets()
                 return self._public_state(operation)
-            from mobe.core.app.identity_transaction import IdentityTransactionLock
+            from mobe.core.app.identity.impl.identity_transaction import IdentityTransactionLock
 
             if not IdentityTransactionLock.is_held_in_process(operation.home):
                 operation.clear_secrets()
