@@ -302,6 +302,7 @@ NATIVE_ORIGINS_PART = {
     "daemon/impl/composition/cell_observation/mount.py": ("resident", ("new-module: isolate cell actor observation mounts (cell model I5-5)",)),
     "daemon/impl/cells/actor/routing.py": ("resident", ("new-module: pure cell terminal routing decisions (cell model I5-4)",)),
     "daemon/impl/cells/runtime/cache_identity.py": ("resident", ("new-module: read-only cell cache identity probe (cell model OC1a)",)),
+    "daemon/impl/cells/user/__init__.py": ("resident", ("new-module: user cell validation and home identity admission",)),
     "daemon/impl/cells/org/__init__.py": ("resident", ("new-module: org cell validation and org.* params schema (cell model OC1b)",)),
     "daemon/impl/cells/org/params.py": ("resident", ("new-module: org cell validation and org.* params schema (cell model OC1b)",)),
     "daemon/impl/harnesses/agy/__init__.py": ("resident", ("new-module: Antigravity ACP headless driver package",)),
