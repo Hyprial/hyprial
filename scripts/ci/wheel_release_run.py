@@ -44,7 +44,10 @@ def staged_attempt(run: dict, run_id: int, repo: str, track: str, sha: str) -> i
     return attempt
 
 
-def admit() -> None:
+def admit(*, rehearsal_tag: str | None = None) -> None:
+    dry = os.environ["DRY_RUN"] == "true"
+    if rehearsal_tag is not None and not dry:
+        raise ValueError("the PyPI candidate target requires dry_run=true")
     sha = os.environ["SOURCE_SHA"]
     track = os.environ["MOBE_RELEASE_TRACK"]
     if not SHA.fullmatch(sha) or track not in TRACKS:
@@ -57,13 +60,15 @@ def admit() -> None:
         raise ValueError("invalid candidate VERSION")
     version = base if track == "stable" else f"{base}+g{sha[:7]}"
     staged = os.environ["STAGED_RUN_ID"]
-    dry = os.environ["DRY_RUN"] == "true"
-    if dry and staged:
+    if rehearsal_tag is not None:
+        if track != "stable" or rehearsal_tag != f"v{base}":
+            raise ValueError("the candidate tag must match the committed stable VERSION")
+    elif dry and staged:
         raise ValueError("dry runs build a new candidate and take no staged_run_id")
     outputs = [f"version={version}", f"base_version={base}"]
-    if not dry:
+    if rehearsal_tag is not None or not dry:
         if not re.fullmatch(r"[1-9][0-9]*", staged):
-            raise ValueError("publication requires the successful dry-run ID")
+            raise ValueError("staged artifact selection requires the successful dry-run ID")
         repo = os.environ["GITHUB_REPOSITORY"]
         response = subprocess.check_output(["gh", "api", f"repos/{repo}/actions/runs/{staged}"])
         run = json.loads(response)
@@ -114,7 +119,9 @@ def manifest(directory: Path, create: bool) -> None:
 if __name__ == "__main__":
     if sys.argv[1:] == ["admit"]:
         admit()
+    elif sys.argv[1:] == ["admit-candidate"]:
+        admit(rehearsal_tag=os.environ["TAG"])
     elif len(sys.argv) == 3 and sys.argv[1] in ("make-manifest", "check-manifest"):
         manifest(Path(sys.argv[2]), sys.argv[1] == "make-manifest")
     else:
-        raise SystemExit("usage: wheel_release_run.py admit | {make-manifest,check-manifest} DIR")
+        raise SystemExit("usage: wheel_release_run.py {admit,admit-candidate} | {make-manifest,check-manifest} DIR")

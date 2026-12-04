@@ -230,6 +230,17 @@ def environment_name(job: dict[str, Any]) -> str | None:
     return declared if isinstance(declared, str) else None
 
 
+def candidate_read_allowed(
+    document: dict[str, Any], name: str, job_name: str, job: dict[str, Any],
+    scope: str, level: Any,
+) -> bool:
+    return (
+        (name, job_name, scope, level) == ("pypi-publish.yml", "candidate", "actions", "read")
+        and trigger_names(document) == {"workflow_dispatch"}
+        and job.get("if") == "github.ref == 'refs/heads/dev' && inputs.target == 'candidate'"
+    )
+
+
 def oidc_grant_allowed(name: str, job_name: str, job: dict[str, Any], scope: str, level: Any) -> bool:
     """Return whether an id-token grant is the registered PyPI publishing exception."""
 
@@ -256,6 +267,8 @@ def job_permission_offenders(document: dict[str, Any], name: str) -> list[Findin
             if oidc_grant_allowed(name, job_name, job, scope, level) or commit_status_grant_allowed(
                 name, job_name, scope, level
             ):
+                continue
+            if candidate_read_allowed(document, name, job_name, job, scope, level):
                 continue
             if scope not in JOB_TOKEN_SCOPES or level != "read":
                 found.append(Finding(name, 0, f"job {job_name} permissions grants {scope}: {level}; only contents and pull-requests may be read"))
