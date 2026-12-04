@@ -36,7 +36,7 @@ PR_HYGIENE_PR_TYPES = GATE_PR_TYPES | {"edited"}
 BACKSTOP_BRANCHES = frozenset({"dev", "main"})
 TRIGGER_FILTERS = ("paths", "paths-ignore", "branches-ignore")
 NIGHTLY_TRIGGER_FILTERS = ("paths", "paths-ignore", "branches", "branches-ignore", "tags", "tags-ignore")
-PR_ONLY_CANCEL = "${{ github.event_name == 'pull_request' }}"
+GATE_CANCEL_IN_PROGRESS = "${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev') }}"
 REQUIRED_CONCURRENCY_GROUPS = {
     GATE_FILE: "gate-${{ github.event.pull_request.number || github.ref }}",
     PR_HYGIENE_FILE: "pr-hygiene-${{ github.event.pull_request.number }}",
@@ -217,7 +217,7 @@ def cancel_policy_offenders(documents: dict[str, dict[str, Any]]) -> list[Findin
     gate = documents.get(GATE_FILE) or {}
     block = gate.get("concurrency")
     cancel = block.get("cancel-in-progress") if isinstance(block, dict) else None
-    return [] if cancel == PR_ONLY_CANCEL else [Finding(GATE_FILE, 0, f"concurrency.cancel-in-progress is {cancel!r}, must be {PR_ONLY_CANCEL!r}")]
+    return [] if cancel == GATE_CANCEL_IN_PROGRESS else [Finding(GATE_FILE, 0, f"concurrency.cancel-in-progress is {cancel!r}, must be {GATE_CANCEL_IN_PROGRESS!r}")]
 
 
 def environment_name(job: dict[str, Any]) -> str | None:

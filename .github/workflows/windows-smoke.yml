@@ -8,41 +8,69 @@
 #   --extra test plus the win_amd64 wheel, and runs smoke steps 1, 2, and 6.
 # - windows-smoke-summary downloads all available artifacts in one call so a failed/skipped
 #   leg still produces a clear missing-evidence failure in GITHUB_STEP_SUMMARY.
+# - Automatic triggers share the platform, W1, daemon/GUI startup and wheel build
+#   inputs. The whole GUI build is included because its output is embedded in the wheel.
 name: windows-smoke
 
 on:
   pull_request:
     branches: [dev, main]
-    paths:
-      - "src/**"
-      - "tests/**"
+    paths: &windows-smoke-paths
+      - "src/mobe/kernel/__init__.py"
+      - "src/mobe/kernel/interface.py"
+      - "src/mobe/kernel/impl/manysys/**"
+      - "src/mobe/kernel/impl/ipc/**"
+      - "src/mobe/kernel/impl/primitives/node_identity.py"
+      - "src/mobe/core/edge/api/ipc/**"
+      - "src/mobe/core/edge/api/request_http/**"
+      - "src/mobe/core/edge/adapters/harness/pi/**"
+      - "src/mobe/core/app/bootstrap/**"
+      - "src/mobe/core/app/lifecycle/**"
+      - "src/mobe/core/app/lifecycle_manager/**"
+      - "src/mobe/core/app/service/**"
+      - "src/mobe/core/app/operations/service/**"
+      - "src/mobe/core/app/onboarding/**"
+      - "src/mobe/core/app/application/onboarding/**"
+      - "src/mobe/core/app/daemon_wiring/**"
+      - "src/mobe/cli/commands/init/**"
+      - "src/mobe/cli/commands/daemon/**"
+      - "src/mobe/cli/commands/gui/**"
+      - "src/mobe/cli/commands/common/**"
+      - "src/mobe/cli/packaging/**"
+      - "src/mobe/cli/runtime/**"
+      - "src/mobe/cli/__init__.py"
+      - "src/mobe/cli/__main__.py"
+      - "src/mobe/gui/**"
+      - "src/mobe/gui_build_hook.py"
+      - "tests/conftest.py"
+      - "tests/support/windows_suite/**"
+      - "tests/kernel/ipc/local_ipc/**"
+      - "tests/kernel/manysys/**"
+      - "tests/tooling/architecture/platform/**"
+      - "tests/shell/packaging/native_engine/**"
+      - "tests/daemon/harnesses/pi/configuration/launch_trust/**"
+      - "tests/tooling/ci/windows/**"
       - "crates/**"
       - "gui/**"
-      - "contract/**"
       - "sidecar/**"
+      - "clients/native/**"
+      - "packaging/**"
       - "scripts/build/**"
-      - "scripts/verify/**"
+      - "scripts/verify/stdin_stop_windows_probe.py"
+      - "scripts/verify/test-wheel-on-windows.ps1"
+      - "scripts/verify/windows_followup_probe.py"
       - "scripts/ci/windows/**"
+      - "scripts/ci/check_windows_portability.py"
+      - "scripts/ci/windows_portability_semantics.py"
+      - "scripts/ci/windows-portability-baseline.json"
+      - "install.ps1"
       - "pyproject.toml"
       - "uv.lock"
       - "VERSION"
       - ".github/workflows/windows-smoke.yml"
   push:
     branches: [dev, main]
-    paths:
-      - "src/**"
-      - "tests/**"
-      - "crates/**"
-      - "gui/**"
-      - "contract/**"
-      - "sidecar/**"
-      - "scripts/build/**"
-      - "scripts/verify/**"
-      - "scripts/ci/windows/**"
-      - "pyproject.toml"
-      - "uv.lock"
-      - "VERSION"
-      - ".github/workflows/windows-smoke.yml"
+    paths: *windows-smoke-paths
   workflow_dispatch:
 
 permissions:
