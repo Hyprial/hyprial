@@ -213,6 +213,20 @@ class ModuleBoundaryTests(unittest.TestCase):
         self.write("src/mobe/identity/impl/thing.py", "class Different:\n    pass\n")
         self.assert_kind("missing-export-provider")
 
+    def test_literal_lazy_import_must_match_provider_map(self):
+        self.lazy("('mobe.identity.impl.thing', 'Thing')", "symbol_name")
+        path = self.root / "src/mobe/identity/interface.py"
+        source = path.read_text().replace("module_path =", "_, symbol_name =")
+        source = source.replace("import_module(module_path)", "import_module('mobe.identity.impl.thing')")
+        path.write_text(source)
+        report = self.report()
+        self.assertEqual(report["status"], "PASS", report)
+        self.assertEqual(report["dynamicCallsResolved"], 1)
+        self.assertTrue(any(row["kind"] == "lazy-provider" for row in report["edges"]))
+
+        path.write_text(source.replace("('mobe.identity.impl.thing', 'Thing')", "('mobe.daemon.impl.thing', 'Thing')"))
+        self.assert_kind("missing-export-provider")
+
     def test_lazy_map_keys_must_match_all(self):
         self.lazy()
         path = self.root / "src/mobe/identity/interface.py"

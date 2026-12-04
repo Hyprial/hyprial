@@ -9,10 +9,13 @@ the order they are tried: the first parent of a pull-request merge commit on a
 shallow CI runner, the base branch on a full clone, and the merge parent of the
 rename in history.  A ref whose ledger is not the anchored blob is passed over,
 so the list stops matching by itself once the rename has reached the base
-branch.
+branch. The #163 replay is anchored to the ledger immediately before the CLI
+move. The repository checks recover that ledger and exception manifest by
+reversing only the reviewed consumer path change.
 """
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib.util
 import json
@@ -175,6 +178,47 @@ class ImportRatchetTests(unittest.TestCase):
         report = GATE.check(self.root, self.baseline)
         self.assertIn("unresolved-dynamic-import", self.kinds(report), report)
         self.assertEqual(GATE.write_baseline(self.root, self.baseline)["status"], "FAIL")
+
+    def test_run_path_resolves_only_a_literal_python_sibling(self):
+        source = (
+            'import runpy\nfrom pathlib import Path\n'
+            'runpy.run_path(str(Path(__file__).with_name("helper.py")))\n'
+        )
+        path = "src/mobe/kernel/source.py"
+        self.write(path, source)
+        assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
+        imports, unresolved = GATE._scan_imports(path, ast.parse(source))
+        assert ("mobe.kernel.helper", None) in imports
+        assert not unresolved
+
+        for replacement in ('filename', '"../cli/helper.py"', '"/tmp/helper.py"'):
+            with self.subTest(replacement=replacement):
+                self.write(path, source.replace('"helper.py"', replacement))
+                report = GATE.check(self.root, self.baseline)
+                assert self.kinds(report) == ["unresolved-dynamic-import"], report
+
+        self.write(path, source.replace('runpy.run_path', 'Path = make_path()\nrunpy.run_path'))
+        report = GATE.check(self.root, self.baseline)
+        assert self.kinds(report) == ["unresolved-dynamic-import"], report
+
+    def test_only_reviewed_facade_paths_accept_lazy_imports(self):
+        source = """
+            _EXPORTS = {"Thing": ("mobe.core.app.implementation", "Thing")}
+
+            def __getattr__(name):
+                module, symbol = _EXPORTS[name]
+                from importlib import import_module
+                return getattr(import_module(module), symbol)
+            """
+        self.write("src/mobe/core/app/__init__.py", source)
+        assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
+
+        path = "src/mobe/core/app/unreviewed/__init__.py"
+        self.write(path, source)
+        report = GATE.check(self.root, self.baseline)
+        assert report["violations"] == [
+            {"kind": "unresolved-dynamic-import", "path": path, "target": "<non-literal>"}
+        ]
 
     def _write_exceptions(self, entries: list[dict[str, object]]) -> Path:
         path = self.root / GATE.EXCEPTIONS_RELATIVE_PATH
@@ -363,12 +407,10 @@ class ImportRatchetTests(unittest.TestCase):
             "from mobe.daemon import BusinessStore as Thing\n",
         )
         self.write(
-            "src/mobe/core/app/helpers/b.py",
+            "src/mobe/cli/helpers/b.py",
             "from mobe.core.app.helpers.a import Thing\n",
         )
-        self.cli.write_text(
-            "from mobe.core.app.helpers.b import Thing\n"
-        )
+        self.cli.write_text("from mobe.cli.helpers.b import Thing\n")
         GATE.write_baseline(self.root, self.baseline)
         current, _reverse, reexported, unresolved = GATE.scan(self.root)
         assert not unresolved
@@ -473,6 +515,43 @@ class ImportRatchetTests(unittest.TestCase):
         missing = GATE.check(self.root, self.baseline, base_ref="HEAD")
         assert self.kinds(missing) == ["missing-base-ledger"], missing
 
+    def test_core_layout_replays_only_the_anchored_base_and_keeps_its_ceiling(self):
+        git = self._rename_git()
+        git("init", "-q")
+        assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
+        current = self.baseline.read_bytes()
+        assert b'"path":"src/mobe/cli/commands/demo.py"' in current
+        previous = current.replace(b'"path":"src/mobe/cli/', b'"path":"src/mobe/shell/impl/cli/')
+        self.baseline.write_bytes(previous)
+        git("add", ".")
+        git("commit", "-q", "-m", "before core layout")
+        self.baseline.write_bytes(current)
+
+        self.addCleanup(
+            setattr, GATE, "PRE_LAYOUT_BASE_LEDGER_SHA256", GATE.PRE_LAYOUT_BASE_LEDGER_SHA256
+        )
+        GATE.PRE_LAYOUT_BASE_LEDGER_SHA256 = "0" * 64
+        report = GATE.check(self.root, self.baseline, base_ref="HEAD")
+        assert self.kinds(report) == ["base-import-edge-growth", "ledger-growth"], report
+
+        GATE.PRE_LAYOUT_BASE_LEDGER_SHA256 = hashlib.sha256(previous).hexdigest()
+        report = GATE.check(self.root, self.baseline, base_ref="HEAD")
+        assert report["status"] == "PASS", report
+
+        self.cli.write_text(
+            self.cli.read_text()
+            + "\nfrom mobe.daemon import BusinessStore\n"
+            + "from mobe.daemon import NewStore\n"
+        )
+        report = GATE.check(self.root, self.baseline, base_ref="HEAD")
+        assert report["status"] == "FAIL", report
+        assert [(row["kind"], row["symbol"], row["count"]) for row in report["violations"]] == [
+            ("base-import-edge-growth", "BusinessStore", 2),
+            ("base-import-edge-growth", "NewStore", 1),
+            ("cli-backend-import-grew", "BusinessStore", 2),
+            ("new-cli-backend-import", "NewStore", 1),
+        ]
+
     def test_growth_over_a_mapped_base_ledger_still_fails(self):
         """The mapping renames the base; it does not loosen the ceiling."""
 
@@ -496,7 +575,7 @@ class ImportRatchetTests(unittest.TestCase):
         assert kinds == ["ledger-growth"], kinds
 
 
-RENAMED_LEDGER_SHA256 = "cdea74c4c5cf78d1ba659c8219bdc61a175ec3f6c2b68305ba649e51a62cd1d2"
+PRE_LAYOUT_EXCEPTION_DIGEST = "c606932aa5d70058c5d8bcf96b1a613cfe4a38f654e10e4e38eaf6f8ceafd79b"
 RENAME_MERGE_PARENT = "0ca475467e"
 PRE_RENAME_REFS = ("HEAD^1", "origin/dev", RENAME_MERGE_PARENT)
 
@@ -518,24 +597,25 @@ def _pre_rename_blob(refs: tuple[str, ...]) -> bytes | None:
     return None
 
 
-def test_the_repository_keeps_the_pre_rename_and_renamed_anchors_as_pairs() -> None:
-    """Decision (2026-12-03, product rename): both anchors are kept, and each pair is one file.
+def test_the_repository_replays_the_reviewed_cli_paths_byte_for_byte() -> None:
+    """Verify the old anchors through the package rename and the #163 CLI move."""
 
-    The rename rewrote the ledger and the exception manifest, and the reviewed
-    digest was recomputed once without review.  The pre-rename anchors stay
-    beside the renamed ones.  The renamed files are a fixed point of the rules,
-    and where a pre-rename object is at hand the old ledger mapped through the
-    rules must equal the new one byte for byte, with the same edges and counts.
-    A shallow CI shard has no such object: there the test asserts the
-    fail-closed behaviour rather than skipping or pretending it verified.
-    """
+    layout = json.loads((ROOT / "scripts/rename/core_layout.json").read_bytes())
+    old_module = GATE.PRE_LAYOUT_CLI_ROOT.removeprefix("src/").replace("/", ".")
+    new_module = layout[old_module]
+    assert "src/" + new_module.replace(".", "/") == GATE.CLI_ROOT
 
     exceptions = (ROOT / GATE.EXCEPTIONS_RELATIVE_PATH).read_bytes()
     ledger = (ROOT / GATE.BASELINE_RELATIVE_PATH).read_bytes()
+    old_path = (GATE.PRE_LAYOUT_CLI_ROOT + "/").encode()
+    new_path = (GATE.CLI_ROOT + "/").encode()
+    pre_layout_exceptions = exceptions.replace(b'"path": "' + new_path, b'"path": "' + old_path)
+    pre_layout_ledger = ledger.replace(b'"path":"' + new_path, b'"path":"' + old_path)
     assert hashlib.sha256(exceptions).hexdigest() == GATE.REVIEWED_EXCEPTION_DIGEST
-    assert hashlib.sha256(ledger).hexdigest() == RENAMED_LEDGER_SHA256
-    assert GATE.PRE_RENAME_EXCEPTION_DIGEST != GATE.REVIEWED_EXCEPTION_DIGEST
-    assert GATE.PRE_RENAME_BASE_LEDGER_SHA256 != RENAMED_LEDGER_SHA256
+    assert hashlib.sha256(pre_layout_exceptions).hexdigest() == PRE_LAYOUT_EXCEPTION_DIGEST
+    assert hashlib.sha256(pre_layout_ledger).hexdigest() == GATE.PRE_LAYOUT_BASE_LEDGER_SHA256
+    assert GATE.PRE_RENAME_EXCEPTION_DIGEST != PRE_LAYOUT_EXCEPTION_DIGEST
+    assert GATE.PRE_RENAME_BASE_LEDGER_SHA256 != GATE.PRE_LAYOUT_BASE_LEDGER_SHA256
 
     rules = GATE._rename_rules(ROOT)
     for raw, relative in (
@@ -552,8 +632,4 @@ def test_the_repository_keeps_the_pre_rename_and_renamed_anchors_as_pairs() -> N
         return
     text, mapped = GATE._base_ledger_text(pre_rename, ROOT)
     assert mapped is True
-    assert text.encode("utf-8") == ledger
-    base = GATE._baseline_edges(json.loads(text))
-    current = GATE.load_baseline(ROOT / GATE.BASELINE_RELATIVE_PATH)
-    assert len(base) == len(current) == 226
-    assert base == current
+    assert text.encode("utf-8") == pre_layout_ledger

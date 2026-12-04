@@ -175,16 +175,24 @@ def test_every_site_has_owner_context_and_roles(report: dict[str, object]) -> No
 
 
 def test_undelivered_sink_files_match_p1_scope(report: dict[str, object]) -> None:
-    paths = sorted(
-        {
-            site["path"]
-            for site in report["sites"]
-            if site["kind"] == "undelivered_sink"
-        }
-    )
-    assert len(paths) == 11
-    assert all(path.startswith("src/mobe/daemon/") or
-               path.startswith("src/mobe/identity/") for path in paths)
+    paths = {
+        site["path"]
+        for site in report["sites"]
+        if site["kind"] == "undelivered_sink"
+    }
+    assert paths == {
+        "src/mobe/core/app/processes/process_owner.py",
+        "src/mobe/core/app/state_persistence/authority.py",
+        "src/mobe/core/domain/cells/kinds/agent/actor/_core.py",
+        "src/mobe/core/domain/messaging/inbox/actor/coordinator.py",
+        "src/mobe/core/domain/messaging/user_delivery/actor.py",
+        "src/mobe/core/domain/messaging/user_delivery/ledger_actor.py",
+        "src/mobe/core/domain/pac/graphs/authority/__init__.py",
+        "src/mobe/core/edge/adapters/platform/lark/outbound/gateway.py",
+        "src/mobe/core/edge/adapters/transport/network/routing/session_route_coordinator.py",
+        "src/mobe/core/runtime/harness/actor/actor.py",
+        "src/mobe/core/runtime/harness/session_actor/actor.py",
+    }
 
 
 def test_subscripted_generic_lane_constructions_are_recorded() -> None:

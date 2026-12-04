@@ -15,16 +15,21 @@ Contract pinned here:
   shutil.which(h) is not None``), calls ``start_teleport_target(transport,
   host=..., mobe_home=app.mobe_home)`` and keeps the result as
   ``app._teleport_target``.
-- The daemon startup wiring under ``daemon/impl/application/wiring/`` calls
-  ``self._start_teleport_target(`` with the startup transport.
+- ``DaemonApplication._start_runtime`` passes the runtime graph to
+  ``_startup_finalize_runtime``, which starts the teleport target with
+  ``graph.transport``.
 - ``DaemonApplication._close()`` closes the teleport registration.
 """
 
 from __future__ import annotations
 
+import ast
+import inspect
 import os
 import socket
+from collections.abc import Callable
 from pathlib import Path
+from textwrap import dedent
 
 import pytest
 
@@ -131,19 +136,20 @@ def test_close_closes_the_teleport_registration(app: DaemonApplication) -> None:
     assert session.registrations[0].closed is True
 
 
+def _direct_calls(method: Callable[..., None]) -> set[str]:
+    (definition,) = ast.parse(dedent(inspect.getsource(method))).body
+    assert isinstance(definition, ast.FunctionDef)
+    return {
+        ast.unparse(statement.value)
+        for statement in definition.body
+        if isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Call)
+    }
+
+
 def test_startup_wiring_calls_the_teleport_target_start() -> None:
-    wiring_dir = (
-        Path(__file__).resolve().parents[4]
-        / "src"
-        / "mobe"
-        / "daemon"
-        / "impl"
-        / "application"
-        / "wiring"
+    assert "self._startup_finalize_runtime(graph)" in _direct_calls(
+        DaemonApplication._start_runtime
     )
-    callers = [
-        path.name
-        for path in sorted(wiring_dir.glob("*.py"))
-        if "self._start_teleport_target(" in path.read_text(encoding="utf-8")
-    ]
-    assert callers != []
+    assert "self._start_teleport_target(graph.transport)" in _direct_calls(
+        DaemonApplication._startup_finalize_runtime
+    )
