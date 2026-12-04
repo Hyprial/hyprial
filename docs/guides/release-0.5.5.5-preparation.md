@@ -96,3 +96,28 @@ PyPI 分支 `10b4bef17a6d2c476770c28b9ea78e1bf4043139` 已推送。首发前以 
 #151 的 `d1672f91` 已完成 CI。PR 格式 run `47392708669` 成功，gate run `47392708711` 失败。失败项包括 static job 的旧产品名检查、pytest 分片 1/2/4 和聚合 gate。更新前置分支至 `8112e0939ac222142aea345aa74401be62d1c0f2`，将其与最新 dev 合入 #151，所得 head 为 `f7cf1c4fa631c3d261567443be5f56e01fad970b`。两个提交各自通过三门，前置修复 13 项回归 PASS，设计与文档 63 项 PASS。新 head 的 gate 和 PR 格式 run ID 为 `47402973208` 和 `47402973213`。可在仓库中执行 `gh run view <ID>` 回读状态。
 
 本机 actionlint 1.7.12 对新版 GitHub concurrency 的 `queue` 键报未知字段；仅忽略此条诊断后工作流 lint 通过。正式 workflow 语法与五台托管宿主仍由 Actions 演练确认。
+
+### 各分支提交的合入前验证 · 2026-12-05
+
+在 `dev@c8c0079b` 上同步各工作包及其前置分支后，逐一运行三项仓库门禁。矩阵分支单独运行时，权限策略测试先以 1 FAIL、65 PASS 发现缺少对应 workflow 的 job 声明。将 dev 派发、具体 job 和最小 token scope 的精确检查随矩阵一同交付后，66 项全部通过。后续 tag 入口和 PyPI 在自己的分支扩充各自所需的精确声明。
+
+| 工作分支 | 受测 head | 结构 / 模块 / 残留 | 最近焦点验证 |
+|---|---|---|---|
+| `fix/organization-review-secret` | `8112e093` | PASS / PASS / PASS | 13 PASS |
+| `ci/pypi-release-stable` | `f7cf1c4f` | PASS / PASS / PASS | 63 PASS |
+| `feat/0555-version` | `8d0a84f5` | PASS / PASS / PASS | 37 PASS |
+| `fix/0555-wheel-assets` | `aea9dc04` | PASS / PASS / PASS | 178 PASS，2 个 Windows 用例 skip |
+| `ci/0555-wheel-matrix` | `54f01b15` | PASS / PASS / PASS | 248 PASS |
+| `ci/0555-release-entry` | `dece71aa` | PASS / PASS / PASS | 274 PASS，2 个 Windows 用例 skip |
+| `fix/0555-pypi-upgrade` | `4f96c3f7` | PASS / PASS / PASS | Ruff PASS；含更新后 dev 的 33,671 项全量已启动 |
+| `ci/0555-pypi-publish` | `4e9e9eb4` | PASS / PASS / PASS | 243 PASS |
+| `docs/0555-release-record` | `a483b1ed` | PASS / PASS / PASS | 阶段记录核对 |
+| `docs/0555-release-guides` | `632e915c` | PASS / PASS / PASS | 63 PASS |
+
+以上为开发提交验证。PR 合入、固定正式候选和托管四工作流演练仍按发布规则执行。
+
+更新后的 #151 已通过托管 static job 和 PR 格式检查。合入预演 `17aaef814e676f644335e25e6865f05a1c4e6dc4` 三门通过，四份发布工作流共 43 个外部 Action 引用均固定为 40 位 SHA。另在预演期间观测到 dev 推进到 `352408b189d288f9e0193490949010f5e041a8cc`（#231）。用 Git 对该提交合并预演通过，修改涉及 routine 恢复。正式发布仍需选择实际合入后的完整 SHA。
+
+在独立本地 bare 仓库，把预演提交 `129e5ce3` 放到该仓库的 dev，使用实际 VERSION 与 CHANGELOG 运行正式入口脚本。dry-run 输出发行说明，stable 指针保持原值；随后一次原子事务创建版本 tag 并推进 stable/nightly，同一操作的恢复模式成功读回三个精确指针。该演练的 remote 仅指向本机临时目录。
+
+`5ef172f6` 的分批全量运行覆盖全部 33,625 个收集 ID。按 JUnit 唯一用例归类，33,541 个成功或 XPASS、49 个跳过或 XFAIL、34 个失败、1 个错误。修复分支随后与 `c8c0079b` 的 dev 及残留前置合并到 `4f96c3f7`，三门及全仓 Ruff 通过；该新 head 的完整收集增至 33,671 项。
