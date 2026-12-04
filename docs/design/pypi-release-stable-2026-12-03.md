@@ -1,7 +1,7 @@
 # PyPI 正式发版：只发 stable（2026-12-03）
 
 状态：负责人已同意第 6 节的 D1–D3（Allen，2026-12-03）；负责人于 2026-12-04 确定 O4/Q3 为 `0.5.5.5`。实现交给后续 session，见第 8 节。
-前置：[#150](https://github.com/Hyprial/mobe/pull/150) 加入了 `pypi-publish.yml` 与占位包 `mobe 0.0.0`；
+前置：PR #150 加入了 `pypi-publish.yml` 与占位包 `mobe 0.0.0`；
 [改名设计](product-rename-mobe-2026-12-03.md) 合入并完成改名后，本文的实现才开始。
 
 ## 1. 目标
@@ -80,7 +80,7 @@ dev ─→ 固定候选 SHA ───┤                  └─→ pypi-publish
   设置负责人为必需审批人；`pypi-publish.yml` 的上传 job 声明 `environment: pypi`。
   这样只有经过审批的 job 能换取上传凭证。PyPI 的 trusted publisher 不能编辑，只能新增绑定 `pypi`
   的 publisher，再删除 `(Any)` 那个。2026-12-03 已完成：负责人建好 environment 并替换了 publisher，
-  工作流声明见 [#153](https://github.com/Hyprial/mobe/pull/153)（合入前 `dev` 上的工作流无法上传）。
+  工作流声明见 PR #153（合入前 `dev` 上的工作流无法上传）。
 - **D3** 从 PyPI 安装的用户没有安装器写下的 `install.json` 回执。`mobe daemon upgrade` 与自动升级
   遇到这类安装时只提示 `uv tool upgrade mobe`，不自行切换到 R2 轨道。
 - **O4**首个正式版本为 `0.5.5.5`，不可变标签为 `v0.5.5.5`（2026-12-04）。
@@ -100,7 +100,7 @@ dev ─→ 固定候选 SHA ───┤                  └─→ pypi-publish
 ## 8. 交接给后续 session
 
 - 本文 D1–D3 已定，实现前不必再问。O4 已定为 `0.5.5.5`。
-- 产品改名已合入，见 [PR #152](https://github.com/Hyprial/mobe/pull/152)。
+- 产品改名已合入，见 PR #152。
 - D2 已完成。session 的 `gh api` 不能读写 environments；需要改 environment 时交给负责人。
 - 占位包 `mobe 0.0.0` 已于 2026-12-03 上传（run `47131650153`，记录见 `release-rules.md` 的 PyPI 小节），
   `target: placeholder` 保留以备复查，不再上传。
