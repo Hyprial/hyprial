@@ -97,7 +97,7 @@ def test_the_table_refuses_the_forbidden_shapes_even_past_the_code(
 
 
 def test_a_member_key_is_the_owner_slug(store: UserStore) -> None:
-    from mobe.core.app.identity_slug import identity_slug
+    from mobe.core.app.identity.impl.identity_slug import identity_slug
 
     user = store.add_user(kind="member", owner=OWNER, confirmed_by="allen")
 

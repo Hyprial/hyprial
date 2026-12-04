@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.core.app.forwarding_config import ForwardingConfigurationError, daemon_forwarding_environment
+from mobe.core.app.configuration.impl.forwarding_config import ForwardingConfigurationError, daemon_forwarding_environment
 from mobe.core.edge.services.forwarding.membership.settings import private_inbound
 from mobe.core.edge.services.forwarding.slots import slot_pool_size, slot_socket_paths
 from mobe.core.edge.adapters.transport.network.tailcat import BINARY_ENV
@@ -186,7 +186,7 @@ else:
     vars(identity_interface).pop('MachineBinding', None)
     vars(identity).pop('MachineBinding', None)
     missing_name = 'MachineBinding'
-from mobe.core.app.forwarding_config import daemon_forwarding_environment
+from mobe.core.app.configuration.impl.forwarding_config import daemon_forwarding_environment
 if {configured!r}:
     try:
         daemon_forwarding_environment(Path(sys.argv[1]), {{'MOBE_FORWARDING_INBOUND_TARGET': 'unix:/not-used.sock'}}, node_id='e2e')

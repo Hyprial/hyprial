@@ -7,7 +7,7 @@ import uuid
 from dataclasses import replace
 from mobe.kernel import AdmissionResult
 from mobe.kernel import capped_exponential
-from mobe.core.app.desired_state_io  import (
+from mobe.core.app.state_persistence.impl.desired_state_io  import (
     DesiredStateIoCompleted,
     DesiredStateIoRequest,
     DesiredStateOperation,

@@ -4,7 +4,7 @@ from pathlib import Path
 import threading
 
 from mobe.core.runtime.agent.desired_state import DesiredStateStore
-from mobe.core.app.desired_state_io import (
+from mobe.core.app.state_persistence.impl.desired_state_io import (
     DesiredStateIoPort,
     DesiredStateIoRequest,
     DesiredStateOperation,
