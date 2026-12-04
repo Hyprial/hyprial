@@ -33,7 +33,7 @@ def _state_dir() -> Path:
 
 
 def _socket_path() -> Path:
-    from mobe.core.edge.adapters.storage.replicated_spaces.webserver.ipc import default_daemon_socket
+    from mobe.core.edge.services.orgfs_web.webserver.interface import default_daemon_socket
 
     return default_daemon_socket()
 
