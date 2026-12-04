@@ -1,3 +1,8 @@
+# #135 A2 permits provider vocabulary throughout core/runtime/ports and
+# core/edge/adapters/provider. In core/app, the A2 allowance is limited to
+# application/__init__.py and composition/__init__.py, scoped to
+# build_model_provider, model_provider and the MagpieProvider import/construction.
+
 """Terminology lint (design §4-2): actual src/mobe sources may only
 hit whitelisted wire keys / wire-format prose or the explicit model-vendor
 vocabulary shared by Squire, Agent and harness launch selection, plus the typed
@@ -47,6 +52,11 @@ import pytest
 
 from tests.tooling.architecture.lint.adapter_source_terms import ADAPTER_SOURCE_PROVIDER_LINES
 from tests.tooling.architecture.lint.pi_model_connection_terms import PI_MODEL_CONNECTION_LINES
+from tests.tooling.architecture.lint.provider_a2_terms import A2_PROVIDER_CASES, A2_PROVIDER_RULES
+from tests.tooling.architecture.lint.provider_term_lines import (
+    PROVIDER_KEY_IMPORT_LINES,
+    SERVICE_GRANT_PROVIDER_LINES,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
@@ -182,19 +192,6 @@ _SETUP_SECRET_WIRE_LINES = (
     '    "actor": "squire", "grantId": "example-model", "source": "user-provider",',
 )
 
-_SERVICE_GRANT_PROVIDER_LINES = (
-    ("daemon/impl/service_grants/consumer/__init__.py", "user-provider"),
-    ("daemon/impl/service_grants/consumer/derive.py", "user-provider"),
-    ("daemon/impl/service_grants/consumer/keys.py", "provider"),
-    ("daemon/impl/service_grants/service.py", "provider"),
-    ("identity/impl/facade/types.py", "user_provider"),
-    ("identity/impl/provider_keys/envelope.py", "provider-key"),
-    ("identity/impl/sealed_envelope/__init__.py", "provider keys"),
-    ("identity/impl/sealed_envelope/core.py", "provider-key"),
-    ("identity/impl/sealed_envelope/profile.py", "provider-key"),
-    ("shell/impl/cli/commands/service/grants.py", "user-provider"),
-)
-
 # Each rule is (path regex, line-content regex). A hit is allowed when at
 # least one rule matches both the path and the matched line content.
 _ADAPTER_PROVIDER_LINES += ADAPTER_SOURCE_PROVIDER_LINES
@@ -209,24 +206,24 @@ _NATIVE_AUTH_WIRE_LINES: tuple[tuple[str, str], ...] = (
 )
 
 _MODEL_ROUTE_LINES = (
-    ("daemon/impl/harnesses/model_routes/__init__.py", "from ..model_provider import DEEPSEEK_API_KEY_ENV, DEEPSEEK_MODEL, DEEPSEEK_PROVIDER, OPENAI_BASE_URL_ENV"),
-    ("daemon/impl/harnesses/model_routes/__init__.py", '    if (spec.harness != "pi" or spec.model_provider != DEEPSEEK_PROVIDER'),
-    ("daemon/impl/harnesses/model_routes/__init__.py", '            or route.vendor_id != spec.model_provider or route.protocol != "openai-completions"):'),
-    ("daemon/impl/request_catalog/migration.py", "        'agent.secret.provider-configure',"),
-    ("daemon/impl/request_catalog/setup/routes.py", 'METHOD = "agent.secret.provider-configure"'),
-    ("identity/impl/agents/secret_store/defaults.py", '            "CHECK (route_required IN (0,1) AND (route_required=0 OR source=\'user-provider\'))"'),
+    ("core/runtime/agent/model_routes/__init__.py", "from ...harness.model_provider import DEEPSEEK_API_KEY_ENV, DEEPSEEK_MODEL, DEEPSEEK_PROVIDER, OPENAI_BASE_URL_ENV"),
+    ("core/runtime/agent/model_routes/__init__.py", '    if (spec.harness != "pi" or spec.model_provider != DEEPSEEK_PROVIDER'),
+    ("core/runtime/agent/model_routes/__init__.py", '            or route.vendor_id != spec.model_provider or route.protocol != "openai-completions"):'),
+    ("core/edge/api/request_catalog/migration.py", "        'agent.secret.provider-configure',"),
+    ("core/edge/api/request_catalog/setup/routes.py", 'METHOD = "agent.secret.provider-configure"'),
+    ("core/domain/cells/kinds/agent/secret_store/defaults.py", '            "CHECK (route_required IN (0,1) AND (route_required=0 OR source=\'user-provider\'))"'),
 )
 
 _FIRST_RUN_MODEL_VENDOR_LINES = (
-    ('daemon/impl/application/onboarding/first_run/selection.py', '            provider=agent.provider,'),
-    ('daemon/impl/application/onboarding/first_run/selection.py', '            or selection.provider != attempt.provider'),
-    ('daemon/impl/application/onboarding/first_run/service.py', '    provider: str | None'),
-    ('daemon/impl/application/onboarding/first_run/service.py', '                    provider=selection.provider,'),
-    ('daemon/impl/application/onboarding/first_run/service.py', '        provider=source.provider,'),
-    ('daemon/impl/onboarding/first_run.py', '    provider: str | None'),
-    ('daemon/impl/onboarding/first_run_attempt.py', '    provider: str | None'),
-    ('daemon/impl/onboarding/first_run_attempt.py', '                provider=selection.provider,'),
-    ('daemon/impl/onboarding/first_run_attempt.py', '            and attempt.provider == selection.provider'),
+    ('core/app/application/onboarding/first_run/selection.py', '            provider=agent.provider,'),
+    ('core/app/application/onboarding/first_run/selection.py', '            or selection.provider != attempt.provider'),
+    ('core/app/application/onboarding/first_run/service.py', '    provider: str | None'),
+    ('core/app/application/onboarding/first_run/service.py', '                    provider=selection.provider,'),
+    ('core/app/application/onboarding/first_run/service.py', '        provider=source.provider,'),
+    ('core/app/onboarding/first_run.py', '    provider: str | None'),
+    ('core/app/onboarding/first_run_attempt.py', '    provider: str | None'),
+    ('core/app/onboarding/first_run_attempt.py', '                provider=selection.provider,'),
+    ('core/app/onboarding/first_run_attempt.py', '            and attempt.provider == selection.provider'),
 )
 
 _MODEL_ROUTE_LINES += PI_MODEL_CONNECTION_LINES
@@ -238,7 +235,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     # interface.py was split to meet the structural line limit.
     (
         r"^src/mobe/core/app/identity_facade/types\.py$",
-        r"^\s*from mobe\.identity\.impl\.provider_keys import ProviderKeys as ProviderKeys$",
+        r"^    from mobe\.core\.edge\.adapters\.provider\.provider_keys import ProviderKeys as ProviderKeys$",
     ),
     *((r"^src/mobe/core/edge/api/request_catalog/setup/specs\.py$", f"^{re.escape(line)}$") for line in _SETUP_SECRET_WIRE_LINES),
     (r"^src/mobe/core/edge/api/request_catalog/setup/probe\.py$",
@@ -248,10 +245,8 @@ _RULES: tuple[tuple[str, str], ...] = (
     (r"^src/mobe/core/app/composition/cell_observation/run_states\.py$", r"^\s+provider_block=bool\(blocks\.get\(entity\.uri, entity\.block is not None\)\)\)$"),
     (r"^src/mobe/cli/output/status/__init__\.py$", r"^\s+(?:# A diagnostic label must never become a raw prompt/provider error renderer\.|text \+= \" provider-blocked=true\")$"),
     *((f"^{re.escape(path)}$", f"^{re.escape(line)}$") for path, line in _ADAPTER_PROVIDER_LINES),
-    *((
-        f"^src/mobe/{re.escape(path)}$",
-        f".*{re.escape(term)}.*",
-    ) for path, term in _SERVICE_GRANT_PROVIDER_LINES),
+    *((f"^{re.escape('src/mobe/' + path)}$", f"^{re.escape(line)}$")
+      for path, line in SERVICE_GRANT_PROVIDER_LINES + PROVIDER_KEY_IMPORT_LINES),
     *((f"^{re.escape('src/mobe/core/edge/api/request_catalog/' + path)}$", f"^{re.escape(line)}$") for path, line in _NATIVE_AUTH_WIRE_LINES),
     *(
         (r"^src/mobe/core/edge/api/request_catalog/agent/provider\.py$", f"^{re.escape(line)}$")
@@ -289,7 +284,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     (r"^src/mobe/core/domain/cells/user_agent/admin\.py$", r'^    "agent\.provider\.revoke",$'),
     (
         r"^src/mobe/cli/commands/user/key\.py$",
-        r"^from mobe\.shell\.impl\.cli\.commands\.agent\.provider\.commands import refuse_owner_key_in_worker_shell$",
+        r"^from mobe\.cli\.commands\.agent\.provider\.commands import refuse_owner_key_in_worker_shell$",
     ),
     # Preserve the existing host credential filename in the export exclusion
     # set. This exact on-disk name must not be renamed or exported.
@@ -334,10 +329,6 @@ _RULES: tuple[tuple[str, str], ...] = (
         r"provider",
     ),
     (
-        r"^src/mobe/[a-z_/]+\.py$",
-        r"^\s*from mobe\.daemon\.impl\.provider_keys(?:\.[a-z_]+)* import [A-Za-z_, ()]+$",
-    ),
-    (
         r"^src/mobe/core/domain/cells/kinds/org/membership/owner_store\.py$",
         r"(?:provider_keys\.storage\.local|directory/provider-(?:keys|grants))",
     ),
@@ -349,8 +340,11 @@ _RULES: tuple[tuple[str, str], ...] = (
     ),
     (r"^(?:src/mobe/error/codes\.py)$", r"User-owned provider envelopes and grants"),
     # Planning validates the model with the launch's own validate_model_selection (#1224).
-    # Planning validates the model with the launch's own validate_model_selection (#1224).
-    (r"^(?:src/mobe/core/domain/pac/contracts/workflow\.py)$", r"--provider|model_provider=|model_providers\.|harnesses\.model_provider import"),
+    (
+        r"^src/mobe/core/domain/pac/contracts/workflow\.py$",
+        r"--provider|model_provider=|model_providers\."
+        r"|^from mobe\.core\.runtime\.harness\.model_provider import \($",
+    ),
     # The launch-args merge keeps the model-vendor CLI option name (--provider)
     # as an option spelling; this is the vendor flag, not a renamed harness.
     (r"^(?:src/mobe/kernel/impl/facts/launch_spec/args\.py)$", r'"--provider": \("--provider", True\),'),
@@ -391,7 +385,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     ),
     (
         r"^src/mobe/core/runtime/harness/runtime/launcher\.py$",
-        r"^(?:from mobe\.daemon\.impl\.harnesses\.model_provider import agy_provider_environment|        agy_provider_environment\()$",
+        r"^(?:from mobe\.core\.runtime\.harness\.model_provider import agy_provider_environment|        agy_provider_environment\()$",
     ),
     # daemon composition wires the provider_auth coordinator.
     (r"^(?:src/mobe/core/app/application/__init__\.py|src/mobe/core/app/application/restore\.py|src/mobe/core/app/application/shutdown\.py|src/mobe/core/app/application/startup\.py|src/mobe/core/app/application/wiring/transport\.py|src/mobe/core/app/application/actors/agents_admin/registry_ops\.py|src/mobe/core/app/application/actors/agents_registry\.py|src/mobe/core/app/application/actors/lifecycle_ops\.py|src/mobe/core/app/application/actors/agent_start/__init__\.py|src/mobe/core/app/application/actors/routines\.py|src/mobe/core/app/application/actors/sessions/registry\.py|src/mobe/core/app/application/actors/transfer\.py|src/mobe/core/app/application/messaging/visibility\.py|src/mobe/core/app/application/messaging/inbox_surface/queries\.py|src/mobe/core/app/application/messaging/inbox_surface/send\.py)$", r"provider_auth|provider\.auth\.|provider-auth"),
@@ -592,7 +586,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     # its help names that command and its revoke path. Pinned to those shapes.
     (
         r"^src/mobe/cli/commands/agent/create\.py$",
-        r"^from mobe\.shell\.impl\.cli\.commands\.agent\.provider\.commands import seed_new_agent$"
+        r"^from mobe\.cli\.commands\.agent\.provider\.commands import seed_new_agent$"
         r"|'mobe agent provider$|^\s*agent provider logout'\)",
     ),
     # Doctor prints the exact public provider-login command needed to restore a
@@ -605,7 +599,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     # the other agents_admin mixins. Pinned to the one import line.
     (
         r"^src/mobe/core/app/application/__init__\.py$",
-        r"^from mobe\.daemon\.impl\.application\.actors\.agents_admin\.provider_credential import _AgentProviderMixin$",
+        r"^from mobe\.core\.app\.application\.actors\.agents_admin\.provider_credential import _AgentProviderMixin$",
     ),
     (
         r"^src/mobe/error/codes\.py$",
@@ -617,12 +611,12 @@ _RULES: tuple[tuple[str, str], ...] = (
     # one add_family line that registers the group.
     (
         r"^src/mobe/cli/runtime/registration\.py$",
-        r"^from mobe\.shell\.impl\.cli\.commands\.agent\.provider import "
+        r"^from mobe\.cli\.commands\.agent\.provider import provider_app$"
         r"|^    runtime\.add_family\(provider_app, name=\"provider\", parent=agent_app\)$",
     ),
     (
         r"^src/mobe/cli/runtime/registration\.py$",
-        r"^from mobe\.shell\.impl\.cli\.commands\.user\.provider import provider_app as user_provider_app$"
+        r"^from mobe\.cli\.commands\.user\.provider import provider_app as user_provider_app$"
         r"|^    runtime\.add_family\(user_provider_app, name=\"provider\", parent=user_app\)$",
     ),
     # T3 first-hop (F-a): the landing path carries the source row's
@@ -720,6 +714,13 @@ _PROBE_TRANSPORT_LINES = (
 )
 _RULES += tuple(("^" + re.escape(path) + "$", "^" + re.escape(line) + "$")
                 for path, line in _PROBE_TRANSPORT_LINES)
+_HISTORICAL_RULES = _RULES
+_RULES += A2_PROVIDER_RULES
+
+
+@pytest.mark.parametrize(("path", "line", "allowed"), A2_PROVIDER_CASES)
+def test_a2_provider_term_scope(path: str, line: str, allowed: bool) -> None:
+    assert any(re.search(p, path) and re.search(c, line) for p, c in _RULES) is allowed
 
 
 @pytest.mark.parametrize(('path', 'line'), _PROBE_TRANSPORT_LINES)
@@ -828,11 +829,10 @@ def test_untracked_native_source_is_scanned_and_unknown_term_rejected(tmp_path: 
         if not any(re.search(p, path) and re.search(c, content) for p, c in _RULES)
     ]
     assert unmatched == [
-        "src/mobe/core/edge/adapters/platform/lark/unregistered.py",
         "src/mobe/core/app/squire/unregistered.py",
         "src/mobe/core/app/unregistered.py",
         "src/mobe/core/domain/cells/kinds/agent/unregistered.py",
-        "src/mobe/core/edge/adapters/provider/provider_auth/unregistered.py",
+        "src/mobe/core/edge/adapters/platform/lark/unregistered.py",
     ]
 
 
@@ -966,6 +966,19 @@ def test_model_route_terms_only_admit_the_exact_wire_or_selection_line(relative,
     assert allowed(path, line)
     assert not allowed(path, "provider = legacy_harness")
     assert not allowed(path, line + " provider = legacy_harness")
+    assert not allowed("src/mobe/unregistered.py", line)
+
+
+@pytest.mark.parametrize("relative,line", SERVICE_GRANT_PROVIDER_LINES + PROVIDER_KEY_IMPORT_LINES)
+def test_projected_provider_allowance_is_exact(relative: str, line: str) -> None:
+    path = f"src/mobe/{relative}"
+
+    def allowed(candidate_path: str, candidate_line: str) -> bool:
+        return any(re.search(p, candidate_path) and re.search(c, candidate_line) for p, c in _HISTORICAL_RULES)
+
+    assert allowed(path, line)
+    assert not allowed(path, line + " provider = legacy_harness")
+    assert not allowed(path, "provider = legacy_harness")
     assert not allowed("src/mobe/unregistered.py", line)
 
 
