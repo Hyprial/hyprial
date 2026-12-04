@@ -25,7 +25,7 @@ const VALID_ENTRY_HTML = [
   '<html lang="zh-CN">',
   '<head>',
   '<meta charset="utf-8">',
-  '<title>Hyprial</title>',
+  '<title>mobe</title>',
   '<link rel="stylesheet" href="./assets/index-C0FFEE1.css">',
   '</head>',
   '<body>',
@@ -35,14 +35,14 @@ const VALID_ENTRY_HTML = [
   '</html>',
 ].join('\n');
 const VALID_ENTRY_JS =
-  'const root=document.querySelector("#root");if(root){root.textContent="Hyprial GUI ready";}';
+  'const root=document.querySelector("#root");if(root){root.textContent="mobe GUI ready";}';
 const VALID_ENTRY_CSS =
   ':root{color-scheme:light}body{margin:0;font-family:system-ui,sans-serif}';
 
 const tempRoots = [];
 
 async function newTempRoot(caseName) {
-  const root = await mkdtemp(join(tmpdir(), `hyprial-gui-artifact-${caseName}-`));
+  const root = await mkdtemp(join(tmpdir(), `mobe-gui-artifact-${caseName}-`));
   tempRoots.push(root);
   return root;
 }
@@ -218,7 +218,7 @@ describe('production artifact contract: forbidden markers must fail with named d
     },
     {
       label: '演示',
-      snippet: '<title>Hyprial 演示</title>',
+      snippet: '<title>mobe 演示</title>',
       target: 'index.html',
     },
   ];

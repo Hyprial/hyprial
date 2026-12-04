@@ -1,7 +1,7 @@
 """Dependency-boundary tests for the isolated Claude Agent SDK worker.
 
 The daemon environment intentionally does NOT install claude-agent-sdk (the
-pinned SDK declares ``mcp<2`` while Harness Bridge requires MCP 2), so the
+pinned SDK declares ``mcp<2`` while mobe requires MCP 2), so the
 worker runs under ``uv run --isolated`` with a pinned release. These tests
 guard that boundary: the pin, the clean daemon env, the fail-closed capability
 check for per-worker identity options, and clear errors when the SDK is
@@ -23,9 +23,9 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.harnesses.agent_sdk as agent_sdk_module
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.agent_sdk import (
+import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk_module
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.agent_sdk import (
     AGENT_SDK_VERSION,
     IsolatedAgentSdkClient,
     create_claude_sdk_client,
@@ -192,7 +192,7 @@ def test_sdk_worker_command_keeps_a_spaced_interpreter_path_whole(
     """The interpreter is one argv element: a path with spaces must reach uv
     unsplit (the launch never goes through a shell)."""
 
-    interpreter = tmp_path / "Hyprial Runtime" / "bin" / "python3"
+    interpreter = tmp_path / "mobe Runtime" / "bin" / "python3"
     interpreter.parent.mkdir(parents=True)
     interpreter.write_text("", encoding="utf-8")
     interpreter.chmod(0o700)
@@ -201,7 +201,7 @@ def test_sdk_worker_command_keeps_a_spaced_interpreter_path_whole(
     command = sdk_worker_command()
 
     assert command[command.index("--python") + 1] == str(interpreter)
-    assert "Hyprial Runtime" not in command  # never split into a fragment
+    assert "mobe Runtime" not in command  # never split into a fragment
 
 
 def test_bundled_sdk_bootstrap_is_unaffected_by_the_interpreter_pin(
@@ -212,7 +212,7 @@ def test_bundled_sdk_bootstrap_is_unaffected_by_the_interpreter_pin(
 
     entry = tmp_path / "bundled-sdk-worker.py"
     entry.write_text("", encoding="utf-8")
-    monkeypatch.setenv("HYPRIAL_BUNDLED_SDK_BOOTSTRAP", str(entry))
+    monkeypatch.setenv("MOBE_BUNDLED_SDK_BOOTSTRAP", str(entry))
     monkeypatch.setattr(shutil, "which", lambda name: None)
     monkeypatch.setattr(sys, "executable", "/nonexistent/python3")
 
@@ -313,7 +313,7 @@ def test_isolated_launch_selects_the_running_interpreter_not_a_path_one(
 ) -> None:
     """Live regression (2026-10-16): with an isolated HOME/XDG and only an
     older `python3` stand-in on PATH, the launch still runs the interpreter
-    that runs Hyprial -- and never consults PATH for one."""
+    that runs mobe -- and never consults PATH for one."""
 
     if shutil.which("uv") is None:
         pytest.skip("uv is required to launch the isolated Agent SDK")
@@ -368,7 +368,7 @@ def test_sdk_worker_command_selects_uv_exe_when_file_modes_are_insignificant(
     monkeypatch.setattr(shutil, "which", lambda name: None)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr(
-        "hyprial.kernel.impl.manysys.interface.file_modes_are_significant",
+        "mobe.kernel.impl.manysys.interface.file_modes_are_significant",
         lambda: False,
     )
     user_uv = tmp_path / ".local" / "bin" / "uv.exe"
@@ -427,7 +427,7 @@ def test_worker_accepts_an_sdk_with_explicit_identity_options(
 
 def test_worker_rejects_an_sdk_without_disallowed_tools(tmp_path: Path) -> None:
     """Allow-without-deny is forbidden: an SDK that cannot express the deny
-    half must fail closed instead of silently permitting ``hyprial daemon``."""
+    half must fail closed instead of silently permitting ``mobe daemon``."""
 
     _write_fake_sdk(
         tmp_path / "claude_agent_sdk",
@@ -463,8 +463,8 @@ async def test_client_startup_failure_reports_the_worker_stderr() -> None:
 
 
 @pytest.mark.skipif(
-    os.environ.get("HYPRIAL_TEST_REAL_AGENT_SDK") != "1",
-    reason="downloads the pinned SDK; set HYPRIAL_TEST_REAL_AGENT_SDK=1 to run",
+    os.environ.get("MOBE_TEST_REAL_AGENT_SDK") != "1",
+    reason="downloads the pinned SDK; set MOBE_TEST_REAL_AGENT_SDK=1 to run",
 )
 def test_pinned_sdk_release_supports_the_identity_options() -> None:
     """Live check: the pinned release boots in the isolated environment and
@@ -530,7 +530,7 @@ def test_worker_connect_watchdog_exits_loud_and_bounded(tmp_path: Path) -> None:
     result = _run_worker(
         env=_clean_env(
             PYTHONPATH=str(tmp_path),
-            HYPRIAL_AGENT_SDK_CONNECT_TIMEOUT_SECONDS="1",
+            MOBE_AGENT_SDK_CONNECT_TIMEOUT_SECONDS="1",
         )
     )
     elapsed = time.monotonic() - started
@@ -633,9 +633,9 @@ def test_desktop_worker_requires_selected_external_cli(tmp_path, mode):
     )
     cli = tmp_path / "claude"
     cli.write_text("placeholder")
-    env = _clean_env(PYTHONPATH=str(tmp_path), HYPRIAL_DESKTOP_COMPONENTS="1")
+    env = _clean_env(PYTHONPATH=str(tmp_path), MOBE_DESKTOP_COMPONENTS="1")
     if mode != "missing":
-        env["HYPRIAL_CLAUDE_EXECUTABLE"] = str(cli) if mode == "valid" else "claude"
+        env["MOBE_CLAUDE_EXECUTABLE"] = str(cli) if mode == "valid" else "claude"
     result = _run_worker("--probe", env=env)
     if mode == "valid":
         assert result.returncode == 0, result.stderr

@@ -1,7 +1,7 @@
 # Codex skill-loader warnings
 
 A successful Codex `skills/list` RPC can contain per-skill `errors`. Those errors
-mean that the affected skills were not loaded. They do not reject Hyprial agent
+mean that the affected skills were not loaded. They do not reject mobe agent
 startup. All other native-root, config, authentication, and skill-scope validation
 remains in force. Malformed RPC results are not converted to warnings.
 

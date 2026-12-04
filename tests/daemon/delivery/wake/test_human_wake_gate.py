@@ -14,14 +14,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.delivery import WOULD_SUPPRESS_EVENT
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.delivery import WOULD_SUPPRESS_EVENT
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.kernel import DISPATCH_MESSAGE_PREFIX
+from mobe.kernel import DISPATCH_MESSAGE_PREFIX
 
 USER = "user:op"
 AGENT = "agent:op:node-1:reader"

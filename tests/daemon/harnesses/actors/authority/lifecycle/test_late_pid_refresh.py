@@ -16,15 +16,15 @@ from __future__ import annotations
 
 import time
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
+from mobe.daemon.impl.harnesses.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
     HarnessTimerCompleted,
     HarnessTimerElapsedCommand,
 )
-from hyprial.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
+from mobe.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
 
 from ..support import (
     _Launcher,
@@ -121,7 +121,7 @@ def test_late_pid_backfills_through_authority_lane(tmp_path, actor_host) -> None
     ``_call → _execute → registry`` stays pinned end to end.
     """
 
-    from hyprial.daemon.impl.processes.orphan_processes import OrphanProcessAuthority
+    from mobe.daemon.impl.processes.orphan_processes import OrphanProcessAuthority
 
     authority = OrphanProcessAuthority(
         tmp_path / "orphan-processes.json", identity_reader=lambda _pid: None, actor_host=actor_host

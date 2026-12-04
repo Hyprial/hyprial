@@ -132,7 +132,7 @@ function renderFirstRun(backend: ReturnType<typeof fakeBackend>) {
 }
 
 async function walkToConversationStep(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+  await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
   await user.click(await screen.findByRole('button', { name: '继续到设备' }));
   await user.click(await screen.findByRole('button', { name: '初始化当前设备' }));
   await user.click(await screen.findByRole('button', { name: '继续到运行配置' }));

@@ -17,7 +17,7 @@ export function identityFromClaims(claims: Record<string, unknown>): Identity {
 /** 客户端声明的上下文（agent/harness/run）—— ⭐ 只作标注，⛔ 不可作为授权依据。 */
 export function contextFromHeaders(h: Headers): Pick<Identity, "agent" | "harness" | "run"> {
   const g = (k: string) => h.get(k)?.trim() || undefined;
-  return { agent: g("x-hyprial-agent"), harness: g("x-hyprial-harness"), run: g("x-hyprial-run") };
+  return { agent: g("x-mobe-agent"), harness: g("x-mobe-harness"), run: g("x-mobe-run") };
 }
 
 /** 给 GW 日志用的 metadata（≤5 项/请求，见 P0 实测）。⛔ 键不得以 cf. 开头。 */

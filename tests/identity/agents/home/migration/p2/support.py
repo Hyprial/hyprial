@@ -7,27 +7,27 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import (
+from mobe.identity.impl.agents import (
     AgentConfig,
     AgentRegistry,
 )
-from hyprial.identity.impl.agents.migration._base import (
+from mobe.identity.impl.agents.migration._base import (
     AgentMigrationAuthorization,
     MigrationEntry,
     SupportKey,
     SupportMatrix,
     SupportRow,
 )
-from hyprial.identity.impl.agents.migration.coordinator import (
+from mobe.identity.impl.agents.migration.coordinator import (
     AgentMigrationCoordinator,
     )
 
 
 @pytest.fixture(autouse=True)
 def _isolated_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "process-home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "process-home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "process-state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _registry(tmp_path: Path) -> AgentRegistry:
@@ -35,7 +35,7 @@ def _registry(tmp_path: Path) -> AgentRegistry:
         tmp_path / "state" / "agents.sqlite3",
         owner="owner",
         machine="node",
-        hyprial_home=tmp_path / "hyprial-home",
+        mobe_home=tmp_path / "mobe-home",
     )
 
 

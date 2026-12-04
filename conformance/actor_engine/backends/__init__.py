@@ -7,7 +7,7 @@
 #   is built with the test-only `conformance-handlers` feature; the Python
 #   backends register the same trampoline through their own twin channel.
 # - conformance.env_panic_factory builds a trampoline, but panics at build()
-#   while the environment variable HYPRIAL_CONFORMANCE_BUILD_PANIC is "1". It
+#   while the environment variable MOBE_CONFORMANCE_BUILD_PANIC is "1". It
 #   lets one case observe a native FACTORY panic at first start (SUP-10) and at
 #   restart (SUP-06, E-9) without process-global build counters.
 # - The Python trampoline's "panic" raises the backend's PanicException twin.
@@ -17,7 +17,7 @@
 #   named PanicException, never an IndexError.
 # - P8 removed the pykka adapter along with the shipped engine: the remaining
 #   adapters are the packaged reference module and the native extension, so no
-#   backend loads any hyprial.kernel module (import-closure case).
+#   backend loads any mobe.kernel module (import-closure case).
 """Backend selection for the actor engine conformance suite."""
 
 from __future__ import annotations
@@ -27,10 +27,10 @@ import os
 from types import ModuleType
 
 BACKENDS = ("reference-abi", "native")
-NATIVE_MODULE = "hyprial._core.actors"
+NATIVE_MODULE = "mobe._core.actors"
 TRAMPOLINE = "conformance.trampoline"
 ENV_PANIC_FACTORY = "conformance.env_panic_factory"
-BUILD_PANIC_ENV = "HYPRIAL_CONFORMANCE_BUILD_PANIC"
+BUILD_PANIC_ENV = "MOBE_CONFORMANCE_BUILD_PANIC"
 REQUIRED_EXPORTS = (
     "ENGINE_ABI_VERSION",
     "Engine",

@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.application import _HarnessActorRegistration
-from hyprial.kernel.impl.log import Logger
+from mobe.daemon.impl.application import _HarnessActorRegistration
+from mobe.kernel.impl.log import Logger
 
 
 class _Handle:

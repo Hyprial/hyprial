@@ -22,19 +22,19 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.org.network.directory import (
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
 )
-from hyprial.identity import protected_directory_doc_id
-from hyprial.identity.impl.org_directory import (
+from mobe.identity import protected_directory_doc_id
+from mobe.identity.impl.org_directory import (
     DirectoryDevice,
     INVITES_DIR,
     PEOPLE_DIR,
 )
-from hyprial.identity import identity_slug
+from mobe.identity import identity_slug
 
 
 def _device(device_id: str, owner: str = "owner@example") -> DirectoryDevice:
@@ -426,7 +426,7 @@ def test_shared_quarantine_is_safe_during_a_concurrent_repair(
 def test_invalid_device_retry_uses_capped_exponential_backoff(
     runtime: OrgFsRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network import directory as directory_module
+    from mobe.daemon.impl.org.network import directory as directory_module
 
     clock = [100.0]
     monkeypatch.setattr(directory_module.time, "monotonic", lambda: clock[0])
@@ -458,7 +458,7 @@ def test_the_quiet_map_is_hard_bounded(
     reporting aid, never a correctness gate.
     """
 
-    from hyprial.daemon.impl.org.network import directory as directory_module
+    from mobe.daemon.impl.org.network import directory as directory_module
 
     monkeypatch.setattr(directory_module, "_INVALID_DEVICE_QUIET_MAX", 3)
     events: list[tuple[str, str, str, dict]] = []
@@ -610,8 +610,8 @@ def test_leave_sweep_drops_an_unparseable_member_written_name() -> None:
     before that rule, driven here directly.
     """
 
-    from hyprial.daemon.impl.org.network.directory import leave_request_admitted
-    from hyprial.daemon.impl.orgfs.api import OrgFsError
+    from mobe.daemon.impl.org.network.directory import leave_request_admitted
+    from mobe.daemon.impl.orgfs.api import OrgFsError
 
     events: list[str] = []
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.pi.loader import (
+from mobe.daemon.impl.harnesses.pi.loader import (
     PiStartPreconditionError,
     resolve_approved_pi_project,
 )
@@ -35,7 +35,7 @@ def test_missing_approve_keeps_code_and_gives_a_full_command(tmp_path: Path) -> 
     message = str(caught.value)
     assert "Pi P2 headless launch requires explicit --approve trust" in message
     assert (
-        "hyprial agent start pi --name 'worker one' --headless --cwd " in message
+        "mobe agent start pi --name 'worker one' --headless --cwd " in message
     )
     assert "--provider deepseek --model deepseek-chat -- --approve" in message
 
@@ -60,7 +60,7 @@ def test_non_git_cwd_keeps_code_and_names_qualification_and_command(
     message = str(caught.value)
     assert "Pi P2 cwd is not inside an approved Git repository" in message
     assert "directory inside a Git working tree" in message
-    assert "hyprial agent start pi --name 'worker one' --cwd" in message
+    assert "mobe agent start pi --name 'worker one' --cwd" in message
     assert "--cwd /absolute/path/to/git-working-tree" in message
     assert message.endswith("-- --approve`.")
     assert not (cwd / ".git").exists()
@@ -132,7 +132,7 @@ def test_recovery_command_puts_approve_immediately_after_delimiter(
     assert " -- --approve --offline`" in str(caught.value)
 
 
-def test_misplaced_hyprial_option_explains_the_delimiter_and_corrects_command(
+def test_misplaced_mobe_option_explains_the_delimiter_and_corrects_command(
     tmp_path: Path,
 ) -> None:
     project = tmp_path / "project"
@@ -150,7 +150,7 @@ def test_misplaced_hyprial_option_explains_the_delimiter_and_corrects_command(
     message = str(caught.value)
     assert "does not support argument '--json'" in message
     assert "Arguments after '--' go to Pi" in message
-    assert "hyprial options such as --json belong before '--'" in message
+    assert "mobe options such as --json belong before '--'" in message
     command = message.split("Run: `", 1)[1].removesuffix("`.")
     assert " --json -- --approve" in command
     assert not command.endswith("--approve --json")

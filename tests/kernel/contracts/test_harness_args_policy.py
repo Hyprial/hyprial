@@ -9,7 +9,7 @@ import pytest
 
 
 def _policy():
-    from hyprial.kernel import (
+    from mobe.kernel import (
         DangerousArg,
         HarnessArgIssue,
         HarnessArgValidationError,

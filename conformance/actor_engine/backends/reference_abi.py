@@ -3,7 +3,7 @@
 #   docs/design/actor-engine-native-abi-spec-2026-11-01.md (ENGINE_ABI_VERSION 1)
 #   plus docs/design/actor-engine-native-abi-spec-clarifications-2026-11-03.md.
 #   It imports only the standard library so the import-closure case can prove
-#   that the oracle loads no hyprial package at all.
+#   that the oracle loads no mobe package at all.
 # - One engine-wide RLock guards every record (D12: no reliance on the GIL);
 #   every Python callback (factory, handler, sinks) runs with that lock released
 #   (GIL-01). Each serial actor owns one daemon thread ("thread per actor",

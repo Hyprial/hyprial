@@ -1,4 +1,4 @@
-# Native Actor Engine ABI Specification — `hyprial._core.actors.Engine` v1
+# Native Actor Engine ABI Specification — `mobe._core.actors.Engine` v1
 
 Status: P1 deliverable, frozen for `ENGINE_ABI_VERSION = 1` (2026-11-01).
 Audience: an independent Rust developer who has never seen this repository's
@@ -13,7 +13,7 @@ generation-tagged timers, worker pools, two handler kinds), D12
 
 ## 1. Scope
 
-You implement one Python extension module: `hyprial._core.actors`, exposing a
+You implement one Python extension module: `mobe._core.actors`, exposing a
 class `Engine` and the constant `ENGINE_ABI_VERSION = 1`. The engine hosts
 many actors inside one CPython process. It provides:
 
@@ -57,7 +57,7 @@ your implementation disagree, this document wins and the suite must be red.
 This section is the only definition of the public surface. No other section
 introduces or redefines a public method, parameter, return type or exception;
 semantics sections (5–12) reference clauses of this section. Module:
-`hyprial._core.actors`. All method names and signatures are exact. `command`
+`mobe._core.actors`. All method names and signatures are exact. `command`
 and `payload` always mean opaque Python objects (`Py<PyAny>`); the engine MUST
 NOT inspect, serialize, copy-semantics-depend on, or type-check them.
 
@@ -1076,14 +1076,14 @@ Pass criteria (release gate): three consecutive fully green runs of
 
 ```bash
 # build your extension into the current virtualenv
-maturin develop -m crates/hyprial-py/Cargo.toml
+maturin develop -m crates/mobe-py/Cargo.toml
 
 # run the conformance suite against your backend
 uv run --python 3.12 pytest conformance/actor_engine \
     --actor-backend=native -q
 
 # the suite MUST FAIL CLOSED when the native module is absent:
-# a missing `hyprial._core.actors` is an error, never a skip.
+# a missing `mobe._core.actors` is an error, never a skip.
 ```
 
 CI: `pykka` and `reference-abi` jobs are mandatory on every change; a

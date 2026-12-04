@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import threading
 
-from hyprial.daemon.impl.forwarding import ForwardingControllerAuthority
+from mobe.daemon.impl.forwarding import ForwardingControllerAuthority
 
 
 def test_native_sidecar_io_has_one_typed_owner_and_immutable_status(actor_host) -> None:
@@ -80,8 +80,8 @@ def test_membership_calls_from_a_request_path_are_bounded_with_a_stable_code(act
 
     import pytest
 
-    from hyprial.daemon.impl.forwarding import ForwardingSidecarError
-    from hyprial.kernel import ipc_errors
+    from mobe.daemon.impl.forwarding import ForwardingSidecarError
+    from mobe.kernel import ipc_errors
 
     entered = threading.Event()
     release = threading.Event()
@@ -108,8 +108,8 @@ def test_membership_calls_from_a_request_path_are_bounded_with_a_stable_code(act
 
 def test_membership_wait_budget_nests_inside_the_cli_roundtrip() -> None:
     """Request and background paths share operation budgets with explicit overrides."""
-    from hyprial.daemon.impl.forwarding.policy import membership_wait_seconds
-    from hyprial.kernel import MEMBERSHIP_BUDGETS
+    from mobe.daemon.impl.forwarding.policy import membership_wait_seconds
+    from mobe.kernel import MEMBERSHIP_BUDGETS
 
     assert membership_wait_seconds("invite-redeem", None) == 65
     assert membership_wait_seconds("invite-redeem", 60) == 60

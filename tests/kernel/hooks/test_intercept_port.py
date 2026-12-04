@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from hyprial.kernel import HookInterceptPort, InterceptRequest
+from mobe.kernel import HookInterceptPort, InterceptRequest
 
 
 def _request(

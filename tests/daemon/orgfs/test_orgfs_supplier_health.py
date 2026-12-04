@@ -14,12 +14,12 @@ from __future__ import annotations
 
 import inspect
 
-from hyprial.daemon.impl.orgfs.composition.state.sync import StateLifecycle
-from hyprial.daemon.impl.orgfs.network.supplier_health import (
+from mobe.daemon.impl.orgfs.composition.state.sync import StateLifecycle
+from mobe.daemon.impl.orgfs.network.supplier_health import (
     ORGFS_SUPPLIER_SYNC_FAILURE_THRESHOLD,
     SupplierSyncHealth,
 )
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
 
 
 def test_lifecycle_injects_the_daemon_wide_health() -> None:

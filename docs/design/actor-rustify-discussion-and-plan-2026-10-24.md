@@ -42,7 +42,7 @@ flowchart LR
 - 当前有细粒度容器访问也排队、Session→effect→持久化 actor、OrgFS state→effect→writer 等层叠执行路径。它们的责任和顺序要保留，但不能逐点机械翻译为 61 类 Rust actor。
 - 单 actor 简单微基准，每轮 10 万条、7 组：同一轻量 Python handler，Pykka 119.985 ms、Actix/PyO3 282.030 ms；同一 Python 计算 handler 为 317.718/481.021 ms。逐条回调 Python 的简单适配更慢。
 - Rust 计数 handler 参考组 23.351 ms，同时迁移了处理逻辑并允许 producer/consumer 并行；不代表保留 Python 业务逻辑的透明替换收益。
-- 微基准使用无界队列、共享主机，没有 Hyprial 有界接纳、持久责任或恢复验收。旧版本仅为实验对照，不是目标产品的第二套 actor model。
+- 微基准使用无界队列、共享主机，没有 mobe 有界接纳、持久责任或恢复验收。旧版本仅为实验对照，不是目标产品的第二套 actor model。
 
 前期证据来源 head `023510c4d`（#1893）；微基准和审查清单已原字节复制到 repro 目录，来源与字节校验见 [provenance](../notes/actor-rustify-evidence-provenance-2026-10-24.md)。没有根据微基准宣布整个 daemon 性能改善。（复现材料已于 2026-11-06 移出仓库，原件见 `cb2584a8b` 及之前的历史）
 

@@ -24,11 +24,11 @@
         "alpha",
         "beta",
         "gamma",
-        "hyprial-user"
+        "mobe-user"
       ],
       "userAgents": [
         {
-          "actor": "hyprial-user",
+          "actor": "mobe-user",
           "userActor": "user:op"
         }
       ]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Decisions (milestone 1 of Developer ID signing; packaging/clients/README.md
 # "Signing"; KP-100):
-# - Input is a HyprialOS.app built by scripts/build/package-macos-shell.sh
+# - Input is a mobe.app built by scripts/build/package-macos-shell.sh
 #   (ad hoc, Tauri). The tool never modifies it: everything happens on a
 #   copy in `<out>.unfinished/`, which is renamed to `<out>` only after every
 #   step passed. Any failure exits 1 and removes `<out>.unfinished`, then
@@ -31,7 +31,7 @@
 #   make the final rename fail after the notary submissions were spent).
 #   An unexpected exception is a FAIL like any other (evidence, cleanup).
 # - Tools come from /usr/bin:/bin:/usr/sbin:/sbin, never the caller's PATH;
-#   the test-only variable HYPRIAL_SIGN_BUNDLE_TOOL_PATH replaces that PATH
+#   the test-only variable MOBE_SIGN_BUNDLE_TOOL_PATH replaces that PATH
 #   (the pattern of setup-macos-signing-identity.sh). When it is set the run
 #   warns on stderr and records `tools: overridden` in the evidence and in
 #   BUILD-INFO.txt with "NOT a release"; chosen over a second test-only
@@ -137,12 +137,12 @@
 #   `--root-parent` inside `--out` or its `.unfinished` directory, are usage
 #   errors like the other path refusals.
 # - dmg layout: the stapled app plus an `Applications` symlink to
-#   /Applications, volume name HyprialOS, `hdiutil create -fs HFS+ -format
+#   /Applications, volume name mobe, `hdiutil create -fs HFS+ -format
 #   UDZO`, the same filesystem and format as Tauri's dmg (measured
 #   2026-11-19). Tauri's dmg also carries a custom volume icon
 #   (`.VolumeIcon.icns`); it is not reproduced (known gap, cosmetic).
-# - Output naming: `HyprialOS_<version>_aarch64-signed.dmg` (the ad-hoc build
-#   is `HyprialOS_<version>_aarch64.dmg`), the signed app under `app/`,
+# - Output naming: `mobe_<version>_aarch64-signed.dmg` (the ad-hoc build
+#   is `mobe_<version>_aarch64.dmg`), the signed app under `app/`,
 #   the regenerated runtime-manifest.json, SHA256SUMS of dmg and manifest,
 #   and BUILD-INFO.txt stating signing method, Team ID, notary submission
 #   ids and the checksums. The Team ID appears only in that generated file
@@ -157,7 +157,7 @@
 #   app is copied there. The caller removes it once its own run passed. The
 #   rules on `--out` and `--extract-to` (new directories) are unchanged; it
 #   is refused where no signed copy is made. Without it nothing is written.
-"""Sign, notarize and staple a built HyprialOS.app with a Developer ID (macOS arm64).
+"""Sign, notarize and staple a built mobe.app with a Developer ID (macOS arm64).
 
 Exit status 0 PASS, 1 FAIL, 2 refused; one verdict line at the end.
 """
@@ -185,7 +185,7 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 SYSTEM_PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
-TOOL_PATH_ENV = "HYPRIAL_SIGN_BUNDLE_TOOL_PATH"
+TOOL_PATH_ENV = "MOBE_SIGN_BUNDLE_TOOL_PATH"
 MANIFEST_NAME = "runtime-manifest.json"
 UNFINISHED_MARKER = "UNFINISHED.txt"
 UNFINISHED_NOTE = "NOT a release: the run that signed this has not finished; only an --out without NOT-SIGNED.txt or NOT-BUILT.txt counts\n"
@@ -214,7 +214,7 @@ DITTO_COPY = ("--norsrc", "--noextattr", "--noqtn", "--noacl")
 
 
 def _load(name: str) -> Any:
-    spec = importlib.util.spec_from_file_location(f"_hyprialos_{name}", HERE / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(f"_mobe_{name}", HERE / f"{name}.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -641,7 +641,7 @@ class Run:
         app = self.unfinished / "app" / self.app.name
         app.parent.mkdir()
         runtime = app / RUNTIME
-        dmg = self.unfinished / f"HyprialOS_{self.version}_aarch64-signed.dmg"
+        dmg = self.unfinished / f"mobe_{self.version}_aarch64-signed.dmg"
         tools = self.tools
 
         def copy() -> None:
@@ -707,7 +707,7 @@ class Run:
             root.mkdir()
             tools.must("ditto", *DITTO_COPY, str(app), str(root / app.name), timeout=HDIUTIL_TIMEOUT)
             os.symlink("/Applications", root / "Applications")
-            tools.must("hdiutil", "create", "-volname", "HyprialOS", "-srcfolder", str(root), "-fs", "HFS+", "-format", "UDZO", str(dmg), timeout=HDIUTIL_TIMEOUT)
+            tools.must("hdiutil", "create", "-volname", "mobe", "-srcfolder", str(root), "-fs", "HFS+", "-format", "UDZO", str(dmg), timeout=HDIUTIL_TIMEOUT)
             shutil.rmtree(root)
 
         self.step("build-dmg", build_dmg)
@@ -750,7 +750,7 @@ class Run:
         tools = f"overridden by {TOOL_PATH_ENV} (test only, NOT a release)" if self.tools.overridden else f"system ({SYSTEM_PATH})"
         info = (
             ("TEST TOOLS (" + TOOL_PATH_ENV + " set): NOT a release\n" if self.tools.overridden else "")
-            + "HyprialOS desktop bundle, Developer ID signed (not ad hoc), notarized and stapled\n"
+            + "mobe desktop bundle, Developer ID signed (not ad hoc), notarized and stapled\n"
             "signing method: Developer ID Application, codesign --options runtime (hardened runtime) --timestamp, "
             "inside out, each Mach-O on its own, no --deep, no entitlements\n"
             f"team id: {self.team}\n"
@@ -830,7 +830,7 @@ def _minutes(text: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--app", type=Path, help="the built HyprialOS.app (never modified); signing only")
+    parser.add_argument("--app", type=Path, help="the built mobe.app (never modified); signing only")
     chooser = parser.add_mutually_exclusive_group(required=True)
     chooser.add_argument("--identity", help="40-hex SHA-1 of the Developer ID Application identity")
     chooser.add_argument("--discover-identity", action="store_true", help="use the single valid Developer ID Application identity")

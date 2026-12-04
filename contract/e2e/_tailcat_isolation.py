@@ -1,7 +1,7 @@
 """Isolation contract for daemons that opt into real Tailcat forwarding.
 
-``IsolatedDaemon`` normally sets HYPRIAL_NETWORK_ISOLATED=1, which forbids the
-forwarding backend. A scenario that exercises the real ``hyprial-tailcat``
+``IsolatedDaemon`` normally sets MOBE_NETWORK_ISOLATED=1, which forbids the
+forwarding backend. A scenario that exercises the real ``mobe-tailcat``
 sidecar (E2E-025) must drop that switch -- but only through the
 ``tailcat_forwarding=True`` opt-in, which replaces the blanket switch with the
 narrower guarantees asserted here: loopback-only Zenoh endpoints, no peer
@@ -16,9 +16,9 @@ from typing import Any
 
 #: The opt-in environment: forwarding allowed, everything else closed.
 TAILCAT_FORWARDING_ENV = {
-    "HYPRIAL_NETWORK_ISOLATED": "0",
-    "HYPRIAL_USAGE_DISABLE": "1",
-    "HYPRIAL_ZENOH_GOSSIP": "0",
+    "MOBE_NETWORK_ISOLATED": "0",
+    "MOBE_USAGE_DISABLE": "1",
+    "MOBE_ZENOH_GOSSIP": "0",
 }
 
 #: The same opt-in with peer gossip turned ON, for the S1/v12 acceptance whose repair
@@ -31,7 +31,7 @@ TAILCAT_FORWARDING_ENV = {
 #: to accept the value.
 TAILCAT_FORWARDING_ENV_WITH_GOSSIP = {
     **TAILCAT_FORWARDING_ENV,
-    "HYPRIAL_ZENOH_GOSSIP": "1",
+    "MOBE_ZENOH_GOSSIP": "1",
 }
 
 
@@ -57,7 +57,7 @@ def require_tailcat_forwarding_isolation(daemon: Any) -> None:
     from the daemon's own ``ps``: every Zenoh listen/connect endpoint must be
     local-only (see ``endpoint_is_local_only``).  The
     Tailcat side itself is pinned to the scenario's local labrelay by
-    the runner's HYPRIAL_TAILCAT_DERP; a host tailscale no longer
+    the runner's MOBE_TAILCAT_DERP; a host tailscale no longer
     exists in the product at all.
     """
 
@@ -74,10 +74,10 @@ def require_tailcat_forwarding_isolation(daemon: Any) -> None:
     env_problems = [
         f"{name}={daemon.env.get(name)!r}"
         for name, wanted in (
-            ("HYPRIAL_NETWORK_ISOLATED", "0"),
-            ("HYPRIAL_PEER_DISCOVERY", "0"),
-            ("HYPRIAL_USAGE_DISABLE", "1"),
-            ("HYPRIAL_ZENOH_GOSSIP", declared_gossip),
+            ("MOBE_NETWORK_ISOLATED", "0"),
+            ("MOBE_PEER_DISCOVERY", "0"),
+            ("MOBE_USAGE_DISABLE", "1"),
+            ("MOBE_ZENOH_GOSSIP", declared_gossip),
         )
         if daemon.env.get(name) != wanted
     ]
@@ -103,7 +103,7 @@ def require_tailcat_forwarding_isolation(daemon: Any) -> None:
 # WHAT CHANGED AND WHY, so a later reader does not mistake this for a patch that makes a run pass:
 # the guard's PURPOSE is "no ROUTABLE endpoint", not "only TCP".  A unix socket lives in the
 # filesystem domain and is therefore MORE local than loopback TCP, not less -- under
-# HYPRIAL_ZENOH_GOSSIP=1 the daemon listens on unixsock-stream slots inside the round directory,
+# MOBE_ZENOH_GOSSIP=1 the daemon listens on unixsock-stream slots inside the round directory,
 # which is the topology the v12 configuration deliberately creates.  The predicate now accepts
 # exactly two shapes: loopback TCP, and a filesystem-domain endpoint whose path is inside the
 # round directory.  EVERYTHING ELSE, INCLUDING EVERY ROUTABLE ENDPOINT, IS STILL REFUSED, and the

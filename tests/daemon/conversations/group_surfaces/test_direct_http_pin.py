@@ -6,7 +6,7 @@ as canonical JSON digests) and the listener's answers for a direct send, a
 body without ``to``, a body with ``mentions`` or ``replyTo``, and ``to``
 with a group id.  Group posts over HTTP must not move a byte of any of these.
 
-2026-11-21 起投影里多了 x-hyprial-mock-echo（预览引擎的回显声明），摘要随之更新。
+2026-11-21 起投影里多了 x-mobe-mock-echo（预览引擎的回显声明），摘要随之更新。
 2026-11-24（I7a）：``PROXY_SEND_REFUSED`` 退出 ``message.send`` 声明的错误，摘要随之更新。
 2026-11-24（I4b）：``route:`` 入口的错误码与 ``routeDelivery``/``chatId``/``fanoutOf`` 退出声明，摘要随之更新。
 2026-11-24（channel 能力退役）：``CHANNEL_NOT_AUTHORIZED`` 退出 ``message.send`` 声明的错误，摘要随之更新。
@@ -18,7 +18,7 @@ import hashlib
 import json
 from typing import Any
 
-from hyprial.daemon import daemon_openapi
+from mobe.daemon import daemon_openapi
 from tests.daemon.conversations.group_messages.group_message_support import make_group
 from tests.daemon.conversations.group_requests.group_request_support import group_daemon
 from tests.daemon.conversations.group_surfaces.surface_support import (
@@ -41,7 +41,7 @@ def _digest(value: Any) -> str:
 def test_the_message_send_http_projection_is_unchanged() -> None:
     document = daemon_openapi()
     operation = document["paths"]["/daemon/request/message.send"]
-    [entry] = [item for item in document["x-hyprial-methods"] if item["name"] == "message.send"]
+    [entry] = [item for item in document["x-mobe-methods"] if item["name"] == "message.send"]
     schema = operation["post"]["requestBody"]["content"]["application/json"]["schema"]
 
     assert sorted(schema["properties"]) == [

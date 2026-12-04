@@ -18,7 +18,7 @@
 同时满足以下条件才算完成：
 
 1. 在相同 mock 数据、capabilities、路由和视口下，dev 与 production 的 `#root` 规范化 DOM、关键布局和操作结果一致。规范化只允许移除框架生成的 ID，不得忽略额外节点、文本、class、禁用状态或路由差异。
-2. 产品组件、页面、reducer 和 view model 中不存在 `import.meta.env.DEV`、`__HYPRIAL_DEV_*`、dev-only import 或按构建模式选择产品组件的分支。
+2. 产品组件、页面、reducer 和 view model 中不存在 `import.meta.env.DEV`、`__MOBE_DEV_*`、dev-only import 或按构建模式选择产品组件的分支。
 3. `firstRunWizardEnabled` 只由注入的 capabilities 决定。为 `true` 时两个模式都能打开同一个首次设置页；为 `false` 时两个模式执行相同的隐藏和路由拒绝逻辑。是否自动显示首次设置不得再检查 DEV。
 4. fixture 文案、来源标记、初始页面、Agent、消息、组织及可用操作全部由 state、view model、capabilities 或 adapter 输入决定。场景切换不得选择另一套产品页面。
 5. 常驻 dev 工具栏、底部模块索引、导航 `devLabels` 和改变产品布局的 `.dev-preview-frame` 全部移除。场景选择、数据来源说明、会话工具和模块索引只存在于独立浮动工具层。
@@ -213,7 +213,7 @@ uv run --no-project --python 3.12 python scripts/ci/check_module_boundaries.py
 git diff --check
 ```
 
-只有 `src/hyprial/` 中的文件发生变化时，才追加 Python 全量测试与 Ruff；`tests/`、`scripts/`、`pyproject.toml`、`uv.lock`、GUI 和普通文档变更不单独触发它们，显式手动 full validation 例外。CI 选择器必须对实际 diff 给出同样的选择；未选择 Python 时，pytest-shard 按既有聚合规则为 skipped，不把它当成测试通过。Python 工作流与 CI 选择器的焦点测试、GUI/CI 策略门和结构检查仍按变更范围执行。
+只有 `src/mobe/` 中的文件发生变化时，才追加 Python 全量测试与 Ruff；`tests/`、`scripts/`、`pyproject.toml`、`uv.lock`、GUI 和普通文档变更不单独触发它们，显式手动 full validation 例外。CI 选择器必须对实际 diff 给出同样的选择；未选择 Python 时，pytest-shard 按既有聚合规则为 skipped，不把它当成测试通过。Python 工作流与 CI 选择器的焦点测试、GUI/CI 策略门和结构检查仍按变更范围执行。
 
 浏览器至少覆盖 375、760、1440 宽度和首次设置 true/false 矩阵。真实 backend、桌面壳、移动 WebView、真实登录和真实消息若未运行，结果必须标记 UNKNOWN/BLOCKED。
 
@@ -234,5 +234,5 @@ git diff --check
 - 真实 Chromium 双入口等价 12/12 PASS，覆盖 375/760/1440 和 firstRun true/false；浮动工具 5/5 PASS；首次设置开发 4 个场景、正式宿主 4 个视口 PASS；safe-r1、J2/J3/J4/J5/J6/J7/J10、组织生命周期/rework 和 linked 全部通过。
 - 预合并范围 #2631–#2634 已审查关闭，最终内容统一收回到本分支；#2641 已 merged。后续 actor-runtime 上游合并不改变 GUI 文件。
 - 首次设置浏览器曾复现 session revision 重建 capabilities 导致控制器重置；按组织相关字段缓存投影后，最小真实浏览器复现及完整首次设置契约均通过。
-- CI 选择器（#2646）只在 `src/hyprial/` 变化时选择 Python 全量；Ruff/compileall（#2645）只跟随该选择。当前 diff 不含 `src/hyprial/`，真实 `CI_PLAN` 为 `python=false`，不再要求全量 pytest/Ruff；选择器 156 项、Python 工作流与 compileall 接线焦点测试 184 项通过。未选择 Python 时 shard skipped 仍由 unit 按规则验收，不冒充测试通过。
+- CI 选择器（#2646）只在 `src/mobe/` 变化时选择 Python 全量；Ruff/compileall（#2645）只跟随该选择。当前 diff 不含 `src/mobe/`，真实 `CI_PLAN` 为 `python=false`，不再要求全量 pytest/Ruff；选择器 156 项、Python 工作流与 compileall 接线焦点测试 184 项通过。未选择 Python 时 shard skipped 仍由 unit 按规则验收，不冒充测试通过。
 - 本文档提交只记录实现与实测，不改变产品或测试逻辑。Python 选择器、适用 Python 工作流焦点测试和 CI 结果在 PR #2612 正文持续记录。真实 daemon 全功能、真实登录/真实消息、桌面壳、移动 WebView 和 safe-area 真机行为仍为 UNKNOWN。

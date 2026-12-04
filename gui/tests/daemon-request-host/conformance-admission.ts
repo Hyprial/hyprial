@@ -190,8 +190,8 @@ export function registerAdmissionConformance(): void {
         const label = `${method} ${path}`;
         expect(response.json?.ok, label).toBe(false);
         expect(response.json?.requestId, label).toMatch(/^gui-/);
-        expect(response.headers['x-hyprial-request-id'], label).toBe(response.json?.requestId);
-        expect(response.headers['x-hyprial-dispatch'], label).toBeUndefined();
+        expect(response.headers['x-mobe-request-id'], label).toBe(response.json?.requestId);
+        expect(response.headers['x-mobe-dispatch'], label).toBeUndefined();
         expect(response.headers['content-type'], label).toBe('application/json; charset=utf-8');
         expect(response.headers['cache-control'], label).toBe('no-store');
         expect(response.headers['x-content-type-options'], label).toBe('nosniff');

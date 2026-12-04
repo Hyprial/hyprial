@@ -7,9 +7,9 @@ network-wide history purge and no hash ban.  ``orgfs.purge_plan``,
 catalog, the migration record, the IPC stats table, the OrgFS bridge and the
 MCP tool list; ``OrgFs`` loses those four methods plus ``parked_commits`` and
 ``document_covers_member_add``; the package stops exporting the purge value
-objects; the CLI loses ``hyprial org fs purge plan|status|unban`` and the
+objects; the CLI loses ``mobe org fs purge plan|status|unban`` and the
 PLAN_ID argument of ``purge run``.  The local space purge (``orgfs.space_purge``
-behind ``hyprial org fs purge run SPACE``) is untouched.  The old host classes
+behind ``mobe org fs purge run SPACE``) is untouched.  The old host classes
 keep their implementations until package S deletes them.
 """
 
@@ -24,17 +24,17 @@ from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 from typer.testing import CliRunner
 
-import hyprial.daemon.impl.orgfs as orgfs_package
-from hyprial.daemon.impl.application.messaging import orgfs_bridge
-from hyprial.daemon.impl.ipc.router import _IPC_STATS_METHODS
-from hyprial.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from hyprial.daemon.impl.orgfs import api as orgfs_api
-from hyprial.daemon.impl.orgfs.api import OrgFs
-from hyprial.daemon.impl.request_catalog.migration import MIGRATED_METHODS
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.shell.impl.cli.commands.common.root import app as cli_root_app
-from hyprial.shell.impl.cli.commands.fs.commands import purge_app
-from hyprial.shell.impl.cli.runtime import entry as _cli_entry
+import mobe.daemon.impl.orgfs as orgfs_package
+from mobe.daemon.impl.application.messaging import orgfs_bridge
+from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
+from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.daemon.impl.orgfs import api as orgfs_api
+from mobe.daemon.impl.orgfs.api import OrgFs
+from mobe.daemon.impl.request_catalog.migration import MIGRATED_METHODS
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.shell.impl.cli.commands.common.root import app as cli_root_app
+from mobe.shell.impl.cli.commands.fs.commands import purge_app
+from mobe.shell.impl.cli.runtime import entry as _cli_entry
 
 _REMOVED_METHODS = (
     "orgfs.purge_plan",

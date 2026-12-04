@@ -8,30 +8,30 @@ from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.daemon.impl.runtime import _stale_fence_rejection
-from hyprial.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
-from hyprial.daemon.impl.inbox.service.policy import OFFLINE_RECHECK_INTERVAL_MS
-from hyprial.daemon.impl.inbox.actor.custody import DeliveryCustody
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.links.io import CorrelatedInboxEventRouter
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.contracts.ports import (
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.daemon.impl.runtime import _stale_fence_rejection
+from mobe.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+from mobe.daemon.impl.inbox.service.policy import OFFLINE_RECHECK_INTERVAL_MS
+from mobe.daemon.impl.inbox.actor.custody import DeliveryCustody
+from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox.links.io import CorrelatedInboxEventRouter
+from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.contracts.ports import (
     BoolMutationCompleted,
     PinnedEventClaim,
     SubmissionCompleted,
     SubmissionProjection,
     WakeOutboxRecipientCommand,
 )
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.daemon.impl.inbox.links.wake import RecipientWakeCoordinator
-from hyprial.daemon.impl.transport.api import TransportSample
-from hyprial.daemon.impl.transport.keys import KeySpace
-from hyprial.daemon.impl.transport.presence_actor import (
+from mobe.daemon.impl.inbox.service import InboxService
+from mobe.daemon.impl.inbox.links.wake import RecipientWakeCoordinator
+from mobe.daemon.impl.transport.api import TransportSample
+from mobe.daemon.impl.transport.keys import KeySpace
+from mobe.daemon.impl.transport.presence_actor import (
     ActorOnlineTransition,
     PresenceProjection,
 )
-from hyprial.daemon.impl.transport.zenoh.presence import LivelinessDirectory
+from mobe.daemon.impl.transport.zenoh.presence import LivelinessDirectory
 from tests.support.actor_hosts import new_actor_host
 
 SENDER = "agent:owner:node-a:sender"

@@ -37,7 +37,7 @@
 # - Tools are /usr/bin ones: PATH is reset to /usr/bin:/bin:/usr/sbin:/sbin,
 #   so a Homebrew OpenSSL 3 never makes the key or reads the certificate
 #   (/usr/bin/openssl is LibreSSL 3.3.6 on the target Mac). The test-only
-#   variable HYPRIAL_SIGNING_SETUP_TOOL_PATH replaces that PATH (fake tools
+#   variable MOBE_SIGNING_SETUP_TOOL_PATH replaces that PATH (fake tools
 #   in tests/tooling/release/shell/signing); the script announces it on
 #   stderr whenever it is set.
 # - Secrets: the keychain password is read once with `read -s` from stdin
@@ -126,9 +126,9 @@ CERTIFICATE_PAGE="https://developer.apple.com/account/resources/certificates/add
 PROG="setup-macos-signing-identity"
 EMAIL_PATTERN='^[^@[:space:]/]+@[^@[:space:]/]+[.][^@[:space:]/]+$'
 
-if [ -n "${HYPRIAL_SIGNING_SETUP_TOOL_PATH:-}" ]; then
-    PATH="${HYPRIAL_SIGNING_SETUP_TOOL_PATH}"
-    printf '%s: test tool path in use (HYPRIAL_SIGNING_SETUP_TOOL_PATH)\n' "${PROG}" >&2
+if [ -n "${MOBE_SIGNING_SETUP_TOOL_PATH:-}" ]; then
+    PATH="${MOBE_SIGNING_SETUP_TOOL_PATH}"
+    printf '%s: test tool path in use (MOBE_SIGNING_SETUP_TOOL_PATH)\n' "${PROG}" >&2
 else
     PATH="/usr/bin:/bin:/usr/sbin:/sbin"
 fi

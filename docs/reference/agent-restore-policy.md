@@ -16,7 +16,7 @@ listed agent receives policy `always`, including entries that previously had
 policy `never`, and the legacy file is removed only after the policy write
 succeeds.
 
-`hyprial agent unblock <name>` is the supported block-release operation.
+`mobe agent unblock <name>` is the supported block-release operation.
 Automatic release after a provider probe is future work: current quota and
 authentication probes do not provide a trustworthy agent-incarnation mapping,
 so using them would risk clearing the block on the wrong agent.

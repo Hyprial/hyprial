@@ -81,7 +81,7 @@ M0.3（`#1308`）随第 1 批回流（无需专项 PR）。回流动作＝intg�
 
 ## 4. owner 与执行形态
 
-- **线 owner / 评审与落地**：hyprial-cli-developer（本线）。
+- **线 owner / 评审与落地**：mobe-cli-developer（本线）。
 - **执行**：PAC worker（tier 按角色：执行=fast、设计与高风险项=strong）；F1 与 R12 因爆炸半径大，建议 strong＋逐项评审。
 - **外部依赖**：F1/R13 依赖 org-improver 身份解析器上线与 Allen 裁定；R16 的 daemon 侧（#1210）已核。
 - **冻结期**：S1 冻结期间本排程**只规划不落地**（ Allen 既有裁定）；每波开 PR 前先合当前 intg（base-freshness 门）。

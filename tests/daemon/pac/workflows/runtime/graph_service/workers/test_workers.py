@@ -1,18 +1,18 @@
 import pytest
 import time
 import threading
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.api import HarnessDelivery
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.daemon.impl.pac.storage.store import default_database_path
-from hyprial.daemon.impl.pac.actors.coordinator import ActorCoordinator, FileLaunchResolver
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
+from mobe.daemon.impl.pac.storage.store import default_database_path
+from mobe.daemon.impl.pac.actors.coordinator import ActorCoordinator, FileLaunchResolver
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
 
 from ..support import (
     AGENT,
@@ -75,7 +75,7 @@ def test_workflow_delivery_receipt_returns_to_graph_writer(tmp_path):
         while not sender.messages:
             assert time.monotonic() < deadline, events
             time.sleep(0.01)
-        assert ticks and all(name != "hyprial-pac-workflow" for name in ticks)
+        assert ticks and all(name != "mobe-pac-workflow" for name in ticks)
         while True:
             store = PacGraphStore(service.database, read_only=True)
             try:
@@ -212,8 +212,8 @@ def test_queued_withdrawn_request_never_reaches_model_but_ordinary_work_does(ser
     import threading
     import time
     from types import SimpleNamespace
-    from hyprial.daemon.impl.harnesses.streaming.process import SequentialTurnProcess
-    from hyprial.daemon.impl.pac.contracts.delivery import WITHDRAWN
+    from mobe.daemon.impl.harnesses.streaming.process import SequentialTurnProcess
+    from mobe.daemon.impl.pac.contracts.delivery import WITHDRAWN
 
     svc, _, clock = service
     clock[0] = time.time_ns() // 1_000_000
@@ -295,7 +295,7 @@ def test_harness_disconnect_is_one_attempt_for_graph_work_but_keeps_chat_retry_p
     import time
     from collections import Counter
     from types import SimpleNamespace
-    from hyprial.daemon.impl.harnesses.streaming.process import SequentialTurnProcess
+    from mobe.daemon.impl.harnesses.streaming.process import SequentialTurnProcess
 
     svc, _, clock = service
     clock[0] = time.time_ns() // 1_000_000

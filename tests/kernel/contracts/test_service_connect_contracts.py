@@ -7,14 +7,14 @@ import json
 from pathlib import Path
 import re
 
-from hyprial import kernel
-from hyprial.kernel import ipc_errors
+from mobe import kernel
+from mobe.kernel import ipc_errors
 
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE_PATH = ROOT / "contract" / "service-connect" / "fixtures.json"
 README_PATH = FIXTURE_PATH.with_name("README.md")
-GO_MESSAGE_PATH = ROOT / "sidecar" / "hyprial-tailcat" / "internal" / "proto" / "message.go"
+GO_MESSAGE_PATH = ROOT / "sidecar" / "mobe-tailcat" / "internal" / "proto" / "message.go"
 
 SERVICE_CODES = {
     "SERVICE_INVALID_TARGET",
@@ -77,16 +77,16 @@ def test_service_daemon_modules_are_import_safe() -> None:
     # P0 shipped these as empty stubs; the slices fill them. Importing each
     # must stay side-effect free and never fail.
     modules = {
-        "hyprial.daemon.impl.application.netendpoints.services",
-        "hyprial.daemon.impl.desired_state.services",
-        "hyprial.daemon.impl.forwarding.services",
-        "hyprial.daemon.impl.service_connect",
-        "hyprial.daemon.impl.service_connect.io",
-        "hyprial.daemon.impl.service_connect.manager",
-        "hyprial.daemon.impl.service_connect.models",
-        "hyprial.daemon.impl.service_connect.registry",
-        "hyprial.daemon.impl.service_connect.resolver",
-        "hyprial.daemon.impl.state_persistence.services",
+        "mobe.daemon.impl.application.netendpoints.services",
+        "mobe.daemon.impl.desired_state.services",
+        "mobe.daemon.impl.forwarding.services",
+        "mobe.daemon.impl.service_connect",
+        "mobe.daemon.impl.service_connect.io",
+        "mobe.daemon.impl.service_connect.manager",
+        "mobe.daemon.impl.service_connect.models",
+        "mobe.daemon.impl.service_connect.registry",
+        "mobe.daemon.impl.service_connect.resolver",
+        "mobe.daemon.impl.state_persistence.services",
     }
     for name in modules:
         module = importlib.import_module(name)

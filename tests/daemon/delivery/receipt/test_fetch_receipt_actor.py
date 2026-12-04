@@ -1,8 +1,8 @@
 import threading
 from types import SimpleNamespace
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.daemon.impl.inbox.tracking.fetch_receipts import FetchReceiptPublisher
+from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.daemon.impl.inbox.tracking.fetch_receipts import FetchReceiptPublisher
 
 
 def test_slow_receipt_push_does_not_hold_fetch_caller(actor_host):

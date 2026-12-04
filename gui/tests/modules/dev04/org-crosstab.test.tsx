@@ -29,7 +29,7 @@ describe('Agent 页的组织入口', () => {
     const { user } = renderOrgScenario('owner');
     await openRail(user, 'Agent');
     const writer = card('agent-writer');
-    expect(writer).toHaveTextContent('hyprial-dev');
+    expect(writer).toHaveTextContent('mobe-dev');
     expect(writer).toHaveTextContent('acme-lab');
     expect(writer).not.toHaveTextContent('我的组织（个人）');
 
@@ -39,7 +39,7 @@ describe('Agent 页的组织入口', () => {
     expect(screen.queryByTestId('contact-agent-researcher')).not.toBeInTheDocument();
     const badges = Array.from(card('agent-writer').querySelectorAll('.badge'));
     const names = badges.map((badge) => badge.textContent);
-    expect(names.indexOf('acme-lab')).toBeLessThan(names.indexOf('hyprial-dev'));
+    expect(names.indexOf('acme-lab')).toBeLessThan(names.indexOf('mobe-dev'));
     expect(badges[names.indexOf('acme-lab')]).toHaveClass('badge-positive');
 
     await user.click(screen.getByRole('button', { name: '清除筛选' }));
@@ -77,7 +77,7 @@ describe('Agent 页的组织入口', () => {
     await user.click(screen.getByRole('option', { name: '全部' }));
     await user.click(card('agent-ops'));
     await user.click(screen.getByRole('tab', { name: '所属组织' }));
-    expect(within(screen.getByRole('list', { name: '所属组织列表' })).getByText('hyprial-dev')).toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: '所属组织列表' })).getByText('mobe-dev')).toBeInTheDocument();
     const orgs = screen.getByRole('list', { name: '所属组织列表' });
     expect(within(orgs).getByRole('button', { name: '移出' })).toBeEnabled();
     expect(screen.queryByText('每个 Agent 至少属于一个组织。')).not.toBeInTheDocument();
@@ -91,7 +91,7 @@ describe('Agent 页的组织入口', () => {
     const dialog = screen.getByRole('dialog', { name: '把运营执行加入组织' });
     const select = within(dialog).getByLabelText('组织');
     expect(within(select).queryByRole('option', { name: '我的组织（个人）' })).not.toBeInTheDocument();
-    await user.selectOptions(select, 'org-hyprial-dev');
+    await user.selectOptions(select, 'org-mobe-dev');
     expect(within(dialog).queryByRole('note')).toBeNull();
     expect(dialog).not.toHaveTextContent('审批功能');
     const submit = within(dialog).getByRole('button', { name: '加入组织' });
@@ -164,9 +164,9 @@ describe('聊天被拒提示与开始页提醒', () => {
     const { user } = renderOrgScenario('owner');
     await openRail(user, '聊天');
     expect(
-      screen.getByText(/观察期：本条已照常送达；进入强制期后，同类消息会被拒绝。原因：组织 hyprial-dev 的通信设置不允许这条消息。/),
+      screen.getByText(/观察期：本条已照常送达；进入强制期后，同类消息会被拒绝。原因：组织 mobe-dev 的通信设置不允许这条消息。/),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '查看 hyprial-dev 的通信权限' }));
+    await user.click(screen.getByRole('button', { name: '查看 mobe-dev 的通信权限' }));
     expect(screen.getByRole('tab', { name: '设置' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tab', { name: '通信权限' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('tab', { name: '基础信息' })).toHaveAttribute('aria-selected', 'true');

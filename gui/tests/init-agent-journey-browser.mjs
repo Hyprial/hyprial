@@ -9,12 +9,12 @@ try {
 const page=await browser.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 for (const id of ['logged-out-init', 'j1=logged-out-init', 'logged-in-init', 'j1=logged-in-init']) {
-  await page.goto(origin + '/?hyprialScenario=' + encodeURIComponent(id) + '&hyprialFirstRun=false');
+  await page.goto(origin + '/?mobeScenario=' + encodeURIComponent(id) + '&mobeFirstRun=false');
   for (let reload = 0; reload < 2; reload += 1) {
     if (reload) await page.reload();
     await page.getByRole('button', { name: '我的账号与 Agent 设置菜单' }).click();
     await page.getByRole('menuitem', { name: '用户设置', exact: true }).click();
-    await page.getByRole('button', { name: id.includes('logged-in') ? '退出本机登录' : '登录 Hyprial', exact: true }).waitFor();
+    await page.getByRole('button', { name: id.includes('logged-in') ? '退出本机登录' : '登录 mobe', exact: true }).waitFor();
     await page.getByRole('heading', { name: '用户设置', exact: true }).waitFor();
     if (id.includes('logged-in')) {
       const account = page.getByRole('region', { name: '账号登录' });
@@ -25,15 +25,15 @@ for (const id of ['logged-out-init', 'j1=logged-out-init', 'logged-in-init', 'j1
     assert.equal(await page.getByText('preview-union', { exact: true }).count(), 0);
   }
 }
-await page.goto(origin + '/?hyprialScenario=logged-out-init');
+await page.goto(origin + '/?mobeScenario=logged-out-init');
 await page.getByRole('button', { name: '我的账号与 Agent 设置菜单' }).click();
 await page.getByRole('menuitem', { name: '用户设置', exact: true }).click();
-await page.getByRole('button', { name: '登录 Hyprial', exact: true }).click();
+await page.getByRole('button', { name: '登录 mobe', exact: true }).click();
 await page.getByRole('button', { name: '退出本机登录', exact: true }).waitFor();
 await page.getByRole('button', { name: '设备' }).click();
 await page.getByRole('button', { name: '初始化当前设备', exact: true }).click();
 await page.getByText('已完成', { exact: true }).waitFor();
-await page.goto(origin + '/?hyprialScenario=logged-in-init&hyprialFirstRun=false');
+await page.goto(origin + '/?mobeScenario=logged-in-init&mobeFirstRun=false');
 await page.getByRole('heading',{name:'开始',exact:true}).waitFor();
 await page.getByRole('button',{name:'我的账号与 Agent 设置菜单'}).click();
 await page.getByRole('menuitem',{name:'Agent 设置',exact:true}).click();

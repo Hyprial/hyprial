@@ -35,7 +35,7 @@ def test_maintenance_reads_and_invalid_logs_over_isolated_http(isolation):
             status, _, payload = http.request('POST', '/daemon/request/daemon.status', body={}, token='wrong-test-token')
             assert (status, payload['code'], payload['dispatch']) == (401, 'HTTP_UNAUTHORIZED', 'not-dispatched')
             status, _, payload = http.request('POST', '/daemon/request/daemon.status', body={},
-                headers={'X-Hyprial-Catalog-Digest': 'sha256:' + '0' * 64})
+                headers={'X-Mobe-Catalog-Digest': 'sha256:' + '0' * 64})
             assert (status, payload['code'], payload['dispatch']) == (409, 'CATALOG_MISMATCH', 'not-dispatched')
     finally:
         daemon.stop()

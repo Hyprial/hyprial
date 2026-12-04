@@ -4,11 +4,11 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.turn_delivery.protocol import (
+from mobe.daemon.impl.harnesses.turn_delivery.protocol import (
     harness_supports_before_delivery,
     mechanism_of,
 )
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.kernel import HarnessLaunchSpec
 from tests.daemon.harnesses.carrier.headless.test_headless_carrier import (
     NODE, BODY, _ScriptedHarnesses, _bridge, _inbox, _message,
 )
@@ -27,10 +27,10 @@ def runtime(tmp_path, *, actor_host):
     bridge = _bridge(tmp_path, inbox, harnesses, {"now": 100},
                      logs=lambda *a, **kw: logs.append((a, kw)), actor_host=actor_host)
     state = bridge.desired_state.load()
-    from hyprial.identity.impl.agents.registry import AgentRegistry
-    from hyprial.daemon.impl.desired_state import DesiredStateStore
+    from mobe.identity.impl.agents.registry import AgentRegistry
+    from mobe.daemon.impl.desired_state import DesiredStateStore
     registry = AgentRegistry(tmp_path / "agents.sqlite3", owner="op", machine=NODE,
-                             hyprial_home=tmp_path / "home")
+                             mobe_home=tmp_path / "home")
     try:
         source = tmp_path / "personality"
         source.mkdir()
@@ -56,9 +56,9 @@ def runtime(tmp_path, *, actor_host):
 
 
 def test_migrated_adapter_runs_and_both_workers_receive(runtime, tmp_path):
-    from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-    from hyprial.daemon.impl.composition.ports import LarkDesiredStatePort
-    from hyprial.kernel import ChannelConfiguration
+    from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+    from mobe.daemon.impl.composition.ports import LarkDesiredStatePort
+    from mobe.kernel import ChannelConfiguration
     from tests.daemon.adapters.lark.actors.actor_domain.support import _Launcher, _gateway
 
     bridge, harnesses, _ = runtime
@@ -82,7 +82,7 @@ def test_migrated_adapter_runs_and_both_workers_receive(runtime, tmp_path):
 
 def test_retry_pump_warns_once_per_stale_streak(runtime):
     from types import SimpleNamespace
-    from hyprial.daemon.impl.inbox import InboxAuthorityUnavailable
+    from mobe.daemon.impl.inbox import InboxAuthorityUnavailable
 
     bridge, _, logs = runtime
     outcomes = iter([True] * 23 + [False] + [True] * 20 + [False])
@@ -245,7 +245,7 @@ def test_one_actor_exception_does_not_abort_tick(runtime, monkeypatch, seam):
             return original(message)
         monkeypatch.setattr(bridge, "_model_eligible", fail_kind)
     elif seam == "capture":
-        from hyprial.daemon.impl.runtime import reconcile
+        from mobe.daemon.impl.runtime import reconcile
         original = reconcile.capture_batch
         def fail_capture(inbox, recipient, **kwargs):
             if recipient.endswith(":sprite"):

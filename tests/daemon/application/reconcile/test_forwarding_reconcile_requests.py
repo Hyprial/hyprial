@@ -18,12 +18,12 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.netendpoints.reconcile_requests import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.application.netendpoints.reconcile_requests import (
     ForwardingReconcileRequests,
 )
-from hyprial.daemon.impl.correlation.bounded_cadence import CadenceCompleted
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.daemon.impl.correlation.bounded_cadence import CadenceCompleted
+from mobe.shell.impl.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 
@@ -135,12 +135,12 @@ class _Supervisor:
 
 @pytest.fixture
 def application(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     app = DaemonApplication(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state/daemon.sock",
         node_id="reconcile-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
         **_deep_module_daemon_dependencies(),
     )
@@ -196,7 +196,7 @@ def test_request_without_a_supervisor_is_refused_loudly(application) -> None:
 
 def test_access_changed_without_a_supervisor_logs_unscheduled(application) -> None:
     """Through the handler helper, not the inner scheduler (review 0d910d1d2 P2)."""
-    from hyprial.daemon.impl.org.network.ipc import _access_changed
+    from mobe.daemon.impl.org.network.ipc import _access_changed
 
     app, log = application
     app._forwarding_supervisor = None

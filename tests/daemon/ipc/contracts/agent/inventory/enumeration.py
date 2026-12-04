@@ -33,11 +33,11 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import ipc_errors, PortAdmission
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.kernel import ipc_errors, PortAdmission
 
 REPO_ROOT = Path(__file__).resolve().parents[6]
-SRC_ROOT = REPO_ROOT / "src" / "hyprial"
+SRC_ROOT = REPO_ROOT / "src" / "mobe"
 
 _CODE_RE = re.compile(r"^[A-Z][A-Z0-9_]{2,}$")
 
@@ -653,8 +653,8 @@ class _Harnesses:
         return ()
 
 def _application(root: Path):
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.shell.impl.daemon_wiring import daemon_dependencies
 
     app = DaemonApplication(
         state_dir=root,
@@ -670,7 +670,7 @@ def _application(root: Path):
 
 
 def _desired_harness(app) -> None:
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.kernel import HarnessLaunchSpec
 
     app.agents.create("alpha")
     app.desired_state.upsert_harness(
@@ -691,7 +691,7 @@ class _TerminalManager:
         return PortAdmission.ACCEPTED
 
     def wait(self, operation_id: str, _timeout: float):
-        from hyprial.daemon.impl.lifecycle_manager.vocabulary import (
+        from mobe.daemon.impl.lifecycle_manager.vocabulary import (
             LifecycleResult,
             LifecycleState,
         )

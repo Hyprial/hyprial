@@ -65,8 +65,8 @@ function ProductFirstRunEntry() {
   const [state, dispatch] = useReducer(appReducer, initialSettingsState);
   useEffect(() => {
     const openFirstRun = () => dispatch({ type: 'navigate', page: 'first-run' });
-    window.addEventListener('hyprial-test-open-first-run', openFirstRun);
-    return () => window.removeEventListener('hyprial-test-open-first-run', openFirstRun);
+    window.addEventListener('mobe-test-open-first-run', openFirstRun);
+    return () => window.removeEventListener('mobe-test-open-first-run', openFirstRun);
   }, []);
   return (
     <AppShell

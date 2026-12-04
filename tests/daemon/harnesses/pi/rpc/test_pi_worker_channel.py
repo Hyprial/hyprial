@@ -1,11 +1,11 @@
 """Pi headless workers receive their own WorkerChannel through the RPC carrier.
 
-Claude workers get the harness-bridge as an MCP server; pi has no MCP support
-by design, so the pi carrier is the bundled ``pi_harness_bridge.ts`` extension
+Claude workers get the mobe as an MCP server; pi has no MCP support
+by design, so the pi carrier is the bundled ``pi_mobe.ts`` extension
 plus the identity environment the launcher injects.  These tests fence:
 
-1. ``PiRpcClient`` adds ``--extension pi_harness_bridge.ts`` and the
-   HYPRIAL_WORKER_* / daemon-pinning env only when a worker channel is present;
+1. ``PiRpcClient`` adds ``--extension pi_mobe.ts`` and the
+   MOBE_WORKER_* / daemon-pinning env only when a worker channel is present;
    the no-channel path stays byte-identical to the pre-fix behaviour.
 2. ``PiRpcProcess`` keeps one stable worker identity across client reconnects
    (same contract as ``ClaudeAgentSdkProcess``).
@@ -21,12 +21,12 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.harnesses.runtime.launcher as launcher_module
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PI_HARNESS_BRIDGE_EXTENSION, PiRpcClient
-from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from hyprial.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
+import mobe.daemon.impl.harnesses.runtime.launcher as launcher_module
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
+from mobe.daemon.impl.harnesses.pi.rpc_client import PI_MOBE_EXTENSION, PiRpcClient
+from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+from mobe.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
 
 CANONICAL = "agent:allen:node-1:pi-worker"
 
@@ -43,7 +43,7 @@ def _channel() -> WorkerChannel:
     return build_worker_channel(
         actor=CANONICAL,
         session_ref="sess-pi-1",
-        hyprial_home=Path("/h/home"),
+        mobe_home=Path("/h/home"),
         state_dir=Path("/h/state"),
     )
 
@@ -63,17 +63,17 @@ def test_pi_environment_pins_worker_identity_and_this_daemon() -> None:
     env = _channel().pi_environment()
 
     assert env == {
-        "HYPRIAL_WORKER_ACTOR": CANONICAL,
-        "HYPRIAL_WORKER_SESSION_REF": "sess-pi-1",
-        "HYPRIAL_MANAGED_WORKER": "1",
-        "HYPRIAL_HOME": "/h/home",
+        "MOBE_WORKER_ACTOR": CANONICAL,
+        "MOBE_WORKER_SESSION_REF": "sess-pi-1",
+        "MOBE_MANAGED_WORKER": "1",
+        "MOBE_HOME": "/h/home",
         "HARNESS_STATE_DIR": "/h/state",
     }
 
 
 def test_extension_file_is_a_shipped_asset() -> None:
-    assert PI_HARNESS_BRIDGE_EXTENSION.name == "pi_harness_bridge.ts"
-    assert PI_HARNESS_BRIDGE_EXTENSION.is_file()
+    assert PI_MOBE_EXTENSION.name == "pi_mobe.ts"
+    assert PI_MOBE_EXTENSION.is_file()
 
 
 def test_client_injects_extension_and_identity_env() -> None:
@@ -82,15 +82,15 @@ def test_client_injects_extension_and_identity_env() -> None:
         _spec(args=("--model", "k3")), "stable-session", worker_channel=channel
     )
 
-    assert _arg(client.command, "--extension") == str(PI_HARNESS_BRIDGE_EXTENSION)
+    assert _arg(client.command, "--extension") == str(PI_MOBE_EXTENSION)
     assert _arg(client.command, "--session-id") == "stable-session"
     # Passthrough args survive; the extension flag is appended, not mangled.
     assert _arg(client.command, "--model") == "k3"
     assert client._env is not None
-    assert client._env["HYPRIAL_WORKER_ACTOR"] == CANONICAL
-    assert client._env["HYPRIAL_WORKER_SESSION_REF"] == "sess-pi-1"
+    assert client._env["MOBE_WORKER_ACTOR"] == CANONICAL
+    assert client._env["MOBE_WORKER_SESSION_REF"] == "sess-pi-1"
     # The extension reaches THIS daemon, not an ambient production one.
-    assert client._env["HYPRIAL_HOME"] == "/h/home"
+    assert client._env["MOBE_HOME"] == "/h/home"
     assert client._env["HARNESS_STATE_DIR"] == "/h/state"
 
 
@@ -98,14 +98,14 @@ def test_client_env_merges_caller_env_under_channel_env() -> None:
     client = PiRpcClient(
         _spec(),
         "stable-session",
-        env={"EXTRA": "1", "HYPRIAL_HOME": "/ambient/home"},
+        env={"EXTRA": "1", "MOBE_HOME": "/ambient/home"},
         worker_channel=_channel(),
     )
 
     assert client._env is not None
     assert client._env["EXTRA"] == "1"
     # The channel's daemon pinning always wins over an inherited override.
-    assert client._env["HYPRIAL_HOME"] == "/h/home"
+    assert client._env["MOBE_HOME"] == "/h/home"
 
 
 def test_no_worker_channel_leaves_command_and_env_untouched() -> None:
@@ -171,9 +171,9 @@ def test_process_keeps_one_stable_worker_identity() -> None:
         # extension.
         client = process._client_factory()
         assert isinstance(client, PiRpcClient)
-        assert _arg(client.command, "--extension") == str(PI_HARNESS_BRIDGE_EXTENSION)
+        assert _arg(client.command, "--extension") == str(PI_MOBE_EXTENSION)
         assert client._env is not None
-        assert client._env["HYPRIAL_WORKER_ACTOR"] == CANONICAL
+        assert client._env["MOBE_WORKER_ACTOR"] == CANONICAL
     finally:
         process.stop()
 

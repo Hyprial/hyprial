@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_upper_composition_uses_only_public_lower_faces():
-    directory = ROOT / "src/hyprial/shell/impl/daemon_wiring"
+    directory = ROOT / "src/mobe/shell/impl/daemon_wiring"
     files = list(directory.glob("*.py"))
     assert files and len([path for path in directory.iterdir() if path.is_file()]) <= 7
     for path in files:
@@ -22,13 +22,13 @@ def test_upper_composition_uses_only_public_lower_faces():
         assert len(source.splitlines()) <= 1000
         for node in ast.walk(ast.parse(source)):
             if isinstance(node, ast.ImportFrom) and not node.level and node.module:
-                assert not any(node.module.startswith(f"hyprial.{owner}.impl") for owner in ("kernel", "identity", "daemon", "biz")), path
+                assert not any(node.module.startswith(f"mobe.{owner}.impl") for owner in ("kernel", "identity", "daemon", "biz")), path
 
 
 def test_real_composition_symbols_have_canonical_public_bindings():
-    from hyprial import biz, daemon
-    from hyprial.biz.impl.routine.execution.service import RoutineService
-    from hyprial.daemon.impl.application.ports import RoutinePortError, RoutineRuntime
+    from mobe import biz, daemon
+    from mobe.biz.impl.routine.execution.service import RoutineService
+    from mobe.daemon.impl.application.ports import RoutinePortError, RoutineRuntime
 
     assert biz.RoutineService is RoutineService
     assert daemon.RoutinePortError is RoutinePortError
@@ -47,9 +47,9 @@ def test_real_composition_symbols_have_canonical_public_bindings():
     ("submit_timer", {"observed_at_ms": 123}),
 ])
 def test_service_adapter_preserves_code_data_chain_and_arguments(method, arguments):
-    from hyprial.biz import RoutineServiceError
-    from hyprial.daemon import RoutinePortError
-    from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+    from mobe.biz import RoutineServiceError
+    from mobe.daemon import RoutinePortError
+    from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
 
     original = RoutineServiceError("ROUTINE_TEST", "specific detail", (("actor", "x"),))
     calls = []
@@ -69,7 +69,7 @@ def test_service_adapter_preserves_code_data_chain_and_arguments(method, argumen
 
 
 def test_service_close_does_not_invent_success_and_unrelated_errors_propagate():
-    from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+    from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
 
     assert RoutineServiceAdapter(SimpleNamespace(close=lambda: None)).close() is None
     original = ValueError("not a routine failure")
@@ -83,9 +83,9 @@ def test_service_close_does_not_invent_success_and_unrelated_errors_propagate():
 
 
 def test_coordinator_timeout_is_canonical_and_close_forwards_timeout():
-    from hyprial.biz import RoutineCoordinatorTimeout
-    from hyprial.daemon import RoutinePortError, RoutinePortTimeout
-    from hyprial.shell.impl.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
+    from mobe.biz import RoutineCoordinatorTimeout
+    from mobe.daemon import RoutinePortError, RoutinePortTimeout
+    from mobe.shell.impl.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
 
     original = RoutineCoordinatorTimeout("operation-17")
     calls = []
@@ -105,30 +105,30 @@ def test_coordinator_timeout_is_canonical_and_close_forwards_timeout():
 
 
 def test_real_usage_factory_never_allocates_collectors_when_disabled_or_isolated(monkeypatch):
-    from hyprial.shell.impl.daemon_wiring import usage
+    from mobe.shell.impl.daemon_wiring import usage
 
     def forbidden():
         raise AssertionError("collector allocated under disabled/isolated startup")
 
     monkeypatch.setattr(usage, "UsageAuthority", forbidden)
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
-    monkeypatch.delenv("HYPRIAL_USAGE_DISABLE", raising=False)
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
+    monkeypatch.delenv("MOBE_USAGE_DISABLE", raising=False)
     assert usage.usage_factory() is None
-    monkeypatch.delenv("HYPRIAL_NETWORK_ISOLATED")
-    monkeypatch.setenv("HYPRIAL_USAGE_DISABLE", "1")
+    monkeypatch.delenv("MOBE_NETWORK_ISOLATED")
+    monkeypatch.setenv("MOBE_USAGE_DISABLE", "1")
     assert usage.usage_factory() is None
 
 
 def test_enabled_factory_constructs_real_usage_authority_without_starting_collectors(monkeypatch):
-    from hyprial.biz import UsageAuthority
-    from hyprial.biz.impl import usage as policy
-    from hyprial.shell.impl.daemon_wiring.usage import usage_factory
+    from mobe.biz import UsageAuthority
+    from mobe.biz.impl import usage as policy
+    from mobe.shell.impl.daemon_wiring.usage import usage_factory
 
     def forbidden(*arguments, **keywords):
         raise AssertionError("construction read a credential or opened a remote quota endpoint")
 
-    monkeypatch.delenv("HYPRIAL_NETWORK_ISOLATED", raising=False)
-    monkeypatch.delenv("HYPRIAL_USAGE_DISABLE", raising=False)
+    monkeypatch.delenv("MOBE_NETWORK_ISOLATED", raising=False)
+    monkeypatch.delenv("MOBE_USAGE_DISABLE", raising=False)
     monkeypatch.setattr(policy, "_read_json_file", forbidden)
     monkeypatch.setattr(policy, "_http_get_json", forbidden)
     authority = usage_factory()
@@ -141,9 +141,9 @@ def test_enabled_factory_constructs_real_usage_authority_without_starting_collec
 
 
 def test_routine_schema_errors_are_not_leaked_up_the_daemon_port():
-    from hyprial.biz import RoutineSchemaError
-    from hyprial.daemon import RoutineSchemaPortError
-    from hyprial.shell.impl.daemon_wiring.routines import routine_text_loader
+    from mobe.biz import RoutineSchemaError
+    from mobe.daemon import RoutineSchemaPortError
+    from mobe.shell.impl.daemon_wiring.routines import routine_text_loader
 
     with pytest.raises(RoutineSchemaPortError) as caught:
         routine_text_loader("not: a routine")
@@ -152,10 +152,10 @@ def test_routine_schema_errors_are_not_leaked_up_the_daemon_port():
 
 
 def test_real_quota_evaluator_does_not_commit_before_daemon_settlement(tmp_path):
-    from hyprial.biz import QuotaWatchdog
-    from hyprial.biz.impl.usage import QuotaWindow, SourceSnapshot
-    from hyprial.daemon import QuotaWatchdogDeps
-    from hyprial.shell.impl.daemon_wiring.quota import quota_evaluator_factory
+    from mobe.biz import QuotaWatchdog
+    from mobe.biz.impl.usage import QuotaWindow, SourceSnapshot
+    from mobe.daemon import QuotaWatchdogDeps
+    from mobe.shell.impl.daemon_wiring.quota import quota_evaluator_factory
 
     deliveries = []
     snapshots = (SourceSnapshot("claude", True, 0, windows=(QuotaWindow("session", "session", 95, 100, 1000),)),)
@@ -174,10 +174,10 @@ def test_real_quota_evaluator_does_not_commit_before_daemon_settlement(tmp_path)
 
 
 def test_real_workflow_and_routine_service_factory(tmp_path):
-    from hyprial.biz import RoutineService
-    from hyprial.daemon import RoutineRuntimeDeps
-    from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-    from hyprial.shell.impl.daemon_wiring.routines import routine_runtime_factory
+    from mobe.biz import RoutineService
+    from mobe.daemon import RoutineRuntimeDeps
+    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.shell.impl.daemon_wiring.routines import routine_runtime_factory
 
     workflow = GraphWorkflowService(
         state_dir=tmp_path, owner="test", machine="node", sender=lambda notice: True,
@@ -186,7 +186,7 @@ def test_real_workflow_and_routine_service_factory(tmp_path):
     runtime = None
     try:
         deps = RoutineRuntimeDeps(
-            state_dir=tmp_path, hyprial_home=tmp_path / "home", owner="test",
+            state_dir=tmp_path, mobe_home=tmp_path / "home", owner="test",
             logger=None, alarm=SimpleNamespace(escalate=lambda **keywords: None),
             deliver_task=lambda **keywords: True, clock_ms=lambda: 0,
             resolve_principal=lambda actor: actor, migrate_address=lambda actor: actor,
@@ -207,9 +207,9 @@ def test_real_workflow_and_routine_service_factory(tmp_path):
 
 
 def test_allocated_real_service_is_closed_if_coordinator_construction_fails(tmp_path, monkeypatch):
-    from hyprial.daemon import RoutineRuntimeDeps
-    from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-    from hyprial.shell.impl.daemon_wiring import routines
+    from mobe.daemon import RoutineRuntimeDeps
+    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.shell.impl.daemon_wiring import routines
 
     original = RuntimeError("coordinator construction failed")
     services = []
@@ -232,7 +232,7 @@ def test_allocated_real_service_is_closed_if_coordinator_construction_fails(tmp_
     )
     try:
         deps = RoutineRuntimeDeps(
-            state_dir=tmp_path, hyprial_home=tmp_path / "home", owner="test",
+            state_dir=tmp_path, mobe_home=tmp_path / "home", owner="test",
             logger=None, alarm=SimpleNamespace(escalate=lambda **keywords: None),
             deliver_task=lambda **keywords: True, clock_ms=lambda: 0,
             resolve_principal=lambda actor: actor, migrate_address=lambda actor: actor,
@@ -251,12 +251,12 @@ def test_allocated_real_service_is_closed_if_coordinator_construction_fails(tmp_
 
 
 def test_real_coordinator_uses_underlying_service_with_real_pac_authority(tmp_path):
-    from hyprial.biz import RoutineCoordinator
-    from hyprial.daemon import RoutineRuntimeDeps
-    from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-    from hyprial.daemon.impl.pac.storage.store import default_database_path
-    from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-    from hyprial.shell.impl.daemon_wiring.routines import routine_runtime_factory
+    from mobe.biz import RoutineCoordinator
+    from mobe.daemon import RoutineRuntimeDeps
+    from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
+    from mobe.daemon.impl.pac.storage.store import default_database_path
+    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.shell.impl.daemon_wiring.routines import routine_runtime_factory
 
     authority = PacGraphAuthority(default_database_path(tmp_path), SimpleNamespace(send=lambda notice: True))
     workflow = None
@@ -267,7 +267,7 @@ def test_real_coordinator_uses_underlying_service_with_real_pac_authority(tmp_pa
             clock_ms=lambda: 0, graph_authority=authority,
         )
         deps = RoutineRuntimeDeps(
-            state_dir=tmp_path, hyprial_home=tmp_path / "home", owner="test",
+            state_dir=tmp_path, mobe_home=tmp_path / "home", owner="test",
             logger=None, alarm=SimpleNamespace(escalate=lambda **keywords: None),
             deliver_task=lambda **keywords: True, clock_ms=lambda: 0,
             resolve_principal=lambda actor: actor, migrate_address=lambda actor: actor,
@@ -292,8 +292,8 @@ def test_real_coordinator_uses_underlying_service_with_real_pac_authority(tmp_pa
 def test_routine_factory_hands_the_binding_key_to_service_and_coordinator(
     tmp_path, monkeypatch,
 ):
-    from hyprial.daemon import RoutineRuntimeDeps
-    from hyprial.shell.impl.daemon_wiring import routines
+    from mobe.daemon import RoutineRuntimeDeps
+    from mobe.shell.impl.daemon_wiring import routines
 
     received: dict[str, object] = {}
 
@@ -312,7 +312,7 @@ def test_routine_factory_hands_the_binding_key_to_service_and_coordinator(
     monkeypatch.setattr(routines, "RoutineService", service)
     monkeypatch.setattr(routines, "RoutineCoordinator", coordinator)
     deps = RoutineRuntimeDeps(
-        state_dir=tmp_path, hyprial_home=tmp_path / "home", owner="test",
+        state_dir=tmp_path, mobe_home=tmp_path / "home", owner="test",
         logger=None, alarm=SimpleNamespace(escalate=lambda **keywords: None),
         deliver_task=lambda **keywords: True, clock_ms=lambda: 0,
         resolve_principal=lambda actor: actor, migrate_address=lambda actor: actor,
@@ -325,8 +325,8 @@ def test_routine_factory_hands_the_binding_key_to_service_and_coordinator(
 def test_quota_hook_consumer_factory_wraps_the_authority():
     """H4: the shell hands the daemon a biz consumer around its watchdog."""
 
-    from hyprial.biz import QuotaHookConsumer
-    from hyprial.shell.impl.daemon_wiring.quota import quota_hook_consumer_factory
+    from mobe.biz import QuotaHookConsumer
+    from mobe.shell.impl.daemon_wiring.quota import quota_hook_consumer_factory
 
     class _Watchdog:
         def observe_readings(self): ...

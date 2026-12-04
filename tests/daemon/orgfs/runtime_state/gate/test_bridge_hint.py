@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application.messaging import orgfs_bridge
-from hyprial.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
+from mobe.daemon.impl.application.messaging import orgfs_bridge
+from mobe.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
 
 
 def _status(*members: dict[str, Any], ready: bool = True, tailnet: str = "t-1") -> dict[str, Any]:
@@ -104,7 +104,7 @@ class _StateLike:
 class _App(orgfs_bridge._OrgFsBridgeMixin):  # noqa: SLF001 - the bridge mixin under test
     def __init__(self, tmp_path: Any) -> None:
         self.state_dir = tmp_path / "state"
-        self.hyprial_home = tmp_path / "home"
+        self.mobe_home = tmp_path / "home"
         self.node_id = "node-owner"
         self.owner = "owner@example"
         self._orgfs_runtime = None

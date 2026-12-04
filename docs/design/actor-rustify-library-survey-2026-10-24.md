@@ -10,7 +10,7 @@
 
 Erlang/OTP 把通用进程机制和具体逻辑的分离称为 **behaviours**：behaviour module 提供机制，callback module 实现具体处理。这是用户所说“actor model + handlers”的直接先例。[OTP Design Principles](https://www.erlang.org/doc/system/design_principles.html)
 
-不过，现成框架通常只负责调用本语言中的业务 callback。它们并不自动把 Python 领域逻辑变成无 Python 回调的 Rust 数据命令执行器。Hyprial 仍需定义自己的小型通用操作集合、数据边界和既有完成责任；该部分不能由“选了一个 actor 库”代替。
+不过，现成框架通常只负责调用本语言中的业务 callback。它们并不自动把 Python 领域逻辑变成无 Python 回调的 Rust 数据命令执行器。mobe 仍需定义自己的小型通用操作集合、数据边界和既有完成责任；该部分不能由“选了一个 actor 库”代替。
 
 本目标包含三种可组合的东西：
 
@@ -22,7 +22,7 @@ Erlang/OTP 把通用进程机制和具体逻辑的分离称为 **behaviours**：
 
 ## 2. Erlang/OTP：优先借鉴的结构
 
-| 能力 | 官方提供什么 | 对 Hyprial 的借鉴 |
+| 能力 | 官方提供什么 | 对 mobe 的借鉴 |
 |---|---|---|
 | `gen_server` | 通用资源所有者及 call/cast 接口；callback 返回 reply/state 等结果 | 回复、状态及后续动作应显式表达；不要藏在无类型回调的旁路里。[官方说明](https://www.erlang.org/doc/system/gen_server_concepts.html) |
 | `gen_statem` | 事件驱动状态机，区分状态、事件与动作，支持多种 timeout 与事件延后 | generation、重试和恢复流程可以表达为状态转移；无状态变化并不自动意味着要发布变化。[官方说明](https://www.erlang.org/doc/system/statem.html) |
@@ -40,7 +40,7 @@ Erlang/OTP 把通用进程机制和具体逻辑的分离称为 **behaviours**：
 | `GenServer` | 通用服务器机制与业务 callback 的分离 | 官方明确指出进程应表达运行特性，而非用于代码组织；把简单计算都藏在 GenServer 后可能形成瓶颈。这直接支持取消容器 get/contains 一次一条 actor RPC 的做法。[使用边界](https://hexdocs.pm/elixir/GenServer.html#module-when-not-to-use-a-genserver) |
 | `Task.Supervisor` / partitioning | 短期工作独立受监督，调度者本身也需要分区 | 可以借鉴 job 的生命周期管理，避免每个临时动作独立创建完整业务 actor；监督者自身不是无限容量。[官方说明](https://hexdocs.pm/elixir/Task.Supervisor.html) |
 | `GenStage` | consumer 发出 demand，producer 按需求供给 | 借鉴下游容量驱动供给，避免维护循环不问下游是否能执行就持续生产工作。[官方说明](https://hexdocs.pm/gen_stage/GenStage.html) |
-| `Broadway` | 接入 pipeline、批处理、acknowledger 与失败处理 | 借鉴批次大小/时间和完成处理位置；其自动 ACK 不等于 Hyprial 的存储 ACK/消费 ACK，不能直接替换既有消息责任。[官方说明](https://hexdocs.pm/broadway/Broadway.html) |
+| `Broadway` | 接入 pipeline、批处理、acknowledger 与失败处理 | 借鉴批次大小/时间和完成处理位置；其自动 ACK 不等于 mobe 的存储 ACK/消费 ACK，不能直接替换既有消息责任。[官方说明](https://hexdocs.pm/broadway/Broadway.html) |
 
 直接采用这些实现同样需要 BEAM。它们是成熟模式的参考，不是当前 Python+Rust 嵌入方案的无缝依赖，也没有在本轮测量其性能。
 
@@ -54,7 +54,7 @@ Erlang/OTP 把通用进程机制和具体逻辑的分离称为 **behaviours**：
 | **Ractor 0.16.5** | 明确借鉴 Erlang gen_server；actor 的 message/state/arguments 分开，提供监督与 RPC primitives | 如果确实需要 actor 的状态所有权和监督树，值得优先比较；不要将 callback 再接成逐条 Python 调用。[官方 API](https://docs.rs/ractor/latest/ractor/) |
 | **Ractor Factory** | job key + payload、worker 池、按 key 路由、队列/优先级等扩展 | 很接近通用 job handler 池；内部仍有 factory/worker 分层，需证明不会重新引入过多队列和不匹配的丢弃/重试语义。[Factory](https://docs.rs/ractor/latest/ractor/factory/index.html) |
 | **ractor_actors 0.4.9** | TCP、file watcher、cron、stream 等可复用 utility actors | 最直接的“现成通用 actor 集合”样本，可借鉴部分 handler；文档依赖约束是 ractor ^0.15，与本次 ractor 0.16.5 不同，不能直接假定 latest 兼容。[官方说明与依赖](https://docs.rs/ractor_actors/latest/ractor_actors/) |
-| **Kameo 0.22.2** | Tokio task 上的 actor，typed message/reply；明确提供 bounded/unbounded mailbox | 作为精简类型化 actor 候选；有界接纳可直接评估，关闭、kill、重启与已接纳任务责任须对照 Hyprial。[概览](https://docs.rs/kameo/latest/kameo/)、[Mailbox](https://docs.rs/kameo/latest/kameo/mailbox/index.html) |
+| **Kameo 0.22.2** | Tokio task 上的 actor，typed message/reply；明确提供 bounded/unbounded mailbox | 作为精简类型化 actor 候选；有界接纳可直接评估，关闭、kill、重启与已接纳任务责任须对照 mobe。[概览](https://docs.rs/kameo/latest/kameo/)、[Mailbox](https://docs.rs/kameo/latest/kameo/mailbox/index.html) |
 | **Actix 0.13.5** | Tokio 上的 actor、Arbiter、Handler/Message、监督等机制 | 保留为候选与已有实验参照；普通/同步 actor 的容量、取消、状态实例和阻塞执行规则需适配，不因“Rust actor”而预先宣称更快。[官方 API](https://docs.rs/actix/latest/actix/) |
 
 ### Tokio + Tower 的接口匹配为何不足以成为最终选择
@@ -69,7 +69,7 @@ Erlang/OTP 把通用进程机制和具体逻辑的分离称为 **behaviours**：
 
 可以直接组合或评估的现成机制：任务执行、通道、单消费者资源所有者、readiness、限并发、限速、监督、定时器和批处理组织。
 
-尚未发现已验证、可直接替换 Hyprial 的成品同时满足：Python 业务规则、无逐条 Python callback 的 Rust 命令执行、现有 durable 状态格式和接纳/完成/恢复责任。这个结论是本轮已检查候选的范围判断，不是宣称生态中不存在其他项目。
+尚未发现已验证、可直接替换 mobe 的成品同时满足：Python 业务规则、无逐条 Python callback 的 Rust 命令执行、现有 durable 状态格式和接纳/完成/恢复责任。这个结论是本轮已检查候选的范围判断，不是宣称生态中不存在其他项目。
 
 我们需要定义的小型 native 操作面可以先围绕条件读写/CAS、参数化事务、队列/计时器等少量原语实验。SDK-specific 操作仍在 Python 边缘；原生核心不出现 Inbox/PAC/Lark/Jev 语义。不要为了支持任意 Python 控制流而演变成一门新的通用脚本虚拟机。
 
@@ -81,7 +81,7 @@ Erlang/OTP 把通用进程机制和具体逻辑的分离称为 **behaviours**：
 2. 按选定的 Ractor 实现原型，以相同批量接口的 Python 路径对照；固定容量、执行语义和并发，不并行接入多个产品 runtime。
 3. 覆盖无变化命令、同 key 顺序、不同 key 并发、队列拒绝、外部等待者超时、已接纳操作的晚到完成及重启恢复。
 4. 比较单条与自然批量命令；保持真实工作量一致，报告 command 数量、每命令 CPU、端到端延迟、线程与内存。所有 raw evidence 落仓库。
-5. 不从标准库/框架文档的示例耗时推算 Hyprial 性能，也不把 BEAM 进程的特性直接当作 Rust/Python 线程特性。
+5. 不从标准库/框架文档的示例耗时推算 mobe 性能，也不把 BEAM 进程的特性直接当作 Rust/Python 线程特性。
 
 当前已选 Ractor，并完成有限语义实验；未运行新增组合的真实热路径或 BEAM 实验，未改变产品依赖。Inbox 热修独立推进。选型不是迁移 PASS。
 

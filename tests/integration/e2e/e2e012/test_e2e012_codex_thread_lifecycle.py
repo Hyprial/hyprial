@@ -101,8 +101,8 @@ def test_e2e012_desired_session_ref_parser(tmp_path: Path) -> None:
     runner = _runner()
     state = tmp_path / "state"
     state.mkdir()
-    from hyprial.daemon.impl.desired_state import DesiredState, DesiredStateStore
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.daemon.impl.desired_state import DesiredState, DesiredStateStore
+    from mobe.kernel import HarnessLaunchSpec
 
     # The runner reads the desired-state AUTHORITY through its store (#386:
     # JSON on dev, SQLite on intg), so the fixture is written through the same

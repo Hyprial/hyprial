@@ -40,7 +40,7 @@ def test_gui_host_conformance_names_the_four_daemon_request_host_suites_that_exi
     assert not [name for name in scripts if name.startswith("test:host-conformance:")]
     assert "start" not in scripts
     command = scripts["test:host-conformance"]
-    assert "HYPRIAL_HOST_IMPL" not in command
+    assert "MOBE_HOST_IMPL" not in command
     vitest = (ROOT / "gui/vitest.config.ts").read_text()
     assert "tests/**/*.test.{ts,tsx,mjs}" in vitest
     for suite in HOST_CONFORMANCE_SUITES:

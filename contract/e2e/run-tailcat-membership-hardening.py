@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tailcat v6 upgrade with the 2026-10-28 production shape: multi-device owner + deleted org.
 
-Three device identities with real ``hyprial-tailcat`` sidecars and a local
+Three device identities with real ``mobe-tailcat`` sidecars and a local
 labrelay: alice-a (org owner, upgrades first), alice-c (the owner's second
 device; it only contributes a real row and never upgrades) and bob (member).
 The synthetic 0.5.5 local directory copies carry what took production down:
@@ -12,14 +12,14 @@ probe org with zero rows. Expected sequence:
 1. First start: alice's daemon refuses fast with ``MIGRATION_AUTHORITY_MISSING``
    (no sidecar launch in that phase), ``daemon.start.failed`` carries the code,
    and ``state/daemon-start-failures.json`` records the attempt.
-2. ``hyprial org pin-authority <spaceId> --device <alice> --yes`` works offline;
-   ``hyprial org migration-status`` shows the pin and the skipped spaces.
+2. ``mobe org pin-authority <spaceId> --device <alice> --yes`` works offline;
+   ``mobe org migration-status`` shows the pin and the skipped spaces.
 3. Second start migrates: receipt complete, stale row dropped, deleted/probe
    orgs skipped, counter cleared, bob imports the pin and both exchange a
    message round-trip.
 
 Prerequisites (RESULT BLOCKED when missing, never a silent skip):
-``HYPRIAL_TAILCAT_BINARY`` and ``HYPRIAL_TAILCAT_LABRELAY``.
+``MOBE_TAILCAT_BINARY`` and ``MOBE_TAILCAT_LABRELAY``.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _daemon_runner import IsolatedDaemon, hyprial_executable, scenario_tempdir, short_temp_root  # noqa: E402
+from _daemon_runner import IsolatedDaemon, mobe_executable, scenario_tempdir, short_temp_root  # noqa: E402
 
 INVITE = runpy.run_path(str(Path(__file__).with_name('run-tailcat-org-invite-join.py')))
 ORG = 'group-hardening'
@@ -43,10 +43,10 @@ CORRUPT_DEVICE = 'second-device-corrupt-updated-at'
 
 
 def seed_legacy(daemons, addresses):
-    from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-    from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-    from hyprial.daemon.impl.org.network.create import write_default_acl_policy
-    from hyprial.identity import read_device_record
+    from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+    from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+    from mobe.daemon.impl.org.network.create import write_default_acl_policy
+    from mobe.identity import read_device_record
 
     first = daemons[0]
     runtime = OrgFsRuntime(first.root / 'state', node_id=first.node_id, author='user:alice')
@@ -67,13 +67,13 @@ def seed_legacy(daemons, addresses):
         dead = org_space(DEAD, 'deleted')
         probe = org_space(PROBE, 'active')
         for d in daemons[1:]:
-            owner = 'user:' + d.env['HYPRIAL_OWNER']
+            owner = 'user:' + d.env['MOBE_OWNER']
             for s in (space, dead, probe):
                 fs.invite(s.space_id, owner, 'rw')
         made_dirs = set()
         for d in daemons:
             record = read_device_record(d.root / 'home')
-            owner = d.env['HYPRIAL_OWNER']
+            owner = d.env['MOBE_OWNER']
             fs.author = 'user:' + owner
             if owner not in made_dirs:
                 fs.mkdir(space.space_id, 'directory/devices/' + owner)
@@ -100,7 +100,7 @@ def seed_legacy(daemons, addresses):
 
 
 def receipt(d, space):
-    from hyprial.daemon.impl.forwarding.membership.migration import receipt_path
+    from mobe.daemon.impl.forwarding.membership.migration import receipt_path
     return json.loads(receipt_path(d.root / 'home', space).read_text())
 
 
@@ -126,21 +126,21 @@ def failed_start(d):
 
 
 def run():
-    binary = os.environ.get('HYPRIAL_TAILCAT_BINARY', '')
-    relay_binary = os.environ.get('HYPRIAL_TAILCAT_LABRELAY', '')
+    binary = os.environ.get('MOBE_TAILCAT_BINARY', '')
+    relay_binary = os.environ.get('MOBE_TAILCAT_LABRELAY', '')
     if not Path(binary).is_file() or not Path(relay_binary).is_file():
         print('RESULT BLOCKED tailcat-membership-hardening: explicit sidecar/labrelay binaries required')
         return 3
     relay, derp = INVITE['_start_labrelay'](relay_binary)
     try:
         with scenario_tempdir('hr-mig-hard-', directory=short_temp_root()) as root:
-            daemons = [IsolatedDaemon(hyprial_executable(), root / ('a', 'c', 'b')[i], f'hard-{i}',
+            daemons = [IsolatedDaemon(mobe_executable(), root / ('a', 'c', 'b')[i], f'hard-{i}',
                                      tailcat_forwarding=True) for i in range(3)]
             try:
                 addresses = {}
                 for d, owner in zip(daemons, ('alice', 'alice', 'bob'), strict=True):
                     INVITE['_configure_tailcat'](d, owner=owner, listen='', binary=binary, derp=derp)
-                    d.env['HYPRIAL_ZENOH_SLOT_POOL'] = '2'
+                    d.env['MOBE_ZENOH_SLOT_POOL'] = '2'
                     d.start()
                     addresses[d.node_id] = INVITE['_read_address'](d)
                     assert addresses[d.node_id]

@@ -8,7 +8,7 @@
 
 | # | Decision |
 | --- | --- |
-| Q1 wire carve-out | **No wire change in phase A.** `proto.md` §2.4 forbids type-specific fields on frame ① (`hyprial-delivery-frame/v1`). `threadId`, `conversationId` (cell) and `class` are local `InboxMessage` fields. Each daemon derives them from sound local signals (sender `system:`, `workflow-` id prefix, `reply:` key, sender/recipient pair). This narrows design §9.1 for phase A: wire stamping waits for a §2.4 carve-out (Allen) in phase B. Cross-version risk with 0.5.5.3.3 is therefore nil. It is still measured against an isolated 0.5.5.3.3 node: today's decoder ignores unknown keys (`inbox/links/zenoh_link.py` `decode_delivery_frame`). |
+| Q1 wire carve-out | **No wire change in phase A.** `proto.md` §2.4 forbids type-specific fields on frame ① (`mobe-delivery-frame/v1`). `threadId`, `conversationId` (cell) and `class` are local `InboxMessage` fields. Each daemon derives them from sound local signals (sender `system:`, `workflow-` id prefix, `reply:` key, sender/recipient pair). This narrows design §9.1 for phase A: wire stamping waits for a §2.4 carve-out (Allen) in phase B. Cross-version risk with 0.5.5.3.3 is therefore nil. It is still measured against an isolated 0.5.5.3.3 node: today's decoder ignores unknown keys (`inbox/links/zenoh_link.py` `decode_delivery_frame`). |
 | Q2 thread granularity | One thread per (agent, counterpart endpoint). A legacy `conversationId` selects a conversation cell inside the thread. |
 | Q3 conversation cells | One cell per owner, in the owner-home OrgFS space; S3 adds scope `owner`. |
 | Q4 PAC worker replies | SYSTEM. One rule, revertible. |
@@ -28,7 +28,7 @@
 | Q18 SYSTEM rows after retention | Residue (the row stays, the body goes). |
 
 
-Baseline: `intg/cell-model-phase-a` at 3f45e1cbe (dev 18364eb00 plus the kernel `t.`/`c.` grammar). Paths below omit `src/hyprial/`.
+Baseline: `intg/cell-model-phase-a` at 3f45e1cbe (dev 18364eb00 plus the kernel `t.`/`c.` grammar). Paths below omit `src/mobe/`.
 
 ## 1. Cross-slice interfaces and commit order
 
@@ -97,7 +97,7 @@ Files touched: `inbox/envelope/{__init__,rules,frame,columns}.py`, edits to `api
 
 S2 as delivered (consumers read this before relying on the rows above):
 - No `frame.py` and no edit to `zenoh_link.py` (Q1). Same-node delivery keeps the envelope in process; a cross-node hop drops it and the receiver derives its own class.
-- The sender rule is sender `system:hyprial:<node>` **and** `intent == "system"`. The sender alone can be forged: `message.send` accepts a caller-chosen `from` of that shape, and only daemon producers set `intent="system"`.
+- The sender rule is sender `system:mobe:<node>` **and** `intent == "system"`. The sender alone can be forged: `message.send` accepts a caller-chosen `from` of that shape, and only daemon producers set `intent="system"`.
 - `requested_message_class` / `_messageClass` is not implemented: adding it changes a daemon request's params (openapi). Relay shapes (`sends.py` `_deliver_to_live_user_proxy`, `_forward_as_actor`) therefore derive INTERACTION, the safe direction. **Open for the orchestrator:** reassign it (for example to S4, as an internal stamping seam that adds no request param) or drop it.
 - The stored `message_class` column holds the explicit stamp only; NULL means "derive". System producers are not edited to stamp, so every unstamped row, including all system notices, stores NULL. A SQL filter on `message_class` alone does not find SYSTEM rows (see §2.5).
 - `with_envelope` only sets; it cannot clear a stamp.
@@ -106,7 +106,7 @@ S2 as delivered (consumers read this before relying on the rows above):
 
 Plan r2, plus:
 - `Cell.params`.
-- Scope `owner` with `CellSpaces.private_space(owner)`, tagged `{kind:'hyprial-owner-home', owner}`.
+- Scope `owner` with `CellSpaces.private_space(owner)`, tagged `{kind:'mobe-owner-home', owner}`.
 - An `on_index(generation)` hook list, with exceptions fenced.
 - `policy_int` dropped.
 
@@ -167,7 +167,7 @@ Plan r2. `routine_defaults.py` and the `routines.py` fallback are unchanged. The
 ## 3. Migration and compatibility
 
 **Wire**
-- Frame 1 (`hyprial-delivery-frame/v1`) gains optional keys `thread_id`, `conversation_cell_id` and `message_class`, emitted only when set. Frame 4 gains optional `message_class`.
+- Frame 1 (`mobe-delivery-frame/v1`) gains optional keys `thread_id`, `conversation_cell_id` and `message_class`, emitted only when set. Frame 4 gains optional `message_class`.
 - Schema strings stay the same. Decoding is lenient: an invalid value becomes None.
 - Byte-identical frames for legacy-shaped messages and frozen 0.5.5.3.3 decoders are both pinned.
 - If an old hop strips the stamps: direct system producers still derive SYSTEM, and the listed relay shapes degrade to INTERACTION (the safe direction).
@@ -194,7 +194,7 @@ Plan r2. `routine_defaults.py` and the `routines.py` fallback are unchanged. The
 ## 4. Test strategy
 
 - **Red to green per slice**, following each plan's steps. Pins that pass on first run (characterization, seam guards, byte pins) are labelled PIN, and each guard carries a seeded synthetic red case.
-- **Goldens (G0)**, recorded with `HYPRIAL_GOLDEN_RECORD=1`; snapshot sha256 values are pinned.
+- **Goldens (G0)**, recorded with `MOBE_GOLDEN_RECORD=1`; snapshot sha256 values are pinned.
   - Real `DaemonApplication`; uuid4 pinned to a seeded sequence (uuid5 and `workflow-` ids compared verbatim); wall clock frozen; `compose_link_service(clock_ms, seed=0)`; only the `link-service` thread is suppressed, with explicit `tick()`.
   - Normalizer allowlist: tmp path, pid, socket path.
   - Coverage assertion: `COVERED ∪ UNPROTECTED == _IPC_STATS_METHODS ∪ METHOD_REGISTRY.names ∪ {message.read_body, message.settle_hint}`, with the two sets disjoint.

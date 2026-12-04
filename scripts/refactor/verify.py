@@ -359,7 +359,7 @@ def check_boundary_direction(root: Path, config: dict) -> dict:
                             }
                         )
                 continue
-            if fact["kind"] == "import" and target.startswith("hyprial.") and not index_of_names.is_module(target):
+            if fact["kind"] == "import" and target.startswith("mobe.") and not index_of_names.is_module(target):
                 problems.append(
                     {
                         "kind": "nonexistent-internal-module",
@@ -477,7 +477,7 @@ def check_public_face_gate(root: Path, config: dict) -> dict:
                         }
                     )
                 continue
-            if fact["kind"] == "import" and target.startswith("hyprial.") and not index.is_module(target):
+            if fact["kind"] == "import" and target.startswith("mobe.") and not index.is_module(target):
                 problems.append(
                     {
                         "kind": "nonexistent-internal-module",

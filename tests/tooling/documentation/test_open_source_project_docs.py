@@ -27,7 +27,7 @@ README_SECTIONS = [
     "## 📄 License",
 ]
 README_ZH = "docs/i18n/README.zh-CN.md"
-PUBLIC_REPO = "https://github.com/Hyprial/hyprial"
+PUBLIC_REPO = "https://github.com/Hyprial/mobe"
 
 
 def _section(readme: str, heading: str) -> str:
@@ -83,7 +83,7 @@ def test_operator_details_are_preserved_in_the_linked_runbook() -> None:
         "tag-only 升级与排序规则",
         "自动更新 loop(每天两次，按轨道或最新 tag)",
         # 3d4ffa91 (2026-10-04) aligned the guide with Tailcat: the first two
-        # were renamed, and the tsnet join section ("入网(hyprial login
+        # were renamed, and the tsnet join section ("入网(mobe login
         # U3b:网络段)") was retired with tsnet itself -- its successor is
         # 「登录与设备准备」.
         "网络 profile 与多 home",
@@ -102,7 +102,7 @@ PUBLIC_INSTALLERS = (
 def test_readme_installs_from_the_public_release_repo() -> None:
     """安装入口必须指向公网发布面。
 
-    2026-09-16 起分发改走 ``Hyprial/hyprial``:安装不再需要内网访问权限。
+    2026-09-16 起分发改走 ``Hyprial/mobe``:安装不再需要内网访问权限。
     2026-11-03 起主入口与 www.hyprial.com/quickstart 对齐为 dl.hyprial.com
     的一行安装器（Allen：「一行安装器为主，与 hyprial.com 对齐」），uv + 公网
     git 保留为备选。
@@ -131,7 +131,7 @@ def test_readmes_name_no_internal_host() -> None:
         text = _text(path)
         assert ".internal." not in text, path
         assert "ssh://" not in text, path
-        assert "git clone https://github.com/Hyprial/hyprial.git" in text, path
+        assert "git clone https://github.com/Hyprial/mobe.git" in text, path
 
 
 def test_readmes_direct_pull_requests_to_dev() -> None:
@@ -167,7 +167,7 @@ def test_contributing_reuses_repository_agent_guidance() -> None:
     contributing = _text("CONTRIBUTING.md")
     for reference in (
         ".agents/hooks/README.md",
-        ".agents/skills/hyprial-e2e/SKILL.md",
+        ".agents/skills/mobe-e2e/SKILL.md",
         ".agents/skills/forgejo-ops/SKILL.md",
         ".claude/settings.json",
     ):

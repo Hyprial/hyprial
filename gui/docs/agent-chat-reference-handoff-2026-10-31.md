@@ -12,7 +12,7 @@
 
 ## 目标与命令映射
 
-本项记录 PR 中的补充 dev-03 Agent 聊天参考切片，不改变正式任务 B（AccountLoginSection）的归属。字段 `AgentTargetField` 投影宿主 `targets.list`（daemon `hosts` + `targets`）；字段 `AgentHistoryField` 投影宿主 `sessions.history`（daemon `message.history`）；组合区块 `AgentChatSection` 将目标选择、历史与 `ChatComposer` 组合，发送经宿主 `sessions.send` 到 daemon `message.send`，对应现有 CLI `hyprial message send`。没有新增 daemon 方法，也没有在浏览器传入 `from`、principal 或自造 conversation id。
+本项记录 PR 中的补充 dev-03 Agent 聊天参考切片，不改变正式任务 B（AccountLoginSection）的归属。字段 `AgentTargetField` 投影宿主 `targets.list`（daemon `hosts` + `targets`）；字段 `AgentHistoryField` 投影宿主 `sessions.history`（daemon `message.history`）；组合区块 `AgentChatSection` 将目标选择、历史与 `ChatComposer` 组合，发送经宿主 `sessions.send` 到 daemon `message.send`，对应现有 CLI `mobe message send`。没有新增 daemon 方法，也没有在浏览器传入 `from`、principal 或自造 conversation id。
 
 正式页与 J3 预览共用该区块。已有 `ChatController` 移至 feature 的 `api/chat-controller.ts`，由它集中转换宿主返回，并继续持有选中对象、草稿、历史与写操作状态；旧导入路径仅重导出同一组件和控制器，没有第二套状态。历史读取成功可显示消息；发送受理只表示服务接收，Agent 回复以权威历史为准。未知结果保留原请求并走 lookup/confirm，不自动重发。
 
@@ -27,7 +27,7 @@
 - `npm run typecheck`、`npm run build` 通过。
 - `npm run test -- chat-controller.test.ts chat-workspace.test.tsx chat-composer.test.tsx agent-chat-reference.test.tsx live-pages.test.tsx upstream-integration.test.tsx`：86/86 通过。新字段测试覆盖目录加载、空、失败、受控选择、禁用，以及历史加载、失败、陈旧和空状态。
 - `npm run verify:j3-browser`：开发/生产两种模式、4 种视口，8/8 通过。
-- 用 `hyprial gui dev --gui-home /home/lenovo/worktrees/gui-examples-agent-provider/gui --no-open --port 4189 --json` 启动本分支预览，启动记录确认 `mode=dev`、`dataMode=fixture`。在 J1 选择“首次设置已完成”、J3 选择“M-23 对话完成”，再点击“聊天”，共享 `AgentChatSection` 显示 Squire、用户消息及回复；输入 `CLI_DEV_AGENT_CHAT_CHECK` 后，消息与模拟回复均出现，消息数从 2 增至 4，浏览器无 page error。默认 J1“成功流程”仍有首次设置门禁，直接点“聊天”会回到首次设置；改变 J3 场景会重建模拟会话并返回“开始”页，需再点“聊天”。
+- 用 `mobe gui dev --gui-home /home/lenovo/worktrees/gui-examples-agent-provider/gui --no-open --port 4189 --json` 启动本分支预览，启动记录确认 `mode=dev`、`dataMode=fixture`。在 J1 选择“首次设置已完成”、J3 选择“M-23 对话完成”，再点击“聊天”，共享 `AgentChatSection` 显示 Squire、用户消息及回复；输入 `CLI_DEV_AGENT_CHAT_CHECK` 后，消息与模拟回复均出现，消息数从 2 增至 4，浏览器无 page error。默认 J1“成功流程”仍有首次设置门禁，直接点“聊天”会回到首次设置；改变 J3 场景会重建模拟会话并返回“开始”页，需再点“聊天”。
 - 全量 `npm run verify` 在 `npm run test` 阶段停下：761/762 通过，唯一失败为 dev-01 首次设置浏览器用例 `gui/tests/dev01-onboarding-browser.mjs:461`（旧 `.message` 断言期望 1，实际 0）。该失败已在本任务基线 `4959eda19` 独立复现，与聊天改动无关；由于早停，后续浏览器门禁须单独执行。
 - 独立运行旧 `gui/tests/live/browser.mjs` 时两种模式均在 Vite 启动阶段失败：它设置 `configFile: false`，未带入已有 `@` 路径别名，因此 `@/lib/utils` 无法解析、聊天按钮未渲染。此测试脚本及相关导入在任务 B 基线已有；它使用 HTTP stand-in，不作为真实 daemon 验收依据。真实隔离 daemon 验收见下文。
 
@@ -56,7 +56,7 @@ unknown 首次发送丢失响应，保留原 idempotency key 与草稿，点击�
 ### 最终补齐验收（代码 `bfe127b6d`）
 
 - B 焦点测试 28/28、typecheck/build、生产文案门禁 PASS（零禁用标记）；任务 A/B、完整 PR 和生产隔离补丁独立 review 均 PASS。
-- 实际 `hyprial gui dev --gui-home <本工作树>/gui --ip 127.0.0.1 --port 4189 --no-open --json`，J1 选“首次设置已完成”，再选“Agent chat 契约场景”并点击聊天。success/empty/error/unconfigured/unknown/failure 六场景 PASS；unknown 阻止重发，查询确认后用户消息恰好一条，pageErrors 为空。
+- 实际 `mobe gui dev --gui-home <本工作树>/gui --ip 127.0.0.1 --port 4189 --no-open --json`，J1 选“首次设置已完成”，再选“Agent chat 契约场景”并点击聊天。success/empty/error/unconfigured/unknown/failure 六场景 PASS；unknown 阻止重发，查询确认后用户消息恰好一条，pageErrors 为空。
 - `npm run verify:j3-browser`：开发/生产 × 四视口，8/8 PASS，原 J3 入口保留。
 - 完整 `npm run verify` 在 `ce252f41a` 为 786/787 PASS；唯一失败仍为基线已有的 `dev01-onboarding-browser.mjs:461` 旧 `.message` 断言。最后生产隔离补丁另跑上述焦点测试与构建门禁。全量链后续其他浏览器门禁未整体运行。
 - 最终代码重新运行真实隔离 daemon + 官方 GUI 宿主 + Chromium 验收 PASS，19.1 秒，证据 `/tmp/dev03-gui-live-vt4hkh6e/`；[摘要](images/agent-chat/isolated-acceptance.json)及桌面/窄屏截图已更新。回执丢失与重启恢复后，原浏览器 send 次数和 daemon 消息数均为 1。仍使用无模型受控 Agent，不证明真实模型或飞书往返。

@@ -1,7 +1,7 @@
 """Round-trip: DesiredState -> SQLite store -> DesiredState (U0a-2).
 
 Pins the PRODUCT reverse mapping
-``hyprial.daemon.impl.desired_state_sqlite.DesiredStateSqliteShadow.read_document``:
+``mobe.daemon.impl.desired_state_sqlite.DesiredStateSqliteShadow.read_document``:
 every assertion here goes through that src symbol, never through a
 test-local reimplementation.  That is what makes a mutation to the product
 reverse mapping (a dropped column, a renamed JSON key) turn these tests red.
@@ -47,17 +47,17 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.desired_state import (
+from mobe.daemon.impl.desired_state import (
     DesiredState,
     DesiredStateStore,
     InteractiveSession,
     PendingSessionAgentEffect,
 )
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
-from hyprial.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
-from hyprial.kernel import LifecycleMutationRequest
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
+from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
+from mobe.kernel import LifecycleMutationRequest
 
 # Canonical encoding of the authoritative file: exactly what
 # DesiredStateStore._atomic_json_write does (json.dump with indent=2,
@@ -104,7 +104,7 @@ def populate(store: DesiredStateStore) -> None:
             idle_timeout_seconds=30.0,
             containerized=True,
             pinned_owner="owner-1",
-            container_image="hyprial-worker:latest",
+            container_image="mobe-worker:latest",
             model_provider="openai",
             model="gpt-5.2",
         )

@@ -3,8 +3,8 @@ import time
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.daemon.impl.transport.presence_actor import PresenceAuthority
+from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.daemon.impl.transport.presence_actor import PresenceAuthority
 
 
 def _wait(predicate):

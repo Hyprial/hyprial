@@ -16,11 +16,11 @@ from collections.abc import Callable, Iterator
 
 import pytest
 
-from hyprial.daemon.impl.transport.keys import KeySpace
-from hyprial.daemon.impl.transport.zenoh.presence import LivelinessDirectory
-from hyprial.daemon.impl.transport.zenoh.config import ZenohConfig
-from hyprial.daemon.impl.transport.zenoh import transport as transport_module
-from hyprial.daemon.impl.transport.zenoh.transport import ZenohTransport
+from mobe.daemon.impl.transport.keys import KeySpace
+from mobe.daemon.impl.transport.zenoh.presence import LivelinessDirectory
+from mobe.daemon.impl.transport.zenoh.config import ZenohConfig
+from mobe.daemon.impl.transport.zenoh import transport as transport_module
+from mobe.daemon.impl.transport.zenoh.transport import ZenohTransport
 
 
 def _endpoint() -> str:

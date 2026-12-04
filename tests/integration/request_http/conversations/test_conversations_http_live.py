@@ -9,7 +9,7 @@ this module drives them through the real HTTP entry only.
 
 from __future__ import annotations
 
-from hyprial.kernel import daemon_request_once
+from mobe.kernel import daemon_request_once
 
 from tests.integration.request_http.conftest import Isolation
 

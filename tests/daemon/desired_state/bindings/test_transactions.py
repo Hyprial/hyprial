@@ -2,8 +2,8 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.desired_state.store import DesiredStateStore
-from hyprial.kernel import DesiredStateError, HarnessLaunchSpec
+from mobe.daemon.impl.desired_state.store import DesiredStateStore
+from mobe.kernel import DesiredStateError, HarnessLaunchSpec
 
 
 def candidate(model="hy4-flash"):
@@ -57,7 +57,7 @@ def test_prepare_before_first_launch_and_finalize_once(tmp_path):
 def test_prepare_acknowledges_commit_before_projection_reload(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
-    for variable in ("HOME", "USERPROFILE", "HYPRIAL_HOME"):
+    for variable in ("HOME", "USERPROFILE", "MOBE_HOME"):
         monkeypatch.setenv(variable, str(home))
 
     control = DesiredStateStore(home / "control" / "desired-state.json")

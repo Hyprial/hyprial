@@ -6,13 +6,13 @@ import json
 import re
 from pathlib import Path
 
-from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkSdkError
-from hyprial.daemon.impl.adapters.user_delivery.receiver import (
+from mobe.daemon.impl.adapters.lark.outbound.sdk_base import LarkSdkError
+from mobe.daemon.impl.adapters.user_delivery.receiver import (
     ReceiverUserDelivery,
     UserDeliveryLedger,
     UserDeliveryRequest,
 )
-from hyprial.identity import UserStore, read_home_binding
+from mobe.identity import UserStore, read_home_binding
 from tests.daemon.acceptance.acceptance_support import send
 from tests.daemon.conversations.bypass.bypass_support import settle, stored
 from tests.daemon.conversations.user_target.user_target_support import (
@@ -40,8 +40,8 @@ def check_sample(name: str, actual: dict) -> None:
 def test_delivered_installation(golden_daemon, monkeypatch) -> None:
     booted = boot_with_user_agent(golden_daemon, monkeypatch)
     app = booted.app
-    inventory = installed_identity(app.hyprial_home)
-    inventory["effectiveGrantIds"] = installed_grants(app.hyprial_home)
+    inventory = installed_identity(app.mobe_home)
+    inventory["effectiveGrantIds"] = installed_grants(app.mobe_home)
     normal = app.handle("agent.list", {})["agents"]
     inclusive = app.handle("agent.list", {"includeUserAgent": True})["agents"]
     inventory["registry"] = {
@@ -102,7 +102,7 @@ def test_unknown_push_reopens_original_receipt(golden_daemon, monkeypatch) -> No
         monkeypatch,
         {"oc_dm_chat": LarkSdkError("no message id")},
     )
-    path = app.hyprial_home / "state" / "user-deliveries.json"
+    path = app.mobe_home / "state" / "user-deliveries.json"
     request = UserDeliveryRequest(
         message_id="m-uc01-unknown",
         idempotency_key="uc01-unknown",
@@ -165,12 +165,12 @@ def test_guest_has_no_trusted_home_binding(tmp_path) -> None:
     home = tmp_path / "guest-home"
     home.mkdir(mode=0o700)
     store_path = home / "state" / "users.sqlite3"
-    users = UserStore(store_path, hyprial_home=home)
+    users = UserStore(store_path, mobe_home=home)
     try:
         created = users.add_user(kind="guest", nickname=OWNER, confirmed_by=OWNER)
     finally:
         users.close()
-    users = UserStore(store_path, hyprial_home=home)
+    users = UserStore(store_path, mobe_home=home)
     try:
         guest = users.get_user(created.user_key)
         assert guest is not None and re.fullmatch(r"guest-[0-9a-f]{8}", guest.user_key)

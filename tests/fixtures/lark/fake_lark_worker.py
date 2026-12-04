@@ -22,18 +22,18 @@ def stop(_signum: int, _frame: object) -> None:
 signal.signal(signal.SIGTERM, stop)
 signal.signal(signal.SIGINT, stop)
 name = sys.argv[-1]
-ready_delay = float(os.environ.get("HYPRIAL_FAKE_LARK_READY_DELAY", "0"))
-ready_release = os.environ.get("HYPRIAL_FAKE_LARK_READY_RELEASE")
+ready_delay = float(os.environ.get("MOBE_FAKE_LARK_READY_DELAY", "0"))
+ready_release = os.environ.get("MOBE_FAKE_LARK_READY_RELEASE")
 if ready_delay > 0 or ready_release:
     # Test-only synchronization seam.  The production launcher never sets this
     # variable; regression tests use it to prove that the daemon has entered a
     # pre-ready gate without relying on import time or scheduler timing.
-    delay_probe = os.environ.get("HYPRIAL_FAKE_LARK_DELAY_PROBE")
+    delay_probe = os.environ.get("MOBE_FAKE_LARK_DELAY_PROBE")
     if delay_probe:
         Path(delay_probe).write_text(
             json.dumps(
                 {
-                    "nonce": os.environ.get("HYPRIAL_FAKE_LARK_DELAY_NONCE"),
+                    "nonce": os.environ.get("MOBE_FAKE_LARK_DELAY_NONCE"),
                     "workerPid": os.getpid(),
                     "daemonMarkerExisted": (
                         Path(os.environ["HARNESS_STATE_DIR"]) / "daemon.json"
@@ -59,7 +59,7 @@ if running:
         flush=True,
     )
     payload = json.dumps({"status": "online", "name": name})
-    ready_fd = os.environ.get("HYPRIAL_LARK_READY_FD")
+    ready_fd = os.environ.get("MOBE_LARK_READY_FD")
     if ready_fd:
         os.write(int(ready_fd), payload.encode("utf-8") + b"\n")
     else:
@@ -70,12 +70,12 @@ while running:
 # Optional exact cleanup proof for subprocess lifecycle regressions.  The
 # production launcher never sets this variable; a test that owns this worker
 # can require the marker before deleting its isolated state root.
-stop_probe = os.environ.get("HYPRIAL_FAKE_LARK_STOP_PROBE")
+stop_probe = os.environ.get("MOBE_FAKE_LARK_STOP_PROBE")
 if stop_probe:
     Path(stop_probe).write_text(
         json.dumps(
             {
-                "nonce": os.environ.get("HYPRIAL_FAKE_LARK_DELAY_NONCE"),
+                "nonce": os.environ.get("MOBE_FAKE_LARK_DELAY_NONCE"),
                 "workerPid": os.getpid(),
             }
         ),

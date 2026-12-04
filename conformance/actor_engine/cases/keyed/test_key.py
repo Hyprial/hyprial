@@ -9,9 +9,9 @@
 #   item; the fifth review follow-up). The native backend exposes conformance-only
 #   holds (`_test_pump_start_hold_reached` / `_test_release_pump_start_hold`)
 #   at two one-shot park points selected at engine construction:
-#   HYPRIAL_ACTOR_TEST_PUMP_START_HOLD parks one keyed spawn after the pump
+#   MOBE_ACTOR_TEST_PUMP_START_HOLD parks one keyed spawn after the pump
 #   is established and registered but before the installation adjudication
-#   (GIL released, no engine lock held); HYPRIAL_ACTOR_TEST_PUMP_GATE_HOLD
+#   (GIL released, no engine lock held); MOBE_ACTOR_TEST_PUMP_GATE_HOLD
 #   parks right after the spawnability gate, before the pump is established,
 #   so a shutdown completing there must arbitrate against the establishment
 #   failure instead of the gate refusal (KEY-14). The reference backend
@@ -70,7 +70,7 @@ class _PumpStartHold:
         self.release_gate = threading.Event()
         self.native = not backend.__name__.endswith("reference_abi")
         if self.native:
-            monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_START_HOLD", "1")
+            monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_START_HOLD", "1")
             return
         real_start = threading.Thread.start
 
@@ -303,7 +303,7 @@ def test_factory_and_pump_failures_release_the_key(
         hp = make_harness()
         hp.engine._test_pump_start_failure = True
     else:
-        monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_START_FAILURE", "1")
+        monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_START_FAILURE", "1")
         hp = Harness(backend, kind="python")
     try:
         with pytest.raises(hp.module.ActorSpawnError, match="injected pump start failure") as caught:
@@ -616,7 +616,7 @@ def test_pump_start_failure_and_shutdown_arbitrate_without_residue(
         failed_hp = make_harness()
         failed_hp.engine._test_pump_start_failure = True
     else:
-        monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_START_FAILURE", "1")
+        monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_START_FAILURE", "1")
         failed_hp = make_harness()
     with pytest.raises(failed_hp.module.ActorSpawnError, match="injected pump start failure") as caught:
         _spawn(failed_hp, "cell", "c.14", "pump-fail")
@@ -670,8 +670,8 @@ def test_pump_start_failure_and_shutdown_arbitrate_without_residue(
 
         monkeypatch.setattr(threading.Thread, "start", fail_after_park)
     else:
-        monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_GATE_HOLD", "1")
-        monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_START_FAILURE", "1")
+        monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_GATE_HOLD", "1")
+        monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_START_FAILURE", "1")
         race_hp = make_harness()
     race_engine = race_hp.engine
     thread, result = _spawn_in_thread(race_hp, "race-fail", "cell", "c.14c", race_hp.factory())

@@ -12,39 +12,39 @@ import json
 from dataclasses import dataclass
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.errors import (
+from mobe.daemon.impl.application.onboarding.errors import (
     OnboardingGatewayError,
 )
-from hyprial.daemon.impl.application.onboarding.provisioning import (
+from mobe.daemon.impl.application.onboarding.provisioning import (
     DeviceProvisioningError,
 )
-from hyprial.daemon.impl.application.onboarding.service import (
+from mobe.daemon.impl.application.onboarding.service import (
     BootstrapOnboardingGateway,
     PromotionFinalizer,
     ServingOnboardingGateway,
     TrustedScope,
 )
-from hyprial.daemon.impl.onboarding.first_run import FirstRunStore
-from hyprial.daemon.impl.onboarding.operations import OperationService
-from hyprial.daemon.impl.onboarding.operations.service import (
+from mobe.daemon.impl.onboarding.first_run import FirstRunStore
+from mobe.daemon.impl.onboarding.operations import OperationService
+from mobe.daemon.impl.onboarding.operations.service import (
     ControllerIdentity,
     RecoveryAuthority,
 )
-from hyprial.daemon.impl.onboarding.runtime import (
+from mobe.daemon.impl.onboarding.runtime import (
     BOOTSTRAP_OPERATION_CONFLICT,
     BootstrapError,
     BootstrapRuntime,
 )
-from hyprial.daemon.impl.request_catalog.onboarding import (
+from mobe.daemon.impl.request_catalog.onboarding import (
     AUTH_OPERATION_CONFLICT,
     CallContext,
     Surface,
 )
-from hyprial.daemon.impl.request_catalog.onboarding.specs import (
+from mobe.daemon.impl.request_catalog.onboarding.specs import (
     DEVICE_ENSURE_FAILED,
     REGISTRATION_UNAVAILABLE,
 )
-from hyprial.identity import (
+from mobe.identity import (
     AuthProfile,
     IdentityBegin,
     IdentityPublicState,
@@ -52,7 +52,7 @@ from hyprial.identity import (
     OnboardingSubject,
     read_onboarding_subject,
 )
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 ISSUER = "https://issuer.example.test"
 OWNER = "alice@example.test"
@@ -145,7 +145,7 @@ class FakeProvisioner:
 
 @pytest.fixture(autouse=True)
 def empty_override(monkeypatch):
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
 
 
 def _admit(home, fake: FakeIdentity) -> BootstrapRuntime:
@@ -179,7 +179,7 @@ def _write_identity(
 
 
 def _write_device(home) -> None:
-    from hyprial.identity import DeviceRecord, write_device_record
+    from mobe.identity import DeviceRecord, write_device_record
 
     write_device_record(
         home,

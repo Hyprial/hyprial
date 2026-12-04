@@ -2,7 +2,7 @@
 
 import json
 
-from hyprial.kernel import daemon_request_once
+from mobe.kernel import daemon_request_once
 from tests.integration.request_http.conftest import DaemonProcess, Isolation, running_http
 
 

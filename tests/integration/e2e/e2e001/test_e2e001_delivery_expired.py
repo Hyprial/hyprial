@@ -14,7 +14,7 @@ PORTS = ROOT / "contract" / "e2e" / "_two_machine" / "ports.py"
 STATUS_QUERY = (
     ROOT
     / "src"
-    / "hyprial"
+    / "mobe"
     / "daemon"
     / "impl"
     / "application"

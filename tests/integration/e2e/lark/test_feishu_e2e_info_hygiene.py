@@ -45,7 +45,7 @@ def test_reauth_preflight_helpers_use_adapter_user_auth_argv(
     finally:
         sys.path.remove(str(scenario_root))
 
-    executable = "/tmp/hyprial-under-test"
+    executable = "/tmp/mobe-under-test"
     calls: list[list[str]] = []
 
     def run(command: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
@@ -54,14 +54,14 @@ def test_reauth_preflight_helpers_use_adapter_user_auth_argv(
             command, 0, stdout='{"ok":true,"status":"ready"}', stderr=""
         )
 
-    monkeypatch.setenv("HYPRIAL_BIN", executable)
+    monkeypatch.setenv("MOBE_BIN", executable)
     monkeypatch.setattr(identity.subprocess, "run", run)
     assert identity._lark_reauth_check_summary(
         _ports=SimpleNamespace(entrypoint=ROOT / "contract" / "e2e" / "runner.py")
     ) == "adapter user-auth check status=ready"
 
     entry = {
-        "os": SimpleNamespace(environ={"HYPRIAL_BIN": executable}),
+        "os": SimpleNamespace(environ={"MOBE_BIN": executable}),
         "Path": Path,
         "__file__": str(ROOT / "contract" / "e2e" / "runner.py"),
         "subprocess": SimpleNamespace(run=run),
@@ -286,7 +286,7 @@ def test_a10_rejects_raw_sensitive_ids() -> None:
 
 def test_committed_guidance_has_no_raw_chat_id_or_person_specific_path() -> None:
     paths = (
-        ROOT / ".agents" / "skills" / "hyprial-e2e" / "SKILL.md",
+        ROOT / ".agents" / "skills" / "mobe-e2e" / "SKILL.md",
         ROOT / "contract" / "e2e" / "04-feishu-roundtrip.md",
         ROOT / "contract" / "e2e" / "06-resident-providers.md",
         ROOT / "contract" / "e2e" / "feishu-live-roundtrip-evidence.md",

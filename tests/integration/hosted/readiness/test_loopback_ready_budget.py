@@ -154,7 +154,7 @@ def test_never_ready_exits_nonzero_with_diagnostics_and_cleanup(tmp_path: Path) 
                                    anthropic_base_url="http://127.0.0.1/unused")
         module.time = Clock()
         module._require_harnesses = lambda: None
-        module.hyprial_executable = lambda: "hyprial-test"
+        module.mobe_executable = lambda: "mobe-test"
         module._git_workspace = lambda path: None
         module._configure_agent = lambda *args: None
         # The SDK pre-warm has its own tests (tests/integration/hosted/gate/);

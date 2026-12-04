@@ -13,16 +13,16 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding import (
+from mobe.daemon.impl.application.onboarding import (
     _OnboardingAssemblyMixin,
     admitted_onboarding_context,
     current_onboarding_context,
 )
-from hyprial.daemon.impl.request_catalog.onboarding import (
+from mobe.daemon.impl.request_catalog.onboarding import (
     CallContext,
     Surface,
 )
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 SURFACE = Surface("home-binding", "host-control", "view", "generation-1")
 
@@ -75,7 +75,7 @@ class _BaseApplication:
 
     def __init__(self, home: Path) -> None:
         self.events: list[str] = []
-        self.hyprial_home = home
+        self.mobe_home = home
         self.state_dir = home / "state"
         self.state_dir.mkdir(mode=0o700, exist_ok=True)
 

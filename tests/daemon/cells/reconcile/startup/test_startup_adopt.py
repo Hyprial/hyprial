@@ -15,45 +15,45 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application.actors.harness_args import (
+from mobe.daemon.impl.application.actors.harness_args import (
     _HarnessArgsLifecycleMixin,
 )
-from hyprial.daemon.impl.cells.reconcile import (
+from mobe.daemon.impl.cells.reconcile import (
     CellReconcileState,
     MemberEffectAction,
     MemberEffectCompletion,
     MemberEffectIntent,
     ReconcileMemberPhase,
 )
-from hyprial.daemon.impl.cells.reconcile.policy import MemberLaunchPolicies
-from hyprial.daemon.impl.cells.reconcile.effects import (
+from mobe.daemon.impl.cells.reconcile.policy import MemberLaunchPolicies
+from mobe.daemon.impl.cells.reconcile.effects import (
     DesiredMemberSpec,
     DictLocalMemberFacts,
     ReconcileFence,
     ReconcileMemberKey,
 )
-from hyprial.daemon.impl.composition.actors import ActorHostRegistry
-from hyprial.daemon.impl.composition.cells import agents as cell_agents
-from hyprial.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
-from hyprial.daemon.impl.composition.cells.reconcile import (
+from mobe.daemon.impl.composition.actors import ActorHostRegistry
+from mobe.daemon.impl.composition.cells import agents as cell_agents
+from mobe.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
+from mobe.daemon.impl.composition.cells.reconcile import (
     AppMemberEffectPort,
     CellReconcileStartBarrier,
 )
-from hyprial.daemon.impl.composition.events import CorrelatedDomainEvents
-from hyprial.daemon.impl.composition.harness_ports import HarnessPortClient
-from hyprial.daemon.impl.desired_state import DesiredState, DesiredStateStore
-from hyprial.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.lifecycle_manager import _LifecycleStore
-from hyprial.daemon.impl.lifecycle_manager.steps import (
+from mobe.daemon.impl.composition.events import CorrelatedDomainEvents
+from mobe.daemon.impl.composition.harness_ports import HarnessPortClient
+from mobe.daemon.impl.desired_state import DesiredState, DesiredStateStore
+from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
+from mobe.daemon.impl.lifecycle_manager import _LifecycleStore
+from mobe.daemon.impl.lifecycle_manager.steps import (
     CELL_MEMBER_ENSURE,
     CELL_MEMBER_STOP,
     cell_member_effect_operation_id,
 )
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.state_db import StateDatabase
-from hyprial.identity import org_space_name
-from hyprial.identity.impl.agents import Agent
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.state_db import StateDatabase
+from mobe.identity import org_space_name
+from mobe.identity.impl.agents import Agent
+from mobe.kernel import HarnessLaunchSpec
 from tests.daemon.cells.actor.actor_support import wait_until
 from tests.daemon.cells.reconcile.test_daemon_reconcile_e2e import (
     _AgentDirectory,
@@ -140,7 +140,7 @@ class _World:
         self.barrier = barrier
         self.app = SimpleNamespace(
             state_dir=state_dir,
-            hyprial_home=tmp_path / "home",
+            mobe_home=tmp_path / "home",
             owner="alice",
             user_id=uid_for("user:alice"),
             user_issuer="",

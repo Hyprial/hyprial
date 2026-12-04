@@ -4,8 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from hyprial.kernel import LifecycleTarget
-from hyprial.daemon.impl.lifecycle.observation.projection import LifecycleObservationProjection
+from mobe.kernel import LifecycleTarget
+from mobe.daemon.impl.lifecycle.observation.projection import LifecycleObservationProjection
 
 
 TARGET = LifecycleTarget("host", "harness.lifecycle", "agent:owner:host:worker/incarnation")

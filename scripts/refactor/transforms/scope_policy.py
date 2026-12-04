@@ -55,7 +55,7 @@ PROTECTED_EXACT = frozenset(
 UNKNOWN_TREE_PREFIXES = ("vendor/", "thirdparty/", "external/", "node_modules/")
 # The positive allowlist of top-level scopes the Python line may rewrite.
 KNOWN_WRITABLE_BUCKETS = {
-    "src/hyprial": "product",
+    "src/mobe": "product",
     "tests": "tests",
     "scripts": "scripts",
     "contract": "contract",

@@ -19,9 +19,9 @@ from dataclasses import dataclass, field
 import time
 from typing import Any
 
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.identity import DirectoryDevice
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.identity import DirectoryDevice
 
 from ..support import Peer, Peers
 

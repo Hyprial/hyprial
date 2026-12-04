@@ -2,8 +2,8 @@
 
 Source of truth: `docs/design/provider-key-contract-freeze-2026-11-03.md` §5 (MethodSpec),
 §5.3 (GUI admission), §7.2 (errors), HQ rulings F-1 and F-9. This page records what the
-daemon declares in `hyprial.daemon.impl.provider_keys.ipc` (`PROVIDER_KEY_BINDINGS`) and
-what `contract/daemon-request/openapi.json` (`x-hyprial-methods`) exports. Record and
+daemon declares in `mobe.daemon.impl.provider_keys.ipc` (`PROVIDER_KEY_BINDINGS`) and
+what `contract/daemon-request/openapi.json` (`x-mobe-methods`) exports. Record and
 envelope formats are in `contract/identity/provider-keys.md`.
 
 ## Common declaration
@@ -111,7 +111,7 @@ persisted in `H/settings.json` as the camelCase section `providerKeys` with key
 {"providerKeys": {"authority": "owner-keys"}}
 ```
 
-One reader, `hyprial.daemon.impl.provider_keys.storage.gate.authority`, serves the seven
+One reader, `mobe.daemon.impl.provider_keys.storage.gate.authority`, serves the seven
 methods, managed-worker launch injection and the legacy `agent.secret.*` adapter. It is read
 on every use, never cached, and has no environment override and no writer.
 

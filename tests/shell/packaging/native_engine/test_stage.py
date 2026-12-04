@@ -1,8 +1,8 @@
-"""The wheel's native actor engine stage (``hyprial._core.actors``).
+"""The wheel's native actor engine stage (``mobe._core.actors``).
 
-The Hatch hook compiles ``crates/hyprial-py`` with cargo, verifies the module
+The Hatch hook compiles ``crates/mobe-py`` with cargo, verifies the module
 (import + ``ENGINE_ABI_VERSION == 1``, no libpython, glibc floor) and
-force-includes it as ``hyprial/_core/actors.abi3.so`` under a
+force-includes it as ``mobe/_core/actors.abi3.so`` under a
 ``cp312-abi3-<plat>`` tag.  These tests drive the real hook and helper with a
 recording fake cargo, so no Rust toolchain is needed; only the import probe
 is replaced, because the fake cargo cannot produce a loadable extension.
@@ -26,13 +26,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.shell.impl.packaging import native_engine
-from hyprial.shell.impl.packaging.tailcat_wheel import TARGET_ENV, host_target
+from mobe.shell.impl.packaging import native_engine
+from mobe.shell.impl.packaging.tailcat_wheel import TARGET_ENV, host_target
 
 REPO = Path(__file__).resolve().parents[4]
-HOOK_PATH = REPO / "src/hyprial/gui_build_hook.py"
-SKIP_ENV = "HYPRIAL_BUILD_SKIP_NATIVE"
-WORKER_ENV = "HYPRIAL_BUILD_WORKER_WHEEL"
+HOOK_PATH = REPO / "src/mobe/gui_build_hook.py"
+SKIP_ENV = "MOBE_BUILD_SKIP_NATIVE"
+WORKER_ENV = "MOBE_BUILD_WORKER_WHEEL"
 
 
 def _hook_module():
@@ -52,7 +52,7 @@ def _hook_module():
             setattr(sys.modules[parent], child.split(".")[-1], sys.modules[child])
         sys.modules[names[-1]].BuildHookInterface = type("BuildHookInterface", (), {})
     spec = importlib.util.spec_from_file_location(
-        "hyprial_gui_build_hook_native_stage", HOOK_PATH
+        "mobe_gui_build_hook_native_stage", HOOK_PATH
     )
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
@@ -72,12 +72,12 @@ def _hook(module, root: Path, *, target_name: str = "wheel"):
 
 def _crates_root(tmp_path: Path) -> Path:
     root = tmp_path / "root"
-    source = root / "crates" / "hyprial-py" / "src"
+    source = root / "crates" / "mobe-py" / "src"
     source.mkdir(parents=True)
     (root / "crates" / "Cargo.toml").write_text("[workspace]\n", encoding="utf-8")
     (root / "crates" / "Cargo.lock").write_text("version = 4\n", encoding="utf-8")
-    (root / "crates" / "hyprial-py" / "Cargo.toml").write_text(
-        '[package]\nname = "hyprial-py"\n\n[dependencies]\n'
+    (root / "crates" / "mobe-py" / "Cargo.toml").write_text(
+        '[package]\nname = "mobe-py"\n\n[dependencies]\n'
         'pyo3 = { version = "0.30", features = ["abi3-py312", "py-clone"] }\n',
         encoding="utf-8",
     )
@@ -192,14 +192,14 @@ def test_opt_out_is_only_the_exact_value_one() -> None:
 @pytest.mark.parametrize(
     ("target", "path"),
     [
-        ("linux/amd64", "hyprial/_core/actors.abi3.so"),
-        ("darwin/arm64", "hyprial/_core/actors.abi3.so"),
-        ("windows/amd64", "hyprial/_core/actors.pyd"),
+        ("linux/amd64", "mobe/_core/actors.abi3.so"),
+        ("darwin/arm64", "mobe/_core/actors.abi3.so"),
+        ("windows/amd64", "mobe/_core/actors.pyd"),
     ],
 )
 def test_the_module_lands_at_the_r5_path(target: str, path: str) -> None:
     assert native_engine.wheel_module_path(target) == path
-    assert native_engine.MODULE_NAME == "hyprial._core.actors"
+    assert native_engine.MODULE_NAME == "mobe._core.actors"
 
 
 def test_the_wheel_tag_is_cp312_abi3_on_the_existing_platform_tag() -> None:
@@ -220,7 +220,7 @@ def test_cargo_runs_the_exact_adr_command(tmp_path: Path) -> None:
         "--manifest-path",
         str(root / "crates/Cargo.toml"),
         "-p",
-        "hyprial-py",
+        "mobe-py",
         "--features",
         "extension-module",
         "--message-format=json-render-diagnostics",
@@ -245,8 +245,8 @@ def test_the_artifact_comes_from_cargo_messages() -> None:
             json.dumps(
                 {
                     "reason": "compiler-artifact",
-                    "target": {"name": "hyprial_core", "kind": ["lib"]},
-                    "filenames": ["/t/libhyprial_core.rlib"],
+                    "target": {"name": "mobe_core", "kind": ["lib"]},
+                    "filenames": ["/t/libmobe_core.rlib"],
                 }
             ),
             json.dumps(
@@ -356,7 +356,7 @@ def test_the_source_digest_follows_sources_and_ignores_target_dirs(tmp_path: Pat
     (target / "libactors.so").write_bytes(b"build output")
     (root / "crates" / "target-ft").mkdir()
     assert native_engine.source_digest(root) == before
-    (root / "crates" / "hyprial-py" / "src" / "lib.rs").write_text("// changed\n", encoding="utf-8")
+    (root / "crates" / "mobe-py" / "src" / "lib.rs").write_text("// changed\n", encoding="utf-8")
     assert native_engine.source_digest(root) != before
 
 
@@ -384,8 +384,8 @@ def test_editable_verification_rejects_stale_unstamped_and_foreign_modules(
     root = _crates_root(tmp_path)
     module = _stage_editable(root)
     monkeypatch.setattr(native_engine, "probe_abi_version", lambda path, python: 1)
-    (root / "crates" / "hyprial-py" / "src" / "lib.rs").write_text("// edited\n", encoding="utf-8")
-    with pytest.raises(native_engine.NativeEngineError, match="stale.*HYPRIAL_BUILD_NATIVE=1"):
+    (root / "crates" / "mobe-py" / "src" / "lib.rs").write_text("// edited\n", encoding="utf-8")
+    with pytest.raises(native_engine.NativeEngineError, match="stale.*MOBE_BUILD_NATIVE=1"):
         native_engine.verify_editable(root)
     native_engine.write_stamp(root, module, features="extension-module", profile="release")
     module.write_bytes(b"swapped module")
@@ -393,7 +393,7 @@ def test_editable_verification_rejects_stale_unstamped_and_foreign_modules(
         native_engine.verify_editable(root)
     native_engine.stamp_path(module).unlink()
     with pytest.raises(
-        native_engine.NativeEngineError, match="no readable build stamp.*HYPRIAL_BUILD_NATIVE=1"
+        native_engine.NativeEngineError, match="no readable build stamp.*MOBE_BUILD_NATIVE=1"
     ):
         native_engine.verify_editable(root)
     native_engine.write_stamp(root, module, features="extension-module", profile="release")
@@ -429,7 +429,7 @@ def test_hook_wheel_stages_the_module_with_the_abi3_tag(
 
     target = host_target()
     staged = {destination: source for source, destination in build_data["force_include"].items()}
-    expected = "hyprial/_core/actors.pyd" if target.startswith("windows/") else "hyprial/_core/actors.abi3.so"
+    expected = "mobe/_core/actors.pyd" if target.startswith("windows/") else "mobe/_core/actors.abi3.so"
     assert list(staged) == [expected]
     assert Path(staged[expected]).read_bytes() == b"native engine bytes"
     platform_tag = module._TAILCAT_TOOLS["platform_tag"](target)
@@ -438,7 +438,7 @@ def test_hook_wheel_stages_the_module_with_the_abi3_tag(
     log = (tmp_path / "cargo.log").read_text(encoding="utf-8").splitlines()
     assert log[0] == (
         f"build --release --locked --manifest-path {root / 'crates/Cargo.toml'} "
-        "-p hyprial-py --features extension-module --message-format=json-render-diagnostics"
+        "-p mobe-py --features extension-module --message-format=json-render-diagnostics"
     )
     assert log[1] == f"PYO3_PYTHON={os.path.abspath(sys.executable)}"
     assert log[2] == "RUSTUP_TOOLCHAIN=1.93.1"
@@ -483,8 +483,8 @@ def test_the_worker_wheel_keeps_the_native_stage(
     _hook(module, root).initialize("standard", build_data)
 
     destinations = sorted(build_data["force_include"].values())
-    assert len(destinations) == 1 and destinations[0].startswith("hyprial/_core/actors.")
-    assert not any(d.startswith(("hyprial/_bin/", "hyprial/_gui/")) for d in destinations)
+    assert len(destinations) == 1 and destinations[0].startswith("mobe/_core/actors.")
+    assert not any(d.startswith(("mobe/_bin/", "mobe/_gui/")) for d in destinations)
     assert build_data["tag"].startswith("cp312-abi3-")
 
 
@@ -511,7 +511,7 @@ def test_the_tailcat_escape_hatch_is_not_a_native_opt_out(
 ) -> None:
     module = _hook_module()
     monkeypatch.setenv(WORKER_ENV, "1")
-    monkeypatch.setenv("HYPRIAL_TAILCAT_ALLOW_MISSING", "1")
+    monkeypatch.setenv("MOBE_TAILCAT_ALLOW_MISSING", "1")
     with pytest.raises(module.NativeEngineError):
         _hook(module, _crates_root(tmp_path)).initialize("standard", {"force_include": {}})
 
@@ -593,7 +593,7 @@ def _write_prebuilt(
     module_name: str | None = None,
     engine_abi_version: int = 1,
     platform_tag: str | None = None,
-    schema: str = "hyprial.native-prebuilt/v1",
+    schema: str = "mobe.native-prebuilt/v1",
 ) -> tuple[Path, Path]:
     directory = tmp_path / "prebuilt"
     folder = directory / target.replace("/", "-")
@@ -622,7 +622,7 @@ def _write_prebuilt(
 
 
 _TAILCAT_TOOLS = runpy.run_path(
-    str(REPO / "src/hyprial/shell/impl/packaging/tailcat_wheel.py")
+    str(REPO / "src/mobe/shell/impl/packaging/tailcat_wheel.py")
 )
 
 
@@ -643,7 +643,7 @@ def test_prebuilt_stage_copies_a_host_module_without_cargo(
     hook.initialize("standard", build_data)
 
     staged = {destination: Path(source) for source, destination in build_data["force_include"].items()}
-    expected = "hyprial/_core/actors.pyd" if target.startswith("windows/") else "hyprial/_core/actors.abi3.so"
+    expected = "mobe/_core/actors.pyd" if target.startswith("windows/") else "mobe/_core/actors.abi3.so"
     assert list(staged) == [expected]
     assert staged[expected].read_bytes() == source.read_bytes()
     assert build_data["tag"] == f"cp312-abi3-{_TAILCAT_TOOLS['platform_tag'](target)}"
@@ -669,7 +669,7 @@ def test_prebuilt_cross_target_skips_the_host_only_preflight(
     _hook(module, root).initialize("standard", build_data)
 
     staged = {destination: Path(source) for source, destination in build_data["force_include"].items()}
-    expected = "hyprial/_core/actors.pyd" if target.startswith("windows/") else "hyprial/_core/actors.abi3.so"
+    expected = "mobe/_core/actors.pyd" if target.startswith("windows/") else "mobe/_core/actors.abi3.so"
     assert list(staged) == [expected]
     assert build_data["tag"] == f"cp312-abi3-{_TAILCAT_TOOLS['platform_tag'](target)}"
 
@@ -775,7 +775,7 @@ def test_prebuilt_rejects_a_manifest_with_another_schema(
     module = _hook_module()
     root = _crates_root(tmp_path)
     directory, _ = _write_prebuilt(
-        tmp_path, root, host_target(), schema="hyprial.native-prebuilt/v0"
+        tmp_path, root, host_target(), schema="mobe.native-prebuilt/v0"
     )
     with pytest.raises(module.NativeEngineError, match="schema"):
         module._NATIVE_TOOLS["verify_prebuilt"](

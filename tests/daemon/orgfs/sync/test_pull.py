@@ -18,10 +18,10 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.storage.blobs import BlobStore
-from hyprial.daemon.impl.orgfs.sync import SyncError
-from hyprial.daemon.impl.orgfs.sync.interface import ORGFS_PAGE_BYTES, SYNC_DEPENDENCY_RETRY_LIMIT
-from hyprial.daemon.impl.transport import KeySpace
+from mobe.daemon.impl.orgfs.storage.blobs import BlobStore
+from mobe.daemon.impl.orgfs.sync import SyncError
+from mobe.daemon.impl.orgfs.sync.interface import ORGFS_PAGE_BYTES, SYNC_DEPENDENCY_RETRY_LIMIT
+from mobe.daemon.impl.transport import KeySpace
 
 from tests.daemon.orgfs.sync.support.bus import Bus
 from tests.daemon.orgfs.sync.support.nodes import SPACE, converge, make_node, same_state, settle

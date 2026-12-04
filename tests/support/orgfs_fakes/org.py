@@ -23,7 +23,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from hyprial.daemon.impl.orgfs.api import (
+from mobe.daemon.impl.orgfs.api import (
     NodeInfo,
     OrgFsError,
     SpaceInfo,

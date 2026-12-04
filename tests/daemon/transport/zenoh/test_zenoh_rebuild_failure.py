@@ -14,9 +14,9 @@ import socket
 
 import pytest
 
-from hyprial.daemon.impl.transport.zenoh import transport as transport_module
-from hyprial.daemon.impl.transport.zenoh.config import ZenohConfig
-from hyprial.daemon.impl.transport.zenoh.transport import ZenohTransport
+from mobe.daemon.impl.transport.zenoh import transport as transport_module
+from mobe.daemon.impl.transport.zenoh.config import ZenohConfig
+from mobe.daemon.impl.transport.zenoh.transport import ZenohTransport
 
 
 def _endpoint() -> str:

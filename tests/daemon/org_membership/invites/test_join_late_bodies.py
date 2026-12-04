@@ -43,22 +43,22 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.composition.actors import ActorHostRegistry
-from hyprial.daemon.impl.org.network import ipc
-from hyprial.daemon.impl.org.cell_actor.registry import close_org_cell_actors
-from hyprial.daemon.impl.org.membership.invites.journal import AcceptJournal
-from hyprial.daemon.impl.org.membership.invites.recovery import run_bootstrap
-from hyprial.daemon.impl.org.network import binding as org_binding
-from hyprial.daemon.impl.org.network.directory import InvalidDeviceQuarantine
-from hyprial.daemon.impl.org.network.policy import ACL_POLICY_DOC
-from hyprial.daemon.impl.org.network.service import OrgNetworkService
-from hyprial.daemon.impl.org.network.tailnet.budget import JoinBudget
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.sync import FrameError, SyncRequest, decode_request, encode_request
-from hyprial.daemon.impl.orgfs.sync.interface import CATALOG_DOC_IDS
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.identity import (
+from mobe.daemon.impl.composition.actors import ActorHostRegistry
+from mobe.daemon.impl.org.network import ipc
+from mobe.daemon.impl.org.cell_actor.registry import close_org_cell_actors
+from mobe.daemon.impl.org.membership.invites.journal import AcceptJournal
+from mobe.daemon.impl.org.membership.invites.recovery import run_bootstrap
+from mobe.daemon.impl.org.network import binding as org_binding
+from mobe.daemon.impl.org.network.directory import InvalidDeviceQuarantine
+from mobe.daemon.impl.org.network.policy import ACL_POLICY_DOC
+from mobe.daemon.impl.org.network.service import OrgNetworkService
+from mobe.daemon.impl.org.network.tailnet.budget import JoinBudget
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.orgfs.sync import FrameError, SyncRequest, decode_request, encode_request
+from mobe.daemon.impl.orgfs.sync.interface import CATALOG_DOC_IDS
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.identity import (
     ACTION_READ,
     ORG_META_DOC,
     RESOURCE_DIRECTORY_ALL,
@@ -66,10 +66,10 @@ from hyprial.identity import (
     invite_identifier,
     role_grants_from_document,
 )
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
-from hyprial.kernel import DaemonRequestError, ORGFS_CONTENT_PENDING
+from mobe.identity.impl.device import DeviceRecord, write_device_record
+from mobe.kernel import DaemonRequestError, ORGFS_CONTENT_PENDING
 from tests.daemon.orgfs.contracts.support.network import FakeNetwork
-from hyprial.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
+from mobe.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
 from tests.support.tailnet_membership import FakeMembershipSidecar
 
 OWNER = "owner@example"
@@ -84,9 +84,9 @@ NOW = datetime.now(UTC).replace(microsecond=0)
 
 @pytest.fixture(autouse=True)
 def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _write_home(root: Path, row: dict[str, Any]) -> Path:
@@ -397,7 +397,7 @@ class InviteeNode:
         )
         self.claims = dict(INVITED)
         self.app = SimpleNamespace(
-            hyprial_home=self.home,
+            mobe_home=self.home,
             owner=INVITEE,
             node_id=node,
             _actor_hosts=self.actor_hosts,

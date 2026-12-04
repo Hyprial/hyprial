@@ -9,7 +9,7 @@ Decision record:
   surface (``routine.add`` / ``routine.list`` / ``routine.status`` /
   ``routine.pause``) as the daemon owner's user principal, ``user:<owner>``,
   the identity the CLI sends for an operator outside any worker session.
-  The owner is the isolated daemon's own ``HYPRIAL_OWNER``.
+  The owner is the isolated daemon's own ``MOBE_OWNER``.
 - Every agent created with ``agent.create`` also gets its default
   ``agent-home-setup-*`` routine executed by that agent; it migrates with the
   agent and is asserted like any other enabled routine, by actor.
@@ -53,7 +53,7 @@ from typing import Any
 
 import yaml
 
-from hyprial.daemon.impl.teleport.source.service import ROUTINE_DRAIN_TIMEOUT_SECONDS
+from mobe.daemon.impl.teleport.source.service import ROUTINE_DRAIN_TIMEOUT_SECONDS
 
 from .conftest import (
     CHUNK,
@@ -80,7 +80,7 @@ SETTLE_SECONDS = 20.0
 
 
 def operator(daemon: IsolatedDaemon) -> str:
-    return f"user:{daemon.env['HYPRIAL_OWNER']}"
+    return f"user:{daemon.env['MOBE_OWNER']}"
 
 
 def routine_yaml(name: str, actor: str, *, escalate_to: str,

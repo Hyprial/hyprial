@@ -1,9 +1,9 @@
 import threading
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.lifecycle.duplicate_actor import DuplicateInstanceAuthority
-from hyprial.daemon.impl.transport.api import TransportSample
-from hyprial.daemon.impl.transport.keys import KeySpace
+from mobe.daemon.impl.lifecycle.duplicate_actor import DuplicateInstanceAuthority
+from mobe.daemon.impl.transport.api import TransportSample
+from mobe.daemon.impl.transport.keys import KeySpace
 
 
 def test_presence_callback_only_admits_and_owner_deduplicates(actor_host):

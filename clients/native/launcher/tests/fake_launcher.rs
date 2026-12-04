@@ -1,5 +1,5 @@
 #![cfg(unix)]
-//! Fake `hyprial gui` scripts drive the launcher (shell-6.md §D.3 6b-4 a–d, g, h).
+//! Fake `mobe gui` scripts drive the launcher (shell-6.md §D.3 6b-4 a–d, g, h).
 //!
 //! The fakes are run as `/bin/sh <script>` through the command prefix, never
 //! as freshly written executables: macOS scans a new executable on its first
@@ -12,7 +12,7 @@
 //! exited and only awaits a reap the launcher does not own. The launcher's
 //! own child is still required to be reaped through `status()`.
 
-use hyprial_shell_launcher::{spawn, start, LaunchCommand, LauncherError, StopBudget, CLI_ARGS};
+use mobe_shell_launcher::{spawn, start, LaunchCommand, LauncherError, StopBudget, CLI_ARGS};
 use serde_json::json;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
@@ -26,7 +26,7 @@ const QUICK: StopBudget = StopBudget {
 };
 
 fn fake(dir: &Path, body: &str) -> LaunchCommand {
-    let script = dir.join("fake-hyprial.sh");
+    let script = dir.join("fake-mobe.sh");
     fs::write(&script, body).unwrap();
     LaunchCommand::new("/bin/sh").with_prefix([script])
 }
@@ -174,7 +174,7 @@ fn d_silent_launcher_times_out_and_its_group_is_killed_and_reaped() {
     assert!(matches!(error, LauncherError::Timeout), "{error:?}");
     assert!(matches!(
         process.status().unwrap(),
-        hyprial_shell_launcher::ChildStatus::Exited(None)
+        mobe_shell_launcher::ChildStatus::Exited(None)
     ));
     assert!(!alive(leader));
     assert_gone(grandchild);
@@ -293,7 +293,7 @@ fn an_endless_stdout_line_is_refused_while_it_is_still_being_written() {
     assert!(
         matches!(
             error,
-            LauncherError::InvalidRecord(hyprial_shell_launcher::RecordError::TooLong)
+            LauncherError::InvalidRecord(mobe_shell_launcher::RecordError::TooLong)
         ),
         "{error:?}"
     );

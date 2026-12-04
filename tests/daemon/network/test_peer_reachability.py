@@ -6,9 +6,9 @@ import socket
 import pytest
 
 
-import hyprial.daemon.impl.network.peer_reachability as peer_reachability
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.network.peer_reachability import (
+import mobe.daemon.impl.network.peer_reachability as peer_reachability
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.network.peer_reachability import (
     PEER_CONNECT_START_TIMEOUT_SECONDS,
     classify_peer_reachability,
     tcp_probe,

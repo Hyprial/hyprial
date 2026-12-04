@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.correlation.deprecations import (
+from mobe.daemon.impl.correlation.deprecations import (
     DEPRECATED_FIELDS,
     DeprecatedField,
     deprecation_notices,

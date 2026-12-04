@@ -31,7 +31,7 @@ from tests.tooling.release.shell.signing.bundle.bundle_fakes import MACHO, PROFI
 from tests.tooling.release.shell.support import load
 
 sign_bundle = load("sign_bundle")
-DMG = f"HyprialOS_{VERSION}_aarch64-signed.dmg"
+DMG = f"mobe_{VERSION}_aarch64-signed.dmg"
 
 
 class RuntimeCheck:
@@ -68,8 +68,8 @@ def test_a_signed_bundle_comes_out_under_a_name_no_ad_hoc_build_uses(bench: Benc
     assert _run(bench) == 0, bench.evidence_json()
     assert not bench.unfinished.exists()
     assert sorted(path.name for path in bench.out.iterdir()) == sorted(["app", "BUILD-INFO.txt", DMG, "runtime-manifest.json", "SHA256SUMS"])
-    assert [path.name for path in (bench.out / "app").iterdir()] == ["HyprialOS.app"]
-    assert (bench.out / "app" / "HyprialOS.app" / "Contents" / "Info.plist").is_file()
+    assert [path.name for path in (bench.out / "app").iterdir()] == ["mobe.app"]
+    assert (bench.out / "app" / "mobe.app" / "Contents" / "Info.plist").is_file()
     sums = (bench.out / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
     assert sums == [f"{hashlib.sha256((bench.out / name).read_bytes()).hexdigest()}  {name}" for name in (DMG, "runtime-manifest.json")]
     info = (bench.out / "BUILD-INFO.txt").read_text(encoding="utf-8")
@@ -90,7 +90,7 @@ def test_a_signed_bundle_comes_out_under_a_name_no_ad_hoc_build_uses(bench: Benc
         assert str(bench.tmp) not in text and os.path.realpath(bench.tmp) not in text
     assert "~/" in printed.out and "~/" in json.dumps(evidence)
     assert f"{bench.evidence.stem}-notary-" not in json.dumps(evidence["commands"])
-    assert "HYPRIAL_SIGN_BUNDLE_TOOL_PATH" in printed.err and "test only" in printed.err
+    assert "MOBE_SIGN_BUNDLE_TOOL_PATH" in printed.err and "test only" in printed.err
     assert evidence["tools"] == "overridden"
     assert "tools: overridden" in info and "NOT a release" in info
 
@@ -98,7 +98,7 @@ def test_a_signed_bundle_comes_out_under_a_name_no_ad_hoc_build_uses(bench: Benc
 def test_signing_is_inside_out_hardened_timestamped_never_deep_and_without_entitlements(bench: Bench) -> None:
     assert _run(bench) == 0
     signs = _signs(bench)
-    app = bench.unfinished / "app" / "HyprialOS.app"
+    app = bench.unfinished / "app" / "mobe.app"
     runtime = app / "Contents" / "Resources" / "runtime"
     targets = [Path(argv[-1]) for argv in signs]
     inner = targets[: len(RUNTIME_MACHOS)]
@@ -122,10 +122,10 @@ def test_signing_is_inside_out_hardened_timestamped_never_deep_and_without_entit
 def test_the_manifest_is_regenerated_after_inner_signing_and_before_the_app_signature(bench: Bench) -> None:
     before = (bench.app / "Contents" / "Resources" / "runtime" / "runtime-manifest.json").read_bytes()
     assert _run(bench) == 0
-    app_sign = next(call for call in bench.of("codesign-sign") if call["argv"][-1].endswith("HyprialOS.app"))
+    app_sign = next(call for call in bench.of("codesign-sign") if call["argv"][-1].endswith("mobe.app"))
     final = (bench.out / "runtime-manifest.json").read_bytes()
     assert app_sign["manifest_sha256"] == hashlib.sha256(final).hexdigest()
-    assert final == (bench.out / "app" / "HyprialOS.app" / "Contents" / "Resources" / "runtime" / "runtime-manifest.json").read_bytes()
+    assert final == (bench.out / "app" / "mobe.app" / "Contents" / "Resources" / "runtime" / "runtime-manifest.json").read_bytes()
     assert final != before
     manifest = bench.evidence_json()["manifest"]
     assert manifest["beforeSha256"] == hashlib.sha256(before).hexdigest()
@@ -160,18 +160,18 @@ def test_the_app_is_notarized_and_stapled_before_the_dmg_is_built_signed_notariz
     zipped = bench.of("ditto-zip")[0]["argv"]
     assert "-c" in zipped and "-k" in zipped and "--keepParent" in zipped
     spctl = [call["argv"] for call in bench.of("spctl")]
-    assert spctl[0][:3] == ["--assess", "--type", "execute"] and spctl[0][-1].endswith("HyprialOS.app")
+    assert spctl[0][:3] == ["--assess", "--type", "execute"] and spctl[0][-1].endswith("mobe.app")
     assert spctl[1][:5] == ["--assess", "--type", "open", "--context", "context:primary-signature"] and spctl[1][-1].endswith(DMG)
 
 
 def test_the_dmg_holds_the_stapled_app_and_an_applications_link(bench: Bench) -> None:
     assert _run(bench) == 0
     image = bench.image(DMG)
-    assert sorted(path.name for path in image.iterdir()) == ["Applications", "HyprialOS.app"]
+    assert sorted(path.name for path in image.iterdir()) == ["Applications", "mobe.app"]
     assert (image / "Applications").is_symlink() and str((image / "Applications").readlink()) == "/Applications"
-    assert (image / "HyprialOS.app" / "Contents" / "CodeResources").read_text(encoding="utf-8") == "ticket"
+    assert (image / "mobe.app" / "Contents" / "CodeResources").read_text(encoding="utf-8") == "ticket"
     create = bench.of("hdiutil-create")[0]["argv"]
-    assert create[create.index("-volname") + 1] == "HyprialOS"
+    assert create[create.index("-volname") + 1] == "mobe"
 
 
 def test_the_input_bundle_is_never_modified(bench: Bench) -> None:
@@ -265,7 +265,7 @@ def test_keep_unfinished_marks_every_signed_copy_and_states_what_was_notarized(b
     failed = (bench.unfinished / "FAILED.txt").read_text(encoding="utf-8")
     entries = [path for path in bench.unfinished.rglob("*") if path.suffix in {".app", ".zip", ".dmg"} and not any(part.endswith(".app") for part in path.relative_to(bench.unfinished).parts[:-1])]
     assert entries and all(path.stem.endswith("-UNFINISHED") and path.suffix != ".dmg" for path in entries), entries
-    assert (bench.unfinished / "app" / "HyprialOS-UNFINISHED.app").is_dir()
+    assert (bench.unfinished / "app" / "mobe-UNFINISHED.app").is_dir()
     submissions = bench.evidence_json()["notary"]
     app_id = submissions[0]["id"] if submissions else ""
     assert f"app notarized: {'yes' if app_notarized else 'no'}" in failed
@@ -273,7 +273,7 @@ def test_keep_unfinished_marks_every_signed_copy_and_states_what_was_notarized(b
     assert "dmg notarized: no" in failed and "not a release" in failed
     assert all(item["id"] in failed for item in submissions)
     if not app_notarized:
-        assert app_id and (bench.unfinished / "work" / "HyprialOS-UNFINISHED.zip").is_file()
+        assert app_id and (bench.unfinished / "work" / "mobe-UNFINISHED.zip").is_file()
     assert str(bench.tmp) not in failed
 
 

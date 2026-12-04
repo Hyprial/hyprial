@@ -17,11 +17,11 @@ from pathlib import Path
 import pytest
 
 from tests.conftest import _fd_set
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox.authority.facade import DeliveryCustodyFacade
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox.authority.facade import DeliveryCustodyFacade
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 
@@ -40,7 +40,7 @@ def _open_real_application(root: Path) -> DaemonApplication:
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="cleanup-node",
-        hyprial_home=home,
+        mobe_home=home,
         owner="cleanup-owner",
         zenoh_listen=(_loopback_endpoint(),),
         zenoh_connect=(),

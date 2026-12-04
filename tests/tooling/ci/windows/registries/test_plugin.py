@@ -155,4 +155,4 @@ def test_the_plugin_is_registered_once_on_every_platform(monkeypatch: pytest.Mon
             collection.configure_posix_only(SimpleNamespace(pluginmanager=manager))  # type: ignore[arg-type]
         assert list(manager.plugins) == [collection.PLUGIN_NAME]
         assert manager.plugins[collection.PLUGIN_NAME].__class__ is collection.PosixOnlyPlugin
-    assert collection.PLUGIN_NAME == "hyprial-windows-posix-only"
+    assert collection.PLUGIN_NAME == "mobe-windows-posix-only"

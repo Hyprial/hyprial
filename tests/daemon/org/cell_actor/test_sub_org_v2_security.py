@@ -14,20 +14,20 @@ import uuid
 
 import pytest
 
-from hyprial.daemon.impl.composition.cells import cell_runtime
-from hyprial.daemon.impl.org.cell_actor.sub_org import resolve_org_parent_param
-from hyprial.daemon.impl.org.network import state as org_state
-from hyprial.daemon.impl.org.network.create import OrgCreateResumeDenied, prepare_create
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.org.network.ipc import (
+from mobe.daemon.impl.composition.cells import cell_runtime
+from mobe.daemon.impl.org.cell_actor.sub_org import resolve_org_parent_param
+from mobe.daemon.impl.org.network import state as org_state
+from mobe.daemon.impl.org.network.create import OrgCreateResumeDenied, prepare_create
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.org.network.ipc import (
     ipc_org_create,
     ipc_org_invite,
     ipc_org_join,
     ipc_org_repair,
 )
-from hyprial.daemon.impl.org.network.service import OrgNetworkError
-from hyprial.identity import ORG_META_DOC
-from hyprial.kernel import DaemonRequestError, keyed_cell_id
+from mobe.daemon.impl.org.network.service import OrgNetworkError
+from mobe.identity import ORG_META_DOC
+from mobe.kernel import DaemonRequestError, keyed_cell_id
 from tests.daemon.org.cell_actor.test_org_cell_actor import (
     ALICE_DEVICE_UID,
     ALICE_OWNER,
@@ -89,7 +89,7 @@ def test_non_owner_member_cannot_create_or_repair_sub_org_or_forge_parent_bindin
 
         bob_facade = app_b._require_orgfs_runtime().facade
         assert not any(sp.name == "group-bob-sub" for sp in bob_facade.spaces())
-        assert org_state.org_create_intent(app_b.hyprial_home, "group-bob-sub") is None
+        assert org_state.org_create_intent(app_b.mobe_home, "group-bob-sub") is None
         assert getattr(app_b, "_cell_runtime", None) is None
 
         app_b.network_isolated = True
@@ -114,7 +114,7 @@ def test_non_owner_member_cannot_create_or_repair_sub_org_or_forge_parent_bindin
         app_b.network_isolated = False
         repair_space = str(uuid.uuid4())
         org_state.begin_org_create(
-            app_b.hyprial_home,
+            app_b.mobe_home,
             org="group-bob-repair",
             node_id="node-b",
             owner=f"user:{BOB_OWNER}",
@@ -124,7 +124,7 @@ def test_non_owner_member_cannot_create_or_repair_sub_org_or_forge_parent_bindin
             tailnet_id=root_space,
         )
         org_state.update_org_create(
-            app_b.hyprial_home, "group-bob-repair", directory_space_id=repair_space
+            app_b.mobe_home, "group-bob-repair", directory_space_id=repair_space
         )
         bob_facade.create_space("group-bob-repair", space_id=repair_space)
 
@@ -182,7 +182,7 @@ def test_non_authority_second_device_cannot_create_or_repair_sub_org(
 
         facade_a2 = app_a2._require_orgfs_runtime().facade
         assert not any(sp.name == "group-a2-sub" for sp in facade_a2.spaces())
-        assert org_state.org_create_intent(app_a2.hyprial_home, "group-a2-sub") is None
+        assert org_state.org_create_intent(app_a2.mobe_home, "group-a2-sub") is None
 
         runtime_a2 = cell_runtime(app_a2)
         assert runtime_a2 is not None
@@ -198,7 +198,7 @@ def test_non_authority_second_device_cannot_create_or_repair_sub_org(
 
         repair_space = str(uuid.uuid4())
         org_state.begin_org_create(
-            app_a2.hyprial_home,
+            app_a2.mobe_home,
             org="group-a2-repair",
             node_id="node-a2",
             owner=f"user:{ALICE_OWNER}",
@@ -208,7 +208,7 @@ def test_non_authority_second_device_cannot_create_or_repair_sub_org(
             tailnet_id=root_space,
         )
         org_state.update_org_create(
-            app_a2.hyprial_home, "group-a2-repair", directory_space_id=repair_space
+            app_a2.mobe_home, "group-a2-repair", directory_space_id=repair_space
         )
         facade_a2.create_space("group-a2-repair", space_id=repair_space)
 
@@ -258,7 +258,7 @@ def test_incomplete_or_unmarked_top_level_space_cannot_be_reparented(
         assert creating_err.value.code == "ORG_ACTION_NOT_AUTHORIZED"
         creating_meta = json.loads(facade.read_text(creating_space.space_id, ORG_META_DOC)[0])
         assert creating_meta == {"state": "creating"}
-        assert org_state.org_create_intent(app.hyprial_home, "group-creating-top") is None
+        assert org_state.org_create_intent(app.mobe_home, "group-creating-top") is None
 
         partial_space = facade.create_space("group-partial-top")
         store.put_org_meta("group-partial-top", {"state": "partial"})
@@ -267,14 +267,14 @@ def test_incomplete_or_unmarked_top_level_space_cannot_be_reparented(
         assert partial_err.value.code == "ORG_ACTION_NOT_AUTHORIZED"
         partial_meta = json.loads(facade.read_text(partial_space.space_id, ORG_META_DOC)[0])
         assert partial_meta == {"state": "partial"}
-        assert org_state.org_create_intent(app.hyprial_home, "group-partial-top") is None
+        assert org_state.org_create_intent(app.mobe_home, "group-partial-top") is None
 
         legacy_space = facade.create_space("group-legacy-top").space_id
         sidecar.seed(legacy_space)
         with pytest.raises(DaemonRequestError) as legacy_err:
             ipc_org_create(app, {"org": "group-legacy-top", "parent": "group-root"})
         assert legacy_err.value.code == "ORG_ACTION_NOT_AUTHORIZED"
-        assert org_state.org_create_intent(app.hyprial_home, "group-legacy-top") is None
+        assert org_state.org_create_intent(app.mobe_home, "group-legacy-top") is None
 
         self_tn_space = facade.create_space("group-self-tailnet").space_id
         sidecar.seed(self_tn_space)
@@ -305,7 +305,7 @@ def test_incomplete_or_unmarked_top_level_space_cannot_be_reparented(
         with pytest.raises(OrgCreateResumeDenied):
             prepare_create(
                 fs=facade,
-                home=app.hyprial_home,
+                home=app.mobe_home,
                 node_id="node-a",
                 owner=ALICE_OWNER,
                 org="group-creating-top",

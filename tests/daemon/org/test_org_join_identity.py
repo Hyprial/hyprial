@@ -15,14 +15,14 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import (
+from mobe.daemon.impl.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
 )
-from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
-from hyprial.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
+from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.identity.impl.device import DeviceRecord, write_device_record
+from mobe.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 from tests.support.tailnet_daemon import bind_runtime
 
@@ -39,9 +39,9 @@ NOW = datetime.now(UTC).replace(microsecond=0)
 
 @pytest.fixture(autouse=True)
 def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _home(root: Path, owner: str, device_id: str) -> Path:

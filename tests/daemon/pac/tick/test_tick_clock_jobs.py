@@ -21,8 +21,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, close_graph, create_graph
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.daemon.impl.pac.graphs.edits import activate_graph, close_graph, create_graph
+from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
 
 USER = "user:allen"
 

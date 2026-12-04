@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
+from mobe.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
 
 from .support import chunk_requests, sha256_hex, stream_bytes, teleport
 
@@ -42,9 +42,9 @@ def _port() -> int:
 def mesh(tmp_path_factory) -> Iterator[tuple[ZenohTransport, ZenohTransport]]:
     patcher = pytest.MonkeyPatch()
     base = tmp_path_factory.mktemp("teleport-mesh")
-    patcher.setenv("HYPRIAL_HOME", str(base / "home"))
+    patcher.setenv("MOBE_HOME", str(base / "home"))
     patcher.setenv("HARNESS_STATE_DIR", str(base / "state"))
-    patcher.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    patcher.setenv("MOBE_PEER_DISCOVERY", "0")
     endpoint = f"tcp/127.0.0.1:{_port()}"
     target = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     source = ZenohTransport(ZenohConfig(connect=(endpoint,)))

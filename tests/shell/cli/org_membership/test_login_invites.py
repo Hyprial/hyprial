@@ -19,7 +19,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     DeviceRecord,
     InviteLink,
     bootstrap_yaml,
@@ -29,9 +29,9 @@ from hyprial.identity import (
     select_invites,
     write_device_record,
 )
-from hyprial.shell.impl.cli.commands.login import aftercare as login_aftercare
-from hyprial.shell.impl.cli.commands.login.invites import prompts as prompts_module
-from hyprial.shell.impl.invites import pending as pending_module
+from mobe.shell.impl.cli.commands.login import aftercare as login_aftercare
+from mobe.shell.impl.cli.commands.login.invites import prompts as prompts_module
+from mobe.shell.impl.invites import pending as pending_module
 
 _DEVICE_ID = "node-a"
 _REFRESH_TOKEN = "refresh-token-secret"
@@ -39,7 +39,7 @@ _REFRESH_TOKEN = "refresh-token-secret"
 
 @pytest.mark.parametrize("field", ["pending", "failed"])
 def test_partial_invite_human_output_names_missing_step(field):
-    from hyprial.shell.impl.cli.commands.org.member.render import render_pending
+    from mobe.shell.impl.cli.commands.org.member.render import render_pending
 
     text = render_pending({field: [{"org": "group-acme", "inviter": "bob",
         "code": "no-holder-online", "status": "partial", "missingStep": "acl-applied"}]})
@@ -79,7 +79,7 @@ def _payload(org: str, *, inviter: str = "bob") -> str:
             },
         },
     )
-    return encode_invite(link).removeprefix("hyprial-invite:v2:")
+    return encode_invite(link).removeprefix("mobe-invite:v2:")
 
 
 def _row(org: str, *, inviter: str = "bob", payload: str | None = None) -> dict:

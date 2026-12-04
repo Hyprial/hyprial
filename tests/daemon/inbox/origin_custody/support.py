@@ -6,18 +6,18 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
     InboxMessage,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.runtime import DaemonEventBridge
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.daemon.impl.runtime import DaemonEventBridge
+from mobe.kernel import HarnessLaunchSpec
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
 SENDER = "agent:op:node-1:driver"
@@ -121,7 +121,7 @@ def make_notice(
     return InboxMessage(
         message_id=message_id,
         conversation_id=f"c-{message_id}",
-        sender="system:hyprial:node-1",
+        sender="system:mobe:node-1",
         recipient=recipient,
         payload=json.dumps({"message": f"notice-{message_id}", "systemNotice": True}).encode(),
         intent="system",

@@ -5,7 +5,7 @@ import stat
 
 import pytest
 
-from hyprial.daemon.impl.application.model_binding.configure.settings import (
+from mobe.daemon.impl.application.model_binding.configure.settings import (
     operation_limit, write_model_binding_operation_limit,
 )
 

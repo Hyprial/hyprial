@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 REMINDER = "Choose the actor tier per node role: fast for execution; strong for planning and design."
@@ -37,7 +37,7 @@ def test_plan_shows_configured_reminder(workflow_file, tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
     _policy(home, REMINDER)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
 
     result = CliRunner().invoke(_cli_root_app, ["workflow", "plan", str(workflow_file), "--json"])
 
@@ -49,7 +49,7 @@ def test_run_json_carries_configured_reminder(workflow_file, tmp_path, monkeypat
     home = tmp_path / "home"
     home.mkdir()
     _policy(home, REMINDER)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setattr(
         _cli_support,
         "_daemon_request",
@@ -69,7 +69,7 @@ def test_human_run_prints_reminder_on_stderr_only(workflow_file, tmp_path, monke
     home = tmp_path / "home"
     home.mkdir()
     _policy(home, REMINDER)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setattr(
         _cli_support,
         "_daemon_request",
@@ -87,7 +87,7 @@ def test_empty_configured_reminder_has_empty_reminders(workflow_file, tmp_path, 
     home = tmp_path / "home"
     home.mkdir()
     _policy(home, "")
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
 
     result = CliRunner().invoke(_cli_root_app, ["workflow", "plan", str(workflow_file), "--json"])
 
@@ -98,7 +98,7 @@ def test_empty_configured_reminder_has_empty_reminders(workflow_file, tmp_path, 
 def test_changing_policy_changes_reminder_without_code_change(workflow_file, tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     _policy(home, "first")
     first = CliRunner().invoke(_cli_root_app, ["workflow", "plan", str(workflow_file), "--json"])
     _policy(home, "second")
@@ -112,7 +112,7 @@ def test_agent_tiers_exposes_reminder(workflow_file, tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
     _policy(home, REMINDER)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
 
     result = CliRunner().invoke(_cli_root_app, ["agent", "tiers", "--json"])
 
@@ -123,7 +123,7 @@ def test_agent_tiers_exposes_reminder(workflow_file, tmp_path, monkeypatch):
 def test_reminder_does_not_change_dispatch_request(workflow_file, tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     calls = []
     monkeypatch.setattr(
         _cli_support,
@@ -152,7 +152,7 @@ def test_home_without_policy_file_gets_the_shipped_default(workflow_file, tmp_pa
     # homes must show the shipped reminder, not silently drop it.
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     assert not (home / "dispatch-policy.json").exists()
 
     result = CliRunner().invoke(_cli_root_app, ["workflow", "plan", str(workflow_file), "--json"])
@@ -177,7 +177,7 @@ def test_corrupt_policy_never_stops_a_dispatch(workflow_file, tmp_path, monkeypa
     home = tmp_path / "home"
     home.mkdir()
     (home / "dispatch-policy.json").write_text(corrupt, encoding="utf-8")
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     calls = []
     monkeypatch.setattr(
         _cli_support,
@@ -221,7 +221,7 @@ def test_config_set_repairs_a_broken_policy_file(tmp_path, monkeypatch, corrupt)
     home = tmp_path / "home"
     home.mkdir()
     (home / "dispatch-policy.json").write_text(corrupt, encoding="utf-8")
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
 
     result = CliRunner().invoke(
         _cli_root_app, ["config", "set", "dispatch.reminder", "repaired", "--json"]
@@ -240,7 +240,7 @@ def test_misspelt_policy_key_is_named_not_ignored(workflow_file, tmp_path, monke
         json.dumps({"version": 1, "workflowReminder": "ok", "workflowReminderr": "typo"}),
         encoding="utf-8",
     )
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
 
     plan = CliRunner().invoke(_cli_root_app, ["workflow", "plan", str(workflow_file), "--json"])
 

@@ -14,34 +14,34 @@ from threading import Event
 
 import pytest
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.kernel import (
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.kernel import (
     LIFECYCLE_OPERATION_DEADLINE_SECONDS,
     LIFECYCLE_WAIT_MARGIN_SECONDS,
 )
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.composition import CorrelatedDomainEvents, HarnessPortClient
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.composition import CorrelatedDomainEvents, HarnessPortClient
+from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
+from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+from mobe.daemon.impl.harnesses.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
 )
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.daemon.impl.lifecycle_manager import (
     LifecycleOperation,
     LifecyclePorts,
     LifecycleProcessManager,
     LifecycleSpec,
     LifecycleState,
 )
-from hyprial.daemon.impl.lifecycle.lifecycle_receipts import (
+from mobe.daemon.impl.lifecycle.lifecycle_receipts import (
     MutationProvenance,
 )
-from hyprial.kernel import LifecycleMutationRequest
-from hyprial.daemon.impl.network.route_ports import RouteSpec
+from mobe.kernel import LifecycleMutationRequest
+from mobe.daemon.impl.network.route_ports import RouteSpec
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 
 
 # ---------------------------------------------------------------------------
@@ -412,7 +412,7 @@ def test_restart_also_compensates_an_interrupted_remove_saga(
 ) -> None:
     """The restart rule is uniform across saga kinds (a flagged choice).
 
-    An interrupted REMOVE/DEACTIVATE (a ``hyprial stop`` killed mid-way) is
+    An interrupted REMOVE/DEACTIVATE (a ``mobe stop`` killed mid-way) is
     compensated like every other interrupted saga: the partial removal is
     undone, not finished.  The durable consequence -- the interrupted stop
     behaves like a FAILED stop (the world is restored and the user re-runs
@@ -494,7 +494,7 @@ def test_daemon_start_runtime_sweeps_before_lifecycle_consumers() -> None:
     the repo's established style.
     """
 
-    native_root = Path(__file__).resolve().parents[4] / 'src/hyprial'
+    native_root = Path(__file__).resolve().parents[4] / 'src/mobe'
     if not Path(DaemonApplication._start_runtime.__code__.co_filename).is_relative_to(native_root):
         raise RuntimeError("Startup reader resolved outside the actual product tree")
     entry = ast.parse(textwrap.dedent(inspect.getsource(DaemonApplication._start_runtime)))
@@ -600,13 +600,13 @@ class _CompletionPorts:
 
 
 def _resource_key(payload: object) -> str:
-    from hyprial.identity.impl.agents.actor.ports import (
+    from mobe.identity.impl.agents.actor.ports import (
         BindAgentCommand,
         CreateAgentCommand,
         DestroyAgentCommand,
         ReleaseAgentCommand,
     )
-    from hyprial.daemon.impl.operations.session_ports import (
+    from mobe.daemon.impl.operations.session_ports import (
         RegisterSessionCommand,
         UnregisterSessionCommand,
     )
@@ -615,7 +615,7 @@ def _resource_key(payload: object) -> str:
         return f"agent:{payload.name}"
     if isinstance(payload, BindAgentCommand | ReleaseAgentCommand):
         return f"binding:{payload.actor}"
-    from hyprial.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, RemoveHarnessCommand
+    from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, RemoveHarnessCommand
 
     if isinstance(payload, EnsureHarnessCommand):
         return f"harness:{payload.spec.harness}:{payload.spec.name}"
@@ -623,7 +623,7 @@ def _resource_key(payload: object) -> str:
         return f"harness:{payload.harness}:{payload.name}"
     if isinstance(payload, RegisterSessionCommand | UnregisterSessionCommand):
         return f"session:{payload.actor}"
-    from hyprial.daemon.impl.network.route_ports import (
+    from mobe.daemon.impl.network.route_ports import (
         DropRouteCommand,
         EnsureRouteCommand,
     )
@@ -636,14 +636,14 @@ def _resource_key(payload: object) -> str:
 
 
 def _completion(command: LifecycleMutationRequest, provenance: MutationProvenance):
-    from hyprial.identity.impl.agents.actor.ports import AgentMutationCompleted
-    from hyprial.daemon.impl.harnesses.runtime.ports import HarnessMutationCompleted, RemoveHarnessCommand
-    from hyprial.daemon.impl.network.route_ports import (
+    from mobe.identity.impl.agents.actor.ports import AgentMutationCompleted
+    from mobe.daemon.impl.harnesses.runtime.ports import HarnessMutationCompleted, RemoveHarnessCommand
+    from mobe.daemon.impl.network.route_ports import (
         DropRouteCommand,
         EnsureRouteCommand,
         RouteMutationCompleted,
     )
-    from hyprial.daemon.impl.operations.session_ports import (
+    from mobe.daemon.impl.operations.session_ports import (
         RegisterSessionCommand,
         SessionMutationCompleted,
         SessionMutationProjection,
@@ -696,7 +696,7 @@ def _lifecycle_completed(
     provenance: MutationProvenance,
     payload: object,
 ):
-    from hyprial.kernel import LifecycleMutationCompleted
+    from mobe.kernel import LifecycleMutationCompleted
 
     return LifecycleMutationCompleted(
         command.correlation_id,
@@ -710,7 +710,7 @@ def _lifecycle_completed(
 
 
 def _spec(name: str = "worker") -> LifecycleSpec:
-    from hyprial.daemon.impl.lifecycle_manager import SessionLifecycleSpec
+    from mobe.daemon.impl.lifecycle_manager import SessionLifecycleSpec
 
     actor = f"agent:owner:node:{name}"
     return LifecycleSpec(

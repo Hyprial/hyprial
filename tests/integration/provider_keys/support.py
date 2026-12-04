@@ -15,17 +15,17 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
-from hyprial.daemon.impl.application import DaemonApplication, compose_daemon_worker_launch
-from hyprial.daemon.impl.desired_state.store import DesiredStateStore
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
-from hyprial.daemon.impl.provider_keys import storage
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError, HarnessLaunchSpec
-from hyprial.shell.impl.cli.commands.common import support as cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.daemon.impl.application import DaemonApplication, compose_daemon_worker_launch
+from mobe.daemon.impl.desired_state.store import DesiredStateStore
+from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.daemon.impl.provider_keys import storage
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
+from mobe.shell.impl.cli.commands.common import support as cli_support
+from mobe.shell.impl.cli.commands.common.root import app as cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 from tests.daemon.provider_keys.ipc.conftest import make_app
 from tests.daemon.provider_keys.service.conftest import OWNER, Anchor, World, bound_signer
 from tests.support.runtime.environment import UNIT_USER_ID
@@ -54,7 +54,7 @@ def ipc_app(world: World, *, fresh_signer: bool = False) -> Any:
     signer state and OrgFS space, as a restarted daemon would.
     """
     instance = make_app(world.tmp)
-    for name in ("hyprial_home", "state_dir", "owner", "agents", *INJECTED):
+    for name in ("mobe_home", "state_dir", "owner", "agents", *INJECTED):
         setattr(instance, name, getattr(world.app, name))
     instance.desired_state = DesiredStateStore(world.state / "desired-state.json")
     if fresh_signer:
@@ -102,10 +102,10 @@ def cli_json(app: Any, monkeypatch: pytest.MonkeyPatch, arguments: list[str], *,
 
 def compose(world: World, app: Any, agent: str = "worker") -> Any:
     """The daemon's managed-worker launch composition for one agent of the world registry."""
-    channel = build_worker_channel(actor=world.agent.actor, session_ref="sess-1", hyprial_home=world.home,
+    channel = build_worker_channel(actor=world.agent.actor, session_ref="sess-1", mobe_home=world.home,
                                    state_dir=world.state, node_id="pk-node", owner=OWNER)
     spec = HarnessLaunchSpec(harness="pi", name=agent, headless=True)
-    return compose_daemon_worker_launch(registry=world.registry, hyprial_home=world.home, spec=spec,
+    return compose_daemon_worker_launch(registry=world.registry, mobe_home=world.home, spec=spec,
                                         channel=channel, environ={"PATH": "/usr/bin:/bin"}, app=app)
 
 
@@ -121,7 +121,7 @@ def open_daemon(home: Path, state_dir: Path) -> DaemonApplication:
     """A real DaemonApplication (no sockets, inbox or harnesses); the caller closes it."""
     state_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     application = DaemonApplication(state_dir=state_dir, socket_path=state_dir / "d.sock", node_id="pk-node",
-                                    owner=OWNER, user_id=UNIT_USER_ID, hyprial_home=home, **daemon_dependencies())
+                                    owner=OWNER, user_id=UNIT_USER_ID, mobe_home=home, **daemon_dependencies())
     application._inbox = _Unused()  # type: ignore[assignment]
     application._harnesses = _Harnesses()  # type: ignore[assignment]
     application._presence = _Unused()  # type: ignore[assignment]
@@ -142,7 +142,7 @@ def close_daemon(application: DaemonApplication) -> None:
 
 def legacy_user_grant(world: World, grant_id: str, entry_id: str) -> None:
     """A pre-existing legacy user-provider grant and its plaintext entry, as the old path stores them."""
-    from hyprial.identity import SecretResolver, SecretSource
+    from mobe.identity import SecretResolver, SecretSource
 
     SecretResolver(world.home, world.registry).write_user_provider(entry_id, {"key": LEGACY_SECRET})
     world.registry.grant_secret("worker", grant_id=grant_id, source=SecretSource.USER_PROVIDER,

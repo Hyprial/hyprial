@@ -1,4 +1,4 @@
-"""E2E-032: switching the viewed organization on the org page of ``hyprial gui``.
+"""E2E-032: switching the viewed organization on the org page of ``mobe gui``.
 
 Decision record (2026-11-21):
 - Acceptance row 4 (old id F3) of
@@ -6,7 +6,7 @@ Decision record (2026-11-21):
   restated for dev as of this date in 32-org-switch-browser.md: the top-level
   机器 tab is gone (the machine list is 成员 → 设备, the refresh action sits on
   the 成员 header) and the two organizations come from two local
-  ``hyprial org create`` calls on the isolated home, not from joining.
+  ``mobe org create`` calls on the isolated home, not from joining.
 - Request-level claims (which daemon methods the page calls, with which
   ``org``) and boundary booleans (no cross-origin HTTP requests, no
   ``Authorization`` header, no ``grant=`` in request URLs) are the core of
@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Any, Callable
 from uuid import uuid4
 
-from _daemon_runner import artifacts_root, hyprial_executable, short_temp_root, teardown_guard
+from _daemon_runner import artifacts_root, mobe_executable, short_temp_root, teardown_guard
 from _gui_browser.session import GuiSession, missing_prerequisites, scrub
 
 SCENARIO = "E2E-032"
@@ -88,8 +88,8 @@ class Report:
         return PASS, 0
 
 
-def launchd_hyprial_labels() -> int | str | None:
-    """How many launchd jobs carry a ``com.hyprial`` label; error text on failure, None off macOS."""
+def launchd_mobe_labels() -> int | str | None:
+    """How many launchd jobs carry a ``com.mobe`` label; error text on failure, None off macOS."""
 
     if sys.platform != "darwin":
         return None
@@ -101,7 +101,7 @@ def launchd_hyprial_labels() -> int | str | None:
     if listing.returncode != 0:
         detail = scrub((listing.stderr or listing.stdout or "").strip())[:300]
         return f"launchctl list exited {listing.returncode}" + (f": {detail}" if detail else "")
-    return sum("com.hyprial" in line for line in listing.stdout.splitlines())
+    return sum("com.mobe" in line for line in listing.stdout.splitlines())
 
 
 def fixture(session: GuiSession, nonce: str) -> dict[str, Any]:
@@ -216,14 +216,14 @@ def run() -> int:
     nonce = uuid4().hex[:8]
     out = artifacts_root() / SCENARIO
     out.mkdir(parents=True, exist_ok=True)
-    labels_before = launchd_hyprial_labels()
+    labels_before = launchd_mobe_labels()
     result: dict[str, Any] = {"scenario": SCENARIO, "launchdLabelsBefore": labels_before}
     missing = missing_prerequisites()
     if missing:
         report.record("OS-00", BLOCKED, "; ".join(missing))
         result["blocked"] = missing
     else:
-        executable = hyprial_executable()
+        executable = mobe_executable()
         root = Path(tempfile.mkdtemp(prefix="e2e032-", dir=short_temp_root()))
         account_home = Path.home().resolve()
         if root.resolve().is_relative_to(account_home):
@@ -279,7 +279,7 @@ def run() -> int:
             if any(status == FAIL for status, _ in report.outcomes.values()):
                 result["daemonLogTail"] = session.log_tail("daemon-child.log", 2000)
             shutil.rmtree(root, ignore_errors=True)
-            labels_after = launchd_hyprial_labels()
+            labels_after = launchd_mobe_labels()
             result["launchdLabelsAfter"] = labels_after
             problems = list(survivors)
             problems.extend(f"after force-kill: {item}" for item in forced_survivors)
@@ -297,9 +297,9 @@ def run() -> int:
                     and not isinstance(labels_after, bool)
                     and labels_before != labels_after
                 ):
-                    problems.append(f"launchd com.hyprial labels {labels_before} -> {labels_after}")
+                    problems.append(f"launchd com.mobe labels {labels_before} -> {labels_after}")
             elif labels_before != labels_after:
-                problems.append(f"launchd com.hyprial labels {labels_before} -> {labels_after}")
+                problems.append(f"launchd com.mobe labels {labels_before} -> {labels_after}")
             report.record("OS-07", FAIL if problems else PASS,
                           json.dumps(problems) if problems else
                           f"no survivor of {len(session.groups)} groups and "

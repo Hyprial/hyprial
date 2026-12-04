@@ -10,14 +10,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.composition.cells.spaces import OWNER_HOME_KIND, OWNER_HOME_NAME
-from hyprial.daemon.impl.composition.conversations.placement import (
+from mobe.daemon.impl.composition.cells.spaces import OWNER_HOME_KIND, OWNER_HOME_NAME
+from mobe.daemon.impl.composition.conversations.placement import (
     OwnerHomeGroupPlacement,
     OwnerHomePlacement,
 )
-from hyprial.daemon.impl.conversations import ConversationDocuments, RecordUnavailable
-from hyprial.daemon.impl.conversations.groups import GroupLog, fold_group
-from hyprial.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.conversations import ConversationDocuments, RecordUnavailable
+from mobe.daemon.impl.conversations.groups import GroupLog, fold_group
+from mobe.daemon.impl.orgfs import LocalOrgFs
 from tests.daemon.conversations.conversation_support import FlakyOrgFs, home_space
 from tests.daemon.conversations.groups.group_support import (
     GROUP,

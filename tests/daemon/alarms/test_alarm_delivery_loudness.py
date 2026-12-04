@@ -13,17 +13,17 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon import Alarm, AlarmEmitter
-from hyprial.daemon.impl.dispatch.alarm import DispatchAlarm as _EmitterAlarm
-from hyprial.daemon.impl.inbox.actor.worker import DeliveryIoWorker
-from hyprial.daemon.impl.inbox.actor.events import DispatchOutcomeKind
-from hyprial.daemon.impl.inbox.links.io import (
+from mobe.daemon import Alarm, AlarmEmitter
+from mobe.daemon.impl.dispatch.alarm import DispatchAlarm as _EmitterAlarm
+from mobe.daemon.impl.inbox.actor.worker import DeliveryIoWorker
+from mobe.daemon.impl.inbox.actor.events import DispatchOutcomeKind
+from mobe.daemon.impl.inbox.links.io import (
     CorrelatedInboxEventRouter,
     InboxDeliveryIoAdapter,
     InboxIoError,
 )
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.service import InboxService
+from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.service import InboxService
 
 
 class Recorder:
@@ -384,7 +384,7 @@ class OutboxObservabilityTests(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_offline_ttl_logs_terminal_without_retry_events(self) -> None:
-        from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+        from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
 
         message = InboxMessage(
             message_id="m-obs-1",

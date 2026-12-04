@@ -38,74 +38,74 @@ class LayoutTests(RepoFixture):
         return outcome, ws, ctx
 
     def test_file_move_with_consumer_sync(self):
-        self.write("src/hyprial/agents/registry.py", "class AgentRegistry:\n    pass\n")
-        self.write("src/hyprial/agents/user.py", "from hyprial.agents.registry import AgentRegistry\n\nx = AgentRegistry\n")
+        self.write("src/mobe/agents/registry.py", "class AgentRegistry:\n    pass\n")
+        self.write("src/mobe/agents/user.py", "from mobe.agents.registry import AgentRegistry\n\nx = AgentRegistry\n")
         outcome, ws, _ = self.outcome(
-            moves=[{"from": "src/hyprial/agents/registry.py", "to": "src/hyprial/identity/registry.py"}],
+            moves=[{"from": "src/mobe/agents/registry.py", "to": "src/mobe/identity/registry.py"}],
             sync_imports=[
-                {"old_module": "hyprial.agents.registry", "new_module": "hyprial.identity.registry", "expected_matches": 1}
+                {"old_module": "mobe.agents.registry", "new_module": "mobe.identity.registry", "expected_matches": 1}
             ],
         )
         self.assertEqual(outcome.status, "applied", outcome.diagnostics)
-        self.assertFalse((self.root / "src/hyprial/agents/registry.py").exists() and not ws.is_dirty("src/hyprial/agents/registry.py"))
-        self.assertEqual(ws.read("src/hyprial/identity/registry.py"), b"class AgentRegistry:\n    pass\n")
+        self.assertFalse((self.root / "src/mobe/agents/registry.py").exists() and not ws.is_dirty("src/mobe/agents/registry.py"))
+        self.assertEqual(ws.read("src/mobe/identity/registry.py"), b"class AgentRegistry:\n    pass\n")
         self.assertEqual(
-            ws.read("src/hyprial/agents/user.py").decode(),
-            "from hyprial.identity.registry import AgentRegistry\n\nx = AgentRegistry\n",
+            ws.read("src/mobe/agents/user.py").decode(),
+            "from mobe.identity.registry import AgentRegistry\n\nx = AgentRegistry\n",
         )
 
     def test_moved_file_relative_imports_rebased(self):
-        self.write("src/hyprial/agents/helpers.py", "H = 1\n")
-        self.write("src/hyprial/agents/pair.py", "from .helpers import H\n\nv = H\n")
+        self.write("src/mobe/agents/helpers.py", "H = 1\n")
+        self.write("src/mobe/agents/pair.py", "from .helpers import H\n\nv = H\n")
         outcome, ws, _ = self.outcome(
-            moves=[{"from": "src/hyprial/agents/pair.py", "to": "src/hyprial/daemon/nested/pair.py"}],
+            moves=[{"from": "src/mobe/agents/pair.py", "to": "src/mobe/daemon/nested/pair.py"}],
         )
         self.assertEqual(outcome.status, "applied", outcome.diagnostics)
-        content = ws.read("src/hyprial/daemon/nested/pair.py").decode()
-        # helpers still lives in hyprial.agents; the moved file's relative
+        content = ws.read("src/mobe/daemon/nested/pair.py").decode()
+        # helpers still lives in mobe.agents; the moved file's relative
         # import must be re-expressed from its new package
         self.assertIn("from ...agents.helpers import H", content)
 
     def test_directory_move_preserves_structure(self):
-        self.write("src/hyprial/routine/templates/daily.txt", "DAY\n")
-        self.write("src/hyprial/routine/templates/weekly.txt", "WEEK\n")
+        self.write("src/mobe/routine/templates/daily.txt", "DAY\n")
+        self.write("src/mobe/routine/templates/weekly.txt", "WEEK\n")
         outcome, ws, _ = self.outcome(
             expected_matches=2,
-            moves=[{"from": "src/hyprial/routine/templates", "to": "src/hyprial/biz/templates"}],
+            moves=[{"from": "src/mobe/routine/templates", "to": "src/mobe/biz/templates"}],
         )
         self.assertEqual(outcome.status, "applied", outcome.diagnostics)
-        self.assertEqual(ws.read("src/hyprial/biz/templates/daily.txt"), b"DAY\n")
-        self.assertEqual(ws.read("src/hyprial/biz/templates/weekly.txt"), b"WEEK\n")
+        self.assertEqual(ws.read("src/mobe/biz/templates/daily.txt"), b"DAY\n")
+        self.assertEqual(ws.read("src/mobe/biz/templates/weekly.txt"), b"WEEK\n")
 
     def test_target_conflict_refused(self):
-        self.write("src/hyprial/a.py", "A\n")
-        self.write("src/hyprial/b.py", "B\n")
+        self.write("src/mobe/a.py", "A\n")
+        self.write("src/mobe/b.py", "B\n")
         outcome, _, _ = self.outcome(
-            moves=[{"from": "src/hyprial/a.py", "to": "src/hyprial/b.py"}],
+            moves=[{"from": "src/mobe/a.py", "to": "src/mobe/b.py"}],
         )
         self.assertRefused(outcome, "TARGET-CONFLICT")
 
     def test_case_insensitive_collision_refused(self):
-        self.write("src/hyprial/Module.py", "x\n")
-        self.write("src/hyprial/other.py", "y\n")
+        self.write("src/mobe/Module.py", "x\n")
+        self.write("src/mobe/other.py", "y\n")
         outcome, _, _ = self.outcome(
-            moves=[{"from": "src/hyprial/other.py", "to": "src/hyprial/module.py"}],
+            moves=[{"from": "src/mobe/other.py", "to": "src/mobe/module.py"}],
         )
         self.assertRefused(outcome, "CASE-COLLISION")
 
     def test_symlink_source_refused(self):
-        self.write("src/hyprial/real.py", "x\n")
-        os.symlink(self.root / "src/hyprial/real.py", self.root / "src/hyprial/link.py")
+        self.write("src/mobe/real.py", "x\n")
+        os.symlink(self.root / "src/mobe/real.py", self.root / "src/mobe/link.py")
         outcome, _, _ = self.outcome(
-            moves=[{"from": "src/hyprial/link.py", "to": "src/hyprial/moved.py"}],
+            moves=[{"from": "src/mobe/link.py", "to": "src/mobe/moved.py"}],
         )
         self.assertRefused(outcome, "SYMLINK-SOURCE")
 
     def test_symlink_target_parent_refused(self):
-        self.write("src/hyprial/a.py", "x\n")
-        os.symlink(self.root / "src/hyprial", self.root / "src/hyprial/linkdir")
+        self.write("src/mobe/a.py", "x\n")
+        os.symlink(self.root / "src/mobe", self.root / "src/mobe/linkdir")
         outcome, _, _ = self.outcome(
-            moves=[{"from": "src/hyprial/a.py", "to": "src/hyprial/linkdir/a.py"}],
+            moves=[{"from": "src/mobe/a.py", "to": "src/mobe/linkdir/a.py"}],
         )
         self.assertRefused(outcome, "SYMLINK-TARGET-PARENT")
 
@@ -128,23 +128,23 @@ class LayoutTests(RepoFixture):
 
     def test_authority_manifest_path_migration_keeps_entries(self):
         entries = [
-            {"path": "src/hyprial/agents/registry.py", "reason": "Pre-cutover owner; keep.", "symbol": "AgentRegistry"},
-            {"path": "src/hyprial/daemon/app.py", "reason": "Second entry kept.", "symbol": "DaemonApplication"},
+            {"path": "src/mobe/agents/registry.py", "reason": "Pre-cutover owner; keep.", "symbol": "AgentRegistry"},
+            {"path": "src/mobe/daemon/app.py", "reason": "Second entry kept.", "symbol": "DaemonApplication"},
         ]
         import json
 
         self.write("tests/actor_exemptions.json", json.dumps(entries, indent=2) + "\n")
-        self.write("src/hyprial/agents/registry.py", "class AgentRegistry:\n    pass\n")
+        self.write("src/mobe/agents/registry.py", "class AgentRegistry:\n    pass\n")
         outcome, ws, _ = self.outcome(
-            moves=[{"from": "src/hyprial/agents/registry.py", "to": "src/hyprial/identity/registry.py"}],
+            moves=[{"from": "src/mobe/agents/registry.py", "to": "src/mobe/identity/registry.py"}],
             manifest_updates=[
                 {
                     "path": "tests/actor_exemptions.json",
                     "operations": [
                         {
                             "op": "json_entry_path",
-                            "match_path": "src/hyprial/agents/registry.py",
-                            "new_path": "src/hyprial/identity/registry.py",
+                            "match_path": "src/mobe/agents/registry.py",
+                            "new_path": "src/mobe/identity/registry.py",
                             "count": 1,
                         }
                     ],
@@ -156,14 +156,14 @@ class LayoutTests(RepoFixture):
         self.assertEqual(len(migrated), 2, "no entry may be dropped")
         self.assertEqual(migrated[0]["reason"], "Pre-cutover owner; keep.")
         self.assertEqual(migrated[0]["symbol"], "AgentRegistry")
-        self.assertEqual(migrated[0]["path"], "src/hyprial/identity/registry.py")
-        self.assertEqual(migrated[1]["path"], "src/hyprial/daemon/app.py")
+        self.assertEqual(migrated[0]["path"], "src/mobe/identity/registry.py")
+        self.assertEqual(migrated[1]["path"], "src/mobe/daemon/app.py")
 
     def test_escape_and_noop_refused(self):
-        self.write("src/hyprial/a.py", "x\n")
+        self.write("src/mobe/a.py", "x\n")
         outcome, _, _ = self.outcome(moves=[{"from": "../../etc/passwd", "to": "x"}])
         self.assertEqual(outcome.status, "refused")
-        outcome2, _, _ = self.outcome(moves=[{"from": "src/hyprial/a.py", "to": "src/hyprial/a.py"}])
+        outcome2, _, _ = self.outcome(moves=[{"from": "src/mobe/a.py", "to": "src/mobe/a.py"}])
         self.assertRefused(outcome2, "NOOP-MOVE")
 
 

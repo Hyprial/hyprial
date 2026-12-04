@@ -15,9 +15,9 @@ from typing import Final
 REPOSITORY: Final = next(
     parent for parent in Path(__file__).resolve().parents if (parent / "pyproject.toml").is_file()
 )
-SOURCE_PACKAGE: Final = REPOSITORY / "src" / "hyprial"
+SOURCE_PACKAGE: Final = REPOSITORY / "src" / "mobe"
 SURFACE_DATA: Final = Path(__file__).with_name("post_install_surface.json")
-LAZY_TARGET: Final = "hyprial.daemon.impl.configuration.home_guard"
+LAZY_TARGET: Final = "mobe.daemon.impl.configuration.home_guard"
 SCENARIOS: Final = (
     "reconciled",
     "not-reconciled",
@@ -43,15 +43,15 @@ def copy_package(destination: Path) -> Path:
     root = destination / "package"
     shutil.copytree(
         SOURCE_PACKAGE,
-        root / "hyprial",
+        root / "mobe",
         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
     )
     return root
 
 
 def _module_path(package_root: Path, module: str) -> Path:
-    relative = module.removeprefix("hyprial.").replace(".", "/")
-    return package_root / "hyprial" / f"{relative}.py"
+    relative = module.removeprefix("mobe.").replace(".", "/")
+    return package_root / "mobe" / f"{relative}.py"
 
 
 def _definition_qualname(tree: ast.AST, wanted: str) -> ast.FunctionDef | ast.AsyncFunctionDef:
@@ -76,7 +76,7 @@ def mutate_function(package_root: Path, function_id: str) -> None:
     mutate_function_statement(
         package_root,
         function_id,
-        "from hyprial.daemon import live_daemon_pid\n_ = live_daemon_pid",
+        "from mobe.daemon import live_daemon_pid\n_ = live_daemon_pid",
     )
 
 
@@ -99,7 +99,7 @@ def mutate_function_statement(
 
 
 def add_called_helper(package_root: Path) -> str:
-    module = "hyprial.shell.impl.cli.commands.common.pending_restart"
+    module = "mobe.shell.impl.cli.commands.common.pending_restart"
     path = _module_path(package_root, module)
     source = path.read_text(encoding="utf-8")
     tree = ast.parse(source)
@@ -116,9 +116,9 @@ def _environment(package_root: Path, new_package_root: Path | None = None) -> di
     environment = {
         **os.environ,
         "HOME": str(package_root.parent / "user-home"),
-        "HYPRIAL_HOME": str(package_root.parent / "home"),
+        "MOBE_HOME": str(package_root.parent / "home"),
         "HARNESS_STATE_DIR": str(package_root.parent / "state"),
-        "HYPRIAL_NETWORK_ISOLATED": "1",
+        "MOBE_NETWORK_ISOLATED": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
         "PYTHONPATH": str(package_root),
     }
@@ -140,7 +140,7 @@ modules = request["modules"]
 primed = frozenset(request["primed"])
 
 facades = {}
-for interface_path in sorted((package_root / "hyprial").glob("*/interface.py")):
+for interface_path in sorted((package_root / "mobe").glob("*/interface.py")):
     tree = ast.parse(interface_path.read_text(encoding="utf-8"))
     has_getattr = any(
         isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
@@ -157,8 +157,8 @@ for interface_path in sorted((package_root / "hyprial").glob("*/interface.py")):
         continue
     table = ast.literal_eval(tables[0])
     domain = interface_path.parent.name
-    facades[f"hyprial.{domain}"] = table
-    facades[f"hyprial.{domain}.interface"] = table
+    facades[f"mobe.{domain}"] = table
+    facades[f"mobe.{domain}.interface"] = table
 
 
 def resolved_from(module_name, level, imported):
@@ -230,8 +230,8 @@ def attribute_parts(node):
 
 findings = []
 for module_name in modules:
-    relative = module_name.removeprefix("hyprial.").replace(".", "/")
-    path = package_root / "hyprial" / f"{relative}.py"
+    relative = module_name.removeprefix("mobe.").replace(".", "/")
+    path = package_root / "mobe" / f"{relative}.py"
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     module_nodes = [node for node in tree.body if isinstance(node, (ast.Import, ast.ImportFrom))]
     module_facades, module_importlib, module_import_module = import_bindings(module_nodes, module_name)
@@ -256,11 +256,11 @@ for module_name in modules:
         for node in nodes:
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    if alias.name.startswith("hyprial") and alias.name not in primed:
+                    if alias.name.startswith("mobe") and alias.name not in primed:
                         add(node.lineno, alias.name, "unprimed import")
             elif isinstance(node, ast.ImportFrom):
                 base = resolved_from(module_name, node.level, node.module)
-                if base.startswith("hyprial") and base not in primed:
+                if base.startswith("mobe") and base not in primed:
                     add(node.lineno, base, "unprimed from-import")
                 table = facades.get(base)
                 if table is not None:
@@ -271,7 +271,7 @@ for module_name in modules:
                         provider = table.get(alias.name)
                         if provider is not None and provider[0] not in primed:
                             add(node.lineno, provider[0], f"unprimed lazy facade export {base}.{alias.name}")
-                elif base.startswith("hyprial"):
+                elif base.startswith("mobe"):
                     for alias in node.names:
                         candidate = f"{base}.{alias.name}"
                         relative = candidate.replace(".", "/")
@@ -314,7 +314,7 @@ for module_name in modules:
                         else:
                             add(node.lineno, target, "cannot verify relative dynamic import")
                             continue
-                    if target.startswith("hyprial") and target not in primed:
+                    if target.startswith("mobe") and target not in primed:
                         add(node.lineno, target, "unprimed literal dynamic import")
                 elif module_name in facades and qualname == "__getattr__":
                     # This canonical table-driven loader is resolved at every facade
@@ -349,7 +349,7 @@ sys.path.insert(0, package_root)
 # Reject the dedicated mutation target from process start so it cannot become
 # resident before the general post-swap fence is activated.
 blocked_imports = []
-mutation_target = "hyprial.daemon.impl.configuration.home_guard"
+mutation_target = "mobe.daemon.impl.configuration.home_guard"
 class RejectMutationTarget:
     def find_spec(self, fullname, path=None, target=None):
         del path, target
@@ -362,29 +362,29 @@ class RejectMutationTarget:
 mutation_fence = RejectMutationTarget()
 sys.meta_path.insert(0, mutation_fence)
 
-import hyprial.shell.impl.cli.runtime.entry  # installs the explicit CLI composition
-from hyprial.shell.impl.cli.commands.common import support as _support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _get_services
+import mobe.shell.impl.cli.runtime.entry  # installs the explicit CLI composition
+from mobe.shell.impl.cli.commands.common import support as _support
+from mobe.shell.impl.cli.commands.common.services import get_services as _get_services
 _services = _get_services()
 
 # The old interpreter resolves every dependency before the destructive install.
 prime_result = _services._prime_post_install_restart_imports()
 primed = prime_result if isinstance(prime_result, frozenset) else frozenset(
-    name for name in sys.modules if name == "hyprial" or name.startswith("hyprial.")
+    name for name in sys.modules if name == "mobe" or name.startswith("mobe.")
 )
-assert "hyprial.daemon.impl.configuration.home_guard" not in primed
+assert "mobe.daemon.impl.configuration.home_guard" not in primed
 
 def old_module(name):
     # This fixture dependency is loaded from the OLD tree before the swap. It
     # must not assume that a newer primer already includes the r5 surface.
     return sys.modules.get(name) or importlib.import_module(name)
 
-commands = old_module("hyprial.shell.impl.cli.commands.upgrade.commands")
-pending = old_module("hyprial.shell.impl.cli.commands.common.pending_restart")
-service = old_module("hyprial.shell.impl.cli.commands.daemon.service")
-alert = old_module("hyprial.daemon.impl.autoupdate.alert")
-updates = old_module("hyprial.daemon.impl.updates")
-old_module("hyprial.shell.impl.gui.apps")
+commands = old_module("mobe.shell.impl.cli.commands.upgrade.commands")
+pending = old_module("mobe.shell.impl.cli.commands.common.pending_restart")
+service = old_module("mobe.shell.impl.cli.commands.daemon.service")
+alert = old_module("mobe.daemon.impl.autoupdate.alert")
+updates = old_module("mobe.daemon.impl.updates")
+old_module("mobe.shell.impl.gui.apps")
 
 # Record every replacement of a loaded product function. M2 may replace only
 # true process/socket/service/transport boundaries, never a function in the M1
@@ -393,12 +393,12 @@ old_module("hyprial.shell.impl.gui.apps")
 def product_callable_bindings():
     bindings = {}
     for module_name, module in tuple(sys.modules.items()):
-        if not module_name.startswith("hyprial.") or module is None:
+        if not module_name.startswith("mobe.") or module is None:
             continue
         for name, value in tuple(vars(module).items()):
             provider = getattr(value, "__module__", "")
             qualname = getattr(value, "__qualname__", "")
-            if provider.startswith("hyprial.") and qualname and "<" not in qualname:
+            if provider.startswith("mobe.") and qualname and "<" not in qualname:
                 bindings[(module_name, name)] = (value, f"{provider}:{qualname}")
     return bindings
 
@@ -413,12 +413,12 @@ state_dir.mkdir(parents=True, exist_ok=True)
 # install is the only place that activates profiling and the import fence.
 resolution = SimpleNamespace(tag="v0.4.0.dev2", commit="d" * 40, version="0.4.0.dev2")
 commands._resolve_upgrade_target = lambda **_kwargs: (
-    "https://example.invalid/hyprial.git", None, resolution,
+    "https://example.invalid/mobe.git", None, resolution,
     {"resolvedTag": resolution.tag, "resolvedCommit": resolution.commit,
-        "source": "official", "persistentUpdateSource": "https://example.invalid/hyprial.git"},
+        "source": "official", "persistentUpdateSource": "https://example.invalid/mobe.git"},
 )
 installation = SimpleNamespace(
-    url="git+https://example.invalid/hyprial.git", version="0.4.0.dev1",
+    url="git+https://example.invalid/mobe.git", version="0.4.0.dev1",
     requested_revision="old", commit="c" * 40,
 )
 updates.read_installation = lambda: installation
@@ -429,11 +429,11 @@ updates.uv_tool_dir_guard = lambda: {
 
 before_fact = {"pid": 4101, "epoch": "old", "version": "0.4.0.dev1"}
 _services._running_daemon_before_upgrade = lambda _version: before_fact
-_services.require_initialized_hyprial_home = lambda: None
-_services._hyprial_home = lambda: home
+_services.require_initialized_mobe_home = lambda: None
+_services._mobe_home = lambda: home
 _services._state_dir = lambda: state_dir
 
-package_path = (Path(package_root) / "hyprial").resolve()
+package_path = (Path(package_root) / "mobe").resolve()
 traced = set()
 def profile(frame, event, arg):
     del arg
@@ -448,20 +448,20 @@ def profile(frame, event, arg):
     if "<" not in qualname:
         traced.add(f"{frame.f_globals.get('__name__')}:{qualname}")
 
-class RejectUnprimedHyprialModules:
+class RejectUnprimedMobeModules:
     def find_spec(self, fullname, path=None, target=None):
         del path, target
-        if fullname.startswith("hyprial.") and fullname not in primed:
+        if fullname.startswith("mobe.") and fullname not in primed:
             blocked_imports.append(fullname)
             raise ImportError("post-install import fence refused: " + fullname)
         return None
 
-fence = RejectUnprimedHyprialModules()
+fence = RejectUnprimedMobeModules()
 def install_boundary(**_kwargs):
     if mode == "stale":
         shutil.copytree(
-            Path(os.environ["NEW_PACKAGE_ROOT"]) / "hyprial",
-            Path(package_root) / "hyprial",
+            Path(os.environ["NEW_PACKAGE_ROOT"]) / "mobe",
+            Path(package_root) / "mobe",
             dirs_exist_ok=True,
         )
     else:
@@ -475,7 +475,7 @@ commands._install_locked_requirement = install_boundary
 # One service-manager seam drives supervised and direct restart through the
 # shared product verdict. Process, socket, and transport are the IO seams.
 before = SimpleNamespace(
-    platform="launchd", unit="com.hyprial.hyprial.daemon", unit_path=root / "service.plist",
+    platform="launchd", unit="com.hyprial.mobe.daemon", unit_path=root / "service.plist",
     installed=scenario != "unsupervised", loaded=scenario != "unsupervised",
     running=True, pid=4101, boot_persistent=True, changed=None, attributed=True,
     template_matches=True, serving_pid=4101, supervision="supervised", relaunch_count=1,
@@ -544,14 +544,14 @@ alert.subprocess.run = lambda *args, **kwargs: subprocess.CompletedProcess(
 # ignore it, not unpack or reactivate it. Execute the real apps.upgrade and
 # _unavailable bodies under the fence for both payload-present and absent cases.
 if scenario == "gui-present":
-    bundle_dir = Path(package_root) / "hyprial" / "_gui"
+    bundle_dir = Path(package_root) / "mobe" / "_gui"
     bundle_dir.mkdir(parents=True, exist_ok=True)
     artifact = bundle_dir / "gui.tar.gz"
     with tarfile.open(artifact, "w:gz") as archive:
         for relative, payload, mode_bits in (
-            ("hyprial-install.json", b'{"start":["bash","start.sh"]}', 0o644),
+            ("mobe-install.json", b'{"start":["bash","start.sh"]}', 0o644),
             ("start.sh", b'#!/bin/sh\nexit 0\n', 0o755),
-            ("package.json", b'{"name":"@hyprial/gui"}', 0o644),
+            ("package.json", b'{"name":"@mobe/gui"}', 0o644),
             ("package-lock.json", b'{"lockfileVersion":3}', 0o644),
         ):
             member = tarfile.TarInfo(f"gui-0.4.0.dev2/{relative}")
@@ -560,10 +560,10 @@ if scenario == "gui-present":
             archive.addfile(member, io.BytesIO(payload))
     digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
     (bundle_dir / "release.json").write_text(json.dumps({
-        "schema": "hyprial.product-gui/v1", "version": "0.4.0.dev2",
+        "schema": "mobe.product-gui/v1", "version": "0.4.0.dev2",
         "productVersion": "0.4.0.dev2", "commit": resolution.commit,
         "sha256": digest, "file": "gui.tar.gz",
-        "manifest": "hyprial-install.json",
+        "manifest": "mobe-install.json",
     }), encoding="utf-8")
 
 restart_request = daemon_request

@@ -14,17 +14,17 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents.registry._core import AgentRegistry
-from hyprial.identity import (
+from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.identity import (
     PAC_OWNER_AMBIGUOUS,
     PAC_OWNER_UNRESOLVED,
     PAC_PRINCIPAL_SHAPE_INVALID,
     PAC_RESOLUTION_UNAVAILABLE,
     PacError,
 )
-from hyprial.daemon.impl.pac.graphs.edits import add_node, create_graph
-from hyprial.daemon.impl.pac.contracts.principals import resolve_owner
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.daemon.impl.pac.graphs.edits import add_node, create_graph
+from mobe.daemon.impl.pac.contracts.principals import resolve_owner
+from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
 
 OWNER = "allen"
 MACHINE = "test-node"

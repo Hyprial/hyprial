@@ -13,8 +13,8 @@ import time
 
 import pytest
 
-import hyprial.identity as identity
-from hyprial.kernel import ProcessFileLock
+import mobe.identity as identity
+from mobe.kernel import ProcessFileLock
 
 
 def _signing_store(tmp_path):

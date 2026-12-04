@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run mobe E2E"
+  short_description: "Run release-grade mobe end-to-end tests"
+  default_prompt: "Use $mobe-e2e to run and report the mobe release E2E gate."

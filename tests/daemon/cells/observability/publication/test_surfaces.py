@@ -1,6 +1,6 @@
 """Read-only public surfaces and the one-request shared publication cut."""
 
-from hyprial.daemon.impl.operations.top import build_actor_row
+from mobe.daemon.impl.operations.top import build_actor_row
 from tests.daemon.cells.observability.mount.test_mount import composed as composed
 from tests.shell.diagnostics.test_ps_status_snapshot import FakeInbox, StubPresence
 

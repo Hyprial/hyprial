@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.adapters.lark import ActorTarget, LarkAdapter, LarkInboundMessage, LarkStateStore
-from hyprial.daemon.impl.adapters.lark.contracts.messages import MAX_LARK_TEXT_CONTENT_BYTES
-from hyprial.daemon.impl.adapters.lark.contracts.wire import encode_lark_text_content
-from hyprial.daemon.impl.adapters.lark.state.records import MAX_PENDING_COMMAND_RESPONSE_BYTES
-from hyprial.daemon.impl.adapters.lark.inbound import commands as lark_adapter_commands
-from hyprial.daemon.impl.adapters.lark.state import records as lark_state_records
+from mobe.daemon.impl.adapters.lark import ActorTarget, LarkAdapter, LarkInboundMessage, LarkStateStore
+from mobe.daemon.impl.adapters.lark.contracts.messages import MAX_LARK_TEXT_CONTENT_BYTES
+from mobe.daemon.impl.adapters.lark.contracts.wire import encode_lark_text_content
+from mobe.daemon.impl.adapters.lark.state.records import MAX_PENDING_COMMAND_RESPONSE_BYTES
+from mobe.daemon.impl.adapters.lark.inbound import commands as lark_adapter_commands
+from mobe.daemon.impl.adapters.lark.state import records as lark_state_records
 
 from ..support import (
     actor as actor,
@@ -33,7 +33,7 @@ def test_local_command_reply_replay_uses_persisted_immutable_response(
         adapter.handle_sdk_event,
         event_id="evt_replayed_command",
         message_id="om_replayed_command",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
     first_pending = LarkStateStore(
         tmp_path / "lark-state.sqlite3"
@@ -68,7 +68,7 @@ def test_local_command_reply_replay_uses_persisted_immutable_response(
         restarted.handle_sdk_event,
         event_id="evt_replayed_command_new_delivery",
         message_id="om_replayed_command",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
 
     assert harness.requests == []
@@ -103,7 +103,7 @@ def test_local_command_pending_response_freezes_clock_and_timezone(
         adapter.handle_sdk_event,
         event_id="evt_timezone_first",
         message_id="om_timezone_pending",
-        text="/hyprial set timezone=Asia/Taipei",
+        text="/mobe set timezone=Asia/Taipei",
     )
     state.set_conversation_timezone("lark:oc_dm:oc_dm", "UTC")
     monkeypatch.setattr(
@@ -124,7 +124,7 @@ def test_local_command_pending_response_freezes_clock_and_timezone(
         restarted.handle_sdk_event,
         event_id="evt_timezone_retry",
         message_id="om_timezone_pending",
-        text="/hyprial set timezone=Asia/Taipei",
+        text="/mobe set timezone=Asia/Taipei",
     )
 
     assert lark.reply_bodies == [lark.reply_bodies[0], lark.reply_bodies[0]]
@@ -146,7 +146,7 @@ def test_local_command_send_failure_keeps_pending_response_for_retry(
         adapter.handle_sdk_event,
         event_id="evt_send_fails",
         message_id="om_send_fails",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
 
     pending = LarkStateStore(tmp_path / "lark-state.sqlite3").pending_command_response(
@@ -160,7 +160,7 @@ def test_local_command_send_failure_keeps_pending_response_for_retry(
         adapter.handle_sdk_event,
         event_id="evt_send_retry",
         message_id="om_send_fails",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
 
     assert lark.reply_bodies == [pending.text]
@@ -182,7 +182,7 @@ def test_local_command_never_sends_when_pending_state_cannot_be_written(
         adapter.handle_sdk_event,
         event_id="evt_state_write_fails",
         message_id="om_state_write_fails",
-        text="/hyprial",
+        text="/mobe",
     )
 
     assert not any(item.startswith("lark.reply:") for item in events)
@@ -208,7 +208,7 @@ def test_local_command_never_sends_response_at_lark_wire_limit(
             message_id="om-wire-limit",
             chat_id="oc_dm",
             chat_type="p2p",
-            text="/hyprial",
+            text="/mobe",
             sender_id="ou_sender",
             sender_type="user",
         )
@@ -233,7 +233,7 @@ def test_saturated_pending_commands_fail_closed_without_provider_send(
         adapter.handle_sdk_event,
         event_id="evt-old",
         message_id="om-old",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
     old = adapter._state.pending_command_response("om-old")
     assert old is not None
@@ -246,7 +246,7 @@ def test_saturated_pending_commands_fail_closed_without_provider_send(
             message_id="om-new",
             chat_id="oc_dm",
             chat_type="p2p",
-            text="/hyprial",
+            text="/mobe",
             sender_id="ou_sender",
             sender_type="user",
         )
@@ -278,7 +278,7 @@ def test_saturated_restart_replays_original_body_with_same_provider_uuid_once(
         adapter.handle_sdk_event,
         event_id="evt-original",
         message_id="om-restart",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
     original = adapter._state.pending_command_response("om-restart")
     assert original is not None
@@ -296,13 +296,13 @@ def test_saturated_restart_replays_original_body_with_same_provider_uuid_once(
         restarted.handle_sdk_event,
         event_id="evt-redelivery",
         message_id="om-restart",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
     sdk_event(
         restarted.handle_sdk_event,
         event_id="evt-redelivery-again",
         message_id="om-restart",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
 
     assert lark.reply_attempts == [("om-restart", original.idempotency_key)]
@@ -325,7 +325,7 @@ def test_exact_aggregate_byte_limit_replays_existing_body_immutably(
         adapter.handle_sdk_event,
         event_id="evt-byte-original",
         message_id="om-byte-limit",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
     original = adapter._state.pending_command_response("om-byte-limit")
     assert original is not None
@@ -348,7 +348,7 @@ def test_exact_aggregate_byte_limit_replays_existing_body_immutably(
         restarted.handle_sdk_event,
         event_id="evt-byte-redelivery",
         message_id="om-byte-limit",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
 
     assert lark.reply_attempts == [
@@ -371,13 +371,13 @@ def test_consumed_command_deduplicates_by_native_message_id(
         adapter.handle_sdk_event,
         event_id="evt_help_live",
         message_id="om_help_same",
-        text="/hyprial",
+        text="/mobe",
     )
     sdk_event(
         adapter.handle_sdk_event,
         event_id="evt_help_replay",
         message_id="om_help_same",
-        text="/hyprial",
+        text="/mobe",
     )
 
     assert [event for event in events if event == "lark.reply:om_help_same"] == [

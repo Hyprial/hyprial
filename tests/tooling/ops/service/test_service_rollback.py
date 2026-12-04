@@ -11,7 +11,7 @@ Decisions pinned here (plan sections 4.2 and 4.5, owner answer Q4):
   responses or baseline identity drift fail ``service.stop`` and end in
   ``ROLLBACK_FAILED`` without calling ``raw_stop``, reinstalling, or claiming
   ``ROLLED_BACK``; this raw stop exists only in the rollback and every start
-  still goes through hyprial;
+  still goes through mobe;
 - the old CLI must attribute the unit before the rollback starts it;
 - the service logs of the upgrade window are copied into the artifacts,
   bounded and with URLs and one-time codes redacted; the home is only read.
@@ -39,7 +39,7 @@ def failing_candidate(tmp_path):
     return instance, host
 
 
-def test_a_failed_candidate_rolls_back_through_hyprial_commands(tmp_path) -> None:
+def test_a_failed_candidate_rolls_back_through_mobe_commands(tmp_path) -> None:
     instance, host = failing_candidate(tmp_path)
 
     rc = instance.finish(instance.run_apply())
@@ -60,7 +60,7 @@ def test_a_candidate_cli_without_json_is_stopped_with_the_raw_systemd_stop(tmp_p
 
     rc = instance.finish(instance.run_apply())
 
-    assert host.raw_stops == [["systemctl", "--user", "stop", "hyprial.service"]]
+    assert host.raw_stops == [["systemctl", "--user", "stop", "mobe.service"]]
     assert check(instance, "rollback.raw-stop").status == smoke.PASS
     assert rc == smoke.EXIT_FAILED
     assert instance.result == "ROLLED_BACK"
@@ -73,7 +73,7 @@ def test_a_candidate_cli_without_json_is_booted_out_on_launchd(tmp_path, monkeyp
     monkeypatch.setattr(sys, "platform", "darwin")
     instance, host = failing_candidate(tmp_path)
     host.platform = "launchd"
-    host.unit = "com.hyprial.hyprial.daemon.0123456789ab"
+    host.unit = "com.hyprial.mobe.daemon.0123456789ab"
     host.broken_versions = {"0.2.0"}
     original_start = host.daemon_start
 
@@ -247,7 +247,7 @@ def test_candidate_unit_shift_after_install_fails_before_start_and_rolls_back_vi
     assert "shifted.service" in check(instance, "service.attributed-after-install").detail
     assert host.installs == ["0.2.0", "0.1.0"]
     assert len(host.service_starts()) == 1
-    assert host.raw_stops == [["systemctl", "--user", "stop", "hyprial.service"]]
+    assert host.raw_stops == [["systemctl", "--user", "stop", "mobe.service"]]
     assert check(instance, "rollback.raw-stop").status == smoke.PASS
     assert host.installed_version == "0.1.0" and host.active is True
 
@@ -259,7 +259,7 @@ def test_custody_unit_shift_after_candidate_start_fails_rollback_instead_of_clai
     candidate_pid = 999
     shift_post = False
     units = {
-        "hyprial.service": {"running": True, "pid": 123},
+        "mobe.service": {"running": True, "pid": 123},
         "shifted-post.service": {"running": False, "pid": None},
     }
     original_status = host.status_payload
@@ -287,7 +287,7 @@ def test_custody_unit_shift_after_candidate_start_fails_rollback_instead_of_clai
             shift_post = True
             host.active = False
             host.main_pid = None
-            units["hyprial.service"] = {"running": False, "pid": None}
+            units["mobe.service"] = {"running": False, "pid": None}
             units["shifted-post.service"] = {"running": True, "pid": candidate_pid}
         return original_run(argv, **kwargs)
 
@@ -303,7 +303,7 @@ def test_custody_unit_shift_after_candidate_start_fails_rollback_instead_of_clai
     assert "shifted-post.service" in check(instance, "post.service").detail
     stop_check = check(instance, "service.stop")
     assert stop_check.status == smoke.FAIL
-    assert "hyprial.service" in stop_check.detail
+    assert "mobe.service" in stop_check.detail
     assert "shifted-post.service" in stop_check.detail
     assert str(candidate_pid) in stop_check.detail
     assert host.raw_stops == []
@@ -363,7 +363,7 @@ def test_post_start_unreadable_service_status_fails_rollback_instead_of_raw_stop
     tmp_path,
 ) -> None:
     instance, host = failing_candidate(tmp_path)
-    original_hyprial = host.hyprial
+    original_mobe = host.mobe
 
     def fail_rollback_status(command: list[str]):
         if instance.rollback.get("attempted") and command[1:5] == [
@@ -373,9 +373,9 @@ def test_post_start_unreadable_service_status_fails_rollback_instead_of_raw_stop
             "--json",
         ]:
             return smoke.CommandResult(command, 1, "not json\n", "status crashed\n")
-        return original_hyprial(command)
+        return original_mobe(command)
 
-    host.hyprial = fail_rollback_status
+    host.mobe = fail_rollback_status
 
     rc = instance.finish(instance.run_apply())
 

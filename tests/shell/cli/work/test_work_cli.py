@@ -8,14 +8,14 @@ from types import SimpleNamespace
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.kernel import DaemonRequestError
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support
-from hyprial.shell.impl.cli.commands.common.root import app
-from hyprial.shell.impl.cli.commands.common.services import get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.kernel import DaemonRequestError
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.shell.impl.cli.commands.common import support
+from mobe.shell.impl.cli.commands.common.root import app
+from mobe.shell.impl.cli.commands.common.services import get_services
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
 
 
 def _invoke(*args):
@@ -35,11 +35,11 @@ def _backend(monkeypatch, tmp_path, own_daemon_application, *, orgs=("group-acme
     home = tmp_path / "home"
     home.mkdir()
     (home / "settings.json").write_text(json.dumps({"version": 1, "owner": "allen"}))
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.setenv("MOBE_HOME", str(home))
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     daemon = own_daemon_application(DaemonApplication(
         state_dir=tmp_path / "state", socket_path=tmp_path / "daemon.sock",
-        hyprial_home=home, node_id="node", owner="allen", **daemon_dependencies(),
+        mobe_home=home, node_id="node", owner="allen", **daemon_dependencies(),
     ))
     daemon._inbox = SimpleNamespace(pending_messages=lambda actor: ())
     daemon._harnesses = SimpleNamespace(status=lambda: (), projected_worker_session_refs=lambda: {})

@@ -1,12 +1,12 @@
 """Owner reads bypass lossy hook/progress paths and preserve receipt fences."""
 import time
 
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_ports import CloseTurnPumpCommand
+from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
+from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_ports import CloseTurnPumpCommand
 from tests.daemon.turns.test_turn_actor_runtime import _enqueue, _wait_until
 from tests.daemon.cells.observability.mount.test_mount import composed as composed
-from hyprial.daemon.impl.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
-from hyprial.kernel import CHANNEL_PROTOCOL_VERSION
+from mobe.daemon.impl.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
+from mobe.kernel import CHANNEL_PROTOCOL_VERSION
 
 
 def test_managed_turn_read_is_owner_current_and_has_monotonic_age():

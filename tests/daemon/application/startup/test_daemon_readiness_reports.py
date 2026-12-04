@@ -26,28 +26,28 @@ from typing import Any, Iterator
 
 import pytest
 
-from hyprial.kernel.impl.contracts.daemon.readiness import (
+from mobe.kernel.impl.contracts.daemon.readiness import (
     READINESS_PHASES,
     READINESS_VERDICTS,
     )
-from hyprial.kernel import (
+from mobe.kernel import (
     ReadinessReport,
 )
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+from mobe.daemon.impl.harnesses.runtime.ports import (
     DrainHarnessReadinessCommand,
     HarnessReadinessDrained,
     RestoreHarnessesCommand,
     HarnessLaunchProjection,
 )
-from hyprial.daemon.impl.runtime import ReconcileSummary
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.daemon.impl.runtime import ReconcileSummary
+from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 
 
 class _Process:
@@ -338,7 +338,7 @@ def _app(tmp_path: Path, providers: list[dict[str, Any]]) -> DaemonApplication:
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="readiness-test",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         **_app_injections(),
     )
 

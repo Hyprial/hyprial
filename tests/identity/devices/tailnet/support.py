@@ -7,7 +7,7 @@ from uuid import uuid4
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 
-from hyprial.identity import (
+from mobe.identity import (
     DeviceAuthorityConfig,
     TailnetAuthorityBinding,
     TailnetAuthorityPin,
@@ -153,7 +153,7 @@ def enroll_ready(context):
     w.enroll(handle)
     w.validate(handle)
     w.commit(handle)
-    from hyprial.identity import load_client_tls_material
+    from mobe.identity import load_client_tls_material
 
     context.binding = replace(
         context.binding,

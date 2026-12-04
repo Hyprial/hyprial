@@ -22,7 +22,7 @@ import time
 import tracemalloc
 from typing import Any, Callable, Iterator
 
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
 
 from ..fsprobe import fsync_disabled
 
@@ -110,7 +110,7 @@ def _cost(path: Path, documents: int) -> dict[str, tuple[int, int, float]]:
 def test_a_write_visits_and_allocates_the_same_in_a_small_and_a_large_space(
     tmp_path: Path, monkeypatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
     large_documents = int(os.environ.get("ORGFS_SCALING_WRITE_DOCS", "10000"))
     small = _cost(tmp_path / "small", _SMALL)

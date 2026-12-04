@@ -55,7 +55,7 @@ engineering recovery; it is not reset or silently assigned a replacement CA.
 Local status and journal inspection are observations, not network readiness.
 An existing unsupported active generation is preserved and cannot be reported
 ready. Malformed pointers and unsafe files are typed failures, not absence.
-Journal format `hyprial.tailnet.credential-journal.v1` binds canonical home
+Journal format `mobe.tailnet.credential-journal.v1` binds canonical home
 dev/inode, exact tailnet ID, device network tuple, immutable descriptor, request
 bytes/digest and staging inode/owner/mode/nlink/digest. Copying it across homes or
 replacing a staged key with byte-identical material does not establish provenance.

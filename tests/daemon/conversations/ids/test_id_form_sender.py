@@ -13,8 +13,8 @@ from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
 
-from hyprial.daemon.impl.conversations.ids import default_conversation_id
-from hyprial.kernel import parse_agent_uri
+from mobe.daemon.impl.conversations.ids import default_conversation_id
+from mobe.kernel import parse_agent_uri
 from tests.daemon.application.messaging.test_open_requests_from import (
     A_NAME,
     Y_URI,

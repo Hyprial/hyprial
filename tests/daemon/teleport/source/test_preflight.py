@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.teleport import TeleportError
+from mobe.daemon.impl.teleport import TeleportError
 
 from .fakes import (
     AGENT,

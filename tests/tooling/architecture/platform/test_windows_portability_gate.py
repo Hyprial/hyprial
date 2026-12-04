@@ -36,7 +36,7 @@ SPEC.loader.exec_module(GATE)
 # release/v0.5.5.4, recorded as debt-0.5.5.4; no new code (402 pending
 # Allen's confirmation).
 MAX_BASELINE_FINDINGS = 36
-PROBE = "src/hyprial/daemon/impl/probe.py"
+PROBE = "src/mobe/daemon/impl/probe.py"
 
 
 def rules(source: str, path: str = PROBE) -> list[str]:
@@ -94,7 +94,7 @@ def rules(source: str, path: str = PROBE) -> list[str]:
         ("import os\nos.kill(pid, 0)\n", "W009"),
         ("from os import kill\nkill(pid, 0)\n", "W009"),
         ("import os, signal\nos.kill(pid, signal.SIGTERM)\n", "W010"),
-        ("TMP = '/tmp/hyprial'\n", "W011"),
+        ("TMP = '/tmp/mobe'\n", "W011"),
         ("import os\nos.chmod(path, 0o600)\n", "W012"),
         ("path.chmod(0o700)\n", "W012"),
         ("link.symlink_to(target)\n", "W013"),
@@ -207,7 +207,7 @@ def test_genuine_guards_and_portable_forms_pass(source: str) -> None:
         "import platform\np = '/private/tmp' if platform.system() == 'Darwin' else '/tmp'\n",
         "import select\nif hasattr(select, 'poll'):\n    select.poll()\nelse:\n    select.kqueue()\n",
         # a platform-named flag imported from elsewhere is not a guard
-        "import os\nfrom hyprial.kernel import IS_POSIX\nif IS_POSIX:\n    os.fork()\n",
+        "import os\nfrom mobe.kernel import IS_POSIX\nif IS_POSIX:\n    os.fork()\n",
     ],
 )
 def test_a_guard_on_another_capability_or_the_wrong_side_is_not_a_guard(source: str) -> None:
@@ -220,8 +220,8 @@ def test_a_guarded_import_that_re_raises_is_not_a_guard() -> None:
 
 
 def test_platform_seams_are_exempt_but_windows_code_outside_is_always_counted() -> None:
-    assert GATE.PLATFORM_SEAMS == ("src/hyprial/kernel/impl/manysys/",)
-    seam = "src/hyprial/kernel/impl/manysys/fs/file_lock.py"
+    assert GATE.PLATFORM_SEAMS == ("src/mobe/kernel/impl/manysys/",)
+    seam = "src/mobe/kernel/impl/manysys/fs/file_lock.py"
     source = "import os\nif os.name == 'nt':\n    import msvcrt\nelse:\n    import fcntl\n"
     assert rules(source, seam) == []
     assert rules(source) == ["W015", "W019"]
@@ -231,7 +231,7 @@ def test_platform_seams_are_exempt_but_windows_code_outside_is_always_counted() 
         "import os\ndef f(p):\n    d = os.open(p, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))\n"
         "    os.fsync(d)\n"
     )
-    assert rules(flush, "src/hyprial/kernel/impl/manysys/fs/durability.py") == []
+    assert rules(flush, "src/mobe/kernel/impl/manysys/fs/durability.py") == []
     assert rules(flush) == ["W007"]
 
 
@@ -301,7 +301,7 @@ def test_a_fixed_finding_leaves_a_stale_key_that_is_red(tmp_path: Path) -> None:
         {PROBE: {"W002": _entry(count=True)}},
         {PROBE: {"W002": {**_entry(), "scope": "f"}}},
         {PROBE: {}},
-        {"src/hyprial/kernel/impl/manysys/fs/file_lock.py": {"W001": _entry()}},
+        {"src/mobe/kernel/impl/manysys/fs/file_lock.py": {"W001": _entry()}},
     ],
 )
 def test_a_malformed_baseline_fails_closed(tmp_path: Path, bad: dict[str, dict[str, object]]) -> None:
@@ -355,7 +355,7 @@ def test_the_base_comparison_rejects_new_keys_and_raised_counts() -> None:
 
 
 def test_first_seed_against_git_base_passes_once_and_locks_thereafter(tmp_path: Path) -> None:
-    other = "src/hyprial/daemon/impl/other.py"
+    other = "src/mobe/daemon/impl/other.py"
     root = _tree(tmp_path, KILLPG + "    if not hasattr(os, 'fork'):\n        raise RuntimeError('x')\n")
     (root / other).write_text("import os\ndef g():\n    if os.name == 'nt':\n        raise RuntimeError('x')\n",
                               encoding="utf-8")
@@ -478,9 +478,9 @@ def test_the_fixed_0_5_5_3_4_blockers_stay_out_of_the_baseline() -> None:
 
     keys = set(GATE.load_baseline(ROOT / GATE.BASELINE_RELATIVE_PATH))
     for blocked in [
-        ("src/hyprial/shell/impl/cli/commands/common/daemon_start.py", "W004"),
-        ("src/hyprial/daemon/impl/upgrade/runner.py", "W007"),
-        ("src/hyprial/daemon/impl/upgrade/steps/mcp_entry.py", "W007"),
-        ("src/hyprial/shell/impl/request_http/config.py", "W001"),
+        ("src/mobe/shell/impl/cli/commands/common/daemon_start.py", "W004"),
+        ("src/mobe/daemon/impl/upgrade/runner.py", "W007"),
+        ("src/mobe/daemon/impl/upgrade/steps/mcp_entry.py", "W007"),
+        ("src/mobe/shell/impl/request_http/config.py", "W001"),
     ]:
         assert blocked not in keys, blocked

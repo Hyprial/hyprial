@@ -25,8 +25,8 @@ from __future__ import annotations
 import anyio
 import pytest
 
-from hyprial.daemon.impl.mcp.channel.notifier import ClaudeChannelDriver, StdioChannelNotifier
-from hyprial.daemon.impl.mcp.wake import WakeCommand, WakeStatus
+from mobe.daemon.impl.mcp.channel.notifier import ClaudeChannelDriver, StdioChannelNotifier
+from mobe.daemon.impl.mcp.wake import WakeCommand, WakeStatus
 
 
 def _command() -> WakeCommand:

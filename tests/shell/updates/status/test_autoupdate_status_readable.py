@@ -1,9 +1,9 @@
-"""#28: ``hyprial daemon upgrade status`` tells a person what is actually going on.
+"""#28: ``mobe daemon upgrade status`` tells a person what is actually going on.
 
 The old human output was the raw dict.  Its first lines were ``installed:
 False, loaded: False`` -- the *legacy* launchd unit -- while the daemon's
 scheduler ran the upgrades at 03:17 and 15:17.  And on macOS/Linux with the
-daemon up, ``pendingRestart`` (documented in hyprial-ops) was absent, while a
+daemon up, ``pendingRestart`` (documented in mobe-ops) was absent, while a
 stale "awaiting confirmation" in ``lastRun`` outlived the restart that
 applied it.
 """
@@ -16,13 +16,13 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.pending_restart as _cli_owner_2
-import hyprial.shell.impl.cli.commands.upgrade.autoupdate as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import ipc_errors
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.commands.common.pending_restart as _cli_owner_2
+import mobe.shell.impl.cli.commands.upgrade.autoupdate as _cli_owner_1
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 _RECORDED_PID = 6786
 _PENDING = {
@@ -77,7 +77,7 @@ def test_on_and_running_reports_only_the_daemon_scheduler() -> None:
 
 def test_every_line_fits_80_columns_so_no_command_is_wrapped_in_half() -> None:
     """Rich hard-wraps at 80 when stdout is not a terminal; a wrapped
-    ``hyprial daemon upgrade apply`` cannot be copied."""
+    ``mobe daemon upgrade apply`` cannot be copied."""
     for status in (
         _status(pendingRestart=_PENDING, pendingRestartState="waiting"),
         _status(pendingRestart=_PENDING, pendingRestartState="unverified"),
@@ -91,9 +91,9 @@ def test_every_line_fits_80_columns_so_no_command_is_wrapped_in_half() -> None:
 @pytest.mark.parametrize(
     ("state", "expected", "command"),
     [
-        ("waiting", "waiting: 0.4.6 48e18b89 installed; the daemon runs", "apply it with: hyprial daemon upgrade apply"),
+        ("waiting", "waiting: 0.4.6 48e18b89 installed; the daemon runs", "apply it with: mobe daemon upgrade apply"),
         ("applied", "done: the running daemon already has 0.4.6 48e18b89", None),
-        ("unverified", "could not check the daemon", "check and apply with: hyprial daemon upgrade apply"),
+        ("unverified", "could not check the daemon", "check and apply with: mobe daemon upgrade apply"),
     ],
 )
 def test_pending_restart_says_whether_it_is_still_owed(
@@ -104,7 +104,7 @@ def test_pending_restart_says_whether_it_is_still_owed(
     )
     assert expected in text
     if command is None:
-        assert "hyprial daemon upgrade apply" not in text
+        assert "mobe daemon upgrade apply" not in text
     else:
         # On a line of its own, so it is never split by a wrap.
         assert f"               {command}" in text.splitlines()
@@ -113,7 +113,7 @@ def test_pending_restart_says_whether_it_is_still_owed(
 def test_off_names_the_command_that_turns_it_on() -> None:
     text = _cli_owner_1._render_autoupdate_status(_status(autoUpgradeEnabled=False))
     assert "automatic upgrade: off" in text
-    assert "hyprial config set autoUpgrade true" in text
+    assert "mobe config set autoUpgrade true" in text
 
 
 def test_a_failed_or_skipped_run_says_why() -> None:
@@ -141,7 +141,7 @@ def _platform_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *, daemon_pi
     state = tmp_path / "state"
     state.mkdir()
     (state / _cli_owner_2.PENDING_RESTART_FILE).write_text(json.dumps(_PENDING), encoding="utf-8")
-    monkeypatch.setattr(_cli_get_services(), "_hyprial_home", lambda: tmp_path)
+    monkeypatch.setattr(_cli_get_services(), "_mobe_home", lambda: tmp_path)
     monkeypatch.setattr(_cli_get_services(), "_state_dir", lambda: state)
     def request(method: str, _params: object = None, **_kwargs: object) -> object:
         if method == "autoupdate.status":
@@ -184,6 +184,6 @@ def test_human_status_on_the_platform_path_is_the_summary_not_a_dict(
     _platform_home(monkeypatch, tmp_path, daemon_pid=_RECORDED_PID + 1)
     result = CliRunner().invoke(_cli_root_app, ["daemon", "upgrade", "status"])
     assert result.exit_code == 0, result.output
-    assert result.output.startswith("hyprial daemon upgrade   automatic upgrade:")
+    assert result.output.startswith("mobe daemon upgrade   automatic upgrade:")
     assert "'installed'" not in result.output
     assert "done: the running daemon already has 0.4.6" in result.output

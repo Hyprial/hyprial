@@ -24,7 +24,7 @@ from _daemon_runner import (
 
 ROOT = Path(__file__).resolve().parents[2]
 GIT_SOURCE = "ssh://git@git.internal.hyprial.com/HyprialOS/harness-bridge.git"
-OFFICIAL_GIT_SOURCE = "https://github.com/Hyprial/hyprial.git"
+OFFICIAL_GIT_SOURCE = "https://github.com/Hyprial/mobe.git"
 INITIAL_VERSION = "0.4.0.dev0"
 ONE_SHOT_VERSION = "0.4.0rc1"
 UPGRADED_VERSION = "0.4.0"
@@ -56,7 +56,7 @@ def run(
 def version(executable: Path, env: dict[str, str]) -> dict[str, object]:
     value = json.loads(run(executable, "version", "--json", env=env))
     if not isinstance(value, dict):
-        raise TypeError("hyprial version --json must return an object")
+        raise TypeError("mobe version --json must return an object")
     return value
 
 
@@ -70,8 +70,8 @@ def git_config(path: Path, remote: Path) -> None:
                 f"\tinsteadOf = {GIT_SOURCE}",
                 f"\tinsteadOf = {OFFICIAL_GIT_SOURCE}",
                 "[user]",
-                "\tname = hyprial uv contract",
-                "\temail = hyprial-uv-contract@example.invalid",
+                "\tname = mobe uv contract",
+                "\temail = mobe-uv-contract@example.invalid",
                 "",
             )
         ),
@@ -91,9 +91,9 @@ def seed_remote(root: Path, env: dict[str, str]) -> tuple[Path, Path]:
         raise AssertionError("seed checkout does not contain uv.lock")
     for inherited_tag in run("git", "tag", "--list", env=env, cwd=seed).splitlines():
         run("git", "tag", "--delete", inherited_tag, env=env, cwd=seed)
-    run("git", "config", "user.name", "hyprial uv contract", env=env, cwd=seed)
+    run("git", "config", "user.name", "mobe uv contract", env=env, cwd=seed)
     run(
-        "git", "config", "user.email", "hyprial-uv-contract@example.invalid",
+        "git", "config", "user.email", "mobe-uv-contract@example.invalid",
         env=env, cwd=seed,
     )
     write_project_version(seed / "pyproject.toml", INITIAL_VERSION)
@@ -143,7 +143,7 @@ def main() -> int:
         missing = "uv" if uv is None else "git"
         raise AssertionError(f"required executable is missing: {missing}")
 
-    with tempfile.TemporaryDirectory(prefix="hyprial-uv-install-flow-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="mobe-uv-install-flow-") as temporary:
         root = Path(temporary)
         home = root / "home"
         tool_dir = root / "tools"
@@ -151,9 +151,9 @@ def main() -> int:
         cache_dir = root / "cache"
         for directory in (home, tool_dir, bin_dir, cache_dir):
             directory.mkdir()
-        # Only `hyprial init` creates a home in the product; the runner creates
-        # the redirected HOME's hyprial home explicitly, like a fixture.
-        (home / ".hyprial").mkdir(mode=0o700)
+        # Only `mobe init` creates a home in the product; the runner creates
+        # the redirected HOME's mobe home explicitly, like a fixture.
+        (home / ".mobe").mkdir(mode=0o700)
 
         environment = dict(os.environ)
         environment.update(
@@ -168,22 +168,22 @@ def main() -> int:
                 "GIT_CONFIG_GLOBAL": str(root / "gitconfig"),
                 "GIT_CONFIG_NOSYSTEM": "1",
                 "PATH": f"{bin_dir}{os.pathsep}{environment.get('PATH', '')}",
-                "HYPRIAL_NETWORK_ISOLATED": "1",
+                "MOBE_NETWORK_ISOLATED": "1",
                 # An e2e test node (refuse_unisolatable_daemon).  Without
                 # these, a daemon brought up by `upgrade` took the machine's
                 # default node id and the inherited / `tailscale whoami`
                 # owner: the production daemon's identity on the same Mac.
-                "HYPRIAL_OWNER": "e2e",
-                "HYPRIAL_NODE_ID": "e2e-uv-install-flow",
-                "HYPRIAL_ZENOH_LISTEN": free_tcp_endpoint(),
+                "MOBE_OWNER": "e2e",
+                "MOBE_NODE_ID": "e2e-uv-install-flow",
+                "MOBE_ZENOH_LISTEN": free_tcp_endpoint(),
             }
         )
-        # The redirected HOME must be the only hyprial home: an ambient HYPRIAL_HOME
+        # The redirected HOME must be the only mobe home: an ambient MOBE_HOME
         # (e.g. an operator's E2E preflight exports) would silently make the
         # CLI read settings.json outside the disposable root — including the
         # updateTrack selector this scenario now exercises.
         for leak in (
-            "HYPRIAL_HOME",
+            "MOBE_HOME",
             "HARNESS_STATE_DIR",
             "HARNESS_E2E_HOME",
             "HARNESS_SOCKET_PATH",
@@ -193,28 +193,28 @@ def main() -> int:
             "PYTHONPATH",
             # The installed CLI must locate the wheel-bundled sidecar, not an
             # ambient override pointing elsewhere.
-            "HYPRIAL_TAILCAT_BINARY",
+            "MOBE_TAILCAT_BINARY",
         ):
             environment.pop(leak, None)
-        # The old build predates HYPRIAL_NETWORK_ISOLATED: judged on the exact
+        # The old build predates MOBE_NETWORK_ISOLATED: judged on the exact
         # dict its commands (and any daemon they bring up) run with.
         refused = refuse_unisolatable_daemon("uv-install-flow", environment)
         if refused is not None:
             return refused
 
-        # The wheel bundles hyprial-tailcat (build hook, G12). The scenario
+        # The wheel bundles mobe-tailcat (build hook, G12). The scenario
         # hands the hook a prebuilt sidecar instead of requiring Go here.
-        prebuilt = os.environ.get("HYPRIAL_TAILCAT_BINARY", "")
+        prebuilt = os.environ.get("MOBE_TAILCAT_BINARY", "")
         if not prebuilt or not os.access(prebuilt, os.X_OK):
             print(
-                "RESULT BLOCKED E2E-005 uv-install-flow needs HYPRIAL_TAILCAT_BINARY "
-                "(an executable hyprial-tailcat) for the wheel build hook"
+                "RESULT BLOCKED E2E-005 uv-install-flow needs MOBE_TAILCAT_BINARY "
+                "(an executable mobe-tailcat) for the wheel build hook"
             )
             return 2
-        environment["HYPRIAL_TAILCAT_PREBUILT"] = prebuilt
+        environment["MOBE_TAILCAT_PREBUILT"] = prebuilt
         remote, seed = seed_remote(root, environment)
         git_config(Path(environment["GIT_CONFIG_GLOBAL"]), remote)
-        executable = bin_dir / "hyprial"
+        executable = bin_dir / "mobe"
         installed = False
         try:
             run(
@@ -228,18 +228,18 @@ def main() -> int:
             )
             installed = True
             if not executable.is_file() or not os.access(executable, os.X_OK):
-                raise AssertionError("uv install did not create an executable hyprial")
+                raise AssertionError("uv install did not create an executable mobe")
             bundled = subprocess.run(
                 [
-                    str(tool_dir / "hyprial" / "bin" / "python"),
+                    str(tool_dir / "mobe" / "bin" / "python"),
                     "-c",
                     "import json, pathlib, sys; "
-                    "from hyprial.daemon import locate_tailcat_sidecar, verify_tailcat_sidecar; "
+                    "from mobe.daemon import locate_tailcat_sidecar, verify_tailcat_sidecar; "
                     "home = pathlib.Path(sys.argv[1]); "
                     "path = locate_tailcat_sidecar(home); "
                     "print(json.dumps({'path': str(path), "
                     "'version': verify_tailcat_sidecar(home)}))",
-                    str(home / ".hyprial"),
+                    str(home / ".mobe"),
                 ],
                 env=environment,
                 text=True,
@@ -248,7 +248,7 @@ def main() -> int:
             )
             if bundled.returncode != 0:
                 raise AssertionError(
-                    "the installed wheel has no usable hyprial-tailcat: "
+                    "the installed wheel has no usable mobe-tailcat: "
                     + (bundled.stderr or bundled.stdout)[-2000:]
                 )
             located = json.loads(bundled.stdout)
@@ -261,9 +261,9 @@ def main() -> int:
                 or not os.access(sidecar_path, os.X_OK)
             ):
                 raise AssertionError(
-                    f"hyprial-tailcat was not located inside the installed wheel: {located}"
+                    f"mobe-tailcat was not located inside the installed wheel: {located}"
                 )
-            if (home / ".hyprial" / "secrets" / "login.json").exists():
+            if (home / ".mobe" / "secrets" / "login.json").exists():
                 raise AssertionError("locating the sidecar wrote login credentials")
             initial = version(executable, environment)
             if initial.get("packageVersion") != INITIAL_VERSION:
@@ -307,7 +307,7 @@ def main() -> int:
             )
             if not isinstance(upgrade, dict) or upgrade.get("upgraded") is not True:
                 raise AssertionError(
-                    f"hyprial daemon upgrade did not succeed: {upgrade}"
+                    f"mobe daemon upgrade did not succeed: {upgrade}"
                 )
             if upgrade.get("source") != "official":
                 raise AssertionError(
@@ -348,9 +348,9 @@ def main() -> int:
             run("git", "tag", "-f", "stable", upgraded_commit, env=environment, cwd=seed)
             run("git", "push", "--force", "origin", "refs/tags/stable",
                 env=environment, cwd=seed)
-            hyprial_home = home / ".hyprial"
-            hyprial_home.mkdir(parents=True, exist_ok=True)
-            settings = hyprial_home / "settings.json"
+            mobe_home = home / ".mobe"
+            mobe_home.mkdir(parents=True, exist_ok=True)
+            settings = mobe_home / "settings.json"
             settings.write_text(
                 '{"version":1,"updateTrack":"stable"}\n', encoding="utf-8"
             )
@@ -379,7 +379,7 @@ def main() -> int:
             direct_url = json.loads(
                 next(
                     tool_dir.glob(
-                        "hyprial/lib/python*/site-packages/hyprial-*.dist-info/direct_url.json"
+                        "mobe/lib/python*/site-packages/mobe-*.dist-info/direct_url.json"
                     )
                 ).read_text(encoding="utf-8")
             )
@@ -408,13 +408,13 @@ def main() -> int:
                 )
             settings.unlink()
 
-            run(uv, "tool", "uninstall", "hyprial", env=environment)
+            run(uv, "tool", "uninstall", "mobe", env=environment)
             installed = False
-            if executable.exists() or (tool_dir / "hyprial").exists():
-                raise AssertionError("uv uninstall left hyprial files behind")
+            if executable.exists() or (tool_dir / "mobe").exists():
+                raise AssertionError("uv uninstall left mobe files behind")
         finally:
             if installed:
-                run(uv, "tool", "uninstall", "hyprial", env=environment)
+                run(uv, "tool", "uninstall", "mobe", env=environment)
 
     print(
         "RESULT PASS uv-install-flow "

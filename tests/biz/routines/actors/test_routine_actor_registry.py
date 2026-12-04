@@ -8,18 +8,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import ActorState, AdmissionResult
-from hyprial.kernel import PortCommandRejected
-from hyprial.biz.impl.routine.contracts.ports import RoutineSourceQueryCompleted, RoutineTimerElapsedCommand
-from hyprial.biz.impl.routine.execution.registry import (
+from mobe.kernel import ActorState, AdmissionResult
+from mobe.kernel import PortCommandRejected
+from mobe.biz.impl.routine.contracts.ports import RoutineSourceQueryCompleted, RoutineTimerElapsedCommand
+from mobe.biz.impl.routine.execution.registry import (
     RoutineAlarmEffect,
     RoutinePacEffect,
     RoutineRegistry,
     RoutineSourceQueryEffect,
 )
-from hyprial.biz.impl.routine.execution.service import RoutineService, RoutineServiceError
-from hyprial.biz.impl.routine.execution.source import SourceTask
-from hyprial.biz.impl.routine.storage.store import RoutineCycleRow, RoutineRow, RoutineStore
+from mobe.biz.impl.routine.execution.service import RoutineService, RoutineServiceError
+from mobe.biz.impl.routine.execution.source import SourceTask
+from mobe.biz.impl.routine.storage.store import RoutineCycleRow, RoutineRow, RoutineStore
 
 
 VALID = """

@@ -17,10 +17,10 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-import hyprial.daemon.impl.harnesses.agent_sdk as agent_sdk_module
-from hyprial.kernel import HarnessLaunchSpec, OwnedProcessGroup
-from hyprial.daemon.impl.harnesses.agent_sdk import ClaudeAgentSdkProcess, IsolatedAgentSdkClient
-from hyprial.daemon.impl.harnesses.codex.process import PROCESS_FORCE_JOIN_SECONDS, _OwnedProcessGroup
+import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk_module
+from mobe.kernel import HarnessLaunchSpec, OwnedProcessGroup
+from mobe.daemon.impl.harnesses.agent_sdk import ClaudeAgentSdkProcess, IsolatedAgentSdkClient
+from mobe.daemon.impl.harnesses.codex.process import PROCESS_FORCE_JOIN_SECONDS, _OwnedProcessGroup
 
 # Emits the ready handshake, then exits cleanly when told to stop -- the normal
 # path, used to prove the client owns and registers its worker group without

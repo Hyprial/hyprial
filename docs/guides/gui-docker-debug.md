@@ -1,21 +1,21 @@
 # Self-contained GUI Docker debug run
 
-`make debug-gui` runs a disposable Hyprial daemon and the trusted source GUI
+`make debug-gui` runs a disposable mobe daemon and the trusted source GUI
 inside one Docker container. The daemon and CLI come from the current worktree's
 **committed HEAD**. The GUI comes from a fresh remote `dev` snapshot. Both modes
 use an isolated synthetic owner and empty container-only home/state; neither
-mode mounts or reads the host's Hyprial home, daemon socket, or credentials.
+mode mounts or reads the host's mobe home, daemon socket, or credentials.
 
 Requirements: Docker, Git, Make, `tar`, access to the repository's `origin`, and
 network access for the image's locked Python/npm dependencies on first build.
-The host does not need Node, npm, uv, or a running Hyprial daemon.
+The host does not need Node, npm, uv, or a running mobe daemon.
 
 ```sh
-cd /home/lenovo/doer/repos/hyprial-gui-docker-20261109
+cd /home/lenovo/doer/repos/mobe-gui-docker-20261109
 make debug-gui MODE=normal PORT=4382
 ```
 
-The image installs Node 24 and the source Hyprial package, then the container
+The image installs Node 24 and the source mobe package, then the container
 starts its own daemon and source GUI. A container ingress proxy publishes only
 `127.0.0.1:4382` on the host, validates Host/Origin, and routes static assets
 and `/daemon/*` to the trusted GUI service. The source GUI's normal catalog

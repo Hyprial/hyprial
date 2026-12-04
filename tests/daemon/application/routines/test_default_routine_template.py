@@ -14,8 +14,8 @@ from typing import Any
 import pytest
 import yaml
 
-from hyprial.biz.impl.routine.storage.store import RoutineStore
-from hyprial.daemon.impl.cells.runtime import CACHE_FILENAME
+from mobe.biz.impl.routine.storage.store import RoutineStore
+from mobe.daemon.impl.cells.runtime import CACHE_FILENAME
 from tests.identity.agents.registry.entity.support import (
     NODE,
     OWNER,

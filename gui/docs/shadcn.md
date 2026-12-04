@@ -8,7 +8,7 @@ shadcn 源码。点击继续进入本集成分支的本地 Agent 创建表单；
 cd gui
 npm ci --ignore-scripts
 npm run build
-HYPRIAL_GUI_DEV_PREVIEW=1 npm run dev -- --port 4173
+MOBE_GUI_DEV_PREVIEW=1 npm run dev -- --port 4173
 ```
 
 需要 Node 24+ / npm 11+。上述端口须空闲；也可以使用 `--port 0` 并读取输出中的实际端口。
@@ -26,7 +26,7 @@ HYPRIAL_GUI_DEV_PREVIEW=1 npm run dev -- --port 4173
 - `shadcn.css` 在现有页面 CSS 后载入，不导入 Preflight。使用 `tw:` 前缀和显式
   `@source`，只扫描这两个组件及其适配层。utilities 不放入 cascade layer，避免现有
   未分层的全局 button font/color 覆盖组件样式；theme 定义仍放 theme layer。
-- `@theme inline` 的 `--color-*` 直接映射主题文件（`styles/themes/hyprial-v5.css`）里的
+- `@theme inline` 的 `--color-*` 直接映射主题文件（`styles/themes/mobe-v5.css`）里的
   shadcn 标准变量；圆角与间距映射 `--ui-*`。主题结构与替换方式见 [主题系统](theming.zh-CN.md)。
   深色变量已齐全但无切换入口、未目检。未引入远程字体；中文字体为随包依赖 `@fontsource-variable/noto-sans-sc@5.3.1`（思源黑体，OFL），由主题文件引入，与 shadcn 组件无关。
 - 设置、首次设置、Dialog/Notice/States 等也消费这些公共组件，需要

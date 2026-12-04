@@ -36,14 +36,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import (
+from mobe.daemon.impl.desired_state import (
     DesiredState,
     DesiredStateStore,
 )
 
-from hyprial.kernel import DesiredStateError
+from mobe.kernel import DesiredStateError
 
-_SRC = Path(__file__).resolve().parents[5] / 'src/hyprial'
+_SRC = Path(__file__).resolve().parents[5] / 'src/mobe'
 
 
 def test_two_stores_with_different_documents_in_one_dir_fail_loudly(

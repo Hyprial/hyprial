@@ -14,8 +14,8 @@ from tests.daemon.delivery.message.test_message_history import (
     _HistoryHarness,
 )
 
-from hyprial.daemon.impl.conversations.keys import direct_key
-from hyprial.kernel import mint_thread_id
+from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.kernel import mint_thread_id
 
 history_harness = history.harness
 _ENVELOPE_KEYS = {"threadId", "thread_id", "conversationCellId", "messageClass"}

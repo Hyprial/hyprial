@@ -2,7 +2,7 @@
 //
 // Decisions (gui dev/product parity, docs/design/gui-dev-product-parity-2026-11-09.md):
 // - Static gate per target doc sections 2.2 and 4.3: product sources must not
-//   contain import.meta.env.DEV/PROD branches, __HYPRIAL_DEV_* identifiers,
+//   contain import.meta.env.DEV/PROD branches, __MOBE_DEV_* identifiers,
 //   dev-only imports, or dev markers (dev-* classes/data attributes/devLabels).
 // - Uses the pinned `typescript` compiler API (no new dependency) so that
 //   comments, import specifiers and identifiers are distinguished precisely.
@@ -10,8 +10,8 @@
 //   src/features/org/dev, src/features/*/api/mock.*) plus any product import
 //   reaching the tests/ tree or outside the gui root; dev-only files are exempt
 //   from scanning so dev tools can use dev tokens freely.
-// - __HYPRIAL_PARITY__ is the composition-root token of the dist-parity test
-//   artifact (HYPRIAL_GUI_PARITY=1); __HYPRIAL_DEV_PREVIEW__ is the development
+// - __MOBE_PARITY__ is the composition-root token of the dist-parity test
+//   artifact (MOBE_GUI_PARITY=1); __MOBE_DEV_PREVIEW__ is the development
 //   entry selector. Both may appear only in src/main.tsx under the explicit
 //   exception below (each registered token is ratcheted: an unused registered
 //   token fails the gate). Dev-only imports live in src/dev/parity-composition.tsx
@@ -20,7 +20,7 @@
 //   registered dev-root exception is still checked even inside src/dev, and a
 //   missing exception file fails closed. Ambient `declare const`
 //   statements in .d.ts files are exempt (no runtime branch); runtime use of
-//   dev tokens anywhere else is a violation. Legacy __HYPRIAL_DEV_* tokens stay
+//   dev tokens anywhere else is a violation. Legacy __MOBE_DEV_* tokens stay
 //   forbidden in all product runtime files.
 // - DEV-UI-ORG-### (uppercase, exactly three digits, only under
 //   src/features/org/) is a legacy product diagnostic-ID namespace that already
@@ -52,8 +52,8 @@ const DEV_ONLY_DIRECTORIES = [
 // fixture by design and is never part of the product bundle inputs.
 const DEV_ONLY_MODULE_PATTERNS = [/^src\/features\/[^/]+\/api\/mock\.tsx?$/u, /^src\/features\/onboarding\/preview\.tsx?$/u];
 const FORBIDDEN_ENV_MEMBERS = new Set(['DEV', 'PROD']);
-const DEV_TOKEN_PREFIX = '__HYPRIAL_DEV_';
-const PARITY_TOKEN_PREFIX = '__HYPRIAL_PARITY';
+const DEV_TOKEN_PREFIX = '__MOBE_DEV_';
+const PARITY_TOKEN_PREFIX = '__MOBE_PARITY';
 const LEGACY_ORG_DIAGNOSTIC_SCOPE = 'src/features/org/';
 const LEGACY_ORG_DIAGNOSTIC_PATTERN = /^DEV-UI-ORG-\d{3}$/;
 const DEV_MARKER_PATTERN = /dev-(preview|module|session|scenario|data-source|nav-label|toolbar|footer|ui)[a-z0-9-]*/giu;
@@ -62,7 +62,7 @@ const SOURCE_SUFFIXES = new Set(['.ts', '.tsx', '.css']);
 
 export const COMPOSITION_ROOT_EXCEPTIONS = {
   'src/main.tsx': {
-    allowTokens: ['__HYPRIAL_DEV_PREVIEW__', '__HYPRIAL_PARITY__'],
+    allowTokens: ['__MOBE_DEV_PREVIEW__', '__MOBE_PARITY__'],
     allowDevImportSpecifiers: ['./dev/parity-composition', './dev/tools'],
   },
   'src/dev/parity-composition.tsx': {

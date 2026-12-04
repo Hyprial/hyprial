@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-from hyprial.identity import UserKey
+from mobe.identity import UserKey
 
 
 def b64(value):
@@ -46,13 +46,13 @@ def envelope_vector():
         epk = ephemeral.public_key().public_bytes_raw()
         pub = base64.b64decode(recipient["public"])
         peer = X25519PrivateKey.from_private_bytes(base64.b64decode(recipient["private"])).public_key()
-        info = b"hyprial/provider-key/wrap/v1\0" + aad + b"\0" + recipient["keyId"].encode()
+        info = b"mobe/provider-key/wrap/v1\0" + aad + b"\0" + recipient["keyId"].encode()
         kek = HKDF(algorithm=hashes.SHA256(), length=32, salt=epk + pub, info=info).derive(ephemeral.exchange(peer))
         wrapping_keys.append(b64(kek))
         wrapped.append({"recipientKeyId": recipient["keyId"], "epk": b64(epk), "nonce": b64(nonce),
                         "wrappedDek": b64(AESGCM(kek).encrypt(nonce, random_values[0], aad + b"\0" + recipient["keyId"].encode()))})
     unsigned = {"header": header, "recipients": wrapped, "payload": payload}
-    signing_input = b"hyprial/provider-key/envelope/v1\0" + hashlib.sha256(UserKey.canonical_bytes(unsigned)).digest()
+    signing_input = b"mobe/provider-key/envelope/v1\0" + hashlib.sha256(UserKey.canonical_bytes(unsigned)).digest()
     envelope = {**unsigned, "sealedBy": {"keyId": kid("ed25519", public), "sig": b64(owner.sign(signing_input))}}
     return {"notice": "PUBLIC SYNTHETIC TEST KEYS ONLY; never use these keys or nonces in production",
             "ownerPrivate": b64(owner_private), "ownerPublic": b64(public), "ownerKeyId": kid("ed25519", public),
@@ -66,7 +66,7 @@ def grant_vector():
     payload = {"v": 1, "provider": "synthetic", "keyId": "pk_test", "owner": "test-sub",
                "agent": "12345678-1234-4234-8234-123456789abc", "dekVersion": 1,
                "recipientKeyId": fixture["recipients"][0]["keyId"], "issuedAt": 1000, "expiresAt": 3000}
-    raw = b"hyprial/provider-key/grant/v1\0" + hashlib.sha256(UserKey.canonical_bytes(payload)).digest()
+    raw = b"mobe/provider-key/grant/v1\0" + hashlib.sha256(UserKey.canonical_bytes(payload)).digest()
     key = Ed25519PrivateKey.from_private_bytes(base64.b64decode(fixture["ownerPrivate"]))
     return {"notice": fixture["notice"], "signingInput": b64(raw),
             "grant": {"payload": payload, "sealedBy": {"keyId": fixture["ownerKeyId"], "sig": b64(key.sign(raw))}}}

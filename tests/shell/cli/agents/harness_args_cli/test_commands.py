@@ -10,12 +10,12 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import RequestPortError, ipc_errors
-from hyprial.shell.impl.cli.commands.agent.runtime import start as start_module
-from hyprial.shell.impl.cli.commands.common import support as cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.kernel import RequestPortError, ipc_errors
+from mobe.shell.impl.cli.commands.agent.runtime import start as start_module
+from mobe.shell.impl.cli.commands.common import support as cli_support
+from mobe.shell.impl.cli.commands.common.root import app as root_app
+from mobe.shell.impl.cli.commands.common.services import get_services
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
 
 
 def _get_result(harness_args: dict[str, list[str]] | None = None) -> dict[str, Any]:
@@ -373,7 +373,7 @@ def test_start_ignore_reaches_fast_and_lifecycle_requests(
     _install(monkeypatch, daemon)
     monkeypatch.setattr(start_module.shutil, "which", lambda _name: "/test/bin/claude")
     (tmp_path / "home").mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
 
     fast = _invoke(
         "start", "claude", "--name", "fast", "--headless",
@@ -404,7 +404,7 @@ def test_start_without_new_flag_stays_compatible_with_new_daemon(
     _install(monkeypatch, daemon)
     monkeypatch.setattr(start_module.shutil, "which", lambda _name: "/test/bin/claude")
     (tmp_path / "home").mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
 
     result = _invoke(
         "start", "claude", "--name", "worker", "--headless", "--json"
@@ -422,7 +422,7 @@ def test_start_ignore_translates_old_daemon_schema_refusal(
     _install(monkeypatch, daemon)
     monkeypatch.setattr(start_module.shutil, "which", lambda _name: "/test/bin/claude")
     (tmp_path / "home").mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
 
     result = _invoke(
         "start", "claude", "--name", "worker", "--headless",

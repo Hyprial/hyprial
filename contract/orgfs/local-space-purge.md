@@ -29,7 +29,7 @@ v3 `space.json`) is rejected with `ORGFS_LAYOUT_UNSUPPORTED`; its directory is
 left untouched. Old-layout directories are removed by hand, as described in
 `docs/guides/migration-orgfs-minimal.md`.
 
-The CLI command is `hyprial org fs purge run <space-id> [--yes]`. Without `--yes`, it
+The CLI command is `mobe org fs purge run <space-id> [--yes]`. Without `--yes`, it
 requires interactive confirmation. `--json` without `--yes` returns the
 standard `USER_ACTION_REQUIRED` failure object. JSON success uses the standard
 single-object envelope and includes `ok:true` plus the fields above.

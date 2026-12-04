@@ -87,7 +87,7 @@ def test_anonymous_read_back_names_its_user_agent(transport, monkeypatch):
     # "Python-urllib/x.y" with 403 (error 1010); the read-back must send its own UA.
     seen = []
     monkeypatch.setattr(transport, "transfer", lambda request, **_: seen.append(request))
-    obj = SimpleNamespace(key="wheel/internal/hyprial-0.5.5.1-py3-none-any.whl", body=b"wheel")
+    obj = SimpleNamespace(key="wheel/internal/mobe-0.5.5.1-py3-none-any.whl", body=b"wheel")
     transport.verify_public(obj)
     user_agent = seen[0].get_header("User-agent")
     assert user_agent and not user_agent.startswith("Python-urllib")

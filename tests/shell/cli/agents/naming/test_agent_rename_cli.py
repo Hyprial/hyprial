@@ -1,4 +1,4 @@
-"""UUID addressing lane C: ``hyprial agent rename`` and the ``display(a.id)`` view.
+"""UUID addressing lane C: ``mobe agent rename`` and the ``display(a.id)`` view.
 
 Rename sends the target and the new display name to ``agent.rename`` and shows
 the renamed row; registry refusals keep their own codes.  The human views of
@@ -15,10 +15,10 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import RequestPortError, ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.kernel import RequestPortError, ipc_errors
+from mobe.shell.impl.cli.commands.common import support as cli_support
+from mobe.shell.impl.cli.commands.common.root import app as root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
 
 AGENT_ID = "a.jbnq2egbjqrt5pqaxjr2rzcapq"
 

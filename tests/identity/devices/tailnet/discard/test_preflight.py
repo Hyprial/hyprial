@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 
-from hyprial.identity import TailnetCredentialError, TransportCredentialError
+from mobe.identity import TailnetCredentialError, TransportCredentialError
 from . import Context, inventory, stage, targets
 
 

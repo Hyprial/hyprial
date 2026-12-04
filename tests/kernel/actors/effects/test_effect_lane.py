@@ -3,14 +3,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime.contracts import AdmissionResult
-from hyprial.kernel.impl.actor_runtime.effects import EffectLane, EffectRequest
+from mobe.kernel.impl.actor_runtime.contracts import AdmissionResult
+from mobe.kernel.impl.actor_runtime.effects import EffectLane, EffectRequest
 
 
 @pytest.mark.parametrize("kind", ["kernel", "home"])
 def test_idle_effect_worker_parks_without_timer_and_close_wakes_it(monkeypatch, kind):
-    from hyprial.identity.impl.agents.home import effects as home_effects
-    from hyprial.kernel.impl.actor_runtime import effects as kernel_effects
+    from mobe.identity.impl.agents.home import effects as home_effects
+    from mobe.kernel.impl.actor_runtime import effects as kernel_effects
 
     module = kernel_effects if kind == "kernel" else home_effects
     parked = threading.Event()
@@ -41,7 +41,7 @@ def test_idle_effect_worker_parks_without_timer_and_close_wakes_it(monkeypatch, 
 
 @pytest.mark.parametrize("kind", ["kernel", "home"])
 def test_close_with_unsubmitted_reservation_wakes_after_cancellation(kind):
-    from hyprial.identity.impl.agents.home.effects import AgentHomeEffectLane
+    from mobe.identity.impl.agents.home.effects import AgentHomeEffectLane
 
     if kind == "kernel":
         lane = EffectLane(name="reserved-cancel", execute=lambda value: value,
@@ -282,14 +282,14 @@ def test_effect_failure_without_provider_detail_remains_class_name_only():
 def test_completion_waits_in_a_restarting_owner_mailbox_without_duplicates():
     import time
 
-    from hyprial.kernel.impl.actor_runtime import (
+    from mobe.kernel.impl.actor_runtime import (
         STATE_AUTHORITY,
         ActorSpec,
         ActorState,
         SupervisionPolicy,
     )
-    from hyprial.kernel.impl.actor_runtime.effects import EffectCompleted
-    from hyprial.kernel.impl.actor_runtime.port import ActorEngineConfig, create_engine
+    from mobe.kernel.impl.actor_runtime.effects import EffectCompleted
+    from mobe.kernel.impl.actor_runtime.port import ActorEngineConfig, create_engine
 
     entered, release = threading.Event(), threading.Event()
     copies: list[tuple[int, str]] = []
@@ -351,7 +351,7 @@ def test_completion_waits_in_a_restarting_owner_mailbox_without_duplicates():
 
 
 def test_owner_gone_dead_letters_once_and_settles_the_token():
-    from hyprial.kernel.impl.actor_runtime.effects import OwnerGone
+    from mobe.kernel.impl.actor_runtime.effects import OwnerGone
 
     offers, dead = [], []
     lane = EffectLane(

@@ -10,14 +10,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.common.transport import HttpEffectState
-from hyprial.daemon.impl.adapters.discord import (
+from mobe.daemon.impl.adapters.common.transport import HttpEffectState
+from mobe.daemon.impl.adapters.discord import (
     DiscordEndpointPolicy,
     DiscordGatewayRuntime,
     DiscordGatewayTransport,
     discord_nonce,
 )
-from hyprial.daemon.impl.adapters.contracts import freeze_json_v1
+from mobe.daemon.impl.adapters.contracts import freeze_json_v1
 
 from .support import (
     Credentials,

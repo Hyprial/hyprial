@@ -1,20 +1,20 @@
-# 交接：DL-1 —— `hyprial gui` 启动时自动拉起未运行的 daemon
+# 交接：DL-1 —— `mobe gui` 启动时自动拉起未运行的 daemon
 
 日期：2026-11-15。发起：GUI 单一启动线。状态：已完成（见文末“由 GUI 线完成”一节）。
 
 ## 要解决的问题
 
 对一个**已登录（有 owner）**的 home，如果 daemon 没有在运行（重启过机器，或上次经 GUI 完成初始化后关了窗口），
-今天 `hyprial gui --no-open --json` 的结果是：
+今天 `mobe gui --no-open --json` 的结果是：
 
 ```json
 {"ok":false,"code":"GUI_DAEMON_UNAVAILABLE","error":"the selected daemon is not reachable and ready","data":{}}
 ```
 
 退出码 1（KP-064；[daemon 先行设计](../daemon-first-init-login-decoupling-2026-11-15.md) 的 G6 与三态表“状态 3”）。
-DL-1 之后：`hyprial gui` 在准入之前先确保 daemon 在运行，然后正常打开。
+DL-1 之后：`mobe gui` 在准入之前先确保 daemon 在运行，然后正常打开。
 
-owner 已裁定把 DL-1 计入 GUI 线的第一个达标点（“wheel 安装的 `hyprial gui` 可用”）。
+owner 已裁定把 DL-1 计入 GUI 线的第一个达标点（“wheel 安装的 `mobe gui` 可用”）。
 
 ## 范围
 
@@ -27,7 +27,7 @@ owner 已裁定把 DL-1 计入 GUI 线的第一个达标点（“wheel 安装的
 
 实现要点（设计文档 §6 的 DL-1 行；更早的备忘见同目录 `daemon-lifecycle.md`）：
 
-- 改动落在 `src/hyprial/shell/impl/cli/commands/gui/commands.py`：准入前调用既有的唯一启动原语
+- 改动落在 `src/mobe/shell/impl/cli/commands/gui/commands.py`：准入前调用既有的唯一启动原语
   `_launch_daemon_process`（`cli/commands/common/daemon_start.py`，经 `services` 注入，和 `daemon start`、`init`、`login` 的调用方式一致）。
   不新写启动逻辑，不新增 CLI 命令或参数。
 - 启动失败时把 `CliError` 的 code 与 message **原样**映射进 GUI 启动结果（`--json` 时 stdout 恰好一个 JSON 对象且含 `ok`，`ok:false` 退出 1）。
@@ -41,7 +41,7 @@ owner 已裁定把 DL-1 计入 GUI 线的第一个达标点（“wheel 安装的
 3. 无 owner → 不调用启动原语。
 4. `contract-mock` → 不调用启动原语。
 5. 启动原语抛 `CliError` → 启动结果携带同一 code 与 message，退出码 1。
-6. 至少一条真实进程的集成用例：隔离 home 上真实执行 `hyprial gui --no-open --json`，随后确认 daemon 存活；GUI 进程结束后 daemon 仍存活，再由测试显式停止并清理。
+6. 至少一条真实进程的集成用例：隔离 home 上真实执行 `mobe gui --no-open --json`，随后确认 daemon 存活；GUI 进程结束后 daemon 仍存活，再由测试显式停止并清理。
 
 放在 `tests/shell/gui/` 下合适的子目录（每目录 ≤ 7 个直接文件，每文件 ≤ 1000 行）。
 
@@ -54,7 +54,7 @@ owner 已裁定把 DL-1 计入 GUI 线的第一个达标点（“wheel 安装的
 
 ## 红线
 
-- 绝不读取、改写、启动或停止真实 `~/.hyprial` 下的 daemon 或真实 OS 服务；home、socket、端口全部隔离。
+- 绝不读取、改写、启动或停止真实 `~/.mobe` 下的 daemon 或真实 OS 服务；home、socket、端口全部隔离。
 - 不改 `request_http/**`、`http_contract/**`、kernel IPC、`shell/impl/gui/**`、`gui/**`、`contract/gui-session/**`。
 - CLI 输出只经 `shell/impl/cli/output`（返回 `CliResult`，不直接 print）。
 - 不新增行内注释（决策写文件头决策块，docstring 保留）；不用 skip/xfail；一律 `uv`，Python 3.12。
@@ -86,7 +86,7 @@ GUI 线以“标题去掉 WIP + 完成评论”作为接手审查与合入的信
 
 交接后的改动（接手者为 GUI 线；上文保持原状）：
 
-- 钩子位置：CLI 文件不再读 `HYPRIAL_GUI_BACKEND_DRIVER`，也不再判断 owner；`commands.py` 只把启动原语作为
+- 钩子位置：CLI 文件不再读 `MOBE_GUI_BACKEND_DRIVER`，也不再判断 owner；`commands.py` 只把启动原语作为
   `ensure_daemon` 传给 `launcher.build_plan`，由 `admit_source` 的 daemon 分支在身份、principal、socket 校验之后、
   `owner is not None` 时调用。driver 规则只在启动器中：安装态未设置即 `daemon`，`contract-mock`、空值、无效值不启动。
 - 顺序：非法 action/`--ip`/`--port`、driver、`--gui-home`、平台预检、身份与 socket 校验的拒绝都发生在启动 daemon 之前
@@ -96,5 +96,5 @@ GUI 线以“标题去掉 WIP + 完成评论”作为接手审查与合入的信
 - “恢复中”：启动原语的就绪是 socket 已绑定且 `ping` 可答，不含 restore 结束，所以刚启动的 daemon 会被准入判为
   `GUI_DAEMON_NOT_READY`。有 `ensure_daemon` 时，验证对该错误有界重试 60 秒（250ms 间隔）；没有钩子的准入行为不变。
 - 测试：`tests/shell/gui/lifecycle/test_gui_daemon_ensure.py` 重写；真实进程用例 `test_gui_relaunch.py` 改为真实
-  `hyprial gui --no-open --json`（安装态资源树，driver 未设置与 `daemon` 两种），旧用例桩掉 `build_plan` 因而不再覆盖本路径；
+  `mobe gui --no-open --json`（安装态资源树，driver 未设置与 `daemon` 两种），旧用例桩掉 `build_plan` 因而不再覆盖本路径；
   `test_gui_installed_live.py` 的等待改为 ping 就绪而非 socket 文件存在。

@@ -278,11 +278,11 @@ function readJson(path, label) {
 function contractFacts(root, config) {
   const document = readJson(join(root, config.contractPath), 'contract');
   const methods = new Map();
-  for (const entry of Array.isArray(document['x-hyprial-methods']) ? document['x-hyprial-methods'] : []) {
+  for (const entry of Array.isArray(document['x-mobe-methods']) ? document['x-mobe-methods'] : []) {
     if (!entry || typeof entry.name !== 'string') continue;
-    const names = new Set((Array.isArray(entry['x-hyprial-examples']) ? entry['x-hyprial-examples'] : []).map(example => example?.name));
+    const names = new Set((Array.isArray(entry['x-mobe-examples']) ? entry['x-mobe-examples'] : []).map(example => example?.name));
     const operation = document.paths?.[`/daemon/request/${entry.name}`]?.post;
-    for (const example of Array.isArray(operation?.['x-hyprial-examples']) ? operation['x-hyprial-examples'] : []) names.add(example?.name);
+    for (const example of Array.isArray(operation?.['x-mobe-examples']) ? operation['x-mobe-examples'] : []) names.add(example?.name);
     methods.set(entry.name, names);
   }
   return { methods, dotted: new Set([...methods.keys()].filter(name => name.includes('.'))) };

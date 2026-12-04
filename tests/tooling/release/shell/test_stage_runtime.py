@@ -1,6 +1,6 @@
 """shell-6.md §D.4 6c-2: staging the bundled runtime from a fake PBS tarball and wheel.
 
-Everything is local: the tarball, the hyprial wheel and one dependency wheel
+Everything is local: the tarball, the mobe wheel and one dependency wheel
 are written into the test's temporary directory and installed by uv with
 ``--offline``; no network, no real interpreter from the tarball is run.
 """
@@ -92,12 +92,12 @@ def inputs(tmp_path: Path) -> dict[str, Path]:
     release = json.dumps({"sourceCommit": COMMIT}).encode()
     wheel = _wheel(
         source,
-        "hyprial",
+        "mobe",
         WHEEL_VERSION,
         {
-            "hyprial/__init__.py": b"NAMES = {'x', 'y'}\n",
-            "hyprial/_gui/release.json": release,
-            f"hyprial-{WHEEL_VERSION}.dist-info/entry_points.txt": b"[console_scripts]\nhyprial = hyprial:main\n",
+            "mobe/__init__.py": b"NAMES = {'x', 'y'}\n",
+            "mobe/_gui/release.json": release,
+            f"mobe-{WHEEL_VERSION}.dist-info/entry_points.txt": b"[console_scripts]\nmobe = mobe:main\n",
         },
     )
     dependency = _wheel(source, "fakedep", "1.0", {"fakedep/__init__.py": b"X = 1\n"})
@@ -167,15 +167,15 @@ def test_staged_tree_is_pruned_symlink_free_and_complete(inputs: dict[str, Path]
     assert b"stale" not in b"".join(path.read_bytes() for path in out.rglob("*.pyc"))
 
     site = library / "site-packages"
-    assert (site / "hyprial" / "__init__.py").is_file()
-    assert (site / "hyprial" / "_gui" / "release.json").is_file()
+    assert (site / "mobe" / "__init__.py").is_file()
+    assert (site / "mobe" / "_gui" / "release.json").is_file()
     assert (site / "fakedep" / "__init__.py").is_file()
     assert not (site / "bin").exists()
     for name in ("direct_url.json", "INSTALLER", "REQUESTED"):
         assert list(site.rglob(name)) == [], name
     records = "".join(path.read_text() for path in site.rglob("RECORD"))
     assert "direct_url.json" not in records and "INSTALLER" not in records
-    assert list(site.glob("hyprial/__pycache__/__init__.cpython-312.pyc"))
+    assert list(site.glob("mobe/__pycache__/__init__.cpython-312.pyc"))
 
     written = json.loads((out / "runtime-manifest.json").read_text(encoding="utf-8"))
     assert written == manifest
@@ -229,7 +229,7 @@ def test_unsafe_members_are_refused(inputs: dict[str, Path], tmp_path: Path, nam
 
 def test_wheel_for_another_platform_is_refused(inputs: dict[str, Path], tmp_path: Path) -> None:
     stage = load("stage_runtime")
-    linux = _wheel(inputs["wheel"].parent, "hyprial", "0.0.2", {"hyprial/_gui/release.json": b"{}"}, tag="cp312-abi3-manylinux_2_17_x86_64")
+    linux = _wheel(inputs["wheel"].parent, "mobe", "0.0.2", {"mobe/_gui/release.json": b"{}"}, tag="cp312-abi3-manylinux_2_17_x86_64")
     with pytest.raises(stage.StageError, match="macosx_13_0_arm64"):
         _stage(inputs, tmp_path / "runtime", wheel=linux)
 

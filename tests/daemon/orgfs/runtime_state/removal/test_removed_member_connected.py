@@ -23,9 +23,9 @@ import json
 import time
 from typing import Any
 
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.storage.blobs import encode_request
-from hyprial.daemon.impl.transport import KeySpace
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.orgfs.storage.blobs import encode_request
+from mobe.daemon.impl.transport import KeySpace
 
 from ..support import Peers, eventually, holds, text
 

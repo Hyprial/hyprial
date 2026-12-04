@@ -248,8 +248,8 @@ hq-adjutant 2026-10-22 的取舍：**永久规范与临时指令不能共用一�
 **解除怎么被发现：只读 canary（hq-adjutant 2026-10-23 提法，四态后拆分）**
 
 ```
-做法    每次活跃时跑一次只读探测：hyprial org work show <WI> --org group-internal --json
-        脚本 ~/.hyprial/agents/hyprial-cli-developer/workspace/canary-org-log.sh
+做法    每次活跃时跑一次只读探测：mobe org work show <WI> --org group-internal --json
+        脚本 ~/.mobe/agents/mobe-cli-developer/workspace/canary-org-log.sh
 四态    FIXED           ok:true 且 log>0                ⇒ 修复已生效，告警**一次**并附条数
         SILENT-INVALID  ok:true 且 invalid:true         ⇒ 记录被标记不可用（另有原因）
         SILENT-EMPTY    ok:true 且 invalid:false 且 0 条 ⇒ **真的没有记录**
@@ -286,7 +286,7 @@ super-tier（gpt-6-astra）评审本计划 + #1866 规格，产出分工与节�
 ## 5. 启动所需的三个输入（目前我拿不到）
 
 ```
-1  建 PAC 图的入口：本机 CLI 版本无 workflow/pac 子命令（hyprial help 无 workflow）；
+1  建 PAC 图的入口：本机 CLI 版本无 workflow/pac 子命令（mobe help 无 workflow）；
    需要 dev 版 CLI 的 workflow 命令，或由 backend 代建图
 2  图名与节点产物目录约定（沿用现有 wf-<hash> 命名？产物落哪）
 3  谁有权把图状态推到 running（我这边只能写文档与 PR）

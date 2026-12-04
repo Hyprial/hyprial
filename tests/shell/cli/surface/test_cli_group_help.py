@@ -2,7 +2,7 @@
 
 Ruling (CLI tree regroup, 0.5.5.2): one shared group factory builds every
 Typer group with ``no_args_is_help=True``, and the root app is included — a
-bare ``hyprial`` prints the command list and exits 2 instead of only saying
+bare ``mobe`` prints the command list and exits 2 instead of only saying
 "Missing command."  ``init`` and the three groups that deliberately run a
 no-argument report are frozen exceptions; exempting another group requires
 editing this table in review.
@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import typer
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.shell.impl.cli.runtime import entry as cli
 
 #: Frozen no-argument exceptions.  Each entry pairs the group path with why it
 #: keeps a no-argument behavior and which decision owns it; the traversal test
@@ -31,22 +31,22 @@ class NoArgException:
 NO_ARG_EXCEPTIONS: tuple[NoArgException, ...] = (
     NoArgException(
         path=("init",),
-        why="bare `hyprial init` still runs initialization (invoke_without_command)",
+        why="bare `mobe init` still runs initialization (invoke_without_command)",
         owner="cli-survey item 5: init hosts initialization subcommands",
     ),
     NoArgException(
         path=("daemon", "upgrade"),
-        why="bare `hyprial daemon upgrade` runs the upgrade report",
+        why="bare `mobe daemon upgrade` runs the upgrade report",
         owner="cli-survey item 6: declared no-argument behavior, not help",
     ),
     NoArgException(
         path=("agent", "tiers"),
-        why="bare `hyprial agent tiers` reports recorded tiers",
+        why="bare `mobe agent tiers` reports recorded tiers",
         owner="cli-survey item 6: declared no-argument behavior, not help",
     ),
     NoArgException(
         path=("routine", "templates"),
-        why="bare `hyprial routine templates` lists built-in templates",
+        why="bare `mobe routine templates` lists built-in templates",
         owner="cli-survey item 6: declared no-argument behavior, not help",
     ),
 )
@@ -86,7 +86,7 @@ def test_every_group_prints_help_and_exits_two() -> None:
             continue
         non_compliant.add(path)
         detail.append(
-            f"hyprial {' '.join(path)}: exit={exit_code} "
+            f"mobe {' '.join(path)}: exit={exit_code} "
             f"help={HELP_COMMANDS_HEADING in printed}"
         )
     assert non_compliant == set(EXCEPTION_PATHS), (

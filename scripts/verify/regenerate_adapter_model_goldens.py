@@ -18,23 +18,23 @@ sys.path.insert(0, str(ROOT))
 from tests.daemon.desired_state.compat import BASE, base_runtime  # noqa: E402
 from tests.daemon.desired_state.test_adapter_model import legacy_document  # noqa: E402
 from tests.daemon.desired_state.test_adapter_rollback import seed_agent_pins  # noqa: E402
-from hyprial.daemon.impl.adapters.rollback import downgrade_adapter_state  # noqa: E402
-from hyprial.daemon.impl.desired_state import DesiredStateStore  # noqa: E402
-from hyprial.daemon.impl.state_db import StateDatabase  # noqa: E402
-from hyprial.kernel import DesiredStateError  # noqa: E402
+from mobe.daemon.impl.adapters.rollback import downgrade_adapter_state  # noqa: E402
+from mobe.daemon.impl.desired_state import DesiredStateStore  # noqa: E402
+from mobe.daemon.impl.state_db import StateDatabase  # noqa: E402
+from mobe.kernel import DesiredStateError  # noqa: E402
 
 
 def main():
     with pytest.MonkeyPatch.context() as patch, tempfile.TemporaryDirectory(prefix="adapter-golden-") as temp:
         root = Path(temp).resolve()
-        patch.setenv("HYPRIAL_SCHEMA2_EVIDENCE", "1")
-        patch.setenv("HYPRIAL_HOME", str(root / "home"))
+        patch.setenv("MOBE_SCHEMA2_EVIDENCE", "1")
+        patch.setenv("MOBE_HOME", str(root / "home"))
         patch.setenv("HARNESS_STATE_DIR", str(root))
         api = base_runtime(patch)
         result = {
             "baseSha": BASE,
             "generate": "uv run python scripts/verify/regenerate_adapter_model_goldens.py",
-            "evidence": "HYPRIAL_SCHEMA2_EVIDENCE=1 uv run pytest tests/daemon/desired_state/test_adapter_rollback.py -q",
+            "evidence": "MOBE_SCHEMA2_EVIDENCE=1 uv run pytest tests/daemon/desired_state/test_adapter_rollback.py -q",
             "schema1": api.DesiredState.from_json(legacy_document(1)).to_json(),
             "schema2": api.DesiredState.from_json(legacy_document(2)).to_json(),
         }

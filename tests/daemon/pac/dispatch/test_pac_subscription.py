@@ -9,18 +9,18 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.pac.graphs.subscription as subscription
+import mobe.daemon.impl.pac.graphs.subscription as subscription
 from tests.support.pac.builders import principal_uri
-from hyprial.identity import PacError
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
-from hyprial.daemon.impl.pac.graphs.projection import Projection, audit
-from hyprial.daemon.impl.pac.graphs.reactor import PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.identity import PacError
+from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
+from mobe.daemon.impl.pac.graphs.projection import Projection, audit
+from mobe.daemon.impl.pac.graphs.reactor import PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
 
 
 @pytest.fixture()
 def draft(tmp_path, monkeypatch):
-    monkeypatch.setenv("HYPRIAL_OWNER", "owner")
+    monkeypatch.setenv("MOBE_OWNER", "owner")
     store = PacGraphStore(tmp_path / "pac-graph.sqlite3")
     gid = create_graph(store, name="public", created_by=principal_uri("owner"))["graphId"]
     version = 1
@@ -270,7 +270,7 @@ def test_published_json_schema_validates_actual_snapshot_and_journal(draft):
 
 
 def test_pac_runtime_does_not_name_a_specific_external_consumer():
-    root = Path(__file__).resolve().parents[4] / "src/hyprial/pac"
+    root = Path(__file__).resolve().parents[4] / "src/mobe/pac"
     forbidden = "kan" + "ban"
     assert all(forbidden not in path.read_text().lower() for path in root.glob("*.py"))
 

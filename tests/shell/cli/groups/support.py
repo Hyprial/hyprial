@@ -1,4 +1,4 @@
-"""Shared fakes for the ``hyprial message group`` CLI tests.
+"""Shared fakes for the ``mobe message group`` CLI tests.
 
 The daemon request port is the scripted fake of the thread CLI tests
 (``tests.shell.cli.threads.support.record``).  The answers are the request
@@ -15,16 +15,16 @@ from typing import Any
 import jsonschema
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.request_catalog.conversations import CONVERSATIONS_LIST_SPEC
-from hyprial.daemon.impl.request_catalog.conversations.group_examples import (
+from mobe.daemon.impl.request_catalog.conversations import CONVERSATIONS_LIST_SPEC
+from mobe.daemon.impl.request_catalog.conversations.group_examples import (
     GROUP_EXAMPLES,
     GROUP_HEAD,
     GROUP_ID,
     REVIEWER_ID,
     WORKER_ID,
 )
-from hyprial.daemon.impl.request_catalog.conversations.groups import GROUP_BINDINGS
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.daemon.impl.request_catalog.conversations.groups import GROUP_BINDINGS
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
 from tests.shell.cli.threads.support import OPERATOR, record
 
 SPECS = {spec.name: spec for spec, _handler in GROUP_BINDINGS}

@@ -1,6 +1,6 @@
 // #2172 uses ChatWorkspaceView for preview and product; message data attributes are shared.
 // Decision: gui/docs/shared-ui-entry.zh-CN.md; attribution: docs/evidence/gui-sr1-contracts-2026-10-31.md.
-// Browser lookup (2026-11-15, PR 1f/F6): the DEV01/HYPRIAL executable override, otherwise the
+// Browser lookup (2026-11-15, PR 1f/F6): the DEV01/MOBE executable override, otherwise the
 // Chromium build pinned by playwright-core in PLAYWRIGHT_BROWSERS_PATH (what CI provisions).
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -14,7 +14,7 @@ import { createCjkFontEnvironment } from './dev01-visual-font.mjs';
 const VIEWPORT_WIDTHS = [375, 760, 1440];
 export function findBrowserExecutable() {
   const configured =
-    process.env.DEV01_CHROMIUM_EXECUTABLE ?? process.env.HYPRIAL_BROWSER_EXECUTABLE;
+    process.env.DEV01_CHROMIUM_EXECUTABLE ?? process.env.MOBE_BROWSER_EXECUTABLE;
   const candidate = configured ?? chromium.executablePath();
   return existsSync(candidate) ? candidate : null;
 }
@@ -207,7 +207,7 @@ async function assertLayout(page, width) {
     ) <= 1.5,
     `step card not centered in onboarding column at ${width}`,
   );
-  assert.equal(layout.logo.alt, 'Hyprial', `brand mark alt at ${width}`);
+  assert.equal(layout.logo.alt, 'mobe', `brand mark alt at ${width}`);
   assert.equal(layout.logo.width, 40, `brand mark width at ${width}`);
   assert.equal(
     layout.styles.stepRadius,
@@ -324,7 +324,7 @@ async function assertKeyboardOrder(page) {
   }
 
   const returnIndex = labels.findIndex((label) => label === '返回设置');
-  const loginIndex = labels.findIndex((label) => label === '登录 Hyprial');
+  const loginIndex = labels.findIndex((label) => label === '登录 mobe');
   assert.ok(loginIndex >= 0, `missing login action: ${labels.join(' | ')}`);
   if (returnIndex >= 0) {
     assert.ok(returnIndex > loginIndex, `exit precedes login: ${labels.join(' | ')}`);
@@ -393,7 +393,7 @@ async function runWidth(browser, server, width, screenshotDir) {
 
     const account = page.locator('[data-step="account"]');
     const device = page.locator('[data-step="device"]');
-    await account.getByRole('button', { name: '登录 Hyprial', exact: true }).click();
+    await account.getByRole('button', { name: '登录 mobe', exact: true }).click();
     await account.getByText('账号已登录').waitFor();
     await account.getByRole('button', { name: '继续到设备' }).click();
     await device.getByRole('button', { name: '返回上一步' }).click();
@@ -416,7 +416,7 @@ async function runWidth(browser, server, width, screenshotDir) {
       `${width}: refresh must not persist profile state`,
     );
 
-    await account.getByRole('button', { name: '登录 Hyprial', exact: true }).click();
+    await account.getByRole('button', { name: '登录 mobe', exact: true }).click();
     await account.getByText('账号已登录').waitFor();
     await account.getByRole('button', { name: '继续到设备' }).click();
 

@@ -14,8 +14,8 @@ def expected_failure(code: int, output: str) -> bool:
         and any(
             line.startswith("RESULT FAIL E2E-010 upgrade-continuity ")
             and "No module named" in line
-            and "hyprial.identity.impl.identity_transaction" in line
-            and "hyprial upgrade --json exited 1" in line
+            and "mobe.identity.impl.identity_transaction" in line
+            and "mobe upgrade --json exited 1" in line
             for line in output.splitlines()
         )
     )
@@ -27,8 +27,8 @@ def main() -> int:
         return 2
     result = subprocess.run(
         [sys.executable, str(Path(__file__).with_name("run-upgrade-continuity.py"))],
-        env={**os.environ, "HYPRIAL_E2E_UPGRADE_FROM": "v0.5.2",
-             "HYPRIAL_E2E_UPGRADE_CASE": "known-limitation-cross-minor"},
+        env={**os.environ, "MOBE_E2E_UPGRADE_FROM": "v0.5.2",
+             "MOBE_E2E_UPGRADE_CASE": "known-limitation-cross-minor"},
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=1800,
     )
     print(result.stdout, end="")

@@ -144,7 +144,7 @@ def test_root_conftest_configure_registers_the_tripwire_on_windows(
         register=lambda plugin, name: registered.setdefault(name, plugin),
         get_plugin=registered.get,
     )
-    monkeypatch.delenv("HYPRIAL_CI_PROFILE", raising=False)
+    monkeypatch.delenv("MOBE_CI_PROFILE", raising=False)
     root_conftest.pytest_configure(types.SimpleNamespace(pluginmanager=manager))
     assert isinstance(registered[collection.PLUGIN_NAME], collection.PosixOnlyPlugin)
     tripwire = registered["service-unit-tripwire"]
@@ -172,6 +172,6 @@ def test_fd_hygiene_snapshot_still_lists_dev_fd_on_posix() -> None:
 
 def test_tmp_root_defaults_to_the_platform_temp_directory_on_windows(monkeypatch) -> None:
     monkeypatch.setattr(_tmp, "os", WindowsOs())
-    monkeypatch.delenv("HYPRIAL_TEST_TMP_ROOT", raising=False)
+    monkeypatch.delenv("MOBE_TEST_TMP_ROOT", raising=False)
     monkeypatch.setattr(_tmp.tempfile, "gettempdir", lambda: "C:\\Users\\real-account\\AppData\\Local\\Temp")
-    assert _tmp.hyprial_test_tmp_root() == "C:\\Users\\real-account\\AppData\\Local\\Temp"
+    assert _tmp.mobe_test_tmp_root() == "C:\\Users\\real-account\\AppData\\Local\\Temp"

@@ -6,11 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY, daemon_openapi
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.daemon.impl.adapters.lark.contracts.lifecycle import ADAPTER_START_TIMEOUT
-from hyprial.shell.impl.request_http.catalog import build_view
-from hyprial.daemon import daemon_catalog
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY, daemon_openapi
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.adapters.lark.contracts.lifecycle import ADAPTER_START_TIMEOUT
+from mobe.shell.impl.request_http.catalog import build_view
+from mobe.daemon import daemon_catalog
 
 
 ADAPTER = {
@@ -37,7 +37,7 @@ def test_adapter_reads_are_registered_for_local_operator_http() -> None:
 def test_adapter_mock_cases_are_exported_from_the_same_method_specs() -> None:
     paths = daemon_openapi()["paths"]
     for name in ("adapter.list", "adapter.status"):
-        assert paths[f"/daemon/request/{name}"]["post"]["x-hyprial-examples"]
+        assert paths[f"/daemon/request/{name}"]["post"]["x-mobe-examples"]
 
 
 def test_adapter_list_uses_existing_projection_and_rejects_extra_params() -> None:

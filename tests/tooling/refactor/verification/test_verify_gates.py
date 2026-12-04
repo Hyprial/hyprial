@@ -12,11 +12,11 @@ from scripts.refactor import verify as verify_module
 LAYERS = {
     "layer_order": ["kernel", "identity", "daemon", "biz", "shell"],
     "layer_of_module": {
-        "hyprial.kernel": "kernel",
-        "hyprial.identity": "identity",
-        "hyprial.daemon": "daemon",
-        "hyprial.biz": "biz",
-        "hyprial.shell": "shell",
+        "mobe.kernel": "kernel",
+        "mobe.identity": "identity",
+        "mobe.daemon": "daemon",
+        "mobe.biz": "biz",
+        "mobe.shell": "shell",
     },
     "roots": ["src"],
 }
@@ -28,37 +28,37 @@ class BoundaryDirectionGateTests(RepoFixture):
 
     def test_relative_import_across_layers_is_detected(self):
         # first-fail: `if node.level: continue` skipped relative imports
-        self.write("src/hyprial/daemon/pkg/__init__.py", "")
-        self.write("src/hyprial/daemon/pkg/user.py", "from ...biz.workflow import Thing\n")
-        self.write("src/hyprial/biz/workflow.py", "class Thing:\n    pass\n")
+        self.write("src/mobe/daemon/pkg/__init__.py", "")
+        self.write("src/mobe/daemon/pkg/user.py", "from ...biz.workflow import Thing\n")
+        self.write("src/mobe/biz/workflow.py", "class Thing:\n    pass\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertTrue(
-            any(v.get("target") == "hyprial.biz.workflow" for v in report["violations"]),
+            any(v.get("target") == "mobe.biz.workflow" for v in report["violations"]),
             report["violations"],
         )
 
     def test_relative_from_package_child_across_layers(self):
-        self.write("src/hyprial/daemon/pkg/__init__.py", "")
-        self.write("src/hyprial/daemon/pkg/user.py", "from ... import biz\n\nx = biz\n")
-        self.write("src/hyprial/biz/__init__.py", "workflow = 1\n")
+        self.write("src/mobe/daemon/pkg/__init__.py", "")
+        self.write("src/mobe/daemon/pkg/user.py", "from ... import biz\n\nx = biz\n")
+        self.write("src/mobe/biz/__init__.py", "workflow = 1\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.FAILED, report)
 
     def test_type_checking_and_function_local_imports_are_checked(self):
         self.write(
-            "src/hyprial/daemon/user.py",
+            "src/mobe/daemon/user.py",
             "from typing import TYPE_CHECKING\n\n\n"
-            "if TYPE_CHECKING:\n    from hyprial.biz.workflow import Thing\n\n\n"
-            "def go():\n    import hyprial.biz.workflow\n    return hyprial.biz.workflow\n",
+            "if TYPE_CHECKING:\n    from mobe.biz.workflow import Thing\n\n\n"
+            "def go():\n    import mobe.biz.workflow\n    return mobe.biz.workflow\n",
         )
-        self.write("src/hyprial/biz/workflow.py", "class Thing:\n    pass\n")
+        self.write("src/mobe/biz/workflow.py", "class Thing:\n    pass\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertGreaterEqual(len(report["violations"]), 2, report["violations"])
 
     def test_parse_failure_is_not_silent(self):
-        self.write("src/hyprial/daemon/broken.py", "def nope(:\n")
+        self.write("src/mobe/daemon/broken.py", "def nope(:\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.FAILED)
         self.assertTrue(any("parse" in str(v) for v in report["violations"]))
@@ -69,7 +69,7 @@ class BoundaryDirectionGateTests(RepoFixture):
         )
         self.assertEqual(report["status"], verify_module.FAILED)
         self.assertTrue(any("missing-root" in str(v) for v in report["violations"]))
-        self.write("src/hyprial/unknownpkg/loose.py", "x = 1\n")
+        self.write("src/mobe/unknownpkg/loose.py", "x = 1\n")
         report = self._check()
         self.assertTrue(
             any(v.get("kind") == "unmapped-product-file" for v in report["violations"]),
@@ -80,10 +80,10 @@ class BoundaryDirectionGateTests(RepoFixture):
         # round 3 semantics: a statically resolved dynamic reverse import is
         # an outright violation; nothing silently passes as "pending"
         self.write(
-            "src/hyprial/daemon/user.py",
-            "import importlib\n\n\ndef go():\n    return importlib.import_module('hyprial.biz.workflow')\n",
+            "src/mobe/daemon/user.py",
+            "import importlib\n\n\ndef go():\n    return importlib.import_module('mobe.biz.workflow')\n",
         )
-        self.write("src/hyprial/biz/workflow.py", "x = 1\n")
+        self.write("src/mobe/biz/workflow.py", "x = 1\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.FAILED, report)
         self.assertTrue(
@@ -92,8 +92,8 @@ class BoundaryDirectionGateTests(RepoFixture):
         )
 
     def test_forward_direction_still_passes_with_coverage(self):
-        self.write("src/hyprial/biz/ok.py", "import hyprial.kernel.base\n\nx = hyprial.kernel.base\n")
-        self.write("src/hyprial/kernel/base.py", "X = 1\n")
+        self.write("src/mobe/biz/ok.py", "import mobe.kernel.base\n\nx = mobe.kernel.base\n")
+        self.write("src/mobe/kernel/base.py", "X = 1\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.PASSED, report["violations"])
         self.assertEqual(report["pending_dynamic_refs"], [])
@@ -103,7 +103,7 @@ class BoundaryDirectionGateTests(RepoFixture):
 class PublicFaceGateTests(RepoFixture):
     FACES = {
         "layer_of_module": LAYERS["layer_of_module"],
-        "public_faces": ["hyprial.biz", "hyprial.kernel"],
+        "public_faces": ["mobe.biz", "mobe.kernel"],
         "roots": ["src"],
     }
 
@@ -111,48 +111,48 @@ class PublicFaceGateTests(RepoFixture):
         return verify_module.check_public_face_gate(self.root, self.FACES)
 
     def test_registered_face_does_not_whitelist_its_submodules(self):
-        # first-fail: hyprial.biz being a face whitelisted hyprial.biz.workflow
-        self.write("src/hyprial/daemon/user.py", "import hyprial.biz.workflow\n")
-        self.write("src/hyprial/biz/workflow.py", "x = 1\n")
+        # first-fail: mobe.biz being a face whitelisted mobe.biz.workflow
+        self.write("src/mobe/daemon/user.py", "import mobe.biz.workflow\n")
+        self.write("src/mobe/biz/workflow.py", "x = 1\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.FAILED, report["violations"])
         self.assertTrue(
-            any(v["import"] == "hyprial.biz.workflow" for v in report["violations"])
+            any(v["import"] == "mobe.biz.workflow" for v in report["violations"])
         )
 
     def test_from_face_import_and_face_itself_allowed(self):
-        self.write("src/hyprial/daemon/user.py", "from hyprial.biz import Thing\n\nx = Thing\n")
+        self.write("src/mobe/daemon/user.py", "from mobe.biz import Thing\n\nx = Thing\n")
         # no __all__: the face has no audited allowlist, so symbol-level
         # imports are BLOCKED, never silently passed
-        self.write("src/hyprial/biz/__init__.py", "Thing = 1\n")
+        self.write("src/mobe/biz/__init__.py", "Thing = 1\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.BLOCKED, report)
         # with an audited allowlist the same import passes
-        self.write("src/hyprial/biz/__init__.py", '__all__ = ["Thing"]\nThing = 1\n')
+        self.write("src/mobe/biz/__init__.py", '__all__ = ["Thing"]\nThing = 1\n')
         report = self._check()
         self.assertEqual(report["status"], verify_module.PASSED, report)
 
     def test_from_face_submodule_import_is_bypass(self):
-        self.write("src/hyprial/daemon/user.py", "from hyprial.biz.workflow import Thing\n")
-        self.write("src/hyprial/biz/workflow.py", "Thing = 1\n")
+        self.write("src/mobe/daemon/user.py", "from mobe.biz.workflow import Thing\n")
+        self.write("src/mobe/biz/workflow.py", "Thing = 1\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.FAILED)
 
     def test_relative_bypass_detected(self):
-        self.write("src/hyprial/daemon/pkg/__init__.py", "")
-        self.write("src/hyprial/daemon/pkg/user.py", "from ...biz.workflow import Thing\n")
-        self.write("src/hyprial/biz/workflow.py", "Thing = 1\n")
+        self.write("src/mobe/daemon/pkg/__init__.py", "")
+        self.write("src/mobe/daemon/pkg/user.py", "from ...biz.workflow import Thing\n")
+        self.write("src/mobe/biz/workflow.py", "Thing = 1\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.FAILED, report["violations"])
 
     def test_same_layer_internal_use_is_free(self):
-        self.write("src/hyprial/biz/app.py", "from hyprial.biz.workflow import Thing\n\nx = Thing\n")
-        self.write("src/hyprial/biz/workflow.py", "Thing = 1\n")
+        self.write("src/mobe/biz/app.py", "from mobe.biz.workflow import Thing\n\nx = Thing\n")
+        self.write("src/mobe/biz/workflow.py", "Thing = 1\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.PASSED, report["violations"])
 
     def test_parse_failure_and_missing_root_are_loud(self):
-        self.write("src/hyprial/daemon/broken.py", "def nope(:\n")
+        self.write("src/mobe/daemon/broken.py", "def nope(:\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.FAILED)
         self.assertTrue(any("parse" in str(v) for v in report["violations"]))
@@ -163,10 +163,10 @@ class PublicFaceGateTests(RepoFixture):
 
     def test_dynamic_candidates_fail_as_violations(self):
         self.write(
-            "src/hyprial/daemon/user.py",
-            "from importlib import import_module\n\n\ndef go():\n    return import_module('hyprial.biz.workflow')\n",
+            "src/mobe/daemon/user.py",
+            "from importlib import import_module\n\n\ndef go():\n    return import_module('mobe.biz.workflow')\n",
         )
-        self.write("src/hyprial/biz/workflow.py", "x = 1\n")
+        self.write("src/mobe/biz/workflow.py", "x = 1\n")
         report = self._check()
         self.assertEqual(report["status"], verify_module.FAILED, report["violations"])
 
@@ -236,18 +236,18 @@ class AuthorityRealSchemaTests(RepoFixture):
         "schema_version": 1,
         "policy": "shrinking-only",
         "exemptions": [
-            {"path": "src/hyprial/a.py", "symbol": "X", "reason": "r1"},
-            {"path": "src/hyprial/b.py", "symbol": "Y", "reason": "r2"},
+            {"path": "src/mobe/a.py", "symbol": "X", "reason": "r1"},
+            {"path": "src/mobe/b.py", "symbol": "Y", "reason": "r2"},
         ],
     }
     INBOX = {
         "schema_version": 1,
         "policy": "shrinking-only-until-root-composition",
         "exemptions": [
-            {"path": "src/hyprial/wire.py", "owner": "_S.__exit__", "operation": "close"},
-            {"path": "src/hyprial/wire.py", "owner": "_S.__exit__", "operation": "close"},
-            {"path": "src/hyprial/wire.py", "owner": "_T.send", "operation": "write", "reason": "dup ok"},
-            {"path": "src/hyprial/wire.py", "owner": "_T.send", "operation": "write", "reason": "dup ok"},
+            {"path": "src/mobe/wire.py", "owner": "_S.__exit__", "operation": "close"},
+            {"path": "src/mobe/wire.py", "owner": "_S.__exit__", "operation": "close"},
+            {"path": "src/mobe/wire.py", "owner": "_T.send", "operation": "write", "reason": "dup ok"},
+            {"path": "src/mobe/wire.py", "owner": "_T.send", "operation": "write", "reason": "dup ok"},
         ],
     }
 
@@ -275,12 +275,12 @@ class AuthorityRealSchemaTests(RepoFixture):
 
     def test_legal_path_migration_passes(self):
         moved = [
-            {"path": "src/hyprial/identity/a.py", "symbol": "X", "reason": "r1"},
-            {"path": "src/hyprial/b.py", "symbol": "Y", "reason": "r2"},
+            {"path": "src/mobe/identity/a.py", "symbol": "X", "reason": "r1"},
+            {"path": "src/mobe/b.py", "symbol": "Y", "reason": "r2"},
         ]
         config = self._write_pair(moved, 2)
         config["manifests"][0]["allowed_moves"] = [
-            {"from": "src/hyprial/a.py", "to": "src/hyprial/identity/a.py"}
+            {"from": "src/mobe/a.py", "to": "src/mobe/identity/a.py"}
         ]
         report = verify_module.check_authority_manifests(self.root, config)
         self.assertEqual(report["status"], verify_module.PASSED, report["problems"])
@@ -298,8 +298,8 @@ class AuthorityRealSchemaTests(RepoFixture):
 
     def test_tampered_field_fails(self):
         tampered = [
-            {"path": "src/hyprial/a.py", "symbol": "X", "reason": "REWRITTEN"},
-            {"path": "src/hyprial/b.py", "symbol": "Y", "reason": "r2"},
+            {"path": "src/mobe/a.py", "symbol": "X", "reason": "REWRITTEN"},
+            {"path": "src/mobe/b.py", "symbol": "Y", "reason": "r2"},
         ]
         config = self._write_pair(tampered, 2)
         report = verify_module.check_authority_manifests(self.root, config)
@@ -325,7 +325,7 @@ class AuthorityRealSchemaTests(RepoFixture):
         # same-name owner at a different path is a distinct entry: tampering
         # with one path must fail
         altered = json.loads(json.dumps(self.INBOX))
-        altered["exemptions"][0]["path"] = "src/hyprial/elsewhere.py"
+        altered["exemptions"][0]["path"] = "src/mobe/elsewhere.py"
         self.write("tests/cur.json", json.dumps(altered, indent=1))
         report = verify_module.check_authority_manifests(self.root, config)
         self.assertEqual(report["status"], verify_module.FAILED)

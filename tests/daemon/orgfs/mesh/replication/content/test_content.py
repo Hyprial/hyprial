@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import pytest
-from hyprial.daemon.impl.orgfs.document.model import _ContentDocument
+from mobe.daemon.impl.orgfs.document.model import _ContentDocument
 
 
 @pytest.mark.parametrize(

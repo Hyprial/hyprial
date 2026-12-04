@@ -1,0 +1,18 @@
+{
+  "tree": "70f985c515e0554525e3b0270b9e13d2ce07c4bd",
+  "moves": 0,
+  "rewritten_files": 0,
+  "scanned_files": 7657,
+  "rule_counts": {
+    "env_upper": 0,
+    "go_module_path": 0,
+    "harness_bridge": 0,
+    "identifier_camel": 0,
+    "identifier_lower": 0,
+    "native_bundle_id": 0,
+    "oidc_issuer": 0,
+    "product_name": 0,
+    "product_name_caps": 0
+  },
+  "residues": []
+}

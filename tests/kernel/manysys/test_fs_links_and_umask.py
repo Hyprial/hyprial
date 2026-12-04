@@ -17,13 +17,13 @@ import types
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     apply_private_umask,
     is_directory_link,
     link_directory,
     unlink_directory_link,
 )
-from hyprial.kernel.impl.manysys.fs import account, links
+from mobe.kernel.impl.manysys.fs import account, links
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX umask round-trip")

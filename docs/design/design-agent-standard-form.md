@@ -30,7 +30,7 @@ Allen 依次说：
 
 ### 1.2 transfer 一代、二代与入口
 
-一代以身份无关镜像、`docker save`、临时凭据 staging→per-worker volume、tmpfs HOME、固定 owner 身份做冷迁（`transfer/container.py:1-29`；`docs/design/design-transfer-container.md:13-18` 的 D-A～D-D）。现有 `docker_run_argv` 固定 `HOME=/home/hyprial`，只挂 legacy session/credential volume、cwd 和 daemon state，并按受限键传环境（`transfer/container.py:225-265,298-325`）；它**不能原样承接 P2**。旧设计的“去掉凭据挂载后 401/403”仍是真实供应商身份下的未来验收，不是当前测试已证明的结果（`docs/design/design-transfer-container.md:218`）。
+一代以身份无关镜像、`docker save`、临时凭据 staging→per-worker volume、tmpfs HOME、固定 owner 身份做冷迁（`transfer/container.py:1-29`；`docs/design/design-transfer-container.md:13-18` 的 D-A～D-D）。现有 `docker_run_argv` 固定 `HOME=/home/mobe`，只挂 legacy session/credential volume、cwd 和 daemon state，并按受限键传环境（`transfer/container.py:225-265,298-325`）；它**不能原样承接 P2**。旧设计的“去掉凭据挂载后 401/403”仍是真实供应商身份下的未来验收，不是当前测试已证明的结果（`docs/design/design-transfer-container.md:218`）。
 
 二代 #793 是赶一天进度交付的 **MVP**：无自有 host 的 guest 直接由 host 托管。org-improver 2026-09-25 指出四项推迟且未再向 Allen 呈报：跨机迁移、容器隔离、take-away/清理、可见性过滤；该线目前暂停。`agents/grants.py:1` 说记录 grant 不执行授权；`cli.py:6336` 的准确文字是 “Recording does not enforce runtime permissions”，意思一致，字面不同。`isolation: directory|container` 是 ledger 词表，不是执行证明（`agents/grants.py:36-38`）。#815 提供 preflight/execute/rollback 入口；不能把入口存在等同于可运送单元已建成。
 
@@ -81,7 +81,7 @@ Linux/WSL2：Codex [安全文档](https://learn.chatgpt.com/docs/agent-approvals
    - **残余风险（明说）**：冒烟只证明 harness 的独立沙箱入口在这台机器上生效，**不证明实际 worker 的执行路径**（如 codex `app-server` 的线程、回合与 resume 策略）同样执行了沙箱和审批。对矩阵外的目标，可能出现冒烟通过、而 worker 路径没有执行沙箱策略的情况，准入后越界写入可能成功。这是按 Allen 的裁定（矩阵外只 warning）接受的风险，warning 文案里要写明"此组合未经真实 worker 路径验证"；发现问题后，把该组合补进矩阵。
 3. **不变的约束**：运行时任何形式的沙箱关闭（`danger-full-access`、unsandboxed retry 等）都属于禁止的隐式降级。只检查 bwrap/Seatbelt 可执行文件是否存在或运行 `true` 不算冒烟。审批请求仍按 harness 既有的策略工作。macOS 原生落地同样要做这两步。
 
-**harness 缺口**：本仓 `src/hyprial/harnesses` 中 Codex 有显式 `--sandbox`/approval 传递（`codex.py:1399-1480`），Claude 通过 SDK 调 Claude Code；其沙箱可用性按上文的矩阵与冒烟判断。Pi 适配器 `pi.py`/`pi_loader.py` 没有可证的内建 OS 沙箱或每命令审批；Pi [上游安全文档](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/security.md)说明默认以启动用户权限运行，缺少内建沙箱。**Kimi 在本仓是 Pi 的 `kimi-coding` provider**（`dispatch/matrix.py:66`），不是 `harnesses/kimi.py` 独立 harness，因此继承 Pi 缺口。Allen 需裁决这类 harness 在本分工下的准入/暂缓；本文不以外层沙箱填空。自动迁移/新建默认启用不得越过该闸。
+**harness 缺口**：本仓 `src/mobe/harnesses` 中 Codex 有显式 `--sandbox`/approval 传递（`codex.py:1399-1480`），Claude 通过 SDK 调 Claude Code；其沙箱可用性按上文的矩阵与冒烟判断。Pi 适配器 `pi.py`/`pi_loader.py` 没有可证的内建 OS 沙箱或每命令审批；Pi [上游安全文档](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/security.md)说明默认以启动用户权限运行，缺少内建沙箱。**Kimi 在本仓是 Pi 的 `kimi-coding` provider**（`dispatch/matrix.py:66`），不是 `harnesses/kimi.py` 独立 harness，因此继承 Pi 缺口。Allen 需裁决这类 harness 在本分工下的准入/暂缓；本文不以外层沙箱填空。自动迁移/新建默认启用不得越过该闸。
 
 ## 5. 解包、路径与凭据映射
 
@@ -91,23 +91,23 @@ Linux/WSL2：Codex [安全文档](https://learn.chatgpt.com/docs/agent-approvals
 - Linux：在目标 H 下恢复；若选 Docker，再按下表 bind 到固定容器路径，做 §4 的矩阵比对与沙箱冒烟后 resume。
 - WSL2：在发行版的 Linux 文件系统内恢复 H 和 workspace；按 WSL2/Linux harness 与 socket 路径重建，拒绝 WSL1，做 §4 的矩阵比对与沙箱冒烟后 resume。
 
-容器方案提议固定目标前缀 `/hyprial/agent`，目录结构保留相对 home 布局。以下均来自 `AgentRuntimeContext.roots`（`agents/runtime.py:259-340`），不是从 cwd/HOME/actor URI 推算：
+容器方案提议固定目标前缀 `/mobe/agent`，目录结构保留相对 home 布局。以下均来自 `AgentRuntimeContext.roots`（`agents/runtime.py:259-340`），不是从 cwd/HOME/actor URI 推算：
 
 | 逻辑内容/源 root | 容器目标与访问方式 | 环境/用途 |
 |---|---|---|
-| `config_source`，含外部 C 的快照 | `/hyprial/agent/config/source` ro | 目标重建投影的输入 |
-| `projection_root` | `/hyprial/agent/state/config/<entity>/<rev>/native/<harness>` ro | 投影收据验证；native adapter 消费 |
-| `native_root` 非凭据运行状态 | `/hyprial/agent/secrets/native/<harness>` rw | `CLAUDE_CONFIG_DIR` / `CODEX_HOME` / `PI_CODING_AGENT_DIR`；见下文凭据叶挂载 |
-| `session_root` | `/hyprial/agent/state/sessions/<harness>` 或 `/hyprial/agent/state/pi` rw | strict resume 与 transcript |
-| `tool_home` | `/hyprial/agent/state/home` rw | `HOME`；不传源 host HOME |
-| `xdg_config_home` | `/hyprial/agent/secrets/tools/xdg` rw | `XDG_CONFIG_HOME` |
-| `xdg_cache_home` | `/hyprial/agent/state/xdg/cache` rw | `XDG_CACHE_HOME` |
-| `xdg_data_home` | `/hyprial/agent/state/xdg/data` rw | `XDG_DATA_HOME` |
-| `xdg_state_home` | `/hyprial/agent/state/xdg/state` rw | `XDG_STATE_HOME` |
-| `tool_profile_root` | `/hyprial/agent/state/config/<entity>/<rev>/tools/<profile>` rw/受验证 | `GIT_CONFIG_GLOBAL`、`GIT_SSH_COMMAND` 中的配置路径需重写；SSH socket/identity 单独目标授权 |
-| `workspace` 或显式外部 cwd 快照 | `/hyprial/workspace` rw | `-w`、harness cwd；外部依赖必须声明/物化 |
+| `config_source`，含外部 C 的快照 | `/mobe/agent/config/source` ro | 目标重建投影的输入 |
+| `projection_root` | `/mobe/agent/state/config/<entity>/<rev>/native/<harness>` ro | 投影收据验证；native adapter 消费 |
+| `native_root` 非凭据运行状态 | `/mobe/agent/secrets/native/<harness>` rw | `CLAUDE_CONFIG_DIR` / `CODEX_HOME` / `PI_CODING_AGENT_DIR`；见下文凭据叶挂载 |
+| `session_root` | `/mobe/agent/state/sessions/<harness>` 或 `/mobe/agent/state/pi` rw | strict resume 与 transcript |
+| `tool_home` | `/mobe/agent/state/home` rw | `HOME`；不传源 host HOME |
+| `xdg_config_home` | `/mobe/agent/secrets/tools/xdg` rw | `XDG_CONFIG_HOME` |
+| `xdg_cache_home` | `/mobe/agent/state/xdg/cache` rw | `XDG_CACHE_HOME` |
+| `xdg_data_home` | `/mobe/agent/state/xdg/data` rw | `XDG_DATA_HOME` |
+| `xdg_state_home` | `/mobe/agent/state/xdg/state` rw | `XDG_STATE_HOME` |
+| `tool_profile_root` | `/mobe/agent/state/config/<entity>/<rev>/tools/<profile>` rw/受验证 | `GIT_CONFIG_GLOBAL`、`GIT_SSH_COMMAND` 中的配置路径需重写；SSH socket/identity 单独目标授权 |
+| `workspace` 或显式外部 cwd 快照 | `/mobe/workspace` rw | `-w`、harness cwd；外部依赖必须声明/物化 |
 
-此表是**拟议映射**，非现有 `docker_run_argv`。目标先建立不含 credential 叶的 native 运行状态视图；它可以由 home 中的非凭据文件重建，但**不得直接把仍含 credential 叶的源 native_root 整根 bind 到容器**。对 `context.environment()` 逐键翻译：`HOME`、四个 `XDG_*`、三选一的 provider root、`GIT_CONFIG_GLOBAL` 与 `GIT_SSH_COMMAND` 内的配置文件路径按表替换为容器绝对路径；`SSH_AUTH_SOCK`、identity/known-hosts 路径仅在目标重新授权并建立映射后传入；姓名、邮箱、profile ID 等非路径选择器沿用；未知路径或敏感键拒绝。实现必须替换 legacy `session_mount`、`cred_volume` 及固定 `HOME=/home/hyprial` 的假设（`transfer/container.py:225-265,298-325`）；不能一边 tmpfs 覆盖 `/home/hyprial` 一边假设 P2 的 HOME 位于那里。新 wrapper 只能把目标端生成的已知路径/非秘密选择器经受限环境传入；现有 `CONTAINER_ENV_PREFIXES` 不允许全部 P2 键，需显式扩展后逐项测试。代理环境只按现有白名单传**名字**，API key/bearer 值不得经 `-e`、argv 或镜像输入；目标 host HOME/Keychain 不挂载。每个 harness 必须证明 native loader、会话链接、profile、cwd、HOME/XDG 与源无关，并通过 §4 的拆箱沙箱冒烟，才可宣称 C1 落地。
+此表是**拟议映射**，非现有 `docker_run_argv`。目标先建立不含 credential 叶的 native 运行状态视图；它可以由 home 中的非凭据文件重建，但**不得直接把仍含 credential 叶的源 native_root 整根 bind 到容器**。对 `context.environment()` 逐键翻译：`HOME`、四个 `XDG_*`、三选一的 provider root、`GIT_CONFIG_GLOBAL` 与 `GIT_SSH_COMMAND` 内的配置文件路径按表替换为容器绝对路径；`SSH_AUTH_SOCK`、identity/known-hosts 路径仅在目标重新授权并建立映射后传入；姓名、邮箱、profile ID 等非路径选择器沿用；未知路径或敏感键拒绝。实现必须替换 legacy `session_mount`、`cred_volume` 及固定 `HOME=/home/mobe` 的假设（`transfer/container.py:225-265,298-325`）；不能一边 tmpfs 覆盖 `/home/mobe` 一边假设 P2 的 HOME 位于那里。新 wrapper 只能把目标端生成的已知路径/非秘密选择器经受限环境传入；现有 `CONTAINER_ENV_PREFIXES` 不允许全部 P2 键，需显式扩展后逐项测试。代理环境只按现有白名单传**名字**，API key/bearer 值不得经 `-e`、argv 或镜像输入；目标 host HOME/Keychain 不挂载。每个 harness 必须证明 native loader、会话链接、profile、cwd、HOME/XDG 与源无关，并通过 §4 的拆箱沙箱冒烟，才可宣称 C1 落地。
 
 `native_root` **不能整根 ro**：Claude 会替换投影链接并建立 `projects` 链接（`harnesses/claude_runtime.py:73-94`）；Codex 会写投影文件并建立 `sessions` 链接（`harnesses/codex.py:356-371`）；Pi auth repair 写 `native_root/auth.json`（`provider_auth/coordinator.py:285-289`）。提议由目标 provider adapter 独占写其 native 运行状态，session 写者独占 session root；credential 叶文件（至少 Claude `.credentials.json`、Codex `auth.json`/兼容凭据、Pi `auth.json`，以目标版本清单为准）在容器运行时由 per-worker 临时 volume 可写挂入，凭据以目标 home 的 `secrets/native` 为**停机/运输保管源**，两者不能同时充当活跃权威。启动前从目标私有密文展开到临时卷；运行中 provider 刷新/repair 写卷；quiesce 时在 epoch 锁下停止写者、把刷新结果原子同步回私有 home、校验模式/摘要，再封入下一箱。同步失败拒绝迁出、退役或回滚。回滚必须先 fence 目标写者、回灌最新已确认凭据版本，再启用源；不可用旧密文覆盖已刷新的 token。D-A 的临时卷在 worker 退役时清除，不能因 P2 home 存在就直接退役。若实现无法把 credential 叶与 native 状态分离，C2 保持阻塞，不允许把整根 rw 映射后声称“摘 credential 挂载”可证明无回退。
 
@@ -119,7 +119,7 @@ Linux/WSL2：Codex [安全文档](https://learn.chatgpt.com/docs/agent-approvals
 
 历史 285/0 计数未重核。建议先做 3 个非驻留试点，按 harness 分波；每批做 #815 的 `migrate preflight`（清点与分类）、一个真实 turn、严格 resume、回滚演练和批间观察。Allen 于 2026-09-29 裁定允许常驻 agent 迁移；批次选择见 Q6，任何一批失败即停线。迁移和解包目标变更不在同批叠加。
 
-常驻 agent 的迁移顺序是：`hyprial routine pause <name>` → `hyprial agent stop` → `hyprial agent home migrate preflight` → `hyprial agent home migrate execute` → 启动 → 一个真实 turn → `hyprial routine resume <name>`；rollback 仅将 execute 替换为 rollback，顺序相同。
+常驻 agent 的迁移顺序是：`mobe routine pause <name>` → `mobe agent stop` → `mobe agent home migrate preflight` → `mobe agent home migrate execute` → 启动 → 一个真实 turn → `mobe routine resume <name>`；rollback 仅将 execute 替换为 rollback，顺序相同。
 
 ## 7. 阶段与 Allen 决策
 
@@ -150,6 +150,6 @@ Linux/WSL2：Codex [安全文档](https://learn.chatgpt.com/docs/agent-approvals
 ## 8. 证据边界
 
 - **代码**：以上 `file:line` 以 `dev@df1beae8` 及 #820 独立审查为基线；#815 入口来自当时未合分支 `feat/agent-migrate-entry@9567d81c`。箱体、映射、凭据双向同步、兼容矩阵与沙箱冒烟均为**提案/未实现**。
-- **生产**：285/0 只是一条未重核 hq-adjutant 读数；没有访问生产 `~/.hyprial`、生产 daemon 或真实凭据。真实认证 401/403、两机恢复、Docker 内 harness 沙箱、WSL2、Nix 构建、rr/CRIU 执行均 **NOT_RUN**。
+- **生产**：285/0 只是一条未重核 hq-adjutant 读数；没有访问生产 `~/.mobe`、生产 daemon 或真实凭据。真实认证 401/403、两机恢复、Docker 内 harness 沙箱、WSL2、Nix 构建、rr/CRIU 执行均 **NOT_RUN**。
 - **在线资料**：#820 独立审查已在线核对 [rr](https://rr-project.org/)、[CRIU](https://criu.org/Checkpoint/Restore)、[Nix](https://nix.dev/install-nix) 和 [Docker Mac VM](https://docs.docker.com/desktop/troubleshoot-and-support/faqs/macfaqs/)；本轮进一步核对 rr 论文、Docker seccomp、Codex/Claude/Pi/bubblewrap 一手资料（见 §3–§4 链接）。这些证明文档化能力/限制，不证明本仓验收通过。Apple VM PMU 推断保留为未知。
 - **Seatbelt 探针**：hq-adjutant 提供的 Darwin 25.5 外层 allow-default/内层 deny 对照为外部证据；本轮在已受限沙箱内两条都失败，不能独立复核差异。要求的外部重跑遭自动审批拒绝。正式验收需由可运行该对照的授权环境重复。

@@ -45,7 +45,7 @@ uv run --no-project --python 3.12 python scripts/ci/check_e2e_impact.py \
 E2E-Impact: E2E-017 updated: 将 outbox 断言同步到 list 子命令，保留死信与重放断言
 E2E-Impact: E2E-003 unchanged: reason=仅调整内部持久化索引，公开 pin URI、重启及恢复契约保持原样; validation=在候选固定 SHA 运行原 run-pin-restart-survival.py，记录独立结果
 E2E-Impact: E2E-011 not-applicable: 只调整 macOS 工具准备，此受控开户流程不使用该工具; requires-review
-E2E-Unknown: src/hyprial/new_protocol.py: 新入口尚无场景映射，需要 reviewer 确认并补覆盖计划; requires-review
+E2E-Unknown: src/mobe/new_protocol.py: 新入口尚无场景映射，需要 reviewer 确认并补覆盖计划; requires-review
 ```
 
 - `updated` 需要同一 diff 真正修改对应 runner、document 或 helper；只改 `covers` 不够。
@@ -62,12 +62,12 @@ E2E-Unknown: src/hyprial/new_protocol.py: 新入口尚无场景映射，需要 r
 
 ```sh
 uv run --no-project --python 3.12 python scripts/ci/check_e2e_impact.py \
-  --base origin/dev --head HEAD --pr-body-file /tmp/hyprial-pr-body.txt
+  --base origin/dev --head HEAD --pr-body-file /tmp/mobe-pr-body.txt
 ```
 
 正常输出只有 `declaration-complete` / `execution=NOT_EVALUATED` 这类声明结论；绝不输出
 场景 PASS。真实隔离/受控 E2E、模型凭据及 live Lark 测试仍遵循
-[E2E skill](../../.agents/skills/hyprial-e2e/SKILL.md) 的权限与隔离要求；此门不会自动启动它们。
+[E2E skill](../../.agents/skills/mobe-e2e/SKILL.md) 的权限与隔离要求；此门不会自动启动它们。
 
 ## 与 OpenAPI 行为差异统一
 

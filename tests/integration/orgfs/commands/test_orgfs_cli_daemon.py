@@ -1,11 +1,11 @@
 # Decision (OrgFS package D4b, 2026-11-25): the CLI is the built app of
-# ``hyprial.shell.impl.cli.runtime.entry``; ``commands.common.root.app`` holds
+# ``mobe.shell.impl.cli.runtime.entry``; ``commands.common.root.app`` holds
 # no command until ``build_app`` has run, so a run of this file alone (or an
 # xdist worker that collected nothing else) failed with "Could not get a
 # command for this Typer instance".
 # Decision (phase D, package T3, 2026-11-25): the daemon surface test builds
 # the daemon's OrgFS runtime as ``OrgFsRuntime`` (the bridge's runtime
-# class is replaced for the test, independent of ``HYPRIAL_ORGFS_IMPL``) and
+# class is replaced for the test, independent of ``MOBE_ORGFS_IMPL``) and
 # checks the refused read-only write through the request surface instead of
 # the journal's commit table.
 from __future__ import annotations
@@ -16,12 +16,12 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.runtime.entry import app
-from hyprial.kernel.impl.contracts.daemon.ipc_errors import DaemonRequestError
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.messaging import orgfs_bridge
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.cli.runtime.entry import app
+from mobe.kernel.impl.contracts.daemon.ipc_errors import DaemonRequestError
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.application.messaging import orgfs_bridge
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 def test_daemon_orgfs_surface_and_local_ro_gate(tmp_path, monkeypatch):
@@ -30,7 +30,7 @@ def test_daemon_orgfs_surface_and_local_ro_gate(tmp_path, monkeypatch):
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "daemon.sock",
         node_id="node-a",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="owner@example.com",
     **_deep_module_daemon_dependencies())
     try:
@@ -68,7 +68,7 @@ def test_daemon_orgfs_surface_and_local_ro_gate(tmp_path, monkeypatch):
 def test_fs_cli_exposes_frozen_commands_and_version_flags(monkeypatch, tmp_path):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     calls = []
 
     def request(method, params=None, **_kwargs):
@@ -79,7 +79,7 @@ def test_fs_cli_exposes_frozen_commands_and_version_flags(monkeypatch, tmp_path)
             return {"spaces": [{"space_id": "space-1", "name": "team"}]}
         return {"ok": True}
 
-    monkeypatch.setattr('hyprial.shell.impl.cli.commands.common.support._daemon_request', request)
+    monkeypatch.setattr('mobe.shell.impl.cli.commands.common.support._daemon_request', request)
     runner = CliRunner()
     result = runner.invoke(
         app,

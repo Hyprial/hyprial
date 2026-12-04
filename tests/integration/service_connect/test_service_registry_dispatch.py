@@ -6,8 +6,8 @@ from uuid import uuid4
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 from tests.integration.service_connect.test_service_connect_integration import (
     _IdleRuntime, _application, _ipc,
@@ -83,8 +83,8 @@ def test_restore_gate_precedes_registry_dispatch(tmp_path):
 
 
 def test_list_fallback_keeps_error_as_success_payload(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.service_connect import ServiceConnectError
-    from hyprial.kernel import ipc_errors
+    from mobe.daemon.impl.service_connect import ServiceConnectError
+    from mobe.kernel import ipc_errors
 
     app, _ = _application(tmp_path)
     app._start_service_connect()
@@ -104,7 +104,7 @@ def test_list_fallback_keeps_error_as_success_payload(tmp_path, monkeypatch):
     "SERVICE_REGISTRY_INVALID", "SERVICE_DEVICE_UNAVAILABLE", "SERVICE_NOT_AUTHORIZED",
 ])
 def test_domain_error_code_message_and_absent_data_are_preserved(code):
-    from hyprial.daemon.impl.service_connect import ServiceConnectError
+    from mobe.daemon.impl.service_connect import ServiceConnectError
 
     class App:
         def _handle_service_connect(self, method, params):
@@ -119,8 +119,8 @@ def test_domain_error_code_message_and_absent_data_are_preserved(code):
     ("service.list", {}), ("service.guide", {"name": "api"}),
 ])
 def test_read_methods_persist_new_catalog_cache(tmp_path, actor_host, method, params):
-    from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-    from hyprial.daemon.impl.service_connect import ServiceManager
+    from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+    from mobe.daemon.impl.service_connect import ServiceManager
     from tests.daemon.service_connect.support import (
         FakeController, FakeStatePort, ManualScheduler, catalog_document, write_access,
     )

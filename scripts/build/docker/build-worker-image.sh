@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the hyprial worker image and tag it hyprial-worker:<hyprial version>
+# Build the mobe worker image and tag it mobe-worker:<mobe version>
 # (decision D-C: the image ships to transfer targets as a `docker save`
 # tar through the existing transfer transport; no registry).
 #
@@ -10,8 +10,8 @@ set -eu
 
 cd "$(dirname "$0")/../../.."
 
-version="$(uv run python -c 'from hyprial import __version__; print(__version__)')"
-tag="hyprial-worker:$(printf '%s' "$version" | tr '+' '-')"
+version="$(uv run python -c 'from mobe import __version__; print(__version__)')"
+tag="mobe-worker:$(printf '%s' "$version" | tr '+' '-')"
 
 # The build sandbox's loopback is NOT the host. Docker Desktop resolves
 # host.docker.internal; other builders must provide an equivalent host mapping
@@ -50,5 +50,5 @@ for var in HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY http_proxy https_proxy all_
   fi
 done
 
-docker build "$@" -f scripts/build/docker/Dockerfile.hyprial-worker -t "$tag" .
+docker build "$@" -f scripts/build/docker/Dockerfile.mobe-worker -t "$tag" .
 echo "built $tag"

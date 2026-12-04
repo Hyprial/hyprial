@@ -6,14 +6,14 @@ from typing import Any, Iterator
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.docs import LocalOrgFs
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.storage.vocabulary import StoreError
-from hyprial.daemon.impl.provider_keys import storage
-from hyprial.daemon.impl.provider_keys.storage.orgfs import OrgFsOwnerStore
-from hyprial.identity import ProviderKeys
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.docs import LocalOrgFs
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.orgfs.storage.vocabulary import StoreError
+from mobe.daemon.impl.provider_keys import storage
+from mobe.daemon.impl.provider_keys.storage.orgfs import OrgFsOwnerStore
+from mobe.identity import ProviderKeys
+from mobe.kernel import ipc_errors
 
 KEY_ID = "pk.mfrggzdfmztwq2lknnwg23tpob"
 AGENT = "0123abcd-4567-4890-abcd-ef0123456789"

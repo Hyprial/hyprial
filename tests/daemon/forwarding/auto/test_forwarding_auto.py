@@ -1,6 +1,6 @@
 """Automatic forwarding (forwarding defaults plan step 4b-i, v3 cutover).
 
-``HYPRIAL_FORWARDING=off|auto|on`` (or ``settings.json`` ``forwarding.mode``)
+``MOBE_FORWARDING=off|auto|on`` (or ``settings.json`` ``forwarding.mode``)
 plus a device-ready home resolve into a forwarding plan inside the daemon.
 The default is ``auto`` (step 4b-ii): a home without a device key is
 unaffected.
@@ -20,25 +20,25 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.application.netendpoints.endpoints as netendpoints_module
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.forwarding_config import (
+import mobe.daemon.impl.application.netendpoints.endpoints as netendpoints_module
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.forwarding_config import (
     AutomaticForwarding,
     ForwardingConfigurationError,
     ForwardingPolicy,
     automatic_forwarding,
     forwarding_policy,
 )
-from hyprial.daemon.impl.network.tailcat import BINARY_ENV
-from hyprial.identity.impl.device import (
+from mobe.daemon.impl.network.tailcat import BINARY_ENV
+from mobe.identity.impl.device import (
     DeviceRecord,
     device_key_path,
     write_device_record,
 )
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.shell.impl.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
-from hyprial.shell.impl.daemon_wiring import usage_factory
+from mobe.shell.impl.daemon_wiring import usage_factory
 
 _OPENED: list[DaemonApplication] = []
 
@@ -64,7 +64,7 @@ def _close_apps(tmp_path):
 
 
 def _device_home(home: Path) -> Path:
-    """What `hyprial login` leaves behind: a device key and its record."""
+    """What `mobe login` leaves behind: a device key and its record."""
 
     home.mkdir(parents=True, exist_ok=True)
     key_file = device_key_path(home)
@@ -84,9 +84,9 @@ def _device_home(home: Path) -> Path:
 
 
 def _verified(monkeypatch, tmp_path: Path) -> Path:
-    """A locatable sidecar binary, named through HYPRIAL_TAILCAT_BINARY."""
+    """A locatable sidecar binary, named through MOBE_TAILCAT_BINARY."""
 
-    binary = tmp_path / "hyprial-tailcat"
+    binary = tmp_path / "mobe-tailcat"
     binary.write_text("sidecar", encoding="utf-8")
     binary.chmod(0o755)
     monkeypatch.setenv(BINARY_ENV, str(binary))
@@ -95,15 +95,15 @@ def _verified(monkeypatch, tmp_path: Path) -> Path:
 
 def _from_environment(tmp_path: Path, monkeypatch, **env: str) -> DaemonApplication:
     home = tmp_path / "home"
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
-    monkeypatch.setenv("HYPRIAL_NODE_ID", "node-a.example")
+    monkeypatch.setenv("MOBE_HOME", str(home))
+    monkeypatch.setenv("MOBE_NODE_ID", "node-a.example")
     for name in (
-        "HYPRIAL_NETWORK_ISOLATED",
-        "HYPRIAL_FORWARDING",
-        "HYPRIAL_FORWARDING_COMMAND",
-        "HYPRIAL_FORWARDING_UP",
-        "HYPRIAL_FORWARDING_INBOUND_TARGET",
-        "HYPRIAL_ZENOH_LISTEN",
+        "MOBE_NETWORK_ISOLATED",
+        "MOBE_FORWARDING",
+        "MOBE_FORWARDING_COMMAND",
+        "MOBE_FORWARDING_UP",
+        "MOBE_FORWARDING_INBOUND_TARGET",
+        "MOBE_ZENOH_LISTEN",
     ):
         monkeypatch.delenv(name, raising=False)
     for name, value in env.items():
@@ -124,11 +124,11 @@ def _from_environment(tmp_path: Path, monkeypatch, **env: str) -> DaemonApplicat
 def test_policy_absent_is_auto_and_values_come_from_the_switch() -> None:
     assert forwarding_policy({}) == ForwardingPolicy("auto", "default")
     for mode in ("off", "auto", "on"):
-        assert forwarding_policy({"HYPRIAL_FORWARDING": f" {mode.upper()} "}) == (
+        assert forwarding_policy({"MOBE_FORWARDING": f" {mode.upper()} "}) == (
             ForwardingPolicy(mode, "env")
         )
     with pytest.raises(ForwardingConfigurationError) as raised:
-        forwarding_policy({"HYPRIAL_FORWARDING": "sometimes"})
+        forwarding_policy({"MOBE_FORWARDING": "sometimes"})
     assert raised.value.code == "FORWARDING_MODE_INVALID"
 
 
@@ -222,7 +222,7 @@ def test_settings_mode_applies_and_the_environment_wins(tmp_path, monkeypatch) -
         "source": "settings",
     }
 
-    overridden = _from_environment(tmp_path, monkeypatch, HYPRIAL_FORWARDING="auto")
+    overridden = _from_environment(tmp_path, monkeypatch, MOBE_FORWARDING="auto")
     assert overridden._forwarding_automatic is not None
     assert overridden._forwarding_status_json()["policy"]["source"] == "env"
 
@@ -244,7 +244,7 @@ def test_a_damaged_setting_refuses_rather_than_falling_back_to_auto(
 
 
 def test_the_writer_keeps_unrelated_settings(tmp_path) -> None:
-    from hyprial.daemon.impl.forwarding_config import write_forwarding_mode
+    from mobe.daemon.impl.forwarding_config import write_forwarding_mode
 
     home = tmp_path / "home"
     _settings(home, {"owner": "o", "autoUpgrade": True, "forwarding": {"x": 1}})
@@ -267,11 +267,11 @@ def test_the_writer_keeps_unrelated_settings(tmp_path) -> None:
 def test_config_set_forwarding_mode(tmp_path, monkeypatch) -> None:
     from typer.testing import CliRunner
 
-    import hyprial.shell.impl.cli.runtime.entry as cli
+    import mobe.shell.impl.cli.runtime.entry as cli
 
     home = tmp_path / "home"
     _settings(home, {"owner": "o"})
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
 
     result = CliRunner().invoke(
         cli.app, ["config", "set", "forwarding.mode", "off", "--json"]
@@ -293,7 +293,7 @@ def test_auto_plans_for_an_eligible_home_without_choosing_a_port_yet(
     _device_home(tmp_path / "home")
     binary = _verified(monkeypatch, tmp_path)
 
-    app = _from_environment(tmp_path, monkeypatch, HYPRIAL_FORWARDING="auto")
+    app = _from_environment(tmp_path, monkeypatch, MOBE_FORWARDING="auto")
 
     assert app._forwarding_automatic is not None
     assert app._forwarding_automatic.binary == binary
@@ -305,7 +305,7 @@ def test_auto_plans_for_an_eligible_home_without_choosing_a_port_yet(
 def test_auto_on_an_ineligible_home_is_off_with_a_reason(tmp_path, monkeypatch) -> None:
     (tmp_path / "home").mkdir()
 
-    app = _from_environment(tmp_path, monkeypatch, HYPRIAL_FORWARDING="auto")
+    app = _from_environment(tmp_path, monkeypatch, MOBE_FORWARDING="auto")
 
     status = app._forwarding_status_json()
     assert status["state"] == "off"
@@ -316,7 +316,7 @@ def test_on_refuses_to_start_an_ineligible_home(tmp_path, monkeypatch) -> None:
     (tmp_path / "home").mkdir()
 
     with pytest.raises(ValueError, match="FORWARDING_UNAVAILABLE.*DEVICE_KEY_MISSING"):
-        _from_environment(tmp_path, monkeypatch, HYPRIAL_FORWARDING="on")
+        _from_environment(tmp_path, monkeypatch, MOBE_FORWARDING="on")
 
 
 def test_off_suppresses_even_explicit_forwarding(tmp_path, monkeypatch) -> None:
@@ -328,9 +328,9 @@ def test_off_suppresses_even_explicit_forwarding(tmp_path, monkeypatch) -> None:
     app = _from_environment(
         tmp_path,
         monkeypatch,
-        HYPRIAL_FORWARDING="off",
-        HYPRIAL_FORWARDING_INBOUND_TARGET="127.0.0.1:39111",
-        HYPRIAL_ZENOH_LISTEN="tcp/127.0.0.1:39111",
+        MOBE_FORWARDING="off",
+        MOBE_FORWARDING_INBOUND_TARGET="127.0.0.1:39111",
+        MOBE_ZENOH_LISTEN="tcp/127.0.0.1:39111",
     )
 
     assert app._forwarding_environment == {}
@@ -343,14 +343,14 @@ def test_isolation_vetoes_auto_and_refuses_on(tmp_path, monkeypatch) -> None:
     _verified(monkeypatch, tmp_path)
 
     app = _from_environment(
-        tmp_path, monkeypatch, HYPRIAL_NETWORK_ISOLATED="1", HYPRIAL_FORWARDING="auto"
+        tmp_path, monkeypatch, MOBE_NETWORK_ISOLATED="1", MOBE_FORWARDING="auto"
     )
     assert app._forwarding_automatic is None
     assert app._forwarding_environment == {}
 
     with pytest.raises(ValueError, match="isolated daemon never forwards"):
         _from_environment(
-            tmp_path, monkeypatch, HYPRIAL_NETWORK_ISOLATED="1", HYPRIAL_FORWARDING="on"
+            tmp_path, monkeypatch, MOBE_NETWORK_ISOLATED="1", MOBE_FORWARDING="on"
         )
 
 
@@ -360,13 +360,13 @@ def test_an_explicit_listen_list_is_reused_never_appended(tmp_path, monkeypatch)
 
     with pytest.raises(ForwardingConfigurationError):
         _from_environment(
-            tmp_path, monkeypatch, HYPRIAL_FORWARDING='auto',
-            HYPRIAL_ZENOH_LISTEN='tcp/10.0.0.9:7447,tcp/127.0.0.1:39222',
+            tmp_path, monkeypatch, MOBE_FORWARDING='auto',
+            MOBE_ZENOH_LISTEN='tcp/10.0.0.9:7447,tcp/127.0.0.1:39222',
         )
 
     with pytest.raises(ForwardingConfigurationError):
-        _from_environment(tmp_path, monkeypatch, HYPRIAL_FORWARDING='auto',
-                          HYPRIAL_ZENOH_LISTEN='tcp/10.0.0.9:7447')
+        _from_environment(tmp_path, monkeypatch, MOBE_FORWARDING='auto',
+                          MOBE_ZENOH_LISTEN='tcp/10.0.0.9:7447')
 
 
 def test_automatic_resolution_refuses_loopback_tcp_on_posix(tmp_path, monkeypatch) -> None:
@@ -375,13 +375,13 @@ def test_automatic_resolution_refuses_loopback_tcp_on_posix(tmp_path, monkeypatc
 
     with pytest.raises(ForwardingConfigurationError):
         _from_environment(
-            tmp_path, monkeypatch, HYPRIAL_FORWARDING='auto',
-            HYPRIAL_ZENOH_LISTEN='tcp/127.0.0.1:39111',
+            tmp_path, monkeypatch, MOBE_FORWARDING='auto',
+            MOBE_ZENOH_LISTEN='tcp/127.0.0.1:39111',
         )
 
 
 def test_automatic_resolution_accepts_loopback_tcp_on_windows(tmp_path, monkeypatch) -> None:
-    import hyprial.daemon.impl.forwarding.policy as policy
+    import mobe.daemon.impl.forwarding.policy as policy
     gate_calls = []
     monkeypatch.setattr(
         policy, 'loopback_inbound_supported', lambda: gate_calls.append(True) or True
@@ -390,11 +390,11 @@ def test_automatic_resolution_accepts_loopback_tcp_on_windows(tmp_path, monkeypa
     _verified(monkeypatch, tmp_path)
 
     app = _from_environment(
-        tmp_path, monkeypatch, HYPRIAL_FORWARDING='auto',
-        HYPRIAL_ZENOH_LISTEN='tcp/127.0.0.1:39111',
+        tmp_path, monkeypatch, MOBE_FORWARDING='auto',
+        MOBE_ZENOH_LISTEN='tcp/127.0.0.1:39111',
     )
 
-    up = json.loads(app._forwarding_environment['HYPRIAL_FORWARDING_UP'])
+    up = json.loads(app._forwarding_environment['MOBE_FORWARDING_UP'])
     assert up['inboundTarget'] == 'tcp:127.0.0.1:39111'
     assert gate_calls
 
@@ -416,14 +416,14 @@ class _Plan:
 
     def environment(self, target: str) -> dict[str, str]:
         self.targets.append(target)
-        return {"HYPRIAL_FORWARDING_COMMAND": '["fake"]', "HYPRIAL_FORWARDING_UP": "{}"}
+        return {"MOBE_FORWARDING_COMMAND": '["fake"]', "MOBE_FORWARDING_UP": "{}"}
 
 
 def _constructed(tmp_path: Path, monkeypatch, derived: str | None, plan: _Plan) -> DaemonApplication:
     home = tmp_path / "home"
     state_dir = home / "state"
     state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     derive_calls = []
     monkeypatch.setattr(
         DaemonApplication,
@@ -434,7 +434,7 @@ def _constructed(tmp_path: Path, monkeypatch, derived: str | None, plan: _Plan) 
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id="auto-node",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
         forwarding_policy=ForwardingPolicy("auto", "env"),
         forwarding_automatic=plan,  # type: ignore[arg-type]
@@ -478,7 +478,7 @@ def test_the_loopback_listener_is_added_after_the_nodes_own_listener(
     assert plan.targets == ['unix:' + private.removeprefix('unixsock-stream/')]
     assert app.derive_calls == [derived]  # type: ignore[attr-defined]
     assert app.launched == [  # type: ignore[attr-defined]
-        {"HYPRIAL_FORWARDING_COMMAND": '["fake"]', "HYPRIAL_FORWARDING_UP": "{}"}
+        {"MOBE_FORWARDING_COMMAND": '["fake"]', "MOBE_FORWARDING_UP": "{}"}
     ]
 
 
@@ -490,7 +490,7 @@ def test_a_derived_listener_collision_does_not_create_a_tcp_bypass(tmp_path, mon
         app = _started(tmp_path, monkeypatch, derived, _Plan())
     assert app.derive_calls == [derived]  # type: ignore[attr-defined]
     assert app.launched == [  # type: ignore[attr-defined]
-        {"HYPRIAL_FORWARDING_COMMAND": '["fake"]', "HYPRIAL_FORWARDING_UP": "{}"}
+        {"MOBE_FORWARDING_COMMAND": '["fake"]', "MOBE_FORWARDING_UP": "{}"}
     ]
     assert len(app.zenoh_listen) == 1
     assert app.zenoh_listen[0].startswith('unixsock-stream/')
@@ -507,10 +507,10 @@ def test_private_listener_failure_does_not_fall_back_to_tcp(tmp_path, monkeypatc
 class _RebindingPlan(_Plan):
     def environment(self, target: str) -> dict[str, str]:
         environment = super().environment(target)
-        from hyprial.daemon.impl.forwarding.policy import inbound_listener_from_target
+        from mobe.daemon.impl.forwarding.policy import inbound_listener_from_target
         environment.update({
-            'HYPRIAL_FORWARDING_INBOUND_TARGET': target,
-            'HYPRIAL_ZENOH_LISTEN': inbound_listener_from_target(target),
+            'MOBE_FORWARDING_INBOUND_TARGET': target,
+            'MOBE_ZENOH_LISTEN': inbound_listener_from_target(target),
         })
         return environment
 
@@ -520,9 +520,9 @@ def test_a_re_picked_port_rebuilds_the_sidecar_target_from_the_listener(
 ):
     from types import SimpleNamespace
 
-    import hyprial.daemon.impl.application.wiring.transport as transport_module
-    import hyprial.daemon.impl.forwarding.membership.migration as migration_module
-    import hyprial.daemon.impl.forwarding.membership.settings as settings_module
+    import mobe.daemon.impl.application.wiring.transport as transport_module
+    import mobe.daemon.impl.forwarding.membership.migration as migration_module
+    import mobe.daemon.impl.forwarding.membership.settings as settings_module
 
     plan = _RebindingPlan()
     app = _constructed(tmp_path, monkeypatch, None, plan)
@@ -566,10 +566,10 @@ def test_a_re_picked_port_rebuilds_the_sidecar_target_from_the_listener(
     assert plan.targets == ['tcp:127.0.0.1:41001', 'tcp:127.0.0.1:41002']
     assert app.zenoh_listen == (new_listener,)
     assert app._forwarding_environment == {
-        'HYPRIAL_FORWARDING_COMMAND': '["fake"]',
-        'HYPRIAL_FORWARDING_UP': '{}',
-        'HYPRIAL_FORWARDING_INBOUND_TARGET': 'tcp:127.0.0.1:41002',
-        'HYPRIAL_ZENOH_LISTEN': new_listener,
+        'MOBE_FORWARDING_COMMAND': '["fake"]',
+        'MOBE_FORWARDING_UP': '{}',
+        'MOBE_FORWARDING_INBOUND_TARGET': 'tcp:127.0.0.1:41002',
+        'MOBE_ZENOH_LISTEN': new_listener,
     }
 
 
@@ -584,17 +584,17 @@ def test_auto_end_to_end_launches_the_sidecar_at_the_bound_port_and_dials_its_pe
     import time
 
     fixture = Path(__file__).resolve().parents[4] / 'tests/fixtures/network/fake_forwarding_sidecar.py'
-    wrapper = tmp_path / "hyprial-tailcat"
+    wrapper = tmp_path / "mobe-tailcat"
     wrapper.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{fixture}" "$@"\n', encoding="utf-8")
     wrapper.chmod(0o755)
     home = _device_home(tmp_path / "home")
     receipt = tmp_path / "receipt.jsonl"
     monkeypatch.setenv("FAKE_FORWARD_RECEIPT", str(receipt))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     # The whole automatic path over the fixed slot pool: the session opens
     # on the fixed slot set and the directory peers bind onto slots (no
     # restart).  A 2-slot pool keeps the dialed set short and assertable.
-    monkeypatch.setenv("HYPRIAL_ZENOH_SLOT_POOL", "2")
+    monkeypatch.setenv("MOBE_ZENOH_SLOT_POOL", "2")
     monkeypatch.setattr(
         DaemonApplication, "_tailcat_directory_peers", lambda self: DIRECTORY
     )
@@ -604,7 +604,7 @@ def test_auto_end_to_end_launches_the_sidecar_at_the_bound_port_and_dials_its_pe
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id="auto-node",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
         forwarding_policy=ForwardingPolicy("auto", "env"),
         forwarding_automatic=AutomaticForwarding(home, wrapper, "auto-node"),
@@ -621,7 +621,7 @@ def test_auto_end_to_end_launches_the_sidecar_at_the_bound_port_and_dials_its_pe
     assert ups and ups[0]['inboundTarget'] == 'unix:' + loopback.removeprefix('unixsock-stream/')
     assert ups[0]["keyFile"] == str(device_key_path(home))
 
-    from hyprial.daemon.impl.forwarding.slots import slot_endpoints
+    from mobe.daemon.impl.forwarding.slots import slot_endpoints
 
     # The session dials the FIXED slot set, which never changes as peers
     # bind (no restart); that the zenoh connect set holds the slots is the

@@ -8,7 +8,7 @@
 
 **第一步：隔离的完整数据路径原型。** 实现 Python prepare → PyO3 → Ractor → 真实 SQLite事务 / scoped ChangeFeed → Python finalize，另测纯State/Snapshot/CAS。只做必要通用操作，不移植所有actor，不读取生产数据。性能计时包含所有转换、等待、实际提交和Python结果解释。
 
-**第二步：隔离daemon中的一条实际调用路径。** 第一步显示收益后，再把一个有限资源接入候选构建，与相同业务算法的Python构建分别运行。此时才使用 `hyprial daemon status --json` 的ipcStats验证整机线程CPU、排队和超时，不能把独立crate指标伪装成daemon数据。每个运行实例只使用一种actor实现；对照不要求产品长期维护两个backend。
+**第二步：隔离daemon中的一条实际调用路径。** 第一步显示收益后，再把一个有限资源接入候选构建，与相同业务算法的Python构建分别运行。此时才使用 `mobe daemon status --json` 的ipcStats验证整机线程CPU、排队和超时，不能把独立crate指标伪装成daemon数据。每个运行实例只使用一种actor实现；对照不要求产品长期维护两个backend。
 
 第一步通过只允许进入第二步，不代表完整迁移或生产验收。若第一步无稳定收益，先根据CPU分解定位边界开销，不通过扩大重写范围来寻找漂亮数字。
 
@@ -59,7 +59,7 @@ SQLite两侧必须对齐并记录版本/source_id、schema、journal_mode、sync
 - 线程数、RSS及随时间变化；macOS的峰值RSS等系统计量口径须写清，不能与其他平台单位混用。
 - 第二步的ipcStats原始快照及分量threadCpuMs、Inbox排队与超时；统计窗口与负载窗口一致，记录诊断采样本身的开销。
 
-数据留在新建的 `docs/notes/repro/` 实验目录：锁文件、构建/运行命令、源码SHA、参数、种子、逻辑数据摘要、逐轮JSON/日志、结果计算脚本。所有home/socket/db/cache隔离；不读取生产daemon或`~/.hyprial`。
+数据留在新建的 `docs/notes/repro/` 实验目录：锁文件、构建/运行命令、源码SHA、参数、种子、逻辑数据摘要、逐轮JSON/日志、结果计算脚本。所有home/socket/db/cache隔离；不读取生产daemon或`~/.mobe`。
 
 ## 6. 如何决定继续
 

@@ -13,15 +13,15 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.cells.model import CellScope
-from hyprial.daemon.impl.composition.cells.spaces import (
+from mobe.daemon.impl.cells.model import CellScope
+from mobe.daemon.impl.composition.cells.spaces import (
     OWNER_HOME_KIND,
     OWNER_HOME_NAME,
     CellSpaces,
 )
-from hyprial.daemon.impl.composition.conversations import OwnerHomePlacement
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.identity import org_space_name
+from mobe.daemon.impl.composition.conversations import OwnerHomePlacement
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.identity import org_space_name
 
 
 class _Counting:
@@ -213,8 +213,8 @@ def test_reading_never_creates_a_home() -> None:
 def test_a_uid_authority_cell_is_written_to_the_writer_owner_home(tmp_path: Any) -> None:
     import json
 
-    from hyprial.daemon.impl.cells.model import CellBinding
-    from hyprial.daemon.impl.cells.ports import CellSpec
+    from mobe.daemon.impl.cells.model import CellBinding
+    from mobe.daemon.impl.cells.ports import CellSpec
     from tests.daemon.cells.runtime.cell_runtime_support import ALICE, runtime
 
     fs = LocalOrgFs(author="user:alice")
@@ -261,7 +261,7 @@ def test_a_username_change_keeps_the_writer_and_its_owner_home(tmp_path: Any) ->
     import json
     from types import SimpleNamespace
 
-    from hyprial.daemon.impl.composition.cells.wiring import local_author
+    from mobe.daemon.impl.composition.cells.wiring import local_author
 
     home = tmp_path / "home"
     home.mkdir()

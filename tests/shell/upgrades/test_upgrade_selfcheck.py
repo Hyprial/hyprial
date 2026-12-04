@@ -16,17 +16,17 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.shell.impl.cli.commands.common import pending_restart
-from hyprial.shell.impl.cli.commands.upgrade import commands as upgrade_commands
+from mobe.shell.impl.cli.commands.common import pending_restart
+from mobe.shell.impl.cli.commands.upgrade import commands as upgrade_commands
 
-import hyprial.daemon.impl.updates as updates
-from hyprial.daemon.impl.autoupdate import alert
-from hyprial.daemon.impl.autoupdate.alert import run_self_check
-from hyprial.kernel import DaemonLaunchResult
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.daemon.impl.updates as updates
+from mobe.daemon.impl.autoupdate import alert
+from mobe.daemon.impl.autoupdate.alert import run_self_check
+from mobe.kernel import DaemonLaunchResult
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -102,12 +102,12 @@ def test_the_reporter_prefers_unconfirmed_over_installed(
     the result carries the self-check and no owner-alert field.
     """
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     # Guard 3's positive shape: this process sits inside the tool directory
     # uv would write, so the upgrade under test reaches its (faked) install.
     monkeypatch.setenv("UV_TOOL_DIR", str(Path(sys.prefix).resolve().parent))
-    monkeypatch.delenv("HYPRIAL_SOCKET_PATH", raising=False)
+    monkeypatch.delenv("MOBE_SOCKET_PATH", raising=False)
     monkeypatch.delenv("HARNESS_CONFIG", raising=False)
     _home(tmp_path)
 
@@ -115,13 +115,13 @@ def test_the_reporter_prefers_unconfirmed_over_installed(
         version="0.4.0.dev1",
         commit="a" * 40,
         requested_revision="v0.4.0.dev1",
-        url="ssh://git@example.test/hyprial.git",
+        url="ssh://git@example.test/mobe.git",
     )
     after = updates.Installation(
         version="0.4.0.dev2",
         commit="d" * 40,
         requested_revision="v0.4.0.dev2",
-        url="ssh://git@example.test/hyprial.git",
+        url="ssh://git@example.test/mobe.git",
     )
     installations = [before, after]
     monkeypatch.setattr(
@@ -250,11 +250,11 @@ def test_the_call_site_reads_what_happened_instead_of_asserting_it() -> None:
 def test_the_self_check_runs_the_installed_binary_not_this_process(
     tmp_path: Path,
 ) -> None:
-    """⚠️ Checking `import hyprial` from in here would check the wrong artefact.
+    """⚠️ Checking `import mobe` from in here would check the wrong artefact.
 
     `autoupdate` deliberately preloads the pre-upgrade modules so the restart
     survives the distribution being replaced. So this process holds the OLD
-    code; asking it whether hyprial imports would pass however broken the new build
+    code; asking it whether mobe imports would pass however broken the new build
     is. The check has to run the binary on disk.
     """
 
@@ -266,9 +266,9 @@ def test_the_self_check_runs_the_installed_binary_not_this_process(
             command, 0, json.dumps({"ok": True, "packageVersion": "0.4.3"}), ""
         )
 
-    result = run_self_check(executable=tmp_path / "hyprial", runner=runner)
+    result = run_self_check(executable=tmp_path / "mobe", runner=runner)
     assert result.ok is True
-    assert seen == [[str(tmp_path / "hyprial"), "version", "--json"]]
+    assert seen == [[str(tmp_path / "mobe"), "version", "--json"]]
 
 
 def test_a_build_that_cannot_start_fails_the_self_check() -> None:
@@ -276,10 +276,10 @@ def test_a_build_that_cannot_start_fails_the_self_check() -> None:
 
     def runner(command: list[str]) -> subprocess.CompletedProcess[str]:
         return subprocess.CompletedProcess(
-            command, 1, "", "ImportError: cannot import name 'updates' from 'hyprial'"
+            command, 1, "", "ImportError: cannot import name 'updates' from 'mobe'"
         )
 
-    result = run_self_check(executable=Path("/nonexistent/hyprial"), runner=runner)
+    result = run_self_check(executable=Path("/nonexistent/mobe"), runner=runner)
     assert result.ok is False
     assert "cannot import name" in result.detail
 
@@ -290,7 +290,7 @@ def test_a_self_check_that_cannot_run_is_not_a_pass() -> None:
     def runner(command: list[str]) -> subprocess.CompletedProcess[str]:
         raise OSError("no such file")
 
-    result = run_self_check(executable=Path("/nonexistent/hyprial"), runner=runner)
+    result = run_self_check(executable=Path("/nonexistent/mobe"), runner=runner)
     assert result.ok is False
     assert "could not run" in result.detail
 
@@ -332,13 +332,13 @@ def test_the_report_cannot_turn_a_completed_upgrade_into_a_failure() -> None:
 
 
 def test_importing_the_cli_does_not_drag_in_the_daemon_package() -> None:
-    """⭐ A one-line import cost every `hyprial` invocation 1.2 seconds.
+    """⭐ A one-line import cost every `mobe` invocation 1.2 seconds.
 
     The post-install primer imports the self-check before the install boundary
     (pinned by the test below),
-    and URI parsing now comes from the dependency-free `hyprial.uri` leaf rather
-    than executing the eager `hyprial.daemon` package. The old import path took
-    `import hyprial.cli` from 63ms to 1266ms -- paid by every CLI call, including
+    and URI parsing now comes from the dependency-free `mobe.uri` leaf rather
+    than executing the eager `mobe.daemon` package. The old import path took
+    `import mobe.cli` from 63ms to 1266ms -- paid by every CLI call, including
     `daemon stop`, whose IPC budget is 2 seconds. Nothing raised; the cost is
     the whole of the symptom.
 
@@ -370,7 +370,7 @@ def test_importing_the_cli_does_not_drag_in_the_daemon_package() -> None:
         [
             sys.executable,
             "-c",
-            "import hyprial.cli, sys; print('hyprial.daemon' in sys.modules)",
+            "import mobe.cli, sys; print('mobe.daemon' in sys.modules)",
         ],
         capture_output=True,
         text=True,
@@ -379,8 +379,8 @@ def test_importing_the_cli_does_not_drag_in_the_daemon_package() -> None:
     )
     assert probe.returncode == 0, probe.stderr
     assert probe.stdout.strip() == "False", (
-        "importing hyprial.cli now executes the hyprial.daemon package, which adds "
-        "~1.2s to every hyprial invocation; import it lazily and prime it in "
+        "importing mobe.cli now executes the mobe.daemon package, which adds "
+        "~1.2s to every mobe invocation; import it lazily and prime it in "
         "_prime_post_install_restart_imports instead"
     )
 
@@ -397,7 +397,7 @@ def test_the_self_check_is_imported_before_the_upgrade_replaces_the_files() -> N
 
     tree = ast.parse(
         (
-            ROOT / "src/hyprial/shell/impl/upgrade_bootstrap.py"
+            ROOT / "src/mobe/shell/impl/upgrade_bootstrap.py"
         ).read_text("utf-8")
     )
     primer = next(

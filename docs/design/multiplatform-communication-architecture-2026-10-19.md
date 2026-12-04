@@ -1,13 +1,13 @@
 # 多端通信、身份与会话架构说明
 
 日期：2026-10-19。源码快照：`intg/gui-app-core-20261008` @ `b02b3b13273978dc07e86dd1ed8ab04c2a66cd5e`。
-范围：Windows/Linux/macOS/iOS/Android 客户端与 Hyprial 节点、Agent 的通信。
+范围：Windows/Linux/macOS/iOS/Android 客户端与 mobe 节点、Agent 的通信。
 相关文档：[Core / Power Pack 分层](core-power-pack-architecture-2026-10-19.md)。
 
 ## 1. 先分清四个对象
 
 - **客户端设备**：运行 Core UI。手机不是 Agent 执行主机。
-- **Hyprial 节点**：运行 daemon，承载消息、历史与托管 Agent。
+- **mobe 节点**：运行 daemon，承载消息、历史与托管 Agent。
 - **业务会话**：稳定的 conversation 标识关联一组消息；不是一条 TCP 连接。
 - **harness 执行会话**：CC/Codex 等的模型上下文。它的 resume ID 不等于 App 的 conversation ID，也不应该由手机伪造。
 
@@ -83,12 +83,12 @@ flowchart LR
 | 路径 | 作用 | 当前证明了什么 |
 | --- | --- | --- |
 | 客户端到节点 App host | 聊天 API 访问 | 本机/模拟器直连有实测；生产移动认证 tailnet 待接线 |
-| 节点之间的 Hyprial mesh | 节点发现、Agent 消息及回执传播 | tailcat 转发与 Zenoh 通道存在，但本机/Mini 曾出现可见节点不一致与会话失效 |
+| 节点之间的 mobe mesh | 节点发现、Agent 消息及回执传播 | tailcat 转发与 Zenoh 通道存在，但本机/Mini 曾出现可见节点不一致与会话失效 |
 
 Tailscale SSH 能连接 Mini，只证明运维通道；它不证明嵌入 tailnet、Zenoh 发现或 App 认证可用。
 `hosts` 是该节点当前观测结果，不应当作强一致的全网注册表。`doctor` 显示端点已配置，也不等于实际消息可达。网络恢复验收需要持续互见和双向 send/ack，不能只看一次列表。
 
-当前本机与 Mini 的调度采用 operator 经 SSH 调用节点本地 Hyprial 作为临时补救；这不是产品的移动端通信架构。
+当前本机与 Mini 的调度采用 operator 经 SSH 调用节点本地 mobe 作为临时补救；这不是产品的移动端通信架构。
 
 ## 5. 会话建立、标识与可见范围
 
@@ -152,9 +152,9 @@ Tailscale SSH 能连接 Mini，只证明运维通道；它不证明嵌入 tailne
 - `src/gui/core/{connection,chat,browser}.mjs`：五操作、状态和重试。
 - `app/src-tauri/src/core/mod.rs`：本地 relay 与端点持有。
 - `app/src-tauri/src/bridge/mobile.rs`：direct-test 连接与正式 tailnet 拒绝边界。
-- `sidecar/hyprial-tailcat/mobilebridge/`：原生 Go 网络桥。
-- `src/hyprial/shell/impl/gui/adapter/{chat,host,envelope}.py`：绑定、操作投影、认证。
-- `src/hyprial/daemon/impl/application/messaging/inbox_surface/{send,history}.py`：真实发送与持久历史。
+- `sidecar/mobe-tailcat/mobilebridge/`：原生 Go 网络桥。
+- `src/mobe/shell/impl/gui/adapter/{chat,host,envelope}.py`：绑定、操作投影、认证。
+- `src/mobe/daemon/impl/application/messaging/inbox_surface/{send,history}.py`：真实发送与持久历史。
 - `app/scripts/build-android.cjs`：#1600 自动构建与入包检查。
 - [原始最小聊天方案](app-core-chat-mvp-2026-10-08.md)、[host 配置与认证契约](app-core-host-address-config-20261017.md)。
 - 现场报告由 operator 保留：`IOS-USER-CHAT-20261019.md`、`ANDROID-REBUILD-REAL-20261018.md`、`MOBILE-NEXT-20261019.md`、`PAC-UNBLOCK-ACCEPTANCE-20261019.md`。这些不是本文仓库内可直接点击的附件；其结论只在上文明确范围内引用。

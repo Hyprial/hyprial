@@ -94,7 +94,7 @@ def directory(path: Path, *, boundary: Path | None = None) -> Path:
     if not home_text:
         raise ProvisioningError("HOME is required for isolation validation")
     home = Path(home_text).resolve()
-    forbidden = (home / ".cargo", home / ".rustup", home / ".hyprial")
+    forbidden = (home / ".cargo", home / ".rustup", home / ".mobe")
     if path in (Path("/"), home) or any(path == item or path.is_relative_to(item) for item in forbidden):
         raise ProvisioningError("Rust dist path must not use a global user home")
     if boundary is not None and (path == boundary or not path.is_relative_to(boundary)):
