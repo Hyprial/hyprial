@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import asdict
 
-from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryRequest, UserDeliveryResult, optional_receipt_text
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult, optional_receipt_text
 
 
 def encode_user_delivery(request: UserDeliveryRequest) -> bytes:

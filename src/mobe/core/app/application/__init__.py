@@ -18,8 +18,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryPort
-from mobe.core.edge.adapters.transport.transport import Registration
+from mobe.core.runtime.ports.interface import Registration, UserDeliveryPort
 from mobe.core.app.composition.actors import ActorHostRegistry, create_generation_scheduler
 from mobe.core.app.correlation.bounded_cadence  import BoundedCadence
 from mobe.core.edge.services.service_connect  import CatalogEntry

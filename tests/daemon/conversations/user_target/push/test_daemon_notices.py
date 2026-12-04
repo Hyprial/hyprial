@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.core.domain.messaging.conversations.ids import default_conversation_id, endpoint_key
 from mobe.core.domain.messaging.dispatch.alarm import DispatchAlarm
 from tests.daemon.conversations.bypass.bypass_support import settle

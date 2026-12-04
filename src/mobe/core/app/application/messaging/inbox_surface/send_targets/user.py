@@ -122,7 +122,7 @@ from mobe.core.domain.cells.structure.parse import (
 )
 from mobe.core.app.composition.cells import cell_runtime
 from mobe.core.app.application.messaging.delivery.wake import observe_user_request
-from mobe.core.domain.messaging.user_delivery.ports import (
+from mobe.core.runtime.ports.interface import (
     UserDeliveryRequest,
     UserDeliveryResult,
     UserDeliveryTarget,

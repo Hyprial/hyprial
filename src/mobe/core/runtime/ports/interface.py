@@ -2,41 +2,10 @@
 
 from __future__ import annotations
 
-import unicodedata
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
 from mobe.kernel import AdmissionResult, canonical_user_uri, parse_user_uri
-
-
-_SENDER_DISPLAY_MAX_CHARS = 80
-
-
-def display_sender(sender: str) -> str:
-    """Render an attribution sender for a human-facing message line.
-
-    ``sender`` arrives in an unauthenticated user-delivery frame, so it must
-    not be able to fake message structure: control/format characters and
-    line breaks are removed, whitespace collapsed and the length capped.  A
-    well-formed identity is shown as is; anything that was changed or holds
-    whitespace is quoted, so it cannot pass for the line around it.
-    """
-
-    cleaned = "".join(
-        " " if unicodedata.category(char) in {"Zl", "Zp"} or char in "\r\n\t"
-        else char
-        for char in sender
-        if unicodedata.category(char) not in {"Cc", "Cf", "Cs", "Co", "Cn"}
-        or char in "\r\n\t"
-    )
-    cleaned = " ".join(cleaned.replace("「", "'").replace("」", "'").split())
-    if len(cleaned) > _SENDER_DISPLAY_MAX_CHARS:
-        cleaned = cleaned[: _SENDER_DISPLAY_MAX_CHARS - 1] + "…"
-    if not cleaned:
-        return "「未知发送方」"
-    if cleaned != sender or " " in cleaned:
-        return f"「{cleaned}」"
-    return cleaned
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,6 +53,11 @@ class UserDeliveryResult:
 
 
 @runtime_checkable
+class Registration(Protocol):
+    def close(self) -> None: ...
+
+
+@runtime_checkable
 class UserDeliveryPort(Protocol):
     def deliver(self, request: UserDeliveryRequest) -> UserDeliveryResult: ...
 
@@ -105,3 +79,8 @@ def optional_receipt_text(value: object) -> str | None:
     if value is not None and (not isinstance(value, str) or not value):
         raise ValueError("optional value must be a non-empty string")
     return value
+
+__all__ = [
+    "Registration", "UserDeliveryIngress", "UserDeliveryPort", "UserDeliveryReceipts", "UserDeliveryRequest",
+    "UserDeliveryResult", "UserDeliveryTarget", "is_user_target", "optional_receipt_text",
+]

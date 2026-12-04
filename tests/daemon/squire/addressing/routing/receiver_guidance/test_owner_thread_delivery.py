@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.core.edge.adapters.storage.user_delivery_ledger import UserDeliveryLedger
-from mobe.core.domain.messaging.user_delivery.ports import (
+from mobe.core.edge.adapters.storage.user_delivery.ledger import UserDeliveryLedger
+from mobe.core.runtime.ports.interface import (
     UserDeliveryRequest,
     UserDeliveryResult,
     UserDeliveryTarget,
@@ -109,8 +109,8 @@ def test_mixed_versions_exchange_the_unchanged_v1_result_frame() -> None:
 
     import json
 
-    from mobe.core.edge.adapters.transport.user_delivery.frames import encode_user_result
-    from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryResult
+    from mobe.core.edge.adapters.transport.transport.user_delivery.frames import encode_user_result
+    from mobe.core.runtime.ports.interface import UserDeliveryResult
 
     frame = json.loads(encode_user_result(UserDeliveryResult(
         "m-2", False, code=ipc_errors.TARGET_UNRESOLVED, definitely_not_sent=True,

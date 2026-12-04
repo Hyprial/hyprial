@@ -18,7 +18,7 @@ from mobe.kernel import ActorSpec, AdmissionResult
 from mobe.kernel import EffectCompleted, EffectRequest
 from mobe.kernel import ipc_errors
 from mobe.core.domain.messaging.user_delivery.ledger_actor import LedgerOutcomeUnknown, UserDeliveryLedgerAuthority
-from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
 
 

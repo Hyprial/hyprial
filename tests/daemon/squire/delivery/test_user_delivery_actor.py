@@ -4,7 +4,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 from mobe.core.engine import AdmissionResult
-from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.core.domain.messaging.user_delivery.actor import UserDeliveryActor
 
 
@@ -39,7 +39,7 @@ class _Gateways:
 def _real_receiver(tmp_path, gateways):
     """A real receiver whose owner push (I7a) is a native send per owner."""
 
-    from mobe.core.edge.adapters.storage.user_delivery_ledger import UserDeliveryLedger
+    from mobe.core.edge.adapters.storage.user_delivery.ledger import UserDeliveryLedger
     from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
 
     native = _Gateways(gateways)
@@ -205,7 +205,7 @@ def test_delivery_exception_settles_and_does_not_kill_authority(actor_host):
 
 def test_endpoint_registration_failure_drains_allocated_authority(actor_host):
     import pytest
-    from mobe.core.edge.adapters.transport.user_delivery import transport as addressing
+    from mobe.core.edge.adapters.transport.transport.user_delivery import transport as addressing
 
     closed = []
 
@@ -301,7 +301,7 @@ def test_outcome_unknown_result_stays_exactly_once_through_actor(
 
 
 def test_delivery_certainty_survives_receipt_wire():
-    from mobe.core.edge.adapters.transport.user_delivery.frames import encode_user_result, decode_user_result
+    from mobe.core.edge.adapters.transport.transport.user_delivery.frames import encode_user_result, decode_user_result
 
     for certain in (False, True):
         result = UserDeliveryResult("id", False, definitely_not_sent=certain)

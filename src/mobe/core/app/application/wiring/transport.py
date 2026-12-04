@@ -771,10 +771,9 @@ class _WiringTransportMixin:
 
     def _startup_compose_runtime_bridge(self, graph: _StartupGraph, desired: DesiredState) -> None:
         """Bind service endpoints, start the bridge, retain the composition."""
-        from mobe.core.edge.adapters.storage.user_delivery_ledger import UserDeliveryLedger
-        from mobe.core.edge.adapters.transport.user_delivery.transport import ZenohUserDeliveryEndpoint, ZenohUserDeliveryTransport
-        from mobe.core.domain.messaging.user_delivery.actor import UserDeliveryActor
-        from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
+        from mobe.core.edge.adapters.storage.user_delivery.interface import UserDeliveryLedger
+        from mobe.core.edge.adapters.transport.transport.interface import ZenohUserDeliveryEndpoint, ZenohUserDeliveryTransport
+        from mobe.core.domain.messaging.interface import ReceiverUserDelivery, UserDeliveryActor
 
         endpoint = ZenohInboxEndpoint(
             graph.transport,

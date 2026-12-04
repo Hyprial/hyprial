@@ -236,8 +236,8 @@ def test_platform_seams_are_exempt_but_windows_code_outside_is_always_counted() 
     assert rules(flush) == ["W007"]
 
 
-def _tree(tmp_path: Path, body: str) -> Path:
-    source = tmp_path / PROBE
+def _tree(tmp_path: Path, body: str, path: str = PROBE) -> Path:
+    source = tmp_path / path
     source.parent.mkdir(parents=True)
     source.write_text(body, encoding="utf-8")
     return tmp_path
@@ -266,20 +266,22 @@ def _baseline(root: Path, entries: dict[str, dict[str, object]]) -> None:
 KILLPG = "import os\ndef f():\n    os.killpg(1, 15)\n"
 
 
-def test_a_baselined_finding_passes_and_more_or_a_new_key_is_red(tmp_path: Path) -> None:
-    root = _tree(tmp_path, KILLPG)
-    _baseline(root, {PROBE: {"W002": _entry()}})
+@pytest.mark.parametrize("path", [PROBE, "src/mobe/core/app/autoupdate/__init__.py"])
+def test_a_baselined_finding_passes_and_more_or_a_new_key_is_red(tmp_path: Path, path: str) -> None:
+    root = _tree(tmp_path, KILLPG, path)
+    _baseline(root, {path: {"W002": _entry()}})
     assert GATE.scan(root)["status"] == "PASS"
 
     # The key is (path, rule): a move to another function is not churn ...
-    (root / PROBE).write_text("import os\ndef g():\n    os.killpg(1, 15)\n", encoding="utf-8")
+    source = root / path
+    source.write_text("import os\ndef g():\n    os.killpg(1, 15)\n", encoding="utf-8")
     assert GATE.scan(root)["status"] == "PASS"
     # ... but a second finding under the same key, or a new key, is red.
-    (root / PROBE).write_text(KILLPG + "    os.getpgid(1)\n", encoding="utf-8")
+    source.write_text(KILLPG + "    os.getpgid(1)\n", encoding="utf-8")
     report = GATE.scan(root)
     assert report["status"] == "FAIL"
     assert (report["newFindings"][0]["count"], report["newFindings"][0]["baseline"]) == (2, 1)
-    (root / PROBE).write_text(KILLPG + "    os.kill(1, 0)\n", encoding="utf-8")
+    source.write_text(KILLPG + "    os.kill(1, 0)\n", encoding="utf-8")
     assert [row["rule"] for row in GATE.scan(root)["newFindings"]] == ["W009"]
 
 

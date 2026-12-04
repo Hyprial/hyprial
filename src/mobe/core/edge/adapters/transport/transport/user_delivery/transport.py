@@ -7,7 +7,7 @@ from dataclasses import replace
 from typing import Any
 from uuid import uuid4
 
-from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryIngress, UserDeliveryRequest, UserDeliveryResult
+from mobe.core.runtime.ports.interface import UserDeliveryIngress, UserDeliveryRequest, UserDeliveryResult
 from mobe.core.edge.adapters.transport.transport import KeySpace, Registration, TransportSession
 from mobe.kernel import AdmissionResult, ipc_errors
 from .frames import decode_user_delivery, decode_user_result, encode_user_delivery, encode_user_result

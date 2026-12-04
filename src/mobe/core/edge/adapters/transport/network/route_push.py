@@ -67,11 +67,11 @@ A-6 and A-7, approved 2026-11-23):
 
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
 from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError
-from mobe.core.domain.messaging.user_delivery.ports import display_sender
 from mobe.core.edge.api.ipc.params import JsonObject
 from mobe.core.edge.adapters.transport.network.route_delivery import (
     RouteDeliveryError,
@@ -81,6 +81,36 @@ from mobe.core.edge.adapters.transport.network.route_delivery import (
     resolve_gateway_routes,
 )
 from mobe.kernel import ipc_errors
+
+
+_SENDER_DISPLAY_MAX_CHARS = 80
+
+
+def display_sender(sender: str) -> str:
+    """Render an attribution sender for a human-facing message line.
+
+    ``sender`` arrives in an unauthenticated user-delivery frame, so it must
+    not be able to fake message structure: control/format characters and
+    line breaks are removed, whitespace collapsed and the length capped.  A
+    well-formed identity is shown as is; anything that was changed or holds
+    whitespace is quoted, so it cannot pass for the line around it.
+    """
+
+    cleaned = "".join(
+        " " if unicodedata.category(char) in {"Zl", "Zp"} or char in "\r\n\t"
+        else char
+        for char in sender
+        if unicodedata.category(char) not in {"Cc", "Cf", "Cs", "Co", "Cn"}
+        or char in "\r\n\t"
+    )
+    cleaned = " ".join(cleaned.replace("「", "'").replace("」", "'").split())
+    if len(cleaned) > _SENDER_DISPLAY_MAX_CHARS:
+        cleaned = cleaned[: _SENDER_DISPLAY_MAX_CHARS - 1] + "…"
+    if not cleaned:
+        return "「未知发送方」"
+    if cleaned != sender or " " in cleaned:
+        return f"「{cleaned}」"
+    return cleaned
 
 SENT = "sent"
 NOT_SENT = "not-sent"

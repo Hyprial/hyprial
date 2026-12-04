@@ -10,6 +10,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
+from mobe.core.runtime.ports.interface import Registration
+
 
 @dataclass(frozen=True, slots=True)
 class TransportSample:
@@ -18,11 +20,6 @@ class TransportSample:
     kind: str = "put"
     # Local adapter metadata, never part of the wire payload.
     generation: int | None = None
-
-
-@runtime_checkable
-class Registration(Protocol):
-    def close(self) -> None: ...
 
 
 @runtime_checkable

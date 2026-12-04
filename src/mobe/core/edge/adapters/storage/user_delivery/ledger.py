@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryResult, optional_receipt_text
+from mobe.core.runtime.ports.interface import UserDeliveryResult, optional_receipt_text
 from mobe.kernel import harden_private_path, ipc_errors
 
 

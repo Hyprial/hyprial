@@ -18,8 +18,8 @@ from typing import Any
 import pytest
 
 from mobe.core.domain.messaging.user_delivery.actor import UserDeliveryActor
-from mobe.core.edge.adapters.storage.user_delivery_ledger import UserDeliveryLedger
-from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.edge.adapters.storage.user_delivery.ledger import UserDeliveryLedger
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
 from mobe.core.app.application.messaging.inbox_surface.send_targets.user import (
     accepts_owner_copy,

@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-CELLS = ROOT / "src" / "mobe" / "daemon" / "impl" / "cells"
+CELLS = ROOT / "src/mobe/core/domain/cells"
 PURE_FACES = ("__init__.py", "model.py", "codec.py", "permissions.py", "ports.py")
 FORBIDDEN = ("mobe.core.edge.adapters.storage.replicated_spaces", "mobe.core.domain.cells.runtime",
              "mobe.core.app.composition")

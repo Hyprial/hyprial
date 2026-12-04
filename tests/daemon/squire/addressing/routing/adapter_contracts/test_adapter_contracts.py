@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from mobe.core.app.application import DaemonRequestError
 from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
-from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryResult
+from mobe.core.runtime.ports.interface import UserDeliveryResult
 
 from ..support import (
     FakeUserDelivery,

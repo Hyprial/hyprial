@@ -6,16 +6,17 @@ from dataclasses import replace
 from pathlib import Path
 import pytest
 from mobe.core.app.application import DaemonApplication
-from mobe.core.edge.adapters.storage.user_delivery_ledger import (
+from mobe.core.edge.adapters.storage.user_delivery.ledger import (
     USER_DELIVERY_LEDGER_MAX_ENTRIES,
     USER_DELIVERY_LEDGER_RETENTION_DAYS,
     UserDeliveryLedger,
 )
-from mobe.core.edge.adapters.transport.user_delivery.transport import (
+from mobe.core.edge.adapters.transport.transport.user_delivery.transport import (
     ZenohUserDeliveryEndpoint,
     ZenohUserDeliveryTransport,
 )
-from mobe.core.domain.messaging.user_delivery.ports import display_sender, UserDeliveryRequest, UserDeliveryResult
+from mobe.core.edge.adapters.transport.network.route_push import display_sender
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
 from mobe.core.domain.messaging.user_delivery.actor import UserDeliveryActor
 from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport

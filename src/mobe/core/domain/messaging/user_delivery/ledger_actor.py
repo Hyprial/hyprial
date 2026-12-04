@@ -11,7 +11,7 @@ from uuid import uuid4
 from mobe.kernel import ActorSpec, AdmissionResult
 
 if TYPE_CHECKING:
-    from mobe.core.domain.messaging.user_delivery.ports import UserDeliveryReceipts, UserDeliveryResult
+    from mobe.core.runtime.ports.interface import UserDeliveryReceipts, UserDeliveryResult
 
 
 @dataclass(frozen=True, slots=True)
