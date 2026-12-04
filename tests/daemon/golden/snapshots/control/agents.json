@@ -86,7 +86,7 @@
        "lastKnown": null,
        "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
-       "revision": 4
+       "revision": 1
       }
      },
      {
@@ -164,7 +164,7 @@
        "lastKnown": null,
        "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
-       "revision": 4
+       "revision": 1
       }
      },
      {
@@ -242,7 +242,7 @@
        "lastKnown": null,
        "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
-       "revision": 4
+       "revision": 1
       }
      }
     ],
@@ -331,7 +331,7 @@
       "lastKnown": null,
       "runtimeIncarnation": "<runtime-incarnation:str>",
       "epoch": "<uuid4#1>",
-      "revision": 5
+      "revision": 2
      }
     }
    }
@@ -421,12 +421,8 @@
       "lastKnown": null,
       "runtimeIncarnation": "<runtime-incarnation:str>",
       "epoch": "<uuid4#1>",
-      "revision": 6
+      "revision": 3
      }
-    },
-    "routineWarning": {
-     "code": "AGENT_DEFAULT_ROUTINE_UNAVAILABLE",
-     "message": "agent was created without a routine because the routine service is unavailable; repair the service, then bind one with `mobe routine add`"
     },
     "providerDefault": null
    }
@@ -520,7 +516,7 @@
       "lastKnown": null,
       "runtimeIncarnation": "<runtime-incarnation:str>",
       "epoch": "<uuid4#1>",
-      "revision": 7
+      "revision": 4
      }
     },
     "providerDefault": null
@@ -623,7 +619,7 @@
        "lastKnown": null,
        "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
-       "revision": 9
+       "revision": 6
       }
      },
      {
@@ -701,7 +697,7 @@
        "lastKnown": null,
        "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
-       "revision": 9
+       "revision": 6
       }
      },
      {
@@ -770,7 +766,7 @@
        "lastKnown": null,
        "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
-       "revision": 9
+       "revision": 6
       }
      },
      {
@@ -848,7 +844,7 @@
        "lastKnown": null,
        "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#1>",
-       "revision": 9
+       "revision": 6
       }
      }
     ],

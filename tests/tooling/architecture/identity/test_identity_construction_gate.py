@@ -8,15 +8,6 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[4]
 SOURCE_ROOT = REPO_ROOT / "src" / "mobe"
 
-# Compatibility-only construction from pre-validation stored/migration data.
-# Each call preserves the former f"user:{value}" output; new identity writers
-# must use canonical_user_uri instead.
-LEGACY_USER_URI_ALLOWLIST = {
-    "core/app/application/actors/routines.py:299": "stored agent owner in routine escalation",
-    "core/app/application/actors/routines.py:313": "stored agent owner in routine record",
-    "core/app/application/actors/routines.py:322": "stored agent owner in coordinator request",
-}
-
 
 def _source_lines() -> list[tuple[str, int, str]]:
     rows: list[tuple[str, int, str]] = []
@@ -40,7 +31,7 @@ def test_no_hand_built_f_string_user_uri() -> None:
     assert not findings, "use canonical_user_uri():\n" + "\n".join(findings)
 
 
-def test_legacy_user_uri_calls_are_exactly_the_reviewed_compatibility_sites() -> None:
+def test_no_legacy_user_uri_construction() -> None:
     observed: set[str] = set()
     for path in sorted(SOURCE_ROOT.rglob("*.py")):
         relative = path.relative_to(SOURCE_ROOT).as_posix()
@@ -52,7 +43,4 @@ def test_legacy_user_uri_calls_are_exactly_the_reviewed_compatibility_sites() ->
             and isinstance(node.func, ast.Name)
             and node.func.id == "legacy_user_uri"
         )
-    assert observed == set(LEGACY_USER_URI_ALLOWLIST), (
-        "legacy_user_uri() is only for reviewed stored/migration compatibility; "
-        f"unexpected allowlist delta: {sorted(observed ^ set(LEGACY_USER_URI_ALLOWLIST))}"
-    )
+    assert not observed, f"use canonical_user_uri() at {sorted(observed)}"

@@ -1,15 +1,10 @@
-"""Routine service surface: default agent routines, coordinator reconcile, admission and routine IPC families."""
+"""Routine service surface: coordinator reconcile, admission and routine IPC families."""
 
 from __future__ import annotations
 
-from __future__ import annotations
-import hashlib
 from collections.abc import Mapping, Sequence
 from typing import Any, TYPE_CHECKING
 from uuid import uuid4
-from mobe.identity import (
-    Agent,
-)
 from mobe.kernel import ipc_errors
 from mobe.kernel import DaemonRequestError
 from mobe.kernel import HarnessLaunchSpec, PortAdmission
@@ -21,12 +16,10 @@ from mobe.core.app.application.ports import (
 )
 from mobe.core.domain.messaging.dispatch.admission import dispatch_gate
 from mobe.core.app.identity.impl.alias_resolver import AliasSurface
-from mobe.core.app.composition.cells import cell_runtime
 from mobe.kernel import (
     canonical_agent_uri,
     canonical_user_uri,
     is_agent_id_segment,
-    legacy_user_uri,
     parse_agent_uri,
 )
 if TYPE_CHECKING:
@@ -262,126 +255,6 @@ class _RoutinesMixin:
             and (binding := self._routine_binding(routine)) is not None
             and self._routine_actor_key(binding) == key
         ]
-
-    @staticmethod
-    def _default_agent_routine_name(actor: str) -> str:
-        return f"agent-home-setup-{hashlib.sha256(actor.encode()).hexdigest()[:16]}"
-
-    def _register_default_agent_routine(
-        self, agent: Agent, *, compose_cells: bool = True
-    ) -> dict[str, object] | None:
-        """Bind the default routine, retaining accepted timeout custody."""
-
-        if self._routine_service is None:
-            warning = {
-                "code": "AGENT_DEFAULT_ROUTINE_UNAVAILABLE",
-                "message": (
-                    "agent was created without a routine because the routine "
-                    "service is unavailable; repair the service, then bind one "
-                    "with `mobe routine add`"
-                ),
-            }
-            self._log(
-                "info", "agents", "agent.default_routine.unavailable",
-                actor=agent.uri, **warning,
-            )
-            return warning
-        if self._routines_bound_to(agent.uri):
-            return None
-        if compose_cells:
-            # IPC creation brings the cell runtime up so the new agent's cell
-            # is registered at once; boot-time paths pass False and compose none.
-            cell_runtime(self)
-        name = self._default_agent_routine_name(agent.uri)
-        yaml_text = self._routine_template_renderer(
-            "agent-home-setup",
-            owner=agent.uri,
-            escalate_to=legacy_user_uri(agent.owner),
-            name=name,
-        )
-        spec = self._routine_text_loader(yaml_text)
-        self._routine_admit(spec)
-        coordinator = self._routine_coordinator
-        if coordinator is None:
-            if self._transport is not None:
-                raise DaemonRequestError(
-                    ipc_errors.ROUTINE_UNAVAILABLE,
-                    "routine coordinator is not running",
-                )
-            self._routine_service.add(
-                yaml_text=yaml_text,
-                owner=legacy_user_uri(agent.owner),
-                enabled=True,
-            )
-            return None
-        operation_id = f"agent-default-routine:{agent.entity_token}"
-        admission = coordinator.begin_add(
-            operation_id=operation_id,
-            name=name,
-            yaml_text=yaml_text,
-            owner=legacy_user_uri(agent.owner),
-            produces=None,
-            agent_compensation={
-                "actor": agent.actor,
-                "expected_entity_token": agent.entity_token,
-                "settlement_id": (
-                    f"agent-default-compensation:{agent.entity_token}"
-                ),
-            },
-        )
-        if admission is not PortAdmission.ACCEPTED:
-            raise DaemonRequestError(
-                ipc_errors.ROUTINE_UNAVAILABLE,
-                f"default routine admission {admission.value}",
-            )
-        coordinator.wait(operation_id, timeout=70.0)
-        return None
-
-    def _finish_resident_agent_creation(
-        self, agent: Agent, *, compose_cells: bool = True
-    ) -> dict[str, object] | None:
-        try:
-            return self._register_default_agent_routine(
-                agent, compose_cells=compose_cells
-            )
-        except RoutinePortTimeout as error:
-            raise DaemonRequestError(
-                ipc_errors.AGENT_DEFAULT_ROUTINE_PENDING,
-                f"agent default routine remains accepted: {error.operation_id}",
-                {"actor": agent.uri, "operationId": error.operation_id},
-            ) from error
-        except RoutinePortError as error:
-            if error.code == "ROUTINE_COMMAND_TIMEOUT":
-                raise DaemonRequestError(
-                    ipc_errors.AGENT_DEFAULT_ROUTINE_PENDING,
-                    "agent default routine remains accepted",
-                    {"actor": agent.uri},
-                ) from error
-            self._compensate_default_agent_creation(agent)
-            raise DaemonRequestError(
-                ipc_errors.AGENT_DEFAULT_ROUTINE_FAILED,
-                f"agent creation rolled back because its default routine "
-                f"could not be registered ({error.code}): {error}",
-                {"actor": agent.uri, "routineError": error.code},
-            ) from error
-        except Exception as error:
-            # Only a terminal refusal compensates. Entity CAS protects a
-            # same-name successor if the caller raced recreation.
-            self._compensate_default_agent_creation(agent)
-            code = getattr(error, "code", type(error).__name__)
-            raise DaemonRequestError(
-                ipc_errors.AGENT_DEFAULT_ROUTINE_FAILED,
-                f"agent creation rolled back because its default routine "
-                f"could not be registered ({code}): {error}",
-                {"actor": agent.uri, "routineError": str(code)},
-            ) from error
-
-    def _compensate_default_agent_creation(self, agent: Agent) -> bool:
-        return self._compensate_default_agent_incarnation(
-            f"agent-default-compensation:{agent.entity_token}",
-            agent.actor,
-            agent.entity_token,
-        )
 
     def _compensate_default_agent_incarnation(
         self, settlement_id: str, actor: str, expected_entity_token: str

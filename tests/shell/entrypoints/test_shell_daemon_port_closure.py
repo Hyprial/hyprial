@@ -27,12 +27,11 @@ def test_quota_factory_receives_the_actual_daemon_dependencies():
 
 def test_timeout_handlers_precede_their_generic_port_base():
     tree = ast.parse((APPLICATION / "actors/routines.py").read_text())
-    pairs = []
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Try):
-            continue
-        names = [handler.type.id for handler in node.handlers if isinstance(handler.type, ast.Name)]
-        if "RoutinePortTimeout" in names and "RoutinePortError" in names:
-            pairs.append(names)
-            assert names.index("RoutinePortTimeout") < names.index("RoutinePortError")
-    assert len(pairs) == 4
+    checked = set()
+    for method in (node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)):
+        for block in (node for node in ast.walk(method) if isinstance(node, ast.Try)):
+            names = [handler.type.id for handler in block.handlers if isinstance(handler.type, ast.Name)]
+            if "RoutinePortTimeout" in names and "RoutinePortError" in names:
+                assert names.index("RoutinePortTimeout") < names.index("RoutinePortError")
+                checked.add(method.name)
+    assert checked == {"_ipc_routine_add", "_ipc_routine_remove", "_remove_registered_routine"}

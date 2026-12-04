@@ -53,7 +53,7 @@
        "lastKnown": null,
        "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#2>",
-       "revision": 4
+       "revision": 1
       },
       "sources": [
        "interactive_session",
@@ -109,7 +109,7 @@
        "lastKnown": null,
        "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#2>",
-       "revision": 4
+       "revision": 1
       },
       "sources": [
        "interactive_session",
@@ -165,7 +165,7 @@
        "lastKnown": null,
        "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#2>",
-       "revision": 4
+       "revision": 1
       },
       "sources": [
        "interactive_session",

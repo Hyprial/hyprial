@@ -90,7 +90,6 @@ from mobe.core.app.application.ports import (
     RoutineRuntimeFactory,
     RoutineServicePort,
     RoutineTextLoader,
-    RoutineTemplateRenderer,
     UsageCollection,
 )
 from mobe.core.app.operations.watchdog_actor import AsyncInboxWatchdog as InboxWatchdog
@@ -275,7 +274,6 @@ class DaemonApplication(
         reply_reminder_consumer_factory: ReplyReminderConsumerFactory | None = None,
         routine_runtime_factory: RoutineRuntimeFactory,
         routine_text_loader: RoutineTextLoader,
-        routine_template_renderer: RoutineTemplateRenderer,
         keepalive_duration: float = 5.0,
         forwarding_discovery: ForwardingEndpoints | None = None,
         forwarding_environment: Mapping[str, str] | None = None,
@@ -425,7 +423,6 @@ class DaemonApplication(
         # biz imports (IR-DAEMON-003).
         self._routine_runtime_factory = routine_runtime_factory
         self._routine_text_loader = routine_text_loader
-        self._routine_template_renderer = routine_template_renderer
         self._hook_consumers_factory = hook_consumers
         self._hook_consumers: Mapping[str, Any] | None = None
         self._service_discovery = service_discovery
@@ -883,7 +880,6 @@ class DaemonApplication(
         usage_factory: UsageCollectionFactory,
         routine_runtime_factory: RoutineRuntimeFactory,
         routine_text_loader: RoutineTextLoader,
-        routine_template_renderer: RoutineTemplateRenderer,
         quota_evaluator_factory: QuotaEvaluatorFactory | None = None,
         quota_hook_consumer_factory: QuotaHookConsumerFactory | None = None,
         reply_reminder_consumer_factory: ReplyReminderConsumerFactory | None = None,
@@ -926,7 +922,6 @@ class DaemonApplication(
             service_discovery=service_discovery,
             routine_runtime_factory=routine_runtime_factory,
             routine_text_loader=routine_text_loader,
-            routine_template_renderer=routine_template_renderer,
             keepalive_duration=keepalive_duration_from_environment(),
             forwarding_environment=forwarding_environment,
             forwarding_policy=policy,
