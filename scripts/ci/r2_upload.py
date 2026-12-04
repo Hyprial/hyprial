@@ -206,12 +206,13 @@ class R2:
         raise RuntimeError("ListObjectsV2 page limit exceeded")
 
 
+def public_request(url: str) -> Request:
+    return Request(url, headers={"Cache-Control": "no-cache", "User-Agent": READ_BACK_USER_AGENT}, method="GET")
+
+
 def verify_public(obj: Object, public_base: str = PUBLIC_BASE) -> None:
     url = f"{public_base.rstrip('/')}/{quote(obj.key, safe='/~')}"
-    request = Request(
-        url, headers={"Cache-Control": "no-cache", "User-Agent": READ_BACK_USER_AGENT}, method="GET"
-    )
-    transfer(request, expected=obj.body)
+    transfer(public_request(url), expected=obj.body)
     print(f"Verified anonymous bytes and SHA-256: {obj.key} {hashlib.sha256(obj.body).hexdigest()}")
 
 

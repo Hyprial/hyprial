@@ -9,17 +9,17 @@ import sys
 from urllib.parse import quote, urlsplit
 from urllib.request import urlopen
 
-from r2_upload import PUBLIC_BASE
+from r2_upload import PUBLIC_BASE, public_request
 from stable_release import resolve, verify_release
 
 
 def read(url: str) -> bytes:
-    with urlopen(url, timeout=90) as response:
+    with urlopen(public_request(url), timeout=90) as response:
         return response.read()
 
 
 def digest(url: str) -> str:
-    with urlopen(url, timeout=120) as response:
+    with urlopen(public_request(url), timeout=120) as response:
         return hashlib.file_digest(response, "sha256").hexdigest()
 
 

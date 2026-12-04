@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 from urllib.request import urlopen
 
-from r2_upload import PUBLIC_BASE
+from r2_upload import PUBLIC_BASE, public_request
 
 
 def check_install(root: Path, version: str, wheel: Path | None, channel: str) -> None:
@@ -23,9 +23,9 @@ def check_install(root: Path, version: str, wheel: Path | None, channel: str) ->
     windows = os.name == "nt"
     if channel == "r2":
         script = "install.ps1" if windows else "install.sh"
-        with urlopen(f"{PUBLIC_BASE}/{script}", timeout=60) as response:
+        with urlopen(public_request(f"{PUBLIC_BASE}/{script}"), timeout=60) as response:
             data = response.read()
-        with urlopen(f"{PUBLIC_BASE}/{script}.sha256", timeout=60) as response:
+        with urlopen(public_request(f"{PUBLIC_BASE}/{script}.sha256"), timeout=60) as response:
             checksum = response.read().decode("ascii").strip()
         if checksum != f"{hashlib.sha256(data).hexdigest()}  {script}":
             raise ValueError("public installer checksum mismatch")
