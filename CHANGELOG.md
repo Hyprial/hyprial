@@ -18,7 +18,7 @@ All notable changes to mobe are documented here.
 
 ### Upgrade notes
 
-- 迁移前保留旧 home 的独立备份。使用旧命令停止 daemon；若已注册系统服务，先用旧命令的 `daemon service uninstall` 卸载服务。通过 uv 安装的旧工具，用 `uv tool list` 确认旧包名后执行 `uv tool uninstall <旧包名>`。
+- 迁移前保留旧 home 的独立备份。使用旧命令停止 daemon；若已注册系统服务，先用旧命令的 `daemon service uninstall` 卸载服务。通过 uv 安装的旧工具，可按[旧版卸载步骤](docs/design/product-rename-mobe-2026-12-03.md#首个正式版本的卸载与安装)执行对应命令。
 - 正式发布后可用 `uv tool install mobe==0.5.5.5` 全新安装。新命令使用 `~/.mobe` 或 `MOBE_HOME`，旧配置、收件箱和凭据需要保留在旧 home。运行 `mobe init`、`mobe login`，按新环境重新配置各节点。安装与轨道选择见[wheel 分发指南](docs/guides/wheel-distribution.md)。
 
 ## [0.5.5.4] - 2026-11-08

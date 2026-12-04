@@ -129,6 +129,12 @@ mobe 是正式产品名，Hyprial（拟像未来）只作公司名。代码里�
 
 PyPI 不能只占名不上传：项目名在第一次上传成功后才存在，`https://pypi.org/manage/project/mobe/settings/` 也要到那时才能打开。做法是上传一个占位版本，例如 `mobe 0.0.0`，描述里写明正式安装方式；或者在 PyPI 账号里为 `mobe` 设置 Trusted Publisher（pending publisher），但 pending publisher 不保留名字，在第一次上传之前别人仍然可以注册。2026-12-03 查询 `https://pypi.org/pypi/mobe/json` 返回 404，该名字仍未被注册。
 
+### 首个正式版本的卸载与安装
+
+旧版经 uv 安装的用户先备份 `~/.hyprial`，再执行 `hyprial daemon stop`。若曾注册 daemon 系统服务，使用 `hyprial daemon service uninstall` 卸载。确认 `uv tool list` 中有旧包后执行 `uv tool uninstall hyprial`。其他安装方式应使用其原卸载程序。保留旧 home，以便按原版本恢复。
+
+正式发布后执行 `uv tool install mobe==0.5.5.5`、`mobe init`、`mobe login`。新节点使用独立的 `~/.mobe` 或 `MOBE_HOME`；旧凭据和旧收件箱保留在旧 home。重新加入组织并配置新节点，各节点使用相同一代协议组网。
+
 ## 7. 已定问题
 
 Q1 见 R8，Q2 见 R9。负责人于 2026-12-04 确定 Q3：在当前版本线上发布，首个正式版本为 `0.5.5.5`，标签为 `v0.5.5.5`。
