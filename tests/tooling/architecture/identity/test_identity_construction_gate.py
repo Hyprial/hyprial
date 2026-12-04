@@ -12,9 +12,9 @@ SOURCE_ROOT = REPO_ROOT / "src" / "mobe"
 # Each call preserves the former f"user:{value}" output; new identity writers
 # must use canonical_user_uri instead.
 LEGACY_USER_URI_ALLOWLIST = {
-    "daemon/impl/application/actors/routines.py:299": "stored agent owner in routine escalation",
-    "daemon/impl/application/actors/routines.py:313": "stored agent owner in routine record",
-    "daemon/impl/application/actors/routines.py:322": "stored agent owner in coordinator request",
+    "core/app/application/actors/routines.py:299": "stored agent owner in routine escalation",
+    "core/app/application/actors/routines.py:313": "stored agent owner in routine record",
+    "core/app/application/actors/routines.py:322": "stored agent owner in coordinator request",
 }
 
 
