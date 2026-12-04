@@ -84,6 +84,7 @@ ALLOWED_ACTOR_CONSUMERS = frozenset(
         "src/mobe/core/app/composition/cells/wiring.py",
         "src/mobe/core/app/composition/cell_delivery/headless.py",
         "src/mobe/core/app/composition/cell_observation/cell_states.py",
+        "src/mobe/core/app/composition/cell_observation/member_runtime.py",
         "src/mobe/core/app/composition/harness_ports.py",
         "src/mobe/core/runtime/harness/actor/behaviors/delivery/gate.py",
     }
