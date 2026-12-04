@@ -1,37 +1,21 @@
-# Decision record (owner 2026-12-03):
-# - The PyPI project mobe trusts this exact file name (pypi-publish.yml) on
-#   Hyprial/mobe through OpenID Connect; no API token is stored anywhere.
-# - The first upload is the placeholder in packaging/pypi-placeholder (0.0.0):
-#   it proves the publishing path before the mobe -> mobe rename lands and
-#   carries no product code, so it cannot collide with existing installs.
-# - Publishing is manual (workflow_dispatch) from dev only; main stays
-#   historical per .github/git-flow.json. dry_run defaults to true and only
-#   builds and inspects the distributions.
-# - uv publish --trusted-publishing always is used instead of a third-party
-#   publish action so every action stays pinned to a reviewed SHA.
-# - Only the publish job runs in the GitHub environment pypi, whose required
-#   reviewer is the owner (D2 in docs/design/pypi-release-stable-2026-12-03.md):
-#   no upload reaches PyPI without approval, while dry runs need none.  PyPI
-#   publishers cannot be edited, so the PyPI side moves to environment pypi by
-#   adding a new publisher and then removing the (Any) one.
-
 name: pypi-publish
-
+run-name: pypi-publish ${{ inputs.target }} ${{ inputs.tag }} dry_run=${{ inputs.dry_run }}
 on:
   workflow_dispatch:
     inputs:
       target:
-        description: "Distribution to publish"
+        description: Distribution to check or publish
+        type: choice
+        options: [placeholder, release]
         required: true
         default: placeholder
-        type: choice
-        options:
-          - placeholder
+      tag:
+        description: Stable version tag required for release
+        type: string
       dry_run:
-        description: "Build and inspect only; do not upload"
-        required: true
-        default: true
+        description: Validate and install without uploading to PyPI
         type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -41,59 +25,146 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  UV_VERSION: "0.11.7"
-  PYTHON_VERSION: "3.12"
+  TAG: ${{ inputs.tag }}
 
 jobs:
-  build:
-    if: github.ref == 'refs/heads/dev'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  placeholder:
+    if: github.ref == 'refs/heads/dev' && inputs.target == 'placeholder'
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
-          version: ${{ env.UV_VERSION }}
-      - name: Build the distributions
-        run: uv build --python "${PYTHON_VERSION}" --out-dir dist packaging/pypi-placeholder
-      - name: Inspect the distributions
+          version: "0.11.7"
+      - name: Check the placeholder target
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          ls -l dist
+          [[ "$DRY_RUN" == "true" ]] || { echo "The placeholder is already published"; exit 1; }
+      - run: uv build --python 3.12 --out-dir dist packaging/pypi-placeholder
+      - name: Inspect the placeholder
+        run: |
+          set -euo pipefail
           test "$(ls dist | wc -l)" -eq 2
-          test -f dist/mobe-0.0.0-py3-none-any.whl
           test -f dist/mobe-0.0.0.tar.gz
-          uv venv --python "${PYTHON_VERSION}" "${RUNNER_TEMP}/smoke"
-          uv pip install --python "${RUNNER_TEMP}/smoke/bin/python" dist/mobe-0.0.0-py3-none-any.whl
-          set +e
-          "${RUNNER_TEMP}/smoke/bin/mobe"
-          status=$?
-          set -e
-          test "${status}" -eq 1
+          uv venv --python 3.12 "$RUNNER_TEMP/smoke"
+          uv pip install --python "$RUNNER_TEMP/smoke/bin/python" dist/mobe-0.0.0-py3-none-any.whl
+          rc=0
+          "$RUNNER_TEMP/smoke/bin/mobe" || rc=$?
+          test "$rc" -eq 1
+
+  release:
+    if: github.ref == 'refs/heads/dev' && inputs.target == 'release'
+    runs-on: ubuntu-24.04
+    outputs:
+      artifact: stable-wheels-${{ steps.verify.outputs.sha }}-${{ github.run_attempt }}
+      sha: ${{ steps.verify.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.11.7"
+      - id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --no-project --python 3.12 python scripts/ci/stable_release.py "$TAG" dist --download
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: pypi-dist
+          name: stable-wheels-${{ steps.verify.outputs.sha }}-${{ github.run_attempt }}
           path: dist/
           if-no-files-found: error
 
+  smoke:
+    needs: release
+    strategy: &platforms
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, tag: manylinux_2_17_x86_64.manylinux2014_x86_64}
+          - {os: ubuntu-24.04-arm, tag: manylinux_2_17_aarch64.manylinux2014_aarch64}
+          - {os: macos-15-intel, tag: macosx_13_0_x86_64}
+          - {os: macos-15, tag: macosx_13_0_arm64}
+          - {os: windows-2025, tag: win_amd64}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ${{ needs.release.outputs.artifact }}
+          path: dist/
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.11.7"
+      - shell: bash
+        env:
+          PLATFORM: ${{ matrix.tag }}
+        run: |
+          set -euo pipefail
+          wheel="dist/mobe-${TAG#v}-cp312-abi3-$PLATFORM.whl"
+          uv run --no-project --python 3.12 python scripts/ci/public_stable_smoke.py "${TAG#v}" --wheel "$wheel"
+
   publish:
-    needs: build
-    if: github.ref == 'refs/heads/dev' && inputs.dry_run == false
-    runs-on: ubuntu-latest
+    needs: [release, smoke]
+    if: github.ref == 'refs/heads/dev' && inputs.target == 'release' && !inputs.dry_run
+    runs-on: ubuntu-24.04
     environment:
       name: pypi
       url: https://pypi.org/project/mobe/
-    timeout-minutes: 10
     permissions:
       contents: read
       id-token: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: pypi-dist
+          name: ${{ needs.release.outputs.artifact }}
           path: dist/
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
-          version: ${{ env.UV_VERSION }}
-      - name: Publish to PyPI
-        run: uv publish --trusted-publishing always dist/*
+          version: "0.11.7"
+      - run: |
+          set -euo pipefail
+          uv run --no-project --python 3.12 python scripts/ci/stable_release.py "$TAG" dist
+          uv publish --publish-url https://upload.pypi.org/legacy/ --trusted-publishing always dist/*.whl
+
+  public-digests:
+    needs: [release, publish]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ${{ needs.release.outputs.artifact }}
+          path: dist/
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.11.7"
+      - run: |
+          set -euo pipefail
+          uv run --no-project --python 3.12 python scripts/ci/verify_public_stable.py "$TAG" dist | tee -a "$GITHUB_STEP_SUMMARY"
+
+  public-install:
+    needs: public-digests
+    strategy: *platforms
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.11.7"
+      - shell: bash
+        run: uv run --no-project --python 3.12 python scripts/ci/public_stable_smoke.py "${TAG#v}"
