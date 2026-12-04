@@ -257,6 +257,7 @@ def publish_objects(
     public_base: str = PUBLIC_BASE, verify_each: bool = False,
     before_put: Callable[[Object], None] | None = None,
     snapshot_prefix: str | None = None,
+    immutable_keys: frozenset[str] = frozenset(),
 ) -> None:
     if not objects or any(not allowed(obj.key) for obj in objects):
         raise RuntimeError("Publication key outside allowed scope")
@@ -268,6 +269,9 @@ def publish_objects(
     before_calls = tuple(calls[seen_before:])
     try:
         for obj in objects:
+            if obj.key in before and obj.key in immutable_keys:
+                verify_public(obj, public_base)
+                continue
             # Recheck on retries too: a mutable publication can become stale
             # during HTTP backoff, even after a successful initial preflight.
             client.put(obj, before_attempt=(lambda: before_put(obj)) if before_put else None)
