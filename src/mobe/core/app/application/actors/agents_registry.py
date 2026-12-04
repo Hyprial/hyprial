@@ -5,6 +5,7 @@ from __future__ import annotations
 from __future__ import annotations
 import time
 from mobe.core.edge.adapters.platform.spec import is_adapter_provider
+from mobe.core.app.composition.cells import CUSTODY_EXTERNAL, agent_custody
 from collections.abc import Mapping
 from dataclasses import replace
 from typing import Any, TYPE_CHECKING
@@ -14,6 +15,7 @@ from mobe.identity import (
     Agent,
     AgentAlreadyRunning,
     AgentError,
+    AgentHomeError,
     HandoverNotice,
 )
 from mobe.identity import (
@@ -527,6 +529,16 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
             return None
         return self.agents.local_actor(actor)
 
+    def _prepare_managed_agent_home(self, agent: Agent | None) -> None:
+        if agent is None or agent_custody(agent) == CUSTODY_EXTERNAL:
+            return
+        try:
+            self._agent_registry.ensure_home(agent.actor, expected_entity_token=agent.entity_token)
+        except AgentHomeError as error:
+            raise DaemonRequestError(AgentError.code, str(error)) from error
+        except AgentError as error:
+            raise DaemonRequestError(error.code, str(error)) from error
+
     def _ensure_agent(
         self,
         actor: str,
@@ -538,6 +550,7 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
         provider: str | None = None,
         model: str | None = None,
         session_ref: str | None = None,
+        prepare_existing_home: bool = False,
     ) -> Agent | None:
         """Get-or-create this machine's record for ``actor`` (A5).
 
@@ -595,14 +608,14 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
                 harness_args={harness: args} if args else None,
                 preferred_harness=harness,
             )
-            if not agent.actor.startswith("wf-"):
-                self._finish_resident_agent_creation(agent, compose_cells=False)
             self._log(
                 "info", "agents", "agent.created", actor=agent.uri, harness=harness
             )
             self._declare_persona_route(agent.uri)
             self._publish_agent_restore_allow(agent)
             return agent
+        if prepare_existing_home:
+            self._prepare_managed_agent_home(agent)
         changes: dict[str, Any] = {
             "capabilities": retain_managed_creation(
                 agent.actor, {**agent.capabilities, **facts}, self.desired_state.load().harnesses
@@ -681,7 +694,7 @@ class _AgentsRegistryMixin(_AgentAddressAdmissionMixin):
         )
         self._ensure_agent(
             actor, harness=harness, interactive=runtime == RUNTIME_INTERACTIVE,
-            cwd=cwd, args=args,
+            cwd=cwd, args=args, prepare_existing_home=True,
         )
         superseded = self._agent_liveness.displaced_by(
             actor, harness=harness, runtime=runtime

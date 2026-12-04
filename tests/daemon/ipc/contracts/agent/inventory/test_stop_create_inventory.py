@@ -73,6 +73,7 @@ def test_create_declares_the_domain_tail() -> None:
 
 def test_guard_every_producer_literal_is_inventory_or_excluded() -> None:
     candidates = scan_candidates()
+    assert candidates, "the producer scan found no error codes"
     inventoried = {fact.code for fact in _INVENTORY} | set(_EXCLUSIONS)
     unknown = {
         code: sorted(modules)

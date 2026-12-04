@@ -246,6 +246,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     (r"^src/mobe/core/domain/cells/observability/model\.py$", r"^    provider_block: bool = False$"),
     (r"^src/mobe/core/domain/cells/observability/reducer\.py$", r"^        elif facts\.provider_block:$"),
     (r"^src/mobe/core/app/composition/cell_observation/run_states\.py$", r"^\s+provider_block=bool\(blocks\.get\(entity\.uri, entity\.block is not None\)\)\)$"),
+    (r"^src/mobe/core/app/composition/cell_observation/member_runtime\.py$", r"^\s+provider_block=current\.provider_block or entity\.block is not None\)$"),
     (r"^src/mobe/cli/output/status/__init__\.py$", r"^\s+(?:# A diagnostic label must never become a raw prompt/provider error renderer\.|text \+= \" provider-blocked=true\")$"),
     *((f"^{re.escape(path)}$", f"^{re.escape(line)}$") for path, line in _ADAPTER_PROVIDER_LINES),
     *((

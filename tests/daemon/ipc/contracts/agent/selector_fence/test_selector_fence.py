@@ -335,7 +335,7 @@ def test_operator_positive_control_still_answers_with_a_selector(
 
 _ROUTER = (
     Path(__file__).resolve().parents[6]
-    / "src" / "mobe" / "daemon" / "impl" / "ipc" / "router.py"
+    / "src/mobe/core/edge/api/ipc/router.py"
 )
 
 

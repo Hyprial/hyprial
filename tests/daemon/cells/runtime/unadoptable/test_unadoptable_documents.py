@@ -30,7 +30,7 @@ from tests.daemon.cells.runtime.cell_runtime_support import (
 
 AGENT_ID = "a." + "d" * 26
 BOB = authority_for("user:bob")
-CELLS_SRC = Path(__file__).resolve().parents[5] / "src" / "mobe" / "daemon" / "impl" / "cells"
+CELLS_SRC = Path(__file__).resolve().parents[5] / "src/mobe/core/domain/cells"
 
 
 class SpyFs:
@@ -293,16 +293,19 @@ def test_t_d1_10_one_blocked_space_never_stops_the_other(tmp_path: Path) -> None
 
 
 def test_t_d1_9_the_cell_runtime_has_no_repair_or_remove_path() -> None:
-    everywhere = re.compile(
+    """Guard shared cell storage. Org kind code owns separate directory and grant documents."""
+    forbidden = re.compile(
         r"(?<![A-Za-z0-9])_repair\b|document_repaired|_fs\.remove\(|\bfs\.remove\("
     )
+    mirror = CELLS_SRC / "runtime/mirror.py"
+    modules = sorted(path for path in CELLS_SRC.rglob("*.py") if not path.is_relative_to(CELLS_SRC / "kinds"))
+    assert mirror in modules
     hits = [
         f"{path.relative_to(CELLS_SRC)}:{number}"
-        for path in sorted(CELLS_SRC.rglob("*.py"))
+        for path in modules
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
-        if everywhere.search(line)
+        if forbidden.search(line)
     ]
-    assert hits == []
-    mirror = (CELLS_SRC / "runtime" / "mirror.py").read_text(encoding="utf-8")
-    assert "def remove" not in mirror
+    assert hits == [], hits
+    assert "def remove" not in mirror.read_text(encoding="utf-8")
     assert ORG

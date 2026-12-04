@@ -181,8 +181,6 @@ const SHARED_DECLARED_ERROR_TEXT: Readonly<Record<string, string>> = {
 };
 
 const CREATE_ONLY_ERROR_TEXT: Readonly<Record<string, string>> = {
-  AGENT_DEFAULT_ROUTINE_PENDING: 'Agent 已创建；默认例程登记仍在后台进行。',
-  AGENT_DEFAULT_ROUTINE_FAILED: '创建已回滚：默认例程登记失败。',
 };
 
 const STOP_ONLY_ERROR_TEXT: Readonly<Record<string, string>> = {

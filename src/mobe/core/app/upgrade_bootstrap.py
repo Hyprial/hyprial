@@ -17,6 +17,7 @@ def prime_post_install_imports() -> frozenset[str]:
     from mobe.daemon import (
         AUTOUPDATE_CHILD_ENV,
         AUTOUPDATE_TRIGGER_ENV,
+        DECLARED_HARNESSES,
         DesiredStateStore,
         ForwardingConfigurationError,
         RestartProcessObservation,
@@ -45,6 +46,7 @@ def prime_post_install_imports() -> frozenset[str]:
     )
     from mobe.identity import (
         EXPECTED_IDENTITY_GENERATION_ENV,
+        AgentRegistry,
         IdentityTransactionBusy,
         IdentityTransactionLock,
     )
@@ -58,6 +60,7 @@ def prime_post_install_imports() -> frozenset[str]:
     _ = (
         AUTOUPDATE_CHILD_ENV,
         AUTOUPDATE_TRIGGER_ENV,
+        DECLARED_HARNESSES,
         DesiredStateStore,
         ForwardingConfigurationError,
         RestartProcessObservation,
@@ -84,6 +87,7 @@ def prime_post_install_imports() -> frozenset[str]:
         tcp_probe,
         write_last_run,
         EXPECTED_IDENTITY_GENERATION_ENV,
+        AgentRegistry,
         IdentityTransactionBusy,
         IdentityTransactionLock,
         DaemonLaunchResult,

@@ -185,7 +185,9 @@ def test_real_routine_probe_preserves_presence_facts(application, monkeypatch, p
     assert application._routine_service is not None
     name = "wiring-presence-probe"
     if present:
-        text = application._routine_template_renderer(
+        from mobe.biz import render_template
+
+        text = render_template(
             "agent-home-setup", name=name,
             owner="agent:wiring-owner:wiring-ownership:resident",
             escalate_to="user:wiring-owner",

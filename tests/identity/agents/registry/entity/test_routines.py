@@ -13,6 +13,7 @@ from .support import (
     URI,
     _close_test_applications as _close_test_applications,
     _scheduled_routine,
+    add_bound_routine,
     address,
     application,
     enable_routine_coordinator,
@@ -21,7 +22,7 @@ from .support import (
 )
 
 
-def test_new_agent_gets_one_default_routine_and_reuse_does_not_duplicate(
+def test_agent_create_reuse_and_restart_preserve_home_and_zero_routines(
     tmp_path: Path,
 ) -> None:
     app = application(tmp_path)
@@ -35,28 +36,32 @@ def test_new_agent_gets_one_default_routine_and_reuse_does_not_duplicate(
         },
     )
     first = app.handle("routine.list", {"actor": "user:op"})["routines"]
+    agent = app.agents.require("foo")
+    receipt = app._agent_registry.home_receipt("foo")
+    assert receipt.status == "ready" and receipt.entity_token == agent.entity_token
+    assert Path(receipt.path) == tmp_path / "agents" / "foo"
+    registered_cell = app._cell_runtime.lookup(agent.cell_id)
+    assert registered_cell is not None
     reused = app.handle("agent.create", {"name": "foo", "existing": "reuse"})
     second = app.handle("routine.list", {"actor": "user:op"})["routines"]
 
     assert created["created"] is True
     assert reused["created"] is False
-    assert len(first) == len(second) == 1
-    assert first[0]["actor"] == address(app, "foo")
-    assert first[0]["actorOwnership"] == "borrowed"
-    assert first[0]["mode"] == "scheduled"
-    assert first[0]["role"] == "dispatch"
-    assert first[0]["nextDueMs"] > 0
+    assert created["agent"]["agentId"] == reused["agent"]["agentId"] == agent.agent_id
+    assert reused["agent"]["uri"] == agent.uri
+    assert app._agent_registry.home_receipt("foo") == receipt
+    assert app._cell_runtime.lookup(app.agents.require("foo").cell_id) == registered_cell
+    assert first == second == []
     listed = app.handle("agent.list", {})
-    assert listed["agentsWithoutRoutine"] == []
+    assert listed["agentsWithoutRoutine"] == [agent.uri]
 
     assert app._routine_service is not None
     app._routine_service.close()
     app._routine_service = None
     restarted = application(tmp_path)
     enable_routines(restarted, tmp_path)
-    assert len(
-        restarted.handle("routine.list", {"actor": "user:op"})["routines"]
-    ) == 1
+    assert restarted.handle("routine.list", {"actor": "user:op"})["routines"] == []
+    assert restarted._agent_registry.home_receipt("foo") == receipt
 
 
 def test_pac_lifecycle_agent_creation_seam_gets_no_default_routine(
@@ -71,46 +76,28 @@ def test_pac_lifecycle_agent_creation_seam_gets_no_default_routine(
     assert app.handle("routine.list", {"actor": "user:op"})["routines"] == []
 
 
-def test_agent_create_rolls_back_when_default_routine_registration_fails(
+def test_agent_create_succeeds_when_routine_service_raises(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.core.domain.pac.routine.execution.service import RoutineServiceError
-
     app = application(tmp_path)
     enable_routines(app, tmp_path)
 
-    def fail(**_kwargs: object) -> dict[str, object]:
-        raise RoutineServiceError("SYNTHETIC_ROUTINE_FAILURE", "synthetic failure")
+    def unexpected(*args, **kwargs):
+        pytest.fail("agent creation accessed the routine service")
 
     assert app._routine_service is not None
-    monkeypatch.setattr(app._routine_service.service, "add", fail)
-
-    with pytest.raises(DaemonRequestError) as failure:
-        app.handle("agent.create", {"name": "foo"})
-
-    assert failure.value.code == "AGENT_DEFAULT_ROUTINE_FAILED"
-    assert "SYNTHETIC_ROUTINE_FAILURE" in str(failure.value)
-    assert app.agents.get("foo") is None
-
-
-def test_agent_create_reports_missing_default_when_routines_are_unavailable(
-    tmp_path: Path,
-) -> None:
-    app = application(tmp_path)
-
-    created = app.handle("agent.create", {"name": "foo"})
-    listed = app.handle("agent.list", {})
-
-    assert created["created"] is True
-    assert created["routineWarning"]["code"] == "AGENT_DEFAULT_ROUTINE_UNAVAILABLE"
-    assert listed["agentsWithoutRoutine"] == [address(app, "foo")]
+    monkeypatch.setattr(app._routine_service, "list", unexpected)
+    monkeypatch.setattr(app._routine_service, "add", unexpected)
+    result = app.handle("agent.create", {"name": "foo"})
+    assert result["created"] and "routineWarning" not in result
+    assert app._agent_registry.home_receipt("foo").status == "ready"
 
 
 def test_last_routine_cannot_be_removed_but_one_of_two_can(tmp_path: Path) -> None:
     app = application(tmp_path)
     enable_routines(app, tmp_path)
     app.handle("agent.create", {"name": "foo"})
-    default = app.handle("routine.list", {"actor": "user:op"})["routines"][0]["name"]
+    default = add_bound_routine(app, "first", "foo")
 
     with pytest.raises(DaemonRequestError) as failure:
         app.handle("routine.remove", {"name": default, "actor": "user:op"})
@@ -142,7 +129,7 @@ def test_last_routine_rejection_data_survives_typed_coordinator(
     app = application(tmp_path)
     enable_routines(app, tmp_path)
     app.handle("agent.create", {"name": "foo"})
-    name = app.handle("routine.list", {"actor": "user:op"})["routines"][0]["name"]
+    name = add_bound_routine(app, "first", "foo")
     enable_routine_coordinator(app, tmp_path)
 
     with pytest.raises(DaemonRequestError) as failure:
@@ -161,8 +148,7 @@ def test_routine_set_keeps_name_and_binding_and_is_atomic_on_failure(
     app = application(tmp_path)
     enable_routines(app, tmp_path)
     app.handle("agent.create", {"name": "foo"})
-    before = app.handle("routine.list", {"actor": "user:op"})["routines"][0]
-    name = before["name"]
+    name = add_bound_routine(app, "first", "foo")
 
     changed = app.handle(
         "routine.set",

@@ -8,7 +8,6 @@ from mobe.biz import (
     RoutineStore,
     load_routine_text,
     migrate_routine_agent_uris,
-    render_template,
 )
 from mobe.daemon import RoutineRuntime, RoutineRuntimeDeps, RoutineSchemaPortError
 from mobe.kernel import ipc_errors
@@ -22,10 +21,6 @@ def routine_text_loader(text, *, label="routine"):
         return load_routine_text(text, label=label)
     except RoutineSchemaError as error:
         raise RoutineSchemaPortError(ipc_errors.ROUTINE_SCHEMA_ERROR, str(error)) from error
-
-
-def routine_template_renderer(template_name, **substitutions):
-    return render_template(template_name, **substitutions)
 
 
 def migrate_stored_routine_agent_uris(deps: RoutineRuntimeDeps) -> int | None:

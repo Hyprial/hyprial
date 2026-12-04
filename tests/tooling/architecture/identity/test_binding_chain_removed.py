@@ -105,7 +105,7 @@ def test_no_source_file_names_a_removed_binding_file_key_or_owner_field() -> Non
 
 def test_scanners_find_imports_and_tokens_in_synthetic_source(tmp_path: Path) -> None:
     root = tmp_path / "mobe"
-    package = root / "daemon" / "impl" / "identity"
+    package = root / "core" / "app" / "identity"
     package.mkdir(parents=True)
     (root / "__init__.py").write_text("", encoding="utf-8")
     (package / "__init__.py").write_text("from .resolver import X\n", encoding="utf-8")

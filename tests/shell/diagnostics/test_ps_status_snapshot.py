@@ -189,6 +189,9 @@ class _InlineLifecycleManager:
     def wait(self, operation_id: str, _timeout: float) -> LifecycleResult:
         return self._results[operation_id]
 
+    def read_runtime_receipts(self):
+        return {}, {}
+
 
 _TEST_APPLICATIONS: list[DaemonApplication] = []
 

@@ -1,0 +1,46 @@
+name: Architecture review
+
+on:
+  workflow_run:
+    workflows: [gate]
+    types: [requested]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Open PR number targeting dev
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    name: Evaluate PR architecture
+    if: >-
+      github.ref == 'refs/heads/dev' &&
+      ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request') ||
+       (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/architecture-review accept ')) ||
+       github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: '0.11.7'
+          enable-cache: false
+      - name: Evaluate or record the author's explanation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEEPSEEK_API_KEY: ${{ github.event_name != 'issue_comment' && secrets.HYPRIAL_DEEPSEEK_API_KEY || '' }}
+        run: uv run --no-project --python 3.12 python -I scripts/ci/architecture_review.py

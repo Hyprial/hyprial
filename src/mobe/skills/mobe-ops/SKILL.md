@@ -571,12 +571,11 @@ on_task_timeout: {action: escalate, escalate_to: 'user:owner'}
   主人只收到一次通知;`mobe doctor` 会列出 blocked 与被抑制的数量和补救命令。⛔ 不要靠重启来解除 blocked。
 - `mobe agent create` — 注册 agent 记录；未传 `--config` 时在该 agent home 的
   `config/` 建立最小显式 C，使 claude/codex/pi 默认启用 agent-home P2；未传
-  `--cwd` 时默认使用同一 home 的 `workspace/`。同时绑定 15 分钟一次的默认
-  agent-home setup routine。显式 `--config`/`--cwd` 保持其原有含义。确定用途后先用带显式
-  `launch` 的 routine YAML（见「PAC workflow 与 routine」）执行 `mobe routine add <file>`
-  绑定新 routine，或用 `mobe routine set <name> <file>` 原地修改（不要依赖省略 launch 的默认值）；
-  最后一个绑定不能直接 `routine remove`。
-  `mobe agent list --json` 的 `agentsWithoutRoutine` 只读列出尚无绑定的既有 agent。
+  `--cwd` 时默认使用同一 home 的 `workspace/`。daemon 在注册成功前准备受管 home 并触发 Cell 登记。
+  普通 agent 可在零条 routine 时启动和收发消息。需要调度时用带显式 `launch` 的 YAML
+  执行 `mobe routine add <file>`。已有配置可用 `mobe routine set <name> <file>`
+  原地修改。当前最后一个绑定仍受 `routine remove` 保护。
+  `mobe agent list --json` 的 `agentsWithoutRoutine` 只读列出零绑定的 agent。
   managed worker 内的 `mobe message send|reply|ack --from <自身 actor>` 会从环境携带
   daemon session fence；`send`/`reply` 还必须带 `--summary`；本机人工代发必须用
   `--from user:<owner> --on-behalf-of <actor>`，线上 sender 始终是 user 而不是 actor。
