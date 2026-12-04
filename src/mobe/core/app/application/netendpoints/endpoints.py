@@ -16,7 +16,7 @@ from mobe.kernel import (
     FORWARDING_COMMAND_ENV,
     FORWARDING_UP_ENV,
 )
-from mobe.core.app.forwarding_config import (
+from mobe.core.app.configuration.impl.forwarding_config import (
     FORWARDING_MODE_ENV,
     AutomaticForwarding,
     ForwardingConfigurationError,

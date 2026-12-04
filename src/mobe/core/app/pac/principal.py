@@ -29,7 +29,7 @@ from dataclasses import dataclass
 
 from mobe.kernel import parse_agent_uri, parse_user_uri, uri_scheme
 
-from mobe.core.app.pac_errors import PAC_PRINCIPAL_SHAPE_INVALID, PacError
+from mobe.core.app.pac.pac_errors import PAC_PRINCIPAL_SHAPE_INVALID, PacError
 
 PRINCIPAL_KIND_AGENT = "agent"
 PRINCIPAL_KIND_USER = "user"

@@ -13,12 +13,12 @@
   "request_methods/pac-gc-preview uses a real PacGc, GraphWorkflowService and AgentRegistry, with the PAC GC test Application and Runtime ports instead of production cell observation composition; production projection revision is covered separately."
  ],
  "snapshots": {
-  "control/agents.json": "0685f09ba48e9b2e0e97dddc333348af724b550b21b5ba1743554e76ab23736c",
-  "control/routines.json": "7dbe82d85f940852d836e98e8172d4c8b590f3280bd096204e0b4ee10e89d440",
+  "control/agents.json": "718f39a76b6a8a0b77f6198f819dd29db9230e6ca4bf077d5da9234c07b55c23",
+  "control/routines.json": "df8896eadd532902567fed4d8d8df1dd54d43fe518ac63e9421bb986ba2e92e5",
   "control/sessions.json": "da2af4e71f32c04eacf381d43c5d9a7c9a03448afae036c30175c321e36cbe8f",
   "control/workflows-live.json": "24b1b81a0e90760ed62c3c420a3612306ece7b24846299700f414da403d43b7e",
   "control/workflows.json": "56d0ec6a9f40b9130aeee6be5605d23908cd0353b36d762f3de977f93e8b9bcf",
-  "convergence/top-inspect.json": "a52d52f19383038d3a60505cb44b82cbb0826121e05fcbb43fdf60b01bdfbb08",
+  "convergence/top-inspect.json": "e12293b88cc1e76e65b8d5772774c99531a183d42e27f7d54d4e4cc27526697e",
   "convergence/workflow-node-context.json": "facc7985068722e60d4a1f91baf63e4e7dbe6e02ff26ec5a18d908d1c1895e65",
   "message/agent-roundtrip-enforced.json": "d032ea7838cb0635a9c51b3466eafc3334c6433e3858d650c54d51f8e3be4d3b",
   "message/agent-roundtrip.json": "90a5cc96249d4e523d76b7a577243c4dbea06143fec3a94a1ce16dd6339d4837",

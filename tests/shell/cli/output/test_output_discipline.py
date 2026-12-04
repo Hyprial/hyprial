@@ -6,7 +6,7 @@ from pathlib import Path
 import mobe
 
 SRC = Path(mobe.__file__).resolve().parent
-COMMANDS = SRC / "shell" / "impl" / "cli" / "commands"
+COMMANDS = SRC / "cli" / "commands"
 
 # Direct output a command module must not perform: results go through
 # CliResult/CliStream, everything else through cli/output channels.

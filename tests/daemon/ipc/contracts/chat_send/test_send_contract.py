@@ -14,7 +14,7 @@ from mobe.core.edge.api.request_catalog.daemon.message_lookup import MESSAGE_SEN
 from mobe.core.app.application.messaging.inbox_surface.send import _MessageSendMixin
 from mobe.core.app.application.messaging.visibility import _VisibilityMixin
 from mobe.core.app.application.messaging.delivery.sends import _require_deliverable_send_target
-from mobe.core.app.alias_resolver import AliasKind, AliasStatus, AliasValidationError
+from mobe.core.app.identity.impl.alias_resolver import AliasKind, AliasStatus, AliasValidationError
 from mobe.kernel import DaemonRequestError, ipc_errors, validate_method_example_set
 from mobe.kernel.impl.contracts.daemon.http_params import project_http_params_schema
 

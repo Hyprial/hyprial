@@ -12,7 +12,7 @@ import pytest
 
 from mobe.identity import PAC_PRINCIPAL_SHAPE_INVALID, PacError
 from mobe.identity import parse_principal, principal_kind, principal_matches_local_actor
-from mobe.core.app.principal import Principal
+from mobe.core.app.pac.principal import Principal
 from mobe.kernel import canonical_user_uri, parse_user_uri
 
 

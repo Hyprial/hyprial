@@ -78,7 +78,7 @@ from mobe.core.domain.messaging.user_delivery import (
     is_user_target,
 )
 from mobe.core.domain.messaging.dispatch.admission import dispatch_gate
-from mobe.core.app.alias_resolver import AliasSurface
+from mobe.core.app.identity.impl.alias_resolver import AliasSurface
 from mobe.core.app.configuration.identity import (
     classify_target_identity,
     normalize_agent_recipient,

@@ -7,7 +7,7 @@ import pytest
 
 from mobe.core.engine import AdmissionResult
 from mobe.core.runtime.agent.desired_state import DesiredState
-from mobe.core.app.desired_state_io import (
+from mobe.core.app.state_persistence.impl.desired_state_io import (
     DesiredStateIoCompleted,
     DesiredStateIoPort,
     DesiredStateIoRequest,
