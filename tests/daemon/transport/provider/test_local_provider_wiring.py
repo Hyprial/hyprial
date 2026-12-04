@@ -20,7 +20,7 @@ import urllib.request
 from pathlib import Path
 
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.model_provider import (
+from mobe.core.runtime.harness.model_provider import (
     DEEPSEEK_MODEL,
     claude_provider_environment,
     codex_provider_configuration,

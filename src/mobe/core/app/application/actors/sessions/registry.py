@@ -1,0 +1,880 @@
+"""Interactive session registry: registration fences, turn stats, channel leases and the session IPC families."""
+
+from __future__ import annotations
+
+from __future__ import annotations
+import hashlib
+import hmac
+import time
+from dataclasses import replace
+from typing import Any, TYPE_CHECKING
+from uuid import uuid4
+from mobe.core.edge.adapters.transport.network.routing.session_route_coordinator  import (
+    SessionRouteKind,
+)
+from mobe import __version__
+from mobe.identity import (
+    RUNTIME_HEADLESS,
+    RUNTIME_INTERACTIVE,
+    HandoverNotice,
+)
+from mobe.kernel import ipc_errors
+from mobe.kernel import DaemonRequestError
+from mobe.kernel import (
+    CHANNEL_LIVENESS_TTL_SECONDS,
+    CHANNEL_PROTOCOL_VERSION,
+    SESSION_CARRIER_SOURCES,
+    channel_generation,
+    safe_channel_build_version,
+)
+from mobe.core.runtime.agent.desired_state  import (
+    InteractiveSession,
+)
+from mobe.core.runtime.harness.session_actor  import owner_only_relocation
+from mobe.core.edge.api.mcp.channel.ownership import (
+    _process_identities_match,
+    _read_process_identity as process_birth_identity,
+    _read_process_parent,
+)
+from mobe.core.app.operations.session_ports  import (
+    HeartbeatSessionCommand,
+    RefreshSessionCommand,
+    RegisterSessionCommand,
+    SessionMutationCompleted,
+    SessionMutationProjection,
+    SessionProjection,
+    UnregisterSessionCommand,
+)
+from mobe.core.app.operations.top  import InteractiveTurnStats
+if TYPE_CHECKING:
+    pass
+
+from mobe.core.edge.api.ipc.params import (
+    JsonObject,
+    _optional_boolean,
+    _optional_positive_integer,
+    _optional_string_param,
+    _required_string,
+)
+
+
+def _channel_lease_token(value: object) -> str:
+    if not isinstance(value, str) or not (32 <= len(value) <= 256):
+        raise DaemonRequestError(
+            ipc_errors.INVALID_CHANNEL_LEASE,
+            "channelLeaseToken must be an opaque 32-256 character token",
+        )
+    return value
+
+def _channel_lease_digest_for_registration(
+    *, source: str, protocol_version: int | None, token: object
+) -> str | None:
+    if source != "claude-channel":
+        if token is not None:
+            raise DaemonRequestError(
+                ipc_errors.INVALID_SESSION_SOURCE,
+                "channelLeaseToken is only valid for claude-channel sessions",
+            )
+        return None
+    if protocol_version != CHANNEL_PROTOCOL_VERSION:
+        # Protocol-v1 and older registrations remain readable and routable, but
+        # cannot claim lease-backed operational liveness.
+        return None
+    lease = _channel_lease_token(token)
+    return hashlib.sha256(lease.encode()).hexdigest()
+
+def _verify_channel_lease(session: InteractiveSession, token: object) -> None:
+    expected = session.channel_lease_digest
+    if expected is None:
+        raise DaemonRequestError(
+            ipc_errors.CHANNEL_LIVENESS_UNAVAILABLE,
+            "channel registration has no operational liveness lease",
+        )
+    supplied = hashlib.sha256(_channel_lease_token(token).encode()).hexdigest()
+    if not hmac.compare_digest(supplied, expected):
+        raise DaemonRequestError(
+            ipc_errors.INVALID_CHANNEL_LEASE,
+            "channel liveness lease did not match the registered session",
+        )
+
+def _interactive_session_status(
+    session: Any,
+    *,
+    current_epoch: str | None,
+    online: bool,
+    last_observed: tuple[str, str, float] | None = None,
+    now: float | None = None,
+) -> JsonObject:
+    """Separate durable registration, generation, observation, and liveness."""
+
+    serialize = getattr(session, "to_json", None)
+    status = serialize() if callable(serialize) else session.to_payload()
+    status["online"] = online
+    # The one-way lease verifier is daemon recovery state, not operator
+    # telemetry. The digest is a same-OS-user misuse check, not a cryptographic
+    # authentication boundary or an anti-replay promise.
+    status.pop("channelLeaseDigest", None)
+    if session.source == "claude-channel":
+        observed_age: float | None = None
+        if (
+            last_observed is not None
+            and current_epoch is not None
+            and last_observed[:2] == (session.session_ref, current_epoch)
+        ):
+            observed_age = max(
+                0.0,
+                (time.monotonic() if now is None else now) - last_observed[2],
+            )
+        recently_observed = (
+            observed_age is not None
+            and observed_age <= CHANNEL_LIVENESS_TTL_SECONDS
+        )
+        lease_capable = bool(
+            getattr(session, "channel_lease_backed", False)
+            or getattr(session, "channel_lease_digest", None) is not None
+        )
+        status["channelRegistered"] = True
+        status["channelCurrentThisGeneration"] = current_epoch is not None
+        status["channelCurrentEpoch"] = current_epoch
+        status["channelRecentlyObserved"] = recently_observed
+        status["channelAlive"] = bool(
+            lease_capable and current_epoch is not None and recently_observed
+        )
+        if status["channelAlive"]:
+            status["channelLiveness"] = "alive"
+        elif lease_capable:
+            status["channelLiveness"] = "stale"
+        else:
+            status["channelLiveness"] = "unverified"
+        if observed_age is not None:
+            status["channelLastObservedAgeMs"] = int(observed_age * 1000)
+    if session.source == "claude-channel" or session.runtime == "claude_interactive":
+        status["channelGeneration"] = channel_generation(
+            build_version=session.channel_build_version,
+            protocol_version=session.channel_protocol_version,
+        )
+        # A channel that registered with an older build still speaks a schema
+        # compiled into that stdio process.  Protocol 2 alone cannot tell old
+        # from current (summary predates the protocol bump), so compare the
+        # build token the process was launched from.
+        if session.channel_build_version is not None:
+            status["channelBuildStale"] = (
+                session.channel_build_version != __version__
+            )
+    return status
+
+def _session_harness(session: InteractiveSession) -> str:
+    """Which harness an interactive session is running on.
+
+    An InteractiveSession never stored a harness (it did not need to when
+    nothing compared connectors across harnesses); its ``runtime`` is spelled
+    ``<harness>_interactive`` and its ``source`` ``<harness>-channel``, so the
+    harness is recoverable without changing that record's schema.
+    """
+
+    runtime = (session.runtime or "").strip()
+    if runtime:
+        candidate = runtime.split("_", 1)[0]
+        if candidate:
+            return candidate
+    source = (session.source or "").strip()
+    if source:
+        candidate = source.split("-", 1)[0]
+        if candidate:
+            return candidate
+    return "claude"
+
+def _optional_channel_build_version(value: object, label: str) -> str | None:
+    if value is None:
+        return None
+    if not safe_channel_build_version(value):
+        raise DaemonRequestError(
+            ipc_errors.INVALID_ARGUMENT, f"{label} must be a safe package-version token"
+        )
+    return value
+
+
+def _is_guarded_session_commit(
+    observed: SessionProjection | None, command: RegisterSessionCommand
+) -> bool:
+    """Does the independent Session projection prove this exact attempt won?"""
+
+    return observed is not None and (
+        observed.actor == command.actor
+        and observed.session_ref == command.session_ref
+        and observed.cwd == command.cwd
+        and observed.command == command.command
+        and observed.source == command.source
+        and observed.runtime == command.runtime
+        and observed.channel_confirmed == command.channel_confirmed
+        and observed.channel_build_version == command.channel_build_version
+        and observed.channel_protocol_version == command.channel_protocol_version
+        and observed.owner_fence == command.owner_fence
+        and observed.channel_lease_backed
+        == (command.channel_lease_token is not None)
+        and observed.tmux_session == command.tmux_session
+        and observed.process_pid == command.process_pid
+        and observed.process_identity == command.process_identity
+    )
+
+
+class _SessionRegistryMixin:
+    """Application cluster mixin; the state owner is DaemonApplication."""
+
+    def _reject_retired_session_ref(self, actor: str, session_ref: str) -> None:
+        if self.agents.is_session_ref_retired(actor, session_ref):
+            detail = (
+                f"agent {actor} was destroyed"
+                if self.agents.get(actor) is None
+                else f"this session ref was retired (the agent that held it was "
+                f"destroyed, or it was retired for agent {actor} itself)"
+            )
+            raise DaemonRequestError(
+                ipc_errors.SESSION_SUPERSEDED,
+                f"{detail}; this session is permanently retired",
+            )
+        self._refuse_dead_session_address(actor)
+
+    @staticmethod
+    def _verified_ipc_process_fence(
+        process_pid: int | None,
+        process_identity: str | None,
+        peer_pid: object,
+    ) -> tuple[int | None, str | None]:
+        if process_pid is None or process_identity is None:
+            return process_pid, process_identity
+        if not isinstance(peer_pid, int) or peer_pid <= 0:
+            return None, None
+        observed = process_birth_identity(process_pid)
+        if observed is None or not _process_identities_match(
+            process_identity, observed
+        ):
+            raise DaemonRequestError(
+                ipc_errors.CALLER_NOT_AUTHORIZED,
+                "session process identity does not match the claimed process",
+            )
+
+        def ancestry_reaches(start: int, target: int) -> bool:
+            """True only when a bounded, fully readable walk meets ``target``.
+
+            An unreadable link (root-owned processes such as /usr/bin/login
+            are unreadable to a non-root daemon), a cycle, or an over-long
+            chain is "not proven", never an error: the other check may still
+            prove the relation.
+            """
+            current = start
+            seen: set[int] = set()
+            while current > 1 and current not in seen and len(seen) < 128:
+                if current == target:
+                    return True
+                seen.add(current)
+                parent = _read_process_parent(current)
+                if parent is None or parent < 0:
+                    return False
+                current = parent
+            return False
+
+        # Interactive carriers claim an ancestor harness process (claude, pi):
+        # walk from the peer up to the claim. Codex is the inverse: the IPC CLI
+        # Popen()s the claimed app-server, so a DIRECT child of the peer is
+        # also accepted -- depth one only, not any descendant.
+        if _read_process_parent(process_pid) == peer_pid or ancestry_reaches(
+            peer_pid, process_pid
+        ):
+            return process_pid, process_identity
+        raise DaemonRequestError(
+            ipc_errors.CALLER_NOT_AUTHORIZED,
+            "session process claim is not proven to be the IPC peer's "
+            "ancestor or direct child",
+        )
+
+    def _ipc_session_register(
+        self, params, *, guarded: bool = False, verify_process_claim: bool = False
+    ) -> Any:
+        actor = self._mcp_actor(params)
+        self._refuse_reserved_interactive_actor(actor)
+        session_ref = _required_string(params.get("sessionRef"), "sessionRef")
+        self._reject_retired_session_ref(actor, session_ref)
+        source = _required_string(params.get("source"), "source")
+        process_pid = _optional_positive_integer(
+            params.get("processPid"), "processPid"
+        )
+        process_identity = _optional_string_param(
+            params.get("processIdentity"), "processIdentity"
+        )
+        if (process_pid is None) != (process_identity is None):
+            raise DaemonRequestError(
+                ipc_errors.INVALID_ARGUMENT,
+                "processPid and processIdentity must be provided together",
+            )
+        if process_pid is not None and source not in SESSION_CARRIER_SOURCES:
+            raise DaemonRequestError(
+                ipc_errors.INVALID_SESSION_SOURCE,
+                "process identity is valid only for interactive carrier sessions",
+            )
+        if verify_process_claim:
+            process_pid, process_identity = self._verified_ipc_process_fence(
+                process_pid,
+                process_identity,
+                getattr(self._ipc_peer, "pid", None),
+            )
+        from mobe.core.domain.cells.user_agent.naming import refuse_user_agent_session
+
+        refuse_user_agent_session(self.agents, actor)
+        command = params.get("command")
+        if (
+            not isinstance(command, list)
+            or not command
+            or any(not isinstance(item, str) or not item for item in command)
+        ):
+            raise DaemonRequestError(
+                ipc_errors.INVALID_ARGUMENT, "command must be a non-empty array of strings"
+            )
+        session = InteractiveSession(
+            actor=actor,
+            cwd=_required_string(params.get("cwd"), "cwd"),
+            command=tuple(command),
+            source=source,
+            session_ref=session_ref,
+            runtime=str(params.get("runtime") or "claude_interactive"),
+            channel_confirmed=params.get("channelConfirmed") is True,
+            channel_build_version=_optional_channel_build_version(
+                params.get("channelBuildVersion"), "channelBuildVersion"
+            ),
+            channel_protocol_version=_optional_positive_integer(
+                params.get("channelProtocolVersion"), "channelProtocolVersion"
+            ),
+            owner_fence=_optional_boolean(params.get("ownerFence"), "ownerFence"),
+            channel_lease_digest=_channel_lease_digest_for_registration(
+                source=_required_string(params.get("source"), "source"),
+                protocol_version=_optional_positive_integer(
+                    params.get("channelProtocolVersion"),
+                    "channelProtocolVersion",
+                ),
+                token=params.get("channelLeaseToken"),
+            ),
+            tmux_session=_optional_string_param(
+                params.get("tmuxSession"), "tmuxSession"
+            ),
+            process_pid=process_pid,
+            process_identity=process_identity,
+        )
+        registration = RegisterSessionCommand(
+            correlation_id=f"session:register:{uuid4().hex}",
+            actor=actor,
+            cwd=session.cwd,
+            command=session.command,
+            source=session.source,
+            session_ref=session_ref,
+            runtime=session.runtime or "claude_interactive",
+            channel_confirmed=session.channel_confirmed,
+            channel_build_version=session.channel_build_version,
+            channel_protocol_version=session.channel_protocol_version,
+            owner_fence=session.owner_fence,
+            channel_lease_token=params.get("channelLeaseToken")
+            if isinstance(params.get("channelLeaseToken"), str)
+            else None,
+            tmux_session=session.tmux_session,
+            process_pid=session.process_pid,
+            process_identity=session.process_identity,
+            manage_agent=self.agents.get(actor) is not None,
+            refuse_live_incumbent=guarded,
+        )
+        registration = self._official_registration_command(
+            registration, harness=_session_harness(registration)
+        )
+        actor = registration.actor
+        completed, handover = self._register_interactive_session_with_turn_stats(
+            actor=actor,
+            session_ref=session_ref,
+            command=registration,
+            reporting=(
+                params.get("turnReporting") is True
+                and session.runtime == "claude_interactive"
+            ),
+        )
+        result = completed.result.to_payload()
+        stale = (
+            session.source == "claude-channel"
+            and session.channel_build_version is not None
+            and session.channel_build_version != __version__
+        )
+        return {
+            **result,
+            **(
+                {
+                    "channelStale": {
+                        "code": ipc_errors.MCP_CHANNEL_STALE,
+                        "channelBuildVersion": session.channel_build_version,
+                        "daemonVersion": __version__,
+                        "restart": (
+                            "restart the Claude session so the stdio channel "
+                            "reloads this mobe build"
+                        ),
+                    }
+                }
+                if stale
+                else {}
+            ),
+            **({"liveIncumbentGuardApplied": True} if guarded else {}),
+            **(
+                {"harnessHandover": handover.to_json()}
+                if handover is not None
+                else {}
+            ),
+        }
+
+    def _prepare_session_registration(
+        self,
+        command: RegisterSessionCommand,
+        *,
+        actor: str,
+        harness: str,
+    ) -> tuple[RegisterSessionCommand, Any, Any, HandoverNotice | None]:
+        """Prepare Agent state before a plain or guarded Session commit.
+
+        A first registration creates the Agent here, after the boundary
+        canonicalized ``actor`` while no record existed yet.  The command is
+        re-canonicalized once the record exists, so the Session is stored
+        under the address the Agent is reached at (its ``a.`` id URI under
+        id-form minting) rather than the name-composed URI.
+        """
+        existing_agent = self.agents.get(actor)
+        if command.refuse_live_incumbent and existing_agent is None:
+            raise DaemonRequestError(
+                ipc_errors.AGENT_NOT_FOUND,
+                f"no agent named {actor!r} on this machine",
+            )
+        self._refuse_if_running(
+            actor if existing_agent is None else existing_agent.uri,
+            harness=harness,
+            runtime=RUNTIME_INTERACTIVE,
+            refuse_runtimes=(
+                (RUNTIME_HEADLESS, RUNTIME_INTERACTIVE)
+                if command.refuse_live_incumbent
+                else (RUNTIME_HEADLESS,)
+            ),
+        )
+        from mobe.identity import option_value
+
+        same_harness = existing_agent is not None and (
+            existing_agent.capabilities.get(
+                "harness", existing_agent.preferred_harness
+            )
+            == harness
+        )
+        agent = self._ensure_agent(
+            actor,
+            harness=harness,
+            interactive=True,
+            cwd=command.cwd,
+            session_ref=command.session_ref,
+            provider=option_value(command.command, "--provider")
+            or (existing_agent.provider if same_harness else None),
+            model=option_value(command.command, "--model")
+            or (existing_agent.model if same_harness else None),
+        )
+        handover = (
+            HandoverNotice(
+                actor=agent.actor,
+                previous_harness=agent.last_harness,
+                previous_session_id=agent.last_session_id,
+                next_harness=harness,
+            )
+            if agent is not None
+            and agent.last_harness is not None
+            and agent.last_harness != harness
+            else None
+        )
+        actor_key = (
+            command.actor
+            if agent is None
+            else self._canonical_interactive_actor(command.actor)
+        )
+        return (
+            replace(command, actor=actor_key, manage_agent=agent is not None),
+            existing_agent,
+            agent,
+            handover,
+        )
+
+    def _register_session_effect(
+        self,
+        command: RegisterSessionCommand,
+        *,
+        actor: str,
+        harness: str,
+    ) -> tuple[Any, HandoverNotice | None]:
+        """Commit guarded Agent plus Session under one per-actor boundary."""
+
+        command, existing_agent, agent, handover = self._prepare_session_registration(
+            command, actor=actor, harness=harness
+        )
+        try:
+            completed = self._call_session(command)
+        except BaseException as session_error:
+            if (
+                command.refuse_live_incumbent
+                and existing_agent is not None
+                and agent is not None
+            ):
+                try:
+                    observed = self._agent_session_domains.session.read_session(actor)
+                except BaseException as read_error:
+                    raise DaemonRequestError(
+                        ipc_errors.RESUME_OUTCOME_UNKNOWN,
+                        "guarded resume Session may or may not be committed; "
+                        "authoritative Session read-back failed. Check `mobe daemon status` "
+                        f"for actor {actor!r} and sessionRef {command.session_ref!r} "
+                        f"before retrying: {read_error}",
+                    ) from read_error
+                if _is_guarded_session_commit(observed, command):
+                    assert observed is not None
+                    return (
+                        SessionMutationCompleted(
+                            correlation_id=command.correlation_id,
+                            generation=self._agent_session_domains.session.generation,
+                            version=observed.version,
+                            result=SessionMutationProjection(
+                                actor=observed.actor,
+                                session_ref=observed.session_ref,
+                                daemon_epoch=None,
+                                registered=True,
+                                alive=True,
+                            ),
+                        ),
+                        handover,
+                    )
+                if (
+                    not isinstance(session_error, DaemonRequestError)
+                    or session_error.code
+                    in {
+                        ipc_errors.DOMAIN_COMMAND_TIMEOUT,
+                        "DOMAIN_EVENTS_CLOSED",
+                        ipc_errors.IPC_TIMEOUT,
+                    }
+                ):
+                    raise DaemonRequestError(
+                        ipc_errors.RESUME_OUTCOME_UNKNOWN,
+                        "guarded resume Session outcome is unknown: the admitted "
+                        "command did not prove rejection and the authoritative "
+                        "Session read-back is empty or still old. The Agent was not "
+                        "restored because the Session may still commit. Check "
+                        f"`mobe daemon status` and the session list for actor {actor!r} and "
+                        f"sessionRef {command.session_ref!r} before retrying",
+                    ) from session_error
+                try:
+                    restored = self.agents.compare_and_swap(agent, existing_agent)
+                except BaseException as restore_error:
+                    raise DaemonRequestError(
+                        ipc_errors.CODEX_RESUME_AGENT_RESTORE_FAILED,
+                        "guarded Session commit failed and Agent restore raised: "
+                        f"{restore_error}",
+                    ) from restore_error
+                if not restored:
+                    raise DaemonRequestError(
+                        ipc_errors.CODEX_RESUME_AGENT_RESTORE_FAILED,
+                        "guarded Session commit failed and Agent restore was "
+                        "refused because the Agent no longer matched this attempt",
+                    ) from session_error
+            raise
+        return completed, handover
+
+    def _ipc_session_refresh(self, params) -> Any:
+        actor = self._mcp_actor(params)
+        session_ref = _required_string(params.get("sessionRef"), "sessionRef")
+        completed = self._call_session_route(
+            SessionRouteKind.REFRESH,
+            actor=actor,
+            session_ref=session_ref,
+            command=RefreshSessionCommand(
+                    correlation_id=f"session:refresh:{uuid4().hex}",
+                    actor=actor,
+                    session_ref=session_ref,
+                    channel_lease_token=(
+                        params.get("channelLeaseToken")
+                        if isinstance(params.get("channelLeaseToken"), str)
+                        else None
+                    ),
+                    manage_agent=self.agents.get(actor) is not None,
+            ),
+        )
+        self._declare_turn_coverage(params, actor=actor, session_ref=session_ref)
+        return completed.result.to_payload()
+
+    def _ipc_session_heartbeat(self, params) -> Any:
+        actor = self._fence_interactive_session(self._mcp_actor(params), params)
+        session_ref = _required_string(params.get("sessionRef"), "sessionRef")
+        completed = self._call_session_route(
+            SessionRouteKind.HEARTBEAT,
+            actor=actor,
+            session_ref=session_ref,
+            command=HeartbeatSessionCommand(
+                    correlation_id=f"session:heartbeat:{uuid4().hex}",
+                    actor=actor,
+                    session_ref=session_ref,
+                    channel_lease_token=(
+                        params.get("channelLeaseToken")
+                        if isinstance(params.get("channelLeaseToken"), str)
+                        else None
+                    ),
+                    manage_agent=self.agents.get(actor) is not None,
+            ),
+        )
+        runtime = self._agent_session_domains.session.read_runtime(actor)
+        return {
+            **completed.result.to_payload(),
+            "observationGap": bool(
+                runtime and runtime.session_ref == session_ref and runtime.observation_gap
+            ),
+        }
+
+    def _ipc_session_unregister(self, params) -> Any:
+        actor = self._mcp_actor(params)
+        session_ref = _required_string(params.get("sessionRef"), "sessionRef")
+        completed = self._unregister_interactive_session_with_turn_stats(
+            actor=actor,
+            session_ref=session_ref,
+            command=UnregisterSessionCommand(
+                    correlation_id=f"session:unregister:{uuid4().hex}",
+                    actor=actor,
+                    session_ref=session_ref,
+                    manage_agent=self.agents.get(actor) is not None,
+            ),
+        )
+        return completed.result.to_payload()
+
+    def _register_interactive_session_with_turn_stats(
+        self,
+        *,
+        actor: str,
+        session_ref: str,
+        command: RegisterSessionCommand,
+        reporting: bool,
+    ) -> Any:
+        """Serialize ownership replacement with its turn-counter reset.
+
+        The reset follows the actor the Session committed under, which a
+        first registration may have moved from the name URI to the new
+        Agent's official address.
+        """
+
+        completed = self._call_session_route(
+            SessionRouteKind.REGISTER,
+            actor=actor,
+            session_ref=session_ref,
+            command=command,
+        )
+        registered, _handover = completed
+        self._reset_interactive_turn_stats(
+            registered.result.actor, session_ref, reporting=reporting
+        )
+        return completed
+
+    def _unregister_interactive_session_with_turn_stats(
+        self,
+        *,
+        actor: str,
+        session_ref: str,
+        command: UnregisterSessionCommand,
+    ) -> Any:
+        """Serialize removal with any final turn report from that session."""
+
+        completed = self._call_session_route(
+            SessionRouteKind.UNREGISTER,
+            actor=actor,
+            session_ref=session_ref,
+            command=command,
+        )
+        with self._interactive_turn_stats_lock:
+            stats = self._interactive_turn_stats.get(actor)
+            if stats is not None and stats.session_ref == session_ref:
+                self._interactive_turn_stats.pop(actor, None)
+            self._carrier_turn_ledgers.pop((actor, session_ref), None)
+        return completed
+
+    def _reset_interactive_turn_stats(
+        self, actor: str, session_ref: str, *, reporting: bool
+    ) -> None:
+        """Reset display counters and receipts, never observation fences.
+
+        Observation history belongs to the separate daemon-epoch run store.
+        Only the identity owner's changed mount fence advances that history.
+        """
+
+        current = self._agent_session_domains.session.read_session(actor)
+        if current is None or current.session_ref != session_ref:
+            return
+        with self._interactive_turn_stats_lock:
+            current = self._agent_session_domains.session.read_session(actor)
+            if current is None or current.session_ref != session_ref:
+                return
+            for key in [k for k in self._carrier_turn_ledgers if k[0] == actor]:
+                del self._carrier_turn_ledgers[key]
+            if not reporting:
+                self._interactive_turn_stats.pop(actor, None)
+            else:
+                self._interactive_turn_stats[actor] = InteractiveTurnStats(
+                    session_ref=session_ref,
+                    counting_since_ms=int(time.time() * 1000),
+                    turn_count=0,
+                    last_turn_ended_at_ms=None,
+                )
+        current = self._agent_session_domains.session.read_session(actor)
+        if current is None or current.session_ref != session_ref:
+            with self._interactive_turn_stats_lock:
+                stats = self._interactive_turn_stats.get(actor)
+                if stats is not None and stats.session_ref == session_ref:
+                    self._interactive_turn_stats.pop(actor, None)
+
+    def _fence_interactive_session(
+        self, actor: str, params: JsonObject
+    ) -> str:
+        """Reject an MCP child after a newer TUI owns the actor registration.
+
+        Returns the canonical actor the request must continue under. An
+        owner-segment-only relocation -- the owner migration rewrote this same
+        session's stored address -- is NOT a supersede: the surviving carrier
+        keeps serving under the migrated (canonical) spelling, so its fetches,
+        replies, and acks key on the rows the migration left behind (#352).
+        """
+
+        if "sessionRef" not in params:
+            return actor
+        session_ref = _required_string(params.get("sessionRef"), "sessionRef")
+        self._reject_retired_session_ref(actor, session_ref)
+        current = next(
+            (
+                item
+                for item in self._agent_session_domains.session.read_sessions()
+                if item.actor == actor
+            ),
+            None,
+        )
+        if current is None or current.session_ref != session_ref:
+            # A daemon-managed worker owns no interactive session; accept its
+            # pre-registered worker session so its own harness_send/read pass.
+            if self._worker_session_ref(actor) == session_ref:
+                return actor
+            if current is not None:
+                # A *different* interactive session now owns this actor: a newer
+                # register superseded this one (last-writer-wins, keyed by actor).
+                # This is a terminal ownership verdict -- the losing stdio Channel
+                # child must go quiet, never re-register. A distinct code lets it
+                # tell this apart from "no session registered" below, which stays
+                # a transient re-register signal so a daemon restart still self
+                # heals. Keep in sync with mobe.mcp.api.SESSION_SUPERSEDED_CODE.
+                raise DaemonRequestError(
+                    ipc_errors.SESSION_SUPERSEDED,
+                    # Never name the current owner's session_ref: it is the
+                    # credential that authenticates that actor's sends.
+                    f"actor {actor} is now owned by another interactive session",
+                )
+            relocated = next(
+                (
+                    item
+                    for item in self._agent_session_domains.session.read_sessions()
+                    if item.session_ref == session_ref
+                ),
+                None,
+            )
+            if relocated is not None:
+                if not owner_only_relocation(actor, relocated.actor):
+                    raise DaemonRequestError(
+                        ipc_errors.SESSION_SUPERSEDED,
+                        f"interactive session {session_ref} moved from actor {actor} "
+                        f"to {relocated.actor}",
+                    )
+                # Same session, owner migration only: continue under the
+                # canonical spelling the state now carries.
+                return relocated.actor
+            raise DaemonRequestError(
+                ipc_errors.STALE_SESSION,
+                f"interactive session {session_ref} no longer owns actor {actor}",
+            )
+        # This is an ownership fence, not a liveness signal.  Only the explicit
+        # session.heartbeat operation possessing the opaque lease token may
+        # renew a carrier; ordinary identity/inbox traffic cannot keep a dead
+        # channel online accidentally.
+        return actor
+
+    def _fence_live_principal_session(
+        self, actor: str, params: JsonObject
+    ) -> str:
+        """Authenticate a live message/PAC principal without renewing it.
+
+        Managed workers expose their current session through the harness
+        authority. Interactive carriers must still own the persisted session
+        *and* have a live Agent binding; a registration row alone survives a
+        released or dead carrier and is not an authentication credential.
+        """
+
+        session_ref = _required_string(params.get("sessionRef"), "sessionRef")
+        canonical = self._fence_interactive_session(actor, params)
+        if self._worker_session_ref(canonical) == session_ref:
+            return canonical
+        binding = self._agent_liveness.binding(canonical)
+        if (
+            binding is None
+            or binding.runtime != RUNTIME_INTERACTIVE
+            or binding.session_id != session_ref
+            or self._agent_liveness.verdict(canonical) is not True
+        ):
+            raise DaemonRequestError(
+                ipc_errors.STALE_SESSION,
+                f"interactive session {session_ref} is not live for actor {canonical}",
+            )
+        return canonical
+
+    def _interactive_actor_liveness(self, actor: str) -> bool | None:
+        """Liveness verdict for an actor this daemon speaks for, or None.
+
+        A7 convergence: this used to be one of three unrelated judgements and
+        answered only for interactive-session actors. It now delegates to the
+        single AgentLiveness model, which folds in the harness supervisor's
+        real subprocess state as well. None still means "not this daemon's to
+        judge" -- _LocalPresence then falls back to the raw zenoh token, which
+        is the right answer for a genuinely remote peer whose own daemon owns
+        that verdict.
+        """
+
+        return self._agent_liveness.verdict(actor)
+
+    def _interactive_session_status_projection(
+        self, session: Any, now: float
+    ) -> JsonObject:
+        runtime = self._agent_session_domains.session.read_runtime(session.actor)
+        last_observed = None
+        if (
+            runtime is not None
+            and runtime.current_epoch is not None
+            and runtime.last_heartbeat_ms is not None
+        ):
+            last_observed = (
+                session.session_ref,
+                runtime.current_epoch,
+                runtime.last_heartbeat_ms / 1000,
+            )
+        return _interactive_session_status(
+            session,
+            current_epoch=None if runtime is None else runtime.current_epoch,
+            online=(self._presence.actor_online(session.actor) if self._presence else False),
+            last_observed=last_observed,
+            now=now,
+        )
+
+    def _registered_interactive_actors(self) -> frozenset[str]:
+        """Actors with a persisted interactive session, for the liveness model."""
+
+        return frozenset(
+            session.actor
+            for session in self._agent_session_domains.session.read_sessions()
+        )
+
+    def _channel_current_epoch(
+        self, actor: str, session_ref: str
+    ) -> str | None:
+        runtime = self._agent_session_domains.session.read_runtime(actor)
+        if runtime is None or runtime.session_ref != session_ref:
+            return None
+        return runtime.current_epoch

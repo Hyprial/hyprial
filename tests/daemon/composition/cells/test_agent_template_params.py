@@ -21,24 +21,24 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from mobe.daemon.impl.cells.reconcile.policy import (
+from mobe.core.domain.cells.reconcile.policy import (
     MemberLaunchPolicies,
     launch_key,
     resolve_member_policy,
 )
-from mobe.daemon.impl.cells.runtime.agents import agent_cell_spec
-from mobe.daemon.impl.cells.structure import parse_structure
-from mobe.daemon.impl.composition.cells import (
+from mobe.core.domain.cells.runtime.agents import agent_cell_spec
+from mobe.core.domain.cells.structure import parse_structure
+from mobe.core.app.composition.cells import (
     cell_runtime,
     close_cell_runtime,
     seed_launch_policy,
 )
-from mobe.daemon.impl.composition.cells.agents import SEED_FAILED_EVENT
-from mobe.daemon.impl.composition.cells.reconcile import (
+from mobe.core.app.composition.cells.agents import SEED_FAILED_EVENT
+from mobe.core.app.composition.cells.reconcile import (
     POLICY_UNAVAILABLE_EVENT,
     member_launch_policy,
 )
-from mobe.identity.impl.agents import Agent
+from mobe.core.domain.cells.kinds.agent import Agent
 from mobe.kernel import HarnessLaunchSpec
 from tests.daemon.composition.cells.test_agent_cell_registration import (
     _Agents,
@@ -118,7 +118,7 @@ def test_settle_seeds_the_template_and_answers_the_post_seed_revision(
 def test_registrar_does_not_overwrite_document_edited_members_on_index(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.cells.model import CellMember
+    from mobe.core.domain.cells.model import CellMember
 
     agents = _Agents()
     ext = _agent("ext", custody="external", attached=True)
@@ -185,8 +185,8 @@ def _member_rules(cell: Any, member: str) -> dict[str, Any]:
 
 
 def _with_desired(app: Any, *specs: HarnessLaunchSpec) -> Any:
-    from mobe.daemon.impl.desired_state.documents import DesiredState
-    from mobe.daemon.impl.desired_state.bindings.store import ModelBindingStore
+    from mobe.core.runtime.agent.desired_state.documents import DesiredState
+    from mobe.core.runtime.agent.desired_state.bindings.store import ModelBindingStore
 
     app.desired_state = SimpleNamespace(load=lambda: DesiredState(harnesses=specs))
     app.desired_state.model_binding_store = ModelBindingStore(app.desired_state)

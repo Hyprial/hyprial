@@ -208,8 +208,8 @@ def test_close_finishes_all_teardown_after_active_ipc_worker_times_out(
 
     # IPC client lifecycle constants moved with the IPC server cluster
     # (impl/ipc/server.py owns them since the application split).
-    monkeypatch.setattr("mobe.daemon.impl.ipc.server._IPC_CLIENT_SHUTDOWN_GRACE", 0.0)
-    monkeypatch.setattr("mobe.daemon.impl.ipc.server._IPC_CLIENT_SHUTDOWN_TIMEOUT", 0.02)
+    monkeypatch.setattr("mobe.core.edge.api.ipc.server._IPC_CLIENT_SHUTDOWN_GRACE", 0.0)
+    monkeypatch.setattr("mobe.core.edge.api.ipc.server._IPC_CLIENT_SHUTDOWN_TIMEOUT", 0.02)
     monkeypatch.setattr(app, "_response", blocked_response)
     app._start_server()
     app._write_pid_file()
@@ -425,8 +425,8 @@ def test_shutdown_fails_loud_when_active_handle_exceeds_bound(
         return _response(line)
 
     monkeypatch.setattr(app, "_response", blocked_response)
-    monkeypatch.setattr("mobe.daemon.impl.ipc.server._IPC_CLIENT_SHUTDOWN_GRACE", 0.0)
-    monkeypatch.setattr("mobe.daemon.impl.ipc.server._IPC_CLIENT_SHUTDOWN_TIMEOUT", 0.05)
+    monkeypatch.setattr("mobe.core.edge.api.ipc.server._IPC_CLIENT_SHUTDOWN_GRACE", 0.0)
+    monkeypatch.setattr("mobe.core.edge.api.ipc.server._IPC_CLIENT_SHUTDOWN_TIMEOUT", 0.05)
     server, peer = socket.socketpair()
     peer.sendall(b'{"version":1,"id":"active","method":"ps","params":{}}\n')
     app._start_ipc_client(server)

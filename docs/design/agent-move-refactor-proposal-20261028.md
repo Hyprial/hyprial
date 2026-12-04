@@ -505,7 +505,7 @@ P2 先建立传输和幂等基础，P3 再接完整握手，遵循 #2006 D1→D2
 
 退役 PR 的证据还必须逐项写“退役会丢什么”，不能只有改名或删除行数：
 
-- `src/mobe/daemon/impl/transfer/execution/ssh.py` 及其专用测试，包括 `tests/integration/transfer/runtime/test_transfer_ssh.py`；若先改名则列旧→新路径映射，再记录删除。
+- `src/mobe/core/engine/transfer/execution/ssh.py` 及其专用测试，包括 `tests/integration/transfer/runtime/test_transfer_ssh.py`；若先改名则列旧→新路径映射，再记录删除。
 - runbook “运维窗口”中依赖远端 shell 的预检步骤；列删除的实际条目及替代的 Zenoh/ACL 诊断。
 - “SSH 是否可用”类诊断器的旧意义、入口与消费者；说明删除或转为网络路由/ACL 诊断的结果。
 

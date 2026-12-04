@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.org.document import parse_document
-from mobe.daemon.impl.org.store import OrgContextStore
-from mobe.daemon.impl.orgfs.docs import LocalOrgFs
+from mobe.core.domain.cells.kinds.org.document import parse_document
+from mobe.core.domain.cells.kinds.org.store import OrgContextStore
+from mobe.core.edge.adapters.storage.replicated_spaces.docs import LocalOrgFs
 from tests.daemon.org_membership.migration.test_migration import OWNER, implementation
 from tests.daemon.organizations.context.test_org_context_orgfs_migration import _document
 
@@ -14,7 +14,7 @@ from tests.daemon.organizations.context.test_org_context_orgfs_migration import 
 def test_runtime_declared_run_reads_live_ports_and_existing_context(tmp_path, monkeypatch, segment):
     """Rows key on the immutable agent id, so #1886 id-form record URIs migrate too."""
     implementation()
-    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
     fs = LocalOrgFs(author="user:" + OWNER)
     work = fs.create_space("group-team")
     fs.update_space_meta(work.space_id, {"org": "group-team", "kind": "work"})
@@ -29,7 +29,7 @@ def test_runtime_declared_run_reads_live_ports_and_existing_context(tmp_path, mo
     app = SimpleNamespace(owner=OWNER, node_id="node", mobe_home=tmp_path, state_dir=tmp_path / "state",
         _agent_registry=SimpleNamespace(list=lambda: (agent,)),
         _require_orgfs_runtime=lambda: SimpleNamespace(facade=fs), _log=lambda *a, **kw: events.append((a, kw)))
-    monkeypatch.setattr("mobe.daemon.impl.upgrade.steps.mcp_entry.legacy_processes", lambda **kw: [])
+    monkeypatch.setattr("mobe.core.app.upgrade.steps.mcp_entry.legacy_processes", lambda **kw: [])
     result = METHOD_REGISTRY.invoke(app, "upgrade.steps.run", {"apply": True})
     row = next(step for step in result["steps"] if step["id"] == "org-membership-v1")
     assert row["state"] == "done", row
@@ -40,7 +40,7 @@ def test_runtime_declared_run_reads_live_ports_and_existing_context(tmp_path, mo
 
 def test_context_without_explicit_containing_org_is_pending_not_inferred(tmp_path):
     implementation()
-    from mobe.daemon.impl.org.membership.migration.inventory import accepted_contexts
+    from mobe.core.domain.cells.kinds.org.membership.migration.inventory import accepted_contexts
     fs = LocalOrgFs(author="user:" + OWNER)
     space = fs.create_space("group-do-not-infer")
     text = _document(1, publisher="publisher-not-an-org")
@@ -51,7 +51,7 @@ def test_context_without_explicit_containing_org_is_pending_not_inferred(tmp_pat
 
 
 def test_runtime_failure_produces_report_without_raising(tmp_path):
-    from mobe.daemon.impl.org.membership.migration.runtime import run
+    from mobe.core.domain.cells.kinds.org.membership.migration.runtime import run
 
     app = SimpleNamespace(
         owner=OWNER, node_id="node", mobe_home=tmp_path,

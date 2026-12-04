@@ -6,8 +6,8 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.adapters.worker.process import AdapterWorkerProcess, CLOSED
-from mobe.daemon.impl.adapters.worker.session import NativeSessionWriterLock, SessionWriterHeld
+from mobe.core.edge.adapters.platform.worker.process import AdapterWorkerProcess, CLOSED
+from mobe.core.edge.adapters.platform.worker.session import NativeSessionWriterLock, SessionWriterHeld
 
 
 def test_session_lock_explicitly_rejects_blocking_and_keeps_single_writer(tmp_path):
@@ -56,7 +56,7 @@ def test_worker_monitor_polls_with_a_finite_process_wait():
 def test_intentional_ingress_wait_is_awaited_and_constructed_from_asyncio(
     relative, method, field, factory,
 ):
-    root = Path(__file__).resolve().parents[4] / "src/mobe/daemon/impl/adapters"
+    root = Path(__file__).resolve().parents[4] / "src/mobe/core/edge/adapters/platform"
     tree = ast.parse((root / relative).read_text())
     parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)

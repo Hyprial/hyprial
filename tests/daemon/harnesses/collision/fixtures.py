@@ -1,5 +1,5 @@
 """Legacy fixture rows cross the real migration boundary before use."""
-from mobe.daemon.impl.desired_state import DesiredState
+from mobe.core.runtime.agent.desired_state import DesiredState
 
 
 def migrated_state(*, harnesses=()):

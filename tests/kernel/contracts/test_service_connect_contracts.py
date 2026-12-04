@@ -77,16 +77,16 @@ def test_service_daemon_modules_are_import_safe() -> None:
     # P0 shipped these as empty stubs; the slices fill them. Importing each
     # must stay side-effect free and never fail.
     modules = {
-        "mobe.daemon.impl.application.netendpoints.services",
-        "mobe.daemon.impl.desired_state.services",
-        "mobe.daemon.impl.forwarding.services",
-        "mobe.daemon.impl.service_connect",
-        "mobe.daemon.impl.service_connect.io",
-        "mobe.daemon.impl.service_connect.manager",
-        "mobe.daemon.impl.service_connect.models",
-        "mobe.daemon.impl.service_connect.registry",
-        "mobe.daemon.impl.service_connect.resolver",
-        "mobe.daemon.impl.state_persistence.services",
+        "mobe.core.app.application.netendpoints.services",
+        "mobe.core.runtime.agent.desired_state.services",
+        "mobe.core.edge.services.forwarding.services",
+        "mobe.core.edge.services.service_connect",
+        "mobe.core.edge.services.service_connect.io",
+        "mobe.core.edge.services.service_connect.manager",
+        "mobe.core.edge.services.service_connect.models",
+        "mobe.core.edge.services.service_connect.registry",
+        "mobe.core.edge.services.service_connect.resolver",
+        "mobe.core.app.state_persistence.services",
     }
     for name in modules:
         module = importlib.import_module(name)

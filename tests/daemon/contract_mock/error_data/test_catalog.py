@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.application.workflows import _WorkflowSurfaceMixin
-from mobe.daemon.impl.application.actors.agents_admin.registry_ops import _AgentRegistryOpsMixin
-from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY, daemon_openapi
-from mobe.daemon.impl.service_connect import ServiceManager
+from mobe.core.app.application.workflows import _WorkflowSurfaceMixin
+from mobe.core.app.application.actors.agents_admin.registry_ops import _AgentRegistryOpsMixin
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY, daemon_openapi
+from mobe.core.edge.services.service_connect import ServiceManager
 from mobe.kernel import DaemonRequestError
 
 

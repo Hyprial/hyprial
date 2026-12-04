@@ -2,7 +2,7 @@
 
 import pytest
 
-from mobe.daemon.impl.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
+from mobe.core.app.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
 from mobe.kernel import CHANNEL_PROTOCOL_VERSION
 from tests.daemon.cells.observability.mount.test_mount import composed as composed
 

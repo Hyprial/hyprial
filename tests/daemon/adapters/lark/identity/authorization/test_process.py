@@ -16,7 +16,7 @@ import pytest
 
 from mobe.daemon import create_lark_authorization_service
 from mobe.kernel import create_owned_process_group
-from mobe.daemon.impl.adapters.lark.credentials.authorization.process import AuthorizationEffect
+from mobe.core.edge.adapters.platform.lark.credentials.authorization.process import AuthorizationEffect
 from tests.daemon.adapters.lark.identity.authorization.test_service import home as home
 
 
@@ -155,7 +155,7 @@ def test_worker_environment_excludes_ambient_credentials(home, tmp_path, standin
             captured.append(kwargs["env"])
         return original(*args, **kwargs)
 
-    monkeypatch.setattr("mobe.daemon.impl.adapters.lark.credentials.authorization.process.subprocess.Popen", spawn)
+    monkeypatch.setattr("mobe.core.edge.adapters.platform.lark.credentials.authorization.process.subprocess.Popen", spawn)
     monkeypatch.setenv("OPENAI_API_KEY", "ambient-ai-credential")
     monkeypatch.setenv("MOBE_LARK_APP_ID", "ambient-app")
     service = create_lark_authorization_service(home, tmp_path)
@@ -218,11 +218,11 @@ def test_host_crash_stops_a_worker_blocked_in_sdk_io(home, tmp_path, standin, bi
     standin.hang = "init"
     script = """
 import json, subprocess, sys
-from mobe.daemon.impl.adapters.lark.credentials.authorization.process import AuthorizationEffect
+from mobe.core.edge.adapters.platform.lark.credentials.authorization.process import AuthorizationEffect
 if sys.argv[3] == 'disabled':
     spawn = subprocess.Popen
     def without_binding(argv, **kwargs):
-        mutation = ('from mobe.daemon.impl.adapters.lark.credentials.authorization import worker; '
+        mutation = ('from mobe.core.edge.adapters.platform.lark.credentials.authorization import worker; '
                     'worker.bind_current_process_to_parent = lambda *args, **kwargs: lambda: None; worker.main()')
         return spawn([argv[0], '-c', mutation, argv[-1]], **kwargs)
     subprocess.Popen = without_binding

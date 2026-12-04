@@ -6,17 +6,17 @@ import sys
 import time
 from pathlib import Path
 import pytest
-import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk_module
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from mobe.daemon.impl.inbox import (
+import mobe.core.edge.adapters.harness.agent_sdk as agent_sdk_module
+from mobe.core.app.api import HarnessDelivery, HarnessResultStatus
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.agent_sdk import ClaudeAgentSdkProcess, IsolatedAgentSdkClient
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.edge.adapters.harness.agent_sdk import ClaudeAgentSdkProcess, IsolatedAgentSdkClient
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 from mobe.kernel.impl.log import Logger
 
 from ..support import (
@@ -133,7 +133,7 @@ def test_fifo_prompts_a_system_notice_without_an_inbox_row(
     client = FakeClient(["notice handled"])
     process, inbox = _fifo_process(tmp_path, client)
     monkeypatch.setattr(
-        "mobe.daemon.impl.inbox.authority.read.delivery_pending",
+        "mobe.core.domain.messaging.inbox.authority.read.delivery_pending",
         lambda *_args, **_kwargs: pytest.fail("notice consulted inbox projection"),
     )
     notice = HarnessDelivery(

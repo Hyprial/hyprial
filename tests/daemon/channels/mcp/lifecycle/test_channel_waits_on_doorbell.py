@@ -15,7 +15,7 @@ from typing import Any
 import anyio
 import pytest
 
-from mobe.daemon.impl.inbox_watch import (
+from mobe.core.app.inbox_watch import (
     InboxWatch,
     ListInbox,
     Ok,
@@ -26,11 +26,11 @@ from mobe.daemon.impl.inbox_watch import (
     Unreachable,
     Wait,
 )
-from mobe.daemon.impl import DesiredState, InteractiveSession
-from mobe.daemon.impl.mcp import ClaudeChannelDriver, WakeCoordinator
-from mobe.daemon.impl.mcp.api import DaemonRequestRejected
-from mobe.daemon.impl.mcp.channel.adapter import ClaudeChannelAdapter
-from mobe.daemon.impl.mcp.channel.loops import _run_channel_poll_loop
+from mobe.core.app import DesiredState, InteractiveSession
+from mobe.core.edge.api.mcp import ClaudeChannelDriver, WakeCoordinator
+from mobe.core.edge.api.mcp.api import DaemonRequestRejected
+from mobe.core.edge.api.mcp.channel.adapter import ClaudeChannelAdapter
+from mobe.core.edge.api.mcp.channel.loops import _run_channel_poll_loop
 from mobe.kernel import ipc_errors
 
 

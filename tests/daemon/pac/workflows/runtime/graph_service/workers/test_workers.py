@@ -1,18 +1,18 @@
 import pytest
 import time
 import threading
-from mobe.daemon.impl.api import HarnessDelivery
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from mobe.daemon.impl.pac.storage.store import default_database_path
-from mobe.daemon.impl.pac.actors.coordinator import ActorCoordinator, FileLaunchResolver
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.storage.store import default_database_path
+from mobe.core.domain.pac.actors.coordinator import ActorCoordinator, FileLaunchResolver
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
 from ..support import (
     AGENT,
@@ -212,8 +212,8 @@ def test_queued_withdrawn_request_never_reaches_model_but_ordinary_work_does(ser
     import threading
     import time
     from types import SimpleNamespace
-    from mobe.daemon.impl.harnesses.streaming.process import SequentialTurnProcess
-    from mobe.daemon.impl.pac.contracts.delivery import WITHDRAWN
+    from mobe.core.runtime.harness.streaming.process import SequentialTurnProcess
+    from mobe.core.domain.pac.contracts.delivery import WITHDRAWN
 
     svc, _, clock = service
     clock[0] = time.time_ns() // 1_000_000
@@ -295,7 +295,7 @@ def test_harness_disconnect_is_one_attempt_for_graph_work_but_keeps_chat_retry_p
     import time
     from collections import Counter
     from types import SimpleNamespace
-    from mobe.daemon.impl.harnesses.streaming.process import SequentialTurnProcess
+    from mobe.core.runtime.harness.streaming.process import SequentialTurnProcess
 
     svc, _, clock = service
     clock[0] = time.time_ns() // 1_000_000

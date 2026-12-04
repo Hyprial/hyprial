@@ -56,7 +56,7 @@ graph TD
    ⇒ CLI 的用户面向错误类型被塞进 GUI 的适配层做翻译
 ```
 
-统计：`grep -rn 'from mobe.shell.impl.cli.commands.common.support import' src` = **65** 处，
+统计：`grep -rn 'from mobe.cli.commands.common.support import' src` = **65** 处，
 其中**只有 1 处**在 `shell/impl/cli` 之外，就是 `gui/adapter/host.py:127`。
 
 ---
@@ -139,7 +139,7 @@ graph TD
 **PR-B 的验收判据**
 
 ```
-grep -rn 'shell\.impl\.cli' src/mobe/shell/impl/gui → 0
+grep -rn 'shell\.impl\.cli' src/mobe/gui → 0
 daemonSocketPath 缺失时：仍能连（回退旧解析）+ 日志恰好一条（⛔ 每次调用都打）
 ```
 
@@ -183,7 +183,7 @@ kernel DaemonRequestError             interface.py:122 · __all__:331
 ```
 改动集中在 daemon/impl/application/actors/**（sessions/registry · agents_registry ·
 lifecycle_ops · agents_admin/migration）与 harness 相关目录
-**未改** src/mobe/daemon/impl/ipc/**（含 router.py）
+**未改** src/mobe/core/edge/api/ipc/**（含 router.py）
 ⇒ actor-rustify 改的是 daemon **内部**"谁持有状态、经谁到达"（每个 actor 独占状态，
   只经 mailbox 访问，handler 由 kernel actor runtime 的 CommandHandler 承接），
   ⛔ 不是"谁可以被调用"——IPC 方法面与两个客户端都不变

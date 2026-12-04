@@ -14,14 +14,14 @@ import typer
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.inventory import (
+from mobe.cli.inventory import (
     registered_command_tree,
     registered_root_parameters,
     render_top_level_help,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.message.observe.batch import message_batch
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.message.observe.batch import message_batch
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -146,7 +146,7 @@ def test_scan_excludes_only_the_embedded_js_log_in_its_own_file(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     text = 'ctx.logger?.warn?.(`mobe bridge socket failed: ${String(error)}`)'
-    allowed = "src/mobe/daemon/impl/synthetic_js_plugin.py"
+    allowed = "src/mobe/core/app/synthetic_js_plugin.py"
     monkeypatch.setitem(
         EMBEDDED_JS_GUIDANCE,
         (allowed, "bridge socket failed: ${String(error)}"),
@@ -154,7 +154,7 @@ def test_scan_excludes_only_the_embedded_js_log_in_its_own_file(
     )
 
     assert _unregistered_guidance(text, allowed) == []
-    assert _unregistered_guidance(text, "src/mobe/daemon/impl/example.py") == [
+    assert _unregistered_guidance(text, "src/mobe/core/app/example.py") == [
         "bridge socket failed: ${String(error)}"
     ]
 

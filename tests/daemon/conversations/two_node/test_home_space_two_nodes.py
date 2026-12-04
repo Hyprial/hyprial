@@ -40,7 +40,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.orgfs.composition import directory as directory_composition
+from mobe.core.edge.adapters.storage.replicated_spaces.composition import directory as directory_composition
 from tests.daemon.conversations.two_node.support import (
     NODE_A,
     NODE_B,

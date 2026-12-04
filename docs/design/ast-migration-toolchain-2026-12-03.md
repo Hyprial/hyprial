@@ -51,7 +51,7 @@
 
 **复算口径。** 点分常量按 `mobe\.(kernel|identity|daemon|biz|shell)(\.\w+)*` 整串匹配。文本两列独立计数，各自每个文件每行至多一次。旧域模式为 `mobe[./](kernel|identity|daemon|biz|shell)\b|(kernel|identity|daemon|biz|shell)/impl\b`；试点模式为 `(?:mobe[./])?(?:daemon[./]impl[./]pac|biz[./]impl[./](?:routine|workflow))\b`。因此第二列可命中省略 `mobe` 的点分名称。含 NUL 的文件不计。以上是候选数；拼接路径、相对 Markdown 链接、`Path(__file__)`、进程 argv `-m`、插件注册和已持久化的启动命令仍需按生产者与读取者成对核对。
 
-对静态 import 另计语句：`from` 先按所在包解析相对层级，再逐 alias 拼出候选子模块；一次语句即使匹配多个名字也只算一次。试点内部 **212** 处、试点外产品 **106** 处、测试 **541** 处。契约 runner 和脚本另查。**推断**：若在所有消费者上直接把 `mobe.daemon.impl.pac` 替换成 `mobe.core.domain.pac.impl`，生成的跨域引用仍会穿透私有实现。公共面决定之前，只批准实测的布局预览用途。
+对静态 import 另计语句：`from` 先按所在包解析相对层级，再逐 alias 拼出候选子模块；一次语句即使匹配多个名字也只算一次。试点内部 **212** 处、试点外产品 **106** 处、测试 **541** 处。契约 runner 和脚本另查。**推断**：若在所有消费者上直接把 `mobe.core.domain.pac` 替换成 `mobe.core.domain.pac.impl`，生成的跨域引用仍会穿透私有实现。公共面决定之前，只批准实测的布局预览用途。
 
 ## 4. 同一份映射生成 manifest 与门禁
 
@@ -85,7 +85,7 @@ M6/M7 的字符串、运行时数据流与构造位置不能单靠 `IntraRule` �
 
 ## 6. 对上游文档的修正建议及待裁定项
 
-- **步骤 0 与 8 共用 `mobe.cli` 身份。** 现有 `src/mobe/cli.py` 提供 `mobe.cli:main`；若步骤 0 新建同名包，可能遮蔽入口，边界扫描也会报告 duplicate-module。建议在一次切换中把 `main` 及 `-m` 行为接到新包，再移除同名模块；或者步骤 0 只登记计划身份，推迟物理建包。请裁定采用哪一步切换，以及 Q1/Q2 对 GUI 的选择。
+- **步骤 0 与 8 共用 `mobe.cli` 身份。** 现有 `src/mobe/cli/__main__.py` 提供 `mobe.cli:main`；若步骤 0 新建同名包，可能遮蔽入口，边界扫描也会报告 duplicate-module。建议在一次切换中把 `main` 及 `-m` 行为接到新包，再移除同名模块；或者步骤 0 只登记计划身份，推迟物理建包。请裁定采用哪一步切换，以及 Q1/Q2 对 GUI 的选择。
 - **§4 的规则行需要检查器先支持。** 现有 `DOMAINS/RANK`、`PUBLIC_FACES` 和 `Audit.collect` 固定了五域及第一层 `impl`，同一域可提前返回；`check_module_boundaries.py` 已有 995 行。请将嵌套模块解析、M6/M7 的补充检查及保留旧规则列为步骤 0 的交付。M2 的圈间限制须与 M5 审定的圈内接口显式区分。
 - **§6 的概念映射需给出过渡期所有者。** 建议将 PAC 的 `resolve(tier)` 与模型选择校验单列决定，批准所依赖的中性接口及错误映射，再生成跨模块导出清单。请把 §8 未单列的 `edge/services`、transport、`core/app` 装配、`biz/service` 等逐项指定实施切片；在这些归属完成前，步骤 9 无法撤掉全部旧壳。
 
@@ -114,7 +114,7 @@ sha256sum "$out/diff.patch"
 预览中一个资源读取表达式的前后值（从新旧文件 hunk 配对摘录）：
 
 ```diff
--        resources.files('mobe.daemon.impl.pac.views')
+-        resources.files('mobe.core.domain.pac.views')
 +        resources.files('mobe.core.domain.pac.impl.views')
 ```
 

@@ -5,15 +5,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 
-from mobe.daemon.impl.org.network.member_agents import MemberAgentDirectory, publish_for_app, chat_targets_for_app
-from mobe.daemon.impl.orgfs.api import MemberInfo
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.core.domain.cells.kinds.org.network.member_agents import MemberAgentDirectory, publish_for_app, chat_targets_for_app
+from mobe.core.edge.adapters.storage.replicated_spaces.api import MemberInfo
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from tests.daemon.org_membership.storage.support import FakeFacade
 
 
 def test_member_chat_directory_adds_no_org_ipc_methods() -> None:
     from mobe.daemon import daemon_openapi
-    from mobe.daemon.impl.request_catalog.org import ORG_BINDINGS
+    from mobe.core.edge.api.request_catalog.org import ORG_BINDINGS
 
     names = {binding[0].name for binding in ORG_BINDINGS}
     paths = daemon_openapi()["paths"]
@@ -55,7 +55,7 @@ def agent(owner: str, node: str, marker: str, name: str) -> dict[str, str]:
 
 
 def patch_live_devices(monkeypatch, facade: DirectoryFacade) -> None:
-    from mobe.daemon.impl.org.network import member_agents
+    from mobe.core.domain.cells.kinds.org.network import member_agents
 
     monkeypatch.setattr(member_agents, "OrgFsDirectoryStore", lambda _fs, **_kwargs: SimpleNamespace(
         list_devices=lambda _org: [SimpleNamespace(device_id="node-b"), *(
@@ -86,7 +86,7 @@ def test_member_directory_aggregates_agents_without_agent_org_memberships() -> N
 
 
 def test_chat_targets_only_include_agents_owned_by_current_org_members(monkeypatch) -> None:
-    from mobe.daemon.impl.org.network import member_agents
+    from mobe.core.domain.cells.kinds.org.network import member_agents
 
     facade = DirectoryFacade(owner="b@example", active_users={"a@example"})
     facade.create_space("group-team")
@@ -109,7 +109,7 @@ def test_chat_targets_only_include_agents_owned_by_current_org_members(monkeypat
 
 
 def test_chat_targets_exclude_stale_member_inventory_after_device_leaves(monkeypatch) -> None:
-    from mobe.daemon.impl.org.network import member_agents
+    from mobe.core.domain.cells.kinds.org.network import member_agents
 
     facade = DirectoryFacade(owner="b@example", active_users={"a@example"})
     facade.create_space("group-team")
@@ -134,7 +134,7 @@ def test_chat_targets_exclude_stale_member_inventory_after_device_leaves(monkeyp
 
 
 def test_chat_directory_reports_incomplete_org_inventory(monkeypatch) -> None:
-    from mobe.daemon.impl.org.network import member_agents
+    from mobe.core.domain.cells.kinds.org.network import member_agents
 
     facade = DirectoryFacade(owner="b@example", active_users={"a@example"})
     facade.create_space("group-team")
@@ -152,7 +152,7 @@ def test_chat_directory_does_not_start_orgfs_before_login() -> None:
 
 
 def test_chat_directory_marks_offline_member_inventory_partial(monkeypatch) -> None:
-    from mobe.daemon.impl.org.network import member_agents
+    from mobe.core.domain.cells.kinds.org.network import member_agents
 
     facade = DirectoryFacade(owner="b@example", active_users={"a@example"})
     facade.create_space("group-team")
@@ -220,8 +220,8 @@ def test_publish_for_app_uses_local_registry_without_agent_org_membership() -> N
 
 
 def test_existing_directory_refresh_also_publishes_member_agents(monkeypatch) -> None:
-    from mobe.daemon.impl.org.network import ipc
-    from mobe.daemon.impl.org.network import member_agents
+    from mobe.core.domain.cells.kinds.org.network import ipc
+    from mobe.core.domain.cells.kinds.org.network import member_agents
 
     service = SimpleNamespace(
         publish_self=lambda: {"published": [], "skipped": [], "errors": []},

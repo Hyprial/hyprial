@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.core.engine import AdmissionResult
 from mobe.kernel.impl.log.writer import LogWriter
 
 

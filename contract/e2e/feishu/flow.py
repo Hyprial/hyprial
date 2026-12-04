@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 from _daemon_runner import short_temp_root
-from mobe.daemon.impl.adapters.lark import (
+from mobe.core.edge.adapters.platform.lark import (
     ActorTarget,
     LarkSdkGateway,
 )

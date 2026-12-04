@@ -19,15 +19,15 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents.registry._core import AgentRegistry
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.teleport.wiring.source_ops import launch_wiring_identity as _launch_wiring_identity
-from mobe.daemon.impl.transfer.archive.bundle import export_bundle
-from mobe.daemon.impl.transfer.landing.registry import (
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
+from mobe.core.app.application import DaemonApplication
+from mobe.core.engine.teleport.wiring.source_ops import launch_wiring_identity as _launch_wiring_identity
+from mobe.core.engine.transfer.archive.bundle import export_bundle
+from mobe.core.engine.transfer.landing.registry import (
     LandingError,
     land_bundle_into_registry,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.transfer.daemon_land import land_in_daemon
 
 OWNER = "alice"

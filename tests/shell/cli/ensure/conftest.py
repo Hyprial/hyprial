@@ -17,8 +17,8 @@ from types import SimpleNamespace
 import pytest
 
 from mobe.kernel import RequestPortError, ipc_errors
-from mobe.shell.impl.cli.commands.common import support
-from mobe.shell.impl.cli.commands.common.services import get_services
+from mobe.cli.commands.common import support
+from mobe.cli.commands.common.services import get_services
 from tests.support.runtime._tmp import mobe_test_tmp_root
 
 

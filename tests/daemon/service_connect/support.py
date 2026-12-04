@@ -5,7 +5,7 @@ import threading
 from dataclasses import replace
 from pathlib import Path
 
-from mobe.daemon.impl.desired_state import DesiredState, ServiceConnection, ServiceGrantOrigin
+from mobe.core.runtime.agent.desired_state import DesiredState, ServiceConnection, ServiceGrantOrigin
 
 
 SERVER_PUBLIC = "nodekey:" + "1" * 64

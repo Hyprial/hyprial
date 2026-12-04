@@ -15,13 +15,13 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.composition.cells import agents as cell_agents
-from mobe.daemon.impl.composition.cells import close_cell_runtime
-from mobe.daemon.impl.composition.events import CorrelatedDomainEvents
-from mobe.daemon.impl.composition.harness_ports import HarnessPortClient
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from mobe.daemon.impl.state_db import StateDatabase
+from mobe.core.app.composition.cells import agents as cell_agents
+from mobe.core.app.composition.cells import close_cell_runtime
+from mobe.core.app.composition.events import CorrelatedDomainEvents
+from mobe.core.app.composition.harness_ports import HarnessPortClient
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.actor import HarnessRuntimeActor
+from mobe.core.app.state_db import StateDatabase
 from tests.daemon.application.actors.harness_args_lifecycle.test_policy_reconcile import (
     _cell,
     _Launcher,

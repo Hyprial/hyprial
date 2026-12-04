@@ -17,8 +17,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.configuration.launchd_jobs import argv_runs_daemon
-from mobe.daemon.impl.operations.service import ServiceConfig, ServiceManager
+from mobe.core.app.configuration.launchd_jobs import argv_runs_daemon
+from mobe.core.app.operations.service import ServiceConfig, ServiceManager
 
 from .test_service_supervision import LaunchdSupervisor, completed, manager
 
@@ -142,7 +142,7 @@ def test_the_lock_wait_reports_through_the_cli_reporter(tmp_path: Path) -> None:
     tests injected `log=`, which is exactly why it slipped through.
     """
 
-    from mobe.shell.impl.cli.commands.daemon import commands as daemon_commands
+    from mobe.cli.commands.daemon import commands as daemon_commands
     from mobe.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
 
     attempts = {"count": 0}
@@ -308,7 +308,7 @@ def test_json_mode_reports_the_wait_on_stderr(
 
     import json
 
-    from mobe.shell.impl.cli.commands.daemon import commands as daemon_commands
+    from mobe.cli.commands.daemon import commands as daemon_commands
     from mobe.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
 
     attempts = {"count": 0}

@@ -68,8 +68,8 @@ const nativeExactInputs = new Set([
   'docs/design/actor-engine-native-abi-spec-clarifications-2026-11-03.md',
   'docs/design/actor-rustify-build-distribution-adr-2026-10-24.md',
   'src/mobe/kernel/interface.py', 'src/mobe/kernel/__init__.py',
-  'src/mobe/shell/impl/packaging/native_engine.py', 'src/mobe/gui_build_hook.py',
-  'src/mobe/shell/impl/packaging/native_editable.py',
+  'src/mobe/cli/packaging/native_engine.py', 'src/mobe/gui_build_hook.py',
+  'src/mobe/cli/packaging/native_editable.py',
   'scripts/build/build_native_engine.sh', 'scripts/build/manylinux_native_evidence.sh',
   'scripts/build/build-wheel.sh', 'scripts/ci/ci-ensure-rust.sh', 'scripts/ci/ci-ensure-uv.sh',
   'scripts/ci/ci-ensure-cpython-mirror.sh', 'scripts/ci/ci-uv-cache.sh',
@@ -77,7 +77,7 @@ const nativeExactInputs = new Set([
   '.github/workflows/kp027-native-candidate.yml', '.github/workflows/wheel-release.yml',
 ]);
 export const nativeInput = path => path.startsWith('crates/') || path.startsWith('conformance/')
-  || path.startsWith('src/mobe/_core/') || path.startsWith('src/mobe/kernel/impl/actor_runtime/')
+  || path.startsWith('src/mobe/_core/') || path.startsWith('src/mobe/core/engine/')
   || nativeExactInputs.has(path);
 // The approved PAC replacement spans daemon/CLI and the workflow workbench.
 const pacBranch = ref => ref === 'intg/pac-v2-full-impl';
@@ -95,9 +95,9 @@ export function infrastructure(path) {
 export function component(path) {
   if (prose(path) || infrastructure(path)) return null;
   if (path.startsWith('gui/') || path.startsWith('src/gui/') || path.startsWith('src/mobe/gui/') || /^src\/mobe\/gui[^/]*\.py$/.test(path)
-      || path.startsWith('src/mobe/shell/impl/gui/')
-      || path.startsWith('src/mobe/daemon/impl/application/onboarding/')
-      || path.startsWith('src/mobe/daemon/impl/request_catalog/onboarding/')
+      || path.startsWith('src/mobe/gui/')
+      || path.startsWith('src/mobe/core/app/application/onboarding/')
+      || path.startsWith('src/mobe/core/edge/api/request_catalog/onboarding/')
       || path.startsWith('tests/gui/') || path.startsWith('tests/shell/gui/') || path.startsWith('tests/integration/gui/')
       || path.startsWith('tests/support/gui_home/')
       || /^tests\/test_gui_/.test(path)) return 'gui';

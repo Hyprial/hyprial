@@ -15,7 +15,7 @@ from tests.daemon.delivery.message.test_message_history import (
     _HistoryHarness,
 )
 
-from mobe.daemon.impl.inbox.envelope import message_class_of
+from mobe.core.domain.messaging.inbox.envelope import message_class_of
 from mobe.kernel import MessageClass
 
 history_harness = history.harness

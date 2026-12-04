@@ -7,8 +7,8 @@ import json
 import pytest
 
 from contract_mock import load_contract
-from mobe.daemon.impl.request_catalog.org.orgfs.write_examples import ORGFS_WRITE_EXAMPLES
-from mobe.daemon.impl.request_catalog.org.orgfs.write_specs import BATCH4_ORGFS_BINDINGS
+from mobe.core.edge.api.request_catalog.org.orgfs.write_examples import ORGFS_WRITE_EXAMPLES
+from mobe.core.edge.api.request_catalog.org.orgfs.write_specs import BATCH4_ORGFS_BINDINGS
 from mobe.kernel import export_openapi, validate_method_example_sets
 
 from .producers import plain

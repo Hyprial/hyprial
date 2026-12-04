@@ -9,21 +9,21 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.pac.actors.daemon import (
+from mobe.core.domain.pac.actors.daemon import (
     DaemonActorRuntime,
     DaemonPacNotificationSender,
     PacActorService,
 )
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     LocalFirstDeliveryTransport,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.inbox.links.io import CorrelatedInboxEventRouter, InboxDeliveryIoAdapter
-from mobe.daemon.impl.pac.views.context import node_context
-from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, close_graph, create_graph
-from mobe.daemon.impl.pac.actors.coordinator import (
+from mobe.core.domain.messaging.inbox.links.io import CorrelatedInboxEventRouter, InboxDeliveryIoAdapter
+from mobe.core.domain.pac.views.context import node_context
+from mobe.core.domain.pac.graphs.edits import activate_graph, add_edge, add_node, close_graph, create_graph
+from mobe.core.domain.pac.actors.coordinator import (
     ActorCoordinator,
     FileLaunchResolver,
     LaunchSpec,
@@ -31,11 +31,11 @@ from mobe.daemon.impl.pac.actors.coordinator import (
     RuntimeObservation,
     request_actor_stop,
 )
-from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
 from mobe.kernel import AdmissionResult
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from mobe.daemon.impl.pac.workflows.runtime import close_workflow
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.workflows.runtime import close_workflow
 from tests.support.actor_hosts import new_actor_host
 
 USER_ALLEN = "user:allen"
@@ -782,7 +782,7 @@ def test_actor_requires_tier_uses_static_matrix_selection(
     """
 
     store, _gid = graph
-    from mobe.daemon.impl.dispatch import matrix
+    from mobe.core.domain.messaging.dispatch import matrix
 
     node = replace(
         store.node(_gid, "worker"),
@@ -791,7 +791,7 @@ def test_actor_requires_tier_uses_static_matrix_selection(
     launch = tmp_path / "launch.yaml"
     launch.write_text("cwd: /tmp\nargs: [--headless]\n")
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.probe._subprocess_runner",
+        "mobe.core.runtime.harness.probe._subprocess_runner",
         lambda *_: pytest.fail("PAC selection probed a harness"),
     )
     resolved = FileLaunchResolver(tmp_path)("launch.yaml", node)
@@ -971,7 +971,7 @@ def test_service_logs_a_repeating_skip_once_not_every_tick(graph, tmp_path: Path
 def test_service_logs_a_slow_reconcile(
     graph, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import mobe.daemon.impl.pac.actors.daemon as pac_actor
+    import mobe.core.domain.pac.actors.daemon as pac_actor
 
     class SlowRuntime(FakeRuntime):
         def observe(self, actor_name: str) -> RuntimeObservation:

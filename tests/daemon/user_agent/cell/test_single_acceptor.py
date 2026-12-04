@@ -17,18 +17,18 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.adapters.user_delivery.actor import UserDeliveryActor
-from mobe.daemon.impl.adapters.user_delivery.receiver import (
+from mobe.core.domain.messaging.user_delivery.actor import UserDeliveryActor
+from mobe.core.domain.messaging.user_delivery.receiver import (
     ReceiverUserDelivery,
     UserDeliveryLedger,
     UserDeliveryRequest,
     UserDeliveryResult,
 )
-from mobe.daemon.impl.application.messaging.inbox_surface.send_targets.user import (
+from mobe.core.app.application.messaging.inbox_surface.send_targets.user import (
     accepts_owner_copy,
 )
-from mobe.daemon.impl.cells.model import CellMember
-from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.core.domain.cells.model import CellMember
+from mobe.core.engine import AdmissionResult
 from tests.daemon.conversations.user_target.user_target_support import boot_with_user_agent
 from tests.support.golden.app import ADAPTER, golden_daemon as golden_daemon
 from tests.support.identity.cell_push import edit_gateway, install_cell, user_agent_cell
@@ -249,7 +249,7 @@ def test_receiver_owns_is_exactly_the_injected_predicate(tmp_path) -> None:
 def test_prepare_delivery_passes_the_owner_through_without_profiles(
     tmp_path, actor_host
 ) -> None:
-    from mobe.daemon.impl.adapters.user_delivery.actor import (
+    from mobe.core.domain.messaging.user_delivery.actor import (
         DeliveryPrepared,
         PrepareDelivery,
     )

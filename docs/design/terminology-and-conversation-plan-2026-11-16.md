@@ -538,4 +538,4 @@ owner 2026-11-17：「message send 为什么要去掉 conversationid？actor 对
 
 ### 14.6 收口替代说明（2026-11-22）
 
-上文 §14.2、§14.5 中关于「一个群一个 space」与「成员各自从群 space 同步新消息后在本地投递唤醒（R12）」的早期裁定，已由 2026-11-18 的单机群聊决定及已合入 `dev` 的 GC1–GC4（#2956/#2968/#2972）取代：当前实现将群文档放在 owner 的 chat space 内，被唤醒成员的收件箱行经本地投递传输层接收端进入（`app._local_delivery.deliver` → `inbox.receive`，见 `src/mobe/daemon/impl/application/messaging/inbox_surface/groups/delivery.py`），沿用去重、入站准入、容量限制与重启重放语义。另：临时唤醒规则随后在 GC4-M（#3046）与 GC-R（#3054）中收敛为仅唤醒被显式 `@` 提及的 agent 成员（群回复默认 `@` 被回复消息作者）。
+上文 §14.2、§14.5 中关于「一个群一个 space」与「成员各自从群 space 同步新消息后在本地投递唤醒（R12）」的早期裁定，已由 2026-11-18 的单机群聊决定及已合入 `dev` 的 GC1–GC4（#2956/#2968/#2972）取代：当前实现将群文档放在 owner 的 chat space 内，被唤醒成员的收件箱行经本地投递传输层接收端进入（`app._local_delivery.deliver` → `inbox.receive`，见 `src/mobe/core/app/application/messaging/inbox_surface/groups/delivery.py`），沿用去重、入站准入、容量限制与重启重放语义。另：临时唤醒规则随后在 GC4-M（#3046）与 GC-R（#3054）中收敛为仅唤醒被显式 `@` 提及的 agent 成员（群回复默认 `@` 被回复消息作者）。

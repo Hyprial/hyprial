@@ -17,11 +17,11 @@ from pathlib import Path
 import pytest
 
 from tests.conftest import _fd_set
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox.authority.facade import DeliveryCustodyFacade
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox.authority.facade import DeliveryCustodyFacade
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 

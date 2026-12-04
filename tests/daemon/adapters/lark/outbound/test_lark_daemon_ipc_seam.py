@@ -13,7 +13,7 @@ from typing import Any
 
 from tests.kernel.ipc.local_ipc.memory_backend import MemoryPipeBackend
 
-from mobe.daemon.impl.adapters.lark.worker import daemon_link as worker
+from mobe.core.edge.adapters.platform.lark.worker import daemon_link as worker
 from mobe.kernel import listen_local_ipc
 from mobe.kernel.impl.manysys.ipc import local_ipc_backend
 

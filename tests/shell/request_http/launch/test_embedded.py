@@ -19,8 +19,8 @@ from typing import Any
 
 import pytest
 
-from mobe.shell.impl.request_http import serve
-from mobe.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.edge.api.request_http import serve
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 from tests.shell.request_http.launch.support import (
     ACTOR,
     CALLS,

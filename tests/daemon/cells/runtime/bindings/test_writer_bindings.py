@@ -11,9 +11,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.cells.codec import encode
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from mobe.daemon.impl.cells.ports import CellSpec
+from mobe.core.domain.cells.codec import encode
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.domain.cells.ports import CellSpec
 from mobe.kernel import keyed_cell_id, subject_cell_id
 
 from tests.daemon.cells.runtime.cell_runtime_support import (

@@ -11,12 +11,12 @@ from __future__ import annotations
 import threading
 import time
 
-from mobe.daemon.impl.harnesses.codex import CodexInteractiveAppServer
-from mobe.daemon.impl.harnesses.codex.carrier import CodexInteractiveCarrier
-from mobe.daemon.impl.harnesses.codex.observation.whole_session import (
+from mobe.core.edge.adapters.harness.codex import CodexInteractiveAppServer
+from mobe.core.edge.adapters.harness.codex.carrier import CodexInteractiveCarrier
+from mobe.core.edge.adapters.harness.codex.observation.whole_session import (
     WholeTerminalTurns,
 )
-from mobe.daemon.impl.harnesses.codex.transport import open_app_server_connection
+from mobe.core.edge.adapters.harness.codex.transport import open_app_server_connection
 
 from .support import (
     ACTOR,

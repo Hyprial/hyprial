@@ -12,14 +12,14 @@ import pytest
 from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
-from mobe.daemon.impl.application import DaemonApplication,DaemonRequestError
-from mobe.daemon.impl.ipc.params import _peer_process_id
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
-from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.app.application import DaemonApplication,DaemonRequestError
+from mobe.core.edge.api.ipc.params import _peer_process_id
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
 from mobe.kernel import canonical_agent_uri
-from mobe.shell.impl.cli.commands.workflow.control import _WorkflowNotificationSender
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.cli.commands.workflow.control import _WorkflowNotificationSender
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
 
 
 OWNER = "op"

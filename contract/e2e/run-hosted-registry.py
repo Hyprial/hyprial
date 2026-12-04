@@ -223,7 +223,7 @@ faulthandler.register(signal.SIGUSR2, file=stack_dump, all_threads=True)
 loaded = {}
 timing = {}
 source_check = 0.0
-native_layout = (root / 'src/mobe/shell/impl/cli/runtime/entry.py').is_file()
+native_layout = (root / 'src/mobe/cli/runtime/entry.py').is_file()
 names = (('shell.impl.cli.runtime.entry', 'daemon.impl.application', 'identity.impl.agents.registry')
          if native_layout else ('cli', 'daemon.application', 'daemon.owner_migration', 'agents.registry'))
 for name in names:

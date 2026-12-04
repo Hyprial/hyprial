@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.identity import SecretResolver
 from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.ipc.contracts.agent.test_read_specs import app as app

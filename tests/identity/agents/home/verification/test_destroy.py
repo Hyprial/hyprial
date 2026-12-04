@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.composition import AgentSessionDomains, CorrelatedDomainEvents, DomainCommandError
-from mobe.daemon.impl.composition.views import AgentDirectoryFacade
+from mobe.core.app.composition import AgentSessionDomains, CorrelatedDomainEvents, DomainCommandError
+from mobe.core.app.composition.views import AgentDirectoryFacade
 from mobe.identity import AgentDestroySettled
 from mobe.kernel import PortAdmission
 

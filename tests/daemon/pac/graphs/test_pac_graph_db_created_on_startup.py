@@ -17,11 +17,11 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
 from mobe.kernel import DaemonStartupPhase
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.transport.zenoh.config import ZenohConfig
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.adapters.transport.transport.zenoh.config import ZenohConfig
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 # The tables `store.SCHEMA` creates; asserted by name so a database that exists
 # but was never migrated still fails.

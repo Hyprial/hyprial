@@ -17,8 +17,8 @@ from pathlib import Path
 import pytest
 
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
 
 from ..test_pi_controlled_loader import _real_p22_context
 

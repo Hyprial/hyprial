@@ -5,10 +5,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.application.messaging.status.views import _StatusViewsMixin
-from mobe.daemon.impl.org.network.ipc import _translate
-from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.core.app.application.messaging.status.views import _StatusViewsMixin
+from mobe.core.domain.cells.kinds.org.network.ipc import _translate
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.kernel import DaemonRequestError, example_to_json
 
 from .test_producer_examples import example
@@ -39,7 +39,7 @@ def test_hosts_examples_match_status_producer():
 
 
 def test_top_examples_match_required_snapshot_fields(tmp_path):
-    from mobe.daemon.impl.operations.top import build_top_snapshot
+    from mobe.core.app.operations.top import build_top_snapshot
 
     result = build_top_snapshot(
         state_dir=tmp_path,
@@ -60,8 +60,8 @@ def test_top_examples_match_required_snapshot_fields(tmp_path):
 
 
 def test_not_ready_examples_use_handler_messages():
-    from mobe.daemon.impl.request_catalog.org.network_specs import org_publish
-    from mobe.daemon.impl.request_catalog.org.view_specs import hosts, top_snapshot
+    from mobe.core.edge.api.request_catalog.org.network_specs import org_publish
+    from mobe.core.edge.api.request_catalog.org.view_specs import hosts, top_snapshot
 
     for method, handler in (
         ("hosts", hosts),
@@ -138,7 +138,7 @@ def test_execute_steps_match_actual_bootstrap_producer(tmp_path):
 
 
 def test_repair_examples_match_real_recovery_and_create(tmp_path):
-    from mobe.daemon.impl.org.network.directory import InvalidDeviceQuarantine
+    from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
     from tests.daemon.org.network.test_org_network_service import FakeFs
 
     fs = FakeFs()

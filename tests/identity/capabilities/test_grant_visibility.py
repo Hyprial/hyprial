@@ -8,7 +8,7 @@ import pytest
 
 from tests.daemon.ipc.contracts.agent.grant_simulation.test_grant_simulation import online as online, server as server, app as app
 
-from mobe.identity.impl.agents.runtime.visibility import (
+from mobe.core.domain.cells.kinds.agent.runtime.visibility import (
     CallerIdentity,
     GrantRecord,
     GrantScopeError,
@@ -152,7 +152,7 @@ def test_cli_visibility_audit(online) -> None:
 
     from typer.testing import CliRunner
 
-    from mobe.shell.impl.cli.runtime import entry as cli
+    from mobe.cli.runtime import entry as cli
 
     runner = CliRunner()
 
@@ -187,7 +187,7 @@ def test_cli_visibility_audit_applies_grants_and_the_operator_exemption(online) 
 
     from typer.testing import CliRunner
 
-    from mobe.shell.impl.cli.runtime import entry as cli
+    from mobe.cli.runtime import entry as cli
 
     runner = CliRunner()
 

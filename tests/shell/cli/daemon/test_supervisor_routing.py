@@ -18,14 +18,14 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.operations.service import ServiceConfig, ServiceManager
+from mobe.core.app.operations.service import ServiceConfig, ServiceManager
 from mobe.kernel import DaemonLaunchResult, ipc_errors
-from mobe.shell.impl.cli.commands.common import daemon_stop
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from mobe.shell.impl.cli.commands.daemon import service as service_module
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import daemon_stop
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.daemon import service as service_module
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 class FakeRunner:
@@ -316,7 +316,7 @@ def test_an_unsupervised_daemon_does_not_wait_forever_behind_a_healthy_owner(
     instead of lingering as a second process."""
 
     from mobe.daemon import DaemonStateOwnershipFence
-    from mobe.shell.impl.cli.commands.daemon import commands as daemon_commands
+    from mobe.cli.commands.daemon import commands as daemon_commands
 
     services = SimpleNamespace(
         _daemon_probe=lambda timeout=0.5: {"daemon": {"pid": 4242}},

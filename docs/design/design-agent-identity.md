@@ -151,7 +151,7 @@ class LaunchSpec(src/mobe/pac/lifecycle.py):
 在 dev `09ff4a3248b07626edc2fa832def0d38177b745c`：
 
 - daemon managed CREATE 的前向计划为 `agent.create → route.persona.ensure → agent.bind → harness.ensure → [仅 spec.session 非空] session.register → route.managed.ensure`。出处：`src/mobe/daemon/lifecycle_manager.py:1179–1209`；`:1247–1249` 将 CREATE 接到该计划，`:917–935` 顺序执行，`:1083–1091` 逐步等待完成回执。
-- `mobe start` managed headless 在 `src/mobe/cli.py:5660–5668` 先调用 `_create_agent_for_start`，`:5690` 才请求 `lifecycle.start`。CLI 托管 TUI 的创建／Popen 站点分别为 claude `4619/4834`、pi `5126/5217`、codex `5327/5374`。
+- `mobe start` managed headless 在 `src/mobe/cli/__main__.py:5660–5668` 先调用 `_create_agent_for_start`，`:5690` 才请求 `lifecycle.start`。CLI 托管 TUI 的创建／Popen 站点分别为 claude `4619/4834`、pi `5126/5217`、codex `5327/5374`。
 - 外部已运行会话直接 `session.register` 时，`src/mobe/daemon/application.py:3573–3588` 调 `_ensure_agent`，可补建或更新记录；不能把这个兼容入口概括成全部启动路径。恢复入口另列验收，不能以注册事件作为每条路径都有的锚点。
 
 以上是冻结源码的执行路径证据，**不是 OS 进程时间线实测，也不证明全部崩溃／并发／恢复路径正确**。

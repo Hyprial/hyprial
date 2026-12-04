@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from mobe.daemon.impl.cells.params import (
+from mobe.core.domain.cells.params import (
     DELIVERY_BODY_RETENTION_MS,
     PARAM_SOURCE_KINDS,
     ParamSpec,

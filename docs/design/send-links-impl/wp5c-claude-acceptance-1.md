@@ -9,7 +9,7 @@ ACCEPTED
 ## 逐项结论
 
 1. 信号 —— PASS
-   - `claude.py:278` 会话级 hook 新增 `UserPromptSubmit` → `python -m mobe.biz.impl.turn_pulse --signal-dir <turns>/start`，timeout 5；`grep -n UserPromptSubmit claude.py` 恰 1 行；golden（test_launch.py）逐字节更新；L5 断言 SessionStart 不含 turn_pulse。
+   - `claude.py:278` 会话级 hook 新增 `UserPromptSubmit` → `python -m mobe.core.app.turn_pulse --signal-dir <turns>/start`，timeout 5；`grep -n UserPromptSubmit claude.py` 恰 1 行；golden（test_launch.py）逐字节更新；L5 断言 SessionStart 不含 turn_pulse。
    - start 与 Stop 同一 reportId：L1 断言 `ended[0].reportIds == [started[0].reportId]`。
    - 未闭合 turn 上再来 start → 先报 `ended(status=failed)` 再开新 turn，帧序 started/ended/started（L6）。
    - 迟到 start 被吸收（origin read→pulse），不产生第二个 started（L3）。

@@ -19,14 +19,14 @@ import pytest
 from tests.support.pac.migrations import strip_tick_v19
 from typer.testing import CliRunner
 
-from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
 from mobe.identity import PacError
-from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_node, close_graph, create_graph
-from mobe.daemon.impl.pac.actors.coordinator import request_actor_stop
-from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.domain.pac.graphs.edits import activate_graph, add_node, close_graph, create_graph
+from mobe.core.domain.pac.actors.coordinator import request_actor_stop
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 OWNER = "acme"
 MACHINE = "test-node"
@@ -178,7 +178,7 @@ def test_rewritten_graphs_stay_operable_flag_close_stop(state: Path) -> None:
         )
         assert store.node(graph_id, "helper-work").flag is True
         # graph lifecycle: the rewritten creator closes their graph
-        from mobe.daemon.impl.pac.graphs.edits import close_graph
+        from mobe.core.domain.pac.graphs.edits import close_graph
 
         close_graph(store, graph_id, actor=_registered(state, "allen"))
         assert store.graph(graph_id)["closed_at"] is not None
@@ -239,7 +239,7 @@ def test_migration_status_cli_lists_the_kept_owners(
     path = _build_v7_database(state)
     # one write-open CLI command runs the pending v7->v8 rewrite; the status
     # surface is read-only and reports whatever the last migration recorded
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.storage.store import PacGraphStore
     PacGraphStore(path).close()
     result = CliRunner().invoke(_cli_root_app, ["workflow", "migration", "status", "--json"])
     assert result.exit_code == 0, result.output
@@ -257,7 +257,7 @@ def test_migration_status_cli_lists_the_kept_owners(
 
 def test_cursor_floor_and_journal_do_not_move_across_the_upgrade(state: Path) -> None:
     """B1: the rewrite is invisible to the event stream by design."""
-    from mobe.daemon.impl.pac.graphs.subscription import snapshot
+    from mobe.core.domain.pac.graphs.subscription import snapshot
 
     path = _build_v7_database(state)
     store = PacGraphStore(path)

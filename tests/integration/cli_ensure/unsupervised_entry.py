@@ -10,7 +10,7 @@ one seam before it runs the unmodified CLI: the platform answer of
 
 from __future__ import annotations
 
-from mobe.shell.impl.cli.commands.daemon import service
+from mobe.cli.commands.daemon import service
 
 
 def _unsupported():

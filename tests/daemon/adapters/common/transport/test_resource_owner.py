@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from mobe.daemon.impl.adapters.common.transport import (
+from mobe.core.edge.adapters.platform.common.transport import (
     ResourceCloseState,
     TransportResourceOwner,
 )

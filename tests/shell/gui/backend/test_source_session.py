@@ -13,12 +13,12 @@ from typing import Any
 import pytest
 
 from mobe.kernel import harden_private_path
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.backend import lifecycle
-from mobe.shell.impl.gui.backend import source as backend_source
-from mobe.shell.impl.gui.backend.admission import SourceAdmission
-from mobe.shell.impl.gui.backend.config import host_argv
-from mobe.shell.impl.gui.errors import GuiError
+from mobe.gui import launcher
+from mobe.gui.backend import lifecycle
+from mobe.gui.backend import source as backend_source
+from mobe.gui.backend.admission import SourceAdmission
+from mobe.gui.backend.config import host_argv
+from mobe.gui.errors import GuiError
 
 
 REPOSITORY = Path(__file__).resolve().parents[4]
@@ -623,7 +623,7 @@ def _installed_plan(tmp_path: Path, *, open_browser: bool) -> launcher.GuiLaunch
         frontend_argv=(
             sys.executable,
             "-m",
-            "mobe.shell.impl.gui.host",
+            "mobe.gui.host",
             "serve",
             "--root",
             str(assets),

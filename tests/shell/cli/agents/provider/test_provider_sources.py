@@ -13,7 +13,7 @@ import pytest
 
 from mobe.kernel import ipc_errors
 
-from mobe.shell.impl.cli.commands.agent.provider import (
+from mobe.cli.commands.agent.provider import (
     PROVIDER_SOURCE_FILES,
     ProviderSourceError,
     resolve_provider_sources,

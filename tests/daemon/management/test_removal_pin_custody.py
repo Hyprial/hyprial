@@ -10,8 +10,8 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessAdapterRegistrationProjection
-from mobe.daemon.impl.operations.management import (
+from mobe.core.runtime.harness.runtime.ports import HarnessAdapterRegistrationProjection
+from mobe.core.app.operations.management import (
     AdapterRegistrySnapshot,
     AdapterRemovalTransaction,
     ManagementError,

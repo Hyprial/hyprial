@@ -26,15 +26,15 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.identity import UserStore, identity_slug
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.support.runtime._owned_applications import close_application
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 OWNER = "Carol.jones@example.com"

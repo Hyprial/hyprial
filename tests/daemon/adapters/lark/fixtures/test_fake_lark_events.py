@@ -35,8 +35,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.contracts.endpoint import LARK_BASE_URL_ENV
-from mobe.daemon.impl.adapters.lark.outbound.stream import LarkEventStream
+from mobe.core.edge.adapters.platform.lark.contracts.endpoint import LARK_BASE_URL_ENV
+from mobe.core.edge.adapters.platform.lark.outbound.stream import LarkEventStream
 
 ROOT = Path(__file__).resolve().parents[5]
 SCENARIOS = ROOT / "contract" / "e2e"

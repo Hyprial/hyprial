@@ -10,22 +10,22 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import AgentRegistry
-from mobe.identity.impl.agents.home.environment import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.environment import (
     ChildEnvironmentLaunch,
     CompleteChildEnvironment,
     compose_worker_child_launch,
 )
-from mobe.identity.impl.agents.runtime.context import (
+from mobe.core.domain.cells.kinds.agent.runtime.context import (
     AgentRuntimeContext,
     resolve_agent_runtime_context,
 )
-from mobe.daemon.impl.api import HarnessDelivery
+from mobe.core.app.api import HarnessDelivery
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.agent_sdk import (
+from mobe.core.edge.adapters.harness.agent_sdk import (
     ClaudeAgentSdkProcess,
 )
-from mobe.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
+from mobe.core.runtime.harness.worker_channel import WorkerChannel, build_worker_channel
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 

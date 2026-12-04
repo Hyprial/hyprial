@@ -63,7 +63,7 @@ node packaging/clients/scripts/build-release.cjs \
 - 目标 `uv.lock` 必须通过 `uv lock --check`；锁与 `pyproject.toml` 不一致时返回
   `TARGET_LOCK_MISMATCH`，不得先构建 wheel。
 - 用钉定 uv 在隔离 HOME/runtime 中启动目标
-  `python -m mobe.shell.impl.request_http serve --launch-nonce-stdin`，经 stdin 送 nonce，
+  `python -m mobe.core.edge.api.request_http serve --launch-nonce-stdin`，经 stdin 送 nonce，
   读 `server.json` 与 `/daemon/request`，断言 `launchNonce`、`httpContractVersion`、
   `hostContractVersion`、`hostContract.launch`、`requiredPhases` 与 `requiredMethods` 可调用
   （`NATIVE-HOST-CONTRACT.md` §3）；失败返回 `CONTRACT_MISMATCH`。不触碰真实 daemon/home。

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AdapterInstanceRef,
     CustodyReceipt,
     HydratedEvent,
@@ -16,14 +16,14 @@ from mobe.daemon.impl.adapters.contracts import (
     frozen_json_digest_v1,
     freeze_json_v1,
 )
-from mobe.daemon.impl.adapters.slack import (
+from mobe.core.edge.adapters.platform.slack import (
     SlackHttpResult,
     SlackCredentials,
     SlackEventCodec,
     SlackOnboarding,
     SlackSocketRuntime,
 )
-from mobe.daemon.impl.adapters.common.transport import (
+from mobe.core.edge.adapters.platform.common.transport import (
     HttpEffectObservation,
     HttpEffectState,
     HttpRequestPhase,

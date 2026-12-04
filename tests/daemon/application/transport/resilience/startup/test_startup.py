@@ -20,8 +20,8 @@ from ..support import (
     _write_json,
     short_state_root as short_state_root,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_owned_daemon_cleanup_never_signals_an_already_reaped_birth() -> None:

@@ -6,8 +6,8 @@ import copy
 import json
 from pathlib import Path
 
-from mobe.shell.impl.cli.runtime import entry as cli
-from mobe.shell.impl.cli.surface import (
+from mobe.cli.runtime import entry as cli
+from mobe.cli.surface import (
     REGENERATE_COMMAND,
     extract_cli_surface,
     format_cli_surface_diff,

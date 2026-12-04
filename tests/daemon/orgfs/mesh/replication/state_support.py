@@ -27,7 +27,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from tests.daemon.orgfs.contracts.support.network import FakeNetwork, FakeSession
 from tests.daemon.orgfs.runtime_state.support import Peer, Peers

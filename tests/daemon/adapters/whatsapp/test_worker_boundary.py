@@ -8,7 +8,7 @@ import pytest
 
 
 def test_daemon_import_surface_never_imports_tryx_native_package() -> None:
-    root = Path(__file__).resolve().parents[4] / "src/mobe/daemon/impl/adapters/whatsapp"
+    root = Path(__file__).resolve().parents[4] / "src/mobe/core/edge/adapters/platform/whatsapp"
     assert root.is_dir()
     violations = []
     for path in root.rglob("*.py"):
@@ -24,11 +24,11 @@ def test_daemon_import_surface_never_imports_tryx_native_package() -> None:
 
 
 def test_default_worker_command_is_child_only_and_contains_no_token_or_state_secret(tmp_path: Path) -> None:
-    from mobe.daemon.impl.adapters.whatsapp import whatsapp_worker_command
+    from mobe.core.edge.adapters.platform.whatsapp import whatsapp_worker_command
 
     command = whatsapp_worker_command()
     assert command[:2] == (sys.executable, "-m")
-    assert command[-1] == "mobe.daemon.impl.adapters.whatsapp.worker.tryx_driver"
+    assert command[-1] == "mobe.core.edge.adapters.platform.whatsapp.worker.tryx_driver"
     joined = " ".join(command)
     assert "token" not in joined.lower()
     assert str(tmp_path) not in joined
@@ -36,7 +36,7 @@ def test_default_worker_command_is_child_only_and_contains_no_token_or_state_sec
 
 def test_package_import_keeps_tryx_out_of_daemon_modules() -> None:
     before = {name for name in sys.modules if name == "tryx" or name.startswith("tryx.")}
-    import mobe.daemon.impl.adapters.whatsapp as whatsapp
+    import mobe.core.edge.adapters.platform.whatsapp as whatsapp
 
     assert whatsapp.ArtifactStatus.unavailable("x").available is False
     after = {name for name in sys.modules if name == "tryx" or name.startswith("tryx.")}
@@ -46,7 +46,7 @@ def test_package_import_keeps_tryx_out_of_daemon_modules() -> None:
 def test_private_store_keeps_cursor_and_unknown_submission_across_reopen(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.adapters.whatsapp.worker.store import NativeStore
+    from mobe.core.edge.adapters.platform.whatsapp.worker.store import NativeStore
 
     event = {
         "messageId": "wamid-1",
@@ -73,8 +73,8 @@ def test_private_store_keeps_cursor_and_unknown_submission_across_reopen(
 def test_actual_w1_generation_restart_reuses_instance_durable_store_and_fence(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.adapters.whatsapp.worker.store import NativeStore
-    from mobe.daemon.impl.adapters.worker import NativeSessionWriterLock
+    from mobe.core.edge.adapters.platform.whatsapp.worker.store import NativeStore
+    from mobe.core.edge.adapters.platform.worker import NativeSessionWriterLock
 
     first_lock = NativeSessionWriterLock(tmp_path, "whatsapp", "wa-main", 7)
     first_lock.acquire()
@@ -118,7 +118,7 @@ def test_actual_w1_generation_restart_reuses_instance_durable_store_and_fence(
 def test_legacy_generation_store_migrates_once_without_resending_unknown(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.adapters.whatsapp.worker.store import NativeStore
+    from mobe.core.edge.adapters.platform.whatsapp.worker.store import NativeStore
 
     instance_dir = tmp_path / "adapters" / "whatsapp" / "wa-main"
     legacy_dir = instance_dir / "7" / "native-session"
@@ -139,7 +139,7 @@ def test_legacy_generation_store_migrates_once_without_resending_unknown(
 def test_durable_store_has_one_instance_writer_across_w1_generations(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.adapters.whatsapp.worker.store import NativeStore
+    from mobe.core.edge.adapters.platform.whatsapp.worker.store import NativeStore
 
     instance_dir = tmp_path / "adapters" / "whatsapp" / "wa-main"
     first = NativeStore.for_worker_session(instance_dir / "7" / "native-session")
@@ -158,7 +158,7 @@ def test_durable_store_has_one_instance_writer_across_w1_generations(
 def test_unknown_reconcile_advances_only_from_correlated_native_receipt_or_echo(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.adapters.whatsapp.worker.store import NativeStore
+    from mobe.core.edge.adapters.platform.whatsapp.worker.store import NativeStore
 
     store = NativeStore(tmp_path)
     try:

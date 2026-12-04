@@ -18,8 +18,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.harnesses.agent_sdk import AGENT_SDK_VERSION, sdk_worker_command
-from mobe.identity.impl.agents.runtime.context import derive_runtime_roots
+from mobe.core.edge.adapters.harness.agent_sdk import AGENT_SDK_VERSION, sdk_worker_command
+from mobe.core.domain.cells.kinds.agent.runtime.context import derive_runtime_roots
 
 
 RUNNER = Path(__file__).resolve().parents[4] / "contract/e2e/run-real-harness-loopback.py"

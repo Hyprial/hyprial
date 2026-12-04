@@ -13,9 +13,9 @@ from pathlib import Path
 import pytest
 
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 from mobe.identity import EXPECTED_IDENTITY_GENERATION_ENV
-from mobe.shell.impl.login.generation import (
+from mobe.core.app.login.generation import (
     IdentityGenerationStale,
     next_identity_generation,
     read_identity_generation,
@@ -23,7 +23,7 @@ from mobe.shell.impl.login.generation import (
     take_expected_generation,
     verify_expected_generation,
 )
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 from .support import _environment
 
@@ -70,7 +70,7 @@ def test_a_real_daemon_child_exiting_76_is_mapped_to_superseded(
     import subprocess
     import sys
 
-    from mobe.shell.impl.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
+    from mobe.core.app.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
 
     _environment(tmp_path, monkeypatch)
     _no_daemon(monkeypatch)
@@ -104,7 +104,7 @@ def test_a_real_daemon_child_exiting_76_is_mapped_to_superseded(
 
 
 def test_generation_stays_monotonic_across_logout(tmp_path: Path) -> None:
-    from mobe.shell.impl.login.generation import superseded_by
+    from mobe.core.app.login.generation import superseded_by
 
     assert next_identity_generation(tmp_path) == 1
     secrets = tmp_path / "secrets"

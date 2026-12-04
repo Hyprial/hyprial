@@ -21,7 +21,7 @@ Z-2 把它接进 `daemon run`；Z-3 关闭由此暴露的崩溃恢复缺口。
    §5（native 引擎的影响）、§6 的 Z-2 与 Z-3 两行、**§6.3 清单**（Z-1 复核留给 Z-2 的五项，开工前逐条认领）。
 2. 同目录 [`daemon-first.md`](daemon-first.md)：实施计划，含文件与行号。计划写于 Z-1 之前，行号已漂移，以当前 `dev` 为准。
 3. 仓库根 `AGENTS.md`。
-4. Z-1 的产物：`src/mobe/daemon/impl/application/onboarding/bootstrap/{wire,dispatcher,peer}.py` 的文件头决策块。
+4. Z-1 的产物：`src/mobe/core/app/application/onboarding/bootstrap/{wire,dispatcher,peer}.py` 的文件头决策块。
 
 ## 范围
 
@@ -89,11 +89,11 @@ Z-3：
 ## 与其他在途工作的关系
 
 - **CLI → daemon request 14 组集成**（另一位开发者，逐组 PR）：不要改
-  `src/mobe/daemon/impl/request_http/**`、`src/mobe/daemon/impl/http_contract/**`、kernel `ipc_errors.py`、
-  `src/mobe/shell/impl/cli/commands/common/support.py`、`contract/daemon-request/openapi.json`。
+  `src/mobe/core/app/request_http/**`、`src/mobe/core/app/http_contract/**`、kernel `ipc_errors.py`、
+  `src/mobe/cli/commands/common/support.py`、`contract/daemon-request/openapi.json`。
   `daemon/impl/request_catalog/**` 也在他们的改动范围内，本交接不需要动它。若发现必须改上述任何一处，
   停下并在 PR 评论里说明。方法一经声明，在 bootstrap 阶段的返回码是 `ACCOUNT_REQUIRED`（Z-1 已实现），不要改这个语义。
-- **GUI 线 PR 3**（进行中）：改 `src/mobe/shell/impl/gui/**` 与 `gui/**`。本交接不碰这两处。
+- **GUI 线 PR 3**（进行中）：改 `src/mobe/gui/**` 与 `gui/**`。本交接不碰这两处。
   `daemon/impl/application/onboarding/gui_host.py` 的 `run_promoted` 如需搬到 daemon 侧共用，可以搬，
   但 GUI 路径的行为与其测试必须保持通过。
 - **#2830（Z-8a–c，每个 home 一个 OS 服务）**：暂缓，未合入。本交接不依赖它，也不要在本 PR 里注册或改动 OS 服务。

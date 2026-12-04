@@ -4,8 +4,8 @@ from dataclasses import FrozenInstanceError, replace
 
 import pytest
 
-from mobe.daemon.impl.pac.contracts.expansion.types import PreparedExpansion
-from mobe.daemon.impl.pac.contracts.workflow import load_workflow_text
+from mobe.core.domain.pac.contracts.expansion.types import PreparedExpansion
+from mobe.core.domain.pac.contracts.workflow import load_workflow_text
 from mobe.kernel import interface as kernel_contracts
 from mobe.kernel.impl.contracts.daemon import lifecycle_budgets
 

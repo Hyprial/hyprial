@@ -18,13 +18,13 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import AgentRegistry
-from mobe.identity.impl.agents.home.environment import compose_worker_child_launch
-from mobe.identity.impl.agents.runtime import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.environment import compose_worker_child_launch
+from mobe.core.domain.cells.kinds.agent.runtime import (
     resolve_agent_runtime_context,
 )
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.pi.loader import (
+from mobe.core.edge.adapters.harness.pi.loader import (
     PI_CONTROLLED_LOADER,
     PI_SUPPORTED_MAX_VERSION,
     pi_version_supported,
@@ -34,11 +34,11 @@ from mobe.daemon.impl.harnesses.pi.loader import (
     pi_loader_probe_argv,
     pi_sdk_launch_from_runtime_context,
 )
-from mobe.daemon.impl.harnesses.pi.rpc_client import PI_MOBE_EXTENSION, PiRpcClient
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
-from mobe.identity.impl.provider_auth import HelperOutcome, ProviderAuthCoordinator
+from mobe.core.edge.adapters.harness.pi.rpc_client import PI_MOBE_EXTENSION, PiRpcClient
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
+from mobe.core.edge.adapters.provider.provider_auth import HelperOutcome, ProviderAuthCoordinator
 from mobe.identity import RuntimeCapabilityStore
-from mobe.daemon.impl.transfer.archive.session_files import (
+from mobe.core.engine.transfer.archive.session_files import (
     locate_session_file,
     session_target_path,
 )
@@ -616,8 +616,8 @@ if (settings.getDefaultThinkingLevel() !== undefined) throw new Error('reload di
 def test_operator_rebind_recovers_real_pi_corruption_without_erasing_evidence(
     tmp_path: Path, chmod_before_rebind: bool,
 ):
-    from mobe.identity.impl.agents import AgentConfigError
-    from mobe.identity.impl.agents.config_rebind.service import run_config_rebind
+    from mobe.core.domain.cells.kinds.agent import AgentConfigError
+    from mobe.core.domain.cells.kinds.agent.config_rebind.service import run_config_rebind
 
     registry, _repository, cwd, context, _channel, _complete = _real_p22_context(
         tmp_path, seeded_settings=False,

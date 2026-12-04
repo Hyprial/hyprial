@@ -12,13 +12,13 @@ from __future__ import annotations
 
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog.conversations import (
+from mobe.core.edge.api.request_catalog.conversations import (
     CONVERSATIONS_HISTORY_SPEC,
     CONVERSATIONS_LIST_SPEC,
 )
-from mobe.daemon.impl.request_catalog.conversations.examples import CONVERSATION_EXAMPLES
-from mobe.daemon.impl.request_catalog.conversations.group_examples import GROUP_ID
-from mobe.daemon.impl.request_catalog.message.send.specs import MESSAGE_SEND_SPEC
+from mobe.core.edge.api.request_catalog.conversations.examples import CONVERSATION_EXAMPLES
+from mobe.core.edge.api.request_catalog.conversations.group_examples import GROUP_ID
+from mobe.core.edge.api.request_catalog.message.send.specs import MESSAGE_SEND_SPEC
 from mobe.kernel import project_http_params_schema, validate_method_example_set
 
 GROUP = "g.groupexampleaaaaaaaaaaaaaa"

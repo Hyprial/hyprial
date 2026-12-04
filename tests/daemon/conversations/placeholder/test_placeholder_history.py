@@ -13,9 +13,9 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
-from mobe.daemon.impl.conversations import RecordEntry, SegmentStore, visible_messages
-from mobe.daemon.impl.delivery.ports import SOURCE_INBOX, SOURCE_SENDER_COPY
-from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.core.domain.messaging.conversations import RecordEntry, SegmentStore, visible_messages
+from mobe.core.domain.messaging.delivery.ports import SOURCE_INBOX, SOURCE_SENDER_COPY
+from mobe.core.domain.messaging.conversations.keys import direct_key
 from tests.daemon.conversations.conversation_support import record_lines
 from tests.daemon.conversations.document.document_support import (
     RecordDaemon,

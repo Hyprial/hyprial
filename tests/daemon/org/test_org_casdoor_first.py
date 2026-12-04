@@ -19,18 +19,18 @@ import urllib.request
 import pytest
 from tests.support.tailnet_membership import confirm_removal
 
-from mobe.daemon.impl.org.network.casdoor import (
+from mobe.core.domain.cells.kinds.org.network.casdoor import (
     CasdoorGroupError,
     HttpCasdoorGroups,
     casdoor_groups_for_home,
     load_casdoor_credentials,
 )
-from mobe.daemon.impl.org.network.casdoor.client import (
+from mobe.core.domain.cells.kinds.org.network.casdoor.client import (
     CasdoorCredentials,
     _urllib_transport,
 )
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 
 from .network.test_org_lifecycle import (  # noqa: F401 - fixtures
     BOB,
@@ -534,8 +534,8 @@ def test_one_client_per_credential_file_keeps_its_token_cache(tmp_path: Path) ->
 def test_the_daemon_ipc_path_wires_casdoor_into_the_service(runtime, home, tmp_path, monkeypatch) -> None:
     """Through ``_build_service``: a configured Casdoor gates ``org create``."""
 
-    from mobe.daemon.impl.org.network.casdoor import client as client_module
-    from mobe.daemon.impl.org.network.ipc import ipc_org_create
+    from mobe.core.domain.cells.kinds.org.network.casdoor import client as client_module
+    from mobe.core.domain.cells.kinds.org.network.ipc import ipc_org_create
     from mobe.kernel import DaemonRequestError
 
     from .network.test_org_lifecycle import _IpcApp

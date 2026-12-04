@@ -4,12 +4,12 @@ import ast
 import sqlite3
 from pathlib import Path
 import pytest
-from mobe.identity.impl.agents.actor.ports import BindAgentCommand
+from mobe.core.domain.cells.kinds.agent.actor.ports import BindAgentCommand
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessLaunchProjection
-from mobe.daemon.impl.lifecycle_manager import LifecycleOperation, LifecycleOperationConflict, LifecyclePorts, LifecycleProcessManager, LifecycleSpec, LifecycleState
-from mobe.daemon.impl.route_registration import RouteRegistrationIo
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.runtime.harness.runtime.ports import HarnessLaunchProjection
+from mobe.core.app.lifecycle_manager import LifecycleOperation, LifecycleOperationConflict, LifecyclePorts, LifecycleProcessManager, LifecycleSpec, LifecycleState
+from mobe.core.app.route_registration import RouteRegistrationIo
 
 from ..support import (
     TERMINAL_WAIT_SECONDS,
@@ -40,9 +40,9 @@ def test_manager_factory_registers_real_manager_for_common_cleanup(
 def test_manager_journal_uses_shared_state_persistence_authority(
     tmp_path: Path, actor_host
 ) -> None:
-    from mobe.daemon.impl.desired_state import DesiredStateStore
-    from mobe.daemon.impl.state_db import StateDatabase
-    from mobe.daemon.impl.state_persistence import StatePersistenceAuthority
+    from mobe.core.runtime.agent.desired_state import DesiredStateStore
+    from mobe.core.app.state_db import StateDatabase
+    from mobe.core.app.state_persistence import StatePersistenceAuthority
 
     state_db = StateDatabase(tmp_path / "saga.sqlite3")
     desired = DesiredStateStore(tmp_path / "desired.json", state_db)
@@ -189,15 +189,15 @@ def test_non_route_waiter_rejects_old_generation_before_current_completion(
 def test_business_core_has_no_pykka_or_daemon_application_dependency() -> None:
     root = Path(__file__).resolve().parents[6]
     route_files = tuple(
-        root / "src/mobe/daemon/impl/route_registration" / name
+        root / "src/mobe/core/app/route_registration" / name
         for name in ("__init__.py", "client.py", "commands.py", "io.py", "receipts.py")
     )
     manager_files = tuple(
-        root / "src/mobe/daemon/impl/lifecycle_manager" / name
+        root / "src/mobe/core/app/lifecycle_manager" / name
         for name in ("__init__.py", "process.py", "steps.py", "store.py", "vocabulary.py")
     )
     files = (
-        root / "src/mobe/daemon/impl/correlation/correlation.py",
+        root / "src/mobe/core/app/correlation/correlation.py",
         *route_files,
         *manager_files,
     )
@@ -210,11 +210,11 @@ def test_business_core_has_no_pykka_or_daemon_application_dependency() -> None:
             elif isinstance(node, ast.ImportFrom) and node.module:
                 imported.add(node.module)
     assert not any(name == "pykka" or name.startswith("pykka.") for name in imported)
-    assert "mobe.daemon.impl.application" not in imported
+    assert "mobe.core.app.application" not in imported
     manager_source = "\n".join(path.read_text() for path in manager_files)
     assert "would_change" not in manager_source
     assert "created_by_operation = 1" in manager_source
-    receipt_source = (root / "src/mobe/daemon/impl/lifecycle/lifecycle_receipts.py").read_text()
+    receipt_source = (root / "src/mobe/core/app/lifecycle/lifecycle_receipts.py").read_text()
     for domain in ("Agent", "Session", "Harness", "Route"):
         assert f"class {domain}LifecycleMutationPort" in receipt_source
     assert "expected_resource_token" in receipt_source

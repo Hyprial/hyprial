@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonRequestError
+from mobe.core.app.application import DaemonRequestError
 
 from tests.daemon.conversations.group_requests.group_request_support import (
     OWNER,

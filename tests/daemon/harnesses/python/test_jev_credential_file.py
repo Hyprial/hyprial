@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.python_worker import _python_worker as worker
-from mobe.daemon.impl.harnesses.python_worker._python_worker import CredentialLookup, resolve_credential
+from mobe.core.edge.adapters.harness.python_worker import _python_worker as worker
+from mobe.core.edge.adapters.harness.python_worker._python_worker import CredentialLookup, resolve_credential
 
 SENTINEL = "ts-sentinel-0f3c9b2e7a41d6"
 
@@ -161,7 +161,7 @@ def test_unavailable_error_keeps_the_permanent_code_and_names_where_to_configure
 
 def _run_worker(environment: dict[str, str]) -> tuple[list[dict[str, object]], str]:
     process = subprocess.run(
-        [sys.executable, "-m", "mobe.daemon.impl.harnesses.python_worker._python_worker", "--kind", "jev"],
+        [sys.executable, "-m", "mobe.core.edge.adapters.harness.python_worker._python_worker", "--kind", "jev"],
         input=(
             json.dumps(
                 {

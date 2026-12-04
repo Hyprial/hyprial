@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.forwarding import ForwardingSidecarController
-from mobe.daemon.impl.forwarding.slots import (
+from mobe.core.edge.services.forwarding import ForwardingSidecarController
+from mobe.core.edge.services.forwarding.slots import (
     TCP_SLOT_GROW_SPEC,
     slot_socket_paths,
 )
@@ -78,7 +78,7 @@ def test_growth_binds_a_slot_beyond_the_up_list(unix_controller) -> None:
 
 def test_slot_must_be_a_path_or_tcp_spec(unix_controller) -> None:
     owner, _paths = unix_controller
-    from mobe.daemon.impl.forwarding import ForwardingSidecarError
+    from mobe.core.edge.services.forwarding import ForwardingSidecarError
 
     with pytest.raises(ForwardingSidecarError):
         owner.map_peer("alice/dev-a", "tc://alice", "relative/slot")

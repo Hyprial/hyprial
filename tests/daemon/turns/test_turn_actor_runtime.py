@@ -8,9 +8,9 @@ from dataclasses import replace
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.core.engine import AdmissionResult
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
+from mobe.core.runtime.harness.turn_delivery.turn.turn_ports import (
     CloseTurnPumpCommand,
     EnqueueTurnCommand,
     SteerTurnCommand,
@@ -18,10 +18,10 @@ from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
     TurnResultProjection,
     TurnSteerIoCompleted,
 )
-from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
-from mobe.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
-from mobe.daemon.impl.api import HarnessDelivery
-from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import _CompletionRelay, _RecoveryReady
+from mobe.core.runtime.harness.turn_delivery.turn.turn_runtime import TurnRuntime
+from mobe.core.runtime.harness.streaming.process import StreamingTurnProcess
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.runtime.harness.turn_delivery.turn.turn_runtime import _CompletionRelay, _RecoveryReady
 
 
 def _wait_until(predicate: Callable[[], bool], timeout: float = 2.0) -> None:

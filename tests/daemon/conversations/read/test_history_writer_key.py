@@ -6,12 +6,12 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 
-from mobe.daemon.impl.application.messaging.inbox_surface.history import (
+from mobe.core.app.application.messaging.inbox_surface.history import (
     _conversation_authority,
 )
-from mobe.daemon.impl.cells.runtime import CellRuntime
-from mobe.daemon.impl.composition.conversations import OwnerHomePlacement
-from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.core.domain.cells.runtime import CellRuntime
+from mobe.core.app.composition.conversations import OwnerHomePlacement
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
 
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, identity_for
 

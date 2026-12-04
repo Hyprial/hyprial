@@ -73,7 +73,7 @@ def _example_arguments(example: str) -> list[list[str]]:
 def _accepted_flags(arguments: list[str]) -> set[str]:
     from typer.testing import CliRunner
 
-    import mobe.shell.impl.cli.runtime.entry as cli
+    import mobe.cli.runtime.entry as cli
 
     result = CliRunner().invoke(cli.app, [*arguments, "--help"])
     assert result.exit_code == 0, (arguments, result.output)

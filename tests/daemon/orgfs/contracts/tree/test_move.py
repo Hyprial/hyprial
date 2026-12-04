@@ -18,8 +18,8 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.orgfs import OrgFsError
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFsError
 from mobe.identity import DirectoryDevice
 
 

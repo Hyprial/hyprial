@@ -9,17 +9,17 @@ import pytest
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.forwarding import (
+from mobe.core.edge.services.forwarding import (
     ExposureStore,
     ForwardingSidecarController,
     ForwardingSidecarError,
     ForwardingSidecarSupervisor,
     validate_unix_exposure_target,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 FIXTURE = Path(__file__).resolve().parents[3] / 'tests/fixtures/network/fake_forwarding_sidecar.py'
 
@@ -127,7 +127,7 @@ def test_controller_round_trips_expose_unexpose_and_peer_key(
         environ={"FAKE_FORWARD_RECEIPT": str(receipt)},
     )
     if own_io:
-        from mobe.daemon.impl.forwarding import ForwardingControllerAuthority
+        from mobe.core.edge.services.forwarding import ForwardingControllerAuthority
 
         controller = ForwardingControllerAuthority(controller, actor_host=actor_host)
     try:
@@ -184,8 +184,8 @@ def test_network_peer_key_ipc_round_trip(
 ) -> None:
     """The v3 rename: network.whois is gone; network.peerKey answers."""
 
-    import mobe.daemon.impl.application.netendpoints.forwarding as application_module
-    from mobe.daemon.impl.application import DaemonApplication
+    import mobe.core.app.application.netendpoints.forwarding as application_module
+    from mobe.core.app.application import DaemonApplication
     from mobe.kernel import DaemonRequestError
 
     state = tmp_path / "state"
@@ -255,7 +255,7 @@ def test_service_cli_help_inventory() -> None:
 def test_proxy_v2_requires_a_unix_target() -> None:
     """A loopback TCP backend can't tell the sidecar from a local forger."""
 
-    from mobe.daemon.impl.forwarding import _normalize_exposure
+    from mobe.core.edge.services.forwarding import _normalize_exposure
 
     with pytest.raises(ForwardingSidecarError, match="requires a unix: target"):
         _normalize_exposure(
@@ -343,8 +343,8 @@ def test_skipped_exposures_are_visible_to_the_operator(
 ) -> None:
     """A persisted entry that no longer validates is reported, not dropped."""
 
-    from mobe.daemon.impl import application as application_module
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app import application as application_module
+    from mobe.core.app.application import DaemonApplication
 
     state = tmp_path / "state"
     state.mkdir()

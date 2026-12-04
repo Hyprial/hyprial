@@ -11,13 +11,13 @@ import anyio
 import pytest
 from mcp.client.session import ClientSession
 from mcp.shared.memory import create_client_server_memory_streams
-from mobe.daemon.impl.application import DaemonRequestError
+from mobe.core.app.application import DaemonRequestError
 from tests.support.agent_destroy import destroy_agent
-from mobe.daemon.impl.inbox_watch import Ok, Rejected, Unreachable
-from mobe.daemon.impl.mcp import SESSION_SUPERSEDED_CODE, DaemonRequestRejected, StatelessDaemonProxy, UnixDaemonConnectionFactory, run_channel_session
-from mobe.daemon.impl.mcp.channel import ownership as channel_module
-from mobe.daemon.impl.mcp.channel.ownership import _owner_process_alive, _read_process_identity
-from mobe.daemon.impl.mcp.channel.loops import _run_channel_heartbeat_loop, _run_channel_poll_loop, _watch_parent
+from mobe.core.app.inbox_watch import Ok, Rejected, Unreachable
+from mobe.core.edge.api.mcp import SESSION_SUPERSEDED_CODE, DaemonRequestRejected, StatelessDaemonProxy, UnixDaemonConnectionFactory, run_channel_session
+from mobe.core.edge.api.mcp.channel import ownership as channel_module
+from mobe.core.edge.api.mcp.channel.ownership import _owner_process_alive, _read_process_identity
+from mobe.core.edge.api.mcp.channel.loops import _run_channel_heartbeat_loop, _run_channel_poll_loop, _watch_parent
 
 from ..support import (
     FakeSupersedeDaemon,
@@ -526,7 +526,7 @@ async def test_watch_parent_exits_after_continuous_identity_mismatch(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     caplog.set_level(
-        "WARNING", logger="mobe.daemon.impl.mcp.channel.loops"
+        "WARNING", logger="mobe.core.edge.api.mcp.channel.loops"
     )
     moments = iter((100.0, 111.0))
     with anyio.fail_after(1):
@@ -575,7 +575,7 @@ async def test_watch_parent_missing_pid_exits_with_safe_reason(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     caplog.set_level(
-        "WARNING", logger="mobe.daemon.impl.mcp.channel.loops"
+        "WARNING", logger="mobe.core.edge.api.mcp.channel.loops"
     )
 
     def missing(_pid: int, _signal: int) -> None:
@@ -667,7 +667,7 @@ def test_orphaned_channel_subprocess_exits_despite_inherited_stdin(
     parent_src = textwrap.dedent(
         """
         import os, subprocess, sys
-        from mobe.daemon.impl.mcp.channel.ownership import _read_process_identity
+        from mobe.core.edge.api.mcp.channel.ownership import _read_process_identity
         state_dir = sys.argv[1]
         env = dict(os.environ)
         env["MOBE_HOME"] = state_dir
@@ -678,7 +678,7 @@ def test_orphaned_channel_subprocess_exits_despite_inherited_stdin(
         owner_identity = _read_process_identity(owner_pid)
         assert owner_identity is not None
         child = subprocess.Popen(
-            [sys.executable, "-m", "mobe.daemon.impl.mcp.entry", "claude-channel",
+            [sys.executable, "-m", "mobe.core.edge.api.mcp.entry", "claude-channel",
              "--actor", "orphan-probe", "--session-ref", "orphan-ref",
              "--cwd", state_dir, "--command", "claude", "--poll-interval", "0.1",
              "--owner-pid", str(owner_pid), "--owner-identity", owner_identity],

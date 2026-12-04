@@ -21,12 +21,12 @@ TURNS = SRC / "daemon/impl/application/actors/sessions/turns.py"
 
 _CONTRACT_ALLOWED = {
     "mobe.kernel",
-    "mobe.daemon.impl.inbox.contracts.api",
-    "mobe.daemon.impl.inbox.contracts.summary",
+    "mobe.core.domain.messaging.inbox.contracts.api",
+    "mobe.core.domain.messaging.inbox.contracts.summary",
 }
 _SETTLEMENT_ALLOWED = {
     "mobe.kernel",
-    "mobe.daemon.impl.inbox.contracts.api",
+    "mobe.core.domain.messaging.inbox.contracts.api",
 }
 
 _MECHANISM_FUNCTIONS = {"_answer_hook_request", "_answer_mechanism_result"}
@@ -64,7 +64,7 @@ def _iter_python(root: Path):
 
 
 def test_inbox_application_never_import_carriers() -> None:
-    forbidden = "mobe.daemon.impl.harnesses.carrier"
+    forbidden = "mobe.core.runtime.harness.carrier"
     for directory in ("inbox", "application"):
         for path in _iter_python(SRC / "daemon/impl" / directory):
             for module in _imported_modules(path):

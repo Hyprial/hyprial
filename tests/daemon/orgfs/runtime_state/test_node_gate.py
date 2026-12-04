@@ -10,7 +10,7 @@
 
 from __future__ import annotations
 
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
 from mobe.identity import DIRECTORY_DIR, DirectoryDevice
 
 from .support import Peer, Peers, eventually, holds, text

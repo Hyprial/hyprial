@@ -10,15 +10,15 @@ import os
 import sqlite3
 from pathlib import Path
 import pytest
-from mobe.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     Agent,
     AgentExistsError,
     AgentRegistry,
     InvalidAgentNameError,
 )
-from mobe.identity.impl.agents.registry import _base as registry_base
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.desired_state import (
+from mobe.core.domain.cells.kinds.agent.registry import _base as registry_base
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.runtime.agent.desired_state import (
     DesiredStateStore,
     InteractiveSession,
 )

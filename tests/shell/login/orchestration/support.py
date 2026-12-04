@@ -12,17 +12,17 @@ from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'tests/fixtures'))
 
 
-from mobe.daemon.impl.configuration.network_profile import NetworkProfile
-from mobe.daemon.impl.network import tailcat as tailcat_module
-from mobe.identity.impl.agents import AgentRegistry, SecretSource
-from mobe.identity.impl.device import DeviceRecord
+from mobe.core.app.configuration.network_profile import NetworkProfile
+from mobe.core.edge.adapters.transport.network import tailcat as tailcat_module
+from mobe.core.domain.cells.kinds.agent import AgentRegistry, SecretSource
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord
 from mobe.kernel import DaemonLaunchResult
 
 OLD = "old-owner"

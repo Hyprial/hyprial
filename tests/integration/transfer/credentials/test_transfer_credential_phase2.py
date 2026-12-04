@@ -14,8 +14,8 @@ from typing import Iterator, Mapping, Sequence
 
 import pytest
 
-from mobe.daemon.impl.transfer.archive.bundle import export_bundle, load_manifest
-from mobe.daemon.impl.transfer.archive.envelope import (
+from mobe.core.engine.transfer.archive.bundle import export_bundle, load_manifest
+from mobe.core.engine.transfer.archive.envelope import (
     CredentialInstall,
     CredentialPolicy,
     CredentialRecord,
@@ -30,7 +30,7 @@ from mobe.daemon.impl.transfer.archive.envelope import (
     seal_envelope,
     write_recipient_key,
 )
-from mobe.daemon.impl.transfer.landing.credentials import (
+from mobe.core.engine.transfer.landing.credentials import (
     CREDENTIAL_REAUTH_REQUIRED,
     CREDENTIAL_RESTORABLE,
     CREDENTIAL_RESTORED,
@@ -469,7 +469,7 @@ def test_apply_credential_landing_refuses_reparse_secrets_sqlite(
         return real_path_is_reparse(metadata)
 
     monkeypatch.setattr(
-        "mobe.daemon.impl.transfer.landing.credentials.path_is_reparse",
+        "mobe.core.engine.transfer.landing.credentials.path_is_reparse",
         _fake_path_is_reparse,
     )
 

@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.desired_state import (
+from mobe.core.runtime.agent.desired_state import (
     DesiredState,
     DesiredStateStore,
     InteractiveSession,
@@ -17,8 +17,8 @@ from mobe.daemon.impl.desired_state import (
 )
 
 from mobe.kernel import DesiredStateError, HarnessLaunchSpec
-from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
-from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
+from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow
+from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
 from mobe.kernel import LifecycleMutationRequest
 
 # Must match the canonical encoding used for composite shadow columns; the

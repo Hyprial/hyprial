@@ -22,8 +22,8 @@ RETIRED = (
 
 @pytest.mark.parametrize("method,params", RETIRED)
 def test_retired_route_config_twin_is_an_unknown_method(app, method, params):
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
-    from mobe.daemon.impl.request_catalog.migration import MIGRATED_METHODS, ROUTER_ONLY_METHODS
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog.migration import MIGRATED_METHODS, ROUTER_ONLY_METHODS
 
     assert METHOD_REGISTRY.get(method) is None
     assert method not in MIGRATED_METHODS
@@ -44,8 +44,8 @@ def test_offline_cli_refuses_without_changing_configuration(tmp_path):
 
 
 def test_interactive_peer_refused_before_writer(app, monkeypatch):
-    from mobe.daemon.impl.desired_state import InteractiveSession
-    from mobe.daemon.impl.mcp.channel import ownership
+    from mobe.core.runtime.agent.desired_state import InteractiveSession
+    from mobe.core.edge.api.mcp.channel import ownership
 
     app.desired_state.register_interactive(InteractiveSession(
         actor="agent:owner:node:interactive", cwd=str(app.mobe_home), command=("codex",),

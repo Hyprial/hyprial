@@ -15,8 +15,8 @@ GUI 网页及 `mobe gui dev` 已完成首批验收，作为后续基础。用户
 规划时 dev：`d7175833a845ee512cbefbe6b6f81fb567daa044`。实际开工、提交及合入前刷新并记录基线，不固定使用过期 SHA。
 
 - `gui/` 为共享 React + TypeScript + Vite 界面，页面、组件、样式、状态与适配层分别组织。
-- `src/mobe/shell/impl/cli/commands/common/support.py` 已有 `_daemon_request`：版本 1 换行 JSON IPC、请求 ID、超时及恢复等待。
-- `src/mobe/shell/impl/gui/adapter/host.py` 的 `daemon_request_callable()` 仍调用上述 CLI 客户端。已有 Unix socket／回环 TCP 适配不等于浏览器 HTTP API。
+- `src/mobe/cli/commands/common/support.py` 已有 `_daemon_request`：版本 1 换行 JSON IPC、请求 ID、超时及恢复等待。
+- `src/mobe/gui/adapter/host.py` 的 `daemon_request_callable()` 仍调用上述 CLI 客户端。已有 Unix socket／回环 TCP 适配不等于浏览器 HTTP API。
 - 本次基线未确认公共请求客户端已下沉 kernel，也未确认正式通用 HTTP 服务已交付。两项均应和底层 owner 对齐，不重复实现或宣称完成。
 - 旧成果来源包括冻结的 `intg/gui-app-core-20261008`、`intg/gui-next-20261027`。来源快照、文件与依赖必须逐项核对，禁止整分支合入覆盖当前 dev。
 

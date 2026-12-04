@@ -1,11 +1,11 @@
 """Owner reads bypass lossy hook/progress paths and preserve receipt fences."""
 import time
 
-from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
-from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_ports import CloseTurnPumpCommand
+from mobe.core.runtime.harness.turn_delivery.turn.turn_runtime import TurnRuntime
+from mobe.core.runtime.harness.turn_delivery.turn.turn_ports import CloseTurnPumpCommand
 from tests.daemon.turns.test_turn_actor_runtime import _enqueue, _wait_until
 from tests.daemon.cells.observability.mount.test_mount import composed as composed
-from mobe.daemon.impl.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
+from mobe.core.app.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
 from mobe.kernel import CHANNEL_PROTOCOL_VERSION
 
 

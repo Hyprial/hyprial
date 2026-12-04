@@ -10,8 +10,8 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import DaemonRequestError, canonical_agent_uri
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     DeliveryStatus,
@@ -23,10 +23,10 @@ from mobe.daemon.impl.inbox import (
     encode_status_frame,
     query_delivery_status,
 )
-from mobe.daemon.impl.transport import KeySpace, TransportSample
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.edge.adapters.transport.transport import KeySpace, TransportSample
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SENDER = "agent:alice:node-alice:sender"
 RECIPIENT = "agent:bob:node-bob:worker"

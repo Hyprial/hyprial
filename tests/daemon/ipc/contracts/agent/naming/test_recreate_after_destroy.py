@@ -17,9 +17,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.conversations.ids import default_conversation_id, endpoint_key
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.conversations.ids import default_conversation_id, endpoint_key
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
 from mobe.kernel import DaemonRequestError, canonical_agent_uri, ipc_errors
 from tests.kernel.actors.identity.support import application
 from tests.support.agent_destroy import destroy_agent

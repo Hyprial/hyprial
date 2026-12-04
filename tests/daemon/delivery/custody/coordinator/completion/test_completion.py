@@ -6,15 +6,15 @@ from dataclasses import replace
 from pathlib import Path
 import pytest
 from mobe.kernel import ActorCell
-from mobe.kernel.impl.actor_runtime import AdmissionResult, ActorState
+from mobe.core.engine import AdmissionResult, ActorState
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from mobe.daemon.impl.adapters.lark.contracts.reply_bridge import LarkReplyBridgeTransport
-from mobe.daemon.impl.inbox.actor import DeliveryCustodyCoordinator, DispatchIoCompleted, DispatchIoFailed, DispatchIoRequested, DispatchOutcome, DispatchOutcomeKind, InboxAuthorityTimeout
-from mobe.daemon.impl.inbox.actor.events import ReassociateIoCompletion, ReconcileIoHandoffs
-from mobe.daemon.impl.inbox.authority import DeliveryCustodyFacade
-from mobe.daemon.impl.inbox.contracts.api import InboxMessage
-from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.contracts.ports import (
+from mobe.core.edge.adapters.platform.lark.contracts.reply_bridge import LarkReplyBridgeTransport
+from mobe.core.domain.messaging.inbox.actor import DeliveryCustodyCoordinator, DispatchIoCompleted, DispatchIoFailed, DispatchIoRequested, DispatchOutcome, DispatchOutcomeKind, InboxAuthorityTimeout
+from mobe.core.domain.messaging.inbox.actor.events import ReassociateIoCompletion, ReconcileIoHandoffs
+from mobe.core.domain.messaging.inbox.authority import DeliveryCustodyFacade
+from mobe.core.domain.messaging.inbox.contracts.api import InboxMessage
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.contracts.ports import (
     CloseInboxCommand,
     InboxClosed,
     ReceiveMessageCommand,

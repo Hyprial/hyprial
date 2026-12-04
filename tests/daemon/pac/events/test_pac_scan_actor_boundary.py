@@ -8,11 +8,11 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.pac.actors import daemon as actor_daemon
-from mobe.daemon.impl.pac.actors.daemon import PacActorService, DaemonActorRuntime
-from mobe.daemon.impl.pac.graphs.edits import create_graph, add_node, activate_graph, close_graph
-from mobe.daemon.impl.pac.graphs.reactor import NullSender
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.actors import daemon as actor_daemon
+from mobe.core.domain.pac.actors.daemon import PacActorService, DaemonActorRuntime
+from mobe.core.domain.pac.graphs.edits import create_graph, add_node, activate_graph, close_graph
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 from tests.support.scaling import CountingCursor, assert_flat, at_scales
 
 

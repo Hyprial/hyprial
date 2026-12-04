@@ -49,9 +49,9 @@ import threading
 ROOT = os.environ["Z2_REPO_ROOT"]
 sys.path.insert(0, ROOT)
 
-from mobe.daemon.impl.application.onboarding.bootstrap import wire  # noqa: E402
-from mobe.daemon.impl.application.onboarding.lifecycle import recovery  # noqa: E402
-from mobe.daemon.impl.application.onboarding.provisioning import (  # noqa: E402
+from mobe.core.app.application.onboarding.bootstrap import wire  # noqa: E402
+from mobe.core.app.application.onboarding.lifecycle import recovery  # noqa: E402
+from mobe.core.app.application.onboarding.provisioning import (  # noqa: E402
     DeviceProvisioningError,
 )
 from mobe.identity import (  # noqa: E402
@@ -61,7 +61,7 @@ from mobe.identity import (  # noqa: E402
     IdentityPublicState,
     write_device_record,
 )
-from mobe.shell.impl.daemon_wiring.onboarding import launch  # noqa: E402
+from mobe.core.app.daemon_wiring.onboarding import launch  # noqa: E402
 
 OWNER = "z2-owner@example.test"
 ISSUER = "https://issuer.example.test"

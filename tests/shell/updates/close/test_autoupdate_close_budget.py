@@ -7,11 +7,11 @@ from typing import Any
 
 import pytest
 
-import mobe.daemon.impl.application.shutdown as application_module
-from mobe.daemon.impl.autoupdate.actor import AutoUpdateAuthority
+import mobe.core.app.application.shutdown as application_module
+from mobe.core.app.autoupdate.actor import AutoUpdateAuthority
 from mobe.kernel import DAEMON_CLOSE_STEP_BUDGETS
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 def _app(tmp_path: Path) -> tuple[DaemonApplication, list[tuple[str, dict[str, Any]]]]:

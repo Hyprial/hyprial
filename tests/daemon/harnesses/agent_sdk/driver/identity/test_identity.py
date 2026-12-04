@@ -6,14 +6,14 @@ import os
 import sys
 from pathlib import Path
 import pytest
-import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk_module
-from mobe.identity.impl.agents.home.environment import CompleteChildEnvironment
-from mobe.identity.impl.agents.runtime.context import resolve_agent_runtime_context
+import mobe.core.edge.adapters.harness.agent_sdk as agent_sdk_module
+from mobe.core.runtime.agent.home.environment import CompleteChildEnvironment
+from mobe.core.domain.cells.kinds.agent.runtime.context import resolve_agent_runtime_context
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.agent_sdk import AGENT_SDK_VERSION, ClaudeAgentSdkProcess, IsolatedAgentSdkClient, create_claude_sdk_client
-from mobe.daemon.impl.harnesses.claude.runtime import ClaudeRuntimeError, prepare_claude_runtime_context, validate_claude_auth_environment
+from mobe.core.edge.adapters.harness.agent_sdk import AGENT_SDK_VERSION, ClaudeAgentSdkProcess, IsolatedAgentSdkClient, create_claude_sdk_client
+from mobe.core.edge.adapters.harness.claude.runtime import ClaudeRuntimeError, prepare_claude_runtime_context, validate_claude_auth_environment
 from mobe.kernel import ipc_errors
-from mobe.daemon.impl.harnesses.model_provider import ModelProviderError
+from mobe.core.runtime.harness.model_provider import ModelProviderError
 
 from ..support import (
     FakeClient,

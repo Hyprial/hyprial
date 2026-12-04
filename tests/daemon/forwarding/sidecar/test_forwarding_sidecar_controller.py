@@ -7,13 +7,13 @@ import time
 from pathlib import Path
 
 import pytest
-from mobe.daemon.impl.forwarding import (
+from mobe.core.edge.services.forwarding import (
     FORWARD_PROTOCOL_VERSION,
     ForwardingSidecarController,
     ForwardingSidecarError,
 )
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.windows_suite.host import pid_alive
 
 
@@ -312,7 +312,7 @@ def test_controller_close_is_idempotent_and_owns_only_its_child(tmp_path: Path) 
 def test_daemon_starts_the_configured_candidate_sidecar_and_dials_the_slot_set(
     tmp_path: Path, monkeypatch, own_daemon_application
 ) -> None:
-    from mobe.daemon.impl.forwarding.slots import slot_endpoints
+    from mobe.core.edge.services.forwarding.slots import slot_endpoints
 
     home = tmp_path / "home"
     receipt = tmp_path / "receipt.jsonl"
@@ -350,7 +350,7 @@ def test_daemon_starts_the_configured_candidate_sidecar_and_dials_the_slot_set(
 def test_configured_sidecar_start_failure_is_logged_without_directory_fallback(
     tmp_path: Path, monkeypatch, own_daemon_application
 ) -> None:
-    from mobe.daemon.impl.forwarding.slots import slot_endpoints
+    from mobe.core.edge.services.forwarding.slots import slot_endpoints
 
     home = tmp_path / "home"
     monkeypatch.setenv("MOBE_ZENOH_SLOT_POOL", "2")
@@ -599,7 +599,7 @@ def test_map_peer_slot_binds_and_reports_the_slot(tmp_path: Path) -> None:
 
 
 def test_authority_map_peer_passes_the_slot_through(actor_host) -> None:
-    from mobe.daemon.impl.forwarding import ForwardingControllerAuthority
+    from mobe.core.edge.services.forwarding import ForwardingControllerAuthority
 
     class _StubController:
         def map_peer(self, peer: str, address: str, slot: str) -> str:

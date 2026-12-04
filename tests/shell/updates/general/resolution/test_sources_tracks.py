@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-import mobe.daemon.impl.updates as updates
+import mobe.core.app.updates as updates
 from urllib.parse import urlsplit
 
 from .support import (
@@ -15,8 +15,8 @@ from .support import (
     _isolate_home,
     remote as remote,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 _FORGEJO_HOST = urlsplit(updates.FORGEJO_GIT_URL).hostname
 

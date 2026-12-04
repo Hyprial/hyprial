@@ -9,9 +9,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from mobe.shell.impl.cli.inventory import render_top_level_help
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.inventory import render_top_level_help
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -213,9 +213,9 @@ def test_family_must_match_the_real_callback_module() -> None:
     spec.loader.exec_module(gate)
 
     assert gate._callback_family(
-        "mobe.shell.impl.cli.commands.agent.teleport"
+        "mobe.cli.commands.agent.teleport"
     ) == "agent"
-    assert gate._callback_family("mobe.shell.impl.cli.commands.common.support") is None
+    assert gate._callback_family("mobe.cli.commands.common.support") is None
 
     commands = _inventory()["commands"]
     assert isinstance(commands, list)

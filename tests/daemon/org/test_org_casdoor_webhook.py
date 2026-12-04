@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.org.network.casdoor.webhook import (
+from mobe.core.domain.cells.kinds.org.network.casdoor.webhook import (
     TOKEN_HEADER,
     CasdoorWebhookReceiver,
     Trigger,
@@ -176,7 +176,7 @@ def test_a_name_that_is_not_a_user_identity_is_a_400(tmp_path: Path) -> None:
 
 
 def test_a_stalled_client_is_dropped_after_the_handler_timeout(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    from mobe.daemon.impl.org.network.casdoor import webhook as webhook_module
+    from mobe.core.domain.cells.kinds.org.network.casdoor import webhook as webhook_module
 
     monkeypatch.setattr(webhook_module, "HANDLER_TIMEOUT_SECONDS", 0.5)
     triggers: list[Trigger] = []

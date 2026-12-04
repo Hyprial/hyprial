@@ -7,7 +7,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from contract_mock import ContractError, check_contract, load_contract
-from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
 from mobe.kernel import DaemonRequestError, export_openapi, validate_method_example_set
 from mobe.kernel.impl.contracts.daemon.examples import ExampleSpecError, example_to_json
 

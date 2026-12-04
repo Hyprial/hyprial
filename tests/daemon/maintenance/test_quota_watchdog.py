@@ -11,13 +11,13 @@ from typing import Any
 
 import pytest
 
-from mobe.biz.impl.hooks.quota.policy import (
+from mobe.core.app.biz_hooks.quota.policy import (
     FAILURE_HOLD_MS,
     FAILURE_REPORTED_TTL_MS,
     STATE_FILE_NAME,
     QuotaWatchdog,
 )
-from mobe.biz.impl.usage import QuotaWindow, SourceSnapshot, UsageCache
+from mobe.core.app.usage import QuotaWindow, SourceSnapshot, UsageCache
 from tests.support.runtime.environment import UNIT_USER_ID
 
 NOW_MS = 1_787_043_000_000
@@ -326,11 +326,11 @@ def test_the_daemon_logs_its_quota_notices_once_and_sends_nothing(actor_host, tm
     Unified hooks H4: the watchdog is driven by bus events (usage.refreshed +
     usage-limit turn.failed), not by the two deleted callbacks."""
 
-    from mobe.daemon.impl.api import HarnessDelivery, HarnessResult, HarnessResultStatus
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.daemon.impl.hooks import DaemonHookService
+    from mobe.core.app.api import HarnessDelivery, HarnessResult, HarnessResultStatus
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.hooks import DaemonHookService
     from mobe.kernel import HookBus
-    from mobe.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.core.app.daemon_wiring import daemon_dependencies
 
     state_dir = tmp_path / "state"
     (state_dir / "logs" / "workers").mkdir(parents=True, exist_ok=True)
@@ -345,7 +345,7 @@ def test_the_daemon_logs_its_quota_notices_once_and_sends_nothing(actor_host, tm
         ),
         encoding="utf-8",
     )
-    from mobe.biz.impl.usage_actor import UsageAuthority
+    from mobe.core.app.usage_actor import UsageAuthority
 
     cache = UsageAuthority(home=tmp_path / "home", fetcher=lambda *_args: {})
     monkeypatch.setattr(cache._collector, "refresh_once", lambda: None)
@@ -384,7 +384,7 @@ def test_the_daemon_logs_its_quota_notices_once_and_sends_nothing(actor_host, tm
     # publish; this test stands in for that seam with the same helper the
     # composition calls (pinned by test_the_composition_hands_both_signals_
     # to_the_bus below).
-    from mobe.daemon.impl.application.wiring.quota_hooks import wire_quota_hooks
+    from mobe.core.app.application.wiring.quota_hooks import wire_quota_hooks
 
     bus = HookBus(actor_host=actor_host)
     daemon_hooks = DaemonHookService(
@@ -450,7 +450,7 @@ def test_a_failed_attempt_retries_observations_deferred_behind_it(
     batch itself instead of waiting for the next one.
     """
 
-    from mobe.daemon.impl.operations.watchdog_actor import (
+    from mobe.core.app.operations.watchdog_actor import (
         AlertDeliveryOutcome,
         AsyncQuotaWatchdog,
     )
@@ -521,7 +521,7 @@ def test_the_composition_hands_both_signals_to_the_bus() -> None:
     import ast
 
     application = (
-        Path(__file__).resolve().parents[3] / 'src/mobe/daemon/impl/application'
+        Path(__file__).resolve().parents[3] / 'src/mobe/core/app/application'
     )
     transport = ast.parse(
         (application / "wiring" / "transport.py").read_text(encoding="utf-8")

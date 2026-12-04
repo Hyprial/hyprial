@@ -25,13 +25,13 @@ import jsonschema
 import pytest
 from typer.testing import CliRunner
 
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+import mobe.cli.runtime.entry  # noqa: F401
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.common.root import app as cli_root
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.backend import config as backend_config
-from mobe.shell.impl.gui.backend import source as backend_source
-from mobe.shell.impl.gui.errors import GuiError
+from mobe.cli.commands.common.root import app as cli_root
+from mobe.gui import launcher
+from mobe.gui.backend import config as backend_config
+from mobe.gui.backend import source as backend_source
+from mobe.gui.errors import GuiError
 from tests.shell.gui.backend import test_source_session as fixtures
 from tests.shell.gui.devtools.test_plan import source_plan
 from tests.shell.gui.lifecycle.test_gui_launcher import _fake_inspect, _project

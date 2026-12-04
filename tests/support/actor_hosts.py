@@ -11,7 +11,7 @@ from mobe.kernel import (
     SupervisionPolicy,
     create_actor_host,
 )
-from mobe.kernel.impl.actor_runtime import ActorSnapshot
+from mobe.core.engine import ActorSnapshot
 
 TellOverride = Callable[[ActorCell, object], AdmissionResult | None]
 SnapshotOverride = Callable[[ActorCell, ActorSnapshot], ActorSnapshot]

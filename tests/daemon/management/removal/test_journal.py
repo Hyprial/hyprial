@@ -10,13 +10,13 @@ import sys
 
 import pytest
 
-from mobe.daemon.impl.adapters.spec import AdapterSpec
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessAdapterRegistrationProjection
-from mobe.daemon.impl.operations.management import AdapterRegistrySnapshot
-from mobe.daemon.impl.operations.adapter_removal.journal import (
+from mobe.core.edge.adapters.platform.spec import AdapterSpec
+from mobe.core.runtime.harness.runtime.ports import HarnessAdapterRegistrationProjection
+from mobe.core.app.operations.management import AdapterRegistrySnapshot
+from mobe.core.app.operations.adapter_removal.journal import (
     AdapterRemovalJournal, RemovalIntent, RemovalPhase, RemovalJournalConflict,
 )
-from mobe.daemon.impl.state_db import StateDatabase
+from mobe.core.app.state_db import StateDatabase
 from tests.support.runtime.environment import isolated_environment
 
 
@@ -176,8 +176,8 @@ def test_new_process_reads_the_durable_phase_without_advancing_it(tmp_path, phas
     probe = subprocess.run([
         sys.executable, "-c",
         "from pathlib import Path; import sys; "
-        "from mobe.daemon.impl.state_db import StateDatabase; "
-        "from mobe.daemon.impl.operations.adapter_removal.journal import AdapterRemovalJournal; "
+        "from mobe.core.app.state_db import StateDatabase; "
+        "from mobe.core.app.operations.adapter_removal.journal import AdapterRemovalJournal; "
         "j=AdapterRemovalJournal(StateDatabase(Path(sys.argv[1]))); "
         "r,=j.pending(); assert r.phase.value==sys.argv[2]; "
         "assert r.intent.agent_entity_token=='entity-one'; "

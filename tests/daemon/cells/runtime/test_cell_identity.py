@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellError, CellScope
-from mobe.daemon.impl.cells.ports import CellSpec
-from mobe.daemon.impl.cells.runtime import CellCache, CellRuntime, create_cell_cache
+from mobe.core.domain.cells.model import Cell, CellBinding, CellError, CellScope
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.domain.cells.runtime import CellCache, CellRuntime, create_cell_cache
 from mobe.kernel import subject_cell_id
 
 from tests.daemon.cells.runtime.cell_runtime_support import (

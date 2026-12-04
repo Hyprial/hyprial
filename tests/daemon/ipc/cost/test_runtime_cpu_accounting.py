@@ -9,8 +9,8 @@ from dataclasses import dataclass
 
 import pytest
 
-from mobe.daemon.impl.ipc.ipc_stats import ipc_stats_payload
-from mobe.daemon.impl.state_persistence.alarm import CpuOwnerBudgetAlarm
+from mobe.core.edge.api.ipc.ipc_stats import ipc_stats_payload
+from mobe.core.app.state_persistence.alarm import CpuOwnerBudgetAlarm
 from mobe.kernel import (
     RUNTIME_OVERFLOW_OWNER,
     ActorEngineConfig,

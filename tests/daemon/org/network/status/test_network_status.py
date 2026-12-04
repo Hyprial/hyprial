@@ -6,9 +6,9 @@ import time
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.identity.impl.org_directory import DirectoryDevice, directory_owner_principal
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.domain.cells.kinds.org.org_directory import DirectoryDevice, directory_owner_principal
 from tests.daemon.org.network.test_org_network_service import (
     FakeFs,
     NODE_ID,

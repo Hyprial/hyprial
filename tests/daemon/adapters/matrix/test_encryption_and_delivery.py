@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.adapters.contracts import NativeSubmissionOutcome, PartSubmission, freeze_json_v1
-from mobe.daemon.impl.adapters.matrix import (
+from mobe.core.edge.adapters.platform.contracts import NativeSubmissionOutcome, PartSubmission, freeze_json_v1
+from mobe.core.edge.adapters.platform.matrix import (
     MatrixCryptoBlocked,
     MatrixRateLimited,
     MatrixRuntime,

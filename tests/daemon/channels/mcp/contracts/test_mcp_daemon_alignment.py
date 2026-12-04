@@ -22,12 +22,12 @@ from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
 from mobe.kernel import ipc_errors
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.inbox import AckResult, InboxMessage, SubmissionResult
-from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from mobe.daemon.impl.mcp.api import DaemonRequestRejected
-from mobe.daemon.impl.inbox.authority.errors import InboxSubmissionOutcomeUnknown
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.messaging.inbox import AckResult, InboxMessage, SubmissionResult
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.edge.api.mcp.api import DaemonRequestRejected
+from mobe.core.domain.messaging.inbox.authority.errors import InboxSubmissionOutcomeUnknown
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.daemon.path_authz.test_send_gate import (
     ACTOR_NAME,
     SESSION,

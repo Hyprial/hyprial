@@ -28,7 +28,7 @@ from typing import Any
 import pytest
 
 from mobe.kernel import daemon_request_once
-from mobe.shell.impl.gui.install import resources
+from mobe.gui.install import resources
 from tests.support.windows_suite.host import pid_alive
 
 KILL = getattr(signal, "SIGKILL", signal.SIGTERM)
@@ -36,7 +36,7 @@ KILL = getattr(signal, "SIGKILL", signal.SIGTERM)
 GUI_CHILD = r'''
 import sys
 from pathlib import Path
-from mobe.shell.impl.gui.install import launch as target_launch
+from mobe.gui.install import launch as target_launch
 
 root = Path(sys.argv[1])
 target_launch.installed_asset_root = lambda: root

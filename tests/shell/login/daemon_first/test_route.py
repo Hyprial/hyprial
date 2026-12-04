@@ -15,7 +15,7 @@ import pytest
 
 from mobe.identity import IdentityTransactionLock
 from mobe.kernel import RequestPortError, ipc_errors
-from mobe.shell.impl.cli.commands.common.support import DAEMON_START_IDLE_BUDGET_SECONDS
+from mobe.cli.commands.common.support import DAEMON_START_IDLE_BUDGET_SECONDS
 
 from .support import OPERATION_ID, URI
 
@@ -88,7 +88,7 @@ def test_the_retired_login_options_are_gone(make_world, flag: str):
     refused = world.login(flag)
     from typer.testing import CliRunner
 
-    from mobe.shell.impl.cli.commands.common.root import app
+    from mobe.cli.commands.common.root import app
 
     helped = CliRunner().invoke(app, ["login", "--help"])
 
@@ -181,7 +181,7 @@ def test_the_no_daemon_option_is_gone(make_world):
     refused = world.login("--no-daemon")
     from typer.testing import CliRunner
 
-    from mobe.shell.impl.cli.commands.common.root import app
+    from mobe.cli.commands.common.root import app
 
     helped = CliRunner().invoke(app, ["login", "--help"])
 

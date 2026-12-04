@@ -26,9 +26,9 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.contracts.errors import AdapterStartError
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from mobe.daemon.impl.adapters.lark.contracts.lifecycle import START_DEADLINE_SECONDS
+from mobe.core.edge.adapters.platform.lark.contracts.errors import AdapterStartError
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.edge.adapters.platform.lark.contracts.lifecycle import START_DEADLINE_SECONDS
 from mobe.kernel import ChannelConfiguration, LarkGatewayConfig
 
 
@@ -396,7 +396,7 @@ def test_t4_status_carries_locking_correlation_and_age() -> None:
 
 
 def test_t4_doctor_diagnoses_an_over_deadline_lock() -> None:
-    from mobe.shell.impl.cli.commands.doctor.commands import _lark_inbound_doctor_check
+    from mobe.cli.commands.doctor.commands import _lark_inbound_doctor_check
 
     def ps_payload(age: int) -> dict[str, object]:
         return {
@@ -581,7 +581,7 @@ def test_round4_spawn_gate_holds_even_for_an_overdue_looking_transition(
     again with the gate removed.
     """
 
-    from mobe.daemon.impl.adapters.lark.runtime.handler import _AdapterHandler
+    from mobe.core.edge.adapters.platform.lark.runtime.handler import _AdapterHandler
 
     victim = "x"
     launcher = _SpawnGatedLauncher(victim)

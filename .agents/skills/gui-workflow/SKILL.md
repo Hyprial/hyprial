@@ -41,7 +41,7 @@ fixtures 规则：单元测试专用 fixtures 放在 `gui/tests/fixtures/<slug>/
 control/view proof 刷新业务 session；旧业务 session 必须失效，不得自动重放写入。授权网站仍单独打开，完整原生壳验收需另外实测。
 
 旧 Web `gui/server/auth`、`setup`、`live`、`daemon-request`（Node host，2026-11-16）及其 Python child
-bridge 已退役；浏览器会话与 `/daemon/*` 只由 Python 会话 host（`src/mobe/shell/impl/gui/host`）提供，
+bridge 已退役；浏览器会话与 `/daemon/*` 只由 Python 会话 host（`src/mobe/gui/host`）提供，
 `--live-source`（`mobe gui dev` 含它）在它之后放 Vite dev server（`npm start` 已删除）；开发工具层与 API 文档只在 `--with-dev-tools` 下由该 host 提供；
 不要用 `/__gui/auth`、`/api/gui/v1/live` 或 `run_gui_backend` 接线。
 四步引导前端、归档场景与原生 capability 保留；普通产品仍经 GeneratedClient → HTTP →

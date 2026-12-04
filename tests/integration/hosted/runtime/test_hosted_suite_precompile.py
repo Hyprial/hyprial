@@ -126,7 +126,7 @@ def test_stale_bytecode_is_detected_as_source_compile(tmp_path: Path) -> None:
     suite = _load_suite()
     tree = _fake_tree(tmp_path / "tree")
     report = suite.warm_tree(tree)
-    target = tree / "src/mobe/daemon/impl/application.py"
+    target = tree / "src/mobe/core/app/application.py"
     target.write_text("VALUE = 2  # edited after compileall\n")
     os.utime(target, (time.time() + 10, time.time() + 10))
     probe = suite.import_probe(tree)
@@ -141,7 +141,7 @@ def test_wrong_magic_bytecode_is_detected_as_source_compile(tmp_path: Path) -> N
     suite = _load_suite()
     tree = _fake_tree(tmp_path / "tree")
     suite.warm_tree(tree)
-    cache = _pyc(tree / "src/mobe/identity/impl/agents/registry.py")
+    cache = _pyc(tree / "src/mobe/core/domain/cells/kinds/agent/registry.py")
     data = bytearray(cache.read_bytes())
     data[0:4] = b"\x00\x00\x0d\x0a"
     cache.write_bytes(bytes(data))
@@ -156,13 +156,13 @@ def test_runtime_compile_of_a_module_file_is_not_a_source_fallback(tmp_path: Pat
     is not the loader falling back to source and must not count as one."""
     suite = _load_suite()
     tree = _fake_tree(tmp_path / "tree")
-    (tree / "src/mobe/identity/impl/agents/registry.py").write_text(
+    (tree / "src/mobe/core/domain/cells/kinds/agent/registry.py").write_text(
         "import ast\nast.parse(open(__file__).read(), __file__)\n"
         "compile(open(__file__).read(), __file__, 'exec', ast.PyCF_ONLY_AST)\nVALUE = 1\n")
     report = suite.warm_tree(tree)
     probe = report["import"]
     assert probe["sourceCompiles"] == 0
-    assert probe["runtimeCompiledPaths"] == [str((tree / "src/mobe/identity/impl/agents/registry.py").resolve())]
+    assert probe["runtimeCompiledPaths"] == [str((tree / "src/mobe/core/domain/cells/kinds/agent/registry.py").resolve())]
     assert suite.precompile_verdict({"new": report, "old": report})["effective"]
 
 
@@ -196,7 +196,7 @@ def test_inherited_cache_prefix_and_optimize_do_not_leak(tmp_path: Path, monkeyp
     monkeypatch.setenv("PYTHONOPTIMIZE", "2")
     report = suite.warm_tree(tree)
     assert not (tmp_path / "elsewhere").exists()
-    assert _pyc(tree / "src/mobe/cli.py").exists()
+    assert _pyc(tree / "src/mobe/cli/__main__.py").exists()
     assert report["import"]["sourceCompiles"] == 0 and report["import"]["optimize"] == 0
 
 

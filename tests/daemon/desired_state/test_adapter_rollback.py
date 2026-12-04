@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.adapters.rollback import downgrade_adapter_state
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.edge.adapters.platform.rollback import downgrade_adapter_state
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.kernel import DesiredStateError
 from .test_adapter_model import legacy_document
 
@@ -22,7 +22,7 @@ def base_reader(monkeypatch):
 
 
 def seed_agent_registry(tmp_path):
-    from mobe.identity.impl.agents.registry import AgentRegistry
+    from mobe.core.domain.cells.kinds.agent.registry import AgentRegistry
     path = tmp_path / "agents.sqlite3"
     registry = AgentRegistry(path, owner="owner", machine="node", mobe_home=tmp_path / "home")
     try:
@@ -44,8 +44,8 @@ def seed(tmp_path):
 @pytest.mark.parametrize("version", [1, 2])
 @pytest.mark.parametrize("source", ["sqlite", "v1"])
 def test_restore_matches_actual_base_golden_without_git_history(tmp_path, version, source):
-    from mobe.daemon.impl.state_db import StateDatabase
-    from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
+    from mobe.core.app.state_db import StateDatabase
+    from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow
 
     golden = golden_documents()
     original = golden[f"schema{version}"]
@@ -108,7 +108,7 @@ def test_restore_refuses_drift_and_bad_backup(tmp_path):
 
 
 def test_actual_base_sqlite_migrates_atomically_and_preserves_the_agent_registry(tmp_path, monkeypatch):
-    from mobe.daemon.impl.state_db import StateDatabase
+    from mobe.core.app.state_db import StateDatabase
 
     old, old_shadow = base_reader(monkeypatch)
     database = StateDatabase(tmp_path / "lifecycle-operations.sqlite3")
@@ -126,9 +126,9 @@ def test_actual_base_sqlite_migrates_atomically_and_preserves_the_agent_registry
 
 
 def test_migration_write_failure_rolls_back_and_retry_succeeds(tmp_path, monkeypatch):
-    from mobe.daemon.impl.adapters import storage
-    from mobe.daemon.impl.state_db import StateDatabase
-    from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
+    from mobe.core.edge.adapters.platform import storage
+    from mobe.core.app.state_db import StateDatabase
+    from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow
     database = StateDatabase(tmp_path / "lifecycle-operations.sqlite3")
     original = golden_documents()["schema2"]
     DesiredStateSqliteShadow(database).write_document(original)
@@ -202,7 +202,7 @@ def test_restore_refuses_real_legacy_metadata_change(tmp_path, changed):
 
 
 def test_restore_requires_daemon_stopped(tmp_path):
-    from mobe.daemon.impl.configuration.ownership import DaemonStateOwnershipFence, DaemonOwnershipBusy
+    from mobe.core.app.configuration.ownership import DaemonStateOwnershipFence, DaemonOwnershipBusy
     seed(tmp_path)
     with DaemonStateOwnershipFence.acquire(tmp_path):
         with pytest.raises(DaemonOwnershipBusy):

@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.adapters.lark import AgentDirectoryEntry, ActorTarget, RuntimeTarget
-from mobe.daemon.impl.adapters.lark.worker.daemon_link import _Routes
-from mobe.daemon.impl.adapters.lark.worker import daemon_link as lark_worker_daemon_link
+from mobe.core.edge.adapters.platform.lark import AgentDirectoryEntry, ActorTarget, RuntimeTarget
+from mobe.core.edge.adapters.platform.lark.worker.daemon_link import _Routes
+from mobe.core.edge.adapters.platform.lark.worker import daemon_link as lark_worker_daemon_link
 
 from ..support import (
     actor as actor,

@@ -9,12 +9,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from mobe.identity.impl.agents.home.environment import (
+from mobe.core.runtime.agent.home.environment import (
     ChildEnvironmentLaunch,
     build_complete_child_environment,
     whitelist_replacement_environment,
 )
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
 AMBIENT = "P1BB2_AMBIENT_LEAK"
 
@@ -114,7 +114,7 @@ def test_claude_context_sizing_rides_the_vocabulary_into_a_managed_worker(monkey
     assert complete.for_exec().items() >= names.items()
 
     # A P2 profile must not strip them the way it strips the native roots.
-    from mobe.identity.impl.agents.home.environment import (
+    from mobe.core.runtime.agent.home.environment import (
         apply_runtime_environment_profile,
         P2_CONTROLLED_ENVIRONMENT_NAMES,
     )
@@ -171,7 +171,7 @@ def test_codex_process_forwards_complete_launch(tmp_path, monkeypatch):
     complete environment to the process, which forwards it to every
     (re)connected app-server client."""
 
-    from mobe.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
+    from mobe.core.runtime.harness.runtime.launcher import HarnessLauncher
 
     minted: list[object] = []
 
@@ -196,7 +196,7 @@ def test_codex_process_forwards_complete_launch(tmp_path, monkeypatch):
 
 
 def test_codex_client_spawn_environment(tmp_path, monkeypatch):
-    from mobe.daemon.impl.harnesses.codex.client import CodexAppServerClient
+    from mobe.core.edge.adapters.harness.codex.client import CodexAppServerClient
 
     channel = _channel(tmp_path)
     launch = _launch(channel)
@@ -214,10 +214,10 @@ def test_codex_client_spawn_environment(tmp_path, monkeypatch):
 
 
 def test_agent_sdk_env_is_complete_replacement(tmp_path, monkeypatch):
-    from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+    from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
 
     from types import SimpleNamespace
-    from mobe.identity.impl.agents.runtime.secrets import SecretGrant, SecretSource
+    from mobe.core.domain.cells.kinds.agent.runtime.secrets import SecretGrant, SecretSource
 
     channel = _channel(tmp_path)
     grant = SecretGrant("worker", "incarnation", "claude", SecretSource.AGENT_PRIVATE,
@@ -241,7 +241,7 @@ def test_agent_sdk_env_is_complete_replacement(tmp_path, monkeypatch):
 
 
 def test_agent_sdk_legacy_env_is_whitelist_filtered(tmp_path, monkeypatch):
-    from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
+    from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
 
     monkeypatch.setenv(AMBIENT, "leak")
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
@@ -264,8 +264,8 @@ def test_codex_provider_key_comes_from_resolver_not_home(tmp_path):
     the HOME auth.json fallback is only reached when the key is absent
     (that fallback's removal is B3, deliberately not here)."""
 
-    from mobe.identity.impl.agents.runtime.secrets import SecretGrant, SecretSource
-    from mobe.daemon.impl.harnesses.model_provider import codex_provider_configuration
+    from mobe.core.domain.cells.kinds.agent.runtime.secrets import SecretGrant, SecretSource
+    from mobe.core.runtime.harness.model_provider import codex_provider_configuration
 
     class _Granted:
         def __init__(self):
@@ -305,7 +305,7 @@ def test_codex_app_server_spawn_env_carries_the_provider_key(tmp_path):
     variable: `DEEPSEEK_API_KEY`" while the frozen mapping was returned
     verbatim and the resolved delta was dropped."""
 
-    from mobe.daemon.impl.harnesses.codex.client import CodexAppServerClient
+    from mobe.core.edge.adapters.harness.codex.client import CodexAppServerClient
 
     home = tmp_path / "user-home"
     auth = home / ".pi" / "agent" / "auth.json"

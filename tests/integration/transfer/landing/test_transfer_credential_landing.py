@@ -16,24 +16,24 @@ from typing import Mapping, Sequence
 
 import pytest
 
-from mobe.daemon.impl.transfer.archive.bundle import export_bundle, load_manifest
-from mobe.daemon.impl.transfer.archive.envelope import (
+from mobe.core.engine.transfer.archive.bundle import export_bundle, load_manifest
+from mobe.core.engine.transfer.archive.envelope import (
     CredentialPolicy,
     CredentialRecord,
     generate_keypair,
     seal_envelope,
 )
-from mobe.daemon.impl.transfer.landing.credentials import (
+from mobe.core.engine.transfer.landing.credentials import (
     CredentialEnvelopeInvalid,
     CredentialEnvelopeMissing,
     CredentialHostKeyRefused,
     plan_credential_landing,
 )
-from mobe.daemon.impl.transfer.landing.registry import (
+from mobe.core.engine.transfer.landing.registry import (
     CUSTODY_RECEIPT,
     land_bundle_into_registry,
 )
-from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
 
 ACTOR = "codex-sw"
 OWNER = "owner@example.com"

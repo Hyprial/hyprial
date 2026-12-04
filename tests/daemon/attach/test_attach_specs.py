@@ -9,7 +9,7 @@ mutating method until write admission (H-03) is integrated.
 
 from __future__ import annotations
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES, daemon_openapi
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES, daemon_openapi
 from mobe.kernel import ipc_errors, validate_method_spec
 
 ATTACH_ERRORS = {

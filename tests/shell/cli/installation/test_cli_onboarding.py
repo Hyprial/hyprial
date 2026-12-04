@@ -20,12 +20,12 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
-from mobe.daemon.impl.configuration.identity import resolve_node_owner
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.configuration.identity import resolve_node_owner
 from mobe.kernel import DaemonLaunchResult, ipc_errors
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 
 BOOTSTRAP = {
     "running": True,
@@ -40,7 +40,7 @@ LOGIN_KEYS = ("identity", "device", "verificationUri", "userCode")
 
 @pytest.fixture(autouse=True)
 def _service_doctor_unconfigured(monkeypatch: pytest.MonkeyPatch) -> None:
-    import mobe.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     monkeypatch.setattr(
         service_module,
