@@ -30,7 +30,13 @@ human/coordinator decision.
 
 from __future__ import annotations
 
-from mobe.kernel import DEADLINE_NODE, STATE_DONE, STATE_ESCALATED, WORK_NODE, operation_key  # MP-3 import-back (symbols extracted to kernel)
+from mobe.core.domain.pac.contracts.dispatch_vocab import (
+    DEADLINE_NODE,
+    STATE_DONE,
+    STATE_ESCALATED,
+    WORK_NODE,
+    operation_key,
+)
 
 from collections.abc import Callable
 from pathlib import Path

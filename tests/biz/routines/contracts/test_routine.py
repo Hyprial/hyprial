@@ -30,6 +30,7 @@ from mobe.core.domain.pac.routine.execution.source import (
     route_decision,
 )
 from mobe.core.domain.pac.routine.storage.store import RoutineStore
+from tests.support.pac import TIER_LAUNCHES, load_authored_routine
 
 VALID = """
 version: 1
@@ -51,7 +52,7 @@ on_task_timeout: {action: escalate, escalate_to: "user:allen"}
 
 
 def test_valid_routine_parses() -> None:
-    spec = load_routine_text(VALID)
+    spec = load_routine_text(VALID, tier_launches=TIER_LAUNCHES)
     assert spec.name == "hq-selfdrive"
     assert spec.interval_seconds == 900.0
     assert spec.source_filter == "+selfdrive -blocked"
@@ -78,7 +79,7 @@ def test_valid_routine_parses() -> None:
 )
 def test_invalid_routines_fail_loud(document: str, fragment: str) -> None:
     with pytest.raises(RoutineSchemaError, match=re_escape(fragment)):
-        load_routine_text(document)
+        load_routine_text(document, tier_launches=TIER_LAUNCHES)
 
 
 def re_escape(text: str) -> str:
@@ -111,7 +112,7 @@ def test_query_parses_tasks() -> None:
 
 
 def test_route_decision_is_a_lookup() -> None:
-    spec = load_routine_text(VALID)
+    spec = load_routine_text(VALID, tier_launches=TIER_LAUNCHES)
     assert route_decision(("selfdrive", "route:worker:cc-1"), spec.routes, "escalate") == ("target", "cc-1")
     assert route_decision(("selfdrive", "route:self"), spec.routes, "escalate") == ("self", None)
     assert route_decision(("selfdrive", "route:human"), spec.routes, "escalate") == ("escalate", "user:allen")
@@ -252,6 +253,7 @@ def make_service(tmp: Path, tasks: list[SourceTask]):
         state_dir=tmp,
         clock_ms=lambda: clock.now_ms,
         source_query=source,
+        load_authored=load_authored_routine,
     )
     return service, pac, alarm, clock, source_calls
 
@@ -332,6 +334,7 @@ class RoutineServiceTests(unittest.TestCase):
             owner="agent:o:n:duty",
             escalate_to="user:allen",
             source="taskwarrior",
+            tier_launches=TIER_LAUNCHES,
         )
         service.add(yaml_text=text, owner="agent:o:n:duty")
         clock.now_ms = 1_000_000
@@ -403,6 +406,7 @@ class RoutineServiceTests(unittest.TestCase):
             clock_ms=lambda: clock.now_ms,
             source_query=lambda _filter: [task("u1", "route:self")],
             logger=recorder,
+            load_authored=load_authored_routine,
         )
         self.addCleanup(service.close)
         self._add(service)
@@ -451,6 +455,7 @@ class RoutineServiceTests(unittest.TestCase):
             state_dir=root,
             clock_ms=lambda: clock.now_ms,
             source_query=lambda _filter: [task("u1", "route:self")],
+            load_authored=load_authored_routine,
         )
         self._add(service)
         clock.now_ms = 1_000_000
@@ -482,6 +487,7 @@ class RoutineServiceTests(unittest.TestCase):
             state_dir=root,
             clock_ms=lambda: clock.now_ms,
             source_query=lambda _filter: [task("u1", "route:self")],
+            load_authored=load_authored_routine,
         )
         try:
             # Recovery must preserve the durable retry deadline.  Construction
@@ -696,6 +702,7 @@ class RoutineServiceTests(unittest.TestCase):
             state_dir=Path(self._tmp.name),
             clock_ms=lambda: clock.now_ms,
             source_query=counting_source,
+            load_authored=load_authored_routine,
         )
         service.add(yaml_text=VALID, owner="agent:o:n:duty")
         # next_due = now + interval(900s); stay strictly before it.
@@ -756,16 +763,16 @@ class AddressValidationTests(unittest.TestCase):
                 )
             )
             with self.assertRaises(RoutineSchemaError) as ctx:
-                load_routine_text(bad)
+                load_routine_text(bad, tier_launches=TIER_LAUNCHES)
             assert "hq-adjutant" in str(ctx.exception)
             assert "bare names are undeliverable" in str(ctx.exception)
 
     def test_user_form_accepted_route_rejected(self) -> None:
-        spec = load_routine_text(VALID)  # user: form
+        spec = load_routine_text(VALID, tier_launches=TIER_LAUNCHES)  # user: form
         assert spec.escalate_to == "user:allen"
         # B4: route: would pass schema but fail at delivery — reject it loud.
         with self.assertRaises(RoutineSchemaError) as ctx:
-            load_routine_text(VALID.replace("user:allen", "route:lark:main"))
+            load_routine_text(VALID.replace("user:allen", "route:lark:main"), tier_launches=TIER_LAUNCHES)
         message = str(ctx.exception)
         assert "is not a deliverable address" in message
         assert "route:<adapter>:<route>" not in message
@@ -790,6 +797,7 @@ class StoredAddressMigrationTests(unittest.TestCase):
                 source_query=lambda _filter: [],
                 migrate_address=migrate_address,
                 logger=logger,
+                load_authored=load_authored_routine,
             ),
             pac,
             alarm,
@@ -873,6 +881,7 @@ class RoutineEventLogTests(unittest.TestCase):
                 task("human", "selfdrive", "route:human")
             ],
             logger=recorder,
+            load_authored=load_authored_routine,
         )
         service.add(yaml_text=VALID, owner="agent:o:n:duty")
         for cycle in range(5):

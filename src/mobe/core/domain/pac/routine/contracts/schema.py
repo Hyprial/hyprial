@@ -9,9 +9,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 import yaml
+
+from mobe.core.domain.pac.contracts.workflow import ExactTierLaunches
 
 from mobe.kernel import DurationParseError, parse_duration
 from mobe.kernel import delivery_address_error, parse_agent_uri
@@ -126,7 +128,13 @@ def _check_vars(text: str, label: str) -> None:
             )
 
 
-def load_routine_text(text: str, *, label: str = "routine") -> RoutineSpec:
+class RoutineLoader(Protocol):
+    def __call__(self, text: str, *, label: str = "routine") -> RoutineSpec: ...
+
+
+def load_routine_text(
+    text: str, *, tier_launches: ExactTierLaunches, label: str = "routine",
+) -> RoutineSpec:
     try:
         document = yaml.safe_load(text)
     except yaml.YAMLError as error:
@@ -156,7 +164,9 @@ def load_routine_text(text: str, *, label: str = "routine") -> RoutineSpec:
     from mobe.daemon import name as validate_name, launch as validate_launch, WorkflowSchemaError
     try:
         validate_name(name, f"{label}.name")
-        launch = validate_launch(root.get("launch", {"tier": "fast"}), f"{label}.launch")
+        launch = validate_launch(
+            root.get("launch", {"tier": "fast"}), f"{label}.launch", tier_launches=tier_launches,
+        )
     except WorkflowSchemaError as error:
         raise RoutineSchemaError(str(error)) from error
     actor = root.get("actor")
@@ -327,9 +337,9 @@ def load_routine_text(text: str, *, label: str = "routine") -> RoutineSpec:
     )
 
 
-def load_routine(path: Path) -> RoutineSpec:
+def load_routine(path: Path, *, tier_launches: ExactTierLaunches) -> RoutineSpec:
     try:
         text = path.read_text(encoding="utf-8")
     except OSError as error:
         raise RoutineSchemaError(f"cannot read {path}: {error}") from error
-    return load_routine_text(text, label=str(path))
+    return load_routine_text(text, label=str(path), tier_launches=tier_launches)

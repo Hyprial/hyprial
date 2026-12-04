@@ -7,12 +7,11 @@ recorded here and nowhere else.
 Package ``mobe.core.engine.teleport.target`` exports:
 
 - ``TargetHost`` / ``TargetRoutines``: the ``typing.Protocol`` ports exactly as
-  written in §5.  ``target/`` depends only on them, ``StagingReceiver``, the
-  ``stream`` and ``protocol`` packages, and ``validate_bundle``.
+  written in §5. The target also takes an injected stream extractor.
 - ``Landed``: frozen dataclass ``Landed(name, uri, entity_token, home, cwd,
   harness)``; ``home`` and ``cwd`` are ``Path`` and ``cwd == home /
   "workspace"`` for every real landing.
-- ``TeleportTargetService(*, host, receiver, routines=None,
+- ``TeleportTargetService(*, host, receiver, unpack_stream, routines=None,
   reply_margin_seconds=60.0, commit_timeout_seconds=15.0, key_space=None)``
   with ``node_id`` (``host.node_id``), ``prepare``, ``chunk``, ``receive``,
   ``commit``, ``abort`` (each takes the slice 4a request dataclass, or
@@ -80,6 +79,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
 
+from mobe.core.edge.adapters.storage.bundle_stream.interface import unpack_stream
 from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from ..stream.samples import make_bundle, stream
@@ -314,6 +314,7 @@ def make_service(tmp_path: Path, host: FakeHost | None = None, **kwargs):
 
     host = host or FakeHost()
     receiver = teleport().StagingReceiver(teleport().staging_root(tmp_path / "target-home"))
+    kwargs.setdefault("unpack_stream", unpack_stream)
     service = target().TeleportTargetService(host=host, receiver=receiver, **kwargs)
     return service, host, receiver
 

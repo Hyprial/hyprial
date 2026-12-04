@@ -20,6 +20,7 @@ from mobe.core.domain.pac.workflows.graphs import (
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
 from .support import AGENT, USER, node, specification
+from tests.support.pac import load_authored_workflow
 
 
 def test_system_placeholder_roster_has_no_actor_binding():
@@ -193,6 +194,7 @@ def test_child_invalidation_closes_cancelled_in_same_tick(
         machine="machine",
         sender=NullSender(),
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         service._tick(tick_at)
