@@ -35,6 +35,7 @@ from mobe.core.edge.api.request_catalog.onboarding.state import (
     CancelOutcome,
     OperationRecord,
 )
+import mobe.identity as identity_api
 from mobe.identity import (
     AuthProfile,
     CommitPermit,
@@ -53,7 +54,6 @@ from mobe.identity import (
     legacy_business_data_present,
     read_home_binding,
     read_identity_snapshot,
-    read_login_generation,
 )
 from mobe.kernel import ipc_errors
 
@@ -345,7 +345,7 @@ class ServingRelogin:
         self._lock = lock
         identity: IdentityCredentialPort | None = None
         try:
-            self._previous_login_generation = read_login_generation(self._home) or 0
+            self._previous_login_generation = identity_api.read_login_generation(self._home) or 0
             factory = self._identity_factory or IdentityCredentialService
             identity = factory()
             begin = identity.begin(
@@ -458,7 +458,7 @@ class ServingRelogin:
 
                 if state.operation_id != self._operation_id or self._lock is None:
                     raise OnboardingGatewayError(ipc_errors.IDENTITY_CONFLICT, "stale login operation")
-                generation = read_login_generation(self._home)
+                generation = identity_api.read_login_generation(self._home)
                 if (state.receipt.get("credentialCommitted") is not True
                         or state.receipt.get("settingsCommitted") is not True
                         or generation is None or generation <= self._previous_login_generation):

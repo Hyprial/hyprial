@@ -10,9 +10,10 @@ from mobe.core.domain.cells.ports import CellIdentity
 from mobe.core.domain.cells.interface import (
     CellRuntimeUnavailable, committed_user_storage, open_identity_cache,
 )
+import mobe.identity as identity_api
 from mobe.identity import (
     IdentityRecordError, IdentitySnapshot, IdentityTransactionLock, normalize_issuer, read_home_binding,
-    read_identity_snapshot, read_login_generation,
+    read_identity_snapshot,
 )
 from mobe.kernel import canonical_user_uri, subject_cell_id
 
@@ -47,7 +48,7 @@ def ensure_login_cell(home: Path, state_dir: Path, expected: IdentitySnapshot) -
     identity = _login_identity(home, expected)
     if identity is None:
         return None
-    if read_login_generation(home) is None:
+    if identity_api.read_login_generation(home) is None:
         raise CellRuntimeUnavailable("login-generation-missing")
     subject = identity.authority.removeprefix("user:")
     issuer = normalize_issuer(identity.issuer)
@@ -69,7 +70,7 @@ def recover_login_cell(home: Path, state_dir: Path, expected: IdentitySnapshot, 
         return
     with nullcontext() if lock_held else IdentityTransactionLock.acquire(home):
         current = read_identity_snapshot(home)
-        if current != expected or read_login_generation(home) is None:
+        if current != expected or identity_api.read_login_generation(home) is None:
             return
         ensure_login_cell(home, state_dir, expected)
 
@@ -80,14 +81,14 @@ def login_cell_status(home: Path, state_dir: Path, expected: IdentitySnapshot) -
         identity = _login_identity(home, expected)
         if identity is None:
             return None
-        generation = read_login_generation(home)
+        generation = identity_api.read_login_generation(home)
         if generation is None:
             return None
         subject = identity.authority.removeprefix("user:")
         issuer = normalize_issuer(identity.issuer)
         cell_id = subject_cell_id("user", subject)
         stored = committed_user_storage(state_dir, identity, cell_id, issuer)
-        if stored is None or read_login_generation(home) != generation or read_identity_snapshot(home) != expected:
+        if stored is None or identity_api.read_login_generation(home) != generation or read_identity_snapshot(home) != expected:
             return None
     except (CellError, CellRuntimeUnavailable, IdentityRecordError, OSError, ValueError, sqlite3.Error):
         return None
