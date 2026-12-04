@@ -1,0 +1,29 @@
+{
+  "context": {
+    "trustedIssuer": "https://issuer.example.org",
+    "committedSub": "12345678-1234-4321-8123-123456789abc",
+    "writerBindings": {"user:u.12345678-1234-4321-8123-123456789abc": "user:demo"},
+    "authors": ["user:demo"],
+    "spaceOwner": "user:demo",
+    "spaceRole": "owner-home"
+  },
+  "cases": [
+    {"id": "first-login", "stage": "adoption", "expect": "accept"},
+    {"id": "display-name-changes", "stage": "adoption", "document": {"name": "Renamed"}, "expect": "accept"},
+    {"id": "one-device", "stage": "codec", "document": {"members": [{"ref": "d.11111111111111111111111111111111", "role": "device"}]}, "expect": "accept"},
+    {"id": "other-issuer-same-sub", "stage": "adoption", "document": {"params": {"user.issuer": "https://other.example.org"}}, "expect": "reject"},
+    {"id": "wrong-subject", "stage": "adoption", "context": {"committedSub": "22345678-1234-4321-8123-123456789abc"}, "expect": "reject"},
+    {"id": "changed-id", "stage": "codec", "document": {"cellId": "c.aaaaaaaaaaaaaaaaaaaaaaaaaa"}, "expect": "reject"},
+    {"id": "wrong-authority", "stage": "codec", "document": {"authority": "user:u.22345678-1234-4321-8123-123456789abc"}, "expect": "reject"},
+    {"id": "org-scope", "stage": "codec", "document": {"scope": {"kind": "org", "org": "group-demo"}}, "expect": "reject"},
+    {"id": "duplicate-device", "stage": "codec", "document": {"members": [{"ref": "d.11111111111111111111111111111111", "role": "device"}, {"ref": "d.11111111111111111111111111111111", "role": "device"}]}, "expect": "reject"},
+    {"id": "private-parameter", "stage": "codec", "document": {"params": {"user.issuer": "https://issuer.example.org", "user.privateKey": "fixture-marker"}}, "expect": "reject"},
+    {"id": "login-token-at-root", "stage": "codec", "document": {"loginToken": "fixture-marker"}, "expect": "reject"},
+    {"id": "unbound-display-name", "stage": "writer", "document": {"name": "demo"}, "context": {"writerBindings": {}}, "expect": "reject", "writerReason": "authority-unbound"},
+    {"id": "foreign-writer", "stage": "writer", "context": {"authors": ["user:another"]}, "expect": "reject", "writerReason": "author-mismatch"},
+    {"id": "mixed-writers", "stage": "writer", "context": {"authors": ["user:demo", "user:another"]}, "expect": "reject", "writerReason": "author-mismatch"},
+    {"id": "empty-authors", "stage": "writer", "context": {"authors": []}, "expect": "reject", "writerReason": "author-mismatch"},
+    {"id": "foreign-owner-home", "stage": "writer", "context": {"spaceOwner": "user:another"}, "expect": "reject", "writerReason": "space-owner-mismatch"},
+    {"id": "org-directory", "stage": "writer", "context": {"spaceRole": "org"}, "expect": "reject", "writerReason": "space-role-mismatch"}
+  ]
+}
