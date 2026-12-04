@@ -365,4 +365,10 @@ NATIVE_ORIGINS_PART = {
     "core/edge/api/request_catalog/provider_accounts/examples.py": ("resident", ("new-module: operator model account contract examples (#233)",)),
     "core/edge/adapters/storage/bundle_stream/__init__.py": ("binding", ("new-module: Teleport bundle extractor composition (#163 item 2)",)),
     "core/edge/adapters/storage/bundle_stream/interface.py": ("binding", ("new-module: Teleport bundle extractor composition (#163 item 2)",)),
+    "core/app/terminals/supervisor/observations.py": ("resident", ("new-module: member terminal supervisor observations (ae3c6851ac)",)),
+    "core/edge/adapters/harness/claude/interface.py": ("binding", ("new-module: Claude terminal preparation interface (ae3c6851ac)",)),
+    "core/edge/adapters/harness/claude/terminal.py": ("resident", ("new-module: Claude terminal launch preparation (ae3c6851ac)",)),
+    "core/runtime/harness/terminal/__init__.py": ("resident", ("new-module: member terminal lifecycle package (ae3c6851ac)",)),
+    "core/runtime/harness/terminal/recovery.py": ("resident", ("new-module: member terminal recovery decisions (ae3c6851ac)",)),
+    "core/runtime/ports/member_terminal.py": ("resident", ("new-module: member terminal observation types (ae3c6851ac)",)),
 }
