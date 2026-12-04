@@ -109,14 +109,18 @@ def test_ping_reports_the_bootstrap_phase_without_an_owner(dispatcher, ownerless
     assert ping["restorePending"] is False
 
 
-def test_methods_outside_the_callable_set_are_refused_as_account_required(dispatcher):
+@pytest.mark.parametrize("method", [
+    "agent.list", "agent.tui.attach", "agent.member.carrier.hello",
+    "agent.member.turn.started", "agent.member.turn.ended", "agent.member.turn.refresh",
+])
+def test_methods_outside_the_callable_set_are_refused_as_account_required(dispatcher, method):
     with pytest.raises(DaemonRequestError) as refused:
-        dispatcher.call("agent.list", {})
+        dispatcher.call(method, {})
     assert refused.value.code == ACCOUNT_REQUIRED == "ACCOUNT_REQUIRED"
     assert refused.value.data == {
         "reason": "ACCOUNT_REQUIRED",
         "phase": "bootstrap",
-        "method": "agent.list",
+        "method": method,
     }
 
 

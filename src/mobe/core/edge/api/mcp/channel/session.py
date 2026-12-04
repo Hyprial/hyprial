@@ -18,6 +18,7 @@ from mobe.kernel import Logger
 
 from mobe.core.edge.api.mcp.proxy  import StatelessDaemonProxy
 from mobe.core.edge.api.mcp.wake  import WakeCoordinator
+from mobe.core.edge.api.mcp.channel.member import MemberReportClient
 from mobe.core.edge.api.mcp.channel.adapter import (
     ClaudeChannelAdapter,
     RuntimeKind,
@@ -87,6 +88,7 @@ async def run_channel_session(
     poll_interval: float = 0.5,
     recovery_signal: Path | None = None,
     turn_signal_dir: Path | None = None,
+    member_reports: MemberReportClient | None = None,
     on_error: Callable[[BaseException, int], None] | None = None,
     getppid: Callable[[], int] | None = None,
     owner_pid: int | None = None,
@@ -147,6 +149,7 @@ async def run_channel_session(
         cwd=cwd,
         command=command,
         owner_fence=owner_pid is not None and owner_identity is not None,
+        member_reports=member_reports,
         turn_signal_dir=turn_signal_dir,
     )
     # Import lazily to keep the server's TYPE_CHECKING-only adapter edge and
@@ -236,6 +239,7 @@ async def serve_channel_stdio(
     poll_interval: float = 0.5,
     recovery_signal: Path | None = None,
     turn_signal_dir: Path | None = None,
+    member_reports: MemberReportClient | None = None,
     owner_pid: int | None = None,
     owner_identity: str | None = None,
 ) -> None:
@@ -262,6 +266,7 @@ async def serve_channel_stdio(
             poll_interval=poll_interval,
             recovery_signal=recovery_signal,
             turn_signal_dir=turn_signal_dir,
+            member_reports=member_reports,
             owner_pid=owner_pid,
             owner_identity=owner_identity,
         )

@@ -93,6 +93,16 @@ def _with_harness(error: DaemonRequestError, harness: str) -> DaemonRequestError
 class _AgentStartMixin:
     """Application cluster mixin; the state owner is DaemonApplication."""
 
+    def _ipc_agent_tui_attach(self, params):
+        from mobe.core.app.terminals.members import query_attach
+
+        return query_attach(self, params)
+
+    def _start_operator_tty_attach(self, params, terminal_ref, tty_fd, peer_pid):
+        from mobe.core.app.terminals.members import start_viewer
+
+        return start_viewer(self, params, terminal_ref, tty_fd, peer_pid)
+
     def _ipc_agent_start(self, params) -> Any:
         plain_name = _required_string(params.get("name"), "name")
         agent = self.agents.get(plain_name)

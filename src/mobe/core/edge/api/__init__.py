@@ -1,6 +1,15 @@
 """Public operations of the daemon request edge."""
 
-__all__ = ["invoke_registered_request"]
+__all__ = ["invoke_registered_request", "invoke_member_report"]
+
+
+def invoke_member_report(reports, method, params):
+    from .request_catalog.agent.member import REPORT_REGISTRY
+    from mobe.kernel import DaemonRequestError, ipc_errors
+
+    if not isinstance(method, str):
+        raise DaemonRequestError(ipc_errors.INVALID_REQUEST, "Member report method must be a string")
+    return REPORT_REGISTRY.invoke(reports, method, params, trusted_message_origin="member-relay")
 
 
 def invoke_registered_request(app, method, params):
