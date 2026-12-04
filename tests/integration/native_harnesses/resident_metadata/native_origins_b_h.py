@@ -13,8 +13,6 @@ key in two parts.
 NATIVE_ORIGINS_PART = {
     'daemon/impl/composition/agent_pins/__init__.py': ('resident', ('src/mobe/daemon/composition.py',)),
     'daemon/impl/composition/agent_pins/facade.py': ('resident', ('src/mobe/daemon/composition.py',)),
-    "core/domain/cells/kinds/user/impl/document.py": ("resident", ("new-module: user cell validation and home identity admission",)),
-    "core/domain/cells/kinds/user/interface.py": ("resident", ("new-module: public user cell validation and admission contract",)),
     "daemon/impl/cells/observability/__init__.py": ("resident", ("new-module: cell run-state observation (cell slices A-D)",)),
     "daemon/impl/cells/observability/model.py": ("resident", ("new-module: cell run-state observation (cell slices A-D)",)),
     "daemon/impl/cells/observability/mount.py": ("resident", ("new-module: cell run-state observation (cell slices A-D)",)),
@@ -359,7 +357,7 @@ NATIVE_ORIGINS_PART = {
     "core/edge/adapters/transport/network/interface.py": ("binding", ("new-module: proxy-aware network adapter facade (#112)",)),
     "core/edge/api/__init__.py": ("resident", ("new-module: registered daemon request invocation (#112)",)),
     "core/runtime/agent/__init__.py": ("resident", ("new-module: lazy Agent runtime provider resolution (#112)",)),
-    "core/edge/adapters/storage/replicated_spaces/interface.py": ("binding", ("new-module: public owner-home space types and errors",)),
-    "core/app/onboarding/lifecycle/user_cell.py": ("resident", ("new-module: durable user cell creation and recovery at login",)),
-    "core/domain/cells/interface.py": ("binding", ("new-module: identity-checked local cell storage facade",)),
+    "core/edge/adapters/provider/magpie/accounts.py": ("resident", ("new-module: operator model account management (#233)",)),
+    "core/edge/api/request_catalog/provider_accounts/__init__.py": ("resident", ("new-module: operator model account request handlers (#233)",)),
+    "core/edge/api/request_catalog/provider_accounts/examples.py": ("resident", ("new-module: operator model account contract examples (#233)",)),
 }

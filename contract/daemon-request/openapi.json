@@ -86622,24 +86622,24 @@
           "content": {
             "application/json": {
               "examples": {
+                "accepted": {
+                  "description": "Local operator request.",
+                  "summary": "accepted",
+                  "value": {}
+                },
                 "denied": {
-                  "description": "A bound agent calls this local-operator method.",
+                  "description": "Only an admitted local operator may access accounts.",
                   "summary": "denied",
                   "value": {}
                 },
-                "no-keys": {
-                  "description": "The owner has no provider keys.",
-                  "summary": "no-keys",
+                "empty": {
+                  "description": "No providers configured.",
+                  "summary": "empty",
                   "value": {}
                 },
-                "one-key": {
-                  "description": "List the owner's active key.",
-                  "summary": "one-key",
-                  "value": {}
-                },
-                "store-unavailable": {
-                  "description": "provider-key owner store unavailable",
-                  "summary": "store-unavailable",
+                "unavailable": {
+                  "description": "Account service unavailable.",
+                  "summary": "unavailable",
                   "value": {}
                 }
               },
@@ -86652,9 +86652,6 @@
                   {}
                 ],
                 "properties": {
-                  "includeDeleted": {
-                    "type": "boolean"
-                  },
                   "provider": {
                     "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
                     "type": "string"
@@ -86675,196 +86672,84 @@
                   "additionalProperties": false,
                   "examples": [
                     {
-                      "invalid": [],
-                      "keys": [
+                      "providers": [
                         {
-                          "createdAt": 1700000000000,
-                          "dekVersion": 1,
-                          "environmentNames": [
-                            "EXAMPLE_API_KEY"
-                          ],
-                          "grants": [],
-                          "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                          "kind": "api-key",
-                          "label": "",
-                          "lastUsedAt": null,
-                          "owner": "owner@example.test",
-                          "provider": "example",
-                          "recipients": [
+                          "accounts": [],
+                          "enabled": true,
+                          "keys": [
                             {
-                              "deviceUid": "example-node",
-                              "recipientKeyId": "x25519:00000000000000000000000000000000",
-                              "role": "owner-device"
+                              "enabled": true,
+                              "keyId": "sample-key-id"
                             }
                           ],
-                          "state": "active",
-                          "updatedAt": 1700000000000
+                          "provider": "example"
                         }
                       ]
                     },
                     {
-                      "invalid": [],
-                      "keys": []
+                      "providers": []
                     }
                   ],
                   "properties": {
-                    "invalid": {
+                    "providers": {
                       "items": {
                         "additionalProperties": false,
                         "properties": {
-                          "code": {
-                            "enum": [
-                              "PROVIDER_KEY_SIGNATURE_INVALID",
-                              "PROVIDER_KEY_NOT_FOUND"
-                            ]
-                          },
-                          "keyId": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "keyId",
-                          "code"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "keys": {
-                      "items": {
-                        "additionalProperties": false,
-                        "properties": {
-                          "createdAt": {
-                            "minimum": 0,
-                            "type": "integer"
-                          },
-                          "dekVersion": {
-                            "minimum": 1,
-                            "type": [
-                              "integer",
-                              "null"
-                            ]
-                          },
-                          "environmentNames": {
-                            "items": {
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          "grants": {
+                          "accounts": {
                             "items": {
                               "additionalProperties": false,
                               "properties": {
-                                "agent": {
+                                "accountId": {
+                                  "maxLength": 512,
+                                  "minLength": 1,
                                   "type": "string"
                                 },
-                                "agentId": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
-                                },
-                                "grantId": {
-                                  "type": "string"
-                                },
-                                "provider": {
-                                  "type": "string"
-                                },
-                                "state": {
-                                  "enum": [
-                                    "active",
-                                    "revoked",
-                                    "awaiting-key"
-                                  ]
+                                "enabled": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
-                                "agent",
-                                "agentId",
-                                "grantId",
-                                "provider",
-                                "state"
+                                "accountId",
+                                "enabled"
                               ],
                               "type": "object"
                             },
                             "type": "array"
                           },
-                          "keyId": {
-                            "type": "string"
+                          "enabled": {
+                            "type": "boolean"
                           },
-                          "kind": {
-                            "enum": [
-                              "api-key"
-                            ]
-                          },
-                          "label": {
-                            "maxLength": 128,
-                            "type": "string"
-                          },
-                          "lastUsedAt": {
-                            "minimum": 0,
-                            "type": [
-                              "integer",
-                              "null"
-                            ]
-                          },
-                          "owner": {
-                            "type": "string"
+                          "keys": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "enabled": {
+                                  "type": "boolean"
+                                },
+                                "keyId": {
+                                  "maxLength": 512,
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "keyId",
+                                "enabled"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
                           },
                           "provider": {
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
                             "type": "string"
-                          },
-                          "recipients": {
-                            "items": {
-                              "additionalProperties": false,
-                              "properties": {
-                                "deviceUid": {
-                                  "type": "string"
-                                },
-                                "recipientKeyId": {
-                                  "type": "string"
-                                },
-                                "role": {
-                                  "enum": [
-                                    "owner-device",
-                                    "host"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "recipientKeyId",
-                                "role",
-                                "deviceUid"
-                              ],
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "state": {
-                            "enum": [
-                              "active",
-                              "deleted"
-                            ]
-                          },
-                          "updatedAt": {
-                            "minimum": 0,
-                            "type": "integer"
                           }
                         },
                         "required": [
-                          "keyId",
                           "provider",
-                          "kind",
-                          "label",
-                          "owner",
-                          "state",
-                          "createdAt",
-                          "updatedAt",
-                          "dekVersion",
-                          "environmentNames",
-                          "recipients",
-                          "lastUsedAt",
-                          "grants"
+                          "enabled",
+                          "keys",
+                          "accounts"
                         ],
                         "type": "object"
                       },
@@ -86872,8 +86757,7 @@
                     }
                   },
                   "required": [
-                    "keys",
-                    "invalid"
+                    "providers"
                   ],
                   "type": "object"
                 }
@@ -86886,22 +86770,6 @@
               "application/json": {
                 "schema": {
                   "oneOf": [
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "INVALID_ARGUMENT"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
                     {
                       "additionalProperties": false,
                       "properties": {
@@ -86922,7 +86790,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "PROVIDER_STORE_UNAVAILABLE"
+                          "const": "DAEMON_ERROR"
                         },
                         "message": {
                           "type": "string"
@@ -86938,7 +86806,103 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "PROVIDER_STORE_CONFLICT"
+                          "const": "INVALID_ARGUMENT"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "MODEL_AUTH_UNAVAILABLE"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "MODEL_CONFIGURATION_CONFLICT"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "MODEL_UPSTREAM_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "SERVICE_UNAVAILABLE"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "SUBMIT_OUTCOME_UNKNOWN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "TARGET_NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -86957,9 +86921,9 @@
             "description": "Domain error envelope"
           }
         },
-        "summary": "daemon.provider-keys: user.provider.list",
+        "summary": "daemon.provider-accounts: user.provider.list",
         "tags": [
-          "daemon.provider-keys"
+          "daemon.provider-accounts"
         ],
         "x-mobe-audience": [
           "local-operator"
@@ -86967,81 +86931,67 @@
         "x-mobe-confirmation": "none",
         "x-mobe-examples": [
           {
-            "description": "List the owner's active key.",
+            "description": "Local operator request.",
             "kind": "success",
-            "name": "one-key",
+            "name": "accepted",
             "params": {},
             "result": {
-              "invalid": [],
-              "keys": [
+              "providers": [
                 {
-                  "createdAt": 1700000000000,
-                  "dekVersion": 1,
-                  "environmentNames": [
-                    "EXAMPLE_API_KEY"
-                  ],
-                  "grants": [],
-                  "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                  "kind": "api-key",
-                  "label": "",
-                  "lastUsedAt": null,
-                  "owner": "owner@example.test",
-                  "provider": "example",
-                  "recipients": [
+                  "accounts": [],
+                  "enabled": true,
+                  "keys": [
                     {
-                      "deviceUid": "example-node",
-                      "recipientKeyId": "x25519:00000000000000000000000000000000",
-                      "role": "owner-device"
+                      "enabled": true,
+                      "keyId": "sample-key-id"
                     }
                   ],
-                  "state": "active",
-                  "updatedAt": 1700000000000
+                  "provider": "example"
                 }
               ]
             }
           },
           {
-            "description": "The owner has no provider keys.",
-            "kind": "empty",
-            "name": "no-keys",
-            "params": {},
-            "reason": "An owner may have no keys.",
-            "result": {
-              "invalid": [],
-              "keys": []
-            }
-          },
-          {
-            "description": "includeDeleted must be a boolean",
+            "description": "Unexpected parameter.",
             "error": {
               "code": "INVALID_ARGUMENT",
-              "message": "includeDeleted must be a boolean"
+              "message": "Unexpected parameter."
             },
             "kind": "invalid-params",
-            "name": "invalid-filter",
+            "name": "invalid",
             "params": {
-              "includeDeleted": "yes"
+              "extra": true
             }
           },
           {
-            "description": "provider-key owner store unavailable",
+            "description": "Account service unavailable.",
             "error": {
-              "code": "PROVIDER_STORE_UNAVAILABLE",
-              "message": "provider-key owner store unavailable"
+              "code": "SERVICE_UNAVAILABLE",
+              "message": "Model account service unavailable."
             },
             "kind": "domain-error",
-            "name": "store-unavailable",
+            "name": "unavailable",
             "params": {}
           },
           {
-            "description": "A bound agent calls this local-operator method.",
+            "description": "Only an admitted local operator may access accounts.",
             "error": {
               "code": "CALLER_NOT_AUTHORIZED",
-              "message": "provider key methods accept only a local operator over ipc"
+              "message": "Operator required."
             },
             "kind": "domain-error",
             "name": "denied",
             "params": {}
+          },
+          {
+            "description": "No providers configured.",
+            "kind": "empty",
+            "name": "empty",
+            "params": {},
+            "reason": "The catalog can be empty.",
+            "result": {
+              "providers": []
+            }
           }
         ],
         "x-mobe-http-binding": {
@@ -87063,31 +87013,28 @@
           "content": {
             "application/json": {
               "examples": {
-                "created": {
-                  "description": "Create a provider key.",
-                  "summary": "created",
+                "accepted": {
+                  "description": "Local operator request.",
+                  "summary": "accepted",
                   "value": {
-                    "kind": "api-key",
-                    "provider": "example",
-                    "secret": "example-not-a-credential"
+                    "kind": "subscription",
+                    "provider": "example"
                   }
                 },
                 "denied": {
-                  "description": "A bound agent calls this local-operator method.",
+                  "description": "Only an admitted local operator may access accounts.",
                   "summary": "denied",
                   "value": {
-                    "kind": "api-key",
-                    "provider": "example",
-                    "secret": "example-not-a-credential"
+                    "kind": "subscription",
+                    "provider": "example"
                   }
                 },
-                "no-signing-key": {
-                  "description": "user key absent; log in on this device",
-                  "summary": "no-signing-key",
+                "unavailable": {
+                  "description": "Account service unavailable.",
+                  "summary": "unavailable",
                   "value": {
-                    "kind": "api-key",
-                    "provider": "example",
-                    "secret": "example-not-a-credential"
+                    "kind": "subscription",
+                    "provider": "example"
                   }
                 }
               },
@@ -87095,45 +87042,51 @@
                 "additionalProperties": false,
                 "examples": [
                   {
-                    "kind": "api-key",
-                    "provider": "example",
-                    "secret": "example-not-a-credential"
+                    "kind": "subscription",
+                    "provider": "example"
                   },
                   {
-                    "kind": "api-key",
-                    "provider": "example",
-                    "secret": "example-not-a-credential"
+                    "kind": "subscription",
+                    "provider": "example"
                   },
                   {
-                    "kind": "api-key",
-                    "provider": "example",
-                    "secret": "example-not-a-credential"
+                    "kind": "subscription",
+                    "provider": "example"
+                  }
+                ],
+                "oneOf": [
+                  {
+                    "properties": {
+                      "kind": {
+                        "const": "api-key"
+                      }
+                    },
+                    "required": [
+                      "secret"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "secret"
+                      ],
+                      "type": "object"
+                    },
+                    "properties": {
+                      "kind": {
+                        "const": "subscription"
+                      }
+                    },
+                    "type": "object"
                   }
                 ],
                 "properties": {
-                  "environmentNames": {
-                    "items": {
-                      "pattern": "^[A-Z][A-Z0-9_]*$",
-                      "type": "string"
-                    },
-                    "maxItems": 8,
-                    "minItems": 1,
-                    "type": "array",
-                    "uniqueItems": true
-                  },
                   "kind": {
                     "enum": [
-                      "api-key"
-                    ],
-                    "type": "string"
-                  },
-                  "label": {
-                    "maxLength": 128,
-                    "not": {
-                      "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]",
-                      "type": "string"
-                    },
-                    "type": "string"
+                      "api-key",
+                      "subscription"
+                    ]
                   },
                   "provider": {
                     "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
@@ -87152,8 +87105,7 @@
                 },
                 "required": [
                   "provider",
-                  "kind",
-                  "secret"
+                  "kind"
                 ],
                 "type": "object"
               }
@@ -87169,172 +87121,85 @@
                   "additionalProperties": false,
                   "examples": [
                     {
-                      "key": {
-                        "createdAt": 1700000000000,
-                        "dekVersion": 1,
-                        "environmentNames": [
-                          "EXAMPLE_API_KEY"
-                        ],
-                        "grants": [],
-                        "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                        "kind": "api-key",
-                        "label": "",
-                        "lastUsedAt": null,
-                        "owner": "owner@example.test",
-                        "provider": "example",
-                        "recipients": [
-                          {
-                            "deviceUid": "example-node",
-                            "recipientKeyId": "x25519:00000000000000000000000000000000",
-                            "role": "owner-device"
-                          }
-                        ],
-                        "state": "active",
-                        "updatedAt": 1700000000000
-                      }
+                      "operationId": "example-flow",
+                      "state": "waiting",
+                      "userCode": "AB-CD",
+                      "verificationUrl": "https://example.test/device"
                     }
                   ],
-                  "properties": {
-                    "key": {
+                  "oneOf": [
+                    {
                       "additionalProperties": false,
                       "properties": {
-                        "createdAt": {
-                          "minimum": 0,
-                          "type": "integer"
-                        },
-                        "dekVersion": {
-                          "minimum": 1,
-                          "type": [
-                            "integer",
-                            "null"
-                          ]
-                        },
-                        "environmentNames": {
-                          "items": {
-                            "type": "string"
-                          },
-                          "type": "array"
-                        },
-                        "grants": {
-                          "items": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "agent": {
-                                "type": "string"
-                              },
-                              "agentId": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "grantId": {
-                                "type": "string"
-                              },
-                              "provider": {
-                                "type": "string"
-                              },
-                              "state": {
-                                "enum": [
-                                  "active",
-                                  "revoked",
-                                  "awaiting-key"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "agent",
-                              "agentId",
-                              "grantId",
-                              "provider",
-                              "state"
-                            ],
-                            "type": "object"
-                          },
-                          "type": "array"
-                        },
-                        "keyId": {
-                          "type": "string"
-                        },
-                        "kind": {
-                          "enum": [
-                            "api-key"
-                          ]
-                        },
-                        "label": {
-                          "maxLength": 128,
-                          "type": "string"
-                        },
-                        "lastUsedAt": {
-                          "minimum": 0,
-                          "type": [
-                            "integer",
-                            "null"
-                          ]
-                        },
-                        "owner": {
-                          "type": "string"
-                        },
                         "provider": {
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
                           "type": "string"
-                        },
-                        "recipients": {
-                          "items": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "deviceUid": {
-                                "type": "string"
-                              },
-                              "recipientKeyId": {
-                                "type": "string"
-                              },
-                              "role": {
-                                "enum": [
-                                  "owner-device",
-                                  "host"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "recipientKeyId",
-                              "role",
-                              "deviceUid"
-                            ],
-                            "type": "object"
-                          },
-                          "type": "array"
                         },
                         "state": {
-                          "enum": [
-                            "active",
-                            "deleted"
-                          ]
-                        },
-                        "updatedAt": {
-                          "minimum": 0,
-                          "type": "integer"
+                          "const": "ready"
                         }
                       },
                       "required": [
-                        "keyId",
                         "provider",
-                        "kind",
-                        "label",
-                        "owner",
-                        "state",
-                        "createdAt",
-                        "updatedAt",
-                        "dekVersion",
-                        "environmentNames",
-                        "recipients",
-                        "lastUsedAt",
-                        "grants"
+                        "state"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "operationId": {
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                          "type": "string"
+                        },
+                        "state": {
+                          "enum": [
+                            "installing",
+                            "waiting",
+                            "done",
+                            "failed",
+                            "canceled"
+                          ]
+                        },
+                        "userCode": {
+                          "maxLength": 512,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "verificationUrl": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "operationId",
+                        "state"
                       ],
                       "type": "object"
                     }
+                  ],
+                  "properties": {
+                    "operationId": {
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                      "type": "string"
+                    },
+                    "provider": {
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "userCode": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "verificationUrl": {
+                      "type": "string"
+                    }
                   },
                   "required": [
-                    "key"
+                    "state"
                   ],
                   "type": "object"
                 }
@@ -87351,6 +87216,38 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
+                          "const": "CALLER_NOT_AUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "DAEMON_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
                           "const": "INVALID_ARGUMENT"
                         },
                         "message": {
@@ -87363,6 +87260,311 @@
                       ],
                       "type": "object"
                     },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "MODEL_AUTH_UNAVAILABLE"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "MODEL_CONFIGURATION_CONFLICT"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "MODEL_UPSTREAM_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "SERVICE_UNAVAILABLE"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "SUBMIT_OUTCOME_UNKNOWN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "TARGET_NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Domain error envelope"
+          }
+        },
+        "summary": "daemon.provider-accounts: user.provider.login",
+        "tags": [
+          "daemon.provider-accounts"
+        ],
+        "x-mobe-audience": [
+          "local-operator"
+        ],
+        "x-mobe-confirmation": "none",
+        "x-mobe-example-gaps": {
+          "empty": "A successful operation has a receipt."
+        },
+        "x-mobe-examples": [
+          {
+            "description": "Local operator request.",
+            "kind": "success",
+            "name": "accepted",
+            "params": {
+              "kind": "subscription",
+              "provider": "example"
+            },
+            "result": {
+              "operationId": "example-flow",
+              "state": "waiting",
+              "userCode": "AB-CD",
+              "verificationUrl": "https://example.test/device"
+            }
+          },
+          {
+            "description": "Unexpected parameter.",
+            "error": {
+              "code": "INVALID_ARGUMENT",
+              "message": "Unexpected parameter."
+            },
+            "kind": "invalid-params",
+            "name": "invalid",
+            "params": {
+              "extra": true
+            }
+          },
+          {
+            "description": "Account service unavailable.",
+            "error": {
+              "code": "SERVICE_UNAVAILABLE",
+              "message": "Model account service unavailable."
+            },
+            "kind": "domain-error",
+            "name": "unavailable",
+            "params": {
+              "kind": "subscription",
+              "provider": "example"
+            }
+          },
+          {
+            "description": "Only an admitted local operator may access accounts.",
+            "error": {
+              "code": "CALLER_NOT_AUTHORIZED",
+              "message": "Operator required."
+            },
+            "kind": "domain-error",
+            "name": "denied",
+            "params": {
+              "kind": "subscription",
+              "provider": "example"
+            }
+          }
+        ],
+        "x-mobe-http-binding": {
+          "identity": {
+            "mode": "none",
+            "param": null
+          },
+          "readiness": null
+        },
+        "x-mobe-mode": "unary",
+        "x-mobe-mutates": true,
+        "x-mobe-retry": "never"
+      }
+    },
+    "/daemon/request/user.provider.login.callback": {
+      "post": {
+        "operationId": "user.provider.login.callback",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "accepted": {
+                  "description": "Local operator request.",
+                  "summary": "accepted",
+                  "value": {
+                    "callbackUrl": "https://example.test/callback",
+                    "operationId": "example-flow"
+                  }
+                },
+                "denied": {
+                  "description": "Only an admitted local operator may access accounts.",
+                  "summary": "denied",
+                  "value": {
+                    "callbackUrl": "https://example.test/callback",
+                    "operationId": "example-flow"
+                  }
+                },
+                "unavailable": {
+                  "description": "Account service unavailable.",
+                  "summary": "unavailable",
+                  "value": {
+                    "callbackUrl": "https://example.test/callback",
+                    "operationId": "example-flow"
+                  }
+                }
+              },
+              "schema": {
+                "additionalProperties": false,
+                "examples": [
+                  {
+                    "callbackUrl": "https://example.test/callback",
+                    "operationId": "example-flow"
+                  },
+                  {
+                    "callbackUrl": "https://example.test/callback",
+                    "operationId": "example-flow"
+                  },
+                  {
+                    "callbackUrl": "https://example.test/callback",
+                    "operationId": "example-flow"
+                  }
+                ],
+                "properties": {
+                  "callbackUrl": {
+                    "maxLength": 16384,
+                    "minLength": 1,
+                    "not": {
+                      "pattern": "[\\r\\n]",
+                      "type": "string"
+                    },
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "operationId": {
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "callbackUrl"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "examples": [
+                    {
+                      "operationId": "example-flow",
+                      "state": "done"
+                    }
+                  ],
+                  "properties": {
+                    "operationId": {
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                      "type": "string"
+                    },
+                    "state": {
+                      "enum": [
+                        "installing",
+                        "waiting",
+                        "done",
+                        "failed",
+                        "canceled"
+                      ]
+                    },
+                    "userCode": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "verificationUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "operationId",
+                    "state"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "user.provider.login.callback result"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
                     {
                       "additionalProperties": false,
                       "properties": {
@@ -87383,7 +87585,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "PROVIDER_STORE_UNAVAILABLE"
+                          "const": "DAEMON_ERROR"
                         },
                         "message": {
                           "type": "string"
@@ -87399,7 +87601,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "PROVIDER_STORE_CONFLICT"
+                          "const": "INVALID_ARGUMENT"
                         },
                         "message": {
                           "type": "string"
@@ -87415,7 +87617,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "USER_KEY_ABSENT"
+                          "const": "MODEL_AUTH_UNAVAILABLE"
                         },
                         "message": {
                           "type": "string"
@@ -87431,7 +87633,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "USER_KEY_UNBOUND"
+                          "const": "MODEL_CONFIGURATION_CONFLICT"
                         },
                         "message": {
                           "type": "string"
@@ -87447,7 +87649,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "USER_KEY_BINDING_EXPIRED"
+                          "const": "MODEL_UPSTREAM_ERROR"
                         },
                         "message": {
                           "type": "string"
@@ -87463,7 +87665,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "USER_KEY_QUARANTINED"
+                          "const": "SERVICE_UNAVAILABLE"
                         },
                         "message": {
                           "type": "string"
@@ -87479,7 +87681,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "PROVIDER_KEY_UNSEAL_FAILED"
+                          "const": "SUBMIT_OUTCOME_UNKNOWN"
                         },
                         "message": {
                           "type": "string"
@@ -87495,7 +87697,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "PROVIDER_KEY_SIGNATURE_INVALID"
+                          "const": "TARGET_NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -87514,92 +87716,67 @@
             "description": "Domain error envelope"
           }
         },
-        "summary": "daemon.provider-keys: user.provider.login",
+        "summary": "daemon.provider-accounts: user.provider.login.callback",
         "tags": [
-          "daemon.provider-keys"
+          "daemon.provider-accounts"
         ],
         "x-mobe-audience": [
           "local-operator"
         ],
         "x-mobe-confirmation": "none",
         "x-mobe-example-gaps": {
-          "empty": "Login returns the created key."
+          "empty": "A successful operation has a receipt."
         },
         "x-mobe-examples": [
           {
-            "description": "Create a provider key.",
+            "description": "Local operator request.",
             "kind": "success",
-            "name": "created",
+            "name": "accepted",
             "params": {
-              "kind": "api-key",
-              "provider": "example",
-              "secret": "example-not-a-credential"
+              "callbackUrl": "https://example.test/callback",
+              "operationId": "example-flow"
             },
             "result": {
-              "key": {
-                "createdAt": 1700000000000,
-                "dekVersion": 1,
-                "environmentNames": [
-                  "EXAMPLE_API_KEY"
-                ],
-                "grants": [],
-                "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                "kind": "api-key",
-                "label": "",
-                "lastUsedAt": null,
-                "owner": "owner@example.test",
-                "provider": "example",
-                "recipients": [
-                  {
-                    "deviceUid": "example-node",
-                    "recipientKeyId": "x25519:00000000000000000000000000000000",
-                    "role": "owner-device"
-                  }
-                ],
-                "state": "active",
-                "updatedAt": 1700000000000
-              }
+              "operationId": "example-flow",
+              "state": "done"
             }
           },
           {
-            "description": "secret is required",
+            "description": "Unexpected parameter.",
             "error": {
               "code": "INVALID_ARGUMENT",
-              "message": "secret is required"
+              "message": "Unexpected parameter."
             },
             "kind": "invalid-params",
-            "name": "missing-secret",
+            "name": "invalid",
             "params": {
-              "kind": "api-key",
-              "provider": "example"
+              "extra": true
             }
           },
           {
-            "description": "user key absent; log in on this device",
+            "description": "Account service unavailable.",
             "error": {
-              "code": "USER_KEY_ABSENT",
-              "message": "user key absent; log in on this device"
+              "code": "SERVICE_UNAVAILABLE",
+              "message": "Model account service unavailable."
             },
             "kind": "domain-error",
-            "name": "no-signing-key",
+            "name": "unavailable",
             "params": {
-              "kind": "api-key",
-              "provider": "example",
-              "secret": "example-not-a-credential"
+              "callbackUrl": "https://example.test/callback",
+              "operationId": "example-flow"
             }
           },
           {
-            "description": "A bound agent calls this local-operator method.",
+            "description": "Only an admitted local operator may access accounts.",
             "error": {
               "code": "CALLER_NOT_AUTHORIZED",
-              "message": "provider key methods accept only a local operator over ipc"
+              "message": "Operator required."
             },
             "kind": "domain-error",
             "name": "denied",
             "params": {
-              "kind": "api-key",
-              "provider": "example",
-              "secret": "example-not-a-credential"
+              "callbackUrl": "https://example.test/callback",
+              "operationId": "example-flow"
             }
           }
         ],
@@ -87615,32 +87792,32 @@
         "x-mobe-retry": "never"
       }
     },
-    "/daemon/request/user.provider.logout": {
+    "/daemon/request/user.provider.login.cancel": {
       "post": {
-        "operationId": "user.provider.logout",
+        "operationId": "user.provider.login.cancel",
         "requestBody": {
           "content": {
             "application/json": {
               "examples": {
-                "deleted": {
-                  "description": "Delete a key with no grants.",
-                  "summary": "deleted",
+                "accepted": {
+                  "description": "Local operator request.",
+                  "summary": "accepted",
                   "value": {
-                    "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    "operationId": "example-flow"
                   }
                 },
                 "denied": {
-                  "description": "A bound agent calls this local-operator method.",
+                  "description": "Only an admitted local operator may access accounts.",
                   "summary": "denied",
                   "value": {
-                    "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    "operationId": "example-flow"
                   }
                 },
-                "key-not-found": {
-                  "description": "provider key not found",
-                  "summary": "key-not-found",
+                "unavailable": {
+                  "description": "Account service unavailable.",
+                  "summary": "unavailable",
                   "value": {
-                    "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    "operationId": "example-flow"
                   }
                 }
               },
@@ -87648,23 +87825,23 @@
                 "additionalProperties": false,
                 "examples": [
                   {
-                    "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    "operationId": "example-flow"
                   },
                   {
-                    "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    "operationId": "example-flow"
                   },
                   {
-                    "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    "operationId": "example-flow"
                   }
                 ],
                 "properties": {
-                  "keyId": {
-                    "pattern": "^pk\\.[a-z2-7]{26}$",
+                  "operationId": {
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
                     "type": "string"
                   }
                 },
                 "required": [
-                  "keyId"
+                  "operationId"
                 ],
                 "type": "object"
               }
@@ -87680,60 +87857,729 @@
                   "additionalProperties": false,
                   "examples": [
                     {
-                      "alreadyDeleted": false,
-                      "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                      "revokedGrants": [],
-                      "state": "deleted"
+                      "accepted": true,
+                      "operationId": "example-flow"
                     }
                   ],
                   "properties": {
-                    "alreadyDeleted": {
-                      "type": "boolean"
+                    "accepted": {
+                      "const": true
                     },
-                    "keyId": {
+                    "operationId": {
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
                       "type": "string"
-                    },
-                    "revokedGrants": {
-                      "items": {
-                        "additionalProperties": false,
-                        "properties": {
-                          "agent": {
-                            "type": "string"
-                          },
-                          "agentId": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "grantId": {
-                            "type": "string"
-                          },
-                          "provider": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "agent",
-                          "agentId",
-                          "grantId",
-                          "provider"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "state": {
-                      "enum": [
-                        "deleted"
-                      ]
                     }
                   },
                   "required": [
-                    "keyId",
-                    "state",
-                    "revokedGrants",
-                    "alreadyDeleted"
+                    "operationId",
+                    "accepted"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "user.provider.login.cancel result"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "CALLER_NOT_AUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "DAEMON_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "INVALID_ARGUMENT"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "MODEL_AUTH_UNAVAILABLE"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "MODEL_CONFIGURATION_CONFLICT"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "MODEL_UPSTREAM_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "SERVICE_UNAVAILABLE"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "SUBMIT_OUTCOME_UNKNOWN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "TARGET_NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Domain error envelope"
+          }
+        },
+        "summary": "daemon.provider-accounts: user.provider.login.cancel",
+        "tags": [
+          "daemon.provider-accounts"
+        ],
+        "x-mobe-audience": [
+          "local-operator"
+        ],
+        "x-mobe-confirmation": "none",
+        "x-mobe-example-gaps": {
+          "empty": "A successful operation has a receipt."
+        },
+        "x-mobe-examples": [
+          {
+            "description": "Local operator request.",
+            "kind": "success",
+            "name": "accepted",
+            "params": {
+              "operationId": "example-flow"
+            },
+            "result": {
+              "accepted": true,
+              "operationId": "example-flow"
+            }
+          },
+          {
+            "description": "Unexpected parameter.",
+            "error": {
+              "code": "INVALID_ARGUMENT",
+              "message": "Unexpected parameter."
+            },
+            "kind": "invalid-params",
+            "name": "invalid",
+            "params": {
+              "extra": true
+            }
+          },
+          {
+            "description": "Account service unavailable.",
+            "error": {
+              "code": "SERVICE_UNAVAILABLE",
+              "message": "Model account service unavailable."
+            },
+            "kind": "domain-error",
+            "name": "unavailable",
+            "params": {
+              "operationId": "example-flow"
+            }
+          },
+          {
+            "description": "Only an admitted local operator may access accounts.",
+            "error": {
+              "code": "CALLER_NOT_AUTHORIZED",
+              "message": "Operator required."
+            },
+            "kind": "domain-error",
+            "name": "denied",
+            "params": {
+              "operationId": "example-flow"
+            }
+          }
+        ],
+        "x-mobe-http-binding": {
+          "identity": {
+            "mode": "none",
+            "param": null
+          },
+          "readiness": null
+        },
+        "x-mobe-mode": "unary",
+        "x-mobe-mutates": true,
+        "x-mobe-retry": "never"
+      }
+    },
+    "/daemon/request/user.provider.login.status": {
+      "post": {
+        "operationId": "user.provider.login.status",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "accepted": {
+                  "description": "Local operator request.",
+                  "summary": "accepted",
+                  "value": {
+                    "operationId": "example-flow"
+                  }
+                },
+                "denied": {
+                  "description": "Only an admitted local operator may access accounts.",
+                  "summary": "denied",
+                  "value": {
+                    "operationId": "example-flow"
+                  }
+                },
+                "unavailable": {
+                  "description": "Account service unavailable.",
+                  "summary": "unavailable",
+                  "value": {
+                    "operationId": "example-flow"
+                  }
+                }
+              },
+              "schema": {
+                "additionalProperties": false,
+                "examples": [
+                  {
+                    "operationId": "example-flow"
+                  },
+                  {
+                    "operationId": "example-flow"
+                  },
+                  {
+                    "operationId": "example-flow"
+                  }
+                ],
+                "properties": {
+                  "operationId": {
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "operationId"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "examples": [
+                    {
+                      "operationId": "example-flow",
+                      "state": "waiting",
+                      "userCode": "AB-CD",
+                      "verificationUrl": "https://example.test/device"
+                    }
+                  ],
+                  "properties": {
+                    "operationId": {
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                      "type": "string"
+                    },
+                    "state": {
+                      "enum": [
+                        "installing",
+                        "waiting",
+                        "done",
+                        "failed",
+                        "canceled"
+                      ]
+                    },
+                    "userCode": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "verificationUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "operationId",
+                    "state"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "user.provider.login.status result"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "CALLER_NOT_AUTHORIZED"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "DAEMON_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "INVALID_ARGUMENT"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "MODEL_AUTH_UNAVAILABLE"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "MODEL_CONFIGURATION_CONFLICT"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "MODEL_UPSTREAM_ERROR"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "SERVICE_UNAVAILABLE"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "SUBMIT_OUTCOME_UNKNOWN"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "TARGET_NOT_FOUND"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Domain error envelope"
+          }
+        },
+        "summary": "daemon.provider-accounts: user.provider.login.status",
+        "tags": [
+          "daemon.provider-accounts"
+        ],
+        "x-mobe-audience": [
+          "local-operator"
+        ],
+        "x-mobe-confirmation": "none",
+        "x-mobe-example-gaps": {
+          "empty": "A successful operation has a receipt."
+        },
+        "x-mobe-examples": [
+          {
+            "description": "Local operator request.",
+            "kind": "success",
+            "name": "accepted",
+            "params": {
+              "operationId": "example-flow"
+            },
+            "result": {
+              "operationId": "example-flow",
+              "state": "waiting",
+              "userCode": "AB-CD",
+              "verificationUrl": "https://example.test/device"
+            }
+          },
+          {
+            "description": "Unexpected parameter.",
+            "error": {
+              "code": "INVALID_ARGUMENT",
+              "message": "Unexpected parameter."
+            },
+            "kind": "invalid-params",
+            "name": "invalid",
+            "params": {
+              "extra": true
+            }
+          },
+          {
+            "description": "Account service unavailable.",
+            "error": {
+              "code": "SERVICE_UNAVAILABLE",
+              "message": "Model account service unavailable."
+            },
+            "kind": "domain-error",
+            "name": "unavailable",
+            "params": {
+              "operationId": "example-flow"
+            }
+          },
+          {
+            "description": "Only an admitted local operator may access accounts.",
+            "error": {
+              "code": "CALLER_NOT_AUTHORIZED",
+              "message": "Operator required."
+            },
+            "kind": "domain-error",
+            "name": "denied",
+            "params": {
+              "operationId": "example-flow"
+            }
+          }
+        ],
+        "x-mobe-http-binding": {
+          "identity": {
+            "mode": "none",
+            "param": null
+          },
+          "readiness": null
+        },
+        "x-mobe-mode": "unary",
+        "x-mobe-mutates": false,
+        "x-mobe-retry": "safe"
+      }
+    },
+    "/daemon/request/user.provider.logout": {
+      "post": {
+        "operationId": "user.provider.logout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "accepted": {
+                  "description": "Local operator request.",
+                  "summary": "accepted",
+                  "value": {
+                    "keyId": "sample-key-id",
+                    "provider": "example"
+                  }
+                },
+                "denied": {
+                  "description": "Only an admitted local operator may access accounts.",
+                  "summary": "denied",
+                  "value": {
+                    "keyId": "sample-key-id",
+                    "provider": "example"
+                  }
+                },
+                "unavailable": {
+                  "description": "Account service unavailable.",
+                  "summary": "unavailable",
+                  "value": {
+                    "keyId": "sample-key-id",
+                    "provider": "example"
+                  }
+                }
+              },
+              "schema": {
+                "additionalProperties": false,
+                "examples": [
+                  {
+                    "keyId": "sample-key-id",
+                    "provider": "example"
+                  },
+                  {
+                    "keyId": "sample-key-id",
+                    "provider": "example"
+                  },
+                  {
+                    "keyId": "sample-key-id",
+                    "provider": "example"
+                  }
+                ],
+                "oneOf": [
+                  {
+                    "required": [
+                      "accountId"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "required": [
+                      "keyId"
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "properties": {
+                  "accountId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "keyId": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "provider": {
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "provider"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "examples": [
+                    {
+                      "keyId": "sample-key-id",
+                      "provider": "example",
+                      "state": "removed"
+                    }
+                  ],
+                  "oneOf": [
+                    {
+                      "required": [
+                        "accountId"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "required": [
+                        "keyId"
+                      ],
+                      "type": "object"
+                    }
+                  ],
+                  "properties": {
+                    "accountId": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "keyId": {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "provider": {
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                      "type": "string"
+                    },
+                    "state": {
+                      "const": "removed"
+                    }
+                  },
+                  "required": [
+                    "provider",
+                    "state"
                   ],
                   "type": "object"
                 }
@@ -87750,22 +88596,6 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "INVALID_ARGUMENT"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
                           "const": "CALLER_NOT_AUTHORIZED"
                         },
                         "message": {
@@ -87782,7 +88612,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "PROVIDER_STORE_UNAVAILABLE"
+                          "const": "DAEMON_ERROR"
                         },
                         "message": {
                           "type": "string"
@@ -87794,463 +88624,6 @@
                       ],
                       "type": "object"
                     },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "PROVIDER_STORE_CONFLICT"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "USER_KEY_ABSENT"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "USER_KEY_UNBOUND"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "USER_KEY_BINDING_EXPIRED"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "USER_KEY_QUARANTINED"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "PROVIDER_KEY_NOT_FOUND"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "PROVIDER_KEY_SIGNATURE_INVALID"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "Domain error envelope"
-          }
-        },
-        "summary": "daemon.provider-keys: user.provider.logout",
-        "tags": [
-          "daemon.provider-keys"
-        ],
-        "x-mobe-audience": [
-          "local-operator"
-        ],
-        "x-mobe-confirmation": "none",
-        "x-mobe-example-gaps": {
-          "empty": "Logout returns a deletion receipt."
-        },
-        "x-mobe-examples": [
-          {
-            "description": "Delete a key with no grants.",
-            "kind": "success",
-            "name": "deleted",
-            "params": {
-              "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
-            },
-            "result": {
-              "alreadyDeleted": false,
-              "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-              "revokedGrants": [],
-              "state": "deleted"
-            }
-          },
-          {
-            "description": "keyId must be a provider key identifier",
-            "error": {
-              "code": "INVALID_ARGUMENT",
-              "message": "keyId must be a provider key identifier"
-            },
-            "kind": "invalid-params",
-            "name": "invalid-key-id",
-            "params": {
-              "keyId": "unknown"
-            }
-          },
-          {
-            "description": "provider key not found",
-            "error": {
-              "code": "PROVIDER_KEY_NOT_FOUND",
-              "message": "provider key not found"
-            },
-            "kind": "domain-error",
-            "name": "key-not-found",
-            "params": {
-              "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
-            }
-          },
-          {
-            "description": "A bound agent calls this local-operator method.",
-            "error": {
-              "code": "CALLER_NOT_AUTHORIZED",
-              "message": "provider key methods accept only a local operator over ipc"
-            },
-            "kind": "domain-error",
-            "name": "denied",
-            "params": {
-              "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
-            }
-          }
-        ],
-        "x-mobe-http-binding": {
-          "identity": {
-            "mode": "none",
-            "param": null
-          },
-          "readiness": null
-        },
-        "x-mobe-mode": "unary",
-        "x-mobe-mutates": true,
-        "x-mobe-retry": "never"
-      }
-    },
-    "/daemon/request/user.provider.rotate": {
-      "post": {
-        "operationId": "user.provider.rotate",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "examples": {
-                "denied": {
-                  "description": "A bound agent calls this local-operator method.",
-                  "summary": "denied",
-                  "value": {
-                    "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                    "replaceSecret": "example-not-a-credential"
-                  }
-                },
-                "key-not-found": {
-                  "description": "provider key not found",
-                  "summary": "key-not-found",
-                  "value": {
-                    "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
-                  }
-                },
-                "rotated": {
-                  "description": "Rotate a key with no active grants.",
-                  "summary": "rotated",
-                  "value": {
-                    "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                    "replaceSecret": "example-not-a-credential"
-                  }
-                }
-              },
-              "schema": {
-                "additionalProperties": false,
-                "examples": [
-                  {
-                    "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                    "replaceSecret": "example-not-a-credential"
-                  },
-                  {
-                    "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
-                  },
-                  {
-                    "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                    "replaceSecret": "example-not-a-credential"
-                  }
-                ],
-                "properties": {
-                  "keyId": {
-                    "pattern": "^pk\\.[a-z2-7]{26}$",
-                    "type": "string"
-                  },
-                  "replaceSecret": {
-                    "maxLength": 16384,
-                    "minLength": 1,
-                    "not": {
-                      "pattern": "[\\r\\n]",
-                      "type": "string"
-                    },
-                    "type": "string",
-                    "writeOnly": true
-                  }
-                },
-                "required": [
-                  "keyId"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "examples": [
-                    {
-                      "key": {
-                        "createdAt": 1700000000000,
-                        "dekVersion": 2,
-                        "environmentNames": [
-                          "EXAMPLE_API_KEY"
-                        ],
-                        "grants": [],
-                        "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                        "kind": "api-key",
-                        "label": "",
-                        "lastUsedAt": null,
-                        "owner": "owner@example.test",
-                        "provider": "example",
-                        "recipients": [
-                          {
-                            "deviceUid": "example-node",
-                            "recipientKeyId": "x25519:00000000000000000000000000000000",
-                            "role": "owner-device"
-                          }
-                        ],
-                        "state": "active",
-                        "updatedAt": 1700000001000
-                      },
-                      "reissuedGrants": 0
-                    }
-                  ],
-                  "properties": {
-                    "key": {
-                      "additionalProperties": false,
-                      "properties": {
-                        "createdAt": {
-                          "minimum": 0,
-                          "type": "integer"
-                        },
-                        "dekVersion": {
-                          "minimum": 1,
-                          "type": [
-                            "integer",
-                            "null"
-                          ]
-                        },
-                        "environmentNames": {
-                          "items": {
-                            "type": "string"
-                          },
-                          "type": "array"
-                        },
-                        "grants": {
-                          "items": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "agent": {
-                                "type": "string"
-                              },
-                              "agentId": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ]
-                              },
-                              "grantId": {
-                                "type": "string"
-                              },
-                              "provider": {
-                                "type": "string"
-                              },
-                              "state": {
-                                "enum": [
-                                  "active",
-                                  "revoked",
-                                  "awaiting-key"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "agent",
-                              "agentId",
-                              "grantId",
-                              "provider",
-                              "state"
-                            ],
-                            "type": "object"
-                          },
-                          "type": "array"
-                        },
-                        "keyId": {
-                          "type": "string"
-                        },
-                        "kind": {
-                          "enum": [
-                            "api-key"
-                          ]
-                        },
-                        "label": {
-                          "maxLength": 128,
-                          "type": "string"
-                        },
-                        "lastUsedAt": {
-                          "minimum": 0,
-                          "type": [
-                            "integer",
-                            "null"
-                          ]
-                        },
-                        "owner": {
-                          "type": "string"
-                        },
-                        "provider": {
-                          "type": "string"
-                        },
-                        "recipients": {
-                          "items": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "deviceUid": {
-                                "type": "string"
-                              },
-                              "recipientKeyId": {
-                                "type": "string"
-                              },
-                              "role": {
-                                "enum": [
-                                  "owner-device",
-                                  "host"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "recipientKeyId",
-                              "role",
-                              "deviceUid"
-                            ],
-                            "type": "object"
-                          },
-                          "type": "array"
-                        },
-                        "state": {
-                          "enum": [
-                            "active",
-                            "deleted"
-                          ]
-                        },
-                        "updatedAt": {
-                          "minimum": 0,
-                          "type": "integer"
-                        }
-                      },
-                      "required": [
-                        "keyId",
-                        "provider",
-                        "kind",
-                        "label",
-                        "owner",
-                        "state",
-                        "createdAt",
-                        "updatedAt",
-                        "dekVersion",
-                        "environmentNames",
-                        "recipients",
-                        "lastUsedAt",
-                        "grants"
-                      ],
-                      "type": "object"
-                    },
-                    "reissuedGrants": {
-                      "minimum": 0,
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "key",
-                    "reissuedGrants"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "user.provider.rotate result"
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
                     {
                       "additionalProperties": false,
                       "properties": {
@@ -88271,7 +88644,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "CALLER_NOT_AUTHORIZED"
+                          "const": "MODEL_AUTH_UNAVAILABLE"
                         },
                         "message": {
                           "type": "string"
@@ -88287,7 +88660,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "PROVIDER_STORE_UNAVAILABLE"
+                          "const": "MODEL_CONFIGURATION_CONFLICT"
                         },
                         "message": {
                           "type": "string"
@@ -88303,7 +88676,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "PROVIDER_STORE_CONFLICT"
+                          "const": "MODEL_UPSTREAM_ERROR"
                         },
                         "message": {
                           "type": "string"
@@ -88319,7 +88692,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "USER_KEY_ABSENT"
+                          "const": "SERVICE_UNAVAILABLE"
                         },
                         "message": {
                           "type": "string"
@@ -88335,7 +88708,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "USER_KEY_UNBOUND"
+                          "const": "SUBMIT_OUTCOME_UNKNOWN"
                         },
                         "message": {
                           "type": "string"
@@ -88351,71 +88724,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "code": {
-                          "const": "USER_KEY_BINDING_EXPIRED"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "USER_KEY_QUARANTINED"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "PROVIDER_KEY_NOT_FOUND"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "PROVIDER_KEY_UNSEAL_FAILED"
-                        },
-                        "message": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "type": "object"
-                    },
-                    {
-                      "additionalProperties": false,
-                      "properties": {
-                        "code": {
-                          "const": "PROVIDER_KEY_SIGNATURE_INVALID"
+                          "const": "TARGET_NOT_FOUND"
                         },
                         "message": {
                           "type": "string"
@@ -88434,88 +88743,68 @@
             "description": "Domain error envelope"
           }
         },
-        "summary": "daemon.provider-keys: user.provider.rotate",
+        "summary": "daemon.provider-accounts: user.provider.logout",
         "tags": [
-          "daemon.provider-keys"
+          "daemon.provider-accounts"
         ],
         "x-mobe-audience": [
           "local-operator"
         ],
         "x-mobe-confirmation": "none",
         "x-mobe-example-gaps": {
-          "empty": "Rotation returns the updated key."
+          "empty": "A successful operation has a receipt."
         },
         "x-mobe-examples": [
           {
-            "description": "Rotate a key with no active grants.",
+            "description": "Local operator request.",
             "kind": "success",
-            "name": "rotated",
+            "name": "accepted",
             "params": {
-              "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-              "replaceSecret": "example-not-a-credential"
+              "keyId": "sample-key-id",
+              "provider": "example"
             },
             "result": {
-              "key": {
-                "createdAt": 1700000000000,
-                "dekVersion": 2,
-                "environmentNames": [
-                  "EXAMPLE_API_KEY"
-                ],
-                "grants": [],
-                "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                "kind": "api-key",
-                "label": "",
-                "lastUsedAt": null,
-                "owner": "owner@example.test",
-                "provider": "example",
-                "recipients": [
-                  {
-                    "deviceUid": "example-node",
-                    "recipientKeyId": "x25519:00000000000000000000000000000000",
-                    "role": "owner-device"
-                  }
-                ],
-                "state": "active",
-                "updatedAt": 1700000001000
-              },
-              "reissuedGrants": 0
+              "keyId": "sample-key-id",
+              "provider": "example",
+              "state": "removed"
             }
           },
           {
-            "description": "keyId must be a provider key identifier",
+            "description": "Unexpected parameter.",
             "error": {
               "code": "INVALID_ARGUMENT",
-              "message": "keyId must be a provider key identifier"
+              "message": "Unexpected parameter."
             },
             "kind": "invalid-params",
-            "name": "invalid-key-id",
+            "name": "invalid",
             "params": {
-              "keyId": "unknown"
+              "extra": true
             }
           },
           {
-            "description": "provider key not found",
+            "description": "Account service unavailable.",
             "error": {
-              "code": "PROVIDER_KEY_NOT_FOUND",
-              "message": "provider key not found"
+              "code": "SERVICE_UNAVAILABLE",
+              "message": "Model account service unavailable."
             },
             "kind": "domain-error",
-            "name": "key-not-found",
+            "name": "unavailable",
             "params": {
-              "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
+              "keyId": "sample-key-id",
+              "provider": "example"
             }
           },
           {
-            "description": "A bound agent calls this local-operator method.",
+            "description": "Only an admitted local operator may access accounts.",
             "error": {
               "code": "CALLER_NOT_AUTHORIZED",
-              "message": "provider key methods accept only a local operator over ipc"
+              "message": "Operator required."
             },
             "kind": "domain-error",
             "name": "denied",
             "params": {
-              "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-              "replaceSecret": "example-not-a-credential"
+              "keyId": "sample-key-id",
+              "provider": "example"
             }
           }
         ],
@@ -158105,24 +158394,49 @@
       "confirmation": "none",
       "errors": [
         {
-          "code": "INVALID_ARGUMENT",
-          "dataSchema": null,
-          "description": "Parameters do not match the declared schema."
-        },
-        {
           "code": "CALLER_NOT_AUTHORIZED",
           "dataSchema": null,
-          "description": "Only a local operator over ipc may call this method."
+          "description": ""
         },
         {
-          "code": "PROVIDER_STORE_UNAVAILABLE",
+          "code": "DAEMON_ERROR",
           "dataSchema": null,
-          "description": "Owner store, gate or trust anchor unavailable."
+          "description": ""
         },
         {
-          "code": "PROVIDER_STORE_CONFLICT",
+          "code": "INVALID_ARGUMENT",
           "dataSchema": null,
-          "description": "Conditional write still conflicted after retries."
+          "description": ""
+        },
+        {
+          "code": "MODEL_AUTH_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "MODEL_CONFIGURATION_CONFLICT",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "MODEL_UPSTREAM_ERROR",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SUBMIT_OUTCOME_UNKNOWN",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "TARGET_NOT_FOUND",
+          "dataSchema": null,
+          "description": ""
         }
       ],
       "httpBinding": {
@@ -158133,21 +158447,13 @@
         "readiness": null
       },
       "httpExposed": true,
-      "idempotency": {
-        "keyField": null,
-        "mode": "safe",
-        "scope": "owner-provider-key"
-      },
       "mode": "unary",
       "mutates": false,
       "name": "user.provider.list",
-      "owner": "daemon.provider-keys",
+      "owner": "daemon.provider-accounts",
       "paramsSchema": {
         "additionalProperties": false,
         "properties": {
-          "includeDeleted": {
-            "type": "boolean"
-          },
           "provider": {
             "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
             "type": "string"
@@ -158159,163 +158465,65 @@
       "resultSchema": {
         "additionalProperties": false,
         "properties": {
-          "invalid": {
+          "providers": {
             "items": {
               "additionalProperties": false,
               "properties": {
-                "code": {
-                  "enum": [
-                    "PROVIDER_KEY_SIGNATURE_INVALID",
-                    "PROVIDER_KEY_NOT_FOUND"
-                  ]
-                },
-                "keyId": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "keyId",
-                "code"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "keys": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "createdAt": {
-                  "minimum": 0,
-                  "type": "integer"
-                },
-                "dekVersion": {
-                  "minimum": 1,
-                  "type": [
-                    "integer",
-                    "null"
-                  ]
-                },
-                "environmentNames": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": "array"
-                },
-                "grants": {
+                "accounts": {
                   "items": {
                     "additionalProperties": false,
                     "properties": {
-                      "agent": {
+                      "accountId": {
+                        "maxLength": 512,
+                        "minLength": 1,
                         "type": "string"
                       },
-                      "agentId": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "grantId": {
-                        "type": "string"
-                      },
-                      "provider": {
-                        "type": "string"
-                      },
-                      "state": {
-                        "enum": [
-                          "active",
-                          "revoked",
-                          "awaiting-key"
-                        ]
+                      "enabled": {
+                        "type": "boolean"
                       }
                     },
                     "required": [
-                      "agent",
-                      "agentId",
-                      "grantId",
-                      "provider",
-                      "state"
+                      "accountId",
+                      "enabled"
                     ],
                     "type": "object"
                   },
                   "type": "array"
                 },
-                "keyId": {
-                  "type": "string"
+                "enabled": {
+                  "type": "boolean"
                 },
-                "kind": {
-                  "enum": [
-                    "api-key"
-                  ]
-                },
-                "label": {
-                  "maxLength": 128,
-                  "type": "string"
-                },
-                "lastUsedAt": {
-                  "minimum": 0,
-                  "type": [
-                    "integer",
-                    "null"
-                  ]
-                },
-                "owner": {
-                  "type": "string"
+                "keys": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "keyId": {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "keyId",
+                      "enabled"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
                 },
                 "provider": {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
                   "type": "string"
-                },
-                "recipients": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "deviceUid": {
-                        "type": "string"
-                      },
-                      "recipientKeyId": {
-                        "type": "string"
-                      },
-                      "role": {
-                        "enum": [
-                          "owner-device",
-                          "host"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "recipientKeyId",
-                      "role",
-                      "deviceUid"
-                    ],
-                    "type": "object"
-                  },
-                  "type": "array"
-                },
-                "state": {
-                  "enum": [
-                    "active",
-                    "deleted"
-                  ]
-                },
-                "updatedAt": {
-                  "minimum": 0,
-                  "type": "integer"
                 }
               },
               "required": [
-                "keyId",
                 "provider",
-                "kind",
-                "label",
-                "owner",
-                "state",
-                "createdAt",
-                "updatedAt",
-                "dekVersion",
-                "environmentNames",
-                "recipients",
-                "lastUsedAt",
-                "grants"
+                "enabled",
+                "keys",
+                "accounts"
               ],
               "type": "object"
             },
@@ -158323,89 +158531,74 @@
           }
         },
         "required": [
-          "keys",
-          "invalid"
+          "providers"
         ],
         "type": "object"
       },
       "retry": "safe",
       "x-mobe-examples": [
         {
-          "description": "List the owner's active key.",
+          "description": "Local operator request.",
           "kind": "success",
-          "name": "one-key",
+          "name": "accepted",
           "params": {},
           "result": {
-            "invalid": [],
-            "keys": [
+            "providers": [
               {
-                "createdAt": 1700000000000,
-                "dekVersion": 1,
-                "environmentNames": [
-                  "EXAMPLE_API_KEY"
-                ],
-                "grants": [],
-                "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-                "kind": "api-key",
-                "label": "",
-                "lastUsedAt": null,
-                "owner": "owner@example.test",
-                "provider": "example",
-                "recipients": [
+                "accounts": [],
+                "enabled": true,
+                "keys": [
                   {
-                    "deviceUid": "example-node",
-                    "recipientKeyId": "x25519:00000000000000000000000000000000",
-                    "role": "owner-device"
+                    "enabled": true,
+                    "keyId": "sample-key-id"
                   }
                 ],
-                "state": "active",
-                "updatedAt": 1700000000000
+                "provider": "example"
               }
             ]
           }
         },
         {
-          "description": "The owner has no provider keys.",
-          "kind": "empty",
-          "name": "no-keys",
-          "params": {},
-          "reason": "An owner may have no keys.",
-          "result": {
-            "invalid": [],
-            "keys": []
-          }
-        },
-        {
-          "description": "includeDeleted must be a boolean",
+          "description": "Unexpected parameter.",
           "error": {
             "code": "INVALID_ARGUMENT",
-            "message": "includeDeleted must be a boolean"
+            "message": "Unexpected parameter."
           },
           "kind": "invalid-params",
-          "name": "invalid-filter",
+          "name": "invalid",
           "params": {
-            "includeDeleted": "yes"
+            "extra": true
           }
         },
         {
-          "description": "provider-key owner store unavailable",
+          "description": "Account service unavailable.",
           "error": {
-            "code": "PROVIDER_STORE_UNAVAILABLE",
-            "message": "provider-key owner store unavailable"
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Model account service unavailable."
           },
           "kind": "domain-error",
-          "name": "store-unavailable",
+          "name": "unavailable",
           "params": {}
         },
         {
-          "description": "A bound agent calls this local-operator method.",
+          "description": "Only an admitted local operator may access accounts.",
           "error": {
             "code": "CALLER_NOT_AUTHORIZED",
-            "message": "provider key methods accept only a local operator over ipc"
+            "message": "Operator required."
           },
           "kind": "domain-error",
           "name": "denied",
           "params": {}
+        },
+        {
+          "description": "No providers configured.",
+          "kind": "empty",
+          "name": "empty",
+          "params": {},
+          "reason": "The catalog can be empty.",
+          "result": {
+            "providers": []
+          }
         }
       ]
     },
@@ -158416,54 +158609,49 @@
       "confirmation": "none",
       "errors": [
         {
-          "code": "INVALID_ARGUMENT",
-          "dataSchema": null,
-          "description": "Parameters do not match the declared schema."
-        },
-        {
           "code": "CALLER_NOT_AUTHORIZED",
           "dataSchema": null,
-          "description": "Only a local operator over ipc may call this method."
+          "description": ""
         },
         {
-          "code": "PROVIDER_STORE_UNAVAILABLE",
+          "code": "DAEMON_ERROR",
           "dataSchema": null,
-          "description": "Owner store, gate or trust anchor unavailable."
+          "description": ""
         },
         {
-          "code": "PROVIDER_STORE_CONFLICT",
+          "code": "INVALID_ARGUMENT",
           "dataSchema": null,
-          "description": "Conditional write still conflicted after retries."
+          "description": ""
         },
         {
-          "code": "USER_KEY_ABSENT",
+          "code": "MODEL_AUTH_UNAVAILABLE",
           "dataSchema": null,
-          "description": "No local user signing key."
+          "description": ""
         },
         {
-          "code": "USER_KEY_UNBOUND",
+          "code": "MODEL_CONFIGURATION_CONFLICT",
           "dataSchema": null,
-          "description": "Owner signing key is not bound or signing is disabled."
+          "description": ""
         },
         {
-          "code": "USER_KEY_BINDING_EXPIRED",
+          "code": "MODEL_UPSTREAM_ERROR",
           "dataSchema": null,
-          "description": "Owner signing key binding expired."
+          "description": ""
         },
         {
-          "code": "USER_KEY_QUARANTINED",
+          "code": "SERVICE_UNAVAILABLE",
           "dataSchema": null,
-          "description": "Owner signing key is quarantined."
+          "description": ""
         },
         {
-          "code": "PROVIDER_KEY_UNSEAL_FAILED",
+          "code": "SUBMIT_OUTCOME_UNKNOWN",
           "dataSchema": null,
-          "description": "Readback or local unseal check failed."
+          "description": ""
         },
         {
-          "code": "PROVIDER_KEY_SIGNATURE_INVALID",
+          "code": "TARGET_NOT_FOUND",
           "dataSchema": null,
-          "description": "A signed record failed verification."
+          "description": ""
         }
       ],
       "httpBinding": {
@@ -158474,41 +158662,45 @@
         "readiness": null
       },
       "httpExposed": true,
-      "idempotency": {
-        "keyField": null,
-        "mode": "never",
-        "scope": "owner-provider-key"
-      },
       "mode": "unary",
       "mutates": true,
       "name": "user.provider.login",
-      "owner": "daemon.provider-keys",
+      "owner": "daemon.provider-accounts",
       "paramsSchema": {
         "additionalProperties": false,
-        "properties": {
-          "environmentNames": {
-            "items": {
-              "pattern": "^[A-Z][A-Z0-9_]*$",
-              "type": "string"
+        "oneOf": [
+          {
+            "properties": {
+              "kind": {
+                "const": "api-key"
+              }
             },
-            "maxItems": 8,
-            "minItems": 1,
-            "type": "array",
-            "uniqueItems": true
+            "required": [
+              "secret"
+            ],
+            "type": "object"
           },
+          {
+            "not": {
+              "required": [
+                "secret"
+              ],
+              "type": "object"
+            },
+            "properties": {
+              "kind": {
+                "const": "subscription"
+              }
+            },
+            "type": "object"
+          }
+        ],
+        "properties": {
           "kind": {
             "enum": [
-              "api-key"
-            ],
-            "type": "string"
-          },
-          "label": {
-            "maxLength": 128,
-            "not": {
-              "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]",
-              "type": "string"
-            },
-            "type": "string"
+              "api-key",
+              "subscription"
+            ]
           },
           "provider": {
             "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
@@ -158527,236 +158719,144 @@
         },
         "required": [
           "provider",
-          "kind",
-          "secret"
+          "kind"
         ],
         "type": "object"
       },
       "resultSchema": {
         "additionalProperties": false,
-        "properties": {
-          "key": {
+        "oneOf": [
+          {
             "additionalProperties": false,
             "properties": {
-              "createdAt": {
-                "minimum": 0,
-                "type": "integer"
-              },
-              "dekVersion": {
-                "minimum": 1,
-                "type": [
-                  "integer",
-                  "null"
-                ]
-              },
-              "environmentNames": {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "grants": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "agent": {
-                      "type": "string"
-                    },
-                    "agentId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "grantId": {
-                      "type": "string"
-                    },
-                    "provider": {
-                      "type": "string"
-                    },
-                    "state": {
-                      "enum": [
-                        "active",
-                        "revoked",
-                        "awaiting-key"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "agent",
-                    "agentId",
-                    "grantId",
-                    "provider",
-                    "state"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "keyId": {
-                "type": "string"
-              },
-              "kind": {
-                "enum": [
-                  "api-key"
-                ]
-              },
-              "label": {
-                "maxLength": 128,
-                "type": "string"
-              },
-              "lastUsedAt": {
-                "minimum": 0,
-                "type": [
-                  "integer",
-                  "null"
-                ]
-              },
-              "owner": {
-                "type": "string"
-              },
               "provider": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
                 "type": "string"
-              },
-              "recipients": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "deviceUid": {
-                      "type": "string"
-                    },
-                    "recipientKeyId": {
-                      "type": "string"
-                    },
-                    "role": {
-                      "enum": [
-                        "owner-device",
-                        "host"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "recipientKeyId",
-                    "role",
-                    "deviceUid"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
               },
               "state": {
-                "enum": [
-                  "active",
-                  "deleted"
-                ]
-              },
-              "updatedAt": {
-                "minimum": 0,
-                "type": "integer"
+                "const": "ready"
               }
             },
             "required": [
-              "keyId",
               "provider",
-              "kind",
-              "label",
-              "owner",
-              "state",
-              "createdAt",
-              "updatedAt",
-              "dekVersion",
-              "environmentNames",
-              "recipients",
-              "lastUsedAt",
-              "grants"
+              "state"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "operationId": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "installing",
+                  "waiting",
+                  "done",
+                  "failed",
+                  "canceled"
+                ]
+              },
+              "userCode": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              "verificationUrl": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "operationId",
+              "state"
             ],
             "type": "object"
           }
+        ],
+        "properties": {
+          "operationId": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          },
+          "provider": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "userCode": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "verificationUrl": {
+            "type": "string"
+          }
         },
         "required": [
-          "key"
+          "state"
         ],
         "type": "object"
       },
       "retry": "never",
       "x-mobe-example-gaps": {
-        "empty": "Login returns the created key."
+        "empty": "A successful operation has a receipt."
       },
       "x-mobe-examples": [
         {
-          "description": "Create a provider key.",
+          "description": "Local operator request.",
           "kind": "success",
-          "name": "created",
+          "name": "accepted",
           "params": {
-            "kind": "api-key",
-            "provider": "example",
-            "secret": "example-not-a-credential"
+            "kind": "subscription",
+            "provider": "example"
           },
           "result": {
-            "key": {
-              "createdAt": 1700000000000,
-              "dekVersion": 1,
-              "environmentNames": [
-                "EXAMPLE_API_KEY"
-              ],
-              "grants": [],
-              "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-              "kind": "api-key",
-              "label": "",
-              "lastUsedAt": null,
-              "owner": "owner@example.test",
-              "provider": "example",
-              "recipients": [
-                {
-                  "deviceUid": "example-node",
-                  "recipientKeyId": "x25519:00000000000000000000000000000000",
-                  "role": "owner-device"
-                }
-              ],
-              "state": "active",
-              "updatedAt": 1700000000000
-            }
+            "operationId": "example-flow",
+            "state": "waiting",
+            "userCode": "AB-CD",
+            "verificationUrl": "https://example.test/device"
           }
         },
         {
-          "description": "secret is required",
+          "description": "Unexpected parameter.",
           "error": {
             "code": "INVALID_ARGUMENT",
-            "message": "secret is required"
+            "message": "Unexpected parameter."
           },
           "kind": "invalid-params",
-          "name": "missing-secret",
+          "name": "invalid",
           "params": {
-            "kind": "api-key",
+            "extra": true
+          }
+        },
+        {
+          "description": "Account service unavailable.",
+          "error": {
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Model account service unavailable."
+          },
+          "kind": "domain-error",
+          "name": "unavailable",
+          "params": {
+            "kind": "subscription",
             "provider": "example"
           }
         },
         {
-          "description": "user key absent; log in on this device",
-          "error": {
-            "code": "USER_KEY_ABSENT",
-            "message": "user key absent; log in on this device"
-          },
-          "kind": "domain-error",
-          "name": "no-signing-key",
-          "params": {
-            "kind": "api-key",
-            "provider": "example",
-            "secret": "example-not-a-credential"
-          }
-        },
-        {
-          "description": "A bound agent calls this local-operator method.",
+          "description": "Only an admitted local operator may access accounts.",
           "error": {
             "code": "CALLER_NOT_AUTHORIZED",
-            "message": "provider key methods accept only a local operator over ipc"
+            "message": "Operator required."
           },
           "kind": "domain-error",
           "name": "denied",
           "params": {
-            "kind": "api-key",
-            "provider": "example",
-            "secret": "example-not-a-credential"
+            "kind": "subscription",
+            "provider": "example"
           }
         }
       ]
@@ -158768,54 +158868,49 @@
       "confirmation": "none",
       "errors": [
         {
-          "code": "INVALID_ARGUMENT",
-          "dataSchema": null,
-          "description": "Parameters do not match the declared schema."
-        },
-        {
           "code": "CALLER_NOT_AUTHORIZED",
           "dataSchema": null,
-          "description": "Only a local operator over ipc may call this method."
+          "description": ""
         },
         {
-          "code": "PROVIDER_STORE_UNAVAILABLE",
+          "code": "DAEMON_ERROR",
           "dataSchema": null,
-          "description": "Owner store, gate or trust anchor unavailable."
+          "description": ""
         },
         {
-          "code": "PROVIDER_STORE_CONFLICT",
+          "code": "INVALID_ARGUMENT",
           "dataSchema": null,
-          "description": "Conditional write still conflicted after retries."
+          "description": ""
         },
         {
-          "code": "USER_KEY_ABSENT",
+          "code": "MODEL_AUTH_UNAVAILABLE",
           "dataSchema": null,
-          "description": "No local user signing key."
+          "description": ""
         },
         {
-          "code": "USER_KEY_UNBOUND",
+          "code": "MODEL_CONFIGURATION_CONFLICT",
           "dataSchema": null,
-          "description": "Owner signing key is not bound or signing is disabled."
+          "description": ""
         },
         {
-          "code": "USER_KEY_BINDING_EXPIRED",
+          "code": "MODEL_UPSTREAM_ERROR",
           "dataSchema": null,
-          "description": "Owner signing key binding expired."
+          "description": ""
         },
         {
-          "code": "USER_KEY_QUARANTINED",
+          "code": "SERVICE_UNAVAILABLE",
           "dataSchema": null,
-          "description": "Owner signing key is quarantined."
+          "description": ""
         },
         {
-          "code": "PROVIDER_KEY_NOT_FOUND",
+          "code": "SUBMIT_OUTCOME_UNKNOWN",
           "dataSchema": null,
-          "description": "Key does not exist or is deleted."
+          "description": ""
         },
         {
-          "code": "PROVIDER_KEY_SIGNATURE_INVALID",
+          "code": "TARGET_NOT_FOUND",
           "dataSchema": null,
-          "description": "A signed record failed verification."
+          "description": ""
         }
       ],
       "httpBinding": {
@@ -158826,225 +158921,14 @@
         "readiness": null
       },
       "httpExposed": true,
-      "idempotency": {
-        "keyField": null,
-        "mode": "never",
-        "scope": "owner-provider-key"
-      },
       "mode": "unary",
       "mutates": true,
-      "name": "user.provider.logout",
-      "owner": "daemon.provider-keys",
+      "name": "user.provider.login.callback",
+      "owner": "daemon.provider-accounts",
       "paramsSchema": {
         "additionalProperties": false,
         "properties": {
-          "keyId": {
-            "pattern": "^pk\\.[a-z2-7]{26}$",
-            "type": "string"
-          }
-        },
-        "required": [
-          "keyId"
-        ],
-        "type": "object"
-      },
-      "resultSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "alreadyDeleted": {
-            "type": "boolean"
-          },
-          "keyId": {
-            "type": "string"
-          },
-          "revokedGrants": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "agent": {
-                  "type": "string"
-                },
-                "agentId": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "grantId": {
-                  "type": "string"
-                },
-                "provider": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "agent",
-                "agentId",
-                "grantId",
-                "provider"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "state": {
-            "enum": [
-              "deleted"
-            ]
-          }
-        },
-        "required": [
-          "keyId",
-          "state",
-          "revokedGrants",
-          "alreadyDeleted"
-        ],
-        "type": "object"
-      },
-      "retry": "never",
-      "x-mobe-example-gaps": {
-        "empty": "Logout returns a deletion receipt."
-      },
-      "x-mobe-examples": [
-        {
-          "description": "Delete a key with no grants.",
-          "kind": "success",
-          "name": "deleted",
-          "params": {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
-          },
-          "result": {
-            "alreadyDeleted": false,
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "revokedGrants": [],
-            "state": "deleted"
-          }
-        },
-        {
-          "description": "keyId must be a provider key identifier",
-          "error": {
-            "code": "INVALID_ARGUMENT",
-            "message": "keyId must be a provider key identifier"
-          },
-          "kind": "invalid-params",
-          "name": "invalid-key-id",
-          "params": {
-            "keyId": "unknown"
-          }
-        },
-        {
-          "description": "provider key not found",
-          "error": {
-            "code": "PROVIDER_KEY_NOT_FOUND",
-            "message": "provider key not found"
-          },
-          "kind": "domain-error",
-          "name": "key-not-found",
-          "params": {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
-          }
-        },
-        {
-          "description": "A bound agent calls this local-operator method.",
-          "error": {
-            "code": "CALLER_NOT_AUTHORIZED",
-            "message": "provider key methods accept only a local operator over ipc"
-          },
-          "kind": "domain-error",
-          "name": "denied",
-          "params": {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
-          }
-        }
-      ]
-    },
-    {
-      "audience": [
-        "local-operator"
-      ],
-      "confirmation": "none",
-      "errors": [
-        {
-          "code": "INVALID_ARGUMENT",
-          "dataSchema": null,
-          "description": "Parameters do not match the declared schema."
-        },
-        {
-          "code": "CALLER_NOT_AUTHORIZED",
-          "dataSchema": null,
-          "description": "Only a local operator over ipc may call this method."
-        },
-        {
-          "code": "PROVIDER_STORE_UNAVAILABLE",
-          "dataSchema": null,
-          "description": "Owner store, gate or trust anchor unavailable."
-        },
-        {
-          "code": "PROVIDER_STORE_CONFLICT",
-          "dataSchema": null,
-          "description": "Conditional write still conflicted after retries."
-        },
-        {
-          "code": "USER_KEY_ABSENT",
-          "dataSchema": null,
-          "description": "No local user signing key."
-        },
-        {
-          "code": "USER_KEY_UNBOUND",
-          "dataSchema": null,
-          "description": "Owner signing key is not bound or signing is disabled."
-        },
-        {
-          "code": "USER_KEY_BINDING_EXPIRED",
-          "dataSchema": null,
-          "description": "Owner signing key binding expired."
-        },
-        {
-          "code": "USER_KEY_QUARANTINED",
-          "dataSchema": null,
-          "description": "Owner signing key is quarantined."
-        },
-        {
-          "code": "PROVIDER_KEY_NOT_FOUND",
-          "dataSchema": null,
-          "description": "Key does not exist or is deleted."
-        },
-        {
-          "code": "PROVIDER_KEY_UNSEAL_FAILED",
-          "dataSchema": null,
-          "description": "Readback or local unseal check failed."
-        },
-        {
-          "code": "PROVIDER_KEY_SIGNATURE_INVALID",
-          "dataSchema": null,
-          "description": "A signed record failed verification."
-        }
-      ],
-      "httpBinding": {
-        "identity": {
-          "mode": "none",
-          "param": null
-        },
-        "readiness": null
-      },
-      "httpExposed": true,
-      "idempotency": {
-        "keyField": null,
-        "mode": "never",
-        "scope": "owner-provider-key"
-      },
-      "mode": "unary",
-      "mutates": true,
-      "name": "user.provider.rotate",
-      "owner": "daemon.provider-keys",
-      "paramsSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "keyId": {
-            "pattern": "^pk\\.[a-z2-7]{26}$",
-            "type": "string"
-          },
-          "replaceSecret": {
+          "callbackUrl": {
             "maxLength": 16384,
             "minLength": 1,
             "not": {
@@ -159053,239 +158937,618 @@
             },
             "type": "string",
             "writeOnly": true
+          },
+          "operationId": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
           }
         },
         "required": [
-          "keyId"
+          "operationId",
+          "callbackUrl"
         ],
         "type": "object"
       },
       "resultSchema": {
         "additionalProperties": false,
         "properties": {
-          "key": {
-            "additionalProperties": false,
-            "properties": {
-              "createdAt": {
-                "minimum": 0,
-                "type": "integer"
-              },
-              "dekVersion": {
-                "minimum": 1,
-                "type": [
-                  "integer",
-                  "null"
-                ]
-              },
-              "environmentNames": {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "grants": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "agent": {
-                      "type": "string"
-                    },
-                    "agentId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "grantId": {
-                      "type": "string"
-                    },
-                    "provider": {
-                      "type": "string"
-                    },
-                    "state": {
-                      "enum": [
-                        "active",
-                        "revoked",
-                        "awaiting-key"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "agent",
-                    "agentId",
-                    "grantId",
-                    "provider",
-                    "state"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "keyId": {
-                "type": "string"
-              },
-              "kind": {
-                "enum": [
-                  "api-key"
-                ]
-              },
-              "label": {
-                "maxLength": 128,
-                "type": "string"
-              },
-              "lastUsedAt": {
-                "minimum": 0,
-                "type": [
-                  "integer",
-                  "null"
-                ]
-              },
-              "owner": {
-                "type": "string"
-              },
-              "provider": {
-                "type": "string"
-              },
-              "recipients": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "deviceUid": {
-                      "type": "string"
-                    },
-                    "recipientKeyId": {
-                      "type": "string"
-                    },
-                    "role": {
-                      "enum": [
-                        "owner-device",
-                        "host"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "recipientKeyId",
-                    "role",
-                    "deviceUid"
-                  ],
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              "state": {
-                "enum": [
-                  "active",
-                  "deleted"
-                ]
-              },
-              "updatedAt": {
-                "minimum": 0,
-                "type": "integer"
-              }
-            },
-            "required": [
-              "keyId",
-              "provider",
-              "kind",
-              "label",
-              "owner",
-              "state",
-              "createdAt",
-              "updatedAt",
-              "dekVersion",
-              "environmentNames",
-              "recipients",
-              "lastUsedAt",
-              "grants"
-            ],
-            "type": "object"
+          "operationId": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
           },
-          "reissuedGrants": {
-            "minimum": 0,
-            "type": "integer"
+          "state": {
+            "enum": [
+              "installing",
+              "waiting",
+              "done",
+              "failed",
+              "canceled"
+            ]
+          },
+          "userCode": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "verificationUrl": {
+            "type": "string"
           }
         },
         "required": [
-          "key",
-          "reissuedGrants"
+          "operationId",
+          "state"
         ],
         "type": "object"
       },
       "retry": "never",
       "x-mobe-example-gaps": {
-        "empty": "Rotation returns the updated key."
+        "empty": "A successful operation has a receipt."
       },
       "x-mobe-examples": [
         {
-          "description": "Rotate a key with no active grants.",
+          "description": "Local operator request.",
           "kind": "success",
-          "name": "rotated",
+          "name": "accepted",
           "params": {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "replaceSecret": "example-not-a-credential"
+            "callbackUrl": "https://example.test/callback",
+            "operationId": "example-flow"
           },
           "result": {
-            "key": {
-              "createdAt": 1700000000000,
-              "dekVersion": 2,
-              "environmentNames": [
-                "EXAMPLE_API_KEY"
-              ],
-              "grants": [],
-              "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-              "kind": "api-key",
-              "label": "",
-              "lastUsedAt": null,
-              "owner": "owner@example.test",
-              "provider": "example",
-              "recipients": [
-                {
-                  "deviceUid": "example-node",
-                  "recipientKeyId": "x25519:00000000000000000000000000000000",
-                  "role": "owner-device"
-                }
-              ],
-              "state": "active",
-              "updatedAt": 1700000001000
-            },
-            "reissuedGrants": 0
+            "operationId": "example-flow",
+            "state": "done"
           }
         },
         {
-          "description": "keyId must be a provider key identifier",
+          "description": "Unexpected parameter.",
           "error": {
             "code": "INVALID_ARGUMENT",
-            "message": "keyId must be a provider key identifier"
+            "message": "Unexpected parameter."
           },
           "kind": "invalid-params",
-          "name": "invalid-key-id",
+          "name": "invalid",
           "params": {
-            "keyId": "unknown"
+            "extra": true
           }
         },
         {
-          "description": "provider key not found",
+          "description": "Account service unavailable.",
           "error": {
-            "code": "PROVIDER_KEY_NOT_FOUND",
-            "message": "provider key not found"
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Model account service unavailable."
           },
           "kind": "domain-error",
-          "name": "key-not-found",
+          "name": "unavailable",
           "params": {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa"
+            "callbackUrl": "https://example.test/callback",
+            "operationId": "example-flow"
           }
         },
         {
-          "description": "A bound agent calls this local-operator method.",
+          "description": "Only an admitted local operator may access accounts.",
           "error": {
             "code": "CALLER_NOT_AUTHORIZED",
-            "message": "provider key methods accept only a local operator over ipc"
+            "message": "Operator required."
           },
           "kind": "domain-error",
           "name": "denied",
           "params": {
-            "keyId": "pk.aaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "replaceSecret": "example-not-a-credential"
+            "callbackUrl": "https://example.test/callback",
+            "operationId": "example-flow"
+          }
+        }
+      ]
+    },
+    {
+      "audience": [
+        "local-operator"
+      ],
+      "confirmation": "none",
+      "errors": [
+        {
+          "code": "CALLER_NOT_AUTHORIZED",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "DAEMON_ERROR",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "INVALID_ARGUMENT",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "MODEL_AUTH_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "MODEL_CONFIGURATION_CONFLICT",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "MODEL_UPSTREAM_ERROR",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SUBMIT_OUTCOME_UNKNOWN",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "TARGET_NOT_FOUND",
+          "dataSchema": null,
+          "description": ""
+        }
+      ],
+      "httpBinding": {
+        "identity": {
+          "mode": "none",
+          "param": null
+        },
+        "readiness": null
+      },
+      "httpExposed": true,
+      "mode": "unary",
+      "mutates": true,
+      "name": "user.provider.login.cancel",
+      "owner": "daemon.provider-accounts",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId"
+        ],
+        "type": "object"
+      },
+      "resultSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "const": true
+          },
+          "operationId": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "accepted"
+        ],
+        "type": "object"
+      },
+      "retry": "never",
+      "x-mobe-example-gaps": {
+        "empty": "A successful operation has a receipt."
+      },
+      "x-mobe-examples": [
+        {
+          "description": "Local operator request.",
+          "kind": "success",
+          "name": "accepted",
+          "params": {
+            "operationId": "example-flow"
+          },
+          "result": {
+            "accepted": true,
+            "operationId": "example-flow"
+          }
+        },
+        {
+          "description": "Unexpected parameter.",
+          "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "Unexpected parameter."
+          },
+          "kind": "invalid-params",
+          "name": "invalid",
+          "params": {
+            "extra": true
+          }
+        },
+        {
+          "description": "Account service unavailable.",
+          "error": {
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Model account service unavailable."
+          },
+          "kind": "domain-error",
+          "name": "unavailable",
+          "params": {
+            "operationId": "example-flow"
+          }
+        },
+        {
+          "description": "Only an admitted local operator may access accounts.",
+          "error": {
+            "code": "CALLER_NOT_AUTHORIZED",
+            "message": "Operator required."
+          },
+          "kind": "domain-error",
+          "name": "denied",
+          "params": {
+            "operationId": "example-flow"
+          }
+        }
+      ]
+    },
+    {
+      "audience": [
+        "local-operator"
+      ],
+      "confirmation": "none",
+      "errors": [
+        {
+          "code": "CALLER_NOT_AUTHORIZED",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "DAEMON_ERROR",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "INVALID_ARGUMENT",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "MODEL_AUTH_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "MODEL_CONFIGURATION_CONFLICT",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "MODEL_UPSTREAM_ERROR",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SUBMIT_OUTCOME_UNKNOWN",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "TARGET_NOT_FOUND",
+          "dataSchema": null,
+          "description": ""
+        }
+      ],
+      "httpBinding": {
+        "identity": {
+          "mode": "none",
+          "param": null
+        },
+        "readiness": null
+      },
+      "httpExposed": true,
+      "mode": "unary",
+      "mutates": false,
+      "name": "user.provider.login.status",
+      "owner": "daemon.provider-accounts",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId"
+        ],
+        "type": "object"
+      },
+      "resultSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "installing",
+              "waiting",
+              "done",
+              "failed",
+              "canceled"
+            ]
+          },
+          "userCode": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "verificationUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "state"
+        ],
+        "type": "object"
+      },
+      "retry": "safe",
+      "x-mobe-example-gaps": {
+        "empty": "A successful operation has a receipt."
+      },
+      "x-mobe-examples": [
+        {
+          "description": "Local operator request.",
+          "kind": "success",
+          "name": "accepted",
+          "params": {
+            "operationId": "example-flow"
+          },
+          "result": {
+            "operationId": "example-flow",
+            "state": "waiting",
+            "userCode": "AB-CD",
+            "verificationUrl": "https://example.test/device"
+          }
+        },
+        {
+          "description": "Unexpected parameter.",
+          "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "Unexpected parameter."
+          },
+          "kind": "invalid-params",
+          "name": "invalid",
+          "params": {
+            "extra": true
+          }
+        },
+        {
+          "description": "Account service unavailable.",
+          "error": {
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Model account service unavailable."
+          },
+          "kind": "domain-error",
+          "name": "unavailable",
+          "params": {
+            "operationId": "example-flow"
+          }
+        },
+        {
+          "description": "Only an admitted local operator may access accounts.",
+          "error": {
+            "code": "CALLER_NOT_AUTHORIZED",
+            "message": "Operator required."
+          },
+          "kind": "domain-error",
+          "name": "denied",
+          "params": {
+            "operationId": "example-flow"
+          }
+        }
+      ]
+    },
+    {
+      "audience": [
+        "local-operator"
+      ],
+      "confirmation": "none",
+      "errors": [
+        {
+          "code": "CALLER_NOT_AUTHORIZED",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "DAEMON_ERROR",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "INVALID_ARGUMENT",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "MODEL_AUTH_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "MODEL_CONFIGURATION_CONFLICT",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "MODEL_UPSTREAM_ERROR",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SERVICE_UNAVAILABLE",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "SUBMIT_OUTCOME_UNKNOWN",
+          "dataSchema": null,
+          "description": ""
+        },
+        {
+          "code": "TARGET_NOT_FOUND",
+          "dataSchema": null,
+          "description": ""
+        }
+      ],
+      "httpBinding": {
+        "identity": {
+          "mode": "none",
+          "param": null
+        },
+        "readiness": null
+      },
+      "httpExposed": true,
+      "mode": "unary",
+      "mutates": true,
+      "name": "user.provider.logout",
+      "owner": "daemon.provider-accounts",
+      "paramsSchema": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "accountId"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "keyId"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "accountId": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "keyId": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "provider": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider"
+        ],
+        "type": "object"
+      },
+      "resultSchema": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "accountId"
+            ],
+            "type": "object"
+          },
+          {
+            "required": [
+              "keyId"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "accountId": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "keyId": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "provider": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          },
+          "state": {
+            "const": "removed"
+          }
+        },
+        "required": [
+          "provider",
+          "state"
+        ],
+        "type": "object"
+      },
+      "retry": "never",
+      "x-mobe-example-gaps": {
+        "empty": "A successful operation has a receipt."
+      },
+      "x-mobe-examples": [
+        {
+          "description": "Local operator request.",
+          "kind": "success",
+          "name": "accepted",
+          "params": {
+            "keyId": "sample-key-id",
+            "provider": "example"
+          },
+          "result": {
+            "keyId": "sample-key-id",
+            "provider": "example",
+            "state": "removed"
+          }
+        },
+        {
+          "description": "Unexpected parameter.",
+          "error": {
+            "code": "INVALID_ARGUMENT",
+            "message": "Unexpected parameter."
+          },
+          "kind": "invalid-params",
+          "name": "invalid",
+          "params": {
+            "extra": true
+          }
+        },
+        {
+          "description": "Account service unavailable.",
+          "error": {
+            "code": "SERVICE_UNAVAILABLE",
+            "message": "Model account service unavailable."
+          },
+          "kind": "domain-error",
+          "name": "unavailable",
+          "params": {
+            "keyId": "sample-key-id",
+            "provider": "example"
+          }
+        },
+        {
+          "description": "Only an admitted local operator may access accounts.",
+          "error": {
+            "code": "CALLER_NOT_AUTHORIZED",
+            "message": "Operator required."
+          },
+          "kind": "domain-error",
+          "name": "denied",
+          "params": {
+            "keyId": "sample-key-id",
+            "provider": "example"
           }
         }
       ]
