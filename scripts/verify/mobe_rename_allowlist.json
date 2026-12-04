@@ -84,14 +84,6 @@
         "count": 11
       }
     },
-    ".github/workflows/pypi-publish.yml": {
-      "Hyprial": {
-        "categories": [
-          "github_org"
-        ],
-        "count": 1
-      }
-    },
     "CHANGELOG.md": {
       "hyprial": {
         "categories": [
