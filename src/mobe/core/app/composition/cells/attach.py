@@ -8,11 +8,9 @@ Decision notes (phase B, S8):
   and the external harness reads and answers them through the existing
   ``message.*`` methods.
 - The identity is created through the agent directory's public ``create``
-  port only.  It is not the ``agent.create`` path: that path binds the
-  default ``agent-home-setup`` routine (a 15 m dispatch that would ask the
-  daemon to drive the agent), prepares a daemon workspace and a P2 config
-  root, none of which belong to an external harness.  The persona route is
-  still declared so remote peers reach the agent, as ``agent.create`` does.
+  port. A managed IPC create prepares the daemon workspace and P2 config
+  root. An external harness owns that setup. Both paths declare the
+  persona route so remote peers reach the agent.
 - Custody and attachment are facts on the local agent record
   (``capabilities.custody``/``capabilities.attached``), written through the
   directory's ``create`` and ``compare_and_swap`` ports.  The record is the

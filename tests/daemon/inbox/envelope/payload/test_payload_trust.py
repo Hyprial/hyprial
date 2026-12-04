@@ -19,6 +19,7 @@ issue.  If a check is planned later, the forged-thread assertions flip.
 
 from __future__ import annotations
 
+import ast
 import json
 import logging
 from pathlib import Path
@@ -44,8 +45,8 @@ FORGED = direct_key(VICTIM, RECEIVER).id  # type: ignore[union-attr]
 HONEST = direct_key(PEER, RECEIVER).id  # type: ignore[union-attr]
 SOURCE_ROOT = Path(__file__).resolve().parents[5] / "src" / "mobe"
 REPLY_SITES = {
-    "daemon/impl/application/messaging/inbox_surface/reply/__init__.py",
-    "daemon/impl/runtime/forwards.py",
+    "core/app/application/messaging/inbox_surface/reply/__init__.py",
+    "core/app/runtime/forwards.py",
 }
 
 
@@ -110,11 +111,19 @@ def test_the_receivers_reply_inherits_and_resends_the_adopted_thread() -> None:
 
 
 def test_reply_inheritance_is_composed_at_the_known_sites() -> None:
-    sites = {
-        str(path.relative_to(SOURCE_ROOT))
-        for path in SOURCE_ROOT.rglob("*.py")
-        if "inherit_envelope(reply, original)" in path.read_text(encoding="utf-8")
-    }
+    sites = set()
+    for path in SOURCE_ROOT.rglob("*.py"):
+        source = path.read_text(encoding="utf-8")
+        if "inherit_envelope" not in source:
+            continue
+        if any(
+            isinstance(node, ast.Call)
+            and ast.unparse(node.func).rsplit(".", 1)[-1] == "inherit_envelope"
+            and [ast.unparse(arg) for arg in node.args] == ["reply", "original"]
+            and not node.keywords
+            for node in ast.walk(ast.parse(source))
+        ):
+            sites.add(path.relative_to(SOURCE_ROOT).as_posix())
     assert sites == REPLY_SITES
 
 

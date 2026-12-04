@@ -50,9 +50,7 @@ from mobe.core.domain.cells.kinds.org.network.state import (
     read_left_orgs,
     read_org_acl_grants,
 )
-from mobe.core.domain.messaging.user_delivery import (
-    UserDeliveryRequest,
-)
+from mobe.core.runtime.ports.interface import UserDeliveryRequest
 from mobe.kernel import (
     canonical_user_uri,
 )

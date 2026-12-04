@@ -21,7 +21,7 @@ from tests.daemon.cells.runtime.cell_runtime_support import authority_for
 
 
 @pytest.fixture
-def configured(app):
+def configured(app, monkeypatch):
     agent = app.agents.require("worker")
     resolver = SecretResolver(app.mobe_home, app._agent_registry)
     resolver.configure_model_connection(
@@ -55,7 +55,7 @@ def configured(app):
         members=(CellMember(agent.uri, "harness"),),
         params={"cell.members": {agent.uri: {"kind": "pi", "model": "hy4-flash"}}},
     )
-    app._cell_runtime = SimpleNamespace(
+    runtime = SimpleNamespace(
         lookup=lambda _id: cell, identity=SimpleNamespace(authority=cell.authority)
     )
     store = app.desired_state.model_binding_store
@@ -73,8 +73,10 @@ def configured(app):
     channel = SimpleNamespace(
         actor=agent.uri, runtime_context=None, identity_environment=lambda: {}
     )
-    spec = pin(app, HarnessLaunchSpec("pi", "worker", True))
-    return app, resolver, channel, spec, cell
+    with monkeypatch.context() as patch:
+        patch.setattr(app, "_cell_runtime", runtime)
+        spec = pin(app, HarnessLaunchSpec("pi", "worker", True))
+        yield app, resolver, channel, spec, cell
 
 
 def compose(configured, spec=None):

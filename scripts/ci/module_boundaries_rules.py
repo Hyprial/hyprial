@@ -67,9 +67,9 @@ NEW_SUBMODULES = {
         "channel", "common", "contracts", "dingtalk", "discord", "imessage", "lark", "mail",
         "matrix", "qq", "registry", "slack", "telegram", "wecom", "weixin", "whatsapp", "worker",
     ),
-    "edge.adapters.provider": ("provider_auth", "provider_key_management", "provider_keys"),
-    "edge.adapters.storage": ("replicated_spaces",),
-    "edge.adapters.transport": ("network", "transport"),
+    "edge.adapters.provider": ("magpie", "provider_auth", "provider_key_management", "provider_keys"),
+    "edge.adapters.storage": ("replicated_spaces", "user_delivery"),
+    "edge.adapters.transport": ("network", "transport", "user_delivery"),
 }
 CLOSED_OWNERS = frozenset({
     "domain", "domain.cells.kinds", "runtime", "edge", "edge.adapters",
