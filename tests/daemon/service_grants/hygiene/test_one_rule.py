@@ -19,8 +19,10 @@ from mobe.core.domain.cells.kinds.org.network.grant_docs import ServiceGrantDocu
 from mobe.core.domain.cells.service_grants import models
 from mobe.identity import SealedEnvelope
 
-SRC = Path(__file__).resolve().parents[4] / "src" / "mobe" / "daemon" / "impl"
-LINE = (SRC / "service_grants", SRC / "org" / "network" / "grant_docs")
+SRC = Path(__file__).resolve().parents[4] / "src" / "mobe"
+CELLS = SRC / "core" / "domain" / "cells"
+GRANT_DOCS = CELLS / "kinds" / "org" / "network" / "grant_docs"
+LINE = (CELLS / "service_grants", GRANT_DOCS)
 SAMPLES = (
     "alice", "device-a", "@alice", "a" * 256, "a" * 257, ".", "..", "a/b", "a\\b", "a:b",
     "a\x01b", "a\x7fb", "a\ud800b", " alice", "alice ", "", "ü-device",
@@ -54,7 +56,12 @@ def test_the_grant_id_pattern_is_identitys() -> None:
 
 
 def _sources() -> list[tuple[Path, str]]:
-    return [(path, path.read_text()) for root in LINE for path in sorted(root.rglob("*.py"))]
+    sources = []
+    for root in LINE:
+        paths = sorted(root.rglob("*.py"))
+        assert paths, root
+        sources.extend((path, path.read_text(encoding="utf-8")) for path in paths)
+    return sources
 
 
 @pytest.mark.parametrize(
@@ -67,9 +74,9 @@ def test_no_copy_of_a_rule_is_left_in_the_line(fragment: str) -> None:
 
 def test_the_grants_directory_is_named_once() -> None:
     named = [
-        str(path)
+        path
         for path in sorted(SRC.rglob("*.py"))
-        if '"directory/service-grants"' in path.read_text()
+        if '"directory/service-grants"' in path.read_text(encoding="utf-8")
     ]
 
-    assert named == [str(SRC / "org" / "network" / "grant_docs" / "__init__.py")]
+    assert named == [GRANT_DOCS / "__init__.py"]

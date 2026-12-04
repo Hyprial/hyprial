@@ -718,6 +718,7 @@ def test_concurrent_joiners_converge_on_each_other_by_anti_entropy(
         carol.facade.join(space.space_id)
         for runtime in (bob, carol):
             runtime._mesh(space.space_id).announce()
+            _eventually(lambda runtime=runtime: _expect_devices(runtime, ["node-alice"]))
         for name in ("bob", "carol"):
             online[name].clear()
             node = f"node-{name}"

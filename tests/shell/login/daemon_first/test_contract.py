@@ -3,26 +3,33 @@
 Decision: daemon-first-z5-cli-contract-20261119.  ``cli/commands/login/first_login.py``
 imports nothing from the daemon, kernel or identity domains (a new CLI backend
 import is refused by the import ratchet), so the strings it compares with are
-pinned here, to the declared schemas and error constants.
+pinned here against the declared schemas and the daemon's identity flow.
 """
 
 from __future__ import annotations
 
-import re
+import ast
+import inspect
+import textwrap
+from importlib.util import resolve_name
 from pathlib import Path
 
 import mobe
 from jsonschema import Draft202012Validator
 
-from mobe.core.edge.api.request_catalog.onboarding import schemas
-from mobe.kernel import ipc_errors
+from mobe.cli.commands.common import support as cli_support
 from mobe.cli.commands.login import first_login
+from mobe.core.app.onboarding.lifecycle.identity import classify_auth_failure
+from mobe.core.app.onboarding.runtime import BootstrapRuntime
+from mobe.core.edge.api.request_catalog.onboarding import schemas
+from mobe.identity import IdentityPublicState
+from mobe.kernel import ipc_errors
 
 from .support import DEVICE_NOT_READY, DEVICE_READY, answer, begin_result
 
 SRC = Path(mobe.__file__).resolve().parent
-FIRST_LOGIN = SRC / "shell" / "impl" / "cli" / "commands" / "login" / "first_login.py"
-RELOGIN = SRC / "shell" / "impl" / "cli" / "commands" / "login" / "relogin.py"
+LOGIN = SRC / "cli/commands/login"
+BACKEND_DOMAINS = {"mobe.biz", "mobe.core", "mobe.daemon", "mobe.identity", "mobe.kernel"}
 
 
 def test_the_scripted_answers_validate_against_the_declared_schemas():
@@ -53,18 +60,65 @@ def test_the_states_stages_and_cancel_reason_are_the_daemons():
 
 
 def test_the_refusal_codes_are_the_ones_the_identity_flow_raises():
-    codes = {code for code, _message in first_login._FAILED_STATES.values()}
-    runtime = (SRC / "daemon" / "impl" / "onboarding" / "runtime.py").read_text(encoding="utf-8")
-    identity_lifecycle = (
-        SRC / "daemon" / "impl" / "onboarding" / "lifecycle" / "identity.py"
-    ).read_text(encoding="utf-8")
-    surface = runtime + "\n" + identity_lifecycle
-    for code in codes - {"CANCELLED"}:
-        assert f'"{code}"' in surface
-    assert "CANCELLED" in codes
+    poll = ast.parse(textwrap.dedent(inspect.getsource(BootstrapRuntime.poll_authentication)))
+    assert any(
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        and node.func.id == "classify_auth_failure"
+        for node in ast.walk(poll)
+    )
+    cancel = ast.parse(textwrap.dedent(inspect.getsource(BootstrapRuntime.cancel_authentication)))
+    assert any(
+        isinstance(node, ast.If) and ast.unparse(node.test) == "state.state == 'cancelled'"
+        for node in ast.walk(cancel)
+    )
+    expected = {
+        "denied": "ACCESS_DENIED",
+        "expired": "DEVICE_CODE_EXPIRED",
+        "cancelled": "CANCELLED",
+    }
+    assert {state: code for state, (code, _) in first_login._FAILED_STATES.items()} == expected
+    for state, code in expected.items():
+        if state != "cancelled":
+            public_state = IdentityPublicState("synthetic-login", "failed", error_code=code)
+            assert classify_auth_failure(public_state) == (state, None)
+        failure = first_login._failure(cli_support, state, {"stage": "stopped"})
+        assert failure.code == code
+    unmapped = IdentityPublicState("synthetic-login", "failed", error_code="SYNTHETIC_UNKNOWN")
+    assert classify_auth_failure(unmapped) == ("unknown", None)
+    assert first_login._failure(cli_support, "unknown", {"stage": "stopped"}).code == (
+        ipc_errors.SUBMIT_OUTCOME_UNKNOWN
+    )
 
 
 def test_the_module_imports_no_backend_domain():
-    for path in (FIRST_LOGIN, RELOGIN):
-        source = path.read_text(encoding="utf-8")
-        assert re.findall(r"^\s*(?:from|import)\s+mobe\.(?:kernel|identity|daemon)\b", source, re.M) == []
+    for filename, entry in (
+        ("first_login.py", "run_first_login"),
+        ("relogin.py", "run_serving_relogin"),
+    ):
+        path = LOGIN / filename
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        functions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+        assert entry in functions
+        browser_import = None
+        if filename == "first_login.py" and "_open" in functions:
+            existing = ast.parse("from mobe.core.app.login import flow as login_flow").body[0]
+            browser_import = next(
+                (node for node in functions["_open"].body if ast.dump(node) == ast.dump(existing)),
+                None,
+            )
+        imports = set()
+        for node in ast.walk(tree):
+            if node is browser_import:
+                continue
+            if isinstance(node, ast.Import):
+                imports.update(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                base = resolve_name(
+                    "." * node.level + (node.module or ""), "mobe.cli.commands.login"
+                )
+                imports.update(f"{base}.{alias.name}" for alias in node.names)
+        forbidden = {
+            name for name in imports
+            if any(name == domain or name.startswith(f"{domain}.") for domain in BACKEND_DOMAINS)
+        }
+        assert not forbidden, (path, sorted(forbidden))

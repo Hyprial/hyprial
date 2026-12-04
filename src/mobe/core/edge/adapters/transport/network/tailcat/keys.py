@@ -14,19 +14,9 @@ import socket
 import subprocess
 from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from mobe.identity import (
-    DeviceRecord,
-    MachineBinding,
-    address_path,
-    device_key_path,
-    machine_fingerprint,
-    read_device_record,
-    read_machine_binding,
-    write_device_record,
-    write_machine_binding,
-)
 from mobe.kernel import is_identity_id_segment
 
 from .binary import (
@@ -36,8 +26,17 @@ from .binary import (
     no_console_window_kwargs,
 )
 
+if TYPE_CHECKING:
+    from mobe.identity import DeviceRecord, MachineBinding
+
 _GENKEY_TIMEOUT_SECONDS = 15.0
 _DEVICE_NAME_ENV = "MOBE_DEVICE_NAME"
+
+
+def machine_fingerprint() -> str:
+    from mobe.identity import machine_fingerprint as read_fingerprint
+
+    return read_fingerprint()
 
 
 def ensure_device_key(
@@ -49,6 +48,13 @@ def ensure_device_key(
     environ: Mapping[str, str] | None = None,
 ) -> DeviceRecord:
     """Create/adopt a key, rotating only when a copied home changes machines."""
+
+    from mobe.identity import (
+        MachineBinding,
+        device_key_path,
+        read_device_record,
+        write_machine_binding,
+    )
 
     home = Path(home)
     existing = read_device_record(home)
@@ -122,6 +128,9 @@ def reissue_device_key(
         ch not in "0123456789abcdef" for ch in conflict_token
     ):
         raise ValueError("conflict token must be 64 lowercase hex digits")
+
+    from mobe.identity import read_device_record
+
     home = Path(home)
     existing = read_device_record(home)
     if existing is None:
@@ -158,6 +167,14 @@ def _provision(
     reason: str,
     conflict_token: str | None = None,
 ) -> DeviceRecord:
+    from mobe.identity import (
+        DeviceRecord,
+        MachineBinding,
+        address_path,
+        write_device_record,
+        write_machine_binding,
+    )
+
     public = _run_genkey(home, environ=environ, force=force)
     generation = (
         existing.key_generation
@@ -207,6 +224,8 @@ def _provision(
 def _run_genkey(
     home: Path, *, environ: Mapping[str, str] | None, force: bool
 ) -> dict[str, object]:
+    from mobe.identity import device_key_path
+
     binary = locate_tailcat_sidecar(home, environ)
     key_path = device_key_path(home)
     key_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -277,6 +296,8 @@ def _device_name(
 
 
 def _read_binding(home: Path) -> MachineBinding | None:
+    from mobe.identity import read_machine_binding
+
     try:
         return read_machine_binding(home)
     except ValueError as error:

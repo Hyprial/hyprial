@@ -7,6 +7,7 @@ from __future__ import annotations
 import sqlite3
 import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 from queue import Empty, Full, Queue
 from typing import Callable, cast
@@ -18,10 +19,7 @@ from mobe.core.app.correlation.correlation  import (
     CorrelationEventRouter,
     CorrelationRouterOverloaded,
 )
-from mobe.core.runtime.harness.runtime.ports  import (
-    EnsureHarnessCommand,
-    RemoveHarnessCommand,
-)
+from mobe.core.runtime.harness.runtime.ports import RemoveHarnessCommand
 from mobe.core.app.state_db  import StateDatabase
 from mobe.core.app.lifecycle.lifecycle_receipts  import (
     LifecycleMutationFailed,
@@ -509,24 +507,17 @@ class LifecycleProcessManager:
                 ):
                     receipt = self._store.effect_receipt(operation_id, step.name, "forward")
                     assert receipt is not None
-                    payload = (
-                        EnsureHarnessCommand(
-                            receipt.correlation_id,
-                            step.spec.harness,
-                        )
-                        if step.forward == "ensure"
-                        else RemoveHarnessCommand(
-                            receipt.correlation_id,
-                            step.spec.harness.harness,
-                            step.spec.harness.name,
-                            member=step.spec.harness.member,
-                        )
+                    payload = _command(
+                        step, "forward", correlation=receipt.correlation_id,
+                        attempt_token=receipt.attempt_token,
+                        generation=self._ports.harness.generation,
+                        version=self._ports.harness.version,
                     )
                     request = LifecycleMutationRequest(
                         receipt.correlation_id,
                         receipt.attempt_token,
                         operation_id,
-                        None,
+                        dict(step.spec.deactivate_fences).get(step.domain),
                         payload,
                         expected_entity_token=step.spec.expected_entity_token,
                     )
@@ -632,10 +623,13 @@ class LifecycleProcessManager:
             version=version,
         )
         expected_resource_token = (
-            None
+            dict(step.spec.deactivate_fences).get(step.domain)
             if direction == "forward"
             else self._store.forward_resource_token(operation_id, step.name)
         )
+        if direction == "compensation" and isinstance(command, RemoveHarnessCommand) and command.restore_stopped is not None:
+            original = self._store.completed_receipt(operation_id, step.name, "forward")
+            command = replace(command, expected_launch_attempt=original.attempt_token)
         receipt = self._store.effect_receipt(operation_id, step.name, direction)
         if receipt is None:
             receipt = self._store.prepare_effect(
