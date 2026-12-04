@@ -36,3 +36,15 @@
 | 本地原生预演 | `a2ee1600321c614f241e530e10ead6f594c9c335` | 临时整合分支已开始 macOS arm64 原生构建；此 SHA 仅供预演。 |
 
 GitHub 读回确认 #151 仍为 Draft，尚未合入；stable Release 当前可更新。tag 与分发写入、正式候选 SHA、线上 run ID 和公网安装证据仍待产生。独立整改分支 `fix/organization-review-secret` 正在修复四处上游残留，保留现有组织凭据的查找方式与事件限制。
+
+### 本地 arm64 实装 · 2026-12-05
+
+`a2ee1600321c614f241e530e10ead6f594c9c335` 是本机合并预演提交。Go 1.27.1、Rust 1.93.1 和 CPython 3.12 在 Darwin arm64 上实际构建并安装。首次构建因宿主无法加载 Rust 的 proc-macro 失败（E0463）；切换 linker 的一次尝试也失败。保留 macOS 宿主构建依赖的调试信息后成功；对应工作流修订为 `08248fa366726b5c116ff2f0af41ca93ad754ac2`。
+
+| 本机预演产物 | 字节 | SHA-256 |
+|---|---:|---|
+| `mobe-0.5.5.5-cp312-abi3-macosx_13_0_arm64.whl` | 26,726,438 | `6e1a0cb355f51fcf6ec3b891310e1b26d8749f1f490576a6455602c2f8eefa59` |
+
+读回内置 sourceCommit 等于预演提交，sourceRemote 匹配公开仓库。独立工具环境执行 `mobe version --json` 得到完整 packageVersion `0.5.5.5`，原生 actor ABI 为 1。用本地 simple index 按包名安装同一 wheel，确认无 direct_url.json，执行 `mobe daemon upgrade --json` 得到 `ok=true, skipped=true, upgraded=false, skipReason="uv tool upgrade mobe"`。此行摘要归本机预演；正式五行摘要由受保护 dev 候选的 Actions run 另行填写。
+
+前置分支 `fix/organization-review-secret@35c81866` 对基线组织 Secret 查找做了兼容修复。4 处残留归零，13 项焦点测试与 172 项 CI 路由测试通过，结构和模块门通过。客户端 D3 扩展回归 253 PASS；初次缺失原生扩展造成的 16 项失败/错误在准备真实引擎后消除。
