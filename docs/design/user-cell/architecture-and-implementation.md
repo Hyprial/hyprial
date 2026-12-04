@@ -43,13 +43,13 @@ Org Cell   -- member uid -----> User Cell <---- owner uid ---- Agent Cell
 
 ## 3. 数据格式与写入边界
 
-下面是 §4 中身份已提交、设备登记尚未完成时的**目标文档**。示例可用现有 kernel 函数复算 ID；当前 dev 的 Cell codec 会拒绝 `kind=user`。[ID 派生](../../../src/hyprial/kernel/impl/primitives/uri.py)
+下面是 §4 中身份已提交、设备登记尚未完成时的**目标文档**。以 #152 合入的 `dev@084303fc` 复算，`subject_cell_id("user", uid)` 使用 `mobe-cell-id-v1`。该基线的 Cell codec 会拒绝 `kind=user`，UC03 使用下面的样本验收产品实现。[固定版本的 ID 派生](https://github.com/Hyprial/mobe/blob/084303fc2fb06d6bc30f84721e3ed0dea3c7bc0c/src/mobe/kernel/impl/primitives/uri.py)
 
 ```json
 {
-  "schema": "hyprial-cell/v1",
+  "schema": "mobe-cell/v1",
   "kind": "user",
-  "cellId": "c.wq7yxhtshi7grfd4h2coygbtri",
+  "cellId": "c.oy6rf2dbkbaoc66o2k2vupqroa",
   "binding": { "type": "subject", "value": "u.12345678-1234-4321-8123-123456789abc" },
   "authority": "user:u.12345678-1234-4321-8123-123456789abc",
   "scope": { "kind": "owner", "org": null },
