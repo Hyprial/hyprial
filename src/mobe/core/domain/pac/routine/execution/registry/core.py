@@ -555,6 +555,8 @@ class _RegistryCore:
             active = self._active.get(row.name)
             if active is None:
                 continue
+            if self._recover_status_cycle(row, active, command.observed_at_ms):
+                continue
             if not row.enabled or command.observed_at_ms < row.next_due_ms:
                 if row.enabled or command.observed_at_ms >= row.next_status_check_ms:
                     self._poll_in_flight(row, active, command.observed_at_ms)

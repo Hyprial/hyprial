@@ -802,20 +802,19 @@ class RoutineFacade:
         """Run one PAC call for one task and report its settled state.
 
         A failure here is reported as ``code``/``detail`` and the registry
-        counts it as an escalation: "could not read or build the graph" is a
-        routine-level failure, exactly as the old "status read failed" was
-        (hq-adjutant, 2026-09-14).
+        retains accepted work on an uncertain read. Only PAC can attest its outcome.
         """
 
         graph_id: str | None = None
+        graph_absent = False
         state: str | None = None
         code: str | None = None
         detail: str | None = None
         try:
             if effect.operation == "pac.status":
                 assert effect.graph_id is not None
-                result = self._pac.status(graph_id=effect.graph_id)
                 graph_id = effect.graph_id
+                result = self._pac.status(graph_id=graph_id)
                 state = str(result.get("state"))
                 if state in {"done", "escalated"} and effect.sender is not None:
                     # Settled: retire the graph as its creator.  Closing never
@@ -842,7 +841,10 @@ class RoutineFacade:
                 graph_id = str(result["graphId"])
                 state = str(result.get("state", "running"))
         except Exception as error:
-            code, detail = type(error).__name__, str(error)
+            if effect.operation == "pac.status" and graph_id and state is None and self._probe_graph_absent(graph_id):
+                graph_absent = True
+            else:
+                code, detail = type(error).__name__, str(error)
         return RoutinePacIoCompleted(
             effect.effect_id,
             effect.generation,
@@ -854,6 +856,7 @@ class RoutineFacade:
             state,
             code,
             detail,
+            graph_absent=graph_absent,
         )
 
     def _probe_graph_absent(self, run_id: str) -> bool:
