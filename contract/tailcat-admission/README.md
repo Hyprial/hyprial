@@ -81,7 +81,10 @@ of an in-flight confirmed operation replays its frozen revoke receipt even if
 the target is already tombstoned after a lost reply. It does not re-select it.
 A fresh preview
 may replace a selection only before upper work begins. `org.leave` and previews
-without `deviceIds` keep their existing behavior and result shape.
+without `deviceIds` keep their existing behavior and result shape. A sub-org
+shares its root tailnet. Its `org.remove` rejects device selection with
+`INVALID_ARGUMENT` and directs the caller to manage devices in the root org.
+Unfiltered sub-org removal only changes that sub-org.
 
 CLI `org remove <org> <user> --device <id> [--device <id> ...] --yes` carries
 the selection in the preview and its exact binding in confirmation. `--yes`
