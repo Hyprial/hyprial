@@ -34,13 +34,13 @@ Draft PR #151（PyPI 只发 stable 设计，尚未合入 `dev`）。
 
 通过 Forgejo API 与 GitHub API 只读核对（两平台 Actions Secrets 均为只写不可读，API 只返回名称不返回明文值，因此无法自动导出迁移，需维护者在 GitHub 手动新建）：
 
-- **GitHub 仓库当前状态**：仓库级 Actions Secrets 为 **0 个**；`pypi` environment Secrets 为 **0 个**（PyPI 使用 OIDC Trusted Publishing，无需 API token）。
+- **GitHub 仓库当前状态（2026-12-04 复测已就位）**：仓库级 Actions Secrets 共 **6 个**（4 个 `R2_*` + 2 个 `RELEASE_APP_*`，均已写入）；`pypi` environment 已配置（PyPI 使用 OIDC Trusted Publishing，无需 API token）。
 - **Forgejo 原有 16 个 repo secrets 分类处置**：
 
 | 分类 | Secret 名称 | 处置与说明 |
 | --- | --- | --- |
-| **0.5.5.5 必需（R2 分发）** | `R2_ENDPOINT`、`R2_BUCKET`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY` | **需在 GitHub 新建**（仓库级或受保护 `release` environment）；供 `publish_wheels.py` 与 `publish_installers.py` 上传 wheel 和安装脚本 |
-| **0.5.5.5 受保护 tag 推送（已就位 App，待存私钥 Secret）** | GitHub App `mobe-release-bot`（App ID `6056195`，Client ID `Iv23liSrxpDfsBLrspba`） | 已安装到仓库并已加入 `version tags: immutable`（`28083897`）与 `track tags: maintainers only`（`28083901`）两条 ruleset 的 `bypass_actors`（2026-12-04 实测生效）；还需维护者把 App 私钥（`.pem`）存入仓库 Secret `RELEASE_APP_PRIVATE_KEY`（并可存 `RELEASE_APP_CLIENT_ID` 或在 workflow 引用 `Iv23liSrxpDfsBLrspba`） |
+| **0.5.5.5 必需（R2 分发）— 已就位** | `R2_ENDPOINT`、`R2_BUCKET`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY` | **已写入 GitHub 仓库 Secrets**（2026-12-04T10:07Z 实测存在）；供 `publish_wheels.py` 与 `publish_installers.py` 上传 wheel 和安装脚本 |
+| **0.5.5.5 受保护 tag 推送 — 已就位** | `RELEASE_APP_CLIENT_ID`、`RELEASE_APP_PRIVATE_KEY`（对应 GitHub App `mobe-release-bot`，App ID `6056195`） | App 已安装到仓库并已加入 `version tags: immutable`（`28083897`）与 `track tags: maintainers only`（`28083901`）两条 ruleset 的 `bypass_actors`；两个 Secrets **已写入 GitHub 仓库**（2026-12-04T10:18Z 实测存在） |
 | **后续按需（credentialed E2E）** | 原 Lark App / Chat ID / Headscale preauth key（4 个） | 0.5.5.5 流程验证不阻塞；后续迁移 `e2e-macos-credentialed` 时按新产品前缀 `MOBE_E2E_*` 在 GitHub 新建 |
 | **已退役（无需迁移）** | `GH_PUBLISH_TOKEN`、`PKG_PUBLISH_USER`、`PKG_PUBLISH_TOKEN`、`HOMEPAGE_*`（2 个）、Tailnet CI 凭据（3 个） | 分别对应旧 Forgejo→GitHub 快照推送、已归档 Forgejo registry 与旧内部 runner，不再迁入 GitHub |
 
@@ -94,9 +94,10 @@ Draft PR #151（PyPI 只发 stable 设计，尚未合入 `dev`）。
 
 ## 5. 交接给 `gagameow` 的施工包（目标：完成 `0.5.5.5` 全链路验证发布）
 
-前置条件（由仓库管理员完成）：
-- 将 `mobe-release-bot`（App ID `6056195`、Client ID `Iv23liSrxpDfsBLrspba`，已加入两条 tag ruleset bypass）的私钥 `.pem` 写入 GitHub Secret `RELEASE_APP_PRIVATE_KEY`（可选同步写 `RELEASE_APP_CLIENT_ID`）。
-- 如本轮包含 R2 分发，在 GitHub 仓库新建 `R2_ENDPOINT`、`R2_BUCKET`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`（如决定 0.5.5.5 先仅走 GitHub Release + PyPI，则 R2 Secrets 不阻塞）。
+前置条件（**已全部就位，无管理员阻塞项**，2026-12-04 实测确认）：
+- `mobe-release-bot`（App ID `6056195`）已加入两条 tag ruleset bypass，且 `RELEASE_APP_CLIENT_ID`、`RELEASE_APP_PRIVATE_KEY` 已写入仓库 Secrets；
+- `R2_ENDPOINT`、`R2_BUCKET`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY` 已写入仓库 Secrets；
+- `pypi` 审批环境与 PyPI OIDC Trusted Publisher 已就位。
 
 ### 包 1：版本准备与设计合入（`0.5.5.5`）
 - 合入 Draft PR #151（`docs/design/pypi-release-stable-2026-12-03.md`），将 O4 记为已定案 `0.5.5.5`。
