@@ -3,14 +3,30 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable, Iterable
 from dataclasses import replace
 from typing import Any, Protocol
 from uuid import uuid4
 
-from mobe.core.runtime.ports.interface import UserDeliveryIngress, UserDeliveryRequest, UserDeliveryResult
-from mobe.core.runtime.ports.interface import Registration, TransportSession
+from mobe.core.runtime.ports.interface import Registration, UserDeliveryIngress, UserDeliveryRequest, UserDeliveryResult
 from mobe.kernel import AdmissionResult, ipc_errors
 from .frames import decode_user_delivery, decode_user_result, encode_user_delivery, encode_user_result
+
+
+class DeliverySample(Protocol):
+    @property
+    def payload(self) -> bytes: ...
+
+
+class UserDeliverySession(Protocol):
+    def put(self, key: str, payload: bytes) -> None: ...
+    def get(self, key_expr: str, *, timeout: float) -> Iterable[DeliverySample]: ...
+    def subscribe(
+        self, key_expr: str, callback: Callable[[DeliverySample], None]
+    ) -> Registration: ...
+    def declare_queryable(
+        self, key_expr: str, handler: Callable[[str], bytes | None]
+    ) -> Registration: ...
 
 
 class UserDeliveryKeys(Protocol):
@@ -26,7 +42,7 @@ class ZenohUserDeliveryEndpoint:
 
     def __init__(
         self,
-        session: TransportSession,
+        session: UserDeliverySession,
         authority: UserDeliveryIngress,
         *,
         keys: UserDeliveryKeys,
@@ -51,7 +67,7 @@ class ZenohUserDeliveryEndpoint:
                 error.add_note("user delivery accepted effects still draining")
             raise
 
-    def _on_delivery(self, sample: object) -> None:
+    def _on_delivery(self, sample: DeliverySample) -> None:
         request = decode_user_delivery(sample.payload)
         admission = self._authority.admit(request)
         if admission is not AdmissionResult.ACCEPTED:
@@ -75,7 +91,7 @@ class ZenohUserDeliveryTransport:
 
     def __init__(
         self,
-        session: TransportSession,
+        session: UserDeliverySession,
         *,
         keys: UserDeliveryKeys,
         receipt_timeout: float = 3.0,
