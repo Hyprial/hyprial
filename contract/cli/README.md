@@ -101,6 +101,15 @@ Configuration-domain error codes and messages are preserved; unexpected local
 exceptions now cross the standard IPC error boundary and may receive a
 `DAEMON_ERROR` code.
 
+## PAC launch validation
+
+Ordinary workflow and routine compilation validates the shape of explicit
+`launch.harness`, `launch.provider`, and `launch.model` values. Plan output
+preserves those values. Workflow submission and routine registration also
+use this schema, so an incompatible or retired selection can pass compilation
+and fail at worker startup. Expansion preview and completion check explicit
+selection compatibility and enforce the trusted tier ceiling.
+
 ## Routine plan validation
 
 `mobe routine plan <file>` reads the named UTF-8 file on the CLI host and

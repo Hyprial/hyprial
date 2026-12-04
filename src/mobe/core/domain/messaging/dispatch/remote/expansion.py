@@ -131,6 +131,7 @@ def preview_origin_expansion(app, database, grant, data) -> dict[str, Any]:
         machine=app.node_id,
         local_owner=app.owner,
         persist_artifacts=False,
+        check_explicit_launch=app._workflow_expansion_launch_error,
     )
     if context.placeholder_node_id != placeholder:
         _invalid("placeholder", "unexpected", "remote preview target is not planner-bound")

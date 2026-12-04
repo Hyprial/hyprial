@@ -15,6 +15,7 @@ from mobe.core.domain.pac.contracts.expansion.policy import (
     effective_limits,
 )
 from mobe.core.domain.pac.contracts.workflow import (
+    ExplicitLaunchCheck,
     WorkflowSchemaError,
     WorkflowSpec,
     launch,
@@ -102,7 +103,20 @@ def _check_tier(raw_launch: dict[str, Any], normalized: dict[str, Any], limits: 
         _invalid(field, "tier", "launch model exceeds or is absent from the trusted tier ceiling")
 
 
-def _child_document(raw: dict[str, Any], limits: dict[str, Any], child_graph_id: str, deadline_ms: int, at: int) -> dict[str, Any]:
+def _missing_explicit_launch_policy(
+    _harness: str, _model_vendor: str | None, _model: str | None, label: str
+) -> str | None:
+    raise PacError(
+        PAC_EXPANSION_POLICY_UNAVAILABLE,
+        "trusted expansion launch policy is unavailable",
+        {"field": label, "reason": "unavailable"},
+    )
+
+
+def _child_document(
+    raw: dict[str, Any], limits: dict[str, Any], child_graph_id: str,
+    deadline_ms: int, at: int, check_explicit_launch: ExplicitLaunchCheck,
+) -> dict[str, Any]:
     unknown = set(raw) - _CHILD_ROOT_KEYS
     if unknown:
         _invalid("document", "unknown-field", f"child root has unknown fields: {', '.join(sorted(unknown))}")
@@ -147,7 +161,7 @@ def _child_document(raw: dict[str, Any], limits: dict[str, Any], child_graph_id:
             if not isinstance(raw_launch, dict):
                 _invalid(field + ".launch", "syntax", "child launch must be an object")
             try:
-                normalized = launch(raw_launch, field + ".launch")
+                normalized = launch(raw_launch, field + ".launch", check_explicit=check_explicit_launch)
             except WorkflowSchemaError as error:
                 _schema(error, field + ".launch")
             _check_tier(raw_launch, normalized, limits, field + ".launch")
@@ -180,12 +194,32 @@ def _child_document(raw: dict[str, Any], limits: dict[str, Any], child_graph_id:
     return result
 
 
-def validate_expansion(raw: str, *, limits: dict, child_graph_id: str, deadline_ms: int, at: int, name: str, escalate_to: str | None) -> WorkflowSpec:
-    """Validate an authored child graph without persistence or external effects."""
+def validate_expansion(
+    raw: str, *, limits: dict, child_graph_id: str, deadline_ms: int, at: int,
+    name: str, escalate_to: str | None, check_explicit_launch: ExplicitLaunchCheck | None = None,
+) -> WorkflowSpec:
+    """Validate an authored child graph without persistence or external effects.
+
+    ``check_explicit_launch`` receives the shape-checked harness, model vendor,
+    model, and authored field label for each explicit child launch. It returns
+    ``None`` to allow the selection or a rejection message that is translated
+    through the existing ``PAC_EXPANSION_INVALID`` launch error path. It runs
+    before cwd, native-args, and tier checks. Borrowed owners and tier launches
+    continue through their existing checks without calling it.
+
+    An explicit launch that reaches this check without a callback raises
+    ``PAC_EXPANSION_POLICY_UNAVAILABLE``. Its message is
+    ``trusted expansion launch policy is unavailable``. Its data is
+    ``{"field": "nodes[i].launch", "reason": "unavailable"}``, using the authored
+    node index for ``i``.
+    """
 
     limits = _limits_shape(limits)
     parsed = parse_expansion_document(raw)
-    document = _child_document(parsed, limits, child_graph_id, deadline_ms, at)
+    document = _child_document(
+        parsed, limits, child_graph_id, deadline_ms, at,
+        check_explicit_launch if check_explicit_launch is not None else _missing_explicit_launch_policy,
+    )
     document["name"] = name
     try:
         spec = load_workflow_text(json.dumps(document))

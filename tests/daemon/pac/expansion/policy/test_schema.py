@@ -166,8 +166,24 @@ def test_child_validation_enforces_count_tier_owner_args_and_deadline(tmp_path):
                 at=100,
                 name="parent",
                 escalate_to=None,
+                check_explicit_launch=lambda *_selection: None,
             )
         assert caught.value.code == PAC_EXPANSION_INVALID
+
+
+def test_explicit_child_launch_requires_trusted_admission(tmp_path):
+    limits = effective_limits(None, policy=policy(tmp_path))
+    raw = child_text(
+        "  - id: a\n    task: a\n    timeout: 50ms\n"
+        "    launch: {model: gpt-5.6-luna, harness: codex, provider: openai}\n"
+    )
+    with pytest.raises(PacError, match="^trusted expansion launch policy is unavailable$") as caught:
+        validate_expansion(
+            raw, limits=limits, child_graph_id="wf-child", deadline_ms=200,
+            at=100, name="parent", escalate_to=None,
+        )
+    assert caught.value.code == PAC_EXPANSION_POLICY_UNAVAILABLE
+    assert caught.value.data == {"field": "nodes[0].launch", "reason": "unavailable"}
 
 
 def test_child_validation_accepts_immutable_id_in_borrowed_owner(tmp_path):

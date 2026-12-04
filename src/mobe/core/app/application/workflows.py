@@ -118,6 +118,14 @@ class _WorkflowSurfaceMixin:
         registry = getattr(self, "agents", None)
         return None if registry is None else registry.current
 
+    @staticmethod
+    def _workflow_expansion_launch_error(
+        harness: str, model_vendor: str | None, model: str | None, label: str
+    ) -> str | None:
+        from mobe.core.runtime.harness import launch_model_selection_error
+
+        return launch_model_selection_error(harness, model_vendor, model, context=label)
+
     def _ipc_workflow_expansion_plan(self, params) -> Any:
         from mobe.core.domain.pac.graphs.authority.expansion import (
             expansion_preview,
@@ -211,6 +219,7 @@ class _WorkflowSurfaceMixin:
                 local_owner=self.owner,
                 persist_artifacts=False,
                 agent_reader=self._workflow_agent_reader(),
+                check_explicit_launch=self._workflow_expansion_launch_error,
             )
             self._workflow_admit(context.spec, source)
             return expansion_preview(context, deadline_ms=deadline_ms)
@@ -306,6 +315,7 @@ class _WorkflowSurfaceMixin:
                     machine=self.node_id,
                     local_owner=self.owner,
                     agent_reader=self._workflow_agent_reader(),
+                    check_explicit_launch=self._workflow_expansion_launch_error,
                 )
                 self._workflow_admit(context.spec, source)
             if authority is not None:

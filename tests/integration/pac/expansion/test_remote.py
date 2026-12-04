@@ -12,9 +12,13 @@ from mobe.core.domain.messaging.dispatch.remote.expansion import (
     expansion_outcome_fields,
     validate_expansion_outcome,
 )
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.identity import PAC_EXPANSION_INVALID, PacError
+from mobe.kernel import DaemonRequestError
 
-from .support import child_document
+from .support import assert_expansion_unpublished, child_document
 from .support import policy_home, repository
 
 
@@ -102,16 +106,22 @@ def test_only_definitive_invalid_result_allows_corrected_attempt():
     db.close()
 
 
-def test_two_daemon_remote_expansion_is_preflighted_on_origin(tmp_path, actor_host):
+@pytest.mark.parametrize("use_authority", [False, True])
+@pytest.mark.parametrize("method", ["expansion_preview", "outcome"])
+def test_two_daemon_remote_expansion_is_preflighted_on_origin(
+    tmp_path, actor_host, use_authority, method
+):
     from tests.daemon.pac.workflows.delivery.test_pac_remote_workflow import (
         Mesh,
         application,
     )
+    from mobe.core.app.application.workflows import _WorkflowSurfaceMixin
     from mobe.core.domain.pac.contracts.expansion import (
         load_expansion_policy,
         validate_parent,
     )
 
+    caller = "agent:test:executor:borrowed"
     mesh = Mesh()
     origin = application(tmp_path, "origin", mesh, actor_host)
     executor = application(tmp_path, "executor", mesh, actor_host)
@@ -120,6 +130,9 @@ def test_two_daemon_remote_expansion_is_preflighted_on_origin(tmp_path, actor_ho
     origin.mobe_home = home
     executor.mobe_home = tmp_path / "executor-home"
     origin._workflow_admit = MethodType(lambda _self, spec, _sender: spec, origin)
+    origin._workflow_expansion_launch_error = _WorkflowSurfaceMixin._workflow_expansion_launch_error
+    executor._remote_workflow = executor.remote
+    executor._workflow_caller = lambda _params: caller
 
     def admit(spec, _sender):
         validated = validate_parent(spec, policy=load_expansion_policy(home))
@@ -129,6 +142,8 @@ def test_two_daemon_remote_expansion_is_preflighted_on_origin(tmp_path, actor_ho
         return validated
 
     origin._workflow_service.admit = admit
+    authority = PacGraphAuthority(origin.remote.database, NullSender()) if use_authority else None
+    origin._pac_graph_authority = origin.remote.graph_authority = authority
     try:
         graph_id = origin._workflow_service.start(
             yaml_text=yaml.safe_dump(
@@ -138,7 +153,7 @@ def test_two_daemon_remote_expansion_is_preflighted_on_origin(tmp_path, actor_ho
                     "nodes": [
                         {
                             "id": "planner",
-                            "owner": "agent:test:executor:borrowed",
+                            "owner": caller,
                             "role": "plan",
                             "expands": "slot",
                             "task": "plan",
@@ -159,20 +174,53 @@ def test_two_daemon_remote_expansion_is_preflighted_on_origin(tmp_path, actor_ho
             sender="user:test",
         )["graphId"]
         origin._workflow_service._tick()
-        grant = executor.remote._lookup(
-            graph_id=graph_id, actor="agent:test:executor:borrowed"
-        )
+        grant = executor.remote._lookup(graph_id=graph_id, actor=caller)
         assert grant["features"] == ["pac-expansion-v1"]
-        result = executor.remote.forward(
-            "workflow.complete",
-            {
-                "graphId": graph_id,
-                "nodeId": "planner",
-                "requestId": grant["requestId"],
-                "reasonRef": "evidence:remote-expansion",
-                "expansion": child_document(1),
-            },
-            "agent:test:executor:borrowed",
+        request_id = grant["requestId"]
+        completion = {
+            "graphId": graph_id,
+            "nodeId": "planner",
+            "requestId": request_id,
+            "reasonRef": "evidence:remote-expansion",
+        }
+        invalid = child_document(1, launch={
+            "harness": "codex", "provider": "other", "model": "gpt-5.6-luna",
+        })
+        if method == "expansion_preview":
+            with pytest.raises(PacError) as error:
+                _WorkflowSurfaceMixin._ipc_workflow_expansion_plan(executor, {
+                    "graphId": graph_id, "nodeId": "slot", "yaml": invalid,
+                })
+            assert error.value.data == {"field": "nodes[0].launch", "reason": "syntax"}
+        else:
+            with pytest.raises(DaemonRequestError) as error:
+                _WorkflowSurfaceMixin._ipc_workflow_complete_or_fail(
+                    executor, "workflow.complete", {**completion, "expansion": invalid}
+                )
+            assert error.value.data is None
+        assert error.value.code == PAC_EXPANSION_INVALID
+        assert str(error.value) == "nodes[0].launch: codex supports model providers 'openai', 'deepseek' and 'mobe'"
+        assert_expansion_unpublished(origin.remote.database, graph_id, request_id)
+        assert origin.remote.current(grant)["current"]
+        if method == "outcome":
+            read = PacGraphStore(executor.remote.database, read_only=True)
+            try:
+                row = read._db.execute(
+                    "SELECT result_json FROM remote_workflow_outbox WHERE request_id=?", (request_id,)
+                ).fetchone()
+                assert json.loads(row["result_json"]) == {
+                    "requestId": request_id,
+                    "ok": False,
+                    "returnState": "rejected",
+                    "error": {"code": PAC_EXPANSION_INVALID, "message": str(error.value)},
+                }
+            finally:
+                read.close()
+        valid = child_document(1, launch={
+            "harness": "codex", "provider": "openai", "model": "gpt-5.6-luna",
+        })
+        result = _WorkflowSurfaceMixin._ipc_workflow_complete_or_fail(
+            executor, "workflow.complete", {**completion, "expansion": valid}
         )
         assert result["returnState"] == "accepted"
         parent = origin._workflow_service.status(run_id=graph_id)
@@ -182,3 +230,5 @@ def test_two_daemon_remote_expansion_is_preflighted_on_origin(tmp_path, actor_ho
         for app in (origin, executor):
             app.remote.close()
             app._workflow_service.close()
+        if authority is not None:
+            authority.close()

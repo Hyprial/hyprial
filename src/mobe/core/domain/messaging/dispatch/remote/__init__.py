@@ -858,6 +858,7 @@ class RemoteWorkflow:
                             at=time_ns() // 1_000_000,
                             machine=self.app.node_id,
                             local_owner=self.app.owner,
+                            check_explicit_launch=self.app._workflow_expansion_launch_error,
                         )
                         self.app._workflow_admit(context.spec, grant["owner"])
                     if self.graph_authority is not None:

@@ -6,6 +6,7 @@ rejected: translating its reply matcher/retry/report would invent semantics.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
 import json
@@ -16,10 +17,6 @@ from typing import Any
 import yaml
 
 from mobe.core.domain.messaging.dispatch.matrix import resolve
-from mobe.core.runtime.harness.model_provider import (
-    ModelProviderError,
-    validate_model_selection,
-)
 from mobe.kernel import DurationParseError, parse_duration
 from mobe.identity import parse_principal
 from mobe.identity import PacError
@@ -74,7 +71,12 @@ def principal(value: Any, label: str) -> str:
     return value
 
 
-def launch(value: Any, label: str) -> dict[str, Any]:
+ExplicitLaunchCheck = Callable[[str, str | None, str | None, str], str | None]
+
+
+def launch(
+    value: Any, label: str, *, check_explicit: ExplicitLaunchCheck | None = None
+) -> dict[str, Any]:
     value = mapping(
         value,
         {"tier", "harness", "provider", "model", "cwd", "cwdPolicy", "args"},
@@ -97,14 +99,10 @@ def launch(value: Any, label: str) -> dict[str, Any]:
         for key in ("provider", "model"):
             if key in value:
                 text(value[key], f"{label}.{key}", maximum=256)
-        # The launch would refuse it anyway, but only as a worker that never
-        # comes up ("start settled without the activation identity marker").
-        try:
-            validate_model_selection(
-                harness, value.get("provider"), value.get("model"), context=label
-            )
-        except ModelProviderError as error:
-            raise WorkflowSchemaError(f"{label}: {error}") from error
+        if check_explicit is not None:
+            rejection = check_explicit(harness, value.get("provider"), value.get("model"), label)
+            if rejection is not None:
+                raise WorkflowSchemaError(f"{label}: {rejection}")
     if "cwd" in value:
         cwd = text(value["cwd"], f"{label}.cwd", maximum=4096)
         if not Path(cwd).is_absolute():

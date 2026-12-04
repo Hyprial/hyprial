@@ -136,32 +136,11 @@ def test_native_arguments_cannot_override_a_tier_selection(args):
         )
 
 
-def test_a_retired_model_is_refused_at_plan_time_with_its_replacement():
-    """A retired name used to surface only as a missing activation marker."""
-
-    with pytest.raises(WorkflowSchemaError, match="retired; use 'deepseek-flash'"):
-        load_workflow_text(
-            document(
-                defaults={
-                    "launch": {
-                        "harness": "pi",
-                        "provider": "deepseek",
-                        "model": "deepseek-v4-flash",
-                    }
-                }
-            )
-        )
-
-
-def test_the_canonical_model_is_accepted_at_plan_time():
-    spec = load_workflow_text(
-        document(
-            defaults={
-                "launch": {"harness": "pi", "provider": "deepseek", "model": "deepseek-flash"}
-            }
-        )
-    )
-    assert spec.nodes[0].launch["model"] == "deepseek-flash"
+@pytest.mark.parametrize("model", ["deepseek-v4-flash", "deepseek-flash"])
+def test_workflow_plan_preserves_explicit_model_selection(model):
+    selection = {"harness": "pi", "provider": "deepseek", "model": model}
+    spec = load_workflow_text(document(defaults={"launch": selection}))
+    assert spec.to_json()["nodes"][0]["launch"] == {**selection, "args": []}
 
 
 def test_managed_worker_missing_required_cwd_is_rejected_with_path(tmp_path):

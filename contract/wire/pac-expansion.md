@@ -57,9 +57,12 @@ exactly one of owner or launch, `after`, `timeout`, `deadline_ms`,
 defaults, workers, nested expansion fields, approval/end nodes, or back edges.
 Normal role rules apply. Owned nodes default to tier `fast`; an authorized
 explicit cwd is required except for a managed execute-node default. Borrowed
-nodes have no launch. Nonempty native args are rejected. The daemon generates
-a bounded name, inherits creator/escalation, and fixes child `on_failure` to
-`terminate`.
+nodes have no launch. Nonempty native args are rejected. For preview and fresh
+completion, the graph origin checks explicit harness/provider/model compatibility
+before it applies the trusted tier ceiling. Compatibility failures retain the
+`PAC_EXPANSION_INVALID` response and the authored `nodes[i].launch` field. The
+daemon generates a bounded name, inherits creator/escalation, and fixes child
+`on_failure` to `terminate`.
 
 The managed path is
 `<workRoot>/.pac-worktrees/<childGraphId>/<nodeId>`, its branch is
@@ -157,8 +160,14 @@ document.expansion_digest(raw: str) -> str
 validation.validate_parent(spec: WorkflowSpec, *, policy: dict) -> WorkflowSpec
 validation.validate_expansion(raw: str, *, limits: dict,
   child_graph_id: str, deadline_ms: int, at: int, name: str,
-  escalate_to: str | None) -> WorkflowSpec
+  escalate_to: str | None,
+  check_explicit_launch: ExplicitLaunchCheck | None = None) -> WorkflowSpec
 ```
+
+An explicit launch that reaches admission without `check_explicit_launch`
+raises `PAC_EXPANSION_POLICY_UNAVAILABLE` with the message
+`trusted expansion launch policy is unavailable` and data
+`{"field": "nodes[i].launch", "reason": "unavailable"}` for the authored node index.
 
 The author digest is over the canonical parsed document and is independent of
 resolution, cwd, time, and policy. Duplicate/non-string keys, non-JSON values,
