@@ -95,7 +95,10 @@ def test_composition_failure_does_not_fail_agent_create(
 
 def test_managed_launch_composes_no_cell_runtime(tmp_path: Path) -> None:
     app, service = _capturing_app(tmp_path)
-    assert app._ensure_agent(_uri("foo"), harness="pi", interactive=False) is not None
+    agent = app._ensure_agent(_uri("foo"), harness="pi", interactive=False)
+    assert agent is not None
+    receipt = app._agent_registry.home_receipt("foo")
+    assert receipt.entity_token == agent.entity_token and receipt.status == "ready"
     assert getattr(app, "_cell_runtime", None) is None
     assert list(tmp_path.rglob(CACHE_FILENAME)) == []
     (added,) = service.added
