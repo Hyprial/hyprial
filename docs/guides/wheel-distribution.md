@@ -60,8 +60,7 @@ its companion `.sha256` object contains the script hash.
 
 `release-install-scripts.yml` runs on relevant `dev` changes and manual `dev` dispatches.
 It generates and uploads only `install.sh`, `install.sh.sha256`, `install.ps1`,
-and `install.ps1.sha256`, each script before its checksum. The separate `drift`
-job runs afterward even if publication failed; it compares anonymous public reads
+and `install.ps1.sha256`, each script before its checksum. The final drift check runs after a write attempt even if publication failed; it compares anonymous public reads
 with the checkout bytes. The drift command needs no R2 credentials:
 
 ```sh
@@ -72,8 +71,7 @@ Checkout still uses the CI job's repository token; the drift HTTP requests are
 unsigned. A mismatch or inaccessible object fails with `dl out of sync with repo`.
 No periodic schedule is configured; use an explicit dev dispatch for a fresh check.
 
-`wheel-release.yml` calls `publish_wheels.py` immediately after local build and
-verification, before attaching the same files to the GitHub track Release. It rejects
+`wheel-release.yml` calls `publish_wheels.py` after downloading and validating the staged dry-run files, before attaching the same files to the GitHub track Release. It rejects
 incomplete, mixed-version, duplicate-platform or bad-hash sets before touching R2.
 Publication requires `--source-sha` (the full immutable build commit). Before any
 upload and immediately before each manifest PUT attempt, including retries, the
@@ -133,8 +131,7 @@ checkout 构建默认记录 `remote.origin.url`，内网构建者因此会把内
 - 发布守卫：`scripts/ci/wheel_source_remote.py` 在 `verify_tailcat_wheels.py`、
   `publish_wheels.py` 与 `attach_wheel_assets.py` 中检查 wheel 的 `release.json`，
   `sourceRemote` 不是公开地址即拒绝发布/附加。
-- 已决定的行为（2026-11-16）：发布 wheel 不支持 `mobe gui dev`。公开镜像只接收快照
-  提交，`sourceCommit`（内部提交）不在镜像上，所以清单 `sourceRemote` 为公开地址且未给
+- 已决定的行为（2026-11-16）：发布 wheel 不支持 `mobe gui dev`。清单的 `sourceCommit` 指向构建所用的 GitHub 提交。清单 `sourceRemote` 为公开地址且未给
   `--gui-home`、`MOBE_DEV_GUI_HOME`、也无可验证源 checkout 时，`gui dev` 在任何拉取或受管缓存
   操作之前（本地源 checkout 探测仍先执行，checkout 保持优先）以 `INVALID_ARGUMENT` 拒绝，提示“发布版不含 GUI 源码，请在源 checkout 运行或传
   `--gui-home <path>`；`mobe gui` 可用”。清单为其他 remote 的内部/本地构建行为不变。
