@@ -40,7 +40,7 @@ describe('product first-run composition', () => {
   it('does not advance or simulate success when official login capability is unavailable', async () => {
     vi.spyOn(window, 'open').mockReturnValue(null);
     const { user } = await firstRun({ authenticateAccount: async () => ({ status: 'unavailable', message: '账号服务不可用。' }) });
-    await user.click(screen.getByRole('button', { name: '登录 Hyprial' }));
+    await user.click(screen.getByRole('button', { name: '登录 mobe' }));
     expect((await screen.findAllByText('账号服务不可用')).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: '继续到设备' })).not.toBeInTheDocument();
   });
@@ -65,7 +65,7 @@ describe('product first-run composition', () => {
       },
     });
     expect(screen.queryByLabelText('DeepSeek API Key')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '登录 Hyprial' }));
+    await user.click(screen.getByRole('button', { name: '登录 mobe' }));
 
     act(() => progress({
       event: 'device',

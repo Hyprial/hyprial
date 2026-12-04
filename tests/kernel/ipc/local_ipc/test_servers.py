@@ -21,15 +21,15 @@ from pathlib import Path
 
 import pytest
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
-from hyprial.kernel import connect_local_ipc
+from mobe.kernel import connect_local_ipc
 
 
 @pytest.fixture
 def tmp_root() -> Iterator[Path]:
     directory = Path(
-        tempfile.mkdtemp(prefix="hyprial-lipcsv-", dir=hyprial_test_tmp_root())
+        tempfile.mkdtemp(prefix="mobe-lipcsv-", dir=mobe_test_tmp_root())
     )
     try:
         yield directory
@@ -38,7 +38,7 @@ def tmp_root() -> Iterator[Path]:
 
 
 def _base() -> type[socketserver.BaseServer]:
-    from hyprial.kernel import local_ipc_stream_server_base
+    from mobe.kernel import local_ipc_stream_server_base
 
     return local_ipc_stream_server_base()
 

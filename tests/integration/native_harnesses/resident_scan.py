@@ -5,7 +5,7 @@ from importlib.util import resolve_name
 from pathlib import Path
 import re
 
-_LOGIN_MODULES = {"hyprial.login", "hyprial.shell.login", "hyprial.shell.impl.login", "hyprial.shell.impl.login.flow", "hyprial.shell.impl.login.oidc"}
+_LOGIN_MODULES = {"mobe.login", "mobe.shell.login", "mobe.shell.impl.login", "mobe.shell.impl.login.flow", "mobe.shell.impl.login.oidc"}
 _GETTER = ast.parse('''
 def __getattr__(name: str):
     try:
@@ -109,7 +109,7 @@ def _protected_lines(source, relative, pattern):
                 if forbidden(value) or any(pattern.search(name) for name in stored):
                     protected_names.update(stored)
     lines = set()
-    package = "hyprial." + relative.removesuffix(".py").replace("/", ".")
+    package = "mobe." + relative.removesuffix(".py").replace("/", ".")
     package = package.removesuffix(".__init__") if relative.endswith("/__init__.py") else package.rsplit(".", 1)[0]
     for node in ast.walk(tree):
         if id(node) in allowed:
@@ -142,7 +142,7 @@ def _protected_lines(source, relative, pattern):
 
 
 _LOGIN_PATTERN = re.compile(
-    r"(?:from\s+hyprial\.login\s+import|import\s+hyprial\.login|from\s+hyprial\s+import\s+login|"
+    r"(?:from\s+mobe\.login\s+import|import\s+mobe\.login|from\s+mobe\s+import\s+login|"
     r"login\.json|SECRETS_DIRNAME|read_login_credential|refresh_access_token|run_login)"
 )
 _JOIN_PATTERN = re.compile(r"(?:tsnet_join|tsnet_sidecar|node\.json|TSNET_STATE_DIRNAME|run_join|install_sidecar)")
@@ -173,7 +173,7 @@ def scan_sources(sources, pattern, origins):
 
 def scan_resident_offenders(src_root: Path, pattern, origins, historical):
     """Scan all daemon inputs for classification, then the preserved resident scope."""
-    root = src_root / "hyprial"
+    root = src_root / "mobe"
     sources = {path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
                for path in sorted((root / "daemon").rglob("*.py"))}
     extra_clusters = {str(Path(path).parent) for path, (role, _) in origins.items()

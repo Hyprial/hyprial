@@ -1,16 +1,16 @@
 """The GUI check's child process: argv, environment, record, stop and handoff.
 
 Plan section 4.4 and PR-3 (owner answers Q1 (a), Q2, Q9, 2026-11-20; decision
-of 2026-11-21 point 3).  ``hyprial gui`` runs as a child of the script through
+of 2026-11-21 point 3).  ``mobe gui`` runs as a child of the script through
 ``Runner.spawn`` with ``--stdin-stop --no-open --json``; no ``systemd-run`` and no
 transient unit.  Everything runs through the fake runner, the fake child and
 the fake clock of ``gui_support``; the real ``ChildProcess`` handle is tested
 over an ``os.pipe`` with a stub process object, never a real subprocess.
 
 Decisions pinned here:
-- the child environment is the live environment without any ``HYPRIAL_GUI_*``
-  variable, ``HYPRIAL_BACKEND_ENDPOINT`` or ``HYPRIAL_DEV_GUI_HOME``; the script
-  owns ``HYPRIAL_GUI_LAUNCH_TTL_MS``: absent without a hold (product default),
+- the child environment is the live environment without any ``MOBE_GUI_*``
+  variable, ``MOBE_BACKEND_ENDPOINT`` or ``MOBE_DEV_GUI_HOME``; the script
+  owns ``MOBE_GUI_LAUNCH_TTL_MS``: absent without a hold (product default),
   ``min(hold, 10 min)`` but at least 60 s with one; ``--gui-ttl-minutes`` is gone;
 - a clean stop is "stdin closed, exit 0"; a child that needs SIGTERM or SIGKILL
   fails ``gui.stop`` (the upgrade is rolled back), a child already gone is never
@@ -77,14 +77,14 @@ def test_the_child_environment_drops_inherited_gui_variables(
     tmp_path: Path, listener: Listener, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     inherited = {
-        "HYPRIAL_GUI_UPSTREAM_TOKEN": "bearer",
-        "HYPRIAL_GUI_HOME": "/elsewhere/gui",
-        "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
-        "HYPRIAL_GUI_LAUNCH_TTL_MS": "86400000",
-        "HYPRIAL_GUI_PRINCIPAL": "user:other",
-        "HYPRIAL_BACKEND_ENDPOINT": "http://127.0.0.1:1",
-        "HYPRIAL_DEV_GUI_HOME": "/elsewhere/dev",
-        "HYPRIAL_OWNER": "other",
+        "MOBE_GUI_UPSTREAM_TOKEN": "bearer",
+        "MOBE_GUI_HOME": "/elsewhere/gui",
+        "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
+        "MOBE_GUI_LAUNCH_TTL_MS": "86400000",
+        "MOBE_GUI_PRINCIPAL": "user:other",
+        "MOBE_BACKEND_ENDPOINT": "http://127.0.0.1:1",
+        "MOBE_DEV_GUI_HOME": "/elsewhere/dev",
+        "MOBE_OWNER": "other",
         "HARNESS_SOCKET_PATH": "/elsewhere/daemon.sock",
     }
     for key, value in inherited.items():
@@ -96,7 +96,7 @@ def test_the_child_environment_drops_inherited_gui_variables(
     env = runner.gui_spawns()[0]["env"]
     assert sorted(set(inherited) & set(env)) == []
     assert env["PATH"].split(os.pathsep)[0] == str(instance.bin_dir)
-    assert env["HYPRIAL_HOME"] == str(instance.home)
+    assert env["MOBE_HOME"] == str(instance.home)
 
 
 @pytest.mark.parametrize(
@@ -107,12 +107,12 @@ def test_with_a_hold_the_grant_lasts_the_hold_capped_at_ten_minutes(
     tmp_path: Path, listener: Listener, monkeypatch: pytest.MonkeyPatch,
     hold: str, expected_ms: int,
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_GUI_LAUNCH_TTL_MS", "86400000")
+    monkeypatch.setenv("MOBE_GUI_LAUNCH_TTL_MS", "86400000")
     instance, runner = build(tmp_path, listener.port, ["--gui", "--gui-hold-minutes", hold])
 
     assert instance.run_apply() == smoke.EXIT_OK
 
-    assert runner.gui_spawns()[0]["env"]["HYPRIAL_GUI_LAUNCH_TTL_MS"] == str(expected_ms)
+    assert runner.gui_spawns()[0]["env"]["MOBE_GUI_LAUNCH_TTL_MS"] == str(expected_ms)
     assert instance.gui["launchTtlMs"] == expected_ms
 
 
@@ -123,7 +123,7 @@ def test_without_a_hold_the_product_default_grant_is_used(
 
     assert instance.run_apply() == smoke.EXIT_OK
 
-    assert "HYPRIAL_GUI_LAUNCH_TTL_MS" not in runner.gui_spawns()[0]["env"]
+    assert "MOBE_GUI_LAUNCH_TTL_MS" not in runner.gui_spawns()[0]["env"]
     assert instance.gui["launchTtlMs"] is None
 
 
@@ -552,11 +552,11 @@ def test_runner_spawn_starts_its_own_session_with_pipes_and_a_stderr_file(
     stderr_log = tmp_path / "gui.err.log"
 
     child = smoke.Runner().spawn(
-        ["/bin/hyprial", "gui", "--stdin-stop"], env={"A": "1"}, stderr_path=stderr_log
+        ["/bin/mobe", "gui", "--stdin-stop"], env={"A": "1"}, stderr_path=stderr_log
     )
     try:
         [call] = calls
-        assert call["argv"] == ["/bin/hyprial", "gui", "--stdin-stop"]
+        assert call["argv"] == ["/bin/mobe", "gui", "--stdin-stop"]
         assert call["stdin"] == subprocess.PIPE
         assert call["stdout"] == subprocess.PIPE
         assert call["stderr"].name == str(stderr_log)

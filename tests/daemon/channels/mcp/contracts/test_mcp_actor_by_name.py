@@ -7,7 +7,7 @@ URI they had been launched with, so every fenced call came back
 SESSION_SUPERSEDED (a terminal verdict: go quiet, never re-register) and both
 sessions lost inbound delivery until they were reopened by hand.
 
-F1  ``hyprial agent start claude`` writes the BARE actor name into the mcp-config and
+F1  ``mobe agent start claude`` writes the BARE actor name into the mcp-config and
     the channel argv; the daemon mints the canonical URI per call from its own
     current owner/node, so a launch never persists a derived address.
 F2  An owner-segment-only relocation of the SAME session_ref is not a
@@ -29,21 +29,21 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
     RetryPolicy,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
 import subprocess as _cli_subprocess
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 OWNER_A = "owner-a"
 OWNER_B = "owner-b"
@@ -107,7 +107,7 @@ class DaemonRig:
             socket_path=self.state / "daemon.sock",
             node_id=NODE,
             owner=owner,
-            hyprial_home=self.home,
+            mobe_home=self.home,
         **_deep_module_daemon_dependencies())
         self.app._harnesses = _NoWorkers()  # type: ignore[assignment]
         self.app._presence = _EmptyPresence()  # type: ignore[assignment]
@@ -191,11 +191,11 @@ def test_start_claude_config_and_argv_carry_the_bare_name(tmp_path: Path) -> Non
     channels on a dead owner segment after #352.
     """
 
-    from hyprial.daemon.impl.mcp import channel as mcp_channel
+    from mobe.daemon.impl.mcp import channel as mcp_channel
 
     state_dir = tmp_path / "state"
-    hyprial_home = tmp_path / "home"
-    hyprial_home.mkdir()
+    mobe_home = tmp_path / "home"
+    mobe_home.mkdir()
     session_uuid = uuid_module.UUID("11111111-2222-3333-4444-555555555555")
     config_uuid = uuid_module.UUID("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
     uuids = iter([session_uuid, config_uuid])
@@ -246,7 +246,7 @@ def test_start_claude_config_and_argv_carry_the_bare_name(tmp_path: Path) -> Non
         def wait(self, timeout: float | None = None) -> int:
             return 0
 
-    monkey.setenv("HYPRIAL_HOME", str(hyprial_home))
+    monkey.setenv("MOBE_HOME", str(mobe_home))
     monkey.setenv("HARNESS_STATE_DIR", str(state_dir))
     monkey.setenv("HARNESS_CLAUDE_BIN", "/test/bin/claude")
     monkey.setattr(_cli_support, "_daemon_request", daemon_request)

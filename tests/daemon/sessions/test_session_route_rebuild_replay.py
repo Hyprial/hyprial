@@ -13,10 +13,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application.actors.sessions import route_retry as routes_module
-from hyprial.daemon.impl.application.actors.sessions.routes import _SessionRoutesMixin
-from hyprial.daemon.impl.network.route_ports import RouteSpec
-from hyprial.daemon.impl.route_registration import (
+from mobe.daemon.impl.application.actors.sessions import route_retry as routes_module
+from mobe.daemon.impl.application.actors.sessions.routes import _SessionRoutesMixin
+from mobe.daemon.impl.network.route_ports import RouteSpec
+from mobe.daemon.impl.route_registration import (
     RouteCommandError,
     RouteRegistrationClient,
 )

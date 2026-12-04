@@ -48,8 +48,8 @@ The trusted launch projection may omit provider/model or repeat the exact bound
 pair. Conflicting or partial overrides refuse admission before Key injection;
 the later binding composition stage must not silently overwrite a selection.
 
-The receipt is `.hyprial-loader-receipts/<sha256(sessionId)>.json`, with top-level
-schema `hyprial-pi-loader-v1` and a version-1 `modelBinding` snapshot. Resume must
+The receipt is `.mobe-loader-receipts/<sha256(sessionId)>.json`, with top-level
+schema `mobe-pi-loader-v1` and a version-1 `modelBinding` snapshot. Resume must
 match binding reference, connection/config revision, exact model and template
 limits. Authorization/binding revision alone does not rewrite the original
 snapshot. Missing provenance or incompatible schema refuses before a new receipt

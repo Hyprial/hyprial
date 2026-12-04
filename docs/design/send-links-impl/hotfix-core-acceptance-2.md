@@ -137,7 +137,7 @@ NOW 在模块导入时固定，TTL_MS=600000。
 5. 验证结果
 
 环境：macOS arm64；CPython 3.12.13；Node v24.21.0。
-候选与基线各用自己的 .venv/bin/hyprial。
+候选与基线各用自己的 .venv/bin/mobe。
 GUI 的 node_modules 已就绪。
 测试均隔离 home、state、socket 和 loopback 端口。
 生产 daemon、凭据、provider 和 Lark 均未触碰。
@@ -167,9 +167,9 @@ Pi SDK 1.2.0 与预期 0.85.1 不符。
 心跳 CPU 计数覆盖率未达 70%。
 Unix socket 测试路径过长：OSError: AF_UNIX path too long。
 
-全量的环境清理与命令如下；另设置隔离 HYPRIAL_HOME、
-HARNESS_STATE_DIR、HYPRIAL_NETWORK_ISOLATED=1 和本树 HYPRIAL_BIN。
-env -u HYPRIAL_NODE_ID -u HYPRIAL_MANAGED_WORKER -u HYPRIAL_WORKER_ACTOR -u HYPRIAL_WORKER_SESSION_REF -u HYPRIAL_TOOL_PROFILE_ID -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost PATH=/Users/bobadmin/.npm/_npx/387698761821791d/node_modules/node/bin:$PATH uv run --with libcst==1.9.0 --with pytest-timeout pytest tests/ -q --timeout 600
+全量的环境清理与命令如下；另设置隔离 MOBE_HOME、
+HARNESS_STATE_DIR、MOBE_NETWORK_ISOLATED=1 和本树 MOBE_BIN。
+env -u MOBE_NODE_ID -u MOBE_MANAGED_WORKER -u MOBE_WORKER_ACTOR -u MOBE_WORKER_SESSION_REF -u MOBE_TOOL_PROFILE_ID -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost PATH=/Users/bobadmin/.npm/_npx/387698761821791d/node_modules/node/bin:$PATH uv run --with libcst==1.9.0 --with pytest-timeout pytest tests/ -q --timeout 600
 
 6. 追加隔离场景
 

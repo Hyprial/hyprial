@@ -1,4 +1,4 @@
-"""Failure-path tests for the `hyprial doctor` zenoh transport check.
+"""Failure-path tests for the `mobe doctor` zenoh transport check.
 
 A running daemon with no explicit Zenoh endpoints and discovery disabled is a
 deterministically isolated node: it must FAIL the doctor check (not warn), so
@@ -16,19 +16,19 @@ from typing import Any
 import pytest
 
 
-import hyprial.shell.impl.cli.commands.doctor.commands as doctor_module
-import hyprial.daemon.impl.network.tailcat as tailcat_module
-from hyprial.daemon.impl.network.tailcat.binary import SIDECAR_PROTOCOL_VERSION
-from hyprial.identity import (
+import mobe.shell.impl.cli.commands.doctor.commands as doctor_module
+import mobe.daemon.impl.network.tailcat as tailcat_module
+from mobe.daemon.impl.network.tailcat.binary import SIDECAR_PROTOCOL_VERSION
+from mobe.identity import (
     DeviceRecord,
     device_key_path,
     device_record_path,
     write_device_record,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-import hyprial.shell.impl.cli.commands.doctor.commands as _cli_owner_1
-import hyprial.shell.impl.cli.commands.init.init as _cli_owner_2
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+import mobe.shell.impl.cli.commands.doctor.commands as _cli_owner_1
+import mobe.shell.impl.cli.commands.init.init as _cli_owner_2
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.shell.cli.lifecycle.doctor.doctor_support import (
     checks as _checks,
     doctor as _doctor,
@@ -52,7 +52,7 @@ def _tailcat_checks_green(monkeypatch: pytest.MonkeyPatch) -> None:
         "_device_key_doctor_check",
         lambda: {"name": "device-key", "status": "ok", "detail": "stubbed"},
     )
-    import hyprial.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.shell.impl.cli.commands.daemon.service as service_module
 
     monkeypatch.setattr(
         service_module,
@@ -62,7 +62,7 @@ def _tailcat_checks_green(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_zenoh_session_state_closed_is_a_fail() -> None:
-    from hyprial.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
 
     closed = _zenoh_doctor_check(
         {"zenoh": {"listen": ["tcp/x"], "connect": [], "session": {"state": "closed"}}}
@@ -93,7 +93,7 @@ def test_zenoh_session_state_closed_is_a_fail() -> None:
 
 
 def test_zenoh_doctor_exposes_sidecar_connection_telemetry() -> None:
-    from hyprial.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
 
     telemetry = {
         "ringCapacity": 16,
@@ -119,7 +119,7 @@ def test_zenoh_doctor_exposes_sidecar_connection_telemetry() -> None:
 def test_zenoh_rebuild_warns_only_after_the_normal_window() -> None:
     """A healthy redial is seconds; sampling it must not make doctor flap."""
 
-    from hyprial.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
 
     now = int(time.time() * 1000)
 
@@ -170,7 +170,7 @@ def test_doctor_fails_when_running_daemon_has_no_zenoh_endpoints(
     # The check must tell the operator how to fix it, matching the daemon
     # check-item structure.
     action = zenoh["action"]
-    assert action["command"].startswith("hyprial init --listen")
+    assert action["command"].startswith("mobe init --listen")
     assert "description" in action
 
 
@@ -247,7 +247,7 @@ def test_doctor_warns_without_claiming_historical_node_recipients(
 def test_doctor_keeps_single_daemon_failure_when_daemon_is_down(
     monkeypatch: Any,
 ) -> None:
-    from hyprial.kernel import ipc_errors
+    from mobe.kernel import ipc_errors
 
     def unavailable(*_args: Any, **_kwargs: Any) -> Any:
         raise ipc_errors.DaemonUnavailableError("Harness daemon is not running")
@@ -411,7 +411,7 @@ def test_doctor_warns_for_legacy_or_unfenced_interactive_channels(
         "alive": 0,
     }
     assert "legacy-name" not in str(check)
-    assert "hyprial agent start claude" in check["action"]["command"]
+    assert "mobe agent start claude" in check["action"]["command"]
     assert result["ok"] is True
 
 
@@ -555,7 +555,7 @@ def test_doctor_duplicate_check_fails_loudly_when_active(monkeypatch: Any) -> No
     assert "gen-old" in detail
     assert "no process is killed" in detail
     assert "only peers that declare a generation token" in detail
-    assert check["action"]["command"] == "hyprial daemon status --json"
+    assert check["action"]["command"] == "mobe daemon status --json"
 
 
 # -- tailnet cutover: Tailcat sidecar and device-key checks -------------------
@@ -577,7 +577,7 @@ def _real_tailcat_checks(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     tests."""
 
     monkeypatch.undo()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     (tmp_path / "home").mkdir(mode=0o700)
     return tmp_path / "home"
 
@@ -594,7 +594,7 @@ def test_tailcat_sidecar_check_warns_when_the_sidecar_is_missing(
     assert check["name"] == "tailcat-sidecar"
     assert check["status"] == "warn"
     assert "SIDECAR_MISSING" in str(check["detail"])
-    assert check["action"]["command"] == "hyprial login"
+    assert check["action"]["command"] == "mobe login"
 
 
 def test_tailcat_sidecar_check_ok_when_version_verifies(
@@ -624,7 +624,7 @@ def test_device_key_check_warns_without_key_and_record(
     assert check["status"] == "warn"
     assert "key file" in str(check["detail"])
     assert "device record" in str(check["detail"])
-    assert check["action"]["command"] == "hyprial login"
+    assert check["action"]["command"] == "mobe login"
 
 
 def test_device_key_check_ok_with_key_and_record(
@@ -693,7 +693,7 @@ def test_device_key_check_fails_on_an_unreadable_device_record(
 def test_zenoh_doctor_distinguishes_telemetry_absence(
     forwarding: dict | None, expected: dict
 ) -> None:
-    from hyprial.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
 
     result = {"zenoh": {"listen": [], "connect": ["tcp/127.0.0.1:41001"]}}
     if forwarding is not None:
@@ -704,7 +704,7 @@ def test_zenoh_doctor_distinguishes_telemetry_absence(
 
 
 def test_zenoh_doctor_never_calls_a_never_connected_peer_ok() -> None:
-    from hyprial.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
 
     result = {
         "zenoh": {"listen": [], "connect": ["tcp/127.0.0.1:41001"]},
@@ -737,7 +737,7 @@ def test_zenoh_doctor_never_calls_a_never_connected_peer_ok() -> None:
 
 
 def test_zenoh_doctor_rebuilding_never_hides_a_never_connected_peer() -> None:
-    from hyprial.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
 
     result = {
         "zenoh": {
@@ -771,7 +771,7 @@ def test_zenoh_doctor_rebuilding_never_hides_a_never_connected_peer() -> None:
 
 
 def test_zenoh_doctor_four_telemetry_states_are_distinct() -> None:
-    from hyprial.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
+    from mobe.shell.impl.cli.commands.doctor.commands import _zenoh_doctor_check
 
     base = {"zenoh": {"listen": [], "connect": ["tcp/127.0.0.1:41001"]}}
     payloads = [
@@ -801,16 +801,16 @@ def test_zenoh_doctor_four_telemetry_states_are_distinct() -> None:
 def test_doctor_surfaces_the_persisted_start_failure_counter(
     monkeypatch: Any, tmp_path: Path
 ) -> None:
-    from hyprial.daemon.impl.application.start_backoff import record_start_failure
+    from mobe.daemon.impl.application.start_backoff import record_start_failure
 
     state_dir = tmp_path / "state"
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state_dir))
     for _ in range(3):
         record_start_failure(state_dir, code="MIGRATION_AUTHORITY_MISSING",
                              phase="actor-runtime-forwarding-reconfigure")
 
-    from hyprial.kernel import ipc_errors
+    from mobe.kernel import ipc_errors
 
     def unavailable(*_args: Any, **_kwargs: Any) -> Any:
         raise ipc_errors.DaemonUnavailableError("Harness daemon is not running")
@@ -824,7 +824,7 @@ def test_doctor_surfaces_the_persisted_start_failure_counter(
     assert check["status"] == "fail"
     assert check["metrics"]["count"] == 3
     assert check["metrics"]["lastCode"] == "MIGRATION_AUTHORITY_MISSING"
-    assert check["action"]["command"] == "hyprial org migration-status"
+    assert check["action"]["command"] == "mobe org migration-status"
     assert "3 consecutive failed daemon start" in check["detail"]
     assert list(_checks(result))[:4] == ["upgrade-steps", "tailcat-sidecar", "device-key", "daemon-start-failures"]
 
@@ -862,10 +862,10 @@ def test_doctor_warns_when_channel_build_is_older_than_daemon(
     check = _checks(result)["mcp-channel-generation"]
     assert check["status"] == "warn"
     assert check["metrics"]["buildStale"] == 1
-    assert "different hyprial build" in check["detail"]
+    assert "different mobe build" in check["detail"]
     assert "restart the Claude session" in check["detail"]
     assert "stale-channel-process" not in str(check)
-    assert "hyprial agent start claude" in check["action"]["command"]
+    assert "mobe agent start claude" in check["action"]["command"]
 
 
 # --- exit status: three outcomes, precedence matters ------------------------
@@ -876,7 +876,7 @@ def test_doctor_warns_when_channel_build_is_older_than_daemon(
 
 
 def test_doctor_exit_code_prefers_failure_over_incomplete() -> None:
-    from hyprial.shell.impl.cli.commands.doctor.commands import _doctor_exit_code
+    from mobe.shell.impl.cli.commands.doctor.commands import _doctor_exit_code
 
     assert _doctor_exit_code({"ok": 2, "warn": 0, "fail": 0, "unknown": 0}) == 0
     assert _doctor_exit_code({"ok": 1, "warn": 0, "fail": 0, "unknown": 1}) == 10
@@ -887,7 +887,7 @@ def test_doctor_exit_code_prefers_failure_over_incomplete() -> None:
 def test_doctor_reports_incomplete_when_a_check_cannot_be_asked(
     monkeypatch: Any,
 ) -> None:
-    from hyprial.shell.impl.cli.commands.daemon import service as daemon_service
+    from mobe.shell.impl.cli.commands.daemon import service as daemon_service
 
     monkeypatch.setattr(
         daemon_service,

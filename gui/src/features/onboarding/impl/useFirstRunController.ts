@@ -19,7 +19,7 @@ const INITIAL_COMPLETED: Readonly<Record<FirstRunStepId, boolean>> = {
   conversation: false,
 };
 
-const LOGIN_SUBJECT = '登录 Hyprial';
+const LOGIN_SUBJECT = '登录 mobe';
 const DEVICE_SUBJECT = '初始化当前设备';
 
 function findResult<T>(

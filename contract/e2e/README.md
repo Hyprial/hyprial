@@ -12,9 +12,9 @@ E2E-001's runner builds a real Docker two-container mesh
 queueing, and restart self-heal. E2E-004, E2E-006, E2E-008,
 E2E-012, and E2E-013 are executable but intentionally require real provider
 environments.
-E2E-009 proves that a clean first run (`hyprial init`, a repeated init and a
+E2E-009 proves that a clean first run (`mobe init`, a repeated init and a
 daemon restart) creates no agent, no adapter, no route and no pin, and that
-every retired `hyprial init onboarding` command and old step id exits 2. It
+every retired `mobe init onboarding` command and old step id exits 2. It
 needs no credential, so it runs in the credential-free isolated gate
 (`e2e-macos-isolated.yml`) and never depends on the controlled gate's
 preflight.
@@ -25,7 +25,7 @@ cannot delegate. E2E-013 asserts the Lark reply bridge (PR #110) in full —
 native reply plus the `fetched`/`ACK_RECEIVED` sender-side terminal
 record; its `--skip-reply-bridge` flag is only meaningful on checkouts
 predating #110. Its Lark leg also makes the pinned agent proactively run
-`hyprial message send --image` and `--file`, then verifies both user-side downloads are
+`mobe message send --image` and `--file`, then verifies both user-side downloads are
 byte-identical; attachment-bearing `harness_reply` is pinned as a loud
 unsupported boundary. E2E-013 additionally asserts config *effectiveness*, not
 just config persistence: OS-level worker cwd (lsof on the daemon-descendant
@@ -52,7 +52,7 @@ headless busy FIFO on pi and codex (E2E-008's cc TUI counterpart).
 | orgfs forwarding redial remains live (E2E-021) | Nightly isolated loopback | executable | not required |
 | forwarding-driven zid re-learn, direct and spliced TCP (E2E-024) | Nightly loopback-only | executable | not required |
 | Group conversations on one node (E2E-031) | Isolated gate; mock-model-harness-e2e `hosted` job with `--harness pi` (GC-11) | executable | not required |
-| Switch the viewed org in `hyprial gui` with a real browser (E2E-032) | Stage F row 4; gate-gui.yml (gui-acceptance) | executable; BLOCKED without Node, `gui/node_modules` or a browser | not required |
+| Switch the viewed org in `mobe gui` with a real browser (E2E-032) | Stage F row 4; gate-gui.yml (gui-acceptance) | executable; BLOCKED without Node, `gui/node_modules` or a browser | not required |
 
 Retired scenario: E2E-014 (DSH API worker launch, roundtrip, interrupt, and
 recover) retired when the experimental `dsh` and `dsh_tui` harnesses were
@@ -63,7 +63,7 @@ Retired scenario: E2E-022 (public install + self-hosted tailnet) retired
 with the tsnet sidecar (Tailcat cutover, 2026-10). The scenario depended on
 Headscale pre-auth join (`tag:e2e` key) and the pin-verified public tsnet
 binary release; both are gone. The Tailcat sidecar now ships inside the
-hyprial wheel and org networking uses `org create/invite/join`, so the
+mobe wheel and org networking uses `org create/invite/join`, so the
 scenario's join path has no live replacement and its runner, node helper,
 document, controlled-gate step, and inventory entry were removed together.
 
@@ -132,22 +132,22 @@ uv run python contract/e2e/run-peer-restart-relearn.py
 # E2E-031: group conversations on one isolated daemon (add --harness pi for the
 # real headless Pi + mock-model turn)
 uv run python contract/e2e/run-group-conversation.py
-# E2E-032: isolated daemon on a GUI-ready home, `hyprial gui` and a headless
+# E2E-032: isolated daemon on a GUI-ready home, `mobe gui` and a headless
 # browser switching the viewed org (needs `npm --prefix gui ci` and a browser
 # that gui/tests/support/browser.mjs finds; BLOCKED otherwise)
 uv run python contract/e2e/run-org-switch-browser.py
 ```
 
-The daemon runners use the real `hyprial init`, IPC-backed commands, and graceful
-`hyprial daemon stop`. The Feishu runner uses production adapter seams with a real
-user and dedicated test App. Every test-owned `HYPRIAL_HOME`,
+The daemon runners use the real `mobe init`, IPC-backed commands, and graceful
+`mobe daemon stop`. The Feishu runner uses production adapter seams with a real
+user and dedicated test App. Every test-owned `MOBE_HOME`,
 `HARNESS_STATE_DIR`, socket, database, correlation store, and Zenoh endpoint is
 disposable. The E2E-001 runner additionally guarantees Docker cleanup: all
-resources use the fixed `hyprial-e2e001-*` prefix plus the `hyprial-e2e001=1` label,
+resources use the fixed `mobe-e2e001-*` prefix plus the `mobe-e2e001=1` label,
 a pre-clean removes leftovers before each run, cleanup runs on success,
 failure, exception, and Ctrl-C, and a post-run self-check fails loudly if
 any container, network, or volume under the prefix survives (manual
-fallback: `docker rm -f $(docker ps -aq --filter name=hyprial-e2e001)`). The
+fallback: `docker rm -f $(docker ps -aq --filter name=mobe-e2e001)`). The
 `e2e-macos-isolated.yml` workflow adds a CI-level `if: always()` sweep for the one path the
 runner cannot cover itself (SIGKILL / job timeout), and fails the run if
 anything survives the sweep.
@@ -163,17 +163,17 @@ lines verbatim, and the zero-residue cleanup reading for runners that touch
 Docker. A green CI run of `gate-python.yml` does not substitute for this, and
 neither does an isolated-macos run that stopped at E2E-001.
 
-The E2E-001 image is reused only while its `hyprial.e2e001.inputs` label
+The E2E-001 image is reused only while its `mobe.e2e001.inputs` label
 matches a hash of the Dockerfile's build inputs (`_image_inputs.py`); a
 mismatch, a dirty build input, or `--rebuild` rebuilds it, and only the
 newest two labeled images are kept on the host.
 
 ## When a scenario goes red, read the harness's own session log first
 
-A scenario can only report what hyprial can see, and hyprial sees a worker through
+A scenario can only report what mobe can see, and mobe sees a worker through
 delivery state: sent, not answered. Why it did not answer is frequently
 recorded nowhere on this side and plainly on the other. E2E-006 is the worked
-example -- from hyprial the symptom was "codex never replied"; codex's own log
+example -- from mobe the symptom was "codex never replied"; codex's own log
 said:
 
 ```
@@ -184,7 +184,7 @@ harness_reply -> Err: same
 "approval_policy": "never"
 ```
 
-No observation surface on the hyprial side carries that sentence. So the first
+No observation surface on the mobe side carries that sentence. So the first
 move on a red is not to re-read the runner output more carefully -- it is to
 go get an observation with more dimensions in it.
 
@@ -255,7 +255,7 @@ Missing dedicated hosts, App credentials, scopes, accounts, or chats are
 
 硬切后 agent→agent 首发要求发送方在同一可写组织空间内，否则以
 `LINK_SELF_FULL`/`org-unavailable` 永久 hold。跑者前置：单节点在发送前
-`hyprial org create group-<场景>-<nonce> --json` 并轮询 `link list` 的
+`mobe org create group-<场景>-<nonce> --json` 并轮询 `link list` 的
 `orgAvailable`；跨节点由一方 `fs invite <space> user:<owner> --no-notify`
 后另一方 `fs join <space>`，双方都等 `orgAvailable=true`；首发后轮询
 `outbox list` 直到 held 行消失（上限写死）。若干跑者（01 Docker A/B、

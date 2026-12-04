@@ -1,7 +1,7 @@
 """Synthetic owner-record materials; never an operator key, home or daemon."""
 import pytest
 
-import hyprial.identity as identity
+import mobe.identity as identity
 from record_vectors import OWNER, OWNER_PRIVATE, kid, owner_public
 
 

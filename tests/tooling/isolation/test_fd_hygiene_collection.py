@@ -103,7 +103,7 @@ def _probe(
         proc = subprocess.Popen(
             args,
             cwd=ROOT,
-            env={**os.environ, "HYPRIAL_CI_PROFILE": "1"},
+            env={**os.environ, "MOBE_CI_PROFILE": "1"},
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,

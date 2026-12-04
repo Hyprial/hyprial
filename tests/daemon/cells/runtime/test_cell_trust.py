@@ -11,12 +11,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from hyprial.daemon.impl.cells.codec import encode
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellScope
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.daemon.impl.cells.runtime.agents import register_agents
-from hyprial.identity import org_space_name
-from hyprial.kernel import keyed_cell_id, subject_cell_id
+from mobe.daemon.impl.cells.codec import encode
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellScope
+from mobe.daemon.impl.cells.ports import CellSpec
+from mobe.daemon.impl.cells.runtime.agents import register_agents
+from mobe.identity import org_space_name
+from mobe.kernel import keyed_cell_id, subject_cell_id
 
 from tests.daemon.cells.runtime.cell_runtime_support import (
     ALICE,

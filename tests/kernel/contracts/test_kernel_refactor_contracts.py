@@ -12,7 +12,7 @@ import pytest
 
 
 def test_kernel_has_no_upper_domain_imports() -> None:
-    root = Path(__file__).resolve().parents[3] / 'src/hyprial/kernel'
+    root = Path(__file__).resolve().parents[3] / 'src/mobe/kernel'
     edges = []
     for path in root.rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text())):
@@ -25,14 +25,14 @@ def test_kernel_has_no_upper_domain_imports() -> None:
             )
             for name in names:
                 if name.startswith(
-                    ("hyprial.identity", "hyprial.daemon", "hyprial.biz", "hyprial.shell")
+                    ("mobe.identity", "mobe.daemon", "mobe.biz", "mobe.shell")
                 ):
                     edges.append((str(path.relative_to(root)), node.lineno, name))
     assert edges == []
 
 
 def test_kernel_modules_fit_structural_limits() -> None:
-    root = Path(__file__).resolve().parents[3] / 'src/hyprial/kernel'
+    root = Path(__file__).resolve().parents[3] / 'src/mobe/kernel'
     for directory in [root, *root.rglob("*")]:
         if not directory.is_dir() or "__pycache__" in directory.parts:
             continue
@@ -45,8 +45,8 @@ def test_kernel_modules_fit_structural_limits() -> None:
 
 
 def test_kernel_public_face_is_explicit() -> None:
-    kernel = importlib.import_module("hyprial.kernel")
-    interface = importlib.import_module("hyprial.kernel.interface")
+    kernel = importlib.import_module("mobe.kernel")
+    interface = importlib.import_module("mobe.kernel.interface")
     assert "__getattr__" not in vars(interface)
     assert "__getattr__" not in vars(kernel)
     assert "ProcessLivenessProbeError" in kernel.__all__
@@ -56,29 +56,29 @@ def test_kernel_public_face_is_explicit() -> None:
 
 
 def test_home_initialization_preserves_order_and_policy_path(tmp_path, monkeypatch) -> None:
-    from hyprial.kernel import initialize_hyprial_home
+    from mobe.kernel import initialize_mobe_home
 
     selected = tmp_path / "selected"
-    monkeypatch.setenv("HYPRIAL_HOME", str(selected))
+    monkeypatch.setenv("MOBE_HOME", str(selected))
     observations = []
 
     def policy(path: Path) -> None:
         observations.append(("policy", path, path.is_dir()))
 
-    assert initialize_hyprial_home(ensure_dispatch_policy=policy) == selected
+    assert initialize_mobe_home(ensure_dispatch_policy=policy) == selected
     assert observations == [("policy", selected, True)]
 
 
 def test_home_initialization_propagates_effect_failures(tmp_path, monkeypatch) -> None:
-    from hyprial.kernel import initialize_hyprial_home
+    from mobe.kernel import initialize_mobe_home
 
     selected = tmp_path / "selected"
-    monkeypatch.setenv("HYPRIAL_HOME", str(selected))
+    monkeypatch.setenv("MOBE_HOME", str(selected))
     def policy(_path: Path) -> None:
         raise RuntimeError("policy failed")
 
     with pytest.raises(RuntimeError, match="policy failed"):
-        initialize_hyprial_home(ensure_dispatch_policy=policy)
+        initialize_mobe_home(ensure_dispatch_policy=policy)
     assert selected.is_dir()
 
 
@@ -92,16 +92,16 @@ def test_home_initialization_propagates_effect_failures(tmp_path, monkeypatch) -
     ],
 )
 def test_candidate_probe_argv_is_pure(harness, provider, model, expected) -> None:
-    from hyprial.kernel import Candidate, build_probe_command
+    from mobe.kernel import Candidate, build_probe_command
 
-    loaded_upper = {name for name in sys.modules if name.startswith("hyprial.daemon")}
+    loaded_upper = {name for name in sys.modules if name.startswith("mobe.daemon")}
     assert Candidate(harness, provider, model).probe_cmd == expected
     assert build_probe_command(harness, model, provider) == expected
-    assert {name for name in sys.modules if name.startswith("hyprial.daemon")} == loaded_upper
+    assert {name for name in sys.modules if name.startswith("mobe.daemon")} == loaded_upper
 
 
 def test_probe_invalid_inputs_keep_errors() -> None:
-    from hyprial.kernel import build_probe_command
+    from mobe.kernel import build_probe_command
 
     with pytest.raises(ValueError, match="pi probes require an explicit provider"):
         build_probe_command("pi", "model")
@@ -110,7 +110,7 @@ def test_probe_invalid_inputs_keep_errors() -> None:
 
 
 def test_managed_process_contract_keeps_runtime_check() -> None:
-    from hyprial.kernel import ManagedHarnessProcess, ProcessLiveness, ProcessLivenessState
+    from mobe.kernel import ManagedHarnessProcess, ProcessLiveness, ProcessLivenessState
 
     class Child:
         running = True
@@ -130,13 +130,13 @@ def test_managed_process_contract_keeps_runtime_check() -> None:
 
 
 def test_contract_namespace_has_no_wire_execution() -> None:
-    contracts = importlib.import_module("hyprial.kernel.impl.contracts")
+    contracts = importlib.import_module("mobe.kernel.impl.contracts")
     assert "evaluate_case" not in contracts.__all__
     assert not hasattr(contracts, "evaluate_case")
 
 
 def test_lifecycle_vocabulary_keeps_frozen_slotted_dataclasses() -> None:
-    from hyprial.kernel import (
+    from mobe.kernel import (
         DomainEffectClaim,
         LifecycleMutationCompleted,
         LifecycleMutationRequest,
@@ -160,7 +160,7 @@ def test_lifecycle_vocabulary_keeps_frozen_slotted_dataclasses() -> None:
 
 
 def test_native_ports_do_not_load_windows_dependencies_on_other_platforms() -> None:
-    from hyprial.kernel import (
+    from mobe.kernel import (
         OwnedProcessGroup,
         create_owned_process_group,
         is_windows_owned_process_group,

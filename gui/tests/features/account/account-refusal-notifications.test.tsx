@@ -67,7 +67,7 @@ describe('refused account calls notify on use', () => {
     const client = fakeClient(status());
     const user = userEvent.setup();
     render(<Shell actions={actionsOf(client, refusing('auth.login.begin'))} />);
-    const login = await screen.findByRole('button', { name: '登录 Hyprial' });
+    const login = await screen.findByRole('button', { name: '登录 mobe' });
     expect(login).toBeEnabled();
     expect(screen.getByRole('button', { name: '刷新账号状态' })).toBeEnabled();
 
@@ -75,7 +75,7 @@ describe('refused account calls notify on use', () => {
 
     expectUnavailableToast('登录暂不可用。');
     expect(client.auth.login.begin).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: '登录 Hyprial' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '登录 mobe' })).toBeEnabled();
     expect(screen.getByText('未登录')).toBeInTheDocument();
     expect(document.querySelector('.settings-card')!.textContent).not.toMatch(/暂不可用|不可用/);
     const center = await sourceInCenter(user);
@@ -144,14 +144,14 @@ describe('a refused login starts nothing', () => {
     const client = fakeClient(status());
     const user = userEvent.setup();
     render(<Shell actions={actionsOf(client, refusing('auth.login.begin'))} />);
-    const login = await screen.findByRole('button', { name: '登录 Hyprial' });
+    const login = await screen.findByRole('button', { name: '登录 mobe' });
 
     await user.click(login);
 
     expectUnavailableToast('登录暂不可用。');
     expect(open).not.toHaveBeenCalled();
     expect(client.auth.login.begin).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: '登录 Hyprial' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '登录 mobe' })).toBeEnabled();
     expect(screen.queryByText('正在等待授权完成，请在授权页继续。')).not.toBeInTheDocument();
   });
 
@@ -160,7 +160,7 @@ describe('a refused login starts nothing', () => {
     const client = fakeClient(status());
     const user = userEvent.setup();
     render(<Shell actions={actionsOf(client, refusing('auth.operation.get'))} />);
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     expectUnavailableToast('登录暂不可用。');
     expect(open).not.toHaveBeenCalled();
     const center = await sourceInCenter(user);
@@ -173,7 +173,7 @@ describe('a refused login starts nothing', () => {
     const client = fakeClient(status());
     client.auth.login.begin.mockReturnValue(new Promise(() => undefined));
     render(<Shell actions={actionsOf(client, refusing())} />);
-    const login = await screen.findByRole('button', { name: '登录 Hyprial' });
+    const login = await screen.findByRole('button', { name: '登录 mobe' });
 
     fireEvent.click(login);
 
@@ -280,7 +280,7 @@ describe('the notification center follows the signed-in session', () => {
 
     await user.click(screen.getByRole('button', { name: '退出本机登录' }));
     await user.click(await screen.findByRole('button', { name: '确认退出' }));
-    const login = await screen.findByRole('button', { name: '登录 Hyprial' });
+    const login = await screen.findByRole('button', { name: '登录 mobe' });
     center = await sourceInCenter(user);
     expect(center.getByText('暂无通知')).toBeInTheDocument();
     expect(center.queryByText(/onboarding\.status/)).not.toBeInTheDocument();
@@ -326,7 +326,7 @@ describe('the notification center clears only on a confirmed identity change', (
     const { harness, user } = await raised();
     harness.signOut();
     await user.click(screen.getByRole('button', { name: '刷新账号状态' }));
-    await screen.findByRole('button', { name: '登录 Hyprial' });
+    await screen.findByRole('button', { name: '登录 mobe' });
     expect(screen.queryByText('刷新账号状态暂不可用。')).not.toBeInTheDocument();
     expect(await entryCount(user)).toBe(0);
   });
@@ -372,7 +372,7 @@ describe('the status read the page starts by itself', () => {
   it('renders no status field and raises no notification when onboarding.status is refused before dispatch', async () => {
     const client = fakeClient(status());
     render(<Shell actions={actionsOf(client, refusing('onboarding.status'))} />);
-    const login = await screen.findByRole('button', { name: '登录 Hyprial' });
+    const login = await screen.findByRole('button', { name: '登录 mobe' });
     const card = document.querySelector('.settings-card')!;
     expect(client.onboarding.status).not.toHaveBeenCalled();
     expect(card.querySelector('[role="status"]')).toBeNull();

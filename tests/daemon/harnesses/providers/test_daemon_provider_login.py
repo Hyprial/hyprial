@@ -16,16 +16,16 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.shell.impl.daemon_wiring import (
     daemon_dependencies as _daemon_dependencies,
 )
 from tests.support.runtime._owned_applications import (
     owned_applications as owned_applications,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
 
 PAYLOAD = b'{"claudeAiOauth": {"accessToken": "test-only"}}\n'
 ACTOR = "worker"
@@ -63,7 +63,7 @@ def provider_app(tmp_path: Path) -> DaemonApplication:
         socket_path=tmp_path / "daemon.sock",
         node_id="node",
         owner="owner",
-        hyprial_home=home,
+        mobe_home=home,
         **_daemon_dependencies(),
     )
     app._inbox = object()  # type: ignore[assignment]
@@ -329,14 +329,14 @@ def test_cli_to_daemon_login_create_and_logout_round_trip(
 
     from typer.testing import CliRunner
 
-    from hyprial.shell.impl.cli.runtime import entry as cli
+    from mobe.shell.impl.cli.runtime import entry as cli
 
     operator = tmp_path / "operator-home"
     (operator / ".claude").mkdir(parents=True)
     (operator / ".claude" / ".credentials.json").write_bytes(PAYLOAD)
     monkeypatch.setenv("HOME", str(operator))
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
 
     def request(method: str, params: object = None, **_kwargs: object) -> object:
         try:

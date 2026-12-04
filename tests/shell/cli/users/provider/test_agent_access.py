@@ -1,4 +1,4 @@
-"""``hyprial agent provider allow|revoke|status``: --actor maps to IPC ``agent``.
+"""``mobe agent provider allow|revoke|status``: --actor maps to IPC ``agent``.
 
 Contract §5 / §6: the IPC param is ``agent`` because an ``actor`` key makes the
 router treat the caller as an agent; the CLI must never send ``actor``.

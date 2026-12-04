@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.shell.impl.cli.commands.doctor.credential_backups import (
+from mobe.shell.impl.cli.commands.doctor.credential_backups import (
     codex_credential_backup_doctor_check,
 )
 

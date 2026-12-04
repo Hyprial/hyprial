@@ -6,11 +6,11 @@ import os
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import context, storage
-from hyprial.daemon.impl.provider_keys.service import OwnerKeyService
-from hyprial.daemon.impl.user_key.verifier import Lookup
-from hyprial.identity import ProviderKeys
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.provider_keys import context, storage
+from mobe.daemon.impl.provider_keys.service import OwnerKeyService
+from mobe.daemon.impl.user_key.verifier import Lookup
+from mobe.identity import ProviderKeys
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from .conftest import OWNER, SUB
 
@@ -55,16 +55,16 @@ def test_absent_home_settings_is_legacy_and_refuses(world):
 def test_production_resolver_default_uses_local_state_and_absent_home_is_unavailable(world):
     del world.app._provider_key_space_resolver
     assert isinstance(context.service_for(world.app), OwnerKeyService)
-    world.app.hyprial_home = None
+    world.app.mobe_home = None
     assert _code(lambda: context.service_for(world.app)) == ipc_errors.PROVIDER_STORE_UNAVAILABLE
     missing = world.tmp / "nonexistent-home"
-    world.app.hyprial_home = missing
+    world.app.mobe_home = missing
     assert _code(lambda: context.owner_context(world.app)) == ipc_errors.PROVIDER_STORE_UNAVAILABLE
     assert not missing.exists()
     loose = world.tmp / "loose-home"
     loose.mkdir(mode=0o755)
     os.chmod(loose, 0o755)
-    world.app.hyprial_home = loose
+    world.app.mobe_home = loose
     assert _code(lambda: context.owner_context(world.app)) == ipc_errors.PROVIDER_STORE_UNAVAILABLE
     assert not (loose / "state").exists()
 

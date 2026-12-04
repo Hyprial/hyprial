@@ -8,7 +8,7 @@ from typing import Any, Callable
 
 import httpx
 
-from hyprial.shell.impl.gui.host.config import HostConfig, Principal
+from mobe.shell.impl.gui.host.config import HostConfig, Principal
 
 GRANT = "launch-grant-".ljust(64, "x")
 UPSTREAM_TOKEN = "upstream-secret-never-for-browser"
@@ -152,7 +152,7 @@ class FakeUpstream:
         if target == "/daemon/request":
             body = self.catalog if self.catalog is not None else catalog_payload()
             return json_response(
-                self.catalog_status, body, {"x-hyprial-catalog-digest": str(body.get("catalogDigest", DIGEST))}
+                self.catalog_status, body, {"x-mobe-catalog-digest": str(body.get("catalogDigest", DIGEST))}
             )
         if target == "/openapi.json" and self.openapi is not None:
             return json_response(self.openapi_status, self.openapi)
@@ -273,10 +273,10 @@ def browser_headers(
 ) -> dict[str, str]:
     return {
         "cookie": cookies,
-        "x-hyprial-view": str(session.get("view")),
-        "x-hyprial-generation": str(session.get("generation")),
-        "x-hyprial-csrf": str(session.get("csrf") if csrf is None else csrf),
-        "x-hyprial-catalog-digest": str(digest or (session.get("catalog") or {}).get("digest")),
+        "x-mobe-view": str(session.get("view")),
+        "x-mobe-generation": str(session.get("generation")),
+        "x-mobe-csrf": str(session.get("csrf") if csrf is None else csrf),
+        "x-mobe-catalog-digest": str(digest or (session.get("catalog") or {}).get("digest")),
     }
 
 
@@ -296,7 +296,7 @@ def run_gateway(
     import asyncio
     from http.cookiejar import DefaultCookiePolicy
 
-    from hyprial.shell.impl.gui.host.app import build_app
+    from mobe.shell.impl.gui.host.app import build_app
 
     if isinstance(upstream, FakeUpstream):
         transport: httpx.MockTransport | None = upstream.transport()

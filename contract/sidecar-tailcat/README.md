@@ -1,6 +1,6 @@
 # sidecar-tailcat — 协议 v7 契约样例
 
-`hyprial-tailcat` 边车的 stdio JSON 协议 v7 的 golden 样例。子命令与 key 文件格式见
+`mobe-tailcat` 边车的 stdio JSON 协议 v7 的 golden 样例。子命令与 key 文件格式见
 [tailnet-cutover-architecture-2026-10-03.md §3.1–§3.2](../../docs/design/tailnet-cutover-architecture-2026-10-03.md)，
 forward 基线见同文档 [§3.3](../../docs/design/tailnet-cutover-architecture-2026-10-03.md)，
 service-connect-v1 扩展以 [service-connect baseline-C contract](../service-connect/README.md)
@@ -45,7 +45,7 @@ consumes only its own share and a healthy later node in the same region is still
 reached. Direct nodes (no effective proxy, `NO_PROXY` honoured) keep the original
 grouped candidate, so behaviour without a proxy is unchanged.
 Faster per-node failure needs the candidate patch (see
-[`patches/README.md`](../../sidecar/hyprial-tailcat/patches/README.md) and KP-001 in
+[`patches/README.md`](../../sidecar/mobe-tailcat/patches/README.md) and KP-001 in
 `docs/reference/known-problems.md`).
 No new wire field represents any internal notification. No diagnostic drives cancellation.
 Four-region fallback is the validated scope. Larger maps or a healthy cold start
@@ -118,7 +118,7 @@ TCP loopback targets remain valid only with an empty `proxyProtocol`.
 Non-v2 target validation is unchanged. Rejected stdio commands return
 `BAD_REQUEST`; Windows named-pipe support is a separate work item.
 
-The positive Unix golden target `/run/hyprial/app.sock` is a fixture path:
+The positive Unix golden target `/run/mobe/app.sock` is a fixture path:
 the Go golden runner replaces it with a socket path inside a test-owned 0700
 directory before parsing. Invalid TCP v2 golden commands need no filesystem
 fixture. Tests for mode, owner, symlink, and missing-directory rejection use
@@ -129,7 +129,7 @@ prevent a later filesystem replacement between validation and backend dialing.
 
 ## 校验
 
-`sidecar/hyprial-tailcat/internal/contracttest` 的 Go 测试逐行校验 golden：
+`sidecar/mobe-tailcat/internal/contracttest` 的 Go 测试逐行校验 golden：
 正例行必须被 `proto.ParseCommand` / `proto.ParseEvent` 接受，`invalid-` 前缀文件的
 每一行必须被拒绝。改动协议字段语义时须同步本目录并在 PR 正文说明 `Contract-Impact`。
 
@@ -139,7 +139,7 @@ v5（2026-10-21）增加 `client-key-derivation-v1` capability、
 `derive-client-key` 命令与 `client-key-derived` 事件。命令只接收目标
 `serverPublic`；边车读取现有 master `ClientPrivate`，按
 `HKDF-SHA256(master, salt=empty,
-info="hyprial-tailcat/client-per-server/v1\\x00" || serverPublic.raw)` 派生 X25519 私钥，仅返回其
+info="mobe-tailcat/client-per-server/v1\\x00" || serverPublic.raw)` 派生 X25519 私钥，仅返回其
 `nodekey:` 公钥。私钥不落盘、不进入事件。每个 Tailcat client 仍绑定一个服务端地址，
 但 pool 以地址内的 server public key（也是派生输入）为键；同 master、同 server 的结果
 跨重启稳定，不同 server 的结果不同。相同 server public key 的地址或 PSK 变化触发单
@@ -185,7 +185,7 @@ region auto 从该 map 选路，并把最后一次成功 map 缓存在 sidecar �
 事件不带 `derpMapURL` 时，daemon 按默认 map 处理。这不是旧版本兼容路径：旧版本
 边车在上文 flag-day 边界被整体拒绝（daemon `forwarding/controller.py` 与
 `internal/proto/message.go` 都只接受当前协议版本 v7）。
-`hyprial-tailcat-labrelay` 输出的 `{"v": 3, "derp": …}` 是它自己的 relay 配置信封，
+`mobe-tailcat-labrelay` 输出的 `{"v": 3, "derp": …}` 是它自己的 relay 配置信封，
 版本号与边车协议无关。
 
 ## connection-telemetry-v1
@@ -238,7 +238,7 @@ DERP server 的证明；那一能力必须通过独立、确定性的双 server 
 
 N-A2 请求信封的**正式跨语言一致性向量**将落于本目录
 `golden/n-a2-envelope-vectors-*.json`（每文件形如
-`{"schema": "hyprial-n-a2-envelope-vectors/v1", "vectors": [...]}`，每个向量含
+`{"schema": "mobe-n-a2-envelope-vectors/v1", "vectors": [...]}`，每个向量含
 `derive`（role/peer/key_base64）、`request`（帧体去 auth）、`auth`（deviceId/ts/nonce）
 与 `expected`（digest/mac_text/mac））。Python 侧消费测试
 `tests/shell/gui/adapter/test_app_n_a2_seams.py` 会扫描本目录：向量文件到达即自动校验，
@@ -265,7 +265,7 @@ v4 引入固定槽位池（design-stable-zenoh-session-slots-2026-10-08 §4）�
   符合 `slot-NN` 命名规则；tcp 只接受 grow spec（应答携带新分配的解析 id）。其余未知槽位
   拒绝（BAD_REQUEST）。同一 peer、同一地址、同一槽位重复调用幂等；换 peer 或换地址的
   改绑先关闭旧连接。不带 `slot` 的 `map-peer`（旧自分配 `127.0.0.1:0`、`localPort` 形状）
-  曾作为 N1→N2 过渡短暂保留，随 `HYPRIAL_ZENOH_SLOTS=0` 回滚阀一起退役：现在解析即拒绝
+  曾作为 N1→N2 过渡短暂保留，随 `MOBE_ZENOH_SLOTS=0` 回滚阀一起退役：现在解析即拒绝
   （missing slot），`peer-mapped` 与 `state.peers` 均无 `localPort` 键
   （golden `invalid-commands.jsonl` / `invalid-events.jsonl` 钉住退役形状）。
 - `unmap-peer` 不变：关闭该槽位上的现有连接，槽位回到 hold 模式（监听不关闭）。

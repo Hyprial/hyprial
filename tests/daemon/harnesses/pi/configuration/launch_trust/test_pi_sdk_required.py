@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
 
 from ..test_pi_controlled_loader import _real_p22_context
 

@@ -7,13 +7,13 @@ import time
 from pathlib import Path
 
 import pytest
-from hyprial.daemon.impl.forwarding import (
+from mobe.daemon.impl.forwarding import (
     FORWARD_PROTOCOL_VERSION,
     ForwardingSidecarController,
     ForwardingSidecarError,
 )
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.windows_suite.host import pid_alive
 
 
@@ -312,25 +312,25 @@ def test_controller_close_is_idempotent_and_owns_only_its_child(tmp_path: Path) 
 def test_daemon_starts_the_configured_candidate_sidecar_and_dials_the_slot_set(
     tmp_path: Path, monkeypatch, own_daemon_application
 ) -> None:
-    from hyprial.daemon.impl.forwarding.slots import slot_endpoints
+    from mobe.daemon.impl.forwarding.slots import slot_endpoints
 
     home = tmp_path / "home"
     receipt = tmp_path / "receipt.jsonl"
     up = _up(tmp_path)
-    monkeypatch.setenv("HYPRIAL_ZENOH_SLOT_POOL", "2")
+    monkeypatch.setenv("MOBE_ZENOH_SLOT_POOL", "2")
     monkeypatch.setenv(
-        "HYPRIAL_FORWARDING_COMMAND", json.dumps([sys.executable, str(FIXTURE)])
+        "MOBE_FORWARDING_COMMAND", json.dumps([sys.executable, str(FIXTURE)])
     )
-    monkeypatch.setenv("HYPRIAL_FORWARDING_UP", json.dumps(up))
+    monkeypatch.setenv("MOBE_FORWARDING_UP", json.dumps(up))
     monkeypatch.setenv("FAKE_FORWARD_RECEIPT", str(receipt))
     # Coexist default: without this pin the daemon would also dial the
     # command-directory mid-test.
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     app = own_daemon_application(DaemonApplication(
         state_dir=tmp_path / "daemon-state",
         socket_path=tmp_path / "daemon-state/daemon.sock",
         node_id="forward-node",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
     **_deep_module_daemon_dependencies()))
     monkeypatch.setattr(app, "_tailcat_directory_peers", lambda: DIRECTORY)
@@ -350,20 +350,20 @@ def test_daemon_starts_the_configured_candidate_sidecar_and_dials_the_slot_set(
 def test_configured_sidecar_start_failure_is_logged_without_directory_fallback(
     tmp_path: Path, monkeypatch, own_daemon_application
 ) -> None:
-    from hyprial.daemon.impl.forwarding.slots import slot_endpoints
+    from mobe.daemon.impl.forwarding.slots import slot_endpoints
 
     home = tmp_path / "home"
-    monkeypatch.setenv("HYPRIAL_ZENOH_SLOT_POOL", "2")
-    monkeypatch.setenv("HYPRIAL_FORWARDING_COMMAND", '["/missing/candidate","forward"]')
-    monkeypatch.setenv("HYPRIAL_FORWARDING_UP", json.dumps(_up(tmp_path)))
+    monkeypatch.setenv("MOBE_ZENOH_SLOT_POOL", "2")
+    monkeypatch.setenv("MOBE_FORWARDING_COMMAND", '["/missing/candidate","forward"]')
+    monkeypatch.setenv("MOBE_FORWARDING_UP", json.dumps(_up(tmp_path)))
     # Pin the discovery half off: a failing sidecar must not make the test
     # daemon dial anywhere else looking for endpoints.
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     app = own_daemon_application(DaemonApplication(
         state_dir=tmp_path / "daemon-state",
         socket_path=tmp_path / "daemon-state/daemon.sock",
         node_id="forward-node",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
     **_deep_module_daemon_dependencies()))
     events: list[tuple[str, dict[str, object]]] = []
@@ -515,7 +515,7 @@ def test_status_accepts_v5_tcp_slot_and_numeric_port() -> None:
 
 
 def test_status_accepts_v5_unix_slot_and_null_port() -> None:
-    telemetry = _telemetry_for_slot(slot="/tmp/hyprial/slot-00", map_port=None)
+    telemetry = _telemetry_for_slot(slot="/tmp/mobe/slot-00", map_port=None)
     assert _status_for_telemetry(telemetry) == ((), {})
 
 
@@ -559,7 +559,7 @@ def test_map_peer_slot_binds_and_reports_the_slot(tmp_path: Path) -> None:
 
     receipt = tmp_path / "receipt.jsonl"
     up = _up(tmp_path)
-    up["slots"] = ["/tmp/hyprial-slots/slot-00", "/tmp/hyprial-slots/slot-01"]
+    up["slots"] = ["/tmp/mobe-slots/slot-00", "/tmp/mobe-slots/slot-01"]
     up["slotHoldMs"] = 10000
     controller = ForwardingSidecarController(
         (sys.executable, str(FIXTURE)),
@@ -569,14 +569,14 @@ def test_map_peer_slot_binds_and_reports_the_slot(tmp_path: Path) -> None:
     try:
         assert (
             controller.map_peer(
-                "100.64.20.2", "tcPeerTwo", slot="/tmp/hyprial-slots/slot-00"
+                "100.64.20.2", "tcPeerTwo", slot="/tmp/mobe-slots/slot-00"
             )
-            == "/tmp/hyprial-slots/slot-00"
+            == "/tmp/mobe-slots/slot-00"
         )
         # The status peers entry carries the slot instead of a localPort.
         assert controller.status() == (
             ("100.64.20.2",),
-            {"100.64.20.2": "/tmp/hyprial-slots/slot-00"},
+            {"100.64.20.2": "/tmp/mobe-slots/slot-00"},
         )
         # A relative slot is rejected locally, before touching the wire.
         with pytest.raises(ForwardingSidecarError, match="BAD_REQUEST"):
@@ -590,7 +590,7 @@ def test_map_peer_slot_binds_and_reports_the_slot(tmp_path: Path) -> None:
             "op": "map-peer",
             "peer": "100.64.20.2",
             "address": "tcPeerTwo",
-            "slot": "/tmp/hyprial-slots/slot-00",
+            "slot": "/tmp/mobe-slots/slot-00",
         }.items()
         assert isinstance(map_commands[0].get("requestId"), str)
         assert map_commands[0]["requestId"]
@@ -599,7 +599,7 @@ def test_map_peer_slot_binds_and_reports_the_slot(tmp_path: Path) -> None:
 
 
 def test_authority_map_peer_passes_the_slot_through(actor_host) -> None:
-    from hyprial.daemon.impl.forwarding import ForwardingControllerAuthority
+    from mobe.daemon.impl.forwarding import ForwardingControllerAuthority
 
     class _StubController:
         def map_peer(self, peer: str, address: str, slot: str) -> str:

@@ -15,9 +15,9 @@ import time
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.user_agent import USER_AGENT_NAME
+from mobe.daemon.impl.user_agent import USER_AGENT_NAME
 from tests.daemon.channels.mcp.lifecycle.test_mcp_channel_owner_migration_e2e import IsolatedHarness
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 OWNER = "ua-owner"
 
@@ -30,7 +30,7 @@ def _events(harness: IsolatedHarness) -> list[dict[str, Any]]:
 
 
 def test_a_started_daemon_runs_the_ensure_after_ready() -> None:
-    root = Path(tempfile.mkdtemp(dir=hyprial_test_tmp_root(), prefix="hyprial-user-agent-"))
+    root = Path(tempfile.mkdtemp(dir=mobe_test_tmp_root(), prefix="mobe-user-agent-"))
     harness = IsolatedHarness(root)
     harness.write_owner(OWNER)
     try:

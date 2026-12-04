@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 from tests.daemon.attach.attach_support import refused
 from tests.support.golden.app import ADAPTER, golden_daemon as golden_daemon
 

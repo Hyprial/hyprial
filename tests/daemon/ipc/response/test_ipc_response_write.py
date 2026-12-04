@@ -23,8 +23,8 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl import application as module
-from hyprial.daemon.impl.ipc import server as server_module
+from mobe.daemon.impl import application as module
+from mobe.daemon.impl.ipc import server as server_module
 
 
 class SyntheticClientOwner:

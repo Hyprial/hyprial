@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.daemon.impl.adapters.contracts import (
     AdapterInstanceRef,
     AudienceSnapshot,
     AuthorizedChatTarget,
@@ -19,15 +19,15 @@ from hyprial.daemon.impl.adapters.contracts import (
     frozen_json_digest_v1,
     freeze_json_v1,
 )
-from hyprial.daemon.impl.adapters.telegram import (
+from mobe.daemon.impl.adapters.telegram import (
     TelegramBotRuntime,
     TelegramCredentials,
     TelegramEventCodec,
     TelegramOnboarding,
 )
-from hyprial.daemon.impl.adapters.telegram.errors import TelegramPollRetry
-from hyprial.daemon.impl.adapters.telegram.transport import TelegramSendOutcome
-from hyprial.daemon.impl.adapters.common.transport import (
+from mobe.daemon.impl.adapters.telegram.errors import TelegramPollRetry
+from mobe.daemon.impl.adapters.telegram.transport import TelegramSendOutcome
+from mobe.daemon.impl.adapters.common.transport import (
     HttpEffectObservation,
     HttpEffectState,
     HttpRequestPhase,
@@ -66,7 +66,7 @@ class _Transport:
 
     async def get_me(self, credentials: TelegramCredentials) -> object:
         self.auth_calls += 1
-        return {"ok": True, "result": {"id": 123456, "username": "hyprial_bot"}}
+        return {"ok": True, "result": {"id": 123456, "username": "mobe_bot"}}
 
     async def get_webhook_info(self, credentials: TelegramCredentials) -> object:
         return {"ok": True, "result": {"url": "", "pending_update_count": 0}}

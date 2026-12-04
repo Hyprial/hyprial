@@ -27,18 +27,18 @@ class ImportRatchetTests(unittest.TestCase):
     def setUp(self):
         self._original_exception_digest = GATE.REVIEWED_EXCEPTION_DIGEST
         self.addCleanup(setattr, GATE, "REVIEWED_EXCEPTION_DIGEST", self._original_exception_digest)
-        directory = tempfile.TemporaryDirectory(prefix="hyprial-import-ratchet-")
+        directory = tempfile.TemporaryDirectory(prefix="mobe-import-ratchet-")
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         self.cli = self.write(
-            "src/hyprial/shell/impl/cli/commands/demo.py",
+            "src/mobe/shell/impl/cli/commands/demo.py",
             """
             from __future__ import annotations
 
-            from hyprial.daemon import BusinessStore
+            from mobe.daemon import BusinessStore
             """,
         )
-        self.write("src/hyprial/daemon/impl/thing.py", "class Thing:\n    pass\n")
+        self.write("src/mobe/daemon/impl/thing.py", "class Thing:\n    pass\n")
         self.baseline = self.root / GATE.BASELINE_RELATIVE_PATH
 
     def write(self, path, source):
@@ -62,7 +62,7 @@ class ImportRatchetTests(unittest.TestCase):
 
         self.cli.write_text(
             self.cli.read_text()
-            + "\nfrom hyprial.identity import UserStore\n"
+            + "\nfrom mobe.identity import UserStore\n"
         )
         grown = GATE.check(self.root, self.baseline)
         self.assertIn("new-cli-backend-import", self.kinds(grown))
@@ -85,8 +85,8 @@ class ImportRatchetTests(unittest.TestCase):
                 import importlib
 
                 def load():
-                    from hyprial.identity import AgentStore as Store
-                    return Store, importlib.import_module("hyprial.biz.routines")
+                    from mobe.identity import AgentStore as Store
+                    return Store, importlib.import_module("mobe.biz.routines")
                 """
             ).lstrip()
         )
@@ -94,19 +94,19 @@ class ImportRatchetTests(unittest.TestCase):
         document = json.loads(self.baseline.read_text())
         edges = {(row["path"], row["module"], row["symbol"]) for row in document["edges"]}
         self.assertIn(
-            ("src/hyprial/shell/impl/cli/commands/demo.py", "hyprial.identity", "AgentStore"),
+            ("src/mobe/shell/impl/cli/commands/demo.py", "mobe.identity", "AgentStore"),
             edges,
         )
         self.assertIn(
-            ("src/hyprial/shell/impl/cli/commands/demo.py", "hyprial.biz.routines", None),
+            ("src/mobe/shell/impl/cli/commands/demo.py", "mobe.biz.routines", None),
             edges,
         )
 
     def test_backend_importing_the_cli_is_refused(self):
         GATE.write_baseline(self.root, self.baseline)
         self.write(
-            "src/hyprial/daemon/impl/reverse.py",
-            "from hyprial.shell.impl.cli.commands.common.root import app\n",
+            "src/mobe/daemon/impl/reverse.py",
+            "from mobe.shell.impl.cli.commands.common.root import app\n",
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("reverse-backend-import", self.kinds(report), report)
@@ -116,7 +116,7 @@ class ImportRatchetTests(unittest.TestCase):
     def test_increasing_a_count_is_not_a_shrink(self):
         GATE.write_baseline(self.root, self.baseline)
         self.cli.write_text(
-            "from hyprial.daemon import BusinessStore\nfrom hyprial.daemon import BusinessStore\n"
+            "from mobe.daemon import BusinessStore\nfrom mobe.daemon import BusinessStore\n"
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("cli-backend-import-grew", self.kinds(report), report)
@@ -124,18 +124,18 @@ class ImportRatchetTests(unittest.TestCase):
     def test_shell_reexport_and_internal_impl_are_not_laundered(self):
         GATE.write_baseline(self.root, self.baseline)
         self.write(
-            "src/hyprial/shell/impl/helpers.py",
-            "from hyprial.identity import UserStore as Store\n",
+            "src/mobe/shell/impl/helpers.py",
+            "from mobe.identity import UserStore as Store\n",
         )
         self.cli.write_text(
-            "from hyprial.shell.impl.helpers import Store\n"
+            "from mobe.shell.impl.helpers import Store\n"
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("cli-reexport-bypass", self.kinds(report), report)
         self.assertEqual(GATE.write_baseline(self.root, self.baseline)["status"], "FAIL")
 
         self.cli.write_text(
-            "from hyprial.kernel.impl.ipc.client import daemon_request\n"
+            "from mobe.kernel.impl.ipc.client import daemon_request\n"
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("new-cli-backend-import", self.kinds(report), report)
@@ -146,19 +146,19 @@ class ImportRatchetTests(unittest.TestCase):
                 """
                 import importlib
 
-                __import__("hyprial.daemon")
-                importlib.import_module(".impl", package="hyprial.kernel")
+                __import__("mobe.daemon")
+                importlib.import_module(".impl", package="mobe.kernel")
                 """
             ).lstrip()
         )
         GATE.write_baseline(self.root, self.baseline)
         document = json.loads(self.baseline.read_text())
         edges = {(row["module"], row["symbol"]) for row in document["edges"]}
-        self.assertIn(("hyprial.daemon", None), edges)
-        self.assertIn(("hyprial.kernel.impl", None), edges)
+        self.assertIn(("mobe.daemon", None), edges)
+        self.assertIn(("mobe.kernel.impl", None), edges)
 
         self.cli.write_text(
-            "import importlib\nname = 'hyprial.daemon'\nimportlib.import_module(name)\n"
+            "import importlib\nname = 'mobe.daemon'\nimportlib.import_module(name)\n"
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("unresolved-dynamic-import", self.kinds(report), report)
@@ -183,8 +183,8 @@ class ImportRatchetTests(unittest.TestCase):
 
     def _exception(self, symbol: str, count: int = 1) -> dict[str, object]:
         return {
-            "path": "src/hyprial/shell/impl/cli/commands/demo.py",
-            "module": "hyprial.identity",
+            "path": "src/mobe/shell/impl/cli/commands/demo.py",
+            "module": "mobe.identity",
             "symbol": symbol,
             "count": count,
             "category": "protocol",
@@ -194,14 +194,14 @@ class ImportRatchetTests(unittest.TestCase):
     def test_exception_manifest_is_exact_and_digest_anchored(self):
         GATE.write_baseline(self.root, self.baseline)
         self.cli.write_text(
-            "from hyprial.daemon import BusinessStore\n"
-            "from hyprial.identity import UserStore\n"
+            "from mobe.daemon import BusinessStore\n"
+            "from mobe.identity import UserStore\n"
         )
         self._write_exceptions([self._exception("UserStore")])
         self.assertEqual(GATE.check(self.root, self.baseline)["status"], "PASS")
 
         self.cli.write_text(
-            self.cli.read_text() + "from hyprial.biz import RoutineStore\n"
+            self.cli.read_text() + "from mobe.biz import RoutineStore\n"
         )
         extra = GATE.check(self.root, self.baseline)
         self.assertIn("new-cli-backend-import", self.kinds(extra), extra)
@@ -210,11 +210,11 @@ class ImportRatchetTests(unittest.TestCase):
         mismatch = GATE.check(self.root, self.baseline)
         self.assertIn("exception-count-mismatch", self.kinds(mismatch), mismatch)
 
-        self.cli.write_text("from hyprial.daemon import BusinessStore\n")
+        self.cli.write_text("from mobe.daemon import BusinessStore\n")
         self._write_exceptions([
             {
-                "path": "src/hyprial/shell/impl/cli/commands/demo.py",
-                "module": "hyprial.daemon",
+                "path": "src/mobe/shell/impl/cli/commands/demo.py",
+                "module": "mobe.daemon",
                 "symbol": "BusinessStore",
                 "count": 1,
                 "category": "protocol",
@@ -237,12 +237,12 @@ class ImportRatchetTests(unittest.TestCase):
     def test_cli_input_output_exception_remains_exact(self):
         GATE.write_baseline(self.root, self.baseline)
         self.cli.write_text(
-            "from hyprial.daemon import BusinessStore\n"
-            "from hyprial.biz import template_text\n"
+            "from mobe.daemon import BusinessStore\n"
+            "from mobe.biz import template_text\n"
         )
         entry = {
-            "path": "src/hyprial/shell/impl/cli/commands/demo.py",
-            "module": "hyprial.biz",
+            "path": "src/mobe/shell/impl/cli/commands/demo.py",
+            "module": "mobe.biz",
             "symbol": "template_text",
             "count": 1,
             "category": "cli-input-output",
@@ -251,18 +251,18 @@ class ImportRatchetTests(unittest.TestCase):
         self._write_exceptions([entry])
         self.assertEqual(GATE.check(self.root, self.baseline)["status"], "PASS")
 
-        self.cli.write_text(self.cli.read_text() + "from hyprial.biz import render_template\n")
+        self.cli.write_text(self.cli.read_text() + "from mobe.biz import render_template\n")
         self.assertIn("new-cli-backend-import", self.kinds(GATE.check(self.root, self.baseline)))
-        self.cli.write_text(self.cli.read_text() + "from hyprial.biz import template_text\n")
+        self.cli.write_text(self.cli.read_text() + "from mobe.biz import template_text\n")
         self.assertIn("exception-count-mismatch", self.kinds(GATE.check(self.root, self.baseline)))
 
-        self.cli.write_text("from hyprial.daemon import BusinessStore\nfrom hyprial.biz import template_text\n")
-        entry["path"] = "src/hyprial/shell/impl/cli/commands/other.py"
+        self.cli.write_text("from mobe.daemon import BusinessStore\nfrom mobe.biz import template_text\n")
+        entry["path"] = "src/mobe/shell/impl/cli/commands/other.py"
         self._write_exceptions([entry])
         self.assertIn("exception-unused", self.kinds(GATE.check(self.root, self.baseline)))
         self.assertIn("new-cli-backend-import", self.kinds(GATE.check(self.root, self.baseline)))
 
-        entry["path"] = "src/hyprial/shell/impl/cli/commands/demo.py"
+        entry["path"] = "src/mobe/shell/impl/cli/commands/demo.py"
         path = self._write_exceptions([entry])
         document = json.loads(path.read_text())
         document["entries"].append({**entry, "symbol": "render_template"})
@@ -291,15 +291,15 @@ class ImportRatchetTests(unittest.TestCase):
         git("commit", "-q", "-m", "base")
 
         self.cli.write_text(
-            "from hyprial.daemon import BusinessStore\n"
-            "from hyprial.identity import UserStore\n"
+            "from mobe.daemon import BusinessStore\n"
+            "from mobe.identity import UserStore\n"
         )
         self._write_exceptions([self._exception("UserStore")])
         covered = GATE.check(self.root, self.baseline, base_ref="HEAD")
         self.assertEqual(covered["status"], "PASS", covered)
 
         self.cli.write_text(
-            self.cli.read_text() + "from hyprial.biz import RoutineStore\n"
+            self.cli.read_text() + "from mobe.biz import RoutineStore\n"
         )
         grown = GATE.check(self.root, self.baseline, base_ref="HEAD")
         self.assertIn("base-import-edge-growth", self.kinds(grown), grown)
@@ -337,7 +337,7 @@ class ImportRatchetTests(unittest.TestCase):
         git("commit", "-q", "-m", "base")
 
         self.cli.write_text(
-            "from hyprial.daemon import BusinessStore\nfrom hyprial.identity import UserStore\n"
+            "from mobe.daemon import BusinessStore\nfrom mobe.identity import UserStore\n"
         )
         report = GATE.check(self.root, self.baseline, base_ref="HEAD")
         self.assertIn("base-import-edge-growth", self.kinds(report), report)
@@ -347,22 +347,22 @@ class ImportRatchetTests(unittest.TestCase):
 
     def test_two_hop_shell_reexport_is_still_a_backend_edge(self):
         self.write(
-            "src/hyprial/shell/impl/helpers/a.py",
-            "from hyprial.daemon import BusinessStore as Thing\n",
+            "src/mobe/shell/impl/helpers/a.py",
+            "from mobe.daemon import BusinessStore as Thing\n",
         )
         self.write(
-            "src/hyprial/shell/impl/helpers/b.py",
-            "from hyprial.shell.impl.helpers.a import Thing\n",
+            "src/mobe/shell/impl/helpers/b.py",
+            "from mobe.shell.impl.helpers.a import Thing\n",
         )
         self.cli.write_text(
-            "from hyprial.shell.impl.helpers.b import Thing\n"
+            "from mobe.shell.impl.helpers.b import Thing\n"
         )
         GATE.write_baseline(self.root, self.baseline)
         current, _reverse, reexported, unresolved = GATE.scan(self.root)
         assert not unresolved
         edge = GATE.Edge(
-            "src/hyprial/shell/impl/cli/commands/demo.py",
-            "hyprial.daemon",
+            "src/mobe/shell/impl/cli/commands/demo.py",
+            "mobe.daemon",
             "BusinessStore",
         )
         assert current[edge] == 1

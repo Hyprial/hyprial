@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.daemon.impl.service_grants import load_org_service_grants
+from mobe.daemon.impl.service_grants import load_org_service_grants
 from tests.daemon.service_grants.enforcement._support import (
     ALICE_NODE,
     BOB_NODE,

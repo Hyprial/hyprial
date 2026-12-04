@@ -5,7 +5,7 @@ from dataclasses import replace
 import pytest
 from jsonschema import Draft202012Validator, FormatChecker
 
-from hyprial.kernel import project_http_params_schema
+from mobe.kernel import project_http_params_schema
 from tests.daemon.ipc.contracts.http_params.test_constraints import declaration, http_schema
 
 VALID_UUID = "f94d0a33-7b35-4c66-bd3c-25b218813889"
@@ -35,7 +35,7 @@ def test_format_only_projection_is_an_executable_restriction():
 
 
 def test_unknown_format_is_annotation_not_a_new_constraint():
-    unknown = "hyprial-unregistered-test-format"
+    unknown = "mobe-unregistered-test-format"
     assert unknown not in FormatChecker().checkers
     with pytest.raises(ValueError, match="must add validation"):
         project_http_params_schema({"type": "object", "properties": {"key": {"type": "string"}}}, {

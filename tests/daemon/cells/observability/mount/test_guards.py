@@ -7,13 +7,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.composition.cell_observation import CellObservationView
-from hyprial.daemon.impl.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
-from hyprial.kernel import CHANNEL_PROTOCOL_VERSION
+from mobe.daemon.impl.composition.cell_observation import CellObservationView
+from mobe.daemon.impl.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
+from mobe.kernel import CHANNEL_PROTOCOL_VERSION
 from tests.daemon.cells.observability.mount.test_mount import composed as composed, registered, settle, Process
-from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
-from hyprial.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
+from mobe.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
+from mobe.kernel import HarnessLaunchSpec
 
 
 def test_external_terminal_remains_external_and_session_fence_is_unchanged(composed):

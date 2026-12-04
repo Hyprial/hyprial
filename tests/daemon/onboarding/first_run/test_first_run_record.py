@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.onboarding import first_run as first_run_module
-from hyprial.daemon.impl.onboarding.first_run import (
+from mobe.daemon.impl.onboarding import first_run as first_run_module
+from mobe.daemon.impl.onboarding.first_run import (
     FirstRunStore,
     FirstRunStoreError,
     FIRST_RUN_REVISION_CONFLICT,
@@ -18,9 +18,9 @@ from hyprial.daemon.impl.onboarding.first_run import (
     FIRST_RUN_STORE_WRITE_FAILED,
     first_run_status,
 )
-from hyprial.daemon.impl.request_catalog.onboarding import FirstRunSnapshot
-from hyprial.identity import OnboardingSubject
-from hyprial.kernel import PrivateAccessUnsupported
+from mobe.daemon.impl.request_catalog.onboarding import FirstRunSnapshot
+from mobe.identity import OnboardingSubject
+from mobe.kernel import PrivateAccessUnsupported
 
 ISSUER = "https://issuer.example.test"
 USER_ID = "user-123"
@@ -351,7 +351,7 @@ def test_status_does_not_use_a_shared_fallback_or_another_device(tmp_path):
 
 
 def test_snapshot_invariants_reject_a_fabricated_completion(tmp_path):
-    from hyprial.daemon.impl.request_catalog.onboarding import FirstRunSnapshot
+    from mobe.daemon.impl.request_catalog.onboarding import FirstRunSnapshot
 
     with pytest.raises(Exception):
         FirstRunSnapshot(state="recorded", revision=0, updated_at=None)
@@ -469,7 +469,7 @@ def test_post_replace_flush_failure_is_unconfirmed(tmp_path, monkeypatch):
         raise OSError("injected directory fsync failure")
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.onboarding.first_run.fsync_directory",
+        "mobe.daemon.impl.onboarding.first_run.fsync_directory",
         fail_directory,
     )
     with pytest.raises(FirstRunStoreError) as failed:

@@ -8,32 +8,32 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     ActorCell,
     ActorEngineConfig,
     ActorHost,
     ActorSpec,
     create_actor_host,
 )
-from hyprial.kernel.impl.actor_runtime import (
+from mobe.kernel.impl.actor_runtime import (
     STATE_AUTHORITY,
     ActorState,
     AdmissionResult,
     SupervisionPolicy,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
     InboxMessage,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.actor import (
+from mobe.daemon.impl.inbox.actor import (
     DispatchIoCompleted,
     DispatchIoFailed,
     ReassociateIoCompletion,
 )
-from hyprial.daemon.impl.inbox.contracts.ports import (
+from mobe.daemon.impl.inbox.contracts.ports import (
     BoolMutationCompleted,
 )
 from tests.support.actor_hosts import InterceptingHost
@@ -173,7 +173,7 @@ def _actor_state(coordinator: DeliveryCustodyCoordinator) -> ActorState:
 # CI flake fix (2026-10-09): 1.0s wall-clock deadlines are too tight when
 # shards saturate a loaded host. Deadlines only bound the wait; the tests
 # assert state, not speed, so scaling them is semantically safe.
-WAIT_TIMEOUT_SECONDS = float(os.environ.get("HYPRIAL_TEST_WAIT_SECONDS", "5.0"))
+WAIT_TIMEOUT_SECONDS = float(os.environ.get("MOBE_TEST_WAIT_SECONDS", "5.0"))
 
 
 def _wait_until(predicate: object, timeout: float | None = None) -> None:

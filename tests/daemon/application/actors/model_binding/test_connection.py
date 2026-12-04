@@ -5,14 +5,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.identity import SecretResolver, SecretSource
-from hyprial.kernel import DaemonRequestError, HarnessLaunchSpec
-from hyprial.daemon.impl.application.model_binding.admission import intent_digest, pin
-from hyprial.daemon.impl.application.netendpoints.endpoints import (
+from mobe.identity import SecretResolver, SecretSource
+from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
+from mobe.daemon.impl.application.model_binding.admission import intent_digest, pin
+from mobe.daemon.impl.application.netendpoints.endpoints import (
     compose_daemon_worker_launch,
 )
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.daemon.impl.harnesses.pi.bindings.errors import PiModelBindingError
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.daemon.impl.harnesses.pi.bindings.errors import PiModelBindingError
 from .test_destroy import app as app
 from tests.identity.agents.home.roots.lifecycle.support import (
     _isolated_environment as _isolated_environment,
@@ -23,7 +23,7 @@ from tests.daemon.cells.runtime.cell_runtime_support import authority_for
 @pytest.fixture
 def configured(app, monkeypatch):
     agent = app.agents.require("worker")
-    resolver = SecretResolver(app.hyprial_home, app._agent_registry)
+    resolver = SecretResolver(app.mobe_home, app._agent_registry)
     resolver.configure_model_connection(
         "gateway",
         field_name="key",
@@ -83,7 +83,7 @@ def compose(configured, spec=None):
     app, _, channel, original, _ = configured
     return compose_daemon_worker_launch(
         registry=app._agent_registry,
-        hyprial_home=app.hyprial_home,
+        mobe_home=app.mobe_home,
         spec=spec or original,
         channel=channel,
         environ={},
@@ -148,7 +148,7 @@ def test_restore_refuses_override_or_missing_binding_snapshot(configured, change
 
 
 def test_changed_cell_model_refuses_without_credential_read(configured, monkeypatch):
-    import hyprial.identity as identity
+    import mobe.identity as identity
 
     app, _, _, _, cell = configured
     app._cell_runtime.lookup = lambda _id: replace(
@@ -171,9 +171,9 @@ def test_changed_cell_model_refuses_without_credential_read(configured, monkeypa
 def test_cell_facts_before_first_start_include_binding_and_model(
     configured, monkeypatch
 ):
-    from hyprial.daemon.impl.composition.cells.reconcile import AppLocalMemberFacts
-    from hyprial.daemon.impl.cells.reconcile.effects import resolve_member_desired_spec
-    from hyprial.daemon.impl.cells.structure import parse_structure
+    from mobe.daemon.impl.composition.cells.reconcile import AppLocalMemberFacts
+    from mobe.daemon.impl.cells.reconcile.effects import resolve_member_desired_spec
+    from mobe.daemon.impl.cells.structure import parse_structure
 
     app, _, _, spec, cell = configured
     agent = app.agents.require("worker")
@@ -197,9 +197,9 @@ def test_cell_facts_before_first_start_include_binding_and_model(
 
 
 def test_grant_revocation_does_not_become_cell_configuration_drift(configured, monkeypatch):
-    from hyprial.daemon.impl.composition.cells.reconcile import AppLocalMemberFacts
-    from hyprial.daemon.impl.cells.reconcile.effects import resolve_member_desired_spec
-    from hyprial.daemon.impl.cells.structure import parse_structure
+    from mobe.daemon.impl.composition.cells.reconcile import AppLocalMemberFacts
+    from mobe.daemon.impl.cells.reconcile.effects import resolve_member_desired_spec
+    from mobe.daemon.impl.cells.structure import parse_structure
 
     app, _, _, _, cell = configured
     agent = app.agents.require("worker")

@@ -31,7 +31,7 @@ describe('组织页：所有者视角', () => {
   it('页头显示组织名、类型、角色和当前组织；计数卡带说明并能跳到子页签', async () => {
     const { user } = renderOrgScenario('owner');
     await openRail(user, '组织');
-    expect(screen.getByRole('heading', { level: 1, name: 'hyprial-dev' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'mobe-dev' })).toBeInTheDocument();
     const tags = screen.getByRole('group', { name: '组织状态' });
     expect(tags).toHaveTextContent('工作');
     expect(tags).toHaveTextContent('我的角色：所有者');
@@ -65,7 +65,7 @@ describe('组织页：所有者视角', () => {
     await user.click(screen.getByRole('option', { name: 'acme-lab' }));
     expect(screen.getByRole('heading', { level: 1, name: 'acme-lab' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: '组织状态' })).toHaveTextContent('我的角色：成员');
-    expect(screen.getByRole('button', { name: /^组织切换器：hyprial-dev/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^组织切换器：mobe-dev/ })).toBeInTheDocument();
 
     await user.click(
       within(screen.getByRole('group', { name: '组织状态' })).getByRole('button', { name: '设为当前组织' }),
@@ -77,7 +77,7 @@ describe('组织页：所有者视角', () => {
   it('新建组织：就地校验，成功后询问是否设为当前组织', async () => {
     const { user } = renderOrgScenario('owner');
     await openRail(user, '组织');
-    await user.click(screen.getByRole('button', { name: /^组织切换器：hyprial-dev/ }));
+    await user.click(screen.getByRole('button', { name: /^组织切换器：mobe-dev/ }));
     await user.click(screen.getByRole('menuitem', { name: '新建组织' }));
     const dialog = screen.getByRole('dialog', { name: '新建组织' });
     const name = within(dialog).getByLabelText(/组织名称/);
@@ -112,7 +112,7 @@ describe('组织页：所有者视角', () => {
     expect(within(result).getByRole('button', { name: '复制邀请链接' })).toBeInTheDocument();
     expect(within(result).getByRole('button', { name: '复制加入命令' })).toBeInTheDocument();
     expect(within(result).queryByText(/邀请码/)).not.toBeInTheDocument();
-    expect(within(result).getByText(/hyprial org join/)).toBeInTheDocument();
+    expect(within(result).getByText(/mobe org join/)).toBeInTheDocument();
     // 有效期只出现一次，“前”不重复；凭据提醒也只出现一次。
     expect(within(result).getByText(/^1 小时内有效（\d{2}:\d{2} 前）$/)).toBeInTheDocument();
     expect(within(result).getAllByText(/1 小时内有效/)).toHaveLength(1);
@@ -268,15 +268,15 @@ describe('组织页：所有者视角', () => {
     await openRail(user, '组织');
     await openOrgTab(user, '设置');
     await user.click(screen.getByRole('button', { name: '改名' }));
-    const rename = screen.getByRole('dialog', { name: '改名 hyprial-dev' });
+    const rename = screen.getByRole('dialog', { name: '改名 mobe-dev' });
     const field = within(rename).getByLabelText(/新名称/);
     await user.clear(field);
-    await user.type(field, 'hyprial-core');
+    await user.type(field, 'mobe-core');
     await user.click(within(rename).getByRole('button', { name: '确认改名' }));
-    expect(await within(orgLive()).findByText('改名为 hyprial-core：已提交，等待处理')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'hyprial-dev' })).toBeInTheDocument();
+    expect(await within(orgLive()).findByText('改名为 mobe-core：已提交，等待处理')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'mobe-dev' })).toBeInTheDocument();
     // 生效前在基础信息里标出，并暂停再次改名。
-    expect(screen.getByText(/改名为 hyprial-core：已提交，等待处理。/)).toBeInTheDocument();
+    expect(screen.getByText(/改名为 mobe-core：已提交，等待处理。/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '改名' })).toBeDisabled();
   });
 

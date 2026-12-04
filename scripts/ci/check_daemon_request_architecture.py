@@ -47,7 +47,7 @@ visible in review, and its exact contents are pinned by a test.  Every row is
 debt with an exit condition, not a permanent allowance.
 
 S3c (2026-11-24): `agent tiers probe` imports
-`hyprial.daemon:probe_capabilities` in place of the retired
+`mobe.daemon:probe_capabilities` in place of the retired
 `probe_profile`/`UserProfileError` edges and no longer sends the `ps` request
 of the deleted `deliveryAgentLive` check, so `tiers.py` reports one backend
 import and one command without a request (the ledger loses three rows).
@@ -82,13 +82,13 @@ BASELINE_RELATIVE_PATH = "scripts/ci/daemon-request-architecture-baseline.json"
 REVIEWED_BASELINE_SHA256 = "37a29315ac33988c74e004f00e402256bb71342398d30a5aff3c1e06007ba4eb"
 FIRST_SEED_BASES = frozenset({"dev", "main"})
 PYTHON_ROOTS = (
-    "src/hyprial/shell/impl/cli/commands",
-    "src/hyprial/shell/impl/gui/live",
-    "src/hyprial/shell/impl/gui/adapter",
-    "src/hyprial/shell/impl/gui/backend/onboarding",
+    "src/mobe/shell/impl/cli/commands",
+    "src/mobe/shell/impl/gui/live",
+    "src/mobe/shell/impl/gui/adapter",
+    "src/mobe/shell/impl/gui/backend/onboarding",
 )
 NATIVE_ROOT = "clients/native"
-BACKEND_HEADS = ("hyprial.daemon", "hyprial.biz", "hyprial.identity", "hyprial.kernel.impl")
+BACKEND_HEADS = ("mobe.daemon", "mobe.biz", "mobe.identity", "mobe.kernel.impl")
 AUTHORITY_IMPORTS = frozenset({"sqlite3", "lark_oapi", "httpx", "zenoh", "casbin", "pykka", "pycrdt"})
 DIRECT_REQUEST_NAMES = frozenset({"daemon_request", "daemon_request_once", "_daemon_request"})
 REQUEST_ATTRIBUTES = frozenset({"request", "request_once", "daemon_request", "daemon_request_once"})
@@ -109,9 +109,9 @@ REVIEWED_NATIVE_EXCEPTIONS: dict[tuple[str, str, str], int] = {
     ("native-process-invocation", "clients/native/launcher/src/platform/windows.rs", NATIVE_PROCESS_PATTERN): 1,
 }
 REVIEWED_CLI_EXCEPTIONS: dict[tuple[str, str, str], int] = {
-    ("backend-import", "src/hyprial/shell/impl/cli/commands/agent/runtime/tiers.py", "hyprial.daemon:probe_capabilities"): 1,
-    ("command-without-request", "src/hyprial/shell/impl/cli/commands/agent/runtime/tiers.py", "tiers.py"): 1,
-    ("backend-import", "src/hyprial/shell/impl/cli/commands/config/settings.py", "hyprial.daemon:write_model_binding_operation_limit"): 1,
+    ("backend-import", "src/mobe/shell/impl/cli/commands/agent/runtime/tiers.py", "mobe.daemon:probe_capabilities"): 1,
+    ("command-without-request", "src/mobe/shell/impl/cli/commands/agent/runtime/tiers.py", "tiers.py"): 1,
+    ("backend-import", "src/mobe/shell/impl/cli/commands/config/settings.py", "mobe.daemon:write_model_binding_operation_limit"): 1,
 }
 
 
@@ -222,7 +222,7 @@ def _catalog(root: Path) -> set[str]:
         document = json.loads(path.read_text(encoding="utf-8"))
         return {
             row["name"]
-            for row in document["x-hyprial-methods"]
+            for row in document["x-mobe-methods"]
             if isinstance(row, dict) and isinstance(row.get("name"), str)
         }
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as error:

@@ -12,7 +12,7 @@ An unavailable daemon is explicit pending/warning, with no local fallback.
 
 `org-membership-v1` is repeatable even after a done marker. A locked upgrade
 runner injects the daemon's live facade, registry and profile ports. The journal
-and reports use the explicit daemon `hyprial_home`, not the CLI process home.
+and reports use the explicit daemon `mobe_home`, not the CLI process home.
 No second business authority is created. Existing timer cleanup still receives
 the operating-system home separately.
 
@@ -62,7 +62,7 @@ The internal `TextReadSnapshot.content_revision` supplies this fence without
 changing published OrgFS read response keys.
 
 Every ordinary run writes a mode-0600 JSON report in a mode-0700 directory:
-`<hyprial_home>/state/org-membership-v1/report-<id>.json`. A process crash can stop
+`<mobe_home>/state/org-membership-v1/report-<id>.json`. A process crash can stop
 before report publication; the next invocation resumes from persisted intent.
 Report keys: `schemaVersion=1`, `operationId`, `node`, `sourceDigest` (null if
 inventory unavailable), `entities`, `created`, `reused`, `conflicts`, `failed`,

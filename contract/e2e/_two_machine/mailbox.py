@@ -50,8 +50,8 @@ def mailbox_custody(ports, recipient_node: str) -> None:
     ports.run_container(
         ports.NODE_D,
         extra_env={
-            "HYPRIAL_AS_MAILBOX": "1",
-            "HYPRIAL_HOLD_TTL_MS": str(ports.MAILBOX_HOLD_TTL_MS),
+            "MOBE_AS_MAILBOX": "1",
+            "MOBE_HOLD_TTL_MS": str(ports.MAILBOX_HOLD_TTL_MS),
         },
     )
     ports.wait_daemon_ready(ports.NODE_D)

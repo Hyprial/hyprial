@@ -1,6 +1,6 @@
 """Fixtures for the dev-upgrade smoke tests: hermetic, no real sleeping.
 
-The suite-wide ``HYPRIAL_DAEMON_AUTOSTART=0`` / ``HYPRIAL_SERVICE_AUTOINSTALL=0``
+The suite-wide ``MOBE_DAEMON_AUTOSTART=0`` / ``MOBE_SERVICE_AUTOINSTALL=0``
 pins of ``tests/conftest.py`` are removed here because the smoke refuses the
 first one; tests that need it set it themselves.  ``socket.getfqdn`` is stubbed:
 the host guard must not do a real name lookup (on macOS that lookup also leaves
@@ -39,7 +39,7 @@ def hermetic(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr("time.sleep", refuse_real_sleep)
     monkeypatch.setattr("subprocess.Popen", refuse_real_process)
-    monkeypatch.delenv("HYPRIAL_DAEMON_AUTOSTART", raising=False)
-    monkeypatch.delenv("HYPRIAL_SERVICE_AUTOINSTALL", raising=False)
+    monkeypatch.delenv("MOBE_DAEMON_AUTOSTART", raising=False)
+    monkeypatch.delenv("MOBE_SERVICE_AUTOINSTALL", raising=False)
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setattr("socket.getfqdn", lambda name="": "smoke-host.invalid")

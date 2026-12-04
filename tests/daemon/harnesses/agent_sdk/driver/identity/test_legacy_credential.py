@@ -3,24 +3,24 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import AgentRegistry, compose_worker_child_launch
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
-from hyprial.daemon.impl.harnesses.agent_sdk import _validated_claude_launch_environment
-from hyprial.daemon.impl.harnesses.claude.runtime import ClaudeRuntimeError
+from mobe.identity import AgentRegistry, compose_worker_child_launch
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.daemon.impl.harnesses.agent_sdk import _validated_claude_launch_environment
+from mobe.daemon.impl.harnesses.claude.runtime import ClaudeRuntimeError
 
 
 @pytest.fixture
 def launch(tmp_path):
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
-    registry = AgentRegistry(tmp_path / "registry.sqlite3", owner="test", machine="host", hyprial_home=home)
+    registry = AgentRegistry(tmp_path / "registry.sqlite3", owner="test", machine="host", mobe_home=home)
     agent = registry.create("worker", preferred_harness="claude")
-    channel = build_worker_channel(actor=agent.uri, session_ref="session", hyprial_home=home,
+    channel = build_worker_channel(actor=agent.uri, session_ref="session", mobe_home=home,
                                   state_dir=tmp_path / "state", owner="test", node_id="host")
     spec = HarnessLaunchSpec(harness="claude", name="worker", headless=True)
     def compose(root, *, harness=None):
-        return compose_worker_child_launch(registry=registry, hyprial_home=home, channel=channel,
+        return compose_worker_child_launch(registry=registry, mobe_home=home, channel=channel,
             environ={"HOME": str(tmp_path), "CLAUDE_CONFIG_DIR": str(root),
                      "CODEX_HOME": str(root), "PI_CODING_AGENT_DIR": str(root)},
             agent_name="worker", harness=harness)
@@ -56,9 +56,9 @@ def test_resident_native_root_is_preserved(launch, with_file):
     root.parent.parent.chmod(0o700)
     if not with_file:
         (root / ".credentials.json").unlink()
-    from hyprial.daemon.impl.harnesses.claude.runtime import validate_legacy_claude_auth
+    from mobe.daemon.impl.harnesses.claude.runtime import validate_legacy_claude_auth
     assert validate_legacy_claude_auth({
-        "HYPRIAL_AGENT_DIR": str(root.parents[2]), "CLAUDE_CONFIG_DIR": str(root),
+        "MOBE_AGENT_DIR": str(root.parents[2]), "CLAUDE_CONFIG_DIR": str(root),
     }) == "agent-native"
     _, environment, _ = _validated_claude_launch_environment(
         spec, env=None, worker_channel=channel, complete_launch=compose(root))
@@ -83,7 +83,7 @@ def test_p1_composes_own_private_root_and_missing_stays_missing(launch, tmp_path
 
 @pytest.mark.parametrize("existing_native", [False, True])
 def test_env_grant_uses_own_native_and_session_roots(launch, tmp_path, existing_native):
-    from hyprial.identity import AgentSecretStore
+    from mobe.identity import AgentSecretStore
     import secrets
 
     registry, channel, spec, compose = launch
@@ -122,7 +122,7 @@ def test_env_grant_uses_own_native_and_session_roots(launch, tmp_path, existing_
 
 
 def test_explicit_native_install_admits_a_launch_provisioned_root(launch, tmp_path):
-    from hyprial.identity import NativeCredentialError, install_native_credential_set
+    from mobe.identity import NativeCredentialError, install_native_credential_set
 
     registry, channel, spec, compose = launch
     home = Path(registry.home_receipt("worker").path)

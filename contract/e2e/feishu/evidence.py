@@ -181,7 +181,7 @@ def wait_for_evidence(
 class _FailurePreservingTempDir(tempfile.TemporaryDirectory):
     """Copy the scenario tree out before cleanup when the body raised.
 
-    The workflow's cleanup is success()-only, so $HYPRIAL_E2E_ROOT survives a
+    The workflow's cleanup is success()-only, so $MOBE_E2E_ROOT survives a
     failed run; without this copy the gateway child's evidence.ndjson and
     stdout/stderr vanish with the TemporaryDirectory.  That is exactly how
     the 2026-08-23 A8 red (\"OnIt did not clear\", runs #1393/#1395) lost
@@ -192,7 +192,7 @@ class _FailurePreservingTempDir(tempfile.TemporaryDirectory):
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> Any:
         if exc_type is not None:
             try:
-                preserve_root = os.environ.get("HYPRIAL_E2E_ROOT", "").strip()
+                preserve_root = os.environ.get("MOBE_E2E_ROOT", "").strip()
                 if preserve_root:
                     target = Path(preserve_root) / "artifacts" / "E2E-004"
                 else:

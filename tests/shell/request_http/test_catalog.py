@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog as local_catalog
-from hyprial.shell.impl.request_http.catalog import (
+from mobe import __version__
+from mobe.daemon import daemon_catalog as local_catalog
+from mobe.shell.impl.request_http.catalog import (
     CatalogProblem,
     build_view,
     canonical_digest,

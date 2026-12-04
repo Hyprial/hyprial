@@ -38,8 +38,8 @@ describe('product composition source gates', () => {
       expect(text, `${file} must not read import.meta.env.DEV`).not.toMatch(
         /import\.meta\.env\.DEV/,
       );
-      expect(text, `${file} must not read __HYPRIAL_DEV_*`).not.toMatch(
-        /__HYPRIAL_DEV/,
+      expect(text, `${file} must not read __MOBE_DEV_*`).not.toMatch(
+        /__MOBE_DEV/,
       );
       expect(text, `${file} must not carry dev module labels`).not.toMatch(
         /devLabels|DevModuleId/,
@@ -58,7 +58,7 @@ describe('product composition source gates', () => {
   it('keeps the fixture URL out of the product sources', () => {
     for (const file of [...PRODUCT_FILES, 'main.tsx', 'dev/parity-composition.tsx'] as readonly string[]) {
       expect(source(file), `${file} must not carry the retired fixture URL`).not.toMatch(
-        /hyprialFixture/,
+        /mobeFixture/,
       );
     }
     for (const file of ['App.tsx', 'app/AppShell.tsx'] as readonly string[]) {
@@ -71,10 +71,10 @@ describe('product composition source gates', () => {
   it('keeps the scenario URL contract out of the formal entry', () => {
     const entry = source('main.tsx');
     expect(entry, 'the formal entry must not carry mock URL strings').not.toMatch(
-      /hyprialScenario|hyprialFirstRun/,
+      /mobeScenario|mobeFirstRun/,
     );
     expect(source('dev/parity-composition.tsx'), 'the parity composition owns the scenario URL contract').toMatch(
-      /hyprialScenario/,
+      /mobeScenario/,
     );
   });
 

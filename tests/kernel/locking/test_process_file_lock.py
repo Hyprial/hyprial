@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import FileLockBusy, ProcessFileLock
+from mobe.kernel import FileLockBusy, ProcessFileLock
 
 _ROOT = Path(__file__).resolve().parents[3]
 _HOLDER = """
 import sys, time
-from hyprial.kernel import ProcessFileLock
+from mobe.kernel import ProcessFileLock
 lock = ProcessFileLock(sys.argv[1])
 lock.acquire(5.0)
 print("held", flush=True)

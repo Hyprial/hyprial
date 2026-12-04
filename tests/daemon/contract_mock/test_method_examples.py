@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     MethodError,
     MethodExample,
     MethodExampleError,
@@ -38,7 +38,7 @@ def test_valid_sets_project_same_schema_examples_and_gaps() -> None:
     listed = _operation(document, "demo.list")
     written = _operation(document, "demo.write")
 
-    assert [case["kind"] for case in listed["x-hyprial-examples"]] == [
+    assert [case["kind"] for case in listed["x-mobe-examples"]] == [
         "success",
         "empty",
         "invalid-params",
@@ -57,7 +57,7 @@ def test_valid_sets_project_same_schema_examples_and_gaps() -> None:
     assert listed["responses"]["200"]["content"]["application/json"]["schema"][
         "examples"
     ] == [{"ok": True, "items": ["alpha"]}, {"ok": True, "items": []}]
-    assert written["x-hyprial-example-gaps"] == {
+    assert written["x-mobe-example-gaps"] == {
         "empty": (
             "the write either returns its removal receipt or fails; it has no "
             "legal empty result"
@@ -446,9 +446,9 @@ def test_mock_echo_projects_to_openapi_and_rejects_invalid_fields() -> None:
     )
     document = export_openapi((spec_with_echo,))
     operation = _operation(document, "demo.echo")
-    assert operation["x-hyprial-mock-echo"] == {"idempotencyKey": "commandId"}
-    declaration = next(entry for entry in document["x-hyprial-methods"] if entry["name"] == "demo.echo")
-    assert declaration["x-hyprial-mock-echo"] == {"idempotencyKey": "commandId"}
+    assert operation["x-mobe-mock-echo"] == {"idempotencyKey": "commandId"}
+    declaration = next(entry for entry in document["x-mobe-methods"] if entry["name"] == "demo.echo")
+    assert declaration["x-mobe-mock-echo"] == {"idempotencyKey": "commandId"}
 
     bad_spec = replace(
         base,

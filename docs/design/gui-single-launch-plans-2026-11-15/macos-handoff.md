@@ -7,7 +7,7 @@
 GUI 单一启动线到目前为止的所有实测都在 Linux x64 上完成。下列各项在 macOS 上的状态全部是 UNKNOWN，
 而且其中一部分（原生壳的 Tauri crate、`.app` / `.dmg` 打包、launchd）在 Linux 上根本无法构建或运行：
 
-- 安装态与源码态的 `hyprial gui`（Python session host、自动拉起 daemon、`gui dev` 的 Vite 转发）在 macOS 上是否可用；
+- 安装态与源码态的 `mobe gui`（Python session host、自动拉起 daemon、`gui dev` 的 Vite 转发）在 macOS 上是否可用；
 - 原生壳 #2840（PR 6b）的 Tauri crate 能否编译，WebView 行为是否符合设计；
 - macOS arm64 安装包（PR 6c）；
 - 每个 home 一个 OS 服务 #2830（Z-8a–c）的 launchd 实机验收。
@@ -29,16 +29,16 @@ GUI 单一启动线到目前为止的所有实测都在 Linux x64 上完成。�
 
 | # | 检查 | 做法 |
 |---|---|---|
-| A1 | 安装态 `hyprial gui` | `uv run --no-project --python 3.12 --with playwright==<与本机 Chromium 匹配的版本> python scripts/verify/verify_installed_gui.py --wheel <macOS arm64 wheel> --evidence <文件>`。wheel 取自 CI 的 macOS arm64 构建产物，或按 `scripts/build/build-wheel.sh` 在本机构建（需要干净工作区、Node 24、Rust 1.93.1） |
-| A2 | 安装态由 GUI 自己拉起 daemon | A1 的脚本是先启动 daemon 再启动 GUI。另做一次：隔离 home 已登录、daemon 未运行，直接 `hyprial gui --no-open --json`，确认 daemon 被拉起、GUI 退出后 daemon 仍在 |
-| A3 | 源码态 `hyprial gui` | 源码 checkout 上 `hyprial gui --no-open --json`：浏览器打开 `launch.url`，Start 页渲染，`/daemon/*` 返回 200，SIGTERM 后子进程全部回收、daemon 存活 |
-| A4 | 源码态 `hyprial gui dev` | 同上，另确认热更新 WebSocket 连上；SIGTERM 后没有残留的 vite / esbuild / node 进程；杀掉 Vite 进程组后 GUI 以 `GUI_ASSETS_EXITED` 结束并清理 |
+| A1 | 安装态 `mobe gui` | `uv run --no-project --python 3.12 --with playwright==<与本机 Chromium 匹配的版本> python scripts/verify/verify_installed_gui.py --wheel <macOS arm64 wheel> --evidence <文件>`。wheel 取自 CI 的 macOS arm64 构建产物，或按 `scripts/build/build-wheel.sh` 在本机构建（需要干净工作区、Node 24、Rust 1.93.1） |
+| A2 | 安装态由 GUI 自己拉起 daemon | A1 的脚本是先启动 daemon 再启动 GUI。另做一次：隔离 home 已登录、daemon 未运行，直接 `mobe gui --no-open --json`，确认 daemon 被拉起、GUI 退出后 daemon 仍在 |
+| A3 | 源码态 `mobe gui` | 源码 checkout 上 `mobe gui --no-open --json`：浏览器打开 `launch.url`，Start 页渲染，`/daemon/*` 返回 200，SIGTERM 后子进程全部回收、daemon 存活 |
+| A4 | 源码态 `mobe gui dev` | 同上，另确认热更新 WebSocket 连上；SIGTERM 后没有残留的 vite / esbuild / node 进程；杀掉 Vite 进程组后 GUI 以 `GUI_ASSETS_EXITED` 结束并清理 |
 | A5 | 相关测试 | `uv run --with libcst==1.9.0 pytest -n 2 tests/shell/gui tests/integration/request_http/onboarding`；`npm --prefix gui test` |
 
 macOS 上需要特别留意的点：AF_UNIX socket 路径长度上限比 Linux 短（隔离 home 用短路径）；`/tmp` 实际是 `/private/tmp`；
 进程组与 `SIGTERM` 的回收；文件锁；默认 shell 与 `PATH` 中的 Node / Rust 版本。
 
-发现的缺陷：macOS 独有且修复点在 `src/hyprial/shell/impl/gui/**` 或测试里的，在本 PR 修，先写失败用例再修；
+发现的缺陷：macOS 独有且修复点在 `src/mobe/shell/impl/gui/**` 或测试里的，在本 PR 修，先写失败用例再修；
 其余在 PR 评论里报告，不自行扩大范围。
 
 ### 第二段：原生壳 #2840（PR 6b）
@@ -55,7 +55,7 @@ macOS 上需要特别留意的点：AF_UNIX socket 路径长度上限比 Linux �
    手工检查清单（Start 页、刷新保持会话、登录点击打开系统浏览器、外链打开系统浏览器、主框架不能被外部地址替换、
    第二次启动聚焦已有窗口、退出不留进程）；桥接探测（页面调用 Tauri 内部 `invoke` 必须被拒绝，调用成功是发布阻塞项）。
 
-依赖：壳通过 `hyprial gui --no-open --json --port 0 --stdin-stop` 启动后端。`--port 0` 与 `--stdin-stop`
+依赖：壳通过 `mobe gui --no-open --json --port 0 --stdin-stop` 启动后端。`--port 0` 与 `--stdin-stop`
 属于 **PR 6a（Python 侧，GUI 线正在做）**。6a 合入前，第二段里需要这两个参数的检查标 BLOCKED，先做第一段和阻塞项修复。
 
 ### 第三段：macOS arm64 安装包（PR 6c）
@@ -63,8 +63,8 @@ macOS 上需要特别留意的点：AF_UNIX socket 路径长度上限比 Linux �
 按 `shell-6.md` §D.4 的 6c-1 至 6c-6，在 #2840 合入后另开 PR：运行时锁文件、`stage_runtime.py`、`verify_runtime.py`、
 只在 Mac runner 上运行且**从不发布**的候选 workflow、`packaging/clients/README.md`。
 
-- 应用标识：bundle id `com.hyprial.hyprialos`，显示名 “HyprialOS”（owner 决定；计划正文里的旧名以此为准）。
-- 应用使用**自己的** `HYPRIAL_HOME`，与默认 home 分开（daemon 要求包版本精确一致，且每个 home 只有一个锁持有者）。
+- 应用标识：bundle id `com.hyprial.mobe`，显示名 “mobe”（owner 决定；计划正文里的旧名以此为准）。
+- 应用使用**自己的** `MOBE_HOME`，与默认 home 分开（daemon 要求包版本精确一致，且每个 home 只有一个锁持有者）。
 - 签名：现阶段只做 ad-hoc 签名（`signingIdentity: "-"`）。Developer ID 签名与公证需要的凭据由 owner 配置为 runner secrets，
   仓库中只按名称引用，**不得写入仓库、日志或 PR**；没有凭据时相关项标 BLOCKED。
 - 目标只有 macOS arm64 与 Linux x64；本交接只做 macOS arm64。Windows 不处理，已有的 Windows 测试与门禁不删除。
@@ -77,11 +77,11 @@ macOS 上需要特别留意的点：AF_UNIX socket 路径长度上限比 Linux �
 
 ## 红线
 
-- **绝不读取、改写、安装、卸载、启动或停止默认 home（`~/.hyprial`）及其 OS 服务（`com.hyprial.hyprial.daemon`）**，
+- **绝不读取、改写、安装、卸载、启动或停止默认 home（`~/.mobe`）及其 OS 服务（`com.hyprial.mobe.daemon`）**，
   也不碰真实凭据与用户级配置。所有运行都用专用的非默认 home（例如 `$HOME/.hz-mac-*` 这样的临时目录），测试后自行清理。
 - 共享机器上不做需要重启的操作。
 - 不用 skip / xfail、自动重试、删除测试、放宽断言、扩大 allowlist 或单纯延长 timeout 来变绿。BLOCKED 不是 PASS。
-- 不改 `src/hyprial/daemon/impl/request_http/**`、`daemon/impl/http_contract/**`、`daemon/impl/request_catalog/**`、
+- 不改 `src/mobe/daemon/impl/request_http/**`、`daemon/impl/http_contract/**`、`daemon/impl/request_catalog/**`、
   kernel `ipc_errors.py`、`shell/impl/cli/commands/common/support.py`、`contract/daemon-request/openapi.json`
   （CLI → daemon request 集成正在逐组改动）。确需改动时在 PR 评论里提出。
 - 原生壳只是最简包装：0 个 IPC 命令，不另起 GUI、后端或 inbox，不复制页面。

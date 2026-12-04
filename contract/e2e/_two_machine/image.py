@@ -11,8 +11,8 @@ def labeled_image_entries(ports, ) -> list[tuple[str, str]]:
     dangling ones included (a dangling image is just an overwritten tag,
     and it keeps its labels).
 
-    Selection is keyed on ``hyprial.e2e001.inputs`` — the label only this
-    runner's builds carry — never on the broader ``hyprial-e2e001=1``
+    Selection is keyed on ``mobe.e2e001.inputs`` — the label only this
+    runner's builds carry — never on the broader ``mobe-e2e001=1``
     (批复 §1b): an image missing the inputs label must never be a sweep
     candidate, no matter what other labels it has.
     """
@@ -41,7 +41,7 @@ def run_docker(ports, *, rebuild: bool) -> None:
     ports.docker_available()
     ports.pre_clean()
     ports.build_image(force=rebuild)
-    ports.docker(["network", "create", "--internal", "--label", "hyprial-e2e001=1", ports.NETWORK], timeout=60.0)
+    ports.docker(["network", "create", "--internal", "--label", "mobe-e2e001=1", ports.NETWORK], timeout=60.0)
     ports.start_relay()
     ports.run_container(ports.NODES[0])
     ports.run_container(ports.NODES[1])
@@ -220,7 +220,7 @@ def run_container(ports,
             ports.NETWORK,
             *flags,
             "--label",
-            "hyprial-e2e001=1",
+            "mobe-e2e001=1",
             ports.IMAGE,
         ],
         timeout=120.0,
@@ -267,10 +267,10 @@ def container_environment(ports,
     """Every E2E-001 container's environment, built the way _daemon_runner
     builds IsolatedDaemon's: the isolation defines the identity.
 
-    #361 made the node's owner mandatory (HYPRIAL_OWNER, else settings.json
+    #361 made the node's owner mandatory (MOBE_OWNER, else settings.json
     "owner", else the daemon refuses to start) and U5 removed `init --owner`;
-    the container mounts a fresh HYPRIAL_HOME with no settings.json, so
-    without HYPRIAL_OWNER the daemon never comes up ("user identity is not
+    the container mounts a fresh MOBE_HOME with no settings.json, so
+    without MOBE_OWNER the daemon never comes up ("user identity is not
     set" -- isolated-macos task 9379/9294, red on every nightly since).
     The value is fixed, never inherited from the host shell: GHOST_ACTOR
     already mints `agent:e2e:...`, and driver_uri reads the owner back from
@@ -279,20 +279,20 @@ def container_environment(ports,
     therefore wins (the same rule _daemon_runner documents).
     """
     environment = {
-        "HYPRIAL_OWNER": "e2e",
-        "HYPRIAL_NODE_ID": node,
-        "HYPRIAL_HOME": "/data/home",
+        "MOBE_OWNER": "e2e",
+        "MOBE_NODE_ID": node,
+        "MOBE_HOME": "/data/home",
         "HARNESS_STATE_DIR": "/data/state",
         **tailcat.environment(ports),
         **(extra_env or {}),
     }
     if ports._ci_capture_enabled():
-        environment["HYPRIAL_E2E_TRACE_PRESENCE"] = "1"
+        environment["MOBE_E2E_TRACE_PRESENCE"] = "1"
     return environment
 
 def prefixed_volumes(ports, ) -> list[str]:
     probe = ports.sh(
-        ["docker", "volume", "ls", "-q", "--filter", "label=hyprial-e2e001=1"],
+        ["docker", "volume", "ls", "-q", "--filter", "label=mobe-e2e001=1"],
         check=False,
     )
     return [item for item in probe.stdout.split() if item]
@@ -334,7 +334,7 @@ def proxy_build_args(ports, environ: Mapping[str, str], platform: str = sys.plat
 def _ca_build_args(ports, environ: Mapping[str, str]) -> list[str]:
     """Mount optional build trust without persisting certificates in the image."""
 
-    configured = environ.get("HYPRIAL_E2E_DOCKER_CA_BUNDLE")
+    configured = environ.get("MOBE_E2E_DOCKER_CA_BUNDLE")
     if not configured:
         return []
     try:
@@ -343,7 +343,7 @@ def _ca_build_args(ports, environ: Mapping[str, str]) -> list[str]:
         raise ports.DockerError(f"Docker CA bundle is unavailable: {configured}") from error
     if not certificate.is_file() or "," in str(certificate):
         raise ports.DockerError(f"Docker CA bundle must be a regular file without commas: {certificate}")
-    return ["--secret", f"id=hyprial_e2e_ca,src={certificate}"]
+    return ["--secret", f"id=mobe_e2e_ca,src={certificate}"]
 
 
 def build_image(ports, *, force: bool) -> None:

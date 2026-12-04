@@ -11,17 +11,17 @@ import sqlite3
 import threading
 from pathlib import Path
 
-from hyprial.daemon.impl.inbox import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.authority.read import InboxReadProjection
-from hyprial.daemon.impl.inbox.links.pull import (
+from mobe.daemon.impl.inbox import MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.authority.read import InboxReadProjection
+from mobe.daemon.impl.inbox.links.pull import (
     DeliveryStatus,
     DeliveryStatusStore,
     HoldReason,
     TerminalState,
     merge_delivery_status,
 )
-from hyprial.daemon.impl.inbox.service import ConsumptionState, InboxService
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.inbox.service import ConsumptionState, InboxService
+from mobe.kernel import ipc_errors
 
 
 def _store() -> tuple[DeliveryStatusStore, sqlite3.Connection]:

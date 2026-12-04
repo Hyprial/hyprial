@@ -16,17 +16,17 @@ from uuid import NAMESPACE_URL, uuid5
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     DaemonRequestError,
     IPC_MESSAGE_READ_BODY,
     IPC_MESSAGE_SETTLE_HINT,
     ipc_errors,
 )
-from hyprial.kernel.impl.contracts.channels import worker_channel
-from hyprial.daemon.impl.adapters.lark.contracts.wire import ActorTarget, HarnessRequest
-from hyprial.daemon.impl.adapters.lark.worker import daemon_link
-from hyprial.daemon.impl.inbox import InboxMessage
-from hyprial.daemon.impl.ipc.router import _IPC_STATS_METHODS
+from mobe.kernel.impl.contracts.channels import worker_channel
+from mobe.daemon.impl.adapters.lark.contracts.wire import ActorTarget, HarnessRequest
+from mobe.daemon.impl.adapters.lark.worker import daemon_link
+from mobe.daemon.impl.inbox import InboxMessage
+from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
 
 from ..support import (
     FakeInbox,
@@ -63,7 +63,7 @@ def test_the_lark_worker_sends_a_derived_summary(
         expected = str(
             uuid5(
                 NAMESPACE_URL,
-                f"hyprial:send:{operation_id}:{request.to.actor_id}:0",
+                f"mobe:send:{operation_id}:{request.to.actor_id}:0",
             )
         )
         return {
@@ -84,7 +84,7 @@ def test_the_lark_worker_sends_a_derived_summary(
     monkeypatch.setattr(daemon_link, "_ipc", fake_ipc)
     daemon_link._Harness(tmp_path / "daemon.sock").send_request(request)
 
-    from hyprial.daemon.impl.inbox.contracts.summary import summary_from_text
+    from mobe.daemon.impl.inbox.contracts.summary import summary_from_text
 
     assert captured["method"] == "message.send"
     params = captured["params"]
@@ -172,7 +172,7 @@ def test_the_worker_channel_forwards_reply_mentions_and_no_mention() -> None:
 
 
 def test_the_two_new_methods_are_routed_and_counted(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.application.messaging.visibility import _CONSUMER_METHODS
+    from mobe.daemon.impl.application.messaging.visibility import _CONSUMER_METHODS
 
     assert IPC_MESSAGE_READ_BODY in _IPC_STATS_METHODS
     assert IPC_MESSAGE_SETTLE_HINT in _IPC_STATS_METHODS
@@ -193,10 +193,10 @@ def test_the_two_new_methods_are_routed_and_counted(tmp_path: Path) -> None:
 def test_link_governed_exempts_an_internal_actor_in_both_directions() -> None:
     """Rulings 45/51: reserved daemon actor names stay exempt on any node."""
 
-    from hyprial.daemon.impl.application.messaging.inbox_surface.send_receipts import (
+    from mobe.daemon.impl.application.messaging.inbox_surface.send_receipts import (
         _is_governed_agent_pair,
     )
-    from hyprial.kernel import RESERVED_AGENT_ACTOR_NAMES
+    from mobe.kernel import RESERVED_AGENT_ACTOR_NAMES
 
     worker = "agent:op:node-1:worker"
     peer = "agent:op:node-2:peer"
@@ -220,7 +220,7 @@ def test_link_governed_exempts_an_internal_actor_in_both_directions() -> None:
 
 
 def _loud_identity(sender: str = "agent:op:node-1:driver"):  # type: ignore[no-untyped-def]
-    from hyprial.daemon import AttemptIdentity
+    from mobe.daemon import AttemptIdentity
 
     return AttemptIdentity(
         delivery_id="req-loud",
@@ -234,8 +234,8 @@ def _loud_identity(sender: str = "agent:op:node-1:driver"):  # type: ignore[no-u
 
 
 def test_the_two_loud_notices_carry_a_derived_summary(tmp_path: Path) -> None:
-    from hyprial.daemon import no_progress_notice, unavailable_notice
-    from hyprial.daemon.impl.inbox.contracts.summary import (
+    from mobe.daemon import no_progress_notice, unavailable_notice
+    from mobe.daemon.impl.inbox.contracts.summary import (
         SUMMARY_MAX_BYTES,
         summary_from_text,
     )
@@ -262,9 +262,9 @@ def test_the_two_loud_notices_carry_a_derived_summary(tmp_path: Path) -> None:
 
 
 def test_the_human_loud_path_delivers_the_notice_text_unchanged() -> None:
-    from hyprial.daemon import unavailable_notice
-    from hyprial.daemon.impl.runtime.forwards import _BridgeForwardsMixin
-    from hyprial.daemon.impl.runtime.settlement import _owner_facing_notice_text
+    from mobe.daemon import unavailable_notice
+    from mobe.daemon.impl.runtime.forwards import _BridgeForwardsMixin
+    from mobe.daemon.impl.runtime.settlement import _owner_facing_notice_text
 
     notice = unavailable_notice(
         _loud_identity(sender="adapter:lark:chat-1"),

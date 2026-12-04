@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.transfer.archive.bundle import BundleError
+from mobe.daemon.impl.transfer.archive.bundle import BundleError
 
 from .samples import Member, make_bundle, stream, write_tar
 

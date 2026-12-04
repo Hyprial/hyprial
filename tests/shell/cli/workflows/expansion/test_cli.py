@@ -7,13 +7,13 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.workflow.internal.expansion import (
+from mobe.shell.impl.cli.commands.workflow.internal.expansion import (
     parse_expansion_target,
     read_expansion_file,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_expansion_target_is_named_and_rejects_uri_like_values() -> None:
@@ -137,7 +137,7 @@ def test_plan_expansion_for_uses_special_ipc_envelope(monkeypatch, tmp_path: Pat
                 "graphId": "parent",
                 "nodeId": "build",
                 "yaml": source.read_text(encoding="utf-8"),
-                "actor": "user:hyprial-unit-owner",
+                "actor": "user:mobe-unit-owner",
             },
         )
     ]

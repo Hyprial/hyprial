@@ -18,7 +18,7 @@ GitHub 上可能维护公开与私有两个仓库（D9）。本次修订据此�
 不是执行授权。
 
 同日 owner 在同一 cloud session 中又确认四项（D10–D13）：W8 的两项签名建议按建议采纳；
-迁移后证据的落点按建议采纳；私有仓库名为 `hyprial-ops`；**先迁移，再发布 0.5.5.4**。
+迁移后证据的落点按建议采纳；私有仓库名为 `mobe-ops`；**先迁移，再发布 0.5.5.4**。
 D13 推翻了本文此前“迁移排在 0.5.5.4 收敛之后”的安排，相关段落已改写。
 
 同日 owner 给出切换顺序（D14）：**先在内部仓库清理隐私信息，然后把仓库全部内容（不带
@@ -26,7 +26,7 @@ D13 推翻了本文此前“迁移排在 0.5.5.4 收敛之后”的安排，相�
 第 6 节原先“先并行对跑 CI、再切写入口”的 Phase 1→Phase 2 顺序，见 6.0 节。owner 同时
 批准开始清理。
 
-随后 owner 又确认两项（D15、D16），建好了私有仓库 `Hyprial/hyprial-ops`，并明确授权起草
+随后 owner 又确认两项（D15、D16），建好了私有仓库 `Hyprial/mobe-ops`，并明确授权起草
 会话向 GitHub 上 Hyprial 组织的仓库推送。同步前检查的演练结果见 6.0 节末尾。
 
 ## 0. 一句话
@@ -68,7 +68,7 @@ PR、CI、issue 与 agent 身份——迁到 GitHub，同时保留现有 release
 | 对象 | 现状 | 依据 |
 | --- | --- | --- |
 | 内部 Forgejo 源仓 | 开发主线；`dev` 为默认分支；dev-first；22 个 open PR（2026-11-15T17:46Z）；18 个 CI workflow 文件 | 内部 Forgejo API/仓库配置 |
-| 公网 GitHub `Hyprial/hyprial` | public；默认分支 `main`；只有 `main` 一个分支；0 个 Actions workflow；0 个 ruleset；issues 开启、discussions 关闭；允许 fork；组织为 Free plan | GitHub API 2026-11-15 |
+| 公网 GitHub `Hyprial/mobe` | public；默认分支 `main`；只有 `main` 一个分支；0 个 Actions workflow；0 个 ruleset；issues 开启、discussions 关闭；允许 fork；组织为 Free plan | GitHub API 2026-11-15 |
 | 公网内容 | 最后一次 push 2026-11-08T07:38:55Z；`VERSION` 0.5.5.3.4；29 个 tag，含 `v*` 与 `stable`/`nightly`/`internal` 等 release；README 明确写“read-only release mirror” | GitHub API/README |
 | 同步链 | tag push（`v*`/`internal`/`nightly`/`stable`）→ 发布 workflow → 黑名单快照 → 内网标识扫描 + gitleaks → `uv build` → 推 GitHub `main` 与可移动 tag | 内部发布 workflow 及其注释 |
 | agent 身份模型 | 内部 Forgejo 有按 agent 注册的账号和提交身份；公网 GitHub 目前只有组织/个人账号，尚无 agent 账号或 App 设计 | 内部 Forgejo 用户/提交记录；GitHub 组织设置 |
@@ -174,7 +174,7 @@ Phase 0 门的核对结果：
                                                 │
                     ┌───────────────────────────┘
                     ▼
-私有仓库 `hyprial-ops`（写权限只给少数维护者；全部自托管 runner 只注册在这里）
+私有仓库 `mobe-ops`（写权限只给少数维护者；全部自托管 runner 只注册在这里）
       ├─ 真实环境 E2E 的运行与配置值（代码在公开仓库）：按公开仓库的完整 SHA 检出
       ├─ 打包、签名、公证（W8）：按 SHA256 取产物 → 签名 → 上传 GitHub Release
       ├─ 部署凭据与真实标识名单（现 private markers）
@@ -224,9 +224,9 @@ D1–D7 按下表记录。D6 的最终拓扑仍由 Phase 0 测量结果决定；
 | D6 | 内网访问 | 直连 GitHub / 内部只读镜像；建议 **先测量再定** | **先测量稳定性/延迟再定**；若不稳，保留内部只读镜像；绝不双写 | 开发机与 agent 访问 GitHub 的稳定性/延迟未知；最终拓扑必须由 Phase 0 读数决定 |
 | D8 | 贡献者范围 | 只接受内部贡献者 / 开放外部贡献；owner 直接给出 | **迁移后短期只有内部贡献者提交 PR**（2026-11-24） | 决定 W8 的签名方案与 runner 边界可以多简单。注意这是政策，不是 GitHub 的强制能力：public 仓库任何人都能从 fork 开 PR，必须靠 fork workflow 审批与“公开仓库不挂自托管 runner”来落实 |
 | D9 | 内部→公网发布链与仓库数量 | 保留 denylist 过滤链 / 退役并改为分仓库；owner 直接给出 | **迁移后不再从内部仓库推送到公网，denylist 作为机制退役；GitHub 上可能维护公开与私有两个仓库**（2026-11-24） | 现有 42 条 denylist 里有开发必需的目录（CI 工具及其测试、E2E、GUI 文档与测试）。GitHub 成为唯一写入口后“过滤后发布”不再成立，每条必须在切换前定去向 |
-| D10 | 打包与签名（W8） | 手动签名 / 公开仓库 environment secret / 经私有仓库自动化；建议切换时手动、之后经私有仓库 | **按建议采纳**（2026-11-24）：切换时维持手动打包与签名；之后若自动化，经 `hyprial-ops` 在打包 Mac 上签名，另行立项 | 签名身份的隔离是公开前的硬门（KP-100），方案必须先定 |
-| D11 | 迁移后证据的落点 | 全部公开 / 全部私有 / 按是否含真实标识分开；建议分开 | **按建议采纳**（2026-11-24）：公开仓库的 `docs/notes/` 从空开始，只收不含真实主机名/人员的证据；含真实标识的原始证据写入 `hyprial-ops`，公开侧只留结论与指向 | `AGENTS.md` 现规定证据归 `docs/notes/`；切换时必须同步改写这条规则，否则 agent 会把原始证据推到公开仓库 |
-| D12 | 私有仓库名称 | owner 直接给出 | **`hyprial-ops`**（2026-11-24） | 文档、runner 注册与跨仓库引用都要用到 |
+| D10 | 打包与签名（W8） | 手动签名 / 公开仓库 environment secret / 经私有仓库自动化；建议切换时手动、之后经私有仓库 | **按建议采纳**（2026-11-24）：切换时维持手动打包与签名；之后若自动化，经 `mobe-ops` 在打包 Mac 上签名，另行立项 | 签名身份的隔离是公开前的硬门（KP-100），方案必须先定 |
+| D11 | 迁移后证据的落点 | 全部公开 / 全部私有 / 按是否含真实标识分开；建议分开 | **按建议采纳**（2026-11-24）：公开仓库的 `docs/notes/` 从空开始，只收不含真实主机名/人员的证据；含真实标识的原始证据写入 `mobe-ops`，公开侧只留结论与指向 | `AGENTS.md` 现规定证据归 `docs/notes/`；切换时必须同步改写这条规则，否则 agent 会把原始证据推到公开仓库 |
+| D12 | 私有仓库名称 | owner 直接给出 | **`mobe-ops`**（2026-11-24） | 文档、runner 注册与跨仓库引用都要用到 |
 | D13 | 迁移与 0.5.5.4 的先后 | 先收敛发布再迁移 / 先迁移再发布；本文此前写的是前者 | **先迁移，再发布 0.5.5.4**（2026-11-24） | 0.5.5.4 因 KP-027（native engine 的五平台 wheel 发布未接通）被阻断，而五平台构建正是 GitHub-hosted runner 能补上的容量。代价见 W4 与第 8 节 |
 | D14 | 切换顺序 | 先并行对跑 CI 再切换（本文原方案）/ 清理后直接同步并归档；owner 直接给出 | **清理 → 全量同步（不带历史）→ 立刻归档 Forgejo → 在 GitHub 上修改**（2026-11-24）。起草方建议“最小一组 CI 在 GitHub 跑绿后再归档”，owner 选择同步后立刻归档 | 始终只有一个写入口，不维护两套 CI；代价是切换后到 GitHub CI 接通之前没有合并门，见 6.0 节与第 8 节 |
 | D15 | E2E 里的 Lark App id | 改为环境变量注入 / 保留写死并豁免；建议保留 | **保留写死并在扫描里豁免**（2026-11-24） | E2E 的隔离守卫靠写死的测试 App id 与生产 App id 确保只跑在测试 App 上；App id 不是密钥。改成注入会削弱这道守卫 |
@@ -292,7 +292,7 @@ denylist 条目的建议去向（按组）。逐条清单见
 | J 只因 gitleaks 误报被排除的测试与夹具 | 7 条（合成 token、nodekey 形状夹具、CRDT frontier 证据等） | **公开** | 内容是合成的；需确认 GitHub secret scanning/push protection 不拦截，否则改夹具形状或登记为误报 |
 | K 归档与生成物 | `scripts/archived/`、`scripts/refactor/preview/`、`.idea/` | 删除或**私有** | 已退役脚本仍写着内部主机；生成物与 IDE 配置不应入库 |
 | L 未做公开审查的夹具 | 数据库 dump 夹具、P20 探针夹具及其测试 | 审查后定 | 审查通过则公开，否则改为合成夹具 |
-| M 非构建输入 | `crates/hyprial-py/tests/` | **公开** | 当初排除只因不是 cargo 构建输入，没有敏感内容的记录 |
+| M 非构建输入 | `crates/mobe-py/tests/` | **公开** | 当初排除只因不是 cargo 构建输入，没有敏感内容的记录 |
 
 - 验收：42 条 denylist 逐条有去向、责任人与完成记录；公开种子提交无未豁免命中；公开
   仓库在不访问私有仓库的情况下完成全量构建与 required checks；现有 release 仍可安装；
@@ -417,19 +417,19 @@ denylist 条目的建议去向（按组）。逐条清单见
      值或已公开的值，每条写明理由。gitleaks 的每条发现逐条读过并记录结论；出现记录
      之外的文件或规则即阻断。公开不可撤回，这是整个方案里唯一挡泄漏的门。
    - 现有 allowlist 的 156 条豁免沿用：它们对应的内容已在公网 `main` 上。
-   - 排除清单、豁免清单、扫描脚本与 gitleaks 逐条结论存放在 `hyprial-ops` 的
+   - 排除清单、豁免清单、扫描脚本与 gitleaks 逐条结论存放在 `mobe-ops` 的
      `migration/`，不进公开仓库（真实标识名单在其中）。
 3. **同步**
-   - 公开快照作为一个提交推到 `Hyprial/hyprial` 的 `dev`，以当前公网 `main` 为父提交
+   - 公开快照作为一个提交推到 `Hyprial/mobe` 的 `dev`，以当前公网 `main` 为父提交
      （D2：不带内部历史）。提交信息记录来源 SHA 与排除清单的摘要，不写内部主机。
-   - 被排除的 11 条私有条目作为 `hyprial-ops` 的初始提交。
+   - 被排除的 11 条私有条目作为 `mobe-ops` 的初始提交。
 4. **立刻归档 Forgejo**（内部仓库转只读；回滚即取消归档）。未合并的内部 open PR 在
    归档前合并、关闭或记下分支名，需要的在 GitHub 上重开。
 5. **在 GitHub 上修改**，按这个顺序：
    - 最小一组合并门：结构门、模块边界门、ruff、pytest、PR 卫生。
    - 指向已移出路径（`docs/notes/`、`docs/evidence/` 等）的引用、`AGENTS.md` 的证据规则
      （D11）、`fj`→`gh` 与 agent skill。
-   - 其余 workflow；真实环境 E2E 与自托管 runner 接到 `hyprial-ops`。
+   - 其余 workflow；真实环境 E2E 与自托管 runner 接到 `mobe-ops`。
    - 身份 spike（D7）与 D6 的内网访问测量改为切换后的验证，不再是切换前的门。
 
 owner 接受的代价：第 4 步之后、第 5 步第一项完成之前，GitHub 上没有任何合并门。这段
@@ -612,7 +612,7 @@ D1–D7 已于 2026-11-16、D8–D13 已于 2026-11-24 记录（第 4 节），�
 
 11. D11 的落地细节：`AGENTS.md` 中证据规则的新写法；agent 如何判断一份证据含不含真实
     标识；公开侧“结论与指向”的格式。切换时与 `AGENTS.md` 的其他改动一起提交。
-12. `hyprial-ops` 的写权限名单；它是否同时承载部署（现 `edge/`）的 CI。（名称已由 D12
+12. `mobe-ops` 的写权限名单；它是否同时承载部署（现 `edge/`）的 CI。（名称已由 D12
     确定，范围见逐条去向清单。）
 13. 跨仓库触发与结果回写的机制（dispatch、轮询或手动）以及所需 token/App 的权限。
 14. （已由 D10 确定。）五平台 native wheel 在 GitHub-hosted runner 上的实测：各平台

@@ -22,15 +22,15 @@ from pathlib import Path
 import pytest
 
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.authority.read import InboxReadProjection
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.daemon.impl.inbox.authority.read import InboxReadProjection
+from mobe.shell.impl.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 
@@ -139,7 +139,7 @@ class _HistoryHarness:
 
 @pytest.fixture
 def harness(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _HistoryHarness:
-    monkeypatch.setenv("HYPRIAL_SENDER_AUTH_MODE", "enforce")
+    monkeypatch.setenv("MOBE_SENDER_AUTH_MODE", "enforce")
     state = tmp_path / "state"
     workspace = tmp_path / "workspace"
     workspace.mkdir()
@@ -345,7 +345,7 @@ def test_history_keeps_consumed_requests_and_real_replies(
         InboxMessage(
             message_id="n-1",
             conversation_id=CONVERSATION,
-            sender=f"system:hyprial:{NODE}",
+            sender=f"system:mobe:{NODE}",
             recipient=harness.actor,
             payload=b'{"message":"system notice"}',
             intent="system",
@@ -925,7 +925,7 @@ def test_remote_sender_copy_is_idempotent_across_replayed_sends(
 def test_remote_sender_copies_do_not_consume_the_outbox_hold_cap(
     harness: _HistoryHarness, tmp_path: Path
 ) -> None:
-    from hyprial.daemon.impl.inbox.links.pull import HoldPolicy
+    from mobe.daemon.impl.inbox.links.pull import HoldPolicy
 
     transport = _remote_delivery(harness, tmp_path)
     harness.inbox.hold_policy = HoldPolicy(max_items=2)

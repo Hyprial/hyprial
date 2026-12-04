@@ -10,7 +10,7 @@ from contextlib import closing
 
 import pytest
 
-from hyprial.daemon.impl.org.network.service import OrgNetworkError
+from mobe.daemon.impl.org.network.service import OrgNetworkError
 from tests.daemon.org.network.test_org_lifecycle import (
     BOB, OWNER, _acl_member_users, _member_users, _service, home, runtime,
 )
@@ -19,7 +19,7 @@ from tests.support.tailnet_membership import confirmation, member
 __all__ = ['home', 'runtime']
 ORG = 'group-devices'
 USER = 'user:' + BOB
-GROUP = 'hyprial/' + ORG
+GROUP = 'mobe/' + ORG
 
 
 class SQLiteGroups:
@@ -49,7 +49,7 @@ class SQLiteGroups:
 
 def setup(runtime, home, devices=('b1', 'b2')):
     groups = SQLiteGroups(home / 'groups.sqlite')
-    groups.add_member(GROUP, 'hyprial/' + OWNER)
+    groups.add_member(GROUP, 'mobe/' + OWNER)
     service = _service(runtime, home, casdoor=groups)
     created = service.create(ORG)
     service.invite(ORG, USER)
@@ -184,7 +184,7 @@ def test_retry_after_unavailable_revoke_preserves_selection(runtime, home):
 
 
 def test_preview_recovers_a_committed_revoke_whose_reply_was_lost(runtime, home):
-    from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
+    from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
     service, table, groups = setup(runtime, home)
     preview = service.remove(ORG, USER, device_ids=['b1'])
     original = service._membership_request
@@ -280,11 +280,11 @@ def test_membership_action_trace_positive_and_negative_controls(runtime, home, m
         return original(org, space_id, user)
 
     monkeypatch.setattr(service, '_remove_orgfs_member', recording_remove)
-    before = groups.member_state(GROUP, 'hyprial/' + BOB)
+    before = groups.member_state(GROUP, 'mobe/' + BOB)
     preview = service.remove(ORG, USER, **({'device_ids': ['b1']} if selected else {}))
     assert groups.deletes == writes == []
     result = service.remove(ORG, USER, confirmed=True, **confirmation(preview))
-    after = SQLiteGroups(home / 'groups.sqlite').member_state(GROUP, 'hyprial/' + BOB)
+    after = SQLiteGroups(home / 'groups.sqlite').member_state(GROUP, 'mobe/' + BOB)
     if selected:
         assert groups.deletes == []
         assert writes == []
@@ -301,7 +301,7 @@ def test_membership_action_trace_positive_and_negative_controls(runtime, home, m
 
 
 def test_ipc_preview_and_confirmation_select_only_requested_devices(runtime, home):
-    from hyprial.daemon.impl.org.network.ipc import ipc_org_remove
+    from mobe.daemon.impl.org.network.ipc import ipc_org_remove
     from tests.daemon.org.network.test_org_lifecycle import _IpcApp
     _service0, table, _groups = setup(runtime, home)
     app = _IpcApp(runtime, home, owner=OWNER)
@@ -316,7 +316,7 @@ def test_ipc_preview_and_confirmation_select_only_requested_devices(runtime, hom
 
 
 def test_orgfs_and_journal_reopen_preserve_user_memberships(runtime, home):
-    from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
+    from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
     service, _table, _groups = setup(runtime, home)
     preview = service.remove(ORG, USER, device_ids=['b1'])
     done = service.remove(ORG, USER, confirmed=True, **confirmation(preview))

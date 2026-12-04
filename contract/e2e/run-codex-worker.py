@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """E2E-012: codex app-server worker launch, roundtrip, and recover.
 
-The dedicated Codex gate over the daemon-mediated path: `hyprial agent start codex
+The dedicated Codex gate over the daemon-mediated path: `mobe agent start codex
 --headless` (managed app-server), exact schema-v1 desired state, a correlated
 Harness roundtrip, and daemon-restart recovery with a fresh child PID.  The
 thread-identity assertion is capability-driven: native SESSION_LIFECYCLE
@@ -40,7 +40,7 @@ from _diagnostic_text import clip, one_line
 from _runner_shared import org as _org
 from _daemon_runner import (desired_state_document, 
     IsolatedDaemon,
-    hyprial_executable,
+    mobe_executable,
     short_temp_root,
     teardown_guard,
 )
@@ -51,9 +51,9 @@ from _deepseek import (
     deepseek_environment,
     selection_args,
 )
-from hyprial.daemon.impl.harnesses.capabilities import support
-from hyprial.kernel import SupportLevel
-from hyprial.kernel import Capability
+from mobe.daemon.impl.harnesses.capabilities import support
+from mobe.kernel import SupportLevel
+from mobe.kernel import Capability
 
 WORKER_NAME = "e2e-codex-worker"
 WORKER_NICKNAME = "e2e-codex"
@@ -118,7 +118,7 @@ DRIVER = "e2e012-driver"
 
 
 def codex_binary() -> Path | None:
-    configured = os.environ.get("HYPRIAL_CODEX_BIN")
+    configured = os.environ.get("MOBE_CODEX_BIN")
     if configured:
         candidate = Path(configured).expanduser()
         return candidate if candidate.is_file() else None
@@ -507,8 +507,8 @@ def wait_rollout(
 
 def main() -> int:
     report = Report()
-    executable = hyprial_executable()
-    reply_timeout = float(os.environ.get("HYPRIAL_CODEX_REPLY_TIMEOUT", "180"))
+    executable = mobe_executable()
+    reply_timeout = float(os.environ.get("MOBE_CODEX_REPLY_TIMEOUT", "180"))
     worker_args = ("-a", "never", "-s", "workspace-write")
     resume_supported = codex_session_resume_supported()
     persisted_ref: str | None = None
@@ -516,7 +516,7 @@ def main() -> int:
 
     codex = codex_binary()
     if codex is None:
-        reason = "codex executable is not on PATH (or HYPRIAL_CODEX_BIN is invalid)"
+        reason = "codex executable is not on PATH (or MOBE_CODEX_BIN is invalid)"
         report.add("BLOCKED", "preflight.codex-auth", reason)
         report.add("BLOCKED", "codex.launch", reason)
         report.block(DEPENDENT_CHECKS, reason)
@@ -543,7 +543,7 @@ def main() -> int:
     # A short root keeps state/daemon.sock under the AF_UNIX path limit even
     # after macOS resolves /var/folders/... to /private/var/folders/....
     with tempfile.TemporaryDirectory(
-        prefix="hyprial-e2e-012-", dir=short_temp_root()
+        prefix="mobe-e2e-012-", dir=short_temp_root()
     ) as temporary:
         root = Path(temporary)
         daemon = IsolatedDaemon(executable, root, "codex-e2e012-node")
@@ -558,7 +558,7 @@ def main() -> int:
         report.add(
             "PASS",
             "preflight.isolated-daemon",
-            f"HYPRIAL_HOME={root / 'home'} HARNESS_STATE_DIR={root / 'state'}",
+            f"MOBE_HOME={root / 'home'} HARNESS_STATE_DIR={root / 'state'}",
         )
         # resolve-or-reject (Allen b): the CLI probe sender must be a
         # registered identity — no more bare node_id as sender.

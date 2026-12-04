@@ -17,7 +17,7 @@ from uuid import uuid4
 
 import yaml
 
-from hyprial.kernel import is_agent_id_segment, parse_agent_uri
+from mobe.kernel import is_agent_id_segment, parse_agent_uri
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _daemon_runner import IsolatedDaemon
@@ -98,9 +98,9 @@ def assert_failed_worker_attempt(root, graph_id, name, owner, protocol):
 
 
 def main():
-    root = Path(tempfile.mkdtemp(prefix="pac-full-", dir=os.environ.get("HYPRIAL_E2E_ROOT", "/tmp")))
+    root = Path(tempfile.mkdtemp(prefix="pac-full-", dir=os.environ.get("MOBE_E2E_ROOT", "/tmp")))
     executable = Path(
-        os.environ.get("HYPRIAL_BIN", str(ROOT / ".venv/bin/hyprial"))
+        os.environ.get("MOBE_BIN", str(ROOT / ".venv/bin/mobe"))
     ).resolve()
     daemon = IsolatedDaemon(executable, root, "pac-test", listen="", connect="")
     binary = root / "bin"
@@ -136,7 +136,7 @@ def main():
         refused = daemon.command(
             "workflow", "run", str(preflight), "--yes", "--json", exits=(1,)
         )
-        assert refused.get("code") == "HYPRIAL_HOME_NOT_INITIALIZED"
+        assert refused.get("code") == "MOBE_HOME_NOT_INITIALIZED"
         assert not (root / "home").exists()
         started = True
         result = daemon.command("init", "--no-service", "--listen", "", "--connect", "", "--json")
@@ -376,7 +376,7 @@ nodes:
         coordinator = daemon.command("routine", "status", "coordinate", "--json")
         assert coordinator["name"] == "coordinate", coordinator
         assert parse_agent_uri(coordinator["produces"]) == (
-            daemon.env["HYPRIAL_OWNER"], daemon.node_id, "routine-coordinate"
+            daemon.env["MOBE_OWNER"], daemon.node_id, "routine-coordinate"
         ), coordinator
         removed = daemon.command("routine", "remove", "coordinate", "--json")
         assert removed["removed"] is True, removed

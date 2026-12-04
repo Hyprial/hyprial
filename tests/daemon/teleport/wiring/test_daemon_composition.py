@@ -11,9 +11,9 @@ Contract pinned here:
 
 - ``DaemonApplication._start_teleport_target(transport)`` builds the real
   ``RegistryTargetHost`` from the application (``node_id``, ``owner``, its
-  agent registry, ``hyprial_home``, and ``runtime_available(h) =
+  agent registry, ``mobe_home``, and ``runtime_available(h) =
   shutil.which(h) is not None``), calls ``start_teleport_target(transport,
-  host=..., hyprial_home=app.hyprial_home)`` and keeps the result as
+  host=..., mobe_home=app.mobe_home)`` and keeps the result as
   ``app._teleport_target``.
 - The daemon startup wiring under ``daemon/impl/application/wiring/`` calls
   ``self._start_teleport_target(`` with the startup transport.
@@ -28,13 +28,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.transfer.archive.envelope import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.transfer.archive.envelope import (
     ensure_recipient_key,
     recipient_key_path,
 )
-from hyprial.daemon.impl.transport import KeySpace
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.transport import KeySpace
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 
 from ..support import teleport
 from ..target.support import RecordingSession, key, prepare_request, protocol
@@ -52,7 +52,7 @@ def _application(tmp_path: Path) -> DaemonApplication:
         socket_path=tmp_path / "daemon.sock",
         node_id=NODE,
         owner=OWNER,
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         zenoh_listen=(endpoint,),
         zenoh_connect=(),
         **daemon_dependencies(),
@@ -83,7 +83,7 @@ def _prepare(session: RecordingSession, operation_id: str, **overrides) -> dict:
 
 
 def test_start_purges_staging_and_registers_the_handler(app: DaemonApplication) -> None:
-    root = teleport().staging_root(app.hyprial_home, app.state_dir)
+    root = teleport().staging_root(app.mobe_home, app.state_dir)
     (root / "op-stale").mkdir(parents=True)
     (root / "op-stale" / "stream").write_bytes(b"left by a previous daemon")
     session = RecordingSession()
@@ -119,9 +119,9 @@ def test_registered_service_speaks_for_this_daemon(
     reply = protocol().decode_prepare_reply(teleport().encode_frame(ok))
     assert reply.target_node == NODE
     assert reply.recipient_public_key == ensure_recipient_key(
-        recipient_key_path(app.hyprial_home)
+        recipient_key_path(app.mobe_home)
     )[1]
-    assert list(teleport().staging_root(app.hyprial_home, app.state_dir).iterdir()) == []
+    assert list(teleport().staging_root(app.mobe_home, app.state_dir).iterdir()) == []
 
 
 def test_close_closes_the_teleport_registration(app: DaemonApplication) -> None:
@@ -135,7 +135,7 @@ def test_startup_wiring_calls_the_teleport_target_start() -> None:
     wiring_dir = (
         Path(__file__).resolve().parents[4]
         / "src"
-        / "hyprial"
+        / "mobe"
         / "daemon"
         / "impl"
         / "application"

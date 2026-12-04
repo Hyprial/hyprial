@@ -17,7 +17,7 @@ uv run python scripts/verify/regenerate_adapter_model_goldens.py
 Explicit actual-base evidence run (not part of default CI acceptance):
 
 ```sh
-HYPRIAL_SCHEMA2_EVIDENCE=1 uv run pytest \
+MOBE_SCHEMA2_EVIDENCE=1 uv run pytest \
   tests/daemon/desired_state/test_adapter_rollback.py -q
 ```
 

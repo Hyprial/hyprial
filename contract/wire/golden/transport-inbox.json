@@ -1,5 +1,5 @@
 {
-  "schema": "hyprial-wire-golden-scope/v1",
+  "schema": "mobe-wire-golden-scope/v1",
   "owner": "transport-inbox",
   "cases": [
     "WG-001",

@@ -11,7 +11,7 @@
   it no longer selects copy, notices or actions.
  */
 import { useEffect, useRef } from 'react';
-import brandMark from '../../../assets/brand/hyprial-mark.svg';
+import brandMark from '../../../assets/brand/mobe-mark.svg';
 import {
   Button,
   Icon,
@@ -221,7 +221,7 @@ export function FirstRunOnboarding(props: FirstRunOnboardingProps) {
       <h1 className="ui-visually-hidden">首次设置</h1>
 
       <header className="dev01-v17-brand">
-        <img className="dev01-v17-brand-mark" src={brandMark} alt="Hyprial" />
+        <img className="dev01-v17-brand-mark" src={brandMark} alt="mobe" />
       </header>
 
       {source?.notice && (

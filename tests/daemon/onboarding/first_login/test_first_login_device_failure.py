@@ -10,10 +10,10 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.provisioning import (
+from mobe.daemon.impl.application.onboarding.provisioning import (
     DeviceProvisioningError,
 )
-from hyprial.kernel import RequestPortError, ipc_errors
+from mobe.kernel import RequestPortError, ipc_errors
 from tests.daemon.onboarding.first_login.first_login_support import (
     RecordingDevice,
     UserKeyRecorder,

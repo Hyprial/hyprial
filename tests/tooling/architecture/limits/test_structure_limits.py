@@ -15,27 +15,27 @@ NATIVE_SHELL_ROOT = "clients/native"
 
 class StructuralLimitsTests(unittest.TestCase):
     def tree(self):
-        directory = tempfile.TemporaryDirectory(prefix="hyprial-structure-gate-")
+        directory = tempfile.TemporaryDirectory(prefix="mobe-structure-gate-")
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
         for path in GATE.PRODUCT_ROOTS:
             (root / path).mkdir(parents=True, exist_ok=True)
         (root / "tests").mkdir()
-        (root / "src/hyprial/__init__.py").write_text("\n")
+        (root / "src/mobe/__init__.py").write_text("\n")
         return root
 
     def test_optional_roots_may_be_absent(self):
-        directory = tempfile.TemporaryDirectory(prefix="hyprial-structure-gate-")
+        directory = tempfile.TemporaryDirectory(prefix="mobe-structure-gate-")
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
-        (root / "src/hyprial").mkdir(parents=True)
-        (root / "src/hyprial/__init__.py").write_text("\n")
+        (root / "src/mobe").mkdir(parents=True)
+        (root / "src/mobe/__init__.py").write_text("\n")
         (root / "tests").mkdir()
         self.assertEqual(GATE.scan(root)["violations"], [])
 
     def test_exact_limits_pass(self):
         root = self.tree()
-        module = root / "src/hyprial/kernel"
+        module = root / "src/mobe/kernel"
         module.mkdir()
         for index in range(7):
             (module / f"part{index}.py").write_text("# line\n" * 1000)
@@ -43,7 +43,7 @@ class StructuralLimitsTests(unittest.TestCase):
 
     def test_eighth_direct_file_fails_even_if_it_is_readme(self):
         root = self.tree()
-        module = root / "src/hyprial/studio"
+        module = root / "src/mobe/studio"
         module.mkdir(parents=True)
         for index in range(7):
             (module / f"part{index}.mjs").write_text("export {};\n")
@@ -52,34 +52,34 @@ class StructuralLimitsTests(unittest.TestCase):
 
     def test_1001_lines_fails_without_final_newline(self):
         root = self.tree()
-        (root / "src/hyprial/main.cjs").write_text("// line\n" * 1000 + "// last")
+        (root / "src/mobe/main.cjs").write_text("// line\n" * 1000 + "// last")
         self.assertTrue(any(row["kind"] == "code-line-count" for row in GATE.scan(root)["violations"]))
 
     def test_directory_count_is_direct_not_recursive(self):
         root = self.tree()
         for index in range(9):
-            module = root / f"src/hyprial/group{index}"
+            module = root / f"src/mobe/group{index}"
             module.mkdir()
             (module / "__init__.py").write_text("\n")
         self.assertEqual(GATE.scan(root)["violations"], [])
 
     def test_data_only_directory_is_not_a_code_module(self):
         root = self.tree()
-        fixtures = root / "src/hyprial/session/fixtures"
+        fixtures = root / "src/mobe/session/fixtures"
         fixtures.mkdir(parents=True)
         for index in range(10):
             (fixtures / f"case{index}.json").write_text("{}\n")
         self.assertEqual(GATE.scan(root)["violations"], [])
 
     def test_product_roots_and_missing_sources_fail_closed(self):
-        with tempfile.TemporaryDirectory(prefix="hyprial-empty-structure-") as raw:
+        with tempfile.TemporaryDirectory(prefix="mobe-empty-structure-") as raw:
             self.assertTrue(GATE.scan(Path(raw))["violations"])
 
     def test_native_shell_is_the_only_optional_product_root(self):
         root = self.tree()
         report = GATE.scan(root)
         self.assertEqual(report["violations"], [], report)
-        self.assertEqual(report["productRoots"], ("src/hyprial",), report)
+        self.assertEqual(report["productRoots"], ("src/mobe",), report)
         self.assertEqual(
             set(report["optionalProductRoots"]),
             {NATIVE_SHELL_ROOT},
@@ -87,22 +87,22 @@ class StructuralLimitsTests(unittest.TestCase):
         )
         self.assertNotIn("legacyProductRoots", report)
 
-    def test_missing_src_hyprial_still_fails_with_only_the_native_root_optional(self):
+    def test_missing_src_mobe_still_fails_with_only_the_native_root_optional(self):
         root = self.tree()
-        (root / "src/hyprial").rename(root / "src/hyprial-moved")
+        (root / "src/mobe").rename(root / "src/mobe-moved")
         self.assertTrue(any(
-            row["kind"] == "missing-product-root" and row["path"] == "src/hyprial"
+            row["kind"] == "missing-product-root" and row["path"] == "src/mobe"
             for row in GATE.scan(root)["violations"]
         ))
 
     def test_symlink_product_code_is_rejected(self):
         root = self.tree()
-        (root / "src/hyprial/linked.cjs").symlink_to(root / "src/hyprial/not-found.py")
+        (root / "src/mobe/linked.cjs").symlink_to(root / "src/mobe/not-found.py")
         self.assertTrue(any(row["kind"] == "source-symlink" for row in GATE.scan(root)["violations"]))
 
     def test_renaming_first_party_module_vendor_does_not_hide_it(self):
         root = self.tree()
-        module = root / "src/hyprial/kernel/vendor"
+        module = root / "src/mobe/kernel/vendor"
         module.mkdir(parents=True)
         (module / "oversized.py").write_text("# line\n" * 1001)
         self.assertTrue(any(row["kind"] == "code-line-count" for row in GATE.scan(root)["violations"]))
@@ -220,7 +220,7 @@ class StructuralLimitsTests(unittest.TestCase):
     def test_symlink_tests_root_fails_closed(self):
         root = self.tree()
         (root / "tests").rmdir()
-        (root / "tests").symlink_to(root / "src/hyprial", target_is_directory=True)
+        (root / "tests").symlink_to(root / "src/mobe", target_is_directory=True)
         self.assertTrue(any(row["path"] == "tests" and row["kind"] == "missing-test-root" for row in GATE.scan(root)["violations"]))
 
     def test_first_party_go_fixture_is_code(self):
@@ -253,18 +253,18 @@ class StructuralLimitsTests(unittest.TestCase):
 
     def test_go_sidecar_packages_count_readme_toward_seven(self):
         root = self.tree()
-        package = root / "sidecar/hyprial-tailcat/internal/proto"
+        package = root / "sidecar/mobe-tailcat/internal/proto"
         package.mkdir(parents=True)
         for index in range(7):
             (package / f"part{index}.go").write_text("package proto\n")
         (package / "README.md").write_text("Protocol documentation\n")
-        self.assertTrue(any(row["path"] == "sidecar/hyprial-tailcat/internal/proto"
+        self.assertTrue(any(row["path"] == "sidecar/mobe-tailcat/internal/proto"
                             and row["kind"] == "module-file-count"
                             for row in GATE.scan(root)["violations"]))
 
     def test_go_sidecar_seven_files_pass_and_are_counted_once(self):
         root = self.tree()
-        package = root / "sidecar/hyprial-tailcat/cmd/hyprial-tailcat"
+        package = root / "sidecar/mobe-tailcat/cmd/mobe-tailcat"
         package.mkdir(parents=True)
         (package / "main.go").write_text("package main\n" * 1000)
         for index in range(6):
@@ -276,7 +276,7 @@ class StructuralLimitsTests(unittest.TestCase):
 
     def test_sidecar_cli_collection_is_not_a_go_package(self):
         root = self.tree()
-        runners = root / "sidecar/hyprial-tailcat/e2e"
+        runners = root / "sidecar/mobe-tailcat/e2e"
         runners.mkdir(parents=True)
         for index in range(8):
             (runners / f"run{index}.py").write_text("# independent runner\n")
@@ -284,11 +284,11 @@ class StructuralLimitsTests(unittest.TestCase):
 
     def test_go_sidecar_package_cannot_hide_under_vendor_name(self):
         root = self.tree()
-        package = root / "sidecar/hyprial-tailcat/internal/vendor"
+        package = root / "sidecar/mobe-tailcat/internal/vendor"
         package.mkdir(parents=True)
         for index in range(8):
             (package / f"part{index}.go").write_text("package vendor\n")
-        self.assertTrue(any(row["path"] == "sidecar/hyprial-tailcat/internal/vendor"
+        self.assertTrue(any(row["path"] == "sidecar/mobe-tailcat/internal/vendor"
                             and row["kind"] == "module-file-count"
                             for row in GATE.scan(root)["violations"]))
 

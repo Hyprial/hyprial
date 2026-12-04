@@ -9,13 +9,13 @@ taken read-only on 2026-09-27.
 
 ### A workflow describes all workers, but starts them lazily
 
-`src/hyprial/pac/workflow_schema.py:load_workflow_text` validates at most 100
+`src/mobe/pac/workflow_schema.py:load_workflow_text` validates at most 100
 task nodes. A node with an explicit `owner` is borrowed; the schema forbids it
 from also declaring `worker` or `launch`. Every other executable node refers to
 a workflow-owned worker, implicitly using its node id or explicitly sharing a
 named entry from `workers`.
 
-`src/hyprial/pac/workflow_graph.py:compile_workflow` atomically creates the PAC
+`src/mobe/pac/workflow_graph.py:compile_workflow` atomically creates the PAC
 graph and all actor-node records before external effects. For each distinct
 owned worker it creates `_actor.<worker-key>`, stores the immutable launch
 artifact, and derives the local actor name as:
@@ -28,10 +28,10 @@ The actor node is a predecessor of every executable node assigned to that
 worker. This establishes the graph's complete node-to-actor map, but it does not
 create an agent or start a process.
 
-The process is lazy. `src/hyprial/pac/lifecycle.py:ActorCoordinator.reconcile`
+The process is lazy. `src/mobe/pac/lifecycle.py:ActorCoordinator.reconcile`
 creates an `actor_activations` row only if the graph is open and `_ready`
 returns true. For managed workflows, `_ready` calls
-`src/hyprial/pac/workflow_graph.py:actor_ready`, which returns true when any
+`src/mobe/pac/workflow_graph.py:actor_ready`, which returns true when any
 assigned pending/requested step has all non-actor inputs satisfied and has not
 expired. `ActorCoordinator._reconcile_up` then resolves the launch and calls the
 daemon's ordinary lifecycle start port. A downstream B worker in A -> B is
@@ -46,20 +46,20 @@ objects:
 | Object | Current location and owner | Current end-of-graph behavior |
 | --- | --- | --- |
 | PAC ownership and activation | `state/pac-graph.sqlite3`: `nodes(kind='actor')`, `actor_activations`, and actor lifecycle journal rows. Owned by `ActorCoordinator`. | Activation is driven to `down`; rows remain indefinitely. |
-| Agent identity | `state/agents.sqlite3`: one `agents` row keyed by the actor name. `src/hyprial/daemon/application.py:_ensure_agent` creates or updates it after lifecycle start settles. | Kept. |
-| Agent home | `<hyprial-home>/agents/<actor>/`, with `state/`, `config/`, `secrets/`, optional `workspace/`, and `state/home-receipt.json`. The matching `lifecycle_resources` row in `agents.sqlite3` is the authority; `src/hyprial/agents/home.py:AgentHomeProvisioner.provision` creates it and `validate` enforces its receipt/token fence. | Kept with an active home resource. |
-| Agent-home P2 roots | `src/hyprial/agents/environment.py:compose_worker_child_launch` obtains the daemon-resolved runtime context and replaces `HOME`, XDG roots, and native harness roots with paths under the agent's home. Explicit secret grants are resolved into the child environment without logging values. | Content remains in the home; no workflow cleanup exists. |
-| Harness desired state | The non-Lark `HarnessLaunchSpec` in `state/desired-state.json`, including status and the latest worker session reference when available. `src/hyprial/daemon/desired_state.py:confirm_harness_lifecycle` records a successful start. | Lifecycle deactivation removes/stops the active harness intent, but the agent identity and its historical session fields remain. |
+| Agent identity | `state/agents.sqlite3`: one `agents` row keyed by the actor name. `src/mobe/daemon/application.py:_ensure_agent` creates or updates it after lifecycle start settles. | Kept. |
+| Agent home | `<mobe-home>/agents/<actor>/`, with `state/`, `config/`, `secrets/`, optional `workspace/`, and `state/home-receipt.json`. The matching `lifecycle_resources` row in `agents.sqlite3` is the authority; `src/mobe/agents/home.py:AgentHomeProvisioner.provision` creates it and `validate` enforces its receipt/token fence. | Kept with an active home resource. |
+| Agent-home P2 roots | `src/mobe/agents/environment.py:compose_worker_child_launch` obtains the daemon-resolved runtime context and replaces `HOME`, XDG roots, and native harness roots with paths under the agent's home. Explicit secret grants are resolved into the child environment without logging values. | Content remains in the home; no workflow cleanup exists. |
+| Harness desired state | The non-Lark `HarnessLaunchSpec` in `state/desired-state.json`, including status and the latest worker session reference when available. `src/mobe/daemon/desired_state.py:confirm_harness_lifecycle` records a successful start. | Lifecycle deactivation removes/stops the active harness intent, but the agent identity and its historical session fields remain. |
 | Session metadata | `agents.last_harness`, `agents.last_session_id`, plus the harness-specific session reference projected by the harness supervisor and synchronized into desired state. Native session material lives below the P2 harness roots in the agent home. | Agent and native session material remain. The measured workflow population currently has no `last_session_id` values. |
 | Grants | `agent_capability_grants`, `agent_secret_grants`, and append-only `agent_grant_journal` in `agents.sqlite3`; private secret entries may live below the agent home. Foreign keys bind live grants to the exact agent incarnation. | Live grants cascade only when the agent row is destroyed; the grant journal intentionally survives normal destroy for audit. |
-| Routes and liveness | A persona route is re-derived from every agent row by `src/hyprial/daemon/application.py:_restore_persona_routes`; lifecycle start also registers a process route through `LifecycleProcessManager`. | The process route is dropped on deactivation. The persona route remains because the agent row remains and is restored on daemon restart. |
+| Routes and liveness | A persona route is re-derived from every agent row by `src/mobe/daemon/application.py:_restore_persona_routes`; lifecycle start also registers a process route through `LifecycleProcessManager`. | The process route is dropped on deactivation. The persona route remains because the agent row remains and is restored on daemon restart. |
 | Mail | `state/inbox.sqlite3` can contain `inbox`, `outbox`, `custody`, delivery-status, and failure-settlement rows naming the full actor URI. | Normal worker stop does not delete these rows. Unconsumed rows expire by inbox policy; acknowledged inbox history is deliberately retained until the same message id is reused. |
-| Worker JSONL | `state/logs/workers/<runtime>-<actor>.jsonl`, selected by `src/hyprial/log/__init__.py:route_path`. | Kept. Successive generations append to the same file. |
+| Worker JSONL | `state/logs/workers/<runtime>-<actor>.jsonl`, selected by `src/mobe/log/__init__.py:route_path`. | Kept. Successive generations append to the same file. |
 
 The existing irreversible cleanup surface is operator-oriented agent destroy,
-not PAC collection. `src/hyprial/daemon/application.py:_destroy_agent` stops
+not PAC collection. `src/mobe/daemon/application.py:_destroy_agent` stops
 connectors, drops the persona route, drains currently pending inbox messages,
-and invokes `src/hyprial/agents/registry.py:AgentRegistry.destroy`.
+and invokes `src/mobe/agents/registry.py:AgentRegistry.destroy`.
 `AgentRegistry.destroy` deletes the agent row and cascaded live grants, revokes
 the home receipt, then `AgentHomeProvisioner.cleanup` deletes home content with
 receipt-last crash recovery. It has no archive step, and its own contract says
@@ -67,7 +67,7 @@ there is no tombstone or revival path.
 
 ### Graph end stops processes but does not collect workers
 
-`src/hyprial/pac/workflow_runtime.py:close_workflow` records the workflow's
+`src/mobe/pac/workflow_runtime.py:close_workflow` records the workflow's
 terminal state, settles unfinished workflow-node projections as done or
 cancelled, sets `graphs.closed_at`, and appends `graph_closed` plus
 `workflow_changed` events. It is reached for explicit graph close, a settled
@@ -77,7 +77,7 @@ workflow, terminate-on-failure, deadline failure, or
 the graph when policy is `terminate`.
 
 On its next reconciliation pass,
-`src/hyprial/pac/lifecycle.py:ActorCoordinator.reconcile` notices a closed graph
+`src/mobe/pac/lifecycle.py:ActorCoordinator.reconcile` notices a closed graph
 and changes every existing activation from `up` to a durable `down/pending`
 operation. `_reconcile_down` calls the ordinary runtime stop, and
 `_complete_down` records `actor_down`, marks the activation `down/done`, and
@@ -92,7 +92,7 @@ PAC worker collector.
 
 ### What PAC history keeps today
 
-`src/hyprial/pac/store.py:PacGraphStore` owns
+`src/mobe/pac/store.py:PacGraphStore` owns
 `state/pac-graph.sqlite3`. It retains graph structure and ownership
 (`graphs`, `nodes`, `edges`), append-only flag and typed journal events
 (`flag_events`, `journal`), notification plans and delivery ids
@@ -100,11 +100,11 @@ PAC worker collector.
 projections, request ids and input fences, fixed deadlines, bounded node output,
 remote return custody, and outcome receipts.
 
-`src/hyprial/pac/workflow_graph.py:compile_workflow` stores the canonical
+`src/mobe/pac/workflow_graph.py:compile_workflow` stores the canonical
 workflow specification and per-worker launch documents under
 `state/workflow-artifacts/<specification-digest>/`. A node `brief_ref` is an
 opaque reference such as `workflow:<graph>#<node>`; at dispatch,
-`src/hyprial/pac/workflow_runtime.py:WorkflowSender.send` resolves the immutable
+`src/mobe/pac/workflow_runtime.py:WorkflowSender.send` resolves the immutable
 specification and constructs the task brief plus predecessor evidence. Evidence
 references are retained as opaque strings in node flags, workflow-node
 `reason_ref`, workflow terminal `reason_ref`, and outcome receipts. PAC does not
@@ -113,7 +113,7 @@ evidence reference.
 
 `state/workflows.sqlite3` is separate: it is the sealed, read-only legacy
 workflow archive/write barrier created by
-`src/hyprial/pac/legacy_workflows.py:cutover`. It is read by
+`src/mobe/pac/legacy_workflows.py:cutover`. It is read by
 workflow history commands, not by the PAC executor, and currently has no TTL.
 
 No PAC graph-history prune exists. On the measured machine the PAC store has 83
@@ -130,21 +130,21 @@ currently depends on four stores:
    events, request/delivery identities, briefs, flags, outputs, and evidence
    references. Retention is unbounded.
 2. `state/logs/daemon.jsonl`: workflow delivery/lifecycle/daemon events emitted
-   through `src/hyprial/daemon/application.py:_log`. The daemon constructs
+   through `src/mobe/daemon/application.py:_log`. The daemon constructs
    `Logger.daemon` without a rotation hook.
 3. `state/logs/workers/<runtime>-<actor>.jsonl`: worker generation and turn
    events emitted by each harness's `Logger.worker`, also without a rotation
-   hook. `src/hyprial/daemon/top.py:read_worker_turn_stats` deliberately reads
+   hook. `src/mobe/daemon/top.py:read_worker_turn_stats` deliberately reads
    only the latest generation for live counters, but earlier generations stay
    on disk.
 4. `state/inbox.sqlite3`: request/reply payloads, custody, consumption,
    delivery-status, and failure settlement. Unconsumed inbox rows have a
    deadline and the delivery-status default retention is seven days
-   (`src/hyprial/inbox/pull.py:HoldPolicy`), but acknowledged inbox rows are not
-   swept (`src/hyprial/inbox/service.py:InboxService.prune_inbox`). This is not a
+   (`src/mobe/inbox/pull.py:HoldPolicy`), but acknowledged inbox rows are not
+   swept (`src/mobe/inbox/service.py:InboxService.prune_inbox`). This is not a
    coherent PAC-log TTL.
 
-`src/hyprial/log/__init__.py:Logger._append` exposes a `rotation_hook`, but no
+`src/mobe/log/__init__.py:Logger._append` exposes a `rotation_hook`, but no
 production daemon or worker logger supplies one. The only existing log archive
 operation, `migrate_pre_trajectory_logs`, is a one-time format migration rather
 than ongoing retention. The measured active files were about 241 MiB for
@@ -153,7 +153,7 @@ cannot currently distinguish or preserve a graph history as one retained unit.
 
 ### Restart restoration has no idle threshold
 
-`src/hyprial/daemon/application.py:_restore_harnesses` loads desired state and
+`src/mobe/daemon/application.py:_restore_harnesses` loads desired state and
 passes every non-Lark `HarnessLaunchSpec` whose last recorded status is
 `running` to the harness supervisor's restore operation. Age, last activity,
 graph terminality, inbox state, and agent keep-list membership are not inputs.
@@ -161,11 +161,11 @@ A successfully running worker from before restart is therefore relaunched no
 matter how long it has been idle.
 
 PR #879 adds `agents.last_active_at_ms`, the best-effort coalesced writer in
-`src/hyprial/agents/registry.py:AgentRegistry.record_activity`, conservative
+`src/mobe/agents/registry.py:AgentRegistry.record_activity`, conservative
 activity hints, inactive filtering in
-`src/hyprial/daemon/application.py:_agent_is_inactive`, and the atomic
+`src/mobe/daemon/application.py:_agent_is_inactive`, and the atomic
 `state/agent-keep.json` managed by
-`src/hyprial/agents/activity.py:AgentKeepList`. Those facts are available on
+`src/mobe/agents/activity.py:AgentKeepList`. Those facts are available on
 this design branch but are not yet consulted by `_restore_harnesses`. The live
 daemon measured for this document is still version 0.4.6: its current
 `agents.sqlite3` lacks the new `last_active_at_ms` column, its installed CLI has
@@ -280,7 +280,7 @@ every executable node and:
 - local or remote location when known;
 - roster digest and graph id.
 
-`hyprial workflow inspect` exposes the roster. `WorkflowSender.send` includes the
+`mobe workflow inspect` exposes the roster. `WorkflowSender.send` includes the
 same roster projection and digest in every task brief, so A and B see the same
 node-to-actor map even if B has not received work. The daemon creates the normal
 persona/process routes for every local graph-owned worker during eager lifecycle
@@ -498,7 +498,7 @@ The daemon maintenance scheduler invokes the collector at most once per six-hour
 window with a durable window id; overlapping ticks coalesce. The public dry run:
 
 ```
-hyprial workflow worker gc plan --observed-at <ms> --json
+mobe workflow worker gc plan --observed-at <ms> --json
 ```
 
 lists every evaluated workflow-owned actor, eligible or not, with graph state
@@ -525,7 +525,7 @@ is still the same approved plan; a batch must not admit newly eligible actors.
 
 ### Retained history bundle
 
-For 30 days after `graphs.closed_at`, `hyprial workflow status`, `inspect`, and
+For 30 days after `graphs.closed_at`, `mobe workflow status`, `inspect`, and
 history must remain useful without the agent registry or home. The retained PAC
 bundle is:
 
@@ -629,7 +629,7 @@ still allows an explicit start or pending-work wake.
 
 ### User-visible reporting
 
-`hyprial agent list --json` retains suppressed desired connectors with:
+`mobe agent list --json` retains suppressed desired connectors with:
 
 ```
 restoreStatus: idle-suppressed
@@ -726,7 +726,7 @@ of one "stalled/paused" bucket (confirmed: «确认，写进#885后开始派pac�
 | `archived` | Collected. | n/a | Done. | Record and home kept in the archive for 7 days. |
 
 **Source of `blocked`.** The existing fail-loud path already classifies an
-exhausted quota as `PROVIDER_USAGE_LIMIT` (`src/hyprial/availability_loud.py`),
+exhausted quota as `PROVIDER_USAGE_LIMIT` (`src/mobe/availability_loud.py`),
 and a quota watchdog exists. `blocked(provider-quota)` is set durably from that
 signal, keyed by agent entity token, and cleared by an explicit human action or
 a successful probe. Credential failures map to `blocked(credential-invalid)`

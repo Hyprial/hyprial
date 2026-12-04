@@ -6,8 +6,8 @@ import json
 import sys
 from pathlib import Path
 
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.api import HarnessDelivery
+from mobe.kernel import HarnessLaunchSpec
 
 FAKE_ACP = Path(__file__).resolve().parent / "fake_acp_server.py"
 

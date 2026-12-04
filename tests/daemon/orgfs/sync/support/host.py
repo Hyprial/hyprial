@@ -21,7 +21,7 @@ import threading
 
 from pycrdt import Doc, Map, Text
 
-from hyprial.daemon.impl.orgfs.sync import covers, decode_vector, encode_vector
+from mobe.daemon.impl.orgfs.sync import covers, decode_vector, encode_vector
 
 from tests.daemon.orgfs.sync.support.outcomes import Accepted, Pending, Rejected
 
@@ -177,7 +177,7 @@ class MemoryHost:
             return [json.loads(nodes[key]) for key in sorted(nodes.keys())]
 
     def vectors(self) -> dict[str, dict[int, int]]:
-        from hyprial.daemon.impl.orgfs.sync import decode_vector
+        from mobe.daemon.impl.orgfs.sync import decode_vector
 
         with self.lock:
             return {

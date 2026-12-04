@@ -21,9 +21,9 @@ from pathlib import Path
 
 import pytest
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
-from hyprial.kernel import (
+from mobe.kernel import (
     LocalIpcListener,
     LocalIpcPeer,
     LocalIpcStream,
@@ -31,7 +31,7 @@ from hyprial.kernel import (
     listen_local_ipc,
     local_ipc_path_limit,
 )
-from hyprial.kernel.impl.manysys.ipc import local_ipc_backend
+from mobe.kernel.impl.manysys.ipc import local_ipc_backend
 
 from .memory_backend import MemoryPipeBackend
 
@@ -52,7 +52,7 @@ def local_backend(request: pytest.FixtureRequest) -> Iterator[str]:
 
 @pytest.fixture
 def ipc_root() -> Iterator[Path]:
-    root = Path(tempfile.mkdtemp(prefix="hyprial-lipc-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-lipc-", dir=mobe_test_tmp_root()))
     try:
         yield root
     finally:

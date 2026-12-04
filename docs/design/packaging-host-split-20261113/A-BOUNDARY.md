@@ -8,12 +8,12 @@
 ## 1. 结论
 
 A 分支只承载**打包宿主**：native 窗口/boot/GUI host/setup 页、打包脚本、宿主 CI。
-A 不带业务 GUI，不带 `src/hyprial` 业务或后端契约，不向业务页面注入旧 native account
+A 不带业务 GUI，不带 `src/mobe` 业务或后端契约，不向业务页面注入旧 native account
 bridge。
 
 旧 native account/onboarding 代码作为**遗留冻结层**保留在 A 的源码里，但：
 
-- 默认构建不注入 `window.__hyprialAccount`；
+- 默认构建不注入 `window.__mobeAccount`；
 - 主窗口 capability 不授予 `allow-account-invoke`；
 - `network-worker.py`、旧 account/onboarding 窗口只作为遗留路径，不被新 setup 页或 B 消费；
 - 后续删除单独排期，不作为新路线依赖。
@@ -26,8 +26,8 @@ bridge。
 | A 遗留（冻结） | `clients/native/src-tauri/src/account/**`、`onboarding/**`、`platform_account/**`、`runtime/product/**` 中的 `network-worker.py` 路径、`capabilities/power-pack/account.json`、`onboarding.json` | 保留源码；默认不注入主页面；不进入 B 的 capability |
 | 必须迁出 A | `gui/src/features/product-bootstrap/**`、`gui/src/app/native-capabilities.ts`、`gui/src/platform/product-bootstrap/**`、对应 `gui/tests/**` | 归 B（2727 权威）；A 只保留行为参考，不复制 React 组件 |
 | A 新实现 | `clients/native/setup-ui/**`（plain ES modules） | 行为参考 StartupWizard，但不 import `gui/**` |
-| 禁止进入 A | `gui/**`、`src/hyprial/**`、`contract/**`（C 的契约载体）、`tests/daemon/**`、`tests/shell/onboarding/**` | 变更应落在 B/C 分支 |
-| 目标输入 | 目标分支的 `gui/dist`、`src/hyprial` wheel、`uv.lock` | 只在打包时经 staging 注入，提交进 A 即失败 |
+| 禁止进入 A | `gui/**`、`src/mobe/**`、`contract/**`（C 的契约载体）、`tests/daemon/**`、`tests/shell/onboarding/**` | 变更应落在 B/C 分支 |
+| 目标输入 | 目标分支的 `gui/dist`、`src/mobe` wheel、`uv.lock` | 只在打包时经 staging 注入，提交进 A 即失败 |
 
 ## 3. 旧 native account bridge 的精确处置
 
@@ -40,10 +40,10 @@ bridge。
 这与主方案 §3.2“不注入”冲突。本批改为：
 
 1. `init_script(mobile, account_bridge)`：主窗口传 `false`，不再注入
-   `window.__hyprialAccount`；
+   `window.__mobeAccount`；
 2. `main.json` 移除 `allow-account-invoke`；
 3. 旧 account/onboarding 窗口若仍保留，只使用各自的 capability，不进入主页面；
-4. smoke 探针改为验证主页面**没有** `__hyprialAccount`，而不是要求它存在；
+4. smoke 探针改为验证主页面**没有** `__mobeAccount`，而不是要求它存在；
 5. 后续删除遗留模块时，再移除 `account_invoke`/`onboarding_invoke` 注册。
 
 ## 4. setup 页边界
@@ -52,7 +52,7 @@ bridge。
 
 - 纯 ES modules，无 Vite/React/Tailwind 构建；
 - 零 runtime npm 依赖；
-- 不 import `gui/**`、`src/hyprial`、`react`、`vite`、`@hyprial/gui-app`；
+- 不 import `gui/**`、`src/mobe`、`react`、`vite`、`@mobe/gui-app`；
 - 只通过 `__TAURI_INTERNALS__.invoke` 调用 `product_prepare_*`、`setup_invoke`；
 - 构建入口 `npm --prefix clients/native run build:setup` → `install-setup-ui.cjs`；
 - 复制到 `src-tauri/ui/setup/`，由 `tauri.conf.json` 的 `frontendDist: "ui"` 嵌入；
@@ -64,7 +64,7 @@ bridge。
 `scripts/ci/check_packaging_host_boundary.py` 在 A 分支的 PR 上检查：
 
 - 相对 dev merge-base 的 changed paths 必须在 A 允许清单内；
-- `gui/**`、`src/hyprial/**`、`contract/**` 改动直接失败；
+- `gui/**`、`src/mobe/**`、`contract/**` 改动直接失败；
 - `clients/native/src-tauri/ui/gui/**` 不得被 git 跟踪；
 - `capabilities/power-pack/main.json` 不得含 `allow-account-invoke`；
 - `windows.rs` 的 `main_window` 必须使用 `core::init_script(false, false)`；
@@ -80,5 +80,5 @@ bridge。
 - `uv run --no-project --python 3.12 pytest tests/tooling/packaging_host/test_check_packaging_host_boundary.py`
   通过；
 - 对当前 A 分支跑门禁为 PASS；
-- 人为在测试 fixture 里加入 `gui/**` 或 `src/hyprial/**` 时门禁失败；
-- 主窗口 smoke 不再依赖 `__hyprialAccount`。
+- 人为在测试 fixture 里加入 `gui/**` 或 `src/mobe/**` 时门禁失败；
+- 主窗口 smoke 不再依赖 `__mobeAccount`。

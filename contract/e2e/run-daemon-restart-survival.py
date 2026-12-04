@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E2E-002: drive a real isolated daemon through hyprial across two restarts."""
+"""E2E-002: drive a real isolated daemon through mobe across two restarts."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 # lives next to this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _daemon_runner import IsolatedDaemon, hyprial_executable, scenario_tempdir
+from _daemon_runner import IsolatedDaemon, mobe_executable, scenario_tempdir
 
 
 # CLI probe persona (registered at daemon start; Allen b).
@@ -19,7 +19,7 @@ DRIVER = "restart-driver"
 
 
 def main() -> int:
-    executable = hyprial_executable()
+    executable = mobe_executable()
     with scenario_tempdir("e2e-002") as temporary:
         daemon = IsolatedDaemon(executable, temporary, "restart-node")
         try:
@@ -94,7 +94,7 @@ def main() -> int:
                 raise AssertionError(f"second acknowledgement failed: {acknowledged}")
 
             daemon.stop()
-            daemon.env["HYPRIAL_HOLD_TTL_MS"] = "1000"
+            daemon.env["MOBE_HOLD_TTL_MS"] = "1000"
             daemon.start()
             final = daemon.ps()
             if final.get("pendingMessages") != []:

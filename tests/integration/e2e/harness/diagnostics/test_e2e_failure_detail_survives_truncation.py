@@ -1,6 +1,6 @@
 """An e2e failure must not be trimmed before the part that explains it.
 
-`Report.add` caps a detail at a thousand characters. `hyprial daemon status --json` orders its
+`Report.add` caps a detail at a thousand characters. `mobe daemon status --json` orders its
 keys `daemon`, `zenoh`, `connectors`, and since endpoints stopped being
 persisted the `zenoh` value carries forty-odd tailnet addresses. The cap
 therefore fell inside `zenoh`, and the E2E-006 / E2E-012 restart-restore

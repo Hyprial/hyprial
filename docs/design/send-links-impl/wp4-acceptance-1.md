@@ -13,7 +13,7 @@
 7. 【B5】补：生产 offer coordinator 的队头阻塞不发生（用假 gate 即可，不需要 WP2）；回收排干；等待 TTL 过期；W 收缩后重评；W 与出站共享。
 8. 【B6】`inboundAwaitingInjection` 在绑定 gate 时只来自内存 `_held`，首次 list 或 tick 评估前为 0，重启后为 0：改为从 inbox 行加只读 governs 与评估状态计算；`read.py` 的 `held_unfetched_count` 补 `fetched_at_ms IS NULL` 过滤；补 ack 与 TTL 清理测试。
 9. 【T17】`test_one_slot_is_shared` 手工注入槽，没有走 `transport.py` 的真实接线也没核 bridge 的槽。改为经真实 `_startup_compose_runtime_bridge` 路径（验收者用 monkeypatch 组合的探针模式可行），断言 coordinator 的 `service_options["link_admission"]` 与 bridge 的槽是同一对象且进程内只有一个 LinkAdmission。
-10. 【验收 6 的字面】`admission.py:156,182` 出现 `admit_send`/`settle_hint` 字样（是测试替身 E2EPermissiveLinkGate 的方法定义）。把 E2EPermissiveLinkGate 移出产品代码（放 tests/support/links/gate.py），`HYPRIAL_E2E_PERMISSIVE_LINK_GATE` 这个开关若保留必须在读取处打 warn 日志，并在证据里写明它只用于隔离测试、WP2 接线后删除。
+10. 【验收 6 的字面】`admission.py:156,182` 出现 `admit_send`/`settle_hint` 字样（是测试替身 E2EPermissiveLinkGate 的方法定义）。把 E2EPermissiveLinkGate 移出产品代码（放 tests/support/links/gate.py），`MOBE_E2E_PERMISSIVE_LINK_GATE` 这个开关若保留必须在读取处打 warn 日志，并在证据里写明它只用于隔离测试、WP2 接线后删除。
 
 ## 建议（不计入拒绝，做了要在证据里写）
 - `held_message_ids` 在 IPC 线程迭代 OrderedDict 而 actor 线程在改：加锁或快照。

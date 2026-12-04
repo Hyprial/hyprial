@@ -24,12 +24,12 @@ the recorded answer transfers; only the threads caller left with the key.
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.cells.params import (
+from mobe.daemon.impl.cells.params import (
     DELIVERY_BODY_RETENTION_MS,
     CellParamSnapshot,
     resolve_param_detail,
 )
-from hyprial.daemon.impl.cells.ports import CellIndex
+from mobe.daemon.impl.cells.ports import CellIndex
 
 from tests.daemon.cells.structure.structure_support import (
     AGENT_ID,

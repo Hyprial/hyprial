@@ -18,20 +18,20 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.api import (
+from mobe.daemon.impl.api import (
     HarnessDelivery,
 )
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.hooks import DaemonHookService, DeliveryHookService
-from hyprial.daemon.impl.inbox.contracts.api import (
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.hooks import DaemonHookService, DeliveryHookService
+from mobe.daemon.impl.inbox.contracts.api import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
     SubmissionResult,
 )
-from hyprial.daemon.impl.runtime import DaemonEventBridge
-from hyprial.kernel import HookBus, HookInterceptPort
-from hyprial.kernel.impl.contracts.daemon.daemon_teardown import (
+from mobe.daemon.impl.runtime import DaemonEventBridge
+from mobe.kernel import HookBus, HookInterceptPort
+from mobe.kernel.impl.contracts.daemon.daemon_teardown import (
     TURN_HOOK_CLOSE_TIMEOUT_SECONDS,
 )
 

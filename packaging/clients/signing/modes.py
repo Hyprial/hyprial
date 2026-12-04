@@ -115,7 +115,7 @@ def extract(run: Any, sb: Any, dmg: Path, target: Path) -> dict[str, Any]:
     tools = run.tools
     before = sb._sha256(dmg)
     mount = target / "mnt"
-    copy = target / "app" / "HyprialOS.app"
+    copy = target / "app" / "mobe.app"
     mount.mkdir(parents=True)
     if run.args.mark_unfinished:
         (target / sb.UNFINISHED_MARKER).write_text(sb.UNFINISHED_NOTE, encoding="utf-8")
@@ -143,7 +143,7 @@ def verify_output(run: Any, sb: Any) -> None:
 
     run.host()
     run.preflight_signer()
-    dmgs = sorted(run.out.glob("HyprialOS_*_aarch64-signed.dmg"))
+    dmgs = sorted(run.out.glob("mobe_*_aarch64-signed.dmg"))
     apps = sorted((run.out / "app").glob("*.app"))
     if len(dmgs) != 1 or len(apps) != 1:
         raise sb.Refused(f"{run.out} is not a signed output directory (dmgs {len(dmgs)}, apps {len(apps)})")

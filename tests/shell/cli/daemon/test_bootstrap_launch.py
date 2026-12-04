@@ -9,34 +9,34 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.daemon as _daemon_public
-import hyprial.shell.impl.daemon_wiring.onboarding.launch as _wiring_launch
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.daemon.commands as _daemon_commands
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+import mobe.daemon as _daemon_public
+import mobe.shell.impl.daemon_wiring.onboarding.launch as _wiring_launch
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.commands.daemon.commands as _daemon_commands
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
 
 
 @pytest.fixture(autouse=True)
 def empty_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
 
 
 def _isolate_services(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     home, state = tmp_path / "home", tmp_path / "state"
     home.mkdir(mode=0o700)
     services = _cli_get_services()
-    monkeypatch.setattr(services, "_hyprial_home", lambda: home)
+    monkeypatch.setattr(services, "_mobe_home", lambda: home)
     monkeypatch.setattr(services, "_state_dir", lambda: state)
     monkeypatch.setattr(services, "_socket_path", lambda: state / "daemon.sock")
 
     def must_not_require() -> None:
-        raise AssertionError("bootstrap branch ran require_initialized_hyprial_home")
+        raise AssertionError("bootstrap branch ran require_initialized_mobe_home")
 
     monkeypatch.setattr(
-        services, "require_initialized_hyprial_home", must_not_require
+        services, "require_initialized_mobe_home", must_not_require
     )
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
 
 
 def test_daemon_run_bootstrap_branch_precedes_initialized_home_gate(
@@ -90,11 +90,11 @@ def test_daemon_run_accepts_an_ownerless_home_without_bootstrap(
     home, state = tmp_path / "home", tmp_path / "state"
     home.mkdir(mode=0o700)
     services = _cli_get_services()
-    monkeypatch.setattr(services, "_hyprial_home", lambda: home)
+    monkeypatch.setattr(services, "_mobe_home", lambda: home)
     monkeypatch.setattr(services, "_state_dir", lambda: state)
     monkeypatch.setattr(services, "_socket_path", lambda: state / "daemon.sock")
     calls: dict[str, object] = {}
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     monkeypatch.setattr(
         _wiring_launch, "launch_daemon_lifecycle", lambda **kwargs: calls.update(kwargs)
     )
@@ -119,12 +119,12 @@ def test_daemon_run_resolves_the_owner_as_the_daemon_does(
     home, state = tmp_path / "home", tmp_path / "state"
     home.mkdir(mode=0o700)
     services = _cli_get_services()
-    monkeypatch.setattr(services, "_hyprial_home", lambda: home)
+    monkeypatch.setattr(services, "_mobe_home", lambda: home)
     monkeypatch.setattr(services, "_state_dir", lambda: state)
     monkeypatch.setattr(services, "_socket_path", lambda: state / "daemon.sock")
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     if source == "environment":
-        monkeypatch.setenv("HYPRIAL_OWNER", "env-owner@example.test")
+        monkeypatch.setenv("MOBE_OWNER", "env-owner@example.test")
     else:
         (home / "settings.json").write_text(json.dumps({"version": 1, "owner": "settings-owner"}))
     monkeypatch.setattr(
@@ -149,8 +149,8 @@ def test_daemon_run_resolves_the_owner_as_the_daemon_does(
 def test_ownerless_daemon_run_refuses_a_stale_expected_identity_generation(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from hyprial.identity import EXPECTED_IDENTITY_GENERATION_ENV
-    from hyprial.shell.impl.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
+    from mobe.identity import EXPECTED_IDENTITY_GENERATION_ENV
+    from mobe.shell.impl.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
 
     _isolate_services(monkeypatch, tmp_path)
     monkeypatch.setenv(EXPECTED_IDENTITY_GENERATION_ENV, "5")
@@ -184,7 +184,7 @@ def test_ownerless_daemon_run_hands_the_loop_a_log_stamp_binder(
 
 
 def test_package_exports_no_terminal_login() -> None:
-    import hyprial.shell.impl.daemon_wiring.onboarding as onboarding
+    import mobe.shell.impl.daemon_wiring.onboarding as onboarding
 
     assert "launch_bootstrap_daemon" not in onboarding.__all__
     assert not hasattr(onboarding, "launch_bootstrap_daemon")

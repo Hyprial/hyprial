@@ -13,14 +13,14 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from hyprial.daemon.impl.org.network import ipc as org_ipc
-from hyprial.daemon.impl.service_connect import models as connect_models
-from hyprial.daemon.impl.service_grants import models as grant_models
+from mobe.daemon.impl.org.network import ipc as org_ipc
+from mobe.daemon.impl.service_connect import models as connect_models
+from mobe.daemon.impl.service_grants import models as grant_models
 
 ROOT = Path(__file__).resolve().parents[4] / "src"
 SCANNED = (
-    ROOT / "hyprial" / "daemon" / "impl" / "service_grants",
-    ROOT / "hyprial" / "daemon" / "impl" / "org" / "network" / "grant_roots",
+    ROOT / "mobe" / "daemon" / "impl" / "service_grants",
+    ROOT / "mobe" / "daemon" / "impl" / "org" / "network" / "grant_roots",
 )
 
 

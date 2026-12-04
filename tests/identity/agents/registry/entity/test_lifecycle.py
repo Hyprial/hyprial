@@ -9,11 +9,11 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.shell.impl.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.shell.impl.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
 
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.kernel import HarnessLaunchSpec
 
 from .support import (
     URI,
@@ -42,8 +42,8 @@ from .support import (
 
 
 def test_default_routine_renderer_preserves_name_substitution():
-    from hyprial.biz import load_routine_text
-    from hyprial.biz import render_template
+    from mobe.biz import load_routine_text
+    from mobe.biz import render_template
 
     text = render_template(
         "agent-home-setup", owner=URI, escalate_to="user:op",
@@ -91,7 +91,7 @@ def test_local_owner_transfer_received_agent_still_starts(tmp_path: Path) -> Non
 
 
 def test_default_routine_renderer_rejects_unknown_template_with_name_substitution():
-    from hyprial.biz import render_template
+    from mobe.biz import render_template
 
     with pytest.raises(ValueError, match="unknown routine template: protocol-negative"):
         render_template(
@@ -149,7 +149,7 @@ def _compensate_without_freezing(app, original) -> None:  # type: ignore[no-unty
 def test_default_routine_timeout_late_failure_cas_compensates_original(
     tmp_path: Path, recreate: bool,
 ) -> None:
-    from hyprial.biz.impl.routine.execution.coordinator import (
+    from mobe.biz.impl.routine.execution.coordinator import (
         RoutineCoordinator,
         RoutineCoordinatorError,
     )
@@ -207,8 +207,8 @@ def test_default_routine_compensation_joins_accepted_destroy_after_home_timeout(
     correlation until the real Agent owner settles cleanup.
     """
 
-    from hyprial.identity.impl.agents.home.effects import CleanupHome
-    from hyprial.biz.impl.routine.execution.coordinator import (
+    from mobe.identity.impl.agents.home.effects import CleanupHome
+    from mobe.biz.impl.routine.execution.coordinator import (
         RoutineCoordinator,
         RoutineCoordinatorError,
     )
@@ -277,7 +277,7 @@ def test_default_routine_compensation_joins_accepted_destroy_after_home_timeout(
 def test_exact_agent_destroy_settlement_recovers_revoked_home_after_restart(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon.impl.composition import DomainCommandError
+    from mobe.daemon.impl.composition import DomainCommandError
 
     first = application(tmp_path)
     original = first.agents.create("foo")
@@ -345,7 +345,7 @@ def test_exact_agent_destroy_settlement_retires_pin_on_refused_admission(
     monkeypatch: pytest.MonkeyPatch,
     admission: PortAdmission,
 ) -> None:
-    from hyprial.daemon.impl.composition import DomainCommandError
+    from mobe.daemon.impl.composition import DomainCommandError
 
     app = application(tmp_path)
     agent = app.agents.create("foo")
@@ -367,7 +367,7 @@ def test_exact_agent_destroy_settlement_retires_pin_on_refused_admission(
 
 
 def test_concurrent_removals_allow_zero_bindings(tmp_path: Path) -> None:
-    from hyprial.biz.impl.routine.execution.service import RoutineServiceError
+    from mobe.biz.impl.routine.execution.service import RoutineServiceError
 
     app = application(tmp_path)
     enable_routines(app, tmp_path)
@@ -435,14 +435,14 @@ def test_agent_destroy_without_bound_routine_reports_empty_removals(
 # --------------------------------------------------------------------------
 #
 # 2026-10-16 production: a resident pi agent whose record already carried
-# ``harnessArgs: {"pi": ["--approve"]}`` still failed ``hyprial start`` with
+# ``harnessArgs: {"pi": ["--approve"]}`` still failed ``mobe start`` with
 # "requires explicit --approve trust", because lifecycle.start built its
 # HarnessLaunchSpec from the request params alone and never consulted the
 # agent record.  The same gap would have hit daemon restore and routine wake.
 
 
 def _stored_harness_args(app, name: str, args: list[str]) -> None:  # type: ignore[no-untyped-def]
-    from hyprial.identity import normalize_harness_args
+    from mobe.identity import normalize_harness_args
 
     app.agents.create(
         name,
@@ -549,7 +549,7 @@ def test_explicit_codex_short_option_still_wins(tmp_path: Path) -> None:
 
 
 def test_merge_replaces_a_short_option_group() -> None:
-    from hyprial.kernel import merge_harness_launch_args
+    from mobe.kernel import merge_harness_launch_args
 
     assert merge_harness_launch_args(
         ("-a", "on-request"), ("-a", "never")
@@ -557,7 +557,7 @@ def test_merge_replaces_a_short_option_group() -> None:
 
 
 def test_merge_keeps_options_that_share_a_value() -> None:
-    from hyprial.kernel import merge_harness_launch_args
+    from mobe.kernel import merge_harness_launch_args
 
     merged = merge_harness_launch_args(
         ("--provider", "deepseek"), ("--model", "deepseek")
@@ -566,7 +566,7 @@ def test_merge_keeps_options_that_share_a_value() -> None:
 
 
 def test_merge_canonicalizes_codex_short_and_long_aliases() -> None:
-    from hyprial.kernel import merge_harness_launch_args
+    from mobe.kernel import merge_harness_launch_args
 
     merged = merge_harness_launch_args(
         ("--ask-for-approval", "on-request"), ("-a", "never"), harness="codex"
@@ -653,7 +653,7 @@ def test_the_stop_remedy_named_for_an_id_address_stops_the_running_agent(
 ) -> None:
     """A refusal raised without a record name names the ``a.`` id; that command must work."""
 
-    from hyprial.identity.impl.agents.state.liveness import AgentAlreadyRunning
+    from mobe.identity.impl.agents.state.liveness import AgentAlreadyRunning
 
     app = application(tmp_path)
     start_headless(app, "pi", "foo")
@@ -663,7 +663,7 @@ def test_the_stop_remedy_named_for_an_id_address_stops_the_running_agent(
 
     refusal = AgentAlreadyRunning(address(app, "foo"), binding, "claude")
 
-    assert f"run 'hyprial agent stop {agent.agent_id}'" in str(refusal)
+    assert f"run 'mobe agent stop {agent.agent_id}'" in str(refusal)
     result = app.handle(
         "down", {"all": False, "agentsOnly": True, "target": agent.agent_id}
     )

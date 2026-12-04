@@ -16,18 +16,18 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.org.network.device_key as device_key_module
-from hyprial.daemon.impl.org.network.device_key import (
+import mobe.daemon.impl.org.network.device_key as device_key_module
+from mobe.daemon.impl.org.network.device_key import (
     KEY_UNAVAILABLE,
     encryption_key_reader,
     ensure_encryption_key,
 )
-from hyprial.identity import (
+from mobe.identity import (
     DEVICE_RECORD_RELPATH,
     DeviceRecord,
     write_device_record,
 )
-from hyprial.kernel import atomic_json_write
+from mobe.kernel import atomic_json_write
 from tests.support.tailnet_membership import key
 
 OWNER = "alice@example"

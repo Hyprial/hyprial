@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys.api import AgentRef
-from hyprial.identity import ProviderKeys, SecretSource
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.provider_keys.api import AgentRef
+from mobe.identity import ProviderKeys, SecretSource
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 OWNER = "casdoor-sub-owner"
 SENTINEL = "sk-legacy-sentinel-value-000"
@@ -22,7 +22,7 @@ def agent_ref(actor: str, token: str | None = None, created_at_ms: int = 1_700_0
     token = token or uuid.uuid4().hex
     return AgentRef(
         actor=actor,
-        uri=f"hyprial://node/{actor}",
+        uri=f"mobe://node/{actor}",
         created_at_ms=created_at_ms,
         entity_token=token,
         agent=str(uuid.UUID(hex=token)),

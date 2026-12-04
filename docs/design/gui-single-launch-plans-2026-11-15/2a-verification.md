@@ -6,7 +6,7 @@ Worktree left clean: HEAD is still bdd21587b. My scratch tests (`vfyzz-*`) and t
 
 ## Must-fix findings
 
-**1. The relayed `x-hyprial-catalog-digest` is described wrongly.**
+**1. The relayed `x-mobe-catalog-digest` is described wrongly.**
 - README §6 and corpus `headers.response` say it is "the pinned digest on relayed responses".
 - The host actually uses the upstream's header first, then `body.catalogDigest`, then the pin (`upstream.ts:344`).
 - A probe confirmed it: when the upstream sent `upstream-digest`, the browser received `upstream-digest`, not the pinned `d`.
@@ -68,7 +68,7 @@ These are things the Node host does that the contract omits or leaves vague. The
 8. **Host and URL normalisation:**
    - The Host check uses WHATWG URL: the hostname is case-folded, `[::1]` is the accepted form (`session.ts:71`), and port leading zeros are normalised. Origin is compared exactly against the normalised origin. A Host on port 80 parses with no port and is always refused.
    - Request targets are normalised: `/daemon/x/../session` is routed to the session route (probe: `LAUNCH_GRANT_INVALID`); absolute-form targets are routed by their path. The plan's "reject dot segments with 400" therefore diverges, and "unparseable target" is vague.
-9. **Failure headers and fields:** host failures carry `X-Hyprial-Request-Id` but no `x-hyprial-dispatch`. Every failure on a `/daemon/request/<name>` path carries `method: <name>` (`proxy.ts:100-103,512`). An empty header value counts as absent. Duplicate cookies: the first wins; empty values are skipped.
+9. **Failure headers and fields:** host failures carry `X-Mobe-Request-Id` but no `x-mobe-dispatch`. Every failure on a `/daemon/request/<name>` path carries `method: <name>` (`proxy.ts:100-103,512`). An empty header value counts as absent. Duplicate cookies: the first wins; empty values are skipped.
 10. **Authority file:** any content change revokes business sessions before it is validated; an invalid file also revokes and keeps returning 503 until a valid new revision appears. Revisions never repeat. A principal change flips the phase (bootstrap → ready) at the next refresh. The status route does not probe, and returns `current:false` when the session cookie is missing.
 11. **Loopback bind:** the README requires the Host check but never states "bind only to loopback" as a requirement (plan A.9).
 

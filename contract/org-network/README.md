@@ -174,7 +174,7 @@ The aggregate view also carries `unavailableOrgs` and `dataProblems`:
 
 ## Leave requests
 
-A member leaving an org (`org.leave`, CLI `hyprial org leave`) removes its own
+A member leaving an org (`org.leave`, CLI `mobe org leave`) removes its own
 device row and files one leave request at `directory/leaves/<user>.json`, a
 protected document whose path user is the requester. The record is a JSON
 object written by the requester's node:

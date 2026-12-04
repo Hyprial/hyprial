@@ -5,8 +5,8 @@
 
 ## 0. 范围决定
 
-- `--to HOST` 的值直接作为目标 **node id**（`HYPRIAL_NODE_ID`，缺省为主机名）。仓库里没有 host→node 的解析器，首版不新建；目标是否存在由 prepare 是否有应答判定。
-- 只迁移已有 agent home、headless、harness 属于 `claude`/`codex`/`pi` 的 agent。没有 agent home 的 worker 在源侧预检拒绝，提示先运行 `hyprial agent ensure-home`。
+- `--to HOST` 的值直接作为目标 **node id**（`MOBE_NODE_ID`，缺省为主机名）。仓库里没有 host→node 的解析器，首版不新建；目标是否存在由 prepare 是否有应答判定。
+- 只迁移已有 agent home、headless、harness 属于 `claude`/`codex`/`pi` 的 agent。没有 agent home 的 worker 在源侧预检拒绝，提示先运行 `mobe agent ensure-home`。
 - agent 的 cwd 必须是其 home 内的 `workspace`（或未设置）。外部 cwd 的 agent 拒绝；旧链路单独 rsync 工作树的做法不保留。目标侧 cwd 一律取落地后 home 的 `workspace`。
 - 带 pinned adapter 的 agent 拒绝，提示先解除 pin；首版不迁移 pin。
 - 不迁移未读 inbox；源侧沿用现有“保留 inbox 行”的移除语义。
@@ -119,7 +119,7 @@ prepared / staging --abort 或 receive失败--> (无)   received / committed --a
 
 ## 5. 模块划分
 
-`src/hyprial/daemon/impl/teleport/` 顶层已有 7 个文件，新增代码全部进子包：
+`src/mobe/daemon/impl/teleport/` 顶层已有 7 个文件，新增代码全部进子包：
 
 | 子包 | 归属 | 内容 |
 | --- | --- | --- |
@@ -205,7 +205,7 @@ class SourceRoutines(Protocol):
 - receive 无应答与应答无法解析都得到 `UNRESOLVED`，源未被重启，结果数据字段齐全。
 - 源清理失败不发 commit；commit 失败整体仍成功并带警告。
 - dry-run 与正式执行进入同一 handler；dry-run 只调用预检与 prepare。
-- `teleport.run` 的 MethodSpec、OpenAPI 快照、CLI `hyprial agent teleport` 及其 `--json` 输出；架构测试禁止 shell 与 GUI 导入 `daemon.impl.teleport`。
+- `teleport.run` 的 MethodSpec、OpenAPI 快照、CLI `mobe agent teleport` 及其 `--json` 输出；架构测试禁止 shell 与 GUI 导入 `daemon.impl.teleport`。
 - 真实双 daemon 场景（`contract/e2e/_daemon_runner.py` 的 `IsolatedDaemon`，真实 Zenoh）：
   1. 多块 agent home 迁移成功，目标 strict resume，源 agent 与 home 已移除，全程无 SSH 进程。
   2. 目标已有同名 agent：prepare 失败，源完全不变。
@@ -232,7 +232,7 @@ class SourceRoutines(Protocol):
 - 现有 P2 目标只落地并激活，不启动 agent；启动与 strict resume 在 P0 的 receive 中，经 `LifecycleOperation.create` 后比对 session ref：`application/actors/transfer.py:617-664`，`transfer/p2/orchestration/receive.py:152-276`。
 - 源侧移除用 `LifecycleOperation.remove`，保留 inbox 行：`application/actors/transfer.py:929-997`。
 - 目标公钥由 `ensure_recipient_key(recipient_key_path(home))` 取得：`application/actors/transfer_p2.py:705-723`；envelope 相对路径 `secrets/transfer/envelope.json`：`transfer/archive/envelope.py:770`。
-- node id 取 `HYPRIAL_NODE_ID` 或主机名：`kernel/impl/primitives/node_identity.py:13-38`。
+- node id 取 `MOBE_NODE_ID` 或主机名：`kernel/impl/primitives/node_identity.py:13-38`。
 - routine YAML 的 URI 改写已有实现可参照：`biz/impl/routine/storage/agent_uris.py:39-117`。
 
 ## 8. 未解决项

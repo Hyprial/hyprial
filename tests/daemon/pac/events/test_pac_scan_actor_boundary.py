@@ -8,11 +8,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.pac.actors import daemon as actor_daemon
-from hyprial.daemon.impl.pac.actors.daemon import PacActorService, DaemonActorRuntime
-from hyprial.daemon.impl.pac.graphs.edits import create_graph, add_node, activate_graph, close_graph
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.daemon.impl.pac.actors import daemon as actor_daemon
+from mobe.daemon.impl.pac.actors.daemon import PacActorService, DaemonActorRuntime
+from mobe.daemon.impl.pac.graphs.edits import create_graph, add_node, activate_graph, close_graph
+from mobe.daemon.impl.pac.graphs.reactor import NullSender
+from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
 from tests.support.scaling import CountingCursor, assert_flat, at_scales
 
 
@@ -28,14 +28,14 @@ def test_repeated_cadences_eventually_admit_every_open_actor(
     home.mkdir()
     state = tmp_path / "state"
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.setenv("HYPRIAL_OWNER", "hyprial-unit-owner")
+    monkeypatch.setenv("MOBE_OWNER", "mobe-unit-owner")
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(tmp_path / "daemon.sock"))
     store = PacGraphStore(default_database_path(state))
     try:
         graph = create_graph(
-            store, name="fair-open-actors", created_by="user:hyprial-unit-owner"
+            store, name="fair-open-actors", created_by="user:mobe-unit-owner"
         )["graphId"]
         version = 1
         expected = set()
@@ -47,7 +47,7 @@ def test_repeated_cadences_eventually_admit_every_open_actor(
                 state,
                 graph_id=graph,
                 node_id=node,
-                owner="user:hyprial-unit-owner",
+                owner="user:mobe-unit-owner",
                 brief_ref=f"brief#{node}",
                 kind="actor",
                 actor_name=f"fairness-{index:03d}",
@@ -64,10 +64,10 @@ def test_repeated_cadences_eventually_admit_every_open_actor(
                 (graph, node, f"effect:{node}", f"operation:{node}"),
             )
             db.commit()
-        activate_graph(store, graph, actor="user:hyprial-unit-owner")
+        activate_graph(store, graph, actor="user:mobe-unit-owner")
         if closed_count:
             closed_graph = create_graph(
-                store, name="closed-needs-stop", created_by="user:hyprial-unit-owner"
+                store, name="closed-needs-stop", created_by="user:mobe-unit-owner"
             )["graphId"]
             closed_version = 1
             for index in range(closed_count):
@@ -77,7 +77,7 @@ def test_repeated_cadences_eventually_admit_every_open_actor(
                     state,
                     graph_id=closed_graph,
                     node_id=node_id,
-                    owner="user:hyprial-unit-owner",
+                    owner="user:mobe-unit-owner",
                     brief_ref=f"brief#{node_id}",
                     kind="actor",
                     actor_name=node_id,
@@ -98,8 +98,8 @@ def test_repeated_cadences_eventually_admit_every_open_actor(
                 )
                 db.commit()
                 expected.add((closed_graph, node_id))
-            activate_graph(store, closed_graph, actor="user:hyprial-unit-owner")
-            close_graph(store, closed_graph, actor="user:hyprial-unit-owner")
+            activate_graph(store, closed_graph, actor="user:mobe-unit-owner")
+            close_graph(store, closed_graph, actor="user:mobe-unit-owner")
         service = PacActorService(
             state_dir=state,
             reference_root=tmp_path,

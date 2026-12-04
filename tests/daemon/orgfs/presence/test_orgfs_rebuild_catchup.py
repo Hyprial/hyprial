@@ -39,13 +39,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.composition import directory as directory_composition
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.transport import TransportSample
-from hyprial.daemon.impl.transport.presence_actor import ActorOnlineTransition
-from hyprial.identity.impl.org_directory import DirectoryDevice
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.orgfs.composition import directory as directory_composition
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.transport import TransportSample
+from mobe.daemon.impl.transport.presence_actor import ActorOnlineTransition
+from mobe.identity.impl.org_directory import DirectoryDevice
 from tests.daemon.orgfs.mesh.replication.state_support import (
     StateNetwork,
     StatePeers,
@@ -167,9 +167,9 @@ def state_peers(tmp_path, monkeypatch: pytest.MonkeyPatch):
 
 @pytest.fixture(autouse=True)
 def isolated_orgfs_environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _wait_for_sync_idle(runtime, space_id):

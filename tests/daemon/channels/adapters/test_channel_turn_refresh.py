@@ -11,9 +11,9 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.inbox_watch import Ok, Refresh
-from hyprial.daemon.impl.mcp.api import DaemonRequestRejected
-from hyprial.daemon.impl.mcp.channel.loops import _forward_turn_signals
+from mobe.daemon.impl.inbox_watch import Ok, Refresh
+from mobe.daemon.impl.mcp.api import DaemonRequestRejected
+from mobe.daemon.impl.mcp.channel.loops import _forward_turn_signals
 
 from tests.daemon.channels.adapters.test_channel_carrier_contract import (
     _fixture,
@@ -142,7 +142,7 @@ async def test_an_unknown_method_never_breaks_registration_or_turns(
 async def test_a_transport_loss_on_refresh_is_not_a_registration_failure(
     tmp_path, monkeypatch
 ) -> None:
-    from hyprial.daemon.impl.mcp.api import DaemonDisconnected
+    from mobe.daemon.impl.mcp.api import DaemonDisconnected
 
     app, factory, adapter, turns, _clock = _fixture(tmp_path)
     try:
@@ -188,7 +188,7 @@ async def test_refresh_does_not_consume_the_pending_message(tmp_path) -> None:
 async def test_reconnect_refresh_repairs_a_recovered_contact_gap(tmp_path) -> None:
     """A real owner-recorded lease gap is repaired by the current run set."""
 
-    from hyprial.kernel import CHANNEL_LIVENESS_TTL_SECONDS
+    from mobe.kernel import CHANNEL_LIVENESS_TTL_SECONDS
 
     app, _factory, adapter, _turns, _clock = _fixture(tmp_path)
     try:
@@ -216,7 +216,7 @@ async def test_reconnect_refresh_repairs_a_recovered_contact_gap(tmp_path) -> No
 
 @pytest.mark.anyio
 async def test_heartbeat_only_ttl_recovery_refreshes_once_per_gap(tmp_path) -> None:
-    from hyprial.daemon.impl.inbox_watch import Heartbeat
+    from mobe.daemon.impl.inbox_watch import Heartbeat
     from tests.daemon.harnesses.carrier.turns.test_turn_refresh import _open_contact_gap
 
     app, factory, adapter, _turns, _clock = _fixture(tmp_path)
@@ -243,7 +243,7 @@ async def test_heartbeat_only_ttl_recovery_refreshes_once_per_gap(tmp_path) -> N
 async def test_poll_does_not_duplicate_or_wait_for_heartbeat_refresh(tmp_path, monkeypatch) -> None:
     import anyio
 
-    from hyprial.daemon.impl.inbox_watch import Heartbeat, ListInbox
+    from mobe.daemon.impl.inbox_watch import Heartbeat, ListInbox
     from tests.daemon.harnesses.carrier.turns.test_turn_refresh import _open_contact_gap
 
     app, factory, adapter, _turns, _clock = _fixture(tmp_path)
@@ -291,7 +291,7 @@ async def test_poll_does_not_duplicate_or_wait_for_heartbeat_refresh(tmp_path, m
 async def test_old_flight_cannot_settle_or_refuse_new_epoch(tmp_path, monkeypatch, rejected) -> None:
     import anyio
 
-    from hyprial.daemon.impl.inbox_watch import Heartbeat
+    from mobe.daemon.impl.inbox_watch import Heartbeat
 
     app, factory, adapter, _turns, _clock = _fixture(tmp_path)
     try:
@@ -333,7 +333,7 @@ async def test_old_flight_cannot_settle_or_refuse_new_epoch(tmp_path, monkeypatc
 
 @pytest.mark.anyio
 async def test_stale_daemon_epoch_refusal_keeps_refresh_owed(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.inbox_watch import Heartbeat
+    from mobe.daemon.impl.inbox_watch import Heartbeat
 
     app, factory, adapter, _turns, _clock = _fixture(tmp_path)
     try:
@@ -364,7 +364,7 @@ async def test_stale_daemon_epoch_refusal_keeps_refresh_owed(tmp_path, monkeypat
 async def _drive_poll(adapter, *, actions: int) -> None:
     """Drive the real poll state machine like the shipped poll lane."""
 
-    from hyprial.daemon.impl.inbox_watch import Sleep
+    from mobe.daemon.impl.inbox_watch import Sleep
 
     adapter.watch.use_wait = False
     now = int(time.monotonic() * 1_000)

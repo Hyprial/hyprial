@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import RequestPortError, ipc_errors
+from mobe.kernel import RequestPortError, ipc_errors
 
 SCENARIO = Path(__file__).resolve().parents[5] / "contract/e2e/run-tailcat-org-invite-join.py"
 SENSITIVE_MARKER = "synthetic-private-diagnostic-marker"
@@ -121,7 +121,7 @@ def fail():
     raise AssertionError('transient fixture did not fail')
 
 
-_daemon_runner.hyprial_executable = fail
+_daemon_runner.mobe_executable = fail
 signal.SIGALRM = getattr(signal, 'SIGALRM', 0)
 signal.signal = lambda *args: None
 signal.alarm = lambda *args: None
@@ -129,8 +129,8 @@ runpy.run_path(sys.argv[1], run_name='__main__')
 """
     completed = subprocess.run(
         [sys.executable, "-c", program, str(SCENARIO), SENSITIVE_MARKER, str(tmp_path)],
-        env={**os.environ, "HYPRIAL_TAILCAT_BINARY": sys.executable,
-             "HYPRIAL_TAILCAT_LABRELAY": sys.executable},
+        env={**os.environ, "MOBE_TAILCAT_BINARY": sys.executable,
+             "MOBE_TAILCAT_LABRELAY": sys.executable},
         capture_output=True, text=True, timeout=15, check=False,
     )
     assert completed.returncode == 1

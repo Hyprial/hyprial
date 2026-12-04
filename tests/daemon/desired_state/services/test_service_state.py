@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import (
+from mobe.daemon.impl.desired_state import (
     DesiredStateStore,
     ServiceRegistry,
 )
-from hyprial.kernel import DesiredStateError
+from mobe.kernel import DesiredStateError
 
 
 def _store(tmp_path: Path) -> DesiredStateStore:

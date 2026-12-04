@@ -14,7 +14,7 @@ from _common import connected_loopback_sessions, emit
 
 
 def main() -> int:
-    key = f"hyprial/spike/{uuid.uuid4().hex}/registry/node"
+    key = f"mobe/spike/{uuid.uuid4().hex}/registry/node"
     expected = b'{"actor":"agent:spike:local:worker"}'
     with connected_loopback_sessions() as (server, client):
         queryable = server.declare_queryable(

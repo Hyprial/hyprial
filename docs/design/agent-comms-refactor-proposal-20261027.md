@@ -46,11 +46,11 @@
 功能名称为 `agent comms`，观察对象是 agent 集合，而非 org 或全网。
 
 ```bash
-hyprial agent comms agent-a
-hyprial agent comms agent-a agent-b
-hyprial agent comms --all
-hyprial agent comms agent-a agent-b --window 7d --json
-hyprial agent comms --all --watch --html ./comms-new.html
+mobe agent comms agent-a
+mobe agent comms agent-a agent-b
+mobe agent comms --all
+mobe agent comms agent-a agent-b --window 7d --json
+mobe agent comms --all --watch --html ./comms-new.html
 ```
 
 | 输入 | 拟定语义 |
@@ -111,7 +111,7 @@ daemon：认证 caller → 解析及授权观察集合 → comms 查询服务
                          纯聚合 → 有界、带来源覆盖的快照
 ```
 
-当前已有 `_daemon_request` / `_daemon_request_once` 和 `ipc/router.py`，不新增通用 RPC、任意 SQL 接口或另一个 daemon。以下路径均相对 `src/hyprial/`：
+当前已有 `_daemon_request` / `_daemon_request_once` 和 `ipc/router.py`，不新增通用 RPC、任意 SQL 接口或另一个 daemon。以下路径均相对 `src/mobe/`：
 
 | 现有位置 | 复用或扩展方式 |
 |---|---|
@@ -208,7 +208,7 @@ HTML 新建目标若已存在即拒绝。watch 使用临时文件与原子替换
 
 ## 10. 看板、人工交接与开工条件
 
-旧卡为 `49d78c92-71fa-4fb2-8394-01c480dfb40c`、`a1799a5b-b4da-46ad-b85f-fa26a2392ece`、`f4fade7e-be40-435d-9cf5-28f2dd662b79`、`5592343b-93a7-4305-8a33-1da76a0e4532`。只读顾问返回的 10-21 快照表明 project=`harness-bridge`、owner=`devusr`、四卡均 done/archive；同步故障下不将快照当作今天的查重结果。
+旧卡为 `49d78c92-71fa-4fb2-8394-01c480dfb40c`、`a1799a5b-b4da-46ad-b85f-fa26a2392ece`、`f4fade7e-be40-435d-9cf5-28f2dd662b79`、`5592343b-93a7-4305-8a33-1da76a0e4532`。只读顾问返回的 10-21 快照表明 project=`mobe`、owner=`devusr`、四卡均 done/archive；同步故障下不将快照当作今天的查重结果。
 
 此前已提交 project 查询和四卡规划请求，尚未取得落卡回执。**owner 最新要求取代此前“落卡后直接开工”的安排：先计划 PR、人工外部评审，再开发。** 当前不主动重试内部派单；恢复后先核对旧请求是否落板，把新卡与本计划及评审结论关联，后卡设置真实 UUID 依赖。已完成旧卡只加替代说明，不重开清单，不将故障/搁置归档冒充完成。
 

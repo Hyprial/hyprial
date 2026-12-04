@@ -1,6 +1,6 @@
 """Real-zenoh minimal E2E for the sidecar's fixed slot pool (protocol v7, N1).
 
-Two real `hyprial-tailcat forward` processes on a local lab relay. Node B's
+Two real `mobe-tailcat forward` processes on a local lab relay. Node B's
 zenoh session connects ONLY to B-sidecar's fixed unix-socket slots; node A's
 zenoh listens behind A-sidecar's PeerPort. The sidecar holds unbound slot
 connections unread (hold mode) and splices them on `map-peer {slot}`.
@@ -13,7 +13,7 @@ notes/research-zenoh-membership-2026-10-08/REPORT.md):
      liveliness token gets a DELETE; a later map-peer resumes data.
   4. B's zenoh session is never rebuilt: zenoh.session.closed == 0.
 
-Isolation: no daemon, no ~/.hyprial, loopback + local DERP relay only.
+Isolation: no daemon, no ~/.mobe, loopback + local DERP relay only.
 Run from the repository root:
     uv run python sidecar/e2e-zenoh-slots/run_slots_e2e.py [tcp]
 
@@ -38,14 +38,14 @@ import threading
 import time
 from pathlib import Path
 
-os.environ.setdefault("HYPRIAL_PEER_DISCOVERY", "0")
+os.environ.setdefault("MOBE_PEER_DISCOVERY", "0")
 
-from hyprial.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION  # noqa: E402
-from hyprial.daemon.impl.transport.zenoh.config import ZenohConfig  # noqa: E402
-from hyprial.daemon.impl.transport.zenoh.transport import ZenohTransport  # noqa: E402
+from mobe.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION  # noqa: E402
+from mobe.daemon.impl.transport.zenoh.config import ZenohConfig  # noqa: E402
+from mobe.daemon.impl.transport.zenoh.transport import ZenohTransport  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
-SIDECAR_DIR = REPO / "sidecar/hyprial-tailcat"
+SIDECAR_DIR = REPO / "sidecar/mobe-tailcat"
 IDLE_WINDOW_SECONDS = 15.0
 TRIALS = 5
 TRANSPORT = "tcp" if "tcp" in sys.argv[1:] else "unix"
@@ -67,9 +67,9 @@ def free_port() -> int:
 
 
 def build_binaries(tmp: Path) -> tuple[Path, Path]:
-    sidecar = tmp / "hyprial-tailcat"
-    labrelay = tmp / "hyprial-tailcat-labrelay"
-    for out, pkg in ((sidecar, "./cmd/hyprial-tailcat"), (labrelay, "./cmd/hyprial-tailcat-labrelay")):
+    sidecar = tmp / "mobe-tailcat"
+    labrelay = tmp / "mobe-tailcat-labrelay"
+    for out, pkg in ((sidecar, "./cmd/mobe-tailcat"), (labrelay, "./cmd/mobe-tailcat-labrelay")):
         subprocess.run(
             ["go", "build", "-o", str(out), pkg],
             cwd=SIDECAR_DIR, check=True,

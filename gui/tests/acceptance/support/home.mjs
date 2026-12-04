@@ -3,14 +3,14 @@
  * - Temporary roots and screenshots use `os.tmpdir()` so caller `TMPDIR` is
  *   respected without a loader hook, keeping AF_UNIX socket paths below 100
  *   bytes (`withRoot`).
- * - `cleanEnvironment` strips inherited `HYPRIAL_*` and `HARNESS_*` variables,
+ * - `cleanEnvironment` strips inherited `MOBE_*` and `HARNESS_*` variables,
  *   isolates home/state/XDG/cache dirs under one temporary root, forces
- *   `HYPRIAL_NETWORK_ISOLATED=1` and loopback `NO_PROXY`, and sets
- *   `HYPRIAL_ACTOR_BACKEND` from `HYPRIAL_ACCEPTANCE_ACTOR_BACKEND` (defaulting
+ *   `MOBE_NETWORK_ISOLATED=1` and loopback `NO_PROXY`, and sets
+ *   `MOBE_ACTOR_BACKEND` from `MOBE_ACCEPTANCE_ACTOR_BACKEND` (defaulting
  *   to `reference-abi`).
  * - Real-daemon homes are prepared via `tests.support.gui_home prepare` without
- *   `HYPRIAL_NODE_ID` override.
- * - `HYPRIAL_ACCEPTANCE_DRIVERS` filters Contract Mock vs Daemon tests/legs and
+ *   `MOBE_NODE_ID` override.
+ * - `MOBE_ACCEPTANCE_DRIVERS` filters Contract Mock vs Daemon tests/legs and
  *   emits `NOT_RUN <name> <reason>` via `recordNotRun`.
  * - Live-source worktrees are created as detached temporary Git worktrees of
  *   HEAD with `node_modules` symlinked to this checkout's `gui/node_modules`
@@ -41,7 +41,7 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..
 export const GUI_ROOT = join(REPO_ROOT, 'gui');
 export const OWNER = 'browser-m1-owner';
 export const PYTHON = join(REPO_ROOT, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
-export const HYPRIAL = join(REPO_ROOT, '.venv', process.platform === 'win32' ? 'Scripts/hyprial.exe' : 'bin/hyprial');
+export const MOBE = join(REPO_ROOT, '.venv', process.platform === 'win32' ? 'Scripts/mobe.exe' : 'bin/mobe');
 export const CONNECTED_READY = 'main.main#main-content';
 
 export function pairedUserId(owner) {
@@ -50,11 +50,11 @@ export function pairedUserId(owner) {
 
 const ACCEPTED_DRIVERS = new Set(['contract-mock', 'daemon']);
 const REQUESTED_DRIVERS = (() => {
-  const raw = process.env.HYPRIAL_ACCEPTANCE_DRIVERS;
+  const raw = process.env.MOBE_ACCEPTANCE_DRIVERS;
   if (!raw || !raw.trim()) return null;
   const selected = raw.split(',').map((item) => item.trim()).filter(Boolean);
   for (const driver of selected) {
-    assert.ok(ACCEPTED_DRIVERS.has(driver), `unsupported HYPRIAL_ACCEPTANCE_DRIVERS entry: ${driver}`);
+    assert.ok(ACCEPTED_DRIVERS.has(driver), `unsupported MOBE_ACCEPTANCE_DRIVERS entry: ${driver}`);
   }
   return new Set(selected);
 })();
@@ -95,11 +95,11 @@ export async function fileDigest(path) {
 
 export function cleanEnvironment(root) {
   const env = Object.fromEntries(Object.entries(process.env)
-    .filter(([name]) => !name.startsWith('HYPRIAL_') && !name.startsWith('HARNESS_')));
+    .filter(([name]) => !name.startsWith('MOBE_') && !name.startsWith('HARNESS_')));
   return {
     ...env,
     HOME: join(root, 'user'),
-    HYPRIAL_HOME: join(root, 'home'),
+    MOBE_HOME: join(root, 'home'),
     HARNESS_STATE_DIR: join(root, 'state'),
     XDG_CONFIG_HOME: join(root, 'xdg-config'),
     XDG_STATE_HOME: join(root, 'xdg-state'),
@@ -110,12 +110,12 @@ export function cleanEnvironment(root) {
     TMP: join(root, 'tmp'),
     TEMP: join(root, 'tmp'),
     npm_config_cache: join(root, 'npm-cache'),
-    HYPRIAL_ACTOR_BACKEND: process.env.HYPRIAL_ACCEPTANCE_ACTOR_BACKEND || 'reference-abi',
-    HYPRIAL_USER_ID: pairedUserId(OWNER),
-    HYPRIAL_NETWORK_ISOLATED: '1',
-    HYPRIAL_ZENOH_LISTEN: '',
-    HYPRIAL_ZENOH_CONNECT: '',
-    HYPRIAL_PEER_DISCOVERY: '0',
+    MOBE_ACTOR_BACKEND: process.env.MOBE_ACCEPTANCE_ACTOR_BACKEND || 'reference-abi',
+    MOBE_USER_ID: pairedUserId(OWNER),
+    MOBE_NETWORK_ISOLATED: '1',
+    MOBE_ZENOH_LISTEN: '',
+    MOBE_ZENOH_CONNECT: '',
+    MOBE_PEER_DISCOVERY: '0',
     NO_PROXY: '127.0.0.1,localhost,::1',
     no_proxy: '127.0.0.1,localhost,::1',
     UV_CACHE_DIR: join(root, 'uv-cache'),
@@ -160,7 +160,7 @@ export async function withRoot(prefix, operation) {
 }
 
 export async function withSourceWorktree(operation) {
-  const parent = await realpath(await mkdtemp(join(tmpdir(), 'hyprial-gui-live-')));
+  const parent = await realpath(await mkdtemp(join(tmpdir(), 'mobe-gui-live-')));
   const tree = join(parent, 'tree');
   let cleaned = false;
   const syncCleanup = () => {

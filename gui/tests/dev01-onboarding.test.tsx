@@ -81,7 +81,7 @@ function makeActions(
 
 async function completeAccount(user: User): Promise<void> {
   const account = stepRegion('account');
-  await user.click(within(account).getByRole('button', { name: '登录 Hyprial' }));
+  await user.click(within(account).getByRole('button', { name: '登录 mobe' }));
 
   await waitFor(() =>
     expect(
@@ -132,9 +132,9 @@ describe('dev01 first-run onboarding', () => {
       const { container } = render(<FirstRunOnboarding />);
 
       expect(container.querySelector('[data-scenario="live"]')).not.toBeNull();
-      expect(screen.queryByRole('button', { name: '登录 Hyprial' })).toBeNull();
+      expect(screen.queryByRole('button', { name: '登录 mobe' })).toBeNull();
       expect(document.body.textContent).not.toMatch(/当前服务不可用|账号服务不可用/);
-      expect(screen.getByRole('img', { name: 'Hyprial' })).toHaveClass('dev01-v17-brand-mark');
+      expect(screen.getByRole('img', { name: 'mobe' })).toHaveClass('dev01-v17-brand-mark');
       expect(container.querySelector('.dev01-v17-brand-wordmark')).toBeNull();
       expect(document.querySelectorAll('[data-step]')).toHaveLength(1);
       expect(document.querySelector('.first-run-grid')).toBeNull();
@@ -194,7 +194,7 @@ describe('dev01 first-run onboarding', () => {
       render(<FirstRunOnboarding actions={actions} />);
       const account = stepRegion('account');
           await user.click(
-        within(account).getByRole('button', { name: '登录 Hyprial' }),
+        within(account).getByRole('button', { name: '登录 mobe' }),
       );
 
       expect(
@@ -274,7 +274,7 @@ describe('dev01 first-run onboarding', () => {
     });
     const user = userEvent.setup();
     const view = render(<FirstRunOnboarding actions={actions} />);
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     await user.click(await screen.findByRole('button', { name: '继续到设备' }));
     await user.click(await screen.findByRole('button', { name: '初始化当前设备' }));
     view.unmount();
@@ -298,7 +298,7 @@ describe('dev01 first-run onboarding', () => {
     });
     const user = userEvent.setup();
     render(<FirstRunOnboarding actions={actions} />);
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     act(() => progress({ event: 'device', verificationUri: 'https://auth.example.invalid/device', userCode: 'ABCD' }));
     expect(screen.getByText('授权码：ABCD')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '打开授权页' })).toHaveAttribute('rel', 'noopener noreferrer');
@@ -308,7 +308,7 @@ describe('dev01 first-run onboarding', () => {
     expect(cancelAccount).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/已确认/)).not.toBeInTheDocument();
     expect(screen.queryByText(/授权码/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '登录 Hyprial' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '登录 mobe' })).toBeEnabled();
   });
 
   it('opens an owned authorization tab from the login click and navigates once', async () => {
@@ -323,7 +323,7 @@ describe('dev01 first-run onboarding', () => {
     const user = userEvent.setup();
     render(<FirstRunOnboarding actions={actions} />);
     expect(window.open).not.toHaveBeenCalled();
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     expect(window.open).toHaveBeenCalledWith('about:blank', '_blank');
     expect(popup.opener).toBeNull();
     act(() => progress({ event: 'device', verificationUri: 'javascript:alert(1)' }));
@@ -342,7 +342,7 @@ describe('dev01 first-run onboarding', () => {
     });
     const user = userEvent.setup();
     render(<FirstRunOnboarding actions={actions} />);
-    await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+    await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
     for (const uri of ['javascript:alert(1)', 'http://auth.example.invalid', 'https://user:secret@example.invalid']) {
       act(() => progress({ event: 'device', verificationUri: uri }));
       expect(screen.queryByRole('link')).not.toBeInTheDocument();
@@ -359,7 +359,7 @@ describe('dev01 first-run onboarding', () => {
     render(<FirstRunOnboarding actions={makeActions()} />);
     expect(screen.queryByText(/stale/)).not.toBeInTheDocument();
     await user.tab();
-    expect(screen.getByRole('button', { name: '登录 Hyprial' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: '登录 mobe' })).toHaveFocus();
   });
 
   it('runs the explicit isolated demo path without requests, storage or chat input', async () => {

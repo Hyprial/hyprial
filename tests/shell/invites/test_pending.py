@@ -21,8 +21,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import DeviceRecord, write_device_record
-from hyprial.identity import (
+from mobe.identity import DeviceRecord, write_device_record
+from mobe.identity import (
     InviteLink,
     bootstrap_yaml,
     decode_invite,
@@ -31,7 +31,7 @@ from hyprial.identity import (
     invite_views,
     select_invites,
 )
-from hyprial.shell.impl.invites.pending import InvitePickupError, run_pending
+from mobe.shell.impl.invites.pending import InvitePickupError, run_pending
 from tests.shell.invites.fakes import FakeCasdoor
 
 DEVICE_ID = "node-a"
@@ -59,7 +59,7 @@ def _payload(org: str = "group-acme", inviter: str = "bob") -> str:
                                'serverPublic': 'nodekey:' + 'b' * 64,
                                'address': 'tcp://10.0.0.1:7447#psk', 'controlPort': 7448}},
     )
-    return encode_invite(link).removeprefix("hyprial-invite:v2:")
+    return encode_invite(link).removeprefix("mobe-invite:v2:")
 
 
 class _Daemon:
@@ -165,7 +165,7 @@ def _run(home: Path, server: FakeCasdoor, **kwargs):
 
 
 def test_partial_accept_reports_missing_step_without_claiming_join(home: Path) -> None:
-    from hyprial.kernel import DaemonRequestError
+    from mobe.kernel import DaemonRequestError
 
     error = DaemonRequestError("no-holder-online", "secret transport text", {
         "status": "partial", "missingStep": "acl-applied", "payload": "secret",

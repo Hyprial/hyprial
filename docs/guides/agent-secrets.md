@@ -1,6 +1,6 @@
 # Agent 凭据：逐条导入、轮换与撤销
 
-`hyprial agent secret` 把每个 agent 自己的凭据存入其 home 下的
+`mobe agent secret` 把每个 agent 自己的凭据存入其 home 下的
 `secrets.sqlite`。值是明文，数据库文件权限为 `0600`，agent home 权限为
 `0700`。命令只从非 TTY stdin 取值；`list` 和 `history` 只输出元数据，不输出值。
 
@@ -28,7 +28,7 @@ owner 必须在首次发现后 7 天内轮换受影响的值。
 写入值后，可按以下格式授权：
 
 ```bash
-hyprial agent secret grant <agent> \
+mobe agent secret grant <agent> \
   --source agent-private --entry-id <service> --field-name <ENV_FIELD> \
   --environment-name <ENV_FIELD> --grant-id <grant-id> --revision 1
 ```
@@ -77,7 +77,7 @@ CLI 创建时须传 `--preferred-harness claude`。
 ```bash
 IFS= read -r -s VALUE
 printf '\n' >&2
-printf '%s\n' "$VALUE" | hyprial agent provider login claude \
+printf '%s\n' "$VALUE" | mobe agent provider login claude \
   --setup-token --actor <owner> --default --json
 unset VALUE
 ```
@@ -88,10 +88,10 @@ unset VALUE
 系统不为每个 agent 运行 `/login`。
 
 ```bash
-hyprial agent provider default --json
-hyprial agent secret ls <consumer> --json
-hyprial agent secret revoke <consumer> default-claude
-hyprial agent provider default --clear
+mobe agent provider default --json
+mobe agent secret ls <consumer> --json
+mobe agent secret revoke <consumer> default-claude
+mobe agent provider default --clear
 ```
 
 `ls` 显示 grant；`list --agent` 显示本地值的元数据。
@@ -102,7 +102,7 @@ hyprial agent provider default --clear
 已有 agent 可单独获得共享授权：
 
 ```bash
-hyprial agent secret grant <consumer> --source agent-shared --owner-agent <owner> \
+mobe agent secret grant <consumer> --source agent-shared --owner-agent <owner> \
   --entry-id claude --field-name CLAUDE_CODE_OAUTH_TOKEN \
   --environment-name CLAUDE_CODE_OAUTH_TOKEN --grant-id claude --revision 1
 ```
@@ -118,7 +118,7 @@ owner 轮换值后，下次解析使用新值；删除值或更换 owner 化身�
 宿主的 selector 不会覆盖这两个路径，env grant 也使用同一路径。
 常驻交互式 CLI 的凭据限制留待 0.5.5.2 secrets 改造。
 
-新建的空根含 `.hyprial-launch-provisioned` 非秘密标记。
+新建的空根含 `.mobe-launch-provisioned` 非秘密标记。
 没有 env grant 时，带标记的根在重试后仍为 `missing`。
 显式 `agent provider login` 原生安装成功后清除标记。
 env grant 不清除标记；撤销授权后仍须重新满足来源检查。
@@ -139,7 +139,7 @@ PAC 节点的 `reasonRef` 为 `pac:launch_failed:CLAUDE_CREDENTIAL_MISSING`。
 
 旧版仅保存 provider 名称的默认设置仍支持 CLI 创建。
 这种默认不支持 PAC 自动复制。须重新运行
-`hyprial agent provider login claude --default --actor <owner>` 绑定来源。
+`mobe agent provider login claude --default --actor <owner>` 绑定来源。
 默认回执中的 `defaultCredential` 只含 owner 化身和条目引用，不含值。
 `provider default --clear` 同时清除旧默认名称和新来源引用。
 
@@ -159,7 +159,7 @@ PAC 节点的 `reasonRef` 为 `pac:launch_failed:CLAUDE_CREDENTIAL_MISSING`。
 IFS= read -r -s VALUE
 printf '\n' >&2
 printf '%s\n' "$VALUE" |
-  uv run hyprial agent secret set \
+  uv run mobe agent secret set \
     --agent <agent> \
     --service <service> \
     --field <ENV_FIELD> \
@@ -178,8 +178,8 @@ stdin 提供同样数量的行。例如 `cloudflare-r2` 需要
 导入后先读元数据和事件：
 
 ```bash
-uv run hyprial agent secret list --agent <agent> --service <service> --json
-uv run hyprial agent secret history --agent <agent> --service <service> --json
+uv run mobe agent secret list --agent <agent> --service <service> --json
+uv run mobe agent secret history --agent <agent> --service <service> --json
 ```
 
 再启动该 agent，完成一次所需服务的真实使用。只有这些检查完成，才删除原文件。
@@ -193,7 +193,7 @@ uv run hyprial agent secret history --agent <agent> --service <service> --json
 IFS= read -r -s VALUE
 printf '\n' >&2
 printf '%s\n' "$VALUE" |
-  uv run hyprial agent secret rotate \
+  uv run mobe agent secret rotate \
     --agent <agent> \
     --service <service> \
     --field <ENV_FIELD> \
@@ -206,7 +206,7 @@ unset VALUE
 事件保留旧、新 fingerprint 作为历史。只删除本地值时使用：
 
 ```bash
-uv run hyprial agent secret remove \
+uv run mobe agent secret remove \
   --agent <agent> --service <service> --field <ENV_FIELD> --json
 ```
 
@@ -225,7 +225,7 @@ CLI 不调用远端服务。完成远端操作后，操作者用下列命令声�
 本地值：
 
 ```bash
-uv run hyprial agent secret remove \
+uv run mobe agent secret remove \
   --agent <agent> \
   --service <service> \
   --field <ENV_FIELD> \

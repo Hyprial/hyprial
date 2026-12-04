@@ -32,7 +32,7 @@
 
 ### 怎么跑(照抄即可)
 ```bash
-cd <harness-bridge 检出>
+cd <mobe 检出>
 # E2E-004:真实飞书用户 ↔ Python adapter 往返(real_environment_required = True)
 uv run --locked --python 3.12 python contract/e2e/run-feishu-roundtrip.py
 
@@ -70,20 +70,20 @@ uv run --locked --python 3.12 python contract/e2e/run-four-lark-adapters.py
 触发条件：任何包含「删除顶层 `upgrade`/`mcp` 命令、daemon 升级步骤」的版本合并后。
 
 ### 为什么
-旧 Claude/agent 会话持久化了 `python -m hyprial.cli mcp ...` 的 MCP 配置和
+旧 Claude/agent 会话持久化了 `python -m mobe.cli mcp ...` 的 MCP 配置和
 SessionStart/StopFailure hooks。editable/升级切换代码后，活进程内新 spawn 仍用
-旧 argv 并 exit 2；旧 launchd/systemd autoupdate 单元调用 `hyprial upgrade run`
+旧 argv 并 exit 2；旧 launchd/systemd autoupdate 单元调用 `mobe upgrade run`
 也会静默失败。迁移必须在删除命令的同一版本执行。
 
 ### 执行（照抄）
 ```bash
 # 1. 新版代码生效后执行统一升级步骤（不再由 daemon start 自动执行）
-hyprial daemon upgrade
+mobe daemon upgrade
 # 若 daemon 未运行或只需重跑步骤：
-hyprial doctor --fix
+mobe doctor --fix
 # 2. 立即 relaunch 全部 agent 会话（旧 hooks/MCP 重连才会换新 argv）
 # 3. 直到 legacy 文件与活进程计数都为 0
-hyprial doctor --json
+mobe doctor --json
 ```
 Step1 = `mcp-entry-v1`（精确旧前缀改写 + 活进程只读扫描）；Step2 =
 `autoupdate-timer-v1`（精确 autoupdate label；绝不碰 `com.hyprial.daemon`）。
@@ -101,7 +101,7 @@ status` 显示 pending，可重试。
 
 **状态：计划在 0.5.6 处理。**
 
-`hyprial daemon stop` 只等待 teardown receipt；若旧进程仍在退出，命令把 PID
+`mobe daemon stop` 只等待 teardown receipt；若旧进程仍在退出，命令把 PID
 作为 `survivingPid` 事实返回，不等待完整的 process-exit budget。0.5.5 不改变这项
 已测量的操作员语义，因为普通调用方约 20 秒的预算不足以覆盖 teardown 加退出等待。
 
@@ -114,7 +114,7 @@ status` 显示 pending，可重试。
 长期 survivor 可被观察并告警；restart/upgrade 仍要求 exit proof。焦点回归：
 
 ```bash
-HYPRIAL_NETWORK_ISOLATED=1 uv run --python 3.12 pytest -q \
+MOBE_NETWORK_ISOLATED=1 uv run --python 3.12 pytest -q \
   tests/daemon/application/supervision/test_daemon_restart_lock.py \
   tests/shell/cli/lifecycle/test_cli_restart.py \
   tests/shell/cli/installation/restart/test_failure_markers.py
@@ -151,7 +151,7 @@ teardown、freshness/Git 环境依赖、isolated contracts、原生引擎及 3.1
    uv run --no-project --python 3.12 python scripts/ci/check_module_boundaries.py
    ```
 
-   任何代码变更先跑精确焦点；`src/hyprial/` 变化按 AGENTS 追加：
+   任何代码变更先跑精确焦点；`src/mobe/` 变化按 AGENTS 追加：
 
    ```bash
    uv run --with libcst==1.9.0 pytest tests/
@@ -189,7 +189,7 @@ teardown、freshness/Git 环境依赖、isolated contracts、原生引擎及 3.1
 
 - 不新增skip、xfail、自动retry，不放宽业务断言，不无证调高预算，不修改branch protection；
   证据支持的下载/runner/启动预算设计可独立提出，workflow仍由授权维护者合入。
-- 不修改`gui/`、`src/hyprial/shell/impl/gui/`、`clients/`、`packaging/`。external promotion、
+- 不修改`gui/`、`src/mobe/shell/impl/gui/`、`clients/`、`packaging/`。external promotion、
   GUI signals、daemon-request-browser、reference代理相关两入口按用户决定随GUI单一启动改造移除，
   本轮不修、不加skip；dev-browser-parity只核#2758已修。crates/conformance引擎门不随旧壳删除。
 - 不读改清理生产daemon、凭据、Lark或用户配置；只能结束本例自有进程。真实环境缺失写BLOCKED。
@@ -228,5 +228,5 @@ E2E-011 PASS 16/16、E2E-007 PASS 6/6×3（后两者 `e2e-macos-isolated.yml` #4
 > - **`e2e-macos-credentialed.yml`**(要真凭据)跑 **E2E-004** / 006 / 008 / 012 / 013 / 014。
 >
 > ⇒ **G1 三条分布在两条闸门上。** 想确认 G1,两条闸门在**同一个 tag 上**都要绿;
-> 手动补跑时**先确认隔离**(`HYPRIAL_HOME` / `HARNESS_STATE_DIR` / 端口 / accounts stub),
+> 手动补跑时**先确认隔离**(`MOBE_HOME` / `HARNESS_STATE_DIR` / 端口 / accounts stub),
 > 否则 E2E-007 会把四个 Lark adapter 起到生产 daemon 上。

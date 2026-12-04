@@ -4,10 +4,10 @@ from concurrent.futures import ThreadPoolExecutor
 import threading
 import time
 
-from hyprial.daemon.impl.adapters.lark import LarkHistoryBatch
+from mobe.daemon.impl.adapters.lark import LarkHistoryBatch
 
-from hyprial.daemon.impl.adapters.lark import LarkAdapter, LarkStateStore
-from hyprial.kernel import Logger
+from mobe.daemon.impl.adapters.lark import LarkAdapter, LarkStateStore
+from mobe.kernel import Logger
 
 from ..support import NOW_MS, actor as actor, inbound_message, make_adapter
 

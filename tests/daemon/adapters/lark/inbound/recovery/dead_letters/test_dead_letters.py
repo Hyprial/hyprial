@@ -5,11 +5,11 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from lark_oapi import EventDispatcherHandler
-from hyprial.daemon.impl.adapters.lark import ActorTarget, LarkStateStore
-from hyprial.daemon.impl.adapters.lark.runtime.health import LarkStreamHealthMonitor
-from hyprial.daemon.impl.adapters.lark.state.records import DEAD_LETTER_TEXT_LIMIT, MAX_DEAD_LETTERS, DeadLetter
-from hyprial.daemon.impl.adapters.lark.worker.sweep import _reconcile_health_result
-from hyprial.kernel import Logger
+from mobe.daemon.impl.adapters.lark import ActorTarget, LarkStateStore
+from mobe.daemon.impl.adapters.lark.runtime.health import LarkStreamHealthMonitor
+from mobe.daemon.impl.adapters.lark.state.records import DEAD_LETTER_TEXT_LIMIT, MAX_DEAD_LETTERS, DeadLetter
+from mobe.daemon.impl.adapters.lark.worker.sweep import _reconcile_health_result
+from mobe.kernel import Logger
 
 from ..support import (
     LOOKBACK_SECONDS,

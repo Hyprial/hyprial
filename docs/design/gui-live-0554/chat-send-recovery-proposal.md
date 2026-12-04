@@ -23,8 +23,8 @@ MethodSpec：`owner="daemon.inbox"`、`mutates=False`、`retry="safe"`、`audien
   "properties": {
     "operationKey": {"type": "string", "minLength": 22, "maxLength": 128, "pattern": "^[A-Za-z0-9_-]+$"},
     "actor": {"type": "string", "minLength": 1},
-    "from": {"type": "string", "minLength": 1, "x-hyprial-http-forbidden": true},
-    "sessionRef": {"type": "string", "minLength": 1, "x-hyprial-http-forbidden": true}
+    "from": {"type": "string", "minLength": 1, "x-mobe-http-forbidden": true},
+    "sessionRef": {"type": "string", "minLength": 1, "x-mobe-http-forbidden": true}
   },
   "required": ["operationKey"],
   "additionalProperties": false

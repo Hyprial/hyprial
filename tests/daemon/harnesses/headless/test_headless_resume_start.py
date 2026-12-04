@@ -1,4 +1,4 @@
-"""``hyprial agent start <claude|pi|codex> --headless --resume <id>``: that session, or a refusal.
+"""``mobe agent start <claude|pi|codex> --headless --resume <id>``: that session, or a refusal.
 
 Two gates, two codes, never the shape of any other failure:
 
@@ -21,12 +21,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents.runtime.context import (
+from mobe.identity.impl.agents.runtime.context import (
     resolve_agent_runtime_context,
 )
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.composition.cells import close_cell_runtime
-from hyprial.daemon.impl.transfer.archive.session_files import (
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.composition.cells import close_cell_runtime
+from mobe.daemon.impl.transfer.archive.session_files import (
     claude_project_dir_name,
     pi_session_dir_name,
 )

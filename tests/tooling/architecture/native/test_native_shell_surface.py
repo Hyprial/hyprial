@@ -12,8 +12,8 @@ NATIVE = ROOT / "clients/native"
 
 def test_tauri_surface_has_no_page_capability_or_plugin() -> None:
     config = json.loads((NATIVE / "src-tauri/tauri.conf.json").read_text())
-    assert config["identifier"] == "com.hyprial.hyprialos"
-    assert config["productName"] == "HyprialOS"
+    assert config["identifier"] == "com.hyprial.mobe"
+    assert config["productName"] == "mobe"
     assert config["app"]["withGlobalTauri"] is False
     assert config["app"]["windows"] == []
     assert "plugins" not in config
@@ -33,7 +33,7 @@ def test_tauri_wiring_has_no_ipc_command_or_network_fetch() -> None:
 
 def test_src_tauri_dependencies_are_minimal() -> None:
     manifest = (NATIVE / "src-tauri/Cargo.toml").read_text()
-    allowed = {"hyprial-shell-launcher", "open", "tauri", "tauri-build", "tauri-plugin-single-instance"}
+    allowed = {"mobe-shell-launcher", "open", "tauri", "tauri-build", "tauri-plugin-single-instance"}
     dependencies = set()
     in_dependencies = False
     for line in manifest.splitlines():

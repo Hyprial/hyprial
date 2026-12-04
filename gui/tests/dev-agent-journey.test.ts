@@ -139,7 +139,7 @@ describe('one Agent journey state', () => {
   });
 
   it.each([
-    ['claude', 'hyprial', null], ['codex', 'deepseek', 'unsupported-model'],
+    ['claude', 'mobe', null], ['codex', 'deepseek', 'unsupported-model'],
     ['pi', 'deepseek', null],
   ])('rejects invalid %s/%s/%s mock starts without changing counts', async (harness, provider, model) => {
     const journey = createAgentJourney();
@@ -151,7 +151,7 @@ describe('one Agent journey state', () => {
   });
 
   it('excludes custom endpoints, Codex shared OpenAI Key and unregistered Pi providers', () => {
-    expect(keyCompatibleWithHarness('pi', 'hyprial')).toBe(false);
+    expect(keyCompatibleWithHarness('pi', 'mobe')).toBe(false);
     expect(keyCompatibleWithHarness('claude', 'anthropic', 'https://example.invalid')).toBe(false);
     expect(keyCompatibleWithHarness('codex', 'openai', 'https://example.invalid')).toBe(false);
     expect(keyCompatibleWithHarness('pi', 'openai', 'https://example.invalid')).toBe(false);

@@ -8,8 +8,8 @@ import time
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from hyprial.identity import ProviderKeys, UserKey
-from hyprial.kernel import ipc_errors
+from mobe.identity import ProviderKeys, UserKey
+from mobe.kernel import ipc_errors
 
 from .conftest import SUB, bound_signer
 

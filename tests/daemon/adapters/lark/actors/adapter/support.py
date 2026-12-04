@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from lark_oapi import EventDispatcherHandler
 
-from hyprial.daemon.impl.adapters.lark import (
+from mobe.daemon.impl.adapters.lark import (
     AgentDirectoryEntry,
     ActorTarget,
     HarnessReceipt,
@@ -17,7 +17,7 @@ from hyprial.daemon.impl.adapters.lark import (
     RuntimeTarget,
     normalize_merge_forward,
 )
-from hyprial.kernel import Logger
+from mobe.kernel import Logger
 
 
 def sdk_event(

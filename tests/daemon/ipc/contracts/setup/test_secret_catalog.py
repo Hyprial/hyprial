@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.identity import SecretResolver
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.identity import SecretResolver
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.ipc.contracts.agent.test_read_specs import app as app
 
 LIST = "agent.secret.provider-list"
@@ -23,7 +23,7 @@ def invoke(app, method=LIST, params=None, origin="ipc"):
 
 
 def save(app, entry="deepseek"):
-    resolver = SecretResolver(app.hyprial_home, app._agent_registry)
+    resolver = SecretResolver(app.mobe_home, app._agent_registry)
     return resolver.write_user_provider(entry, {"DEEPSEEK_API_KEY": SENTINEL})
 
 
@@ -31,7 +31,7 @@ def test_list_includes_saved_but_ungranted_entries_without_values_or_other_custo
     save(app, "second")
     save(app, "first")
     for filename in ("login.json", "lark-test.json"):
-        (app.hyprial_home / "secrets" / filename).write_text("not-readable-json")
+        (app.mobe_home / "secrets" / filename).write_text("not-readable-json")
     result = invoke(app)
     assert result == {"ok": True, "entries": [
         {"entryId": "first", "fieldNames": ["DEEPSEEK_API_KEY"]},
@@ -39,12 +39,12 @@ def test_list_includes_saved_but_ungranted_entries_without_values_or_other_custo
     ]}
     assert app.handle("agent.secret.list", {})["grants"] == []
     assert SENTINEL not in json.dumps(result)
-    assert str(app.hyprial_home) not in json.dumps(result)
+    assert str(app.mobe_home) not in json.dumps(result)
 
 
 def test_empty_list_does_not_create_secret_directories(app):
     assert invoke(app) == {"ok": True, "entries": []}
-    assert not (app.hyprial_home / "secrets").exists()
+    assert not (app.mobe_home / "secrets").exists()
 
 
 @pytest.mark.parametrize("damage", ["json", "mode", "link", "hardlink", "directory", "large", "field"])
@@ -89,7 +89,7 @@ def test_linked_catalog_directory_is_not_followed(app, tmp_path):
 @pytest.mark.parametrize("gate", ["owner-keys", "bad"])
 def test_catalog_does_not_bypass_another_or_damaged_authority(app, gate):
     save(app)
-    settings = app.hyprial_home / "settings.json"
+    settings = app.mobe_home / "settings.json"
     settings.write_text(json.dumps({"providerKeys": {"authority": gate}}))
     with pytest.raises(DaemonRequestError) as caught:
         invoke(app)
@@ -133,4 +133,4 @@ def test_catalog_and_revoke_http_contracts_are_explicit():
     assert read.params_schema["additionalProperties"] is False
     assert revoke.http_exposed and revoke.mutates and revoke.retry == "never"
     assert revoke.http_binding.identity.mode == "none"
-    assert revoke.params_schema["properties"]["expectedAgent"]["x-hyprial-http-forbidden"] is True
+    assert revoke.params_schema["properties"]["expectedAgent"]["x-mobe-http-forbidden"] is True

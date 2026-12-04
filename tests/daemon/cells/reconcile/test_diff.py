@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import uuid
 
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.daemon.impl.cells.reconcile import (
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.daemon.impl.cells.reconcile import (
     CELL_MEMBER_ENSURE,
     CELL_MEMBER_POLICY_APPLY,
     CELL_MEMBER_STOP,
@@ -23,7 +23,7 @@ from hyprial.daemon.impl.cells.reconcile import (
     compute_member_config_digest,
     plan_cell_reconcile,
 )
-from hyprial.kernel import subject_cell_id
+from mobe.kernel import subject_cell_id
 from tests.daemon.cells.params.param_support import org_cell as param_org_cell
 from tests.daemon.cells.runtime.cell_runtime_support import authority_for
 

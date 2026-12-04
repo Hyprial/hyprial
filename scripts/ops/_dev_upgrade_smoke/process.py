@@ -1,7 +1,7 @@
 """Inspect daemon processes without /proc or signalling, and check mapped libs.
 
 Decisions (plan section 4.3, owner-approved 2026-11-20):
-- The script runs as ``uv run --no-project`` and must not import hyprial or the
+- The script runs as ``uv run --no-project`` and must not import mobe or the
   test support process table, so this is its own minimal probe.
 - One read-only command, the same on Linux and macOS:
   ``ps -o stat= -o lstart= -p <pid>``.  It asks only for the process state and

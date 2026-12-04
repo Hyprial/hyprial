@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import HarnessLaunchSpec, canonical_agent_uri
+from mobe.kernel import HarnessLaunchSpec, canonical_agent_uri
 from tests.daemon.application.composition.composition.test_final_composition_lifecycle import (
     _Inbox,
     _Presence,
@@ -78,7 +78,7 @@ def test_coordinator_launches_by_name_and_answers_the_official_address(
 ) -> None:
     app, id_uri = coordinator
     monkeypatch.setattr(
-        "hyprial.daemon.impl.dispatch.matrix.resolve",
+        "mobe.daemon.impl.dispatch.matrix.resolve",
         lambda _tier: SimpleNamespace(harness="codex", provider=None, model="m"),
     )
     calls: list[tuple[str, dict[str, object]]] = []
@@ -104,12 +104,12 @@ def test_coordinator_launches_by_name_and_answers_the_official_address(
 def test_coordinator_launch_answering_another_agent_is_refused(
     coordinator, spelling, monkeypatch
 ) -> None:
-    from hyprial.daemon.impl.application import DaemonRequestError
+    from mobe.daemon.impl.application import DaemonRequestError
 
     app, id_uri = coordinator
     other = app.agents.create("other").uri
     monkeypatch.setattr(
-        "hyprial.daemon.impl.dispatch.matrix.resolve",
+        "mobe.daemon.impl.dispatch.matrix.resolve",
         lambda _tier: SimpleNamespace(harness="codex", provider=None, model="m"),
     )
     calls: list[str] = []
@@ -223,7 +223,7 @@ def test_routine_set_keeps_a_binding_migrated_to_the_id_uri(
 def test_legacy_routine_add_sees_a_coordinator_owned_under_its_id_uri(
     coordinator, monkeypatch
 ) -> None:
-    from hyprial.daemon.impl.application import DaemonRequestError
+    from mobe.daemon.impl.application import DaemonRequestError
 
     app, id_uri = coordinator
     _routine_ipc(app, _routine(id_uri), monkeypatch)
@@ -237,8 +237,8 @@ def test_legacy_routine_add_sees_a_coordinator_owned_under_its_id_uri(
 
 
 def _real_routine_service(app, state_dir: Path, produces: str) -> None:
-    from hyprial.biz import RoutineService, render_template
-    from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+    from mobe.biz import RoutineService, render_template
+    from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
 
     service = RoutineService(
         pac=SimpleNamespace(rearm_boundary=lambda **_kwargs: 0), alarm=object(),
@@ -259,7 +259,7 @@ def _real_routine_service(app, state_dir: Path, produces: str) -> None:
 def test_routine_set_through_the_real_service_resolves_either_spelling(
     coordinator, tmp_path: Path, stored: str, requested: str
 ) -> None:
-    from hyprial.biz import render_template
+    from mobe.biz import render_template
 
     app, id_uri = coordinator
     _real_routine_service(app, tmp_path / "routines", _produces(stored, id_uri))
@@ -281,7 +281,7 @@ def test_remove_preserves_another_routine_bound_to_an_alias(
 ) -> None:
     """Removing one registration preserves the other spelling of the Agent URI."""
 
-    from hyprial.biz import render_template
+    from mobe.biz import render_template
 
     app, id_uri = coordinator
     _real_routine_service(app, tmp_path / "routines", _produces(stored, id_uri))
@@ -341,7 +341,7 @@ def test_routine_caller_matches_its_borrowed_actor_in_either_spelling(
 def test_routine_caller_naming_another_agent_stays_refused(
     coordinator, monkeypatch, method: str
 ) -> None:
-    from hyprial.daemon.impl.application import DaemonRequestError
+    from mobe.daemon.impl.application import DaemonRequestError
 
     app, id_uri = coordinator
     other = app.agents.create("other").uri
@@ -403,8 +403,8 @@ def test_started_runtime_wires_the_routine_binding_key(
 def test_wired_binding_key_equates_only_an_id_uri_with_its_frozen_name_uri(
     tmp_path: Path, monkeypatch, minting: bool
 ) -> None:
-    from hyprial.biz.impl.routine.execution.registry.core import same_binding
-    from hyprial.identity.impl.agents import addressing
+    from mobe.biz.impl.routine.execution.registry.core import same_binding
+    from mobe.identity.impl.agents import addressing
     from tests.support.runtime.cell_delivery.composition_probe import _probe
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", minting)
@@ -439,12 +439,12 @@ def publishing_routine(composed):
     """Real registry, lifecycle actor, routine writer and PAC; synthetic process only."""
     from dataclasses import replace
     import yaml
-    from hyprial.daemon import RoutineRuntimeDeps
-    from hyprial.daemon.impl.application.actors.stored_agent_uris import resolve_routine_target
-    from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-    from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-    from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
-    from hyprial.shell.impl.daemon_wiring.routines import routine_runtime_factory
+    from mobe.daemon import RoutineRuntimeDeps
+    from mobe.daemon.impl.application.actors.stored_agent_uris import resolve_routine_target
+    from mobe.daemon.impl.pac.graphs.reactor import NullSender
+    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.daemon.impl.lifecycle_manager import LifecycleOperation
+    from mobe.shell.impl.daemon_wiring.routines import routine_runtime_factory
     from tests.daemon.cells.observability.mount.test_mount import registered, settle
 
     app, launcher, harness, _transport, _delivery, launch = composed
@@ -454,7 +454,7 @@ def publishing_routine(composed):
     app._workflow_service = workflow
     app._restore_done.set()
     runtime = routine_runtime_factory(RoutineRuntimeDeps(
-        state_dir=app.state_dir, hyprial_home=app.hyprial_home, owner=app.owner,
+        state_dir=app.state_dir, mobe_home=app.mobe_home, owner=app.owner,
         logger=None, alarm=SimpleNamespace(escalate=lambda **_kwargs: None),
         deliver_task=lambda **_kwargs: True, clock_ms=lambda: clock[0],
         resolve_principal=app._resolve_routine_principal,
@@ -473,7 +473,7 @@ def publishing_routine(composed):
     })
     service.add(yaml_text=raw, owner=f"user:{app.owner}", enabled=False)
     row = service.status(name="coordinate")
-    from hyprial.kernel import DaemonRequestError
+    from mobe.kernel import DaemonRequestError
     with pytest.raises(DaemonRequestError) as pending_start:
         resolve_routine_target(app, "coordinate", logical)
     assert pending_start.value.code == "ROUTINE_COORDINATOR_IDENTITY_MISMATCH"
@@ -490,8 +490,8 @@ def publishing_routine(composed):
 @pytest.mark.parametrize("spelling", ["name", "id"])
 def test_owned_routine_publishes_official_owner_and_keeps_stored_spec(publishing_routine, spelling):
     import yaml
-    from hyprial.biz import RoutineStore
-    from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.biz import RoutineStore
+    from mobe.daemon.impl.pac.storage.store import PacGraphStore
 
     app, service, workflow, logical, agent, _launch, _clock, raw, launcher = publishing_routine
     target = logical
@@ -522,7 +522,7 @@ def test_owned_routine_publishes_official_owner_and_keeps_stored_spec(publishing
 def test_owned_publication_requires_current_registration_and_process(publishing_routine, monkeypatch, fault):
     from dataclasses import replace
     import yaml
-    from hyprial.kernel import DaemonRequestError
+    from mobe.kernel import DaemonRequestError
 
     app, service, _workflow, logical, agent, launch, _clock, raw, _launcher = publishing_routine
     target = logical
@@ -567,8 +567,8 @@ def test_owned_publication_requires_current_registration_and_process(publishing_
 
 
 def test_routine_dispatch_without_owned_target_port_keeps_strict_resolver(publishing_routine):
-    from hyprial.biz import PacRoutineDispatch
-    from hyprial.kernel import DaemonRequestError
+    from mobe.biz import PacRoutineDispatch
+    from mobe.kernel import DaemonRequestError
 
     app, _service, workflow, logical, _agent, _launch, clock, _raw, _launcher = publishing_routine
     dispatch = PacRoutineDispatch(state_dir=app.state_dir, deliver=lambda **_kwargs: True,
@@ -580,7 +580,7 @@ def test_routine_dispatch_without_owned_target_port_keeps_strict_resolver(publis
 
 
 def test_owned_target_does_not_reenable_name_addresses_for_send_or_escalation(publishing_routine):
-    from hyprial.kernel import DaemonRequestError
+    from mobe.kernel import DaemonRequestError
 
     app, service, _workflow, logical, _agent, _launch, _clock, _raw, _launcher = publishing_routine
     with pytest.raises(DaemonRequestError) as send:
@@ -594,7 +594,7 @@ def test_owned_target_does_not_reenable_name_addresses_for_send_or_escalation(pu
 
 def test_scheduled_writer_dispatch_does_not_wait_on_its_own_mailbox(publishing_routine):
     import time
-    from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.daemon.impl.pac.storage.store import PacGraphStore
 
     app, service, workflow, _logical, agent, _launch, clock, _raw, _launcher = publishing_routine
     service.resume(name="coordinate", align_schedule=True)

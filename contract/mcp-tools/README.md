@@ -1,7 +1,7 @@
 # MCP tool black-box contract
 
 `run.py` exercises all seven public Harness tools through the official MCP
-Python SDK and the same fixed-identity server used by Hyprial's stdio
+Python SDK and the same fixed-identity server used by mobe's stdio
 worker/Channel entry points. The client transport stays in-process while the
 server still crosses the public stateless Unix-daemon proxy seam, so the
 contract does not claim a production daemon or socket.

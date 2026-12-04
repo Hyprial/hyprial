@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import api, storage
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.provider_keys import api, storage
+from mobe.kernel import ipc_errors
 from .flows import GRANT_ID, gui_flow
 from .support import ENV, GUI_SECRET, close_daemon, invoke, open_daemon, owner_daemon, refused
 
@@ -43,7 +43,7 @@ def _legacy_calls(daemon) -> dict:
                                    {"entryId": "deepseek", "fieldName": "key", "value": GUI_SECRET})
     granted = daemon._handle_agent("agent.secret.grant", {**USER_GRANT, "expectedAgent": expected})
     listed = daemon._handle_agent("agent.secret.list", {"actor": "pi-deepseek", "expectedAgent": expected})
-    providers = Path(daemon.hyprial_home) / "secrets" / "providers"
+    providers = Path(daemon.mobe_home) / "secrets" / "providers"
     entry = providers / "deepseek.json"
     return {
         "written": written, "granted": granted, "listed": listed,

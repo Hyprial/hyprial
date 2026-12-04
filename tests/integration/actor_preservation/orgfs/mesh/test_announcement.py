@@ -18,9 +18,9 @@ from __future__ import annotations
 import threading
 import time
 import pytest
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.sync import SyncError
-from hyprial.daemon.impl.transport import (
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.orgfs.sync import SyncError
+from mobe.daemon.impl.transport import (
     KeySpace,
     ZenohConfig,
     ZenohTransport,

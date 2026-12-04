@@ -1,11 +1,11 @@
-"""Prepare an isolated hyprial home that a serving daemon projects as ready.
+"""Prepare an isolated mobe home that a serving daemon projects as ready.
 
 Decision record (S2, 2026-11-21):
 - Callers: ``gui/tests/**`` browser acceptance, ``tests/**`` pytest suites, and
-  future ``contract/e2e`` runners. Product code under ``src/hyprial/**`` must
+  future ``contract/e2e`` runners. Product code under ``src/mobe/**`` must
   never import this module. It lives in ``tests/support/`` rather than the
   product CLI so it is excluded from shipped wheels (``pyproject.toml`` packs
-  only ``src/hyprial``) and cannot be invoked accidentally against a user home.
+  only ``src/mobe``) and cannot be invoked accidentally against a user home.
 - Sequence: ``mint_node_id`` -> ``write_settings_identity`` ->
   ``write_device_record`` -> ``OperationService`` (``accept_initialize`` +
   ``mark_initialize(..., "completed")``), followed by ``.test-ready-home``.
@@ -22,7 +22,7 @@ Decision record (S2, 2026-11-21):
   ``onboarding.firstRun.skip`` (or run the first-run flow) over IPC/HTTP after
   starting the daemon.
 - Real HOME protection (fail closed, err on over-rejection):
-  Pytest's autouse ``_isolated_hyprial_home`` fixture rewrites ``HOME`` in
+  Pytest's autouse ``_isolated_mobe_home`` fixture rewrites ``HOME`` in
   ``os.environ`` to a temporary ``operating-home`` directory. Checking only
   ``Path.home()`` would therefore miss the caller's real OS account directory
   during tests, whereas checking only ``pwd`` would miss tests that simulate a
@@ -30,7 +30,7 @@ Decision record (S2, 2026-11-21):
   equals or lies under ANY of:
   1. the real OS account directory from ``pwd.getpwuid(os.getuid()).pw_dir``;
   2. ``os.environ["HOME"]`` / ``Path.home()`` when set;
-  3. ``Path("~/.hyprial").expanduser()`` and ``default_hyprial_home()[0]``.
+  3. ``Path("~/.mobe").expanduser()`` and ``default_mobe_home()[0]``.
   Because this errs on the side of safety, checkouts inside a user's real home
   (such as ``/home/<user>/Workspace/.../.tmp-work``) are also rejected; callers
   on such hosts must place isolated homes outside ``HOME`` (e.g. ``/tmp``).
@@ -43,9 +43,9 @@ import os
 from pathlib import Path
 from uuid import uuid4
 
-from hyprial.daemon.impl.onboarding.operations import OperationService, journal
-from hyprial.daemon.impl.request_catalog.onboarding import CallContext, Surface
-from hyprial.identity import (
+from mobe.daemon.impl.onboarding.operations import OperationService, journal
+from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
+from mobe.identity import (
     DeviceRecord,
     device_key_path,
     device_record_path,
@@ -53,8 +53,8 @@ from hyprial.identity import (
     write_device_record,
     write_settings_identity,
 )
-from hyprial.kernel import default_hyprial_home, is_identity_id_segment
-from hyprial.kernel.impl.primitives.node_identity import mint_node_id, node_id_path
+from mobe.kernel import default_mobe_home, is_identity_id_segment
+from mobe.kernel.impl.primitives.node_identity import mint_node_id, node_id_path
 
 DEFAULT_ISSUER = "https://issuer.example.test"
 DEFAULT_MODE = "casdoor"
@@ -107,9 +107,9 @@ class ReadyHome:
 
 
 def _require_network_isolated() -> None:
-    if os.environ.get("HYPRIAL_NETWORK_ISOLATED") != "1":
+    if os.environ.get("MOBE_NETWORK_ISOLATED") != "1":
         raise ReadyHomeError(
-            "HYPRIAL_NETWORK_ISOLATED must equal '1' in the process environment"
+            "MOBE_NETWORK_ISOLATED must equal '1' in the process environment"
         )
 
 
@@ -154,8 +154,8 @@ def _forbidden_bases() -> tuple[tuple[str, Path], ...]:
         bases.append(("Path.home()", Path.home().expanduser().resolve()))
     except RuntimeError:
         pass
-    bases.append(("~/.hyprial", Path("~/.hyprial").expanduser().resolve()))
-    bases.append(("default hyprial home", default_hyprial_home()[0].resolve()))
+    bases.append(("~/.mobe", Path("~/.mobe").expanduser().resolve()))
+    bases.append(("default mobe home", default_mobe_home()[0].resolve()))
     return tuple(bases)
 
 
@@ -271,7 +271,7 @@ def prepare_ready_home(
     generation: str = DEFAULT_GENERATION,
     initialize_key: str = DEFAULT_INITIALIZE_KEY,
 ) -> ReadyHome:
-    """Create an isolated, device-ready hyprial home using product writers."""
+    """Create an isolated, device-ready mobe home using product writers."""
 
     _require_network_isolated()
     owner_value = _validate_owner(owner)
@@ -298,7 +298,7 @@ def prepare_ready_home(
         user_id=resolved_user_id,
         username=owner_value,
         environ={},
-        hyprial_home=resolved_home,
+        mobe_home=resolved_home,
     )
     write_device_record(
         resolved_home,

@@ -7,7 +7,7 @@ recovery. Reading or pruning only the snapshot can miss accepted custody or
 resurrect retired records. Do not use old snapshot-only prune scripts after
 upgrading. Offline maintenance requires a non-daemon carrier, an explicitly
 cancelled in-flight agent turn, and a matching daemon epoch. Restart operations
-remain supervised through `hyprial init`.
+remain supervised through `mobe init`.
 
 Each changed observation appends only its delta; identical observations do no
 disk I/O. Compaction is proportional to the snapshot size (minimum 256 KiB),

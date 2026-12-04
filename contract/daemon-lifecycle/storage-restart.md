@@ -102,7 +102,7 @@ Regression coverage: `tests/daemon/processes/recovery/test_orphan_restore_bounds
 Reproduce only against disposable homes:
 
 ```
-HYPRIAL_BIN="$PWD/.venv/bin/hyprial" uv run python scripts/verify/check_storage_restart.py
+MOBE_BIN="$PWD/.venv/bin/mobe" uv run python scripts/verify/check_storage_restart.py
 ```
 
 The runner pins the executable, checks network isolation, creates synthetic

@@ -19,10 +19,10 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.service_grants.consumer import LEDGER_RELPATH, GrantConsumer, entry_id_for_grant
-from hyprial.daemon.impl.service_grants.consumer import keys as keys_module
-from hyprial.identity import SecretResolver, read_user_provider_value
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.service_grants.consumer import LEDGER_RELPATH, GrantConsumer, entry_id_for_grant
+from mobe.daemon.impl.service_grants.consumer import keys as keys_module
+from mobe.identity import SecretResolver, read_user_provider_value
 from tests.daemon.service_grants.consumer.support import (
     KEY_FIELD,
     ORG,

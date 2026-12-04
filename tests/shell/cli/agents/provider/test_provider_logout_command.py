@@ -1,4 +1,4 @@
-"""``hyprial agent provider logout`` and the revoke path ``login`` names.
+"""``mobe agent provider logout`` and the revoke path ``login`` names.
 
 Allen's identity rule (2026-10-14): the help and the output of ``login`` say
 whose credential this is and how to take it back. ``logout`` is that path; it
@@ -13,9 +13,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 PAYLOAD = b'{"claudeAiOauth": {"accessToken": "test-only"}}\n'
 
@@ -48,7 +48,7 @@ def operator_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.delenv("PI_CODING_AGENT_DIR", raising=False)
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
     return home
 
 
@@ -90,7 +90,7 @@ def test_login_receipt_names_the_revoke_command(
 
     assert result.exit_code == 0, result.output
     payload = json.loads(result.stdout)
-    assert payload["revoke"] == "hyprial agent provider logout claude --actor worker"
+    assert payload["revoke"] == "mobe agent provider logout claude --actor worker"
     assert "accessToken" not in result.stdout
     assert "test-only" not in result.stdout + result.stderr
 
@@ -101,7 +101,7 @@ def test_login_help_names_the_owner_and_the_revoke_path() -> None:
     assert result.exit_code == 0, result.output
     text = " ".join(result.stdout.split())
     assert "logged in as" in text
-    assert "hyprial agent provider logout" in text
+    assert "mobe agent provider logout" in text
 
 
 def test_the_argument_is_a_harness_not_a_model_vendor() -> None:

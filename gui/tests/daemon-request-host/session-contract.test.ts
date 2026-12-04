@@ -23,7 +23,7 @@ describe('GUI session contract v1 corpus', () => {
     expect(existsSync(CORPUS_PATH)).toBe(true);
     expect(existsSync(README_PATH)).toBe(true);
     const corpus = loadSessionContract();
-    expect(corpus.contract).toBe('hyprial.gui-session');
+    expect(corpus.contract).toBe('mobe.gui-session');
     expect(corpus.sessionContractVersion).toBe(1);
   });
 

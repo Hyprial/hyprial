@@ -128,7 +128,7 @@ describe('组织领域：校验与选择器', () => {
     expect(ORG_COPY.noSharedOrg('Allen')).toBe('你和 Allen 没有共同组织。');
     expect(ORG_COPY.fixJoinOrg('许沐', 'Squire')).toBe('把 Squire 加入许沐所在的组织');
     expect(ORG_COPY.fixInvite('许沐')).toBe('邀请许沐加入组织');
-    expect(ORG_COPY.policyDenied('hyprial-dev')).toBe('组织 hyprial-dev 的通信设置不允许这条消息。');
+    expect(ORG_COPY.policyDenied('mobe-dev')).toBe('组织 mobe-dev 的通信设置不允许这条消息。');
     expect(ORG_COPY.inviteReminder(3)).toBe('你有 3 条组织邀请');
     expect(zh`把 ${'运营执行'} 加入组织`).toBe('把运营执行加入组织');
     expect(zh`${'Squire'} 可以向 ${'许沐'} 发送。`).toBe('Squire 可以向许沐发送。');
@@ -156,7 +156,7 @@ describe('未接通网关', () => {
 describe('组织开发数据网关（内存）', () => {
   it('新建组织：重名失败；成功后出现在列表中，成员只有自己', async () => {
     const { store, gateway } = fixture();
-    await expect(gateway.createOrg('hyprial-dev')).resolves.toMatchObject({
+    await expect(gateway.createOrg('mobe-dev')).resolves.toMatchObject({
       kind: 'failed',
       code: 'ORG_NAME_TAKEN',
     });

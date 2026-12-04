@@ -1,6 +1,6 @@
 """Phase B CLI end to end: send, then read it back by conversation.
 
-One isolated daemon (``python -m hyprial.cli daemon run`` under a private
+One isolated daemon (``python -m mobe.cli daemon run`` under a private
 home, state root and HOME, no network) and the real CLI as subprocesses: the
 operator sends to a local agent, then ``message conversation list`` and
 ``message history`` read the same message back through ``conversations.*``
@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from tests.integration.cli.isolated_daemon import OWNER, environment, ipc, run_cli, start_daemon
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 OPERATOR = f"user:{OWNER}"
 
@@ -36,7 +36,7 @@ def _text(env: dict[str, str], *argv: str) -> str:
 
 
 def test_send_then_read_back_by_conversation() -> None:
-    with tempfile.TemporaryDirectory(prefix="b-cli-", dir=hyprial_test_tmp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="b-cli-", dir=mobe_test_tmp_root()) as raw:
         root = Path(raw) / "threads"
         root.mkdir()
         env = environment(root)

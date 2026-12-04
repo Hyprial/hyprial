@@ -2,16 +2,16 @@
 
 ## Preconditions
 
-- The editable or installed `hyprial` executable contains the Python daemon and adapter CLI.
-- The runner owns disposable `HYPRIAL_HOME` and `HARNESS_STATE_DIR` roots under a
+- The editable or installed `mobe` executable contains the Python daemon and adapter CLI.
+- The runner owns disposable `MOBE_HOME` and `HARNESS_STATE_DIR` roots under a
   short writable platform temp root (`/private/tmp` on macOS or `/tmp` on Linux).
 - The isolated worker simulates only the Lark WebSocket ready boundary; no production credential or network is used.
 
 ## Steps
 
-1. Create a disposable Python home and add four Lark adapters named for their role (`e2e007-fake-lark-1` … `e2e007-fake-lark-4`) through `hyprial adapter add`, using disposable test credentials. They run on a fake worker and send no Feishu request, so they do not borrow production bot names.
-2. Start the Python daemon and invoke `hyprial adapter start <name>` for all four adapters.
-3. Assert `hyprial daemon status` reports all four adapters `online` and desired state records each as `provider=lark`.
+1. Create a disposable Python home and add four Lark adapters named for their role (`e2e007-fake-lark-1` … `e2e007-fake-lark-4`) through `mobe adapter add`, using disposable test credentials. They run on a fake worker and send no Feishu request, so they do not borrow production bot names.
+2. Start the Python daemon and invoke `mobe adapter start <name>` for all four adapters.
+3. Assert `mobe daemon status` reports all four adapters `online` and desired state records each as `provider=lark`.
 4. Stop and restart the daemon, then assert all four desired adapters return `online`.
 
 ## Assertions

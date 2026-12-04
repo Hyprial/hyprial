@@ -11,8 +11,8 @@ from typing import Any
 import httpx
 import pytest
 
-from hyprial.shell.impl.gui.host.envelope import MAX_RESPONSE_BYTES, HostFailure
-from hyprial.shell.impl.gui.host.upstream import UpstreamClient
+from mobe.shell.impl.gui.host.envelope import MAX_RESPONSE_BYTES, HostFailure
+from mobe.shell.impl.gui.host.upstream import UpstreamClient
 from tests.shell.gui.host.support import (
     DECLARATION,
     DIGEST,
@@ -174,7 +174,7 @@ def test_a_catalog_digest_header_that_differs_from_its_body_is_a_mismatch() -> N
     def handle(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/readyz":
             return json_response(200, ready_payload())
-        return json_response(200, catalog_payload(), {"x-hyprial-catalog-digest": "sha256:header"})
+        return json_response(200, catalog_payload(), {"x-mobe-catalog-digest": "sha256:header"})
 
     client = UpstreamClient(transport=httpx.MockTransport(handle))
     with pytest.raises(HostFailure) as caught:
@@ -276,7 +276,7 @@ def test_a_mock_method_mutates_is_the_wire_boolean_otherwise_true() -> None:
 
 
 def test_the_host_has_no_local_method_declaration_to_consult() -> None:
-    import hyprial.shell.impl.gui.host.upstream as upstream
+    import mobe.shell.impl.gui.host.upstream as upstream
 
     assert not hasattr(upstream, "declared_mutates")
     assert "declared_mutates" not in UpstreamClient.__init__.__code__.co_varnames
@@ -332,9 +332,9 @@ def test_relay_sends_only_the_host_header_set_and_keeps_the_path_and_query() -> 
     def handle(request: httpx.Request) -> httpx.Response:
         seen.append(request)
         return json_response(202, method_success("agent.list", "upstream-request-42"), {
-            "x-hyprial-request-id": "header-request",
-            "x-hyprial-catalog-digest": DIGEST,
-            "x-hyprial-dispatch": "dispatched",
+            "x-mobe-request-id": "header-request",
+            "x-mobe-catalog-digest": DIGEST,
+            "x-mobe-dispatch": "dispatched",
         })
 
     result = relay(
@@ -345,18 +345,18 @@ def test_relay_sends_only_the_host_header_set_and_keeps_the_path_and_query() -> 
     assert request.url.raw_path == b"/daemon/request/agent.list?view=inbox&size=2"
     assert request.content == b'{"query":"ignored"}'
     assert request.headers["authorization"] == f"Bearer {UPSTREAM_TOKEN}"
-    assert request.headers["x-hyprial-request-id"] == "browser-request-id"
-    assert request.headers["x-hyprial-catalog-digest"] == DIGEST
+    assert request.headers["x-mobe-request-id"] == "browser-request-id"
+    assert request.headers["x-mobe-catalog-digest"] == DIGEST
     assert request.headers["content-type"] == "application/json"
-    assert not {"cookie", "origin", "x-hyprial-view", "x-hyprial-csrf", "x-hyprial-generation"} & set(request.headers)
+    assert not {"cookie", "origin", "x-mobe-view", "x-mobe-csrf", "x-mobe-generation"} & set(request.headers)
     assert result.status == 202
     assert result.headers == {
         "content-type": "application/json; charset=utf-8",
         "cache-control": "no-store",
         "x-content-type-options": "nosniff",
-        "x-hyprial-request-id": "upstream-request-42",
-        "x-hyprial-catalog-digest": DIGEST,
-        "x-hyprial-dispatch": "dispatched",
+        "x-mobe-request-id": "upstream-request-42",
+        "x-mobe-catalog-digest": DIGEST,
+        "x-mobe-dispatch": "dispatched",
     }
     assert json.loads(result.body)["requestId"] == "upstream-request-42"
 
@@ -369,7 +369,7 @@ def test_relay_forwards_the_host_request_id_when_the_browser_sent_none() -> None
         return json_response(200, method_success("agent.list"))
 
     relay(httpx.MockTransport(handle), body=b"{}")
-    assert seen[0].headers["x-hyprial-request-id"] == "gui-fallback"
+    assert seen[0].headers["x-mobe-request-id"] == "gui-fallback"
 
 
 def test_a_get_relay_has_no_content_type_and_uses_the_pin_for_the_digest_header() -> None:
@@ -378,9 +378,9 @@ def test_a_get_relay_has_no_content_type_and_uses_the_pin_for_the_digest_header(
         return json_response(200, {"schemaVersion": 1, "ok": True, "requestId": "r"})
 
     result = relay(httpx.MockTransport(handle), expected=None, path="/readyz")
-    assert result.headers["x-hyprial-catalog-digest"] == DIGEST
-    assert result.headers["x-hyprial-request-id"] == "r"
-    assert "x-hyprial-dispatch" not in result.headers
+    assert result.headers["x-mobe-catalog-digest"] == DIGEST
+    assert result.headers["x-mobe-request-id"] == "r"
+    assert "x-mobe-dispatch" not in result.headers
 
 
 def test_a_relayed_error_envelope_passes_through_byte_for_byte() -> None:
@@ -391,8 +391,8 @@ def test_a_relayed_error_envelope_passes_through_byte_for_byte() -> None:
     raw = json.dumps(missing, indent=1).encode()
     result = relay(httpx.MockTransport(lambda request: httpx.Response(409, content=raw)), body=b"{}")
     assert result.status == 409 and result.body == raw
-    assert result.headers["x-hyprial-request-id"] == "mock-request"
-    assert result.headers["x-hyprial-dispatch"] == "not-dispatched"
+    assert result.headers["x-mobe-request-id"] == "mock-request"
+    assert result.headers["x-mobe-dispatch"] == "not-dispatched"
 
 
 @pytest.mark.parametrize(

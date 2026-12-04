@@ -185,7 +185,7 @@ def test_an_entry_with_a_missing_duplicate_or_misplaced_path_is_refused() -> Non
     assert "path 'tests/tooling/release/shell/daemon/test_absent.py' is not a file" in last_problem([{**smoke, "path": "tests/tooling/release/shell/daemon/test_absent.py"}])
     assert "is not a directory" in last_problem([{**smoke, "kind": "dir"}])
     assert "is not a file" in last_problem([{**value["entries"][0], "kind": "file", "evidence": "tests/tooling/release/shell/signing/conftest.py:14 imports pwd"}])
-    assert "path 'src/hyprial/kernel/__init__.py' is not a repository-relative path under tests/" in last_problem([{**smoke, "path": "src/hyprial/kernel/__init__.py"}])
+    assert "path 'src/mobe/kernel/__init__.py' is not a repository-relative path under tests/" in last_problem([{**smoke, "path": "src/mobe/kernel/__init__.py"}])
     assert "path '/tests/x' is not a repository-relative path under tests/" in last_problem([{**smoke, "path": "/tests/x"}])
     assert "path 'tests/../pyproject.toml' is not a repository-relative path under tests/" in last_problem([{**smoke, "path": "tests/../pyproject.toml"}])
     assert "path None is not a non-empty string" in last_problem([{k: v for k, v in smoke.items() if k != "path"}])

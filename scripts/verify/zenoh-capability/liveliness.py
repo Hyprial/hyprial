@@ -15,7 +15,7 @@ from _common import connected_loopback_sessions, emit
 
 
 def main() -> int:
-    key = f"hyprial/spike/{uuid.uuid4().hex}/liveliness/mailbox/local-node"
+    key = f"mobe/spike/{uuid.uuid4().hex}/liveliness/mailbox/local-node"
     events: Queue[zenoh.SampleKind] = Queue()
     with connected_loopback_sessions() as (owner, observer):
         subscriber = observer.liveliness().declare_subscriber(

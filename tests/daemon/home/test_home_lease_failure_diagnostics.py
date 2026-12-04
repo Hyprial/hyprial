@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.configuration.home_guard import ActiveDaemonHeartbeat
-from hyprial.daemon.impl.configuration.home_lease_actor import HomeLeaseAuthority
+from mobe.daemon.impl.configuration.home_guard import ActiveDaemonHeartbeat
+from mobe.daemon.impl.configuration.home_lease_actor import HomeLeaseAuthority
 
 
 @pytest.mark.parametrize(

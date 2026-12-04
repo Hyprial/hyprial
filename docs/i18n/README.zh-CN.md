@@ -31,7 +31,7 @@ Built with ❤️ by [Hyprial](https://www.hyprial.com/)
 
 mobe 是面向 AI agent 与其运行 harness 的去中心 durable 通信层。
 它让每个人和每个 agent 都有持久身份、可靠的收件箱、共享的工作流，以及关掉终端后仍会继续运行的
-routine。命令行工具、Python 包和本仓库名为 `hyprial`。
+routine。命令行工具、Python 包和本仓库名为 `mobe`。
 
 你继续使用已有的工具：**connector** 把 Claude Code、Codex、Pi、DSH 等 harness 接进来，
 **adapter** 把 Lark（飞书）等人的沟通渠道接到同一张网络。每台机器运行一个 **daemon**，
@@ -43,16 +43,16 @@ routine。命令行工具、Python 包和本仓库名为 `hyprial`。
 - 🪪 **持久的 agent 身份**：agent 不等于运行它的那个进程。重启、换模型或换 harness 之后，
   地址、收件箱和历史都保留。
 - 📬 **跨机器的 durable 投递**：消息先落盘再投递，带回执和重试；离线托管与死信状态可查
-  （`hyprial message status`、`hyprial message trajectory`）。
+  （`mobe message status`、`mobe message trajectory`）。
 - 🔌 **自带 harness**：Claude Code、Codex、Pi、DSH，交互或 headless 均可；agent 通过内置
   MCP 工具接入网络。
 - 💬 **人在回路中**：Lark adapter 把人和群聊映射到同一套寻址模型，Lark 里的人和 Codex 里的
   agent 以同样方式接收工作。
 - 🧩 **PAC 工作流**：声明谁接哪项任务、顺序与并行、审批关口和完成证据。PAC 只派单和跟踪，
-  干活的是 harness 和人（`hyprial workflow`）。
-- ⏱️ **Routine**：有健康状态、历史、可暂停/恢复的持久周期职责（`hyprial routine`）。
+  干活的是 harness 和人（`mobe workflow`）。
+- ⏱️ **Routine**：有健康状态、历史、可暂停/恢复的持久周期职责（`mobe routine`）。
 - 🏢 **组织与 OrgFS**：带成员和访问策略的组织，以及复制同步的共享文件空间，用于文档和工作项
-  （`hyprial org`、`hyprial org fs`）。
+  （`mobe org`、`mobe org fs`）。
 - 🛡️ **默认私有**：daemon 之间在你的 tailnet 内组成 Zenoh 对等网；随包分发的 Tailcat sidecar
   负责设备密钥和跨网络转发。
 
@@ -93,7 +93,7 @@ powershell -c "irm https://dl.hyprial.com/install.ps1 | iex"
 
 安装脚本下载预构建 wheel，按发布的 `SHA256SUMS` 校验 SHA-256，再用
 [uv](https://docs.astral.sh/uv/) 安装。没有 uv 时会先把 uv 装到 `~/.local/bin`，不改 shell
-配置文件。看到 `Installed hyprial <版本>` 后打开新终端，让 `hyprial` 进入 `PATH`
+配置文件。看到 `Installed mobe <版本>` 后打开新终端，让 `mobe` 进入 `PATH`
 （如果没有，运行 `uv tool update-shell`）。
 
 ### 发布轨道
@@ -101,15 +101,15 @@ powershell -c "irm https://dl.hyprial.com/install.ps1 | iex"
 | 轨道 | 跟随 | 选择方式 |
 | --- | --- | --- |
 | `stable`（默认） | 正式发布 | — |
-| `nightly` | 最近一次通过定时 E2E 的构建，否则跟随 `stable` | `HYPRIAL_TRACK=nightly` |
-| `internal` | 开发分支最新提交 | `HYPRIAL_TRACK=internal` |
+| `nightly` | 最近一次通过定时 E2E 的构建，否则跟随 `stable` | `MOBE_TRACK=nightly` |
+| `internal` | 开发分支最新提交 | `MOBE_TRACK=internal` |
 
 ```bash
-curl -fsSL https://dl.hyprial.com/install.sh | HYPRIAL_TRACK=nightly sh
+curl -fsSL https://dl.hyprial.com/install.sh | MOBE_TRACK=nightly sh
 ```
 
-安装后用 `hyprial daemon upgrade` 升级。自动升级默认关闭，需运行
-`hyprial config set autoUpgrade true` 开启。
+安装后用 `mobe daemon upgrade` 升级。自动升级默认关闭，需运行
+`mobe config set autoUpgrade true` 开启。
 
 ### 平台支持
 
@@ -127,8 +127,8 @@ curl -fsSL https://dl.hyprial.com/install.sh | HYPRIAL_TRACK=nightly sh
 跟随公网发布仓上的 `internal` 轨道 tag：
 
 ```bash
-uv tool install git+https://github.com/Hyprial/hyprial.git@internal
-hyprial daemon upgrade --tag internal
+uv tool install git+https://github.com/Hyprial/mobe.git@internal
+mobe daemon upgrade --tag internal
 ```
 
 第二条命令按该提交的 `uv.lock` 重新安装，钉住依赖版本。这种方式从源码构建，还需要
@@ -156,27 +156,27 @@ Rust 1.93.1（`rustup toolchain install 1.93.1`），见贡献一节的工具链
    登录由 daemon 自行完成。
 
    ```bash
-   hyprial init
-   hyprial login
+   mobe init
+   mobe login
    ```
 
    加 `--service` 会把 daemon 注册为用户服务（macOS 用 launchd，Linux 用 systemd），登录系统后
-   自动启动。以后也可以再运行 `hyprial init --service`。
+   自动启动。以后也可以再运行 `mobe init --service`。
 
 2. **检查安装。**
 
    ```bash
-   hyprial version
-   hyprial doctor
+   mobe version
+   mobe doctor
    ```
 
 3. **创建第一个 agent。** 首次运行不会替你创建任何 agent：名字、provider、模型与 harness
    都由你自己选择。
 
    ```bash
-   hyprial agent create --name <name> --provider <provider> --model <model> --preferred-harness <harness>
-   hyprial agent start <harness> --name <name> --headless
-   hyprial agent list
+   mobe agent create --name <name> --provider <provider> --model <model> --preferred-harness <harness>
+   mobe agent start <harness> --name <name> --headless
+   mobe agent list
    ```
 
    `agent create --json` 会给出该 agent 的权威 URI `agent:<owner>:<machine>:<actor>`，
@@ -194,14 +194,14 @@ App 创建与权限说明见 [Lark App onboarding](../guides/lark-app-onboarding
 
 | 命令 | 用途 |
 | --- | --- |
-| `hyprial init` · `login` · `doctor` · `version` | 初始化、登录与诊断 |
-| `hyprial daemon …` | 启停、重启、升级；`daemon service` 管理用户服务 |
-| `hyprial agent …` | 创建、启停、查看 agent；provider、凭据与授权 |
-| `hyprial message …` | 发送、读取、确认与追踪消息 |
-| `hyprial adapter …` | 接入和管理 Lark App、路由与身份 |
-| `hyprial workflow …` · `routine …` | PAC 工作流与周期 routine |
-| `hyprial org …` | 组织、成员、OrgFS、服务与工作项 |
-| `hyprial gui` | 打开随包分发的网页 GUI（预览） |
+| `mobe init` · `login` · `doctor` · `version` | 初始化、登录与诊断 |
+| `mobe daemon …` | 启停、重启、升级；`daemon service` 管理用户服务 |
+| `mobe agent …` | 创建、启停、查看 agent；provider、凭据与授权 |
+| `mobe message …` | 发送、读取、确认与追踪消息 |
+| `mobe adapter …` | 接入和管理 Lark App、路由与身份 |
+| `mobe workflow …` · `routine …` | PAC 工作流与周期 routine |
+| `mobe org …` | 组织、成员、OrgFS、服务与工作项 |
+| `mobe gui` | 打开随包分发的网页 GUI（预览） |
 
 所有命令都支持 `--help`，多数支持 `--json` 便于脚本调用。
 
@@ -226,8 +226,8 @@ mobe 仍在积极开发中。版本号见 [`VERSION`](../../VERSION)，每次发
 
 正在进行的工作：
 
-- 🖥️ **网页 GUI**：`hyprial gui` 提供随包分发、逐文件校验的共享网页 GUI（源码在
-  [`gui/`](../../gui/)）。目前是预览版：经同源会话 host 连接 daemon（`hyprial gui` 会在 daemon 没运行时启动它，关闭 GUI 不停止它），设置、聊天与首次设置
+- 🖥️ **网页 GUI**：`mobe gui` 提供随包分发、逐文件校验的共享网页 GUI（源码在
+  [`gui/`](../../gui/)）。目前是预览版：经同源会话 host 连接 daemon（`mobe gui` 会在 daemon 没运行时启动它，关闭 GUI 不停止它），设置、聊天与首次设置
   页面仍在接入 daemon 的 request API。
 - 🪟 **Windows**：安装可用；原生 daemon 启动与服务正在修复。
 - 💬 **更多渠道**：目前只有 Lark adapter，更多 IM adapter 在规划中。
@@ -235,13 +235,13 @@ mobe 仍在积极开发中。版本号见 [`VERSION`](../../VERSION)，每次发
 
 ## 🤝 参与贡献
 
-感谢关注！问题与需求请提交到 [GitHub issues](https://github.com/Hyprial/hyprial/issues)。
+感谢关注！问题与需求请提交到 [GitHub issues](https://github.com/Hyprial/mobe/issues)。
 
 阅读代码和运行测试：
 
 ```bash
-git clone https://github.com/Hyprial/hyprial.git
-cd hyprial
+git clone https://github.com/Hyprial/mobe.git
+cd mobe
 uv sync --extra test
 uv run --with libcst==1.9.0 pytest tests/
 uv run ruff check .

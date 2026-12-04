@@ -1,7 +1,7 @@
 """Existing secret authority through isolated HTTP; no provider authentication."""
 import json
 
-from hyprial.kernel import daemon_request_once
+from mobe.kernel import daemon_request_once
 from tests.integration.request_http.conftest import DaemonProcess, running_http
 
 def test_setup_secret_authority_and_unsupported_fence_over_http(isolation):

@@ -35,7 +35,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[4]
-SOURCE = ROOT / "src" / "hyprial"
+SOURCE = ROOT / "src" / "mobe"
 LOGIN_ROOTS = (
     "shell/impl/login",
     "shell/impl/cli/commands/login",

@@ -49,8 +49,8 @@ function auth(): AuthClient {
 }
 
 afterEach(() => {
-  delete (window as unknown as Record<string, unknown>).__hyprialAccount;
-  delete (window as unknown as Record<string, unknown>).__hyprialSetup;
+  delete (window as unknown as Record<string, unknown>).__mobeAccount;
+  delete (window as unknown as Record<string, unknown>).__mobeSetup;
   delete (globalThis as unknown as Record<string, unknown>).indexedDB;
 });
 

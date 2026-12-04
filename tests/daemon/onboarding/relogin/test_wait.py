@@ -9,20 +9,20 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.daemon.impl.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
-from hyprial.daemon.impl.ipc import server as ipc_server
-from hyprial.daemon.impl.onboarding.operations import OperationService, journal
-from hyprial.kernel import ipc_errors
-from hyprial.identity.impl.identity_transaction import IdentityTransactionLock
-from hyprial.identity.impl.onboarding.ports import (
+from mobe.daemon.impl.ipc import server as ipc_server
+from mobe.daemon.impl.onboarding.operations import OperationService, journal
+from mobe.kernel import ipc_errors
+from mobe.identity.impl.identity_transaction import IdentityTransactionLock
+from mobe.identity.impl.onboarding.ports import (
     AuthProfile,
     HttpTransport,
     IdentitySnapshot,
 )
-from hyprial.identity.impl.onboarding.identity_record import write_settings_identity
-from hyprial.identity.impl.onboarding.service import IdentityCredentialService
+from mobe.identity.impl.onboarding.identity_record import write_settings_identity
+from mobe.identity.impl.onboarding.service import IdentityCredentialService
 from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc
 
 from .test_driver import (
@@ -251,8 +251,8 @@ def test_late_cancelled_poll_does_not_close_the_next_relogin_worker(
 def test_shutdown_fences_real_worker_after_a_blocked_issuer_poll(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
-    from hyprial.identity.impl.onboarding.credentials import oidc
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
+    from mobe.identity.impl.onboarding.credentials import oidc
 
     poll_started = threading.Event()
     poll_release = threading.Event()
@@ -278,7 +278,7 @@ def test_shutdown_fences_real_worker_after_a_blocked_issuer_poll(
             mode="casdoor",
             issuer=server.issuer,
             user_id=real_user_id,
-            hyprial_home=home,
+            mobe_home=home,
         )
         settings_before = (home / "settings.json").read_bytes()
         identity = IdentityCredentialService()

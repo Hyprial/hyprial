@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.pac.actors.worktrees import git as worktree_git
-from hyprial.identity.impl.pac_errors import PacError
+from mobe.daemon.impl.pac.actors.worktrees import git as worktree_git
+from mobe.identity.impl.pac_errors import PacError
 
 
 def _git(repo: Path, *args: str, timeout: float = 5.0) -> str:

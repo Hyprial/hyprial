@@ -36,10 +36,10 @@ The next tick may retry the actor.
   `INVALID_ARGUMENT` and suggest `<name>-feishu` for the adapter.
 - Legacy restore and identity recovery remain permitted. This is not an
   automatic rename or migration.
-- `hyprial doctor` reports configured legacy collisions as a check named
+- `mobe doctor` reports configured legacy collisions as a check named
   `agent-adapter-name-collision`, with `status: warn`. `--fix` never changes
   either identity, configuration, or credentials for this check.
-  The owner's user agent (reserved name `hyprial-user`, marked by the
+  The owner's user agent (reserved name `mobe-user`, marked by the
   `template: user` capability fact) is not a collision: it has no harness and
   no desired-state row. Doctor leaves it out both online (`agent.list` hides
   it) and offline (the registry read drops marked records), while an ordinary

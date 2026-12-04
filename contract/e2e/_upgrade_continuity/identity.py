@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from hyprial.kernel import is_agent_id_segment, parse_agent_uri
+from mobe.kernel import is_agent_id_segment, parse_agent_uri
 
 
 _READ_AGENT_IDENTITIES = '''
@@ -14,7 +14,7 @@ from pathlib import Path
 import sqlite3
 import sys
 import tempfile
-from hyprial.identity import AgentRegistry
+from mobe.identity import AgentRegistry
 
 database = Path(sys.argv[1]) / "agents.sqlite3"
 if not database.is_file():

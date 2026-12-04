@@ -18,7 +18,7 @@
 
 - 真实产品缺陷须同一精确回归用例在未修复基线红、候选绿；用例覆盖错误状态与修复后行为。
 - 不使用 skip、xfail、自动 retry、放宽断言、单纯加长预算或改分支保护制造绿灯。调查阶段的重复执行是测量，每次结果均保留，不是失败重试策略。
-- 禁止修改 `gui/`、`src/hyprial/shell/impl/gui/`、`clients/`、`packaging/`。GUI 线只允许测试等待改造，且须对齐最新 `design/gui-single-launch-2026-11-14.md` 及 #2756/#2758/#2760/#2762。
+- 禁止修改 `gui/`、`src/mobe/shell/impl/gui/`、`clients/`、`packaging/`。GUI 线只允许测试等待改造，且须对齐最新 `design/gui-single-launch-2026-11-14.md` 及 #2756/#2758/#2760/#2762。
 - workflow 变更独立列出并交授权维护者合入。设计/实现方不自行放宽 matrix、required check、timeout 或 runner label。
 - HOME、socket、端口、缓存、临时 Git config、daemon 均隔离；不读改清理生产状态、凭据或用户级配置。
 - Python/pytest 通过 uv 运行，遵守结构门、模块边界、Contract-Impact、Skill-Impact、无新增行内注释等最新 AGENTS 规则。
@@ -104,7 +104,7 @@ Sol 独立验收不能只复述 Terra 日志：检查最终 diff、冻结最终 
 
 单 PR 门槛：根因证据足够或明确只做诊断；基线/候选验证及原始失败签名留存；修改产品或测试结构时先跑结构门与模块边界；任何代码改动均跑相关焦点测试、邻域/原分片；契约与 skill 影响交代；每个未测项 UNKNOWN/BLOCKED；无禁区、retry/skip/xfail/断言放宽；独立评审确认。既有存量 ruff/KP 依据最新 dev 的规定单列，不能把新增失败算存量。
 
-最新 AGENTS 要求只有 `src/hyprial/` 变化才追加全量 `uv run --with libcst==1.9.0 pytest tests/` 与交付前 `uv run ruff check .`；tests/scripts/pyproject/lock 或 GUI 变化不单独触发全量，普通文档不要求 pytest/Ruff。CI scope/plan 策略测试和适用结构检查仍要跑。本任务最终五次全 CI 需使用显式 full validation，不能利用 docs-only 或 tests-only 的 scope 缩减结果冒充全套；手动触发形态与权限待协调者核验。
+最新 AGENTS 要求只有 `src/mobe/` 变化才追加全量 `uv run --with libcst==1.9.0 pytest tests/` 与交付前 `uv run ruff check .`；tests/scripts/pyproject/lock 或 GUI 变化不单独触发全量，普通文档不要求 pytest/Ruff。CI scope/plan 策略测试和适用结构检查仍要跑。本任务最终五次全 CI 需使用显式 full validation，不能利用 docs-only 或 tests-only 的 scope 缩减结果冒充全套；手动触发形态与权限待协调者核验。
 
 多PR顺序合入最新dev，每次记录合并结果SHA和真实checks，不仅分支head；依赖变动先整合、核对diff并重验受影响面，不无差别重做未受影响测量。强行合入的审计必须列出无关失败的具体证据及Sol验收；相关失败不在授权例外内。
 

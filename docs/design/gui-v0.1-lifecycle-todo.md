@@ -167,7 +167,7 @@ PR 已含本轮退场的 Contract-Impact 声明；未更改现行 MethodSpec/Ope
 
 新应用0d6db89ef独立审核已PASS：后端85/扩展2616、GUI54/全量2111、backend探针8/GUI探针3、受控真实浏览器均通过；12项KP-050仍FAIL，完整Python/真实飞书/原生/远端CI未验收。报告 `/private/tmp/evidence-platform-onboard-0d6db89-20261114/REPORT.md`。
 - [x] T11恢复入口修复：已保存但未加载的新应用恢复后关闭表单，即使列表为空仍提供reload；读回失败结束pending但阻止新建，显式重试只读取。新增2项RED→GREEN，焦点31 PASS，全量GUI2119 PASS/12 KP-050 FAIL/2 SKIP；受控真实daemon/HTTP/production Node/Chrome完成读取失败→重试→新建→保存但reload失败→刷新页面→恢复→显式reload读回，begin=1/reload=1/cancel=0。证据 `/private/tmp/gui-onboard-recovery-e2e-dzyds2av/result.json`。独立增量4cfc1b29a已PASS；报告 /private/tmp/evidence-onboard-recovery-4cfc1b2-20261114/REPORT.md。
-共享Key核对已转到hyprial-cli-developer（emergent明确该领域本线UNKNOWN），直连消息569a3ed6-964d-5ffa-83a1-590418bab63d。只询代码/接口，不读生产凭据、不复制权限体系。
+共享Key核对已转到mobe-cli-developer（emergent明确该领域本线UNKNOWN），直连消息569a3ed6-964d-5ffa-83a1-590418bab63d。只询代码/接口，不读生产凭据、不复制权限体系。
 
 路由最终回归：GUI 2117 PASS / 12 KP-050 FAIL / 2 SKIP；示例修复后 contract mock 两项通过，无新增 GUI 失败。扩大后端1796 PASS / 1 FAIL / 1 ERROR，唯一失败是 macOS 临时 socket 路径过长；短路径重跑该文件18 PASS，保留原记录。受控浏览器最终证据 `/private/tmp/gui-platform-routes-e2e-elkela6a/result.json`。
 
@@ -179,7 +179,7 @@ PR 已含本轮退场的 Contract-Impact 声明；未更改现行 MethodSpec/Ope
 
 全量测试进度：6309快照27285 PASS/47 FAIL；0d6与0f4全量因新增onboard测试文件与已有文件重名而收集失败，已改唯一文件名、两文件29 PASS。本轮新增的错误码引用、resident登记及shutdown测试替身已修；聚焦48 PASS/2既有FAIL，固定修后快照需重跑全量。不能仅凭失败nodeid相同归类为基线；本次按具体offender区分，未更改检查器或扩张豁免。
 
-修后完整收集27422项通过，先前收集冲突已消除。后端144项回归通过（CLI单测需按原完整组合导入hyprial.cli），路由确定性失败的受控真实浏览器通过：重复同名保存明确ROUTE_EXISTS、按钮可编辑，不自动重发，2次显式add/1次remove/errors=[]。证据 /private/tmp/gui-route-recovery-e2e-6daowsoz/result.json。
+修后完整收集27422项通过，先前收集冲突已消除。后端144项回归通过（CLI单测需按原完整组合导入mobe.cli），路由确定性失败的受控真实浏览器通过：重复同名保存明确ROUTE_EXISTS、按钮可编辑，不自动重发，2次显式add/1次remove/errors=[]。证据 /private/tmp/gui-route-recovery-e2e-6daowsoz/result.json。
 
 - T12f 工作目录参数与共享启动弹窗已接：显式已有绝对目录覆盖旧启动 intent；无效/已运行不改记录，后续启动失败保留已保存选择；不迁移 home/凭据，不新增方法。受控真实 HTTP/浏览器确认拒绝和成功读回，实际 harness 启动尚未验收；第三方与全量待完成。
 - 回归修复1e4979f955已获独立限定 PASS，审核图 wf-24857d8ad18a43e7973a6e659a1ed05c；路由错误与逐动作能力、受控真实浏览器、strict resident inventory/shutdown 修复通过。全量Python仍运行，真实平台未验收。报告 `/private/tmp/evidence-platform-regression-1e4979f-20261114/REPORT.md`；P3 列表刷新能力在后续增量补齐，inbox gate 的 tuple/for provenance 缺口不在当前实际调用路径，未修改或放宽检查器。

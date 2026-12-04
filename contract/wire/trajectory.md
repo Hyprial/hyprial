@@ -4,7 +4,7 @@ Status: approved phase-1/phase-2 contract, 2026-08-16.
 
 ## Authority and identity
 
-A trajectory is a query-time projection of existing `hyprial.log.Logger` JSONL
+A trajectory is a query-time projection of existing `mobe.log.Logger` JSONL
 events plus the durable `msg/status` result. It creates no trajectory table,
 wire stream, or second logger. `correlationId` is the canonical Harness
 `messageId`; both fields MUST be byte-identical on every persisted message-path
@@ -44,11 +44,11 @@ NOT be trajectory fields.
 Existing phase-0 `terminal.failure` and `alarm.*` records remain feedback
 events produced by `AlarmEmitter`, not phase-1 persisted path-node events.
 They remain available through ordinary log inspection but are not projected
-by `hyprial message trajectory`; the query has no pre-contract identity or node exception.
+by `mobe message trajectory`; the query has no pre-contract identity or node exception.
 
 `agent.harness.handover`, `agent.binding.superseded`, worker lifecycle, and
 session lifecycle events are agent-timeline annotations, not message-path
-nodes. `hyprial message trajectory` joins matching actor/name annotations within the
+nodes. `mobe message trajectory` joins matching actor/name annotations within the
 message time window into `agentTimeline`; it never assigns them a message id.
 
 ## Interactive carrier turn events
@@ -74,7 +74,7 @@ defined in [`design-send-links-2026-10-14.md`](../../docs/design/design-send-lin
 
 ## Query and state projection
 
-`hyprial message trajectory <message-id>` scans active local `logs/**/*.jsonl*`, excluding
+`mobe message trajectory <message-id>` scans active local `logs/**/*.jsonl*`, excluding
 `logs/archive-pre-trajectory/`, selects exact contract-identical `messageId`
 and `correlationId`, infers the sender from those local facts, and pulls
 `message.status` for the same id. The JSON response conforms to
@@ -104,10 +104,10 @@ This section contracts the implementation as it exists on 2026-08-16; it does
 not imply stronger deletion guarantees.
 
 - Undelivered outbox and custody message bodies default to a 12-hour hold
-  (`HYPRIAL_HOLD_TTL_MS`) and 100 items per holder (`HYPRIAL_HOLD_MAX_ITEMS`). Expiry
+  (`MOBE_HOLD_TTL_MS`) and 100 items per holder (`MOBE_HOLD_MAX_ITEMS`). Expiry
   or capacity eviction records a terminal status and moves the body to DLQ.
 - Recipient inbox bodies use the same 12-hour hold deadline
-  (`HYPRIAL_HOLD_TTL_MS`): each received-but-unconsumed row is stamped
+  (`MOBE_HOLD_TTL_MS`): each received-but-unconsumed row is stamped
   `expires_at_ms = received_at_ms + ttl` on this node's own clock, and the
   daemon's periodic reconcile evicts rows past the deadline. Eviction is
   observable via the `inbox.pruned` trajectory event; acknowledged rows are
@@ -120,7 +120,7 @@ not imply stronger deletion guarantees.
   no time-based expiry. Request-correlation rows contain identifiers and route
   metadata, not message bodies.
 - Terminal `msg/status` facts default to seven days
-  (`HYPRIAL_STATUS_RETENTION_MS`) and are purged by the inbox maintenance tick.
+  (`MOBE_STATUS_RETENTION_MS`) and are purged by the inbox maintenance tick.
 - Structured JSONL logs, including trajectory events, currently have no
   configured rotation or expiry and are retained indefinitely. Logger exposes
   a rotation hook, but production does not install one.

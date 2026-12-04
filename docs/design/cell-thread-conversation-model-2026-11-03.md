@@ -41,12 +41,12 @@
 
 关系：presence 和 link 只回答“节点能不能连上”；thread 回答“这个 agent 能不能和那个对象说话、按什么流控”；conversation 回答“这些 thread 写到哪里”。三者互不替代。
 
-## 3. 现状对照（origin/dev，路径省略 `src/hyprial/`）
+## 3. 现状对照（origin/dev，路径省略 `src/mobe/`）
 
 | 新概念 | 已有实现 | 状态 |
 |---|---|---|
 | presence | `daemon/impl/transport/zenoh/presence.py`、`daemon/impl/transport/presence_actor.py` | 已有 |
-| link（节点连接） | daemon 侧 `daemon/impl/forwarding/membership/`，sidecar 侧 `sidecar/hyprial-tailcat/internal/membership`；mailbox 离线兜底同层 | 已有 |
+| link（节点连接） | daemon 侧 `daemon/impl/forwarding/membership/`，sidecar 侧 `sidecar/mobe-tailcat/internal/membership`；mailbox 离线兜底同层 | 已有 |
 | cell | `daemon/impl/cells/observability`（只有挂载与观测）；cell 设计 v3 在 intg/cell，未合入 | 雏形 |
 | cell 实例（路径/图） | PAC 工作流图（`daemon/impl/pac/graphs`、`pac/workflows`）、routines（`daemon/impl/application/actors/routines.py`）、org 本身 | 可转成实例 |
 | agent | 单个 harness 实例：`daemon/impl/harnesses/*` + `daemon/impl/session_actor`，身份 `identity/impl/agents` | 已有（单成员）；多 harness 组成未有 |
@@ -111,7 +111,7 @@
 
 ## 9. 目标模块结构
 
-仍然遵守五个深模块与分层（kernel → identity → daemon → biz → shell），只在域内重组。下表路径省略 `src/hyprial/`，“现状”列为 origin/dev 上的位置。
+仍然遵守五个深模块与分层（kernel → identity → daemon → biz → shell），只在域内重组。下表路径省略 `src/mobe/`，“现状”列为 origin/dev 上的位置。
 
 ### 9.1 kernel
 | 目标 | 内容 | 现状 | 动作 |
@@ -150,7 +150,7 @@
 | 目标 | 内容 | 现状 | 动作 |
 |---|---|---|---|
 | `shell/impl/gui/adapter/chat.py` | GUI 读 thread 与 conversation | 由发送方和目标推导 `sessions.*` | 删掉推导层，`sessions.*` 改名为 `threads.*` / `conversations.*` |
-| CLI | `hyprial message` 增加 `--thread`/`--conversation`；`route:` 地址保留为别名 | 已有 | 兼容扩展 |
+| CLI | `mobe message` 增加 `--thread`/`--conversation`；`route:` 地址保留为别名 | 已有 | 兼容扩展 |
 
 ### 9.6 退役与改名
 - `daemon/impl/links/`、`daemon/impl/inbox/service/link_ledger.py` → 迁入 `threads/` 后删除。`daemon/impl/inbox/links/` 是投递传输层（不是 send-link），随 `delivery/` 改名迁移，不并入 `threads/`。（2026-11-03 云电脑代码梳理更正）
@@ -200,7 +200,7 @@
 | S5 投递队列拆分 | `daemon/impl/delivery/`：按 `class` 分流；系统信息不唤醒人；ack 后过保留期丢弃正文，只留引用 | S2 | HQ PAC |
 | S6 conversations | `daemon/impl/conversations/`：交互记录写入 conversation cell，提供历史与检索读取；GUI 和 CLI 改读这里（`sessions.*` 改为 `threads.*` / `conversations.*`，旧名保留别名） | S3、S5 | HQ PAC + GUI 线 |
 | S7 数据化 | department、routine 编排、PAC 图定义改为 cell 数据 | S3 | HQ PAC |
-| S8 attach | `hyprial agent attach/detach`：创建 agent cell，成员是一个 `custody=external` 的 harness | S3（受限网络场景还依赖 S1 的 proxy 修复） | 云电脑 |
+| S8 attach | `mobe agent attach/detach`：创建 agent cell，成员是一个 `custody=external` 的 harness | S3（受限网络场景还依赖 S1 的 proxy 修复） | 云电脑 |
 | S10 squire 普通化（阶段 B） | Allen 2026-11-03 裁定 squire 是普通 agent：模板化创建（通用 agent create，角色在 cell 数据）；与主人的私聊为普通 adapter thread；`squire` 地址→thread 别名；`TARGET_SQUIRE_*` 并入通用错误码；profile `squire_channel/squire_adapter`→thread 绑定；退役 `daemon/impl/squire/` 及 shutdown/PAC/dispatch/onboarding 特判；provider key 授权对 squire 无特例 | S3、S4、S6 | 阶段 B（daemon_request 外部，含 GUI 引导步骤） |
 | S9 收尾 | GLOSSARY 锚点 CI 门；`route_registration` 改名；module boundaries 门禁规则（network、delivery 不得导入 orgfs、cells、conversations） | 随各片 | HQ |
 
@@ -211,7 +211,7 @@
 - 发送闸门只读 threads；旧 `route:` 地址经别名仍可用并打弃用日志。
 - 投递队列在 ack 加保留期之后不保留正文；GUI 和 CLI 的历史来自 conversation cell。
 - 新增 department 或调整一条 thread 的流控参数，只改数据、不发版。
-- 云电脑在只允许 proxy 出站的环境下，用 `hyprial agent attach` 接入，并完成 message batch/reply 闭环（Claude Code cloud session 实测）。
+- 云电脑在只允许 proxy 出站的环境下，用 `mobe agent attach` 接入，并完成 message batch/reply 闭环（Claude Code cloud session 实测）。
 - `check_module_boundaries`、结构门、E2E 全绿；不回归现有 E2E 场景。
 
 ### 10.3 风险

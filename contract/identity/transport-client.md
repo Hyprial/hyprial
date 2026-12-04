@@ -27,7 +27,7 @@ no extra fields:
 - retire-binding: `version`, `operationId`, `bindingId`,
   `expectedCredentialGeneration`.
 
-`version` is the constant `hyprial.transport.v1`. Maximum request and response
+`version` is the constant `mobe.transport.v1`. Maximum request and response
 size is 65536 bytes. `operationId` and `bindingId` are canonical hyphenated
 UUID4 text, `deviceUid` is the 32-character lowercase UUID4 hex form, and
 generations are non-boolean integers in `0..<2**31` (`>= 1` for retirement).

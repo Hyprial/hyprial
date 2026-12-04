@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     PrivateAccessUnsupported,
     append_private_file,
     open_private_file,
@@ -122,7 +122,7 @@ class _ObservingOs:
 def test_publish_runs_after_the_temporary_descriptor_is_closed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.kernel.impl.manysys.fs import private_access
+    from mobe.kernel.impl.manysys.fs import private_access
 
     observer = _ObservingOs(os)
     monkeypatch.setattr(private_access, "os", observer)
@@ -141,7 +141,7 @@ def test_publish_runs_after_the_temporary_descriptor_is_closed(
 def test_failed_publish_still_closes_the_descriptor_and_removes_the_temporary(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.kernel.impl.manysys.fs import private_access
+    from mobe.kernel.impl.manysys.fs import private_access
 
     observer = _ObservingOs(os)
 
@@ -184,7 +184,7 @@ def test_windows_private_io_requests_binary_mode_on_every_open(
 ) -> None:
     """LF must survive: without O_BINARY, Windows text mode turns it into CRLF."""
 
-    from hyprial.kernel.impl.manysys.fs import private_access
+    from mobe.kernel.impl.manysys.fs import private_access
 
     fakos = _WindowsLikeOs(os)
     monkeypatch.setattr(private_access, "os", fakos)
@@ -204,7 +204,7 @@ def test_windows_append_works_without_os_pread(
 ) -> None:
     """`os.pread` does not exist on Windows; the row-boundary check must still work."""
 
-    from hyprial.kernel.impl.manysys.fs import private_access
+    from mobe.kernel.impl.manysys.fs import private_access
 
     fakos = _WindowsLikeOs(os)
     monkeypatch.setattr(private_access, "os", fakos)

@@ -4,9 +4,9 @@ import re
 from pathlib import Path
 from typer.testing import CliRunner
 from tests.shell.cli.org.test_cli_org import _org_ipc_env
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 def test_org_create_accepts_a_bare_name_and_derives_the_space_id(
     monkeypatch, tmp_path: Path
@@ -62,7 +62,7 @@ def test_org_group_invite_aliases_org_invite() -> None:
 
 def _login_next_steps(monkeypatch, tmp_path: Path, org_list_effect):
     """Drive the login hint helper directly: it is the only new decision point."""
-    from hyprial.shell.impl.cli.commands.login import commands as login_commands
+    from mobe.shell.impl.cli.commands.login import commands as login_commands
 
     class _Runtime:
         def request(self, method, params, **_kwargs):
@@ -81,7 +81,7 @@ def test_login_next_steps_when_no_organization(monkeypatch, tmp_path: Path) -> N
     """Empty list is the ONLY state that earns a hint, and the first item is fixed."""
     steps = _login_next_steps(monkeypatch, tmp_path, {"orgs": []})
     assert steps is not None
-    assert steps[0] == "hyprial org create <name>"
+    assert steps[0] == "mobe org create <name>"
     assert all(isinstance(step, str) and step for step in steps)
 
 

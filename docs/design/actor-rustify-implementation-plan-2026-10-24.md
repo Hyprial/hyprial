@@ -43,7 +43,7 @@ CommandHandler是唯一native入口，不等于一个全局串行actor。每条n
 
 沿用kernel → identity → daemon → biz → shell深模块边界。Python领域模块只消费kernel公共面，不直接import私有PyO3模块。
 
-纯Rust core与Python binding拆为独立crate；core不依赖PyO3、CPython或Python领域包，binding只做数据转换、调用与异常映射。[分发ADR](actor-rustify-build-distribution-adr-2026-10-24.md)已裁定同仓`crates/hyprial-core`与`crates/hyprial-py`、同一个hyprial wheel、Hatch调用Cargo、abi3-py312标准CPython、本goal两硬格加三后续格、独立core/Tauri workspace。实现时同步AGENTS、结构门和公开快照清单；当前没有创建产品crates或声称构建矩阵已通过。
+纯Rust core与Python binding拆为独立crate；core不依赖PyO3、CPython或Python领域包，binding只做数据转换、调用与异常映射。[分发ADR](actor-rustify-build-distribution-adr-2026-10-24.md)已裁定同仓`crates/mobe-core`与`crates/mobe-py`、同一个mobe wheel、Hatch调用Cargo、abi3-py312标准CPython、本goal两硬格加三后续格、独立core/Tauri workspace。实现时同步AGENTS、结构门和公开快照清单；当前没有创建产品crates或声称构建矩阵已通过。
 
 当前项目使用Hatchling和GUI custom build hook。先验证在现有uv/wheel流程中加入native扩展的方式，不默认整体换构建后端，不借此重写GUI安装流程。产物应从仓库源码可重建，支持平台的安装、升级和缺失扩展错误都要实测；不得靠退回Pykka掩盖打包失败。
 

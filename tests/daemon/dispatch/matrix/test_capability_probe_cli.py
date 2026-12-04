@@ -1,4 +1,4 @@
-"""``hyprial agent tiers probe`` end to end against a home without users.json."""
+"""``mobe agent tiers probe`` end to end against a home without users.json."""
 
 from __future__ import annotations
 
@@ -24,16 +24,16 @@ def run_probe(
 ) -> subprocess.CompletedProcess[str]:
     environment = {
         **os.environ,
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home / "state"),
-        "HYPRIAL_OWNER": OWNER,
+        "MOBE_OWNER": OWNER,
         "PATH": path_env,
     }
     return subprocess.run(
         [
             sys.executable,
             "-m",
-            "hyprial.cli",
+            "mobe.cli",
             "agent",
             "tiers",
             "probe",
@@ -56,7 +56,7 @@ def cli_payload(result: subprocess.CompletedProcess[str]) -> dict[str, Any]:
 
 
 def prepare_cli_home(tmp_path: Path) -> tuple[Path, Path, Path]:
-    home = tmp_path / "hyprial-home"
+    home = tmp_path / "mobe-home"
     state = home / "state"
     state.mkdir(parents=True)
     bin_dir = tmp_path / "bin"

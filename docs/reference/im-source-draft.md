@@ -28,9 +28,9 @@ their extra is absent; they run when the extra is installed.
 ## Module placement
 
 - Platform runtimes and shared contracts/channel/transport/worker helpers stay in
-  `hyprial.daemon.impl.adapters`.
+  `mobe.daemon.impl.adapters`.
 - Immutable identity/receipt/authorization projections are in
-  `hyprial.identity.impl.adapter_contracts`, consumed through `hyprial.identity`.
+  `mobe.identity.impl.adapter_contracts`, consumed through `mobe.identity`.
   They do not create a registry, SQLite store, organization issuer or actor.
 - Current schema 3, `AdapterSpec`, adapter/harness separation, identity registry,
   single-writer state persistence, Lark composition, CLI and GUI layout remain

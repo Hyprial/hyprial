@@ -14,15 +14,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
-from hyprial.daemon.impl.application.onboarding import gui_host
-from hyprial.daemon.impl.application.onboarding.bootstrap.dispatcher import (
+from mobe.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
+from mobe.daemon.impl.application.onboarding import gui_host
+from mobe.daemon.impl.application.onboarding.bootstrap.dispatcher import (
     WIRE_POLICY,
     BootstrapDispatcher,
 )
-from hyprial.daemon.impl.application.onboarding.gui_host import GuiRuntimeHost
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.request_http.catalog import build_view
+from mobe.daemon.impl.application.onboarding.gui_host import GuiRuntimeHost
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.shell.impl.request_http.catalog import build_view
 
 OWNER = "forwarding-owner@example.test"
 CALLABLE_BOOTSTRAP = (
@@ -92,7 +92,7 @@ class FakeDaemon:
 
 @pytest.fixture
 def daemon(tmp_path, monkeypatch):
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     fake = FakeDaemon(tmp_path / "home" / "state" / "daemon.sock")
     monkeypatch.setattr(gui_host, "daemon_request_once", fake)
     return fake
@@ -123,7 +123,7 @@ def test_the_admitted_state_dir_names_the_socket_and_home_state_stays_untouched(
     state.mkdir(mode=0o700)
     fake = FakeDaemon(state / "daemon.sock")
     monkeypatch.setattr(gui_host, "daemon_request_once", fake)
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     host = GuiRuntimeHost(home, state_dir=state)
     try:
         assert host.phase == "bootstrap" and host.forwarding is True
@@ -140,7 +140,7 @@ def test_the_forwarded_catalog_marks_phase_unavailable_methods_not_ready(tmp_pat
     home = _home(tmp_path)
     host = GuiRuntimeHost(home)
     try:
-        from hyprial.daemon import daemon_catalog
+        from mobe.daemon import daemon_catalog
 
         forwarded = host("daemon.catalog", {}, socket_path=host.socket_path)
 

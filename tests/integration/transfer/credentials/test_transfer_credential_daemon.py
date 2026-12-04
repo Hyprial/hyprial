@@ -17,9 +17,9 @@ from typing import Sequence
 
 import pytest
 
-from hyprial.identity import AgentSecretStore, SecretSource
-from hyprial.daemon.impl.transfer.archive.bundle import export_bundle, load_manifest
-from hyprial.daemon.impl.transfer.archive.envelope import (
+from mobe.identity import AgentSecretStore, SecretSource
+from mobe.daemon.impl.transfer.archive.bundle import export_bundle, load_manifest
+from mobe.daemon.impl.transfer.archive.envelope import (
     CredentialInstall,
     CredentialRecord,
     ENVELOPE_RELPATH,
@@ -31,7 +31,7 @@ from hyprial.daemon.impl.transfer.archive.envelope import (
     seal_credential_envelope,
     seal_envelope,
 )
-from hyprial.daemon.impl.transfer.landing.credentials import CredentialEnvelopeInvalid, plan_credential_landing
+from mobe.daemon.impl.transfer.landing.credentials import CredentialEnvelopeInvalid, plan_credential_landing
 from tests.integration.transfer.landing.test_transfer_registry_landing import (
     ACTOR,
     CREATED_AT,
@@ -115,7 +115,7 @@ def test_daemon_landing_restores_sealed_credentials_with_the_machine_key(
     auth = _source_credential(home, CODEX_AUTH_TEXT)
     app = _daemon(tmp_path)
     try:
-        _private, public = ensure_recipient_key(recipient_key_path(app.hyprial_home))
+        _private, public = ensure_recipient_key(recipient_key_path(app.mobe_home))
         base = plan_credential_seal(home)
         plan = replace(
             base,
@@ -200,7 +200,7 @@ def test_daemon_landing_with_another_machines_key_restores_nothing(
             recipient_public_key=other_public,
         )
         # A real key on this machine -- just not the one the envelope named.
-        ensure_recipient_key(recipient_key_path(app.hyprial_home))
+        ensure_recipient_key(recipient_key_path(app.mobe_home))
         bundle_dir = _sealed_bundle(
             tmp_path, home, envelope=envelope, exclude_paths=plan.excluded
         )

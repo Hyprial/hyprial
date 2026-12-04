@@ -6,7 +6,7 @@
  * the product tree (same interaction as the j2/first-run browser contracts).
  * The selector is only driven when its value differs: any scenario control
  * fires a change that the floating tools mirror into the URL as
- * hyprialScenario, and a present scenario id switches the composition to the
+ * mobeScenario, and a present scenario id switches the composition to the
  * pure URL-derived tree without the linked session (losing session-derived
  * content such as the j10 model services). Playwright's selectOption would
  * fire that change even for a same-value reselection. The scenario selector
@@ -25,7 +25,7 @@ export async function completeFirstRun(page) {
   }
   await page.keyboard.press('Escape');
   await page.getByRole('heading', { name: '登录', exact: true }).waitFor();
-  await page.getByRole('button', { name: '登录 Hyprial', exact: true }).click();
+  await page.getByRole('button', { name: '登录 mobe', exact: true }).click();
   await page.getByRole('button', { name: '继续到设备', exact: true }).click();
   await page.getByRole('button', { name: '初始化当前设备', exact: true }).click();
   await page.getByRole('button', { name: '继续到运行配置', exact: true }).click();

@@ -17,17 +17,17 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _daemon_runner import IsolatedDaemon, hyprial_executable, scenario_tempdir, short_temp_root  # noqa: E402
+from _daemon_runner import IsolatedDaemon, mobe_executable, scenario_tempdir, short_temp_root  # noqa: E402
 
 INVITE = runpy.run_path(str(Path(__file__).with_name('run-tailcat-org-invite-join.py')))
 ORG = 'group-cycle-upgrade'
 
 
 def seed_legacy(daemons, addresses):
-    from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-    from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-    from hyprial.daemon.impl.org.network.create import write_default_acl_policy
-    from hyprial.identity import read_device_record
+    from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+    from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+    from mobe.daemon.impl.org.network.create import write_default_acl_policy
+    from mobe.identity import read_device_record
 
     first = daemons[0]
     runtime = OrgFsRuntime(first.root / 'state', node_id=first.node_id, author='user:alice')
@@ -41,11 +41,11 @@ def seed_legacy(daemons, addresses):
         fs.update_space_meta(space.space_id, {'aclSpaceId': acl.space_id})
         store.put_org_meta(ORG, {'state': 'active'})
         for d in daemons[1:]:
-            fs.invite(space.space_id, 'user:' + d.env['HYPRIAL_OWNER'], 'rw')
-            fs.invite(acl.space_id, 'user:' + d.env['HYPRIAL_OWNER'], 'ro')
+            fs.invite(space.space_id, 'user:' + d.env['MOBE_OWNER'], 'rw')
+            fs.invite(acl.space_id, 'user:' + d.env['MOBE_OWNER'], 'ro')
         for d in daemons:
             record = read_device_record(d.root / 'home')
-            owner = d.env['HYPRIAL_OWNER']
+            owner = d.env['MOBE_OWNER']
             fs.author = 'user:' + owner
             fs.mkdir(space.space_id, 'directory/devices/' + owner)
             # The old-directory compatibility case deliberately omits derived keys.
@@ -69,7 +69,7 @@ def pending(d, mid):
 
 def roundtrip(a, b, marker):
     driver = 'cycle-driver'
-    target = f"agent:{b.env['HYPRIAL_OWNER']}:{b.node_id}:{driver}"
+    target = f"agent:{b.env['MOBE_OWNER']}:{b.node_id}:{driver}"
     sent = a.command('message', 'send', '--from', driver, '--to', target,
                      '--summary', marker, marker, '--json')
     mid = sent['messageId']
@@ -103,26 +103,26 @@ def directories(daemons):
 
 
 def receipt(d, space):
-    from hyprial.daemon.impl.forwarding.membership.migration import receipt_path
+    from mobe.daemon.impl.forwarding.membership.migration import receipt_path
     return json.loads(receipt_path(d.root / 'home', space).read_text())
 
 
 def run(count, lease):
-    binary = os.environ.get('HYPRIAL_TAILCAT_BINARY', '')
-    relay_binary = os.environ.get('HYPRIAL_TAILCAT_LABRELAY', '')
+    binary = os.environ.get('MOBE_TAILCAT_BINARY', '')
+    relay_binary = os.environ.get('MOBE_TAILCAT_LABRELAY', '')
     if not Path(binary).is_file() or not Path(relay_binary).is_file():
         print('RESULT BLOCKED tailcat-cycle-upgrade: explicit sidecar/labrelay binaries required')
         return 3
     relay, derp = INVITE['_start_labrelay'](relay_binary)
     try:
         with scenario_tempdir('hr-cycle-upgrade-', directory=short_temp_root()) as root:
-            daemons = [IsolatedDaemon(hyprial_executable(), root / ('a', 'b', 'd')[i], f'cycle-{i}',
+            daemons = [IsolatedDaemon(mobe_executable(), root / ('a', 'b', 'd')[i], f'cycle-{i}',
                                      tailcat_forwarding=True) for i in range(count)]
             try:
                 addresses = {}
                 for d, owner in zip(daemons, ('alice', 'bob', 'charlie'), strict=False):
                     INVITE['_configure_tailcat'](d, owner=owner, listen='', binary=binary, derp=derp)
-                    d.env['HYPRIAL_ZENOH_SLOT_POOL'] = '2'
+                    d.env['MOBE_ZENOH_SLOT_POOL'] = '2'
                     d.start()
                     addresses[d.node_id] = INVITE['_read_address'](d)
                     assert addresses[d.node_id]
@@ -182,7 +182,7 @@ def run(count, lease):
 
 
 def remove_member(authority, member, space):
-    owner = member.env['HYPRIAL_OWNER']
+    owner = member.env['MOBE_OWNER']
     preview = authority.request('org.remove', {'org': ORG, 'user': owner, 'confirmed': False})
     assert preview['phase'] == 'pending-confirmation'
     assert preview['deviceIds'] == [member.node_id]

@@ -28,7 +28,7 @@ function readProjectFile(relativePath: string): string {
 }
 
 const tokens = readProjectFile('src/styles/tokens.css');
-const theme = readProjectFile('src/styles/themes/hyprial-v5.css');
+const theme = readProjectFile('src/styles/themes/mobe-v5.css');
 const primitivesCss = readProjectFile('src/styles/primitives.css');
 
 const primitiveSourceFiles = [
@@ -94,7 +94,7 @@ describe('S1 token contract', () => {
       );
     }
     expect(tokens).not.toMatch(/--btn-/);
-    expect(tokens).toContain('@import "./themes/hyprial-v5.css";');
+    expect(tokens).toContain('@import "./themes/mobe-v5.css";');
     expect(theme).toContain('[data-theme="dark"]');
 
     for (const token of [

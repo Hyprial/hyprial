@@ -2,12 +2,12 @@
  *
  * Decisions recorded here (docs/design/gui-dev-product-parity-2026-11-09.md §4.3, §5 WP6,
  * plus the 2026-11-09 artifact-separation amendment):
- * - Mock input contract, unified with WP1: URL query `hyprialScenario` (scenario id,
+ * - Mock input contract, unified with WP1: URL query `mobeScenario` (scenario id,
  *   default `default`, using WP1's `key=value;key=value` dimension format) and
- *   `hyprialFirstRun` (`true`/`false` for capabilities.firstRunWizardEnabled) are
+ *   `mobeFirstRun` (`true`/`false` for capabilities.firstRunWizardEnabled) are
  *   consumed by both entries.
  * - Production side of the gate uses WP5's wiring only: `npm run build:dist-parity`
- *   (WP2's `HYPRIAL_GUI_PARITY=1` build convention) produces the PROD+DCE
+ *   (WP2's `MOBE_GUI_PARITY=1` build convention) produces the PROD+DCE
  *   `dist-parity/` test artifact and `scripts/serve.mjs --mode dist-parity` serves
  *   it; this helper adds no second build or serve path. The official `dist/` is
  *   never used or modified by the gate; the zero-mock artifact gate owns it.
@@ -33,8 +33,8 @@ import assert from 'node:assert/strict';
 
 const guiDir = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
-export const PARITY_SCENARIO_PARAM = 'hyprialScenario';
-export const PARITY_FIRST_RUN_PARAM = 'hyprialFirstRun';
+export const PARITY_SCENARIO_PARAM = 'mobeScenario';
+export const PARITY_FIRST_RUN_PARAM = 'mobeFirstRun';
 export const PARITY_DIST_DIRNAME = 'dist-parity';
 export const DEFAULT_FIXTURE_SCENARIO = 'default';
 
@@ -70,7 +70,7 @@ export function parityUrl(base, { scenario = DEFAULT_FIXTURE_SCENARIO, firstRun 
 export function buildParityArtifact() {
   const distParity = resolve(guiDir, PARITY_DIST_DIRNAME);
   const indexFile = resolve(distParity, 'index.html');
-  if (existsSync(indexFile) && process.env.HYPRIAL_PARITY_REBUILD !== '1') {
+  if (existsSync(indexFile) && process.env.MOBE_PARITY_REBUILD !== '1') {
     return { built: false, dir: distParity, indexFile };
   }
   const result = spawnSync('npm', ['run', 'build:dist-parity'], { cwd: guiDir, stdio: 'inherit' });
@@ -81,40 +81,40 @@ export function buildParityArtifact() {
 }
 
 export async function startParityProductionServer() {
-  process.env.HYPRIAL_GUI_HOME = guiDir;
-  process.env.HYPRIAL_BACKEND_ENDPOINT = '';
-  delete process.env.HYPRIAL_GUI_AUTH;
-  delete process.env.HYPRIAL_GUI_SETUP;
-  delete process.env.HYPRIAL_GUI_SETUP_CLI;
+  process.env.MOBE_GUI_HOME = guiDir;
+  process.env.MOBE_BACKEND_ENDPOINT = '';
+  delete process.env.MOBE_GUI_AUTH;
+  delete process.env.MOBE_GUI_SETUP;
+  delete process.env.MOBE_GUI_SETUP_CLI;
   const artifact = buildParityArtifact();
   const { startGuiServer } = await import('../../scripts/serve.mjs');
-  const previousParity = process.env.HYPRIAL_GUI_PARITY;
-  process.env.HYPRIAL_GUI_PARITY = '1';
+  const previousParity = process.env.MOBE_GUI_PARITY;
+  process.env.MOBE_GUI_PARITY = '1';
   let server;
   try {
     server = await startGuiServer({ mode: 'dist-parity', host: '127.0.0.1', port: 0, strictPort: true });
   } finally {
-    if (previousParity === undefined) delete process.env.HYPRIAL_GUI_PARITY;
-    else process.env.HYPRIAL_GUI_PARITY = previousParity;
+    if (previousParity === undefined) delete process.env.MOBE_GUI_PARITY;
+    else process.env.MOBE_GUI_PARITY = previousParity;
   }
   return { server, artifact };
 }
 
 export async function startParityServers() {
-  process.env.HYPRIAL_GUI_HOME = guiDir;
-  process.env.HYPRIAL_BACKEND_ENDPOINT = '';
-  delete process.env.HYPRIAL_GUI_AUTH;
-  delete process.env.HYPRIAL_GUI_SETUP;
-  delete process.env.HYPRIAL_GUI_SETUP_CLI;
+  process.env.MOBE_GUI_HOME = guiDir;
+  process.env.MOBE_BACKEND_ENDPOINT = '';
+  delete process.env.MOBE_GUI_AUTH;
+  delete process.env.MOBE_GUI_SETUP;
+  delete process.env.MOBE_GUI_SETUP_CLI;
   const { startGuiServer } = await import('../../scripts/serve.mjs');
-  const previousDevPreview = process.env.HYPRIAL_GUI_DEV_PREVIEW;
-  process.env.HYPRIAL_GUI_DEV_PREVIEW = '1';
+  const previousDevPreview = process.env.MOBE_GUI_DEV_PREVIEW;
+  process.env.MOBE_GUI_DEV_PREVIEW = '1';
   let dev;
   try {
     dev = await startGuiServer({ mode: 'development', host: '127.0.0.1', port: 0, strictPort: true });
   } finally {
-    if (previousDevPreview === undefined) delete process.env.HYPRIAL_GUI_DEV_PREVIEW;
-    else process.env.HYPRIAL_GUI_DEV_PREVIEW = previousDevPreview;
+    if (previousDevPreview === undefined) delete process.env.MOBE_GUI_DEV_PREVIEW;
+    else process.env.MOBE_GUI_DEV_PREVIEW = previousDevPreview;
   }
   let production;
   let artifact;
@@ -128,20 +128,20 @@ export async function startParityServers() {
 }
 
 export async function startParityDevServer() {
-  process.env.HYPRIAL_GUI_HOME = guiDir;
-  process.env.HYPRIAL_BACKEND_ENDPOINT = '';
-  delete process.env.HYPRIAL_GUI_AUTH;
-  delete process.env.HYPRIAL_GUI_SETUP;
-  delete process.env.HYPRIAL_GUI_SETUP_CLI;
+  process.env.MOBE_GUI_HOME = guiDir;
+  process.env.MOBE_BACKEND_ENDPOINT = '';
+  delete process.env.MOBE_GUI_AUTH;
+  delete process.env.MOBE_GUI_SETUP;
+  delete process.env.MOBE_GUI_SETUP_CLI;
   const { startGuiServer } = await import('../../scripts/serve.mjs');
-  const previousDevPreview = process.env.HYPRIAL_GUI_DEV_PREVIEW;
-  process.env.HYPRIAL_GUI_DEV_PREVIEW = '1';
+  const previousDevPreview = process.env.MOBE_GUI_DEV_PREVIEW;
+  process.env.MOBE_GUI_DEV_PREVIEW = '1';
   let dev;
   try {
     dev = await startGuiServer({ mode: 'development', host: '127.0.0.1', port: 0, strictPort: true });
   } finally {
-    if (previousDevPreview === undefined) delete process.env.HYPRIAL_GUI_DEV_PREVIEW;
-    else process.env.HYPRIAL_GUI_DEV_PREVIEW = previousDevPreview;
+    if (previousDevPreview === undefined) delete process.env.MOBE_GUI_DEV_PREVIEW;
+    else process.env.MOBE_GUI_DEV_PREVIEW = previousDevPreview;
   }
   return dev;
 }

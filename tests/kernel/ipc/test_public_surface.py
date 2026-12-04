@@ -5,8 +5,8 @@ from __future__ import annotations
 import subprocess
 import sys
 
-import hyprial.kernel as kernel_module
-from hyprial.kernel import interface
+import mobe.kernel as kernel_module
+from mobe.kernel import interface
 
 
 def test_daemon_ipc_client_is_public_on_kernel_interface() -> None:
@@ -41,9 +41,9 @@ def test_windows_pipe_implementation_is_not_imported_eagerly() -> None:
 
     code = (
         "import sys\n"
-        "import hyprial.kernel.impl.ipc.client\n"
-        "import hyprial.kernel\n"
-        "assert 'hyprial.kernel.impl.manysys.ipc.windows_pipe' not in sys.modules, "
+        "import mobe.kernel.impl.ipc.client\n"
+        "import mobe.kernel\n"
+        "assert 'mobe.kernel.impl.manysys.ipc.windows_pipe' not in sys.modules, "
         "'windows_pipe imported eagerly'\n"
     )
     completed = subprocess.run(

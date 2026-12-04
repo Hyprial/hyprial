@@ -2,7 +2,7 @@
 
 Decisions (plan sections 4.1 and 4.5, owner answers Q4 and Q7, 2026-11-20):
 - Every service action goes through ``self.service`` (``service.py``): the
-  hyprial control on both platforms, or the legacy systemctl control on Linux.
+  mobe control on both platforms, or the legacy systemctl control on Linux.
 - Before the stop the service is read again (``service_pre_stop``); a home that
   no longer qualifies is refused with exit 2 (the legacy MainPID guard too).
 - After the candidate install and before its start, the candidate CLI must
@@ -216,7 +216,7 @@ class ApplyMixin:
                 self.check(
                     "post.native-actor",
                     FAIL,
-                    "candidate wheel has no hyprial/_core native library",
+                    "candidate wheel has no mobe/_core native library",
                 )
             else:
                 installed = []
@@ -224,7 +224,7 @@ class ApplyMixin:
                     installed = sorted(
                         str(path)
                         for path in self.tool_dir.glob(
-                            "lib/python*/site-packages/hyprial/_core/*.so"
+                            "lib/python*/site-packages/mobe/_core/*.so"
                         )
                     )
                 self.pass_if(
@@ -325,7 +325,7 @@ class ApplyMixin:
         )
 
     def record_attributed(self, name: str) -> None:
-        if self.service_control_name() == "hyprial":
+        if self.service_control_name() == "mobe":
             self.check(name, PASS, "the live CLI attributes the installed unit")
 
     def install_live(self, wheel: Path, label: str) -> bool:

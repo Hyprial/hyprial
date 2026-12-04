@@ -1,6 +1,6 @@
 # Connect to an operator-approved service
 
-`hyprial org service` creates loopback-only TCP mappings through the daemon's
+`mobe org service` creates loopback-only TCP mappings through the daemon's
 existing Tailcat sidecar. A catalog entry only names and documents a service;
 the daemon's protected access record must separately approve the exact device,
 server public key, generation, and remote port. The service host independently
@@ -14,12 +14,12 @@ the catalog, command line, environment output, logs, or repository evidence:
 - a capable platform wheel whose protocol-v3 hello includes
   `service-connect-v1`;
 - an operator-built generic host image from
-  `sidecar/hyprial-tailcat/deploy/Dockerfile`, a durable host key, and an
+  `sidecar/mobe-tailcat/deploy/Dockerfile`, a durable host key, and an
   approved caller-key allow-set;
 - a reviewed public catalog at the root of the pinned OrgFS services space, or
   an explicit builtin-only decision;
 - an atomically installed
-  `$HYPRIAL_HOME/state/tailcat/service-access.json` in a `0700` directory as a
+  `$MOBE_HOME/state/tailcat/service-access.json` in a `0700` directory as a
   regular `0600` file owned by the daemon account; and
 - any application credential delivered through that application's normal
   secret/grant workflow.
@@ -37,8 +37,8 @@ started without the record; see
 A first grant that arrives after startup activates the manager on its own:
 while the manager is not running, the daemon rechecks for an effective grant
 addressed to this device about once every 60 seconds. Installing the record
-later is not detected that way; it requires `hyprial daemon restart` or a
-`hyprial org service list`, `guide`, `connect` or `disconnect` call, and the
+later is not detected that way; it requires `mobe daemon restart` or a
+`mobe org service list`, `guide`, `connect` or `disconnect` call, and the
 daemon does not poll the absent file. Either of those calls also activates the
 manager at once for a grant-only recipient. The grant commands (`grant`,
 `revoke`, `grants`) do not start it.
@@ -46,10 +46,10 @@ manager at once for a grant-only recipient. The grant commands (`grant`,
 The source-only host package is generic TCP, not a sub2api-specific image:
 
 ```sh
-cd sidecar/hyprial-tailcat
+cd sidecar/mobe-tailcat
 docker compose -f deploy/compose.yaml build host
 docker compose -f deploy/compose.yaml run --rm --no-deps host \
-  genkey --out /var/lib/hyprial-tailcat/host.key
+  genkey --out /var/lib/mobe-tailcat/host.key
 APP_IMAGE=example/app:operator APP_INTERNAL_PORT=8080 TAILCAT_PORT=18080 \
   docker compose -f deploy/compose.yaml up -d app host
 ```
@@ -68,10 +68,10 @@ Inspect public guidance, connect, and manually export only the printed public
 environment hint:
 
 ```sh
-hyprial org service guide api --full
-hyprial org service connect api
+mobe org service guide api --full
+mobe org service connect api
 export ANTHROPIC_BASE_URL='http://127.0.0.1:18080'
-hyprial org service list
+mobe org service list
 ```
 
 The daemon prints environment text but never modifies the current shell or
@@ -100,17 +100,17 @@ or application authentication.
 Remove the durable intent and mapping explicitly:
 
 ```sh
-hyprial org service disconnect api
+mobe org service disconnect api
 ```
 
 Before downgrading to a pre-service-connect binary, disconnect every service.
 Older binaries ignore the new JSON keys but do not clear the SQLite service
 tables, so otherwise stale intents can return after a later re-upgrade.
 
-Use `hyprial daemon status --json` for daemon status. Bare `hyprial org service`
-shows service help and exits 2. The old `hyprial service` path also exits 2,
-but emits only `moved: hyprial service  →  hyprial org service` on stderr.
-Neither path is an alias for daemon status; `hyprial daemon service` manages
+Use `mobe daemon status --json` for daemon status. Bare `mobe org service`
+shows service help and exits 2. The old `mobe service` path also exits 2,
+but emits only `moved: mobe service  →  mobe org service` on stderr.
+Neither path is an alias for daemon status; `mobe daemon service` manages
 the local supervisor.
 
 ## Acceptance boundary

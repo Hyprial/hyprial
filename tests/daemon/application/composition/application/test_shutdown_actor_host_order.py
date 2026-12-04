@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 
 
 def _app(tmp_path: Path) -> DaemonApplication:
@@ -18,7 +18,7 @@ def _app(tmp_path: Path) -> DaemonApplication:
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="actor-host-close-order",
-        hyprial_home=home,
+        mobe_home=home,
         owner="owner",
         **_app_injections(),
     )

@@ -15,7 +15,7 @@ default argument) is not intercepted; such product paths are fixed at the
 source instead.  A test that swallows the ``AssertionError`` still leaves its
 hit in the file, which the summary treats as a hard failure.
 
-Decision (same date): ``pid_alive`` wraps ``hyprial.kernel.probe_process``,
+Decision (same date): ``pid_alive`` wraps ``mobe.kernel.probe_process``,
 which answers without signalling on every platform.
 
 Decision (same date, self-test rework): the platform check lives in the
@@ -32,7 +32,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from hyprial.kernel import probe_process
+from mobe.kernel import probe_process
 
 HITS_FILE = "interceptor-hits.jsonl"
 

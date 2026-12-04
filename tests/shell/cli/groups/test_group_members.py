@@ -1,4 +1,4 @@
-"""``hyprial message group members add|remove`` over the group member methods.
+"""``mobe message group members add|remove`` over the group member methods.
 
 ``add`` passes the agent as typed (name, ``a.`` id or address) to
 ``conversations.members.add``.  ``remove`` takes a member id or a member's

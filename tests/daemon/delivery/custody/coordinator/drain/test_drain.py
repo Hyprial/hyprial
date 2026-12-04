@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
-from hyprial.kernel.impl.actor_runtime import AdmissionResult, ActorState
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.daemon.impl.inbox.actor import DeliveryCustodyCoordinator
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.contracts.ports import CloseInboxCommand, InboxClosed, ReceiveMessageCommand
+from mobe.kernel.impl.actor_runtime import AdmissionResult, ActorState
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.daemon.impl.inbox.actor import DeliveryCustodyCoordinator
+from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.contracts.ports import CloseInboxCommand, InboxClosed, ReceiveMessageCommand
 
 from ..support import (
     _Events,

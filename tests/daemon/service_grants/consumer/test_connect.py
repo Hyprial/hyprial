@@ -16,11 +16,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.service_connect import ServiceConnectError, ServiceManager
-from hyprial.daemon.impl.service_grants import ServiceGrantService
-from hyprial.daemon.impl.service_grants.consumer import GrantConsumer, entry_id_for_grant
-from hyprial.shell.impl.cli.commands.service.presentation import render_connect, render_guide
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.service_connect import ServiceConnectError, ServiceManager
+from mobe.daemon.impl.service_grants import ServiceGrantService
+from mobe.daemon.impl.service_grants.consumer import GrantConsumer, entry_id_for_grant
+from mobe.shell.impl.cli.commands.service.presentation import render_connect, render_guide
+from mobe.kernel import ipc_errors
 from tests.daemon.service_connect.support import FakeController, FakeStatePort
 from tests.daemon.service_grants.consumer.support import (
     ORG,
@@ -277,7 +277,7 @@ def test_the_cli_shows_where_a_granted_key_is_and_how_to_bind_it(world: dict[str
     connected = render_connect(service.handle("service.connect", {"name": "magpie"}))
 
     binding = (
-        f"hyprial agent secret grant <agent> --source user-provider --entry-id {entry_id} "
+        f"mobe agent secret grant <agent> --source user-provider --entry-id {entry_id} "
         f"--field-name KEY --environment-name <ENV> --grant-id <grant-id> --revision 1"
     )
     for text in (guide, connected):

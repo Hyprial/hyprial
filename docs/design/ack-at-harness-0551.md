@@ -1,7 +1,7 @@
 # 0.5.5.1 第 6 项：确认点从 model 移到 harness（取消 agent 层逐条 ack）
 
 状态：设计，待实施。归属：0.5.5.1，与 inbox 性能修复同一集成分支 `intg/daemon-inbox-perf`（#1892）。
-来源：Allen 2026-10-24（飞书原话）——「我认为不应该在 agent（harness）层添加 ack，收到消息并加入 context 中供 model 处理的行为，实际应该由 harness 保证，而不是要求 hyprial 框架去保证，在网络层面 ack 就够了。」以及「这个应该写入 0.5.5.1，和 inbox-fix 一起」。
+来源：Allen 2026-10-24（飞书原话）——「我认为不应该在 agent（harness）层添加 ack，收到消息并加入 context 中供 model 处理的行为，实际应该由 harness 保证，而不是要求 mobe 框架去保证，在网络层面 ack 就够了。」以及「这个应该写入 0.5.5.1，和 inbox-fix 一起」。
 
 ## 1. 现状（dev 5dc2d1c95，已核对代码）
 
@@ -29,7 +29,7 @@
    - 「注入成功」的判定由各 connector 定义，见 §4。
 2. **request 保留 reply**。reply 是业务上的回答，不是投递确认。request 注入后，投递层面同样按 1 结算；「未回复」改为看 request 是否有 reply，不再看它是否还在 pending。需要一个独立于 pending 的「request 已回复」读数，供提醒使用。
 3. **batch 整批结算**。`message batch`（消费式快照）在 harness 注入整批之后，由 harness 按快照游标一次结算，不再逐条。
-4. **注入之后、model 处理之前会话崩溃**：消息在 harness 的会话记录里，恢复时 model 能看到。这一段按 Allen 的裁定归 harness 负责，hyprial 不再兜底。
+4. **注入之后、model 处理之前会话崩溃**：消息在 harness 的会话记录里，恢复时 model 能看到。这一段按 Allen 的裁定归 harness 负责，mobe 不再兜底。
 5. **兼容**：0.5.5.1 期间保留 `message ack` / `harness_ack` 作为可选调用（幂等、对已结算消息返回 ok），不再要求；文档和 skill 改为「无需 ack」。
 
 ## 4. 需要按 connector 确认的点（实施前逐个核对，不凭推断）
@@ -51,5 +51,5 @@
 
 ## 6. 契约与文档
 
-- 改变的是 agent 的操作方式和投递语义：需要 `Contract-Impact`（contract/ 的投递与 MCP 工具说明）以及 `Skill-Impact: updated`（hyprial-ops 等 skill 里的「每条 ack」说明）。
-- 生产 0.5.5 观测到的另外两项，交由 #1892 统一排期：PAC `WorkflowTick` 每次约 1.49 秒（占 CPU 约 27%，比 0.5.4 慢）；`hyprial upgrade` 的 30 秒就绪等待导致误报 `UPGRADE_RESTART_FAILED`（应以新 pid + epoch 变化判成功）。
+- 改变的是 agent 的操作方式和投递语义：需要 `Contract-Impact`（contract/ 的投递与 MCP 工具说明）以及 `Skill-Impact: updated`（mobe-ops 等 skill 里的「每条 ack」说明）。
+- 生产 0.5.5 观测到的另外两项，交由 #1892 统一排期：PAC `WorkflowTick` 每次约 1.49 秒（占 CPU 约 27%，比 0.5.4 慢）；`mobe upgrade` 的 30 秒就绪等待导致误报 `UPGRADE_RESTART_FAILED`（应以新 pid + epoch 变化判成功）。

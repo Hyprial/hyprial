@@ -6,7 +6,7 @@ The production group-internal org space (`a2b5fb64`, org directory plus
 send-links files) has 45,330 tree commits, a 566 MB `journal.sqlite3` and
 91k replica log files. Its writer thread `orgfs-space-a2b5fb64-…-writer-0`
 held one core at 69-86% in pure Python. It held the GIL, so IPC and zenoh
-threads starved and `hyprial org list` / `fs ls` on that space timed out at
+threads starved and `mobe org list` / `fs ls` on that space timed out at
 15 s. The CPU use came back about 6 minutes after a restart with almost no
 new commits. The samples showed `PyNumber_Lshift`, `binary_iop`, `len()`,
 `PyUnicode_DecodeUTF8Stateful` and `tuple_dealloc`.

@@ -125,7 +125,7 @@ describe('differential against Python re', () => {
     const declared = new Set<string>();
     const document = realOpenapi();
     for (const item of Object.values<any>(document.paths)) collect(item.post.requestBody?.content?.['application/json']?.schema, declared);
-    for (const entry of document['x-hyprial-methods'] ?? []) collect(entry.paramsSchema, declared);
+    for (const entry of document['x-mobe-methods'] ?? []) collect(entry.paramsSchema, declared);
     const recorded = fixture.patterns.map((entry) => entry.pattern).sort();
     expect(recorded).toEqual([...declared].sort());
     expect([...served].filter((pattern) => !recorded.includes(pattern))).toEqual([]);

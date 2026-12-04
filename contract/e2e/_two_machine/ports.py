@@ -102,7 +102,7 @@ class TwoMachinePorts:
     datetime: Any
     driver_uri_local: Any
     free_tcp_endpoint: Any
-    hyprial_executable: Any
+    mobe_executable: Any
     json: Any
     pending_ids_local: Any
     redact_argv: Any

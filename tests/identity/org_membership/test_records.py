@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.identity import OrgMembership
+from mobe.identity import OrgMembership
 
 owner = "alice@example.test"
 AGENT_ID = "a." + "c" * 26

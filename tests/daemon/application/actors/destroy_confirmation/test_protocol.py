@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError
 from tests.identity.agents.home.roots.lifecycle.support import (
     _application,
     _isolated_environment as _isolated_environment,
@@ -86,7 +86,7 @@ def test_changed_incarnation_refuses_old_preview(app, monkeypatch):
 
 
 def test_worker_relay_cannot_gain_destroy_access():
-    from hyprial.kernel.impl.contracts.channels.worker_channel import (
+    from mobe.kernel.impl.contracts.channels.worker_channel import (
         WorkerBinding, WorkerChannelError, bound_request,
     )
 
@@ -146,8 +146,8 @@ def test_claimed_failure_replays_without_repeating_effect(app, monkeypatch):
 
 
 def test_gui_confirmation_is_bound_to_admitted_view(app):
-    from hyprial.daemon.impl.application.onboarding import admitted_onboarding_context
-    from hyprial.daemon.impl.request_catalog.onboarding import CallContext, Surface
+    from mobe.daemon.impl.application.onboarding import admitted_onboarding_context
+    from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
 
     def context(view):
         return CallContext(Surface('home', 'control', view, 'generation'), 'serving', 'local-gui')

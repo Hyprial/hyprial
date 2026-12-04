@@ -4,7 +4,7 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from hyprial.daemon.impl.autoupdate import (
+from mobe.daemon.impl.autoupdate import (
     AUTOUPDATE_LABEL,
     SYSTEMD_SERVICE_UNIT,
     SYSTEMD_TIMER_UNIT,

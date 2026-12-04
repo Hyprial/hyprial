@@ -25,7 +25,7 @@
 ### 什么时候推导
 
 - daemon 启动时，如果本机既没有 `service-access.json` 也没有已保存的连接，但任一所属 org 里有指向本机的有效授权，service-connect 照常启动（**实测**：`tests/integration/service_connect/test_grant_only_startup.py`）。
-- 启动时没有授权、之后才收到第一份的：service-connect 未运行期间，daemon 约每 60 秒重查一次，查到即启动，启动后不再重查。执行任意一条 `hyprial org service list|guide|connect|disconnect` 会立即启动它；`grant`、`revoke`、`grants` 不会。
+- 启动时没有授权、之后才收到第一份的：service-connect 未运行期间，daemon 约每 60 秒重查一次，查到即启动，启动后不再重查。执行任意一条 `mobe org service list|guide|connect|disconnect` 会立即启动它；`grant`、`revoke`、`grants` 不会。
 - service-connect 运行后，每个**接收方同步周期**（默认 5 秒）重新检查目录；目录没变就什么都不读、不写（**实测**：`tests/daemon/service_grants/consumer/test_maintenance.py`）。
 
 ## 2. 接收方看到什么
@@ -33,7 +33,7 @@
 ### 2.1 哪些授权是给我的
 
 ```sh
-hyprial org service grants
+mobe org service grants
 ```
 
 `Received:` 一节列出指向本机的授权（**实测**，输出格式来自 CLI 的渲染函数）：
@@ -61,14 +61,14 @@ Received:
 
 - 第一种：某个授权人的目录超出读取上限（原因 `documents`、`bytes`；整个 org 超限时写成 `every grantor`，原因 `grantors` 或 `deadline`，见第 7 节）。这个授权人的授权**不出现**在 `Received:` 里。`--json` 里是 `limitedGrantors`。
 - 第二种：不带 `--org` 时某个 org 读不到。`--json` 里是 `unreadableOrgs`。
-- 列表每次直接读目录，不显示 daemon 为超限授权人保留的上一次结果。所以超限期间，本机可能仍有某个授权给的条目和 Key（见第 7 节），而列表里看不到这份授权；以 `hyprial org service guide <服务名>` 为准。
+- 列表每次直接读目录，不显示 daemon 为超限授权人保留的上一次结果。所以超限期间，本机可能仍有某个授权给的条目和 Key（见第 7 节），而列表里看不到这份授权；以 `mobe org service guide <服务名>` 为准。
 
 列表末尾还有 `Grant documents:` 一节，按读到的每个 org 列出**本机作为授权人**名下的文档数与上限（例如 `group-acme	0/256`）；只接收、不授权的设备这里都是 0。上面例子省略了这一节。
 
 ### 2.2 服务条目
 
 ```sh
-hyprial org service guide magpie --full
+mobe org service guide magpie --full
 ```
 
 （**实测**，`source` 与 `auth` 两行是服务授权生成的文本）
@@ -82,7 +82,7 @@ remotePort: 8447
 protocol: http
 localPort: -
 usage: Internal gateway
-auth: granted, stored as user-provider entry grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa (field KEY); bind it to an agent: hyprial agent secret grant <agent> --source user-provider --entry-id grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa --field-name KEY --environment-name <ENV> --grant-id <grant-id> --revision 1
+auth: granted, stored as user-provider entry grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa (field KEY); bind it to an agent: mobe agent secret grant <agent> --source user-provider --entry-id grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa --field-name KEY --environment-name <ENV> --grant-id <grant-id> --revision 1
 
 Granted by alice in group-acme (grant sg.nubos7mltmaedzhx4eohns3aan).
 ```
@@ -99,7 +99,7 @@ Granted by alice in group-acme (grant sg.nubos7mltmaedzhx4eohns3aan).
 
 ### 2.3 `service list` 在连接之后才有内容
 
-`hyprial org service list` 列出的是**映射**，不是目录条目。所以刚收到授权时它是空的，`connect` 之后才出现（**实测**）：
+`mobe org service list` 列出的是**映射**，不是目录条目。所以刚收到授权时它是空的，`connect` 之后才出现（**实测**）：
 
 ```text
 NAME  DEVICE:PORT  LOCAL            PATH     DIAL  STATE     LAST ERROR
@@ -112,7 +112,7 @@ source: discovery
 ### 第 1 步：连接（都要做）
 
 ```sh
-hyprial org service connect magpie
+mobe org service connect magpie
 ```
 
 （**实测**）
@@ -120,18 +120,18 @@ hyprial org service connect magpie
 ```text
 Connected: magpie (device-a:8447) → http://127.0.0.1:18080   [unknown]
 Use:  connect to 127.0.0.1:18080
-Key:  granted, stored as user-provider entry grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa (field KEY); bind it to an agent: hyprial agent secret grant <agent> --source user-provider --entry-id grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa --field-name KEY --environment-name <ENV> --grant-id <grant-id> --revision 1
-Guide: hyprial org service guide magpie
+Key:  granted, stored as user-provider entry grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa (field KEY); bind it to an agent: mobe agent secret grant <agent> --source user-provider --entry-id grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa --field-name KEY --environment-name <ENV> --grant-id <grant-id> --revision 1
+Guide: mobe org service guide magpie
 ```
 
-上面的 `18080` 是测试替身给出的端口，实际以命令输出为准：授权条目没有固定端口，本机端口在建立映射时分配，`hyprial org service list` 会再列出一次。应用里填 `http://127.0.0.1:<本机端口>`。
+上面的 `18080` 是测试替身给出的端口，实际以命令输出为准：授权条目没有固定端口，本机端口在建立映射时分配，`mobe org service list` 会再列出一次。应用里填 `http://127.0.0.1:<本机端口>`。
 
 ### 第 2 步：把 Key 绑给 agent（授权带 Key 时才做）
 
 Key 存在**你自己的** user-provider 条目里，新条目名由组织 ID、文档路径中的授权人 ID 和完整 `grantId` 共同决定，不使用展示名。请复制 `service grants` 或 `service guide` 返回的条目名，字段名固定是 `KEY`。把它授权给某个 agent：
 
 ```sh
-hyprial agent secret grant <agent> \
+mobe agent secret grant <agent> \
   --source user-provider \
   --entry-id grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa \
   --field-name KEY \
@@ -139,13 +139,13 @@ hyprial agent secret grant <agent> \
   --grant-id <grant-id> --revision 1
 ```
 
-（命令与参数名**对照 CLI 源码核实**：`src/hyprial/shell/impl/cli/commands/agent/secret.py` 的 `agent secret grant`；**未做**带 agent 的端到端启动实测。）
+（命令与参数名**对照 CLI 源码核实**：`src/mobe/shell/impl/cli/commands/agent/secret.py` 的 `agent secret grant`；**未做**带 agent 的端到端启动实测。）
 `<ENV_NAME>` 是注入给 agent 的环境变量名（例如应用期望的 `API_KEY`），`<grant-id>` 是你给这次绑定起的名字，与授权 id 无关。
 
 给多个 agent 绑同一个 Key：
 
 ```sh
-hyprial agent provider grant-key --actor <agent-a> --actor <agent-b> \
+mobe agent provider grant-key --actor <agent-a> --actor <agent-b> \
   --entry-id grant.in4b6cfoe7l3wrbaoye7v3rrhqj7es63dbfkeypwe5xlijv46dsa --field-name KEY \
   --environment-name <ENV_NAME> --grant-id <grant-id> --revision 1
 ```
@@ -159,7 +159,7 @@ hyprial agent provider grant-key --actor <agent-a> --actor <agent-b> \
 
 只有当对方授权的是一个模型网关（OpenAI 兼容接口）、而你想让 agent 经由它调用模型时才需要。
 
-**这一步目前没有 CLI 命令。** 能力在 daemon 方法 `agent.secret.provider-configure`（本地操作员权限；GUI 的凭据管理功能经它保存自定义连接）。已核实 `hyprial agent provider` 下只有 `login` / `default` / `logout` / `grant-key`，没有任何子命令调用这个方法（**读代码推断**；GUI 的这一条路径也未实测）。它需要的参数是：
+**这一步目前没有 CLI 命令。** 能力在 daemon 方法 `agent.secret.provider-configure`（本地操作员权限；GUI 的凭据管理功能经它保存自定义连接）。已核实 `mobe agent provider` 下只有 `login` / `default` / `logout` / `grant-key`，没有任何子命令调用这个方法（**读代码推断**；GUI 的这一条路径也未实测）。它需要的参数是：
 
 ```json
 {
@@ -187,7 +187,7 @@ hyprial agent provider grant-key --actor <agent-a> --actor <agent-b> \
 
 | 触发 | 效果 |
 | --- | --- |
-| 授权人撤销（`hyprial org service revoke <授权 id> --org group-<name>`） | 映射拆掉、连接意图删除、条目从 `service list` 消失、Key 条目被删 |
+| 授权人撤销（`mobe org service revoke <授权 id> --org group-<name>`） | 映射拆掉、连接意图删除、条目从 `service list` 消失、Key 条目被删 |
 | 授权到期 | 同上 |
 | 授权人不带 `--credential` 再次授权（原地更新，授权还在） | Key 条目被删；**连接保留** |
 | 授权人把那台设备移出目录 | 条目、映射、Key 都收回：没有设备行就无处可连 |
@@ -210,10 +210,10 @@ hyprial agent provider grant-key --actor <agent-a> --actor <agent-b> \
 有的授权不会变成条目。daemon 每遇到一种就发一条 `service.grant.rejected` 事件（warn 级别，组件 `service`），只含 org、授权 id、授权人和原因码，不含任何密钥或明文：
 
 ```sh
-hyprial log --component service --json
+mobe log --component service --json
 ```
 
-（`hyprial log` 只能按组件和级别过滤，不能按事件名过滤；用 `jq` 之类在结果里找 `"event": "service.grant.rejected"`。**这条查询用法是读 CLI 源码得到的，未在真实 daemon 上实测。**）
+（`mobe log` 只能按组件和级别过滤，不能按事件名过滤；用 `jq` 之类在结果里找 `"event": "service.grant.rejected"`。**这条查询用法是读 CLI 源码得到的，未在真实 daemon 上实测。**）
 
 | 原因码 | 含义 | 怎么处理 |
 | --- | --- | --- |
@@ -241,7 +241,7 @@ Key 成功存好时发一条 `service.grant.received`（info 级别），同样�
 | 未登录（没有已提交的账号） | **没有**：本机无法证明自己是谁，连 `@members` 的授权也不推导 | 没有 |
 
 - 已登录但没有加密密钥：密钥就绪后的下一个接收方同步周期自动补上 Key，不需要重启（**实测**：`test_keys.py`）。
-- 未登录：没有账号的 home 上 daemon 只运行登录前的引导阶段，没有 service-connect。登录后 daemon 在同一进程里新建服务阶段，启动时照第 1 节的规则推导；登出时服务阶段整体停止（**读代码推断**：`src/hyprial/daemon/impl/application/onboarding/lifecycle/ownerless.py`，未在真实 daemon 上实测）。
+- 未登录：没有账号的 home 上 daemon 只运行登录前的引导阶段，没有 service-connect。登录后 daemon 在同一进程里新建服务阶段，启动时照第 1 节的规则推导；登出时服务阶段整体停止（**读代码推断**：`src/mobe/daemon/impl/application/onboarding/lifecycle/ownerless.py`，未在真实 daemon 上实测）。
 
 ## 7. 已知边界
 

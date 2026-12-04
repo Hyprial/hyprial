@@ -17,26 +17,26 @@ from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
-from hyprial.daemon.impl.application.shutdown import _CLOSE_UNBUDGETED_STEPS
-from hyprial.daemon.impl.application.wiring import services
-from hyprial.daemon.impl.composition.cells import params as cells_params
-from hyprial.daemon.impl.composition.conversations import (
+from mobe.daemon.impl.application.shutdown import _CLOSE_UNBUDGETED_STEPS
+from mobe.daemon.impl.application.wiring import services
+from mobe.daemon.impl.composition.cells import params as cells_params
+from mobe.daemon.impl.composition.conversations import (
     RECORDER_ENV,
     close_conversation_recorder,
     compose_conversation_recorder,
 )
-from hyprial.daemon.impl.composition.conversations.placement import OwnerHomePlacement
-from hyprial.daemon.impl.conversations import (
+from mobe.daemon.impl.composition.conversations.placement import OwnerHomePlacement
+from mobe.daemon.impl.conversations import (
     RECORDER_THREAD,
     RECORDS_DATABASE,
     ConversationBodies,
     conversation_cell_id,
 )
-from hyprial.daemon.impl.delivery.ports import SOURCE_INBOX, BodyRef
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.identity import LEGACY_BUSINESS_DATABASES
-from hyprial.daemon.impl.conversations.keys import direct_key
+from mobe.daemon.impl.delivery.ports import SOURCE_INBOX, BodyRef
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.identity import LEGACY_BUSINESS_DATABASES
+from mobe.daemon.impl.conversations.keys import direct_key
 from tests.daemon.conversations.conversation_support import (
     OWNER_PRINCIPAL,
     Log,
@@ -138,7 +138,7 @@ def test_a_recorder_without_recordable_rows_never_composes_the_cell_runtime(app,
         return real(source, after, **kwargs)
 
     monkeypatch.setattr(app._inbox, "interaction_rows_after", counted)
-    app._inbox.receive(replace(_message("m-peerless"), sender="system:hyprial:node-1"))
+    app._inbox.receive(replace(_message("m-peerless"), sender="system:mobe:node-1"))
     recorder = compose_conversation_recorder(
         app, fs=LocalOrgFs(author=OWNER_PRINCIPAL), start=False, logger=Log()
     )

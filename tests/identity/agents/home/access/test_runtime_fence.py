@@ -4,7 +4,7 @@ import threading
 
 import pytest
 
-from hyprial.identity.impl.agents.registry import AgentEntityConflict
+from mobe.identity.impl.agents.registry import AgentEntityConflict
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 

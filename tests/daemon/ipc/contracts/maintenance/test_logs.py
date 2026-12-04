@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
-from hyprial.daemon.impl.request_catalog.maintenance.logs import LOG_BINDINGS
+from mobe.daemon.impl.request_catalog.registry import MethodRegistry
+from mobe.daemon.impl.request_catalog.maintenance.logs import LOG_BINDINGS
 
-from hyprial.kernel import DaemonRequestError
+from mobe.kernel import DaemonRequestError
 
 METHOD_REGISTRY = MethodRegistry.from_bindings(LOG_BINDINGS)
 

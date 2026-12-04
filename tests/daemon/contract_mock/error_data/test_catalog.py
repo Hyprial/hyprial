@@ -5,18 +5,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application.workflows import _WorkflowSurfaceMixin
-from hyprial.daemon.impl.application.actors.agents_admin.registry_ops import _AgentRegistryOpsMixin
-from hyprial.daemon.impl.ipc.router import _IpcDispatchMixin
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY, daemon_openapi
-from hyprial.daemon.impl.service_connect import ServiceManager
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.application.workflows import _WorkflowSurfaceMixin
+from mobe.daemon.impl.application.actors.agents_admin.registry_ops import _AgentRegistryOpsMixin
+from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY, daemon_openapi
+from mobe.daemon.impl.service_connect import ServiceManager
+from mobe.kernel import DaemonRequestError
 
 
 CASES = [
     (entry["name"], case)
-    for entry in daemon_openapi()["x-hyprial-methods"]
-    for case in entry.get("x-hyprial-examples", [])
+    for entry in daemon_openapi()["x-mobe-methods"]
+    for case in entry.get("x-mobe-examples", [])
     if case["kind"] == "invalid-params"
 ]
 

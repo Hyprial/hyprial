@@ -63,15 +63,15 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-from hyprial.daemon.impl.composition.conversations.placement import (
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
+from mobe.daemon.impl.composition.conversations.placement import (
     OwnerHomeGroupPlacement,
     OwnerHomePlacement,
 )
-from hyprial.daemon.impl.conversations import ConversationDocuments, SegmentStore
-from hyprial.daemon.impl.conversations.document import SWEEP_S
-from hyprial.daemon.impl.conversations.groups import (
+from mobe.daemon.impl.conversations import ConversationDocuments, SegmentStore
+from mobe.daemon.impl.conversations.document import SWEEP_S
+from mobe.daemon.impl.conversations.groups import (
     CLASS_INTERACTION,
     CLASS_SYSTEM,
     EVENT_CREATED,
@@ -82,10 +82,10 @@ from hyprial.daemon.impl.conversations.groups import (
     GroupMember,
     SystemEvent,
 )
-from hyprial.daemon.impl.conversations.keys import direct_key
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import ORGFS_CONTENT_PENDING, mint_group_id, parse_agent_uri
+from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.kernel import ORGFS_CONTENT_PENDING, mint_group_id, parse_agent_uri
 from tests.daemon.conversations.document.document_support import cell_of, ids
 from tests.daemon.conversations.two_node.support import (
     NODE_A,
@@ -243,9 +243,9 @@ def isolated_orgfs_environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> Non
 
     (tmp_path / "home").mkdir(mode=0o700)
     (tmp_path / "state").mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 @pytest.fixture

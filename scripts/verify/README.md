@@ -23,7 +23,7 @@
 | `VERIFY_REPO_DIR` | 全部 | `git rev-parse --show-toplevel`(cwd) | 点名报错(“set VERIFY_REPO_DIR…”) |
 | `JOBLOG` | devcheck · tagaccept | **无(必填)** | `exit 3`,点名 `JOBLOG` |
 | `DOCKER` | devcheck · tagaccept | `docker`(PATH) | `exit 3`(devcheck)/ 具名 UNREADABLE(tagaccept 的 note 行) |
-| `FORGEJO_CONTAINER` | devcheck · tagaccept | `hyprial-forgejo-forgejo-1` | `exit 3`(devcheck,容器不在位)/ 具名 UNREADABLE(note 行) |
+| `FORGEJO_CONTAINER` | devcheck · tagaccept | `mobe-forgejo-forgejo-1` | `exit 3`(devcheck,容器不在位)/ 具名 UNREADABLE(note 行) |
 | `VERIFY_OUTDIR` | devcheck(写)· premerge(读) | **无(必填)** | `exit 3`,点名 `VERIFY_OUTDIR`;两处必须同目录 |
 | `OLD_INTG` | intggate | 空 ⇒ continuity 未验(判决仍红) | — |
 | `BEFORE_ID` | tagaccept | 17979(④ 的窗口阈值) | — |

@@ -12,15 +12,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import PortAdmission
-from hyprial.biz.impl.routine.execution.coordinator import (
+from mobe.kernel import PortAdmission
+from mobe.biz.impl.routine.execution.coordinator import (
     AgentCreationCompensation, RoutineCoordinator, RoutineCoordinatorError,
     RoutineCoordinatorTimeout, _Generation, add_command, remove_command,
 )
-from hyprial.biz.impl.routine.execution.service import RoutineServiceError
-from hyprial.biz.impl.routine.execution.service import RoutineService
-from hyprial.biz.impl.routine.templates import render_template
-from hyprial.biz.impl.routine.contracts.schema import load_routine_text
+from mobe.biz.impl.routine.execution.service import RoutineServiceError
+from mobe.biz.impl.routine.execution.service import RoutineService
+from mobe.biz.impl.routine.templates import render_template
+from mobe.biz.impl.routine.contracts.schema import load_routine_text
 
 
 def _yaml(name: str) -> str:
@@ -911,8 +911,8 @@ def test_add_conflict_compares_produces_through_the_injected_key(
 def test_failed_restart_factory_keeps_coordinator_generation_equal_to_engine(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.biz.impl.routine.execution.coordinator import generation as module
-    from hyprial.kernel import ActorState, AdmissionResult
+    from mobe.biz.impl.routine.execution.coordinator import generation as module
+    from mobe.kernel import ActorState, AdmissionResult
 
     coordinator = RoutineCoordinator(
         state_dir=tmp_path, routines=Routines(),

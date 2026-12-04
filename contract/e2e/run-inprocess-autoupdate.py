@@ -64,7 +64,7 @@ def run(
     return completed.stdout
 
 
-def hyprial(executable: Path, args: list[str], env: dict[str, str]) -> dict[str, object]:
+def mobe(executable: Path, args: list[str], env: dict[str, str]) -> dict[str, object]:
     output = run(executable, *args, env=env)
     for line in reversed([item for item in output.splitlines() if item.strip()]):
         try:
@@ -73,7 +73,7 @@ def hyprial(executable: Path, args: list[str], env: dict[str, str]) -> dict[str,
             continue
         if isinstance(value, dict):
             return value
-    raise AssertionError(f"hyprial {' '.join(args)} emitted no JSON object: {output[-2000:]}")
+    raise AssertionError(f"mobe {' '.join(args)} emitted no JSON object: {output[-2000:]}")
 
 
 def git_config(path: Path, remote: Path) -> None:
@@ -85,8 +85,8 @@ def git_config(path: Path, remote: Path) -> None:
                 f'[url "{remote.as_uri()}"]',
                 f"\tinsteadOf = {GIT_SOURCE}",
                 "[user]",
-                "\tname = hyprial autoupdate e2e",
-                "\temail = hyprial-autoupdate-e2e@example.invalid",
+                "\tname = mobe autoupdate e2e",
+                "\temail = mobe-autoupdate-e2e@example.invalid",
                 "",
             )
         ),
@@ -106,12 +106,12 @@ def seed_remote(root: Path, env: dict[str, str]) -> tuple[Path, Path]:
         ),
     )
     run("git", "init", env=env, cwd=seed)
-    run("git", "config", "user.name", "hyprial autoupdate e2e", env=env, cwd=seed)
+    run("git", "config", "user.name", "mobe autoupdate e2e", env=env, cwd=seed)
     run(
         "git",
         "config",
         "user.email",
-        "hyprial-autoupdate-e2e@example.invalid",
+        "mobe-autoupdate-e2e@example.invalid",
         env=env,
         cwd=seed,
     )
@@ -158,11 +158,11 @@ def main() -> int:
     if uv is None or git is None:
         raise AssertionError("uv and git are required")
 
-    with tempfile.TemporaryDirectory(prefix="hyprial-au-e2e-", dir="/tmp") as raw_root:
+    with tempfile.TemporaryDirectory(prefix="mobe-au-e2e-", dir="/tmp") as raw_root:
         root = Path(raw_root)
         home = root / "home"
-        hyprial_home = home / ".hyprial"
-        state = hyprial_home / "state"
+        mobe_home = home / ".mobe"
+        state = mobe_home / "state"
         tool_dir = root / "tools"
         bin_dir = root / "bin"
         cache = root / "cache"
@@ -173,12 +173,12 @@ def main() -> int:
         environment.update(
             {
                 "HOME": str(home),
-                "HYPRIAL_HOME": str(hyprial_home),
+                "MOBE_HOME": str(mobe_home),
                 "HARNESS_STATE_DIR": str(state),
                 "HARNESS_SOCKET_PATH": str(state / "daemon.sock"),
-                "HYPRIAL_OWNER": OWNER,
-                "HYPRIAL_NODE_ID": NODE,
-                "HYPRIAL_NETWORK_ISOLATED": "1",
+                "MOBE_OWNER": OWNER,
+                "MOBE_NODE_ID": NODE,
+                "MOBE_NETWORK_ISOLATED": "1",
                 "UV_TOOL_DIR": str(tool_dir),
                 "UV_TOOL_BIN_DIR": str(bin_dir),
                 "UV_CACHE_DIR": str(cache),
@@ -192,7 +192,7 @@ def main() -> int:
         environment.pop("HARNESS_CONFIG", None)
         remote, seed = seed_remote(root, environment)
         git_config(Path(environment["GIT_CONFIG_GLOBAL"]), remote)
-        executable = bin_dir / "hyprial"
+        executable = bin_dir / "mobe"
         installed = False
         daemon_pid: int | None = None
         try:
@@ -206,7 +206,7 @@ def main() -> int:
                 env=environment,
             )
             installed = True
-            tool_python = tool_dir / "hyprial" / "bin" / "python"
+            tool_python = tool_dir / "mobe" / "bin" / "python"
             if not tool_python.exists():
                 raise AssertionError("isolated uv tool Python is missing")
 
@@ -246,7 +246,7 @@ def main() -> int:
             )
 
             endpoint = free_endpoint()
-            started = hyprial(
+            started = mobe(
                 executable,
                 ["init", "--listen", endpoint, "--connect", "", "--json"],
                 environment,
@@ -264,7 +264,7 @@ def main() -> int:
             if old_connector.get("running") is not True:
                 raise AssertionError(f"absolute Codex command was not ready: {old_connector}")
             old_connector_pid = old_connector.get("pid")
-            old_scheduler = hyprial(
+            old_scheduler = mobe(
                 executable,
                 ["daemon", "upgrade", "status", "--json"],
                 environment,
@@ -277,14 +277,14 @@ def main() -> int:
             # Spec autoupdate-isolated-home r1: automatic upgrades default
             # OFF in code; this scenario exercises the upgrade path, so it
             # opts in explicitly the way an operator would.
-            configured = hyprial(
+            configured = mobe(
                 executable,
                 ["config", "set", "autoUpgrade", "true", "--json"],
                 environment,
             )
             if configured.get("value") is not True:
                 raise AssertionError(f"autoUpgrade opt-in failed: {configured}")
-            triggered = hyprial(
+            triggered = mobe(
                 executable,
                 ["daemon", "upgrade", "run", "--json"],
                 environment,
@@ -326,7 +326,7 @@ def main() -> int:
                 raise AssertionError(f"last-run still records a user notification: {final_record}")
             if final_record.get("resolvedCommit") != upgraded_commit:
                 raise AssertionError(f"wrong upgraded commit: {final_record}")
-            logged = hyprial(
+            logged = mobe(
                 executable, ["log", "--component", "autoupdate", "--json"], environment
             ).get("entries")
             if not isinstance(logged, list) or not any(
@@ -344,7 +344,7 @@ def main() -> int:
                 raise AssertionError(
                     f"restricted-PATH Codex did not recover cleanly: {new_connector}"
                 )
-            new_scheduler = hyprial(
+            new_scheduler = mobe(
                 executable,
                 ["daemon", "upgrade", "status", "--json"],
                 environment,
@@ -359,7 +359,7 @@ def main() -> int:
                     f"old={old_scheduler} new={new_scheduler}"
                 )
 
-            observed = hyprial(executable, ["version", "--json"], environment)
+            observed = mobe(executable, ["version", "--json"], environment)
             if observed.get("packageVersion") != UPGRADED_VERSION:
                 raise AssertionError(f"new daemon tool version is wrong: {observed}")
             new_daemon = new_status.get("daemon")
@@ -374,7 +374,7 @@ def main() -> int:
         finally:
             if executable.exists() and daemon_pid is not None:
                 try:
-                    hyprial(executable, ["daemon", "stop", "--json"], environment)
+                    mobe(executable, ["daemon", "stop", "--json"], environment)
                 except Exception:
                     try:
                         os.kill(daemon_pid, signal.SIGTERM)
@@ -382,7 +382,7 @@ def main() -> int:
                         pass
             if installed:
                 try:
-                    run(uv, "tool", "uninstall", "hyprial", env=environment)
+                    run(uv, "tool", "uninstall", "mobe", env=environment)
                 except Exception:
                     pass
 

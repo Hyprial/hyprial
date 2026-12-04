@@ -1,7 +1,7 @@
-# hyprial 内部协议规范(proto.md)
+# mobe 内部协议规范(proto.md)
 
 - 状态:**规范性文档**(normative)——不是描述现状的笔记,是剔除 IRC 之后系统唯一的锚点。含糊的句子会被当成许可,所以本文严格区分「规范」(MUST/SHOULD,RFC2119 语气)与「现状描述」(陈述句,标注"目前如此",不代表应当如此)。
-- 范围:hyprial 的三个独立协议面——Zenoh 线协议、daemon IPC、交互式会话的 channel protocol——以及跨越三者的演进纪律。
+- 范围:mobe 的三个独立协议面——Zenoh 线协议、daemon IPC、交互式会话的 channel protocol——以及跨越三者的演进纪律。
 - 拆分决定:**不拆分**,单文件。理由:`docs/design/design.md` 把命名裁定分散在第 68 行和第 123 行两处,同一天写下两条互相矛盾的记录,17 天里没人发现——这正是"多文档互相不参照"导致漂移的活案例(细节见 §5.4)。协议规范作为防漂移锚点,首要要求是"只有一处可查",拆分只会重演这个问题。
 - 与 PR #264(`docs/reference/naming-audit-channel-adapter-route.md`)的关系:那份是**审计**(channel/adapter/route 三词在全仓的实际语义盘点),这份是**规范**(协议本身的字段级契约 + 演进规则)。两者共享部分代码引用(尤其 channel protocol 一节),但目的不同,请勿把本文当成审计的复述——凡是审计已经覆盖的内容(如"channel 一词有几种语义"),本文只在必要时交叉引用,不重复论证。
 
@@ -21,11 +21,11 @@ Allen 的原话逻辑链(直接记录,作为本文档存在的依据):
 
 ## 1. 总览:三个独立的协议面
 
-hyprial 目前有三个**互相独立、版本空间互不重叠**的协议面。这是代码核实过的事实,不是设计意图的转述——三者之间没有任何一处代码互相比较过对方的版本号(下文各节分别给出取证)。
+mobe 目前有三个**互相独立、版本空间互不重叠**的协议面。这是代码核实过的事实,不是设计意图的转述——三者之间没有任何一处代码互相比较过对方的版本号(下文各节分别给出取证)。
 
 | 协议面 | 载体 | 版本标识 | 覆盖范围 |
 |---|---|---|---|
-| Zenoh 线协议 | Zenoh key-value/pub-sub/queryable | 每个 schema 各自的 `/v1` 后缀(5 个独立家族,互不联动;第 6 个 `hyprial-resource-manifest/v1` 已随 IRC codec 于 2026-08-25 整体删除,见 §6) | 跨机器的消息投递、进度事件、状态查询、用户投递 |
+| Zenoh 线协议 | Zenoh key-value/pub-sub/queryable | 每个 schema 各自的 `/v1` 后缀(5 个独立家族,互不联动;第 6 个 `mobe-resource-manifest/v1` 已随 IRC codec 于 2026-08-25 整体删除,见 §6) | 跨机器的消息投递、进度事件、状态查询、用户投递 |
 | daemon IPC | 本机 Unix domain socket | 请求信封里的整数字面量 `"version": 1` | CLI/MCP ↔ daemon 的本机控制面(56 个 method) |
 | channel protocol | daemon IPC 之上的 `session.register`/`session.heartbeat` 等 method | `CHANNEL_PROTOCOL_VERSION`(当前 `2`) | 交互式 Claude Code 会话的握手/心跳/租约 |
 
@@ -37,29 +37,29 @@ hyprial 目前有三个**互相独立、版本空间互不重叠**的协议面�
 
 ### 2.1 Key space
 
-`src/hyprial/transport/keys.py`(163 行,`class KeySpace`)是 key 命名的唯一权威。**MUST**:任何新 key 前缀都经过这个类,不得在别处手写 `f"hyprial/v1/..."` 字符串。
+`src/mobe/transport/keys.py`(163 行,`class KeySpace`)是 key 命名的唯一权威。**MUST**:任何新 key 前缀都经过这个类,不得在别处手写 `f"mobe/v1/..."` 字符串。
 
-- `prefix = "hyprial/v1"`(`keys.py:12`)——整个 key space 目前只有一个版本代。
+- `prefix = "mobe/v1"`(`keys.py:12`)——整个 key space 目前只有一个版本代。
 - `encode_identity`/`decode_identity`(`keys.py:15-31`):identity 段若匹配 `^[A-Za-z0-9._:-]+$` 直接透传,否则做 URL-safe base64(去 padding)并加 `~` 前缀转义。**MUST**:任何写入 key 的 identity 字符串都先过 `encode_identity`,不得假设 identity 天然安全。
 - 已声明的 key 族(逐一列出,均见 `keys.py`):
 
   | 方法 | Key 形状 | 用途 |
   |---|---|---|
-  | `inbox(actor, message_id)` / `inbox_all(actor)` | `hyprial/v1/inbox/<actor>/<msgid>` | 投递信封落点 |
-  | `receipt(sender, message_id)` / `receipt_all` / `receipt_any` | `hyprial/v1/receipt/...` | 收件回执 |
-  | `fetch_receipt(...)` / `fetch_receipt_any()` | `hyprial/v1/fetch-receipt/...` | "已被拉取消费"的 queryable 证明 |
-  | `custody(mailbox, message_id)` / `custody_all` | `hyprial/v1/custody/...` | mailbox 托管移交 |
-  | `custody_receipt(...)` / `custody_receipt_any()` | `hyprial/v1/custody-receipt/...` | 托管签收回执 |
-  | `system_notice(node, message_id)` / `system_notice_all` | `hyprial/v1/system-notice/...` | 无回执的告警(寄给发送方自己的 daemon) |
-  | `progress(node, message_id)` / `progress_all` | `hyprial/v1/progress/...` | 无回执的进度事件(同上,寄给发送方自己的 daemon) |
-  | `registry(actor)` | `hyprial/v1/registry/<actor>` | agent 实体注册 |
-  | `actor_liveliness(actor)` | `hyprial/v1/liveliness/actor/<actor>` | zenoh liveliness token |
-  | `mailbox_liveliness(node)` / `mailbox_liveliness_all()` | `hyprial/v1/liveliness/mailbox/...` | mailbox 角色的 liveliness token |
-  | `user_delivery(owner, message_id)` / `user_delivery_any()` | `hyprial/v1/user/...` | 用户投递请求(§2.2 第 4 项) |
-  | `user_receipt(sender, message_id)` / `user_receipt_any()` | `hyprial/v1/user-receipt/...` | 用户投递回执(§2.2 第 5 项) |
-  | `org_context(node)` / `org_context_any()` | `hyprial/v1/org/context/...` | 节点已采信的 org-context 文档广播 |
-  | `org_request(node)` / `org_request_any()` | `hyprial/v1/org/request/...` | org-context 的 queryable 拉取 |
-  | `message_status_root(sender)` / `message_status(sender, message_id)` / `message_status_any()` | `hyprial/v1/msg/status/...` | 投递终态查询(§2.2 第 3 项) |
+  | `inbox(actor, message_id)` / `inbox_all(actor)` | `mobe/v1/inbox/<actor>/<msgid>` | 投递信封落点 |
+  | `receipt(sender, message_id)` / `receipt_all` / `receipt_any` | `mobe/v1/receipt/...` | 收件回执 |
+  | `fetch_receipt(...)` / `fetch_receipt_any()` | `mobe/v1/fetch-receipt/...` | "已被拉取消费"的 queryable 证明 |
+  | `custody(mailbox, message_id)` / `custody_all` | `mobe/v1/custody/...` | mailbox 托管移交 |
+  | `custody_receipt(...)` / `custody_receipt_any()` | `mobe/v1/custody-receipt/...` | 托管签收回执 |
+  | `system_notice(node, message_id)` / `system_notice_all` | `mobe/v1/system-notice/...` | 无回执的告警(寄给发送方自己的 daemon) |
+  | `progress(node, message_id)` / `progress_all` | `mobe/v1/progress/...` | 无回执的进度事件(同上,寄给发送方自己的 daemon) |
+  | `registry(actor)` | `mobe/v1/registry/<actor>` | agent 实体注册 |
+  | `actor_liveliness(actor)` | `mobe/v1/liveliness/actor/<actor>` | zenoh liveliness token |
+  | `mailbox_liveliness(node)` / `mailbox_liveliness_all()` | `mobe/v1/liveliness/mailbox/...` | mailbox 角色的 liveliness token |
+  | `user_delivery(owner, message_id)` / `user_delivery_any()` | `mobe/v1/user/...` | 用户投递请求(§2.2 第 4 项) |
+  | `user_receipt(sender, message_id)` / `user_receipt_any()` | `mobe/v1/user-receipt/...` | 用户投递回执(§2.2 第 5 项) |
+  | `org_context(node)` / `org_context_any()` | `mobe/v1/org/context/...` | 节点已采信的 org-context 文档广播 |
+  | `org_request(node)` / `org_request_any()` | `mobe/v1/org/request/...` | org-context 的 queryable 拉取 |
+  | `message_status_root(sender)` / `message_status(sender, message_id)` / `message_status_any()` | `mobe/v1/msg/status/...` | 投递终态查询(§2.2 第 3 项) |
 
   `keys.py:141-144` 的注释是一条已成文的层级隔离规则,直接抄录:*"delivery terminal state (msg/ namespace)...Owned by the delivery line. The agent-entity line owns registry/; these two namespaces are disjoint by construction so the lines cannot collide."* **MUST**:新增 key 族之前,先确认它属于哪条"line"(delivery / agent-entity / org-context / liveliness...),放进对应的顶层前缀,不得因为"看起来都是消息"就塞进已有前缀下面。
 
@@ -67,20 +67,20 @@ hyprial 目前有三个**互相独立、版本空间互不重叠**的协议面�
 
 **格式说明**:每个字段标 `file:line` 出处;"必选"指旧编码器不写会导致新解码器缺 key、"可选"指字段可以整体不出现(不是以 `null` 占位)。稳定性标签见每节末尾,含义见 §8。
 
-#### ① `hyprial-delivery-frame/v1` —— 投递信封(canonical JSON)
+#### ① `mobe-delivery-frame/v1` —— 投递信封(canonical JSON)
 
-- 定义/生产:`src/hyprial/inbox/zenoh_link.py`,`encode_delivery_frame()`(`:28-51`);消费:`decode_delivery_frame()`(`:54-71`)。
+- 定义/生产:`src/mobe/inbox/zenoh_link.py`,`encode_delivery_frame()`(`:28-51`);消费:`decode_delivery_frame()`(`:54-71`)。
 - schema 字符串是内联字面量(未提升为具名常量),出现在 `:31`(构造)和 `:56`(校验)。
 
 | 字段 | 类型 | 必选? | 语义 | 出处 |
 |---|---|---|---|---|
-| `schema` | string | 必选 | 固定值 `"hyprial-delivery-frame/v1"`,不匹配即拒绝解码 | `zenoh_link.py:31,56-57` |
+| `schema` | string | 必选 | 固定值 `"mobe-delivery-frame/v1"`,不匹配即拒绝解码 | `zenoh_link.py:31,56-57` |
 | `message_id` | string | 必选 | `InboxMessage.message_id` | `:36`,解码 `:60` |
 | `conversation_id` | string | 必选 | 会话/对话标识 | `:37`,`:61` |
 | `sender` | string | 必选 | 发送方 | `:38`,`:62` |
-| `recipient` | string | 必选 | 接收方地址(任意 hyprial 地址 scheme) | `:39`,`:62` |
+| `recipient` | string | 必选 | 接收方地址(任意 mobe 地址 scheme) | `:39`,`:62` |
 | `intent` | string | 必选 | 自由字符串;`"progress"` 是进度事件复用本信封时的取值(见 ②) | `:39`,`:62` |
-| `lifecycle` | string | 必选 | `DeliveryLifecycle` StrEnum:`"online_only"` / `"durable_service"`(定义于 `src/hyprial/inbox/api.py:15-17`);未知值解码 raise `ValueError` | `zenoh_link.py:40`,`:64` |
+| `lifecycle` | string | 必选 | `DeliveryLifecycle` StrEnum:`"online_only"` / `"durable_service"`(定义于 `src/mobe/inbox/api.py:15-17`);未知值解码 raise `ValueError` | `zenoh_link.py:40`,`:64` |
 | `idempotency_key` | string | 必选(键总是写出,值可能为空) | 幂等键 | `:41`,解码 `.get()` 默认 `None` |
 | `created_at_ms` | integer | 必选 | 创建时间戳(毫秒) | `:42`,`:65` |
 | `payload` | string(base64) | 必选 | **不透明字节**,见下方"payload 不透明性"证明 | `:40`(编码),`:63`(解码) |
@@ -96,7 +96,7 @@ hyprial 目前有三个**互相独立、版本空间互不重叠**的协议面�
 
 **稳定性**:基础帧 2026-08-07(`5e349bbc`);`origin_node` additive 扩展 2026-08-19(`43fc4d75`)。**标签:STABLE**——已经扛过一次真实的 additive 扩展且没有破坏旧解码器。
 
-**payload 内层 envelope(cell model 阶段 B,wire 方案 B,Allen 2026-11-03)**:①的帧逐字节不变;发送方把自己的 thread、conversation cell 与 class 写进**消息内层 schema**,即 payload JSON 对象的顶层键 `envelope`。定义/编解码:`src/hyprial/daemon/impl/inbox/envelope/payload.py`;发送方写入点:`inbox/envelope/transport.py` 的 `EnvelopeStampingTransport`(包在 `ZenohDeliveryTransport` 外,只作用于 `deliver` 与 `transfer_custody`;daemon 经 `inbox/network.py` 的 `stamped_network_transport` 组装);接收方读取点:`InboxService.receive` 与 `accept_custody` 入口。
+**payload 内层 envelope(cell model 阶段 B,wire 方案 B,Allen 2026-11-03)**:①的帧逐字节不变;发送方把自己的 thread、conversation cell 与 class 写进**消息内层 schema**,即 payload JSON 对象的顶层键 `envelope`。定义/编解码:`src/mobe/daemon/impl/inbox/envelope/payload.py`;发送方写入点:`inbox/envelope/transport.py` 的 `EnvelopeStampingTransport`(包在 `ZenohDeliveryTransport` 外,只作用于 `deliver` 与 `transfer_custody`;daemon 经 `inbox/network.py` 的 `stamped_network_transport` 组装);接收方读取点:`InboxService.receive` 与 `accept_custody` 入口。
 
 | 键 | 类型 | 必选? | 语义 |
 |---|---|---|---|
@@ -118,9 +118,9 @@ hyprial 目前有三个**互相独立、版本空间互不重叠**的协议面�
 - R5 批准:在网络边缘(`EnvelopeStampingTransport`)写入;class 采纳规则(与本地推断相同则不存 stamp);只作用于 `request`/`reply`/`system`;键名 `envelope` / `conversationCellId`;逐字段回落本地推断。
 - R3 信任边界记为**已知问题**:接收方不校验发送方给出的 `threadId` 是否属于该 (sender, recipient) 对;目前 thread 都按对派生,诚实发送方不受影响;恶意对端可让 `conversation_groups` 显示一个伪造的分组。按决定**不加** pair-check,也不新增任何安全限制;出现问题时由 Allen 另行规划。
 
-#### ② `hyprial-progress-event/v1` —— 进度事件
+#### ② `mobe-progress-event/v1` —— 进度事件
 
-- 定义:`src/hyprial/inbox/progress.py`,`PROGRESS_SCHEMA = "hyprial-progress-event/v1"`(具名常量,`:34`)。
+- 定义:`src/mobe/inbox/progress.py`,`PROGRESS_SCHEMA = "mobe-progress-event/v1"`(具名常量,`:34`)。
 - **重要分层事实**:这不是独立的 zenoh 信封,是塞进①`payload`字段里的结构化 JSON——一条进度事件在线上的真实字节序列是「delivery-frame 信封(base64 payload)→ base64 解出来是 progress-event 的 JSON」。生产/消费:`ProgressEvent.to_payload_dict`/`encode_progress_event`(`:143-177`,`:222-254`)与 `from_payload_dict`/`decode_progress_event`(`:179-219`,`:257-264`)。
 
 | 字段(wire) | 类型 | 必选? | 语义 | 出处 |
@@ -142,22 +142,22 @@ hyprial 目前有三个**互相独立、版本空间互不重叠**的协议面�
 | `detail` | object | **可选** | 仅非 `None` 时写出;超长截断为 `{"truncated": True}` | `:173-174`,`:233-249` |
 | `terminal` | bool | **可选**,仅 `True` 时写出 | 解码 `record.get("terminal") is True` | `:175-176` |
 
-**生产方/消费方**:生产 `InboxService.submit_progress_event`(`src/hyprial/inbox/service.py:1250-1281`,内部调用 `encode_progress_event` 于 `:1260`,再交给同机 `receive_progress_event` 或跨机 `deliver_progress`);消费 `InboxService.receive_progress_event`(`service.py:1284-1296+`)与 `daemon/application.py:2547`(`progress.list` method 的读取路径)。
+**生产方/消费方**:生产 `InboxService.submit_progress_event`(`src/mobe/inbox/service.py:1250-1281`,内部调用 `encode_progress_event` 于 `:1260`,再交给同机 `receive_progress_event` 或跨机 `deliver_progress`);消费 `InboxService.receive_progress_event`(`service.py:1284-1296+`)与 `daemon/application.py:2547`(`progress.list` method 的读取路径)。
 
 **编码约定**:`separators=(",", ":")`,`ensure_ascii=False`,**`sort_keys` 未设置**(`progress.py:268`)——五个家族里唯一不排序 key 的一个,见 §9 发现的问题。
 
-**稳定性**:**整个文件只有一次提交**——`f812b05`(2026-08-20,"hyprial-progress-event/v1 contract — codec, shape validation, consumer-rule golden tests"),写作本文档时(2026-08-24)刚好 4 天。**标签:EXPERIMENTAL**,见 §8 的明确说明——本文档故意不把它的字段表当成"已验证过 additive 演进能力"的稳定契约,只是"目前如此"的现状记录。
+**稳定性**:**整个文件只有一次提交**——`f812b05`(2026-08-20,"mobe-progress-event/v1 contract — codec, shape validation, consumer-rule golden tests"),写作本文档时(2026-08-24)刚好 4 天。**标签:EXPERIMENTAL**,见 §8 的明确说明——本文档故意不把它的字段表当成"已验证过 additive 演进能力"的稳定契约,只是"目前如此"的现状记录。
 
-#### ③ `hyprial-delivery-status/v1` —— 投递状态帧
+#### ③ `mobe-delivery-status/v1` —— 投递状态帧
 
-- 定义:`src/hyprial/inbox/pull.py`,`STATUS_FRAME_SCHEMA = "hyprial-delivery-status/v1"`(`:50`)。
+- 定义:`src/mobe/inbox/pull.py`,`STATUS_FRAME_SCHEMA = "mobe-delivery-status/v1"`(`:50`)。
 - **不经过①**:这是 Zenoh queryable 的应答载荷,不走 `encode_delivery_frame`。生产:`DeliveryStatus.to_json`/`encode_status_frame`(`:94-105`,`:432-440`);消费:`from_json`/`decode_status_frame`(`:107-119`,`:443-447`)。
 
 信封形状:`{"schema": ..., "holder": ..., "records": [...]}`。当前 endpoint 对合法查询即使没有记录也返回带 `holder` 的空信封；旧信封没有该字段仍可解码。
 
 | 字段 | 类型 | 必选? | 语义 |
 |---|---|---|---|
-| `schema`(信封级) | string | 必选 | `"hyprial-delivery-status/v1"`,不匹配 `ValueError` |
+| `schema`(信封级) | string | 必选 | `"mobe-delivery-status/v1"`,不匹配 `ValueError` |
 | `holder`(信封级) | string | 新生产方必选；旧信封可缺 | 回答本次查询的业务 node id；让空 `records` 也能证明该节点已应答 |
 | `records`(信封级) | array | 必选 | — |
 | `messageId` | string | 必选 | — |
@@ -180,14 +180,14 @@ hyprial 目前有三个**互相独立、版本空间互不重叠**的协议面�
 
 **稳定性**:2026-08-14 引入(`d9d1671`),之后有多次跟进提交(`b48fa59`/`f09ffb4`/`85eedd3`/`f4f4787`)——比 progress-event 经历过更多真实迭代。**标签:MODERATELY STABLE**。
 
-#### ④ `hyprial-user-delivery/v1` —— 用户投递请求
+#### ④ `mobe-user-delivery/v1` —— 用户投递请求
 
-- 定义:`src/hyprial/squire/addressing.py`,schema 字符串内联(`:306` 构造,`:315` 校验),未提升为具名常量。
+- 定义:`src/mobe/squire/addressing.py`,schema 字符串内联(`:306` 构造,`:315` 校验),未提升为具名常量。
 - 构造方式与①③不同:`{"schema": ..., **asdict(request)}`(`:306`)——**直接 spread 整个 dataclass**,字段名是 dataclass 的 snake_case 原名,不转 camelCase。
 
 | 字段 | 类型 | 必选? | 语义 |
 |---|---|---|---|
-| `schema` | string | 必选 | `"hyprial-user-delivery/v1"` |
+| `schema` | string | 必选 | `"mobe-user-delivery/v1"` |
 | `message_id` | string | 必选,非空 | `_string()` 校验(`:427-430`) |
 | `idempotency_key` | string | 必选,非空 | 同上 |
 | `owner` | string | 必选,非空 | 接收用户的 owner id |
@@ -202,13 +202,13 @@ hyprial 目前有三个**互相独立、版本空间互不重叠**的协议面�
 
 **稳定性**:2026-08-07 引入(`d9af3b9`),一次跟进(`096d692`)。**标签:STABLE**。
 
-#### ⑤ `hyprial-user-delivery-result/v1` —— 用户投递结果
+#### ⑤ `mobe-user-delivery-result/v1` —— 用户投递结果
 
 - 同文件 `addressing.py`,schema 字符串内联(`:330`,`:339`)。构造同样是 `{"schema": ..., **asdict(result)}`(`:330`)。
 
 | 字段 | 类型 | 必选? | 语义 |
 |---|---|---|---|
-| `schema` | string | 必选 | `"hyprial-user-delivery-result/v1"` |
+| `schema` | string | 必选 | `"mobe-user-delivery-result/v1"` |
 | `message_id` | string | 必选,非空 | — |
 | `accepted` | bool | **解码宽松**:缺失 key 视为 `False`,不报错 | `.get("accepted") is True` |
 | `native_message_id` | string 或 null | **可选** | 成功时对端(如飞书)自己的原生 message id |
@@ -217,7 +217,7 @@ hyprial 目前有三个**互相独立、版本空间互不重叠**的协议面�
 | `message` | string 或 null | **可选** | 人类可读失败文案(中文 UX 字符串,`:19-27`) |
 | `definitely_not_sent` | bool | **可选**,缺失视为 `False` | 只有确认请求未到原生发送边界时为 `True`; `accepted=False` 或回执超时本身不能证明未发送 |
 
-**⚠️ 命名陷阱**:`UserDeliveryLedger`(`addressing.py:109-197`)把 `UserDeliveryResult` 落盘到本地 JSON 文件,用的是**另一套完全不同的 envelope**——`{"schemaVersion": 1, "deliveries": {...}}`(`:171-178`)。**这不是 `hyprial-user-delivery-result/v1`**,是同一份数据的本地持久化格式,巧合地也叫"schema"但版本号语义不同(`schemaVersion` 是纯整数,不是 `"hyprial-.../v1"` 字符串族的一员)。**MUST**:写代码/写文档时明确区分"线上 wire schema"和"本地落盘 schema",不要因为都叫 schema 就假设是同一个东西——这本身就是一个小号的"随意用词导致混淆"案例,记录在此作为反面教材,不在本轮处理。
+**⚠️ 命名陷阱**:`UserDeliveryLedger`(`addressing.py:109-197`)把 `UserDeliveryResult` 落盘到本地 JSON 文件,用的是**另一套完全不同的 envelope**——`{"schemaVersion": 1, "deliveries": {...}}`(`:171-178`)。**这不是 `mobe-user-delivery-result/v1`**,是同一份数据的本地持久化格式,巧合地也叫"schema"但版本号语义不同(`schemaVersion` 是纯整数,不是 `"mobe-.../v1"` 字符串族的一员)。**MUST**:写代码/写文档时明确区分"线上 wire schema"和"本地落盘 schema",不要因为都叫 schema 就假设是同一个东西——这本身就是一个小号的"随意用词导致混淆"案例,记录在此作为反面教材,不在本轮处理。
 
 **重试确定性**（全 actor 改造）：`USER_DELIVERY_TIMEOUT`、旧版本缺失的确定性字段和原生 SDK 异常均保持 `definitely_not_sent=False`。Watchdog 对这些未确认结果沿用原幂等键；只有明确的发送前拒绝才可以创建新的尝试标识。 新告警批次使用独立、先持久化的业务标识；同一批次的重试和进程重启沿用该标识。升级前尚未完成的旧 outbox 保留原键，不因升级重新命名。该字段同样保存在本地 ledger 中，旧记录缺失时按未知处理。原生发送成功后，actor 保留原生结果与该幂等键的执行归属，写盘失败只重试 ledger 提交，完成提交前不发布成功回执。进程内保留不等于跨进程崩溃后的原生 exactly-once 证明；该情形仍依赖通道的幂等语义。
 
@@ -227,40 +227,40 @@ hyprial 目前有三个**互相独立、版本空间互不重叠**的协议面�
 
 **稳定性**:与④同一 commit 谱系。**标签:STABLE**。
 
-#### ⑥ `hyprial-resource-manifest/v1` —— **已整体删除(2026-08-25,PAC NAMT3 664a7d314947)**
+#### ⑥ `mobe-resource-manifest/v1` —— **已整体删除(2026-08-25,PAC NAMT3 664a7d314947)**
 
-原定义于 `src/hyprial/proto/mapping.py`(`_MANIFEST_SCHEMA`),生产/消费均内嵌在 IRC 信封编解码函数 `envelope_to_lines()`/`lines_to_envelope()` 里。§6 记录了删除前的核实过程与结论(零生产调用方)和具体执行内容——本节不再重复字段表,历史存档请查 git 历史(该文件已随 `src/hyprial/proto/` 整包删除,`git log --diff-filter=D -- src/hyprial/proto/mapping.py` 可取回)。**标签:REMOVED**(不再是"当前协议"的一部分,也不再是"待剔除"的一部分——已经剔除完毕)。
+原定义于 `src/mobe/proto/mapping.py`(`_MANIFEST_SCHEMA`),生产/消费均内嵌在 IRC 信封编解码函数 `envelope_to_lines()`/`lines_to_envelope()` 里。§6 记录了删除前的核实过程与结论(零生产调用方)和具体执行内容——本节不再重复字段表,历史存档请查 git 历史(该文件已随 `src/mobe/proto/` 整包删除,`git log --diff-filter=D -- src/mobe/proto/mapping.py` 可取回)。**标签:REMOVED**(不再是"当前协议"的一部分,也不再是"待剔除"的一部分——已经剔除完毕)。
 
 ### 2.3 Canonical JSON 编码约定
 
 **规范(MUST,适用于新 schema)**:线上任何结构化 JSON 载荷,一律 `json.dumps(obj, sort_keys=True, separators=(",", ":"))`。理由:sort_keys 保证同一逻辑对象在任意生产者上产出逐字节相同的序列化结果——这是任何"对 payload 做哈希/签名/去重比较原始字节"的消费者能工作的前提(五个家族里,①的 `message_id`+`idempotency_key` 去重、⑤的落盘持久化都隐含依赖这一点);`separators=(",", ":")` 去掉默认的空格,减小体积、避免空白差异造成字节不一致。
 
-**现状(不是规范,是本轮审计发现的事实)**:现存五个家族中,**②`hyprial-progress-event/v1` 是唯一不设置 `sort_keys` 的一个**(`progress.py:268`,默认按插入顺序),且 `ensure_ascii` 的取值在五者之间也不统一(①③省略即默认 `True`;②④⑤显式 `False`)。这是一个真实的不一致,**收进 §9「发现的问题」,本轮不修**——它目前之所以没有可观测后果,是因为没有任何消费者对②的 payload 做跨副本字节比较;但只要有人未来加一个基于哈希的进度事件去重(参照①的模式),这个不一致就会从"没影响"变成"隐性 bug"。
+**现状(不是规范,是本轮审计发现的事实)**:现存五个家族中,**②`mobe-progress-event/v1` 是唯一不设置 `sort_keys` 的一个**(`progress.py:268`,默认按插入顺序),且 `ensure_ascii` 的取值在五者之间也不统一(①③省略即默认 `True`;②④⑤显式 `False`)。这是一个真实的不一致,**收进 §9「发现的问题」,本轮不修**——它目前之所以没有可观测后果,是因为没有任何消费者对②的 payload 做跨副本字节比较;但只要有人未来加一个基于哈希的进度事件去重(参照①的模式),这个不一致就会从"没影响"变成"隐性 bug"。
 
 ### 2.4 payload 不透明性约定(跨家族总规则)
 
-**MUST**:「传输层」(①`hyprial-delivery-frame/v1`)只承诺搬运不透明字节,不解释 `payload` 内容。任何新的"结构化消息类型"(参照②的做法)都应该在**自己的模块**里定义 schema、编解码函数,把结果作为 `bytes` 交给①的 `payload` 字段,而不是在①里新增专用字段去表达"这是一条什么类型的消息"。①目前唯一用于区分载荷类型的字段是 `intent`(自由字符串,如 `"progress"`),**这是故意留的一个弱耦合口子,不是强类型的 discriminator**——新增消息类型时复用这个模式(约定一个新的 `intent` 值 + 自己的内层 schema),不要往①的信封本身加类型专属字段。
+**MUST**:「传输层」(①`mobe-delivery-frame/v1`)只承诺搬运不透明字节,不解释 `payload` 内容。任何新的"结构化消息类型"(参照②的做法)都应该在**自己的模块**里定义 schema、编解码函数,把结果作为 `bytes` 交给①的 `payload` 字段,而不是在①里新增专用字段去表达"这是一条什么类型的消息"。①目前唯一用于区分载荷类型的字段是 `intent`(自由字符串,如 `"progress"`),**这是故意留的一个弱耦合口子,不是强类型的 discriminator**——新增消息类型时复用这个模式(约定一个新的 `intent` 值 + 自己的内层 schema),不要往①的信封本身加类型专属字段。
 
 ---
 
 ## 3. Daemon IPC 协议
 
 PAC workflow delegation uses the separately versioned
-`hyprial/v1/pac-workflow` request/reply namespace documented in
+`mobe/v1/pac-workflow` request/reply namespace documented in
 `contract/pac/remote/README.md`. Expansion v1 is an additive signed feature on
 that protocol: the durable outcome carries authored text, canonical digest,
 and attempt number, while the generic transport continues to treat the JSON
 frame as opaque bytes. The full encoded request remains capped at 256 KiB.
 
-自述位置:`src/hyprial/cli.py:525`,原文"the daemon's version-1 newline-delimited JSON IPC protocol"。三套独立客户端实现共享同一套线格式:`cli.py:522`(`_daemon_request`,同步 CLI 客户端)、`mcp/unix.py:17`(`UnixDaemonConnection._request_sync`,MCP 门面客户端)、`daemon/application.py:1707-1801`(服务端)。
+自述位置:`src/mobe/cli.py:525`,原文"the daemon's version-1 newline-delimited JSON IPC protocol"。三套独立客户端实现共享同一套线格式:`cli.py:522`(`_daemon_request`,同步 CLI 客户端)、`mcp/unix.py:17`(`UnixDaemonConnection._request_sync`,MCP 门面客户端)、`daemon/application.py:1707-1801`(服务端)。
 
 ### 3.1 传输
 
 - **Unix domain stream socket**(`AF_UNIX`/`SOCK_STREAM`),服务端绑定于 `application.py:1316`,客户端连接于 `cli.py:492`。**MUST**:不得引入 TCP 回环端口作为这个协议的替代传输——当前实现里没有,不要以"方便远程调试"为由加。
-- socket 文件路径:`<state_dir>/daemon.sock`。客户端发现顺序(`cli.py:365-389`):`HARNESS_STATE_DIR`/`HYPRIAL_HOME` 若设置,始终用 `<state_dir>/daemon.sock`(隔离边界优先于任何 override);否则看 `HARNESS_SOCKET_PATH`;否则回退 `~/.hyprial/state/daemon.sock`。
+- socket 文件路径:`<state_dir>/daemon.sock`。客户端发现顺序(`cli.py:365-389`):`HARNESS_STATE_DIR`/`MOBE_HOME` 若设置,始终用 `<state_dir>/daemon.sock`(隔离边界优先于任何 override);否则看 `HARNESS_SOCKET_PATH`;否则回退 `~/.mobe/state/daemon.sock`。
 - 权限:父目录 `mode=0o700`(`:1314`),bind 后 `chmod 0o600`(`:1319`)——**MUST** 保持 owner-only,这是本机信任边界的唯一防线(参照 §4 channel protocol 同样依赖"同 OS 用户"边界,注释原文见 §4.4)。
 - 并发上限:`_IPC_MAX_CLIENTS = 64`,超限连接直接关闭并记 `daemon.ipc.client_capacity_exhausted`。事件带 `clientCount`、`clientLimit`、`saturated` 与 `activeClients`;每个活动行带 `peerPid`、`connectedSinceMs`、`lastRequestMs`、`currentMethod`,事件顶层同名四字段描述被拒 peer。`ps.daemon.ipcClients` 以 `active`、`limit`、`saturated` 暴露同一实时占用。
-- client slot 只归 transport,不延伸到 domain settlement。完整请求在独立 `hyprial-daemon-ipc-request` 线程结算;transport worker 每 100ms 观察结果及 Unix peer hang-up。peer 关闭时立即释放 slot 而不发响应;90 秒 fallback 到期时回既有 `IPC_TIMEOUT` typed error 后释放 slot。两种情况都不取消已 admission 的 domain mutation,后者继续结算并仍计入 `ps.daemon.ipcRequests.active`。完整契约见 `contract/daemon-lifecycle/ipc-client-slots.md`。
+- client slot 只归 transport,不延伸到 domain settlement。完整请求在独立 `mobe-daemon-ipc-request` 线程结算;transport worker 每 100ms 观察结果及 Unix peer hang-up。peer 关闭时立即释放 slot 而不发响应;90 秒 fallback 到期时回既有 `IPC_TIMEOUT` typed error 后释放 slot。两种情况都不取消已 admission 的 domain mutation,后者继续结算并仍计入 `ps.daemon.ipcRequests.active`。完整契约见 `contract/daemon-lifecycle/ipc-client-slots.md`。
 - **单发连接,非多路复用**:每次逻辑 RPC 都是"新开 socket → 发一帧 → 收一帧 → 关闭",两端都不循环读第二帧(客户端 `finally: client.close()`,`cli.py:600-601`;服务端 `_serve_connection` 处理完第一帧就 `return`,`application.py:1761`)。`cli.py:577-579` 有一段关于"event frame"的注释,读起来像是为服务端主动推送预留的设计,但**当前 `application.py` 没有任何代码路径会在一个连接上发第二帧**——记为"注释意图与当前实现不符",不代表未来不会做,只是现状如此。
 
 ### 3.2 帧格式
@@ -300,13 +300,13 @@ frame as opaque bytes. The full encoded request remains capped at 256 KiB.
 
 ### 3.6 版本协商
 
-**现状(不是规范,是诚实的现状描述)**:`version` 是双端各自硬编码的字面量 `1`,**没有握手、没有能力协商、没有版本范围**——它只是逐请求比较"是不是恰好等于 1"。今天任何两个 hyprial 构建之间都不会触发 `VERSION_MISMATCH`(因为两端永远都写死 `1`);真正会在新旧构建之间发生的漂移,是 method 名 / 参数形状不匹配——这种情况**不会**被 `version` 字段挡住,只会在调用时表现成 `METHOD_NOT_FOUND` 或 `INVALID_ARGUMENT`,客户端没有任何提前查询能力表的手段。**这是一个已知的、本轮不修的协议短板**,列入 §9;如果未来真的要支持"CLI 和 daemon 版本可以不同"这件事(比如滚动升级期间),`version` 这个字段目前不够用,需要专门设计。
+**现状(不是规范,是诚实的现状描述)**:`version` 是双端各自硬编码的字面量 `1`,**没有握手、没有能力协商、没有版本范围**——它只是逐请求比较"是不是恰好等于 1"。今天任何两个 mobe 构建之间都不会触发 `VERSION_MISMATCH`(因为两端永远都写死 `1`);真正会在新旧构建之间发生的漂移,是 method 名 / 参数形状不匹配——这种情况**不会**被 `version` 字段挡住,只会在调用时表现成 `METHOD_NOT_FOUND` 或 `INVALID_ARGUMENT`,客户端没有任何提前查询能力表的手段。**这是一个已知的、本轮不修的协议短板**,列入 §9;如果未来真的要支持"CLI 和 daemon 版本可以不同"这件事(比如滚动升级期间),`version` 这个字段目前不够用,需要专门设计。
 
 ### 3.7 错误码分类
 
-**集中注册表:`src/hyprial/error/codes.py`**(本节初版记录的"没有注册表"现状已按 §9 第 4 条修复)。proto 面错误码——daemon 在 IPC error 响应里发出的 code、CLI/MCP 客户端在同一 `.code` 通道上铸的传输层 code(`DAEMON_UNAVAILABLE`/`IPC_TIMEOUT`/`DAEMON_START_FAILED`/`DAEMON_START_TIMEOUT`)、以及经 `DaemonRequestError` 透传上线的内层 code——每个一条具名常量(引入时 46 个),值一经发布即冻结:旧节点继续发同样的字符串,新接收端拿常量比较天然识别所有历史对端;改值是协议破坏,只能加新码并继续识别旧码。发送端与接收端 import 同一常量(`SESSION_SUPERSEDED_CODE` 惯例的全面化;该名字保留在 `mcp/api.py`,值指向注册表)。**入表判定线**:code 字符串离开铸造进程、进入另一进程的**机器可读判定面**才入表 —— daemon IPC `error.code`(铸或透传)、zenoh 跨节点载荷(如 `TARGET_SQUIRE_*`)、或被另一进程解析并分支的持久化 JSON 字段(如启动日志里的 `HYPRIAL_HOME_IN_USE`,CLI 对它做分支)。**client-side-only 码不入表**:仅在本进程渲染给人 / 落 `--json` 输出、无任何他进程分支的 `CliError` 码(`INVALID_RESPONSE` 之类)是展示不是协议;Lark 平台码与纯进程内异常码同理。边界裁定:`UPGRADE_RESTART_FAILED`/`UPGRADE_NOTIFICATION_FAILED` 落 autoupdate last-run JSON 并被 daemon `autoupdate.status` 原样投影展示,但无进程对字符串分支 —— 展示性透传,暂不入表;一旦出现跨进程分支即按判定线入表。**防再生守卫**:`tests/daemon/ipc/error/test_ipc_error_code_registry.py` 冻结注册表成员,并用 AST 扫描保证 `src/hyprial` 下任何文件都不得把注册码写成字符串字面量——绕过注册表直接敲字面量会当场红。历史背景(修复前):`application.py` 108 处构造点、92 处字面量、40 种 code,仅 `SESSION_SUPERSEDED_CODE` 一个具名常量;约 18 处透传内层 `.code` 维持原状。
+**集中注册表:`src/mobe/error/codes.py`**(本节初版记录的"没有注册表"现状已按 §9 第 4 条修复)。proto 面错误码——daemon 在 IPC error 响应里发出的 code、CLI/MCP 客户端在同一 `.code` 通道上铸的传输层 code(`DAEMON_UNAVAILABLE`/`IPC_TIMEOUT`/`DAEMON_START_FAILED`/`DAEMON_START_TIMEOUT`)、以及经 `DaemonRequestError` 透传上线的内层 code——每个一条具名常量(引入时 46 个),值一经发布即冻结:旧节点继续发同样的字符串,新接收端拿常量比较天然识别所有历史对端;改值是协议破坏,只能加新码并继续识别旧码。发送端与接收端 import 同一常量(`SESSION_SUPERSEDED_CODE` 惯例的全面化;该名字保留在 `mcp/api.py`,值指向注册表)。**入表判定线**:code 字符串离开铸造进程、进入另一进程的**机器可读判定面**才入表 —— daemon IPC `error.code`(铸或透传)、zenoh 跨节点载荷(如 `TARGET_SQUIRE_*`)、或被另一进程解析并分支的持久化 JSON 字段(如启动日志里的 `MOBE_HOME_IN_USE`,CLI 对它做分支)。**client-side-only 码不入表**:仅在本进程渲染给人 / 落 `--json` 输出、无任何他进程分支的 `CliError` 码(`INVALID_RESPONSE` 之类)是展示不是协议;Lark 平台码与纯进程内异常码同理。边界裁定:`UPGRADE_RESTART_FAILED`/`UPGRADE_NOTIFICATION_FAILED` 落 autoupdate last-run JSON 并被 daemon `autoupdate.status` 原样投影展示,但无进程对字符串分支 —— 展示性透传,暂不入表;一旦出现跨进程分支即按判定线入表。**防再生守卫**:`tests/daemon/ipc/error/test_ipc_error_code_registry.py` 冻结注册表成员,并用 AST 扫描保证 `src/mobe` 下任何文件都不得把注册码写成字符串字面量——绕过注册表直接敲字面量会当场红。历史背景(修复前):`application.py` 108 处构造点、92 处字面量、40 种 code,仅 `SESSION_SUPERSEDED_CODE` 一个具名常量;约 18 处透传内层 `.code` 维持原状。
 
-`CODEX_CREDENTIAL_MISSING` 是 interactive Codex 的启动前拒绝：Agent-home P2 的原生 OpenAI credential 缺失，或不是非空、0600 的普通文件时，CLI 在 app-server / TUI 启动前返回该码。机器可读 `data` 包含 `reason`、`path` 与 `remediation`；`reason` 按现场为 `missing`、`empty`、`permissions`、`not-regular`、`shared-target`（检查路径本身失败时为 `inaccessible`）。`remediation.kind=command` 时 `command` 可直接执行；`kind=manual` 时只给 `instruction`，明确说明没有可安全修复该现场的 hyprial CLI 命令。普通缺失用 provider login，空文件须加 `--force`，权限错误只需 `chmod 600`；非普通文件与配置的外部 shared target 不再推荐会被拒绝或写错目标的 provider login。输出只含路径与诊断，不读取或输出 credential 内容。
+`CODEX_CREDENTIAL_MISSING` 是 interactive Codex 的启动前拒绝：Agent-home P2 的原生 OpenAI credential 缺失，或不是非空、0600 的普通文件时，CLI 在 app-server / TUI 启动前返回该码。机器可读 `data` 包含 `reason`、`path` 与 `remediation`；`reason` 按现场为 `missing`、`empty`、`permissions`、`not-regular`、`shared-target`（检查路径本身失败时为 `inaccessible`）。`remediation.kind=command` 时 `command` 可直接执行；`kind=manual` 时只给 `instruction`，明确说明没有可安全修复该现场的 mobe CLI 命令。普通缺失用 provider login，空文件须加 `--force`，权限错误只需 `chmod 600`；非普通文件与配置的外部 shared target 不再推荐会被拒绝或写错目标的 provider login。输出只含路径与诊断，不读取或输出 credential 内容。
 
 `message.send` 在 actor mailbox 接纳后仍没有 durable receipt 时，按 §3.7.1 返回 `SUBMIT_OUTCOME_UNKNOWN` error/code/data；CLI 与 MCP 保留稳定 messageId 和 outcomeKnown:false。不能将 mailbox admission 当作 durable accepted 收据，也不能据此认定未送达或换键重发。
 `SENDER_NOT_AUTHENTICATED` 表示消息方法收到一个 `agent:` 身份声明，但 IPC
@@ -329,7 +329,7 @@ MethodSpec 错误并发布在 OpenAPI 中，而 `ACCOUNT_REQUIRED` 目前只是 
 `data` 为 `phase`（`bootstrap`）、`method` 与同名的 `reason`
 （`ACCOUNT_REQUIRED`，同时是 catalog 对这些方法的 `not-ready` 原因）。
 任何 daemon 都不应答的方法名仍返回 `METHOD_NOT_FOUND`，与 serving daemon 一致（GUI 托管的
-bootstrap 及其 `CALLER_NOT_AUTHORIZED` 已随 Z-6b 删除）。CLI 在开启确保范围的命令里（业务命令）原样转交该错误，只在 `data` 增加 `nextSteps: ["hyprial login"]`；CLI 不改写任何错误码，也不为此多发 `ping`。HTTP：`ACCOUNT_REQUIRED` 不进 HTTP 状态表；GUI 入口（`local-gui`）把 catalog 中当前阶段不可调用的已暴露方法投影为 `not-ready`（原因 `ACCOUNT_REQUIRED`，serving 阶段的 `onboarding.device.ensure`/`onboarding.initialize` 为 `BOOTSTRAP_ONLY`），方法集与两个 digest 不随阶段变化；经 HTTP 调用这类方法是 503 `HTTP_NOT_READY`，`data.reason` 为该原因，`dispatch: not-dispatched`；daemon 对转发调用答 `ACCOUNT_REQUIRED` 时映射为同一拒绝（见 `contract/daemon-request/README.md` “Phase-gated methods”）。
+bootstrap 及其 `CALLER_NOT_AUTHORIZED` 已随 Z-6b 删除）。CLI 在开启确保范围的命令里（业务命令）原样转交该错误，只在 `data` 增加 `nextSteps: ["mobe login"]`；CLI 不改写任何错误码，也不为此多发 `ping`。HTTP：`ACCOUNT_REQUIRED` 不进 HTTP 状态表；GUI 入口（`local-gui`）把 catalog 中当前阶段不可调用的已暴露方法投影为 `not-ready`（原因 `ACCOUNT_REQUIRED`，serving 阶段的 `onboarding.device.ensure`/`onboarding.initialize` 为 `BOOTSTRAP_ONLY`），方法集与两个 digest 不随阶段变化；经 HTTP 调用这类方法是 503 `HTTP_NOT_READY`，`data.reason` 为该原因，`dispatch: not-dispatched`；daemon 对转发调用答 `ACCOUNT_REQUIRED` 时映射为同一拒绝（见 `contract/daemon-request/README.md` “Phase-gated methods”）。
 
 ---
 
@@ -377,7 +377,7 @@ candidate，不删除 space。
 `unknown-state` 时携带原状态值。分类顺序：无法解析 JSON → 按 `space_meta.aclSpaceId`
 绑定走 legacy；可解析但无/空 `state` → 同一 legacy 分类；未知显式状态 → `partial`
 并把原值写入 `dataProblems`；显式 `creating`/`partial` 拒绝；显式 `deleted` 保持
-dev 行为。daemon 写 warn 事件，`hyprial doctor` 显示 `org-metadata` 警告；
+dev 行为。daemon 写 warn 事件，`mobe doctor` 显示 `org-metadata` 警告；
 其他健康 org 仍正常返回。指定单个 org 时仍 fail closed 并返回授权错误，错误消息包含半成品状态。
 三个状态 pane（`directory`、`mappedPeers`、`sidecar`）独立读取本地 projection，
 各自受 1 秒 deadline 约束；`paneStatus` 逐 pane 返回 `available`，不可用时另带
@@ -413,7 +413,7 @@ ACL space 的外部变更一律在共享 `orgfs.*` IPC bridge 以
 
 **`org.acl.*`（owner 节点本地授权）**：`org.acl.grant {org, agent, untilMs?}`、
 `org.acl.revoke {org, agent}`、`org.acl.ls {org}`，CLI 为
-`hyprial org acl grant <org> <agent> [--until <ISO 8601>]` / `revoke` / `ls
+`mobe org acl grant <org> <agent> [--until <ISO 8601>]` / `revoke` / `ls
 [--json]`。三者都只接受 owner 终端调用，否则
 `ORG_ACL_GRANT_FORBIDDEN`；在非 owner 节点调用同码拒绝（`reason:
 "not-owner-node"`）。`grant` 的 agent 只能是本节点 owner 名下、daemon 登记在册
@@ -551,7 +551,7 @@ daemon 意外丢失后，查询为空也不能证明此前的原生工作已经�
 重新计数。`processCpuSeconds` 仍只用于同一测量窗口的进程总量分母，不能
 代替各线程计数。原验收门槛保持：归因覆盖至少 70%，且 coverage CPU
 不得超过同窗口进程 CPU；未覆盖部分不得自动归为 IPC 工作。完整计算规则
-见 `src/hyprial/daemon/impl/ipc/ipc_stats.py`，并由 IPC counter、后台工作、迟到完成和
+见 `src/mobe/daemon/impl/ipc/ipc_stats.py`，并由 IPC counter、后台工作、迟到完成和
 generation 重启控制测试约束。
 
 全 actor/effect 补充层新增 `runtime`，在通用 `ActorRuntime` 消息派发、通用
@@ -565,7 +565,7 @@ kind，orgfs 车道去掉嵌入的 12 位 space id（记为 `*`），使每类 o
 `coverageCpuMs` 等于原 instrumented 六组加 `runtime`，是新的全覆盖分子。
 
 daemon 每个至少 30 秒的窗口按 owner 计算单核份额，默认上限 0.5，可由
-`HYPRIAL_CPU_OWNER_BUDGET_SHARE` 调整。超限时同一 owner 每 300 秒至多记录一次
+`MOBE_CPU_OWNER_BUDGET_SHARE` 调整。超限时同一 owner 每 300 秒至多记录一次
 `daemon.cpu.owner_over_budget`；`_overflow` 保留行永远不会告警。告警输入是全部
 owner：`runtime` 块加上原六组计量各自归到其 owner 名下（`sessionActor`→
 `session-authority`、`agentActor`→`agent-registry-authority`、`statePersistence`→
@@ -601,13 +601,13 @@ owner：`runtime` 块加上原六组计量各自归到其 owner 名下（`sessio
 此拒绝发生在新操作的变更准入之前；不代表已经接受的迁移被取消。其他 Agent 的
 不相关操作与只读投影继续可用。已接受迁移的调用方超时不撤销文件效果或 owner 提交；
 清理必须等同一操作的结算，不能用新请求失败推断旧请求未执行。该错误码由
-`hyprial.error.codes` 注册并冻结。
+`mobe.error.codes` 注册并冻结。
 
 ## 4. Channel protocol(交互式会话)
 
 ### 4.1 版本常量
 
-`CHANNEL_PROTOCOL_VERSION`,定义于 `src/hyprial/contracts/channel.py:9`,当前值 `2`(纯 `int`,非字符串非 semver;显式排除 `bool`,见 `channel.py:34-35` 与 `application.py:5416-5423`)。历史:`1`(2026-08-11,`de5846a`)→`2`(2026-08-13,`929a8fe`,"fix(mcp): expire dead channel registrations")。docstring 原文(`channel.py:7-8`):*"Increment only when the registration/status telemetry contract changes in a way that operators must distinguish from an already-running stdio child."*——即这是一个"运维需要区分新旧运行实例"时才递增的粗粒度世代标记,不是逐字段协商的 wire 版本号。
+`CHANNEL_PROTOCOL_VERSION`,定义于 `src/mobe/contracts/channel.py:9`,当前值 `2`(纯 `int`,非字符串非 semver;显式排除 `bool`,见 `channel.py:34-35` 与 `application.py:5416-5423`)。历史:`1`(2026-08-11,`de5846a`)→`2`(2026-08-13,`929a8fe`,"fix(mcp): expire dead channel registrations")。docstring 原文(`channel.py:7-8`):*"Increment only when the registration/status telemetry contract changes in a way that operators must distinguish from an already-running stdio child."*——即这是一个"运维需要区分新旧运行实例"时才递增的粗粒度世代标记,不是逐字段协商的 wire 版本号。
 
 ### 4.2 握手序列
 
@@ -660,7 +660,7 @@ def _channel_lease_digest_for_registration(
 - 匹配 → 计算租约 token 的 SHA-256 摘要,存进 `InteractiveSession.channel_lease_digest`(`desired_state.py:146`),解锁"租约支持的存活证明"。
 - 不匹配 → `channel_lease_digest` 终生为 `None`——会话依然注册成功、依然可路由,但后续每个依赖 `channel_lease_digest is not None` 的判定(心跳续约 `:2344-2345`、refresh 续约 `:2306-2307`、`_channel_alive`、`_expire_stale_channel_routes`、`_interactive_session_status`)都会把它当作"活性未经证实",而不是"存活"。
 - **这个判定不会被重新评估**:`session.heartbeat`/`session.refresh` 只做租约 token 的 HMAC 比对(`_verify_channel_lease`,`:5461-5473`),**不重读 `CHANNEL_PROTOCOL_VERSION`,不重比 `protocol_version`**。也就是说这个"代钉"结果连 daemon 重启都能扛过去——重连走的是 `session.refresh`(明确不是 `session.register`,`mcp/channel.py:544-548` docstring 原文:"child uses `session.refresh` ... rather than invoking last-writer-wins registration")。
-- 另有一个**语义完全不同、容易与上面混淆**的读取路径:`channel_generation()`(`contracts/channel.py:27-39`)——每次查状态(`hyprial daemon status`)时**现算**,拿存的 `channel_protocol_version` 和服务端**此刻**的 `CHANNEL_PROTOCOL_VERSION` 比,得到 `"current"`/`"legacy_or_unknown"` 标签,纯展示用途,不影响任何实际行为。**MUST**(文档纪律,非代码变更):后续任何人读代码/写文档提到"版本匹配"时,必须说清楚是在说"注册时冻结的 lease 判定"还是"每次查询现算的展示标签"——这两者当前容易被混为一谈,已经是一个潜在的措辞漂移点。
+- 另有一个**语义完全不同、容易与上面混淆**的读取路径:`channel_generation()`(`contracts/channel.py:27-39`)——每次查状态(`mobe daemon status`)时**现算**,拿存的 `channel_protocol_version` 和服务端**此刻**的 `CHANNEL_PROTOCOL_VERSION` 比,得到 `"current"`/`"legacy_or_unknown"` 标签,纯展示用途,不影响任何实际行为。**MUST**(文档纪律,非代码变更):后续任何人读代码/写文档提到"版本匹配"时,必须说清楚是在说"注册时冻结的 lease 判定"还是"每次查询现算的展示标签"——这两者当前容易被混为一谈,已经是一个潜在的措辞漂移点。
 
 ### 4.4 心跳/存活常量
 
@@ -767,7 +767,7 @@ Allen 点名的两种漂移,给出代码里已经发生过的真实案例做反�
 
 ---
 
-## 6. IRC codec 剔除执行记录(`hyprial-resource-manifest/v1` 含在内)
+## 6. IRC codec 剔除执行记录(`mobe-resource-manifest/v1` 含在内)
 
 本节曾是"处置建议"(供 Allen 派单参考,本轮不执行);**2026-08-25(PAC NAMT3 664a7d314947)执行完毕,现在是执行记录**。
 
@@ -777,17 +777,17 @@ Allen 点名的两种漂移,给出代码里已经发生过的真实案例做反�
 
 `docs/reference/proto.md` §2/§7 原有的"零生产调用方"结论写于 2026-08-24(dev@`ef66f2b` 附近),执行删除前(dev@`f1614bf`,已合入 #265/#266/#267/#268/#280)按 §5.1 的规则重新核实了一遍,而不是直接信旧结论:
 
-- `src/hyprial/proto/{mapping,codec,capabilities}.py` 的每一个公开符号(`__init__.py` 的 `__all__`)全仓库 grep,命中仅限 `src/hyprial/proto/*.py` 自身、`tests/test_proto.py`(纯单元测试)、`src/hyprial/contracts/wire.py`(唯一的生产侧 import 点,且仅在 `_message()` 一处调用)。
-- `irctokens` 包的 import 全仓库 grep,命中仅限 `src/hyprial/proto/{mapping,codec,capabilities}.py`;`pyproject.toml` 声明为硬依赖,`contract/python-resolver.sh` 只做存在性预检查(不是功能调用)。
-- **发现一处需要一并处理的耦合(不是新的生产调用方,是加载时副作用)**:`src/hyprial/contracts/__init__.py` 无条件 `from .wire import evaluate_case`,而 6 个生产模块(`daemon/application.py`、`daemon/desired_state.py`、`cli.py`、`adapters/lark/runtime.py`、`mcp/channel.py`、`mcp/server.py`)都会 import `hyprial.contracts.channel`/`.session`/`.lark` 等兄弟子模块——按 Python 包语义,这会先执行 `contracts/__init__.py`,从而把 `hyprial.proto`/`irctokens` 拉进 `sys.modules`。**这不是调用链,是加载链**:没有一个生产函数实际执行过 `hyprial.proto` 的代码,但如果只删 `proto/` 不同时改 `wire.py`,daemon/CLI/MCP 会在启动时炸 `ModuleNotFoundError`。处理方式:见 §6.2,先改 `wire.py` 让它不再依赖 `hyprial.proto`,删除顺序因此是"先改依赖方,后删被依赖方",不是同时动。
+- `src/mobe/proto/{mapping,codec,capabilities}.py` 的每一个公开符号(`__init__.py` 的 `__all__`)全仓库 grep,命中仅限 `src/mobe/proto/*.py` 自身、`tests/test_proto.py`(纯单元测试)、`src/mobe/contracts/wire.py`(唯一的生产侧 import 点,且仅在 `_message()` 一处调用)。
+- `irctokens` 包的 import 全仓库 grep,命中仅限 `src/mobe/proto/{mapping,codec,capabilities}.py`;`pyproject.toml` 声明为硬依赖,`contract/python-resolver.sh` 只做存在性预检查(不是功能调用)。
+- **发现一处需要一并处理的耦合(不是新的生产调用方,是加载时副作用)**:`src/mobe/contracts/__init__.py` 无条件 `from .wire import evaluate_case`,而 6 个生产模块(`daemon/application.py`、`daemon/desired_state.py`、`cli.py`、`adapters/lark/runtime.py`、`mcp/channel.py`、`mcp/server.py`)都会 import `mobe.contracts.channel`/`.session`/`.lark` 等兄弟子模块——按 Python 包语义,这会先执行 `contracts/__init__.py`,从而把 `mobe.proto`/`irctokens` 拉进 `sys.modules`。**这不是调用链,是加载链**:没有一个生产函数实际执行过 `mobe.proto` 的代码,但如果只删 `proto/` 不同时改 `wire.py`,daemon/CLI/MCP 会在启动时炸 `ModuleNotFoundError`。处理方式:见 §6.2,先改 `wire.py` 让它不再依赖 `mobe.proto`,删除顺序因此是"先改依赖方,后删被依赖方",不是同时动。
 
 结论:**再次确认零生产调用方**,且额外确认了删除顺序上的一处真实约束(上面这条),不是走过场的重复审计。
 
 ### 6.2 实际执行了什么
 
-1. **`src/hyprial/contracts/wire.py` 重写,不再依赖 `hyprial.proto`**:`_message()` 从"构造 envelope → `envelope_to_lines` → `lines_to_envelope` 往返一次 IRC 编解码"改成直接从 JSON fixture 取值构造 `InboxMessage`(`message_id`/`conversation_id`/`sender`/`intent` 等字段直接读 envelope dict,`payload` 改为 envelope 本身的 canonical JSON 编码,不再是 IRC 行字节)。`InboxService` 状态机部分的验证力**不受影响**——那部分从来不经过 IRC,经过的是 `_message()` 构造出的 `InboxMessage` 对象本身,构造方式换了,构造出的对象形状没变。
+1. **`src/mobe/contracts/wire.py` 重写,不再依赖 `mobe.proto`**:`_message()` 从"构造 envelope → `envelope_to_lines` → `lines_to_envelope` 往返一次 IRC 编解码"改成直接从 JSON fixture 取值构造 `InboxMessage`(`message_id`/`conversation_id`/`sender`/`intent` 等字段直接读 envelope dict,`payload` 改为 envelope 本身的 canonical JSON 编码,不再是 IRC 行字节)。`InboxService` 状态机部分的验证力**不受影响**——那部分从来不经过 IRC,经过的是 `_message()` 构造出的 `InboxMessage` 对象本身,构造方式换了,构造出的对象形状没变。
 2. **三个仅由 IRC 守卫支撑、无生产对应实现的契约用例整体退役**(原 WG-026「correlated reply 可以指向 ChannelGateway」、WG-027「未关联的 request 不可指向 ChannelGateway」、WG-030「hop count 超过 8 被拒绝」)——这两条守卫(ChannelGateway 目标守卫、hop-limit 守卫)只存在于被删除的 `envelope_to_lines()` 内部,**从未被任何生产发送/接收路径调用过**,所以退役这三个用例不是"移除了曾经保护过生产流量的防线",防线从来就只保护测试自己。`contract/wire/golden/expectations.json` 的 30 例减到 27 例(`contract/wire/golden/envelopes.json` 相应移除只被 WG-030 引用的 `hop-overflow` fixture;`gateway-request`/`gateway-reply` 两个 fixture 仍分别被 WG-019/WG-021 使用,保留)。`contract/wire/golden/validate.py` 的 `REQUIRED_COVERAGE` 集合不含 `channel-gateway`/`loop-prevention` 标签,退役这三例不违反结构校验(已实跑 `validate.py` 确认:`RESULT PASS 21 envelope fixtures, 27 expectation cases, 30 coverage tags`)。
-3. **`src/hyprial/proto/` 整包删除**(`__init__.py`/`mapping.py`/`codec.py`/`capabilities.py`)+ `tests/test_proto.py` 删除。
+3. **`src/mobe/proto/` 整包删除**(`__init__.py`/`mapping.py`/`codec.py`/`capabilities.py`)+ `tests/test_proto.py` 删除。
 4. **`irctokens` 依赖移除**:`pyproject.toml` 的 `dependencies` 摘掉;`uv lock` 重新解析,`uv.lock` 里 `irctokens` 条目消失;`contract/python-resolver.sh` 的模块预检查列表同步摘掉。
 5. **防再生守卫升级为终态规则**(`tests/test_channel_lark_prefix_guard.py`):不再是"过渡期"措辞,直接声明入站双收永久保留(§ Tier 3 决定,见下)、出站永久禁止 `channel:lark:` 新写。
 
@@ -803,19 +803,19 @@ Allen 点名的两种漂移,给出代码里已经发生过的真实案例做反�
 
 ## 7. 契约测试 vs 本文档的对照
 
-`contract/wire/golden/`(`expectations.json` + `envelopes.json`)+ `src/hyprial/contracts/wire.py`(`_WireEvaluator`,`evaluate_case` 分发)+ `tests/test_wire_contract_adapter.py` 构成 27 例(`WG-001`~`WG-025`、`WG-028`~`WG-029`;原 `WG-026`/`WG-027`/`WG-030` 已随 §6 的 IRC codec 剔除退役)冻结契约套件。
+`contract/wire/golden/`(`expectations.json` + `envelopes.json`)+ `src/mobe/contracts/wire.py`(`_WireEvaluator`,`evaluate_case` 分发)+ `tests/test_wire_contract_adapter.py` 构成 27 例(`WG-001`~`WG-025`、`WG-028`~`WG-029`;原 `WG-026`/`WG-027`/`WG-030` 已随 §6 的 IRC codec 剔除退役)冻结契约套件。
 
 ### 7.1 这 27 例实际证明了什么(2026-08-25 更新:IRC codec 剔除后)
 
 `contracts/wire.py` 模块 docstring 现已更新为:*"there is no wire-format conversion step to cross any more... this adapter's job is durable-inbox semantics, not envelope serialization."* `_message()` 不再经过任何编解码往返,直接从 JSON fixture 的字段构造 `InboxMessage`(`message_id`/`conversation_id`/`sender`/`intent` 等逐字段读取,`payload` 是 envelope 本身的 canonical JSON)。这改变了"真实协议逻辑被驱动"这一类的构成,但**没有削弱**对 `InboxService` 的验证力度——分两类:
 
-- **真实生产逻辑被驱动**(能提供真实保障):所有调用 `InboxService.submit/receive/ack/fail/retry_due/...` 的用例(WG-001~016、028、029)驱动的是 `src/hyprial/inbox/service.py` 真实的 SQLite 状态机(真实去重窗口、FIFO/容量/DLQ/退避重试、hold-TTL)——这部分证明力与 IRC codec 剔除前完全一致,因为它从来不经过 IRC,经过的只是 `_message()` 构造出的 `InboxMessage` 对象。
+- **真实生产逻辑被驱动**(能提供真实保障):所有调用 `InboxService.submit/receive/ack/fail/retry_due/...` 的用例(WG-001~016、028、029)驱动的是 `src/mobe/inbox/service.py` 真实的 SQLite 状态机(真实去重窗口、FIFO/容量/DLQ/退避重试、hold-TTL)——这部分证明力与 IRC codec 剔除前完全一致,因为它从来不经过 IRC,经过的只是 `_message()` 构造出的 `InboxMessage` 对象。
 - **fixture 模拟,不是真实实现**(证明力弱,IRC 剔除前后都是如此):WG-017/018(registry 解析——结果完全由 `context["registryMatches"]` 决定,没有调用任何 registry 模块)、WG-019(gateway 默认路由——同样由 `context` 直接决定)、WG-020/021(回复路由持久化——靠 `wire.py` 内部私有的 `_RouteIndex` sqlite 表模拟,仓库里目前**没有对应的真实生产模块**)、WG-022~025(飞书引用/pin 兜底路由——靠 `context["pinnedActor"]` 和对 fixture 文本的字面量子串匹配)。这些用例目前只证明"fixture 声明的 `context` 值能原样透传",不证明任何真实实现的正确性,因为对应的真实实现在这个仓库里还不存在。
 - **已退役,不再存在**(原属"真实协议逻辑被驱动"一类,但驱动的是已删除代码):原 WG-026/027(ChannelGateway 目标守卫)、WG-030(hop-limit 守卫)。这两条守卫此前是这套契约里"真实性"最强的部分之一(直接命中 `mapping.py` 源码里的错误文案字符串),但它们保护的是一段从未被生产调用过的代码——退役它们不是把"强证明力"换成"弱证明力",是把"对已删除代码的强证明力"换成"没有这三条了"。§6.2 已说明为什么这不是覆盖率倒退。
 
 ### 7.2 与五个 tagged schema 的覆盖对照——**零覆盖(IRC 剔除前后都是零,不是本轮引入的新缺口)**
 
-**核实结论:27 个用例里没有一个触达 §2.2 五个 schema 家族中的任何一个。** `wire.py` 用 `MemoryDeliveryTransport`(`src/hyprial/inbox/memory.py`)而非 `ZenohDeliveryTransport`,从不调用 `encode_delivery_frame`/`decode_delivery_frame`(①);不触碰 `pull.py` 的 `DeliveryStatusStore`/`encode_status_frame`(③);不调用 `submit_progress_event`/`receive_progress_event`(②);完全不 import `squire/addressing.py`(④⑤)。`_message()` 现在直接把 envelope 序列化成 `InboxMessage.payload`,这个 payload 形状本身**也不是**①`hyprial-delivery-frame/v1` 的形状(缺 `schema`/`lifecycle` 等信封级字段)——契约测试的 payload 从"IRC 行字节"换成了"envelope 的 JSON 编码",两者都不是任何一个生产 wire schema,零覆盖这个结论没有因为本轮改动而变化,只是构造 payload 的具体方式变了。
+**核实结论:27 个用例里没有一个触达 §2.2 五个 schema 家族中的任何一个。** `wire.py` 用 `MemoryDeliveryTransport`(`src/mobe/inbox/memory.py`)而非 `ZenohDeliveryTransport`,从不调用 `encode_delivery_frame`/`decode_delivery_frame`(①);不触碰 `pull.py` 的 `DeliveryStatusStore`/`encode_status_frame`(③);不调用 `submit_progress_event`/`receive_progress_event`(②);完全不 import `squire/addressing.py`(④⑤)。`_message()` 现在直接把 envelope 序列化成 `InboxMessage.payload`,这个 payload 形状本身**也不是**①`mobe-delivery-frame/v1` 的形状(缺 `schema`/`lifecycle` 等信封级字段)——契约测试的 payload 从"IRC 行字节"换成了"envelope 的 JSON 编码",两者都不是任何一个生产 wire schema,零覆盖这个结论没有因为本轮改动而变化,只是构造 payload 的具体方式变了。
 
 `contract/wire/golden/validate.py` 的 `REQUIRED_COVERAGE` 集合(`:17-20`)只检查行为标签(`send`/`reply`/`ack`/`dedup`/`offline`/`R10`/…),**没有 schema-family 维度的覆盖检查机制**——也就是说这个缺口目前连"有没有被覆盖"这件事本身都没有自动化手段去发现。
 
@@ -837,10 +837,10 @@ Allen 点名的两种漂移,给出代码里已经发生过的真实案例做反�
 
 按 Allen 给出的原则("把不稳定的部分诚实地标出来,比假装全部稳定更符合这份文档的目的"),明确给出稳定性判断:
 
-- **②`hyprial-progress-event/v1`:标记为 EXPERIMENTAL。** 整个实现只有一次提交(`f812b05`,2026-08-20),写作本文档时刚好 4 天,从未经历过一次真实的 additive 演进(不像①已经扛过 `origin_node` 的扩展)。§5 的演进规则对它同样适用,但**建议在它至少经历过一轮真实的字段新增/调整之前,不要把本文档给出的它的字段表当成"已验证过流程管用"的范例引用**——目前只是"现状描述",不代表这个字段集合已经定型。`sort_keys` 缺失(§2.3)这个不一致也集中在这个最年轻的 schema 上,某种程度上印证了它还没经过"多写手实现"的打磨。
-- **④⑤`hyprial-user-delivery(-result)/v1`、①`hyprial-delivery-frame/v1`、③`hyprial-delivery-status/v1`:标记为 STABLE / MODERATELY STABLE。** 均有 10 天以上历史,①和③都经历过至少一轮真实的跟进变更而没有破坏既有消费者。
+- **②`mobe-progress-event/v1`:标记为 EXPERIMENTAL。** 整个实现只有一次提交(`f812b05`,2026-08-20),写作本文档时刚好 4 天,从未经历过一次真实的 additive 演进(不像①已经扛过 `origin_node` 的扩展)。§5 的演进规则对它同样适用,但**建议在它至少经历过一轮真实的字段新增/调整之前,不要把本文档给出的它的字段表当成"已验证过流程管用"的范例引用**——目前只是"现状描述",不代表这个字段集合已经定型。`sort_keys` 缺失(§2.3)这个不一致也集中在这个最年轻的 schema 上,某种程度上印证了它还没经过"多写手实现"的打磨。
+- **④⑤`mobe-user-delivery(-result)/v1`、①`mobe-delivery-frame/v1`、③`mobe-delivery-status/v1`:标记为 STABLE / MODERATELY STABLE。** 均有 10 天以上历史,①和③都经历过至少一轮真实的跟进变更而没有破坏既有消费者。
 - **channel protocol(§4)的版本常量与代钉机制:标记为 MODERATELY STABLE。** `CHANNEL_PROTOCOL_VERSION` 本身 11 天未变;宿主模块 `mcp/channel.py` 仍在活跃开发,但改动没有触及本文档描述的握手/代钉契约本身(§4.7 已详述)。
-- **⑥`hyprial-resource-manifest/v1`:不评级——已随 IRC 于 2026-08-25 整体删除(§6),不再是本文档描述的协议的一部分。**
+- **⑥`mobe-resource-manifest/v1`:不评级——已随 IRC 于 2026-08-25 整体删除(§6),不再是本文档描述的协议的一部分。**
 - **daemon IPC(§3)的帧格式/信封形状:标记为 STABLE。** 三套客户端实现虽有 §3.2/§3.7 提到的小不一致,但核心帧格式(newline-delimited JSON、`version`/`id`/`method`/`params`)自协议存在以来没有变过。
 - **§3.6 的版本协商能力:明确标记为不足**——不是"实验性会变",而是"当前设计范围本来就没打算支持跨版本协商",如果未来要支持滚动升级,这里需要专门重新设计,不是"再等等就稳定了"的问题。
 
@@ -853,9 +853,9 @@ Allen 点名的两种漂移,给出代码里已经发生过的真实案例做反�
 1. **Canonical JSON 编码约定五个家族不完全一致**(§2.3):②`progress-event` 不设 `sort_keys`,且是五者中唯一一个;`ensure_ascii` 在①③(默认 `True`)和②④⑤(显式 `False`)之间也不统一。目前没有可观测后果(没有消费者做跨副本字节比较),但只要未来有人给②加基于哈希的去重,这会变成隐性 bug。
 2. **daemon IPC 请求/响应两个方向的 `ensure_ascii` 也不一致**(§3.2):请求侧默认 `True`,响应侧显式 `False`。
 3. **`mcp/unix.py` 客户端读循环没有 8 MiB 上限**,是三套 IPC 客户端实现里唯一的一处(§3.2)。目前无实际风险(服务端强制上限),但不对称本身是维护负担。
-4. ~~**daemon IPC 没有集中的错误码注册表**(§3.7):108 处构造点,39+ 种字面量 code,只有一个(`SESSION_SUPERSEDED_CODE`)被提升成跨模块共享常量。没有机制防止两处不小心拼错同一个 code 字符串导致客户端分支失效。~~ **已修复**:`hyprial/error/codes.py` 注册表 + 冻结/AST 双守卫,见 §3.7 更新。
+4. ~~**daemon IPC 没有集中的错误码注册表**(§3.7):108 处构造点,39+ 种字面量 code,只有一个(`SESSION_SUPERSEDED_CODE`)被提升成跨模块共享常量。没有机制防止两处不小心拼错同一个 code 字符串导致客户端分支失效。~~ **已修复**:`mobe/error/codes.py` 注册表 + 冻结/AST 双守卫,见 §3.7 更新。
 5. **daemon IPC 的 `version` 字段目前不具备真实的协商能力**(§3.6):双端硬编码同一个字面量,新旧构建之间的方法名/参数不匹配不会被这个字段拦下,只会在调用时报 `METHOD_NOT_FOUND`/`INVALID_ARGUMENT`。
-6. **`hyprial-user-delivery-result/v1`(wire schema)与 `UserDeliveryLedger` 的本地落盘格式共用"schema"这个词,但版本语义不同**(§2.2 ⑤):前者是 `"hyprial-.../v1"` 字符串族成员,后者是纯整数 `schemaVersion`。命名巧合容易造成误读,建议未来有人碰这块代码时留意,不建议现在专门为此发起改名。
+6. **`mobe-user-delivery-result/v1`(wire schema)与 `UserDeliveryLedger` 的本地落盘格式共用"schema"这个词,但版本语义不同**(§2.2 ⑤):前者是 `"mobe-.../v1"` 字符串族成员,后者是纯整数 `schemaVersion`。命名巧合容易造成误读,建议未来有人碰这块代码时留意,不建议现在专门为此发起改名。
 7. **wire-golden 27 例对五个 tagged schema 的覆盖率为零**(§7.2),且没有自动化机制能发现这个缺口(`validate.py` 只查行为标签,不查 schema 覆盖)。IRC codec 剔除后依然如此,不是本轮改动引入的新缺口。
 8. **WG-020 的标题声称测试"缓存窗口过期"行为,但实现里从未做时间过滤,声称的行为没有被真正测到**(§7.3)。
 9. **WG-022/WG-023 两个用例逻辑完全相同,区分不出彼此**(§7.3)。
@@ -865,10 +865,10 @@ Allen 点名的两种漂移,给出代码里已经发生过的真实案例做反�
 
 ## 附:关键引用位置速查
 
-- Zenoh key space:`src/hyprial/transport/keys.py`
-- 现存五个 schema:`src/hyprial/inbox/zenoh_link.py`(①)、`progress.py`(②)、`pull.py`(③)、`src/hyprial/squire/addressing.py`(④⑤)。⑥`hyprial-resource-manifest/v1` 已删除,历史存档见 git 历史(`src/hyprial/proto/mapping.py`,已随整包删除)
-- daemon IPC:`src/hyprial/cli.py:361-601`、`src/hyprial/mcp/unix.py`、`src/hyprial/daemon/application.py:1707-1801,1802-3387`
-- channel protocol:`src/hyprial/contracts/channel.py`、`src/hyprial/mcp/channel.py`、`src/hyprial/daemon/application.py:2155-2365,5443-5528`、`src/hyprial/daemon/desired_state.py:142-219`
+- Zenoh key space:`src/mobe/transport/keys.py`
+- 现存五个 schema:`src/mobe/inbox/zenoh_link.py`(①)、`progress.py`(②)、`pull.py`(③)、`src/mobe/squire/addressing.py`(④⑤)。⑥`mobe-resource-manifest/v1` 已删除,历史存档见 git 历史(`src/mobe/proto/mapping.py`,已随整包删除)
+- daemon IPC:`src/mobe/cli.py:361-601`、`src/mobe/mcp/unix.py`、`src/mobe/daemon/application.py:1707-1801,1802-3387`
+- channel protocol:`src/mobe/contracts/channel.py`、`src/mobe/mcp/channel.py`、`src/mobe/daemon/application.py:2155-2365,5443-5528`、`src/mobe/daemon/desired_state.py:142-219`
 - 演进反例(786d5ab 事故):`contract/e2e/run-upgrade-continuity.py:544-673`、`tests/test_upgrade_continuity_runner.py:68-`
-- 契约测试:`contract/wire/golden/{expectations,envelopes}.json`、`src/hyprial/contracts/wire.py`、`tests/test_wire_contract_adapter.py`、`contract/wire/golden/validate.py`
+- 契约测试:`contract/wire/golden/{expectations,envelopes}.json`、`src/mobe/contracts/wire.py`、`tests/test_wire_contract_adapter.py`、`contract/wire/golden/validate.py`
 - 相关既有产出:`docs/reference/naming-audit-channel-adapter-route.md`(PR #264,channel/adapter/route 命名审计)

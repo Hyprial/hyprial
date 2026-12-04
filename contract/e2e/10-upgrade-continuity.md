@@ -13,11 +13,11 @@ back on a *different* version with no lost work.
 The version boundary is genuine. The **old** version is `v0.5.1`, the oldest
 supported version containing the upgrade-safe channel logging fix `acc00a82d`.
 It is installed whole and unmodified except for its synthetic version stamp.
-The **new** version is the candidate under test. `HYPRIAL_E2E_UPGRADE_FROM`
+The **new** version is the candidate under test. `MOBE_E2E_UPGRADE_FROM`
 remains an explicit diagnostic override. The runner probes the old executable's
 help to select `daemon upgrade` or legacy top-level `upgrade`; its synthetic
 version stamp must not determine the command surface. This also permits a
-`HYPRIAL_E2E_UPGRADE_FROM=v0.5.5` diagnostic without changing the v0.5.1 path.
+`MOBE_E2E_UPGRADE_FROM=v0.5.5` diagnostic without changing the v0.5.1 path.
 An already-loaded pre-v0.5.1 channel
 cannot be retroactively repaired by installing a newer package, so keeping the
 old `nightly` baseline made this continuity assertion permanently red.
@@ -47,29 +47,29 @@ known limitation and promote that forward case to the main continuity gate.
 
 It reuses E2E-005's isolation: a temporary
 `UV_TOOL_DIR`/`UV_TOOL_BIN_DIR`/`UV_CACHE_DIR`/`HOME`, a test-owned
-`GIT_CONFIG_GLOBAL`, `UV_PYTHON_DOWNLOADS=never`, `HYPRIAL_PEER_DISCOVERY=0` (the
+`GIT_CONFIG_GLOBAL`, `UV_PYTHON_DOWNLOADS=never`, `MOBE_PEER_DISCOVERY=0` (the
 macos-host runner is a production host; the throwaway daemon must not join its
 mesh), and no inherited `PYTHONPATH` (it would let the installed old daemon
-import the candidate's source). The current canonical `harness-bridge.git`
+import the candidate's source). The current canonical `mobe.git`
 source is redirected to a disposable bare remote. The real Forgejo repository
 is **read once** — a `git fetch` of the old tag, with the host's own
 credentials — and never written; ambient uv tools, caches, Python installs, and
-home/Harness state are neither read nor changed. Every `HYPRIAL_HOME`,
+home/Harness state are neither read nor changed. Every `MOBE_HOME`,
 `HARNESS_STATE_DIR`, socket, and worker process is disposable and test-owned;
 the runner terminates only daemons and workers it spawned.
 
 Connectors are exercised through the same fake-worker seam as E2E-007 (a worker
-that signals readiness on the inherited `HYPRIAL_LARK_READY_FD` and idles), so no
+that signals readiness on the inherited `MOBE_LARK_READY_FD` and idles), so no
 Lark credential or network is used and the scenario is not gated on external
 accounts.
 
 ## py upgrade semantics
 
-py's `hyprial upgrade` resolves the highest PEP 440 version tag and runs
+py's `mobe upgrade` resolves the highest PEP 440 version tag and runs
 `uv tool install --force --compile-bytecode git+<url>@<tag>`. When the resolved tag changes and a
 daemon is running, the command then gracefully stops that PID and launches the
 upgraded daemon through the same file-backed, new-session `daemon run` path as
-`hyprial init`. The result reports the PID and package version before and after the
+`mobe init`. The result reports the PID and package version before and after the
 restart. `--no-restart` is the explicit escape hatch; with no running daemon the
 restart is skipped and explained. A restart failure exits nonzero while
 retaining `upgradeCompleted: true` plus the resolved tag and commit.
@@ -79,9 +79,9 @@ retaining `upgradeCompleted: true` plus the resolved tag and commit.
 - `uv` and `git` are available and dependency downloads are allowed when the
   disposable uv cache is empty.
 - The checkout is installable via the production-form Git SSH requirement and
-  carries an `hyprial` console script; its current version may be development or
+  carries an `mobe` console script; its current version may be development or
   stable because the disposable clone constructs the test version boundary.
-- No production credential, socket, daemon, or `~/.hyprial` state is needed; the
+- No production credential, socket, daemon, or `~/.mobe` state is needed; the
   runner owns every daemon PID and worker it starts.
 - Every explicit `init` probes the installed CLI and uses `--no-service` when
   supported. Legacy releases without that option retain their direct-launch
@@ -92,21 +92,21 @@ retaining `upgradeCompleted: true` plus the resolved tag and commit.
 1. Clone the current checkout, rewrite only the disposable clone to an old
    development version, and publish its version tag into a disposable bare Git remote.
 2. Install the old package through the current canonical source and verify
-   that `hyprial version` reports the expected old package version.
-3. `hyprial init` to boot the running deployment; record the daemon PID.
+   that `mobe version` reports the expected old package version.
+3. `mobe init` to boot the running deployment; record the daemon PID.
 4. Start the configured Lark adapters and confirm they report online, are
    recorded in desired state, and record their worker PIDs.
 5. Start a real old-package stdio Channel child through an MCP client, and
-   confirm `hyprial daemon status` reports its build/protocol and owner-fence telemetry.
+   confirm `mobe daemon status` reports its build/protocol and owner-fence telemetry.
 6. Register an additional interactive session over daemon IPC and confirm it
-   via `identity.whoami` and `hyprial daemon status`.
+   via `identity.whoami` and `mobe daemon status`.
 7. Send two in-flight messages and capture their stable `messageId`s plus the
    first message's pre-upgrade `deliveryId`. Capture the public `Agent.agent_id`
    of the Channel, interactive session, and driver from the installed old
    package's registry reader. The reader opens only a disposable SQLite backup
    obtained through a read-only source connection; its normal schema opening
    never writes the running fixture registry or exposes `entityToken`.
-8. Publish version tag `v0.4.0` to the disposable remote and run `hyprial upgrade`
+8. Publish version tag `v0.4.0` to the disposable remote and run `mobe upgrade`
    under the live daemon; confirm the result reports the exact tag and commit,
    old/new PID and package version, and a completed automatic restart. The same
    held-open MCP client must survive, retain its honest start-time build
@@ -120,7 +120,7 @@ retaining `upgradeCompleted: true` plus the resolved tag and commit.
    foreign session, or different entity address remains a failure.
    The registry's static `covers` paths select impact checks; they do not
    establish a passing execution of this scenario.
-9. Start a new-package Channel and drive the upgraded `hyprial agent start claude` path
+9. Start a new-package Channel and drive the upgraded `mobe agent start claude` path
     with an isolated fake Claude client. Assert its generated config contains a
     logical actor selector and PID/birth owner fence without recording the identity.
 10. Restart once more; the same new held-open Channel client must complete a
@@ -136,8 +136,8 @@ retaining `upgradeCompleted: true` plus the resolved tag and commit.
 - Starting the configured adapters brings them online and records them in
   desired state.
 - The interactive session registers and is visible to `identity.whoami` and
-  `hyprial daemon status`.
-- `hyprial upgrade` moves the running deployment to the `v0.4.0` tagged commit,
+  `mobe daemon status`.
+- `mobe upgrade` moves the running deployment to the `v0.4.0` tagged commit,
   reports `resolvedTag` + `resolvedCommit`, and records exact before/after
   `{pid, epoch, version}` facts. Both PID and epoch change, the after-version
   equals the installed version, and `restartRequired` is false. A legacy old
@@ -164,7 +164,7 @@ retaining `upgradeCompleted: true` plus the resolved tag and commit.
   session, and driver reads/sends use the independently pinned entity URIs;
   supported bare CLI ACK aliases still exercise their normal public resolver.
   Neither legacy send-address acceptance nor a weaker lease is introduced.
-- `hyprial doctor`/`ps` generation data is additive and does not claim that durable
+- `mobe doctor`/`ps` generation data is additive and does not claim that durable
   registration is a live process-health signal.
 - Both pre-upgrade in-flight messages survive the automatic restart with stable
   `messageId`s and fresh `deliveryId`s, preserve FIFO order, and are not

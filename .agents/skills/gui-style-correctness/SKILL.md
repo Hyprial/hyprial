@@ -1,6 +1,6 @@
 ---
 name: gui-style-correctness
-description: Use when changing or reviewing Hyprial GUI components, page styling, responsive layout, visual hierarchy, interface copy, shared preview behavior, or visual evidence.
+description: Use when changing or reviewing mobe GUI components, page styling, responsive layout, visual hierarchy, interface copy, shared preview behavior, or visual evidence.
 ---
 
 # GUI Style Correctness
@@ -96,7 +96,7 @@ Keep tests tied to user-observable contracts. Do not lock obsolete class names, 
 
 ### Theme and visual system
 
-- Keep colour, shadow, and font-family literals in `gui/src/styles/themes/hyprial-v5.css`.
+- Keep colour, shadow, and font-family literals in `gui/src/styles/themes/mobe-v5.css`.
 - Consume component values through `--ui-*` from `tokens.css`.
 - Preserve the v5 light/dark variable contract and shadcn mappings.
 - Keep static surfaces flat unless the accepted design gives them elevation.

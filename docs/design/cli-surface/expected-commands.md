@@ -1,4 +1,4 @@
-# hyprial CLI 目标命令结构（expected commands）
+# mobe CLI 目标命令结构（expected commands）
 
 > **Work commands superseded (#2214, 2026-11-08).** For the work-related rows
 > below, the current surface is only `org work ls [--org NAME] [--json]` and
@@ -114,7 +114,7 @@ R2 把投递观察面迁到 `message` 下（改名不改签名）。`send`/`repl
 | `batch --from <ACTOR> [--cursor C \| --after-cursor C]` | `message.pending.batch` | 消费式读取一个 daemon 渲染的完整合并批次，但不确认任何消息；逐项 reply/ack。0.5.5 只提供此路径，不提供一级 `inbox batch` 别名 |
 | `outbox [--actor <ACTOR>]` / `outbox prune` | `outbox list/prune`、`query <AGENT> outbox` | **唯一的 outbox 视图**，一份序列化（A7）；`--actor` 过滤某本机 actor 的发送 |
 | `status [--from <ACTOR>] [--message-id <ID>] [--timeout <S>]` | `delivery status` | 发出去的消息最终怎样了 |
-| `probe-delivery-paths [--from <ACTOR>] [--route route:<adapter>:<route>]` | 显式低频就绪探针 | 向 agent、user、route 三族各发一条 `hyprial-probe` 标记消息，写 `state/delivery-paths-probe.json`；doctor `delivery-paths` 只读该文件 |
+| `probe-delivery-paths [--from <ACTOR>] [--route route:<adapter>:<route>]` | 显式低频就绪探针 | 向 agent、user、route 三族各发一条 `mobe-probe` 标记消息，写 `state/delivery-paths-probe.json`；doctor `delivery-paths` 只读该文件 |
 | `trajectory <MESSAGE_ID>` | 一级 `trajectory` | 与 `status`、一级 `log` 共用读取实现（B7）；改名 `trace` 未随 R2 落地 |
 
 ### 2.3 `host`（Allen 2026-10-06 定稿）
@@ -139,10 +139,10 @@ R4 对 `status` 与 `create` 采用可见的 `COMING_SOON` 入口：两者在功
 |---|---|---|
 | `start` | 新增（显式化现有启动原语） | 在后台拉起 daemon：spawn 一个脱离终端的 `daemon run`，等就绪后返回。`init` 等命令隐式拉起时走同一个原语 |
 | `stop` | = | 停止判定统一用严格版（§3.4） |
-| `restart` | 一级 `restart` | 唯一的停启实现（A1）；`daemon upgrade` 与 `daemon upgrade apply` 复用它。`via="hyprial restart"` 字段值是已发布语义，不随命令改名 |
+| `restart` | 一级 `restart` | 唯一的停启实现（A1）；`daemon upgrade` 与 `daemon upgrade apply` 复用它。`via="mobe restart"` 字段值是已发布语义，不随命令改名 |
 | `status` | 一级 `service`（旧义）、`ps` 的 daemon 段 | daemon 不在线时也可用 |
 | `run` | = | daemon 进程本身，前台运行到 SIGINT/SIGTERM；help 标注"前台运行（调试/进程管理器用）"，日常用 `start` |
-| `service install\|uninstall\|status` | 暴露已有 ServiceManager | 管理当前用户的 launchd/systemd unit；install/uninstall 需交互确认或 `--yes`，Windows 返回 `SERVICE_PLATFORM_UNSUPPORTED`。只操作同时满足固定 label/unit 与当前 `hyprial` executable fence 的文件 |
+| `service install\|uninstall\|status` | 暴露已有 ServiceManager | 管理当前用户的 launchd/systemd unit；install/uninstall 需交互确认或 `--yes`，Windows 返回 `SERVICE_PLATFORM_UNSUPPORTED`。只操作同时满足固定 label/unit 与当前 `mobe` executable fence 的文件 |
 
 `daemon restart`、`daemon upgrade` 与 `daemon upgrade apply` 先判定 daemon 是否已由该
 service 接管。已接管时只用 `launchctl kickstart -k` 或 `systemctl --user restart`，并验证
@@ -305,7 +305,7 @@ see-actors / send-to 授权**会被强制执行**（`daemon/impl/application/mes
 都用严格版（`require_exit=True`：必须证明旧进程已退出）。受管理 daemon 的 restart/upgrade
 不先自行 stop/start，而由 supervisor 完成原子重启，再通过 socket pid 与 job pid 双向核验。
 `doctor` 检查游离 socket owner、`DAEMON_OWNERSHIP_BUSY` 重拉循环和 unit/template 漂移；
-`doctor --fix` 只修复可归属的 Hyprial unit，替换前保留备份，外国 unit 一律拒绝改写。
+`doctor --fix` 只修复可归属的 mobe unit，替换前保留备份，外国 unit 一律拒绝改写。
 
 ### 3.5 其它单入口规则
 

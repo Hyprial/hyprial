@@ -8,21 +8,21 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.cells.model import CellBinding, CellMember
-from hyprial.daemon.impl.cells.params import (
+from mobe.daemon.impl.cells.model import CellBinding, CellMember
+from mobe.daemon.impl.cells.params import (
     DELIVERY_BODY_RETENTION_MS,
     CellParamSnapshot,
     resolve_param,
 )
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.daemon.impl.composition.cells import (
+from mobe.daemon.impl.cells.ports import CellSpec
+from mobe.daemon.impl.composition.cells import (
     cell_params,
     cell_runtime,
     close_cell_runtime,
 )
-from hyprial.daemon.impl.composition.cells import params as params_wiring
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.identity import org_space_name
+from mobe.daemon.impl.composition.cells import params as params_wiring
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.identity import org_space_name
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, uid_for
 
 AGENT_ID = "a." + "w" * 26
@@ -38,7 +38,7 @@ def _app(tmp_path: Path) -> Any:
     logged: list[str] = []
     return SimpleNamespace(
         state_dir=tmp_path / "state",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="alice",
         user_id=uid_for("user:alice"),
         user_issuer="",

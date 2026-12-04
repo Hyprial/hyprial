@@ -12,11 +12,11 @@ from uuid import uuid4
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.biz import RoutineSchemaError, load_routine
-from hyprial.kernel import RequestPortError, daemon_request, ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as cli_app
-from hyprial.shell.impl.daemon_wiring.routines import routine_text_loader
+from mobe.biz import RoutineSchemaError, load_routine
+from mobe.kernel import RequestPortError, daemon_request, ipc_errors
+from mobe.shell.impl.cli.commands.common import support as cli_support
+from mobe.shell.impl.cli.commands.common.root import app as cli_app
+from mobe.shell.impl.daemon_wiring.routines import routine_text_loader
 from tests.daemon.ipc.contracts.agent.test_relations_specs import app as app
 from tests.integration.service_connect.test_service_connect_integration import _IdleRuntime
 from tests.shell.cli.workflows.test_cli_routine import DOC
@@ -100,7 +100,7 @@ def test_nonfinite_duration_preserves_existing_projection(plan_socket, tmp_path,
 
 
 def test_loader_keeps_default_label_and_accepts_explicit_label():
-    from hyprial.daemon import RoutineSchemaPortError
+    from mobe.daemon import RoutineSchemaPortError
 
     with pytest.raises(RoutineSchemaPortError) as default:
         routine_text_loader("name: daily")
@@ -180,7 +180,7 @@ def test_oversize_ipc_response_is_rejected():
      "routine: daily — every 60s, source scheduled filter ''"),
 ])
 def test_other_source_modes_preserve_json_and_text(plan_socket, monkeypatch, tmp_path, yaml_text, source, first_line):
-    from hyprial.daemon.impl.request_catalog.routine.plan_examples import _JOURNAL, _SCHEDULED
+    from mobe.daemon.impl.request_catalog.routine.plan_examples import _JOURNAL, _SCHEDULED
 
     text = _JOURNAL if yaml_text == "pac-journal" else _SCHEDULED
     path = tmp_path / "routine.yaml"
@@ -230,8 +230,8 @@ def test_diagnostic_label_is_not_opened_and_restore_gate_is_retained(plan_socket
 
 
 def test_published_success_examples_match_real_daemon(plan_socket):
-    from hyprial.daemon.impl.request_catalog.routine.plan_examples import EXAMPLES
-    from hyprial.kernel import example_to_json
+    from mobe.daemon.impl.request_catalog.routine.plan_examples import EXAMPLES
+    from mobe.kernel import example_to_json
 
     for case in EXAMPLES[0].cases:
         example = example_to_json(case)
@@ -242,7 +242,7 @@ def test_published_success_examples_match_real_daemon(plan_socket):
 
 
 def test_worker_relay_does_not_expose_other_routine_methods():
-    from hyprial.kernel.impl.contracts.channels.worker_channel import (
+    from mobe.kernel.impl.contracts.channels.worker_channel import (
         WorkerBinding, WorkerChannelError, bound_request,
     )
 

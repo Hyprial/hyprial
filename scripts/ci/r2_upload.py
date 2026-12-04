@@ -22,7 +22,7 @@ from xml.etree import ElementTree
 CACHE_CONTROL = "max-age=60, must-revalidate"
 PUBLIC_BASE = "https://dl.hyprial.com"
 # Cloudflare answers urllib's default "Python-urllib/x.y" UA with 403 (error 1010).
-READ_BACK_USER_AGENT = "hyprial-release-verify/1"
+READ_BACK_USER_AGENT = "mobe-release-verify/1"
 SECRET_NAMES = ("R2_ENDPOINT", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
 
 

@@ -20,12 +20,12 @@ import time
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.daemon.impl.composition.cell_delivery import (
+from mobe.daemon.impl.api import HarnessDelivery
+from mobe.daemon.impl.composition.cell_delivery import (
     compose_headless_cell_delivery,
 )
-from hyprial.daemon.impl.composition.cells import close_cell_runtime
-from hyprial.identity.impl.agents import Agent
+from mobe.daemon.impl.composition.cells import close_cell_runtime
+from mobe.identity.impl.agents import Agent
 from tests.daemon.composition.cells.test_cell_runtime_wiring import (
     _Agents,
     _app,
@@ -112,10 +112,10 @@ def test_an_ordinary_agent_is_admitted_without_any_live_org_space(
 ) -> None:
     from tests.daemon.composition.cells.test_cell_runtime_wiring import _agent
 
-    from hyprial.daemon.impl.composition.actors import ActorHostRegistry
+    from mobe.daemon.impl.composition.actors import ActorHostRegistry
 
     worker = _agent("plain-worker")
-    fs = __import__("hyprial.daemon.impl.orgfs", fromlist=["LocalOrgFs"]).LocalOrgFs(
+    fs = __import__("mobe.daemon.impl.orgfs", fromlist=["LocalOrgFs"]).LocalOrgFs(
         author="user:alice"
     )
     bare = type("BareOrgFs", (), {"facade": fs})()

@@ -5,7 +5,7 @@ from typing import cast
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.daemon.impl.adapters.contracts import (
     AdapterInstanceRef,
     AudienceSnapshot,
     ChatContext,
@@ -37,7 +37,7 @@ def _payload() -> IntentPayload:
 
 def _policy() -> SyncPolicySnapshotV1:
     return SyncPolicySnapshotV1(
-        "hyprial.chat.sync-policy/v1",
+        "mobe.chat.sync-policy/v1",
         "policy-1",
         "org-1",
         "channel-1",
@@ -63,9 +63,9 @@ def _policy() -> SyncPolicySnapshotV1:
 )
 def test_reply_intents_enforce_mode_sync_and_parent_matrix(value: type[object]) -> None:
     schema = (
-        "hyprial.chat.intent.chat-reply/v1"
+        "mobe.chat.intent.chat-reply/v1"
         if value is ChatReplyIntent
-        else "hyprial.chat.intent.mail-reply/v1"
+        else "mobe.chat.intent.mail-reply/v1"
     )
     with pytest.raises(ValueError):
         value(schema, _payload(), "parent-1", "bogus", "inherit")
@@ -75,7 +75,7 @@ def test_reply_intents_enforce_mode_sync_and_parent_matrix(value: type[object]) 
 
 def test_send_intents_require_opaque_refs_and_forbid_native_or_email_values() -> None:
     ChatSendIntent(
-        "hyprial.chat.intent.chat-send/v1",
+        "mobe.chat.intent.chat-send/v1",
         _payload(),
         None,
         "explicit-chats",
@@ -83,7 +83,7 @@ def test_send_intents_require_opaque_refs_and_forbid_native_or_email_values() ->
         "exact",
     )
     MailSendIntent(
-        "hyprial.chat.intent.mail-send/v1",
+        "mobe.chat.intent.mail-send/v1",
         _payload(),
         None,
         "explicit-recipients",
@@ -92,7 +92,7 @@ def test_send_intents_require_opaque_refs_and_forbid_native_or_email_values() ->
     )
     with pytest.raises(ValueError):
         ChatSendIntent(
-            "hyprial.chat.intent.chat-send/v1",
+            "mobe.chat.intent.chat-send/v1",
             _payload(),
             None,
             "explicit-chats",
@@ -101,7 +101,7 @@ def test_send_intents_require_opaque_refs_and_forbid_native_or_email_values() ->
         )
     with pytest.raises(ValueError):
         MailSendIntent(
-            "hyprial.chat.intent.mail-send/v1",
+            "mobe.chat.intent.mail-send/v1",
             _payload(),
             None,
             "explicit-recipients",
@@ -168,7 +168,7 @@ def test_chat_message_requires_typed_sync_policy_snapshot() -> None:
         "cap-1",
     )
     platform = LarkProvenanceV1(
-        "hyprial.chat.platform.lark/v1",
+        "mobe.chat.platform.lark/v1",
         "lark",
         PlatformScopeV1("org-1", "instance-1", 1, "acct", "test"),
         PlatformRefsV1(event_id="evt-1", message_id="om-1"),

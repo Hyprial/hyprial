@@ -27,7 +27,7 @@ import { realEnvelope, syntheticOpenapi } from './synthetic.ts';
 const TOKEN = 'mock-test-token';
 const ORIGIN = 'http://localhost:5173';
 const SERVE = fileURLToPath(new URL('../../contract-mock/serve.ts', import.meta.url));
-const SOURCE_PY = fileURLToPath(new URL('../../../src/hyprial/shell/impl/gui/backend/source.py', import.meta.url));
+const SOURCE_PY = fileURLToPath(new URL('../../../src/mobe/shell/impl/gui/backend/source.py', import.meta.url));
 
 let directory: string;
 let openapiPath: string;
@@ -91,7 +91,7 @@ describe('framing', () => {
     expect(reply.body.dispatch).toBe('dispatched');
     expect(reply.body.result.items).toEqual(['alpha']);
     expect(schemaErrors(realEnvelope().$defs.success, reply.body)).toEqual([]);
-    expect(reply.headers['x-hyprial-request-id']).toBe(reply.body.requestId);
+    expect(reply.headers['x-mobe-request-id']).toBe(reply.body.requestId);
     expect(reply.headers['access-control-allow-origin']).toBe(ORIGIN);
     expect(reply.headers['cache-control']).toBe('no-store');
     expect(reply.headers['content-type']).toBe('application/json; charset=utf-8');
@@ -184,10 +184,10 @@ describe('framing', () => {
   it('refuses duplicate guarded headers', async () => {
     const reply = await call('/daemon/request/demo.list', {
       payload: { filter: null },
-      headers: { ...auth, 'X-Hyprial-Catalog-Digest': ['a', 'b'] },
+      headers: { ...auth, 'X-Mobe-Catalog-Digest': ['a', 'b'] },
     });
     expect(reply.status).toBe(400);
-    expect(reply.body).toMatchObject({ code: 'INVALID_REQUEST', message: 'duplicate X-Hyprial-Catalog-Digest header' });
+    expect(reply.body).toMatchObject({ code: 'INVALID_REQUEST', message: 'duplicate X-Mobe-Catalog-Digest header' });
   });
 
   it('judges Content-Length before the body', async () => {
@@ -275,7 +275,7 @@ describe('command line', () => {
       expect(found).toBeTruthy();
       const token = lines.find((line) => line.startsWith('token: Bearer '))!.slice('token: Bearer '.length);
       expect(token).toMatch(/^mock-not-a-credential-[0-9a-f]{16}$/);
-      expect(lines[0]).toBe('hyprial Contract Mock (not the daemon, not H)');
+      expect(lines[0]).toBe('mobe Contract Mock (not the daemon, not H)');
       expect(lines).toContain('scenario: success');
       expect(lines.some((line) => /^contract: sha256:[0-9a-f]{64} version 1$/.test(line))).toBe(true);
       expect(lines).toContain(`allowed origins: ${ORIGIN}`);

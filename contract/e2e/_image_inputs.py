@@ -1,7 +1,7 @@
 """E2E-001 image build-inputs hash (spec-e2e001 追加 1 + 追加 4).
 
 The image must correspond to the tested source tree.  Reuse is keyed on a
-label, ``hyprial.e2e001.inputs=<hash>``, computed from what the Dockerfile
+label, ``mobe.e2e001.inputs=<hash>``, computed from what the Dockerfile
 actually consumes — not from the whole-repo tree (a notes-only commit must
 reuse the image) and not from a hand-maintained list that can drift from
 the Dockerfile (the copy-source list is PARSED out of the Dockerfile, and a

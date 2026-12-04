@@ -14,7 +14,7 @@
 Status: executable via `run-outbox-deadletter.py`(自含,real_environment_required: false)。
 
 跨组件链(单测只能看到一段,本场景的存在理由):
-死消息持有 → 身份解析 → **绝不**出现在 `hyprial message targets`(C3);离线不按时重试、
+死消息持有 → 身份解析 → **绝不**出现在 `mobe message targets`(C3);离线不按时重试、
 上线无 ACK 才短间隔重试、唯一负终态是 TTL(C2);prune 的 C1 对照保持不变。
 
 ## 断言(7/7)

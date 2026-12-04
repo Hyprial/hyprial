@@ -223,14 +223,14 @@ def test_workflow_deletions_are_red_but_additions_are_green():
     ("head_ref", "paths", "audited"),
     (
         ("release/v0.5.5.4", ["crates/x/src/lib.rs", ".github/workflows/tests.yml"], True),
-        ("release/v0.5.5.4", ["src/hyprial/kernel/x.py"], False),
+        ("release/v0.5.5.4", ["src/mobe/kernel/x.py"], False),
         ("ci/rustify-native-job", [".github/workflows/tests.yml"], True),
         ("infra-ops/rustify-engine", [], True),
         ("refactor/actor-wheel-native", ["scripts/build/build-wheel.sh"], True),
         ("refactor/actor-port-p2", ["conformance/actor_engine/cases/x.py"], True),
-        ("feat/unrelated", ["crates/hyprial-core/Cargo.toml"], True),
-        ("refactor/actor-port-p2", ["src/hyprial/kernel/x.py", ".github/workflows/tests.yml"], False),
-        ("intg/cell-model", ["src/hyprial/daemon/x.py"], False),
+        ("feat/unrelated", ["crates/mobe-core/Cargo.toml"], True),
+        ("refactor/actor-port-p2", ["src/mobe/kernel/x.py", ".github/workflows/tests.yml"], False),
+        ("intg/cell-model", ["src/mobe/daemon/x.py"], False),
     ),
 )
 def test_scope_is_rustify_prefixes_and_paths_not_base_name(head_ref, paths, audited):
