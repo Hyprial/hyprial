@@ -1,19 +1,20 @@
 """Org actor wait failures at the daemon IPC response boundary."""
 
 import json
-from functools import partial
 from threading import Event
 from types import SimpleNamespace
 
 import pytest
 
-from mobe.core.domain.cells.kinds.org.cell_actor import OrgCellActor, registry
+from mobe.core.app.composition.actors import ActorHostRegistry
+from mobe.core.domain.cells.kinds.org.cell_actor import registry
+from mobe.core.domain.cells.kinds.org.cell_actor.actor import ORG_CELL_ACTOR_GROUP, _RunCommand
 from mobe.core.domain.cells.kinds.org.network import ipc
 from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
 from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
 from mobe.core.edge.api.ipc.server import _IpcServerMixin
 from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
-from mobe.kernel import AdmissionResult
+from mobe.kernel import ActorCell, AdmissionResult
 from tests.daemon.org_membership.invites.test_selection import _invite
 
 
@@ -39,11 +40,11 @@ class _App(_IpcServerMixin, _IpcDispatchMixin):
     _ipc_request_owner = None
     _ipc_stats = SimpleNamespace(enabled=False)
 
-    def __init__(self, home, host):
+    def __init__(self, home, hosts):
         self.mobe_home = home
         self._restore_done = Event()
         self._restore_done.set()
-        self._actor_hosts = SimpleNamespace(host_for=lambda group: host)
+        self._actor_hosts = hosts
 
     def _log(self, *args, **kwargs):
         pass
@@ -54,62 +55,94 @@ class _App(_IpcServerMixin, _IpcDispatchMixin):
         }).encode())
 
 
-class _Mailbox:
-    def __init__(self):
-        self.commands = []
-        self.reply = False
-
-    def spawn(self, spec):
-        self.receive = spec.handler_factory()
-        return self
-
-    def tell(self, command):
-        self.commands.append(command)
-        if self.reply:
-            self.receive(command)
-        return AdmissionResult.ACCEPTED
-
-    def stop(self, *, timeout):
-        return True
-
-
 @pytest.fixture
 def org_ipc(tmp_path, monkeypatch):
-    mailbox = _Mailbox()
-    app = _App(tmp_path, mailbox)
+    hosts = ActorHostRegistry()
+    app = _App(tmp_path, hosts)
 
-    def join(link):
-        raise OrgNetworkError("ORG_UNDECLARED_TEST_FAILURE", "private details", {"link": link})
+    def settle(*args, **kwargs):
+        return {"org": _ORG}
 
     service = SimpleNamespace(
         _home=tmp_path,
-        join=join,
+        create=settle,
+        repair=settle,
+        invite=settle,
+        execute=settle,
+        join=settle,
+        accept_invite=settle,
+        leave=settle,
+        remove=settle,
+        delete=settle,
+        network=settle,
         list=lambda: {"orgs": []},
         repair_candidates=lambda: [{"org": _ORG, "repairable": True}],
     )
     monkeypatch.setattr(ipc, "_request_service", lambda _app: service)
-    monkeypatch.setattr(registry, "OrgCellActor", partial(OrgCellActor, call_timeout_s=_TIMEOUT_SECONDS))
-    yield app, mailbox
-    registry.close_org_cell_actors(app)
+    host = hosts.host_for(ORG_CELL_ACTOR_GROUP)
+    try:
+        actor = ipc._org_actors(app).for_org(_ORG)
+        cell = actor._cell
+        tell = ActorCell.tell
+        commands = []
+
+        def record_admission(target, command):
+            admission = tell(target, command)
+            if target is cell and admission is AdmissionResult.ACCEPTED:
+                commands.append(command)
+            return admission
+
+        monkeypatch.setattr(ActorCell, "tell", record_admission)
+        monkeypatch.setattr(actor, "_call_timeout_s", 5.0)
+        yield app, actor, commands
+    finally:
+        try:
+            registry.close_org_cell_actors(app)
+            assert host.find(ORG_CELL_ACTOR_GROUP, _ORG) is None
+        finally:
+            assert hosts.shutdown()
 
 
 @pytest.mark.parametrize("method,params", _REQUESTS)
-def test_actor_timeout_survives_ipc_rendering(org_ipc, method, params):
-    app, mailbox = org_ipc
+def test_actor_timeout_survives_ipc_rendering(org_ipc, monkeypatch, method, params):
+    app, actor, commands = org_ipc
+    monkeypatch.setattr(actor, "_call_timeout_s", _TIMEOUT_SECONDS)
     if method in {"org.execute", "org.join", "org.invites.accept"}:
         _, invite = _invite(_ORG)
         params = {"link": invite["link"]}
         if method == "org.invites.accept":
             params["inviteId"] = invite["id"]
 
-    response = app.request(method, params)
+    entered, release = Event(), Event()
 
-    assert len(mailbox.commands) == 1
-    assert "result" not in response
-    assert response["error"]["code"] == "ORG_ACTOR_TIMEOUT"
-    assert response["error"]["data"] == {"timeoutSeconds": _TIMEOUT_SECONDS}
-    assert "outcome is unknown" in response["error"]["message"]
-    assert _ORG not in response["error"]["message"]
+    def hold_mailbox():
+        entered.set()
+        assert release.wait(10)
+
+    host = app._actor_hosts.host_for(ORG_CELL_ACTOR_GROUP)
+    mailbox = host.find(ORG_CELL_ACTOR_GROUP, _ORG)
+    blocker = _RunCommand(hold_mailbox)
+    try:
+        assert mailbox.tell(blocker) is AdmissionResult.ACCEPTED
+        assert entered.wait(5)
+        response = app.request(method, params)
+
+        assert len(commands) == 1
+        assert "result" not in response
+        assert response["error"]["code"] == "ORG_ACTOR_TIMEOUT"
+        assert response["error"]["data"] == {"timeoutSeconds": _TIMEOUT_SECONDS}
+        assert "outcome is unknown" in response["error"]["message"]
+        assert _ORG not in response["error"]["message"]
+        snapshot = mailbox.snapshot()
+        assert (snapshot.queued, snapshot.in_flight) == (1, 1)
+        assert not commands[0].done.is_set()
+    finally:
+        release.set()
+
+    assert commands[0].done.wait(5)
+    assert blocker.done.is_set() and blocker.error is None
+    assert commands[0].error is None
+    assert commands[0].outcome == {"org": _ORG}
 
 
 def test_only_org_methods_that_dispatch_the_actor_declare_its_timeout():
@@ -120,14 +153,18 @@ def test_only_org_methods_that_dispatch_the_actor_declare_its_timeout():
     assert methods == {method for method, _params in _REQUESTS}
 
 
-def test_other_actor_errors_still_fail_closed(org_ipc):
-    app, mailbox = org_ipc
-    mailbox.reply = True
+def test_other_actor_errors_still_fail_closed(org_ipc, monkeypatch):
+    app, _, commands = org_ipc
+
+    def join(link):
+        raise OrgNetworkError("ORG_UNDECLARED_TEST_FAILURE", "private details", {"link": link})
+
+    monkeypatch.setattr(ipc._request_service(app), "join", join)
     _, invite = _invite(_ORG)
 
     response = app.request("org.join", {"link": invite["link"]})
 
-    assert len(mailbox.commands) == 1
+    assert len(commands) == 1
     assert response["error"] == {
         "code": "DAEMON_ERROR",
         "message": "org.join handler raised an undeclared error code",
