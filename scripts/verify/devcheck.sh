@@ -11,8 +11,14 @@
 # Encodes today's rules: the tree is the criterion · the certificate is per-tree ·
 # read the EFFECTIVE permission (the join), not the containers · measure the artifact that ACTS ·
 # every reading carries its moment. The merge itself is fired by hand.
+# DEFAULT REPO (2026-12-03, t1rd for the owner, product rename): the default names the repository
+# the instrument is checked out of, the product repository on GitHub. It was the archived Forgejo
+# repository, so on every checkout of the renamed repository the origin check below failed with
+# exit 2 and no reading was taken. The Forgejo readings this script still makes (the tea API, the
+# container's hook fingerprints under /data/git/repositories) were not exercised after the change:
+# they need a running Forgejo, which is archived (R9).
 set -uo pipefail
-REPO="${2:-HyprialOS/harness-bridge}"
+REPO="${2:-Hyprial/mobe}"
 BASE="${3:-dev}"
 # ④: container + docker binary are host assumptions ⇒ env-overridable, and their absence gets its OWN exit (3).
 FORGEJO_CONTAINER="${FORGEJO_CONTAINER:-mobe-forgejo-forgejo-1}"

@@ -143,7 +143,7 @@ describe('chat reads', () => {
     expect(notFound.payload.result).toEqual({ status: 'unknown', reason: 'not-found' });
 
     const posted = mock.handle('conversations.post', {
-      conversationId: 'g.4lvgrfdnb4vtmpxk36wa55phb4',
+      conversationId: 'g.5nwm5tv7i6fkxiryphjufinzvu',
       message: 'typed preview post',
       summary: 'typed preview post',
       idempotencyKey: fresh,

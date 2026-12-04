@@ -53,7 +53,7 @@ const OWNER = 'user:owner';
 const TARGET = 'agent:owner:node:worker';
 const CONVERSATION = 'conv-default';
 const DOCUMENT = 'c.bbbbbbbbbbbbbbbbbbbbbbbbbb';
-const GROUP_ID = 'g.4lvgrfdnb4vtmpxk36wa55phb4';
+const GROUP_ID = 'g.5nwm5tv7i6fkxiryphjufinzvu';
 const WORKER_ID = 'a.workeraaaaaaaaaaaaaaaaaaaa';
 
 const SYNCING = '历史消息正在同步';

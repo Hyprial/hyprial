@@ -232,12 +232,22 @@ def test_settings_write_boundaries_accept_id_prefix_lookalikes(
 
 def test_t13_no_issuer_literal_outside_default_profile() -> None:
     """U1 T9 already scans all of src/; this pins the new/edited files by
-    name so the tripwire visibly covers them (spec T13)."""
+    name so the tripwire visibly covers them (spec T13).
 
-    for relative in ("mobe/shell/impl/login/flow.py", "mobe/shell/impl/login/oidc.py", "mobe/daemon/impl/configuration/network_profile.py", "mobe/shell/impl/cli/commands/login/commands.py"):
+    The default profile may name the issuer host exactly once; the login
+    code may not name it at all.
+    """
+
+    profile = "mobe/daemon/impl/configuration/network_profile.py"
+    for relative in (
+        "mobe/shell/impl/login/flow.py",
+        "mobe/shell/impl/login/oidc.py",
+        profile,
+        "mobe/shell/impl/cli/commands/login/commands.py",
+    ):
         text = (_SRC_ROOT / relative).read_text(encoding="utf-8")
-        if relative == "mobe/daemon/impl/configuration/network_profile.py":
-            assert text.count(_ISSUER_LITERAL) == 1  # the DEFAULT_PROFILE issuer
+        if relative == profile:
+            assert text.count(_ISSUER_LITERAL) == 1
         else:
             assert _ISSUER_LITERAL not in text, relative
 

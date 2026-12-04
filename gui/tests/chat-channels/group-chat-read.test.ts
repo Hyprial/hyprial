@@ -22,7 +22,7 @@ import {
 import { createWebGuiCapabilities } from '../../src/app/capabilities';
 
 const OWNER = 'user:alice';
-const GROUP_ID = 'g.4lvgrfdnb4vtmpxk36wa55phb4';
+const GROUP_ID = 'g.5nwm5tv7i6fkxiryphjufinzvu';
 const WORKER_ID = 'a.workeraaaaaaaaaaaaaaaaaaaa';
 const REVIEWER_ID = 'a.revieweraaaaaaaaaaaaaaaaaa';
 const TARGET_URI = 'agent:alice:node:worker';
