@@ -72,7 +72,7 @@
 | 顺序 | 改名后的 PR 状态 |
 |---|---|
 | [UC01 #156](https://github.com/Hyprial/mobe/pull/156) | `5dae2a7d`，7 文件，[独审 284 项通过](https://github.com/Hyprial/mobe/pull/156#issuecomment-7398914833)。正式 PR；同一 head 重跑 Lark 失败分片后，PR CI 12/12、提交 SUCCESS（14 项），已登记待合并。[CI 与基线对照](https://github.com/Hyprial/mobe/pull/156#issuecomment-7399307892)。 |
-| [UC02 #157](https://github.com/Hyprial/mobe/pull/157) | `ddd310d9`，增量 43 文件，对 dev 共 49 文件。[独审 355 + 30 项](https://github.com/Hyprial/mobe/pull/157#issuecomment-7399213574)，[分支 CI 12/12](https://github.com/Hyprial/mobe/actions/runs/47252430317)，提交总判定 SUCCESS（14 项）。本机 macOS 全量另行核对。 |
+| [UC02 #157](https://github.com/Hyprial/mobe/pull/157) | `ddd310d9`，增量 43 文件，对 dev 共 49 文件。[独审 355 + 30 项](https://github.com/Hyprial/mobe/pull/157#issuecomment-7399213574)，[云 CI 12/12](https://github.com/Hyprial/mobe/actions/runs/47252430317)，提交 SUCCESS。macOS 全量异常 23 个节点，在 UC01 基线与本片逐项复跑结果相同，[已登记待合并](https://github.com/Hyprial/mobe/pull/157#issuecomment-7400237202)。 |
 | [UC03a #160](https://github.com/Hyprial/mobe/pull/160) | `d15c6fc6`，4 文件；[独审 58 项通过](https://github.com/Hyprial/mobe/pull/160#issuecomment-7399519900)。[第 2 次云 CI](https://github.com/Hyprial/mobe/actions/runs/47254991314/attempts/2) 通过，PR 12/12、提交 SUCCESS（14 项），已登记待合并。 |
 | [UC03 #162](https://github.com/Hyprial/mobe/pull/162) | `ae1b4a57`，相对 UC03a 有 16 文件，对 dev 共 20 文件。已继承新版首登样本，17 向量在基线为 11 红，产品回归 710 项和 resident/login 674 项通过。macOS 全量、独审及云 CI 按此 head 跟踪。 |
 
