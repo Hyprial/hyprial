@@ -7,21 +7,21 @@ from collections.abc import Callable
 from tests.support.runtime.waiting_support import Budget
 
 
-from hyprial.kernel import ActorEngineConfig, ActorHost, create_actor_host
-from hyprial.kernel.impl.actor_runtime import (
+from mobe.kernel import ActorEngineConfig, ActorHost, create_actor_host
+from mobe.kernel.impl.actor_runtime import (
     STATE_AUTHORITY,
     AdmissionResult,
     SupervisionPolicy,
 )
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.inbox.actor import (
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.inbox.actor import (
     DeliveryCustodyCoordinator,
     DispatchIoCompleted,
     DispatchIoFailed,
 )
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.contracts.ports import (
+from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.contracts.ports import (
     CloseInboxCommand,
     InboxClosed,
 )
@@ -134,7 +134,7 @@ def _message(message_id: str = "m1") -> InboxMessage:
 #: Derived through ``Budget.from_product`` rather than copied, so a change to
 #: the product's bound moves this one and a rename fails loudly here.
 _SETTLE_BUDGET = Budget.from_product(
-    'hyprial.daemon.impl.inbox.authority.facade.DELIVERY_CUSTODY_CALL_TIMEOUT_SECONDS'
+    'mobe.daemon.impl.inbox.authority.facade.DELIVERY_CUSTODY_CALL_TIMEOUT_SECONDS'
 )
 
 #: ⛔ NOT derived, and deliberately not a ``Budget``.
@@ -142,7 +142,7 @@ _SETTLE_BUDGET = Budget.from_product(
 #: Four waits here do not wait on a custody settle at all: they `tell` the
 #: coordinator a bad message to fault it, then wait for the actor runtime to
 #: bring it back at generation 2.  That is a supervision restart, and
-#: ``src/hyprial/actor_runtime`` declares **no** module-level bound for it --
+#: ``src/mobe/actor_runtime`` declares **no** module-level bound for it --
 #: there is nothing to point ``Budget.from_product`` at.
 #:
 #: Letting those three inherit ``_SETTLE_BUDGET`` would repeat the exact

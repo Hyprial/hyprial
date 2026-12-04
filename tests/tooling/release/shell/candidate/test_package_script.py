@@ -156,7 +156,7 @@ def test_the_script_never_signs_notarizes_publishes_or_reads_a_secret() -> None:
     assert "unset" in _function("clear_signing_variables")
     for forbidden in ("notarytool", "stapler", "altool", "security import", "create-keychain", "keychain-profile", "--sign", "secrets.", "github_token", "runner_temp"):
         assert forbidden not in code, forbidden
-    for forbidden in ("publish_", "release create", "tea release", "gh release", "upload-release", "attach_wheel_assets", "git tag", "git push", "rclone", "aws s3", "hyprial_build_source_remote"):
+    for forbidden in ("publish_", "release create", "tea release", "gh release", "upload-release", "attach_wheel_assets", "git tag", "git push", "rclone", "aws s3", "mobe_build_source_remote"):
         assert forbidden not in code, forbidden
     assert re.findall(r"https?://", code) == []
     assert "codesign --verify" in code and "codesign -dv" in code

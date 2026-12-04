@@ -10,7 +10,7 @@ UNCHANGED = "unchanged: reason=the public reply envelope is identical; validatio
 
 
 def product_change(repo: Path) -> None:
-    write(repo, "src/hyprial/daemon/impl/adapter/interface.py", "def invoke(): return 2\n")
+    write(repo, "src/mobe/daemon/impl/adapter/interface.py", "def invoke(): return 2\n")
     commit(repo)
 
 
@@ -85,7 +85,7 @@ def test_not_applicable_is_an_explicit_review_item(tmp_path: Path) -> None:
 
 def test_unknown_requires_exact_path_and_review_reason(tmp_path: Path) -> None:
     repo, base = seed(tmp_path)
-    path = "src/hyprial/new_protocol.py"
+    path = "src/mobe/new_protocol.py"
     write(repo, path, "VALUE = 1\n")
     commit(repo)
     for body in ("E2E-Unknown: *: no scenarios; requires-review", f"E2E-Unknown: {path}: no scenarios"):

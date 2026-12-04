@@ -1,5 +1,5 @@
 #!/bin/sh
-# hyprial worker container entrypoint (docs/design/design-transfer-container.md §2).
+# mobe worker container entrypoint (docs/design/design-transfer-container.md §2).
 #
 # 1. Populate the tmpfs HOME from the read-only credential volume: the
 #    runtime copy lives only in container memory-backed storage and never
@@ -8,20 +8,20 @@
 # 3. Drop to the daemon's uid and exec the harness command.
 set -eu
 
-HOME_DIR="${HOME:-/home/hyprial}"
+HOME_DIR="${HOME:-/home/mobe}"
 
-if [ -d /hyprial-cred ]; then
-  (cd /hyprial-cred && find . -type f) | while read -r f; do
+if [ -d /mobe-cred ]; then
+  (cd /mobe-cred && find . -type f) | while read -r f; do
     rel="${f#./}"
     dest="$HOME_DIR/$rel"
     mkdir -p "$(dirname "$dest")"
-    cp "/hyprial-cred/$rel" "$dest"
+    cp "/mobe-cred/$rel" "$dest"
     chmod 600 "$dest"
   done
 fi
 
-uid="${HYPRIAL_CONTAINER_UID:-}"
-gid="${HYPRIAL_CONTAINER_GID:-}"
+uid="${MOBE_CONTAINER_UID:-}"
+gid="${MOBE_CONTAINER_GID:-}"
 if [ -n "$uid" ] && [ -n "$gid" ]; then
   chown -R "$uid:$gid" "$HOME_DIR" 2>/dev/null || true
   exec setpriv --reuid="$uid" --regid="$gid" --clear-groups "$@"

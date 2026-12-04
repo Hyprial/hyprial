@@ -1,7 +1,7 @@
 """E2E-008 red line: the CC launch carries DeepSeek's official env mapping.
 
 Baseline (2026-09-03, CC 2.1.259, origin/dev@244cd55): the scenarios launched
-CC through ``hyprial agent start claude --provider deepseek --model deepseek-flash``,
+CC through ``mobe agent start claude --provider deepseek --model deepseek-flash``,
 whose provider mapping pins ANTHROPIC_MODEL (and every DEFAULT_* variable) to
 the raw ``deepseek-flash`` id. That id is absent from CC's model catalog,
 so the TUI printed the "isn't described by this version's model catalog"
@@ -112,11 +112,11 @@ def test_claude_code_environment_matches_official_table(
 
 def cc_launch_command(run008) -> list[str]:  # type: ignore[no-untyped-def]
     return run008.build_cc_launch_command(
-        session="hyprial-cc-worker-test",
+        session="mobe-cc-worker-test",
         workspace=Path("/tmp/e2e008-cc-workspace"),
-        worker_env={"HYPRIAL_HOME": "/tmp/e2e008-home", "HARNESS_STATE_DIR": "/tmp/e2e008-state"},
+        worker_env={"MOBE_HOME": "/tmp/e2e008-home", "HARNESS_STATE_DIR": "/tmp/e2e008-state"},
         claude_config_dir=Path("/Users/ci-runner/.claude-ci"),
-        executable=Path("/tmp/e2e008-hyprial"),
+        executable=Path("/tmp/e2e008-mobe"),
         actor="agent:o:n:cc-tui-test",
         busy_sentinel=Path("/tmp/e2e008-cc-workspace/busy-started"),
         debug_log=Path("/tmp/e2e008-cc-debug.log"),
@@ -132,7 +132,7 @@ def test_cc_launch_command_carries_official_mapping_and_haiku(
     for key, value in OFFICIAL_TABLE.items():
         assert entries.get(key) == value, f"{key} missing or wrong in env line"
     assert entries.get("ANTHROPIC_AUTH_TOKEN") == TEST_KEY
-    # hyprial's own provider mapping must not run: it would overwrite the official
+    # mobe's own provider mapping must not run: it would overwrite the official
     # table and pin the selection to the catalog-fatal deepseek id.
     assert "--provider" not in command
     model = command[command.index("--model") + 1]
@@ -155,11 +155,11 @@ def test_start_tui_launches_the_real_command_with_the_mapping(
     monkeypatch.setattr(run008, "run", fake_run)
     worker = SimpleNamespace(
         root=tmp_path,
-        env={"HYPRIAL_HOME": str(tmp_path / "home"), "HARNESS_STATE_DIR": str(tmp_path / "state")},
+        env={"MOBE_HOME": str(tmp_path / "home"), "HARNESS_STATE_DIR": str(tmp_path / "state")},
     )
     with pytest.raises(KeyboardInterrupt):
         run008.start_tui(
-            Path("/tmp/e2e008-hyprial"),
+            Path("/tmp/e2e008-mobe"),
             worker,  # type: ignore[arg-type]
             "agent:o:n:cc-tui-test",
             tmp_path / "cc-workspace" / "busy-started",
@@ -189,7 +189,7 @@ def test_attach_manual_cc_leg_carries_official_mapping_and_haiku(
         workspace=Path("/tmp/e2e008-attach-workspace"),
         root=Path("/tmp/e2e008-attach-home"),
         config_dir=Path("/Users/ci-runner/.claude-ci"),
-        hyprial=["uv", "run", "--project", "/tmp/repo", "hyprial"],
+        mobe=["uv", "run", "--project", "/tmp/repo", "mobe"],
         name="claude-leg-test",
         cc_environment=run_attach.claude_code_environment(),
     )

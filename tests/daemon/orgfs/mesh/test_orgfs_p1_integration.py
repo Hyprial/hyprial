@@ -33,9 +33,9 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
 from tests.daemon.orgfs.mesh.replication.state_support import StatePeers, open_state_peers
 from tests.daemon.orgfs.runtime_state.support import Peer, eventually, text
 
@@ -48,9 +48,9 @@ def _port() -> int:
 
 @pytest.fixture(autouse=True)
 def isolated_orgfs_environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 @pytest.fixture

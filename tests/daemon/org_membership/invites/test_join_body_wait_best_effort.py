@@ -33,11 +33,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.org.network import binding as org_binding
-from hyprial.daemon.impl.org.network.policy import ACL_POLICY_DOC
-from hyprial.daemon.impl.org.network.tailnet.budget import JoinBudget
-from hyprial.identity import ORG_META_DOC
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.org.network import binding as org_binding
+from mobe.daemon.impl.org.network.policy import ACL_POLICY_DOC
+from mobe.daemon.impl.org.network.tailnet.budget import JoinBudget
+from mobe.identity import ORG_META_DOC
+from mobe.kernel import DaemonRequestError
 from tests.daemon.org_membership.invites.test_join_late_bodies import (
     INVITEE,
     ORG,
@@ -54,9 +54,9 @@ from tests.daemon.orgfs.contracts.support.network import FakeNetwork
 
 @pytest.fixture(autouse=True)
 def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 @pytest.fixture

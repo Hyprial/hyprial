@@ -1,4 +1,4 @@
-"""``hyprial login`` and ``hyprial init`` against a real, controlled bootstrap daemon.
+"""``mobe login`` and ``mobe init`` against a real, controlled bootstrap daemon.
 
 Decision: daemon-first-z5-cli-process-20261119.  The daemon is the one the tests
 of Z-2 and Z-5 PR 1 use (``daemon_lifecycle/child_entry.py``): the shipped
@@ -7,7 +7,7 @@ device provisioner).  Every test first proves that this daemon's pid answers
 ``ping`` on the home's socket, so the CLI under test can never start a daemon of
 its own; the real issuer, a real browser (``--no-open``) and a real Tailcat sidecar
 are not exercised, and nothing here claims they are.  The CLI processes are the
-real ``python -m hyprial.cli``; a Ctrl-C is a real SIGINT to the one process the
+real ``python -m mobe.cli``; a Ctrl-C is a real SIGINT to the one process the
 test started.  Everything is reaped by the fixture, also on failure.
 """
 
@@ -74,7 +74,7 @@ def test_init_reports_bootstrap_and_the_next_step_then_login_succeeds(lifecycle)
 
     assert code == 0 and initialized["ok"] is True, initialized
     assert initialized["phase"] == "bootstrap" and initialized["owner"] is None
-    assert initialized["pid"] == child.pid and initialized["nextSteps"] == ["hyprial login"]
+    assert initialized["pid"] == child.pid and initialized["nextSteps"] == ["mobe login"]
     for key in ("identity", "device", "verificationUri", "userCode"):
         assert key not in initialized
 
@@ -99,7 +99,7 @@ def test_a_serving_daemon_on_a_home_with_no_owner_is_refused_by_the_daemon(lifec
 def test_ctrl_c_sends_one_cancel_and_leaves_the_daemon_in_bootstrap_for_the_next_login(lifecycle):
     child, first = _bootstrap(lifecycle, Z5_BOOTSTRAP_HOLD="1")
     process = subprocess.Popen(
-        [sys.executable, "-m", "hyprial.cli", "login", "--json", "--no-open"],
+        [sys.executable, "-m", "mobe.cli", "login", "--json", "--no-open"],
         env=lifecycle.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         cwd=str(lifecycle.root), start_new_session=True,
     )

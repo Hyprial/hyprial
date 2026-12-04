@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from hyprial.daemon.impl.adapters.lark.credentials.scopes import LARK_GATEWAY_CAPABILITIES, LarkScopeThrottleStore, LarkScopeRecovery, parse_permission_violation
+from mobe.daemon.impl.adapters.lark.credentials.scopes import LARK_GATEWAY_CAPABILITIES, LarkScopeThrottleStore, LarkScopeRecovery, parse_permission_violation
 
 def test_manifest_includes_group_history_recovery_scope() -> None:
     history = next(
@@ -160,7 +160,7 @@ def test_recovery_replaces_feishu_console_url_with_preselected_link() -> None:
 def test_recovery_larksuite_without_console_url_reports_specific_reason(
     monkeypatch,
 ) -> None:  # type: ignore[no-untyped-def]
-    monkeypatch.setenv("HYPRIAL_LARK_BASE_URL", "https://open.larksuite.com")
+    monkeypatch.setenv("MOBE_LARK_BASE_URL", "https://open.larksuite.com")
     notifications: list[str] = []
     recovery = LarkScopeRecovery(
         app_id="cli_test_app",
@@ -184,7 +184,7 @@ def test_recovery_larksuite_without_console_url_reports_specific_reason(
 def test_recovery_larksuite_apply_failure_reports_reason_without_url(
     monkeypatch,
 ) -> None:  # type: ignore[no-untyped-def]
-    monkeypatch.setenv("HYPRIAL_LARK_BASE_URL", "https://open.larksuite.com")
+    monkeypatch.setenv("MOBE_LARK_BASE_URL", "https://open.larksuite.com")
     recovery = LarkScopeRecovery(
         app_id="cli_test_app",
         apply=lambda: (_ for _ in ()).throw(RuntimeError("failed")),
@@ -203,7 +203,7 @@ def test_recovery_larksuite_apply_failure_reports_reason_without_url(
 def test_recovery_larksuite_keeps_feishu_console_without_making_scope_apply(
     monkeypatch,
 ) -> None:  # type: ignore[no-untyped-def]
-    monkeypatch.setenv("HYPRIAL_LARK_BASE_URL", "https://open.larksuite.com")
+    monkeypatch.setenv("MOBE_LARK_BASE_URL", "https://open.larksuite.com")
     recovery = LarkScopeRecovery(
         app_id="cli_test_app",
         apply=lambda: {"code": 0, "msg": "ok"},
@@ -221,7 +221,7 @@ def test_recovery_larksuite_keeps_feishu_console_without_making_scope_apply(
 
 
 def test_recovery_local_base_uses_intentional_feishu_default(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    monkeypatch.setenv("HYPRIAL_LARK_BASE_URL", "http://127.0.0.1:8931")
+    monkeypatch.setenv("MOBE_LARK_BASE_URL", "http://127.0.0.1:8931")
     recovery = LarkScopeRecovery(
         app_id="cli_test_app",
         apply=lambda: {"code": 0, "msg": "ok"},
@@ -240,7 +240,7 @@ def test_recovery_local_base_uses_intentional_feishu_default(monkeypatch) -> Non
 def test_recovery_does_not_treat_feishu_prefix_attack_as_feishu(
     monkeypatch,
 ) -> None:  # type: ignore[no-untyped-def]
-    monkeypatch.setenv("HYPRIAL_LARK_BASE_URL", "https://open.larksuite.com")
+    monkeypatch.setenv("MOBE_LARK_BASE_URL", "https://open.larksuite.com")
     recovery = LarkScopeRecovery(
         app_id="cli_test_app",
         apply=lambda: {"code": 0, "msg": "ok"},
@@ -364,8 +364,8 @@ def test_recovery_apply_and_record_failures_still_notify_once_safely() -> None:
 def test_daemon_permission_notification_uses_a_recovery_free_gateway(
     tmp_path: Path, monkeypatch,
 ) -> None:  # type: ignore[no-untyped-def]
-    from hyprial.daemon.impl import application
-    from hyprial.daemon.impl.application.messaging.delivery import lark as gateway_provider
+    from mobe.daemon.impl import application
+    from mobe.daemon.impl.application.messaging.delivery import lark as gateway_provider
 
     gateways = []
 

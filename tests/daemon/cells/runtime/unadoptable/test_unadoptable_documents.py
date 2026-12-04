@@ -4,7 +4,7 @@ Nothing in the cell runtime removes, rewrites or overwrites a document it
 will not adopt: the bytes, the OrgFS version and the revision stay, the
 local cell stays indexed and dirty, the (space, cell) copy is blocked and
 logged once per version, and the next write after an agent moves the
-document away (``hyprial fs rm``) clears the block.
+document away (``mobe fs rm``) clears the block.
 """
 
 from __future__ import annotations
@@ -14,11 +14,11 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.cells.codec import encode
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellScope
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.daemon.impl.cells.runtime import CellCache
-from hyprial.identity import org_space_name
+from mobe.daemon.impl.cells.codec import encode
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellScope
+from mobe.daemon.impl.cells.ports import CellSpec
+from mobe.daemon.impl.cells.runtime import CellCache
+from mobe.identity import org_space_name
 
 from tests.daemon.cells.runtime.cell_runtime_support import (
     ALICE,
@@ -30,7 +30,7 @@ from tests.daemon.cells.runtime.cell_runtime_support import (
 
 AGENT_ID = "a." + "d" * 26
 BOB = authority_for("user:bob")
-CELLS_SRC = Path(__file__).resolve().parents[5] / "src" / "hyprial" / "daemon" / "impl" / "cells"
+CELLS_SRC = Path(__file__).resolve().parents[5] / "src" / "mobe" / "daemon" / "impl" / "cells"
 
 
 class SpyFs:
@@ -265,7 +265,7 @@ def test_t_d1_8_an_undecodable_cache_row_is_skipped_counted_and_kept(
 
 
 def test_t_d1_10_one_blocked_space_never_stops_the_other(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.composition.cells.spaces import CellSpaces
+    from mobe.daemon.impl.composition.cells.spaces import CellSpaces
 
     inner, first_space = org_fs()
     inner.create_space(org_space_name("group-beta"))

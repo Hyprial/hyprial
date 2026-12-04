@@ -1,6 +1,6 @@
 # Self-contained GUI Docker debug implementation plan
 
-**Goal:** Run the PR debug GUI and a matching real Hyprial daemon entirely in an ephemeral Docker container.
+**Goal:** Run the PR debug GUI and a matching real mobe daemon entirely in an ephemeral Docker container.
 
 **Architecture:** The host stages committed backend source and a remote `dev` GUI snapshot, builds one debug image, and publishes one loopback port. The image entrypoint owns daemon, source GUI, proxy, and one-use handoff.
 
@@ -8,7 +8,7 @@
 
 ## Global constraints
 
-- Never mount or read a host Hyprial home, daemon socket, or credential into the image.
+- Never mount or read a host mobe home, daemon socket, or credential into the image.
 - Preserve the source GUI daemon admission, one-use handoff, and same-origin checks.
 - Do not commit, push, or alter the daily daemon as part of this work.
 

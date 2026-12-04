@@ -5,7 +5,7 @@ from threading import Event
 
 import pytest
 
-from hyprial.identity.impl.agents.home import native_credential as native
+from mobe.identity.impl.agents.home import native_credential as native
 
 
 @pytest.mark.parametrize("action", ["inspect", "remove", "install", "read"])

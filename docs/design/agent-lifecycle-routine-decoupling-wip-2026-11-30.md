@@ -36,7 +36,7 @@
 ### 1.3 直接 `ensure-home` 可以独立完成
 
 2026-11-30 对 `codex-swm`、`codex-daemon-request`、`codex-gui-orgs-review`、
-`codex-nightly` 执行 `hyprial agent ensure-home <name> --json`，均返回
+`codex-nightly` 执行 `mobe agent ensure-home <name> --json`，均返回
 `home.status=ready`、`provisioned=1`、`failed=0`。说明 home provisioning 本身不需要
 agent turn，也不需要默认 routine。
 
@@ -67,7 +67,7 @@ agent turn，也不需要默认 routine。
 
 ### 2.2 `agent.attach` 与用户设想不完全一样
 
-- `hyprial agent attach` 走 `agent.attach` → `composition/cells/attach.py` 的 `attach_agent`，
+- `mobe agent attach` 走 `agent.attach` → `composition/cells/attach.py` 的 `attach_agent`，
   用 `app.agents.create` 创建 **external custody** agent，写 cell 成员；
   **不会创建默认 routine，也不会走 daemon home**。
 - 因此“每个 agent 被创建或 attach 都会跑 routine”只对 `agent.create` / 新 managed launch
@@ -143,17 +143,17 @@ Owner 于 2026-12-04 确认：用户暂停 routine 后立即停止新派单；�
 
 ## 7. 证据索引（基线 3e9b4adf7f）
 
-- `src/hyprial/daemon/impl/application/actors/routines.py:267-312,340-378`
-- `src/hyprial/daemon/impl/application/actors/agents_admin/registry_ops.py:410,552-570`
-- `src/hyprial/daemon/impl/application/actors/agents_registry.py:599`
-- `src/hyprial/biz/impl/routine/templates/agent-home-setup.yaml`
-- `src/hyprial/biz/impl/routine/execution/registry/core.py:253,315,487-497,560-580`
-- `src/hyprial/biz/impl/routine/execution/registry/events.py:76,235-300,301-350,613-623`
-- `src/hyprial/daemon/impl/composition/cells/wiring.py:264`
-- `src/hyprial/daemon/impl/composition/cells/agents.py`（agent cell registrar）
-- `src/hyprial/daemon/impl/cells/runtime/agents.py`（agent cell spec / external custody）
-- `src/hyprial/daemon/impl/request_catalog/agent/cell/`（`agent.cell.get/update`）
-- `src/hyprial/daemon/impl/composition/cells/attach.py`（`agent.attach`，无 routine）
+- `src/mobe/daemon/impl/application/actors/routines.py:267-312,340-378`
+- `src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py:410,552-570`
+- `src/mobe/daemon/impl/application/actors/agents_registry.py:599`
+- `src/mobe/biz/impl/routine/templates/agent-home-setup.yaml`
+- `src/mobe/biz/impl/routine/execution/registry/core.py:253,315,487-497,560-580`
+- `src/mobe/biz/impl/routine/execution/registry/events.py:76,235-300,301-350,613-623`
+- `src/mobe/daemon/impl/composition/cells/wiring.py:264`
+- `src/mobe/daemon/impl/composition/cells/agents.py`（agent cell registrar）
+- `src/mobe/daemon/impl/cells/runtime/agents.py`（agent cell spec / external custody）
+- `src/mobe/daemon/impl/request_catalog/agent/cell/`（`agent.cell.get/update`）
+- `src/mobe/daemon/impl/composition/cells/attach.py`（`agent.attach`，无 routine）
 - `tests/identity/agents/registry/entity/test_routines.py`（默认 routine、回滚、last-binding）
 - `tests/daemon/application/routines/test_default_routine_template.py`（cell 组合副作用）
 - 2026-11-29/30 现场：`ctyuntest` 的 4 failed graphs、5 escalated、stale cycle；

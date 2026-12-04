@@ -17,15 +17,15 @@ from tests.daemon.delivery.message.test_message_history import (
     _HistoryHarness,
 )
 
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
+from mobe.daemon.impl.inbox import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
     SubmissionResult,
 )
-from hyprial.daemon.impl.runtime.forwards import _BridgeForwardsMixin
-from hyprial.kernel import MessageClass, mint_cell_id, mint_thread_id
+from mobe.daemon.impl.runtime.forwards import _BridgeForwardsMixin
+from mobe.kernel import MessageClass, mint_cell_id, mint_thread_id
 
 history_harness = history.harness
 THREAD = mint_thread_id(b"envelope-replies-thread")

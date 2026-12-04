@@ -57,7 +57,7 @@ def test_missing_github_token_is_not_evaluable_not_failure() -> None:
         "--registry-url", "https://example.invalid/api/packages/X/pypi",
         "--user", "u",
         "--token", "t",
-        "--github-repo", "Hyprial/hyprial",
+        "--github-repo", "Hyprial/mobe",
     )
     assert done.returncode == 2, done.stderr
     assert "NOT EVALUABLE" in done.stderr
@@ -69,7 +69,7 @@ def test_missing_registry_credentials_is_not_evaluable() -> None:
         "--tag", "stable",
         "--version", "0.5.4+gabc1234",
         "--registry-url", "https://example.invalid/api/packages/X/pypi",
-        "--github-repo", "Hyprial/hyprial",
+        "--github-repo", "Hyprial/mobe",
         "--gh-token", "x",
     )
     assert done.returncode == 2, done.stderr
@@ -137,7 +137,7 @@ def test_credentials_are_read_from_the_environment() -> None:
          "--tag", "stable",
          "--version", "0.5.4+gabc1234",
          "--registry-url", "https://example.invalid/api/packages/X/pypi",
-         "--github-repo", "Hyprial/hyprial"],
+         "--github-repo", "Hyprial/mobe"],
         capture_output=True, text=True, timeout=60, env=env,
     )
     # No token anywhere -> the honest answer is "not evaluable", and it must name
@@ -151,7 +151,7 @@ def test_credentials_are_read_from_the_environment() -> None:
 def test_internal_plan_selects_exactly_five_wheels_and_sums(abi) -> None:
     module = _module()
     version = "0.5.5+g1234567"
-    names = [f"hyprial-{version}-{abi}-{tag}.whl" for tag in module.PLATFORM_TAGS]
+    names = [f"mobe-{version}-{abi}-{tag}.whl" for tag in module.PLATFORM_TAGS]
     assert module.asset_plan(names, version) == (*sorted(names), "SHA256SUMS")
 
 
@@ -159,7 +159,7 @@ def test_internal_plan_selects_exactly_five_wheels_and_sums(abi) -> None:
 def test_asset_plan_refuses_abi_or_name_ambiguity(problem) -> None:
     module = _module()
     version = "0.5.5+g1234567"
-    names = [f"hyprial-{version}-cp312-abi3-{tag}.whl" for tag in module.PLATFORM_TAGS]
+    names = [f"mobe-{version}-cp312-abi3-{tag}.whl" for tag in module.PLATFORM_TAGS]
     if problem == "mixed":
         names[0] = names[0].replace("cp312-abi3", "py3-none")
     elif problem == "unsupported":
@@ -175,7 +175,7 @@ def test_asset_plan_refuses_abi_or_name_ambiguity(problem) -> None:
 def test_incomplete_candidate_never_reaches_release_mutation(monkeypatch, tmp_path: Path) -> None:
     module = _module()
     version = "0.5.5+g1234567"
-    names = [f"hyprial-{version}-py3-none-{tag}.whl" for tag in module.PLATFORM_TAGS[:-1]]
+    names = [f"mobe-{version}-py3-none-{tag}.whl" for tag in module.PLATFORM_TAGS[:-1]]
     release_reads: list[bool] = []
     mutated: list[bool] = []
     monkeypatch.setattr(module, "_wait_for_registry", lambda *args: names)
@@ -195,7 +195,7 @@ def test_incomplete_candidate_never_reaches_release_mutation(monkeypatch, tmp_pa
             str(SCRIPT), "--tag", "internal", "--version", version,
             "--source-sha", "1234567" + "0" * 33,
             "--registry-url", "https://registry.invalid", "--user", "u", "--token", "t",
-            "--github-repo", "Hyprial/hyprial", "--gh-token", "g",
+            "--github-repo", "Hyprial/mobe", "--gh-token", "g",
             "--workdir", str(tmp_path),
         ],
     )
@@ -216,7 +216,7 @@ def test_registry_credentials_come_from_the_environment_too() -> None:
          "--tag", "stable",
          "--version", "0.5.4+gabc1234",
          "--registry-url", "https://example.invalid/api/packages/X/pypi",
-         "--github-repo", "Hyprial/hyprial"],
+         "--github-repo", "Hyprial/mobe"],
         capture_output=True, text=True, timeout=60, env=env,
     )
     assert done.returncode == 2, (done.returncode, done.stderr)
@@ -229,7 +229,7 @@ def _complete_assets(module, version: str, *, canonical: bool = True):
     assets = []
     lines = []
     for index, platform in enumerate(module.PLATFORM_TAGS, 1):
-        name = f"hyprial-{version}-py3-none-{platform}.whl"
+        name = f"mobe-{version}-py3-none-{platform}.whl"
         body = f"wheel-{index}".encode()
         assets.append({"id": index, "name": name, "body": body})
         lines.append(f"{hashlib.sha256(body).hexdigest()}  {name}")
@@ -259,7 +259,7 @@ def test_second_pointer_rename_exhausts_retries_then_rolls_back(capsys) -> None:
         return True
 
     rc = module._swap_manifest_pointer(
-        "Hyprial/hyprial", old, staged, "token", dry_run=False,
+        "Hyprial/mobe", old, staged, "token", dry_run=False,
         repair_command="repair-now", rename=rename, sleep=lambda _delay: None,
     )
     assert rc == 1
@@ -285,7 +285,7 @@ def test_pointer_rename_and_rollback_failure_is_loud_and_preserves_assets(capsys
         return False
 
     rc = module._swap_manifest_pointer(
-        "Hyprial/hyprial", old, staged, "token", dry_run=False,
+        "Hyprial/mobe", old, staged, "token", dry_run=False,
         repair_command="repair-now", rename=rename, sleep=lambda _delay: None,
     )
     assert rc == 4
@@ -320,7 +320,7 @@ def test_first_pointer_rename_lost_responses_rolls_back_applied_change(capsys) -
         return {"assets": [remote_old, staged]}
 
     rc = module._swap_manifest_pointer(
-        "Hyprial/hyprial", old, staged, "token", tag="internal", dry_run=False,
+        "Hyprial/mobe", old, staged, "token", tag="internal", dry_run=False,
         repair_command="repair-now", rename=rename, release=release,
         sleep=lambda _delay: None,
     )
@@ -346,7 +346,7 @@ def test_first_pointer_rename_lost_responses_and_rollback_failure_is_loud(capsys
         return False
 
     rc = module._swap_manifest_pointer(
-        "Hyprial/hyprial", old, staged, "token", tag="internal", dry_run=False,
+        "Hyprial/mobe", old, staged, "token", tag="internal", dry_run=False,
         repair_command="repair-now", rename=rename,
         release=lambda *_args, **_kwargs: {"assets": [remote_old, staged]},
         sleep=lambda _delay: None,
@@ -394,7 +394,7 @@ def test_main_repairs_missing_manifest_before_unavailable_registry(
             str(SCRIPT), "--tag", "internal", "--version", version,
             "--source-sha", "1234567" + "0" * 33,
             "--registry-url", "https://registry.invalid", "--user", "u", "--token", "t",
-            "--github-repo", "Hyprial/hyprial", "--gh-token", "g",
+            "--github-repo", "Hyprial/mobe", "--gh-token", "g",
             "--workdir", str(tmp_path),
         ],
     )
@@ -408,7 +408,7 @@ def test_registry_waits_for_exact_five_wheel_set() -> None:
     module = _module()
     version = "0.5.5+g1234567"
     complete = [
-        f"hyprial-{version}-py3-none-{platform}.whl"
+        f"mobe-{version}-py3-none-{platform}.whl"
         for platform in module.PLATFORM_TAGS
     ]
     snapshots = iter((complete[:1], complete))
@@ -426,7 +426,7 @@ def test_registry_waits_for_exact_five_wheel_set() -> None:
 def test_registry_incomplete_at_bound_names_every_missing_platform(capsys) -> None:
     module = _module()
     version = "0.5.5+g1234567"
-    one = f"hyprial-{version}-py3-none-{module.PLATFORM_TAGS[0]}.whl"
+    one = f"mobe-{version}-py3-none-{module.PLATFORM_TAGS[0]}.whl"
     module._registry_files = lambda *_args: [one]
 
     with pytest.raises(module.WheelSetError) as raised:
@@ -466,7 +466,7 @@ def test_next_run_repairs_missing_canonical_from_newest_complete_manifest() -> N
         return True
 
     assert module._repair_missing_manifest(
-        assets, "Hyprial/hyprial", "token", dry_run=False,
+        assets, "Hyprial/mobe", "token", dry_run=False,
         repair_command="repair-now", asset_bytes=body, rename=rename,
         sleep=lambda _delay: None,
     )
@@ -492,13 +492,13 @@ def _forgejo_pypi(registry: str, version: str, names: list[str]):
         return text.replace("+", "&#43;")
 
     index = "".join(
-        f'<a href="{go_html(f"{registry}/files/hyprial/{version}/{n}")}#sha256=00">{go_html(n)}</a>'
+        f'<a href="{go_html(f"{registry}/files/mobe/{version}/{n}")}#sha256=00">{go_html(n)}</a>'
         for n in names
     )
-    files = {f"{registry}/files/hyprial/{quoted}/{urllib.parse.quote(n)}": n.encode() for n in names}
+    files = {f"{registry}/files/mobe/{quoted}/{urllib.parse.quote(n)}": n.encode() for n in names}
 
     def fake(url, *, auth, method="GET", data=None, headers=None):
-        if url == f"{registry}/simple/hyprial/":
+        if url == f"{registry}/simple/mobe/":
             return 200, f"<html><body>{index}</body></html>".encode(), {}
         if url in files:
             return 200, files[url], {}
@@ -511,12 +511,12 @@ def test_lists_and_downloads_through_the_forgejo_pypi_routes(monkeypatch, tmp_pa
     module = _module()
     registry = "http://tailscale:3000/api/packages/HyprialOS/pypi"
     version = "0.5.5+g8a0a54a"
-    names = [f"hyprial-{version}-py3-none-{tag}.whl" for tag in (
+    names = [f"mobe-{version}-py3-none-{tag}.whl" for tag in (
         "macosx_13_0_arm64", "macosx_13_0_x86_64", "win_amd64",
         "manylinux_2_17_x86_64.manylinux2014_x86_64",
         "manylinux_2_17_aarch64.manylinux2014_aarch64",
     )]
-    stale = "hyprial-0.5.4+g14e3281-py3-none-win_amd64.whl"
+    stale = "mobe-0.5.4+g14e3281-py3-none-win_amd64.whl"
     monkeypatch.setattr(module, "_http", _forgejo_pypi(registry, version, [*names, stale]))
 
     assert module._registry_files(registry, ("u", "t"), version) == sorted(names)
@@ -531,7 +531,7 @@ def _remote_wheel(path: Path, remote: str) -> None:
     import zipfile
 
     with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr("hyprial/_gui/release.json", json.dumps({"sourceRemote": remote}))
+        archive.writestr("mobe/_gui/release.json", json.dumps({"sourceRemote": remote}))
 
 
 def test_wheel_with_a_non_public_source_remote_is_never_attached(
@@ -539,7 +539,7 @@ def test_wheel_with_a_non_public_source_remote_is_never_attached(
 ) -> None:
     module = _module()
     version = "0.5.5+g1234567"
-    names = [f"hyprial-{version}-py3-none-{tag}.whl" for tag in module.PLATFORM_TAGS]
+    names = [f"mobe-{version}-py3-none-{tag}.whl" for tag in module.PLATFORM_TAGS]
     uploads: list[str] = []
 
     def download(_registry, _auth, name, dest_dir):
@@ -559,7 +559,7 @@ def test_wheel_with_a_non_public_source_remote_is_never_attached(
             str(SCRIPT), "--tag", "internal", "--version", version,
             "--source-sha", "1234567" + "0" * 33,
             "--registry-url", "https://registry.invalid", "--user", "u", "--token", "t",
-            "--github-repo", "Hyprial/hyprial", "--gh-token", "g",
+            "--github-repo", "Hyprial/mobe", "--gh-token", "g",
             "--workdir", str(tmp_path),
         ],
     )
@@ -570,6 +570,6 @@ def test_wheel_with_a_non_public_source_remote_is_never_attached(
 
 def test_attach_guard_accepts_the_public_source_remote(tmp_path: Path) -> None:
     module = _module()
-    path = tmp_path / "hyprial-0.5.5+g1234567-py3-none-win_amd64.whl"
-    _remote_wheel(path, "https://github.com/Hyprial/hyprial.git")
+    path = tmp_path / "mobe-0.5.5+g1234567-py3-none-win_amd64.whl"
+    _remote_wheel(path, "https://github.com/Hyprial/mobe.git")
     module._SOURCE_REMOTE["check_wheel"](path)

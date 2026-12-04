@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.membership.hardening.left_orgs import read_left_orgs
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.org.network.service import OrgNetworkError
+from mobe.daemon.impl.forwarding.membership.hardening.left_orgs import read_left_orgs
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.org.network.service import OrgNetworkError
 
 from tests.daemon.org.network.lifecycle.test_org_deletion import (
     BOB,
@@ -413,7 +413,7 @@ def test_network_view_reports_a_deleted_org_until_it_is_left(
             "org": "group-acme",
             "path": "tailnet",
             "reason": "org-deleted",
-            "value": "hyprial org leave group-acme",
+            "value": "mobe org leave group-acme",
         }
     ]
 

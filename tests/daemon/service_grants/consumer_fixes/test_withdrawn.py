@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.service_grants.consumer import GrantConsumer
+from mobe.daemon.impl.service_grants.consumer import GrantConsumer
 from tests.daemon.service_grants.consumer.support import ORG, PORT, grantor, leave_org
 from tests.daemon.service_grants.consumer_fixes.support import close, consumer_arguments, world_at
 

@@ -1,6 +1,6 @@
 """Slice 6 wiring: the real ``TargetRoutines`` adapter and its daemon hookup.
 
-Contract pinned here (module ``hyprial.daemon.impl.teleport.wiring.routines``):
+Contract pinned here (module ``mobe.daemon.impl.teleport.wiring.routines``):
 
 - ``rewrite_agent_uri(yaml_text, *, source_uri, target_uri) -> str`` replaces
   a value equal to ``source_uri`` in the agent slots a routine spec has
@@ -36,10 +36,10 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.teleport import TeleportError
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
-from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.teleport import TeleportError
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
 from tests.biz.routines.teleport.support import (
     ALPHA,
     BETA,
@@ -60,7 +60,7 @@ OWNER = "owner"
 
 
 def routines_module():
-    return importlib.import_module("hyprial.daemon.impl.teleport.wiring.routines")
+    return importlib.import_module("mobe.daemon.impl.teleport.wiring.routines")
 
 
 def rewrite(text: str) -> str:
@@ -171,7 +171,7 @@ def _application(tmp_path: Path) -> DaemonApplication:
         socket_path=tmp_path / "daemon.sock",
         node_id=NODE,
         owner=OWNER,
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         zenoh_listen=(endpoint,),
         zenoh_connect=(),
         **daemon_dependencies(),

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # Decisions (shell-6.md §C.3, §C.4, §D.4 6c-3; packaging/clients/README.md):
 # - Checks a staged runtime directory, either the staging output or
-#   `HyprialOS.app/Contents/Resources/runtime` inside a built bundle (that
+#   `mobe.app/Contents/Resources/runtime` inside a built bundle (that
 #   second use proves the bundler kept every file and its mode).
 # - Steps, each PASS / FAIL / BLOCKED, first non-PASS decides the verdict:
 #   manifest (every file listed in runtime-manifest.json present with its
 #   SHA-256 and mode, nothing extra, no symlink); isolation (a fresh root
 #   whose daemon socket path fits AF_UNIX: 103 bytes on macOS, 107 on
-#   Linux, else BLOCKED); version (`python3.12 -I -m hyprial.cli version
+#   Linux, else BLOCKED); version (`python3.12 -I -m mobe.cli version
 #   --json` reports the manifest's wheel version); gui-record (`gui
 #   --no-open --json --port 0 --stdin-stop`, line 1 is a v1 startup record
 #   with a loopback URL whose port is the bound one); handoff (the 0600,
@@ -17,7 +17,7 @@
 #   line); children (the record's pids are gone and no process carries the
 #   isolated home in its environment); manifest-after (running wrote
 #   nothing into the runtime).
-# - Daemon-first (KP-083): `hyprial gui` ensures the daemon of the selected
+# - Daemon-first (KP-083): `mobe gui` ensures the daemon of the selected
 #   home in every state, an ownerless home included, and closing the GUI never
 #   stops it (owner's model, not a defect; the product fact is pinned by
 #   tests/integration/gui_daemon_first/test_gui_command_ownerless.py). The
@@ -36,14 +36,14 @@
 #   silently accepted). Apart from that one daemon nothing may be left: the
 #   `children` check below is exactly as strict as before for every other
 #   process, and runs after the daemon was stopped.
-# - Isolation recipe (macos-handoff.md red lines): HOME, HYPRIAL_HOME,
+# - Isolation recipe (macos-handoff.md red lines): HOME, MOBE_HOME,
 #   HARNESS_STATE_DIR, XDG_* and TMPDIR under the fresh root;
-#   HYPRIAL_NETWORK_ISOLATED=1, HYPRIAL_USAGE_DISABLE=1,
-#   HYPRIAL_PEER_DISCOVERY=0, empty zenoh endpoints, a throwaway node id;
-#   every other HYPRIAL_*, HARNESS_* and PYTHON* variable of the caller is
+#   MOBE_NETWORK_ISOLATED=1, MOBE_USAGE_DISABLE=1,
+#   MOBE_PEER_DISCOVERY=0, empty zenoh endpoints, a throwaway node id;
+#   every other MOBE_*, HARNESS_* and PYTHON* variable of the caller is
 #   dropped; PATH is the one a macOS GUI app gets; loopback bypasses the
 #   proxy. No variable in this tree disables launchd installation (none
-#   exists); an ownerless `hyprial gui` installs no OS service.
+#   exists); an ownerless `mobe gui` installs no OS service.
 # - "No process is left on the isolated root": macOS 26 shows neither `ps`
 #   environments nor the environment part of `sysctl(KERN_PROCARGS2)` for
 #   other processes (measured), so on macOS a process counts when it has its
@@ -73,7 +73,7 @@
 #   runtime hangs), not BLOCKED.
 # - `kill_carriers` stays a fallback only; what it had to stop is recorded in
 #   the evidence (`fallbackKilled`).
-"""Verify a staged HyprialOS runtime by running its interpreter in isolation.
+"""Verify a staged mobe runtime by running its interpreter in isolation.
 
 Exit status 0 PASS, 1 FAIL, 2 BLOCKED; one verdict line on stdout.
 """
@@ -103,7 +103,7 @@ from urllib.parse import urlsplit
 PASS, FAIL, BLOCKED = 0, 1, 2
 MANIFEST_NAME = "runtime-manifest.json"
 INTERPRETER = "bin/python3.12"
-PREFIX = ("-I", "-m", "hyprial.cli")
+PREFIX = ("-I", "-m", "mobe.cli")
 GUI_ARGS = ("gui", "--no-open", "--json", "--port", "0", "--stdin-stop")
 APP_PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
 LOOPBACK = "127.0.0.1,localhost,::1"
@@ -172,14 +172,14 @@ def isolated_environment(root: Path) -> dict[str, str]:
         (root / name).chmod(0o700)
     env = {key: os.environ[key] for key in PASSTHROUGH if key in os.environ}
     env.update({
-        "PATH": APP_PATH, "HOME": str(root / "u"), "HYPRIAL_HOME": str(root / "h"),
+        "PATH": APP_PATH, "HOME": str(root / "u"), "MOBE_HOME": str(root / "h"),
         "HARNESS_STATE_DIR": str(root / "s"), "TMPDIR": str(root / "t"),
         "XDG_CONFIG_HOME": str(root / "xc"), "XDG_STATE_HOME": str(root / "xs"),
         "XDG_DATA_HOME": str(root / "xd"), "XDG_CACHE_HOME": str(root / "xk"),
         "XDG_RUNTIME_DIR": str(root / "xr"),
-        "HYPRIAL_NETWORK_ISOLATED": "1", "HYPRIAL_USAGE_DISABLE": "1", "HYPRIAL_PEER_DISCOVERY": "0",
-        "HYPRIAL_ZENOH_LISTEN": "", "HYPRIAL_ZENOH_CONNECT": "",
-        "HYPRIAL_NODE_ID": f"verify-runtime-{uuid.uuid4().hex[:12]}",
+        "MOBE_NETWORK_ISOLATED": "1", "MOBE_USAGE_DISABLE": "1", "MOBE_PEER_DISCOVERY": "0",
+        "MOBE_ZENOH_LISTEN": "", "MOBE_ZENOH_CONNECT": "",
+        "MOBE_NODE_ID": f"verify-runtime-{uuid.uuid4().hex[:12]}",
         "NO_PROXY": LOOPBACK, "no_proxy": LOOPBACK,
     })
     return env

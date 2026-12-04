@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     HOOK_EVENT_SCHEMA_VERSION,
     HookBus,
     HookEvent,
@@ -93,7 +93,7 @@ def test_unbound_bus_refuses_registration() -> None:
 
 
 def test_bus_close_leaves_borrowed_host_usable(actor_host) -> None:
-    from hyprial.kernel import ActorSpec
+    from mobe.kernel import ActorSpec
 
     bus = HookBus(actor_host=actor_host)
     bus.register("borrowed", _Recorder(), ["turn.completed"])
@@ -302,7 +302,7 @@ def test_settlement_happens_on_the_worker_that_ran_observe(actor_host, monkeypat
     events.  Thread identity is compared with ``get_ident``, not names.
     """
 
-    from hyprial.kernel.impl.hooks import bus as bus_module
+    from mobe.kernel.impl.hooks import bus as bus_module
 
     settled_on: list[int] = []
     original = bus_module._Lane._settle
@@ -344,7 +344,7 @@ def test_bus_settlement_does_not_depend_on_any_actor() -> None:
     ActorSpec/ActorHandle may enter the hooks package.
     """
 
-    package = Path(__file__).resolve().parents[3] / 'src/hyprial' / "hooks"
+    package = Path(__file__).resolve().parents[3] / 'src/mobe' / "hooks"
     forbidden = {"ActorSpec", "ActorHandle"}
     for source in package.glob("*.py"):
         tree = ast.parse(source.read_text())
@@ -575,7 +575,7 @@ def test_worker_cleanup_complete_payload_is_graph_scoped() -> None:
 
 
 def test_hook_event_publisher_stamps_one_source_fifo(actor_host) -> None:
-    from hyprial.kernel import HookEventPublisher
+    from mobe.kernel import HookEventPublisher
 
     bus = HookBus(actor_host=actor_host)
     recorder = _Recorder()

@@ -1,4 +1,4 @@
-# PAC:hyprial 声明式编排设计(workflow.yaml + daemon 确定性执行器)
+# PAC:mobe 声明式编排设计(workflow.yaml + daemon 确定性执行器)
 
 > 本文保留为设计历史。本集成分支的当前实现契约见
 > [PAC workflow unification](spec-pac-workflow-unification.md) 与
@@ -8,14 +8,14 @@
 - 日期:2026-08-20
 - 作者:rsch-ptc(调研 + 设计;Allen 命题,hq-adjutant 转达)
 - 状态:**待评审**
-- 前置:`research-ptc-vs-hyprial.md`(PTC 调研)、dsh code-mode spike(本文 §1)
+- 前置:`research-ptc-vs-mobe.md`(PTC 调研)、dsh code-mode spike(本文 §1)
 
 ---
 
 ## 0. 定性与边界(Allen 裁定,全文遵守)
 
 - **PAC = Programmatic Agent Calling**(Allen 命名):网络层的 agent 编排,区别于模型层的 PTC(Programmatic Tool Calling,harness 内部模型写程序调工具)。
-- **hyprial 是 harness 网络,不是 harness**:workflow 只描述**派发 + 追踪意图**;执行任务的是目标 worker(harness 内 agent);hyprial 只做**确定性派发 + 收应答 + 超时提醒**,不执行任务本身。
+- **mobe 是 harness 网络,不是 harness**:workflow 只描述**派发 + 追踪意图**;执行任务的是目标 worker(harness 内 agent);mobe 只做**确定性派发 + 收应答 + 超时提醒**,不执行任务本身。
 - **全程不涉及模型 turn**:执行器是 daemon 内的确定性代码,读 yaml → send → poll → ack → 提醒。失败域可枚举,不需要模型行为取证。
 
 ## 1. 动机与证据(为什么不走模型层)
@@ -24,7 +24,7 @@
 (`contract/e2e/14-dsh-worker.md` + `run-dsh-worker.py`)和隔离单测记录:
 `uv run --extra test python -m pytest tests/test_dsh_harness.py -q` → **9 passed**。
 
-- 不依赖模型的半段全绿:隔离 host 起服、双 worker 经 hyprial CLI 注册在线、W1 的 PTC preset(`mode: code`)端到端注入——**hyprial↔dsh 集成机制本身无问题**。
+- 不依赖模型的半段全绿:隔离 host 起服、双 worker 经 mobe CLI 注册在线、W1 的 PTC preset(`mode: code`)端到端注入——**mobe↔dsh 集成机制本身无问题**。
 - 编排驱动段 FAIL 且**未归因**:driver 600s 未收到编排者终态回复;嫌疑横跨四个不可控面(凭据有效?网络可达?模型太慢?worker 没按指令调工具?),归因需要四套取证(host 日志 / session 历史 / daemon 日志 / 凭据状态),取证窗口一关即永久不可归因。
 - **教训**:把"派发 → 等应答 → 决定下一步"放在模型 turn 里,等于把编排的正确性押在模型行为上——漏触发、发错对象、idle 这类失败在模型层**不可结构性排除**,只能事后取证。Allen 当日派发出的事故(漏触发下一步)与本次 spike 的取证困境是同一根因的两端。
 
@@ -52,14 +52,14 @@
 | dsh workflow | 模型写的 JS | harness 内 engine | 进程内 subagent | 同上 |
 | **PAC(本文)** | **声明式 YAML(数据)** | **daemon 确定性代码** | **跨 harness/跨机 worker** | **全程不在** |
 
-两家参考实现都把"计划移出上下文"做了一半(移进模型写的代码);PAC 推到头:**计划是数据,执行是确定性代码**。差异的根因是层不同——它们的 agent 是会话内 subagent(同产品同进程),PAC 的 agent 是 hyprial 网络上的 worker(异构 harness、跨机、各自有 inbox)。
+两家参考实现都把"计划移出上下文"做了一半(移进模型写的代码);PAC 推到头:**计划是数据,执行是确定性代码**。差异的根因是层不同——它们的 agent 是会话内 subagent(同产品同进程),PAC 的 agent 是 mobe 网络上的 worker(异构 harness、跨机、各自有 inbox)。
 
 ### 2.4 可借鉴 / 可避
 
 借鉴:
 1. **可重跑的编排即资产**(CC 的 save-as-command):workflow.yaml 入库、可版本化、可复读;
 2. **规模护栏**(CC 的 agent 上限/大运行警告):PAC 的 targets 上限 + 显式确认;
-3. **批准门**(CC 的 per-run prompt):`hyprial workflow run` 默认 `--dry-run` 打印解析后的派发计划;
+3. **批准门**(CC 的 per-run prompt):`mobe workflow run` 默认 `--dry-run` 打印解析后的派发计划;
 4. **空结果显式**(CC 的 null 语义):target 超时/无应答是**显式状态**,不是隐式缺席;
 5. **opt-in 边界**(CC 关键字只认人输入):PAC run 只能由注册身份(人或 agent)经 CLI/IPC 发起,拒绝来自消息正文的间接触发(防注入式编排)。
 
@@ -67,7 +67,7 @@
 1. **模型写编排**的不确定性(本文 §1);
 2. **start-order 重放**的 resume 代价:PAC per-target 状态机各自持久化,恢复按状态而非启动序;
 3. **无 mid-run 输入**的僵硬:PAC 允许运行中 `workflow cancel` / 单 target 级重试(执行器是 daemon 代码,随时可干预);
-4. 编排与执行耦合:CC/dsh 的 workflow 与执行同进程同产品,PAC 保持派发/执行分离(hyprial 永不执行任务)。
+4. 编排与执行耦合:CC/dsh 的 workflow 与执行同进程同产品,PAC 保持派发/执行分离(mobe 永不执行任务)。
 
 ## 3. workflow.yaml schema v1
 
@@ -117,13 +117,13 @@ hooks: {}                       # 可选;v1 只接受空 mapping——该段是 
 ### 4.1 模块与集成点
 
 ```text
-src/hyprial/workflow/
+src/mobe/workflow/
 ├── schema.py      # yaml 载入 + 校验(fail-loud,未知字段拒绝;模板 {{nonce}}/{{target}} 展开)
 ├── executor.py    # 执行器:per-target 状态机驱动,daemon 内一个 fiber 统一调度
 └── store.py       # sqlite 持久化(<state>/workflows.sqlite3):runs / targets 两表
 ```
 
-- **CLI**:`hyprial workflow run <file.yaml> [--from <identity>] [--dry-run]` / `hyprial workflow status <run-id> --json` / `hyprial workflow list` / `hyprial workflow cancel <run-id>`(对齐现有 `--json` 契约,进 CLI 黑盒契约测试)。
+- **CLI**:`mobe workflow run <file.yaml> [--from <identity>] [--dry-run]` / `mobe workflow status <run-id> --json` / `mobe workflow list` / `mobe workflow cancel <run-id>`(对齐现有 `--json` 契约,进 CLI 黑盒契约测试)。
 - **IPC**:`workflow.start` / `workflow.status` / `workflow.list` / `workflow.cancel`,挂进 `daemon/application.py` 的 `handle()` 分发(现有 `message.send`/`message.pending.list` 同层,application.py:1508 起)。
 - **发起身份**:`--from` 必须是注册身份(对齐 E2E-014 的 resolve-or-reject 裁决);执行器以该身份作为 sender 发出所有派发,reply 也回到该身份的 inbox。
 - **零模型依赖**:执行器只调 InboxService(投递)与 pending 查询(收应答)与 AlarmEmitter(提醒),不触碰任何 harness connector。
@@ -160,7 +160,7 @@ pending ──send──► dispatched ──reply/ack 匹配──► done
 
 ### 4.5 超时提醒(escalate)投递
 
-复用 `hyprial/alarm.py` 的 `AlarmEmitter`(:43;已支持 human/agent 双通道 + claim 语义):`escalate_to: user:<owner>` 走 human 通道（**送达路径由接收侧决定**，本文不承诺具体通道）,`agent:...` 走 agent 通道(daemon 系统通知入目标 inbox)。**不新造提醒机制**。
+复用 `mobe/alarm.py` 的 `AlarmEmitter`(:43;已支持 human/agent 双通道 + claim 语义):`escalate_to: user:<owner>` 走 human 通道（**送达路径由接收侧决定**，本文不承诺具体通道）,`agent:...` 走 agent 通道(daemon 系统通知入目标 inbox)。**不新造提醒机制**。
 
 ### 4.6 护栏
 

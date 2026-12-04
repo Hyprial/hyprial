@@ -58,7 +58,7 @@ matches ``socket.AF_UNIX`` in every spelling (attribute, from-import,
 ``hasattr``/``getattr`` probing), the asyncio and event-loop unix endpoints,
 ``socketserver.Unix*Server``, and the Windows named-pipe API (``connect_named_pipe``
 / ``listen_named_pipe`` imported or called anywhere, the ``windows_pipe`` module,
-``win32pipe``).  Local IPC goes through ``hyprial.kernel.listen_local_ipc`` /
+``win32pipe``).  Local IPC goes through ``mobe.kernel.listen_local_ipc`` /
 ``connect_local_ipc``; W006 keeps its own guard-aware semantics unchanged.
 
 W011 interface example data, W012 read-only toggles and W021 platform
@@ -86,7 +86,7 @@ except ModuleNotFoundError:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import windows_portability_semantics as semantics
 
-SCAN_ROOTS = ("src/hyprial",)
+SCAN_ROOTS = ("src/mobe",)
 # Vendored GUI payload, not first-party Python.
 EXCLUDED_PARTS = frozenset({"_gui", "__pycache__"})
 BASELINE_RELATIVE_PATH = "scripts/ci/windows-portability-baseline.json"
@@ -95,7 +95,7 @@ ENTRY_FIELDS = frozenset({"count", "reason", "removal"})
 REASON_PREFIXES = ("debt-", "posix-only-module:", "lock-")
 # Where platform differences may live (every rule is exempt there).
 PLATFORM_SEAMS = (
-    "src/hyprial/kernel/impl/manysys/",
+    "src/mobe/kernel/impl/manysys/",
 )
 
 RULES: dict[str, tuple[str, str]] = {
@@ -116,7 +116,7 @@ RULES: dict[str, tuple[str, str]] = {
     "W015": ("platform-branch-outside-seam", "capability checks or a kernel seam's platform-neutral API"),
     "W016": ("import-time-posix-access", "defer to call time, capability access"),
     "W019": ("windows-only-api-outside-seam", "a cross-platform library or one kernel seam owning the Windows API"),
-    "W020": ("raw-local-ipc", "hyprial.kernel.listen_local_ipc / connect_local_ipc (the one local-IPC seam)"),
+    "W020": ("raw-local-ipc", "mobe.kernel.listen_local_ipc / connect_local_ipc (the one local-IPC seam)"),
     "W021": ("platform-rejection-raise", "a portable library or kernel seam; delete the POSIX-only shell"),
 }
 AST_RULES = frozenset(rule for rule in RULES if rule != "W016")

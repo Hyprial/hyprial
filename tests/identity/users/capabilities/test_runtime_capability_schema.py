@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.identity import RuntimeCapability, RuntimeCapabilityError
+from mobe.identity import RuntimeCapability, RuntimeCapabilityError
 
 PROBED_AT = "2026-08-06T12:00:00Z"
 

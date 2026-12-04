@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """E2E-009: a clean first run creates no agent and no messaging configuration.
 
-``hyprial init`` on a disposable home creates the home, starts the daemon and
+``mobe init`` on a disposable home creates the home, starts the daemon and
 stops there: no agent is registered, no adapter is configured and no adapter
-request is issued.  The retired ``hyprial init onboarding`` group accepts
+request is issued.  The retired ``mobe init onboarding`` group accepts
 neither its subcommands nor any of the old step ids; every such argv exits 2
 with no business result before any daemon contact.
 
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _daemon_runner import (
     IsolatedDaemon,
-    hyprial_executable,
+    mobe_executable,
     launch_result_is_ready,
     scenario_tempdir,
 )
@@ -75,10 +75,10 @@ class Report:
 
 
 def _raw(
-    hyprial: Path, env: dict[str, str], *argv: str, timeout: float = 60.0
+    mobe: Path, env: dict[str, str], *argv: str, timeout: float = 60.0
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [str(hyprial), *argv],
+        [str(mobe), *argv],
         text=True,
         capture_output=True,
         check=False,
@@ -113,7 +113,7 @@ def _assert_nothing_was_created(daemon: IsolatedDaemon, label: str) -> None:
         names = sorted(str(row.get("name")) for row in adapters)
         raise AssertionError(f"{label}: init configured adapter(s): {names}")
     listed = _raw(
-        hyprial_executable(), daemon.env, "agent", "list", "--include-user-agent", "--json"
+        mobe_executable(), daemon.env, "agent", "list", "--include-user-agent", "--json"
     )
     payload = json.loads(listed.stdout)
     rows = payload.get("agents") if isinstance(payload, dict) else None
@@ -125,12 +125,12 @@ def _assert_nothing_was_created(daemon: IsolatedDaemon, label: str) -> None:
                 raise AssertionError(f"{label}: first-run agent {value!r} exists")
 
 
-def _assert_retired_surface(hyprial: Path, env: dict[str, str]) -> None:
+def _assert_retired_surface(mobe: Path, env: dict[str, str]) -> None:
     for argv in RETIRED_COMMANDS:
-        completed = _raw(hyprial, env, *argv)
+        completed = _raw(mobe, env, *argv)
         if completed.returncode != 2:
             raise AssertionError(
-                f"hyprial {' '.join(argv)} exited {completed.returncode}, expected 2"
+                f"mobe {' '.join(argv)} exited {completed.returncode}, expected 2"
             )
         if argv[-1] == "--json":
             payload = json.loads(completed.stdout)
@@ -140,21 +140,21 @@ def _assert_retired_surface(hyprial: Path, env: dict[str, str]) -> None:
                 "error": "No such command 'onboarding'.",
             }:
                 raise AssertionError(
-                    f"hyprial {' '.join(argv)} returned {payload!r}"
+                    f"mobe {' '.join(argv)} returned {payload!r}"
                 )
         else:
             if completed.stdout != "":
                 raise AssertionError(
-                    f"hyprial {' '.join(argv)} wrote stdout: {completed.stdout!r}"
+                    f"mobe {' '.join(argv)} wrote stdout: {completed.stdout!r}"
                 )
             if "No such command 'onboarding'" not in (completed.stderr or ""):
                 raise AssertionError(
-                    f"hyprial {' '.join(argv)} did not report the retired group: "
+                    f"mobe {' '.join(argv)} did not report the retired group: "
                     f"{completed.stderr[-500:]!r}"
                 )
     for step in OLD_STEP_IDS:
         argv = ("init", "onboarding", "apply", step, "--json")
-        completed = _raw(hyprial, env, *argv)
+        completed = _raw(mobe, env, *argv)
         payload = json.loads(completed.stdout) if completed.stdout else None
         if (
             completed.returncode != 2
@@ -168,8 +168,8 @@ def _assert_retired_surface(hyprial: Path, env: dict[str, str]) -> None:
             )
 
 
-def run(report: Report, root: Path, hyprial: Path) -> None:
-    daemon = IsolatedDaemon(hyprial, root, NODE)
+def run(report: Report, root: Path, mobe: Path) -> None:
+    daemon = IsolatedDaemon(mobe, root, NODE)
     try:
         started = daemon.start()
         if not launch_result_is_ready(started):
@@ -190,7 +190,7 @@ def run(report: Report, root: Path, hyprial: Path) -> None:
         _assert_nothing_was_created(daemon, "daemon restart")
         report.add("PASS", "first-run.after-restart", "a fresh daemon restore created nothing")
 
-        _assert_retired_surface(hyprial, daemon.env)
+        _assert_retired_surface(mobe, daemon.env)
         report.add(
             "PASS",
             "first-run.retired-surface",
@@ -202,9 +202,9 @@ def run(report: Report, root: Path, hyprial: Path) -> None:
 
 def main() -> int:
     report = Report()
-    hyprial = hyprial_executable()
+    mobe = mobe_executable()
     with scenario_tempdir("e2e-009") as temporary:
-        run(report, temporary, hyprial)
+        run(report, temporary, mobe)
     return report.finish()
 
 

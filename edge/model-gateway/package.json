@@ -1,5 +1,5 @@
 {
-  "name": "hyprial-model-gateway",
+  "name": "mobe-model-gateway",
   "private": true,
   "type": "module",
   "scripts": {

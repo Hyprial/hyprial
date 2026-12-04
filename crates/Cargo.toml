@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["hyprial-core", "hyprial-py"]
+members = ["mobe-core", "mobe-py"]
 
 [workspace.package]
 version = "0.1.0"

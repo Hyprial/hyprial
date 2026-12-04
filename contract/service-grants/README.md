@@ -125,7 +125,7 @@ Meaning:
 - **The parent is owner-created.** `directory/service-grants` (two path
   segments) belongs to the space owner and is in the owner-created directory
   list next to `directory`, `directory/devices`, `directory/people`,
-  `directory/invites` and `directory/leaves`. `hyprial org create` creates it
+  `directory/invites` and `directory/leaves`. `mobe org create` creates it
   for a new org; for an existing org the space owner's daemon creates it on its
   next device-row publish. Members cannot create it. Until it exists,
   `service.grant` fails with `SERVICE_UNAVAILABLE` and the message
@@ -189,7 +189,7 @@ Construction (`H` = canonical header bytes, `kid` = recipient key id as ASCII,
 2. Draw an ephemeral X25519 key; `epk` is its public key.
    `shared = X25519(ephemeral, R)`; an all-zero shared secret is refused.
 3. `kek = HKDF-SHA256(ikm = shared, salt = epk || R, info =
-   "hyprial/service-grant/wrap/v1" || 0x00 || H || 0x00 || kid, length = 32)`.
+   "mobe/service-grant/wrap/v1" || 0x00 || H || 0x00 || kid, length = 32)`.
 4. Draw a 12-byte wrap nonce;
    `wrappedDek = AES-256-GCM(kek, wrap nonce, dek, aad = H || 0x00 || kid)`.
 
@@ -330,7 +330,7 @@ or `unscheduled`.
 
 ## Files on the recipient
 
-| Path (under `HYPRIAL_HOME`) | Mode | Content |
+| Path (under `MOBE_HOME`) | Mode | Content |
 | --- | --- | --- |
 | `secrets/providers/grant.<52 lowercase base32>.json` | 0600 | user-provider entry with field `KEY` |
 | `state/service-grants/consumer-ledger.json` | 0600 | which entries and connections this daemon derived from which grant, with digests only (never the key) |

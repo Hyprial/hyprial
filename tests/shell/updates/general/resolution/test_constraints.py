@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-import hyprial.daemon.impl.updates as updates
+import mobe.daemon.impl.updates as updates
 
 from .support import (
     RemoteFixture,
@@ -18,9 +18,9 @@ from .support import (
     _isolate_home,
     remote as remote,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.commands.meta.commands as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.commands.meta.commands as _cli_owner_1
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_export_locked_constraints_uses_exact_fetched_commit(
@@ -119,7 +119,7 @@ def test_unknown_installed_commit_reinstalls_the_exact_resolved_tag(
     assert harness.calls[-1][-1] == f"git+{harness.source_url}@v0.5.0-rc.1"
 
 
-# --- hyprial version ------------------------------------------------------------ #
+# --- mobe version ------------------------------------------------------------ #
 
 
 def test_version_includes_retired_track_warning_without_obeying_it(

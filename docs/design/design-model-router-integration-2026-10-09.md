@@ -1,18 +1,18 @@
-# 将模型路由接入 Hyprial agent 启动
+# 将模型路由接入 mobe agent 启动
 
 日期：2026-10-09。状态：**提案，待评审；本文的 `--router`、profile 和新 IPC 字段尚未实现。**
 本 PR 交现状核查、接口方案与实施/验收拆分，不改变已发布命令或运行中的 agent。
 
 ## 1. 目标、依据与文档位置
 
-用户希望保留 `hyprial start <harness> --name ...`，通过一个启动参数和一份配置启用
+用户希望保留 `mobe start <harness> --name ...`，通过一个启动参数和一份配置启用
 router，不再分别启动 llmrouter、准备两套配置、再由其 wrapper 启动客户端。
-选择：**Hyprial 管 agent 生命周期和接线，llmrouter 管模型请求与选择；Jev 等决策
-执行者复用 Hyprial harness，但先补齐有截止时间且不重试的调用合同。**
+选择：**mobe 管 agent 生命周期和接线，llmrouter 管模型请求与选择；Jev 等决策
+执行者复用 mobe harness，但先补齐有截止时间且不重试的调用合同。**
 
 核查基线：
 
-- 本机 `hyprial version --json` 为 0.5.4；目标仓 `dev` 为
+- 本机 `mobe version --json` 为 0.5.4；目标仓 `dev` 为
   `53de6496adaa9000cbdf179cd97fcb71645aa3fa`。旧 checkout 落后，核查和提交均在从
   最新 `origin/dev` 建立的独立 worktree 进行。
 - llmrouter 已评审 M2 基线为
@@ -26,22 +26,22 @@ router，不再分别启动 llmrouter、准备两套配置、再由其 wrapper �
 这是跨启动/运行时的未来设计，归 `docs/design/`；现有 provider 参考仅增加提案入口。
 实施通过后，使用方法进 `docs/guides/`，发布字段进 `docs/reference/` 与 `contract/`，
 实测进 `docs/evidence/`。不新增根目录设计稿，不改 `docs/notes/` 历史材料。
-llmrouter 的 `docs/concetp/` 是该应用的设计目录，不能成为 Hyprial 新公共接口的唯一规格。
+llmrouter 的 `docs/concetp/` 是该应用的设计目录，不能成为 mobe 新公共接口的唯一规格。
 
 ## 2. 当前能力核查
 
-代码路径相对本仓，均按上述 Hyprial 基线核对；不外推到未发布分支。
+代码路径相对本仓，均按上述 mobe 基线核对；不外推到未发布分支。
 
 | 能力 | 事实与代码入口 | 对本需求的结论 |
 |---|---|---|
-| 启动分档 | [`start`](../../src/hyprial/shell/impl/cli/commands/agent/runtime/start.py) 的 `--tier fast/strong/super` 调用 `dispatch.matrix.resolve`；[`matrix`](../../src/hyprial/daemon/impl/dispatch/matrix.py) 取静态池首项，不探测、不故障换候选 | 启动时选择一次 harness/provider/model，不是逐模型请求路由；不能改其已裁定语义 |
-| 显式选型 | [`model_provider.py`](../../src/hyprial/daemon/impl/harnesses/model_provider.py) 翻译 Claude 环境、Codex Responses 配置、Pi 参数、DSH 会话选择 | 接线可复用；provider 闭集与 Codex/DeepSeek 限制不能用假冒 DeepSeek 绕过 |
-| 端点覆盖 | 同文件接受 `HYPRIAL_OPENAI_BASE_URL` / `HYPRIAL_ANTHROPIC_BASE_URL`，用于相应 provider 翻译路径 | 不是完整 router 功能，也不是所有原生 provider 的通用开关；没有 profile、资源/绑定/就绪合同 |
-| 配置/凭据/会话 | [`HarnessLaunchSpec`](../../src/hyprial/kernel/impl/facts/launch_spec.py) 保存非秘密启动意图；[`SecretResolver`](../../src/hyprial/identity/impl/agents/runtime/secrets.py) 按实体与 grant 交付；agent home 保留原生会话 | 直接复用，不能再建 llmrouter 的第二套客户端 home |
-| Jev harness | `hyprial start jev --name ...` 强制 headless，不接受启动级 model/provider/tier，模型由每次 JSON 请求决定 | **已经存在**；有独立 TypeSafe 凭据与推理成本 |
-| Jev worker | [`python worker`](../../src/hyprial/daemon/impl/harnesses/python_worker/_python_worker.py) 使用 SDK 0.7.0、pool=10、state/questions/model 输入与 answers/usage 输出 | 可做决策后端，但缺 router 所需的单次调用/总截止约束，见 §4 |
+| 启动分档 | [`start`](../../src/mobe/shell/impl/cli/commands/agent/runtime/start.py) 的 `--tier fast/strong/super` 调用 `dispatch.matrix.resolve`；[`matrix`](../../src/mobe/daemon/impl/dispatch/matrix.py) 取静态池首项，不探测、不故障换候选 | 启动时选择一次 harness/provider/model，不是逐模型请求路由；不能改其已裁定语义 |
+| 显式选型 | [`model_provider.py`](../../src/mobe/daemon/impl/harnesses/model_provider.py) 翻译 Claude 环境、Codex Responses 配置、Pi 参数、DSH 会话选择 | 接线可复用；provider 闭集与 Codex/DeepSeek 限制不能用假冒 DeepSeek 绕过 |
+| 端点覆盖 | 同文件接受 `MOBE_OPENAI_BASE_URL` / `MOBE_ANTHROPIC_BASE_URL`，用于相应 provider 翻译路径 | 不是完整 router 功能，也不是所有原生 provider 的通用开关；没有 profile、资源/绑定/就绪合同 |
+| 配置/凭据/会话 | [`HarnessLaunchSpec`](../../src/mobe/kernel/impl/facts/launch_spec.py) 保存非秘密启动意图；[`SecretResolver`](../../src/mobe/identity/impl/agents/runtime/secrets.py) 按实体与 grant 交付；agent home 保留原生会话 | 直接复用，不能再建 llmrouter 的第二套客户端 home |
+| Jev harness | `mobe start jev --name ...` 强制 headless，不接受启动级 model/provider/tier，模型由每次 JSON 请求决定 | **已经存在**；有独立 TypeSafe 凭据与推理成本 |
+| Jev worker | [`python worker`](../../src/mobe/daemon/impl/harnesses/python_worker/_python_worker.py) 使用 SDK 0.7.0、pool=10、state/questions/model 输入与 answers/usage 输出 | 可做决策后端，但缺 router 所需的单次调用/总截止约束，见 §4 |
 | hooks/PAC | [hooks](../reference/turn-hooks.md) 观察 delivery/turn；[missions](design-missions.md) 已记录 Jev 无工具，不能自行 complete PAC 节点 | turn 不等于内部每次模型请求；不能靠 turn hook 声称逐请求拦截，不能把 Jev 当普通 PAC 节点 owner |
-| llmrouter | [config](https://code.hyprial.com/devusr/llmrouter/src/commit/b48a86c4f764946402368fbbb32ba2f0a0d5b3f6/src/llmrouter/config.py) 实际仅接受 rules/jev；[client](https://code.hyprial.com/devusr/llmrouter/src/commit/b48a86c4f764946402368fbbb32ba2f0a0d5b3f6/src/llmrouter/client.py) 是隔离新会话 wrapper，不支持 resume/session_bound | 设计里的 `hyprial_agent` 尚未实现，不能只改一个配置值就宣称已接好 |
+| llmrouter | [config](https://code.hyprial.com/devusr/llmrouter/src/commit/b48a86c4f764946402368fbbb32ba2f0a0d5b3f6/src/llmrouter/config.py) 实际仅接受 rules/jev；[client](https://code.hyprial.com/devusr/llmrouter/src/commit/b48a86c4f764946402368fbbb32ba2f0a0d5b3f6/src/llmrouter/client.py) 是隔离新会话 wrapper，不支持 resume/session_bound | 设计里的 `mobe_agent` 尚未实现，不能只改一个配置值就宣称已接好 |
 
 所以现版本能静态选型，也能调用 Jev，**没有一体化 `start --router` 功能**。
 `service connect` 与网络路由处理服务可达性，不是业务模型选择器。
@@ -50,9 +50,9 @@ llmrouter 的 `docs/concetp/` 是该应用的设计目录，不能成为 Hyprial
 
 ```sh
 # 提案命令：当前版本尚不能执行
-hyprial start claude --name coder --cwd /workspace/project --router coding
-hyprial start codex --name reviewer --headless --router coding
-hyprial start claude --name coder --router coding --resume <existing-session-id>
+mobe start claude --name coder --cwd /workspace/project --router coding
+mobe start codex --name reviewer --headless --router coding
+mobe start claude --name coder --router coding --resume <existing-session-id>
 ```
 
 没有路由 opt-in 时保留旧行为，不读 profile、不起 router、不增加分类开销。第一版规则：
@@ -64,7 +64,7 @@ hyprial start claude --name coder --router coding --resume <existing-session-id>
   跨机 transfer 未验组合拒绝，不类推为支持。
 - 新 CLI 先协商拟议 `model-routing-v1` 能力，旧 daemon 缺失就拒绝且零写入。
   当前 CLI 允许 extra args，必须防止 `--router` 被旧路径泄漏到原生 CLI。
-- 继续用既有 `hyprial stop --name ...`，按资源属主/引用释放；日常不再要求用户跑
+- 继续用既有 `mobe stop --name ...`，按资源属主/引用释放；日常不再要求用户跑
   `llmrouter serve/run`，fleet 也不成为产品配置的事实源。
 
 ### 3.1 profile
@@ -115,11 +115,11 @@ profile 存在 agent 已授权 `configDir` 的 `model-routing.json`，沿用单�
 这是待实现 schema 的说明样本，**不是可加载的 llmrouter v1 配置**。模型名/地址/窗口
 都是占位，64k 不代表任何真实模型保证；实际还需分类说明和候选能力证据/版本，证据不全
 不开放 auto。第一版每 profile 仅接一个获授权 API 网关身份；订阅登录与 API key 是
-不同权限/计费面，不能把“Hyprial 能用某 harness”推导成“网关能调用其模型”。
+不同权限/计费面，不能把“mobe 能用某 harness”推导成“网关能调用其模型”。
 
 `executor.kind=rules` 时本机选择，不需要 Jev key；`kind=harness` 必须引用有授权、且
 支持 §4 合同的执行者。首批借用已就绪执行者，可先用现有命令
-`hyprial start jev --name router-decider` 启动；不会隐式创建/停止别人 agent。
+`mobe start jev --name router-decider` 启动；不会隐式创建/停止别人 agent。
 未来模板自动 provisioning 须显式声明资源归属和调用授权。独立 llmrouter 的直连 Jev
 仍可作为另一显式模式，但不能在 harness 失败后偷偷追加一次直连分类。
 
@@ -181,14 +181,14 @@ worker 返回 model/answers/usage，usage 使用 `inputTokens/outputTokens`，�
 
 1. **三层重试**。worker 创建 `TypeSafeClient(api_key=..., model=...)`，未设置 retry；
    本次读取锁定 SDK 0.7.0，`RetryPolicy` 默认 max_retries=2、retry budget=30s。
-   [`turn_runtime`](../../src/hyprial/daemon/impl/harnesses/turn_delivery/turn/turn_runtime.py)
+   [`turn_runtime`](../../src/mobe/daemon/impl/harnesses/turn_delivery/turn/turn_runtime.py)
    也有 delivery 重试。ONLINE_ONLY 只表示在线投递，不保证模型只调用一次。
    新请求合同须同时令 SDK max_retries=0、该次 delivery 不重试、router 不重复分类；
    **按单次请求禁用 delivery 重试的公共合同是 P3 新增接口缺口**，不是当前普通消息的
    保证；底层已有重试控制分支也不等于已开放此调用面。不全局关闭其他 agent 的可靠
    投递。SDK 零重试配置见[官方说明](https://docs.typesafe.ai/sdk/python/api/retries)。
 2. **总截止与容量**。预算包含准入、等待、worker/SDK 网络、结果解析；健康检查不推理。
-   Hyprial 的10槽不等于 llmrouter 的8槽/2×deadline看门狗。本集成先限制8个决策准入，
+   mobe 的10槽不等于 llmrouter 的8槽/2×deadline看门狗。本集成先限制8个决策准入，
    满即拒绝、不排队；worker 需受控 socket 超时、响应上限、禁止带凭据重定向。caller
    停止等待不是底层请求已终止，须实测残留线程/socket总数与存活时间。
 3. **重启与过期**。持久 request ID/状态，先记开始再调用；崩溃时 started 按 unknown
@@ -196,7 +196,7 @@ worker 返回 model/answers/usage，usage 使用 `inputTokens/outputTokens`，�
    网络，不能保证供应商撤销计费；不能杀共享 worker 来取消一条调用。版本化扩展控制
    envelope，不改普通 Jev payload，更不能只以传输层去重冒充远端调用幂等。
 4. **公共调用端口**。现有
-   [online-only exchange](../../src/hyprial/daemon/impl/harnesses/turn_delivery/service.py)
+   [online-only exchange](../../src/mobe/daemon/impl/harnesses/turn_delivery/service.py)
    有 correlation/迟到清理先例，但属于内部且 cleanup 是 best-effort；应用不可 import
    此 impl 或伪装 `turn-hook:*`。新增受授权的有界 harness 请求公共面，由 daemon 适配
    原消息/worker，明确过期和消费权，不建立第二份 durable inbox。到期清理未完成时须
@@ -216,13 +216,13 @@ Claude/Codex/Pi 可承载实现 `router-choice-v1` 的专用决策 agent，但�
 ### 5.1 只有一个 agent 生命周期属主
 
 ```text
-hyprial start <harness> --router coding
+mobe start <harness> --router coding
   → shell 校验 + daemon 能力协商
   → identity 解析 agent home / profile / grants
   → daemon 启动事务准备 router 与客户端侧恢复控制进程、准入和绑定 receipt
   → 原有 harness connector 启动原生客户端（保留配置、项目 cwd、原生 session）
        ├─ 模型请求 → 本机受管 llmrouter → 已授权 API 网关
-       └─ Hyprial 消息/工具 → 原有 daemon inbox/channel
+       └─ mobe 消息/工具 → 原有 daemon inbox/channel
 
 llmrouter 选型 → 有界 harness 请求公共端口 → 原生 Jev harness → TypeSafe
 ```
@@ -250,7 +250,7 @@ ID 后原子关联。绑定含 agent incarnation、session/branch、候选、上
 revision、单调 binding version；PID/端口不作永久身份。resume 验证同一绑定与最新授权，
 缺失/落后/不兼容就拒绝，不重新选一个模型接着旧会话跑。
 
-客户端侧副本由 Hyprial 的该 harness 接入组件独立于 router 保存，router 负责校验。
+客户端侧副本由 mobe 的该 harness 接入组件独立于 router 保存，router 负责校验。
 M2-06 的 version/CAS 可复用，但原生客户端不会逐请求回传动态版本头。因此需要 connector
 注册受认证的 binding lease：静态客户端头只携带 lease 引用，router 解析到已验证版本；
 不允许自报 sessionId 扩权，失效须重新验证。这是新增合同，须在 llmrouter 实施 PR
@@ -267,12 +267,12 @@ client_id 是进程准入，session_id 是对话，operation_id 是单次业务�
 
 ### 5.3 失败可见、不自动重放
 
-保持 M2“自动探测 + 用户确认后切换”，**自动降级仍未实现**。内置 Hyprial 不会补齐
+保持 M2“自动探测 + 用户确认后切换”，**自动降级仍未实现**。内置 mobe 不会补齐
 逐请求拦截能力。关栅栏、在途排空、未知结果、显式新会话切换仍须验；ready 不自动换
 key/model，不重跑原 turn。
 
 Claude 必须同时注入并验证 `CLAUDE_CODE_MAX_RETRIES=0` 和
-`CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK=1`。Codex 原生重连，以及 Hyprial headless
+`CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK=1`。Codex 原生重连，以及 mobe headless
 SDK reconnect/turn redelivery，也不能导致未知提交再次执行；这是独立 wrapper 测试
 没有覆盖的**集成准入阻塞项**，需要假网关计数和真实客户端证据。
 
@@ -289,12 +289,12 @@ daemon 重启使旧 router generation lease 失效，先恢复验证原绑定再
 
 ### 5.4 探测属主与预算的承载位置
 
-选择保留 M2-07b 的探测/预算机制，由 **Hyprial 的该 harness 接入组件中的客户端侧
+选择保留 M2-07b 的探测/预算机制，由 **mobe 的该 harness 接入组件中的客户端侧
 恢复控制器**承接。它作为 connector 所属的独立控制进程运行，独立于 router 和原生
 客户端子进程存活；daemon 只负责其生命周期注册/启停，不在通用调度循环里探测或扣账。
 复用 llmrouter 的 `RecoveryController` / `ProbeOwner` 状态机和持久化机制，适配为
 无客户端启动职责的控制入口；不嵌套 `llmrouter run`，不把 router 进程当探测属主。
-这属于 P2 新接线，当前 Hyprial 尚未提供此入口。
+这属于 P2 新接线，当前 mobe 尚未提供此入口。
 
 令 `A` 为已由 identity 授权的 agent home，`I` 为该 agent 受管 router 的稳定实例 ID。
 实例 ID 持久登记在生命周期 receipt 中，普通 stop/start、进程重启及 profile 更新不
@@ -333,7 +333,7 @@ router 可随停启清理的目录。探测前先持久扣预算，再发零模�
 | P0 接入证明 | Claude/Codex × interactive/headless 实际版本，项目配置、子请求、首次绑定、恢复、原生/daemon 两层不重放支持表 | 至少一个组合能保留会话、故障不重复调用；失败格不放行 |
 | P1 配置与启动意图 | kernel 非秘密值类型；identity 配置/grants；shell 参数/冲突/输出；daemon 公共能力/状态；profile 到实例配置的规范映射 | 默认关闭旧行为不变，新旧混用具名拒绝，预检零副作用；生成配置经 llmrouter 加载器校验 |
 | P2 受管 router 与接线 | llmrouter 固定制品/握手、每 agent 实例、凭据/状态、binding lease，既有 connector 叠加接线；§5.4 独立恢复控制进程、预算路径与接管 | P0 支持格的启停/恢复留证，消息/MCP/项目配置/权限不丢；router/属主/daemon 分别退出不重置预算 |
-| P3 有界 harness 决策 | 新增单次请求禁止 delivery 重试的公共合同、worker 控制 envelope、SDK 零重试/总截止、幂等过期；llmrouter `hyprial_agent` 适配器 | fake TypeSafe 计数+并发/迟到/重启证明单次派发；凭据分离；真实分类读数 |
+| P3 有界 harness 决策 | 新增单次请求禁止 delivery 重试的公共合同、worker 控制 envelope、SDK 零重试/总截止、幂等过期；llmrouter `mobe_agent` 适配器 | fake TypeSafe 计数+并发/迟到/重启证明单次派发；凭据分离；真实分类读数 |
 | P4 小范围发布 | reference/contract/operator guide/操作 skill；一名测试 agent opt-in | 新会话与原会话恢复各留证，可显式回退，不批量迁移 fleet |
 
 P1/P2 可先用 rules 开发，正式开放 harness profile 必须等 P3。批准设计不表示验收已过。
@@ -384,7 +384,7 @@ M2 的225测试不能给上表盖 PASS。其
 ## 8. 本 PR 验证范围
 
 现版本/help 已核；Jev payload、SDK retry 默认值、tier resolver、provider 闭集及缺少
-hyprial_agent 实现均来自固定源码/SDK。隔离无凭据测试：
+mobe_agent 实现均来自固定源码/SDK。隔离无凭据测试：
 
 ```sh
 uv run pytest -q tests/daemon/dispatch/matrix/test_dispatch_matrix.py \

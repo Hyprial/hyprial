@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.forwarding.membership import migration
+from mobe.daemon.impl.forwarding.membership import migration
 
 
 def _receipt(home, tailnet_id: str, invite_id: str, code: str | None) -> None:
@@ -29,7 +29,7 @@ def _app(home, calls: list[str]):
         calls.append(op)
         raise AssertionError('a stale invite must not be replayed')
 
-    return SimpleNamespace(hyprial_home=home, _forwarding_supervisor=SimpleNamespace(membership_request=rpc))
+    return SimpleNamespace(mobe_home=home, _forwarding_supervisor=SimpleNamespace(membership_request=rpc))
 
 
 def test_a_retryable_record_over_a_stale_receipt_turns_stale_after_one_tick(tmp_path, monkeypatch):

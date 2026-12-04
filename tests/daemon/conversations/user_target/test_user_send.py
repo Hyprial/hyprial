@@ -16,8 +16,8 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError, canonical_user_uri, ipc_errors
-from hyprial.shell.impl.request_http.config import _actor as http_principal_actor
+from mobe.kernel import DaemonRequestError, canonical_user_uri, ipc_errors
+from mobe.shell.impl.request_http.config import _actor as http_principal_actor
 from tests.daemon.acceptance.acceptance_support import send, session
 from tests.daemon.conversations.bypass.bypass_support import boot, settle, stored
 from tests.daemon.conversations.user_target.user_target_support import (
@@ -105,10 +105,10 @@ def test_default_conversation_ids_and_peers_are_dev_literals(golden_daemon, monk
 @pytest.mark.parametrize(
     "address",
     [
-        "agent:op:node-9:hyprial-user",
-        "agent:op:node-1:hyprial-user",
+        "agent:op:node-9:mobe-user",
+        "agent:op:node-1:mobe-user",
         "local-id-form",
-        "hyprial-user",
+        "mobe-user",
     ],
 )
 def test_any_machines_user_agent_address_is_the_owner(golden_daemon, monkeypatch, address) -> None:
@@ -254,5 +254,5 @@ def test_targets_list_the_owner_and_hide_user_agent_rows(golden_daemon, monkeypa
     assert users == [{"targetKind": "user", "targetUri": OWNER_USER, "actor": OWNER_USER,
                       "status": "user-agent", "deliverable": True}]
     local = user_agent_id_address(booted.app)
-    assert not any("hyprial-user" in row["targetUri"] or row["targetUri"] == local
+    assert not any("mobe-user" in row["targetUri"] or row["targetUri"] == local
                    for row in targets)

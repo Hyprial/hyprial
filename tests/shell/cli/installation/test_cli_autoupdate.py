@@ -12,17 +12,17 @@ import pytest
 import typer
 from typer.testing import CliRunner
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
-import hyprial.daemon.impl.updates as updates
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.upgrade.autoupdate as _cli_owner_1
+import mobe.daemon.impl.updates as updates
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.commands.upgrade.autoupdate as _cli_owner_1
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from urllib.parse import urlsplit as _urlsplit
-from hyprial.daemon.impl.updates import FORGEJO_GIT_URL as _FORGEJO_GIT_URL
+from mobe.daemon.impl.updates import FORGEJO_GIT_URL as _FORGEJO_GIT_URL
 _FORGEJO_HOST = _urlsplit(_FORGEJO_GIT_URL).hostname
 
 
@@ -53,11 +53,11 @@ def _enable_auto_upgrade(home: Path) -> None:
 
 def test_post_install_import_failure_reports_daemon_recovery(monkeypatch, tmp_path):
     """A restart import failure after install reports daemon recovery."""
-    from hyprial.shell.impl.cli.commands.upgrade import commands
+    from mobe.shell.impl.cli.commands.upgrade import commands
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    old = updates.Installation(version="0.5.2", commit="a" * 40, requested_revision="v0.5.2", url="https://github.com/Hyprial/hyprial.git")
+    old = updates.Installation(version="0.5.2", commit="a" * 40, requested_revision="v0.5.2", url="https://github.com/Hyprial/mobe.git")
     new = updates.Installation(version="0.5.4", commit="b" * 40, requested_revision="v0.5.4", url=old.url)
     monkeypatch.setattr(updates, "read_installation", lambda: old)
     monkeypatch.setattr(updates, "resolve_remote", lambda *a, **k: updates.RemoteResolution(tag="v0.5.4", commit="b" * 40, version="0.5.4"))
@@ -67,24 +67,24 @@ def test_post_install_import_failure_reports_daemon_recovery(monkeypatch, tmp_pa
     monkeypatch.setattr(commands, "_install_locked_requirement", lambda **kw: (subprocess.CompletedProcess([], 0, "installed", ""), new))
 
     def broken_restart(*args, **kwargs):
-        raise ModuleNotFoundError("No module named 'hyprial.identity.impl.identity_transaction'")
+        raise ModuleNotFoundError("No module named 'mobe.identity.impl.identity_transaction'")
 
     monkeypatch.setattr(commands, "_restart_daemon_onto_install", broken_restart)
     with pytest.raises(_cli_get_services().CliError) as caught:
         _cli_get_services()._perform_upgrade(force=False)
     assert caught.value.code == "UPGRADE_RESTART_FAILED"
-    assert "hyprial daemon restart" in str(caught.value)
+    assert "mobe daemon restart" in str(caught.value)
     assert caught.value.data["upgradeCompleted"] is True
     assert caught.value.data["restartRequired"] is True
 
 
 def test_post_install_path_is_primed_before_install(monkeypatch, tmp_path):
     """No old/new module mixture is deferred to the recovery catch path."""
-    from hyprial.shell.impl.cli.commands.upgrade import commands
+    from mobe.shell.impl.cli.commands.upgrade import commands
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    old = updates.Installation(version="0.5.2", commit="a" * 40, requested_revision="v0.5.2", url="https://github.com/Hyprial/hyprial.git")
+    old = updates.Installation(version="0.5.2", commit="a" * 40, requested_revision="v0.5.2", url="https://github.com/Hyprial/mobe.git")
     new = updates.Installation(version="0.5.4", commit="b" * 40, requested_revision="v0.5.4", url=old.url)
     monkeypatch.setattr(updates, "read_installation", lambda: old)
     monkeypatch.setattr(updates, "resolve_remote", lambda *a, **k: updates.RemoteResolution(tag="v0.5.4", commit="b" * 40, version="0.5.4"))
@@ -117,14 +117,14 @@ def test_usage_advertises_upgrade_commands() -> None:
     # stop validating the upgrade surface.
     result = CliRunner().invoke(_cli_root_app, ["help", "--json"])
     assert result.exit_code == 0
-    assert "  hyprial daemon" in json.loads(result.stdout)["usage"].splitlines()
-    assert "  hyprial daemon upgrade" not in json.loads(result.stdout)["usage"]
+    assert "  mobe daemon" in json.loads(result.stdout)["usage"].splitlines()
+    assert "  mobe daemon upgrade" not in json.loads(result.stdout)["usage"]
 
 
 def test_perform_upgrade_injects_headless_git_env(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     # uv's default may name another minor version. An in-process upgrade
     # must retain the interpreter whose sys.path the caller is using.
@@ -141,7 +141,7 @@ def test_perform_upgrade_injects_headless_git_env(
             version="0.4.0.dev1",
             commit=receipt["commit"],
             requested_revision="dev",
-            url="ssh://git@example.test/hyprial.git",
+            url="ssh://git@example.test/mobe.git",
         ),
     )
     monkeypatch.setattr(
@@ -173,7 +173,7 @@ def test_perform_upgrade_injects_headless_git_env(
     assert install_argv[7] == "--constraints"
     assert Path(install_argv[8]).name == "constraints.txt"
     assert install_argv[9] == (
-        "git+https://github.com/Hyprial/hyprial.git@v0.4.0.dev2"
+        "git+https://github.com/Hyprial/mobe.git@v0.4.0.dev2"
     )
     env = calls["kwargs"]["env"]  # type: ignore[index]
     assert env["GIT_TERMINAL_PROMPT"] == "0"  # type: ignore[index]
@@ -183,7 +183,7 @@ def test_perform_upgrade_injects_headless_git_env(
 def test_perform_upgrade_noop_skips_uv_install(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(
         updates,
         "read_installation",
@@ -191,7 +191,7 @@ def test_perform_upgrade_noop_skips_uv_install(
             version="0.4.0.dev1",
             commit="c" * 40,
             requested_revision="dev",
-            url="ssh://git@example.test/hyprial.git",
+            url="ssh://git@example.test/mobe.git",
         ),
     )
     monkeypatch.setattr(
@@ -221,9 +221,9 @@ def test_perform_upgrade_noop_skips_uv_install(
 def test_autoupdate_run_records_success(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_AUTOUPDATE_IN_PROCESS_CHILD", "1")
+    monkeypatch.setenv("MOBE_AUTOUPDATE_IN_PROCESS_CHILD", "1")
     _enable_auto_upgrade(tmp_path / "home")
     # The lark-auth watchdog rides this timer; keep the unit test hermetic.
     monkeypatch.setattr(_cli_get_services(), "_lark_auth_timer_check", lambda: None)
@@ -255,7 +255,7 @@ def test_autoupdate_run_records_success(
     emitted = json.loads(capsys.readouterr().out)
     assert emitted == record
     # Allen 2026-09-23: the timer installs but never restarts on its own; a
-    # person confirms with `hyprial daemon upgrade apply`.  No pre-restart gate.
+    # person confirms with `mobe daemon upgrade apply`.  No pre-restart gate.
     assert upgrade_kwargs["restart"] is False
     assert upgrade_kwargs["awaiting_confirmation"] is True
     assert upgrade_kwargs["source"] == "official"
@@ -265,10 +265,10 @@ def test_autoupdate_run_records_success(
 def test_legacy_timer_run_delegates_to_live_daemon_scheduler(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     _enable_auto_upgrade(tmp_path / "home")
-    monkeypatch.delenv("HYPRIAL_AUTOUPDATE_IN_PROCESS_CHILD", raising=False)
+    monkeypatch.delenv("MOBE_AUTOUPDATE_IN_PROCESS_CHILD", raising=False)
     calls: list[tuple[str, float]] = []
 
     def daemon_request(
@@ -301,9 +301,9 @@ def test_legacy_timer_run_delegates_to_live_daemon_scheduler(
 def test_autoupdate_run_without_daemon_does_not_upgrade(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.delenv("HYPRIAL_AUTOUPDATE_IN_PROCESS_CHILD", raising=False)
+    monkeypatch.delenv("MOBE_AUTOUPDATE_IN_PROCESS_CHILD", raising=False)
     _enable_auto_upgrade(tmp_path / "home")
 
     def unavailable(*_args: object, **_kwargs: object) -> object:
@@ -338,9 +338,9 @@ def test_legacy_timer_commands_are_absent(command: str) -> None:
 def test_autoupdate_child_records_ahead_of_official_skip(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_AUTOUPDATE_IN_PROCESS_CHILD", "1")
+    monkeypatch.setenv("MOBE_AUTOUPDATE_IN_PROCESS_CHILD", "1")
     _enable_auto_upgrade(tmp_path / "home")
     monkeypatch.setattr(_cli_get_services(), "_lark_auth_timer_check", lambda: None)
 
@@ -370,9 +370,9 @@ def test_autoupdate_child_records_ahead_of_official_skip(
 def test_autoupdate_run_records_failure_and_exits_nonzero(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_AUTOUPDATE_IN_PROCESS_CHILD", "1")
+    monkeypatch.setenv("MOBE_AUTOUPDATE_IN_PROCESS_CHILD", "1")
     _enable_auto_upgrade(tmp_path / "home")
     monkeypatch.setattr(_cli_get_services(), "_lark_auth_timer_check", lambda: None)
 
@@ -400,9 +400,9 @@ def test_autoupdate_run_records_lark_auth_watchdog_outcome(
     last-run record on success AND on upgrade failure, and never fails the
     run itself."""
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_AUTOUPDATE_IN_PROCESS_CHILD", "1")
+    monkeypatch.setenv("MOBE_AUTOUPDATE_IN_PROCESS_CHILD", "1")
     _enable_auto_upgrade(tmp_path / "home")
     monkeypatch.setattr(
         _cli_get_services(),
@@ -443,7 +443,7 @@ def test_lark_auth_timer_check_degrades_and_never_raises(
     """The hook must be invisible on machines without lark-cli and must
     collapse any failure into the record instead of failing the timer."""
 
-    from hyprial.daemon.impl.adapters.lark.credentials import reauth
+    from mobe.daemon.impl.adapters.lark.credentials import reauth
 
     monkeypatch.setattr(reauth, "find_lark_cli", lambda: None)
     assert _cli_get_services()._lark_auth_timer_check() is None
@@ -497,7 +497,7 @@ def test_git_env_drops_a_stale_global_extra_header_for_the_public_mirror(
         )
         return completed.stdout.strip()
 
-    assert header_for("https://github.com/Hyprial/hyprial") == ""
+    assert header_for("https://github.com/Hyprial/mobe") == ""
     # Every other host keeps its headers.
     assert header_for("https://code.hyprial.com/HyprialOS/harness-bridge") == (
         "Authorization: token stale-forge-token"
@@ -520,7 +520,7 @@ def test_git_env_appends_after_inherited_command_scope_config(
 def test_perform_upgrade_maps_uv_timeout_to_stable_cli_error(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("UV_TOOL_DIR", str(Path(sys.prefix).resolve().parent))
     monkeypatch.setattr(
         updates,
@@ -529,7 +529,7 @@ def test_perform_upgrade_maps_uv_timeout_to_stable_cli_error(
             version="0.4.0.dev1",
             commit="a" * 40,
             requested_revision="dev",
-            url="ssh://git@example.test/hyprial.git",
+            url="ssh://git@example.test/mobe.git",
         ),
     )
     monkeypatch.setattr(
@@ -553,7 +553,7 @@ def test_perform_upgrade_maps_uv_timeout_to_stable_cli_error(
         "resolvedTag": "v0.4.0.dev2",
         "resolvedCommit": "d" * 40,
         "source": "official",
-        "persistentUpdateSource": "https://github.com/Hyprial/hyprial.git",
+        "persistentUpdateSource": "https://github.com/Hyprial/mobe.git",
     }
     assert "resolvedTag=v0.4.0.dev2" in str(caught.value)
     assert f"resolvedCommit={'d' * 40}" in str(caught.value)
@@ -562,7 +562,7 @@ def test_perform_upgrade_maps_uv_timeout_to_stable_cli_error(
 def test_perform_upgrade_maps_missing_uv_to_stable_cli_error(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("UV_TOOL_DIR", str(Path(sys.prefix).resolve().parent))
     monkeypatch.setattr(
         updates,
@@ -571,7 +571,7 @@ def test_perform_upgrade_maps_missing_uv_to_stable_cli_error(
             version="0.4.0.dev1",
             commit="a" * 40,
             requested_revision="dev",
-            url="ssh://git@example.test/hyprial.git",
+            url="ssh://git@example.test/mobe.git",
         ),
     )
     monkeypatch.setattr(
@@ -595,7 +595,7 @@ def test_perform_upgrade_maps_missing_uv_to_stable_cli_error(
         "resolvedTag": "v0.4.0.dev2",
         "resolvedCommit": "d" * 40,
         "source": "official",
-        "persistentUpdateSource": "https://github.com/Hyprial/hyprial.git",
+        "persistentUpdateSource": "https://github.com/Hyprial/mobe.git",
     }
     assert "resolvedTag=v0.4.0.dev2" in str(caught.value)
     assert f"resolvedCommit={'d' * 40}" in str(caught.value)
@@ -604,9 +604,9 @@ def test_perform_upgrade_maps_missing_uv_to_stable_cli_error(
 def test_autoupdate_run_records_unexpected_failures(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_AUTOUPDATE_IN_PROCESS_CHILD", "1")
+    monkeypatch.setenv("MOBE_AUTOUPDATE_IN_PROCESS_CHILD", "1")
     _enable_auto_upgrade(tmp_path / "home")
     monkeypatch.setattr(_cli_get_services(), "_lark_auth_timer_check", lambda: None)
 

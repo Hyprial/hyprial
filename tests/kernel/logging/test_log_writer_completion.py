@@ -5,8 +5,8 @@ from __future__ import annotations
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.kernel.impl.log.writer import LogWriter
+from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.kernel.impl.log.writer import LogWriter
 
 
 def test_exact_prefix_completes_before_later_blocked_write(actor_host) -> None:

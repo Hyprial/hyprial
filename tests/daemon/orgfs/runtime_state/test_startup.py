@@ -27,11 +27,11 @@ import uuid
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import OrgFsError
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.state import MIGRATION_GUIDE, FileStateStore
-from hyprial.daemon.impl.orgfs.storage.vocabulary import StoreError
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.orgfs import OrgFsError
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.orgfs.state import MIGRATION_GUIDE, FileStateStore
+from mobe.daemon.impl.orgfs.storage.vocabulary import StoreError
+from mobe.kernel import ipc_errors
 
 from .support import Events, snapshot, text
 

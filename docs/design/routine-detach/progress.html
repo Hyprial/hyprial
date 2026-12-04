@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Routine 解耦施工看板 · Hyprial</title>
+  <title>Routine 解耦施工看板 · mobe</title>
   <style>
 :root {
   --bg: #f4f6f8; --surface: #ffffff; --surface-2: #f9fbfc; --fg: #142029; --muted: #5a6b77; --line: #dce3e8;
@@ -153,7 +153,7 @@ const link = (url, text) => {
 function linked(text) {
   const out = document.createDocumentFragment();
   let start = 0;
-  for (const match of text.matchAll(/https:\/\/github\.com\/Hyprial\/mobe\/[A-Za-z0-9_./#%=?&-]+/g)) {
+  for (const match of text.matchAll(/https:\/\/github\.com\/mobe\/mobe\/[A-Za-z0-9_./#%=?&-]+/g)) {
     out.append(text.slice(start, match.index), link(match[0], match[0].replace(repo + "/pull/", "PR #")));
     start = match.index + match[0].length;
   }
@@ -167,7 +167,7 @@ const badge = (value, color = "wait") => element("span", value, "pill s-" + colo
 const archived = card => card.status === "completed" && card.stage === "done";
 const mergedDev = pr => pr?.state === "MERGED" && pr.base === "dev";
 const bodyOf = note => note.text.replace(/^.*?\(kanban [^)]+\)\s*/, "");
-const asNum = artifact => artifact?.match(/^https:\/\/github\.com\/Hyprial\/mobe\/pull\/(\d+)\/?$/)?.[1];
+const asNum = artifact => artifact?.match(/^https:\/\/github\.com\/mobe\/mobe\/pull\/(\d+)\/?$/)?.[1];
 const prState = pr => !pr ? ["待核实", "wait"] : pr.state === "MERGED" ?
   ["已合入 " + pr.base,"done"] : pr.state === "CLOSED" ? ["已关闭","wait"] : pr.draft ? ["Draft","review"] : ["待合并","working"];
 const stateLabels = {SUCCESS:"通过", FAILURE:"失败", ERROR:"出错", PENDING:"运行中", EXPECTED:"等待", QUEUED:"排队", IN_PROGRESS:"运行中",

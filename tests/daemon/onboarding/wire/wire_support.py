@@ -17,15 +17,15 @@ import threading
 from pathlib import Path
 from types import SimpleNamespace
 
-from hyprial.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
-from hyprial.identity import (
+from mobe.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
+from mobe.identity import (
     AuthProfile,
     IdentityBegin,
     IdentityPublicState,
     IdentityTransactionBusy,
     IdentityTransactionLock,
 )
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 BUSY = (DaemonOwnershipBusy, IdentityTransactionBusy)
 OWNER = "wire-test@example.test"
@@ -73,7 +73,7 @@ class OwnerlessHome:
     """A fresh ownerless home and state directory under a short temporary root."""
 
     def __init__(self) -> None:
-        self.root = Path(tempfile.mkdtemp(prefix="hw", dir=hyprial_test_tmp_root()))
+        self.root = Path(tempfile.mkdtemp(prefix="hw", dir=mobe_test_tmp_root()))
         self.home = self.root / "home"
         self.state = self.home / "state"
         home_with_node_id(self.home)

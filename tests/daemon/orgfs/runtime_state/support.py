@@ -17,10 +17,10 @@ from pathlib import Path
 import time
 from typing import Any, TypeVar
 
-from hyprial.daemon.impl.orgfs import OrgFsError
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.state.layout import document_paths
-from hyprial.daemon.impl.orgfs.sync import SyncError
+from mobe.daemon.impl.orgfs import OrgFsError
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.orgfs.state.layout import document_paths
+from mobe.daemon.impl.orgfs.sync import SyncError
 
 from tests.daemon.orgfs.contracts.support.network import FakeNetwork
 

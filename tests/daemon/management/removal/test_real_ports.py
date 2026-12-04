@@ -4,11 +4,11 @@ import errno
 
 import pytest
 
-from hyprial.daemon.impl.composition import CorrelatedDomainEvents, HarnessPortClient
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.operations.management import ManagementError
-from hyprial.daemon.impl.operations.management_actor import (
+from mobe.daemon.impl.composition import CorrelatedDomainEvents, HarnessPortClient
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.harnesses.actor import HarnessRuntimeActor
+from mobe.daemon.impl.operations.management import ManagementError
+from mobe.daemon.impl.operations.management_actor import (
     EndAdapterRemoval, RegistryManagementAuthority, RollbackAdapterRemoval,
 )
 from tests.daemon.management.removal.test_adapter_removal_recovery import preimage

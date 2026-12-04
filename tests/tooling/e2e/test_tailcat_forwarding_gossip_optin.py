@@ -4,13 +4,13 @@ WHY THIS FILE EXISTS.  The S1/v12 acceptance's repair face is "make the peers vi
 other": with gossip off a daemon reaches exactly the endpoints it was told about, so a joiner that
 is not directly connected to the holder sees neither the liveliness token nor its holder (measured
 2026-10-12: an active enumeration returned count=0 on all six sides, while each side saw its own
-token).  The acceptance therefore has to RUN a daemon with ``HYPRIAL_ZENOH_GOSSIP=1``.
+token).  The acceptance therefore has to RUN a daemon with ``MOBE_ZENOH_GOSSIP=1``.
 
 It could not.  ``contract/e2e/_daemon_runner.py`` builds every Tailcat-forwarding daemon's
-environment from ``TAILCAT_FORWARDING_ENV``, which pinned ``HYPRIAL_ZENOH_GOSSIP="0"``, and
+environment from ``TAILCAT_FORWARDING_ENV``, which pinned ``MOBE_ZENOH_GOSSIP="0"``, and
 ``require_tailcat_forwarding_isolation`` asserted that value -- so exporting the variable in the
 launcher was silently overridden and a "gossip-enabled" run was in fact gossip-off (verified
-2026-10-16: with ``HYPRIAL_ZENOH_GOSSIP=1`` in the parent environment, the constructed daemon's
+2026-10-16: with ``MOBE_ZENOH_GOSSIP=1`` in the parent environment, the constructed daemon's
 env still read ``0``).  The opt-in added here lets a scenario ask for gossip explicitly.
 
 THE CONTROLS THAT MATTER ARE THE REFUSALS.  Widening the env to allow gossip in one place would be
@@ -40,9 +40,9 @@ ROUND = "/private/tmp/e2e-rounds/e2e-auth-s1v12-0fa6f99c/root-1/a"
 IN_ROUND_SLOT = f"unixsock-stream//{ROUND}/home/state/tailcat/slots/slot-00"
 
 #: The keys ``IsolatedDaemon.__init__`` sets for every daemon, before the forwarding opt-in is
-#: applied.  ``HYPRIAL_PEER_DISCOVERY=0`` lives here, not in TAILCAT_FORWARDING_ENV, and the guard
+#: applied.  ``MOBE_PEER_DISCOVERY=0`` lives here, not in TAILCAT_FORWARDING_ENV, and the guard
 #: asserts it -- so a stand-in without it would fail for the wrong reason.
-BASE_DAEMON_ENV = {"HYPRIAL_PEER_DISCOVERY": "0"}
+BASE_DAEMON_ENV = {"MOBE_PEER_DISCOVERY": "0"}
 
 
 def daemon_env(*, gossip: bool = False) -> dict[str, str]:
@@ -78,23 +78,23 @@ class FakeDaemon:
 
 
 def test_the_default_environment_keeps_gossip_off() -> None:
-    assert TAILCAT_FORWARDING_ENV["HYPRIAL_ZENOH_GOSSIP"] == "0"
-    assert tailcat_forwarding_env()["HYPRIAL_ZENOH_GOSSIP"] == "0"
+    assert TAILCAT_FORWARDING_ENV["MOBE_ZENOH_GOSSIP"] == "0"
+    assert tailcat_forwarding_env()["MOBE_ZENOH_GOSSIP"] == "0"
 
 
 def test_the_optin_turns_gossip_on_and_changes_nothing_else() -> None:
     env = tailcat_forwarding_env(gossip=True)
-    assert env["HYPRIAL_ZENOH_GOSSIP"] == "1"
+    assert env["MOBE_ZENOH_GOSSIP"] == "1"
     for name, wanted in TAILCAT_FORWARDING_ENV.items():
-        if name != "HYPRIAL_ZENOH_GOSSIP":
+        if name != "MOBE_ZENOH_GOSSIP":
             assert env[name] == wanted, name
 
 
 def test_the_returned_environment_is_a_copy() -> None:
     env = tailcat_forwarding_env(gossip=True)
-    env["HYPRIAL_ZENOH_GOSSIP"] = "0"
-    assert TAILCAT_FORWARDING_ENV_WITH_GOSSIP["HYPRIAL_ZENOH_GOSSIP"] == "1"
-    assert TAILCAT_FORWARDING_ENV["HYPRIAL_ZENOH_GOSSIP"] == "0"
+    env["MOBE_ZENOH_GOSSIP"] = "0"
+    assert TAILCAT_FORWARDING_ENV_WITH_GOSSIP["MOBE_ZENOH_GOSSIP"] == "1"
+    assert TAILCAT_FORWARDING_ENV["MOBE_ZENOH_GOSSIP"] == "0"
 
 
 @pytest.mark.parametrize("gossip", [False, True])

@@ -6,7 +6,7 @@ only the first is the one people remember to ask.
 
   1. Can the system under test still reach the real service?
      Answered by unreachability, not by inspection: the scenario redirects
-     every Lark exit (``HYPRIAL_LARK_BASE_URL``) and strips the proxy variables
+     every Lark exit (``MOBE_LARK_BASE_URL``) and strips the proxy variables
      that would otherwise intercept loopback traffic.
 
   2. Did the traffic actually arrive here?
@@ -237,7 +237,7 @@ class FakeLark:
         """
 
         environment = dict(base if base is not None else {})
-        environment["HYPRIAL_LARK_BASE_URL"] = self.base_url
+        environment["MOBE_LARK_BASE_URL"] = self.base_url
         for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
             environment.pop(name, None)
             environment.pop(name.lower(), None)

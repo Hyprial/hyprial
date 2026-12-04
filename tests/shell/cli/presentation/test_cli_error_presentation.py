@@ -11,7 +11,7 @@ import sys
 import pytest
 from typer._click.exceptions import MissingParameter
 
-from hyprial.shell.impl.cli.runtime import entry as _cli_entry
+from mobe.shell.impl.cli.runtime import entry as _cli_entry
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -27,7 +27,7 @@ def _environment(tmp_path: Path) -> dict[str, str]:
     home.mkdir(exist_ok=True)
     state.mkdir(exist_ok=True)
     environment = os.environ.copy()
-    environment["HYPRIAL_HOME"] = str(home)
+    environment["MOBE_HOME"] = str(home)
     environment["HARNESS_STATE_DIR"] = str(state)
     environment["NO_COLOR"] = "1"
     environment.pop("FORCE_COLOR", None)
@@ -36,7 +36,7 @@ def _environment(tmp_path: Path) -> dict[str, str]:
 
 def _run_cli(tmp_path: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", *arguments],
+        [sys.executable, "-m", "mobe.cli", *arguments],
         cwd=ROOT,
         env=_environment(tmp_path),
         capture_output=True,
@@ -57,7 +57,7 @@ def test_user_errors_are_one_friendly_line_without_a_traceback(
 
     assert result.returncode == 2
     assert result.stdout == ""
-    assert result.stderr.startswith("hyprial: ")
+    assert result.stderr.startswith("mobe: ")
     assert message in result.stderr
     assert len(result.stderr.splitlines()) == 1
     assert "Traceback" not in result.stderr
@@ -80,13 +80,13 @@ def test_user_errors_keep_the_structured_json_contract(
 def test_internal_errors_still_escape_with_the_full_traceback(tmp_path: Path) -> None:
     script = """
 import sys
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.shell.impl.cli.runtime import entry as cli
 
 @cli.app.command("internal-error-probe")
 def raise_internal_error():
     raise RuntimeError("CLI_ERROR_PRESENTATION_INTERNAL_SENTINEL")
 
-sys.argv = ["hyprial", "internal-error-probe"]
+sys.argv = ["mobe", "internal-error-probe"]
 cli.main()
 """
     result = subprocess.run(

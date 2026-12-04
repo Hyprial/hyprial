@@ -58,7 +58,7 @@ S2.3与S2.4在底层能力稳定后可独立实施，但受各自写入范围和
 ## 6. 实施控制与外部前置
 
 - G0草案和S1从当前intg精确head开短分支；最终BASE产生后先执行`dev→intg`并重核受影响工作。所有内部PR只合入`intg/actor-rustify`；不直接推dev，不擅自发布包或重启生产。
-- 只使用隔离home/state/socket/端口/数据库/cache，不读取生产daemon或`~/.hyprial`。Python一律uv。
+- 只使用隔离home/state/socket/端口/数据库/cache，不读取生产daemon或`~/.mobe`。Python一律uv。
 - Session/Agent/PAC等目录按附录J冻结窗口与并行团队协调；与#1892重叠的迁移须已整合该线或取得两线owner书面协调。
 - tripwire与registry-union仅可按Allen已裁定的⑨及附录I修改；不能移动代码、改skip或放宽断言绕门。
 - 平台runner、公开产物渠道和真实provider条件按已裁定的⑧⑩及附录E/G落实；缺实际证据报告BLOCKED且不能完成。
@@ -72,30 +72,30 @@ S2.3与S2.4在底层能力稳定后可独立实施，但受各自写入范围和
 ### 总 goal（唯一执行goal与最终验收）
 
 <!-- GOAL_PROPOSAL_START -->
-在 `intg/actor-rustify` 上完成 hyprial 的 actor 执行内核替换。基线 SHA 为 OPEN（决定①要求取#1892合入`dev`后的`dev` head；当前#1892未合入，须由研发负责人提出、Allen裁定后以精确40位SHA替换本OPEN标记）。完成时只交付一个 `intg/actor-rustify → dev` 的 PR 及其精确 head 的证据，不合入 dev，不发布，不访问生产 daemon，不访问 `~/.hyprial`，Python 一律经 uv 运行。
+在 `intg/actor-rustify` 上完成 mobe 的 actor 执行内核替换。基线 SHA 为 OPEN（决定①要求取#1892合入`dev`后的`dev` head；当前#1892未合入，须由研发负责人提出、Allen裁定后以精确40位SHA替换本OPEN标记）。完成时只交付一个 `intg/actor-rustify → dev` 的 PR 及其精确 head 的证据，不合入 dev，不发布，不访问生产 daemon，不访问 `~/.mobe`，Python 一律经 uv 运行。
 
 固定约束：
 
 - 领域规则、SDK、CRDT 计算和应用编排留在 Python；
-- Rust（`crates/hyprial-core` 纯 Rust，`crates/hyprial-py` 是薄 PyO3 绑定）只提供通用资源能力，Ractor 承担 actor 执行；
+- Rust（`crates/mobe-core` 纯 Rust，`crates/mobe-py` 是薄 PyO3 绑定）只提供通用资源能力，Ractor 承担 actor 执行；
 - Rust 不调用任何 Python 业务 handler 或 callable，绑定层的值转换和等待完成通知不得包含业务逻辑；
 - 原有 durable 权威、公开行为、fence 和 receipt 保持不变，语义变化必须单独 RED→GREEN 并附 Contract-Impact。
 
 只有以下全部机械检查为 PASS，才能标记完成：
 
-1. **旧引擎为零。** src/ 中不存在 `kernel/impl/actor_runtime/`；hyprial.kernel 的 ActorRuntime、ActorSpec、ActorBackend、EffectLane、ActorHandle、handler_factory、guardian、scheduler 等符号，导入和定义都是 0（AST 门，不用文本 grep）；附录 A 冻结的手写 lane 和 mailbox 全部删除；S2 新增的线程、队列和条件循环站点全部在附录 B 白名单中。
+1. **旧引擎为零。** src/ 中不存在 `kernel/impl/actor_runtime/`；mobe.kernel 的 ActorRuntime、ActorSpec、ActorBackend、EffectLane、ActorHandle、handler_factory、guardian、scheduler 等符号，导入和定义都是 0（AST 门，不用文本 grep）；附录 A 冻结的手写 lane 和 mailbox 全部删除；S2 新增的线程、队列和条件循环站点全部在附录 B 白名单中。
 2. **Pykka 为零。** 产品 AST 中没有 pykka；pyproject、uv.lock、wheel METADATA 和默认测试环境都不含 pykka；`tests/support/gates/actor_boundary_gate.py` 已反转为“没有 Pykka 和旧引擎”。
 3. **分层门。**
-   - `cargo tree -p hyprial-core -e normal` 中没有 pyo3；
-   - hyprial-py 中 `call`/`call1`/`call_method`/存储的 `Py<PyAny>` 只出现在附录 C 的 await 桥白名单里；
+   - `cargo tree -p mobe-core -e normal` 中没有 pyo3；
+   - mobe-py 中 `call`/`call1`/`call_method`/存储的 `Py<PyAny>` 只出现在附录 C 的 await 桥白名单里；
    - kernel 公共面签名中没有 Callable 参数；
-   - 只有 kernel 的 adapter 可以导入 `hyprial._core`；
+   - 只有 kernel 的 adapter 可以导入 `mobe._core`；
    - core 中没有领域命名的模块或消息枚举（附录 C 列出禁用词）。
 4. **迁移清单剩余为 0。** 附录 D 的每一行（61 个构造点、全部 EffectLane、手写 lane、各数据库的写者）都有去向、新路径的测试 nodeid 和证据链接。附录 D 中属于 A 类的行，都写明了所用的 native 能力；凡是“仅 Python 锁”的行，都在Allen裁定的例外列表里。
 5. **不允许静默降级。**
    - 隔离环境里用正式 wheel 启动的 daemon，`disabledCapabilities` 事件数为 0，capability 集合与基线 diff 为 0；
-   - 从已安装环境删除 `hyprial/_core*` 后，`hyprial daemon start` 非 0 退出并给出约定错误码；
-   - 设置 `HYPRIAL_TAILCAT_ALLOW_MISSING=1` 构建时，不得产出可安装的纯 Python wheel。
+   - 从已安装环境删除 `mobe/_core*` 后，`mobe daemon start` 非 0 退出并给出约定错误码；
+   - 设置 `MOBE_TAILCAT_ALLOW_MISSING=1` 构建时，不得产出可安装的纯 Python wheel。
 6. **真实执行与恢复。** 在不安装 pykka 的干净隔离环境中，按附录 E 的硬 E2E 清单逐项 PASS，并附 native 资源的操作轨迹。附录 F 的反例全部有对应测试且 PASS，包括：
    - OrgFS 的成员移除 TOCTOU、多事务 edit 的崩溃点、blob put/delete 竞争、after_journal/before_state 故障后重启；
    - PAC 的跨进程写者、等待图上满池/超时/shutdown 不死锁；

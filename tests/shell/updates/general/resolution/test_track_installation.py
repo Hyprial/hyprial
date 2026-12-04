@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-import hyprial.daemon.impl.updates as updates
+import mobe.daemon.impl.updates as updates
 
 from .support import (
     RemoteFixture,
@@ -20,8 +20,8 @@ from .support import (
     _write_track,
     remote as remote,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_internal_track_installs_the_movable_tag_pinned_to_commit(

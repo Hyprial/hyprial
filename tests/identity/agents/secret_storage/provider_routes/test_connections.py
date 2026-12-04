@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.identity import SecretResolver, SecretResolutionError
+from mobe.identity import SecretResolver, SecretResolutionError
 
 CONNECTION = {"version": 1, "endpoint": "https://model.example/v1",
               "protocol": "openai-completions", "profile": "openai-chat-completions/v1"}
@@ -30,9 +30,9 @@ def test_rotation_and_reopen_preserve_connection_and_schema(resolver):
     assert route["connectionRef"]
     assert "vendorId" not in route
     resolver.write_user_provider("custom", {"key": "synthetic-rotated"})
-    reopened = SecretResolver(resolver.hyprial_home, SimpleNamespace())
+    reopened = SecretResolver(resolver.mobe_home, SimpleNamespace())
     assert reopened.model_service_metadata("custom")["connections"]["key"] == route
-    assert json.loads(path.read_bytes())["$schema"] == "hyprial-model-secret/v2"
+    assert json.loads(path.read_bytes())["$schema"] == "mobe-model-secret/v2"
     assert "synthetic" not in json.dumps(route)
 
 
@@ -60,7 +60,7 @@ def test_same_configuration_rotation_does_not_change_revision(resolver):
 def test_legacy_route_only_migrates_explicitly_and_cannot_downgrade(resolver):
     path = resolver.configure_model_service("custom", field_name="key", value="synthetic-old",
         endpoint=CONNECTION["endpoint"], protocol="openai-completions", vendor_id="deepseek")
-    assert json.loads(path.read_bytes())["$schema"] == "hyprial-model-secret/v1"
+    assert json.loads(path.read_bytes())["$schema"] == "mobe-model-secret/v1"
     save(resolver, value=None)
     before = path.read_bytes()
     with pytest.raises(SecretResolutionError):
@@ -75,7 +75,7 @@ def test_legacy_route_only_migrates_explicitly_and_cannot_downgrade(resolver):
 def test_unsupported_or_secret_bearing_configuration_does_not_create_file(resolver, change):
     with pytest.raises(ValueError):
         save(resolver, connection=dict(CONNECTION, **change))
-    assert not (resolver.hyprial_home / "secrets/providers/custom.json").exists()
+    assert not (resolver.mobe_home / "secrets/providers/custom.json").exists()
 
 
 def test_concurrent_edits_have_one_revision_winner(resolver):
@@ -98,7 +98,7 @@ def test_concurrent_edits_have_one_revision_winner(resolver):
 
 
 def test_failed_atomic_replacement_preserves_previous_connection(resolver, monkeypatch):
-    from hyprial.identity.impl.agents.runtime import model_records
+    from mobe.identity.impl.agents.runtime import model_records
 
     path = save(resolver)
     before = path.read_bytes()
@@ -113,9 +113,9 @@ def test_failed_atomic_replacement_preserves_previous_connection(resolver, monke
 
 
 def test_v2_connection_cannot_use_legacy_deepseek_launch(resolver):
-    from hyprial.daemon.impl.harnesses.model_routes import route_environment
-    from hyprial.kernel import HarnessLaunchSpec
-    from hyprial.identity.impl.agents.runtime import model_records
+    from mobe.daemon.impl.harnesses.model_routes import route_environment
+    from mobe.kernel import HarnessLaunchSpec
+    from mobe.identity.impl.agents.runtime import model_records
 
     path = save(resolver)
     route = model_records.read(path).routes["key"]
@@ -126,7 +126,7 @@ def test_v2_connection_cannot_use_legacy_deepseek_launch(resolver):
                           (selected,))
 
 
-@pytest.mark.parametrize("schema", [[], {}, None, 2, "hyprial-model-secret/v3"])
+@pytest.mark.parametrize("schema", [[], {}, None, 2, "mobe-model-secret/v3"])
 def test_invalid_schema_is_refused_without_replacing_record(resolver, schema):
     path = save(resolver)
     document = json.loads(path.read_bytes())

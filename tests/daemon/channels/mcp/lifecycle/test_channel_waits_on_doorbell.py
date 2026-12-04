@@ -15,7 +15,7 @@ from typing import Any
 import anyio
 import pytest
 
-from hyprial.daemon.impl.inbox_watch import (
+from mobe.daemon.impl.inbox_watch import (
     InboxWatch,
     ListInbox,
     Ok,
@@ -26,12 +26,12 @@ from hyprial.daemon.impl.inbox_watch import (
     Unreachable,
     Wait,
 )
-from hyprial.daemon.impl import DesiredState, InteractiveSession
-from hyprial.daemon.impl.mcp import ClaudeChannelDriver, WakeCoordinator
-from hyprial.daemon.impl.mcp.api import DaemonRequestRejected
-from hyprial.daemon.impl.mcp.channel.adapter import ClaudeChannelAdapter
-from hyprial.daemon.impl.mcp.channel.loops import _run_channel_poll_loop
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl import DesiredState, InteractiveSession
+from mobe.daemon.impl.mcp import ClaudeChannelDriver, WakeCoordinator
+from mobe.daemon.impl.mcp.api import DaemonRequestRejected
+from mobe.daemon.impl.mcp.channel.adapter import ClaudeChannelAdapter
+from mobe.daemon.impl.mcp.channel.loops import _run_channel_poll_loop
+from mobe.kernel import ipc_errors
 
 
 class _DoorbellAdapter:

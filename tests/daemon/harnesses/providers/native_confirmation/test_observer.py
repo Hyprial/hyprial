@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.harnesses.runtime.native_auth import native_auth_observer
+from mobe.daemon.impl.api import HarnessDelivery, HarnessResult, HarnessResultStatus
+from mobe.daemon.impl.harnesses.runtime.native_auth import native_auth_observer
 
 
 @pytest.mark.parametrize("change", [

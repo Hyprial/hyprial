@@ -1,5 +1,5 @@
 #![cfg(unix)]
-//! Stop and failed-start behaviour against fake `hyprial gui` scripts
+//! Stop and failed-start behaviour against fake `mobe gui` scripts
 //! (shell-6.md §D.3 6b-4 e–f; review findings 5, 6, 7).
 //!
 //! Every test records the pids it expects to disappear and asserts they are
@@ -12,7 +12,7 @@
 //! exited and only awaits a reap the launcher does not own. The launcher's
 //! own child is still required to be reaped through `status()`.
 
-use hyprial_shell_launcher::{spawn, start, ChildStatus, LaunchCommand, LauncherError, StopBudget};
+use mobe_shell_launcher::{spawn, start, ChildStatus, LaunchCommand, LauncherError, StopBudget};
 use serde_json::json;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
@@ -28,7 +28,7 @@ const QUICK: StopBudget = StopBudget {
 };
 
 fn fake(dir: &Path, body: &str) -> LaunchCommand {
-    let script = dir.join("fake-hyprial.sh");
+    let script = dir.join("fake-mobe.sh");
     fs::write(&script, body).unwrap();
     LaunchCommand::new("/bin/sh").with_prefix([script])
 }

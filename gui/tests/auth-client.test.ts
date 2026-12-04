@@ -13,7 +13,7 @@ describe('native authentication client', () => {
     const open = vi.fn(async () => ({
       ok: true,
       opened: true,
-      verificationUri: 'https://auth.hyprial.com/device?code=1',
+      verificationUri: 'https://auth.hyprial.ai/device?code=1',
       access_token: 'SECRET',
     }));
     const client = createNativeAuthClient({
@@ -25,7 +25,7 @@ describe('native authentication client', () => {
     });
     const result = await client.open?.();
     expect(result).toEqual({ ok: true, opened: true });
-    expect(JSON.stringify(result)).not.toMatch(/auth\.hyprial|SECRET|verificationUri|access_token/);
+    expect(JSON.stringify(result)).not.toMatch(/auth\.mobe|SECRET|verificationUri|access_token/);
     expect(open).toHaveBeenCalledOnce();
   });
   it('fails closed for native open while retaining only safe retry metadata', async () => {
@@ -41,7 +41,7 @@ describe('native authentication client', () => {
       opened: false,
       code: 'DESKTOP_ACCOUNT_OPEN_FAILED',
       retryable: true,
-      verificationUri: 'https://auth.hyprial.com/device',
+      verificationUri: 'https://auth.hyprial.ai/device',
     }));
     expect(await failed.open?.()).toEqual({
       ok: false,
@@ -76,7 +76,7 @@ describe('native authentication client', () => {
     }
 
     const thrown = withOpen(async () => {
-      const error = new Error('raw opener detail https://auth.hyprial.com/device SECRET');
+      const error = new Error('raw opener detail https://auth.hyprial.ai/device SECRET');
       Object.assign(error, { code: 'DESKTOP_ACCOUNT_OPEN_FAILED', retryable: true });
       throw error;
     });
@@ -87,7 +87,7 @@ describe('native authentication client', () => {
       code: 'DESKTOP_ACCOUNT_OPEN_FAILED',
       retryable: true,
     });
-    expect(JSON.stringify(result)).not.toMatch(/raw opener|auth\.hyprial|SECRET/);
+    expect(JSON.stringify(result)).not.toMatch(/raw opener|auth\.mobe|SECRET/);
   });
   it('passes through only an explicit native cancel acknowledgement', async () => {
     const adapter = (value: unknown) => createNativeAuthClient({

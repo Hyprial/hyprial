@@ -20,15 +20,15 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog.migration import (
+from mobe.daemon.impl.request_catalog.migration import (
     MIGRATED_FAMILIES,
 )
-from hyprial.daemon.impl.request_catalog import agent as agent_catalog
-from hyprial.daemon.impl.request_catalog.registry import (
+from mobe.daemon.impl.request_catalog import agent as agent_catalog
+from mobe.daemon.impl.request_catalog.registry import (
     METHOD_REGISTRY,
     MethodRegistry,
 )
-from hyprial.kernel import (
+from mobe.kernel import (
     DaemonRequestError,
     HttpBinding,
     IdentityBinding,
@@ -176,7 +176,7 @@ def test_legacy_backed_writes_are_registered_by_exact_name() -> None:
 
 
 def test_registered_reads_have_no_legacy_dispatch_shadow() -> None:
-    router = (Path(__file__).resolve().parents[4] / "src/hyprial/daemon/impl/ipc/router.py").read_text()
+    router = (Path(__file__).resolve().parents[4] / "src/mobe/daemon/impl/ipc/router.py").read_text()
     for name in (
         "message.query",
         "message.history",
@@ -387,7 +387,7 @@ def test_legacy_ipc_params_reach_the_authoritative_handler_while_http_stays_stri
     assert list(Draft202012Validator(projected).iter_errors(raw))
     assert export_catalog((spec,))["methods"][0]["ipcParamValidation"] == "handler"
     operation = export_openapi((spec,))["paths"]["/daemon/request/probe.legacy"]["post"]
-    assert operation["x-hyprial-ipc-param-validation"] == "handler"
+    assert operation["x-mobe-ipc-param-validation"] == "handler"
 
 
 def test_invalid_ipc_param_validation_policy_is_rejected() -> None:
@@ -508,7 +508,7 @@ def test_local_ref_and_format_checker_are_enforced() -> None:
 
 
 def test_existing_method_name_syntax_is_accepted() -> None:
-    from hyprial.daemon.impl.ipc.router import _IPC_STATS_METHODS
+    from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
 
     for name in sorted(_IPC_STATS_METHODS):
         validate_method_spec(_spec(name=name))
@@ -646,7 +646,7 @@ def test_error_data_uses_the_declared_format_checker() -> None:
 
 
 def test_errors_audience_and_nested_metadata_are_frozen() -> None:
-    from hyprial.daemon.impl.request_catalog import DAEMON_CATALOG_SPEC
+    from mobe.daemon.impl.request_catalog import DAEMON_CATALOG_SPEC
 
     errors = [MethodError(ipc_errors.INVALID_ARGUMENT)]
     audience = ["local-operator"]
@@ -675,7 +675,7 @@ def test_errors_audience_and_nested_metadata_are_frozen() -> None:
 
 
 def test_boolean_and_enum_metadata_reject_string_or_invalid_values() -> None:
-    from hyprial.daemon.impl.request_catalog import DAEMON_CATALOG_SPEC
+    from mobe.daemon.impl.request_catalog import DAEMON_CATALOG_SPEC
 
     with pytest.raises(MethodSpecError, match="http_exposed"):
         validate_method_spec(replace(DAEMON_CATALOG_SPEC, http_exposed="false"))
@@ -695,10 +695,10 @@ def test_pure_catalog_import_does_not_load_composition_or_uvicorn() -> None:
         "import os\n"
         "import sys\n"
         "from pathlib import Path\n"
-        "import hyprial\n"
-        "from hyprial.daemon import daemon_catalog, daemon_openapi\n"
+        "import mobe\n"
+        "from mobe.daemon import daemon_catalog, daemon_openapi\n"
         "root = Path(os.environ['M03_REPO_ROOT']).resolve()\n"
-        "assert Path(hyprial.__file__).resolve().is_relative_to(root / 'src'), hyprial.__file__\n"
+        "assert Path(mobe.__file__).resolve().is_relative_to(root / 'src'), mobe.__file__\n"
         "catalog = daemon_catalog()\n"
         "names = {entry['name'] for entry in catalog['methods']}\n"
         "expected = {\n"
@@ -708,7 +708,7 @@ def test_pure_catalog_import_does_not_load_composition_or_uvicorn() -> None:
         "assert expected <= names, expected - names\n"
         "daemon_openapi()\n"
         "loaded = [name for name in (\n"
-        "    'uvicorn', 'mcp', 'hyprial.daemon.impl.composition'\n"
+        "    'uvicorn', 'mcp', 'mobe.daemon.impl.composition'\n"
         ") if name in sys.modules]\n"
         "assert not loaded, loaded\n"
     )
@@ -743,7 +743,7 @@ def test_http_exposed_without_binding_is_declaration_eligibility() -> None:
         "identity": {"mode": "none", "param": None},
         "readiness": None,
     }
-    assert post["x-hyprial-http-binding"] == default_binding
+    assert post["x-mobe-http-binding"] == default_binding
     entry = export_catalog((spec,))["methods"][0]
     assert entry["httpExposed"] is True
     assert entry["httpBinding"] == default_binding
@@ -843,7 +843,7 @@ def test_identity_none_is_legal_and_exported_as_null_for_unexposed() -> None:
     validate_method_spec(no_identity)
     document = export_openapi((no_identity,))
     assert document["paths"]["/daemon/request/probe.read"]["post"][
-        "x-hyprial-http-binding"
+        "x-mobe-http-binding"
     ] == {"identity": {"mode": "none", "param": None}, "readiness": None}
-    entry = export_openapi((_spec(),))["x-hyprial-methods"][0]
+    entry = export_openapi((_spec(),))["x-mobe-methods"][0]
     assert entry["httpBinding"] is None

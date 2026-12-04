@@ -1,7 +1,7 @@
 # 打包宿主拆分实施状态
 
 本文件是 `build/packaging-host-20261113` 的活状态记录。时间使用本地时间（WSL）。
-阶段汇报经本地 Hyprial squire 路由发送到 Feishu；详细证据以仓库提交和测试输出为准。
+阶段汇报经本地 mobe squire 路由发送到 Feishu；详细证据以仓库提交和测试输出为准。
 
 ## 1. 基线
 
@@ -14,7 +14,7 @@
 
 | # | 问题 | 判定 | 处置 | 状态 |
 |---|---|---|---|---|
-| 1 | A 边界不干净，account bridge/onboarding 仍归 A | 成立，代码实际注入 `__hyprialAccount` | A-BOUNDARY + 主页面停止注入 + capability 移除 | 完成（代码+门禁） |
+| 1 | A 边界不干净，account bridge/onboarding 仍归 A | 成立，代码实际注入 `__mobeAccount` | A-BOUNDARY + 主页面停止注入 + capability 移除 | 完成（代码+门禁） |
 | 2 | setup-ui 技术形态未定死 | 部分成立：附录已定 plain ES modules，主文档/OWNERSHIP 冲突 | 统一口径 + setup-ui 契约 + no-gui 门 | 设计完成，待 P2 实现 |
 | 3 | `--target` 接口不可执行 | 成立（执行层） | 补解析/清理/失败语义 + `resolve-target.cjs` | 设计完成，待 P4 实现 |
 | 4 | 宿主契约没有版本化载体 | 部分成立：有 HTTP 版本，缺生命周期版本 | `NATIVE-HOST-CONTRACT.md` + C1 JSON/预检 | 设计完成，待 C1 |
@@ -42,12 +42,12 @@
 ### 2026-11-13 11:59 CST
 
 - 完成 Codex review 评估；确认 #1 不是文档问题：`windows.rs:130` 主窗口注入
-  `__hyprialAccount`，`main.json` 授予 `allow-account-invoke`。
+  `__mobeAccount`，`main.json` 授予 `allow-account-invoke`。
 - 新增 `A-BOUNDARY.md`、`A-BOUNDARY.json`、`NATIVE-HOST-CONTRACT.md`。
 - 改 `core::init_script(mobile, account_bridge)`：主窗口传 `false`，setup bridge 仍注入，
   legacy account helpers/assignment 用占位符按需插入；`main.json` 移除
   `allow-account-invoke`。
-- smoke 探针改为验证 setup bridge + 主页面无 `__hyprialAccount`；host_bridge ACL 测试改为
+- smoke 探针改为验证 setup bridge + 主页面无 `__mobeAccount`；host_bridge ACL 测试改为
   断言主页面没有 `account_invoke`。
 - 新增 `scripts/ci/check_packaging_host_boundary.py`、7 个单测、gate-python CI step。
 - 修复 upstream readiness fake sidecar 的 `launchNonce` fixture（原测试依赖缺失 nonce）。
@@ -157,7 +157,7 @@
 ### 2026-11-13 15:20 CST
 
 - W6 完成并合入 A：`48ec0d6be`。`preflight-target-contract.cjs` 现在从 target wheel
-  启动一个隔离 daemon（temp HYPRIAL_HOME/state/user、短 socket），等 ping/owner 后
+  启动一个隔离 daemon（temp MOBE_HOME/state/user、短 socket），等 ping/owner 后
   再启动 target request_http，断言 launch proof + catalog；失败清理 daemon/request-http。
 - 验证：preflight/target 测试 **39 passed**；边界门 PASS（115 paths）；结构门 PASS。
 - 仍 UNKNOWN：尚未用真实 C1 wheel 跑通 isolated target daemon（测试用 isolated-daemon
@@ -170,7 +170,7 @@
   启动 target wheel 的隔离 daemon（temp home/state/user/socket）→ 启动 target
   `request_http` → 断言 `launchNonce`/`hostContractVersion`/hostContract/phases/methods。
   结果 `ok:true`，`daemon.kind=isolated-target-wheel-daemon`，清理后无残留 root/进程。
-- 限制：该 wheel 是本地验证构建（C1a `431012be3`，`HYPRIAL_BUILD_ALLOW_GLIBC_RAISE=1`，
+- 限制：该 wheel 是本地验证构建（C1a `431012be3`，`MOBE_BUILD_ALLOW_GLIBC_RAISE=1`，
   manylinux_2_34），**不可发布**；Windows named-pipe、macOS POSIX 未实测；C1b wheel
   尚未重跑；完整 `buildTargetRelease` 成功路径仍 UNKNOWN。
 - 测试：preflight/target 39 passed；边界门 PASS；结构/模块门 PASS。
@@ -199,7 +199,7 @@
 - C2 最终验证：组合 focused suite **546 passed / 1 skipped**；与 15c0b3707 逐字节一致；
   结构/模块/ruff PASS；full pytest 15 分钟超时（EXIT=124），不算通过。
 - 已启动一次完整 `buildTargetRelease`（Linux host）：target = C1b worktree，
-  `--wheel` = C1b 本地验证 wheel，`--uv` pinned；目标目录 `/tmp/hyprial-c1b-pkg`。
+  `--wheel` = C1b 本地验证 wheel，`--uv` pinned；目标目录 `/tmp/mobe-c1b-pkg`。
   当前在后台运行，结果出来前不标记 PASS。
 - C1/C2 分支已推送：`d8fed9925` / `23e469f63`；A HEAD `fd4bdf644`。
 
@@ -230,7 +230,7 @@
 ### 2026-11-13 17:05 CST
 
 - 用户要求：**中期不跑 full pytest suite，不占本地资源**；改为 Mini 节点 worker 或 CI
-  集中跑。已通过 Hyprial 网络委派 `mini-backend-worker` 跑 C1/C2 full pytest，
+  集中跑。已通过 mobe 网络委派 `mini-backend-worker` 跑 C1/C2 full pytest，
   messageId `d9607525-b86c-59b6-b094-5b3e5d99be97`，不 push/PR/merge。
 - 本地只保留 focused suites；当前仅有一个已启动的完整 Linux 包构建在收尾，之后不再
   本地跑 full suite/重型全量。
@@ -258,7 +258,7 @@
 
 - **完整 Linux `buildTargetRelease` PASS**（BUILD_EXIT=0）：
   - target C1b `d8fed9925`，host A `8e3808b31`，payloadVersion `0.1.3-r999`
-  - installers：`/tmp/hyprial-c1b-pkg/Hyprial Desktop Prototype_0.1.3_amd64.deb`
+  - installers：`/tmp/mobe-c1b-pkg/mobe Desktop Prototype_0.1.3_amd64.deb`
     （sha256 `789b9026…`）、`…AppImage`（sha256 `b92008f0…`）
   - preflight：`hostContractVersion=1`、`externalPromotion=true`、isolated daemon
     `ownerSeen=true`；AppImage 已 repack，digest 读回一致
@@ -270,7 +270,7 @@
 ### 2026-11-13 14:20 CST
 
 - PR 2727 的 head 已从 `33ec5390` 前进到 `3b4e654a3`（+2 提交，非 `gui/` 部分只有
-  docs/notes 与 GLOSSARY，未改 `src/hyprial/**` 或 `contract/**`）。`origin/pr-2727`
+  docs/notes 与 GLOSSARY，未改 `src/mobe/**` 或 `contract/**`）。`origin/pr-2727`
   已 fetch 到新 head；W7 集成分支需要 rebase 到新 head 才能代表“当前 2727”。
 - 已通知 W7 代理在完成当前验证后 `git rebase --onto origin/pr-2727 33ec5390`，重跑
   focused；仍只本地、不 push/PR/merge。
@@ -289,9 +289,9 @@
 - 首次 2727 完整构建在 **wheel phase 失败**（BUILD_EXIT=1）：target `gui_build_hook`
   /`native_engine.platform_tag_for_floor` 要求 GLIBC_2.34，而声明 floor 是
   manylinux_2_17；不是 2727/C1/C2 代码缺陷，是本地宿主 glibc 限制。按既有本地验证
-  口径加 `HYPRIAL_BUILD_ALLOW_GLIBC_RAISE=1`（manylinux_2_34，**不可发布**）重跑；
+  口径加 `MOBE_BUILD_ALLOW_GLIBC_RAISE=1`（manylinux_2_34，**不可发布**）重跑；
   `build-failure.json` 已记录 phase=wheel、targetCommit。
-- 第二次构建后台运行（`bom96ua1o`，日志 `/tmp/hyprial-2727-build.log`）。
+- 第二次构建后台运行（`bom96ua1o`，日志 `/tmp/mobe-2727-build.log`）。
 
 ### 2026-11-13 14:35 CST
 
@@ -320,7 +320,7 @@
 - **2727 集成目标包 Linux 构建 PASS**（BUILD_EXIT=0）：
   - target `97e025a80`（PR 2727 head `3b4e654a3` + C1a/C1b/C2），target tree
     `02f051f0…`、guiTree `5e634498…`；host `7850bf3b5`（tree `d3f90062…`）
-  - wheel `hyprial-0.5.5.4+g97e025a-cp312-abi3-manylinux_2_34_x86_64.whl`
+  - wheel `mobe-0.5.5.4+g97e025a-cp312-abi3-manylinux_2_34_x86_64.whl`
     （sha256 `c794f403…`，27,406,138B）；payloadVersion `0.1.3-r999`
   - deb 83,800,380B sha256 `01807a66114c6a34f5bfcf90cf092ac688b8a923417f072338e3401259af0271`
   - AppImage 158,874,104B sha256 `973024fd069b2c360280583027e69e17978d5dcb142ce0b9cb263519e15bd18e`
@@ -329,9 +329,9 @@
     windowsPrivateAcl:false}`、isolated daemon `ownerSeen=true`/`phase=serving`、
     catalogDigest `sha256:a12d4174…`；guiDist 来源 `target-build`（treeDigest
     `148c3ce8…`）；AppImage repack 记录在 `verified.appImageRepack`
-  - 静态复核：AppImage 可解包；wheel 内 `hyprial/_gui/release.json` 的
+  - 静态复核：AppImage 可解包；wheel 内 `mobe/_gui/release.json` 的
     `sourceCommit=97e025a80…`、103 个 GUI 文件，确认包内是 2727 目标的 GUI
-- 限制：Linux 本地验证包，wheel 为 manylinux_2_34（`HYPRIAL_BUILD_ALLOW_GLIBC_RAISE=1`），
+- 限制：Linux 本地验证包，wheel 为 manylinux_2_34（`MOBE_BUILD_ALLOW_GLIBC_RAISE=1`），
   **不可发布**；Windows/macOS 未覆盖；真实 C1b promotion 到 GUI 页面会话连续性仍未
   端到端验证；harness 能力位仍 false。
 - 构建期间 A 工作树的后续提交只改状态文档（`19f9f2162`），provenance 记录的是构建启动时
@@ -340,10 +340,10 @@
 ### 2026-11-13 14:45 CST
 
 - 用户要求恢复 Mini 节点。诊断：Mini 主机与网络正常（`api.hyprial.ai` 200、
-  `code.hyprial.com` 200、Tailscale 在线，节点地址已脱敏），但 hyprial daemon **没有在跑**。
-  活动 home 是 `~/.hyprial-mini-r2`；`daemon-health.json` 最后写入 14:01，socket 不存在。
+  `code.hyprial.com` 200、Tailscale 在线，节点地址已脱敏），但 mobe daemon **没有在跑**。
+  活动 home 是 `~/.mobe-mini-r2`；`daemon-health.json` 最后写入 14:01，socket 不存在。
   之前的 full pytest 委派（13:56 fetched）很可能在 14:01 daemon 停止时被中断。
-- 已在 Mini 执行 `hyprial daemon start`（pid 2012，version 0.5.5.3.3+gb7d56d6，
+- 已在 Mini 执行 `mobe daemon start`（pid 2012，version 0.5.5.3.3+gb7d56d6，
   owner 为包装线负责人，标识已脱敏）；当前 `restoring`，本地 `agent list` 显示 squire、
   mini-packaging-worker、mini-backend-worker、mini-gui-worker、gui-verifier 等 10 个 agent
   均 online；orgfs 正在重同步（部分 supplier no-reply 后已 recovered）。
@@ -351,7 +351,7 @@
   presence 传播）：
   - macOS 2727 集成包 → `mini-packaging-worker`（`20004788…`）
   - C1/C2 full pytest 重跑 → `mini-backend-worker`（`a20a993a…`）
-- 本机 `hyprial host list` 已能看到 Mini 节点（设备名已脱敏），但状态仍 `unknown`，
+- 本机 `mobe host list` 已能看到 Mini 节点（设备名已脱敏），但状态仍 `unknown`，
   `message targets` 尚不可见；继续等 presence 收敛，再确认派单送达。
 
 ### 2026-11-13 14:55 CST
@@ -394,17 +394,17 @@
 
 - **macOS 2727 集成包 PASS**（Mini `mini-packaging-worker`，attempt 2）：
   - target `97e025a80`（tree `02f051f0…`、guiTree `5e634498…`）、host `7850bf3b5`
-  - DMG `Hyprial Desktop Prototype_0.1.3_aarch64.dmg` 61,811,526B
+  - DMG `mobe Desktop Prototype_0.1.3_aarch64.dmg` 61,811,526B
     sha256 `19c2a6ecccaed7cc4ec5d90ff142fb92caf40c4fa0df803a9e1b18e052460013`；
     `hdiutil verify` exit 0（CRC32 VALID）
-  - wheel `hyprial-0.5.5.4+g97e025a-cp312-abi3-macosx_13_0_arm64.whl`；
+  - wheel `mobe-0.5.5.4+g97e025a-cp312-abi3-macosx_13_0_arm64.whl`；
     preflight `hostContractVersion=1`、`externalPromotion=true`、隔离 daemon
     `ownerSeen=true`/`phase=serving`；`verifyBundle` valid，ad-hoc 签名、未 notarize
   - attempt 1 在 wheel 失败：`TailcatWheelError: no sidecar binary for darwin/arm64`
-    （无 `HYPRIAL_TAILCAT_PREBUILT`、无 go 工具链）；attempt 2 用目标源码 + 本地 Go
-    1.27.1 离线模块缓存重建 tailcat，经 `HYPRIAL_TAILCAT_PREBUILT` 传入，未改源码
+    （无 `MOBE_TAILCAT_PREBUILT`、无 go 工具链）；attempt 2 用目标源码 + 本地 Go
+    1.27.1 离线模块缓存重建 tailcat，经 `MOBE_TAILCAT_PREBUILT` 传入，未改源码
   - 未做 mount/install/launch/login；GUI 旅程 UNKNOWN；证据
-    `/Volumes/HyprialDev/packaging-evidence/mac-2727-integration-97e025a80-20261113/`
+    `/Volumes/MobeDev/packaging-evidence/mac-2727-integration-97e025a80-20261113/`
 - **新 PR 的 pr-hygiene 已全绿**：#2734/#2735/#2736 的正文首行补
   `Submitted-by: agent:<owner>:<device>:squire`（真实 URI 已脱敏）后重跑，
   三个 PR hygiene 均 success；其余 CI 仍在跑。
@@ -433,9 +433,9 @@
 - 清理（保留证据）：删除 agent `state/xdg/cache`、各 agent home 的 `Library/Caches`、
   `~/Library/Caches/{uv,go-build,Google}`；把 `rebuild/worker-bootstrap-20261105` 与
   `mini-packaging-worker/workspace/evidence` 移到
-  `/Volumes/HyprialDev/hyprial-mini-archive-20261113/`。Data volume 现在 **16Gi free**
+  `/Volumes/MobeDev/mobe-mini-archive-20261113/`。Data volume 现在 **16Gi free**
   （92%）。
-- 重新 `hyprial daemon start`：pid 33102、`restoring`；正在观察 home lease 稳定性与
+- 重新 `mobe daemon start`：pid 33102、`restoring`；正在观察 home lease 稳定性与
   presence。上一次 full pytest 重发任务 `29c50537…` 因 Mini 不可见而 queued；
   等 presence 恢复后应自动送达。
 - 另：Mini `mini-backend-worker` 上一 turn 以 `HARNESS_TRANSIENT_FAILURE`
@@ -447,11 +447,11 @@
   - target `1f4aab6daefeb75d68092b0b4d87f44209be5167`（= 97e025a80 + Windows
     exec-bit 修复 cherry-pick；tree `4a108d70…`、guiTree `5e634498…`）、host
     `7850bf3b5`（tree `d3f90062…`，dirty=false）
-  - installer `D:\hyprial-win-tools\packaging-verify-20261113-pkg3\out\Hyprial Desktop
+  - installer `D:\mobe-win-tools\packaging-verify-20261113-pkg3\out\mobe Desktop
     Prototype_0.1.3_x64-setup.exe`，60,514,515B，NSIS win-x64，sha256
     `26c968f195fc391a1c4950db30f905b4fbf99c1f1f7739e7313755728769b6d2`（WSL 侧
     `/mnt/d/...` 复核一致）
-  - wheel `hyprial-0.5.5.4+g1f4aab6-cp312-abi3-win_amd64.whl`（26,888,192B，
+  - wheel `mobe-0.5.5.4+g1f4aab6-cp312-abi3-win_amd64.whl`（26,888,192B，
     sha256 `18197bf0…`）；preflight `hostContractVersion=1`、`externalPromotion=true`、
     `transport=windows-pipe`、`ownerSeen=true`、phase serving；build exit 0（945s）
   - attempt 3a：wheel 阶段已过（确认 exec-bit 修复有效），contract 阶段因隔离 `TMP`
@@ -464,7 +464,7 @@
 ### 2026-11-13 15:30 CST
 
 - 用户要求 Windows/macOS 两个 2727 包放在一个目录：已交付
-  `D:\hyprial-2727-win-mac-20261113\`（WSL `/mnt/d/hyprial-2727-win-mac-20261113/`），
+  `D:\mobe-2727-win-mac-20261113\`（WSL `/mnt/d/mobe-2727-win-mac-20261113/`），
   含 `x64-setup.exe`、`mac/…aarch64.dmg`、provenance、报告、`SHA256SUMS.txt`、README；
   `sha256sum -c` 两个包 OK。zip 已按用户要求删除。
 - Mini daemon 自 15:10 重启后保持 running（pid 33102），Data volume 14Gi free；
@@ -497,7 +497,7 @@
 - **Mini full pytest 完成（C1，macOS arm64）**：`PYTEST_EXIT=1`，
   **99 failed / 26,952 passed / 156 skipped / 7 xfailed / 2 xpassed / 14 errors**，
   14m40s；日志与 XML 在
-  `/Volumes/HyprialDev/HyprialOS/.smoke/c1-c2-full-pytest-20261113/run-20261113T0711Z/c1/`
+  `/Volumes/MobeDev/HyprialOS/.smoke/c1-c2-full-pytest-20261113/run-20261113T0711Z/c1/`
   （`pytest.log` 180KB、`pytest.xml` 4.9MB）。
   **不是 PASS**；失败清单尚未分类，不能归因到 C1 或基线。C2 的 full suite 未跑。
 - 按计划先出包；full pytest 的分类放到包验证之后（必要时用 dev 基线同机对照）。
@@ -527,7 +527,7 @@
   期望 `{ok:true,current:boolean}`；A 宿主只实现了 `/daemon/session` 与
   `/daemon/session/logout`，每次 404 触发 reconnect overlay。
 - A 修复 `a3156e3f8`（PR #2735）：新增 `/daemon/session/status`，校验 business
-  cookie + `x-hyprial-view` + `x-hyprial-generation`，有效返回 current:true，
+  cookie + `x-mobe-view` + `x-mobe-generation`，有效返回 current:true，
   generation 过期返回 current:false；`cargo check`/fmt PASS，gui_host 测试 36 passed。
 - v4 打包：host `a3156e3f8`，macOS target `34f6d9487`、Windows target `e2f3946a0`；
   v2/v3 包作废、不交付。Mini 上的 v2 app 已退出，等 v4 安装。
@@ -538,7 +538,7 @@
 
 - **macOS v4 已安装到 Mini**：DMG 61,810,817B sha256 `1587feb8…`；app 二进制
   sha256 `4c5d5800…` 与构建报告一致；host `a3156e3f8`、target `34f6d9487`；启动
-  5 秒内 ready，无 `startup-error.json`；当前在 setup 页等用户点“进入 Hyprial”。
+  5 秒内 ready，无 `startup-error.json`；当前在 setup 页等用户点“进入 mobe”。
   v2/v3 包作废，不交付。
 - Windows v4 正在 pkg4 下构建（日志 `61-v4b.log`，17:03 起）。
 - 旧 C1a 代理补报（完成通知）：C1 分支 HEAD `e3c1c5533`；full suite 在 14% 停下
@@ -572,14 +572,14 @@
 
 - Windows v4（host `a3156e3f8`、target `e2f3946a0`）attempt 1 在 `contract` 阶段失败：
   `CONTRACT_MISMATCH: target contract preflight failed: EBUSY: resource busy or locked,
-  rmdir '...tmp-private-v4\hyprial-pf-…'`。这是 `preflight-target-contract.cjs` 在
+  rmdir '...tmp-private-v4\mobe-pf-…'`。这是 `preflight-target-contract.cjs` 在
   Windows 上 `taskkill /T /F` 后立即 `fs.rm` 的回收竞态，不是源码/契约断言失败；
   同一目标 v3 也遇到、v2（不同目标）通过。attempt 2（`61-v4b`）已用新空输出目录和
   新私有 TMP 重跑，正在编译 Rust。
 - 该 EBUSY 竞态需在 A 的 preflight 里加删目录重试/等待进程退出（作为后续小修复，
   不阻塞本包；若 v4b 仍失败则先修再出 v5）。
 - macOS v4（用户已验证正常的版本）就是交付版本；Windows v4b 成功后一起更新
-  `D:\hyprial-2727-win-mac-20261113\`。
+  `D:\mobe-2727-win-mac-20261113\`。
 
 ### 2026-11-13 17:35 CST
 
@@ -589,7 +589,7 @@
   wheel `0.5.5.4+ge2f3946`；preflight `hostContractVersion=1`、`externalPromotion=true`、
   `transport=windows-pipe`、`ownerSeen=true`。attempt 1 的 EBUSY 是 preflight 回收竞态，
   attempt 2 通过；该竞态仍需给 `preflight-target-contract.cjs` 加删除重试（后续小修）。
-- **交付目录已更新为 v4**：`D:\hyprial-2727-win-mac-20261113\`
+- **交付目录已更新为 v4**：`D:\mobe-2727-win-mac-20261113\`
   - Windows `…_x64-setup.exe` 60,513,532B sha256 `ecc04281…`
   - macOS `mac/…_aarch64.dmg` 61,810,817B sha256 `1587feb8…`
   - `SHA256SUMS.txt` 两个包 `sha256sum -c` OK；README/两平台 provenance/报告已同步
@@ -623,7 +623,7 @@
 - **macOS v5 BUILD SUCCESS**：DMG 61,811,406B sha256
   `cd7cb6945389abec6afb9f77d50e4b8df74ffe9908698038582016ad50754ea1`；
   target `1250e90d0`、host `d8fd718bc`；app 二进制 `4ba7db05…`。已替换 Mini 上的 v4
-  并启动，等用户点“进入 Hyprial”后验证登出→登录页。
+  并启动，等用户点“进入 mobe”后验证登出→登录页。
 - Windows v5 构建已启动（`70-v5` 日志）；v4 及更早包作废，不交付。
 - v5 的登出修复 = intg `d87577360`/`1250e90d0`（serve_gui logout reopen）+
   A `d8fd718bc`（authority 变化时退役业务会话，status current:false）。真实登出旅程
@@ -632,7 +632,7 @@
 ### 2026-11-13 18:05 CST
 
 - Windows v5 attempt 1 再次在 contract 阶段撞到预检 EBUSY（`tmp-private-v5\
-  hyprial-pf-4EwDuJ`），与 v3/v4 同一竞态；不是源码/契约失败。已请求 stock retry
+  mobe-pf-4EwDuJ`），与 v3/v4 同一竞态；不是源码/契约失败。已请求 stock retry
   （`out-v5b`/`tmp-private-v5b`，`71-v5b` 已在构建）。
 - A 修复 `0582887e0`：`preflight-target-contract.cjs` 的 `stopChild` 在 Windows
   taskkill 后等待子进程释放，`removeRoot` 对 EBUSY/EPERM/EACCES/ENOTEMPTY 重试；
@@ -647,7 +647,7 @@
   `5574c9295574fc3762e05b8ba1aee8f0b6d3b7d47261d460b64c1f23765fd38a`；
   preflight `hostContractVersion=1`、`externalPromotion=true`、`windows-pipe`、
   `ownerSeen=true`。
-- **交付目录已更新为 v5**：`D:\hyprial-2727-win-mac-20261113\`
+- **交付目录已更新为 v5**：`D:\mobe-2727-win-mac-20261113\`
   - Windows `…_x64-setup.exe` 60,527,314B sha256 `5574c929…`
   - macOS `mac/…_aarch64.dmg` 61,811,406B sha256 `cd7cb694…`
   - `SHA256SUMS.txt` 两个包 `sha256sum -c` OK；README/两平台 provenance/报告已同步
@@ -749,15 +749,15 @@
 
 | 平台 | target | host | 产物 | 字节 | sha256 |
 |---|---|---|---|---|---|
-| Linux | `97e025a80` | `7850bf3b5` | deb `Hyprial Desktop Prototype_0.1.3_amd64.deb` | 83,800,380 | `01807a66114c6a34f5bfcf90cf092ac688b8a923417f072338e3401259af0271` |
+| Linux | `97e025a80` | `7850bf3b5` | deb `mobe Desktop Prototype_0.1.3_amd64.deb` | 83,800,380 | `01807a66114c6a34f5bfcf90cf092ac688b8a923417f072338e3401259af0271` |
 | Linux | `97e025a80` | `7850bf3b5` | AppImage `…_amd64.AppImage` | 158,874,104 | `973024fd069b2c360280583027e69e17978d5dcb142ce0b9cb263519e15bd18e` |
 | macOS arm64 | `97e025a80` | `7850bf3b5` | DMG `…_aarch64.dmg` | 61,811,526 | `19c2a6ecccaed7cc4ec5d90ff142fb92caf40c4fa0df803a9e1b18e052460013` |
 | Windows x64 | `1f4aab6da`（+winfix） | `7850bf3b5` | NSIS `…_x64-setup.exe` | 60,514,515 | `26c968f195fc391a1c4950db30f905b4fbf99c1f1f7739e7313755728769b6d2` |
 
-路径：Linux `/tmp/hyprial-2727-pkg/`；macOS
-`/Volumes/HyprialDev/packaging-evidence/mac-2727-integration-97e025a80-20261113/artifacts/`；
-Windows `D:\hyprial-win-tools\packaging-verify-20261113-pkg3\out\`（WSL 可见 `/mnt/d/…`）。
+路径：Linux `/tmp/mobe-2727-pkg/`；macOS
+`/Volumes/MobeDev/packaging-evidence/mac-2727-integration-97e025a80-20261113/artifacts/`；
+Windows `D:\mobe-win-tools\packaging-verify-20261113-pkg3\out\`（WSL 可见 `/mnt/d/…`）。
 
-限制：全部是验证包，不可发布。Linux wheel 为 manylinux_2_34（`HYPRIAL_BUILD_ALLOW_GLIBC_RAISE=1`）；
+限制：全部是验证包，不可发布。Linux wheel 为 manylinux_2_34（`MOBE_BUILD_ALLOW_GLIBC_RAISE=1`）；
 macOS 为 ad-hoc 签名、未 notarize；Windows 未安装/未启动；三平台均未做真实登录/聊天 E2E
 与 GUI 旅程验收；Windows 目标多一个 winfix 提交。

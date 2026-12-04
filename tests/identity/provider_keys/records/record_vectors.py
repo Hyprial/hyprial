@@ -10,7 +10,7 @@ import hashlib
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 
-from hyprial.identity import UserKey
+from mobe.identity import UserKey
 
 NOTICE = "PUBLIC SYNTHETIC TEST KEYS ONLY; never use these keys in production"
 OWNER = "test-sub"
@@ -19,9 +19,9 @@ RECIPIENT_PRIVATE = bytes(range(32, 64))
 KEY_ID = "pk.mfrggzdfmztwq2lknnwg23tpob"
 AGENT = "12345678-1234-4234-8234-123456789abc"
 DAY_MS = 24 * 60 * 60 * 1000
-RECORD_PURPOSE = b"hyprial/provider-key/record/v1"
-GRANT_PURPOSE = b"hyprial/provider-key/grant/v1"
-ENVELOPE_PURPOSE = b"hyprial/provider-key/envelope/v1"
+RECORD_PURPOSE = b"mobe/provider-key/record/v1"
+GRANT_PURPOSE = b"mobe/provider-key/grant/v1"
+ENVELOPE_PURPOSE = b"mobe/provider-key/envelope/v1"
 
 
 def b64(value):

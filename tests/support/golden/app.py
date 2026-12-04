@@ -52,29 +52,29 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark import LarkSdkGateway
-from hyprial.daemon.impl.application import DaemonApplication, _LocalPresence
-from hyprial.daemon.impl.configuration.identity import normalize_agent_recipient
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.adapters.lark import LarkSdkGateway
+from mobe.daemon.impl.application import DaemonApplication, _LocalPresence
+from mobe.daemon.impl.configuration.identity import normalize_agent_recipient
+from mobe.daemon.impl.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     HoldPolicy,
     LocalFirstDeliveryTransport,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.links.io import (
+from mobe.daemon.impl.inbox.links.io import (
     CorrelatedInboxEventRouter,
     InboxDeliveryIoAdapter,
 )
-from hyprial.daemon.impl.pac.actors.daemon import DaemonPacNotificationSender
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.daemon.impl.user_agent import CREATED, PRESENT, run_user_agent_ensure
-from hyprial.daemon.impl.user_agent.local_target import bind_local_user_target
-from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
-from hyprial.identity.impl.agents import addressing
-from hyprial.identity import org_space_name
-from hyprial.kernel import canonical_agent_uri
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.pac.actors.daemon import DaemonPacNotificationSender
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.user_agent import CREATED, PRESENT, run_user_agent_ensure
+from mobe.daemon.impl.user_agent.local_target import bind_local_user_target
+from mobe.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from mobe.identity.impl.agents import addressing
+from mobe.identity import org_space_name
+from mobe.kernel import canonical_agent_uri
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 from tests.support.golden.snapshot import Golden
 from tests.support.orgfs_fakes.app import OrgFsWithMeta
 from tests.support.actor_hosts import new_actor_host
@@ -269,7 +269,7 @@ def release_determinism() -> None:
 
     real = {"uuid4": _REAL_UUID4, "time": _REAL_TIME, "time_ns": _REAL_TIME_NS}
     for name, module in list(sys.modules.items()):
-        if not name.startswith("hyprial") or module is None:
+        if not name.startswith("mobe") or module is None:
             continue
         namespace = getattr(module, "__dict__", {})
         for attribute, value in list(namespace.items()):
@@ -297,7 +297,7 @@ def pin_determinism(
     monkeypatch.setattr(time, "time", clock.time)
     monkeypatch.setattr(time, "time_ns", clock.time_ns)
     for name, module in list(sys.modules.items()):
-        if not name.startswith("hyprial") or module is None:
+        if not name.startswith("mobe") or module is None:
             continue
         namespace = getattr(module, "__dict__", {})
         for attribute, value in list(namespace.items()):
@@ -454,7 +454,7 @@ def build_golden_daemon(
     # refactor, not addressing, so the harness pins the name form; release's
     # own suites cover the id-form default.  Listed under harnessArtifacts.
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", id_form)
-    monkeypatch.setenv("HYPRIAL_SENDER_AUTH_MODE", "enforce")
+    monkeypatch.setenv("MOBE_SENDER_AUTH_MODE", "enforce")
     del bypass, links
     gateway = ChatGateway()
     monkeypatch.setattr(
@@ -470,7 +470,7 @@ def build_golden_daemon(
         node_id=node,
         owner=OWNER,
         user_id=OWNER_UID,
-        hyprial_home=home,
+        mobe_home=home,
         **daemon_dependencies(),
     )
     try:

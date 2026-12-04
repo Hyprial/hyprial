@@ -10,7 +10,7 @@ def bounded_repr(value: object, *, per_key: int = 220) -> str:
     """Render a probe result so every key survives the report's length cap.
 
     ⚠️ This exists because of a specific loss. `Report.add` trims a detail to a
-    thousand characters, and `hyprial daemon status --json` puts `daemon` and `zenoh` before
+    thousand characters, and `mobe daemon status --json` puts `daemon` and `zenoh` before
     `connectors`. Since endpoints stopped being persisted, that `zenoh` value
     carries forty-odd tailnet addresses and eats the whole budget on its own --
     so the E2E-006 and E2E-012 restart-restore failures reported the daemon as

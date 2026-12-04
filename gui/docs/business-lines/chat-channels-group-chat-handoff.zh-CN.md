@@ -56,7 +56,7 @@
 ## 6. 剩余缺口
 
 - `connected-chat.ts` 恢复既有代码换行后为 970 行（低于 1000 行硬上限），后续群逻辑继续留在 `impl/group/`，不再往 `connected-chat.ts` 叠加功能。
-- 后端 B1（`memberNames`）已随 PR #3036 合入并接入 `message-read-api.ts` 与 `group-chat.ts`；Contract Mock 下用示例参数 `conversations.create`（`a.<id>` 成员）与 `conversations.members.remove`（含移除 `worker`）均可按新契约走通，第 2/3 片 `conversations.post` 已通过契约 `x-hyprial-mock-echo` 回显 `idempotencyKey → operationId`，尚余 B4 主体差异待处理。
+- 后端 B1（`memberNames`）已随 PR #3036 合入并接入 `message-read-api.ts` 与 `group-chat.ts`；Contract Mock 下用示例参数 `conversations.create`（`a.<id>` 成员）与 `conversations.members.remove`（含移除 `worker`）均可按新契约走通，第 2/3 片 `conversations.post` 已通过契约 `x-mobe-mock-echo` 回显 `idempotencyKey → operationId`，尚余 B4 主体差异待处理。
 - 聊天页入口 `initialize` 存量多请求问题仍由后续重构另行处理。
 
 ---
@@ -96,7 +96,7 @@
 ## 3. 单套 GUI 交付检查
 
 - **预览与正式入口**：继续共用 `ConnectedChatPage.tsx`、`AgentChatSection.tsx` 与 `ChatComposer.tsx`。
-- **数据源与能力差异**：`capabilities.tsx` 通过具名工厂方法 `createGroupPostApiFromClient(client, { access: methodAccess })` 注入 `groupPost`（未新增内联箭头函数）。Contract Mock 已按契约 `x-hyprial-mock-echo`（`idempotencyKey → operationId`）把请求键回显到 `conversations.post` 成功应答中，前端发送在预览中可确认成功并清空草稿。
+- **数据源与能力差异**：`capabilities.tsx` 通过具名工厂方法 `createGroupPostApiFromClient(client, { access: methodAccess })` 注入 `groupPost`（未新增内联箭头函数）。Contract Mock 已按契约 `x-mobe-mock-echo`（`idempotencyKey → operationId`）把请求键回显到 `conversations.post` 成功应答中，前端发送在预览中可确认成功并清空草稿。
 - **生产隔离**：未修改 `gui/src/dev/`，未新增方法名分派或跳过应答校验。
 
 ## 4. 验证记录与未测范围

@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 from pycrdt import Doc, Map
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.membership import (
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.membership import (
     LocalWrite,
     MemberRow,
     ProtectionPolicy,
@@ -22,7 +22,7 @@ from hyprial.daemon.impl.orgfs.membership import (
     readded_at,
     write_space,
 )
-from hyprial.identity import protected_directory_doc_id, protected_directory_node_id
+from mobe.identity import protected_directory_doc_id, protected_directory_node_id
 from tests.daemon.orgfs.membership.support import ORG_NAME, OWNER, SPACE_ID, StaticView
 
 ALICE = "user:alice"

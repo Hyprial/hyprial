@@ -18,7 +18,7 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import OrgFs, OrgFsError
+from mobe.daemon.impl.orgfs import OrgFs, OrgFsError
 
 from ..support import eventually
 

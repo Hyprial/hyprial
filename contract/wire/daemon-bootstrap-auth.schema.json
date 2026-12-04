@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hyprial.com/hyprial/daemon-bootstrap-auth.schema.json",
-  "title": "hyprial daemon bootstrap/control channel version 1",
+  "$id": "https://hyprial.com/mobe/daemon-bootstrap-auth.schema.json",
+  "title": "mobe daemon bootstrap/control channel version 1",
   "description": "One newline-delimited UTF-8 JSON frame on the daemon-owned control socket. Frames are 1..65536 bytes excluding the newline. Duplicate keys, non-finite numbers, non-UTF-8 bytes, non-object values and any request field outside the exact set are rejected before state changes. Request frames are strict; clients ignore unknown response fields but must validate all documented required fields. See daemon-bootstrap-auth.md for peer identity, proof, receipt, stale-socket and catalog-gate rules.",
   "$defs": {
     "text": {
@@ -160,7 +160,7 @@
         "version": {"const": 1},
         "type": {"const": "hello"},
         "sessionId": {"$ref": "#/$defs/text"},
-        "protocol": {"const": "hyprial-gui-ipc"},
+        "protocol": {"const": "mobe-gui-ipc"},
         "protocolVersion": {"const": 2},
         "ipcFrameVersion": {"const": 2},
         "phase": {"enum": ["serving", "bootstrap"]},

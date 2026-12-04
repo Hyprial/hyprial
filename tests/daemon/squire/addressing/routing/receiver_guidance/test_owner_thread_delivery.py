@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.user_delivery.receiver import (
+from mobe.daemon.impl.adapters.user_delivery.receiver import (
     NO_USER_AGENT_TARGET_MESSAGE,
     ReceiverUserDelivery,
     UserDeliveryLedger,
@@ -23,7 +23,7 @@ from hyprial.daemon.impl.adapters.user_delivery.receiver import (
     UserDeliveryTarget,
     is_user_target,
 )
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 from ..support import _request
 
@@ -89,7 +89,7 @@ def test_the_receiver_no_longer_mints_squire_specific_codes() -> None:
     import ast
     import inspect
 
-    from hyprial.daemon.impl.adapters.user_delivery import receiver as addressing
+    from mobe.daemon.impl.adapters.user_delivery import receiver as addressing
 
     tree = ast.parse(inspect.getsource(addressing))
     minted = {
@@ -110,7 +110,7 @@ def test_mixed_versions_exchange_the_unchanged_v1_result_frame() -> None:
 
     import json
 
-    from hyprial.daemon.impl.adapters.user_delivery.receiver import (
+    from mobe.daemon.impl.adapters.user_delivery.receiver import (
         UserDeliveryResult,
         encode_user_result,
     )
@@ -122,7 +122,7 @@ def test_mixed_versions_exchange_the_unchanged_v1_result_frame() -> None:
         "schema", "message_id", "accepted", "native_message_id", "duplicate",
         "code", "message", "definitely_not_sent",
     }
-    assert frame["schema"] == "hyprial-user-delivery-result/v1"
+    assert frame["schema"] == "mobe-user-delivery-result/v1"
     assert frame["code"] == "TARGET_UNRESOLVED"
 
 

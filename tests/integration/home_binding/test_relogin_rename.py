@@ -12,15 +12,15 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.onboarding.account_lifecycle import (
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
-from hyprial.daemon.impl.onboarding.operations import OperationService
-from hyprial.daemon.impl.onboarding.runtime import BootstrapRuntime
-from hyprial.daemon.impl.request_catalog.onboarding import CallContext, Surface
-from hyprial.identity import (
+from mobe.daemon.impl.onboarding.operations import OperationService
+from mobe.daemon.impl.onboarding.runtime import BootstrapRuntime
+from mobe.daemon.impl.request_catalog.onboarding import CallContext, Surface
+from mobe.identity import (
     DIFFERENT_ACCOUNT_REASON,
     HOME_ACCOUNT_MIGRATION_GUIDE,
     LEGACY_BUSINESS_DATABASES,
@@ -40,12 +40,12 @@ from hyprial.identity import (
     remove_logout_artifacts,
     write_device_record,
 )
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services
-from hyprial.shell.impl.cli.commands.common.support import CliError
-from hyprial.shell.impl.cli.commands.login import first_login
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.kernel import ipc_errors
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services
+from mobe.shell.impl.cli.commands.common.support import CliError
+from mobe.shell.impl.cli.commands.login import first_login
+from mobe.shell.impl.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc
@@ -160,7 +160,7 @@ def test_bootstrap_home_account_conflict_projects_identity_conflict_and_cli_erro
 ) -> None:
     """Bootstrap login projects ``HOME_ACCOUNT_CONFLICT`` to ``IDENTITY_CONFLICT`` with zero writes."""
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path)
     populate_legacy_item(home, "state/agents.sqlite3")
     config = FakeOidcConfig(pending_polls=0, sub=OTHER_UID, preferred_username="bob")
@@ -258,7 +258,7 @@ def test_serving_relogin_driven_and_polled_reject_different_uid_zero_writes(
 ) -> None:
     """Serving relogin rejects different-uid login on both driven and polled paths."""
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path)
     populate_legacy_item(home, "state/inbox.sqlite3")
     service = OperationService.open(tmp_path / "operations")
@@ -334,7 +334,7 @@ def test_serving_relogin_and_post_logout_bootstrap_rename_update_status_username
 ) -> None:
     """Same-uid rename updates ``onboarding.status.username`` while preserving ``owner``."""
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     serving_home = create_home(tmp_path, "serving-home")
     seeded = _seed_business_tree(serving_home)
     service = OperationService.open(tmp_path / "operations")
@@ -468,7 +468,7 @@ def test_daemon_startup_omits_ping_migration_and_never_rewrites_databases(
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id="l3-node",
-        hyprial_home=home,
+        mobe_home=home,
         owner=PRIMARY_OWNER,
         **_deep_module_daemon_dependencies(),
     )
@@ -505,13 +505,13 @@ def test_daemon_startup_omits_ping_migration_and_never_rewrites_databases(
 def test_serving_and_bootstrap_share_the_default_conflict_reason() -> None:
     """A ``HOME_ACCOUNT_CONFLICT`` without a usable reason reads the same on both surfaces."""
 
-    from hyprial.daemon.impl.application.onboarding.lifecycle.relogin import (
+    from mobe.daemon.impl.application.onboarding.lifecycle.relogin import (
         _translated_identity_error,
     )
-    from hyprial.daemon.impl.onboarding.lifecycle.identity import (
+    from mobe.daemon.impl.onboarding.lifecycle.identity import (
         project_home_account_conflict,
     )
-    from hyprial.identity import IdentityError, IdentityPublicState
+    from mobe.identity import IdentityError, IdentityPublicState
 
     expected = home_account_conflict_message(DIFFERENT_ACCOUNT_REASON)
     serving = _translated_identity_error(
@@ -537,7 +537,7 @@ def test_serving_relogin_binds_a_logged_in_pre_l3_home(
 ) -> None:
     """The KP-121 workaround: daemon relogin on a logged-in home without ``homeAccount``."""
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path, "pre-l3-home")
     seeded = _seed_business_tree(home)
     service = OperationService.open(tmp_path / "operations")

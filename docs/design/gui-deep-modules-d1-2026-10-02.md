@@ -1,4 +1,4 @@
-# 独立 Hyprial GUI：深模块重构 checkpoint（D1）
+# 独立 mobe GUI：深模块重构 checkpoint（D1）
 
 ## 目标与授权
 
@@ -75,7 +75,7 @@ Luna Client：client/**、plugins/**、tests/client*.test.mjs、tests/runtime*.t
 
 ## 后续阶段
 
-Python 重构和本 GUI checkpoint 并行。接下来先审阅两个产品树的真实公共面，再在干净联合 checkout 做真实 Hyprial 端口/受信 agent 工具接线；发行/desktop/数据连续性/回滚另行验收后才能考虑删除旧代码。
+Python 重构和本 GUI checkpoint 并行。接下来先审阅两个产品树的真实公共面，再在干净联合 checkout 做真实 mobe 端口/受信 agent 工具接线；发行/desktop/数据连续性/回滚另行验收后才能考虑删除旧代码。
 
 D2 的最小开发任务是实现一个消费 Python 重构后公共面的真实 adapter，与当前 mock 保持同一端口；另由认证组合根生成 user/agent context 并将 Studio registry 接入真实执行边界。SessionActor 的 lifecycle/list/runtime 投影不等于正文/tool history 权威，接入前必须分别定位提供者。不要在 Node 增建第二套 durable session/turn/inbox owner。
 

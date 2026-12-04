@@ -28,10 +28,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.inbox import InboxService
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.kernel import DaemonRequestError
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.inbox import InboxService
+from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.kernel import DaemonRequestError
+from mobe.kernel import ipc_errors
 from tests.kernel.actors.identity.support import PI_WORKER, application as identity_application
 from ...support import (
     LoopbackTransport,
@@ -71,10 +71,10 @@ def _isolated_daemon_environment(tmp_path: Path, monkeypatch) -> None:  # type: 
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("HYPRIAL_HOME", str(home / ".hyprial"))
+    monkeypatch.setenv("MOBE_HOME", str(home / ".mobe"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(tmp_path / "isolated.sock"))
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
 
 
 def _message(
@@ -142,7 +142,7 @@ def _seed_notice(
         InboxMessage(
             message_id=message_id,
             conversation_id=f"conversation-{message_id}",
-            sender="system:hyprial:node-1",
+            sender="system:mobe:node-1",
             recipient=_reader(app),
             payload=json.dumps(
                 {"message": text or f"notice-{message_id}", "systemNotice": True}
@@ -504,7 +504,7 @@ def test_cursor_replay_keeps_live_members_and_drops_settled_members(
 def test_over_budget_batch_uses_one_private_full_body_spill(
     tmp_path: Path, monkeypatch
 ) -> None:  # type: ignore[no-untyped-def]
-    monkeypatch.setenv("HYPRIAL_INBOX_BATCH_INLINE_BYTES", "1024")
+    monkeypatch.setenv("MOBE_INBOX_BATCH_INLINE_BYTES", "1024")
     app = _ready(tmp_path)
     first_body = "alpha-秘密-" * 300
     second_body = "omega-" * 300

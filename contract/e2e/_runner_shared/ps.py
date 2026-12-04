@@ -89,5 +89,5 @@ def ps_from_env(env: Mapping[str, str], *, timeout: float = 30.0) -> dict[str, A
     if configured:
         state_dir = Path(configured)
     else:
-        state_dir = Path(env["HYPRIAL_HOME"]) / "state"
+        state_dir = Path(env["MOBE_HOME"]) / "state"
     return ps_from_socket(state_dir / "daemon.sock")

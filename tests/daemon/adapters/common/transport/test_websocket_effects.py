@@ -6,7 +6,7 @@ import pytest
 import websockets
 from websockets.exceptions import ConnectionClosed
 
-from hyprial.daemon.impl.adapters.common.transport import (
+from mobe.daemon.impl.adapters.common.transport import (
     WebSocketCloseOrigin,
     WebSocketLocalClose,
     WebSocketOpenError,

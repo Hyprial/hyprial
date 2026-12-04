@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 
-from hyprial.kernel import LarkGatewayConfig
+from mobe.kernel import LarkGatewayConfig
 
 
 def _gateway(name: str) -> LarkGatewayConfig:

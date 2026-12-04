@@ -14,12 +14,12 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog.org import ORG_BINDINGS
-from hyprial.daemon.impl.request_catalog.registry import (
+from mobe.daemon.impl.request_catalog.org import ORG_BINDINGS
+from mobe.daemon.impl.request_catalog.registry import (
     METHOD_REGISTRY,
     MethodRegistry,
 )
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 _EXPECTED = (
     "hosts",
@@ -138,7 +138,7 @@ def test_batch_two_registry_and_profiles() -> None:
 def test_each_network_handler_forwards_to_its_ipc_entry(
     monkeypatch: pytest.MonkeyPatch, method: str
 ) -> None:
-    from hyprial.daemon.impl.org.network import ipc as org_ipc
+    from mobe.daemon.impl.org.network import ipc as org_ipc
 
     calls: list[tuple[str, Any, dict[str, Any]]] = []
 
@@ -167,7 +167,7 @@ def test_publish_forwards_to_the_real_application_entry() -> None:
 
 
 def test_publish_reports_not_ready_when_the_app_has_no_entry() -> None:
-    from hyprial.kernel import DaemonRequestError
+    from mobe.kernel import DaemonRequestError
 
     with pytest.raises(DaemonRequestError) as raised:
         METHOD_REGISTRY.invoke(object(), "org.publish", {})
@@ -199,7 +199,7 @@ def test_the_legacy_router_no_longer_shadows_batch_two() -> None:
     router = (
         Path(__file__).resolve().parents[5]
         / "src"
-        / "hyprial"
+        / "mobe"
         / "daemon"
         / "impl"
         / "ipc"

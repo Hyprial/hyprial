@@ -12,16 +12,16 @@ from typing import Any
 
 import pytest
 
-import hyprial.daemon.impl.pac.graphs.authority as authority_module
-import hyprial.daemon.impl.pac.storage.store as store_module
-import hyprial.kernel.impl.manysys.process.owned_process as owned_process_module
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime.operations import (
+import mobe.daemon.impl.pac.graphs.authority as authority_module
+import mobe.daemon.impl.pac.storage.store as store_module
+import mobe.kernel.impl.manysys.process.owned_process as owned_process_module
+from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.workflows.runtime.operations import (
     _GraphWorkflowServiceOps,
 )
-from hyprial.kernel import ProcessLivenessState
-from hyprial.kernel.impl.manysys.process.owned_process import OwnedProcessGroup
+from mobe.kernel import ProcessLivenessState
+from mobe.kernel.impl.manysys.process.owned_process import OwnedProcessGroup
 from tests.support.scaling import CountingConnection, assert_flat, at_scales
 
 

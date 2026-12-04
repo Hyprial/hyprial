@@ -5,9 +5,9 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support
-from hyprial.shell.impl.cli.commands.common.root import app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.shell.impl.cli.commands.common import support
+from mobe.shell.impl.cli.commands.common.root import app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401
 from tests.integration.e2e.e2e001.test_e2e001_container_owner import load_runner
 
 

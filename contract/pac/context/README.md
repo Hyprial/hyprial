@@ -1,7 +1,7 @@
 # PAC node context — v1 (§B, first wave)
 
 ```sh
-hyprial workflow inspect <graph> --node <node> --context --json
+mobe workflow inspect <graph> --node <node> --context --json
 ```
 
 This is a **node** context, not the old graph-wide `--for` view. Graph-wide

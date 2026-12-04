@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark import (
+from mobe.daemon.impl.adapters.lark import (
     LarkStateStore,
     PendingCommandCapacityError,
     PendingCommandResponse,
 )
-from hyprial.daemon.impl.adapters.lark.state import records as lark_state
-from hyprial.daemon.impl.adapters.lark.contracts.messages import MAX_LARK_TEXT_CONTENT_BYTES
-from hyprial.daemon.impl.adapters.lark.contracts.wire import encode_lark_text_content
+from mobe.daemon.impl.adapters.lark.state import records as lark_state
+from mobe.daemon.impl.adapters.lark.contracts.messages import MAX_LARK_TEXT_CONTENT_BYTES
+from mobe.daemon.impl.adapters.lark.contracts.wire import encode_lark_text_content
 def pending(message_id: str, *, text: str = "reply") -> PendingCommandResponse:
     return PendingCommandResponse(
         message_id=message_id,

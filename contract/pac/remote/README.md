@@ -2,7 +2,7 @@
 
 The graph's origin daemon remains authoritative. A second daemon may execute a
 workflow node for an explicitly borrowed local actor. The namespace is
-`hyprial/v1/pac-workflow/<encoded-owner>/<encoded-machine>` with `request` and
+`mobe/v1/pac-workflow/<encoded-owner>/<encoded-machine>` with `request` and
 `reply/<correlation-id>` leaves. Both sides must implement this protocol; an
 older/unreachable peer fails remote admission before a graph is published.
 
@@ -53,7 +53,7 @@ a late result from an earlier attempt cannot overwrite the current attempt.
 
 ## Public return contract
 
-`hyprial workflow complete/fail` called on the execution machine authenticates
+`mobe workflow complete/fail` called on the execution machine authenticates
 locally and resolves the exact imported graph/node/request. The result carries:
 
 | Field | Meaning |

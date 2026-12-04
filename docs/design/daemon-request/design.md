@@ -86,7 +86,7 @@ flowchart LR
 | --- | --- | --- |
 | 命令注册、argv 解析、TTY 检测、提示和确认、文本格式 | `cli_<CMD>.py` 及 CLI output | CLI 输入与 JSON 结果；不接触业务 store |
 | socket endpoint、帧、超时、传输错误 | kernel 的公开 IPC client | 显式 endpoint、method、params、调用预算 |
-| 业务参数规则、授权、状态读取/更新、跨步骤业务编排 | hyprial 对应领域 handler | JSON 参数、可信 RequestContext、JSON 结果或领域错误 |
+| 业务参数规则、授权、状态读取/更新、跨步骤业务编排 | mobe 对应领域 handler | JSON 参数、可信 RequestContext、JSON 结果或领域错误 |
 | 启动装配、不能依赖运行中 daemon 的引导操作 | shell 的受控公开 bootstrap 面 | 明确的命令参数和 JSON 结果；不接收任意函数/模块名 |
 
 拆一个子模块时，先将现有 operation 函数中的业务搬到其领域，再留下参数组装与 renderer。
@@ -100,14 +100,14 @@ CliResult、Rich 对象、可调用闭包或未定义的 Python 对象。
 
 ## 4. 目录与冻结窗口
 
-总体架构目标仍是 `src/hyprial`、`src/cli`、`src/gui` 三部分，CLI/GUI 经 daemon request 消费后端。
+总体架构目标仍是 `src/mobe`、`src/cli`、`src/gui` 三部分，CLI/GUI 经 daemon request 消费后端。
 本批落实 CLI 侧；GUI 实现与实际目录对齐由 GUI 线处理，不作为 A 的开工前置。
 
 最终本批目录目标：
 
 ```text
 src/
-  hyprial/                     # kernel/identity/daemon/biz/shell 后端领域
+  mobe/                     # kernel/identity/daemon/biz/shell 后端领域
     kernel/                    # 公共 IPC client、协议词汇；不塞入业务实现
     daemon/                    # IPC 接入和属于 daemon 的 handler
     biz/                       # 属于 biz 的业务；由上层装配注册
@@ -130,8 +130,8 @@ DR-31 才进行物理搬迁：
 1. 确认全部范围内命令完成职责拆分，共享兼容入口已清理。
 2. 公告受影响路径和短冻结窗口：CLI、入口引用、包资源、构建与 CI 路径。
 3. 一个搬迁 PR 更新 wheel packages、console script、内部生成 argv、测试和活动文档。
-   CLI console script 仍叫 `hyprial`，新目标入口为 `cli:main`；`python -m cli` 可用。
-4. 删除旧 `hyprial.cli` 和旧 CLI 路径，不加转发 shim。后台内部进程入口仍属于后端，
+   CLI console script 仍叫 `mobe`，新目标入口为 `cli:main`；`python -m cli` 可用。
+4. 删除旧 `mobe.cli` 和旧 CLI 路径，不加转发 shim。后台内部进程入口仍属于后端，
    不为复用 CLI 再引入后端到 CLI 的依赖。
 5. 安装产物验证通过后合入、解冻，其他工作线更新到新的 intg/dev 基线。
 
@@ -142,7 +142,7 @@ DR-31 才进行物理搬迁：
 
 这里批准的是“命令路径 + 调用的公开能力 + 运行条件”，不是命令组，也不是整个模块。
 实现时每行展开为精确符号清单，提交到门禁；CLI 不 import bootstrap 的 impl。
-公开函数拟由 `hyprial.shell` 导出，名称分别表达能力，禁止通用 `call(module, function)`。
+公开函数拟由 `mobe.shell` 导出，名称分别表达能力，禁止通用 `call(module, function)`。
 在线失败时不能自动切到本地业务实现。
 
 | 编号 | 精确命令/阶段 | 准许的本地后端能力 | 限制 |

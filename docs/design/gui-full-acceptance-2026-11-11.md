@@ -10,7 +10,7 @@
 
 ## 交付拆分
 
-1. **可复现候选产物与双节点实验场。** 在 #2624 中增加与原隔离调试入口并存的验收入口。固定单一 SHA、锁文件和构建平台；构建 tailcat，放入包的 `hyprial/_bin/`，在镜像构建时执行 `verify_tailcat_sidecar()` 校验协议版本和引擎提交。用两个全新 home、独立端口及本地测试 relay 验证真实 sidecar 进程、设备/节点连接和清理。无凭据的本地实验只证明协议与进程路径，不冒充外部 tailnet 验收。
+1. **可复现候选产物与双节点实验场。** 在 #2624 中增加与原隔离调试入口并存的验收入口。固定单一 SHA、锁文件和构建平台；构建 tailcat，放入包的 `mobe/_bin/`，在镜像构建时执行 `verify_tailcat_sidecar()` 校验协议版本和引擎提交。用两个全新 home、独立端口及本地测试 relay 验证真实 sidecar 进程、设备/节点连接和清理。无凭据的本地实验只证明协议与进程路径，不冒充外部 tailnet 验收。
 2. **M2 首次旅程。** 在现有 MethodSpec → generated client → 同源宿主 → FastAPI → daemon request 链路上补齐空 home 的登录/注册 intent、身份与设备、初始化、状态恢复。每个启用能力必须有真实后端语义和授权；没有能力时保持明确不可用。对照已登记的 KP-025 修复首跑产品入口和浏览器契约，不删除失败断言或改成 fixture 成功。
 3. **G1–G8 组合验收。** 在同一候选 SHA 上运行源码、wheel、真实浏览器和 daemon 回执检查；四线各至少覆盖一个真实读及一个写或明确拒绝。写请求断开响应后先查询回执，不自动重发。单独检查身份错配、过期 grant、跨 home、CSRF、未登录写入、错误 envelope 和进程退出清理。实际外部 IdP、provider、远端节点需要独立测试账号和运行环境；未执行时记录 `BLOCKED`，不能用本地合成结果代替。
 
@@ -18,8 +18,8 @@
 
 ## 运行结构
 
-- **构建器：** 从单一 checkout 的固定 SHA 生成 tailcat 与 GUI 安装产物，记录输入 SHA、依赖锁、镜像 digest、sidecar `version` 记录。复用现有 `Dockerfile.hyprial-worker` 的 Go 构建和 pin 校验规则，但验收镜像必须包含正式 GUI wheel，而不是 worker thin wheel。
-- **测试编排器：** 只管理自己创建的容器、临时 home、relay、端口和浏览器 profile。默认不挂载日常 Hyprial home、daemon socket、Lark 配置或宿主凭据。运行时秘密仅在明确授权的真实账号场景注入，不能进入镜像层、日志、截图或 Git。
+- **构建器：** 从单一 checkout 的固定 SHA 生成 tailcat 与 GUI 安装产物，记录输入 SHA、依赖锁、镜像 digest、sidecar `version` 记录。复用现有 `Dockerfile.mobe-worker` 的 Go 构建和 pin 校验规则，但验收镜像必须包含正式 GUI wheel，而不是 worker thin wheel。
+- **测试编排器：** 只管理自己创建的容器、临时 home、relay、端口和浏览器 profile。默认不挂载日常 mobe home、daemon socket、Lark 配置或宿主凭据。运行时秘密仅在明确授权的真实账号场景注入，不能进入镜像层、日志、截图或 Git。
 - **验收驱动：** 浏览器通过一次性 handoff 登录同一产品 `App`；逐项记录页面动作、HTTP requestId、daemon receipt/业务状态与断言。Contract Mock 用于契约负例和状态组合；真实功能 PASS 必须来自真实 daemon。日志和截图先脱敏，再保存非秘密证据索引。
 - **结果清单：** 每项包含候选 SHA、场景、预期、实际、证据路径、`PASS`/`FAIL`/`BLOCKED`/`UNKNOWN` 及原因。只在全部适用硬门 PASS、外部依赖场景完成并经独立审查后，才能写“完整 GUI 功能验收通过”。
 

@@ -42,8 +42,8 @@ TypeScript 源文件导出的 props 是精确视图接口。这些类型不是 H
 ```bash
 CHOKIDAR_USEPOLLING=1 CHOKIDAR_INTERVAL=1000 \
 PATH=/home/lenovo/.nvm/versions/node/v24.20.0/bin:$PATH \
-hyprial gui dev \
-  --gui-home /mnt/d/workspace/hyprial/harness-bridge/.worktrees/dev-03/gui \
+mobe gui dev \
+  --gui-home /mnt/d/workspace/mobe/mobe/.worktrees/dev-03/gui \
   --ip ::1 --port 4174 --no-open --json
 ```
 

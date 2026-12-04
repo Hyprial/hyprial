@@ -13,20 +13,20 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "src" / "hyprial"
+SRC = ROOT / "src" / "mobe"
 
 CONTRACT = SRC / "daemon/impl/harnesses/carrier/contract.py"
 SETTLEMENT = SRC / "daemon/impl/inbox/contracts/settlement.py"
 TURNS = SRC / "daemon/impl/application/actors/sessions/turns.py"
 
 _CONTRACT_ALLOWED = {
-    "hyprial.kernel",
-    "hyprial.daemon.impl.inbox.contracts.api",
-    "hyprial.daemon.impl.inbox.contracts.summary",
+    "mobe.kernel",
+    "mobe.daemon.impl.inbox.contracts.api",
+    "mobe.daemon.impl.inbox.contracts.summary",
 }
 _SETTLEMENT_ALLOWED = {
-    "hyprial.kernel",
-    "hyprial.daemon.impl.inbox.contracts.api",
+    "mobe.kernel",
+    "mobe.daemon.impl.inbox.contracts.api",
 }
 
 _MECHANISM_FUNCTIONS = {"_answer_hook_request", "_answer_mechanism_result"}
@@ -64,7 +64,7 @@ def _iter_python(root: Path):
 
 
 def test_inbox_application_never_import_carriers() -> None:
-    forbidden = "hyprial.daemon.impl.harnesses.carrier"
+    forbidden = "mobe.daemon.impl.harnesses.carrier"
     for directory in ("inbox", "application"):
         for path in _iter_python(SRC / "daemon/impl" / directory):
             for module in _imported_modules(path):
@@ -108,7 +108,7 @@ def test_only_mechanism_functions_build_a_reply() -> None:
     settle_calls = 0
     for path in list(_iter_python(runtime)) + list(_iter_python(carrier)):
         text = path.read_text(encoding="utf-8")
-        for forbidden in ("_reply_and_ack", "hyprial-agent-sdk-reply"):
+        for forbidden in ("_reply_and_ack", "mobe-agent-sdk-reply"):
             assert forbidden not in text, f"{path} still contains {forbidden}"
         for func in _functions(path):
             if not hasattr(func, "name"):

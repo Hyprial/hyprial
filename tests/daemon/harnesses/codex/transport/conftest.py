@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 
 @pytest.fixture
@@ -14,7 +14,7 @@ def socket_root():
     """A short path: a Unix socket cannot live under pytest's tmp_path."""
 
     directory = Path(
-        tempfile.mkdtemp(prefix="codex-tr-", dir=hyprial_test_tmp_root())
+        tempfile.mkdtemp(prefix="codex-tr-", dir=mobe_test_tmp_root())
     )
     try:
         yield directory

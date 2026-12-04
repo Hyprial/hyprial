@@ -10,11 +10,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from hyprial.daemon.impl.pac.views import missions as mission_views
-from hyprial.daemon.impl.pac.views import overview
+from mobe.daemon.impl.pac.views import missions as mission_views
+from mobe.daemon.impl.pac.views import overview
 import yaml
 
-from hyprial.daemon.impl.pac.views.missions import parse_mission
+from mobe.daemon.impl.pac.views.missions import parse_mission
 
 NODE = "hq-node"
 OWNER = "user:owner@example.test"

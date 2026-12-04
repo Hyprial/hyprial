@@ -375,7 +375,7 @@ describe('ordinary App composition', () => {
       sidecarError: null,
       ready: false,
     }));
-    Object.defineProperty(window, '__hyprialAccount', {
+    Object.defineProperty(window, '__mobeAccount', {
       configurable: true,
       value: {
         status,
@@ -388,7 +388,7 @@ describe('ordinary App composition', () => {
       render(<App />);
       expect(status).not.toHaveBeenCalled();
     } finally {
-      delete (window as unknown as Record<string, unknown>).__hyprialAccount;
+      delete (window as unknown as Record<string, unknown>).__mobeAccount;
     }
   });
 });

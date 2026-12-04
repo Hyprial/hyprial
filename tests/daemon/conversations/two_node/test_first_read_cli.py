@@ -1,4 +1,4 @@
-"""``hyprial message history`` reads what the daemon says about a page still syncing.
+"""``mobe message history`` reads what the daemon says about a page still syncing.
 
 The CLI must tell apart every state of one ``conversations.history`` answer
 (ruling ``docs/design/conversation-history-first-read-2026-12-01.md``):

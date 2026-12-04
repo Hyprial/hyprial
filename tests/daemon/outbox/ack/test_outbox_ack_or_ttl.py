@@ -16,23 +16,23 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
 )
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.contracts.ports import (
+from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox.contracts.ports import (
     CloseInboxCommand,
     InboxClosed,
     ReceiveMessageCommand,
 )
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.daemon.impl.inbox.service.policy import RetryPolicy, online_retry_next_attempt_ms
-from hyprial.daemon.impl.runtime import settlement
-from hyprial.daemon.impl.runtime.reconcile import _BridgeReconcileMixin
-from hyprial.kernel import DEFAULT_POLICIES, EXTERNAL_IO, PortAdmission
+from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
+from mobe.daemon.impl.inbox.service import InboxService
+from mobe.daemon.impl.inbox.service.policy import RetryPolicy, online_retry_next_attempt_ms
+from mobe.daemon.impl.runtime import settlement
+from mobe.daemon.impl.runtime.reconcile import _BridgeReconcileMixin
+from mobe.kernel import DEFAULT_POLICIES, EXTERNAL_IO, PortAdmission
 from tests.conftest import _fd_set
 from tests.support.actor_hosts import new_actor_host
 
@@ -96,7 +96,7 @@ def _engine(
     if kind == "legacy":
         authority: Any = InboxService(database, transport, retry_policy=policy)
     else:
-        import hyprial.daemon.impl.inbox.actor.worker as worker_module
+        import mobe.daemon.impl.inbox.actor.worker as worker_module
 
         monkeypatch.setattr(
             worker_module,

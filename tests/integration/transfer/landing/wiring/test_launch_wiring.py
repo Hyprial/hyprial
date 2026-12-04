@@ -19,15 +19,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents.registry._core import AgentRegistry
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.teleport.wiring.source_ops import launch_wiring_identity as _launch_wiring_identity
-from hyprial.daemon.impl.transfer.archive.bundle import export_bundle
-from hyprial.daemon.impl.transfer.landing.registry import (
+from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.teleport.wiring.source_ops import launch_wiring_identity as _launch_wiring_identity
+from mobe.daemon.impl.transfer.archive.bundle import export_bundle
+from mobe.daemon.impl.transfer.landing.registry import (
     LandingError,
     land_bundle_into_registry,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.transfer.daemon_land import land_in_daemon
 
 OWNER = "alice"
@@ -63,7 +63,7 @@ def _bundle(tmp_path: Path, home: Path, *, identity: dict | None = None) -> Path
 
 def _registry(tmp_path: Path) -> AgentRegistry:
     return AgentRegistry(
-        tmp_path / "agents.sqlite3", owner=OWNER, machine=MACHINE, hyprial_home=tmp_path
+        tmp_path / "agents.sqlite3", owner=OWNER, machine=MACHINE, mobe_home=tmp_path
     )
 
 

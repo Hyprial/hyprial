@@ -19,18 +19,18 @@ import urllib.request
 import pytest
 from tests.support.tailnet_membership import confirm_removal
 
-from hyprial.daemon.impl.org.network.casdoor import (
+from mobe.daemon.impl.org.network.casdoor import (
     CasdoorGroupError,
     HttpCasdoorGroups,
     casdoor_groups_for_home,
     load_casdoor_credentials,
 )
-from hyprial.daemon.impl.org.network.casdoor.client import (
+from mobe.daemon.impl.org.network.casdoor.client import (
     CasdoorCredentials,
     _urllib_transport,
 )
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.orgfs.api import OrgFsError
 
 from .network.test_org_lifecycle import (  # noqa: F401 - fixtures
     BOB,
@@ -332,7 +332,7 @@ class _Transport:
         if url.endswith("/api/login/oauth/access_token"):
             return 200, {"access_token": "tok", "expires_in": 3600}
         if method == "GET":
-            return 200, {"status": "ok", "data": {"groups": ["hyprial/group-internal"]}}
+            return 200, {"status": "ok", "data": {"groups": ["mobe/group-internal"]}}
         return 200, {"status": "ok", "data": {"changed": True, "member": {}}}
 
 
@@ -340,15 +340,15 @@ def test_the_client_encodes_an_owner_with_at_and_keeps_secrets_out_of_urls() -> 
     transport = _Transport()
     client = HttpCasdoorGroups(_credentials(), transport=transport, clock=lambda: 0.0)
 
-    client.require_member("hyprial/group-internal", "hyprial/bob.smith@example.com")
-    client.add_member("hyprial/group-internal", "hyprial/bob.smith@example.com")
+    client.require_member("mobe/group-internal", "mobe/bob.smith@example.com")
+    client.add_member("mobe/group-internal", "mobe/bob.smith@example.com")
 
     token_call, get_call, post_call = transport.requests
     assert token_call[0] == "POST" and b"client_secret=csecret" in (token_call[3] or b"")
     assert "csecret" not in token_call[1] and "pw" not in token_call[1].split("?")[-1]
     assert get_call[1] == (
-        "http://casdoor.test:8000/api/hyprial/group-member"
-        "?user=hyprial%2Fbob.smith%40example.com&group=hyprial%2Fgroup-internal"
+        "http://casdoor.test:8000/api/mobe/group-member"
+        "?user=mobe%2Fbob.smith%40example.com&group=mobe%2Fgroup-internal"
     )
     assert get_call[2]["Authorization"] == "Bearer tok"
     assert post_call[0] == "POST"
@@ -371,11 +371,11 @@ def _answering(msg: str):  # type: ignore[no-untyped-def]
     [
         # Verbatim from controllers/group_member.go (production image 8847a6e).
         ("the user is not a member of the group", "not-member"),
-        ("the user: hyprial/bob@example is not found", "no-user"),
+        ("the user: mobe/bob@example is not found", "no-user"),
     ],
 )
 def test_the_client_recognises_exactly_two_membership_answers(msg: str, state: str) -> None:
-    assert _answering(msg).member_state("hyprial/group-acme", "hyprial/bob@example") == state
+    assert _answering(msg).member_state("mobe/group-acme", "mobe/bob@example") == state
 
 
 def test_an_unauthorized_answer_means_the_group_is_absent_not_refused() -> None:
@@ -383,12 +383,12 @@ def test_an_unauthorized_answer_means_the_group_is_absent_not_refused() -> None:
 
     Group-scoped permissions are matched by group id, so a group that does not
     exist matches none of them and every member call on it answers this.  The
-    same service user on an existing group (``hyprial/group-internal``) answers
+    same service user on an existing group (``mobe/group-internal``) answers
     ``member``, so the answer is about the group, not about a bad credential.
     """
 
     with pytest.raises(CasdoorGroupError) as absent:
-        _answering("Unauthorized operation").member_state("hyprial/group-acme", "hyprial/bob@example")
+        _answering("Unauthorized operation").member_state("mobe/group-acme", "mobe/bob@example")
 
     assert absent.value.code == "CASDOOR_GROUP_ABSENT"
 
@@ -398,7 +398,7 @@ def test_an_unauthorized_answer_means_the_group_is_absent_not_refused() -> None:
     [
         "Access token doesn't exist in database",
         "the group manager cannot manage its own membership",
-        "the user: hyprial/someone-else is not found",
+        "the user: mobe/someone-else is not found",
         "record not found",
     ],
 )
@@ -406,7 +406,7 @@ def test_every_other_refusal_is_an_error_never_a_membership_answer(msg: str) -> 
     """The catch-all still covers everything that is not a group being absent."""
 
     with pytest.raises(CasdoorGroupError) as refused:
-        _answering(msg).member_state("hyprial/group-acme", "hyprial/bob@example")
+        _answering(msg).member_state("mobe/group-acme", "mobe/bob@example")
 
     assert refused.value.code == "CASDOOR_GROUP_REFUSED"
 
@@ -414,7 +414,7 @@ def test_every_other_refusal_is_an_error_never_a_membership_answer(msg: str) -> 
 def test_a_member_check_refuses_a_user_outside_the_group() -> None:
     with pytest.raises(CasdoorGroupError) as refused:
         _answering("the user is not a member of the group").require_member(
-            "hyprial/group-acme", "hyprial/bob@example"
+            "mobe/group-acme", "mobe/bob@example"
         )
 
     assert refused.value.code == "CASDOOR_NOT_A_MEMBER"
@@ -448,15 +448,15 @@ def test_settings_select_the_client_and_a_broken_one_fails_every_call(tmp_path: 
     )
     broken: Any = casdoor_groups_for_home(tmp_path)
     with pytest.raises(CasdoorGroupError) as unusable:
-        broken.add_member("hyprial/group-acme", "hyprial/bob@example")
+        broken.add_member("mobe/group-acme", "mobe/bob@example")
     assert unusable.value.code == "CASDOOR_CREDENTIAL_UNREADABLE"
 
 
 def test_the_client_reports_an_unknown_user_distinctly() -> None:
-    client = _answering("the user: hyprial/amy.williams is not found")
+    client = _answering("the user: mobe/amy.williams is not found")
 
     with pytest.raises(CasdoorGroupError) as unknown:
-        client.add_member("hyprial/group-internal", "hyprial/amy.williams")
+        client.add_member("mobe/group-internal", "mobe/amy.williams")
 
     assert unknown.value.code == "CASDOOR_USER_NOT_FOUND"
 
@@ -534,9 +534,9 @@ def test_one_client_per_credential_file_keeps_its_token_cache(tmp_path: Path) ->
 def test_the_daemon_ipc_path_wires_casdoor_into_the_service(runtime, home, tmp_path, monkeypatch) -> None:
     """Through ``_build_service``: a configured Casdoor gates ``org create``."""
 
-    from hyprial.daemon.impl.org.network.casdoor import client as client_module
-    from hyprial.daemon.impl.org.network.ipc import ipc_org_create
-    from hyprial.kernel import DaemonRequestError
+    from mobe.daemon.impl.org.network.casdoor import client as client_module
+    from mobe.daemon.impl.org.network.ipc import ipc_org_create
+    from mobe.kernel import DaemonRequestError
 
     from .network.test_org_lifecycle import _IpcApp
 
@@ -565,7 +565,7 @@ def test_the_daemon_ipc_path_wires_casdoor_into_the_service(runtime, home, tmp_p
 #
 # The Cloudflare edge in front of the issuer answers urllib's stock agent with
 # 403 / error code 1010 (browser_signature_banned), so the daemon transport must
-# name a hyprial one.  The edge below reproduces that rule; the assertions are
+# name a mobe one.  The edge below reproduces that rule; the assertions are
 # behavioural on purpose -- reverting the fix must make them FAIL, not fail at
 # collection because a symbol the fix introduced is gone.
 

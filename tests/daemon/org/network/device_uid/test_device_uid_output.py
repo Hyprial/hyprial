@@ -16,10 +16,10 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.identity.impl.agents.addressing as addressing
-from hyprial.daemon.impl.org.network.status.view import device_view
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
-from hyprial.identity.impl.org_directory.models import DirectoryDevice
+import mobe.identity.impl.agents.addressing as addressing
+from mobe.daemon.impl.org.network.status.view import device_view
+from mobe.identity.impl.device import DeviceRecord, write_device_record
+from mobe.identity.impl.org_directory.models import DirectoryDevice
 from tests.daemon.org.network.test_org_network_service import (
     NODE_ID,
     OWNER,

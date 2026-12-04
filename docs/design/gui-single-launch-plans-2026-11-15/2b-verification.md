@@ -1,13 +1,13 @@
 **Verdict: FAIL.** The browser-facing security core holds up under attack, but four must-fix items remain: one CI step that cannot pass as written, one contract §6 violation, one dispatch-truth violation, and a set of contract MUSTs that no test pins.
 
-The h2b worktree is clean at HEAD b27b95739. I removed everything I created: scratch worktree v2b-scratch-dev (used twice), the `/tmp/gui-host-driver-*` and `/tmp/hyprial-gui-KMWJBj` dirs and the orphaned daemons left by my kill experiments, and all processes on ports 4780x–4783x. `src/hyprial/_core/actors.abi3.so` was moved aside for one test and put back. Probe scripts are in the planner's scratch area.
+The h2b worktree is clean at HEAD b27b95739. I removed everything I created: scratch worktree v2b-scratch-dev (used twice), the `/tmp/gui-host-driver-*` and `/tmp/mobe-gui-KMWJBj` dirs and the orphaned daemons left by my kill experiments, and all processes on ports 4780x–4783x. `src/mobe/_core/actors.abi3.so` was moved aside for one test and put back. Probe scripts are in the planner's scratch area.
 
 ## Gate results on HEAD (each run alone)
 | Check | Result |
 |---|---|
 | `pytest tests/shell/gui/host -n 2` | 303 passed |
 | `pytest tests/shell/gui -n 2` | 756 passed |
-| vitest `tests/daemon-request-host`, `HYPRIAL_HOST_IMPL=python` | 141/141 passed, 8 files, 194.6 s |
+| vitest `tests/daemon-request-host`, `MOBE_HOST_IMPL=python` | 141/141 passed, 8 files, 194.6 s |
 | same, Node default | 141/141 passed, 82.5 s |
 | `npm --prefix gui run typecheck` | ok |
 | `ruff check .` | ok |
@@ -25,7 +25,7 @@ The single `tests/tooling/ci` failure (`test_ci_dependency_caches.py::test_real_
 1. **The new CI step cannot pass as written.**
    - `test:host-conformance:python` includes `real-daemon-loopback.test.ts`. That test starts a real daemon, and dev's default actor backend is `native` (`kernel/impl/actor_runtime/port/config.py:27`).
    - The `gui-unit` job never builds the native engine: there is no rustup or `build_native_engine.sh` step, and `uv sync` editable only verifies the engine (`gui_build_hook.py:200`).
-   - Reproduced with `actors.abi3.so` moved aside: the Python run gives "Tests 3 failed (3)", with "actor backend 'native' cannot use hyprial._core.actors … fail closed".
+   - Reproduced with `actors.abi3.so` moved aside: the Python run gives "Tests 3 failed (3)", with "actor backend 'native' cannot use mobe._core.actors … fail closed".
    - The earlier step `npm --prefix gui test` already includes the same file. That part is pre-existing, and because of `if: success()` the new step may never even run.
    - Minimal fix: build or stage the native engine in `gui-unit`, or take `real-daemon-loopback` out of this step and record it as BLOCKED. The `.venv` part is fine: `uv sync --locked` (gate-gui.yml:200) runs before the step.
 2. **The upstream client keeps a cookie jar (§6 "the host forwards only …").**
@@ -51,13 +51,13 @@ The single `tests/tooling/ci` failure (`test_ci_dependency_caches.py::test_real_
 ## Should-fix
 - **NaN accepted.** A method body `{"a":NaN}` is accepted and relayed (Python `json.loads`); the Node host answers 400.
 - **Deep request JSON.** A deeply nested request body gives 500, not 400 or a relay.
-- **Browser request id.** A latin-1 `x-hyprial-request-id` fails inside httpx before anything is sent, yet is reported as 502 `UPSTREAM_UNAVAILABLE` with `unknown`.
+- **Browser request id.** A latin-1 `x-mobe-request-id` fails inside httpx before anything is sent, yet is reported as 502 `UPSTREAM_UNAVAILABLE` with `unknown`.
 - **`/%ff`.** A static path with invalid UTF-8 escapes gives 500 (assets.py:92, strict `unquote`).
 - **No HTTP stack limits.** An 8 MB header and 100,000 headers are both accepted. Partial headers or a partial body hold a connection indefinitely (40 s+ observed). There is no `limit_concurrency` (800 idle connections accepted). The attacker would have to be local.
 - **Proxy headers.** Uvicorn's `proxy_headers` is left on, so `X-Forwarded-For`/`-Proto` rewrite `scope.client`/`scheme`. Unused today; pass `proxy_headers=False`.
 - **Windows authority file.** The behaviour is undefined, though it does fail closed. `owner_ok` is skipped without `getuid` (config.py:207) and `O_NOFOLLOW` falls back to 0, but Windows `st_mode` always has 0o066 set, so every authority file is refused with a 503 on every request. Nothing is silently accepted, so this is not a security hole. A clear startup refusal would be better.
 - **`/daemon/../index.html`.** Answered 400 before the Host check (app.py:229), while the contract says a target outside `/daemon/*` after parsing is static.
-- **Timeout margin.** The slowest Python `host.test` case takes 15.6 s against the 30 s timeout. That timeout applies only when `HYPRIAL_HOST_IMPL=python` (vitest.config.ts:16), and it hides no hang: 6 of 141 cases exceed 5 s, and the real-daemon cases set their own 60–120 s timeouts.
+- **Timeout margin.** The slowest Python `host.test` case takes 15.6 s against the 30 s timeout. That timeout applies only when `MOBE_HOST_IMPL=python` (vitest.config.ts:16), and it hides no hang: 6 of 141 cases exceed 5 s, and the real-daemon cases set their own 60–120 s timeouts.
 
 ## Mutation table (61 mutants; pytest first, vitest Python run for pytest survivors)
 | Result | Mutants |
@@ -82,7 +82,7 @@ The single `tests/tooling/ci` failure (`test_ci_dependency_caches.py::test_real_
   - A probe failure does not consume it.
   - Before `launch.ready` it is reported as expired, and the TTL then takes effect.
   - Both launch files are removed on consumption and on expiry; a symlink is never followed.
-- **Principal:** browser headers such as `x-hyprial-principal`, `Authorization` and `x-forwarded-for` never reach the upstream.
+- **Principal:** browser headers such as `x-mobe-principal`, `Authorization` and `x-forwarded-for` never reach the upstream.
 - **Bearer:** absent from responses, stderr and the ready line after exercising upstream 401, redirects, non-JSON and malformed replies.
 - **Proxy and netrc:** `HTTP(S)_PROXY`, `ALL_PROXY` and `.netrc` are ignored.
 - **Framing:** CL+TE and duplicate CL answered 400 by the stack; declared over-limit 413 without reading; `Expect: 100-continue`, HTTP/1.0 and pipelining fine.
@@ -97,7 +97,7 @@ The single `tests/tooling/ci` failure (`test_ci_dependency_caches.py::test_real_
 - **Layering:** nothing outside the package and its tests imports the host (CLI reachability is unchanged; `tests/shell/gui` passes). There is no typer import. The stdout ready and stopped lines are documented in `__main__.py`'s decision block and are outside contract §14.
 - **CI pins:** removing the new step from a copy of the workflow makes `test_root_gui_workflow` and `test_release_package_test_set_cannot_shrink_silently` fail.
 - **Browser smoke** (Chromium 1243, contract mock plus the Python host serving a fresh `gui/dist`):
-  - The app boots ("Hyprial OS"). Its own `/daemon/*` calls were all 200: session, `onboarding.status`, session status.
+  - The app boots ("mobe"). Its own `/daemon/*` calls were all 200: session, `onboarding.status`, session status.
   - The `#grant` fragment is scrubbed from the URL, and `document.cookie` is empty.
   - Without CSRF, `agent.create` and logout are both 403 `CSRF_REJECTED`; a read without CSRF is 200.
   - Cross-origin fetches with credentials from `localhost:47813` fail ("Failed to fetch"; no-cors yields an opaque response).

@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.org.network.service import OrgNetworkService
-from hyprial.daemon.impl.org.network.state import clear_left_org, read_left_orgs
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.orgfs.composition import directory as directory_composition
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.transport import KeySpace, TransportSample
+from mobe.daemon.impl.org.network.service import OrgNetworkService
+from mobe.daemon.impl.org.network.state import clear_left_org, read_left_orgs
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.orgfs.composition import directory as directory_composition
+from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.daemon.impl.transport import KeySpace, TransportSample
 from tests.support.tailnet_membership import FakeMembershipSidecar, member
 
 
@@ -20,9 +20,9 @@ _INTERVAL = 60.0
 
 @pytest.fixture(autouse=True)
 def isolated_orgfs_environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     monkeypatch.setattr(directory_composition, "_directory_sync_jitter", lambda: 0.0)
     monkeypatch.setattr(directory_composition.random, "randrange", lambda _stop: 0)
 
@@ -287,8 +287,8 @@ def test_left_org_spaces_stay_out_across_restart_and_rejoin_restores_them(
 def test_the_daemon_wires_durable_left_orgs_into_the_runtime(tmp_path) -> None:
     """The composition root, not just the runtime seam, reads left-org state."""
 
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.daemon.impl.org.network.state import add_left_org
+    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.daemon.impl.org.network.state import add_left_org
 
     home = tmp_path / "home"
     home.mkdir()
@@ -296,7 +296,7 @@ def test_the_daemon_wires_durable_left_orgs_into_the_runtime(tmp_path) -> None:
     app.state_dir = tmp_path / "state"
     app.node_id = "node-reader"
     app.owner = "reader@example"
-    app.hyprial_home = home
+    app.mobe_home = home
     app._orgfs_runtime = None
     app._actor_hosts = SimpleNamespace(host_for=lambda _owner: None)
     app._log = lambda *_args, **_kwargs: None  # type: ignore[method-assign]
@@ -319,7 +319,7 @@ def test_require_orgfs_runtime_tolerates_a_partially_built_application(
     assembled without it (``object.__new__(DaemonApplication)``) must still
     wire the runtime, with the instrumentation switch defaulting to OFF."""
 
-    from hyprial.daemon.impl.application import DaemonApplication
+    from mobe.daemon.impl.application import DaemonApplication
 
     home = tmp_path / "home"
     home.mkdir()
@@ -327,7 +327,7 @@ def test_require_orgfs_runtime_tolerates_a_partially_built_application(
     app.state_dir = tmp_path / "state"
     app.node_id = "node-writer"
     app.owner = "writer@example"
-    app.hyprial_home = home
+    app.mobe_home = home
     app._orgfs_runtime = None
     app._actor_hosts = SimpleNamespace(host_for=lambda _owner: None)
     app._log = lambda *_args, **_kwargs: None  # type: ignore[method-assign]

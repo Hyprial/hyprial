@@ -1,14 +1,14 @@
 """Refuse a wheel whose GUI manifest records a non-public source remote.
 
-Decision (2026-11-16): a published wheel's ``hyprial/_gui/release.json`` must
+Decision (2026-11-16): a published wheel's ``mobe/_gui/release.json`` must
 carry ``sourceRemote`` equal to ``PUBLIC_SOURCE_REMOTE``.  The constant is
 loaded by path from the product's ``resources.py`` (scripts cannot import
-``src/hyprial``), so the build hook, the snapshot stamp pin test and these
+``src/mobe``), so the build hook, the snapshot stamp pin test and these
 verifiers share one definition.  The load happens outside the project
 environment under the publish runner's system python3 (minimum 3.9), so that
 file must stay standard-library only.  ``verify_tailcat_wheels.py``,
 ``publish_wheels.py`` and ``attach_wheel_assets.py`` call this, so a workflow
-that forgets ``HYPRIAL_BUILD_SOURCE_REMOTE`` cannot publish or attach an
+that forgets ``MOBE_BUILD_SOURCE_REMOTE`` cannot publish or attach an
 internal-remote wheel.
 
 Run as a program (``python wheel_source_remote.py <wheel>...``) it exits 0 when
@@ -26,9 +26,9 @@ import runpy
 import sys
 import zipfile
 
-_RESOURCES = Path(__file__).resolve().parents[2] / "src/hyprial/shell/impl/gui/install/resources.py"
+_RESOURCES = Path(__file__).resolve().parents[2] / "src/mobe/shell/impl/gui/install/resources.py"
 PUBLIC_SOURCE_REMOTE = runpy.run_path(str(_RESOURCES))["PUBLIC_SOURCE_REMOTE"]
-MANIFEST_MEMBER = "hyprial/_gui/release.json"
+MANIFEST_MEMBER = "mobe/_gui/release.json"
 MAX_MANIFEST_BYTES = 1024 * 1024
 
 
@@ -54,7 +54,7 @@ def check_archive(archive: zipfile.ZipFile, label: str) -> None:
     if remote != PUBLIC_SOURCE_REMOTE:
         raise SourceRemoteError(
             f"{label} {MANIFEST_MEMBER} sourceRemote is not the public repository "
-            f"{PUBLIC_SOURCE_REMOTE}; rebuild with HYPRIAL_BUILD_SOURCE_REMOTE set to it "
+            f"{PUBLIC_SOURCE_REMOTE}; rebuild with MOBE_BUILD_SOURCE_REMOTE set to it "
             "(a wheel built for local use must not be published)"
         )
 

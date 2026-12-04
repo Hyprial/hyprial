@@ -8,11 +8,11 @@ from dataclasses import replace
 import json
 from pathlib import Path
 
-from hyprial.daemon.impl import DaemonEventBridge
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from hyprial.kernel import HarnessLaunchSpec, canonical_agent_uri
+from mobe.daemon.impl import DaemonEventBridge
+from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.kernel import HarnessLaunchSpec, canonical_agent_uri
 
 from tests.identity.providers.lifecycle.availability.support import (
     FakeHarnessFarm,

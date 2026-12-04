@@ -29,7 +29,7 @@ export function registerSessionConformance(): void {
       const expiresAt = opened.session.expiresAt as number;
       expect(expiresAt).toBeGreaterThanOrEqual(before + 3_000);
       expect(expiresAt).toBeLessThanOrEqual(after + 3_000);
-      for (const name of ['hyprial_gui_control', 'hyprial_gui_session']) {
+      for (const name of ['mobe_gui_control', 'mobe_gui_session']) {
         expect(maxAge(opened.response, name)).toBeGreaterThanOrEqual(2);
         expect(maxAge(opened.response, name)).toBeLessThanOrEqual(3);
       }
@@ -37,13 +37,13 @@ export function registerSessionConformance(): void {
       await gateway.advance(1_200);
       const refreshed = await call(gateway.origin, '/daemon/session', {
         method: 'POST', body: {}, headers: {
-          cookie: cookieOf(opened.cookies, 'hyprial_gui_control'), 'x-hyprial-view': String(opened.session.view),
+          cookie: cookieOf(opened.cookies, 'mobe_gui_control'), 'x-mobe-view': String(opened.session.view),
         },
       });
       expect(refreshed.status).toBe(200);
       expect(refreshed.json?.expiresAt).toBe(expiresAt);
-      expect(maxAge(refreshed, 'hyprial_gui_control')).toBe(1);
-      expect(maxAge(refreshed, 'hyprial_gui_session')).toBe(1);
+      expect(maxAge(refreshed, 'mobe_gui_control')).toBe(1);
+      expect(maxAge(refreshed, 'mobe_gui_session')).toBe(1);
 
       await gateway.advance(1_900);
       const readyz = await call(gateway.origin, '/daemon/readyz', {
@@ -52,7 +52,7 @@ export function registerSessionConformance(): void {
       expect(readyz.status).toBe(401);
       const late = await call(gateway.origin, '/daemon/session', {
         method: 'POST', body: {}, headers: {
-          cookie: cookieOf(opened.cookies, 'hyprial_gui_control'), 'x-hyprial-view': String(opened.session.view),
+          cookie: cookieOf(opened.cookies, 'mobe_gui_control'), 'x-mobe-view': String(opened.session.view),
         },
       });
       expect(late.status).toBe(401);
@@ -150,7 +150,7 @@ export function registerSessionConformance(): void {
       const gateway = await host(config(target.endpoint));
       const send = (version: string | string[], body: unknown = { grant: GRANT }, extra: Record<string, string> = {}) => call(
         gateway.origin, '/daemon/session', {
-          method: 'POST', body, headers: { 'x-hyprial-session-contract': version, ...extra },
+          method: 'POST', body, headers: { 'x-mobe-session-contract': version, ...extra },
         },
       );
       const refusals: Array<string | string[]> = ['2', '99999999999999999999', 'abc', '1.0', '', '-1', '+1', '0', '01', ['1', '1']];
@@ -174,8 +174,8 @@ export function registerSessionConformance(): void {
       conforms('sessionResponse', accepted.json);
       expect(target.captured).toHaveLength(2);
 
-      const control = cookieOf(cookiesOf(accepted), 'hyprial_gui_control');
-      const refresh = await send('2', {}, { cookie: control, 'x-hyprial-view': String(accepted.json?.view) });
+      const control = cookieOf(cookiesOf(accepted), 'mobe_gui_control');
+      const refresh = await send('2', {}, { cookie: control, 'x-mobe-view': String(accepted.json?.view) });
       expect(refresh.status).toBe(409);
       expect(refresh.json).toMatchObject({ code: 'SESSION_CONTRACT_UNSUPPORTED' });
       expect(target.captured).toHaveLength(2);
@@ -228,8 +228,8 @@ export function registerSessionConformance(): void {
       expect(logout.status).toBe(200);
       expect(logout.json).toMatchObject({ ok: true, revoked: true });
       expect(logout.headers['set-cookie']).toEqual([
-        'hyprial_gui_control=; Path=/daemon; Max-Age=0; HttpOnly; SameSite=Strict',
-        'hyprial_gui_session=; Path=/daemon; Max-Age=0; HttpOnly; SameSite=Strict',
+        'mobe_gui_control=; Path=/daemon; Max-Age=0; HttpOnly; SameSite=Strict',
+        'mobe_gui_session=; Path=/daemon; Max-Age=0; HttpOnly; SameSite=Strict',
       ]);
     });
 
@@ -238,28 +238,28 @@ export function registerSessionConformance(): void {
       const gateway = await host(config(target.endpoint));
       const opened = await open(gateway.origin);
       const seen = target.captured.length;
-      const control = cookieOf(opened.cookies, 'hyprial_gui_control');
+      const control = cookieOf(opened.cookies, 'mobe_gui_control');
       const view = String(opened.session.view);
       const live = await call(gateway.origin, '/daemon/session/status', {
         method: 'POST', body: {}, headers: browserHeaders(opened.session, opened.cookies),
       });
       expect(live.json?.current).toBe(true);
       const partial = await call(gateway.origin, '/daemon/session/status', {
-        method: 'POST', body: {}, headers: { cookie: control, 'x-hyprial-view': view },
+        method: 'POST', body: {}, headers: { cookie: control, 'x-mobe-view': view },
       });
       expect(partial.status).toBe(200);
       expect(partial.json?.current).toBe(false);
       const staleGeneration = await call(gateway.origin, '/daemon/session/status', {
-        method: 'POST', body: {}, headers: { ...browserHeaders(opened.session, opened.cookies), 'x-hyprial-generation': 'old' },
+        method: 'POST', body: {}, headers: { ...browserHeaders(opened.session, opened.cookies), 'x-mobe-generation': 'old' },
       });
       expect(staleGeneration.json?.current).toBe(false);
       const noControl = await call(gateway.origin, '/daemon/session/status', {
-        method: 'POST', body: {}, headers: { 'x-hyprial-view': view },
+        method: 'POST', body: {}, headers: { 'x-mobe-view': view },
       });
       expect(noControl.status).toBe(401);
       expect(noControl.json).toMatchObject({ code: 'SESSION_REQUIRED' });
       const wrongView = await call(gateway.origin, '/daemon/session/status', {
-        method: 'POST', body: {}, headers: { cookie: control, 'x-hyprial-view': 'wrong' },
+        method: 'POST', body: {}, headers: { cookie: control, 'x-mobe-view': 'wrong' },
       });
       expect(wrongView.status).toBe(401);
       expect(target.captured).toHaveLength(seen);
@@ -300,16 +300,16 @@ export function registerSessionConformance(): void {
       const target = await upstream();
       const gateway = await host(config(target.endpoint));
       const opened = await open(gateway.origin);
-      const good = cookieOf(opened.cookies, 'hyprial_gui_session');
+      const good = cookieOf(opened.cookies, 'mobe_gui_session');
       const headers = browserHeaders(opened.session, opened.cookies);
       const read = (cookie: string) => call(gateway.origin, '/daemon/readyz', { headers: { ...headers, cookie } });
       expect((await read(good)).status).toBe(200);
-      expect((await read(`hyprial_gui_session=bad; ${good}`)).status).toBe(401);
-      expect((await read(`${good}; hyprial_gui_session=bad`)).status).toBe(200);
-      expect((await read(`${good}; hyprial_gui_session=%zz`)).status).toBe(200);
-      expect((await read(`hyprial_gui_session=; ${good}`)).status).toBe(200);
+      expect((await read(`mobe_gui_session=bad; ${good}`)).status).toBe(401);
+      expect((await read(`${good}; mobe_gui_session=bad`)).status).toBe(200);
+      expect((await read(`${good}; mobe_gui_session=%zz`)).status).toBe(200);
+      expect((await read(`mobe_gui_session=; ${good}`)).status).toBe(200);
       expect((await read(`=x; junk; ${good}`)).status).toBe(200);
-      const undecodable = await read(`hyprial_gui_session=%zz; ${good}`);
+      const undecodable = await read(`mobe_gui_session=%zz; ${good}`);
       expect(undecodable.status).toBe(400);
       expect(undecodable.json).toMatchObject({ code: 'INVALID_REQUEST', dispatch: 'not-dispatched' });
     });

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import threading
 
-from hyprial.kernel import AdmissionResult
-from hyprial.daemon.impl.dispatch.runtime.progress import ProgressPublishCoordinator
-from hyprial.daemon.impl.inbox.tracking.progress import ProgressEvent
+from mobe.kernel import AdmissionResult
+from mobe.daemon.impl.dispatch.runtime.progress import ProgressPublishCoordinator
+from mobe.daemon.impl.inbox.tracking.progress import ProgressEvent
 
 
 def _event(delivery_id: str) -> ProgressEvent:

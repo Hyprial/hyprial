@@ -259,7 +259,7 @@ def test_out_of_scope_and_non_code_paths_are_not_reported(tmp_path: Path) -> Non
     base = _base(repo)
     _write(repo, "docs/guide.md", "# a markdown heading\n")
     _write(repo, "README.md", "# a root heading\n")
-    _write(repo, "src/hyprial/notes.txt", "# not a covered language\n")
+    _write(repo, "src/mobe/notes.txt", "# not a covered language\n")
     head = _commit(repo)
 
     result = _run(repo, base, head)

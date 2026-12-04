@@ -2,7 +2,7 @@
 
 Decisions (plan section 4.4, PR-3):
 - ``Runner`` is the only subprocess boundary.  ``Runner.run`` waits for a
-  command; ``Runner.spawn`` starts a long-lived child (the ``hyprial gui``
+  command; ``Runner.spawn`` starts a long-lived child (the ``mobe gui``
   check) in its own session with a stdin pipe, a stdout pipe and stderr in a
   file, and returns a ``ChildProcess``.  Tests replace the runner, so they fake
   both.
@@ -48,7 +48,7 @@ import zipfile
 from pathlib import Path
 from typing import Any, Sequence
 
-SCHEMA = "hyprial-dev-upgrade-smoke/v2"
+SCHEMA = "mobe-dev-upgrade-smoke/v2"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 PASS = "PASS"
 FAIL = "FAIL"
@@ -432,7 +432,7 @@ def inspect_wheel(path: Path, expected_sha256: str | None) -> tuple[dict[str, An
         native = sorted(
             name
             for name in names
-            if name.startswith("hyprial/_core/")
+            if name.startswith("mobe/_core/")
             and name.endswith((".so", ".pyd", ".dylib"))
         )
         summary["nativeFiles"] = native
@@ -486,7 +486,7 @@ def receipt_wheel(tool_dir: Path) -> Path | None:
 
 def direct_url_wheel(tool_dir: Path) -> Path | None:
     candidates = sorted(
-        tool_dir.glob("lib/python*/site-packages/hyprial-*.dist-info/direct_url.json")
+        tool_dir.glob("lib/python*/site-packages/mobe-*.dist-info/direct_url.json")
     )
     for candidate in candidates:
         try:

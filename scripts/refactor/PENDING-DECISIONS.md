@@ -20,7 +20,7 @@ Additional pending items since the b1023d69 delivery:
   in `integration-contract.python.json`. Awaiting: shell-face exports, the
   process-identity extraction decision, gui_product/bundle stay-or-move.
 - `src/gui/integration/pac-service.py` (IR-6) imports
-  `hyprial.pac.context.node_context`; compatibility re-export vs coordinated
+  `mobe.pac.context.node_context`; compatibility re-export vs coordinated
   edit is an open choice for the main model with the GUI owner.
 - Authority verification now requires a `pin_sha256` per preserved_from
   baseline and validates complete-record multisets (identity fields per
@@ -52,7 +52,7 @@ estimate is obsolete. Per-domain details that must be settled (C0 §4 table):
 - home initialization / Windows owned process: split base path/process facts
   from assembly/migration; timing of home migration and dispatch-policy init.
 
-Demonstration finding: `hyprial.daemon.desired_state.HarnessLaunchSpec` alone
+Demonstration finding: `mobe.daemon.desired_state.HarnessLaunchSpec` alone
 has **98 tracked import sites** at baseline (product, `contract/`,
 `desktop/`, `docs/notes/`) — see `preview/manifest.demo.json`. Scope decisions
 required: (a) which trees are in scope for a batch import rewrite, (b) whether
@@ -104,7 +104,7 @@ mutation test on the gate — a main-model decision, never a tool action.
 contain two **draft** rules against the real tree at baseline `b1023d69`
 (98-site import rewrite, 1 module-string rewrite). They exist to prove the
 engine runs against real product files and that its match counts agree with
-the C0 rerun evidence. The target modules (`hyprial.kernel`) are placeholders
+the C0 rerun evidence. The target modules (`mobe.kernel`) are placeholders
 from the C0 design example; they are not domain decisions and the plan is
 marked not executable.
 
@@ -112,8 +112,8 @@ marked not executable.
 
 Roughly 15 references point at notes files that never existed (e.g.
 `notes/spec-codex-worker-git-commit-2026-09-14.md`,
-`notes/design-hyprial-transfer.md`,
+`notes/design-mobe-transfer.md`,
 `notes/spec-h2b-login-u2-identity-2026-09-04.md`; scattered across `tests/`,
-`src/hyprial/`, `docs/`). These predate the notes → `docs/notes/` migration.
+`src/mobe/`, `docs/`). These predate the notes → `docs/notes/` migration.
 Record them as pre-existing staleness during any future reference scan; do
 not treat them as migration breakage and do not "fix" them silently.

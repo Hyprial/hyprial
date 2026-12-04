@@ -5,11 +5,11 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from hyprial.daemon.impl.composition.events import CorrelatedDomainEvents
-from hyprial.daemon.impl.composition.ports import LarkPortClient
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import ChannelConfiguration, DaemonRequestError
+from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+from mobe.daemon.impl.composition.events import CorrelatedDomainEvents
+from mobe.daemon.impl.composition.ports import LarkPortClient
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.kernel import ChannelConfiguration, DaemonRequestError
 from tests.daemon.adapters.lark.lifecycle.test_lark_lifecycle_guards import _Launcher, _gateway
 from tests.daemon.management.test_management_actor import Harnesses
 from tests.support.identity.cell_runtime import registry_cell_runtime
@@ -23,13 +23,13 @@ def app(tmp_path):
     app = _application(tmp_path)
     app.handle("agent.create", {"name": "worker"})
     config = ChannelConfiguration(gateways=(replace(_gateway("app"), credential_ref="lark-app"),))
-    (app.hyprial_home / "channels.json").write_text(json.dumps(config.to_json()))
-    secrets = app.hyprial_home / "secrets"
+    (app.mobe_home / "channels.json").write_text(json.dumps(config.to_json()))
+    secrets = app.mobe_home / "secrets"
     secrets.mkdir(exist_ok=True, mode=0o700)
     (secrets / "lark-app.json").write_text('{"appSecret":"synthetic-only"}')
     events = CorrelatedDomainEvents()
     runtime = AdapterRuntime(_Launcher(), config, event_sink=events,
-        configuration_source=lambda: ChannelConfiguration.from_json(json.loads((app.hyprial_home / "channels.json").read_text())))
+        configuration_source=lambda: ChannelConfiguration.from_json(json.loads((app.mobe_home / "channels.json").read_text())))
     app._adapters = runtime
     app._lark_client = LarkPortClient(runtime, events)
     app._harnesses = Harnesses()
@@ -59,11 +59,11 @@ def test_methods_are_declared_for_http_with_confirmed_execution():
 
 
 def test_cancelled_preview_preserves_every_effect(app):
-    before = (app.hyprial_home / "channels.json").read_bytes()
+    before = (app.mobe_home / "channels.json").read_bytes()
     result = preview(app)
     assert result["boundAgent"] is None
     assert result["processRunning"] is False
-    assert (app.hyprial_home / "channels.json").read_bytes() == before
+    assert (app.mobe_home / "channels.json").read_bytes() == before
     assert app._harnesses.events == []
 
 
@@ -74,7 +74,7 @@ def test_confirmed_delete_keeps_agent_and_replays_once(app):
     assert result["unboundAgent"] is None
     assert app.agents.get("worker") is not None
     assert app._lark_client.read_adapter("app") is None
-    assert not (app.hyprial_home / "secrets/lark-app.json").exists()
+    assert not (app.mobe_home / "secrets/lark-app.json").exists()
     assert execute(app, receipt) == result
     assert [kind for kind, _ in app._harnesses.events] == ["remove"]
 
@@ -83,17 +83,17 @@ def test_confirmed_delete_keeps_agent_and_replays_once(app):
 def test_changed_preview_is_refused_before_any_deletion(app, change):
     receipt = preview(app)
     if change == "configuration":
-        path = app.hyprial_home / "channels.json"
+        path = app.mobe_home / "channels.json"
         path.write_text(path.read_text() + "\n")
     elif change == "credential":
-        (app.hyprial_home / "secrets/lark-app.json").write_text('{"appSecret":"replacement"}')
+        (app.mobe_home / "secrets/lark-app.json").write_text('{"appSecret":"replacement"}')
     else:
         app._lark_client.start("app")
     with pytest.raises(DaemonRequestError) as refused:
         execute(app, receipt)
     assert refused.value.code == "PREVIEW_STALE"
     assert app._harnesses.events == []
-    assert (app.hyprial_home / "secrets/lark-app.json").exists()
+    assert (app.mobe_home / "secrets/lark-app.json").exists()
 
 
 def test_running_adapter_must_be_stopped_and_previewed_again(app):
@@ -130,8 +130,8 @@ def test_expiry_and_another_epoch_cannot_consume_confirmation(app, monkeypatch):
 
 @pytest.mark.parametrize("committed", [False, True])
 def test_recovery_settles_durable_intent_without_forward_replay(app, committed):
-    from hyprial.daemon.impl.operations.adapter_removal.service import AdapterRemovalService, recover_removals
-    from hyprial.daemon.impl.operations.adapter_removal.journal import RemovalIntent, RemovalPhase
+    from mobe.daemon.impl.operations.adapter_removal.service import AdapterRemovalService, recover_removals
+    from mobe.daemon.impl.operations.adapter_removal.journal import RemovalIntent, RemovalPhase
 
     service = AdapterRemovalService(app)
     snapshot = service.observe("app")
@@ -139,7 +139,7 @@ def test_recovery_settles_durable_intent_without_forward_replay(app, committed):
         snapshot.before, snapshot.after, snapshot.registry, snapshot.entity_token,
         snapshot.credential_ref, snapshot.credential_digest, snapshot.remove_credential)
     service.journal.prepare(intent)
-    (app.hyprial_home / "channels.json").write_bytes(snapshot.after)
+    (app.mobe_home / "channels.json").write_bytes(snapshot.after)
     with app._registry_management_handler().adapter_removal("app") as lease:
         lease.commit()
     if committed:
@@ -148,7 +148,7 @@ def test_recovery_settles_durable_intent_without_forward_replay(app, committed):
     recover_removals(app)
     recover_removals(app)
     assert service.journal.pending() == ()
-    assert (app.hyprial_home / "secrets/lark-app.json").exists() is not committed
+    assert (app.mobe_home / "secrets/lark-app.json").exists() is not committed
     assert (app._lark_client.read_adapter("app") is None) is committed
     assert app.agents.get("worker") is not None
     assert all(kind != "remove" for kind, _ in app._harnesses.events[len(effects_before):])
@@ -156,10 +156,10 @@ def test_recovery_settles_durable_intent_without_forward_replay(app, committed):
 
 @pytest.mark.parametrize("failure", ["admission", "completion"])
 def test_failed_runtime_begin_preserves_files_and_releases_reservation(app, monkeypatch, failure):
-    from hyprial.daemon.impl.adapters.lark.runtime.commands import _IoResult
+    from mobe.daemon.impl.adapters.lark.runtime.commands import _IoResult
 
     runtime = app._adapters
-    before = (app.hyprial_home / "channels.json").read_bytes()
+    before = (app.mobe_home / "channels.json").read_bytes()
     receipt = preview(app)
     original_submit = runtime._effects.submit
 
@@ -178,8 +178,8 @@ def test_failed_runtime_begin_preserves_files_and_releases_reservation(app, monk
         patch.setattr(runtime._effects, "submit", fail_stop)
         with pytest.raises(DaemonRequestError):
             execute(app, receipt)
-    assert (app.hyprial_home / "channels.json").read_bytes() == before
-    assert (app.hyprial_home / "secrets/lark-app.json").exists()
+    assert (app.mobe_home / "channels.json").read_bytes() == before
+    assert (app.mobe_home / "secrets/lark-app.json").exists()
     assert runtime._authority.removals == {}
     assert not runtime._authority.lifecycle_effects
     app._lark_client.reload()
@@ -187,7 +187,7 @@ def test_failed_runtime_begin_preserves_files_and_releases_reservation(app, monk
 
 
 def test_failed_runtime_finish_keeps_durable_recovery_pending(app, monkeypatch):
-    from hyprial.daemon.impl.operations.adapter_removal.journal import AdapterRemovalJournal, RemovalPhase
+    from mobe.daemon.impl.operations.adapter_removal.journal import AdapterRemovalJournal, RemovalPhase
 
     receipt = preview(app)
 
@@ -201,7 +201,7 @@ def test_failed_runtime_finish_keeps_durable_recovery_pending(app, monkeypatch):
     journal = AdapterRemovalJournal(app.state_db)
     assert journal.get(receipt["operationId"]).phase is RemovalPhase.COMMITTED
     assert len(journal.pending()) == 1
-    assert not (app.hyprial_home / "secrets/lark-app.json").exists()
+    assert not (app.mobe_home / "secrets/lark-app.json").exists()
     with pytest.raises(DaemonRequestError) as blocked:
         preview(app)
     assert blocked.value.code == "OPERATION_IN_PROGRESS"

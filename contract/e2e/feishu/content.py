@@ -59,7 +59,7 @@ def _user_content_args(text: str, mention: str | None) -> list[str]:
 def expected_post_text(nonce: str) -> str:
     return (
         f"CONTRACT_LARK_POST_TITLE_{nonce}\n"
-        f"CONTRACT_LARK_POST_BODY_{nonce}hyprial-contract-link\n"
+        f"CONTRACT_LARK_POST_BODY_{nonce}mobe-contract-link\n"
         f"CONTRACT_LARK_POST_TAIL_{nonce}"
     )
 
@@ -71,8 +71,8 @@ def post_content(nonce: str, mention: str | None) -> dict[str, Any]:
         {"tag": "text", "text": f"CONTRACT_LARK_POST_BODY_{nonce}"},
         {
             "tag": "a",
-            "text": "hyprial-contract-link",
-            "href": "https://example.invalid/hyprial-contract",
+            "text": "mobe-contract-link",
+            "href": "https://example.invalid/mobe-contract",
         },
     ]
     if mention is not None:

@@ -1,6 +1,6 @@
 # Review of the PAC-expand plan (wf-b590cd23#design): CHANGES
 
-Reviewer: hyprial-cli-developer (PAC is in my domain; I maintain it afterwards). Date: 2026-09-30.
+Reviewer: mobe-cli-developer (PAC is in my domain; I maintain it afterwards). Date: 2026-09-30.
 Input: /Users/bobadmin/h2b-work/pac-expand/docs/pac-expand-plan.md (feat/pac-expand @1419e944). Code checked against origin/dev (bbe80d44 line) and the open PR branches.
 
 C01–C22 are accurate and well-grounded. Nested BEGIN IMMEDIATE, and physical task plus node_kind instead of a journal/nodes rebuild, are the right calls. So are no graph-writer blocking on git (C16), exact-replay receipts (C11) and the D cap (C07).
@@ -16,13 +16,13 @@ The four slices are file-disjoint as listed, and the frozen F1–F4 interfaces a
 - `pac/workflow_runtime.py`
 - `pac/lifecycle.py`
 
-These are exactly S2's engine quartet plus the integrator's lifecycle, measured with `git diff origin/dev...origin/fix/workflow-user-alert-hot-loop -- src/hyprial/pac`.
+These are exactly S2's engine quartet plus the integrator's lifecycle, measured with `git diff origin/dev...origin/fix/workflow-user-alert-hot-loop -- src/mobe/pac`.
 
 R2's "reserve v16->v17, renumber if dev advances" is not enough, because the collision is known now, not hypothetical. Required:
 - (a) Land or explicitly defer #987 BEFORE S2 starts, and base S2 on the resulting dev, so S2 is v17->v18.
 - or (b) If #987 must wait, S2 takes v18 on top of #987's branch, and the integrator merges #987 first.
 
-Either way, the S2 brief must name the exact base SHA and the migration number. S2's migration tests must include "upgrade from #987's v17". I also found no other open PAC branch touching migrations: #989 and #936 show no `src/hyprial/pac` diff against dev.
+Either way, the S2 brief must name the exact base SHA and the migration number. S2's migration tests must include "upgrade from #987's v17". I also found no other open PAC branch touching migrations: #989 and #936 show no `src/mobe/pac` diff against dev.
 
 ## P2 (blocking): register S3's git timeout as a budget, via the integrator
 
@@ -30,7 +30,7 @@ Either way, the S2 brief must name the exact base SHA and the migration number. 
 
 Change F4/S3 so that:
 - `timeout_s` is a REQUIRED keyword with no default;
-- the integrator passes a named budget (for example `PAC_WORKTREE_GIT_TIMEOUT_SECONDS`) registered in `src/hyprial/contracts/lifecycle_budgets.py` in a small first commit.
+- the integrator passes a named budget (for example `PAC_WORKTREE_GIT_TIMEOUT_SECONDS`) registered in `src/mobe/contracts/lifecycle_budgets.py` in a small first commit.
 
 The same applies to I3's prepare/remove effect lanes and any new expansion validation or preflight bound. Add `tests/test_supervision_boundary_gate.py` to S3's and the integrator's focused checks.
 

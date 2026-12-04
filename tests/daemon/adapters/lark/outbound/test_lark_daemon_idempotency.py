@@ -11,17 +11,17 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.adapters.lark import (
+from mobe.daemon.impl.adapters.lark import (
     ActorTarget,
     LarkAdapter,
     LarkInboundMessage,
     LarkStateStore,
 )
-from hyprial.daemon.impl.adapters.lark.worker.daemon_link import _Harness
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox.contracts.api import InboxMessage
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.daemon.impl.adapters.lark.worker.daemon_link import _Harness
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.inbox.contracts.api import InboxMessage
+from mobe.daemon.impl.inbox.service import InboxService
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 class _LoopbackTransport:
@@ -164,7 +164,7 @@ def test_lark_reconcile_after_lost_daemon_response_creates_one_durable_message(
     # (under /var/folders/...) already exceeds it for this test's long node
     # name, so the real daemon socket lives in a short private root -- the
     # same workaround the E2E-001 local runner documents.
-    socket_dir = Path(tempfile.mkdtemp(prefix="hyprial-idem-"))
+    socket_dir = Path(tempfile.mkdtemp(prefix="mobe-idem-"))
     app = DaemonApplication(
         state_dir=tmp_path / "daemon-state",
         socket_path=socket_dir / "d.sock",
@@ -183,7 +183,7 @@ def test_lark_reconcile_after_lost_daemon_response_creates_one_durable_message(
         message_id="om_native_stable",
         chat_id="oc_dm",
         chat_type="p2p",
-        text="/hyprial ask target-agent accepted before the response vanished",
+        text="/mobe ask target-agent accepted before the response vanished",
         sender_id="ou_sender",
         sender_type="user",
         create_time="1720000002000",

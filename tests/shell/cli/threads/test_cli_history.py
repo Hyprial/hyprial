@@ -1,4 +1,4 @@
-"""Phase B CLI: ``hyprial message history --conversation`` (design §9.5).
+"""Phase B CLI: ``mobe message history --conversation`` (design §9.5).
 
 ``--conversation <c.>`` is one ``conversations.history`` page (``--mode``,
 ``--cursor`` and ``--limit`` pass through).  The thread view of §9.5 is

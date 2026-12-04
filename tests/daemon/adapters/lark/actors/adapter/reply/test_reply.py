@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import threading
 from pathlib import Path
-from hyprial.daemon.impl.adapters.lark import ActorTarget, HarnessDelivery, InboundOutcome, LarkAdapter, LarkInboundMessage, LarkStateStore, QuotedMessage
+from mobe.daemon.impl.adapters.lark import ActorTarget, HarnessDelivery, InboundOutcome, LarkAdapter, LarkInboundMessage, LarkStateStore, QuotedMessage
 
 from ..support import (
     FakeHarness,

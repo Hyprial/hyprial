@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from hyprial.identity.impl.org_directory.models import DirectoryDevice
-from hyprial.identity.impl.org_directory.ports import (
+from mobe.identity.impl.org_directory.models import DirectoryDevice
+from mobe.identity.impl.org_directory.ports import (
     AllowAllPolicy,
     DirectoryStore,
     OrgPolicy,

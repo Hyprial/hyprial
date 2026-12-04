@@ -5,15 +5,15 @@ import threading
 import time
 from pathlib import Path
 import pytest
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.lifecycle.lifecycle_receipts import MutationProvenance
-from hyprial.kernel import DomainEffectClaim
-from hyprial.daemon.impl.lifecycle_manager import _RECOVER_FAULT_EVENT_MIN_INTERVAL_S, LifecycleOperation, LifecyclePorts, LifecycleState
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.state_db import StateDatabase
-from hyprial.daemon.impl.state_persistence import StatePersistenceAuthority
-from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
+from mobe.daemon.impl.lifecycle.lifecycle_receipts import MutationProvenance
+from mobe.kernel import DomainEffectClaim
+from mobe.daemon.impl.lifecycle_manager import _RECOVER_FAULT_EVENT_MIN_INTERVAL_S, LifecycleOperation, LifecyclePorts, LifecycleState
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.state_db import StateDatabase
+from mobe.daemon.impl.state_persistence import StatePersistenceAuthority
+from mobe.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
 
 from ..support import (
     TERMINAL_WAIT_SECONDS,

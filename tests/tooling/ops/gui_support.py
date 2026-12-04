@@ -1,8 +1,8 @@
 """Fake runner, fake GUI child and builders shared by the GUI-check tests.
 
-Everything is in-process: no systemctl, systemd-run, hyprial or daemon is ever
-executed.  ``GuiRunner`` is the shared ``fakes.FakeHost`` (the hyprial service
-seam) plus ``spawn``, the seam the GUI check starts ``hyprial gui`` through.
+Everything is in-process: no systemctl, systemd-run, mobe or daemon is ever
+executed.  ``GuiRunner`` is the shared ``fakes.FakeHost`` (the mobe service
+seam) plus ``spawn``, the seam the GUI check starts ``mobe gui`` through.
 ``spawn`` returns a ``FakeChild`` that behaves as the startup-record contract
 (``contract/cli/gui-startup-record.v1.json``) says: line 1 on stdout is the
 record or a failure, a stop requested on stdin before the record exits 0 with no
@@ -104,7 +104,7 @@ CHILD_DEFAULTS: dict[str, Any] = {
 
 
 class FakeChild:
-    """One ``hyprial gui --stdin-stop`` child on the fake clock."""
+    """One ``mobe gui --stdin-stop`` child on the fake clock."""
 
     def __init__(
         self, runner: "GuiRunner", argv: list[str], cfg: dict[str, Any], line: str | None
@@ -341,10 +341,10 @@ class GuiRunner(FakeHost):
             return True
         return False
 
-    def hyprial(self, command: list[str]) -> Any:
+    def mobe(self, command: list[str]) -> Any:
         if command[1:4] == ["daemon", "status", "--json"] and self.status_fails():
             return result(command, 1, "", "timeout")
-        return super().hyprial(command)
+        return super().mobe(command)
 
 
 def build(

@@ -24,23 +24,23 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.harnesses.agent_sdk as agent_sdk_module
-from hyprial.daemon.impl.cells.reconcile.policy import (
+import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk_module
+from mobe.daemon.impl.cells.reconcile.policy import (
     PolicyHandshakeError,
     policy_digest,
     protocol_version,
     require_policy_ack,
     resolve_member_policy,
 )
-from hyprial.daemon.impl.harnesses.agent_sdk import (
+from mobe.daemon.impl.harnesses.agent_sdk import (
     ClaudeAgentSdkProcess,
     IsolatedAgentSdkClient,
 )
-from hyprial.daemon.impl.harnesses.worker_channel import (
+from mobe.daemon.impl.harnesses.worker_channel import (
     WorkerAuthorityPolicy,
     build_worker_channel,
 )
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.kernel import HarnessLaunchSpec
 
 WORKER = Path(agent_sdk_module.__file__).with_name("_agent_sdk_worker.py")
 AUTHORITY_PROTOCOL_VERSION = protocol_version()
@@ -83,7 +83,7 @@ def _channel(tmp_path: Path, authority: WorkerAuthorityPolicy | None = None):
     return build_worker_channel(
         actor="agent:worker:node:test",
         session_ref="session-1",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=tmp_path / "state",
         authority=authority,
     )
@@ -123,7 +123,7 @@ def _run_worker(tmp_path: Path, options: dict[str, object]):
     env = {
         "PATH": os.environ.get("PATH", ""),
         "PYTHONPATH": str(tmp_path),
-        "HYPRIAL_AGENT_SDK_OPTIONS": json.dumps(options, separators=(",", ":")),
+        "MOBE_AGENT_SDK_OPTIONS": json.dumps(options, separators=(",", ":")),
     }
     if "SYSTEMROOT" in os.environ:
         env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
@@ -142,8 +142,8 @@ def _run_worker(tmp_path: Path, options: dict[str, object]):
 
 def test_explicit_policy_replaces_the_channel_lists(tmp_path: Path) -> None:
     policy = _policy(
-        allow=("Read", "Bash(hyprial:*)"),
-        deny=("Bash(hyprial daemon:*)",),
+        allow=("Read", "Bash(mobe:*)"),
+        deny=("Bash(mobe daemon:*)",),
         version=3,
     )
     channel = _channel(tmp_path, policy)
@@ -165,22 +165,22 @@ def test_policy_version_must_be_a_positive_int(version: object) -> None:
 
 def test_launch_options_without_policy_have_no_authority_key(tmp_path: Path) -> None:
     channel = _channel(tmp_path)
-    options = json.loads(_client(tmp_path, channel)._env["HYPRIAL_AGENT_SDK_OPTIONS"])
+    options = json.loads(_client(tmp_path, channel)._env["MOBE_AGENT_SDK_OPTIONS"])
 
     assert options["allowedTools"] == list(channel.allowed_tools)
-    assert all(tool.startswith("mcp__harness-bridge__") for tool in options["allowedTools"])
+    assert all(tool.startswith("mcp__mobe__") for tool in options["allowedTools"])
     assert "disallowedTools" not in options
     assert "authorityVersion" not in options
 
 
 def test_launch_options_carry_the_policy_and_version(tmp_path: Path) -> None:
     policy = _policy(
-        allow=("Read", "Bash(hyprial:*)"),
-        deny=("Bash(hyprial daemon:*)",),
+        allow=("Read", "Bash(mobe:*)"),
+        deny=("Bash(mobe daemon:*)",),
         version=3,
     )
     options = json.loads(
-        _client(tmp_path, _channel(tmp_path, policy))._env["HYPRIAL_AGENT_SDK_OPTIONS"]
+        _client(tmp_path, _channel(tmp_path, policy))._env["MOBE_AGENT_SDK_OPTIONS"]
     )
 
     assert options["allowedTools"] == policy.launch_options["allowedTools"]
@@ -207,7 +207,7 @@ def test_process_builds_a_client_with_the_policy_options(tmp_path: Path) -> None
 
     try:
         client = process._build_client()
-        options = json.loads(client._env["HYPRIAL_AGENT_SDK_OPTIONS"])
+        options = json.loads(client._env["MOBE_AGENT_SDK_OPTIONS"])
 
         assert options["allowedTools"] == ["Read"]
         assert options["disallowedTools"] == ["Bash(rm:*)"]
@@ -217,8 +217,8 @@ def test_process_builds_a_client_with_the_policy_options(tmp_path: Path) -> None
 
 
 def test_real_worker_ready_frame_is_accepted_by_the_reconcile_check(tmp_path: Path) -> None:
-    allow = ["Read", "mcp__harness-bridge__harness_read"]
-    deny = ["Bash(rm:*)", "Bash(hyprial daemon:*)"]
+    allow = ["Read", "mcp__mobe__harness_read"]
+    deny = ["Bash(rm:*)", "Bash(mobe daemon:*)"]
     result, frames = _run_worker(
         tmp_path,
         {"allowedTools": allow, "disallowedTools": deny, "authorityVersion": 7},
@@ -252,7 +252,7 @@ def test_client_exposes_the_real_worker_ready_frame(tmp_path: Path) -> None:
     channel = build_worker_channel(
         actor="agent:worker:node:test",
         session_ref="session-1",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=tmp_path / "state",
         authority=_policy(
             allow=tuple(allow), deny=tuple(deny), version=6
@@ -328,14 +328,14 @@ def test_tampered_ready_frame_is_rejected(tmp_path: Path) -> None:
 REPO = Path(__file__).resolve().parents[4]
 SRC = REPO / "src"
 ROOTS = (
-    "hyprial.daemon.impl.cells.reconcile.policy",
-    "hyprial.daemon.impl.harnesses.agent_sdk.authority_model",
-    "hyprial.daemon.impl.harnesses.turn_delivery.channel.worker_channel",
+    "mobe.daemon.impl.cells.reconcile.policy",
+    "mobe.daemon.impl.harnesses.agent_sdk.authority_model",
+    "mobe.daemon.impl.harnesses.turn_delivery.channel.worker_channel",
 )
-KERNEL_CHANNEL_CONTRACT = "hyprial.kernel.impl.contracts.channels.lark"
+KERNEL_CHANNEL_CONTRACT = "mobe.kernel.impl.contracts.channels.lark"
 FORBIDDEN_PREFIXES = (
-    "hyprial.daemon.impl.adapters",
-    "hyprial.shell.impl.cli.commands.adapter",
+    "mobe.daemon.impl.adapters",
+    "mobe.shell.impl.cli.commands.adapter",
 )
 
 
@@ -396,7 +396,7 @@ def _reachable() -> dict[str, Path]:
     queue = list(ROOTS)
     while queue:
         name = queue.pop()
-        if name in seen or not name.startswith("hyprial"):
+        if name in seen or not name.startswith("mobe"):
             continue
         path = _module_path(name)
         if path is None:
@@ -405,7 +405,7 @@ def _reachable() -> dict[str, Path]:
         queue.extend(
             dependency
             for dependency in _imports(path)
-            if dependency.startswith("hyprial") and dependency not in seen
+            if dependency.startswith("mobe") and dependency not in seen
         )
     return seen
 
@@ -425,7 +425,7 @@ def test_policy_call_chain_has_no_im_lark_or_squire_import() -> None:
     )
 
     assert offenders == []
-    assert "hyprial.daemon.impl.harnesses.turn_delivery.channel.worker_channel" in (
+    assert "mobe.daemon.impl.harnesses.turn_delivery.channel.worker_channel" in (
         reachable
     )
 

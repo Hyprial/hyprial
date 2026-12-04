@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessResultStatus
-from hyprial.daemon.impl.harnesses.pi.messages import _final_assistant_text
+from mobe.daemon.impl.api import HarnessResultStatus
+from mobe.daemon.impl.harnesses.pi.messages import _final_assistant_text
 
 from .process.support import delivery, fake_process, wait_for_results
 

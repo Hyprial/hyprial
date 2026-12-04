@@ -32,7 +32,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
-import hyprial.identity.interface as surface
+import mobe.identity.interface as surface
 
 
 def _ca_pem() -> bytes:
@@ -54,7 +54,7 @@ def _ca_pem() -> bytes:
 
 
 def _staged():
-    home = Path(tempfile.mkdtemp(prefix="hyprial-probe-home-"))
+    home = Path(tempfile.mkdtemp(prefix="mobe-probe-home-"))
     device_uid = uuid.uuid4().hex
     surface.write_device_record(
         home,

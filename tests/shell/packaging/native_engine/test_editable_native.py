@@ -31,7 +31,7 @@ def _import_build_hook():
         for parent, child in zip(names, names[1:]):
             setattr(sys.modules[parent], child.rsplit(".", 1)[-1], sys.modules[child])
         sys.modules[names[-1]].BuildHookInterface = type("BuildHookInterface", (), {})
-    return importlib.import_module("hyprial.gui_build_hook")
+    return importlib.import_module("mobe.gui_build_hook")
 
 
 _build_hook = _import_build_hook()
@@ -186,7 +186,7 @@ def test_uv_cache_keys_include_the_tracked_epoch_outside_the_staged_files() -> N
     document = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     keys = [entry["file"] for entry in document["tool"]["uv"]["cache-keys"] if "file" in entry]
     assert "scripts/build/native-engine.epoch" in keys
-    assert "src/hyprial/_core/actors.*" in keys
+    assert "src/mobe/_core/actors.*" in keys
     assert (root / "scripts/build/native-engine.epoch").is_file()
     ignored = subprocess.run(
         ["git", "check-ignore", "-q", "scripts/build/native-engine.epoch"],
@@ -231,4 +231,4 @@ def test_native_script_reports_install_command_without_rustup(tmp_path: Path) ->
 
     assert completed.returncode == 1
     assert "rustup toolchain install 1.93.1" in completed.stderr
-    assert "HYPRIAL_BUILD_NATIVE" in completed.stderr
+    assert "MOBE_BUILD_NATIVE" in completed.stderr

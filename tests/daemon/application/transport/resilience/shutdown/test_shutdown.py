@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 import pytest
 
-from hyprial.kernel import LocalIpcPeer
+from mobe.kernel import LocalIpcPeer
 
 from ..support import (
     _IdleRuntime,
@@ -208,8 +208,8 @@ def test_close_finishes_all_teardown_after_active_ipc_worker_times_out(
 
     # IPC client lifecycle constants moved with the IPC server cluster
     # (impl/ipc/server.py owns them since the application split).
-    monkeypatch.setattr("hyprial.daemon.impl.ipc.server._IPC_CLIENT_SHUTDOWN_GRACE", 0.0)
-    monkeypatch.setattr("hyprial.daemon.impl.ipc.server._IPC_CLIENT_SHUTDOWN_TIMEOUT", 0.02)
+    monkeypatch.setattr("mobe.daemon.impl.ipc.server._IPC_CLIENT_SHUTDOWN_GRACE", 0.0)
+    monkeypatch.setattr("mobe.daemon.impl.ipc.server._IPC_CLIENT_SHUTDOWN_TIMEOUT", 0.02)
     monkeypatch.setattr(app, "_response", blocked_response)
     app._start_server()
     app._write_pid_file()
@@ -319,7 +319,7 @@ def test_shutdown_linearizes_between_registration_and_thread_start(
 
     def racing_start(worker: threading.Thread) -> None:
         nonlocal closer
-        if worker.name != "hyprial-daemon-ipc-client":
+        if worker.name != "mobe-daemon-ipc-client":
             real_start(worker)
             return
 
@@ -425,8 +425,8 @@ def test_shutdown_fails_loud_when_active_handle_exceeds_bound(
         return _response(line)
 
     monkeypatch.setattr(app, "_response", blocked_response)
-    monkeypatch.setattr("hyprial.daemon.impl.ipc.server._IPC_CLIENT_SHUTDOWN_GRACE", 0.0)
-    monkeypatch.setattr("hyprial.daemon.impl.ipc.server._IPC_CLIENT_SHUTDOWN_TIMEOUT", 0.05)
+    monkeypatch.setattr("mobe.daemon.impl.ipc.server._IPC_CLIENT_SHUTDOWN_GRACE", 0.0)
+    monkeypatch.setattr("mobe.daemon.impl.ipc.server._IPC_CLIENT_SHUTDOWN_TIMEOUT", 0.05)
     server, peer = socket.socketpair()
     peer.sendall(b'{"version":1,"id":"active","method":"ps","params":{}}\n')
     app._start_ipc_client(server)

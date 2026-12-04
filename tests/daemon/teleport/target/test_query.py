@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.transport import KeySpace
+from mobe.daemon.impl.transport import KeySpace
 
 from ..support import teleport
 from .support import (
@@ -197,7 +197,7 @@ def test_header_target_node_must_equal_the_key_node(tmp_path: Path) -> None:
 def test_non_teleport_key_gets_no_reply(tmp_path: Path) -> None:
     service, _host, _receiver = make_service(tmp_path)
     payload = protocol().encode_prepare_request(prepare_request("op-1"))
-    assert service.handle_query("hyprial/v1/something/else", payload) == []
+    assert service.handle_query("mobe/v1/something/else", payload) == []
     assert service.state("op-1") is None
     service.close()
 

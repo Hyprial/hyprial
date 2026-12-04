@@ -33,7 +33,7 @@
 # 2026-11-17: the runner's egress failed intermittently for minutes), the
 # network fetch only; the pinned-digest check stays outside the retry.
 #
-# Env: UV_VERSION (default below), UV_BIN_DIR (default /tmp/hyprial-uv-$GITHUB_RUN_ID),
+# Env: UV_VERSION (default below), UV_BIN_DIR (default /tmp/mobe-uv-$GITHUB_RUN_ID),
 #      UV_HOST_BIN (host tier probe, default /opt/homebrew/bin/uv),
 #      UV_DOWNLOAD_BASE and UV_ARCHIVE_SHA256 (overrides, for tests).
 set -euo pipefail
@@ -41,7 +41,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/ci-retry.sh"
 
 UV_VERSION="${UV_VERSION:-0.11.7}"
-UV_BIN_DIR="${UV_BIN_DIR:-/tmp/hyprial-uv-${GITHUB_RUN_ID:-local}}"
+UV_BIN_DIR="${UV_BIN_DIR:-/tmp/mobe-uv-${GITHUB_RUN_ID:-local}}"
 #: Which of the three tiers supplied uv; printed at the end so the log records it.
 UV_TIER=""
 

@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.processes.shutdown_stall import (
+from mobe.daemon.impl.processes.shutdown_stall import (
     arm_shutdown_stall_dump,
     cancel_shutdown_stall_dump,
     live_thread_summary,
@@ -134,7 +134,7 @@ def test_a_signal_makes_the_process_print_its_own_stacks(tmp_path: Path) -> None
     program = textwrap.dedent(
         f"""
         import os, signal, threading, time
-        from hyprial.daemon.impl.processes.shutdown_stall import register_stall_signal
+        from mobe.daemon.impl.processes.shutdown_stall import register_stall_signal
 
         def _parked():
             threading.Event().wait(30)
@@ -172,14 +172,14 @@ def test_a_signal_makes_the_process_print_its_own_stacks(tmp_path: Path) -> None
 
 @pytest.mark.posix_only("SIGHUP")
 @pytest.mark.posix_only("SIGUSR1")
-def test_the_signal_is_one_nothing_else_in_hyprial_claims() -> None:
+def test_the_signal_is_one_nothing_else_in_mobe_claims() -> None:
     """Choosing a taken signal would replace behaviour rather than add it.
 
     `SIGINT`, `SIGTERM` and `SIGHUP` are lifecycle signals, so a dump request
     must not use any of them.
     """
 
-    from hyprial.daemon.impl.processes.shutdown_stall import STALL_DUMP_SIGNAL
+    from mobe.daemon.impl.processes.shutdown_stall import STALL_DUMP_SIGNAL
 
     forwarded_signals = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
     assert STALL_DUMP_SIGNAL == signal.SIGUSR1
@@ -203,7 +203,7 @@ def test_the_signal_also_writes_every_named_thread_past_faulthandlers_cap(
     program = textwrap.dedent(
         f"""
         import os, signal, threading, time
-        from hyprial.daemon.impl.processes.shutdown_stall import register_stall_signal
+        from mobe.daemon.impl.processes.shutdown_stall import register_stall_signal
 
         gate = threading.Event()
 

@@ -16,7 +16,7 @@
 所有 Python 验证均由 uv run 启动。
 GUI 依赖安装命令 npm --prefix src/gui ci --ignore-scripts 返回 0。
 
-测试启动器删除全部 HYPRIAL_*、GIT_CONFIG_* 和含 WORKER 的环境变量。
+测试启动器删除全部 MOBE_*、GIT_CONFIG_* 和含 WORKER 的环境变量。
 启动器也删除 HTTP_PROXY、HTTPS_PROXY、ALL_PROXY 及小写变量。
 NO_PROXY 和 no_proxy 均设为 127.0.0.1,localhost。
 测试依赖 tests/conftest.py 的隔离 home、state 和 loopback-only daemon fixture。
@@ -31,7 +31,7 @@ uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py
 contract/e2e/_daemon_runner.py：1004 行，限制为 1000 行。
 
 既有欠债恰好 2 条，均归属修复 PR #1502：
-- src/hyprial/daemon/impl/application/actors/agents_admin/registry_ops.py：1005 行，限制为 1000 行。
+- src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py：1005 行，限制为 1000 行。
 - tests/daemon/outbox：8 个直接文件，限制为 7 个。
 
 JSON 的 summary 实测为：

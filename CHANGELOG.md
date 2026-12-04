@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to hyprial (Harness Bridge) are documented here.
+All notable changes to mobe (mobe) are documented here.
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)（版本倒序、
 每节带日期、Added / Changed / Fixed / Removed 分类）；版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
@@ -637,7 +637,7 @@ All notable changes to hyprial (Harness Bridge) are documented here.
 条目随下次发版归档。
 
 ### Changed
-- daemon: 受管无界面 claude worker 不再被内置规则禁止执行 `hyprial agent stop`（`WORKER_CLI_DENY_TOOLS` 去掉该项；
+- daemon: 受管无界面 claude worker 不再被内置规则禁止执行 `mobe agent stop`（`WORKER_CLI_DENY_TOOLS` 去掉该项；
   `agent destroy`、`daemon`、`init`、`org`、`daemon upgrade` 等其余禁令不变）。依据 Allen 2026-11-04 18:08 的裁定
   （经 hq-manager 转述、hr-steward 转达；Allen 18:06 亦说明 2026-10-17 裁定的 "infra controlled window" 指的是
   **daemon 的 stop**，不是 agent stop）。影响面是**所有**受管无界面 claude agent 都能停止任意 agent；
@@ -652,7 +652,7 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   `refresh:true` 仅排队并合并后台刷新，受理字段位于 `refresh` 对象，投影报告操作结算。
   host 行新增 `observedAtMs`、`ageMs`、`stale` 与 `lastError`，证据过期时报告
   `unknown`；本版本没有 tailnet 状态生产者并显式报告 `unsupported`，不伪造在线或刷新结果。
-- cli: `hyprial agent start claude -- --allowedTools/--disallowedTools …` 现在会拒绝两类"被接受但不按字面生效"的权限规则
+- cli: `mobe agent start claude -- --allowedTools/--disallowedTools …` 现在会拒绝两类"被接受但不按字面生效"的权限规则
   （此前静默接受）：① `Write`/`MultiEdit`/`NotebookEdit`/`Glob` 的路径规则（Claude Code 只对 `Edit(...)`/`Read(...)` 做文件路径匹配，
   这些规则永不匹配；`Edit` 覆盖前三者，`Read` 覆盖 `Glob`，只写工具名则匹配该工具的全部使用）；② 单斜杠的绝对路径规则
   （CLI 参数里 `Edit(/x/**)` 锚在工作目录，绝对路径需写 `Edit(//x/**)`）——仅当根下存在 `/x` 且工作目录下不存在 `x` 时拒绝，
@@ -673,9 +673,9 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   被拒或挂住的候选仍会耗尽自己的份额。多节点区域里走代理的节点各自成为一个候选，
   首节点挂住时同区域的健康节点仍可在 30 秒内接上（`mixed-node-hung` 约 26 秒）；
   直连节点（无有效代理或命中 `NO_PROXY`）保持原来的整区候选，未设代理时行为不变。候选 tailscale
-  补丁（`sidecar/hyprial-tailcat/patches/`）本版本不包含、不激活。
+  补丁（`sidecar/mobe-tailcat/patches/`）本版本不包含、不激活。
 - orgfs：受保护目录文档 id 随真实用户名、设备名变长（`group-internal` 的邀请 id 达到 253 字符），
-  超过本地文件名上限，导致 `hyprial org invite` 失败。本地文档文件与 replica 文档目录
+  超过本地文件名上限，导致 `mobe org invite` 失败。本地文档文件与 replica 文档目录
   改为按 id 的哈希命名（`docs/h-<hash>.loro`，replica 下为 `h-<hash>/`），id 本身写在文件头
   或 `.docid` 里。id 编码与线上协议不变。
 
@@ -685,13 +685,13 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   被拒的那一条之后，该 writer 的所有树提交都会在这个节点上停住（`seq > next_seq` 被挂起），
   整个空间不再收敛，影响的不止那一条邀请。
 - ⚠️ 升级后首次打开 orgfs 时，会把旧的 `docs/<id>.loro` 文件和 replica 文档目录一次性迁移到
-  哈希命名，迁移不可逆。`hyprial upgrade` 不会备份状态：**升级前请自行备份 `state/orgfs/`；
+  哈希命名，迁移不可逆。`mobe upgrade` 不会备份状态：**升级前请自行备份 `state/orgfs/`；
   回滚到 0.5.2 时，必须先恢复这份备份。** 没有恢复就回滚的话，0.5.2 会在打开 store 时
   以 StoreError（invalid document id）明确报错，而不是把文档当作不存在。
 
 ### Removed
 - ⚠️ **破坏性变更**：整条删除 `agent host-invite`（owner 裁定 2026-11-21：不再使用；
-  teleport 只允许同一用户的 host 之间迁移）。删除 CLI 命令 `hyprial agent host-invite`、
+  teleport 只允许同一用户的 host 之间迁移）。删除 CLI 命令 `mobe agent host-invite`、
   请求方法 `agent.host-invite`（路由、方法清单、golden manifest 与 CLI/请求快照同步）、
   identity 注册表写入链（`create_host_invited` 及其命令/分发/回滚结算）、grant 账本的
   `host-invite` 动作写入；错误码 `AGENT_CREATE_COMMIT_FAILED` /
@@ -700,15 +700,15 @@ All notable changes to hyprial (Harness Bridge) are documented here.
   读取侧对旧行保持容忍：`hostedBy` 枚举仍含 `host-invite` 值、已有库的 CHECK 约束原样保留，
   仅为让升级前的旧行继续可列出（见升级说明）。
   **升级前请先删除 host-invited 的 agent**：
-  `sqlite3 <HYPRIAL_HOME>/state/agents.sqlite3 "SELECT actor, owner FROM agents WHERE hosted_by='host-invite'"`
-  列出它们（或 `hyprial agent list --json` 后按 `hostedBy` 过滤），对每个执行
-  `hyprial agent destroy <actor> --yes`；升级后这些行无法再通过任何入口创建，
+  `sqlite3 <MOBE_HOME>/state/agents.sqlite3 "SELECT actor, owner FROM agents WHERE hosted_by='host-invite'"`
+  列出它们（或 `mobe agent list --json` 后按 `hostedBy` 过滤），对每个执行
+  `mobe agent destroy <actor> --yes`；升级后这些行无法再通过任何入口创建，
   保留不删则仍可列出和销毁，但不能启动，也不会收到无头消息（其 owner 仍是外来 owner、无 cell）；
   建议升级前销毁。
-- 退役 tsnet 边车（`sidecar/hyprial-tsnet`）及其发布/打包/CI 引用（sidecar.yml、
+- 退役 tsnet 边车（`sidecar/mobe-tsnet`）及其发布/打包/CI 引用（sidecar.yml、
   tsnet-windows.yml、E2E-022）；网络连接改用 Tailcat，新边车
-  `sidecar/hyprial-tailcat` 编译后随 wheel 分发（`hyprial/_bin/hyprial-tailcat`），
-  组织网络使用 `hyprial org create/invite/join`。
+  `sidecar/mobe-tailcat` 编译后随 wheel 分发（`mobe/_bin/mobe-tailcat`），
+  组织网络使用 `mobe org create/invite/join`。
 
 ## [0.5.5.2.3] - 2026-10-31
 

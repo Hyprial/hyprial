@@ -17,11 +17,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents.registry._core import AgentRegistry
-from hyprial.kernel import DaemonStartupPhase
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.transport.zenoh.config import ZenohConfig
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.kernel import DaemonStartupPhase
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.transport.zenoh.config import ZenohConfig
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 # The tables `store.SCHEMA` creates; asserted by name so a database that exists
 # but was never migrated still fails.
@@ -95,7 +95,7 @@ def test_startup_creates_pac_graph_database_in_a_fresh_home(
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id="pac-create-fresh",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
     **_deep_module_daemon_dependencies())
     _boot_startup_only(application, monkeypatch)
@@ -117,7 +117,7 @@ def test_normal_startup_records_actor_runtime_substeps_in_order(
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id="startup-substeps",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
     **_deep_module_daemon_dependencies())
 
@@ -172,7 +172,7 @@ def test_startup_creates_pac_tables_in_an_existing_home_without_touching_it(
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id="pac-create-upgrade",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
     **_deep_module_daemon_dependencies())
     _boot_startup_only(application, monkeypatch)
@@ -214,7 +214,7 @@ def test_startup_reports_a_provisioning_failure_and_still_serves(
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id="pac-create-failure",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
     **_deep_module_daemon_dependencies())
     _boot_startup_only(application, monkeypatch)

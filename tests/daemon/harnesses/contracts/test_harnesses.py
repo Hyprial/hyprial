@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessLauncher as HarnessLauncherProtocol
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses import (
+from mobe.daemon.impl.api import HarnessLauncher as HarnessLauncherProtocol
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.harnesses import (
     HarnessLauncher,
     HarnessStartError,
 )
-from hyprial.daemon.impl.harnesses.protocol.common import summarize_stderr
+from mobe.daemon.impl.harnesses.protocol.common import summarize_stderr
 
 
 def managed_spec(

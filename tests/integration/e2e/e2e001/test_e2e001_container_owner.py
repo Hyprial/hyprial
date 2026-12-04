@@ -2,10 +2,10 @@
 
 The v0.4.5 nightly (isolated-macos task 9379, and 9294 before it with the
 identical first failure line) went red at phase 1: the containers' daemon
-refused to start -- "user identity is not set: HYPRIAL_OWNER is unset or
+refused to start -- "user identity is not set: MOBE_OWNER is unset or
 empty, and /data/home/settings.json has no 'owner'".  run-two-machine-
 roundtrip.py builds its own container environment, so the containers never
-got the `HYPRIAL_OWNER=e2e` that _daemon_runner gives every IsolatedDaemon
+got the `MOBE_OWNER=e2e` that _daemon_runner gives every IsolatedDaemon
 (#361 made the owner mandatory, U5 removed `init --owner`).  Card: spec
 fix-e2e001-owner 2026-09-13; same fix shape as E2E-004's
 test_e2e004_outbound_daemon_owner.py (1b817daf).
@@ -40,35 +40,35 @@ def test_every_container_carries_the_isolation_owner() -> None:
     runner = load_runner()
     runner._DERP.update({"host": "172.29.31.2", "derpPort": 12345, "stunPort": 12346, "insecureForTests": True})
     environment = runner.container_environment(
-        "hyprial-e2e001-a"
+        "mobe-e2e001-a"
     )
     # The rule, same as _daemon_runner / E2E-004: the isolation defines the
     # identity, fixed, never inherited from the host shell.
-    assert environment["HYPRIAL_OWNER"] == "e2e"
+    assert environment["MOBE_OWNER"] == "e2e"
     # GHOST_ACTOR mints `agent:<owner>:e2e001-ghost-node:ghost` and
     # driver_uri reads the owner back from the daemon's own report; the
     # container env must agree with the URI literal or the two sides of the
     # canonical identity drift apart.
     ghost_owner = runner.GHOST_ACTOR.split(":")[1]
-    assert environment["HYPRIAL_OWNER"] == ghost_owner
+    assert environment["MOBE_OWNER"] == ghost_owner
     # The extraction must not lose the shape phase code depends on.
-    assert environment["HYPRIAL_NODE_ID"] == "hyprial-e2e001-a"
-    assert environment["HYPRIAL_HOME"] == "/data/home"
+    assert environment["MOBE_NODE_ID"] == "mobe-e2e001-a"
+    assert environment["MOBE_HOME"] == "/data/home"
     assert environment["HARNESS_STATE_DIR"] == "/data/state"
-    assert environment["HYPRIAL_ZENOH_LISTEN"] == "unixsock-stream//data/home/net/zenoh.sock"
-    assert "HYPRIAL_ZENOH_CONNECT" not in environment
+    assert environment["MOBE_ZENOH_LISTEN"] == "unixsock-stream//data/home/net/zenoh.sock"
+    assert "MOBE_ZENOH_CONNECT" not in environment
 
 
 def test_extra_env_still_merges_last() -> None:
-    # Phase 6 (HYPRIAL_HOLD_TTL_MS) and phase 7 (mailbox role) pass extra_env;
+    # Phase 6 (MOBE_HOLD_TTL_MS) and phase 7 (mailbox role) pass extra_env;
     # _daemon_runner documents "runners that need a specific owner assign
-    # env['HYPRIAL_OWNER'] after construction" -- the merge order is that
+    # env['MOBE_OWNER'] after construction" -- the merge order is that
     # rule's docker twin and must survive the extraction.
     runner = load_runner()
     runner._DERP.update({"host": "172.29.31.2", "derpPort": 12345, "stunPort": 12346, "insecureForTests": True})
     environment = runner.container_environment(
-        "hyprial-e2e001-c",
-        extra_env={"HYPRIAL_HOLD_TTL_MS": "25000"},
+        "mobe-e2e001-c",
+        extra_env={"MOBE_HOLD_TTL_MS": "25000"},
     )
-    assert environment["HYPRIAL_HOLD_TTL_MS"] == "25000"
-    assert environment["HYPRIAL_OWNER"] == "e2e"
+    assert environment["MOBE_HOLD_TTL_MS"] == "25000"
+    assert environment["MOBE_OWNER"] == "e2e"

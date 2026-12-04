@@ -13,7 +13,7 @@ import secrets
 import time
 from typing import Any
 
-from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
+from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
 
 
 def confirmation(preview):

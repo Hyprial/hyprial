@@ -17,15 +17,15 @@ from typing import Any
 
 import pytest
 
-import hyprial.daemon.impl.adapters.lark.worker.entry as lark_worker
-from hyprial.daemon.impl.adapters.lark.runtime.health import (
+import mobe.daemon.impl.adapters.lark.worker.entry as lark_worker
+from mobe.daemon.impl.adapters.lark.runtime.health import (
     LarkStreamHealthMonitor,
 )
-from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from hyprial.daemon.impl.adapters.lark.worker.process import (
+from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+from mobe.daemon.impl.adapters.lark.worker.process import (
     LarkWorkerLauncher,
 )
-from hyprial.kernel import ChannelConfiguration, LarkGatewayConfig, PersistentConfigStore
+from mobe.kernel import ChannelConfiguration, LarkGatewayConfig, PersistentConfigStore
 
 
 
@@ -39,7 +39,7 @@ def _launcher(tmp_path: Path, script: Path, *, startup_timeout: float = 5.0) -> 
     secret.write_text(json.dumps({"appSecret": "unit-test-secret"}), encoding="utf-8")
     secret.chmod(0o600)
     return LarkWorkerLauncher(
-        hyprial_home=home,
+        mobe_home=home,
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "daemon.sock",
         config_store=PersistentConfigStore(home, tmp_path / "state"),
@@ -225,9 +225,9 @@ def _worker_main_callback_seam(
     notifications: list[tuple[str, str, str]] = []
     health_instances: list[LarkStreamHealthMonitor] = []
     rebuilds: list[str] = []
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.delenv("HYPRIAL_LARK_READY_FD", raising=False)
+    monkeypatch.delenv("MOBE_LARK_READY_FD", raising=False)
     monkeypatch.setattr(lark_worker, "PersistentConfigStore", lambda *_args: Store())
     monkeypatch.setattr(
         lark_worker.LarkSdkGateway,
@@ -315,7 +315,7 @@ _ONLINE_WORKER_SCRIPT = """
 import json, os, sys, time
 
 name = sys.argv[1]
-fd = int(os.environ["HYPRIAL_LARK_READY_FD"])
+fd = int(os.environ["MOBE_LARK_READY_FD"])
 os.write(fd, json.dumps({"status": "online", "name": name}).encode() + b"\\n")
 while True:
     time.sleep(0.05)

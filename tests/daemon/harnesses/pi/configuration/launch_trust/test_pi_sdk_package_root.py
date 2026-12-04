@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.pi.loader import (
+from mobe.daemon.impl.harnesses.pi.loader import (
     PiStartPreconditionError,
     find_pi_package_root,
 )

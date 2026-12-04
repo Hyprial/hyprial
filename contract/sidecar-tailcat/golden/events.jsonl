@@ -3,10 +3,10 @@
 {"v":7,"event":"state","state":"Running","requestId":"up","readiness":{"sidecar":true,"control":true,"member":false},"serverPublic":"nodekey:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","clientPublic":"nodekey:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210","peers":[],"connectionTelemetry":{"ringCapacity":16,"slots":[]},"derpMapURL":"https://derpmap.hyprial.ai/map.json","derpMapSource":"configured"}
 {"v":7,"event":"state","state":"Running","serverPublic":"nodekey:a","clientPublic":"nodekey:b","peers":[{"peer":"dev-a","slot":"tcp:127.0.0.1:41001"}],"slots":["tcp:127.0.0.1:41001"],"connectionTelemetry":{"ringCapacity":16,"slots":[{"peer":"dev-a","slot":"tcp:127.0.0.1:41001","mapPort":41001,"dialAttempts":3,"dialFailures":2,"dialFailureReasons":{"timeout":0,"refused":2,"neterr":0,"other":0},"splicesEstablished":1,"dialFailureCount":2,"lastDialAtMs":1792680000000,"lastDialError":"refused","closedCount":1,"closeReasons":{"eof":1},"errorCounts":{"eof":1},"recent":[{"peer":"dev-a","slot":"tcp:127.0.0.1:41001","mapPort":41001,"bytesIn":17,"bytesOut":19,"durationMs":23,"closeSide":"peer","errors":{"in":"reset","out":"eof"}}]}]}}
 {"v":7,"event":"state","state":"Down","peers":[]}
-{"v":7,"event":"peer-mapped","requestId":"request-map-slot","peer":"dev-alice-laptop","slot":"/run/hyprial/slots/slot-00"}
+{"v":7,"event":"peer-mapped","requestId":"request-map-slot","peer":"dev-alice-laptop","slot":"/run/mobe/slots/slot-00"}
 {"v":7,"event":"peer-unmapped","requestId":"request-unmap-peer","peer":"dev-alice-laptop"}
 {"v":7,"event":"exposed","requestId":"request-expose-tcp","port":8447,"target":"tcp:127.0.0.1:8080","proxyProtocol":"","admission":"allow"}
-{"v":7,"event":"exposed","requestId":"request-expose-unix","port":9000,"target":"unix:/run/hyprial/app.sock","proxyProtocol":"v2","admission":"allow"}
+{"v":7,"event":"exposed","requestId":"request-expose-unix","port":9000,"target":"unix:/run/mobe/app.sock","proxyProtocol":"v2","admission":"allow"}
 {"v":7,"event":"exposed","requestId":"request-expose-keys","port":8448,"target":"tcp:127.0.0.1:8081","proxyProtocol":"","admission":"keys","keyCount":1}
 {"v":7,"event":"exposed","requestId":"request-expose-keys-empty","port":8449,"target":"tcp:127.0.0.1:8082","proxyProtocol":"","admission":"keys","keyCount":0}
 {"v":7,"event":"unexposed","requestId":"request-unexpose","port":8447}

@@ -48,9 +48,9 @@ owned 子进程监督与更新面。切片目标是把“只要一个静态本�
 
 ### 保持不变（R9 身份冻结）
 
-`package.json` 的 `productName`/`name`、`Cargo.toml` 的 `hyprial-desktop`/`hyprial_desktop`、
+`package.json` 的 `productName`/`name`、`Cargo.toml` 的 `mobe-desktop`/`mobe_desktop`、
 `tauri.conf.json` 的 `productName`/`mainBinaryName`/`identifier`、以及 legacy userdata
-（`~/.hyprial-desktop-prototype`、`%APPDATA%\Hyprial Desktop Prototype`、smoke/probe 临时目录）
+（`~/.mobe-desktop-prototype`、`%APPDATA%\mobe Desktop Prototype`、smoke/probe 临时目录）
 全部不动；legacy 启动参数、phase 名、更新通道语义不动。
 
 ## 3. 分层落点：一个 feature，四处受它约束
@@ -109,7 +109,7 @@ power-pack   → commands(&["account_invoke","onboarding_invoke"]) + capabilitie
 | `cargo tree --offline --depth 1`（默认） | PASS：直接依赖为 `tauri`、`serde_json`（dev: tempfile） |
 | `cargo tree --offline --depth 1 --features power-pack` | PASS：完整 legacy 集合 |
 | `cargo check --offline`（本机 Linux） | **BLOCKED**：缺 `pkg-config`/libdbus/webkit2gtk 等系统库（按纪律不安装）；未取得编译结论 |
-| 隔离 build-script 探针（`/tmp/hyprial-buildrs-probe-20261008`，只用钉住的 tauri-build 2.7.1） | PASS：见 §5 |
+| 隔离 build-script 探针（`/tmp/mobe-buildrs-probe-20261008`，只用钉住的 tauri-build 2.7.1） | PASS：见 §5 |
 | `node --test app/tests/feature-layers.test.cjs app/tests/core-ui-build.test.cjs` | PASS（13/13） |
 | `npm test --prefix app` | PASS（130 pass / 0 fail / 2 skip；skip 为既有用例） |
 | `cd app/src-tauri && cargo test`（Core 与 `--features power-pack`） | **BLOCKED**（同上，无系统库；由 parent 在 Windows 上执行） |

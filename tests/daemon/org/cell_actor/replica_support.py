@@ -27,8 +27,8 @@ import threading
 from functools import wraps
 from typing import Any, Callable
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError, SpaceInfo
-from hyprial.daemon.impl.orgfs.membership import Accepted, vector_covers
+from mobe.daemon.impl.orgfs.api import OrgFsError, SpaceInfo
+from mobe.daemon.impl.orgfs.membership import Accepted, vector_covers
 
 _PULL_ROUNDS = 32
 _PENDING_BATCH = 256

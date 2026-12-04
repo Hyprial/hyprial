@@ -4,15 +4,15 @@ import threading
 import time
 from pathlib import Path
 
-from hyprial.identity.impl.agents import AgentActor, AgentRegistry
-from hyprial.identity.impl.agents.actor.ports import BindAgentCommand, CreateAgentCommand, DestroyAgentCommand
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-import hyprial.daemon.impl.harnesses.actor as harness_actor_module
-from hyprial.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection, HarnessTimerCompleted, HarnessTimerElapsedCommand, RemoveHarnessCommand
-from hyprial.daemon.impl.lifecycle.lifecycle_receipts import LifecycleMutationFailed
-from hyprial.kernel import LifecycleMutationCompleted, LifecycleMutationRequest
+from mobe.identity.impl.agents import AgentActor, AgentRegistry
+from mobe.identity.impl.agents.actor.ports import BindAgentCommand, CreateAgentCommand, DestroyAgentCommand
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+import mobe.daemon.impl.harnesses.actor as harness_actor_module
+from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection, HarnessTimerCompleted, HarnessTimerElapsedCommand, RemoveHarnessCommand
+from mobe.daemon.impl.lifecycle.lifecycle_receipts import LifecycleMutationFailed
+from mobe.kernel import LifecycleMutationCompleted, LifecycleMutationRequest
 
 from ..support import (
     DOMAIN_EVENT_WAIT_SECONDS,

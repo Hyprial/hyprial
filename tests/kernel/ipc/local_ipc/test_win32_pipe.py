@@ -30,7 +30,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     LocalIpcPeer,
     listen_local_ipc,
     local_ipc_path_limit,
@@ -415,7 +415,7 @@ def fake_pipe_module(monkeypatch: pytest.MonkeyPatch):
 
         path = (
             Path(__file__).resolve().parents[4]
-            / "src/hyprial/kernel/impl/manysys/ipc/windows_pipe.py"
+            / "src/mobe/kernel/impl/manysys/ipc/windows_pipe.py"
         )
         spec = importlib.util.spec_from_file_location("_isolated_windows_pipe_listener", path)
         assert spec is not None and spec.loader is not None

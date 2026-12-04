@@ -4,14 +4,14 @@ Owner decision (Allen, 2026-11-20). This note covers the implementation; the dec
 
 ## Rule
 
-- The node id comes from `HYPRIAL_NODE_ID` when it is set and not blank. Otherwise it comes from
+- The node id comes from `MOBE_NODE_ID` when it is set and not blank. Otherwise it comes from
   the home's node-id file. The host name is never read for identity.
 - Every reader goes through `resolve_node_id` in
-  `src/hyprial/kernel/impl/primitives/node_identity.py`.
+  `src/mobe/kernel/impl/primitives/node_identity.py`.
 
 ## File
 
-- Location: `<HYPRIAL_HOME>/node-id`, so `~/.hyprial/node-id` by default.
+- Location: `<MOBE_HOME>/node-id`, so `~/.mobe/node-id` by default.
   The home is the unit that owns stored addresses, so the id lives with it rather than in `state/`.
   `HARNESS_STATE_DIR` can point outside the home.
 - Format: one line of UTF-8 text. The reader strips surrounding whitespace. A missing file and an
@@ -24,31 +24,31 @@ Owner decision (Allen, 2026-11-20). This note covers the implementation; the dec
 
 ## Mint point
 
-- Only one: the kernel's `initialize_hyprial_home`, which `hyprial init` uses. `hyprial login` also
+- Only one: the kernel's `initialize_mobe_home`, which `mobe init` uses. `mobe login` also
   uses it when the home directory does not exist yet.
 - It mints only when the home is new: the directory did not exist, or existed and was empty.
-  Re-running `hyprial init` on an existing home never mints. If it did, a home without the file would
+  Re-running `mobe init` on an existing home never mints. If it did, a home without the file would
   silently get a new node id, and every address already stored would point at a node that no longer exists.
 - Writing uses exclusive create, so an existing file is never replaced.
 - Nothing else mints: not the daemon, not the GUI, not the container entrypoints.
-  The containers set `HYPRIAL_NODE_ID`, and a test home gets its file through the same `mint_node_id`.
+  The containers set `MOBE_NODE_ID`, and a test home gets its file through the same `mint_node_id`.
 
 ## Failure behaviour
 
 - `resolve_node_id` raises `NodeIdNotConfigured`. It is a `ValueError`, carries the code
   `NODE_ID_NOT_CONFIGURED` and the data `{path, guide}`, and the message names the migration guide.
-- The code is an ordinary class attribute, like `HYPRIAL_HOME_NOT_INITIALIZED`. It is not a registered
+- The code is an ordinary class attribute, like `MOBE_HOME_NOT_INITIALIZED`. It is not a registered
   wire code and not a FROZEN entry. The CLI renders it through `json_failure`'s generic `code` + `data` path.
-- `hyprial daemon start` fails before spawning anything, because it resolves the node id for the forwarding environment.
-- `hyprial daemon run` fails in `DaemonApplication.from_environment`. The ownerless bootstrap daemon
+- `mobe daemon start` fails before spawning anything, because it resolves the node id for the forwarding environment.
+- `mobe daemon run` fails in `DaemonApplication.from_environment`. The ownerless bootstrap daemon
   fails in its dispatcher.
 - CLI commands that need the node id without a daemon fail the same way: offline `adapter remove`,
   the derived machine and cross-check in `squire setup`, `login` device provisioning, and interactive
   `agent start`. None of them falls back to the host name.
 - GUI admission already maps `ValueError` from `resolve_node_id` to `GUI_IDENTITY_INVALID`.
-- If `HYPRIAL_NODE_ID` is set and the file is missing, everything starts, because the override wins.
+- If `MOBE_NODE_ID` is set and the file is missing, everything starts, because the override wins.
 
-## Override kept: `HYPRIAL_NODE_ID`
+## Override kept: `MOBE_NODE_ID`
 
 It is kept because deployments and tests rely on it:
 

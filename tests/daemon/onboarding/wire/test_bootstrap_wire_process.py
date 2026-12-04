@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon import BootstrapWireHost
-from hyprial.kernel import daemon_request_once, ipc_errors
+from mobe.daemon import BootstrapWireHost
+from mobe.kernel import daemon_request_once, ipc_errors
 
 from tests.support.runtime.environment import isolated_environment
 from wire_support import BUSY, OwnerlessHome
@@ -28,8 +28,8 @@ ENTRY = Path(__file__).with_name("wire_process_entry.py")
 
 def _launch(root: OwnerlessHome) -> subprocess.Popen:
     environment = isolated_environment(root.root)
-    environment.pop("HYPRIAL_OWNER", None)
-    environment["HYPRIAL_HOME"] = str(root.home)
+    environment.pop("MOBE_OWNER", None)
+    environment["MOBE_HOME"] = str(root.home)
     environment["HARNESS_STATE_DIR"] = str(root.state)
     process = subprocess.Popen(
         [sys.executable, str(ENTRY), str(root.home), str(root.state)],
@@ -59,7 +59,7 @@ def _finish(process: subprocess.Popen) -> tuple[int, str]:
 
 @pytest.fixture
 def root(monkeypatch):
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = OwnerlessHome()
     try:
         yield home

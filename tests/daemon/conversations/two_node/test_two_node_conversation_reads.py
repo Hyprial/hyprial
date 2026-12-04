@@ -36,12 +36,12 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-from hyprial.daemon.impl.conversations import SegmentStore
-from hyprial.daemon.impl.conversations.document import SWEEP_S
-from hyprial.daemon.impl.conversations.keys import direct_key
-from hyprial.daemon.impl.delivery.ports import SOURCE_INBOX
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
+from mobe.daemon.impl.conversations import SegmentStore
+from mobe.daemon.impl.conversations.document import SWEEP_S
+from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.daemon.impl.delivery.ports import SOURCE_INBOX
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
 from tests.daemon.conversations.document.document_support import caller, cell_of, ids
 from tests.daemon.conversations.two_node.support import (
     NODE_A,
@@ -63,9 +63,9 @@ LEGACY = "conv-two-node"
 
 @pytest.fixture(autouse=True)
 def isolated_orgfs_environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _lines(cell: str, message_id: str, at_ms: int) -> list[Any]:

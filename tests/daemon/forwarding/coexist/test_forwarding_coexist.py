@@ -5,10 +5,10 @@ hub that turned forwarding on silently stopped dialing its original tailnet
 peers (infra-op isolated reading, 2026-09-15: with forwarding on, connect
 held only the two loopback sidecar ports). These tests pin the replacement
 contract: the union with forwarding first, either half failing alone, the
-``HYPRIAL_FORWARDING_EXCLUSIVE`` switch that restores the old
-negative-control behaviour, and the ``HYPRIAL_PEER_DISCOVERY=0`` shape.
+``MOBE_FORWARDING_EXCLUSIVE`` switch that restores the old
+negative-control behaviour, and the ``MOBE_PEER_DISCOVERY=0`` shape.
 
-Every daemon here pins ``HYPRIAL_PEER_DISCOVERY_COMMAND`` or ``=0``: a test
+Every daemon here pins ``MOBE_PEER_DISCOVERY_COMMAND`` or ``=0``: a test
 daemon must never fall through to an uncontrolled directory or the
 production mesh -- which the coexist default would otherwise happily ask.
 """
@@ -20,10 +20,10 @@ import json
 import sys
 from pathlib import Path
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.bootstrap.discovery import ForwardingEndpoints
-from hyprial.daemon.impl.forwarding.slots import slot_endpoints
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.bootstrap.discovery import ForwardingEndpoints
+from mobe.daemon.impl.forwarding.slots import slot_endpoints
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 FIXTURE = Path(__file__).resolve().parents[4] / 'tests/fixtures/network/fake_forwarding_sidecar.py'
 
@@ -103,19 +103,19 @@ def _env(
 ) -> None:
     # A small fixed pool so the forwarding half's slot set is short and
     # assertable; the forwarding half is the slot set (no per-peer ports).
-    monkeypatch.setenv("HYPRIAL_ZENOH_SLOT_POOL", "2")
+    monkeypatch.setenv("MOBE_ZENOH_SLOT_POOL", "2")
     if forwarding_env:
         monkeypatch.setenv(
-            "HYPRIAL_FORWARDING_COMMAND", json.dumps([sys.executable, str(FIXTURE)])
+            "MOBE_FORWARDING_COMMAND", json.dumps([sys.executable, str(FIXTURE)])
         )
-        monkeypatch.setenv("HYPRIAL_FORWARDING_UP", json.dumps(_up(tmp_path)))
+        monkeypatch.setenv("MOBE_FORWARDING_UP", json.dumps(_up(tmp_path)))
         monkeypatch.setenv("FAKE_FORWARD_RECEIPT", str(tmp_path / "receipt.jsonl"))
     if exclusive is not None:
-        monkeypatch.setenv("HYPRIAL_FORWARDING_EXCLUSIVE", exclusive)
+        monkeypatch.setenv("MOBE_FORWARDING_EXCLUSIVE", exclusive)
     if discovery is not None:
-        monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", discovery)
+        monkeypatch.setenv("MOBE_PEER_DISCOVERY", discovery)
     if command is not None:
-        monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY_COMMAND", command)
+        monkeypatch.setenv("MOBE_PEER_DISCOVERY_COMMAND", command)
 
 
 def _app(
@@ -139,7 +139,7 @@ def _app(
         state_dir=tmp_path / "daemon-state",
         socket_path=tmp_path / "daemon-state/daemon.sock",
         node_id="coexist-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
     **_deep_module_daemon_dependencies())
 
@@ -205,7 +205,7 @@ def test_forwarding_failure_leaves_discovery_endpoints_and_logs_error(
         state_dir=tmp_path / "daemon-state",
         socket_path=tmp_path / "daemon-state/daemon.sock",
         node_id="coexist-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
         forwarding_discovery=ForwardingEndpoints(
             _Broken(),
@@ -237,7 +237,7 @@ def test_discovery_failure_leaves_forwarding_endpoints_and_logs_warn(
 ) -> None:
     """The mirror of the above: a broken directory is a warn, not an outage."""
 
-    import hyprial.daemon.impl.application.netendpoints.endpoints as application_module
+    import mobe.daemon.impl.application.netendpoints.endpoints as application_module
 
     class _BrokenDirectory:
         def __init__(self, _command: tuple[str, ...]) -> None:
@@ -261,7 +261,7 @@ def test_discovery_failure_leaves_forwarding_endpoints_and_logs_warn(
         state_dir=tmp_path / "daemon-state",
         socket_path=tmp_path / "daemon-state/daemon.sock",
         node_id="coexist-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
         forwarding_discovery=ForwardingEndpoints(controller, slots=lambda: SLOTS),
     **_deep_module_daemon_dependencies())
@@ -280,7 +280,7 @@ def test_discovery_failure_leaves_forwarding_endpoints_and_logs_warn(
 def test_exclusive_switch_restores_forwarding_only_no_fallback(
     tmp_path: Path, monkeypatch
 ) -> None:
-    """`HYPRIAL_FORWARDING_EXCLUSIVE=1` is the old behaviour, explicitly."""
+    """`MOBE_FORWARDING_EXCLUSIVE=1` is the old behaviour, explicitly."""
 
     directory = _command_backend(tmp_path, "tcp/127.0.0.1:7801", "tcp/127.0.0.1:7802")
     app = _app(
@@ -305,20 +305,20 @@ def test_exclusive_switch_with_dead_sidecar_still_dials_the_fixed_slot_set(
     but the fixed slot set is derivable from the home, so a dead sidecar
     still dials it (design §5), and the directory is never consulted."""
 
-    monkeypatch.setenv("HYPRIAL_ZENOH_SLOT_POOL", "2")
-    monkeypatch.setenv("HYPRIAL_FORWARDING_COMMAND", '["/missing/candidate","fwd"]')
-    monkeypatch.setenv("HYPRIAL_FORWARDING_UP", json.dumps(_up(tmp_path)))
-    monkeypatch.setenv("HYPRIAL_FORWARDING_EXCLUSIVE", "1")
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "1")
+    monkeypatch.setenv("MOBE_ZENOH_SLOT_POOL", "2")
+    monkeypatch.setenv("MOBE_FORWARDING_COMMAND", '["/missing/candidate","fwd"]')
+    monkeypatch.setenv("MOBE_FORWARDING_UP", json.dumps(_up(tmp_path)))
+    monkeypatch.setenv("MOBE_FORWARDING_EXCLUSIVE", "1")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "1")
     monkeypatch.setenv(
-        "HYPRIAL_PEER_DISCOVERY_COMMAND",
+        "MOBE_PEER_DISCOVERY_COMMAND",
         _command_backend(tmp_path, "tcp/127.0.0.1:7801"),
     )
     app = DaemonApplication(
         state_dir=tmp_path / "daemon-state",
         socket_path=tmp_path / "daemon-state/daemon.sock",
         node_id="coexist-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
     **_deep_module_daemon_dependencies())
     events = _events(app, monkeypatch)
@@ -336,7 +336,7 @@ def test_exclusive_switch_with_dead_sidecar_still_dials_the_fixed_slot_set(
 def test_peer_discovery_zero_with_forwarding_leaves_only_forwarding(
     tmp_path: Path, monkeypatch
 ) -> None:
-    """`HYPRIAL_PEER_DISCOVERY=0` still cuts the system half (infra-op shape)."""
+    """`MOBE_PEER_DISCOVERY=0` still cuts the system half (infra-op shape)."""
 
     app = _app(tmp_path, monkeypatch, forwarding_env=True, discovery="0")
     _pin_directory(app, monkeypatch)

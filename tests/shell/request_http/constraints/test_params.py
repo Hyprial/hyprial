@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from hyprial.kernel import export_catalog
-from hyprial.shell.impl.request_http import server as server_module
-from hyprial.shell.impl.request_http.catalog import build_view, CatalogProblem
-from hyprial.shell.impl.request_http.errors import HttpFailure
+from mobe.kernel import export_catalog
+from mobe.shell.impl.request_http import server as server_module
+from mobe.shell.impl.request_http.catalog import build_view, CatalogProblem
+from mobe.shell.impl.request_http.errors import HttpFailure
 from tests.daemon.ipc.contracts.http_params.test_constraints import declaration, http_schema
 from tests.daemon.ipc.contracts.http_params.test_formats import VALID_UUID, uuid_declaration
 from tests.shell.request_http.test_catalog import PING, _catalog

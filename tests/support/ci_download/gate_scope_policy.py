@@ -406,7 +406,7 @@ def nightly_workflow_offenders(documents: dict[str, dict[str, Any]]) -> list[Fin
         found.append(Finding(name, 0, "nightly-pytest must install Node 24 exactly once"))
     pi_setup = [step for step in steps if step.get("name") == "Install the pinned Pi SDK"]
     pi_script = str(pi_setup[0].get("run", "")) if len(pi_setup) == 1 else ""
-    if len(pi_setup) != 1 or "@earendil-works/pi-coding-agent@0.85.1" not in pi_script or '$(pi --version)" = "0.85.1"' not in pi_script or "HYPRIAL_REQUIRE_PI_SDK=1" not in pi_script:
+    if len(pi_setup) != 1 or "@earendil-works/pi-coding-agent@0.85.1" not in pi_script or '$(pi --version)" = "0.85.1"' not in pi_script or "MOBE_REQUIRE_PI_SDK=1" not in pi_script:
         found.append(Finding(name, 0, "nightly-pytest must install and require Pi SDK 0.85.1"))
     upload = [step for step in steps if "upload-artifact" in str(step.get("uses", ""))]
     if len(upload) != 1 or upload[0].get("timeout-minutes") != 5:

@@ -11,15 +11,15 @@ import importlib
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.capabilities import (
+from mobe.daemon.impl.harnesses.capabilities import (
     CapabilitySupport,
     declare,
     support,
 )
 
-from hyprial.kernel import SupportLevel
+from mobe.kernel import SupportLevel
 
-from hyprial.kernel import Capability
+from mobe.kernel import Capability
 
 EXPECTED_ROWS = {
     ("claude", False),
@@ -42,21 +42,21 @@ KNOWN_MECHANISMS = frozenset(
 # guard: a native/degraded claim must link to real code).
 MECHANISM_IMPLEMENTATIONS = {
     "channel": [
-        ("hyprial.shell.impl.cli.commands.agent.runtime.claude", "_start_interactive_claude"),
-        ("hyprial.daemon.impl.mcp.channel", "serve_channel_stdio"),
+        ("mobe.shell.impl.cli.commands.agent.runtime.claude", "_start_interactive_claude"),
+        ("mobe.daemon.impl.mcp.channel", "serve_channel_stdio"),
     ],
-    "agent_sdk": [("hyprial.daemon.impl.harnesses.agent_sdk", "ClaudeAgentSdkProcess")],
-    "rpc": [("hyprial.daemon.impl.harnesses.pi.rpc_process", "PiRpcProcess")],
+    "agent_sdk": [("mobe.daemon.impl.harnesses.agent_sdk", "ClaudeAgentSdkProcess")],
+    "rpc": [("mobe.daemon.impl.harnesses.pi.rpc_process", "PiRpcProcess")],
     "app_server": [
-        ("hyprial.daemon.impl.harnesses.codex", "CodexAppServerProcess"),
-        ("hyprial.shell.impl.cli.commands.agent.runtime.sessions", "_start_interactive_codex"),
+        ("mobe.daemon.impl.harnesses.codex", "CodexAppServerProcess"),
+        ("mobe.shell.impl.cli.commands.agent.runtime.sessions", "_start_interactive_codex"),
     ],
     "extension": [
-        ("hyprial.shell.impl.cli.commands.agent.runtime.sessions", "_start_interactive_pi"),
-        ("hyprial.daemon.impl.harnesses.pi", "PI_HARNESS_ATTACH_EXTENSION"),
+        ("mobe.shell.impl.cli.commands.agent.runtime.sessions", "_start_interactive_pi"),
+        ("mobe.daemon.impl.harnesses.pi", "PI_HARNESS_ATTACH_EXTENSION"),
     ],
-    "python_worker": [("hyprial.daemon.impl.harnesses.python_worker", "PythonHarnessProcess")],
-    "acp": [("hyprial.daemon.impl.harnesses.agy", "AgyAcpProcess")],
+    "python_worker": [("mobe.daemon.impl.harnesses.python_worker", "PythonHarnessProcess")],
+    "acp": [("mobe.daemon.impl.harnesses.agy", "AgyAcpProcess")],
 }
 
 
@@ -112,7 +112,7 @@ def test_undeclared_harness_raises() -> None:
 
 
 def test_jev_declares_a_bounded_python_worker() -> None:
-    from hyprial.daemon.impl.harnesses.capabilities import HarnessConcurrency, concurrency
+    from mobe.daemon.impl.harnesses.capabilities import HarnessConcurrency, concurrency
 
     jev = support("jev", headless=True, capability=Capability.HEADLESS_EXEC)
     assert jev is not None and jev.level is SupportLevel.NATIVE
@@ -294,14 +294,14 @@ def test_golden_cc_managed_pi_and_codex_can_coordinate() -> None:
     """Coordinator = attach-or-exec plus wake/send/tools, all native.
 
     Pi headless joined the coordinator-capable set when the RPC worker grew
-    the harness-bridge extension carrier (pi_harness_bridge.ts), codex
+    the mobe extension carrier (pi_mobe.ts), codex
     headless joined when CodexAppServerProcess wired the worker_channel
     through thread/start config overrides, and interactive pi joined when the
     attach carrier (pi_harness_attach.ts) plus the generalized daemon carrier
     protocol landed: managed pi and codex workers can now proactively send
     and use the injected harness_* toolset as their own canonical actor, and
     so can an attached interactive pi session.  Interactive codex joined with
-    WP5-B (harness-bridge MCP mounted on its app-server).
+    WP5-B (mobe MCP mounted on its app-server).
     """
 
     def can_coordinate(harness: str, headless: bool) -> bool:

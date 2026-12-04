@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.onboarding.records import BootstrapRecord
+from mobe.daemon.impl.onboarding.records import BootstrapRecord
 
 
 def test_publish_private_record_without_normal_daemon_marker(tmp_path):
@@ -67,7 +67,7 @@ def test_corrupt_record_is_not_empty_and_is_preserved(tmp_path, raw):
 
 def test_unknown_birth_cannot_publish_record(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        "hyprial.daemon.impl.onboarding.records.process_birth_identity", lambda pid: None
+        "mobe.daemon.impl.onboarding.records.process_birth_identity", lambda pid: None
     )
     with pytest.raises(RuntimeError, match="birth identity"):
         BootstrapRecord.current(str(tmp_path / "ipc.sock"))

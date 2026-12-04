@@ -29,9 +29,9 @@ SPEC.loader.exec_module(GATE)
 TODAY = date(2026, 10, 16)
 FUTURE = "2099-01-01"
 PAST = "2026-01-01"
-STUDIO = "src/hyprial/studio"
+STUDIO = "src/mobe/studio"
 ROOT = SCRIPT.resolve().parents[2]
-REGISTRY_OPS = "src/hyprial/daemon/impl/application/actors/agents_admin/registry_ops.py"
+REGISTRY_OPS = "src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py"
 OUTBOX = "tests/daemon/outbox"
 DAEMON_RUNNER = "contract/e2e/_daemon_runner.py"
 # The two debts that predate the gate on dev, both booked to PR #1502.
@@ -59,13 +59,13 @@ def baseline_entry(kind, path, actual, limit, *, expires=FUTURE, recorded="2026-
 
 class StructuralBaselineTests(unittest.TestCase):
     def tree(self):
-        directory = tempfile.TemporaryDirectory(prefix="hyprial-structural-baseline-")
+        directory = tempfile.TemporaryDirectory(prefix="mobe-structural-baseline-")
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
         for path in GATE.PRODUCT_ROOTS:
             (root / path).mkdir(parents=True, exist_ok=True)
         (root / "tests").mkdir()
-        (root / "src/hyprial/__init__.py").write_text("\n")
+        (root / "src/mobe/__init__.py").write_text("\n")
         return root
 
     def write_baseline(self, root, entries, *, raw=None):
@@ -137,7 +137,7 @@ class StructuralBaselineTests(unittest.TestCase):
 
     def test_new_violation_is_not_covered_by_the_baseline(self):
         root = self.tree()
-        oversized = root / "src/hyprial/oversized"
+        oversized = root / "src/mobe/oversized"
         oversized.mkdir(parents=True)
         (oversized / "only.mjs").write_text("export {};\n" * 1001)
         self.write_baseline(root, [])

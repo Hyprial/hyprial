@@ -62,7 +62,7 @@ function makeConsumer(onRequest?: (call: Call) => Response | Promise<Response> |
     calls.push(call);
     return onRequest?.(call) ?? new Response(JSON.stringify(successBody(method)), {
       status: 200,
-      headers: { 'content-type': 'application/json', 'x-hyprial-catalog-digest': 'sha256:catalog' },
+      headers: { 'content-type': 'application/json', 'x-mobe-catalog-digest': 'sha256:catalog' },
     });
   }) as typeof fetch;
   const transport = new HttpTransport({

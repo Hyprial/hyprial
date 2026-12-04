@@ -22,11 +22,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-from hyprial.daemon.impl.conversations import ConversationRecorder, conversation_cell_id
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.daemon.impl.conversations.keys import direct_key
+from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
+from mobe.daemon.impl.conversations import ConversationRecorder, conversation_cell_id
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.daemon.impl.conversations.keys import direct_key
 from tests.daemon.conversations.conversation_support import (
     OWNER_PRINCIPAL,
     FlakyOrgFs,

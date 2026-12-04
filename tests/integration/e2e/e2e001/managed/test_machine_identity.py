@@ -112,14 +112,14 @@ def test_actual_entrypoint_prepares_os_identity_before_device_provisioning(tmp_p
             assert enabled is False
             calls.append("role")
 
-    fake_daemon = ModuleType("hyprial.daemon")
+    fake_daemon = ModuleType("mobe.daemon")
     fake_daemon.ensure_device_key = device_key
     fake_daemon.DesiredStateStore = Store
-    monkeypatch.setitem(sys.modules, "hyprial.daemon", fake_daemon)
+    monkeypatch.setitem(sys.modules, "mobe.daemon", fake_daemon)
     monkeypatch.setitem(sys.modules, "e2e_machine_identity", helper)
-    for key, value in {"HYPRIAL_HOME": str(tmp_path / "home"), "HARNESS_STATE_DIR": str(tmp_path / "state"), "HYPRIAL_OWNER": "e2e", "HYPRIAL_NODE_ID": "e2e001-node"}.items():
+    for key, value in {"MOBE_HOME": str(tmp_path / "home"), "HARNESS_STATE_DIR": str(tmp_path / "state"), "MOBE_OWNER": "e2e", "MOBE_NODE_ID": "e2e001-node"}.items():
         monkeypatch.setenv(key, value)
-    monkeypatch.delenv("HYPRIAL_AS_MAILBOX", raising=False)
+    monkeypatch.delenv("MOBE_AS_MAILBOX", raising=False)
     source = ENTRYPOINT.read_text().split("<<'PY'\n", 1)[1].split("\nPY", 1)[0]
     tree = ast.parse(source)
     tree.body = [node for node in tree.body if not (isinstance(node, ast.ImportFrom) and node.module == "pathlib")]
@@ -131,10 +131,10 @@ def test_actual_entrypoint_prepares_os_identity_before_device_provisioning(tmp_p
 
 
 def test_stable_os_id_preserves_public_device_identity_and_clone_guard(tmp_path, monkeypatch):
-    from hyprial.daemon import ensure_device_key
-    import hyprial.daemon.impl.network.tailcat.keys as keys
-    from hyprial.identity import device_key_path, read_machine_binding
-    import hyprial.identity.impl.device.machine_binding as binding
+    from mobe.daemon import ensure_device_key
+    import mobe.daemon.impl.network.tailcat.keys as keys
+    from mobe.identity import device_key_path, read_machine_binding
+    import mobe.identity.impl.device.machine_binding as binding
 
     helper = load_helper()
     path = tmp_path / "machine-id"

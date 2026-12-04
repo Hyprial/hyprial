@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.device.client import http as client_http
-from hyprial.identity.interface import (
+from mobe.identity.impl.device.client import http as client_http
+from mobe.identity.interface import (
     DEVICE_CERTIFICATE_ROUTE,
     MAX_REQUEST_BYTES,
     RETIRE_BINDING_ROUTE,

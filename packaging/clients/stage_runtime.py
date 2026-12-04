@@ -2,7 +2,7 @@
 # Decisions (shell-6.md §D.4 6c-1, 6c-2, §G.2; packaging/clients/README.md):
 # - The lock (runtime-lock.json) pins one python-build-standalone (PBS)
 #   "install_only_stripped" asset per target by URL, size and SHA-256, plus
-#   the hyprial wheel platform tag and the uv target triple used to pick
+#   the mobe wheel platform tag and the uv target triple used to pick
 #   dependency wheels. Unknown keys are refused, so a typo cannot silently
 #   drop a check. Targets are macOS arm64 (packaged) and Linux x86-64 (only
 #   for the script's own tests and a later Linux package); no Windows entry.
@@ -28,8 +28,8 @@
 #   :all: --python-platform <lock triple> --python-version <lock python>
 #   --link-mode copy`. The staged interpreter is never executed here (a
 #   cross or fake tree cannot run); uv's own Python 3.12 drives the install
-#   and the triple selects the wheels (macOS: minimum 13.0, the hyprial
-#   wheel's own tag). The hyprial wheel follows with `--no-deps`; its
+#   and the triple selects the wheels (macOS: minimum 13.0, the mobe
+#   wheel's own tag). The mobe wheel follows with `--no-deps`; its
 #   platform tag must be the lock's or `any`. `--link-mode copy` keeps the
 #   staged files from sharing inodes with uv's cache.
 # - uv 0.11.7 has no `--no-installer-metadata`, so the script removes
@@ -52,7 +52,7 @@
 # - File modes are normalised to 0755 (any execute bit) or 0644, directories
 #   0755. `runtime-manifest.json` at the root lists target, Python, PBS tag
 #   and SHA-256, the wheel (file, version, SHA-256), the source commit (from
-#   the wheel's `hyprial/_gui/release.json`) and SHA-256 plus mode of every
+#   the wheel's `mobe/_gui/release.json`) and SHA-256 plus mode of every
 #   other file; it holds no absolute path and no time stamp.
 # - The tree is assembled in a sibling directory and swapped in at the end.
 #   An existing output directory is only replaced when it holds a
@@ -62,11 +62,11 @@
 Usage (from the repository root, macOS arm64)::
 
     uv run --no-project --python 3.12 python packaging/clients/stage_runtime.py \\
-        --target aarch64-apple-darwin --wheel dist/hyprial-…-macosx_13_0_arm64.whl
+        --target aarch64-apple-darwin --wheel dist/mobe-…-macosx_13_0_arm64.whl
 
 The default output is ``clients/native/src-tauri/runtime`` (git-ignored),
 which ``packaging/clients/tauri.bundle.json`` copies into
-``HyprialOS.app/Contents/Resources/runtime``.
+``mobe.app/Contents/Resources/runtime``.
 """
 
 from __future__ import annotations
@@ -243,17 +243,17 @@ def _wheel_tags(wheel: Path) -> tuple[str, str, str]:
 
 
 def wheel_facts(wheel: Path, entry: dict[str, Any]) -> dict[str, str]:
-    """Name, version, SHA-256 and source commit of the hyprial wheel."""
+    """Name, version, SHA-256 and source commit of the mobe wheel."""
 
     _require(wheel.is_file(), f"wheel missing: {wheel}")
     name, version, platform = _wheel_tags(wheel)
-    _require(name == "hyprial", f"not a hyprial wheel: {wheel.name}")
+    _require(name == "mobe", f"not a mobe wheel: {wheel.name}")
     _require(platform == "any" or entry["wheelPlatform"] in platform.split("."), f"wheel platform {platform} is not {entry['wheelPlatform']}")
     with zipfile.ZipFile(wheel) as archive:
         try:
-            release = json.loads(archive.read("hyprial/_gui/release.json"))
+            release = json.loads(archive.read("mobe/_gui/release.json"))
         except (KeyError, json.JSONDecodeError) as error:
-            raise StageError(f"wheel has no readable hyprial/_gui/release.json: {error}") from error
+            raise StageError(f"wheel has no readable mobe/_gui/release.json: {error}") from error
     commit = release.get("sourceCommit") if isinstance(release, dict) else None
     _require(isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit) is not None, "wheel release.json has no 40-hex sourceCommit")
     return {"file": wheel.name, "version": version, "sha256": sha256_file(wheel), "sourceCommit": commit}
@@ -274,7 +274,7 @@ def export_requirements(destination: Path) -> Path:
 
 
 def install(site: Path, requirements: Path, wheel: Path, lock: dict[str, Any], entry: dict[str, Any], *, offline: bool) -> None:
-    """Install the locked dependencies, then the hyprial wheel, into ``site``."""
+    """Install the locked dependencies, then the mobe wheel, into ``site``."""
 
     common = [
         "--target", str(site), "--python", sys.executable, "--python-version", lock["python"],
@@ -382,11 +382,11 @@ def stage(*, target: str, wheel: Path, out: Path = DEFAULT_OUT, lock_path: Path 
         _require(out.is_dir() and (out / MANIFEST_NAME).is_file(), f"{out} exists and holds no {MANIFEST_NAME}; refusing to replace it")
     facts = wheel_facts(wheel, entry)
     if archive is None:
-        archive = fetch_archive(entry, cache_dir or Path(tempfile.gettempdir()) / "hyprial-shell-runtime-cache")
+        archive = fetch_archive(entry, cache_dir or Path(tempfile.gettempdir()) / "mobe-shell-runtime-cache")
     verify_archive(Path(archive), entry)
     out.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=f".{out.name}.staging-", dir=out.parent))
-    work = Path(tempfile.mkdtemp(prefix="hyprial-runtime-work-"))
+    work = Path(tempfile.mkdtemp(prefix="mobe-runtime-work-"))
     try:
         tree = staging / "tree"
         tree.mkdir()

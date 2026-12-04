@@ -14,9 +14,9 @@ import json
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon import daemon_catalog
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY, MethodRegistry
-from hyprial.kernel import (
+from mobe.daemon import daemon_catalog
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY, MethodRegistry
+from mobe.kernel import (
     DaemonRequestError,
     MethodSpecError,
     PhaseCallerSpec,
@@ -25,11 +25,11 @@ from hyprial.kernel import (
     ipc_errors,
     validate_method_example_sets,
 )
-from hyprial.daemon.impl.request_catalog.onboarding import (
+from mobe.daemon.impl.request_catalog.onboarding import (
     ONBOARDING_EXAMPLES,
     ONBOARDING_SPECS,
 )
-from hyprial.daemon.impl.request_catalog.onboarding.schemas import (
+from mobe.daemon.impl.request_catalog.onboarding.schemas import (
     LOGOUT_FAILURE_REASONS,
     LOGOUT_PARAMS,
     LOGOUT_REMOVED_LABELS,
@@ -37,7 +37,7 @@ from hyprial.daemon.impl.request_catalog.onboarding.schemas import (
     LOGOUT_UNKNOWN_REASONS,
     RELOGIN_RESULT,
 )
-from hyprial.daemon.impl.request_catalog.onboarding.specs import (
+from mobe.daemon.impl.request_catalog.onboarding.specs import (
     AUTH_OPERATION_CONFLICT,
     AUTH_OPERATION_NOT_FOUND,
     DEVICE_ENSURE_FAILED,
@@ -566,12 +566,12 @@ def test_isolated_catalog_and_openapi_expose_phase_caller_and_examples() -> None
     document = export_openapi(ONBOARDING_SPECS, example_sets=ONBOARDING_EXAMPLES)
     for name, pairs in expected.items():
         operation = document["paths"][f"/daemon/request/{name}"]["post"]
-        assert operation["x-hyprial-phase-caller"] == {
+        assert operation["x-mobe-phase-caller"] == {
             "pairs": [
                 {"phase": phase, "caller": caller} for phase, caller in pairs
             ],
         }
-        assert operation["x-hyprial-examples"]
+        assert operation["x-mobe-examples"]
 
 
 def test_production_registry_and_catalog_register_the_eight_onboarding_methods() -> None:

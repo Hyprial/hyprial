@@ -14,12 +14,12 @@ from pathlib import Path
 
 import pytest
 
-import hyprial
-import hyprial.daemon
-import hyprial.identity
-import hyprial.kernel
+import mobe
+import mobe.daemon
+import mobe.identity
+import mobe.kernel
 
-SOURCE_ROOT = Path(hyprial.__file__).resolve().parent
+SOURCE_ROOT = Path(mobe.__file__).resolve().parent
 USERS_JSON_ALLOWED = {Path("identity/impl/onboarding/home_binding.py")}
 
 
@@ -41,27 +41,27 @@ def product_files() -> list[Path]:
     ],
 )
 def test_identity_no_longer_exports_the_profile_vocabulary(name: str) -> None:
-    assert not hasattr(hyprial.identity, name)
-    assert name not in getattr(hyprial.identity, "__all__", ())
+    assert not hasattr(mobe.identity, name)
+    assert name not in getattr(mobe.identity, "__all__", ())
 
 
 @pytest.mark.parametrize("name", ["active_profile", "probe_profile", "UserProfileStore"])
 def test_daemon_no_longer_exports_the_profile_helpers(name: str) -> None:
-    assert not hasattr(hyprial.daemon, name)
-    assert name not in getattr(hyprial.daemon, "__all__", ())
+    assert not hasattr(mobe.daemon, name)
+    assert name not in getattr(mobe.daemon, "__all__", ())
 
 
 def test_kernel_has_no_parse_channel_uri() -> None:
-    assert not hasattr(hyprial.kernel, "parse_channel_uri")
-    assert "parse_channel_uri" not in getattr(hyprial.kernel, "__all__", ())
+    assert not hasattr(mobe.kernel, "parse_channel_uri")
+    assert "parse_channel_uri" not in getattr(mobe.kernel, "__all__", ())
 
 
 @pytest.mark.parametrize(
     "module",
     [
-        "hyprial.identity.impl.users.profile",
-        "hyprial.identity.impl.users._store_lock",
-        "hyprial.daemon.impl.identity.profiles",
+        "mobe.identity.impl.users.profile",
+        "mobe.identity.impl.users._store_lock",
+        "mobe.daemon.impl.identity.profiles",
     ],
 )
 def test_retired_modules_do_not_import(module: str) -> None:
@@ -70,7 +70,7 @@ def test_retired_modules_do_not_import(module: str) -> None:
 
 
 def test_the_capability_store_module_is_the_one_survivor_of_users() -> None:
-    module = importlib.import_module("hyprial.identity.impl.users.runtime_capabilities")
+    module = importlib.import_module("mobe.identity.impl.users.runtime_capabilities")
 
     for name in ("RuntimeCapability", "RuntimeCapabilityError", "RuntimeCapabilityStore"):
         assert hasattr(module, name)

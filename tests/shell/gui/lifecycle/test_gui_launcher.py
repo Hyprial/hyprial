@@ -1,4 +1,4 @@
-"""Unit coverage for the source-mode ``hyprial gui`` launcher.
+"""Unit coverage for the source-mode ``mobe gui`` launcher.
 
 These tests deliberately use fake npm/node subprocesses so the Python test job
 does not need Node installed.  The real npm/Vite check is a separate UI
@@ -22,11 +22,11 @@ import threading
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.backend.admission import SourceAdmission
-from hyprial.shell.impl.gui.errors import GuiError
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.gui import launcher
+from mobe.shell.impl.gui.backend.admission import SourceAdmission
+from mobe.shell.impl.gui.errors import GuiError
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 class FakeRunner:
@@ -63,7 +63,7 @@ def _project(tmp_path: Path, *, scripts: dict[str, str] | None = None) -> launch
     home.mkdir(exist_ok=True)
     (home / "node_modules").mkdir(exist_ok=True)
     (home / "package.json").write_text(
-        json.dumps({"name": "@hyprial/gui-app", "scripts": scripts or {}}),
+        json.dumps({"name": "@mobe/gui-app", "scripts": scripts or {}}),
         encoding="utf-8",
     )
     return launcher.GuiProject(
@@ -100,7 +100,7 @@ def _fake_plan(project: launcher.GuiProject, *, mode: str = "normal") -> launche
         backend_endpoint=None,
         backend_owned=False,
         frontend_argv=("/fake/npm", "start"),
-        env={"HYPRIAL_GUI_HOME": str(project.home)},
+        env={"MOBE_GUI_HOME": str(project.home)},
         open_browser=False,
     )
 
@@ -144,7 +144,7 @@ def test_build_plan_normal_selects_the_explicit_source_driver_and_the_python_hos
     project = _project(tmp_path)
     source = {
         "PATH": "/usr/bin",
-        "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+        "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
         "HARNESS_STATE_DIR": str(tmp_path / "state"),
     }
 
@@ -165,7 +165,7 @@ def test_build_plan_normal_selects_the_explicit_source_driver_and_the_python_hos
         sys.executable,
         "-P",
         "-m",
-        "hyprial.shell.impl.gui.host",
+        "mobe.shell.impl.gui.host",
         "serve",
         "--root",
         str(project.home / "dist"),
@@ -176,11 +176,11 @@ def test_build_plan_normal_selects_the_explicit_source_driver_and_the_python_hos
     )
     assert plan.assets_argv is None
     assert plan.build_argv == ("/fake/npm", "run", "build")
-    assert plan.env["HYPRIAL_GUI_HOME"] == str(project.home)
-    assert "HYPRIAL_BACKEND_ENDPOINT" not in plan.env
+    assert plan.env["MOBE_GUI_HOME"] == str(project.home)
+    assert "MOBE_BACKEND_ENDPOINT" not in plan.env
     assert source == {
         "PATH": "/usr/bin",
-        "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+        "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
         "HARNESS_STATE_DIR": str(tmp_path / "state"),
     }
     assert plan.url == "http://127.0.0.1:5173/"
@@ -196,7 +196,7 @@ def test_build_plan_dev_runs_the_python_host_in_front_of_a_vite_child_without_a_
         "dev",
         gui_home=project.home,
         environ={
-            "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+            "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
             "HARNESS_STATE_DIR": str(tmp_path / "state"),
         },
         cwd=project.home,
@@ -209,12 +209,12 @@ def test_build_plan_dev_runs_the_python_host_in_front_of_a_vite_child_without_a_
     assert plan.driver == "contract-mock"
     assert plan.backend_endpoint is None
     assert plan.build_argv is None
-    assert "HYPRIAL_BACKEND_ENDPOINT" not in plan.env
+    assert "MOBE_BACKEND_ENDPOINT" not in plan.env
     assert plan.frontend_argv == (
         sys.executable,
         "-P",
         "-m",
-        "hyprial.shell.impl.gui.host",
+        "mobe.shell.impl.gui.host",
         "serve",
         "--host",
         "127.0.0.1",
@@ -275,7 +275,7 @@ def test_build_plan_with_port_zero_probes_nothing_and_passes_port_zero_to_the_ho
         port=0,
         environ={
             "PATH": "/usr/bin",
-            "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+            "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
             "HARNESS_STATE_DIR": str(tmp_path / "state"),
         },
         cwd=project.home,
@@ -285,13 +285,13 @@ def test_build_plan_with_port_zero_probes_nothing_and_passes_port_zero_to_the_ho
     assert plan.frontend_argv[-2:] == ("--port", "0")
 
 
-def test_gui_home_detection_ignores_hyprial_gui_home(
+def test_gui_home_detection_ignores_mobe_gui_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     detected = tmp_path / "checkout" / "gui"
     detected.mkdir(parents=True)
     (detected / "package.json").write_text("{}", encoding="utf-8")
-    monkeypatch.setenv("HYPRIAL_GUI_HOME", str(tmp_path / "from-env"))
+    monkeypatch.setenv("MOBE_GUI_HOME", str(tmp_path / "from-env"))
 
     assert launcher.resolve_gui_home(cwd=detected.parent) == detected.resolve()
 
@@ -310,7 +310,7 @@ def test_build_plan_normal_source_rejects_gui_home_option_before_inspection(
             gui_home=project.home,
             environ={
                 "PATH": "/usr/bin",
-                "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+                "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
                 "HARNESS_STATE_DIR": str(tmp_path / "state"),
             },
             cwd=project.home,
@@ -327,7 +327,7 @@ def test_inspect_project_reads_git_metadata_and_never_writes(
     home = tmp_path / "gui"
     home.mkdir()
     package = {
-        "name": "@hyprial/gui-app",
+        "name": "@mobe/gui-app",
         "engines": {"node": ">=24"},
         "scripts": {"start": "node server.mjs", "dev": "vite", "stub": "node stub.mjs"},
     }
@@ -411,7 +411,7 @@ def test_legacy_backend_endpoint_is_rejected(endpoint: str, monkeypatch, tmp_pat
     with pytest.raises(GuiError) as caught:
         launcher.build_plan(
             "",
-            environ={"HYPRIAL_BACKEND_ENDPOINT": endpoint},
+            environ={"MOBE_BACKEND_ENDPOINT": endpoint},
             cwd=project.home,
             inspect=_fake_inspect(project),
         )
@@ -455,7 +455,7 @@ def test_the_normal_gui_needs_a_build_script_and_dev_needs_a_dev_script_but_no_s
         launcher.build_plan(
             "",
             environ={
-                "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+                "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
                 "HARNESS_STATE_DIR": str(tmp_path / "state"),
             },
             cwd=project.home,
@@ -472,7 +472,7 @@ def test_the_normal_gui_needs_a_build_script_and_dev_needs_a_dev_script_but_no_s
             "dev",
             gui_home=dev_project.home,
             environ={
-                "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+                "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
                 "HARNESS_STATE_DIR": str(tmp_path / "state"),
             },
             cwd=dev_project.home,
@@ -485,7 +485,7 @@ def test_the_normal_gui_needs_a_build_script_and_dev_needs_a_dev_script_but_no_s
     plan = launcher.build_plan(
         "",
         environ={
-            "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+            "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
             "HARNESS_STATE_DIR": str(tmp_path / "state"),
         },
         cwd=accepted.home,
@@ -674,8 +674,8 @@ def test_gui_json_startup_is_flushed_before_the_foreground_wait() -> None:
         """
         import time
         from types import SimpleNamespace
-        from hyprial.shell.impl.cli.commands.gui import commands
-        from hyprial.shell.impl.gui import launcher
+        from mobe.shell.impl.cli.commands.gui import commands
+        from mobe.shell.impl.gui import launcher
 
         class Session:
             def wait(self):
@@ -695,7 +695,7 @@ def test_gui_json_startup_is_flushed_before_the_foreground_wait() -> None:
         launcher.startup_payload = lambda session: {
             "ok": True,
             "mode": "normal",
-            "business": "not implemented: hyprial backend not wired",
+            "business": "not implemented: mobe backend not wired",
         }
         commands.gui_command(
             action="",
@@ -769,9 +769,9 @@ def test_an_unset_driver_means_the_daemon_for_a_source_checkout_and_the_caller_e
     )
 
     assert plan.driver == "daemon"
-    assert admitted[0]["HYPRIAL_GUI_BACKEND_DRIVER"] == "daemon"
+    assert admitted[0]["MOBE_GUI_BACKEND_DRIVER"] == "daemon"
     assert caller == {"PATH": "/usr/bin", "HARNESS_STATE_DIR": str(tmp_path / "state")}
-    assert "HYPRIAL_GUI_BACKEND_DRIVER" not in plan.env
+    assert "MOBE_GUI_BACKEND_DRIVER" not in plan.env
 
 
 def test_an_explicit_driver_is_never_replaced_by_the_default(
@@ -787,10 +787,10 @@ def test_an_explicit_driver_is_never_replaced_by_the_default(
 
     launcher.build_plan(
         "",
-        environ={"HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock", "HARNESS_STATE_DIR": str(tmp_path / "state")},
+        environ={"MOBE_GUI_BACKEND_DRIVER": "contract-mock", "HARNESS_STATE_DIR": str(tmp_path / "state")},
         cwd=project.home,
         inspect=_fake_inspect(project),
         admit=admit,
     )
 
-    assert admitted[0]["HYPRIAL_GUI_BACKEND_DRIVER"] == "contract-mock"
+    assert admitted[0]["MOBE_GUI_BACKEND_DRIVER"] == "contract-mock"

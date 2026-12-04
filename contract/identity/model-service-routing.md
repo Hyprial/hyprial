@@ -50,7 +50,7 @@ one private record at the existing `H/secrets/providers/<entryId>.json`:
 
 ```json
 {
-  "$schema": "hyprial-model-secret/v1",
+  "$schema": "mobe-model-secret/v1",
   "values": {"key": "synthetic-example"},
   "routes": {"key": {
     "endpoint": "https://model.example/v1",
@@ -95,9 +95,9 @@ The daemon worker checks the explicit model selection against one routed grant,
 whose only destination environment name is `DEEPSEEK_API_KEY`. A second grant
 supplying that name, multiple routed grants, an implicit or unsupported selection
 are refused before handing the value to a child. The validated route overrides
-the deployment `HYPRIAL_OPENAI_BASE_URL` in the trusted base environment and
+the deployment `MOBE_OPENAI_BASE_URL` in the trusted base environment and
 reuses the existing controlled Pi model definition. It is never injected as a
-secret grant's reserved `HYPRIAL_*` name. Consumers without route admission
+secret grant's reserved `MOBE_*` name. Consumers without route admission
 cannot obtain a routed environment through `ResolvedSecret.environment()`.
 
 This binds one read snapshot, not an authorization lease. Rotation/revocation

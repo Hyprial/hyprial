@@ -18,7 +18,7 @@ Codex arg0 npm shim 二次验收判词（2026-10-16）
 
 返工的产品与测试差异仅有 2 个文件：
 
-- src/hyprial/daemon/impl/harnesses/codex/process.py。
+- src/mobe/daemon/impl/harnesses/codex/process.py。
 - tests/daemon/harnesses/codex/native_home/home_contracts/test_codex_arg0_npm_shim.py。
 
 返工另有读数文档。本轮验收没有修改产品或测试。
@@ -106,7 +106,7 @@ test_npm_shim_missing_platform_binary_keeps_launched 在先红时通过。
 
 结构门的 2 项违规在 62465dbec 上亲自复现：
 
-- src/hyprial/daemon/impl/application/actors/agents_admin/registry_ops.py：1005 行，上限 1000 行。
+- src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py：1005 行，上限 1000 行。
 - tests/daemon/outbox：8 个直接文件，上限 7 个。
 
 本轮没有新增结构违规。
@@ -157,7 +157,7 @@ inbox、outbox 实现及 outbox 测试在两版本间没有差异。
 
 隔离、证据与限制
 
-验证前清除了 HYPRIAL_*、HARNESS_*、GIT_CONFIG_* 和代理变量。
+验证前清除了 MOBE_*、HARNESS_*、GIT_CONFIG_* 和代理变量。
 HOME、XDG 目录与包缓存均使用 /tmp/hfa2 下的隔离目录。
 测试 fixture 创建独立 home、state、数据库与 loopback 网络。
 未读取生产凭据，未变更生产 daemon 生命周期或配置。

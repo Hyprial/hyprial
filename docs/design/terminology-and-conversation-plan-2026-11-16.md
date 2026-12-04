@@ -36,9 +36,9 @@
 | 名词 | 含义 | 权威数据 | 对外入口 |
 |---|---|---|---|
 | PAC | 声明式派单与跟踪层，不替 worker 执行 | `pac-graph.sqlite3` | 无独立命令 |
-| workflow | 人写的任务图声明（YAML，format 2） | 编译后进 `workflow_graphs` 表 | `hyprial workflow`、`workflow.*` |
+| workflow | 人写的任务图声明（YAML，format 2） | 编译后进 `workflow_graphs` 表 | `mobe workflow`、`workflow.*` |
 | graph | workflow 编译后的运行对象：节点、边、标志事件 | `graphs`/`nodes`/`edges`/`flag_events` 表；代码在 `daemon/impl/pac/graphs/` | 无，内部名词 |
-| routine | 周期触发器，到点产生一次 PAC run，本身不含任务图 | `routines`、`routine_cycles` 等表（`biz/impl/routine/`） | `hyprial routine`、`routine.*` |
+| routine | 周期触发器，到点产生一次 PAC run，本身不含任务图 | `routines`、`routine_cycles` 等表（`biz/impl/routine/`） | `mobe routine`、`routine.*` |
 | worker | 被 PAC 派出执行任务的 agent 实例 | `actor_assign` 等 | 无 |
 
 workflow 与 graph 是同一件东西的编写形态和运行形态。routine 不是 workflow：workflow 描述做什么，routine 描述什么时候做。
@@ -69,7 +69,7 @@ workflow 与 graph 是同一件东西的编写形态和运行形态。routine �
 | graph | ① PAC 的运行对象；② OrgFS 的 `graph` cell 镜像 |
 | routine | ① `biz/impl/routine/` 里真正的 routine；② `routine` cell，只承载 `agent-default` 一份配置（是否启用、间隔），代码里只见读取 |
 | conversation | ① 消息上的 `conversationId`（11-03 设计稿称其"实际上是 thread id"）；② conversation 记录；③ 飞书 adapter 里的一个群；④ hook 里带前缀的一次交换 |
-| link | ① 术语表：网络层节点连接；② `daemon/impl/links/` 与 `hyprial link`：agent 之间的发送授权（send-link） |
+| link | ① 术语表：网络层节点连接；② `daemon/impl/links/` 与 `mobe link`：agent 之间的发送授权（send-link） |
 | session | ① 术语表：agent 进程的运行会话；② GUI 的 `sessions.*`：聊天会话 |
 | channel | ① 术语表：群组会话空间；② `channel:` 是 `adapter:` 地址的旧写法 |
 
@@ -173,7 +173,7 @@ thread 在后端的实际使用【已核】：
 
 - **不参与寻址与投递。** `message.send` 的参数里没有 thread，agent 用 `to` 加 `conversationId` 通信；投递、转发、传输各模块都不读 thread id。
 - **准入名义上经过它，默认不生效。** 发送与回复调用 `ThreadAuthority.admit`，它把判定原样交给 send-link 引擎；而 `links.bypass` 默认开启（`composition/links.py`："default on"），开启时所有 link 状态的拦截都放行。
-- **真正的消费者是记录与读取。** thread id 写入信封，recorder 用它组成记录的键，`conversations.*`、`threads.*` 与 `hyprial message threads` 用它做读投影。
+- **真正的消费者是记录与读取。** thread id 写入信封，recorder 用它组成记录的键，`conversations.*`、`threads.*` 与 `mobe message threads` 用它做读投影。
 
 即 thread 目前是一个派生出来的标签，不是通信机制。
 
@@ -352,7 +352,7 @@ routine 的归属【已裁，§12】：routine 属于 PAC，不是 cell，也不
 
 1. recorder 不再跳过 SYSTEM 类的行（§13.2）。消息类别保留为记录上的一个字段，供展示一侧过滤；它不再决定是否记录。
 2. 保留 actor 可以派生对话归属，不再落入 `unthreaded`（§13.3 第 8、8a 行）。
-3. 发送者为 `system:hyprial:<node>` 的 daemon 通知：按「不做特殊化」的原则推断也应记录。但 `system:` 不是 agent 形式的地址，它是否算「有确定地址的 actor」owner 没有明说，**待确认**。
+3. 发送者为 `system:mobe:<node>` 的 daemon 通知：按「不做特殊化」的原则推断也应记录。但 `system:` 不是 agent 形式的地址，它是否算「有确定地址的 actor」owner 没有明说，**待确认**。
 4. 展示一侧需要一个过滤依据。提议用第 1 条的类别字段，加上发送者是否为保留 actor。
 
 带来的问题：
@@ -412,7 +412,7 @@ recorder 只读 INTERACTION 类的行；SYSTEM 类被跳过（`conversations/rec
 
 | # | 路径 | 判定依据 |
 |---|---|---|
-| 5 | daemon 自己发出的通知、告警、回复提醒 | 发送者为 `system:hyprial:<node>` 且 `intent == "system"` |
+| 5 | daemon 自己发出的通知、告警、回复提醒 | 发送者为 `system:mobe:<node>` 且 `intent == "system"` |
 | 6 | PAC 通知、workflow 请求、actor 告警、routine 任务 | message id 带派单前缀 |
 | 7 | worker 对 PAC 派单的回复 | idempotency key 为 `reply:workflow-<uuid>` |
 
@@ -456,7 +456,7 @@ recorder 只读 INTERACTION 类的行；SYSTEM 类被跳过（`conversations/rec
 
 ### 13.7 P1 特征测试的更正（2026-11-17）
 
-P1 把本节的推断写成了测试（PR #2903，`tests/daemon/conversations/bypass/`，在 `HYPRIAL_ACTOR_BACKEND=reference-abi` 下运行）。与本节原文不符或需要补充的：
+P1 把本节的推断写成了测试（PR #2903，`tests/daemon/conversations/bypass/`，在 `MOBE_ACTOR_BACKEND=reference-abi` 下运行）。与本节原文不符或需要补充的：
 
 - **飞书入站不被记录。** Lark worker 实际使用的发送者是三段式 `adapter:lark:<name>`（旧写法 `channel:lark:<name>` 同理）。thread 的派生只认四段式的 adapter 地址，三段式得不到 thread，于是收件箱行与发送方副本都被 recorder 以「无 thread」跳过，也不出现在 `conversations.list` 里。它应归入 13.3，而不是 13.4。
 - **agent 对飞书消息的回复同样不被记录。** 已提交，但没有 thread。
@@ -538,4 +538,4 @@ owner 2026-11-17：「message send 为什么要去掉 conversationid？actor 对
 
 ### 14.6 收口替代说明（2026-11-22）
 
-上文 §14.2、§14.5 中关于「一个群一个 space」与「成员各自从群 space 同步新消息后在本地投递唤醒（R12）」的早期裁定，已由 2026-11-18 的单机群聊决定及已合入 `dev` 的 GC1–GC4（#2956/#2968/#2972）取代：当前实现将群文档放在 owner 的 chat space 内，被唤醒成员的收件箱行经本地投递传输层接收端进入（`app._local_delivery.deliver` → `inbox.receive`，见 `src/hyprial/daemon/impl/application/messaging/inbox_surface/groups/delivery.py`），沿用去重、入站准入、容量限制与重启重放语义。另：临时唤醒规则随后在 GC4-M（#3046）与 GC-R（#3054）中收敛为仅唤醒被显式 `@` 提及的 agent 成员（群回复默认 `@` 被回复消息作者）。
+上文 §14.2、§14.5 中关于「一个群一个 space」与「成员各自从群 space 同步新消息后在本地投递唤醒（R12）」的早期裁定，已由 2026-11-18 的单机群聊决定及已合入 `dev` 的 GC1–GC4（#2956/#2968/#2972）取代：当前实现将群文档放在 owner 的 chat space 内，被唤醒成员的收件箱行经本地投递传输层接收端进入（`app._local_delivery.deliver` → `inbox.receive`，见 `src/mobe/daemon/impl/application/messaging/inbox_surface/groups/delivery.py`），沿用去重、入站准入、容量限制与重启重放语义。另：临时唤醒规则随后在 GC4-M（#3046）与 GC-R（#3054）中收敛为仅唤醒被显式 `@` 提及的 agent 成员（群回复默认 `@` 被回复消息作者）。

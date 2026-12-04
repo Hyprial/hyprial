@@ -1,4 +1,4 @@
-# HyprialOS documentation
+# mobe documentation
 
 This is the map of `docs/`. Most pages are written in Chinese, with technical
 terms in English. Start with the [project README](../README.md)
@@ -40,9 +40,9 @@ Rules for this tree:
 | [Zenoh two-machine setup](guides/zenoh-two-machine.md) · [Network isolation](guides/network-isolation.md) | Explicit endpoints and isolated test daemons |
 | [Agent secrets](guides/agent-secrets.md) · [Agent readiness preflight](guides/agent-readiness-preflight.md) | Manage agent credentials and check an agent before start |
 | [Daemon recovery runbook](guides/daemon-recovery-runbook.md) · [Pi projection recovery](guides/pi-projection-recovery.md) | Recover a broken daemon or Pi setup |
-| [Cross-machine agent move (retired runbook)](guides/transfer-at12-cross-machine-runbook.md) | Historical SSH-chain runbook; use `hyprial agent teleport` to move an agent |
+| [Cross-machine agent move (retired runbook)](guides/transfer-at12-cross-machine-runbook.md) | Historical SSH-chain runbook; use `mobe agent teleport` to move an agent |
 | [Retired TypeScript install](guides/cutover-runbook.md) | Remove an old TypeScript install before a fresh install |
-| [GUI source mode](guides/gui-dev-mode.md) | Run `hyprial gui` and `hyprial gui dev` |
+| [GUI source mode](guides/gui-dev-mode.md) | Run `mobe gui` and `mobe gui dev` |
 
 Maintainer process guides: [dev source-branch rule](guides/dev-source-branch-rule.md),
 [merge procedure](guides/merge-procedure-pr-merge-guard.md),
@@ -83,7 +83,7 @@ Frontend work: [frontend components](guides/frontend-components.md),
 - [Target module structure and migration](design/module-structure-target-2026-12-03.md) — Cell-centred `core` with domain / runtime / edge rings, clients at the top level, concept-to-code map and migration order.
 - [AST migration toolchain](design/ast-migration-toolchain-2026-12-03.md) — per-step LibCST coverage, boundary gates and a read-only PAC migration preview.
 - [Routine lifecycle and implementation plan](design/agent-lifecycle-routine-decoupling-wip-2026-11-30.md)
-- [Product rename: hyprial → mobe](design/product-rename-mobe-2026-12-03.md) — one breaking rename of the command, package, home (`~/.mobe`), `MOBE_*` variables, wire identifiers and the earlier name Harness Bridge; company identifiers stay.
+- [Product rename: mobe → mobe](design/product-rename-mobe-2026-12-03.md) — one breaking rename of the command, package, home (`~/.mobe`), `MOBE_*` variables, wire identifiers and the earlier name mobe; company identifiers stay.
 - [PAC workflow](design/design-pac-workflow.md) ·
   [PAC v2 graph/flag reactor](design/design-pac-graph-flag-reactor.md) ·
   [PAC expand](design/pac-expand/design-pac-expand.md)

@@ -11,8 +11,8 @@ import json
 import pytest
 import typer
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common import support
+from mobe.kernel import ipc_errors
+from mobe.shell.impl.cli.commands.common import support
 
 from .conftest import refusal
 
@@ -32,7 +32,7 @@ def test_the_daemons_answer_keeps_its_text_and_gains_the_next_step(ensure_env, c
     payload = _failure(ensure_env, capsys)
 
     assert payload["code"] == "ACCOUNT_REQUIRED" and payload["error"] == DAEMON_TEXT
-    assert payload["data"] == {**WIRE_DATA, "nextSteps": ["hyprial login"]}
+    assert payload["data"] == {**WIRE_DATA, "nextSteps": ["mobe login"]}
     assert ensure_env.requests == ["agent.list"]
 
 
@@ -55,7 +55,7 @@ def test_ensure_daemon_false_sees_the_original_answer(ensure_env, capsys):
 
 
 def test_the_shell_spelling_is_the_daemons_constant():
-    from hyprial.daemon.impl.application.onboarding.bootstrap.dispatcher import ACCOUNT_REQUIRED
-    from hyprial.shell.impl.cli.commands.common.ensure.scope import ACCOUNT_REQUIRED as SHELL_SPELLING
+    from mobe.daemon.impl.application.onboarding.bootstrap.dispatcher import ACCOUNT_REQUIRED
+    from mobe.shell.impl.cli.commands.common.ensure.scope import ACCOUNT_REQUIRED as SHELL_SPELLING
 
     assert SHELL_SPELLING == ACCOUNT_REQUIRED

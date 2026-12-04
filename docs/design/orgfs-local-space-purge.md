@@ -1,6 +1,6 @@
 # OrgFS local space purge rule
 
-`hyprial fs purge <space_id>` permanently removes one replica from the current
+`mobe fs purge <space_id>` permanently removes one replica from the current
 node. It removes that space's live registrations, checkout, replica data,
 store directory, `journal.sqlite3`, and blob references. It does **not** create
 or broadcast a replicated deletion, so peers keep their copies. Repeating the

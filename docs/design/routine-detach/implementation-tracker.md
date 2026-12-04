@@ -15,7 +15,7 @@ Git 保存范围、可复验的验收条件和最终合并证据。本机 Kanban
 | RD04 暂停调度并允许在途任务交付 | RD03 | 分离停派与图的终态，暂停后停发新任务，已有工作保留到完成或原截止。 | 暂停前后到达的结果都能按原请求结算一次；暂停、重启和恢复不重复派单，不会因暂停取消图或持续高频轮询。 |
 | RD05 超时回收与有界状态复查 | RD04 | 修复 stale cycle、非终态状态复查与 effect 遗失重复告警，使用 PAC 权威结果和原 deadline。 | PAC 图仍 running 时，即使 agent 离线或会话已取代，仍保留原归属至完成或原 deadline，期间有界退避且不取消、不升级。到期按权限处置并至多升级一次；原请求有效结果只结算一次，已结算或已超时的重放不再生效。无真实在途的 stale cycle 有界回收，重启不重复告警、结算或升级。 |
 | RD06 迁出 home 准备与运行上下文的公开调用者 | RD05 | 迁出 Claude 受管启动、交互 CLI、旧 PTY 和 legacy home 修复的公开调用。更新 teleport 预检及 readiness 提示，联测 #60/#70 的启动租约与身份代次。 | 新建与已有 agent 的受管启动经 daemon 准备 home。缺 home 的 teleport 预检和 readiness 给出可执行的受管启动路径，检查本身无副作用；按提示准备好同一身份后重新检查通过。 |
-| RD07 退役公开的内部 home 方法 | RD06 | 最后一位调用者迁出后移除 agent.ensure-home 和 agent.runtime-context 的外部路由、目录与泄漏实现细节的示例。 | 旧 IPC、HTTP、CLI 入口退役，替代启动路径可用。同步契约与生成物、teleport 文档、Pi 恢复指南、GUI 能力清单和 hyprial-ops skill；A8 门和启动回归通过。 |
+| RD07 退役公开的内部 home 方法 | RD06 | 最后一位调用者迁出后移除 agent.ensure-home 和 agent.runtime-context 的外部路由、目录与泄漏实现细节的示例。 | 旧 IPC、HTTP、CLI 入口退役，替代启动路径可用。同步契约与生成物、teleport 文档、Pi 恢复指南、GUI 能力清单和 mobe-ops skill；A8 门和启动回归通过。 |
 | RD08 存量默认任务盘点与收口演练 | RD07 | 用隔离副本演练识别、备份、停用和恢复旧模板，核对用户改写的同名任务、在途图和遗留 cycle。 | 重复盘点/执行幂等，用户改写项保留，无法确认的项报告；隔离 daemon 串通创建、home、Cell、消息及业务 routine。 |
 | CLOSE 汇总证据并收口 #127 | RD08 | 核对每片 dev 合并 SHA、替代关系、独立审核与 CI，复验最终范围，最后提交文档终审并移出 Draft。 | 所有切片均有 dev 落点及验收，计划末版完成独立审核、CI；记录 #127 合并 SHA。 |
 
@@ -40,7 +40,7 @@ Git 保存范围、可复验的验收条件和最终合并证据。本机 Kanban
 - RD03 覆盖 daemon 协调器与直接 registry 两条路径，并验证 `agent.list` 的字段兼容性。RD04/RD05 从 `tests/biz/routines/actors/inflight/` 的真实 store 与可控制时钟开始，增加暂停前已派发的完成、重复状态、失联、超时和重启场景。PAC 的创建者与 terminal proof 决定谁能结算哪张图。
 - RD06 对照 [P02](https://github.com/Hyprial/mobe/pull/60) 和[收敛设计](https://github.com/Hyprial/mobe/pull/70)，逐条记录两个待退役方法的调用者、替代入口及复验结果。覆盖 Claude managed launch（`shell/impl/cli/commands/agent/runtime/claude.py`）、交互启动、旧 PTY、headless、legacy home 修复及 readiness 的 action。启动保留租约和身份代次检查，验证或修复失败后仍可按原身份重试。
 - 源端 teleport 预检保持只读。`tests/daemon/teleport/source/test_preflight.py::test_agent_without_home_points_at_ensure_home` 是当前回归入口。RD06 替换该断言，覆盖 dry-run 和实际请求均在传输或停机前返回 `TELEPORT_RUNTIME_UNSUPPORTED`，提示经受管启动准备该 agent 的 home。再测执行提示后保留原身份、重试预检通过。readiness 同样验证提示可执行、检查本身不写 home。
-- RD07 逐项核对 IPC/HTTP 路由、CLI 帮助、契约、生成类型，以及 `docs/design/agent-teleport-{handoff,protocol}.md`、`contract/identity/default-claude-credential.md`、`docs/guides/pi-projection-recovery.md`、`gui/docs/business-lines/README.zh-CN.md` 和 `src/hyprial/skills/hyprial-ops/SKILL.md`。搜索两个旧方法及 CLI 拼写，逐项区分活动指引、退役说明、负向测试和历史证据；活动调用及推荐旧命令的指引计数均为零。
+- RD07 逐项核对 IPC/HTTP 路由、CLI 帮助、契约、生成类型，以及 `docs/design/agent-teleport-{handoff,protocol}.md`、`contract/identity/default-claude-credential.md`、`docs/guides/pi-projection-recovery.md`、`gui/docs/business-lines/README.zh-CN.md` 和 `src/mobe/skills/mobe-ops/SKILL.md`。搜索两个旧方法及 CLI 拼写，逐项区分活动指引、退役说明、负向测试和历史证据；活动调用及推荐旧命令的指引计数均为零。
 - 触及普通 agent 的隐式通知生产者前与 [User Cell](https://github.com/Hyprial/mobe/pull/147#issuecomment-7384153119) 核对。保留显式业务 routine 的既有升级目标和收件回执。稳定 uid 的生产切换归 UC11，与 Messaging 接收方同片启用。
 - 聚焦测试使用隔离目录。产品改动按 AGENTS.md 运行结构门、模块门、焦点测试、全套 pytest 和 Ruff。契约变更同步 OpenAPI、GUI 生成物、契约测试及相关 skill。RD08 在隔离 daemon 完成端到端验证。将真实执行的 PASS/FAIL/BLOCKED 与未覆盖的 UNKNOWN 分开记录。
 

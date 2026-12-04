@@ -6,9 +6,9 @@ import time
 import json
 import sys
 import traceback
-from hyprial.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
-from hyprial.kernel import ActorCell
-from hyprial.kernel.impl.actor_runtime.effects import EffectCompleted
+from mobe.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
+from mobe.kernel import ActorCell
+from mobe.kernel.impl.actor_runtime.effects import EffectCompleted
 
 root = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(root))

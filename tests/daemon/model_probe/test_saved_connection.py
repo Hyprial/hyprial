@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.daemon.impl import model_probe
-from hyprial.identity import SecretResolver
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.daemon.impl import model_probe
+from mobe.identity import SecretResolver
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 METHOD = "agent.secret.provider-test"
 
@@ -16,7 +16,7 @@ METHOD = "agent.secret.provider-test"
 def saved(tmp_path):
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
-    app = SimpleNamespace(hyprial_home=home, _agent_registry=SimpleNamespace())
+    app = SimpleNamespace(mobe_home=home, _agent_registry=SimpleNamespace())
     resolver = SecretResolver(home, app._agent_registry)
     params = {"entryId": "custom", "fieldName": "key", "value": "synthetic-saved-secret",
               "expectedRevision": 0, "connection": {"version": 1, "protocol": "openai-completions",

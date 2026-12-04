@@ -5,10 +5,10 @@ from dataclasses import replace
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.kernel import MethodSpecError, validate_method_spec
+from mobe.kernel import MethodSpecError, validate_method_spec
 from tests.daemon.ipc.contracts.http_params.test_constraints import declaration, http_schema
 from tests.shell.request_http.constraints.test_params import entries, view
-from hyprial.shell.impl.request_http.catalog import CatalogProblem
+from mobe.shell.impl.request_http.catalog import CatalogProblem
 
 
 @pytest.mark.parametrize("addition", [

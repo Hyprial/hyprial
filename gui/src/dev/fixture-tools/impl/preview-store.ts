@@ -5,7 +5,7 @@
  *   fixture composition state. It moved out of DevPreviewApp unchanged so the
  *   floating tool layer no longer owns or imports it; the fixture composition
  *   root and the fixture tool contributions are its only consumers.
- * - The scenario URL mirror (`hyprialScenario`, legacy `hyprialFixture`
+ * - The scenario URL mirror (`mobeScenario`, legacy `mobeFixture`
  *   removal), the two account/initialisation presets and the session reset
  *   on a preset change keep the behaviour introduced by #2727.
  */
@@ -48,8 +48,8 @@ export interface DevPreviewStore {
   subscribeSession(listener: () => void): () => void;
 }
 
-const PARITY_SCENARIO_PARAM = 'hyprialScenario';
-const LEGACY_FIXTURE_PARAM = 'hyprialFixture';
+const PARITY_SCENARIO_PARAM = 'mobeScenario';
+const LEGACY_FIXTURE_PARAM = 'mobeFixture';
 
 const FIXTURE_DEFAULTS = {
   j1: 'simulate',

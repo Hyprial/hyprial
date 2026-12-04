@@ -6,22 +6,22 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.cells.codec import (
+from mobe.daemon.impl.cells.codec import (
     CELL_SCHEMA,
     MAX_DOCUMENT_BYTES,
     decode,
     encode,
     verify as verify_with,
 )
-from hyprial.daemon.impl.cells.model import (
+from mobe.daemon.impl.cells.model import (
     Cell,
     CellBinding,
     CellError,
     CellMember,
     CellScope,
 )
-from hyprial.daemon.impl.cells.permissions import CellPermissions
-from hyprial.kernel import keyed_cell_id, mint_cell_id
+from mobe.daemon.impl.cells.permissions import CellPermissions
+from mobe.kernel import keyed_cell_id, mint_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE
 
 WRITERS = {ALICE: "user:alice"}
@@ -57,7 +57,7 @@ def test_round_trip_is_exact_and_canonical() -> None:
     assert decode(text) == cell
     assert encode(decode(text)) == text
     document = json.loads(text)
-    assert document["schema"] == CELL_SCHEMA == "hyprial-cell/v1"
+    assert document["schema"] == CELL_SCHEMA == "mobe-cell/v1"
     assert document["params"] == {
         "delivery.bodyRetentionMs": 3_600_000,
         "nested": {"l": [1, 2]},
@@ -68,7 +68,7 @@ def test_round_trip_is_exact_and_canonical() -> None:
 @pytest.mark.parametrize(
     "mutate",
     [
-        lambda d: d.update(schema="hyprial-cell/v2"),
+        lambda d: d.update(schema="mobe-cell/v2"),
         lambda d: d.pop("cellId"),
         lambda d: d.update(kind="department"),
         lambda d: d.update(revision="3"),

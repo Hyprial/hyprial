@@ -223,12 +223,12 @@ faulthandler.register(signal.SIGUSR2, file=stack_dump, all_threads=True)
 loaded = {}
 timing = {}
 source_check = 0.0
-native_layout = (root / 'src/hyprial/shell/impl/cli/runtime/entry.py').is_file()
+native_layout = (root / 'src/mobe/shell/impl/cli/runtime/entry.py').is_file()
 names = (('shell.impl.cli.runtime.entry', 'daemon.impl.application', 'identity.impl.agents.registry')
          if native_layout else ('cli', 'daemon.application', 'daemon.owner_migration', 'agents.registry'))
 for name in names:
     checked = time.perf_counter()
-    provider = root / 'src/hyprial' / name.replace('.', '/')
+    provider = root / 'src/mobe' / name.replace('.', '/')
     candidates = (provider.with_suffix('.py'), provider / '__init__.py')
     providers = [candidate for candidate in candidates if candidate.is_file()]
     assert len(providers) == 1, (name, [str(candidate) for candidate in providers])
@@ -237,7 +237,7 @@ for name in names:
     assert expected_source.resolve().is_relative_to((root / 'src').resolve()), str(expected_source)
     source_check += time.perf_counter() - checked
     wall, cpu = time.perf_counter(), time.process_time()
-    module = importlib.import_module('hyprial.' + name)
+    module = importlib.import_module('mobe.' + name)
     timing[name] = {'wall': time.perf_counter() - wall, 'cpu': time.process_time() - cpu}
     checked = time.perf_counter()
     path = Path(module.__file__).resolve()
@@ -262,9 +262,9 @@ if os.environ.get('AT01_TIMING_EVIDENCE'):
         except Exception:
             pass  # reporting the failure is best effort too
 _at01_note('imports-done')
-import hyprial.cli
+import mobe.cli
 _at01_note('cli-main')
-hyprial.cli.main()
+mobe.cli.main()
 """
 
 
@@ -430,7 +430,7 @@ def agent_id_for(entity_token):
         return None
     if len(raw) != 16:
         return None
-    digest = hashlib.sha256(b"hyprial-agent-id-v1" + raw).digest()[:16]
+    digest = hashlib.sha256(b"mobe-agent-id-v1" + raw).digest()[:16]
     return "a." + base64.b32encode(digest).decode().rstrip("=").lower()
 
 
@@ -571,7 +571,7 @@ class Scenario:
         assert self.socket != production_socket
         self.env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "en_US.UTF-8"}
         for key, folder in {
-            "HOME": "os-home", "HYPRIAL_HOME": "home", "HARNESS_STATE_DIR": "state",
+            "HOME": "os-home", "MOBE_HOME": "home", "HARNESS_STATE_DIR": "state",
             "UV_TOOL_DIR": "uv-tools", "UV_CACHE_DIR": "uv-cache", "XDG_CONFIG_HOME": "config",
             "TMPDIR": "tmp",
         }.items():
@@ -581,11 +581,11 @@ class Scenario:
             self.env[key] = str(path)
         self.env.update({
             "PYTHONPATH": str(ROOT / "src"), "PYTHONDONTWRITEBYTECODE": "1",
-            "HYPRIAL_OWNER": "host-owner", "HYPRIAL_NODE_ID": "host-node",
-            "HYPRIAL_USER_ID": paired_user_id("host-owner"),
-            "HYPRIAL_NETWORK_ISOLATED": "1", "HYPRIAL_PEER_DISCOVERY": "0",
-            "HYPRIAL_ZENOH_LISTEN": "", "HYPRIAL_ZENOH_CONNECT": "",
-            "HYPRIAL_USAGE_DISABLE": "1", "AT01_SOURCE": str(ROOT),
+            "MOBE_OWNER": "host-owner", "MOBE_NODE_ID": "host-node",
+            "MOBE_USER_ID": paired_user_id("host-owner"),
+            "MOBE_NETWORK_ISOLATED": "1", "MOBE_PEER_DISCOVERY": "0",
+            "MOBE_ZENOH_LISTEN": "", "MOBE_ZENOH_CONNECT": "",
+            "MOBE_USAGE_DISABLE": "1", "AT01_SOURCE": str(ROOT),
         })
         self.python = str(ROOT / ".venv/bin/python")
         assert Path(self.python).exists(), "create this worktree's test venv first"
@@ -812,7 +812,7 @@ class Scenario:
         started_at = clock()
         try:
             result = subprocess.run(
-                [self.python, "-m", "hyprial.cli", *args, "--json"], cwd=ROOT,
+                [self.python, "-m", "mobe.cli", *args, "--json"], cwd=ROOT,
                 env=self.env, capture_output=True, text=True, timeout=CLI_BUDGET,
             )
         except subprocess.TimeoutExpired as error:

@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.transfer.archive.bundle import (
+from mobe.daemon.impl.transfer.archive.bundle import (
     BUNDLE_SCHEMA_VERSION,
     BundleActorMismatch,
     BundleManifestError,
@@ -30,7 +30,7 @@ from hyprial.daemon.impl.transfer.archive.bundle import (
     export_bundle,
     load_manifest,
     validate_bundle)
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 CREATED_AT = "2026-09-30T22:40:00+08:00"
 

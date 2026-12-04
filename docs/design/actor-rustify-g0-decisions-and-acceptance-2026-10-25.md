@@ -39,9 +39,9 @@
 
 ## 附录C：分层静态门白名单
 
-1. `crates/hyprial-core`的正常依赖树不得含`pyo3`；`cargo tree -p hyprial-core -e normal`为机械证据。
-2. `crates/hyprial-py`中`call`、`call1`、`call_method`及存储的`Py<PyAny>`只允许出现在未来的`crates/hyprial-py/src/await_bridge.rs`。该文件仅可做owned值转换、等待完成通知和异常映射，不得按领域消息分派。新增文件或符号必须先由Allen修订本附录。
-3. `hyprial.kernel`公共面签名不得含`Callable`参数；只有`src/hyprial/kernel/impl/`内的native adapter可导入`hyprial._core`。
+1. `crates/mobe-core`的正常依赖树不得含`pyo3`；`cargo tree -p mobe-core -e normal`为机械证据。
+2. `crates/mobe-py`中`call`、`call1`、`call_method`及存储的`Py<PyAny>`只允许出现在未来的`crates/mobe-py/src/await_bridge.rs`。该文件仅可做owned值转换、等待完成通知和异常映射，不得按领域消息分派。新增文件或符号必须先由Allen修订本附录。
+3. `mobe.kernel`公共面签名不得含`Callable`参数；只有`src/mobe/kernel/impl/`内的native adapter可导入`mobe._core`。
 4. core模块、类型和消息枚举的领域禁用词至少为：`Inbox`、`PAC`、`Workflow`、`OrgFS`、`Lark`、`Casdoor`、`Harness`、`Session`、`Agent`、`Dispatch`、`Routine`、`Settlement`。AST扫描同时比较大小写与 snake_case 形式；通用`session`若用于transport必须改成语义无歧义的`transport_connection`，不得借例外藏领域逻辑。
 5. 当前无实现，故本附录是静态门草案而非PASS证据。
 
@@ -51,7 +51,7 @@
 |---|---|---|---|
 | E-01 | installed-wheel真实CLI/IPC启动、状态与关闭 | 干净隔离home/socket/port/db；正式wheel无pykka；native操作轨迹 | **硬门APPROVED；实测OPEN** |
 | E-02 | real-harness loopback完整send/turn/fetch/ACK | 假provider但真实harness进程与正式native路径 | **硬门APPROVED；实测OPEN** |
-| E-03 | hosted suite | 使用既有隔离hosted环境，不替换`hyprial._core` | **硬门APPROVED；实测OPEN** |
+| E-03 | hosted suite | 使用既有隔离hosted环境，不替换`mobe._core` | **硬门APPROVED；实测OPEN** |
 | E-04 | 真实Lark测试App出站/入站/反应与unknown结果恢复 | 测试App凭据经协调者申请；隔离org/home；不接触生产App | **硬门APPROVED；实测OPEN** |
 | E-05 | 真实Casdoor成员同步、confirmed状态与部分失败 | 专用测试租户；凭据经协调者申请 | **硬门APPROVED；实测OPEN** |
 | E-06 | 真实Claude/Codex resident进程生命周期与恢复 | 受控测试账号/隔离home；birth、PID复用、关闭证据 | **硬门APPROVED；实测OPEN** |
@@ -81,7 +81,7 @@
 | F-SDK-03 | await等待者取消/断开：只撤观察，不取消已接纳SDK工作或释放配额 |
 | F-SDK-04 | daemon重启建立新epoch后，O没有旧ticket也不执行恢复扫描；业务从原durable store/receipt识别未结算操作，按原协议置`in-doubt`并reconcile，不新增job库、不盲重试 |
 | F-RES-01 | 满载、等待者消失、取消、部分提交、worker与daemon重启、PID复用、慢订阅者及关闭期限逐项保留责任、fence和receipt |
-| F-DIST-01 | 删除已安装`hyprial/_core*`：daemon非0退出或not-ready并给稳定错误码，不得降级成功 |
+| F-DIST-01 | 删除已安装`mobe/_core*`：daemon非0退出或not-ready并给稳定错误码，不得降级成功 |
 | F-DIST-02 | native资源打开失败：`disabledCapabilities`不得被吞成“启动成功”；正式wheel E2E事件计数为0且capability集合与基线diff为0 |
 
 ## 附录G：平台与构建证据（Allen R1新裁定）
@@ -103,7 +103,7 @@
 | linux/arm64 | 优先原生runner；缺失时manylinux交叉构建 | 原生运行，或qemu-user import/公共调用；按实际路径记录 | 后续门；实测OPEN |
 | windows/amd64 | 优先原生Windows runner；缺失时cargo-xwin+PyO3 import-lib交叉构建 | 原生运行，或Windows目标机/VM的pyd安装、调用、关闭；按实际路径记录 | 后续门；实测OPEN |
 
-每格还必须验证wheel tag/ABI/产品版本/API schema一致。`editable`含uv cache-keys重建、worker镜像、公网快照`uv build`均为独立硬门。`HYPRIAL_TAILCAT_ALLOW_MISSING=1`不得生成可安装纯Python wheel。交叉编译成功不等于运行PASS，但上述已裁目标环境冒烟可记PASS。Cargo使用固定vendor，固定工具链和缓存key进入同一目标描述；vendor缺失、依赖不可达或运行证据缺失时对应格BLOCKED。
+每格还必须验证wheel tag/ABI/产品版本/API schema一致。`editable`含uv cache-keys重建、worker镜像、公网快照`uv build`均为独立硬门。`MOBE_TAILCAT_ALLOW_MISSING=1`不得生成可安装纯Python wheel。交叉编译成功不等于运行PASS，但上述已裁目标环境冒烟可记PASS。Cargo使用固定vendor，固定工具链和缓存key进入同一目标描述；vendor缺失、依赖不可达或运行证据缺失时对应格BLOCKED。
 
 ## 附录H：基线例外与测试迁移映射
 

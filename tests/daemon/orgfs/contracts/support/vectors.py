@@ -11,7 +11,7 @@ from collections.abc import Callable, Mapping
 import time
 from typing import TypeVar
 
-from hyprial.daemon.impl.orgfs import OrgFsError
+from mobe.daemon.impl.orgfs import OrgFsError
 
 T = TypeVar("T")
 

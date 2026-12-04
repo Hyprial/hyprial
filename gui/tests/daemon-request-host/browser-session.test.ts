@@ -173,7 +173,7 @@ function dispatch(method: string, result: unknown = {}): Response {
     requestId: `request-${method}`,
     dispatch: 'dispatched',
     result,
-  }), { status: 200, headers: { 'content-type': 'application/json', 'x-hyprial-catalog-digest': DIGEST } });
+  }), { status: 200, headers: { 'content-type': 'application/json', 'x-mobe-catalog-digest': DIGEST } });
 }
 
 function options(input: {
@@ -208,7 +208,7 @@ describe('browser same-origin bootstrap', () => {
       credentials: 'include',
       redirect: 'error',
       cache: 'no-store',
-      headers: { 'content-type': 'application/json', 'x-hyprial-view': 'view-1', 'x-hyprial-generation': 'gen-1' },
+      headers: { 'content-type': 'application/json', 'x-mobe-view': 'view-1', 'x-mobe-generation': 'gen-1' },
       body: '{}',
     });
     expect(init?.signal).toBeInstanceOf(AbortSignal);
@@ -227,14 +227,14 @@ describe('browser same-origin bootstrap', () => {
     expect(bootstrap.connection.descriptor).not.toHaveProperty('csrf');
     expect(bootstrap.connection.descriptor).not.toHaveProperty('owner');
     expect(configured.replaceState).toHaveBeenCalledWith(null, '', '/');
-    expect(configured.storage.values.get('hyprial.gui.session-view')).toBe(VIEW);
+    expect(configured.storage.values.get('mobe.gui.session-view')).toBe(VIEW);
     expect(JSON.stringify([...configured.storage.values])).not.toContain(GRANT);
 
     const firstInit = fetcher.mock.calls[0][1];
     expect(String(fetcher.mock.calls[0][0])).toBe(`${ORIGIN}/daemon/session`);
     expect(firstInit).toMatchObject({ method: 'POST', credentials: 'include', body: JSON.stringify({ grant: GRANT }) });
     const handshakeHeaders = new Headers(firstInit?.headers);
-    expect(handshakeHeaders.get('x-hyprial-view')).toBeNull();
+    expect(handshakeHeaders.get('x-mobe-view')).toBeNull();
     expect(handshakeHeaders.get('authorization')).toBeNull();
 
     await bootstrap.connection.client.agent.list({});
@@ -243,14 +243,14 @@ describe('browser same-origin bootstrap', () => {
     const readInit = fetcher.mock.calls[1][1];
     const readHeaders = new Headers(readInit?.headers);
     expect(readInit).toMatchObject({ credentials: 'include' });
-    expect(readHeaders.get('x-hyprial-view')).toBe(VIEW);
-    expect(readHeaders.get('x-hyprial-generation')).toBe('generation-1');
-    expect(readHeaders.get('x-hyprial-catalog-digest')).toBe(DIGEST);
-    expect(readHeaders.get('x-hyprial-csrf')).toBeNull();
+    expect(readHeaders.get('x-mobe-view')).toBe(VIEW);
+    expect(readHeaders.get('x-mobe-generation')).toBe('generation-1');
+    expect(readHeaders.get('x-mobe-catalog-digest')).toBe(DIGEST);
+    expect(readHeaders.get('x-mobe-csrf')).toBeNull();
     expect(readHeaders.get('authorization')).toBeNull();
 
     const writeHeaders = new Headers(fetcher.mock.calls[2][1]?.headers);
-    expect(writeHeaders.get('x-hyprial-csrf')).toBe('csrf-1');
+    expect(writeHeaders.get('x-mobe-csrf')).toBe('csrf-1');
     expect(writeHeaders.get('authorization')).toBeNull();
   });
 
@@ -270,8 +270,8 @@ describe('browser same-origin bootstrap', () => {
     await bootstrap.connection.client.agent.list({});
     await bootstrap.connection.client.agent.create({ name: 'reader' } as never);
 
-    expect(new Headers(fetcher.mock.calls[1][1]?.headers).get('x-hyprial-csrf')).toBe('csrf-1');
-    expect(new Headers(fetcher.mock.calls[2][1]?.headers).get('x-hyprial-csrf')).toBeNull();
+    expect(new Headers(fetcher.mock.calls[1][1]?.headers).get('x-mobe-csrf')).toBe('csrf-1');
+    expect(new Headers(fetcher.mock.calls[2][1]?.headers).get('x-mobe-csrf')).toBeNull();
   });
 
   it.each([
@@ -279,12 +279,12 @@ describe('browser same-origin bootstrap', () => {
     ['a refresh handshake', '', true],
   ])('declares the session contract version on %s and accepts a response that carries sessionContract', async (_label, hash, stored) => {
     const storage = new MemoryStorage();
-    if (stored) storage.setItem('hyprial.gui.session-view', VIEW);
+    if (stored) storage.setItem('mobe.gui.session-view', VIEW);
     const fetcher = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(sessionResponse({ sessionContract: { version: 1, min: 1, max: 1 } }));
     const bootstrap = await connectBrowserBackend(options({ hash, storage, fetch: fetcher }));
     expect(bootstrap.session.view).toBe(VIEW);
-    expect(new Headers(fetcher.mock.calls[0][1]?.headers).get('x-hyprial-session-contract')).toBe('1');
+    expect(new Headers(fetcher.mock.calls[0][1]?.headers).get('x-mobe-session-contract')).toBe('1');
   });
 
   it('declares the version on the handshake only', async () => {
@@ -293,7 +293,7 @@ describe('browser same-origin bootstrap', () => {
       .mockResolvedValueOnce(dispatch('agent.list'));
     const bootstrap = await connectBrowserBackend(options({ hash: `#grant=${GRANT}`, fetch: fetcher }));
     await bootstrap.connection.client.agent.list({});
-    expect(new Headers(fetcher.mock.calls[1][1]?.headers).get('x-hyprial-session-contract')).toBeNull();
+    expect(new Headers(fetcher.mock.calls[1][1]?.headers).get('x-mobe-session-contract')).toBeNull();
   });
 
   it('shows the host refusal of an unsupported contract version without guessing', async () => {
@@ -309,7 +309,7 @@ describe('browser same-origin bootstrap', () => {
 
   it('resumes the same view after reload and adopts the rotated generation', async () => {
     const storage = new MemoryStorage();
-    storage.setItem('hyprial.gui.session-view', VIEW);
+    storage.setItem('mobe.gui.session-view', VIEW);
     const fetcher = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(sessionResponse({ generation: 'generation-2', csrf: 'csrf-2' }))
       .mockResolvedValueOnce(dispatch('agent.list'));
@@ -318,11 +318,11 @@ describe('browser same-origin bootstrap', () => {
     const bootstrap = await connectBrowserBackend(configured);
     expect(configured.replaceState).not.toHaveBeenCalled();
     expect(fetcher.mock.calls[0][1]).toMatchObject({ body: '{}', credentials: 'include' });
-    expect(new Headers(fetcher.mock.calls[0][1]?.headers).get('x-hyprial-view')).toBe(VIEW);
+    expect(new Headers(fetcher.mock.calls[0][1]?.headers).get('x-mobe-view')).toBe(VIEW);
 
     await bootstrap.connection.client.agent.list({});
-    expect(new Headers(fetcher.mock.calls[1][1]?.headers).get('x-hyprial-generation')).toBe('generation-2');
-    expect(storage.getItem('hyprial.gui.session-view')).toBe(VIEW);
+    expect(new Headers(fetcher.mock.calls[1][1]?.headers).get('x-mobe-generation')).toBe('generation-2');
+    expect(storage.getItem('mobe.gui.session-view')).toBe(VIEW);
   });
 
   it('fails closed without a launcher grant or retained view', async () => {
@@ -336,13 +336,13 @@ describe('browser same-origin bootstrap', () => {
 
   it('rejects a refreshed view mismatch and removes the stale proof', async () => {
     const storage = new MemoryStorage();
-    storage.setItem('hyprial.gui.session-view', 'old-view');
+    storage.setItem('mobe.gui.session-view', 'old-view');
     const configured = options({
       storage,
       fetch: vi.fn<typeof fetch>().mockResolvedValueOnce(sessionResponse({ view: 'other-view' })),
     });
     await expect(connectBrowserBackend(configured)).rejects.toMatchObject({ code: 'SESSION_VIEW_MISMATCH' });
-    expect(storage.getItem('hyprial.gui.session-view')).toBeNull();
+    expect(storage.getItem('mobe.gui.session-view')).toBeNull();
   });
 
   it('rejects a session response with the wrong envelope schema', async () => {

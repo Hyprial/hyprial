@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from hyprial.daemon.impl.desired_state import DesiredState, DesiredStateStore
-from hyprial.daemon.impl.state_persistence import StatePersistenceAuthority
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.desired_state import DesiredState, DesiredStateStore
+from mobe.daemon.impl.state_persistence import StatePersistenceAuthority
+from mobe.kernel import HarnessLaunchSpec
 
 
 def _authority(tmp_path: Path, actor_host) -> StatePersistenceAuthority:
@@ -69,7 +69,7 @@ def test_actor_spec_skips_a_same_named_lark_row_while_searching(tmp_path: Path, 
 
     from types import SimpleNamespace
 
-    from hyprial.daemon.impl.pac.actors.daemon import DaemonActorRuntime
+    from mobe.daemon.impl.pac.actors.daemon import DaemonActorRuntime
 
     authority = _authority(tmp_path, actor_host)
     try:

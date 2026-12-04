@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.autoupdate import alert
-from hyprial.daemon.impl.autoupdate.alert import (
+from mobe.daemon.impl.autoupdate import alert
+from mobe.daemon.impl.autoupdate.alert import (
     MARKER_FILENAME,
     RestartProcessObservation,
     RestartProcessState,
@@ -286,8 +286,8 @@ def test_a_marker_with_no_start_failure_dimension_omits_the_key(
 
 
 def _native_upgrade_source() -> str:
-    from hyprial.shell.impl.cli.commands.common import pending_restart as owner
-    from hyprial.shell.impl.cli.commands.common.services import get_services
+    from mobe.shell.impl.cli.commands.common import pending_restart as owner
+    from mobe.shell.impl.cli.commands.common.services import get_services
     if owner.get_services is not get_services:
         raise RuntimeError("Upgrade service getter is not the canonical native binding")
     source = Path(owner.__file__).read_text("utf-8")

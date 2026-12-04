@@ -19,14 +19,14 @@ def run(_entry: dict[str, Any], /, *command, env, cwd):
     return result.stdout
 
 
-def hyprial(_entry: dict[str, Any], /, executable, args, env, *, exits):
+def mobe(_entry: dict[str, Any], /, executable, args, env, *, exits):
     result = _entry['subprocess'].run(
         [str(executable), *args], env=env, text=True,
         capture_output=True, timeout=300, check=False,
     )
     if result.returncode not in exits:
         raise AssertionError(
-            f"hyprial {' '.join(args)} exited {result.returncode}; "
+            f"mobe {' '.join(args)} exited {result.returncode}; "
             f"stdout={result.stdout[-2000:]!r} stderr={result.stderr[-2000:]!r}"
         )
     for line in reversed([ln for ln in result.stdout.splitlines() if ln.strip()]):
@@ -36,7 +36,7 @@ def hyprial(_entry: dict[str, Any], /, executable, args, env, *, exits):
             continue
         if isinstance(value, dict):
             return value
-    raise AssertionError(f"hyprial {' '.join(args)} did not emit a JSON object: {result.stdout!r}")
+    raise AssertionError(f"mobe {' '.join(args)} did not emit a JSON object: {result.stdout!r}")
 
 
 def upgrade_command(_entry: dict[str, Any], /, executable, env) -> list[str]:
@@ -187,8 +187,8 @@ def git_config(_entry: dict[str, Any], /, path, remote):
             f'[url "{remote.as_uri()}"]',
             f"\tinsteadOf = {_entry['GIT_SOURCE']}",
             f"\tinsteadOf = {_entry['OFFICIAL_GIT_SOURCE']}",
-            "[user]", "\tname = hyprial upgrade continuity",
-            "\temail = hyprial-upgrade-continuity@example.invalid", "",
+            "[user]", "\tname = mobe upgrade continuity",
+            "\temail = mobe-upgrade-continuity@example.invalid", "",
         )),
         encoding="utf-8",
     )
@@ -251,8 +251,8 @@ def channel_protocol_version_at(_entry: dict[str, Any], /, repository, revision,
     """
 
     candidates = (
-        "src/hyprial/kernel/impl/contracts/channels/channel.py",
-        "src/hyprial/contracts/channel.py",
+        "src/mobe/kernel/impl/contracts/channels/channel.py",
+        "src/mobe/contracts/channel.py",
     )
     present = _entry['run'](
         "git", "ls-tree", "--name-only", revision, "--", *candidates,
@@ -289,13 +289,13 @@ def seed_remote(_entry: dict[str, Any], /, root, env, host_env):
     _entry['run']("git", "checkout", "-B", "dev", "HEAD", env=env, cwd=seed)
     for inherited_tag in _entry['run']("git", "tag", "--list", env=env, cwd=seed).splitlines():
         _entry['run']("git", "tag", "--delete", inherited_tag, env=env, cwd=seed)
-    _entry['run']("git", "config", "user.name", "hyprial upgrade continuity", env=env, cwd=seed)
+    _entry['run']("git", "config", "user.name", "mobe upgrade continuity", env=env, cwd=seed)
     _entry['run'](
         "git", "config", "user.email",
-        "hyprial-upgrade-continuity@example.invalid", env=env, cwd=seed,
+        "mobe-upgrade-continuity@example.invalid", env=env, cwd=seed,
     )
     # The whole promoted tree, unmodified but for its version stamp: the old
-    # daemon, its Channel and its own `hyprial upgrade` are exactly what a
+    # daemon, its Channel and its own `mobe upgrade` are exactly what a
     # deployment on that promotion runs.
     _entry['materialize_revision'](seed, old_revision, env)
     _entry['write_project_version'](seed / "pyproject.toml", _entry['INITIAL_VERSION'])

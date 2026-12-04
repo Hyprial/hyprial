@@ -21,12 +21,12 @@ import urllib.parse
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog, daemon_openapi
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from hyprial.shell.impl.request_http.catalog import build_view
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe import __version__
+from mobe.daemon import daemon_catalog, daemon_openapi
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.shell.impl.request_http.config import Budgets, RequestHttpConfig
+from mobe.shell.impl.request_http.catalog import build_view
+from mobe.shell.impl.request_http.server import RequestHttpServer
 
 OWNER = "h01-owner"
 ACTOR = f"user:{OWNER}"
@@ -128,7 +128,7 @@ _LOGIN_RESULT = {
     "provider": "claude",
     "files": [
         {
-            "path": "/tmp/hyprial-example/.credentials.json",
+            "path": "/tmp/mobe-example/.credentials.json",
             "bytes": 25,
             "replaced": False,
             "unchanged": False,
@@ -140,7 +140,7 @@ _LOGOUT_RESULT = {
     "actor": TARGET,
     "provider": "claude",
     "removed": [],
-    "absent": ["/tmp/hyprial-example/.credentials.json"],
+    "absent": ["/tmp/mobe-example/.credentials.json"],
 }
 
 
@@ -166,7 +166,7 @@ def _fake_request_once(dispatched: list[tuple[str, dict]]):
         dispatched.append((method, dict(params)))
         if method == "agent.provider.login":
             if params.get("provider") == "refused-provider":
-                from hyprial.kernel import DaemonRequestError
+                from mobe.kernel import DaemonRequestError
 
                 raise DaemonRequestError(
                     "TARGET_NOT_AUTHORIZED", "the target agent is not authorized"

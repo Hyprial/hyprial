@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.kernel.impl.ipc.client as client
-from hyprial.kernel import ipc_errors
+import mobe.kernel.impl.ipc.client as client
+from mobe.kernel import ipc_errors
 
 
 @pytest.mark.parametrize(("raw", "explicit", "expected"), [
@@ -14,9 +14,9 @@ from hyprial.kernel import ipc_errors
 ])
 def test_allowance_is_added_to_resolved_request_timeout(monkeypatch, raw, explicit, expected):
     if raw is None:
-        monkeypatch.delenv("HYPRIAL_IPC_ROUNDTRIP_SECONDS", raising=False)
+        monkeypatch.delenv("MOBE_IPC_ROUNDTRIP_SECONDS", raising=False)
     else:
-        monkeypatch.setenv("HYPRIAL_IPC_ROUNDTRIP_SECONDS", raw)
+        monkeypatch.setenv("MOBE_IPC_ROUNDTRIP_SECONDS", raw)
     seen = []
     monkeypatch.setattr(client, "daemon_request_once", lambda *a, **kw: seen.append(kw["timeout"]) or {"ok": True})
     assert client.daemon_request("ping", {}, socket_path=Path("/unused"), timeout=explicit,
@@ -40,7 +40,7 @@ def test_restore_retries_do_not_accumulate_allowance(monkeypatch):
         def sleep(self, seconds):
             self.now += seconds
 
-    monkeypatch.setenv("HYPRIAL_IPC_ROUNDTRIP_SECONDS", "1")
+    monkeypatch.setenv("MOBE_IPC_ROUNDTRIP_SECONDS", "1")
     monkeypatch.setattr(client, "daemon_request_once", once)
     assert client.daemon_request("ping", {}, socket_path=Path("/unused"), timeout_allowance=5.0,
                                  clock=Clock(), restore_wait=10.0) == {"ok": True}
@@ -48,7 +48,7 @@ def test_restore_retries_do_not_accumulate_allowance(monkeypatch):
 
 
 def test_other_requests_keep_existing_default_timeout(monkeypatch):
-    monkeypatch.setenv("HYPRIAL_IPC_ROUNDTRIP_SECONDS", "100")
+    monkeypatch.setenv("MOBE_IPC_ROUNDTRIP_SECONDS", "100")
     seen = []
     monkeypatch.setattr(client, "daemon_request_once", lambda *a, **kw: seen.append(kw["timeout"]) or {"ok": True})
     client.daemon_request("ping", {}, socket_path=Path("/unused"))

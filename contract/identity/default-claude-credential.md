@@ -81,7 +81,7 @@ env-grant launches (the former `state/claude-env` selector is retired).
 Unsafe roots and session-link collisions refuse without following or moving them.
 
 A launch-provisioned root is atomically published with the fixed, empty,
-non-secret `.hyprial-launch-provisioned` marker. Directory creation never grants
+non-secret `.mobe-launch-provisioned` marker. Directory creation never grants
 native auth: marked roots remain `missing` across retries without an env grant.
 Successful explicit native installation/seed clears the marker; failed install
 does not. Env grants permit launch without clearing it, so revocation fails

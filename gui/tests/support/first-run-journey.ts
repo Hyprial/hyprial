@@ -10,7 +10,7 @@ export async function enterRuntimeConfig(user: ReturnType<typeof userEvent.setup
 }
 
 export async function loginPreview(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByRole('button', { name: '登录 Hyprial' }));
+  await user.click(await screen.findByRole('button', { name: '登录 mobe' }));
   await enterRuntimeConfig(user);
 }
 export async function preparePreview(user: ReturnType<typeof userEvent.setup>) {

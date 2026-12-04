@@ -22,7 +22,7 @@ PLATFORMS = frozenset({
     "manylinux_2_17_x86_64.manylinux2014_x86_64",
     "manylinux_2_17_aarch64.manylinux2014_aarch64", "win_amd64",
 })
-WHEEL = re.compile(r"hyprial-([0-9][A-Za-z0-9.!+_]*)-(py3-none|cp312-abi3)-([A-Za-z0-9_.]+)\.whl")
+WHEEL = re.compile(r"mobe-([0-9][A-Za-z0-9.!+_]*)-(py3-none|cp312-abi3)-([A-Za-z0-9_.]+)\.whl")
 
 
 def wheel_objects(directory: Path, track: str) -> list[Object]:

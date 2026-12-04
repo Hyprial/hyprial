@@ -1,4 +1,4 @@
-"""Cross-version contract for machine argv written by Hyprial 0.5.4.
+"""Cross-version contract for machine argv written by mobe 0.5.4.
 
 The fixture is a frozen corpus copied from OLD commit
 ffb63ad011a57f388c039f6e0c4b11f1bac2834e.  Each source records its path and
@@ -20,10 +20,10 @@ from typing import Any
 
 from typer.main import get_command
 
-import hyprial.cli as installed_cli
-from hyprial.shell.impl.cli.runtime import entry as cli
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.runtime import machine_argv as _cli_machine_argv
+import mobe.cli as installed_cli
+from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.runtime import machine_argv as _cli_machine_argv
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -125,19 +125,19 @@ def _argv_list(
 def _launchd_argv(source: str) -> tuple[str, ...]:
     block = source.split("<key>ProgramArguments</key>", 1)[1].split("</array>", 1)[0]
     values = tuple(html.unescape(item) for item in re.findall(r"<string>(.*?)</string>", block))
-    return tuple("/hyprial" if value == "{{EXECUTABLE}}" else value for value in values)
+    return tuple("/mobe" if value == "{{EXECUTABLE}}" else value for value in values)
 
 
 def _systemd_argv(source: str) -> tuple[str, ...]:
     line = next(line for line in source.splitlines() if line.startswith("ExecStart="))
-    return tuple(shlex.split(line.removeprefix("ExecStart=").replace("{{EXECUTABLE_ARG}}", "/hyprial")))
+    return tuple(shlex.split(line.removeprefix("ExecStart=").replace("{{EXECUTABLE_ARG}}", "/mobe")))
 
 
 def _root_argv(argv: tuple[str, ...]) -> tuple[str, ...]:
     values = list(argv)
-    if values and values[0] in {"/python", "/hyprial"}:
+    if values and values[0] in {"/python", "/mobe"}:
         values.pop(0)
-    if values[:2] == ["-m", "hyprial.cli"]:
+    if values[:2] == ["-m", "mobe.cli"]:
         del values[:2]
     return tuple(values)
 
@@ -237,7 +237,7 @@ def test_frozen_corpus_records_old_sha_path_and_line_provenance() -> None:
         "dsh",
     }
     for artifact in corpus["artifacts"].values():
-        assert artifact["path"].startswith("src/hyprial/")
+        assert artifact["path"].startswith("src/mobe/")
         assert artifact["lines"]
         assert artifact["source"].endswith("\n")
     variant = corpus["documentedVariants"][0]
@@ -291,7 +291,7 @@ def test_main_routes_old_upgrade_argv_through_the_current_typer_path(monkeypatch
         calls.append((tuple(args) if args is not None else None, standalone_mode, obj))
 
     monkeypatch.setattr(cli, "app", fake_app)
-    monkeypatch.setattr(sys, "argv", ["hyprial", "autoupdate", "run", "--json"])
+    monkeypatch.setattr(sys, "argv", ["mobe", "autoupdate", "run", "--json"])
 
     cli.main()
 
@@ -305,7 +305,7 @@ def test_main_routes_old_mcp_argv_to_the_private_process_entry(monkeypatch) -> N
         sys,
         "argv",
         [
-            "hyprial",
+            "mobe",
             "mcp",
             "agent-channel",
             "--actor",

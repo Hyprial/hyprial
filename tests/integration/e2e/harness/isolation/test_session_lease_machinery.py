@@ -18,7 +18,7 @@ if str(_SCENARIOS) not in sys.path:
     sys.path.insert(0, str(_SCENARIOS))
 
 from _group_conversation import cli  # noqa: E402
-from hyprial.kernel import CHANNEL_PROTOCOL_VERSION  # noqa: E402
+from mobe.kernel import CHANNEL_PROTOCOL_VERSION  # noqa: E402
 
 ACTOR = "agent:e2e:group-node:a.aaaaaaaaaaaaaaaaaaaaaaaaaa"
 

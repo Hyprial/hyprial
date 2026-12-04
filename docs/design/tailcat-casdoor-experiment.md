@@ -1,4 +1,4 @@
-# Tailcat + Casdoor 实验、控制面职责与 Hyprial 迁移计划
+# Tailcat + Casdoor 实验、控制面职责与 mobe 迁移计划
 
 日期：2026-10-02。负责人：k3s-maintainer。
 
@@ -6,13 +6,13 @@
 
 **第二轮结果（18:50–18:57 CST）：已用真实 Casdoor API 与真实本地 Tailcat 串联跑完两个逻辑组织从创建到解散的周期，见第 12 节。** 过程中修正三处实验适配问题，保留失败及续跑记录；不是一次不间断全绿。第 8 节保留第一轮独立模型实验与当时的历史证据。
 
-本文件由 k3s-config 实验记录迁入 harness-bridge `docs/design`（证据材料按 docs 五桶归入 `docs/evidence/tailcat-casdoor-2026-10-02/`），讨论用户场景与能力归属，实验部分不接入 CLI/daemon；第 13 节核查现有依赖，第 14 节按 Allen 后续要求规划硬切 tsnet 和消除 Hyprial 的 Headscale 依赖。Allen 已明确批准开发冻结期间进行此项实验、文档写入和文档 PR；不包含产品实现或发布授权。
+本文件由 k3s-config 实验记录迁入 mobe `docs/design`（证据材料按 docs 五桶归入 `docs/evidence/tailcat-casdoor-2026-10-02/`），讨论用户场景与能力归属，实验部分不接入 CLI/daemon；第 13 节核查现有依赖，第 14 节按 Allen 后续要求规划硬切 tsnet 和消除 mobe 的 Headscale 依赖。Allen 已明确批准开发冻结期间进行此项实验、文档写入和文档 PR；不包含产品实现或发布授权。
 
 ## 1. 范围与问题
 
 本次仅验证：在不使用 Headscale、tsnet 或按组织创建 K3s 实例的情况下，是否能把 Casdoor 的用户身份与组织关系，配合 Tailcat 的加密连接，组成“按组织授权的 daemon 通信”基础。
 
-第 1–12 节记录独立实验；后续迁移规划见第 13–14 节。实验中的 `hyprial signup/login`、`hyprial org ...` 仅作为用户场景名称；实际运行实验脚本，不新增、调用或承诺产品中已实现这些命令。现有 Hyprial daemon、生产身份服务、Headscale 和集群不变。开发/发布冻结仅对本次明确授权的隔离实验和文档有例外。
+第 1–12 节记录独立实验；后续迁移规划见第 13–14 节。实验中的 `mobe signup/login`、`mobe org ...` 仅作为用户场景名称；实际运行实验脚本，不新增、调用或承诺产品中已实现这些命令。现有 mobe daemon、生产身份服务、Headscale 和集群不变。开发/发布冻结仅对本次明确授权的隔离实验和文档有例外。
 
 **第一轮结论（后续真实周期见第 12 节）：Tailcat 连接与实验组织授权的组合具备可行性，但该轮不是全部通过。** 本地实验执行了 33 项断言，32 PASS / 1 FAIL；唯一失败是撤权后 `Status()` 仍保留 peer。**Casdoor 已有真实自助注册使用记录、默认入组配置变更与回读，但没有本需求的受控多组实验。** infra-ops 已提供详细读数：邮箱验证码注册未实际使用，具体登录方式未在该报告中核实，API 增删成员且保留其他组为 NOT_RUN。原生能力可以复用；“有能力”“已配置”“真实使用”“受控验证”不能混为一谈。
 
@@ -41,8 +41,8 @@
 - 三个测试身份 A、B、C；两个组织 alpha、beta。
 - 至少一个身份同时属于两个组织，用于检查“同一设备可连接”与“可以访问哪个组织的资源”不是同一件事。
 - Casdoor：仅现有隔离 casdoor-test 实例 `http://127.0.0.1:18100`，验证码邮件只允许进入本机 Mailpit。
-- Tailcat：独立测试端点和临时本地 DERP，不运行真实 hyprial daemon，不连接生产 tailnet。
-- 实验控制逻辑：仅保存测试身份、角色、邀请、设备公钥与授权；不接入 Hyprial 现有代码。
+- Tailcat：独立测试端点和临时本地 DERP，不运行真实 mobe daemon，不连接生产 tailnet。
+- 实验控制逻辑：仅保存测试身份、角色、邀请、设备公钥与授权；不接入 mobe 现有代码。
 - 角色表以各实验结果中的精确表为准；两个独立实验不能仅凭同名 A/B/C 冒充串联 E2E。
 
 同主机独立 Tailcat 引擎可以验证真实加密通道和接口行为，不能证明跨主机、跨 NAT、公网可用性或生产规模性能。
@@ -74,7 +74,7 @@
 
 ## 5. 控制面必须覆盖的职责（不等于全部自研）
 
-以下是职责与可观察结果，不涉及 Hyprial 代码布局、IPC 或集成方式。身份、用户/组、角色/权限和身份侧审计应优先复用 Casdoor；第 10 节逐项核对原生覆盖范围，不能把本表理解为重新实现一个 IAM。
+以下是职责与可观察结果，不涉及 mobe 代码布局、IPC 或集成方式。身份、用户/组、角色/权限和身份侧审计应优先复用 Casdoor；第 10 节逐项核对原生覆盖范围，不能把本表理解为重新实现一个 IAM。
 
 | 能力 | 输入/依据 | 控制面必须保证 |
 |---|---|---|
@@ -153,7 +153,7 @@
 |---|---|---|
 | 9 个 `Application Signup` 用户，创建于 09-13 至 09-22；另 1 个 `Add User` 创建于 09-05 | infra-ops 只读生产计数；真实自助注册使用记录，区别于管理员建用户 | 不是受控测试计数，不能推导邮箱验证码路径或所有登录方式已通过 |
 | 09-29 19:35 开启邮箱验证码注册/登录相关配置，回读确认 | 配置已生效；09-22 后没有新用户，邮箱验证码**注册**未实际使用 | 无新用户不能证明已有用户从未用邮箱**登录**；该报告未提供逐次登录方式证据，邮箱登录保持未核实 |
-| 09-29 17:48 将 lark provider 的 signupGroup 改为 `hyprial/group-internal`，DB/API 回读 | 默认注册入组配置修改成功；不是用户成员数组追加测试 | 变更后没有新注册用户，不能称“signup→自动入组”已用新用户实测 |
+| 09-29 17:48 将 lark provider 的 signupGroup 改为 `mobe/group-internal`，DB/API 回读 | 默认注册入组配置修改成功；不是用户成员数组追加测试 | 变更后没有新注册用户，不能称“signup→自动入组”已用新用户实测 |
 | 现有 10 个用户都只有 internal，生产仅一个 group | 当前成员状态计数 | API 增删另一个组且保留原组 **NOT_RUN**；多组数据结构支持不等于多组流程实测 |
 | casdoor-test 只有 built-in/admin、built-in 和 app-built-in，无实验 org/app/users/groups | infra-ops 只读测试库；测试实例未做过 signup/login 实验 | health/discovery 正常不能充当真实身份实验 |
 | 生产 invitation=0、webhook=0；record=165,135 | 当时只读计数快照，不是恒定值 | 原生邀请/通知能力存在，不代表已配置或链路已验证；请求记录也不是 Tailcat 连接审计 |
@@ -185,19 +185,19 @@
 
 运行使用 task-local Go 1.27.1，GOMAXPROCS=2、go -p=2、单项 TestLAB、100 秒超时，未跑全套。可复跑源码与上游固定源码已归档；缓存和二进制未归档。复跑仍保留一项诊断失败，不应期待 exit 0。
 
-清理实测：所有本地 Tailcat 引擎和 DERP/STUN 服务已关闭，原 TCP/UDP 监听端口可重新绑定；进程已退出。测试 key、邀请 token、地址/PSK 仅驻内存，没有生成私钥文件。测试材料中的公开上游 TLS fixtures 不是本次实验凭据。未修改生产服务、Hyprial 代码或全局工具。
+清理实测：所有本地 Tailcat 引擎和 DERP/STUN 服务已关闭，原 TCP/UDP 监听端口可重新绑定；进程已退出。测试 key、邀请 token、地址/PSK 仅驻内存，没有生成私钥文件。测试材料中的公开上游 TLS fixtures 不是本次实验凭据。未修改生产服务、mobe 代码或全局工具。
 
 ## 9. 本轮不作出的承诺
 
-- 不宣称真实 Hyprial CLI 已支持这些命令，或已完成 tsnet/Headscale 替换。
+- 不宣称真实 mobe CLI 已支持这些命令，或已完成 tsnet/Headscale 替换。
 - 不把 Casdoor 实测和独立模拟身份的 Tailcat 实测相加称为完整串联 E2E。
 - 不验证跨 NAT、生产多租户对抗安全、容量、HA、商业中继 SLA 或大规模性能。
-- 前两轮实验不制定 Hyprial 实现/集成路线；后续获准的迁移规划见第 14 节，不恢复冻结的开发、发布或旧 PAC 图。
+- 前两轮实验不制定 mobe 实现/集成路线；后续获准的迁移规划见第 14 节，不恢复冻结的开发、发布或旧 PAC 图。
 
 
 ## 控制面板的最小可见能力
 
-控制面板至少需要让用户看到以下事实；页面组织方式和 Hyprial 实现不在本轮范围内。
+控制面板至少需要让用户看到以下事实；页面组织方式和 mobe 实现不在本轮范围内。
 
 | 使用者 | 能做/能看到什么 | 不能混淆的状态 |
 |---|---|---|
@@ -230,7 +230,7 @@
 | 职责 | Casdoor 已有能力 | 是否满足本需求／最小剩余职责 | 依据 |
 |---|---|---|---|
 | 身份验证 | 注册、登录、OAuth/OIDC、用户信息、令牌与会话 | **直接复用基础能力**；第二轮实际完成3个用户的原生用户名/密码注册与登录、错误密码拒绝；邮箱/Lark/浏览器路径仍未在该轮验证。调用方仍须校验 token，不能自报 username | [登录处理源码](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/controllers/auth.go)、[OIDC 文档](https://casdoor.org/docs/how-to-connect/oidc-client/) |
-| 组织及多组成员 | Group CRUD、用户 `Groups`、查询和移除组成员；用户可有多个 group | **直接复用数据与管理 API**；第二轮已测2个Group创建、成员追加/移除与保留其他组、清空成员后删除。Hyprial 组织对应 Group；自助创建、创建者授权、配额/幂等仍是业务流程 | [Group](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/object/group.go)、[用户接口](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/controllers/user.go) |
+| 组织及多组成员 | Group CRUD、用户 `Groups`、查询和移除组成员；用户可有多个 group | **直接复用数据与管理 API**；第二轮已测2个Group创建、成员追加/移除与保留其他组、清空成员后删除。mobe 组织对应 Group；自助创建、创建者授权、配额/幂等仍是业务流程 | [Group](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/object/group.go)、[用户接口](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/controllers/user.go) |
 | 组织角色 | Role 可关联 Users、Groups、Roles、Domains；Permission 可绑定用户/组/角色/域和资源/动作 | **配置后复用**；第二轮实际创建Role/Permission并调用enforce，普通成员邀请/开除被拒；不必默认自研角色数据库或策略引擎。需定义“本组 admin/member”的准确资源/域范围；Group.Manager 本身不是已验证的组管理授权 | [Role](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/object/role.go#L29)、[Permission](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/object/permission.go#L26) |
 | 一次性邀请 | 注册邀请码、Quota/UsedCount、Active/Suspended、可指定 SignupGroup 和注册信息 | **部分满足**；能支撑新账号注册邀请，但不是已登录账号加入第二组的完整协议。还缺本需求的并发单次领取、主体固定、过期语义与上游写失败恢复 | [邀请源码](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/object/invitation.go)、[原生邀请文档](https://casdoor.ai/docs/invitation/overview/) |
 | 设备公钥绑定 | WebAuthn/MFA、OAuth device flow、通用属性及 Key 资源 | **没有现成的 Tailcat 登记闭环**。WebAuthn 凭证或 OAuth 设备授权不等于 WireGuard 节点 key；仍需主体与节点 key 所有权证明、生命周期和撤销关系 | [User 字段](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/object/user.go#L213)、[Key 类型](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/object/key.go#L25) |
@@ -244,7 +244,7 @@
 
 ### 10.2 不能混淆的几个细节
 
-**Group 管理员不是 Casdoor Organization 管理员。** `authz.IsAllowed` 对同 Casdoor Organization 的 `user.IsAdmin` 提供宽范围管理能力；普通 API 鉴权拒绝后还有 `CheckApiPermission` 回退。因此不能再写“只有 admin/app 永远能建组”，也不能为实现某一个 Group 管理员就赋予 `hyprial` 整个 Organization 的管理权。能否配置出我们要求的委派范围需按 Role/Permission、API 和字段修改规则一起验证；`remove-user-from-group` 还检查 Groups 的 account-item 修改规则。[v4.2.0 授权源码](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/authz/authz.go#L157)
+**Group 管理员不是 Casdoor Organization 管理员。** `authz.IsAllowed` 对同 Casdoor Organization 的 `user.IsAdmin` 提供宽范围管理能力；普通 API 鉴权拒绝后还有 `CheckApiPermission` 回退。因此不能再写“只有 admin/app 永远能建组”，也不能为实现某一个 Group 管理员就赋予 `mobe` 整个 Organization 的管理权。能否配置出我们要求的委派范围需按 Role/Permission、API 和字段修改规则一起验证；`remove-user-from-group` 还检查 Groups 的 account-item 修改规则。[v4.2.0 授权源码](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/authz/authz.go#L157)
 
 **注册邀请码有能力，但覆盖范围不同。** 在所核对的 OAuth 登录路径中，Invitation 检查和 SignupGroup 写入位于 `user == nil` 的注册分支。已有用户登录不会因此追加另一组。`Invitation` 对象有状态和次数限制，但该版本结构中未见专门的 TTL/ExpiresAt 字段；次数检查与新增用户后的计数更新分开，不能据此承诺本需求的原子单次消费。这里是源码边界，不是新做的并发实测；原生新用户邀请能力可以复用，已有用户 join 与一致的单次语义仍需补流程。[登录/注册路径](https://github.com/casdoor/casdoor/blob/cc39a9395698ca9cf6cf869c963a641c7c015a71/controllers/auth.go#L1007)
 
@@ -266,7 +266,7 @@
 4. **撤权闭环**：组织资格变化后，新接入、既有组会话、重连及离线授权都遵守新状态，同时保留其他组的合法访问。
 5. **状态与审计闭环**：把原生身份事件与网络执行结果关联，显式显示待同步/失败，不能把 API 写入成功当成端点撤权完成。
 
-这是功能归属和验收规划，不规定 Hyprial 的代码布局、进程、数据库、IPC 或集成实现。管理员转移、组织删除和设备解绑是必须明确的产品语义；其中的 Casdoor 原语应复用，不能把整项都误标成“原生全有”或“需要全部自研”。
+这是功能归属和验收规划，不规定 mobe 的代码布局、进程、数据库、IPC 或集成实现。管理员转移、组织删除和设备解绑是必须明确的产品语义；其中的 Casdoor 原语应复用，不能把整项都误标成“原生全有”或“需要全部自研”。
 
 ## 11. Tailcat 多节点、tailnet 与撤权边界澄清
 
@@ -300,7 +300,7 @@
 
 **业务周期已完成，结论为 `LIFECYCLE_COMPLETED_AFTER_REPAIRS`。** 实跑开始于2026-10-02 18:50:59 CST，root清理回读完成于18:57:05，18:57:46停止使用凭据并删除自己的秘密文件。原始日志83行：80 PASS、3处已修正失败；这些是操作/观察事件，不是83条独立E2E，也不是一条命令首次执行就exit0。
 
-本轮使用一个专用 Casdoor Organization 中的3个真实用户A/B/C，两个真实Casdoor Group alpha/beta作为Hyprial逻辑组织。没有部署Headscale、K3s资源或真实Hyprial daemon，没有新增实际 `hyprial org` 命令。Bash场景脚本驱动Python标准库HTTP/JSON适配及独立Go Tailcat helper；用户身份、Group和策略数据来自实际Casdoor，不再使用第一轮的虚构成员表。
+本轮使用一个专用 Casdoor Organization 中的3个真实用户A/B/C，两个真实Casdoor Group alpha/beta作为mobe逻辑组织。没有部署Headscale、K3s资源或真实mobe daemon，没有新增实际 `mobe org` 命令。Bash场景脚本驱动Python标准库HTTP/JSON适配及独立Go Tailcat helper；用户身份、Group和策略数据来自实际Casdoor，不再使用第一轮的虚构成员表。
 
 凭据由infra-ops在Allen终端明确批准后签发：仅该实验组织的操作员身份、最多2小时、0600文件交付；仅Authorization header，不用URL密钥或全局管理员。实验中普通用户会话先通过get-account核实身份，再由组织级操作员调用native enforce及管理API。因此验证的是“真实用户身份＋原生策略判定＋受控管理写入”，不是声称普通用户token已直接获准调用所有Casdoor管理端点。
 
@@ -349,13 +349,13 @@
 
 ### 13.1 当前决策与核查边界
 
-**已确定迁移顺序：先硬切 Hyprial 的 tsnet 接入为 Tailcat，再逐步消除产品对 Headscale 的剩余依赖。共享 Headscale 明确保留给团队其他服务，不计划停服。** 第 12 节证明的是独立实验可行，不是现有产品已完成替换。今后不为新组织供应一个 Headscale/K3s 实例，与立即关闭既有网络，是两个不同决定。
+**已确定迁移顺序：先硬切 mobe 的 tsnet 接入为 Tailcat，再逐步消除产品对 Headscale 的剩余依赖。共享 Headscale 明确保留给团队其他服务，不计划停服。** 第 12 节证明的是独立实验可行，不是现有产品已完成替换。今后不为新组织供应一个 Headscale/K3s 实例，与立即关闭既有网络，是两个不同决定。
 
-2026-10-02 本次只读核对了远端 `dev`，源码基线为 **`bccc754d5d5f96d0ad838006dd2e220825755222`**（`git fetch origin dev` 后读取）。以下“现有功能”指这个提交中的产品路径，标记为 **SOURCE_VERIFIED**；没有把代码存在等同于每台生产机器正在使用。未访问生产控制面、读取节点密钥或执行停网实验；实际客户端版本、Hyprial 剩余旧网络依赖及共享资源归属均为 **UNKNOWN，迁移及专属资源清理前必须核对**；不要求把团队其他消费者迁出 Headscale。后续重构若改变这些路径，需要在候选发布 SHA 重新核查。
+2026-10-02 本次只读核对了远端 `dev`，源码基线为 **`bccc754d5d5f96d0ad838006dd2e220825755222`**（`git fetch origin dev` 后读取）。以下“现有功能”指这个提交中的产品路径，标记为 **SOURCE_VERIFIED**；没有把代码存在等同于每台生产机器正在使用。未访问生产控制面、读取节点密钥或执行停网实验；实际客户端版本、mobe 剩余旧网络依赖及共享资源归属均为 **UNKNOWN，迁移及专属资源清理前必须核对**；不要求把团队其他消费者迁出 Headscale。后续重构若改变这些路径，需要在候选发布 SHA 重新核查。
 
 三个对象应分别处理：
 
-- **tsnet 接入**：Hyprial 的 `hyprial-tsnet` 边车、登录入网、转发、状态与发布依赖。
+- **tsnet 接入**：mobe 的 `mobe-tsnet` 边车、登录入网、转发、状态与发布依赖。
 - **Headscale 依赖**：客户端对控制面提供的注册、授权、网络视图和配置更新的依赖；不等于每个业务数据包经过 Headscale。
 - **共享服务及宿主 VPN**：现有 Headscale/内嵌 DERP、官方 Tailscale 客户端、内部 DNS 与其他应用的访问。daemon 通信迁走不自动使这一层无人使用。
 
@@ -372,15 +372,15 @@ Tailcat 提供无需 Tailscale 控制面的数据通道，不是 tsnet API、Hea
 | 跨机发现、监听、Zenoh 连接与断线恢复 | 边车状态提供 peers，`ForwardingEndpoints` 将每个 peer 映射为 loopback 端口；Go 转发层调用 tsnet Listen/Dial。daemon 监督边车并重建连接。另有宿主 `tailscale status` 的并存路径。[S3] | 删除边车会使依赖它的远端连接失效；本地 daemon 仍可能在线。换库不会自动接管发现、端口映射、重连。 | 验证新设备首次发现、双向业务通信、进程重启、对端重启、网络切换；显式证明没有偷偷走旧边车/宿主 VPN。 |
 | 跨机 agent 消息/回执、远端 PAC、OrgFS 同步和查询 | 这些功能通过现有 Transport/Zenoh 使用上行网络；没有各自单独调用 Headscale API。远端 PAC 和 OrgFS 源码还依赖受信任 tailnet 的边界。[S4] | 跨机消息和回执无法送达、远端请求可能超时、presence 过期、同步中断；不能把本地 IPC 正常当成跨机正常。只放开新连接而未迁移组织/主体信任，还可能把错误主体的数据放进来。 | 按业务做端到端验收，包含回执/幂等恢复、远端结算与文件一致性；保持主体和组级授权，而不只测 TCP 通。 |
 | OrgFS 网页入口、端口暴露及访问者身份 | 边车 `Expose` 可携带由 WhoIs 解析出的 PROXY v2 身份；webserver 的另一入口使用 tailscaled LocalAPI WhoIs，无可信身份会拒绝。网页链接还从 MagicDNS/FQDN 派生。[S5] | 删边车后暴露端口不可达；只接上普通 Tailcat TCP 而不传可信身份，网页会拒绝访问；把拒绝改为匿名放行则破坏权限。旧 `fs.<tailnet domain>` 链接可能失效。 | 为网页/暴露入口提供明确替代身份与地址，或明确保留该功能的旧网络依赖；不能为上线取消鉴权。 |
-| `hyprial transfer` 的目标发现和文件搬运 | 先从本地 daemon 的 hosts 选目标；真正远程控制/文件搬运是系统 SSH、scp、rsync，不是 tsnet 的 Dial。[S6] | daemon 能用 Tailcat 通信，也不代表系统 SSH 能访问原来的 tailnet 地址；工作目录/会话/镜像搬运仍可能失败。 | 核实实际 SSH 路由，保留独立可达路径或单独迁移此功能。不要把 OrgFS 同步与 transfer 当成同一传输。 |
-| 自建 tailnet 身份入口、既有标识和状态 | `hyprial init` 的 self-host 分支使用宿主 Tailscale 身份；actor URI 包含 owner/machine；profile 和 tsnet 状态另有持久化契约。[S7] | 删除宿主客户端会影响 self-host 身份初始化；顺便改 machine/owner 可能使旧目标 URI、未完成请求和记录不再对应。旧 tsnet 密钥目录不会自动成为 Tailcat 设备身份。 | 决定该入口保留还是退役；对账号、节点和 URI 做显式迁移/兼容验证，不能用改名掩盖迁移。 |
+| `mobe transfer` 的目标发现和文件搬运 | 先从本地 daemon 的 hosts 选目标；真正远程控制/文件搬运是系统 SSH、scp、rsync，不是 tsnet 的 Dial。[S6] | daemon 能用 Tailcat 通信，也不代表系统 SSH 能访问原来的 tailnet 地址；工作目录/会话/镜像搬运仍可能失败。 | 核实实际 SSH 路由，保留独立可达路径或单独迁移此功能。不要把 OrgFS 同步与 transfer 当成同一传输。 |
+| 自建 tailnet 身份入口、既有标识和状态 | `mobe init` 的 self-host 分支使用宿主 Tailscale 身份；actor URI 包含 owner/machine；profile 和 tsnet 状态另有持久化契约。[S7] | 删除宿主客户端会影响 self-host 身份初始化；顺便改 machine/owner 可能使旧目标 URI、未完成请求和记录不再对应。旧 tsnet 密钥目录不会自动成为 Tailcat 设备身份。 | 决定该入口保留还是退役；对账号、节点和 URI 做显式迁移/兼容验证，不能用改名掩盖迁移。 |
 | 安装、发布与运维诊断 | 边车版本/校验、独立构建资产和 Headscale E2E 仍在产品及工作流内。[S8] | 只删源码或二进制会留下安装下载失败、旧 ready 判定和失去覆盖的发布门槛。 | 所有受支持平台的新安装/升级都验证后，再移除旧资产依赖和替换专属测试；回滚窗口内保留所需旧版本。 |
 
 **不是所有功能都依赖 Headscale。** Casdoor 的身份认证、Group/Role/Permission API 不因此退役；本地 IPC、本机 agent 会话和本地文件不会因停止边车而自动被删除。显式 LAN/static endpoint、官方 Tailscale 网络等其他路径可能继续工作，所以“本机还能用”或“还有一条连接通着”都不能证明迁移完成。飞书适配器的公网连接也不能单凭这张表断言必然停止；远端 agent 的路由若依赖被切断的 mesh，相关消息会受影响。
 
 ### 13.3 四种“硬切”不是同一件事
 
-1. **删掉/停止 `hyprial-tsnet`，产品代码和配置不变**：依赖该边车的转发、入网、端口暴露和 Desktop ready 会失效。某些运行中的进程短期仍活着，不代表重启后可恢复。
+1. **删掉/停止 `mobe-tsnet`，产品代码和配置不变**：依赖该边车的转发、入网、端口暴露和 Desktop ready 会失效。某些运行中的进程短期仍活着，不代表重启后可恢复。
 2. **只停 Headscale，保留客户端**：新节点注册、重新授权及配置/peer 更新受阻；已缓存密钥与路径的连接可能暂时继续，不能写成“所有连接立刻断”，也不能用“关了仍能 ping”认定无依赖。官方对协调面停机与数据面的区分支持这个风险模型，但本次没有验证这台 Headscale 的实际断网时序。[官方说明](https://tailscale.com/docs/reference/coordination-server-down)
 3. **把 daemon 全部换为 Tailcat，却不补控制面和上层契约**：旧 tsnet 节点不会自动出现在新目录；实验脚本中的账号/设备绑定、邀请与撤权状态不会自动变成产品功能；原先由网络边界承担的信任也不会自动保留。若新旧节点没有经验证的互通路径，升级一半就会把网络分成两部分。
 4. **连共享 Headscale、DERP、宿主 Tailscale、DNS 一起撤掉**：可能同时影响内部 Git/SSH、transfer、网页和其他主机服务。Headscale 内嵌 DERP 若随服务退出，依赖它的中继流量也受影响，不能套用“仅协调面停机”的结论。现有拓扑有共享 Headscale/内嵌 DERP 的历史记录，实际消费者与占用量未在本轮复测，状态为 UNKNOWN；这一整网撤除不属于本次计划，保留部署不做停服实验。
@@ -395,9 +395,9 @@ Tailcat 提供无需 Tailscale 控制面的数据通道，不是 tsnet API、Hea
 |---|---|---|
 | T0 实验与规划 | 采用 Tailcat + Casdoor 方向，不再为每个新组织供应 Headscale/K3s | 有独立实验依据；迁移计划已写入本 PR |
 | T1 候选实现与隔离验收 | 做好替代版本、状态迁移、跨机业务验证及回滚包 | NOT_RUN |
-| T2 硬切 tsnet | 统一切换 Hyprial 接入为 Tailcat，新版本不再启动/安装/回退 tsnet | NOT_RUN；实施细节见 §14.4 |
-| T3 Hyprial 消除 Headscale 依赖 | 逐项迁移宿主发现、身份、网页、transfer 等剩余依赖，通过无旧网络的完整验收 | NOT_RUN；团队 Headscale 始终保留 |
-| T4 专属旧资源归档 | 回滚保留期结束后仅清理经核实属于 Hyprial 的旧状态/节点/凭据 | NOT_RUN；不删共享服务、DNS、账号或他人资源 |
+| T2 硬切 tsnet | 统一切换 mobe 接入为 Tailcat，新版本不再启动/安装/回退 tsnet | NOT_RUN；实施细节见 §14.4 |
+| T3 mobe 消除 Headscale 依赖 | 逐项迁移宿主发现、身份、网页、transfer 等剩余依赖，通过无旧网络的完整验收 | NOT_RUN；团队 Headscale 始终保留 |
+| T4 专属旧资源归档 | 回滚保留期结束后仅清理经核实属于 mobe 的旧状态/节点/凭据 | NOT_RUN；不删共享服务、DNS、账号或他人资源 |
 
 ### 13.5 切换与回滚原则
 
@@ -431,17 +431,17 @@ Tailcat 提供无需 Tailscale 控制面的数据通道，不是 tsnet API、Hea
 | S7 | `tailnet_identity.py#L72` / `daemon/identity.py#L74` / `uri.py` | `identity/impl/tailnet_identity.py` / `daemon/impl/configuration/identity.py:74`（`resolve_node_owner`） / `kernel/impl/primitives/uri.py`；self-host 入口 `shell/impl/cli_commands/setup/selfhost.py` |
 | S8 | `tsnet_sidecar.py` / `.forgejo/workflows/sidecar.yml` | `daemon/impl/network/tsnet_sidecar.py` / 未变 |
 
-## 14. 完整迁移计划：先硬切 tsnet，再完成 Hyprial 的 Headscale 解耦
+## 14. 完整迁移计划：先硬切 tsnet，再完成 mobe 的 Headscale 解耦
 
 ### 14.1 目标、阶段边界与完成定义
 
-Allen 已明确选择：**先将 Hyprial 的 tsnet 接入一次性替换为 Tailcat，然后逐步消除 Hyprial 对 Headscale 的剩余依赖；团队共享 Headscale 部署继续运行，供其他服务使用。** 本节取代之前把“共享 Headscale 停服”列为终点的建议。这里的硬切指在已验证的候选版本上统一切换，不是先删 tsnet 再现场补功能，也不要求长期双栈或新旧协议互通。
+Allen 已明确选择：**先将 mobe 的 tsnet 接入一次性替换为 Tailcat，然后逐步消除 mobe 对 Headscale 的剩余依赖；团队共享 Headscale 部署继续运行，供其他服务使用。** 本节取代之前把“共享 Headscale 停服”列为终点的建议。这里的硬切指在已验证的候选版本上统一切换，不是先删 tsnet 再现场补功能，也不要求长期双栈或新旧协议互通。
 
-- **阶段 A 完成：TSNET_CUTOVER_COMPLETE。** 本批 Hyprial 客户端/daemon 使用 Tailcat，不再启动、安装或回退到 `hyprial-tsnet`；原边车承担的功能已迁移。宿主 VPN 上的网页、SSH transfer 等独立旧依赖可短期留在清单中，不能声称产品已完全摆脱 Headscale。
-- **阶段 B 完成：HYPRIAL_HEADSCALE_INDEPENDENT。** 在没有 Headscale、tailscaled、旧 tsnet 状态、tailnet 路由/MagicDNS/WhoIs、Headscale 内嵌 DERP的干净环境，Hyprial 所有继续提供的功能可安装、注册登录、运行、升级和恢复。用隔离环境证明，不关闭团队服务来做实验。
-- **团队基础设施保持。** 不停 Headscale/Headplane，不删共享 Casdoor VPN app、共享 DNS、ACL、路由或团队节点；不卸载供其他软件使用的官方 Tailscale 客户端。Hyprial 专属旧节点/凭据仅在范围核实后单独处置。
+- **阶段 A 完成：TSNET_CUTOVER_COMPLETE。** 本批 mobe 客户端/daemon 使用 Tailcat，不再启动、安装或回退到 `mobe-tsnet`；原边车承担的功能已迁移。宿主 VPN 上的网页、SSH transfer 等独立旧依赖可短期留在清单中，不能声称产品已完全摆脱 Headscale。
+- **阶段 B 完成：MOBE_HEADSCALE_INDEPENDENT。** 在没有 Headscale、tailscaled、旧 tsnet 状态、tailnet 路由/MagicDNS/WhoIs、Headscale 内嵌 DERP的干净环境，mobe 所有继续提供的功能可安装、注册登录、运行、升级和恢复。用隔离环境证明，不关闭团队服务来做实验。
+- **团队基础设施保持。** 不停 Headscale/Headplane，不删共享 Casdoor VPN app、共享 DNS、ACL、路由或团队节点；不卸载供其他软件使用的官方 Tailscale 客户端。mobe 专属旧节点/凭据仅在范围核实后单独处置。
 
-Headscale 保留是最终形态的一部分，不是还欠一个停服步骤。Tailcat 的 Tailscale 底层依赖可以保留；要移除的是产品直接使用的 tsnet/Headscale 接入。若还有一项 Hyprial 必需功能只能经旧网络运行，阶段 B 就没有完成。
+Headscale 保留是最终形态的一部分，不是还欠一个停服步骤。Tailcat 的 Tailscale 底层依赖可以保留；要移除的是产品直接使用的 tsnet/Headscale 接入。若还有一项 mobe 必需功能只能经旧网络运行，阶段 B 就没有完成。
 
 本轮授权是规划并更新文档 PR，不是启动开发、派单、合并、发布或生产切换。以下负责人是建议责任边界，不表示已经派发；全部实施和迁移验收状态为 **NOT_RUN**。第 12 节的独立实验仅作为可行性输入。
 
@@ -452,7 +452,7 @@ Headscale 保留是最终形态的一部分，不是还欠一个停服步骤。T
 | M0 固定迁移契约与对象清单 | 重构后候选基线 SHA；平台/版本与节点清单；功能、旧依赖、组织/账号/设备/URI 对照；离线节点处置；各项验收阈值；确定迁移组织和窗口 | k3s-maintainer 牵头；CLI/daemon 维护者核对；infra-ops 核对共享资源 | 在实现前冻结；§13 八类功能均有去向，没有未声明停用项 |
 | M1 控制面产品化 | Casdoor 身份/Group/Role/Permission 复用；持久邀请与审计；设备公钥所有权及主体绑定；按组目录；权限版本/期限与撤权传播；成员、管理员转移、解散和设备解绑状态机 | 控制面维护者（待指定），infra-ops 提供环境 | M0；将实验模拟替换为持久、可恢复实现，身份材料真正校验，包含并发和上游失败证据 |
 | M2 Tailcat 接入和通信契约 | 固定 Tailcat/toolchain；认证过的设备连接；发现/监听/双向传输/重连/状态；按组织授权；不依赖共享 Headscale 的 DERP/STUN 引导与可观测性 | daemon/传输维护者（待指定） | M0；可用假控制面开发，必须与 M1 联测。保留业务 Transport 的结果语义，不因换网络重新定义消息/PAC/文件提交成功 |
-| M3 客户端与状态迁移 | CLI/Desktop 同步切换身份→组织→设备→连接 ready；版本化 profile 迁移及日志；新安装/升级包；删除新版本启动 tsnet 的路径；替换所有由边车承载的 Expose/网页入口 | hyprial-cli-developer 协调客户端维护者 | M1/M2；迁移可重试，不覆盖用户无关配置，不复制旧 tsnet 密钥冒充 Tailcat 密钥 |
+| M3 客户端与状态迁移 | CLI/Desktop 同步切换身份→组织→设备→连接 ready；版本化 profile 迁移及日志；新安装/升级包；删除新版本启动 tsnet 的路径；替换所有由边车承载的 Expose/网页入口 | mobe-cli-developer 协调客户端维护者 | M1/M2；迁移可重试，不覆盖用户无关配置，不复制旧 tsnet 密钥冒充 Tailcat 密钥 |
 | M4 阶段 A 验收和切换包 | 候选版本、平台资产、业务验收结果、资源与错误读数；逐步切换单、回滚包、在途任务处置表；临时 Headscale 依赖台账 | k3s-maintainer + 独立评审者（待指定） | M1–M3；§14.5 的 A 门槛全部通过，才能提执行窗口 |
 | M5 一次性切换 | 按 §14.4 统一停旧接入、升级、启动新接入和回读；离线旧版本隔离/升级提示；观察报告 | 维护者执行产品更新；infra-ops 配合核查共享服务 | M4 + 实际生产切换授权；失败走显式回滚，不自动回退旧网络 |
 | M6 清除剩余 Headscale 依赖 | 网页身份和地址、SSH transfer、self-host 身份入口、静态 endpoint、诊断、发布/E2E 等逐项关闭台账；只保留明确的历史兼容读取 | 各功能维护者，k3s-maintainer 汇总 | M5 后逐项交付；可提前准备但不把未完成项包装为阶段 A 全产品独立 |
@@ -485,7 +485,7 @@ Headscale 保留是最终形态的一部分，不是还欠一个停服步骤。T
 
 这是一批参与者在同一窗口里的协调切换，不是先升级一台后期待它继续与未升级节点互通。准备/隔离验收可以逐台做；生产窗口允许有明确中断。离线节点不无限阻塞窗口，但必须从本批范围排除并有责任人、升级入口、旧访问撤销措施；回来后不能继续获得该组织旧入口的旁路访问。
 
-新版本可以删除旧 tsnet 实现；回滚依靠完整旧版本和状态快照，而不是在新版本内隐藏自动 fallback。观察期内旧资产仅作恢复资料，不应继续开着另一条未同步权限的 Hyprial 通道。
+新版本可以删除旧 tsnet 实现；回滚依靠完整旧版本和状态快照，而不是在新版本内隐藏自动 fallback。观察期内旧资产仅作恢复资料，不应继续开着另一条未同步权限的 mobe 通道。
 
 ### 14.5 验收矩阵：实验成功不等于迁移成功
 
@@ -495,7 +495,7 @@ Headscale 保留是最终形态的一部分，不是还欠一个停服步骤。T
 |---|---|---|
 | 身份和组织 | 实际 CLI/Desktop 的新/旧账号登录、建组、邀请、重复/过期/错误身份拒绝，多组操作及持久恢复；覆盖拟上线登录方式 | 干净环境重复通过，认证/控制服务均不经 Headscale 网络 |
 | 设备与目录 | 多设备真实公钥所有权验证，冒认/撤销设备拒绝，节点上下线/密钥更换有证据 | 从零状态启动和恢复都不读取 tsnet/tailscaled/Headscale 状态 |
-| 网络 | 至少两台不同网络机器实际 Hyprial 双向通信；分别验证直连与强制 DERP；重启/网络切换/中继故障有明确状态；三节点验证需要的组内拓扑 | 隔离环境无旧宿主 VPN/路由，禁止到旧控制面、旧中继和 LocalAPI 的访问后仍通过 |
+| 网络 | 至少两台不同网络机器实际 mobe 双向通信；分别验证直连与强制 DERP；重启/网络切换/中继故障有明确状态；三节点验证需要的组内拓扑 | 隔离环境无旧宿主 VPN/路由，禁止到旧控制面、旧中继和 LocalAPI 的访问后仍通过 |
 | 业务一致性 | 消息投递与回执、远端 PAC、OrgFS 内容/版本均有回读；切换后无遗漏且不重复执行已确认副作用 | 同样覆盖所有保留功能，包括网页与 transfer，不允许“依赖旧网络的功能不测” |
 | 组级撤权 | 新接入、已有组会话、旧 key 重连、另一组继续可用；控制面失联/重启后不会恢复旧权限；每个 DENY 有健康正向对照 | 所有保留入口使用新身份和组织规则，旧网络入口不能旁路 |
 | 安装升级和恢复 | 各受支持 OS/架构的新装/升级、旧 profile 迁移、失败恢复；未升级节点明确拒绝或升级提示；单 daemon/进程退出边界验证 | 安装、运行、诊断和发布门槛不要求 Headscale 或旧 sidecar 资产；旧格式可只读识别并迁移 |
@@ -506,17 +506,17 @@ Headscale 保留是最终形态的一部分，不是还欠一个停服步骤。T
 
 建议 M5 后连续观察 7 天正常工作负载，M7 最终无 Headscale 候选版再观察 7 天；同一观察期只有在两套要求都满足时才可共用。这是待确认的观察建议，不是已批准的等待时长或上线日期。等待不能替代真实重启、权限期限、离线节点和回滚测试。
 
-### 14.6 阶段 B：逐步清除 Hyprial 对 Headscale 的剩余依赖
+### 14.6 阶段 B：逐步清除 mobe 对 Headscale 的剩余依赖
 
 | 遗留项 | 迁移方向 | 退出证据 / 禁止误判 |
 |---|---|---|
 | 宿主 `tailscale status` 自动发现/监听与旧静态 seeds | 使用认证后的组织目录和 Tailcat 通信端点；显式删除默认探测及隐式 fallback | 无 tailscaled/旧路由仍可发现并通信；地址字符串还在历史记录中不等于运行依赖 |
 | profile、init self-host、身份/旧入网状态 | 默认身份/组织流程迁到 Casdoor/新控制面；旧 profile 版本识别和一次性迁移；停用入口给明确说明，不自动降级匿名身份 | 不再要求 head.hyprial.ai、preauthkey 或 `tailscale whoami`；URI/账号稳定性及升级恢复有证据 |
 | OrgFS 网页、WhoIs、DNS 和非边车入口 | 将可信访问身份绑定到新身份/组织链，提供浏览器可达的入口；Tailcat 通道本身不等于普通浏览器可访问 | 无 WhoIs/旧 MagicDNS 下仍可合法访问并拒绝越权；若原入口依赖 tsnet，必须已在 M3 完成替换，不能拖到此阶段才修断链 |
-| `hyprial transfer` SSH/scp/rsync | 目标是让所保留的远程控制与搬运路径通过新传输或独立于 Headscale 的授权连接完成；具体协议由该功能维护者设计并评审 | 真实搬运/恢复及内容核对通过；“团队还保留 VPN 所以能 SSH”只算阶段 A 临时可用，不算阶段 B 完成 |
+| `mobe transfer` SSH/scp/rsync | 目标是让所保留的远程控制与搬运路径通过新传输或独立于 Headscale 的授权连接完成；具体协议由该功能维护者设计并评审 | 真实搬运/恢复及内容核对通过；“团队还保留 VPN 所以能 SSH”只算阶段 A 临时可用，不算阶段 B 完成 |
 | 控制面/中继/下载的间接路径 | 确保 Casdoor、orgService、目录、DERP/STUN、所需下载源不依赖 Headscale 下发的 DNS/路由或内嵌 DERP；锁定证书信任和服务地址 | 独立网络路径的安装/首次启动/重连都通过；不需要迁移团队 Git 服务本身，但不能把其仅 VPN 可达的路径作为产品安装必需入口 |
 | 专属源码、诊断、发布与测试 | 删除产品对旧 tsnet/Headscale 客户端的调用、默认 URL/配置、自动安装/修复/状态假设；替换专属 E2E。保留说明性历史材料及只读迁移器 | 必须检查运行调用与资产引用；不要求删除 Tailcat 合法使用的 Tailscale 底层库，也不因迁移盲删所有含 tailscale 的字符串 |
-| Hyprial 专属旧资源 | 观察和回滚保留期结束后列出自己的旧 node、凭据、sidecar 状态/资产，按台账撤销或归档 | infra-ops 核对所有权并按实际授权操作；不删除共享账号、Casdoor group/VPN app、服务数据库或别人的节点；不收集密钥值作证据 |
+| mobe 专属旧资源 | 观察和回滚保留期结束后列出自己的旧 node、凭据、sidecar 状态/资产，按台账撤销或归档 | infra-ops 核对所有权并按实际授权操作；不删除共享账号、Casdoor group/VPN app、服务数据库或别人的节点；不收集密钥值作证据 |
 
 每一项用 `待迁移 → 实现/评审 → 独立路径实测 → 从依赖台账关闭` 跟踪；必须写责任人、候选 SHA、证据和剩余条件。若决定不再提供某个既有功能，需单独明确产品退役决定及用户迁移方式，不能为了过门槛静默取消。
 
@@ -524,34 +524,34 @@ Headscale 保留是最终形态的一部分，不是还欠一个停服步骤。T
 
 切换出现错误主体可访问、状态/数据不一致时立即停止放行；普通连通故障达到约定预算时转回滚。回滚步骤：暂停新跨机工作，记录已确认与未确认操作及权限变化，停新接入并证明进程退出，恢复固定旧版本和兼容状态，核对成员撤权/回执/文件结果后恢复服务。不得直接把过时授权快照覆盖回去；无法安全恢复最新权限时保持相关组织暂停，并明确报告阻塞。不要同时启动新旧两个接入来掩盖失败。
 
-迁移日志至少记录 schema/迁移版本、节点逻辑 ID、前后版本/状态摘要、阶段、操作 ID 和恢复点；不记录 token、私钥、完整邀请或 Tailcat 秘密地址。完成回滚演练前不清除旧状态；未完成操作不因回滚换 request-id 重做。共享 Headscale 从头到尾保持，不把其重启作为 Hyprial 回滚步骤。
+迁移日志至少记录 schema/迁移版本、节点逻辑 ID、前后版本/状态摘要、阶段、操作 ID 和恢复点；不记录 token、私钥、完整邀请或 Tailcat 秘密地址。完成回滚演练前不清除旧状态；未完成操作不因回滚换 request-id 重做。共享 Headscale 从头到尾保持，不把其重启作为 mobe 回滚步骤。
 
 最终报告分开给出：
 
 1. `TSNET_CUTOVER_COMPLETE`：切换范围、实际版本、业务回读、离线节点处理、剩余 Headscale 依赖。
-2. `HYPRIAL_HEADSCALE_INDEPENDENT`：全部遗留项关闭、干净环境及真实业务验收、观察结果、回滚/归档状态。
-3. `SHARED_HEADSCALE_RETAINED`：团队服务仍保留，Hyprial 专属清理与共享资源边界已核对；不得将其存在描述为迁移失败。
+2. `MOBE_HEADSCALE_INDEPENDENT`：全部遗留项关闭、干净环境及真实业务验收、观察结果、回滚/归档状态。
+3. `SHARED_HEADSCALE_RETAINED`：团队服务仍保留，mobe 专属清理与共享资源边界已核对；不得将其存在描述为迁移失败。
 
 当前仅完成计划文档，三项都没有运行时验收结论。执行前需要候选版本、范围和具体窗口的授权；这不阻止当前把工作包、测试矩阵、切换与回滚材料规划完整。
 
 ## 15. 备选调研：fork Headplane 管理多个 Headscale 是否更好
 
-本节由当前 session 的独立 subagent 调研 Headplane 上游，再由维护者核对 Hyprial 依赖并汇总；没有使用 PAC、运行服务或更改部署。它是方案比较，不自动撤销第 14 节已选的迁移方向。
+本节由当前 session 的独立 subagent 调研 Headplane 上游，再由维护者核对 mobe 依赖并汇总；没有使用 PAC、运行服务或更改部署。它是方案比较，不自动撤销第 14 节已选的迁移方向。
 
-**结论：保留 tsnet/Headscale 通常更有利于短期少改客户端；但 fork Headplane 不是自动获得多租户平台的捷径。若选择保留 Headscale，优先比较“每实例原生 Headplane + 统一组织门户”，而不是立即维护多实例深度 fork。** Tailcat 更符合长期 daemon-only、Hyprial 不再依赖 Headscale 的目标，但会把设备目录、组级授权和迁移责任转到产品控制面；本轮证据不足以断言它总成本更低。
+**结论：保留 tsnet/Headscale 通常更有利于短期少改客户端；但 fork Headplane 不是自动获得多租户平台的捷径。若选择保留 Headscale，优先比较“每实例原生 Headplane + 统一组织门户”，而不是立即维护多实例深度 fork。** Tailcat 更符合长期 daemon-only、mobe 不再依赖 Headscale 的目标，但会把设备目录、组级授权和迁移责任转到产品控制面；本轮证据不足以断言它总成本更低。
 
 ### 15.1 三个选择，不能把 K3s 当成必选项
 
 | 维度 | A：多实例 Headplane fork + Headscale/tsnet | B：原生 Headplane 每实例一套 + 统一门户 | C：Tailcat + Casdoor 产品控制面 |
 |---|---|---|---|
-| 现有 Hyprial 接入复用 | 较多，保留入网/转发/WhoIs，但仍需组织目标选择和多组织语义 | 与 A 相同 | 较少，需第 14 节客户端、业务和状态迁移 |
+| 现有 mobe 接入复用 | 较多，保留入网/转发/WhoIs，但仍需组织目标选择和多组织语义 | 与 A 相同 | 较少，需第 14 节客户端、业务和状态迁移 |
 | 现成网络管理功能 | 复用 Headscale 的节点/策略/网络管理和 Headplane 界面 | 同 A，少改上游 | 复用 Tailcat 加密/穿透/中继；其余由控制面及应用提供 |
 | 自助建组、邀请和撤权 | 仍需产品流程、Casdoor 组同步、实例供应和撤权编排 | 同 A | 仍需产品流程、Casdoor 组同步、设备/连接授权编排 |
 | 每组运行资源 | 每组 Headscale 配置/数据/入口，另有共享管理层 | 每组 Headscale 和 Headplane，另有门户/供应器 | 不需要每组网络控制服务；仍需可靠控制服务、存储和中继 |
 | 上游维护负担 | 多实例数据和授权模型侵入 fork，需要持续合并安全/兼容更新 | 原生版本升级与供应模板维护；门户接口自行负责 | Tailcat 版本/API 风险及自建控制面维护，无 Headplane fork |
 | 主要风险 | 实例/凭据/会话串租户、实例生命周期、客户端多网络边界 | 门户与各面板身份/权限一致性、实例数量和运维 | 真实设备绑定、目录和撤权正确性、硬切回归、网络实测 |
 | 能否去掉 K3s | 可以选 Compose/systemd/其他编排；运维职责仍在 | 同 A | 不需要因“每组一个 Headscale”部署 K3s；控制服务的宿主仍需选择 |
-| 是否实现 Hyprial 不依赖 Headscale | 否，这是保留 Headscale 的替代方向 | 否 | 可以作为目标，尚未完成真实接入验收 |
+| 是否实现 mobe 不依赖 Headscale | 否，这是保留 Headscale 的替代方向 | 否 | 可以作为目标，尚未完成真实接入验收 |
 
 表中的成本方向是架构分析，不是性能/工期实测。没有测量三条路线的内存、节点容量、每组资源、故障率或维护工时，不给伪精确的人天/百分比结论。去掉 K3s 与换掉 tsnet/Headscale 是独立决策，不能捆绑制造二选一。
 
@@ -565,7 +565,7 @@ Headplane 的已有容器/进程集成不能被当作“创建 Casdoor Group 就
 
 ### 15.3 无论哪条路线都绕不开的产品工作
 
-- 用户属于多个 Casdoor Group，与一个 daemon 同时服务多个隔离组织，是两个验收项。当前 Hyprial 一 profile 一 home，边车 Server 配一个 ControlURL；仅换面板不会改变它。tsnet 库允许多 Server，不能误称库不支持多网络；产品仍要实现多实例状态、身份/组织路由和生命周期。[tsnet 多 Server 原生能力](https://pkg.go.dev/tailscale.com/tsnet#example-Server-MultipleInstances)；Hyprial 基线见 §13.6 S1/S3。
+- 用户属于多个 Casdoor Group，与一个 daemon 同时服务多个隔离组织，是两个验收项。当前 mobe 一 profile 一 home，边车 Server 配一个 ControlURL；仅换面板不会改变它。tsnet 库允许多 Server，不能误称库不支持多网络；产品仍要实现多实例状态、身份/组织路由和生命周期。[tsnet 多 Server 原生能力](https://pkg.go.dev/tailscale.com/tsnet#example-Server-MultipleInstances)；mobe 基线见 §13.6 S1/S3。
 - Headscale OIDC `allowed_groups` 用于准入；OIDC groups 不自动变成 ACL policy groups。Casdoor 改组不能被当作已经让在线节点撤权，仍需调用网络管理能力并读回验证。[Headscale v0.29.3 OIDC 文档](https://github.com/juanfont/headscale/blob/v0.29.3/docs/ref/oidc.md)
 - 注册登录、普通用户建组、管理员授权、已有账号一次性邀请、最后管理员、移交/解散、跨系统失败恢复均需产品层编排。已有 IAM/网络管理原语应复用，但页面存在不等于产品闭环已存在。
 - 独立网络控制实例提供网络边界，不能自动证明跨组织的业务消息、文件和身份全部正确。Tailcat 路线需要组级执行，Headscale 路线也需要防止客户端把不同组织的通道错误混用。
@@ -574,9 +574,9 @@ Headplane 的已有容器/进程集成不能被当作“创建 Casdoor Group 就
 
 如果当前优先级是**尽快提供可用功能、尽量保留现有客户端和网页/SSH 能力**，建议优先验证 B；若必须统一原生管理面板、且愿意承担多租户 fork 的持续维护，再评估 A。不要在尚未证明 B 不够用前，为实例切换功能重构整套 Headplane。
 
-如果优先级保持为**只让 daemon 按组织互通，最终 Hyprial 不依赖 Headscale，并避免每组维护一个网络实例**，C 仍然更贴合目标；这是结构上的契合，不是“实验已证明生产更稳/总成本更低”。当前单机 Tailcat 实验还不能消除真实网络及产品迁移风险。
+如果优先级保持为**只让 daemon 按组织互通，最终 mobe 不依赖 Headscale，并避免每组维护一个网络实例**，C 仍然更贴合目标；这是结构上的契合，不是“实验已证明生产更稳/总成本更低”。当前单机 Tailcat 实验还不能消除真实网络及产品迁移风险。
 
-进一步改变路线前，最有区分度的是一个隔离的两实例对照：不 fork 先起两套原生 Headscale/Headplane，接一个测试 Casdoor，用同一账号加入两组；核对当前 Hyprial 的切换/同时在线、定向撤权保留另一组、WhoIs/网页、实例创建删除恢复，并记录操作数、资源和代码缺口。与 Tailcat 路线使用同一业务用例、真实跨机拓扑和结果标准比较。这个对照目前 **NOT_RUN**，本次未部署或派发该实验。
+进一步改变路线前，最有区分度的是一个隔离的两实例对照：不 fork 先起两套原生 Headscale/Headplane，接一个测试 Casdoor，用同一账号加入两组；核对当前 mobe 的切换/同时在线、定向撤权保留另一组、WhoIs/网页、实例创建删除恢复，并记录操作数、资源和代码缺口。与 Tailcat 路线使用同一业务用例、真实跨机拓扑和结果标准比较。这个对照目前 **NOT_RUN**，本次未部署或派发该实验。
 
 研究结果不自动授权回退选型、fork 实施或产品开发。原生多实例方案若足以满足实际需求，可以省掉深度 fork；若两套方案都需要大量产品控制面工作，不能把 Headplane 当作已完成那部分功能。
 
@@ -584,24 +584,24 @@ Headplane 的已有容器/进程集成不能被当作“创建 Casdoor Group 就
 
 完整[独立 subagent 报告](../evidence/tailcat-casdoor-2026-10-02/headplane-comparison/REPORT.md)固定 Headplane v0.7.1 `30c842ed…` 与 main `19767541439e077d145cfb1705a4ffc39bfb5620`。main 的结构化 Groups UI 编辑 Headscale ACL policy，不能当作 Casdoor Group/租户供应功能，也不能冒充已经发布。v0.7.1 源码已有单实例 owner transfer，不将它错误列为完全缺失；产品跨实例角色一致性仍需设计。
 
-[维护者 Hyprial 基线](../evidence/tailcat-casdoor-2026-10-02/headplane-comparison/hyprial-baseline.md)与 §13 的依赖表配套。维护者另行回读 Headplane context/schema/Docker 关键路径，核实单后端和管理已有容器的边界；没有执行部署或真实对照。材料的哈希与范围见[证据索引](../evidence/tailcat-casdoor-2026-10-02/headplane-comparison/README.md)。
+[维护者 mobe 基线](../evidence/tailcat-casdoor-2026-10-02/headplane-comparison/mobe-baseline.md)与 §13 的依赖表配套。维护者另行回读 Headplane context/schema/Docker 关键路径，核实单后端和管理已有容器的边界；没有执行部署或真实对照。材料的哈希与范围见[证据索引](../evidence/tailcat-casdoor-2026-10-02/headplane-comparison/README.md)。
 
 
 ## 16. Tailnet 概念校正、按需 Web/SSH 实测与实现计划
 
 ### 16.1 Tailcat 本身没有创建一个受管理的 tailnet
 
-此前“Tailcat 创建的 tailnet”用语容易造成误解，应改为 **Hyprial 用 Tailcat 通道组成的组织应用网络**。传统 Tailscale/Headscale 网络由控制面登记设备、分发可见对端和策略；“属于同一网络”不要求每个节点当前都在线或彼此都有连接，策略也可以限制互访。Tailcat 不替我们提供这一份组织成员/设备/服务目录。[Tailscale 控制面与数据面说明](https://tailscale.com/docs/concepts/tailnet-lock-whitepaper)
+此前“Tailcat 创建的 tailnet”用语容易造成误解，应改为 **mobe 用 Tailcat 通道组成的组织应用网络**。传统 Tailscale/Headscale 网络由控制面登记设备、分发可见对端和策略；“属于同一网络”不要求每个节点当前都在线或彼此都有连接，策略也可以限制互访。Tailcat 不替我们提供这一份组织成员/设备/服务目录。[Tailscale 控制面与数据面说明](https://tailscale.com/docs/concepts/tailnet-lock-whitepaper)
 
 | 问题 | Tailscale/Headscale | 本实验固定 Tailcat |
 |---|---|---|
-| 谁决定设备属于哪个组织网络 | 控制面注册和授权，按网络策略分发视图 | Hyprial 的控制面必须决定；Tailcat本身只按已知对端与准入建立通道 |
+| 谁决定设备属于哪个组织网络 | 控制面注册和授权，按网络策略分发视图 | mobe 的控制面必须决定；Tailcat本身只按已知对端与准入建立通道 |
 | 是否只能两台 | 可以多节点 | 同样可以多节点：一个Server能接多个Client；每个Client配置一个Server目标 |
 | B和C都连接S后，会自动知道彼此吗 | 依控制面视图和策略决定可见/可达 | 不会因此自动分发B↔C目录和权限；如需直连，要另外提供目标信息和授权 |
 | 是否有中央全组织名册 | 有管理面；单客户端status也不等于无限制全网管理视图 | 无；Server.Status只是本服务端观察到的对端/引擎状态 |
 | 共用同一个DERP是否同组 | 中继不定义组 | 同样不定义组，必须由产品授权决定 |
 
-需要的组内拓扑可以是多客户端访问一个Hyprial server，也可以按需要建立多个端点间的连接。不是“每组仅允许两人”，也不是一份Tailcat地址自动变成全互联VPN。
+需要的组内拓扑可以是多客户端访问一个mobe server，也可以按需要建立多个端点间的连接。不是“每组仅允许两人”，也不是一份Tailcat地址自动变成全互联VPN。
 
 ### 16.2 这次真正查了什么状态
 
@@ -631,7 +631,7 @@ Headplane 的已有容器/进程集成不能被当作“创建 Casdoor Group 就
 
 最终run-5用例部分6.35秒，包报告7.002秒；不是吞吐基准。run-3为20/24记录通过，run-4为21/24，run-5为24/24（包含2条纯观测）。SSH fixture先修正OpenSSH私钥格式，再修正SFTP发送退出状态与rsync输入管道回收；原始失败、源码、结果和修正边界见[完整实验报告](../evidence/tailcat-casdoor-2026-10-02/services/EVIDENCE.md)及[证据索引](../evidence/tailcat-casdoor-2026-10-02/services/README.md)。
 
-**未执行：** 跨主机/NAT/直连、真实PAC网页的浏览器渲染与登录、真实Casdoor组鉴权、原生CLI forward/browse数据面、Tailcat内嵌SSH handler、真实hyprial transfer或VM迁移、正在运行的SSH任务撤权取消、长时/高并发/故障恢复。测试使用真实Tailcat库与本地转发适配器、真实系统SSH/scp/rsync客户端和一次性Go SSH/SFTP服务，不启动或改变宿主sshd。
+**未执行：** 跨主机/NAT/直连、真实PAC网页的浏览器渲染与登录、真实Casdoor组鉴权、原生CLI forward/browse数据面、Tailcat内嵌SSH handler、真实mobe transfer或VM迁移、正在运行的SSH任务撤权取消、长时/高并发/故障恢复。测试使用真实Tailcat库与本地转发适配器、真实系统SSH/scp/rsync客户端和一次性Go SSH/SFTP服务，不启动或改变宿主sshd。
 
 ### 16.4 实现计划：公共服务目录和状态面
 
@@ -646,9 +646,9 @@ Headplane 的已有容器/进程集成不能被当作“创建 Casdoor Group 就
 
 ```text
 组织成员浏览器
-  → 本机 Hyprial 管理的 127.0.0.1:<临时端口>
+  → 本机 mobe 管理的 127.0.0.1:<临时端口>
   → 经过组织授权的 Tailcat 通道
-  → 该组织 hyprial server 的 PAC Web 服务
+  → 该组织 mobe server 的 PAC Web 服务
 ```
 
 实现顺序：
@@ -676,13 +676,13 @@ Headplane 的已有容器/进程集成不能被当作“创建 Casdoor Group 就
 
 ### 16.7 与 Headscale 的关系及下一项实验
 
-Tailcat组织服务网络可与团队Headscale并存；同一Casdoor可映射两边身份，但需要分别维护设备/权限。将来给某组织提供可选系统VPN不必改掉Hyprial基础通道。跨两边服务互访需要显式、带授权的网关/代理，不是把Tailcat自动登记成Headscale的tailnet。
+Tailcat组织服务网络可与团队Headscale并存；同一Casdoor可映射两边身份，但需要分别维护设备/权限。将来给某组织提供可选系统VPN不必改掉mobe基础通道。跨两边服务互访需要显式、带授权的网关/代理，不是把Tailcat自动登记成Headscale的tailnet。
 
 下一项最小集成验证应分开记录两份结果：真实PAC Web服务的浏览器用例；真实transfer的两机受支持路径。先把本轮公共目录/会话契约落实，再在明确的隔离机器上验证直连和DERP、退出/撤权、重启及失败恢复。不重新启用K3s供应或修改共享Headscale；本轮只交付实验和计划，没有启动产品开发或生产切换。
 
 ## 17. B/C 的 Zenoh P2P 与 DERP 启动依赖
 
-2026-10-02补充，依据固定Tailcat `b4dc28e8…` 与Hyprial `bccc754d…` 源码和Zenoh部署文档；**SOURCE_VERIFIED / 设计分析，未执行新的直连或DERP故障实验**。
+2026-10-02补充，依据固定Tailcat `b4dc28e8…` 与mobe `bccc754d…` 源码和Zenoh部署文档；**SOURCE_VERIFIED / 设计分析，未执行新的直连或DERP故障实验**。
 
 ### 17.1 必须分开三件事
 
@@ -691,14 +691,14 @@ Tailcat组织服务网络可与团队Headscale并存；同一Casdoor可映射两
 3. **物理网络直连**：B/C的实际加密包是否走直接UDP路径。即使Zenoh逻辑上B↔C，底下仍可能因NAT限制经DERP中继。逻辑P2P通过与UDP直连通过必须分别报告。
 
 ```text
-控制/目录：B、C向Hyprial组织服务获取获授权节点和服务资料
+控制/目录：B、C向mobe组织服务获取获授权节点和服务资料
 业务路径：Zenoh B → B本地转发 → Tailcat B↔C → C的Zenoh listener
 物理路径：可打通则B↔C UDP；否则B↔DERP↔C
 ```
 
-这里S不是必须留在业务数据通路中的中心节点。上次S承载测试网页/SSH，因此B/C访问S；它既不是Headscale控制面，也不证明所有Hyprial流量必须经过一个中心。
+这里S不是必须留在业务数据通路中的中心节点。上次S承载测试网页/SSH，因此B/C访问S；它既不是Headscale控制面，也不证明所有mobe流量必须经过一个中心。
 
-Zenoh原生有multicast/gossip scouting，但发现到的locator必须对本机可达。把C的 `127.0.0.1:端口` gossip给B，B访问的是自己，不能拨到C。标准Zenoh TCP transport也不会仅凭一个Tailcat秘密地址自动建立Tailcat会话。当前Hyprial的配置默认关闭multicast/gossip，用EndpointDiscovery和本地转发入口；不要只打开gossip就宣称已完成替换。[Zenoh部署文档](https://zenoh.io/docs/getting-started/deployment/)、[固定Hyprial discovery](https://code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/daemon/discovery.py)、[固定Zenoh配置](https://code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/transport/zenoh.py#L512)。
+Zenoh原生有multicast/gossip scouting，但发现到的locator必须对本机可达。把C的 `127.0.0.1:端口` gossip给B，B访问的是自己，不能拨到C。标准Zenoh TCP transport也不会仅凭一个Tailcat秘密地址自动建立Tailcat会话。当前mobe的配置默认关闭multicast/gossip，用EndpointDiscovery和本地转发入口；不要只打开gossip就宣称已完成替换。[Zenoh部署文档](https://zenoh.io/docs/getting-started/deployment/)、[固定mobe discovery](https://code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/daemon/discovery.py)、[固定Zenoh配置](https://code.hyprial.com/HyprialOS/harness-bridge/src/commit/bccc754d5d5f96d0ad838006dd2e220825755222/src/hyprial/transport/zenoh.py#L512)。
 
 因此计划采用：认证目录→设备/服务授权→Tailcat适配器建立本机可拨入口→交给Zenoh connect。也可研究经已认证Zenoh通道交换目录事件，但它不能绕过组权限、初次接入和连接适配。不能把带PSK的原始连接地址放进无范围的gossip。
 
@@ -727,7 +727,7 @@ Zenoh原生有multicast/gossip scouting，但发现到的locator必须对本机�
 
 **有内部IP，但没有自动交给宿主操作系统使用的tailnet IP。** 固定版本的 `tcAddrForKey` 从节点公钥派生 `fd7a:115c:a1e0::/48` 范围内的IPv6地址，供该Tailcat用户态网络栈路由；`Server.Addr()`返回的是这类内部地址。它不自动创建宿主VPN接口、路由或MagicDNS。不能因为看到了这个IPv6，就让任意系统程序直接访问它；一般由Tailcat Dial或本地端口/SOCKS入口接入。
 
-一个逻辑Hyprial设备可运行多个Tailcat引擎/密钥角色，因此不能把某个内部IP当作永久设备ID或Casdoor用户ID。密钥更换也会改变由其派生的地址。加密身份应使用**完整公钥及其私钥持有证明**，不是IP、设备昵称或客户端自己填写的用户名。[固定地址派生与PeerKey源码](https://github.com/tailscale/tailcat/blob/b4dc28e8aa8936f0a90a41ad8293a64e3d6b645f/tailcat.go)
+一个逻辑mobe设备可运行多个Tailcat引擎/密钥角色，因此不能把某个内部IP当作永久设备ID或Casdoor用户ID。密钥更换也会改变由其派生的地址。加密身份应使用**完整公钥及其私钥持有证明**，不是IP、设备昵称或客户端自己填写的用户名。[固定地址派生与PeerKey源码](https://github.com/tailscale/tailcat/blob/b4dc28e8aa8936f0a90a41ad8293a64e3d6b645f/tailcat.go)
 
 ### 18.2 谁来判断“这是哪个用户的哪台设备”
 
@@ -736,7 +736,7 @@ Zenoh原生有multicast/gossip scouting，但发现到的locator必须对本机�
 ```text
 Casdoor 已验证的 (issuer, subject)
     ↓ 产品控制面验证组资格和设备持钥证明
-Hyprial deviceId / nodeId + 组织/服务权限 + key代次
+mobe deviceId / nodeId + 组织/服务权限 + key代次
     ↓ 绑定允许的完整公钥（可以区分 server/client 等角色）
 Tailcat WireGuard 加密对端
 ```
@@ -770,7 +770,7 @@ TAILCAT_BIN=/absolute/path/to/pinned-tailcat bash demo.sh
 
 脚本只启动本机临时服务，用上游本地DERP测试模式；不访问Casdoor、Headscale、旧grant或生产网络，不写全局HOME配置。退出trap停止自己启动的进程并清除测试密钥。**该本地测试模式不能原样当公网部署配置**。
 
-核心步骤如下，省略的准备、授权过滤和清理代码都在完整脚本中；以下变量/函数不是已发布的Hyprial接口：
+核心步骤如下，省略的准备、授权过滤和清理代码都在完整脚本中；以下变量/函数不是已发布的mobe接口：
 
 ```bash
 # 1. 每台设备生成自己的出站key；入站server另用独立key。

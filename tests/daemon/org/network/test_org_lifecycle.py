@@ -23,20 +23,20 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.membership import Accepted, Rejected
-from hyprial.daemon.impl.org.network.directory import (
+from mobe.kernel import DaemonRequestError
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.daemon.impl.orgfs.membership import Accepted, Rejected
+from mobe.daemon.impl.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
 )
-from hyprial.daemon.impl.org.network.ipc import ipc_org_delete, ipc_org_list
-from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from hyprial.daemon.impl.org.network.state import left_orgs_path, read_left_orgs
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
-from hyprial.identity import protected_directory_doc_id, protected_directory_node_id
-from hyprial.identity.impl.org_directory import (
+from mobe.daemon.impl.org.network.ipc import ipc_org_delete, ipc_org_list
+from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.daemon.impl.org.network.state import left_orgs_path, read_left_orgs
+from mobe.identity.impl.device import DeviceRecord, write_device_record
+from mobe.identity import protected_directory_doc_id, protected_directory_node_id
+from mobe.identity.impl.org_directory import (
     ORG_META_DOC,
     DirectoryDevice,
 )
@@ -91,7 +91,7 @@ class _IpcApp:
 
     def __init__(self, runtime: OrgFsRuntime, home: Path, *, owner: str) -> None:
         self._runtime = runtime
-        self.hyprial_home = home
+        self.mobe_home = home
         self.node_id = NODE_ID if owner == OWNER else "node-b"
         self.owner = owner
         if not hasattr(runtime, "membership_sidecar"):
@@ -612,7 +612,7 @@ def test_r11_stale_leave_does_not_remove_a_rejoined_member_with_skewed_clocks(
         )
     runtime.facade.remove_member(space_id, f"user:{BOB}")
     monkeypatch.setattr(
-        "hyprial.daemon.impl.orgfs.document.coordinator.spaces.timestamp",
+        "mobe.daemon.impl.orgfs.document.coordinator.spaces.timestamp",
         lambda: "2000-01-01T00:00:00+00:00",
     )
     runtime.facade.invite(space_id, f"user:{BOB}", "rw")
@@ -635,7 +635,7 @@ def test_r11_fresh_leave_records_pending_removal_with_skewed_clocks(
     runtime.facade.invite(space_id, f"user:{BOB}", "rw")
     runtime.facade.remove_member(space_id, f"user:{BOB}")
     monkeypatch.setattr(
-        "hyprial.daemon.impl.orgfs.document.coordinator.spaces.timestamp",
+        "mobe.daemon.impl.orgfs.document.coordinator.spaces.timestamp",
         lambda: "2099-01-01T00:00:00+00:00",
     )
     runtime.facade.invite(space_id, f"user:{BOB}", "rw")

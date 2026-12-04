@@ -4,7 +4,7 @@ Decision record (M-03, 2026-10-31)
 - The mock reads the same ``contract/daemon-request/openapi.json`` projection
   that MethodSpec exports; it does not import the daemon, a handler, a fixture
   registry or a second method table.
-- ``x-hyprial-examples`` and ``x-hyprial-example-gaps`` are re-validated here
+- ``x-mobe-examples`` and ``x-mobe-example-gaps`` are re-validated here
   against the projected params/result/error schemas.  The exporter already
   validated them; this consumer check keeps a hand-edited artifact from turning
   into an accidental successful mock response.
@@ -18,7 +18,7 @@ Decision record (M-03, 2026-10-31)
   alone can check: load-time validation of every example against the projected
   schemas with jsonschema, the sensitive-material scan and envelope validation
   (checks.py), and example lookup by name for tests of the exporters.
-- Decision update (2026-11-21): validate ``x-hyprial-mock-echo`` on each
+- Decision update (2026-11-21): validate ``x-mobe-mock-echo`` on each
   method contract using the same structural rules as ``gui/contract-mock``
   (non-empty string->string mapping over declared param and result properties).
 """
@@ -173,7 +173,7 @@ def _check_error_case(
 
 
 def _validate_examples(contract: MethodContract) -> None:
-    _require(bool(contract.examples), f"{contract.name}: no x-hyprial-examples")
+    _require(bool(contract.examples), f"{contract.name}: no x-mobe-examples")
     params_validator = _validator(contract.params_schema, f"{contract.name}.params")
     result_validator = _validator(contract.result_schema, f"{contract.name}.result")
     declared = _error_map(list(contract.errors))
@@ -272,23 +272,23 @@ def _check_echo(
 ) -> MappingLike:
     if raw_echo is _MISSING:
         return {}
-    _require(isinstance(raw_echo, dict), f"{name}: x-hyprial-mock-echo is not an object")
-    _require(bool(raw_echo), f"{name}: x-hyprial-mock-echo must not be empty")
+    _require(isinstance(raw_echo, dict), f"{name}: x-mobe-mock-echo is not an object")
+    _require(bool(raw_echo), f"{name}: x-mobe-mock-echo must not be empty")
     params_props = params_schema.get("properties")
     result_props = result_schema.get("properties")
     _require(
         isinstance(params_props, dict) and isinstance(result_props, dict),
-        f"{name}: x-hyprial-mock-echo requires object schemas",
+        f"{name}: x-mobe-mock-echo requires object schemas",
     )
     checked: dict[str, str] = {}
     for param_key, result_key in sorted(raw_echo.items()):
         _require(
             isinstance(param_key, str) and bool(param_key) and param_key in params_props,
-            f"{name}: x-hyprial-mock-echo param {param_key!r} is not declared",
+            f"{name}: x-mobe-mock-echo param {param_key!r} is not declared",
         )
         _require(
             isinstance(result_key, str) and bool(result_key) and result_key in result_props,
-            f"{name}: x-hyprial-mock-echo result {result_key!r} is not declared",
+            f"{name}: x-mobe-mock-echo result {result_key!r} is not declared",
         )
         checked[param_key] = result_key
     return checked
@@ -303,7 +303,7 @@ def _method_contract(name: str, path: str, operation: MappingLike) -> MethodCont
     ).get("schema")
     _require(isinstance(params_schema, dict), f"{name}: params schema is missing")
     _require(isinstance(result, dict), f"{name}: result schema is missing")
-    errors = operation.get("x-hyprial-errors")
+    errors = operation.get("x-mobe-errors")
     if errors is None:
         errors = []
         for variant in _error_variants(operation):
@@ -319,12 +319,12 @@ def _method_contract(name: str, path: str, operation: MappingLike) -> MethodCont
                     }
                 )
     _require(isinstance(errors, list), f"{name}: error declarations are missing")
-    examples = operation.get("x-hyprial-examples")
-    _require(isinstance(examples, list), f"{name}: x-hyprial-examples is missing")
-    gaps = operation.get("x-hyprial-example-gaps", {})
-    _require(isinstance(gaps, dict), f"{name}: x-hyprial-example-gaps is not an object")
+    examples = operation.get("x-mobe-examples")
+    _require(isinstance(examples, list), f"{name}: x-mobe-examples is missing")
+    gaps = operation.get("x-mobe-example-gaps", {})
+    _require(isinstance(gaps, dict), f"{name}: x-mobe-example-gaps is not an object")
     echo = _check_echo(
-        name, operation.get("x-hyprial-mock-echo", _MISSING), params_schema, result
+        name, operation.get("x-mobe-mock-echo", _MISSING), params_schema, result
     )
     return MethodContract(
         name=name,
@@ -373,26 +373,26 @@ def load_contract(
         name = operation.get("operationId")
         _require(isinstance(name, str) and bool(name), f"{path}: operationId is missing")
         _require(path == f"/daemon/request/{name}", f"{path}: operationId/path mismatch")
-        raw_examples = operation.get("x-hyprial-examples")
+        raw_examples = operation.get("x-mobe-examples")
         if not isinstance(raw_examples, list) or not raw_examples:
-            skipped[name] = "no x-hyprial-examples"
+            skipped[name] = "no x-mobe-examples"
             continue
         contract = _method_contract(name, path, operation)
         _validate_examples(contract)
         methods[name] = contract
-    for entry in document.get("x-hyprial-methods", []):
+    for entry in document.get("x-mobe-methods", []):
         name = entry["name"]
         declaration_only = not entry.get("httpExposed")
-        if name in methods or not declaration_only or not entry.get("x-hyprial-examples"):
+        if name in methods or not declaration_only or not entry.get("x-mobe-examples"):
             continue
         contract = MethodContract(
             name=name, path=f"/daemon/request/{name}",
             params_schema=entry["paramsSchema"], result_schema=entry["resultSchema"],
-            errors=tuple(entry["errors"]), examples=tuple(entry["x-hyprial-examples"]),
-            gaps=entry.get("x-hyprial-example-gaps", {}),
+            errors=tuple(entry["errors"]), examples=tuple(entry["x-mobe-examples"]),
+            gaps=entry.get("x-mobe-example-gaps", {}),
             echo=_check_echo(
                 name,
-                entry.get("x-hyprial-mock-echo", _MISSING),
+                entry.get("x-mobe-mock-echo", _MISSING),
                 entry["paramsSchema"],
                 entry["resultSchema"],
             ),
@@ -402,7 +402,7 @@ def load_contract(
         skipped.pop(name, None)
     _require(
         bool(methods),
-        "business OpenAPI has no mockable methods; no path has x-hyprial-examples",
+        "business OpenAPI has no mockable methods; no path has x-mobe-examples",
     )
     envelope = _read_json(envelope_path, "HTTP envelope schema")
     _require(isinstance(envelope, dict), "HTTP envelope schema must be an object")

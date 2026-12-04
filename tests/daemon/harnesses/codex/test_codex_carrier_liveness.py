@@ -13,12 +13,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents.state.liveness import AGENT_HEARTBEAT_TTL_SECONDS
-from hyprial.kernel.impl.contracts.channels.channel import CHANNEL_HEARTBEAT_INTERVAL_SECONDS
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError, _LocalPresence
-from hyprial.daemon.impl.harnesses.codex import CodexInteractiveCarrier
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.identity.impl.agents.state.liveness import AGENT_HEARTBEAT_TTL_SECONDS
+from mobe.kernel.impl.contracts.channels.channel import CHANNEL_HEARTBEAT_INTERVAL_SECONDS
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError, _LocalPresence
+from mobe.daemon.impl.harnesses.codex import CodexInteractiveCarrier
+from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 
 ACTOR = "agent:probe:isolated:codex-probe"
 REF = "isolated-codex-thread"
@@ -82,7 +82,7 @@ class _Rig:
     def _application(self):
         app = DaemonApplication(
             state_dir=self.home / "state", socket_path=self.home / "state/daemon.sock",
-            node_id="isolated", owner="probe", hyprial_home=self.home,
+            node_id="isolated", owner="probe", mobe_home=self.home,
             zenoh_listen=(), zenoh_connect=(),
             **daemon_dependencies(),
         )

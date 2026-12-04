@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from hyprial.daemon.impl.adapters.lark import ActorTarget, LarkApiError
+from mobe.daemon.impl.adapters.lark import ActorTarget, LarkApiError
 
 from ..support import (
     LOOKBACK_SECONDS,

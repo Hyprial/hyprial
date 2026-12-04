@@ -17,7 +17,7 @@ other tolerance was added).
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import importlib.util
 import json
@@ -30,15 +30,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import ipc_errors
-from hyprial.kernel.impl.contracts.daemon.ipc_errors import (
+from mobe.kernel import ipc_errors
+from mobe.kernel.impl.contracts.daemon.ipc_errors import (
     DaemonRestoringError,
     TransientDaemonError,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.support as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.commands.common.support as _cli_owner_1
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 REPO = Path(__file__).resolve().parents[4]
 
@@ -160,7 +160,7 @@ class EnvelopeDaemon:
 
 @pytest.fixture
 def root() -> Path:
-    path = Path(tempfile.mkdtemp(prefix="hyprial-f4b-", dir=hyprial_test_tmp_root()))
+    path = Path(tempfile.mkdtemp(prefix="mobe-f4b-", dir=mobe_test_tmp_root()))
     yield path
     shutil.rmtree(path, ignore_errors=True)
 
@@ -169,7 +169,7 @@ def root() -> Path:
 def env(root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     state = root / "state"
     state.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("HYPRIAL_HOME", str(root / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(root / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
     return state
 
@@ -182,7 +182,7 @@ def env(root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_cli_deserialises_restoring_envelope_to_registered_class(
     env: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_DAEMON_RESTORE_WAIT_SECONDS", "0")
+    monkeypatch.setenv("MOBE_DAEMON_RESTORE_WAIT_SECONDS", "0")
     daemon = EnvelopeDaemon(env / "daemon.sock", ipc_errors.DAEMON_RESTORING)
     try:
         with pytest.raises(DaemonRestoringError) as caught:
@@ -196,7 +196,7 @@ def test_cli_deserialises_restoring_envelope_to_registered_class(
 def test_cli_unknown_code_falls_back_to_cli_error(
     env: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_DAEMON_RESTORE_WAIT_SECONDS", "0")
+    monkeypatch.setenv("MOBE_DAEMON_RESTORE_WAIT_SECONDS", "0")
     daemon = EnvelopeDaemon(env / "daemon.sock", "DAEMON_STILL_COMPILING")
     try:
         with pytest.raises(_cli_get_services().CliError) as caught:
@@ -227,8 +227,8 @@ def test_cli_json_failure_renders_transient_code() -> None:
 def test_mcp_channel_deserialises_restoring_envelope_to_registered_class(
     env: Path,
 ) -> None:
-    from hyprial.daemon.impl.mcp.api import DaemonRequestRejected
-    from hyprial.daemon.impl.mcp.unix import UnixDaemonConnection
+    from mobe.daemon.impl.mcp.api import DaemonRequestRejected
+    from mobe.daemon.impl.mcp.unix import UnixDaemonConnection
 
     daemon = EnvelopeDaemon(env / "daemon.sock", ipc_errors.DAEMON_RESTORING)
     try:
@@ -242,8 +242,8 @@ def test_mcp_channel_deserialises_restoring_envelope_to_registered_class(
 
 
 def test_mcp_channel_unknown_code_falls_back_to_rejected(env: Path) -> None:
-    from hyprial.daemon.impl.mcp.api import DaemonRequestRejected
-    from hyprial.daemon.impl.mcp.unix import UnixDaemonConnection
+    from mobe.daemon.impl.mcp.api import DaemonRequestRejected
+    from mobe.daemon.impl.mcp.unix import UnixDaemonConnection
 
     daemon = EnvelopeDaemon(env / "daemon.sock", "DAEMON_STILL_COMPILING")
     try:
@@ -263,7 +263,7 @@ def test_mcp_channel_unknown_code_falls_back_to_rejected(env: Path) -> None:
 def test_worker_deserialises_restoring_envelope_to_registered_class(
     env: Path,
 ) -> None:
-    from hyprial.daemon.impl.adapters.lark.worker.daemon_link import _ipc
+    from mobe.daemon.impl.adapters.lark.worker.daemon_link import _ipc
 
     daemon = EnvelopeDaemon(env / "daemon.sock", ipc_errors.DAEMON_RESTORING)
     try:
@@ -275,8 +275,8 @@ def test_worker_deserialises_restoring_envelope_to_registered_class(
 
 
 def test_worker_unknown_code_falls_back_to_request_error(env: Path) -> None:
-    from hyprial.daemon.impl.adapters.lark.worker.daemon_link import _ipc
-    from hyprial.kernel import DaemonRequestError
+    from mobe.daemon.impl.adapters.lark.worker.daemon_link import _ipc
+    from mobe.kernel import DaemonRequestError
 
     daemon = EnvelopeDaemon(env / "daemon.sock", "DAEMON_STILL_COMPILING")
     try:

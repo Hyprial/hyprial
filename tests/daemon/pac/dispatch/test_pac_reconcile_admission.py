@@ -8,12 +8,12 @@ from collections import Counter
 
 import pytest
 
-import hyprial.daemon.impl.pac.graphs.authority as module
-from hyprial.kernel import AdmissionResult
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority, PacGraphOverloaded, ReconcileActor
-from hyprial.daemon.impl.pac.graphs.edits import add_node, create_graph
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+import mobe.daemon.impl.pac.graphs.authority as module
+from mobe.kernel import AdmissionResult
+from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority, PacGraphOverloaded, ReconcileActor
+from mobe.daemon.impl.pac.graphs.edits import add_node, create_graph
+from mobe.daemon.impl.pac.graphs.reactor import NullSender
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
 
 OWNER = "user:probe-owner"
 CAPACITY = 4

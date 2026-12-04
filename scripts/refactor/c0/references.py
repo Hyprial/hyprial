@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 REPO_SCOPES = (
-    "src/hyprial",
+    "src/mobe",
     "tests",
     "scripts",
     "contract",
@@ -17,7 +17,7 @@ REPO_SCOPES = (
     "notes",
 )
 
-SRC_PREFIX = "src/hyprial/"
+SRC_PREFIX = "src/mobe/"
 
 MAX_SNIPPET = 180
 
@@ -211,7 +211,7 @@ def scan_references(
         "daemon_application_methods": [],
     }
     path_pattern = re.compile(
-        r"(?:src/hyprial/)?(?:[A-Za-z0-9_./-]+\.py|docs/notes/[A-Za-z0-9_./-]+|docs/[A-Za-z0-9_./-]+\.md|notes/[A-Za-z0-9_./-]+)"
+        r"(?:src/mobe/)?(?:[A-Za-z0-9_./-]+\.py|docs/notes/[A-Za-z0-9_./-]+|docs/[A-Za-z0-9_./-]+\.md|notes/[A-Za-z0-9_./-]+)"
     )
     for rel, (source, tree) in py_records.items():
         source_lines = source.splitlines()
@@ -242,7 +242,7 @@ def scan_references(
                 value = n.value
                 if any(
                     term in value
-                    for term in ("hyprial.", "src/hyprial", "docs/", "notes/")
+                    for term in ("mobe.", "src/mobe", "docs/", "notes/")
                 ) or value in {"-m", "importlib.resources"}:
                     refs.append(
                         {

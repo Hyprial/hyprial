@@ -1,11 +1,11 @@
-"""Tests for ``hyprial adapter remove`` — de-registering an external (Lark) adapter.
+"""Tests for ``mobe adapter remove`` — de-registering an external (Lark) adapter.
 
 Two layers, mirroring ``test_cli_adapter_add.py``:
 
 - Subprocess tests exercise the real argv/stdout surface against an isolated
-  ``HYPRIAL_HOME``/``HARNESS_STATE_DIR`` with no daemon socket (so the daemon
-  liveness probe takes the DAEMON_UNAVAILABLE path) and ``HYPRIAL_ZENOH_LISTEN``
-  stripped, so nothing can touch a real ``~/.hyprial`` or the bus.
+  ``MOBE_HOME``/``HARNESS_STATE_DIR`` with no daemon socket (so the daemon
+  liveness probe takes the DAEMON_UNAVAILABLE path) and ``MOBE_ZENOH_LISTEN``
+  stripped, so nothing can touch a real ``~/.mobe`` or the bus.
 - In-process ``CliRunner`` tests monkeypatch ``cli._daemon_request`` to script
   daemon liveness answers (running / stopped / stop-failed) without spawning a
   daemon or Lark workers.
@@ -22,12 +22,12 @@ from typing import Any
 
 from typer.testing import CliRunner
 
-from hyprial.kernel import ipc_errors
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import ipc_errors
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.runtime.environment import home_with_node_id
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -39,10 +39,10 @@ def _env(home: Path) -> dict[str, str]:
     home_with_node_id(home)
     environment = {
         **os.environ,
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home),
     }
-    environment.pop("HYPRIAL_ZENOH_LISTEN", None)
+    environment.pop("MOBE_ZENOH_LISTEN", None)
     return environment
 
 
@@ -51,7 +51,7 @@ def run_remove(
     *arguments: str,
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", "adapter", "remove", *arguments],
+        [sys.executable, "-m", "mobe.cli", "adapter", "remove", *arguments],
         cwd=ROOT,
         env=_env(home),
         text=True,
@@ -68,10 +68,10 @@ def payload(result: subprocess.CompletedProcess[str]) -> dict[str, Any]:
 
 
 def _seed_adapter(home: Path, name: str = "feishu") -> None:
-    from hyprial.daemon.impl.bootstrap.adapter_registration import RouteInput, add_lark_gateway
+    from mobe.daemon.impl.bootstrap.adapter_registration import RouteInput, add_lark_gateway
 
     add_lark_gateway(
-        hyprial_home=home,
+        mobe_home=home,
         name=name,
         app_id="cli_app_123",
         app_secret=SECRET,
@@ -80,7 +80,7 @@ def _seed_adapter(home: Path, name: str = "feishu") -> None:
 
 
 def _seed_desired_state(home: Path, *, provider: bool = True) -> None:
-    from hyprial.daemon.impl.desired_state import DesiredStateStore
+    from mobe.daemon.impl.desired_state import DesiredStateStore
 
     store = DesiredStateStore(home / "desired-state.json")
     if provider:
@@ -118,7 +118,7 @@ def test_remove_cleans_channels_secret_and_desired_state(tmp_path: Path) -> None
         "desiredStateProvider": True,
     }
     # The note points at a hot reload, never at a full daemon restart.
-    assert "hyprial adapter reload" in body["note"]
+    assert "mobe adapter reload" in body["note"]
     assert "restart the daemon" not in body["note"].lower()
 
     # channels.json keeps version/shape with zero gateways.
@@ -136,7 +136,7 @@ def test_remove_never_touches_the_agents_database(tmp_path: Path) -> None:
 
     import sqlite3
 
-    from hyprial.identity.impl.agents import AgentRegistry
+    from mobe.identity.impl.agents import AgentRegistry
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -168,7 +168,7 @@ def test_remove_never_touches_the_agents_database(tmp_path: Path) -> None:
 def test_remove_leaves_other_gateways_loadable(tmp_path: Path) -> None:
     """The surviving config must still pass the daemon's own loader."""
 
-    from hyprial.kernel import PersistentConfigStore
+    from mobe.kernel import PersistentConfigStore
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -244,7 +244,7 @@ def test_remove_secret_value_never_printed(tmp_path: Path) -> None:
 def test_remove_keeps_secret_for_nonstandard_credential_ref(tmp_path: Path) -> None:
     """A hand-edited credentialRef other than lark-<name> is never deleted."""
 
-    from hyprial.kernel import atomic_json_write
+    from mobe.kernel import atomic_json_write
 
     home = tmp_path / "home"
     (home / "secrets").mkdir(parents=True, mode=0o700)
@@ -278,7 +278,7 @@ def test_remove_keeps_secret_for_nonstandard_credential_ref(tmp_path: Path) -> N
 def test_channels_bytes_match_shared_atomic_writer(tmp_path: Path) -> None:
     """Post-remove channels.json must be byte-identical to the shared writer."""
 
-    from hyprial.kernel import (
+    from mobe.kernel import (
         ChannelConfiguration,
         ChannelRouteConfig,
         LarkGatewayConfig,
@@ -318,9 +318,9 @@ def test_channels_bytes_match_shared_atomic_writer(tmp_path: Path) -> None:
 
 def _isolate(monkeypatch: Any, tmp_path: Path) -> Path:
     home = home_with_node_id(tmp_path / "home")
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home))
-    monkeypatch.delenv("HYPRIAL_ZENOH_LISTEN", raising=False)
+    monkeypatch.delenv("MOBE_ZENOH_LISTEN", raising=False)
     return home
 
 
@@ -347,11 +347,11 @@ def _daemon_script(
 
 def _management_remove(home: Path):  # type: ignore[no-untyped-def]
     def remove(params: dict[str, Any]) -> dict[str, object]:
-        from hyprial.daemon.impl.bootstrap.adapter_registration import remove_lark_gateway
+        from mobe.daemon.impl.bootstrap.adapter_registration import remove_lark_gateway
 
         assert params == {"operationId": "remove-preview"}
         return remove_lark_gateway(
-            hyprial_home=home,
+            mobe_home=home,
             state_dir=home,
             name="feishu",
         )
@@ -509,7 +509,7 @@ def test_remove_proceeds_when_daemon_unavailable(
 def test_remove_daemon_start_race_fails_without_offline_writes(
     monkeypatch: Any, tmp_path: Path
 ) -> None:
-    from hyprial.daemon.impl.configuration.ownership import DaemonStateOwnershipFence
+    from mobe.daemon.impl.configuration.ownership import DaemonStateOwnershipFence
 
     home = _isolate(monkeypatch, tmp_path)
     _seed_adapter(home)

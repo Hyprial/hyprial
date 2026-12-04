@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
-from hyprial.shell.impl.cli.commands.agent.provider import (
+from mobe.shell.impl.cli.commands.agent.provider import (
     PROVIDER_SOURCE_FILES,
     ProviderSourceError,
     resolve_provider_sources,

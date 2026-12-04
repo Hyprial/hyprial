@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from hyprial.daemon.impl.harnesses.carrier.contract import (
+from mobe.daemon.impl.harnesses.carrier.contract import (
     IPC_SESSION_TURN_ENDED,
     IPC_SESSION_TURN_STARTED,
     CarrierPort,
@@ -18,8 +18,8 @@ from hyprial.daemon.impl.harnesses.carrier.contract import (
     SettleOutcome,
     settle_injected,
 )
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.batch import (
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.daemon.impl.inbox.batch import (
     BatchRow,
     BatchSelection,
     BatchBounds,
@@ -27,8 +27,8 @@ from hyprial.daemon.impl.inbox.batch import (
     render_full,
     render_scalar_summary,
 )
-from hyprial.daemon.impl.inbox.contracts.settlement import settle_hint_for
-from hyprial.daemon.impl.ipc.router import _IPC_STATS_METHODS
+from mobe.daemon.impl.inbox.contracts.settlement import settle_hint_for
+from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
 from tests.daemon.application.transport.channel.support import (
     _close_application_domains as _close_application_domains,
 )
@@ -240,9 +240,9 @@ def test_harness_result_defaults_to_done_for_streaming_and_turn_carriers() -> No
     from dataclasses import fields
     import pytest
 
-    from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-    from hyprial.daemon.impl.harnesses.streaming.process import SequentialTurnProcess
-    from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import (
+    from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
+    from mobe.daemon.impl.harnesses.streaming.process import SequentialTurnProcess
+    from mobe.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import (
         TurnDeliveryProjection,
         TurnResultProjection,
     )
@@ -298,8 +298,8 @@ def test_harness_result_defaults_to_done_for_streaming_and_turn_carriers() -> No
 def test_codex_carrier_store_hardens_parent_and_sqlite_file_via_manysys(
     monkeypatch, tmp_path: Path
 ) -> None:
-    import hyprial.daemon.impl.harnesses.carrier.codex_carrier_store as store_module
-    from hyprial.kernel import harden_private_path as real_harden
+    import mobe.daemon.impl.harnesses.carrier.codex_carrier_store as store_module
+    from mobe.kernel import harden_private_path as real_harden
 
     hardened: list[tuple[Path, int]] = []
 
