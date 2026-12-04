@@ -181,10 +181,18 @@ function verdict(card, role, head) {
   return record?.[1];
 }
 
+function ciState(pr) {
+  const states = [pr?.ci, pr?.commitCi];
+  const failed = states.find(s => ["FAILURE","ERROR","CANCELLED","TIMED_OUT","ACTION_REQUIRED","STALE"].includes(s));
+  if (failed) return "FAILURE";
+  if (states.some(s => !s)) return "EXPECTED";
+  return states.find(s => s !== "SUCCESS") || "SUCCESS";
+}
+
 function canStack(card, pr, github) {
   return !github.error && /^UC\d+[a-z]?$/.test(card.id) && card.stage !== "maybe" && pr?.state === "OPEN"
     && !pr.draft && pr.base === "dev" && /^[a-f0-9]{40}$/.test(pr.head)
-    && ["SUCCESS","PENDING","EXPECTED","IN_PROGRESS","QUEUED"].includes(pr.ci)
+    && ["SUCCESS","PENDING","EXPECTED","IN_PROGRESS","QUEUED"].includes(ciState(pr))
     && verdict(card,"cc-user-cell-review",pr.head) === "PASS";
 }
 
@@ -208,7 +216,7 @@ function ci(pr) {
   const details = element("details");
   details.dataset.key = "ci-" + pr.number;
   const rollup = pr.checks.length && pr.totalChecks === pr.checks.length && pr.checks.every(c=>c.result==="SKIPPED") ? "全部跳过" : stateText(pr.ci);
-  const head = element("summary",rollup + " · " + pr.totalChecks + " 项");
+  const head = element("summary",pr.commitCi === pr.ci ? rollup + " · " + pr.totalChecks + " 项" : "提交" + stateText(pr.commitCi) + " · PR 检查" + rollup);
   details.append(head);
   if (pr.commitCi && pr.commitCi !== pr.ci) {
     details.append(link(pr.url + "/checks","同一提交在 GitHub 的总汇总 · " + stateText(pr.commitCi)));
@@ -289,7 +297,7 @@ function entry(card, github, byId) {
     const dependencyPr = github.prs?.[asNum(dependency.artifact)];
     return !archived(dependency) && !mergedDev(dependencyPr) && !canStack(dependency,dependencyPr,github);
   });
-  const released = canStack(card,pr,github) && pr.ci === "SUCCESS" && card.handoff === "待合并"
+  const released = canStack(card,pr,github) && ciState(pr) === "SUCCESS" && card.handoff === "待合并"
     && pr.checks.some(check=>check.result === "SUCCESS") && verdict(card,"CI",pr.head) === "PASS";
   const done = archived(card) && mergedDev(pr);
   const busy = !released && !mergedDev(pr) && !done && card.stage !== "maybe" && !archived(card) && (card.stage === "doing" || pr?.state === "OPEN" || (number && !pr));
@@ -299,9 +307,9 @@ function entry(card, github, byId) {
   else if (archived(card)) [label,color]=["已归档","done"];
   else if (mergedDev(pr)) [label,color]=["已合入 · 待归档","ready"];
   else if (released) [label,color]=["待合并","ready"];
-  else if (pr?.state === "OPEN" && ["FAILURE","ERROR"].includes(pr.ci)) [label,color]=["CI 失败","blocked"];
+  else if (pr?.state === "OPEN" && ciState(pr) === "FAILURE") [label,color]=["CI 失败","blocked"];
   else if (pr?.state === "OPEN" && !pr.draft && canStack(card,pr,github))
-    [label,color]=pr.ci === "SUCCESS" ? ["待登记","working"] : ["等待 CI","working"];
+    [label,color]=ciState(pr) === "SUCCESS" ? ["待登记","working"] : ["等待 CI","working"];
   else if (pr?.state === "OPEN") [label,color]=prState(pr);
   else if (number && !pr) [label,color]=["PR 待核实","wait"];
   else if (busy) [label,color]=["施工中","working"];
