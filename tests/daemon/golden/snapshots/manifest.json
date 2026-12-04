@@ -14,7 +14,7 @@
  ],
  "snapshots": {
   "control/agents.json": "0e90dee9cb898499f7ccfd7eb85b03396dcc93fd0d65e13d14c6dd7d9c9c0dcf",
-  "control/routines.json": "175e291ba867ba9281ed1aa113225085bba5f3a904dce57d8c9cf75c7e01fbf8",
+  "control/routines.json": "f0aa1dac7b22ad49dbc10a48c236d62781b7e95fe7e39be2a2f82b141b375379",
   "control/sessions.json": "da2af4e71f32c04eacf381d43c5d9a7c9a03448afae036c30175c321e36cbe8f",
   "control/workflows-live.json": "1bb9533ebdfb1d608ccaf259a776480d87e25a942eb8b4dffd49736e22a2c43d",
   "control/workflows.json": "56d0ec6a9f40b9130aeee6be5605d23908cd0353b36d762f3de977f93e8b9bcf",
@@ -1017,9 +1017,7 @@
    "scenarios": [
     "control/routines"
    ],
-   "errorCodes": [
-    "ROUTINE_LAST_BINDING"
-   ]
+   "errorCodes": []
   },
   "routine.resume": {
    "covered": true,

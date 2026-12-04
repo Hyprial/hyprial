@@ -79,7 +79,7 @@ def strict_resume(
 ) -> str:
     """Return the established ref once the worker is ready ON ``session_ref``."""
 
-    ready = harnesses.wait_ready(harness, name, timeout)
+    ready = harnesses.wait_ready(harness, name, timeout, **({"member": member} if member and member != name else {}))
     resumed = (
         session_ref_for(
             harnesses.session_refs(), harness=harness, name=name, member=member
@@ -110,10 +110,10 @@ def strict_resume(
 def require_resumable_harness(harness: str, headless: bool) -> None:
     """Refuse a harness or entrypoint that cannot resume a session."""
 
-    if harness not in RESUMABLE_HARNESSES or not headless:
+    if harness not in RESUMABLE_HARNESSES:
         raise DaemonRequestError(
             ipc_errors.INVALID_ARGUMENT,
-            f"resuming a session is supported for headless "
+            f"resuming a session is supported for "
             f"{', '.join(sorted(RESUMABLE_HARNESSES))} only, not "
             f"{harness}{'' if headless else ' (interactive)'}",
         )

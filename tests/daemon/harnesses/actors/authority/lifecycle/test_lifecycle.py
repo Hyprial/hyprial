@@ -489,9 +489,9 @@ def test_guardian_restart_reassociates_inflight_io_completion() -> None:
             return _ReadyProcess()
 
     supervisor = ManagedHarnessRuntime(_ReadyLauncher())
-    supervisor.start(_spec())
     errors: list[BaseException] = []
     outcomes: list[bool] = []
+    crash_once = True
 
     def wait_ready() -> None:
         try:
@@ -499,37 +499,37 @@ def test_guardian_restart_reassociates_inflight_io_completion() -> None:
         except BaseException as error:
             errors.append(error)
 
-    waiter = threading.Thread(target=wait_ready, daemon=True)
-    waiter.start()
-    assert wait_entered.wait(1.0)
-    actor = supervisor._actor
-    first_handler_generation = actor._handler_generation
-    first_handler_token = actor._handler_token
-
-    crash_once = True
-
     def fail_once(_event: object) -> None:
         nonlocal crash_once
         if crash_once:
             crash_once = False
             raise RuntimeError("boom")
 
-    actor.subscribe_events(fail_once)
-    assert actor._admit(object()) is AdmissionResult.ACCEPTED
-    _wait_for(lambda: actor._handler_generation > first_handler_generation)
-    assert actor._handler_token != first_handler_token
-    _wait_for(
-        lambda: actor._cell.snapshot().state
-        is ActorState.RUNNING
-    )
-    assert actor._cell.snapshot().state is ActorState.RUNNING
-    assert waiter.is_alive()
-    release_wait.set()
-    waiter.join(1.0)
-    assert errors == []
-    assert outcomes == [True]
-    assert supervisor.status()[0]["running"] is True
-    supervisor.stop()
+    waiter = threading.Thread(target=wait_ready, daemon=True)
+    try:
+        supervisor.start(_spec())
+        waiter.start()
+        try:
+            assert wait_entered.wait(1.0)
+            actor = supervisor._actor
+            first_handler_generation = actor._handler_generation
+            first_handler_token = actor._handler_token
+            actor.subscribe_events(fail_once)
+            assert actor._admit(object()) is AdmissionResult.ACCEPTED
+            _wait_for(lambda: actor._handler_generation > first_handler_generation)
+            _wait_for(lambda: actor._cell.snapshot().state is ActorState.RUNNING)
+            assert actor._cell.snapshot().state is ActorState.RUNNING
+            assert actor._handler_token != first_handler_token
+            assert waiter.is_alive()
+        finally:
+            release_wait.set()
+            waiter.join(1.0)
+        assert not waiter.is_alive()
+        assert errors == []
+        assert outcomes == [True]
+        assert supervisor.status()[0]["running"] is True
+    finally:
+        supervisor.stop()
 
 
 def test_overloaded_completion_handoff_retries_without_repeating_io() -> None:

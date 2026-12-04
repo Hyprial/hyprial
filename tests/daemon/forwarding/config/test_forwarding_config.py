@@ -163,7 +163,7 @@ def test_listener_helper_refuses_malformed_listeners(listener):
 
 
 @pytest.mark.parametrize('configured', [False, True])
-@pytest.mark.parametrize('missing', ['kernel-budget', 'machine-binding'])
+@pytest.mark.parametrize('missing', ['kernel-budget', 'device-reader'])
 def test_cold_config_import_keeps_unconfigured_path_independent_of_forwarding_policy(
     tmp_path: Path, configured: bool, missing: str,
 ) -> None:
@@ -182,10 +182,10 @@ if {missing!r} == 'kernel-budget':
     del kernel_interface.MEMBERSHIP_BUDGETS
     missing_name = 'MEMBERSHIP_BUDGETS'
 else:
-    identity_interface._FACADE_EXPORTS.pop('MachineBinding')
-    vars(identity_interface).pop('MachineBinding', None)
-    vars(identity).pop('MachineBinding', None)
-    missing_name = 'MachineBinding'
+    missing_name = 'read_device_record'
+    identity_interface._FACADE_EXPORTS.pop(missing_name)
+    vars(identity_interface).pop(missing_name, None)
+    vars(identity).pop(missing_name, None)
 from mobe.core.app.configuration.impl.forwarding_config import daemon_forwarding_environment
 if {configured!r}:
     try:

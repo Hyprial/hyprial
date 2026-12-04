@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 
 from ._base import (
     Agent,
+    AgentNotFoundError,
     AgentLifecycleFenceUnsupported,
     AgentHomeReservation,
     _is_compensating_attempt,
@@ -25,6 +26,20 @@ from ._base import (
 
 
 class _RegistryLifecycleMixin:
+    def binding_target(self, actor: str) -> tuple[Agent, str]:
+        """Resolve the owning incarnation and the runtime's own binding address."""
+        from mobe.kernel import member_actor_parts, parse_agent_uri
+
+        address = parse_agent_uri(actor)
+        member = None if address is None else member_actor_parts(address[2])
+        if address is not None and member is not None:
+            agent = self.require(member[0])
+            if (agent.owner, agent.machine, agent.actor) != (*address[:2], member[0]):
+                raise AgentNotFoundError(f"no local member binding target {actor!r}")
+            return agent, actor
+        agent = self.require(actor)
+        return agent, agent.uri
+
     def apply_lifecycle(self, request: object) -> tuple[Any, str, bool]:
         """Apply identity/binding mutation with its token receipt atomically.
 
@@ -70,26 +85,24 @@ class _RegistryLifecycleMixin:
                 operation,
                 False,
             )
-        agent_name: str | None = None
-        if isinstance(payload, (CreateAgentCommand, DestroyAgentCommand)):
-            agent_name = (
-                self.native_actor(payload.name) if isinstance(payload, CreateAgentCommand)
-                else self.actor_key(payload.name)
-            )
-            key = f"agent-record:{agent_name}"
-            operation = "create" if isinstance(payload, CreateAgentCommand) else "destroy"
-        elif isinstance(payload, (BindAgentCommand, ReleaseAgentCommand)):
-            agent = self.require(payload.actor)
-            key = f"binding:{agent.uri}"
-            operation = "bind" if isinstance(payload, BindAgentCommand) else "release"
-        else:
-            raise TypeError(f"unsupported Agent lifecycle payload: {type(payload).__name__}")
         with self._home_transaction() as home_attempts:
-            if request.expected_entity_token is not None:
-                from .config_binding import AgentIncarnationMismatch
-                current = self.get(payload.actor)
-                if current is None or current.entity_token != request.expected_entity_token:
+            agent_name: str | None = None
+            if isinstance(payload, (CreateAgentCommand, DestroyAgentCommand)):
+                agent_name = (
+                    self.native_actor(payload.name) if isinstance(payload, CreateAgentCommand)
+                    else self.actor_key(payload.name)
+                )
+                key = f"agent-record:{agent_name}"
+                operation = "create" if isinstance(payload, CreateAgentCommand) else "destroy"
+            elif isinstance(payload, (BindAgentCommand, ReleaseAgentCommand)):
+                agent, binding_uri = self.binding_target(payload.actor)
+                key = f"binding:{binding_uri}"
+                operation = "bind" if isinstance(payload, BindAgentCommand) else "release"
+                if request.expected_entity_token is not None and agent.entity_token != request.expected_entity_token:
+                    from .config_binding import AgentIncarnationMismatch
                     raise AgentIncarnationMismatch("agent incarnation changed before lifecycle mutation")
+            else:
+                raise TypeError(f"unsupported Agent lifecycle payload: {type(payload).__name__}")
             prior = self._db.execute(
                 "SELECT * FROM lifecycle_receipts WHERE attempt_token = ?",
                 (request.attempt_token,),
@@ -205,9 +218,8 @@ class _RegistryLifecycleMixin:
                 self._db.execute(
                     "DELETE FROM agents WHERE actor = ?", (agent_name,)
                 )
-            elif changed and operation == "bind":
+            elif changed and operation == "bind" and binding_uri == agent.uri:
                 assert isinstance(payload, BindAgentCommand)
-                agent = self.require(payload.actor)
                 self._db.execute(
                     "UPDATE agents SET last_harness = ?, last_session_id = ?, "
                     "preferred_harness = COALESCE(preferred_harness, ?) "
@@ -658,9 +670,9 @@ class _RegistryLifecycleMixin:
         from mobe.core.domain.cells.kinds.agent.actor.ports import BindAgentCommand, CreateAgentCommand
 
         if isinstance(payload, BindAgentCommand):
-            agent = self.require(payload.actor)
+            _, binding_uri = self.binding_target(payload.actor)
             return {
-                "actor": agent.uri,
+                "actor": binding_uri,
                 "harness": payload.harness,
                 "runtime": payload.runtime,
                 "sessionId": payload.session_id,
@@ -686,13 +698,14 @@ class _RegistryLifecycleMixin:
             ).to_json()
         raise TypeError(f"unsupported lifecycle create payload: {type(payload).__name__}")
     def lifecycle_binding(self, actor: str) -> dict[str, object] | None:
-        agent = self.get(actor)
-        if agent is None:
-            return None
         with self._lock:
+            try:
+                _, binding_uri = self.binding_target(actor)
+            except AgentNotFoundError:
+                return None
             row = self._db.execute(
                 "SELECT active, payload FROM lifecycle_resources WHERE resource_key = ?",
-                (f"binding:{agent.uri}",),
+                (f"binding:{binding_uri}",),
             ).fetchone()
             if row is None or not bool(row["active"]):
                 return None

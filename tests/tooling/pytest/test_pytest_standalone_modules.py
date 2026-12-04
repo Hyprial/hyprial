@@ -86,7 +86,7 @@ def test_a_changed_unreferenced_test_module_runs_alone(tmp_path):
     assert set(GUARDS) <= selected
 
 
-def test_a_test_module_referenced_by_another_test_keeps_the_directory(tmp_path):
+def test_a_test_module_referenced_by_another_test_selects_its_consumer(tmp_path):
     impact = _impact()
     root, event = change(
         tmp_path,
@@ -94,8 +94,8 @@ def test_a_test_module_referenced_by_another_test_keeps_the_directory(tmp_path):
         "CASES = (1, 2, 3)\ndef test_cases(): pass\n",
     )
     selected = set(impact.plan(root, event, "pull_request")["tests"])
-    assert {"tests/daemon/test_alpha.py", "tests/daemon/test_beta.py"} <= selected
-    assert "tests/daemon/test_uses_shared.py" in selected
+    assert not {"tests/daemon/test_alpha.py", "tests/daemon/test_beta.py"} & selected
+    assert {"tests/daemon/test_shared_cases.py", "tests/daemon/test_uses_shared.py"} <= selected
 
 
 def test_a_changed_helper_keeps_the_directory(tmp_path):

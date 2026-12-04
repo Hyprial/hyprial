@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Reject new unbounded blocking calls in daemon-side Python code.
 
-The gate scans daemon, business, and identity code with the standard-library
-AST.  Existing debt is recorded in ``unbounded-waits-baseline.json`` and is an
-only-out ratchet: entries match normalized calls rather than unstable source
-lines, while new calls fail and repaired entries remain red until deleted.
+The gate scans the core and the sealed envelope implementation with the
+standard-library AST.  ``unbounded-waits-baseline.json`` records existing debt
+as an only-out ratchet. Entries match normalized calls across line changes.
+New calls fail, and repaired entries remain red until deleted.
 
 An intentional exception must be declared in the first 20 physical lines of
 its file, with a reason, for example::
@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import ast
 from collections import defaultdict, deque
+from importlib.util import resolve_name
 import json
 import re
 import sys
@@ -28,9 +29,8 @@ from typing import Any
 
 
 SCAN_ROOTS = (
-    "src/mobe/daemon",
-    "src/mobe/biz",
-    "src/mobe/identity",
+    "src/mobe/core",
+    "src/mobe/kernel/impl/sealed_envelope",
 )
 BASELINE_RELATIVE_PATH = "scripts/ci/unbounded-waits-baseline.json"
 BASELINE_VERSION = 2
@@ -42,6 +42,16 @@ HEADER_PATTERN = re.compile(
     r"(?P<method>wait|get|result|join|acquire)\s+-\s+(?P<reason>\S(?:.*\S)?)\s*$"
 )
 BASELINE_FIELDS = frozenset({"path", "line", "method", "call", "reason"})
+IDENTITY_LOCK = "mobe.identity.IdentityTransactionLock"
+FILE_LOCK = "mobe.kernel.ProcessFileLock"
+RUNTIME_LOCK = "mobe.core.edge.api.request_http.config.RuntimeLock"
+LOCK_CLASSES = frozenset({IDENTITY_LOCK, FILE_LOCK, RUNTIME_LOCK})
+FUNCTION_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef)
+NESTED_SCOPES = (
+    *FUNCTION_SCOPES, ast.ClassDef, ast.Lambda, ast.ListComp,
+    ast.SetComp, ast.DictComp, ast.GeneratorExp,
+)
+FunctionScope = ast.FunctionDef | ast.AsyncFunctionDef
 
 
 class GateFormatError(ValueError):
@@ -115,13 +125,194 @@ def _call_text(call: ast.Call) -> str:
         return f".{getattr(call.func, 'attr', '?')}(...)"
 
 
-def _blocking_calls(tree: ast.AST, relative: str) -> list[dict[str, Any]]:
+def _lock_imports(nodes: list[ast.AST], relative: str) -> dict[ast.ImportFrom, dict[str, str]]:
+    package = ".".join(Path(relative).parts[1:-1])
+    imports: dict[ast.ImportFrom, dict[str, str]] = {}
+    for node in nodes:
+        if not isinstance(node, ast.ImportFrom):
+            continue
+        module = node.module or ""
+        try:
+            module = resolve_name("." * node.level + module, package)
+        except ImportError:
+            continue
+        locks = {
+            alias.asname or alias.name: f"{module}.{alias.name}"
+            for alias in node.names
+            if f"{module}.{alias.name}" in LOCK_CLASSES
+        }
+        if locks:
+            imports[node] = locks
+    return imports
+
+
+def _name_bindings(scope: ast.AST, name: str) -> list[ast.AST]:
+    bindings = []
+    for node in ast.walk(scope):
+        if isinstance(node, ast.Name) and node.id == name and not isinstance(node.ctx, ast.Load):
+            bindings.append(node)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)) and any(
+            alias.name == "*" or (alias.asname or alias.name.split(".")[0]) == name
+            for alias in node.names
+        ):
+            bindings.append(node)
+        elif isinstance(node, ast.arg) and node.arg == name:
+            bindings.append(node)
+        elif isinstance(node, (*FUNCTION_SCOPES, ast.ClassDef, ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and node.name == name:
+            bindings.append(node)
+        elif isinstance(node, ast.MatchMapping) and node.rest == name:
+            bindings.append(node)
+        elif isinstance(node, (ast.Global, ast.Nonlocal)) and name in node.names:
+            bindings.append(node)
+    return bindings
+
+
+class _LockReceivers:
+    """Use the three lock APIs only for proven local receivers.
+
+    IdentityTransactionLock has a finite default. ProcessFileLock takes a
+    timeout as its first positional argument. RuntimeLock always tries once.
+    The focused suite checks these contracts against the actual implementations.
+
+    An instance attribute written outside its owning class anywhere in the
+    same file stays unresolved: an explicit ``server.lock = threading.Lock()``
+    in a plain function defeats the ``__init__`` constructor inference, so
+    the acquire must be reviewed instead of exempted (2026-12-04).
+    """
+
+    def __init__(self, tree: ast.Module, nodes: list[ast.AST], relative: str) -> None:
+        self.tree = tree
+        self.imports = _lock_imports(nodes, relative)
+        if any(
+            isinstance(node, ast.Attribute) and node.attr == "acquire"
+            and not isinstance(node.ctx, ast.Load)
+            for node in nodes
+        ):
+            self.imports.clear()
+        self.parents = {
+            child: node for node in nodes for child in ast.iter_child_nodes(node)
+        } if self.imports else {}
+
+    def _scope(self, node: ast.AST) -> ast.AST:
+        parent = self.parents[node]
+        while parent is not self.tree and not isinstance(parent, NESTED_SCOPES):
+            parent = self.parents[parent]
+        return parent
+
+    def _imported_class(self, name: ast.Name, scope: ast.Module | FunctionScope) -> str | None:
+        bindings = _name_bindings(scope, name.id)
+        if not bindings and scope is not self.tree:
+            scope = self.tree
+            bindings = _name_bindings(scope, name.id)
+        if len(bindings) != 1:
+            return None
+        binding = bindings[0]
+        if not isinstance(binding, ast.ImportFrom) or binding not in scope.body:
+            return None
+        if binding.lineno >= name.lineno:
+            return None
+        return self.imports.get(binding, {}).get(name.id)
+
+    def _constructor_class(self, target: ast.AST, scope: FunctionScope) -> str | None:
+        assignment = self.parents[target]
+        if not isinstance(assignment, ast.Assign) or assignment not in scope.body:
+            return None
+        if len(assignment.targets) != 1 or not isinstance(assignment.value, ast.Call):
+            return None
+        constructor = assignment.value.func
+        if isinstance(constructor, ast.Name):
+            return self._imported_class(constructor, scope)
+        return None
+
+    def _instance_attribute(self, receiver: ast.Attribute, scope: FunctionScope) -> str | None:
+        owner = self.parents[scope]
+        if not isinstance(owner, ast.ClassDef) or owner.bases or owner.keywords or owner.decorator_list:
+            return None
+        inside = set(ast.walk(owner))
+        for node in ast.walk(self.tree):
+            if node in inside:
+                continue
+            if (
+                isinstance(node, ast.Attribute)
+                and node.attr == receiver.attr
+                and not isinstance(node.ctx, ast.Load)
+            ):
+                return None
+        if not isinstance(receiver.value, ast.Name) or not self._instance_method(scope, receiver.value.id):
+            return None
+        if _name_bindings(owner, receiver.attr) or len(_name_bindings(owner, "__init__")) != 1:
+            return None
+        writes = []
+        for node in ast.walk(owner):
+            if isinstance(node, ast.Name) and node.id in {"setattr", "delattr"}:
+                return None
+            if isinstance(node, ast.Attribute):
+                if node.attr in {"__dict__", "__setattr__", "__delattr__"}:
+                    return None
+                if node.attr == receiver.attr and not isinstance(node.ctx, ast.Load):
+                    writes.append(node)
+        if len(writes) != 1:
+            return None
+        target = writes[0]
+        constructor = self._scope(target)
+        if constructor not in owner.body or not isinstance(constructor, ast.FunctionDef):
+            return None
+        if constructor.name != "__init__" or not isinstance(target.value, ast.Name):
+            return None
+        if not self._instance_method(constructor, target.value.id):
+            return None
+        return self._constructor_class(target, constructor)
+
+    @staticmethod
+    def _instance_method(scope: FunctionScope, receiver: str) -> bool:
+        positional = [*scope.args.posonlyargs, *scope.args.args]
+        return bool(
+            not scope.decorator_list and positional and positional[0].arg == receiver
+            and _name_bindings(scope, receiver) == [positional[0]]
+        )
+
+    def bounded(self, call: ast.Call) -> bool:
+        if not self.imports or not isinstance(call.func, ast.Attribute):
+            return False
+        receiver = call.func.value
+        scope = self._scope(call)
+        if not isinstance(scope, (ast.Module, *FUNCTION_SCOPES)):
+            return False
+        lock_class = None
+        if isinstance(receiver, ast.Name):
+            if self._imported_class(receiver, scope) == IDENTITY_LOCK:
+                return len(call.args) == 1 and not isinstance(call.args[0], ast.Starred) and not call.keywords
+            if isinstance(scope, FUNCTION_SCOPES):
+                bindings = _name_bindings(scope, receiver.id)
+                if (
+                    len(bindings) == 1 and isinstance(bindings[0], ast.Name)
+                    and bindings[0].lineno < receiver.lineno
+                ):
+                    lock_class = self._constructor_class(bindings[0], scope)
+        elif isinstance(receiver, ast.Attribute) and isinstance(scope, FUNCTION_SCOPES):
+            lock_class = self._instance_attribute(receiver, scope)
+        if lock_class == RUNTIME_LOCK:
+            return not call.args and not call.keywords
+        if lock_class == FILE_LOCK and len(call.args) == 1 and not call.keywords:
+            timeout = call.args[0]
+            return (
+                isinstance(timeout, ast.Constant) and type(timeout.value) in (int, float)
+                and 0 <= timeout.value < float("inf")
+            )
+        return False
+
+
+def _blocking_calls(tree: ast.Module, relative: str) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    for node in ast.walk(tree):
+    nodes = list(ast.walk(tree))
+    locks = _LockReceivers(tree, nodes, relative)
+    for node in nodes:
         if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
             continue
         method = node.func.attr
         if method not in BLOCKING_METHODS or _has_bounded_timeout(node, method):
+            continue
+        if method == "acquire" and locks.bounded(node):
             continue
         rows.append(
             {

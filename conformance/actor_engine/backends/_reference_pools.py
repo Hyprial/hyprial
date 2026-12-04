@@ -9,6 +9,13 @@
 #   neither.
 # - Owner validation happens at submit time in the engine (9.4); the pool
 #   stores the validated (owner_id, owner_name) pair with the token.
+# - Pool.start rollback (2026-12-04): the courier is started last, so a
+#   partial start failure never leaves a courier running. On failure the
+#   pool turns STOPPED under the engine lock, wakes both conditions and
+#   sets confirmed, so already-started workers exit without a courier; the
+#   engine then drops the record and reap_started joins only threads whose
+#   start returned, before the original exception propagates.
+# mobe-unbounded-wait-allow: wait - idle pool workers release the engine lock and recheck queue and STOPPED on submit, settle, stop or start-rollback notification
 """Reference worker-pool actor and the EffectCompleted message type."""
 
 from __future__ import annotations
@@ -90,8 +97,26 @@ class Pool:
             self._threads.append(thread)
         self._threads.append(threading.Thread(target=self._courier, name=f"ref-{self.name}-courier",
                                               daemon=True))
+        try:
+            for thread in self._threads:
+                thread.start()
+        except BaseException:
+            self._abort_start()
+            raise
+
+    def _abort_start(self) -> None:
+        self.accepted_stop = True
+        self.state = STOPPED
+        self.confirmed.set()
+        self.work_cv.notify_all()
+        self.courier_cv.notify_all()
+        self.engine._activity.notify_all()
+
+    def reap_started(self) -> None:
+        deadline = time.monotonic() + 5.0
         for thread in self._threads:
-            thread.start()
+            if thread.ident is not None:
+                thread.join(max(0.0, deadline - time.monotonic()))
 
     def threads(self) -> list[threading.Thread]:
         return list(self._threads)

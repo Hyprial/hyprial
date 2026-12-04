@@ -3,7 +3,6 @@
 from __future__ import annotations
 from tests.support.runtime.environment import home_with_node_id
 import json
-import shutil
 import signal
 from pathlib import Path
 from typing import Any
@@ -398,9 +397,6 @@ def test_start_claude_headless_remains_daemon_managed(
         return {"ok": True, "id": "claude:batch"}
 
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
-    # Deterministic command pinning (task D): the registration resolves the
-    # harness binary to an absolute path at `mobe agent start` time.
-    monkeypatch.setattr(shutil, "which", lambda name: f"/fake/bin/{name}")
     result = CliRunner().invoke(
         _cli_root_app,
         [
@@ -420,29 +416,5 @@ def test_start_claude_headless_remains_daemon_managed(
     )
 
     assert result.exit_code == 0, result.output
-    # Decision A5: the headless path creates the agent through agent.create
-    # too, so both entry points share one identity owner. The lifecycle.start
-    # payload itself is unchanged (wire keys, "provider" included).
-    assert calls == [
-        (
-            "agent.create",
-            {
-                "name": "batch",
-                "existing": "reuse",
-                "harness": "claude",
-                "runtime": "headless",
-                "cwd": str(tmp_path.resolve()),
-            },
-        ),
-        (
-            "lifecycle.start",
-            {
-                "provider": "claude",
-                "name": "batch",
-                "headless": True,
-                "args": ["--model", "haiku"],
-                "cwd": str(tmp_path.resolve()),
-                "command": ["/fake/bin/claude"],
-            },
-        ),
-    ]
+    assert calls == [("agent.start", {"name": "batch", "harness": "claude", "mode": "headless",
+                                     "args": ["--model", "haiku"], "cwd": str(tmp_path.resolve())})]

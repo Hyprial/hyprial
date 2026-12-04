@@ -8,6 +8,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import replace
 from typing import cast
+from mobe.identity import AgentAlreadyRunning
 from mobe.kernel import AdmissionResult
 from mobe.core.app.state_persistence.impl.desired_state_io  import (
     DesiredStateOperation,
@@ -30,6 +31,20 @@ class _LifecycleBehavior:
     """Lifecycle command behaviour for the harness runtime actor."""
 
 
+    def _reject_harness_owner(self, command, key: str, name: str) -> bool:
+        record = self._records.get(key)
+        if record is None or record.spec.name == name:
+            return False
+        self._reject(command, AgentAlreadyRunning.code, "The harness member is occupied by another Agent.")
+        return True
+
+    def _reject_stale_resume(self, request, record: _Record | None) -> bool:
+        expected = request.payload.expected_launch_attempt
+        if record is None or (expected is not None and record.launch_attempt_token == expected):
+            return False
+        self._reject(request, ipc_errors.LIFECYCLE_ATTEMPT_SETTLED, "A newer harness launch owns the member.")
+        return True
+
     def _on_lifecycle(self, request: object) -> None:
         from mobe.kernel import LifecycleMutationRequest
 
@@ -49,6 +64,15 @@ class _LifecycleBehavior:
                 f"unsupported Harness lifecycle payload: {type(payload).__name__}",
             )
             return
+        spec = payload.spec if isinstance(payload, EnsureHarnessCommand) else payload
+        key = self._key(spec)
+        if self._reject_harness_owner(request, key, spec.name):
+            return
+        if isinstance(payload, RemoveHarnessCommand) and payload.restore_stopped is not None:
+            record = self._records.get(key)
+            if self._reject_stale_resume(request, record):
+                return
+            request = replace(request, payload=replace(payload, stop_owned_runtime=record is not None))
         self._persist_desired(
             DesiredStateOperation.APPLY_HARNESS_LIFECYCLE,
             request,
@@ -84,11 +108,10 @@ class _LifecycleBehavior:
         provenance, _replayed = result
         payload = request.payload
         assert isinstance(payload, (EnsureHarnessCommand, RemoveHarnessCommand))
-        harness_id = (
-            self._key(payload.spec)
-            if isinstance(payload, EnsureHarnessCommand)
-            else f"{payload.harness}:{payload.member or payload.name}"
-        )
+        spec = payload.spec if isinstance(payload, EnsureHarnessCommand) else payload
+        harness_id = self._key(spec)
+        if self._reject_harness_owner(request, harness_id, spec.name):
+            return
         active = self._lifecycle_effect_requests.get(harness_id)
         pending_correlation = next(
             (
@@ -123,8 +146,12 @@ class _LifecycleBehavior:
             and record.process.running
             and not record.starting
         )
+        if isinstance(payload, RemoveHarnessCommand) and payload.restore_stopped is not None:
+            if self._reject_stale_resume(request, record):
+                return
+        fenced_noop = not provenance.changed and request.expected_resource_token is not None
         if not provenance.changed and (
-            isinstance(payload, RemoveHarnessCommand) or runtime_satisfied
+            isinstance(payload, RemoveHarnessCommand) or runtime_satisfied or fenced_noop
         ):
             base = HarnessMutationCompleted(
                 request.correlation_id,
@@ -133,7 +160,7 @@ class _LifecycleBehavior:
                 harness_id,
                 False,
             )
-            if isinstance(payload, EnsureHarnessCommand):
+            if isinstance(payload, EnsureHarnessCommand) and not fenced_noop:
                 # U0b: even the no-op "already running" completion must own
                 # the desired-state row (idempotently) -- under start-after-
                 # success semantics the row's ONLY writers are this confirm,
@@ -183,6 +210,7 @@ class _LifecycleBehavior:
                 and record.starting
                 and record.attempt_correlation_id == internal_correlation
             ):
+                record.launch_attempt_token = request.attempt_token
                 self._lifecycle_ensure_io[internal_correlation] = (
                     request.attempt_token,
                     resource_id,
@@ -572,6 +600,8 @@ class _LifecycleBehavior:
     ) -> None:
         spec = _launch_spec(command.spec)
         key = self._key(spec)
+        if self._reject_harness_owner(command, key, spec.name):
+            return
         if key in self._lifecycle_effect_resources and not lifecycle:
             self._reject(
                 command,
@@ -649,7 +679,9 @@ class _LifecycleBehavior:
 
 
     def _on_remove(self, command: RemoveHarnessCommand) -> None:
-        harness_id = f"{command.harness}:{command.member or command.name}"
+        harness_id = self._key(command)
+        if self._reject_harness_owner(command, harness_id, command.name):
+            return
         if harness_id in self._lifecycle_effect_resources:
             self._reject(
                 command,

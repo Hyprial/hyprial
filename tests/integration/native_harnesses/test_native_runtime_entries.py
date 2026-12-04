@@ -80,7 +80,7 @@ def test_generated_stop_hook_runs_without_cli_or_mcp_imports(tmp_path):
 
 def test_generated_jev_worker_reaches_real_argument_parser():
     module = _generated_module(
-        "mobe.cli.commands.agent.runtime.start", "_python_worker"
+        "mobe.core.app.application.actors.agent_start", "_python_worker"
     )
     completed = subprocess.run(
         [sys.executable, "-m", module], input="", capture_output=True,
