@@ -130,7 +130,11 @@ jobs:
         if: runner.os != 'Linux'
         env:
           MOBE_BUILD_SOURCE_REMOTE: ${{ github.server_url }}/${{ github.repository }}.git
-        run: bash scripts/build/build-wheel.sh "$RUNNER_TEMP/wheels"
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            export CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_DEBUG=true
+          fi
+          bash scripts/build/build-wheel.sh "$RUNNER_TEMP/wheels"
       - name: Install and check the wheel on its native host
         env:
           EXPECTED_VERSION: ${{ needs.admit.outputs.version }}
