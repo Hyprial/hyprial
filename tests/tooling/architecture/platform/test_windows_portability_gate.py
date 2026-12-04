@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -459,6 +460,35 @@ def test_rule_ids_agree_across_gate_ci_and_pr_template() -> None:
     assert "W001-W015 and W019-W021" in (GATE.__doc__ or "")
 
 
+def _commands(script: str) -> list[str]:
+    """The commands of a ``run:`` block: continuation lines joined, blanks and comments dropped."""
+    joined = script.replace("\\\n", " ")
+    return [line.strip() for line in joined.split("\n") if line.strip() and not line.strip().startswith("#")]
+
+
+def _windows_gate_commands(script: str) -> list[str]:
+    """The commands of ``script`` that run the Windows portability gate.
+
+    A command runs it when it names the gate, or when it sits in the body of a
+    ``for gate in ...`` loop whose word list names the gate (the way
+    ``gate.yml`` runs its gates, one after another, through ``${gate}.py``).
+    """
+    found: list[str] = []
+    inside = False
+    loop_variable = ""
+    for command in _commands(script):
+        header = re.match(r"for (\w+) in (.*?); do$", command)
+        if header is not None:
+            loop_variable, words = header.group(1), header.group(2).split()
+            inside = "check_windows_portability" in words
+            continue
+        if inside and command == "done":
+            inside = False
+        if "check_windows_portability" in command or (inside and "${" + loop_variable + "}" in command):
+            found.append(command)
+    return found
+
+
 def test_the_windows_ratchet_is_not_yet_wired_into_the_merge_gate() -> None:
     """The per-key ratchet (``--base-ref``) ran in the retired internal gate.
 
@@ -466,11 +496,53 @@ def test_the_windows_ratchet_is_not_yet_wired_into_the_merge_gate() -> None:
     when the ratchet is wired back, which is the reminder to pin it properly:
     a PR must not be able to add a Windows anti-pattern by editing the
     baseline. Until then the fixed ceiling above is the only control.
+
+    It judges the commands that run this gate, not the whole workflow
+    (2026-12-03): the old-name gate of the product rename runs in the same
+    job and takes ``--base-ref`` for a whitelist of its own, and a search for
+    the option anywhere in the file went red on that line.
     """
 
     workflow = (ROOT / ".github" / "workflows" / "gate.yml").read_text(encoding="utf-8")
-    assert "check_windows_portability" in workflow
-    assert "--base-ref" not in workflow
+    commands = _windows_gate_commands(workflow)
+    assert commands, "gate.yml no longer runs check_windows_portability"
+    assert not [command for command in commands if "--base-ref" in command], commands
+
+
+@pytest.mark.parametrize(
+    "wired",
+    (
+        'for gate in check_windows_portability check_node_net_apis; do\n'
+        '  uv run python "scripts/ci/${gate}.py" --base-ref "${BASE}"\n'
+        "done",
+        'uv run python scripts/ci/check_windows_portability.py --base-ref "${BASE}"',
+        'uv run --no-project python check_windows_portability.py \\\n  --base-ref "${BASE}"',
+    ),
+    ids=("through the loop", "by name", "by name across a continuation line"),
+)
+def test_the_sentinel_sees_the_windows_gate_wired_with_a_base_reference(wired: str) -> None:
+    """The sentinel above must go red for every way of wiring the ratchet in."""
+    assert any("--base-ref" in command for command in _windows_gate_commands(wired))
+
+
+@pytest.mark.parametrize(
+    "other",
+    (
+        'uv run python scripts/verify/check_mobe_merge_residuals.py --base-ref "${BASE}"',
+        'for gate in check_structural_limits check_import_ratchet; do\n'
+        '  uv run python "scripts/ci/${gate}.py" --base-ref "${BASE}"\n'
+        "done",
+        "for gate in check_structural_limits check_import_ratchet; do\n"
+        '  uv run python "scripts/ci/${gate}.py" --base-ref "${BASE}"\n'
+        "done\n"
+        'uv run python scripts/ci/check_windows_portability.py',
+    ),
+    ids=("another gate", "a loop without the windows gate", "the loop, then the windows gate alone"),
+)
+def test_the_sentinel_leaves_other_commands_alone(other: str) -> None:
+    assert _windows_gate_commands(other) == [] or all(
+        "--base-ref" not in command for command in _windows_gate_commands(other)
+    )
 
 
 def test_the_fixed_0_5_5_3_4_blockers_stay_out_of_the_baseline() -> None:

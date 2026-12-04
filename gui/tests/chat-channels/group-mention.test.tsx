@@ -30,7 +30,7 @@ import {
 import { ConnectedChatPage } from '../../src/pages/ConnectedChatPage';
 
 const OWNER = 'user:alice';
-const GROUP_ID = 'g.4lvgrfdnb4vtmpxk36wa55phb4';
+const GROUP_ID = 'g.5nwm5tv7i6fkxiryphjufinzvu';
 const NEW_GROUP_ID = 'g.newgroupaaaaaaaaaaaaaaaaaa';
 const WORKER_ID = 'a.workeraaaaaaaaaaaaaaaaaaaa';
 const REVIEWER_ID = 'a.revieweraaaaaaaaaaaaaaaaaa';

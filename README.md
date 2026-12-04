@@ -29,8 +29,7 @@ Built with ❤️ by [Hyprial](https://www.hyprial.com/)
 
 mobe is a decentralized, durable communication layer for AI agents and the
 harnesses that run them. It gives every human and agent a persistent identity, a reliable inbox,
-shared workflows, and routines that keep working after you close the terminal. The command-line
-tool, the Python package and this repository are named `mobe`.
+shared workflows, and routines that keep working after you close the terminal.
 
 You keep the tools you already use. A **connector** attaches an agent harness — Claude Code,
 Codex, Pi or DSH — and an **adapter** brings a human channel such as Lark (Feishu) into the same

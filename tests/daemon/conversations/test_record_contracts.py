@@ -1,4 +1,15 @@
-"""Conversation record contracts: cell ids, entry keys, refs and the line format."""
+"""Conversation record contracts: cell ids, entry keys, refs and the line format.
+
+Decision (2026-12-03, product rename): the derived ids in this file were
+recorded again. The seed tags hold the product name and changed with it, by
+owner ruling (the derivation seeds follow the rename as a breaking migration,
+R2). Each new value had to agree between two sources: the renamed
+derivation, and a standard-library reference that had first reproduced
+every previous value from the source before the rename. The framing and
+the formulas did not change. The record of the re-recording is in the
+module docstring of ``tests/daemon/conversations/keys/test_frozen_keys.py``.
+Only the two literals of the pinned test changed.
+"""
 
 from __future__ import annotations
 
@@ -74,9 +85,9 @@ def test_the_id_path_and_line_are_pinned_to_the_values_before_the_storage_split(
     """
 
     authority = "user:op"
-    thread = "t.pcemxskk5bbr2ehimzv5ibfgyi"
+    thread = "t.pxx3qyijyb3ilfqxxysycmbz4m"
     cell = conversation_cell_id(authority, thread, "conversation-1")
-    assert cell == "c.oaaogrvkivlie6ggdg34u6gbsu"
+    assert cell == "c.awde2cjxr4gzrrbjxmrngt7cgq"
     store = SegmentStore(fs=lambda: None, space_for=lambda _a: None, writer="node-1")
     assert store.directory(cell) == f"cells/conversation/{cell}/rec-node-1"
     assert store.segment_path(cell, 0) == f"cells/conversation/{cell}/rec-node-1/000000.jsonl"

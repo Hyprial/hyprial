@@ -1,9 +1,31 @@
-"""Repository-level contract for the code and CLI rename."""
+"""Repository-level contract for the rename of the product and its command line tool.
+
+Decision record (owner Allen, 2026-12-03, scripts/rename/README.md, deliverable 3):
+the contract of the h2b -> mobe rename is evolved for the rename that followed
+it.  It still holds the product to its new name in the Python package, the
+distribution entry points, the environment prefix, the code paths, the sidecar
+module and the contract directory, and it still proves each check on a real
+Windows suite probe directory rather than by argument.
+- The old names are assembled here, never spelled: the rename rewrites every
+  file, and a literal would have turned each check into a check for the new
+  name.  The earlier contract did the same for its own old name.
+- The rename tool and its tests are not product code.  Each case there names
+  the old spelling next to the new one on purpose, so the live-Python checks
+  leave them out, by exact path and not by directory, exactly as the rename
+  does.
+- The anti-regression gate (``scripts/verify/check_mobe_merge_residuals.py``)
+  is run here on the real repository.  Whether a kept name is allowed is the
+  gate's question; that the gate passes, with an allowlist of a size that
+  says it scanned, is this one's.
+"""
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 import tomllib
 from collections.abc import Callable, Iterator
@@ -11,42 +33,36 @@ from pathlib import Path
 
 import pytest
 
-
-
 ROOT = Path(__file__).resolve().parents[4]
-OLD_LOWER = "h2" + "b"
-OLD_ENV_PREFIX = "H2" + "B_"
+TOOL = ROOT / "scripts" / "rename"
+sys.path.insert(0, str(TOOL))
+
+from impl import paths  # noqa: E402
+
+OLD_LOWER = "hyp" + "rial"
+OLD_EARLIER = "harness" + "_" + "bridge"
+OLD_ENV_PREFIX = OLD_LOWER.upper() + "_"
+OLD_EARLIER_ENV_PREFIX = "HARNESS" + "_" + "BRIDGE_"
 NEW_LOWER = "mobe"
 NEW_ENV_PREFIX = "MOBE_"
+GATE = ROOT / "scripts" / "verify" / "check_mobe_merge_residuals.py"
 CONTRACT_HISTORY = {
-    "e2e/e2e-014-real-env-evidence.md",
     "e2e/feishu-live-roundtrip-evidence.md",
     "rename/contract-align-report.md",
 }
-ALLOWED_CONTRACT_OLD_NAMES = (
-    "alicesmith-" + OLD_LOWER + "-e2e",
-)
+FIRST_NAME = "h2" + "b"
 
-def _scrub_allowed(relative: str, line: str) -> str:
-    """Remove every allowed name from ``line``, longest first.
+def _gate(*arguments: str) -> tuple[int, str]:
+    """Run the anti-regression gate on the real repository; its exit code and output."""
 
-    Longest first matters: a shorter scrub run first would leave a fragment
-    of a longer name behind -- which then reads as an unallowed occurrence.
-    """
-    allowed = ALLOWED_CONTRACT_OLD_NAMES
-    for name in sorted(allowed, key=len, reverse=True):
-        line = line.replace(name, "")
-    return line
-
-
-def _has_unallowed_old_name(relative: str, line: str) -> bool:
-    """The guard's per-line decision, as one callable.
-
-    Extracted so the negative control below exercises the code the guard
-    actually runs. A control that re-implements the decision proves only that
-    two copies agree.
-    """
-    return OLD_LOWER in _scrub_allowed(relative, line).lower()
+    completed = subprocess.run(
+        [sys.executable, str(GATE), *arguments],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    return completed.returncode, completed.stdout + completed.stderr
 
 
 def _contract_texts() -> tuple[list[tuple[Path, str]], list[str]]:
@@ -73,8 +89,26 @@ def _live_python_files() -> list[Path]:
         relative = path.relative_to(tests_root)
         if len(relative.parts) > 1 and relative.parts[0].startswith("windows-suite-probe-"):
             continue
+        if path.relative_to(ROOT).as_posix() in paths.TOOL_TESTS:
+            continue
         test_files.append(path)
     return sorted((ROOT / "src").rglob("*.py")) + sorted(test_files)
+
+
+def test_live_python_leaves_out_exactly_the_tests_of_the_rename_tool(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Those tests spell the old names on purpose.  The check reads the list the
+    rename excludes, so the two cannot disagree about which files those are."""
+
+    source, regular, nested = _make_live_root(tmp_path)
+    tool_test = tmp_path / "tests" / "tooling" / "architecture" / "rename" / "test_x.py"
+    tool_test.parent.mkdir(parents=True)
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    monkeypatch.setattr(paths, "TOOL_TESTS", {tool_test.relative_to(tmp_path).as_posix()})
+    tool_test.write_text(f"import {OLD_LOWER}\nVALUE = {OLD_ENV_PREFIX!r}\n", encoding="utf-8")
+
+    assert _live_python_files() == sorted([source, regular, nested])
 
 
 def test_python_package_and_imports_are_renamed() -> None:
@@ -82,7 +116,7 @@ def test_python_package_and_imports_are_renamed() -> None:
     assert not (ROOT / "src" / OLD_LOWER).exists()
 
     old_import = re.compile(
-        rf"^\s*(?:from\s+{OLD_LOWER}(?:\.|\s)|import\s+{OLD_LOWER}(?:\.|\s|$))",
+        rf"^\s*(?:from\s+(?:{OLD_LOWER}|{OLD_EARLIER})(?:\.|\s)|import\s+(?:{OLD_LOWER}|{OLD_EARLIER})(?:\.|\s|$))",
         re.MULTILINE,
     )
     offenders = [
@@ -114,28 +148,35 @@ def test_distribution_and_cli_entries_are_renamed() -> None:
     ]
 
 
-# No live file may name the retired prefix any more.
 _ENV_PREFIX_ALLOWANCES: dict[str, str] = {}
 
 
+OLD_ENV_PREFIXES = (OLD_ENV_PREFIX, OLD_EARLIER_ENV_PREFIX)
+
+
 def test_live_python_uses_only_the_new_environment_prefix() -> None:
+    """No live file names a retired prefix; both old ones land on ``MOBE_``.
+
+    An allowance that no longer matches anything is a stale exemption: it
+    would keep a future offender invisible.  There is none, and the empty map
+    is asserted against what was seen, so adding one is a change to this file.
+    """
+
     offenders: list[str] = []
     allowed_seen: list[str] = []
     positive_controls = 0
     for path in _live_python_files():
         relative = path.relative_to(ROOT).as_posix()
         text = path.read_text(encoding="utf-8")
-        if OLD_ENV_PREFIX in text:
-            if relative in _ENV_PREFIX_ALLOWANCES:
-                allowed_seen.append(relative)
-            else:
-                offenders.append(relative)
+        for prefix in OLD_ENV_PREFIXES:
+            if prefix in text:
+                if relative in _ENV_PREFIX_ALLOWANCES:
+                    allowed_seen.append(relative)
+                else:
+                    offenders.append(f"{relative}: {prefix}")
         positive_controls += text.count(NEW_ENV_PREFIX)
     assert offenders == []
     assert positive_controls > 0
-    # ⭐ An allowance that no longer matches anything is a stale exemption: it
-    #   would keep a future offender invisible.  ⇒ Every entry must still be
-    #   earning its keep.
     assert sorted(allowed_seen) == sorted(_ENV_PREFIX_ALLOWANCES)
 
 
@@ -216,9 +257,19 @@ def test_live_python_checks_ignore_real_windows_suite_probes(
     ("check", "offending_source"),
     [
         (test_python_package_and_imports_are_renamed, f"import {OLD_LOWER}\n"),
+        (test_python_package_and_imports_are_renamed, f"from {OLD_EARLIER}.x import y\n"),
         (test_live_python_uses_only_the_new_environment_prefix, f"VALUE = {OLD_ENV_PREFIX!r}\n"),
+        (
+            test_live_python_uses_only_the_new_environment_prefix,
+            f"VALUE = {OLD_EARLIER_ENV_PREFIX!r}\n",
+        ),
     ],
-    ids=["imports", "environment-prefix"],
+    ids=[
+        "imports",
+        "earlier-imports",
+        "environment-prefix",
+        "earlier-environment-prefix",
+    ],
 )
 def test_live_python_checks_keep_regular_offenders_visible(
     tmp_path: Path,
@@ -264,17 +315,14 @@ def test_live_python_checks_preserve_regular_read_errors(
         check()
 
 
+OLD_IN_PATH = (OLD_LOWER, OLD_LOWER.capitalize(), OLD_LOWER.upper(), OLD_EARLIER, OLD_EARLIER.replace("_", "-"))
+
+
 def test_code_paths_and_sidecar_module_are_renamed() -> None:
-    code_roots = (
-        ".github",
-        "contract",
-        "docker",
-        "scripts",
-        "sidecar",
-        "spikes",
-        "src",
-        "tests",
-    )
+    """No path a code root holds still carries an old name, except where the rename
+    keeps bytes for history (R6) or for its own tool: those are ``is_excluded``."""
+
+    code_roots = (".github", "contract", "docker", "scripts", "sidecar", "spikes", "src", "tests")
     code_paths = [
         path.relative_to(ROOT).as_posix()
         for root in code_roots
@@ -282,7 +330,9 @@ def test_code_paths_and_sidecar_module_are_renamed() -> None:
         if path.is_file()
     ]
     offenders = [
-        path for path in code_paths if OLD_LOWER in path and not path.startswith("src/gui/")
+        path
+        for path in code_paths
+        if not paths.is_excluded(path) and any(old in path for old in OLD_IN_PATH)
     ]
     assert offenders == []
 
@@ -293,22 +343,37 @@ def test_code_paths_and_sidecar_module_are_renamed() -> None:
 
 
 def test_live_contract_has_no_unclassified_old_product_names() -> None:
-    contract = ROOT / "contract"
-    offenders: list[str] = []
-    positive_controls = 0
+    """The contract directory is decided by the gate, on the same allowlist as the rest.
+
+    It used to be decided here by a substring test and a hand-kept list of
+    allowed names.  The directory now holds old names that are company
+    identifiers and repository history, kept by file and spelling in the
+    allowlist; a second decision here would be a second list to keep true.
+    """
+
+    code, output = _gate()
     texts, parse_errors = _contract_texts()
-    for path, text in texts:
-        relative = path.relative_to(contract).as_posix()
-        if relative in CONTRACT_HISTORY:
-            continue
-        for number, line in enumerate(text.splitlines(), 1):
-            positive_controls += line.lower().count(NEW_LOWER)
-            if _has_unallowed_old_name(relative, line):
-                offenders.append(f"{relative}:{number}:{line}")
+    positive_controls = sum(text.lower().count(NEW_LOWER) for _, text in texts)
+
+    assert code == 0, output
     assert parse_errors == []
     assert len(texts) > 0
     assert positive_controls > 0
-    assert offenders == []
+
+
+def test_the_repository_gate_passes_and_did_scan() -> None:
+    """Exit 0 alone would also be the exit of a gate that read nothing."""
+
+    code, output = _gate("--json")
+
+    assert code == 0, output
+    report = json.loads(output)
+    assert report["ok"] is True
+    assert report["findings"] == [] and report["failures"] == []
+    assert report["unreadable"] == []
+    assert report["decoded"] > 5000
+    assert report["exempt"] > 0
+    assert report["scanned"] == report["decoded"] + report["exempt"] + report["binary"]
 
 
 def test_dead_contract_instructions_are_removed() -> None:
@@ -325,11 +390,13 @@ def test_dead_contract_instructions_are_removed() -> None:
 
 
 def test_contract_alignment_report_records_all_three_exits() -> None:
+    """The report of the first rename is history; it names that rename's own names."""
+
     report = (ROOT / "contract" / "rename" / "contract-align-report.md").read_text(
         encoding="utf-8"
     )
     for heading in ("## 已换", "## 改名单漏项", "## 已删死指令", "## 需要人点"):
         assert heading in report
-    assert "+" + OLD_LOWER + "/ack" in report
-    assert "python-sdk/" + OLD_LOWER in report
+    assert "+" + FIRST_NAME + "/ack" in report
+    assert "python-sdk/" + FIRST_NAME in report
     assert "属 adapter 改名迁移单,不在本单射程" in report

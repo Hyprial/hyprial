@@ -7,6 +7,12 @@ assertions: while the threads package exists, every frozen literal in
 test_frozen_keys must also be the direct derivation's answer, and the two
 derivations must agree on every input.  Delete the equivalence asserts with
 the threads package (plan T1c).
+
+Decision (2026-12-03, product rename): the seed tag holds the product name
+and changed with it (owner ruling: the derivation seeds follow the rename as a
+breaking migration, R2).  The literal on the seed test is the same thread id
+as ``T_ALPHA_BETA`` in test_frozen_keys and was recorded again with it; the
+seed framing itself is unchanged except for the tag.
 """
 
 from __future__ import annotations
@@ -102,7 +108,7 @@ def test_the_seed_and_tag_are_the_frozen_bytes() -> None:
     key = direct_key(ALPHA, BETA)
     assert key is not None
     assert DIRECT_SEED_TAG == b"mobe-thread-v1\0"
-    assert key.id == mint_thread_id(direct_seed(key)) == "t.36d3esmiwzmpa5t65pgokfc5zy"
+    assert key.id == mint_thread_id(direct_seed(key)) == "t.bbrjp4wpov6cdsylxz2q2gnboq"
 
 
 def test_keys_module_is_pure() -> None:
