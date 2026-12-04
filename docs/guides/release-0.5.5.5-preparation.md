@@ -68,3 +68,11 @@ GitHub 读回确认 #151 仍为 Draft，尚未合入；stable Release 当前可�
 另一独立集成树 `29b0380b2fb2d374c929605c8873dbb9a4d66d4a` 的残留扫描覆盖 7,849 个文件，残留 0、失败 0。相同功能组合的较早预演中，分发与 CI 回归 640 PASS、2 项 Windows 用例在 macOS 上 skip。在更新后的 dev 上复测 358 PASS、2 skip，工作流策略 141 PASS。D3 的 E2E-005 在隔离工具目录完成安装、升级和卸载，结果 PASS。使用本地 simple index 还实测了定时升级入口；从开发机回环地址走 `install.sh` 安装同一 macOS arm64 wheel，安装器校验摘要并写出回执。
 
 匿名检查 `publish_installers.py --check` 退出 1，报告生产 R2 的 `install.sh` 与源码不一致。待安装脚本正式同步后重跑留证。公开 Git 与 PyPI 均未找到 0.5.5.5。本地 Git SSH 能推送开发分支，GitHub API 写权限等待本机登录。#151 已推送更新，仍为 Draft，#217 保留原 WIP。正式候选 SHA、四个 Actions 演练、PyPI 环境审批、五平台公网实装及三方五行摘要均待执行。
+
+### 四工作流演练顺序与补测 · 2026-12-05
+
+PyPI 分支 `10b4bef17a6d2c476770c28b9ea78e1bf4043139` 已推送。首发前以 `target=candidate`、版本 tag、完整 SHA 和五平台 wheel 演练 run ID 派发 PyPI 的只读演练，五种宿主各装一份。该入口收到 `dry_run=false` 会失败。正式 stable 附件与 R2 就位后，另以 `target=release,dry_run=true` 重验实际公开文件，随后才派发受环境审批的上传。完整命令见[发布规则](release-rules.md)。
+
+候选路径新增测试 5 项先红后绿。公网比对用例覆盖五种文件、三个下载来源和任一来源字节不同，实装流程同时验证手动升级与定时升级。公网冒烟定向用例初测 1 FAIL、5 PASS，修复后 6 PASS。最终 PyPI 分支 153 项焦点测试及三项门禁 PASS。最新组合 `9a69a290073a2b3a8385ba29d9878400e2b5a408` 三门 PASS，残留扫描 7,851 个文件、零残留，分发与工作流策略 176 PASS；指南与文档分类另测 63 PASS。
+
+公开记录中，开发基线 `c8c0079b` 的 [dev gate](https://github.com/Hyprial/mobe/actions/runs/47395034647) 和 [Windows smoke](https://github.com/Hyprial/mobe/actions/runs/47395034729) 均成功。这两次运行早于本次功能合入，正式发布候选的 CI 状态待其 SHA 确定后采集。
