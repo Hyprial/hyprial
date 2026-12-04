@@ -37,7 +37,7 @@ def test_compare_downloads_for_every_host(tmp_path, monkeypatch, tools_on_path, 
         return "0" * 64 if host == fault and name == wheels[-1] else sums[name]
 
     monkeypatch.setenv("GITHUB_SERVER_URL", "https://github.com")
-    monkeypatch.setenv("GITHUB_REPOSITORY", "Hyprial/mobe")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/mobe")
     monkeypatch.setattr(public, "resolve", lambda tag: sha)
     monkeypatch.setattr(public, "verify_release", lambda *args, **kwargs: sha)
     monkeypatch.setattr(public, "read", lambda url: manifest if url.endswith("/SHA256SUMS") else json.dumps({"urls": rows}))
