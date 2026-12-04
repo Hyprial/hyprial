@@ -276,11 +276,10 @@ def test_routine_set_through_the_real_service_resolves_either_spelling(
 
 
 @pytest.mark.parametrize(("stored", "other"), [("name", "id"), ("id", "name")])
-def test_last_binding_counts_either_spelling_as_the_same_agent(
+def test_remove_preserves_another_routine_bound_to_an_alias(
     coordinator, tmp_path: Path, stored: str, other: str
 ) -> None:
-    """D5 on removal: a second routine bound to the other spelling of the
-    same agent is an alternative, so the first one may be removed."""
+    """Removing one registration preserves the other spelling of the Agent URI."""
 
     from mobe.biz import render_template
 

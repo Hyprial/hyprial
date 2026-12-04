@@ -233,46 +233,13 @@
     "name": "golden-duty",
     "actor": "user:op"
    },
-   "error": {
-    "code": "ROUTINE_LAST_BINDING",
-    "message": "routine 'golden-duty' is the last unreserved routine bound to agent:op:node-1:alpha; bind a new one first with `mobe routine add`, or modify this one with `mobe routine set`. If `routine set` answers ROUTINE_BUSY, add a short-lived placeholder routine first: that unbinds \"last\", so this `routine remove` goes through (M-hq-adjutant-0012)",
-    "data": {
-     "routine": "golden-duty",
-     "actor": "agent:op:node-1:alpha"
-    }
-   }
-  },
-  {
-   "step": 16,
-   "method": "routine.add",
-   "label": "second-binding",
-   "origin": "ipc",
-   "params": {
-    "yaml": "actor: agent:op:node-1:alpha\nmode: scheduled\nname: golden-duty-2\non_task_timeout:\n  action: escalate\n  escalate_to: user:op\nrole: review\nschedule:\n  interval: 15m\ntask: golden duty\nversion: 2\n",
-    "actor": "user:op"
-   },
-   "result": {
-    "name": "golden-duty-2",
-    "enabled": true,
-    "intervalSeconds": 900.0,
-    "nextDueMs": 1800000900000
-   }
-  },
-  {
-   "step": 17,
-   "method": "routine.remove",
-   "origin": "ipc",
-   "params": {
-    "name": "golden-duty",
-    "actor": "user:op"
-   },
    "result": {
     "name": "golden-duty",
     "removed": true
    }
   },
   {
-   "step": 18,
+   "step": 16,
    "method": "routine.list",
    "label": "after-remove",
    "origin": "ipc",
@@ -280,31 +247,11 @@
     "actor": "user:op"
    },
    "result": {
-    "routines": [
-     {
-      "name": "golden-duty-2",
-      "owner": "user:op",
-      "enabled": true,
-      "nextDueMs": 1800000900000,
-      "sourceErrorStreak": 0,
-      "outcomes": [],
-      "registrationId": "<uuid4#2>",
-      "mode": "scheduled",
-      "role": "review",
-      "actor": "agent:op:node-1:alpha",
-      "actorOwnership": "borrowed",
-      "launch": null,
-      "overlap": "skip",
-      "missedPeriods": "skip",
-      "inFlight": [],
-      "lastDispatchAtMs": null,
-      "lastOutcome": null
-     }
-    ]
+    "routines": []
    }
   },
   {
-   "step": 19,
+   "step": 17,
    "method": "agent.create",
    "label": "zero-routines",
    "origin": "ipc",
@@ -373,7 +320,7 @@
       },
       "lastKnown": null,
       "runtimeIncarnation": "<runtime-incarnation:str>",
-      "epoch": "<uuid4#3>",
+      "epoch": "<uuid4#2>",
       "revision": 1
      }
     },
@@ -381,7 +328,7 @@
    }
   },
   {
-   "step": 20,
+   "step": 18,
    "method": "routine.list",
    "label": "after-agent-create",
    "origin": "ipc",
@@ -389,31 +336,11 @@
     "actor": "user:op"
    },
    "result": {
-    "routines": [
-     {
-      "name": "golden-duty-2",
-      "owner": "user:op",
-      "enabled": true,
-      "nextDueMs": 1800000900000,
-      "sourceErrorStreak": 0,
-      "outcomes": [],
-      "registrationId": "<uuid4#2>",
-      "mode": "scheduled",
-      "role": "review",
-      "actor": "agent:op:node-1:alpha",
-      "actorOwnership": "borrowed",
-      "launch": null,
-      "overlap": "skip",
-      "missedPeriods": "skip",
-      "inFlight": [],
-      "lastDispatchAtMs": null,
-      "lastOutcome": null
-     }
-    ]
+    "routines": []
    }
   },
   {
-   "step": 21,
+   "step": 19,
    "method": "agent.create",
    "label": "reuse-unbound",
    "origin": "ipc",
@@ -483,7 +410,7 @@
       },
       "lastKnown": null,
       "runtimeIncarnation": "<runtime-incarnation:str>",
-      "epoch": "<uuid4#3>",
+      "epoch": "<uuid4#2>",
       "revision": 2
      }
     },
@@ -491,7 +418,7 @@
    }
   },
   {
-   "step": 22,
+   "step": 20,
    "method": "agent.create",
    "label": "duplicate",
    "origin": "ipc",
@@ -508,7 +435,7 @@
    }
   },
   {
-   "step": 23,
+   "step": 21,
    "method": "routine.list",
    "label": "after-reuse",
    "origin": "ipc",
@@ -516,27 +443,7 @@
     "actor": "user:op"
    },
    "result": {
-    "routines": [
-     {
-      "name": "golden-duty-2",
-      "owner": "user:op",
-      "enabled": true,
-      "nextDueMs": 1800000900000,
-      "sourceErrorStreak": 0,
-      "outcomes": [],
-      "registrationId": "<uuid4#2>",
-      "mode": "scheduled",
-      "role": "review",
-      "actor": "agent:op:node-1:alpha",
-      "actorOwnership": "borrowed",
-      "launch": null,
-      "overlap": "skip",
-      "missedPeriods": "skip",
-      "inFlight": [],
-      "lastDispatchAtMs": null,
-      "lastOutcome": null
-     }
-    ]
+    "routines": []
    }
   }
  ]

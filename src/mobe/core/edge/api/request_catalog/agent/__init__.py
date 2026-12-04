@@ -145,6 +145,7 @@ _AGENT_LIST_RESULT = {
         "ok": {"const": True},
         "agents": {"type": "array", "items": _AGENT_ROW},
         "agentsWithoutRoutine": {
+            "description": "Canonical URIs of visible resident agents with no routine bindings. Zero bindings is a normal state.",
             "type": "array",
             "items": {"type": "string", "minLength": 1},
         },
