@@ -1,7 +1,7 @@
 {
   "schema": "mobe-cell/v1",
   "kind": "user",
-  "cellId": "c.wq7yxhtshi7grfd4h2coygbtri",
+  "cellId": "c.oy6rf2dbkbaoc66o2k2vupqroa",
   "binding": { "type": "subject", "value": "u.12345678-1234-4321-8123-123456789abc" },
   "authority": "user:u.12345678-1234-4321-8123-123456789abc",
   "scope": { "kind": "owner", "org": null },
