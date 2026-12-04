@@ -18,7 +18,10 @@ from mobe.core.domain.cells.kinds.org.cell_actor import (
     OrgMemberWrite,
     ensure_org_cell_actors,
     org_cell_actors,
+    read_org_roster,
 )
+from mobe.core.domain.cells.kinds.org.cell_actor.sync import _normalize_devices
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
 from mobe.core.domain.cells.kinds.org.network.ipc import (
     ipc_org_create,
     ipc_org_invite,
@@ -33,8 +36,9 @@ from mobe.core.domain.cells.kinds.org.network.ipc import (
 from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
 from mobe.core.domain.cells.kinds.org.network.tailnet import TailnetLifecycle
 from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from mobe.core.domain.cells.kinds.user.device import DeviceRecord, address_path, write_device_record
-from mobe.kernel import DaemonRequestError, keyed_cell_id
+from mobe.kernel import DaemonRequestError, atomic_json_write, keyed_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import uid_for
 from tests.daemon.org.cell_actor.replica_support import link_replicas
 from tests.support.tailnet_membership import (
@@ -72,6 +76,9 @@ class _OrgApp:
         self.owner = owner
         self.user_id = user_id
         self.user_issuer = "https://login.example.com"
+        atomic_json_write(self.mobe_home / "settings.json", {
+            "homeAccount": {"owner": owner, "userId": user_id, "issuer": self.user_issuer},
+        })
         self.node_id = node_id
         self._runtime = runtime or SimpleNamespace(
             facade=LocalOrgFs(author=f"user:{owner}")
@@ -177,9 +184,10 @@ def test_owner_org_cell_actor_writes_and_updates_org_cell_roster(tmp_path: Path)
         roster = actor.roster()
         assert roster.writable is True
         assert roster.source == "org-cell"
-        assert {member.username for member in roster.members} == {ALICE_OWNER, BOB_OWNER}
+        assert {member.username for member in roster.members} == {ALICE_OWNER}
 
         ipc_org_invite(app, {"org": "group-acme", "user": f"user:{BOB_OWNER}"})
+        assert {member.username for member in actor.roster().members} == {ALICE_OWNER, BOB_OWNER}
         removed = confirm_ipc_removal(
             ipc_org_remove,
             app,
@@ -322,6 +330,177 @@ def test_member_machine_org_cell_actor_is_readonly_and_does_not_hold_cells_for_o
     finally:
         bob_app.close()
         alice_app.close()
+
+
+@pytest.fixture
+def joined_org(tmp_path: Path):
+    alice_app = _OrgApp(
+        tmp_path, owner=ALICE_OWNER, user_id=ALICE_UID, node_id="node-a",
+        device_uid=ALICE_DEVICE_UID,
+    )
+    bob_app = _OrgApp(
+        tmp_path, owner=BOB_OWNER, user_id=BOB_UID, node_id="node-b",
+        device_uid=BOB_DEVICE_UID,
+        sidecar=alice_app._forwarding_supervisor.for_device(BOB_OWNER, "node-b"),
+    )
+    try:
+        org = "group-acme"
+        space_id = ipc_org_create(alice_app, {"org": org})["spaceId"]
+        link = ipc_org_invite(alice_app, {"org": org, "user": f"user:{BOB_OWNER}"})["link"]
+        link_replicas(alice_app, bob_app)
+        ipc_org_join(bob_app, {"link": link})
+        yield alice_app, bob_app, org, space_id
+    finally:
+        bob_app.close()
+        alice_app.close()
+
+
+@pytest.mark.parametrize("side", ["owner", "replica"])
+def test_roster_uses_active_directory_members(joined_org, monkeypatch: pytest.MonkeyPatch, side: str) -> None:
+    alice_app, bob_app, org, space_id = joined_org
+    fs = alice_app._runtime.facade
+    carol_ref = f"u.{uid_for('user:carol@example.com')}"
+    fs.invite(space_id, f"user:{carol_ref}", "ro")
+    bob_ref = f"u.{BOB_UID}"
+    alice_actor = org_cell_actors(alice_app).for_org(org)
+    alice_actor.upsert_member(OrgMemberWrite(
+        uid_ref=bob_ref, username=BOB_OWNER,
+        devices=({"deviceUid": f"d.{BOB_DEVICE_UID}", "verifiedAtMs": 1},),
+    ))
+    app = alice_app if side == "owner" else bob_app
+    actor = org_cell_actors(app).for_org(org)
+    roster = actor.roster()
+    carol = next(member for member in roster.members if member.uid_ref == carol_ref)
+    bob = next(member for member in roster.members if member.username == BOB_OWNER)
+    assert carol.role == "member"
+    assert carol.devices == ()
+    assert bob.uid_ref == (None if side == "owner" else bob_ref)
+    assert bob.devices[0]["deviceUid"] == f"d.{BOB_DEVICE_UID}"
+
+    stale_devices = OrgFsDirectoryStore(fs).list_devices(org)
+    assert any(dev.device_uid == BOB_DEVICE_UID for dev in stale_devices)
+    bob_sidecar_row = alice_app._forwarding_supervisor.tailnets[space_id]["members"]["node-b"]
+    monkeypatch.setitem(bob_sidecar_row, "state", "tombstone")
+    roster = actor.roster()
+    assert roster.source == ("org-cell" if side == "owner" else "orgfs-readonly")
+    bob = next(member for member in roster.members if member.username == BOB_OWNER)
+    assert bob.devices == ()
+    assert any(dev.device_uid == BOB_DEVICE_UID for dev in OrgFsDirectoryStore(fs).list_devices(org))
+
+    fs.remove_member(space_id, f"user:{BOB_OWNER}")
+    monkeypatch.setattr(OrgFsDirectoryStore, "list_devices", lambda _store, _org: stale_devices)
+    roster = actor.roster()
+    assert roster.source == ("org-cell" if side == "owner" else "orgfs-readonly")
+    assert all(member.username != BOB_OWNER and member.uid_ref != bob_ref for member in roster.members)
+    assert roster.role == ("owner" if side == "owner" else None)
+    listing = ipc_org_list(app, {})
+    row = next(row for row in listing["orgs"] if row["spaceId"] == space_id)
+    assert (row["role"], row["state"], listing["leftOrgs"]) == (roster.role, "active", [])
+
+
+def test_roster_reads_bound_space_when_another_space_has_the_same_name() -> None:
+    fs = LocalOrgFs(author=f"user:{ALICE_OWNER}")
+    org = "group-acme"
+    other = fs.create_space(org)
+    fs.invite(other.space_id, f"user:{BOB_OWNER}")
+    bound = fs.create_space(org)
+    carol_ref = f"u.{uid_for('user:carol@example.com')}"
+    fs.invite(bound.space_id, f"user:{carol_ref}")
+    app = SimpleNamespace(_require_orgfs_runtime=lambda: SimpleNamespace(facade=fs))
+
+    roster = read_org_roster(
+        app, org=org, space_id=bound.space_id, role=None, writable=False, store=None,
+    )
+    assert {(member.uid_ref, member.username) for member in roster.members} == {
+        (None, ALICE_OWNER), (carol_ref, carol_ref),
+    }
+
+
+def test_roster_maps_only_the_committed_legacy_local_owner(tmp_path: Path) -> None:
+    app = _OrgApp(
+        tmp_path, owner=ALICE_OWNER, user_id=ALICE_UID, node_id="node-a",
+        device_uid=ALICE_DEVICE_UID,
+    )
+    try:
+        atomic_json_write(app.mobe_home / "settings.json", {
+            "homeAccount": {"owner": ALICE_OWNER, "userId": ALICE_UID, "issuer": app.user_issuer},
+            "username": BOB_OWNER,
+        })
+        org = "group-acme"
+        space_id = ipc_org_create(app, {"org": org})["spaceId"]
+        fs = app._runtime.facade
+        fs.invite(space_id, f"user:u.{ALICE_UID}", "ro")
+        fs.invite(space_id, f"user:{BOB_OWNER}", "ro")
+        roster = org_cell_actors(app).for_org(org).roster()
+        assert {(member.uid_ref, member.role) for member in roster.members} == {
+            (f"u.{ALICE_UID}", "owner"), (None, "member"),
+        }
+    finally:
+        app.close()
+
+
+@pytest.mark.parametrize("mismatch", ["issuer", "subject"])
+@pytest.mark.parametrize("side", ["owner", "replica"])
+def test_roster_rejects_unbound_local_legacy_name(joined_org, mismatch: str, side: str) -> None:
+    alice_app, bob_app, org, _space_id = joined_org
+    app = alice_app if side == "owner" else bob_app
+    actor = org_cell_actors(app).for_org(org)
+    assert actor.roster().role == ("owner" if side == "owner" else "member")
+    atomic_json_write(app.mobe_home / "settings.json", {
+        "homeAccount": {
+            "owner": app.owner,
+            "userId": app.user_id if mismatch == "issuer" else uid_for("user:other"),
+            "issuer": "https://other.example.com" if mismatch == "issuer" else app.user_issuer,
+        },
+    })
+    roster = actor.roster()
+    assert roster.role is None
+    assert roster.writable is False
+    snapshot = actor.snapshot()
+    assert snapshot.role is None
+    assert snapshot.writable is False
+    assert next(member for member in roster.members if member.username == app.owner).uid_ref is None
+
+
+@pytest.mark.parametrize("side", ["owner", "replica"])
+def test_roster_surfaces_member_table_read_failure(
+    joined_org, monkeypatch: pytest.MonkeyPatch, side: str,
+) -> None:
+    alice_app, bob_app, org, space_id = joined_org
+    app = alice_app if side == "owner" else bob_app
+    actor = org_cell_actors(app).for_org(org)
+    fs = app._runtime.facade
+    assert OrgFsDirectoryStore(bob_app._runtime.facade).remove_device(org, "node-b", owner=BOB_OWNER)
+    before = actor.roster()
+    assert before.source == ("org-cell" if side == "owner" else "orgfs-readonly")
+    assert next(member for member in before.members if member.username == BOB_OWNER).devices == ()
+    listing = ipc_org_list(app, {})
+    row = next(row for row in listing["orgs"] if row["spaceId"] == space_id)
+    expected_role = "owner" if side == "owner" else "member"
+    assert (row["role"], row["state"], listing["leftOrgs"]) == (expected_role, "active", [])
+    original = fs.members
+
+    def unavailable(requested: str):
+        if requested == space_id:
+            raise OrgFsError("unavailable", {"spaceId": space_id})
+        return original(requested)
+
+    monkeypatch.setattr(fs, "members", unavailable)
+    with pytest.raises(OrgNetworkError) as raised:
+        actor.roster()
+    assert raised.value.code == "ORG_CELL_UNAVAILABLE"
+    assert isinstance(raised.value.__cause__, OrgFsError)
+    assert raised.value.__cause__.code == "unavailable"
+
+    listing = ipc_org_list(app, {})
+    row = next(row for row in listing["orgs"] if row["spaceId"] == space_id)
+    assert (row["role"], row["state"], listing["leftOrgs"]) == (
+        "owner" if side == "owner" else None, "active", [],
+    )
+
+
+def test_roster_device_normalization_preserves_empty_list() -> None:
+    assert _normalize_devices((), now_ms=1) == []
 
 
 def test_actor_registry_never_retains_unknown_or_foreign_orgs(tmp_path: Path) -> None:
