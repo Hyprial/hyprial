@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+from mobe.core.app.composition.cells import CUSTODY_EXTERNAL, agent_custody
 from mobe.core.edge.api.ipc.params import (
     JsonObject,
     _optional_string_param,
@@ -100,6 +101,7 @@ class _AgentReadinessMixin:
                 harness=harness,
                 role=role,
                 mode=mode,
+                managed_home=agent_custody(agent) != CUSTODY_EXTERNAL,
                 cwd=(
                     _optional_string_param(params.get("cwd"), "cwd")
                     or agent.cwd

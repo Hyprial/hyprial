@@ -496,7 +496,8 @@ runtime-home 物化与 Codex preparer 之前检查有效凭据，并以
 
 | method | params | 成功响应（除 `ok` 外） |
 |---|---|---|
-| `agent.runtime-launch.acquire` | 必选 `launchToken`；可选 `operationId`（调用方 SHOULD 预先生成并保留） | `operationId`, `actor`, `leaseToken`, `expiresAtMs: null`, `secretEnvironment`, `secretGrants` |
+| `agent.runtime-launch.acquire` 准备前台启动 | `launch`（`name`、`harness`、可选 `cwd`、`modelProvider`、`credentialPreflight`） | `projection`。daemon 按身份代次准备 home，为 P2 生成启动令牌，为 legacy 提供 receipt 路径。此时没有活动租约，准备阶段丢失回执可以重新准备。 |
+| `agent.runtime-launch.acquire` 取得启动租约 | 必选 `launchToken`；可选 `operationId`（调用方 SHOULD 预先生成并保留） | `operationId`, `actor`, `leaseToken`, `expiresAtMs: null`, `secretEnvironment`, `secretGrants` |
 | `agent.runtime-launch.custody` | 可选 `operationId` 过滤条件 | `custody`: `{operationId, actor, leaseToken}` 数组 |
 | `agent.runtime-launch.release` | 必选原 acquire 的 `operationId` 和 `leaseToken` | `actor`, `leaseToken`, `released` |
 
