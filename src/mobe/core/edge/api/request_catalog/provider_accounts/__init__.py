@@ -102,7 +102,8 @@ METHODS = {
 _ERRORS = {
     "provider_not_configured": (
         ipc_errors.TARGET_NOT_FOUND,
-        "Configure this provider in the local model gateway before adding a key.",
+        "Create the provider with POST /v1/magpie/admin/provider/save in the local "
+        "gateway using new=true. Run mobe user provider list and retry with the new ID.",
     ),
     "target_not_found": (
         ipc_errors.TARGET_NOT_FOUND,

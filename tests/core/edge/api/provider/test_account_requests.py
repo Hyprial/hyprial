@@ -16,6 +16,28 @@ def test_enumeration_uses_composed_accounts_without_owner_store():
     ) == {"providers": []}
 
 
+def test_missing_key_provider_names_the_gateway_creation_request():
+    from mobe.core.edge.adapters.provider.magpie.accounts import MagpieAccounts
+
+    calls = []
+
+    def request(path, body=None):
+        calls.append((path, body))
+        return {"providers": []}
+
+    accounts = MagpieAccounts(SimpleNamespace(request=request))
+    with pytest.raises(DaemonRequestError) as caught:
+        METHOD_REGISTRY.invoke(
+            SimpleNamespace(provider_accounts=accounts),
+            "user.provider.login",
+            {"provider": "demo", "kind": "api-key", "secret": "synthetic-input"},
+            trusted_message_origin="ipc",
+        )
+    assert caught.value.code == ipc_errors.TARGET_NOT_FOUND
+    assert "POST /v1/magpie/admin/provider/save" in str(caught.value)
+    assert calls == [("providers", None)]
+
+
 def test_rotate_is_retired_and_worker_cannot_probe_the_account_catalog():
     assert "user.provider.rotate" not in METHOD_REGISTRY
     with pytest.raises(DaemonRequestError) as exc:
