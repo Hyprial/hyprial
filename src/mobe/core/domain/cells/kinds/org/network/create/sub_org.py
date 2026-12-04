@@ -25,6 +25,7 @@ import uuid
 from mobe.core.edge.services.forwarding.membership.hardening.left_orgs import read_left_orgs
 from mobe.core.domain.cells.kinds.org.network.binding import resolve_org_directory_space
 from mobe.core.domain.cells.kinds.org.network.lifecycle.authority import authority_devices
+from mobe.core.domain.cells.kinds.org.network.policy import roles_from_space
 from mobe.core.domain.cells.kinds.org.network.state import (
     inspect_org_create_intent,
     org_create_intent,
@@ -912,7 +913,16 @@ def list_orgs_payload(service: Any) -> dict[str, Any]:
         else {}
     )
     for org in orgs:
-        space = service._find_space(org_space_name(org))
+        space = service._require_space(org)
+        try:
+            roles = roles_from_space(
+                service._fs, space.space_id, space.owner, member_modes=("ro", "rw"),
+            )
+        except (OrgFsError, ValueError) as error:
+            raise OrgFsError(
+                "unavailable",
+                {"spaceId": space.space_id, "message": "directory membership unavailable"},
+            ) from error
         try:
             devices = len(service._store.list_devices(org))
         except (OrgFsError, ValueError) as error:
@@ -920,25 +930,19 @@ def list_orgs_payload(service: Any) -> dict[str, Any]:
                 "warn", "org", "org.list.directory-failed", org=org, detail=str(error)
             )
             devices = 0
-        tailnet_id = (
-            effective_tailnet_id(
-                service._fs, service._home, org, space_id=space.space_id
-            )
-            if space is not None
-            else None
+        tailnet_id = effective_tailnet_id(
+            service._fs, service._home, org, space_id=space.space_id
         )
         parent_org, _ = sub_org_binding(
-            service._fs, service._home, org, space_id=space.space_id if space else None
+            service._fs, service._home, org, space_id=space.space_id
         )
         row: dict[str, Any] = {
             "org": org,
-            "spaceId": space.space_id if space is not None else None,
-            "role": service._role_of(org),
+            "spaceId": space.space_id,
+            "role": roles.get(service._owner),
             "devices": devices,
             "state": service._org_state(org),
-            "authorityDevice": (
-                authority.get(tailnet_id) if tailnet_id is not None else None
-            ),
+            "authorityDevice": authority.get(tailnet_id),
         }
         if parent_org is not None:
             row["parent"] = parent_org
