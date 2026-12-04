@@ -5,11 +5,11 @@ Status: implementation plan, 2026-10-18. Owner: dsh-refactor. Branch:
 
 ## 1. Goal and non-goals
 
-Goal: `hyprial agent start dsh` (without `--headless`) launches or resumes a real
-`dsh-tui` interactive process, injects the Hyprial MCP surface into that
+Goal: `mobe agent start dsh` (without `--headless`) launches or resumes a real
+`dsh-tui` interactive process, injects the mobe MCP surface into that
 session, and makes the session addressable on the Harness Network.
 
-The existing `src/hyprial/daemon/impl/harnesses/dsh/` path is a daemon-managed
+The existing `src/mobe/core/runtime/harness/dsh/` path is a daemon-managed
 headless Web API driver (`dsh --profile web`, token banner, HTTP `/api/...`).
 It is not the interactive path and is not reused for this feature. It remains
 present until the separate headless/SDK line replaces it.
@@ -30,11 +30,11 @@ a daemon-managed headless harness process.
 
 Components:
 
-1. `hyprial agent start dsh` CLI launcher.
+1. `mobe agent start dsh` CLI launcher.
    - Resolves the TUI binary (`HARNESS_DSH_TUI_BIN`, else `dsh-tui`).
    - Creates/updates the interactive Agent through `_create_agent_for_start`.
    - Mints a Harness `sessionRef` (or reuses the DSH session id for `--resume`).
-   - Writes a launch-scoped profile patch under the Hyprial state dir.
+   - Writes a launch-scoped profile patch under the mobe state dir.
    - Starts `dsh-tui` in the foreground with terminal inherited.
    - Waits for the in-TUI MCP child to register the interactive session.
    - Cleans the launch patch on exit.
@@ -42,13 +42,13 @@ Components:
 2. Launch-scoped DSH patch.
    - A temporary YAML overlay passed through `dsh-tui --patch <file>`.
    - Inserts one `@deepseek-ai/dsh-mcp-client` row with
-     `transport: stdio`, `serverName: harness-bridge`.
-   - The stdio command is the current Hyprial Python entry point running
-     `python -m hyprial.daemon.impl.mcp.entry dsh-carrier`.
+     `transport: stdio`, `serverName: mobe`.
+   - The stdio command is the current mobe Python entry point running
+     `python -m mobe.core.edge.api.mcp.entry dsh-carrier`.
    - The patch does not edit `~/.dsh/profiles/dsh-tui/cordis.patch.yml` and is
      removed when the launcher exits.
 
-3. `python -m hyprial.daemon.impl.mcp.entry dsh-carrier`.
+3. `python -m mobe.core.edge.api.mcp.entry dsh-carrier`.
    - Serves the existing `harness_*` and workflow MCP tools over stdio.
    - Registers an interactive session with `source=dsh-channel` and
      `runtime=dsh_interactive`.
@@ -72,7 +72,7 @@ Components:
 Outbound network use:
 
 ```text
-model -> mcp__harness-bridge__harness_send -> python -m hyprial.daemon.impl.mcp.entry dsh-carrier
+model -> mcp__mobe__harness_send -> python -m mobe.core.edge.api.mcp.entry dsh-carrier
       -> daemon message.send -> recipient
 ```
 
@@ -95,8 +95,8 @@ completes the message.
 ## 4. Public command and example
 
 ```sh
-hyprial agent start dsh --name my-dsh --cwd /path/to/work
-hyprial agent start dsh --name my-dsh --resume <dsh-session-id>
+mobe agent start dsh --name my-dsh --cwd /path/to/work
+mobe agent start dsh --name my-dsh --resume <dsh-session-id>
 ```
 
 Approximate child shape:
@@ -110,20 +110,20 @@ Approximate patch:
 
 ```yaml
 - insert:
-    - id: mcp-harness-bridge
+    - id: mcp-mobe
       name: '@deepseek-ai/dsh-mcp-client'
       config:
         transport: stdio
-        serverName: harness-bridge
+        serverName: mobe
         command: <python>
-        args: [-m, hyprial.cli, mcp, dsh-channel,
+        args: [-m, mobe.cli, mcp, dsh-channel,
                --actor, <actor>, --session-ref, <ref>, --cwd, <cwd>]
         env:
-          HYPRIAL_HOME: <home>
-          HYPRIAL_STATE_DIR: <state-dir>
-          HYPRIAL_WORKER_ACTOR: <canonical actor URI>
-          HYPRIAL_WORKER_SESSION_REF: <session ref>
-          HYPRIAL_MANAGED_WORKER: '1'
+          MOBE_HOME: <home>
+          MOBE_STATE_DIR: <state-dir>
+          MOBE_WORKER_ACTOR: <canonical actor URI>
+          MOBE_WORKER_SESSION_REF: <session ref>
+          MOBE_MANAGED_WORKER: '1'
 ```
 
 ## 5. Capability and lifecycle contract
@@ -147,21 +147,21 @@ route.
 
 ## 6. File plan
 
-- `src/hyprial/kernel/impl/contracts/execution/session.py`
+- `src/mobe/kernel/impl/contracts/execution/session.py`
   - add `dsh-channel` to `SESSION_CARRIER_SOURCES`.
-- `src/hyprial/daemon/impl/harnesses/capabilities.py`
+- `src/mobe/core/runtime/harness/capabilities.py`
   - add `dsh_tui` mechanism and the interactive dsh capability row.
-- `src/hyprial/shell/impl/cli/commands/agent/runtime/start.py`
+- `src/mobe/cli/commands/agent/runtime/start.py`
   - dispatch interactive dsh through the new launcher.
-- `src/hyprial/shell/impl/cli/commands/agent/runtime/interactive.py`
+- `src/mobe/cli/commands/agent/runtime/interactive.py`
   - implement `_start_interactive_dsh` and launch-patch helpers.
-- `src/hyprial/shell/impl/cli/commands/common/services.py`
+- `src/mobe/cli/commands/common/services.py`
   - expose the launcher binding.
-- `src/hyprial/shell/impl/cli/runtime/entry.py`
+- `src/mobe/cli/runtime/entry.py`
   - wire the binding.
-- `src/hyprial/shell/impl/cli/commands/meta/mcp.py`
+- `src/mobe/cli/commands/meta/mcp.py`
   - add `dsh-channel` command.
-- `src/hyprial/daemon/impl/mcp/channel/dsh.py`
+- `src/mobe/core/edge/api/mcp/channel/dsh.py`
   - injector driver, DSH adapter, and stdio session runner.
 - Tests:
   - capabilities golden row;
@@ -189,9 +189,9 @@ Red first:
 
 Real-environment smoke after unit tests:
 
-- isolated `HYPRIAL_HOME` and `DSH_HOME`;
+- isolated `MOBE_HOME` and `DSH_HOME`;
 - launch a real dsh-tui with a temporary patch;
-- verify `/mcp` shows `harness-bridge`;
+- verify `/mcp` shows `mobe`;
 - `harness_whoami` returns the launched actor;
 - send a message from another actor and observe an injected turn and
   `harness_reply`.
@@ -236,7 +236,7 @@ DSH_HOME=/tmp/dsh-smoke-home \
 ```
 
 Result: exit 0, and the dumped composition contains both
-`mcp-harness-bridge` and `harness-bridge`. This proves the `insert` shape is
+`mcp-mobe` and `mobe`. This proves the `insert` shape is
 accepted by the real profile composer. It does not prove that the Carrier
 starts or that a model turn is injected; those remain real-TUI E2E checks.
 
@@ -293,11 +293,11 @@ inject from the probe, and can supersede/unregister the real child.
 v2 architecture:
 
 ```text
-hyprial CLI launcher
+mobe CLI launcher
   ├─ owns the dsh-tui child Popen and terminal lifecycle
   ├─ runs exactly one DshCarrier (registration + InboxWatch + wake)
   ├─ starts the TUI with a launch-scoped --patch
-  └─ MCP child: `python -m hyprial.daemon.impl.mcp.entry agent-channel` = TOOLS ONLY
+  └─ MCP child: `python -m mobe.core.edge.api.mcp.entry agent-channel` = TOOLS ONLY
        (no session.register, no inbox polling, no injection)
 ```
 
@@ -319,14 +319,14 @@ or prefixing text.
 
 Decision: the normal wake path must not use `prompt.append`/`prompt.submit`.
 The v2 implementation adds a small companion Cordis plugin,
-`dsh-plugin-hyprial`, which injects a non-human `user/message` through DSH's
+`dsh-plugin-mobe`, which injects a non-human `user/message` through DSH's
 native agent/session API rather than through the TUI input box. The carrier
 writes a wake to a per-session plugin control socket; the plugin queues one
 synthetic user message. The TUI input draft is never touched.
 
 Fallback boundary until the plugin is implemented and packaged:
 
-- `hyprial agent start dsh` may still launch the TUI and inject MCP tools, but
+- `mobe agent start dsh` may still launch the TUI and inject MCP tools, but
   wake delivery is reported `DEGRADED`/unavailable, not silently switched to
   prompt.append.
 - No "online" registration claim is made when the safe injection edge is not
@@ -403,10 +403,10 @@ v2 readiness:
   daemon-restart behavior are proven. `TURN_CONTROL` and `EVENT_STREAM` remain
   unsupported in this slice.
 - **Provider/model**: interactive DSH v1 does not own model selection. Explicit
-  `--provider`/`--model` on `hyprial agent start dsh` must be refused with a clear
+  `--provider`/`--model` on `mobe agent start dsh` must be refused with a clear
   message until a real mapping exists; do not record metadata and silently
   ignore it.
-- **Session data**: "global profile untouched" means Hyprial does not modify
+- **Session data**: "global profile untouched" means mobe does not modify
   `~/.dsh/profiles/dsh-tui/cordis.patch.yml`. DSH itself still owns its normal
   global session storage under the user's DSH home. Any agent-home isolation is
   a separate P2/runtime decision.
@@ -416,7 +416,7 @@ v2 readiness:
 - **Contracts/docs/skills**: new source `dsh-channel`, runtime
   `dsh_interactive`, mechanism `dsh_tui`, CLI error codes and capability changes
   require contract updates or an explicit `Contract-Impact` note. Update
-  `docs/reference/p3-mcp.md`, `hyprial-e2e`, and `hyprial-ops`. Doctor coverage
+  `docs/reference/p3-mcp.md`, `mobe-e2e`, and `mobe-ops`. Doctor coverage
   for dsh-channel is a follow-up.
 - **707**: interactive DSH switching to headless cannot preserve the DSH
   sessionRef because the existing headless DSH path cannot resume a session.
@@ -434,7 +434,7 @@ v2 readiness:
 4. Injection plugin contract and dummy-plugin red tests; no prompt.append.
 5. Readiness/degraded/unregister and all exit-path cleanup tests.
 6. D1/be-dev-1 liveness integration on a combined tree.
-7. Isolated real E2E: isolated HOME/HYPRIAL_HOME/HARNESS_STATE_DIR/socket,
+7. Isolated real E2E: isolated HOME/MOBE_HOME/HARNESS_STATE_DIR/socket,
    no production daemon, mock provider, verify wake->read->reply without
    touching drafts.
 
@@ -442,8 +442,8 @@ v2 readiness:
 
 The two highest-risk P1s are now implemented in the branch:
 
-- **P1-2**: the MCP child is tool-only (`python -m hyprial.daemon.impl.mcp.entry agent-channel`). A
-  separate launcher-owned `python -m hyprial.daemon.impl.mcp.entry dsh-carrier` process owns session
+- **P1-2**: the MCP child is tool-only (`python -m mobe.core.edge.api.mcp.entry agent-channel`). A
+  separate launcher-owned `python -m mobe.core.edge.api.mcp.entry dsh-carrier` process owns session
   registration, InboxWatch, wake scheduling and unregister. The probe child
   cannot register or inject.
 - **P1-3**: the launcher writes a launch-scoped Cordis plugin and passes its
@@ -460,7 +460,7 @@ The two highest-risk P1s are now implemented in the branch:
 - Plugin file mode is 0600; launch directory is 0700; socket is chmod 0600 by
   the plugin and revalidated by the carrier.
 - `dsh --profile dsh-tui --patch ... --dump-config` accepts the new absolute
-  plugin row and emits `hyprial-dsh-bridge`.
+  plugin row and emits `mobe-dsh-bridge`.
 - A fake-Cordis Node runtime test proves the plugin answers ping, queues one
   `agent.followup()` message with plugin source attribution, and accepts the
   wake frame without any input-box command.
@@ -498,7 +498,7 @@ Real-TUI E2E status in the current execution environment: **BLOCKED**. The
 sandbox denies `tmux` fork and PTY allocation (`out of pty devices`), so a real
 interactive dsh-tui process cannot be launched here. The isolated smoke must
 run on a PTY-capable executor using emergent's rules (isolated HOME,
-HYPRIAL_HOME, HARNESS_STATE_DIR, HARNESS_SOCKET_PATH and DSH_HOME; no
+MOBE_HOME, HARNESS_STATE_DIR, HARNESS_SOCKET_PATH and DSH_HOME; no
 production credentials; mock provider; teardown daemon and TUI).
 
 What is verified without a real PTY:
@@ -519,7 +519,7 @@ The interactive dsh line publishes these new or changed semantic fields:
 - carrier source `dsh-channel`;
 - runtime spelling `dsh_interactive`;
 - capability mechanism `dsh_tui`;
-- hidden launcher-internal command `python -m hyprial.daemon.impl.mcp.entry dsh-carrier`;
+- hidden launcher-internal command `python -m mobe.core.edge.api.mcp.entry dsh-carrier`;
 - CLI error codes `DSH_TUI_SPAWN_FAILED`, `DSH_CARRIER_SPAWN_FAILED`,
   `CHANNEL_REGISTRATION_FAILED`, `DSH_CARRIER_EXITED`;
 - interactive dsh capability rows downgraded as described in §10.7.
@@ -528,11 +528,11 @@ Documentation updated in the same change:
 
 - `docs/reference/p3-mcp.md`: tool-only MCP child, launcher-owned carrier,
   launch-scoped Cordis plugin, source list;
-- `.agents/skills/hyprial-ops/SKILL.md`: `hyprial agent start dsh` capability and
+- `.agents/skills/mobe-ops/SKILL.md`: `mobe agent start dsh` capability and
   the no-prompt.append/no-provider-model boundary;
-- `.agents/skills/hyprial-e2e/SKILL.md`: manual PTY E2E acceptance checklist,
+- `.agents/skills/mobe-e2e/SKILL.md`: manual PTY E2E acceptance checklist,
   isolation rules, and PASS/FAIL/BLOCKED evidence requirements.
-- `hyprial doctor`: new `dsh-tui-carrier` check reports TUI process fence and
+- `mobe doctor`: new `dsh-tui-carrier` check reports TUI process fence and
   channel confirmation, without claiming wake health from `online` alone.
 
 The E2E scenario number is intentionally not assigned until emergent/review
@@ -549,13 +549,13 @@ stays open. Tests are named by their function; every one is in
 
 - **N-1 (P1) plugin message shape** — the plugin builds
   `{id: crypto.randomUUID(), role: 'user', content, source}` and deep-freezes
-  it before `agent.followup()`. `source.kind` is `hyprial-bridge`, the
+  it before `agent.followup()`. `source.kind` is `mobe-bridge`, the
   producer's own kind (dsh-llm explicitly has no shared catch-all `plugin`
   kind). The Node fake-Cordis runtime asserts a non-empty uuid `id`,
   `role === 'user'` and both frozen flags.
 - **N-2 (P2) dead carrier leaves an online registration** —
   (a) the carrier polls the TUI pid/identity every second and stops on
-  `pid-missing`/`identity-mismatch`; (b) the `python -m hyprial.daemon.impl.mcp.entry dsh-carrier` command
+  `pid-missing`/`identity-mismatch`; (b) the `python -m mobe.core.edge.api.mcp.entry dsh-carrier` command
   now handles `SIGHUP` as a normal stop, so a closed terminal unregisters;
   (c) the launcher's `finally` sends a fenced `session.unregister` as a last
   resort, but only when the daemon's stored record still names this launch's
@@ -579,7 +579,7 @@ stays open. Tests are named by their function; every one is in
   failure actionable. The carrier publishes the bound DSH session id to
   `dsh-session-id` (0600) in the launch directory, and both
   `CHANNEL_REGISTRATION_FAILED` and `DSH_CARRIER_EXITED` name the id and print
-  `hyprial agent start dsh --resume <id>`. The alternative (retry the carrier once,
+  `mobe agent start dsh --resume <id>`. The alternative (retry the carrier once,
   keep the TUI offline) is deferred until the PTY E2E can measure its cost.
 - **N-6 (P2) surviving mutations** — each review mutation now has a failing
   test: M1 `test_carrier_does_not_register_before_plugin_ready`;
@@ -624,7 +624,7 @@ Still open, and explicitly **not** claimed by this PR:
    `--crash-mode socket`) — BLOCKED in the dsh-refactor sandbox; R&D runs it on
    a PTY-capable executor.
 2. The same-tree run with 706 (`fix/carrier-reap-and-switch`) and the
-   `hyprial-cli-developer` quality gate.
+   `mobe-cli-developer` quality gate.
 3. Headless dsh on the official Python SDK — a separate plan (S0-S8), not
    implemented here.
 
@@ -687,7 +687,7 @@ custody/retry contract.
   `HF_HOST_CANARY`, `CLAUDE_CODE_MESSAGING_TOKEN` and `XDG_CONFIG_HOME` no
   longer appear; `HARNESS_STATE_DIR`, `DEEPSEEK_BASE_URL` and
   `HARNESS_DSH_TUI_BIN` do. Failure artifacts default outside the checkout
-  (`HYPRIAL_E2E_ARTIFACTS` under the temp root) instead of `<cwd>/e2e-artifacts`.
+  (`MOBE_E2E_ARTIFACTS` under the temp root) instead of `<cwd>/e2e-artifacts`.
 - R-2: the daemon and tmux are stopped **inside** the scenario tempdir
   (`_stop_scenario`), so `TemporaryDirectory` no longer raises `ENOTEMPTY`
   and hides the real failure; the outer `finally` is only a backstop.
@@ -696,7 +696,7 @@ custody/retry contract.
 - R-5: the launch directory is searched under the daemon's
   `HARNESS_STATE_DIR` (`node_root/state`), not `root/state`.
 - R-6: `wake.signalled` is read from the carrier worker log
-  (`state/logs/workers/dsh-*.jsonl`); `hyprial log --actor` does not surface
+  (`state/logs/workers/dsh-*.jsonl`); `mobe log --actor` does not surface
   those entries.
 - R-1 is mitigated by the random 16-hex launch directory and the 100-byte
   socket-path pre-check in the launcher.
@@ -724,12 +724,12 @@ and raw `/mcp` text: `docs/evidence/dsh-tui-interactive-2026-10-19/`.
   is red.
 - **`/mcp` root cause: the MCP server never started.** dsh-mcp-client spawns
   `command` with `args`; the launch patch put `sys.executable` in both, so the
-  server ran `python python -m hyprial.cli ...`, died, and
+  server ran `python python -m mobe.cli ...`, died, and
   `failOnStartupError` dropped the row without a visible error. The model was
-  offered 26 tools, none from harness-bridge, and `/mcp` (built from the same
+  offered 26 tools, none from mobe, and `/mcp` (built from the same
   `tools` runtime) said "No MCP servers configured". It was not
   `session.capabilities.mcp` being unavailable. After the fix `/mcp` lists
-  `harness-bridge (35 tools)` and the runner asserts it again. The row now
+  `mobe (35 tools)` and the runner asserts it again. The row now
   comes from one shared builder (`dsh_tui/mcp_row.py`) that refuses args
   repeating an interpreter; #1582's `mcp_client_row` can delegate to it.
 - **A tool-calling Messages mock** (`contract/e2e/_messages_tool_mock.py`)
@@ -801,7 +801,7 @@ lease). Until then the window is one `ps` round-trip on a teardown path.
 
 ### 10.15 Workspace start: the launcher owns the first-run screens (2026-10-19)
 
-Allen's ruling on the last open item of §10.14: `hyprial agent start dsh` must
+Allen's ruling on the last open item of §10.14: `mobe agent start dsh` must
 launch straight into a workspace with an agent running, using agent preset
 `standard` by default, configurable. "Let registration wait for the first
 agent" was rejected: a launch that spends its first 30 s on a wizard and
@@ -813,7 +813,7 @@ files, both of which a fresh HOME shows before any agent exists:
 - **Agent preset.** The launcher hands the TUI the documented
   `DSH_TUI_PRESET` launch instruction, which outranks the persisted `/preset`
   choice and the cordis.yml default. The default is `standard`; the
-  `hyprial agent start --agent-preset <id>` option overrides it for one launch.
+  `mobe agent start --agent-preset <id>` option overrides it for one launch.
   The id is validated against dsh-agent-presets' own boundary (lowercase
   letters, digits and dashes) before any daemon call, because a value
   outside it composes a session without a preset instead of failing.
@@ -824,7 +824,7 @@ files, both of which a fresh HOME shows before any agent exists:
   (`~/.dsh-tui/home.json`, `{"seen": true}`) seen — only where the file is
   missing (O_EXCL). An existing pref is the user's own state and is never
   overwritten. Best effort: a write failure only leaves dsh-tui's own
-  wizard in place, exactly as without hyprial; the wizard stays available
+  wizard in place, exactly as without mobe; the wizard stays available
   inside the TUI through `/setup`. The workspace target itself was already
   covered — the launcher appends the cwd positionally, which dsh-tui reads
   as `DSH_TUI_WORKSPACE_TARGET` and which already skips the home screen.

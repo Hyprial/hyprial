@@ -7,10 +7,10 @@
 
 ## 方法和结论
 
-隔离 `HYPRIAL_HOME=/tmp/hyprial-app-cli-audit-home`，独立
-`UV_PROJECT_ENVIRONMENT=/tmp/hyprial-app-cli-audit-venv`，`uv sync --frozen --no-install-project`，
+隔离 `MOBE_HOME=/tmp/mobe-app-cli-audit-home`，独立
+`UV_PROJECT_ENVIRONMENT=/tmp/mobe-app-cli-audit-venv`，`uv sync --frozen --no-install-project`，
 `PYTHONPATH=src uv run --no-sync python` 导入
-`hyprial.shell.impl.cli.runtime.entry.app`，经 `typer.main.get_command` 递归枚举注册树。
+`mobe.cli.runtime.entry.app`，经 `typer.main.get_command` 递归枚举注册树。
 未执行命令 callback、未启动 daemon、未读取生产 home。
 
 结果：**59 个一级入口、210 个叶子**（含隐藏内部入口）。`gui` 是带参数的叶子，
@@ -32,7 +32,7 @@ Shell 账户 worker 动作为 `status/login/device/forward`
 
 ## 当前全部叶子对照
 
-命令均省略 `hyprial` 前缀；隐藏标记只表示该叶子自己的 hidden 属性。
+命令均省略 `mobe` 前缀；隐藏标记只表示该叶子自己的 hidden 属性。
 
 | 当前命令 | GUI 入口/证据 | 有/无/部分 | 实现来源 |
 | --- | --- | --- | --- |
@@ -143,7 +143,7 @@ Shell 账户 worker 动作为 `status/login/device/forward`
 | `agent keep list` | — | 无 | `commands/agent.restore` |
 | `org create` | — | 无 | `commands/org.commands` |
 | `org invite` | — | 无 | `commands/org.commands` |
-| `org join` | hyprial://join 深链转发 CLI；缺完整组织界面 | 部分 | `commands/org.commands` |
+| `org join` | mobe://join 深链转发 CLI；缺完整组织界面 | 部分 | `commands/org.commands` |
 | `org execute` | — | 无 | `commands/org.commands` |
 | `org leave` | — | 无 | `commands/org.commands` |
 | `org remove` | — | 无 | `commands/org.commands` |
@@ -283,7 +283,7 @@ C3 App adapter 发送/回复回流；C4 耐久历史、每设备游标与幂等�
 | #1284 Casdoor S1 | `abff3d6a841bb8e761eb99074166535016da9d3a` | 组成员权威及组织操作排序；App 不保存服务端凭据 |
 | #1287 Casdoor S2 | `2a4c80f69506c310e5239057a73903ab299f1cf7` | owner 同步 actor/webhook，移动端不承担 |
 
-读取 #1290 的 `src/hyprial/daemon/impl/orgfs/network/auth.py`：
+读取 #1290 的 `src/mobe/core/edge/adapters/storage/replicated_spaces/network/auth.py`：
 
 - `RequestSigner.sign(space_id, method, payload, supplier=...)`，定向请求
   auth `{deviceId, ts, nonce, mac}`，广播使用 `macs: {deviceId: mac}`。
@@ -291,7 +291,7 @@ C3 App adapter 发送/回复回流；C4 耐久历史、每设备游标与幂等�
   MAC 是 HMAC-SHA256，文本为 `ts|nonce|space_id|method|digest`。
   跨语言编码、时间浮点表示和 canonical JSON 必须消费最终契约向量，不自行猜测。
 - `derive(role, peer)` 的 key 使用 X25519 后 HKDF-SHA256，空 salt，info 为
-  `hyprial-orgfs-req-v1` 加原始 clientPub 再 serverPub（固定顺序）。原始 DH 不出 sidecar。
+  `mobe-orgfs-req-v1` 加原始 clientPub 再 serverPub（固定顺序）。原始 DH 不出 sidecar。
 - verifier 从设备行 owner 确认身份，拒绝 author 不匹配、±120 秒以外、nonce 重放；
   没有 derive capability 报 `SIDECAR_DERIVE_UNSUPPORTED`，不降级到未签名。
 - 未登记设备的 join 窗口靠 invite token，不用“自报作者”宽限。

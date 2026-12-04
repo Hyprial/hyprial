@@ -10,16 +10,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import ActorEngineConfig, create_actor_host
-from hyprial.kernel.impl.actor_runtime import ActorState
-from hyprial.kernel.impl.actor_runtime.contracts import ActorEventKind
-from hyprial.identity.impl.agents.actor.ports import AgentMutationCompleted
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.composition import CorrelatedDomainEvents
-from hyprial.daemon.impl.desired_state import DesiredStateStore, InteractiveSession
-from hyprial.daemon.impl.session_actor import SessionActor, SessionOwnershipError
-from hyprial.daemon.impl.operations.session_ports import (
+from mobe.kernel import ActorEngineConfig, create_actor_host
+from mobe.core.engine import ActorState
+from mobe.core.engine.contracts import ActorEventKind
+from mobe.core.domain.cells.kinds.agent.actor.ports import AgentMutationCompleted
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.composition import CorrelatedDomainEvents
+from mobe.core.runtime.agent.desired_state import DesiredStateStore, InteractiveSession
+from mobe.core.runtime.harness.session_actor import SessionActor, SessionOwnershipError
+from mobe.core.app.operations.session_ports import (
     HeartbeatSessionCommand, RefreshSessionCommand, RegisterSessionCommand,
     SessionLeaseElapsedCommand, SessionMutationCompleted,
 )
@@ -268,7 +268,7 @@ def test_deferred_completion_survives_generation_and_cannot_restore_old_route(tm
 def test_failed_restart_factory_keeps_session_generation_equal_to_engine(
     tmp_path, monkeypatch
 ):
-    from hyprial.daemon.impl.session_actor import actor as actor_module
+    from mobe.core.runtime.harness.session_actor import actor as actor_module
 
     real_generation = actor_module._SessionGeneration
     builds = 0

@@ -17,9 +17,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon import AttemptIdentity, unavailable_notice
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.inbox.contracts.api import (
+from mobe.daemon import AttemptIdentity, unavailable_notice
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.domain.messaging.inbox.contracts.api import (
     DeliveryLifecycle,
     InboxMessage,
 )
@@ -341,7 +341,7 @@ def test_an_ordinary_request_from_an_agent_still_gets_its_notice(
 
 
 def test_a_route_address_is_not_a_human_facing_requester() -> None:
-    from hyprial.daemon import is_human_facing_requester
+    from mobe.daemon import is_human_facing_requester
 
     assert all(is_human_facing_requester(sender) for sender in HUMAN_FACING)
-    assert is_human_facing_requester("route:hyprial-introducer-feishu:customer-dm") is False
+    assert is_human_facing_requester("route:mobe-introducer-feishu:customer-dm") is False

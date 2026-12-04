@@ -7,16 +7,16 @@ import sqlite3
 
 import pytest
 
-from hyprial.daemon.impl.pac.contracts.expansion.types import PreparedExpansion
-from hyprial.daemon.impl.pac.graphs.reactor import PacReactor
-from hyprial.daemon.impl.pac.workflows.graphs import (
+from mobe.core.domain.pac.contracts.expansion.types import PreparedExpansion
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.workflows.graphs import (
     compile_workflow,
     compile_workflow_in_transaction,
     input_token,
     prepare_workflow_artifacts,
 )
-from hyprial.daemon.impl.pac.workflows.expansion.transactions import child_graph_id
-from hyprial.identity import PacError
+from mobe.core.domain.pac.workflows.expansion.transactions import child_graph_id
+from mobe.identity import PacError
 
 from .support import AGENT, USER, node, specification, store
 
@@ -339,7 +339,7 @@ def test_fault_at_each_publication_stage_rolls_back_every_fact(
     graph_store = store(tmp_path)
     try:
         parent_id, context = _prepared_parent_and_child(graph_store)
-        import hyprial.daemon.impl.pac.workflows.expansion.transactions as tx
+        import mobe.core.domain.pac.workflows.expansion.transactions as tx
 
         if stage in {"compile", "binding", "worktrees", "flag"}:
             def crash(*args, **kwargs):

@@ -13,7 +13,7 @@
 | 依赖 | 精确来源 | 新增 |
 | --- | --- | --- |
 | orgfs（OrgFs 句柄） | `app._require_orgfs_runtime().facade`（`LocalOrgFs`）。`_startup_compose_delivery_plane` 在 `wiring/transport.py:507` 已调用过它，所以到 `_startup_adopt_domain_services` 时 runtime 一定已构造 | 无 |
-| link 空间（哪些 space 放 `link/`） | `OrgFsDirectoryStore(fs).orgs()` 减 `read_left_orgs(Path(app.hyprial_home))` 减 `org_state(org) == "deleted"`，再对每个 org 调 `resolve_org_directory_space(fs, org)` 取唯一 directory 空间。与 `OrgNetworkService._orgs()`（`org/network/service.py:826`）逐项相同 | composition 内一个适配器类 `OrgLinkSpaces` |
+| link 空间（哪些 space 放 `link/`） | `OrgFsDirectoryStore(fs).orgs()` 减 `read_left_orgs(Path(app.mobe_home))` 减 `org_state(org) == "deleted"`，再对每个 org 调 `resolve_org_directory_space(fs, org)` 取唯一 directory 空间。与 `OrgNetworkService._orgs()`（`org/network/service.py:826`）逐项相同 | composition 内一个适配器类 `OrgLinkSpaces` |
 | presence / N_active | `app._presence.raw_online_actors()`（`_LocalPresence`，`messaging/status/views.py:45`），在 `wiring/transport.py:971` 赋值，早于 adopt。每次调用时读属性，为 None 时返回空 | composition 内 `PresencePort` |
 | hook bus | 发布：`HookEventPublisher(app._hook_bus, source="daemon.links")`；订阅：`app._daemon_hooks.register_consumer("links", lane, events)`（`hooks/service.py:157`）。两者都在 `wiring/transport.py:645–646` 赋值，早于 adopt | composition 内 `_LinkHookLane` |
 | PAC 生命周期 | 每次调用开一个只读 `PacGraphStore(default_database_path(app.state_dir), read_only=True)`，读 `graph(graph_id)` 与 `nodes(graph_id)`。先例：`DaemonActorRuntime._interruption_reason`（`pac/actors/daemon.py:129`）。不依赖 `app._pac_graph_authority`（它在 compose 之后才构造，W10） | composition 内 `PacLifecyclePort` |
@@ -34,12 +34,12 @@
 
 ## 2. 端口到适配器
 
-全部适配器放在新文件 `src/hyprial/daemon/impl/composition/links.py`，预算 ≤400 行（硬上限 1000）。`composition/` 现有 6 个文件，加后 7 个，⛔ 不再加。`composition/__init__.py` ⛔ 不导入 `links.py`（避免启动时提前导入 PAC 存储与 links 引擎），调用方一律 `from hyprial.daemon.impl.composition.links import ...`，且放在函数体内。
+全部适配器放在新文件 `src/mobe/core/app/composition/links.py`，预算 ≤400 行（硬上限 1000）。`composition/` 现有 6 个文件，加后 7 个，⛔ 不再加。`composition/__init__.py` ⛔ 不导入 `links.py`（避免启动时提前导入 PAC 存储与 links 引擎），调用方一律 `from mobe.core.app.composition.links import ...`，且放在函数体内。
 
 | 引擎端口（`links/store.py`） | 适配器类 | 来源对象 | 测试替身 |
 | --- | --- | --- | --- |
 | `OrgFs`（`LinkStore(fs, ...)`） | 无适配，直接传 | `app._require_orgfs_runtime().facade` | `tests/support/links/org.py::FakeOrgFs`；需要 `read_text` 时用 §10 的 `OrgFsWithMeta` |
-| `spaces: Callable[[], tuple[str, ...]]` | `OrgLinkSpaces` | fs、`app.hyprial_home`、`app._log`、时钟 | 同上 + tmp home 下的 `state/tailcat/left-orgs.json` |
+| `spaces: Callable[[], tuple[str, ...]]` | `OrgLinkSpaces` | fs、`app.mobe_home`、`app._log`、时钟 | 同上 + tmp home 下的 `state/tailcat/left-orgs.json` |
 | `author_of`、`is_local_agent`、`local_agents` | `LocalIdentity` | `app.owner`、`app.node_id`、`app.agents`、`app._registered_interactive_actors` | 直接构造 `LocalIdentity(owner, node_id, local=lambda: (...))` |
 | `LinkInboxPort` | `FacadeLinkInboxPort` | `app._inbox` | `tests/support/links/ledger.py::FakeInboxPort`（实现的就是引擎端口，可绕过适配器直接注入） |
 | `LinkPresencePort` | `PresencePort` | `app._presence` | `FakePresence` |
@@ -173,7 +173,7 @@ def close_link_service(app: Any) -> None:
 
 行数为 `aab662594` 实测。
 
-### 8.1 `src/hyprial/daemon/impl/composition/links.py`（新建，≤400）
+### 8.1 `src/mobe/core/app/composition/links.py`（新建，≤400）
 
 公共名：`compose_link_service`、`close_link_service`、`link_top_fields`、`pac_task_binder`、`OrgLinkSpaces`、`LocalIdentity`、`FacadeLinkInboxPort`、`PresencePort`、`PacLifecyclePort`、`LINK_WAKE_EVENTS`、`SPACE_REFRESH_MS`、`LINK_SERVICE_CLOSE_TIMEOUT_S`。
 
@@ -205,7 +205,7 @@ def compose_link_service(
 在 `_startup_adopt_domain_services` 的 import 块之后、`pac_hook_publisher` 之前插入：
 
 ```python
-        from hyprial.daemon.impl.composition.links import compose_link_service
+        from mobe.core.app.composition.links import compose_link_service
 
         compose_link_service(self, graph)  # WP2: before PAC (W10); never raises
 ```
@@ -218,7 +218,7 @@ def compose_link_service(
 
 ```python
         if getattr(self, "_link_service", None) is not None:
-            from hyprial.daemon.impl.composition.links import close_link_service
+            from mobe.core.app.composition.links import close_link_service
 
             attempt(lambda: close_link_service(self), "link-service")
 ```
@@ -234,7 +234,7 @@ def compose_link_service(
 `_ipc_top_snapshot` 中 `build_top_snapshot(...)` 调用前加函数内 import，调用里加一个关键字参数：
 
 ```python
-        from hyprial.daemon.impl.composition.links import link_top_fields
+        from mobe.core.app.composition.links import link_top_fields
         ...
             link_fields=link_top_fields(self, actor_statuses),
 ```
@@ -270,7 +270,7 @@ def compose_link_service(
 - `dispatch/admission.py`（421 → 412，−9）：删第 113 行 `E2E_PERMISSIVE_GATE_EVENT`、第 114–119 行注释与 `E2E_PERMISSIVE_LINK_GATE_ENV`，删 `__all__` 中第 412–413 行两项。
 - `tests/support/links/gate.py`（217 → 174，−43）：删第 108–150 行 `E2EPermissiveLinkGate` 类。`ScriptedLinkGate`、`PermissiveLinkGate`、`BudgetedLinkGate`、`permissive_admission_slot` 保留（§9、§11 G6）。
 - `tests/daemon/channels/mcp/lifecycle/test_mcp_channel_owner_migration_e2e.py`：删环境变量与它上面的三行注释，按 §9 改。
-- 删后 `git grep -n "E2E_PERMISSIVE\|E2EPermissiveLinkGate\|HYPRIAL_E2E_PERMISSIVE_LINK_GATE" -- src tests scripts contract` 必须为空（`docs/` 历史记录不改）。
+- 删后 `git grep -n "E2E_PERMISSIVE\|E2EPermissiveLinkGate\|MOBE_E2E_PERMISSIVE_LINK_GATE" -- src tests scripts contract` 必须为空（`docs/` 历史记录不改）。
 
 ### 8.9 不改
 
@@ -278,13 +278,13 @@ def compose_link_service(
 
 ## 9. E2E 替身的移除
 
-`wp2b/send-links` 上 grep（`E2EPermissiveLinkGate|HYPRIAL_E2E_PERMISSIVE_LINK_GATE|permissive_admission_slot|PermissiveLinkGate`）共命中 18 个测试文件，与第一次实施列出的约 18 个一致。读取 E2E 环境变量的只有 1 个；其余 17 个用脚本门，不经 E2E 开关。
+`wp2b/send-links` 上 grep（`E2EPermissiveLinkGate|MOBE_E2E_PERMISSIVE_LINK_GATE|permissive_admission_slot|PermissiveLinkGate`）共命中 18 个测试文件，与第一次实施列出的约 18 个一致。读取 E2E 环境变量的只有 1 个；其余 17 个用脚本门，不经 E2E 开关。
 
 处理只有两种：(a) 建真 link；(b) 保留脚本门，经 `app.link_admission.bind(...)`（有 app 时，必须在 `_start_runtime` 之前）或 `LinkAdmission().bind(...)`（只有 coordinator 时）绑定。⛔ 不加 autouse fixture，不加目录级 conftest。
 
 | # | 文件 | 现状 | 处理 |
 | --- | --- | --- | --- |
-| 1 | `tests/daemon/channels/mcp/lifecycle/test_mcp_channel_owner_migration_e2e.py` | 子进程 daemon，设 `HYPRIAL_E2E_PERMISSIVE_LINK_GATE=1` | (a)：删环境变量。换 owner 前经 IPC `org.create`（org 名 `group-links-e2e-a`；org 名必须以 `group-` 开头，见 `org_space_name`）；daemon 以 owner B 重启后再 `org.create`（`group-links-e2e-b`），之后再发 post-switch 消息。现有的轮询等待覆盖铸造延迟（两三个 tick）。若 owner B 下仍 hold，按 §11 G7 处理 |
+| 1 | `tests/daemon/channels/mcp/lifecycle/test_mcp_channel_owner_migration_e2e.py` | 子进程 daemon，设 `MOBE_E2E_PERMISSIVE_LINK_GATE=1` | (a)：删环境变量。换 owner 前经 IPC `org.create`（org 名 `group-links-e2e-a`；org 名必须以 `group-` 开头，见 `org_space_name`）；daemon 以 owner B 重启后再 `org.create`（`group-links-e2e-b`），之后再发 post-switch 消息。现有的轮询等待覆盖铸造延迟（两三个 tick）。若 owner B 下仍 hold，按 §11 G7 处理 |
 | 2 | `tests/daemon/delivery/providers/test_provider_failure_settlement.py` | coordinator 级，`permissive_admission_slot()` | (b)，不改 |
 | 3 | `tests/daemon/harnesses/actors/test_harness_reply_settlement.py` | 同上 | (b)，不改 |
 | 4 | `tests/daemon/inbox/admission/test_inbox_dispatch_ttl_refresh.py` | 同上（4 处） | (b)，不改 |
@@ -318,12 +318,12 @@ def compose_link_service(
 - 测试助手 `tests/support/links/app.py`（新，该目录由 4 个文件变 5 个）：
   - `OrgFsWithMeta(FakeOrgFs)`：补 `read_text(space, path) -> (text, version)`，供 `org_state` 使用。
   - `join_test_org(app, org)`：`app._require_orgfs_runtime().facade.create_space(org_space_name(org))`，再 `OrgFsDirectoryStore(fs).put_org_meta(org, {"state": "active"})`。
-  - `stub_app(tmp_path, **overrides)`：一个 `SimpleNamespace`，带 `link_admission=LinkAdmission()`、`owner`、`node_id`、`hyprial_home`、`state_dir`、`agents`（`local_actors()`）、`_registered_interactive_actors`、`_presence`、`_hook_bus`、`_daemon_hooks`、`_inbox`、`_log`（`LogRecorder`）、`_resolve_agent_alias`、`_require_orgfs_runtime`。
+  - `stub_app(tmp_path, **overrides)`：一个 `SimpleNamespace`，带 `link_admission=LinkAdmission()`、`owner`、`node_id`、`mobe_home`、`state_dir`、`agents`（`local_actors()`）、`_registered_interactive_actors`、`_presence`、`_hook_bus`、`_daemon_hooks`、`_inbox`、`_log`（`LogRecorder`）、`_resolve_agent_alias`、`_require_orgfs_runtime`。
   - ⛔ 不改 `tests/support/links/org.py`（WP2-A 并行在用）。
 
 ### 10.2 `test_compose.py`（W-composition）
 
-先红形状：`composition/links.py` 尚不存在时，模块级 `from hyprial.daemon.impl.composition.links import ...` 即 `ModuleNotFoundError`。每条另有下列语义先红（在只有空函数体的 links.py 上跑）。
+先红形状：`composition/links.py` 尚不存在时，模块级 `from mobe.core.app.composition.links import ...` 即 `ModuleNotFoundError`。每条另有下列语义先红（在只有空函数体的 links.py 上跑）。
 
 | 编号 | 测什么 | 先红 |
 | --- | --- | --- |

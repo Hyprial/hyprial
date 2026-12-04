@@ -1,9 +1,9 @@
-"""Tests for ``hyprial adapter add`` — registering a new external (Lark) adapter.
+"""Tests for ``mobe adapter add`` — registering a new external (Lark) adapter.
 
 Runs the CLI as a subprocess so it exercises the real argv/stdout/stderr
 surface (the secret must never appear on argv or in output). Every test uses an
-isolated ``HYPRIAL_HOME``/``HARNESS_STATE_DIR`` under ``tmp_path`` and strips
-ambient ``HYPRIAL_ZENOH_LISTEN`` so nothing can touch a real ``~/.hyprial`` or the bus.
+isolated ``MOBE_HOME``/``HARNESS_STATE_DIR`` under ``tmp_path`` and strips
+ambient ``MOBE_ZENOH_LISTEN`` so nothing can touch a real ``~/.mobe`` or the bus.
 """
 
 from __future__ import annotations
@@ -26,10 +26,10 @@ def _env(home: Path) -> dict[str, str]:
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
     environment = {
         **os.environ,
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home),
     }
-    environment.pop("HYPRIAL_ZENOH_LISTEN", None)
+    environment.pop("MOBE_ZENOH_LISTEN", None)
     return environment
 
 
@@ -39,7 +39,7 @@ def run_add(
     stdin: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", "adapter", "add", *arguments],
+        [sys.executable, "-m", "mobe.cli", "adapter", "add", *arguments],
         cwd=ROOT,
         env=_env(home),
         input=stdin,
@@ -114,7 +114,7 @@ def test_add_writes_channels_entry_and_0600_secret(tmp_path: Path) -> None:
 def test_channels_bytes_match_shared_atomic_writer(tmp_path: Path) -> None:
     """Freshly-added config must be byte-identical to the migration writer."""
 
-    from hyprial.kernel import (
+    from mobe.kernel import (
         ChannelConfiguration,
         ChannelRouteConfig,
         LarkGatewayConfig,
@@ -147,9 +147,9 @@ def test_channels_bytes_match_shared_atomic_writer(tmp_path: Path) -> None:
 def test_round_trips_through_daemon_config_loader(tmp_path: Path) -> None:
     """The daemon's own loader must accept what we wrote (adapter start finds it)."""
 
-    from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-    from hyprial.daemon.impl.adapters.lark.worker.process import LarkWorkerLauncher
-    from hyprial.kernel import PersistentConfigStore
+    from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+    from mobe.core.edge.adapters.platform.lark.worker.process import LarkWorkerLauncher
+    from mobe.kernel import PersistentConfigStore
 
     home = tmp_path / "home"
     assert _add_feishu(home).returncode == 0
@@ -165,7 +165,7 @@ def test_round_trips_through_daemon_config_loader(tmp_path: Path) -> None:
 
     # The supervisor built at daemon boot backs `adapter start/list`.
     launcher = LarkWorkerLauncher(
-        hyprial_home=home,
+        mobe_home=home,
         state_dir=home,
         socket_path=home / "daemon.sock",
         config_store=store,
@@ -265,7 +265,7 @@ def test_app_secret_flag_is_rejected_and_absent_from_help(tmp_path: Path) -> Non
     assert not (home / "channels.json").exists()
 
     help_result = subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", "adapter", "add", "--help"],
+        [sys.executable, "-m", "mobe.cli", "adapter", "add", "--help"],
         cwd=ROOT,
         env=_env(home),
         text=True,
@@ -284,7 +284,7 @@ def test_help_honors_no_color_and_dumb_terminal_in_ci(tmp_path: Path) -> None:
         environment = _env(tmp_path / terminal_env["TERM"].replace("-", "_"))
         environment.update({"GITHUB_ACTIONS": "true", **terminal_env})
         result = subprocess.run(
-            [sys.executable, "-m", "hyprial.cli", "adapter", "add", "--help"],
+            [sys.executable, "-m", "mobe.cli", "adapter", "add", "--help"],
             cwd=ROOT,
             env=environment,
             text=True,
@@ -394,8 +394,8 @@ def test_channels_write_failure_removes_orphan_new_secret(
 
     import pytest
 
-    import hyprial.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from hyprial.daemon.impl.bootstrap.adapter_registration import RouteInput, add_lark_gateway
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.app.bootstrap.adapter_registration import RouteInput, add_lark_gateway
 
     home = tmp_path / "home"
     real_writer = adapter_registration.atomic_json_write
@@ -409,7 +409,7 @@ def test_channels_write_failure_removes_orphan_new_secret(
 
     with pytest.raises(OSError):
         add_lark_gateway(
-            hyprial_home=home,
+            mobe_home=home,
             name="feishu",
             app_id="cli_app_123",
             app_secret=SECRET,
@@ -426,13 +426,13 @@ def test_force_write_failure_preserves_original_secret(
 
     import pytest
 
-    import hyprial.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from hyprial.daemon.impl.bootstrap.adapter_registration import RouteInput, add_lark_gateway
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.app.bootstrap.adapter_registration import RouteInput, add_lark_gateway
 
     home = tmp_path / "home"
     # A first, successful registration establishes the working credential.
     add_lark_gateway(
-        hyprial_home=home,
+        mobe_home=home,
         name="feishu",
         app_id="cli_original",
         app_secret="original-secret",
@@ -450,7 +450,7 @@ def test_force_write_failure_preserves_original_secret(
 
     with pytest.raises(OSError):
         add_lark_gateway(
-            hyprial_home=home,
+            mobe_home=home,
             name="feishu",
             app_id="cli_replacement",
             app_secret="replacement-secret",

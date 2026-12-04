@@ -25,9 +25,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import OrgFsError
-from hyprial.daemon.impl.orgfs.composition.state.stores import JOIN_MARKER
-from hyprial.kernel import atomic_json_write
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state.stores import JOIN_MARKER
+from mobe.kernel import atomic_json_write
 
 from ..support import Peer, Peers, eventually, text
 from .writes import assert_joined, assert_not_joined, slow_join_round

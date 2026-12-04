@@ -2,7 +2,7 @@
  *
  * Decisions recorded here (docs/design/gui-dev-product-parity-2026-11-09.md §4.1, §5 WP6):
  * - The fixture phases run the SAME journeys on both entries under the same
- *   `hyprialScenario` input (development composition and the `dist-parity`
+ *   `mobeScenario` input (development composition and the `dist-parity`
  *   artifact). Org creation is honestly refused by the fixture org source
  *   (组织创建未完成 in the dialog, or the 创建暂不可用。 notification); the journey asserts that refusal.
  * - The Lark channel journey is gone with the channel page it exercised; the
@@ -94,29 +94,29 @@ function scenarioFor(feature) {
 
 export async function verifySharedViews(feature) {
   const guiDir = resolve(import.meta.dirname, '../..');
-  process.env.HYPRIAL_GUI_HOME = guiDir;
-  process.env.HYPRIAL_BACKEND_ENDPOINT = '';
-  delete process.env.HYPRIAL_GUI_AUTH;
-  delete process.env.HYPRIAL_GUI_SETUP;
+  process.env.MOBE_GUI_HOME = guiDir;
+  process.env.MOBE_BACKEND_ENDPOINT = '';
+  delete process.env.MOBE_GUI_AUTH;
+  delete process.env.MOBE_GUI_SETUP;
   const { startGuiServer } = await import('../../scripts/serve.mjs');
-  const previousDevPreview = process.env.HYPRIAL_GUI_DEV_PREVIEW;
-  process.env.HYPRIAL_GUI_DEV_PREVIEW = '1';
+  const previousDevPreview = process.env.MOBE_GUI_DEV_PREVIEW;
+  process.env.MOBE_GUI_DEV_PREVIEW = '1';
   let devServer;
   try {
     devServer = await startGuiServer({ mode: 'development', host: '127.0.0.1', port: 0, strictPort: true });
   } finally {
-    if (previousDevPreview === undefined) delete process.env.HYPRIAL_GUI_DEV_PREVIEW;
-    else process.env.HYPRIAL_GUI_DEV_PREVIEW = previousDevPreview;
+    if (previousDevPreview === undefined) delete process.env.MOBE_GUI_DEV_PREVIEW;
+    else process.env.MOBE_GUI_DEV_PREVIEW = previousDevPreview;
   }
   const { server: productionServer } = await startParityProductionServer();
   const browser = await chromium.launch({ executablePath: browserExecutable(), timeout: 15000 });
-  const evidence = process.env.HYPRIAL_BROWSER_EVIDENCE_DIR;
+  const evidence = process.env.MOBE_BROWSER_EVIDENCE_DIR;
   const results = [];
   try {
     const scenario = scenarioFor(feature);
     const phases = [
-      { mode: 'development', url: parityUrl(devServer.url, { scenario, firstRun: false }), external: process.env.HYPRIAL_TEST_DEV_URL, journeys: ['chat', 'org'] },
-      { mode: 'production', url: parityUrl(productionServer.url, { scenario, firstRun: false }), external: process.env.HYPRIAL_TEST_PRODUCT_URL, journeys: ['chat', 'org'] },
+      { mode: 'development', url: parityUrl(devServer.url, { scenario, firstRun: false }), external: process.env.MOBE_TEST_DEV_URL, journeys: ['chat', 'org'] },
+      { mode: 'production', url: parityUrl(productionServer.url, { scenario, firstRun: false }), external: process.env.MOBE_TEST_PRODUCT_URL, journeys: ['chat', 'org'] },
     ];
     for (const phase of phases) {
       for (const viewport of [{ width: 375, height: 320 }, { width: 375, height: 900 }, { width: 760, height: 900 }, { width: 1440, height: 900 }]) {

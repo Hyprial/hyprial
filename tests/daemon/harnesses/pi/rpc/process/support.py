@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+from mobe.core.app.api import HarnessDelivery
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
 
 FAKE_PI = Path(__file__).resolve().parents[6] / 'tests/fixtures/harnesses/fake_pi_rpc.py'
 

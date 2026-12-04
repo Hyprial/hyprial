@@ -15,9 +15,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResult, HarnessResultStatus
-from hyprial.biz import ReplyReminderConsumer
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.app.api import HarnessDelivery, HarnessResult, HarnessResultStatus
+from mobe.biz import ReplyReminderConsumer
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
 
 from tests.daemon.harnesses.carrier.turns.test_turn_reports import (
     A_NAME,

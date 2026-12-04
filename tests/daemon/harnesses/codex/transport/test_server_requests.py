@@ -19,7 +19,7 @@ from pathlib import Path
 
 import websockets
 
-from hyprial.daemon.impl.harnesses.codex.transport import open_app_server_connection
+from mobe.core.edge.adapters.harness.codex.transport import open_app_server_connection
 
 _DEFER_WINDOW_SECONDS = 1.5
 
@@ -131,7 +131,7 @@ def _elicitation(message_id: int) -> dict[str, object]:
         "params": {
             "threadId": "thread-t",
             "turnId": "turn-t",
-            "message": "Allow the harness-bridge MCP server to run tool?",
+            "message": "Allow the mobe MCP server to run tool?",
             "_meta": {"codex_approval_kind": "mcp_tool_call"},
         },
     }

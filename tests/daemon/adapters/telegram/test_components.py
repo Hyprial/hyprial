@@ -6,14 +6,14 @@ from pathlib import Path
 import httpx
 import pytest
 
-from hyprial.daemon.impl.adapters.common.transport import (
+from mobe.core.edge.adapters.platform.common.transport import (
     ResourceCloseState,
     SealedNativeMediaAuthority,
 )
-from hyprial.daemon.impl.adapters.telegram import TelegramCredentials
-from hyprial.daemon.impl.adapters.telegram.components import build_default_components
-from hyprial.daemon.impl.adapters.telegram.errors import TelegramPollRetry
-from hyprial.daemon.impl.adapters.telegram.transport import HttpxTelegramTransport
+from mobe.core.edge.adapters.platform.telegram import TelegramCredentials
+from mobe.core.edge.adapters.platform.telegram.components import build_default_components
+from mobe.core.edge.adapters.platform.telegram.errors import TelegramPollRetry
+from mobe.core.edge.adapters.platform.telegram.transport import HttpxTelegramTransport
 
 from .support import LocalHttpServer, Request, json_response
 from .test_media import TOKEN, _Credentials, _Scopes

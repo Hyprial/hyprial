@@ -2,7 +2,7 @@
 
 Spec autoupdate-isolated-home-no-global-install-2026-09-15, ⭐ revision r1
 (Allen 2026-09-15: autoupdate defaults OFF in code; an operator opts in with
-``hyprial config set autoUpgrade true``).  The three guards, in firing order:
+``mobe config set autoUpgrade true``).  The three guards, in firing order:
 
 1. autoUpgrade switch OFF (the default) -> the daemon scheduler records
    ``autoupdate.run.skipped`` (reason ``disabled``) and never spawns the
@@ -18,7 +18,7 @@ Spec autoupdate-isolated-home-no-global-install-2026-09-15, ⭐ revision r1
    about to write (``UPGRADE_TOOL_DIR_MISMATCH``).
 
 ⛔ None of these tests may invoke a real ``uv`` (let alone ``uv tool
-install``/``uv tool upgrade``) or a real ``hyprial daemon upgrade``: every ``uv``
+install``/``uv tool upgrade``) or a real ``mobe daemon upgrade``: every ``uv``
 binary on PATH is a shim confined to the fake HOME, and the install path is
 exercised in-process via ``cli._perform_upgrade`` with faked resolution.
 """
@@ -38,18 +38,18 @@ from typing import Any
 import pytest
 
 
-import hyprial.daemon.impl.updates as updates
-from hyprial.daemon.impl.autoupdate import LOG_FILENAME, InProcessAutoUpdateScheduler
-from hyprial.kernel import ipc_errors
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.upgrade.autoupdate as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.core.app.updates as updates
+from mobe.core.app.autoupdate import LOG_FILENAME, InProcessAutoUpdateScheduler
+from mobe.kernel import ipc_errors
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.upgrade.autoupdate as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
-GIT_SOURCE = "ssh://git@example.test/hyprial.git"
+GIT_SOURCE = "ssh://git@example.test/mobe.git"
 
 
 @pytest.fixture(autouse=True)
@@ -90,8 +90,8 @@ def _install_fake_uv(shim_dir: Path, fake_home: Path) -> None:
                 '    printf "%s\\n" "$TOOLS_DIR"',
                 "    exit 0",
                 "fi",
-                'mkdir -p "$TOOLS_DIR/hyprial"',
-                'echo fake-uv > "$TOOLS_DIR/hyprial/INSTALLED"',
+                'mkdir -p "$TOOLS_DIR/mobe"',
+                'echo fake-uv > "$TOOLS_DIR/mobe/INSTALLED"',
                 'printf "installed by fake uv\\n"',
                 "exit 0",
             ]
@@ -102,7 +102,7 @@ def _install_fake_uv(shim_dir: Path, fake_home: Path) -> None:
 
 
 def _fake_tool_install_dir(fake_home: Path) -> Path:
-    return fake_home / ".local" / "share" / "uv" / "tools" / "hyprial"
+    return fake_home / ".local" / "share" / "uv" / "tools" / "mobe"
 
 
 def _shim_argv(fake_home: Path) -> list[str]:
@@ -155,11 +155,11 @@ def test_disabled_scheduler_skips_without_touching_global_tool_dir(
 
     fake_home = _front_fake_uv(monkeypatch, tmp_path)
     if home_kind == "default":
-        home = fake_home / ".hyprial"
-        monkeypatch.delenv("HYPRIAL_HOME", raising=False)
+        home = fake_home / ".mobe"
+        monkeypatch.delenv("MOBE_HOME", raising=False)
     else:
         home = tmp_path / "isolated-home"
-        monkeypatch.setenv("HYPRIAL_HOME", str(home))
+        monkeypatch.setenv("MOBE_HOME", str(home))
     home.mkdir(mode=0o700)
     state = tmp_path / "state"
     monkeypatch.delenv("UV_TOOL_DIR", raising=False)
@@ -170,7 +170,7 @@ def test_disabled_scheduler_skips_without_touching_global_tool_dir(
     # (autoupdate.log, shim argv, tool dir) must catch that spawn.
     scheduler = InProcessAutoUpdateScheduler(
         state_dir=state,
-        hyprial_home=home,
+        mobe_home=home,
         logger=lambda level, event, **fields: events.append(
             (level, event, dict(fields))
         ),
@@ -211,7 +211,7 @@ def test_enabled_scheduler_runs_the_child(
     fake_home = _front_fake_uv(monkeypatch, tmp_path)
     home = tmp_path / "home"
     _write_settings(home, {"autoUpgrade": True})
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.delenv("UV_TOOL_DIR", raising=False)
 
     called = threading.Event()
@@ -224,7 +224,7 @@ def test_enabled_scheduler_runs_the_child(
 
     scheduler = InProcessAutoUpdateScheduler(
         state_dir=tmp_path / "state",
-        hyprial_home=home,
+        mobe_home=home,
         runner=runner,
     )
     scheduler.start()
@@ -261,10 +261,10 @@ def test_daemon_application_wires_home_into_scheduler(
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="au-iso-wiring",
-        hyprial_home=home,
+        mobe_home=home,
     **_deep_module_daemon_dependencies())
     try:
-        assert app._autoupdate._hyprial_home == home
+        assert app._autoupdate._mobe_home == home
         assert app._autoupdate._auto_upgrade_enabled() is True
         updates.write_auto_upgrade(False, home)
         assert app._autoupdate._auto_upgrade_enabled() is False
@@ -291,9 +291,9 @@ def test_autoupdate_run_entry_skips_when_disabled(
     home = tmp_path / "home"
     home.mkdir(mode=0o700)  # ⭐ no settings.json: the default must be OFF
     state = tmp_path / "state"
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.setenv("HYPRIAL_AUTOUPDATE_IN_PROCESS_CHILD", "1")
+    monkeypatch.setenv("MOBE_AUTOUPDATE_IN_PROCESS_CHILD", "1")
     # Guard 3's condition deliberately PASSES (this test is about guard 1).
     monkeypatch.setenv("UV_TOOL_DIR", str(Path(sys.prefix).resolve().parent))
     monkeypatch.setattr(
@@ -349,7 +349,7 @@ def test_upgrade_refuses_local_install_source_before_any_probe(
     fake_home = _front_fake_uv(monkeypatch, tmp_path)
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     # Guard 3's condition deliberately PASSES here (this test is about
     # guard 2 alone): this process sits inside the tool dir uv would write.
     monkeypatch.setenv("UV_TOOL_DIR", str(Path(sys.prefix).resolve().parent))
@@ -398,7 +398,7 @@ def test_upgrade_from_remote_git_source_passes_the_local_guard(
     fake_home = _front_fake_uv(monkeypatch, tmp_path)
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.delenv("UV_TOOL_DIR", raising=False)
     monkeypatch.setattr(
         updates,
@@ -440,10 +440,10 @@ def test_upgrade_refuses_when_prefix_outside_uv_tool_dir(
     source): the backstop must still refuse."""
 
     fake_home = _front_fake_uv(monkeypatch, tmp_path)
-    default_home = fake_home / ".hyprial"
+    default_home = fake_home / ".mobe"
     default_home.mkdir(mode=0o700)
     monkeypatch.setenv("HOME", str(fake_home))
-    monkeypatch.delenv("HYPRIAL_HOME", raising=False)
+    monkeypatch.delenv("MOBE_HOME", raising=False)
     monkeypatch.delenv("UV_TOOL_DIR", raising=False)
     monkeypatch.setattr(
         updates,
@@ -488,10 +488,10 @@ def test_upgrade_proceeds_from_default_home_git_source_and_tool_dir_prefix(
     prefix inside the tool directory uv would write => uv IS invoked."""
 
     fake_home = _front_fake_uv(monkeypatch, tmp_path)
-    default_home = fake_home / ".hyprial"
+    default_home = fake_home / ".mobe"
     default_home.mkdir(mode=0o700)
     monkeypatch.setenv("HOME", str(fake_home))
-    monkeypatch.delenv("HYPRIAL_HOME", raising=False)
+    monkeypatch.delenv("MOBE_HOME", raising=False)
     monkeypatch.setenv("UV_TOOL_DIR", str(Path(sys.prefix).resolve().parent))
     monkeypatch.setattr(
         updates,
@@ -522,7 +522,7 @@ def test_upgrade_proceeds_from_default_home_git_source_and_tool_dir_prefix(
         "tool install --force --compile-bytecode --python "
     )
     assert argv[0].endswith(
-        " git+https://github.com/Hyprial/hyprial.git@v0.4.0.dev2"
+        " git+https://github.com/Hyprial/mobe.git@v0.4.0.dev2"
     )
     install_marker = _fake_tool_install_dir(fake_home) / "INSTALLED"
     assert install_marker.exists(), "positive control never reached uv"
@@ -688,7 +688,7 @@ def test_config_set_cli_roundtrip_and_status_read(
 
     home = tmp_path / "home"
     _write_settings(home, {"owner": "someone"})
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     runner = CliRunner()
 
     assert updates.auto_upgrade_enabled(home) is False
@@ -718,7 +718,7 @@ def test_config_set_cli_rejects_unknown_key_and_bad_value(
 
     home = tmp_path / "home"
     _write_settings(home, {"owner": "someone"})
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     runner = CliRunner()
 
     result = runner.invoke(_cli_root_app, ["config", "set", "nope", "true", "--json"])

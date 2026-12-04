@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.authority import ForwardingControllerAuthority
-from hyprial.daemon.impl.forwarding.controller import ForwardingSidecarController
-from hyprial.daemon.impl.forwarding.membership import wire
-from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
-from hyprial.daemon.impl.org.network.ipc import _translate
-from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.edge.services.forwarding.authority import ForwardingControllerAuthority
+from mobe.core.edge.services.forwarding.controller import ForwardingSidecarController
+from mobe.core.edge.services.forwarding.membership import wire
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
+from mobe.core.domain.cells.kinds.org.network.ipc import _translate
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
 
 
 def fake_wire(monkeypatch, durations):
@@ -85,7 +85,7 @@ def test_actor_passes_requested_budget_to_wire(actor_host):
 
 
 def test_expired_queued_command_is_not_sent_to_sidecar(monkeypatch):
-    from hyprial.daemon.impl.forwarding import authority
+    from mobe.core.edge.services.forwarding import authority
 
     owner = object.__new__(ForwardingControllerAuthority)
     owner._guard = threading.Lock()
@@ -103,7 +103,7 @@ def test_expired_queued_command_is_not_sent_to_sidecar(monkeypatch):
 def test_ipc_actor_wire_complete_three_proxy_exchanges(
     monkeypatch, tmp_path, actor_host, actor
 ):
-    from hyprial.daemon.impl.org.network.ipc import _request_service
+    from mobe.core.domain.cells.kinds.org.network.ipc import _request_service
 
     controller = fake_wire(monkeypatch, {"invite-redeem": [20, 20], "member-announce": [20]})
     controller.close = lambda: None
@@ -113,7 +113,7 @@ def test_ipc_actor_wire_complete_three_proxy_exchanges(
         else controller
     )
     app = SimpleNamespace(
-        hyprial_home=tmp_path, node_id="node", owner="owner",
+        mobe_home=tmp_path, node_id="node", owner="owner",
         _require_orgfs_runtime=lambda: SimpleNamespace(facade=object()),
         _start_forwarding_supervisor=lambda: None,
         _forwarding_supervisor=owner,

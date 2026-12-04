@@ -71,7 +71,7 @@ def test_started_is_false_when_the_launch_found_a_daemon_already_running(make_wo
 
 
 def test_a_daemon_that_does_not_answer_after_the_login_is_reported_unknown_not_failed(make_world):
-    from hyprial.kernel import ipc_errors
+    from mobe.kernel import ipc_errors
 
     world = make_world(cell="ownerless", phase="bootstrap")
     world.answers["ping"] = [None, ipc_errors.DaemonUnavailableError("gone")]
@@ -90,7 +90,7 @@ def test_organization_next_steps_are_added_only_for_a_provably_empty_directory(m
 
     payload = world.payload(world.login("--no-open"))
 
-    assert payload["nextSteps"][0] == "hyprial org create <name>"
+    assert payload["nextSteps"][0] == "mobe org create <name>"
 
 
 def test_a_device_that_is_not_ready_is_a_success_with_the_daemons_retry_rule(make_world):
@@ -127,7 +127,7 @@ def test_the_device_url_and_code_reach_the_person_on_stderr_in_both_modes(make_w
 
 
 def test_invites_are_picked_up_once_after_the_daemon_serves(make_world, monkeypatch):
-    import hyprial.shell.impl.cli.commands.login.aftercare as cli_aftercare
+    import mobe.cli.commands.login.aftercare as cli_aftercare
 
     world = make_world(cell="ownerless", phase="bootstrap")
     seen = []

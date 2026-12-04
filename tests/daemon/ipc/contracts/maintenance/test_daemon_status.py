@@ -3,9 +3,9 @@
 import pytest
 from jsonschema import Draft202012Validator, ValidationError
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.request_catalog.maintenance.status import DAEMON_STATUS_SPEC, daemon_status
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.api.request_catalog.maintenance.status import DAEMON_STATUS_SPEC, daemon_status
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 
 @pytest.mark.parametrize('phase', ['serving', 'reconciled'])

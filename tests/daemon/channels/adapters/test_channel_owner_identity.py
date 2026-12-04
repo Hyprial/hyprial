@@ -1,8 +1,8 @@
-'Layer-1 client-side contract: the Channel owner fence vs marker environments.\n\nSibling of tests/daemon/sessions/test_session_carrier_protocol_contract.py: same layer (no\nreal TUI, no PTY, no terminal), but pinned on the *client* side of the carrier\n(``hyprial.mcp.channel``) instead of the daemon-side verdicts.\n\nThe defect this file pinned (measured on Darwin, E2E-008/E2E-010 family): the\nmanaged-launch owner fence compared a process-birth marker captured by the\nlauncher (``hyprial agent start`` / the probe) against markers re-read by the stdio\nchild. On macOS the marker came from ``ps -o lstart=``, whose output is\n**local-time text** -- it changes with the reader\'s TZ/LC environment:\n\n    $ ps -o lstart= -p $$                      -> Tue Aug 18 11:56:43 2026\n    $ TZ=UTC ps -o lstart= -p $$               -> Tue Aug 18 03:56:43 2026\n    $ TZ=America/New_York ps -o lstart= -p $$  -> Mon Aug 17 23:56:43 2026\n\nThe launcher and the Claude-Code-spawned child do not share one environment\n(GUI-launched apps carry no shell TZ; Claude Code sanitizes what it passes to\nMCP children), so the same live owner read as two different "identities".\nThe fence then classified IDENTITY_MISMATCH, and after the grace window it\nunregistered and force-exited a child whose owner was still alive -- the\n"Channel client exited before current-generation confirmation" /\n"CC TUI exited before registration" symptom.\n\nThe fix this file now guards:\n\n* markers are **multi-component** (``scheme:value`` joined by ``;``) and every\n  component source is environment-invariant (native ``proc_pidinfo`` start\n  time on Darwin, procfs ticks on Linux, and a TZ/LC-pinned ps fallback), so\n  the marker is a function of the process birth alone;\n* comparison is **component-wise**: shared precise Darwin births must agree; otherwise compatible\n  shared components preserve legacy matching, and no shared component -- including "could not read" -- is UNKNOWN (fail-safe),\n  never mismatch evidence. "Unreadable" and "different" travel different\n  paths: the first must not reap a live owner, the second must.\n\nThe session-level test drives the exact production wiring\n(``run_channel_session`` over in-memory MCP streams, a fake daemon on a real\nUnix socket -- the harness from tests/daemon/channels/mcp/lifecycle/test_mcp_channel_restart.py) with a\ngenuinely alive owner; the unit-level tests pin marker stability across\nTZ/LC environments and the unreadable-vs-mismatch verdict split.\n'
+'Layer-1 client-side contract: the Channel owner fence vs marker environments.\n\nSibling of tests/daemon/sessions/test_session_carrier_protocol_contract.py: same layer (no\nreal TUI, no PTY, no terminal), but pinned on the *client* side of the carrier\n(``mobe.mcp.channel``) instead of the daemon-side verdicts.\n\nThe defect this file pinned (measured on Darwin, E2E-008/E2E-010 family): the\nmanaged-launch owner fence compared a process-birth marker captured by the\nlauncher (``mobe agent start`` / the probe) against markers re-read by the stdio\nchild. On macOS the marker came from ``ps -o lstart=``, whose output is\n**local-time text** -- it changes with the reader\'s TZ/LC environment:\n\n    $ ps -o lstart= -p $$                      -> Tue Aug 18 11:56:43 2026\n    $ TZ=UTC ps -o lstart= -p $$               -> Tue Aug 18 03:56:43 2026\n    $ TZ=America/New_York ps -o lstart= -p $$  -> Mon Aug 17 23:56:43 2026\n\nThe launcher and the Claude-Code-spawned child do not share one environment\n(GUI-launched apps carry no shell TZ; Claude Code sanitizes what it passes to\nMCP children), so the same live owner read as two different "identities".\nThe fence then classified IDENTITY_MISMATCH, and after the grace window it\nunregistered and force-exited a child whose owner was still alive -- the\n"Channel client exited before current-generation confirmation" /\n"CC TUI exited before registration" symptom.\n\nThe fix this file now guards:\n\n* markers are **multi-component** (``scheme:value`` joined by ``;``) and every\n  component source is environment-invariant (native ``proc_pidinfo`` start\n  time on Darwin, procfs ticks on Linux, and a TZ/LC-pinned ps fallback), so\n  the marker is a function of the process birth alone;\n* comparison is **component-wise**: shared precise Darwin births must agree; otherwise compatible\n  shared components preserve legacy matching, and no shared component -- including "could not read" -- is UNKNOWN (fail-safe),\n  never mismatch evidence. "Unreadable" and "different" travel different\n  paths: the first must not reap a live owner, the second must.\n\nThe session-level test drives the exact production wiring\n(``run_channel_session`` over in-memory MCP streams, a fake daemon on a real\nUnix socket -- the harness from tests/daemon/channels/mcp/lifecycle/test_mcp_channel_restart.py) with a\ngenuinely alive owner; the unit-level tests pin marker stability across\nTZ/LC environments and the unreadable-vs-mismatch verdict split.\n'
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import os
@@ -20,14 +20,14 @@ import pytest
 from mcp.client.session import ClientSession
 from mcp.shared.memory import create_client_server_memory_streams
 
-from hyprial.daemon.impl.mcp import (
+from mobe.core.edge.api.mcp import (
     StatelessDaemonProxy,
     UnixDaemonConnectionFactory,
     run_channel_session,
 )
-from hyprial.daemon.impl.mcp.channel import ownership as channel_module
-from hyprial.daemon.impl.mcp.channel import loops as channel_loops
-from hyprial.daemon.impl.mcp.channel.ownership import (
+from mobe.core.edge.api.mcp.channel import ownership as channel_module
+from mobe.core.edge.api.mcp.channel import loops as channel_loops
+from mobe.core.edge.api.mcp.channel.ownership import (
     _identity_components,
     _owner_process_status,
     _OwnerProcessStatus,
@@ -136,7 +136,7 @@ class FakeDaemon:
 def sock_path() -> Iterator[Path]:
     # AF_UNIX paths are length-capped (~104 bytes on macOS); pytest's tmp_path
     # is too long, so bind under a short private temp dir instead.
-    directory = Path(tempfile.mkdtemp(dir=hyprial_test_tmp_root(), prefix="hyprialown"))
+    directory = Path(tempfile.mkdtemp(dir=mobe_test_tmp_root(), prefix="mobeown"))
     try:
         yield directory / "d.sock"
     finally:

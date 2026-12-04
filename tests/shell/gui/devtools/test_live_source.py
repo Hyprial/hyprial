@@ -1,11 +1,11 @@
-# Decision record (hyprial gui --live-source, PR 5, 2026-11-17):
+# Decision record (mobe gui --live-source, PR 5, 2026-11-17):
 # - Two independent switches. --live-source selects the Vite dev server behind
 #   the host, --with-dev-tools the tool layer; the positional `dev` is an alias
 #   for both and combining it with either flag changes nothing. The table case
 #   reads every combination off the real plan: live source is the presence of
 #   the Vite child argv, hot_reload equals it, and mode is "dev" exactly when
 #   both switches are on.
-# - --gui-home and HYPRIAL_DEV_GUI_HOME belong to live source: the option is an
+# - --gui-home and MOBE_DEV_GUI_HOME belong to live source: the option is an
 #   INVALID_ARGUMENT naming --live-source without it, the variable is ignored.
 # - With both switches the host argv also names the Swagger UI directory of the
 #   project (--docs-assets), but only when both files are there: a stale
@@ -25,13 +25,13 @@ import jsonschema
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common.root import app as cli_root
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.backend import config as backend_config
-from hyprial.shell.impl.gui.backend import source as backend_source
-from hyprial.shell.impl.gui.errors import GuiError
+import mobe.cli.runtime.entry  # noqa: F401
+from mobe.kernel import ipc_errors
+from mobe.cli.commands.common.root import app as cli_root
+from mobe.gui import launcher
+from mobe.gui.backend import config as backend_config
+from mobe.gui.backend import source as backend_source
+from mobe.gui.errors import GuiError
 from tests.shell.gui.backend import test_source_session as fixtures
 from tests.shell.gui.devtools.test_plan import source_plan
 from tests.shell.gui.lifecycle.test_gui_launcher import _fake_inspect, _project
@@ -87,7 +87,7 @@ def plan_with_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, action: str,
     monkeypatch.setattr(launcher, "_assert_port_free", lambda host, port: None)
     monkeypatch.setattr(launcher, "discover_source_repo", lambda **k: pytest.fail("an explicit home must not discover"))
     environ = {
-        "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+        "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
         "HARNESS_STATE_DIR": str(tmp_path / "state"),
         "PATH": "/usr/bin",
         **options.pop("environ", {}),
@@ -112,14 +112,14 @@ def test_gui_home_needs_live_source(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 def test_the_dev_home_variable_is_read_only_with_live_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     home, project = explicit_home(tmp_path)
-    environ = {"HYPRIAL_DEV_GUI_HOME": str(home)}
+    environ = {"MOBE_DEV_GUI_HOME": str(home)}
     live = plan_with_home(tmp_path, monkeypatch, "", live_source=True, environ=environ, inspected=project)
     assert live.project.home == home.resolve()
     monkeypatch.setattr(launcher, "_assert_port_free", lambda host, port: None)
     own = _project(tmp_path)
     built = launcher.build_plan(
         "",
-        environ={"HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock", "HARNESS_STATE_DIR": str(tmp_path / "state"), **environ},
+        environ={"MOBE_GUI_BACKEND_DRIVER": "contract-mock", "HARNESS_STATE_DIR": str(tmp_path / "state"), **environ},
         cwd=tmp_path,
         inspect=_fake_inspect(own),
         with_dev_tools=True,
@@ -204,7 +204,7 @@ def test_a_live_source_session_without_tools_reports_it(monkeypatch: pytest.Monk
         assert isinstance(payload["assets_pid"], int)
         argv = captured["frontend"]["argv"]
         assert "--live-upstream" in argv and "--dev-tools" not in argv
-        assert not [name for name in captured["assets"]["env"] if name.startswith("HYPRIAL_GUI_")]
+        assert not [name for name in captured["assets"]["env"] if name.startswith("MOBE_GUI_")]
         lines = launcher.render_startup(payload).splitlines()
         assert f"  live source: {payload['gui_home']} (edits reload in the browser)" in lines
     finally:

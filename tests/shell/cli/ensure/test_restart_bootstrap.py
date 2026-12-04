@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.daemon import restart
+from mobe.kernel import ipc_errors
+from mobe.cli.commands.daemon import restart
 
 from .conftest import refusal
 

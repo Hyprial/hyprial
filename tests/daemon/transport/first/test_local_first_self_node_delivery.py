@@ -19,15 +19,15 @@ from tests.support.runtime._owned_applications import owned_applications as owne
 
 from pathlib import Path
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.links.local_link import LocalFirstDeliveryTransport
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.domain.messaging.inbox.links.local_link import LocalFirstDeliveryTransport
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 NODE = "node-1"
 OWNER = "op"

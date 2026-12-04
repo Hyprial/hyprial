@@ -14,7 +14,7 @@ function fixture() {
   const directory = mkdtempSync(join(tmpdir(), 'gui-request-architecture-'));
   mkdirSync(join(directory, 'contract/daemon-request'), { recursive: true });
   writeFileSync(join(directory, 'contract/daemon-request/openapi.json'), JSON.stringify({
-    'x-hyprial-methods': [
+    'x-mobe-methods': [
       { name: 'agent.list', mutates: false },
       { name: 'agent.create', mutates: true },
       { name: 'message.send.key_lookup', mutates: false },

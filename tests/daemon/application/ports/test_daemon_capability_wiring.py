@@ -17,7 +17,7 @@ whose scope names the resource allows it; a withdrawal takes effect on the very
 next call; and the host-local path plus a verified NATIVE caller keep today's
 behaviour (no caller identity is imposed).  ``tool-surface``/``shared-path``/
 ``isolation`` have no daemon entry point in this build -- they stay decision
-layer + CLI, which the module docstring of ``hyprial.agents.enforcement``
+layer + CLI, which the module docstring of ``mobe.agents.enforcement``
 states.
 """
 
@@ -34,18 +34,18 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import (
+from mobe.core.app.application import (
     DaemonApplication,
     DaemonRequestError,
 )
-from hyprial.daemon.impl.application.messaging import orgfs_bridge
-from hyprial.daemon.impl.application.messaging.orgfs_bridge import (
+from mobe.core.app.application.messaging import orgfs_bridge
+from mobe.core.app.application.messaging.orgfs_bridge import (
     _ORG_CONTEXT_READ_METHODS,
 )
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 NODE = "node-1"
 OWNER = "op"
@@ -139,7 +139,7 @@ def _application(
         state_dir=tmp_path,
         socket_path=tmp_path / "daemon.sock",
         node_id=NODE,
-        hyprial_home=home,
+        mobe_home=home,
         owner=OWNER,
         **_app_injections(),
     )

@@ -8,7 +8,7 @@ Base: `dev` at `d5888f183bf11594987a8eb9556a8933e3152551`
 
 ## 1. Decision and non-goals
 
-When a harness can next accept input, Hyprial injects one rendered snapshot of all
+When a harness can next accept input, mobe injects one rendered snapshot of all
 currently eligible inbox items for that actor. The snapshot contains full bodies when
 the configured inline budget permits. A larger snapshot is written to one private
 spill file and the injection contains item headers, summaries, and the path.
@@ -25,7 +25,7 @@ not create a second inbox or a durable batch ledger.
 
 ## 2. Placement and dependency direction
 
-Add the deep module `hyprial.daemon.impl.inbox.batch`:
+Add the deep module `mobe.core.domain.messaging.inbox.batch`:
 
 - `contract.py`: immutable snapshot/item/render result types, wire projection, class
   and expected-action classification;
@@ -62,7 +62,7 @@ presentation authority. TypeScript connectors must delete local `formatBatch` an
 `injectionBlock` implementations. All model-facing text is the daemon-returned
 `delivery.text`.
 
-The shell implements `hyprial message batch` in
+The shell implements `mobe message batch` in
 `shell/impl/cli/commands/message/observe/batch.py` as a thin `CliResult` command registered by
 `runtime/entry.py` and rendered through `shell/impl/cli/output`; it must not import or
 copy the renderer. Publish method/shape and the pending-list notice semantic change in
@@ -156,7 +156,7 @@ response keys, worker-channel exposure, and `inbox-batch-v1` format.
 
 The cursor is opaque to clients. It is canonical JSON encoded as URL-safe base64 and
 MACed with the installation's existing persistent node identity secret (domain-separated
-with `hyprial/inbox-batch/v1`). This key survives daemon restart; the cursor creates no
+with `mobe/inbox-batch/v1`). This key survives daemon restart; the cursor creates no
 new batch ledger or authority. It encodes and authenticates:
 
 - format/schema version and canonical actor/consumer-key digest;
@@ -315,7 +315,7 @@ renderer never emits `harness_read_body` guidance for an inline body.
 
 The default aggregate inline budget is 16 KiB of UTF-8 rendered item data, including
 headers, summaries, bodies, delimiters, and footer. The daemon reads
-`HYPRIAL_INBOX_BATCH_INLINE_BYTES` once at startup. Valid values are 1024 through
+`MOBE_INBOX_BATCH_INLINE_BYTES` once at startup. Valid values are 1024 through
 1048576 inclusive; an invalid value is a loud startup configuration error. Tests set it
 only inside an isolated daemon environment.
 
@@ -413,11 +413,11 @@ summary-only; each actual model-input edge consumes `message.pending.batch` and 
 | Claude Code interactive MCP Channel: `mcp/channel/adapter.py` -> `mcp/wake.py` -> `mcp/channel/notifier.py` | Count/first-ID prompt sent as `notifications/claude/channel` | Adapter fetches one batch at the due wake edge. `WakeCommand.prompt` is exactly `delivery.text`; meta carries only cursor/delivery identity. `harness_read` returns the same batch schema and marks the cursor consumed instead of causing another pointer prompt. |
 | DSH interactive: `harnesses/dsh_tui/carrier.py` using `ClaudeChannelAdapter` and `WakeCoordinator` | Wraps the shared pointer prompt in `[Harness Network]` and sends it to the plugin | Inherits the same batch/custody implementation. The plugin prompt is exactly `delivery.text`; remove its redundant local `[Harness Network]` prefix so the daemon renderer is byte-authoritative. |
 | Pi interactive attach: `pi_harness_attach.ts` | Locally parses pending rows, formats summaries, and calls `sendUserMessage(..., followUp)` | Keep pending-list/wait as doorbell. After turn-start acceptance call `message.pending.batch`, inject `delivery.text`, and retain `cursor` plus returned IDs for existing turn-end/settle-hint handling. Delete local `PendingMessage`, `injectionBlock`, and `formatBatch` presentation logic. |
-| Pi managed/headless tool bridge: `pi_harness_bridge.ts` | `harness_read` returns `message.pending.list` summaries | `harness_read` invokes `message.pending.batch`; its tool result is the shared schema/text. No TypeScript rendering. |
+| Pi managed/headless tool bridge: `pi_mobe.ts` | `harness_read` returns `message.pending.list` summaries | `harness_read` invokes `message.pending.batch`; its tool result is the shared schema/text. No TypeScript rendering. |
 | Managed worker channel: `harnesses/turn_delivery/channel/worker_channel.py`, kernel `contracts/channels/worker_channel.py`, MCP server | Claude/Codex workers receive tools whose `harness_read` lists summaries | Permit `message.pending.batch`; MCP `harness_read` calls it. Identity/session fencing is unchanged. The worker channel transports the response and never formats it. |
 | Daemon-managed model turn dispatch: `runtime/reconcile.py`, carrier contract, and `harnesses/streaming/process.py` | Creates one `HarnessDelivery` per inbox row, then `StreamingTurnProcess` calls `client.query(delivery_prompt(current))`; covers Claude Agent SDK, headless Codex app-server, headless Pi RPC, and other model streaming connectors | Capture one batch per idle actor and enqueue one batch delivery whose message is already the complete `delivery.text` and whose immutable cursor/member IDs are retained. At the final model boundary, a delivery with `batch_cursor` calls `client.query(current.message)` directly; it must not pass through scalar `delivery_prompt` and acquire a second header. Result/turn reporting remains per member. Mechanism hook requests remain scalar, isolated, and continue through their existing `delivery_prompt`/hook-text protocol. |
 | Codex interactive app-server carrier: `harnesses/codex/carrier.py` plus `carrier/codex_carrier_store.py` | Fetches a list, locally renders one summary block per row, and starts one native turn per message | Reserve one cursor with all member IDs, start one native turn with `delivery.text`, and persist cursor-to-member correlation in the existing carrier store. `settle_hint`/ack still run once per member. Store schema records `inbox-batch-v1`; it does not become an inbox. |
-| CLI: shell message commands | `query` is read-only metadata and `read` reads one body | Add `hyprial message batch --from ACTOR [--cursor CURSOR | --after-cursor CURSOR] [--json]`. It calls the daemon API. Human output is `delivery.text`; JSON output is exactly one response object through `CliResult`. |
+| CLI: shell message commands | `query` is read-only metadata and `read` reads one body | Add `mobe message batch --from ACTOR [--cursor CURSOR | --after-cursor CURSOR] [--json]`. It calls the daemon API. Human output is `delivery.text`; JSON output is exactly one response object through `CliResult`. |
 | Python/TypeSafe mechanism worker and turn-hook frames | Receives structured machine payloads, intentionally bypassing model injection rendering | Do **not** concatenate these protocol frames with model text. The runtime keeps the existing `mechanism_of(...)=python_worker` and hook-request exclusions. A later protocol version may define structured multi-request frames; until then this is an explicit non-model exemption, not a connector-specific renderer. |
 
 There is no separate Claude Agent SDK renderer after this change: its direct delivery is
@@ -458,12 +458,12 @@ result path remains unchanged for hooks and Python/TypeSafe workers.
 
 ## 9. CLI and skill changes
 
-`hyprial message batch` requires the local actor through `--from`, following
+`mobe message batch` requires the local actor through `--from`, following
 existing sender-claim rules for an operator. Non-JSON
 stdout is the canonical `delivery.text`. Warnings and spill notices go to stderr only.
 `--json` emits exactly one object with `ok`; `ok:false` exits 1.
 
-Update `.agents/skills/hyprial-workflow/SKILL.md` and any inbox guidance:
+Update `.agents/skills/mobe-workflow/SKILL.md` and any inbox guidance:
 
 - a channel notification is now the batch content, not a reason to request each body;
 - consume one batch once;
@@ -475,8 +475,8 @@ Update `.agents/skills/hyprial-workflow/SKILL.md` and any inbox guidance:
 
 ## 10. RED/GREEN proof plan
 
-All tests isolate `HOME`, `HYPRIAL_HOME`, `HARNESS_STATE_DIR`,
-`HARNESS_SOCKET_PATH`, and set `HYPRIAL_NETWORK_ISOLATED=1` for a daemon. They do not
+All tests isolate `HOME`, `MOBE_HOME`, `HARNESS_STATE_DIR`,
+`HARNESS_SOCKET_PATH`, and set `MOBE_NETWORK_ISOLATED=1` for a daemon. They do not
 read or touch a production socket.
 
 RED tests must prove:
@@ -564,7 +564,7 @@ none of it is silent:
 
 1. **Cursor MAC key.** This tree has no reusable node-identity secret helper,
    so `batch.cursor.cursor_key` derives the key from this installation's inbox
-   identity: `sha256("hyprial/inbox-batch/v1\n<node id>\n<resolved inbox db path>")`.
+   identity: `sha256("mobe/inbox-batch/v1\n<node id>\n<resolved inbox db path>")`.
    It is persistent across daemon restart, domain-separated, and never leaves
    the daemon; the cursor additionally binds the actor, and the IPC handler
    checks the authenticated caller, so another actor's cursor cannot be used.

@@ -6,18 +6,18 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.shell.impl.gui.host.web.assets import AssetTree, AssetRootError
-from hyprial.shell.impl.gui.install import resources
+from mobe.gui.host.web.assets import AssetTree, AssetRootError
+from mobe.gui.install import resources
 from tests.shell.gui.host.support import host_config, run_gateway
 
 COMMIT = "a" * 40
-REMOTE = "https://example.invalid/hyprial.git"
+REMOTE = "https://example.invalid/mobe.git"
 
 
 def build_root(tmp_path: Path, *, manifest: bool) -> Path:
     root = tmp_path / "gui"
     (root / "assets").mkdir(parents=True, exist_ok=True)
-    (root / "index.html").write_text("<!doctype html><title>Hyprial</title>")
+    (root / "index.html").write_text("<!doctype html><title>mobe</title>")
     (root / "favicon.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
     (root / "assets" / "app-abc123.js").write_text("console.log('app');")
     (root / "assets" / "app-abc123.css").write_text("body{margin:0}")
@@ -46,7 +46,7 @@ def get(tmp_path: Path, path: str, *, method: str = "GET", manifest: bool = True
 def test_the_index_is_served_at_the_root_without_caching(tmp_path: Path) -> None:
     reply = get(tmp_path, "/")
     assert reply.status == 200
-    assert reply.raw == "<!doctype html><title>Hyprial</title>"
+    assert reply.raw == "<!doctype html><title>mobe</title>"
     assert reply.headers["content-type"] == "text/html; charset=utf-8"
     assert reply.headers["cache-control"] == "no-store"
     assert reply.headers["x-content-type-options"] == "nosniff"
@@ -68,7 +68,7 @@ def test_hashed_assets_are_immutable_and_typed(tmp_path: Path) -> None:
 def test_an_unknown_route_without_an_extension_falls_back_to_the_index(tmp_path: Path) -> None:
     for path in ("/agents", "/agents/42", "/assets/", "/daemon"):
         reply = get(tmp_path, path)
-        assert reply.status == 200 and "Hyprial" in reply.raw, path
+        assert reply.status == 200 and "mobe" in reply.raw, path
         assert reply.headers["cache-control"] == "no-store"
 
 
@@ -95,7 +95,7 @@ def test_the_old_placeholder_business_prefix_is_just_another_missing_path(tmp_pa
     reply = get(tmp_path, "/api/gui/v1/x.json")
     assert (reply.status, reply.json["code"]) == (404, "NOT_FOUND")
     spa = get(tmp_path, "/api/gui/v1/x")
-    assert spa.status == 200 and "Hyprial" in spa.raw
+    assert spa.status == 200 and "mobe" in spa.raw
 
 
 def test_the_host_and_origin_rule_applies_to_static_paths(tmp_path: Path) -> None:
@@ -114,7 +114,7 @@ def test_the_launcher_health_probe_reports_hosted_data_and_asset_provenance(tmp_
     assert reply.status == 200
     assert reply.json == {
         "ok": True,
-        "service": "hyprial-gui",
+        "service": "mobe-gui",
         "mode": "production",
         "dataMode": "hosted",
         "driver": "daemon",
@@ -248,7 +248,7 @@ def test_dot_segments_are_normalised_and_cannot_climb_above_the_root(tmp_path: P
         return [await gateway.raw(raw) for raw in (b"/../etc/passwd", b"/assets/../../x.js", b"/./index.html", b"/assets/../index.html")]
 
     first, climbing, dotted, parent = run_gateway(scenario, assets=holder)
-    assert first[0] == 200 and b"Hyprial" in first[2]
+    assert first[0] == 200 and b"mobe" in first[2]
     assert climbing[0] == 404 and b"secret" not in climbing[2]
     assert dotted[0] == 200 and parent[0] == 200
 
@@ -293,7 +293,7 @@ def test_the_tool_prefix_is_a_host_404_without_developer_tools(tmp_path: Path, m
     app = tool_get(tmp_path, "/assets/app-abc123.js", manifest=manifest, dev_tools=False)
     assert app.status == 200 and app.raw == "console.log('app');"
     index = tool_get(tmp_path, "/agents", manifest=manifest, dev_tools=False)
-    assert index.status == 200 and "Hyprial" in index.raw
+    assert index.status == 200 and "mobe" in index.raw
 
 
 @pytest.mark.parametrize("manifest", [True, False])

@@ -13,7 +13,7 @@ PARAMS = {"provider": "deepseek", "secret": KEY, "model": "test-model"}
 
 
 def api():
-    return importlib.import_module("hyprial.daemon.impl.model_probe")
+    return importlib.import_module("mobe.core.runtime.agent.model_probe")
 
 
 def completion(protocol="openai-completions"):
@@ -104,7 +104,7 @@ def test_invalid_fields_never_dispatch(change):
 
 
 def test_total_deadline_cancels_slow_response_and_closes_stream(monkeypatch):
-    network = importlib.import_module("hyprial.daemon.impl.model_probe.network")
+    network = importlib.import_module("mobe.core.runtime.agent.model_probe.network")
     monkeypatch.setattr(network, "DEADLINE_SECONDS", 0.03)
     closed = []
 
@@ -135,6 +135,6 @@ def test_transport_error_never_leaks_request_or_retries():
 
 
 def test_probe_deadline_leaves_time_for_the_default_http_envelope():
-    from hyprial.daemon.impl.model_probe.network import DEADLINE_SECONDS
-    from hyprial.shell.impl.request_http.config import DEFAULT_BUDGETS
+    from mobe.core.runtime.agent.model_probe.network import DEADLINE_SECONDS
+    from mobe.core.edge.api.request_http.config import DEFAULT_BUDGETS
     assert DEADLINE_SECONDS <= DEFAULT_BUDGETS["requestTimeoutSeconds"] - 5

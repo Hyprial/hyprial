@@ -21,9 +21,9 @@ import time
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.gui import launcher, termination
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.gui import launcher, termination
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.windows_suite.host import pid_alive
 
 POSIX = pytest.mark.skipif(
@@ -39,7 +39,7 @@ def test_termination_guard_translates_and_restores_in_a_real_process() -> None:
         import os
         import signal
         import time
-        from hyprial.shell.impl.gui import termination
+        from mobe.gui import termination
 
         previous = signal.getsignal(signal.SIGTERM)
         try:
@@ -109,8 +109,8 @@ def test_cli_sigterm_reclaims_recorded_child_process_groups(tmp_path: Path) -> N
         from types import SimpleNamespace
         import typer
 
-        from hyprial.shell.impl.cli.commands.gui import commands
-        from hyprial.shell.impl.gui import launcher
+        from mobe.cli.commands.gui import commands
+        from mobe.gui import launcher
 
         marker = Path(sys.argv[1])
         child_code = "import time; time.sleep(60)"
@@ -339,9 +339,9 @@ def test_cli_signal_during_blocking_opener_reclaims_children(
         import time
         import typer
 
-        from hyprial.shell.impl.cli.commands.gui import commands
-        from hyprial.shell.impl.gui import launcher
-        from hyprial.shell.impl.gui.backend.admission import SourceAdmission
+        from mobe.cli.commands.gui import commands
+        from mobe.gui import launcher
+        from mobe.gui.backend.admission import SourceAdmission
 
         home = Path(sys.argv[1])
         home.mkdir(parents=True, exist_ok=True)
@@ -354,7 +354,7 @@ def test_cli_signal_during_blocking_opener_reclaims_children(
             "sock.bind(('127.0.0.1', 0))\\n"
             "sock.listen()\\n"
             "open(sys.argv[1], 'w').write(str(sock.getsockname()[1]))\\n"
-            "print('HYPRIAL_GUI_READY ' + json.dumps({'service': 'hyprial-gui', "
+            "print('MOBE_GUI_READY ' + json.dumps({'service': 'mobe-gui', "
             "'mode': 'production', 'dataMode': 'hosted', 'driver': 'contract-mock', "
             "'backendConfigured': True, 'session': 'launch-required', "
             "'host': '127.0.0.1', 'port': 4173, 'url': 'http://127.0.0.1:4173'}), flush=True)\\n"
@@ -647,8 +647,8 @@ def test_cli_signal_before_startup_json_exits_143_or_130(
         import time
         import typer
 
-        from hyprial.shell.impl.cli.commands.gui import commands
-        from hyprial.shell.impl.gui import launcher
+        from mobe.cli.commands.gui import commands
+        from mobe.gui import launcher
 
         class _Runtime:
             @staticmethod

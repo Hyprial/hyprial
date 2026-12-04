@@ -27,7 +27,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from tests.daemon.orgfs.contracts.support.network import FakeNetwork, FakeSession
 from tests.daemon.orgfs.runtime_state.support import Peer, Peers
@@ -140,9 +140,9 @@ def shared_space(peers: Peers, owner: Peer, *members: Peer, name: str = "team", 
 def open_state_peers(tmp_path, monkeypatch: pytest.MonkeyPatch) -> Iterator[StatePeers]:
     """Isolated home and a :class:`StatePeers` closed after the test (fixture body)."""
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     group = StatePeers(tmp_path / "nodes")
     try:
         yield group

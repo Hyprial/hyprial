@@ -3,6 +3,12 @@
 This module imports common workflow readers from github_gate_policy.py in one
 direction.  Keeping these rules together prevents required-check ownership,
 selector behavior, and the scheduled backstop from drifting apart.
+
+The publish job of pypi-publish.yml may hold id-token: write to exchange an
+OpenID Connect token with PyPI in the approval-gated environment pypi
+(owner 2026-12-03, D2 in docs/design/pypi-release-stable-2026-12-03.md).
+The evaluate job of architecture-review.yml may hold statuses: write to
+publish a commit status (owner approval for #222).
 """
 
 from __future__ import annotations
@@ -31,12 +37,13 @@ PR_HYGIENE_PR_TYPES = GATE_PR_TYPES | {"edited"}
 BACKSTOP_BRANCHES = frozenset({"dev", "main"})
 TRIGGER_FILTERS = ("paths", "paths-ignore", "branches-ignore")
 NIGHTLY_TRIGGER_FILTERS = ("paths", "paths-ignore", "branches", "branches-ignore", "tags", "tags-ignore")
-PR_ONLY_CANCEL = "${{ github.event_name == 'pull_request' }}"
+GATE_CANCEL_IN_PROGRESS = "${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev') }}"
 REQUIRED_CONCURRENCY_GROUPS = {
     GATE_FILE: "gate-${{ github.event.pull_request.number || github.ref }}",
     PR_HYGIENE_FILE: "pr-hygiene-${{ github.event.pull_request.number }}",
 }
 JOB_TOKEN_SCOPES = frozenset({"contents", "pull-requests"})
+OIDC_PUBLISH_JOBS = {("pypi-publish.yml", "publish"): "pypi"}
 STRICT_PREAMBLE = "set -euo pipefail"
 RUN_TOKEN = "${{ github.token }}"
 LIVE_PULL_REQUEST_API = "repos/${GITHUB_REPOSITORY}/pulls/"
@@ -211,7 +218,29 @@ def cancel_policy_offenders(documents: dict[str, dict[str, Any]]) -> list[Findin
     gate = documents.get(GATE_FILE) or {}
     block = gate.get("concurrency")
     cancel = block.get("cancel-in-progress") if isinstance(block, dict) else None
-    return [] if cancel == PR_ONLY_CANCEL else [Finding(GATE_FILE, 0, f"concurrency.cancel-in-progress is {cancel!r}, must be {PR_ONLY_CANCEL!r}")]
+    return [] if cancel == GATE_CANCEL_IN_PROGRESS else [Finding(GATE_FILE, 0, f"concurrency.cancel-in-progress is {cancel!r}, must be {GATE_CANCEL_IN_PROGRESS!r}")]
+
+
+def environment_name(job: dict[str, Any]) -> str | None:
+    """Return the name of the environment a job runs in, if it declares one."""
+
+    declared = job.get("environment")
+    if isinstance(declared, dict):
+        declared = declared.get("name")
+    return declared if isinstance(declared, str) else None
+
+
+def oidc_grant_allowed(name: str, job_name: str, job: dict[str, Any], scope: str, level: Any) -> bool:
+    """Return whether an id-token grant is the registered PyPI publishing exception."""
+
+    expected = OIDC_PUBLISH_JOBS.get((name, job_name))
+    return scope == "id-token" and level == "write" and expected is not None and environment_name(job) == expected
+
+
+def commit_status_grant_allowed(name: str, job_name: str, scope: str, level: Any) -> bool:
+    """Return whether a grant is the architecture review commit status exception."""
+
+    return (name, job_name, scope, level) == ("architecture-review.yml", "evaluate", "statuses", "write")
 
 
 def job_permission_offenders(document: dict[str, Any], name: str) -> list[Finding]:
@@ -224,6 +253,10 @@ def job_permission_offenders(document: dict[str, Any], name: str) -> list[Findin
             found.append(Finding(name, 0, f"job {job_name} permissions {declared!r} is not a scope mapping"))
             continue
         for scope, level in declared.items():
+            if oidc_grant_allowed(name, job_name, job, scope, level) or commit_status_grant_allowed(
+                name, job_name, scope, level
+            ):
+                continue
             if scope not in JOB_TOKEN_SCOPES or level != "read":
                 found.append(Finding(name, 0, f"job {job_name} permissions grants {scope}: {level}; only contents and pull-requests may be read"))
     return found
@@ -382,7 +415,7 @@ def nightly_workflow_offenders(documents: dict[str, dict[str, Any]]) -> list[Fin
         found.append(Finding(name, 0, "nightly-pytest must install Node 24 exactly once"))
     pi_setup = [step for step in steps if step.get("name") == "Install the pinned Pi SDK"]
     pi_script = str(pi_setup[0].get("run", "")) if len(pi_setup) == 1 else ""
-    if len(pi_setup) != 1 or "@earendil-works/pi-coding-agent@0.85.1" not in pi_script or '$(pi --version)" = "0.85.1"' not in pi_script or "HYPRIAL_REQUIRE_PI_SDK=1" not in pi_script:
+    if len(pi_setup) != 1 or "@earendil-works/pi-coding-agent@0.85.1" not in pi_script or '$(pi --version)" = "0.85.1"' not in pi_script or "MOBE_REQUIRE_PI_SDK=1" not in pi_script:
         found.append(Finding(name, 0, "nightly-pytest must install and require Pi SDK 0.85.1"))
     upload = [step for step in steps if "upload-artifact" in str(step.get("uses", ""))]
     if len(upload) != 1 or upload[0].get("timeout-minutes") != 5:

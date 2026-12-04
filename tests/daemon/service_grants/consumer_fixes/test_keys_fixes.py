@@ -19,9 +19,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.service_grants.consumer import GrantConsumer
-from hyprial.daemon.impl.service_grants.consumer import keys as keys_module
-from hyprial.identity import read_user_provider_value
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer
+from mobe.core.domain.cells.service_grants.consumer import keys as keys_module
+from mobe.identity import read_user_provider_value
 from tests.daemon.service_grants.consumer.support import (
     KEY_FIELD,
     ORG,
@@ -111,7 +111,7 @@ def test_a_new_entry_never_goes_through_the_merging_writer(
 ) -> None:
     """A first write is create-only; the merging writer is never the one that creates the entry."""
 
-    from hyprial.identity import SecretResolver
+    from mobe.identity import SecretResolver
 
     grant_key(world)
     calls: list[str] = []
@@ -139,7 +139,7 @@ def replace_credential(world: dict[str, Any], grant_id: str, *, secret: str) -> 
 
     import base64
 
-    from hyprial.identity import SealedEnvelope
+    from mobe.identity import SealedEnvelope
 
     raw = world["store"].read_service_grant(ORG, "alice", grant_id)
     assert raw is not None and raw["service"] is not None

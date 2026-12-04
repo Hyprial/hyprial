@@ -16,19 +16,19 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.operations.session_ports import (
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.app.operations.session_ports import (
     HeartbeatSessionCommand,
     RefreshSessionCommand,
     UnregisterSessionCommand,
 )
-from hyprial.daemon.impl.session_actor import SessionActor
-from hyprial.identity.impl.agents.actor.ports import (
+from mobe.core.runtime.harness.session_actor import SessionActor
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     AgentBindingProjection,
     BindAgentCommand,
 )
-from hyprial.kernel import PortCommandRejected
-from hyprial.kernel.impl.contracts.ports import PortAdmission
+from mobe.kernel import PortCommandRejected
+from mobe.kernel.impl.contracts.ports import PortAdmission
 
 from ..support import (
     ACTOR,
@@ -360,7 +360,7 @@ def test_the_first_refresh_of_a_new_daemon_generation_still_binds_durably(tmp_pa
 def test_a_refresh_after_lease_expiry_binds_durably_again(tmp_path: Path) -> None:
     # Review on #1171: an expired lease drops the runtime binding, so the
     # recovery refresh must re-decide it durably rather than go light.
-    from hyprial.daemon.impl.operations.session_ports import (
+    from mobe.core.app.operations.session_ports import (
         SessionLeaseElapsedCommand,
         SessionLeaseExpired,
     )

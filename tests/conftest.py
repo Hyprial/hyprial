@@ -65,7 +65,7 @@ Windows is UNKNOWN. POSIX keeps the previous order and adds no collection.
 Decision (2026-11-26): ``pytest_configure`` forwards to
 ``tests.support.windows_suite.watchdog.configure``, which registers the ledger,
 watchdogs, ``os.kill`` interceptor and ACL probe only when
-``HYPRIAL_TEST_LEDGER_DIR`` is set; without it the call does nothing.
+``MOBE_TEST_LEDGER_DIR`` is set; without it the call does nothing.
 
 Decision (2026-11-26, PR #78 gate run 45792478153): ``_remove_tmp_path`` retries
 ``shutil.rmtree`` for at most ``_RMDIR_RETRY_BACKOFF`` (one second in total)
@@ -87,7 +87,7 @@ so a unit test can exhaust the window without waiting for it.
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import asyncio
 import contextlib
@@ -106,15 +106,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import set_default_registry
-from hyprial.kernel import secure_private_directory
-from hyprial.kernel.impl.primitives.node_identity import mint_node_id
+from mobe.core.domain.cells.kinds.agent import set_default_registry
+from mobe.kernel import secure_private_directory
+from mobe.kernel.impl.primitives.node_identity import mint_node_id
 
 # Warm every known one-time fd owner before any per-test measurement, so a
 # first import mid-suite is not mistaken for a leak.  Importing the daemon
 # package pulls in lark_oapi.ws.client, whose module-level
 # ``asyncio.new_event_loop()`` owns a permanent socketpair.
-import hyprial.daemon.impl.application  # noqa: F401  (import side effect: one-time fds)
+import mobe.core.app.application  # noqa: F401  (import side effect: one-time fds)
 
 from tests.support.runtime.environment import UNIT_USER_ID  # noqa: E402
 _TMP_PATH_STASH = pytest.StashKey[Path]()
@@ -180,20 +180,20 @@ def tmp_path(tmp_path: Path) -> Path:
 
 
 @pytest.fixture(autouse=True)
-def _isolated_hyprial_home(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Run each test inside :func:`isolated_hyprial_home`."""
+def _isolated_mobe_home(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Run each test inside :func:`isolated_mobe_home`."""
 
-    with isolated_hyprial_home(monkeypatch):
+    with isolated_mobe_home(monkeypatch):
         yield
 
 
 @contextlib.contextmanager
-def isolated_hyprial_home(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Keep every unit test away from the operator's ambient hyprial state.
+def isolated_mobe_home(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Keep every unit test away from the operator's ambient mobe state.
 
-    Product commands may only create a home through ``hyprial init``.  Unit tests
+    Product commands may only create a home through ``mobe init``.  Unit tests
     that do not exercise init receive an explicitly-created fixture home;
-    tests may still override HYPRIAL_HOME to verify missing-home behavior.
+    tests may still override MOBE_HOME to verify missing-home behavior.
 
     ⭐ The fixture also supplies a **user identity**, because
     ``resolve_node_owner`` no longer falls back to the host login: without one
@@ -202,12 +202,12 @@ def isolated_hyprial_home(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
     - ``settings.json`` ``owner`` — the shape a real home has after the
       identity migration, so the fixture home looks like a live one.
-    - ``HYPRIAL_USER_ID`` — paired with ``HYPRIAL_OWNER`` (cell model OC1a): the
+    - ``MOBE_USER_ID`` — paired with ``MOBE_OWNER`` (cell model OC1a): the
       cell runtime composes only with a uid authority ``user:u.<sub>``, and
       the owner override alone yields none.
-    - ``HYPRIAL_OWNER`` — also covers tests that build their **own** home (e.g.
+    - ``MOBE_OWNER`` — also covers tests that build their **own** home (e.g.
       the ``adapter remove`` CLI tests seed one) and tests that shell out to
-      ``python -m hyprial.cli``, where a settings file in the *fixture* home is
+      ``python -m mobe.cli``, where a settings file in the *fixture* home is
       not the file the subprocess reads.
 
     ⚠️ Neither alone is enough; the second was found by measurement, not by
@@ -219,14 +219,14 @@ def isolated_hyprial_home(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
     Z-8c (2026-11-15): the fixture explicitly sets both service opt-out
     variables to "0" instead of relying on ambient values — an exported
-    ``HYPRIAL_SERVICE_AUTOINSTALL``/``HYPRIAL_DAEMON_AUTOSTART`` in the
+    ``MOBE_SERVICE_AUTOINSTALL``/``MOBE_DAEMON_AUTOSTART`` in the
     developer's environment must never flip the in-process launch primitive
     into installing real units mid-suite. Tests that exercise auto-install
     opt back in per test with ``monkeypatch.setenv``; product code never
     writes either variable.
     """
 
-    with tempfile.TemporaryDirectory(prefix="hyprial-unit-", dir=hyprial_test_tmp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-unit-", dir=mobe_test_tmp_root()) as raw:
         from tests.support.runtime.environment import WINDOWS_PROFILE_KEYS, isolated_environment
 
         root = Path(raw).resolve()
@@ -241,35 +241,35 @@ def isolated_hyprial_home(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         home = secure_private_directory(root / "home", create=True)
         state = secure_private_directory(root / "state", create=True)
         (home / "settings.json").write_text(
-            json.dumps({"version": 1, "owner": "hyprial-unit-owner"}),
+            json.dumps({"version": 1, "owner": "mobe-unit-owner"}),
             encoding="utf-8",
         )
         # A real home carries its minted node id; the host name is never a
         # fallback (2026-11-20), so the fixture home gets one the same way.
         mint_node_id(home)
-        monkeypatch.setenv("HYPRIAL_OWNER", "hyprial-unit-owner")
-        monkeypatch.setenv("HYPRIAL_USER_ID", UNIT_USER_ID)
-        monkeypatch.setenv("HYPRIAL_HOME", str(home))
+        monkeypatch.setenv("MOBE_OWNER", "mobe-unit-owner")
+        monkeypatch.setenv("MOBE_USER_ID", UNIT_USER_ID)
+        monkeypatch.setenv("MOBE_HOME", str(home))
         # Every daemon a test spawns inherits this: loopback-only, no discovery,
         # forwarding, gossip or usage fetch (2026-09-16 ban on "isolated"
         # daemons that could still reach the tailnet).
-        monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+        monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
         monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-        monkeypatch.setenv("HYPRIAL_SERVICE_AUTOINSTALL", "0")
-        monkeypatch.setenv("HYPRIAL_DAEMON_AUTOSTART", "0")
+        monkeypatch.setenv("MOBE_SERVICE_AUTOINSTALL", "0")
+        monkeypatch.setenv("MOBE_DAEMON_AUTOSTART", "0")
         monkeypatch.delenv("HARNESS_SOCKET_PATH", raising=False)
         monkeypatch.delenv("HARNESS_CONFIG", raising=False)
-        monkeypatch.setenv("HYPRIAL_ZENOH_LISTEN", "")
-        monkeypatch.setenv("HYPRIAL_ZENOH_CONNECT", "")
+        monkeypatch.setenv("MOBE_ZENOH_LISTEN", "")
+        monkeypatch.setenv("MOBE_ZENOH_CONNECT", "")
         # A daemon-managed worker (this very test runner, when pytest runs
         # inside one) exports the session binding the fenced PAC write
         # methods key on.  Without this, ``pac`` CLI tests would silently
         # ride the daemon path in worker contexts and the local human path
         # everywhere else -- the same test, two behaviors, decided by where
         # it runs.  Tests of the worker path set the pair explicitly.
-        monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
-        monkeypatch.delenv("HYPRIAL_WORKER_SESSION_REF", raising=False)
-        monkeypatch.delenv("HYPRIAL_MANAGED_WORKER", raising=False)
+        monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
+        monkeypatch.delenv("MOBE_WORKER_SESSION_REF", raising=False)
+        monkeypatch.delenv("MOBE_MANAGED_WORKER", raising=False)
         try:
             yield
         finally:
@@ -280,7 +280,7 @@ def isolated_hyprial_home(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
 @pytest.fixture
 def actor_host():
-    from hyprial.kernel import create_actor_host
+    from mobe.kernel import create_actor_host
 
     host = create_actor_host()
     yield host
@@ -289,7 +289,7 @@ def actor_host():
 
 @pytest.fixture
 def generation_scheduler():
-    from hyprial.kernel import GenerationScheduler
+    from mobe.kernel import GenerationScheduler
 
     scheduler = GenerationScheduler()
     yield scheduler
@@ -301,8 +301,8 @@ def own_daemon_application(request):  # type: ignore[no-untyped-def]
     """Give one test explicit ownership of a real daemon composition root."""
 
     def own(
-        app: hyprial.daemon.impl.application.DaemonApplication,
-    ) -> hyprial.daemon.impl.application.DaemonApplication:
+        app: mobe.core.app.application.DaemonApplication,
+    ) -> mobe.core.app.application.DaemonApplication:
         def close() -> None:
             app._close()
             app._close_home_lease()
@@ -325,8 +325,8 @@ def _warm_zenoh_runtime() -> None:
     """
 
     try:
-        from hyprial.daemon.impl.transport.zenoh.config import ZenohConfig
-        from hyprial.daemon.impl.transport.zenoh.transport import ZenohTransport
+        from mobe.core.edge.adapters.transport.transport.zenoh.config import ZenohConfig
+        from mobe.core.edge.adapters.transport.transport.zenoh.transport import ZenohTransport
     except Exception:
         return
     # The connection tier only opens when a session genuinely connects, and
@@ -342,8 +342,8 @@ def _warm_zenoh_runtime() -> None:
     try:
         holder = ZenohTransport(ZenohConfig(listen=(address,)))
         guest = ZenohTransport(ZenohConfig(connect=(address,)))
-        registration = holder.declare_queryable("hyprial-warmup/**", lambda _q: b"{}")
-        guest.get("hyprial-warmup/probe", timeout=1.0)
+        registration = holder.declare_queryable("mobe-warmup/**", lambda _q: b"{}")
+        guest.get("mobe-warmup/probe", timeout=1.0)
         registration.close()
     except Exception:
         pass  # warmup is best-effort; the hygiene check names what remains
@@ -658,7 +658,7 @@ class _CiTestProfile:
 
     @pytest.hookimpl(optionalhook=True)
     def pytest_testnodedown(self, node, error):
-        profile = getattr(node, "workeroutput", {}).get("hyprial_ci_profile")
+        profile = getattr(node, "workeroutput", {}).get("mobe_ci_profile")
         if profile is not None:
             self.worker_profiles[node.gateway.id] = profile
         if error is not None:
@@ -722,7 +722,7 @@ class _CiTestProfile:
             },
         }
         if hasattr(session.config, "workeroutput"):
-            session.config.workeroutput["hyprial_ci_profile"] = self.result
+            session.config.workeroutput["mobe_ci_profile"] = self.result
         elif self.is_controller:
             # Phase durations above are summed work across workers, not wall
             # time. The controller GC counters do not describe worker cleanup.
@@ -743,8 +743,8 @@ def pytest_configure(config):
     from tests.support.runtime.environment import ServiceUnitTripwire, real_account_home
 
     config.pluginmanager.register(ServiceUnitTripwire(real_account_home()), "service-unit-tripwire")
-    if os.environ.get("HYPRIAL_CI_PROFILE") == "1":
-        config.pluginmanager.register(_CiTestProfile(config), "hyprial-ci-profile")
+    if os.environ.get("MOBE_CI_PROFILE") == "1":
+        config.pluginmanager.register(_CiTestProfile(config), "mobe-ci-profile")
     from tests.support.windows_suite.watchdog import configure as configure_windows_suite
 
     configure_windows_suite(config)

@@ -1,8 +1,8 @@
 """A successful launch must not replenish the budget of a crash loop."""
 import time
 
-from hyprial.kernel import HarnessLaunchSpec, ProcessLiveness, ProcessLivenessState
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.kernel import HarnessLaunchSpec, ProcessLiveness, ProcessLivenessState
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
 
 class Process:

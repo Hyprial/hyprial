@@ -4,26 +4,26 @@ This contract covers the per-user launchd/systemd owner used by daemon lifecycle
 
 ## Command surface
 
-- `hyprial daemon service install [--yes] [--json]`
-- `hyprial daemon service uninstall [--yes] [--json]`
-- `hyprial daemon service status [--json]`
-- `hyprial init --service | --no-service`
+- `mobe daemon service install [--yes] [--json]`
+- `mobe daemon service uninstall [--yes] [--json]`
+- `mobe daemon service status [--json]`
+- `mobe init --service | --no-service`
 
 Install and uninstall require an interactive confirmation unless `--yes` is present. Unsupported
 platforms fail with exit 1 and JSON code `SERVICE_PLATFORM_UNSUPPORTED`. A supervisor file or
-loaded label that cannot be attributed to the exact Hyprial label/unit and executable fails with
+loaded label that cannot be attributed to the exact mobe label/unit and executable fails with
 `SERVICE_OWNERSHIP_REFUSED`; it is not unloaded, replaced, or removed.
 
 ## Per-home unit identity
 
-The default home — `HYPRIAL_HOME` whose resolved path equals the resolved `$HOME/.hyprial` —
-keeps the fixed launchd label `com.hyprial.hyprial.daemon` and systemd unit `hyprial.service`,
+The default home — `MOBE_HOME` whose resolved path equals the resolved `$HOME/.mobe` —
+keeps the fixed launchd label `com.hyprial.mobe.daemon` and systemd unit `mobe.service`,
 the same unit-file paths, and rendered bytes identical to the pre-per-home templates. Any other
 home inside the operating home derives its identity deterministically: `<id>` is the first 12
 lowercase hex digits of the SHA-256 of the canonical home path (`os.path.realpath`, encoded with
 `os.fsencode`, i.e. the path's UTF-8 filesystem bytes; no Unicode normalization); the launchd
-label is `com.hyprial.hyprial.daemon.<id>`, the systemd unit is `hyprial-<id>.service`, and the
-unit renders `HYPRIAL_SERVICE_UNIT` with its own name. Canonicalization resolves symlinks,
+label is `com.hyprial.mobe.daemon.<id>`, the systemd unit is `mobe-<id>.service`, and the
+unit renders `MOBE_SERVICE_UNIT` with its own name. Canonicalization resolves symlinks,
 trailing slashes, and `.` segments only; the case of existing path components is kept verbatim
 (measured on macOS 2026-11-15: `realpath('/users/x')` stays lowercase), so two spellings of one
 case-insensitive directory produce two ids, two unit files, and two competing jobs for the same
@@ -31,7 +31,7 @@ directory — always spell the same home the same way. Ids are truncated to 48 b
 collision risk is negligible. Unit files stay mode 0644.
 
 Install, uninstall, restart, and reconcile reject a home outside the operating home
-(`ownershipReason = hyprial-home-outside-operating-home`) before supervisor commands, daemon
+(`ownershipReason = mobe-home-outside-operating-home`) before supervisor commands, daemon
 probes, callbacks, or writes. The former `service-home-nondefault` refusal for homes inside the
 operating home is removed: a non-default home installs its own derived unit. The default-home
 label and unit name remain reserved for the default home.
@@ -44,7 +44,7 @@ Doctor reports this as a failed `daemon-service` check with `metrics.reason`; it
 query the real user's manager on behalf of a disposable HOME. Injected command runners are
 unit-test fakes; they do not execute OS supervisor commands.
 
-The default production home and account-home path are unchanged. `hyprial init` retains its
+The default production home and account-home path are unchanged. `mobe init` retains its
 existing partial-success behavior:
 it reports `service = {ok: false, reason: service-install-failed, detail: ...}` and the daemon
 it started stays unsupervised. `--no-service` skips installation; it is required for
@@ -73,14 +73,14 @@ group- or world-writable. `ownershipReason` identifies a failed filesystem check
 
 ## Install without custody
 
-`hyprial daemon service install` waits for custody after loading the unit. When the manager does
+`mobe daemon service install` waits for custody after loading the unit. When the manager does
 not end up supervising the serving daemon, the install is reverted before the command fails with
 `SERVICE_SUPERVISION_LOST`, so a unit that cannot run is not left loaded and relaunched: with no
 previous unit the manager unloads it and the file is removed; with a previous unit that text is
 written back and the unit is loaded again only if it was loaded before; an install that changed
 nothing leaves the unit as it was. The error data carries
 `install: {supervision: "lost", reverted: "removed" | "restored" | "unchanged" | "failed"}` next to
-the status fields; `failed` means the revert itself failed and `hyprial daemon service uninstall`
+the status fields; `failed` means the revert itself failed and `mobe daemon service uninstall`
 is needed. The automatic install of the daemon start primitive reverts the same way when its first
 supervised start fails and then starts the daemon detached, with one stderr notice naming the
 cause; if the revert fails it reports `SERVICE_SUPERVISION_LOST` and does not spawn beside a unit
@@ -88,7 +88,7 @@ that may still be loaded.
 
 ## Stop routing
 
-`hyprial daemon stop` goes through the manager (`launchctl bootout` / `systemctl --user stop`) only
+`mobe daemon stop` goes through the manager (`launchctl bootout` / `systemctl --user stop`) only
 for a daemon the manager supervises: the answering daemon's pid is the manager's main pid for this
 home's unit. A daemon that answers with another pid (for example a detached daemon beside an
 installed but not loaded unit) is stopped over IPC `shutdown`, exactly as without a unit, and the
@@ -102,7 +102,7 @@ stays `lost` (its three values are unchanged).
 
 When this home's unit is loaded but not attributable to this installation (foreign, unsafe, or
 another installation's program), the CLI never asks the manager to stop it, so the manager may
-restart the daemon after the IPC `shutdown`. `hyprial daemon stop --json` keeps `ok: true` and
+restart the daemon after the IPC `shutdown`. `mobe daemon stop --json` keeps `ok: true` and
 `teardownCompleted` (the daemon finished teardown) and adds, additively, `supervisorMayRestart:
 true` and `unattributedSupervisor: {platform, unit, attributed: false, ownershipReason}` (names as
 in `daemon service status --json`, no unit path); the stderr warning stays. Both keys are absent
@@ -139,20 +139,20 @@ it fails instead of falling back to the unmanaged restart.
 
 ## Program path and job adoption
 
-The unit runs the `hyprial` console script only when the script exists and its shebang interpreter
+The unit runs the `mobe` console script only when the script exists and its shebang interpreter
 is the running process's unresolved absolute `sys.executable` (compared with directories resolved,
 never the final symlink) or the script lives in the same `bin` directory; every other shape (no console
 script, a foreign installation's script, no shebang) renders
-`[sys.executable, "-m", "hyprial.cli", "daemon", "run"]` so the unit loads this installation's own
+`[sys.executable, "-m", "mobe.cli", "daemon", "run"]` so the unit loads this installation's own
 package and engine. The interpreter is never symlink-resolved: a venv's `bin/python` links to a base
 CPython shared by every venv built on it, so resolving would render an interpreter without the
 venv's site-packages and accept another installation's script. Render, attribution and the job
 scanner use the same absolute spelling; the module form is matched on that spelling only, while the
 console-script form still tolerates a symlink to the script. The launchd job scanner recognizes
 the console-script, Program, wrapper, and module forms against the exact configured program and
-argument prefix; it additionally matches the job's `EnvironmentVariables.HYPRIAL_HOME` by resolved
+argument prefix; it additionally matches the job's `EnvironmentVariables.MOBE_HOME` by resolved
 path, so a job naming another home is never adopted in either direction. A job with no
-`HYPRIAL_HOME` entry predates per-home units and serves the default home, so only the default
+`MOBE_HOME` entry predates per-home units and serves the default home, so only the default
 home's manager claims it.
 
 At install time the unit renders the current `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` values
@@ -164,7 +164,7 @@ URL is an owner-accepted known issue, registered as KP-081.
 
 ## Daemon stdout/stderr stamps
 
-`hyprial daemon run` stamps its Python stdout/stderr lifecycle and error records,
+`mobe daemon run` stamps its Python stdout/stderr lifecycle and error records,
 including ownership refusals before runtime construction:
 
 - `t`: UTC ISO-8601 timestamp with milliseconds and `Z` suffix, evaluated when
@@ -205,7 +205,7 @@ unit before re-rendering and re-bootstrap. A foreign file or loaded label is nev
 `autoupdate-timer-v1` cleanup manages separate autoupdate labels, not the daemon label.
 With no local legacy files it performs no supervisor commands. Before removing any existing
 legacy file it compares the loaded job's reported path with the exact local path. Systemd
-checks both `hyprial-autoupdate.service` and `hyprial-autoupdate.timer` before disable, unlink,
+checks both `mobe-autoupdate.service` and `mobe-autoupdate.timer` before disable, unlink,
 or daemon-reload. Launchd checks the autoupdate plist before bootout or unlink. A foreign or
 unknown loaded path, unknown systemd load state, or failed probe refuses cleanup and preserves
 all local files. The upgrade step reports its existing failed-step result; no new error code
@@ -222,13 +222,13 @@ loop (2026-10-28: 271 failed starts in 1 h 49 min). The daemon now owns the thro
   at `60000`). The stderr mirror carries `code` only when one exists.
 - The counter is persisted at `<state>/daemon-start-failures.json` (atomic, mode 0600) as
   `{count, firstAt, lastAt, lastCode, lastPhase}` and is deleted when `daemon.ready` is logged.
-  `hyprial doctor` reports it as the `daemon-start-failures` check (`warn` below 3, `fail` from 3)
+  `mobe doctor` reports it as the `daemon-start-failures` check (`warn` below 3, `fail` from 3)
   with a remediation action; the row is absent when no failure is recorded.
-- When `HYPRIAL_SERVICE_MANAGED=1` (set by the installed launchd/systemd unit) and `attempt > 1`,
+- When `MOBE_SERVICE_MANAGED=1` (set by the installed launchd/systemd unit) and `attempt > 1`,
   the daemon logs `daemon.start.backoff {attempt, backoffMs}` after teardown and waits `backoffMs`
-  before exiting. The wait ends immediately on SIGTERM/SIGINT (`hyprial daemon stop`,
+  before exiting. The wait ends immediately on SIGTERM/SIGINT (`mobe daemon stop`,
   `launchctl`), so an operator is never blocked by it. A first failure and any unmanaged
-  `hyprial daemon run` never wait.
+  `mobe daemon run` never wait.
 - The supervisor's own throttle still applies on top (launchd: 5 s; systemd: `RestartSec`).
   Relaunch cadence under a persistent refusal is therefore `backoffMs` + supervisor throttle,
   i.e. at most one attempt per ~65 s instead of one per ~5 s.
@@ -273,8 +273,8 @@ receipt now degrades instead:
 - Events: `membership.redemption.degraded` (startup resume failed),
   `membership.redemption.retry-failed` (a retry failed), `membership.redemption.completed`
   (a retry succeeded) — all in the `zenoh` domain with `tailnetId` and `code`.
-- `ps` (and therefore `hyprial daemon status`) carries `daemon.degradedRedemption`: the record,
+- `ps` (and therefore `mobe daemon status`) carries `daemon.degradedRedemption`: the record,
   or `null` when the daemon is not degraded.
-- `hyprial doctor` reports the `membership-redemption` check (`warn`, never `fail`: the daemon
-  serves) with the exact reason, attempt count, and a `hyprial org migration-status` action;
+- `mobe doctor` reports the `membership-redemption` check (`warn`, never `fail`: the daemon
+  serves) with the exact reason, attempt count, and a `mobe org migration-status` action;
   the row is absent when no degradation is recorded.

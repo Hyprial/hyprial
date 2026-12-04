@@ -4,17 +4,17 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.pac.contracts.expansion.document import expansion_digest
-from hyprial.daemon.impl.pac.contracts.expansion.policy import (
+from mobe.core.domain.pac.contracts.expansion.document import expansion_digest
+from mobe.core.domain.pac.contracts.expansion.policy import (
     effective_limits,
     load_expansion_policy,
 )
-from hyprial.daemon.impl.pac.contracts.expansion.validation import (
+from mobe.core.domain.pac.contracts.expansion.validation import (
     validate_expansion,
     validate_parent,
 )
-from hyprial.daemon.impl.pac.contracts.workflow import load_workflow_text
-from hyprial.identity import (
+from mobe.core.domain.pac.contracts.workflow import load_workflow_text
+from mobe.identity import (
     PAC_EXPANSION_INVALID,
     PAC_EXPANSION_POLICY_UNAVAILABLE,
     PacError,

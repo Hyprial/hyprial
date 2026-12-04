@@ -10,11 +10,11 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.identity import AgentRegistry, SecretResolutionError, SecretResolver, SecretSource
-from hyprial.shell.impl.cli.commands.agent import secret as secret_commands
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.identity import AgentRegistry, SecretResolutionError, SecretResolver, SecretSource
+from mobe.cli.commands.agent import secret as secret_commands
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.runtime import entry as cli
 
 
 def _matches(resolver: SecretResolver, expected: str) -> bool:
@@ -29,12 +29,12 @@ def test_cli_set_grant_rotate_remove_resolves_same_store(tmp_path: Path, monkeyp
     home.mkdir(mode=0o700)
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3",
-        owner="owner", machine="node", hyprial_home=home,
+        owner="owner", machine="node", mobe_home=home,
     )
     registry.create("worker")
     resolver = SecretResolver(home, registry)
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
-    monkeypatch.setattr(_cli_get_services(), "_hyprial_home", lambda: home)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "_mobe_home", lambda: home)
     monkeypatch.setattr(secret_commands, "_local_operator_identity", lambda: "user:owner")
 
     def grant_request(method, params):
@@ -78,7 +78,7 @@ def test_cli_set_grant_rotate_remove_resolves_same_store(tmp_path: Path, monkeyp
         with pytest.raises(SecretResolutionError) as error:
             resolver.resolve("worker", "routes")
         assert error.value.category == "missing"
-        assert "hyprial agent secret set --agent worker" in str(error.value)
+        assert "mobe agent secret set --agent worker" in str(error.value)
         # Execute the exact repair command from the error; do not reconstruct it.
         command = str(error.value).split("stdin to: ", 1)[1].split(". For a validated", 1)[0]
         repaired = runner.invoke(cli.app, shlex.split(command)[1:], input=values[1] + "\n")

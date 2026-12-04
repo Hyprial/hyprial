@@ -3,11 +3,11 @@ from __future__ import annotations
 import threading
 import time
 import pytest
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResult
-from hyprial.daemon.impl.harnesses.runtime.ports import HarnessReadyObserved, WaitHarnessReadyCommand
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.engine import AdmissionResult
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.app.api import HarnessDelivery, HarnessResult
+from mobe.core.runtime.harness.runtime.ports import HarnessReadyObserved, WaitHarnessReadyCommand
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
 from ..support import (
     WAIT_TIMEOUT_SECONDS,

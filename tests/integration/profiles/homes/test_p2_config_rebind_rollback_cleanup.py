@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
 
 from .config_rebind_support import (
     close_application,
@@ -236,7 +236,7 @@ def test_rollback_ignores_a_non_empty_revision_parent(
 def _interrupt_after_parent_creation(monkeypatch: pytest.MonkeyPatch) -> dict[str, bool]:
     """The review's repro: lose the process right after the parent is created."""
 
-    import hyprial.identity.impl.agents.config_rebind.service as rebind_service
+    import mobe.core.domain.cells.kinds.agent.config_rebind.service as rebind_service
 
     original = rebind_service._validate_revision_parent
     state = {"interrupted": False}

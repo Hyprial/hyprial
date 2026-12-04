@@ -5,12 +5,12 @@ import os
 
 import pytest
 
-from hyprial.daemon.impl.configuration.ownership import (
+from mobe.core.app.configuration.ownership import (
     DaemonOwnershipBusy,
     DaemonStateOwnershipFence,
 )
-from hyprial.daemon.impl.onboarding.records import BootstrapRecord
-from hyprial.daemon.impl.onboarding.runtime import (
+from mobe.core.app.onboarding.records import BootstrapRecord
+from mobe.core.app.onboarding.runtime import (
     BOOTSTRAP_OPERATION_CONFLICT,
     BOOTSTRAP_PHASE_INVALID,
     BOOTSTRAP_PROMOTION_CONFLICT,
@@ -18,12 +18,12 @@ from hyprial.daemon.impl.onboarding.runtime import (
     BootstrapError,
     BootstrapRuntime,
 )
-from hyprial.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     CallContext,
     OnboardingStateError,
     Surface,
 )
-from hyprial.identity import (
+from mobe.identity import (
     AuthProfile,
     IdentityBegin,
     IdentityPublicState,
@@ -32,7 +32,7 @@ from hyprial.identity import (
     IdentityTransactionLock,
     read_identity_snapshot,
 )
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 ISSUER = "https://issuer.example.test"
 OWNER = "alice@example.test"
@@ -89,7 +89,7 @@ class DispatchedFailure(RuntimeError):
 
 @pytest.fixture(autouse=True)
 def empty_override(monkeypatch):
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
 
 
 def _admit(home, fake):

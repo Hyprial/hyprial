@@ -1,4 +1,4 @@
-"""CLI shape of ``hyprial org acl grant|revoke|ls`` (frozen interface).
+"""CLI shape of ``mobe org acl grant|revoke|ls`` (frozen interface).
 
 Behavior lives behind the daemon IPC (see
 ``tests/daemon/org/acl_entry_gate/``); these tests pin the command surface
@@ -23,9 +23,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 AGENT = "agent:alice:node-a:gate-deputy"
 UNTIL = "2100-01-01T00:00:00+00:00"
@@ -37,9 +37,9 @@ UNTIL_MS = int(datetime.fromisoformat(UNTIL).timestamp() * 1000)
 def _env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.delenv("HYPRIAL_SENDER_AUTH_MODE", raising=False)
+    monkeypatch.delenv("MOBE_SENDER_AUTH_MODE", raising=False)
 
 
 def _recorder(monkeypatch: pytest.MonkeyPatch, answer: dict[str, Any]) -> dict[str, Any]:

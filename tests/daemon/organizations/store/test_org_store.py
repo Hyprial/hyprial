@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.org.document import parse_document, serialize_document
-from hyprial.daemon.impl.org.store import OrgContextStore, OrgVersionError
+from mobe.core.domain.cells.kinds.org.document import parse_document, serialize_document
+from mobe.core.domain.cells.kinds.org.store import OrgContextStore, OrgVersionError
 
 
 def _document(version: int, *, publisher: str = "alicesmith"):
@@ -99,7 +99,7 @@ def test_failed_atomic_replace_preserves_previous_accepted_document(
             raise OSError("injected replace failure")
         real_replace(source, target)
 
-    monkeypatch.setattr('hyprial.daemon.impl.org.store.os.replace', fail_target)
+    monkeypatch.setattr('mobe.core.domain.cells.kinds.org.store.os.replace', fail_target)
     with pytest.raises(OSError, match="injected replace failure"):
         store.adopt(_document(2))
 
@@ -120,7 +120,7 @@ def test_failed_acceptance_metadata_write_does_not_commit_new_document(
             raise OSError("injected metadata failure")
         real_replace(source, target)
 
-    monkeypatch.setattr('hyprial.daemon.impl.org.store.os.replace', fail_metadata)
+    monkeypatch.setattr('mobe.core.domain.cells.kinds.org.store.os.replace', fail_metadata)
     with pytest.raises(OSError, match="injected metadata failure"):
         store.adopt(_document(2))
 
@@ -233,7 +233,7 @@ def test_failed_pending_metadata_write_does_not_expose_partial_candidate(
             raise OSError("injected pending metadata failure")
         real_replace(source, target)
 
-    monkeypatch.setattr('hyprial.daemon.impl.org.store.os.replace', fail_metadata)
+    monkeypatch.setattr('mobe.core.domain.cells.kinds.org.store.os.replace', fail_metadata)
     with pytest.raises(OSError, match="injected pending metadata failure"):
         store.stage(_document(5), source="future-mesh")
 

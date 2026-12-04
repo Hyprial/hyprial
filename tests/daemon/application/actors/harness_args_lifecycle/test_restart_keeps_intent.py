@@ -15,24 +15,23 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.composition.cells import agents as cell_agents
-from hyprial.daemon.impl.composition.cells import close_cell_runtime
-from hyprial.daemon.impl.composition.events import CorrelatedDomainEvents
-from hyprial.daemon.impl.composition.harness_ports import HarnessPortClient
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.state_db import StateDatabase
+from mobe.core.app.composition.cells import close_cell_runtime
+from mobe.core.app.composition.events import CorrelatedDomainEvents
+from mobe.core.app.composition.harness_ports import HarnessPortClient
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.actor import HarnessRuntimeActor
+from mobe.core.app.state_db import StateDatabase
 from tests.daemon.application.actors.harness_args_lifecycle.test_policy_reconcile import (
     _cell,
     _Launcher,
     _member,
     _rows,
     _set_rules,
-    _start,
 )
 from tests.daemon.application.actors.harness_args_lifecycle.test_policy_reconcile_real_manager import (
     _manager_healthy,
     _started_with_template,
+    _start_without_cell_policy,
     _template_rules,
     real_rig as real_rig,
 )
@@ -48,7 +47,7 @@ from tests.identity.agents.registry.entity.support import (
     application,
 )
 
-_EXTRA_DENY = "Bash(hyprial agent stop:*)"
+_EXTRA_DENY = "Bash(mobe agent stop:*)"
 
 
 def _durable_rows(app: Any) -> list[Any]:
@@ -104,10 +103,7 @@ def test_a_first_compose_ensure_whose_starts_fail_keeps_a_restorable_launch_inte
     real_rig: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     app, launcher = real_rig
-    monkeypatch.setattr(cell_agents, "SEED_HARNESS", "seeding-disabled")
-    _start(app)
-    assert getattr(app, "_cell_runtime", None) is None
-    monkeypatch.setattr(cell_agents, "SEED_HARNESS", "claude")
+    _start_without_cell_policy(app, monkeypatch)
     broken = _break(launcher, monkeypatch)
     cell = _cell(app, "foo")[2]
     _keeps_intent_after_failed_restart(app, launcher, broken, cell.cell_id)

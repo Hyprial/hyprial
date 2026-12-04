@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.actor_custody import ActorHostCustody
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.composition import actors as composition_actors
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.actor_custody import ActorHostCustody
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.composition import actors as composition_actors
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 def _app(tmp_path: Path) -> DaemonApplication:
@@ -20,7 +20,7 @@ def _app(tmp_path: Path) -> DaemonApplication:
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="single-actor-host",
-        hyprial_home=home,
+        mobe_home=home,
         owner="owner",
         **_app_injections(),
     )

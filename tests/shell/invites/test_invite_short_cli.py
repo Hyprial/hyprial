@@ -7,15 +7,15 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.runtime import entry as cli
 from tests.shell.cli.org.test_cli_org import _invite_result, _org_ipc_env
 
 
 def test_org_invite_short_link_is_primary_and_long_link_stays(
     monkeypatch, tmp_path: Path
 ) -> None:
-    from hyprial.shell.impl.invites import shortlink
+    from mobe.core.app.invites import shortlink
 
     _org_ipc_env(monkeypatch, tmp_path)
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda *_a, **_k: _invite_result())
@@ -39,8 +39,8 @@ def test_org_invite_short_link_is_primary_and_long_link_stays(
 def test_org_invite_short_link_failure_keeps_the_long_link(
     monkeypatch, tmp_path: Path
 ) -> None:
-    from hyprial.shell.impl.invites import shortlink
-    from hyprial.shell.impl.invites.shortlink import ShortLinkUnavailable
+    from mobe.core.app.invites import shortlink
+    from mobe.core.app.invites.shortlink import ShortLinkUnavailable
 
     _org_ipc_env(monkeypatch, tmp_path)
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda *_a, **_k: _invite_result())
@@ -64,7 +64,7 @@ def test_org_invite_short_link_failure_keeps_the_long_link(
 def test_org_invite_human_output_marks_short_and_secret(
     monkeypatch, tmp_path: Path
 ) -> None:
-    from hyprial.shell.impl.invites import shortlink
+    from mobe.core.app.invites import shortlink
 
     _org_ipc_env(monkeypatch, tmp_path)
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda *_a, **_k: _invite_result())
@@ -85,8 +85,8 @@ def test_org_invite_human_output_marks_short_and_secret(
 
 
 def test_org_invite_unlogged_short_link_is_silent(monkeypatch, tmp_path: Path) -> None:
-    from hyprial.shell.impl.invites import shortlink
-    from hyprial.shell.impl.invites.shortlink import ShortLinkUnavailable
+    from mobe.core.app.invites import shortlink
+    from mobe.core.app.invites.shortlink import ShortLinkUnavailable
 
     _org_ipc_env(monkeypatch, tmp_path)
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda *_a, **_k: _invite_result())

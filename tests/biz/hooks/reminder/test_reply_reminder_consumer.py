@@ -11,11 +11,11 @@ from __future__ import annotations
 from types import MappingProxyType
 from typing import Any
 
-from hyprial.biz.impl.hooks.reminder import (
+from mobe.core.app.biz_hooks.reminder import (
     REPLY_REMINDER_EVENTS,
     ReplyReminderConsumer,
 )
-from hyprial.kernel import HookEvent, turn_event_payload
+from mobe.kernel import HookEvent, turn_event_payload
 
 A = "agent:owner:node:worker"
 B = "agent:owner:node:other"

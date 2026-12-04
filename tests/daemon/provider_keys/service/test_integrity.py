@@ -5,10 +5,10 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import storage
-from hyprial.daemon.impl.provider_keys.api import CAS_ATTEMPTS
-from hyprial.identity import ProviderKeys
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.adapters.provider.provider_key_management import storage
+from mobe.core.edge.adapters.provider.provider_key_management.api import CAS_ATTEMPTS
+from mobe.identity import ProviderKeys
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from .conftest import NOW, SECRET
 

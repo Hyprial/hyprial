@@ -22,7 +22,7 @@
     "W021"
   ],
   "entries": {
-    "src/hyprial/daemon/impl/adapters/lark/credentials/authorization/process.py": {
+    "src/mobe/core/edge/adapters/platform/lark/credentials/authorization/process.py": {
       "W015": {
         "count": 3,
         "reason": "debt-0.5.5.4: capability checks or a kernel seam's platform-neutral API",
@@ -34,14 +34,14 @@
         "removal": "0.5.5.4"
       }
     },
-    "src/hyprial/daemon/impl/adapters/lark/credentials/reauth.py": {
+    "src/mobe/core/edge/adapters/platform/lark/credentials/reauth.py": {
       "W012": {
         "count": 1,
         "reason": "debt-0.5.5.4: kernel harden_private_path / private_metadata_violation; keyring",
         "removal": "0.5.5.4"
       }
     },
-    "src/hyprial/daemon/impl/adapters/lark/credentials/scopes.py": {
+    "src/mobe/core/edge/adapters/platform/lark/credentials/scopes.py": {
       "W007": {
         "count": 1,
         "reason": "debt-0.5.5.4: kernel fsync_directory(path)",
@@ -53,21 +53,21 @@
         "removal": "0.5.5.4"
       }
     },
-    "src/hyprial/daemon/impl/adapters/lark/media/media.py": {
+    "src/mobe/core/edge/adapters/platform/lark/media/media.py": {
       "W012": {
         "count": 2,
         "reason": "debt-0.5.5.4: kernel harden_private_path / private_metadata_violation; keyring",
         "removal": "0.5.5.4"
       }
     },
-    "src/hyprial/daemon/impl/adapters/lark/outbound/reactions.py": {
+    "src/mobe/core/edge/adapters/platform/lark/outbound/reactions.py": {
       "W012": {
         "count": 2,
         "reason": "debt-0.5.5.4: kernel harden_private_path / private_metadata_violation; keyring",
         "removal": "0.5.5.4"
       }
     },
-    "src/hyprial/daemon/impl/adapters/lark/worker/process.py": {
+    "src/mobe/core/edge/adapters/platform/lark/worker/process.py": {
       "W004": {
         "count": 1,
         "reason": "debt-0.5.5.4: Lark worker connects back over multiprocessing.connection instead of inherited pipe fds + selectors (audit 750e3a7e7); Lark adapter only, not daemon start",
@@ -79,7 +79,7 @@
         "removal": "0.5.5.4"
       }
     },
-    "src/hyprial/daemon/impl/autoupdate/__init__.py": {
+    "src/mobe/core/app/autoupdate/__init__.py": {
       "W002": {
         "count": 2,
         "reason": "debt-0.5.5.4: getattr(os, 'O_X', 0); kernel private_access / OwnedProcessGroup",
@@ -101,14 +101,14 @@
         "removal": "0.5.5.4"
       }
     },
-    "src/hyprial/daemon/impl/operations/service/identity.py": {
+    "src/mobe/core/app/operations/service/identity.py": {
       "W001": {
         "count": 1,
         "reason": "posix-only-module: launchd/systemd ServiceManager runner; shell/impl/cli/commands/daemon/service.py:_service_platform raises ServicePlatformUnsupported off darwin/linux",
         "removal": "0.5.5.4"
       }
     },
-    "src/hyprial/daemon/impl/transfer/execution/container.py": {
+    "src/mobe/core/engine/transfer/execution/container.py": {
       "W002": {
         "count": 1,
         "reason": "debt-0.5.5.4: getattr(os, 'O_X', 0); kernel private_access / OwnedProcessGroup",
@@ -120,14 +120,14 @@
         "removal": "0.5.5.4"
       }
     },
-    "src/hyprial/identity/impl/agents/migration/entry.py": {
+    "src/mobe/core/domain/cells/kinds/agent/migration/entry.py": {
       "W021": {
         "count": 1,
         "reason": "debt-0.5.5.4: migration plan privacy refused without a private ACL (pywin32 seam, H12-dependent); owner to assign",
         "removal": "0.5.5.4"
       }
     },
-    "src/hyprial/shell/impl/cli/commands/daemon/service.py": {
+    "src/mobe/cli/commands/daemon/service.py": {
       "W015": {
         "count": 2,
         "reason": "posix-only-module: _service_platform darwin->launchd / linux->systemd; raises ServicePlatformUnsupported elsewhere (Windows has no service integration in 0.5.5.3.4)",
@@ -139,7 +139,7 @@
         "removal": "0.5.5.4"
       }
     },
-    "src/hyprial/shell/impl/cli/commands/init/init.py": {
+    "src/mobe/cli/commands/init/init.py": {
       "W021": {
         "count": 1,
         "reason": "debt-0.5.5.4: init --service refuses platforms without a service backend (H11); follows the Windows service design",

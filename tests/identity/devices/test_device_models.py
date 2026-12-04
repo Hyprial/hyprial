@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.identity.impl.device.models import DeviceRecord
+from mobe.core.domain.cells.kinds.user.device.models import DeviceRecord
 
 
 def _record() -> DeviceRecord:

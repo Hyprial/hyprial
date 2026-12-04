@@ -38,7 +38,7 @@ H3 只补充无 ledger 行的收件请求排干事务。
 
 3.1 H2 历史图扫描：新增性能回归
 
-位置：src/hyprial/daemon/impl/composition/links.py:409–443。
+位置：src/mobe/core/app/composition/links.py:409–443。
 workflow_owned_actors 每 SPACE_REFRESH_MS=5000 ms 扫描 store.graph_ids()。
 查询没有关闭状态过滤，也没有本地候选 actor 限定。
 每图调用 workflow_roster，校验 roster、actor 节点与 receipts。
@@ -66,7 +66,7 @@ OrgFS 使用隔离 fake，避免把网络或磁盘发布耗时计入扫描。
 
 ca8d54bb4 detached worktree 的同形库不触发所有权扫描。
 两轮基线 tick 均未接近 200 ms，详见证据记录。
-本项为新增扫描成本，不归因于代理、生产状态或 HYPRIAL_NODE_ID。
+本项为新增扫描成本，不归因于代理、生产状态或 MOBE_NODE_ID。
 
 返工要求：只查询活跃候选或建立可更新索引。
 不得在链接 tick 线程遍历全部历史图。
@@ -91,7 +91,7 @@ ca8d54bb4 detached worktree 的同形库不触发所有权扫描。
 3.3 E26-08 正文读取：新增行为回归
 
 命令：uv run python contract/e2e/run-send-links.py。
-执行时固定 HYPRIAL_BIN 为对应 worktree 的 .venv/bin/hyprial。
+执行时固定 MOBE_BIN 为对应 worktree 的 .venv/bin/mobe。
 隔离 home、loopback 网络，未连接生产 daemon。
 
 首次交错复测为合并树 → 基线 → 合并树 → 基线。
@@ -224,9 +224,9 @@ tests/kernel/platform/test_platform_actor_preservation.py::test_posix_listener_k
 原文：OSError: AF_UNIX path too long。
 
 这些既有失败不归因于热修，也不能把全量写成 PASS。
-实际命令如下；另显式设置隔离 HYPRIAL_HOME、HARNESS_STATE_DIR、
-HYPRIAL_NETWORK_ISOLATED=1 及该树的 HYPRIAL_BIN。
-env -u HYPRIAL_NODE_ID -u HYPRIAL_MANAGED_WORKER -u HYPRIAL_WORKER_ACTOR -u HYPRIAL_WORKER_SESSION_REF -u HYPRIAL_TOOL_PROFILE_ID -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost PATH=/Users/bobadmin/.npm/_npx/387698761821791d/node_modules/node/bin:$PATH uv run --with libcst==1.9.0 --with pytest-timeout pytest tests/ -q --timeout 600
+实际命令如下；另显式设置隔离 MOBE_HOME、HARNESS_STATE_DIR、
+MOBE_NETWORK_ISOLATED=1 及该树的 MOBE_BIN。
+env -u MOBE_NODE_ID -u MOBE_MANAGED_WORKER -u MOBE_WORKER_ACTOR -u MOBE_WORKER_SESSION_REF -u MOBE_TOOL_PROFILE_ID -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost PATH=/Users/bobadmin/.npm/_npx/387698761821791d/node_modules/node/bin:$PATH uv run --with libcst==1.9.0 --with pytest-timeout pytest tests/ -q --timeout 600
 
 交付前结构门、边界门、ruff 均复跑 PASS。
 指定的精确焦点命令也复跑 PASS：

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
+from mobe.core.app.application import DaemonRequestError
 from tests.integration.transfer.lifecycle.daemon_support import (  # noqa: F401 - fixtures/helpers
     SOURCE,
     _seed_worker,
@@ -40,7 +40,7 @@ def test_destroy_finishes_a_transfer_out_whose_home_is_already_gone(make_app) ->
     app = make_app(SOURCE)
     _seed_worker(app)
 
-    home = app.hyprial_home / "agents" / "wk"
+    home = app.mobe_home / "agents" / "wk"
     assert home.is_dir()
     shutil.rmtree(home)
 
@@ -63,10 +63,10 @@ def test_home_is_absent_only_trusts_an_explicit_enoent(tmp_path, monkeypatch) ->
     clearing the row.
     """
 
-    from hyprial.daemon.impl.application.actors.agents_admin.destroys import (
+    from mobe.core.app.application.actors.agents_admin.destroys import (
         _AgentDestroyMixin,
     )
-    from hyprial.identity import AgentHomeError
+    from mobe.identity import AgentHomeError
 
     error = AgentHomeError("io", "wk", "validate-agent-root")
 
@@ -115,7 +115,7 @@ def test_destroy_still_refuses_a_home_it_cannot_read(make_app, monkeypatch) -> N
     app = make_app(SOURCE)
     _seed_worker(app)
 
-    home = app.hyprial_home / "agents" / "wk"
+    home = app.mobe_home / "agents" / "wk"
     real_path_lstat = Path.lstat
     real_lstat = os.lstat
     hits = {"path": 0, "os": 0}
@@ -148,7 +148,7 @@ def test_destroy_still_refuses_a_home_that_is_not_absent(make_app) -> None:  # n
     app = make_app(SOURCE)
     _seed_worker(app)
 
-    home = app.hyprial_home / "agents" / "wk"
+    home = app.mobe_home / "agents" / "wk"
     shutil.rmtree(home)
     elsewhere = home.parent / "wk-elsewhere"
     elsewhere.mkdir(mode=0o700)

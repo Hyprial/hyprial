@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.storage.blobs import (
+from mobe.core.edge.adapters.storage.replicated_spaces.storage.blobs import (
     BlobIntegrityError,
     BlobMissing,
     BlobStore)
@@ -117,7 +117,7 @@ def test_release_still_drops_every_reason_of_the_space(tmp_path: Path) -> None:
 
 
 def test_the_blob_authority_forwards_unpin(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.orgfs.storage.blob_authority import BlobAuthority
+    from mobe.core.edge.adapters.storage.replicated_spaces.storage.blob_authority import BlobAuthority
 
     blobs = BlobAuthority(tmp_path)
     try:

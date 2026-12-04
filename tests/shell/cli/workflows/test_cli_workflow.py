@@ -5,10 +5,10 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 DOC = "version: 2\nname: cli-work\nnodes: [{id: work, task: Implement the task.}]\n"
 
@@ -41,7 +41,7 @@ def test_run_posts_verified_identity_and_operation_key(monkeypatch, workflow_fil
             or {
                 "graphId": "wf-test",
                 "runId": "wf-test",
-                "actingPrincipal": "user:hyprial-unit-owner",
+                "actingPrincipal": "user:mobe-unit-owner",
             }
         ),
     )
@@ -62,10 +62,10 @@ def test_run_posts_verified_identity_and_operation_key(monkeypatch, workflow_fil
     assert method == "workflow.start"
     assert params == {
         "yaml": DOC,
-        "actor": "user:hyprial-unit-owner",
+        "actor": "user:mobe-unit-owner",
         "operationKey": "business-task",
     }
-    assert json.loads(result.stdout)["actingPrincipal"] == "user:hyprial-unit-owner"
+    assert json.loads(result.stdout)["actingPrincipal"] == "user:mobe-unit-owner"
 
 
 def test_run_rejects_impersonation_before_ipc(monkeypatch, workflow_file):
@@ -90,9 +90,9 @@ def test_run_rejects_impersonation_before_ipc(monkeypatch, workflow_file):
 
 def test_managed_worker_carries_its_binding(monkeypatch, workflow_file):
     calls = []
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:test:node:actor")
-    monkeypatch.setenv("HYPRIAL_WORKER_SESSION_REF", "session-test")
-    monkeypatch.setenv("HYPRIAL_MANAGED_WORKER", "1")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:test:node:actor")
+    monkeypatch.setenv("MOBE_WORKER_SESSION_REF", "session-test")
+    monkeypatch.setenv("MOBE_MANAGED_WORKER", "1")
     monkeypatch.setattr(
         _cli_support,
         "_daemon_request",
@@ -121,10 +121,10 @@ def test_interactive_carrier_file_carries_verified_identity(
     binding_file = tmp_path / "cli-principal.json"
     binding_file.write_text("session-interactive", encoding="utf-8")
     binding_file.chmod(0o600)
-    monkeypatch.setenv("HYPRIAL_AGENT_SESSION", "1")
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:test:node:interactive")
-    monkeypatch.delenv("HYPRIAL_WORKER_SESSION_REF", raising=False)
-    monkeypatch.setenv("HYPRIAL_WORKER_SESSION_REF_FILE", str(binding_file))
+    monkeypatch.setenv("MOBE_AGENT_SESSION", "1")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:test:node:interactive")
+    monkeypatch.delenv("MOBE_WORKER_SESSION_REF", raising=False)
+    monkeypatch.setenv("MOBE_WORKER_SESSION_REF_FILE", str(binding_file))
     monkeypatch.setattr(
         _cli_support,
         "_daemon_request",
@@ -157,9 +157,9 @@ def test_unsafe_interactive_binding_file_fails_closed(
     binding_file = tmp_path / "world-readable.ref"
     binding_file.write_text("session-interactive", encoding="utf-8")
     binding_file.chmod(0o644)
-    monkeypatch.setenv("HYPRIAL_AGENT_SESSION", "1")
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:test:node:interactive")
-    monkeypatch.setenv("HYPRIAL_WORKER_SESSION_REF_FILE", str(binding_file))
+    monkeypatch.setenv("MOBE_AGENT_SESSION", "1")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:test:node:interactive")
+    monkeypatch.setenv("MOBE_WORKER_SESSION_REF_FILE", str(binding_file))
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda *args, **kwargs: calls.append(args))
 
     result = CliRunner().invoke(
@@ -235,7 +235,7 @@ def test_status_history_cancel_and_outcomes_use_graph_methods(monkeypatch):
         "workflow.complete",
         "workflow.fail",
     ]
-    assert all(p["actor"] == "user:hyprial-unit-owner" for m, p in calls)
+    assert all(p["actor"] == "user:mobe-unit-owner" for m, p in calls)
     assert calls[-1][1]["requestId"] == "request"
     assert calls[-1][1]["outputText"] == "inline failure"
     assert "outputText" not in calls[-2][1]
@@ -268,8 +268,8 @@ def test_inspect_context_requires_node_without_ipc(monkeypatch):
 @pytest.mark.parametrize("action", ["complete", "fail"])
 def test_workflow_outcome_reports_agent_acting_principal(monkeypatch, action):
     calls = []
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:test:node:actor")
-    monkeypatch.setenv("HYPRIAL_WORKER_SESSION_REF", "session-test")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:test:node:actor")
+    monkeypatch.setenv("MOBE_WORKER_SESSION_REF", "session-test")
     monkeypatch.setattr(
         _cli_support,
         "_daemon_request",
@@ -327,7 +327,7 @@ def test_list_human_table_is_bounded_plain_text_and_all_reaches_daemon(monkeypat
     result = CliRunner().invoke(_cli_root_app, ["workflow", "list", "--all"])
 
     assert result.exit_code == 0, result.output
-    assert result.stdout.splitlines()[0] == "hyprial workflow list   1 runs (all callers)"
+    assert result.stdout.splitlines()[0] == "mobe workflow list   1 runs (all callers)"
     assert "GRAPH" in result.stdout
     assert "PROGRESS" in result.stdout
     assert "wf-123456789" in result.stdout

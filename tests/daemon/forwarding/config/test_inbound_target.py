@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import pytest
 
-import hyprial.daemon.impl.forwarding.policy as policy
-from hyprial.daemon.impl.forwarding.membership import settings
-from hyprial.daemon.impl.forwarding.policy import (
+import mobe.core.edge.services.forwarding.policy as policy
+from mobe.core.edge.services.forwarding.membership import settings
+from mobe.core.edge.services.forwarding.policy import (
     ForwardingSidecarError,
     inbound_listener_from_target,
     inbound_target_from_listener,

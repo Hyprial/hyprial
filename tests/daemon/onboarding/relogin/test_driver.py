@@ -14,22 +14,22 @@ from pathlib import Path
 from types import SimpleNamespace
 
 
-from hyprial.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
-from hyprial.daemon.impl.application.onboarding.provisioning import (
+from mobe.core.app.application.onboarding.provisioning import (
     DeviceProvisioningError,
 )
-from hyprial.daemon.impl.onboarding.operations import OperationService, journal
-from hyprial.daemon.impl.request_catalog.onboarding import CallContext, Surface
-from hyprial.identity import (
+from mobe.core.app.onboarding.operations import OperationService, journal
+from mobe.core.edge.api.request_catalog.onboarding import CallContext, Surface
+from mobe.identity import (
     AuthProfile,
     DeviceRecord,
     IdentityBegin,
     IdentityPublicState,
     IdentitySnapshot,
 )
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 OWNER = "alice@example.test"
 ISSUER = "https://issuer.example.test"

@@ -5,8 +5,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from hyprial.shell.impl.gui.host.session import SessionStore
-from hyprial.shell.impl.gui.host.web.launch import PUBLICATION_POLL_SECONDS, LaunchFiles
+from mobe.gui.host.session import SessionStore
+from mobe.gui.host.web.launch import PUBLICATION_POLL_SECONDS, LaunchFiles
 from tests.shell.gui.host.support import FakeClock, host_config, run_gateway
 
 POLL_MS = int(PUBLICATION_POLL_SECONDS * 1000)

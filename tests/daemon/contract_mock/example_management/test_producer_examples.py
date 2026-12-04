@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from hyprial.daemon.impl.org.network.status.view import network_view
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.request_catalog.org.management_examples import (
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.domain.cells.kinds.org.network.status.view import network_view
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.edge.api.request_catalog.org.management_examples import (
     ORG_MANAGEMENT_EXAMPLES,
 )
-from hyprial.identity import DirectoryDevice
-from hyprial.kernel import example_to_json
+from mobe.identity import DirectoryDevice
+from mobe.kernel import example_to_json
 
 
 def example(method, name):
@@ -37,7 +37,7 @@ def test_network_example_matches_real_three_pane_producer():
         updated_at="2026-11-03T00:00:00+00:00",
     )
     fs = SimpleNamespace(
-        spaces=lambda: (SimpleNamespace(name=org, space_id="space-hyprial-dev"),)
+        spaces=lambda: (SimpleNamespace(name=org, space_id="space-mobe-dev"),)
     )
     store = SimpleNamespace(
         org_state=lambda name: "active",
@@ -46,7 +46,7 @@ def test_network_example_matches_real_three_pane_producer():
             {"contentPending": []},
         ),
     )
-    from hyprial.daemon.impl.application.netendpoints.forwarding import (
+    from mobe.core.app.application.netendpoints.forwarding import (
         _ForwardingOpsMixin,
     )
 
@@ -92,7 +92,7 @@ def test_network_example_matches_real_three_pane_producer():
 
 
 def test_execute_success_link_is_decodable_and_has_matching_workflow():
-    from hyprial.identity import decode_invite, parse_bootstrap_yaml
+    from mobe.identity import decode_invite, parse_bootstrap_yaml
 
     case = example("org.execute", "bootstrap-complete")
     link = decode_invite(case.params["link"])
@@ -108,7 +108,7 @@ def test_execute_success_link_is_decodable_and_has_matching_workflow():
 
 def test_execute_expired_link_reaches_expiry_producer():
     import pytest
-    from hyprial.identity import InviteError, decode_invite
+    from mobe.identity import InviteError, decode_invite
 
     case = example("org.execute", "expired-invite")
     with pytest.raises(InviteError) as caught:
@@ -123,7 +123,7 @@ def test_removal_examples_match_real_journal(tmp_path, monkeypatch):
     import uuid
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.forwarding.membership.removal.uuid.uuid4",
+        "mobe.core.edge.services.forwarding.membership.removal.uuid.uuid4",
         lambda: uuid.UUID(int=1),
     )
     for method, owner, device, local, role in (
@@ -132,7 +132,7 @@ def test_removal_examples_match_real_journal(tmp_path, monkeypatch):
     ):
         case = example(method, "pending-confirmation")
         table = {
-            "tailnetId": "space-hyprial-dev",
+            "tailnetId": "space-mobe-dev",
             "revision": 3,
             "authorityDeviceId": "node-authority",
             "role": role,
@@ -152,7 +152,7 @@ def test_removal_examples_match_real_journal(tmp_path, monkeypatch):
 
 
 def test_network_empty_example_matches_real_forwarding_off_projection():
-    from hyprial.daemon.impl.application.netendpoints.forwarding import (
+    from mobe.core.app.application.netendpoints.forwarding import (
         _ForwardingOpsMixin,
     )
 
@@ -186,8 +186,8 @@ def test_network_empty_example_matches_real_forwarding_off_projection():
 
 def test_network_unknown_space_example_is_a_real_translated_error():
     import pytest
-    from hyprial.daemon.impl.org.network.ipc import _translate
-    from hyprial.daemon.impl.orgfs.api import OrgFsError
+    from mobe.core.domain.cells.kinds.org.network.ipc import _translate
+    from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 
     case = example("org.network", "unknown-space")
     with pytest.raises(OrgFsError) as caught:
@@ -219,7 +219,7 @@ def test_removal_authority_refusal_is_real_journal_error(tmp_path):
     for method, owner in (("org.leave", "alice"), ("org.remove", "alex")):
         case = example(method, "authority-refused")
         table = {
-            "tailnetId": "space-hyprial-dev",
+            "tailnetId": "space-mobe-dev",
             "authorityDeviceId": "node-authority",
             "members": [
                 {"owner": owner, "deviceId": "node-authority", "state": "active"}

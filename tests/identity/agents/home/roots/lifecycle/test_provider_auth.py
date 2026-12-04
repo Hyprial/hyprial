@@ -7,10 +7,10 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
-import hyprial.identity as provider_auth_module
-import hyprial.identity as provider_auth_actor_module
-from hyprial.identity.impl.agents.actor._core import AgentActor
-from hyprial.identity.impl.agents.actor.ports import (
+import mobe.identity as provider_auth_module
+import mobe.identity as provider_auth_actor_module
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     AcquireAgentRuntimeLaunchCommand,
     AgentRuntimeLaunchLeaseCompleted,
     AgentMutationCompleted,
@@ -19,16 +19,16 @@ from hyprial.identity.impl.agents.actor.ports import (
     DestroyAgentCommand,
     ReleaseAgentRuntimeLaunchCommand,
 )
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.startup import _ContextBoundProviderAuthRunner
-from hyprial.daemon.impl.composition import (
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.startup import _ContextBoundProviderAuthRunner
+from mobe.core.app.composition import (
     AgentSessionDomains,
     CorrelatedDomainEvents,
     DomainCommandError,
 )
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.identity.impl.provider_auth import HelperOutcome
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.edge.adapters.provider.provider_auth import HelperOutcome
 
 from .support import (
     _AgentEvents,
@@ -203,7 +203,7 @@ def test_provider_auth_factory_wraps_only_agent_context_runner(
 
     application = object.__new__(DaemonApplication)
     application.owner = "owner"
-    application.hyprial_home = tmp_path / "home"
+    application.mobe_home = tmp_path / "home"
     application.state_dir = tmp_path / "state"
     application.stop_event = threading.Event()
     application._log = lambda *_args, **_kwargs: None
@@ -305,7 +305,7 @@ def test_agent_session_domains_close_preserves_lease_release_then_retries(
         owner="owner",
         node_id="node",
         daemon_epoch="epoch",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         worker_running=lambda *_args, **_kwargs: False,
         clock=time.time,
     )
@@ -370,7 +370,7 @@ def test_agent_session_domains_close_preserves_lease_release_then_retries(
         assert order == ["harness.stop", "finalizer.detach"]
         assert application._harnesses is None
         assert domains._domains_closed
-        assert domains.close(0.01)
+        assert domains.close()
         closed = True
     finally:
         if not closed:

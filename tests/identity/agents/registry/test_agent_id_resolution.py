@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
 
 OWNER = "op"
 NODE = "node-1"
@@ -100,7 +100,7 @@ def test_row_written_without_id_by_an_older_binary_still_resolves(
 def test_actor_key_maps_every_address_form_to_the_actor(
     registry: AgentRegistry, monkeypatch
 ) -> None:
-    from hyprial.identity.impl.agents import addressing
+    from mobe.core.domain.cells.kinds.agent import addressing
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", True)
     agent = registry.create("foo")
@@ -113,7 +113,7 @@ def test_actor_key_maps_every_address_form_to_the_actor(
 def test_session_history_accepts_the_id_address(
     registry: AgentRegistry, monkeypatch
 ) -> None:
-    from hyprial.identity.impl.agents import addressing
+    from mobe.core.domain.cells.kinds.agent import addressing
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", True)
     agent = registry.create("foo")

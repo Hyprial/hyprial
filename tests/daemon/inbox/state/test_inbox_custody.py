@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,

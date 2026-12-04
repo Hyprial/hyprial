@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.identity import AgentSecretStore, secret_fingerprint
-from hyprial.kernel import DaemonRequestError
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.core.app.application import DaemonApplication
+from mobe.identity import AgentSecretStore, secret_fingerprint
+from mobe.kernel import DaemonRequestError
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.support.runtime._owned_applications import (
@@ -48,7 +48,7 @@ def sqlite_secret_app(tmp_path: Path) -> tuple[DaemonApplication, AgentSecretSto
         socket_path=tmp_path / "daemon.sock",
         node_id="node",
         owner="owner",
-        hyprial_home=home,
+        mobe_home=home,
         **_deep_module_daemon_dependencies(),
     )
     app._inbox = object()  # type: ignore[assignment]

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.daemon.impl.orgfs.state import Batch, FileStateStore
+from mobe.core.edge.adapters.storage.replicated_spaces.state import Batch, FileStateStore
 
 from .conftest import SPACE_ID, StoreFactory, Writer, materialize, vector_of
 

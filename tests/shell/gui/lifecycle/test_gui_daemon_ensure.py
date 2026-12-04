@@ -1,4 +1,4 @@
-"""DL-1: ``hyprial gui`` starts an owned home's missing daemon before admission.
+"""DL-1: ``mobe gui`` starts an owned home's missing daemon before admission.
 
 The launcher owns the rule (driver resolution, cheap validation, then the
 ensure hook, then admission); the CLI only supplies the launch primitive.
@@ -17,26 +17,26 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog
-from hyprial.daemon.impl.application.onboarding.bootstrap.dispatcher import (
+import mobe.cli.runtime.entry  # noqa: F401
+from mobe import __version__
+from mobe.daemon import daemon_catalog
+from mobe.core.app.application.onboarding.bootstrap.dispatcher import (
     WIRE_POLICY,
     BootstrapDispatcher,
 )
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common.root import app as cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services
-from hyprial.shell.impl.cli.commands.common.support import (
+from mobe.kernel import ipc_errors
+from mobe.cli.commands.common.root import app as cli_root_app
+from mobe.cli.commands.common.services import get_services
+from mobe.cli.commands.common.support import (
     DAEMON_START_IDLE_BUDGET_SECONDS,
     CliError,
 )
-from hyprial.shell.impl.cli.commands.gui import commands
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.backend import admission, config
-from hyprial.shell.impl.gui.errors import GuiError
-from hyprial.shell.impl.gui.install import launch as target_launch
-from hyprial.shell.impl.gui.install import resources
+from mobe.cli.commands.gui import commands
+from mobe.gui import launcher
+from mobe.gui.backend import admission, config
+from mobe.gui.errors import GuiError
+from mobe.gui.install import launch as target_launch
+from mobe.gui.install import resources
 
 OWNER = "ensure-owner"
 NODE = "ensure-node"
@@ -149,9 +149,9 @@ def _home(tmp_path: Path, *, owner: str | None = OWNER) -> Path:
 def _environ(home: Path, **extra: str) -> dict[str, str]:
     return {
         "HOME": str(home.parent / "user"),
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home / "state"),
-        "HYPRIAL_NODE_ID": NODE,
+        "MOBE_NODE_ID": NODE,
         **extra,
     }
 
@@ -166,7 +166,7 @@ def _wheel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
             root,
             package_version="0.0.0",
             source_commit="a" * 40,
-            source_remote="https://example.invalid/hyprial",
+            source_remote="https://example.invalid/mobe",
             gui_version="0.0.0",
         ),
     )
@@ -230,7 +230,7 @@ def test_installed_explicit_daemon_driver_starts_the_missing_daemon(
 
     launcher.build_plan(
         "",
-        environ=_environ(home, HYPRIAL_GUI_BACKEND_DRIVER="daemon"),
+        environ=_environ(home, MOBE_GUI_BACKEND_DRIVER="daemon"),
         cwd=tmp_path,
         admit=_admit(daemon),
         ensure_daemon=lambda: launches(),
@@ -284,7 +284,7 @@ def test_ownerless_home_reaches_the_launch_primitive_once_and_is_admitted_as_boo
 
 def test_contract_mock_source_admission_never_ensures() -> None:
     result = admission.admit_source(
-        {"HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock"},
+        {"MOBE_GUI_BACKEND_DRIVER": "contract-mock"},
         ensure_daemon=_forbidden,
     )
 
@@ -297,22 +297,22 @@ REFUSALS = {
     "bad-ip": (("",), {"ip": "not-an-ip"}, {}, "INVALID_ARGUMENT"),
     "port-negative": (("",), {"port": -1}, {}, "INVALID_ARGUMENT"),
     "port-too-large": (("",), {"port": 70000}, {}, "INVALID_ARGUMENT"),
-    "blank-driver": (("",), {}, {"HYPRIAL_GUI_BACKEND_DRIVER": " "}, "GUI_BACKEND_DRIVER"),
-    "unknown-driver": (("",), {}, {"HYPRIAL_GUI_BACKEND_DRIVER": "other"}, "GUI_BACKEND_DRIVER"),
+    "blank-driver": (("",), {}, {"MOBE_GUI_BACKEND_DRIVER": " "}, "GUI_BACKEND_DRIVER"),
+    "unknown-driver": (("",), {}, {"MOBE_GUI_BACKEND_DRIVER": "other"}, "GUI_BACKEND_DRIVER"),
     "contract-mock-from-wheel": (
         ("",),
         {},
-        {"HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock"},
+        {"MOBE_GUI_BACKEND_DRIVER": "contract-mock"},
         "GUI_MOCK_UNAVAILABLE",
     ),
     "gui-home-on-wheel": (("",), {"gui_home": Path("/nonexistent")}, {}, "INVALID_ARGUMENT"),
-    "gui-home-env-on-wheel": (("",), {}, {"HYPRIAL_GUI_HOME": "/nonexistent"}, "GUI_CONFIG_CONFLICT"),
-    "owner-override": (("",), {}, {"HYPRIAL_OWNER": OWNER}, "GUI_OWNER_OVERRIDE"),
-    "legacy-config": (("",), {}, {"HYPRIAL_GUI_AUTH": "x"}, "GUI_CONFIG_CONFLICT"),
+    "gui-home-env-on-wheel": (("",), {}, {"MOBE_GUI_HOME": "/nonexistent"}, "GUI_CONFIG_CONFLICT"),
+    "owner-override": (("",), {}, {"MOBE_OWNER": OWNER}, "GUI_OWNER_OVERRIDE"),
+    "legacy-config": (("",), {}, {"MOBE_GUI_AUTH": "x"}, "GUI_CONFIG_CONFLICT"),
     "principal-mismatch": (
         ("",),
         {},
-        {"HYPRIAL_GUI_PRINCIPAL": "user:someone-else"},
+        {"MOBE_GUI_PRINCIPAL": "user:someone-else"},
         "GUI_PRINCIPAL_MISMATCH",
     ),
     "socket-mismatch": (
@@ -355,7 +355,7 @@ def test_missing_home_never_starts_a_daemon(
     with pytest.raises(GuiError) as caught:
         launcher.build_plan(
             "",
-            environ={"HYPRIAL_HOME": str(tmp_path / "absent")},
+            environ={"MOBE_HOME": str(tmp_path / "absent")},
             cwd=tmp_path,
             ensure_daemon=_forbidden,
         )
@@ -376,7 +376,7 @@ def test_source_dev_with_a_valid_project_ensures_then_admits(
     plan = launcher.build_plan(
         "dev",
         gui_home=project.home,
-        environ=_environ(home, HYPRIAL_GUI_BACKEND_DRIVER="daemon"),
+        environ=_environ(home, MOBE_GUI_BACKEND_DRIVER="daemon"),
         cwd=tmp_path,
         inspect=lambda *args, **kwargs: project,
         admit=_admit(daemon),
@@ -399,7 +399,7 @@ def test_source_contract_mock_with_a_valid_project_never_ensures(
     plan = launcher.build_plan(
         "dev",
         gui_home=project.home,
-        environ=_environ(home, HYPRIAL_GUI_BACKEND_DRIVER="contract-mock"),
+        environ=_environ(home, MOBE_GUI_BACKEND_DRIVER="contract-mock"),
         cwd=tmp_path,
         inspect=lambda *args, **kwargs: project,
         ensure_daemon=_forbidden,
@@ -440,7 +440,7 @@ def test_admission_without_the_ensure_hook_still_fails_fast_when_restoring(
 
     with pytest.raises(GuiError) as caught:
         admission.admit_source(
-            _environ(home, HYPRIAL_GUI_BACKEND_DRIVER="daemon"),
+            _environ(home, MOBE_GUI_BACKEND_DRIVER="daemon"),
             request_once=daemon.request,
             sleep=clock.sleep,
             monotonic=clock.monotonic,
@@ -509,8 +509,8 @@ def _run_gui(
     _wheel(tmp_path, monkeypatch)
     for key, value in _environ(daemon.home).items():
         monkeypatch.setenv(key, value)
-    monkeypatch.delenv("HYPRIAL_GUI_BACKEND_DRIVER", raising=False)
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_GUI_BACKEND_DRIVER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     started: list[Any] = []
     events: list[str] = []
     fake = SimpleNamespace(

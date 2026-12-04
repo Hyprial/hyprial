@@ -3,7 +3,7 @@
 Decision: daemon-first-z5-first-login-tests-20261118.  The GUI's forwarding host
 holds its own lock while it forwards a call, so a parked ``auth.operation.get``
 sent by a browser would block every GUI call.  ``waitSeconds`` is therefore
-``x-hyprial-http-forbidden``: the HTTP projection of the params has no such
+``x-mobe-http-forbidden``: the HTTP projection of the params has no such
 property and refuses it, while the IPC schema keeps accepting it.
 """
 
@@ -12,10 +12,10 @@ from __future__ import annotations
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog.onboarding.specs import (
+from mobe.core.edge.api.request_catalog.onboarding.specs import (
     AUTH_OPERATION_GET_SPEC,
 )
-from hyprial.kernel.impl.contracts.daemon.http_params import project_http_params_schema
+from mobe.kernel.impl.contracts.daemon.http_params import project_http_params_schema
 
 PARAMS = {"operationId": "op-0123456789abcdef"}
 

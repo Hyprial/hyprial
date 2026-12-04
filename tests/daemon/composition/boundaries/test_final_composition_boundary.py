@@ -6,13 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.teleport.wiring import source_ops
-from hyprial.daemon.impl.runtime import DaemonEventBridge
+from mobe.core.app.application import DaemonApplication
+from mobe.core.engine.teleport.wiring import source_ops
+from mobe.core.app.runtime import DaemonEventBridge
 
 
-SOURCE_ROOT = Path(__file__).resolve().parents[4] / 'src/hyprial'
-APPLICATION = SOURCE_ROOT / 'daemon/impl/application'
+SOURCE_ROOT = Path(__file__).resolve().parents[4] / 'src/mobe'
+APPLICATION = SOURCE_ROOT / 'core/app/application'
 
 
 def _application_source() -> str:
@@ -73,7 +73,7 @@ def test_application_has_no_legacy_workflow_or_sync_adapter_calls() -> None:
 
 
 def test_workflow_service_has_no_legacy_delivery_or_ack_fallbacks() -> None:
-    service = SOURCE_ROOT / 'daemon/impl/pac/workflows/runtime'
+    service = SOURCE_ROOT / 'core/domain/pac/workflows/runtime'
     paths = sorted(service.rglob('*.py'))
     assert paths and (service / '__init__.py') in paths
     source = '\n'.join(path.read_text(encoding='utf-8') for path in paths)
@@ -112,7 +112,7 @@ def _assert_runtime_inbox_composition(tree: ast.Module) -> None:
     assert sum(isinstance(base, ast.Name) and base.id == '_WiringTransportMixin'
                for base in application.bases) == 1
     assert any(isinstance(node, ast.ImportFrom)
-               and node.module == 'hyprial.daemon.impl.application.wiring.transport'
+               and node.module == 'mobe.core.app.application.wiring.transport'
                and any(alias.name == '_WiringTransportMixin' for alias in node.names)
                for node in tree.body)
     wiring = unique_class('_WiringTransportMixin')
@@ -196,12 +196,17 @@ def test_runtime_inbox_composition_guard_rejects_owner_bypass(replacement: str) 
 
 
 def test_legacy_daemon_runtime_and_supervisor_names_are_gone() -> None:
-    paths = tuple((SOURCE_ROOT / 'daemon/impl/runtime').rglob('*.py')) + tuple(
-        (SOURCE_ROOT / 'daemon/impl/adapters/lark/runtime').rglob('*.py')) + (
-        SOURCE_ROOT / 'daemon/impl/processes/supervisor.py',
-        SOURCE_ROOT / 'daemon/impl/adapters/lark/worker/process.py',
+    daemon_runtime = SOURCE_ROOT / 'core/app/runtime'
+    lark_runtime = SOURCE_ROOT / 'core/edge/adapters/platform/lark/runtime'
+    daemon_sources = tuple(daemon_runtime.rglob('*.py'))
+    lark_sources = tuple(lark_runtime.rglob('*.py'))
+    assert daemon_runtime / '__init__.py' in daemon_sources
+    assert lark_runtime / '__init__.py' in lark_sources
+    paths = daemon_sources + lark_sources + (
+        SOURCE_ROOT / 'core/app/processes/supervisor.py',
+        SOURCE_ROOT / 'core/edge/adapters/platform/lark/worker/process.py',
     )
-    assert paths and all(path.is_file() for path in paths)
+    assert all(path.is_file() for path in paths)
     sources = "\n".join(path.read_text(encoding="utf-8") for path in paths)
     for forbidden in (
         "DaemonRuntime",

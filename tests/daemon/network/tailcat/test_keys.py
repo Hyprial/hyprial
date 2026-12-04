@@ -8,18 +8,18 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.device import (
+from mobe.core.domain.cells.kinds.user.device import (
     DeviceRecord,
     device_key_path,
     read_device_record,
 )
 
-from hyprial.daemon.impl.network.tailcat import (
+from mobe.core.edge.adapters.transport.network.tailcat import (
     BINARY_ENV,
     TailcatSidecarError,
     ensure_device_key,
 )
-from hyprial.daemon.impl.network.tailcat.binary import SIDECAR_PROTOCOL_VERSION
+from mobe.core.edge.adapters.transport.network.tailcat.binary import SIDECAR_PROTOCOL_VERSION
 
 _SERVER_PUBLIC = "nodekey:server-fixture"
 _CLIENT_PUBLIC = "nodekey:client-fixture"
@@ -32,9 +32,9 @@ def _genkey_script(
     version: int | float = SIDECAR_PROTOCOL_VERSION,
     server_public: str = _SERVER_PUBLIC,
     client_public: str = _CLIENT_PUBLIC,
-    filename: str = "hyprial-tailcat",
+    filename: str = "mobe-tailcat",
 ) -> Path:
-    """A fake ``hyprial-tailcat``: genkey writes a key file and prints publics.
+    """A fake ``mobe-tailcat``: genkey writes a key file and prints publics.
 
     Exit 0 when the key file was minted, 3 when it already existed -- the two
     success shapes of the real subcommand.
@@ -165,7 +165,7 @@ def test_legacy_record_gains_one_stable_device_uid_on_next_login_stage(
         client_public=_CLIENT_PUBLIC,
         key_generation=1,
     )
-    from hyprial.identity.impl.device import write_device_record
+    from mobe.core.domain.cells.kinds.user.device import write_device_record
 
     write_device_record(home, legacy)
     upgraded = ensure_device_key(
@@ -203,7 +203,7 @@ def test_uppercase_id_shaped_hostname_is_reserved_too(
     home = tmp_path / "home"
     binary = _genkey_script(tmp_path)
     monkeypatch.setattr("socket.gethostname", lambda: hostname)
-    with pytest.raises(ValueError, match="HYPRIAL_DEVICE_NAME"):
+    with pytest.raises(ValueError, match="MOBE_DEVICE_NAME"):
         ensure_device_key(
             home,
             owner="tester",
@@ -221,7 +221,7 @@ def test_reserved_hostname_names_the_device_name_override(
     reserved_id = "d." + "b" * 32
     monkeypatch.setattr("socket.gethostname", lambda: reserved_id)
 
-    with pytest.raises(ValueError, match="HYPRIAL_DEVICE_NAME"):
+    with pytest.raises(ValueError, match="MOBE_DEVICE_NAME"):
         ensure_device_key(
             home,
             owner="tester",
@@ -236,7 +236,7 @@ def test_reserved_hostname_names_the_device_name_override(
         device_id=reserved_id,
         environ={
             BINARY_ENV: str(binary),
-            "HYPRIAL_DEVICE_NAME": "workstation",
+            "MOBE_DEVICE_NAME": "workstation",
         },
     )
     assert record.device_id == reserved_id
@@ -273,7 +273,7 @@ def test_genkey_failure_is_keygen_failed(tmp_path: Path) -> None:
 
 def test_genkey_without_public_json_is_keygen_failed(tmp_path: Path) -> None:
     home = tmp_path / "home"
-    script = tmp_path / "hyprial-tailcat"
+    script = tmp_path / "mobe-tailcat"
     script.write_text("#!/bin/sh\necho 'not json'\nexit 0\n", encoding="utf-8")
     script.chmod(0o755)
 

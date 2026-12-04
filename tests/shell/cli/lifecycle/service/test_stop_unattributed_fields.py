@@ -13,8 +13,8 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import daemon_stop
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common import daemon_stop
+from mobe.cli.commands.common.root import app as _cli_root_app
 
 from .test_same_installation_stop import _install_unit, interpreters  # noqa: F401
 from .test_stop_routing import stop_env  # noqa: F401

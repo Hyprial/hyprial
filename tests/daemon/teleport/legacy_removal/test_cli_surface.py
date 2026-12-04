@@ -1,7 +1,7 @@
-"""Slice 7: ``hyprial agent move`` and the hidden ``agent transfer`` are gone, no alias.
+"""Slice 7: ``mobe agent move`` and the hidden ``agent transfer`` are gone, no alias.
 
 The command tree is read from the real assembled Typer app (the process root
-that ``hyprial`` runs), hidden commands included.  An old invocation must be a
+that ``mobe`` runs), hidden commands included.  An old invocation must be a
 plain click usage error (exit 2, nothing on stdout): no handler runs, no
 daemon request is made and no JSON payload is printed.  The suite's autouse
 fixture keeps the home isolated.
@@ -14,7 +14,7 @@ import pytest
 import typer
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.cli.runtime import entry as cli
 
 
 def _walk(command: click.Command, path: tuple[str, ...] = ()):

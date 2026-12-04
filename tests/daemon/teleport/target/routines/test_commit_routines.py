@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.daemon.impl.teleport.protocol import CommitRequest, RoutineOutcome
+from mobe.core.engine.teleport.protocol import CommitRequest, RoutineOutcome
 
 from ..support import error_code, make_service, prepare_request, receive_request, staging_entries
 from .support import (

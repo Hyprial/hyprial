@@ -1,4 +1,4 @@
-# `hyprial agent provider login` — seeding an agent's harness credentials from the host CLI login
+# `mobe agent provider login` — seeding an agent's harness credentials from the host CLI login
 
 Status: design (2026-10-14). Owner: cli-developer. Scope approved by Allen
 2026-10-14; the three open details below carry defaults that apply unless he
@@ -13,7 +13,7 @@ fails at launch with `CLAUDE_CREDENTIAL_MISSING`
 credential in the agent's own native secrets tree.
 
 Today half of that path exists: the API-key route
-(`hyprial agent secret provider-write <provider> --field apiKey` plus
+(`mobe agent secret provider-write <provider> --field apiKey` plus
 `agent secret grant <actor> --source user-provider`). What is missing is the
 OAuth route — turning the host CLI's existing login into the agent's
 credential — and a prompt at create time telling the operator that the agent
@@ -24,14 +24,14 @@ claude each failed because nothing seeds harness credentials at agent creation.
 
 ## Goal
 
-`hyprial agent provider login <provider>` converts the host CLI's existing
+`mobe agent provider login <provider>` converts the host CLI's existing
 login into the named agent's credential, once, with an explicit re-login path
 when it expires or breaks.
 
 ## Decisions (Allen, 2026-10-14)
 
 1. **Scope**: seeding is the default for **newly created** agents (`agent create`
-   takes the provider from hyprial). The command also seeds a specific agent.
+   takes the provider from mobe). The command also seeds a specific agent.
 2. **OAuth**: a **one-shot seed**. When it breaks or expires, the operator is
    told to re-run the command. No refresh loop.
 3. **Identity**: the credential belongs to **the user the daemon is logged in
@@ -43,13 +43,13 @@ when it expires or breaks.
 ## Surface
 
 ```
-hyprial agent provider login <provider> [--actor <NAME>] [--default] [--force] [--source <PATH>]
+mobe agent provider login <provider> [--actor <NAME>] [--default] [--force] [--source <PATH>]
 ```
 
 - `<provider>` names the **harness** whose native login is copied: `claude`,
   `codex` or `pi` (revised 2026-10-19, review S4; see "Namespace and
   vocabulary" below). It is *not* the model-vendor vocabulary of
-  `agent create --provider` (`deepseek`, `hyprial`, ...): the native files are
+  `agent create --provider` (`deepseek`, `mobe`, ...): the native files are
   laid out per harness, and an unknown name fails closed with
   `PROVIDER_UNSUPPORTED`.
 - `--actor <NAME>`: seed this agent. Default target is the actor the CLI is
@@ -119,7 +119,7 @@ The command reports exactly one of three states, and nothing else:
 - Missing or expired material at *launch* is the harness's own permanent
   failure (`CLAUDE_CREDENTIAL_MISSING` is already
   `permanent_start_failure=True`). The error text and this command's help name
-  the fix: `hyprial agent provider login <provider>`, or an API key.
+  the fix: `mobe agent provider login <provider>`, or an API key.
 - No silent fallback: the daemon never substitutes one provider's material for
   another's.
 - Seeding claims "seeded", never "valid". Expiry cannot be judged at seed time,
@@ -203,7 +203,7 @@ file is refused with `INVALID_ARGUMENT`.
 
 ### Revoke: `agent provider logout`
 
-`hyprial agent provider logout <provider> [--actor]` (IPC `agent.provider.logout`)
+`mobe agent provider logout <provider> [--actor]` (IPC `agent.provider.logout`)
 removes exactly the allowlisted files of that harness from the agent's native
 tree, and reports which existed. It is the revoke path named in the help and in
 every `login` receipt (`revoke` field). A running agent keeps whatever its
@@ -219,7 +219,7 @@ invalidate an already-copied OAuth token; the help says so too.
   `provider` and `previous`.
 - `login --default` records the default (receipt carries `default.previous`)
   and seeds `--actor`/the addressed actor when there is one; with no actor it
-  only records the default. `hyprial agent provider default [--clear]` reads or
+  only records the default. `mobe agent provider default [--clear]` reads or
   clears it.
 - `agent create`: after the agent is created, the CLI reads the default. When
   set, it resolves that provider's host files and seeds the new agent through
@@ -227,7 +227,7 @@ invalidate an already-copied OAuth token; the help says so too.
   `providerSeed.state` = `seeded` | `refused` (with `code`) | `not-configured`.
   Creation itself never fails because of seeding: the agent exists, and the
   seed state plus a stderr hint name both fixes
-  (`hyprial agent provider login <provider> --actor <name>` or the API-key
+  (`mobe agent provider login <provider> --actor <name>` or the API-key
   grant). Existing agents are never touched by `--default`.
 
 ### Batch API-key grant: `agent provider grant-key`
@@ -236,7 +236,7 @@ Production on 2026-10-18 granted one shared `user-provider` entry to 15 pi
 agents by running `agent secret grant` 15 times. The convenience is:
 
 ```
-hyprial agent provider grant-key --entry-id <E> --field-name <F> \
+mobe agent provider grant-key --entry-id <E> --field-name <F> \
   --environment-name <N> --grant-id <G> --revision <R> --actor A --actor B ...
 ```
 
@@ -247,7 +247,7 @@ Rules, so the convenience does not weaken the three principles:
   agent by definition.
 - **Revocable per agent**: it is a CLI loop over the existing
   `agent.secret.grant`; each actor gets its own grant record and journal entry,
-  revoked with `hyprial agent secret revoke <actor> <grant-id>`. No new daemon
+  revoked with `mobe agent secret revoke <actor> <grant-id>`. No new daemon
   authority, no new storage.
 - **No echo**: only the entry id, field name and environment names cross the
   wire or appear in output; the value is never read by this command.
@@ -318,7 +318,7 @@ Refusal messages never carry document bytes.
 router judges the machine operator (`_identity_binding_operator`: not a daemon
 worker, no `actor`/`sessionRef` in the request, not a registered interactive
 session); otherwise `CALLER_NOT_AUTHORIZED`. Reads are open. The CLI refuses
-`login --default` and `default --clear` when `HYPRIAL_WORKER_ACTOR` is set. This
+`login --default` and `default --clear` when `MOBE_WORKER_ACTOR` is set. This
 is L0 bookkeeping on the local socket (the same posture as `agent.grant`), not an
 authentication boundary. `login`, `logout` and `grant-key` keep the posture of
 `agent.secret.*` (local socket = operator).
@@ -348,18 +348,18 @@ a higher `--revision`) and is then reported under `replaced`.
 
 - **Ownership.** This feature owns exactly `agent.provider.login`,
   `agent.provider.logout` and `agent.provider.default` (and the CLI group
-  `hyprial agent provider` with `login`, `logout`, `default`, `grant-key`). The
+  `mobe agent provider` with `login`, `logout`, `default`, `grant-key`). The
   router routes only those three names to `_AgentProviderMixin`; every other
   `agent.provider.*` name falls through to the general agent handler, so a later
   feature can add methods in the same namespace without this mixin answering
   them with `METHOD_NOT_FOUND`.
 - **Vocabulary.** Commands that act on native login files take a **harness**
   name (`claude|codex|pi`). Commands that choose a model take the **model vendor**
-  of `agent create --provider` and squire (`deepseek`, `hyprial`, ...). A new verb
+  of `agent create --provider` and squire (`deepseek`, `mobe`, ...). A new verb
   must say which of the two it takes in its help, and must not accept both.
 - **`feat/agent-provider-config-20261010`** (not merged; provider profiles with
   `agent.provider.{inspect,resolve,add,switch,set}` and `agent.config.import-native`)
-  registers `hyprial agent provider` as a single command. If it is revived, its
+  registers `mobe agent provider` as a single command. If it is revived, its
   verbs become sub-commands of this group (`agent provider inspect|add|switch`),
   its IPC names stay as they are (none collide with the three above, and the
   router no longer swallows them), and its vendor-vocabulary arguments follow the

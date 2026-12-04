@@ -9,21 +9,21 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import ipc_errors
-from hyprial.daemon.impl.adapters.lark.contracts.reply_bridge import LarkReplyBridgeTransport
-from hyprial.daemon.impl.inbox import (
+from mobe.kernel import ipc_errors
+from mobe.core.edge.adapters.platform.lark.contracts.reply_bridge import LarkReplyBridgeTransport
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     ZenohDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.daemon.impl.inbox.service.policy import (
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.domain.messaging.inbox.service.policy import (
     RetryPolicy,
     online_retry_next_attempt_ms,
 )
-from hyprial.daemon.impl.inbox.authority.errors import InboxSubmissionOutcomeUnknown
+from mobe.core.domain.messaging.inbox.authority.errors import InboxSubmissionOutcomeUnknown
 from tests.support.actor_hosts import new_actor_host
 
 SENDER = "agent:owner:node-a:sender"
@@ -229,7 +229,7 @@ def test_committed_submit_timeout_preserves_typed_unknown_with_message_id(
     database = tmp_path / "submit-timeout.sqlite3"
     coordinator = DeliveryCustodyCoordinator(database, transport, _Events(), actor_host=new_actor_host())
     facade = DeliveryCustodyFacade(coordinator, database, timeout=0.05)
-    from hyprial.daemon.impl.inbox.actor.internal import projection as actor_module
+    from mobe.core.domain.messaging.inbox.actor.internal import projection as actor_module
     wait = actor_module._SystemReply.wait
 
     def wait_after_native_entry(reply, timeout):

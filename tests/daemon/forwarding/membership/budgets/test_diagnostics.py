@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.membership import wire
-from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
-from hyprial.daemon.impl.ipc.server import _IpcServerMixin
-from hyprial.daemon.impl.org.network.ipc import _translate
-from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.edge.services.forwarding.membership import wire
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
+from mobe.core.edge.api.ipc.server import _IpcServerMixin
+from mobe.core.domain.cells.kinds.org.network.ipc import _translate
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
 
 
 BASE = {"stage": "control", "cause": "deadline-exceeded", "proxy": "not-configured"}

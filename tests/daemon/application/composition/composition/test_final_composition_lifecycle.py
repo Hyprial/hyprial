@@ -8,21 +8,21 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.application.actors.lifecycle_ops as daemon_application
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.kernel import (
+import mobe.core.app.application.actors.lifecycle_ops as daemon_application
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.kernel import (
     LIFECYCLE_OPERATION_DEADLINE_SECONDS,
     LIFECYCLE_WAIT_MARGIN_SECONDS,
 )
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.composition import (
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.composition import (
     AgentIdentityProjectionView,
     CorrelatedDomainEvents,
     HarnessPortClient,
 )
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
     HarnessMutationCompleted,
@@ -30,15 +30,15 @@ from hyprial.daemon.impl.harnesses.runtime.ports import (
     RemoveHarnessCommand,
     harness_desired_generation,
 )
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.core.app.lifecycle_manager import (
     LifecycleOperation,
     LifecycleResult,
     LifecycleSpec,
     LifecycleState,
 )
-from hyprial.daemon.impl.network.route_ports import RouteSpec
-from hyprial.daemon.impl.route_registration import RouteCommandError
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.edge.adapters.transport.network.route_ports import RouteSpec
+from mobe.core.app.route_registration import RouteCommandError
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 #: Budget for waiting on a lifecycle operation's terminal state -- the same
 #: ruler the application uses (operation deadline + wait margin).  ``wait``
@@ -59,7 +59,7 @@ def _isolated_application(
     socket_path: Path,
     node_id: str,
     owner: str,
-    hyprial_home: Path | None = None,
+    mobe_home: Path | None = None,
     network_isolated: bool,
 ) -> DaemonApplication:
     """Construct a daemon fixture with explicit, effective local-only policy."""
@@ -73,7 +73,7 @@ def _isolated_application(
         socket_path=socket_path,
         node_id=node_id,
         owner=owner,
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
         zenoh_listen=(endpoint,),
         zenoh_connect=(),
     **_deep_module_daemon_dependencies())
@@ -250,7 +250,7 @@ def test_assembled_application_wires_one_state_database_to_both_stores(
     assert manager.state_db is app.desired_state.state_db
 
 
-def test_agent_home_uses_explicit_hyprial_home_not_state_parent(
+def test_agent_home_uses_explicit_mobe_home_not_state_parent(
     tmp_path: Path, request,
 ) -> None:
     home = tmp_path / "configured-home"
@@ -260,7 +260,7 @@ def test_agent_home_uses_explicit_hyprial_home_not_state_parent(
         socket_path=tmp_path / "daemon.sock",
         node_id="node-1",
         owner="owner",
-        hyprial_home=home,
+        mobe_home=home,
         network_isolated=True,
     )
     request.addfinalizer(lambda: _close_application(app))
@@ -592,7 +592,7 @@ def test_lifecycle_failures_are_named_by_what_happened(
 
     import pytest
 
-    from hyprial.kernel import ipc_errors
+    from mobe.kernel import ipc_errors
 
     class _CrashedManager:
         crashed = True
@@ -682,7 +682,7 @@ def test_settled_start_failure_is_reported_to_the_cli() -> None:
     of a successful lifecycle result.
     """
 
-    from hyprial.daemon.impl.application.actors.lifecycle_ops import (
+    from mobe.core.app.application.actors.lifecycle_ops import (
         _visible_start_failure,
     )
 
@@ -713,6 +713,24 @@ def test_settled_start_failure_is_reported_to_the_cli() -> None:
     assert _visible_start_failure(
         ({"runtime": "pi", "name": "worker", "running": True},), "pi", "worker"
     ) is None
+
+
+def test_named_start_observes_only_the_selected_member() -> None:
+    class Harnesses:
+        def wait_ready(self, harness, name, timeout, *, member):
+            return (harness, name, member) == ("pi", "worker", "editor")
+
+        def status(self):
+            return (
+                {"runtime": "pi", "name": "worker", "id": "pi:author", "error": "author failed"},
+                {"runtime": "pi", "name": "worker", "id": "pi:editor", "running": True},
+            )
+
+    app = object.__new__(DaemonApplication)
+    app._harnesses = Harnesses()
+    assert app._observe_start_readiness("pi", "worker", member="editor")
+    with pytest.raises(DaemonRequestError, match="author failed"):
+        app._observe_start_readiness("pi", "worker", member="author")
 
 
 def test_start_readiness_is_not_inferred_from_a_launcher_handle() -> None:

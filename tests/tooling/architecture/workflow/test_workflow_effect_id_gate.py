@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from pathlib import Path
 import inspect
-from hyprial.daemon.impl.inbox.actor.custody import DeliveryCustody
+from mobe.core.domain.messaging.inbox.actor.custody import DeliveryCustody
 
 from tests.support.gates.workflows.workflow_effect_id_gate import scan_delivery_receipt_gate, scan_source, scan_workflow_inbox_adapter
 
 
 ROOT = Path(__file__).resolve().parents[4]
-ADAPTER = ROOT / "src/hyprial/daemon/impl/inbox/links/io.py"
+ADAPTER = ROOT / "src/mobe/core/domain/messaging/inbox/links/io.py"
 
 
 class _NativeCustodySource:

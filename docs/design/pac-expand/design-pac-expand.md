@@ -5,7 +5,7 @@ Owner: user-exp-improver. Requested by Allen (09-30): «pac 动态开节点的�
 ## 1. What exists today
 
 Implementation paths now live under
-`src/hyprial/daemon/impl/pac/`: workflow contracts in `contracts/`, atomic
+`src/mobe/core/domain/pac/`: workflow contracts in `contracts/`, atomic
 publication in `workflows/expansion/`, writer dispatch in `graphs/authority/`,
 and managed Git effects in `actors/worktrees/`. Older short paths below are
 historical design references, not modules to recreate.
@@ -49,7 +49,7 @@ nodes:
 
 `limits` is the human's authorization boundary. A model writes the expansion,
 and it can never exceed what the person who ran the parent allowed. The daemon
-loads the organization ceiling only from `<HYPRIAL_HOME>/pac-expansion.json`,
+loads the organization ceiling only from `<MOBE_HOME>/pac-expansion.json`,
 snapshots it into the frozen parent, and intersects it with any later
 tightening before a new acceptance.
 
@@ -57,9 +57,9 @@ tightening before a new acceptance.
 
 The plan node completes with an expansion: a normal format-2 workflow document containing only `nodes`/`edges`.
 
-- CLI: `hyprial workflow complete <g> design --request-id … --reason-ref … --expansion build.yaml`.
+- CLI: `mobe workflow complete <g> design --request-id … --reason-ref … --expansion build.yaml`.
 - MCP: `workflow_complete` gains an `expansion` string (YAML/JSON), because sandboxed workers can't write files.
-- Dry run: `hyprial workflow plan --expansion-for <graph>:build build.yaml` validates without completing.
+- Dry run: `mobe workflow plan --expansion-for <graph>:build build.yaml` validates without completing.
 
 **Validation happens before the flag is set.** An invalid expansion rejects the completion with a precise error (`PAC_EXPANSION_INVALID` plus the offending field), and the node stays `requested`, so the planner can fix and retry within its timeout. Checks:
 - the schema is format 2;
@@ -90,7 +90,7 @@ The plan node completes with an expansion: a normal format-2 workflow document c
 - A `worktree:` in `limits` makes PAC prepare one git worktree per child execute node before launch (`git worktree add <managed dir>/<child>/<node> -b pac/<child>/<node> <base>`). Its path becomes that node's `cwd` unless the planner set one. PAC removes clean worktrees at close and keeps dirty ones with a warning.
   - This is what made the service-connect fan-out manual today: a sandboxed planner can't create worktrees, and workers can commit but not push.
   - Integration reads the slice branches through the shared object store (`git merge pac/<child>/s1 …`), which works inside a same-repo sandbox.
-- Remote owners work unchanged: a child node owned remotely is dispatched over `hyprial/v1/pac-workflow` like any other.
+- Remote owners work unchanged: a child node owned remotely is dispatched over `mobe/v1/pac-workflow` like any other.
 
 ## 5. What people see
 
@@ -111,7 +111,7 @@ operator action; it does not authorize reset or generation-2 replanning.
 Managed worktrees retain branches and commits for explicit integration; dirty,
 locked, replaced, or ambiguous worktrees remain as visible cleanup debt.
 
-## 7. Implementation outline (for hyprial-cli-developer)
+## 7. Implementation outline (for mobe-cli-developer)
 
 1. Schema: `expands` and `kind: expansion` + `limits` (workflow_schema.py); the expansion document validator; `--expansion` on CLI complete and MCP `workflow_complete`; `plan --expansion-for`.
 2. Store: a migration adding `parent_graph_id`/`parent_node_id` to `workflow_graphs`, and a placeholder state machine in `workflow_runtime._project` (requested ↔ child state), cascade cancel in `close_workflow`.

@@ -1,5 +1,5 @@
 # Decision (2026-11-26): liveness probes here go through ``pid_alive``
-# (``hyprial.kernel.probe_process``) instead of a signal-zero ``os.kill``, which
+# (``mobe.kernel.probe_process``) instead of a signal-zero ``os.kill``, which
 # is a console Ctrl+C on Windows. ``assert_process_group_gone`` probes the group
 # with ``os.killpg`` where it exists and the leader pid otherwise, because a
 # Windows process has no process group to probe.
@@ -16,18 +16,18 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.api import (
+from mobe.core.app.api import (
     HarnessDelivery,
 )
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.codex import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.edge.adapters.harness.codex import (
     CodexAppServerClient,
     CodexAppServerProcess,
     _OwnedProcessGroup,
     _parse_linux_process_stat,
 )
-from hyprial.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
-from hyprial.kernel.impl.log import Logger
+from mobe.core.runtime.harness.worker_channel import WorkerChannel, build_worker_channel
+from mobe.kernel.impl.log import Logger
 from tests.support.windows_suite.host import pid_alive
 
 FAKE_CODEX = Path(__file__).resolve().parents[5] / 'tests/fixtures/harnesses/fake_codex_app_server.py'
@@ -53,16 +53,16 @@ class _FakeWindowsProcessGroup:
 
 
 def _fake_windows_process_group(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("hyprial.kernel.impl.manysys.process.windows_owned_process")
+    module = types.ModuleType("mobe.kernel.impl.manysys.process.windows_owned_process")
     module.WindowsOwnedProcessGroup = _FakeWindowsProcessGroup
     monkeypatch.setitem(sys.modules, module.__name__, module)
-    process_module = importlib.import_module("hyprial.daemon.impl.harnesses.codex.process")
+    process_module = importlib.import_module("mobe.core.edge.adapters.harness.codex.process")
     class _WindowsOs:
         name = "nt"
         def __getattr__(self, name: str):
             return getattr(os, name)
     monkeypatch.setattr(process_module, "os", _WindowsOs())
-    monkeypatch.setattr("hyprial.kernel.impl.manysys.process.ports.sys.platform", "win32")
+    monkeypatch.setattr("mobe.kernel.impl.manysys.process.ports.sys.platform", "win32")
 
 
 
@@ -316,7 +316,7 @@ def _wire_worker_channel(tmp_path: Path) -> WorkerChannel:
     return build_worker_channel(
         actor="agent:op:node-1:codex-worker",
         session_ref="session-ref-1",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=tmp_path / "state",
     )
 
@@ -344,7 +344,7 @@ def _git_repo(path: Path) -> Path:
             "-C",
             str(path),
             "-c",
-            "user.email=probe@hyprial.local",
+            "user.email=probe@mobe.local",
             "-c",
             "user.name=probe",
             "commit",

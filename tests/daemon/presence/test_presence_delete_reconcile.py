@@ -9,11 +9,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import ActorCell
+from mobe.kernel import ActorCell
 
-from hyprial.kernel.impl.actor_runtime import ActorState, AdmissionResult
-from hyprial.daemon.impl.transport import KeySpace, LivelinessDirectory, TransportSample, ZenohConfig, ZenohTransport
-from hyprial.daemon.impl.transport.presence_actor import PresenceAuthority
+from mobe.core.engine import ActorState, AdmissionResult
+from mobe.core.edge.adapters.transport.transport import KeySpace, LivelinessDirectory, TransportSample, ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.transport.transport.presence_actor import PresenceAuthority
 from tests.support.actor_hosts import new_actor_host
 
 
@@ -312,7 +312,7 @@ def test_query_custody_uses_the_existing_mailbox_plus_handler_bound(monkeypatch)
 
 
 def test_late_positive_and_expired_queued_query_both_accept_offline(monkeypatch):
-    from hyprial.daemon.impl.transport import presence_actor as module
+    from mobe.core.edge.adapters.transport.transport import presence_actor as module
 
     clock = [0.0]
     monkeypatch.setattr(module, "time", SimpleNamespace(monotonic=lambda: clock[0]))
@@ -340,10 +340,10 @@ def test_late_positive_and_expired_queued_query_both_accept_offline(monkeypatch)
 
 
 def test_confirmed_live_token_wakes_durable_outbox_without_another_put(tmp_path):
-    from hyprial.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
-    from hyprial.daemon.impl.inbox.links.io import CorrelatedInboxEventRouter
-    from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-    from hyprial.daemon.impl.inbox.links.wake import RecipientWakeCoordinator
+    from mobe.core.domain.messaging.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+    from mobe.core.domain.messaging.inbox.links.io import CorrelatedInboxEventRouter
+    from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+    from mobe.core.domain.messaging.inbox.links.wake import RecipientWakeCoordinator
     from tests.integration.actor_preservation.delivery.test_actor_preserved_outbox_final_attempt_wake import _message
 
     session = Session()
@@ -400,7 +400,7 @@ def test_confirmed_live_token_wakes_durable_outbox_without_another_put(tmp_path)
 
 
 def test_directory_constructor_failure_retires_query_worker(monkeypatch):
-    from hyprial.daemon.impl.transport.zenoh import presence as module
+    from mobe.core.edge.adapters.transport.transport.zenoh import presence as module
 
     owners = []
     cleanup = []
@@ -430,7 +430,7 @@ def test_directory_constructor_failure_retires_query_worker(monkeypatch):
 
 
 def test_failed_constructor_stops_owner_after_accepted_query_settles(monkeypatch):
-    from hyprial.daemon.impl.transport.zenoh import presence as module
+    from mobe.core.edge.adapters.transport.transport.zenoh import presence as module
 
     owners = []
     stop_requested = threading.Event()
@@ -572,7 +572,7 @@ def test_non_draining_close_stops_owner_after_late_query_without_retry():
 
 
 def test_directory_native_undeclare_precedes_separate_owner_drain_budget(monkeypatch):
-    from hyprial.daemon.impl.transport.zenoh.transport import _Registration
+    from mobe.core.edge.adapters.transport.transport.zenoh.transport import _Registration
 
     entered, release, completed = threading.Event(), threading.Event(), threading.Event()
     session = Session()

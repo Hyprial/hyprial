@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.identity import SecretResolver, SecretSource
-from hyprial.kernel import DaemonRequestError
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.identity import SecretResolver, SecretSource
+from mobe.kernel import DaemonRequestError
 from tests.daemon.ipc.contracts.agent.test_read_specs import app as app
 
 METHOD = "agent.secret.provider-configure"
@@ -32,7 +32,7 @@ def test_configure_catalog_rotate_and_grant_use_one_saved_record(app):
               "entryId": "gateway", "fieldName": "key", "environmentNames": ["DEEPSEEK_API_KEY"],
               "revision": 1, "routeRequired": False}
     invoke(app, "agent.secret.grant", params)
-    resolver = SecretResolver(app.hyprial_home, app._agent_registry)
+    resolver = SecretResolver(app.mobe_home, app._agent_registry)
     assert resolver.resolve("worker", "model").grant.route_required is True
     changed = invoke(app, "agent.secret.provider-write", {"entryId": "gateway", "fieldName": "other", "value": "second"})
     assert changed["fieldNames"] == ["key", "other"]
@@ -57,7 +57,7 @@ def test_internal_grant_derives_saved_route_and_resolves(app, configured):
     stored = app._agent_registry.secret_grant("worker", "model")
     assert grant.route_required is configured
     assert stored.route_required is configured
-    resolved = SecretResolver(app.hyprial_home, app._agent_registry).resolve("worker", "model")
+    resolved = SecretResolver(app.mobe_home, app._agent_registry).resolve("worker", "model")
     assert resolved.value == VALUE
     if configured:
         assert resolved.route.endpoint == PARAMS["endpoint"]
@@ -73,8 +73,8 @@ def test_invalid_configure_is_refused_without_values_or_paths(app, extra):
         invoke(app, params={**PARAMS, **extra})
     assert caught.value.code == "INVALID_ARGUMENT"
     assert VALUE not in str(caught.value)
-    assert str(app.hyprial_home) not in str(caught.value)
-    assert not (app.hyprial_home / "secrets").exists()
+    assert str(app.mobe_home) not in str(caught.value)
+    assert not (app.mobe_home / "secrets").exists()
 
 
 @pytest.mark.parametrize("origin,extra", [(None, {}), ("worker", {}), ("ipc", {"actor": "worker"}),
@@ -83,16 +83,16 @@ def test_operator_admission_precedes_schema_validation(app, origin, extra):
     with pytest.raises(DaemonRequestError) as caught:
         invoke(app, params={"unexpected": VALUE, **extra}, origin=origin)
     assert caught.value.code == "CALLER_NOT_AUTHORIZED"
-    assert not (app.hyprial_home / "secrets").exists()
+    assert not (app.mobe_home / "secrets").exists()
 
 
 @pytest.mark.parametrize("gate", ["owner-keys", "damaged"])
 def test_configure_does_not_bypass_another_authority(app, gate):
-    (app.hyprial_home / "settings.json").write_text(json.dumps({"providerKeys": {"authority": gate}}))
+    (app.mobe_home / "settings.json").write_text(json.dumps({"providerKeys": {"authority": gate}}))
     with pytest.raises(DaemonRequestError) as caught:
         invoke(app)
     assert caught.value.code == "AGENT_SECRET_RESOLUTION_FAILED"
-    assert not (app.hyprial_home / "secrets").exists()
+    assert not (app.mobe_home / "secrets").exists()
 
 
 def test_configure_existing_route_can_preserve_value(app):
@@ -100,7 +100,7 @@ def test_configure_existing_route_can_preserve_value(app):
     params = {key: value for key, value in PARAMS.items() if key != "value"}
     result = invoke(app, params={**params, "endpoint": "https://other.example/v1"})
     assert result["routes"]["key"]["endpoint"] == "https://other.example/v1"
-    path = app.hyprial_home / "secrets/providers/gateway.json"
+    path = app.mobe_home / "secrets/providers/gateway.json"
     assert json.loads(path.read_text())["values"]["key"] == VALUE
 
 
@@ -112,7 +112,7 @@ def test_create_only_configure_never_replaces_an_existing_entry(app, existing):
         })
     elif existing == "configured":
         invoke(app)
-    path = app.hyprial_home / "secrets/providers/gateway.json"
+    path = app.mobe_home / "secrets/providers/gateway.json"
     before = path.read_bytes() if path.exists() else None
     params = {**PARAMS, "createOnly": True, "value": "replacement"}
     if existing == "none":
@@ -124,7 +124,7 @@ def test_create_only_configure_never_replaces_an_existing_entry(app, existing):
         assert caught.value.code == "INVALID_ARGUMENT"
         assert path.read_bytes() == before
         assert "replacement" not in str(caught.value)
-        assert str(app.hyprial_home) not in str(caught.value)
+        assert str(app.mobe_home) not in str(caught.value)
 
 
 def test_new_method_contract_is_closed_and_write_only():

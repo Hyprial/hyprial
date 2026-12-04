@@ -2,7 +2,7 @@
 
 Allen 2026-09-23: «用户只要在自己的环境变量中存过且可以使用jev bash命令,就不需要填写jev的key».
 The user-side ``jev`` reads the key after ``source ~/.config/typesafe/env``; a
-hyprial worker's environment is an allowlist, so the shell export never reaches
+mobe worker's environment is an allowlist, so the shell export never reaches
 it.  The worker therefore reads that one file itself -- parsed, never executed --
 after an explicitly injected environment value, which still wins.
 """
@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.python_worker import _python_worker as worker
-from hyprial.daemon.impl.harnesses.python_worker._python_worker import CredentialLookup, resolve_credential
+from mobe.core.edge.adapters.harness.python_worker import _python_worker as worker
+from mobe.core.edge.adapters.harness.python_worker._python_worker import CredentialLookup, resolve_credential
 
 SENTINEL = "ts-sentinel-0f3c9b2e7a41d6"
 
@@ -153,7 +153,7 @@ def test_unavailable_error_keeps_the_permanent_code_and_names_where_to_configure
     assert error.code == "PROVIDER_AUTHENTICATION_FAILED"
     assert str(error).startswith(f"{code}: ")
     assert "~/.config/typesafe/env" in str(error)
-    assert "hyprial agent secret" in str(error)
+    assert "mobe agent secret" in str(error)
 
 
 # -- end to end through the worker process, with a sentinel -------------------------
@@ -161,7 +161,7 @@ def test_unavailable_error_keeps_the_permanent_code_and_names_where_to_configure
 
 def _run_worker(environment: dict[str, str]) -> tuple[list[dict[str, object]], str]:
     process = subprocess.run(
-        [sys.executable, "-m", "hyprial.daemon.impl.harnesses.python_worker._python_worker", "--kind", "jev"],
+        [sys.executable, "-m", "mobe.core.edge.adapters.harness.python_worker._python_worker", "--kind", "jev"],
         input=(
             json.dumps(
                 {

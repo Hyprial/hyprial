@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.transfer.archive.bundle import validate_bundle
+from mobe.core.engine.transfer.archive.bundle import validate_bundle
 
 from ..stream.samples import make_bundle, stream
 from ..support import teleport

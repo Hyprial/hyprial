@@ -5,9 +5,9 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.ipc import router
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError, RequestPortError, daemon_request_once, ipc_errors
+from mobe.core.edge.api.ipc import router
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError, RequestPortError, daemon_request_once, ipc_errors
 from tests.kernel.actors.identity.support import PI_WORKER, application
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 
@@ -72,7 +72,7 @@ def test_real_unix_socket_unknown_and_invalid(tmp_path, monkeypatch):
 
 
 def test_restore_gate_and_injected_agent_error(tmp_path, monkeypatch):
-    from hyprial.identity import AgentError
+    from mobe.identity import AgentError
 
     app = application(tmp_path)
     app._restore_done.clear()
@@ -91,7 +91,7 @@ def test_restore_gate_and_injected_agent_error(tmp_path, monkeypatch):
 
 
 def test_name_form_legacy_records_match_examples(tmp_path, monkeypatch):
-    from hyprial.identity.impl.agents import addressing
+    from mobe.core.domain.cells.kinds.agent import addressing
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", False)
     moved = dict(PI_WORKER, name="moved", pinnedOwner="someone-else")
@@ -105,8 +105,8 @@ def test_name_form_legacy_records_match_examples(tmp_path, monkeypatch):
 
 
 def test_worker_relay_does_not_admit_resolve():
-    from hyprial.kernel import WorkerBinding, bound_request
-    from hyprial.kernel.impl.contracts.channels.worker_channel import WorkerChannelError
+    from mobe.kernel import WorkerBinding, bound_request
+    from mobe.kernel.impl.contracts.channels.worker_channel import WorkerChannelError
 
     binding = WorkerBinding("agent:op:node-1:worker", "session-1", "epoch-1")
     with pytest.raises(WorkerChannelError) as caught:

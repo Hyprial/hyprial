@@ -135,6 +135,29 @@ def test_a_job_token_outside_the_whitelist_is_reported(permissions):
     assert scope.job_permission_offenders(document, "wf.yml")
 
 
+def test_architecture_review_evaluate_can_publish_a_commit_status():
+    name = "architecture-review.yml"
+    job = TREE[name]["jobs"]["evaluate"]
+    assert job["permissions"]["statuses"] == "write"
+    assert scope.job_permission_offenders({"jobs": {"evaluate": job}}, name) == []
+
+
+@pytest.mark.parametrize(
+    "name,job,scope_name,level",
+    [
+        ("other.yml", "evaluate", "statuses", "write"),
+        ("architecture-review.yml", "other", "statuses", "write"),
+        ("architecture-review.yml", "evaluate", "contents", "write"),
+        ("architecture-review.yml", "evaluate", "checks", "write"),
+        ("architecture-review.yml", "evaluate", "statuses", "read"),
+    ],
+)
+def test_commit_status_exception_does_not_apply_to_other_grants(name, job, scope_name, level):
+    document = {"jobs": {job: {"permissions": {scope_name: level}}}}
+    found = scope.job_permission_offenders(document, name)
+    assert len(found) == 1 and f"job {job} permissions grants {scope_name}: {level}" in found[0].message, found
+
+
 def test_every_job_token_in_the_tree_is_on_the_whitelist():
     for name, document in TREE.items():
         assert scope.job_permission_offenders(document, name) == []
@@ -319,3 +342,31 @@ def test_a_s3_the_step_fails_closed_without_a_live_pull_request(tmp_path, case_i
     proc, _temp = run_check_step(tmp_path, stdout, exit_code)
     assert proc.returncode != 0, case_id
     assert not (tmp_path / "uv.args").exists(), case_id
+
+
+@pytest.mark.parametrize("environment", ["pypi", {"name": "pypi", "url": "https://pypi.org/project/mobe/"}])
+def test_the_pypi_publish_job_may_mint_an_oidc_token_inside_the_pypi_environment(environment):
+    job = {"environment": environment, "permissions": {"contents": "read", "id-token": "write"}}
+    document = {"jobs": {"publish": job}}
+    assert scope.job_permission_offenders(document, "pypi-publish.yml") == []
+
+
+@pytest.mark.parametrize(
+    ("name", "job_name", "environment"),
+    [
+        ("pypi-publish.yml", "publish", None),
+        ("pypi-publish.yml", "publish", "staging"),
+        ("pypi-publish.yml", "build", "pypi"),
+        ("gate.yml", "publish", "pypi"),
+    ],
+)
+def test_an_oidc_token_outside_the_pypi_publish_job_and_environment_is_reported(name, job_name, environment):
+    job = {"permissions": {"contents": "read", "id-token": "write"}}
+    if environment is not None:
+        job["environment"] = environment
+    assert scope.job_permission_offenders({"jobs": {job_name: job}}, name)
+
+
+def test_the_pypi_publish_job_gets_no_other_write_scope():
+    job = {"environment": "pypi", "permissions": {"contents": "write", "id-token": "write"}}
+    assert scope.job_permission_offenders({"jobs": {"publish": job}}, "pypi-publish.yml")

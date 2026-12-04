@@ -10,8 +10,8 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.kernel import HarnessLaunchSpec
 
 
 def _spec(tmp_path: Path) -> HarnessLaunchSpec:

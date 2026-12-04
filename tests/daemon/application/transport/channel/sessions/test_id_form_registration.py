@@ -20,12 +20,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore, InteractiveSession
-from hyprial.identity.impl.agents import addressing
-from hyprial.daemon.impl.network.routing.session_route_coordinator import (
+from mobe.core.runtime.agent.desired_state import DesiredStateStore, InteractiveSession
+from mobe.core.domain.cells.kinds.agent import addressing
+from mobe.core.edge.adapters.transport.network.routing.session_route_coordinator import (
     SessionRouteKind,
 )
-from hyprial.kernel import CHANNEL_PROTOCOL_VERSION
+from mobe.kernel import CHANNEL_PROTOCOL_VERSION
 
 from ..support import (
     _close_application_domains as _close_application_domains,

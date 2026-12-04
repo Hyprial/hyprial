@@ -18,13 +18,13 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-from hyprial.daemon.impl.conversations import conversation_cell_id
-from hyprial.daemon.impl.delivery import DEFAULT_BODY_RETENTION_MS
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.daemon.impl.conversations.keys import direct_key
-from hyprial.kernel import DaemonRequestError
+from mobe.core.app.composition.conversations import compose_conversation_recorder
+from mobe.core.domain.messaging.conversations import conversation_cell_id
+from mobe.core.domain.messaging.delivery import DEFAULT_BODY_RETENTION_MS
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.domain.messaging.conversations.keys import direct_key
+from mobe.kernel import DaemonRequestError
 from tests.daemon.conversations.conversation_support import OWNER_PRINCIPAL
 from tests.support.golden.app import (
     ALPHA,

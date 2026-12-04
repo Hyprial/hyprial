@@ -2,17 +2,17 @@
 
 ``contract/`` is not all the same age.  Most of it instructs today's operator
 and today's E2E runners, and those strings must name registered commands --
-E2E-026's assertion text said ``hyprial read`` and the send-links runner's
+E2E-026's assertion text said ``mobe read`` and the send-links runner's
 failure message repeated it long after R12 moved the reader under ``message``.
 A smaller, declared set is old-executable or negative material, where the old
 spelling is the subject rather than an instruction: E2E-010 drives the
-*installed old tag's* own ``hyprial upgrade`` and ``hyprial mcp ...``, and
-``cli-blackbox`` asserts the retired ``hyprial ps`` is gone.
+*installed old tag's* own ``mobe upgrade`` and ``mobe mcp ...``, and
+``cli-blackbox`` asserts the retired ``mobe ps`` is gone.
 
 So this scans the whole tree and excludes that history by name with a reason,
 instead of skipping ``contract/`` wholesale.  Every exclusion is asserted to
 still be necessary, so a cleaned-up fixture cannot leave a silent blind spot
-behind, and the detector is pinned both ways: it rejects ``hyprial read`` and
+behind, and the detector is pinned both ways: it rejects ``mobe read`` and
 accepts the registered grouped spelling.
 """
 
@@ -31,7 +31,7 @@ from typer.main import get_command
 # app whose commands existed only if an earlier test in the same process had
 # imported the entry (it passed in full runs, failed alone and under layered
 # selection; first seen on #2552 shard 3).
-from hyprial.shell.impl.cli.runtime.entry import app
+from mobe.cli.runtime.entry import app
 
 ROOT = Path(__file__).resolve().parents[3]
 CONTRACT = ROOT / "contract"
@@ -70,10 +70,10 @@ RETIRED_TOP_LEVEL = (
     "worktrees",
 )
 
-#: ``hyprial <retired>`` as a whole command word.  A group prefix (``hyprial
+#: ``mobe <retired>`` as a whole command word.  A group prefix (``mobe
 #: message read``) does not match, which is the point.
 RETIRED = re.compile(
-    r"\bhyprial\s+(?:" + "|".join(re.escape(name) for name in RETIRED_TOP_LEVEL) + r")\b"
+    r"\bmobe\s+(?:" + "|".join(re.escape(name) for name in RETIRED_TOP_LEVEL) + r")\b"
 )
 
 #: Reviewed history: old-executable material and negative assertions.  Every
@@ -81,27 +81,27 @@ RETIRED = re.compile(
 #: exclusion cannot outlive the fixture it was written for.
 EXCLUDED_FILES = {
     "contract/cli-blackbox/run.py": (
-        "negative assertions: the retired `hyprial ps` must be absent, so the "
+        "negative assertions: the retired `mobe ps` must be absent, so the "
         "spelling is the subject, not guidance"
     ),
     "contract/e2e/10-upgrade-continuity.md": (
-        "E2E-010 exercises the installed old tag, whose own CLI is `hyprial upgrade`"
+        "E2E-010 exercises the installed old tag, whose own CLI is `mobe upgrade`"
     ),
     "contract/e2e/run-upgrade-continuity.py": (
-        "E2E-010 drives the installed old tag's own `hyprial upgrade`"
+        "E2E-010 drives the installed old tag's own `mobe upgrade`"
     ),
     "contract/e2e/run-upgrade-cross-minor-limitation.py": (
         "E2E-010 family: asserts on the old executable's own failure text"
     ),
     "contract/e2e/run-inprocess-autoupdate.py": (
-        '`git config user.name "hyprial autoupdate e2e"` is a git identity string'
+        '`git config user.name "mobe autoupdate e2e"` is a git identity string'
     ),
 }
 
 EXCLUDED_DIRECTORIES = {
     "contract/e2e/_upgrade_continuity": (
-        "E2E-010 fixtures: the installed old tag answers `hyprial upgrade` and "
-        "`hyprial mcp claude-channel` through its own interpreter"
+        "E2E-010 fixtures: the installed old tag answers `mobe upgrade` and "
+        "`mobe mcp claude-channel` through its own interpreter"
     ),
 }
 
@@ -252,7 +252,7 @@ def test_active_contract_surfaces_name_only_registered_commands() -> None:
 
     assert offenders == [], (
         "active contract surfaces name retired top-level commands; use the "
-        "registered grouped spelling (for example `hyprial message read`):\n"
+        "registered grouped spelling (for example `mobe message read`):\n"
         + "\n".join(offenders)
     )
 
@@ -292,19 +292,19 @@ def test_declared_exclusions_are_still_necessary() -> None:
 
 def test_the_check_rejects_retired_spellings() -> None:
     for text in (
-        "pending rows expose no body; hyprial read fetches it",
-        "`hyprial ps --json` retains suppressed connectors",
-        "run `hyprial upgrade status` for the schedule",
-        "hyprial start claude --headless",
+        "pending rows expose no body; mobe read fetches it",
+        "`mobe ps --json` retains suppressed connectors",
+        "run `mobe upgrade status` for the schedule",
+        "mobe start claude --headless",
     ):
         assert RETIRED.search(text) is not None, text
 
 
 def test_the_check_accepts_the_registered_grouped_spelling() -> None:
     for text in (
-        "`hyprial message read <id> --from <actor> --json` returns the body",
-        "`hyprial agent list --json` retains suppressed connectors",
-        "`hyprial daemon upgrade status` shows the schedule",
-        "`hyprial agent start claude --headless`",
+        "`mobe message read <id> --from <actor> --json` returns the body",
+        "`mobe agent list --json` retains suppressed connectors",
+        "`mobe daemon upgrade status` shows the schedule",
+        "`mobe agent start claude --headless`",
     ):
         assert RETIRED.search(text) is None, text

@@ -11,18 +11,18 @@ import traceback
 
 import pytest
 
-from hyprial.daemon.impl.org.network import directory as directory_module
-from hyprial.daemon.impl.org.network.directory import (
+from mobe.core.domain.cells.kinds.org.network import directory as directory_module
+from mobe.core.domain.cells.kinds.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
     network_directory_projection,
 )
-from hyprial.daemon.impl.org.network.ipc import _build_service, directory_peers_for_app
-from hyprial.daemon.impl.org.network.service import OrgNetworkService
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.identity import DirectoryDevice
-from hyprial.kernel import ORGFS_CONTENT_PENDING
+from mobe.core.domain.cells.kinds.org.network.ipc import _build_service, directory_peers_for_app
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.identity import DirectoryDevice
+from mobe.kernel import ORGFS_CONTENT_PENDING
 from tests.support.orgfs_fakes.org import LogRecorder
 
 
@@ -298,7 +298,7 @@ def test_real_composition_quarantines_three_versionless_production_shapes(
     logs = LogRecorder()
     home = tmp_path / "home"
     app = SimpleNamespace(
-        hyprial_home=home,
+        mobe_home=home,
         node_id="local-node",
         owner="owner@example",
         _org_directory_quarantine=InvalidDeviceQuarantine(),

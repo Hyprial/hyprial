@@ -87,7 +87,7 @@ describe('an unavailable result is one notification and nothing else', () => {
   it('createOrg: toast with the control label, control enabled, dialog stays, banner and dialog empty', async () => {
     const { user } = renderPreview(previewSource('owner', { override: { createOrg: unavailable } }));
     await openRail(user, '组织');
-    await user.click(screen.getByRole('button', { name: /^组织切换器：hyprial-dev/ }));
+    await user.click(screen.getByRole('button', { name: /^组织切换器：mobe-dev/ }));
     await user.click(screen.getByRole('menuitem', { name: '新建组织' }));
     const dialog = screen.getByRole('dialog', { name: '新建组织' });
     await user.type(within(dialog).getByLabelText(/^组织名称/), 'design-team');
@@ -106,7 +106,7 @@ describe('an unavailable result is one notification and nothing else', () => {
       previewSource('owner', { override: { refresh: async () => ({ kind: 'unavailable', refusal }) } }),
     );
     await openRail(user, '组织');
-    const heading = screen.getByRole('heading', { level: 1, name: 'hyprial-dev' });
+    const heading = screen.getByRole('heading', { level: 1, name: 'mobe-dev' });
     await user.click(within(document.querySelector('[data-org-section="overview"]') as HTMLElement)
       .getByRole('button', { name: /刷新/ }));
 
@@ -156,13 +156,13 @@ describe('an unavailable result is one notification and nothing else', () => {
 
     await waitFor(() => expectUnavailableToast('设为当前组织暂不可用。'));
     expect(within(screen.getByRole('group', { name: '组织状态' })).getByRole('button', { name: '设为当前组织' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: /^组织切换器：hyprial-dev/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^组织切换器：mobe-dev/ })).toBeInTheDocument();
     expect(orgLive()).toBeEmptyDOMElement();
   });
 });
 
 const ORG_LIST = {
-  orgs: [{ org: 'group-hyprial-dev', spaceId: 'space-team', role: 'owner', devices: 1, state: 'active' }],
+  orgs: [{ org: 'group-mobe-dev', spaceId: 'space-team', role: 'owner', devices: 1, state: 'active' }],
   leftOrgs: [],
 };
 
@@ -207,7 +207,7 @@ describe('formal composition over the live org source', () => {
     const user = userEvent.setup();
     render(<App capabilities={capabilities} initialPage="org" />);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'hyprial-dev' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'mobe-dev' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^组织切换器/ }));
     const create = screen.getByRole('menuitem', { name: '新建组织' });
     await user.click(create);
@@ -230,7 +230,7 @@ describe('formal composition over the live org source', () => {
     const { capabilities } = formalApp(['org.network']);
     const user = userEvent.setup();
     render(<App capabilities={capabilities} initialPage="org" />);
-    await screen.findByRole('heading', { level: 1, name: 'hyprial-dev' });
+    await screen.findByRole('heading', { level: 1, name: 'mobe-dev' });
 
     for (const name of ['设为当前组织', '采信', '校验', '发布候选', '从模板导入', '改名']) {
       expect(screen.queryByRole('button', { name })).toBeNull();
@@ -246,7 +246,7 @@ describe('formal composition over the live org source', () => {
     await openOrgTab(user, '邀请');
     expect(screen.queryByRole('button', { name: '加入' })).toBeNull();
     await user.click(screen.getByRole('button', { name: /^组织切换器/ }));
-    expect(screen.getByRole('menuitemradio', { name: /hyprial-dev/ })).toBeInTheDocument();
+    expect(screen.getByRole('menuitemradio', { name: /mobe-dev/ })).toBeInTheDocument();
   });
 
   it('the live gateway defines none of the 14 unsupported actions and gates every defined write on the catalog', () => {
@@ -332,7 +332,7 @@ describe('controls follow the source: absent when the action is not implemented,
     await withActions.click(screen.getByRole('option', { name: 'acme-lab' }));
     expect(within(screen.getByRole('group', { name: '组织状态' })).getByRole('button', { name: '设为当前组织' })).toBeInTheDocument();
     await withActions.click(screen.getByLabelText('查看组织'));
-    await withActions.click(screen.getByRole('option', { name: 'hyprial-dev' }));
+    await withActions.click(screen.getByRole('option', { name: 'mobe-dev' }));
     await openOrgTab(withActions, '设置');
     expect(screen.getByRole('button', { name: '改名' })).toBeInTheDocument();
     await withActions.click(screen.getByRole('tab', { name: '版本' }));
@@ -346,7 +346,7 @@ describe('controls follow the source: absent when the action is not implemented,
     await user.click(screen.getByRole('option', { name: 'acme-lab' }));
     expect(within(screen.getByRole('group', { name: '组织状态' })).queryByRole('button', { name: '设为当前组织' })).toBeNull();
     await user.click(screen.getByLabelText('查看组织'));
-    await user.click(screen.getByRole('option', { name: 'hyprial-dev' }));
+    await user.click(screen.getByRole('option', { name: 'mobe-dev' }));
     await openOrgTab(user, '设置');
     expect(screen.queryByRole('button', { name: '改名' })).toBeNull();
     await user.click(screen.getByRole('tab', { name: '版本' }));
@@ -480,10 +480,10 @@ describe('the toast subject is the label of the button that was pressed', () => 
     await openRail(user, '组织');
     await openOrgTab(user, '设置');
     await user.click(screen.getByRole('button', { name: '改名' }));
-    const dialog = screen.getByRole('dialog', { name: '改名 hyprial-dev' });
+    const dialog = screen.getByRole('dialog', { name: '改名 mobe-dev' });
     const field = within(dialog).getByLabelText(/新名称/);
     await user.clear(field);
-    await user.type(field, 'hyprial-core');
+    await user.type(field, 'mobe-core');
     await user.click(within(dialog).getByRole('button', { name: '确认改名' }));
     await waitFor(() => expectUnavailableToast('确认改名暂不可用。'));
     expect(within(dialog).getByRole('button', { name: '确认改名' })).toBeEnabled();

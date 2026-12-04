@@ -4,8 +4,8 @@ import inspect
 
 import pytest
 
-from hyprial.identity.impl.device.client import http
-from hyprial.identity.interface import ClientTlsMaterial, DeviceTransportClient
+from mobe.core.domain.cells.kinds.user.device.client import http
+from mobe.identity.interface import ClientTlsMaterial, DeviceTransportClient
 
 from . import support as s
 

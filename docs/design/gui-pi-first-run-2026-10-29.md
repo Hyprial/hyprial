@@ -1,6 +1,6 @@
 # 首次设置固定 Pi + DeepSeek
 
-> **S2d 状态说明（2026-11-22）**：GUI 首启的 `SquireStep`、`prepareSquire`/`cancelPreparation`、`SquireIdentityStore`（`hyprial.gui.squireAgentId`）、`squire setup` 与 `squireState=name-frozen` 死引用已于 S2d 删除；现行共享 preview/live/native 首启统一走 `account → device → 普通 Agent 运行配置（DeepSeek Key 保存或 configureAgent）→ conversation`。下文保留 2026-10-29 原始设计决策记录。
+> **S2d 状态说明（2026-11-22）**：GUI 首启的 `SquireStep`、`prepareSquire`/`cancelPreparation`、`SquireIdentityStore`（`mobe.gui.squireAgentId`）、`squire setup` 与 `squireState=name-frozen` 死引用已于 S2d 删除；现行共享 preview/live/native 首启统一走 `account → device → 普通 Agent 运行配置（DeepSeek Key 保存或 configureAgent）→ conversation`。下文保留 2026-10-29 原始设计决策记录。
 
 决策 GUI-PI-FIRST-RUN-20261029。用户确认：当前首次设置只输入 DeepSeek API Key，默认 Pi，不提供账号授权/运行工具/服务商/模型/端点选择；高级配置留待配置页。
 
@@ -28,14 +28,14 @@ GUI 私有 ModelStep/SquireStep 和状态编排；平台适配调用受限本机
 
 ## 本地开发启用
 
-在认证预览环境基础上，可信启动端另设置 `HYPRIAL_GUI_SETUP=daemon`。宿主使用已配置的绝对路径 `HYPRIAL_GUI_AUTH_PYTHON` 与 `HYPRIAL_HOME` 启动固定动作 worker；worker 通过公共 `daemon_request` / `daemon_request_once` 调用 daemon，不执行 CLI 业务命令。页面不能自选方法、命令、路径或 home。未设置则初始化能力明确不可用，账号登录仍可使用。旧 `HYPRIAL_GUI_SETUP_CLI` 配置会被拒绝。
+在认证预览环境基础上，可信启动端另设置 `MOBE_GUI_SETUP=daemon`。宿主使用已配置的绝对路径 `MOBE_GUI_AUTH_PYTHON` 与 `MOBE_HOME` 启动固定动作 worker；worker 通过公共 `daemon_request` / `daemon_request_once` 调用 daemon，不执行 CLI 业务命令。页面不能自选方法、命令、路径或 home。未设置则初始化能力明确不可用，账号登录仍可使用。旧 `MOBE_GUI_SETUP_CLI` 配置会被拒绝。
 
 开发地址 `/src/features/dev01/onboarding/preview.html?auth=local`。此页账号和初始化是真实调用入口，未接通共享聊天，不应当作成品已完成验收。默认不带参数的 demo 仍不写真实配置。
 
 ## 验收与已知边界
 测试使用 fake CLI 与临时目录，不保存真实 Key、不创建日常 Squire。验证保存→创建→授权→启动顺序、重试不重复创建、已有配置不覆盖、秘密不出现在 argv/响应/日志、实例 home/state 隔离、取消与迟到结果。
 
-现有 CLI 尚未确认可完整列出 provider 授权记录，不能用 native secret metadata 列表冒充。非秘密检查点保存在所选 HYPRIAL_HOME 的 state/gui-first-run/pi-deepseek.json，仅记录条目 ID、实例 URI/创建时间、阶段与未决动作。刷新或服务重启后恢复保存状态，不读取 Key 回填。授权记录是历史事实，不等于当前有效授权；未知已有实例、身份变化或未决写入仍拒绝自动接管。
+现有 CLI 尚未确认可完整列出 provider 授权记录，不能用 native secret metadata 列表冒充。非秘密检查点保存在所选 MOBE_HOME 的 state/gui-first-run/pi-deepseek.json，仅记录条目 ID、实例 URI/创建时间、阶段与未决动作。刷新或服务重启后恢复保存状态，不读取 Key 回填。授权记录是历史事实，不等于当前有效授权；未知已有实例、身份变化或未决写入仍拒绝自动接管。
 
 真实 DeepSeek Key、模型名可用性、Pi 载荷和真实回复需实测。单测通过或 start 返回成功都不能代替。原生 Tauri 由 Mini 继续接相同语义，当前 Web 接线不代表原生已经完成。
 

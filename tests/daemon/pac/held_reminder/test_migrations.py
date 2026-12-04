@@ -5,9 +5,9 @@ import sqlite3
 
 import pytest
 
-from hyprial.daemon.impl.pac.storage import migrations
-from hyprial.daemon.impl.pac.storage.journal import append_event
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.storage import migrations
+from mobe.core.domain.pac.storage.journal import append_event
+from mobe.core.domain.pac.storage.store import PacGraphStore
 from tests.support.pac.migrations import strip_held_v20
 
 from .support import AGENT, Clock, Sender, held_graph, service, start_graph

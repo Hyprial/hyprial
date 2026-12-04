@@ -10,26 +10,26 @@ from uuid import uuid4
 
 import pytest
 
-import hyprial.daemon.impl.ipc.server as application_module
-import hyprial.daemon.impl.configuration.home_guard as home_guard_module
-import hyprial.daemon.impl.mcp.channel.ownership as channel_module
-import hyprial.daemon.impl.mcp.unix as unix_module
-import hyprial.kernel as kernel_module
-import hyprial.kernel.impl.ipc.client as ipc_client
-import hyprial.kernel.impl.manysys.ipc.windows as local_ipc_windows
-import hyprial.kernel.impl.manysys.process.ports as process_ports_module
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import (
+import mobe.core.edge.api.ipc.server as application_module
+import mobe.core.app.configuration.home_guard as home_guard_module
+import mobe.core.edge.api.mcp.channel.ownership as channel_module
+import mobe.core.edge.api.mcp.unix as unix_module
+import mobe.kernel as kernel_module
+import mobe.kernel.impl.ipc.client as ipc_client
+import mobe.kernel.impl.manysys.ipc.windows as local_ipc_windows
+import mobe.kernel.impl.manysys.process.ports as process_ports_module
+from mobe.core.app.application import DaemonApplication
+from mobe.kernel import (
     LocalIpcListener,
     LocalIpcPeer,
     ProcessLiveness,
     ProcessLivenessState,
     listen_local_ipc,
 )
-from hyprial.daemon.impl.processes.process_owner import ProcessOwner, own_process
-from hyprial.daemon.impl.configuration.home_lease_actor import HomeLeaseAuthority
-from hyprial.kernel.impl.manysys.ipc import local_ipc_backend
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.processes.process_owner import ProcessOwner, own_process
+from mobe.core.app.configuration.home_lease_actor import HomeLeaseAuthority
+from mobe.kernel.impl.manysys.ipc import local_ipc_backend
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.kernel.ipc.local_ipc.memory_backend import MemoryPipeBackend
 
 
@@ -74,7 +74,7 @@ class _FakeWindowsPipeBackend:
 def _application(tmp_path: Path) -> DaemonApplication:
     application = DaemonApplication(
         state_dir=tmp_path / "state",
-        socket_path=Path("/tmp") / f"hyprial-platform-{uuid4().hex}.sock",
+        socket_path=Path("/tmp") / f"mobe-platform-{uuid4().hex}.sock",
         node_id="platform-test",
         owner="owner",
     **_deep_module_daemon_dependencies())

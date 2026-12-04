@@ -9,15 +9,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 import pytest
-import hyprial.daemon.impl.adapters.lark.worker.entry as lark_worker
-from hyprial.daemon.impl.adapters.lark import HarnessDelivery, ReconcileReport
-from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from hyprial.daemon.impl.adapters.lark.worker.bridge import _serve_reply_bridge
-from hyprial.daemon.impl.adapters.lark.worker.entry import _bounded_integer, _bounded_seconds, _rebuild_after_stale, _recovery_timing_from_environment
-from hyprial.daemon.impl.adapters.lark.worker.process import LarkWorkerProcess, ONLINE
-from hyprial.daemon.impl.adapters.lark.worker.sweep import STALE_REBUILD_EXIT_CODE
-from hyprial.kernel import Logger
-from hyprial.kernel import ChannelConfiguration, LarkGatewayConfig
+import mobe.core.edge.adapters.platform.lark.worker.entry as lark_worker
+from mobe.core.edge.adapters.platform.lark import HarnessDelivery, ReconcileReport
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.edge.adapters.platform.lark.worker.bridge import _serve_reply_bridge
+from mobe.core.edge.adapters.platform.lark.worker.entry import _bounded_integer, _bounded_seconds, _rebuild_after_stale, _recovery_timing_from_environment
+from mobe.core.edge.adapters.platform.lark.worker.process import LarkWorkerProcess, ONLINE
+from mobe.core.edge.adapters.platform.lark.worker.sweep import STALE_REBUILD_EXIT_CODE
+from mobe.kernel import Logger
+from mobe.kernel import ChannelConfiguration, LarkGatewayConfig
 
 from ..support import (
     _close_seam_health_monitors as _close_seam_health_monitors,
@@ -93,7 +93,7 @@ def test_running_worker_stream_staleness_is_visible_in_runtime_status(
         import json, os, sys, time
 
         name = sys.argv[1]
-        fd = int(os.environ["HYPRIAL_LARK_READY_FD"])
+        fd = int(os.environ["MOBE_LARK_READY_FD"])
         def emit(value):
             os.write(fd, json.dumps(value).encode() + b"\\n")
         emit({"status": "online", "name": name})
@@ -150,7 +150,7 @@ def test_running_worker_pin_query_failure_reaches_daemon_event_stream(
         import json, os, sys, time
 
         name = sys.argv[1]
-        fd = int(os.environ["HYPRIAL_LARK_READY_FD"])
+        fd = int(os.environ["MOBE_LARK_READY_FD"])
         def emit(value):
             os.write(fd, json.dumps(value).encode() + b"\\n")
         emit({"status": "online", "name": name})
@@ -200,7 +200,7 @@ def test_running_worker_history_check_is_explicit_and_not_online(
         import json, os, sys, time
 
         name = sys.argv[1]
-        fd = int(os.environ["HYPRIAL_LARK_READY_FD"])
+        fd = int(os.environ["MOBE_LARK_READY_FD"])
         os.write(fd, json.dumps({"status": "online", "name": name}).encode() + b"\\n")
         os.write(fd, json.dumps({
             "status": "health", "name": name, "streamHealth": "checking",
@@ -239,20 +239,20 @@ def test_running_worker_history_check_is_explicit_and_not_online(
 def test_lark_timing_env_rejects_non_finite_and_unsafe_values(
     monkeypatch: pytest.MonkeyPatch, raw: str
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_TEST_TIMING_SECONDS", raw)
+    monkeypatch.setenv("MOBE_TEST_TIMING_SECONDS", raw)
 
     assert _bounded_seconds(
-        "HYPRIAL_TEST_TIMING_SECONDS", 30.0, minimum=1.0, maximum=3600.0
+        "MOBE_TEST_TIMING_SECONDS", 30.0, minimum=1.0, maximum=3600.0
     ) == 30.0
 
 
 @pytest.mark.parametrize(
     ("name", "index", "default"),
     [
-        ("HYPRIAL_LARK_STALE_AFTER_SECONDS", 0, 900.0),
-        ("HYPRIAL_LARK_HEALTH_CHECK_INTERVAL_SECONDS", 1, 30.0),
-        ("HYPRIAL_LARK_REST_PROBE_TIMEOUT_SECONDS", 2, 10.0),
-        ("HYPRIAL_LARK_IDLE_RECONCILE_TIMEOUT_SECONDS", 3, 60.0),
+        ("MOBE_LARK_STALE_AFTER_SECONDS", 0, 900.0),
+        ("MOBE_LARK_HEALTH_CHECK_INTERVAL_SECONDS", 1, 30.0),
+        ("MOBE_LARK_REST_PROBE_TIMEOUT_SECONDS", 2, 10.0),
+        ("MOBE_LARK_IDLE_RECONCILE_TIMEOUT_SECONDS", 3, 60.0),
     ],
 )
 def test_each_lark_timing_env_is_wired_to_fail_safe_bounds(
@@ -270,10 +270,10 @@ def test_each_lark_timing_env_is_wired_to_fail_safe_bounds(
 def test_dead_letter_threshold_rejects_unsafe_values(
     monkeypatch: pytest.MonkeyPatch, raw: str
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_LARK_DEAD_LETTER_ALERT_THRESHOLD", raw)
+    monkeypatch.setenv("MOBE_LARK_DEAD_LETTER_ALERT_THRESHOLD", raw)
 
     assert _bounded_integer(
-        "HYPRIAL_LARK_DEAD_LETTER_ALERT_THRESHOLD",
+        "MOBE_LARK_DEAD_LETTER_ALERT_THRESHOLD",
         10,
         minimum=1,
         maximum=500,
@@ -283,10 +283,10 @@ def test_dead_letter_threshold_rejects_unsafe_values(
 def test_dead_letter_threshold_accepts_bounded_integer(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_LARK_DEAD_LETTER_ALERT_THRESHOLD", "25")
+    monkeypatch.setenv("MOBE_LARK_DEAD_LETTER_ALERT_THRESHOLD", "25")
 
     assert _bounded_integer(
-        "HYPRIAL_LARK_DEAD_LETTER_ALERT_THRESHOLD",
+        "MOBE_LARK_DEAD_LETTER_ALERT_THRESHOLD",
         10,
         minimum=1,
         maximum=500,
@@ -368,7 +368,7 @@ def test_exit_75_worker_is_restarted_with_supervisor_backoff(tmp_path: Path) -> 
         name = sys.argv[1]
         with open(os.environ["SPAWN_LOG"], "a", encoding="utf-8") as stream:
             stream.write("spawn\\n")
-        fd = int(os.environ["HYPRIAL_LARK_READY_FD"])
+        fd = int(os.environ["MOBE_LARK_READY_FD"])
         payload = (
             json.dumps({"status": "online", "name": name}).encode()
             + b"\\n"
@@ -426,7 +426,7 @@ def test_worker_main_wires_dead_letter_alerts_to_the_operator_route(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_LARK_DEAD_LETTER_ALERT_THRESHOLD", "25")
+    monkeypatch.setenv("MOBE_LARK_DEAD_LETTER_ALERT_THRESHOLD", "25")
     operator_route = SimpleNamespace(
         name="operators",
         type="direct",
@@ -512,7 +512,7 @@ def test_worker_main_identity_lookup_failure_leaves_a_telemetry_trace(
             pass
 
         def find_identities(self, **_kwargs: object) -> tuple:
-            raise RuntimeError("no such column: hyprial_owner")
+            raise RuntimeError("no such column: mobe_owner")
 
         def close(self) -> None:
             pass
@@ -552,9 +552,9 @@ def test_worker_main_identity_lookup_failure_leaves_a_telemetry_trace(
         def start(self) -> None:
             pass
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.delenv("HYPRIAL_LARK_READY_FD", raising=False)
+    monkeypatch.delenv("MOBE_LARK_READY_FD", raising=False)
     monkeypatch.setattr(
         lark_worker, "PersistentConfigStore", lambda *_args: Store()
     )
@@ -592,7 +592,7 @@ def test_worker_main_identity_lookup_failure_leaves_a_telemetry_trace(
     assert traces[0]["status"] == "warning"
     assert traces[0]["name"] == "lark-test"
     assert traces[0]["errorType"] == "RuntimeError"
-    assert "no such column: hyprial_owner" in traces[0]["error"]
+    assert "no such column: mobe_owner" in traces[0]["error"]
     assert traces[0]["fallback"] == "raw-platform-id"
 
 

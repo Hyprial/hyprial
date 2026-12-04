@@ -18,11 +18,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.identity.impl.identity_transaction import IdentityTransactionLock
-from hyprial.identity.impl.onboarding.credentials import flow as credential_flow
-from hyprial.identity.impl.onboarding.credentials import permit_ledger
-from hyprial.identity.impl.onboarding.identity_record import write_settings_identity
-from hyprial.identity.impl.onboarding.ports import (
+from mobe.core.app.identity.impl.identity_transaction import IdentityTransactionLock
+from mobe.core.domain.cells.kinds.user.onboarding.credentials import flow as credential_flow
+from mobe.core.domain.cells.kinds.user.onboarding.credentials import permit_ledger
+from mobe.core.domain.cells.kinds.user.onboarding.identity_record import write_settings_identity
+from mobe.core.domain.cells.kinds.user.onboarding.ports import (
     AuthProfile,
     CommitPermit,
     IdentityError,
@@ -30,7 +30,7 @@ from hyprial.identity.impl.onboarding.ports import (
     IdentityWorkerError,
     IdentityWorkerProtocolError,
 )
-from hyprial.identity.impl.onboarding.service import IdentityCredentialService
+from mobe.core.domain.cells.kinds.user.onboarding.service import IdentityCredentialService
 from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -38,7 +38,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 
 @pytest.fixture(autouse=True)
 def _no_owner_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
 
 
 def _home(tmp_path: Path, name: str = "home") -> Path:
@@ -213,7 +213,7 @@ def test_other_owner_fails_without_writing_or_leaking_secrets(tmp_path: Path) ->
             "alicesmith",
             mode="casdoor",
             issuer=server.issuer,
-            hyprial_home=home,
+            mobe_home=home,
             environ={},
         )
         before = (home / "settings.json").read_bytes()
@@ -423,7 +423,7 @@ def test_same_owner_permit_replayed_across_workers_is_refused(
             "alicesmith",
             mode="casdoor",
             issuer=server.issuer,
-            hyprial_home=home,
+            mobe_home=home,
             environ={},
         )
         permit = _permit(
@@ -640,7 +640,7 @@ def test_commit_leaves_a_held_binding_of_another_account_untouched(
             "alicesmith",
             mode="casdoor",
             issuer=server.issuer,
-            hyprial_home=home,
+            mobe_home=home,
             environ={},
         )
         settings = home / "settings.json"
@@ -672,7 +672,7 @@ def test_permit_ledger_write_failure_writes_nothing(
             "alicesmith",
             mode="casdoor",
             issuer=server.issuer,
-            hyprial_home=home,
+            mobe_home=home,
             environ={},
         )
         settings_before = (home / "settings.json").read_bytes()
@@ -712,7 +712,7 @@ def test_permit_stays_burned_when_the_credential_write_fails(
             "alicesmith",
             mode="casdoor",
             issuer=server.issuer,
-            hyprial_home=home,
+            mobe_home=home,
             environ={},
         )
         settings_before = (home / "settings.json").read_bytes()
@@ -756,7 +756,7 @@ def test_permit_ledger_directory_sync_runs_after_the_entry_lands(
             "alicesmith",
             mode="casdoor",
             issuer=server.issuer,
-            hyprial_home=home,
+            mobe_home=home,
             environ={},
         )
         permit = _permit(
@@ -800,7 +800,7 @@ def test_permit_ledger_directory_sync_failure_writes_nothing(
             "alicesmith",
             mode="casdoor",
             issuer=server.issuer,
-            hyprial_home=home,
+            mobe_home=home,
             environ={},
         )
         settings_before = (home / "settings.json").read_bytes()
@@ -914,12 +914,12 @@ def test_concurrent_begin_allows_one_operation_and_does_not_overwrite_op(
 def test_public_proxy_imports_no_worker_or_credential_module() -> None:
     probe = (
         "import sys\n"
-        "import hyprial.identity.impl.onboarding.service\n"
+        "import mobe.core.domain.cells.kinds.user.onboarding.service\n"
         "forbidden = [\n"
-        "    'hyprial.identity.impl.onboarding.worker',\n"
-        "    'hyprial.identity.impl.onboarding.credentials',\n"
-        "    'hyprial.daemon',\n"
-        "    'hyprial.shell',\n"
+        "    'mobe.core.domain.cells.kinds.user.onboarding.worker',\n"
+        "    'mobe.core.domain.cells.kinds.user.onboarding.credentials',\n"
+        "    'mobe.daemon',\n"
+        "    'mobe.shell',\n"
         "]\n"
         "loaded = [name for name in forbidden if name in sys.modules]\n"
         "assert loaded == [], loaded\n"

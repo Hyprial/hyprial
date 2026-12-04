@@ -3,8 +3,8 @@ from __future__ import annotations
 import stat
 from pathlib import Path
 
-from hyprial.daemon.impl.harnesses.codex import prepare_codex_runtime_context
-from hyprial.identity.impl.agents import (
+from mobe.core.edge.adapters.harness.codex import prepare_codex_runtime_context
+from mobe.core.domain.cells.kinds.agent import (
     AgentRegistry,
     resolve_agent_runtime_context,
 )
@@ -21,13 +21,13 @@ def _registry_with_codex_config(
     config = source / "native" / "codex" / "config.toml"
     config.parent.mkdir(parents=True)
     config.write_text('cli_auth_credentials_store = "file"\nmodel = "test"\n')
-    home = tmp_path / "hyprial"
+    home = tmp_path / "mobe"
     home.mkdir()
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3",
         owner="owner",
         machine="node",
-        hyprial_home=home,
+        mobe_home=home,
     )
     agent_config: dict[str, object] = {
         "sources": [{"path": str(source), "required": True}],

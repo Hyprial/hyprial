@@ -6,19 +6,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.forwarding import ExposureStore, ForwardingSidecarError
-from hyprial.daemon.impl.forwarding.supervisor import ForwardingSidecarSupervisor
-from hyprial.daemon.impl.ipc.router import _IpcDispatchMixin
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.service_grants import ipc as grant_ipc
-from hyprial.daemon.impl.service_grants import service as grant_service
-from hyprial.daemon.impl.service_grants.enforcement.enforcer import (
+from mobe.core.edge.services.forwarding import ExposureStore, ForwardingSidecarError
+from mobe.core.edge.services.forwarding.supervisor import ForwardingSidecarSupervisor
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.service_grants import ipc as grant_ipc
+from mobe.core.domain.cells.service_grants import service as grant_service
+from mobe.core.domain.cells.service_grants.enforcement.enforcer import (
     DEFAULT_INTERVAL_SECONDS,
     ServiceAdmissionEnforcer,
 )
-from hyprial.daemon.impl.service_grants.enforcement.wiring import mark_stale
-from hyprial.identity import directory_device_path
-from hyprial.kernel import AdmissionResult, DaemonRequestError
+from mobe.core.domain.cells.service_grants.enforcement.wiring import mark_stale
+from mobe.identity import directory_device_path
+from mobe.kernel import AdmissionResult, DaemonRequestError
 from tests.daemon.service_connect.support import ManualScheduler
 from tests.daemon.service_grants.enforcement._support import ALICE_NODE, BOB_NODE, ORG, PORT, peer_key
 from tests.daemon.service_grants.enforcement.test_derive_admission import NOW_MS, _roster, _row
@@ -81,7 +81,7 @@ class _Controller:
 
 class _Host(_IpcDispatchMixin):
     def __init__(self, home, controller):
-        self.hyprial_home = home
+        self.mobe_home = home
         self.owner = f"user:{ALICE_NODE.owner}"
         self._restore_done = threading.Event()
         self._restore_done.set()
@@ -144,7 +144,7 @@ def test_repeat_expose_preserves_admission_through_recalculation_and_revoke(
     enforcer = ServiceAdmissionEnforcer(
         supervisor=host._forwarding_supervisor, exposure_store=host._exposure_store,
         grants_service=lambda: grant_ipc.build_service(host), store=store, fs=fs,
-        home=host.hyprial_home, owner=ALICE_NODE.owner, device_id=ALICE_NODE.device_id,
+        home=host.mobe_home, owner=ALICE_NODE.owner, device_id=ALICE_NODE.device_id,
         roster_reader=read_roster, now_ms=lambda: NOW_MS, clock=lambda: clock[0],
     )
     host._service_admission_enforcer = enforcer

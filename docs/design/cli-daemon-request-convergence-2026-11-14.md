@@ -22,7 +22,7 @@ Owner：Allen。目标分支：`dev`。日期：2026-11-14（Asia/Shanghai）。
 
 #2755 的设计文件尚未进入最初盘点基线 `533ef27c`，当时已从其 head
 `d342f5d379aad86a5e86731f94d16696bc1e308c` 只读核对。
-本批不修改 `gui/`、`src/hyprial/shell/impl/gui/`、
+本批不修改 `gui/`、`src/mobe/gui/`、
 `contract/daemon-request/contract_mock/`、`clients/`、`packaging/`。
 `commands/gui` 虽不是前述 implementation 目录，也只记录，避免与启动器改造抢写。
 当前417边中没有落在禁改目录的条目；零 import 边不代表 GUI 或其他组已完成收敛。
@@ -248,7 +248,7 @@ Cloud 环境无 fj/tea，内部 SSH 主机不可解析；Forgejo认证API已验�
 | `contract/daemon-request/openapi.json` | `5e85ab76e2fb88ad971507dae63114a6aee63e6ef61f0bc8f27413673a8309ea` |
 
 行为变更先失败再通过；等价迁移用既有输出契约与真实隔离 IPC 测试证明兼容。
-按最新 AGENTS，src/hyprial 改动执行焦点测试后追加全量
+按最新 AGENTS，src/mobe 改动执行焦点测试后追加全量
 `uv run --with libcst==1.9.0 pytest tests/` 与 `uv run ruff check .`；跑适用契约及隔离场景。
 不为了已知问题扩大基线、skip或隐去FAIL，KP项只按当前状态引用，未测保留UNKNOWN/BLOCKED。
 新方法还要核验示例导出供GUI后续单一JS mock消费，不修改正在退场的contract_mock实现。

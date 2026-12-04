@@ -5,7 +5,7 @@
 - 范围依据：[Z-8 交接](daemon-first-z8-per-home-service-handoff-2026-11-15.md)；设计依据：
   [daemon 先行设计](daemon-first-init-login-decoupling-2026-11-15.md) §3.7、§3.8、§5.3、§6、§9。
 - 证据标记：**实测**（本机 fc240df33 上跑过）、**读代码**、**UNKNOWN**、**BLOCKED**。
-- 本文只定实施计划；行为不变式以交接文档为准。`S/` = `src/hyprial/`。
+- 本文只定实施计划；行为不变式以交接文档为准。`S/` = `src/mobe/`。
 
 ## 1. Z-8a：`operations/service.py` 机械拆分
 
@@ -37,7 +37,7 @@
 
 ### 1.2 消费方与 monkeypatch 面清单（读代码 + grep 实测）
 
-产品侧只有三处导入 `hyprial.daemon.impl.operations.service`，全部是公开名，包化后路径不变：
+产品侧只有三处导入 `mobe.core.app.operations.service`，全部是公开名，包化后路径不变：
 
 - `S/daemon/impl/__init__.py:28-35`：`LAUNCHD_LABEL` / `ServiceConfig` / `ServiceManager` /
   `ServiceOwnershipError` / `ServiceStatus` / `ServiceTemplates`。
@@ -56,7 +56,7 @@
 
 其余测试只导入公开名（`test_daemon_service.py`、`test_mutation_collisions.py`、
 `test_harness_command_pinning.py` 等），无需改动。无测试导入该模块的 `_` 私有名
-（grep 实测）。`hyprial.daemon.impl.onboarding.operations.service` 是另一个模块，不在本范围。
+（grep 实测）。`mobe.core.app.onboarding.operations.service` 是另一个模块，不在本范围。
 
 ### 1.3 Z-8a 验收
 
@@ -66,11 +66,11 @@
 
 ### 2.1 命名与规范化规则（建议，即 OD-Z11 默认）
 
-- 默认 home 判定：`os.path.realpath(config.hyprial_home) == os.path.realpath(config.home / ".hyprial")`
+- 默认 home 判定：`os.path.realpath(config.mobe_home) == os.path.realpath(config.home / ".mobe")`
   （两边都过 realpath；`config.home` 是操作 home）。默认 home 保持
-  `com.hyprial.hyprial.daemon` / `hyprial.service` 与现有单元路径，逐字节不变（代理渲染除外，见 2.4）。
+  `com.hyprial.mobe.daemon` / `mobe.service` 与现有单元路径，逐字节不变（代理渲染除外，见 2.4）。
 - 非默认 home：`<id> = hashlib.sha256(realpath_str.encode("utf-8")).hexdigest()[:12]`；
-  launchd label `com.hyprial.hyprial.daemon.<id>`；systemd 单元 `hyprial-<id>.service`。
+  launchd label `com.hyprial.mobe.daemon.<id>`；systemd 单元 `mobe-<id>.service`。
 - 规范化只含 `os.path.realpath`（解析符号链接、消除 `.` / `//` / 尾部斜杠）。**不做大小写折叠、
   不做 Unicode 正规化**：同一解析路径字节串 → 同一 id；大小写不敏感文件系统上仅大小写不同的
   两个写法会得到两个 id（目录是同一个，label 是两个）。别名限制成文并以测试向量锁定
@@ -80,30 +80,30 @@
   目录组件的大小写，只解析符号链接；因此两个大小写写法就是两个 id，使用方必须对同一 home
   恒用同一拼写，否则同一目录会装出两个单元。**不存在的父链按调用方写法哈希。
   48 bit 前缀的意外碰撞可忽略；label/单元名只含小写十六进制，systemd 无需 `%` 转义。
-- 单元内 `HYPRIAL_SERVICE_UNIT` 携带派生名（launchd 模板已用 `{{LABEL}}`；systemd 模板
-  `:15` 的硬编码 `hyprial.service` 改为 `{{UNIT_NAME}}` token）。
+- 单元内 `MOBE_SERVICE_UNIT` 携带派生名（launchd 模板已用 `{{LABEL}}`；systemd 模板
+  `:15` 的硬编码 `mobe.service` 改为 `{{UNIT_NAME}}` token）。
 
 ### 2.2 硬编码点清单（读代码，行号是 fc240df33 上的 `operations/service.py`）
 
 拆分后落点按 Z-8a 的包结构标注：
 
 - `identity.py`：`LAUNCHD_LABEL` 常量保留为默认 label；新增
-  `service_label(hyprial_home, home)` / `systemd_unit_name(...)` / 派生 `unit_path`。
+  `service_label(mobe_home, home)` / `systemd_unit_name(...)` / 派生 `unit_path`。
 - `manager.py`：`unit_path` 属性（`:228-237`）、`status()` 的 systemctl 参数
-  `"hyprial.service"`（`:381-431` 两处元组）、`_reports_not_loaded`（`:757-773`，launchd
-   stderr 精确行含 label；systemd `Unit hyprial.service could not be found.`）、
+  `"mobe.service"`（`:381-431` 两处元组）、`_reports_not_loaded`（`:757-773`，launchd
+   stderr 精确行含 label；systemd `Unit mobe.service could not be found.`）、
   `_is_attributed`（`:775-791`，launchd label 检查；systemd
-  `'Environment="HYPRIAL_SERVICE_UNIT=hyprial.service"'`）、`_load` / `_unload` / `restart`
+  `'Environment="MOBE_SERVICE_UNIT=mobe.service"'`）、`_load` / `_unload` / `restart`
   中的 label 与单元名、`_launchd_jobs` 的正则/label。
 - `supervisor.py`：`_run` 的 account-home 守卫不变；无 label 硬编码。
 - `S/shell/impl/cli/commands/daemon/service.py`：`:468` 与 `:577` 的
-  `("systemctl", "--user", "start|stop", "hyprial.service")` 改用 `status.unit`；
+  `("systemctl", "--user", "start|stop", "mobe.service")` 改用 `status.unit`；
   `:63` 程序路径解析（见 2.3）。
 - 模板：`launchd.plist.template`（module 形式 argv token，见 2.3）、
   `systemd.service.template`（`{{UNIT_NAME}}`）。
 - `S/daemon/impl/configuration/launchd_jobs.py`：见 2.3。
 - 移除的拒绝只有 `service-home-nondefault`（`service.py:588-593`）。
-  保留：`hyprial-home-outside-operating-home`（`:580-587`）、
+  保留：`mobe-home-outside-operating-home`（`:580-587`）、
   `service-account-home-mismatch`（`:975-988`，`_run` 内）、
   真实单元目录 tripwire（`tests/support/runtime/environment.py:86-112`）。
 - 契约：`contract/daemon-lifecycle/service-supervision.md` `:17-20`、`:30-34` 的
@@ -122,21 +122,21 @@
 
 ### 2.3 程序路径与 launchd 扫描器
 
-- console script 仅当属于本安装时使用：`shutil.which("hyprial")` 读 shebang 解释器，
+- console script 仅当属于本安装时使用：`shutil.which("mobe")` 读 shebang 解释器，
   与未 resolve 的绝对 `sys.executable` 相等才采用（2026-11-16 起，见 §9：不再 resolve，
   否则 venv 解析到基础 CPython）；否则 module 形式
-  `[sys.executable, "-m", "hyprial.cli", "daemon", "run"]`。建议 `ServiceConfig` 增加
-  `executable_args: tuple[str, ...] = ()` 字段承载 `-m hyprial.cli`。
+  `[sys.executable, "-m", "mobe.cli", "daemon", "run"]`。建议 `ServiceConfig` 增加
+  `executable_args: tuple[str, ...] = ()` 字段承载 `-m mobe.cli`。
 - 模板：systemd `ExecStart={{EXECUTABLE_ARG}} daemon run` 不变——module 形式下
-  `EXECUTABLE_ARG` 渲染为 `"<python>" -m hyprial.cli`（现有 `_quote_systemd` 逐段加引号）。
+  `EXECUTABLE_ARG` 渲染为 `"<python>" -m mobe.cli`（现有 `_quote_systemd` 逐段加引号）。
   launchd 模板在 `{{EXECUTABLE}}` 与 `daemon` 之间新增 `{{EXECUTABLE_ARGS}}` token
-  （渲染为零行或两行 `<string>-m</string>` / `<string>hyprial.cli</string>`）。
+  （渲染为零行或两行 `<string>-m</string>` / `<string>mobe.cli</string>`）。
 - `argv_runs_daemon`（`launchd_jobs.py:79-93`）新增第 4 形态：
-  `argv[0]` 同文件匹配 `executable` 且 `argv[1:5] == ["-m", "hyprial.cli", "daemon", "run"]`；
+  `argv[0]` 同文件匹配 `executable` 且 `argv[1:5] == ["-m", "mobe.cli", "daemon", "run"]`；
   Program/包装壳形态不变。
 - `_launchd_jobs` 扫描器加 home 匹配：`read_launchd_plist` 增取
-  `EnvironmentVariables.HYPRIAL_HOME`（新增辅助函数，不改现有三元组形状），
-  realpath 与本 manager 的 `config.hyprial_home` 相等才认领。同一安装两个 home 共用一个
+  `EnvironmentVariables.MOBE_HOME`（新增辅助函数，不改现有三元组形状），
+  realpath 与本 manager 的 `config.mobe_home` 相等才认领。同一安装两个 home 共用一个
   可执行文件时，可执行文件匹配不足以区分，这是防“认领别人家 job”的必要条件。
 - App Translocation：路径含 `/AppTranslocation/` 判为不稳定。显式 `daemon service install`
   给出警告字段仍允许；Z-8c 的自动安装跳过（回退 detached）。判定规则需 Mac 实测（§8）。
@@ -172,10 +172,10 @@
 
 ```
 supervisor = installed_supervisor()
-有可归因已装单元 且 HYPRIAL_DAEMON_AUTOSTART≠0 → start_supervised_daemon
+有可归因已装单元 且 MOBE_DAEMON_AUTOSTART≠0 → start_supervised_daemon
 否则：
-  implicit 且 HYPRIAL_DAEMON_AUTOSTART=0 → CliError("DAEMON_AUTOSTART_DISABLED", ...)
-  autoinstall 允许（参数允许 且 HYPRIAL_SERVICE_AUTOINSTALL≠0）：
+  implicit 且 MOBE_DAEMON_AUTOSTART=0 → CliError("DAEMON_AUTOSTART_DISABLED", ...)
+  autoinstall 允许（参数允许 且 MOBE_SERVICE_AUTOINSTALL≠0）：
       平台支持 且 程序路径稳定 → manager.install()
       install 抛 ServiceOwnershipError / ServiceCommandError → 不致命，stderr 一条
       notice（写单元名与 daemon service uninstall），回退 detached
@@ -183,35 +183,35 @@ supervisor = installed_supervisor()
   其余 → 今天的 detached spawn（_launch_daemon_process_locked）
 ```
 
-- `HYPRIAL_SERVICE_AUTOINSTALL=0`：原语内永不装单元；显式 `daemon service install` 不受影响。
-- `HYPRIAL_DAEMON_AUTOSTART=0`：拦截所有经管理器的启动（实现比本节初稿更严，2026-11-15
+- `MOBE_SERVICE_AUTOINSTALL=0`：原语内永不装单元；显式 `daemon service install` 不受影响。
+- `MOBE_DAEMON_AUTOSTART=0`：拦截所有经管理器的启动（实现比本节初稿更严，2026-11-15
   集成更正）：隐式调用返回 `DAEMON_AUTOSTART_DISABLED`；显式命令不报错、不停 daemon——
   绕过管理器（含已装可归因单元），直接今天的 detached spawn，显式启动不是静默 no-op
   （锁定测试 `test_autostart_opt_out_bypasses_even_an_installed_supervisor`）。
   原先「已装单元不被 opt-out 拦截」的初稿与实现不符；`test_supervisor_routing.py:90,133`
-  等 patch 内层 `_launch_daemon_process_locked` 的用例已显式 `HYPRIAL_DAEMON_AUTOSTART=1`
+  等 patch 内层 `_launch_daemon_process_locked` 的用例已显式 `MOBE_DAEMON_AUTOSTART=1`
   回选管理器路径。
 - 两个变量由 `tests/conftest.py:64-130` 的 autouse fixture 与
   `tests/support/runtime/environment.py:15-45` 的 `isolated_environment()` 设置为 `0`；
-  产品代码永不设置。`isolated_environment` 目前整批清掉 `HYPRIAL_*` 再重建，两个变量
+  产品代码永不设置。`isolated_environment` 目前整批清掉 `MOBE_*` 再重建，两个变量
   加进重建段。
 - 单元测试继续 fake runner；三道测试安全保护（§2.2 末）不动。
 - 不碰 `shell/impl/cli/commands/common/support.py`（CLI 收敛区）。
 
 ### 3.x GUI 边界（2026-11-16 追加，owner 决定）
 
-本计划写成时 GUI 不在范围内；其后 DL-1 落地，`hyprial gui` 的 ensure hook
+本计划写成时 GUI 不在范围内；其后 DL-1 落地，`mobe gui` 的 ensure hook
 （`shell/impl/cli/commands/gui/commands.py:_daemon_starter`）直接调用
-`_launch_daemon_process`。owner（GUI 线）决定：**`hyprial gui` 永不安装或迁移
+`_launch_daemon_process`。owner（GUI 线）决定：**`mobe gui` 永不安装或迁移
 OS 服务**。该 hook 传 `autoinstall=False`，不走 Z-8c 自动安装；已安装且可归属的单元
-仍由管理器启动（§3 路由保留）。安装服务仍归 `hyprial init`、
-`hyprial daemon service install` 与本节定义的显式 CLI 路径。测试：
+仍由管理器启动（§3 路由保留）。安装服务仍归 `mobe init`、
+`mobe daemon service install` 与本节定义的显式 CLI 路径。测试：
 `tests/shell/gui/lifecycle/service/test_gui_never_installs_service.py`。
 
-同日 owner 决定 `hyprial login` 同样处理：login 的两条启动路径都传 `autoinstall=False`，即
+同日 owner 决定 `mobe login` 同样处理：login 的两条启动路径都传 `autoinstall=False`，即
 `shell/impl/cli/commands/login/commands.py` 经共用的 `_complete_initialization(autoinstall=False)`
-（init 自己调用时保持默认 True），以及 `login/flow.py` 的直接启动调用。登录是身份操作，不改变监管状态。自动安装只保留在 `hyprial init` 与
-`hyprial daemon start` 两条显式路径；只运行过 `hyprial login`、从未运行这两条命令的 home，
+（init 自己调用时保持默认 True），以及 `login/flow.py` 的直接启动调用。登录是身份操作，不改变监管状态。自动安装只保留在 `mobe init` 与
+`mobe daemon start` 两条显式路径；只运行过 `mobe login`、从未运行这两条命令的 home，
 daemon 以 detached 方式运行，重启机器后不会自动拉起，直到用户运行其中之一。测试：
 `tests/shell/login/orchestration/test_generation.py` 与
 `tests/shell/cli/installation/test_cli_onboarding.py`（同一用例按入口参数化：init 为 True，login 为 False）。
@@ -247,7 +247,7 @@ daemon 以 detached 方式运行，重启机器后不会自动拉起，直到用
 | 104 字节 AF_UNIX socket 上限 | addressed（2026-11-16，§9 F4） | 启动原语在安装/spawn 之前预检 socket 路径长度，超限以既有 `DAEMON_START_FAILED` 报出路径、长度与上限；上限用不创建文件的 bind 探测实测得出 | `test_daemon_autoinstall.py` 的 socket 路径用例；Mac 复核记录报错原文 |
 | systemd 用户会话在/不在、linger、polkit | addressed | `user_bus_state` 三态与 typed error 已有；install 跑 `loginctl enable-linger`；无会话 → `user-bus-unavailable` → Z-8c 回退 detached | `test_service_supervision.py`、`test_daemon_service_cli.py` doctor 用例 |
 | 非 systemd / 容器 | addressed | 管理器命令失败均 typed；`init --no-service` 文档化；容器行为 UNKNOWN 不声称 PASS | fake runner 单测 |
-| systemd 单元名字符集 / % 转义 | addressed（构造保证） | 派生名只含 `hyprial-` + 小写 hex；`_quote_systemd` 已转义 `%` | Z-8b 命名单测 |
+| systemd 单元名字符集 / % 转义 | addressed（构造保证） | 派生名只含 `mobe-` + 小写 hex；`_quote_systemd` 已转义 `%` | Z-8b 命名单测 |
 | 哈希规范化（大小写/Unicode 路径） | addressed（规则） | §2.1：只 realpath，不折叠不正规化；别名限制成文 | Z-8b 规范化测试向量（符号链接、尾斜杠、大小写写法） |
 | 无管理器可达时的注册 | addressed | install typed 失败 → Z-8c 回退 detached；doctor 报 unknown（既有） | Z-8c 回退单测 |
 | 默认 home 逐字节不变 | addressed（Z-8a）/ 注意（Z-8b） | Z-8a 纯移动；Z-8b 命名对默认 home 不变，但代理渲染改变模板字节（§2.4 末） | Z-8b 黄金字节测试：默认 home 渲染 diff 为空（无代理环境时） |
@@ -265,12 +265,12 @@ daemon 以 detached 方式运行，重启机器后不会自动拉起，直到用
 | 行为 | 测试（文件） |
 |---|---|
 | 默认 home 命名逐字节不变（黄金） | `test_daemon_service.py` 新增 |
-| 非默认 home 派生 `<id>` 名、单元内 `HYPRIAL_SERVICE_UNIT` 携带派生名 | `test_daemon_service.py` 新增 |
+| 非默认 home 派生 `<id>` 名、单元内 `MOBE_SERVICE_UNIT` 携带派生名 | `test_daemon_service.py` 新增 |
 | id 规范化向量（符号链接、尾斜杠、realpath 一致性） | `test_daemon_service.py` 或新 `test_service_identity.py` |
 | 非默认 home 安装只触达 fake runner（替换 `:17-36` 拒绝测试） | `test_home_isolation.py` |
 | module 形式渲染（launchd XML / systemd ExecStart）与归属识别 | `test_service_supervision.py` / `test_launchd_jobs.py` |
 | `argv_runs_daemon` 认 module 形态、拒绝近似形态 | `test_launchd_jobs.py` |
-| 扫描器按 `HYPRIAL_HOME` 匹配：同可执行文件、别家 home 的 job 不认领 | `test_launchd_jobs.py` 或 `test_service_supervision.py` |
+| 扫描器按 `MOBE_HOME` 匹配：同可执行文件、别家 home 的 job 不认领 | `test_launchd_jobs.py` 或 `test_service_supervision.py` |
 | 代理渲染：存在则转义渲染、缺失则整键省略 | `test_daemon_service.py` |
 | console script 归属判定（shebang 解释器匹配/不匹配） | `tests/shell/cli/lifecycle/service/test_daemon_service_cli.py` |
 | 契约文字更新后 `./contract/run-all.sh --isolated-only` | 门禁 |
@@ -280,9 +280,9 @@ daemon 以 detached 方式运行，重启机器后不会自动拉起，直到用
 | 行为 | 测试 |
 |---|---|
 | 无单元且允许 → 先 install 再经管理器启动（断言 fake runner 命令序列含 bootstrap） | 新 `test_daemon_autoinstall.py` |
-| `HYPRIAL_SERVICE_AUTOINSTALL=0` → 不装，走 detached（patch 内层 locked 见证） | 同上 |
+| `MOBE_SERVICE_AUTOINSTALL=0` → 不装，走 detached（patch 内层 locked 见证） | 同上 |
 | install 抛 ownership/command 错误 → 不致命回退 detached + 一条 notice | 同上 |
-| `HYPRIAL_DAEMON_AUTOSTART=0` + `implicit=True` → `DAEMON_AUTOSTART_DISABLED`；显式调用不受影响 | 同上 |
+| `MOBE_DAEMON_AUTOSTART=0` + `implicit=True` → `DAEMON_AUTOSTART_DISABLED`；显式调用不受影响 | 同上 |
 | `pending_restart` 调用点不自动安装 | 同上或 restart 套件 |
 | conftest / `isolated_environment()` 设有这两个变量 | 同上（读 fixture 产物断言） |
 
@@ -325,20 +325,20 @@ daemon 以 detached 方式运行，重启机器后不会自动拉起，直到用
 ## 8. Mac 验收与安全栏
 
 安全栏（硬性）：只用专门的非默认 home；**绝不**读、写、安装、卸载或重启
-`~/.hyprial` 与 `com.hyprial.hyprial.daemon`。由此交接第 1 项（默认 home 实机安装）
+`~/.mobe` 与 `com.hyprial.mobe.daemon`。由此交接第 1 项（默认 home 实机安装）
 在本机只能 BLOCKED，用默认 home 黄金字节测试与 fake-runner 套件替代证明。
 
 交接 §5 八项，逐项 PASS/FAIL/BLOCKED 并附命令与输出摘要：
 
 1. 默认 home 行为一致 —— 本机 BLOCKED（安全栏），替代：§6.2 黄金字节测试。
-2. 非默认 home 派生标识、`HYPRIAL_HOME` 正确、与默认 home 服务互不影响 —— 实机做
+2. 非默认 home 派生标识、`MOBE_HOME` 正确、与默认 home 服务互不影响 —— 实机做
    （只验证“默认 home 服务不受影响”靠不触碰 + `launchctl print` 只读观察）。
 3. kill 后 launchd 拉起；stop/start/restart 经管理器 —— 实机做。
 4. 重启电脑后回来 —— 共享机 BLOCKED，写明。
 5. uninstall 后单元文件与 job 都消失 —— 实机做。
-6. module 形式程序（无 console script 的安装）能启动且加载同构建的 `hyprial._core` ——
-   实机做（用 `python -m hyprial.cli` 环境安装）。
-7. 全新非默认 home 首次 `daemon start` 注册并启动；`HYPRIAL_SERVICE_AUTOINSTALL=0`
+6. module 形式程序（无 console script 的安装）能启动且加载同构建的 `mobe._core` ——
+   实机做（用 `python -m mobe.cli` 环境安装）。
+7. 全新非默认 home 首次 `daemon start` 注册并启动；`MOBE_SERVICE_AUTOINSTALL=0`
    不注册、回退 detached —— 实机做。
 8. 长路径 home 的 socket 104 字节上限 —— 实机做，记录报错原文。
 
@@ -348,7 +348,7 @@ Linux（有 systemd 用户会话的机器，若有）：对应 1、2、3、5、7
 
 验收见 #2830 评论 “launchd 验收已完成”。本节记录计划原先沉默处的决定。
 
-### D1 module 形式单元无法导入 hyprial
+### D1 module 形式单元无法导入 mobe
 
 - 根因：渲染与归属检查都 `resolve()` 程序路径；venv 的 `bin/python` 是指向基础 CPython 的
   符号链接，resolve 后单元运行没有 site-packages 的解释器，在管理器下以
@@ -356,14 +356,14 @@ Linux（有 systemd 用户会话的机器，若有）：对应 1、2、3、5、7
 - 决定 1（程序路径）：单元渲染未 resolve 的绝对 `sys.executable`（`identity.program_path`，
   `os.path.abspath`）。渲染、归属检查（`_is_attributed`）与 launchd 扫描器共用这一个规范化；
   module 形式只按绝对拼写匹配（不再把同一 CPython 上的所有 venv 当作同一文件），console
-  script 形式保留符号链接容忍（`~/.local/bin/hyprial` → tool venv 脚本）。
+  script 形式保留符号链接容忍（`~/.local/bin/mobe` → tool venv 脚本）。
 - 决定 2（计划与契约原先沉默的情形：安装后监管丢失）：新装单元没有取得 daemon 的监管，
   不留在原地。`install` 前 `capture_unit_state()` 记录单元文本与是否已加载；监管丢失时
   `revert_install()`：此前没有单元 → 让管理器卸载并删除文件（`removed`）；此前有单元 →
   卸载、写回旧文本、仅当原先已加载才重新加载（`restored`）；install 没有改变任何东西 →
   不动（`unchanged`）。错误仍是 `SERVICE_SUPERVISION_LOST`，消息说明发生了哪一种，数据里带
   `install: {supervision: "lost", reverted: removed|restored|unchanged|failed}`。revert 自己失败
-  时 `reverted` 为 `failed`，提示 `hyprial daemon service uninstall`。
+  时 `reverted` 为 `failed`，提示 `mobe daemon service uninstall`。
 - 决定 3（自动安装，Z-8c）：自动安装之后首次受监管启动失败（任意 `CliError`，如启动超时）→
   同一个 `revert_install`，一条 notice 写明原因与结果，回退 detached 启动。revert 失败时不回退
   detached（单元可能仍在加载，会与 detached 争锁），报 `SERVICE_SUPERVISION_LOST`。
@@ -394,7 +394,7 @@ console script 必须归属本安装：其 shebang 解释器与未 resolve 的�
 （比较时只 resolve 目录、不跟随最后一级符号链接，所以 macOS 的 `/var` 与 `/private/var`、
 符号链接的 checkout 目录不会拒绝合法的本安装脚本），或脚本与 `sys.executable` 位于同一个
 `bin` 目录；否则走 module 形式（D1 之后该形式是正确的）。同一 CPython 上的另一个 venv 的
-脚本两条都不满足，不会被接受。`which` 命中的符号链接（`~/.local/bin/hyprial` → tool venv）
+脚本两条都不满足，不会被接受。`which` 命中的符号链接（`~/.local/bin/mobe` → tool venv）
 仍先解析到真实脚本再判断。
 
 ### F1–F6

@@ -4,11 +4,11 @@ import threading
 import time
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.actor import HarnessSettlementReceipt
-from hyprial.daemon.impl.harnesses.actor import facade as facade_module
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.actor import HarnessSettlementReceipt
+from mobe.core.runtime.harness.actor import facade as facade_module
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
+from mobe.kernel import HarnessLaunchSpec
 from tests.support.network_owner_context import OwnerContextTracer
 
 

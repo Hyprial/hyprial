@@ -6,7 +6,7 @@
 
 ## 0. 结论
 
-1. 一个 hyprial home 同时属于多个 org。`org use <org>` 设定当前 org，作为 org 类命令的默认目标；登录后不再自动接受所有邀请，要逐条确认。
+1. 一个 mobe home 同时属于多个 org。`org use <org>` 设定当前 org，作为 org 类命令的默认目标；登录后不再自动接受所有邀请，要逐条确认。
 2. 每个 agent 都有显式的 org 归属，至少属于一个，归属记在 OrgFS。每个用户至少有一个个人 org，squire 和 user-proxy 住在里面，preferredReceiver 改为个人 org 里的一条 OrgFS 记录。
 3. “跨 org 通信”不再是一种机制。它的含义是一个 agent 或用户同时是多个 org 的成员。两方能否通信只看双方共同所在、且配置允许的 org。
 4. 所有基于 owner 的捷径一律删除，见 §5 的清单。这包括 agent↔自己主人的免检和“主人属于任一 org 即放行”的 bypass。
@@ -29,20 +29,20 @@
 
 | 方面 | 现状 | 依据 |
 |---|---|---|
-| 一个 home 多个 org | 已经支持。`_orgs()` 取 store 里的 org，去掉已离开和已删除的 | `src/hyprial/daemon/impl/org/network/service.py:701-709` |
-| 当前 org | 没有这个概念。多 org 时 `work` 命令直接报 `WORK_ORG_REQUIRED` | `src/hyprial/shell/impl/cli/commands/work/commands.py:95-100` |
-| 登录后的邀请 | `login` 以 `accept_all=True` 静默加入全部邀请 | `src/hyprial/shell/impl/cli/commands/login/flow.py:696-698`；`src/hyprial/shell/impl/invites/pending.py:160-162` |
-| `org pending` | 有 `--accept-all`，没有它时逐条确认 | `src/hyprial/shell/impl/cli/commands/org/commands.py:632` |
-| `org delete` | 必然失败：权限检查后无条件抛出 `LAST_AUTHORITY_REFUSED` | `src/hyprial/daemon/impl/org/network/service.py:416-420` |
-| agent 的 org 归属 | agent 记录只有 owner/machine/uri/hosted_by，没有 org 字段。归属反过来记在 org-context 的 members/residents 中 | `src/hyprial/identity/impl/agents/registry/_records.py:164,230`；`src/hyprial/daemon/impl/org/document.py:56,217,253` |
-| squire 接收机 | `preferredReceiver` / `squireChannel` 存在各 daemon 本地的用户档案里，不在节点间同步 | `src/hyprial/identity/impl/users/profile.py:21-27,227-283` |
-| 链接紧急开关 | `HYPRIAL_LINKS_BYPASS` / `links.bypass` 默认为开 | `src/hyprial/daemon/impl/composition/links.py:98-101,134-156` |
-| bypass 下的入站判定 | 远端 agent 发件人的主人只要是本节点读到的任一链接空间的成员即放行 | `src/hyprial/daemon/impl/links/service/gate.py:7-11,152-175`；`src/hyprial/daemon/impl/links/store.py:709-722` |
-| owner 对免检 | agent↔其主人不经链接机制，也不写 OrgFS | `src/hyprial/daemon/impl/links/model.py:11,98-105,181,271,286`；`src/hyprial/daemon/impl/links/policy.py:160-167` |
-| `user:` 目标 | 所有 `user:` 目标（主人和他人）都免链接检查 | `src/hyprial/daemon/impl/links/policy.py:160-165` |
+| 一个 home 多个 org | 已经支持。`_orgs()` 取 store 里的 org，去掉已离开和已删除的 | `src/mobe/core/domain/cells/kinds/org/network/service.py:701-709` |
+| 当前 org | 没有这个概念。多 org 时 `work` 命令直接报 `WORK_ORG_REQUIRED` | `src/mobe/cli/commands/work/commands.py:95-100` |
+| 登录后的邀请 | `login` 以 `accept_all=True` 静默加入全部邀请 | `src/mobe/cli/commands/login/flow.py:696-698`；`src/mobe/core/app/invites/pending.py:160-162` |
+| `org pending` | 有 `--accept-all`，没有它时逐条确认 | `src/mobe/cli/commands/org/commands.py:632` |
+| `org delete` | 必然失败：权限检查后无条件抛出 `LAST_AUTHORITY_REFUSED` | `src/mobe/core/domain/cells/kinds/org/network/service.py:416-420` |
+| agent 的 org 归属 | agent 记录只有 owner/machine/uri/hosted_by，没有 org 字段。归属反过来记在 org-context 的 members/residents 中 | `src/mobe/core/domain/cells/kinds/agent/registry/_records.py:164,230`；`src/mobe/core/domain/cells/kinds/org/document.py:56,217,253` |
+| squire 接收机 | `preferredReceiver` / `squireChannel` 存在各 daemon 本地的用户档案里，不在节点间同步 | `src/mobe/core/domain/cells/kinds/user/users/profile.py:21-27,227-283` |
+| 链接紧急开关 | `MOBE_LINKS_BYPASS` / `links.bypass` 默认为开 | `src/mobe/core/app/composition/links.py:98-101,134-156` |
+| bypass 下的入站判定 | 远端 agent 发件人的主人只要是本节点读到的任一链接空间的成员即放行 | `src/mobe/core/app/links/service/gate.py:7-11,152-175`；`src/mobe/core/app/links/store.py:709-722` |
+| owner 对免检 | agent↔其主人不经链接机制，也不写 OrgFS | `src/mobe/core/app/links/model.py:11,98-105,181,271,286`；`src/mobe/core/app/links/policy.py:160-167` |
+| `user:` 目标 | 所有 `user:` 目标（主人和他人）都免链接检查 | `src/mobe/core/app/links/policy.py:160-165` |
 | 设备准入（Tailcat） | 已按 org 目录推导允许集，失败即关闭（本设计不改） | `docs/design/org-device-inbound-admission.md` |
-| Casdoor → OrgFS | owner 节点上的成员 actor：webhook 或本地命令逐个处理用户，加定期全量 backstop；带断路器；owner 永不被移除 | `src/hyprial/daemon/impl/org/network/casdoor/sync.py:1-26` |
-| 离线 supplier 重试 | 指数 hold，有上限但永不停止。实测 hq 对一台离线机连续失败 66–67 次 | `src/hyprial/daemon/impl/orgfs/network/supplier_health.py:97,121-126` |
+| Casdoor → OrgFS | owner 节点上的成员 actor：webhook 或本地命令逐个处理用户，加定期全量 backstop；带断路器；owner 永不被移除 | `src/mobe/core/domain/cells/kinds/org/network/casdoor/sync.py:1-26` |
+| 离线 supplier 重试 | 指数 hold，有上限但永不停止。实测 hq 对一台离线机连续失败 66–67 次 | `src/mobe/core/edge/adapters/storage/replicated_spaces/network/supplier_health.py:97,121-126` |
 
 结论：多 org 的存储已经有了。缺的是“当前 org”、agent 自身的归属和个人 org；通信判定则仍混着 owner 规则。
 
@@ -135,7 +135,7 @@ reachability 只在本地观测，不复制到别的节点（每台机器看到�
 
 ## 6. 迁移
 
-迁移做成 **upgrade step**（Allen 2026-10-31：“迁移时agent落入个人org应该做成upgrade脚本，其他节点升级也要用”）：挂进现有机制 `src/hyprial/daemon/impl/upgrade/steps/`，由 `run_upgrade_steps` 在升级后执行，`hyprial doctor --fix` 可重跑待执行的步骤。要求幂等、可在任一节点重复执行，每次输出迁移报告（每个 agent 落到哪个 org、哪些冲突未覆盖）。下面 1–3 都在这个 step 里完成。
+迁移做成 **upgrade step**（Allen 2026-10-31：“迁移时agent落入个人org应该做成upgrade脚本，其他节点升级也要用”）：挂进现有机制 `src/mobe/core/app/upgrade/steps/`，由 `run_upgrade_steps` 在升级后执行，`mobe doctor --fix` 可重跑待执行的步骤。要求幂等、可在任一节点重复执行，每次输出迁移报告（每个 agent 落到哪个 org、哪些冲突未覆盖）。下面 1–3 都在这个 step 里完成。
 
 1. 升级时为每个已登录用户创建个人 org（`personal-<userKey>`），owner 是本人。设备自动加入，这一步幂等。
 2. 现有 agent 的归属：若出现在某个 org-context 的 members/residents 里，就归那些 org；否则归它主人的个人 org。迁移报告列出每个 agent 的结果。
@@ -166,7 +166,7 @@ reachability 只在本地观测，不复制到别的节点（每台机器看到�
 ## 8. Allen 的裁定（2026-10-31）
 
 > 原话：“全部同意，不过，迁移时agent落入个人org应该做成upgrade脚本，其他节点升级也要用。”
-> 原话：“hyprial org member add --agent  的命令可以。”
+> 原话：“mobe org member add --agent  的命令可以。”
 
 下列 1–6 均按推荐执行；第 7 条来自同次讨论（与 #2077 provider key 归属相关），选 A。
 

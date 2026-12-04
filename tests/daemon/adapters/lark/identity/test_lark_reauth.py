@@ -1,4 +1,4 @@
-"""Tests for the lark-cli user-credential watchdog (hyprial.daemon.impl.adapters.lark.credentials.reauth).
+"""Tests for the lark-cli user-credential watchdog (mobe.core.edge.adapters.platform.lark.credentials.reauth).
 
 The negative cases are the point: a *ready* credential must never bother the
 human, and a token the lazy refresh can save must never escalate into a
@@ -16,8 +16,8 @@ from typing import Any
 import pytest
 import typer
 
-from hyprial.daemon.impl.adapters.lark import reauth
-from hyprial.daemon.impl.adapters.lark.credentials.reauth import (
+from mobe.core.edge.adapters.platform.lark import reauth
+from mobe.core.edge.adapters.platform.lark.credentials.reauth import (
     ReauthError,
     ReauthState,
     check,
@@ -545,7 +545,7 @@ def test_complete_still_not_ready_raises_and_keeps_state(tmp_path: Path) -> None
 
 
 # ---------------------------------------------------------------------------
-# notify anchor guard (the "isolated HYPRIAL_HOME + configured route" trap)
+# notify anchor guard (the "isolated MOBE_HOME + configured route" trap)
 
 
 def test_guard_allows_canonical_anchor(tmp_path: Path) -> None:
@@ -570,7 +570,7 @@ def test_guard_allows_local_only_from_isolated_anchor(tmp_path: Path) -> None:
 
 
 def test_guard_raises_loudly_and_names_the_fix(tmp_path: Path) -> None:
-    """The future scenario, simulated: HYPRIAL_HOME globally isolated AND a route
+    """The future scenario, simulated: MOBE_HOME globally isolated AND a route
     configured.  Notification from here would mint a flow no default
     `complete` can find -> red at mint time, naming both anchors."""
 
@@ -613,10 +613,10 @@ def test_cli_check_refuses_notify_from_isolated_anchor(
 ) -> None:
     """CLI level: the guard fires before any device flow is minted."""
 
-    from hyprial.shell.impl.cli.commands.adapter.lark_auth import lark_auth_check
+    from mobe.cli.commands.adapter.lark_auth import lark_auth_check
 
     (tmp_path / "isolated-home").mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "isolated-home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "isolated-home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "isolated-state"))
     monkeypatch.setenv(reauth.ENV_NOTIFY_ROUTE, "dm")
     monkeypatch.setenv(reauth.ENV_SENDER, "agent:o:m:w")
@@ -706,7 +706,7 @@ def test_check_refuses_a_retired_route_uri_before_any_lark_cli_call(tmp_path: Pa
 def test_the_cli_posts_the_notice_through_one_adapter_routes_send_request(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hyprial.shell.impl.cli.commands.adapter import lark_auth
+    from mobe.cli.commands.adapter import lark_auth
 
     seen: list[tuple[str, dict[str, Any]]] = []
 
@@ -729,7 +729,7 @@ def test_the_cli_posts_the_notice_through_one_adapter_routes_send_request(
 def test_the_timer_check_still_runs_under_a_remembered_retired_notify_route(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
 ) -> None:
-    from hyprial.shell.impl.cli.commands.adapter import lark_auth
+    from mobe.cli.commands.adapter import lark_auth
 
     state_path = tmp_path / "state.json"
     save_state(state_path, ReauthState(notify_route="route:app:dm", sender="agent:o:m:w"))

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from hyprial.daemon.impl.alias_resolver import (
+from mobe.core.app.identity.impl.alias_resolver import (
     AliasKind,
     AliasRecord,
     AliasResolver,

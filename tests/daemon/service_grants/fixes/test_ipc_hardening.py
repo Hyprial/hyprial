@@ -14,11 +14,11 @@ from typing import Any, Iterator
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.store import ExposureStore
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.service_grants import ServiceGrantService
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.services.forwarding.store import ExposureStore
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.domain.cells.service_grants import ServiceGrantService
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from tests.daemon.service_grants.test_ipc_and_cli import _RouterApp
 from tests.daemon.service_grants.test_service_grants_core import (
@@ -86,7 +86,7 @@ def test_unreadable_device_record_is_refused_without_node_id_fallback(routed: di
 
     _publish_local_device(routed)
     app: _RouterApp = routed["app"]
-    for candidate in app.hyprial_home.rglob("*"):
+    for candidate in app.mobe_home.rglob("*"):
         if candidate.is_file() and "device" in candidate.name:
             candidate.write_text("{broken", encoding="utf-8")
     error = _routed_error(app, {"org": ORG, "port": 8447, "device": "@members"})
@@ -134,7 +134,7 @@ def test_secret_errors_through_the_router_carry_no_entry_content(
 
     _publish_local_device(routed)
     app: _RouterApp = routed["app"]
-    _write_user_provider(app.hyprial_home, "gateway", {"API_KEY": SYNTHETIC_SECRET, "OTHER": "SYNTHETIC-OTHER"})
+    _write_user_provider(app.mobe_home, "gateway", {"API_KEY": SYNTHETIC_SECRET, "OTHER": "SYNTHETIC-OTHER"})
     error = _routed_error(app, {"org": ORG, "port": 8447, "device": "bob/device-b", "name": "svc", "credential": credential})
     assert error.code == ipc_errors.AGENT_SECRET_RESOLUTION_FAILED
     for forbidden in (SYNTHETIC_SECRET, "SYNTHETIC-OTHER", str(routed["tmp"])):

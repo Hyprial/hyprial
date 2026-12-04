@@ -1,14 +1,14 @@
-规格：`hyprial agent secret` —— 凭据存入 agent home 的 sqlite，操作留 log  2026-10-22
+规格：`mobe agent secret` —— 凭据存入 agent home 的 sqlite，操作留 log  2026-10-22
 
 状态：**规格交付，未实现**。本文不是「已实现」或「已验证」的声明。
-依据：Allen 2026-10-22 决定 —— 「纯粹的 hyprial cli 研发事务，你来决定」、
+依据：Allen 2026-10-22 决定 —— 「纯粹的 mobe cli 研发事务，你来决定」、
 **「不要考虑过于复杂的安全限制，当前唯一的安全要求是操作有记录」**。
 ⇒ 本规格的最小目标只有一条：**每一次对凭据的写、删、轮换、注入都留下一条不可改写的记录**。
 权限模型、批准流程、外部审计落地、文件交付、跨 agent 共享，**明确不做**（见 §8）。
 
 ## 1. 为什么换
 
-现状（`src/hyprial/identity/impl/agents/runtime/secrets.py`）：
+现状（`src/mobe/core/domain/cells/kinds/agent/runtime/secrets.py`）：
 
 - `SECRET_ENVIRONMENT_NAMES`（`:42`）是硬编码的 8 个模型厂商 env 名；
 - 不在集合里 ⇒ `:142` 抛 `secret environment names must be explicitly approved`，
@@ -75,7 +75,7 @@ SMTP 需要 host/port/user/pass，Forgejo 需要 base_url + token。
 
 - `field` 直接作为子进程 env 名（大写，`^[A-Z][A-Z0-9_]*$`）。
 - 保留名（**正确性问题，不是权限设计**）：harness 与操作系统自己解释的名字不许物化 ——
-  `PATH`、`HOME`、`HYPRIAL_*`、`CODEX_HOME`、`LANG`、`TMPDIR`。写入时拒绝并记
+  `PATH`、`HOME`、`MOBE_*`、`CODEX_HOME`、`LANG`、`TMPDIR`。写入时拒绝并记
   `action=rejected, result=rejected:reserved-name`。
 - 每次启动注入一条 `action=materialize` 事件，`field` 记注入了哪些列（只记名字）。
 - ⛔ 没有对应 `set` 事件的行不物化（见 §6 验收 5）。
@@ -84,12 +84,12 @@ SMTP 需要 host/port/user/pass，Forgejo 需要 base_url + token。
 ## 5. CLI 面（最小集合）
 
 ```
-hyprial agent secret set     --agent A --service S --field F            value via stdin
-hyprial agent secret set     --agent A --service S --field F1 --field F2  （同一 service 多字段）
-hyprial agent secret list    --agent A [--service S]                   只列 service/field/fingerprint/updated_at
-hyprial agent secret rotate  --agent A --service S --field F           set + action=rotate
-hyprial agent secret remove  --agent A --service S [--field F]          删行 + action=remove
-hyprial agent secret history --agent A [--service S]                   读 secret_events，只读
+mobe agent secret set     --agent A --service S --field F            value via stdin
+mobe agent secret set     --agent A --service S --field F1 --field F2  （同一 service 多字段）
+mobe agent secret list    --agent A [--service S]                   只列 service/field/fingerprint/updated_at
+mobe agent secret rotate  --agent A --service S --field F           set + action=rotate
+mobe agent secret remove  --agent A --service S [--field F]          删行 + action=remove
+mobe agent secret history --agent A [--service S]                   读 secret_events，只读
 ```
 
 - 值只走 stdin（沿用现有 `provider-write` 的惯例：拒绝 TTY，不进 argv，不进日志）。
@@ -157,7 +157,7 @@ hyprial agent secret history --agent A [--service S]                   读 secre
    `secret_events` 命中 0**。
 2. `UPDATE`/`DELETE secret_events` ⇒ `RAISE(ABORT)` 生效（两个触发器各一条测试）。
 3. `rotate` 后：`fingerprint` 变；旧 fingerprint 在 `secrets` 与 `secret_events` 里都只作为
-   历史出现（不冒充当前值）；**再对 `~/.hyprial` 全文 grep 旧值 ⇒ 0 命中**（这条与
+   历史出现（不冒充当前值）；**再对 `~/.mobe` 全文 grep 旧值 ⇒ 0 命中**（这条与
    infra-ops 的 `.retired` 发现同源：改名不是删除）。
 4. `remove` 后：行消失、事件在；随后启动 **不注入**该 field。
 5. 直接用 SQL 插入一行没有 `set` 事件的 secret ⇒ 启动**拒绝物化**该行并记
@@ -170,7 +170,7 @@ hyprial agent secret history --agent A [--service S]                   读 secre
    8b. **`revoke_remote` 事件不得让任何读路径认为值已清**：以事件推导「该 secret 是否仍在」
    的实现只允许认 `remove`；测试须构造「只有 `revoke_remote`、行还在」的状态，断言
    「按事件推导」与「按表推导」给出同一个答案（都在），⛔ 一个说没了、一个说还在。
-9. 轮换/撤销之后：`~/.hyprial` 下**不得出现**该值的 `.bak` / `.retired` / `.old` 副本
+9. 轮换/撤销之后：`~/.mobe` 下**不得出现**该值的 `.bak` / `.retired` / `.old` 副本
    （与验收 3 同一判据，作用于撤销路径）。
 
 ## 7. 迁移
@@ -212,9 +212,9 @@ CLI 面          新增 agent secret set/rotate/remove/history（现有 grant �
 ## 11. 威胁模型与 `path_authz` 的关系（本节由 hq-adjutant 提供坐标，我复核过）
 
 ```
-策略      src/hyprial/daemon/impl/path_authz/policy.py:175  session_policy()
+策略      src/mobe/core/edge/api/path_authz/policy.py:175  session_policy()
          —— 以该 agent 自己的 workspace 与登记的 cwd 为根；拒绝 `/`、`$HOME`、
-            以及任何包含 hyprial home 的目录当根
+            以及任何包含 mobe home 的目录当根
 强制点    application/messaging/orgfs_bridge.py        read_authorized_file / write_authorized_file
          application/messaging/inbox_surface/send.py:593  "Which local files this caller may attach"
          network/route_delivery.py:98                    "One authorized local resource for a proactive Lark route send"
@@ -241,7 +241,7 @@ CLI 面          新增 agent secret set/rotate/remove/history（现有 grant �
 `operator_policy` / `session_policy` / `None`（不允许附件）。三种都测过：
 
 ```
-operator -> /tmp 下的小文件（hyprial home 之外）   ALLOWED            正控
+operator -> /tmp 下的小文件（mobe home 之外）   ALLOWED            正控
 operator -> 另一 agent 的 secrets/                REFUSED other-agent-home
 session  -> 另一 agent 的 secrets/                REFUSED other-agent-home
 session  -> 自己 workspace 里的文件                ALLOWED            正控
@@ -267,14 +267,14 @@ session  -> 自己 workspace 里的文件                ALLOWED            正�
       secrets 均 REFUSED reason=other-agent-home;两条正控通过
 未测  一次真实的端到端主动 route 投递(会真的发消息)
       触发条件 = CLI secret 面在 intg/agent-secret 落地后,于集成环境跑一次真实投递并记录结果
-      挂载位置 = WI M-hyprial-cli-developer-0001 的 log(已写)
+      挂载位置 = WI M-mobe-cli-developer-0001 的 log(已写)
 ```
 
 ### 11.1 一对正负控（可为 §5 的命令面各一条）
 
 ```
 负控  以 agent A 的身份、通过 daemon 代发一条消息,附件路径指向
-      ~/.hyprial/agents/B/secrets/…  ⇒ 必须 PathRefused（不是沉默、不是成功）
+      ~/.mobe/agents/B/secrets/…  ⇒ 必须 PathRefused（不是沉默、不是成功）
 正控  同一路径换成 agent A 自己 workspace 内的文件 ⇒ 必须成功
       （证明策略不是“一律拒绝”,否则负控毫无信息）
 ```
@@ -290,6 +290,6 @@ session  -> 自己 workspace 里的文件                ALLOWED            正�
 ```
 分支    intg/agent-secret
 PR      #1866        （#1865 已关闭，仅作记录，⛔ 作为触发条件引用）
-WI      M-hyprial-cli-developer-0001   group-internal/work
+WI      M-mobe-cli-developer-0001   group-internal/work
 机制上线的定义  intg/agent-secret 合入 dev 且 §5.5 的撤销语义在实现中可验
 ```

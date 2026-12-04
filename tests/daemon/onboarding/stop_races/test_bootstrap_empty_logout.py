@@ -1,6 +1,6 @@
 """A logout on a bootstrap home that holds no login is an idempotent success.
 
-Decision: L1 (owner 2026-11-21, ``hyprial logout`` is one ``auth.logout``).  The
+Decision: L1 (owner 2026-11-21, ``mobe logout`` is one ``auth.logout``).  The
 CLI no longer reads or removes login artifacts itself, so the daemon answers the
 "nothing to remove" case: an unauthenticated bootstrap writes a completed
 receipt with ``removed: []`` instead of refusing with
@@ -10,8 +10,8 @@ real wire host serves an isolated ownerless home (``wire_support``).
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.application.onboarding.bootstrap import wire as wire_module
-from hyprial.kernel import daemon_request_once
+from mobe.core.app.application.onboarding.bootstrap import wire as wire_module
+from mobe.kernel import daemon_request_once
 
 
 def _ask(running, method, params=None):

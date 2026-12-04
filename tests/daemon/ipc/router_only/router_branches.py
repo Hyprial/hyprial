@@ -14,13 +14,13 @@ import inspect
 import textwrap
 from collections.abc import Collection, Mapping
 
-from hyprial.daemon.impl.application.actors.agents_admin import (
+from mobe.core.app.application.actors.agents_admin import (
     migration as agents_migration,
 )
-from hyprial.daemon.impl.application.actors.agents_admin import (
+from mobe.core.app.application.actors.agents_admin import (
     registry_ops as agents_registry_ops,
 )
-from hyprial.daemon.impl.ipc import router as ipc_router
+from mobe.core.edge.api.ipc import router as ipc_router
 
 GATE_NAMES = frozenset({"METHOD_REGISTRY", "MIGRATED_METHODS"})
 ALWAYS_SERVED = frozenset({"ping", "daemon.catalog", "shutdown"})

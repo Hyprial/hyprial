@@ -12,7 +12,7 @@
 `b3e4cc69c` 上复查；其余条目未逐条复核。
 
 基线：dev `b3e4cc69c`。只读了代码与文档，没有运行任何测试，没有改动任何文件。
-路径均相对仓库根；`orgfs/` 指 `src/hyprial/daemon/impl/orgfs/`。
+路径均相对仓库根；`orgfs/` 指 `src/mobe/core/edge/adapters/storage/replicated_spaces/`。
 
 证据等级：**[码]** 读代码确认；**[文]** 从文档转述；**[推]** 推断，未验证。
 
@@ -58,13 +58,13 @@
 
 ### 1.3 `orgfs-local-space-purge.md`
 
-`hyprial fs purge <space_id>`：只删除**本节点**的副本，不产生复制的删除；仅 owner、且空间无其他成员时允许；与 org 绑定的空间需 org 已删除（第 1-22 行）**[文]**。实现在 `orgfs/composition/space_purge.py`（539 行）。它与 journal 无关，是独立的本地清理能力。
+`mobe fs purge <space_id>`：只删除**本节点**的副本，不产生复制的删除；仅 owner、且空间无其他成员时允许；与 org 绑定的空间需 org 已删除（第 1-22 行）**[文]**。实现在 `orgfs/composition/space_purge.py`（539 行）。它与 journal 无关，是独立的本地清理能力。
 
 注意区分两种 purge：上面是**本地空间清除**；另一种是**内容清除**（`orgfs.purge_plan` / `purge` / `purge_status` / `unban`，`contract/orgfs/content-purge.md`），按 `doc-range` 目标清除内容与 blob，并在全网封禁 blob 摘要。后者深度依赖 retirement / snapshot / writer 清单（返回字段含 `snapshots`、`writers_affected`、`authors_before`）**[文]**。
 
 ## 2. 模块盘点
 
-行数来自 `wc -l`。“外部消费者”指 `orgfs/` 之外的 `src/hyprial`、`gui/`、`contract/`。
+行数来自 `wc -l`。“外部消费者”指 `orgfs/` 之外的 `src/mobe`、`gui/`、`contract/`。
 
 | 模块 | 行 | 职责 | 外部消费者 | 服务的需求 |
 | --- | ---: | --- | --- | --- |
@@ -107,7 +107,7 @@
 
 ## 3. 各项能力的需求证据
 
-搜索范围：`src/hyprial`（排除 `orgfs/` 自身）、`gui/src`、`contract/`、`.agents/skills`、`docs/guides`、`ROADMAP.md`、`docs/reference/known-problems.md`。
+搜索范围：`src/mobe`（排除 `orgfs/` 自身）、`gui/src`、`contract/`、`.agents/skills`、`docs/guides`、`ROADMAP.md`、`docs/reference/known-problems.md`。
 “桥”指 `daemon/impl/application/messaging/orgfs_bridge.py`，它只是把 IPC 方法转给 facade，本身不算需求证据。
 
 | # | 能力 | orgfs 外的真实消费者 | 已发布契约 | 结论 |
@@ -131,7 +131,7 @@
 | 17 | trash / restore | CLI `fs trash *`；GUI `orgfs.trash` / `restore` [码] | 是 | **保留**（10-29 决定 2）|
 | 18 | tree 移动 | CLI `fs mv`；GUI `orgfs.move` [码] | 是 | **保留** |
 | 19 | org 目录与设备记录（`composition/directory.py`）| org 网络域 [码] | 经 org 契约 | **保留**（职责属于 org 域还是 orgfs 可另议）|
-| 20 | 结构化文档 `open_doc` / `StructuredOrgDoc` | **未找到消费者**：`src/hyprial` 中 `orgfs/` 之外 `open_doc` 出现 0 次；`gui/src`、`contract/` 0 次；仅 5 个测试文件使用 [码] | 无 IPC 方法 | **删除**，除非 owner 有计划中的消费者（Q6）|
+| 20 | 结构化文档 `open_doc` / `StructuredOrgDoc` | **未找到消费者**：`src/mobe` 中 `orgfs/` 之外 `open_doc` 出现 0 次；`gui/src`、`contract/` 0 次；仅 5 个测试文件使用 [码] | 无 IPC 方法 | **删除**，除非 owner 有计划中的消费者（Q6）|
 | 21 | `watch` | CLI `fs watch`（`fs/commands.py:192`）；checkout 由 watch 流驱动 [码] | 是 | **保留** |
 | 22 | `watch_meta` | `orgfs/` 之外调用 0 处；`orgfs/composition/directory.py` 内部使用 [码] | 无 | **保留为内部接口**，从公共 Protocol 移除 |
 | 23 | 只读检出 checkout | CLI `fs space checkout`；`pac/views/overview.py:887` [码] | 是 | **保留** |

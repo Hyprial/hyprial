@@ -15,14 +15,14 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.adapters.lark import LarkSdkGateway
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.configuration.identity import write_settings_identity
-from hyprial.identity import DeviceRecord, write_device_record
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.edge.adapters.platform.lark import LarkSdkGateway
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.configuration.identity import write_settings_identity
+from mobe.identity import DeviceRecord, write_device_record
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 NODE = "node-1"
 OWNER = "op"
@@ -127,11 +127,11 @@ def _application(
         socket_path=state / "daemon.sock",
         node_id=NODE,
         owner=OWNER,
-        hyprial_home=home,
+        mobe_home=home,
     **_deep_module_daemon_dependencies())
     app._harnesses = object()  # type: ignore[assignment]
     app._presence = _StubPresence()  # type: ignore[assignment]
-    from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+    from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
 
     app._inbox = InboxService(state / "inbox.sqlite3", MemoryDeliveryTransport())
     # resolve-or-reject (Allen b): the probe sender must be registered.
@@ -183,13 +183,13 @@ def test_round_4_seeded_identity_lark_address_forms(
     write_settings_identity(
         OWNER,
         mode="casdoor",
-        issuer="https://auth.hyprial.test",
+        issuer="https://auth.mobe.test",
         user_id="user-a",
         username=OWNER,
-        hyprial_home=app.hyprial_home,
+        mobe_home=app.mobe_home,
     )
     write_device_record(
-        app.hyprial_home,
+        app.mobe_home,
         DeviceRecord(
             device_id=NODE,
             owner=OWNER,

@@ -5,17 +5,17 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 
 
 def _probe(monkeypatch: Any, tmp_path: Path) -> tuple[Any, dict[str, object], None]:
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.daemon.impl.application.netendpoints import (
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.application.netendpoints import (
         endpoints as transport_owner,
     )
-    from hyprial.daemon.impl.application.wiring import transport as wiring
+    from mobe.core.app.application.wiring import transport as wiring
     from tests.daemon.progress import test_progress_end_to_end as probe
 
     captured: dict[str, object] = {}
@@ -37,7 +37,7 @@ def _probe(monkeypatch: Any, tmp_path: Path) -> tuple[Any, dict[str, object], No
     )
     monkeypatch.setattr(wiring, "LivelinessDirectory", probe._CompositionDirectory)
     monkeypatch.setattr(
-        "hyprial.daemon.impl.inbox.network.ZenohDeliveryTransport",
+        "mobe.core.domain.messaging.inbox.network.ZenohDeliveryTransport",
         probe._CompositionDelivery,
     )
     monkeypatch.setattr(
@@ -57,9 +57,12 @@ def _probe(monkeypatch: Any, tmp_path: Path) -> tuple[Any, dict[str, object], No
     )
     monkeypatch.setattr(wiring, "ZenohInboxEndpoint", probe._CompositionEndpoint)
     monkeypatch.setattr(wiring, "DeliveryStatusEndpoint", probe._CloseOnly)
-    monkeypatch.setattr(wiring, "ReceiverUserDelivery", probe._CloseOnly)
-    monkeypatch.setattr(wiring, "ZenohUserDeliveryEndpoint", probe._CloseOnly)
-    monkeypatch.setattr(wiring, "ZenohUserDeliveryTransport", probe._CloseOnly)
+    from mobe.core.edge.adapters.transport.user_delivery import interface as user_wire
+    from mobe.core.domain.messaging import interface as user_actor
+
+    monkeypatch.setattr(user_actor, "UserDeliveryActor", probe._CloseOnly)
+    monkeypatch.setattr(user_wire, "ZenohUserDeliveryEndpoint", probe._CloseOnly)
+    monkeypatch.setattr(user_wire, "ZenohUserDeliveryTransport", probe._CloseOnly)
     monkeypatch.setattr(wiring, "OrgContextMesh", probe._OrgEndpoint)
     monkeypatch.setattr(wiring, "DaemonEventBridge", RecordingRuntime)
     monkeypatch.setattr(
@@ -71,7 +74,7 @@ def _probe(monkeypatch: Any, tmp_path: Path) -> tuple[Any, dict[str, object], No
         state_dir=base / "state",
         socket_path=base / "state" / "daemon.sock",
         node_id="node-1",
-        hyprial_home=base / "home",
+        mobe_home=base / "home",
         owner="op",
         **_deep_module_daemon_dependencies(),
     )

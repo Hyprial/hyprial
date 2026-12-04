@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.biz.impl.routine.execution.service import RoutineServiceError
+from mobe.core.domain.pac.routine.execution.service import RoutineServiceError
 
 from .support import ALPHA, OWNER, make_service, scheduled_yaml
 

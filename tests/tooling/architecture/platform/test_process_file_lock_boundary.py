@@ -15,7 +15,7 @@ import ast
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-SOURCE = ROOT / "src" / "hyprial"
+SOURCE = ROOT / "src" / "mobe"
 WRAPPER = SOURCE / "kernel" / "impl" / "manysys" / "fs" / "file_lock.py"
 POSIX_ONLY_MODULES = frozenset({"fcntl", "termios", "pwd", "grp", "resource", "posix"})
 
@@ -41,7 +41,7 @@ def test_only_the_kernel_wrapper_imports_filelock() -> None:
         if "filelock" in _imported_roots(node)
     ]
     assert offenders == [], (
-        "construct process locks through hyprial.kernel.ProcessFileLock, "
+        "construct process locks through mobe.kernel.ProcessFileLock, "
         f"not filelock directly: {offenders}"
     )
 
@@ -89,8 +89,8 @@ def test_request_http_config_imports_without_fcntl(monkeypatch, tmp_path) -> Non
     import sys
 
     monkeypatch.setitem(sys.modules, "fcntl", None)  # ``import fcntl`` -> ImportError
-    monkeypatch.delitem(sys.modules, "hyprial.shell.impl.request_http.config", raising=False)
-    config = importlib.import_module("hyprial.shell.impl.request_http.config")
+    monkeypatch.delitem(sys.modules, "mobe.core.edge.api.request_http.config", raising=False)
+    config = importlib.import_module("mobe.core.edge.api.request_http.config")
     first = config.RuntimeLock(tmp_path)
     second = config.RuntimeLock(tmp_path)
     first.acquire()

@@ -1,7 +1,7 @@
 import pytest
 
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_init_does_not_claim_readiness_when_database_probe_failed(monkeypatch):

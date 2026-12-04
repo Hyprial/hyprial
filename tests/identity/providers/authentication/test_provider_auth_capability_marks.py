@@ -6,11 +6,11 @@ The coordinator takes ``capability_store`` and a mandatory ``owner_key``; no
 
 Decision (2026-11-26, PR #78 gate run 45792478153): the last statement of
 ``test_a_restarted_coordinator_resumes_from_the_persisted_marks`` releases the
-first coordinator's round, and that ``hyprial-provider-auth-*`` thread then
+first coordinator's round, and that ``mobe-provider-auth-*`` thread then
 clears its marks, i.e. it writes ``state/`` after the test has returned.  On a
 loaded runner the write met the suite's protocol-end reclamation of
 ``tmp_path`` and the xdist worker died on ``ENOTEMPTY``.  The test now ends
-with a bounded wait for the ``hyprial-provider-auth-*`` threads it started.
+with a bounded wait for the ``mobe-provider-auth-*`` threads it started.
 The wait only covers such threads that appeared after the test began: a
 same-named thread that already existed when the test started (leaked by an
 earlier test in the same process) is not awaited.
@@ -27,9 +27,9 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.dispatch import matrix
-from hyprial.identity import RuntimeCapabilityStore
-from hyprial.identity.impl.provider_auth import (
+from mobe.core.domain.messaging.dispatch import matrix
+from mobe.identity import RuntimeCapabilityStore
+from mobe.core.edge.adapters.provider.provider_auth import (
     REASON_PROVIDER_AUTH_INVALID,
     DeviceCodeAnnouncement,
     HelperOutcome,
@@ -186,7 +186,7 @@ def test_a_restarted_coordinator_resumes_from_the_persisted_marks(tmp_path: Path
         still_running[:] = sorted(
             thread.name
             for thread in threading.enumerate()
-            if thread not in threads_before and thread.name.startswith("hyprial-provider-auth-")
+            if thread not in threads_before and thread.name.startswith("mobe-provider-auth-")
         )
         return not still_running
 

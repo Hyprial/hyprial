@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     Agent,
     AgentExistsError,
     AgentRegistry,
@@ -131,7 +131,7 @@ def test_create_rechecks_the_name_inside_its_insert_transaction(
 ) -> None:
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3", owner=OWNER, machine=NODE,
-        hyprial_home=(tmp_path / "hyprial") if home else None,
+        mobe_home=(tmp_path / "mobe") if home else None,
     )
     try:
         registry.create("other")
@@ -155,7 +155,7 @@ def test_home_create_rechecks_the_name_at_its_commit(
 ) -> None:
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3", owner=OWNER, machine=NODE,
-        hyprial_home=tmp_path / "hyprial",
+        mobe_home=tmp_path / "mobe",
     )
     try:
         registry.create("other")

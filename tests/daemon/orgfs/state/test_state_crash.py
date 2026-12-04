@@ -21,7 +21,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.state import (
+from mobe.core.edge.adapters.storage.replicated_spaces.state import (
     Batch,
     FileOps,
     FileStateStore,
@@ -263,7 +263,7 @@ _CHILD = textwrap.dedent(
     import os, sys
     from pathlib import Path
     from pycrdt import Doc, Map, Text
-    from hyprial.daemon.impl.orgfs.state import Batch, FileOps, FileStateStore
+    from mobe.core.edge.adapters.storage.replicated_spaces.state import Batch, FileOps, FileStateStore
 
     space_dir, step, phase = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 

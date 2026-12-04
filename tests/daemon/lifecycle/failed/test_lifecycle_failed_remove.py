@@ -18,23 +18,23 @@ import pytest
 
 from tests.support.runtime._daemon_diagnostics import write as write_diagnostic
 
-from hyprial.daemon.impl.application import DaemonRequestError, _LocalPresence
-from hyprial.daemon.impl.composition import CorrelatedDomainEvents, HarnessPortClient
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation
-from hyprial.daemon.impl.lifecycle.lifecycle_receipts import (
+from mobe.core.app.application import DaemonRequestError, _LocalPresence
+from mobe.core.app.composition import CorrelatedDomainEvents, HarnessPortClient
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.app.lifecycle_manager import LifecycleOperation
+from mobe.core.app.lifecycle.lifecycle_receipts import (
     LifecycleMutationFailed,
     )
-from hyprial.kernel import LifecycleMutationCompleted
-from hyprial.kernel import LifecycleMutationRequest
-from hyprial.daemon.impl.harnesses.runtime.ports import RemoveHarnessCommand
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.kernel import (
+from mobe.kernel import LifecycleMutationCompleted
+from mobe.kernel import LifecycleMutationRequest
+from mobe.core.runtime.harness.runtime.ports import RemoveHarnessCommand
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.kernel import (
     LIFECYCLE_OPERATION_DEADLINE_SECONDS,
     LIFECYCLE_WAIT_MARGIN_SECONDS,
 )
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
+from mobe.core.engine import AdmissionResult
 from tests.daemon.application.composition.composition.test_final_composition_lifecycle import _Inbox, _LocalDelivery, _Transport, _isolated_application
 
 
@@ -95,7 +95,7 @@ class RemoveRig:
         self.app = _isolated_application(
             state_dir=root / "state", socket_path=root / "state" / "daemon.sock",
             node_id="bi3-node", owner="bi3-owner",
-            hyprial_home=root / "home",
+            mobe_home=root / "home",
             network_isolated=True,
         )
         self.launcher = HeldLauncher(mode)
@@ -542,7 +542,7 @@ def test_success_wins_before_deadline_control(tmp_path):
 
 
 def test_mailbox_overload_retries_control_without_waiting_for_stop(hanging_remove, monkeypatch):
-    from hyprial.daemon.impl.lifecycle.lifecycle_receipts import FailHarnessLifecycleCommand
+    from mobe.core.app.lifecycle.lifecycle_receipts import FailHarnessLifecycleCommand
 
     rig, request = hanging_remove
     admit = rig.actor._admit
@@ -646,7 +646,7 @@ def test_manager_journals_success_that_wins_deadline_race(tmp_path, monkeypatch)
 
 
 def test_permanent_mailbox_overload_is_bounded_and_does_not_fake_settlement(hanging_remove, monkeypatch):
-    from hyprial.daemon.impl.lifecycle.lifecycle_receipts import FailHarnessLifecycleCommand
+    from mobe.core.app.lifecycle.lifecycle_receipts import FailHarnessLifecycleCommand
 
     rig, request = hanging_remove
     admit = rig.actor._admit

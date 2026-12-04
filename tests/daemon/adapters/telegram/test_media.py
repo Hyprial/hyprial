@@ -7,12 +7,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.common.transport import (
+from mobe.core.edge.adapters.platform.common.transport import (
     NativeMediaDenied,
     NativeMediaScope,
     SealedNativeMediaAuthority,
 )
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AdapterInstanceRef,
     AuthorizedChatTarget,
     AudienceSnapshot,
@@ -21,10 +21,10 @@ from hyprial.daemon.impl.adapters.contracts import (
     SealedProviderMediaRef,
     freeze_json_v1,
 )
-from hyprial.daemon.impl.adapters.telegram import TelegramCredentials
-from hyprial.daemon.impl.adapters.telegram.errors import TelegramMediaDenied
-from hyprial.daemon.impl.adapters.telegram.media import TelegramMedia
-from hyprial.daemon.impl.adapters.telegram.transport import HttpxTelegramTransport
+from mobe.core.edge.adapters.platform.telegram import TelegramCredentials
+from mobe.core.edge.adapters.platform.telegram.errors import TelegramMediaDenied
+from mobe.core.edge.adapters.platform.telegram.media import TelegramMedia
+from mobe.core.edge.adapters.platform.telegram.transport import HttpxTelegramTransport
 
 from .support import LocalHttpServer, Request, json_response
 from .test_provider import _instance, _reply_target

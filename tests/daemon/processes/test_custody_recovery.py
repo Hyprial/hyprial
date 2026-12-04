@@ -4,8 +4,8 @@ import os
 
 import pytest
 
-from hyprial.kernel import ProcessLivenessProbeError, atomic_json_write
-from hyprial.daemon.impl.processes.storage.journal import CustodyJournal
+from mobe.kernel import ProcessLivenessProbeError, atomic_json_write
+from mobe.core.app.processes.storage.journal import CustodyJournal
 
 
 def test_snapshot_commit_before_log_truncation_cannot_resurrect(tmp_path, monkeypatch):

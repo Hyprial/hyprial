@@ -20,22 +20,22 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-import hyprial.daemon.impl.org.network.device_key as device_key_module
-from hyprial.daemon.impl.org.network.device_key import ensure_encryption_key
-from hyprial.daemon.impl.org.network.ipc import (
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+import mobe.core.domain.cells.kinds.org.network.device_key as device_key_module
+from mobe.core.domain.cells.kinds.org.network.device_key import ensure_encryption_key
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     _build_service,
     ipc_org_create,
     publish_self_for_app,
 )
-from hyprial.identity import (
+from mobe.identity import (
     DeviceRecord,
     EncryptionKey,
     address_path,
     remove_logout_artifacts,
     write_device_record,
 )
-from hyprial.kernel import ProcessFileLock
+from mobe.kernel import ProcessFileLock
 from tests.daemon.org.network.test_org_network_ipc import NODE_ID, OWNER, _FakeApp
 from tests.support.tailnet_membership import key
 
@@ -98,7 +98,7 @@ def _device_row(app: _FakeApp, org: str = ORG) -> dict[str, object]:
 
 
 def _fresh_app(app: _FakeApp, key_state: Path) -> _FakeApp:
-    restarted = _FakeApp(app._runtime, app.hyprial_home)
+    restarted = _FakeApp(app._runtime, app.mobe_home)
     restarted.state_dir = key_state
     restarted.agents = _EmptyAgents()
     return restarted

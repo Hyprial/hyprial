@@ -5,8 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.api import HarnessResultStatus
-from hyprial.daemon.impl.harnesses.codex import THREAD_START_TIMEOUT_SECONDS_DEFAULT, _git_metadata_roots, _spawn_managed_codex, CodexAppServerProcess, _OwnedProcessGroup
+from mobe.core.app.api import HarnessResultStatus
+from mobe.core.edge.adapters.harness.codex import THREAD_START_TIMEOUT_SECONDS_DEFAULT, _git_metadata_roots, _spawn_managed_codex, CodexAppServerProcess, _OwnedProcessGroup
 
 from ..support import (
     FAKE_CODEX,
@@ -32,7 +32,7 @@ def test_posix_codex_spawn_preserves_new_session(
         observed["options"] = options
         return sentinel
 
-    monkeypatch.setattr("hyprial.daemon.impl.harnesses.codex.process.asyncio.create_subprocess_exec", spawn)
+    monkeypatch.setattr("mobe.core.edge.adapters.harness.codex.process.asyncio.create_subprocess_exec", spawn)
 
     result = asyncio.run(
         _spawn_managed_codex(
@@ -99,7 +99,7 @@ def test_worker_channel_config_rides_thread_resume_on_reconnect(
             for message in read_log(log_path)
             if message.get("method") == "thread/resume"
         )
-        server = resume["params"]["config"]["mcp_servers"]["harness-bridge"]
+        server = resume["params"]["config"]["mcp_servers"]["mobe"]
         assert server["command"] == channel.mcp_server["command"]
         # ⚠️ The reconnect path needs it too. If pre-approval rode `thread/start`
         # only, a resumed session would quietly lose it and the harness tools

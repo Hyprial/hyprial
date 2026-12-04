@@ -2,7 +2,7 @@
 
 An isolated home, socket and ports under one temporary directory; nothing here
 reads or touches a resident daemon, a user home or a credential. The launcher
-runs through `build_plan` and `start_session` exactly as `hyprial gui` does,
+runs through `build_plan` and `start_session` exactly as `mobe gui` does,
 with the wheel's built-in asset directory replaced by a small verified tree.
 Decision: portable-process-cleanup-20261119.  Liveness is ``process_table.alive`` (``kill 0``
 plus ``ps`` state), not a ``/proc`` read, so a zombie counts as gone on macOS too.
@@ -30,10 +30,10 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import daemon_request_once
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.install import launch as target_launch
-from hyprial.shell.impl.gui.install import resources
+from mobe.kernel import daemon_request_once
+from mobe.gui import launcher
+from mobe.gui.install import launch as target_launch
+from mobe.gui.install import resources
 from tests.support.process_table import alive as _alive
 from tests.support.runtime.environment import isolated_environment
 
@@ -46,13 +46,13 @@ NODE = "installed-live-node"
 def _assets(root: Path) -> Path:
     directory = root / "wheel-gui"
     (directory / "assets").mkdir(parents=True)
-    (directory / "index.html").write_text("<!doctype html><title>Hyprial</title>\n", encoding="utf-8")
+    (directory / "index.html").write_text("<!doctype html><title>mobe</title>\n", encoding="utf-8")
     (directory / "assets" / "app.js").write_text("console.log('installed');\n", encoding="utf-8")
     manifest = resources.build_manifest(
         directory,
         package_version="0.0.0",
         source_commit="c" * 40,
-        source_remote="https://example.invalid/hyprial",
+        source_remote="https://example.invalid/mobe",
         gui_version="0.0.0",
     )
     resources.write_manifest(directory, manifest)
@@ -110,16 +110,16 @@ def test_installed_launch_serves_the_real_daemon_through_the_python_host(
     with tempfile.TemporaryDirectory(prefix="gui-installed-", dir="/tmp") as directory:
         root = Path(directory).resolve()
         env = isolated_environment(root)
-        env.pop("HYPRIAL_OWNER", None)
-        home = Path(env["HYPRIAL_HOME"])
+        env.pop("MOBE_OWNER", None)
+        home = Path(env["MOBE_HOME"])
         home.mkdir(mode=0o700, parents=True)
         (home / "settings.json").write_text(json.dumps({"version": 1, "owner": OWNER}))
-        env["HYPRIAL_NODE_ID"] = NODE
+        env["MOBE_NODE_ID"] = NODE
         state = Path(env["HARNESS_STATE_DIR"])
         log = root / "daemon.log"
         with log.open("wb") as sink:
             daemon = subprocess.Popen(
-                [sys.executable, "-m", "hyprial.cli", "daemon", "run"],
+                [sys.executable, "-m", "mobe.cli", "daemon", "run"],
                 env=env,
                 stdin=subprocess.DEVNULL,
                 stdout=sink,
@@ -148,18 +148,18 @@ def test_installed_launch_serves_the_real_daemon_through_the_python_host(
             assert health["dataMode"] == "hosted"
             assert health["assetsVerified"] is True
             with urllib.request.urlopen(origin + "/", timeout=10) as response:
-                assert b"<title>Hyprial</title>" in response.read()
+                assert b"<title>mobe</title>" in response.read()
 
             status, opened, headers = _post(origin, "/daemon/session", {"grant": grant}, {})
             assert status == 200, opened
             cookies = "; ".join(value.split(";", 1)[0] for value in headers.get_all("Set-Cookie") or [])
-            assert "hyprial_gui_session=" in cookies and "hyprial_gui_control=" in cookies
+            assert "mobe_gui_session=" in cookies and "mobe_gui_control=" in cookies
             session_headers = {
                 "Cookie": cookies,
-                "X-Hyprial-View": str(opened["view"]),
-                "X-Hyprial-Generation": str(opened["generation"]),
-                "X-Hyprial-Csrf": str(opened["csrf"]),
-                "X-Hyprial-Catalog-Digest": str(opened["catalog"]["digest"]),
+                "X-Mobe-View": str(opened["view"]),
+                "X-Mobe-Generation": str(opened["generation"]),
+                "X-Mobe-Csrf": str(opened["csrf"]),
+                "X-Mobe-Catalog-Digest": str(opened["catalog"]["digest"]),
             }
             status, result, _ = _post(origin, "/daemon/request/agent.list", {}, session_headers)
             assert status == 200, result
@@ -186,12 +186,12 @@ _CLI_SHIM = """
 import sys
 from pathlib import Path
 
-from hyprial.shell.impl.gui.install import launch, resources
+from mobe.gui.install import launch, resources
 
 assets = Path(sys.argv.pop(1))
 launch.installed_asset_root = lambda: assets
 resources.installed_asset_root = lambda: assets
-from hyprial.cli import main
+from mobe.cli import main
 
 sys.exit(main())
 """
@@ -209,16 +209,16 @@ def test_cli_port_zero_and_stdin_stop_leave_the_daemon_running() -> None:
     with tempfile.TemporaryDirectory(prefix="gui-port0-", dir="/tmp") as directory:
         root = Path(directory).resolve()
         env = isolated_environment(root)
-        env.pop("HYPRIAL_OWNER", None)
-        home = Path(env["HYPRIAL_HOME"])
+        env.pop("MOBE_OWNER", None)
+        home = Path(env["MOBE_HOME"])
         home.mkdir(mode=0o700, parents=True)
         (home / "settings.json").write_text(json.dumps({"version": 1, "owner": OWNER}))
-        env["HYPRIAL_NODE_ID"] = NODE
+        env["MOBE_NODE_ID"] = NODE
         state = Path(env["HARNESS_STATE_DIR"])
         daemon_log = root / "daemon.log"
         with daemon_log.open("wb") as sink:
             daemon = subprocess.Popen(
-                [sys.executable, "-m", "hyprial.cli", "daemon", "run"],
+                [sys.executable, "-m", "mobe.cli", "daemon", "run"],
                 env=env,
                 stdin=subprocess.DEVNULL,
                 stdout=sink,

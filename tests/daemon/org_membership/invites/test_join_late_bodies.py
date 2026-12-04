@@ -43,22 +43,22 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.composition.actors import ActorHostRegistry
-from hyprial.daemon.impl.org.network import ipc
-from hyprial.daemon.impl.org.cell_actor.registry import close_org_cell_actors
-from hyprial.daemon.impl.org.membership.invites.journal import AcceptJournal
-from hyprial.daemon.impl.org.membership.invites.recovery import run_bootstrap
-from hyprial.daemon.impl.org.network import binding as org_binding
-from hyprial.daemon.impl.org.network.directory import InvalidDeviceQuarantine
-from hyprial.daemon.impl.org.network.policy import ACL_POLICY_DOC
-from hyprial.daemon.impl.org.network.service import OrgNetworkService
-from hyprial.daemon.impl.org.network.tailnet.budget import JoinBudget
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.sync import FrameError, SyncRequest, decode_request, encode_request
-from hyprial.daemon.impl.orgfs.sync.interface import CATALOG_DOC_IDS
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.identity import (
+from mobe.core.app.composition.actors import ActorHostRegistry
+from mobe.core.domain.cells.kinds.org.network import ipc
+from mobe.core.domain.cells.kinds.org.cell_actor.registry import close_org_cell_actors
+from mobe.core.domain.cells.kinds.org.membership.invites.journal import AcceptJournal
+from mobe.core.domain.cells.kinds.org.membership.invites.recovery import run_bootstrap
+from mobe.core.domain.cells.kinds.org.network import binding as org_binding
+from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
+from mobe.core.domain.cells.kinds.org.network.policy import ACL_POLICY_DOC
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
+from mobe.core.domain.cells.kinds.org.network.tailnet.budget import JoinBudget
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.sync import FrameError, SyncRequest, decode_request, encode_request
+from mobe.core.edge.adapters.storage.replicated_spaces.sync.interface import CATALOG_DOC_IDS
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+from mobe.identity import (
     ACTION_READ,
     ORG_META_DOC,
     RESOURCE_DIRECTORY_ALL,
@@ -66,27 +66,24 @@ from hyprial.identity import (
     invite_identifier,
     role_grants_from_document,
 )
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
-from hyprial.kernel import DaemonRequestError, ORGFS_CONTENT_PENDING
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
+from mobe.kernel import DaemonRequestError, ORGFS_CONTENT_PENDING
 from tests.daemon.orgfs.contracts.support.network import FakeNetwork
-from hyprial.daemon.impl.application.messaging.orgfs_bridge import TailnetDeviceOwners
+from mobe.core.app.application.messaging.orgfs_bridge import TailnetDeviceOwners
 from tests.support.tailnet_membership import FakeMembershipSidecar
 
 OWNER = "owner@example"
 INVITEE = "x@example"
 ORG = "group-acme"
 SUB_ORG = "group-acme-eng"
-ISSUER = "https://issuer.example"
-ROSTER = {"u.x": {"username": INVITEE}}
-INVITED = {"iss": ISSUER, "sub": "x", "preferred_username": INVITEE}
 NOW = datetime.now(UTC).replace(microsecond=0)
 
 
 @pytest.fixture(autouse=True)
 def isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _write_home(root: Path, row: dict[str, Any]) -> Path:
@@ -392,18 +389,14 @@ class InviteeNode:
             _write_home(self.home, self.membership.local),
             self.membership,
             join_timeout_seconds=join_timeout_seconds,
-            oidc_issuer=lambda _org: ISSUER,
-            oidc_roster=lambda _org: ROSTER,
         )
-        self.claims = dict(INVITED)
         self.app = SimpleNamespace(
-            hyprial_home=self.home,
+            mobe_home=self.home,
             owner=INVITEE,
             node_id=node,
             _actor_hosts=self.actor_hosts,
             _log=lambda *_a, **_k: None,
             _require_orgfs_runtime=lambda: self.runtime,
-            authenticated_oidc_claims=lambda: dict(self.claims),
         )
 
     def _sync_again(self, space_id: str) -> None:
@@ -574,7 +567,7 @@ def test_cli_join_followed_immediately_by_policy_allows_and_network(
     invitee = InviteeNode(tmp_path, owner_org, gates=gates)
     try:
         thread, box = _call_held_in_body_wait(
-            lambda: invitee.service.join(owner_org.link, claims=invitee.claims),
+            lambda: invitee.service.join(owner_org.link),
             invitee.runtime,
             gates,
         )
@@ -759,7 +752,7 @@ def test_legacy_org_without_org_meta_does_not_wait_or_fail(
         listed = {row["org"]: row for row in invitee_ipc.service.list()["orgs"]}
         assert listed[ORG]["state"] == "legacy-active"
 
-        res_cli = invitee_cli.service.join(cli_link, claims=invitee_cli.claims)
+        res_cli = invitee_cli.service.join(cli_link)
         assert res_cli["org"] == ORG
     finally:
         invitee_ipc.close()

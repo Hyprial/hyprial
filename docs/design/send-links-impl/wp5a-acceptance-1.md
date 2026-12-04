@@ -10,8 +10,8 @@
 1. 范围与禁区：PASS。`git diff e043d4a06..HEAD --stat` 48 个文件；§8 第 6 条最后一条 diff（links、kernel、biz、shell、harnesses/pi、harnesses/codex、mcp、wiring/transport.py）无输出；另查 `codex_carrier_store.py`、`interactive_carrier_runtime.py`、`ipc/wire.py`、`contract/`、`pac/`、`inbox/links/io.py`、`dispatch/remote/`、`capabilities.py`、`pi_harness_*` 均未改。与 WP5-D（`e043d4a06..wp5d/send-links`，21 个文件）文件交集为空。`dispatch/remote/__init__.py` 999 行未动。
 2. 7 文件门：PASS。carrier 4、inbox/contracts 5、sessions 4、tests carrier 4/headless 4/turns 3；新测试文件最大 580 行。`check_structural_limits.py` 与 `check_module_boundaries.py` 均 `"violations": []`。
 3. §1.4 预算：FAIL（7 处超出，均未压缩其它代码）。results.py 730（预算 ≤700）；forwards.py 977（≤950）；turn_delivery/protocol.py 108（≤100）；reconcile.py +25（≤+15）；inbox/service/projection.py +38（≤+20）；inbox/contracts/ports.py +4（≤+3）；dispatch/admission.py +5（≤+4）。其余在预算内：contract.py 232、settlement.py 53、turns.py 224、registry.py 877、queries.py −10、router.py +3、hooks/service.py 730、runtime/settlement.py 482、runtime/__init__.py 41、bridge.py +0、facade.py +2、read.py +6、lifecycle.py +1。表外改动：application/__init__.py +6（现 998 行，距上限 2 行）、inbox/tracking/progress.py 文档 −1。
-4. 硬切（裁定 31、§3.1）：PASS。§8 第 6 条五条 grep 全部无输出；`src/hyprial` 中 `_reply_and_ack`、`hyprial-agent-sdk-reply`、`_reply_already_*`、`_pending_reply_results` 零命中。§11.3 审计正则命中数由 47 降到 43，新增 `intent="reply"` 只在 `forwards.py` 的 `_answer_hook_request`（753 行）与 `_answer_mechanism_result`（805 行）两处；§8 第 7 条：两函数定义 2、`_settle_mechanism_answer(` 3、`settle_hint_for` 在 queries.py 与 results.py 各 3、`_publish_lock` 2 行、`completed_turn` 在 ports.py 1 行、两份派发查询各含 `fetched_at_ms IS NULL` 与 `s.terminal = 0 AND s.next_attempt_ms <= ?`。
-5. 机制应答（裁定 58/59、B6）：PASS（测试有缺口，见第 9、10 项）。`is_mechanism_hook_request` = 权威 intent 为 request + payload 标记 + `parse_agent_uri(sender)[2] == "_turn-hooks"`；reconcile 的原文注入与 `delivery.hook_request` 都改由它导出，不再信 payload 标记。python_worker 判定用 `mechanism_of(_harness_kind(actor))`，即 `support(h, headless=True, HEADLESS_EXEC).mechanism`，不按 harness 名；forward 帧在机制分派之前已走原 forward 路径。应答 id 为 `uuid5(NAMESPACE_URL, "hyprial-turn-hook-reply:"|"hyprial-mechanism-reply:" + id)`，payload 带 `replyTo`、`origin.mechanism`，summary 由 `summary_from_text` 派生（空输出用 "(empty result)"），conversationId 保留，submit 确认后才 ack；超时留在 `_pending_settle_results` 以同一结果同一 id 重试，receipt conflict 视为已提交直接 ack。M1 用真 `InboxTurnHookInvoker.invoke` + 真 bridge delivery/result 路径 + 真 DeliveryCustodyFacade，handler 为确定性回声 connector（返回 HarnessResult，不往 inbox 塞 reply），符合 B6.6。注册守卫（裁定 63）已在基线：`kernel/impl/contracts/reserved_actors.py` 与 identity 注册入口。
+4. 硬切（裁定 31、§3.1）：PASS。§8 第 6 条五条 grep 全部无输出；`src/mobe` 中 `_reply_and_ack`、`mobe-agent-sdk-reply`、`_reply_already_*`、`_pending_reply_results` 零命中。§11.3 审计正则命中数由 47 降到 43，新增 `intent="reply"` 只在 `forwards.py` 的 `_answer_hook_request`（753 行）与 `_answer_mechanism_result`（805 行）两处；§8 第 7 条：两函数定义 2、`_settle_mechanism_answer(` 3、`settle_hint_for` 在 queries.py 与 results.py 各 3、`_publish_lock` 2 行、`completed_turn` 在 ports.py 1 行、两份派发查询各含 `fetched_at_ms IS NULL` 与 `s.terminal = 0 AND s.next_attempt_ms <= ?`。
+5. 机制应答（裁定 58/59、B6）：PASS（测试有缺口，见第 9、10 项）。`is_mechanism_hook_request` = 权威 intent 为 request + payload 标记 + `parse_agent_uri(sender)[2] == "_turn-hooks"`；reconcile 的原文注入与 `delivery.hook_request` 都改由它导出，不再信 payload 标记。python_worker 判定用 `mechanism_of(_harness_kind(actor))`，即 `support(h, headless=True, HEADLESS_EXEC).mechanism`，不按 harness 名；forward 帧在机制分派之前已走原 forward 路径。应答 id 为 `uuid5(NAMESPACE_URL, "mobe-turn-hook-reply:"|"mobe-mechanism-reply:" + id)`，payload 带 `replyTo`、`origin.mechanism`，summary 由 `summary_from_text` 派生（空输出用 "(empty result)"），conversationId 保留，submit 确认后才 ack；超时留在 `_pending_settle_results` 以同一结果同一 id 重试，receipt conflict 视为已提交直接 ack。M1 用真 `InboxTurnHookInvoker.invoke` + 真 bridge delivery/result 路径 + 真 DeliveryCustodyFacade，handler 为确定性回声 connector（返回 HarnessResult，不往 inbox 塞 reply），符合 B6.6。注册守卫（裁定 63）已在基线：`kernel/impl/contracts/reserved_actors.py` 与 identity 注册入口。
 6. headless 结算（§3.2–§3.3）：PASS（重启子情形有规格缺口，见探针 P4）。两处调用点各写同一段：`fetch_pending(only={id}, completed_turn=True)` → 权威 pending 行 → `settle_hint_for(gate=LinkAdmission.current_gate())` → ack 或不发；超时进 `_pending_settle_results`，reconcile 不派发其中 id。派发查询加 B1 条件；`completed_turn=True` 在同一 `with self._db:` 事务内盖 COALESCE 戳并删非 terminal `harness_failure_settlements`，不动 attempts 与 terminal 行；无 id 时抛 ValueError。H9（service 与 authority 两参数）、H10、R1、R2 三断点均绿。
 7. settle_hint_for 单一判定（B5）：PASS。位于 `inbox/contracts/settlement.py`，四条规则与 §2.4 逐字一致；IPC 端 `_ipc_message_settle_hint` 与 headless 端调同一函数，返回体字段不变；`application/__init__.py` 的 `link_admission` 与 bridge 的 `_link_admission` 是同一实例（wiring/transport.py:869）。contract.py、settlement.py、turns.py 无任何 runtime 名或 `CARRIER_RUNTIMES`；K8 以 `zz_test_interactive` 注册会话，started/ended、settle_hint、ack 全通。
 8. turn IPC（§4）：PASS（B8 的测试 FAIL，见第 9 项）。`session.turn.started` 新增、`session.turn.ended` 去掉 claude_interactive 限定，两者都经 `_fence_interactive_session` + 当前会话检查；按 `(actor, sessionRef)` 的 `CarrierTurnLedger`（started/ended 各 LRU 1024）在记账锁内判定去重，发布在锁外；ended 首次接受即固定 `endedAtMs`，重复报告返回同一时刻不再发事件；载体自报 seq/source/时刻不读；`_publish` 在 `_publish_lock` 内先取 seq 再 `bus.publish`。A3 不变量写在 wp5.md §4.5，T6(b) 关旧 bus、新 consumer 工厂、复用同一 inbox 文件，无 stale_replay。SESSION_SUPERSEDED 由 fence 返回（T2）；载体侧停止重试属 WP5-C。
@@ -25,7 +25,7 @@
 
 ## 二、先红证据（本次建立，替代缺失的 red.txt）
 
-方法：在 scratch worktree 检出对应提交的 src，覆盖 HEAD 的 `tests/daemon/harnesses/carrier`，用本 worktree 的 `.venv`（`uv run --project`、`PYTHONPATH=<scratch>/src`，已核 `hyprial.__file__` 指向 scratch）。
+方法：在 scratch worktree 检出对应提交的 src，覆盖 HEAD 的 `tests/daemon/harnesses/carrier`，用本 worktree 的 `.venv`（`uv run --project`、`PYTHONPATH=<scratch>/src`，已核 `mobe.__file__` 指向 scratch）。
 
 | 代码状态 | 结果 | 说明 |
 | --- | --- | --- |
@@ -57,9 +57,9 @@ M1 三段复现（§7.4）：①基线 c2p 上 M1 绿（守护）；②在 HEAD 
 
 ## 五、merge-tree
 
-- `refactor/org-structure-constrain`（`1a0e394ff`，含 `6619a919d`）：无冲突。合并树上结构门、边界门 `violations: []`；carrier + application + inbox 在合并树上 665 passed、8 errors，8 条全为 `test_daemon_zenoh_failloud.py` 要求 scratch 目录下存在 `.venv/bin/hyprial`（环境，不是冲突）。
+- `refactor/org-structure-constrain`（`1a0e394ff`，含 `6619a919d`）：无冲突。合并树上结构门、边界门 `violations: []`；carrier + application + inbox 在合并树上 665 passed、8 errors，8 条全为 `test_daemon_zenoh_failloud.py` 要求 scratch 目录下存在 `.venv/bin/mobe`（环境，不是冲突）。
 - `wp5d/send-links`（`fb0de74c5`）：无冲突，文件不相交。
-- `wp2b-intg/send-links`（`fe8df76de`）：1 个文件冲突 `src/hyprial/daemon/impl/inbox/service/projection.py`，3 处：
+- `wp2b-intg/send-links`（`fe8df76de`）：1 个文件冲突 `src/mobe/core/domain/messaging/inbox/service/projection.py`，3 处：
   1. `fetch_pending` 的 `with self._db:` 内：WP2-B 的 `fresh = [... _write_inbound_ledger_locked(...)]` 与 `_sink_injected` 循环 对 本包的 `self._clear_nonterminal_failures(messages, completed_turn)`；
   2. `fetch_pending_admitted` 同位置，变量为 `admitted`；
   3. 类尾：WP2-B 新增 `_inbound_ledger_meta` 对 本包新增 `_clear_nonterminal_failures`。
@@ -78,7 +78,7 @@ M1 三段复现（§7.4）：①基线 c2p 上 M1 绿（守护）；②在 HEAD 
 - 新 IPC `session.turn.started`（`actor`、`sessionRef`、`reportId` ≤128、可选 `deliveryId`；返回 `{ok, startedAtMs}`）；`session.turn.ended` 接受任何当前 interactive 会话，新增可选 `status`（completed/failed）、`deliveryId`，返回体新增 `endedAtMs`；两者按 `(actor, sessionRef, reportId)` 幂等，时刻由 daemon 首次接受时固定，载体自报 seq/source/时刻不读。
 - 事件 `turn.started`/`turn.completed`/`turn.failed` 覆盖 interactive 载体：source `daemon.turns`，`fidelity: observed`，sender/conversation/prompt/output 为空串；所有 `turn.*` 在同一发布临界区内取 seq。
 - `message.settle_hint` 对仍 pending 的 reply/event 行答 `ack`（裁定 56）；gate 非法答案为 `keep` 并记 `message.settle_hint.invalid`。
-- headless 不再自动回复：前缀 `hyprial-agent-sdk-reply:` 消失；只有两种机制应答，id 前缀 `hyprial-turn-hook-reply:`、`hyprial-mechanism-reply:`，payload 带 `replyTo` 与 `origin.mechanism`（`turn-hook`/`python_worker`），带 summary。
+- headless 不再自动回复：前缀 `mobe-agent-sdk-reply:` 消失；只有两种机制应答，id 前缀 `mobe-turn-hook-reply:`、`mobe-mechanism-reply:`，payload 带 `replyTo` 与 `origin.mechanism`（`turn-hook`/`python_worker`），带 summary。
 - 注入文本格式（§2.3）与 golden `tests/daemon/harnesses/carrier/injection_golden.json`；wire golden `WG-001` 的 `autoReply` 未改（交 WP8）。
 - 日志事件：`harness.settle.deferred`、`harness.mechanism_answer.deferred` 取代 `harness.reply.deferred`，`harness.reply.already_answered` 删除。
 

@@ -9,10 +9,10 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common.support import CliError
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.support import CliError
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_adapter_reload_forwards_to_the_daemon(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -45,7 +45,7 @@ def test_adapter_reload_forwards_to_the_daemon(monkeypatch: pytest.MonkeyPatch) 
 
 
 def _run_add(monkeypatch: pytest.MonkeyPatch, home: Path) -> Any:
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     home.mkdir(parents=True, exist_ok=True)
     secret_file = home / "secret.txt"
     secret_file.write_text("cli-secret\n", encoding="utf-8")

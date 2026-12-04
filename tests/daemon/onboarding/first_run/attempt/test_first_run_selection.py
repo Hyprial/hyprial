@@ -5,9 +5,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 from pathlib import Path
 
-from hyprial.identity import AgentRegistry, SecretResolver, SecretSource
+from mobe.identity import AgentRegistry, SecretResolver, SecretSource
 
-from hyprial.daemon.impl.application.onboarding.first_run.selection import (
+from mobe.core.app.application.onboarding.first_run.selection import (
     agent_selection_reader,
     current_attempt_reader,
     reply_reader,
@@ -29,7 +29,7 @@ def _registry(tmp_path: Path) -> tuple[AgentRegistry, SecretResolver]:
         tmp_path / "state" / "agents.sqlite3",
         owner=OWNER,
         machine=MACHINE,
-        hyprial_home=home,
+        mobe_home=home,
     )
     return registry, SecretResolver(home, registry)
 

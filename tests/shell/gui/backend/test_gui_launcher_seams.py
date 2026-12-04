@@ -13,10 +13,10 @@ import urllib.request
 
 import pytest
 
-from hyprial.kernel import harden_private_path
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.backend.admission import SourceAdmission
-from hyprial.shell.impl.gui.backend.lifecycle import _wait_for_http
+from mobe.kernel import harden_private_path
+from mobe.gui import launcher
+from mobe.gui.backend.admission import SourceAdmission
+from mobe.gui.backend.lifecycle import _wait_for_http
 
 
 class FakeProcess:

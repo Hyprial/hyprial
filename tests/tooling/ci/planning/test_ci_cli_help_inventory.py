@@ -9,9 +9,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from hyprial.shell.impl.cli.inventory import render_top_level_help
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.inventory import render_top_level_help
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -51,7 +51,7 @@ def test_ci_checker_accepts_live_generated_inventory() -> None:
 
 
 def test_ci_checker_rejects_one_missing_registered_command(tmp_path: Path) -> None:
-    mutated = render_top_level_help(_cli_root_app).replace("  hyprial routine\n", "", 1)
+    mutated = render_top_level_help(_cli_root_app).replace("  mobe routine\n", "", 1)
     help_file = tmp_path / "missing-routine.txt"
     help_file.write_text(mutated, encoding="utf-8")
 
@@ -213,9 +213,9 @@ def test_family_must_match_the_real_callback_module() -> None:
     spec.loader.exec_module(gate)
 
     assert gate._callback_family(
-        "hyprial.shell.impl.cli.commands.agent.teleport"
+        "mobe.cli.commands.agent.teleport"
     ) == "agent"
-    assert gate._callback_family("hyprial.shell.impl.cli.commands.common.support") is None
+    assert gate._callback_family("mobe.cli.commands.common.support") is None
 
     commands = _inventory()["commands"]
     assert isinstance(commands, list)

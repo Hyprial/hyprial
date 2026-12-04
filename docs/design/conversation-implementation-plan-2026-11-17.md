@@ -35,7 +35,7 @@
 | R22 | 四段式地址的退役记为目标方向，本轮不做。原话（2026-11-17）：「好的，那先不做，但在文档中记录此次决策过程，以便未来查看」 | 本稿 §15 |
 | R23 | 三项待回复事项按记录者的建议处理。原话（2026-11-17）：「三项待我回复的事项都按你的建议处理」。即：① 被跳过的消息在记录里留不含正文的占位条目；② 「正文只存文档、队列只送通知」记为目标架构，不在本轮；③ #2885 的文档——记录者此前对这一项**没有给出过明确建议**，只提出了问题。这里按 owner 对探查稿的同一指示（R19）理解为：合并前去掉内部细节，只保留统计数字与分析逻辑，在那之前保持 Draft。此理解待 owner 确认 | 本稿 §11、§16 |
 | R24 | K2 选「删掉覆盖能力」：`routine` cell kind 移除，默认例行任务固定用内置模板。R23 第 ③ 项的理解一并确认。原话（2026-11-17）：「同意」 | 本稿 §17 |
-| R25 | 本轮范围延伸到群聊：尽可能自驱开发，做到可以支持群聊时通知 owner，并说明如何进行群聊（此前从未在 hyprial 上开展过群聊）。原话（2026-11-17）：「请尽可能自驱开发，完成到可以支持群聊时通知我。注意此前我们还从来没在 hyprial 上开展过群聊，你需要告诉我如何进行群聊」 | 本稿 §17 |
+| R25 | 本轮范围延伸到群聊：尽可能自驱开发，做到可以支持群聊时通知 owner，并说明如何进行群聊（此前从未在 mobe 上开展过群聊）。原话（2026-11-17）：「请尽可能自驱开发，完成到可以支持群聊时通知我。注意此前我们还从来没在 mobe 上开展过群聊，你需要告诉我如何进行群聊」 | 本稿 §17 |
 | R14 | conversation 按参与者划分 chat space：它存放在一个 chat space 里，这个 space 的成员正好是对话参与者所属的 owner。owner-home 不再是单独的概念。原话（2026-11-17）：「我建议简化设计，所以 conversation 都保存在 chat/ space 下，为什么需要每个 owner 单建一个 owner home ？」「按参与者划分 chat space，你理解准确。」 | 本稿 §2.1 |
 
 ## 2. 为开工采用的默认值
@@ -45,7 +45,7 @@ owner 2026-11-17：「D4 为什么 1:1 和群聊相反？请举例解释一下�
 | # | 事项 | 默认值 | 影响的切片 |
 |---|---|---|---|
 | D1 | `message.send` 的归属规则（讨论稿 §14.2 规则 1–3） | `conversationId` 保留；不传时归入两端的默认对话；群聊用 conversationId 寻址 | C1 及之后全部 |
-| D2 | 默认对话 id 用哪个公式 | 由 daemon 按两端稳定 `endpoint_key`（`conversations/ids.py`）派生（不分先后：对 `a.<id>` 形态的 agent URI 取其实体 id，`user:<owner>`、`adapter:`/`channel:`、`route:` 及未解析名称仍按规范地址或原字符串）。GUI 现用的 `uuid5("hyprial:gui:conversation:{sender}:{target}")` 与它**形状相同、数值不同**，不能混用。GUI 改为不传 conversationId，并按两端读取，这样旧公式下的历史仍然可见 | C1、U1、G1 |
+| D2 | 默认对话 id 用哪个公式 | 由 daemon 按两端稳定 `endpoint_key`（`conversations/ids.py`）派生（不分先后：对 `a.<id>` 形态的 agent URI 取其实体 id，`user:<owner>`、`adapter:`/`channel:`、`route:` 及未解析名称仍按规范地址或原字符串）。GUI 现用的 `uuid5("mobe:gui:conversation:{sender}:{target}")` 与它**形状相同、数值不同**，不能混用。GUI 改为不传 conversationId，并按两端读取，这样旧公式下的历史仍然可见 | C1、U1、G1 |
 | D3 | user 的端点策略（Q3） | 保持现有行为：飞书照发。消息另外进入 conversation，GUI 从记录读取 | U1 |
 | D4 | 1:1 与群聊的传输方式 | 存储已按 R13、R14 统一。传输暂不统一：1:1 沿用投递队列，送达后双方写入同一份文档；群聊按 R12 由文档同步送达。是否让 1:1 也改由文档同步送达，等 P3 量出同步延迟后再定（§2.1） | 组 4 |
 | D5 | 没有对端 actor 的系统通知（看门狗、TTL 到期等；讨论稿 §12.4） | 暂不改，仍只留本地。actor 之间的派单与回复按 R6 记录 | S1 |
@@ -62,7 +62,7 @@ space 表达谁在里面，space 里的每份文档是一次对话。同一组�
 
 | 对话的参与者 | 存放的 chat space | 与现状的关系【现状已核，`conversations/record/contracts.py`、`composition/cells/spaces.py`】 |
 |---|---|---|
-| 都属于 owner X | 成员只有 X 的 chat space | 就是现在的 owner-home（`hyprial-home`）。**更正（P3，2026-11-17）**：它不是「一份文档」。每个写入节点各追加自己的 `rec-<节点>/` 分段文件，见下方「P3 对本节的更正」 |
+| 都属于 owner X | 成员只有 X 的 chat space | 就是现在的 owner-home（`mobe-home`）。**更正（P3，2026-11-17）**：它不是「一份文档」。每个写入节点各追加自己的 `rec-<节点>/` 分段文件，见下方「P3 对本节的更正」 |
 | 属于 X 和 Y | 成员是 X、Y 的 chat space | 新增。现状是 X、Y 各在自己的 home 里记一份，互不同步 |
 | 一个群 | 这个群的 chat space（R11） | 新增 |
 
@@ -74,7 +74,7 @@ space 表达谁在里面，space 里的每份文档是一次对话。同一组�
 
 - 本节早先把「同一 owner 内已经是一份文档，各台机器写同一份」标为已核，这是错的。记录是每个写入节点一个分段文件，没有一份合并后的文档。
 - `conversations.list/history` **不读记录**。它从本地投递队列派生对话与分页（`read.py` 文件头：「Reads derive that id locally from the delivery queue, so listing and paging a conversation never needs OrgFS」）。记录只用于按引用取回正文。所以「GUI 改读 `conversations.*`」得到的是本机队列的投影，不是一份共享文档。R13 所说的「每个 conversation 一份共享文档」在读取一侧今天不存在。
-- 非 org 目录的 space（包括 `hyprial-home`）只在信任 tailnet 成员的模式下才在节点间同步（P3 实测：关闭信任时加入被拒绝）。即同一 owner 的两台设备之间，home space 默认也未必同步。
+- 非 org 目录的 space（包括 `mobe-home`）只在信任 tailnet 成员的模式下才在节点间同步（P3 实测：关闭信任时加入被拒绝）。即同一 owner 的两台设备之间，home space 默认也未必同步。
 - space 的成员是 owner 级的主体，agent 不是成员（与本节的假设一致）。群聊因此还需要一份 actor 级的成员表，OrgFS 不提供。
 - P3 另有若干关于同步准入与读取权限的发现，属于既有产品的行为，未经运行验证。细节暂不写入本稿，等 owner 决定如何记录。
 
@@ -94,7 +94,7 @@ space 表达谁在里面，space 里的每份文档是一次对话。同一组�
 - **两个文件已到硬上限。** `daemon/impl/application/messaging/inbox_surface/send.py` 正好 1000 行，所在目录正好 7 个文件；AGENTS.md 规定每个代码文件最多 1000 行、每个目录最多 7 个直接文件。任何让它变长的改动都必须先拆分。`shell/impl/gui/adapter/chat.py` 是 988 行，同理。
 - **其余相关文件**：`delivery/sends.py` 844 行（目录 5 个文件）、`conversations/record/recorder.py` 572 行（目录 6 个）、`threads/service.py` 367 行、`cells/model.py` 363 行。
 - **批次纪律**（phase B handoff §5）：每段从最新 dev 建短分支、开独立子 PR；前序依赖未合入时不堆叠。合并授权见 §8：非 GUI 的切片门禁通过后直接合入 dev。
-- **测试纪律**（AGENTS.md）：行为变化要有先失败再通过的测试；`src/hyprial/` 有改动时跑全量 pytest 与 ruff；改已发布字段语义要同步 `contract/` 或在 PR 写 `Contract-Impact`。
+- **测试纪律**（AGENTS.md）：行为变化要有先失败再通过的测试；`src/mobe/` 有改动时跑全量 pytest 与 ruff；改已发布字段语义要同步 `contract/` 或在 PR 写 `Contract-Impact`。
 - **在途的相邻工作**：GUI 线有 #2878（chat 页面层次）、#2822（session host 并入 request_http）、#2690（GUI 重构 R8）；phase B 第二批原定 GUI 改读 `threads.*` 与 `conversations.*`。动 `gui/` 之前要先和 GUI 线确认。#2712 的 S1 会为各 cell kind 写 actor 处理逻辑。
 
 ## 4. 切片
@@ -138,7 +138,7 @@ G1、A1、H1 可同时进行。S2 与 A1 都动 recorder 的归属部分，A1 �
 
 | 切片 | 内容 | 依赖 |
 |---|---|---|
-| X1 下线 `threads.*` | `threads.get/list` 与 `hyprial message threads` 标记弃用并指向 `conversations.*`；`ThreadAuthority` 的准入外壳并回 send-link；消息信封里的 thread 标记改为内部的「两端」键，旧记录兼容读取 | G1 合入（GUI 不再读 `threads.*`）；需要 `contract/` 变更与过渡期 |
+| X1 下线 `threads.*` | `threads.get/list` 与 `mobe message threads` 标记弃用并指向 `conversations.*`；`ThreadAuthority` 的准入外壳并回 send-link；消息信封里的 thread 标记改为内部的「两端」键，旧记录兼容读取 | G1 合入（GUI 不再读 `threads.*`）；需要 `contract/` 变更与过渡期 |
 
 放在最后的原因：`threads.*` 已对外暴露，信封与记录的键里都有 thread id，改动面最大，而它不妨碍前面任何一组。
 
@@ -146,7 +146,7 @@ G1、A1、H1 可同时进行。S2 与 A1 都动 recorder 的归属部分，A1 �
 
 范围先列出，P3 完成后再切片：
 
-0. 多 owner 的 chat space（R13、R14）：按参与者所属的 owner 集合找到或创建 chat space；两个 owner 之间的 1:1 对话改为一份共享文档，传输仍走队列。它与群聊共用建 space、成员同步这部分机制，先做它可以在不改传输的前提下验证这部分。`hyprial-home` 改名为 chat space 涉及既有数据的迁移，也放在这一步。
+0. 多 owner 的 chat space（R13、R14）：按参与者所属的 owner 集合找到或创建 chat space；两个 owner 之间的 1:1 对话改为一份共享文档，传输仍走队列。它与群聊共用建 space、成员同步这部分机制，先做它可以在不改传输的前提下验证这部分。`mobe-home` 改名为 chat space 涉及既有数据的迁移，也放在这一步。
 1. 创建群：建 space、conversation 文档与成员表，得到 conversationId。
 2. 发送：`message.send` 带群的 conversationId，发送方 daemon 核对成员资格后把消息追加到群文档。
 3. 接收：成员的 daemon 发现群文档有新条目，为本机的成员在本地队列落行并唤醒。
@@ -226,7 +226,7 @@ owner 2026-11-17：「除了 GUI 相关 PR，我建议你在规划的时候尽�
 |---|---|---|
 | R3 取消 thread 这个名词 | 代码与接口里 thread 仍在 | X1 依赖 GUI 不再读 `threads.*`，且对外接口要过渡期 |
 | R8 user 对 user | 未实现 | 两个 user 必然属于两个 owner，需要多 owner 的 chat space（组 4）。此前计划里的「同一 owner 内的 user 对 user」不成立，A1 移出本轮 |
-| R13、R14 每个对话一份共享文档、按参与者划分 chat space | 代码未动（§8 初始快照） | 当时原以为「同一 owner 内已是一份文档」，经 P3 更正（§2.1）：同一 owner 记录实为各写入节点的 `rec-*` 分段且 `conversations.list/history` 读本地队列，尚无共享文档读模型（后续由 RM1 #2929 与 G1 #2936 补齐单 owner 读模型）；跨 owner 仍是各记一份，`hyprial-home` 也未改名 |
+| R13、R14 每个对话一份共享文档、按参与者划分 chat space | 代码未动（§8 初始快照） | 当时原以为「同一 owner 内已是一份文档」，经 P3 更正（§2.1）：同一 owner 记录实为各写入节点的 `rec-*` 分段且 `conversations.list/history` 读本地队列，尚无共享文档读模型（后续由 RM1 #2929 与 G1 #2936 补齐单 owner 读模型）；跨 owner 仍是各记一份，`mobe-home` 也未改名 |
 | R9、R11、R12 群聊 | 未实现 | 等 P3 的结论与 #2712 的判断 harness |
 | GUI 显示主动消息 | 取决于 G1 | 见 8.5 |
 
@@ -280,12 +280,12 @@ owner 2026-11-17：「除了 GUI 相关 PR，我建议你在规划的时候尽�
 
 ### 10.2 一次测试绊线告警（2026-11-17）
 
-P1 的一次早期测试运行以 `REAL USER SERVICE UNIT CHANGED: <user-service-unit-dir>/com.hyprial.hyprial.daemon.<hash>.plist` 结束。这条绊线在每次 pytest 会话的开始与结束各扫一遍真实用户目录下名字含 hyprial 的服务单元（只看名字与修改时间），有出入就报。此后约 30 次运行没有再出现。
+P1 的一次早期测试运行以 `REAL USER SERVICE UNIT CHANGED: <user-service-unit-dir>/com.hyprial.mobe.daemon.<hash>.plist` 结束。这条绊线在每次 pytest 会话的开始与结束各扫一遍真实用户目录下名字含 mobe 的服务单元（只看名字与修改时间），有出入就报。此后约 30 次运行没有再出现。
 
 记录者事后核对（只读，只看名字）：
 
-- 各切片所基于的 dev（`787037c19`）只有一个固定的单元名 `com.hyprial.hyprial.daemon`，`src/` 里没有带哈希后缀的写法，所以这些 worktree 里的代码生成不了那个文件名。带哈希的命名与在途的 #2830（每个 HYPRIAL_HOME 一个系统服务）相符。据此推断它来自本机上别的会话或构建，不是本轮的测试；这一归因没有证实。
-- 核对时真实目录下没有任何 `com.hyprial.hyprial.daemon*` 单元，launchd 里也没有加载这样的服务。
+- 各切片所基于的 dev（`787037c19`）只有一个固定的单元名 `com.hyprial.mobe.daemon`，`src/` 里没有带哈希后缀的写法，所以这些 worktree 里的代码生成不了那个文件名。带哈希的命名与在途的 #2830（每个 MOBE_HOME 一个系统服务）相符。据此推断它来自本机上别的会话或构建，不是本轮的测试；这一归因没有证实。
+- 核对时真实目录下没有任何 `com.hyprial.mobe.daemon*` 单元，launchd 里也没有加载这样的服务。
 - 没有查明的：是谁创建的；它存在期间是否被加载过。
 
 ## 11. 本轮目标修订（2026-11-17，R15、R16 之后）
@@ -370,7 +370,7 @@ P1 的一次早期测试运行以 `REAL USER SERVICE UNIT CHANGED: <user-service
 | cell | 每个 agent 一个 | 没有 |
 | 运行体 | harness 可选；`agent.create` 不传 harness 时只创建身份【复核】 | 自己没有，靠 squire 或 user-proxy 这两个另外的 agent |
 | 发送者认证 | 会话凭证加会话存活校验 | 本机 socket 上自称 `user:<owner>` 即被当作操作者【复核】，没有会话 |
-| 创建 | `agent.create` | `hyprial login` 只写设置与密钥；档案与 squire 由 `hyprial squire setup` 另建 |
+| 创建 | `agent.create` | `mobe login` 只写设置与密钥；档案与 squire 由 `mobe squire setup` 另建 |
 
 ### 13.3 投递
 
@@ -493,7 +493,7 @@ owner 在 2026-11-17 提出：既然 `user:<名字>` 与 `agent:<名字>` 都由
 
 ### 17.2 接口【提议】
 
-owner 2026-11-17 问：是否需要新的 MethodSpec 来支持群聊的创建，例如 CLI 上的 `hyprial chat create`。需要。群聊必须先被创建才有 conversationId 与成员表，现有接口里没有这一步。
+owner 2026-11-17 问：是否需要新的 MethodSpec 来支持群聊的创建，例如 CLI 上的 `mobe chat create`。需要。群聊必须先被创建才有 conversationId 与成员表，现有接口里没有这一步。
 
 daemon 的方法放在已有的 `conversations.*` 之下，与 `conversations.list/history` 并列，名词保持 conversation：
 
@@ -504,13 +504,13 @@ daemon 的方法放在已有的 `conversations.*` 之下，与 `conversations.li
 | `conversations.members.add` / `.remove` | 增减成员 |
 | `message.send` | 不变。带群的 conversationId 发送即为群消息，接收者由成员表决定 |
 
-CLI 增加面向人的一组命令，是上述方法的薄封装：`hyprial chat create`、`chat list`、`chat show`、`chat send`、`chat add`、`chat remove`。
+CLI 增加面向人的一组命令，是上述方法的薄封装：`mobe chat create`、`chat list`、`chat show`、`chat send`、`chat add`、`chat remove`。
 
 ### 17.3 切片
 
 | 切片 | 内容 | 依赖 |
 |---|---|---|
-| GC1 | `conversations.create/get/members.*` 与 `hyprial chat` 命令；群的 space 与成员文档 | UA1、C1 |
+| GC1 | `conversations.create/get/members.*` 与 `mobe chat` 命令；群的 space 与成员文档 | UA1、C1 |
 | GC2 | 群消息的记录条目：以消息 id 定键，增加 `replyTo`、`mentions` | S1 |
 | GC3 | 发送：带群的 conversationId 时核对成员资格，由 daemon 追加一条到群文档 | GC1、GC2、UA2 |
 | GC4 | 接收：发现群文档的新条目，为本机的每个成员落收件箱行并唤醒，发送者自己除外；重启不重复投递 | GC3 |
@@ -565,12 +565,12 @@ T1 #2900、P1 #2903、P2 #2902、K1 #2901、P3 #2919、K2 #2921、S1 #2922、C1 
 
 2026-11-20 状态（对上面 18.4–18.5 的补注；正文保持 2026-11-18 的原样）：
 
-- 此后已合入 dev：群聊后端的 #2968（群发送、历史与回复）、#2969（`hyprial message` 下的群聊命令）、#2972（群消息投递给成员 agent）；E2E-031 #2979；R1 #2970；R2 #2989；R4 #2991；UA4 #2992；群发送走 HTTP #3007；冻结 agent 名账本删除 #3006；节点 id 从 home 的 node-id 文件读取 #3008；契约示例里的一条完整群聊故事 #3016。
+- 此后已合入 dev：群聊后端的 #2968（群发送、历史与回复）、#2969（`mobe message` 下的群聊命令）、#2972（群消息投递给成员 agent）；E2E-031 #2979；R1 #2970；R2 #2989；R4 #2991；UA4 #2992；群发送走 HTTP #3007；冻结 agent 名账本删除 #3006；节点 id 从 home 的 node-id 文件读取 #3008；契约示例里的一条完整群聊故事 #3016。
 - 「机器字段不是身份」与「每台机器一个用户 agent」在 #2992 之后的状态以 dev 上的代码与 `GLOSSARY.md` 为准，上文 R26/R27 中与之不一致的说法已被取代。
 - 未能在 dev 的合并记录里确认编号的项：GC1–GC5 各自的 PR 编号（GC5 按 R29 由 GUI 线做）、R3 #3002（尚未见合入）。这些不在上面的清单里。
 
 2026-11-22 收口附注（正文中上述历史段落保持当时记录口径，仅做脱敏处理）：
 
 - 本轮 conversation 线余下切片及后续收口 PR 已全部合入 `dev`，包括：GC1（#2956）、GC2（#2961）、IM1（#2955）、G2（#2964）、R3（#3002）、GC-B/U1/U2/U3/U4（#3036/#3038/#3040/#3041/#3045）、GC4-M（#3046）、G11（#3026）、S1–S6 浏览器验收与 Mock 回显（#3050/#3053/#3062/#3081/#3084/#3088）以及 GC-R（#3054）。
-- **对历史裁定 R12 与 R28 的替代关系**：早期 §1 R12、§2 D4（群聊行）及 §4 组 4 第 3 步所述的「成员从独立群 space 同步后再本地投递」已由 2026-11-18 决定（§18.5）及已合入的 GC1–GC4（#2956/#2968/#2972）正式取代；当前 `dev` 将群文档存放在 owner 的 chat space 中，并由本地投递传输层接收端写入被唤醒成员的收件箱行（`app._local_delivery.deliver` → `inbox.receive`，见 `src/hyprial/daemon/impl/application/messaging/inbox_surface/groups/delivery.py`）。另，R28 的临时唤醒规则已由 2026-11-21 裁定与 GC4-M（#3046）、GC-R（#3054）进一步收敛为仅唤醒显式 `@` 提及的 agent 成员（群回复默认 `@` 被回复消息作者）。
+- **对历史裁定 R12 与 R28 的替代关系**：早期 §1 R12、§2 D4（群聊行）及 §4 组 4 第 3 步所述的「成员从独立群 space 同步后再本地投递」已由 2026-11-18 决定（§18.5）及已合入的 GC1–GC4（#2956/#2968/#2972）正式取代；当前 `dev` 将群文档存放在 owner 的 chat space 中，并由本地投递传输层接收端写入被唤醒成员的收件箱行（`app._local_delivery.deliver` → `inbox.receive`，见 `src/mobe/core/app/application/messaging/inbox_surface/groups/delivery.py`）。另，R28 的临时唤醒规则已由 2026-11-21 裁定与 GC4-M（#3046）、GC-R（#3054）进一步收敛为仅唤醒显式 `@` 提及的 agent 成员（群回复默认 `@` 被回复消息作者）。
 - 本两份文档作为本轮设计与裁定依据已完成脱敏归档，不涉及内部人员、机器、会话或环境细节；最终实现以 `dev` 代码与 [GLOSSARY.md](../../GLOSSARY.md) 为准。

@@ -13,14 +13,14 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-from hyprial.biz import RecapHookConsumer
-from hyprial.daemon.impl.api import HarnessResultStatus, delivery_prompt
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.daemon.impl.harnesses.streaming import (
+from mobe.biz import RecapHookConsumer
+from mobe.core.app.api import HarnessResultStatus, delivery_prompt
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.runtime.harness.streaming import (
     ProgressObservation,
     StreamingTurnProcess,
 )
-from hyprial.kernel import redact_turn_excerpt
+from mobe.kernel import redact_turn_excerpt
 
 from .support import (
     RECIPIENT,
@@ -189,7 +189,7 @@ def test_recent_recaps_serves_the_intercept_reader_and_skips_torn_lines(
 
 
 def _synthetic_event(name: str):  # type: ignore[no-untyped-def]
-    from hyprial.kernel import HookEvent, turn_event_payload
+    from mobe.kernel import HookEvent, turn_event_payload
 
     return HookEvent(
         event=name,

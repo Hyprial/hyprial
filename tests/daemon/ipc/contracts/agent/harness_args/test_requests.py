@@ -7,10 +7,10 @@ from collections.abc import Iterator
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.daemon.impl.request_catalog import agent as agent_catalog
-from hyprial.kernel import DaemonRequestError, export_openapi, ipc_errors
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import agent as agent_catalog
+from mobe.kernel import DaemonRequestError, export_openapi, ipc_errors
 
 from tests.identity.agents.registry.entity.support import (
     _close_test_applications as _close_test_applications,

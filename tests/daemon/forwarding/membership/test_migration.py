@@ -1,6 +1,6 @@
 import pytest
 
-from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
 
 
 def row(device='one', owner='alice'):
@@ -10,8 +10,8 @@ def row(device='one', owner='alice'):
 
 
 def test_legacy_missing_derived_map_is_migration_only():
-    from hyprial.daemon.impl.forwarding.membership.migration import parse_legacy_member
-    from hyprial.identity import DirectoryDevice
+    from mobe.core.edge.services.forwarding.membership.migration import parse_legacy_member
+    from mobe.identity import DirectoryDevice
     with pytest.raises(ValueError):
         DirectoryDevice.from_record(row())
     value = parse_legacy_member(row(), check_address=lambda *_: True)
@@ -20,7 +20,7 @@ def test_legacy_missing_derived_map_is_migration_only():
 
 
 def test_ambiguous_authority_requires_explicit_pin():
-    from hyprial.daemon.impl.forwarding.membership.migration import select_authority
+    from mobe.core.edge.services.forwarding.membership.migration import select_authority
     rows = [dict(row(), masterPublic='m'), dict(row('two'), masterPublic='n')]
     with pytest.raises(ForwardingSidecarError) as exc:
         select_authority(rows, owner='alice', pin=None)
@@ -28,7 +28,7 @@ def test_ambiguous_authority_requires_explicit_pin():
 
 
 def test_migration_receipt_prevents_reimport_after_store_loss(tmp_path):
-    from hyprial.daemon.impl.forwarding.membership.migration import initialize_once
+    from mobe.core.edge.services.forwarding.membership.migration import initialize_once
     calls = []
     def rpc(op, params):
         calls.append((op, params))
@@ -45,7 +45,7 @@ def test_migration_receipt_prevents_reimport_after_store_loss(tmp_path):
 
 def test_redemption_lost_reply_replays_exact_request(tmp_path):
     import json
-    from hyprial.daemon.impl.forwarding.membership.migration import (
+    from mobe.core.edge.services.forwarding.membership.migration import (
         redeem_once, initialize_once, receipt_path,
     )
     calls = []
@@ -66,7 +66,7 @@ def test_redemption_lost_reply_replays_exact_request(tmp_path):
 
 
 def test_new_invite_after_completed_membership_redeems_again(tmp_path):
-    from hyprial.daemon.impl.forwarding.membership.migration import redeem_once
+    from mobe.core.edge.services.forwarding.membership.migration import redeem_once
     redemptions = []
     def rpc(op, params):
         if op == 'membership-status':
@@ -83,8 +83,8 @@ def test_new_invite_after_completed_membership_redeems_again(tmp_path):
 
 
 def pending_redemption(home, invite):
-    from hyprial.daemon.impl.forwarding.membership.migration import receipt_path
-    from hyprial.daemon.impl.forwarding.membership.settings import durable_json_write
+    from mobe.core.edge.services.forwarding.membership.migration import receipt_path
+    from mobe.core.edge.services.forwarding.membership.settings import durable_json_write
     receipt = {'state': 'pending',
                'params': {'tailnetId': invite['tailnetId'], 'authority': invite['authority']},
                'redemption': {'operationId': 'redeem-' + invite['inviteId'], 'invite': invite},
@@ -96,7 +96,7 @@ def pending_redemption(home, invite):
 def test_startup_stale_redemption_recovers_with_new_invite(tmp_path, monkeypatch):
     import json
     from types import SimpleNamespace
-    from hyprial.daemon.impl.forwarding.membership import migration
+    from mobe.core.edge.services.forwarding.membership import migration
 
     device_reads = []
     monkeypatch.setattr(
@@ -122,7 +122,7 @@ def test_startup_stale_redemption_recovers_with_new_invite(tmp_path, monkeypatch
         initialized = True
         return {}
 
-    app = SimpleNamespace(hyprial_home=tmp_path,
+    app = SimpleNamespace(mobe_home=tmp_path,
                           _forwarding_supervisor=SimpleNamespace(membership_request=rpc))
     migration.migrate_for_app(app, plans=[])
     assert len(calls) == 1
@@ -165,7 +165,7 @@ def test_startup_stale_redemption_recovers_with_new_invite(tmp_path, monkeypatch
 def test_failed_fresh_invite_after_stale_one_retries_with_backoff(tmp_path, monkeypatch):
     import json
     from types import SimpleNamespace
-    from hyprial.daemon.impl.forwarding.membership import migration
+    from mobe.core.edge.services.forwarding.membership import migration
 
     device_reads = []
     monkeypatch.setattr(
@@ -189,7 +189,7 @@ def test_failed_fresh_invite_after_stale_one_retries_with_backoff(tmp_path, monk
             raise ForwardingSidecarError('unreachable', code='AUTHORITY_UNREACHABLE')
         return {}
 
-    app = SimpleNamespace(hyprial_home=tmp_path,
+    app = SimpleNamespace(mobe_home=tmp_path,
                           _forwarding_supervisor=SimpleNamespace(membership_request=rpc))
     migration.migrate_for_app(app, plans=[])
     with pytest.raises(ForwardingSidecarError) as caught:
@@ -211,7 +211,7 @@ def test_failed_fresh_invite_after_stale_one_retries_with_backoff(tmp_path, monk
 
 
 def test_expired_recorded_redemption_names_stage_without_exposing_token(tmp_path):
-    from hyprial.daemon.impl.forwarding.membership.migration import initialize_once
+    from mobe.core.edge.services.forwarding.membership.migration import initialize_once
     receipt = pending_redemption(tmp_path, {'tailnetId': 'space', 'inviteId': 'old',
                                           'authority': {}, 'token': 'old-secret'})
 
@@ -231,7 +231,7 @@ def test_expired_recorded_redemption_names_stage_without_exposing_token(tmp_path
 
 def test_same_pending_invite_keeps_exact_request_until_reply(tmp_path):
     import json
-    from hyprial.daemon.impl.forwarding.membership.migration import receipt_path, redeem_once
+    from mobe.core.edge.services.forwarding.membership.migration import receipt_path, redeem_once
     invite = {'tailnetId': 'space', 'inviteId': 'same', 'authority': {}, 'token': 'saved-secret'}
     receipt = pending_redemption(tmp_path, invite)
     receipt['redemption']['operationId'] = 'saved-operation'
@@ -253,7 +253,7 @@ def test_same_pending_invite_keeps_exact_request_until_reply(tmp_path):
 def test_failed_replacement_persists_only_fresh_request_for_restart(tmp_path, monkeypatch):
     import json
     from types import SimpleNamespace
-    from hyprial.daemon.impl.forwarding.membership import migration
+    from mobe.core.edge.services.forwarding.membership import migration
     device_reads = []
     monkeypatch.setattr(
         migration,
@@ -284,7 +284,7 @@ def test_failed_replacement_persists_only_fresh_request_for_restart(tmp_path, mo
         calls.append((op, params))
         return {}
 
-    app = SimpleNamespace(hyprial_home=tmp_path,
+    app = SimpleNamespace(mobe_home=tmp_path,
                           _forwarding_supervisor=SimpleNamespace(membership_request=recovered))
     migration.migrate_for_app(app, plans=[])
     assert calls == [('invite-redeem', receipt['redemption'])] * 2
@@ -294,7 +294,7 @@ def test_failed_replacement_persists_only_fresh_request_for_restart(tmp_path, mo
 
 def test_new_invite_does_not_reinitialize_completed_missing_store(tmp_path):
     import json
-    from hyprial.daemon.impl.forwarding.membership.migration import receipt_path, redeem_once
+    from mobe.core.edge.services.forwarding.membership.migration import receipt_path, redeem_once
     invite = {'tailnetId': 'space', 'inviteId': 'old', 'authority': {}}
     receipt = pending_redemption(tmp_path, invite)
     receipt['state'] = 'complete'
@@ -317,7 +317,7 @@ def test_new_invite_does_not_reinitialize_completed_missing_store(tmp_path):
 @pytest.mark.parametrize('same_invite', [False, True])
 def test_replacement_invite_preserves_recorded_authority(tmp_path, state, same_invite):
     import json
-    from hyprial.daemon.impl.forwarding.membership.migration import receipt_path, redeem_once
+    from mobe.core.edge.services.forwarding.membership.migration import receipt_path, redeem_once
     invite = {'tailnetId': 'space', 'inviteId': 'old', 'authority': {'deviceId': 'authority-a'}}
     receipt = pending_redemption(tmp_path, invite)
     receipt['state'] = state
@@ -339,7 +339,7 @@ def test_replacement_invite_preserves_recorded_authority(tmp_path, state, same_i
 
 
 def test_unknown_offline_directory_is_not_empty_and_can_retry(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.forwarding.membership.migration import migrate_for_app, receipt_path
+    from mobe.core.edge.services.forwarding.membership.migration import migrate_for_app, receipt_path
     from tests.daemon.forwarding.membership.hardening.support import LOCAL_DEVICE, OWNER, LegacyHome, legacy_row
 
     class UnknownDirectoryError(Exception):
@@ -375,8 +375,8 @@ def test_unknown_offline_directory_is_not_empty_and_can_retry(tmp_path, monkeypa
 
 
 def repinned_invite(home, *, state='complete', invite_id='fresh', has_pin=True):
-    from hyprial.daemon.impl.forwarding.membership.settings import durable_json_write
-    from hyprial.daemon.impl.forwarding.membership.migration import receipt_path
+    from mobe.core.edge.services.forwarding.membership.settings import durable_json_write
+    from mobe.core.edge.services.forwarding.membership.migration import receipt_path
     old = {'tailnetId': 'space', 'inviteId': 'old', 'authority': {'deviceId': 'authority-a'}}
     fresh = old | {'inviteId': invite_id, 'authority': {'deviceId': 'authority-b'}}
     receipt = pending_redemption(home, old)
@@ -391,7 +391,7 @@ def repinned_invite(home, *, state='complete', invite_id='fresh', has_pin=True):
 
 def test_completed_repin_accepts_fresh_invite_from_current_pin(tmp_path):
     import json
-    from hyprial.daemon.impl.forwarding.membership.migration import receipt_path, redeem_once
+    from mobe.core.edge.services.forwarding.membership.migration import receipt_path, redeem_once
     fresh = repinned_invite(tmp_path)
     calls = []
 
@@ -416,7 +416,7 @@ def test_completed_repin_accepts_fresh_invite_from_current_pin(tmp_path):
     (True, 'complete', 'fresh', False, 'AUTHORITY_PIN_MISMATCH'),
 ], ids=['store-missing', 'receipt-pending', 'same-invite-id', 'pin-missing'])
 def test_explicit_repin_rejoin_requires_each_condition(tmp_path, initialized, state, invite_id, has_pin, code):
-    from hyprial.daemon.impl.forwarding.membership.migration import receipt_path, redeem_once
+    from mobe.core.edge.services.forwarding.membership.migration import receipt_path, redeem_once
     fresh = repinned_invite(tmp_path, state=state, invite_id=invite_id, has_pin=has_pin)
     path = receipt_path(tmp_path, 'space')
     before = path.read_bytes()
@@ -440,7 +440,7 @@ def test_explicit_repin_rejoin_requires_each_condition(tmp_path, initialized, st
 def test_start_before_transport_refuses_private_loopback_tcp_on_posix(monkeypatch):
     from types import SimpleNamespace
 
-    import hyprial.daemon.impl.forwarding.membership.migration as migration
+    import mobe.core.edge.services.forwarding.membership.migration as migration
 
     app = SimpleNamespace(
         zenoh_listen=(),
@@ -465,8 +465,8 @@ def test_start_before_transport_refuses_private_loopback_tcp_on_posix(monkeypatc
 def test_start_before_transport_accepts_private_loopback_tcp_on_windows(monkeypatch):
     from types import SimpleNamespace
 
-    import hyprial.daemon.impl.forwarding.membership.migration as migration
-    import hyprial.daemon.impl.forwarding.policy as policy
+    import mobe.core.edge.services.forwarding.membership.migration as migration
+    import mobe.core.edge.services.forwarding.policy as policy
 
     gate_calls = []
     monkeypatch.setattr(

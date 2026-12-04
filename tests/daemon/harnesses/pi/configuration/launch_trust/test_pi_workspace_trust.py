@@ -1,9 +1,9 @@
 """Pi P2 cwd trust: an agent's own 0700 workspace is a trust root.
 
 2026-10-16 production: resident pi agents default their cwd to their own
-agent-home workspace (``~/.hyprial/.../agents/<name>/workspace``, 0700, not a
+agent-home workspace (``~/.mobe/.../agents/<name>/workspace``, 0700, not a
 Git repository).  ``resolve_approved_pi_project`` only accepted a Git
-worktree, so ``hyprial start`` refused every such agent with "Pi P2 cwd is not
+worktree, so ``mobe start`` refused every such agent with "Pi P2 cwd is not
 inside an approved Git repository", and the operator's workaround was to pass
 ``--cwd`` pointing at an unrelated Git checkout.
 
@@ -13,7 +13,7 @@ arbitrary directory, another agent's workspace, or a group/other-accessible
 workspace are all refused.
 
 Decision (2026-11-26, KP-141): privacy of the trust root is decided by
-``hyprial.kernel.private_tree_violation``.  Real mode bits cannot express the
+``mobe.kernel.private_tree_violation``.  Real mode bits cannot express the
 cases that matter, so the cases added for it change the inputs of that check
 instead of the filesystem:
 
@@ -60,20 +60,20 @@ from typing import cast
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.pi import loader
-from hyprial.daemon.impl.harnesses.pi.loader import (
+from mobe.core.edge.adapters.harness.pi import loader
+from mobe.core.edge.adapters.harness.pi.loader import (
     PiProjectTrustError,
     PiProjectTrustReceipt,
     resolve_approved_pi_project,
 )
-from hyprial.kernel import (
+from mobe.kernel import (
     current_uid,
     harden_private_path,
     link_directory,
     path_is_reparse,
     private_tree_violation,
 )
-from hyprial.kernel.impl.manysys.fs import private_access
+from mobe.kernel.impl.manysys.fs import private_access
 
 _POSIX_ONLY = pytest.mark.skipif(os.name != "posix", reason="requires POSIX permission bits")
 _WIN32_ONLY = pytest.mark.skipif(sys.platform != "win32", reason="requires a Windows filesystem")

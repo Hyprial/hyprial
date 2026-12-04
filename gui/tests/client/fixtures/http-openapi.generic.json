@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Hyprial HTTP request entry (synthetic H-02 fixture)",
+    "title": "mobe HTTP request entry (synthetic H-02 fixture)",
     "version": "0.0.0-h02-fixture",
     "description": "Synthetic transport projection used only to verify the H-02 generator and client. It mirrors the served HTTP envelope shape but is not the accepted H-01/H-03 contract."
   },
@@ -10,12 +10,12 @@
       "post": {
         "summary": "Invoke agent.list",
         "operationId": "agent_list",
-        "x-hyprial-method": "agent.list",
-        "x-hyprial-state": "callable",
-        "x-hyprial-retry": "safe",
-        "x-hyprial-mutates": false,
-        "x-hyprial-identity": { "mode": "none" },
-        "x-hyprial-errors": [],
+        "x-mobe-method": "agent.list",
+        "x-mobe-state": "callable",
+        "x-mobe-retry": "safe",
+        "x-mobe-mutates": false,
+        "x-mobe-identity": { "mode": "none" },
+        "x-mobe-errors": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -80,12 +80,12 @@
       "post": {
         "summary": "Invoke agent.secret.list",
         "operationId": "agent_secret_list",
-        "x-hyprial-method": "agent.secret.list",
-        "x-hyprial-state": "callable",
-        "x-hyprial-retry": "safe",
-        "x-hyprial-mutates": false,
-        "x-hyprial-identity": { "mode": "local-owner-user-selector", "selector": "actor" },
-        "x-hyprial-errors": [
+        "x-mobe-method": "agent.secret.list",
+        "x-mobe-state": "callable",
+        "x-mobe-retry": "safe",
+        "x-mobe-mutates": false,
+        "x-mobe-identity": { "mode": "local-owner-user-selector", "selector": "actor" },
+        "x-mobe-errors": [
           { "code": "TARGET_NOT_AUTHORIZED", "message": "the principal may not inspect this agent" }
         ],
         "requestBody": {
@@ -159,12 +159,12 @@
       "post": {
         "summary": "Invoke agent.provider.default",
         "operationId": "agent_provider_default",
-        "x-hyprial-method": "agent.provider.default",
-        "x-hyprial-state": "callable",
-        "x-hyprial-retry": "never",
-        "x-hyprial-mutates": true,
-        "x-hyprial-identity": { "mode": "local-owner-user-selector", "selector": "actor" },
-        "x-hyprial-errors": [
+        "x-mobe-method": "agent.provider.default",
+        "x-mobe-state": "callable",
+        "x-mobe-retry": "never",
+        "x-mobe-mutates": true,
+        "x-mobe-identity": { "mode": "local-owner-user-selector", "selector": "actor" },
+        "x-mobe-errors": [
           { "code": "INVALID_ARGUMENT", "message": "clear only accepts a boolean" }
         ],
         "requestBody": {
@@ -224,12 +224,12 @@
       "post": {
         "summary": "Invoke agent.provider.login",
         "operationId": "agent_provider_login",
-        "x-hyprial-method": "agent.provider.login",
-        "x-hyprial-state": "callable",
-        "x-hyprial-retry": "never",
-        "x-hyprial-mutates": true,
-        "x-hyprial-identity": { "mode": "local-owner-user-selector", "selector": "actor" },
-        "x-hyprial-errors": [
+        "x-mobe-method": "agent.provider.login",
+        "x-mobe-state": "callable",
+        "x-mobe-retry": "never",
+        "x-mobe-mutates": true,
+        "x-mobe-identity": { "mode": "local-owner-user-selector", "selector": "actor" },
+        "x-mobe-errors": [
           { "code": "PROVIDER_UNSUPPORTED", "message": "the provider is not known" },
           { "code": "PROVIDER_CREDENTIAL_EXISTS", "message": "credentials already exist for this provider" }
         ],
@@ -304,12 +304,12 @@
       "post": {
         "summary": "Invoke agent.provider.logout",
         "operationId": "agent_provider_logout",
-        "x-hyprial-method": "agent.provider.logout",
-        "x-hyprial-state": "callable",
-        "x-hyprial-retry": "never",
-        "x-hyprial-mutates": true,
-        "x-hyprial-identity": { "mode": "local-owner-user-selector", "selector": "actor" },
-        "x-hyprial-errors": [
+        "x-mobe-method": "agent.provider.logout",
+        "x-mobe-state": "callable",
+        "x-mobe-retry": "never",
+        "x-mobe-mutates": true,
+        "x-mobe-identity": { "mode": "local-owner-user-selector", "selector": "actor" },
+        "x-mobe-errors": [
           { "code": "TARGET_NOT_AUTHORIZED", "message": "the principal may not modify this agent" },
           { "code": "PROVIDER_UNSUPPORTED", "message": "the provider is not known" }
         ],
@@ -372,12 +372,12 @@
       "post": {
         "summary": "Invoke demo.ping",
         "operationId": "demo_ping",
-        "x-hyprial-method": "demo.ping",
-        "x-hyprial-state": "callable",
-        "x-hyprial-retry": "safe",
-        "x-hyprial-mutates": false,
-        "x-hyprial-identity": { "mode": "none" },
-        "x-hyprial-errors": [],
+        "x-mobe-method": "demo.ping",
+        "x-mobe-state": "callable",
+        "x-mobe-retry": "safe",
+        "x-mobe-mutates": false,
+        "x-mobe-identity": { "mode": "none" },
+        "x-mobe-errors": [],
         "requestBody": {
           "required": true,
           "content": {

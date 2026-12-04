@@ -17,8 +17,8 @@ from pathlib import Path
 import time
 import uuid
 
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.state import Batch, FileStateStore
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.state import Batch, FileStateStore
 from pycrdt import Map
 
 from ..fsprobe import FsProbe, fsync_disabled
@@ -47,7 +47,7 @@ def _build(state_dir: Path, documents: int) -> str:
 def test_the_runtime_opens_a_large_space_without_reading_any_content_file(
     tmp_path: Path, monkeypatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
     documents = int(os.environ.get("ORGFS_SCALING_LARGE_DOCS", "25000"))
     state_dir = tmp_path / "node"

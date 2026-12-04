@@ -1,8 +1,8 @@
-"""``hyprial profile list|use|create`` surface (login U1, T7-CLI + T8 + T10).
+"""``mobe profile list|use|create`` surface (login U1, T7-CLI + T8 + T10).
 
-Isolation: every test repoints ``Path.home`` at ``tmp_path`` so ``~/.hyprial``
-becomes a scratch home — these commands address ``Path.home()/.hyprial`` per the
-spec, so patching home is the honest seam (the autouse fixture's ``HYPRIAL_HOME``
+Isolation: every test repoints ``Path.home`` at ``tmp_path`` so ``~/.mobe``
+becomes a scratch home — these commands address ``Path.home()/.mobe`` per the
+spec, so patching home is the honest seam (the autouse fixture's ``MOBE_HOME``
 only selects the *active* home, it must not relocate the profiles root).
 """
 
@@ -17,11 +17,11 @@ import pytest
 from typer.testing import CliRunner
 
 
-import hyprial.daemon.impl.configuration.network_profile as network_profile
-from hyprial.daemon.impl.configuration.network_profile import DEFAULT_INVITE_BASE_URL, PROFILE_FILENAME, NetworkProfile
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.commands.profile.commands as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.core.app.configuration.network_profile as network_profile
+from mobe.core.app.configuration.network_profile import DEFAULT_INVITE_BASE_URL, PROFILE_FILENAME, NetworkProfile
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.commands.profile.commands as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 runner = CliRunner()
 
@@ -82,7 +82,7 @@ def test_t7_create_same_values_is_idempotent(
     first = _create("--json")
     assert first.exit_code == 0, first.output
     record_path = (
-        tmp_path / "scratch-home" / ".hyprial" / "profiles" / "acme" / PROFILE_FILENAME
+        tmp_path / "scratch-home" / ".mobe" / "profiles" / "acme" / PROFILE_FILENAME
     )
     bytes_after_first = record_path.read_bytes()
     assert json.loads(first.stdout)["created"] is True
@@ -99,7 +99,7 @@ def test_t7_create_conflicting_values_is_refused_and_file_unchanged(
     _scratch_home(monkeypatch, tmp_path)
     assert _create().exit_code == 0
     record_path = (
-        tmp_path / "scratch-home" / ".hyprial" / "profiles" / "acme" / PROFILE_FILENAME
+        tmp_path / "scratch-home" / ".mobe" / "profiles" / "acme" / PROFILE_FILENAME
     )
     before = record_path.read_bytes()
 
@@ -128,7 +128,7 @@ def test_t7_create_refuses_broken_existing_record_loudly(
 ) -> None:
     _scratch_home(monkeypatch, tmp_path)
     record_path = (
-        tmp_path / "scratch-home" / ".hyprial" / "profiles" / "acme" / PROFILE_FILENAME
+        tmp_path / "scratch-home" / ".mobe" / "profiles" / "acme" / PROFILE_FILENAME
     )
     record_path.parent.mkdir(parents=True)
     record_path.write_text('{"version": 3}\n', encoding="utf-8")
@@ -171,16 +171,16 @@ def test_d4_list_json_fields_and_no_tokenish(
     payload = json.loads(listed.stdout)
     _assert_no_tokenish(payload)
     rows = payload["profiles"]
-    assert [row["name"] for row in rows] == ["hyprial", "acme", "tslab"]
+    assert [row["name"] for row in rows] == ["mobe", "acme", "tslab"]
     default_row, acme_row, tslab_row = rows
-    assert default_row["issuer"] == "https://auth.hyprial.com"
+    assert default_row["issuer"] == "https://auth.hyprial.ai"
     # The tailnet cutover retired controlPlane/join from the record and the
     # list rows: reachability is the Tailcat sidecar's business.
     for row in rows:
         assert "controlPlane" not in row
         assert "join" not in row
-    assert default_row["home"] == str(home / ".hyprial")
-    assert default_row["current"] is False  # HYPRIAL_HOME points at the fixture home
+    assert default_row["home"] == str(home / ".mobe")
+    assert default_row["current"] is False  # MOBE_HOME points at the fixture home
     assert acme_row["clientId"] == "test-client-id"
     assert tslab_row["issuer"] == "https://auth.tslab.io"
 
@@ -190,8 +190,8 @@ def test_t8_list_marks_the_configured_home_current(
 ) -> None:
     home = _scratch_home(monkeypatch, tmp_path)
     assert _create().exit_code == 0
-    acme_home = home / ".hyprial" / "profiles" / "acme"
-    monkeypatch.setenv("HYPRIAL_HOME", str(acme_home))
+    acme_home = home / ".mobe" / "profiles" / "acme"
+    monkeypatch.setenv("MOBE_HOME", str(acme_home))
 
     listed = runner.invoke(_cli_root_app, ["profile", "list", "--json"])
 
@@ -199,7 +199,7 @@ def test_t8_list_marks_the_configured_home_current(
     rows = json.loads(listed.stdout)["profiles"]
     by_name = {row["name"]: row for row in rows}
     assert by_name["acme"]["current"] is True
-    assert by_name["hyprial"]["current"] is False
+    assert by_name["mobe"]["current"] is False
 
 
 def test_t8_use_text_prints_only_the_export_line(
@@ -211,8 +211,8 @@ def test_t8_use_text_prints_only_the_export_line(
     used = runner.invoke(_cli_root_app, ["profile", "use", "acme"])
 
     assert used.exit_code == 0, used.output
-    acme_home = (home / ".hyprial" / "profiles" / "acme").resolve()
-    assert used.output == f"export HYPRIAL_HOME={acme_home}\n", (
+    acme_home = (home / ".mobe" / "profiles" / "acme").resolve()
+    assert used.output == f"export MOBE_HOME={acme_home}\n", (
         "text output must be exactly one eval-safe export line (D-U1-1)"
     )
 
@@ -229,7 +229,7 @@ def test_t8_use_json_shape_and_no_tokenish(
     payload = json.loads(used.stdout)
     _assert_no_tokenish(payload)
     assert set(payload) >= {"home", "profile"}
-    acme_home = (home / ".hyprial" / "profiles" / "acme").resolve()
+    acme_home = (home / ".mobe" / "profiles" / "acme").resolve()
     assert payload["home"] == str(acme_home)
     assert payload["profile"] == {
         "version": 2,
@@ -268,7 +268,7 @@ def test_t8_create_json_shape_and_directory_mode(
     payload = json.loads(created.stdout)
     _assert_no_tokenish(payload)
     assert payload["created"] is True
-    profile_home = tmp_path / "scratch-home" / ".hyprial" / "profiles" / "acme"
+    profile_home = tmp_path / "scratch-home" / ".mobe" / "profiles" / "acme"
     assert payload["home"] == str(profile_home)
     mode = profile_home.stat().st_mode & 0o777
     assert mode == 0o700, f"profile home must be 0700; got {oct(mode)}"
@@ -284,9 +284,9 @@ def test_t8_create_never_writes_settings_json(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     home = _scratch_home(monkeypatch, tmp_path)
-    hyprial_root = home / ".hyprial"
-    hyprial_root.mkdir(exist_ok=True)
-    settings = hyprial_root / "settings.json"
+    mobe_root = home / ".mobe"
+    mobe_root.mkdir(exist_ok=True)
+    settings = mobe_root / "settings.json"
     settings.write_text('{"owner": "keep-me"}\n', encoding="utf-8")
 
     assert _create().exit_code == 0
@@ -301,12 +301,12 @@ def test_t8_create_never_writes_settings_json(
 # for existing, not for being good intentions.
 # Rich wraps error guidance according to terminal width and the temporary
 # path's length. Whitespace between command words is not a command change.
-_COMMAND = re.compile(r"hyprial\s+((?:[a-z][a-z-]*)(?:\s+[a-z][a-z-]*)?)\s+(--[a-z][a-z-]*)")
+_COMMAND = re.compile(r"mobe\s+((?:[a-z][a-z-]*)(?:\s+[a-z][a-z-]*)?)\s+(--[a-z][a-z-]*)")
 
 
 @pytest.mark.parametrize("separator", [" ", "\n", " \n"])
 def test_guidance_command_extraction_survives_line_wrapping(separator: str) -> None:
-    command, option = _COMMAND.findall(f"hyprial profile{separator}create --issuer <url>")[0]
+    command, option = _COMMAND.findall(f"mobe profile{separator}create --issuer <url>")[0]
     assert command.split() == ["profile", "create"]
     assert option == "--issuer"
 
@@ -359,10 +359,10 @@ def test_t10_every_command_named_by_profile_guidance_exists(
     for command, option in cited:
         result = runner.invoke(_cli_root_app, [*command.split(), "--help"])
         assert result.exit_code == 0, (
-            f"guidance cites 'hyprial {command}', which has no --help: {result.output}"
+            f"guidance cites 'mobe {command}', which has no --help: {result.output}"
         )
         assert option in result.output, (
-            f"guidance cites 'hyprial {command} {option}', but {option} is not in "
+            f"guidance cites 'mobe {command} {option}', but {option} is not in "
             f"its --help -- following the instruction yields NoSuchOption.\n"
             f"{result.output}"
         )

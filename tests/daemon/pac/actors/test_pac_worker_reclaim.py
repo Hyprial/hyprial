@@ -16,17 +16,17 @@ from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.pac.actors.coordinator import RuntimeObservation
-from hyprial.daemon.impl.pac.actors.daemon import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
+from mobe.core.domain.pac.actors.daemon import (
     DaemonActorRuntime,
     PacActorService,
 )
-from hyprial.daemon.impl.pac.actors.gc import PacGc
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.actors.gc import PacGc
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
 
 USER = "user:test"
@@ -398,7 +398,7 @@ class _Application:
 def test_runtime_stop_accepts_the_unmarked_fence_only_for_unmarked_specs(
     monkeypatch,
 ) -> None:
-    import hyprial.daemon.impl.pac.actors.daemon as actor_daemon
+    import mobe.core.domain.pac.actors.daemon as actor_daemon
 
     monkeypatch.setattr(actor_daemon, "replace", lambda value, **_kw: value)
     monkeypatch.setattr(

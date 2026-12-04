@@ -9,11 +9,11 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import RequestPortError, ipc_errors
-from hyprial.shell.impl.cli.commands.agent.cell import cell_app
-from hyprial.shell.impl.cli.commands.common import support as cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.kernel import RequestPortError, ipc_errors
+from mobe.cli.commands.agent.cell import cell_app
+from mobe.cli.commands.common import support as cli_support
+from mobe.cli.commands.common.root import app as root_app
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 class _FakeDaemon:

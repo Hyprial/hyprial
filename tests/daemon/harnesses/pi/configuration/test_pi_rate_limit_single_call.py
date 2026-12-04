@@ -8,8 +8,8 @@ one per attempt.
 This file pins the Pi side of the budget: the real controlled loader drives the
 repository's fake provider, which always answers 429, and the provider counts
 the requests that actually arrive.  A single completion must produce a single
-call -- hyprial's durable inbox owns retry, so pi's two retry layers are capped
-at zero for this launch.  The daemon-side classification that stops hyprial
+call -- mobe's durable inbox owns retry, so pi's two retry layers are capped
+at zero for this launch.  The daemon-side classification that stops mobe
 from redelivering the turn is pinned next to the turn runtime.
 """
 
@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.pi.loader import PI_CONTROLLED_LOADER
+from mobe.core.edge.adapters.harness.pi.loader import PI_CONTROLLED_LOADER
 
 ROOT = Path(__file__).resolve().parents[5]
 NODE = shutil.which("node")
@@ -140,7 +140,7 @@ def test_one_rate_limited_completion_makes_exactly_one_provider_call(
 
     Pi's own agent retry (``retry.maxRetries``) and provider retry
     (``retry.provider.maxRetries``) both default on; left alone, one prompt
-    produces four real calls (measured: 4, 22.8s) before hyprial's durable
+    produces four real calls (measured: 4, 22.8s) before mobe's durable
     retry even starts.  This test observes the fake provider's request count.
     """
 

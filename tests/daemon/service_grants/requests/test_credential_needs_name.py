@@ -16,9 +16,9 @@ from typing import Iterator
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.cli.commands.service import commands
-from hyprial.shell.impl.cli.commands.service import grants as cli_grants
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.cli.commands.service import commands
+from mobe.cli.commands.service import grants as cli_grants
 from tests.daemon.service_grants.renewal._world import BOB_NODE, MEMBERS, ORG, PORT, World
 from tests.daemon.service_grants.test_ipc_and_cli import _FakeCliServices
 

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 import pytest
 from typer.testing import CliRunner
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 from .support import (
     FRESH_LAUNCH_PING,
@@ -14,12 +14,12 @@ from .support import (
     _fake_upgrade,
     _locked_constraints as _locked_constraints,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.support as _cli_owner_1
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.support as _cli_owner_1
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_the_restart_waits_for_no_owner_notification(

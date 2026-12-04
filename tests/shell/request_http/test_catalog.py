@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog as local_catalog
-from hyprial.shell.impl.request_http.catalog import (
+from mobe import __version__
+from mobe.daemon import daemon_catalog as local_catalog
+from mobe.core.edge.api.request_http.catalog import (
     CatalogProblem,
     build_view,
     canonical_digest,
@@ -104,7 +104,7 @@ def test_only_eligible_unary_operator_routes_become_routes() -> None:
         "user.provider.login",
         "user.provider.list",
         "user.provider.logout",
-        "user.provider.rotate",
+        "user.provider.login.status", "user.provider.login.cancel", "user.provider.login.callback",
         "agent.provider.default",
         "agent.provider.login",
         "agent.provider.logout",

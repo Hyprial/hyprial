@@ -1,5 +1,5 @@
 {
- "schema": "hyprial-golden/v1",
+ "schema": "mobe-golden/v1",
  "group": "convergence",
  "scenario": "workflow-node-context",
  "steps": [
@@ -9,14 +9,14 @@
    "label": "no-activation",
    "origin": "ipc",
    "params": {
-    "runId": "allen-example-294836d4",
+    "runId": "allen-example-790e77d1",
     "target": "pm-confirm-2"
    },
    "result": {
     "ok": true,
     "schemaVersion": 1,
     "type": "context",
-    "graphId": "allen-example-294836d4",
+    "graphId": "allen-example-790e77d1",
     "nodeId": "pm-confirm-2",
     "version": 26,
     "journalId": "<uuid4#1>",
@@ -56,14 +56,14 @@
    "label": "requested",
    "origin": "ipc",
    "params": {
-    "runId": "allen-example-294836d4",
+    "runId": "allen-example-790e77d1",
     "target": "pm-confirm-2"
    },
    "result": {
     "ok": true,
     "schemaVersion": 1,
     "type": "context",
-    "graphId": "allen-example-294836d4",
+    "graphId": "allen-example-790e77d1",
     "nodeId": "pm-confirm-2",
     "version": 26,
     "journalId": "<uuid4#1>",
@@ -79,7 +79,7 @@
     "reasonRef": null,
     "completedCount": 0,
     "currentActivation": {
-     "activationId": "e3db516c-41be-5f3a-be67-c97a55edcd41",
+     "activationId": "53df5a99-fbc7-5eae-ac88-772dc96f45ed",
      "nodeId": "pm-confirm-2",
      "owner": "user:pm",
      "round": 1,
@@ -97,8 +97,8 @@
        "messageId": "null-7",
        "deliveredAt": 100,
        "plan": {
-        "activationId": "e3db516c-41be-5f3a-be67-c97a55edcd41",
-        "graphId": "allen-example-294836d4",
+        "activationId": "53df5a99-fbc7-5eae-ac88-772dc96f45ed",
+        "graphId": "allen-example-790e77d1",
         "nodeId": "pm-confirm-2",
         "predecessors": [
          {

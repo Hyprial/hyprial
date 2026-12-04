@@ -113,7 +113,7 @@ ALL_PYTHON_GUARDS = (
     "tests/kernel/language/test_exception_handler_bindings.py",
     "tests/daemon/harnesses/actors/test_harness_restore_admission.py",
     "tests/shell/compatibility/test_unreachable_surface_retirement.py",
-    "tests/tooling/architecture/rename/test_hyprial_rename_contract.py",
+    "tests/tooling/architecture/rename/test_mobe_rename_contract.py",
     "tests/tooling/isolation/windows/test_windows_suite_harness.py",
     "tests/tooling/refactor/scanning/test_c0_scan.py",
 )
@@ -175,7 +175,7 @@ def _is_test_module(path: str) -> bool:
     return name.startswith("test_") and name.endswith(".py") or name.endswith("_test.py")
 
 
-def _read_test_sources(root: Path, files: Iterable[str]) -> dict[str, tuple[ast.Module, str]]:
+def _read_test_sources(root: Path, files: Iterable[str], *, allow_dynamic: bool = False) -> dict[str, tuple[ast.Module, str]]:
     parsed: dict[str, tuple[ast.Module, str]] = {}
     for path in files:
         try:
@@ -192,7 +192,7 @@ def _read_test_sources(root: Path, files: Iterable[str]) -> dict[str, tuple[ast.
                 dynamic = not node.args or not isinstance(node.args[0], ast.Constant) or not isinstance(node.args[0].value, str)
             if isinstance(function, ast.Attribute) and function.attr in {"import_module", "run_module", "run_path"}:
                 dynamic = not node.args or not isinstance(node.args[0], ast.Constant) or not isinstance(node.args[0].value, str)
-            if dynamic:
+            if dynamic and not allow_dynamic:
                 raise ValueError("dynamic test import cannot be safely resolved")
         parsed[_module_name(path)] = (tree, text)
     return parsed
@@ -324,10 +324,76 @@ def _docs_selection(root: Path, paths: list[str]) -> tuple[bool, list[str]]:
     return True, []
 
 
+def _focused_test_selection(root: Path, changed: list[str], available: list[str]) -> set[str]:
+    files = tracked_python_files(root)
+    parsed = _read_test_sources(root, files, allow_dynamic=True)
+    modules = {_module_name(path): path for path in files}
+    references: dict[str, set[str]] = defaultdict(set)
+    for name, path in modules.items():
+        filename = PurePosixPath(path)
+        for key in (name, path, filename.name, filename.stem):
+            references[key].add(path)
+        if name.endswith('.__init__'):
+            references[name.removesuffix('.__init__')].add(path)
+    reverse: dict[str, set[str]] = defaultdict(set)
+    opaque: set[str] = set()
+    for module, (tree, _text) in parsed.items():
+        source = modules[module]
+        constants: dict[int, str] = {}
+        for assignment, expression in zip(tree.body, tree.body[1:]):
+            if not (isinstance(assignment, ast.Assign) and len(assignment.targets) == 1
+                    and isinstance(assignment.targets[0], ast.Name)
+                    and isinstance(assignment.value, ast.Constant) and isinstance(assignment.value.value, str)
+                    and isinstance(expression, ast.Expr) and isinstance(expression.value, ast.Call)
+                    and expression.value.args and isinstance(expression.value.args[0], ast.Name)
+                    and expression.value.args[0].id == assignment.targets[0].id):
+                continue
+            constants[id(expression.value)] = assignment.value.value
+        names = _import_names(tree, module)
+        names.update(node.value for node in ast.walk(tree) if isinstance(node, ast.Constant) and isinstance(node.value, str))
+        tokens = set(re.findall(r"[\w./-]+", _text))
+        for target in changed:
+            if target in tokens or PurePosixPath(target).name in tokens or PurePosixPath(target).stem in tokens:
+                if target != source:
+                    reverse[target].add(source)
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            function = node.func
+            if not (isinstance(function, ast.Name) and function.id in {'__import__', 'import_module', 'run_module', 'run_path'} or isinstance(function, ast.Attribute) and function.attr in {'import_module', 'run_module', 'run_path'}):
+                continue
+            arg = node.args[0] if node.args else None
+            value = arg.value if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else constants.get(id(node))
+            if value is None:
+                opaque.add(source)
+            else:
+                names.add(value)
+        for name in names:
+            for target in references.get(name, ()):
+                if target != source:
+                    reverse[target].add(source)
+    for path in docs_only.regular_files(root, 'tests'):
+        if path.suffix == '.py':
+            continue
+        text = path.read_bytes()
+        for target in changed:
+            if target.encode() in text or PurePosixPath(target).name.encode() in text:
+                reverse[target].add(path.relative_to(root).as_posix())
+    for path in files:
+        if PurePosixPath(path).name in {'conftest.py', '__init__.py'}:
+            prefix = str(PurePosixPath(path).parent) + '/'
+            reverse[path].update(candidate for candidate in available if candidate.startswith(prefix) and candidate != path)
+    if opaque.intersection(changed):
+        raise ValueError('changed test has unresolved dynamic import')
+    return _dependency_closure(set(changed) | opaque, reverse)
+
+
 def _test_selection(root: Path, paths: list[str], available: list[str]) -> tuple[set[str], list[str]]:
     changed_tests = [path for path in paths if path.startswith("tests/")]
     if not changed_tests:
         return set(), []
+    if all(path in available and _is_test_module(path) for path in changed_tests):
+        return _focused_test_selection(root, changed_tests, available), []
     top_dirs = {PurePosixPath(path).parts[1] for path in changed_tests if len(PurePosixPath(path).parts) > 1}
     if not top_dirs <= _ALLOWED_TEST_TOP_DIRS:
         return set(), ["test path is outside the selectable test domains"]

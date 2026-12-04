@@ -1,4 +1,4 @@
-"""Public CLI contract for restarting a running daemon after ``hyprial daemon upgrade``."""
+"""Public CLI contract for restarting a running daemon after ``mobe daemon upgrade``."""
 
 from __future__ import annotations
 
@@ -14,14 +14,14 @@ from typing import Any
 import pytest
 
 
-import hyprial.daemon.impl.updates as updates
-from hyprial.kernel import ipc_errors
-from hyprial.kernel import DaemonLaunchResult
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.support as _cli_owner_1
+import mobe.core.app.updates as updates
+from mobe.kernel import ipc_errors
+from mobe.kernel import DaemonLaunchResult
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.support as _cli_owner_1
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 # Captured at import time, before any test can monkeypatch the module: the
 # real launch primitive this file otherwise stubs.  The production-branch
@@ -60,21 +60,21 @@ def _fake_upgrade(
     launch: Callable[..., Any] | None = None,
 ) -> list[str]:
     home_with_node_id(tmp_path / "home")
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     # Guard 3's positive shape: this process sits inside the tool directory
     # uv would write, so the upgrade under test reaches its (faked) install.
     monkeypatch.setenv("UV_TOOL_DIR", str(Path(sys.prefix).resolve().parent))
     monkeypatch.delenv("HARNESS_SOCKET_PATH", raising=False)
     monkeypatch.delenv("HARNESS_CONFIG", raising=False)
-    import hyprial.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     missing_unit = tmp_path / "unconfigured-service.plist"
     manager = SimpleNamespace(
         unit_path=missing_unit,
         inspect=lambda serving_pid=None: SimpleNamespace(
             platform="launchd",
-            unit="com.hyprial.hyprial.daemon",
+            unit="com.hyprial.mobe.daemon",
             unit_path=missing_unit,
             installed=False,
             loaded=False,
@@ -99,13 +99,13 @@ def _fake_upgrade(
         version="0.4.0.dev1",
         commit="a" * 40,
         requested_revision="v0.4.0.dev1",
-        url="ssh://git@example.test/hyprial.git",
+        url="ssh://git@example.test/mobe.git",
     )
     after = updates.Installation(
         version="0.4.0.dev2",
         commit="d" * 40,
         requested_revision="v0.4.0.dev2",
-        url="ssh://git@example.test/hyprial.git",
+        url="ssh://git@example.test/mobe.git",
     )
     installations = [before, after]
     monkeypatch.setattr(
@@ -253,12 +253,12 @@ def _fail_launch_writing_log(
 def _seed_desired_rows(tmp_path: Path, count: int) -> None:
     """Give this machine a desired state of `count` connector rows."""
 
-    from hyprial.daemon.impl.desired_state import (
+    from mobe.core.runtime.agent.desired_state import (
         DesiredState,
         DesiredStateStore,
         )
 
-    from hyprial.daemon.impl.adapters.spec import AdapterSpec
+    from mobe.core.edge.adapters.platform.spec import AdapterSpec
 
     state = tmp_path / "state"
     state.mkdir(parents=True, exist_ok=True)

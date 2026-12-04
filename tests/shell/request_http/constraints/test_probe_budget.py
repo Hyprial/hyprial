@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 from tests.shell.request_http.test_server import _config, _entries, _fake, _http
 
 
@@ -38,7 +38,7 @@ def test_probe_budget_reaches_daemon_after_carrier_elapsed(tmp_path, monkeypatch
         params = {"provider": "deepseek", "secret": "synthetic-key", "model": "hy4-flash"}
         if duration is not None:
             params["timeoutSeconds"] = duration
-        from hyprial.shell.impl.request_http import server as carrier
+        from mobe.core.edge.api.request_http import server as carrier
         with monkeypatch.context() as patch:
             patch.setattr(carrier, "time", SimpleNamespace(monotonic=lambda: 102.0))
             result = server._invoke("agent.secret.provider-test", "fixed-clock", 100.0, params, None)
@@ -72,7 +72,7 @@ def test_exhausted_carrier_budget_never_dispatches(tmp_path, monkeypatch):
     server = RequestHttpServer(_config(tmp_path), request_once=handshake)
     server.start()
     try:
-        from hyprial.shell.impl.request_http import server as carrier
+        from mobe.core.edge.api.request_http import server as carrier
         with monkeypatch.context() as patch:
             patch.setattr(carrier, 'time', SimpleNamespace(monotonic=lambda: 107.0))
             result = server._invoke('agent.secret.provider-test', 'expired', 100.0,
@@ -96,7 +96,7 @@ def test_non_probe_method_keeps_its_original_carrier_budget(tmp_path, monkeypatc
     server = RequestHttpServer(_config(tmp_path), request_once=request)
     server.start()
     try:
-        from hyprial.shell.impl.request_http import server as carrier
+        from mobe.core.edge.api.request_http import server as carrier
         with monkeypatch.context() as patch:
             patch.setattr(carrier, 'time', SimpleNamespace(monotonic=lambda: 102.0))
             result = server._invoke('agent.secret.provider-list', 'original-budget', 100.0, {}, None)

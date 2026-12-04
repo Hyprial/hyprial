@@ -21,9 +21,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import GitAuthorUnresolvedError
-from hyprial.identity import resolve_agent_tool_profile
-from hyprial.identity.impl.agents.runtime.tool_profile import (
+from mobe.identity import GitAuthorUnresolvedError
+from mobe.identity import resolve_agent_tool_profile
+from mobe.core.domain.cells.kinds.agent.runtime.tool_profile import (
     SOURCE_AGENT,
     SOURCE_EXPLICIT,
     AgentToolProfile,

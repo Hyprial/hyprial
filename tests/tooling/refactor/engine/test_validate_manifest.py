@@ -20,8 +20,8 @@ def base_rule(**kwargs) -> dict:
         "status": "approved",
         "expected_matches": 1,
         "reason": "test rule",
-        "old_module": "hyprial.daemon.impl.desired_state",
-        "new_module": "hyprial.kernel.contracts",
+        "old_module": "mobe.core.runtime.agent.desired_state",
+        "new_module": "mobe.kernel.contracts",
         "old_symbol": "HarnessLaunchSpec",
         "new_symbol": "HarnessLaunchSpec",
     }
@@ -77,7 +77,7 @@ class ValidationTests(unittest.TestCase):
             source_path="x.py",
             source_sha256="b" * 64,
             target_path="y.py",
-            dependencies=[{"name": "a", "provision": "import", "module": "hyprial.kernel"}],
+            dependencies=[{"name": "a", "provision": "import", "module": "mobe.kernel"}],
         )
         errors = self.validate(manifest(rule))
         self.assertTrue(any("expected_matches must equal len(symbols)" in e for e in errors))
@@ -110,18 +110,18 @@ class ValidationTests(unittest.TestCase):
             base_rule(
                 rule_id="f1",
                 kind="facade_export",
-                facade_path="src/hyprial/kernel/__init__.py",
-                facade_module="hyprial.kernel",
-                provider_module="hyprial.kernel.impl.a",
+                facade_path="src/mobe/kernel/__init__.py",
+                facade_module="mobe.kernel",
+                provider_module="mobe.kernel.impl.a",
                 symbol="X",
                 old_symbol="X",
             ),
             base_rule(
                 rule_id="f2",
                 kind="facade_export",
-                facade_path="src/hyprial/kernel/__init__.py",
-                facade_module="hyprial.kernel",
-                provider_module="hyprial.kernel.impl.b",
+                facade_path="src/mobe/kernel/__init__.py",
+                facade_module="mobe.kernel",
+                provider_module="mobe.kernel.impl.b",
                 symbol="X",
                 old_symbol="X",
             ),

@@ -12,8 +12,8 @@
   `feat/gui-dev03-channel-backend`。三个 PR 均面向 `intg/gui-init`。
 - 临时探针 `/tmp/dev03-live-probe-xBeRHQ` 不进入产品提交。新实现消费既有 Python
   AppChatAdapter 和 daemon 请求客户端，不执行 CLI 业务命令、不复制 IPC 协议。
-- 启动必须显式选择 `HYPRIAL_GUI_BACKEND_DRIVER=daemon`、可信
-  `HYPRIAL_GUI_PRINCIPAL`、`HYPRIAL_HOME` 和 Python 可执行文件。
+- 启动必须显式选择 `MOBE_GUI_BACKEND_DRIVER=daemon`、可信
+  `MOBE_GUI_PRINCIPAL`、`MOBE_HOME` 和 Python 可执行文件。
   身份须匹配本机 owner；浏览器只能选择 daemon 目录中的目标，不能自报 principal。
 - Vite development/preview 同源桥仅暴露固定操作列表。Node 监督 Python 子进程，
   使用有界 JSON 行传输；不开放任意 daemon 方法。请求检查 loopback Host、Origin、
@@ -26,7 +26,7 @@
 
 涉及：daemon 只读 `message.send.lookup`；shell AppChatAdapter 的
 `send_lookup`；`gui/src/platform/live/` 控制器与正式 AppShell 入口；
-`src/hyprial/shell/impl/gui/live/` 宿主；`gui/server/live/` HTTP 桥。
+`src/mobe/gui/live/` 宿主；`gui/server/live/` HTTP 桥。
 
 - [x] 写失败测试：daemon 接收后响应丢失、重启、outbox 删除后查询仍接受，
   身份/会话/文本不匹配不得返回接受。

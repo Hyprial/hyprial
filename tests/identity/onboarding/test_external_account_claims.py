@@ -14,15 +14,15 @@ import inspect
 import json
 from pathlib import Path
 
-import hyprial.identity as identity_face
-from hyprial.identity import interface
-from hyprial.identity.impl.onboarding import identity_record
-from hyprial.identity.impl.onboarding.identity_record import (
+import mobe.identity as identity_face
+from mobe.identity import interface
+from mobe.core.domain.cells.kinds.user.onboarding import identity_record
+from mobe.core.domain.cells.kinds.user.onboarding.identity_record import (
     IDENTITY_RESIDUE_FIELDS,
     write_settings_identity,
     write_settings_owner,
 )
-from hyprial.identity.impl.onboarding.logout import LOGIN_SETTINGS_FIELDS
+from mobe.core.domain.cells.kinds.user.onboarding.logout import LOGIN_SETTINGS_FIELDS
 
 STALE = {"properties": {"oauth_Lark_unionId": "on_allen"}}
 
@@ -50,7 +50,7 @@ def test_identity_commit_writes_no_claim(tmp_path: Path) -> None:
         issuer="https://issuer.example",
         user_id="ou_1",
         username="alicesmith",
-        hyprial_home=home,
+        mobe_home=home,
     )
     record = json.loads((home / "settings.json").read_text(encoding="utf-8"))
     assert "identityClaims" not in record
@@ -62,7 +62,7 @@ def test_a_stale_claim_is_neither_read_nor_cleaned(tmp_path: Path) -> None:
     (home / "settings.json").write_text(
         json.dumps({"version": 3, "identityClaims": STALE}), encoding="utf-8"
     )
-    write_settings_owner("alicesmith", user_id="ou_1", hyprial_home=home)
+    write_settings_owner("alicesmith", user_id="ou_1", mobe_home=home)
     record = json.loads((home / "settings.json").read_text(encoding="utf-8"))
     assert record["identityClaims"] == STALE
     assert record["owner"] == "alicesmith"

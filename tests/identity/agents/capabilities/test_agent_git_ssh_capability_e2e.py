@@ -1,7 +1,7 @@
 """T16/T17 (P1b B3): Git/SSH capability and HOME staging fidelity, end to end.
 
 T17 (design §8, spec-agent-home-p1b-b3-production §2): against a REAL isolated
-daemon (IsolatedHarness: own HYPRIAL_HOME/HARNESS_STATE_DIR, peer discovery
+daemon (IsolatedHarness: own MOBE_HOME/HARNESS_STATE_DIR, peer discovery
 off), a REAL headless pi worker — spawned through the production composition
 path (lifecycle.start → HarnessLauncher → compose_worker_child_launch →
 PiRpcProcess) — really runs git:
@@ -45,7 +45,7 @@ docs/notes/p1b-b3-deployment-values-2026-09-20.md).
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import os
@@ -88,8 +88,8 @@ TRANSCRIPT = ROOT / "git-transcript.txt"
 NAMES = [
     "HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "SSH_AUTH_SOCK",
     "GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0",
-    "HYPRIAL_AGENT_DIR", "HYPRIAL_WORKER_ACTOR",
-    "HYPRIAL_WORKER_SESSION_REF", "HYPRIAL_NODE_ID", "HYPRIAL_OWNER",
+    "MOBE_AGENT_DIR", "MOBE_WORKER_ACTOR",
+    "MOBE_WORKER_SESSION_REF", "MOBE_NODE_ID", "MOBE_OWNER",
 ]
 envdump = {name: os.environ.get(name) for name in NAMES}
 # Presence only: the granted value itself is a secret and must not land in
@@ -182,9 +182,9 @@ def _seed_grant(harness: IsolatedHarness) -> None:
     opens the same registry (sequential access; the daemon resolves the grant
     at worker composition time)."""
 
-    from hyprial.identity.impl.agents import AgentRegistry, SecretResolver, SecretSource
+    from mobe.core.domain.cells.kinds.agent import AgentRegistry, SecretResolver, SecretSource
 
-    # configured_hyprial_home() resolves the daemon's HYPRIAL_HOME (macOS
+    # configured_mobe_home() resolves the daemon's MOBE_HOME (macOS
     # /tmp -> /private/tmp): the receipt the daemon validates is stored with
     # the RESOLVED spelling, so the seed must use it too.
     home = harness.home.resolve()
@@ -192,7 +192,7 @@ def _seed_grant(harness: IsolatedHarness) -> None:
         harness.state / "agents.sqlite3",
         owner=OWNER,
         machine=NODE,
-        hyprial_home=home,
+        mobe_home=home,
     )
     try:
         registry.create(WORKER)
@@ -327,7 +327,7 @@ class _GitCapabilityHarness:
 
 @pytest.fixture()
 def positive() -> Iterator[_GitCapabilityHarness]:
-    root = Path(tempfile.mkdtemp(dir=hyprial_test_tmp_root(), prefix="hyprial-gitcap-"))
+    root = Path(tempfile.mkdtemp(dir=mobe_test_tmp_root(), prefix="mobe-gitcap-"))
     value = _GitCapabilityHarness(
         root,
         advertised_sock=root / "agent.sock",
@@ -342,7 +342,7 @@ def positive() -> Iterator[_GitCapabilityHarness]:
 
 @pytest.fixture()
 def negative() -> Iterator[_GitCapabilityHarness]:
-    root = Path(tempfile.mkdtemp(dir=hyprial_test_tmp_root(), prefix="hyprial-gitcap-"))
+    root = Path(tempfile.mkdtemp(dir=mobe_test_tmp_root(), prefix="mobe-gitcap-"))
     # Bogus socket path (never created): the operation-level refusal leg.
     value = _GitCapabilityHarness(
         root,
@@ -383,7 +383,7 @@ async def test_t16_home_staging_fidelity_e2e(
     assert dump["HOME"] == str(positive.home_dir)
     assert dump["XDG_CONFIG_HOME"] == str(positive.home_dir / ".config")
     assert dump["XDG_CACHE_HOME"] is None
-    agent_dir = Path(str(dump["HYPRIAL_AGENT_DIR"]))
+    agent_dir = Path(str(dump["MOBE_AGENT_DIR"]))
     assert agent_dir == positive.harness.home.resolve() / "agents" / WORKER
     assert not (agent_dir / "state" / "home").exists()
     # The original roots keep their prior values, untouched by the run.
@@ -437,7 +437,7 @@ async def test_t17_git_ssh_capability_commit_push_e2e(
     listed = positive.harness.ipc("agent.list", {})["agents"]
     official = next(row["uri"] for row in listed if row["actor"] == WORKER)
     assert official.startswith(f"agent:{OWNER}:{NODE}:")
-    assert dump["HYPRIAL_WORKER_ACTOR"] == official
+    assert dump["MOBE_WORKER_ACTOR"] == official
 
     # Real commit + real push through the rewritten URL.
     assert results["commit_rc"] == 0

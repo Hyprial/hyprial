@@ -5,7 +5,7 @@ so an owner changes it by writing an agent cell's ``params`` and nothing
 else: no code, config or env change.
 
 The cell data is the stored OrgFS document.  ``OrgCellDocs`` hand-writes
-``hyprial-cell/v1`` documents at ``cells/<kind>/<c.id>.json`` in the org
+``mobe-cell/v1`` documents at ``cells/<kind>/<c.id>.json`` in the org
 directory space of the app's own ``LocalOrgFs`` and edits them in place
 (next revision, same path); no write goes through ``CellRuntime``, so a
 retention can only follow a document the runtime's OrgFS scan read back.
@@ -27,8 +27,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from hyprial.daemon.impl.cells.params import DELIVERY_BODY_RETENTION_MS
-from hyprial.daemon.impl.composition.cells import cell_runtime
+from mobe.core.domain.cells.params import DELIVERY_BODY_RETENTION_MS
+from mobe.core.app.composition.cells import cell_runtime
 from tests.daemon.acceptance.acceptance_support import (
     HOUR_MS,
     OrgCellDocs,

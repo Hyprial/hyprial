@@ -51,17 +51,17 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.controller import _DEFAULT_TIMEOUT as RESPONSE_TIMEOUT
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.service_grants.enforcement import enforcer as enforcer_module
-from hyprial.daemon.impl.service_grants.enforcement.enforcer import (
+from mobe.core.edge.services.forwarding.controller import _DEFAULT_TIMEOUT as RESPONSE_TIMEOUT
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.domain.cells.service_grants.enforcement import enforcer as enforcer_module
+from mobe.core.domain.cells.service_grants.enforcement.enforcer import (
     DEFAULT_MEMBERSHIP_TIMEOUT as ROSTER_BUDGET,
 )
-from hyprial.daemon.impl.service_grants.enforcement.enforcer import (
+from mobe.core.domain.cells.service_grants.enforcement.enforcer import (
     DEFAULT_UNEXPOSE_WAIT_SECONDS as UNEXPOSE_WAIT,
 )
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.daemon.impl.orgfs.docs import LocalOrgFs
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.adapters.storage.replicated_spaces.docs import LocalOrgFs
 from tests.daemon.service_grants.enforcement._support import (
     ALICE_NODE,
     BOB_NODE,
@@ -552,7 +552,7 @@ def test_an_unexpose_during_a_maintenance_derivation_stuck_in_one_step_ends_with
         "service.grant", {"org": ORG, "port": OTHER_PORT, "device": CAROL_NODE.slug}
     )["grant"]["grantId"]
     daemon.app._offer_service_admission_tick()
-    daemon.wait_for_wire(op)
+    daemon.wait_for_fault_consumed()
 
     started, unexposer, outcome = _unexpose(daemon, PORT)
     taken = _seconds_taken(started, unexposer, bound)

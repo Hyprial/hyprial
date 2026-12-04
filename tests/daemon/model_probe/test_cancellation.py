@@ -9,12 +9,12 @@ from types import SimpleNamespace
 from urllib.parse import urlsplit
 import pytest
 
-from hyprial.daemon.impl.ipc.server import _IpcServerMixin
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import (
+from mobe.core.edge.api.ipc.server import _IpcServerMixin
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.kernel import (
     LocalIpcStream, RequestCancellation, daemon_request_once, ipc_errors, request_cancellation,
 )
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 from tests.shell.request_http.test_server import _config, _entries, _fake
 
 
@@ -49,7 +49,7 @@ def test_http_disconnect_cancels_one_ipc_probe_and_closes_upstream(tmp_path, mon
     upstream_thread.start()
     home = tmp_path / 'home'
     home.mkdir(mode=0o700)
-    app = SimpleNamespace(hyprial_home=home, _agent_registry=SimpleNamespace())
+    app = SimpleNamespace(mobe_home=home, _agent_registry=SimpleNamespace())
     endpoint = f'http://127.0.0.1:{upstream.server_port}/v1'
     params = {'provider': 'custom', 'secret': 'synthetic', 'model': 'hy4-flash',
               'endpoint': endpoint, 'protocol': 'openai-completions', 'timeoutSeconds': 60}
@@ -67,7 +67,7 @@ def test_http_disconnect_cancels_one_ipc_probe_and_closes_upstream(tmp_path, mon
     owner = _IpcServerMixin()
     owner._ipc_peer = threading.local()
     if cancel_by == 'ipc-deadline':
-        from hyprial.daemon.impl.ipc import server as ipc_server
+        from mobe.core.edge.api.ipc import server as ipc_server
         monkeypatch.setattr(ipc_server, '_IPC_REQUEST_TIMEOUT', 1.0)
 
     def dispatch():
@@ -95,7 +95,7 @@ def test_http_disconnect_cancels_one_ipc_probe_and_closes_upstream(tmp_path, mon
 
     daemon_thread = threading.Thread(target=dispatch, daemon=True)
     daemon_thread.start()
-    from hyprial.kernel.impl.ipc import client
+    from mobe.kernel.impl.ipc import client
     monkeypatch.setattr(client, '_connect_daemon_socket',
                         lambda *_args, **_kwargs: LocalIpcStream(client_socket))
     handshake, _ = _fake(_entries())
@@ -135,7 +135,7 @@ def test_http_disconnect_cancels_one_ipc_probe_and_closes_upstream(tmp_path, mon
 
 
 def test_cancelled_probe_never_connects_to_daemon(tmp_path, monkeypatch):
-    from hyprial.kernel.impl.ipc import client
+    from mobe.kernel.impl.ipc import client
 
     def forbidden(*args, **kwargs):
         pytest.fail('cancelled probe must not open an IPC connection')

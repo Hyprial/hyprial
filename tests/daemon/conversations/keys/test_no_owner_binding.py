@@ -11,12 +11,12 @@ from __future__ import annotations
 import inspect
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.application.messaging.inbox_surface.history import _thread_key
-from hyprial.daemon.impl.application.messaging.inbox_surface.send_receipts import (
+from mobe.core.app.application.messaging.inbox_surface.history import _thread_key
+from mobe.core.app.application.messaging.inbox_surface.send_receipts import (
     _SendReceiptsMixin,
 )
-from hyprial.daemon.impl.conversations import keys
-from hyprial.daemon.impl.conversations.keys import direct_key
+from mobe.core.domain.messaging.conversations import keys
+from mobe.core.domain.messaging.conversations.keys import direct_key
 
 WORKER = "agent:alice:node:worker"
 

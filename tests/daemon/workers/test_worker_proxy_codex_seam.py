@@ -27,15 +27,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents.home.environment import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.environment import (
     NO_PROXY_ENVIRONMENT_NAMES,
     PROXY_ENVIRONMENT_NAMES,
 )
-from hyprial.daemon.impl.application import compose_daemon_worker_launch
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.codex.client import CodexAppServerClient
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.app.application import compose_daemon_worker_launch
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.edge.adapters.harness.codex.client import CodexAppServerClient
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
 SETTING_PROXY = "http://127.0.0.1:7896"
 AMBIENT_PROXY = "http://10.9.9.9:3128"
@@ -63,7 +63,7 @@ def _env_dumping_codex(dump: Path) -> str:
 
 @pytest.fixture
 def seam(tmp_path: Path):
-    home = tmp_path / "hyprial-home"
+    home = tmp_path / "mobe-home"
     home.mkdir()
     (home / "settings.json").write_text(
         json.dumps({"workerProxy": {"url": SETTING_PROXY, "noProxy": KEEP_DIRECT}}),
@@ -86,13 +86,13 @@ def seam(tmp_path: Path):
         state / "agents.sqlite3",
         owner="new-owner",
         machine="seam-node",
-        hyprial_home=home,
+        mobe_home=home,
     )
     registry.create("worker")
     channel = build_worker_channel(
         actor="agent:seam:node:worker",
         session_ref="sess-1",
-        hyprial_home=home,
+        mobe_home=home,
         state_dir=state,
         node_id="seam-node",
         owner="new-owner",
@@ -106,7 +106,7 @@ def seam(tmp_path: Path):
         )
         launch = compose_daemon_worker_launch(
             registry=registry,
-            hyprial_home=home,
+            mobe_home=home,
             spec=spec,
             channel=channel,
             environ=daemon_environ,

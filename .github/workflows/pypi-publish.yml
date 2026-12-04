@@ -2,13 +2,18 @@
 # - The PyPI project mobe trusts this exact file name (pypi-publish.yml) on
 #   Hyprial/mobe through OpenID Connect; no API token is stored anywhere.
 # - The first upload is the placeholder in packaging/pypi-placeholder (0.0.0):
-#   it proves the publishing path before the hyprial -> mobe rename lands and
+#   it proves the publishing path before the mobe -> mobe rename lands and
 #   carries no product code, so it cannot collide with existing installs.
 # - Publishing is manual (workflow_dispatch) from dev only; main stays
 #   historical per .github/git-flow.json. dry_run defaults to true and only
 #   builds and inspects the distributions.
 # - uv publish --trusted-publishing always is used instead of a third-party
 #   publish action so every action stays pinned to a reviewed SHA.
+# - Only the publish job runs in the GitHub environment pypi, whose required
+#   reviewer is the owner (D2 in docs/design/pypi-release-stable-2026-12-03.md):
+#   no upload reaches PyPI without approval, while dry runs need none.  PyPI
+#   publishers cannot be edited, so the PyPI side moves to environment pypi by
+#   adding a new publisher and then removing the (Any) one.
 
 name: pypi-publish
 
@@ -75,6 +80,9 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/dev' && inputs.dry_run == false
     runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/mobe/
     timeout-minutes: 10
     permissions:
       contents: read

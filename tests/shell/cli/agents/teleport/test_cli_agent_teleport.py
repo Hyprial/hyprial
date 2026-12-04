@@ -1,4 +1,4 @@
-"""``hyprial agent teleport AGENT --to HOST [--dry-run | --yes] [--json]``.
+"""``mobe agent teleport AGENT --to HOST [--dry-run | --yes] [--json]``.
 
 The command only wraps the ``teleport.run`` daemon request: one request with
 ``{"agent", "to", "dryRun"}`` and an IPC timeout covering the §2 budgets
@@ -18,11 +18,11 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import RequestPortError
-from hyprial.shell.impl.cli.commands.common import support as cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.kernel import RequestPortError
+from mobe.cli.commands.common import support as cli_support
+from mobe.cli.commands.common.root import app as root_app
+from mobe.cli.commands.common.services import get_services
+import mobe.cli.runtime.entry  # noqa: F401
 
 MIN_TIMEOUT = 335.0
 

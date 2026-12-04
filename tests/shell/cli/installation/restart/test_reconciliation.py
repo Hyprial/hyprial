@@ -7,18 +7,18 @@ from pathlib import Path
 from typing import Any
 import pytest
 from typer.testing import CliRunner
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 from .support import (
     _fake_upgrade,
     _locked_constraints as _locked_constraints,
     _seed_desired_rows,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.upgrade.commands as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.upgrade.commands as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_a_reconciled_restart_is_confirmed_and_needs_no_followup(
@@ -122,9 +122,9 @@ def test_an_unsettled_restore_follows_up_once_at_the_derived_budget(
     ceil(5/2)=3 rounds x 0.2s x 1.5 = 0.9s); the duration assertion is what
     a formula mutation (rows not divided by width => 1.5s) must break."""
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.delenv("HYPRIAL_SOCKET_PATH", raising=False)
+    monkeypatch.delenv("MOBE_SOCKET_PATH", raising=False)
     monkeypatch.delenv("HARNESS_CONFIG", raising=False)
     (tmp_path / "home").mkdir(mode=0o700)
     _seed_desired_rows(tmp_path, 5)
@@ -192,9 +192,9 @@ def test_a_transient_ping_blip_does_not_abort_the_followup_poll(
     so one refused ping must read as \"not reconciled\" and the poll must
     keep its promise to the budget."""
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.delenv("HYPRIAL_SOCKET_PATH", raising=False)
+    monkeypatch.delenv("MOBE_SOCKET_PATH", raising=False)
     monkeypatch.delenv("HARNESS_CONFIG", raising=False)
     (tmp_path / "home").mkdir(mode=0o700)
     _seed_desired_rows(tmp_path, 1)
@@ -249,7 +249,7 @@ def test_pre_upgrade_snapshot_reaches_a_daemon_whose_ps_is_storming(monkeypatch,
     Here ``ps`` never answers and ``ping`` does: the snapshot must still
     carry the pid.
     """
-    from hyprial.kernel import ipc_errors
+    from mobe.kernel import ipc_errors
 
     calls: list[str] = []
 

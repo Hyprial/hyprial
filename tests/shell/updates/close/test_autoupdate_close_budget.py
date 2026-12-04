@@ -7,11 +7,11 @@ from typing import Any
 
 import pytest
 
-import hyprial.daemon.impl.application.shutdown as application_module
-from hyprial.daemon.impl.autoupdate.actor import AutoUpdateAuthority
-from hyprial.kernel import DAEMON_CLOSE_STEP_BUDGETS
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+import mobe.core.app.application.shutdown as application_module
+from mobe.core.app.autoupdate.actor import AutoUpdateAuthority
+from mobe.kernel import DAEMON_CLOSE_STEP_BUDGETS
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 def _app(tmp_path: Path) -> tuple[DaemonApplication, list[tuple[str, dict[str, Any]]]]:
@@ -22,7 +22,7 @@ def _app(tmp_path: Path) -> tuple[DaemonApplication, list[tuple[str, dict[str, A
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="autoupdate-close-test",
-        hyprial_home=home,
+        mobe_home=home,
         owner="owner",
     **_deep_module_daemon_dependencies())
     events: list[tuple[str, dict[str, Any]]] = []
@@ -142,7 +142,7 @@ def test_idle_stop_finishes_under_its_registered_budget(
     home.mkdir()
     actor = AutoUpdateAuthority(
         state_dir=tmp_path / "state",
-        hyprial_home=home,
+        mobe_home=home,
         actor_host=actor_host,
         scheduler=generation_scheduler,
     )

@@ -12,7 +12,7 @@ C 的同步拒绝与错误输出通过独立复核。
 
 ## 阻断项 A：显式短选项留下旧值
 
-位置：src/hyprial/kernel/impl/facts/launch_spec.py:49-89。
+位置：src/mobe/kernel/impl/facts/launch_spec.py:49-89。
 
 merge_harness_launch_args 仅把 -- 开头的参数识别为选项。
 Codex 的 -a 因此被当成位置参数。
@@ -63,7 +63,7 @@ PYTHONPATH="$PWD:$PWD/src" uv run --with pytest-timeout pytest \
 
 ```sh
 uv run python - <<'PY'
-from hyprial.kernel import merge_harness_launch_args
+from mobe.kernel import merge_harness_launch_args
 actual = merge_harness_launch_args(
     ("--provider", "deepseek"), ("--model", "deepseek")
 )
@@ -83,7 +83,7 @@ PY
 
 ## 阻断项 B：先 resolve，后检查符号链接
 
-位置：src/hyprial/daemon/impl/harnesses/pi/loader.py:435-449。
+位置：src/mobe/core/edge/adapters/harness/pi/loader.py:435-449。
 
 own_workspace 先经 resolve 转成目标路径。
 随后传给 PiProjectTrustReceipt 的已是目标路径。
@@ -95,7 +95,7 @@ receipt 的 is_symlink 检查无法识别原 workspace 符号链接。
 uv run python - <<'PY'
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from hyprial.daemon.impl.harnesses.pi.loader import (
+from mobe.core.edge.adapters.harness.pi.loader import (
     PiProjectTrustError, resolve_approved_pi_project,
 )
 
@@ -196,7 +196,7 @@ C 的 outside_its_own_workspace 用例没有传 --approve。
 ## 门禁与焦点测试
 
 全部测试使用临时 home、fixture socket 与回环端口。
-测试清除了继承的 HYPRIAL_*、GIT_CONFIG_*、代理及 harness worker 环境变量。
+测试清除了继承的 MOBE_*、GIT_CONFIG_*、代理及 harness worker 环境变量。
 NO_PROXY 与 no_proxy 均设为 127.0.0.1,localhost。
 Node 路径显式优先选择 v24.21.0。
 
@@ -266,7 +266,7 @@ skip 不代表对应场景通过。
 ```sh
 for key in $(printenv | cut -d= -f1); do
   case "$key" in
-    HYPRIAL_*|GIT_CONFIG_*|*PROXY|*proxy|HARNESS_*|CLAUDECODE|CLAUDE_CODE_*|CODEX_*)
+    MOBE_*|GIT_CONFIG_*|*PROXY|*proxy|HARNESS_*|CLAUDECODE|CLAUDE_CODE_*|CODEX_*)
       unset "$key" ;;
   esac
 done
@@ -292,7 +292,7 @@ uv run --with libcst==1.9.0 --with pytest-timeout pytest tests/ -q --timeout 600
    此项不单独判为 transfer 产品行为回归。
 3. tests/tooling/architecture/boundary/test_supervision_boundary_gate.py::test_the_manifest_matches_the_repository_exactly
    新增 PI_RPC_STARTUP_TIMEOUT_SECONDS_DEFAULT 触发 supervision manifest drift。
-   位置为 src/hyprial/daemon/impl/harnesses/pi/rpc_process.py。
+   位置为 src/mobe/core/edge/adapters/harness/pi/rpc_process.py。
    需要按现有运行时预算权威处理，不能靠改名隐藏该门禁发现。
 
 既有失败在基线重现：

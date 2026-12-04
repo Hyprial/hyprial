@@ -22,8 +22,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from hyprial.daemon.impl.cells.adapter_routing import build_adapter_routing_index
-from hyprial.daemon.impl.user_agent import USER_AGENT_NAME, ensure_user_agent
+from mobe.core.domain.cells.adapter_routing import build_adapter_routing_index
+from mobe.core.domain.cells.user_agent import USER_AGENT_NAME, ensure_user_agent
 from tests.daemon.management.removal.test_protocol import (
     _isolated_environment as _isolated_environment,
     app as app,

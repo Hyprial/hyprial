@@ -8,13 +8,13 @@ from threading import Event
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.first_run.service import (
+from mobe.core.app.application.onboarding.first_run.service import (
     AgentSelection,
     FirstRunAttemptService,
     FirstRunAuthorityError,
     RequestBinding,
 )
-from hyprial.daemon.impl.onboarding.first_run import (
+from mobe.core.app.onboarding.first_run import (
     FirstRunReply,
     FirstRunStore,
     FirstRunStoreError,
@@ -22,12 +22,12 @@ from hyprial.daemon.impl.onboarding.first_run import (
     FIRST_RUN_CONFIGURATION_CHANGED,
     FIRST_RUN_REPLY_UNVERIFIED,
 )
-from hyprial.daemon.impl.onboarding.first_run_attempt import (
+from mobe.core.app.onboarding.first_run_attempt import (
     FIRST_RUN_ATTEMPT_CONFLICT,
     FirstRunAttemptStore,
     FirstRunCredentialBinding,
 )
-from hyprial.identity import IdentityTransactionBusy, IdentityTransactionLock, OnboardingSubject
+from mobe.identity import IdentityTransactionBusy, IdentityTransactionLock, OnboardingSubject
 
 ISSUER = "https://issuer.example.test"
 USER_ID = "user-123"

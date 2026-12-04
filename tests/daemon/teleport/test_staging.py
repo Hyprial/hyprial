@@ -353,7 +353,7 @@ def test_segmented_and_overlapping_binary_chunks_preserve_exact_bytes(
     tmp_path: Path,
 ) -> None:
     """Segmented binary appends preserve CRLF/LF/NUL/EOF bytes and partial-overlap tails."""
-    from hyprial.kernel import posix_metadata_enforced
+    from mobe.kernel import posix_metadata_enforced
 
     module = teleport()
     receiver = _receiver(tmp_path)
@@ -485,7 +485,7 @@ def test_partial_raw_writes_loop_until_all_chunk_bytes_persist(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Unbuffered RawIOBase partial writes advance a memoryview until the full chunk lands."""
-    import hyprial.daemon.impl.teleport.staging as staging_module
+    import mobe.core.engine.teleport.staging as staging_module
 
     receiver = _receiver(tmp_path)
     data = stream_bytes(SMALL * 2 + 91)
@@ -528,7 +528,7 @@ def test_mid_write_oserror_truncates_back_to_persisted_without_buffered_reflush(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Mid-write ENOSPC and secondary rollback fsync errors still truncate back to persisted."""
-    import hyprial.daemon.impl.teleport.staging as staging_module
+    import mobe.core.engine.teleport.staging as staging_module
 
     receiver = _receiver(tmp_path)
     data = stream_bytes(SMALL * 2 + 63)

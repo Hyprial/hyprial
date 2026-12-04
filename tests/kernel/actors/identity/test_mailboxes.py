@@ -4,8 +4,8 @@ from __future__ import annotations
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
 )

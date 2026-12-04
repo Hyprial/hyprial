@@ -20,13 +20,13 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY, MethodRegistry
-from hyprial.daemon.impl.request_catalog.conversations.groups import GROUP_BINDINGS
-from hyprial.daemon.impl.user_agent import USER_AGENT_NAME
-from hyprial.kernel import parse_agent_uri
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.app.composition.conversations import compose_conversation_recorder
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY, MethodRegistry
+from mobe.core.edge.api.request_catalog.conversations.groups import GROUP_BINDINGS
+from mobe.core.domain.cells.user_agent import USER_AGENT_NAME
+from mobe.kernel import parse_agent_uri
 from tests.daemon.conversations.conversation_support import OWNER_PRINCIPAL, FlakyOrgFs
 from tests.support.golden.app import SESSIONS, GoldenDaemon
 

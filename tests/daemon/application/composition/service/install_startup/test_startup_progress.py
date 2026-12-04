@@ -13,15 +13,15 @@ from types import SimpleNamespace
 
 import pytest
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
-from hyprial.daemon.impl.operations.service import ServiceConfig, ServiceManager
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common import daemon_start
-from hyprial.shell.impl.cli.commands.daemon import service as service_cli
-from hyprial.shell.impl.cli.commands.daemon import unit_observation
-from hyprial.shell.impl.cli.commands.common.services import get_services
+import mobe.cli.runtime.entry  # noqa: F401
+from mobe.core.app.operations.service import ServiceConfig, ServiceManager
+from mobe.kernel import ipc_errors
+from mobe.cli.commands.common import daemon_start
+from mobe.cli.commands.daemon import service as service_cli
+from mobe.cli.commands.daemon import unit_observation
+from mobe.cli.commands.common.services import get_services
 
-UNIT = "com.hyprial.hyprial.daemon"
+UNIT = "com.hyprial.mobe.daemon"
 
 
 class Clock:
@@ -97,9 +97,9 @@ def build(
 ) -> tuple[ServiceManager, Job, Clock]:
     clock = Clock()
     config = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path,
-        hyprial_home=tmp_path / ".hyprial",
+        mobe_home=tmp_path / ".mobe",
         state_dir=tmp_path / "state",
     )
     manager = ServiceManager(

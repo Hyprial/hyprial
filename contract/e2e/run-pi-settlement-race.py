@@ -17,9 +17,9 @@ import sys
 import time
 from pathlib import Path
 
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from hyprial.daemon.impl.harnesses.pi.messages import _PiTurnOutcome
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.edge.adapters.harness.pi.messages import _PiTurnOutcome
+from mobe.kernel import HarnessLaunchSpec
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _fake_provider import FakeProvider
@@ -124,7 +124,7 @@ async def run(root: Path, pi: str, provider: FakeProvider) -> dict:
             await asyncio.sleep(2.1)  # Outlive the old 1.5s silence heuristic.
             assert not task.done() and not outcomes, "unfinished native run produced a result"
             assert any(e.get("state", {}).get("isStreaming") is True
-                       and str(e.get("id", "")).startswith("hyprial-settle-")
+                       and str(e.get("id", "")).startswith("mobe-settle-")
                        for e in client.events), "no native busy-state settlement probe"
             provider.reply = "f10-final"
             release.touch()
@@ -160,7 +160,7 @@ def main() -> int:
     os.environ.update(clean, HOME=str(root / "home"), XDG_CONFIG_HOME=str(root / "config"),
         XDG_CACHE_HOME=str(root / "cache"), PI_CODING_AGENT_DIR=str(root / "pi-agent"),
         PI_OFFLINE="1", PI_TELEMETRY="0",
-        HYPRIAL_HOME=str(root / "hyprial"), HARNESS_STATE_DIR=str(root / "state"),
+        MOBE_HOME=str(root / "mobe"), HARNESS_STATE_DIR=str(root / "state"),
         NO_PROXY="127.0.0.1,localhost")
     version = subprocess.run([pi, "--version"], text=True, capture_output=True, check=True).stdout.strip()
     if not boundary_available(pi):

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 
-from hyprial.kernel import (
+from mobe.kernel import (
     ActorCell,
     ActorEngineConfig,
     ActorHost,
@@ -11,7 +11,7 @@ from hyprial.kernel import (
     SupervisionPolicy,
     create_actor_host,
 )
-from hyprial.kernel.impl.actor_runtime import ActorSnapshot
+from mobe.core.engine import ActorSnapshot
 
 TellOverride = Callable[[ActorCell, object], AdmissionResult | None]
 SnapshotOverride = Callable[[ActorCell, ActorSnapshot], ActorSnapshot]

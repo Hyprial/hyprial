@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-import hyprial.daemon as daemon
+import mobe.daemon as daemon
 
 
 def grants(state="authorized", app="cli_test"):

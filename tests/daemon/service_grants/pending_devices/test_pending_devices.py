@@ -6,13 +6,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore, ServiceGrantOrigin
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.service_connect import ServiceManager
-from hyprial.daemon.impl.service_grants.consumer import GrantConsumer, keys
-from hyprial.identity import directory_device_path
-from hyprial.kernel import ORGFS_CONTENT_PENDING, create_actor_host
+from mobe.core.runtime.agent.desired_state import DesiredStateStore, ServiceGrantOrigin
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.services.service_connect import ServiceManager
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer, keys
+from mobe.identity import directory_device_path
+from mobe.kernel import ORGFS_CONTENT_PENDING, create_actor_host
 from tests.daemon.service_connect.support import FakeController, ManualScheduler
 from tests.daemon.service_grants.consumer.support import device_row
 from tests.daemon.service_grants.fixes.test_reader_hardening import _GrantDocumentFacade, envelope_shape
@@ -197,7 +197,7 @@ class _World:
 
 @pytest.fixture
 def pending_world(tmp_path, monkeypatch):
-    monkeypatch.setenv("HYPRIAL_ACTOR_BACKEND", "reference-abi")
+    monkeypatch.setenv("MOBE_ACTOR_BACKEND", "reference-abi")
     actor_host = create_actor_host()
     world = _World(tmp_path, actor_host)
     try:

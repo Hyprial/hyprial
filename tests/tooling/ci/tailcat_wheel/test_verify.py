@@ -16,7 +16,7 @@ from scripts.ci.verify_tailcat_wheels import (
     verify_wheel,
 )
 
-PUBLIC_REMOTE = "https://github.com/Hyprial/hyprial.git"
+PUBLIC_REMOTE = "https://github.com/Hyprial/mobe.git"
 VERSION = "0.4.6+g1234567"
 COMMIT = "1234567" + "0" * 33
 
@@ -55,12 +55,12 @@ def write_wheel(
     source_remote: str | None = PUBLIC_REMOTE,
 ) -> Path:
     platform_tag, binary_path, kind, machine = TARGETS[target]
-    wheel_name = f"hyprial-{VERSION}-{abi}-{platform_tag}.whl"
+    wheel_name = f"mobe-{VERSION}-{abi}-{platform_tag}.whl"
     path = dist / wheel_name
     path.parent.mkdir(parents=True, exist_ok=True)
     data = payload if payload is not None else native_header(kind, machine)
-    metadata_path = f"hyprial-{VERSION}.dist-info/WHEEL"
-    package_metadata_path = f"hyprial-{VERSION}.dist-info/METADATA"
+    metadata_path = f"mobe-{VERSION}.dist-info/WHEEL"
+    package_metadata_path = f"mobe-{VERSION}.dist-info/METADATA"
     expanded_platforms = platform_tag.split(".")
     metadata = "Wheel-Version: 1.0\nRoot-Is-Purelib: false\n" + "".join(
         f"Tag: {abi}-{platform}\n" for platform in expanded_platforms
@@ -71,16 +71,16 @@ def write_wheel(
         files = [
             (binary_path, data, 0o100755),
             (metadata_path, metadata.encode(), 0o100644),
-            (package_metadata_path, f"Metadata-Version: 2.4\nName: hyprial\nVersion: {VERSION}\n".encode(), 0o100644),
+            (package_metadata_path, f"Metadata-Version: 2.4\nName: mobe\nVersion: {VERSION}\n".encode(), 0o100644),
         ]
         if source_remote is not None:
             manifest = {"schemaVersion": 1, "sourceRemote": source_remote}
-            files.append(("hyprial/_gui/release.json", json.dumps(manifest).encode(), 0o100644))
+            files.append(("mobe/_gui/release.json", json.dumps(manifest).encode(), 0o100644))
         if include_gui_script:
-            files.append(("hyprial/_gui/scripts/start-gui.sh", b"#!/bin/sh\nexit 0\n", 0o100755))
+            files.append(("mobe/_gui/scripts/start-gui.sh", b"#!/bin/sh\nexit 0\n", 0o100755))
         if abi == "cp312-abi3" and include_actor:
             actor_name = "actors.pyd" if kind == "pe" else "actors.abi3.so"
-            files.append((f"hyprial/_core/{actor_name}", native_header(kind, machine), 0o100755))
+            files.append((f"mobe/_core/{actor_name}", native_header(kind, machine), 0o100755))
         for name, content, mode in files:
             info = zipfile.ZipInfo(name)
             info.create_system = 3
@@ -91,7 +91,7 @@ def write_wheel(
                 warnings.simplefilter("ignore", UserWarning)
                 archive.writestr(binary_path, data)
         if traversal:
-            archive.writestr("hyprial/../../escape", b"x")
+            archive.writestr("mobe/../../escape", b"x")
     return path
 
 
@@ -104,7 +104,7 @@ def test_complete_set_checks_exact_five_targets_and_source_stamp(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     complete_set(tmp_path)
-    monkeypatch.delenv("HYPRIAL_TAILCAT_ALLOW_MISSING", raising=False)
+    monkeypatch.delenv("MOBE_TAILCAT_ALLOW_MISSING", raising=False)
     assert len(verify_set(tmp_path, VERSION, COMMIT)) == 5
 
 
@@ -130,7 +130,7 @@ def test_native_tag_without_actor_is_rejected(tmp_path: Path) -> None:
 def test_legacy_tag_cannot_hide_native_actor_payload(tmp_path: Path) -> None:
     path = write_wheel(tmp_path, "windows/amd64")
     with zipfile.ZipFile(path, "a") as archive:
-        archive.writestr("hyprial/_core/actors.pyd", native_header("pe", 0x8664))
+        archive.writestr("mobe/_core/actors.pyd", native_header("pe", 0x8664))
     with pytest.raises(WheelError, match="native actor payload as py3-none"):
         verify_wheel(path, VERSION, "windows/amd64")
 
@@ -138,7 +138,7 @@ def test_legacy_tag_cannot_hide_native_actor_payload(tmp_path: Path) -> None:
 def test_native_actor_wrong_architecture_is_rejected(tmp_path: Path) -> None:
     path = write_wheel(tmp_path, "windows/amd64", abi="cp312-abi3", include_actor=False)
     with zipfile.ZipFile(path, "a") as archive:
-        info = zipfile.ZipInfo("hyprial/_core/actors.pyd")
+        info = zipfile.ZipInfo("mobe/_core/actors.pyd")
         info.external_attr = 0o100755 << 16
         archive.writestr(info, native_header("pe", 0xAA64))
     with pytest.raises(WheelError, match="architecture mismatch"):
@@ -172,7 +172,7 @@ def test_wheel_accepts_gui_start_script_executable_mode(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "remote", ["ssh://git@git.internal.invalid/org/repo.git", "", "https://github.com/Hyprial/hyprial", None]
+    "remote", ["ssh://git@git.internal.invalid/org/repo.git", "", "https://github.com/Hyprial/mobe", None]
 )
 def test_wheel_with_a_non_public_source_remote_is_refused(tmp_path: Path, remote: str | None) -> None:
     path = write_wheel(tmp_path, "linux/amd64", source_remote=remote)
@@ -224,8 +224,8 @@ def test_allow_missing_development_escape_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     complete_set(tmp_path)
-    monkeypatch.setenv("HYPRIAL_TAILCAT_ALLOW_MISSING", "1")
-    with pytest.raises(WheelError, match="forbids HYPRIAL_TAILCAT_ALLOW_MISSING=1"):
+    monkeypatch.setenv("MOBE_TAILCAT_ALLOW_MISSING", "1")
+    with pytest.raises(WheelError, match="forbids MOBE_TAILCAT_ALLOW_MISSING=1"):
         verify_set(tmp_path, VERSION, COMMIT)
 
 

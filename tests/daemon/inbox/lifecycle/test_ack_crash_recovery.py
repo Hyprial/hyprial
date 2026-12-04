@@ -3,7 +3,7 @@ import json
 import subprocess
 import sys
 
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
 
 
 def test_ack_uses_synchronous_full_before_success(tmp_path):
@@ -19,7 +19,7 @@ def test_successful_ack_survives_sigkill_with_other_pending_preserved(tmp_path):
     program = '''
 import json, sys, time
 from pathlib import Path
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport, InboxMessage, DeliveryLifecycle
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport, InboxMessage, DeliveryLifecycle
 service=InboxService(Path(sys.argv[1]), MemoryDeliveryTransport())
 for name in ('acked','pending'):
  message=InboxMessage(message_id=name, conversation_id='crash', sender='agent:sender:node:s',recipient='agent:owner:node:r',payload=b'{}',intent='request',lifecycle=DeliveryLifecycle.DURABLE_SERVICE,idempotency_key=None,created_at_ms=0)

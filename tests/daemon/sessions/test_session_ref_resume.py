@@ -22,22 +22,22 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl import (
+from mobe.core.app import (
     DaemonEventBridge,
     DesiredStateStore,
     HarnessLaunchSpec,
     ManagedHarnessRuntime,
 )
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from hyprial.daemon.impl.application.actors.lifecycle_ops import _LifecycleOpsMixin
-from hyprial.daemon.impl.harnesses.agent_sdk import ClaudeAgentSdkProcess, IsolatedAgentSdkClient
-from hyprial.daemon.impl.harnesses.codex.client import CodexAppServerProcess
-from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+from mobe.core.app.api import HarnessDelivery, HarnessResultStatus
+from mobe.core.app.application.actors.lifecycle_ops import _LifecycleOpsMixin
+from mobe.core.edge.adapters.harness.agent_sdk import ClaudeAgentSdkProcess, IsolatedAgentSdkClient
+from mobe.core.edge.adapters.harness.codex.client import CodexAppServerProcess
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
 
 FAKE_PI = Path(__file__).resolve().parents[3] / 'tests/fixtures/harnesses/fake_pi_rpc.py'
 FAKE_CODEX = Path(__file__).resolve().parents[3] / 'tests/fixtures/harnesses/fake_codex_app_server.py'
 SDK_WORKER = (
-    Path(__file__).resolve().parents[3] / 'src/hyprial/daemon/impl/harnesses/agent_sdk/_agent_sdk_worker.py'
+    Path(__file__).resolve().parents[3] / 'src/mobe/core/edge/adapters/harness/agent_sdk/_agent_sdk_worker.py'
 )
 
 
@@ -80,7 +80,7 @@ def test_sync_session_refs_ignores_harnesses_absent_from_desired_state(
 def test_sync_session_refs_skips_the_write_when_nothing_changed(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
+    from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow
 
     store = DesiredStateStore(tmp_path / "desired-state.json")
     store.upsert_harness(_pi_spec())
@@ -101,7 +101,7 @@ def test_sync_session_refs_skips_the_write_when_nothing_changed(
 
 
 def test_operator_restart_clears_the_persisted_ref(tmp_path: Path) -> None:
-    """`hyprial agent start` replaces the whole spec (ref absent) -- the operator's
+    """`mobe agent start` replaces the whole spec (ref absent) -- the operator's
     escape hatch to a deliberately fresh session must keep working."""
 
     store = DesiredStateStore(tmp_path / "desired-state.json")
@@ -742,7 +742,7 @@ def test_claude_worker_pins_a_fresh_session_id(tmp_path: Path) -> None:
     result = _run_sdk_worker(
         _clean_env(
             PYTHONPATH=str(tmp_path),
-            HYPRIAL_AGENT_SDK_OPTIONS=json.dumps({"sessionId": "minted-id"}),
+            MOBE_AGENT_SDK_OPTIONS=json.dumps({"sessionId": "minted-id"}),
             FAKE_SDK_RECORD=str(record),
         )
     )
@@ -760,7 +760,7 @@ def test_claude_worker_resumes_a_stored_session_id(tmp_path: Path) -> None:
     result = _run_sdk_worker(
         _clean_env(
             PYTHONPATH=str(tmp_path),
-            HYPRIAL_AGENT_SDK_OPTIONS=json.dumps({"resume": "stored-id"}),
+            MOBE_AGENT_SDK_OPTIONS=json.dumps({"resume": "stored-id"}),
             FAKE_SDK_RECORD=str(record),
         )
     )
@@ -780,7 +780,7 @@ def test_claude_worker_dead_resume_fails_without_replacement(
     result = _run_sdk_worker(
         _clean_env(
             PYTHONPATH=str(tmp_path),
-            HYPRIAL_AGENT_SDK_OPTIONS=json.dumps({"resume": "dead-id"}),
+            MOBE_AGENT_SDK_OPTIONS=json.dumps({"resume": "dead-id"}),
             FAKE_SDK_RECORD=str(record),
             FAKE_SDK_DEAD_RESUME="dead-id",
         )
@@ -830,7 +830,7 @@ def test_claude_process_holder_selects_session_id_then_resume(
         return object()
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.agent_sdk.create_claude_sdk_client", capture
+        "mobe.core.edge.adapters.harness.agent_sdk.create_claude_sdk_client", capture
     )
 
     class _IdleClient:

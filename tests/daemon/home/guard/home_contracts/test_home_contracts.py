@@ -13,25 +13,25 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.daemon.impl.configuration.network_profile as network_profile
-import hyprial.shell.impl.login.flow as login
-from hyprial.daemon.impl.configuration import identity as daemon_identity
-from hyprial.daemon.impl.configuration.home_guard import (
+import mobe.core.app.configuration.network_profile as network_profile
+import mobe.core.app.login.flow as login
+from mobe.core.app.configuration import identity as daemon_identity
+from mobe.core.app.configuration.home_guard import (
     ActiveDaemonHeartbeat,
-    HYPRIALHomeInUse,
+    MOBEHomeInUse,
     claim_wait_timeout_from_environment,
     keepalive_duration_from_environment,
 )
-from hyprial.daemon.impl.mcp.channel.ownership import _OwnerProcessStatus
-from hyprial.kernel import (
-    HYPRIALHomeNotInitialized,
+from mobe.core.edge.api.mcp.channel.ownership import _OwnerProcessStatus
+from mobe.kernel import (
+    MOBEHomeNotInitialized,
     PrivateAccessUnsupported,
-    configured_hyprial_home,
-    default_hyprial_home,
-    initialize_hyprial_home,
+    configured_mobe_home,
+    default_mobe_home,
+    initialize_mobe_home,
     link_directory,
     posix_metadata_enforced,
-    require_initialized_hyprial_home,
+    require_initialized_mobe_home,
 )
 
 from ..support import (
@@ -48,9 +48,9 @@ from ..support import (
     _wait_for,
     _write_record,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.commands.adapter.lark_auth as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.commands.adapter.lark_auth as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_non_init_command_rejects_missing_environment_home(tmp_path: Path) -> None:
@@ -60,17 +60,17 @@ def test_non_init_command_rejects_missing_environment_home(tmp_path: Path) -> No
     result = CliRunner().invoke(
         _cli_root_app,
         ["daemon", "status", "--json"],
-        env={"HYPRIAL_HOME": str(home), "HARNESS_STATE_DIR": str(state)},
+        env={"MOBE_HOME": str(home), "HARNESS_STATE_DIR": str(state)},
     )
 
     assert result.exit_code == 1
     payload = json.loads(result.stdout)
-    assert payload["code"] == "HYPRIAL_HOME_NOT_INITIALIZED"
+    assert payload["code"] == "MOBE_HOME_NOT_INITIALIZED"
     assert str(home.resolve()) in payload["error"]
-    assert "HYPRIAL_HOME environment variable" in payload["error"]
+    assert "MOBE_HOME environment variable" in payload["error"]
     assert payload["data"] == {
         "path": str(home.resolve()),
-        "source": "HYPRIAL_HOME environment variable",
+        "source": "MOBE_HOME environment variable",
     }
     assert not home.exists()
     assert not state.exists()
@@ -79,7 +79,7 @@ def test_non_init_command_rejects_missing_environment_home(tmp_path: Path) -> No
 def test_non_init_command_names_default_home_source(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.delenv("HYPRIAL_HOME", raising=False)
+    monkeypatch.delenv("MOBE_HOME", raising=False)
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
@@ -87,8 +87,8 @@ def test_non_init_command_names_default_home_source(
 
     assert result.exit_code == 1
     payload = json.loads(result.stdout)
-    assert str((tmp_path / ".hyprial").resolve()) in payload["error"]
-    assert "default value (~/.hyprial)" in payload["error"]
+    assert str((tmp_path / ".mobe").resolve()) in payload["error"]
+    assert "default value (~/.mobe)" in payload["error"]
 
 
 def test_version_succeeds_without_creating_default_home(
@@ -96,10 +96,10 @@ def test_version_succeeds_without_creating_default_home(
 ) -> None:
     """Allen's 2026-09-14 ruling: version works before initialization."""
 
-    monkeypatch.delenv("HYPRIAL_HOME", raising=False)
+    monkeypatch.delenv("MOBE_HOME", raising=False)
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hyprial"
+    home = tmp_path / ".mobe"
 
     result = CliRunner().invoke(_cli_root_app, ["version", "--json"])
 
@@ -112,48 +112,48 @@ def test_version_succeeds_without_creating_default_home(
 def test_present_new_home_is_the_runtime_default(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.delenv("HYPRIAL_HOME", raising=False)
+    monkeypatch.delenv("MOBE_HOME", raising=False)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    current = tmp_path / ".hyprial"
+    current = tmp_path / ".mobe"
     current.mkdir()
 
-    assert default_hyprial_home() == (
+    assert default_mobe_home() == (
         current.resolve(),
-        "default value (~/.hyprial)",
+        "default value (~/.mobe)",
     )
 
 
 def test_non_directory_new_home_fails_loudly(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.delenv("HYPRIAL_HOME", raising=False)
+    monkeypatch.delenv("MOBE_HOME", raising=False)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    current = tmp_path / ".hyprial"
+    current = tmp_path / ".mobe"
     current.write_text("not a directory", encoding="utf-8")
 
-    with pytest.raises(HYPRIALHomeNotInitialized) as caught:
-        require_initialized_hyprial_home()
+    with pytest.raises(MOBEHomeNotInitialized) as caught:
+        require_initialized_mobe_home()
 
     assert getattr(caught.value, "path", None) == current.resolve()
-    assert getattr(caught.value, "source", None) == "default value (~/.hyprial)"
+    assert getattr(caught.value, "source", None) == "default value (~/.mobe)"
 
 
 def test_default_home_consumers_share_the_new_home_without_runtime_fallback(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    current = (tmp_path / ".hyprial").resolve()
+    current = (tmp_path / ".mobe").resolve()
     env: dict[str, str] = {}
 
     assert login.credential_path(env).parents[1] == current
-    assert configured_hyprial_home(env)[0] == current
+    assert configured_mobe_home(env)[0] == current
     assert daemon_identity._settings_path(env, None).parent == current
     assert network_profile.profile_path(env).parent == current
     assert _cli_owner_1._canonical_lark_auth_state_path().parents[1] == current
 
 
 def test_default_home_selection_has_one_source_authority() -> None:
-    root = Path(__file__).resolve().parents[5] / 'src/hyprial'
+    root = Path(__file__).resolve().parents[5] / 'src/mobe'
     bypasses = []
     authorities = {
         root / "kernel" / "impl" / "configuration" / "home.py",
@@ -163,8 +163,8 @@ def test_default_home_selection_has_one_source_authority() -> None:
         if path.suffix not in {".py", ".ts"} or path in authorities:
             continue
         for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            python_bypass = "Path.home()" in line and '".hyprial"' in line
-            typescript_bypass = "process.env.HOME" in line and ".hyprial" in line
+            python_bypass = "Path.home()" in line and '".mobe"' in line
+            typescript_bypass = "process.env.HOME" in line and ".mobe" in line
             if python_bypass or typescript_bypass:
                 bypasses.append(f"{path.relative_to(root)}:{line_number}")
     assert bypasses == []
@@ -187,7 +187,7 @@ def test_fresh_other_pid_blocks_and_reports_that_pid(tmp_path: Path) -> None:
         encoding="utf-8",
     )
 
-    with pytest.raises(HYPRIALHomeInUse, match=r"pid 222") as caught:
+    with pytest.raises(MOBEHomeInUse, match=r"pid 222") as caught:
         guard.claim()
 
     assert caught.value.pid == 222
@@ -263,7 +263,7 @@ def test_claim_fails_fast_when_the_owner_heartbeat_advances(
         process_status=lambda _pid, _identity: _OwnerProcessStatus.ALIVE,
     )
 
-    with pytest.raises(HYPRIALHomeInUse, match=r"pid 222"):
+    with pytest.raises(MOBEHomeInUse, match=r"pid 222"):
         guard.claim()
 
 
@@ -287,12 +287,12 @@ def test_own_pid_is_never_rejected_by_its_fresh_heartbeat(tmp_path: Path) -> Non
 def test_keepalive_duration_is_configurable_and_validated(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.delenv("HYPRIAL_DAEMON_KEEPALIVE_DURATION", raising=False)
+    monkeypatch.delenv("MOBE_DAEMON_KEEPALIVE_DURATION", raising=False)
     assert keepalive_duration_from_environment() == 5.0
-    monkeypatch.setenv("HYPRIAL_DAEMON_KEEPALIVE_DURATION", "0.25")
+    monkeypatch.setenv("MOBE_DAEMON_KEEPALIVE_DURATION", "0.25")
     assert keepalive_duration_from_environment() == 0.25
     for invalid in ("0", "-1", "nan", "not-a-number"):
-        monkeypatch.setenv("HYPRIAL_DAEMON_KEEPALIVE_DURATION", invalid)
+        monkeypatch.setenv("MOBE_DAEMON_KEEPALIVE_DURATION", invalid)
         with pytest.raises(ValueError, match="must be a positive number"):
             keepalive_duration_from_environment()
 
@@ -300,12 +300,12 @@ def test_keepalive_duration_is_configurable_and_validated(
 def test_claim_wait_timeout_is_configurable_and_validated(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.delenv("HYPRIAL_DAEMON_LOCK_WAIT_TIMEOUT", raising=False)
+    monkeypatch.delenv("MOBE_DAEMON_LOCK_WAIT_TIMEOUT", raising=False)
     assert claim_wait_timeout_from_environment() == 15.0
-    monkeypatch.setenv("HYPRIAL_DAEMON_LOCK_WAIT_TIMEOUT", "0")
+    monkeypatch.setenv("MOBE_DAEMON_LOCK_WAIT_TIMEOUT", "0")
     assert claim_wait_timeout_from_environment() == 0.0
     for invalid in ("-1", "inf", "nan", "not-a-number"):
-        monkeypatch.setenv("HYPRIAL_DAEMON_LOCK_WAIT_TIMEOUT", invalid)
+        monkeypatch.setenv("MOBE_DAEMON_LOCK_WAIT_TIMEOUT", invalid)
         with pytest.raises(ValueError, match="must be a non-negative number"):
             claim_wait_timeout_from_environment()
 
@@ -369,7 +369,7 @@ def test_malformed_record_is_replaced_atomically(tmp_path: Path) -> None:
 
 def test_two_daemons_share_one_home_then_real_exit_allows_takeover(
 ) -> None:
-    with tempfile.TemporaryDirectory(prefix="hyprial-hg-", dir=_short_temp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-hg-", dir=_short_temp_root()) as raw:
         root = Path(raw)
         home = root / "home"
         home.mkdir()
@@ -387,7 +387,7 @@ def test_two_daemons_share_one_home_then_real_exit_allows_takeover(
             _startup, _rejection, blocked, _phases = _run_blocked_daemon(second_env)
             assert blocked.returncode == 1, blocked
             payload = json.loads(blocked.stdout)
-            assert payload["code"] == "HYPRIAL_HOME_IN_USE"
+            assert payload["code"] == "MOBE_HOME_IN_USE"
             assert payload["data"]["pid"] == first.pid
             assert str(first.pid) in payload["error"]
 
@@ -534,7 +534,7 @@ def test_unverifiable_owner_still_alerts_on_the_fail_safe_side(
 def test_fresh_record_blocks_via_home_in_use_without_duplicate_alert(
     tmp_path: Path,
 ) -> None:
-    """A fresh heartbeat already fails loudly through HYPRIALHomeInUse;
+    """A fresh heartbeat already fails loudly through MOBEHomeInUse;
     duplicate detection must stay out of that path."""
 
     home = tmp_path / "home"
@@ -549,7 +549,7 @@ def test_fresh_record_blocks_via_home_in_use_without_duplicate_alert(
         detected=detected,
     )
 
-    with pytest.raises(HYPRIALHomeInUse, match=r"pid 222"):
+    with pytest.raises(MOBEHomeInUse, match=r"pid 222"):
         guard.claim()
     assert detected == []
 
@@ -666,7 +666,7 @@ def test_a_stalled_live_owner_is_rejected_not_taken_over() -> None:
     """
     stall_seconds = 4.0
     assert 2 * 1.0 < stall_seconds < 2 * CLAIMER_KEEPALIVE_SECONDS
-    with tempfile.TemporaryDirectory(prefix="hyprial-hg-", dir=_short_temp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-hg-", dir=_short_temp_root()) as raw:
         root = Path(raw)
         home = root / "home"
         home.mkdir()
@@ -692,7 +692,7 @@ def test_a_stalled_live_owner_is_rejected_not_taken_over() -> None:
             stopped = False
             assert blocked.returncode == 1, blocked
             payload = json.loads(blocked.stdout)
-            assert payload["code"] == "HYPRIAL_HOME_IN_USE"
+            assert payload["code"] == "MOBE_HOME_IN_USE"
             assert payload["data"]["pid"] == first.pid
             marker = json.loads((home / ".active_daemon").read_text(encoding="utf-8"))
             assert marker["pid"] == first.pid
@@ -712,10 +712,10 @@ def test_pre_readiness_delay_cannot_consume_the_rejection_budget() -> None:
     the byte.  If the rejection clock were restarted at process creation --
     or the handshake deleted -- the delay would blow the rejection budget
     and redden this test (the exact shape CI reddened on, tasks
-    10155 / 10285, where interpreter + ``import hyprial.cli`` under the
+    10155 / 10285, where interpreter + ``import mobe.cli`` under the
     2-CPU quota consumed the old single 15s budget).
     """
-    with tempfile.TemporaryDirectory(prefix="hyprial-hg-", dir=_short_temp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-hg-", dir=_short_temp_root()) as raw:
         root = Path(raw)
         home = root / "home"
         home.mkdir()
@@ -734,7 +734,7 @@ def test_pre_readiness_delay_cannot_consume_the_rejection_budget() -> None:
             # The whole planted delay must land in the startup phase...
             assert startup_seconds >= delay, (startup_seconds, delay)
             # ...which leaves the rejection phase its full budget: the fast
-            # HYPRIAL_HOME_IN_USE rejection still completes within it.
+            # MOBE_HOME_IN_USE rejection still completes within it.
             assert rejection_seconds < HOME_GUARD_REJECTION_BUDGET_SECONDS, (
                 startup_seconds,
                 rejection_seconds,
@@ -743,7 +743,7 @@ def test_pre_readiness_delay_cannot_consume_the_rejection_budget() -> None:
             )
             assert blocked.returncode == 1, blocked
             payload = json.loads(blocked.stdout)
-            assert payload["code"] == "HYPRIAL_HOME_IN_USE"
+            assert payload["code"] == "MOBE_HOME_IN_USE"
             assert payload["data"]["pid"] == first.pid
         finally:
             _stop_daemon(first)
@@ -756,10 +756,10 @@ def test_initialize_and_home_guard_reject_linked_home_and_harden_real_home(
     target.mkdir()
     linked = tmp_path / "linked-home"
     link_directory(target, linked)
-    monkeypatch.setenv("HYPRIAL_HOME", str(linked))
+    monkeypatch.setenv("MOBE_HOME", str(linked))
 
     with pytest.raises(PrivateAccessUnsupported):
-        initialize_hyprial_home(ensure_dispatch_policy=lambda _path: None)
+        initialize_mobe_home(ensure_dispatch_policy=lambda _path: None)
     assert list(target.iterdir()) == []
 
     guard = ActiveDaemonHeartbeat(
@@ -777,12 +777,12 @@ def test_initialize_and_home_guard_reject_linked_home_and_harden_real_home(
     real_home.mkdir()
     if posix_metadata_enforced():
         real_home.chmod(0o755)
-    monkeypatch.setenv("HYPRIAL_HOME", str(real_home))
-    initialize_hyprial_home(ensure_dispatch_policy=lambda _path: None)
+    monkeypatch.setenv("MOBE_HOME", str(real_home))
+    initialize_mobe_home(ensure_dispatch_policy=lambda _path: None)
     if posix_metadata_enforced():
         assert real_home.stat().st_mode & 0o777 == 0o700
 
-    from hyprial.daemon.impl.configuration.ownership import DaemonStateOwnershipFence
+    from mobe.core.app.configuration.ownership import DaemonStateOwnershipFence
 
     with pytest.raises(PrivateAccessUnsupported):
         DaemonStateOwnershipFence.acquire(linked)
@@ -796,11 +796,11 @@ def test_initialize_and_home_guard_reject_linked_home_and_harden_real_home(
 def test_env_configured_home_and_state_dir_preserve_links_and_reparse_for_hard_gates(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from hyprial.daemon.impl.application.onboarding.bootstrap.wire import BootstrapWireHost
-    from hyprial.daemon.impl.configuration.ownership import DaemonStateOwnershipFence
-    from hyprial.kernel import (
+    from mobe.core.app.application.onboarding.bootstrap.wire import BootstrapWireHost
+    from mobe.core.app.configuration.ownership import DaemonStateOwnershipFence
+    from mobe.kernel import (
         configured_harness_state_dir,
-        configured_hyprial_home,
+        configured_mobe_home,
         manysys,
     )
 
@@ -815,24 +815,24 @@ def test_env_configured_home_and_state_dir_preserve_links_and_reparse_for_hard_g
     link_directory(real_state, linked_state)
 
     env_linked = {
-        "HYPRIAL_HOME": str(linked_home),
+        "MOBE_HOME": str(linked_home),
         "HARNESS_STATE_DIR": str(linked_state),
     }
-    selected_home, _ = configured_hyprial_home(env_linked)
+    selected_home, _ = configured_mobe_home(env_linked)
     selected_state = configured_harness_state_dir(env_linked)
     assert selected_home == Path(os.path.abspath(linked_home))
     assert selected_state == Path(os.path.abspath(linked_state))
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(linked_home))
+    monkeypatch.setenv("MOBE_HOME", str(linked_home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(linked_state))
     with pytest.raises(PrivateAccessUnsupported):
-        require_initialized_hyprial_home()
+        require_initialized_mobe_home()
     with pytest.raises(PrivateAccessUnsupported):
-        initialize_hyprial_home(ensure_dispatch_policy=lambda _path: None)
+        initialize_mobe_home(ensure_dispatch_policy=lambda _path: None)
     assert list(real_home.iterdir()) == []
 
     guard = ActiveDaemonHeartbeat(
-        configured_hyprial_home()[0],
+        configured_mobe_home()[0],
         keepalive_duration=5.0,
         claim_wait_timeout=0.0,
         pid=111,
@@ -848,7 +848,7 @@ def test_env_configured_home_and_state_dir_preserve_links_and_reparse_for_hard_g
 
     with pytest.raises(ValueError, match="not symlinks"):
         BootstrapWireHost.open(
-            configured_hyprial_home()[0],
+            configured_mobe_home()[0],
             state_dir=configured_harness_state_dir(),
         )
 
@@ -860,15 +860,15 @@ def test_env_configured_home_and_state_dir_preserve_links_and_reparse_for_hard_g
     nested_state.mkdir(mode=0o700, parents=True)
     link_directory(real_tree, linked_parent)
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(linked_parent / "inner" / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(linked_parent / "inner" / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(linked_parent / "inner" / "state"))
     with pytest.raises(PrivateAccessUnsupported):
-        require_initialized_hyprial_home()
+        require_initialized_mobe_home()
     with pytest.raises(PrivateAccessUnsupported):
-        initialize_hyprial_home(ensure_dispatch_policy=lambda _path: None)
+        initialize_mobe_home(ensure_dispatch_policy=lambda _path: None)
     with pytest.raises(PrivateAccessUnsupported):
         ActiveDaemonHeartbeat(
-            configured_hyprial_home()[0],
+            configured_mobe_home()[0],
             keepalive_duration=5.0,
             claim_wait_timeout=0.0,
             pid=111,
@@ -887,18 +887,18 @@ def test_env_configured_home_and_state_dir_preserve_links_and_reparse_for_hard_g
         "path_is_reparse",
         lambda info: info.st_ino in reparse_inos,
     )
-    monkeypatch.setenv("HYPRIAL_HOME", str(reparse_home))
+    monkeypatch.setenv("MOBE_HOME", str(reparse_home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(reparse_state))
 
-    assert configured_hyprial_home()[0] == Path(os.path.abspath(reparse_home))
+    assert configured_mobe_home()[0] == Path(os.path.abspath(reparse_home))
     assert configured_harness_state_dir() == Path(os.path.abspath(reparse_state))
     with pytest.raises(PrivateAccessUnsupported):
-        require_initialized_hyprial_home()
+        require_initialized_mobe_home()
     with pytest.raises(PrivateAccessUnsupported):
-        initialize_hyprial_home(ensure_dispatch_policy=lambda _path: None)
+        initialize_mobe_home(ensure_dispatch_policy=lambda _path: None)
     with pytest.raises(PrivateAccessUnsupported):
         ActiveDaemonHeartbeat(
-            configured_hyprial_home()[0],
+            configured_mobe_home()[0],
             keepalive_duration=5.0,
             claim_wait_timeout=0.0,
             pid=111,
@@ -909,7 +909,7 @@ def test_env_configured_home_and_state_dir_preserve_links_and_reparse_for_hard_g
 
 
 def test_cli_entry_applies_private_umask() -> None:
-    from hyprial.shell.impl.worker_context import apply_process_umask
+    from mobe.core.app.bootstrap.impl.worker_context import apply_process_umask
 
     previous = apply_process_umask()
     try:

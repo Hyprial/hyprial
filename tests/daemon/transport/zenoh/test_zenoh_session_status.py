@@ -14,9 +14,9 @@ from __future__ import annotations
 import socket
 import time
 
-from hyprial.daemon.impl.transport.zenoh import transport as transport_module
-from hyprial.daemon.impl.transport.zenoh.config import ZenohConfig
-from hyprial.daemon.impl.transport.zenoh.transport import ZenohTransport
+from mobe.core.edge.adapters.transport.transport.zenoh import transport as transport_module
+from mobe.core.edge.adapters.transport.transport.zenoh.config import ZenohConfig
+from mobe.core.edge.adapters.transport.transport.zenoh.transport import ZenohTransport
 
 
 def _endpoint() -> str:

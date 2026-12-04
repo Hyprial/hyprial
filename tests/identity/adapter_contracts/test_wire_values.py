@@ -5,9 +5,9 @@ from dataclasses import replace
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-import hyprial.identity as identity
-from hyprial.identity import interface
-from hyprial.identity.impl.adapter_contracts.claims import sign_claim_receipt
+import mobe.identity as identity
+from mobe.identity import interface
+from mobe.core.domain.cells.adapter_contracts.claims import sign_claim_receipt
 
 
 def test_adapter_projections_are_the_same_objects_through_both_public_faces():
@@ -50,7 +50,7 @@ def test_lease_reference_keeps_the_signed_digest_and_expiry():
             key.public_key().public_bytes_raw()).decode(), signature_b64="",
     )
     lease = replace(lease, signature_b64=base64.b64encode(key.sign(
-        b"hyprial-org-authorization-lease-v1\0" + lease.signed_body())).decode())
+        b"mobe-org-authorization-lease-v1\0" + lease.signed_body())).decode())
     restored = identity.OrganizationAuthorizationLeaseV1.from_bytes(lease.to_bytes())
     restored.verify(now_ms=1500, required_scope=("chat.read",))
     ref = restored.ref(operation_id="op", use_nonce="use")

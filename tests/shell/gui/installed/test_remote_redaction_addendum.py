@@ -8,21 +8,21 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.shell.impl.gui import worktree as auto_worktree
-from hyprial.shell.impl.gui.errors import GuiError
-from hyprial.shell.impl.gui.install import dev_source
+from mobe.gui import worktree as auto_worktree
+from mobe.gui.errors import GuiError
+from mobe.gui.install import dev_source
 
-_CLEAN = "https://example.invalid/hyprial.git"
+_CLEAN = "https://example.invalid/mobe.git"
 
 
 @pytest.mark.parametrize(
     ("configured", "expected"),
     [
-        ("https://user:s3cr3t@example.invalid/hyprial.git", _CLEAN),
-        ("https://s3cr3t@example.invalid/hyprial.git", _CLEAN),
-        ("https://example.invalid/hyprial.git?token=s3cr3t", _CLEAN),
-        ("https://example.invalid/hyprial.git#s3cr3t", _CLEAN),
-        ("git:s3cr3t@example.invalid:hyprial.git", "example.invalid:hyprial.git"),
+        ("https://user:s3cr3t@example.invalid/mobe.git", _CLEAN),
+        ("https://s3cr3t@example.invalid/mobe.git", _CLEAN),
+        ("https://example.invalid/mobe.git?token=s3cr3t", _CLEAN),
+        ("https://example.invalid/mobe.git#s3cr3t", _CLEAN),
+        ("git:s3cr3t@example.invalid:mobe.git", "example.invalid:mobe.git"),
     ],
 )
 def test_cache_conflict_redacts_a_secret_configured_remote(
@@ -50,12 +50,12 @@ def test_cache_conflict_redacts_a_secret_configured_remote(
 @pytest.mark.parametrize(
     ("remote", "expected"),
     [
-        ("https://user:s3cr3t@example.invalid/hyprial.git", _CLEAN),
-        ("https://example.invalid/hyprial.git?token=s3cr3t", _CLEAN),
-        ("https://example.invalid/hyprial.git#s3cr3t", _CLEAN),
-        ("git:s3cr3t@example.invalid:hyprial.git", "example.invalid:hyprial.git"),
-        ("ssh://git@example.invalid/hyprial.git", "ssh://git@example.invalid/hyprial.git"),
-        ("git@example.invalid:hyprial.git", "git@example.invalid:hyprial.git"),
+        ("https://user:s3cr3t@example.invalid/mobe.git", _CLEAN),
+        ("https://example.invalid/mobe.git?token=s3cr3t", _CLEAN),
+        ("https://example.invalid/mobe.git#s3cr3t", _CLEAN),
+        ("git:s3cr3t@example.invalid:mobe.git", "example.invalid:mobe.git"),
+        ("ssh://git@example.invalid/mobe.git", "ssh://git@example.invalid/mobe.git"),
+        ("git@example.invalid:mobe.git", "git@example.invalid:mobe.git"),
     ],
 )
 def test_auto_worktree_payload_redacts_its_own_remote(

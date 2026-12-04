@@ -2,8 +2,8 @@
 
 org-improver, 2026-09-24: every claude-tier (Agent SDK) node stayed
 ``requested`` until its deadline. The worker is pre-authorized for the
-harness-bridge MCP tools only (``strictMcpConfig`` + ``allowedTools``), and
-``hyprial workflow complete`` needs Bash, which a headless worker has no way
+mobe MCP tools only (``strictMcpConfig`` + ``allowedTools``), and
+``mobe workflow complete`` needs Bash, which a headless worker has no way
 to get approved. The worker's MCP server now carries ``workflow_complete`` /
 ``workflow_fail``; they sign with the worker's fixed ``(actor, sessionRef)``
 exactly as the CLI does, so the daemon's owner fence is what decides.
@@ -20,9 +20,9 @@ import pytest
 from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.harnesses.worker_channel import WORKER_HARNESS_TOOLS, build_worker_channel
-from hyprial.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.runtime.harness.worker_channel import WORKER_HARNESS_TOOLS, build_worker_channel
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
 from tests.daemon.channels.mcp.contracts.test_mcp_delegate_removed import make_daemon
 
 WORKER = "agent:op:node-1:pac-worker"
@@ -86,7 +86,7 @@ async def test_worker_tool_sends_the_workers_own_identity(tool: str, method: str
         result = await client.call_tool(tool, ARGS)
 
     assert result.is_error is not True
-    # The same request shape `hyprial workflow complete` sends from a worker:
+    # The same request shape `mobe workflow complete` sends from a worker:
     # the node coordinates plus the daemon-bound session identity, nothing
     # the caller could use to claim someone else's node.
     assert recorder.calls == [(method, {**ARGS, "actor": WORKER, "sessionRef": SESSION})]
@@ -153,21 +153,21 @@ def test_a_managed_worker_is_pre_authorized_for_the_workflow_tools(tmp_path: Pat
     channel = build_worker_channel(
         actor=WORKER,
         session_ref=SESSION,
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=tmp_path / "state",
     )
-    assert "mcp__harness-bridge__workflow_complete" in channel.allowed_tools
-    assert "mcp__harness-bridge__workflow_fail" in channel.allowed_tools
+    assert "mcp__mobe__workflow_complete" in channel.allowed_tools
+    assert "mcp__mobe__workflow_fail" in channel.allowed_tools
 
 
 @pytest.mark.anyio
 async def test_the_worker_stdio_server_is_the_one_with_workflow_tools(monkeypatch) -> None:
-    """Assembly point: the module-private `hyprial.daemon.impl.mcp.entry
+    """Assembly point: the module-private `mobe.core.edge.api.mcp.entry
     agent-channel` entry runs serve_worker_stdio, so
     that is where the tools must be switched on -- not only in a test's own
     create_mcp_server call."""
 
-    import hyprial.daemon.impl.mcp.server as server_module
+    import mobe.core.edge.api.mcp.server as server_module
 
     built: list[dict[str, Any]] = []
     real = server_module.create_mcp_server

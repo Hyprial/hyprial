@@ -59,9 +59,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-from hyprial.daemon.impl.delivery import DEFAULT_BODY_RETENTION_MS
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.app.composition.conversations import compose_conversation_recorder
+from mobe.core.domain.messaging.delivery import DEFAULT_BODY_RETENTION_MS
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.acceptance.acceptance_support import (
     DAY_MS,
     OUTAGE_MODES,

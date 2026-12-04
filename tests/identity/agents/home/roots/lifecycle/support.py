@@ -9,18 +9,18 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     AgentRegistry,
     SecretResolver,
     SecretSource,
 )
-from hyprial.identity.impl.agents.actor._core import AgentActor
-from hyprial.kernel.impl.contracts.ports import PortCommandRejected
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.composition import (
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+from mobe.kernel.impl.contracts.ports import PortCommandRejected
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.composition import (
     DomainCommandError,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 from tests.support.actor_hosts import new_actor_host
 from tests.support.runtime.environment import UNIT_USER_ID
@@ -40,9 +40,9 @@ def _close_application(application: DaemonApplication) -> None:
 def _isolated_environment(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "process-home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "process-home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "process-state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     yield
     while _OPEN_APPLICATIONS:
         _close_application(_OPEN_APPLICATIONS[-1])
@@ -63,7 +63,7 @@ def _registry(tmp_path: Path, *, owner: str = "owner") -> AgentRegistry:
             tmp_path / "state" / "agents.sqlite3",
             owner=owner,
             machine="node",
-            hyprial_home=home,
+            mobe_home=home,
         )
     )
 
@@ -91,7 +91,7 @@ def _application(tmp_path: Path) -> DaemonApplication:
         socket_path=tmp_path / "daemon.sock",
         node_id="node",
         owner="owner", user_id=UNIT_USER_ID,
-        hyprial_home=home,
+        mobe_home=home,
     **_deep_module_daemon_dependencies())
     application._inbox = EmptyInbox()  # type: ignore[assignment]
     application._harnesses = EmptyHarnesses()  # type: ignore[assignment]
@@ -193,7 +193,7 @@ def _configured_launch_actor(
         auth.write_bytes(seeded_codex_auth)
         auth.chmod(0o600)
     events = _AgentEvents()
-    from hyprial.daemon.impl.harnesses.codex.native_env import prepare_codex_runtime_context
+    from mobe.core.edge.adapters.harness.codex.native_env import prepare_codex_runtime_context
 
     actor = AgentActor(
         registry,

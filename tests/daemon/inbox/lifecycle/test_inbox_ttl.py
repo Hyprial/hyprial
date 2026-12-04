@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     HoldPolicy,
@@ -312,7 +312,7 @@ def test_prune_notifies_original_sender_once_without_message_body(
         [(target_node, notice)] = transport.notices
         assert target_node == "sender-origin-node"
         assert notice.recipient == message.sender
-        assert notice.sender == "system:hyprial:recipient-node"
+        assert notice.sender == "system:mobe:recipient-node"
         assert notice.intent == "system"
         assert notice.lifecycle is DeliveryLifecycle.ONLINE_ONLY
         assert notice.conversation_id == message.conversation_id
@@ -354,7 +354,7 @@ def test_prune_notice_falls_back_to_canonical_sender_node(tmp_path: Path) -> Non
         (
             _message(
                 "msg-system-reply",
-                sender="system:hyprial:sender-node",
+                sender="system:mobe:sender-node",
                 intent="reply",
             ),
             False,

@@ -13,10 +13,10 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import ipc_errors
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 PAYLOAD = b'{"claudeAiOauth": {"accessToken": "test-only"}}\n'
 
@@ -44,7 +44,7 @@ def operator_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.delenv("PI_CODING_AGENT_DIR", raising=False)
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
     return home
 
 
@@ -130,7 +130,7 @@ def test_a_worker_shell_cannot_change_the_machine_default(
     arguments: tuple[str, ...],
 ) -> None:
     _seed_host_login(operator_home)
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:owner:node:self")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:owner:node:self")
 
     result = _invoke(*arguments)
 
@@ -142,7 +142,7 @@ def test_a_worker_shell_cannot_change_the_machine_default(
 def test_a_worker_shell_may_still_read_the_default(
     operator_home: Path, capture: _Captured, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:owner:node:self")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:owner:node:self")
 
     result = _invoke("default", "--json")
 

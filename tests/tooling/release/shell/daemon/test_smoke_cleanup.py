@@ -113,11 +113,11 @@ def _reap(ledger: Ledger, *processes: subprocess.Popen[bytes]) -> None:
 def test_the_fallback_never_signals_a_daemon_run_process_that_is_not_this_runs(tmp_path: Path, parent: Path, monkeypatch: pytest.MonkeyPatch, kind: str) -> None:
     smoke = load("smoke_bundle")
     real_carriers, real_kill = smoke.verify.carriers, os.kill
-    other_interpreter = tmp_path / "other" / "HyprialOS.app" / "Contents" / "Resources" / "runtime" / "bin" / "python3.12"
+    other_interpreter = tmp_path / "other" / "mobe.app" / "Contents" / "Resources" / "runtime" / "bin" / "python3.12"
     arguments = {
         "stale-record": ["daemon", "run"],
         "other-home": ["--home", str(tmp_path / "other-home"), "daemon", "run"],
-        "other-bundle": [str(other_interpreter), "-I", "-m", "hyprial.cli", "daemon", "run"],
+        "other-bundle": [str(other_interpreter), "-I", "-m", "mobe.cli", "daemon", "run"],
     }[kind]
     ledger = Ledger()
     decoy = _decoy(ledger, *arguments)
@@ -250,7 +250,7 @@ def test_pids_one_this_process_and_its_parent_are_never_identified(tmp_path: Pat
     smoke = load("smoke_bundle")
     interpreter = str(tmp_path / "bin" / "python3.12")
     far = 4_000_000
-    table = {1: f"{interpreter} -I -m hyprial.cli daemon run", os.getpid(): interpreter, os.getppid(): interpreter, far: f"{interpreter} -I -m hyprial.cli daemon run", far + 1: "/bin/sleep 5"}
+    table = {1: f"{interpreter} -I -m mobe.cli daemon run", os.getpid(): interpreter, os.getppid(): interpreter, far: f"{interpreter} -I -m mobe.cli daemon run", far + 1: "/bin/sleep 5"}
     monkeypatch.setattr(smoke.verify, "_commands", lambda: table)
     monkeypatch.setattr(smoke.verify, "_alive", lambda pid: True)
     held = smoke._Held(root=tmp_path, interpreter=interpreter, shells=[])

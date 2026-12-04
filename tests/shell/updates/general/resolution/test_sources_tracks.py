@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-import hyprial.daemon.impl.updates as updates
+import mobe.core.app.updates as updates
 from urllib.parse import urlsplit
 
 from .support import (
@@ -15,8 +15,8 @@ from .support import (
     _isolate_home,
     remote as remote,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 _FORGEJO_HOST = urlsplit(updates.FORGEJO_GIT_URL).hostname
 
@@ -43,7 +43,7 @@ def test_installation_git_url_ignores_known_pre_rename_sources(
 @pytest.mark.parametrize(
     "custom_url",
     (
-        "file:///srv/hyprial.git",
+        "file:///srv/mobe.git",
         "ssh://git@example.invalid/team/harness-bridge-py.git",
         "https://mirror.invalid/HyprialOS/harness-bridge-py.git",
         f"ssh://deploy@{_FORGEJO_HOST}/HyprialOS/harness-bridge-py.git",
@@ -197,4 +197,4 @@ def test_set_update_track_is_no_longer_a_command(
     assert not (tmp_path / "home" / "settings.json").exists()
     help_result = CliRunner().invoke(_cli_root_app, ["help", "--json"])
     assert help_result.exit_code == 0
-    assert "  hyprial set" not in json.loads(help_result.stdout)["usage"].splitlines()
+    assert "  mobe set" not in json.loads(help_result.stdout)["usage"].splitlines()

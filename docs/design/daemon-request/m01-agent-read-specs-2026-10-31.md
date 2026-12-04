@@ -10,14 +10,14 @@
 
 | CLI | method | 参数 | 结果 |
 | --- | --- | --- | --- |
-| `hyprial agent list [--inactive-since D] [--exclude-wf]` | `agent.list` | `inactiveSince`（秒数或 `<n><ms\|s\|m\|h\|d>`）、`excludeWf`（bool） | `ok`、`agents[]`、`agentsWithoutRoutine[]` |
-| `hyprial agent secret ls [ACTOR]` | `agent.secret.list` | `actor`（可省略 / null / 非空串） | `ok`、`grants[]` |
+| `mobe agent list [--inactive-since D] [--exclude-wf]` | `agent.list` | `inactiveSince`（秒数或 `<n><ms\|s\|m\|h\|d>`）、`excludeWf`（bool） | `ok`、`agents[]`、`agentsWithoutRoutine[]` |
+| `mobe agent secret ls [ACTOR]` | `agent.secret.list` | `actor`（可省略 / null / 非空串） | `ok`、`grants[]` |
 
 两个方法均为 `unary`、`mutates=false`、`retry=safe`、`confirmation=none`、
 `http_exposed=true`、`audience=(local-operator, bound-agent)`，声明在
-`src/hyprial/daemon/impl/request_catalog/agent.py`。
+`src/mobe/core/edge/api/request_catalog/agent.py`。
 
-`hyprial agent secret list --agent X` 是另一条 CLI 能力（本地 secret store 元数据），
+`mobe agent secret list --agent X` 是另一条 CLI 能力（本地 secret store 元数据），
 不经过 daemon 的 `agent.secret.list`，本卡不迁移也不改变它。`agent secret ls` 返回的是
 **所选 agent 的 grant 清单**（省略 actor 时为该节点所有 agent 的 grant），不是 secret 值，
 也不是调用者的身份；目标 agent 只作为业务参数出现，没有 caller 参数。

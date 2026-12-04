@@ -7,8 +7,8 @@ from time import thread_time_ns
 
 import yaml
 
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
 USER = "user:tick-test"
 WORKER = "agent:tick-test:machine:worker"

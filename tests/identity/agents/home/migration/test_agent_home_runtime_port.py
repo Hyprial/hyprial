@@ -14,8 +14,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.identity.impl.agents.home import effects as effects_module
-from hyprial.identity.impl.agents.home.effects import (
+from mobe.core.runtime.agent.home import effects as effects_module
+from mobe.core.runtime.agent.home.effects import (
     AgentHomeEffect,
     AgentHomeEffectLane,
     PrepareRuntimeHome,
@@ -99,9 +99,9 @@ def test_home_effect_lane_without_a_preparer_makes_no_daemon_import() -> None:
     for node in ast.walk(ast.parse(inspect.getsource(effects_module))):
         if isinstance(node, ast.Import):
             for alias in node.names:
-                assert not alias.name.startswith("hyprial.daemon")
+                assert not alias.name.startswith("mobe.daemon")
         elif isinstance(node, ast.ImportFrom):
-            assert not (node.module or "").startswith("hyprial.daemon")
+            assert not (node.module or "").startswith("mobe.daemon")
 
 
 @pytest.mark.parametrize("harness", ["claude", "codex"])

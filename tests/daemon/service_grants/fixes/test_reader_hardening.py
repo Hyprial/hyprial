@@ -18,12 +18,12 @@ from typing import Any, cast
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.api import OrgFs
-from hyprial.daemon.impl.service_grants import ServiceGrantService, is_grant_effective, load_org_service_grants
-from hyprial.daemon.impl.service_grants import ipc as grant_ipc
-from hyprial.daemon.impl.service_grants import service as grant_service
-from hyprial.daemon.impl.service_grants.models import ServiceGrant
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFs
+from mobe.core.domain.cells.service_grants import ServiceGrantService, is_grant_effective, load_org_service_grants
+from mobe.core.domain.cells.service_grants import ipc as grant_ipc
+from mobe.core.domain.cells.service_grants import service as grant_service
+from mobe.core.domain.cells.service_grants.models import ServiceGrant
 
 from tests.daemon.org_membership.storage.support import FakeFacade
 from tests.daemon.service_grants.test_service_grants_core import (
@@ -99,7 +99,7 @@ def grant_documents(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     events = []
     now = [100]
     app = SimpleNamespace(
-        owner="user:bob", hyprial_home=tmp_path,
+        owner="user:bob", mobe_home=tmp_path,
         _require_orgfs_runtime=lambda: SimpleNamespace(facade=fs),
         _log=lambda _level, _component, event, **fields: events.append((event, fields)),
     )

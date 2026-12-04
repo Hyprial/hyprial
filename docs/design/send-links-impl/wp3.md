@@ -1,7 +1,7 @@
 # WP3 实施规格：summary 列、send/reply 必填、pending 只出摘要、read_body、settle_hint
 
 - 设计依据：[design-send-links-2026-10-14.md](../design-send-links-2026-10-14.md) §4.5、§7、§8.1、§9
-- 缝：`src/hyprial/daemon/impl/links/ports.py`（`SUMMARY_MAX_BYTES`、`IPC_MESSAGE_READ_BODY`、`IPC_MESSAGE_SETTLE_HINT`、`SettleHint`、`LinkGate`，名字不改）
+- 缝：`src/mobe/core/app/links/ports.py`（`SUMMARY_MAX_BYTES`、`IPC_MESSAGE_READ_BODY`、`IPC_MESSAGE_SETTLE_HINT`、`SettleHint`、`LinkGate`，名字不改）
 - 基线：集成分支 `refactor/org-structure-constrain` @ `177929d26`（WP0）
 - 本包只改 `src/` 与 `tests/`；`contract/` 由 WP8 同步（见 §6）
 
@@ -14,7 +14,7 @@ WP3 分两期提交，各开一个 PR 到集成分支。
 | A（增量） | `wp3/send-links` | 三表加 `summary` 列与迁移；summary 端到端持久化与上线；send/reply **有 summary 就按规则校验**（空、超长、非 UTF-8 均 `SUMMARY_REQUIRED`）；pending.list **新增** `summary`、`bodyBytes`、`kind`（保留 `message`）；新 IPC `message.read_body`、`message.settle_hint`；daemon 内部与 adapter 调用方全部带 summary | WP0 |
 | B（硬切） | `wp3/send-links-cut` | send/reply **缺 summary** 即 `SUMMARY_REQUIRED`；pending.list **去掉** `message`；改写依赖旧形状的现有测试 | WP3-A、WP5、WP6 已合并 |
 
-为什么分两期（实测，非推测）：在临时副本里只加两行「缺 summary 即拒」和删掉 pending 行的 `message`，跑 `tests/daemon tests/shell tests/kernel tests/integration tests/tooling/architecture`，扣除副本环境本身的失败后，新增失败 277 条：缺 summary 导致 272 条（41 个文件），删 `message` 导致 6 条。其中经 CLI `hyprial send`、MCP `harness_send`/`harness_reply`、codex/pi 载体的失败，修复代码属于 WP5/WP6，WP3 一个 PR 内无法变绿。A 期让 WP5/WP6 有可编码的 IPC 形状，B 期在它们之后翻转。这只是集成分支内的合并顺序，发布仍是一次硬切（R14），不是运行时影子模式。
+为什么分两期（实测，非推测）：在临时副本里只加两行「缺 summary 即拒」和删掉 pending 行的 `message`，跑 `tests/daemon tests/shell tests/kernel tests/integration tests/tooling/architecture`，扣除副本环境本身的失败后，新增失败 277 条：缺 summary 导致 272 条（41 个文件），删 `message` 导致 6 条。其中经 CLI `mobe send`、MCP `harness_send`/`harness_reply`、codex/pi 载体的失败，修复代码属于 WP5/WP6，WP3 一个 PR 内无法变绿。A 期让 WP5/WP6 有可编码的 IPC 形状，B 期在它们之后翻转。这只是集成分支内的合并顺序，发布仍是一次硬切（R14），不是运行时影子模式。
 
 明细（B 期要改的现有测试，`文件(条数)`）：`squire/addressing/routing/delivery/test_agent_bot_round2.py(28)`、`kernel/actors/identity/test_resolution.py(22)`、`squire/.../test_agent_bot_review.py(19)`、`routing/test_route_outbound.py(14)`、`squire/.../delivery/test_delivery.py(13)`、`integration/actor_preservation/delivery/channel/test_reply_settlement.py(11)`、`squire/.../test_agent_bot_dm.py(11)`、`adapters/lark/outbound/test_lark_submission_outcome_unknown.py(11)`、`application/transport/channel/delivery/test_delivery.py(10)`、`tooling/architecture/identity/test_sender_identity_gate.py(9)`、`identity/aliases/test_alias_input_surfaces.py(9)`、`delivery/message/test_authenticated_message_sender.py(8)`、`kernel/actors/identity/test_mailboxes.py(7)`、`integration/identity/contracts/test_identity_contract.py(7)`、`dispatch/without/test_dispatch_without_pac.py(7)`、`application/ports/test_daemon_capability_wiring.py(7)`，以及 25 个各 1 至 6 条的文件（`test_adapter_contracts`、`test_visibility_sender_canonical`、`test_target_kind_honesty`、`test_proxy_forward_attribution`、`test_route_attribution_targets`、`test_dispatch_gate`、`test_inbound_origin`、`test_lark_unknown_review_controls`、`test_agent_address_normalization`、`test_forward_as_actor`、`test_send_gate`、`test_agent_send_idempotency`、`test_interactive_session_fetch_contract`、`test_mcp_daemon_alignment`、`test_daemon_visibility_wiring`、`test_wire_delivery`、`test_worker_relay`、`test_local_first_self_node_delivery`、`test_sender_identity`、`test_lark_pending_notice_claim`、`test_receiver_guidance`、`test_pi_headless_worker_fetch_e2e`、`test_mcp_channel_owner_migration_e2e`、`channel/routing/test_routing`、`test_lark_daemon_idempotency`）。删 `message` 的 6 条：`channel/routing/test_routing.py::test_system_notice_is_returned_once_without_ack_or_fifo_settlement`、`channel/sessions/test_sessions.py::test_channel_session_registration_and_pending_read_are_daemon_authoritative`、`delivery/origin/test_inbound_origin.py` 两条、`integration/actor_preservation/delivery/channel/test_registration.py` 两条。B 期实施时以当时重跑的结果为准，上表只给量级。
 
@@ -26,29 +26,29 @@ WP3 分两期提交，各开一个 PR 到集成分支。
 
 | # | 文件 | 改动要点 | 行数（现→后，估） |
 | --- | --- | --- | --- |
-| 1 | `src/hyprial/daemon/impl/inbox/contracts/summary.py`（新建） | 纯函数，无 I/O：`check_summary(value, *, required: bool) -> str \| None`（规则见 §2.1，违规抛 `DaemonRequestError(SUMMARY_REQUIRED, …, data)`）；`summary_from_text(text) -> str`（人写原文转 summary 的确定性规则，§2.2）；`body_text(message) -> str` 与 `body_bytes(message) -> int`（§2.3，pending.list 与 read_body 共用，保证两处字节数一致）。从 `hyprial.daemon.impl.links.ports` 取 `SUMMARY_MAX_BYTES`，不自定义常数 | 0→约 100 |
-| 2 | `src/hyprial/daemon/impl/inbox/service/core.py` | `outbox`、`inbox`、`custody` 三个 `CREATE TABLE` 各加 `summary TEXT`（不要在列清单里写注释，见文件内既有说明）；迁移：沿用 `message_expires_at_ms` 的写法，`for table in ("outbox","inbox","custody")` 查 `PRAGMA table_info`，缺列则 `ALTER TABLE {table} ADD COLUMN summary TEXT`，**不回填**，旧行为 NULL；`_insert_outbox` 写入 `message.summary` | 660→约 672 |
-| 3 | `src/hyprial/daemon/impl/inbox/service/delivery/receive.py` | inbox 的 `INSERT` 写 `summary` | 217→约 219 |
-| 4 | `src/hyprial/daemon/impl/inbox/service/delivery/retry.py` | custody 的 `INSERT` 写 `summary`；`_row_message` 读 `summary`，用 `"summary" in row.keys()` 守卫（system_notices、progress_events 表没有该列也走这个函数） | 837→约 845 |
-| 5 | `src/hyprial/daemon/impl/inbox/authority/read.py` | `InboxReadProjection._message` 同样读 `summary`（守卫同上） | 669→约 674 |
-| 6 | `src/hyprial/daemon/impl/inbox/service/projection.py` | `fetch_pending(recipient, *, now_ms=None, message_id=None)`：给定 `message_id` 时 SELECT 加 `AND message_id = ?`，其余（`fetched_at_ms = COALESCE(...)`、`retire_outbox_receipt`）不变。这就是「单条拉取」，不新增 inbox 变更操作名 | 412→约 418 |
-| 7 | `src/hyprial/daemon/impl/inbox/contracts/ports.py` | `FetchPendingCommand` 加 `message_id: str \| None = None`（追加在末尾，带默认值） | 385→386 |
-| 8 | `src/hyprial/daemon/impl/inbox/actor/custody/lifecycle.py` | `FetchPendingCommand` 分支把 `command.message_id` 透传给 `fetch_pending` | 538→539 |
-| 9 | `src/hyprial/daemon/impl/inbox/authority/facade.py` | `fetch_pending(recipient, *, now_ms=None, message_id=None)` 透传 | 624→约 627 |
-| 10 | `src/hyprial/daemon/impl/inbox/actor/custody/submit.py` | `_submission_command_digest` 在 `message.summary is not None` 时把 `"summary"` 加进摘要对象；为 None 时对象与今天逐字节相同，已有回执的 digest 不变 | 296→约 299 |
-| 11 | `src/hyprial/daemon/impl/application/messaging/inbox_surface/send.py` | `_ipc_message_send`：`_authenticated_message_caller` 返回后**立即** `summary = check_summary(params.get("summary"), required=False)`，早于 `_queue_agent_activity`、别名解析、会话登记与任何投递；agent 目标的 `InboxMessage(..., summary=summary)`；user、route 目标只校验不携带。`_ipc_message_reply`：同一位置同一调用；回复的 `InboxMessage(..., summary=summary)`。不加别的逻辑，send.py 不再变长 | 727→约 733 |
-| 12 | `src/hyprial/daemon/impl/application/messaging/inbox_surface/queries.py` | pending.list 每行加 `kind`、`summary`、`bodyBytes`（A 期保留 `message`）；新增 `_ipc_message_read_body`、`_ipc_message_settle_hint` 两个方法（§2.5、§2.6）。放这里而不新建文件：两者都是「消费者读」，与 pending.list、ack 同一身份规则；且 inbox 权限门的规范身份 `(queries.py, DaemonApplication.handle, fetch_pending)` 已在清单里，不必扩清单 | 511→约 630 |
-| 13 | `src/hyprial/daemon/impl/application/messaging/visibility.py` | `_authenticated_message_caller` 里两处重复的「消费者方法」集合抽成模块级 `_CONSUMER_METHODS` frozenset，加入 `IPC_MESSAGE_READ_BODY`、`IPC_MESSAGE_SETTLE_HINT`。这两个方法因此和 `message.ack` 一样按 `_message_consumer_actor` 解析身份、走同一 session fence、同一 `SENDER_NOT_AUTHENTICATED` 规则 | 701→约 700 |
-| 14 | `src/hyprial/daemon/impl/ipc/router.py` | `from hyprial.daemon.impl.links.ports import IPC_MESSAGE_READ_BODY, IPC_MESSAGE_SETTLE_HINT`；`_IPC_STATS_METHODS` 加这两个常量；`handle()` 在 `message.ack` 分支后加两条 `if method == IPC_MESSAGE_…:`，签名与 `_ipc_message_ack` 相同（带 `_trusted_message_origin`） | 850→约 858 |
-| 15 | `src/hyprial/daemon/impl/application/__init__.py` | `DaemonApplication` 声明 `_link_gate: LinkGate \| None = None`（只声明，WP2 在 composition 赋值） | 936→约 938 |
-| 16 | `src/hyprial/kernel/impl/contracts/channels/worker_channel.py` | `METHOD_PARAMS`：`message.send` 与 `message.reply` 加 `"summary"`；新增 `"message.read_body": frozenset({"messageId"})`、`"message.settle_hint": frozenset({"messageId"})`。kernel 不能 import daemon，此处用字面量，由测试钉住与 ports 常量相等 | 128→130 |
-| 17 | `src/hyprial/kernel/impl/contracts/daemon/ipc_errors.py` | 新码 `MESSAGE_BODY_UNAVAILABLE`（read_body 找不到调用者可读的行），加入 `ALL_CODES` | 424→约 429 |
-| 18 | `src/hyprial/daemon/impl/application/messaging/delivery/sends.py` | user-proxy 转递（约 298 行处 `params`）加 `"summary": summary_from_text(params["message"])`（在拼好「转述自…」之后取）；forward 转递（约 430 行处）加 `"summary": original.summary if original.summary is not None else summary_from_text(text)` | 757→约 761 |
-| 19 | `src/hyprial/daemon/impl/adapters/lark/worker/daemon_link.py` | `_Harness.send_request` 的 `message.send` 参数加 `"summary": summary_from_text(request.text)`。Lark 入站是人写的，没有 summary，由 adapter 作为代发方生成 | 378→约 380 |
-| 20 | `src/hyprial/daemon/interface.py` | 导出 `summary_from_text`、`SUMMARY_MAX_BYTES` 给 shell 用（shell 不能 import daemon impl） | 836→约 838 |
-| 21 | `src/hyprial/shell/impl/cli/commands/adapter/lark_auth.py` | `message.send` 加固定 summary，例如 `"Lark 用户授权已过期，请按正文完成交接"`（≤512 字节） | +1 |
-| 22 | `src/hyprial/shell/impl/cli/commands/workflow/control.py` | `_WorkflowNotificationSender.send` 加 `"summary": summary_from_text(text)`（经 `hyprial.daemon` 导入） | +2 |
-| 23 | `src/hyprial/shell/impl/cli/commands/fs/commands.py` | orgfs 邀请的 `message.send` 加固定 summary，例如 `f"orgfs 邀请：{name}"`；名字过长时用 `summary_from_text` | +2 |
+| 1 | `src/mobe/core/domain/messaging/inbox/contracts/summary.py`（新建） | 纯函数，无 I/O：`check_summary(value, *, required: bool) -> str \| None`（规则见 §2.1，违规抛 `DaemonRequestError(SUMMARY_REQUIRED, …, data)`）；`summary_from_text(text) -> str`（人写原文转 summary 的确定性规则，§2.2）；`body_text(message) -> str` 与 `body_bytes(message) -> int`（§2.3，pending.list 与 read_body 共用，保证两处字节数一致）。从 `mobe.core.app.links.ports` 取 `SUMMARY_MAX_BYTES`，不自定义常数 | 0→约 100 |
+| 2 | `src/mobe/core/domain/messaging/inbox/service/core.py` | `outbox`、`inbox`、`custody` 三个 `CREATE TABLE` 各加 `summary TEXT`（不要在列清单里写注释，见文件内既有说明）；迁移：沿用 `message_expires_at_ms` 的写法，`for table in ("outbox","inbox","custody")` 查 `PRAGMA table_info`，缺列则 `ALTER TABLE {table} ADD COLUMN summary TEXT`，**不回填**，旧行为 NULL；`_insert_outbox` 写入 `message.summary` | 660→约 672 |
+| 3 | `src/mobe/core/domain/messaging/inbox/service/delivery/receive.py` | inbox 的 `INSERT` 写 `summary` | 217→约 219 |
+| 4 | `src/mobe/core/domain/messaging/inbox/service/delivery/retry.py` | custody 的 `INSERT` 写 `summary`；`_row_message` 读 `summary`，用 `"summary" in row.keys()` 守卫（system_notices、progress_events 表没有该列也走这个函数） | 837→约 845 |
+| 5 | `src/mobe/core/domain/messaging/inbox/authority/read.py` | `InboxReadProjection._message` 同样读 `summary`（守卫同上） | 669→约 674 |
+| 6 | `src/mobe/core/domain/messaging/inbox/service/projection.py` | `fetch_pending(recipient, *, now_ms=None, message_id=None)`：给定 `message_id` 时 SELECT 加 `AND message_id = ?`，其余（`fetched_at_ms = COALESCE(...)`、`retire_outbox_receipt`）不变。这就是「单条拉取」，不新增 inbox 变更操作名 | 412→约 418 |
+| 7 | `src/mobe/core/domain/messaging/inbox/contracts/ports.py` | `FetchPendingCommand` 加 `message_id: str \| None = None`（追加在末尾，带默认值） | 385→386 |
+| 8 | `src/mobe/core/domain/messaging/inbox/actor/custody/lifecycle.py` | `FetchPendingCommand` 分支把 `command.message_id` 透传给 `fetch_pending` | 538→539 |
+| 9 | `src/mobe/core/domain/messaging/inbox/authority/facade.py` | `fetch_pending(recipient, *, now_ms=None, message_id=None)` 透传 | 624→约 627 |
+| 10 | `src/mobe/core/domain/messaging/inbox/actor/custody/submit.py` | `_submission_command_digest` 在 `message.summary is not None` 时把 `"summary"` 加进摘要对象；为 None 时对象与今天逐字节相同，已有回执的 digest 不变 | 296→约 299 |
+| 11 | `src/mobe/core/app/application/messaging/inbox_surface/send.py` | `_ipc_message_send`：`_authenticated_message_caller` 返回后**立即** `summary = check_summary(params.get("summary"), required=False)`，早于 `_queue_agent_activity`、别名解析、会话登记与任何投递；agent 目标的 `InboxMessage(..., summary=summary)`；user、route 目标只校验不携带。`_ipc_message_reply`：同一位置同一调用；回复的 `InboxMessage(..., summary=summary)`。不加别的逻辑，send.py 不再变长 | 727→约 733 |
+| 12 | `src/mobe/core/app/application/messaging/inbox_surface/queries.py` | pending.list 每行加 `kind`、`summary`、`bodyBytes`（A 期保留 `message`）；新增 `_ipc_message_read_body`、`_ipc_message_settle_hint` 两个方法（§2.5、§2.6）。放这里而不新建文件：两者都是「消费者读」，与 pending.list、ack 同一身份规则；且 inbox 权限门的规范身份 `(queries.py, DaemonApplication.handle, fetch_pending)` 已在清单里，不必扩清单 | 511→约 630 |
+| 13 | `src/mobe/core/app/application/messaging/visibility.py` | `_authenticated_message_caller` 里两处重复的「消费者方法」集合抽成模块级 `_CONSUMER_METHODS` frozenset，加入 `IPC_MESSAGE_READ_BODY`、`IPC_MESSAGE_SETTLE_HINT`。这两个方法因此和 `message.ack` 一样按 `_message_consumer_actor` 解析身份、走同一 session fence、同一 `SENDER_NOT_AUTHENTICATED` 规则 | 701→约 700 |
+| 14 | `src/mobe/core/edge/api/ipc/router.py` | `from mobe.core.app.links.ports import IPC_MESSAGE_READ_BODY, IPC_MESSAGE_SETTLE_HINT`；`_IPC_STATS_METHODS` 加这两个常量；`handle()` 在 `message.ack` 分支后加两条 `if method == IPC_MESSAGE_…:`，签名与 `_ipc_message_ack` 相同（带 `_trusted_message_origin`） | 850→约 858 |
+| 15 | `src/mobe/core/app/application/__init__.py` | `DaemonApplication` 声明 `_link_gate: LinkGate \| None = None`（只声明，WP2 在 composition 赋值） | 936→约 938 |
+| 16 | `src/mobe/kernel/impl/contracts/channels/worker_channel.py` | `METHOD_PARAMS`：`message.send` 与 `message.reply` 加 `"summary"`；新增 `"message.read_body": frozenset({"messageId"})`、`"message.settle_hint": frozenset({"messageId"})`。kernel 不能 import daemon，此处用字面量，由测试钉住与 ports 常量相等 | 128→130 |
+| 17 | `src/mobe/kernel/impl/contracts/daemon/ipc_errors.py` | 新码 `MESSAGE_BODY_UNAVAILABLE`（read_body 找不到调用者可读的行），加入 `ALL_CODES` | 424→约 429 |
+| 18 | `src/mobe/core/app/application/messaging/delivery/sends.py` | user-proxy 转递（约 298 行处 `params`）加 `"summary": summary_from_text(params["message"])`（在拼好「转述自…」之后取）；forward 转递（约 430 行处）加 `"summary": original.summary if original.summary is not None else summary_from_text(text)` | 757→约 761 |
+| 19 | `src/mobe/core/edge/adapters/platform/lark/worker/daemon_link.py` | `_Harness.send_request` 的 `message.send` 参数加 `"summary": summary_from_text(request.text)`。Lark 入站是人写的，没有 summary，由 adapter 作为代发方生成 | 378→约 380 |
+| 20 | `src/mobe/daemon/interface.py` | 导出 `summary_from_text`、`SUMMARY_MAX_BYTES` 给 shell 用（shell 不能 import daemon impl） | 836→约 838 |
+| 21 | `src/mobe/cli/commands/adapter/lark_auth.py` | `message.send` 加固定 summary，例如 `"Lark 用户授权已过期，请按正文完成交接"`（≤512 字节） | +1 |
+| 22 | `src/mobe/cli/commands/workflow/control.py` | `_WorkflowNotificationSender.send` 加 `"summary": summary_from_text(text)`（经 `mobe.daemon` 导入） | +2 |
+| 23 | `src/mobe/cli/commands/fs/commands.py` | orgfs 邀请的 `message.send` 加固定 summary，例如 `f"orgfs 邀请：{name}"`；名字过长时用 `summary_from_text` | +2 |
 
 ### 1.2 A 期，测试支撑（非产品）
 
@@ -194,7 +194,7 @@ CLI `--json` 时 stdout 一个对象、必带 `ok`，`ok: false` 退出 1——�
 
 - `InboxPort`/facade/service：`fetch_pending(recipient, *, now_ms=None, message_id=None)`。
 - `FetchPendingCommand.message_id: str | None = None`。
-- `hyprial.daemon` 新导出：`summary_from_text`、`SUMMARY_MAX_BYTES`。
+- `mobe.daemon` 新导出：`summary_from_text`、`SUMMARY_MAX_BYTES`。
 - `DaemonApplication._link_gate: LinkGate | None`。
 
 ## 3. 测试清单
@@ -236,9 +236,9 @@ A、B 两期都要满足 1 至 7；B 期另加 8、9。
 3. `uv run ruff check .` 无输出。
 4. `uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py` 与 `scripts/ci/check_module_boundaries.py` 均无违规。
 5. `git diff --exit-code origin/refactor/org-structure-constrain -- tests/inbox_authority_exemptions.json`（清单只缩不增）。
-6. `rg -n '"message\.(read_body|settle_hint)"' src/hyprial` 只命中 `kernel/impl/contracts/channels/worker_channel.py`；router、visibility 用 ports 常量。
-7. PR 正文有 `Contract-Impact:` 行写明延后到 WP8 的条目（§6），`scripts/verify/check_contract_impact.py` 通过；有 `Skill-Impact: none（WP8 更新 hyprial-ops）`。
-8. （B）`rg -n '"message": text' src/hyprial/daemon/impl/application/messaging/inbox_surface/queries.py` 无输出；`rg -n 'required=False' src/hyprial/daemon/impl/application/messaging/inbox_surface/send.py` 无输出。
+6. `rg -n '"message\.(read_body|settle_hint)"' src/mobe` 只命中 `kernel/impl/contracts/channels/worker_channel.py`；router、visibility 用 ports 常量。
+7. PR 正文有 `Contract-Impact:` 行写明延后到 WP8 的条目（§6），`scripts/verify/check_contract_impact.py` 通过；有 `Skill-Impact: none（WP8 更新 mobe-ops）`。
+8. （B）`rg -n '"message": text' src/mobe/core/app/application/messaging/inbox_surface/queries.py` 无输出；`rg -n 'required=False' src/mobe/core/app/application/messaging/inbox_surface/send.py` 无输出。
 9. （B）合并时集成分支已含 WP5、WP6 的合并提交（`git log --merges` 可见），且 2 在 B 分支上成立。
 
 ## 5. 要留的证据（贴 PR 正文）
@@ -248,7 +248,7 @@ A、B 两期都要满足 1 至 7；B 期另加 8、9。
 3. 旧库迁移实测：在 `tmp_path` 里用基线 `177929d26` 的代码（`git worktree` 检出）建一个 inbox 库并写一条消息，再用 WP3 代码打开，贴 `PRAGMA table_info(inbox|outbox|custody)` 的 `summary` 行、该消息的 pending.list 行与 read_body 结果。绝不使用生产 daemon 的库。
 4. 全量测试的失败集合比较（验收 2）、ruff、两道结构门的输出。
 5. 字节规则实测：513 字节 summary 的 IPC 错误对象原文（含 `data.bytes`）。
-6. B 期另贴：§0 那组失败文件在 B 分支上的通过结果，以及 CLI `hyprial send` 缺 `--summary` 时的 `--json` 输出（WP6 已合并后才可测）。
+6. B 期另贴：§0 那组失败文件在 B 分支上的通过结果，以及 CLI `mobe send` 缺 `--summary` 时的 `--json` 输出（WP6 已合并后才可测）。
 
 未实测项写 UNKNOWN 或 BLOCKED，不用 skip 充当结论。
 
@@ -258,13 +258,13 @@ A、B 两期都要满足 1 至 7；B 期另加 8、9。
 
 | 区域 | 文件 | 受影响原因 | WP8 要做 |
 | --- | --- | --- | --- |
-| wire golden | `contract/wire/golden/envelopes.json`、`expectations.json`、`transport-inbox.json`、`validate.py`、`run-python.py`、`run-transport-inbox.py`；`src/hyprial/daemon/impl/ipc/wire.py`（契约跑者从信封构造 `InboxMessage`） | 信封无 `summary`；无缺 summary、超长、pending 不含正文的用例 | request/reply 夹具加 `summary`；新增用例：缺 summary 拒绝、513 字节拒绝且报字节数、pending 行无正文、read_body 记 fetched、settle_hint 两态；`ipc/wire.py` 映射 `summary`（这是 src 改动，WP8 一并做或单开） |
+| wire golden | `contract/wire/golden/envelopes.json`、`expectations.json`、`transport-inbox.json`、`validate.py`、`run-python.py`、`run-transport-inbox.py`；`src/mobe/core/edge/api/ipc/wire.py`（契约跑者从信封构造 `InboxMessage`） | 信封无 `summary`；无缺 summary、超长、pending 不含正文的用例 | request/reply 夹具加 `summary`；新增用例：缺 summary 拒绝、513 字节拒绝且报字节数、pending 行无正文、read_body 记 fetched、settle_hint 两态；`ipc/wire.py` 映射 `summary`（这是 src 改动，WP8 一并做或单开） |
 | wire 说明 | `contract/wire/message-sender-auth.md`、`trajectory.md` | 列出 `message.send` 参数与身份规则 | 加 `summary` 参数、两个新方法的身份规则（同 `message.ack`） |
 | MCP 工具 | `contract/mcp-tools/run.py`（`harness_send`/`harness_reply` 调用无 summary；`factory.calls` 期望列表）、`contract/mcp-tools/pi-receipts.md` | WP6 给工具加必填 `summary` 与 `harness_read_body` | 调用补 `summary`；期望列表加 `message.read_body` |
 | 黑盒 | `contract/cli-blackbox/run.py`、`contract/daemon-lifecycle/run.py` | 经 CLI send 或读 pending 行 | `--summary`；断言改读 `summary`/`bodyBytes` |
 | worker 协议 | `contract/workers/python-worker/protocol.schema.json` 与 `fixtures/*.json`、`contract/workers/user-proxy/protocol.schema.json` 与 `fixtures/*.json` | 帧里有 message/payload 字段 | 核对是否携带 pending 行正文；若是，改为 summary + read_body |
-| e2e 发送 | `run-actor-registration-roundtrip.py`、`run-codex-app-server.py`、`run-cc-tui-worker.py`、`run-dsh-worker.py`、`run-codex-worker.py`、`run-daemon-restart-survival.py`、`run-dual-instance-roundtrip.py`、`run-hosted-start.py`、`run-hosted-upgrade.py`、`run-outbox-deadletter.py`、`run-orgfs-forwarding-redial.py`、`run-pac-graph-slice.py`、`run-pi-interactive-attach-manual.py`、`run-peer-restart-relearn.py` | `hyprial send` 无 `--summary` | 全部补 `--summary` |
-| e2e 读行 | `run-selfdrive-routine.py`、`run-pac-public-events.py`、`run-dsh-worker.py`、`run-routine-template-pac-journal.py`、`run-resident-providers.py`、`run-pac-graph-slice.py`、`run-codex-worker.py`、`run-cc-tui-worker.py`、`run-actor-registration-roundtrip.py`、`run-daemon-restart-survival.py`、`_harness_lifecycle/phases/queue.py`、`_harness_lifecycle/phases/lark.py`、`_harness_lifecycle/processes.py`、`_upgrade_continuity/inbox.py` | 从 pending 行取 `message` | 匹配改用 `summary`，需要正文的改调 `message.read_body` 或 `hyprial read` |
+| e2e 发送 | `run-actor-registration-roundtrip.py`、`run-codex-app-server.py`、`run-cc-tui-worker.py`、`run-dsh-worker.py`、`run-codex-worker.py`、`run-daemon-restart-survival.py`、`run-dual-instance-roundtrip.py`、`run-hosted-start.py`、`run-hosted-upgrade.py`、`run-outbox-deadletter.py`、`run-orgfs-forwarding-redial.py`、`run-pac-graph-slice.py`、`run-pi-interactive-attach-manual.py`、`run-peer-restart-relearn.py` | `mobe send` 无 `--summary` | 全部补 `--summary` |
+| e2e 读行 | `run-selfdrive-routine.py`、`run-pac-public-events.py`、`run-dsh-worker.py`、`run-routine-template-pac-journal.py`、`run-resident-providers.py`、`run-pac-graph-slice.py`、`run-codex-worker.py`、`run-cc-tui-worker.py`、`run-actor-registration-roundtrip.py`、`run-daemon-restart-survival.py`、`_harness_lifecycle/phases/queue.py`、`_harness_lifecycle/phases/lark.py`、`_harness_lifecycle/processes.py`、`_upgrade_continuity/inbox.py` | 从 pending 行取 `message` | 匹配改用 `summary`，需要正文的改调 `message.read_body` 或 `mobe read` |
 | e2e 其他 | `contract/e2e/scenarios.json`、`01-two-machine-roundtrip.md`、`06-resident-providers.md`、`08-cc-tui-worker.md`、`13-all-harness-lifecycle.md`、`14-dsh-worker.md`、`README.md`、`_resident_evidence.py`、`_harness_lifecycle/lark_messages.py`、`feishu/transports/gateway.py`、`run-all-harness-lifecycle.py`、`run-squire-setup.py`、`run-pi-wake-registration.py`、`run-upgrade-continuity.py` | 文档与跑者描述 send/reply/read 的形状 | 同步文字与命令 |
 | 其他说明 | `contract/inbox-watch/README.md`、`contract/pac/context/README.md` | 描述 pending 读法与 PAC 投递 | 说明 PAC 投递 `summary` 可能为 null（见 §7.4） |
 
@@ -277,7 +277,7 @@ WP8 另需：新增一个升级连续性场景，跑基线版本写入的 inbox 
 3. **分期**：建议把 README 工作包表改为：WP5 依赖「WP0 与 WP3-A 的 IPC 形状」；新增 WP3-B 依赖「WP3-A、WP5、WP6 合并」；WP8 依赖 WP3-B。
 4. **不经 `message.send` 的投递**：PAC 的 `InboxIo.deliver`（`inbox/links/io.py`，由 `DaemonPacNotificationSender` 调用）直接提交 `InboxMessage`，`runtime/forwards.py` 的 agent-sdk 自动回复也是。WP3 之后它们的 `summary` 为 NULL，载体显示为「无摘要」。自动回复由 WP5 删除；PAC 投递需要一个 owner：建议给 `NotificationSender.send` 与 `InboxIo.deliver` 加必填 `summary`，由 PAC 规划方生成。可并入 WP5，或单开 WP3c。在此之前，设计 §4.1 的「没有豁免」对 PAC 不成立。
 5. **人写原文的 summary**：§2.2 的规则（≤512 原样，超长时确定性前缀加显式 marker）由代发组件使用，send 边界本身从不截断。评审需要确认这不违反设计 §7 的「不截断」。否则 Lark 入站无法合规（人不会写 summary）。
-6. **import 方向**：`inbox/contracts/summary.py` 与 `ipc/router.py` 从 `hyprial.daemon.impl.links.ports` 取常量，会执行 `links/__init__.py`。WP2 往 `links/__init__.py` 加导出时，不得从那里 import `service.py` 或任何 import inbox 的模块，否则成环。建议在 `test_wp0_seams.py` 加一条「import `links.ports` 不加载 `links.service`」的断言。
+6. **import 方向**：`inbox/contracts/summary.py` 与 `ipc/router.py` 从 `mobe.core.app.links.ports` 取常量，会执行 `links/__init__.py`。WP2 往 `links/__init__.py` 加导出时，不得从那里 import `service.py` 或任何 import inbox 的模块，否则成环。建议在 `test_wp0_seams.py` 加一条「import `links.ports` 不加载 `links.service`」的断言。
 7. **`LinkGate.settle_hint` 的语义**：WP3 只在 inbox 判定仍 pending 时才问 gate（§2.7）。WP2 的实现只需回答「仍 pending 的请求是否已成回收残余」，不必重复判断 pending。
 8. **kernel 字面量**：`worker_channel.py` 不能 import daemon 常量，两个新方法名在 kernel 写字面量，由 T19 钉住与 ports 常量相等。若想彻底去重，可把 `IPC_MESSAGE_*` 常量下沉到 kernel 合约，由 ports 再导出（改缝，需 WP0 owner 同意）。
 9. **`message.query`**：操作员视图（`_query_entry`）仍显示正文。它不进 agent context，本包不改。若要求「agent 任何路径都拿不到批量正文」，需另行限制 `message.query` 的调用方。
@@ -452,7 +452,7 @@ R2、R3 的补测覆盖回复解死锁、owner 优先级、分区 hold 与只读
 - PASS：`uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py`，退出 0。
 - PASS：`uv run --no-project --python 3.12 python scripts/ci/check_module_boundaries.py`，退出 0。
 - 依赖检查：规格内 kernel 保留方法名字面量，由测试与 ports 常量核对。
-  shell 经 `hyprial.daemon` 公共面取 helper，方向符合五层约束。
+  shell 经 `mobe.daemon` 公共面取 helper，方向符合五层约束。
   inbox/router 导入 ports 属 daemon 域内接线，未要求 links 导入 inbox service。
 - PASS：`git diff --check`，无空白错误。
 - N/A（仅 Markdown 改动）：`uv run --with ruff ruff check --force-exclude --exclude '*.md' docs/design/send-links-impl/wp3.md`，退出 0；没有 Python lint 对象。
@@ -468,7 +468,7 @@ R2、R3 的补测覆盖回复解死锁、owner 优先级、分区 hold 与只读
 
 - 位置：§1.3、§6。
 - 问题：裁定 40 明确「`ipc/wire.py` 对 `summary` 的映射属 WP3-B（硬切前必须到位），不留给 WP8」，但 §1.3 的改动表只有 send.py 两处翻转与 queries.py 删键；§6 的旧文字（「WP8 一并做或单开」）被裁定 40 推翻后没有回头改 §1.3。实测 `wire.py` 的 `_message()`（L162）从信封构造 `InboxMessage` 时不传 `summary`，`envelopes.json` 现有夹具也无 `summary` 字段。实施者照 §1.3 做会漏掉这项硬切前置。
-- **修正规格：** §1.3 增加一行：`ipc/wire.py` `_message()` 在构造 `InboxMessage` 时映射信封的 `summary`（`envelope.get("summary")`，非 str 时忽略）。映射必须加性：无 `summary` 字段的既有 golden 夹具继续以 `summary=None` 过界，行为与今天逐字节相同，WP3-B 不触碰 `contract/` 也全绿；新增 golden 用例（缺 summary 拒绝、513 字节拒绝、pending 行无正文、read_body 记 fetched）与夹具 `summary` 字段仍归 WP8（X6 的 `hyprialOnly` 标记）。`_WG_015` 的 capacity blocker 等永不进 pending 行的内部构造不要求带 summary。
+- **修正规格：** §1.3 增加一行：`ipc/wire.py` `_message()` 在构造 `InboxMessage` 时映射信封的 `summary`（`envelope.get("summary")`，非 str 时忽略）。映射必须加性：无 `summary` 字段的既有 golden 夹具继续以 `summary=None` 过界，行为与今天逐字节相同，WP3-B 不触碰 `contract/` 也全绿；新增 golden 用例（缺 summary 拒绝、513 字节拒绝、pending 行无正文、read_body 记 fetched）与夹具 `summary` 字段仍归 WP8（X6 的 `mobeOnly` 标记）。`_WG_015` 的 capacity blocker 等永不进 pending 行的内部构造不要求带 summary。
 
 ### 阻断 B2：§0 的 B 期测试清单已过时，实测为 44 文件 301 条，须以实测清单替换
 
@@ -523,11 +523,11 @@ R2、R3 的补测覆盖回复解死锁、owner 优先级、分区 hold 与只读
 | `tests/kernel/actors/identity/test_wire_delivery.py` | 2 | S | 仍红 |
 
   已被上游修好、B 期不再红的 §0 文件（实测绿）：`test_lark_submission_outcome_unknown.py`（19 passed）、`test_proxy_forward_attribution.py`、`test_lark_unknown_review_controls.py`、`test_forward_as_actor.py`、`test_interactive_session_fetch_contract.py`、`test_lark_pending_notice_claim.py`、`test_lark_daemon_idempotency.py`。
-  本机干净头既有红 30 条（与 Stage B 无关，验收 2 对比时剔除）：`tests/shell/squire/setup/` 四文件 20 条（`--machine` 与 `HYPRIAL_NODE_ID` 不匹配，环境类）、`tests/shell/gui/lifecycle/` 三文件 5 条、`tests/shell/login/device/test_boundaries.py` 1 条（t11）、`tests/kernel/platform/test_platform_actor_preservation.py` 1 条、`tests/integration/native_harnesses/test_native_runtime_entries.py` 1 条、`tests/integration/actor_preservation/delivery/test_actor_preserved_provider_failure_settlement.py` 1 条、`tests/daemon/harnesses/pi/configuration/test_pi_controlled_loader.py` 1 条。实施者仍须按 §8 R5 在实际实施头重测，不复用本表。
+  本机干净头既有红 30 条（与 Stage B 无关，验收 2 对比时剔除）：`tests/shell/squire/setup/` 四文件 20 条（`--machine` 与 `MOBE_NODE_ID` 不匹配，环境类）、`tests/shell/gui/lifecycle/` 三文件 5 条、`tests/shell/login/device/test_boundaries.py` 1 条（t11）、`tests/kernel/platform/test_platform_actor_preservation.py` 1 条、`tests/integration/native_harnesses/test_native_runtime_entries.py` 1 条、`tests/integration/actor_preservation/delivery/test_actor_preserved_provider_failure_settlement.py` 1 条、`tests/daemon/harnesses/pi/configuration/test_pi_controlled_loader.py` 1 条。实施者仍须按 §8 R5 在实际实施头重测，不复用本表。
 
 ### 阻断 B3：availability_loud 两条 durable 通知不带 summary，直接 submit 进 agent inbox
 
-- 位置：§0「不在 WP3 内」的豁免清单、§7.4；产品代码 `src/hyprial/daemon/impl/correlation/availability_loud.py` 与 `src/hyprial/daemon/impl/runtime/forwards.py`。
+- 位置：§0「不在 WP3 内」的豁免清单、§7.4；产品代码 `src/mobe/core/app/correlation/availability_loud.py` 与 `src/mobe/core/app/runtime/forwards.py`。
 - 问题：硬切后仍有无 summary 的产品调用方。`unavailable_notice` 与 `no_progress_notice` 构造 `intent="reply"`、`DURABLE_SERVICE` 的 `InboxMessage`（无 `summary`），经 `_submit_notice_to_inbox`（forwards.py L525 → `self.inbox.submit`）投给 agent 与 user-proxy 收件人。它们在 pending.list 里是 `kind="message"`、`summary: null` 的行：接收 agent 只看到「no summary」+bodyBytes，必须 read_body 才知道请求失败原因。§0 豁免清单（PAC 投递、自动回复、调用方入参）与裁定 31 的两条绕行路径都不含它；同文件的机制应答（hook、python_worker）已带 `summary_from_text`（forwards.py L757、L798），唯独 loud 通知漏了。
 - **修正规格：** 归 WP3-B：`availability_loud.py` 的 `_message()` 增加必填 `summary` 参数，两个通知构造处传 `summary_from_text(text)`（`text` 在 `_message` 内已有；nonce 在 payload 不在 text，派生确定，重试幂等不受影响）；`forwards.py` 三个调用点透传。测试：`CS/test_call_paths.py` 加两条——两个通知经 `inbox.submit` 后 `summary` 非空且 ≤512 字节；`_submit_loud_to_human` 的人达路径不受影响。
 
@@ -543,11 +543,11 @@ R2、R3 的补测覆盖回复解死锁、owner 优先级、分区 hold 与只读
 
 ### 建议 A3：产品调用方核对——除 B3 外全部带 summary
 
-逐点实测（grep + 读码）：CLI `send`/`reply` 本地强制 `--summary`（`_require_summary`，拒在 IPC 之前），`workflow/control.py`、`fs/commands.py`（`summary_from_text`）、`adapter/lark_auth.py`（固定 summary）均带；MCP `server.py` `harness_send`/`harness_reply` 参数 `NonEmpty` 必填，`mcp/channel/adapter.py` `harness_reply` 透传；pi `pi_harness_bridge.ts` 两个工具必填 summary；Lark `daemon_link.py` L107 `summary_from_text(request.text)`；`sends.py` user-proxy（L318 前后）与 forward（L434 前后）转递带派生/原 summary；PAC `workflows/runtime/operations.py` L63 与 `inbox/links/io.py` L236（`check_summary(required=True)`）已由 WP5-D 落地；机制应答两处带 summary（裁定 58/59）；WP7 reminder notice `summary=text`；kernel `worker_channel.METHOD_PARAMS` 已含 summary 与两个新方法（WP6/WP3-A）。三载体的回复路径（CLI reply、MCP harness_reply、claude 走 MCP 面）全部带 summary。
+逐点实测（grep + 读码）：CLI `send`/`reply` 本地强制 `--summary`（`_require_summary`，拒在 IPC 之前），`workflow/control.py`、`fs/commands.py`（`summary_from_text`）、`adapter/lark_auth.py`（固定 summary）均带；MCP `server.py` `harness_send`/`harness_reply` 参数 `NonEmpty` 必填，`mcp/channel/adapter.py` `harness_reply` 透传；pi `pi_mobe.ts` 两个工具必填 summary；Lark `daemon_link.py` L107 `summary_from_text(request.text)`；`sends.py` user-proxy（L318 前后）与 forward（L434 前后）转递带派生/原 summary；PAC `workflows/runtime/operations.py` L63 与 `inbox/links/io.py` L236（`check_summary(required=True)`）已由 WP5-D 落地；机制应答两处带 summary（裁定 58/59）；WP7 reminder notice `summary=text`；kernel `worker_channel.METHOD_PARAMS` 已含 summary 与两个新方法（WP6/WP3-A）。三载体的回复路径（CLI reply、MCP harness_reply、claude 走 MCP 面）全部带 summary。
 
 ### 建议 A4：pending 行读者核对——产品读者全部已走 §8.1 字段
 
-`carrier/contract.py injection_from_row` 只读 §8.1 字段并用 `.get()` 兜底；pi attach `pi_harness_attach.ts`（L184-193）只取 `messageId/from/to/intent/kind/summary/bodyBytes/origin`；codex `carrier.py` L591 走 `injection_from_row`，轮末 L187 调 `settle_hint`；claude 走 MCP 工具面；CLI 无行内正文渲染（`hyprial read` 走 `message.read_body`，`message.query` 操作员视图按 §7.9 不改）；MCP `harness_read` 原样转发行。squire 侧 `addressing.py` 的 `.get("message")` 命中是 user-delivery ledger 帧（snake_case 私有协议），不是 pending 行，不受影响。交互载体 journal 的 `stored.delivery.message` 是本地存储的注入文本，非 daemon 行。仍读行内正文的只剩 contract/e2e 跑者（见 A2，归 WP8）。
+`carrier/contract.py injection_from_row` 只读 §8.1 字段并用 `.get()` 兜底；pi attach `pi_harness_attach.ts`（L184-193）只取 `messageId/from/to/intent/kind/summary/bodyBytes/origin`；codex `carrier.py` L591 走 `injection_from_row`，轮末 L187 调 `settle_hint`；claude 走 MCP 工具面；CLI 无行内正文渲染（`mobe read` 走 `message.read_body`，`message.query` 操作员视图按 §7.9 不改）；MCP `harness_read` 原样转发行。squire 侧 `addressing.py` 的 `.get("message")` 命中是 user-delivery ledger 帧（snake_case 私有协议），不是 pending 行，不受影响。交互载体 journal 的 `stored.delivery.message` 是本地存储的注入文本，非 daemon 行。仍读行内正文的只剩 contract/e2e 跑者（见 A2，归 WP8）。
 
 ### 建议 A5：预算与越层读数
 
@@ -557,6 +557,6 @@ R2、R3 的补测覆盖回复解死锁、owner 优先级、分区 hold 与只读
 
 - PASS（模拟硬切，方法见本节开头）：`tests/daemon` 233 failed / 6616 passed；`tests/shell tests/kernel tests/integration` 89 failed / 3914 passed；`tests/tooling/architecture` 9 failed / 304 passed；并集红文件在干净头重跑 30 failed / 798 passed（全部环境类既有红）。差集 = Stage B 净增 301 条 / 44 文件，逐文件见表。
 - PASS：`uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py` 与 `check_module_boundaries.py`，violations `[]`。
-- PASS：干净头 `uv run ruff check src/hyprial/daemon/impl/application/messaging/inbox_surface/queries.py`；模拟删键后同命令报 `F841`（A1 的依据）。
+- PASS：干净头 `uv run ruff check src/mobe/core/app/application/messaging/inbox_surface/queries.py`；模拟删键后同命令报 `F841`（A1 的依据）。
 - PASS：`git diff --check` 无空白错误。
 - 本评审未改产品代码；模拟改动已用 `git checkout --` 还原，工作树干净。

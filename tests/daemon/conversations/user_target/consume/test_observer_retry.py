@@ -11,7 +11,7 @@ marked done; it runs once the principal is known.
 
 from __future__ import annotations
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 from tests.daemon.conversations.user_target.user_target_support import (
     boot_with_user_agent,
     operator_send,
@@ -140,7 +140,7 @@ def _log_events(monkeypatch, recorder) -> list[tuple[str, dict]]:
 def test_a_permanently_refused_ack_gives_up_after_the_attempt_cap(
     golden_daemon, monkeypatch
 ) -> None:
-    from hyprial.daemon.impl.conversations.record import recorder as recorder_module
+    from mobe.core.domain.messaging.conversations.record import recorder as recorder_module
 
     booted = boot_with_user_agent(golden_daemon, monkeypatch)
     app, recorder = booted.app, booted.recorder
@@ -171,7 +171,7 @@ def test_a_permanently_refused_ack_gives_up_after_the_attempt_cap(
 
 
 def test_a_long_restore_does_not_use_up_the_attempt_cap(golden_daemon, monkeypatch) -> None:
-    from hyprial.daemon.impl.conversations.record import recorder as recorder_module
+    from mobe.core.domain.messaging.conversations.record import recorder as recorder_module
 
     booted = boot_with_user_agent(golden_daemon, monkeypatch)
     app, recorder = booted.app, booted.recorder

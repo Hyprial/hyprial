@@ -4,7 +4,7 @@ Decision: orgfs-minimal-plan-2026-11-24 Q5 (owner 2026-11-25), slice A3.
 The minimal OrgFS keeps no history.  ``orgfs.history`` leaves the request
 catalog, the migration record, the IPC stats table, the OrgFS bridge and the
 MCP tool list; the ``OrgFs`` Protocol and ``LocalOrgFs`` lose ``history`` and
-the value object ``HistoryEntry`` is deleted; ``hyprial org fs history`` is no
+the value object ``HistoryEntry`` is deleted; ``mobe org fs history`` is no
 longer a command.  ``restore`` and ``trash`` stay unchanged.
 """
 
@@ -19,16 +19,16 @@ from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl import orgfs
-from hyprial.daemon.impl.application.messaging import orgfs_bridge
-from hyprial.daemon.impl.ipc.router import _IPC_STATS_METHODS
-from hyprial.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from hyprial.daemon.impl.orgfs import api as orgfs_api
-from hyprial.daemon.impl.orgfs.api import OrgFs
-from hyprial.daemon.impl.orgfs.docs import LocalOrgFs
-from hyprial.daemon.impl.request_catalog.migration import MIGRATED_METHODS
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.shell.impl.cli.commands.fs.commands import fs_app
+from mobe.core.edge.adapters.storage import replicated_spaces as orgfs
+from mobe.core.app.application.messaging import orgfs_bridge
+from mobe.core.edge.api.ipc.router import _IPC_STATS_METHODS
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.edge.adapters.storage.replicated_spaces import api as orgfs_api
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.docs import LocalOrgFs
+from mobe.core.edge.api.request_catalog.migration import MIGRATED_METHODS
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+from mobe.cli.commands.fs.commands import fs_app
 
 _KEPT_METHODS = ("orgfs.restore", "orgfs.trash")
 

@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.operations.service import ServiceConfig, ServiceManager
+from mobe.core.app.operations.service import ServiceConfig, ServiceManager
 
-MODULE_ARGS = ("-m", "hyprial.cli", "daemon", "run")
+MODULE_ARGS = ("-m", "mobe.cli", "daemon", "run")
 
 
 def _venv(root: Path, name: str, base: Path) -> Path:
@@ -42,7 +42,7 @@ def _config(tmp_path: Path, executable: Path, args: tuple[str, ...] = MODULE_ARG
     return ServiceConfig(
         executable=executable,
         home=tmp_path / "account",
-        hyprial_home=tmp_path / "account" / ".hyprial",
+        mobe_home=tmp_path / "account" / ".mobe",
         state_dir=tmp_path / "state",
         path_env="/usr/bin",
         proxy_env={},
@@ -115,10 +115,10 @@ def test_the_launchd_scanner_claims_a_venv_unit_only_for_that_venv(
 def test_a_console_script_symlink_still_matches_its_resolved_script(
     tmp_path: Path,
 ) -> None:
-    script = tmp_path / "tools" / "bin" / "hyprial"
+    script = tmp_path / "tools" / "bin" / "mobe"
     script.parent.mkdir(parents=True)
     script.write_text("#!stub\n")
-    link = tmp_path / "local" / "bin" / "hyprial"
+    link = tmp_path / "local" / "bin" / "mobe"
     link.parent.mkdir(parents=True)
     link.symlink_to(script)
     manager = ServiceManager(
@@ -206,7 +206,7 @@ def test_lost_custody_after_a_fresh_install_unloads_and_removes_the_unit(
 
     assert runner.loaded is False
     assert not manager.unit_path.exists()
-    unit = "gui/501/com.hyprial.hyprial.daemon"
+    unit = "gui/501/com.hyprial.mobe.daemon"
     assert runner.mutations() == [
         ("launchctl", "bootstrap", "gui/501", str(manager.unit_path)),
         ("launchctl", "bootout", unit),

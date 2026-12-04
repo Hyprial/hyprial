@@ -26,7 +26,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import hyprial.daemon.impl.harnesses.agent_sdk as agent_sdk_module
+import mobe.core.edge.adapters.harness.agent_sdk as agent_sdk_module
 
 WORKER = Path(agent_sdk_module.__file__).with_name("_agent_sdk_worker.py")
 
@@ -151,7 +151,7 @@ def test_operator_override_is_honoured_within_bounds(tmp_path: Path) -> None:
         tmp_path,
         ['{"op":"query","prompt":"work"}', '{"op":"stop"}'],
         FAKE_SDK_FRAME_BYTES="2000000",
-        HYPRIAL_AGENT_SDK_MAX_BUFFER_BYTES="2097152",
+        MOBE_AGENT_SDK_MAX_BUFFER_BYTES="2097152",
     )
 
     assert result.returncode == 0, result.stderr
@@ -255,7 +255,7 @@ def test_out_of_range_override_fails_closed(tmp_path: Path) -> None:
     result = subprocess.run(
         [sys.executable, str(WORKER), "--probe"],
         env=_clean_env(
-            tmp_path, HYPRIAL_AGENT_SDK_MAX_BUFFER_BYTES="1024"
+            tmp_path, MOBE_AGENT_SDK_MAX_BUFFER_BYTES="1024"
         ),
         capture_output=True,
         text=True,
@@ -264,5 +264,5 @@ def test_out_of_range_override_fails_closed(tmp_path: Path) -> None:
     )
 
     assert result.returncode != 0
-    assert "HYPRIAL_AGENT_SDK_MAX_BUFFER_BYTES" in result.stderr
+    assert "MOBE_AGENT_SDK_MAX_BUFFER_BYTES" in result.stderr
     assert "between" in result.stderr

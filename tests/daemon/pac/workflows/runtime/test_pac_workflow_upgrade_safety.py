@@ -19,21 +19,21 @@ from typing import Any, Callable
 
 import pytest
 
-import hyprial.daemon.impl.application.wiring.services as daemon_application
-import hyprial.daemon.impl.dispatch.remote as remote_workflow
-import hyprial.daemon.impl.pac.graphs.authority as pac_authority
-import hyprial.daemon.impl.pac.storage.legacy as legacy_workflows
-from hyprial.kernel import ipc_errors
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.identity import PacError
-from hyprial.daemon.impl.pac.storage.legacy import cutover
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+import mobe.core.app.application.wiring.services as daemon_application
+import mobe.core.domain.messaging.dispatch.remote as remote_workflow
+import mobe.core.domain.pac.graphs.authority as pac_authority
+import mobe.core.domain.pac.storage.legacy as legacy_workflows
+from mobe.kernel import ipc_errors
+from mobe.core.app.application import DaemonApplication
+from mobe.identity import PacError
+from mobe.core.domain.pac.storage.legacy import cutover
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 ROOT = Path(__file__).resolve().parents[5]
 # legacy_barrier.sql is the complete retained copy of the 7324b4f5 store DDL.
-OLD_SCHEMA = (ROOT / 'src/hyprial/daemon/impl/pac/storage/legacy_barrier.sql').read_text()
+OLD_SCHEMA = (ROOT / 'src/mobe/core/domain/pac/storage/legacy_barrier.sql').read_text()
 CUTOVER_REASON = (
     "workflow execution retired; unfinished tracking terminated, no task replay"
 )
@@ -498,7 +498,7 @@ def _new_application(tmp_path: Path) -> DaemonApplication:
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id="upgrade-safety-node",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
         zenoh_listen=("tcp/127.0.0.1:0",),
         zenoh_connect=(),
@@ -810,7 +810,7 @@ def test_remote_constructor_partial_failure_cleans_wire(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, actor_host,
 ) -> None:
     database = tmp_path / "pac-graph.sqlite3"
-    from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.storage.store import PacGraphStore
 
     PacGraphStore(database).close()
     wire_events: list[str] = []

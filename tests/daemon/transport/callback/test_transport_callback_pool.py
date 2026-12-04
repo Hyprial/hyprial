@@ -7,12 +7,12 @@ import time
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.kernel.impl.actor_runtime.port import ActorHost
-from hyprial.daemon.impl.transport.api import TransportSample
+from mobe.core.engine import AdmissionResult
+from mobe.core.engine.port import ActorHost
+from mobe.core.edge.adapters.transport.transport.api import TransportSample
 
-from hyprial.daemon.impl.inbox.links.zenoh_link import ZenohInboxEndpoint
-from hyprial.daemon.impl.transport.session_actor import TransportSessionAuthority
+from mobe.core.domain.messaging.inbox.links.zenoh_link import ZenohInboxEndpoint
+from mobe.core.edge.adapters.transport.transport.session_actor import TransportSessionAuthority
 
 
 class _Registration:
@@ -278,7 +278,7 @@ def test_per_token_and_global_admission_credit_is_exact() -> None:
         _emit(native, "sample/one")
         token_one = next(token for token, callback in owner._callbacks.items() if callback is held)
         sample = TransportSample("sample/one", b"x", generation=owner.projection().generation)
-        from hyprial.daemon.impl.transport.session_actor import CallbackObserved
+        from mobe.core.edge.adapters.transport.transport.session_actor import CallbackObserved
         assert owner._callback_pool.admit(
             token_one, CallbackObserved(owner.projection().generation, sample)
         ) is AdmissionResult.OVERLOADED

@@ -10,8 +10,8 @@ either side of that acknowledgement.
 import json
 import time
 
-from hyprial.identity import DeviceRecord, write_device_record, write_settings_identity
-from hyprial.kernel import daemon_request_once
+from mobe.identity import DeviceRecord, write_device_record, write_settings_identity
+from mobe.kernel import daemon_request_once
 from tests.integration.request_http.conftest import DaemonProcess, OWNER, running_http
 
 
@@ -27,7 +27,7 @@ def _eventually(label, read, check, *, timeout=30.0):
 def test_first_run_http_attempt_requires_its_current_reply(isolation):
     write_settings_identity(
         OWNER, mode="casdoor", issuer="https://issuer.example.test",
-        user_id="p3-synthetic-user", hyprial_home=isolation.home,
+        user_id="p3-synthetic-user", mobe_home=isolation.home,
     )
     write_device_record(isolation.home, DeviceRecord(
         device_id="p3-device", owner=OWNER, server_public="nodekey:server",

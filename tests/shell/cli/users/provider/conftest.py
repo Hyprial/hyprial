@@ -12,12 +12,12 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
-WORKER_ENV = ("HYPRIAL_WORKER_ACTOR", "HYPRIAL_WORKER_SESSION_REF", "HYPRIAL_MANAGED_WORKER")
+WORKER_ENV = ("MOBE_WORKER_ACTOR", "MOBE_WORKER_SESSION_REF", "MOBE_MANAGED_WORKER")
 SENTINEL = "sk-synthetic-SENTINEL-0123456789"
 KEY_ID = "pk.mfrggzdfmztwq2lknnwg23tpob"
 
@@ -70,9 +70,9 @@ def _isolated(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:
     for name in WORKER_ENV:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "hyprial"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "mobe"))
     monkeypatch.setenv("TMPDIR", str(tmp_path))
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(_cli_get_services(), "_stdin_isatty", lambda: False)
 
 

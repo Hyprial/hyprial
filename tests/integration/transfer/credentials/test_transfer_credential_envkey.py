@@ -14,18 +14,18 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.identity as identity_api
-from hyprial.identity.impl.agents.runtime.secrets import (
+import mobe.identity as identity_api
+from mobe.core.domain.cells.kinds.agent.runtime.secrets import (
     SecretEnvironmentNameRejected,
     SecretGrant,
     SecretSource,
 )
 
-from hyprial.daemon.impl.transfer.archive.bundle import export_bundle, load_manifest
-from hyprial.daemon.impl.transfer.archive.env_credentials import (
+from mobe.core.engine.transfer.archive.bundle import export_bundle, load_manifest
+from mobe.core.engine.transfer.archive.env_credentials import (
     resolve_env_credentials,
 )
-from hyprial.daemon.impl.transfer.archive.envelope import (
+from mobe.core.engine.transfer.archive.envelope import (
     ENVELOPE_RELPATH,
     EnvCredential,
     envelope_json_bytes,
@@ -33,7 +33,7 @@ from hyprial.daemon.impl.transfer.archive.envelope import (
     plan_credential_seal,
     seal_credential_envelope,
 )
-from hyprial.daemon.impl.transfer.landing.credentials import (
+from mobe.core.engine.transfer.landing.credentials import (
     CREDENTIAL_REAUTH_REQUIRED,
     CREDENTIAL_RESTORABLE,
     plan_credential_landing,
@@ -212,7 +212,7 @@ def test_resolve_env_credentials_degrades_a_missing_grant(tmp_path: Path) -> Non
     becomes a ``requires_reauth`` record with no value -- never dropped.
     """
 
-    home = tmp_path / "hyprial"
+    home = tmp_path / "mobe"
     home.mkdir(mode=0o700)
     providers = home / "secrets" / "providers"
     providers.mkdir(parents=True)
@@ -248,7 +248,7 @@ def test_resolve_env_credentials_degrades_a_missing_grant(tmp_path: Path) -> Non
 
     resolved = resolve_env_credentials(
         registry=_fake_registry(grants, token),
-        hyprial_home=home,
+        mobe_home=home,
         agent_name=ACTOR,
         harness="claude",
     )

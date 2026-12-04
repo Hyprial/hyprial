@@ -1,21 +1,22 @@
 # Engine-holding rule (actor-rustify P4, prerequisites 2026-11-01 section 3):
-# - Region: only src/hyprial/kernel/impl/actor_runtime/** and the explicit
-#   ENGINE_COMPOSITION_ROOTS may hold the engine.  The allowlist starts empty;
-#   P5 adds each host composition root by path in its own reviewed diff.
+# - Only the actor engine implementation and the explicit composition roots
+#   may hold the engine. #163 relocated the original engine files into
+#   core/engine next to unrelated teleport and transfer packages. The region
+#   follows the original files and subpackages, including the engine port.
 # - Held names are matched by name, not by resolved origin, so a renamed import
 #   path cannot hide a construction: ActorGuardian, GenerationScheduler,
 #   EffectLane (plus every subclass found in the tree and any subscripted form)
 #   and the port objects create_engine, create_actor_host and ActorHost of
-#   hyprial.kernel.impl.actor_runtime.port.  P8 removed ActorRuntime, the
+#   mobe.core.engine.port.  P8 removed ActorRuntime, the
 #   compatibility facade, from this list along with the module.  ActorEngine
 #   (a Protocol type) is not held.
-# - Holding means a runtime import of a held name from a hyprial module
+# - Holding means a runtime import of a held name from a mobe module
 #   (absolute or relative), a call/construction of one, a subclass, a
-#   getattr by constant name, a hyprial-module attribute reference, a plain
+#   getattr by constant name, a mobe-module attribute reference, a plain
 #   import of the engine package, or a local definition shadowing a held name
 #   (the old PAC Protocol ActorRuntime, now PacWorkerRuntime).  Imports under
 #   ``if TYPE_CHECKING:`` cannot construct and do not count; names bound from
-#   non-hyprial modules (a third-party create_engine) do not count.
+#   non-mobe modules (a third-party create_engine) do not count.
 # - kernel/__init__.py and kernel/interface.py are ENGINE_REEXPORT_SURFACES:
 #   their imports are the published kernel face and are allowed, but a
 #   construction, subclass or shadow there is still a holding.
@@ -32,7 +33,7 @@
 This helper deliberately parses Python instead of grepping it.  In particular,
 ``concurrent.futures.Future`` is not a Pykka capability and comments mentioning
 ``ask`` are not calls.  P8 removed the pykka backend, so any pykka import or raw
-capability in src/hyprial is a violation.
+capability in src/mobe is a violation.
 """
 
 from __future__ import annotations
@@ -59,9 +60,9 @@ PYKKA_MODULE = "pykka"
 # could otherwise point outside the allowlist and dodge the rule.
 ASK_EXEMPTION = frozenset(
     {
-        Path("kernel/impl/actor_runtime/port/cell.py"),
-        Path("kernel/impl/actor_runtime/port/engine.py"),
-        Path("kernel/impl/actor_runtime/backends/abi.py"),
+        Path("core/engine/port/cell.py"),
+        Path("core/engine/port/engine.py"),
+        Path("core/engine/backends/abi.py"),
     }
 )
 
@@ -79,13 +80,13 @@ _RAW_MAILBOX_ATTRIBUTES = frozenset({"actor_inbox", "_actor_inbox"})
 # (PY-BATCH-2026-10-01 foundation: keys follow the five-module layout; the
 # legacy-entry-point semantics per file are unchanged.)
 _LEGACY_DOMAIN_FILES: dict[Path, tuple[str, ...]] = {
-    Path("daemon/impl/adapters/lark/runtime/runtime.py"): ("Supervisor",),
-    Path("identity/impl/agents/registry/_core.py"): ("Registry",),
-    Path("daemon/impl/application/__init__.py"): ("Application",),
-    Path("daemon/impl/runtime/bridge.py"): ("Runtime",),
-    Path("daemon/impl/inbox/service/__init__.py"): ("Service",),
-    Path("biz/impl/routine/execution/service.py"): ("Service",),
-    Path("biz/impl/workflow/service.py"): ("Service",),
+    Path("core/edge/adapters/platform/lark/runtime/runtime.py"): ("Supervisor",),
+    Path("core/domain/cells/kinds/agent/registry/_core.py"): ("Registry",),
+    Path("core/app/application/__init__.py"): ("Application",),
+    Path("core/app/runtime/bridge.py"): ("Runtime",),
+    Path("core/domain/messaging/inbox/service/__init__.py"): ("Service",),
+    Path("core/domain/pac/routine/execution/service.py"): ("Service",),
+    Path("core/domain/pac/workflow/service.py"): ("Service",),
 }
 
 
@@ -111,7 +112,7 @@ def _is_pykka_module(module: str) -> bool:
 
 
 def _path_label(path: Path, src_root: Path) -> str:
-    return str(Path("src/hyprial") / path.relative_to(src_root))
+    return str(Path("src/mobe") / path.relative_to(src_root))
 
 
 def _attribute_parts(node: ast.AST) -> tuple[str, ...] | None:
@@ -233,7 +234,7 @@ def _public_api_nodes(
     """Yield annotations that are reachable through normal public Python APIs.
 
     A public-looking method on a private implementation class is not a public
-    ``hyprial`` API.  Module callables/variables and methods/variables on public
+    ``mobe`` API.  Module callables/variables and methods/variables on public
     classes are.  Nested function locals are never part of that surface.
     """
 
@@ -255,7 +256,7 @@ def _public_api_nodes(
 
 
 def scan_actor_boundaries(src_root: Path) -> list[Violation]:
-    """Return all actor/Pykka boundary violations below ``src/hyprial``.
+    """Return all actor/Pykka boundary violations below ``src/mobe``.
 
     P8 removed the pykka backend, so no file may import pykka or use a raw
     Pykka capability; every engine holding outside the engine region and the
@@ -406,7 +407,7 @@ def _legacy_symbols(src_root: Path) -> set[tuple[str, str]]:
                 and not node.name.startswith("_")
                 and node.name.endswith(suffixes)
             ):
-                symbols.add((str(Path("src/hyprial") / relative), node.name))
+                symbols.add((str(Path("src/mobe") / relative), node.name))
     return symbols
 
 
@@ -450,7 +451,7 @@ def validate_legacy_manifest(src_root: Path, manifest_path: Path) -> list[str]:
                          and not node.name.startswith('_') and node.name.endswith(suffixes))
         for symbol, count in counts.items():
             if count != 1:
-                errors.append(f'non-unique legacy authority definition: src/hyprial/{relative}:{symbol} ({count})')
+                errors.append(f'non-unique legacy authority definition: src/mobe/{relative}:{symbol} ({count})')
     for path, symbol in sorted(actual - manifested):
         errors.append(f"unmanifested legacy cutover symbol: {path}:{symbol}")
     for path, symbol in sorted(manifested - actual):
@@ -461,9 +462,13 @@ def validate_legacy_manifest(src_root: Path, manifest_path: Path) -> list[str]:
 
 
 ENGINE_HOLDING_RULE = "engine-holding"
-ENGINE_REGION = Path("kernel/impl/actor_runtime")
-ENGINE_PACKAGE = "hyprial.kernel.impl.actor_runtime"
-ENGINE_PORT_MODULE = "hyprial.kernel.impl.actor_runtime.port"
+ENGINE_REGION = Path("core/engine")
+_ENGINE_SUBPACKAGES = frozenset({ENGINE_REGION / "backends", ENGINE_REGION / "port"})
+_ENGINE_FILES = frozenset(ENGINE_REGION / name for name in (
+    "__init__.py", "contracts.py", "effects.py", "guardian.py", "policies.py", "scheduler.py",
+))
+ENGINE_PACKAGE = "mobe.core.engine"
+ENGINE_PORT_MODULE = "mobe.core.engine.port"
 ENGINE_PORT_NAMES = frozenset({"create_engine", "create_actor_host", "ActorHost"})
 ENGINE_HELD_NAMES = (
     frozenset({"ActorGuardian", "GenerationScheduler", "EffectLane"})
@@ -471,8 +476,14 @@ ENGINE_HELD_NAMES = (
 )
 ENGINE_REEXPORT_SURFACES = frozenset({Path("kernel/__init__.py"), Path("kernel/interface.py")})
 ENGINE_COMPOSITION_ROOTS: frozenset[Path] = frozenset(
-    {Path("daemon/impl/composition/actors/__init__.py")}
+    {Path("core/app/composition/actors/__init__.py")}
 )
+
+
+def is_engine_source(relative: Path) -> bool:
+    """Whether a source path belongs to the actor engine implementation."""
+
+    return relative in _ENGINE_FILES or any(relative.is_relative_to(path) for path in _ENGINE_SUBPACKAGES)
 
 
 @dataclass(frozen=True, order=True)
@@ -523,7 +534,7 @@ def _type_checking_only(tree: ast.Module) -> set[int]:
 
 
 def _module_of(relative: Path) -> list[str]:
-    parts = ["hyprial", *relative.with_suffix("").parts]
+    parts = ["mobe", *relative.with_suffix("").parts]
     if parts[-1] == "__init__":
         parts.pop()
     return parts
@@ -534,7 +545,7 @@ def _absolute_from(node: ast.ImportFrom, relative: Path) -> str | None:
 
     if node.level == 0:
         module = node.module or ""
-        if module == "hyprial" or module.startswith("hyprial."):
+        if module == "mobe" or module.startswith("mobe."):
             return module
         return None
     package = _module_of(relative)
@@ -546,7 +557,12 @@ def _absolute_from(node: ast.ImportFrom, relative: Path) -> str | None:
 
 
 def _in_engine_package(module: str) -> bool:
-    return module == ENGINE_PACKAGE or module.startswith(f"{ENGINE_PACKAGE}.")
+    if module == ENGINE_PACKAGE:
+        return True
+    if not module.startswith(f"{ENGINE_PACKAGE}."):
+        return False
+    path = Path(*module.split(".")[1:])
+    return is_engine_source(path.with_suffix(".py")) or path in _ENGINE_SUBPACKAGES
 
 
 @dataclass(frozen=True)
@@ -556,7 +572,11 @@ class _Source:
     text: str
 
     def mentions(self, names: Iterable[str]) -> bool:
-        return "actor_runtime" in self.text or any(name in self.text for name in names)
+        return (
+            "engine" in self.text
+            or self.relative.is_relative_to(ENGINE_REGION)
+            or any(name in self.text for name in names)
+        )
 
     def tree(self) -> ast.Module:
         return _parse_cached(self.label, self.text)
@@ -604,11 +624,12 @@ def _file_engine_holdings(
     tree: ast.Module,
     names: frozenset[str],
     *,
+    source_modules: set[str],
     reexport_surface: bool,
 ) -> set[EngineHolding]:
     guarded = _type_checking_only(tree)
     foreign: set[str] = set()
-    hyprial_modules: set[str] = set()
+    mobe_modules: set[str] = set()
     holdings: set[EngineHolding] = set()
 
     def hold(node: ast.AST, name: str, how: str) -> None:
@@ -618,8 +639,8 @@ def _file_engine_holdings(
         if isinstance(node, ast.Import):
             for alias in node.names:
                 bound = alias.asname or alias.name.split(".")[0]
-                if alias.name == "hyprial" or alias.name.startswith("hyprial."):
-                    hyprial_modules.add(bound)
+                if alias.name == "mobe" or alias.name.startswith("mobe."):
+                    mobe_modules.add(bound)
                     if _in_engine_package(alias.name) and not reexport_surface and id(node) not in guarded:
                         hold(node, alias.name, "import")
                 else:
@@ -629,7 +650,7 @@ def _file_engine_holdings(
             if module is None:
                 foreign.update(alias.asname or alias.name for alias in node.names)
                 continue
-            hyprial_modules.update(
+            mobe_modules.update(
                 alias.asname or alias.name for alias in node.names if alias.name not in names
             )
             if reexport_surface or id(node) in guarded:
@@ -639,8 +660,14 @@ def _file_engine_holdings(
                     hold(node, f"{module}.*", "import")
                 elif alias.name in names:
                     hold(node, alias.name, "import")
-                elif not _in_engine_package(module) and _in_engine_package(f"{module}.{alias.name}"):
-                    hold(node, f"{module}.{alias.name}", "import")
+                else:
+                    target = f"{module}.{alias.name}"
+                    if _in_engine_package(target) and (
+                        not _in_engine_package(module)
+                        or module == ENGINE_PACKAGE
+                        or target in source_modules
+                    ):
+                        hold(node, target, "import")
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
@@ -671,7 +698,7 @@ def _file_engine_holdings(
         elif (
             isinstance(node, ast.Attribute)
             and node.attr in names
-            and _root_name(node.value) in hyprial_modules
+            and _root_name(node.value) in mobe_modules
         ):
             hold(node, node.attr, "reference")
     return holdings
@@ -687,9 +714,10 @@ def scan_engine_holdings(
 
     sources = _read_sources(src_root)
     names = engine_held_names(sources)
+    source_modules = {".".join(_module_of(source.relative)) for source in sources if is_engine_source(source.relative)}
     holdings: set[EngineHolding] = set()
     for source in sources:
-        if source.relative.is_relative_to(ENGINE_REGION) or source.relative in composition_roots:
+        if is_engine_source(source.relative) or source.relative in composition_roots:
             continue
         if not source.mentions(names):
             continue
@@ -698,6 +726,7 @@ def scan_engine_holdings(
             source.label,
             source.tree(),
             names,
+            source_modules=source_modules,
             reexport_surface=source.relative in reexport_surfaces,
         )
     return sorted(holdings)
@@ -752,8 +781,8 @@ def validate_engine_allowlists(
     errors = []
     for kind, paths in (("composition root", composition_roots), ("re-export surface", reexport_surfaces)):
         for relative in sorted(paths):
-            if relative.is_relative_to(ENGINE_REGION):
+            if is_engine_source(relative):
                 errors.append(f"engine {kind} {relative} is inside the engine region already")
             elif not (src_root / relative).is_file():
-                errors.append(f"stale engine {kind} allowlist entry: src/hyprial/{relative}")
+                errors.append(f"stale engine {kind} allowlist entry: src/mobe/{relative}")
     return errors

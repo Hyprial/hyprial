@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 import textwrap
 
-from hyprial.kernel import daemon_request_once
+from mobe.kernel import daemon_request_once
 
 from tests.integration.request_http.conftest import (
     ACTOR,
@@ -33,7 +33,7 @@ _PROBE = textwrap.dedent(
     """Test-only synthetic declarations; no business handler is copied."""
     from __future__ import annotations
 
-    from hyprial.kernel import IdempotencySpec, MethodError, MethodSpec, ipc_errors
+    from mobe.kernel import IdempotencySpec, MethodError, MethodSpec, ipc_errors
 
     _PARAMS = {
         "type": "object",
@@ -100,8 +100,8 @@ _PROBE = textwrap.dedent(
 _SITECUSTOMIZE = textwrap.dedent(
     '''
     """Extend the frozen registry only inside the synthetic test subprocesses."""
-    from hyprial.daemon.impl.request_catalog import registry as _registry
-    import hyprial.daemon.impl.request_catalog as _package
+    from mobe.core.edge.api.request_catalog import registry as _registry
+    import mobe.core.edge.api.request_catalog as _package
     from synthetic_probe import SYNTHETIC_BINDINGS
 
 
@@ -215,7 +215,7 @@ def test_declaration_only_synthetic_read_and_write_are_callable_over_real_http(
             status, _, document = http.request("GET", "/openapi.json")
             assert status == 200
             operation = document["paths"]["/daemon/request/synthetic.echo"]["post"]
-            assert operation["x-hyprial-http-binding"] == default_binding
+            assert operation["x-mobe-http-binding"] == default_binding
             assert operation["requestBody"]["content"]["application/json"]["schema"] == {
                 "$ref": "#/components/schemas/params.synthetic.echo"
             }
@@ -229,9 +229,9 @@ def test_declaration_only_synthetic_read_and_write_are_callable_over_real_http(
             }
             assert components["result.synthetic.echo"] == echo["resultSchema"]
             write_operation = document["paths"]["/daemon/request/synthetic.write"]["post"]
-            assert write_operation["x-hyprial-call-profile"] == "write"
-            assert write_operation["x-hyprial-mutates"] is True
-            assert write_operation["x-hyprial-retry"] == "never"
+            assert write_operation["x-mobe-call-profile"] == "write"
+            assert write_operation["x-mobe-mutates"] is True
+            assert write_operation["x-mobe-retry"] == "never"
             assert "/docs" not in document["paths"]
     finally:
         daemon.stop()

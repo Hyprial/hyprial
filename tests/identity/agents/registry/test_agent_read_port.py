@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from hyprial.identity.impl.agents.state.read_port import AgentReadBusy, AgentReadEffectPort
+from mobe.core.domain.cells.kinds.agent.state.read_port import AgentReadBusy, AgentReadEffectPort
 
 
 class Registry:

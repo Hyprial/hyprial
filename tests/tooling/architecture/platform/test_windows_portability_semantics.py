@@ -4,7 +4,7 @@
 data (W011), read-only toggles (W012) and platform rejections (W021) by what
 the code means, never by file or line; ``getattr(os, "O_BINARY", 0)`` is the
 capability form of a Windows-only open flag (W019).  W021 is enforced with an
-only-out baseline and exempt only inside ``src/hyprial/kernel/impl/manysys/``.
+only-out baseline and exempt only inside ``src/mobe/kernel/impl/manysys/``.
 """
 
 from __future__ import annotations
@@ -21,11 +21,11 @@ SPEC = importlib.util.spec_from_file_location("check_windows_portability_semanti
 GATE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GATE)
 
-PROBE = "src/hyprial/daemon/impl/probe.py"
-EXAMPLES = "src/hyprial/daemon/impl/request_catalog/probe/examples.py"
-SEAM = "src/hyprial/kernel/impl/manysys/probe.py"
-OLD_PLATFORM = "src/hyprial/kernel/impl/platform/probe.py"
-OLD_OWNED_PROCESS = "src/hyprial/kernel/impl/processes/owned_process.py"
+PROBE = "src/mobe/core/app/probe.py"
+EXAMPLES = "src/mobe/core/edge/api/request_catalog/probe/examples.py"
+SEAM = "src/mobe/kernel/impl/manysys/probe.py"
+OLD_PLATFORM = "src/mobe/kernel/impl/platform/probe.py"
+OLD_OWNED_PROCESS = "src/mobe/kernel/impl/processes/owned_process.py"
 
 
 def rules(source: str, path: str = PROBE) -> list[str]:
@@ -36,9 +36,9 @@ def rules(source: str, path: str = PROBE) -> list[str]:
     ("source", "path"),
     [
         ("E = [MethodExample(name='x', params={'path': '/tmp'})]\n", PROBE),
-        ("E = (MethodExampleError(1, 'm', data={'p': ['/tmp/hyprial-x']}),)\n", PROBE),
-        ("P = '/tmp/hyprial-example/state/agents.sqlite3'\n", EXAMPLES),
-        ("ROWS = [{'destination': '/tmp/hyprial-write-example/output.bin'}]\n", EXAMPLES),
+        ("E = (MethodExampleError(1, 'm', data={'p': ['/tmp/mobe-x']}),)\n", PROBE),
+        ("P = '/tmp/mobe-example/state/agents.sqlite3'\n", EXAMPLES),
+        ("ROWS = [{'destination': '/tmp/mobe-write-example/output.bin'}]\n", EXAMPLES),
     ],
     ids=["constructor", "nested-constructor", "example-module-constant", "example-module-container"],
 )
@@ -49,12 +49,12 @@ def test_interface_example_data_is_not_a_posix_path(source: str, path: str) -> N
 @pytest.mark.parametrize(
     ("source", "path"),
     [
-        ("P = '/tmp/hyprial-example/x'\n", PROBE),
+        ("P = '/tmp/mobe-example/x'\n", PROBE),
         ("P = '/tmp/real-state'\n", EXAMPLES),
-        ("def f():\n    return '/tmp/hyprial-example/x'\n", EXAMPLES),
+        ("def f():\n    return '/tmp/mobe-example/x'\n", EXAMPLES),
         ("E = MethodExample(params=Path('/tmp/x'))\n", PROBE),
         ("E = {'path': '/tmp/x'}\n", PROBE),
-        ("'/tmp/hyprial-example/x'.strip()\n", EXAMPLES),
+        ("'/tmp/mobe-example/x'.strip()\n", EXAMPLES),
     ],
     ids=["outside-example-module", "not-self-identified", "inside-function", "other-call", "plain-dict",
          "expression"],
@@ -214,7 +214,7 @@ def test_a_raise_that_does_not_refuse_windows_is_not_w021(source: str) -> None:
 
 def test_one_raise_is_one_w021_and_only_manysys_is_exempt() -> None:
     source = "import os\ndef f():\n    if os.name == 'nt':\n        raise RuntimeError('not supported on Windows')\n"
-    assert GATE.PLATFORM_SEAMS == ("src/hyprial/kernel/impl/manysys/",)
+    assert GATE.PLATFORM_SEAMS == ("src/mobe/kernel/impl/manysys/",)
     assert rules(source) == ["W015", "W021"]
     assert rules(source, SEAM) == []
     assert rules(source, OLD_PLATFORM) == ["W015", "W021"]

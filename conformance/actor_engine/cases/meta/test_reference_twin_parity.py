@@ -21,7 +21,7 @@ from pathlib import Path
 SUITE = Path(__file__).resolve().parents[2]
 ROOT = Path(__file__).resolve().parents[4]
 TWIN = SUITE / "backends" / "_reference_engine.py"
-PRODUCT = ROOT / "src/hyprial/kernel/impl/actor_runtime/backends/_reference_engine.py"
+PRODUCT = ROOT / "src/mobe/core/engine/backends/_reference_engine.py"
 PRODUCT_IMPORT = "from ._reference_pools import Pool"
 TWIN_IMPORT = "from backends._reference_pools import Pool"
 

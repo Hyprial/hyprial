@@ -6,11 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.service_grants import ipc as grant_ipc
-from hyprial.daemon.impl.service_grants import service as grant_service
-from hyprial.identity import directory_device_path
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.service_grants import ipc as grant_ipc
+from mobe.core.domain.cells.service_grants import service as grant_service
+from mobe.identity import directory_device_path
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.service_grants.fixes.test_reader_hardening import _GrantDocumentFacade, envelope_shape
 from tests.daemon.service_grants.test_service_grants_core import ORG, _device
 
@@ -74,7 +74,7 @@ def test_grant_checks_current_recipient_eligibility_before_side_effects(
     before = store.list_service_grants(ORG)
     app = SimpleNamespace(
         owner="user:alice",
-        hyprial_home=tmp_path,
+        mobe_home=tmp_path,
         _require_orgfs_runtime=lambda: SimpleNamespace(facade=fs),
         _exposure_store=SimpleNamespace(list=lambda: ({"port": PORT},)),
     )

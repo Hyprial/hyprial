@@ -19,24 +19,24 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.cells.reconcile import CellReconcileState
-from hyprial.daemon.impl.cells.reconcile.policy import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.cells.reconcile import CellReconcileState
+from mobe.core.domain.cells.reconcile.policy import (
     policy_digest,
     protocol_version,
     resolve_member_policy,
 )
-from hyprial.daemon.impl.composition.cells import agents as cell_agents
-from hyprial.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
-from hyprial.daemon.impl.composition.cells.reconcile import member_launch_policy
-from hyprial.daemon.impl.composition.events import CorrelatedDomainEvents
-from hyprial.daemon.impl.composition.harness_ports import HarnessPortClient
-from hyprial.daemon.impl.harnesses.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.transfer.archive.session_files import claude_project_dir_name
-from hyprial.daemon.impl.harnesses.turn_delivery.channel.templates import (
+from mobe.core.app.composition.cells import agents as cell_agents
+from mobe.core.app.composition.cells import cell_runtime, close_cell_runtime
+from mobe.core.app.composition.cells.reconcile import member_launch_policy
+from mobe.core.app.composition.events import CorrelatedDomainEvents
+from mobe.core.app.composition.harness_ports import HarnessPortClient
+from mobe.core.runtime.harness.actor import HarnessRuntimeActor
+from mobe.core.engine.transfer.archive.session_files import claude_project_dir_name
+from mobe.core.runtime.harness.turn_delivery.channel.templates import (
     load_worker_channel_template,
 )
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.kernel import HarnessLaunchSpec
 from tests.daemon.cells.actor.actor_support import wait_until
 from tests.identity.agents.registry.entity.support import (
     _TEST_APPLICATIONS,
@@ -168,8 +168,8 @@ def test_a_policy_edit_restarts_the_one_harness_agent_start_launched(rig: Any) -
     )
     assert len(launcher.launches) == 1
 
-    revised = _set_rules(app, "foo", allow=list(allow), deny=[*deny, "Bash(hyprial agent stop:*)"])
-    expected = _digest(list(allow), [*deny, "Bash(hyprial agent stop:*)"])
+    revised = _set_rules(app, "foo", allow=list(allow), deny=[*deny, "Bash(mobe agent stop:*)"])
+    expected = _digest(list(allow), [*deny, "Bash(mobe agent stop:*)"])
     wait_until(lambda: _member(app, cell.cell_id).policy_digest == expected, timeout=10.0)
 
     assert len(launcher.launches) == 2
@@ -177,7 +177,7 @@ def test_a_policy_edit_restarts_the_one_harness_agent_start_launched(rig: Any) -
                for spec, _options, _process in launcher.launches)
     assert all(spec.member != agent.uri for spec, _options, _process in launcher.launches)
     assert launcher.launches[0][2].running is False
-    assert launcher.launches[1][1]["disallowedTools"][-1] == "Bash(hyprial agent stop:*)"
+    assert launcher.launches[1][1]["disallowedTools"][-1] == "Bash(mobe agent stop:*)"
     rows = _rows(app, "foo")
     assert len(rows) == 1 and rows[0].harness_id == "claude:foo" and rows[0].running
     snapshot = app._cell_reconcile_coordinator.snapshot(revised.cell_id)
@@ -253,7 +253,7 @@ def _learn_session(app: Any, launcher: _Launcher) -> list[str]:
     app._harnesses.reconcile_session_refs()
     learned = next(spec for spec in app.desired_state.load().harnesses if spec.name == "foo")
     assert learned.session_ref == "sess-learned"
-    return [*deny, "Bash(hyprial agent stop:*)"]
+    return [*deny, "Bash(mobe agent stop:*)"]
 
 
 def test_a_policy_edit_restart_resumes_the_learned_session(rig: Any, tmp_path: Path) -> None:

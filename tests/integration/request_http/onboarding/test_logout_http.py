@@ -13,18 +13,18 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
-from hyprial.daemon.impl.onboarding.operations import journal
-from hyprial.daemon.impl.onboarding.operations.service import (
+from mobe.core.app.onboarding.operations import journal
+from mobe.core.app.onboarding.operations.service import (
     ControllerIdentity,
     OperationService,
 )
-from hyprial.daemon.impl.request_catalog.onboarding import CallContext, Surface
-from hyprial.daemon.impl.request_catalog.onboarding.handlers import auth_logout
-from hyprial.identity import IdentitySnapshot
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.api.request_catalog.onboarding import CallContext, Surface
+from mobe.core.edge.api.request_catalog.onboarding.handlers import auth_logout
+from mobe.identity import IdentitySnapshot
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 ISSUER = "https://issuer.example.test"
 OWNER = "alice@example.test"

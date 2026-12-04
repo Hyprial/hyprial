@@ -13,24 +13,24 @@ from pathlib import Path
 import pytest
 from urllib.parse import urlsplit
 
-from hyprial.daemon.impl.updates import DEFAULT_GIT_URL as _DEFAULT_GIT_URL
+from mobe.core.app.updates import DEFAULT_GIT_URL as _DEFAULT_GIT_URL
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents.home.environment import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.environment import (
     ChildEnvironmentLaunch,
     apply_runtime_environment_profile,
     compose_worker_child_launch,
 )
-from hyprial.identity.impl.agents.runtime.context import (
+from mobe.core.domain.cells.kinds.agent.runtime.context import (
     AgentToolProfile,
     SshToolAuthorization,
     resolve_agent_runtime_context,
 )
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 _FORGEJO_HOST = urlsplit(_DEFAULT_GIT_URL).hostname
@@ -101,13 +101,13 @@ def _config(root: Path) -> Path:
 
 
 def _registry(tmp_path: Path, *, configured: bool = True) -> tuple[AgentRegistry, Path]:
-    hyprial_home = tmp_path / "hyprial"
-    hyprial_home.mkdir(parents=True)
+    mobe_home = tmp_path / "mobe"
+    mobe_home.mkdir(parents=True)
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3",
         owner="p22-owner",
         machine="p22-node",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
     )
     config = _config(tmp_path) if configured else None
     registry.create(
@@ -123,7 +123,7 @@ def _registry(tmp_path: Path, *, configured: bool = True) -> tuple[AgentRegistry
         ),
     )
     registry.ensure_home("worker")
-    return registry, hyprial_home
+    return registry, mobe_home
 
 
 def _context(
@@ -152,14 +152,14 @@ def _context(
 def test_t09_shared_runtime_context_flows_to_complete_launch(
     tmp_path: Path, harness: str, native_name: str
 ) -> None:
-    registry, hyprial_home = _registry(tmp_path)
+    registry, mobe_home = _registry(tmp_path)
     try:
         context = _context(registry, harness)
         assert context is not None
         channel = build_worker_channel(
             actor=registry.require("worker").uri,
             session_ref="p22-session",
-            hyprial_home=hyprial_home,
+            mobe_home=mobe_home,
             state_dir=tmp_path / "daemon-state",
             node_id="p22-node",
             owner="p22-owner",
@@ -177,7 +177,7 @@ def test_t09_shared_runtime_context_flows_to_complete_launch(
         snapshot = dict(before)
         launch = compose_worker_child_launch(
             registry=registry,
-            hyprial_home=hyprial_home,
+            mobe_home=mobe_home,
             channel=channel,
             environ=before,
             agent_name="worker",
@@ -256,7 +256,7 @@ def test_t11_tool_xdg_is_per_agent_and_public_context_contains_no_authority(
         assert public["environment"]["XDG_CONFIG_HOME"] == str(
             context.roots.xdg_config_home
         )
-        assert public["environment"]["HYPRIAL_TEA_LOGIN"] == "code.hyprial.com"
+        assert public["environment"]["MOBE_TEA_LOGIN"] == "code.hyprial.com"
         assert "entityToken" not in serialized
         assert "projectionReceipt" not in serialized
         assert "grant" not in serialized.lower()
@@ -370,7 +370,7 @@ def test_m12a_incomplete_generated_git_group_is_rejected() -> None:
 def test_t16_daemon_runtime_context_rpc_is_nonsecret_and_legacy_is_explicit(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     class Harnesses:
         def status(self) -> tuple[object, ...]:
@@ -392,7 +392,7 @@ def test_t16_daemon_runtime_context_rpc_is_nonsecret_and_legacy_is_explicit(
         socket_path=tmp_path / "daemon.sock",
         node_id="p22-node",
         owner="p22-owner",
-        hyprial_home=tmp_path / "daemon-home",
+        mobe_home=tmp_path / "daemon-home",
     **_deep_module_daemon_dependencies())
     app._inbox = object()  # type: ignore[assignment]
     app._harnesses = Harnesses()  # type: ignore[assignment]

@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-import hyprial.shell.impl.cli.commands.doctor.checks.org_metadata as org_metadata_module
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
+import mobe.cli.commands.doctor.checks.org_metadata as org_metadata_module
+from mobe.cli.commands.common import support as _cli_support
 
 
 def test_org_metadata_data_problems_warn_with_reported_values(
@@ -33,7 +33,7 @@ def test_org_metadata_data_problems_warn_with_reported_values(
         "status": "warn",
         "detail": "1 organization data problem(s)",
         "action": {
-            "command": "hyprial org network --json",
+            "command": "mobe org network --json",
             "description": "Inspect dataProblems and repair the reported organization data.",
         },
         "metrics": {"dataProblems": [problem]},

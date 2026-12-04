@@ -1,10 +1,21 @@
-"""Group conversation (``g.``) id grammar and minting (slice GC1)."""
+"""Group conversation (``g.``) id grammar and minting (slice GC1).
+
+Decision (2026-12-03, product rename): the derived ids in this file were
+recorded again. The seed tags hold the product name and changed with it, by
+owner ruling (the derivation seeds follow the rename as a breaking migration,
+R2). Each new value had to agree between two sources: the renamed
+derivation, and a standard-library reference that had first reproduced
+every previous value from the source before the rename. The framing and
+the formulas did not change. The record of the re-recording is in the
+module docstring of ``tests/daemon/conversations/keys/test_frozen_keys.py``.
+The two seeded ``g.`` ids changed; the grammar cases did not.
+"""
 
 from __future__ import annotations
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     is_agent_id_segment,
     is_cell_id_segment,
     is_device_id_segment,
@@ -15,13 +26,13 @@ from hyprial.kernel import (
     mint_group_id,
     mint_thread_id,
 )
-from hyprial.kernel.interface import is_group_id_segment as face_is_group_id_segment
-from hyprial.kernel.interface import mint_group_id as face_mint_group_id
+from mobe.kernel.interface import is_group_id_segment as face_is_group_id_segment
+from mobe.kernel.interface import mint_group_id as face_mint_group_id
 
 
 def test_a_seeded_group_id_is_pinned_and_deterministic() -> None:
-    assert mint_group_id(b"release-key") == "g.2coj3ltqxbu75xcwzm3hxr4kt4"
-    assert mint_group_id(b"") == "g.y3apvz3grim7dt6a4sq56xolnm"
+    assert mint_group_id(b"release-key") == "g.vfsyhl6pse7re5hvmjh6witzje"
+    assert mint_group_id(b"") == "g.h5ksphxwnekkhcfesuoc6khbe4"
     assert mint_group_id(b"release-key") == mint_group_id(b"release-key")
     assert mint_group_id(b"release-key") != mint_group_id(b"release-key2")
 

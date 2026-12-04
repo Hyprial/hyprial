@@ -1,8 +1,8 @@
-"""path_authz: realpath + component containment, hyprial home denied, one fd.
+"""path_authz: realpath + component containment, mobe home denied, one fd.
 
 The five cases hq required (2026-10-06): a symlink out of the allowed root,
 a ``../`` escape, a sibling prefix (``/a/ws`` vs ``/a/ws2``), a symlink to
-the hyprial home's ``secrets``, and a symlink swapped in after the check.
+the mobe home's ``secrets``, and a symlink swapped in after the check.
 """
 
 from __future__ import annotations
@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.path_authz import (
+from mobe.core.edge.api.path_authz import (
     REASON_CHANGED,
     REASON_EMPTY,
-    REASON_HYPRIAL_HOME,
+    REASON_MOBE_HOME,
     REASON_NOT_FOUND,
     REASON_NOT_REGULAR,
     REASON_OTHER_AGENT_HOME,
@@ -28,7 +28,7 @@ from hyprial.daemon.impl.path_authz import (
     read_authorized_file,
     session_policy,
 )
-from hyprial.daemon.impl.path_authz import policy as policy_module
+from mobe.core.edge.api.path_authz import policy as policy_module
 
 _LIMIT = 1024
 
@@ -36,7 +36,7 @@ _LIMIT = 1024
 @pytest.fixture
 def layout(tmp_path: Path) -> dict[str, Path]:
     root = Path(os.path.realpath(tmp_path))
-    home = root / "hyprial-home"
+    home = root / "mobe-home"
     workspace = home / "agents" / "worker" / "workspace"
     workspace.mkdir(parents=True)
     (home / "agents" / "worker" / "secrets").mkdir()
@@ -113,13 +113,13 @@ def test_sibling_prefix_is_not_inside_the_root(layout: dict[str, Path]) -> None:
 @pytest.mark.parametrize(
     ("target", "reason"),
     [
-        (("secrets", "lark.json"), REASON_HYPRIAL_HOME),
-        (("settings.json",), REASON_HYPRIAL_HOME),
+        (("secrets", "lark.json"), REASON_MOBE_HOME),
+        (("settings.json",), REASON_MOBE_HOME),
         (("agents", "worker", "secrets", "token"), REASON_OTHER_AGENT_HOME),
         (("agents", "other", "workspace", "notes.txt"), REASON_OTHER_AGENT_HOME),
     ],
 )
-def test_symlink_into_the_hyprial_home_is_refused_without_echoing_it(
+def test_symlink_into_the_mobe_home_is_refused_without_echoing_it(
     layout: dict[str, Path], target: tuple[str, ...], reason: str
 ) -> None:
     link = layout["workspace"] / "looks-harmless.txt"
@@ -131,7 +131,7 @@ def test_symlink_into_the_hyprial_home_is_refused_without_echoing_it(
         assert str(layout["home"]) not in str(refusal)
 
 
-def test_operator_reads_anywhere_but_the_hyprial_home(layout: dict[str, Path]) -> None:
+def test_operator_reads_anywhere_but_the_mobe_home(layout: dict[str, Path]) -> None:
     policy = operator_policy(layout["home"])
 
     read = read_authorized_file(
@@ -139,7 +139,7 @@ def test_operator_reads_anywhere_but_the_hyprial_home(layout: dict[str, Path]) -
     )
 
     assert read.data == b"outside"
-    _refused(layout["home"] / "secrets" / "lark.json", policy, REASON_HYPRIAL_HOME)
+    _refused(layout["home"] / "secrets" / "lark.json", policy, REASON_MOBE_HOME)
 
 
 def test_state_dir_outside_the_home_is_refused_too(layout: dict[str, Path]) -> None:
@@ -156,13 +156,13 @@ def test_state_dir_outside_the_home_is_refused_too(layout: dict[str, Path]) -> N
         ),
         operator_policy(layout["home"], state_dir=state),
     ):
-        assert _refused(link, policy, REASON_HYPRIAL_HOME).path is None
+        assert _refused(link, policy, REASON_MOBE_HOME).path is None
 
 
 def test_case_variant_of_the_home_is_refused_before_open(
     layout: dict[str, Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    variant = layout["root"] / "HYPRIAL-HOME" / "secrets" / "lark.json"
+    variant = layout["root"] / "MOBE-HOME" / "secrets" / "lark.json"
     if not variant.exists():
         pytest.skip("case-sensitive filesystem")
     monkeypatch.setattr(
@@ -170,7 +170,7 @@ def test_case_variant_of_the_home_is_refused_before_open(
     )
 
     for policy in (_session(layout), operator_policy(layout["home"])):
-        assert _refused(variant, policy, REASON_HYPRIAL_HOME).path is None
+        assert _refused(variant, policy, REASON_MOBE_HOME).path is None
 
 
 @pytest.mark.parametrize(
@@ -210,7 +210,7 @@ def test_workspace_replaced_by_a_symlink_is_not_trusted(
     }[swap]
     with pytest.raises(PathRefused) as failure:
         read_authorized_file(leak, policy, max_bytes=_LIMIT)
-    assert failure.value.reason in {REASON_HYPRIAL_HOME, REASON_OTHER_AGENT_HOME}
+    assert failure.value.reason in {REASON_MOBE_HOME, REASON_OTHER_AGENT_HOME}
 
 
 def test_reparse_point_target_and_ancestor_are_refused(
@@ -307,7 +307,7 @@ def test_parent_directory_swapped_after_the_check_is_judged_where_it_landed(
 
     monkeypatch.setattr(policy_module, "_decide", decide_then_swap)
 
-    refusal = _refused(nested / "lark.json", _session(layout), REASON_HYPRIAL_HOME)
+    refusal = _refused(nested / "lark.json", _session(layout), REASON_MOBE_HOME)
     assert refusal.path is None
 
 

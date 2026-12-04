@@ -20,8 +20,8 @@ import struct
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.bootstrap import peer
-from hyprial.kernel.impl.manysys.ipc import posix as local_ipc_posix
+from mobe.core.app.application.onboarding.bootstrap import peer
+from mobe.kernel.impl.manysys.ipc import posix as local_ipc_posix
 
 
 def test_a_connected_peer_reports_its_effective_uid():

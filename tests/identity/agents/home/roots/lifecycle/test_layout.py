@@ -8,33 +8,33 @@ import threading
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-from hyprial.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     Agent,
     AgentExistsError,
     AgentHomeError,
     AgentRegistry,
 )
-from hyprial.identity.impl.agents.home.provisioner import HomeReceipt
-from hyprial.identity.impl.agents.home.effects import (
+from mobe.core.runtime.agent.home.provisioner import HomeReceipt
+from mobe.core.runtime.agent.home.effects import (
     AgentHomeEffect,
     AgentHomeEffectLane,
     CleanupHome,
 )
-from hyprial.identity.impl.agents.actor.ports import (
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     CreateAgentCommand,
 )
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
+from mobe.core.engine import AdmissionResult
 
 from .support import (
     _isolated_environment as _isolated_environment,
     _registry,
     _track,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.support as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.support as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_create_replays_the_durable_home_claim_after_process_loss(
@@ -191,7 +191,7 @@ def test_default_agent_cwd_is_private_workspace_but_explicit_cwd_wins(
     home.mkdir(mode=0o700)
     explicit = tmp_path / "repo"
     explicit.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
 
     assert _cli_owner_1._resolved_agent_cwd("worker", None) == home / "agents" / "worker" / "workspace"
     assert _cli_owner_1._resolved_agent_cwd("worker", explicit) == explicit.resolve()
@@ -201,7 +201,7 @@ def test_agent_destroy_cli_prompts_with_workspace_inventory_before_delete(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls: list[str] = []
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
 
     def request(method: str, _params: object = None) -> dict[str, object]:
         calls.append(method)
@@ -237,7 +237,7 @@ def test_agent_destroy_cli_noninteractive_requires_yes_without_daemon_call(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls: list[str] = []
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(_cli_get_services(), "_stdin_isatty", lambda: False)
     monkeypatch.setattr(
         _cli_support,
@@ -259,7 +259,7 @@ def test_agent_destroy_cli_yes_skips_prompt_and_reports_deleted_workspace(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls: list[str] = []
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
 
     def request(method: str, _params: object = None) -> dict[str, object]:
         calls.append(method)
@@ -329,7 +329,7 @@ def test_t02_real_case_insensitive_alias_reservation_admits_exactly_one(
             first.database,
             owner="owner",
             machine="node",
-            hyprial_home=tmp_path / "home",
+            mobe_home=tmp_path / "home",
         )
     )
     barrier = threading.Barrier(2)
@@ -605,7 +605,7 @@ def test_ensure_secret_store_reports_store_failures_as_home_errors(
 ) -> None:
     """The ensure-home path must answer with a home stage code, not a raw error."""
 
-    import hyprial.identity.impl.agents.secret_store.store as store_module
+    import mobe.core.domain.cells.kinds.agent.secret_store.store as store_module
 
     registry = _registry(tmp_path)
     provisioner = registry._home

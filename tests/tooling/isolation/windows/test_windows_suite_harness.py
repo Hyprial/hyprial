@@ -29,7 +29,7 @@ that builds a path in that window would fail the same way.
 
 Decision (2026-11-26): every probe directory written under ``tests/`` appends a
 ``pytest_ignore_collect`` guard to its ``conftest.py`` that ignores the
-directory unless ``HYPRIAL_WINDOWS_SUITE_PROBE == "1"``, which only ``_probe``
+directory unless ``MOBE_WINDOWS_SUITE_PROBE == "1"``, which only ``_probe``
 sets.  A probe directory left behind by a killed pytest process is therefore
 not collected by an ordinary ``pytest tests/`` run (including broken top-level
 imports and GIL-holding tests).
@@ -55,7 +55,7 @@ from tests.support.windows_suite import host, watchdog
 
 ROOT = Path(__file__).resolve().parents[4]
 PROBE_TIMEOUT_S = 120
-PROBE_ENV = "HYPRIAL_WINDOWS_SUITE_PROBE"
+PROBE_ENV = "MOBE_WINDOWS_SUITE_PROBE"
 HARNESS_ENV = (
     watchdog.LEDGER_ENV,
     watchdog.WATCHDOG_ENV,
@@ -63,7 +63,7 @@ HARNESS_ENV = (
     watchdog.STACK_ENV,
     watchdog.GRACE_ENV,
     watchdog.ACL_PROBE_ENV,
-    "HYPRIAL_CI_PROFILE",
+    "MOBE_CI_PROFILE",
     "PYTEST_ADDOPTS",
     "PYTEST_CURRENT_TEST",
     "PYTEST_XDIST_WORKER",
@@ -88,11 +88,11 @@ def pytest_unconfigure(config):
             json.dump(codes, stream)
 """
 PROBE_IGNORE_CONFTEST = """
-import os as _hyprial_probe_os
+import os as _mobe_probe_os
 
 
 def pytest_ignore_collect(collection_path, config):
-    if _hyprial_probe_os.environ.get("HYPRIAL_WINDOWS_SUITE_PROBE") != "1":
+    if _mobe_probe_os.environ.get("MOBE_WINDOWS_SUITE_PROBE") != "1":
         return True
     return None
 """
@@ -355,7 +355,7 @@ def test_l1_dumps_records_and_ends_a_hung_worker_with_96(tmp_path: Path) -> None
 
     assert result.returncode != 0, result.stdout + result.stderr
     hang = (ledger / "hang-gw0.txt").read_text(encoding="utf-8", errors="replace")
-    assert "hyprial watchdog: test-timeout" in hang
+    assert "mobe watchdog: test-timeout" in hang
     assert "Thread" in hang
     (crash,) = [event for event in _events(ledger, "gw0") if event["event"] == "crash"]
     assert crash["reason"] == "test-timeout"
@@ -384,7 +384,7 @@ def test_l1_fallback_ends_a_worker_that_holds_the_gil_with_1(tmp_path: Path) -> 
     hang = (ledger / "hang-gw0.txt").read_text(encoding="utf-8", errors="replace")
     assert "Timeout (" in hang
     assert "Thread" in hang
-    assert "hyprial watchdog" not in hang
+    assert "mobe watchdog" not in hang
     assert not [event for event in _events(ledger, "gw0") if event["event"] == "crash"]
     assert "test_holds_the_gil" in _junit_names(tmp_path)
     assert _worker_exits(tmp_path) == {"gw0": watchdog.FALLBACK_EXIT}
@@ -420,7 +420,7 @@ def test_l2_records_the_leak_and_ends_a_worker_that_cannot_exit_with_97(
     assert crash["reason"] == "leak-timeout"
     assert crash["exit_code"] == watchdog.LEAK_TIMEOUT_EXIT
     assert "probe-leaked-thread" in crash["threads"]
-    assert "hyprial watchdog: leak-timeout" in (ledger / "hang-gw0.txt").read_text(
+    assert "mobe watchdog: leak-timeout" in (ledger / "hang-gw0.txt").read_text(
         encoding="utf-8", errors="replace"
     )
     assert _worker_exits(tmp_path) == {"gw0": watchdog.LEAK_TIMEOUT_EXIT}

@@ -12,25 +12,25 @@ from __future__ import annotations
 import time
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
     RecipientWakeCoordinator,
 )
-from hyprial.daemon.impl.inbox.contracts.ports import (
+from mobe.core.domain.messaging.inbox.contracts.ports import (
     BoolMutationCompleted,
     WakeOutboxRecipientCommand,
 )
-from hyprial.daemon.impl.inbox.links.io import CorrelatedInboxEventRouter
-from hyprial.kernel import PortAdmission
-from hyprial.daemon.impl.transport import (
+from mobe.core.domain.messaging.inbox.links.io import CorrelatedInboxEventRouter
+from mobe.kernel import PortAdmission
+from mobe.core.edge.adapters.transport.transport import (
     KeySpace,
     LivelinessDirectory,
     TransportSample,
 )
-from hyprial.daemon.impl.transport.zenoh import presence as presence_module
+from mobe.core.edge.adapters.transport.transport.zenoh import presence as presence_module
 
 
 RECIPIENT = "agent:owner:node-b:worker"

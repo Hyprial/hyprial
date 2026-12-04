@@ -16,16 +16,16 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.inbox import (
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
     InboxAuthorityTimeout,
     InboxMessage,
 )
-from hyprial.daemon.impl.runtime import DaemonEventBridge
+from mobe.core.app.runtime import DaemonEventBridge
 from tests.support.actor_hosts import new_actor_host
 
 NODE = "wp5a-keep"
@@ -480,7 +480,7 @@ def test_the_sweep_is_what_settles_the_stamped_rows(
     in the E2E-026 runner.
     """
 
-    from hyprial.daemon.impl.runtime import results as runtime_results
+    from mobe.core.app.runtime import results as runtime_results
 
     database = tmp_path / "inbox.sqlite3"
     clock = {"now": 1_000}

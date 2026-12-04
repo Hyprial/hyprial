@@ -21,25 +21,25 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.codex.carrier import (
+from mobe.core.app.api import HarnessDelivery, HarnessResultStatus
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.edge.adapters.harness.codex.carrier import (
     MANAGED_TURN_IDLE_TIMEOUT_SECONDS,
     )
-from hyprial.daemon.impl.harnesses.codex.client import (
+from mobe.core.edge.adapters.harness.codex.client import (
     CodexAppServerClient,
     CodexAppServerProcess,
 )
-from hyprial.daemon.impl.harnesses.streaming.protocol import (
+from mobe.core.runtime.harness.streaming.protocol import (
     TURN_IDLE_TIMEOUT_ENV,
     TURN_TIMEOUT_ENV,
     ProgressObservation,
     resolve_turn_timeout_seconds,
 )
-from hyprial.daemon.impl.harnesses.streaming.process import (
+from mobe.core.runtime.harness.streaming.process import (
     StreamingTurnProcess,
     )
-from hyprial.kernel.impl.log import Logger
+from mobe.kernel.impl.log import Logger
 
 FAKE_CODEX = Path(__file__).resolve().parents[3] / 'tests/fixtures/harnesses/fake_codex_app_server.py'
 

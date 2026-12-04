@@ -8,11 +8,11 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[4]
-PAC = ROOT / "src/hyprial/daemon/impl/pac"
+PAC = ROOT / "src/mobe/core/domain/pac"
 
 
 def test_request_port_error_keeps_presentation_exception_contract():
-    from hyprial.kernel import RequestPortError
+    from mobe.kernel import RequestPortError
 
     class PresentationError(RequestPortError):
         pass
@@ -47,7 +47,7 @@ def test_leaf_code_is_grouped_by_real_responsibility():
 
 
 def test_owned_modules_meet_limits_and_have_no_upward_imports():
-    owned = [PAC, ROOT / "src/hyprial/daemon/impl/dispatch", ROOT / "src/hyprial/biz/impl/routine"]
+    owned = [PAC, ROOT / "src/mobe/core/domain/messaging/dispatch", ROOT / "src/mobe/core/domain/pac/routine"]
     for base in owned:
         for directory in [base, *[path for path in base.rglob("*") if path.is_dir() and "__pycache__" not in path.parts]]:
             files = [path for path in directory.iterdir() if path.is_file()]
@@ -60,17 +60,17 @@ def test_owned_modules_meet_limits_and_have_no_upward_imports():
                     continue
                 for node in ast.walk(ast.parse(path.read_text())):
                     if isinstance(node, ast.ImportFrom) and node.module:
-                        assert not node.module.startswith(("hyprial.cli", "hyprial.shell", "hyprial.biz")), (path, node.lineno, node.module)
+                        assert not node.module.startswith(("mobe.cli", "mobe.shell", "mobe.biz")), (path, node.lineno, node.module)
 
 
 def test_owned_cross_domain_consumers_use_public_faces():
     for relative in ("daemon/impl/pac", "daemon/impl/dispatch", "biz/impl/routine"):
         origin = relative.split("/", 1)[0]
-        for path in (ROOT / "src/hyprial" / relative).rglob("*.py"):
+        for path in (ROOT / "src/mobe" / relative).rglob("*.py"):
             if path.name == "cli.py" or "__pycache__" in path.parts:
                 continue
             for node in ast.walk(ast.parse(path.read_text())):
-                if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("hyprial."):
+                if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("mobe."):
                     domain = node.module.split(".")[1]
                     if domain != origin:
                         assert ".impl" not in node.module, (path, node.lineno, node.module)
@@ -79,14 +79,14 @@ def test_owned_cross_domain_consumers_use_public_faces():
 def test_overview_uses_shared_request_error_without_cli_import():
     path = PAC / "views/overview.py"
     source = path.read_text()
-    assert "from hyprial.kernel import RequestPortError" in source
+    assert "from mobe.kernel import RequestPortError" in source
     assert "except RequestPortError:" in source
-    assert "from hyprial.cli import CliError" not in source
+    assert "from mobe.cli import CliError" not in source
 
 
 def test_overview_request_port_recovers_missing_directory_only():
-    from hyprial.daemon.impl.pac.views.overview import _ensure_dir
-    from hyprial.kernel import RequestPortError
+    from mobe.core.domain.pac.views.overview import _ensure_dir
+    from mobe.kernel import RequestPortError
 
     calls = []
 
@@ -108,9 +108,9 @@ def test_overview_request_port_recovers_missing_directory_only():
 
 def test_overview_resource_loader_targets_its_real_package():
     source = (PAC / "views/overview.py").read_text()
-    assert "resources.files('hyprial.daemon.impl.pac.views')" in source
+    assert "resources.files('mobe.core.domain.pac.views')" in source
     from importlib import resources
-    page = resources.files("hyprial.daemon.impl.pac.views").joinpath("overview_page.html")
+    page = resources.files("mobe.core.domain.pac.views").joinpath("overview_page.html")
     assert page.read_bytes() == (PAC / "views/overview_page.html").read_bytes()
 
 

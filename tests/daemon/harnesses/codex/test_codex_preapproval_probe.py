@@ -88,13 +88,13 @@ def test_the_self_check_fails_when_the_key_is_never_injected(
     """
 
     probe = _load_probe()
-    from hyprial.daemon.impl.harnesses import codex as codex_module
+    from mobe.core.edge.adapters.harness import codex as codex_module
 
     original = codex_module._worker_channel_config
 
     def without_the_key(channel):
         config = original(channel)
-        config["mcp_servers"]["harness-bridge"].pop(probe.PRE_APPROVAL_KEY, None)
+        config["mcp_servers"]["mobe"].pop(probe.PRE_APPROVAL_KEY, None)
         return config
 
     monkeypatch.setattr(codex_module, "_worker_channel_config", without_the_key)

@@ -3,25 +3,27 @@
 from __future__ import annotations
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.dispatch.matrix import meets_tier
-from hyprial.daemon.impl.harnesses.capabilities import declare as _declare
-from hyprial.identity.impl.agents.runtime.capabilities import runtime_capabilities
-from hyprial.kernel import tier_for_model
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.messaging.dispatch.matrix import meets_tier
+from mobe.core.runtime.harness.capabilities import declare as _declare
+from mobe.core.domain.cells.kinds.agent.runtime.capabilities import runtime_capabilities
+from mobe.kernel import tier_for_model
 
 from .support import (
     URI,
     _close_test_applications as _close_test_applications,
     _scheduled_routine,
+    add_bound_routine,
     address,
     application,
     enable_routine_coordinator,
     enable_routines,
     register_interactive,
+    start_headless,
 )
 
 
-def test_new_agent_gets_one_default_routine_and_reuse_does_not_duplicate(
+def test_agent_create_reuse_and_restart_preserve_home_and_zero_routines(
     tmp_path: Path,
 ) -> None:
     app = application(tmp_path)
@@ -35,28 +37,32 @@ def test_new_agent_gets_one_default_routine_and_reuse_does_not_duplicate(
         },
     )
     first = app.handle("routine.list", {"actor": "user:op"})["routines"]
+    agent = app.agents.require("foo")
+    receipt = app._agent_registry.home_receipt("foo")
+    assert receipt.status == "ready" and receipt.entity_token == agent.entity_token
+    assert Path(receipt.path) == tmp_path / "agents" / "foo"
+    registered_cell = app._cell_runtime.lookup(agent.cell_id)
+    assert registered_cell is not None
     reused = app.handle("agent.create", {"name": "foo", "existing": "reuse"})
     second = app.handle("routine.list", {"actor": "user:op"})["routines"]
 
     assert created["created"] is True
     assert reused["created"] is False
-    assert len(first) == len(second) == 1
-    assert first[0]["actor"] == address(app, "foo")
-    assert first[0]["actorOwnership"] == "borrowed"
-    assert first[0]["mode"] == "scheduled"
-    assert first[0]["role"] == "dispatch"
-    assert first[0]["nextDueMs"] > 0
+    assert created["agent"]["agentId"] == reused["agent"]["agentId"] == agent.agent_id
+    assert reused["agent"]["uri"] == agent.uri
+    assert app._agent_registry.home_receipt("foo") == receipt
+    assert app._cell_runtime.lookup(app.agents.require("foo").cell_id) == registered_cell
+    assert first == second == []
     listed = app.handle("agent.list", {})
-    assert listed["agentsWithoutRoutine"] == []
+    assert listed["agentsWithoutRoutine"] == [agent.uri]
 
     assert app._routine_service is not None
     app._routine_service.close()
     app._routine_service = None
     restarted = application(tmp_path)
     enable_routines(restarted, tmp_path)
-    assert len(
-        restarted.handle("routine.list", {"actor": "user:op"})["routines"]
-    ) == 1
+    assert restarted.handle("routine.list", {"actor": "user:op"})["routines"] == []
+    assert restarted._agent_registry.home_receipt("foo") == receipt
 
 
 def test_pac_lifecycle_agent_creation_seam_gets_no_default_routine(
@@ -71,88 +77,50 @@ def test_pac_lifecycle_agent_creation_seam_gets_no_default_routine(
     assert app.handle("routine.list", {"actor": "user:op"})["routines"] == []
 
 
-def test_agent_create_rolls_back_when_default_routine_registration_fails(
+def test_agent_create_succeeds_when_routine_service_raises(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.biz.impl.routine.execution.service import RoutineServiceError
-
     app = application(tmp_path)
     enable_routines(app, tmp_path)
 
-    def fail(**_kwargs: object) -> dict[str, object]:
-        raise RoutineServiceError("SYNTHETIC_ROUTINE_FAILURE", "synthetic failure")
+    def unexpected(*args, **kwargs):
+        pytest.fail("agent creation accessed the routine service")
 
     assert app._routine_service is not None
-    monkeypatch.setattr(app._routine_service.service, "add", fail)
-
-    with pytest.raises(DaemonRequestError) as failure:
-        app.handle("agent.create", {"name": "foo"})
-
-    assert failure.value.code == "AGENT_DEFAULT_ROUTINE_FAILED"
-    assert "SYNTHETIC_ROUTINE_FAILURE" in str(failure.value)
-    assert app.agents.get("foo") is None
+    monkeypatch.setattr(app._routine_service, "list", unexpected)
+    monkeypatch.setattr(app._routine_service, "add", unexpected)
+    result = app.handle("agent.create", {"name": "foo"})
+    assert result["created"] and "routineWarning" not in result
+    assert app._agent_registry.home_receipt("foo").status == "ready"
 
 
-def test_agent_create_reports_missing_default_when_routines_are_unavailable(
-    tmp_path: Path,
-) -> None:
-    app = application(tmp_path)
-
-    created = app.handle("agent.create", {"name": "foo"})
-    listed = app.handle("agent.list", {})
-
-    assert created["created"] is True
-    assert created["routineWarning"]["code"] == "AGENT_DEFAULT_ROUTINE_UNAVAILABLE"
-    assert listed["agentsWithoutRoutine"] == [address(app, "foo")]
-
-
-def test_last_routine_cannot_be_removed_but_one_of_two_can(tmp_path: Path) -> None:
-    app = application(tmp_path)
-    enable_routines(app, tmp_path)
-    app.handle("agent.create", {"name": "foo"})
-    default = app.handle("routine.list", {"actor": "user:op"})["routines"][0]["name"]
-
-    with pytest.raises(DaemonRequestError) as failure:
-        app.handle("routine.remove", {"name": default, "actor": "user:op"})
-    assert failure.value.code == "ROUTINE_LAST_BINDING"
-    assert failure.value.data == {"routine": default, "actor": address(app, "foo")}
-    assert "hyprial routine add" in str(failure.value)
-    assert "hyprial routine set" in str(failure.value)
-
-    app.handle(
-        "routine.add",
-        {
-            "yaml": _scheduled_routine("replacement", address(app, "foo")),
-            "actor": "user:op",
-        },
-    )
-    removed = app.handle(
-        "routine.remove", {"name": default, "actor": "user:op"}
-    )
-    assert removed["removed"] is True
-    assert [
-        item["name"]
-        for item in app.handle("routine.list", {"actor": "user:op"})["routines"]
-    ] == ["replacement"]
-
-
-def test_last_routine_rejection_data_survives_typed_coordinator(
-    tmp_path: Path,
+@pytest.mark.parametrize("with_coordinator", [False, True])
+def test_final_routine_removal_keeps_borrowed_agent_and_other_work(
+    tmp_path: Path, with_coordinator: bool,
 ) -> None:
     app = application(tmp_path)
     enable_routines(app, tmp_path)
-    app.handle("agent.create", {"name": "foo"})
-    name = app.handle("routine.list", {"actor": "user:op"})["routines"][0]["name"]
-    enable_routine_coordinator(app, tmp_path)
-
-    with pytest.raises(DaemonRequestError) as failure:
-        app.handle(
-            "routine.remove",
-            {"name": name, "actor": "user:op", "operationId": "last-binding-data"},
-        )
-    assert failure.value.code == "ROUTINE_LAST_BINDING"
-    assert failure.value.data == {"routine": name, "actor": address(app, "foo")}
-    assert "hyprial routine add" in str(failure.value)
+    agent = app.agents.create("foo")
+    other = app.agents.create("other")
+    add_bound_routine(app, "first", agent.actor)
+    add_bound_routine(app, "other-duty", other.actor)
+    if with_coordinator:
+        enable_routine_coordinator(app, tmp_path)
+    params = {"name": "first", "actor": "user:op", "operationId": "remove-first"}
+    result = app.handle("routine.remove", params)
+    assert result["removed"] is True
+    if with_coordinator:
+        assert app.handle("routine.remove", params) == result
+    assert app.agents.require(agent.actor).entity_token == agent.entity_token
+    assert app.handle("agent.list", {})["agentsWithoutRoutine"] == [agent.uri]
+    remaining = app.handle("routine.list", {"actor": "user:op"})["routines"]
+    assert [(row["name"], row["enabled"]) for row in remaining] == [("other-duty", True)]
+    assert start_headless(app, "pi", agent.actor)["ok"]
+    assert app._harnesses.running[("pi", agent.actor)] is True
+    if with_coordinator:
+        add_bound_routine(app, "first", other.actor)
+        assert app.handle("routine.remove", params) == result
+        assert app.handle("routine.status", {"actor": "user:op", "name": "first"})["actor"] == other.uri
 
 
 def test_routine_set_keeps_name_and_binding_and_is_atomic_on_failure(
@@ -161,8 +129,7 @@ def test_routine_set_keeps_name_and_binding_and_is_atomic_on_failure(
     app = application(tmp_path)
     enable_routines(app, tmp_path)
     app.handle("agent.create", {"name": "foo"})
-    before = app.handle("routine.list", {"actor": "user:op"})["routines"][0]
-    name = before["name"]
+    name = add_bound_routine(app, "first", "foo")
 
     changed = app.handle(
         "routine.set",
@@ -178,7 +145,7 @@ def test_routine_set_keeps_name_and_binding_and_is_atomic_on_failure(
     assert changed["name"] == name
     assert after["actor"] == address(app, "foo")
     assert after["actorOwnership"] == "borrowed"
-    from hyprial.biz.impl.routine.storage.store import RoutineStore
+    from mobe.core.domain.pac.routine.storage.store import RoutineStore
     import yaml
 
     store = RoutineStore(tmp_path / "routines.sqlite3")
@@ -209,7 +176,7 @@ def test_routine_set_keeps_name_and_binding_and_is_atomic_on_failure(
 def test_agent_create_for_start_refuses_before_a_tui_is_spawned(
     tmp_path: Path,
 ) -> None:
-    """`hyprial agent start` calls this first, so the refusal costs nothing to recover.
+    """`mobe agent start` calls this first, so the refusal costs nothing to recover.
 
     The error arrives before any Claude process exists -- and it is an
     AGENT_ALREADY_RUNNING, not an AGENT_EXISTS: the name is fine, the agent is
@@ -345,7 +312,7 @@ def test_capmx_interactive_registration_refreshes_capabilities(tmp_path):
 
 
 def test_capmx_codex_interactive_sends_and_injects_natively():
-    # WP5-B (rulings 57/65/77): interactive codex mounts the harness-bridge
+    # WP5-B (rulings 57/65/77): interactive codex mounts the mobe
     # MCP under on-request approvals, so proactive send and tool injection
     # are native rather than unsupported.
     caps = runtime_capabilities(
@@ -365,7 +332,7 @@ def test_capmx_unknown_session_harness_preserves_unknown_support():
 
 
 def test_capmx_application_supplies_native_capability_declarer(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.harnesses import capabilities as capability_provider
+    from mobe.core.runtime.harness import capabilities as capability_provider
 
     native_declare = capability_provider.declare
     calls = []
@@ -391,7 +358,7 @@ def test_capmx_application_supplies_native_capability_declarer(tmp_path, monkeyp
 
 
 def test_capmx_application_declaration_failure_does_not_create_identity(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.harnesses import capabilities as capability_provider
+    from mobe.core.runtime.harness import capabilities as capability_provider
 
     error = RuntimeError("synthetic capability declaration failure")
 
@@ -414,7 +381,7 @@ def test_capmx_capabilities_are_json_not_stringified(tmp_path):
             "nested": {"tools": ["send", True]}}
     app.handle("agent.create", {"name": "foo", "capabilities": caps})
     assert app.agents.require("foo").capabilities == caps
-    from hyprial.identity.impl.agents import normalize_capabilities, AgentError
+    from mobe.core.domain.cells.kinds.agent import normalize_capabilities, AgentError
     for invalid in ({"bad": object()}, {"bad": float("nan")}, {1: "bad"}):
         with pytest.raises(AgentError):
             normalize_capabilities(invalid)

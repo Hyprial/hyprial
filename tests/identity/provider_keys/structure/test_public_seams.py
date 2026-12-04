@@ -67,6 +67,18 @@ OwnerMigrationAborted, OwnerMigrationHostedConflict, build_plan,
 detect_previous_owner, migrate_owner, migrate_owner_if_needed,
 plan_owner_migration). The digest was re-pinned for exactly that removal; every
 other binding and the order are unchanged.
+
+Decision (2026-12-03, product rename): the digest was re-pinned because the
+package was renamed and every target module path in the projection begins with
+it. No binding was added, removed or moved: the projection of the source before
+the rename (merge parent ``0ca475467e``), taken with this test's code, gave the
+previous digest, the same 268 names in the same order, and targets that differ
+only in the package prefix.
+
+Decision (#163, core layout): the projection retains the same 268 names in
+order and the same target symbols. Only module paths changed. The old digest
+was reproduced at the first parent of the #163 merge (d331ad2ce3), and the
+new digest includes the subsequent app module regrouping (8b28062a93).
 """
 
 import ast
@@ -78,7 +90,7 @@ import sys
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     AgentRuntimeError,
     SharedCredentialBinding,
     preflight_codex_credential,
@@ -89,7 +101,8 @@ from hyprial.identity import (
 
 
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "src" / "hyprial"
+SRC = ROOT / "src" / "mobe"
+AGENT_RUNTIME = SRC / "core/domain/cells/kinds/agent/runtime"
 
 
 def test_daemon_exports_keep_names_order_targets_and_lazy_loading():
@@ -100,26 +113,26 @@ def test_daemon_exports_keep_names_order_targets_and_lazy_loading():
         if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
     }
     assert values["_FACADE_EXPORTS"].pop("UserKey") == (
-        "hyprial.daemon.impl.user_key", "UserKey"
+        "mobe.core.app.user_key", "UserKey"
     )
     values["__all__"].remove("UserKey")
     assert values["_FACADE_EXPORTS"].pop("BootstrapWireHost") == (
-        "hyprial.daemon.impl.application.onboarding.bootstrap.wire",
+        "mobe.core.app.application.onboarding.bootstrap.wire",
         "BootstrapWireHost",
     )
     values["__all__"].remove("BootstrapWireHost")
     assert values["_FACADE_EXPORTS"].pop("write_model_binding_operation_limit") == (
-        "hyprial.daemon.impl.application.model_binding.configure.settings",
+        "mobe.core.app.application.model_binding.configure.settings",
         "write_model_binding_operation_limit",
     )
     values["__all__"].remove("write_model_binding_operation_limit")
-    ownerless = "hyprial.daemon.impl.application.onboarding.lifecycle.ownerless"
+    ownerless = "mobe.core.app.application.onboarding.lifecycle.ownerless"
     for name, module in (
         ("BootstrapLaunchError", ownerless),
-        ("STOP_LOGOUT", "hyprial.daemon.impl.application.onboarding.lifecycle.stop_reason"),
+        ("STOP_LOGOUT", "mobe.core.app.application.onboarding.lifecycle.stop_reason"),
         ("check_native_engine", ownerless),
         ("launch_daemon_lifecycle", ownerless),
-        ("leave_interpreter_after_loop", "hyprial.daemon.impl.bootstrap.exit_independence"),
+        ("leave_interpreter_after_loop", "mobe.core.app.bootstrap.exit_independence"),
     ):
         assert values["_FACADE_EXPORTS"].pop(name) == (module, name)
         values["__all__"].remove(name)
@@ -127,18 +140,18 @@ def test_daemon_exports_keep_names_order_targets_and_lazy_loading():
         [values["__all__"], values["_FACADE_EXPORTS"]], sort_keys=True
     ).encode()
     assert hashlib.sha256(encoded).hexdigest() == (
-        "b262c657cd5d3e8f71c2a9d7d9f53b1de1db19952be82e2c26fadcc743765c0d"
+        "e12685740ac3a35f8c3914582163b2b437c5f63acc2bdd17d21b393436ea69e3"
     )
     result = subprocess.run(
         [sys.executable, "-c", """
 import sys
-import hyprial.daemon as daemon
-from hyprial.daemon import interface
-assert 'hyprial.daemon.impl.application' not in sys.modules
+import mobe.daemon as daemon
+from mobe.daemon import interface
+assert 'mobe.core.app.application' not in sys.modules
 assert set(dir(interface)) == set(interface.__all__)
 assert daemon.ServiceConnectError is interface.ServiceConnectError
 assert interface.ServiceConnectError is interface.ServiceConnectError
-assert 'hyprial.daemon.impl.application' not in sys.modules
+assert 'mobe.core.app.application' not in sys.modules
 try:
     interface.not_a_public_name
 except AttributeError:
@@ -151,19 +164,19 @@ else:
 
 
 def test_interface_and_context_have_room_for_following_slices():
-    for relative, budget in (
-        ("daemon/interface.py", 950),
-        ("identity/impl/agents/runtime/context.py", 850),
+    for path, budget in (
+        (SRC / "daemon/interface.py", 950),
+        (AGENT_RUNTIME / "context.py", 850),
     ):
-        assert len((SRC / relative).read_text().splitlines()) <= budget, relative
+        assert 0 < len(path.read_text().splitlines()) <= budget, path.relative_to(SRC)
 
 
 def test_shared_helpers_are_delegated_without_replacing_public_functions():
-    source = ast.parse((SRC / "identity/impl/agents/runtime/context.py").read_text())
+    source = ast.parse((AGENT_RUNTIME / "context.py").read_text())
     functions = {node.name: node for node in source.body if isinstance(node, ast.FunctionDef)}
     for name in ("validate_shared_credential_binding", "shared_credential_status"):
         assert functions[name].end_lineno - functions[name].lineno < 12
-    helper = SRC / "identity/impl/agents/runtime/context_parts/shared.py"
+    helper = AGENT_RUNTIME / "context_parts/shared.py"
     assert helper.is_file()
 
 

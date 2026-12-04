@@ -1,7 +1,7 @@
 """S2: a caller cannot make its own message SYSTEM through ``message.send``.
 
 ``message.send`` accepts a caller-chosen ``from`` of the daemon's notice shape
-``system:hyprial:<node>``.  The stored row must still classify INTERACTION,
+``system:mobe:<node>``.  The stored row must still classify INTERACTION,
 because only daemon producers stamp ``intent == "system"``.  The daemon's own
 notices keep classifying SYSTEM.
 """
@@ -15,8 +15,8 @@ from tests.daemon.delivery.message.test_message_history import (
     _HistoryHarness,
 )
 
-from hyprial.daemon.impl.inbox.envelope import message_class_of
-from hyprial.kernel import MessageClass
+from mobe.core.domain.messaging.inbox.envelope import message_class_of
+from mobe.kernel import MessageClass
 
 history_harness = history.harness
 
@@ -25,7 +25,7 @@ def test_a_caller_chosen_system_sender_stays_interaction(
     history_harness: _HistoryHarness,
 ) -> None:
     harness = history_harness
-    forged = f"system:hyprial:{NODE}"
+    forged = f"system:mobe:{NODE}"
     harness.app.handle(
         "message.send",
         {

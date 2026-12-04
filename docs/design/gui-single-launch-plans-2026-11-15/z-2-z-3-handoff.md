@@ -7,7 +7,7 @@
 今天 daemon 只能在已登录（有 owner）的 home 上启动。在一个无 owner 的隔离 home 上：
 
 ```
-hyprial daemon start --json   →  ok:false, code DAEMON_START_FAILED，退出码 1
+mobe daemon start --json   →  ok:false, code DAEMON_START_FAILED，退出码 1
 ```
 
 owner 已决定的目标模型是“daemon 是唯一常驻后端，`init` 与 `login` 解耦”：daemon 在任何 home 上都能启动，
@@ -21,7 +21,7 @@ Z-2 把它接进 `daemon run`；Z-3 关闭由此暴露的崩溃恢复缺口。
    §5（native 引擎的影响）、§6 的 Z-2 与 Z-3 两行、**§6.3 清单**（Z-1 复核留给 Z-2 的五项，开工前逐条认领）。
 2. 同目录 [`daemon-first.md`](daemon-first.md)：实施计划，含文件与行号。计划写于 Z-1 之前，行号已漂移，以当前 `dev` 为准。
 3. 仓库根 `AGENTS.md`。
-4. Z-1 的产物：`src/hyprial/daemon/impl/application/onboarding/bootstrap/{wire,dispatcher,peer}.py` 的文件头决策块。
+4. Z-1 的产物：`src/mobe/core/app/application/onboarding/bootstrap/{wire,dispatcher,peer}.py` 的文件头决策块。
 
 ## 范围
 
@@ -36,7 +36,7 @@ Z-2 把它接进 `daemon run`；Z-3 关闭由此暴露的崩溃恢复缺口。
 | `daemon status` 在 bootstrap | `CALLER_NOT_AUTHORIZED`（设计 A7） | 回退到 `ping`，如实报告 `running: true, phase: bootstrap` |
 | `daemon stop` 在 bootstrap | 不可用 | `shutdown` 被服务，退出码 0 |
 | `daemon run --bootstrap` | 终端登录循环 | 保留为被接受、不起作用的参数（OD-Z8） |
-| 进入 bootstrap 之前 | 不检查引擎 | 验证 native 引擎可加载（`import hyprial._core.actors` 一次），损坏的安装在启动时失败 |
+| 进入 bootstrap 之前 | 不检查引擎 | 验证 native 引擎可加载（`import mobe._core.actors` 一次），损坏的安装在启动时失败 |
 
 另外必须处理 §6.3 的第 1–4 项，以及第 5 项中标明属于 Z-2 的调用方：
 
@@ -66,7 +66,7 @@ serving 启动时，完成当前 owner 的非终态 initialize 回执，关闭 K
 
 Z-2：
 
-1. 红测试（集成）：隔离的无 owner home 上 `hyprial daemon start --json`，今天 `DAEMON_START_FAILED`；
+1. 红测试（集成）：隔离的无 owner home 上 `mobe daemon start --json`，今天 `DAEMON_START_FAILED`；
    改后 `ok`，`daemon status` 显示 `running: true, phase: bootstrap`，`daemon stop` 退出码 0。
 2. **最先运行**：用受控 identity 端口的自定义子进程入口，经产品循环复现设计 §4.2 的 B–E 步
    （登录 → promote → serve → logout → 回到 bootstrap → 再次登录），同一 PID。这同时是“双 promotion 在
@@ -83,17 +83,17 @@ Z-3：
    今天 `onboarding.status` 报 `initialized: false`，期望 `true`。
 2. 上述三阶段崩溃矩阵。
 
-启动真实 application 的测试必须用 native 引擎（发布内容就是它），不用 `HYPRIAL_ACTOR_BACKEND=reference-abi` 代替。
+启动真实 application 的测试必须用 native 引擎（发布内容就是它），不用 `MOBE_ACTOR_BACKEND=reference-abi` 代替。
 测试目录每目录 ≤ 7 个直接文件、每文件 ≤ 1000 行。
 
 ## 与其他在途工作的关系
 
 - **CLI → daemon request 14 组集成**（另一位开发者，逐组 PR）：不要改
-  `src/hyprial/daemon/impl/request_http/**`、`src/hyprial/daemon/impl/http_contract/**`、kernel `ipc_errors.py`、
-  `src/hyprial/shell/impl/cli/commands/common/support.py`、`contract/daemon-request/openapi.json`。
+  `src/mobe/core/app/request_http/**`、`src/mobe/core/app/http_contract/**`、kernel `ipc_errors.py`、
+  `src/mobe/cli/commands/common/support.py`、`contract/daemon-request/openapi.json`。
   `daemon/impl/request_catalog/**` 也在他们的改动范围内，本交接不需要动它。若发现必须改上述任何一处，
   停下并在 PR 评论里说明。方法一经声明，在 bootstrap 阶段的返回码是 `ACCOUNT_REQUIRED`（Z-1 已实现），不要改这个语义。
-- **GUI 线 PR 3**（进行中）：改 `src/hyprial/shell/impl/gui/**` 与 `gui/**`。本交接不碰这两处。
+- **GUI 线 PR 3**（进行中）：改 `src/mobe/gui/**` 与 `gui/**`。本交接不碰这两处。
   `daemon/impl/application/onboarding/gui_host.py` 的 `run_promoted` 如需搬到 daemon 侧共用，可以搬，
   但 GUI 路径的行为与其测试必须保持通过。
 - **#2830（Z-8a–c，每个 home 一个 OS 服务）**：暂缓，未合入。本交接不依赖它，也不要在本 PR 里注册或改动 OS 服务。
@@ -101,7 +101,7 @@ Z-3：
 
 ## 红线
 
-- 绝不读取、改写、启动或停止真实 `~/.hyprial` 下的 daemon、真实 OS 服务或凭据；home、socket、端口全部隔离。
+- 绝不读取、改写、启动或停止真实 `~/.mobe` 下的 daemon、真实 OS 服务或凭据；home、socket、端口全部隔离。
 - 真实 OIDC 登录在测试环境不可用：用受控 identity 端口；真实登录写 BLOCKED，不写 PASS。
 - 不用 skip / xfail、自动重试、删除测试、放宽断言、扩大 allowlist 或单纯延长 timeout 来变绿。
 - CLI 输出只经 `shell/impl/cli/output`；不新增行内注释（决策写文件头决策块，docstring 保留）；一律 `uv`，Python 3.12。

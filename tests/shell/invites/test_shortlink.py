@@ -12,12 +12,12 @@ from urllib.error import URLError
 
 import pytest
 
-from hyprial.shell.impl.invites.shortlink import (
+from mobe.core.app.invites.shortlink import (
     ShortLinkUnavailable,
     shorten_invite_link,
 )
 
-LINK = "https://invite.hyprial.invalid/join#v1.secret"
+LINK = "https://invite.mobe.invalid/join#v1.secret"
 
 
 class _J:
@@ -144,7 +144,7 @@ def test_unlogged_short_link_reports_its_reason(tmp_path) -> None:
 
 def test_short_link_token_acquisition_uses_the_shared_deadline(monkeypatch) -> None:
     import time
-    from hyprial.shell.impl.invites import shortlink
+    from mobe.core.app.invites import shortlink
 
     seen: list[float] = []
 
@@ -211,7 +211,7 @@ def test_slow_drip_response_cannot_outlive_the_total_budget() -> None:
 
 def test_short_link_hard_deadline_discards_a_stuck_worker(monkeypatch) -> None:
     import time
-    from hyprial.shell.impl.invites import shortlink
+    from mobe.core.app.invites import shortlink
 
     def stuck(*args, **kwargs):
         time.sleep(5)
@@ -240,7 +240,7 @@ def test_short_link_refuses_cross_origin_redirect_without_forwarding_token() -> 
 
 def test_short_link_error_does_not_chain_a_token_bearing_exception(monkeypatch) -> None:
     import traceback
-    from hyprial.shell.impl.invites import shortlink
+    from mobe.core.app.invites import shortlink
 
     def broken(*args, **kwargs):
         raise RuntimeError("Bearer super-secret-token")

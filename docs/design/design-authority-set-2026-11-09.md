@@ -21,11 +21,11 @@ rollout plan: nothing here is wired into the daemon or CLI yet.
 
 | # | Reading | Source |
 |---|---|---|
-| R1 | Claude headless launch reads `allowedTools` / `disallowedTools` once, when the worker process starts | `src/hyprial/daemon/impl/harnesses/agent_sdk/__init__.py:390-396` |
-| R2 | The lists come from the frozen `WorkerChannel` (`allowed_tools` / `disallowed_tools`) | `src/hyprial/daemon/impl/harnesses/turn_delivery/channel/worker_channel.py:71-78`, built at `:180-184` from `WORKER_HARNESS_TOOLS` + `WORKER_CLI_ALLOW_TOOLS` (`:52`) + `WORKER_CLI_DENY_TOOLS` (`:55`) |
-| R3 | The worker receives the lists through `HYPRIAL_AGENT_SDK_OPTIONS` and validates them at startup | `src/hyprial/daemon/impl/harnesses/agent_sdk/_agent_sdk_worker.py:203-216` |
+| R1 | Claude headless launch reads `allowedTools` / `disallowedTools` once, when the worker process starts | `src/mobe/core/edge/adapters/harness/agent_sdk/__init__.py:390-396` |
+| R2 | The lists come from the frozen `WorkerChannel` (`allowed_tools` / `disallowed_tools`) | `src/mobe/core/runtime/harness/turn_delivery/channel/worker_channel.py:71-78`, built at `:180-184` from `WORKER_HARNESS_TOOLS` + `WORKER_CLI_ALLOW_TOOLS` (`:52`) + `WORKER_CLI_DENY_TOOLS` (`:55`) |
+| R3 | The worker receives the lists through `MOBE_AGENT_SDK_OPTIONS` and validates them at startup | `src/mobe/core/edge/adapters/harness/agent_sdk/_agent_sdk_worker.py:203-216` |
 | R4 | There is no `agent.restart`; the only ways to get a new policy into a running worker are stop and start, which mint a new process | `request_catalog/agent/` has attach/entity/examples/lifecycle/provider/relations/rename/start; no authority method (`git grep -n authority_set origin/dev` at `ba444491` is empty) |
-| R5 | The capability table is the existing harness abstraction: one row per (harness, headless) | `src/hyprial/daemon/impl/harnesses/capabilities.py:106-329`; `declare` / `support` at `:347-362` |
+| R5 | The capability table is the existing harness abstraction: one row per (harness, headless) | `src/mobe/core/runtime/harness/capabilities.py:106-329`; `declare` / `support` at `:347-362` |
 | R6 | #2607 head `5a8d94c7` is a per-tool-call `can_use_tool` approval pipe: an in-memory owner store with an 8-character base32 short code and a native reply route. It does not touch `allowedTools` / `disallowedTools`, does not restart a worker, and is not an authority set | closed PR #2607; diff +1841/−8 across 4 files |
 
 R1-R3 are why an authority change is a **task plus a restart**, not a live
@@ -46,7 +46,7 @@ the permission set is part of that launch description.
   with rules sorted. It is deliberately independent of the task version: two
   tasks carrying the same effective policy have the same digest.
 
-## 2. Task model (`src/hyprial/daemon/impl/authority_set/model.py`)
+## 2. Task model (`src/mobe/core/app/authority_set/model.py`)
 
 An `AuthoritySet` carries:
 
@@ -143,7 +143,7 @@ Two pieces, both already visible in the tree:
 ### 5.1 Capability row
 
 `Capability.PERMISSION_SET = "permission_set"` was added to
-`src/hyprial/kernel/impl/facts/capabilities.py:18`. Tonight's rows:
+`src/mobe/kernel/impl/facts/capabilities.py:18`. Tonight's rows:
 
 | Harness, mode | Level | Note |
 |---|---|---|
@@ -247,7 +247,7 @@ Not carried over:
 
 - Cell implementation, Lark/IM wiring, merge, or rollout. The daemon
   lifecycle, request surface (`authority.set` / `authority.get` /
-  `authority.list`), and `hyprial agent authority` CLI are provided by the
+  `authority.list`), and `mobe agent authority` CLI are provided by the
   lifecycle and request slices; none of them performs a rollout.
 - A launcher that accepts `HarnessPolicy` and injects `allowedTools` /
   `disallowedTools`; today's daemon still bakes the lists into `WorkerChannel`.
@@ -273,21 +273,21 @@ Sections 1-10 remain the approved design and are not restated as new decisions.
   `limit` bounded to 1..200 and a `truncated` flag.
 - A missing store reads as empty and is not created. A malformed store is
   `DAEMON_ERROR`; no record is skipped or guessed.
-- CLI: `hyprial agent authority set|get|list`. `set` accepts repeatable
+- CLI: `mobe agent authority set|get|list`. `set` accepts repeatable
   `--allow`/`--deny`, `--version`, `--source`, `--task-id`, and
   `--headless/--no-headless`; a generated `cli-` task id is used when omitted.
   Naming a target requires `--harness`.
 
 ### Switch and paths
 
-- `HYPRIAL_AUTHORITY_SUPERVISOR` enables the background service. Truthy values
+- `MOBE_AUTHORITY_SUPERVISOR` enables the background service. Truthy values
   are `1`, `true`, `yes`, and `on`; the default is off.
 - Off means no supervisor thread, no service-created store, no audit file, and
   no worker restart. An explicit `authority.set` still creates the task
   directory and store file so a task can be queued while the service is off.
-- `HYPRIAL_AUTHORITY_STORE` defaults to
+- `MOBE_AUTHORITY_STORE` defaults to
   `<daemon state>/authority/tasks.jsonl`.
-- `HYPRIAL_AUTHORITY_AUDIT` defaults to
+- `MOBE_AUTHORITY_AUDIT` defaults to
   `<daemon state>/authority/audit.jsonl`.
 - When enabled, a target must resolve to a registered agent and an exact
   `(harness, headless)` durable launch intent. The service never creates an

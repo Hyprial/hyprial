@@ -9,36 +9,34 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import ActorState, AdmissionResult
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.composition import (
+from mobe.core.engine import ActorState, AdmissionResult
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.core.app.composition import (
     CorrelatedDomainEvents,
     DomainCommandError,
     HarnessPortClient,
 )
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
-from hyprial.daemon.impl.processes.process_owner import ProcessOwner
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.actor.facade import HarnessRuntimeFacade
+from mobe.core.app.processes.process_owner import ProcessOwner
+from mobe.core.runtime.harness.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
     HarnessSessionRefsReconciled,
     RefreshHarnessProjectionsCommand,
     RemoveHarnessCommand,
 )
-from hyprial.kernel import LifecycleMutationCompleted
-from hyprial.kernel import LifecycleMutationRequest
+from mobe.kernel import LifecycleMutationCompleted
+from mobe.kernel import LifecycleMutationRequest
 from tests.support.gates.session_ref_authority_gate import session_ref_store_writers
 
 
-SOURCE_ROOT = Path(__file__).resolve().parents[4] / 'src/hyprial'
-ACTOR_SOURCE = SOURCE_ROOT / "daemon/impl/harnesses/actor/behaviors/reconcile.py"
-STATE_SOURCE = SOURCE_ROOT / "daemon/impl/state_persistence/ports.py"
-EXPECTED_WRITER = (
-    "daemon/impl/state_persistence/ports.py:_Generation.__call__",
-)
+SOURCE_ROOT = Path(__file__).resolve().parents[4] / 'src/mobe'
+ACTOR_SOURCE = SOURCE_ROOT / "core/runtime/harness/actor/behaviors/reconcile.py"
+STATE_SOURCE = SOURCE_ROOT / "core/app/state_persistence/ports.py"
+EXPECTED_WRITER = (f"{STATE_SOURCE.relative_to(SOURCE_ROOT).as_posix()}:_Generation.__call__",)
 EXPECTED_SUBMITTER = ("_ReconcileBehavior._complete_session_ref_reconcile",)
 
 
@@ -62,7 +60,7 @@ def _logical_submitters(source: str) -> tuple[str, ...]:
 
 def test_harness_actor_is_the_only_session_ref_store_writer() -> None:
     assert session_ref_store_writers(SOURCE_ROOT) == EXPECTED_WRITER
-    assert _logical_submitters(ACTOR_SOURCE.read_text()) == EXPECTED_SUBMITTER
+    assert _logical_submitters(ACTOR_SOURCE.read_text(encoding="utf-8")) == EXPECTED_SUBMITTER
 
 
 def test_reverse_mutation_missing_actor_session_ref_writer_is_rejected() -> None:
@@ -75,7 +73,7 @@ def test_reverse_mutation_missing_actor_session_ref_writer_is_rejected() -> None
     assert mutated != source
     assert session_ref_store_writers(
         SOURCE_ROOT, source_overrides={STATE_SOURCE: mutated}
-    ) != EXPECTED_WRITER
+    ) == ()
 
 
 def test_reverse_mutation_missing_logical_harness_submitter_is_rejected() -> None:
@@ -86,7 +84,7 @@ def test_reverse_mutation_missing_logical_harness_submitter_is_rejected() -> Non
         1,
     )
     assert mutated != source
-    assert _logical_submitters(mutated) != EXPECTED_SUBMITTER
+    assert _logical_submitters(mutated) == ()
 
 
 class _SessionProcess:

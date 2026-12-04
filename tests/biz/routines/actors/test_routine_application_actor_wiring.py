@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.biz.impl.routine.execution.coordinator import RoutineCoordinator
-from hyprial.biz.impl.routine.execution.service import RoutineService
-from hyprial.biz.impl.routine.templates import render_template
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
-from hyprial.shell.impl.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.pac.routine.execution.coordinator import RoutineCoordinator
+from mobe.core.domain.pac.routine.execution.service import RoutineService
+from mobe.core.domain.pac.routine.templates import render_template
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.core.app.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
 
 
 class _IdlePac:

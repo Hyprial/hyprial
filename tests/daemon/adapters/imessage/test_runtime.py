@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AdapterInstanceRef,
     CustodyReceipt,
     freeze_json_v1,
 )
-from hyprial.daemon.impl.adapters.imessage import (
+from mobe.core.edge.adapters.platform.imessage import (
     IMessageBlockedError,
     IMessageCodec,
     IMessageCursorLedger,

@@ -6,16 +6,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.operations.adapter_removal.journal import (
+from mobe.core.app.operations.adapter_removal.journal import (
     AdapterRemovalJournal, RemovalPhase,
 )
-from hyprial.daemon.impl.state_db import StateDatabase
+from mobe.core.app.state_db import StateDatabase
 from tests.daemon.management.removal.test_journal import intent
 
 
 @pytest.fixture
 def removal(tmp_path):
-    from hyprial.daemon.impl.operations.adapter_removal.transaction import RemovalTransaction
+    from mobe.core.app.operations.adapter_removal.transaction import RemovalTransaction
 
     home = tmp_path / "home"
     home.mkdir(mode=0o700)

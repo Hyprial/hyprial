@@ -14,13 +14,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.operations.service import (
+from mobe.core.app.operations.service import (
     ServiceConfig,
     ServiceManager,
     ServiceOwnershipError,
 )
 
-MODULE_ARGS = ("-m", "hyprial.cli", "daemon", "run")
+MODULE_ARGS = ("-m", "mobe.cli", "daemon", "run")
 JOB_PID = 4242
 
 
@@ -115,7 +115,7 @@ def _manager(
         ServiceConfig(
             executable=executable,
             home=root / "account",
-            hyprial_home=root / "account" / ".hyprial",
+            mobe_home=root / "account" / ".mobe",
             state_dir=root / "state",
             path_env="/usr/bin",
             proxy_env={},

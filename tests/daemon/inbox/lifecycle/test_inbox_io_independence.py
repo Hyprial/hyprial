@@ -1,9 +1,9 @@
 import threading
 from types import SimpleNamespace
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.daemon.impl.inbox import InboxMessage, DeliveryLifecycle
-from hyprial.daemon.impl.inbox.actor import (
+from mobe.core.engine import AdmissionResult
+from mobe.core.domain.messaging.inbox import InboxMessage, DeliveryLifecycle
+from mobe.core.domain.messaging.inbox.actor import (
     DeliveryIoWorker,
     DispatchIoRequested,
     DispatchIoKind,

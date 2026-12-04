@@ -4,12 +4,12 @@ import sqlite3
 import stat
 from pathlib import Path
 import pytest
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.kernel import LIFECYCLE_WAIT_MARGIN_SECONDS
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.lifecycle.lifecycle_receipts import MutationProvenance
-from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation, LifecycleState
-from hyprial.daemon.impl.network.route_ports import DropRouteCommand
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.kernel import LIFECYCLE_WAIT_MARGIN_SECONDS
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.lifecycle.lifecycle_receipts import MutationProvenance
+from mobe.core.app.lifecycle_manager import LifecycleOperation, LifecycleState
+from mobe.core.edge.adapters.transport.network.route_ports import DropRouteCommand
 
 from ..support import (
     TERMINAL_WAIT_SECONDS,

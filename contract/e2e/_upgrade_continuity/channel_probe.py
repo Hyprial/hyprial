@@ -62,7 +62,7 @@ def fake_worker(_entry: dict[str, Any], /, name):
 
     _entry['signal'].signal(_entry['signal'].SIGTERM, stop)
     _entry['signal'].signal(_entry['signal'].SIGINT, stop)
-    ready_fd = _entry['os'].environ.get("HYPRIAL_LARK_READY_FD")
+    ready_fd = _entry['os'].environ.get("MOBE_LARK_READY_FD")
     if ready_fd is not None:
         payload = _entry['json'].dumps({"status": "online", "name": name}) + "\n"
         _entry['os'].write(int(ready_fd), payload.encode("utf-8"))
@@ -216,19 +216,19 @@ def _set_phase(_entry: dict[str, Any], /, path, phase):
 def installed_python(_entry: dict[str, Any], /, executable):
     """Locate the interpreter that owns the package installed beside ``executable``.
 
-    A uv tool install keeps its interpreter at ``<tool>/hyprial/bin/python``;
+    A uv tool install keeps its interpreter at ``<tool>/mobe/bin/python``;
     the fallback covers other layouts that place ``python`` next to the script.
     """
 
     candidates = []
     tool_dir = _entry['os'].environ.get("UV_TOOL_DIR")
     if tool_dir:
-        candidates.append(_entry['Path'](tool_dir) / "hyprial" / "bin" / "python")
+        candidates.append(_entry['Path'](tool_dir) / "mobe" / "bin" / "python")
     candidates.append(_entry['Path'](_entry['os'].path.realpath(executable)).with_name("python"))
     tool_python = next((path for path in candidates if path.is_file()), None)
     if tool_python is None:
         raise AssertionError(
-            f"cannot locate the installed hyprial python beside {executable}"
+            f"cannot locate the installed mobe python beside {executable}"
         )
     return tool_python
 
@@ -237,9 +237,9 @@ def channel_spawn(_entry: dict[str, Any], /, executable, inner_args):
     """Resolve the installed build's Channel server process entry (R11 seam).
 
     R11 moved the Channel server out of the CLI tree: candidate builds expose
-    ``hyprial.daemon.impl.mcp.entry`` and no ``mcp`` command, while the old
+    ``mobe.core.edge.api.mcp.entry`` and no ``mcp`` command, while the old
     build this runner keeps loaded across the upgrade only understands
-    ``hyprial mcp claude-channel``.  Probe the *installed* interpreter so each
+    ``mobe mcp claude-channel``.  Probe the *installed* interpreter so each
     side of the upgrade is started with the spelling that build supports.
     """
 
@@ -249,7 +249,7 @@ def channel_spawn(_entry: dict[str, Any], /, executable, inner_args):
             str(python),
             "-c",
             "import importlib.util\n"
-            "print(importlib.util.find_spec('hyprial.daemon.impl.mcp.entry') is not None)",
+            "print(importlib.util.find_spec('mobe.core.edge.api.mcp.entry') is not None)",
         ],
         text=True,
         capture_output=True,
@@ -259,7 +259,7 @@ def channel_spawn(_entry: dict[str, Any], /, executable, inner_args):
     if probe.returncode == 0 and probe.stdout.strip() == "True":
         return str(python), [
             "-m",
-            "hyprial.daemon.impl.mcp.entry",
+            "mobe.core.edge.api.mcp.entry",
             "claude-channel",
             *inner_args,
         ]
@@ -267,7 +267,7 @@ def channel_spawn(_entry: dict[str, Any], /, executable, inner_args):
 
 
 def read_target_process_identity(_entry: dict[str, Any], /, executable, pid):
-    """Read the owner birth marker with the SAME hyprial build the child runs.
+    """Read the owner birth marker with the SAME mobe build the child runs.
 
     The marker is re-read and compared by the spawned channel child, so it
     must come from the child's own package: this probe runs the workspace
@@ -282,10 +282,10 @@ def read_target_process_identity(_entry: dict[str, Any], /, executable, pid):
             str(tool_python),
             "-c",
             "import importlib.util, sys\n"
-            "if importlib.util.find_spec('hyprial.daemon.interface') is not None:\n"
-            " from hyprial.daemon import read_process_identity as _read_process_identity\n"
+            "if importlib.util.find_spec('mobe.daemon.interface') is not None:\n"
+            " from mobe.daemon import read_process_identity as _read_process_identity\n"
             "else:\n"
-            " from hyprial.mcp.channel import _read_process_identity\n"
+            " from mobe.mcp.channel import _read_process_identity\n"
             "identity = _read_process_identity(int(sys.argv[1]))\n"
             "print('' if identity is None else identity)",
             str(pid),
@@ -348,11 +348,11 @@ def fake_claude_mode(_entry: dict[str, Any], /, argv):
 
     config_path = _entry['Path'](argv[argv.index("--mcp-config") + 1])
     config = _entry['json'].loads(config_path.read_text(encoding="utf-8"))
-    server = config["mcpServers"]["harness-bridge"]
+    server = config["mcpServers"]["mobe"]
     args = list(server["args"])
     actor = args[args.index("--actor") + 1]
     owner_pid = args[args.index("--owner-pid") + 1]
-    facts_path = _entry['Path'](_entry['os'].environ["HYPRIAL_E2E_CHANNEL_FACTS"])
+    facts_path = _entry['Path'](_entry['os'].environ["MOBE_E2E_CHANNEL_FACTS"])
     facts = {
         "actor": actor,
         # #362 F1: the launch persists the BARE name; the daemon mints the
@@ -375,7 +375,7 @@ def fake_claude_mode(_entry: dict[str, Any], /, argv):
             child_env=child_env,
             ready=facts_path,
             stop=None,
-            phase=_entry['Path'](_entry['os'].environ["HYPRIAL_E2E_CHANNEL_PHASE"]),
+            phase=_entry['Path'](_entry['os'].environ["MOBE_E2E_CHANNEL_PHASE"]),
             facts=facts,
         )
     )
@@ -593,8 +593,8 @@ def wait_for_new_tool_call(_entry: dict[str, Any], /, path, previous, *, daemon_
 def write_fake_claude_launcher(_entry: dict[str, Any], /, path, *, facts, phase):
     path.write_text(
         "#!/bin/sh\n"
-        f"export HYPRIAL_E2E_CHANNEL_FACTS='{facts}'\n"
-        f"export HYPRIAL_E2E_CHANNEL_PHASE='{phase}'\n"
+        f"export MOBE_E2E_CHANNEL_FACTS='{facts}'\n"
+        f"export MOBE_E2E_CHANNEL_PHASE='{phase}'\n"
         f'exec "{_entry['sys'].executable}" "{_entry['Path'](_entry['__file__']).resolve()}" --fake-claude "$@"\n',
         encoding="utf-8",
     )

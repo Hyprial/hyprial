@@ -17,7 +17,7 @@ from uuid import uuid4
 
 import yaml
 
-from hyprial.kernel import CHANNEL_PROTOCOL_VERSION
+from mobe.kernel import CHANNEL_PROTOCOL_VERSION
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _daemon_runner import IsolatedDaemon, free_tcp_endpoint
@@ -35,14 +35,14 @@ agent_uri = gate.agent_uri
 def main():
     root = Path(tempfile.mkdtemp(prefix="pac-cross-")).resolve()
     executable = Path(
-        os.environ.get("HYPRIAL_BIN", str(ROOT / ".venv/bin/hyprial"))
+        os.environ.get("MOBE_BIN", str(ROOT / ".venv/bin/mobe"))
     ).resolve()
     endpoint = free_tcp_endpoint()
     origin = IsolatedDaemon(executable, root / "origin", "pac-origin", listen=endpoint)
     executor = IsolatedDaemon(
         executable, root / "executor", "pac-executor", connect=endpoint
     )
-    executor.env["HYPRIAL_OWNER"] = "e2e-other"
+    executor.env["MOBE_OWNER"] = "e2e-other"
     for daemon in (origin, executor):
         binary = daemon.root / "bin"
         binary.mkdir(parents=True)
@@ -366,19 +366,8 @@ def main():
             "remote routine completion",
             lambda: status(occurrence_id)["state"] == "completed",
         )
-        sole_binding = origin.command(
-            "routine", "remove", "remote-routine", "--json", exits=(1,)
-        )
-        assert sole_binding.get("code") == "ROUTINE_LAST_BINDING", sole_binding
-        # #920 also fences the last binding of a remote borrowed actor.
-        # Supply a successor binding before exercising removal and proving
-        # that the borrowed native worker remains alive.
-        replacement = root / "routine-replacement.yaml"
-        replacement_spec = yaml.safe_load(routine.read_text())
-        replacement_spec["name"] = "remote-routine-replacement"
-        replacement.write_text(yaml.safe_dump(replacement_spec))
-        origin.command("routine", "add", str(replacement), "--json")
-        origin.command("routine", "remove", "remote-routine", "--json")
+        removed = origin.command("routine", "remove", "remote-routine", "--json")
+        assert removed["removed"] is True, removed
         latest_worker = worker_pid(executor.root, "borrowed")
         owned_pids.append(latest_worker)
         os.kill(latest_worker, 0)

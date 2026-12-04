@@ -26,8 +26,8 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/ci-retry.sh"
 [[ "$#" -eq 0 ]] || fail 'takes no arguments; configure the isolated E2E root instead'
 RUST_VERSION="${RUST_VERSION:-1.93.1}"
 [[ "$RUST_VERSION" == 1.93.1 ]] || fail 'Rust version must be exactly 1.93.1'
-[[ "${HYPRIAL_BUILD_SKIP_NATIVE:-}" != 1 ]] || fail 'E2E native preparation must not skip the native build'
-[[ -n "${HYPRIAL_E2E_ROOT:-}" ]] || fail 'HYPRIAL_E2E_ROOT is required'
+[[ "${MOBE_BUILD_SKIP_NATIVE:-}" != 1 ]] || fail 'E2E native preparation must not skip the native build'
+[[ -n "${MOBE_E2E_ROOT:-}" ]] || fail 'MOBE_E2E_ROOT is required'
 [[ -n "${HOME:-}" && -d "$HOME" ]] || fail 'HOME must name an existing directory'
 physical_home="$(cd "$HOME" && pwd -P)"
 
@@ -37,7 +37,7 @@ private_directory() {
   case "$value" in *$'\n'*|*$'\r'*) fail "$label must not contain line breaks" ;; esac
   case "$value/" in */../*|*/./*) fail "$label must not contain dot path components" ;; esac
   case "$value" in
-    /|"$HOME"|"$physical_home"|"$HOME/.hyprial"|"$HOME/.hyprial/"*|"$HOME/.cargo"|"$HOME/.cargo/"*|"$HOME/.rustup"|"$HOME/.rustup/"*)
+    /|"$HOME"|"$physical_home"|"$HOME/.mobe"|"$HOME/.mobe/"*|"$HOME/.cargo"|"$HOME/.cargo/"*|"$HOME/.rustup"|"$HOME/.rustup/"*)
       fail "$label must be an E2E directory, not a global user home" ;;
   esac
   ancestor="$value"
@@ -50,7 +50,7 @@ private_directory() {
   done
   resolved="$(cd "$ancestor" && pwd -P)$suffix"
   case "$resolved" in
-    /|"$physical_home"|"$physical_home/.hyprial"|"$physical_home/.hyprial/"*|"$physical_home/.cargo"|"$physical_home/.cargo/"*|"$physical_home/.rustup"|"$physical_home/.rustup/"*)
+    /|"$physical_home"|"$physical_home/.mobe"|"$physical_home/.mobe/"*|"$physical_home/.cargo"|"$physical_home/.cargo/"*|"$physical_home/.rustup"|"$physical_home/.rustup/"*)
       fail "$label resolves into a global user home" ;;
   esac
   if [[ -n "$boundary" ]]; then
@@ -60,9 +60,9 @@ private_directory() {
   printf '%s\n' "$resolved"
 }
 
-e2e_root="$(private_directory "$HYPRIAL_E2E_ROOT" HYPRIAL_E2E_ROOT)"
-cache="${HYPRIAL_E2E_RUST_CACHE:-${CI_CACHE_ROOT:-$HOME/.cache/hyprial-e2e}/e2e/rust}"
-cache="$(private_directory "$cache" HYPRIAL_E2E_RUST_CACHE)"
+e2e_root="$(private_directory "$MOBE_E2E_ROOT" MOBE_E2E_ROOT)"
+cache="${MOBE_E2E_RUST_CACHE:-${CI_CACHE_ROOT:-$HOME/.cache/mobe-e2e}/e2e/rust}"
+cache="$(private_directory "$cache" MOBE_E2E_RUST_CACHE)"
 tool_root="$(private_directory "${e2e_root}/toolchain/rust" E2E_RUST_ROOT "$e2e_root")"
 CARGO_HOME="$(private_directory "${tool_root}/cargo" CARGO_HOME "$e2e_root")"
 RUSTUP_HOME="$(private_directory "${tool_root}/rustup" RUSTUP_HOME "$e2e_root")"
@@ -136,14 +136,14 @@ done
 
 if [[ -e "$tool_dir" || -L "$tool_dir" ]]; then
   verify_tools "$tool_dir/bin"
-elif [[ -n "${HYPRIAL_E2E_RUST_SEED:-}" ]]; then
-  seed="$HYPRIAL_E2E_RUST_SEED"
+elif [[ -n "${MOBE_E2E_RUST_SEED:-}" ]]; then
+  seed="$MOBE_E2E_RUST_SEED"
   case "$seed" in /*) ;; *) fail 'toolchain seed must be absolute' ;; esac
   [[ -d "$seed" ]] || fail 'toolchain seed directory is absent'
   verify_tools "$seed/bin"
   ln -s "$seed" "$tool_dir"
 else
-  rustup="${HYPRIAL_RUSTUP:-$(command -v rustup || true)}"
+  rustup="${MOBE_RUSTUP:-$(command -v rustup || true)}"
   if [[ -n "$rustup" ]]; then
     [[ -x "$rustup" ]] || fail 'configured rustup is not executable'
   else
@@ -166,13 +166,13 @@ else
   verify_tools "$tool_dir/bin"
 fi
 
-export HYPRIAL_CARGO="$tool_dir/bin/cargo"
+export MOBE_CARGO="$tool_dir/bin/cargo"
 export PATH="$tool_dir/bin:$PATH"
 if [[ -n "${GITHUB_PATH:-}" ]]; then printf '%s\n' "$tool_dir/bin" >> "$GITHUB_PATH"; fi
 if [[ -n "${GITHUB_ENV:-}" ]]; then
-  printf 'CARGO_HOME=%s\nRUSTUP_HOME=%s\nRUSTUP_TOOLCHAIN=%s\nHYPRIAL_CARGO=%s\n' \
-    "$CARGO_HOME" "$RUSTUP_HOME" "$RUSTUP_TOOLCHAIN" "$HYPRIAL_CARGO" >> "$GITHUB_ENV"
+  printf 'CARGO_HOME=%s\nRUSTUP_HOME=%s\nRUSTUP_TOOLCHAIN=%s\nMOBE_CARGO=%s\n' \
+    "$CARGO_HOME" "$RUSTUP_HOME" "$RUSTUP_TOOLCHAIN" "$MOBE_CARGO" >> "$GITHUB_ENV"
 fi
-printf 'e2e-rust: ready version=%s host=%s cargo=%s\n' "$RUST_VERSION" "$host" "$HYPRIAL_CARGO"
+printf 'e2e-rust: ready version=%s host=%s cargo=%s\n' "$RUST_VERSION" "$host" "$MOBE_CARGO"
 "$tool_dir/bin/rustc" --version
-"$HYPRIAL_CARGO" --version
+"$MOBE_CARGO" --version

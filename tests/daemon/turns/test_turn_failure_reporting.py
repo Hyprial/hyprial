@@ -23,8 +23,8 @@ from typing import Any, Iterator
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.runtime.harness.streaming.process import StreamingTurnProcess
 
 
 class _Recorder:

@@ -10,24 +10,24 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.messaging.orgfs_bridge import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.messaging.orgfs_bridge import (
     _ORG_ACL_CONTENT_WRITE_METHODS,
     _ORGFS_MUTATING_METHODS,
     _ORGFS_READ_METHODS,
 )
-from hyprial.daemon.impl.ipc.router import _IPC_STATS_METHODS
-from hyprial.daemon.impl.org.network.ipc import (
+from mobe.core.edge.api.ipc.router import _IPC_STATS_METHODS
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     ipc_org_acl_grant,
     ipc_org_acl_revoke,
     ipc_org_create,
 )
-from hyprial.daemon.impl.org.network.state import add_org_acl_grant
-from hyprial.identity import ORG_META_DOC
-from hyprial.identity.impl.device import DeviceRecord, address_path, write_device_record
+from mobe.core.domain.cells.kinds.org.network.state import add_org_acl_grant
+from mobe.identity import ORG_META_DOC
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, address_path, write_device_record
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 
@@ -60,7 +60,7 @@ def application(tmp_path, monkeypatch):
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "daemon.sock",
         node_id="node-a",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner=OWNER,
         **_deep_module_daemon_dependencies(),
     )
@@ -72,11 +72,11 @@ def application(tmp_path, monkeypatch):
     monkeypatch.setattr(app, "_reconcile_forwarding_endpoints", lambda: None)
     monkeypatch.setattr(app, "_request_forwarding_reconcile", lambda reason, **fields: True)
     monkeypatch.setattr(app, "_await_forwarding_reconcile", lambda reason, **fields: None)
-    write_device_record(app.hyprial_home, DeviceRecord(
+    write_device_record(app.mobe_home, DeviceRecord(
         device_id="node-a", owner=OWNER,
         server_public=key("server-node-a"), client_public=key("client-node-a"),
     ))
-    address_path(app.hyprial_home).write_text("tcp://10.0.0.9:7447#ipc-psk")
+    address_path(app.mobe_home).write_text("tcp://10.0.0.9:7447#ipc-psk")
     yield app
     app._forwarding_supervisor = None  # In-memory fixture has no process to close.
     app._close()
@@ -105,7 +105,7 @@ def _register_agent_session(
 ) -> None:
     _prime_agent_dependencies(application)
     application.handle("agent.create", {"name": name})
-    cwd = application.hyprial_home.parent / "repo"
+    cwd = application.mobe_home.parent / "repo"
     cwd.mkdir(parents=True, exist_ok=True)
     application.handle(
         "session.register",
@@ -257,7 +257,7 @@ def test_expired_grant_no_longer_admits(application) -> None:
     acl_space_id = _acl_space_id(application)
     _register_agent_session(application, AGENT_NAME, AGENT_SESSION)
     add_org_acl_grant(
-        application.hyprial_home,
+        application.mobe_home,
         "group-acme",
         _actor_uri(application, AGENT_NAME),
         granted_at_ms=1,
@@ -278,7 +278,7 @@ def test_member_replica_keeps_the_flat_external_mutation_refusal(
     """The gate exists only on the owner node: a replica whose space owner is
     someone else refuses every mutation, operator included."""
 
-    from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
+    from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 
     foreign = OrgFsRuntime(
         tmp_path / "foreign-state",

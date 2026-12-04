@@ -32,7 +32,7 @@ SCENARIO = "AGY-ACP-LIFECYCLE"
 DRIVER = "agyacp-driver"
 TOKEN_FILENAME = "antigravity-oauth-token"
 GOOGLE_MODEL = "gemini-3.8-flash"
-NATIVE_MARKER = "hyprial:reply:{message_id}"
+NATIVE_MARKER = "mobe:reply:{message_id}"
 REPLY_TIMEOUT_DEFAULT = 300.0
 RESTORE_REFUSAL_WINDOW = 90.0
 
@@ -227,7 +227,7 @@ def pending_texts(daemon: IsolatedDaemon, actor: str) -> list[dict[str, Any]]:
 
 
 def reply_text(daemon: IsolatedDaemon, row: dict[str, Any]) -> str:
-    params = {"actor": f"user:{os.environ.get('HYPRIAL_OWNER', 'e2e')}", "onBehalfOf": DRIVER, "messageId": row["messageId"]}
+    params = {"actor": f"user:{os.environ.get('MOBE_OWNER', 'e2e')}", "onBehalfOf": DRIVER, "messageId": row["messageId"]}
     status = daemon.command("daemon", "status", "--json")
     owner = status.get("daemon", {}).get("owner")
     if isinstance(owner, str) and owner:
@@ -772,7 +772,7 @@ def assert_permission_audit_evidence(root: Path, case: WorkerCase, target_path: 
     whoami_pairs: list[tuple[dict[str, Any], dict[str, Any], str]] = []
     for req_entry, resp_entry, selected_kind in pairs:
         tool_name, title, target_basename = _tool_call_labels(req_entry)
-        is_harness = tool_name.startswith("mcp_harness-bridge_") or "mcp_harness-bridge_" in title
+        is_harness = tool_name.startswith("mcp_mobe_") or "mcp_mobe_" in title
         if not is_harness and selected_kind in ("allow_once", "allow_always"):
             raise AssertionError(
                 f"permission audit allowed non-harness tool {tool_name or title!r}: {selected_kind}"
@@ -781,7 +781,7 @@ def assert_permission_audit_evidence(root: Path, case: WorkerCase, target_path: 
             target_basename == target_path.name or target_path.name in title
         ):
             write_pairs.append((req_entry, resp_entry, selected_kind))
-        if tool_name == "mcp_harness-bridge_harness_whoami" or "mcp_harness-bridge_harness_whoami" in title:
+        if tool_name == "mcp_mobe_harness_whoami" or "mcp_mobe_harness_whoami" in title:
             whoami_pairs.append((req_entry, resp_entry, selected_kind))
 
     if len(write_pairs) != 1:
@@ -840,7 +840,7 @@ def assert_permission_transcript_evidence(
                     if not isinstance(call, dict):
                         continue
                     name = call.get("name")
-                    if name == "mcp_harness-bridge_harness_whoami":
+                    if name == "mcp_mobe_harness_whoami":
                         whoami_called = True
                     elif name == "write_file" and target_path.name in json.dumps(call.get("args", {})):
                         write_calls += 1

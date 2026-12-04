@@ -2,14 +2,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.authority.read import delivery_pending
-from hyprial.daemon.impl.inbox.service.state import ConsumptionState
+from mobe.core.domain.messaging.inbox.authority.read import delivery_pending
+from mobe.core.domain.messaging.inbox.service.state import ConsumptionState
 
 RECIPIENT = "agent:alice:mac:worker"
 
@@ -98,7 +98,7 @@ def test_worker_delivery_pending_fails_open_on_non_sqlite_projection_errors(
         raise ValueError("projection decode failed")
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.inbox.authority.read.InboxReadProjection.delivery_state",
+        "mobe.core.domain.messaging.inbox.authority.read.InboxReadProjection.delivery_state",
         fail_read,
     )
     assert delivery_pending(

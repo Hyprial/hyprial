@@ -9,7 +9,7 @@ list makes no OrgFS listing.
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.conversations import ConversationDocuments
+from mobe.core.domain.messaging.conversations import ConversationDocuments
 from tests.daemon.conversations.conversation_support import OWNER_PRINCIPAL
 from tests.daemon.conversations.document.document_support import (
     cell_of,

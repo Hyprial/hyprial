@@ -12,7 +12,7 @@ import pytest
 import uvicorn
 from uvicorn.server import ServerState
 
-from hyprial.shell.impl.gui.host import __main__ as entry
+from mobe.gui.host import __main__ as entry
 from tests.shell.gui.host.relay.test_http_limits import exchange, run_server
 
 PATH = "/probe"

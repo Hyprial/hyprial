@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import uuid
 
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.daemon.impl.cells.reconcile import (
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.domain.cells.reconcile import (
     CellReconcileCoordinator,
     CellReconcileState,
     DictLocalMemberFacts,
@@ -16,7 +16,7 @@ from hyprial.daemon.impl.cells.reconcile import (
     ReconcileFence,
     ReconcileMemberPhase,
 )
-from hyprial.kernel import create_actor_host, subject_cell_id
+from mobe.kernel import create_actor_host, subject_cell_id
 from tests.daemon.cells.actor.actor_support import wait_until
 from tests.daemon.cells.runtime.cell_runtime_support import authority_for
 

@@ -22,8 +22,8 @@ import stat
 from pathlib import Path
 from uuid import uuid4
 
-from hyprial.identity import snapshot_home_payload
-from hyprial.identity.impl.agents.home.provisioner import AgentHomeProvisioner
+from mobe.identity import snapshot_home_payload
+from mobe.core.runtime.agent.home.provisioner import AgentHomeProvisioner
 
 
 def _mode(path: Path) -> int:
@@ -31,7 +31,7 @@ def _mode(path: Path) -> int:
 
 
 def test_a_landed_native_credential_has_private_parents(tmp_path: Path) -> None:
-    provisioner = AgentHomeProvisioner(tmp_path / "hyprial-home")
+    provisioner = AgentHomeProvisioner(tmp_path / "mobe-home")
     attempt = provisioner.provision(
         actor="worker", entity_token=uuid4().hex, incumbent=None
     )

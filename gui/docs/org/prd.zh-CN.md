@@ -49,11 +49,11 @@
 | S9 | GUI 任务登记 `docs/design/gui-init-tracks.md` 第 7 节 | 已合入 `intg/gui-init` |
 | S10 | daemon request 公共契约：`intg/cli-command-surface` @e0b75e324 | 在途，未合入 `dev`；只有 link.add/drop/list/stats 迁入 |
 | S11 | 姚升悦 2026-10-29 的决定：<br>- 对 Q03、Q04、Q05、Q07、Q09、Q10、Q12、Q14、Q17 的答复。<br>- 群聊约定：跨 tab 的组织交互想到就改上去，之后由陈瑞华合并。<br>- 配置发布只做好交互，不区分后端是否已经支持。<br>- 今天这一版的实现范围：全部设计，包括跨 tab 的部分。<br>- 集成人负责的文件按任务登记处理：壳层和开发定位层都不改，需要的改动写成接口提案 | 用户决定 |
-| S12 | hyprial-cli-developer 2026-10-29 答复：<br>- 组织配置没有单一负责人，也没有设计与用户旅程文档。<br>- 结构与部门归 emergent-org-structure-refactor 线。<br>- 权限与 ACL 归 #1982（`feat/zenoh-credentials-dev-0552` @a855bc155，0.5.5.2）。<br>- CLI 与数据面归 hyprial-cli-developer（#2006 `intg/move-cmd-complete` @9cc74ec4a）。<br>- 设备记录读到的是本机副本 | 答复，未复核 |
+| S12 | mobe-cli-developer 2026-10-29 答复：<br>- 组织配置没有单一负责人，也没有设计与用户旅程文档。<br>- 结构与部门归 emergent-org-structure-refactor 线。<br>- 权限与 ACL 归 #1982（`feat/zenoh-credentials-dev-0552` @a855bc155，0.5.5.2）。<br>- CLI 与数据面归 mobe-cli-developer（#2006 `intg/move-cmd-complete` @9cc74ec4a）。<br>- 设备记录读到的是本机副本 | 答复，未复核 |
 
 ## 1. 背景与目标
 
-组织（org）是 hyprial 组织人、机器、agent 的基础模块（S1）。用户可以同时属于零个或多个工作组织，没有组织是合法状态；加入同一工作组织的人和 agent 之间可以通信；组织中有配置文件描述通信拓扑、权限与结构；组织内的 agent 可以经过 owner 和相关步骤迁移；成员、拓扑、联系可以查看，也有交互统计（S1）。
+组织（org）是 mobe 组织人、机器、agent 的基础模块（S1）。用户可以同时属于零个或多个工作组织，没有组织是合法状态；加入同一工作组织的人和 agent 之间可以通信；组织中有配置文件描述通信拓扑、权限与结构；组织内的 agent 可以经过 owner 和相关步骤迁移；成员、拓扑、联系可以查看，也有交互统计（S1）。
 
 目标：在 GUI 中完整呈现上述能力的入口、状态和流程，使 GUI 设计可以作为后续页面修改的标准。
 
@@ -76,7 +76,7 @@
 | B8 | 通信权限由 link 原语控制：agent 只能向持有 link 的对端发送；link 文件在各组织空间的 `link/` 下；当前 bypass 默认开、窗口为观察模式 | 〔已实现〕`daemon/impl/links/`；WP2〔在途〕S8 |
 | B9 | 组织内的 agent 可以迁移到组织内的机器。现状：`agent teleport` 经 daemon 网络跨机迁移；规划：迁移单 + 双方握手，必须同组织同一获准空间，迁移后 owner 不变 | 〔已实现〕`shell/impl/cli/commands/agent/teleport/`；〔在途〕S5 |
 | B10 | 离线设备重试有预算，用完进入休眠，有明确需求时唤醒 | 〔在途〕S2 R7 |
-| B11 | 组织文件对整个组织网络可读，不应存放秘密；移除成员后其后续写入被拒，已合并内容保留；彻底清除只有 owner 能做，需两步 | 〔已实现〕OrgFS（`hyprial fs`）；设计见 `design/org-shared-folder-2026-09-26` |
+| B11 | 组织文件对整个组织网络可读，不应存放秘密；移除成员后其后续写入被拒，已合并内容保留；彻底清除只有 owner 能做，需两步 | 〔已实现〕OrgFS（`mobe fs`）；设计见 `design/org-shared-folder-2026-09-26` |
 
 S2 第 8 节有 6 项待决，Allen 均未确认（S3）。下文用“待决 1–6”指这 6 项；S2 第 5 节另有 D1–D6，指要删除的 owner 机制清单，两者不是一回事。
 
@@ -102,7 +102,7 @@ GUI 按推荐值设计，并标“待确认”。
 | 受邀人 | 持有邀请链接，或已在网页上接受邀请的用户 | 〔已实现〕 |
 | 设备（机器） | 用户的每台机器；第二台电脑登录后加入组织网络 | 〔已实现〕 |
 
-Casdoor 只记录 `hyprial/<org>` 组的成员关系，不记录角色（〔已实现〕）。
+Casdoor 只记录 `mobe/<org>` 组的成员关系，不记录角色（〔已实现〕）。
 
 ## 4. 功能清单
 
@@ -125,7 +125,7 @@ Casdoor 只记录 `hyprial/<org>` 组的成员关系，不记录角色（〔已�
 | F13 | 拓扑：结构与通信 | org-context `routing` 有 kind、to、scope（scope 无语义定义，没有代码读取）；link 列表 `link list` | S6：本机节点子图拓扑；S8 WP2 | J7 拓扑（结构/通信视图、Inspect；未接通） | 部分 |
 | F14 | 统计：某 agent 视角下的通信量、任务、时间窗口 | 没有聚合统计；`link list` 有在途 taskIds，`agent top` 有 turnCount 等，`workflow overview --window-days` 按 actor 推断任务线 | S6：`org network inspect --window 1d/7d/30d`、`monitor`、`--html` | 没有 | 在途（任务维度为缺口） |
 | F15 | 组织配置：结构与部门、通信权限、规范、版本、改名 | org-context：`org context validate`、import（版本递增）、show、status；候选发到 `context` 空间 | S8 WP2（link 表落 OrgFS）；所有者设置、模板导入、改名（S11，GUI 先设计） | 没有 | 部分；部门、改名后端未支持，GUI 先设计 |
-| F16 | OrgFS 内容查看与编辑 | `hyprial org fs`：ls、resolve、read、write、mkdir、mv、rm、history、watch、import、export、member、trash、purge；已有文本用 read 返回的 version 配合 write --expect-version 条件编辑 | OrgFS 修复：重新发布（S4） | 没有 | 已实现（当前空间历史层待修复） |
+| F16 | OrgFS 内容查看与编辑 | `mobe org fs`：ls、resolve、read、write、mkdir、mv、rm、history、watch、import、export、member、trash、purge；已有文本用 read 返回的 version 配合 write --expect-version 条件编辑 | OrgFS 修复：重新发布（S4） | 没有 | 已实现（当前空间历史层待修复） |
 | F17 | 把 agent 迁移到组织内机器 | `agent teleport <name> --to <nodeId> --yes`：经 daemon 网络迁移，失败时源 agent 原样重启（`TELEPORT_UNRESOLVED` 除外） | S5：迁移单、双方握手、7 项展示、状态机 | 没有 | 已实现；对端除传输层外不做认证；组织条件在途 |
 | F18 | 通信被拒原因与修复入口 | link 拒绝码（如 `LINK_UNKNOWN`）；bypass 下按组织成员放行 | S2：`org.admission.refused`（NO_SHARED_ORG、ORG_POLICY_DENIED） | 聊天只有三种不可发送原因 | 在途 |
 | F19 | 离开组织、删除组织 | `org leave --yes` 两段确认；`org delete` 两步确认（预览→确认，OC7），只在 tailnet authority 设备上执行 | — | 有：打开时展示预览，输入组织名后确认 | 离开、删除均已实现 |
@@ -148,7 +148,7 @@ GUI 网关前提：`dev` 上的 GUI 适配层只有 capabilities.get、sessions.
 - 创建未完成（creating、partial）可由所有者修复；修复默认只预览。
 
 **F04 邀请成员**
-- 邀请链接有四种写法：`https://hyprial.ai/join#v2.<…>`（主形式）、`hyprial://join#v2.<…>`、`hyprial-invite:v2:<…>`、`v2.<…>`；旧版 v1 报 `INVITE_VERSION_UNSUPPORTED`，需要重新签发。
+- 邀请链接有四种写法：`https://hyprial.ai/join#v2.<…>`（主形式）、`mobe://join#v2.<…>`、`mobe-invite:v2:<…>`、`v2.<…>`；旧版 v1 报 `INVITE_VERSION_UNSUPPORTED`，需要重新签发。
 - 邀请含连接凭据，只能私发；1 小时过期。
 - 短链接（`hyprial.ai/j/<id>`）在途：生成失败时短链接为空，长链接照常可用（S7）。
 
@@ -276,7 +276,7 @@ GUI 网关前提：`dev` 上的 GUI 适配层只有 capabilities.get、sessions.
 | daemon request 公共契约 | A 线 | S10 | 未合入 `dev` | 全部 GUI 接线的前提 |
 | 组织配置 schema：部门、结构、权限落在哪些 OrgFS 路径与字段 | emergent-org-structure-refactor 线（S12） | 没有设计文档，只有问题报告 `org-structure-constrain-problem-report-2026-10-14.md` | 未立 | 设置页“结构与部门”、模板 |
 | 权限语义与 ACL | #1982 负责人（S12） | `feat/zenoh-credentials-dev-0552` @a855bc155 | 在途，0.5.5.2 | 通信权限展示；ACL 不在 GUI 呈现 |
-| CLI 与数据面契约、迁移命令 | hyprial-cli-developer（S12） | #2006 `intg/move-cmd-complete` @9cc74ec4a | 在途 | 迁移、设备记录 |
+| CLI 与数据面契约、迁移命令 | mobe-cli-developer（S12） | #2006 `intg/move-cmd-complete` @9cc74ec4a | 在途 | 迁移、设备记录 |
 
 ## 10. 已决与待确认问题
 

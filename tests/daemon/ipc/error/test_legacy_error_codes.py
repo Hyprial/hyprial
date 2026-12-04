@@ -17,15 +17,15 @@ import ast
 from pathlib import Path
 import re
 
-from hyprial.daemon.impl.orgfs.api import ORGFS_ERROR_CODES
-from hyprial.kernel import (
+from mobe.core.edge.adapters.storage.replicated_spaces.api import ORGFS_ERROR_CODES
+from mobe.kernel import (
     LEGACY_KEBAB_CODES,
     ipc_errors,
     is_declared_error_code,
 )
 
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "src" / "hyprial"
+SRC = ROOT / "src" / "mobe"
 
 FROZEN_LEGACY_CODES = frozenset(
     {

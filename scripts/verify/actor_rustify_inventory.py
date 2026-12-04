@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """actor-rustify P1 machine inventory: engine holding sites and process roles.
 
-Scans ``src/hyprial`` with AST and records every site that constructs or
+Scans ``src/mobe`` with AST and records every site that constructs or
 references the actor engine surface: ``ActorRuntime(``, ``ActorSpec(``,
 ``EffectLane(``, ``GenerationScheduler(``, ``undelivered_sink``,
 runtime-level ``event_sink=`` and ``ExpectedActorError``.  Engine internals
@@ -12,13 +12,13 @@ Process attribution is a static import closure per process entry chain,
 including function-level imports (a branch that only executes rarely still
 loads its modules when it runs).  Roots:
 
-- ``daemon``: ``hyprial daemon run`` entry chain (``shell.cli.commands.daemon``,
+- ``daemon``: ``mobe daemon run`` entry chain (``shell.cli.commands.daemon``,
   ``shell.impl.daemon_wiring``, ``daemon.impl.application``) -- the supervised
   long-running process.
-- ``mcp``: ``hyprial machine mcp`` entry (``daemon.impl.mcp.entry``).
+- ``mcp``: ``mobe machine mcp`` entry (``daemon.impl.mcp.entry``).
 - ``worker``: harness child processes with their own ``main()``
   (lark worker entry, python worker, exec env socket, agent sdk worker).
-- ``cli``: ``hyprial.shell.impl.cli.runtime.entry`` (one-shot command
+- ``cli``: ``mobe.cli.runtime.entry`` (one-shot command
   processes other than the daemon/mcp/worker entries).
 
 A module may list several roles; the label set is the honest static answer.
@@ -60,7 +60,7 @@ from pathlib import Path
 ENGINE_ABI_VERSION = 1
 SCHEMA = "actor-rustify-inventory-v2"
 
-ENGINE_PACKAGE = "hyprial.kernel.impl.actor_runtime"
+ENGINE_PACKAGE = "mobe.core.engine"
 DEFAULT_OUTPUT = Path("docs/notes/actor-rustify-p1-2026-11-01/inventory.json")
 
 ROLE_ORDER = ("cli", "daemon", "worker", "mcp")
@@ -85,19 +85,19 @@ WATCHED_METHODS = frozenset(
 
 
 PROCESS_ROOTS: dict[str, tuple[str, ...]] = {
-    "cli": ("hyprial.shell.impl.cli.runtime.entry",),
+    "cli": ("mobe.cli.runtime.entry",),
     "daemon": (
-        "hyprial.shell.impl.cli.commands.daemon",
-        "hyprial.shell.impl.daemon_wiring",
-        "hyprial.daemon.impl.application",
+        "mobe.cli.commands.daemon",
+        "mobe.core.app.daemon_wiring",
+        "mobe.core.app.application",
     ),
     "worker": (
-        "hyprial.daemon.impl.adapters.worker.entry",
-        "hyprial.daemon.impl.adapters.lark.worker.entry",
-        "hyprial.daemon.impl.harnesses.python_worker._python_worker",
-        "hyprial.daemon.impl.harnesses.agent_sdk._agent_sdk_worker",
+        "mobe.core.edge.adapters.platform.worker.entry",
+        "mobe.core.edge.adapters.platform.lark.worker.entry",
+        "mobe.core.edge.adapters.harness.python_worker._python_worker",
+        "mobe.core.edge.adapters.harness.agent_sdk._agent_sdk_worker",
     ),
-    "mcp": ("hyprial.daemon.impl.mcp.entry",),
+    "mcp": ("mobe.core.edge.api.mcp.entry",),
 }
 
 SITE_KINDS = (
@@ -175,7 +175,7 @@ def _resolve_imports(
 
 
 def build_import_closures(root: Path) -> dict[str, set[str]]:
-    package_root = root / "src" / "hyprial"
+    package_root = root / "src" / "mobe"
     module_of: dict[Path, str] = {}
     modules: set[str] = set()
     packages: set[str] = set()
@@ -187,7 +187,7 @@ def build_import_closures(root: Path) -> dict[str, set[str]]:
         name = _module_name_for(relative)
         if name is None:
             continue
-        dotted = f"hyprial.{name}" if name else "hyprial"
+        dotted = f"mobe.{name}" if name else "mobe"
         module_of[path] = dotted
         modules.add(dotted)
         if relative.name == "__init__.py":
@@ -423,7 +423,7 @@ def _is_none(node: ast.AST) -> bool:
 
 
 def scan(root: Path) -> dict[str, object]:
-    package_root = root / "src" / "hyprial"
+    package_root = root / "src" / "mobe"
     if not package_root.is_dir():
         raise SystemExit(f"product root not found: {package_root}")
     closures = build_import_closures(root)
@@ -433,15 +433,15 @@ def scan(root: Path) -> dict[str, object]:
     for path in sorted(package_root.rglob("*.py")):
         if "__pycache__" in path.parts:
             continue
-        relative_hyprial = path.relative_to(package_root)
-        dotted = _module_name_for(relative_hyprial)
+        relative_mobe = path.relative_to(package_root)
+        dotted = _module_name_for(relative_mobe)
         if dotted is None:
             continue
-        full_dotted = f"hyprial.{dotted}" if dotted else "hyprial"
+        full_dotted = f"mobe.{dotted}" if dotted else "mobe"
         if full_dotted.startswith(ENGINE_PACKAGE + ".") or full_dotted == ENGINE_PACKAGE:
             continue
         scanned += 1
-        relative_repo = (Path("src") / "hyprial" / relative_hyprial).as_posix()
+        relative_repo = (Path("src") / "mobe" / relative_mobe).as_posix()
         roles = tuple(role for role in ROLE_ORDER if full_dotted in closures[role])
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         collector = SiteCollector(relative_repo, roles, _receiver_usage(tree))
@@ -460,7 +460,7 @@ def scan(root: Path) -> dict[str, object]:
     return {
         "schema": SCHEMA,
         "engine_abi_version": ENGINE_ABI_VERSION,
-        "source_root": "src/hyprial",
+        "source_root": "src/mobe",
         "engine_package": ENGINE_PACKAGE,
         "modules_scanned": scanned,
         "counts": counts,

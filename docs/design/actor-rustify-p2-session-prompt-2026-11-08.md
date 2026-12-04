@@ -23,7 +23,7 @@
 - P4 已在集成分支，包含 engine-holding 门禁和 shrinking-only 清单。
 - 集成分支已合入 `dev@284dcf72942b1b1b2495c9bbddc1e646cfc386a3`。
 - P4 已针对 cell-model S10 改名和两个 `dev` 原有持有者做一次集成重定基线：73 文件 / 119 名字，焦点测试 15 passed。
-- `src/hyprial/daemon/impl/squire/` 已删除；squire 是普通 agent，不恢复代码特例目录。
+- `src/mobe/core/app/squire/` 已删除；squire 是普通 agent，不恢复代码特例目录。
 
 不要重复 cherry-pick #2520/#2532，不要再搬旧方案的 28 个文件，不要把 73/119 当作可上调的预算。
 

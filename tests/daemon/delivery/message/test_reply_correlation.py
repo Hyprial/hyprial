@@ -9,9 +9,9 @@ from dataclasses import asdict, replace
 
 import pytest
 
-from hyprial.kernel import reply_message_id
+from mobe.kernel import reply_message_id
 
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxReadProjection,

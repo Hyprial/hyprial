@@ -5,13 +5,13 @@ import json
 import threading
 from pathlib import Path
 import pytest
-import hyprial.daemon.impl.application as daemon_application
-from hyprial import __version__
-from hyprial.kernel import (
+import mobe.core.app.application as daemon_application
+from mobe import __version__
+from mobe.kernel import (
     CHANNEL_LIVENESS_TTL_SECONDS,
 )
-from hyprial.daemon.impl.application.actors.sessions.routes import _INTERACTIVE_HEARTBEAT_TTL_SECONDS
-from hyprial.daemon.impl.application import DaemonRequestError,_LocalPresence
+from mobe.core.app.application.actors.sessions.routes import _INTERACTIVE_HEARTBEAT_TTL_SECONDS
+from mobe.core.app.application import DaemonRequestError,_LocalPresence
 
 from .support import (
     FakeInbox,
@@ -906,7 +906,7 @@ def test_registration_flags_a_channel_build_from_another_process(
         "daemonVersion": registered["channelStale"]["daemonVersion"],
         "restart": (
             "restart the Claude session so the stdio channel reloads this "
-            "hyprial build"
+            "mobe build"
         ),
     }
     status = app.handle("ps", {})["interactiveSessions"][0]

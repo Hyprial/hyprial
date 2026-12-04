@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.desired_state.documents import DesiredState, DesiredStateError
-from hyprial.daemon.impl.desired_state.store import DesiredStateStore
-from hyprial.kernel import DECLARED_HARNESSES, HarnessLaunchSpec
+from mobe.core.runtime.agent.desired_state.documents import DesiredState, DesiredStateError
+from mobe.core.runtime.agent.desired_state.store import DesiredStateStore
+from mobe.kernel import DECLARED_HARNESSES, HarnessLaunchSpec
 
 EXPECTED = "has an invalid harness; expected codex, claude, pi, jev, or agy"
 

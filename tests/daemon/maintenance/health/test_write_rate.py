@@ -1,4 +1,4 @@
-from hyprial.daemon.impl.lifecycle.health.write_rate import WriteRateWindow
+from mobe.core.app.lifecycle.health.write_rate import WriteRateWindow
 
 
 def test_only_sustained_excess_pages_once_and_recovery_is_observable():
@@ -24,8 +24,8 @@ def test_counter_reset_and_one_spike_cannot_page():
 
 def test_real_custody_writer_counters_feed_health_and_increase(tmp_path, actor_host):
     import sqlite3
-    from hyprial.daemon.impl.processes.orphan_processes import OrphanProcessAuthority
-    from hyprial.daemon.impl.lifecycle.health.database import DatabaseHealth
+    from mobe.core.app.processes.orphan_processes import OrphanProcessAuthority
+    from mobe.core.app.lifecycle.health.database import DatabaseHealth
 
     connection = sqlite3.connect(tmp_path / "inbox.sqlite3")
     connection.execute("CREATE TABLE marker(value TEXT)")

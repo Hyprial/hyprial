@@ -1,4 +1,4 @@
-"""Tests for `hyprial init` startup-budget behavior.
+"""Tests for `mobe init` startup-budget behavior.
 
 Since the readiness split, init waits only for the phase-① serving boundary
 (daemon.json for our pid, then a ping answer). Named phase progress refreshes
@@ -10,7 +10,7 @@ starting" warning.
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import os
@@ -26,19 +26,19 @@ import pytest
 
 from typer.testing import CliRunner
 
-from hyprial.kernel import DAEMON_LAUNCH_ID_ENV, ipc_errors
+from mobe.kernel import DAEMON_LAUNCH_ID_ENV, ipc_errors
 # Import the startup-failure dependency before replacing subprocess.Popen.
 # The MCP SDK evaluates Popen[bytes] annotations during its first import;
 # collecting unrelated MCP tests must not be required for this module to run.
-from hyprial.daemon.impl.mcp import channel as mcp_channel
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.daemon_start as _cli_owner_2
-import hyprial.shell.impl.cli.commands.common.support as _cli_owner_1
+from mobe.core.edge.api.mcp import channel as mcp_channel
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.daemon_start as _cli_owner_2
+import mobe.cli.commands.common.support as _cli_owner_1
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 @pytest.fixture(autouse=True)
@@ -50,7 +50,7 @@ def _stub_supervisor(monkeypatch: Any) -> None:
     that care about the supervisor override this fixture explicitly.
     """
 
-    import hyprial.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     monkeypatch.setattr(
         service_module,
@@ -107,16 +107,16 @@ def _unavailable(
 
 
 def _isolate(monkeypatch: Any, tmp_path: Path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.delenv("HYPRIAL_INIT_READY_TIMEOUT", raising=False)
+    monkeypatch.delenv("MOBE_INIT_READY_TIMEOUT", raising=False)
     # _LiveProcess owns a synthetic pid, not an OS process to inspect.
     monkeypatch.setattr(mcp_channel, "_read_process_identity", lambda _pid: None)
     monkeypatch.setattr(_cli_get_services(), "process_cpu_seconds", lambda _pid: None)
 
 
 def test_removed_onboarding_group_does_not_initialize(monkeypatch: Any) -> None:
-    from hyprial.shell.impl.cli.commands.init import init as init_module
+    from mobe.cli.commands.init import init as init_module
 
     def unexpected_init() -> None:
         raise AssertionError("a removed onboarding path must not run the parent initialization")
@@ -143,7 +143,7 @@ def test_init_installs_the_supervisor_service_by_default(
     # then stays down until a human starts it.  Autostart is therefore the
     # default; ``--no-service`` is the exception, for hosts where a supervisor
     # is someone else's job (containers, CI).
-    import hyprial.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     _isolate(monkeypatch, tmp_path)
     monkeypatch.setattr(
@@ -180,7 +180,7 @@ def test_init_survives_a_supervisor_it_cannot_install(
 ) -> None:
     # The daemon is already serving by the time init reaches the supervisor, so
     # an uninstallable service is a reported condition, not an init failure.
-    import hyprial.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     _isolate(monkeypatch, tmp_path)
     monkeypatch.setattr(
@@ -255,9 +255,9 @@ def test_init_against_a_running_bootstrap_daemon_succeeds_but_warns_it_has_no_ac
     payload = json.loads(result.stdout)
     assert payload["ok"] is True and payload["alreadyRunning"] is True
     assert payload["phase"] == "bootstrap"
-    assert payload["nextSteps"] == ["hyprial login"]
+    assert payload["nextSteps"] == ["mobe login"]
     by_code = {item["code"]: item for item in payload["warnings"]}
-    assert "hyprial login" in by_code["DAEMON_BOOTSTRAP_NO_ACCOUNT"]["message"]
+    assert "mobe login" in by_code["DAEMON_BOOTSTRAP_NO_ACCOUNT"]["message"]
 
 
 def test_init_reports_neighbor_candidates_without_adopting(
@@ -279,7 +279,7 @@ def test_init_reports_neighbor_candidates_without_adopting(
     assert payload["warnings"] == [
         {
             "code": "ORG_CONTEXT_CANDIDATES_RECEIVED",
-            "message": "收到 2 个候选,hyprial org context status 查看",
+            "message": "收到 2 个候选,mobe org context status 查看",
             "candidateCount": 2,
         }
     ]
@@ -380,7 +380,7 @@ def test_init_ready_timeout_is_configurable_via_environment(
     than the default absorbing every slow machine."""
 
     _isolate(monkeypatch, tmp_path)
-    monkeypatch.setenv("HYPRIAL_INIT_READY_TIMEOUT", "0.2")
+    monkeypatch.setenv("MOBE_INIT_READY_TIMEOUT", "0.2")
     monkeypatch.setattr(_cli_support, "_daemon_request", _unavailable)
     monkeypatch.setattr(_cli_subprocess, "Popen", _LiveProcess)
 
@@ -479,7 +479,7 @@ def test_init_survives_a_capture_alias_the_daemon_keeps_open(
     state = tmp_path / "state"
     assert len(tuple(state.glob(".daemon-launch.*.log"))) == 1
     assert (state / "daemon-launch.log").read_bytes().startswith(
-        b"hyprial-launch-boundary:"
+        b"mobe-launch-boundary:"
     )
 
 
@@ -507,7 +507,7 @@ def test_locked_launch_sweeps_aliases_left_by_earlier_launches(
     assert json.loads(result.stdout)["started"] is True
     assert not stale.exists()
     assert (state / "daemon-launch.log").read_bytes().startswith(
-        b"hyprial-launch-boundary:"
+        b"mobe-launch-boundary:"
     )
 
 
@@ -723,7 +723,7 @@ def test_init_returns_before_restore_completes(
 
     The daemon child is an in-process thread (only ``Popen`` is doubled, with
     this process's pid so the daemon.json fence passes), its adapter restore
-    is blocked, and ``hyprial init`` must still return ready -- ready means
+    is blocked, and ``mobe init`` must still return ready -- ready means
     "socket bound, accept running, ping answers", and restore progress is
     reported as ``phase``/``restorePending`` rather than waited on.  Before
     the readiness split this wait outlived every restore by construction.
@@ -732,23 +732,23 @@ def test_init_returns_before_restore_completes(
     import shutil
     import tempfile
 
-    from hyprial.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     # AF_UNIX paths are length-limited and pytest's tmp_path exceeds the
     # limit on this host, so the state root lives under /tmp.
-    root = Path(tempfile.mkdtemp(prefix="hyprial-init-gate-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-init-gate-", dir=mobe_test_tmp_root()))
     state = root / "state"
     home = root / "home"
     state.mkdir(parents=True)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.delenv("HYPRIAL_INIT_READY_TIMEOUT", raising=False)
+    monkeypatch.delenv("MOBE_INIT_READY_TIMEOUT", raising=False)
 
     app = DaemonApplication(
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="init-gate-test",
-        hyprial_home=home,
+        mobe_home=home,
     **_deep_module_daemon_dependencies())
     monkeypatch.setattr(
         app, "_start_runtime", lambda: setattr(app, "_runtime", _IdleRuntime())
@@ -827,11 +827,11 @@ def test_init_latency_independent_of_fleet_size(
     import shutil
     import tempfile
 
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
     fleet = 32
-    root = Path(tempfile.mkdtemp(prefix="hyprial-init-fleet-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-init-fleet-", dir=mobe_test_tmp_root()))
     state = root / "state"
     home = root / "home"
     state.mkdir(parents=True)
@@ -855,9 +855,9 @@ def test_init_latency_independent_of_fleet_size(
         ),
         encoding="utf-8",
     )
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.delenv("HYPRIAL_INIT_READY_TIMEOUT", raising=False)
+    monkeypatch.delenv("MOBE_INIT_READY_TIMEOUT", raising=False)
 
     release = threading.Event()
 
@@ -889,7 +889,7 @@ def test_init_latency_independent_of_fleet_size(
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="init-fleet-test",
-        hyprial_home=home,
+        mobe_home=home,
     **_deep_module_daemon_dependencies())
     app._harnesses = managed  # type: ignore[assignment]
     monkeypatch.setattr(

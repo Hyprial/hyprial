@@ -49,11 +49,11 @@ def _write_wheel(
     duplicate_wheel: bool = False,
     version: str = VERSION,
 ) -> Path:
-    dist = path.parent / f"hyprial-{version}.dist-info"
+    dist = path.parent / f"mobe-{version}.dist-info"
     dist.mkdir(parents=True, exist_ok=True)
     metadata = (
         "Metadata-Version: 2.4\n"
-        "Name: hyprial\n"
+        "Name: mobe\n"
         f"Version: {version}\n"
     )
     (dist / "METADATA").write_text(metadata, encoding="utf-8")
@@ -66,26 +66,26 @@ def _write_wheel(
         )
     (dist / "entry_points.txt").write_text(
         "[console_scripts]\n"
-        + ("hyprial = hyprial.cli:main\n" if entry_point else "other = other:main\n"),
+        + ("mobe = mobe.cli:main\n" if entry_point else "other = other:main\n"),
         encoding="utf-8",
     )
     with zipfile.ZipFile(path, "w") as archive:
         archive.writestr(
-            "hyprial/identity/impl/agents/migration/_bindings.py",
+            "mobe/core/domain/cells/kinds/agent/migration/_bindings.py",
             "# ordinary source with the _bin substring\n",
         )
         archive.writestr(
-            "hyprial/identity/impl/device/machine_binding.py",
+            "mobe/core/domain/cells/kinds/user/device/machine_binding.py",
             "# ordinary source with the _bin substring\n",
         )
         if sidecar:
-            info = zipfile.ZipInfo(f"hyprial/_bin/{sidecar_name()}")
+            info = zipfile.ZipInfo(f"mobe/_bin/{sidecar_name()}")
             info.create_system = 3
             info.external_attr = (0o100755 if executable else 0o100644) << 16
             archive.writestr(info, b"\xcf\xfa\xed\xfe" + b"\0" * 60)
         if gui_payload:
-            archive.writestr("hyprial/_gui/scripts/start-gui.sh", "#!/bin/sh\n")
-            archive.writestr("hyprial/gui-source.json", "{}")
+            archive.writestr("mobe/_gui/scripts/start-gui.sh", "#!/bin/sh\n")
+            archive.writestr("mobe/gui-source.json", "{}")
         for name in ("METADATA", "WHEEL", "entry_points.txt"):
             if (dist / name).is_file():
                 archive.writestr(f"{dist.name}/{name}", (dist / name).read_bytes())
@@ -97,24 +97,24 @@ def _write_wheel(
 
 
 def test_sidecar_name_is_platform_specific() -> None:
-    assert sidecar_name("win32") == "hyprial-tailcat.exe"
-    assert sidecar_name("darwin") == "hyprial-tailcat"
-    assert sidecar_name("linux") == "hyprial-tailcat"
+    assert sidecar_name("win32") == "mobe-tailcat.exe"
+    assert sidecar_name("darwin") == "mobe-tailcat"
+    assert sidecar_name("linux") == "mobe-tailcat"
 
 
 def test_payload_predicate_matches_exact_paths_not_substrings() -> None:
     ordinary = [
-        "hyprial/daemon/impl/application/messaging/identity_binding.py",
-        "hyprial/identity/impl/agents/migration/_bindings.py",
-        "hyprial/identity/impl/agents/registry/config_binding/__init__.py",
-        "hyprial/identity/impl/device/machine_binding.py",
-        "hyprial/daemon/impl/org/network/binding.py",
-        "hyprial/shell/impl/login/binding.py",
+        "mobe/core/app/application/messaging/identity_binding.py",
+        "mobe/core/domain/cells/kinds/agent/migration/_bindings.py",
+        "mobe/core/domain/cells/kinds/agent/registry/config_binding/__init__.py",
+        "mobe/core/domain/cells/kinds/user/device/machine_binding.py",
+        "mobe/core/domain/cells/kinds/org/network/binding.py",
+        "mobe/core/app/login/binding.py",
     ]
     assert forbidden_payload(ordinary) == []
     assert forbidden_payload(
-        [*ordinary, "hyprial/_bin/hyprial-tailcat", "hyprial/_gui/", "hyprial/gui-source.json"]
-    ) == ["hyprial/_bin/hyprial-tailcat", "hyprial/_gui/", "hyprial/gui-source.json"]
+        [*ordinary, "mobe/_bin/mobe-tailcat", "mobe/_gui/", "mobe/gui-source.json"]
+    ) == ["mobe/_bin/mobe-tailcat", "mobe/_gui/", "mobe/gui-source.json"]
 
 
 def test_canonical_hash_ignores_key_order_and_separators() -> None:
@@ -125,11 +125,11 @@ def test_canonical_hash_ignores_key_order_and_separators() -> None:
 
 
 def test_inspect_wheel_accepts_a_stamped_standard_wheel(tmp_path: Path) -> None:
-    wheel = _write_wheel(tmp_path / "hyprial.whl")
+    wheel = _write_wheel(tmp_path / "mobe.whl")
     summary, problems = inspect_wheel(wheel, COMMIT)
     assert problems == []
     assert summary["version"] == VERSION
-    assert summary["sidecarMembers"] == [f"hyprial/_bin/{sidecar_name()}"]
+    assert summary["sidecarMembers"] == [f"mobe/_bin/{sidecar_name()}"]
     assert summary["retiredPayload"] == []
     assert summary["wheelTags"] == ["py3-none-testplatform"]
     # Ordinary binding modules must not look like payload.
@@ -178,7 +178,7 @@ def test_installed_bytes_are_bound_to_the_supplied_wheel(tmp_path: Path) -> None
     assert problems == []
     assert checked == 3
 
-    damaged = site / "hyprial/identity/impl/agents/migration/_bindings.py"
+    damaged = site / "mobe/core/domain/cells/kinds/agent/migration/_bindings.py"
     original = damaged.read_bytes()
     damaged.write_bytes(b"X" + original[1:])
     _, problems = compare_installed_bytes(wheel, site)
@@ -198,7 +198,7 @@ def test_task_environment_uses_task_owned_roots(
     assert env["XDG_CACHE_HOME"] == str(tmp_path / "cache")
     assert env["XDG_DATA_HOME"] == str(tmp_path / "data")
     assert env["XDG_STATE_HOME"] == str(tmp_path / "xdg-state")
-    assert env["HYPRIAL_HOME"] == str(tmp_path / "home")
+    assert env["MOBE_HOME"] == str(tmp_path / "home")
     assert env["HARNESS_STATE_DIR"] == str(tmp_path / "state")
     assert "PYTHONPATH" not in env
     assert "GIT_DIR" not in env
@@ -277,21 +277,21 @@ def test_check_contract_uses_the_installed_openapi_hash(tmp_path: Path) -> None:
     _, problems = check_contract(payload, contract)
     assert any("!= contract" in problem for problem in problems)
 def test_readiness_probe_uses_the_public_client() -> None:
-    assert "from hyprial.kernel import daemon_request" in READY_PROBE
+    assert "from mobe.kernel import daemon_request" in READY_PROBE
     assert 'daemon_request("ping"' in READY_PROBE
 
 
 def _valid_probe_payload() -> dict[str, object]:
     return {
-        "module": "/isolated/site-packages/hyprial/__init__.py",
+        "module": "/isolated/site-packages/mobe/__init__.py",
         "moduleInsidePrefix": True,
         "cwd": "/tmp/a05-probe",
         "methods": [],
         "openapi": "3.1.0",
-        "resource": "/isolated/site-packages/hyprial/_bin/hyprial-tailcat",
+        "resource": "/isolated/site-packages/mobe/_bin/mobe-tailcat",
         "resourceMagic": True,
         "resourceExecutable": True,
-        "entryPoint": [["hyprial", "hyprial.cli:main"]],
+        "entryPoint": [["mobe", "mobe.cli:main"]],
         "publicImports": sorted(EXPECTED_PUBLIC_IMPORTS),
     }
 
@@ -320,11 +320,11 @@ def test_default_console_keeps_the_uv_venv_bin_directory(tmp_path: Path) -> None
     venv_bin.mkdir(parents=True)
     venv_python = venv_bin / "python"
     venv_python.symlink_to(shared_python)
-    venv_console = venv_bin / "hyprial"
+    venv_console = venv_bin / "mobe"
     venv_console.write_text("#!/bin/sh\n", encoding="utf-8")
 
     # A uv venv's python is a symlink to the shared interpreter.  Resolving it
-    # would select <uv-interpreter>/bin/hyprial, which does not exist.
+    # would select <uv-interpreter>/bin/mobe, which does not exist.
     assert default_console(venv_python) == venv_console
 
 
@@ -332,7 +332,7 @@ def test_default_console_keeps_the_uv_venv_bin_directory(tmp_path: Path) -> None
 def test_start_daemon_reports_an_immediate_exit_with_the_log_tail(
     tmp_path: Path,
 ) -> None:
-    executable = tmp_path / "hyprial"
+    executable = tmp_path / "mobe"
     executable.write_text(
         "#!/bin/sh\n"
         "echo 'daemon exploded: missing sidecar' >&2\n"

@@ -12,13 +12,13 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import harden_private_path
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.backend import lifecycle
-from hyprial.shell.impl.gui.backend import source as backend_source
-from hyprial.shell.impl.gui.backend.admission import SourceAdmission
-from hyprial.shell.impl.gui.backend.config import host_argv
-from hyprial.shell.impl.gui.errors import GuiError
+from mobe.kernel import harden_private_path
+from mobe.gui import launcher
+from mobe.gui.backend import lifecycle
+from mobe.gui.backend import source as backend_source
+from mobe.gui.backend.admission import SourceAdmission
+from mobe.gui.backend.config import host_argv
+from mobe.gui.errors import GuiError
 
 
 REPOSITORY = Path(__file__).resolve().parents[4]
@@ -73,7 +73,7 @@ def _plan(tmp_path: Path, *, driver: str = "contract-mock") -> launcher.GuiLaunc
         backend_endpoint=None,
         backend_owned=driver != "daemon",
         frontend_argv=("/fake/npm", "start"),
-        env={"PATH": "/usr/bin", "HYPRIAL_OWNER": "must-not-reach-children"},
+        env={"PATH": "/usr/bin", "MOBE_OWNER": "must-not-reach-children"},
         open_browser=False,
         build_argv=("/fake/npm", "run", "build"),
         driver=driver,
@@ -85,7 +85,7 @@ def _plan(tmp_path: Path, *, driver: str = "contract-mock") -> launcher.GuiLaunc
 def _ready_line(plan: launcher.GuiLaunchPlan) -> str:
     return backend_source.HOST_READY_PREFIX + json.dumps(
         {
-            "service": "hyprial-gui",
+            "service": "mobe-gui",
             "mode": "development" if plan.mode == "dev" else "production",
             "dataMode": "hosted",
             "driver": plan.driver,
@@ -100,7 +100,7 @@ def _ready_line(plan: launcher.GuiLaunchPlan) -> str:
 
 def _assets_ready_line(**overrides: Any) -> str:
     payload = {
-        "service": "hyprial-gui",
+        "service": "mobe-gui",
         "mode": "development",
         "dataMode": "unavailable",
         "host": "127.0.0.1",
@@ -124,9 +124,9 @@ def _dev_plan(tmp_path: Path) -> launcher.GuiLaunchPlan:
         build_argv=None,
         env={
             **base.env,
-            "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
-            "HYPRIAL_GUI_HOME": str(base.project.home),
-            "HYPRIAL_GUI_PRINCIPAL": "user:inherited",
+            "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
+            "MOBE_GUI_HOME": str(base.project.home),
+            "MOBE_GUI_PRINCIPAL": "user:inherited",
         },
     )
 
@@ -281,19 +281,19 @@ def test_source_start_orders_owned_children_and_writes_one_usable_handoff(
         assert captured["contract-mock"]["mock_capture"] is True
         assert captured["contract-mock"]["cwd"] == REPOSITORY / "gui"
         assert captured["frontend"]["cwd"] == plan.project.home
-        assert captured["frontend"]["env"]["HYPRIAL_GUI_LAUNCH_GRANT"] == GRANT
-        assert captured["frontend"]["env"]["HYPRIAL_GUI_UPSTREAM_TOKEN"] == MOCK_TOKEN
-        assert captured["frontend"]["env"]["HYPRIAL_GUI_BACKEND_DRIVER"] == "contract-mock"
-        assert captured["frontend"]["env"]["HYPRIAL_GUI_HANDOFF_PATH"] == str(
+        assert captured["frontend"]["env"]["MOBE_GUI_LAUNCH_GRANT"] == GRANT
+        assert captured["frontend"]["env"]["MOBE_GUI_UPSTREAM_TOKEN"] == MOCK_TOKEN
+        assert captured["frontend"]["env"]["MOBE_GUI_BACKEND_DRIVER"] == "contract-mock"
+        assert captured["frontend"]["env"]["MOBE_GUI_HANDOFF_PATH"] == str(
             tmp_path / "runtime" / "launch.url"
         )
-        assert captured["frontend"]["env"]["HYPRIAL_GUI_PUBLICATION_PATH"] == str(
+        assert captured["frontend"]["env"]["MOBE_GUI_PUBLICATION_PATH"] == str(
             tmp_path / "runtime" / "launch.ready"
         )
         for child in captured.values():
             assert GRANT not in " ".join(child["argv"])
             assert MOCK_TOKEN not in " ".join(child["argv"])
-            assert "HYPRIAL_OWNER" not in child["env"]
+            assert "MOBE_OWNER" not in child["env"]
 
         assert session.handoff_path is not None
         assert session.handoff_path.stat().st_mode & 0o777 == 0o600
@@ -336,8 +336,8 @@ def test_open_browser_uses_fragment_but_startup_output_does_not(
         assert events.index("publication") < events.index("open")
         assert session.handoff_path is None
         assert seen == [f"{plan.url}#grant={GRANT}"]
-        assert "HYPRIAL_GUI_HANDOFF_PATH" not in _captured["frontend"]["env"]
-        assert _captured["frontend"]["env"]["HYPRIAL_GUI_PUBLICATION_PATH"].endswith(
+        assert "MOBE_GUI_HANDOFF_PATH" not in _captured["frontend"]["env"]
+        assert _captured["frontend"]["env"]["MOBE_GUI_PUBLICATION_PATH"].endswith(
             "/launch.ready"
         )
         assert GRANT not in json.dumps(launcher.startup_payload(session))
@@ -623,7 +623,7 @@ def _installed_plan(tmp_path: Path, *, open_browser: bool) -> launcher.GuiLaunch
         frontend_argv=(
             sys.executable,
             "-m",
-            "hyprial.shell.impl.gui.host",
+            "mobe.gui.host",
             "serve",
             "--root",
             str(assets),
@@ -691,18 +691,18 @@ def test_installed_session_starts_only_the_python_host_with_no_open_handoff(
         assert frontend["cwd"] == plan.project.home
         assert frontend["log_path"].name == "host.log"
         env = frontend["env"]
-        assert env["HYPRIAL_GUI_BACKEND_DRIVER"] == "daemon"
-        assert env["HYPRIAL_NODE_ID"] == "source-node"
-        assert env["HYPRIAL_HOME"] == str(plan.admission.home)
+        assert env["MOBE_GUI_BACKEND_DRIVER"] == "daemon"
+        assert env["MOBE_NODE_ID"] == "source-node"
+        assert env["MOBE_HOME"] == str(plan.admission.home)
         assert env["HARNESS_STATE_DIR"] == str(plan.admission.state_dir)
-        assert env["HYPRIAL_GUI_LAUNCH_GRANT"] == GRANT
-        assert env["HYPRIAL_GUI_HANDOFF_PATH"] == str(tmp_path / "runtime" / "launch.url")
-        assert env["HYPRIAL_GUI_PUBLICATION_PATH"] == str(tmp_path / "runtime" / "launch.ready")
+        assert env["MOBE_GUI_LAUNCH_GRANT"] == GRANT
+        assert env["MOBE_GUI_HANDOFF_PATH"] == str(tmp_path / "runtime" / "launch.url")
+        assert env["MOBE_GUI_PUBLICATION_PATH"] == str(tmp_path / "runtime" / "launch.ready")
         for name in (
-            "HYPRIAL_BACKEND_ENDPOINT",
-            "HYPRIAL_GUI_UPSTREAM_TOKEN",
-            "HYPRIAL_GUI_PRINCIPAL",
-            "HYPRIAL_OWNER",
+            "MOBE_BACKEND_ENDPOINT",
+            "MOBE_GUI_UPSTREAM_TOKEN",
+            "MOBE_GUI_PRINCIPAL",
+            "MOBE_OWNER",
         ):
             assert name not in env, name
         assert GRANT not in " ".join(frontend["argv"])
@@ -735,7 +735,7 @@ def test_installed_session_opens_only_the_grant_url_never_the_bare_origin(
     try:
         assert opened == [f"{plan.url}#grant={GRANT}"]
         assert events.index("publication") < events.index("open")
-        assert "HYPRIAL_GUI_HANDOFF_PATH" not in captured["frontend"]["env"]
+        assert "MOBE_GUI_HANDOFF_PATH" not in captured["frontend"]["env"]
         assert session.handoff_path is None
     finally:
         session.stop()
@@ -785,11 +785,11 @@ def test_dev_start_runs_vite_then_the_host_relaying_to_it_and_stops_host_vite_ba
         ]
         assert captured["assets"]["argv"] == plan.assets_argv
         assert captured["assets"]["cwd"] == plan.project.home
-        assert not [name for name in captured["assets"]["env"] if name.startswith("HYPRIAL_GUI_")]
-        assert "HYPRIAL_OWNER" not in captured["assets"]["env"]
+        assert not [name for name in captured["assets"]["env"] if name.startswith("MOBE_GUI_")]
+        assert "MOBE_OWNER" not in captured["assets"]["env"]
         assert captured["frontend"]["argv"] == (*plan.frontend_argv, "--live-upstream", "http://127.0.0.1:5173")
-        assert captured["frontend"]["env"]["HYPRIAL_GUI_UPSTREAM_TOKEN"] == MOCK_TOKEN
-        assert captured["frontend"]["env"]["HYPRIAL_GUI_LAUNCH_GRANT"] == GRANT
+        assert captured["frontend"]["env"]["MOBE_GUI_UPSTREAM_TOKEN"] == MOCK_TOKEN
+        assert captured["frontend"]["env"]["MOBE_GUI_LAUNCH_GRANT"] == GRANT
         for argv in (captured["assets"]["argv"], captured["frontend"]["argv"]):
             assert GRANT not in " ".join(argv) and MOCK_TOKEN not in " ".join(argv)
         assert session.assets is not None and session.assets.name == "assets"

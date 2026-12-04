@@ -30,12 +30,12 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from hyprial.daemon.impl.status import build_actor_status_snapshot
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.app.status import build_actor_status_snapshot
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 OWNER = "op"
@@ -127,7 +127,7 @@ def _seed_workers(
                 harness="pi",
                 name=name,
                 headless=True,
-                command=("/nonexistent/hyprial-card-259-probe",),
+                command=("/nonexistent/mobe-card-259-probe",),
             )
         )
         rows.append(
@@ -146,7 +146,7 @@ def _patch_counting_read_document(
     monkeypatch: pytest.MonkeyPatch,
 ) -> list[int]:
     """Count SQLite document reads (the intg authority; U0a-2)."""
-    from hyprial.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
+    from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow
 
     reads = [0]
     real = DesiredStateSqliteShadow.read_document
@@ -228,7 +228,7 @@ def test_t1b_request_snapshot_and_actor_snapshot_share_one_load(
 def test_status_projection_never_opens_sqlite_and_tracks_committed_write(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from hyprial.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
+    from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow
 
     app = _application(tmp_path)
     app._harnesses = _Harnesses(())  # type: ignore[assignment]
@@ -373,7 +373,7 @@ def _top_snapshot_document_reads(
     O(actors x connectors) path after card 259 fixed ``ps``.
     """
 
-    from hyprial.daemon.impl.application import _LocalPresence
+    from mobe.core.app.application import _LocalPresence
 
     app = _application(tmp_path)
     app._harnesses = _Harnesses(_seed_workers(app))  # type: ignore[assignment]
@@ -399,7 +399,7 @@ def test_t4_top_snapshot_reads_desired_state_a_constant_number_of_times(
     Production 2026-09-17 (pid 20514, SIGUSR1 stack dump): the IPC thread for
     ``top.snapshot`` sat in ``_actor_status_snapshot -> online_actors ->
     liveness_keeps -> ... -> _managed_worker_running -> _canonical_harness_uri
-    -> desired_state.load``; ``hyprial agent top`` timed out at 15 s every time while
+    -> desired_state.load``; ``mobe agent top`` timed out at 15 s every time while
     ``ps`` answered.  ``_managed_worker_running`` says it outright: batch paths
     must install ``_worker_status_snapshot`` or pay one supervisor round trip
     plus one desired-state load per connector, per actor.
@@ -418,7 +418,7 @@ def _maintenance_liveness_document_reads(
 ) -> int:
     """SQLite desired-state reads for one maintenance-tick liveness pass."""
 
-    from hyprial.daemon.impl.application import _LocalPresence
+    from mobe.core.app.application import _LocalPresence
 
     app = _application(tmp_path)
     app._harnesses = _Harnesses(_seed_workers(app))  # type: ignore[assignment]
@@ -470,7 +470,7 @@ def _runtime_dispatch_document_reads(
 ) -> int:
     """SQLite desired-state reads for one runtime delivery pass with a snapshot."""
 
-    from hyprial.daemon.impl.runtime import DaemonEventBridge
+    from mobe.core.app.runtime import DaemonEventBridge
 
     app = _application(tmp_path)
     rows = _seed_workers(app, actors)
@@ -547,7 +547,7 @@ def test_t6_snapshot_reuse_returns_the_same_uris(tmp_path: Path) -> None:
             harness="pi",
             name="transferred",
             headless=True,
-            command=("/nonexistent/hyprial-card-259-probe",),
+            command=("/nonexistent/mobe-card-259-probe",),
             pinned_owner="source-owner",
         )
     )
@@ -572,7 +572,7 @@ def test_t7_unsnapshotted_worker_probe_loads_only_the_matching_row(tmp_path: Pat
     match; its owner comes from the bounded single-harness projection read.
     """
 
-    from hyprial.kernel import canonical_agent_uri
+    from mobe.kernel import canonical_agent_uri
 
     app = _application(tmp_path)
     rows = _seed_workers(app, count=20)

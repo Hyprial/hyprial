@@ -12,14 +12,14 @@ from types import SimpleNamespace
 
 from websockets.asyncio.server import serve
 
-from hyprial.daemon.impl.adapters.common.transport import SealedNativeMediaAuthority
-from hyprial.daemon.impl.adapters.contracts import AdapterInstanceRef
-from hyprial.daemon.impl.adapters.qq.components import (
+from mobe.core.edge.adapters.platform.common.transport import SealedNativeMediaAuthority
+from mobe.core.edge.adapters.platform.contracts import AdapterInstanceRef
+from mobe.core.edge.adapters.platform.qq.components import (
     QQLoopbackOverrides,
     QQWireComponents,
     build_default_components,
 )
-from hyprial.daemon.impl.adapters.qq.provider import (
+from mobe.core.edge.adapters.platform.qq.provider import (
     QQCredentials,
 )
 
@@ -437,7 +437,7 @@ def media_operation(
 
 
 def _freeze(value: object) -> object:
-    from hyprial.daemon.impl.adapters.contracts import freeze_json_v1
+    from mobe.core.edge.adapters.platform.contracts import freeze_json_v1
 
     return freeze_json_v1(value)
 

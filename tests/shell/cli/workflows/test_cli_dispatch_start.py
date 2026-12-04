@@ -7,19 +7,19 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel.impl.ipc.client import _DAEMON_IPC_ROUNDTRIP_SECONDS
-from hyprial.kernel import ipc_errors
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.kernel import TIERS
-from hyprial.daemon.impl.harnesses.probe import ProbeRun
+from mobe.kernel.impl.ipc.client import _DAEMON_IPC_ROUNDTRIP_SECONDS
+from mobe.kernel import ipc_errors
+from mobe.core.app.application import DaemonRequestError
+from mobe.kernel import TIERS
+from mobe.core.runtime.harness.probe import ProbeRun
 
 from tests.identity.agents.registry.entity.support import application
 from tests.identity.agents.registry.entity.support import _close_test_applications as _close_test_applications
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import shutil as _cli_shutil
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 @pytest.fixture
@@ -64,7 +64,7 @@ def test_tier_start_resolves_static_choice_without_probing(wired, monkeypatch, t
     purpose is to pin exactly those two facts.
     """
 
-    import hyprial.daemon.impl.harnesses.probe as probe_module
+    import mobe.core.runtime.harness.probe as probe_module
     app, calls, log = wired
     probes = []
 
@@ -110,7 +110,7 @@ def test_tier_start_does_not_route_around_a_probed_dead_candidate(wired, monkeyp
     because the selection path does not probe at all.
     """
 
-    import hyprial.daemon.impl.harnesses.probe as probe_module
+    import mobe.core.runtime.harness.probe as probe_module
     app, calls, log = wired
     monkeypatch.setattr(probe_module, "_subprocess_runner", lambda *_: pytest.fail("selection probed a harness"))
     result = CliRunner().invoke(_cli_root_app, ["agent", "start", "--tier", "strong", "--name", "foo", "--headless", "--json"])
@@ -153,10 +153,10 @@ def test_tier_with_an_explicit_selection_is_refused_without_side_effects(wired, 
     which pinned the silent drop.
     """
 
-    import hyprial.daemon.impl.harnesses.probe as probe_module
+    import mobe.core.runtime.harness.probe as probe_module
     app, calls, log = wired
     monkeypatch.setattr(probe_module, "_subprocess_runner", lambda *_: pytest.fail("a refused start probed"))
-    # hyprial options precede the native passthrough separator.
+    # mobe options precede the native passthrough separator.
     result = CliRunner().invoke(_cli_root_app, ["agent", "start", "--tier", "super", "--name", "foo", "--headless", "--json", *selection])
     assert result.exit_code == 1, result.output
     body = json.loads(result.output)
@@ -184,7 +184,7 @@ def test_explicit_selection_without_tier_still_starts(wired):
 
 @pytest.mark.parametrize("selection", [["--provider", "kimi-coding"], ["--model", "k3"], ["--", "--model", "k3"]])
 def test_partial_explicit_selection_without_harness_is_not_guessed(wired, monkeypatch, selection):
-    import hyprial.daemon.impl.harnesses.probe as probe_module
+    import mobe.core.runtime.harness.probe as probe_module
     app, calls, _ = wired
     monkeypatch.setattr(probe_module, "_subprocess_runner", lambda *_: pytest.fail("partial explicit selection was probed"))
     result = CliRunner().invoke(_cli_root_app, ["agent", "start", "--tier", "fast", "--name", "foo", "--headless", "--json", *selection])
@@ -202,7 +202,7 @@ def test_dead_probe_readings_do_not_block_start(wired, monkeypatch):
     selection starts the declared head instead, and no probe runs.
     """
 
-    import hyprial.daemon.impl.harnesses.probe as probe_module
+    import mobe.core.runtime.harness.probe as probe_module
     app, calls, log = wired
     monkeypatch.setattr(probe_module, "_subprocess_runner", lambda *_: pytest.fail("selection probed a harness"))
     result = CliRunner().invoke(_cli_root_app, ["agent", "start", "--tier", "super", "--name", "foo", "--headless", "--json"])
@@ -234,7 +234,7 @@ def test_tier_view_and_tier_start_share_one_resolution_source(wired, monkeypatch
     one spy on ``matrix.resolve`` sees both callers.
     """
 
-    from hyprial.daemon.impl.dispatch import matrix
+    from mobe.core.domain.messaging.dispatch import matrix
 
     seen = []
     real = matrix.resolve

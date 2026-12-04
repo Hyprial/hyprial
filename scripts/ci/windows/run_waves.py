@@ -7,7 +7,7 @@ JUnit reconciliation live in scripts/ci/windows/wave_state.py so every script
 stays well under 1000 lines.  Argsfiles carry file paths only (never nodeids);
 partial-file reruns pass --deselect on argv so union XMLs stay duplicate-free.
 Tier 1 enforces strict contract and non-contract skip rules; tier 2 executes
-multi-wave shard plans from plan-manifest.json, forwards HYPRIAL_TEST_ACL_PROBE=1
+multi-wave shard plans from plan-manifest.json, forwards MOBE_TEST_ACL_PROBE=1
 when --acl-probe or WINDOWS_SUITE_ACL_PROBE is enabled, and keeps full ten-state
 hard-red classification without failing on legitimate conditional skips.  Windows
 uses a kill-on-close Job Object without BREAKAWAY_OK via _winapi.CreateProcess
@@ -216,7 +216,7 @@ def _query_windows_processes(needles: Sequence[str]) -> list[dict[str, Any]]:
     if getattr(os, "name", "") != "nt" or not needles:
         return []
     query = (
-        "$patterns = @(ConvertFrom-Json $env:HYPRIAL_PROC_NEEDLES) | "
+        "$patterns = @(ConvertFrom-Json $env:MOBE_PROC_NEEDLES) | "
         "ForEach-Object { [regex]::Escape($_) }; "
         "Get-CimInstance Win32_Process | Where-Object { "
         "$cmd = $_.CommandLine; "
@@ -225,7 +225,7 @@ def _query_windows_processes(needles: Sequence[str]) -> list[dict[str, Any]]:
         "ConvertTo-Json -Compress"
     )
     env = dict(os.environ)
-    env["HYPRIAL_PROC_NEEDLES"] = json.dumps(list(needles))
+    env["MOBE_PROC_NEEDLES"] = json.dumps(list(needles))
     completed = subprocess.run(
         ["powershell", "-NoProfile", "-NonInteractive", "-Command", query],
         env=env,
@@ -433,7 +433,7 @@ def _parent_alive(ppid: int) -> bool:
         return True
     if getattr(os, "name", "") == "nt":
         try:
-            kernel = importlib.import_module("hyprial.kernel")
+            kernel = importlib.import_module("mobe.kernel")
             kernel.probe_process(ppid)
             return True
         except ImportError:
@@ -556,15 +556,15 @@ def _run_one(
     env = dict(os.environ)
     env.update(
         {
-            "HYPRIAL_TEST_LEDGER_DIR": str(ledger),
-            "HYPRIAL_TEST_WATCHDOG_SECONDS": str(args.watchdog_seconds),
-            "HYPRIAL_TEST_TMP_ROOT": str(args.basetemp_root),
+            "MOBE_TEST_LEDGER_DIR": str(ledger),
+            "MOBE_TEST_WATCHDOG_SECONDS": str(args.watchdog_seconds),
+            "MOBE_TEST_TMP_ROOT": str(args.basetemp_root),
             "PYTHONUTF8": "1",
             "NO_COLOR": "1",
         }
     )
     if getattr(args, "acl_probe", False):
-        env["HYPRIAL_TEST_ACL_PROBE"] = "1"
+        env["MOBE_TEST_ACL_PROBE"] = "1"
     command = build_pytest_command(
         workers=args.workers,
         junit=junit,

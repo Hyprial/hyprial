@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.org.network.casdoor.webhook import (
+from mobe.core.domain.cells.kinds.org.network.casdoor.webhook import (
     TOKEN_HEADER,
     CasdoorWebhookReceiver,
     Trigger,
@@ -49,13 +49,13 @@ def _record(action: str, *, uri: str = "", body: object = "") -> dict[str, Any]:
 @pytest.mark.parametrize(
     ("record", "expected"),
     [
-        (_record("update-user", uri="/api/update-user?id=hyprial%2Fbob%40example&columns=x"), [Trigger("user", "bob@example")]),
-        (_record("update-user", uri="/api/update-user?userId=abc&owner=hyprial"), [Trigger("all")]),
+        (_record("update-user", uri="/api/update-user?id=mobe%2Fbob%40example&columns=x"), [Trigger("user", "bob@example")]),
+        (_record("update-user", uri="/api/update-user?userId=abc&owner=mobe"), [Trigger("all")]),
         (_record("update-user", uri="/api/update-user?id=other%2Fbob"), []),
-        (_record("delete-user", body={"owner": "hyprial", "name": "bob@example"}), [Trigger("user", "bob@example")]),
+        (_record("delete-user", body={"owner": "mobe", "name": "bob@example"}), [Trigger("user", "bob@example")]),
         (_record("delete-user", body="not json"), [Trigger("all")]),
         (_record("delete-user", body={"owner": "built-in", "name": "x"}), []),
-        (_record("update-group", uri="/api/update-group?id=hyprial%2Fgroup-acme"), [Trigger("org", "group-acme")]),
+        (_record("update-group", uri="/api/update-group?id=mobe%2Fgroup-acme"), [Trigger("org", "group-acme")]),
         (_record("add-application", uri="/api/add-application"), []),
         ("not a record", [Trigger("all")]),
     ],
@@ -117,7 +117,7 @@ def test_a_valid_post_triggers_a_re_read_and_logs_no_payload(receiver) -> None: 
     secret = "clientSecret-s3cret"
     record = _record(
         "update-user",
-        uri="/api/update-user?id=hyprial%2Fbob%40example",
+        uri="/api/update-user?id=mobe%2Fbob%40example",
         body={"name": "bob@example", "clientSecret": secret},
     )
 
@@ -130,7 +130,7 @@ def test_a_valid_post_triggers_a_re_read_and_logs_no_payload(receiver) -> None: 
 
 def test_a_wrong_path_is_404_and_a_wrong_token_is_401(receiver) -> None:  # type: ignore[no-untyped-def]
     server, triggers, logs = receiver
-    body = json.dumps(_record("update-group", uri="/api/update-group?id=hyprial%2Fg")).encode()
+    body = json.dumps(_record("update-group", uri="/api/update-group?id=mobe%2Fg")).encode()
 
     assert _post(server.port, "/casdoor-webhook/guess", body) == 404
     assert _post(server.port, PATH, body, token="wrong") == 401
@@ -169,14 +169,14 @@ def test_a_name_that_is_not_a_user_identity_is_a_400(tmp_path: Path) -> None:
     server = CasdoorWebhookReceiver(WebhookSettings(path=PATH, token=TOKEN), refuse, port=0)
     server.start()
     try:
-        body = json.dumps(_record("update-user", uri="/api/update-user?id=hyprial%2Fa%3Ab")).encode()
+        body = json.dumps(_record("update-user", uri="/api/update-user?id=mobe%2Fa%3Ab")).encode()
         assert _post(server.port, PATH, body) == 400
     finally:
         assert server.close()
 
 
 def test_a_stalled_client_is_dropped_after_the_handler_timeout(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    from hyprial.daemon.impl.org.network.casdoor import webhook as webhook_module
+    from mobe.core.domain.cells.kinds.org.network.casdoor import webhook as webhook_module
 
     monkeypatch.setattr(webhook_module, "HANDLER_TIMEOUT_SECONDS", 0.5)
     triggers: list[Trigger] = []

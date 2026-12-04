@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.membership import (
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import (
     Accepted,
     Pending,
     Rejected,

@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.storage.store import PacGraphStore
 from tests.daemon.pac.lifecycle.test_pac_gc import (
     Application, Runtime, _close, _gc, _register_owned_worker, _service, _start_owned,
 )

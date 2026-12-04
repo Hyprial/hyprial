@@ -1,6 +1,6 @@
 """The launcher that started the daemon reaps it, so its exit leaves no zombie.
 
-Real ``hyprial gui --no-open --json`` on an isolated owned home: the launcher
+Real ``mobe gui --no-open --json`` on an isolated owned home: the launcher
 starts the daemon itself (detached, in its own session) and keeps running.  The
 home already has an owner and its login settings (no identity issuer is
 contacted), so the daemon the launcher starts is serving.  Before the spawner
@@ -11,12 +11,12 @@ table and "reaped" means no process with the daemon's recorded birth exists at
 all, a zombie included (``Ledger.exists``), so the check is not vacuous without
 ``/proc``; the launcher is released by the ``lifecycle`` fixture even when an
 assertion fails.
-Decision: L1 (owner 2026-11-21).  ``hyprial logout`` is one daemon
+Decision: L1 (owner 2026-11-21).  ``mobe logout`` is one daemon
 ``auth.logout`` and no longer stops the daemon or proves its exit: the serving
 gateway stops and the same process, still the launcher's child, returns to
 bootstrap (``daemon.stopRequested`` is true because the serving daemon removed
 the login).  The exit that the launcher must reap now comes from
-``hyprial daemon stop``, which keeps its receipt wait (``require_exit=False``,
+``mobe daemon stop``, which keeps its receipt wait (``require_exit=False``,
 so a pid still exiting is reported, not failed); the test therefore waits a
 bounded time for the recorded daemon to be gone, which never happens if the
 launcher leaves it a zombie.

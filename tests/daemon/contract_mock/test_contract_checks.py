@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -60,8 +60,8 @@ def test_verifier_fails_a_missing_scenario() -> None:
     verifier = _load("scripts/verify/check_agent_contract_examples.py")
     document = copy.deepcopy(demo_openapi())
     operation = document["paths"]["/daemon/request/demo.list"]["post"]
-    operation["x-hyprial-examples"] = [
-        case for case in operation["x-hyprial-examples"] if case["kind"] != "empty"
+    operation["x-mobe-examples"] = [
+        case for case in operation["x-mobe-examples"] if case["kind"] != "empty"
     ]
     report = verifier.evaluate(document, required=("demo.list",))
     assert report.verdict == "FAIL"
@@ -72,7 +72,7 @@ def test_verifier_fails_published_secret_material() -> None:
     verifier = _load("scripts/verify/check_agent_contract_examples.py")
     document = copy.deepcopy(demo_openapi())
     operation = document["paths"]["/daemon/request/demo.write"]["post"]
-    operation["x-hyprial-examples"][0]["params"]["setupToken"] = "sk-real-secret"
+    operation["x-mobe-examples"][0]["params"]["setupToken"] = "sk-real-secret"
     report = verifier.evaluate(document, required=("demo.write",))
     assert report.verdict == "FAIL"
     assert report.sensitive
@@ -82,7 +82,7 @@ def test_sensitive_scanner_allows_only_the_synthetic_sentinel() -> None:
     clean = {
         "setupToken": SENTINEL,
         "files": [{"filename": "auth.json", "contentBase64": SENTINEL_B64}],
-        "path": "/tmp/hyprial-example/auth.json",
+        "path": "/tmp/mobe-example/auth.json",
         "ownerEntityToken": None,
     }
     assert scan_value(clean) == []
@@ -109,11 +109,11 @@ def _minimal_document(result_schema: dict, examples: list[dict]) -> dict:
             "/daemon/request/demo.list": {
                 "post": {
                     "operationId": "demo.list",
-                    "x-hyprial-examples": examples,
+                    "x-mobe-examples": examples,
                 }
             }
         },
-        "x-hyprial-methods": [
+        "x-mobe-methods": [
             {
                 "name": "demo.list",
                 "owner": "daemon.demo",
@@ -174,7 +174,7 @@ def test_diff_removes_a_method_or_path_as_breaking() -> None:
     diff = _load("scripts/ci/check_daemon_contract_diff.py")
     base = demo_openapi()
     head = copy.deepcopy(base)
-    del head["x-hyprial-methods"][0]
+    del head["x-mobe-methods"][0]
     findings = diff.compare(base, head)
     assert any(
         finding.severity == "BREAKING" and "method" in finding.where
@@ -193,14 +193,14 @@ def test_diff_adds_optional_property_as_compatible_and_required_as_breaking() ->
     }
     base = _minimal_document(schema, _base_examples())
     optional = copy.deepcopy(base)
-    optional["x-hyprial-methods"][0]["resultSchema"]["properties"]["extra"] = {
+    optional["x-mobe-methods"][0]["resultSchema"]["properties"]["extra"] = {
         "type": "string"
     }
     findings = diff.compare(base, optional)
     assert any(finding.severity == "COMPATIBLE" for finding in findings)
     assert not any(finding.severity == "BREAKING" for finding in findings)
     required = copy.deepcopy(optional)
-    required["x-hyprial-methods"][0]["resultSchema"]["required"].append("extra")
+    required["x-mobe-methods"][0]["resultSchema"]["required"].append("extra")
     findings = diff.compare(base, required)
     assert any(
         finding.severity == "BREAKING" and "required" in finding.where
@@ -220,7 +220,7 @@ def test_diff_removes_an_enum_value_as_breaking() -> None:
         _base_examples(),
     )
     head = copy.deepcopy(base)
-    head["x-hyprial-methods"][0]["resultSchema"]["properties"]["mode"]["enum"] = ["a"]
+    head["x-mobe-methods"][0]["resultSchema"]["properties"]["mode"]["enum"] = ["a"]
     findings = diff.compare(base, head)
     assert any(
         finding.severity == "BREAKING" and "enum" in finding.where
@@ -240,10 +240,10 @@ def test_diff_removes_an_example_or_adds_a_gap_as_breaking() -> None:
         _base_examples(),
     )
     removed = copy.deepcopy(base)
-    removed["paths"]["/daemon/request/demo.list"]["post"]["x-hyprial-examples"] = [
+    removed["paths"]["/daemon/request/demo.list"]["post"]["x-mobe-examples"] = [
         case
         for case in removed["paths"]["/daemon/request/demo.list"]["post"][
-            "x-hyprial-examples"
+            "x-mobe-examples"
         ]
         if case["name"] != "empty"
     ]
@@ -252,7 +252,7 @@ def test_diff_removes_an_example_or_adds_a_gap_as_breaking() -> None:
         for finding in diff.compare(base, removed)
     )
     gap = copy.deepcopy(base)
-    gap["paths"]["/daemon/request/demo.list"]["post"]["x-hyprial-example-gaps"] = {
+    gap["paths"]["/daemon/request/demo.list"]["post"]["x-mobe-example-gaps"] = {
         "empty": "not applicable"
     }
     assert any(
@@ -273,7 +273,7 @@ def test_main_requires_an_explicit_contract_impact(tmp_path: Path) -> None:
         _base_examples(),
     )
     head = copy.deepcopy(base)
-    del head["x-hyprial-methods"][0]
+    del head["x-mobe-methods"][0]
     base_path = tmp_path / "base.json"
     head_path = tmp_path / "head.json"
     base_path.write_text(json.dumps(base), encoding="utf-8")
@@ -300,7 +300,7 @@ def test_verifier_accepts_a_semantic_parameter_error_for_the_error_slot() -> Non
     verifier = _load("scripts/verify/check_agent_contract_examples.py")
     document = copy.deepcopy(demo_openapi())
     operation = document["paths"]["/daemon/request/demo.list"]["post"]
-    for case in operation["x-hyprial-examples"]:
+    for case in operation["x-mobe-examples"]:
         if case["kind"] == "domain-error":
             case["kind"] = "semantic-param-error"
     report = verifier.evaluate(document, required=("demo.list",))
@@ -309,7 +309,7 @@ def test_verifier_accepts_a_semantic_parameter_error_for_the_error_slot() -> Non
 
 
 def test_the_real_five_method_projection_passes_the_gate() -> None:
-    from hyprial.daemon import daemon_openapi
+    from mobe.daemon import daemon_openapi
 
     verifier = _load("scripts/verify/check_agent_contract_examples.py")
     report = verifier.evaluate(daemon_openapi())
@@ -327,7 +327,7 @@ def test_the_real_five_method_projection_passes_the_gate() -> None:
 
 
 def test_temporary_probe_examples_pass_the_same_release_gate() -> None:
-    from hyprial.daemon import daemon_openapi
+    from mobe.daemon import daemon_openapi
 
     report = _load("scripts/verify/check_agent_contract_examples.py").evaluate(
         daemon_openapi(), required=("agent.secret.provider-test",)
@@ -477,9 +477,9 @@ def test_ci_gate_diff_treats_a_base_without_a_projection_as_first_publication(
 
 def test_m03_example_modules_have_no_literal_ipc_error_codes() -> None:
     paths = (
-        ROOT / "src/hyprial/daemon/impl/request_catalog/agent/examples/__init__.py",
-        ROOT / "src/hyprial/daemon/impl/request_catalog/agent/examples/relations.py",
-        ROOT / "src/hyprial/kernel/impl/contracts/daemon/examples/__init__.py",
+        ROOT / "src/mobe/core/edge/api/request_catalog/agent/examples/__init__.py",
+        ROOT / "src/mobe/core/edge/api/request_catalog/agent/examples/relations.py",
+        ROOT / "src/mobe/kernel/impl/contracts/daemon/examples/__init__.py",
     )
     offenders: list[str] = []
     for path in paths:

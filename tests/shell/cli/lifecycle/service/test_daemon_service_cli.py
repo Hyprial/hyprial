@@ -9,29 +9,29 @@ from types import SimpleNamespace
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.shell.impl.cli.commands.daemon.service as service_module
-from hyprial.daemon.impl.operations import service as ops_service_module
-import hyprial.daemon.impl.operations.service.supervisor as ops_service_supervisor
-from hyprial.daemon.impl.operations.service import ServiceConfig, ServiceManager
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
-from hyprial.kernel import ipc_errors
+import mobe.cli.commands.daemon.service as service_module
+from mobe.core.app.operations import service as ops_service_module
+import mobe.core.app.operations.service.supervisor as ops_service_supervisor
+from mobe.core.app.operations.service import ServiceConfig, ServiceManager
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import ipc_errors
 
 
 @pytest.fixture(autouse=True)
 def initialized_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: tmp_path)
-    monkeypatch.setattr(_cli_get_services(), "_hyprial_home", lambda: tmp_path)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: tmp_path)
+    monkeypatch.setattr(_cli_get_services(), "_mobe_home", lambda: tmp_path)
     monkeypatch.setattr(_cli_get_services(), "_state_dir", lambda: tmp_path / "state")
 
 
 def status(**overrides: object) -> SimpleNamespace:
     values = {
         "platform": "launchd",
-        "unit": "com.hyprial.hyprial.daemon",
-        "unit_path": Path("/tmp/com.hyprial.hyprial.daemon.plist"),
+        "unit": "com.hyprial.mobe.daemon",
+        "unit_path": Path("/tmp/com.hyprial.mobe.daemon.plist"),
         "installed": True,
         "loaded": True,
         "running": True,
@@ -351,7 +351,7 @@ def test_loaded_label_without_file_blocks_restart_and_has_doctor_fix_hint(
         (
             "launchd",
             113,
-            'Could not find service "com.hyprial.hyprial.daemon" in domain for user gui: 501',
+            'Could not find service "com.hyprial.mobe.daemon" in domain for user gui: 501',
             # Not installed is a warn, not "no opinion": the daemon is running
             # unsupervised, which only costs restart resilience.
             "unsupervised",
@@ -360,7 +360,7 @@ def test_loaded_label_without_file_blocks_restart_and_has_doctor_fix_hint(
         (
             "systemd",
             4,
-            "Unit hyprial.service could not be found.",
+            "Unit mobe.service could not be found.",
             "unsupervised",
             "warn",
         ),
@@ -396,9 +396,9 @@ def test_service_doctor_distinguishes_missing_service_from_manager_failure(
     expected_status: str | None,
 ) -> None:
     config = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path,
-        hyprial_home=tmp_path / ".hyprial",
+        mobe_home=tmp_path / ".mobe",
         state_dir=tmp_path / "state",
     )
 
@@ -507,10 +507,10 @@ def test_daemon_program_uses_the_console_script_only_for_this_interpreter(
 ) -> None:
     import sys
 
-    console_script = tmp_path / "bin" / "hyprial"
+    console_script = tmp_path / "bin" / "mobe"
     console_script.parent.mkdir()
     console_script.write_text(f"#!{sys.executable}\nimport sys\n")
-    scripts = {"hyprial": str(console_script)}
+    scripts = {"mobe": str(console_script)}
 
     def fake_which(name: str) -> str | None:
         return scripts.get(name)
@@ -529,7 +529,7 @@ def test_daemon_program_uses_the_console_script_only_for_this_interpreter(
 
     executable, daemon_args = service_module._daemon_program()
 
-    assert daemon_args == ("-m", "hyprial.cli", "daemon", "run")
+    assert daemon_args == ("-m", "mobe.cli", "daemon", "run")
     assert executable == Path(os.path.abspath(sys.executable))
 
     console_script.write_text("#!/usr/bin/env python3\nimport sys\n")
@@ -537,14 +537,14 @@ def test_daemon_program_uses_the_console_script_only_for_this_interpreter(
 
     executable, daemon_args = service_module._daemon_program()
 
-    assert daemon_args == ("-m", "hyprial.cli", "daemon", "run")
+    assert daemon_args == ("-m", "mobe.cli", "daemon", "run")
 
     scripts.clear()
     scripts["python3"] = sys.executable
 
     executable, daemon_args = service_module._daemon_program()
 
-    assert daemon_args == ("-m", "hyprial.cli", "daemon", "run")
+    assert daemon_args == ("-m", "mobe.cli", "daemon", "run")
     assert executable == Path(os.path.abspath(sys.executable))
 
 
@@ -557,7 +557,7 @@ def test_daemon_program_falls_back_to_the_module_form_without_a_script(
 
     executable, daemon_args = service_module._daemon_program()
 
-    assert daemon_args == ("-m", "hyprial.cli", "daemon", "run")
+    assert daemon_args == ("-m", "mobe.cli", "daemon", "run")
     assert executable == Path(os.path.abspath(sys.executable))
 
 
@@ -565,13 +565,13 @@ def test_a_script_without_a_shebang_is_not_this_installation(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
 
-    plain = tmp_path / "hyprial"
+    plain = tmp_path / "mobe"
     plain.write_text("import sys\n")
     monkeypatch.setattr(service_module.shutil, "which", lambda name: str(plain))
 
     _executable, daemon_args = service_module._daemon_program()
 
-    assert daemon_args == ("-m", "hyprial.cli", "daemon", "run")
+    assert daemon_args == ("-m", "mobe.cli", "daemon", "run")
 
 
 def test_service_manager_wires_the_resolved_program(
@@ -584,24 +584,24 @@ def test_service_manager_wires_the_resolved_program(
             captured["config"] = config
             captured["kwargs"] = kwargs
 
-    monkeypatch.setattr("hyprial.daemon.ServiceManager", FakeManager)
+    monkeypatch.setattr("mobe.daemon.ServiceManager", FakeManager)
     services = SimpleNamespace(
-        _hyprial_home=lambda: tmp_path / ".hyprial",
+        _mobe_home=lambda: tmp_path / ".mobe",
         _state_dir=lambda: tmp_path / "state",
     )
     monkeypatch.setattr(service_module, "get_services", lambda: services)
     monkeypatch.setattr(
         service_module,
         "_daemon_program",
-        lambda: (Path("/opt/python"), ("-m", "hyprial.cli", "daemon", "run")),
+        lambda: (Path("/opt/python"), ("-m", "mobe.cli", "daemon", "run")),
     )
 
     service_module._service_manager()
 
     config = captured["config"]
     assert config.executable == Path("/opt/python")
-    assert config.daemon_args == ("-m", "hyprial.cli", "daemon", "run")
-    assert config.hyprial_home == tmp_path / ".hyprial"
+    assert config.daemon_args == ("-m", "mobe.cli", "daemon", "run")
+    assert config.mobe_home == tmp_path / ".mobe"
 
 
 def test_supervised_start_and_stop_address_the_status_unit(monkeypatch) -> None:
@@ -615,15 +615,15 @@ def test_supervised_start_and_stop_address_the_status_unit(monkeypatch) -> None:
     manager = SimpleNamespace(platform="systemd", runner=fake_runner)
     status = SimpleNamespace(
         platform="systemd",
-        unit="hyprial-abc123def456.service",
+        unit="mobe-abc123def456.service",
         loaded=True,
-        unit_path=Path("/u/hyprial-abc123def456.service"),
+        unit_path=Path("/u/mobe-abc123def456.service"),
     )
 
     service_module.request_supervised_start((manager, status))
 
     assert commands == [
-        ("systemctl", "--user", "start", "hyprial-abc123def456.service")
+        ("systemctl", "--user", "start", "mobe-abc123def456.service")
     ]
 
     service_module.stop_supervised_daemon((manager, status))
@@ -632,7 +632,7 @@ def test_supervised_start_and_stop_address_the_status_unit(monkeypatch) -> None:
         "systemctl",
         "--user",
         "stop",
-        "hyprial-abc123def456.service",
+        "mobe-abc123def456.service",
     )
 
 
@@ -647,9 +647,9 @@ def test_supervised_launchd_start_kickstarts_the_status_unit() -> None:
     manager = SimpleNamespace(platform="launchd", runner=fake_runner, uid=501)
     status = SimpleNamespace(
         platform="launchd",
-        unit="com.hyprial.hyprial.daemon.abc123def456",
+        unit="com.hyprial.mobe.daemon.abc123def456",
         loaded=True,
-        unit_path=Path("/u/com.hyprial.hyprial.daemon.abc123def456.plist"),
+        unit_path=Path("/u/com.hyprial.mobe.daemon.abc123def456.plist"),
     )
 
     service_module.request_supervised_start((manager, status))
@@ -658,7 +658,7 @@ def test_supervised_launchd_start_kickstarts_the_status_unit() -> None:
         (
             "launchctl",
             "kickstart",
-            "gui/501/com.hyprial.hyprial.daemon.abc123def456",
+            "gui/501/com.hyprial.mobe.daemon.abc123def456",
         )
     ]
 
@@ -666,7 +666,7 @@ def test_supervised_launchd_start_kickstarts_the_status_unit() -> None:
 
 def test_console_script_interpreter_reads_a_bounded_first_line(tmp_path: Path) -> None:
     interpreter = tmp_path / "py"
-    script = tmp_path / "hyprial"
+    script = tmp_path / "mobe"
     script.write_bytes(f"#!{interpreter}\nrest\n".encode())
     assert service_module._console_script_interpreter(script) == interpreter
 

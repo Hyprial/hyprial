@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl import DesiredState, InteractiveSession
-from hyprial.kernel.impl.log import Logger
-from hyprial.daemon.impl.mcp import WakeAttempt, WakeCoordinator, WakeDeliveryState, WakeStatus
+from mobe.core.app import DesiredState, InteractiveSession
+from mobe.kernel.impl.log import Logger
+from mobe.core.edge.api.mcp import WakeAttempt, WakeCoordinator, WakeDeliveryState, WakeStatus
 
 
 @dataclass

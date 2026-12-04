@@ -4,7 +4,7 @@ Nothing in the cell runtime removes, rewrites or overwrites a document it
 will not adopt: the bytes, the OrgFS version and the revision stay, the
 local cell stays indexed and dirty, the (space, cell) copy is blocked and
 logged once per version, and the next write after an agent moves the
-document away (``hyprial fs rm``) clears the block.
+document away (``mobe fs rm``) clears the block.
 """
 
 from __future__ import annotations
@@ -14,11 +14,11 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.cells.codec import encode
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellScope
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.daemon.impl.cells.runtime import CellCache
-from hyprial.identity import org_space_name
+from mobe.core.domain.cells.codec import encode
+from mobe.core.domain.cells.model import Cell, CellBinding, CellScope
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.domain.cells.runtime import CellCache
+from mobe.identity import org_space_name
 
 from tests.daemon.cells.runtime.cell_runtime_support import (
     ALICE,
@@ -30,7 +30,7 @@ from tests.daemon.cells.runtime.cell_runtime_support import (
 
 AGENT_ID = "a." + "d" * 26
 BOB = authority_for("user:bob")
-CELLS_SRC = Path(__file__).resolve().parents[5] / "src" / "hyprial" / "daemon" / "impl" / "cells"
+CELLS_SRC = Path(__file__).resolve().parents[5] / "src/mobe/core/domain/cells"
 
 
 class SpyFs:
@@ -265,7 +265,7 @@ def test_t_d1_8_an_undecodable_cache_row_is_skipped_counted_and_kept(
 
 
 def test_t_d1_10_one_blocked_space_never_stops_the_other(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.composition.cells.spaces import CellSpaces
+    from mobe.core.app.composition.cells.spaces import CellSpaces
 
     inner, first_space = org_fs()
     inner.create_space(org_space_name("group-beta"))
@@ -293,16 +293,19 @@ def test_t_d1_10_one_blocked_space_never_stops_the_other(tmp_path: Path) -> None
 
 
 def test_t_d1_9_the_cell_runtime_has_no_repair_or_remove_path() -> None:
-    everywhere = re.compile(
+    """Guard shared cell storage. Org kind code owns separate directory and grant documents."""
+    forbidden = re.compile(
         r"(?<![A-Za-z0-9])_repair\b|document_repaired|_fs\.remove\(|\bfs\.remove\("
     )
+    mirror = CELLS_SRC / "runtime/mirror.py"
+    modules = sorted(path for path in CELLS_SRC.rglob("*.py") if not path.is_relative_to(CELLS_SRC / "kinds"))
+    assert mirror in modules
     hits = [
         f"{path.relative_to(CELLS_SRC)}:{number}"
-        for path in sorted(CELLS_SRC.rglob("*.py"))
+        for path in modules
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
-        if everywhere.search(line)
+        if forbidden.search(line)
     ]
-    assert hits == []
-    mirror = (CELLS_SRC / "runtime" / "mirror.py").read_text(encoding="utf-8")
-    assert "def remove" not in mirror
+    assert hits == [], hits
+    assert "def remove" not in mirror.read_text(encoding="utf-8")
     assert ORG

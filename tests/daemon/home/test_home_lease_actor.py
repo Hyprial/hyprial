@@ -4,11 +4,11 @@ import time
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import ActorState
-from hyprial.kernel.impl.actor_runtime.scheduler import GenerationScheduler
-from hyprial.daemon.impl.configuration.home_lease_actor import HomeLeaseAuthority, LeaseExpired
-from hyprial.daemon.impl.configuration.home_guard import ActiveDaemonHeartbeat, HYPRIALHomeInUse
-from hyprial.daemon.impl.mcp.channel.ownership import _OwnerProcessStatus
+from mobe.core.engine import ActorState
+from mobe.core.engine.scheduler import GenerationScheduler
+from mobe.core.app.configuration.home_lease_actor import HomeLeaseAuthority, LeaseExpired
+from mobe.core.app.configuration.home_guard import ActiveDaemonHeartbeat, MOBEHomeInUse
+from mobe.core.edge.api.mcp.channel.ownership import _OwnerProcessStatus
 
 
 class _ManualTimer:
@@ -219,7 +219,7 @@ def test_one_second_owner_paused_four_seconds_has_one_live_lease(
             safety_cut(111)
             expiry.fire()
             assert not lost.is_set()
-            with pytest.raises(HYPRIALHomeInUse):
+            with pytest.raises(MOBEHomeInUse):
                 successor.claim()
             safety_cut(111)
             assert owner.status()["claimed"]
@@ -337,7 +337,7 @@ def test_opt_in_late_claim_still_fences_at_original_deadline(
 def test_close_after_the_host_stopped_the_actor_still_releases(tmp_path):
     """The final close step is idempotent even when its host shut down first."""
 
-    from hyprial.kernel import create_actor_host
+    from mobe.kernel import create_actor_host
 
     scheduler = GenerationScheduler(timer_factory=_ManualTimer)
     host = create_actor_host()

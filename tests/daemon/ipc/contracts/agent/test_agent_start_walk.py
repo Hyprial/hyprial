@@ -16,9 +16,9 @@ from pathlib import Path
 import pytest
 
 import tempfile
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.daemon.impl.request_catalog.agent import lifecycle as lifecycle_catalog
-from hyprial.kernel import HarnessLaunchSpec, ipc_errors, PortAdmission
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.agent import lifecycle as lifecycle_catalog
+from mobe.kernel import HarnessLaunchSpec, ipc_errors, PortAdmission
 
 
 class _Unused:
@@ -38,8 +38,8 @@ class _ProbeHarnesses:
 
 
 def _application(root: Path):
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.daemon_wiring import daemon_dependencies
 
     app = DaemonApplication(
         state_dir=root,
@@ -77,7 +77,7 @@ def app(monkeypatch):
             else real_which(name, *args, **kwargs)
         ),
     )
-    with tempfile.TemporaryDirectory(prefix="hyprial-start-walk-") as directory:
+    with tempfile.TemporaryDirectory(prefix="mobe-start-walk-") as directory:
         application = _application(Path(directory))
         try:
             yield application
@@ -116,7 +116,7 @@ def _wire_af_unix(app, method: str, params: dict) -> dict:
 
 
 def _desired_harness(app) -> None:
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.kernel import HarnessLaunchSpec
 
     app.agents.create("alpha")
     app.desired_state.upsert_harness(
@@ -134,7 +134,7 @@ class _SettledBase:
         return PortAdmission.ACCEPTED
 
     def wait(self, operation_id: str, _timeout: float):
-        from hyprial.daemon.impl.lifecycle_manager.vocabulary import (
+        from mobe.core.app.lifecycle_manager.vocabulary import (
             LifecycleResult,
             LifecycleState,
         )
@@ -153,7 +153,7 @@ class _SettledBase:
 
 
 def test_agent_start_is_registered_with_its_real_handler(app) -> None:
-    from hyprial.daemon import daemon_catalog
+    from mobe.daemon import daemon_catalog
 
     assert lifecycle_catalog.AGENT_START in METHOD_REGISTRY
     binding = METHOD_REGISTRY.get("agent.start")
@@ -170,7 +170,7 @@ def test_agent_start_is_registered_with_its_real_handler(app) -> None:
 def test_agent_start_launches_a_registered_agent_through_the_funnel(app) -> None:
     class _SettlingManager(_SettledBase):
         def wait(self, operation_id: str, _timeout: float):
-            from hyprial.daemon.impl.lifecycle_manager.vocabulary import (
+            from mobe.core.app.lifecycle_manager.vocabulary import (
                 LifecycleResult,
                 LifecycleState,
             )
@@ -205,11 +205,11 @@ def test_agent_start_launches_a_registered_agent_through_the_funnel(app) -> None
 
 
 def test_agent_start_reports_running_false_without_readiness_evidence(app) -> None:
-    from hyprial.daemon.impl.lifecycle_manager.vocabulary import (
+    from mobe.core.app.lifecycle_manager.vocabulary import (
         LifecycleResult,
         LifecycleState,
     )
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.kernel import HarnessLaunchSpec
 
     class _UnconfirmedManager:
         crashed = False
@@ -257,7 +257,7 @@ def test_agent_start_refuses_a_second_start_before_any_mutation(app) -> None:
             return True
 
     app.agents.create("alpha")
-    from hyprial.identity import AgentBinding, RUNTIME_HEADLESS
+    from mobe.identity import AgentBinding, RUNTIME_HEADLESS
 
     live = AgentBinding(
         actor=app.agents.get("alpha").actor,
@@ -301,7 +301,7 @@ def test_agent_start_creates_a_missing_agent_through_agent_create(app) -> None:
             return PortAdmission.ACCEPTED
 
         def wait(self, operation_id: str, _timeout: float):
-            from hyprial.daemon.impl.lifecycle_manager.vocabulary import (
+            from mobe.core.app.lifecycle_manager.vocabulary import (
                 LifecycleResult,
                 LifecycleState,
             )
@@ -328,7 +328,7 @@ def test_agent_start_creates_a_missing_agent_through_agent_create(app) -> None:
 
 
 def test_agent_start_over_af_unix_is_accepted_with_evidence(app) -> None:
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.kernel import HarnessLaunchSpec
 
     class _SettlingManager:
         crashed = False
@@ -337,7 +337,7 @@ def test_agent_start_over_af_unix_is_accepted_with_evidence(app) -> None:
             return PortAdmission.ACCEPTED
 
         def wait(self, operation_id: str, _timeout: float):
-            from hyprial.daemon.impl.lifecycle_manager.vocabulary import (
+            from mobe.core.app.lifecycle_manager.vocabulary import (
                 LifecycleResult,
                 LifecycleState,
             )
@@ -425,7 +425,7 @@ def test_agent_start_refuses_a_missing_binary_before_mutating_the_agent(
 
 
 def _existing_agent(app, **kwargs) -> None:
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.kernel import HarnessLaunchSpec
 
     app.agents.create("alpha", **kwargs)
     app.desired_state.upsert_harness(
@@ -440,12 +440,12 @@ class _FailingManager:
         self._error_code = error_code
 
     def submit(self, _operation):
-        from hyprial.kernel import PortAdmission
+        from mobe.kernel import PortAdmission
 
         return PortAdmission.ACCEPTED
 
     def wait(self, operation_id: str, _timeout: float):
-        from hyprial.daemon.impl.lifecycle_manager.vocabulary import (
+        from mobe.core.app.lifecycle_manager.vocabulary import (
             LifecycleResult,
             LifecycleState,
         )
@@ -535,7 +535,7 @@ def test_start_with_another_harness_keeps_the_registered_default(app, monkeypatc
 
 
 def test_running_refusal_still_precedes_every_mutation(app) -> None:
-    from hyprial.identity import AgentBinding, RUNTIME_HEADLESS
+    from mobe.identity import AgentBinding, RUNTIME_HEADLESS
 
     _existing_agent(app, model="m1")
     live = AgentBinding(
@@ -561,8 +561,8 @@ def test_running_refusal_still_precedes_every_mutation(app) -> None:
 def test_agent_start_surfaces_invalid_name_as_a_typed_daemon_request_error(
     app,
 ) -> None:
-    from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-    from hyprial.kernel import DaemonRequestError
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+    from mobe.kernel import DaemonRequestError
 
     with pytest.raises(DaemonRequestError) as routed:
         METHOD_REGISTRY.invoke(app, "agent.start", {"name": "bad name!"})
@@ -606,7 +606,7 @@ def test_agent_start_resolves_every_spelling_of_a_registered_agent(app) -> None:
 
 
 def test_agent_start_refuses_the_retired_user_proxy_kind(app) -> None:
-    from hyprial.kernel import DaemonRequestError
+    from mobe.kernel import DaemonRequestError
 
     app.agents.create("relay")
     with pytest.raises(DaemonRequestError) as refused:
@@ -616,7 +616,7 @@ def test_agent_start_refuses_the_retired_user_proxy_kind(app) -> None:
 
 
 def test_a_fenced_start_never_creates_a_record_early(app) -> None:
-    from hyprial.kernel import DaemonRequestError
+    from mobe.kernel import DaemonRequestError
 
     with pytest.raises(DaemonRequestError) as refused:
         app._ipc_lifecycle_start(
@@ -728,7 +728,7 @@ def test_start_rejects_bad_explicit_cwd_before_mutation(app, bad_cwd) -> None:
 
 
 def test_running_agent_refuses_new_cwd_before_record_update(app) -> None:
-    from hyprial.identity import AgentBinding, RUNTIME_HEADLESS
+    from mobe.identity import AgentBinding, RUNTIME_HEADLESS
 
     _existing_agent(app)
     old = app.agents.get('alpha')

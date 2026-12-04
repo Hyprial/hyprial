@@ -2,8 +2,8 @@
 
 import pytest
 
-from hyprial.daemon.impl.pac.graphs.authority.expansion import prepare_expansion
-from hyprial.identity import PAC_EXPANSION_INVALID, PacError
+from mobe.core.domain.pac.graphs.authority.expansion import prepare_expansion
+from mobe.identity import PAC_EXPANSION_INVALID, PacError
 
 from .support import PLANNER, parent_graph
 
@@ -28,7 +28,7 @@ def test_invalid_child_leaves_parent_requested_without_publication(tmp_path):
         )
 
     assert caught.value.code == PAC_EXPANSION_INVALID
-    from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.storage.store import PacGraphStore
 
     read = PacGraphStore(database, read_only=True)
     try:

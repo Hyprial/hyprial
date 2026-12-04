@@ -10,11 +10,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.daemon.impl.org.document import parse_document, serialize_document
-from hyprial.daemon.impl.org.mesh import OrgContextMesh
-from hyprial.daemon.impl.org.store import OrgContextStore, OrgStoreError
-from hyprial.daemon.impl.transport import KeySpace, TransportSample
+from mobe.core.engine import AdmissionResult
+from mobe.core.domain.cells.kinds.org.document import parse_document, serialize_document
+from mobe.core.domain.cells.kinds.org.mesh import OrgContextMesh
+from mobe.core.domain.cells.kinds.org.store import OrgContextStore, OrgStoreError
+from mobe.core.edge.adapters.transport.transport import KeySpace, TransportSample
 from tests.support.actor_hosts import new_actor_host
 
 
@@ -271,7 +271,7 @@ def test_org_context_authority_restart_does_not_repeat_admitted_stage(
 def test_org_context_total_custody_bounds_deferred_and_rebases_restart(
     tmp_path: Path, monkeypatch
 ) -> None:
-    monkeypatch.setattr('hyprial.daemon.impl.org.mesh._ORG_CONTEXT_CAPACITY', 2)
+    monkeypatch.setattr('mobe.core.domain.cells.kinds.org.mesh._ORG_CONTEXT_CAPACITY', 2)
     store = OrgContextStore(tmp_path / "bounded")
     mesh = OrgContextMesh(_Session(_Bus()), store, "node-local", actor_host=new_actor_host())
     mesh._effects._capacity = 1
@@ -419,7 +419,7 @@ def test_fetch_all_targets_uses_one_unconsolidated_broadcast_query(
         assert result.requested_sources == ("node-a", "node-b")
         assert result.response_count == 2
         assert {record.source for record in result.staged} == {"node-a", "node-b"}
-        assert bus.gets == [("hyprial/v1/org/request/*", 0.25, True)]
+        assert bus.gets == [("mobe/v1/org/request/*", 0.25, True)]
         assert receiver_store.load_accepted() is None
     finally:
         receiver.close()

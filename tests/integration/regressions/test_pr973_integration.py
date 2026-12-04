@@ -2,7 +2,7 @@
 
 import time
 
-from hyprial.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+from mobe.core.domain.messaging.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
 from tests.daemon.outbox.lifecycle.test_outbox_reconcile_submit_timeout import RECIPIENT, _Events, _HalfOpenCommittedTransport, _message
 from tests.support.actor_hosts import new_actor_host
 

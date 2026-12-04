@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.inbox.actor.custody.notices import DeliveryCustodyNoticesMixin
+from mobe.core.domain.messaging.inbox.actor.custody.notices import DeliveryCustodyNoticesMixin
 
 from ..support import _message, authority as authority
 from .test_no_change import _observe_global_reads, _stored, _wait_for_restart

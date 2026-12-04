@@ -18,10 +18,11 @@ CASES = Path(__file__).resolve().parents[3] / "contract" / "inbox-watch" / "case
 TS_CORE = (
     Path(__file__).resolve().parents[3]
     / "src"
-    / "hyprial"
-    / "daemon"
-    / "impl"
-    / "harnesses"
+    / "mobe"
+    / "core"
+    / "edge"
+    / "adapters"
+    / "harness"
     / "pi"
     / "resources"
     / "pi_inbox_watch.ts"

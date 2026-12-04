@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     AgentConfigError,
     AgentRegistry,
     normalize_agent_config,
@@ -18,11 +18,11 @@ from hyprial.identity.impl.agents import (
     resolve_agent_runtime_context,
     validate_agent_config_location,
 )
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 
@@ -44,7 +44,7 @@ def app(tmp_path: Path) -> DaemonApplication:
         socket_path=tmp_path / "daemon.sock",
         node_id="node-1",
         owner="owner",
-        hyprial_home=tmp_path / "hyprial-home",
+        mobe_home=tmp_path / "mobe-home",
     **_deep_module_daemon_dependencies())
     instance._inbox = object()  # type: ignore[assignment]
     instance._harnesses = _NoHarnesses()  # type: ignore[assignment]
@@ -150,7 +150,7 @@ def test_t01_single_explicit_c_round_trips_through_ports_and_sqlite(
         app.state_dir / "agents.sqlite3",
         owner="owner",
         machine="node-1",
-        hyprial_home=tmp_path / "hyprial-home",
+        mobe_home=tmp_path / "mobe-home",
     )
     try:
         assert second.require("single").to_json()["config"] == config
@@ -198,7 +198,7 @@ def test_agent_create_help_describes_home_defaults() -> None:
 def test_agent_create_without_config_defaults_to_home_p2_for_all_harnesses(
     app: DaemonApplication, tmp_path: Path
 ) -> None:
-    enclosing = tmp_path / "hyprial-home"
+    enclosing = tmp_path / "mobe-home"
     enclosing.mkdir(exist_ok=True)
     subprocess.run(["git", "init", "--quiet", str(enclosing)], check=True)
 
@@ -406,7 +406,7 @@ def test_t01_manifest_fixes_loaded_items_and_content_digests(
 def test_t01_c_location_rejects_runtime_overlap_but_allows_agent_config(
     app: DaemonApplication, tmp_path: Path
 ) -> None:
-    agent_home = tmp_path / "hyprial-home" / "agents" / "worker"
+    agent_home = tmp_path / "mobe-home" / "agents" / "worker"
     cwd = tmp_path / "work"
     cwd.mkdir()
 
@@ -417,9 +417,9 @@ def test_t01_c_location_rejects_runtime_overlap_but_allows_agent_config(
     assert created["config"] == _config(agent_home / "config")
 
     for name, source in (
-        ("whole-home", tmp_path / "hyprial-home" / "agents" / "whole-home"),
-        ("state", tmp_path / "hyprial-home" / "agents" / "state" / "state"),
-        ("secrets", tmp_path / "hyprial-home" / "agents" / "secrets" / "secrets"),
+        ("whole-home", tmp_path / "mobe-home" / "agents" / "whole-home"),
+        ("state", tmp_path / "mobe-home" / "agents" / "state" / "state"),
+        ("secrets", tmp_path / "mobe-home" / "agents" / "secrets" / "secrets"),
         ("cwd", cwd),
     ):
         with pytest.raises(DaemonRequestError, match="config C"):
@@ -432,7 +432,7 @@ def test_t01_c_location_rejects_runtime_overlap_but_allows_agent_config(
 def test_t01_default_workspace_does_not_overlap_config_but_home_stays_rejected(
     app: DaemonApplication, tmp_path: Path
 ) -> None:
-    home_root = tmp_path / "hyprial-home" / "agents"
+    home_root = tmp_path / "mobe-home" / "agents"
     agent_home = home_root / "worker"
     created = app.handle(
         "agent.create",

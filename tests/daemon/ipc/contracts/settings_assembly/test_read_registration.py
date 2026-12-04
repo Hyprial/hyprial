@@ -2,7 +2,7 @@
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.registry import (
+from mobe.core.edge.api.request_catalog.registry import (
     METHOD_REGISTRY,
     MIGRATED_FAMILIES,
     daemon_openapi,

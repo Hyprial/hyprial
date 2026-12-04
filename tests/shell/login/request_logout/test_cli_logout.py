@@ -1,4 +1,4 @@
-"""``hyprial logout`` is one daemon ``auth.logout``, rendered.
+"""``mobe logout`` is one daemon ``auth.logout``, rendered.
 
 Decision: L1 (owner 2026-11-21).  The CLI only presents: it ensures the daemon,
 asks for confirmation, sends exactly one write request
@@ -20,11 +20,11 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
-from hyprial.kernel import RequestPortError, ipc_errors
-from hyprial.shell.impl.cli.commands.common import support
-from hyprial.shell.impl.cli.commands.common.root import app
-from hyprial.shell.impl.cli.commands.common.services import get_services
+import mobe.cli.runtime.entry  # noqa: F401
+from mobe.kernel import RequestPortError, ipc_errors
+from mobe.cli.commands.common import support
+from mobe.cli.commands.common.root import app
+from mobe.cli.commands.common.services import get_services
 
 LABELS = [
     "secrets/login.json",
@@ -79,9 +79,9 @@ def make_world(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
             (home / "settings.json").write_text(
                 json.dumps({"owner": "alice", "identityMode": "casdoor"}), encoding="utf-8"
             )
-        monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+        monkeypatch.delenv("MOBE_OWNER", raising=False)
         monkeypatch.delenv("HARNESS_SOCKET_PATH", raising=False)
-        monkeypatch.setenv("HYPRIAL_HOME", str(home))
+        monkeypatch.setenv("MOBE_HOME", str(home))
         monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
         world = World(home=home, phase=phase)
         services = get_services()
@@ -112,7 +112,7 @@ def make_world(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
         def forbidden(*_args: Any, **_kwargs: Any) -> Any:
             pytest.fail("logout must not lock, stop a daemon or remove files in the CLI")
 
-        from hyprial import identity
+        from mobe import identity
 
         monkeypatch.setattr(support, "daemon_request", request)
         monkeypatch.setattr(services, "_launch_daemon_process", launch)

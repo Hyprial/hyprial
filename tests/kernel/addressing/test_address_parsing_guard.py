@@ -1,7 +1,7 @@
 """CI 守卫:地址解析唯一(Allen:URI 产生点唯一 —— 一个写者,也一个读者).
 
 `agent:`/`channel:` 身份文法的解构只能发生在
-`hyprial.uri`(`parse_agent_uri` /
+`mobe.uri`(`parse_agent_uri` /
 `agent_uri_actor` / `short_actor_name`)。src/ 其它任何文件里的裸
 `split(":")`/`rsplit(":", 1)`/`partition(":")`/`startswith("agent:")`/
 `removeprefix("agent:")`/`startswith("channel:")` 都是暗道解析。
@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[3] / 'src/hyprial'
+SRC = Path(__file__).resolve().parents[3] / 'src/mobe'
 
 
 _TOKENS = (
@@ -39,18 +39,18 @@ _WHITELIST: tuple[tuple[str, str], ...] = (
     # harness:provider:model CLI 组合参数(_parse_combo)。
     # M0.3 叶子切分之后,这份文法的唯一持有者是 agent/runtime/tiers.py:
     # squire 那条命令的入口已经不再持有该文法,因此不再占白名单条目。
-    ("shell/impl/cli/commands/agent/runtime/tiers.py", 'parts = raw.split(":")'),
+    ("cli/commands/agent/runtime/tiers.py", 'parts = raw.split(":")'),
     ("kernel/impl/manysys/process/owned_process.py", 'scheme, separator, value = piece.partition(":")'),
     # 目标类型分类文法的所有者(classify_target_identity)。
-    ("daemon/impl/configuration/identity.py", 'scheme, _, remainder = value.partition(":")'),
+    ("core/app/configuration/identity.py", 'scheme, _, remainder = value.partition(":")'),
     # PAC activation marker pac:<graph>:<node>:<incarnation>:<effect>, written
     # into desired-state nicknames; its single owner is pac/actors/marker.py.
-    ("daemon/impl/pac/actors/marker.py", 'parts = nickname.split(":")'),
+    ("core/domain/pac/actors/marker.py", 'parts = nickname.split(":")'),
     # tcp:127.0.0.1:<port> forwarding inbound-target grammar, introduced by
     # #2676; its single owner is _loopback_tcp_port in forwarding/policy.py.
     # It describes a socket endpoint, not an agent:/channel: identity URI.
     (
-        "daemon/impl/forwarding/policy.py",
+        "core/edge/services/forwarding/policy.py",
         'host, separator, raw_port = address.partition(":")',
     ),
 )
@@ -67,7 +67,7 @@ def _matching_lines() -> dict[tuple[str, str], list[str]]:
 
     hits: dict[tuple[str, str], list[str]] = {entry: [] for entry in _WHITELIST}
     for path in sorted(SRC.rglob("*.py")):
-        relpath = str(path.relative_to(SRC))
+        relpath = path.relative_to(SRC).as_posix()
         for lineno, line in enumerate(
             path.read_text(encoding="utf-8").splitlines(), start=1
         ):
@@ -80,7 +80,7 @@ def _matching_lines() -> dict[tuple[str, str], list[str]]:
 def test_no_bare_address_parsing_outside_the_uri_module() -> None:
     offenders: list[str] = []
     for path in sorted(SRC.rglob("*.py")):
-        relpath = str(path.relative_to(SRC))
+        relpath = path.relative_to(SRC).as_posix()
         if relpath == "kernel/impl/primitives/uri.py":
             continue  # the one agent/channel URI reader
         for lineno, line in enumerate(
@@ -92,7 +92,7 @@ def test_no_bare_address_parsing_outside_the_uri_module() -> None:
                 offenders.append(f"{relpath}:{lineno}: {line.strip()}")
 
     assert not offenders, (
-        "bare address parsing outside hyprial/uri.py — decompose "
+        "bare address parsing outside mobe/uri.py — decompose "
         "URIs only through parse_agent_uri "
         "(URI 产生点唯一,读写同源):\n" + "\n".join(offenders)
     )

@@ -6,7 +6,7 @@ import socket
 import time
 import unittest
 
-from hyprial.daemon.impl.transport import (
+from mobe.core.edge.adapters.transport.transport import (
     KeySpace,
     LivelinessDirectory,
     ZenohConfig,
@@ -27,23 +27,23 @@ class KeySpaceContractTests(unittest.TestCase):
     def test_protocol_key_layout_is_versioned_and_identity_safe(self) -> None:
         actor = "agent:alice/mac:worker"
         key = self.keys.inbox(actor, "msg/1")
-        self.assertTrue(key.startswith("hyprial/v1/inbox/"))
+        self.assertTrue(key.startswith("mobe/v1/inbox/"))
         self.assertNotIn("agent:alice/mac:worker", key)
         self.assertEqual(self.keys.decode_identity(key.split("/")[3]), actor)
 
     def test_mailbox_liveliness_uses_role_key(self) -> None:
         self.assertEqual(
             self.keys.mailbox_liveliness("node-a"),
-            "hyprial/v1/liveliness/mailbox/node-a",
+            "mobe/v1/liveliness/mailbox/node-a",
         )
 
     def test_system_notice_key_targets_daemon_without_receipt_namespace(self) -> None:
         key = self.keys.system_notice("node/a", "notice/1")
-        self.assertTrue(key.startswith("hyprial/v1/system-notice/"))
+        self.assertTrue(key.startswith("mobe/v1/system-notice/"))
         self.assertNotIn("node/a", key)
         self.assertEqual(
             self.keys.system_notice_all("node/a"),
-            f"hyprial/v1/system-notice/{key.split('/')[3]}/**",
+            f"mobe/v1/system-notice/{key.split('/')[3]}/**",
         )
 
     def test_org_context_keys_are_versioned_and_identity_safe(self) -> None:
@@ -51,12 +51,12 @@ class KeySpaceContractTests(unittest.TestCase):
         context_key = self.keys.org_context(node)
         request_key = self.keys.org_request(node)
 
-        self.assertTrue(context_key.startswith("hyprial/v1/org/context/"))
-        self.assertTrue(request_key.startswith("hyprial/v1/org/request/"))
+        self.assertTrue(context_key.startswith("mobe/v1/org/context/"))
+        self.assertTrue(request_key.startswith("mobe/v1/org/request/"))
         self.assertNotIn(node, context_key)
         self.assertEqual(self.keys.decode_identity(context_key.rsplit("/", 1)[-1]), node)
-        self.assertEqual(self.keys.org_context_any(), "hyprial/v1/org/context/*")
-        self.assertEqual(self.keys.org_request_any(), "hyprial/v1/org/request/*")
+        self.assertEqual(self.keys.org_context_any(), "mobe/v1/org/context/*")
+        self.assertEqual(self.keys.org_request_any(), "mobe/v1/org/request/*")
 
     def test_zenoh_config_is_isolated_and_disables_shared_memory_by_default(
         self,
@@ -109,11 +109,11 @@ class KeySpaceContractTests(unittest.TestCase):
 
     def test_zenoh_config_supports_environment_health_overrides(self) -> None:
         names = {
-            "HYPRIAL_ZENOH_LEASE_MS": "9000",
-            "HYPRIAL_ZENOH_KEEP_ALIVE": "3",
-            "HYPRIAL_ZENOH_CONNECT_RETRY_INITIAL_MS": "250",
-            "HYPRIAL_ZENOH_CONNECT_RETRY_MAX_MS": "3000",
-            "HYPRIAL_ZENOH_CONNECT_RETRY_MULTIPLIER": "1.25",
+            "MOBE_ZENOH_LEASE_MS": "9000",
+            "MOBE_ZENOH_KEEP_ALIVE": "3",
+            "MOBE_ZENOH_CONNECT_RETRY_INITIAL_MS": "250",
+            "MOBE_ZENOH_CONNECT_RETRY_MAX_MS": "3000",
+            "MOBE_ZENOH_CONNECT_RETRY_MULTIPLIER": "1.25",
         }
         previous = {name: os.environ.get(name) for name in names}
         os.environ.update(names)

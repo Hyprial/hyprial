@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _diagnostic_text import clip, one_line
 from _daemon_runner import (
     IsolatedDaemon,
-    hyprial_executable,
+    mobe_executable,
     short_temp_root,
     teardown_guard,
 )
@@ -117,7 +117,7 @@ def fake_worker(name: str) -> int:
     # daemon drains and discards worker stdout, so a stdout-only signal is never
     # seen and the adapter would appear to hang until the startup timeout.
     payload = json.dumps({"status": "online", "name": name}).encode("utf-8") + b"\n"
-    ready_fd = os.environ.get("HYPRIAL_LARK_READY_FD")
+    ready_fd = os.environ.get("MOBE_LARK_READY_FD")
     if ready_fd:
         os.write(int(ready_fd), payload)
     else:
@@ -157,12 +157,12 @@ def main() -> int:
     report = Report()
     try:
         with tempfile.TemporaryDirectory(
-            prefix="hyprial-four-lark-", dir=short_temp_root()
+            prefix="mobe-four-lark-", dir=short_temp_root()
         ) as raw:
             root = Path(raw)
-            hyprial = hyprial_executable()
-            daemon = IsolatedDaemon(hyprial, root / "python", "four-lark-contract")
-            daemon.env["HYPRIAL_LARK_WORKER_COMMAND"] = json.dumps(
+            mobe = mobe_executable()
+            daemon = IsolatedDaemon(mobe, root / "python", "four-lark-contract")
+            daemon.env["MOBE_LARK_WORKER_COMMAND"] = json.dumps(
                 [sys.executable, str(Path(__file__).resolve()), "--fake-worker"]
             )
             # Configure through the current public CLI seam before daemon boot.
@@ -208,7 +208,7 @@ def main() -> int:
                 # on intg/daemon-readiness (U0a-2) it reads SQLite, and the next
                 # storage change must not break this box again (E2E-007 box 5
                 # on intg bb3b8757: "[Errno 2] ... desired-state.json.v1").
-                from hyprial.daemon.impl.desired_state import DesiredStateStore
+                from mobe.core.runtime.agent.desired_state import DesiredStateStore
 
                 store = DesiredStateStore(daemon.root / "state" / "desired-state.json")
                 desired = store.load()

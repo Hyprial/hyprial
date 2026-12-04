@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.device.client import http as client_http
-from hyprial.identity.interface import (
+from mobe.core.domain.cells.kinds.user.device.client import http as client_http
+from mobe.identity.interface import (
     ClientTlsMaterial,
     DeviceAuthorityConfig,
     DeviceTransportClient,

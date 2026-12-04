@@ -20,7 +20,7 @@ import pytest
 @pytest.fixture
 def watchdog_module() -> ModuleType:
     path = (
-        Path(__file__).resolve().parents[3] / 'src/hyprial/daemon/impl/lifecycle/maintenance_watchdog.py'
+        Path(__file__).resolve().parents[3] / 'src/mobe/core/app/lifecycle/maintenance_watchdog.py'
     )
     spec = importlib.util.spec_from_file_location("watchdog_actor_under_test", path)
     assert spec is not None and spec.loader is not None
@@ -57,7 +57,7 @@ def test_actor_hung_phase_returns_full_report_after_logging(
 ) -> None:
     clock, log = _Clock(), _Log()
     holder = {
-        "thread": "hyprial-daemon-ipc-client",
+        "thread": "mobe-daemon-ipc-client",
         "role": "lock",
         "heldSeconds": 42.0,
         "stack": "...",
@@ -191,7 +191,7 @@ def test_close_after_the_host_stopped_the_actor_reports_closed(
 ) -> None:
     """An owner may stop the shared host before this authority closes."""
 
-    from hyprial.kernel import create_actor_host
+    from mobe.kernel import create_actor_host
 
     host = create_actor_host()
     watchdog = watchdog_module.ActorMaintenanceWatchdog(

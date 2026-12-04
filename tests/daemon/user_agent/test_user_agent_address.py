@@ -12,12 +12,12 @@ import hashlib
 
 import pytest
 
-from hyprial.daemon.impl.user_agent import USER_AGENT_NAME, is_user_agent_address
-from hyprial.identity import agent_id_for_entity_token
+from mobe.core.domain.cells.user_agent import USER_AGENT_NAME, is_user_agent_address
+from mobe.identity import agent_id_for_entity_token
 
 OWNER = "owner@example"
 FORMER_DERIVED_ID = agent_id_for_entity_token(
-    hashlib.sha256(b"hyprial-user-agent-token-v1\0" + OWNER.encode()).digest()[:16].hex()
+    hashlib.sha256(b"mobe-user-agent-token-v1\0" + OWNER.encode()).digest()[:16].hex()
 )
 
 
@@ -59,7 +59,7 @@ def test_pending_merge_an_id_form_address_of_another_machines_user_agent_is_ordi
     "address",
     [
         f"agent:{OWNER}:node-a:user",
-        f"agent:{OWNER}:node-a:hyprial-user-2",
+        f"agent:{OWNER}:node-a:mobe-user-2",
         f"agent:{OWNER}:node-a:{USER_AGENT_NAME.upper()}",
         f"user:{OWNER}",
         f"agent:{OWNER}:{USER_AGENT_NAME}",

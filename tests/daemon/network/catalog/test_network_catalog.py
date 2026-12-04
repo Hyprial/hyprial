@@ -6,11 +6,11 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.forwarding import ExposureStore, ForwardingSidecarError
-from hyprial.daemon.impl.ipc.router import _IpcDispatchMixin
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.services.forwarding import ExposureStore, ForwardingSidecarError
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
+from mobe.kernel import DaemonRequestError, ipc_errors
 
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
 
 @pytest.mark.parametrize("name", ["network.expose", "network.unexpose", "network.exposures", "network.peerKey"])
@@ -127,14 +127,14 @@ def test_restore_gate_and_store_exception_are_preserved(tmp_path):
 
 
 def test_four_methods_over_isolated_unix_socket(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.kernel import RequestPortError, daemon_request_once
-    from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.core.app.application import DaemonApplication
+    from mobe.kernel import RequestPortError, daemon_request_once
+    from mobe.core.app.daemon_wiring import daemon_dependencies
 
     state = tmp_path / "state"
     state.mkdir()
     app = DaemonApplication(state_dir=state, socket_path=state / "daemon.sock",
-        node_id="network-catalog-test", hyprial_home=tmp_path / "home", **daemon_dependencies())
+        node_id="network-catalog-test", mobe_home=tmp_path / "home", **daemon_dependencies())
     app._inbox = app._harnesses = app._presence = object()
     app._runtime = object()
     app._restore_done.set()

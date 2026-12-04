@@ -6,7 +6,7 @@
 “必须改”与 7 条“应该改”的处理见 §8。阶段 C 中发现本文有错时，改本文并在 §8 追加一行，不在
 各工作包里各自变通。
 
-路径均相对仓库根；`orgfs/` 指 `src/hyprial/daemon/impl/orgfs/`。基线：`intg/orgfs-minimal`
+路径均相对仓库根；`orgfs/` 指 `src/mobe/core/edge/adapters/storage/replicated_spaces/`。基线：`intg/orgfs-minimal`
 `ef30e69ed9`。证据等级：**[码]** 读代码确认；**[推]** 推断。
 
 ## 0. 读码结论：`network/`、`mesh.py`、`composition/directory.py`
@@ -310,7 +310,7 @@ class StateStore(Protocol):
 `reason` 区分原因：`legacy-journal`（旧布局）、`unknown-space-json`（`space.json` 不是 v3 对象）、
 `space-id-mismatch`（`spaceId` 与目录名不符）、`corrupt-file`（魔数不认识，或 CRC 正确但形状不对
 的 `batch.pending`；带 `path`）。这几种情况同样只拒绝该空间、不改写任何文件。`ORGFS_LAYOUT_UNSUPPORTED`
-在阶段 D 接入 daemon 时登记进错误码表（`src/hyprial/error/codes.py` 与 kernel 的再导出），并重生
+在阶段 D 接入 daemon 时登记进错误码表（`src/mobe/error/codes.py` 与 kernel 的再导出），并重生
 相关生成物。
 
 ## 3. 成员、作者与远端准入（B.3）

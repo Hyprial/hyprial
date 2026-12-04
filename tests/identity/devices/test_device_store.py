@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.device import (
+from mobe.core.domain.cells.kinds.user.device import (
     address_path,
     device_key_path,
     device_record_path,
     read_device_record,
     write_device_record,
 )
-from hyprial.identity.impl.device.models import DeviceRecord
+from mobe.core.domain.cells.kinds.user.device.models import DeviceRecord
 
 
 def _record() -> DeviceRecord:

@@ -1,13 +1,13 @@
-"PR #332 F4② tripwire: no second transient-judgment system.\n\nThe ruling (spec-pr332-fixes §F4 ②, Allen 2026-09-03): transiency is judged\nby ``except TransientDaemonError`` (or a registered subclass) -- one\nhierarchy in contracts/ipc_errors.py, one registration point, both ends.\nAny of the following reintroduces a SECOND judgment system and turns this\nfile red:\n\n1. a string literal of a registered transient code anywhere in product\n   code (``src/hyprial`` or ``contract/e2e``) outside the registry\n   module -- the old ``TRANSIENT_DAEMON_CODES`` tuple shape included;\n2. a comparison against ``<expr>.code`` that mentions a transient code\n   (literal or registry constant) -- the old\n   ``if error.code != ipc_errors.DAEMON_RESTORING`` shape;\n3. minting a transient code through a GENERIC error constructor\n   (``DaemonRequestError`` / ``CliError`` / ``DaemonRequestRejected``)\n   instead of the registered subclass -- the shape the daemon's restore\n   gate used before the mint became the class.\n\nScope: ``src/hyprial`` and ``contract/e2e`` (product code and the\nfourth client, the e2e runner).  ``tests/`` and ``contract/cli-blackbox``\nare assertion surfaces -- they verify rendered codes and are allowed to\nspell them, exactly as ``tests/daemon/ipc/error/test_ipc_error_code_registry.py`` allows.\n"
+"PR #332 F4② tripwire: no second transient-judgment system.\n\nThe ruling (spec-pr332-fixes §F4 ②, Allen 2026-09-03): transiency is judged\nby ``except TransientDaemonError`` (or a registered subclass) -- one\nhierarchy in contracts/ipc_errors.py, one registration point, both ends.\nAny of the following reintroduces a SECOND judgment system and turns this\nfile red:\n\n1. a string literal of a registered transient code anywhere in product\n   code (``src/mobe`` or ``contract/e2e``) outside the registry\n   module -- the old ``TRANSIENT_DAEMON_CODES`` tuple shape included;\n2. a comparison against ``<expr>.code`` that mentions a transient code\n   (literal or registry constant) -- the old\n   ``if error.code != ipc_errors.DAEMON_RESTORING`` shape;\n3. minting a transient code through a GENERIC error constructor\n   (``DaemonRequestError`` / ``CliError`` / ``DaemonRequestRejected``)\n   instead of the registered subclass -- the shape the daemon's restore\n   gate used before the mint became the class.\n\nScope: ``src/mobe`` and ``contract/e2e`` (product code and the\nfourth client, the e2e runner).  ``tests/`` and ``contract/cli-blackbox``\nare assertion surfaces -- they verify rendered codes and are allowed to\nspell them, exactly as ``tests/daemon/ipc/error/test_ipc_error_code_registry.py`` allows.\n"
 
 from __future__ import annotations
 
 import ast
 from pathlib import Path
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
-SRC = Path(__file__).resolve().parents[4] / 'src/hyprial'
+SRC = Path(__file__).resolve().parents[4] / 'src/mobe'
 CONTRACT_SCENARIOS = Path(__file__).resolve().parents[4] / 'contract/e2e'
 REGISTRY_FILE = SRC / "error" / "codes.py"
 

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.delivery import (
+from mobe.core.domain.messaging.delivery import (
     DEFAULT_BODY_RETENTION_MS,
     MIN_BODY_RETENTION_MS,
     SOURCE_INBOX,
@@ -28,7 +28,7 @@ from hyprial.daemon.impl.delivery import (
     payload_sha256,
     text_sha256,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
@@ -36,7 +36,7 @@ from hyprial.daemon.impl.inbox import (
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.kernel import DISPATCH_MESSAGE_PREFIX, MessageClass
+from mobe.kernel import DISPATCH_MESSAGE_PREFIX, MessageClass
 from tests.support.actor_hosts import new_actor_host
 
 READER = "agent:op:node-1:reader"

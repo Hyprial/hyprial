@@ -1,7 +1,7 @@
 """New-machine ``init`` and ``login --dry-run`` on homes with no account.
 
-Decision: daemon-first-z5-cli-init-20261119.  ``hyprial init`` never signs in: on a
-home with no account it starts the bootstrap daemon and says ``hyprial login`` is
+Decision: daemon-first-z5-cli-init-20261119.  ``mobe init`` never signs in: on a
+home with no account it starts the bootstrap daemon and says ``mobe login`` is
 next.  ``run_login`` and ``_run_login_cli_flow`` are replaced by recorders that
 fail the test, the launch primitive is a recorder, and nothing here contacts an
 identity service.  The first login itself is covered in ``tests/shell/login/
@@ -20,12 +20,12 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
-from hyprial.daemon.impl.configuration.identity import resolve_node_owner
-from hyprial.kernel import DaemonLaunchResult, ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.configuration.identity import resolve_node_owner
+from mobe.kernel import DaemonLaunchResult, ipc_errors
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 
 BOOTSTRAP = {
     "running": True,
@@ -40,7 +40,7 @@ LOGIN_KEYS = ("identity", "device", "verificationUri", "userCode")
 
 @pytest.fixture(autouse=True)
 def _service_doctor_unconfigured(monkeypatch: pytest.MonkeyPatch) -> None:
-    import hyprial.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     monkeypatch.setattr(
         service_module,
@@ -65,27 +65,27 @@ def _ownerless_environment(
 ) -> dict[str, str]:
     """Remove both owner cells supplied by the suite's autouse fixture."""
 
-    fixture_home = Path(os.environ["HYPRIAL_HOME"])
+    fixture_home = Path(os.environ["MOBE_HOME"])
     (fixture_home / "settings.json").unlink(missing_ok=True)
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
-    monkeypatch.setenv("HYPRIAL_ZENOH_LISTEN", _free_endpoint())
-    monkeypatch.setenv("HYPRIAL_ZENOH_CONNECT", "")
-    monkeypatch.setenv("HYPRIAL_NODE_ID", "onboarding-test")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_ZENOH_LISTEN", _free_endpoint())
+    monkeypatch.setenv("MOBE_ZENOH_CONNECT", "")
+    monkeypatch.setenv("MOBE_NODE_ID", "onboarding-test")
     monkeypatch.delenv("HARNESS_SOCKET_PATH", raising=False)
 
     with pytest.raises(ValueError, match="user identity is not set"):
-        resolve_node_owner({"HYPRIAL_HOME": str(home)}, hyprial_home=home)
+        resolve_node_owner({"MOBE_HOME": str(home)}, mobe_home=home)
 
     return {
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(state),
-        "HYPRIAL_PEER_DISCOVERY": "0",
-        "HYPRIAL_ZENOH_LISTEN": os.environ["HYPRIAL_ZENOH_LISTEN"],
-        "HYPRIAL_ZENOH_CONNECT": "",
-        "HYPRIAL_NODE_ID": "onboarding-test",
+        "MOBE_PEER_DISCOVERY": "0",
+        "MOBE_ZENOH_LISTEN": os.environ["MOBE_ZENOH_LISTEN"],
+        "MOBE_ZENOH_CONNECT": "",
+        "MOBE_NODE_ID": "onboarding-test",
     }
 
 
@@ -123,17 +123,17 @@ def test_init_on_an_ownerless_home_starts_bootstrap_and_never_logs_in(
     monkeypatch.setattr(_cli_get_services(), "_launch_daemon_process", launch)
 
     result = CliRunner().invoke(
-        _cli_root_app, ["init", "--listen", env["HYPRIAL_ZENOH_LISTEN"], "--json"], env=env
+        _cli_root_app, ["init", "--listen", env["MOBE_ZENOH_LISTEN"], "--json"], env=env
     )
 
     assert result.exit_code == 0, (result.stdout, result.stderr)
     payload = json.loads(result.stdout)
     assert payload["ok"] is True and payload["started"] is True and payload["alreadyRunning"] is False
     assert payload["phase"] == "bootstrap" and payload["owner"] is None and payload["pid"] == 4242
-    assert payload["nextSteps"] == ["hyprial login"]
+    assert payload["nextSteps"] == ["mobe login"]
     for key in LOGIN_KEYS:
         assert key not in payload
-    assert len(launches) == 1 and launches[0]["listen"] == env["HYPRIAL_ZENOH_LISTEN"]
+    assert len(launches) == 1 and launches[0]["listen"] == env["MOBE_ZENOH_LISTEN"]
     assert home.is_dir()
     assert not (home / "settings.json").exists() or "owner" not in json.loads(
         (home / "settings.json").read_text("utf-8")
@@ -152,7 +152,7 @@ def test_init_in_human_mode_says_login_is_next(monkeypatch: pytest.MonkeyPatch, 
     result = CliRunner().invoke(_cli_root_app, ["init"], env=env)
 
     assert result.exit_code == 0, (result.stdout, result.stderr)
-    assert "hyprial login" in result.stderr
+    assert "mobe login" in result.stderr
 
 
 @pytest.mark.parametrize(
@@ -186,9 +186,9 @@ def test_init_with_owner_preserves_launch_shape_without_calling_login(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     home, state = tmp_path / "home", tmp_path / "state"
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.setenv("HYPRIAL_OWNER", "e2e")
+    monkeypatch.setenv("MOBE_OWNER", "e2e")
     _no_daemon(monkeypatch)
     monkeypatch.setattr(_cli_get_services(), "_initialize_org_context", lambda: None)
     _never_logs_in(monkeypatch)

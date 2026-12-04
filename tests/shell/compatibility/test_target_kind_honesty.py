@@ -32,25 +32,25 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.configuration.identity import (
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.configuration.identity import (
     DELIVERABLE_TARGET_KINDS,
     classify_target_identity,
     target_deliverable,
 )
-from hyprial.kernel.impl.primitives.uri import TARGET_KINDS
-from hyprial.daemon.impl.inbox import (
+from mobe.kernel.impl.primitives.uri import TARGET_KINDS
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxService,
     MemoryDeliveryTransport,
     ZenohInboxEndpoint,
 )
-from hyprial.daemon.impl.route_registration import RouteRegistrationClient, RouteRegistrationIo
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.route_registration import RouteRegistrationClient, RouteRegistrationIo
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 NODE = "node-1"
 OWNER = "op"
@@ -585,7 +585,7 @@ def _targets_payload() -> dict[str, object]:
 def test_targets_default_output_is_a_table_not_a_python_repr(
     monkeypatch: Any,
 ) -> None:
-    """The default rendering is a plain-text table in the `hyprial agent top` style."""
+    """The default rendering is a plain-text table in the `mobe agent top` style."""
 
     monkeypatch.setattr(
         _cli_support, "_daemon_request", lambda *_a, **_k: _targets_payload()

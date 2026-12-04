@@ -19,12 +19,12 @@ import uuid
 
 import pytest
 
-from hyprial.kernel.impl.contracts.daemon.ipc_errors import DaemonRequestError
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.orgfs.api import ORGFS_ERROR_CODES, OrgFsError
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.kernel.impl.primitives.uri import canonical_orgfs_uri, parse_orgfs_uri
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.kernel.impl.contracts.daemon.ipc_errors import DaemonRequestError
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.adapters.storage.replicated_spaces.api import ORGFS_ERROR_CODES, OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.kernel.impl.primitives.uri import canonical_orgfs_uri, parse_orgfs_uri
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 OWNER = "owner@example.com"
 
@@ -39,7 +39,7 @@ def _application(tmp_path) -> DaemonApplication:
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "daemon.sock",
         node_id="node-a",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner=OWNER,
     **_deep_module_daemon_dependencies())
     application._transport = _FakeTransport()  # type: ignore[assignment]
@@ -266,7 +266,7 @@ def _scan_error_codes(src):
 
     import ast
 
-    from hyprial.kernel.impl.contracts.daemon import ipc_errors
+    from mobe.kernel.impl.contracts.daemon import ipc_errors
 
     codes: set[str] = set()
     relays: set[tuple[str, str, str]] = set()
@@ -320,7 +320,7 @@ def test_orgfs_error_code_registry_covers_every_raised_code() -> None:
 
     from pathlib import Path
 
-    src = Path(__file__).resolve().parents[4] / "src/hyprial/daemon/impl/orgfs"
+    src = Path(__file__).resolve().parents[4] / "src/mobe/core/edge/adapters/storage/replicated_spaces"
     codes, relays, files = _scan_error_codes(src)
 
     assert "cross-space-uri" in codes, "the multi-line cross-space-uri raise must be seen"
@@ -343,7 +343,7 @@ def test_the_error_code_scan_sees_each_producer_shape(tmp_path) -> None:
     source = tmp_path / "sync"
     source.mkdir()
     (source / "probe.py").write_text(
-        "from hyprial.kernel import ORGFS_LAYOUT_UNSUPPORTED, ipc_errors\n"
+        "from mobe.kernel import ORGFS_LAYOUT_UNSUPPORTED, ipc_errors\n"
         "SyncError('brand-new-code', 'x')\n"
         "StoreError(ORGFS_LAYOUT_UNSUPPORTED, 'x')\n"
         "OrgFsError('a' if flag else ipc_errors.ORGFS_INVALID_URI)\n"

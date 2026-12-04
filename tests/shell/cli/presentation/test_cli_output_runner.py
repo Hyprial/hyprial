@@ -6,10 +6,10 @@ import sys
 import typer
 from typer.testing import CliRunner
 
-import hyprial.shell.impl.cli.runtime.entry as cli
-from hyprial.shell.impl.cli.commands.common.services import get_services
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry as cli
+from mobe.cli.commands.common.services import get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
 
 
 def _probe_app(raised: BaseException) -> typer.Typer:
@@ -37,7 +37,7 @@ def test_typer_exit_inside_an_operation_keeps_its_code_and_prints_nothing():
 
 def test_abort_inside_an_operation_reaches_main_as_aborted(monkeypatch, capsys):
     monkeypatch.setattr(cli, "app", _probe_app(typer.Abort()))
-    monkeypatch.setattr(sys, "argv", ["hyprial", "--json"])
+    monkeypatch.setattr(sys, "argv", ["mobe", "--json"])
     try:
         cli.main()
     except SystemExit as exit_:
@@ -49,9 +49,9 @@ def test_abort_inside_an_operation_reaches_main_as_aborted(monkeypatch, capsys):
 
 
 def test_managed_worker_without_binding_emits_exactly_one_json_value(monkeypatch):
-    monkeypatch.setenv("HYPRIAL_MANAGED_WORKER", "1")
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
-    monkeypatch.delenv("HYPRIAL_WORKER_SESSION_REF", raising=False)
+    monkeypatch.setenv("MOBE_MANAGED_WORKER", "1")
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
+    monkeypatch.delenv("MOBE_WORKER_SESSION_REF", raising=False)
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda *a, **k: {"ok": True})
     result = CliRunner().invoke(_cli_root_app, ["workflow", "inspect", "wf-x", "--json"])
     assert result.exit_code == 1

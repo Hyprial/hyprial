@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import legacy
-from hyprial.identity import ProviderKeys
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.adapters.provider.provider_key_management import legacy
+from mobe.identity import ProviderKeys
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 GRANT = {
     "actor": "alpha", "grantId": "slot", "source": "user-provider", "entryId": "deepseek",
@@ -69,7 +69,7 @@ def test_a_legacy_gate_file_is_not_handled_before_any_param_read(
     if text is not None:
         _settings(tmp_path, text)
     app = make_app(None)
-    app.hyprial_home = tmp_path
+    app.mobe_home = tmp_path
 
     assert legacy.dispatch(app, method, _Poison()) is legacy.NOT_HANDLED
     assert registry.resolutions == []
@@ -83,7 +83,7 @@ def test_an_open_gate_with_an_unavailable_store_refuses_instead_of_falling_back(
     _settings(tmp_path, '{"providerKeys": {"authority": "owner-keys"}}')
     registry.add("alpha")
     app = make_app(None)
-    app.hyprial_home = tmp_path
+    app.mobe_home = tmp_path
 
     with pytest.raises(DaemonRequestError) as refused:
         legacy.dispatch(app, method, dict(params))
@@ -97,7 +97,7 @@ def test_an_open_gate_with_an_unavailable_store_refuses_instead_of_falling_back(
 def test_an_injected_service_whose_store_is_unavailable_refuses(
     method: str, params: dict, code: str, registry, make_app, new_service, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hyprial.daemon.impl.provider_keys import context
+    from mobe.core.edge.adapters.provider.provider_key_management import context
 
     def unavailable(app):
         raise ProviderKeys.Error(ipc_errors.PROVIDER_STORE_UNAVAILABLE)
@@ -124,7 +124,7 @@ def test_a_damaged_gate_file_refuses_instead_of_falling_back(
     _settings(tmp_path, text)
     registry.add("alpha")
     app = make_app(None)
-    app.hyprial_home = tmp_path
+    app.mobe_home = tmp_path
 
     with pytest.raises(DaemonRequestError) as refused:
         legacy.dispatch(app, method, dict(params))
@@ -136,7 +136,7 @@ def test_a_damaged_gate_file_refuses_instead_of_falling_back(
 def test_the_adapter_uses_the_single_storage_gate_reader(
     method: str, registry, inventory, make_app, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hyprial.daemon.impl.provider_keys.storage import gate
+    from mobe.core.edge.adapters.provider.provider_key_management.storage import gate
 
     homes = []
 
@@ -147,7 +147,7 @@ def test_the_adapter_uses_the_single_storage_gate_reader(
     monkeypatch.setattr(gate, "authority", spy)
     _settings(tmp_path, '{"providerKeys": {"authority": "owner-keys"}}')
     app = make_app(None)
-    app.hyprial_home = tmp_path
+    app.mobe_home = tmp_path
 
     assert legacy.dispatch(app, method, _Poison()) is legacy.NOT_HANDLED
     assert homes == [tmp_path]
@@ -165,7 +165,7 @@ def test_the_adapter_uses_the_single_storage_gate_reader(
 def test_an_open_gate_with_a_broken_owner_context_never_falls_back(
     method: str, params: dict, code: str, registry, make_app, new_service, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hyprial.daemon.impl.provider_keys import context
+    from mobe.core.edge.adapters.provider.provider_key_management import context
 
     def broken(app):
         raise ProviderKeys.Error(ipc_errors.USER_KEY_UNBOUND)

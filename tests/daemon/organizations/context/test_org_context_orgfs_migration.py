@@ -8,27 +8,27 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.adapters.lark.inbound.commands import _org_context_summary
-from hyprial.kernel.impl.contracts.daemon import ipc_errors
-from hyprial.kernel.impl.contracts.daemon.ipc_errors import DaemonRequestError
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.org.document import parse_document, serialize_document, validate_document
-from hyprial.daemon.impl.org.mesh import OrgFetchResult
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.org.network.ipc import _invalid_device_diagnostics
-from hyprial.daemon.impl.org.orgfs_migration import (
+from mobe.core.edge.adapters.platform.lark.inbound.commands import _org_context_summary
+from mobe.kernel.impl.contracts.daemon import ipc_errors
+from mobe.kernel.impl.contracts.daemon.ipc_errors import DaemonRequestError
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.cells.kinds.org.document import parse_document, serialize_document, validate_document
+from mobe.core.domain.cells.kinds.org.mesh import OrgFetchResult
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.kinds.org.network.ipc import _invalid_device_diagnostics
+from mobe.core.domain.cells.kinds.org.orgfs_migration import (
     ORG_CONTEXT_SPACE_NAME,
     OrgMigrationError,
     write_org_fetch_source,
 )
-from hyprial.daemon.impl.org.store import OrgContextStore
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.identity.impl.org_directory import DirectoryDevice, directory_device_path
-from hyprial.kernel.impl.primitives.uri import parse_orgfs_uri
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.domain.cells.kinds.org.store import OrgContextStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.domain.cells.kinds.org.org_directory import DirectoryDevice, directory_device_path
+from mobe.kernel.impl.primitives.uri import parse_orgfs_uri
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 CORRUPT_ESCAPED = (
@@ -74,7 +74,7 @@ class _Presence:
 def _document(version: int, publisher: str = "alice") -> str:
     return serialize_document(
         parse_document(
-            f"""# Harness Bridge organization
+            f"""# mobe organization
 
 Candidate version {version}.
 
@@ -103,7 +103,7 @@ def _application(tmp_path: Path) -> DaemonApplication:
     application = DaemonApplication(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state" / "daemon.sock",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         node_id="node-a",
         owner="owner",
     **_deep_module_daemon_dependencies())
@@ -153,7 +153,7 @@ def _close(application: DaemonApplication) -> None:
 
 
 def _enable_m1(application: DaemonApplication) -> None:
-    write_org_fetch_source("orgfs", application.hyprial_home)
+    write_org_fetch_source("orgfs", application.mobe_home)
 
 
 def test_member_controlled_invalid_candidate_name_is_skipped_with_one_warning(
@@ -190,7 +190,7 @@ def test_morg_1_bad_candidates_never_change_accepted_slot(tmp_path: Path) -> Non
     application = _application(tmp_path)
     try:
         space_id = _space(application)
-        store = OrgContextStore(application.hyprial_home)
+        store = OrgContextStore(application.mobe_home)
         store.adopt(parse_document(_document(1)))
         accepted_before = store.accepted_path.read_bytes()
         fs = application._require_orgfs_runtime().facade
@@ -278,7 +278,7 @@ def test_morg_2_publish_failure_keeps_adoption_and_restart_retry_is_idempotent(
         runtime = application._require_orgfs_runtime()
         incoming = tmp_path / "incoming.md"
         incoming.write_text(_document(2), encoding="utf-8")
-        monkeypatch.setenv("HYPRIAL_HOME", str(application.hyprial_home))
+        monkeypatch.setenv("MOBE_HOME", str(application.mobe_home))
         monkeypatch.setenv("HARNESS_STATE_DIR", str(application.state_dir))
         original_write = runtime.facade.write_text
 
@@ -308,7 +308,7 @@ def test_morg_2_publish_failure_keeps_adoption_and_restart_retry_is_idempotent(
         assert payload["adopted"] is True
         assert payload["published"] is True
         assert payload["orgfsPublished"] is False
-        store = OrgContextStore(application.hyprial_home)
+        store = OrgContextStore(application.mobe_home)
         assert store.load_accepted().meta.version == 2
         assert store.publish_pending_path.is_file()
         assert "version=2" in _org_context_summary(store.accepted_path)
@@ -360,14 +360,14 @@ def test_morg_3_interrupted_fetch_restart_has_no_duplicate_pending(
         monkeypatch.setattr(bridge, "_stage_candidate", interrupted)
         with pytest.raises(RuntimeError, match="simulated daemon death"):
             application.handle("org.fetch", {"timeoutSeconds": 0.2})
-        assert len(OrgContextStore(application.hyprial_home).list_pending()) == 1
+        assert len(OrgContextStore(application.mobe_home).list_pending()) == 1
 
         runtime.close()
         application._orgfs_runtime = None
         application._org_context_bridge = None
         result = application.handle("org.fetch", {"timeoutSeconds": 0.2})
         assert result["receivedCount"] == 2
-        assert len(OrgContextStore(application.hyprial_home).list_pending()) == 2
+        assert len(OrgContextStore(application.mobe_home).list_pending()) == 2
     finally:
         _close(application)
 
@@ -376,7 +376,7 @@ def test_morg_4_lark_summary_bytes_are_phase_invariant(tmp_path: Path) -> None:
     application = _application(tmp_path)
     try:
         _space(application)
-        store = OrgContextStore(application.hyprial_home)
+        store = OrgContextStore(application.mobe_home)
         store.adopt(parse_document(_document(4)))
         accepted_bytes = store.accepted_path.read_bytes()
         before = _org_context_summary(store.accepted_path).encode()
@@ -406,7 +406,7 @@ def test_morg_5_m1_to_m0_switch_preserves_dual_path_and_no_duplicates(
         runtime.facade.write_text(space_id, "candidates/bob.md", _document(3, "bob"))
         _enable_m1(application)
         assert application.handle("org.fetch", {})["receivedCount"] == 2
-        store = OrgContextStore(application.hyprial_home)
+        store = OrgContextStore(application.mobe_home)
 
         class _MeshEndpoint(_Endpoint):
             def fetch(self, **kwargs: Any) -> OrgFetchResult:
@@ -420,14 +420,14 @@ def test_morg_5_m1_to_m0_switch_preserves_dual_path_and_no_duplicates(
         endpoint = _MeshEndpoint()
         application._org_endpoint = endpoint  # type: ignore[assignment]
         application._presence = _Presence("node-b", "node-c")  # type: ignore[assignment]
-        write_org_fetch_source("mesh", application.hyprial_home)
+        write_org_fetch_source("mesh", application.mobe_home)
         assert application.handle("org.fetch", {})["receivedCount"] == 2
         assert len(endpoint.calls) == 1
-        write_org_fetch_source("orgfs", application.hyprial_home)
+        write_org_fetch_source("orgfs", application.mobe_home)
         assert application.handle("org.fetch", {})["receivedCount"] == 2
         assert len(store.list_pending()) == 2
 
-        monkeypatch.setenv("HYPRIAL_HOME", str(application.hyprial_home))
+        monkeypatch.setenv("MOBE_HOME", str(application.mobe_home))
         refused_m2 = CliRunner().invoke(
             _cli_root_app,
             ["config", "set", "org.fetchSource", "m2", "--json"],
@@ -654,7 +654,7 @@ def test_m0_publish_pending_digest_matches_accepted_bytes(tmp_path: Path) -> Non
 
     application = _application(tmp_path)
     try:
-        store = OrgContextStore(application.hyprial_home)
+        store = OrgContextStore(application.mobe_home)
         store.adopt(parse_document(_document(9)))
         before = store.accepted_path.read_bytes()
         assert application.handle("org.publish", {})["orgfsPublished"] is False
@@ -669,7 +669,7 @@ def test_m1_requires_joined_space_and_config_switch_is_public_cli(
 ) -> None:
     application = _application(tmp_path)
     try:
-        monkeypatch.setenv("HYPRIAL_HOME", str(application.hyprial_home))
+        monkeypatch.setenv("MOBE_HOME", str(application.mobe_home))
         monkeypatch.setenv("HARNESS_STATE_DIR", str(application.state_dir))
         configured = CliRunner().invoke(
             _cli_root_app,
@@ -682,7 +682,7 @@ def test_m1_requires_joined_space_and_config_switch_is_public_cli(
         with pytest.raises(DaemonRequestError) as failure:
             application.handle("org.fetch", {"timeoutSeconds": 0.2})
         assert failure.value.code == ipc_errors.ORG_SPACE_NOT_JOINED
-        assert failure.value.data == {"hint": "hyprial org fs space join <spaceId>"}
+        assert failure.value.data == {"hint": "mobe org fs space join <spaceId>"}
 
         rolled_back = CliRunner().invoke(
             _cli_root_app,
@@ -722,7 +722,7 @@ def test_morg_provenance_names_the_node_whose_text_was_staged(
 
         application.handle("org.fetch", {"timeoutSeconds": 0.2})
 
-        pending = OrgContextStore(application.hyprial_home).list_pending()
+        pending = OrgContextStore(application.mobe_home).list_pending()
         assert swapped, "the swap must have happened during staging"
         staged = [record for record in pending if record.publisher == "good"]
         assert len(staged) == 1
@@ -745,7 +745,7 @@ def test_creating_the_context_space_mirrors_accepted_bytes(
 
     application = _application(tmp_path)
     try:
-        store = OrgContextStore(application.hyprial_home)
+        store = OrgContextStore(application.mobe_home)
         store.adopt(parse_document(_document(8)))
         accepted = store.accepted_path.read_bytes()
         created = application.handle("orgfs.create", {"name": name})

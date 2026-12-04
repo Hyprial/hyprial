@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import uuid
 
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.daemon.impl.cells.reconcile import (
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.domain.cells.reconcile import (
     CellReconcileCoordinator,
     CellReconcileState,
     DictLocalMemberFacts,
@@ -15,7 +15,7 @@ from hyprial.daemon.impl.cells.reconcile import (
     MemberEffectIntent,
     ReconcileMemberPhase,
 )
-from hyprial.kernel import subject_cell_id
+from mobe.kernel import subject_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import authority_for
 
 OWNER_AUTHORITY = authority_for("user:owner1")

@@ -33,7 +33,7 @@ def _catalog(root: Path, *methods: str) -> None:
     _write(
         root,
         "contract/daemon-request/openapi.json",
-        json.dumps({"x-hyprial-methods": [{"name": name} for name in names]}),
+        json.dumps({"x-mobe-methods": [{"name": name} for name in names]}),
     )
 
 
@@ -60,9 +60,9 @@ def _git(root: Path, *args: str) -> str:
 
 def test_registered_direct_and_wrapper_requests_do_not_raise_method_findings(tmp_path: Path) -> None:
     _catalog(tmp_path)
-    _write(
+    source = _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/cli/commands/demo.py",
         '''import typer
 
 app = typer.Typer()
@@ -85,12 +85,16 @@ def demo():
     assert "dynamic-method" not in kinds
     assert "command-without-request" not in kinds
 
+    with source.open("a", encoding="utf-8") as stream:
+        stream.write('\n_call("unknown.method", {})\n')
+    assert GATE.scan(tmp_path)["summary"].get("undeclared-method") == 1
+
 
 def test_unknown_dynamic_loop_and_fanout_requests_are_findings(tmp_path: Path) -> None:
     _catalog(tmp_path)
     _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/cli/commands/demo.py",
         '''import typer
 
 app = typer.Typer()
@@ -118,7 +122,7 @@ def test_keyword_method_argument_is_checked(tmp_path: Path) -> None:
     _catalog(tmp_path)
     _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/cli/commands/demo.py",
         '''def lookup(method):
     services.runtime.request(method="agent.list", params={})
     services.runtime.request(method="unknown.method", params={})
@@ -135,11 +139,11 @@ def test_equivalent_import_mutation_and_process_forms_are_findings(tmp_path: Pat
     _catalog(tmp_path)
     _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/cli/commands/demo.py",
         '''import os
 import shutil
 import tempfile
-from hyprial import daemon
+from mobe import daemon
 from subprocess import Popen
 
 
@@ -149,7 +153,7 @@ def mutate():
     tempfile.mkstemp()
     tempfile.TemporaryDirectory()
     os.link("source", "target")
-    __import__("hyprial.identity")
+    __import__("mobe.identity")
     __import__(daemon.__name__)
     return daemon, Popen
 ''',
@@ -166,10 +170,10 @@ def test_backend_authority_file_and_process_sites_are_findings(tmp_path: Path) -
     _catalog(tmp_path)
     _write(
         tmp_path,
-        "src/hyprial/shell/impl/gui/live/backend.py",
+        "src/mobe/gui/adapter/operations/demo.py",
         '''import sqlite3
 import subprocess
-from hyprial.daemon import PacReactor
+from mobe.daemon import PacReactor
 
 
 def mutate(path):
@@ -216,7 +220,7 @@ def test_baseline_is_shrink_only_and_a_new_finding_cannot_be_absorbed(tmp_path: 
     _catalog(tmp_path)
     source = _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/cli/commands/demo.py",
         'services.runtime.request("agent.list", {})\n',
     )
     baseline = tmp_path / GATE.BASELINE_RELATIVE_PATH
@@ -244,7 +248,7 @@ def test_base_comparison_rejects_growth_even_when_the_head_ledger_is_edited(tmp_
     _catalog(tmp_path)
     source = _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/cli/commands/demo.py",
         'services.runtime.request("agent.list", {})\n',
     )
     baseline = tmp_path / GATE.BASELINE_RELATIVE_PATH
@@ -254,7 +258,7 @@ def test_base_comparison_rejects_growth_even_when_the_head_ledger_is_edited(tmp_
     _git(tmp_path, "commit", "-qm", "base")
 
     source.write_text(
-        source.read_text(encoding="utf-8") + "from hyprial.daemon import PacReactor\n",
+        source.read_text(encoding="utf-8") + "from mobe.daemon import PacReactor\n",
         encoding="utf-8",
     )
     baseline.write_text(
@@ -268,11 +272,53 @@ def test_base_comparison_rejects_growth_even_when_the_head_ledger_is_edited(tmp_
     assert "ledger-growth" in _kinds(report)
 
 
+@pytest.mark.parametrize("tree", ("cli/commands", "gui/adapter"))
+def test_base_comparison_projects_only_the_pinned_legacy_ledger(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tree: str,
+) -> None:
+    _catalog(tmp_path)
+    relative = f"src/mobe/{tree}/demo.py"
+    source = _write(tmp_path, relative, "from mobe.daemon import PacReactor\n")
+    findings = GATE.scan(tmp_path)["findings"]
+    assert findings == [{
+        "kind": "backend-import", "path": relative, "subject": "mobe.daemon:PacReactor", "count": 1,
+    }]
+    historical = [{**findings[0], "path": f"src/mobe/shell/impl/{tree}/demo.py"}]
+    baseline = _write(
+        tmp_path, GATE.BASELINE_RELATIVE_PATH, json.dumps(GATE._baseline_document(historical)),
+    )
+    old_digest = GATE._digest(baseline)
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "commit", "-qm", "legacy reviewed ledger")
+    baseline.unlink()
+    assert GATE.write_baseline(tmp_path, baseline)["status"] == "PASS"
+    unrecognized = GATE.check(tmp_path, baseline, base_ref="HEAD", base_branch="dev")
+    assert set(_kinds(unrecognized)) == {"base-architecture-growth", "ledger-growth"}
+
+    monkeypatch.setattr(GATE, "PRE_CORE_BASELINE_SHA256", GATE.PRE_CORE_BASELINE_SHA256 | {old_digest})
+    projected = GATE.check(tmp_path, baseline, base_ref="HEAD", base_branch="dev")
+    assert projected["status"] == "PASS", projected
+    assert projected["firstSeedUsed"] is False
+
+    with source.open("a", encoding="utf-8") as stream:
+        stream.write("from mobe.daemon import PacReactor\n")
+    baseline.write_text(
+        json.dumps(GATE._baseline_document(GATE.scan(tmp_path)["findings"])), encoding="utf-8",
+    )
+    growth = GATE.check(tmp_path, baseline, base_ref="HEAD", base_branch="dev")
+    assert growth["status"] == "FAIL"
+    assert set(_kinds(growth)) == {"base-architecture-growth", "ledger-growth"}
+    assert {(row["path"], row["count"], row["base"]) for row in growth["violations"]} == {
+        (relative, 2, 1),
+    }
+
+
 def test_missing_base_ledger_fails_closed_unless_first_seed_is_explicit(tmp_path: Path) -> None:
     _catalog(tmp_path)
     _write(
         tmp_path,
-        "src/hyprial/shell/impl/cli/commands/demo.py",
+        "src/mobe/cli/commands/demo.py",
         'services.runtime.request("agent.list", {})\n',
     )
     _git(tmp_path, "init", "-q")
@@ -321,9 +367,12 @@ def test_missing_base_ledger_fails_closed_unless_first_seed_is_explicit(tmp_path
 
 
 def test_real_repository_baseline_matches() -> None:
-    report = GATE.check(ROOT, BASELINE)
+    report = GATE.check(ROOT, BASELINE, base_ref="HEAD", base_branch="dev")
 
     assert report["status"] == "PASS", report
+    assert report["firstSeedUsed"] is False
+    for root in ("src/mobe/cli/commands/", "src/mobe/gui/adapter/"):
+        assert any(row["path"].startswith(root) for row in report["findings"]), root
     assert report["summary"]["backend-import"] > 0
     assert report["summary"]["request-fanout"] > 0
 
@@ -332,7 +381,7 @@ def test_real_repository_retired_gui_entries_do_not_reseed_the_ledger() -> None:
     document = json.loads(BASELINE.read_text(encoding="utf-8"))
 
     assert document["version"] == 1
-    assert all(not row["path"].startswith("src/hyprial/shell/impl/gui/live/")
+    assert all(not row["path"].startswith("src/mobe/gui/live/")
                for row in document["findings"])
     assert GATE.REVIEWED_BASELINE_SHA256 == "37a29315ac33988c74e004f00e402256bb71342398d30a5aff3c1e06007ba4eb"
     assert GATE._first_seed_problems(BASELINE, "dev") == [
@@ -344,8 +393,8 @@ def test_legitimate_shrink_passes_existing_base_but_cannot_be_a_new_first_seed(t
     _catalog(tmp_path)
     source = _write(
         tmp_path,
-        "src/hyprial/shell/impl/gui/live/backend.py",
-        "from hyprial.daemon import PacReactor\n",
+        "src/mobe/gui/adapter/operations/demo.py",
+        "from mobe.daemon import PacReactor\n",
     )
     _git(tmp_path, "init", "-q")
     _git(tmp_path, "add", ".")
@@ -562,26 +611,32 @@ def test_real_native_tree_has_exactly_the_reviewed_process_invocations() -> None
 
 
 def test_reviewed_cli_exceptions_are_exactly_tiers_probe_and_offline_capacity() -> None:
-    tiers = "src/hyprial/shell/impl/cli/commands/agent/runtime/tiers.py"
+    tiers = "src/mobe/cli/commands/agent/runtime/tiers.py"
 
     assert GATE.REVIEWED_CLI_EXCEPTIONS == {
-        ("backend-import", tiers, "hyprial.daemon:probe_capabilities"): 1,
+        ("backend-import", tiers, "mobe.daemon:probe_capabilities"): 1,
         ("command-without-request", tiers, "tiers.py"): 1,
-        ("backend-import", "src/hyprial/shell/impl/cli/commands/config/settings.py",
-         "hyprial.daemon:write_model_binding_operation_limit"): 1,
+        ("backend-import", "src/mobe/cli/commands/config/settings.py",
+         "mobe.daemon:write_model_binding_operation_limit"): 1,
     }
     assert not set(GATE.REVIEWED_CLI_EXCEPTIONS) & set(GATE.REVIEWED_NATIVE_EXCEPTIONS)
     assert all(key[1].startswith("clients/native/") for key in GATE.REVIEWED_NATIVE_EXCEPTIONS)
 
 
 def test_offline_capacity_exception_does_not_admit_extra_or_other_imports() -> None:
-    row = {"kind": "backend-import", "path": "src/hyprial/shell/impl/cli/commands/config/settings.py",
-           "subject": "hyprial.daemon:write_model_binding_operation_limit", "count": 1}
-    for change in ({"count": 2}, {"path": "src/hyprial/shell/impl/cli/commands/agent/model/__init__.py"},
-                   {"subject": "hyprial.daemon:ModelBindingStore"}):
+    row = {"kind": "backend-import", "path": "src/mobe/cli/commands/config/settings.py",
+           "subject": "mobe.daemon:write_model_binding_operation_limit", "count": 1}
+    kept, audit = GATE._reviewed_rows([row])
+    assert kept == []
+    assert audit[0]["applied"] == 1
+
+    kept, _ = GATE._reviewed_rows([{**row, "count": 2}])
+    assert kept == [row]
+    for change in ({"path": "src/mobe/cli/commands/agent/model/__init__.py"},
+                   {"subject": "mobe.daemon:ModelBindingStore"}):
         candidate = {**row, **change}
         kept, _ = GATE._reviewed_rows([candidate])
-        assert kept, candidate
+        assert kept == [candidate]
 
 
 def test_real_cli_tree_reports_exactly_the_reviewed_cli_rows() -> None:

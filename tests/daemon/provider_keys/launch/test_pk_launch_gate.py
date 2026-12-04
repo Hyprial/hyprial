@@ -8,9 +8,9 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys.launch import held_slots, launch_resolver
-from hyprial.identity import SecretResolutionError
-from hyprial.kernel import ipc_errors
+from mobe.core.edge.adapters.provider.provider_key_management.launch import held_slots, launch_resolver
+from mobe.identity import SecretResolutionError
+from mobe.kernel import ipc_errors
 
 
 def _write(harness, text: str) -> None:
@@ -26,7 +26,7 @@ def _held(harness, name: str = "worker"):
 
 
 def test_a_home_less_application_is_legacy(harness):
-    harness.app.hyprial_home = None
+    harness.app.mobe_home = None
     harness.service.answer = RuntimeError("must not be called")
     assert _launch(harness) is None and _held(harness) is None
     assert harness.service.calls == []
@@ -113,15 +113,15 @@ def test_unreadable_settings_fail_closed(harness, text):
 
 
 def test_the_environment_cannot_open_the_gate(harness, monkeypatch):
-    monkeypatch.setenv("HYPRIAL_PROVIDER_KEYS_AUTHORITY", "owner-keys")
+    monkeypatch.setenv("MOBE_PROVIDER_KEYS_AUTHORITY", "owner-keys")
     monkeypatch.setenv("PROVIDER_KEYS_AUTHORITY", "owner-keys")
     harness.service.answer = RuntimeError("must not be called")
     assert _launch(harness) is None
 
 
 def test_launch_uses_the_single_storage_gate_reader(harness, monkeypatch):
-    from hyprial.daemon.impl.provider_keys import launch
-    from hyprial.daemon.impl.provider_keys.storage import gate
+    from mobe.core.edge.adapters.provider.provider_key_management import launch
+    from mobe.core.edge.adapters.provider.provider_key_management.storage import gate
 
     homes = []
 
@@ -132,7 +132,7 @@ def test_launch_uses_the_single_storage_gate_reader(harness, monkeypatch):
     monkeypatch.setattr(gate, "authority", spy)
     _write(harness, json.dumps({"providerKeys": {"authority": "owner-keys"}}))
     assert _launch(harness) is None and _held(harness) is None
-    assert homes == [harness.app.hyprial_home, harness.app.hyprial_home]
+    assert homes == [harness.app.mobe_home, harness.app.mobe_home]
     assert not {"_authority", "LEGACY", "OWNER_KEYS"} & set(vars(launch))
 
 

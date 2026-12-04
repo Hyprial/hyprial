@@ -36,14 +36,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import (
+from mobe.core.runtime.agent.desired_state import (
     DesiredState,
     DesiredStateStore,
 )
 
-from hyprial.kernel import DesiredStateError
+from mobe.kernel import DesiredStateError
 
-_SRC = Path(__file__).resolve().parents[5] / 'src/hyprial'
+_SRC = Path(__file__).resolve().parents[5] / 'src/mobe'
 
 
 def test_two_stores_with_different_documents_in_one_dir_fail_loudly(
@@ -72,12 +72,12 @@ def _construction_sites(call: str) -> list[tuple[Path, str]]:
 
     origins = {
         "LifecycleCoordinator": {
-            "daemon/impl/application/actors/lifecycle_ops.py": "daemon/application.py",
+            "core/app/application/actors/lifecycle_ops.py": "daemon/application.py",
         },
         "DesiredStateStore": {
-            "daemon/impl/application/__init__.py": "daemon/application.py",
-            "shell/impl/cli/commands/upgrade/commands.py": "cli.py",
-            "daemon/impl/operations/management.py": "daemon/management.py",
+            "core/app/application/__init__.py": "daemon/application.py",
+            "cli/commands/upgrade/commands.py": "cli.py",
+            "core/app/operations/management.py": "daemon/management.py",
         },
     }.get(call, {})
     grouped: dict[Path, list[str]] = {}
@@ -135,7 +135,7 @@ def test_lifecycle_process_manager_has_exactly_one_construction_site() -> None:
     text = sites[0][1]
     _assert_shared_lifecycle_constructor(text)
 
-    persistence = "\n".join((_SRC / "daemon/impl/state_persistence" / name).read_text(encoding="utf-8")
+    persistence = "\n".join((_SRC / "core/app/state_persistence" / name).read_text(encoding="utf-8")
                             for name in ("authority.py", "ports.py"))
     assert "self.state_db: StateDatabase = desired_store.state_db" in persistence
     assert "self._journal_store = _LifecycleStore(self.state_db)" in persistence
@@ -146,7 +146,7 @@ def test_lifecycle_process_manager_has_exactly_one_construction_site() -> None:
 
 
 def test_lifecycle_topology_guard_rejects_split_db_or_journal() -> None:
-    text = (_SRC / "daemon/impl/application/actors/lifecycle_ops.py").read_text(encoding="utf-8")
+    text = (_SRC / "core/app/application/actors/lifecycle_ops.py").read_text(encoding="utf-8")
     split_db = text.replace(
         "manager = LifecycleCoordinator(\n            self.state_db,",
         "manager = LifecycleCoordinator(\n            StateDatabase(self.state_dir / 'other.sqlite3'),",

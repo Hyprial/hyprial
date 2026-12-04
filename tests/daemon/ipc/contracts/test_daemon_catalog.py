@@ -9,15 +9,15 @@ from dataclasses import replace
 
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog.daemon.catalog import (
+from mobe.core.edge.api.request_catalog.daemon.catalog import (
     DAEMON_CATALOG_SPEC,
     _method_state,
     daemon_catalog_handler,
 )
-from hyprial.daemon.impl.request_catalog.daemon.readiness import READINESS_PROBES
-from hyprial.daemon.impl.request_catalog.message.query import MESSAGE_QUERY_SPEC
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY, MethodRegistry
-from hyprial.kernel import HttpBinding, IdentityBinding, MethodSpecError
+from mobe.core.edge.api.request_catalog.daemon.readiness import READINESS_PROBES
+from mobe.core.edge.api.request_catalog.message.query import MESSAGE_QUERY_SPEC
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY, MethodRegistry
+from mobe.kernel import HttpBinding, IdentityBinding, MethodSpecError
 
 
 class _App:
@@ -149,11 +149,11 @@ def test_the_catalog_method_itself_is_internal_and_not_http_exposed() -> None:
 
 
 def test_router_serves_the_meta_method_before_business_assertions() -> None:
-    from hyprial.daemon.impl.ipc.router import (
+    from mobe.core.edge.api.ipc.router import (
         _RESTORE_GATE_LIGHT_METHODS,
         _IpcDispatchMixin,
     )
-    from hyprial.kernel import ipc_errors
+    from mobe.kernel import ipc_errors
 
     class _Router(_IpcDispatchMixin):
         def __init__(self) -> None:
@@ -204,8 +204,8 @@ def test_the_frozen_declarations_are_exported_once_per_process(monkeypatch) -> N
     catalog; the registry is frozen, so the export is computed once.
     """
 
-    from hyprial.daemon.impl.request_catalog import registry
-    from hyprial.daemon.impl.request_catalog.daemon import catalog
+    from mobe.core.edge.api.request_catalog import registry
+    from mobe.core.edge.api.request_catalog.daemon import catalog
 
     calls: list[int] = []
     real = registry.export_catalog

@@ -1,7 +1,7 @@
-"""``hyprial agent create`` seeds the new agent from the machine default.
+"""``mobe agent create`` seeds the new agent from the machine default.
 
 Decision 1 (Allen, 2026-10-14): a newly created agent takes its provider from
-hyprial. The daemon reports the default on ``agent.create``; the CLI reads the
+mobe. The daemon reports the default on ``agent.create``; the CLI reads the
 operator's host login and seeds through ``agent.provider.login``. Creation never
 fails because of seeding: the result says ``seeded``, ``refused`` or
 ``not-configured`` and the hint names both fixes.
@@ -15,11 +15,11 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import ipc_errors
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 PAYLOAD = b'{"claudeAiOauth": {"accessToken": "test-only"}}\n'
 
@@ -55,8 +55,8 @@ def operator_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.delenv("PI_CODING_AGENT_DIR", raising=False)
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     return home
 
 
@@ -87,8 +87,8 @@ def test_without_a_default_create_prompts_for_either_fix(
     seed = json.loads(result.stdout)["providerSeed"]
     assert seed["state"] == "not-configured"
     hint = " ".join(seed["hint"])
-    assert "hyprial agent provider login <provider> --actor fresh" in hint
-    assert "hyprial agent secret grant fresh" in hint
+    assert "mobe agent provider login <provider> --actor fresh" in hint
+    assert "mobe agent secret grant fresh" in hint
 
 
 def test_without_a_default_the_human_view_prints_the_hint_on_stderr(
@@ -99,7 +99,7 @@ def test_without_a_default_the_human_view_prints_the_hint_on_stderr(
     result = _create()
 
     assert result.exit_code == 0, result.output
-    assert "hyprial agent provider login" in result.stderr
+    assert "mobe agent provider login" in result.stderr
 
 
 def test_with_a_default_create_seeds_the_new_agent(
@@ -120,7 +120,7 @@ def test_with_a_default_create_seeds_the_new_agent(
     assert (sent["actor"], sent["provider"], sent["force"]) == ("fresh", "claude", False)
     seed = json.loads(result.stdout)["providerSeed"]
     assert seed["state"] == "seeded"
-    assert seed["revoke"] == "hyprial agent provider logout claude --actor fresh"
+    assert seed["revoke"] == "mobe agent provider logout claude --actor fresh"
     assert "test-only" not in result.stdout + result.stderr
 
 
@@ -191,7 +191,7 @@ def test_custom_codex_provider_does_not_receive_openai_auth_projection(
         "hint": [
             "the agent selects custom Codex provider deepseek; the machine's "
             "renewable OpenAI auth.json is not projected",
-            "grant its API key: hyprial agent secret grant fresh --source "
+            "grant its API key: mobe agent secret grant fresh --source "
             "user-provider ...",
         ],
     }

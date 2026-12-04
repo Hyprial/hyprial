@@ -12,7 +12,7 @@ provider work can plug in without a daemon-to-provider implementation import.
 contains managed providers, the `asMailbox` role, and the F4 expected
 interactive-session registry (`actor`, `cwd`, `command`, and `source`). A
 schema-v1 state also owns the deprecated shared-channel inventory. Adapter
-bindings live only in agent cell documents (`hyprial agent cell show|apply`,
+bindings live only in agent cell documents (`mobe agent cell show|apply`,
 I6-4); the retired `channelPins` key and the TS-era `legacyConversationPins`
 key are neither read nor written (F1b). A
 legacy provider array is backed up once as `desired-state.json.pre-v1` and
@@ -33,22 +33,22 @@ message state is held by the local SQLite store, so there is no second
 
 ## Home ownership and initialization
 
-`hyprial init` owns HYPRIAL home creation. A first `hyprial login` with no home
+`mobe init` owns MOBE home creation. A first `mobe login` with no home
 runs that same initialization sequence before login and finishes by starting the
 daemon; it does not carry a second home-creation implementation. Other commands
-still fail loudly (`HYPRIAL_HOME_NOT_INITIALIZED`) when the configured home does
-not exist, naming the resolved path and whether it came from the `HYPRIAL_HOME`
-environment variable or the `~/.hyprial` default — a shell pointing at a deleted
+still fail loudly (`MOBE_HOME_NOT_INITIALIZED`) when the configured home does
+not exist, naming the resolved path and whether it came from the `MOBE_HOME`
+environment variable or the `~/.mobe` default — a shell pointing at a deleted
 test home must read as a configuration error, never as an empty-but-healthy bus.
-`hyprial version` is the read-only exception and neither requires nor creates a
+`mobe version` is the read-only exception and neither requires nor creates a
 home.
 
 A running daemon owns its home exclusively through
-`$HYPRIAL_HOME/.active_daemon`: a JSON record with the owner pid, its
+`$MOBE_HOME/.active_daemon`: a JSON record with the owner pid, its
 `darwin-starttime:`/`proc-starttime:` process identity, a random claim
 generation, the UTC heartbeat time, and a monotonic timestamp, refreshed every
-`keepalive_duration` (default 5 s, `HYPRIAL_DAEMON_KEEPALIVE_DURATION`). A second
-daemon claiming the same home exits with `HYPRIAL_HOME_IN_USE` naming the owner
+`keepalive_duration` (default 5 s, `MOBE_DAEMON_KEEPALIVE_DURATION`). A second
+daemon claiming the same home exits with `MOBE_HOME_IN_USE` naming the owner
 pid while the heartbeat is fresher than 2× the keepalive and the pid still
 matches the recorded process identity. Stale, dead, or pid-reused records are
 taken over; a sibling flock serializes claim/refresh transactions and the
@@ -61,12 +61,12 @@ treated as absent and is not reaped by this mechanism.
 
 ## Doctor and OS services
 
-`hyprial doctor` is the CLI projection of daemon `ps`: it verifies IPC liveness and
+`mobe doctor` is the CLI projection of daemon `ps`: it verifies IPC liveness and
 reports the live Zenoh, adapter, Channel, and historical-recipient health
 fields. It does not instantiate a second diagnostic service or probe a retired
 MCP HTTP port.
 
-Packaged launchd and systemd templates preserve `HYPRIAL_HOME` and
+Packaged launchd and systemd templates preserve `MOBE_HOME` and
 `HARNESS_STATE_DIR`, restart after crashes, start at login/boot, use process
 group shutdown, and keep logs in daemon state. `ServiceManager` provides
 idempotent install/status/uninstall operations with an injected standalone
@@ -75,7 +75,7 @@ daemon handoff and command runner for CLI integration and isolated testing.
 ## Gates
 
 ```sh
-UV_CACHE_DIR=/tmp/hyprial-p2-uv-cache uv run --extra test pytest -q
+UV_CACHE_DIR=/tmp/mobe-p2-uv-cache uv run --extra test pytest -q
 PYTHONPATH=src python contract/daemon-lifecycle/run.py
 ./contract/run-all.sh --isolated-only
 ```

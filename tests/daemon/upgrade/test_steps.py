@@ -20,12 +20,12 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from hyprial.daemon.impl.upgrade import run_upgrade_steps, upgrade_step_status
-from hyprial.daemon.impl.upgrade.steps.mcp_entry import (
+from mobe.core.app.upgrade import run_upgrade_steps, upgrade_step_status
+from mobe.core.app.upgrade.steps.mcp_entry import (
     legacy_processes,
     migrate_persisted_argv,
 )
-from hyprial.daemon.impl.upgrade.steps.autoupdate_timer import (
+from mobe.core.app.upgrade.steps.autoupdate_timer import (
     AUTOUPDATE_LABEL,
     SYSTEMD_SERVICE_UNIT,
     SYSTEMD_TIMER_UNIT,
@@ -44,9 +44,9 @@ def test_mcp_step_rewrites_exact_legacy_argv_and_is_idempotent(tmp_path: Path) -
         json.dumps(
             {
                 "mcpServers": {
-                    "harness-bridge": {
+                    "mobe": {
                         "args": [
-                            "-m", "hyprial.cli", "mcp", "agent-channel",
+                            "-m", "mobe.cli", "mcp", "agent-channel",
                             "--actor", "agent:op:node:worker",
                         ]
                     }
@@ -57,7 +57,7 @@ def test_mcp_step_rewrites_exact_legacy_argv_and_is_idempotent(tmp_path: Path) -
                             "hooks": [
                                 {
                                     "args": [
-                                        "-m", "hyprial.cli", "mcp",
+                                        "-m", "mobe.cli", "mcp",
                                         "claude-channel-recover",
                                         "--signal-path", "/tmp/recover",
                                     ]
@@ -75,11 +75,11 @@ def test_mcp_step_rewrites_exact_legacy_argv_and_is_idempotent(tmp_path: Path) -
     result = migrate_persisted_argv(state)
 
     rewritten = json.loads(config.read_text())
-    assert rewritten["mcpServers"]["harness-bridge"]["args"][:3] == [
-        "-m", "hyprial.daemon.impl.mcp.entry", "agent-channel",
+    assert rewritten["mcpServers"]["mobe"]["args"][:3] == [
+        "-m", "mobe.core.edge.api.mcp.entry", "agent-channel",
     ]
     assert rewritten["hooks"]["SessionStart"][0]["hooks"][0]["args"][:3] == [
-        "-m", "hyprial.daemon.impl.mcp.entry", "claude-channel-recover",
+        "-m", "mobe.core.edge.api.mcp.entry", "claude-channel-recover",
     ]
     assert result["rewritten"] == [str(config)]
     assert config.read_bytes() != before
@@ -113,9 +113,9 @@ def test_live_process_scan_marks_relaunch_without_signalling() -> None:
         return _completed(
             command,
             stdout=(
-                "  101 python -m hyprial.cli mcp agent-channel --actor agent:op:n:a --session-ref s1\n"
-                "  202 python -m hyprial.daemon.impl.mcp.entry agent-channel --actor b\n"
-                "  303 python -m hyprial.cli daemon status\n"
+                "  101 python -m mobe.cli mcp agent-channel --actor agent:op:n:a --session-ref s1\n"
+                "  202 python -m mobe.core.edge.api.mcp.entry agent-channel --actor b\n"
+                "  303 python -m mobe.cli daemon status\n"
             ),
         )
 
@@ -145,7 +145,7 @@ def test_runner_records_done_and_retries_failed(tmp_path: Path) -> None:
 
     # A test-only registry entry is injected through the public runner's
     # explicit steps parameter; production cannot add one this way.
-    from hyprial.daemon.impl.upgrade import UpgradeStep
+    from mobe.core.app.upgrade import UpgradeStep
 
     step = UpgradeStep("flaky-v1", flaky)
     first = run_upgrade_steps(state, steps=(step,))
@@ -167,11 +167,11 @@ def test_timer_step_fires_only_for_the_exact_autoupdate_units(tmp_path: Path) ->
     timer = launch / f"{AUTOUPDATE_LABEL}.plist"
     timer.write_text("""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict><key>Label</key><string>com.hyprial.hyprial.autoupdate</string><key>ProgramArguments</key><array><string>hyprial</string><string>daemon</string><string>upgrade</string><string>run</string></array></dict></plist>
+<plist version="1.0"><dict><key>Label</key><string>com.hyprial.mobe.autoupdate</string><key>ProgramArguments</key><array><string>mobe</string><string>daemon</string><string>upgrade</string><string>run</string></array></dict></plist>
 """, encoding="utf-8")
     lookalikes = {
         "com.hyprial.daemon.plist": b"production daemon\n",
-        "com.hyprial.hyprial.daemon.plist": b"tree daemon\n",
+        "com.hyprial.mobe.daemon.plist": b"tree daemon\n",
         "com.hyprial.daemon-watchdog.plist": b"watchdog\n",
         "com.hyprial.infra-ops-daemon-upgrade.plist": b"infra upgrade\n",
         "com.hyprial.infra-ops-daemon-supervise.plist": b"supervise\n",
@@ -212,20 +212,20 @@ def test_timer_step_systemd_fire_and_ambiguous_failure(tmp_path: Path) -> None:
     service = unit_dir / SYSTEMD_SERVICE_UNIT
     timer = unit_dir / SYSTEMD_TIMER_UNIT
     service.write_text("""[Unit]
-Description=hyprial autoupdate
+Description=mobe autoupdate
 [Service]
 Type=oneshot
-ExecStart=hyprial daemon upgrade run
+ExecStart=mobe daemon upgrade run
 """, encoding="utf-8")
     timer.write_text("""[Unit]
-Description=hyprial autoupdate timer
+Description=mobe autoupdate timer
 [Timer]
 OnCalendar=*-*-* 03:17:00
-Unit=hyprial-autoupdate.service
+Unit=mobe-autoupdate.service
 [Install]
 WantedBy=timers.target
 """, encoding="utf-8")
-    daemon = unit_dir / "com.hyprial.hyprial.daemon.plist"
+    daemon = unit_dir / "com.hyprial.mobe.daemon.plist"
     daemon.write_bytes(b"daemon\n")
     commands: list[tuple[str, ...]] = []
 
@@ -263,14 +263,14 @@ def test_marker_done_still_rescans_for_new_legacy_files(tmp_path: Path) -> None:
     run_upgrade_steps(state, only=("mcp-entry-v1",))
     late = state / "claude-channel-late-1-dddd.json"
     late.write_text(
-        json.dumps({"mcpServers": {"x": {"args": ["-m", "hyprial.cli", "mcp", "agent-channel"]}}}),
+        json.dumps({"mcpServers": {"x": {"args": ["-m", "mobe.cli", "mcp", "agent-channel"]}}}),
         encoding="utf-8",
     )
 
     run_upgrade_steps(state, only=("mcp-entry-v1",))
 
     assert json.loads(late.read_text())["mcpServers"]["x"]["args"][:3] == [
-        "-m", "hyprial.daemon.impl.mcp.entry", "agent-channel",
+        "-m", "mobe.core.edge.api.mcp.entry", "agent-channel",
     ]
 
 
@@ -281,7 +281,7 @@ def test_mcp_step_leaves_non_target_arrays_alone(tmp_path: Path) -> None:
     config.write_text(
         json.dumps(
             {
-                "notes": ["-m", "hyprial.cli", "mcp", "agent-channel"],
+                "notes": ["-m", "mobe.cli", "mcp", "agent-channel"],
                 "mcpServers": {"x": {"args": ["normal", "args"]}},
             }
         ),
@@ -337,7 +337,7 @@ def test_mcp_rewrite_enforces_owner_only_mode(tmp_path: Path) -> None:
     state.mkdir()
     config = state / "claude-channel-mode-1-ffff.json"
     config.write_text(
-        json.dumps({"mcpServers": {"x": {"args": ["-m", "hyprial.cli", "mcp", "agent-channel"]}}}),
+        json.dumps({"mcpServers": {"x": {"args": ["-m", "mobe.cli", "mcp", "agent-channel"]}}}),
         encoding="utf-8",
     )
     config.chmod(0o644)
@@ -350,21 +350,21 @@ def test_mcp_rewrite_enforces_owner_only_mode(tmp_path: Path) -> None:
 _REAL_LAUNCHD = '''<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>Label</key><string>com.hyprial.hyprial.autoupdate</string>
-<key>ProgramArguments</key><array><string>/usr/bin/hyprial</string><string>autoupdate</string><string>run</string><string>--json</string></array>
+<key>Label</key><string>com.hyprial.mobe.autoupdate</string>
+<key>ProgramArguments</key><array><string>/usr/bin/mobe</string><string>autoupdate</string><string>run</string><string>--json</string></array>
 </dict></plist>
 '''
 _REAL_SERVICE = '''[Unit]
-Description=Harness Bridge latest tag pull
+Description=mobe latest tag pull
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/hyprial autoupdate run --json
+ExecStart=/usr/bin/mobe autoupdate run --json
 '''
 _REAL_TIMER = '''[Unit]
-Description=Twice-daily Harness Bridge latest tag pull
+Description=Twice-daily mobe latest tag pull
 [Timer]
 OnCalendar=*-*-* 03:17:00
-Unit=hyprial-autoupdate.service
+Unit=mobe-autoupdate.service
 [Install]
 WantedBy=timers.target
 '''
@@ -419,13 +419,13 @@ def test_real_retired_templates_are_accepted_and_removed(tmp_path: Path) -> None
 
 
 def test_mcp_rewrite_calls_fsync_for_file_and_directory(tmp_path: Path, monkeypatch) -> None:
-    from hyprial.daemon.impl.upgrade.steps import mcp_entry
+    from mobe.core.app.upgrade.steps import mcp_entry
 
     state = tmp_path / "state"
     state.mkdir()
     config = state / "claude-channel-fsync-1-aaaa.json"
     config.write_text(
-        json.dumps({"mcpServers": {"x": {"args": ["-m", "hyprial.cli", "mcp", "agent-channel"]}}}),
+        json.dumps({"mcpServers": {"x": {"args": ["-m", "mobe.cli", "mcp", "agent-channel"]}}}),
         encoding="utf-8",
     )
     calls: list[int] = []
@@ -438,7 +438,7 @@ def test_mcp_rewrite_calls_fsync_for_file_and_directory(tmp_path: Path, monkeypa
 
 
 def test_marker_write_calls_fsync_and_is_owner_only(tmp_path: Path, monkeypatch) -> None:
-    from hyprial.daemon.impl.upgrade import runner
+    from mobe.core.app.upgrade import runner
 
     calls: list[int] = []
     real = runner.os.fsync
@@ -533,8 +533,8 @@ def _run_launchd_step(home: Path, state: Path, argv: list[str]):
 def test_foreign_executable_and_reordered_or_extra_args_are_preserved(tmp_path: Path) -> None:
     for argv in (
         ["/bin/echo", "autoupdate", "run"],
-        ["hyprial", "run", "autoupdate"],
-        ["hyprial", "autoupdate", "run", "--json", "--force"],
+        ["mobe", "run", "autoupdate"],
+        ["mobe", "autoupdate", "run", "--json", "--force"],
     ):
         home = tmp_path / "home"
         state = tmp_path / "state"
@@ -552,7 +552,7 @@ def test_systemd_multiple_execstart_lines_are_foreign(tmp_path: Path) -> None:
     timer = unit / SYSTEMD_TIMER_UNIT
     service.write_text(
         "[Unit]\n[Service]\nType=oneshot\n"
-        "ExecStart=/usr/bin/hyprial autoupdate run --json\n"
+        "ExecStart=/usr/bin/mobe autoupdate run --json\n"
         "ExecStart=/bin/echo foreign\n",
         encoding="utf-8",
     )
@@ -847,7 +847,7 @@ def test_double_slash_private_temp_home_is_legal_and_removed(tmp_path: Path) -> 
         )
 
         assert not plist.exists()
-        assert commands == [("launchctl", "print", "gui/501/com.hyprial.hyprial.autoupdate")]
+        assert commands == [("launchctl", "print", "gui/501/com.hyprial.mobe.autoupdate")]
         assert result["steps"][0]["state"] == "done"
     finally:
         shutil.rmtree(base)

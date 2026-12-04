@@ -9,7 +9,7 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
+from mobe.core.app.application import DaemonRequestError
 
 from ..support import (
     FakeInbox,
@@ -170,7 +170,7 @@ def test_guarded_timeout_empty_readback_cannot_precede_late_commit(
         app.handle("session.register_guarded", _guarded_params())
 
     assert raised.value.code == "RESUME_OUTCOME_UNKNOWN"
-    assert "hyprial daemon status" in str(raised.value)
+    assert "mobe daemon status" in str(raised.value)
     assert app.agents.require("alice") != before_agent
     assert app.desired_state.load() == before_desired
     assert len(submitted) == 1

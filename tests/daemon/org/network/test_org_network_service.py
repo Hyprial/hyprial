@@ -20,13 +20,13 @@ from typing import Any
 import pytest
 from tests.support.tailnet_membership import confirm_removal
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError, SpaceStatus
-from hyprial.kernel import ORGFS_CONTENT_PENDING
-from hyprial.daemon.impl.org.network.directory import InvalidDeviceQuarantine
-from hyprial.daemon.impl.org.network.policy import ACL_POLICY_DOC
-from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
-from hyprial.identity.impl.org_directory import (
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError, SpaceStatus
+from mobe.kernel import ORGFS_CONTENT_PENDING
+from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
+from mobe.core.domain.cells.kinds.org.network.policy import ACL_POLICY_DOC
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
+from mobe.core.domain.cells.kinds.org.org_directory import (
     DIRECTORY_DIR,
     INVITES_DIR,
     ORG_META_DOC,
@@ -59,7 +59,7 @@ def _invite_clock(monkeypatch: pytest.MonkeyPatch) -> None:
             return TEST_NOW.astimezone(tz)
 
     monkeypatch.setattr(
-        "hyprial.identity.impl.org_directory.invite.datetime", FrozenDateTime
+        "mobe.core.domain.cells.kinds.org.org_directory.invite.datetime", FrozenDateTime
     )
 
 
@@ -559,9 +559,9 @@ def test_invite_returns_all_three_link_forms_of_one_payload(home: Path) -> None:
 
     https = result["link"]
     assert https.startswith("https://hyprial.ai/join#v2.")
-    assert result["deepLink"].startswith("hyprial://join#v2.")
-    assert result["invite"].startswith("hyprial-invite:v2:")
-    assert result["command"] == f"hyprial org join '{https}'"
+    assert result["deepLink"].startswith("mobe://join#v2.")
+    assert result["invite"].startswith("mobe-invite:v2:")
+    assert result["command"] == f"mobe org join '{https}'"
     # One payload across the three forms.
     assert https.split("#v2.", 1)[1] == result["deepLink"].split("#v2.", 1)[1]
     assert https.split("#v2.", 1)[1] == result["invite"].split(":v2:", 1)[1]
@@ -576,7 +576,7 @@ def test_invite_returns_all_three_link_forms_of_one_payload(home: Path) -> None:
 
 
 def test_invite_https_form_uses_the_profile_invite_base_url(home: Path) -> None:
-    from hyprial.daemon import NetworkProfile, write_profile
+    from mobe.daemon import NetworkProfile, write_profile
 
     write_profile(
         NetworkProfile(
@@ -585,7 +585,7 @@ def test_invite_https_form_uses_the_profile_invite_base_url(home: Path) -> None:
             client_id="client-1",
             invite_base_url="https://invites.example",
         ),
-        hyprial_home=home,
+        mobe_home=home,
     )
     fs = FakeFs()
     service = _service(fs, home)
@@ -615,7 +615,7 @@ def _invite_link(
     inviter_device: str = "node-b",
     address: str = INVITER_ADDRESS,
 ) -> str:
-    from hyprial.identity.impl.org_directory import (
+    from mobe.core.domain.cells.kinds.org.org_directory import (
         InviteLink,
         bootstrap_yaml,
         default_bootstrap,
@@ -828,17 +828,17 @@ def test_confirmed_leave_revokes_without_bootstrap_peer_cache(home: Path) -> Non
 def test_execute_rejects_a_bad_link(home: Path) -> None:
     fs = FakeFs()
     service = _service(fs, home)
-    from hyprial.identity.impl.org_directory import InviteError
+    from mobe.core.domain.cells.kinds.org.org_directory import InviteError
 
     with pytest.raises(InviteError):
-        service.execute("hyprial-invite:v1:not-base64!!!")
+        service.execute("mobe-invite:v1:not-base64!!!")
 
 
 @pytest.mark.parametrize("form", ["token", "https", "deep"])
 def test_join_accepts_all_three_invite_forms(home: Path, form: str) -> None:
     """``join`` is ``execute`` over every §5.1 link form (token/https/deep)."""
 
-    from hyprial.identity.impl.org_directory import (
+    from mobe.core.domain.cells.kinds.org.org_directory import (
         INVITE_SCHEME,
         invite_deep_link,
         invite_https_url,
@@ -857,7 +857,7 @@ def test_join_accepts_all_three_invite_forms(home: Path, form: str) -> None:
         text = invite_deep_link(parsed)
     else:
         text = link
-    assert text.startswith((INVITE_SCHEME, "https://", "hyprial://"))
+    assert text.startswith((INVITE_SCHEME, "https://", "mobe://"))
     result = service.join(text)
     assert [step["kind"] for step in result["steps"]] == [
         "connect-inviter", "join-org", "register-device", "connect-members",
@@ -868,7 +868,7 @@ def test_join_accepts_all_three_invite_forms(home: Path, form: str) -> None:
 
 
 def test_an_explicit_join_undoes_an_earlier_leave(home: Path) -> None:
-    from hyprial.daemon.impl.org.network.state import add_left_org, read_left_orgs
+    from mobe.core.domain.cells.kinds.org.network.state import add_left_org, read_left_orgs
 
     add_left_org(home, "group-acme")
     fs = FakeFs()
@@ -885,7 +885,7 @@ def test_a_join_clears_the_leave_even_when_a_later_step_fails(home: Path) -> Non
     """The spaces are joined once join-org succeeds; a failing later step must
     not leave the org marked left (anti-entropy would skip a joined org)."""
 
-    from hyprial.daemon.impl.org.network.state import add_left_org, read_left_orgs
+    from mobe.core.domain.cells.kinds.org.network.state import add_left_org, read_left_orgs
 
     add_left_org(home, "group-acme")
     fs = FakeFs()
@@ -908,7 +908,7 @@ def test_a_join_clears_the_leave_even_when_a_later_step_fails(home: Path) -> Non
 def test_join_rejects_a_malformed_link(home: Path) -> None:
     fs = FakeFs()
     service = _service(fs, home)
-    from hyprial.identity.impl.org_directory import InviteError
+    from mobe.core.domain.cells.kinds.org.org_directory import InviteError
 
     with pytest.raises(InviteError):
         service.join("https://invite.example.org/wrong#v1.abc")

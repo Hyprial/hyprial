@@ -19,33 +19,34 @@ issue.  If a check is planned later, the forged-thread assertions flip.
 
 from __future__ import annotations
 
+import ast
 import json
 import logging
 from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.envelope import (
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.envelope import (
     adopt_payload_envelope,
     inherit_envelope,
     stamp_payload,
 )
-from hyprial.daemon.impl.inbox.links.zenoh_link import (
+from mobe.core.domain.messaging.inbox.links.zenoh_link import (
     decode_delivery_frame,
     encode_delivery_frame,
 )
-from hyprial.daemon.impl.conversations.keys import direct_key
+from mobe.core.domain.messaging.conversations.keys import direct_key
 
 PEER = "agent:op:node-x:mallory"
 VICTIM = "agent:op:node-y:victim"
 RECEIVER = "agent:op:node-z:reader"
 FORGED = direct_key(VICTIM, RECEIVER).id  # type: ignore[union-attr]
 HONEST = direct_key(PEER, RECEIVER).id  # type: ignore[union-attr]
-SOURCE_ROOT = Path(__file__).resolve().parents[5] / "src" / "hyprial"
+SOURCE_ROOT = Path(__file__).resolve().parents[5] / "src" / "mobe"
 REPLY_SITES = {
-    "daemon/impl/application/messaging/inbox_surface/reply/__init__.py",
-    "daemon/impl/runtime/forwards.py",
+    "core/app/application/messaging/inbox_surface/reply/__init__.py",
+    "core/app/runtime/forwards.py",
 }
 
 
@@ -110,11 +111,19 @@ def test_the_receivers_reply_inherits_and_resends_the_adopted_thread() -> None:
 
 
 def test_reply_inheritance_is_composed_at_the_known_sites() -> None:
-    sites = {
-        str(path.relative_to(SOURCE_ROOT))
-        for path in SOURCE_ROOT.rglob("*.py")
-        if "inherit_envelope(reply, original)" in path.read_text(encoding="utf-8")
-    }
+    sites = set()
+    for path in SOURCE_ROOT.rglob("*.py"):
+        source = path.read_text(encoding="utf-8")
+        if "inherit_envelope" not in source:
+            continue
+        if any(
+            isinstance(node, ast.Call)
+            and ast.unparse(node.func).rsplit(".", 1)[-1] == "inherit_envelope"
+            and [ast.unparse(arg) for arg in node.args] == ["reply", "original"]
+            and not node.keywords
+            for node in ast.walk(ast.parse(source))
+        ):
+            sites.add(path.relative_to(SOURCE_ROOT).as_posix())
     assert sites == REPLY_SITES
 
 
@@ -124,14 +133,14 @@ def test_an_unknown_envelope_version_is_stripped_ignored_and_logged(
     body = b'{"message":"hello"}'
     future = body[:-1] + b',"envelope":{"class":"system","threadId":"' + FORGED.encode()
     future += b'","v":2}}'
-    with caplog.at_level(logging.INFO, logger="hyprial.daemon.impl.inbox.envelope.payload"):
+    with caplog.at_level(logging.INFO, logger="mobe.core.domain.messaging.inbox.envelope.payload"):
         received = adopt_payload_envelope(_request(payload=future))
     assert received.payload == body
     assert (received.thread_id, received.message_class) == (None, None)
     (record,) = [
         record
         for record in caplog.records
-        if record.name == "hyprial.daemon.impl.inbox.envelope.payload"
+        if record.name == "mobe.core.domain.messaging.inbox.envelope.payload"
     ]
     assert record.levelno == logging.INFO
     assert "m-trust-1" in record.getMessage()

@@ -19,8 +19,8 @@ C2 的正向断言已恢复，先红证据成立。
 状态：FAIL。
 
 位置：
-src/hyprial/daemon/impl/harnesses/pi/loader.py，find_pi_package_root_or_none。
-src/hyprial/daemon/impl/harnesses/pi/rpc_client.py，PiRpcClient.__init__。
+src/mobe/core/edge/adapters/harness/pi/loader.py，find_pi_package_root_or_none。
+src/mobe/core/edge/adapters/harness/pi/rpc_client.py，PiRpcClient.__init__。
 
 新增 helper 捕获 find_pi_package_root 的 ValueError，返回 None。
 PiRpcClient 随即使用普通 CLI 的 RPC 模式。
@@ -96,7 +96,7 @@ SDK launch 对两根目录必须不同的检查也不再执行。
 对本次使用的未改造 Pi 1.2.0，两条路径仍指向 nativeRoot 下的文件。
 SDK bridge 显式传入 authPath、modelsPath、modelsStorePath。
 普通 CLI 经 PI_CODING_AGENT_DIR 选择同一个 nativeRoot。
-SDK bridge 还注册 hyprial 的 pi_model_definitions；直跑不注册。
+SDK bridge 还注册 mobe 的 pi_model_definitions；直跑不注册。
 本次没有发模型请求，不声称验证了真实认证或全部模型等价性。
 
 普通转发脚本本身不会自动读取操作员 ~/.pi/agent/auth.json。
@@ -284,8 +284,8 @@ reproduce.py 保存 8 项模型无关的分支比较。
 命令：
 PYTHONPATH="$PWD:$PWD/src" uv run --with pytest-timeout pytest docs/notes/pi-p2-launch-trust-acceptance-3-2026-10-16/reproduce.py -q -s --timeout 120 --tb=short
 
-执行前清除继承的 HYPRIAL_*、HARNESS_*、PI_* 与模型凭据变量。
-使用隔离 HOME，并设置 HYPRIAL_NETWORK_ISOLATED=1。
+执行前清除继承的 MOBE_*、HARNESS_*、PI_* 与模型凭据变量。
+使用隔离 HOME，并设置 MOBE_NETWORK_ISOLATED=1。
 本次包装器为 /private/tmp/pi-p2-third-independent/run-clean.sh。
 模型比较均使用 --offline；没有发送模型请求。
 

@@ -7,12 +7,12 @@ from pathlib import Path
 from typer.testing import CliRunner
 
 from tests.shell.cli.org.test_cli_org import _org_ipc_env
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import (
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import (
     get_services as _cli_get_services,
 )
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_org_remove_says_the_user_also_left_the_casdoor_group(monkeypatch, tmp_path: Path) -> None:
@@ -21,7 +21,7 @@ def test_org_remove_says_the_user_also_left_the_casdoor_group(monkeypatch, tmp_p
     def request(method, params=None, **_kwargs):
         return {"org": "group-acme", "user": "bob", "phase": "complete",
                 "operationId": "preview-id", "deviceIds": ["b1"],
-                "casdoorGroup": "removed from hyprial/group-acme"}
+                "casdoorGroup": "removed from mobe/group-acme"}
 
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
 
@@ -31,7 +31,7 @@ def test_org_remove_says_the_user_also_left_the_casdoor_group(monkeypatch, tmp_p
 
     assert result.exit_code == 0, result.output
     payload = json.loads(result.stdout)
-    assert payload["casdoorGroup"] == "removed from hyprial/group-acme"
+    assert payload["casdoorGroup"] == "removed from mobe/group-acme"
     assert "lose them too" in payload["note"]
     help_text = CliRunner().invoke(_cli_root_app, ["org", "remove", "--help"]).output
     assert "Casdoor" in help_text
@@ -143,7 +143,7 @@ def test_org_group_invite_aliases_org_invite() -> None:
 
 def _login_next_steps(monkeypatch, tmp_path: Path, org_list_effect):
     """Drive the login hint helper directly: it is the only new decision point."""
-    from hyprial.shell.impl.cli.commands.login import commands as login_commands
+    from mobe.cli.commands.login import commands as login_commands
 
     class _Runtime:
         def request(self, method, params, **_kwargs):
@@ -162,7 +162,7 @@ def test_login_next_steps_when_no_organization(monkeypatch, tmp_path: Path) -> N
     """Empty list is the ONLY state that earns a hint, and the first item is fixed."""
     steps = _login_next_steps(monkeypatch, tmp_path, {"orgs": []})
     assert steps is not None
-    assert steps[0] == "hyprial org create <name>"
+    assert steps[0] == "mobe org create <name>"
     assert all(isinstance(step, str) and step for step in steps)
 
 
@@ -309,7 +309,7 @@ def test_org_delete_on_a_tty_asks_and_honors_the_answer(
 
 
 def test_org_create_accepts_parent_flag(monkeypatch, tmp_path: Path) -> None:
-    """`hyprial org create <child> --parent <parent>` normalizes and forwards parent."""
+    """`mobe org create <child> --parent <parent>` normalizes and forwards parent."""
     seen: list[tuple[str, dict[str, object]]] = []
 
     def _record(command: str, payload: dict[str, object], **_kwargs) -> dict[str, object]:

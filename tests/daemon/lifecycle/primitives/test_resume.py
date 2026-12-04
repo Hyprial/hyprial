@@ -23,9 +23,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.daemon.impl.harnesses.pi.session import pi_session_id
-from hyprial.daemon.impl.transfer.archive.session_files import pi_session_dir_name
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.adapters.harness.pi.session import pi_session_id
+from mobe.core.engine.transfer.archive.session_files import pi_session_dir_name
 
 
 class _Harnesses:
@@ -42,8 +42,8 @@ class _Harnesses:
         self.waits: list[tuple[str, str, float]] = []
         self.ref_reads = 0
 
-    def wait_ready(self, harness: str, name: str, timeout: float) -> bool:
-        self.waits.append((harness, name, timeout))
+    def wait_ready(self, harness: str, name: str, timeout: float, *, member: str | None = None) -> bool:
+        self.waits.append((harness, member or name, timeout))
         return self._ready
 
     def session_refs(self) -> dict[tuple[str, str, str], str] | dict[tuple[str, str], str]:
@@ -52,7 +52,7 @@ class _Harnesses:
 
 
 def _strict(harnesses: _Harnesses, session_ref: str = "session-1") -> str:
-    from hyprial.daemon.impl.lifecycle.primitives import strict_resume
+    from mobe.core.app.lifecycle.primitives import strict_resume
 
     return strict_resume(
         harnesses, harness="pi", name="wk", session_ref=session_ref, timeout=5.0
@@ -115,7 +115,7 @@ def test_strict_resume_selects_the_requested_member() -> None:
         },
     )
 
-    from hyprial.daemon.impl.lifecycle.primitives import strict_resume
+    from mobe.core.app.lifecycle.primitives import strict_resume
 
     assert (
         strict_resume(
@@ -128,6 +128,7 @@ def test_strict_resume_selects_the_requested_member() -> None:
         )
         == "session-b"
     )
+    assert harnesses.waits == [("pi", "member-b", 5.0)]
 
 
 def test_strict_resume_adapts_legacy_name_scoped_refs() -> None:
@@ -137,7 +138,7 @@ def test_strict_resume_adapts_legacy_name_scoped_refs() -> None:
 
 
 def _require(tmp_path: Path, **overrides: object) -> Path:
-    from hyprial.daemon.impl.lifecycle.primitives import require_resumable_session
+    from mobe.core.app.lifecycle.primitives import require_resumable_session
 
     arguments: dict[str, object] = {
         "harness": "pi",
@@ -170,13 +171,14 @@ def workspace(tmp_path: Path) -> Path:
     return tmp_path / "work"
 
 
+@pytest.mark.parametrize("headless", [True, False])
 def test_precheck_finds_a_pi_transcript_under_the_given_agent_dir(
-    tmp_path: Path, workspace: Path
+    tmp_path: Path, workspace: Path, headless: bool
 ) -> None:
     agent_dir = tmp_path / "pi-agent"
     expected = _pi_transcript(agent_dir, workspace, "session-1")
 
-    located = _require(tmp_path, pi_agent_dir=agent_dir)
+    located = _require(tmp_path, headless=headless, pi_agent_dir=agent_dir)
 
     assert located == expected
 
@@ -241,7 +243,7 @@ def test_precheck_does_not_read_the_ambient_pi_agent_dir(
 
 @pytest.mark.parametrize(
     ("harness", "headless"),
-    [("jev", True), ("pi", False)],
+    [("jev", True), ("jev", False)],
 )
 def test_precheck_refuses_a_harness_that_cannot_resume(
     tmp_path: Path, workspace: Path, harness: str, headless: bool

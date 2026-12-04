@@ -25,10 +25,10 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel.impl.contracts.daemon import ipc_errors
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.daemon.impl.harnesses import codex
-from hyprial.daemon.impl.harnesses.carrier.codex_carrier_store import CodexCarrierStore
+from mobe.kernel.impl.contracts.daemon import ipc_errors
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.edge.adapters.harness import codex
+from mobe.core.runtime.harness.carrier.codex_carrier_store import CodexCarrierStore
 
 THREAD_ID = "thread-11111111-2222-3333-4444-555555555555"
 ACTOR = "agent:op:node-1:codex-tui"
@@ -850,7 +850,7 @@ def test_status_unknown_fence_emits_once() -> None:
 
     from types import SimpleNamespace
     import threading
-    from hyprial.daemon.impl.harnesses.codex.settlement import (
+    from mobe.core.edge.adapters.harness.codex.settlement import (
         _CarrierSettlementMixin,
     )
 

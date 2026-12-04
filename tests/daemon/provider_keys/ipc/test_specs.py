@@ -5,9 +5,9 @@ from collections.abc import Mapping
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import api
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY, MIGRATED_FAMILIES
-from hyprial.kernel import ipc_errors, validate_method_spec
+from mobe.core.edge.adapters.provider.provider_key_management import api
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY, MIGRATED_FAMILIES
+from mobe.kernel import ipc_errors, validate_method_spec
 
 READS = {api.USER_PROVIDER_LIST, api.AGENT_PROVIDER_STATUS}
 AGENT_METHODS = {api.AGENT_PROVIDER_ALLOW, api.AGENT_PROVIDER_REVOKE, api.AGENT_PROVIDER_STATUS}
@@ -21,14 +21,6 @@ COMMON = {
 }
 AGENT = {ipc_errors.AGENT_NOT_FOUND, ipc_errors.AGENT_INCARNATION_MISMATCH}
 EXPECTED_ERRORS = {
-    api.USER_PROVIDER_LOGIN: COMMON | SIGNING | {
-        ipc_errors.PROVIDER_KEY_UNSEAL_FAILED, ipc_errors.PROVIDER_KEY_SIGNATURE_INVALID},
-    api.USER_PROVIDER_LIST: COMMON,
-    api.USER_PROVIDER_LOGOUT: COMMON | SIGNING | {
-        ipc_errors.PROVIDER_KEY_NOT_FOUND, ipc_errors.PROVIDER_KEY_SIGNATURE_INVALID},
-    api.USER_PROVIDER_ROTATE: COMMON | SIGNING | {
-        ipc_errors.PROVIDER_KEY_NOT_FOUND, ipc_errors.PROVIDER_KEY_UNSEAL_FAILED,
-        ipc_errors.PROVIDER_KEY_SIGNATURE_INVALID},
     api.AGENT_PROVIDER_ALLOW: COMMON | SIGNING | AGENT | {
         ipc_errors.PROVIDER_KEY_NOT_FOUND, ipc_errors.PROVIDER_KEY_RECIPIENT_PENDING,
         ipc_errors.PROVIDER_KEY_SIGNATURE_INVALID, ipc_errors.PROVIDER_CREDENTIAL_EXISTS,
@@ -38,10 +30,6 @@ EXPECTED_ERRORS = {
     api.AGENT_PROVIDER_STATUS: COMMON | AGENT,
 }
 PARAMS = {
-    api.USER_PROVIDER_LOGIN: ({"provider", "kind", "secret"}, {"label", "environmentNames"}),
-    api.USER_PROVIDER_LIST: (set(), {"provider", "includeDeleted"}),
-    api.USER_PROVIDER_LOGOUT: ({"keyId"}, set()),
-    api.USER_PROVIDER_ROTATE: ({"keyId"}, {"replaceSecret"}),
     api.AGENT_PROVIDER_ALLOW: ({"agent", "provider"},
                                {"keyId", "environmentNames", "replace", "expectedAgent"}),
     api.AGENT_PROVIDER_REVOKE: ({"agent", "provider"}, {"expectedAgent"}),
@@ -104,7 +92,7 @@ def test_params_are_closed_with_exact_fields(name):
 
 
 @pytest.mark.parametrize(("name", "field"), [
-    (api.USER_PROVIDER_LOGIN, "secret"), (api.USER_PROVIDER_ROTATE, "replaceSecret"),
+    (api.USER_PROVIDER_LOGIN, "secret"), ("user.provider.login.callback", "callbackUrl"),
 ])
 def test_secret_fields_are_write_only_single_line(name, field):
     schema = _spec(name).params_schema["properties"][field]

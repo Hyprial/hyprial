@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.identity as identity
-from hyprial.identity import AgentRegistry, SecretResolutionError, SecretResolver, delete_user_provider
+import mobe.identity as identity
+from mobe.identity import AgentRegistry, SecretResolutionError, SecretResolver, delete_user_provider
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def home(tmp_path: Path) -> Path:
 
 def _resolver(home: Path) -> SecretResolver:
     registry = AgentRegistry(
-        home.parent / "state" / "agents.sqlite3", owner="owner", machine="node", hyprial_home=home
+        home.parent / "state" / "agents.sqlite3", owner="owner", machine="node", mobe_home=home
     )
     try:
         return SecretResolver(home, registry)

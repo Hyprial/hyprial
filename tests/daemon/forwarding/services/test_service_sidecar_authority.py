@@ -4,7 +4,7 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.forwarding import (
+from mobe.core.edge.services.forwarding import (
     ForwardingControllerAuthority,
     ServiceControlError,
 )

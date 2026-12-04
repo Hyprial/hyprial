@@ -16,9 +16,9 @@
    近似名仍受管：`_named-worker`、`dispatch-coordinatorX`、`Dispatch-Coordinator`、`turn-hooks` 均 governs= True。matrix 末项已改为 False，并补远端四例。常量在 kernel/impl/contracts/reserved_actors.py，经 kernel 公共面导出；dispatch/identity.py 仍导出 `DISPATCH_SERVICE_ACTOR_NAME`（re-export）。`git grep '"_turn-hooks"\|"dispatch-coordinator"' -- src` 在 kernel 之外无输出（只剩 docstring），无第二份保留集合。
 2. 只读属性 — PASS。`internal_actors`、`gate` 在 `bound` 之后；`setattr` 两者均报 `property ... has no setter`；各一条测试（test_internal_actors_property_exposes_the_reserved_names、test_gate_property_exposes_the_bound_gate）。
 3. 保留名注册守卫 — FAIL。
-   - 守卫本身正确：`native_actor`（_core.py:126-156）在 `normalize_actor` 之前精确比对，裸名与本节点 URI 形式均拒，`dispatch-coordinator2`/`Dispatch-Coordinator`/`turn-hooks` 放行；抛现有 `InvalidAgentNameError`，code `INVALID_AGENT_NAME`；IPC `agent.create` 实测返回 `DaemonRequestError INVALID_AGENT_NAME`。历史行 require/destroy 有测试。`git grep hyprial.daemon -- src/hyprial/identity` 只命中两处注释，identity 不 import daemon。
+   - 守卫本身正确：`native_actor`（_core.py:126-156）在 `normalize_actor` 之前精确比对，裸名与本节点 URI 形式均拒，`dispatch-coordinator2`/`Dispatch-Coordinator`/`turn-hooks` 放行；抛现有 `InvalidAgentNameError`，code `INVALID_AGENT_NAME`；IPC `agent.create` 实测返回 `DaemonRequestError INVALID_AGENT_NAME`。历史行 require/destroy 有测试。`git grep mobe.daemon -- src/mobe/identity` 只命中两处注释，identity 不 import daemon。
    - AgentRegistry 的全部创建路径（create、create_transfer_hosted、create_host_invited、prepare_create_command 三分支，以及 agent.create IPC、`_ensure_agent`、lifecycle steps 的 CreateAgentCommand、transfer landing）都经 `native_actor`。`save()` 对新 actor 会直接 INSERT 不校验名，但现有调用方都从已有行派生；`_import_legacy_files` 是一次性导入 pre-sqlite 历史 JSON，属「历史行」，接受。
-   - 绕过：`session.register` 不要求 registry 行。application/actors/sessions/registry.py:361 `manage_agent=self.agents.get(actor) is not None`，`_prepare_session_registration` 调 `_ensure_agent`（agents_registry.py:492），后者经 `_agent_name_for` → `local_actor`，名不合 `ACTOR_NAME_PATTERN`（`_turn-hooks`）或 owner/node 非本机时返回 None（agents_registry.py:516），会话照常落库；随后带 `sessionRef` 的 `message.send` 经 `_canonical_interactive_actor`（messaging/visibility.py:425-448，只校验 URI 形状）以该身份发出。实测（scratch 测试，HYPRIAL_SENDER_AUTH_MODE=enforce，gate 绑定为 `ScriptedLinkGate(known=set(), default_admit=False)`，接收方 reader 为已注册 agent）：
+   - 绕过：`session.register` 不要求 registry 行。application/actors/sessions/registry.py:361 `manage_agent=self.agents.get(actor) is not None`，`_prepare_session_registration` 调 `_ensure_agent`（agents_registry.py:492），后者经 `_agent_name_for` → `local_actor`，名不合 `ACTOR_NAME_PATTERN`（`_turn-hooks`）或 owner/node 非本机时返回 None（agents_registry.py:516），会话照常落库；随后带 `sessionRef` 的 `message.send` 经 `_canonical_interactive_actor`（messaging/visibility.py:425-448，只校验 URI 形状）以该身份发出。实测（scratch 测试，MOBE_SENDER_AUTH_MODE=enforce，gate 绑定为 `ScriptedLinkGate(known=set(), default_admit=False)`，接收方 reader 为已注册 agent）：
      - 对照 `writer`（已注册）：gate 调用 `sender_known`，投递 queued（TARGET_UNRESOLVED）。
      - `session.register {"actor":"_turn-hooks"}` → ok；`message.send` → accepted、queued False，gate 零调用。
      - `session.register {"actor":"agent:x:y:dispatch-coordinator"}` → ok；`message.send` → accepted、queued False，gate 零调用。
@@ -39,7 +39,7 @@
 - 全量：`PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon tests/kernel -q` → 3 failed, 6796 passed, 5 skipped, 6 xfailed（17:14）。三条均为既有红：pi controlled_loader t04-t06；ipc cost test_four_sides_cover_a_pure_heartbeat_load；kernel test_posix_listener_keeps_request_owner_and_reserve_fd（基点代码单跑同样 1 failed，证据已列）。wait_without_polling 本次未出现。
 - check_structural_limits.py exit 0；check_module_boundaries.py exit 0；`uv run ruff check .` → All checks passed!
 - `git diff --check c6a03e83d HEAD`：src/ 与 tests/ 无输出；46 条 trailing whitespace 全在 docs/evidence/.../wp4/ 下的原始输出（rework-2-pre-existing-*.txt、rework-2-red-*.txt）与证据 md 一行。
-- `git diff c6a03e83d HEAD -- src/hyprial/daemon/impl/links/ports.py` 为空。
+- `git diff c6a03e83d HEAD -- src/mobe/core/app/links/ports.py` 为空。
 - 分支未改 contract/。
 
 ## 合并就绪
@@ -74,6 +74,6 @@
 
 ## 集成者补充（2026-10-15）：返工 3 清单
 
-1. 保留名在会话层的守卫：IPC `session.register`（`application/actors/sessions/registry.py:361` 一带，`manage_agent` 为 False 的路径）对 actor 段等于 kernel `RESERVED_AGENT_ACTOR_NAMES` 任一（精确相等，不限 owner/node）的 actor 拒绝，返回 `INVALID_AGENT_NAME`；带 sessionRef 的 `message.send` 与 `message.reply` 同样拒绝该类发送者（防止已存在的旧会话绕过）。常量只从 kernel 取，不复制。测试先红：`session.register {"actor":"_turn-hooks"}` 与 `agent:x:y:dispatch-coordinator` 两例被拒；一条端到端 deny-gate 测试（`HYPRIAL_SENDER_AUTH_MODE=enforce`、deny-all gate、注册 `_turn-hooks` 会话后 send 必须被拒且 gate 调用数为 0 之外没有消息入库）；对照组 `writer` 仍走 `sender_known`。
+1. 保留名在会话层的守卫：IPC `session.register`（`application/actors/sessions/registry.py:361` 一带，`manage_agent` 为 False 的路径）对 actor 段等于 kernel `RESERVED_AGENT_ACTOR_NAMES` 任一（精确相等，不限 owner/node）的 actor 拒绝，返回 `INVALID_AGENT_NAME`；带 sessionRef 的 `message.send` 与 `message.reply` 同样拒绝该类发送者（防止已存在的旧会话绕过）。常量只从 kernel 取，不复制。测试先红：`session.register {"actor":"_turn-hooks"}` 与 `agent:x:y:dispatch-coordinator` 两例被拒；一条端到端 deny-gate 测试（`MOBE_SENDER_AUTH_MODE=enforce`、deny-all gate、注册 `_turn-hooks` 会话后 send 必须被拒且 gate 调用数为 0 之外没有消息入库）；对照组 `writer` 仍走 `sender_known`。
 2. 证据整理：`docs/evidence/org-structure-constrain-2026-10-14/wp4/rework-2-gates.txt`（6.1 MB）只留结论尾部（≤200 行）；清掉该目录下 46 处尾随空白，使 `git diff --check c6a03e83d HEAD` 为空；Contract-Impact 行补一句「`agent.create` 与 `session.register` 对保留名返回 `INVALID_AGENT_NAME`（既有错误码，新错误文本）」。
 3. 不改 ports.py；不动 orgfs 文件；只 git add 具体文件。

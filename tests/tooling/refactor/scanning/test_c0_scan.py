@@ -29,20 +29,20 @@ class ImportResolutionTests(unittest.TestCase):
 
     def test_relative_aliased_and_from_package_child(self):
         modules = {
-            "hyprial.pkg": "src/hyprial/pkg/__init__.py",
-            "hyprial.pkg.child": "src/hyprial/pkg/child.py",
-            "hyprial.base": "src/hyprial/base.py",
+            "mobe.pkg": "src/mobe/pkg/__init__.py",
+            "mobe.pkg.child": "src/mobe/pkg/child.py",
+            "mobe.base": "src/mobe/base.py",
         }
         rel = ast.parse(
             "from . import child as c\nfrom .. import base as b\nfrom .child import Thing as T"
         )
-        pkg = "hyprial.pkg"
-        base, found = c0_scan.resolve_from(rel.body[0], "hyprial.pkg.mod", pkg, modules)
-        self.assertEqual((base, found), ("hyprial.pkg", "hyprial.pkg.child"))
-        base, found = c0_scan.resolve_from(rel.body[1], "hyprial.pkg.mod", pkg, modules)
-        self.assertEqual((base, found), ("hyprial", "hyprial.base"))
-        base, found = c0_scan.resolve_from(rel.body[2], "hyprial.pkg.mod", pkg, modules)
-        self.assertEqual((base, found), ("hyprial.pkg.child", "hyprial.pkg.child"))
+        pkg = "mobe.pkg"
+        base, found = c0_scan.resolve_from(rel.body[0], "mobe.pkg.mod", pkg, modules)
+        self.assertEqual((base, found), ("mobe.pkg", "mobe.pkg.child"))
+        base, found = c0_scan.resolve_from(rel.body[1], "mobe.pkg.mod", pkg, modules)
+        self.assertEqual((base, found), ("mobe", "mobe.base"))
+        base, found = c0_scan.resolve_from(rel.body[2], "mobe.pkg.mod", pkg, modules)
+        self.assertEqual((base, found), ("mobe.pkg.child", "mobe.pkg.child"))
 
     def test_scc_includes_isolated_and_ignores_self_only_as_cycle(self):
         graph = {"a": {"b"}, "b": {"a"}, "isolated": set(), "self": {"self"}}
@@ -61,7 +61,7 @@ class ScannerIntegrationTests(unittest.TestCase):
         self.mapping.write_text(
             json.dumps(
                 {
-                    "source_root": "src/hyprial",
+                    "source_root": "src/mobe",
                     "modules": {
                         "kernel": {"packages": ["kernel"], "files": []},
                         "identity": {"packages": ["identity"], "files": []},
@@ -74,18 +74,18 @@ class ScannerIntegrationTests(unittest.TestCase):
                 }
             )
         )
-        (self.root / "src/hyprial/kernel").mkdir(parents=True)
-        (self.root / "src/hyprial/daemon").mkdir(parents=True)
-        (self.root / "src/hyprial/kernel/__init__.py").write_text(
-            "from hyprial.kernel.port import A, B\n"
+        (self.root / "src/mobe/kernel").mkdir(parents=True)
+        (self.root / "src/mobe/daemon").mkdir(parents=True)
+        (self.root / "src/mobe/kernel/__init__.py").write_text(
+            "from mobe.kernel.port import A, B\n"
         )
-        (self.root / "src/hyprial/kernel/port.py").write_text("A = 1\nB = 2\n")
-        (self.root / "src/hyprial/daemon/caller.py").write_text(
-            "from hyprial.kernel.port import A, B\nfrom hyprial.missing import X\nfrom hyprial.kernel import port as p\nfrom typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from hyprial.kernel.port import A\ndef local():\n    import hyprial.kernel.port as p\nimport importlib\nimportlib.import_module('hyprial.kernel.port')\nfrom pathlib import Path\nHERE = Path(__file__).parent\nMODE = '-m'\n"
+        (self.root / "src/mobe/kernel/port.py").write_text("A = 1\nB = 2\n")
+        (self.root / "src/mobe/daemon/caller.py").write_text(
+            "from mobe.kernel.port import A, B\nfrom mobe.missing import X\nfrom mobe.kernel import port as p\nfrom typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from mobe.kernel.port import A\ndef local():\n    import mobe.kernel.port as p\nimport importlib\nimportlib.import_module('mobe.kernel.port')\nfrom pathlib import Path\nHERE = Path(__file__).parent\nMODE = '-m'\n"
         )
-        (self.root / "src/hyprial/daemon/broken.py").write_text("def nope(:\n")
-        (self.root / "src/hyprial/odd.py").write_text("VALUE = 1\n")
-        (self.root / "README.md").write_text("See src/hyprial/kernel/port.py\n")
+        (self.root / "src/mobe/daemon/broken.py").write_text("def nope(:\n")
+        (self.root / "src/mobe/odd.py").write_text("VALUE = 1\n")
+        (self.root / "README.md").write_text("See src/mobe/kernel/port.py\n")
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
         subprocess.run(["git", "add", "."], cwd=self.root, check=True)
         subprocess.run(
@@ -127,7 +127,7 @@ class ScannerIntegrationTests(unittest.TestCase):
         self.assertEqual(len(imp["unresolved"]), 1)
         self.assertTrue(
             any(
-                x["target"] == "hyprial.kernel.port" and x["alias"] == "p"
+                x["target"] == "mobe.kernel.port" and x["alias"] == "p"
                 for x in imp["target_references"]
             )
         )
@@ -151,7 +151,7 @@ class ScannerIntegrationTests(unittest.TestCase):
         )
         self.assertTrue(
             any(
-                x["kind"] == "import_module" and x["value"] == "hyprial.kernel.port"
+                x["kind"] == "import_module" and x["value"] == "mobe.kernel.port"
                 for x in refs["python_references"]
             )
         )
@@ -177,8 +177,8 @@ class ScannerIntegrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             c0_scan.scan(self.root, self.out, self.mapping)
         self.assertEqual((self.out / "inventory.json").read_text(), "user-owned")
-        link = self.root / "src/hyprial/daemon/link.py"
-        link.symlink_to(self.root / "src/hyprial/kernel/port.py")
+        link = self.root / "src/mobe/daemon/link.py"
+        link.symlink_to(self.root / "src/mobe/kernel/port.py")
         subprocess.run(["git", "add", str(link)], cwd=self.root, check=True)
         result = c0_scan.scan(self.root, self.out.with_name("symlinks"), self.mapping)
         cov = json.loads((Path(result["output"]) / "coverage.json").read_text())
@@ -188,7 +188,7 @@ class ScannerIntegrationTests(unittest.TestCase):
         )
 
     def test_distinct_forbidden_sites_multiple_child_targets_and_direction(self):
-        (self.root / "src/hyprial/kernel/port.py").write_text(
+        (self.root / "src/mobe/kernel/port.py").write_text(
             "from ..daemon import caller as c, broken as b\n"
         )
         c0_scan.scan(self.root, self.out, self.mapping)
@@ -218,8 +218,8 @@ class ScannerIntegrationTests(unittest.TestCase):
         self.assertEqual(report["drifted_input_paths"], ["README.md"])
 
     def test_extraction_state_and_argv_observations(self):
-        (self.root / "src/hyprial/daemon/caller.py").write_text(
-            "class DaemonApplication:\n    def maintain(self):\n        self.count += 1\n        self.flush()\nARGV = ['python', '-m', 'hyprial.daemon.impl.caller']\n"
+        (self.root / "src/mobe/daemon/caller.py").write_text(
+            "class DaemonApplication:\n    def maintain(self):\n        self.count += 1\n        self.flush()\nARGV = ['python', '-m', 'mobe.core.app.caller']\n"
         )
         c0_scan.scan(self.root, self.out, self.mapping)
         ex = json.loads((self.out / "extraction.json").read_text())
@@ -231,7 +231,7 @@ class ScannerIntegrationTests(unittest.TestCase):
         self.assertTrue(
             any(
                 row["kind"] == "argv-module-entry"
-                and row["value"] == "hyprial.daemon.impl.caller"
+                and row["value"] == "mobe.core.app.caller"
                 for row in refs["python_references"]
             )
         )
@@ -266,7 +266,7 @@ class ScannerIntegrationTests(unittest.TestCase):
         )
 
     def test_python_encoding_cookie_is_respected(self):
-        source = self.root / "src/hyprial/kernel/port.py"
+        source = self.root / "src/mobe/kernel/port.py"
         source.write_bytes(b"# coding: latin-1\nTEXT = 'caf\xe9'\n")
         c0_scan.scan(self.root, self.out, self.mapping)
         report = json.loads((self.out / "coverage.json").read_text())
@@ -276,7 +276,7 @@ class ScannerIntegrationTests(unittest.TestCase):
 
     def test_rejects_output_under_source_scope(self):
         with self.assertRaises(ValueError):
-            c0_scan.reject_output(self.root, self.root / "src/hyprial/report")
+            c0_scan.reject_output(self.root, self.root / "src/mobe/report")
 
     def test_rejects_repository_root_and_git_metadata(self):
         with self.assertRaises(ValueError):

@@ -8,7 +8,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from hyprial.shell.impl.gui.host.config import ConfigError, read_config
+from mobe.gui.host.config import ConfigError, read_config
 from tests.shell.gui.host.support import (
     DIGEST,
     GRANT,
@@ -30,7 +30,7 @@ def test_a_relayed_digest_prefers_the_upstream_header_then_the_body_then_the_pin
         return json_response(
             200,
             {**method_success("agent.list"), "catalogDigest": "body-digest"},
-            {"x-hyprial-catalog-digest": "upstream-digest"},
+            {"x-mobe-catalog-digest": "upstream-digest"},
         )
 
     def neither(request: httpx.Request, body: bytes):
@@ -39,7 +39,7 @@ def test_a_relayed_digest_prefers_the_upstream_header_then_the_body_then_the_pin
     async def call(gateway):
         opened = await gateway.open()
         reply = await gateway.call("/daemon/request/agent.list", method="POST", body={}, headers=opened.headers())
-        return reply.headers["x-hyprial-catalog-digest"]
+        return reply.headers["x-mobe-catalog-digest"]
 
     assert run_gateway(call, upstream=FakeUpstream(method=header_digest)) == "upstream-digest"
     assert run_gateway(call, upstream=FakeUpstream(method=body_digest)) == "body-digest"
@@ -48,13 +48,13 @@ def test_a_relayed_digest_prefers_the_upstream_header_then_the_body_then_the_pin
 
 def test_a_relayed_request_id_prefers_the_body_then_the_upstream_header() -> None:
     def both(request: httpx.Request, body: bytes):
-        return json_response(200, method_success("agent.list", "body-id"), {"x-hyprial-request-id": "header-id"})
+        return json_response(200, method_success("agent.list", "body-id"), {"x-mobe-request-id": "header-id"})
 
     async def call(gateway):
         opened = await gateway.open()
         return await gateway.call("/daemon/request/agent.list", method="POST", body={}, headers=opened.headers())
 
-    assert run_gateway(call, upstream=FakeUpstream(method=both)).headers["x-hyprial-request-id"] == "body-id"
+    assert run_gateway(call, upstream=FakeUpstream(method=both)).headers["x-mobe-request-id"] == "body-id"
 
     async def readyz(gateway):
         opened = await gateway.open()
@@ -68,7 +68,7 @@ def test_the_relay_drops_every_other_upstream_header_and_sets_the_content_length
         return json_response(
             503,
             method_success("agent.list"),
-            {"set-cookie": "leak=1", "server": "x", "x-extra": "1", "x-hyprial-dispatch": "unknown"},
+            {"set-cookie": "leak=1", "server": "x", "x-extra": "1", "x-mobe-dispatch": "unknown"},
         )
 
     async def call(gateway):
@@ -78,7 +78,7 @@ def test_the_relay_drops_every_other_upstream_header_and_sets_the_content_length
     reply = run_gateway(call, upstream=FakeUpstream(method=noisy))
     assert reply.status == 503
     assert "set-cookie" not in reply.headers and "x-extra" not in reply.headers and "server" not in reply.headers
-    assert reply.headers["x-hyprial-dispatch"] == "unknown"
+    assert reply.headers["x-mobe-dispatch"] == "unknown"
     assert reply.headers["content-length"] == str(len(reply.raw.encode()))
 
 
@@ -130,13 +130,13 @@ def test_the_refreshed_session_never_outlives_its_control_and_cookies_carry_the_
 
     async def call(gateway):
         opened = await gateway.open()
-        control = next(p for p in opened.cookies.split("; ") if p.startswith("hyprial_gui_control="))
+        control = next(p for p in opened.cookies.split("; ") if p.startswith("mobe_gui_control="))
         clock.advance(1_200)
         refreshed = await gateway.call(
             "/daemon/session",
             method="POST",
             body={},
-            headers={"cookie": control, "x-hyprial-view": str(opened.session["view"])},
+            headers={"cookie": control, "x-mobe-view": str(opened.session["view"])},
         )
         return opened, refreshed
 
@@ -183,7 +183,7 @@ def test_the_grant_check_order_is_invalid_then_used_then_expired() -> None:
 def test_a_malformed_or_repeated_contract_header_is_refused_with_409(value: str) -> None:
     async def call(gateway):
         return await gateway.call(
-            "/daemon/session", method="POST", body={"grant": GRANT}, headers={"x-hyprial-session-contract": value}
+            "/daemon/session", method="POST", body={"grant": GRANT}, headers={"x-mobe-session-contract": value}
         )
 
     reply = run_gateway(call)
@@ -195,7 +195,7 @@ def test_the_contract_check_follows_the_method_body_and_shape_checks_and_precede
     upstream = FakeUpstream()
 
     async def call(gateway):
-        headers = {"x-hyprial-session-contract": "9"}
+        headers = {"x-mobe-session-contract": "9"}
         wrong_verb = await gateway.call("/daemon/session", headers=headers)
         bad_media = await gateway.call(
             "/daemon/session", method="POST", raw_body=b"{}", headers={**headers, "content-type": "text/plain"}
@@ -238,10 +238,10 @@ def test_method_routes_check_in_the_order_405_401_404_409_pin_csrf_body() -> Non
         blocked = await gateway.call("/daemon/request/hosts", method="POST", raw_body=b"junk", headers={**good, **junk})
         pin = await gateway.call(
             "/daemon/request/agent.create", method="POST", raw_body=b"junk",
-            headers={**good, **junk, "x-hyprial-catalog-digest": "other", "x-hyprial-csrf": "bad"},
+            headers={**good, **junk, "x-mobe-catalog-digest": "other", "x-mobe-csrf": "bad"},
         )
         csrf = await gateway.call(
-            "/daemon/request/agent.create", method="POST", raw_body=b"junk", headers={**good, **junk, "x-hyprial-csrf": "bad"}
+            "/daemon/request/agent.create", method="POST", raw_body=b"junk", headers={**good, **junk, "x-mobe-csrf": "bad"}
         )
         media = await gateway.call("/daemon/request/agent.create", method="POST", raw_body=b"junk", headers={**good, **junk})
         return anonymous, wrong_verb_unauth, malformed_name, unknown, blocked, pin, csrf, media
@@ -269,8 +269,8 @@ def test_every_failure_on_a_method_path_carries_the_method_and_no_dispatch_heade
 
     for reply in run_gateway(call):
         assert reply.json["method"] == "agent.list"
-        assert "x-hyprial-dispatch" not in reply.headers
-        assert reply.headers["x-hyprial-request-id"] == reply.json["requestId"]
+        assert "x-mobe-dispatch" not in reply.headers
+        assert reply.headers["x-mobe-request-id"] == reply.json["requestId"]
 
 
 def test_logout_accepts_any_json_object_but_still_needs_csrf() -> None:
@@ -295,8 +295,8 @@ def test_status_does_not_probe_and_is_false_without_the_session_cookie() -> None
     async def call(gateway):
         opened = await gateway.open()
         before = len(upstream.captured)
-        control = next(p for p in opened.cookies.split("; ") if p.startswith("hyprial_gui_control="))
-        headers = {"cookie": control, "x-hyprial-view": str(opened.session["view"])}
+        control = next(p for p in opened.cookies.split("; ") if p.startswith("mobe_gui_control="))
+        headers = {"cookie": control, "x-mobe-view": str(opened.session["view"])}
         reply = await gateway.call("/daemon/session/status", method="POST", body={}, headers=headers)
         return reply, len(upstream.captured) - before
 
@@ -306,14 +306,14 @@ def test_status_does_not_probe_and_is_false_without_the_session_cookie() -> None
 
 def test_the_contract_mock_driver_requires_a_principal() -> None:
     env = {
-        "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
-        "HYPRIAL_BACKEND_ENDPOINT": "http://127.0.0.1:8791",
-        "HYPRIAL_GUI_UPSTREAM_TOKEN": "t",
-        "HYPRIAL_GUI_LAUNCH_GRANT": GRANT,
+        "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
+        "MOBE_BACKEND_ENDPOINT": "http://127.0.0.1:8791",
+        "MOBE_GUI_UPSTREAM_TOKEN": "t",
+        "MOBE_GUI_LAUNCH_GRANT": GRANT,
     }
     with pytest.raises(ConfigError, match="contract-mock"):
         read_config(env)
-    assert read_config({**env, "HYPRIAL_GUI_PRINCIPAL": "user:owner", "HYPRIAL_NODE_ID": "n"}).principal
+    assert read_config({**env, "MOBE_GUI_PRINCIPAL": "user:owner", "MOBE_NODE_ID": "n"}).principal
 
 
 @pytest.mark.parametrize(
@@ -342,8 +342,8 @@ def test_target_dot_segments_are_normalised_like_a_url_parser_not_rejected(raw: 
 
 
 def test_a_port_80_host_is_always_refused_because_a_url_parser_drops_the_port() -> None:
-    from hyprial.shell.impl.gui.host.envelope import HostFailure
-    from hyprial.shell.impl.gui.host.session import require_same_origin
+    from mobe.gui.host.envelope import HostFailure
+    from mobe.gui.host.session import require_same_origin
 
     with pytest.raises(HostFailure) as caught:
         require_same_origin(
@@ -371,16 +371,16 @@ def test_a_url_fragment_on_the_target_is_not_part_of_the_path() -> None:
 
 def test_the_refresh_shape_is_checked_before_the_version_and_the_response_names_the_applied_version() -> None:
     async def call(gateway):
-        opened = await gateway.open(headers={"x-hyprial-session-contract": "1"})
+        opened = await gateway.open(headers={"x-mobe-session-contract": "1"})
         shape = await gateway.call(
-            "/daemon/session", method="POST", body={"x": 1}, headers={"x-hyprial-session-contract": "9"}
+            "/daemon/session", method="POST", body={"x": 1}, headers={"x-mobe-session-contract": "9"}
         )
-        control = next(p for p in opened.cookies.split("; ") if p.startswith("hyprial_gui_control="))
+        control = next(p for p in opened.cookies.split("; ") if p.startswith("mobe_gui_control="))
         version = await gateway.call(
             "/daemon/session",
             method="POST",
             body={},
-            headers={"cookie": control, "x-hyprial-view": str(opened.session["view"]), "x-hyprial-session-contract": "9"},
+            headers={"cookie": control, "x-mobe-view": str(opened.session["view"]), "x-mobe-session-contract": "9"},
         )
         return opened, shape, version
 

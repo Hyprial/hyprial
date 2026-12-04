@@ -7,9 +7,9 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import bound_request, daemon_request, ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as cli_app
+from mobe.kernel import bound_request, daemon_request, ipc_errors
+from mobe.cli.commands.common import support as cli_support
+from mobe.cli.commands.common.root import app as cli_app
 from tests.daemon.workers.test_worker_relay import frame, isolated as isolated, request
 from tests.shell.cli.workflows.test_cli_routine import DOC
 

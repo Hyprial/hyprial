@@ -15,17 +15,17 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import (
+from mobe.core.app.application import (
     DaemonApplication,
     _undeliverable_outbox_recipient,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 def _message(message_id: str, recipient: str, created_at_ms: int = 0) -> InboxMessage:
@@ -71,7 +71,7 @@ def test_recipient_scheme_allowlist_matches_send_time_rule() -> None:
     # C1 (2026-08-22): the predicate now mirrors the CURRENT send gate —
     # host-class rows (TARGET_IS_NODE) are dead since the gate rejects node
     # sends outright; the pre-migration reason to keep them is gone.
-    assert _undeliverable_outbox_recipient("channel:hyprial")
+    assert _undeliverable_outbox_recipient("channel:mobe")
     assert _undeliverable_outbox_recipient("channel:lark:squire")
     assert not _undeliverable_outbox_recipient("adapter:lark:squire")
     assert _undeliverable_outbox_recipient("lark:ops-bot")
@@ -88,7 +88,7 @@ def test_prune_moves_dead_letters_to_dlq_and_keeps_in_flight(
     # Offline deliverable recipients queue; legacy schemes queued the same way
     # before the send-time allowlist rejected them.
     for message_id, recipient in (
-        ("msg-channel", "channel:hyprial"),
+        ("msg-channel", "channel:mobe"),
         ("msg-lark", "lark:ops-bot"),
         ("msg-adapter", "adapter:lark-main"),
         ("msg-agent", "agent:allen:mac:hq-adjutant"),
@@ -138,7 +138,7 @@ def test_prune_expires_ttl_but_spares_unexpired_retries(tmp_path: Path) -> None:
 
 def test_dry_run_reports_without_deleting(tmp_path: Path) -> None:
     service = InboxService(tmp_path / "inbox.sqlite3", MemoryDeliveryTransport())
-    service.submit(_message("msg-channel", "channel:hyprial"), now_ms=0)
+    service.submit(_message("msg-channel", "channel:mobe"), now_ms=0)
     service.submit(_message("msg-bare", "peer-node"), now_ms=0)
 
     pruned = service.prune_outbox(
@@ -173,7 +173,7 @@ def test_daemon_outbox_prune_and_list_wire_shapes(
     request.addfinalizer(close_application)
     # The daemon path prunes against wall-clock now; seed unexpired entries.
     now = time.time_ns() // 1_000_000
-    service.submit(_message("msg-channel", "channel:hyprial", now), now_ms=now)
+    service.submit(_message("msg-channel", "channel:mobe", now), now_ms=now)
     service.submit(_message("msg-bare", "peer-node", now), now_ms=now)
 
     listed = app.handle("outbox.list", {})
@@ -208,12 +208,12 @@ def test_daemon_outbox_prune_and_list_wire_shapes(
     ]
     pruned_channel = [record for record in records if record["event"] == "outbox.pruned"]
     assert len(pruned_channel) == 2
-    pruned = next(r for r in records if r["event"] == "outbox.pruned" and r["recipient"] == "channel:hyprial")
+    pruned = next(r for r in records if r["event"] == "outbox.pruned" and r["recipient"] == "channel:mobe")
     assert pruned["messageId"] == "msg-channel"
     assert pruned["correlationId"] == "msg-channel"
     assert pruned["node"] == "delivery-terminal"
     assert pruned["component"] == "daemon"
-    assert pruned["recipient"] == "channel:hyprial"
+    assert pruned["recipient"] == "channel:mobe"
     assert pruned["reason"] == "UNDELIVERABLE_SCHEME"
     assert pruned["attempts"] == 0
     assert isinstance(pruned["ts"], str)

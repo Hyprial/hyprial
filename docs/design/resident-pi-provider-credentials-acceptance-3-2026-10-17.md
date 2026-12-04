@@ -210,7 +210,7 @@ PAC 指声明式派单与跟踪层。
 3. tests/kernel/platform/test_platform_actor_preservation.py::test_posix_listener_keeps_request_owner_and_reserve_fd
    原文：OSError: AF_UNIX path too long。
 4. tests/tooling/architecture/authority/test_inbox_authority_gate.py::test_current_raw_bypasses_are_exactly_in_the_shrinking_manifest
-   原文：unmanifested inbox bypass: src/hyprial/daemon/impl/runtime/forwards.py:_BridgeForwardsMixin._log_missing_failure_route:alarm_emitter。
+   原文：unmanifested inbox bypass: src/mobe/core/app/runtime/forwards.py:_BridgeForwardsMixin._log_missing_failure_route:alarm_emitter。
 
 已按对照、当前、对照、当前的顺序独立复跑以上 4 条。
 4 次均为同样的 4 failed，耗时依次为 7.86、7.68、7.44、7.99 秒。
@@ -221,9 +221,9 @@ skip、xfail、xpass 均不算真实环境验收通过。
 
 全量命令与任务要求一致：
 
-    env -u HYPRIAL_NODE_ID -u HYPRIAL_MANAGED_WORKER \
-      -u HYPRIAL_WORKER_ACTOR -u HYPRIAL_WORKER_SESSION_REF \
-      -u HYPRIAL_TOOL_PROFILE_ID \
+    env -u MOBE_NODE_ID -u MOBE_MANAGED_WORKER \
+      -u MOBE_WORKER_ACTOR -u MOBE_WORKER_SESSION_REF \
+      -u MOBE_TOOL_PROFILE_ID \
       -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY \
       -u http_proxy -u https_proxy -u all_proxy \
       -u GIT_CONFIG_GLOBAL -u GIT_CONFIG_NOSYSTEM \

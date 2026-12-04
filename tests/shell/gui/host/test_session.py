@@ -8,14 +8,14 @@ import json
 
 import pytest
 
-from hyprial.shell.impl.gui.host.envelope import (
+from mobe.gui.host.envelope import (
     HostFailure,
     Request,
     failure_reply,
     new_request_id,
     success_reply,
 )
-from hyprial.shell.impl.gui.host.session import (
+from mobe.gui.host.session import (
     CONTROL_COOKIE,
     SESSION_COOKIE,
     SessionAuthority,
@@ -401,7 +401,7 @@ def test_failure_and_success_envelopes_have_the_published_shape() -> None:
     assert headers["content-type"] == "application/json; charset=utf-8"
     assert headers["cache-control"] == "no-store"
     assert headers["x-content-type-options"] == "nosniff"
-    assert headers["x-hyprial-request-id"] == "gui-1"
+    assert headers["x-mobe-request-id"] == "gui-1"
 
     bare = json.loads(failure_reply("gui-2", HostFailure(500, "HOST_INTERNAL_ERROR", "x")).body)
     assert "method" not in bare and "data" not in bare

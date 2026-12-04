@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_clean_home_public_cli_sequence_and_second_instance_isolation(monkeypatch) -> None:
@@ -39,7 +39,7 @@ def test_clean_home_public_cli_sequence_and_second_instance_isolation(monkeypatc
         raise AssertionError(method)
 
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon)
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     runner = CliRunner()
     secret = "fake-typesafe-secret-not-real"
     assert runner.invoke(_cli_root_app, ["agent", "create", "--name", "route-chooser", "--json"]).exit_code == 0
@@ -73,7 +73,7 @@ def test_clean_home_public_cli_sequence_and_second_instance_isolation(monkeypatc
 def test_secret_cli_refusal_performs_zero_writes(monkeypatch) -> None:
     calls: list[str] = []
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda method, params=None, **kwargs: calls.append(method) or {"ok": True})
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     result = CliRunner().invoke(
         _cli_root_app,
         ["agent", "secret", "provider-write", "typesafe", "--field", "key", "--json"],

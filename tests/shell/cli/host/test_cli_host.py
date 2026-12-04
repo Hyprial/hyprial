@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 @pytest.mark.parametrize("command", ["status", "create"])
@@ -16,7 +16,7 @@ def test_reserved_host_commands_fail_loudly(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, command: str
 ) -> None:
     home = tmp_path / "home"
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home / "state"))
 
     result = CliRunner().invoke(_cli_root_app, ["host", command, "--json"])
@@ -25,7 +25,7 @@ def test_reserved_host_commands_fail_loudly(
     assert json.loads(result.stdout) == {
         "ok": False,
         "code": "COMING_SOON",
-        "error": f"hyprial host {command} is coming soon",
+        "error": f"mobe host {command} is coming soon",
     }
     assert not home.exists()
 
@@ -42,4 +42,4 @@ def test_host_list_human_heading_uses_canonical_command(
     result = CliRunner().invoke(_cli_root_app, ["host", "list"])
 
     assert result.exit_code == 0
-    assert result.stdout.splitlines()[0] == "hyprial host list   1 nodes"
+    assert result.stdout.splitlines()[0] == "mobe host list   1 nodes"

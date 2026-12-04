@@ -30,8 +30,8 @@ export function ArchivedScenarios({ scenario, encodeScenario }: {
   ));
   const update = (patch: Partial<DevScenarioState>) => setDraft(current => ({ ...current, ...patch }));
   const params = new URLSearchParams({
-    hyprialScenario: encodeScenario(draft),
-    hyprialFirstRun: 'true',
+    mobeScenario: encodeScenario(draft),
+    mobeFirstRun: 'true',
   });
 
   return (

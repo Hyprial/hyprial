@@ -14,15 +14,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.org.network.directory import (
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.domain.cells.kinds.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
 )
-from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from hyprial.daemon.impl.forwarding.membership.hardening.left_orgs import read_left_orgs
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
-from hyprial.identity.impl.org_directory import ORG_META_DOC, DirectoryDevice
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.edge.services.forwarding.membership.hardening.left_orgs import read_left_orgs
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
+from mobe.core.domain.cells.kinds.org.org_directory import ORG_META_DOC, DirectoryDevice
 
 from tests.support.tailnet_membership import FakeMembershipSidecar, key, member
 

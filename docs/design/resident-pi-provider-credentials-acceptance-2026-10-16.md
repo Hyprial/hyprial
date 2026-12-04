@@ -17,8 +17,8 @@ headless worker 的重绑告警在进程运行期间不可见。
 等级：P1；对应“无授权拒启”和 §8.1 的当前配置权威。
 
 位置：
-- src/hyprial/daemon/impl/harnesses/model_provider.py:271。
-- src/hyprial/daemon/impl/harnesses/pi/resources/pi_controlled_loader.mjs:447。
+- src/mobe/core/runtime/harness/model_provider.py:271。
+- src/mobe/core/edge/adapters/harness/pi/resources/pi_controlled_loader.mjs:447。
 
 pi_provider_environment 在 spec.model_provider 为 None 时直接返回空映射。
 但 controlled loader 随后会从当前配置选择 deepseek。
@@ -52,8 +52,8 @@ pi_provider_environment 在 spec.model_provider 为 None 时直接返回空映�
 等级：P2；对应 §8.1“跟随当前配置且有告警”。
 
 位置：
-- src/hyprial/daemon/impl/harnesses/pi/resources/pi_controlled_loader.mjs:397。
-- src/hyprial/daemon/impl/harnesses/pi/rpc_client.py:865、878。
+- src/mobe/core/edge/adapters/harness/pi/resources/pi_controlled_loader.mjs:397。
+- src/mobe/core/edge/adapters/harness/pi/rpc_client.py:865、878。
 
 loader 向 stderr 写出 PI_CONTROLLED_LOADER_WARNING。
 PiRpcClient._drain_stderr 只把字节保存在 _stderr_tail。
@@ -128,7 +128,7 @@ Pi 1.2.0 和 0.85.1 的读数均为：
 
 identity/provider_auth 对 429 保留 OTHER 分类。
 认证观察器不重新登录、不另发账号告警。
-loader 的两层重试均关闭，瞬态错误改由 hyprial 重试。
+loader 的两层重试均关闭，瞬态错误改由 mobe 重试。
 该重试权威决定已显式记录，原有瞬态错误预算负例仍通过。
 
 2.4 PAC 启动路径：PASS（代码检查及隔离测试范围）。
@@ -204,7 +204,7 @@ GUI 前置安装已完成：npm --prefix src/gui ci --ignore-scripts。
    原文：OSError: AF_UNIX path too long。
    判定：既有临时 socket 路径环境失败。
 4. tests/tooling/architecture/authority/test_inbox_authority_gate.py::test_current_raw_bypasses_are_exactly_in_the_shrinking_manifest
-   原文：unmanifested inbox bypass: src/hyprial/daemon/impl/runtime/forwards.py:_BridgeForwardsMixin._log_missing_failure_route:alarm_emitter。
+   原文：unmanifested inbox bypass: src/mobe/core/app/runtime/forwards.py:_BridgeForwardsMixin._log_missing_failure_route:alarm_emitter。
    判定：既有 authority manifest 漂移。
 
 对照首轮为 4 failed、57 passed；第二轮只跑这 4 条，仍为 4 failed。
@@ -221,9 +221,9 @@ GUI 前置安装已完成：npm --prefix src/gui ci --ignore-scripts。
 全量与焦点测试使用下列环境清理。
 该环境不继承当前 worker 身份及代理。
 
-    env -u HYPRIAL_NODE_ID -u HYPRIAL_MANAGED_WORKER \
-      -u HYPRIAL_WORKER_ACTOR -u HYPRIAL_WORKER_SESSION_REF \
-      -u HYPRIAL_TOOL_PROFILE_ID \
+    env -u MOBE_NODE_ID -u MOBE_MANAGED_WORKER \
+      -u MOBE_WORKER_ACTOR -u MOBE_WORKER_SESSION_REF \
+      -u MOBE_TOOL_PROFILE_ID \
       -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY \
       -u http_proxy -u https_proxy -u all_proxy \
       -u GIT_CONFIG_GLOBAL -u GIT_CONFIG_NOSYSTEM \

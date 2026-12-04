@@ -17,8 +17,8 @@ import pytest
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 
-from hyprial.identity.impl.device import transport_credential
-from hyprial.identity.interface import (
+from mobe.core.domain.cells.kinds.user.device import transport_credential
+from mobe.identity.interface import (
     RETIRE_BINDING_ROUTE,
     DeviceAuthorityConfig,
     DeviceTransportClient,

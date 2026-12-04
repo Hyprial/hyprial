@@ -1,15 +1,15 @@
 # P3 MCP runtime
 
-The Python MCP facade uses fixed-identity stdio processes launched by HYPRIAL:
-`python -m hyprial.daemon.impl.mcp.entry claude-channel` for an interactive Claude session and
-`python -m hyprial.daemon.impl.mcp.entry agent-channel` for a daemon-managed worker or a tool-only
+The Python MCP facade uses fixed-identity stdio processes launched by MOBE:
+`python -m mobe.core.edge.api.mcp.entry claude-channel` for an interactive Claude session and
+`python -m mobe.core.edge.api.mcp.entry agent-channel` for a daemon-managed worker or a tool-only
 interactive dsh-tui MCP child. It uses the official `mcp` Python SDK
 high-level server API. The locked SDK is 2.0.0, where the class formerly called
 `FastMCP` is named `MCPServer`; the module retains the high-level decorator
 model rather than dropping to hand-written JSON-RPC.
 
 An interactive dsh-tui launch additionally runs one launcher-owned
-`python -m hyprial.daemon.impl.mcp.entry dsh-carrier` process. That process, not the dsh-mcp-client stdio
+`python -m mobe.core.edge.api.mcp.entry dsh-carrier` process. That process, not the dsh-mcp-client stdio
 child, owns session registration, inbox polling and wake scheduling. The MCP
 child is tool-only because dsh-mcp-client probes stdio servers with a separate
 temporary process before starting the serving child; a carrier inside that
@@ -56,18 +56,18 @@ implementations.
 
 ## dsh-tui carrier
 
-`hyprial agent start dsh` launches a real dsh-tui with a launch-scoped profile patch
+`mobe agent start dsh` launches a real dsh-tui with a launch-scoped profile patch
 and an isolated carrier process. The patch loads:
 
 - `@deepseek-ai/dsh-mcp-client` as a tool-only stdio server running
-  `python -m hyprial.daemon.impl.mcp.entry agent-channel`; and
+  `python -m mobe.core.edge.api.mcp.entry agent-channel`; and
 - a launch-scoped Cordis plugin written by the launcher. The plugin opens a
   private Unix control socket and queues a synthetic user message through
   `agent.followup()` with `source.kind: "plugin"`. It never touches the TUI
   input box and never uses the editor-oriented `prompt.append` /
   `prompt.submit` protocol.
 
-The launcher-owned `python -m hyprial.daemon.impl.mcp.entry dsh-carrier` process:
+The launcher-owned `python -m mobe.core.edge.api.mcp.entry dsh-carrier` process:
 
 - registers `source=dsh-channel`, `runtime=dsh_interactive`, with the TUI
   process pid and birth identity;
@@ -95,8 +95,8 @@ The design and the safe-injection boundary are in
 Interactive Claude Code sessions can launch one local stdio child with:
 
 ```sh
-HYPRIAL_HOME=/isolated/hyprial HARNESS_STATE_DIR=/isolated/state \
-  python -m hyprial.daemon.impl.mcp.entry claude-channel \
+MOBE_HOME=/isolated/mobe HARNESS_STATE_DIR=/isolated/state \
+  python -m mobe.core.edge.api.mcp.entry claude-channel \
   --actor agent:alice:mac:coordinator \
   --session-ref "$CLAUDE_SESSION_ID" \
   --cwd /workspace \
@@ -130,7 +130,7 @@ online, not a second confirmation phase; a session that never calls
 `harness_read` leaves the sender hold until `TTL_EXPIRED`.
 
 This is a provider-neutral interactive-session IPC contract, not a Claude-only
-exception. `hyprial.contracts.session` owns the `fetched=true` wire marker; the
+exception. `mobe.contracts.session` owns the `fetched=true` wire marker; the
 generic MCP server, Claude Channel adapter, and Pi extension emit it only for
 explicit `harness_read`. The daemon and inbox layers own retirement for
 `claude-channel`, `dsh-channel`, `pi-extension`, and `codex-app-server` sessions
@@ -145,7 +145,7 @@ produce no delivery alarm:
 
 - `harness_reply(messageId, message)`;
 - `harness_ack(messageId)`;
-- `hyprial message ack <messageId> --from <actor>`.
+- `mobe message ack <messageId> --from <actor>`.
 
 All three converge on the shared daemon/InboxService acknowledgement boundary;
 carrier implementations must not add their own success or retirement rules.
@@ -289,16 +289,16 @@ session started. Consequences:
 Each current Channel includes three additive, non-secret fields in
 `session.register`: `channelBuildVersion`, `channelProtocolVersion`, and
 `ownerFence`. New daemons persist them and expose a derived
-`channelGeneration` in `hyprial daemon status --json`; old daemons ignore the extra request
+`channelGeneration` in `mobe daemon status --json`; old daemons ignore the extra request
 fields. Registrations created by an older child remain readable with all three
 fields absent and are classified `legacy_or_unknown`, so the desired-state
 schema stays at v1 and rollback remains possible. Build versions accept only a
 short package-version token; process arguments, paths, owner identities, and
 credentials are never copied into telemetry.
 
-`hyprial doctor` reports counts only. It warns when an interactive Claude
+`mobe doctor` reports counts only. It warns when an interactive Claude
 registration is legacy/unknown or did not attest the stable owner PID/birth
-fence, and recommends a fresh `hyprial agent start claude` launch or resume. This is
+fence, and recommends a fresh `mobe agent start claude` launch or resume. This is
 deliberately **generation evidence, not a liveness probe**: interactive session
 records are durable and a daemon restart restores them even if the stdio child
 is gone. A live tool call or an explicit future heartbeat is still required to

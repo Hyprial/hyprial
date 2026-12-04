@@ -18,17 +18,17 @@ from pathlib import Path
 import re
 from uuid import UUID
 
-from hyprial.daemon.impl.application.messaging.orgfs_bridge import _OrgFsBridgeMixin
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.path_authz.policy import operator_policy
-from hyprial.daemon.impl.request_catalog.org.orgfs.write_specs import BATCH4_ORGFS_BINDINGS
+from mobe.core.app.application.messaging.orgfs_bridge import _OrgFsBridgeMixin
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.api.path_authz.policy import operator_policy
+from mobe.core.edge.api.request_catalog.org.orgfs.write_specs import BATCH4_ORGFS_BINDINGS
 
 SPACE = "b363d762-a06e-496d-94d0-e4695b66e206"
 NODE = "89fd8adf4f8f43f48f475bef6914c61f"
 DOC = "doc-b6fa1d65-6c38-4232-a3ab-15cdc45f8949"
 AT = "2026-11-03T09:00:00Z"
 VERSIONS = tuple(f"orgfs-version-{index}" for index in range(1, 9))
-ROOT = "/tmp/hyprial-write-example"
+ROOT = "/tmp/mobe-write-example"
 CONTENT = b"example-not-a-credential"
 SHA = hashlib.sha256(CONTENT).hexdigest()
 URI = f"orgfs:example:{SPACE}:{NODE}"

@@ -4,7 +4,7 @@
 This is a focused defect runner, not a numbered release scenario.  It launches
 one daemon-managed Pi RPC worker, waits for every message to reach a worker turn
 terminal event before sending the next one, and preserves the public trajectory
-and log evidence for each message.  Every HYPRIAL path is rooted below a disposable
+and log evidence for each message.  Every MOBE path is rooted below a disposable
 directory and Zenoh listens on a dynamically allocated loopback port.
 """
 
@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 
 import sys
 
@@ -35,7 +35,7 @@ from _daemon_runner import (
     ROOT,
     IsolatedDaemon,
     free_tcp_endpoint,
-    hyprial_executable,
+    mobe_executable,
     short_temp_root,
     teardown_guard,
 )
@@ -456,7 +456,7 @@ def _send_one(
         native_message_id = f"om-piwake-{time.time_ns()}-{sequence}"
         channel_actor = "adapter:lark:piwake-isolated:bot"
         # This is the exact daemon IPC shape used by
-        # hyprial.adapters.lark.worker._Harness.send_request after the live adapter
+        # mobe.adapters.lark.worker._Harness.send_request after the live adapter
         # has routed an inbound event.  It deliberately does not claim a live
         # Lark SDK/websocket roundtrip.
         sent = daemon.request(
@@ -590,7 +590,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    executable = hyprial_executable()
+    executable = mobe_executable()
     actor = "piwake-squire"
     report: dict[str, Any] = {
         "schemaVersion": 2,
@@ -604,7 +604,7 @@ def main() -> int:
             timeout=10,
             check=True,
         ).stdout.strip(),
-        "hyprialExecutable": str(executable),
+        "mobeExecutable": str(executable),
         "provider": args.provider,
         "model": args.model,
         "sendMode": args.send_mode,
@@ -612,16 +612,16 @@ def main() -> int:
         "daemonMode": "in-process-readonly-inspection",
         "messages": [],
     }
-    prefix = "hyprial-piwake-"
+    prefix = "mobe-piwake-"
     with tempfile.TemporaryDirectory(prefix=prefix, dir=short_temp_root()) as temporary:
         root = Path(temporary)
         (root / "work").mkdir()
-        # Only `hyprial init` creates a home in the product; the runner creates
+        # Only `mobe init` creates a home in the product; the runner creates
         # its disposable home explicitly, like a fixture.
         (root / "home").mkdir(mode=0o700)
         endpoint = free_tcp_endpoint()
-        if (root / "home").resolve() == (Path.home() / ".hyprial").resolve():
-            raise AssertionError("isolated HYPRIAL_HOME resolved to production ~/.hyprial")
+        if (root / "home").resolve() == (Path.home() / ".mobe").resolve():
+            raise AssertionError("isolated MOBE_HOME resolved to production ~/.mobe")
         if endpoint.endswith(":7447"):
             raise AssertionError(
                 "dynamic endpoint unexpectedly selected forbidden port 7447"
@@ -632,27 +632,27 @@ def main() -> int:
             f"piwake-node-{os.getpid()}",
             listen=endpoint,
         )
-        daemon.env["HYPRIAL_BIN"] = str(executable)
+        daemon.env["MOBE_BIN"] = str(executable)
         daemon.env["PI_CODING_AGENT_SESSION_DIR"] = str(root / "pi-sessions")
         daemon.env["PI_TELEMETRY"] = "0"
-        daemon.env.pop("HYPRIAL_ZENOH_CONNECT", None)
+        daemon.env.pop("MOBE_ZENOH_CONNECT", None)
         # The application runs in this isolated runner process so its private
         # lifecycle state can be sampled read-only. Managed Pi children inherit
         # os.environ, so pin the same disposable paths there as the public CLI.
         for key in (
-            "HYPRIAL_HOME",
+            "MOBE_HOME",
             "HARNESS_STATE_DIR",
-            "HYPRIAL_NODE_ID",
-            "HYPRIAL_ZENOH_LISTEN",
-            "HYPRIAL_BIN",
+            "MOBE_NODE_ID",
+            "MOBE_ZENOH_LISTEN",
+            "MOBE_BIN",
             "PI_CODING_AGENT_SESSION_DIR",
             "PI_TELEMETRY",
         ):
             os.environ[key] = daemon.env[key]
-        os.environ.pop("HYPRIAL_ZENOH_CONNECT", None)
+        os.environ.pop("MOBE_ZENOH_CONNECT", None)
         os.environ.pop("HARNESS_SOCKET_PATH", None)
         report["isolation"] = {
-            "hyprialHome": str(root / "home"),
+            "mobeHome": str(root / "home"),
             "stateDir": str(root / "state"),
             "socket": str(root / "state" / "daemon.sock"),
             "zenohListen": endpoint,
@@ -663,7 +663,7 @@ def main() -> int:
             state_dir=root / "state",
             socket_path=root / "state" / "daemon.sock",
             node_id=daemon.node_id,
-            hyprial_home=root / "home",
+            mobe_home=root / "home",
             zenoh_listen=(endpoint,),
             zenoh_connect=(),
         )

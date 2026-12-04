@@ -4,9 +4,9 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.ipc import router
-from hyprial.daemon.impl.ipc.router import _IpcDispatchMixin
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.api.ipc import router
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 
 class _WithoutOne:
@@ -43,21 +43,21 @@ def test_missing_one_migrated_binding_never_reaches_a_legacy_handler(monkeypatch
 
 
 def test_upgrade_run_reaches_registered_handler_with_membership_migration(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.org.membership.migration import runtime as migration
-    from hyprial.daemon.impl.request_catalog.upgrade import methods
+    from mobe.core.domain.cells.kinds.org.membership.migration import runtime as migration
+    from mobe.core.edge.api.request_catalog.upgrade import methods
 
     host = _Host()
     host.state_dir = tmp_path / "state"
-    host.hyprial_home = tmp_path / "hyprial-home"
+    host.mobe_home = tmp_path / "mobe-home"
     monkeypatch.setenv("HOME", str(tmp_path / "user-home"))
     seen = []
     monkeypatch.setattr(migration, "run", lambda app: seen.append(("migration", app)) or {"ok": True})
 
     def run_steps(state, **kwargs):
-        seen.append(("runner", state, kwargs["hyprial_home"], kwargs["home"]))
+        seen.append(("runner", state, kwargs["mobe_home"], kwargs["home"]))
         assert kwargs["membership_migration"]() == {"ok": True}
         return {"steps": [], "pending": []}
 
     monkeypatch.setattr(methods, "run_upgrade_steps", run_steps)
     assert host.handle("upgrade.steps.run", {"apply": True}) == {"steps": [], "pending": []}
-    assert seen == [("runner", host.state_dir, host.hyprial_home, tmp_path / "user-home"), ("migration", host)]
+    assert seen == [("runner", host.state_dir, host.mobe_home, tmp_path / "user-home"), ("migration", host)]

@@ -3,7 +3,7 @@
 - 日期：2026-10-14
 - 段：设计（claude / claude-opus-5-5）
 - 设计依据：[design-send-links-2026-10-14.md](../design-send-links-2026-10-14.md) §3.2、§4.1、§4.5、§4.6、§5.3、§5.6、§6、§14
-- 缝：`src/hyprial/daemon/impl/links/ports.py`（WP0）。本包只调用 `LinkGate.sender_known` 与 `LinkGate.admit_dispatch`，不调用 `admit_send`、`settle_hint`，不 import `links.service` / `links.store` / `links.policy`。
+- 缝：`src/mobe/core/app/links/ports.py`（WP0）。本包只调用 `LinkGate.sender_known` 与 `LinkGate.admit_dispatch`，不调用 `admit_send`、`settle_hint`，不 import `links.service` / `links.store` / `links.policy`。
 - 分支：`wp4/send-links`，PR 目标 `refactor/org-structure-constrain`。
 - 基线（2026-10-14，本 worktree）：`PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon/links tests/daemon/inbox/admission tests/daemon/delivery/message/test_message_pending_wait.py tests/daemon/delivery/terminal/test_delivery_terminal_state.py -q` → `63 passed`。
 
@@ -36,7 +36,7 @@ link_governed(sender, recipient, intent) -> bool
 | --- | --- | --- |
 | `user:<owner>`（owner 到 agent） | 否 | §3.2：owner link 不写 orgfs，不经接收方 W 准入 |
 | `adapter:lark:<name>`、`channel:…`（route 入站） | 否 | §4.1：route 不属于本机制 |
-| `system:hyprial:<node>`、system notice、progress 事件 | 否 | 走 `receive_system_notice`、`receive_progress_event`，本来不经 `receive` |
+| `system:mobe:<node>`、system notice、progress 事件 | 否 | 走 `receive_system_notice`、`receive_progress_event`，本来不经 `receive` |
 | `dispatch-coordinator`、`_turn-hooks` | 否 | 机制身份，见上 |
 | 其他 `user:`（非 owner 的人） | 否（本包） | §4.1 要求按 agent 规则处理，但人没有 link 文件，ingress 无法判"从未加入"。留作 §8 开放项，评审决定是否在 WP2 的 `sender_known` 里处理 |
 | `agent:` → `agent:` | 是 | §4.6 |
@@ -55,21 +55,21 @@ dispatch 处另有两条只在 dispatch 生效的豁免：
 
 ## 2. 改哪些文件
 
-所有路径相对 `src/hyprial/daemon/impl/`。行数是 2026-10-14 的现值；"直接文件"按结构门计（含 `__init__.py`、json）。
+所有路径相对 `src/mobe/core/app/`。行数是 2026-10-14 的现值；"直接文件"按结构门计（含 `__init__.py`、json）。
 
 ### 2.1 `dispatch/admission.py`（93 行 → 约 230 行）：槽与判定
 
 `dispatch/` 已有 7 个直接文件（`__init__.py`、`admission.py`、`alarm.py`、`dispatch-policy.json`、`identity.py`、`matrix.py`、`workflow_observation.py`），不能加文件。§14 指定 dispatch 准入落在 `admission.py`，所以新代码放在这里。`links/` 将由 WP1/WP2 填满 7 个文件（`__init__`、`ports`、`model`、`controller`、`policy`、`store`、`service`），本包不往里加。
 
 新增，`__all__` 同步：
-- `link_governed(sender: str, recipient: str, intent: str) -> bool`：§1 的判定。只依赖 `hyprial.kernel.parse_agent_uri` 与 `dispatch.identity.DISPATCH_SERVICE_ACTOR_NAME`。
+- `link_governed(sender: str, recipient: str, intent: str) -> bool`：§1 的判定。只依赖 `mobe.kernel.parse_agent_uri` 与 `dispatch.identity.DISPATCH_SERVICE_ACTOR_NAME`。
 - `class LinkAdmission`：
   - `__init__(self, *, logger: Callable[..., None] | None = None)`。
   - `bind(self, gate: LinkGate) -> None`：`isinstance(gate, LinkGate)` 为 False 时 `TypeError`；已绑定再绑 `RuntimeError`（只绑一次，防两个 service 争写）。
   - `bound: bool` 只读属性。
   - `ingress_refusal(self, *, sender, recipient, intent) -> str | None`：不受管辖返回 None，不调 gate。未绑定返回 None，并记 `warn daemon link.gate_unbound`（按 recipient 限频，每个 recipient 每 60 s 最多一条）。gate 抛异常返回 None，记 `warn daemon link.gate_error`（带 `stage="ingress"`）。`sender_known` 返回 False 时返回 `ipc_errors.LINK_UNKNOWN`。
   - `dispatch_admitted(self, *, sender, recipient, intent, message_id, now_ms, hook_request: bool) -> bool`：不受管辖、`hook_request`、`intent == "reply"` 返回 True，不调 gate。未绑定返回 False，记 `link.gate_unbound`。gate 抛异常返回 False，记 `link.gate_error`（`stage="dispatch"`）。否则返回 `admit_dispatch(...)` 的结果。每个 message_id 第一次被拦时记一次 `info daemon dispatch.link_held`，带 recipient、sender、messageId；由拦到放时记一次 `info daemon dispatch.link_admitted`，带 `heldMs`。这份去重表有上限（4096 项，超出按插入序淘汰），不进持久层。
-- 只 import `hyprial.kernel`、`hyprial.daemon.impl.links.ports`（`LinkGate`）、`dispatch.identity`。不 import inbox（`inbox/service` 要 import 本模块，反过来会成环）。
+- 只 import `mobe.kernel`、`mobe.core.app.links.ports`（`LinkGate`）、`dispatch.identity`。不 import inbox（`inbox/service` 要 import 本模块，反过来会成环）。
 
 ### 2.2 缺省行为（未注入 LinkGate）与论证
 
@@ -111,7 +111,7 @@ if code is not None:
 新方法 `_refuse_link_unknown(message, now_ms) -> ReceiveResult`，仿 `_reject_bare_sender`：
 - 不写 inbox 行，不写 dedup 行，不签 receipt。发送方的未签收重试照常进行，每次重新评估；如果对方之后加入了 org，后续重试能被接收。
 - 在同一事务内 `self._record_terminal(message, state=TerminalState.REFUSED, reason=HoldReason.LINK_UNKNOWN, now_ms=now)`。holder 是本节点 `node_id`。
-- 事务外发一条 system notice 给发送方：`message_id = uuid5(NAMESPACE_URL, "hyprial:link-unknown:<原 id>")`，`idempotency_key = "link-unknown:<原 id>"`，payload 为 `{"message": "...", "originalMessageId": <id>, "reason": "LINK_UNKNOWN", "systemNotice": true}`。投递目标规则与 `_reject_bare_sender` 相同：先用 `origin_node`，再看发送方是否在线，都不行则落本地。确定性 id 让重试在接收端去重，不堆积。
+- 事务外发一条 system notice 给发送方：`message_id = uuid5(NAMESPACE_URL, "mobe:link-unknown:<原 id>")`，`idempotency_key = "link-unknown:<原 id>"`，payload 为 `{"message": "...", "originalMessageId": <id>, "reason": "LINK_UNKNOWN", "systemNotice": true}`。投递目标规则与 `_reject_bare_sender` 相同：先用 `origin_node`，再看发送方是否在线，都不行则落本地。确定性 id 让重试在接收端去重，不堆积。
 - 记 `warn daemon inbox.ingress_refused`，带 code、sender、recipient、messageId。
 - 返回 `ReceiveResult(message.message_id, accepted=False, acknowledged=False, code=ipc_errors.LINK_UNKNOWN)`。
 
@@ -222,8 +222,8 @@ self._link_admission = LinkAdmission(logger=self._logger)
 
 | # | 路径 | 测什么 | 先红时的失败形状 |
 | --- | --- | --- | --- |
-| T1 | `tests/daemon/links/admission/test_link_admission_slot.py::test_fakes_satisfy_the_runtime_checkable_protocol` | `isinstance(ScriptedLinkGate(), LinkGate)` 与 `isinstance(PermissiveLinkGate(), LinkGate)` 为 True；一个只实现 `sender_known` 的对象为 False；`LinkAdmission().bind(<后者>)` 抛 `TypeError` | `ImportError: cannot import name 'LinkAdmission' from 'hyprial.daemon.impl.dispatch.admission'` |
-| T2 | 同文件 `::test_link_governed_matrix` | 参数化：agent→agent True；`user:<owner>`→agent、`adapter:lark:x`→agent、`channel:lark:x`→agent、`system:hyprial:n`→agent、`dispatch-coordinator`→agent、`_turn-hooks`→agent、agent→自己、agent→`user:o`、`intent="system"` 均为 False | `ImportError`（`link_governed` 不存在） |
+| T1 | `tests/daemon/links/admission/test_link_admission_slot.py::test_fakes_satisfy_the_runtime_checkable_protocol` | `isinstance(ScriptedLinkGate(), LinkGate)` 与 `isinstance(PermissiveLinkGate(), LinkGate)` 为 True；一个只实现 `sender_known` 的对象为 False；`LinkAdmission().bind(<后者>)` 抛 `TypeError` | `ImportError: cannot import name 'LinkAdmission' from 'mobe.core.domain.messaging.dispatch.admission'` |
+| T2 | 同文件 `::test_link_governed_matrix` | 参数化：agent→agent True；`user:<owner>`→agent、`adapter:lark:x`→agent、`channel:lark:x`→agent、`system:mobe:n`→agent、`dispatch-coordinator`→agent、`_turn-hooks`→agent、agent→自己、agent→`user:o`、`intent="system"` 均为 False | `ImportError`（`link_governed` 不存在） |
 | T3 | 同文件 `::test_unbound_slot_defaults` | 未绑定：受管辖消息的 `ingress_refusal` 为 None、`dispatch_admitted` 为 False；不受管辖消息的 `dispatch_admitted` 为 True；记录到的日志含 `link.gate_unbound`，同一 recipient 连续 10 次只记 1 条 | `ImportError` |
 | T4 | 同文件 `::test_gate_errors_hold_but_never_refuse` | `raise_on={"sender_known","admit_dispatch"}`：ingress 返回 None，dispatch 返回 False，各记一条 `link.gate_error`，`stage` 分别为 ingress、dispatch | `ImportError` |
 | T5 | 同文件 `::test_bind_once_and_call_shape` | 第二次 `bind` 抛 `RuntimeError`；绑定后 `dispatch_admitted` 把 recipient、sender、message_id、now_ms 原样传给 `admit_dispatch`（以 `calls` 断言）；`hook_request=True` 与 `intent="reply"` 不调 gate | `ImportError` |
@@ -250,8 +250,8 @@ T13 补充（不是新用例，是对现有测试的约束）：WP4 的缺省会
 2. 全量：`uv run --with libcst==1.9.0 pytest tests/` 退出码 0。
 3. `uv run ruff check .` 退出码 0。
 4. 结构门：`uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py` 与 `uv run --no-project --python 3.12 python scripts/ci/check_module_boundaries.py` 退出码 0。
-5. 缝未改：`git diff --quiet origin/refactor/org-structure-constrain -- src/hyprial/daemon/impl/links/` 退出码 0。
-6. 只经协议与 links 交互：`git grep -nE "links\.(service|store|policy|model|controller)" -- src/hyprial/daemon/impl/{dispatch,inbox,runtime,application}` 无输出；`git grep -n "admit_send\|settle_hint" -- src/hyprial/daemon/impl/dispatch src/hyprial/daemon/impl/runtime src/hyprial/daemon/impl/inbox/service` 无输出。
+5. 缝未改：`git diff --quiet origin/refactor/org-structure-constrain -- src/mobe/core/app/links/` 退出码 0。
+6. 只经协议与 links 交互：`git grep -nE "links\.(service|store|policy|model|controller)" -- src/mobe/core/app/{dispatch,inbox,runtime,application}` 无输出；`git grep -n "admit_send\|settle_hint" -- src/mobe/core/domain/messaging/dispatch src/mobe/core/app/runtime src/mobe/core/domain/messaging/inbox/service` 无输出。
 7. 无旁路缺省：`git grep -n "link_admission or LinkAdmission(" -- src/` 恰好 2 行（`inbox/service/core.py`、`runtime/bridge.py`）；`git grep -n "_link_admission is None" -- src/` 无输出；T12 与 T17 通过。
 8. 先红证据：PR 正文的 E2 节对 T1、T6、T10、T12、T13、T15、T16 各贴一段改动前的 pytest 失败输出，失败形状与 §3.2 表中一致。
 9. 现有测试改动只做绑定：`git diff origin/refactor/org-structure-constrain --stat -- tests/ ':!tests/daemon/links/admission' ':!tests/support/links'` 列出的每个文件，其 diff 只包含 `PermissiveLinkGate` 的 import 与 `bind(` / `link_admission=` 行（评审逐文件核对）。

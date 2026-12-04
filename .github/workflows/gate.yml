@@ -25,10 +25,10 @@
 #   is not a job of this workflow any more, so gate does not wait for it and
 #   its result is not part of gate's verdict; the branch rule requires both
 #   names. Rollout and rollback order are in pr-hygiene.yml.
-# - cancel-in-progress is true only for pull_request. A push to dev or main is
-#   the full-suite backstop for what a pull request run did not catch: a
-#   newer push replaces a queued run of the same group, but the run in
-#   progress is not interrupted, so it always reports a complete result.
+# - Pull requests and pushes to dev cancel an in-progress run in the same
+#   group. A superseded dev commit may therefore lack a complete full-suite
+#   result. Pushes to main do not interrupt an in-progress run; queued runs may
+#   still be replaced. GitHub concurrency does not guarantee event ordering.
 # - The token is read-only. No secret is referenced.
 # - Actions are pinned to full commit SHAs, read from the tags on 2026-11-25:
 #   actions/checkout v7.0.1, astral-sh/setup-uv v10.4.0, actions/setup-node
@@ -65,6 +65,21 @@
 #   other job succeeded, so adding a job does not need a rule change. Its one
 #   step has no condition, and only success from both static and pytest
 #   passes: skipped, cancelled, failure, timed_out and an empty result fail.
+# - The old-name gate (2026-12-03, product rename, task brief deliverable 3)
+#   runs in `static` before the locked environment is installed, like the other
+#   gates there, so it stays standard library only. Its whitelist only shrinks
+#   against the base branch. The gate fetches the exact pull request base or
+#   the commit a push to dev or main moved from, using the full SHA. It is
+#   fetched with no ref name, so a fork's pull request needs no extra ref. A
+#   push that created the branch carries the all-zero SHA; there is nothing to
+#   compare against, so the gate runs without a base and says so. A base that
+#   is named and cannot be fetched fails the step; it is never dropped.
+# - The module boundary ratchet fetches the exact event base. The first seed
+#   scans the published #163 merge when the pinned rollout base has no ledger.
+#   Subsequent runs take the ceiling from the event base's committed ledger.
+# - Native resident source verification regenerates its evidence from a fixed
+#   Git anchor. The static job checks out full history and verifies it before
+#   any exact event-base fetch with --depth=1 can truncate that history.
 name: gate
 
 on:
@@ -79,7 +94,7 @@ permissions:
 
 concurrency:
   group: gate-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev') }}
 
 env:
   UV_VERSION: "0.11.7"
@@ -93,19 +108,62 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: ${{ env.UV_VERSION }}
-      - name: Structural and boundary gates
+      - name: Structural limits
+        run: uv run --no-project --python "${PYTHON_VERSION}" python scripts/ci/check_structural_limits.py
+      - name: Native resident source verification
+        run: uv run --no-project --python "${PYTHON_VERSION}" python scripts/rename/shared_root_sources.py check
+      - name: Module boundary gate
+        env:
+          MODULE_BOUNDARY_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
-          for gate in check_structural_limits check_module_boundaries \
-              check_network_reachability check_unbounded_waits \
+          if [[ ! "${MODULE_BOUNDARY_BASE_SHA}" =~ ^[0-9a-f]{40}$ || "${MODULE_BOUNDARY_BASE_SHA}" =~ ^0+$ ]]; then
+            echo "Invalid module boundary base SHA from the GitHub event" >&2
+            exit 1
+          fi
+          git fetch --no-tags --depth=1 origin "${MODULE_BOUNDARY_BASE_SHA}"
+          if ! git --no-replace-objects cat-file -e "${MODULE_BOUNDARY_BASE_SHA}:scripts/ci/module-boundary-baseline.json"; then
+            git fetch --no-tags --depth=1 origin d331ad2ce369c5633663e5815b7772b6db834940
+          fi
+          uv run --no-project --python "${PYTHON_VERSION}" python scripts/ci/check_module_boundaries.py \
+            --base-ref "${MODULE_BOUNDARY_BASE_SHA}"
+      - name: Additional static gates
+        run: |
+          set -euo pipefail
+          for gate in check_network_reachability check_unbounded_waits \
               check_windows_portability check_node_net_apis \
               check_node_platform_idioms check_import_ratchet; do
             echo "== ${gate}"
             uv run --no-project --python "${PYTHON_VERSION}" python "scripts/ci/${gate}.py"
           done
+      - name: Old product names outside the whitelist
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PULL_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          base=""
+          if [ "${EVENT_NAME}" = "pull_request" ] && [ -n "${PULL_BASE_SHA}" ]; then
+            base="${PULL_BASE_SHA}"
+          elif [ "${EVENT_NAME}" = "push" ] && [ "${PUSH_BEFORE_SHA}" != "" ] \
+              && [ "${PUSH_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+            base="${PUSH_BEFORE_SHA}"
+          fi
+          if [ -n "${base}" ]; then
+            git fetch --no-tags --depth=1 origin "${base}"
+            uv run --no-project --python "${PYTHON_VERSION}" python \
+              scripts/verify/check_mobe_merge_residuals.py --base-ref "${base}"
+          else
+            echo "no base commit for this event: the whitelist is checked, not compared"
+            uv run --no-project --python "${PYTHON_VERSION}" python \
+              scripts/verify/check_mobe_merge_residuals.py
+          fi
       - name: Install the locked environment
         run: uv sync --locked --python "${PYTHON_VERSION}" --extra test
       - name: Ruff
@@ -194,7 +252,7 @@ jobs:
           set -euo pipefail
           npm install -g --no-audit --no-fund @earendil-works/pi-coding-agent@0.85.1
           test "$(pi --version)" = "0.85.1"
-          echo "HYPRIAL_REQUIRE_PI_SDK=1" >> "${GITHUB_ENV}"
+          echo "MOBE_REQUIRE_PI_SDK=1" >> "${GITHUB_ENV}"
       - name: Install the locked environment
         if: steps.select_tests.outputs.run_shard == 'true'
         run: |
@@ -207,10 +265,10 @@ jobs:
           set -euo pipefail
           rustup toolchain install "${RUST_VERSION}" --profile minimal
           bash scripts/build/build_native_engine.sh
-          uv run --locked --no-sync python -c 'import hyprial._core.actors as a; print(a.ENGINE_ABI_VERSION)'
+          uv run --locked --no-sync python -c 'import mobe._core.actors as a; print(a.ENGINE_ABI_VERSION)'
       - name: Run the shard
         env:
-          HYPRIAL_CI_PROFILE: "1"
+          MOBE_CI_PROFILE: "1"
         run: |
           set -euo pipefail
           validate_metadata() {
@@ -270,8 +328,8 @@ jobs:
             exit 1
           fi
           test -s "${RUNNER_TEMP}/shard-files.txt"
-          export HYPRIAL_BIN="${PWD}/.venv/bin/hyprial"
-          test -x "${HYPRIAL_BIN}"
+          export MOBE_BIN="${PWD}/.venv/bin/mobe"
+          test -x "${MOBE_BIN}"
           mkdir -p "${RUNNER_TEMP}/pytest-results"
           remaining=$(( SHARD_DEADLINE - $(date +%s) ))
           uv run --locked --no-sync --with libcst==1.9.0 python scripts/ci/gate_shard.py \

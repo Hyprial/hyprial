@@ -18,9 +18,9 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.composition.vocabulary import _DirectoryEffectBatch
-from hyprial.daemon.impl.transport import KeySpace, TransportSample
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.vocabulary import _DirectoryEffectBatch
+from mobe.core.edge.adapters.transport.transport import KeySpace, TransportSample
 
 
 _ANNOUNCE_EVENTS = {

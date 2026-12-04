@@ -18,13 +18,13 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PI_HARNESS_BRIDGE_EXTENSION
+from mobe.core.edge.adapters.harness.pi.rpc_client import PI_MOBE_EXTENSION
 
 NODE = shutil.which("node")
-ATTACH_EXTENSION = PI_HARNESS_BRIDGE_EXTENSION.with_name("pi_harness_attach.ts")
-DAEMON_IPC = PI_HARNESS_BRIDGE_EXTENSION.with_name("pi_daemon_ipc.ts")
-LOCAL_IPC = PI_HARNESS_BRIDGE_EXTENSION.with_name("pi_local_ipc.ts")
-INBOX_WATCH = PI_HARNESS_BRIDGE_EXTENSION.with_name("pi_inbox_watch.ts")
+ATTACH_EXTENSION = PI_MOBE_EXTENSION.with_name("pi_harness_attach.ts")
+DAEMON_IPC = PI_MOBE_EXTENSION.with_name("pi_daemon_ipc.ts")
+LOCAL_IPC = PI_MOBE_EXTENSION.with_name("pi_local_ipc.ts")
+INBOX_WATCH = PI_MOBE_EXTENSION.with_name("pi_inbox_watch.ts")
 
 
 def _pi_package_root() -> Path | None:
@@ -48,10 +48,10 @@ def _pi_package_root() -> Path | None:
 PI_ROOT = _pi_package_root()
 TYPEBOX = PI_ROOT / "node_modules" / "typebox" if PI_ROOT else None
 
-if os.environ.get("HYPRIAL_REQUIRE_PI_SDK") and (NODE is None or TYPEBOX is None or not TYPEBOX.is_dir()):
+if os.environ.get("MOBE_REQUIRE_PI_SDK") and (NODE is None or TYPEBOX is None or not TYPEBOX.is_dir()):
     # CI installs the pinned SDK; without it every test here skipped in every
     # run, so a missing one there is a broken guard, not a skip.
-    raise RuntimeError("HYPRIAL_REQUIRE_PI_SDK is set but node or the pi SDK is missing")
+    raise RuntimeError("MOBE_REQUIRE_PI_SDK is set but node or the pi SDK is missing")
 
 SDK_AVAILABLE = NODE is not None and TYPEBOX is not None and TYPEBOX.is_dir()
 
@@ -453,7 +453,7 @@ class Carrier:
         # A second extension process (restart scenarios) shares the daemon.
         self._owns_daemon = daemon is None
         if daemon is None:
-            self.state_dir = Path(tempfile.mkdtemp(prefix="hyprial-pi-attach-"))
+            self.state_dir = Path(tempfile.mkdtemp(prefix="mobe-pi-attach-"))
             self.daemon = FakeDaemon(self.state_dir)
         else:
             self.daemon = daemon
@@ -462,7 +462,7 @@ class Carrier:
         os.symlink(TYPEBOX, tmp_path / "node_modules" / "typebox")
         for source in (
             ATTACH_EXTENSION,
-            PI_HARNESS_BRIDGE_EXTENSION,
+            PI_MOBE_EXTENSION,
             DAEMON_IPC,
             LOCAL_IPC,
             INBOX_WATCH,
@@ -472,15 +472,15 @@ class Carrier:
         env = {
             "PATH": os.environ.get("PATH", ""),
             "HOME": str(tmp_path),
-            "HYPRIAL_HOME": str(tmp_path),
+            "MOBE_HOME": str(tmp_path),
             "HARNESS_STATE_DIR": str(self.state_dir),
             "HARNESS_SOCKET_PATH": str(self.daemon.socket_path),
-            "HYPRIAL_NETWORK_ISOLATED": "1",
-            "HYPRIAL_PI_ATTACH_POLL_MS": str(POLL_MS),
+            "MOBE_NETWORK_ISOLATED": "1",
+            "MOBE_PI_ATTACH_POLL_MS": str(POLL_MS),
         }
         if managed:
-            env["HYPRIAL_WORKER_ACTOR"] = ACTOR
-            env["HYPRIAL_WORKER_SESSION_REF"] = SESSION_REF
+            env["MOBE_WORKER_ACTOR"] = ACTOR
+            env["MOBE_WORKER_SESSION_REF"] = SESSION_REF
         env.update(extra_env or {})
         self.process = subprocess.Popen(
             [NODE, "driver.ts"],

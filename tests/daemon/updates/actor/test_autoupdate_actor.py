@@ -4,7 +4,7 @@ import threading
 import time
 from datetime import datetime
 
-from hyprial.daemon.impl.autoupdate.actor import AutoUpdateAuthority
+from mobe.core.app.autoupdate.actor import AutoUpdateAuthority
 
 
 def test_stale_run_completion_cannot_release_new_active_update(tmp_path, actor_host, generation_scheduler):
@@ -25,7 +25,7 @@ def test_stale_run_completion_cannot_release_new_active_update(tmp_path, actor_h
     actor = AutoUpdateAuthority(
         actor_host=actor_host,
         scheduler=generation_scheduler,
-        state_dir=tmp_path / "state", hyprial_home=home, runner=runner
+        state_dir=tmp_path / "state", mobe_home=home, runner=runner
     )
     original = actor._effects._complete
 
@@ -66,7 +66,7 @@ def test_trigger_before_start_is_queued_without_running_child(tmp_path, actor_ho
         actor_host=actor_host,
         scheduler=generation_scheduler,
         state_dir=tmp_path / "state",
-        hyprial_home=home,
+        mobe_home=home,
         runner=lambda command, **kwargs: (
             calls.append(command) or subprocess.CompletedProcess(command, 0)
         ),
@@ -101,7 +101,7 @@ def test_default_off_actor_does_not_spawn_or_write_update_artifacts(tmp_path, ac
         actor_host=actor_host,
         scheduler=generation_scheduler,
         state_dir=tmp_path / "state",
-        hyprial_home=home,
+        mobe_home=home,
         runner=lambda *args, **kwargs: calls.append(args),
     )
     try:
@@ -129,7 +129,7 @@ def test_stalled_upgrade_does_not_block_status_or_admit_duplicate_run(tmp_path, 
     actor = AutoUpdateAuthority(
         actor_host=actor_host,
         scheduler=generation_scheduler,
-        state_dir=tmp_path / "state", hyprial_home=home, runner=runner
+        state_dir=tmp_path / "state", mobe_home=home, runner=runner
     )
     try:
         actor.start()
@@ -153,7 +153,7 @@ def test_calendar_catches_clock_jump_without_repeated_runs(tmp_path, actor_host,
         actor_host=actor_host,
         scheduler=generation_scheduler,
         state_dir=tmp_path / "state",
-        hyprial_home=home,
+        mobe_home=home,
         now=lambda: clock[0],
         calendar_recheck_seconds=0.01,
         runner=lambda command, **kwargs: (

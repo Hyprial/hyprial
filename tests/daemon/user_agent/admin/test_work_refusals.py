@@ -15,14 +15,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.dispatch.remote import RemoteWorkflow
-from hyprial.daemon.impl.user_agent import (
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.messaging.dispatch.remote import RemoteWorkflow
+from mobe.core.domain.cells.user_agent import (
     USER_AGENT_NAME,
     local_user_agent,
     run_user_agent_ensure,
 )
-from hyprial.identity import PacError
+from mobe.identity import PacError
 from tests.identity.agents.registry.entity.support import (
     NODE,
     OWNER,
@@ -175,7 +175,7 @@ def test_a_produces_address_with_the_reserved_name_is_refused(tmp_path: Path) ->
     app, _agent = _ensured(tmp_path)
     document = yaml.safe_load(_scheduled_routine("coordinator", "unused"))
     document.pop("actor")
-    document["produces"] = f"agent:{OWNER}:{NODE}:hyprial-user"
+    document["produces"] = f"agent:{OWNER}:{NODE}:mobe-user"
 
     with pytest.raises(DaemonRequestError) as raised:
         app.handle("routine.add", {"yaml": yaml.safe_dump(document), "actor": f"user:{OWNER}"})

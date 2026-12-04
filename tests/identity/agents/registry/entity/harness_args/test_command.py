@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.composition.events import DomainCommandError
-from hyprial.identity.impl.agents import AgentRegistry
+from mobe.core.app.composition.events import DomainCommandError
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
 
 from ..support import (
     NODE,
@@ -44,7 +44,7 @@ def _record_session(registry: AgentRegistry, errors: list[BaseException]) -> Non
 
 
 def test_facade_set_replaces_one_group_and_records_redacted_audit(tmp_path: Path) -> None:
-    from hyprial.kernel import redact_harness_args
+    from mobe.kernel import redact_harness_args
 
     app = application(tmp_path)
     app.agents.create("foo", harness_args={"pi": ("--offline",)})

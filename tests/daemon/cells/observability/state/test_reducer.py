@@ -3,9 +3,9 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.cells.observability.model import RunFacts
-from hyprial.daemon.impl.cells.observability.policy import RunPolicy, RunPolicies
-from hyprial.daemon.impl.cells.observability.reducer import derive_run_state
+from mobe.core.domain.cells.observability.model import RunFacts
+from mobe.core.domain.cells.observability.policy import RunPolicy, RunPolicies
+from mobe.core.domain.cells.observability.reducer import derive_run_state
 
 
 def derive(**changes):

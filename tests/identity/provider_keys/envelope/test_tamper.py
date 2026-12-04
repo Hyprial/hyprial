@@ -6,7 +6,7 @@ import hashlib
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 import pytest
 
-from hyprial.identity import UserKey
+from mobe.identity import UserKey
 
 
 PATHS = [("header", field) for field in (
@@ -17,7 +17,7 @@ PATHS = [("header", field) for field in (
 ] + [("sealedBy", field) for field in ("keyId", "sig")]
 
 
-def resign(value, vector, purpose=b"hyprial/provider-key/envelope/v1"):
+def resign(value, vector, purpose=b"mobe/provider-key/envelope/v1"):
     unsigned = {key: value[key] for key in ("header", "recipients", "payload")}
     raw = purpose + b"\0" + hashlib.sha256(UserKey.canonical_bytes(unsigned)).digest()
     key = Ed25519PrivateKey.from_private_bytes(base64.b64decode(vector["ownerPrivate"]))
@@ -62,7 +62,7 @@ def test_even_validly_signed_unsupported_header_is_refused(core, vector, materia
 
 
 def test_purpose_swapping_is_refused(core, vector, materials):
-    swapped = resign(deepcopy(vector["envelope"]), vector, b"hyprial/provider-key/grant/v1")
+    swapped = resign(deepcopy(vector["envelope"]), vector, b"mobe/provider-key/grant/v1")
     with pytest.raises(core.Error) as caught:
         core.verify_envelope(swapped, owner_key=materials[1])
     assert caught.value.code == "PROVIDER_KEY_SIGNATURE_INVALID"
@@ -94,7 +94,7 @@ def test_signature_is_checked_before_unwrap(core, vector, materials, monkeypatch
     changed["sealedBy"]["sig"] = base64.b64encode(bytes(64)).decode()
     def no_decrypt(*args, **kwargs):
         pytest.fail("must verify before any decrypt")
-    monkeypatch.setattr("hyprial.identity.impl.sealed_envelope.core._unwrap", no_decrypt)
+    monkeypatch.setattr("mobe.kernel.impl.sealed_envelope.core._unwrap", no_decrypt)
     row = vector["recipients"][0]
     with pytest.raises(core.Error) as caught:
         core.open_envelope(changed, owner_key=materials[1], recipient_key_id=row["keyId"],

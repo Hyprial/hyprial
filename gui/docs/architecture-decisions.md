@@ -20,7 +20,7 @@
 **决定：** 启动宿主选择 `daemon` 或 `contract-mock`，持有上游 endpoint、bearer 与受信
 principal；浏览器只持有受限的同源会话证明。
 **原因：** 页面参数与浏览器存储不能成为选择上游或声明可信身份的权威。
-**落实：** Python 会话 host（`src/hyprial/shell/impl/gui/host`，契约见
+**落实：** Python 会话 host（`src/mobe/gui/host`，契约见
 [gui-session](../../contract/gui-session/README.md)）与
 [browser-session.ts](../src/app/backend/browser-session.ts)；一次性 launch grant 从 URL fragment
 消费并移除，刷新使用独立 view proof。

@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
 
 
@@ -14,7 +14,7 @@ from tests.support.runtime.environment import UNIT_USER_ID
 def org_daemon(tmp_path, own_daemon_application):
     app = own_daemon_application(DaemonApplication(
         state_dir=tmp_path / "state", socket_path=tmp_path / "daemon.sock",
-        hyprial_home=tmp_path / "home", node_id="node-1", owner="allen", user_id=UNIT_USER_ID,
+        mobe_home=tmp_path / "home", node_id="node-1", owner="allen", user_id=UNIT_USER_ID,
         **daemon_dependencies(),
     ))
     app._inbox = SimpleNamespace(pending_messages=lambda actor: ())

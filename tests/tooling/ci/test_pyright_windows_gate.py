@@ -46,11 +46,11 @@ for name in files:
 print(json.dumps({"version": "fake", "generalDiagnostics": diagnostics}))
 sys.exit(1 if diagnostics else 0)
 '''
-A = "src/hyprial/daemon/impl/probe.py"
-B = "src/hyprial/daemon/impl/added.py"
-SEAM = "src/hyprial/kernel/impl/manysys/probe.py"
-OLD_PLATFORM = "src/hyprial/kernel/impl/platform/probe.py"
-OLD_OWNED_PROCESS = "src/hyprial/kernel/impl/processes/owned_process.py"
+A = "src/mobe/core/app/probe.py"
+B = "src/mobe/core/app/added.py"
+SEAM = "src/mobe/kernel/impl/manysys/probe.py"
+OLD_PLATFORM = "src/mobe/kernel/impl/platform/probe.py"
+OLD_OWNED_PROCESS = "src/mobe/kernel/impl/processes/owned_process.py"
 
 
 def _git(root: Path, *args: str) -> str:
@@ -105,7 +105,7 @@ def test_moved_lines_unrelated_diagnostics_and_fixes_pass(repo: Path, tmp_path: 
 
 
 def test_a_new_file_counts_from_zero_and_only_manysys_is_skipped(repo: Path, tmp_path: Path) -> None:
-    assert GATE.PLATFORM_SEAMS == ("src/hyprial/kernel/impl/manysys/",)
+    assert GATE.PLATFORM_SEAMS == ("src/mobe/kernel/impl/manysys/",)
     assert not GATE.checked(SEAM)
     assert GATE.checked(OLD_PLATFORM)
     assert GATE.checked(OLD_OWNED_PROCESS)
@@ -153,21 +153,21 @@ def test_an_unknown_base_fails_closed(repo: Path, tmp_path: Path) -> None:
 def test_only_windows_missing_stdlib_attributes_are_kept() -> None:
     cwd = Path("/work")
     report = {"generalDiagnostics": [
-        {"file": "/work/src/hyprial/a.py", "rule": "reportAttributeAccessIssue",
+        {"file": "/work/src/mobe/a.py", "rule": "reportAttributeAccessIssue",
          "message": '"flock" is not a known attribute of module "fcntl"', "range": {"start": {"line": 3}}},
-        {"file": "/work/src/hyprial/a.py", "rule": "reportAttributeAccessIssue",
+        {"file": "/work/src/mobe/a.py", "rule": "reportAttributeAccessIssue",
          "message": '"AF_UNIX" is not a known attribute of module "socket"', "range": {"start": {"line": 5}}},
-        {"file": "/work/src/hyprial/a.py", "rule": "reportAttributeAccessIssue",
+        {"file": "/work/src/mobe/a.py", "rule": "reportAttributeAccessIssue",
          "message": '"loads" is not a known attribute of module "json"', "range": {"start": {"line": 6}}},
-        {"file": "/work/src/hyprial/a.py", "rule": "reportOptionalMemberAccess",
+        {"file": "/work/src/mobe/a.py", "rule": "reportOptionalMemberAccess",
          "message": '"getuid" is not a known attribute of "None"', "range": {"start": {"line": 7}}},
-        {"file": "/work/src/hyprial/a.py", "rule": "reportAttributeAccessIssue",
+        {"file": "/work/src/mobe/a.py", "rule": "reportAttributeAccessIssue",
          "message": 'Cannot access attribute "x" for class "Foo"', "range": {"start": {"line": 8}}},
     ]}
     found = GATE.windows_attribute_findings(report, cwd)
     assert [(row["module"], row["attribute"], row["line"]) for row in found] == [("fcntl", "flock", 4),
                                                                                 ("socket", "AF_UNIX", 6)]
-    assert {row["path"] for row in found} == {"src/hyprial/a.py"}
+    assert {row["path"] for row in found} == {"src/mobe/a.py"}
 
 
 def test_the_gate_pins_pyright_without_a_lock_entry() -> None:

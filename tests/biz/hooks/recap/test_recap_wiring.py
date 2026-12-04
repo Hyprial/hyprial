@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from hyprial.daemon import HookConsumersDeps
-from hyprial.shell.impl.daemon_wiring import hook_consumers
+from mobe.daemon import HookConsumersDeps
+from mobe.core.app.daemon_wiring import hook_consumers
 
 
 def test_hook_consumers_factory_registers_the_recap_consumer(

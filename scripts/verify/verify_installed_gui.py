@@ -3,10 +3,10 @@
 
 The run builds the wheel with ``scripts/build/build-wheel.sh`` from a clean
 checkout, installs that exact file into a fresh GIL CPython 3.12 virtualenv,
-starts a disposable logged-in daemon, launches ``hyprial gui``, and drives its
+starts a disposable logged-in daemon, launches ``mobe gui``, and drives its
 private launch URL with Python Playwright and Chromium. The browser must see
 the Start page, a successful ``/daemon/request/*`` response, and no
-``not implemented: hyprial backend not wired`` response. Closing the GUI must
+``not implemented: mobe backend not wired`` response. Closing the GUI must
 leave the daemon alive until this script explicitly stops it.
 
 With ``--wheel <file>`` the build is skipped and that exact file is installed
@@ -44,7 +44,7 @@ from typing import Any
 PASS = 0
 FAIL = 1
 BLOCKED = 2
-NOT_WIRED = "not implemented: hyprial backend not wired"
+NOT_WIRED = "not implemented: mobe backend not wired"
 
 
 @dataclass(frozen=True)
@@ -98,14 +98,14 @@ def free_port() -> int:
 
 
 def isolated_environment(root: Path, venv_bin: Path) -> dict[str, str]:
-    environment = {key: value for key, value in os.environ.items() if not key.startswith("HYPRIAL_") and not key.startswith("HARNESS_")}
+    environment = {key: value for key, value in os.environ.items() if not key.startswith("MOBE_") and not key.startswith("HARNESS_")}
     environment.update({
-        "HOME": str(root / "user"), "HYPRIAL_HOME": str(root / "home"), "HARNESS_STATE_DIR": str(root / "state"),
+        "HOME": str(root / "user"), "MOBE_HOME": str(root / "home"), "HARNESS_STATE_DIR": str(root / "state"),
         "XDG_CONFIG_HOME": str(root / "xdg-config"), "XDG_STATE_HOME": str(root / "xdg-state"), "XDG_CACHE_HOME": str(root / "xdg-cache"),
         "XDG_DATA_HOME": str(root / "xdg-data"), "XDG_RUNTIME_DIR": str(root / "runtime"), "TMPDIR": str(root / "tmp"),
         "TMP": str(root / "tmp"), "TEMP": str(root / "tmp"), "PATH": str(venv_bin), "PYTHONNOUSERSITE": "1",
-        "HYPRIAL_NETWORK_ISOLATED": "1", "HYPRIAL_ZENOH_LISTEN": "", "HYPRIAL_ZENOH_CONNECT": "", "HYPRIAL_PEER_DISCOVERY": "0",
-        "HYPRIAL_NODE_ID": "wheel-acceptance-node", "NO_PROXY": "127.0.0.1,localhost,::1", "no_proxy": "127.0.0.1,localhost,::1",
+        "MOBE_NETWORK_ISOLATED": "1", "MOBE_ZENOH_LISTEN": "", "MOBE_ZENOH_CONNECT": "", "MOBE_PEER_DISCOVERY": "0",
+        "MOBE_NODE_ID": "wheel-acceptance-node", "NO_PROXY": "127.0.0.1,localhost,::1", "no_proxy": "127.0.0.1,localhost,::1",
         "UV_PYTHON_DOWNLOADS": "never",
     })
     return environment
@@ -237,7 +237,7 @@ def finish(steps: list[Step], evidence: dict[str, Any]) -> tuple[int, str, dict[
 
 
 def run(args: argparse.Namespace) -> tuple[int, str, dict[str, Any]]:
-    root = Path(tempfile.mkdtemp(prefix="hyprial-gui-wheel-"))
+    root = Path(tempfile.mkdtemp(prefix="mobe-gui-wheel-"))
     steps: list[Step] = []
     evidence: dict[str, Any] = {"root": str(root)}
     daemon: subprocess.Popen[str] | None = None
@@ -261,7 +261,7 @@ def run(args: argparse.Namespace) -> tuple[int, str, dict[str, Any]]:
         if not installed:
             return finish(steps, evidence)
         bin_dir = venv / ("Scripts" if os.name == "nt" else "bin")
-        console = bin_dir / ("hyprial.exe" if os.name == "nt" else "hyprial")
+        console = bin_dir / ("mobe.exe" if os.name == "nt" else "mobe")
         environment = isolated_environment(root, bin_dir)
         prepare_home(root)
         (root / "outside").mkdir()

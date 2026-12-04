@@ -9,28 +9,34 @@ answer functions (ruling 58/59); the ordinary model path never replies.
 from __future__ import annotations
 
 import ast
+import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "src" / "hyprial"
+import pytest
 
-CONTRACT = SRC / "daemon/impl/harnesses/carrier/contract.py"
-SETTLEMENT = SRC / "daemon/impl/inbox/contracts/settlement.py"
-TURNS = SRC / "daemon/impl/application/actors/sessions/turns.py"
+CORE = Path(__file__).resolve().parents[4] / "src/mobe/core"
+INBOX = Path("domain/messaging/inbox")
+APPLICATION = Path("app/application")
+RUNTIME = CORE / "app/runtime"
+CARRIER = CORE / "runtime/harness/carrier"
+
+CONTRACT = CARRIER / "contract.py"
+SETTLEMENT = CORE / INBOX / "contracts/settlement.py"
+TURNS = CORE / APPLICATION / "actors/sessions/turns.py"
 
 _CONTRACT_ALLOWED = {
-    "hyprial.kernel",
-    "hyprial.daemon.impl.inbox.contracts.api",
-    "hyprial.daemon.impl.inbox.contracts.summary",
+    "mobe.kernel",
+    "mobe.core.domain.messaging.inbox.contracts.api",
+    "mobe.core.domain.messaging.inbox.contracts.summary",
 }
 _SETTLEMENT_ALLOWED = {
-    "hyprial.kernel",
-    "hyprial.daemon.impl.inbox.contracts.api",
+    "mobe.kernel",
+    "mobe.core.domain.messaging.inbox.contracts.api",
 }
 
 _MECHANISM_FUNCTIONS = {"_answer_hook_request", "_answer_mechanism_result"}
-_FORBIDDEN_STRINGS = ("message.reply",)
+_FORBIDDEN_STRINGS = ("_reply_and_ack", "mobe-agent-sdk-reply", "message.reply")
 
 
 def _imported_modules(path: Path) -> set[str]:
@@ -56,19 +62,38 @@ def test_contract_and_settlement_import_only_allowed_modules() -> None:
             assert module in allowed, f"{path.name} imports {module}"
 
 
-def _iter_python(root: Path):
-    for path in sorted(root.rglob("*.py")):
-        if "__pycache__" in path.parts:
-            continue
-        yield path
+def _python_files(root: Path) -> list[Path]:
+    files = sorted(path for path in root.rglob("*.py") if "__pycache__" not in path.parts)
+    assert files, f"no Python files under {root}"
+    return files
+
+
+def _assert_no_carrier_imports(core: Path) -> None:
+    forbidden = "mobe.core.runtime.harness.carrier"
+    for directory in (INBOX, APPLICATION):
+        for path in _python_files(core / directory):
+            for module in _imported_modules(path):
+                assert not module.startswith(forbidden), f"{path} imports {module}"
 
 
 def test_inbox_application_never_import_carriers() -> None:
-    forbidden = "hyprial.daemon.impl.harnesses.carrier"
-    for directory in ("inbox", "application"):
-        for path in _iter_python(SRC / "daemon/impl" / directory):
-            for module in _imported_modules(path):
-                assert not module.startswith(forbidden), f"{path} imports {module}"
+    _assert_no_carrier_imports(CORE)
+
+
+@pytest.mark.parametrize("source", (SETTLEMENT, TURNS), ids=("inbox", "application"))
+def test_inbox_application_guard_rejects_carrier_import(tmp_path: Path, source: Path) -> None:
+    core = tmp_path / "src/mobe/core"
+    for original in (SETTLEMENT, TURNS):
+        path = core / original.relative_to(CORE)
+        path.parent.mkdir(parents=True)
+        path.write_text(original.read_text(encoding="utf-8"), encoding="utf-8")
+
+    module = "mobe.core.runtime.harness.carrier.contract"
+    with (core / source.relative_to(CORE)).open("a", encoding="utf-8") as fixture:
+        fixture.write(f"\nimport {module}\n")
+
+    with pytest.raises(AssertionError, match=re.escape(f"{source.name} imports {module}")):
+        _assert_no_carrier_imports(core)
 
 
 def _callee_name(call: ast.Call) -> str | None:
@@ -101,14 +126,12 @@ def _functions(path: Path) -> list[ast.AST]:
 
 
 def test_only_mechanism_functions_build_a_reply() -> None:
-    runtime = SRC / "daemon/impl/runtime"
-    carrier = SRC / "daemon/impl/harnesses/carrier"
     reply_builders: list[str] = []
     answer_callers: list[str] = []
     settle_calls = 0
-    for path in list(_iter_python(runtime)) + list(_iter_python(carrier)):
+    for path in _python_files(RUNTIME) + _python_files(CARRIER):
         text = path.read_text(encoding="utf-8")
-        for forbidden in ("_reply_and_ack", "hyprial-agent-sdk-reply"):
+        for forbidden in _FORBIDDEN_STRINGS:
             assert forbidden not in text, f"{path} still contains {forbidden}"
         for func in _functions(path):
             if not hasattr(func, "name"):
@@ -124,17 +147,12 @@ def test_only_mechanism_functions_build_a_reply() -> None:
                     reply_builders.append(func.name)
                 if name in _MECHANISM_FUNCTIONS:
                     answer_callers.append(func.name)
-                if name == "_settle_mechanism_answer" and path == (
-                    SRC / "daemon/impl/runtime/results.py"
-                ):
+                if name == "_settle_mechanism_answer" and path == RUNTIME / "results.py":
                     settle_calls += 1
     assert reply_builders, "no mechanism answer constructs a reply"
     assert set(reply_builders) <= _MECHANISM_FUNCTIONS, reply_builders
     assert set(answer_callers) <= {"_settle_mechanism_answer"}, answer_callers
     assert settle_calls == 2, settle_calls
-    for path in list(_iter_python(runtime)) + list(_iter_python(carrier)):
-        for forbidden in _FORBIDDEN_STRINGS:
-            assert forbidden not in path.read_text(encoding="utf-8"), path
 
 
 def test_contract_names_no_harness() -> None:

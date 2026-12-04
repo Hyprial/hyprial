@@ -6,18 +6,18 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.pac.views.context import node_context
-from hyprial.kernel import RequestPortError, daemon_request, ipc_errors
+from mobe.core.domain.pac.views.context import node_context
+from mobe.kernel import RequestPortError, daemon_request, ipc_errors
 from tests.daemon.ipc.contracts.agent.test_relations_specs import app as app
 from tests.daemon.workers.test_worker_relay import isolated as isolated
 from tests.support.pac.builders import build_allen_graph
 
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_METHODS
-from hyprial.shell.impl.cli.commands.common import support as cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as cli_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY, MIGRATED_METHODS
+from mobe.cli.commands.common import support as cli_support
+from mobe.cli.commands.common.root import app as cli_app
+import mobe.cli.runtime.entry  # noqa: F401
 
 
 def test_context_is_registered_as_private_safe_ipc():
@@ -28,7 +28,7 @@ def test_context_is_registered_as_private_safe_ipc():
 
 
 def test_context_cli_sends_one_request_and_keeps_document(monkeypatch):
-    import hyprial.daemon as daemon
+    import mobe.daemon as daemon
 
     calls = []
     expected = {"ok": True, "graphId": "g-1", "nodeId": "n-1", "version": 3,
@@ -57,7 +57,7 @@ def workflow_socket(plan_socket, tmp_path):
 
 
 def test_real_socket_cli_context_matches_old_snapshot(workflow_socket, monkeypatch):
-    import hyprial.daemon.impl.pac.views.context as context_module
+    import mobe.core.domain.pac.views.context as context_module
 
     app, store, graph_id = workflow_socket
     poison = app.state_dir / "notes" / "allen-example.md"
@@ -81,7 +81,7 @@ def test_real_socket_cli_context_matches_old_snapshot(workflow_socket, monkeypat
     monkeypatch.setattr(context_module, "_local_identity", lambda: ("allen", "test-node"))
     expected = node_context(store.path, graph_id, "pm-helper")
     calls.clear()
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:foreign:elsewhere:intruder")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:foreign:elsewhere:intruder")
     monkeypatch.setenv("HARNESS_STATE_DIR", "/not-the-daemon-state")
     monkeypatch.setattr(cli_support, "_daemon_request", lambda method, params=None, **kw:
         daemon_request(method, params, socket_path=app.socket_path, timeout=10.0))
@@ -134,8 +134,8 @@ def test_worker_relay_does_not_expose_context(isolated):
 
 
 def test_actor_association_uses_daemon_identity_not_client_environment(plan_socket, tmp_path, monkeypatch):
-    from hyprial.daemon.impl.pac.graphs.edits import add_node, create_graph
-    from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+    from mobe.core.domain.pac.graphs.edits import add_node, create_graph
+    from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 
     plan_socket.state_dir = tmp_path
     plan_socket.owner = "allen"
@@ -151,8 +151,8 @@ def test_actor_association_uses_daemon_identity_not_client_environment(plan_sock
         foreign = node_context(store.path, graph_id, "task", local_identity=("other", "elsewhere"))
         assert expected["actor"]["actorName"] == "w"
         assert "actor" not in foreign
-        monkeypatch.setenv("HYPRIAL_OWNER", "other")
-        monkeypatch.setenv("HYPRIAL_NODE_ID", "elsewhere")
+        monkeypatch.setenv("MOBE_OWNER", "other")
+        monkeypatch.setenv("MOBE_NODE_ID", "elsewhere")
         result = daemon_request("workflow.node.context", {"runId": graph_id, "target": "task"},
                                 socket_path=plan_socket.socket_path, timeout=10.0)
         assert result == expected
@@ -169,7 +169,7 @@ def test_untrusted_identity_or_path_parameters_are_not_accepted(plan_socket):
 
 
 def test_restore_rejects_before_read(plan_socket, monkeypatch):
-    import hyprial.daemon.impl.pac.views.context as context_module
+    import mobe.core.domain.pac.views.context as context_module
 
     monkeypatch.setattr(context_module, "snapshot", lambda *args: pytest.fail("read during restore"))
     plan_socket._restore_done.clear()
@@ -187,7 +187,7 @@ def test_offline_cli_reports_daemon_unavailable_without_local_fallback(workflow_
     calls = []
     monkeypatch.setattr(cli_support, "_daemon_request", lambda method, params=None, **kw:
         calls.append((method, params)) or (_ for _ in ()).throw(ipc_errors.DaemonUnavailableError("offline")))
-    import hyprial.daemon.impl.pac.views.context as context_module
+    import mobe.core.domain.pac.views.context as context_module
     monkeypatch.setattr(context_module, "snapshot", lambda *args: pytest.fail("local fallback"))
     result = CliRunner().invoke(cli_app, ["workflow", "inspect", graph_id, "--node", "pm-helper", "--context", "--json"])
     assert result.exit_code == 1
@@ -198,14 +198,14 @@ def test_offline_cli_reports_daemon_unavailable_without_local_fallback(workflow_
 
 def test_formal_error_examples_match_real_socket(plan_socket, tmp_path, monkeypatch):
     from types import SimpleNamespace
-    from hyprial.daemon.impl.pac.graphs import edits
-    from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-    from hyprial.daemon.impl.request_catalog.registry import daemon_openapi
+    from mobe.core.domain.pac.graphs import edits
+    from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+    from mobe.core.edge.api.request_catalog.registry import daemon_openapi
     from tests.daemon.workers.test_worker_relay import frame, request
 
     plan_socket.state_dir = tmp_path
-    catalog = {entry["name"]: entry for entry in daemon_openapi()["x-hyprial-methods"]}
-    cases = {case["name"]: case for case in catalog["workflow.node.context"]["x-hyprial-examples"]}
+    catalog = {entry["name"]: entry for entry in daemon_openapi()["x-mobe-methods"]}
+    cases = {case["name"]: case for case in catalog["workflow.node.context"]["x-mobe-examples"]}
     for name in ("missing-target", "missing-store"):
         case = cases[name]
         assert request(plan_socket.socket_path, frame("workflow.node.context", case["params"]))["error"] == case["error"]
@@ -224,8 +224,8 @@ def test_formal_error_examples_match_real_socket(plan_socket, tmp_path, monkeypa
 
 
 def test_clock_guard_field_survives_real_registry_projection(plan_socket, tmp_path):
-    from hyprial.daemon.impl.pac.graphs.edits import add_node, create_graph
-    from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+    from mobe.core.domain.pac.graphs.edits import add_node, create_graph
+    from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 
     plan_socket.state_dir = tmp_path
     store = PacGraphStore(default_database_path(tmp_path))

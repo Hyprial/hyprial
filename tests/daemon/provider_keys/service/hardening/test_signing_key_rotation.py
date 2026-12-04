@@ -11,10 +11,10 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import storage
-from hyprial.daemon.impl.provider_keys.api import GRANT_TTL_MS
-from hyprial.daemon.impl.user_key.verifier import Lookup
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.adapters.provider.provider_key_management import storage
+from mobe.core.edge.adapters.provider.provider_key_management.api import GRANT_TTL_MS
+from mobe.core.app.user_key.verifier import Lookup
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from ..conftest import DEVICE, NOW, SECRET, SUB, bound_signer
 

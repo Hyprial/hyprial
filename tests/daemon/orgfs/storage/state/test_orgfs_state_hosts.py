@@ -10,12 +10,12 @@
 
 import inspect
 
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.docs import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.docs import LocalOrgFs
 
 _STATE_MODULES = (
-    "hyprial.daemon.impl.orgfs.document.coordinator",
-    "hyprial.daemon.impl.orgfs.composition.state",
+    "mobe.core.edge.adapters.storage.replicated_spaces.document.coordinator",
+    "mobe.core.edge.adapters.storage.replicated_spaces.composition.state",
 )
 
 
@@ -44,7 +44,7 @@ def test_state_hosts_own_construction_and_their_mixins_win_over_the_retained_one
 
 
 def test_directory_budget_has_one_configuration_owner(monkeypatch, tmp_path):
-    from hyprial.daemon.impl.orgfs.composition import directory
+    from mobe.core.edge.adapters.storage.replicated_spaces.composition import directory
 
     monkeypatch.setattr(directory, "ORGFS_ANNOUNCE_BUFFER_LIMIT", 3)
     runtime = OrgFsRuntime(tmp_path, node_id="node-local", author="user:local")

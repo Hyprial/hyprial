@@ -10,7 +10,7 @@
 - #2514 已合入，`intg/actor-rustify` 的 Rust/native、conformance、P2a/P2b 已在当前树中。`begin_drain`、`OwnerGone`、mailbox/quarantine 等实现已直接核对存在。
 - #2532 已合入并带入其 P2a 前置提交；#2520、#2521 已关闭且未合入。**不要再 cherry-pick P2a/P2b，也不要重复搬运旧方案中的 28 个文件。**
 - P4 已在本分支：PAC Protocol 改名、engine-holding AST 门禁、shrinking-only 清单和变异测试均在。
-- cell-model 已进入当前树；`src/hyprial/daemon/impl/squire/` 不存在。squire 是由模板创建的普通 agent，不为它恢复代码特例目录。
+- cell-model 已进入当前树；`src/mobe/core/app/squire/` 不存在。squire 是由模板创建的普通 agent，不为它恢复代码特例目录。
 - P4 在合并后最初为 **2 failed / 13 passed**：3 个旧 squire 路径失效，5 个持有者未登记。`2a79b43f7` 完成一次性集成重定基线：
   - `squire/actors/delivery.py` → `adapters/user_delivery/actor.py`；
   - `squire/actors/ledger.py` → `adapters/user_delivery/ledger_actor.py`；
@@ -40,7 +40,7 @@
 4. 切默认 native 的独立提交，在 pykka 与 native 两种后端上通过 `./contract/run-all.sh --isolated-only`、结构门和模块边界门。
 5. 选择 native 而缺少 `_core` 时 fail-closed，绝不自动回退 pykka；pykka 在第一步仍是可选后端。
 
-本 session 的负责面是 **P2c、P5、P6、B1–B6、P7 的 Python/测试工作**。不要在本线顺带实施发布运维 W1/W2，也不要提前修改 `HYPRIAL_ACTOR_BACKEND` 默认值；默认切换是满足全部前置后的独立提交。P8 清理不在第一步。
+本 session 的负责面是 **P2c、P5、P6、B1–B6、P7 的 Python/测试工作**。不要在本线顺带实施发布运维 W1/W2，也不要提前修改 `MOBE_ACTOR_BACKEND` 默认值；默认切换是满足全部前置后的独立提交。P8 清理不在第一步。
 
 规格以当前树中的以下文档为准：
 
@@ -99,7 +99,7 @@ P7 + native conformance + 五平台发布门完成后，另行切默认 native
 - 每个子 PR 写动机、范围、RED→GREEN、实际命令与结果、UNKNOWN/BLOCKED、`Skill-Impact` 和 `Contract-Impact`。
 - 焦点测试后按 AGENTS 跑结构门、模块边界门、ruff 和全量 `uv run --with libcst==1.9.0 pytest tests/`；不能用 skip 或重写期望集掩盖失败。
 - 每个 worktree 使用自己的 `.venv`，测试 home/socket/端口与日常及生产环境隔离，不读取或修改生产 daemon、凭据和用户级配置。
-- 当前发布阻断 **KP-027** 未解除；旧 runner 汇报不等于当前五平台 PASS。不得以 `HYPRIAL_BUILD_SKIP_NATIVE=1`、伪造 wheel 标签或提高 glibc 下限绕过。
+- 当前发布阻断 **KP-027** 未解除；旧 runner 汇报不等于当前五平台 PASS。不得以 `MOBE_BUILD_SKIP_NATIVE=1`、伪造 wheel 标签或提高 glibc 下限绕过。
 - 发现规格与真实代码冲突、前序缺失、新的未归因失败或需要的冻结窗口未获批准时，停止相关批次并报告 Allen，不自行改设计。
 
 ## 6. 历史证据的使用边界

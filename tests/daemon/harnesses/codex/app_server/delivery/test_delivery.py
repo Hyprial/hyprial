@@ -5,9 +5,9 @@ import sys
 import time
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.api import HarnessResultStatus, StreamingHarnessProcess
-from hyprial.daemon.impl.harnesses.codex import _server_request_response, CodexAppServerClient
-from hyprial.daemon.impl.harnesses.streaming.turn_io import (
+from mobe.core.app.api import HarnessResultStatus, StreamingHarnessProcess
+from mobe.core.edge.adapters.harness.codex import _server_request_response, CodexAppServerClient
+from mobe.core.runtime.harness.streaming.turn_io import (
     _SteerRejected,
     _SteerUnknown,
 )

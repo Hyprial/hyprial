@@ -9,12 +9,12 @@ from uuid import uuid4
 
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.bootstrap.discovery import ForwardingEndpoints
-from hyprial.kernel import DaemonRequestError
-from hyprial.shell.impl.cli.inventory import registered_top_level
-from hyprial.shell.impl.cli.runtime import entry
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.bootstrap.discovery import ForwardingEndpoints
+from mobe.kernel import DaemonRequestError
+from mobe.cli.inventory import registered_top_level
+from mobe.cli.runtime import entry
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _daemon_dependencies,
 )
 from tests.daemon.service_connect.support import FakeController, write_access
@@ -47,7 +47,7 @@ def _application(tmp_path) -> tuple[DaemonApplication, _ClosableFakeController]:
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="service-connect-integration",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
         forwarding_discovery=ForwardingEndpoints(controller, slots=lambda: ()),
         **_daemon_dependencies(),
@@ -113,7 +113,7 @@ def test_unknown_service_method_uses_normal_router_unknown_method_error(tmp_path
 
 def test_real_ipc_socket_routes_service_request_to_manager(tmp_path) -> None:
     app, controller = _application(tmp_path)
-    short_socket = Path(tempfile.gettempdir()) / f"hyprial-sc-{uuid4().hex}.sock"
+    short_socket = Path(tempfile.gettempdir()) / f"mobe-sc-{uuid4().hex}.sock"
     app.socket_path = short_socket
     app._runtime = _IdleRuntime()
     app._maintenance_generation = 1

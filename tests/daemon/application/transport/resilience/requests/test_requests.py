@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 import errno
 import json
 import os
@@ -16,8 +16,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Callable
 import pytest
-import hyprial.kernel.impl.ipc.client as ipc_client
-import hyprial.kernel.impl.manysys.ipc.posix as local_ipc_posix
+import mobe.kernel.impl.ipc.client as ipc_client
+import mobe.kernel.impl.manysys.ipc.posix as local_ipc_posix
 
 from ..support import (
     _BrokenClient,
@@ -33,8 +33,8 @@ from ..support import (
     _response,
     short_state_root as short_state_root,
 )
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_partial_client_does_not_block_a_healthy_request(
@@ -318,7 +318,7 @@ def test_real_low_fd_pressure_recovers_without_restarting_daemon(
     # macOS sockaddr_un.sun_path is much shorter than Linux's. Keep this real
     # subprocess socket under a deliberately short /tmp mkdtemp path rather
     # than pytest's descriptive (and deeply nested) tmp_path.
-    short_root = Path(tempfile.mkdtemp(prefix="hyprialfd-", dir=hyprial_test_tmp_root()))
+    short_root = Path(tempfile.mkdtemp(prefix="mobefd-", dir=mobe_test_tmp_root()))
     request.addfinalizer(lambda: shutil.rmtree(short_root, ignore_errors=True))
     socket_path = short_root / "d.sock"
     state_dir = short_root / "s"
@@ -332,19 +332,19 @@ from pathlib import Path
 
 faulthandler.dump_traceback_later(12, file=sys.stderr)
 print("LOW_FD_PHASE importing", file=sys.stderr, flush=True)
-from hyprial.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 print("LOW_FD_PHASE constructing", file=sys.stderr, flush=True)
-socket_path = Path(os.environ["HYPRIAL_TEST_SOCKET"])
-state_dir = Path(os.environ["HYPRIAL_TEST_STATE"])
+socket_path = Path(os.environ["MOBE_TEST_SOCKET"])
+state_dir = Path(os.environ["MOBE_TEST_STATE"])
 app = DaemonApplication(
     state_dir=state_dir,
     socket_path=socket_path,
     node_id="low-fd-test",
-    hyprial_home=state_dir.parent / "home",
+    mobe_home=state_dir.parent / "home",
         **_app_injections(),
 )
 
@@ -404,8 +404,8 @@ finally:
     from tests.support.runtime.environment import isolated_environment
 
     environment = isolated_environment(state_dir.parent)
-    environment["HYPRIAL_TEST_SOCKET"] = str(socket_path)
-    environment["HYPRIAL_TEST_STATE"] = str(state_dir)
+    environment["MOBE_TEST_SOCKET"] = str(socket_path)
+    environment["MOBE_TEST_STATE"] = str(state_dir)
     process = subprocess.Popen(
         [sys.executable, "-c", code],
         stdout=subprocess.PIPE,
@@ -479,7 +479,7 @@ def test_bad_client_is_confined_to_its_connection(
     monkeypatch.setattr(app, "_log", lambda *_args, **_kwargs: None)
     if isinstance(client.failure, TimeoutError):
         monkeypatch.setattr(
-            "hyprial.daemon.impl.ipc.server._IPC_CLIENT_IDLE_TIMEOUT", 0.0
+            "mobe.core.edge.api.ipc.server._IPC_CLIENT_IDLE_TIMEOUT", 0.0
         )
 
     app._serve_client(client)  # type: ignore[arg-type]
@@ -511,7 +511,7 @@ def test_slow_restore_publishes_worker_socket_without_queueing_cli_probes(
 
     app = _app(short_state_root)
     (short_state_root / "home").mkdir(mode=0o700, exist_ok=True)
-    monkeypatch.setenv("HYPRIAL_HOME", str(short_state_root / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(short_state_root / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(app.state_dir))
     restore_started = threading.Event()
     restore_finished = threading.Event()

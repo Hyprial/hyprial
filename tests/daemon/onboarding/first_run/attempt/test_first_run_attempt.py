@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.onboarding.first_run import FirstRunStoreError
-from hyprial.daemon.impl.onboarding.first_run_attempt import (
+from mobe.core.app.onboarding.first_run import FirstRunStoreError
+from mobe.core.app.onboarding.first_run_attempt import (
     FIRST_RUN_ATTEMPT_CONFLICT,
     FIRST_RUN_ATTEMPT_NOT_BOUND,
     FIRST_RUN_ATTEMPT_STALE,
@@ -15,7 +15,7 @@ from hyprial.daemon.impl.onboarding.first_run_attempt import (
     FirstRunAttemptStore,
     FirstRunCredentialBinding,
 )
-from hyprial.identity import OnboardingSubject
+from mobe.identity import OnboardingSubject
 
 ISSUER = "https://issuer.example.test"
 USER_ID = "user-123"

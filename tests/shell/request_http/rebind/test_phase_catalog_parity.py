@@ -9,13 +9,13 @@ digests do not depend on the phase; a method the phase cannot call is
 
 from __future__ import annotations
 
-from hyprial.daemon import daemon_catalog
-from hyprial.daemon.impl.application.onboarding import gui_host
-from hyprial.daemon.impl.application.onboarding.bootstrap.dispatcher import ACCOUNT_REQUIRED
-from hyprial.kernel import DaemonRequestError
-from hyprial.shell.impl.request_http import catalog as request_catalog
-from hyprial.shell.impl.request_http.catalog import build_view
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe.daemon import daemon_catalog
+from mobe.core.app.application.onboarding import gui_host
+from mobe.core.app.application.onboarding.bootstrap.dispatcher import ACCOUNT_REQUIRED
+from mobe.kernel import DaemonRequestError
+from mobe.core.edge.api.request_http import catalog as request_catalog
+from mobe.core.edge.api.request_http.catalog import build_view
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 
 from .support import OWNER, gui_config, get, install_daemon, new_host, post, write_home
 

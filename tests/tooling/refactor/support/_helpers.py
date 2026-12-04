@@ -150,10 +150,10 @@ class RepoFixture(unittest.TestCase):
 
 def standard_repo(root: Path) -> None:
     """A small product-like tree used across transform tests."""
-    (root / "src/hyprial/kernel").mkdir(parents=True, exist_ok=True)
-    (root / "src/hyprial/agents").mkdir(parents=True, exist_ok=True)
-    (root / "src/hyprial/daemon").mkdir(parents=True, exist_ok=True)
-    (root / "src/hyprial/kernel/__init__.py").write_text("")
-    (root / "src/hyprial/agents/__init__.py").write_text("")
-    (root / "src/hyprial/daemon/__init__.py").write_text("")
-    (root / "src/hyprial/__init__.py").write_text("")
+    (root / "src/mobe/kernel").mkdir(parents=True, exist_ok=True)
+    (root / "src/mobe/agents").mkdir(parents=True, exist_ok=True)
+    (root / "src/mobe/daemon").mkdir(parents=True, exist_ok=True)
+    (root / "src/mobe/kernel/__init__.py").write_text("")
+    (root / "src/mobe/agents/__init__.py").write_text("")
+    (root / "src/mobe/daemon/__init__.py").write_text("")
+    (root / "src/mobe/__init__.py").write_text("")

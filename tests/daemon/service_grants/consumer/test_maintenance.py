@@ -15,11 +15,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.service_connect import ServiceManager
-from hyprial.daemon.impl.service_grants import ServiceGrantService
-from hyprial.daemon.impl.service_grants.consumer import GrantConsumer, has_effective_grant
-from hyprial.daemon.impl.service_grants.consumer.startup import GRANT_QUERY_BUDGET_SECONDS
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.services.service_connect import ServiceManager
+from mobe.core.domain.cells.service_grants import ServiceGrantService
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer, has_effective_grant
+from mobe.core.domain.cells.service_grants.consumer.startup import GRANT_QUERY_BUDGET_SECONDS
 from tests.daemon.service_connect.support import FakeController, FakeStatePort
 from tests.daemon.service_grants.consumer.support import (
     ORG,
@@ -210,7 +210,7 @@ def test_a_changed_directory_reloads_and_reads_only_what_exists(
 
     first_id = "sg." + first_prefix + "a" * 24
     grant_ids = iter([first_id, *("sg." + "a" * 25 + suffix for suffix in "bcdefghijklm")])
-    monkeypatch.setattr("hyprial.daemon.impl.service_grants.service.generate_grant_id", grant_ids.__next__)
+    monkeypatch.setattr("mobe.core.domain.cells.service_grants.service.generate_grant_id", grant_ids.__next__)
     ports = list(range(8500, 8513))
     for port in ports[:12]:
         alice(world, *ports).grant(org=ORG, port=port, device="@members", name=f"svc-{port}")
@@ -390,8 +390,8 @@ def test_the_fingerprint_watches_the_tree_the_store_writes_grants_into(world: di
     tick re-reads the org instead of keeping its answer.
     """
 
-    import hyprial.daemon.impl.org.network.grant_docs as grant_docs_module
-    import hyprial.daemon.impl.service_grants.consumer.maintenance as consumer_module
+    import mobe.core.domain.cells.kinds.org.network.grant_docs as grant_docs_module
+    import mobe.core.domain.cells.service_grants.consumer.maintenance as consumer_module
 
     assert consumer_module.GRANTS_DIR == grant_docs_module.SERVICE_GRANTS_DIR
     alice(world).grant(org=ORG, port=PORT, device="@members", name="magpie")

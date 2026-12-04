@@ -19,16 +19,16 @@ from typing import Any
 import urllib.error
 import urllib.request
 
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog
-from hyprial.daemon.impl.application.onboarding import gui_host
-from hyprial.daemon.impl.application.onboarding.bootstrap.dispatcher import (
+from mobe import __version__
+from mobe.daemon import daemon_catalog
+from mobe.core.app.application.onboarding import gui_host
+from mobe.core.app.application.onboarding.bootstrap.dispatcher import (
     WIRE_POLICY,
     BootstrapDispatcher,
 )
-from hyprial.daemon.impl.application.onboarding.gui_host import GuiRuntimeHost
-from hyprial.kernel import canonical_user_uri, ipc_errors
-from hyprial.shell.impl.request_http.config import (
+from mobe.core.app.application.onboarding.gui_host import GuiRuntimeHost
+from mobe.kernel import canonical_user_uri, ipc_errors
+from mobe.core.edge.api.request_http.config import (
     DEFAULT_BUDGETS,
     RequestHttpConfig,
     _budgets,
@@ -180,7 +180,7 @@ def with_owner(config: RequestHttpConfig, *, owner: str | None) -> RequestHttpCo
 def install_daemon(monkeypatch, tmp_path: Path, **kwargs: Any) -> PhaseDaemon:
     daemon = PhaseDaemon(tmp_path / "home" / "state" / "daemon.sock", **kwargs)
     monkeypatch.setattr(gui_host, "daemon_request_once", daemon)
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     return daemon
 
 

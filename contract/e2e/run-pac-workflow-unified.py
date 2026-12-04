@@ -17,7 +17,7 @@ from uuid import uuid4
 
 import yaml
 
-from hyprial.kernel import is_agent_id_segment, parse_agent_uri
+from mobe.kernel import is_agent_id_segment, parse_agent_uri
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _daemon_runner import IsolatedDaemon
@@ -98,9 +98,9 @@ def assert_failed_worker_attempt(root, graph_id, name, owner, protocol):
 
 
 def main():
-    root = Path(tempfile.mkdtemp(prefix="pac-full-", dir=os.environ.get("HYPRIAL_E2E_ROOT", "/tmp")))
+    root = Path(tempfile.mkdtemp(prefix="pac-full-", dir=os.environ.get("MOBE_E2E_ROOT", "/tmp")))
     executable = Path(
-        os.environ.get("HYPRIAL_BIN", str(ROOT / ".venv/bin/hyprial"))
+        os.environ.get("MOBE_BIN", str(ROOT / ".venv/bin/mobe"))
     ).resolve()
     daemon = IsolatedDaemon(executable, root, "pac-test", listen="", connect="")
     binary = root / "bin"
@@ -136,7 +136,7 @@ def main():
         refused = daemon.command(
             "workflow", "run", str(preflight), "--yes", "--json", exits=(1,)
         )
-        assert refused.get("code") == "HYPRIAL_HOME_NOT_INITIALIZED"
+        assert refused.get("code") == "MOBE_HOME_NOT_INITIALIZED"
         assert not (root / "home").exists()
         started = True
         result = daemon.command("init", "--no-service", "--listen", "", "--connect", "", "--json")
@@ -373,40 +373,13 @@ nodes:
             ]
             == agent_uri(daemon, "routine-coordinate")
         )
-        sole_binding = daemon.command(
-            "routine", "remove", "coordinate", "--json", exits=(1,)
-        )
-        assert sole_binding.get("code") == "ROUTINE_LAST_BINDING", sole_binding
-        assert "hyprial routine set" in str(sole_binding.get("error")), sole_binding
-
-        # #920: a last binding cannot be removed blindly.  Bind a replacement
-        # routine to the existing coordinator, then remove the routine that
-        # owns that coordinator and prove its process is reclaimed.
         coordinator = daemon.command("routine", "status", "coordinate", "--json")
         assert coordinator["name"] == "coordinate", coordinator
         assert parse_agent_uri(coordinator["produces"]) == (
-            daemon.env["HYPRIAL_OWNER"], daemon.node_id, "routine-coordinate"
+            daemon.env["MOBE_OWNER"], daemon.node_id, "routine-coordinate"
         ), coordinator
-        coordinator_uri = agent_uri(daemon, "routine-coordinate")
-        replacement_file = root / "routine-replacement.yaml"
-        replacement_file.write_text(
-            yaml.safe_dump(
-                {
-                    "version": 2,
-                    "mode": "scheduled",
-                    "name": "coordinate-replacement",
-                    "schedule": {"interval": "60s"},
-                    "actor": coordinator_uri,
-                    "task": "Keep the coordinator bound during replacement.",
-                    "on_task_timeout": {
-                        "action": "escalate",
-                        "escalate_to": "user:e2e",
-                    },
-                }
-            )
-        )
-        daemon.command("routine", "add", str(replacement_file), "--json")
-        daemon.command("routine", "remove", "coordinate", "--json")
+        removed = daemon.command("routine", "remove", "coordinate", "--json")
+        assert removed["removed"] is True, removed
         wait("routine coordinator reclaimed", lambda: pid_gone(coordinator_pid))
         # Removing a borrowing routine leaves the original actor alive.
         borrowed_routine = yaml.safe_load(routine_file.read_text())

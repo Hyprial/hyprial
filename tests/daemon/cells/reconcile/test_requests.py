@@ -8,13 +8,13 @@ import uuid
 
 import pytest
 
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.daemon.impl.cells.reconcile import (
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.domain.cells.reconcile import (
     CellReconcileCoordinator,
     DictLocalMemberFacts,
     MemberEffectIntent,
 )
-from hyprial.daemon.impl.cells.reconcile.requests import (
+from mobe.core.domain.cells.reconcile.requests import (
     BeginWorkCommand,
     FinishWorkCommand,
     ReconcileReply,
@@ -22,7 +22,7 @@ from hyprial.daemon.impl.cells.reconcile.requests import (
     ReconcileRequestRefused,
     settle_request,
 )
-from hyprial.kernel import AdmissionResult, subject_cell_id
+from mobe.kernel import AdmissionResult, subject_cell_id
 from tests.daemon.cells.actor.actor_support import wait_until
 from tests.daemon.cells.runtime.cell_runtime_support import authority_for
 

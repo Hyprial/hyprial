@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from hyprial.daemon.impl.conversations import (
+from mobe.core.domain.messaging.conversations import (
     ConversationHead,
     conversation_heads,
     decode_list_cursor,
@@ -19,11 +19,11 @@ from hyprial.daemon.impl.conversations import (
     row_thread,
     thread_filtered,
 )
-from hyprial.daemon.impl.conversations.record.contracts import (
+from mobe.core.domain.messaging.conversations.record.contracts import (
     conversation_cell_id,
     conversation_pair_key,
 )
-from hyprial.daemon.impl.conversations import direct_key
+from mobe.core.domain.messaging.conversations import direct_key
 
 OWNER = "user:op"
 A = "agent:op:n1:alpha"
@@ -91,7 +91,7 @@ def test_one_legacy_id_with_two_counterparts_is_two_conversations() -> None:
 def test_pairs_with_an_unaddressed_end_are_not_conversations() -> None:
     heads = _heads(
         [
-            Group("notice", "system:hyprial:n1", A, 10, "s1", 1),
+            Group("notice", "system:mobe:n1", A, 10, "s1", 1),
             Group("bare", A, "beta", 11, "b1", 1),
             Group("talk", A, B, 12, "t1", 1),
         ]
@@ -251,8 +251,8 @@ def test_a_stored_thread_wins_over_the_inferred_one_like_the_recorder() -> None:
     assert row_thread(A, B, None, direct_key) == (inferred.id, inferred)
     assert row_thread(A, B, inferred.id, direct_key) == (inferred.id, inferred)
     assert row_thread(A, B, STAMP, direct_key) == (STAMP, None)
-    assert row_thread("system:hyprial:n1", A, STAMP, direct_key) == (STAMP, None)
-    assert row_thread("system:hyprial:n1", A, None, direct_key) == (None, None)
+    assert row_thread("system:mobe:n1", A, STAMP, direct_key) == (STAMP, None)
+    assert row_thread("system:mobe:n1", A, None, direct_key) == (None, None)
 
 
 def test_a_stamped_row_gets_its_own_cell_and_never_folds_into_the_inferred_one() -> None:
@@ -304,7 +304,7 @@ def test_queue_threads_name_every_thread_once_with_the_newest_peer() -> None:
             Group("x", A, B, 10, "m1", 1),
             Group("y", B, A, 30, "m3", 1),
             Group("z", A, C, 20, "m2", 1, thread_id=STAMP),
-            Group("n", "system:hyprial:n1", A, 40, "s1", 1),
+            Group("n", "system:mobe:n1", A, 40, "s1", 1),
         ],
         participant=A,
         thread_key=direct_key,
@@ -404,7 +404,7 @@ def test_a_threaded_pair_keeps_its_thread_and_never_takes_a_pair_key() -> None:
     assert row_conversation(COORDINATOR, A, None, direct_key) == (
         conversation_pair_key(COORDINATOR, A), None,
     )
-    assert row_conversation("system:hyprial:n1", A, None, direct_key) == (None, None)
+    assert row_conversation("system:mobe:n1", A, None, direct_key) == (None, None)
     assert row_conversation(A, "beta", None, direct_key) == (None, None)
 
 

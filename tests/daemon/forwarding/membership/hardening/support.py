@@ -9,11 +9,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.org.network.create import write_default_acl_policy
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.identity import address_path
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
+from mobe.core.domain.cells.kinds.org.network.create import write_default_acl_policy
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.identity import address_path
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 
 OWNER = 'alice'
@@ -101,7 +101,7 @@ class LegacyHome:
 class _App:
     def __init__(self, node: LegacyHome):
         self._node = node
-        self.hyprial_home = node.home
+        self.mobe_home = node.home
         self.state_dir = node.state_dir
         self.node_id = node.device
         self.owner = 'user:' + node.owner

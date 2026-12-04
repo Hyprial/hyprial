@@ -11,7 +11,7 @@
 3. `docs/design/cell-model-phase-b-handoff-2026-11-07.md`；
 4. `docs/design/cell-thread-conversation-model-2026-11-03.md` §9、§10；
 5. `docs/design/cell-model-phase-b-brief-2026-11-03.md` 的统一契约链约束；
-6. `src/hyprial/daemon/impl/request_catalog/{threads,conversations}/`；
+6. `src/mobe/core/edge/api/request_catalog/{threads,conversations}/`；
 7. `tests/integration/request_http/test_http_entry_live.py` 中 `test_thread_reads_are_served_with_the_owner_user_selector`；
 8. 修改 GUI 前另读 `gui/docs/ui-development-standard.zh-CN.md`、`gui/docs/shared-ui-entry.zh-CN.md` 和 UI 交接模板。
 
@@ -32,7 +32,7 @@
 
 1. **HTTP 身份绑定**
    - 复用 `threads.*` 的 `local-owner-user-selector` 模式，由宿主注入 `from=user:<owner>`。
-   - 按 `x-hyprial-http-forbidden` 规则省略宿主专用字段；浏览器提交的 `onBehalfOf`、`sessionRef` 必须在 dispatch 前被拒绝为 400 `INVALID_ARGUMENT`。
+   - 按 `x-mobe-http-forbidden` 规则省略宿主专用字段；浏览器提交的 `onBehalfOf`、`sessionRef` 必须在 dispatch 前被拒绝为 400 `INVALID_ARGUMENT`。
    - 不得接受浏览器自报的 session/operator/agent 身份，也不得把本地 owner 错映射成 synthetic agent。
 2. **保持 IPC 与读语义不变**
    - 不改现有 IPC params/result/error 名称和含义，不改 conversation cell id、thread id、legacy id 的映射。

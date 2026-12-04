@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError
+from mobe.kernel import DaemonRequestError
 from tests.daemon.harnesses.providers.test_daemon_provider_login import (
     ACTOR, _files, _target, provider_app as provider_app,
 )
@@ -83,7 +83,7 @@ def test_partial_write_residue_never_reuses_import_receipt(provider_app, monkeyp
 
 def test_preexisting_native_files_do_not_gain_provenance_from_mtime(provider_app, monkeypatch):
     app = provider_app
-    from hyprial.identity import install_native_credential_set
+    from mobe.identity import install_native_credential_set
     from tests.daemon.harnesses.providers.test_daemon_provider_login import _agent_home
 
     install_native_credential_set(_agent_home(app), "codex", [("auth.json", b"legacy")])
@@ -95,7 +95,7 @@ def test_preexisting_native_files_do_not_gain_provenance_from_mtime(provider_app
 
 
 def test_record_persists_in_registry_and_not_in_agent_home(provider_app, monkeypatch):
-    from hyprial.identity import AgentRegistry, inspect_native_credentials
+    from mobe.identity import AgentRegistry, inspect_native_credentials
     from tests.daemon.harnesses.providers.test_daemon_provider_login import _agent_home
 
     app = provider_app
@@ -104,7 +104,7 @@ def test_record_persists_in_registry_and_not_in_agent_home(provider_app, monkeyp
     root = _target(app, "codex", "auth.json").parent
     assert {p.name for p in root.iterdir()} == {"auth.json"}
     registry = AgentRegistry(app._agent_registry.database, owner=app.owner, machine=app.node_id,
-                             hyprial_home=app.hyprial_home)
+                             mobe_home=app.mobe_home)
     try:
         row = inspect_native_credentials(_agent_home(app), "codex",
             import_record=registry.native_credential_import_record(ACTOR))
@@ -115,7 +115,7 @@ def test_record_persists_in_registry_and_not_in_agent_home(provider_app, monkeyp
 
 def test_receipt_write_failure_is_not_success_or_old_provenance(provider_app, monkeypatch):
     import sqlite3
-    from hyprial.identity.impl.agents.home.native_imports import NativeImportRecord
+    from mobe.core.runtime.agent.home.native_imports import NativeImportRecord
 
     app = provider_app
     _login(app, "codex", ["auth.json"])
@@ -132,7 +132,7 @@ def test_receipt_write_failure_is_not_success_or_old_provenance(provider_app, mo
 
 
 def test_crash_between_file_install_and_record_commit_stays_unknown(provider_app, monkeypatch):
-    from hyprial.identity.impl.agents.home import native_credential
+    from mobe.core.runtime.agent.home import native_credential
 
     class Crash(BaseException):
         pass
@@ -153,7 +153,7 @@ def test_crash_between_file_install_and_record_commit_stays_unknown(provider_app
 
 def test_rolled_back_install_preserves_matching_old_record(provider_app, monkeypatch):
     from pathlib import Path
-    from hyprial.identity.impl.agents.home import native_credential
+    from mobe.core.runtime.agent.home import native_credential
 
     app = provider_app
     monkeypatch.setattr(app._agent_registry, "_clock", lambda: 1000)
@@ -245,7 +245,7 @@ def test_failed_authority_rotation_rolls_back_import_receipt_revocation(provider
 
 
 def test_registry_record_cannot_be_applied_to_another_home(provider_app, tmp_path):
-    from hyprial.identity import NativeCredentialError, install_native_credential_set
+    from mobe.identity import NativeCredentialError, install_native_credential_set
 
     app = provider_app
     context = app._agent_registry.native_credential_import_record(ACTOR)
@@ -259,7 +259,7 @@ def test_registry_record_cannot_be_applied_to_another_home(provider_app, tmp_pat
 
 def test_old_record_context_refuses_a_changed_home_resource_before_writing(provider_app, monkeypatch):
     from dataclasses import replace
-    from hyprial.identity import NativeCredentialError, install_native_credential_set
+    from mobe.identity import NativeCredentialError, install_native_credential_set
     from tests.daemon.harnesses.providers.test_daemon_provider_login import _agent_home
 
     app = provider_app

@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents.actor._home_calls import (
+from mobe.core.domain.cells.kinds.agent.actor._home_calls import (
     HomeCallRegistry,
     HomeOperationConflict,
     HomeOperationUnknown,
 )
-from hyprial.identity.impl.agents.actor._base import AgentHomeAccessError
+from mobe.core.domain.cells.kinds.agent.actor._base import AgentHomeAccessError
 
 
 def test_default_memory_bounds_match_declared_supervision_contract():

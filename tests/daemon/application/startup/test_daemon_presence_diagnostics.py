@@ -9,15 +9,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.daemon.impl.application import DaemonApplication, _StopRequestTrace
-from hyprial.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade, MemoryDeliveryTransport
-from hyprial.daemon.impl.transport.api import TransportSample
-from hyprial.daemon.impl.transport.keys import KeySpace
-from hyprial.daemon.impl.transport.zenoh.presence import LivelinessDirectory
+from mobe.core.engine import AdmissionResult
+from mobe.core.app.application import DaemonApplication, _StopRequestTrace
+from mobe.core.domain.messaging.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade, MemoryDeliveryTransport
+from mobe.core.edge.adapters.transport.transport.api import TransportSample
+from mobe.core.edge.adapters.transport.transport.keys import KeySpace
+from mobe.core.edge.adapters.transport.transport.zenoh.presence import LivelinessDirectory
 from tests.daemon.application.restore.test_daemon_restore_gate import _FakeHarnesses, _FakePresence, _IdleRuntime, _InboxEvents, state_root as state_root
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.actor_hosts import new_actor_host
 
 
@@ -96,7 +96,7 @@ def test_run_records_stop_or_failure_without_exception_values(state_root, monkey
     (state_root / "home").mkdir(mode=0o700)
     app = DaemonApplication(
         state_dir=state_root / "state", socket_path=state_root / "daemon.sock",
-        node_id="trace-test", hyprial_home=state_root / "home",
+        node_id="trace-test", mobe_home=state_root / "home",
         zenoh_listen=("tcp/127.0.0.1:0",), zenoh_connect=(),
         **_app_injections(),
     )

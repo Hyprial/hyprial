@@ -2,7 +2,7 @@
 
 How a client reaches the owning daemon's local IPC endpoint, `<state>/daemon.sock`,
 on every platform. The Python authority is
-`src/hyprial/kernel/impl/manysys/ipc/windows_pipe.py` (`PipeListener.__init__` writes
+`src/mobe/kernel/impl/manysys/ipc/windows_pipe.py` (`PipeListener.__init__` writes
 the endpoint file, `connect()` reads and validates it); this document pins the
 same convention for every implementation, Python or Node.
 
@@ -19,11 +19,11 @@ named pipe its `pipe` member names:
 ```json
 {
   "transport": "windows-pipe-v1",
-  "pipe": "\\\\.\\pipe\\hyprial-0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+  "pipe": "\\\\.\\pipe\\mobe-0f1e2d3c4b5a69788796a5b4c3d2e1f0"
 }
 ```
 
-The suffix after `\\.\pipe\hyprial-` is 32 lowercase hexadecimal characters
+The suffix after `\\.\pipe\mobe-` is 32 lowercase hexadecimal characters
 (a UUID4 hex). The pipe is current-user scoped by the listener's DACL; clients
 connect anonymously (no bearer credential travels in the endpoint file).
 
@@ -39,7 +39,7 @@ Given the endpoint path, a client resolves it before connecting:
     characters of UTF-8 and rejects anything longer);
   * it parses as JSON and is an object (not an array, string, number, or null);
   * `transport` equals `windows-pipe-v1`;
-  * `pipe` is a string starting with `\\.\pipe\hyprial-`;
+  * `pipe` is a string starting with `\\.\pipe\mobe-`;
   * the remainder after that prefix is exactly 32 characters, each in
     `0123456789abcdef`.
 * Unknown object members are ignored (rolling upgrade headroom).
@@ -55,11 +55,11 @@ path itself.
 
 * Python: the kernel local-IPC wrapper (listen and connect).
 * Node: exactly one shared client module,
-  `src/hyprial/daemon/impl/harnesses/pi/resources/pi_local_ipc.ts`
+  `src/mobe/core/edge/adapters/harness/pi/resources/pi_local_ipc.ts`
   (`resolveLocalIpcEndpoint` / `connectLocalIpc`). Node only **connects**;
   listening lives in the Python wrapper. `scripts/ci/check_node_net_apis.py`
   keeps `net.createConnection` / `net.connect` / `net.createServer` out of
-  every other `.ts` / `.mjs` / `.js` / `.cjs` file under `src/hyprial`.
+  every other `.ts` / `.mjs` / `.js` / `.cjs` file under `src/mobe`.
 
 ## Samples
 

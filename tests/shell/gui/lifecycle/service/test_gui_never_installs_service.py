@@ -1,4 +1,4 @@
-"""``hyprial gui`` never installs or re-homes an OS service (owner line, 2026-11-16).
+"""``mobe gui`` never installs or re-homes an OS service (owner line, 2026-11-16).
 
 Decision: the GUI's ensure hook is driven here through the real launch
 primitive with the Z-8 fakes (``FakeServiceManager`` records, a real
@@ -15,10 +15,10 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import DaemonLaunchResult, ipc_errors
-from hyprial.shell.impl.cli.commands.common.services import get_services
-from hyprial.shell.impl.cli.commands.daemon import service as service_module
-from hyprial.shell.impl.cli.commands.gui import commands
+from mobe.kernel import DaemonLaunchResult, ipc_errors
+from mobe.cli.commands.common.services import get_services
+from mobe.cli.commands.daemon import service as service_module
+from mobe.cli.commands.gui import commands
 from tests.shell.cli.daemon.startup.test_daemon_autoinstall import (
     FakeServiceManager,
     _opt_in,
@@ -31,7 +31,7 @@ RUNNING = {"running": True, "pid": 321, "epoch": "epoch-1"}
 @pytest.fixture
 def services(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
     services = get_services()
-    monkeypatch.setattr(services, "_hyprial_home", lambda: tmp_path / "home")
+    monkeypatch.setattr(services, "_mobe_home", lambda: tmp_path / "home")
     monkeypatch.setattr(services, "_state_dir", lambda: tmp_path / "state")
     return services
 

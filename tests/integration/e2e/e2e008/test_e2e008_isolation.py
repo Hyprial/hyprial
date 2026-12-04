@@ -20,8 +20,8 @@ if str(SCENARIOS) not in sys.path:
 import _daemon_runner as runner  # noqa: E402
 
 AMBIENT_IDENTITY_KEYS = (
-    "HYPRIAL_WORKER_ACTOR",
-    "HYPRIAL_WORKER_SESSION_REF",
+    "MOBE_WORKER_ACTOR",
+    "MOBE_WORKER_SESSION_REF",
     "HARNESS_SOCKET_PATH",
     "PI_SESSION_ID",
     "PI_SESSION_FILE",
@@ -89,12 +89,12 @@ def test_e2e008_uses_short_failure_preserving_tempdir() -> None:
 def test_isolated_daemon_defaults_peer_discovery_off(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "1")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "1")
 
     daemon = runner.IsolatedDaemon(Path("/bin/echo"), tmp_path, "test-node")
 
-    assert daemon.env["HYPRIAL_PEER_DISCOVERY"] == "0", (
-        "IsolatedDaemon did not force HYPRIAL_PEER_DISCOVERY=0"
+    assert daemon.env["MOBE_PEER_DISCOVERY"] == "0", (
+        "IsolatedDaemon did not force MOBE_PEER_DISCOVERY=0"
     )
 
 
@@ -129,8 +129,8 @@ def test_isolated_daemon_child_does_not_receive_ambient_identity(
 def test_real_isolated_daemon_has_no_discovered_or_effective_peers(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "1")
-    executable = runner.hyprial_executable()
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "1")
+    executable = runner.mobe_executable()
     with runner.scenario_tempdir(
         "e2e008-isolation-test", directory=runner.short_temp_root()
     ) as root:
@@ -165,8 +165,8 @@ def test_real_isolated_daemon_has_no_discovered_or_effective_peers(
 def test_real_isolated_daemon_keeps_one_explicit_loopback_peer(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "1")
-    executable = runner.hyprial_executable()
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "1")
+    executable = runner.mobe_executable()
     with runner.scenario_tempdir(
         "e2e008-loopback-test", directory=runner.short_temp_root()
     ) as root:

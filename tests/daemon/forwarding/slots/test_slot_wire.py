@@ -1,6 +1,6 @@
 """The Python wire client speaks the v5 slot protocol end to end.
 
-Runs the protocol-v7 fixture sidecar (pinned to sidecar/hyprial-tailcat's
+Runs the protocol-v7 fixture sidecar (pinned to sidecar/mobe-tailcat's
 stdio JSON lines) as a real subprocess: ``map-peer`` names a slot by its
 wire id and the answer echoes it, growth binds lazily beyond the ``up``
 list, ``unmap-peer`` returns the slot to hold, and the tcp transport
@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.forwarding import ForwardingSidecarController
-from hyprial.daemon.impl.forwarding.slots import (
+from mobe.core.edge.services.forwarding import ForwardingSidecarController
+from mobe.core.edge.services.forwarding.slots import (
     TCP_SLOT_GROW_SPEC,
     slot_socket_paths,
 )
@@ -78,7 +78,7 @@ def test_growth_binds_a_slot_beyond_the_up_list(unix_controller) -> None:
 
 def test_slot_must_be_a_path_or_tcp_spec(unix_controller) -> None:
     owner, _paths = unix_controller
-    from hyprial.daemon.impl.forwarding import ForwardingSidecarError
+    from mobe.core.edge.services.forwarding import ForwardingSidecarError
 
     with pytest.raises(ForwardingSidecarError):
         owner.map_peer("alice/dev-a", "tc://alice", "relative/slot")

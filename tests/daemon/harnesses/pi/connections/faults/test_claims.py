@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.pi.loader import PI_CONTROLLED_LOADER
+from mobe.core.edge.adapters.harness.pi.loader import PI_CONTROLLED_LOADER
 from ..support import options, refused, reservation, running
 
 
@@ -32,7 +32,7 @@ fs.writeFileSync = (path, ...args) => {
 const rename = fs.renameSync;
 fs.renameSync = (from, to) => {
   const result = rename(from, to);
-  if (String(to).includes(".hyprial-loader-receipts") && STAGE === "receipt") process.exit(83);
+  if (String(to).includes(".mobe-loader-receipts") && STAGE === "receipt") process.exit(83);
   return result;
 };'''.replace('STAGE', json.dumps(stage))
     child = instrumented(tmp_path, payload, env, script)
@@ -50,7 +50,7 @@ def test_legacy_and_new_first_launch_cannot_race_receipt(tmp_path):
     entered, release = tmp_path / "entered", tmp_path / "release"
     script = '''const write = fs.writeFileSync;
 fs.writeFileSync = (path, ...args) => {
-  if (String(path).includes(".hyprial-loader-receipts")) {
+  if (String(path).includes(".mobe-loader-receipts")) {
     write(ENTERED, "ready");
     const deadline = Date.now() + 15000;
     while (!fs.existsSync(RELEASE) && Date.now() < deadline) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);

@@ -2,9 +2,9 @@
 
 ## Decision
 
-`make debug-gui MODE=normal|dev` runs a disposable Hyprial daemon and its
+`make debug-gui MODE=normal|dev` runs a disposable mobe daemon and its
 trusted source GUI in one Docker container. It uses a synthetic owner and an
-ephemeral container-only home/state directory. No host Hyprial home, daemon
+ephemeral container-only home/state directory. No host mobe home, daemon
 socket, credentials, or worktree is mounted. The backend source is the caller's
 committed PR head; the GUI source is one freshly fetched remote `dev` commit.
 The image is a debug composite, not a release wheel.
@@ -14,7 +14,7 @@ The image is a debug composite, not a release wheel.
 The image installs Python dependencies from the lockfile and Node 24, and
 contains a Git worktree assembled from those two source snapshots. A container
 entrypoint starts the matching daemon, waits for real GUI admission, then starts
-`hyprial gui` or `hyprial gui dev` with the `daemon` driver. The existing GUI
+`mobe gui` or `mobe gui dev` with the `daemon` driver. The existing GUI
 issues a one-use grant and serves static/Vite assets and `/daemon/*` over an
 internal loopback port. A small container proxy binds the container ingress,
 validates the browser's public Host and Origin, and rewrites them to that

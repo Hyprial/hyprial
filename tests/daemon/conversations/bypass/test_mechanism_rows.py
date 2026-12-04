@@ -12,7 +12,7 @@ D5) changes that:
   reserved and has no send-link thread), listed by ``conversations.list``
   with ``messageClass: system`` and ``threadId`` null, and readable through
   ``conversations.history``.
-- A ``system:hyprial:<node>`` notice has no peer actor (D5): the
+- A ``system:mobe:<node>`` notice has no peer actor (D5): the
   ``intent == "system"`` notice is still not fed (intent filter), and an
   ``intent == "request"`` look-alike is fed and skipped as ``unthreaded``.
 - A hook exchange (sender ``_turn-hooks``, a reserved name) is recorded
@@ -30,12 +30,12 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from hyprial.daemon.impl.conversations import conversation_cell_id, conversation_pair_key
-from hyprial.daemon.impl.conversations.ids import default_conversation_id, endpoint_key
-from hyprial.daemon.impl.harnesses.turn_delivery.service import InboxTurnHookInvoker
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.envelope.rules import message_class_of
-from hyprial.kernel import (
+from mobe.core.domain.messaging.conversations import conversation_cell_id, conversation_pair_key
+from mobe.core.domain.messaging.conversations.ids import default_conversation_id, endpoint_key
+from mobe.core.runtime.harness.turn_delivery.service import InboxTurnHookInvoker
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.envelope.rules import message_class_of
+from mobe.kernel import (
     DISPATCH_MESSAGE_PREFIX,
     TURN_HOOKS_ACTOR_NAME,
     MessageClass,
@@ -58,7 +58,7 @@ from tests.support.golden.app import (
 )
 
 DISPATCH_ID = f"{DISPATCH_MESSAGE_PREFIX}00000000-0000-4000-8000-000000000001"
-SYSTEM_SENDER = f"system:hyprial:{NODE}"
+SYSTEM_SENDER = f"system:mobe:{NODE}"
 TURN_HOOKS = canonical_agent_uri(OWNER, NODE, TURN_HOOKS_ACTOR_NAME)
 BOTH_COPIES = ["inbox", "sender_copies"]
 

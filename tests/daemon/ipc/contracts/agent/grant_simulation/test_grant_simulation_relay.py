@@ -5,8 +5,8 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.cli.commands.common import support
+from mobe.cli.runtime import entry as cli
 from tests.daemon.workers.test_worker_relay import frame, isolated as isolated, request
 
 

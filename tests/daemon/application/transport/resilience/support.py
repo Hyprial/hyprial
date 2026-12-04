@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 from contextlib import contextmanager
 import errno
@@ -18,7 +18,7 @@ from typing import Any, Iterator
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 import subprocess as _cli_subprocess
 
 
@@ -41,7 +41,7 @@ def _app(state_root: Path) -> DaemonApplication:
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="ipc-resilience-test",
-        hyprial_home=state_root / "home",
+        mobe_home=state_root / "home",
         **_app_injections(),
     )
     _TEST_APPLICATIONS.append(app)
@@ -69,7 +69,7 @@ def short_state_root() -> Iterator[Path]:
     mkdtemp keeps the tests testing what they claim to test.
     """
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-ipc-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-ipc-", dir=mobe_test_tmp_root()))
     yield root
     shutil.rmtree(root, ignore_errors=True)
 
@@ -217,7 +217,7 @@ class _OwnedDaemonProcess:
     def popen(self, argv: Any, *args: Any, **kwargs: Any) -> Any:
         process = _REAL_POPEN(argv, *args, **kwargs)
         if list(argv) == [
-            sys.executable, "-m", "hyprial.cli", "daemon", "run", "--json",
+            sys.executable, "-m", "mobe.cli", "daemon", "run", "--json",
         ]:
             assert self.process is None, "init launched more than one daemon"
             self.process = process

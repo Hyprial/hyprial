@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
@@ -27,9 +27,9 @@ from hyprial.daemon.impl.inbox import (
     ZenohInboxEndpoint,
     stamped_network_transport,
 )
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryTransport
-from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
-from hyprial.kernel import mint_thread_id
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryTransport
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
+from mobe.kernel import mint_thread_id
 from tests.support.actor_hosts import new_actor_host
 
 THREAD = mint_thread_id(b"payload-zenoh-thread")

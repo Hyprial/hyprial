@@ -1,4 +1,4 @@
-"""R9 command-surface contract for ``hyprial adapter``."""
+"""R9 command-surface contract for ``mobe adapter``."""
 
 from __future__ import annotations
 
@@ -9,12 +9,12 @@ from types import SimpleNamespace
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.application.actors.agents_admin.adapters import (
+from mobe.core.app.application.actors.agents_admin.adapters import (
     _AdapterAdminMixin,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_quarantine_schedule_survives_cli_json_and_human_output(monkeypatch):
@@ -70,7 +70,7 @@ def test_adapter_add_without_existing_app_parameters_uses_onboarding(
 ) -> None:
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home / "state"))
 
     result = CliRunner().invoke(_cli_root_app, ["adapter", "add", "feishu", "--json"])
@@ -78,16 +78,16 @@ def test_adapter_add_without_existing_app_parameters_uses_onboarding(
     assert result.exit_code == 1, result.output
     payload = json.loads(result.stdout)
     assert payload["code"] == "USER_ACTION_REQUIRED"
-    assert payload["data"]["command"] == "hyprial adapter add feishu"
+    assert payload["data"]["command"] == "mobe adapter add feishu"
 
 
 def test_adapter_downgrade_is_offline_and_has_stable_json(tmp_path, monkeypatch):
     from tests.daemon.desired_state.test_adapter_rollback import seed
-    from hyprial.daemon.impl.configuration.ownership import DaemonStateOwnershipFence
+    from mobe.core.app.configuration.ownership import DaemonStateOwnershipFence
 
     state = tmp_path / "state"
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
     def no_daemon(*args, **kwargs):
         raise AssertionError("offline downgrade must not contact the daemon")
@@ -114,9 +114,9 @@ def test_adapter_downgrade_absent_state_has_stable_refusal(tmp_path, monkeypatch
     home.mkdir()
     state = tmp_path / "absent-state"
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
     result = CliRunner().invoke(_cli_root_app, ["adapter", "downgrade-state", "--json"])
     assert result.exit_code == 1
     payload = json.loads(result.stdout)
@@ -133,7 +133,7 @@ def test_adapter_list_projects_each_bound_agent() -> None:
         def to_payload(self) -> dict[str, object]:
             return {"provider": "lark", "name": self.name, "status": "stopped"}
 
-    from hyprial.kernel import subject_cell_id
+    from mobe.kernel import subject_cell_id
     from tests.support.identity.cell_runtime import bound_cell, cell_runtime_stub
 
     agent_id = "a." + "a" * 26

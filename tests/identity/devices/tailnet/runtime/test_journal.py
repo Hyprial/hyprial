@@ -13,7 +13,7 @@ from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 import pytest
 
-from hyprial.identity import TailnetCredentialError, write_device_record
+from mobe.identity import TailnetCredentialError, write_device_record
 
 from .support import Context, child, inventory, prepare, secret, state
 
@@ -102,7 +102,7 @@ def test_copying_a_journal_to_another_home_cannot_recover_it(tmp_path):
 @pytest.mark.parametrize("point", ["PREPARING", "KEY_DURABLE", "BEFORE_PREPARED", "PREPARED"])
 @pytest.mark.parametrize("exception", [KeyboardInterrupt, SystemExit])
 def test_interrupt_preserves_durable_preparation_and_does_not_claim_mutation(tmp_path, monkeypatch, point, exception):
-    from hyprial.identity.impl.device.tailnet.runtime import workflow
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import workflow
 
     context = Context(tmp_path / "home")
     try:
@@ -169,7 +169,7 @@ def test_a_second_process_reads_the_same_durable_public_observation(tmp_path):
         result = prepare(context)
         completed = child('''
 import json, sys
-from hyprial.identity import TailnetCredentials
+from mobe.identity import TailnetCredentials
 class Offline:
     def membership(self, tailnet_id): raise AssertionError("must not read stale network state")
     def members(self, tailnet_id): raise AssertionError("must not read stale network state")
@@ -184,7 +184,7 @@ print(json.dumps(facade.inspect_journal(tailnet_id="tailnet-A", operation_id=sys
 
 
 def test_two_tailnets_prepare_without_using_the_legacy_global_slot(tmp_path, monkeypatch):
-    from hyprial.identity.impl.device import transport_credential as legacy
+    from mobe.core.domain.cells.kinds.user.device import transport_credential as legacy
 
     context = Context(tmp_path / "home")
     global_path = context.home / "state/transport/credential.json"
@@ -213,7 +213,7 @@ def test_two_tailnets_prepare_without_using_the_legacy_global_slot(tmp_path, mon
 
 
 def test_preparing_record_cannot_pretend_it_already_has_frozen_request_material(tmp_path, monkeypatch):
-    from hyprial.identity.impl.device.tailnet.runtime import workflow
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import workflow
 
     context = Context(tmp_path / "home")
     try:
@@ -263,7 +263,7 @@ def test_staging_write_file_not_found_is_typed_and_path_free_and_keeps_preparing
 
 
 def test_same_slot_waits_for_os_lock_while_another_tailnet_progresses(tmp_path):
-    from hyprial.kernel import lock_exclusive, unlock
+    from mobe.kernel import lock_exclusive, unlock
 
     context = Context(tmp_path / "home")
     context.runtime().status()
@@ -274,7 +274,7 @@ def test_same_slot_waits_for_os_lock_while_another_tailnet_progresses(tmp_path):
     code = '''
 from pathlib import Path
 import json, sys
-from hyprial.identity import TailnetCredentials
+from mobe.identity import TailnetCredentials
 class Offline:
     def membership(self, tailnet_id): raise AssertionError("unexpected network read")
     def members(self, tailnet_id): raise AssertionError("unexpected network read")
@@ -317,7 +317,7 @@ print(json.dumps(facade.runtime(tailnet_id=sys.argv[2]).status()), flush=True)
 
 @pytest.mark.parametrize("point", ["KEY_DURABLE", "BEFORE_PREPARED"])
 def test_prepare_does_not_claim_a_key_replaced_after_its_creation(tmp_path, monkeypatch, point):
-    from hyprial.identity.impl.device.tailnet.runtime import workflow
+    from mobe.core.domain.cells.kinds.user.device.tailnet.runtime import workflow
     context = Context(tmp_path / "home")
     try:
         context.provision()

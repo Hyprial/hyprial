@@ -1,5 +1,5 @@
 # Decision record (test_process_and_host_primitives, W2B-1 2026-11-21):
-# - Covers the 7 W2B-1 cross-platform primitives added to hyprial.kernel.manysys
+# - Covers the 7 W2B-1 cross-platform primitives added to mobe.kernel.manysys
 #   with real host subprocess/filesystem execution and deterministic Linux,
 #   Darwin, and Windows mock branches (including Windows parent-PID reuse
 #   rejection and handle-fenced TerminateProcess without calling os.kill).
@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     GUEST_WORKER_STATE,
     ProcessLivenessState,
     executable_filename,
@@ -32,9 +32,9 @@ from hyprial.kernel import (
     scoped_process_birth_marker,
     terminate_fenced_process,
 )
-import hyprial.kernel.impl.manysys.fs.account as account_module
-import hyprial.kernel.impl.manysys.process.owned_process as owned_process_module
-import hyprial.kernel.impl.manysys.process.windows_process as windows_process
+import mobe.kernel.impl.manysys.fs.account as account_module
+import mobe.kernel.impl.manysys.process.owned_process as owned_process_module
+import mobe.kernel.impl.manysys.process.windows_process as windows_process
 
 
 def _fill_filetime(target: wintypes.FILETIME, ticks: int) -> None:
@@ -433,7 +433,7 @@ def test_scoped_birth_marker_darwin_confirmation_and_legacy_scheme_fencing(
 def test_executable_filename_fd_count_bus_dir_and_guest_worker_constant(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    assert GUEST_WORKER_STATE == "/run/hyprial-worker"
+    assert GUEST_WORKER_STATE == "/run/mobe-worker"
     if sys.platform != "win32":
         fd_count = open_descriptor_count()
         assert fd_count is None or fd_count > 0
@@ -442,14 +442,14 @@ def test_executable_filename_fd_count_bus_dir_and_guest_worker_constant(
 
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(os, "name", "nt")
-    assert executable_filename("hyprial-tailcat") == "hyprial-tailcat.exe"
+    assert executable_filename("mobe-tailcat") == "mobe-tailcat.exe"
     assert open_descriptor_count() is None
     assert posix_runtime_bus_dir(1000) is None
     assert file_modes_are_significant() is False
 
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setattr(os, "name", "posix")
-    assert executable_filename("hyprial-tailcat") == "hyprial-tailcat"
+    assert executable_filename("mobe-tailcat") == "mobe-tailcat"
     assert owned_process_module._parse_ps_cputime("2-01:02:03.5") == 176523.5
 
 
@@ -464,16 +464,6 @@ def test_host_machine_identifier_across_linux_darwin_windows_and_fallback(
         "fallback-host-node",
     }
     assert real_value
-
-    monkeypatch.setattr(platform, "system", lambda: "Darwin")
-    monkeypatch.setattr(
-        account_module.subprocess,
-        "run",
-        lambda *_a, **_k: subprocess.CompletedProcess(
-            ["ioreg"], 0, '  "IOPlatformUUID" = "UUID-MAC-1"\n', ""
-        ),
-    )
-    assert host_machine_identifier() == ("darwin-platform-uuid", "UUID-MAC-1")
 
     class _FakeRegKey:
         def __enter__(self) -> _FakeRegKey:
@@ -495,3 +485,31 @@ def test_host_machine_identifier_across_linux_darwin_windows_and_fallback(
     fb_source, fb_value = host_machine_identifier()
     assert fb_source == "fallback-host-node"
     assert "\0" in fb_value
+
+
+def test_darwin_machine_identifier_uses_system_ioreg_with_limited_path(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def run(argv, *, capture_output, check, timeout, text):
+        if argv[0] != "/usr/sbin/ioreg":
+            raise FileNotFoundError(argv[0])
+        assert argv[1:] == ["-rd1", "-c", "IOPlatformExpertDevice"]
+        assert capture_output and text and not check and timeout == 3
+        return subprocess.CompletedProcess(argv, 0, '  "IOPlatformUUID" = "UUID-MAC-1"\n', "")
+
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    monkeypatch.setattr(platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(account_module.subprocess, "run", run)
+    assert host_machine_identifier() == ("darwin-platform-uuid", "UUID-MAC-1")
+
+
+@pytest.mark.parametrize("failure", [FileNotFoundError(), subprocess.TimeoutExpired("ioreg", 3)])
+def test_darwin_machine_identifier_falls_back_when_ioreg_fails(
+    monkeypatch: pytest.MonkeyPatch, failure: Exception,
+) -> None:
+    def run(*_args, **_kwargs):
+        raise failure
+
+    monkeypatch.setattr(platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(account_module.subprocess, "run", run)
+    assert host_machine_identifier()[0] == "fallback-host-node"

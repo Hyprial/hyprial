@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     AgentRegistry,
     SecretCustody,
     SecretResolver,
@@ -17,18 +17,18 @@ from hyprial.identity.impl.agents import (
     SecretSource,
     build_complete_child_environment,
 )
-from hyprial.identity import AgentSecretStore
-from hyprial.identity.impl.agents.actor._core import AgentActor
-from hyprial.identity.impl.agents.actor.ports import AgentSecretGrantCompleted, GrantAgentSecretCommand
-from hyprial.kernel.impl.contracts.ports import PortAdmission
+from mobe.identity import AgentSecretStore
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+from mobe.core.domain.cells.kinds.agent.actor.ports import AgentSecretGrantCompleted, GrantAgentSecretCommand
+from mobe.kernel.impl.contracts.ports import PortAdmission
 from tests.support.actor_hosts import new_actor_host
 
 
 @pytest.fixture(autouse=True)
 def _isolated_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "process-home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "process-home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "process-state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 @pytest.fixture
@@ -39,7 +39,7 @@ def custody(tmp_path: Path):
         tmp_path / "state" / "agents.sqlite3",
         owner="owner",
         machine="node",
-        hyprial_home=home,
+        mobe_home=home,
     )
     registry.create("alpha")
     registry.create("beta")
@@ -60,13 +60,13 @@ def test_t06_catalog_keeps_login_adapter_user_provider_and_agent_custody_distinc
         SecretCustody.AGENT_PRIVATE, "tool-forge", actor="alpha"
     )
 
-    assert login.path == resolver.hyprial_home / "secrets" / "login.json"
-    assert adapter.path == resolver.hyprial_home / "secrets" / "lark-work.json"
+    assert login.path == resolver.mobe_home / "secrets" / "login.json"
+    assert adapter.path == resolver.mobe_home / "secrets" / "lark-work.json"
     assert provider.path == (
-        resolver.hyprial_home / "secrets" / "providers" / "deepseek.json"
+        resolver.mobe_home / "secrets" / "providers" / "deepseek.json"
     )
     assert private.path == (
-        resolver.hyprial_home / "agents" / "alpha" / "secrets.sqlite"
+        resolver.mobe_home / "agents" / "alpha" / "secrets.sqlite"
     )
     assert not login.distributable
     assert not adapter.distributable
@@ -197,8 +197,8 @@ def test_t06_complete_environment_uses_only_explicit_inputs_not_parent_env(
     environment = build_complete_child_environment(
         base={"PATH": "/approved/bin", "HOME": "/real/home"},
         generated={
-            "HYPRIAL_HOME": "/isolated/hyprial",
-            "HYPRIAL_AGENT_DIR": "/isolated/hyprial/agents/alpha",
+            "MOBE_HOME": "/isolated/mobe",
+            "MOBE_AGENT_DIR": "/isolated/mobe/agents/alpha",
         },
         secrets=(resolver.resolve("alpha", "deepseek"),),
     )
@@ -206,8 +206,8 @@ def test_t06_complete_environment_uses_only_explicit_inputs_not_parent_env(
     assert environment.for_exec() == {
         "DEEPSEEK_API_KEY": "granted-sentinel",
         "HOME": "/real/home",
-        "HYPRIAL_AGENT_DIR": "/isolated/hyprial/agents/alpha",
-        "HYPRIAL_HOME": "/isolated/hyprial",
+        "MOBE_AGENT_DIR": "/isolated/mobe/agents/alpha",
+        "MOBE_HOME": "/isolated/mobe",
         "PATH": "/approved/bin",
     }
     assert "OPENAI_API_KEY" not in environment.names
@@ -257,7 +257,7 @@ def test_t06_one_claude_oauth_entry_is_granted_to_two_agents(
         )
 
     assert path == (
-        resolver.hyprial_home
+        resolver.mobe_home
         / "secrets"
         / "providers"
         / "claude-shared.json"
@@ -424,7 +424,7 @@ def test_t11_permission_and_io_failures_are_not_folded_into_missing(
         environment_names=("OPENAI_API_KEY",),
         revision=1,
     )
-    from hyprial.identity.impl.agents.runtime import secrets as secret_runtime
+    from mobe.core.domain.cells.kinds.agent.runtime import secrets as secret_runtime
 
     original = secret_runtime.read_private_file
 

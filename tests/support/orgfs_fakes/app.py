@@ -12,11 +12,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from hyprial.daemon.impl.org.network.directory import (
+from mobe.core.domain.cells.kinds.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
 )
-from hyprial.identity import org_space_name
+from mobe.identity import org_space_name
 from tests.support.orgfs_fakes.org import FakeOrgFs, LogRecorder
 
 __all__ = ["OrgFsWithMeta", "join_test_org", "stub_app"]
@@ -70,7 +70,7 @@ def stub_app(
     app = SimpleNamespace(
         owner=owner,
         node_id=node_id,
-        hyprial_home=Path(tmp_path) / "home",
+        mobe_home=Path(tmp_path) / "home",
         state_dir=Path(tmp_path) / "state",
         agents=SimpleNamespace(
             local_actors=lambda: (

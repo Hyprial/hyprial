@@ -9,13 +9,13 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from hyprial.daemon import NetworkProfile
-from hyprial.daemon.impl.org.document import parse_document, serialize_document
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.login import oidc
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.daemon import NetworkProfile
+from mobe.core.domain.cells.kinds.org.document import parse_document, serialize_document
+from mobe.cli.commands.common import support as _cli_support
+from mobe.core.app.login import oidc
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -25,7 +25,7 @@ def _environment(home: Path) -> dict[str, str]:
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
     return {
         **os.environ,
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home / "state"),
         "NO_COLOR": "1",
         "TERM": "dumb",
@@ -34,7 +34,7 @@ def _environment(home: Path) -> dict[str, str]:
 
 def _run(home: Path, *args: str, stdin: str | None = None):
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", "org", *args, "--json"],
+        [sys.executable, "-m", "mobe.cli", "org", *args, "--json"],
         cwd=ROOT,
         env=_environment(home),
         input=stdin,
@@ -46,7 +46,7 @@ def _run(home: Path, *args: str, stdin: str | None = None):
 
 def _run_human(home: Path, *args: str, stdin: str | None = None):
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", "org", *args],
+        [sys.executable, "-m", "mobe.cli", "org", *args],
         cwd=ROOT,
         env=_environment(home),
         input=stdin,
@@ -58,7 +58,7 @@ def _run_human(home: Path, *args: str, stdin: str | None = None):
 
 def _document(path: Path, version: int = 1) -> None:
     unsigned = parse_document(
-        f"""# Harness Bridge organization
+        f"""# mobe organization
 
 The owner-adopted view.
 
@@ -68,7 +68,7 @@ meta:
   issued_at: 2026-08-16
   publisher: alicesmith
 lines:
-  - {{line: hyprial, owner: gregpaws}}
+  - {{line: mobe, owner: gregpaws}}
 members: []
 routing: []
 norms:
@@ -121,7 +121,7 @@ def test_org_import_show_and_status_public_cli_seams(tmp_path: Path) -> None:
     assert shown["ok"] is True
     assert shown["status"] == "accepted"
     assert shown["meta"]["version"] == 1
-    assert shown["summary"]["title"] == "Harness Bridge organization"
+    assert shown["summary"]["title"] == "mobe organization"
 
     status = _payload(_run(home, "context", "status"))
     assert status["ok"] is True
@@ -168,7 +168,7 @@ def test_org_fetch_uses_daemon_and_preserves_selected_target(
     monkeypatch, tmp_path: Path
 ) -> None:
     (tmp_path / "home").mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     observed: dict[str, object] = {}
 
@@ -201,7 +201,7 @@ def test_org_fetch_without_source_asks_daemon_to_enumerate_targets(
     monkeypatch, tmp_path: Path
 ) -> None:
     (tmp_path / "home").mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     observed: dict[str, object] = {}
 
@@ -235,7 +235,7 @@ def test_org_import_requests_daemon_publication_after_local_adoption(
     incoming = tmp_path / "incoming.md"
     _document(incoming, version=2)
     home.mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     calls: list[str] = []
 
@@ -316,7 +316,7 @@ def _org_ipc_env(monkeypatch, tmp_path: Path):
     # exist_ok: some cases re-enter the same env (several names in one test), and
     # the second call must be a no-op rather than a FileExistsError.
     home.mkdir(mode=0o700, exist_ok=True)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     return home
 
@@ -401,15 +401,15 @@ def test_org_create_rejects_a_non_group_name_before_ipc(
 
 def _invite_result() -> dict[str, object]:
     """The daemon's post-§5.1 invite answer: one payload, three forms."""
-    https = "https://invite.hyprial.invalid/join#v1.secretpayload"
+    https = "https://invite.mobe.invalid/join#v1.secretpayload"
     return {
         "org": "group-acme",
         "spaceId": "space-1",
         "user": "bob",
         "link": https,
-        "deepLink": "hyprial://join#v1.secretpayload",
-        "command": f"hyprial org join '{https}'",
-        "invite": "hyprial-invite:v1:secretpayload",
+        "deepLink": "mobe://join#v1.secretpayload",
+        "command": f"mobe org join '{https}'",
+        "invite": "mobe-invite:v1:secretpayload",
         "expiresAt": "2026-10-04T00:00:00+00:00",
     }
 
@@ -456,7 +456,7 @@ def test_org_invite_human_prints_the_https_link_and_the_command(
     assert result.exit_code == 0, result.output
     https = _invite_result()["link"]
     assert https in result.stdout
-    assert f"或在终端执行：hyprial org join '{https}'" in result.stdout
+    assert f"或在终端执行：mobe org join '{https}'" in result.stdout
     # The https link appears exactly twice: its own line and inside the
     # command; nothing else leaks the payload.
     assert result.stdout.count(https) == 2
@@ -466,7 +466,7 @@ def test_org_invite_human_prints_the_https_link_and_the_command(
 def test_org_join_passes_every_link_form_through_untouched(
     monkeypatch, tmp_path: Path
 ) -> None:
-    """https / hyprial:// / 裸 token / 裸 v1.：shell 不解码，原样交给 daemon。"""
+    """https / mobe:// / 裸 token / 裸 v1.：shell 不解码，原样交给 daemon。"""
     _org_ipc_env(monkeypatch, tmp_path)
     calls: list[dict[str, object]] = []
 
@@ -478,9 +478,9 @@ def test_org_join_passes_every_link_form_through_untouched(
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
 
     forms = [
-        "https://invite.hyprial.invalid/join#v1.payload",
-        "hyprial://join#v1.payload",
-        "hyprial-invite:v1:payload",
+        "https://invite.mobe.invalid/join#v1.payload",
+        "mobe://join#v1.payload",
+        "mobe-invite:v1:payload",
         "v1.payload",
     ]
     for form in forms:
@@ -508,13 +508,13 @@ def test_org_join_reads_the_link_from_stdin_to_avoid_shell_history(
     result = CliRunner().invoke(
         _cli_root_app,
         ["org", "join", "-", "--json"],
-        input="hyprial-invite:v1:from-stdin\n",
+        input="mobe-invite:v1:from-stdin\n",
     )
 
     assert result.exit_code == 0, result.output
     assert observed == {
         "method": "org.join",
-        "params": {"link": "hyprial-invite:v1:from-stdin"},
+        "params": {"link": "mobe-invite:v1:from-stdin"},
     }
 
 
@@ -629,7 +629,7 @@ def test_org_pending_accept_all_runs_the_pickup_and_joins(
     monkeypatch, tmp_path: Path
 ) -> None:
     _org_ipc_env(monkeypatch, tmp_path)
-    from hyprial.shell.impl.invites import pending as pending_module
+    from mobe.core.app.invites import pending as pending_module
 
     seen: dict[str, object] = {}
 
@@ -681,7 +681,7 @@ def test_org_pending_off_a_tty_without_accept_all_only_lists(
     monkeypatch, tmp_path: Path
 ) -> None:
     _org_ipc_env(monkeypatch, tmp_path)
-    from hyprial.shell.impl.invites import pending as pending_module
+    from mobe.core.app.invites import pending as pending_module
 
     seen: dict[str, object] = {}
 
@@ -718,11 +718,11 @@ def test_org_pending_pickup_errors_keep_their_code(
     monkeypatch, tmp_path: Path
 ) -> None:
     _org_ipc_env(monkeypatch, tmp_path)
-    from hyprial.shell.impl.invites import pending as pending_module
+    from mobe.core.app.invites import pending as pending_module
 
     def fake_run_pending(home, **kwargs):
         raise pending_module.InvitePickupError(
-            "NOT_LOGGED_IN", "no login credential: run hyprial login first"
+            "NOT_LOGGED_IN", "no login credential: run mobe login first"
         )
 
     monkeypatch.setattr(pending_module, "run_pending", fake_run_pending)
@@ -783,7 +783,7 @@ def test_org_acl_grant_sends_the_operator_claim_and_until(
     monkeypatch, tmp_path: Path
 ) -> None:
     _org_ipc_env(monkeypatch, tmp_path)
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
     observed: dict[str, object] = {}
 
     def request(method, params=None, **_kwargs):
@@ -819,7 +819,7 @@ def test_org_acl_grant_sends_the_operator_claim_and_until(
 
 def test_org_acl_grant_rejects_a_malformed_until(monkeypatch, tmp_path: Path) -> None:
     _org_ipc_env(monkeypatch, tmp_path)
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
 
     def request(method, params=None, **_kwargs):  # pragma: no cover - must not run
         raise AssertionError("the daemon must not be asked")
@@ -841,8 +841,8 @@ def test_org_acl_worker_claim_carries_its_session_fence(
     monkeypatch, tmp_path: Path
 ) -> None:
     _org_ipc_env(monkeypatch, tmp_path)
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:alice:node-a:proxy")
-    monkeypatch.setenv("HYPRIAL_WORKER_SESSION_REF", "session-proxy")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:alice:node-a:proxy")
+    monkeypatch.setenv("MOBE_WORKER_SESSION_REF", "session-proxy")
     observed: dict[str, object] = {}
 
     def request(method, params=None, **_kwargs):
@@ -863,7 +863,7 @@ def test_org_acl_worker_claim_carries_its_session_fence(
 
 def test_org_acl_ls_renders_the_grant_table(monkeypatch, tmp_path: Path) -> None:
     _org_ipc_env(monkeypatch, tmp_path)
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
 
     def request(method, params=None, **_kwargs):
         assert method == "org.acl.ls"

@@ -26,7 +26,7 @@ Decision notes (OrgFS package S, 2026-11-25):
   they converge.  A pending read (``content-pending``) is an absent
   segment, read again on the next refresh.
 - Package O (2026-11-25): the conversation readers name the wire code
-  through ``hyprial.kernel.ORGFS_CONTENT_PENDING``, so the explicit-join
+  through ``mobe.kernel.ORGFS_CONTENT_PENDING``, so the explicit-join
   probe is a plain test again (it was a strict xfail while the readers
   spelled the code ``content_pending``/``ORGFS_CONTENT_PENDING``).
 - A lost live update is no longer parked until an explicit sync: the next
@@ -40,7 +40,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.composition import directory as directory_composition
+from mobe.core.edge.adapters.storage.replicated_spaces.composition import directory as directory_composition
 from tests.daemon.conversations.two_node.support import (
     NODE_A,
     NODE_B,
@@ -66,9 +66,9 @@ INTERVAL = 60.0
 
 @pytest.fixture(autouse=True)
 def isolated_orgfs_environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     monkeypatch.setattr(directory_composition, "_directory_sync_jitter", lambda: 0.0)
 
 

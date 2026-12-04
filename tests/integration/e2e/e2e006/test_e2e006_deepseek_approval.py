@@ -3,7 +3,7 @@ from __future__ import annotations
 import importlib.util
 import inspect
 
-from hyprial.daemon.impl.harnesses.codex.app_server import APP_SERVER_STARTUP_TIMEOUT_SECONDS_DEFAULT
+from mobe.core.edge.adapters.harness.codex.app_server import APP_SERVER_STARTUP_TIMEOUT_SECONDS_DEFAULT
 import sys
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
@@ -41,7 +41,7 @@ def test_pi_skill_uses_a_bounded_approved_project(tmp_path):
     assert case.cwd == project
     assert (project / ".git").is_dir()
     assert (project / ".pi/skills/source-skill/SKILL.md").read_text() == (skill / "SKILL.md").read_text()
-    from hyprial.daemon.impl.harnesses.pi.loader import resolve_approved_pi_project
+    from mobe.core.edge.adapters.harness.pi.loader import resolve_approved_pi_project
     resolve_approved_pi_project(cwd=str(project), runtime_args=case.args)
 
 
@@ -62,7 +62,7 @@ def test_codex_deepseek_probe_never_routes_auto_reviewer_to_provider(
     # on-request, not never: `never` refuses MCP tool calls in codex's exec
     # runtime, which is what kept E2E-006 codex.message-reply red (card
     # 87dc8276, three-arm measurement 2026-09-05).  MCP tools raise no
-    # prompt under on-request; shell approvals fall to hyprial's unattended
+    # prompt under on-request; shell approvals fall to mobe's unattended
     # rejecter, which is the documented headless behaviour.
     assert cases["codex"].args == ("-a", "on-request", "-s", "workspace-write")
     assert "codex-auto-review" not in cases["codex"].args
@@ -80,7 +80,7 @@ def test_native_codex_probe_rejects_synthesized_turn_result(
     # Guard: the retired automatic-reply prefix (removed by the WP5-A hard cut)
     # must still be rejected as a "native" turn result.
     synthesized_id = str(
-        uuid5(NAMESPACE_URL, f"hyprial-agent-sdk-reply:{request_id}")
+        uuid5(NAMESPACE_URL, f"mobe-agent-sdk-reply:{request_id}")
     )
     reply = {
         "conversationId": "resident-codex-conversation",

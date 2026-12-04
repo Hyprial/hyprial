@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel.impl.log import migrate_pre_trajectory_logs
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-import hyprial.shell.impl.cli.commands.message.observe.trajectory as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.application import DaemonApplication
+from mobe.kernel.impl.log import migrate_pre_trajectory_logs
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+import mobe.cli.commands.message.observe.trajectory as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _run_without_runtime(
@@ -60,7 +60,7 @@ def test_daemon_startup_archives_existing_logs_once_and_trajectory_stays_clean(
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id="migration-test",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
     **_deep_module_daemon_dependencies())
     _run_without_runtime(first, monkeypatch)
@@ -100,7 +100,7 @@ def test_daemon_startup_archives_existing_logs_once_and_trajectory_stays_clean(
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id="migration-test",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
     **_deep_module_daemon_dependencies())
     _run_without_runtime(second, monkeypatch)
@@ -121,7 +121,7 @@ def test_daemon_startup_archives_existing_logs_once_and_trajectory_stays_clean(
     )
     assert current in active_records
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state_dir))
     monkeypatch.setattr(
         _cli_support,
@@ -147,7 +147,7 @@ def test_empty_home_is_marked_before_new_contract_logs_are_created(
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id="empty-migration-test",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
     **_deep_module_daemon_dependencies())
     _run_without_runtime(first, monkeypatch)
@@ -167,7 +167,7 @@ def test_empty_home_is_marked_before_new_contract_logs_are_created(
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id="empty-migration-test",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
     **_deep_module_daemon_dependencies())
     _run_without_runtime(second, monkeypatch)

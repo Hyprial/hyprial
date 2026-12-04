@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl import application as application_module
+from mobe.core.app import application as application_module
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 def test_constructor_failure_drains_created_actor_threads(

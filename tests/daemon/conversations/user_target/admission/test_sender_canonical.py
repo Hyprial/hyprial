@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.user_agent import local_user_agent_address
-from hyprial.kernel import DaemonRequestError, agent_uri_actor, ipc_errors
+from mobe.core.domain.cells.user_agent import local_user_agent_address
+from mobe.kernel import DaemonRequestError, agent_uri_actor, ipc_errors
 from tests.daemon.conversations.bypass.bypass_support import origin_of, queue_rows, stored
 from tests.daemon.conversations.user_target.user_target_support import (
     boot_with_user_agent,
@@ -23,8 +23,8 @@ from tests.daemon.conversations.user_target.user_target_support import (
 )
 from tests.support.golden.app import BETA, OWNER_USER, golden_daemon as golden_daemon
 
-LOCAL_INSTANCE = "agent:op:node-1:hyprial-user"
-OTHER_INSTANCE = "agent:op:node-9:hyprial-user"
+LOCAL_INSTANCE = "agent:op:node-1:mobe-user"
+OTHER_INSTANCE = "agent:op:node-9:mobe-user"
 
 
 def _send(app, params: dict, key: str, **kwargs) -> dict:
@@ -36,7 +36,7 @@ def _send(app, params: dict, key: str, **kwargs) -> dict:
 @pytest.mark.parametrize("origin", [None, "daemon"], ids=["in-process", "daemon"])
 @pytest.mark.parametrize(("instance", "code"), [
     (LOCAL_INSTANCE, ipc_errors.SENDER_NOT_AUTHENTICATED),
-    ("hyprial-user", ipc_errors.SENDER_NOT_AUTHENTICATED),
+    ("mobe-user", ipc_errors.SENDER_NOT_AUTHENTICATED),
     (OTHER_INSTANCE, ipc_errors.SENDER_UNRESOLVED),
 ])
 def test_a_user_agent_address_as_from_is_refused(

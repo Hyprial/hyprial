@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 import json
 
-from hyprial.identity import directory_device_path
+from mobe.identity import directory_device_path
 
 
 def local_member(factory: Callable[..., dict], owner: str, device_id: str,

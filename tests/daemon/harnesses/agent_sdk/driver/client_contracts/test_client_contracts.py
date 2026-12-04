@@ -5,10 +5,10 @@ import json
 import sys
 from pathlib import Path
 import pytest
-import hyprial.daemon.impl.harnesses.agent_sdk as agent_sdk_module
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
-from hyprial.kernel.impl.log import Logger
+import mobe.core.edge.adapters.harness.agent_sdk as agent_sdk_module
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
+from mobe.kernel.impl.log import Logger
 
 from ..support import (
     _configured_claude_launch,
@@ -208,7 +208,7 @@ class ClaudeSDKClient:
 
         assert client._runtime_context is context
         assert (
-            client._env["HYPRIAL_AGENT_SDK_RUNTIME_CONTEXT_MODE"]
+            client._env["MOBE_AGENT_SDK_RUNTIME_CONTEXT_MODE"]
             == "agent-home-p2"
         )
         with pytest.raises(ConnectionError, match="exited before replying"):

@@ -36,7 +36,7 @@ from tests.support.runtime.environment import (
 class IsolatedCodexNode:
     def __init__(self, root: Path) -> None:
         self.root = root
-        self.home = root / "hyprial"
+        self.home = root / "mobe"
         self.state = root / "state"
         self.user_home = root / "home"
         self.work = root / "work"
@@ -62,13 +62,13 @@ class IsolatedCodexNode:
         self.environment.update(
             {
                 "HOME": str(self.user_home),
-                "HYPRIAL_HOME": str(self.home),
+                "MOBE_HOME": str(self.home),
                 "HARNESS_STATE_DIR": str(self.state),
                 "HARNESS_SOCKET_PATH": str(self.socket_path),
-                "HYPRIAL_NETWORK_ISOLATED": "1",
-                "HYPRIAL_ZENOH_LISTEN": "",
-                "HYPRIAL_ZENOH_CONNECT": "",
-                "HYPRIAL_PEER_DISCOVERY": "0",
+                "MOBE_NETWORK_ISOLATED": "1",
+                "MOBE_ZENOH_LISTEN": "",
+                "MOBE_ZENOH_CONNECT": "",
+                "MOBE_PEER_DISCOVERY": "0",
                 "HARNESS_CODEX_BIN": str(codex_probe),
             }
         )
@@ -78,7 +78,7 @@ class IsolatedCodexNode:
     def start(self) -> None:
         with (self.root / "daemon.log").open("w", encoding="utf-8") as output:
             self.process = subprocess.Popen(
-                [sys.executable, "-m", "hyprial.cli", "daemon", "run"],
+                [sys.executable, "-m", "mobe.cli", "daemon", "run"],
                 env=self.environment,
                 stdout=output,
                 stderr=subprocess.STDOUT,
@@ -164,8 +164,8 @@ class IsolatedCodexNode:
 
     def apply_command(self, command: str) -> dict[str, Any]:
         arguments = shlex.split(command)
-        if arguments[0] == "hyprial":
-            arguments = [sys.executable, "-m", "hyprial.cli", *arguments[1:], "--json"]
+        if arguments[0] == "mobe":
+            arguments = [sys.executable, "-m", "mobe.cli", *arguments[1:], "--json"]
         result = subprocess.run(
             arguments,
             cwd=self.work,
@@ -185,7 +185,7 @@ class IsolatedCodexNode:
             [
                 sys.executable,
                 "-m",
-                "hyprial.cli",
+                "mobe.cli",
                 "agent",
                 "start",
                 "codex",
@@ -242,8 +242,8 @@ def _assert_manual_error(
     assert remediation["kind"] == "manual"
     instruction = str(remediation["instruction"])
     assert str(resolved) in instruction
-    assert "no hyprial cli command" in instruction.lower()
-    assert "hyprial agent provider login" not in json.dumps(payload)
+    assert "no mobe cli command" in instruction.lower()
+    assert "mobe agent provider login" not in json.dumps(payload)
     return instruction
 
 

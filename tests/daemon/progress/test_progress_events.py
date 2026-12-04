@@ -1,4 +1,4 @@
-"""Golden tests for the hyprial-progress-event/v1 contract (route C, T1).
+"""Golden tests for the mobe-progress-event/v1 contract (route C, T1).
 
 These pin the five consumer rules from the design doc as executable
 behavior: seq gaps are normal, seq is never a reassembly cursor, progress
@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.inbox.tracking.progress import (
+from mobe.core.domain.messaging.inbox.tracking.progress import (
     KNOWN_PHASES,
     PAYLOAD_LIMIT,
     PROGRESS_INTENT,
@@ -48,7 +48,7 @@ def test_payload_shape_is_the_contract_shape() -> None:
     record = json.loads(encode_progress_event(event()))
 
     assert record == {
-        "schema": "hyprial-progress-event/v1",
+        "schema": "mobe-progress-event/v1",
         "progressEvent": True,
         # The compat field mirrors summary verbatim: generic readers only
         # understand body["message"].

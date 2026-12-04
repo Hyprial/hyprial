@@ -8,14 +8,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.agy.native_env import (
+from mobe.core.edge.adapters.harness.agy.native_env import (
     AGY_CLI_STATE_DIRNAME,
     AGY_OAUTH_TOKEN_FILENAME,
     AgyAgentHomeError,
     prepare_agy_runtime_context,
     sync_agy_oauth_token,
 )
-from hyprial.identity.impl.agents.runtime import AgentRuntimeRoots
+from mobe.core.domain.cells.kinds.agent.runtime import AgentRuntimeRoots
 
 
 def _make_context(root: Path, *, actor: str = "agent:op:node-1:agy-w1", harness: str = "agy") -> SimpleNamespace:

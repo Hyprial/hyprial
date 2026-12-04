@@ -19,11 +19,11 @@ import json
 import threading
 import time
 import pytest
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.configuration.identity import classify_target_identity
-from hyprial.daemon.impl.transport import KeySpace, LivelinessDirectory, ZenohConfig, ZenohTransport
-from hyprial.kernel.impl.primitives.uri import TARGET_KIND_HOST
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.app.configuration.identity import classify_target_identity
+from mobe.core.edge.adapters.transport.transport import KeySpace, LivelinessDirectory, ZenohConfig, ZenohTransport
+from mobe.kernel.impl.primitives.uri import TARGET_KIND_HOST
 
 from ..support import (
     _assert_equal,
@@ -105,8 +105,8 @@ def test_final_f7_pending_announces_are_bounded_counted_and_still_apply(
 ) -> None:
     """F7: inbound announce buffering is bounded in both dimensions."""
 
-    monkeypatch.setattr('hyprial.daemon.impl.orgfs.composition.directory.ORGFS_ANNOUNCE_BUFFER_LIMIT', 3)
-    monkeypatch.setattr('hyprial.daemon.impl.orgfs.composition.directory.ORGFS_ANNOUNCE_SPACES_PER_ENTRY_LIMIT', 2)
+    monkeypatch.setattr('mobe.core.edge.adapters.storage.replicated_spaces.composition.directory.ORGFS_ANNOUNCE_BUFFER_LIMIT', 3)
+    monkeypatch.setattr('mobe.core.edge.adapters.storage.replicated_spaces.composition.directory.ORGFS_ANNOUNCE_SPACES_PER_ENTRY_LIMIT', 2)
     endpoint = f"tcp/127.0.0.1:{_port()}"
     publisher = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     reader_transport = ZenohTransport(ZenohConfig(connect=(endpoint,)))

@@ -3,14 +3,14 @@ from __future__ import annotations
 from pathlib import Path
 import threading
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.desired_state_io import (
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.app.state_persistence.impl.desired_state_io import (
     DesiredStateIoPort,
     DesiredStateIoRequest,
     DesiredStateOperation,
 )
-from hyprial.daemon.impl.state_persistence import StatePersistenceAuthority
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
+from mobe.core.app.state_persistence import StatePersistenceAuthority
+from mobe.core.engine import AdmissionResult
 
 
 def test_authority_normal_and_settled_service_ports_share_one_state(

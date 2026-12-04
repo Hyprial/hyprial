@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import inspect
 
-from hyprial.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 
 
 def test_the_ready_boundary_and_link_admission_stay_callables() -> None:

@@ -5,13 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import AckResult, InboxMessage, SubmissionResult
-from hyprial.daemon.impl.adapters.user_delivery.receiver import (
-    UserDeliveryRequest,
-    UserDeliveryResult,
-)
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import AckResult, InboxMessage, SubmissionResult
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
 
 

@@ -14,15 +14,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.lifecycle import lifecycle_coordinator
-from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.lifecycle import lifecycle_coordinator
+from mobe.core.app.lifecycle.lifecycle_coordinator import LifecycleCoordinator
+from mobe.core.app.lifecycle_manager import (
     LifecycleOperation,
     LifecyclePorts,
     LifecycleState,
 )
-from hyprial.kernel.impl.contracts.ports import PortAdmission
+from mobe.kernel.impl.contracts.ports import PortAdmission
 
 from ..support import TERMINAL_WAIT_SECONDS, _CompletionPorts, _settles, _spec
 

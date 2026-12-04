@@ -15,12 +15,12 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from hyprial.biz import RecapHookConsumer
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.hooks import DaemonHookService
-from hyprial.kernel import HookBus
+from mobe.biz import RecapHookConsumer
+from mobe.core.app.api import HarnessDelivery, HarnessResult, HarnessResultStatus
+from mobe.core.app.hooks import DaemonHookService
+from mobe.kernel import HookBus
 
-from hyprial.kernel.impl.contracts.daemon.daemon_teardown import (
+from mobe.kernel.impl.contracts.daemon.daemon_teardown import (
     TURN_HOOK_CLOSE_TIMEOUT_SECONDS,
 )
 

@@ -4,10 +4,10 @@ import threading
 import sqlite3
 from tests.support.runtime.waiting_support import await_recorded
 from pathlib import Path
-from hyprial.identity.impl.agents import AgentActor, AgentLiveness, AgentRegistry
-from hyprial.identity.impl.agents.actor.ports import AgentMutationCompleted, CreateAgentCommand, RecordAgentActivityCommand, UpdateAgentCommand, GrantAgentCapabilityCommand, RevokeAgentCapabilityCommand, AgentCapabilityGrantCompleted, GrantAgentSecretCommand, RevokeAgentSecretCommand, AgentSecretGrantCompleted
-from hyprial.identity.impl.agents.runtime.secrets import SecretSource
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.core.domain.cells.kinds.agent import AgentActor, AgentLiveness, AgentRegistry
+from mobe.core.domain.cells.kinds.agent.actor.ports import AgentMutationCompleted, CreateAgentCommand, RecordAgentActivityCommand, UpdateAgentCommand, GrantAgentCapabilityCommand, RevokeAgentCapabilityCommand, AgentCapabilityGrantCompleted, GrantAgentSecretCommand, RevokeAgentSecretCommand, AgentSecretGrantCompleted
+from mobe.core.domain.cells.kinds.agent.runtime.secrets import SecretSource
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
 
 from ..support import (
     ACTOR,

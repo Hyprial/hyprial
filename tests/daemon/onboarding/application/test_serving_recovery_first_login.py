@@ -8,10 +8,10 @@ receipt.  Real ``OperationService`` journal under ``tmp_path`` and fake ports.
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
-from hyprial.identity import IdentityTransactionLock
+from mobe.identity import IdentityTransactionLock
 
 from tests.daemon.onboarding.application.test_serving_recovery import (
     OWNER,
@@ -101,7 +101,7 @@ def test_a_start_whose_device_was_ready_runs_recovery_as_a_no_op(tmp_path):
 def test_a_busy_identity_transaction_skips_the_user_key_but_completes_initialize(
     tmp_path, monkeypatch
 ):
-    from hyprial.daemon.impl.application.onboarding.lifecycle import recovery
+    from mobe.core.app.application.onboarding.lifecycle import recovery
 
     monkeypatch.setattr(recovery, "_KEY_LOCK_SECONDS", 0.2)
     home = Home(tmp_path)

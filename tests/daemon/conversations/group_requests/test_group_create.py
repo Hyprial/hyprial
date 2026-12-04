@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.conversations.groups import GroupLog
-from hyprial.kernel import is_group_id_segment
+from mobe.core.domain.messaging.conversations.groups import GroupLog
+from mobe.kernel import is_group_id_segment
 from tests.daemon.conversations.group_requests.group_request_support import (
     OWNER,
     group_daemon,
@@ -82,8 +82,8 @@ def test_naming_the_user_agent_is_the_owner_again_and_refused(
     booted = group_daemon(golden_daemon, monkeypatch)
     agent = booted.user_agent()
     reference = {
-        "name": "hyprial-user",
-        "id": booted.agent_id("hyprial-user"),
+        "name": "mobe-user",
+        "id": booted.agent_id("mobe-user"),
         "address": agent.uri,
         "user": OWNER,
     }[spelling]
@@ -173,6 +173,6 @@ def test_an_unwritable_document_is_daemon_unavailable(golden_daemon, monkeypatch
 
 
 def _placement(booted):  # type: ignore[no-untyped-def]
-    from hyprial.daemon.impl.composition.conversations.placement import OwnerHomeGroupPlacement
+    from mobe.core.app.composition.conversations.placement import OwnerHomeGroupPlacement
 
     return OwnerHomeGroupPlacement(booted.app._conversation_placement, OWNER)

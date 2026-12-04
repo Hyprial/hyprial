@@ -13,8 +13,8 @@ from tests.integration.request_http.test_synthetic_http_entry import _SITECUSTOM
 
 PROBE = '''
 from dataclasses import replace
-from hyprial.kernel import HttpBinding, IdentityBinding, MethodError, MethodSpec, PreviewSpec, ipc_errors
-from hyprial.daemon.impl.request_catalog.preview import PreviewRegistry
+from mobe.kernel import HttpBinding, IdentityBinding, MethodError, MethodSpec, PreviewSpec, ipc_errors
+from mobe.core.edge.api.request_catalog.preview import PreviewRegistry
 
 ERRORS = tuple(MethodError(code) for code in (
     ipc_errors.INVALID_ARGUMENT, ipc_errors.PREVIEW_UNKNOWN,
@@ -78,7 +78,7 @@ def test_preview_execute_reaches_daemon_once_and_rejects_replacement_fields(isol
             assert entries["synthetic.remove.preview"]["preview"]["ttlSeconds"] == 300
             status, _, schema = http.request("GET", "/openapi.json")
             assert status == 200, schema
-            assert schema["paths"]["/daemon/request/synthetic.remove"]["post"]["x-hyprial-confirmation"] == "execute"
+            assert schema["paths"]["/daemon/request/synthetic.remove"]["post"]["x-mobe-confirmation"] == "execute"
             status, _, payload = http.request(
                 "POST", "/daemon/request/synthetic.remove.preview", body={"target": "one"},
             )

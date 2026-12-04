@@ -4,18 +4,18 @@ import threading
 from dataclasses import dataclass
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.cells.actor.actor import document_digest
-from hyprial.daemon.impl.cells.actor.contracts import (
+from mobe.core.domain.cells.actor.actor import document_digest
+from mobe.core.domain.cells.actor.contracts import (
     CellActorState,
     CellActorWakeup,
 )
 
-from hyprial.daemon.impl.cells.actor.registry import CellActorRegistry
-from hyprial.daemon.impl.cells.actor.snapshot import (
+from mobe.core.domain.cells.actor.registry import CellActorRegistry
+from mobe.core.domain.cells.actor.snapshot import (
     CellActorHistoryStore,
     CellActorSnapshotStore,
 )
-from hyprial.kernel import (
+from mobe.kernel import (
     ActorEngineConfig,
     ActorEvent,
     ActorEventKind,
@@ -26,7 +26,7 @@ from hyprial.kernel import (
     STATE_AUTHORITY,
     SupervisionPolicy,
 )
-from hyprial.kernel.impl.actor_runtime.contracts import ActorFailedError
+from mobe.core.engine.contracts import ActorFailedError
 from tests.daemon.cells.actor.actor_support import (
     BlockCommand,
     BlockingExtension,

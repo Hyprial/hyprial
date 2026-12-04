@@ -22,6 +22,16 @@ Discussion record sections 13.4 and 13.7.  Behaviour after slice S1:
 - ``message.reply`` to a ``user:<owner>`` message is submitted (outbox row
   and sender copy) on the user thread and recorded once, from the sender
   copy, in the cell it had before slice S1.
+
+Decision (2026-12-03, product rename): the derived ids in this file were
+recorded again. The seed tags hold the product name and changed with it, by
+owner ruling (the derivation seeds follow the rename as a breaking migration,
+R2). Each new value had to agree between two sources: the renamed
+derivation, and a standard-library reference that had first reproduced
+every previous value from the source before the rename. The framing and
+the formulas did not change. The record of the re-recording is in the
+module docstring of ``tests/daemon/conversations/keys/test_frozen_keys.py``.
+The four literals of the two pinned tests changed.
 """
 
 from __future__ import annotations
@@ -30,8 +40,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.conversations import conversation_cell_id, conversation_pair_key
-from hyprial.kernel import DaemonRequestError
+from mobe.core.domain.messaging.conversations import conversation_cell_id, conversation_pair_key
+from mobe.kernel import DaemonRequestError
 from tests.daemon.acceptance.acceptance_support import send, session
 from tests.daemon.conversations.bypass.bypass_support import (
     QUEUE_TABLES,
@@ -133,10 +143,10 @@ def test_node_scoped_adapter_inbound_keeps_its_adapter_thread_and_cell(
     assert {row["thread_id"] for row in rows.values()} == {thread_id}
     settled = settle(booted)
     assert settled.sources(message_id) == ["inbox", "sender_copies"]
-    assert thread_id == "t.jdknpmo63tkapzzqbsmeehd7xe"
-    assert settled.cells(message_id) == {"c.2nwbnegg2lkzyxsnligwjjxvpi"}
+    assert thread_id == "t.6mwhrk7wifkcsalr5simdplxhu"
+    assert settled.cells(message_id) == {"c.3ylujjhrm3pzcbhrhvvezzbax4"}
     assert conversation_cell_id(OWNER_PRINCIPAL, thread_id, "lark-conversation-1") == (
-        "c.2nwbnegg2lkzyxsnligwjjxvpi"
+        "c.3ylujjhrm3pzcbhrhvvezzbax4"
     )
     head = _list(app, session(BETA))[NODE_ADAPTER_SENDER]
     assert "threadId" not in head
@@ -144,7 +154,7 @@ def test_node_scoped_adapter_inbound_keeps_its_adapter_thread_and_cell(
         "adapter",
         1,
     )
-    assert head["conversationId"] == "c.2nwbnegg2lkzyxsnligwjjxvpi"
+    assert head["conversationId"] == "c.3ylujjhrm3pzcbhrhvvezzbax4"
 
 
 @pytest.mark.parametrize("sender", [f"route:{ADAPTER}:dm", RETIRED_LARK_SENDER])
@@ -233,7 +243,7 @@ def test_reply_to_user_message_is_recorded_once_from_the_sender_copy(
     assert settled.sources(reply_id) == ["sender_copies"]
     cell_id = conversation_cell_id(OWNER_PRINCIPAL, thread_id, "conv-owner")
     assert (thread_id, cell_id) == (
-        "t.cja4j77timli7gjcf5ch3x72tm", "c.ohxebo23rrgm2cvq5xnb34mdum",
+        "t.jbxrxh7ekcvxvpgspdneovvq34", "c.2spczclfu7wcacve7bwjvnzb6u",
     )
     assert settled.cells(request_id) == settled.cells(reply_id) == {cell_id}
     for reader in (session(BETA), {"from": OWNER_USER}):

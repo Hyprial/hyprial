@@ -6,7 +6,7 @@ the first-proof e2e depends on, without importing claude-agent-sdk or Claude
 Code: the double answers the exact wire the product owns (run under
 ``python -I -S -B`` so it cannot lean on site-packages), the product's own
 ``IsolatedAgentSdkClient`` drives it end to end, and the daemon's
-``HYPRIAL_BUNDLED_SDK_BOOTSTRAP`` injection seam resolves to it unchanged.
+``MOBE_BUNDLED_SDK_BOOTSTRAP`` injection seam resolves to it unchanged.
 
 What this does NOT prove is stated in the fixture's header: the real vendor
 binary, the real SDK and the real credential remain NOT_RUN (TC012 BLOCKED).
@@ -22,8 +22,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.agent_sdk import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.edge.adapters.harness.agent_sdk import (
     IsolatedAgentSdkClient,
     sdk_worker_command,
 )
@@ -44,7 +44,7 @@ def _run_wire(
     environment = dict(os.environ)
     environment["FAKE_CLAUDE_MODE"] = mode
     environment.pop("FAKE_CLAUDE_LOG", None)
-    environment.pop("HYPRIAL_AGENT_SDK_OPTIONS", None)
+    environment.pop("MOBE_AGENT_SDK_OPTIONS", None)
     environment.update(extra_env or {})
     return subprocess.run(
         [sys.executable, "-I", "-S", "-B", str(FAKE)],
@@ -74,7 +74,7 @@ def test_the_double_echoes_a_stored_resume_session() -> None:
     frames = _frames(
         _run_wire(
             [{"op": "stop"}],
-            extra_env={"HYPRIAL_AGENT_SDK_OPTIONS": options},
+            extra_env={"MOBE_AGENT_SDK_OPTIONS": options},
         )
     )
     assert frames[0] == {"type": "ready", "sessionId": "stored-session"}
@@ -178,5 +178,5 @@ def test_the_bundled_sdk_bootstrap_seam_resolves_to_the_double(
 ) -> None:
     """The daemon-side injection seam the first-proof e2e will use."""
 
-    monkeypatch.setenv("HYPRIAL_BUNDLED_SDK_BOOTSTRAP", str(FAKE))
+    monkeypatch.setenv("MOBE_BUNDLED_SDK_BOOTSTRAP", str(FAKE))
     assert sdk_worker_command() == (sys.executable, "-I", "-S", "-B", str(FAKE))

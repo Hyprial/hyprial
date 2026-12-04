@@ -15,12 +15,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from hyprial.daemon.impl.harnesses.streaming.turn_io import (
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.runtime.harness.streaming.turn_io import (
     _SteerRejected,
     _SteerUnknown,
 )
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.kernel import HarnessLaunchSpec
 
 FAKE_PI = (
     Path(__file__).resolve().parents[4] / "fixtures/harnesses/fake_pi_rpc.py"
@@ -113,7 +113,7 @@ def test_process_steer_folds_a_queued_delivery_into_the_running_turn(
 ) -> None:
     """The real process seam: a queued delivery reaches the live client."""
 
-    from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+    from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
     from tests.daemon.harnesses.pi.rpc.process.support import delivery
 
     def factory() -> PiRpcClient:

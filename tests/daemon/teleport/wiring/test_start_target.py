@@ -1,10 +1,10 @@
 """``start_teleport_target``: purge staging, then register the query handler.
 
-Contract pinned here (module ``hyprial.daemon.impl.teleport.wiring.target``):
+Contract pinned here (module ``mobe.core.engine.teleport.wiring.target``):
 
-- ``start_teleport_target(session, *, host, hyprial_home, routines=None,
+- ``start_teleport_target(session, *, host, mobe_home, routines=None,
   key_space=None) -> TeleportTargetRuntime``.  It builds a
-  ``StagingReceiver`` on ``staging_root(hyprial_home)``, calls ``purge()``
+  ``StagingReceiver`` on ``staging_root(mobe_home)``, calls ``purge()``
   **before** declaring anything, builds ``TeleportTargetService`` and binds it
   with ``bind_target_service``.
 - ``TeleportTargetRuntime`` exposes ``service``, ``receiver`` and
@@ -19,7 +19,7 @@ import importlib
 import stat
 from pathlib import Path
 
-from hyprial.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from ..support import teleport
 from ..target.support import (
@@ -31,7 +31,7 @@ from ..target.support import (
     protocol,
 )
 
-WIRING = "hyprial.daemon.impl.teleport.wiring.target"
+WIRING = "mobe.core.engine.teleport.wiring.target"
 
 
 def wiring():
@@ -53,7 +53,7 @@ def test_start_purges_staging_before_declaring(tmp_path: Path) -> None:
     session = RecordingSession(
         on_declare=lambda _key: seen.append(sorted(p.name for p in root.iterdir()))
     )
-    runtime = wiring().start_teleport_target(session, host=FakeHost(), hyprial_home=home)
+    runtime = wiring().start_teleport_target(session, host=FakeHost(), mobe_home=home)
     try:
         assert seen == [[]]
         assert [declared for declared, _handler in session.declared] == [
@@ -68,7 +68,7 @@ def test_start_purges_staging_before_declaring(tmp_path: Path) -> None:
 def test_registered_handler_serves_prepare_without_authentication(tmp_path: Path) -> None:
     session = RecordingSession()
     runtime = wiring().start_teleport_target(
-        session, host=FakeHost(), hyprial_home=tmp_path / "home"
+        session, host=FakeHost(), mobe_home=tmp_path / "home"
     )
     try:
         k = key("prepare", "op-1")
@@ -85,7 +85,7 @@ def test_registered_handler_serves_prepare_without_authentication(tmp_path: Path
 def test_close_is_idempotent_and_closes_the_registration(tmp_path: Path) -> None:
     session = RecordingSession()
     runtime = wiring().start_teleport_target(
-        session, host=FakeHost(), hyprial_home=tmp_path / "home"
+        session, host=FakeHost(), mobe_home=tmp_path / "home"
     )
     runtime.close()
     runtime.close()
@@ -100,7 +100,7 @@ def test_start_teleport_target_creates_private_state_and_staging_dirs(
     home.mkdir(mode=0o700)
     assert not (home / "state").exists()
     runtime = wiring().start_teleport_target(
-        RecordingSession(), host=FakeHost(), hyprial_home=home
+        RecordingSession(), host=FakeHost(), mobe_home=home
     )
     try:
         assert stat.S_IMODE((home / "state").stat().st_mode) == 0o700

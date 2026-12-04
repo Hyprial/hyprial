@@ -24,14 +24,14 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from hyprial.daemon.impl.pac.graphs.edits import add_node, create_graph
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.domain.pac.graphs.edits import add_node, create_graph
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 OWNER = "acme"
-MACHINE = "hyprial-node"
+MACHINE = "mobe-node"
 KANBAN = f"agent:{OWNER}:{MACHINE}:kanban"
 KANBAN_ELSEWHERE = f"agent:{OWNER}:far-away.example:kanban"
 SIBLING = f"agent:{OWNER}:{MACHINE}:other-bot"
@@ -62,7 +62,7 @@ def app(tmp_path: Path) -> DaemonApplication:
         socket_path=state / "daemon.sock",
         node_id=MACHINE,
         owner=OWNER,
-        hyprial_home=tmp_path / "daemon-home",
+        mobe_home=tmp_path / "daemon-home",
     **_deep_module_daemon_dependencies())
     application._harnesses = Harnesses()  # type: ignore[assignment]
     application._presence = Presence()  # type: ignore[assignment]
@@ -91,7 +91,7 @@ def _register_session(app: DaemonApplication, actor: str, ref: str) -> None:
             "actor": actor,
             "sessionRef": ref,
             "cwd": "/work",
-            "command": ["hyprial-test-carrier", "--actor", actor],
+            "command": ["mobe-test-carrier", "--actor", actor],
             "source": "claude-channel",
             "channelConfirmed": True,
         },
@@ -135,7 +135,7 @@ def graph(app: DaemonApplication) -> tuple[DaemonApplication, PacGraphStore, str
                 brief_ref=f"r#{node_id}",
                 expect_version=version,
             )["version"]
-        from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_edge
+        from mobe.core.domain.pac.graphs.edits import activate_graph, add_edge
 
         add_edge(
             store,
@@ -255,7 +255,7 @@ def test_unregistered_session_ref_is_not_authorized(graph) -> None:
 
 
 def test_old_generation_session_ref_is_rejected(graph) -> None:
-    """hyprial-developer acceptance 1: the binding is checked against the LIVE
+    """mobe-developer acceptance 1: the binding is checked against the LIVE
     session registry.  After a superseding register, the OLD sessionRef must
     be refused -- env is not just a place to store the --actor string."""
     app, store, graph_id = graph

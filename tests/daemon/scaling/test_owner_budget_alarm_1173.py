@@ -15,12 +15,12 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.desired_state import DesiredState
-from hyprial.kernel import canonical_agent_uri
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.state_persistence.alarm import CpuOwnerBudgetAlarm
-from hyprial.identity.impl.agents.actor.ports import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.agent.desired_state import DesiredState
+from mobe.kernel import canonical_agent_uri
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.app.state_persistence.alarm import CpuOwnerBudgetAlarm
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     AgentMutationCompleted,
     BindAgentCommand,
 )

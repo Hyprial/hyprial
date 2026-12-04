@@ -11,16 +11,16 @@ import pytest
 from jsonschema import Draft202012Validator, ValidationError
 from typer.testing import CliRunner
 
-import hyprial.daemon.impl.pac.graphs.subscription as subscription
-from hyprial.daemon.impl.pac.views.context import node_context
-from hyprial.identity import PacError
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+import mobe.core.domain.pac.graphs.subscription as subscription
+from mobe.core.domain.pac.views.context import node_context
+from mobe.identity import PacError
+from mobe.core.domain.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore
 from tests.support.pac.builders import build_allen_graph, principal_uri
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SCHEMA = Path(__file__).resolve().parents[4] / 'contract/pac/events/schema.json'
 
@@ -28,7 +28,7 @@ SCHEMA = Path(__file__).resolve().parents[4] / 'contract/pac/events/schema.json'
 @pytest.fixture()
 def demo_context():
     state = Path(os.environ["HARNESS_STATE_DIR"])
-    store, gid = build_allen_graph(state, principal="hyprial-unit-owner")
+    store, gid = build_allen_graph(state, principal="mobe-unit-owner")
     reactor = PacReactor(store, clock=lambda: 100, sender=NullSender())
     for node, owner in (("feat-collector", "feat-bot"), ("pm-helper", "pm-helper"),
                         ("pm-confirm-1", "pm"), ("dev-help", "dev-help"),
@@ -40,7 +40,7 @@ def demo_context():
 
 def test_demo_input_refs_are_available_when_pm_confirm_2_is_notified(demo_context, monkeypatch):
     from types import SimpleNamespace
-    from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 
     store, gid, _ = demo_context
     app = SimpleNamespace(state_dir=store.path.parent, owner="allen", node_id="test-node")
@@ -138,7 +138,7 @@ def test_actor_slot_is_absent_even_for_a_full_agent_uri_owner(demo_context):
 
 @pytest.mark.parametrize("clock_count", [0, 1, 2])
 def test_deadline_belongs_only_to_the_clock_not_its_task_successor(tmp_path, monkeypatch, clock_count):
-    monkeypatch.setenv("HYPRIAL_OWNER", "owner")
+    monkeypatch.setenv("MOBE_OWNER", "owner")
     store = PacGraphStore(tmp_path / "pac.sqlite3")
     try:
         gid = create_graph(store, name="deadline", created_by=principal_uri("owner"))["graphId"]
@@ -186,7 +186,7 @@ def test_context_is_read_only_and_does_not_read_reference_bodies_or_inbox(demo_c
         return original_open(path, *args, **kwargs)
 
     from types import SimpleNamespace
-    from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 
     app = SimpleNamespace(state_dir=store.path.parent, owner="allen", node_id="test-node")
     monkeypatch.setattr(Path, "open", guard_open)

@@ -201,7 +201,7 @@ def fake_windows(monkeypatch: pytest.MonkeyPatch):
             mp.setitem(sys.modules, name, stub)
         path = (
             Path(__file__).resolve().parents[3]
-            / "src/hyprial/kernel/impl/manysys/process/windows_owned_process.py"
+            / "src/mobe/kernel/impl/manysys/process/windows_owned_process.py"
         )
         spec = importlib.util.spec_from_file_location(
             "_isolated_windows_owned_process", path

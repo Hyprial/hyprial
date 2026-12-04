@@ -80,7 +80,7 @@
 
 ## 九、未完成与边界（如实）
 
-- 真实锁摘要未生成：Mini 无真实 stage root（平台 preflight 报告 `worker-records/platform-preflight-20261017/` 在本节点实测不存在；`/Volumes/HyprialDev/{builds,build,sdk}` 在本会话读权限之外）。生成步骤：在持有 prepared runtime 的构建机执行 `npm run stage:node` → `npm run lock:generate -- <stageRoot> <target>` → 评审后提交锁。
+- 真实锁摘要未生成：Mini 无真实 stage root（平台 preflight 报告 `worker-records/platform-preflight-20261017/` 在本节点实测不存在；`/Volumes/MobeDev/{builds,build,sdk}` 在本会话读权限之外）。生成步骤：在持有 prepared runtime 的构建机执行 `npm run stage:node` → `npm run lock:generate -- <stageRoot> <target>` → 评审后提交锁。
 - Linux target：`catalog.cjs` 无 linux 发行版条目、`stage-runtime.cjs:8` 目标白名单无 `linux`；L1 待并分支 `work/gui-linux-package-20261017` 在本节点远端**不可见**（ls-remote 无此 ref）。重叠项（stage-dev-runtime/tauri-bundle/bundle-dev/catalog linux-x64）本切片不重复实现；`TARGETS` 暂不加 `linux-x64`，待其并入后由 coordinator 决定锁结构扩展。
 - Windows 侧 `node24/` 布局沿用既有代码；`.zip` 解包依赖系统 `unzip`（Windows 主机执行时如缺失即 `UNSUPPORTED_ARCHIVE_FORMAT` 具名失败）。
 - 未跑重型 Rust（本节点约束）；未改 daemon/sidecar/identity。

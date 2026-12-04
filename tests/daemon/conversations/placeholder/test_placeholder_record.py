@@ -18,19 +18,19 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-from hyprial.daemon.impl.conversations import (
+from mobe.core.app.composition.conversations import compose_conversation_recorder
+from mobe.core.domain.messaging.conversations import (
     ConversationBodies,
     RecordDraft,
     RecordEntry,
     RecordRef,
     conversation_cell_id,
 )
-from hyprial.daemon.impl.delivery.ports import BodyRef
-from hyprial.daemon.impl.conversations.record import recorder as recorder_module
-from hyprial.daemon.impl.inbox import InboxMessage
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.conversations.keys import direct_key
+from mobe.core.domain.messaging.delivery.ports import BodyRef
+from mobe.core.domain.messaging.conversations.record import recorder as recorder_module
+from mobe.core.domain.messaging.inbox import InboxMessage
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.domain.messaging.conversations.keys import direct_key
 from tests.daemon.conversations.conversation_support import (
     OWNER_PRINCIPAL,
     Log,
@@ -168,7 +168,7 @@ def _v1_reader(line: str) -> dict[str, Any] | None:
     """The RM1-era ``RecordEntry.from_line`` acceptance rule for body fields."""
 
     document = json.loads(line)
-    if document.get("format") != "hyprial-conversation-record/v1":
+    if document.get("format") != "mobe-conversation-record/v1":
         return None
     if not isinstance(document.get("body"), str) or not isinstance(
         document.get("redacted"), bool
@@ -192,7 +192,7 @@ def test_a_v1_reader_drops_a_placeholder_line_without_failing(app, tmp_path) -> 
 
 
 def test_an_unthreaded_row_is_still_skipped_without_a_placeholder(app, tmp_path) -> None:
-    app._inbox.receive(replace(_secret_message("m-1"), sender="system:hyprial:node-1"))
+    app._inbox.receive(replace(_secret_message("m-1"), sender="system:mobe:node-1"))
     recorder, fs, log = _recorder(app, tmp_path, redact=_refuse)
 
     result = recorder.run_once()

@@ -15,18 +15,18 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.transfer.archive.bundle import (
+from mobe.core.engine.transfer.archive.bundle import (
     BundleDeclarationMissing,
     BundleError,
     export_bundle,
     load_manifest,
     validate_bundle,
     write_manifest)
-from hyprial.daemon.impl.transfer.archive.envelope import (
+from mobe.core.engine.transfer.archive.envelope import (
     generate_keypair,
     seal_envelope,
 )
-from hyprial.daemon.impl.transfer.landing.receive import receive_bundle
+from mobe.core.engine.transfer.landing.receive import receive_bundle
 
 OWNER = "owner@example.com"
 ACTOR = "codex-sw"

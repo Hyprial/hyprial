@@ -1,9 +1,9 @@
 """First run creates no agent and no messaging configuration.
 
-Decision: retire-first-run-onboarding-20261120.  ``hyprial init`` and
-``hyprial login`` create the home, start the daemon and sign the user in; they
+Decision: retire-first-run-onboarding-20261120.  ``mobe init`` and
+``mobe login`` create the home, start the daemon and sign the user in; they
 issue no ``agent.*``, ``adapter.*`` or ``management.squire.*`` request.  The
-retired ``hyprial init onboarding`` group is not registered, so every old
+retired ``mobe init onboarding`` group is not registered, so every old
 subcommand and step id exits 2 before any daemon contact.
 
 Both cases execute the real command flows; only the lowest external ports are
@@ -24,11 +24,11 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the CLI composition)
-from hyprial.kernel import DaemonLaunchResult, ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the CLI composition)
+from mobe.kernel import DaemonLaunchResult, ipc_errors
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 
 SERVING = {
     "running": True,
@@ -84,9 +84,9 @@ def test_init_creates_no_agent_and_no_messaging_request(
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     state_dir = tmp_path / "state"
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state_dir))
-    monkeypatch.setenv("HYPRIAL_OWNER", "first-run-owner")
+    monkeypatch.setenv("MOBE_OWNER", "first-run-owner")
     calls = _record_and_fail(monkeypatch)
 
     launches: list[dict[str, Any]] = []
@@ -116,10 +116,10 @@ def test_login_creates_no_agent_and_no_messaging_request(
         json.dumps({"version": 1, "owner": "first-run-owner"}), encoding="utf-8"
     )
     state_dir = tmp_path / "state"
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state_dir))
-    monkeypatch.setenv("HYPRIAL_OWNER", "first-run-owner")
-    monkeypatch.delenv("HYPRIAL_TAILCAT_BINARY", raising=False)
+    monkeypatch.setenv("MOBE_OWNER", "first-run-owner")
+    monkeypatch.delenv("MOBE_TAILCAT_BINARY", raising=False)
     profile, _source = _cli_get_services().resolve_profile()
 
     calls: list[str] = []

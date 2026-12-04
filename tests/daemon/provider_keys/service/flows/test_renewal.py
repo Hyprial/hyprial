@@ -5,11 +5,11 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import storage
-from hyprial.daemon.impl.provider_keys.api import GRANT_TTL_MS
-from hyprial.daemon.impl.provider_keys.launch import launch_resolver
-from hyprial.identity import SecretResolutionError
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.adapters.provider.provider_key_management import storage
+from mobe.core.edge.adapters.provider.provider_key_management.api import GRANT_TTL_MS
+from mobe.core.edge.adapters.provider.provider_key_management.launch import launch_resolver
+from mobe.identity import SecretResolutionError
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from ..conftest import NOW, SECRET, HOUR
 

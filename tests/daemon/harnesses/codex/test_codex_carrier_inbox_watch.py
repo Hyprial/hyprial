@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.codex import CodexInteractiveCarrier
+from mobe.core.edge.adapters.harness.codex import CodexInteractiveCarrier
 
 
 ACTOR = "agent:probe:isolated:codex-watch"
@@ -22,10 +22,10 @@ def _isolated_environment(tmp_path: Path, monkeypatch) -> None:  # type: ignore[
     home = tmp_path / "home"
     home.mkdir(exist_ok=True)
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("HYPRIAL_HOME", str(home / ".hyprial"))
+    monkeypatch.setenv("MOBE_HOME", str(home / ".mobe"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(tmp_path / "isolated.sock"))
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
 
 
 class _Clock:

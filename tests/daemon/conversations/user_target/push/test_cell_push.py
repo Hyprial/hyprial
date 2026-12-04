@@ -19,9 +19,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError, LarkSdkError
-from hyprial.daemon.impl.application.messaging.inbox_surface.send_targets import user as user_target
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError, LarkSdkError
+from mobe.core.app.application.messaging.inbox_surface.send_targets import user as user_target
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.acceptance.acceptance_support import send
 from tests.daemon.conversations.bypass.bypass_support import boot, settle, stored
 from tests.daemon.conversations.user_target.user_target_support import boot_with_user_agent
@@ -332,13 +332,13 @@ def test_a_failure_before_any_request_is_unavailable(golden_daemon, monkeypatch,
     booted = _booted(golden_daemon, monkeypatch)
     app = booted.app
     _bind(app)
-    secret = app.hyprial_home / "secrets" / f"lark-{ADAPTER}.json"
+    secret = app.mobe_home / "secrets" / f"lark-{ADAPTER}.json"
     if cause == "secret-missing":
         secret.unlink()
     elif cause == "secret-without-app-secret":
         secret.write_text("{}", encoding="utf-8")
     else:
-        (app.hyprial_home / "channels.json").write_text("{not json", encoding="utf-8")
+        (app.mobe_home / "channels.json").write_text("{not json", encoding="utf-8")
 
     [delivery] = send(app, ALPHA, OWNER_USER, cause)["deliveries"]
 
@@ -493,8 +493,8 @@ def test_a_member_address_is_decided_by_that_member_and_the_plain_address_by_the
 ) -> None:
     """Row 2: a member launch speaks as ``<name>@<member>``; the plain address is the entry."""
 
-    from hyprial.daemon.impl.cells.structure.lookup import PushTarget, user_push_targets
-    from hyprial.kernel import canonical_agent_uri
+    from mobe.core.domain.cells.structure.lookup import PushTarget, user_push_targets
+    from mobe.kernel import canonical_agent_uri
 
     booted = _booted(golden_daemon, monkeypatch)
     app = booted.app
@@ -521,7 +521,7 @@ def test_under_id_form_a_bound_sender_is_pushed_and_its_member_address_resolves(
     """Id-form minting (the release default): the agent's address is its ``a.`` id,
     while a member launch keeps ``<name>@<member>`` (``_canonical_harness_uri``)."""
 
-    from hyprial.kernel import HarnessLaunchSpec, canonical_agent_uri
+    from mobe.kernel import HarnessLaunchSpec, canonical_agent_uri
 
     daemon = golden_daemon(id_form=True, user_agent=True, links=False)
     app = daemon.app
@@ -649,7 +649,7 @@ def test_a_connection_to_a_harness_member_on_user_is_a_hop_not_a_target(
 ) -> None:
     """Row 2 of the failure table at the push level: only adapter members are posted to."""
 
-    from hyprial.daemon.impl.network.route_push import CopyTarget, push_user_copy
+    from mobe.core.edge.adapters.transport.network.route_push import CopyTarget, push_user_copy
 
     booted = _booted(golden_daemon, monkeypatch)
     app = booted.app

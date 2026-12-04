@@ -8,11 +8,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application.netendpoints import services
-from hyprial.daemon.impl.desired_state import ServiceGrantOrigin
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.service_grants.consumer import GrantConsumer, keys
-from hyprial.identity import SecretResolver
+from mobe.core.app.application.netendpoints import services
+from mobe.core.runtime.agent.desired_state import ServiceGrantOrigin
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer, keys
+from mobe.identity import SecretResolver
 from tests.daemon.service_grants.consumer.support import device_row
 from tests.daemon.service_grants.rotation.test_single_origin_rotation import (
     ENTRY_ID,
@@ -163,7 +163,7 @@ def test_first_publication_recovers_ownership_and_withdraws(first, monkeypatch, 
         **kwargs, now_ms=lambda: first.now,
     ))
     app = SimpleNamespace(
-        hyprial_home=first.home, owner=RECIPIENT["owner"],
+        mobe_home=first.home, owner=RECIPIENT["owner"],
         _grant_source=lambda *_args, **_kwargs: first.consumer,
         _log=lambda *_args, **_kwargs: None,
     )

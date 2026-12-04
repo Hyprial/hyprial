@@ -1,7 +1,7 @@
 """Executable contract for the Node platform-idiom gate.
 
 ``scripts/ci/check_node_platform_idioms.py`` scans first-party JS/TS files under
-``src/hyprial`` over a real JS/TS token stream (stripping single-line and
+``src/mobe`` over a real JS/TS token stream (stripping single-line and
 multi-line comments, strings, regex literals and raw template text while
 tokenising ``${...}`` interpolations) and enforces N001/N002/N003 with an
 only-out baseline and a one-time first-seed ``--base-ref`` check.
@@ -22,7 +22,7 @@ SPEC = importlib.util.spec_from_file_location("check_node_platform_idioms", SCRI
 GATE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GATE)
 
-PROBE = "src/hyprial/daemon/impl/harnesses/pi/resources/probe.ts"
+PROBE = "src/mobe/core/edge/adapters/harness/pi/resources/probe.ts"
 
 
 def rules(source: str) -> list[str]:
@@ -51,7 +51,7 @@ def rules(source: str) -> list[str]:
         ("const { kill } = process;\nkill(-pid);\n", "N002"),
         ("const { kill: killGroup } = process;\nkillGroup(-child.pid);\n", "N002"),
         ("const proc = process;\nproc.kill(-pid);\n", "N002"),
-        ("return `${process.env.HOME}/.hyprial`;\n", "N003"),
+        ("return `${process.env.HOME}/.mobe`;\n", "N003"),
         ("return `prefix ${flag ? `nested ${process.env.HOME}` : 'ok'} suffix`;\n", "N003"),
         ("const home = env.HOME ?? '';\n", "N003"),
         ("const home = process.env['HOME'];\n", "N003"),
@@ -115,7 +115,7 @@ def test_each_posix_idiom_and_syntax_variant_is_found(source: str, rule: str) ->
         "function kill(x: number) { return x; }\nkill(-1);\n",
         "const home = os.homedir();\n",
         "const home = process.env.HOMEBREW_PREFIX;\n",
-        "const root = process.env.HYPRIAL_HOME;\n",
+        "const root = process.env.MOBE_HOME;\n",
         "process.env.HOME = options.homeRoot;\n",
         "process.env['HOME'] = options.homeRoot;\n",
         "process[\"env\"][\"HOME\"] = options.homeRoot;\n",

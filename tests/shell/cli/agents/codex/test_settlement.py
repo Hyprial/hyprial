@@ -7,9 +7,9 @@ import threading
 import time
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.daemon.impl.harnesses import codex
-from hyprial.daemon.impl.harnesses.carrier.codex_carrier_store import CodexCarrierStore
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.edge.adapters.harness import codex
+from mobe.core.runtime.harness.carrier.codex_carrier_store import CodexCarrierStore
 
 from .support import (
     batch_route,

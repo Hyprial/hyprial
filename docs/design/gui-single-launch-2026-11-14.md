@@ -4,7 +4,7 @@
 - 目标分支：`dev`
 - 调研基线：`cecde87f6e51fd023b9e89a273f268e3b91f69aa`
 - 状态：方向已由 owner（Allen）2026-11-14 确认，进入实施。第 2 节是读代码得到的现状，
-  未实际运行任何一条路径。2026-11-19：第 5 节的 PR 序列中 #2822 步骤 1–4 已合入 `dev`，仅 `hyprial gui` 帮助文字待 owner 决定，各行的 PR 号见第 5 节末尾的“实施状态”；第 2 节描述的 11 条路径是实施前的现状，当前的启动方式见 `docs/guides/gui-dev-mode.md`。
+  未实际运行任何一条路径。2026-11-19：第 5 节的 PR 序列中 #2822 步骤 1–4 已合入 `dev`，仅 `mobe gui` 帮助文字待 owner 决定，各行的 PR 号见第 5 节末尾的“实施状态”；第 2 节描述的 11 条路径是实施前的现状，当前的启动方式见 `docs/guides/gui-dev-mode.md`。
 
 ## 1. 目标
 
@@ -16,24 +16,24 @@ GUI 只有一种启动方式：同一个 host、同一套 session、同一个 ba
 ## 2. 现状：11 条路径
 
 ```
-hyprial gui ──┬─ ① 安装 wheel               Python 静态服务，校验 _gui/release.json，业务 501
-(normal)      ├─ ② --gui-home/HYPRIAL_GUI_HOME 同一静态服务，指向任意构建目录，业务 501
+mobe gui ──┬─ ① 安装 wheel               Python 静态服务，校验 _gui/release.json，业务 501
+(normal)      ├─ ② --gui-home/MOBE_GUI_HOME 同一静态服务，指向任意构建目录，业务 501
               └─ ③ 源码 checkout            npm run build + vite preview + request-http
 
-hyprial gui dev ┬─ ④ --gui-home/HYPRIAL_DEV_GUI_HOME 指定 worktree，Vite HMR + request-http
+mobe gui dev ┬─ ④ --gui-home/MOBE_DEV_GUI_HOME 指定 worktree，Vite HMR + request-http
                 ├─ ⑤ 源码 checkout          自动建 .worktrees/gui-dev-auto 稀疏 worktree
                 └─ ⑥ 安装 wheel             受管 bare cache + 精确 sourceCommit worktree
 
-CLI 之外 ──┬─ ⑦ npm run dev + HYPRIAL_GUI_DEV_PREVIEW=1   fixture 数据 + 浮动开发工具层
+CLI 之外 ──┬─ ⑦ npm run dev + MOBE_GUI_DEV_PREVIEW=1   fixture 数据 + 浮动开发工具层
            ├─ ⑧ build:dist-parity + serve:dist-parity     仅测试用的 parity 产物
-           ├─ ⑨ HYPRIAL_GUI_REFERENCE_CONFIG / npm run stub reference HTTP 插件
+           ├─ ⑨ MOBE_GUI_REFERENCE_CONFIG / npm run stub reference HTTP 插件
            ├─ ⑩ clients/native: npm run dev               gui/dist 拷入 src-tauri/ui，tauri dev
            └─ ⑪ make debug-gui / accept-gui               Docker 内 daemon + ③ 或 ④
 ```
 
 ### 2.1 三份 host
 
-backend 本身只有一份：`src/hyprial/shell/impl/request_http/`（FastAPI + uvicorn）。
+backend 本身只有一份：`src/mobe/core/edge/api/request_http/`（FastAPI + uvicorn）。
 分叉发生在浏览器与它之间的 same-origin session host（launch grant、HttpOnly
 cookie、CSRF、转发 `/daemon/*`）：
 
@@ -41,20 +41,20 @@ cookie、CSRF、转发 `/daemon/*`）：
 |---|---|---|
 | Node（Vite 插件） | `gui/server/daemon-request/` | ③④⑤⑥ |
 | Rust | `clients/native/src-tauri/src/runtime/gui_host/` | ⑩ |
-| Python 静态服务（无 session，无转发） | `src/hyprial/shell/impl/gui/install/server.py` | ①② |
+| Python 静态服务（无 session，无转发） | `src/mobe/gui/install/server.py` | ①② |
 
 ### 2.2 已确认的不一致
 
-- `hyprial gui dev` 打不开开发组件。浮动工具层只在编译期 token
-  `__HYPRIAL_DEV_PREVIEW__` 为真时挂载（`gui/src/main.tsx`），而 CLI 把
-  `HYPRIAL_GUI_DEV_PREVIEW` 列为已移除配置并返回 `GUI_CONFIG_CONFLICT`
+- `mobe gui dev` 打不开开发组件。浮动工具层只在编译期 token
+  `__MOBE_DEV_PREVIEW__` 为真时挂载（`gui/src/main.tsx`），而 CLI 把
+  `MOBE_GUI_DEV_PREVIEW` 列为已移除配置并返回 `GUI_CONFIG_CONFLICT`
   （`shell/impl/gui/backend/config.py`）。开发组件只能绕开 CLI 走 ⑦，且绑定 fixture。
 - wheel 与源码不是同一个产品。① 设置 driver 返回
   `GUI_INSTALLED_BACKEND_UNSUPPORTED`；③ 没有 driver 不能启动。
 - `--gui-home` 在 normal 下是“构建产物目录”，在 dev 下是“Git worktree”；
   在源码 checkout 里对 normal 使用它会落到无 backend 的 ②。
 - 原生壳安装包里 GUI 字节出现两次：`build-shared-ui.cjs` 拷入壳的
-  `ui/shared`，以及 wheel 自带的 `hyprial/_gui`。两者可以不同 SHA。
+  `ui/shared`，以及 wheel 自带的 `mobe/_gui`。两者可以不同 SHA。
   这一条依据打包脚本推断，未解包实测，记为 UNKNOWN。
 
 ## 3. 目标形态
@@ -75,7 +75,7 @@ cookie、CSRF、转发 `/daemon/*`）：
 | `--with-dev-tools` | 运行时挂载 `#root` 之外的独立开发工具层，并由 host 提供开发 Swagger；两者随 wheel 发布，默认不加载、不提供 |
 | `--live-source` | 页面字节来自可编辑源码的 Vite dev server，用于同态修改 GUI |
 
-`hyprial gui dev` 等价于 `hyprial gui --with-dev-tools --live-source`。
+`mobe gui dev` 等价于 `mobe gui --with-dev-tools --live-source`。
 
 源码定位只有一条规则：`--gui-home` 显式指定；否则源码 checkout 用自身的
 `gui/`；否则安装态用清单精确 `sourceCommit` 的受管 worktree。
@@ -101,7 +101,7 @@ GUI host、launch grant 与独立 setup 页的安排，也取代本文早先版�
 |---|---|
 | 窗口、托盘、单实例 | session host（改由 Python host 提供） |
 | 用安装包内的 wheel 与 uv 建环境，以及建环境期间的一个启动页 | GUI 字节拷贝（改用 wheel 内 `_gui`） |
-| 拉起并监督 `hyprial gui --no-open --json --port 0 --stdin-stop`，webview 打开其返回的 URL | onboarding、account 页面（改走共享 GUI） |
+| 拉起并监督 `mobe gui --no-open --json --port 0 --stdin-stop`，webview 打开其返回的 URL | onboarding、account 页面（改走共享 GUI） |
 | deep link、自动更新、签名 | 本地 Agent 管理、`app_core_call` 中继 |
 
 ### 4.1 对后续划分保留的三条约束
@@ -122,7 +122,7 @@ owner 2026-11-14 决定：
    开发工具层在真实 backend 上不渲染 fixture 专用工具，也不显示原因文案。
 
 3. mock 数据只有一个来源、一份实现。数据源是 daemon 方法声明导出的
-   `contract/daemon-request/openapi.json`（`x-hyprial-examples`）。Contract Mock
+   `contract/daemon-request/openapi.json`（`x-mobe-examples`）。Contract Mock
    改为一个 JS 模块：浏览器内直接注入供纯前端开发使用，Node 进程形态对 host
    提供 HTTP 供走真实 session 的测试使用。Python 版 `contract_mock` 的服务与
    选用例部分随之删除，示例数据校验与敏感值扫描保留为校验工具。预设与
@@ -149,7 +149,7 @@ webview 加载 loopback HTTP origin 偏离官方默认推荐。被删除的 Rust
 自 F10（2026-11-10）起已是同样做法，因此 origin 类型不变。最小壳的验收条件：
 
 1. host 只绑定 `127.0.0.1`，端口由系统分配。
-2. launch grant 一次性，沿用 `hyprial gui` 的私有 handoff；壳与浏览器走同一机制。
+2. launch grant 一次性，沿用 `mobe gui` 的私有 handoff；壳与浏览器走同一机制。
 3. host 校验 Host 与 Origin。
 4. 不给该 loopback origin 授予 Tauri IPC。
 5. 主窗口导航守卫只认这一个 origin。
@@ -181,17 +181,17 @@ owner 2026-11-14 决定：
 | PR | 内容 | 依赖 |
 |---|---|---|
 | 0 | 本文档 | 无 |
-| 1a | 删 CLI 侧模式：源码 checkout 的自动 worktree、normal 模式的 `--gui-home` / `HYPRIAL_GUI_HOME` | 无 |
+| 1a | 删 CLI 侧模式：源码 checkout 的自动 worktree、normal 模式的 `--gui-home` / `MOBE_GUI_HOME` | 无 |
 | 1b | 删 `gui/` 侧模式：reference HTTP 插件、`npm run stub`、`gui/server/auth`、`gui/server/setup` | 无 |
 | 1c | 删旧原生壳与打包线：`clients/native`、`packaging/clients`、mobile 桥、Python 侧 mobile 配对适配 | 无 |
 | 1d | 删 `gui/server/live/` 及其配套；删产品代码中指向 `/api/reference/*` 的默认 API 路径（KP-049） | 1b |
 | 1e | 分四步：1e-1 删除剩余的非 daemon request 客户端路径并加请求路径门；1e-2 JS 版 Contract Mock（浏览器内与 Node 两种形态）并删除 Python 版服务；1e-3 浏览器测试迁到新 mock；1e-4 删除 reference 代理并关闭 KP-049 | #2727、1d、4a |
 | 1f | 删除“不可用”类静态说明文案，改为不渲染或操作时 notification | 4a |
 | 2 | session 契约成文；Python host 接入 session 与 `/daemon/*`，wheel 接通真实 backend | 1a |
-| 3 | 源码 `hyprial gui` 改用 Python host，删除 Node host | 2 |
+| 3 | 源码 `mobe gui` 改用 Python host，删除 Node host | 2 |
 | 4a | 前端：开发工具层与 fixture 组合解耦，改为可运行时加载 | 无 |
 | 4b | `--with-dev-tools`；工具层随 wheel 发布；开关打开时唯一 host 提供开发 Swagger（`/docs`），Swagger UI 静态资源随 wheel 发布，工具层提供入口；`verify:production-copy` 改为“不含 mock、fixture URL 与场景数据” | 3、4a |
-| 5 | `--live-source`；`hyprial gui dev` 等价于 `hyprial gui --with-dev-tools --live-source` | 4b |
+| 5 | `--live-source`；`mobe gui dev` 等价于 `mobe gui --with-dev-tools --live-source` | 4b |
 | 6 | 最小原生壳（至少 macOS arm64 可打包） | 2、目标平台的 wheel（KP-027） |
 | 7 | Docker 入口、文档、skill、`contract/` 收尾 | 5、6 |
 
@@ -229,7 +229,7 @@ owner 2026-11-14 决定：
 | 4a | 已合入 #2758 |
 | 4b | 4b-H #2892、4b-G #2891、4b-S2 #2905 已合入；4b-C（`--with-dev-tools`）随 #2895 合入 |
 | 5 | 已合入 #2895 |
-| 6 | 6a #2871、6b #2840、6c #2889 已合入（macOS arm64 包；原生壳运行 `hyprial gui --no-open --json --port 0 --stdin-stop`） |
+| 6 | 6a #2871、6b #2840、6c #2889 已合入（macOS arm64 包；原生壳运行 `mobe gui --no-open --json --port 0 --stdin-stop`） |
 | 7 | Docker 入口随 Z-7 A3 #2977 收尾；文档、skill 与 `contract/README.md` 的收尾是 Z-9（本节所属的文档 PR，见 7b 与 daemon 先行文的第 6 节）；`contract/README.md` 没有 `native-host/` 行，无需改动 |
 
 daemon 先行的 PR 序列（7b）另见该文第 6 节的实施状态。
@@ -240,7 +240,7 @@ owner 已确认全部删除。
 
 | PR | 删除 | 保留 |
 |---|---|---|
-| 1a | `shell/impl/gui/worktree/` 中为源码 checkout 建 `.worktrees/gui-dev-auto` 的路径；normal 模式的显式构建目录路径 | 安装态精确 `sourceCommit` 的受管 worktree（`install/dev_source.py`）及其复用的 worktree 函数；dev 模式的 `--gui-home` / `HYPRIAL_DEV_GUI_HOME` |
+| 1a | `shell/impl/gui/worktree/` 中为源码 checkout 建 `.worktrees/gui-dev-auto` 的路径；normal 模式的显式构建目录路径 | 安装态精确 `sourceCommit` 的受管 worktree（`install/dev_source.py`）及其复用的 worktree 函数；dev 模式的 `--gui-home` / `MOBE_DEV_GUI_HOME` |
 | 1b | `gui/server/reference/`、`gui/scripts/stub-backend.mjs`、`gui/server/auth/`、`gui/server/setup/` 及其测试、skill 与引用方 | `gui/server/daemon-request/`（PR 3 删除）、parity 测试产物 |
 | 1c | `clients/native/`、`packaging/clients/`、Python 侧 mobile 配对适配、相关 CI 门与文档入口 | 无 |
 
@@ -249,7 +249,7 @@ owner 已确认全部删除。
 1. `--live-source` 的拓扑：Vite 在前并把 `/daemon/*` 代理给 Python host，
    或 Python host 在前并反向代理 Vite 的 HTTP 与 HMR WebSocket。
    已决定并实现（PR 3，2026-11-16，OD-3 默认）：Python host 在前、Vite 在后；
-   `hyprial gui dev` 已按此拓扑运行（host `--live-upstream`，Vite 不持有 backend 变量，
+   `mobe gui dev` 已按此拓扑运行（host `--live-upstream`，Vite 不持有 backend 变量，
    WebSocket 须带同源 Origin）。PR 5 只映射 flag。
 2. core / extensions 的当前定义。`core-power-pack-architecture-2026-10-19.md`
    把 daemon 启动划给 Power Pack，与 owner 口述（core 含通信与 daemon 启动）
@@ -259,7 +259,7 @@ owner 已确认全部删除。
 
 ## 7a. 待办：session host 并入 request_http（owner 2026-11-15）
 
-PR 2 把浏览器 session 层做成独立的 Python 进程（`hyprial.shell.impl.gui.host`），
+PR 2 把浏览器 session 层做成独立的 Python 进程（`mobe.gui.host`），
 位置等同于被删除的 Node host：浏览器连它，它持 bearer 把 `/daemon/*` 转发给
 `request_http`（或 Contract Mock）。wheel 内因此有两个 Python 进程，用户只看到一个地址。
 
@@ -279,10 +279,10 @@ owner 同意按此方案先行，并要求在 CLI → daemon request 收敛完�
 - 跟踪：WIP PR `refactor/gui-fold-session-host-into-request-http`（#2822）。
 - 状态（2026-11-19）：前置问题 1（principal 变化时重开监听）已由 Z-6c（#2946）解决：principal 在同一进程、
   同一监听与端口上原地换绑。#2822 的步骤 1–3 已合入（#2985：`request_http` 的分派可以不带监听器运行，
-  principal 监视器成为函数；#2995：daemon driver 下会话 host 在自己的进程内提供 `request_http`，`hyprial gui` 只起一个
+  principal 监视器成为函数；#2995：daemon driver 下会话 host 在自己的进程内提供 `request_http`，`mobe gui` 只起一个
   Python 子进程、一个 loopback 监听，启动记录的 `backend_pid` 为 `null`、`backend_endpoint` 为空串；Contract Mock driver
   仍另起一个 Node 子进程）。步骤 4（#2996）删除了启动器里旧的 `request_http` 子进程代码、authority 文件写入与 `server.lock`；
-  契约说明随本文档 PR 更新，`hyprial gui` 的帮助文字待 owner 决定。文件式 authority 读取与 `HYPRIAL_GUI_AUTHORITY_PATH` 已于 2026-11-20 删除
+  契约说明随本文档 PR 更新，`mobe gui` 的帮助文字待 owner 决定。文件式 authority 读取与 `MOBE_GUI_AUTHORITY_PATH` 已于 2026-11-20 删除
   （owner 批准；host 的 authority 只来自进程内交接或启动时固定的配置）。
 
 ## 7b. daemon 生命周期：daemon 先行（owner 2026-11-15）
@@ -292,7 +292,7 @@ owner 同意按此方案先行，并要求在 CLI → daemon request 收敛完�
 它与本文并行，对本文 PR 序列的影响只有三点：
 
 - PR 2c、3 不变：session host 继续转发给 `request_http`，不直接对 daemon socket 说话。
-- PR 6（原生壳）至少依赖该文的 DL-1（`hyprial gui` 在准入前对已初始化的 home 确保 daemon），
+- PR 6（原生壳）至少依赖该文的 DL-1（`mobe gui` 在准入前对已初始化的 home 确保 daemon），
   否则经 GUI 初始化的用户之后每次启动都是 `GUI_DAEMON_UNAVAILABLE`（KP-064）。
 - 上一节的 PR #2822 只有在该文的 Z-6c（principal 变化时不换端口与 bearer）合入后才解除阻塞。
 

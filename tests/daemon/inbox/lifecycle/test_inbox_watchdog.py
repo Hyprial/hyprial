@@ -20,9 +20,9 @@ import ast
 import inspect
 from pathlib import Path
 
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService
-from hyprial.daemon.impl.inbox import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.tracking.watchdog import (
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage, InboxService
+from mobe.core.domain.messaging.inbox import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.tracking.watchdog import (
     REPEAT_AFTER_MS,
     UNFETCHED_ALERT_MS,
     InboxWatchdog,
@@ -34,8 +34,8 @@ NOW = 10_000_000
 
 
 def _native_watchdog_source() -> str:
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.daemon.impl.application.messaging.maintenance import _MaintenanceMixin
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.application.messaging.maintenance import _MaintenanceMixin
 
     assert DaemonApplication._watch_inbox_collection is _MaintenanceMixin._watch_inbox_collection
     assert DaemonApplication._on_dispatch_tick_completed is _MaintenanceMixin._on_dispatch_tick_completed
@@ -193,7 +193,7 @@ def test_a_fetched_message_leaves_the_uncollected_reading(tmp_path: Path) -> Non
 
     An actor in a long turn has FETCHED its mail and not consumed it.  It
     stays in ``pending_recipient_stats`` (which counts ``consumed = 0``) --
-    which is why that reading, the one ``hyprial agent top`` shows, would report a
+    which is why that reading, the one ``mobe agent top`` shows, would report a
     healthy busy worker as stuck.  Fetching must empty the uncollected
     reading, and only consuming empties the pending one.
     """

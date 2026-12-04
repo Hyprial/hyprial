@@ -25,7 +25,7 @@ class GlossaryAnchorTests(unittest.TestCase):
     """Every anchor shape the model section uses is resolved; every drift goes red."""
 
     def setUp(self):
-        directory = tempfile.TemporaryDirectory(prefix="hyprial-glossary-anchors-")
+        directory = tempfile.TemporaryDirectory(prefix="mobe-glossary-anchors-")
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         self.write("src/pkg/cells/__init__.py", "")
@@ -209,15 +209,15 @@ class RealGlossaryAnchorTests(unittest.TestCase):
 
     def test_real_glossary_with_a_synthetic_bad_anchor_fails(self):
         text = (REPO / "GLOSSARY.md").read_text(encoding="utf-8")
-        anchor = "src/hyprial/daemon/impl/cells/runtime/"
+        anchor = "src/mobe/core/domain/cells/runtime/"
         self.assertIn(f"| {anchor}", text)
-        with tempfile.TemporaryDirectory(prefix="hyprial-glossary-drift-") as directory:
+        with tempfile.TemporaryDirectory(prefix="mobe-glossary-drift-") as directory:
             glossary = Path(directory) / "GLOSSARY.md"
-            glossary.write_text(text.replace(f"| {anchor}", "| src/hyprial/daemon/impl/cells/runtime_gone/", 1), encoding="utf-8")
+            glossary.write_text(text.replace(f"| {anchor}", "| src/mobe/core/domain/cells/runtime_gone/", 1), encoding="utf-8")
             report = GATE.scan(REPO, glossary=glossary)
         self.assertEqual(report["status"], "FAIL")
         self.assertEqual([(row["kind"], row["anchor"]) for row in report["violations"]],
-                         [("missing-anchor-path", "src/hyprial/daemon/impl/cells/runtime_gone/")])
+                         [("missing-anchor-path", "src/mobe/core/domain/cells/runtime_gone/")])
 
 
 if __name__ == "__main__":

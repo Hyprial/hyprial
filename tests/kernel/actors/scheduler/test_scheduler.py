@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import DEFAULT_POLICIES
-from hyprial.kernel.impl.actor_runtime.scheduler import GenerationScheduler
+from mobe.core.engine import DEFAULT_POLICIES
+from mobe.core.engine.scheduler import GenerationScheduler
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -159,7 +159,7 @@ def test_named_default_supervision_profiles_are_immutable() -> None:
 
 def test_no_pykka_import_or_dependency_remains() -> None:
     offenders = []
-    for base in (ROOT / "src" / "hyprial", ROOT / "conformance" / "actor_engine"):
+    for base in (ROOT / "src" / "mobe", ROOT / "conformance" / "actor_engine"):
         for source in sorted(base.rglob("*.py")):
             tree = ast.parse(source.read_text(encoding="utf-8"))
             for node in ast.walk(tree):

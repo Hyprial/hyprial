@@ -7,11 +7,11 @@ import threading
 import time
 from pathlib import Path
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.runtime import DaemonEventBridge
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.cells.actor.snapshot import CellActorState
-from hyprial.daemon.impl.inbox.tracking.progress import ProgressEvent
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.app.runtime import DaemonEventBridge
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.cells.actor.snapshot import CellActorState
+from mobe.core.domain.messaging.inbox.tracking.progress import ProgressEvent
 
 
 class _Harnesses:
@@ -495,13 +495,13 @@ class _CellPort:
         self.offered: list[tuple[str, tuple[str, ...]]] = []
 
     def headless_envelope(self, worker: str, delivery) -> object:  # type: ignore[no-untyped-def]
-        from hyprial.daemon.impl.cells.actor.contracts import (
+        from mobe.core.domain.cells.actor.contracts import (
             CellDispatchEnvelope,
             CellDispatchStamp,
         )
 
         snapshot = self.snapshot() if callable(self.snapshot) else self.snapshot
-        from hyprial.daemon.impl.cells.actor.snapshot import headless_admission
+        from mobe.core.domain.cells.actor.snapshot import headless_admission
 
         decision = headless_admission(snapshot)
         if not decision.admitted:
@@ -524,7 +524,7 @@ class _CellPort:
     def steer_envelope(self, stamp, delivery_id: str) -> object:  # type: ignore[no-untyped-def]
         if stamp is None:
             return None
-        from hyprial.daemon.impl.composition.cell_delivery.headless import (
+        from mobe.core.app.composition.cell_delivery.headless import (
             build_steer_envelope,
         )
 
@@ -534,7 +534,7 @@ class _CellPort:
 def _cell_snapshot(
     *, state: object = None, entry: str | None = "agent:owner:node:worker"
 ) -> object:
-    from hyprial.daemon.impl.cells.actor.snapshot import CellActorSnapshot
+    from mobe.core.domain.cells.actor.snapshot import CellActorSnapshot
 
     return CellActorSnapshot(
         cell_id="c.worker",
@@ -767,7 +767,7 @@ def test_a_cell_epoch_change_never_touches_an_offered_works_stamp(
         while not harnesses.envelopes and time.monotonic() < deadline:
             time.sleep(0.01)
         offered = harnesses.envelopes[0]
-        from hyprial.daemon.impl.cells.actor.snapshot import CellActorSnapshot
+        from mobe.core.domain.cells.actor.snapshot import CellActorSnapshot
 
         holder["snapshot"] = CellActorSnapshot(
             cell_id="c.worker",
@@ -793,12 +793,12 @@ def test_origin_claim_allows_one_headless_or_interactive_holder(
     tmp_path: Path, actor_host,
 ) -> None:
     """M-F16 closed by I5-3: inbox OriginCustody grants at most one holder."""
-    from hyprial.daemon.impl.inbox import (
+    from mobe.core.domain.messaging.inbox import (
         DeliveryCustodyCoordinator,
         DeliveryCustodyFacade,
         MemoryDeliveryTransport,
     )
-    from hyprial.daemon.impl.inbox.contracts.origin import OriginClaimant
+    from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaimant
 
     worker_uri = "agent:owner:node:worker"
     active_sessions = {(worker_uri, "session-1")}
@@ -935,7 +935,7 @@ def test_an_admitted_delivery_keeps_its_clock_when_submission_fails(
         clock_ms=lambda: now_ms[0],
         actor_host=actor_host,
     )
-    os.environ["HYPRIAL_T1_BUDGET_SECONDS"] = "1"
+    os.environ["MOBE_T1_BUDGET_SECONDS"] = "1"
     try:
         assert bridge._dispatch_harness_deliveries() == 0
         attempts = list(bridge._inflight.items())
@@ -952,7 +952,7 @@ def test_an_admitted_delivery_keeps_its_clock_when_submission_fails(
             _worker_message(),
         )
     finally:
-        del os.environ["HYPRIAL_T1_BUDGET_SECONDS"]
+        del os.environ["MOBE_T1_BUDGET_SECONDS"]
         bridge.stop()
 
 

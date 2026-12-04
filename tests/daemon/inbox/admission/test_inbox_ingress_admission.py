@@ -5,18 +5,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.inbox import (
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
     InboxMessage,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.actor import InboxAuthorityUnavailable
-from hyprial.daemon.impl.inbox.actor.internal import _ActorOwnedInboxService
-from hyprial.daemon.impl.inbox.contracts.ports import ReceiveMessageCommand
-from hyprial.daemon.impl.inbox.links.zenoh_link import ZenohInboxEndpoint, encode_delivery_frame
+from mobe.core.domain.messaging.inbox.actor import InboxAuthorityUnavailable
+from mobe.core.domain.messaging.inbox.actor.internal import _ActorOwnedInboxService
+from mobe.core.domain.messaging.inbox.contracts.ports import ReceiveMessageCommand
+from mobe.core.domain.messaging.inbox.links.zenoh_link import ZenohInboxEndpoint, encode_delivery_frame
 from tests.support.actor_hosts import new_actor_host
 
 
@@ -71,7 +71,7 @@ def test_rx_admission_does_not_wait_for_commit_and_never_forges_receipt(
         # This waits at an explicit protocol edge, not in the RX callback.
         coordinator.drain(timeout=3)
         endpoint.close()
-    from hyprial.daemon.impl.inbox.authority import InboxReadProjection
+    from mobe.core.domain.messaging.inbox.authority import InboxReadProjection
 
     assert InboxReadProjection(db).has_received(message.message_id)
 

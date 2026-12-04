@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hyprial.identity.impl.agents.home.readiness import (
+from mobe.core.runtime.agent.home.readiness import (
     BLOCKED,
     PASS,
     UNKNOWN,

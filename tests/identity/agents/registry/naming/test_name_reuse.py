@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentExistsError, AgentRegistry
-from hyprial.identity.impl.agents.actor.ports import (
+from mobe.core.domain.cells.kinds.agent import AgentExistsError, AgentRegistry
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     CreateAgentCommand,
     CreateTransferHostedAgentCommand,
     DestroyAgentCommand,
 )
-from hyprial.kernel import LifecycleMutationRequest
+from mobe.kernel import LifecycleMutationRequest
 
 from .conftest import NODE, OWNER
 
@@ -31,7 +31,7 @@ def _lifecycle(direction: str, ordinal: int, payload: object, token: str | None 
 def homed(tmp_path: Path):
     instance = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3", owner=OWNER, machine=NODE,
-        hyprial_home=tmp_path / "hyprial",
+        mobe_home=tmp_path / "mobe",
     )
     try:
         yield instance
@@ -59,6 +59,35 @@ def test_every_create_path_reuses_a_destroyed_name_as_a_new_agent(
         seen.add(agent.agent_id)
         registry.destroy("foo")
     assert registry.get("foo") is None
+
+
+@pytest.mark.usefixtures("id_form")
+def test_named_release_checks_owner_incarnation_and_preserves_default_binding(registry):
+    from dataclasses import replace
+    from mobe.identity import BindAgentCommand, ReleaseAgentCommand
+    from mobe.core.domain.cells.kinds.agent.registry.config_binding import AgentIncarnationMismatch
+    from mobe.kernel import canonical_agent_uri, member_actor_uri
+
+    original = registry.create("foo")
+    member_uri = canonical_agent_uri(OWNER, NODE, member_actor_uri("foo", "editor"))
+    release = _lifecycle("forward", 1, ReleaseAgentCommand("r", member_uri))
+    registry.destroy("foo")
+    current = registry.create("foo")
+    old, _, _ = registry.apply_lifecycle(
+        _lifecycle("forward", 0, BindAgentCommand("b", current.uri, "pi", "headless", "prior"))
+    )
+    active, _, _ = registry.apply_lifecycle(
+        _lifecycle("forward", 2, BindAgentCommand("b2", current.uri, "pi", "headless", "live"))
+    )
+    assert active.resource_token != old.resource_token
+    stale = _lifecycle("compensation", 3, ReleaseAgentCommand("r2", current.uri), old.resource_token)
+    rejected, _, _ = registry.apply_lifecycle(replace(stale, expected_entity_token=current.entity_token))
+    assert not rejected.changed
+    with pytest.raises(AgentIncarnationMismatch):
+        registry.apply_lifecycle(replace(release, expected_entity_token=original.entity_token))
+    receipt, _, _ = registry.apply_lifecycle(replace(release, expected_entity_token=current.entity_token))
+    assert not receipt.changed
+    assert registry.lifecycle_binding(current.uri)["sessionId"] == "live"
 
 
 @pytest.mark.usefixtures("id_form")
@@ -113,7 +142,7 @@ def test_the_registry_keeps_no_name_ledger(registry: AgentRegistry) -> None:
 def test_a_taken_name_names_destroy_as_the_way_to_reuse_it(
     registry: AgentRegistry, monkeypatch: pytest.MonkeyPatch, minting: bool
 ) -> None:
-    from hyprial.identity.impl.agents import addressing
+    from mobe.core.domain.cells.kinds.agent import addressing
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", minting)
     holder = registry.create("foo")
@@ -121,7 +150,7 @@ def test_a_taken_name_names_destroy_as_the_way_to_reuse_it(
         registry.create("foo")
     message = str(failure.value)
     assert holder.uri in message
-    assert "To reuse the name, destroy that agent first ('hyprial agent destroy foo'" in message
+    assert "To reuse the name, destroy that agent first ('mobe agent destroy foo'" in message
     assert "freezes" not in message
 
 

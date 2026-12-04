@@ -16,8 +16,8 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.onboarding.operations import journal
-from hyprial.kernel import DaemonRequestError, RequestPortError, ipc_errors
+from mobe.core.app.onboarding.operations import journal
+from mobe.kernel import DaemonRequestError, RequestPortError, ipc_errors
 from tests.daemon.onboarding.first_login.first_login_support import (
     DRIVER_THREAD,
     WIRE_THREAD,
@@ -292,7 +292,7 @@ def test_an_explicit_until_authenticated_is_the_default_behaviour(open_driven):
 
 
 def test_a_serving_or_owner_env_daemon_refuses_until_serving_before_the_port():
-    from hyprial.daemon.impl.request_catalog.onboarding.handlers import auth_login_begin
+    from mobe.core.edge.api.request_catalog.onboarding.handlers import auth_login_begin
 
     class OwnedApp:
         @property

@@ -10,12 +10,12 @@ from __future__ import annotations
 
 import inspect
 
-from hyprial.daemon.impl.application.actors.agents_admin import (
+from mobe.core.app.application.actors.agents_admin import (
     migration as agents_migration,
 )
-from hyprial.daemon.impl.ipc import router as ipc_router
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.daemon.impl.request_catalog.migration import ROUTER_ONLY_METHODS
+from mobe.core.edge.api.ipc import router as ipc_router
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.migration import ROUTER_ONLY_METHODS
 
 from .router_branches import disagreement, router_branch_names
 

@@ -27,14 +27,14 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore, ServiceGrantOrigin
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.service_grants import queries
-from hyprial.daemon.impl.service_grants.consumer import GrantConsumer, has_effective_grant
-from hyprial.daemon.impl.service_grants.consumer import keys as keys_module
-from hyprial.daemon.impl.service_grants.consumer import maintenance as maintenance_module
-from hyprial.daemon.impl.service_grants.consumer import startup as startup_module
-from hyprial.identity import org_space_name, read_user_provider_value
+from mobe.core.runtime.agent.desired_state import DesiredStateStore, ServiceGrantOrigin
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.service_grants import queries
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer, has_effective_grant
+from mobe.core.domain.cells.service_grants.consumer import keys as keys_module
+from mobe.core.domain.cells.service_grants.consumer import maintenance as maintenance_module
+from mobe.core.domain.cells.service_grants.consumer import startup as startup_module
+from mobe.identity import org_space_name, read_user_provider_value
 from tests.daemon.service_connect.support import FakeController
 from tests.daemon.service_grants.consumer.support import KEY_FIELD, ORG, SECRET, as_author, device_row, grantor
 from tests.daemon.service_grants.consumer_fixes.support import close, consumer_arguments, manager_for, world_at

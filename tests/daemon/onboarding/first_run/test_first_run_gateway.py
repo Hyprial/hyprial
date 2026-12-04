@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.onboarding.first_run import FirstRunStore
-from hyprial.identity import (
+from mobe.core.app.onboarding.first_run import FirstRunStore
+from mobe.identity import (
     OnboardingSubject,
     read_identity_snapshot,
     read_onboarding_subject,
@@ -27,7 +27,7 @@ from tests.daemon.onboarding.application.test_onboarding_gateways import (
 def test_bootstrap_status_does_not_mix_a_later_identity_with_the_receipt(
     tmp_path, monkeypatch
 ):
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     runtime, fake, gateway = _new_runtime(tmp_path)
     try:
         surface = _surface()

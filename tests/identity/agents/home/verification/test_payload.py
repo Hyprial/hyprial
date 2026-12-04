@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import AgentHomeAccessError
-from hyprial.identity.impl.agents.home.provisioner import HomePayloadFile, snapshot_home_payload
-from hyprial.identity.impl.agents.registry._base import AgentEntityConflict
+from mobe.identity import AgentHomeAccessError
+from mobe.core.runtime.agent.home.provisioner import HomePayloadFile, snapshot_home_payload
+from mobe.core.domain.cells.kinds.agent.registry._base import AgentEntityConflict
 
 
 def payload(tmp_path):
@@ -108,7 +108,7 @@ def test_missing_token_cannot_disable_fence(home_owner, tmp_path, token):
 
 def test_root_replacement_during_scan_is_partial(home_owner, tmp_path, monkeypatch):
     import shutil
-    from hyprial.identity.impl.agents.home import provisioner as module
+    from mobe.core.runtime.agent.home import provisioner as module
     registry, actor, agent = home_owner(configured=False)
     stage, expected = payload(tmp_path)
     home = Path(actor.materialise_landing_home(agent.actor, str(stage), expected_entity_token=agent.entity_token, expected_files=expected))
@@ -127,7 +127,7 @@ def test_root_replacement_during_scan_is_partial(home_owner, tmp_path, monkeypat
 def test_payload_snapshot_and_materialise_work_without_fwalk_and_reject_reparse(home_owner, tmp_path, monkeypatch):
     import os
     from types import SimpleNamespace
-    from hyprial.identity.impl.agents.home import provisioner as module
+    from mobe.core.runtime.agent.home import provisioner as module
 
     _registry, actor, agent = home_owner(configured=False)
     stage, expected = payload(tmp_path)

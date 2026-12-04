@@ -11,21 +11,21 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import DesiredState, DesiredStateStore
-from hyprial.daemon.impl.service_connect import ServiceManager
-from hyprial.daemon.impl.service_connect.models import CatalogEntry, ProtectedDevice
-from hyprial.daemon.impl.service_grants.consumer import GrantConsumer, keys, maintenance
-from hyprial.daemon.impl.service_grants.consumer.derive import DerivedGrant
-from hyprial.daemon.impl.service_grants.consumer.keys import KeyRow, Ledger, entry_id_for_grant
-from hyprial.daemon.impl.service_grants.consumer.maintenance import Snapshot, _OrgAnswer
-from hyprial.identity import SecretResolver
-from hyprial.kernel import ProcessFileLock, create_actor_host
+from mobe.core.runtime.agent.desired_state import DesiredState, DesiredStateStore
+from mobe.core.edge.services.service_connect import ServiceManager
+from mobe.core.edge.services.service_connect.models import CatalogEntry, ProtectedDevice
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer, keys, maintenance
+from mobe.core.domain.cells.service_grants.consumer.derive import DerivedGrant
+from mobe.core.domain.cells.service_grants.consumer.keys import KeyRow, Ledger, entry_id_for_grant
+from mobe.core.domain.cells.service_grants.consumer.maintenance import Snapshot, _OrgAnswer
+from mobe.identity import SecretResolver
+from mobe.kernel import ProcessFileLock, create_actor_host
 from tests.daemon.service_connect.support import FakeController, ManualScheduler, write_access
 
 
 @pytest.fixture
 def connection_world(tmp_path, monkeypatch):
-    monkeypatch.setenv("HYPRIAL_ACTOR_BACKEND", "reference-abi")
+    monkeypatch.setenv("MOBE_ACTOR_BACKEND", "reference-abi")
     host = create_actor_host()
     store = DesiredStateStore(tmp_path / "desired.json")
     consumer = GrantConsumer(

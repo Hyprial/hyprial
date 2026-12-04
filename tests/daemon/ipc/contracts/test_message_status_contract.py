@@ -4,16 +4,16 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.kernel import (
     DaemonRequestError,
     RequestPortError,
     daemon_request_once,
     ipc_errors,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 
 def test_message_status_is_declared_and_bound() -> None:
@@ -230,8 +230,8 @@ def test_message_status_cli_entries_round_trip_over_an_isolated_unix_socket(
 def test_message_status_schema_unchanged_and_documents_cell_refused_projection(
     tmp_path,
 ) -> None:
-    from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-    from hyprial.daemon.impl.request_catalog.message import status as status_catalog
+    from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+    from mobe.core.edge.api.request_catalog.message import status as status_catalog
 
     spec = METHOD_REGISTRY.get("message.status").spec
     assert list(spec.result_schema["properties"]["state"]["enum"]) == [

@@ -3,8 +3,8 @@
 ## Preconditions
 
 The runner uses two disposable daemon homes and builds both
-`hyprial-tailcat` and `hyprial-tailcat-labrelay` from this checkout's
-`sidecar/hyprial-tailcat` module with the repository's normal read-only,
+`mobe-tailcat` and `mobe-tailcat-labrelay` from this checkout's
+`sidecar/mobe-tailcat` module with the repository's normal read-only,
 trimmed Go build. It never resolves or executes a production sidecar binary.
 The Go toolchain required by the module must be available. Missing or broken
 build prerequisites are a failure because this is an isolated source gate,
@@ -18,7 +18,7 @@ Tailcat-forwarding isolation guard.
 Run the checkout's Python environment explicitly:
 
 ```sh
-PYTHONPATH=$PWD/src HYPRIAL_BIN=$PWD/.venv/bin/hyprial \
+PYTHONPATH=$PWD/src MOBE_BIN=$PWD/.venv/bin/mobe \
   uv run --locked --python 3.12 python \
   contract/e2e/run-remote-drop-no-rebuild.py
 ```
@@ -49,7 +49,7 @@ and the labrelay.
 
 ## Assertions
 
-- Both executables were built from `sidecar/hyprial-tailcat` in the checkout;
+- Both executables were built from `sidecar/mobe-tailcat` in the checkout;
   no ambient or production sidecar binary is used.
 - Before the drop, a real sidecar slot carries an acknowledged message between
   two nodes whose OrgFS directories have converged.

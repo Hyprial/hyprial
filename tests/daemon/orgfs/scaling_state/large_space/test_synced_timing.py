@@ -27,8 +27,8 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.composition.state.sync import VERIFY_BATCH
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state.sync import VERIFY_BATCH
 
 from ...runtime_state.support import Peers
 from ..synthetic import AUTHOR
@@ -37,9 +37,9 @@ from .test_runtime_open import _build
 
 @pytest.fixture(autouse=True)
 def _isolated_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "harness-state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _unverified(peer, space_id: str) -> int:
@@ -61,7 +61,7 @@ def _settle(state_dir: Path, space_id: str) -> int:
 
 
 def _covers(supplier, requester, space_id: str) -> bool:
-    from hyprial.daemon.impl.orgfs.sync import covers
+    from mobe.core.edge.adapters.storage.replicated_spaces.sync import covers
 
     mine = requester.fs.sync_host(space_id).read_vectors(("tree",))["tree"]
     theirs = supplier.fs.sync_host(space_id).read_vectors(("tree",))["tree"]

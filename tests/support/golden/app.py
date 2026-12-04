@@ -16,6 +16,10 @@ use.  Presence is the production ``_LocalPresence`` over ``RegisteredRoutes``
 (the raw tokens a node publishes for its registered session routes), so a
 registered local actor is present, as on a real node.
 
+The initial session fixtures have existing managed identities and workspaces.
+They enter through the registry before a scenario attaches its OrgFS source.
+The control goldens exercise new IPC creation after setup.
+
 Harness artifacts, i.e. recorded values that differ from a production home
 and that later slices must not preserve on purpose (``manifest.json`` repeats
 them under ``harnessArtifacts``):
@@ -52,29 +56,29 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark import LarkSdkGateway
-from hyprial.daemon.impl.application import DaemonApplication, _LocalPresence
-from hyprial.daemon.impl.configuration.identity import normalize_agent_recipient
-from hyprial.daemon.impl.inbox import (
+from mobe.core.edge.adapters.platform.lark import LarkSdkGateway
+from mobe.core.app.application import DaemonApplication, _LocalPresence
+from mobe.core.app.configuration.identity import normalize_agent_recipient
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     HoldPolicy,
     LocalFirstDeliveryTransport,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.links.io import (
+from mobe.core.domain.messaging.inbox.links.io import (
     CorrelatedInboxEventRouter,
     InboxDeliveryIoAdapter,
 )
-from hyprial.daemon.impl.pac.actors.daemon import DaemonPacNotificationSender
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.daemon.impl.user_agent import CREATED, PRESENT, run_user_agent_ensure
-from hyprial.daemon.impl.user_agent.local_target import bind_local_user_target
-from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
-from hyprial.identity.impl.agents import addressing
-from hyprial.identity import org_space_name
-from hyprial.kernel import canonical_agent_uri
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.domain.pac.actors.daemon import DaemonPacNotificationSender
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.cells.user_agent import CREATED, PRESENT, run_user_agent_ensure
+from mobe.core.domain.cells.user_agent.local_target import bind_local_user_target
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.cells.kinds.agent import addressing
+from mobe.identity import AgentConfig, org_space_name
+from mobe.kernel import canonical_agent_uri
+from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.support.golden.snapshot import Golden
 from tests.support.orgfs_fakes.app import OrgFsWithMeta
 from tests.support.actor_hosts import new_actor_host
@@ -269,7 +273,7 @@ def release_determinism() -> None:
 
     real = {"uuid4": _REAL_UUID4, "time": _REAL_TIME, "time_ns": _REAL_TIME_NS}
     for name, module in list(sys.modules.items()):
-        if not name.startswith("hyprial") or module is None:
+        if not name.startswith("mobe") or module is None:
             continue
         namespace = getattr(module, "__dict__", {})
         for attribute, value in list(namespace.items()):
@@ -297,7 +301,7 @@ def pin_determinism(
     monkeypatch.setattr(time, "time", clock.time)
     monkeypatch.setattr(time, "time_ns", clock.time_ns)
     for name, module in list(sys.modules.items()):
-        if not name.startswith("hyprial") or module is None:
+        if not name.startswith("mobe") or module is None:
             continue
         namespace = getattr(module, "__dict__", {})
         for attribute, value in list(namespace.items()):
@@ -454,7 +458,7 @@ def build_golden_daemon(
     # refactor, not addressing, so the harness pins the name form; release's
     # own suites cover the id-form default.  Listed under harnessArtifacts.
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", id_form)
-    monkeypatch.setenv("HYPRIAL_SENDER_AUTH_MODE", "enforce")
+    monkeypatch.setenv("MOBE_SENDER_AUTH_MODE", "enforce")
     del bypass, links
     gateway = ChatGateway()
     monkeypatch.setattr(
@@ -470,7 +474,7 @@ def build_golden_daemon(
         node_id=node,
         owner=OWNER,
         user_id=OWNER_UID,
-        hyprial_home=home,
+        mobe_home=home,
         **daemon_dependencies(),
     )
     try:
@@ -534,7 +538,11 @@ def build_golden_daemon(
             root=tmp_path,
         )
         for name in SESSIONS:
-            app.handle("agent.create", {"name": name})
+            workspace = Path(app._agent_session_domains.agent.resolve_workspace_path(name))
+            app.agents.create(
+                name, cwd=str(workspace), config=AgentConfig(str(workspace.parent / "config")).to_json(),
+            )
+            app._agent_session_domains.agent.prepare_workspace(name)
         if user_agent:
             assert run_user_agent_ensure(app) in (CREATED, PRESENT)
             assert bind_local_user_target(app)

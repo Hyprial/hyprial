@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon import DaemonApplication
-from hyprial.daemon.impl.provider_keys.api import AgentRef
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon import DaemonApplication
+from mobe.core.edge.adapters.provider.provider_key_management.api import AgentRef
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 SECRET = "sk-synthetic-sentinel-0123456789"
 KEY_ID = "pk." + "a" * 26
@@ -79,6 +79,14 @@ class FakeService:
             raise self.error
         return self.results[name]
 
+    def list_accounts(self, provider=None):
+        self.calls.append(('list_accounts', {'provider': provider}))
+        return {'providers': []}
+
+    def import_key(self, provider, secret):
+        self.calls.append(('import_key', {'provider': provider, 'secret': secret}))
+        return {'provider': provider, 'state': 'ready'}
+
     def login(self, **kwargs: Any) -> Any:
         return self._record("login", **kwargs)
 
@@ -86,7 +94,8 @@ class FakeService:
         return self._record("list_keys", **kwargs)
 
     def logout(self, **kwargs: Any) -> Any:
-        return self._record("logout", **kwargs)
+        self.calls.append(('logout', kwargs))
+        return {**kwargs, 'state': 'removed'}
 
     def rotate(self, **kwargs: Any) -> Any:
         return self._record("rotate", **kwargs)
@@ -127,7 +136,7 @@ def make_app(tmp_path) -> Any:
     app._ipc_peer = threading.local()
     app.owner = "alice"
     app.state_dir = tmp_path / "state"
-    app.hyprial_home = tmp_path / "home"
+    app.mobe_home = tmp_path / "home"
     return app
 
 
@@ -144,6 +153,7 @@ def resolver() -> FakeResolver:
 @pytest.fixture
 def app(tmp_path, service, resolver) -> Any:
     instance = make_app(tmp_path)
+    instance.provider_accounts = service
     instance._provider_key_service = service
     instance._provider_key_agent_resolver = resolver
     return instance

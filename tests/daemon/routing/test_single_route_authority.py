@@ -7,14 +7,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.kernel import DaemonRequestError
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.daemon.startup.test_startup_event_reconciliation import _native_application_source
 
 
-APPLICATION_ROOT = Path(__file__).resolve().parents[3] / 'src/hyprial'
+APPLICATION_ROOT = Path(__file__).resolve().parents[3] / 'src/mobe'
 
 
 def _native_route_tree() -> ast.Module:

@@ -3,7 +3,7 @@
 - 版本：v2，2026-10-14（从 [wp5.md](wp5.md) v2 拆出；并入评审 B2、B3、B4、B7 载体侧、B9 的 R3/R4）。总览、子包顺序与禁区见 wp5.md §1。
 - 分支：`wp5c/send-links`（可再分 `wp5c-pi`、`wp5c-codex`、`wp5c-claude` 三条，文件不相交，合并次序不限）。
 - 前置：WP5-A 合入集成分支（`contract.py`、`inbox/contracts/settlement.py`、`session.turn.started`、按 reportId 的 turn 去重、`settle_hint` 对 reply/event 答 ack）。
-- ⛔ 不改：WP5-A 的全部文件、`capabilities.py`（WP5-B）、`pi_harness_bridge.ts`（WP6）、`biz/`（含 `turn_pulse.py`）、`kernel/`、`links/`、`inbox/`。契约有缺口时停下报集成者。
+- ⛔ 不改：WP5-A 的全部文件、`capabilities.py`（WP5-B）、`pi_mobe.ts`（WP6）、`biz/`（含 `turn_pulse.py`）、`kernel/`、`links/`、`inbox/`。契约有缺口时停下报集成者。
 
 ## 1. 文件与行数预算（本分支实测）
 
@@ -95,7 +95,7 @@
 
 ### 4.1 信号
 
-- `claude.py` 的会话 hook 配置增加 `UserPromptSubmit`：`python -m hyprial.biz.impl.turn_pulse --signal-dir <turn_signal_dir>/start`（模块不改，timeout 5）。`SessionStart`/compact 不算模型 turn，不写 start 脉冲。
+- `claude.py` 的会话 hook 配置增加 `UserPromptSubmit`：`python -m mobe.core.app.turn_pulse --signal-dir <turn_signal_dir>/start`（模块不改，timeout 5）。`SessionStart`/compact 不算模型 turn，不写 start 脉冲。
 - 子目录 `<turn_signal_dir>/start/` 与 `<turn_signal_dir>/state/` 不被现有 `_pending_turn_signals` 的 `is_file()` 扫描收录；无新 CLI 选项。
 
 ### 4.2 adapter 与 loops
@@ -116,7 +116,7 @@
 
 ## 6. 测试清单
 
-运行与先红规则同 wp5.md §7。pi 测试沿用 `_pi_attach_support.py` 的 `SDK_AVAILABLE`；CI 设 `HYPRIAL_REQUIRE_PI_SDK=1`，缺 SDK 报 BLOCKED。
+运行与先红规则同 wp5.md §7。pi 测试沿用 `_pi_attach_support.py` 的 `SDK_AVAILABLE`；CI 设 `MOBE_REQUIRE_PI_SDK=1`，缺 SDK 报 BLOCKED。
 
 ### 6.1 pi：`tests/daemon/harnesses/pi/extension/test_pi_carrier_contract.py`
 
@@ -136,7 +136,7 @@
 | P10 | `test_extension_restart_boundary_is_recorded` | R3：同 epoch 10 次 poll 注入 kept 0 次；扩展重启（新会话）后该 pending 注入恰 1 次 | `AssertionError` |
 | G3p | `test_pi_attach_never_replies` | 文件无 `"message.reply"`、`finalAssistantText`、`failOutstanding`、`settleMessage`、`CODE_REPLY_UNAVAILABLE` | `AssertionError` |
 | G4p | `test_pi_attach_never_reads_the_body` | 文件无 `record.message` | `AssertionError` |
-| G5 | `test_no_prompt_promises_an_automatic_reply` | `src/hyprial` 下无 `sends your final reply back`、`your final reply is sent back` | `AssertionError` |
+| G5 | `test_no_prompt_promises_an_automatic_reply` | `src/mobe` 下无 `sends your final reply back`、`your final reply is sent back` | `AssertionError` |
 
 删除 `test_pi_reply_settlement.py`（8 条，全测回复结算）。改写 `test_pi_harness_attach_extension.py` 中 `test_settled_run_replies_with_final_assistant_text`、`test_one_settled_run_sends_exactly_one_reply_even_when_a_poll_overlaps`、`test_event_intent_is_acked_not_replied`、`test_reply_unavailable_is_benign_not_a_retry_storm`、`test_inject_retry_exhaustion_fails_outstanding_honestly`、`test_run_without_final_text_completes_with_honest_failure` 与断言注入含正文的 `test_injection_names_*` 两条。
 
@@ -174,20 +174,20 @@
 
 ## 7. 验收（WP5-C；可机检）
 
-1. `PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon/harnesses/pi/extension tests/daemon/harnesses/codex tests/daemon/channels tests/shell/cli/agents/claude -q` 通过；pi 部分在 `HYPRIAL_REQUIRE_PI_SDK=1` 下 skip 为 0。命名测试存在：P1–P10、G3p、G4p、G5、X1–X9、G3c、L1–L5 共 33 条（`grep -rhoE "def test_[a-z0-9_]+" <三个新文件> tests/shell/cli/agents/claude/test_hooks.py | sort -u` 含上表全部名字）。
+1. `PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon/harnesses/pi/extension tests/daemon/harnesses/codex tests/daemon/channels tests/shell/cli/agents/claude -q` 通过；pi 部分在 `MOBE_REQUIRE_PI_SDK=1` 下 skip 为 0。命名测试存在：P1–P10、G3p、G4p、G5、X1–X9、G3c、L1–L5 共 33 条（`grep -rhoE "def test_[a-z0-9_]+" <三个新文件> tests/shell/cli/agents/claude/test_hooks.py | sort -u` 含上表全部名字）。
 2. wp5.md §8 第 3–5 条同样执行。
 3. 以下 grep **无输出**：
-   - `grep -n '"message.reply"\|finalAssistantText\|failOutstanding\|settleMessage\|record.message\|CODE_REPLY_UNAVAILABLE' src/hyprial/daemon/impl/harnesses/pi/resources/pi_harness_attach.ts`
-   - `grep -n '"message.reply"\|_settle_reply_unavailable\|reply_lost\|item.get("message")' src/hyprial/daemon/impl/harnesses/codex/settlement.py src/hyprial/daemon/impl/harnesses/codex/carrier.py`
-   - `grep -rn "sends your final reply back\|your final reply is sent back" src/hyprial`
-   - `git diff --name-only <base>..HEAD -- src/hyprial/daemon/impl/harnesses/carrier/contract.py src/hyprial/daemon/impl/inbox src/hyprial/daemon/impl/runtime src/hyprial/daemon/impl/hooks src/hyprial/daemon/impl/application src/hyprial/daemon/impl/harnesses/capabilities.py src/hyprial/biz src/hyprial/kernel src/hyprial/daemon/impl/links`
+   - `grep -n '"message.reply"\|finalAssistantText\|failOutstanding\|settleMessage\|record.message\|CODE_REPLY_UNAVAILABLE' src/mobe/core/edge/adapters/harness/pi/resources/pi_harness_attach.ts`
+   - `grep -n '"message.reply"\|_settle_reply_unavailable\|reply_lost\|item.get("message")' src/mobe/core/edge/adapters/harness/codex/settlement.py src/mobe/core/edge/adapters/harness/codex/carrier.py`
+   - `grep -rn "sends your final reply back\|your final reply is sent back" src/mobe`
+   - `git diff --name-only <base>..HEAD -- src/mobe/core/runtime/harness/carrier/contract.py src/mobe/core/domain/messaging/inbox src/mobe/core/app/runtime src/mobe/core/app/hooks src/mobe/core/app/application src/mobe/core/runtime/harness/capabilities.py src/mobe/biz src/mobe/kernel src/mobe/core/app/links`
 4. 以下 grep **恰有输出**：
    - `grep -c '"message.settle_hint"' …/pi_harness_attach.ts` → `1`
    - `grep -c '"session.turn.started"\|"session.turn.ended"' …/pi_harness_attach.ts` → `2`
-   - `grep -n "class CarrierKept" src/hyprial/daemon/impl/harnesses/carrier/interactive_carrier_runtime.py` → 1 行
-   - `grep -n "KEPT" src/hyprial/daemon/impl/harnesses/carrier/codex_carrier_store.py` → ≥ 2 行（状态常量与 load 的跨 session 集合）
-   - `grep -n "UserPromptSubmit" src/hyprial/shell/impl/cli/commands/agent/runtime/claude.py` → 1 行
-   - `grep -c "session.turn.started" src/hyprial/daemon/impl/mcp/channel/adapter.py` → ≥ 1
+   - `grep -n "class CarrierKept" src/mobe/core/runtime/harness/carrier/interactive_carrier_runtime.py` → 1 行
+   - `grep -n "KEPT" src/mobe/core/runtime/harness/carrier/codex_carrier_store.py` → ≥ 2 行（状态常量与 load 的跨 session 集合）
+   - `grep -n "UserPromptSubmit" src/mobe/cli/commands/agent/runtime/claude.py` → 1 行
+   - `grep -c "session.turn.started" src/mobe/core/edge/api/mcp/channel/adapter.py` → ≥ 1
 5. `wc -l` 满足 §1；目录文件数满足 wp5.md §1.6。
 6. 先红证据与 PR 正文同 wp5.md §8 第 10、11 条。真实 pi TUI、codex TUI、Claude Code 联测（含 `UserPromptSubmit` 对 channel 推送 turn 是否触发）记 BLOCKED-on-WP8。
 

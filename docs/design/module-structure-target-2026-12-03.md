@@ -3,7 +3,7 @@
 - 日期：2026-12-03
 - 状态：负责人已同意方向，逐条待批；具体实现以源码、契约和测试证据为准
 - 前置：[架构边界与依赖规则](architecture-boundaries-2026-12-03.md)（PR #135）
-- 范围：`src/hyprial/` 的目标包结构、概念到代码的映射、迁移顺序，以及与在途开发线的先后
+- 范围：`src/mobe/` 的目标包结构、概念到代码的映射、迁移顺序，以及与在途开发线的先后
 
 ## 1. 为什么重排
 
@@ -31,7 +31,7 @@
 ## 3. 目标结构
 
 ```text
-src/hyprial/
+src/mobe/
   kernel/              两侧共用的底座：原语、本机 IPC、配置、日志、平台层（manysys）、
                        密码学原语、MethodSpec 与契约类型
   core/                daemon 侧全部；将来可独立成包
@@ -81,7 +81,13 @@ core/app ──> 全部（唯一选择具体实现的地方）
 | M7 | 具体实现只在 `core/app` 选择和组装 | A7 |
 | M8 | `edge/api` 的契约满足 A8（不泄漏实现类型与 harness/provider 细节） | A8 |
 
-`scripts/ci/check_module_boundaries.py` 已支持 daemon 内部的规则行（cell model 阶段 A/B 引入），M1–M7 按同样方式落地，新增违规不得增加。
+`scripts/ci/check_module_boundaries.py` 在同一静态导入图上执行既有 `intra/*` 和 M1–M7。#163 机械搬迁后的实现可以位于 `impl/`，也可以位于已归属模块下的其他路径。聚合目录只接纳登记的子模块。各具体 adapter 和 Cell kind 有各自的实现归属，同族实现不共享私有访问权限。顶层 CLI 与 GUI host 都是 M1 来源；根 `gui/` 沿用自己的 TypeScript 门禁。
+
+检查器用显式导出解析已确认的公共面和兼容面。包初始化文件、子树中的任意 `interface.py` 和内部延迟转发表本身不授予跨模块访问权限。经旧兼容面选中符号时，逐跳检查提供方和对应的父包初始化。普通包导入仅沿急切加载边检查。新的公共面负责其跨所有者转发，聚合公共面可以转发所属子模块已声明的公共符号。`core/app` 当前还经同一延迟转发表暴露声明和装配，待拆出独立的声明面后才能据此放行跨层引用。
+
+首次启用时，检查器从已发布的 #163 合并提交 `d331ad2ce369c5633663e5815b7772b6db834940` 扫描源码，并根据该提交与精确启用基点之间的 #167 `core/app` 文件迁移投影导入端点。`scripts/ci/module-boundary-baseline.json` 必须逐身份、逐次数等于该投影，并与候选树扫描相符。首份账本覆盖 664 个 M1–M7 身份、4,775 条 `public-face-bypass` 和 6 条 `reverse-domain`。
+
+M1–M7 以规则、来源模块和禁止的 selector 标识身份。两种直接导入违规以规则、来源模块和导入 selector 标识身份，selector 包含导入模块、所取符号、导入类型和延迟导出名（如有）；重复导入按次数登记。行列位置、诊断 target 和 witness 不参与比较。CI 使用可信事件基点的精确 SHA。仅已固定的首次启用基点可以缺少账本。其余基点直接读取已提交账本并检查只减不增。消失的违规若仍留在候选账本，门禁报 stale；删除账本记录后，报告列出相对基点减少的次数。无效 SHA、缺失的所需对象或无效账本均使门禁失败。
 
 ## 5. 关键决定说明
 
@@ -221,7 +227,7 @@ GLOSSARY 中对应条目在各自迁移 PR 中同步更新。
 
 | # | 问题 | 选项 | 定于 |
 |---|---|---|---|
-| Q1 | 交互端目录命名：仓库根已有 `gui/`（TypeScript 网页 UI），`src/hyprial/gui/` 会同名 | `cli/` + `gui/`；`cli/` + `gui_host/`；`shell/{cli,gui}` | 第 8 步前（第 0 步的骨架暂不建交互端） |
+| Q1 | 交互端目录命名：仓库根已有 `gui/`（TypeScript 网页 UI），`src/mobe/gui/` 会同名 | `cli/` + `gui/`；`cli/` + `gui_host/`；`shell/{cli,gui}` | 第 8 步前（第 0 步的骨架暂不建交互端） |
 | Q2 | GUI 会话 host 目前在自己的进程内提供 `request_http`（#2822 单一 Python host）。按 M1，HTTP 入口属于 `core/edge/api`，GUI host 若继续在进程内承载它，就要 import `core` | HTTP 入口回到 daemon 进程，GUI host 只反向代理；或接受 GUI host 依赖 `core/edge/api` 公共面，迁出时一起带走 | 第 4 步前 |
 | Q3 | `biz/service`、各处 `hooks`、`packaging` 的归属 | 迁移到对应步骤时逐项确认 | 各自的迁移步骤 |
 

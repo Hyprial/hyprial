@@ -11,8 +11,8 @@ from __future__ import annotations
 
 from pycrdt import Doc, Text
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.membership import (
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import (
     Accepted,
     Pending,
     Rejected,

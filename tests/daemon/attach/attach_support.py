@@ -3,7 +3,7 @@
 Every call goes through ``METHOD_REGISTRY.invoke``: the declared params and
 result schemas and the declared error codes are enforced exactly as the
 daemon's request dispatcher enforces them.  The golden daemon runs with
-``HYPRIAL_SENDER_AUTH_MODE=enforce``; an external harness reads through the
+``MOBE_SENDER_AUTH_MODE=enforce``; an external harness reads through the
 operator form (``from=user:<owner>`` with ``onBehalfOf``) here, which is the
 authenticated local path an attached harness has without a session.
 """
@@ -14,9 +14,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.cells.runtime.agents import CUSTODY_PARAM
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError
+from mobe.core.domain.cells.runtime.agents import CUSTODY_PARAM
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError
 from tests.support.golden.app import OWNER_USER
 
 __all__ = [

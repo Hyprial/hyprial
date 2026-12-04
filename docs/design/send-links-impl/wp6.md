@@ -1,10 +1,10 @@
 # WP6：CLI 与 MCP 工具面（规格）
 
 - 设计依据：[design-send-links-2026-10-14.md](../design-send-links-2026-10-14.md) §7、§8.2、§8.3、§9、§14
-- 缝：`src/hyprial/daemon/impl/links/ports.py`（WP0）
+- 缝：`src/mobe/core/app/links/ports.py`（WP0）
 - 分支：`wp6/send-links`，基于集成分支 `refactor/org-structure-constrain`
 - 依赖：WP0（已合）。IPC 返回形状依赖 WP2（link.*、top 的 W 与在途）、WP3（message.send/reply/read_body/pending.list）、WP4（top 的入站等待注入）、WP7（openRequestsFrom）。本包对这些形状**按本文 §2 的字段名编码并容忍缺失**，不等它们合并。
-- 规则：shell 只经 IPC，不 import `hyprial.daemon.impl.*`；结构门：每目录 ≤7 个直接文件，每文件 ≤1000 行。
+- 规则：shell 只经 IPC，不 import `mobe.core.app.*`；结构门：每目录 ≤7 个直接文件，每文件 ≤1000 行。
 
 ## 0. 基线读数（2026-10-14，本 worktree，HEAD 177929d26）
 
@@ -18,9 +18,9 @@
 
 | 文件 | 要点 |
 | --- | --- |
-| `src/hyprial/shell/impl/cli/commands/link/__init__.py` | 一行 docstring。 |
-| `src/hyprial/shell/impl/cli/commands/link/commands.py` | `link_app = typer.Typer(help=…, no_args_is_help=True)`；四个子命令 `list`、`stats`、`add`、`drop`，写法照 `commands/agent/grant.py` 与 `commands/message/outbox.py`：`services._execute(operation, json_output=…)`，operation 返回 `CliResult(data, render=…)`。方法名用 `IPC_LINK_LIST/STATS/ADD/DROP`（经 daemon 公共面导入，见 1.5）。`--from` 复用 `commands/message/send.py` 的 `_validate_from_identity` 回调；参数用 `_message_claim_params(source)` 组装，使 managed worker 的 `sessionRef` 照常携带。每个参数都写 `help=`。约 150 行。 |
-| `src/hyprial/shell/impl/cli/commands/link/render.py` | 纯函数：`render_link_list(data) -> str`、`render_link_stats(data) -> str`、`render_link_change(data) -> str`。只用 `output.tables.render_table` 与已有的时长格式（可从 `commands/daemon/top.py` 导入 `_format_top_age`）。缺失或类型不对的字段一律渲染为 `—`（U+2014）。不 print。约 150 行。 |
+| `src/mobe/cli/commands/link/__init__.py` | 一行 docstring。 |
+| `src/mobe/cli/commands/link/commands.py` | `link_app = typer.Typer(help=…, no_args_is_help=True)`；四个子命令 `list`、`stats`、`add`、`drop`，写法照 `commands/agent/grant.py` 与 `commands/message/outbox.py`：`services._execute(operation, json_output=…)`，operation 返回 `CliResult(data, render=…)`。方法名用 `IPC_LINK_LIST/STATS/ADD/DROP`（经 daemon 公共面导入，见 1.5）。`--from` 复用 `commands/message/send.py` 的 `_validate_from_identity` 回调；参数用 `_message_claim_params(source)` 组装，使 managed worker 的 `sessionRef` 照常携带。每个参数都写 `help=`。约 150 行。 |
+| `src/mobe/cli/commands/link/render.py` | 纯函数：`render_link_list(data) -> str`、`render_link_stats(data) -> str`、`render_link_change(data) -> str`。只用 `output.tables.render_table` 与已有的时长格式（可从 `commands/daemon/top.py` 导入 `_format_top_age`）。缺失或类型不对的字段一律渲染为 `—`（U+2014）。不 print。约 150 行。 |
 
 ### 1.2 shell：`commands/message/`（6 → 7 个文件，到上限）
 
@@ -28,39 +28,39 @@
 | --- | --- |
 | `commands/message/send.py` | 1）新增 `--summary`：`typer.Option(None, "--summary", help=…)`。**故意声明为可选**，缺失时由本地校验报 `SUMMARY_REQUIRED`（退出 1），不交给 click 报 usage error（退出 2，码 `INVALID_ARGUMENT`）。2）新增模块级纯函数 `_require_summary(value: str \| None) -> str`：`None`、去空白后为空 → `CliError(SUMMARY_REQUIRED, …)`；UTF-8 字节数 > `SUMMARY_MAX_BYTES` → `CliError(SUMMARY_REQUIRED, …, data={"summaryBytes": n, "maxBytes": 512})`；返回去首尾空白的值。在 `operation()` 里、任何 `_daemon_request` 之前调用，放在空 message 检查之前。3）参数加 `"summary": <值>`。4）新增 `_lift_hold(result) -> dict`：只做投影，不改 daemon 已有的键：若顶层没有 `queued`，置 `queued = any(d.queued for d in deliveries)`；若恰一个 delivery 且它 `queued: true` 且带 `reason`，并且顶层没有 `reason`，把它提到顶层（同 daemon 已对 `messageId` 做的单目标提升）。5）新增人读渲染 `_render_send(data) -> str`（见 §2.2）。6）`openRequestsFrom` 提示：非 `--json` 时，对每条带非空 `openRequestsFrom` 的 delivery（若 delivery 上没有，再看顶层）经 `output.warn` 打一行（见 §2.2）；`--json` 时 `warn` 本身静默，字段已在数据里。现有 `replyPathUnavailable` 的 warn 保留。预计 124 → 约 230 行。 |
 | `commands/message/reply.py` | 加 `--summary`（同上，可选声明 + 本地校验，复用 `send._require_summary`）。把调用改为 `def operation()`，在其中先校验 summary 再发 `message.reply`，参数加 `"summary"`。`LINK_RECLAIMED` 等 daemon 拒绝原样透传（`ok:false`，退出 1）。 |
-| `commands/message/read.py`（新建） | `@app.command("read")`，函数名 `read_body`（避免遮蔽内建 `read`）。参数：`message_id` 位置参数、`--from`（必填，`_validate_from_identity`）、`--json`。调用 `IPC_MESSAGE_READ_BODY`，参数 `{**_message_claim_params(source), "messageId": message_id}`。人读输出只写正文（§2.3）。help 写明「消费动作：daemon 记录 fetched；消息仍待回复，直到 reply 或 ack」；与 `hyprial query`（只读）分开，`query` 不改。约 70 行。 |
+| `commands/message/read.py`（新建） | `@app.command("read")`，函数名 `read_body`（避免遮蔽内建 `read`）。参数：`message_id` 位置参数、`--from`（必填，`_validate_from_identity`）、`--json`。调用 `IPC_MESSAGE_READ_BODY`，参数 `{**_message_claim_params(source), "messageId": message_id}`。人读输出只写正文（§2.3）。help 写明「消费动作：daemon 记录 fetched；消息仍待回复，直到 reply 或 ack」；与 `mobe query`（只读）分开，`query` 不改。约 70 行。 |
 
 ### 1.3 shell：`commands/daemon/top.py`
 
 - `_render_top` 在 `Q` 与 `STATE` 之间加三列：`W`、`OUT`、`INJQ`。取每行 actor 的 `capacityW`、`outboundInFlight`、`inboundAwaitingInjection`；字段缺失、为 `None`、或不是 `int`（`bool` 也算不是）时显示 `—`，不报错、不抛异常。
 - `--json` 不加占位：daemon 没给的键在 JSON 里依然没有。
 - `top_status` 的 docstring 补一句三列的来源与 `—` 的含义。443 → 约 465 行。
-- 字段由 daemon `top.snapshot`（`src/hyprial/daemon/impl/operations/top.py`）提供，**不在本包实现**：`capacityW`、`outboundInFlight` 由 WP2（来自 `LinkQueries.stats` 的 W 与在途出站合计），`inboundAwaitingInjection` 由 WP4（W 准入挡在 inbox、未注入的行数）。见 §6 对缝的建议。
+- 字段由 daemon `top.snapshot`（`src/mobe/core/app/operations/top.py`）提供，**不在本包实现**：`capacityW`、`outboundInFlight` 由 WP2（来自 `LinkQueries.stats` 的 W 与在途出站合计），`inboundAwaitingInjection` 由 WP4（W 准入挡在 inbox、未注入的行数）。见 §6 对缝的建议。
 
 ### 1.4 shell：注册与清单
 
 | 文件 | 要点 |
 | --- | --- |
-| `src/hyprial/shell/impl/cli/runtime/entry.py` | 导入 `from …commands.message.read import read_body`（放在 `reply` 导入之后，使 `read` 在注册顺序上落在 `reply` 与 `query` 之间，不影响 `test_transfer_registration_retains_its_original_slot_before_upgrade` 检查的 `down…gui` 切片）；导入 `link_app` 及四个子命令函数；在 group wiring 区 `app.add_typer(outbox_app, …)` 之后加 `app.add_typer(link_app, name="link")`；`__all__` 加 `link_app`、`link_list`、`link_stats`、`link_add`、`link_drop`、`read_body`。484 → 约 495 行。 |
+| `src/mobe/cli/runtime/entry.py` | 导入 `from …commands.message.read import read_body`（放在 `reply` 导入之后，使 `read` 在注册顺序上落在 `reply` 与 `query` 之间，不影响 `test_transfer_registration_retains_its_original_slot_before_upgrade` 检查的 `down…gui` 切片）；导入 `link_app` 及四个子命令函数；在 group wiring 区 `app.add_typer(outbox_app, …)` 之后加 `app.add_typer(link_app, name="link")`；`__all__` 加 `link_app`、`link_list`、`link_stats`、`link_add`、`link_drop`、`read_body`。484 → 约 495 行。 |
 | `tests/shell/entrypoints/test_shell_cli_entry.py` | `test_whole_registered_command_inventory_stays_on_native_app`：子集加 `"link"`、`"read"`、`"reply"`；**去掉 `"dispatch"`**（它与 `test_dispatch_is_not_a_top_level_command` 矛盾，是 §0 记录的基线红）。这是本包点名要更新的「命令清单」测试。 |
 | `tests/shell/cli/presentation/test_cli_help_inventory.py` | `test_help_inventory_matches_registered_top_level_tree` 的可见集合子集加 `"link"`、`"read"`；新增断言 `set(root.commands["link"].commands) == {"list", "stats", "add", "drop"}`（等值，冻住子命令）。 |
 | `tests/shell/cli/presentation/test_cli_help_coverage.py` | **不改**。所有新参数都写 `help=`，`_UNDOCUMENTED_BUDGET` 保持 54；若这项测试变红，说明漏写 help，修参数而不是改预算。 |
 
 ### 1.5 daemon 公共面：IPC 方法名经 facade 导出
 
-shell 不能 import `hyprial.daemon.impl.links.ports`（`scripts/ci/check_module_boundaries.py` 会拦）。在 `src/hyprial/daemon/interface.py` 的三处（`TYPE_CHECKING` 导入、`_FACADE_EXPORTS`、`__all__`）各加：`IPC_LINK_LIST`、`IPC_LINK_STATS`、`IPC_LINK_ADD`、`IPC_LINK_DROP`、`IPC_MESSAGE_READ_BODY`、`HOLD_REASONS`、`SUMMARY_MAX_BYTES`，都指向 `hyprial.daemon.impl.links.ports`。shell 用 `from hyprial.daemon import IPC_LINK_LIST, …`，在函数体内惰性导入（照 entry.py 对 `hyprial.daemon` 的现有写法），以免拖慢 CLI 启动。只加导出，不改行为。
+shell 不能 import `mobe.core.app.links.ports`（`scripts/ci/check_module_boundaries.py` 会拦）。在 `src/mobe/daemon/interface.py` 的三处（`TYPE_CHECKING` 导入、`_FACADE_EXPORTS`、`__all__`）各加：`IPC_LINK_LIST`、`IPC_LINK_STATS`、`IPC_LINK_ADD`、`IPC_LINK_DROP`、`IPC_MESSAGE_READ_BODY`、`HOLD_REASONS`、`SUMMARY_MAX_BYTES`，都指向 `mobe.core.app.links.ports`。shell 用 `from mobe.daemon import IPC_LINK_LIST, …`，在函数体内惰性导入（照 entry.py 对 `mobe.daemon` 的现有写法），以免拖慢 CLI 启动。只加导出，不改行为。
 
 ### 1.6 daemon IPC：注册 `link.*`
 
 ports.py 的注释写明「WP6 registers link.*」。`daemon/impl/ipc/` 已满 7 个文件，不新建文件：
 
-- `src/hyprial/daemon/impl/ipc/router.py`（850 行）：allow-list 加四个方法名（用 ports 常量，不写字面量）；dispatch 加一个分支 `if method in (IPC_LINK_LIST, IPC_LINK_STATS, IPC_LINK_ADD, IPC_LINK_DROP): return self._ipc_link(method, params, _trusted_message_origin=…)`；`_ipc_link` 约 30 行：
+- `src/mobe/core/edge/api/ipc/router.py`（850 行）：allow-list 加四个方法名（用 ports 常量，不写字面量）；dispatch 加一个分支 `if method in (IPC_LINK_LIST, IPC_LINK_STATS, IPC_LINK_ADD, IPC_LINK_DROP): return self._ipc_link(method, params, _trusted_message_origin=…)`；`_ipc_link` 约 30 行：
   - 链接服务取 `getattr(self, "_link_service", None)`（由 WP2 在 composition 里赋值）；为 `None` 时抛 `DaemonRequestError(DAEMON_NOT_READY, "link service is not wired")`。
   - `link.list`、`link.stats`：只读，与 `top.snapshot` 同级（只有本机 socket 能到）；`from` 只是 actor 选择器，按现有 canonical 解析，调用 `list_links(actor)` / `stats(actor)`，结果 `{"ok": True, **mapping}`。
   - `link.add`、`link.drop`：会改状态，主体用 `self._authenticated_message_caller(params, method=method, trusted_origin=…)` 取 `caller.subject`（与 `message.ack` 同一道门：actor 本人凭 session 围栏，或本机 owner 操作者），`peer` 用 `_required_string`，调用 `add(actor=…, peer=…)` / `drop(actor=…, peer=…)`。
 - 增长约 45 行，到 ~895 行，在 1000 行内。add/drop 的协议见 §6 建议 1。
 
-### 1.7 MCP：`src/hyprial/daemon/impl/mcp/server.py` 与 channel adapter
+### 1.7 MCP：`src/mobe/core/edge/api/mcp/server.py` 与 channel adapter
 
 | 文件 | 要点 |
 | --- | --- |
@@ -68,7 +68,7 @@ ports.py 的注释写明「WP6 registers link.*」。`daemon/impl/ipc/` 已满 7
 | `daemon/impl/mcp/channel/adapter.py` | `harness_reply(message_id, summary, message)` 透传 summary（427 → ~430 行）。`harness_read_body` 不经 channel adapter，与 `harness_send` 一样走 `invoke`。 |
 | `daemon/impl/harnesses/turn_delivery/channel/worker_channel.py` | `WORKER_HARNESS_TOOLS` 加 `"harness_read_body"`。不加的话 headless worker 调用它会卡在无人应答的权限确认上。 |
 | `shell/impl/cli/commands/agent/runtime/claude.py` | `_CLAUDE_HARNESS_TOOLS` 加 `"harness_read_body"`（interactive 的允许列表）。 |
-| `daemon/impl/harnesses/pi/resources/pi_harness_bridge.ts` | pi 的同名工具面与 MCP 对等（R18）：`harness_send` 的 `to` 改为 `Type.Union([Type.String(), Type.Array(Type.String(), {minItems: 1})])`，字符串包成数组；加必填 `summary`；`harness_reply` 加必填 `summary`；新增 `harness_read_body`（`invoke("message.read_body", {messageId}, true)`）。214 → 约 245 行。若评审裁定它归 WP5，本行整体移交，§3 的 T15 随之移交。 |
+| `daemon/impl/harnesses/pi/resources/pi_mobe.ts` | pi 的同名工具面与 MCP 对等（R18）：`harness_send` 的 `to` 改为 `Type.Union([Type.String(), Type.Array(Type.String(), {minItems: 1})])`，字符串包成数组；加必填 `summary`；`harness_reply` 加必填 `summary`；新增 `harness_read_body`（`invoke("message.read_body", {messageId}, true)`）。214 → 约 245 行。若评审裁定它归 WP5，本行整体移交，§3 的 T15 随之移交。 |
 
 ### 1.8 契约与已有测试的同步（不同步 CI 必红）
 
@@ -81,9 +81,9 @@ ports.py 的注释写明「WP6 registers link.*」。`daemon/impl/ipc/` 已满 7
 | `tests/shell/cli/communication/test_cli_from_validation.py` | 所有 `send`、`reply` 调用加 `--summary`（第 45、169、170 行附近）。 |
 | `tests/daemon/channels/mcp/contracts/test_mcp_daemon_alignment.py` | 三处 `harness_send` 调用加 `summary`（第 210、253、282 行附近）。 |
 | `tests/daemon/channels/mcp/contracts/test_mcp_channel.py` | 工具名集合加 `"harness_read_body"`；`harness_reply` 调用补 summary。文件现 901 行，只允许个位数增长。 |
-| `tests/daemon/harnesses/pi/extension/test_pi_harness_bridge_extension.py` | 工具清单断言加 `harness_read_body`；send/reply 调用补 summary。 |
+| `tests/daemon/harnesses/pi/extension/test_pi_mobe_extension.py` | 工具清单断言加 `harness_read_body`；send/reply 调用补 summary。 |
 
-不在本包：`src/hyprial/skills/hyprial-ops/SKILL.md`、`src/hyprial/daemon/impl/squire/SKILL-template.md` 里的 `hyprial send` 示例（WP8）；`contract/wire` 的 summary golden（WP8）；`hyprial outbox list` 的原因与等待时长列（design §9 列了，但 outbox.list 是通用渲染，原因字段由 WP2 写进行内即可透传；本包不做专门渲染）。
+不在本包：`src/mobe/skills/mobe-ops/SKILL.md`、`src/mobe/core/app/squire/SKILL-template.md` 里的 `mobe send` 示例（WP8）；`contract/wire` 的 summary golden（WP8）；`mobe outbox list` 的原因与等待时长列（design §9 列了，但 outbox.list 是通用渲染，原因字段由 WP2 写进行内即可透传；本包不做专门渲染）。
 
 ### 1.9 结构核对（实施后必须成立）
 
@@ -102,11 +102,11 @@ ports.py 的注释写明「WP6 registers link.*」。`daemon/impl/ipc/` 已满 7
 
 通用约定（`AGENTS.md` CLI 输出一节）：结果只经 `CliResult`；`--json` 时 stdout 恰好一个 JSON 对象且带 `ok`；`ok:false` 退出 1；提示与警告经 `output.warn` 走 stderr，`--json` 下静默。参数缺失、类型错（click usage error）退出 2。daemon 不可达沿用 `DAEMON_UNAVAILABLE`，退出 1。
 
-### 2.1 `hyprial link`
+### 2.1 `mobe link`
 
 所有子命令的 `--from <actor>` 必填，接受注册别名或 canonical URI（`_validate_from_identity`：裸名先经 `agent.resolve` 核实；daemon 不可达时 fail-open）。
 
-**`hyprial link list --from <actor> [--json]`** → `link.list`，参数 `{"from", "sessionRef"?}`。
+**`mobe link list --from <actor> [--json]`** → `link.list`，参数 `{"from", "sessionRef"?}`。
 
 期望 daemon 返回（WP2 实现 `LinkQueries.list_links` 的建议形状；CLI 对每个键都容忍缺失）：
 
@@ -129,7 +129,7 @@ agent:op:n2:carol   pending      —     —          regular    —
 
 `agent links a/b`：a 是 state 为 established 的条数，b 是 k。owner 行恒在第一行（design §3.2）；daemon 没给 `owner` 时这一行不画。`--json`：daemon 结果原样，带 `ok`。退出码：0；daemon 拒绝时 1。
 
-**`hyprial link stats --from <actor> [--json]`** → `link.stats`。期望形状（WP2 `LinkQueries.stats`）：
+**`mobe link stats --from <actor> [--json]`** → `link.stats`。期望形状（WP2 `LinkQueries.stats`）：
 
 ```json
 {"ok": true, "actor": "…", "nActive": 23, "k": 4, "W": 6, "wTarget": 8,
@@ -149,21 +149,21 @@ agent:op:n1:bob   30s      45s   2     1
 
 缺失的量显示 `—`。退出码同上。
 
-**`hyprial link add <peer> --from <actor> [--json]`** → `link.add`，参数 `{"from", "sessionRef"?, "peer"}`。期望返回 `{"ok": true, "actor", "peer", "state": "pending"|"established", "revision"?}`。人读：`link agent:…:alice -> agent:…:bob: pending (waiting for the peer to reference back)`，或 `…: established`。若 daemon 返回 `queued: true, reason`（例如自身满了），按 hold 渲染（与 §2.2 相同的 hold 文案）。退出码：0（含 pending 与 hold）；`ok:false` 时 1。
+**`mobe link add <peer> --from <actor> [--json]`** → `link.add`，参数 `{"from", "sessionRef"?, "peer"}`。期望返回 `{"ok": true, "actor", "peer", "state": "pending"|"established", "revision"?}`。人读：`link agent:…:alice -> agent:…:bob: pending (waiting for the peer to reference back)`，或 `…: established`。若 daemon 返回 `queued: true, reason`（例如自身满了），按 hold 渲染（与 §2.2 相同的 hold 文案）。退出码：0（含 pending 与 hold）；`ok:false` 时 1。
 
-**`hyprial link drop <peer> --from <actor> [--json]`** → `link.drop`。期望返回 `{"ok": true, "actor", "peer", "state": "reclaimed", "drained": n}`。人读：`dropped link agent:…:alice -> agent:…:bob; drained 2 pending request(s) as ack`（`drained` 缺失时省略后半句）。退出码同上。
+**`mobe link drop <peer> --from <actor> [--json]`** → `link.drop`。期望返回 `{"ok": true, "actor", "peer", "state": "reclaimed", "drained": n}`。人读：`dropped link agent:…:alice -> agent:…:bob; drained 2 pending request(s) as ack`（`drained` 缺失时省略后半句）。退出码同上。
 
-### 2.2 `hyprial send` 与 `hyprial reply`
+### 2.2 `mobe send` 与 `mobe reply`
 
 ```
-hyprial send --from <actor> --to <target> [--to …] --summary <text> [--topic] [--conversation]
+mobe send --from <actor> --to <target> [--to …] --summary <text> [--topic] [--conversation]
              [--reply-to] [--file …] [--image …] [--on-behalf-of] [--json] <message…>
-hyprial reply <messageId> --from <actor> --summary <text> [--on-behalf-of] [--json] <message…>
+mobe reply <messageId> --from <actor> --summary <text> [--on-behalf-of] [--json] <message…>
 ```
 
 - `--summary`：必填（语义上），≤512 UTF-8 字节，不截断。缺失、全空白、超长 → 本地 `SUMMARY_REQUIRED`，**不发任何 `message.send`/`message.reply` IPC**，退出 1。
   - `--json`：`{"ok": false, "code": "SUMMARY_REQUIRED", "error": "…"}`；超长时多 `"data": {"summaryBytes": n, "maxBytes": 512}`。
-  - 人读：stderr 一行 `hyprial: --summary is required (at most 512 UTF-8 bytes)`；超长时 `hyprial: --summary is 731 bytes; at most 512 UTF-8 bytes`。
+  - 人读：stderr 一行 `mobe: --summary is required (at most 512 UTF-8 bytes)`；超长时 `mobe: --summary is 731 bytes; at most 512 UTF-8 bytes`。
 - IPC 参数：`message.send` 新增 `"summary"`；`message.reply` 新增 `"summary"`。其余不变。
 
 `send` 返回的 `--json`（daemon 结果 + `_lift_hold` 投影）：
@@ -195,27 +195,27 @@ failed  agent:op:n3:dave    —       LINK_UNKNOWN
 `openRequestsFrom`（WP7 提供）：非 `--json` 时，对每个带非空 `openRequestsFrom` 的 delivery，stderr 打一行：
 
 ```
-hyprial: you have pending request(s) from agent:op:n1:bob: 9a0b…, 1c2d…; if this is a reply, use 'hyprial reply <messageId>'
+mobe: you have pending request(s) from agent:op:n1:bob: 9a0b…, 1c2d…; if this is a reply, use 'mobe reply <messageId>'
 ```
 
 字段只在顶层时，X 取唯一目标；多目标时 X 写 `the target`。字段缺失或为空列表时什么也不打。消息照发，退出码不受影响。`--json` 下不打（字段在数据里）。
 
 `reply` 人读：沿用通用渲染（不改）；`--json` 原样。`LINK_RECLAIMED` 是 daemon 的 `ok:false`，退出 1。
 
-### 2.3 `hyprial read`
+### 2.3 `mobe read`
 
 ```
-hyprial read <messageId> --from <actor> [--json]
+mobe read <messageId> --from <actor> [--json]
 ```
 
 - IPC：`message.read_body`，参数 `{"from", "sessionRef"?, "messageId"}`。
 - 期望返回（WP3）：`{"ok": true, "messageId", "sender", "summary", "body": "<utf-8 text>", "bodyBytes": n, "fetched": true}`。
 - 人读：stdout **只有正文**，逐字节写出（`CliResult` 的 render 返回 `body` 字符串；`_print_human` 原样写并补末尾换行）。不加标题、不加 summary，便于管道。正文为空时输出空行。返回里没有 `body` 字符串时（例如 WP3 对二进制正文给的是别的键），stdout 写 `<body not text: N bytes; use --json>`。
 - `--json`：daemon 结果原样，带 `ok`。
-- 语义：消费动作，daemon 记录 fetched（WP3 负责）；**不 ack、不改变 pending**，可重复读。`hyprial query` 保持只读，不调用 `message.read_body`。
+- 语义：消费动作，daemon 记录 fetched（WP3 负责）；**不 ack、不改变 pending**，可重复读。`mobe query` 保持只读，不调用 `message.read_body`。
 - 退出码：0；消息不存在或无权读时 daemon `ok:false`/错误码，退出 1；缺 messageId 或 `--from` 退出 2。
 
-### 2.4 `hyprial top`
+### 2.4 `mobe top`
 
 - 表头：`ACTOR RT PID [CPU%] RSS CPUTIME UPTIME TURNS AVG5 IDLE Q W OUT INJQ STATE`。
 - `W` ← actor 行的 `capacityW`；`OUT` ← `outboundInFlight`；`INJQ` ← `inboundAwaitingInjection`。不是 int 时显示 `—`。
@@ -257,21 +257,21 @@ hyprial read <messageId> --from <actor> [--json]
 | T7 | daemon 已给顶层 `queued`/`reason` 时 CLI 不覆盖（投影是幂等的）；多目标部分 hold → 顶层 `queued: true`，没有顶层 `reason` | 现状没有顶层 `queued` | 同上 |
 | T8 | hold 的人读：stdout 含 `held`、目标、`LINK_SELF_FULL`，最后一行是 `the daemon retries delivery itself; do not resend`；全部已投递时没有这行 | 现状是通用 Pretty 渲染，没有这行 | 同上 |
 | T9 | `ok:false` + `code: LINK_UNKNOWN` → 退出 1，JSON 原样（hold 与拒绝分开） | 现状已是退出 1；此条作为护栏，开始时可能就是绿的，PR 里注明「护栏，非先红」 | 同上 |
-| T10 | `openRequestsFrom`：delivery 上带 `["m1","m2"]` → 非 json 时 stderr 恰好一行，含目标、`m1`、`m2`、`hyprial reply`；`--json` 时 stderr 为空，字段在 stdout JSON 里；字段缺失或为 `[]` → stderr 为空 | 现状 stderr 为空（断言含 `m1` 失败） | 同上 |
-| T11 | `read` 的消费语义：`hyprial read m1 --from <canonical>` 只发一次 IPC，方法名 `== IPC_MESSAGE_READ_BODY`，参数 `{"from", "messageId": "m1"}`；人读 stdout 恰好是 `body + "\n"`（含多行与非 ASCII 正文），没有 summary 与标题；`--json` 原样带 `ok`；没有 `body` 键时 stdout 是 `<body not text: N bytes; use --json>` | 现状 `read` 不存在，退出 2（`No such command`） | `tests/shell/cli/links/test_cli_read.py` |
-| T12 | `read` 与 `query` 分开：调用 `hyprial query …` 时 fake daemon 从不收到 `message.read_body`；`read --help` 文本含 `fetched` 与 `reply or ack` | 现状 `read --help` 退出 2 | 同上 |
-| T13 | `link list/stats/add/drop`：各自发出对应 IPC 常量与参数（`from`、`peer`）；`HYPRIAL_WORKER_ACTOR`/`HYPRIAL_WORKER_SESSION_REF` 与 `--from` 一致时带 `sessionRef`；人读 `list` 含 owner 行、`k 4`、`W 6`、表头；JSON 原样；`add` 的 hold 返回按 hold 渲染、退出 0；`ok:false` 退出 1 | 现状 `link` 不存在，退出 2 | `tests/shell/cli/links/test_cli_link.py` |
+| T10 | `openRequestsFrom`：delivery 上带 `["m1","m2"]` → 非 json 时 stderr 恰好一行，含目标、`m1`、`m2`、`mobe reply`；`--json` 时 stderr 为空，字段在 stdout JSON 里；字段缺失或为 `[]` → stderr 为空 | 现状 stderr 为空（断言含 `m1` 失败） | 同上 |
+| T11 | `read` 的消费语义：`mobe read m1 --from <canonical>` 只发一次 IPC，方法名 `== IPC_MESSAGE_READ_BODY`，参数 `{"from", "messageId": "m1"}`；人读 stdout 恰好是 `body + "\n"`（含多行与非 ASCII 正文），没有 summary 与标题；`--json` 原样带 `ok`；没有 `body` 键时 stdout 是 `<body not text: N bytes; use --json>` | 现状 `read` 不存在，退出 2（`No such command`） | `tests/shell/cli/links/test_cli_read.py` |
+| T12 | `read` 与 `query` 分开：调用 `mobe query …` 时 fake daemon 从不收到 `message.read_body`；`read --help` 文本含 `fetched` 与 `reply or ack` | 现状 `read --help` 退出 2 | 同上 |
+| T13 | `link list/stats/add/drop`：各自发出对应 IPC 常量与参数（`from`、`peer`）；`MOBE_WORKER_ACTOR`/`MOBE_WORKER_SESSION_REF` 与 `--from` 一致时带 `sessionRef`；人读 `list` 含 owner 行、`k 4`、`W 6`、表头；JSON 原样；`add` 的 hold 返回按 hold 渲染、退出 0；`ok:false` 退出 1 | 现状 `link` 不存在，退出 2 | `tests/shell/cli/links/test_cli_link.py` |
 | T14 | `link` 渲染对缺失字段的容忍：只给 `{"ok": true}` 时 `list` 与 `stats` 人读都不抛异常、含 `—`；`links` 行缺 `cwnd` 时该格为 `—` | 现状 `render` 模块不存在（`ImportError`） | 同上 |
 | T15 | top 字段缺失时的占位：现有 `_snapshot()` 不带三个新字段 → 表头含 `W`、`OUT`、`INJQ`，每行这三格都是 `—`，退出 0；带 `capacityW: 6, outboundInFlight: 2, inboundAwaitingInjection: 0` 时显示 `6 2 0`（0 不能显示成 `—`）；值为 `None`、`"6"` 或 `True` 时显示 `—`；`--json` 不出现这三个键 | 现状表头没有 `W`（断言失败） | `tests/shell/cli/lifecycle/test_cli_top.py`（追加；该目录已满 7 个文件，不能新建） |
 | T16 | MCP 多目标包装：用 `contract/mcp-tools/run.py` 同款的 fake factory 与 `InMemoryTransport`：`to="agent:a"` → IPC `to == ["agent:a"]`；`to=["agent:a","agent:b"]` → 原样；`to=[]` 与 `to=[""]` 是工具错误且零 IPC；缺 `summary` 是工具错误且零 IPC；`summary` 出现在 IPC 参数里 | 现状列表 `to` 被 schema 拒绝（`is_error`），缺 summary 照发 | `tests/daemon/channels/mcp/links/test_mcp_send_links.py` |
 | T17 | MCP `harness_read_body`：工具存在；调用发出 `message.read_body`、`{"messageId"}`、mutation=True；`harness_reply` 带 summary；`harness_read` 原样透传 fake 返回的 `{"messages": [{"summary": "s", "bodyBytes": 9}]}`，不加 `payload` | 现状工具不存在（`list_tools` 里没有） | 同上 |
 | T18 | 允许列表：`"harness_read_body" in WORKER_HARNESS_TOOLS` 且 `in _CLAUDE_HARNESS_TOOLS` | 现状不在 | 同上 |
-| T19 | pi 桥工具面对等：注册的工具含 `harness_read_body`；`harness_send` 带数组 `to` 时原样、字符串时包成数组；`summary` 进入 `message.send` 参数 | 现状工具清单断言失败 | `tests/daemon/harnesses/pi/extension/test_pi_harness_bridge_extension.py`（追加） |
+| T19 | pi 桥工具面对等：注册的工具含 `harness_read_body`；`harness_send` 带数组 `to` 时原样、字符串时包成数组；`summary` 进入 `message.send` 参数 | 现状工具清单断言失败 | `tests/daemon/harnesses/pi/extension/test_pi_mobe_extension.py`（追加） |
 | T20 | daemon `link.*` 路由：四个方法在 router allow-list 里，且就是 ports 常量（`assert IPC_LINK_LIST in <allow-list>`）；`_link_service` 为 None → `DAEMON_NOT_READY`；注入假服务（实现 `list_links`/`stats`/`add`/`drop`）后 `link.list` 返回 `{"ok": True, **mapping}`；`link.add` 在 caller 未通过 `_authenticated_message_caller` 时被拒，且不调用 `add` | 现状 `METHOD_NOT_FOUND` | `tests/daemon/ipc/links/test_link_ipc_routes.py` |
 | T21 | 命令清单：`test_whole_registered_command_inventory_stays_on_native_app` 子集含 `link`、`read`、`reply`，不含 `dispatch`；`test_help_inventory_matches_registered_top_level_tree` 的 `link` 子命令集合等于 `{"list","stats","add","drop"}` | 前者现状本就红（dispatch，见 §0）；加 `link` 后在实现前仍红；后者 `KeyError: 'link'` | `tests/shell/entrypoints/test_shell_cli_entry.py`、`tests/shell/cli/presentation/test_cli_help_inventory.py` |
 | T22 | help 覆盖：`test_undocumented_parameters_do_not_grow` 保持 54 | 新参数漏写 help 时变红 | `tests/shell/cli/presentation/test_cli_help_coverage.py`（不改，只跑） |
 | T23 | MCP 契约脚本：`mcp-tools: PASS 32/32` | 现状输出 `31/31` | `contract/mcp-tools/run.py` + `tests/shell/compatibility/test_unreachable_surface_retirement.py` |
-| T24 | 模块边界：shell 不 import `hyprial.daemon.impl`（`check_module_boundaries.py` 通过）；`from hyprial.daemon import IPC_LINK_LIST, IPC_MESSAGE_READ_BODY, HOLD_REASONS, SUMMARY_MAX_BYTES` 可用，且与 ports 中的对象是同一个（`is`） | 现状 `AttributeError` | `tests/shell/cli/links/test_cli_link.py`（facade 断言一条） |
+| T24 | 模块边界：shell 不 import `mobe.core.app`（`check_module_boundaries.py` 通过）；`from mobe.daemon import IPC_LINK_LIST, IPC_MESSAGE_READ_BODY, HOLD_REASONS, SUMMARY_MAX_BYTES` 可用，且与 ports 中的对象是同一个（`is`） | 现状 `AttributeError` | `tests/shell/cli/links/test_cli_link.py`（facade 断言一条） |
 
 已有测试同步（§1.8 所列文件）不算新测试，但必须全绿。
 
@@ -286,11 +286,11 @@ hyprial read <messageId> --from <actor> [--json]
 4. `uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py` 与 `… check_module_boundaries.py` 退出 0。
 5. `uv run python contract/mcp-tools/run.py` 输出恰为 `mcp-tools: PASS 32/32`。
 6. `./contract/run-all.sh --isolated-only` 退出 0（含 cli-blackbox 新增的 `isolated send without summary fails locally`）。
-7. `grep -rn "hyprial.daemon.impl" src/hyprial/shell/impl/cli/commands/link src/hyprial/shell/impl/cli/commands/message/read.py` 无输出。
-8. `grep -n '"link\.\(list\|stats\|add\|drop\)"\|"message.read_body"' src/hyprial/shell src/hyprial/daemon/impl/ipc/router.py src/hyprial/daemon/impl/mcp/server.py` 无输出（方法名只用常量；ts 文件除外，它不能导入 Python 常量，由 T19 守）。
-9. 结构计数：`find src/hyprial/shell/impl/cli/commands/message -maxdepth 1 -type f | wc -l` ≤ 7；`wc -l` 下 `send.py`、`top.py`、`router.py`、`server.py`、`entry.py` 都 ≤ 1000。
+7. `grep -rn "mobe.core.app" src/mobe/cli/commands/link src/mobe/cli/commands/message/read.py` 无输出。
+8. `grep -n '"link\.\(list\|stats\|add\|drop\)"\|"message.read_body"' src/mobe/shell src/mobe/core/edge/api/ipc/router.py src/mobe/core/edge/api/mcp/server.py` 无输出（方法名只用常量；ts 文件除外，它不能导入 Python 常量，由 T19 守）。
+9. 结构计数：`find src/mobe/cli/commands/message -maxdepth 1 -type f | wc -l` ≤ 7；`wc -l` 下 `send.py`、`top.py`、`router.py`、`server.py`、`entry.py` 都 ≤ 1000。
 10. 「本地即报」在无 daemon 的已初始化隔离 home 上成立：由第 6 条中 cli-blackbox 的 `isolated send without summary fails locally` 检查判定（`code == "SUMMARY_REQUIRED"`，不是 `DAEMON_UNAVAILABLE`，退出 1）。
-11. `hyprial --help`、`hyprial help --json` 列出 `link` 与 `read`；`hyprial link --help` 列出四个子命令。
+11. `mobe --help`、`mobe help --json` 列出 `link` 与 `read`；`mobe link --help` 列出四个子命令。
 
 ## 5. 要留的证据
 
@@ -300,7 +300,7 @@ hyprial read <messageId> --from <actor> [--json]
 2. **后绿**：实现提交上同一命令的输出，以及第 2–6 条命令的尾行（ruff、结构门、边界门、`mcp-tools: PASS 32/32`、`run-all.sh --isolated-only`）。
 3. **人读样例**：用 fake daemon（测试里的数据）跑出的 `link list`、`link stats`、hold 情形的 `send`、`read`、缺字段的 `top` 的 stdout 原文各一段，证明 §2 的形状。
 4. **基线对照**：§0 的基线红（dispatch）在本 PR 转绿，写明是因为清单测试更新，不是改了 dispatch 行为。
-5. PR 正文必须有两行：`Contract-Impact: …`（`harness_send`/`harness_reply` 参数、新 MCP 工具、`message.send` 结果新增顶层 `queued`/`reason` 投影、新 IPC `link.*`；wire golden 与 skill 由 WP8 同步）与 `Skill-Impact: deferred to WP8 (hyprial-ops send section, squire SKILL-template send examples, MCP tool docs)`。
+5. PR 正文必须有两行：`Contract-Impact: …`（`harness_send`/`harness_reply` 参数、新 MCP 工具、`message.send` 结果新增顶层 `queued`/`reason` 投影、新 IPC `link.*`；wire golden 与 skill 由 WP8 同步）与 `Skill-Impact: deferred to WP8 (mobe-ops send section, squire SKILL-template send examples, MCP tool docs)`。
 6. 未实测项显式标注：真实 daemon 上 link 与 hold 的端到端行为 **BLOCKED**（等 WP2–WP4 接线；由 WP8 E2E 覆盖）；不能用 fake 结果当 PASS。
 
 ## 6. 对缝的建议（评审与 WP0/WP2/WP3/WP7 负责人参考）
@@ -312,7 +312,7 @@ hyprial read <messageId> --from <actor> [--json]
 5. **SUMMARY_REQUIRED 的 data 键**。ports 写「measured size in data」但没给键名。本包用 `{"summaryBytes", "maxBytes"}`；请 WP3 采用同名，使 CLI 本地报错与 daemon 报错形状一致。
 6. **`openRequestsFrom` 的位置**。设计写的是 send 返回字段，但没说在顶层还是在每个 delivery。fan-out 时只有放在每个 delivery 上才知道是谁的待回复请求。建议 WP7 放在 delivery 上，值是 messageId 列表；CLI 两处都读。
 7. **top.snapshot 的三个字段没有归属**。README 的 WP 表里没有任何包负责改 `daemon/impl/operations/top.py`。建议：WP2 加 `capacityW`、`outboundInFlight`，WP4 加 `inboundAwaitingInjection`，字段名按本文 §2.4。
-8. **pi 桥工具面**。`pi_harness_bridge.ts` 的 `harness_send`/`harness_reply` 直接调 `message.send`/`message.reply`。WP3 让 summary 必填后，它们不补 summary 就全部失败。本规格把它放进 WP6（§1.7），评审可改划给 WP5，但必须有人负责，并与 WP3 同批合并。
+8. **pi 桥工具面**。`pi_mobe.ts` 的 `harness_send`/`harness_reply` 直接调 `message.send`/`message.reply`。WP3 让 summary 必填后，它们不补 summary 就全部失败。本规格把它放进 WP6（§1.7），评审可改划给 WP5，但必须有人负责，并与 WP3 同批合并。
 9. **summary 必填的生效顺序**。WP3 在 daemon 端要求 summary 之后，旧 CLI、旧 MCP、squire 模板里的命令都会失败。建议 WP3 与 WP6 同批合入集成分支，WP8 在同一窗口更新 skill 与 squire SKILL-template（design §11 的硬切）。
 
 ## 7. 评审
@@ -357,7 +357,7 @@ README 裁定 21 明确要求 WP6 不再添加这些导出。
 
 - §1.5 改为使用现有 facade；不得重复修改 `interface.py` 的这些条目。
   不得新增或改名 `ports.py` 的协议、常量和方法名。
-- shell 必须从 `hyprial.daemon` 取方法名、hold 键、summary 上限及 top 字段常量。
+- shell 必须从 `mobe.daemon` 取方法名、hold 键、summary 上限及 top 字段常量。
   shell 不得从 `daemon.impl` 导入。
 - `link.*` handler 必须调用 `LinkQueries` 与 `LinkAdmin` 的现有方法。
   不得让 CLI 直接调用 service、store、orgfs 或 inbox。

@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError, HarnessLaunchSpec
-from hyprial.daemon.impl.application.netendpoints.endpoints import (
+from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
+from mobe.core.app.application.netendpoints.endpoints import (
     compose_daemon_worker_launch,
 )
 from .test_destroy import app as app, prepare
@@ -19,7 +19,7 @@ from tests.identity.agents.home.roots.lifecycle.support import (
 def test_incomplete_binding_refuses_before_launch_or_credential_resolution(
     app, monkeypatch, state, method
 ):
-    import hyprial.identity as identity
+    import mobe.identity as identity
 
     agent = app.agents.require("worker")
     if state == "cleanup":
@@ -39,7 +39,7 @@ def test_incomplete_binding_refuses_before_launch_or_credential_resolution(
         if method == "composition":
             compose_daemon_worker_launch(
                 registry=app._agent_registry,
-                hyprial_home=app.hyprial_home,
+                mobe_home=app.mobe_home,
                 spec=HarnessLaunchSpec("pi", "worker", True),
                 channel=SimpleNamespace(),
                 environ={},

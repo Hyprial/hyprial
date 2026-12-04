@@ -1,7 +1,7 @@
 # WP7：未回复提醒与 openRequestsFrom（实施规格）
 
 - 设计依据：[design-send-links-2026-10-14.md](../design-send-links-2026-10-14.md) §4.5、§8.2、§14
-- 缝：`src/hyprial/daemon/impl/links/ports.py`（WP0）
+- 缝：`src/mobe/core/app/links/ports.py`（WP0）
 - 分支：`wp7/send-links`，base `refactor/org-structure-constrain`
 - 依赖：WP0（已合）。与 WP3、WP5 无代码依赖；行为上在 WP5 合并后才有完整意义（见 §0.3）。
 
@@ -48,10 +48,10 @@ WP5 合并前，headless 载体轮末自动回复并 ack，`turn.completed` 时 
 
 | 文件 | 新建/修改 | 要点 |
 | --- | --- | --- |
-| `src/hyprial/biz/impl/hooks/reminder/__init__.py` | 新建 | 导出 `ReplyReminderConsumer`、`REPLY_REMINDER_EVENTS`、`reply_reminder_text` |
-| `src/hyprial/biz/impl/hooks/reminder/consumer.py` | 新建 | `ReplyReminderConsumer.observe(event)`：按 §0.1 维护每个 actor 的 turn 状态，在 turn.completed 时调用 port 查询并按 §2.3 的幂等规则写提醒。在 bus lane 线程上运行，所有 port 异常都捕获后记 `reply_reminder.failed`，不向 bus 抛出。状态有上限：最多 1024 个 actor，按 LRU 淘汰；每个 actor 最多记 256 个已提醒 id，按 FIFO 淘汰。只 import `hyprial.kernel` 与 `hyprial.daemon`（公共面） |
-| `src/hyprial/biz/impl/hooks/reminder/text.py` | 新建 | `reply_reminder_text(ids, *, max_bytes) -> str`，纯函数，措辞见 §2.4 |
-| `src/hyprial/biz/interface.py` | 修改 | 懒导出表、TYPE_CHECKING 与 `__all__` 三处各加 `ReplyReminderConsumer`、`REPLY_REMINDER_EVENTS` |
+| `src/mobe/core/app/biz_hooks/reminder/__init__.py` | 新建 | 导出 `ReplyReminderConsumer`、`REPLY_REMINDER_EVENTS`、`reply_reminder_text` |
+| `src/mobe/core/app/biz_hooks/reminder/consumer.py` | 新建 | `ReplyReminderConsumer.observe(event)`：按 §0.1 维护每个 actor 的 turn 状态，在 turn.completed 时调用 port 查询并按 §2.3 的幂等规则写提醒。在 bus lane 线程上运行，所有 port 异常都捕获后记 `reply_reminder.failed`，不向 bus 抛出。状态有上限：最多 1024 个 actor，按 LRU 淘汰；每个 actor 最多记 256 个已提醒 id，按 FIFO 淘汰。只 import `mobe.kernel` 与 `mobe.daemon`（公共面） |
+| `src/mobe/core/app/biz_hooks/reminder/text.py` | 新建 | `reply_reminder_text(ids, *, max_bytes) -> str`，纯函数，措辞见 §2.4 |
+| `src/mobe/biz/interface.py` | 修改 | 懒导出表、TYPE_CHECKING 与 `__all__` 三处各加 `ReplyReminderConsumer`、`REPLY_REMINDER_EVENTS` |
 
 `biz/impl/hooks/` 的直接文件数不变（1）；`reminder/` 3 个文件。
 
@@ -59,16 +59,16 @@ WP5 合并前，headless 载体轮末自动回复并 ack，`turn.completed` 时 
 
 | 文件 | 新建/修改 | 要点 |
 | --- | --- | --- |
-| `src/hyprial/daemon/impl/application/ports.py` | 修改 | 新增 `ReplyReminderPort`（Protocol）与 `ReplyReminderConsumerFactory = Callable[[ReplyReminderPort], Any]`，写法与 `QuotaHookConsumerFactory` 相同，见 §2.2 |
-| `src/hyprial/daemon/interface.py` | 修改 | 导出 `ReplyReminderPort`、`ReplyReminderConsumerFactory`（指向 `application.ports`）与 `SUMMARY_MAX_BYTES`（指向 `links.ports`）。三处同步：TYPE_CHECKING、懒导出表、`__all__` |
-| `src/hyprial/daemon/impl/application/messaging/inbox_surface/reply_reminders.py` | 新建 | (a) `open_requests_by_sender(inbox, *, recipient, senders, now_ms) -> dict[str, tuple[str, ...]]`：读一次 `pending_messages(recipient)`，按 `sender` 分组，只保留 `intent == "request"`，组内按 arrival 顺序。(b) `InboxReplyReminders`：`ReplyReminderPort` 的实现，持有 inbox、`node_id` 与时钟，见 §2.2。目录直接文件数 5 → 6 |
-| `src/hyprial/daemon/impl/application/messaging/inbox_surface/send.py` | 修改 | `_ipc_message_send`：在 targets 循环前，当 `params.get("replyTo") is None` 时，用 `open_requests_by_sender(self._inbox, recipient=source, senders=requested_targets 中非 route: 的项, ...)` 查一次。每个命中的 delivery 项加 `openRequestsFrom`；返回体顶层加 `openRequestsFrom`，值为各项按 target 顺序合并去重后的列表。两处都只在非空时出现。查询抛 `InboxAuthorityUnavailable`、`InboxAuthorityTimeout` 时省略该字段，记一条 warn `send.open_requests_unavailable`，发送照常进行。727 行，加约 20 行 |
-| `src/hyprial/daemon/impl/inbox/authority/read.py` | 修改 | 新增 `fetched_between(recipient, *, since_ms, until_ms, since_inclusive) -> tuple[str, ...]`：只读 SQL，条件为 `recipient = ? AND fetched_at_ms` 落在窗口内，按 `arrival_id` 排序，返回 message id。669 行 |
-| `src/hyprial/daemon/impl/inbox/authority/facade.py` | 修改 | 加 `fetched_between` 透传。624 行 |
-| `src/hyprial/daemon/impl/inbox/service/projection.py` | 修改 | `InboxService` 加同名同义只读方法，带 `@_synchronized`。测试和单进程路径直接用 `InboxService`。412 行 |
-| `src/hyprial/daemon/impl/application/wiring/reply_reminder_hooks.py` | 新建 | `wire_reply_reminder_hooks(*, inbox, node_id, clock_ms, consumer_factory, daemon_hooks)`：`consumer_factory` 为 None 时不做任何事；否则构造 `InboxReplyReminders`，再调用 `daemon_hooks.register_consumer("reply-reminder", consumer_factory(port), REPLY_REMINDER_EVENT_NAMES)`。事件名常量 `("turn.started", "turn.completed", "turn.failed")` 在 daemon 侧单独定义，daemon 不 import biz。目录直接文件数 6 → 7（到上限） |
-| `src/hyprial/daemon/impl/application/wiring/transport.py` | 修改 | 在 `wire_quota_hooks(...)` 之后加一次 `wire_reply_reminder_hooks(...)` 调用和一行 import。⚠️ 文件现有 982 行，净增不得超过 10 行；超出时把 quota 与 reminder 两次调用一起移进 `reply_reminder_hooks.py` 的一个 helper，不得压缩其它代码凑行数 |
-| `src/hyprial/daemon/impl/application/__init__.py` | 修改 | `DaemonApplication.__init__` 与第二个构造入口（约 892 行，与 `hook_consumers` 并列）各加关键字参数 `reply_reminder_consumer_factory: ReplyReminderConsumerFactory | None = None`，存为 `self._reply_reminder_consumer_factory`。936 行，加约 6 行 |
+| `src/mobe/core/app/application/ports.py` | 修改 | 新增 `ReplyReminderPort`（Protocol）与 `ReplyReminderConsumerFactory = Callable[[ReplyReminderPort], Any]`，写法与 `QuotaHookConsumerFactory` 相同，见 §2.2 |
+| `src/mobe/daemon/interface.py` | 修改 | 导出 `ReplyReminderPort`、`ReplyReminderConsumerFactory`（指向 `application.ports`）与 `SUMMARY_MAX_BYTES`（指向 `links.ports`）。三处同步：TYPE_CHECKING、懒导出表、`__all__` |
+| `src/mobe/core/app/application/messaging/inbox_surface/reply_reminders.py` | 新建 | (a) `open_requests_by_sender(inbox, *, recipient, senders, now_ms) -> dict[str, tuple[str, ...]]`：读一次 `pending_messages(recipient)`，按 `sender` 分组，只保留 `intent == "request"`，组内按 arrival 顺序。(b) `InboxReplyReminders`：`ReplyReminderPort` 的实现，持有 inbox、`node_id` 与时钟，见 §2.2。目录直接文件数 5 → 6 |
+| `src/mobe/core/app/application/messaging/inbox_surface/send.py` | 修改 | `_ipc_message_send`：在 targets 循环前，当 `params.get("replyTo") is None` 时，用 `open_requests_by_sender(self._inbox, recipient=source, senders=requested_targets 中非 route: 的项, ...)` 查一次。每个命中的 delivery 项加 `openRequestsFrom`；返回体顶层加 `openRequestsFrom`，值为各项按 target 顺序合并去重后的列表。两处都只在非空时出现。查询抛 `InboxAuthorityUnavailable`、`InboxAuthorityTimeout` 时省略该字段，记一条 warn `send.open_requests_unavailable`，发送照常进行。727 行，加约 20 行 |
+| `src/mobe/core/domain/messaging/inbox/authority/read.py` | 修改 | 新增 `fetched_between(recipient, *, since_ms, until_ms, since_inclusive) -> tuple[str, ...]`：只读 SQL，条件为 `recipient = ? AND fetched_at_ms` 落在窗口内，按 `arrival_id` 排序，返回 message id。669 行 |
+| `src/mobe/core/domain/messaging/inbox/authority/facade.py` | 修改 | 加 `fetched_between` 透传。624 行 |
+| `src/mobe/core/domain/messaging/inbox/service/projection.py` | 修改 | `InboxService` 加同名同义只读方法，带 `@_synchronized`。测试和单进程路径直接用 `InboxService`。412 行 |
+| `src/mobe/core/app/application/wiring/reply_reminder_hooks.py` | 新建 | `wire_reply_reminder_hooks(*, inbox, node_id, clock_ms, consumer_factory, daemon_hooks)`：`consumer_factory` 为 None 时不做任何事；否则构造 `InboxReplyReminders`，再调用 `daemon_hooks.register_consumer("reply-reminder", consumer_factory(port), REPLY_REMINDER_EVENT_NAMES)`。事件名常量 `("turn.started", "turn.completed", "turn.failed")` 在 daemon 侧单独定义，daemon 不 import biz。目录直接文件数 6 → 7（到上限） |
+| `src/mobe/core/app/application/wiring/transport.py` | 修改 | 在 `wire_quota_hooks(...)` 之后加一次 `wire_reply_reminder_hooks(...)` 调用和一行 import。⚠️ 文件现有 982 行，净增不得超过 10 行；超出时把 quota 与 reminder 两次调用一起移进 `reply_reminder_hooks.py` 的一个 helper，不得压缩其它代码凑行数 |
+| `src/mobe/core/app/application/__init__.py` | 修改 | `DaemonApplication.__init__` 与第二个构造入口（约 892 行，与 `hook_consumers` 并列）各加关键字参数 `reply_reminder_consumer_factory: ReplyReminderConsumerFactory | None = None`，存为 `self._reply_reminder_consumer_factory`。936 行，加约 6 行 |
 
 daemon 级 lane 走 `register_consumer`，不放进 `hook_consumers` 映射。原因：映射里的消费者受各 agent 的 hooks.json 门控（`_ConsumerLane` 只对 `registrations(event)` 中点名的 consumer 回调），而提醒必须对所有 actor 生效。quota 也是同样的处理。`register_consumer` 把事件并入 `_daemon_consumer_events`，所以 `observe_started` 与 `observe_turn` 的 `_publishes` 对任意 actor 为真。
 
@@ -76,8 +76,8 @@ daemon 级 lane 走 `register_consumer`，不放进 `hook_consumers` 映射。�
 
 | 文件 | 新建/修改 | 要点 |
 | --- | --- | --- |
-| `src/hyprial/shell/impl/daemon_wiring/hooks.py` | 修改 | 新增 `reply_reminder_consumer_factory(port)`，返回 `ReplyReminderConsumer(port=port, logger=...)`。logger 取 port 携带的 logger（见 §2.2 中 `log`），使 shell 不再依赖第二个 deps 对象 |
-| `src/hyprial/shell/impl/daemon_wiring/__init__.py` | 修改 | `daemon_dependencies()` 加键 `"reply_reminder_consumer_factory"` |
+| `src/mobe/core/app/daemon_wiring/hooks.py` | 修改 | 新增 `reply_reminder_consumer_factory(port)`，返回 `ReplyReminderConsumer(port=port, logger=...)`。logger 取 port 携带的 logger（见 §2.2 中 `log`），使 shell 不再依赖第二个 deps 对象 |
+| `src/mobe/core/app/daemon_wiring/__init__.py` | 修改 | `daemon_dependencies()` 加键 `"reply_reminder_consumer_factory"` |
 
 `shell/impl/daemon_wiring/` 已有 7 个文件，本包**不在该目录新建文件**。
 
@@ -99,7 +99,7 @@ daemon 级 lane 走 `register_consumer`，不放进 `hook_consumers` 映射。�
 
 ### 2.2 daemon 公共面
 
-新增名字均从 `hyprial.daemon` 导入（`daemon/interface.py`）：
+新增名字均从 `mobe.daemon` 导入（`daemon/interface.py`）：
 
 ```text
 class ReplyReminderPort(Protocol):
@@ -124,9 +124,9 @@ SUMMARY_MAX_BYTES   # 再导出 links.ports.SUMMARY_MAX_BYTES，biz 用它限长
 
 | 字段 | 值 |
 | --- | --- |
-| `message_id` | `uuid5(NAMESPACE_URL, f"hyprial:reply-reminder:{actor}:{','.join(sorted(request_ids))}")` |
+| `message_id` | `uuid5(NAMESPACE_URL, f"mobe:reply-reminder:{actor}:{','.join(sorted(request_ids))}")` |
 | `conversation_id` | 同 `message_id` |
-| `sender` | `f"system:hyprial:{node_id}"` |
+| `sender` | `f"system:mobe:{node_id}"` |
 | `recipient` | `actor`（turn 在本机跑，actor 必在本机，直接调用 `inbox.receive_system_notice`，不走 transport） |
 | `intent` / `lifecycle` | `"system"` / `DeliveryLifecycle.ONLINE_ONLY` |
 | `idempotency_key` | `f"reply-reminder:{message_id}"` |
@@ -181,7 +181,7 @@ SUMMARY_MAX_BYTES   # 再导出 links.ports.SUMMARY_MAX_BYTES，biz 用它限长
 
 | # | 文件 | 测什么 | 先红形状 |
 | --- | --- | --- | --- |
-| B1 | `test_reply_reminder_consumer.py` | 有未回复：turn.started(A, d1, t0) → turn.completed(A, d1, t1)；port 返回 `("d1",)`。断言 port 收到 `delivery_ids={"d1"}`、`fetched_since_ms=t0`、`since_inclusive=True`、`fetched_until_ms=t1`；`post_reply_reminder` 被调用一次，参数为 `("A", ("d1",), "1 条请求未回复：d1；回复用 reply，无需回复用 ack")` | `ModuleNotFoundError: hyprial.biz.impl.hooks.reminder` |
+| B1 | `test_reply_reminder_consumer.py` | 有未回复：turn.started(A, d1, t0) → turn.completed(A, d1, t1)；port 返回 `("d1",)`。断言 port 收到 `delivery_ids={"d1"}`、`fetched_since_ms=t0`、`since_inclusive=True`、`fetched_until_ms=t1`；`post_reply_reminder` 被调用一次，参数为 `("A", ("d1",), "1 条请求未回复：d1；回复用 reply，无需回复用 ack")` | `ModuleNotFoundError: mobe.core.app.biz_hooks.reminder` |
 | B2 | 同上 | 全部已回复：port 返回 `()`，不调用 post | 同上 |
 | B3 | 同上 | 幂等：(a) 同一个 turn.completed 事件投递两次，只 post 一次；(b) 下一 turn 未回复集合为 {d1}（子集），不 post；(c) 再下一 turn 为 {d1, d2}，post 一次，列出两个 id | 同上；实现后若缺 R 集合，(a) 的形状为 `assert 2 == 1` |
 | B4 | 同上 | interactive 退化，没有 turn.started：(a) actor 的第一个 turn.completed 带 `deliveryId=""` → 不调用 port，不 post；(b) 第二个 turn.completed(t2) → port 收到 `fetched_since_ms=t1`（上一 turn 的 endedAtMs）、`since_inclusive=False`、`delivery_ids=∅`；(c) 第一个 turn.completed 带 `deliveryId="d9"` → port 收到 `fetched_since_ms=None`、`delivery_ids={"d9"}` | 同上 |
@@ -189,7 +189,7 @@ SUMMARY_MAX_BYTES   # 再导出 links.ports.SUMMARY_MAX_BYTES，biz 用它限长
 | B6 | 同上 | port 抛异常：`observe` 不抛；logger 收到 `reply_reminder.failed`，其中有 `actor` 字段；该次失败不写入 R，下一次相同集合仍会 post | 同上 |
 | B7 | 同上 | 过滤与上限：`actor=None`、其它事件名（如 `delivery.dispatched`）被忽略；1025 个 actor 依次 started 后，最早那个 actor 的 started 被淘汰（按退化路径处理） | 同上 |
 | B8 | `test_reply_reminder_text.py` | 1 个 id 时的文本逐字相等；30 个 36 字节 uuid 时 `len(text.encode()) <= 512`，以 `"（共 30 条）"` 结尾，且所列 id 是输入的前缀 | `ModuleNotFoundError` |
-| B9 | `test_reply_reminder_wiring.py` | `daemon_dependencies()["reply_reminder_consumer_factory"](fake_port)` 返回 `ReplyReminderConsumer`；`hyprial.biz.REPLY_REMINDER_EVENTS == ("turn.started", "turn.completed", "turn.failed")` | `KeyError: 'reply_reminder_consumer_factory'` |
+| B9 | `test_reply_reminder_wiring.py` | `daemon_dependencies()["reply_reminder_consumer_factory"](fake_port)` 返回 `ReplyReminderConsumer`；`mobe.biz.REPLY_REMINDER_EVENTS == ("turn.started", "turn.completed", "turn.failed")` | `KeyError: 'reply_reminder_consumer_factory'` |
 
 ### 3.2 daemon：`tests/daemon/application/messaging/`（新目录：`__init__.py` + 3 个测试文件）
 
@@ -205,7 +205,7 @@ SUMMARY_MAX_BYTES   # 再导出 links.ports.SUMMARY_MAX_BYTES，biz 用它限长
 | P2 | 同上 | `post_reply_reminder`：`system_notices(A)` 恰有 1 行，字段逐项匹配 §2.2 表格（intent、sender、reason、openRequests、summary）；同一组再次调用返回 True，仍只有 1 行；`drain_system_notices(A)` 后再调用会再写 1 行（说明为什么 biz 需要 R 集合） | 同上 |
 | P3 | 同上 | `fetched_between` 在 `InboxService` 与 `DeliveryCustodyFacade` 上结果相同（对同一库调用两者） | `AttributeError: … has no attribute 'fetched_between'` |
 | W1 | `test_reply_reminder_flow.py` | 端到端接线：带 `reply_reminder_consumer_factory`（取自 shell 的 `daemon_dependencies()`）构造 DaemonApplication；某 actor 没有 hooks.json；A 的 inbox 中有 X 发来的 pending request r1；经 `daemon_hooks.observe_started` 与 `observe_turn`（delivery_id=r1，COMPLETED）发事件 → 等 bus 排空后，`system_notices(A)` 有一条 reason 为 `reply-reminder` 的 notice；之后 `message.pending.list`（A）返回该 notice，intent 为 `system`，`message` 以 `"1 条请求未回复："` 开头 | `TypeError: … unexpected keyword argument 'reply_reminder_consumer_factory'` |
-| W2 | 同上 | 没有环：W1 之后以 notice id 作为 deliveryId 再跑一个 turn → 不产生第二条 notice。另断言 daemon 侧 `REPLY_REMINDER_EVENT_NAMES == hyprial.biz.REPLY_REMINDER_EVENTS` | 同 W1 |
+| W2 | 同上 | 没有环：W1 之后以 notice id 作为 deliveryId 再跑一个 turn → 不产生第二条 notice。另断言 daemon 侧 `REPLY_REMINDER_EVENT_NAMES == mobe.biz.REPLY_REMINDER_EVENTS` | 同 W1 |
 | W3 | 同上 | 未注入工厂（`reply_reminder_consumer_factory=None`）：bus projection 中没有 `reply-reminder` lane，turn 事件照旧（守护：不注入时行为不变） | 守护 |
 
 ### 3.3 已有测试（必须保持绿）
@@ -221,9 +221,9 @@ SUMMARY_MAX_BYTES   # 再导出 links.ports.SUMMARY_MAX_BYTES，biz 用它限长
 3. `uv run --with libcst==1.9.0 pytest tests/` 全量通过；若有与本包无关的既有失败，PR 正文逐条列出，并附 base 分支上同样失败的证明。
 4. `uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py` 与 `uv run --no-project --python 3.12 python scripts/ci/check_module_boundaries.py` 均无违规。
 5. `uv run ruff check .` 干净。
-6. `grep -rn "hyprial.daemon.impl" src/hyprial/biz/impl/hooks/reminder` 无输出；`grep -rn "hyprial.biz" src/hyprial/daemon` 无输出。
-7. `wc -l src/hyprial/daemon/impl/application/wiring/transport.py` ≤ 1000；`find src/hyprial/shell/impl/daemon_wiring -maxdepth 1 -type f | wc -l` 仍为 7。
-8. `uv run python -c "import hyprial.daemon as d; d.ReplyReminderPort; d.ReplyReminderConsumerFactory; d.SUMMARY_MAX_BYTES"` 与 `uv run python -c "import hyprial.biz as b; b.ReplyReminderConsumer; b.REPLY_REMINDER_EVENTS"` 退出码均为 0。
+6. `grep -rn "mobe.core.app" src/mobe/core/app/biz_hooks/reminder` 无输出；`grep -rn "mobe.biz" src/mobe/daemon` 无输出。
+7. `wc -l src/mobe/core/app/application/wiring/transport.py` ≤ 1000；`find src/mobe/core/app/daemon_wiring -maxdepth 1 -type f | wc -l` 仍为 7。
+8. `uv run python -c "import mobe.daemon as d; d.ReplyReminderPort; d.ReplyReminderConsumerFactory; d.SUMMARY_MAX_BYTES"` 与 `uv run python -c "import mobe.biz as b; b.ReplyReminderConsumer; b.REPLY_REMINDER_EVENTS"` 退出码均为 0。
 9. 先红证据：提交历史中，测试提交早于实现提交；在测试提交上运行 §4.1 的命令，失败形状与 §3 表中所写一致（守护条目除外）。
 10. PR 正文含 `Contract-Impact: message.send 新增可选返回字段 openRequestsFrom（仅非空时出现）；contract/ 同步由 WP8 承担（send-links-impl/README.md 工作包 8）`，`scripts/verify/check_contract_impact.py` 通过。Skill-Impact：none（CLI 提示行与 skill 说明在 WP6/WP8）。
 
@@ -240,7 +240,7 @@ SUMMARY_MAX_BYTES   # 再导出 links.ports.SUMMARY_MAX_BYTES，biz 用它限长
 
 ## 6. 对缝的建议
 
-1. `SUMMARY_MAX_BYTES` 只在 `daemon/impl/links` 中，biz 读不到。本包在 `daemon/interface.py` 中再导出它。今后其它包也应从 `hyprial.daemon` 取这个值。
+1. `SUMMARY_MAX_BYTES` 只在 `daemon/impl/links` 中，biz 读不到。本包在 `daemon/interface.py` 中再导出它。今后其它包也应从 `mobe.daemon` 取这个值。
 2. `DaemonHookService.observe_delivery` 用 `_has_route`，daemon 级 lane 收不到 `delivery.*`。本包不依赖它，因此不改。WP2 的 `links/service.py` 若要「订阅 hook bus 喂样本」并用到 `delivery.*`，需要先把它改成 `_publishes`，并为此补测试。
 3. WP5 的规格应写明 interactive 载体上报 `turn.completed` 时的字段要求：`actor` 为 canonical URI，`endedAtMs` 为真实时刻，`deliveryId` 允许为空串。最好同时上报 `turn.started`，使 §0.1 走规则 1 而不是退化路径。
 
@@ -332,7 +332,7 @@ WP0 阶段可用受控发送结果验证字段保真，用 spy 验证无副作�
 
 位置：§1.2、§2.2、§6.1。
 
-当前 `hyprial.daemon` 已在 TYPE_CHECKING、懒导出表、`__all__` 三处导出 `SUMMARY_MAX_BYTES`。实施目录 README 的裁定 9、21 已说明公共面由集成者完成。宜将规格改为复用该导出，只新增 ReplyReminderPort 与工厂导出。新增导入测试仍保留。
+当前 `mobe.daemon` 已在 TYPE_CHECKING、懒导出表、`__all__` 三处导出 `SUMMARY_MAX_BYTES`。实施目录 README 的裁定 9、21 已说明公共面由集成者完成。宜将规格改为复用该导出，只新增 ReplyReminderPort 与工厂导出。新增导入测试仍保留。
 
 D/P/W 的新消息与 send/reply 调用宜显式携带有效 summary。照搬旧 idempotency fixture 时，不能沿用缺 summary 的调用，否则 WP3-B 硬切后会失败。
 

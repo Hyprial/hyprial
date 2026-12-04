@@ -24,9 +24,9 @@ from typing import Any
 
 import pytest
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
-from hyprial.daemon.impl.adapters.lark.credentials.onboarding import (
+from mobe.core.edge.adapters.platform.lark.credentials.onboarding import (
     APP_ID_ENV_VAR,
     APP_SECRET_ENV_VAR,
     LARK_ONBOARDING_REQUIRED_EVENTS,
@@ -40,7 +40,7 @@ from hyprial.daemon.impl.adapters.lark.credentials.onboarding import (
     required_capability_scopes_are_covered,
     resolve_lark_app_credential,
 )
-from hyprial.daemon.impl.adapters.lark.credentials.scopes import (
+from mobe.core.edge.adapters.platform.lark.credentials.scopes import (
     LARK_GATEWAY_CAPABILITIES,
     OPTIONAL_CAPABILITY_IDS,
     SENSITIVE_CAPABILITY_NOTES,
@@ -205,7 +205,7 @@ def test_non_interactive_raises_structured_user_action_required() -> None:
     assert error.code == "USER_ACTION_REQUIRED"
     action = error.action
     # The recovery must name the command that actually exists in this CLI.
-    assert action["command"] == "hyprial adapter add kanban"
+    assert action["command"] == "mobe adapter add kanban"
     assert action["environment"] == [APP_ID_ENV_VAR, APP_SECRET_ENV_VAR]
     assert action["type"] == "rerun_interactively_or_set_environment"
     assert "human" in action["reason"]
@@ -217,7 +217,7 @@ def test_non_interactive_action_is_json_serializable() -> None:
     with pytest.raises(UserActionRequiredError) as excinfo:
         resolve(non_interactive=True)
 
-    assert json.loads(json.dumps(excinfo.value.action))["command"].startswith("hyprial ")
+    assert json.loads(json.dumps(excinfo.value.action))["command"].startswith("mobe ")
 
 
 # --------------------------------------------------------------------------
@@ -239,8 +239,8 @@ def test_created_app_preset_names_the_gateway() -> None:
     _, register, _ = resolve(name="kanban")
 
     assert register.options["app_preset"] == {
-        "name": "Harness Bridge kanban",
-        "desc": "Harness Bridge Feishu gateway",
+        "name": "mobe kanban",
+        "desc": "mobe Feishu gateway",
     }
 
 
@@ -379,7 +379,7 @@ def test_required_capability_coverage_helper_detects_a_gap(
     """The invariant helper is a real check, not a constant ``True``."""
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.adapters.lark.credentials.onboarding.LARK_ONBOARDING_REQUIRED_SCOPES",
+        "mobe.core.edge.adapters.platform.lark.credentials.onboarding.LARK_ONBOARDING_REQUIRED_SCOPES",
         ("im:message",),
     )
 
@@ -591,12 +591,12 @@ def test_reauthorize_forwards_transport_overrides_only_when_set() -> None:
 
 
 def test_add_lark_gateway_still_requires_a_route_by_default(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.bootstrap.adapter_registration import add_lark_gateway
-    from hyprial.kernel import PersistentConfigError
+    from mobe.core.app.bootstrap.adapter_registration import add_lark_gateway
+    from mobe.kernel import PersistentConfigError
 
     with pytest.raises(PersistentConfigError, match="at least one route"):
         add_lark_gateway(
-            hyprial_home=tmp_path,
+            mobe_home=tmp_path,
             name="probe",
             app_id="cli_probe",
             app_secret=CREATED_SECRET,
@@ -609,11 +609,11 @@ def test_add_lark_gateway_still_requires_a_route_by_default(tmp_path: Path) -> N
 def test_route_less_gateway_loads_through_the_daemon_config_store(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon.impl.bootstrap.adapter_registration import add_lark_gateway
-    from hyprial.kernel import PersistentConfigStore
+    from mobe.core.app.bootstrap.adapter_registration import add_lark_gateway
+    from mobe.kernel import PersistentConfigStore
 
     summary = add_lark_gateway(
-        hyprial_home=tmp_path,
+        mobe_home=tmp_path,
         name="probe",
         app_id="cli_probe",
         app_secret=CREATED_SECRET,
@@ -629,9 +629,9 @@ def test_route_less_gateway_loads_through_the_daemon_config_store(
         "routes": [],
     }
     # The note must name the concrete way out, not leave a dead end.
-    assert "hyprial adapter add probe --app-id cli_probe --route" in summary["note"]
+    assert "mobe adapter add probe --app-id cli_probe --route" in summary["note"]
     # The note points at a hot reload, never at a full daemon restart.
-    assert "hyprial adapter reload" in summary["note"]
+    assert "mobe adapter reload" in summary["note"]
     assert "restart the daemon" not in summary["note"].lower()
     assert CREATED_SECRET not in json.dumps(summary)
 
@@ -652,11 +652,11 @@ def cli_env(home: Path, **extra: str) -> dict[str, str]:
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
     environment = {
         **os.environ,
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home),
         **extra,
     }
-    for name in (APP_ID_ENV_VAR, APP_SECRET_ENV_VAR, "HYPRIAL_ZENOH_LISTEN"):
+    for name in (APP_ID_ENV_VAR, APP_SECRET_ENV_VAR, "MOBE_ZENOH_LISTEN"):
         if name not in extra:
             environment.pop(name, None)
     return environment
@@ -666,7 +666,7 @@ def run_onboard(
     home: Path, *arguments: str, **extra: str
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", "adapter", "add", *arguments],
+        [sys.executable, "-m", "mobe.cli", "adapter", "add", *arguments],
         cwd=ROOT,
         env=cli_env(home, **extra),
         input="",
@@ -683,7 +683,7 @@ def test_cli_non_interactive_reports_user_action_required(tmp_path: Path) -> Non
     body = json.loads(result.stdout)
     assert body["ok"] is False
     assert body["code"] == "USER_ACTION_REQUIRED"
-    assert body["data"]["command"] == "hyprial adapter add squire"
+    assert body["data"]["command"] == "mobe adapter add squire"
     assert body["data"]["environment"] == [APP_ID_ENV_VAR, APP_SECRET_ENV_VAR]
     # Nothing may be written when onboarding refuses.
     assert not (tmp_path / "home" / "channels.json").exists()
@@ -706,9 +706,9 @@ def test_cli_environment_credentials_register_without_a_browser_step(
     assert body["adapter"]["appId"] == ENV_APP_ID
     assert body["adapter"]["routes"] == []
     assert body["onboarding"] == {"source": "environment", "createdApp": False}
-    assert "hyprial adapter scopes authorize squire" in body["nextStep"]
+    assert "mobe adapter scopes authorize squire" in body["nextStep"]
     assert body["daemonReload"] is None
-    assert "hyprial adapter reload" not in body["nextStep"]
+    assert "mobe adapter reload" not in body["nextStep"]
     assert "restart the daemon" not in body["nextStep"].lower()
     # The secret is persisted, never echoed.
     assert ENV_SECRET not in result.stdout
@@ -722,18 +722,18 @@ def test_authorize_interactive_next_step_asks_for_reload_not_daemon_restart(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Re-authorization grants apply on the Lark side: the handoff points at
-    'hyprial adapter reload' for local config changes, never at a full daemon
+    'mobe adapter reload' for local config changes, never at a full daemon
     restart."""
 
-    import hyprial.daemon as onboarding_module
-    from hyprial.daemon.impl.bootstrap.adapter_registration import add_lark_gateway
-    from hyprial.shell.impl.cli.commands.adapter.authorize import _authorize_interactively
+    import mobe.daemon as onboarding_module
+    from mobe.core.app.bootstrap.adapter_registration import add_lark_gateway
+    from mobe.cli.commands.adapter.authorize import _authorize_interactively
 
     home = tmp_path / "home"
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(home))
     add_lark_gateway(
-        hyprial_home=home,
+        mobe_home=home,
         name="squire",
         app_id="cli_existing",
         app_secret=CREATED_SECRET,
@@ -751,8 +751,8 @@ def test_authorize_interactive_next_step_asks_for_reload_not_daemon_restart(
     result = _authorize_interactively("squire", [])
 
     assert result["status"] == "authorized"
-    assert "hyprial adapter scopes check squire" in result["nextStep"]
-    assert "hyprial adapter reload" in result["nextStep"]
+    assert "mobe adapter scopes check squire" in result["nextStep"]
+    assert "mobe adapter reload" in result["nextStep"]
     assert "restart the daemon" not in result["nextStep"].lower()
 
 
@@ -892,7 +892,7 @@ def test_runner_protects_the_three_production_apps() -> None:
 
     assert set(runner.PROTECTED_APPS) == {
         "hq-adjutant-feishu",
-        "hyprial-kanban",
+        "mobe-kanban",
         "mac-studio-feishu",
     }
 
@@ -924,15 +924,15 @@ def test_name_clash_is_rejected_before_any_credential_is_obtained(
     from a preventable error.
     """
 
-    from hyprial.daemon.impl.bootstrap.adapter_registration import (
+    from mobe.core.app.bootstrap.adapter_registration import (
         AdapterExistsError,
         add_lark_gateway,
         ensure_lark_gateway_addable,
     )
-    from hyprial.kernel import PersistentConfigError
+    from mobe.kernel import PersistentConfigError
 
     add_lark_gateway(
-        hyprial_home=tmp_path,
+        mobe_home=tmp_path,
         name="squire",
         app_id="cli_first",
         app_secret=CREATED_SECRET,
@@ -941,13 +941,13 @@ def test_name_clash_is_rejected_before_any_credential_is_obtained(
     )
 
     with pytest.raises(AdapterExistsError):
-        ensure_lark_gateway_addable(hyprial_home=tmp_path, name="squire")
+        ensure_lark_gateway_addable(mobe_home=tmp_path, name="squire")
     # --force is exactly what makes an overwrite intentional.
-    ensure_lark_gateway_addable(hyprial_home=tmp_path, name="squire", force=True)
+    ensure_lark_gateway_addable(mobe_home=tmp_path, name="squire", force=True)
     # A malformed name is caught here too, for the same reason.
     with pytest.raises(PersistentConfigError, match="adapter name must match"):
-        ensure_lark_gateway_addable(hyprial_home=tmp_path, name="Bad Name")
-    ensure_lark_gateway_addable(hyprial_home=tmp_path, name="fresh")
+        ensure_lark_gateway_addable(mobe_home=tmp_path, name="Bad Name")
+    ensure_lark_gateway_addable(mobe_home=tmp_path, name="fresh")
 
 
 def test_cli_name_clash_never_reaches_the_registration_flow(tmp_path: Path) -> None:
@@ -982,16 +982,16 @@ def test_cli_rejects_a_malformed_name_before_registration(tmp_path: Path) -> Non
 
 @pytest.mark.parametrize("name", ["u.ou_" + "b" * 32, "u.6f8b1d21-33a8-4688-a32e-b1b23e87d5d9", "d." + "b" * 32, "a." + "a" * 26, "U.OU_" + "B" * 32, "D." + "B" * 32, "A." + "A" * 26])
 def test_adapter_names_reject_exact_identity_id_shapes(tmp_path: Path, name: str) -> None:
-    from hyprial.daemon.impl.bootstrap.adapter_registration import (
+    from mobe.core.app.bootstrap.adapter_registration import (
         ensure_lark_gateway_addable,
     )
-    from hyprial.kernel import PersistentConfigError
+    from mobe.kernel import PersistentConfigError
 
     with pytest.raises(PersistentConfigError, match="identity id shape"):
-        ensure_lark_gateway_addable(hyprial_home=tmp_path, name=name)
+        ensure_lark_gateway_addable(mobe_home=tmp_path, name=name)
 
 
 @pytest.mark.parametrize("name", ["d.lane", "a.smith", "u.zhang"])
 def test_adapter_names_accept_id_prefix_lookalikes(tmp_path: Path, name: str) -> None:
-    from hyprial.daemon.impl.bootstrap.adapter_registration import ensure_lark_gateway_addable
-    ensure_lark_gateway_addable(hyprial_home=tmp_path, name=name)
+    from mobe.core.app.bootstrap.adapter_registration import ensure_lark_gateway_addable
+    ensure_lark_gateway_addable(mobe_home=tmp_path, name=name)

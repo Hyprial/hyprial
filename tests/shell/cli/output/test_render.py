@@ -1,6 +1,6 @@
 """The generic human view (design §4.6)."""
 
-from hyprial.shell.impl.cli.output.render import render_generic
+from mobe.cli.output.render import render_generic
 
 
 def test_ok_true_is_hidden_and_an_empty_success_reads_ok():

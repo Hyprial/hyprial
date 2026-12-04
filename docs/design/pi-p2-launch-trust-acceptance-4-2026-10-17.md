@@ -117,7 +117,7 @@ PATH 首位使用该目录的 node_modules/.bin，Node 为 v24.21.0。
 目标 Pi 的第 7 步使用真实受控 SDK bridge，不调用模型。
 
 单项命令：
-bash docs/notes/pi-p2-launch-trust-acceptance-4-2026-10-17/run-clean.sh env HYPRIAL_TEST_TMP_ROOT=/private/tmp HYPRIAL_REQUIRE_PI_SDK=1 PATH=/private/tmp/pi-p2-fourth-independent/pi85/node_modules/.bin:/Users/bobadmin/.npm/_npx/387698761821791d/node_modules/node/bin:$PATH uv run --with pytest-timeout pytest 'tests/integration/transfer/p2/e2e/test_two_daemon_chain.py::test_the_chain_lands_on_the_target_and_retires_the_source[pi]' -q --timeout 120 --tb=short
+bash docs/notes/pi-p2-launch-trust-acceptance-4-2026-10-17/run-clean.sh env MOBE_TEST_TMP_ROOT=/private/tmp MOBE_REQUIRE_PI_SDK=1 PATH=/private/tmp/pi-p2-fourth-independent/pi85/node_modules/.bin:/Users/bobadmin/.npm/_npx/387698761821791d/node_modules/node/bin:$PATH uv run --with pytest-timeout pytest 'tests/integration/transfer/p2/e2e/test_two_daemon_chain.py::test_the_chain_lands_on_the_target_and_retires_the_source[pi]' -q --timeout 120 --tb=short
 
 结果：1 passed，9.61 秒，无 skip。
 保留了 launch → target running → source not running 的全部断言。
@@ -144,7 +144,7 @@ IsolatedHarness.ipc 在 recv 处抛 TimeoutError。
 入口守卫位于文件第 488 行，git blame 指向既有提交 6228a018fe。
 本轮 3 个返工提交没有修改该守卫。
 
-因此，本次使用仓库支持的 HYPRIAL_TEST_TMP_ROOT 显式选择真实短路径。
+因此，本次使用仓库支持的 MOBE_TEST_TMP_ROOT 显式选择真实短路径。
 默认 /tmp 的入口别名问题仍是已复现的环境限制。
 不能声称 transfer 的 1.2.0 失败证明 SDK 版本不兼容。
 固定版本 probe 的 1.2.0 != 0.85.1 断言失败则另有独立证据。
@@ -155,8 +155,8 @@ IsolatedHarness.ipc 在 recv 处抛 TimeoutError。
 
 transfer 与 controlled-loader 的 SDK 定位和强制开关逻辑一致。
 没有 Node 或相邻 Pi SDK 时：
-1) 未设 HYPRIAL_REQUIRE_PI_SDK：transfer Pi 正例显式 skip。
-2) 设了 HYPRIAL_REQUIRE_PI_SDK：模块收集阶段抛 RuntimeError。
+1) 未设 MOBE_REQUIRE_PI_SDK：transfer Pi 正例显式 skip。
+2) 设了 MOBE_REQUIRE_PI_SDK：模块收集阶段抛 RuntimeError。
 
 实际执行的隔离 PATH 矩阵：
 1) 有 Node、无 Pi SDK：transfer 为 1 skipped，说明缺真实 Node/SDK。
@@ -166,7 +166,7 @@ transfer 与 controlled-loader 的 SDK 定位和强制开关逻辑一致。
 5) 强制开关且无 Node：同样是两个模块各抛 RuntimeError。
 
 强制开关的错误原文为：
-HYPRIAL_REQUIRE_PI_SDK is set but node or the pi SDK is missing
+MOBE_REQUIRE_PI_SDK is set but node or the pi SDK is missing
 
 真实 SDK 正例与整组焦点均设置强制开关，均没有 skip。
 
@@ -249,7 +249,7 @@ delivery.log 的 diff --check 在暂存前执行。
 bash docs/notes/pi-p2-launch-trust-acceptance-4-2026-10-17/run-clean.sh env PYTHONPATH="$PWD:$PWD/src" uv run --with pytest-timeout pytest docs/notes/pi-p2-launch-trust-acceptance-4-2026-10-17/reproduce.py -q -s --timeout 120 --tb=short
 
 上述命令使用同目录 run-clean.sh 清除继承环境。
-包装器隔离 HOME、HYPRIAL_HOME、状态目录与 npm cache。
+包装器隔离 HOME、MOBE_HOME、状态目录与 npm cache。
 包装器清除模型凭据、worker 会话变量、代理与 Git 配置注入。
 所有测试 daemon 使用 fixture 的独立 home、socket 和回环端口。
 诊断 ps 也确认 zenoh.isolated=true。

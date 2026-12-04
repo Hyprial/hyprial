@@ -15,7 +15,7 @@ is an implementation agreement, not a product PASS.
 ## Transport
 
 - Endpoint: `<state_dir>/gui/daemon/control.sock` (Unix stream socket).
-  `state_dir` defaults to `<hyprial_home>/state`.
+  `state_dir` defaults to `<mobe_home>/state`.
 - The path must encode to at most 107 bytes.
 - The state directory and the `gui`/`daemon` directories must be owned by the
   daemon user with mode exactly `0700` for `gui` and `daemon`; the state
@@ -62,7 +62,7 @@ to an unauthenticated or v1 path.
 
 The hello response includes:
 
-- `protocol` (`"hyprial-gui-ipc"`), `protocolVersion` (`2`),
+- `protocol` (`"mobe-gui-ipc"`), `protocolVersion` (`2`),
   `ipcFrameVersion` (`2`), `phase` (`"serving"` or `"bootstrap"`),
   `authKinds` (array containing exactly one of `"local-gui"` or
   `"local-bootstrap"`), `daemonPid`, `daemonBirth`, `epoch`, `homeBinding`,
@@ -232,7 +232,7 @@ does not authorize another.
 ## Declaration digest
 
 `declarationDigest` must be byte-identical to the HTTP catalog implementation in
-`src/hyprial/shell/impl/request_http/catalog.py:128-142`:
+`src/mobe/core/edge/api/request_http/catalog.py:128-142`:
 
 - project every declared method to exactly these 13 fields, per method, taking
   the declared value (including null) for each:

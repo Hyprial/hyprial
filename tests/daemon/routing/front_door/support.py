@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark import LarkSdkGateway
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import AckResult, InboxMessage, SubmissionResult
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.edge.adapters.platform.lark import LarkSdkGateway
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import AckResult, InboxMessage, SubmissionResult
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 ADAPTER = "front-door"
 ROUTES: list[dict[str, object]] = [
@@ -97,7 +97,7 @@ def make_app(
     state = root / "state"
     app = DaemonApplication(
         state_dir=state, socket_path=state / "daemon.sock", node_id="fd-mac",
-        hyprial_home=root, owner="alice", **daemon_dependencies(),
+        mobe_home=root, owner="alice", **daemon_dependencies(),
     )
     app._inbox = Inbox()
     app._harnesses = object()  # type: ignore[assignment]

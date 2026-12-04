@@ -1,8 +1,8 @@
-"""Tests for ``hyprial adapter route`` — binding routes on an existing adapter.
+"""Tests for ``mobe adapter route`` — binding routes on an existing adapter.
 
 Runs the CLI as a subprocess so the real argv/stdout surface is exercised, with
-an isolated ``HYPRIAL_HOME``/``HARNESS_STATE_DIR`` under ``tmp_path`` and
-``HYPRIAL_ZENOH_LISTEN`` stripped, so nothing can touch a real ``~/.hyprial``.
+an isolated ``MOBE_HOME``/``HARNESS_STATE_DIR`` under ``tmp_path`` and
+``MOBE_ZENOH_LISTEN`` stripped, so nothing can touch a real ``~/.mobe``.
 
 The property under test is narrow and load-bearing: a route change must edit
 ``channels.json`` and *nothing else*. The pre-existing way to add a route was
@@ -46,7 +46,7 @@ def _start_route_daemon(home: Path, environment: dict[str, str]) -> None:
     if _DAEMONS is None or home in _DAEMONS:
         return
     daemon = subprocess.Popen(
-        [sys.executable, "-m", "hyprial.cli", "daemon", "run", "--json"],
+        [sys.executable, "-m", "mobe.cli", "daemon", "run", "--json"],
         cwd=ROOT, env=environment, stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
@@ -63,16 +63,16 @@ def _env(home: Path) -> dict[str, str]:
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
     environment = {
         **os.environ,
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home),
-        "HYPRIAL_OWNER": "route-test",
-        "HYPRIAL_NODE_ID": "route-test-node",
-        "HYPRIAL_NETWORK_ISOLATED": "1",
-        "HYPRIAL_LARK_BASE_URL": "http://127.0.0.1:9",
-        "HYPRIAL_PEER_DISCOVERY": "0",
-        "HYPRIAL_ZENOH_CONNECT": "",
+        "MOBE_OWNER": "route-test",
+        "MOBE_NODE_ID": "route-test-node",
+        "MOBE_NETWORK_ISOLATED": "1",
+        "MOBE_LARK_BASE_URL": "http://127.0.0.1:9",
+        "MOBE_PEER_DISCOVERY": "0",
+        "MOBE_ZENOH_CONNECT": "",
     }
-    environment.pop("HYPRIAL_ZENOH_LISTEN", None)
+    environment.pop("MOBE_ZENOH_LISTEN", None)
     return environment
 
 
@@ -83,7 +83,7 @@ def _run(
     if arguments and arguments[0] == "route":
         _start_route_daemon(home, environment)
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", "adapter", *arguments],
+        [sys.executable, "-m", "mobe.cli", "adapter", *arguments],
         cwd=ROOT,
         env=environment,
         input=stdin,
@@ -150,7 +150,7 @@ def test_add_refuses_an_existing_name_and_points_at_remove(tmp_path: Path) -> No
     )
     assert refused["ok"] is False
     assert refused["code"] == "ROUTE_EXISTS"
-    assert "hyprial adapter route remove demo allen-dm" in refused["error"]
+    assert "mobe adapter route remove demo allen-dm" in refused["error"]
     assert _channels(home)["gateways"][0]["routes"][0]["nativeId"] == "oc_aaa"
 
     retired = _run(home, "route", "add", "demo", "allen-dm=oc_zzz", "--force", "--json")
@@ -220,7 +220,7 @@ def test_remove_reports_an_unbound_route_by_name(tmp_path: Path) -> None:
 
     assert payload["ok"] is False
     assert payload["code"] == "ROUTE_NOT_FOUND"
-    assert "hyprial adapter route list demo" in payload["error"]
+    assert "mobe adapter route list demo" in payload["error"]
 
 
 def test_unknown_adapter_reports_adapter_not_found(tmp_path: Path) -> None:
@@ -272,8 +272,8 @@ def test_candidates_report_the_chats_inbound_traffic_came_from(tmp_path: Path) -
     database for an adapter that never received anything.
     """
 
-    from hyprial.daemon.impl.adapters.lark.state.store import LarkStateStore
-    from hyprial.daemon.impl.adapters.lark.state.records import RequestCorrelation
+    from mobe.core.edge.adapters.platform.lark.state.store import LarkStateStore
+    from mobe.core.edge.adapters.platform.lark.state.records import RequestCorrelation
 
     home = tmp_path / "home"
     _seed(home, "allen-dm=oc_aaa")
@@ -347,10 +347,10 @@ def test_each_route_command_sends_exactly_one_request(monkeypatch, arguments, me
 
     from typer.testing import CliRunner
 
-    from hyprial.shell.impl.cli.commands.common import support as cli_support
-    from hyprial.shell.impl.cli.commands.common.root import app as root_app
-    from hyprial.shell.impl.cli.commands.common.services import get_services
-    import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+    from mobe.cli.commands.common import support as cli_support
+    from mobe.cli.commands.common.root import app as root_app
+    from mobe.cli.commands.common.services import get_services
+    import mobe.cli.runtime.entry  # noqa: F401
 
     calls: list[tuple[str, dict[str, Any]]] = []
     adapter = {"name": "demo", "provider": "lark", "appId": "cli_demo", "routes": [],
@@ -363,7 +363,7 @@ def test_each_route_command_sends_exactly_one_request(monkeypatch, arguments, me
         return {"ok": True, "adapter": adapter}
 
     monkeypatch.setattr(cli_support, "_daemon_request", daemon)
-    monkeypatch.setattr(get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(get_services(), "require_initialized_mobe_home", lambda: None)
     result = CliRunner().invoke(root_app, ["adapter", "route", *arguments, "--json"])
 
     assert result.exit_code == 0, result.output

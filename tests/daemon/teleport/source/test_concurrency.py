@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
-from hyprial.daemon.impl.teleport import TeleportError
+from mobe.core.engine.teleport import TeleportError
 
 from .fakes import AGENT, Gate, expect_failure, make_agent, rig
 

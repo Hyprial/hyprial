@@ -12,12 +12,12 @@ from tests.daemon.delivery.message.test_authenticated_message_sender import (
     SESSION,
     isolated_app as isolated_app,
 )
-from hyprial.kernel import DaemonRequestError
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+from mobe.kernel import DaemonRequestError
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.messaging.inbox_surface.reply_reminders import (
     InboxReplyReminders,
 )
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
 
 ACTOR = "agent:owner:node-b:worker"
 
@@ -26,7 +26,7 @@ def notice(mid, recipient):
     return InboxMessage(
         message_id=mid,
         conversation_id="notices",
-        sender="system:hyprial:node-b",
+        sender="system:mobe:node-b",
         recipient=recipient,
         payload=b"{}",
         intent="system",

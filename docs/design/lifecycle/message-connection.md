@@ -42,13 +42,13 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 用户 | 选择“飞书”和要绑定的 Agent | 新目标尚未绑定；原连接状态保持不变，无原绑定时为未连接 | `hyprial agent list`；`hyprial adapter list`（读取候选，选择暂存于界面） | `agent.list` / `adapter.list` | 有差异 | PR #2210@49d5f8dfe `src/hyprial/daemon/impl/request_catalog/agent.py:442-461` 有 Agent 列表契约；dev@4d676ec37 `src/hyprial/daemon/impl/ipc/router.py:655-658`；契约（adapter.list）：有差异：无契约（MethodSpec 未声明）。行为/字段：选择不是 pin |
-| 2.a | 用户 | 完成已有飞书 App 权限授权所需的审批 | 宿主重读授权结果；拒绝或过期不显示成功 | `hyprial adapter scopes authorize <name>` | —（授权编排在 CLI；审批在飞书） | 仅 CLI | dev@4d676ec37 `src/hyprial/shell/impl/cli/commands/adapter/authorize.py:138-186`；`contract/cli/surface.json:24`：无 daemon scope 授权方法，生成授权入口不等于审批成功 |
-| 2.b | 用户 | 完成已有飞书 App 权限授权所需的审批 | 宿主重读授权结果；拒绝或过期不显示成功 | `hyprial adapter scopes check <name>` | —（CLI 直接查询平台权限） | 仅 CLI | dev@4d676ec37 `src/hyprial/shell/impl/cli/commands/adapter/admin.py:642-658`：`client.list_scopes` 后 `diagnose_scopes`，无 daemon 读取契约 |
-| 3 | 用户 | 查看旧、新 Agent 并确认绑定或切换 | 确认前不改变现有绑定 | `hyprial agent list`（含 pinnedAdapters）；无独立 `adapter pins` CLI | `adapter.pins`；`agent.list`（确认只在界面） | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/application/actors/agents_admin/adapters.py:200-205`；`contract/cli/surface.json:5-32`；契约（adapter.pins）：有差异：无契约（MethodSpec 未声明）。行为/字段：可读 pins，但无预览版本/确认令牌 |
-| 4 | 可信宿主 | 带预期旧绑定提交 pin | 比较旧绑定后更新；冲突则保留原绑定 | `hyprial adapter pin <adapter> <actor>` | `adapter.pin` | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/application/actors/agents_admin/adapters.py:141-180`；`src/hyprial/shell/impl/cli/commands/adapter/pins.py:31`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：仅 name/actor，无 expected-old CAS；UNIQUE 冲突不等同旧绑定比较 |
-| 5.a | 系统 | 重读权限、绑定目标和 adapter 在线状态 | 三项均成立才显示已连接及绑定的 Agent | `hyprial adapter scopes check <name>` | —（权限读取） | 仅 CLI | dev@4d676ec37 `src/hyprial/shell/impl/cli/commands/adapter/admin.py:642-658`：scope 查询只在 CLI，不能仅凭 adapter 在线推出权限已授权 |
-| 5.b | 系统 | 重读权限、绑定目标和 adapter 在线状态 | 三项均成立才显示已连接及绑定的 Agent | `hyprial adapter status <name>`；`hyprial agent list` | `adapter.status` / `adapter.pins`（绑定和在线读取） | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/ipc/router.py:657-668`；`src/hyprial/daemon/impl/application/actors/agents_admin/adapters.py:200-205`；契约（两方法）：有差异：无契约（MethodSpec 未声明）。行为/字段：两项分开读取，未提供三事实一致快照 |
+| 1 | 用户 | 选择“飞书”和要绑定的 Agent | 新目标尚未绑定；原连接状态保持不变，无原绑定时为未连接 | `mobe agent list`；`mobe adapter list`（读取候选，选择暂存于界面） | `agent.list` / `adapter.list` | 有差异 | PR #2210@49d5f8dfe `src/mobe/core/edge/api/request_catalog/agent.py:442-461` 有 Agent 列表契约；dev@4d676ec37 `src/mobe/core/edge/api/ipc/router.py:655-658`；契约（adapter.list）：有差异：无契约（MethodSpec 未声明）。行为/字段：选择不是 pin |
+| 2.a | 用户 | 完成已有飞书 App 权限授权所需的审批 | 宿主重读授权结果；拒绝或过期不显示成功 | `mobe adapter scopes authorize <name>` | —（授权编排在 CLI；审批在飞书） | 仅 CLI | dev@4d676ec37 `src/mobe/cli/commands/adapter/authorize.py:138-186`；`contract/cli/surface.json:24`：无 daemon scope 授权方法，生成授权入口不等于审批成功 |
+| 2.b | 用户 | 完成已有飞书 App 权限授权所需的审批 | 宿主重读授权结果；拒绝或过期不显示成功 | `mobe adapter scopes check <name>` | —（CLI 直接查询平台权限） | 仅 CLI | dev@4d676ec37 `src/mobe/cli/commands/adapter/admin.py:642-658`：`client.list_scopes` 后 `diagnose_scopes`，无 daemon 读取契约 |
+| 3 | 用户 | 查看旧、新 Agent 并确认绑定或切换 | 确认前不改变现有绑定 | `mobe agent list`（含 pinnedAdapters）；无独立 `adapter pins` CLI | `adapter.pins`；`agent.list`（确认只在界面） | 有差异 | dev@4d676ec37 `src/mobe/core/app/application/actors/agents_admin/adapters.py:200-205`；`contract/cli/surface.json:5-32`；契约（adapter.pins）：有差异：无契约（MethodSpec 未声明）。行为/字段：可读 pins，但无预览版本/确认令牌 |
+| 4 | 可信宿主 | 带预期旧绑定提交 pin | 比较旧绑定后更新；冲突则保留原绑定 | `mobe adapter pin <adapter> <actor>` | `adapter.pin` | 有差异 | dev@4d676ec37 `src/mobe/core/app/application/actors/agents_admin/adapters.py:141-180`；`src/mobe/cli/commands/adapter/pins.py:31`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：仅 name/actor，无 expected-old CAS；UNIQUE 冲突不等同旧绑定比较 |
+| 5.a | 系统 | 重读权限、绑定目标和 adapter 在线状态 | 三项均成立才显示已连接及绑定的 Agent | `mobe adapter scopes check <name>` | —（权限读取） | 仅 CLI | dev@4d676ec37 `src/mobe/cli/commands/adapter/admin.py:642-658`：scope 查询只在 CLI，不能仅凭 adapter 在线推出权限已授权 |
+| 5.b | 系统 | 重读权限、绑定目标和 adapter 在线状态 | 三项均成立才显示已连接及绑定的 Agent | `mobe adapter status <name>`；`mobe agent list` | `adapter.status` / `adapter.pins`（绑定和在线读取） | 有差异 | dev@4d676ec37 `src/mobe/core/edge/api/ipc/router.py:657-668`；`src/mobe/core/app/application/actors/agents_admin/adapters.py:200-205`；契约（两方法）：有差异：无契约（MethodSpec 未声明）。行为/字段：两项分开读取，未提供三事实一致快照 |
 
 异常：审批未完成、拒绝、取消或过期时，不显示新连接成功，并说明原因。授权失败停在授权步骤，可重新授权。并发绑定冲突时重读并显示原绑定的真实状态，不把新目标标为已连接。绑定结果未知时只重读绑定，不盲目重发。正式接口不可用时显示暂不可用，不显示模拟成功。
 
@@ -60,8 +60,8 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 用户 | 在“应用内”和“用飞书沟通”之间切换 | 当前沟通方式变化，连接关系仍由后端事实决定 | — | —（会话沟通方式选择） | 缺口 | dev@4d676ec37 `src/hyprial/daemon/impl/ipc/router.py:48-55,114-124`；`contract/cli/surface.json:5-32,128-142`：无会话 in-app/feishu 选择接口；adapter.pin 不能替代会话渠道选择 |
-| 2 | 用户 | 返回应用内沟通 | 草稿和消息记录保持原样 | — | —（切换/草稿保留；历史另见 conversation.md） | 缺口 | dev@4d676ec37 `src/hyprial/daemon/impl/application/messaging/inbox_surface/history/__init__.py:34-45,66-96` 只提供指定 conversationId 的历史读，不提供渠道切换/草稿保存；建议客户端保留草稿与目标，不新建第二份消息权威 |
+| 1 | 用户 | 在“应用内”和“用飞书沟通”之间切换 | 当前沟通方式变化，连接关系仍由后端事实决定 | — | —（会话沟通方式选择） | 缺口 | dev@4d676ec37 `src/mobe/core/edge/api/ipc/router.py:48-55,114-124`；`contract/cli/surface.json:5-32,128-142`：无会话 in-app/feishu 选择接口；adapter.pin 不能替代会话渠道选择 |
+| 2 | 用户 | 返回应用内沟通 | 草稿和消息记录保持原样 | — | —（切换/草稿保留；历史另见 conversation.md） | 缺口 | dev@4d676ec37 `src/mobe/core/app/application/messaging/inbox_surface/history/__init__.py:34-45,66-96` 只提供指定 conversationId 的历史读，不提供渠道切换/草稿保存；建议客户端保留草稿与目标，不新建第二份消息权威 |
 
 异常：连接失效或状态未知时，隐藏飞书切换入口或说明不可用。不能把适配器在线当作授权成功，也不能把渠道选择当作消息已送达。
 

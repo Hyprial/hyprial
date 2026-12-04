@@ -5,7 +5,7 @@ from dataclasses import FrozenInstanceError, replace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AgentOperationalAuthorizationRefV1,
     ChatAuthorizationResourceV1,
     InstanceAuthorizationResourceV1,
@@ -40,7 +40,7 @@ def test_authorization_refs_match_frozen_r15_shape() -> None:
         *required_fields, authorization_required_digest_v1(*required_fields)
     )
     agent = AgentOperationalAuthorizationRefV1(
-        "hyprial.identity.agent-operational-authorization-ref/v1",
+        "mobe.identity.agent-operational-authorization-ref/v1",
         "agent-lease-1",
         2,
         "org-1",
@@ -50,7 +50,7 @@ def test_authorization_refs_match_frozen_r15_shape() -> None:
         "use-1",
     )
     service = ServiceAuthorizationRefV1(
-        "hyprial.identity.service-authorization-ref/v1",
+        "mobe.identity.service-authorization-ref/v1",
         "service-lease-1",
         3,
         "plan-1",
@@ -69,7 +69,7 @@ def _authorization_refs() -> tuple[
     tuple[RequiredAuthorizationV1, ...],
 ]:
     agent = AgentOperationalAuthorizationRefV1(
-        "hyprial.identity.agent-operational-authorization-ref/v1",
+        "mobe.identity.agent-operational-authorization-ref/v1",
         "agent-lease-1",
         2,
         "org-1",
@@ -79,7 +79,7 @@ def _authorization_refs() -> tuple[
         "use-1",
     )
     service = ServiceAuthorizationRefV1(
-        "hyprial.identity.service-authorization-ref/v1",
+        "mobe.identity.service-authorization-ref/v1",
         "service-lease-1",
         3,
         "plan-1",

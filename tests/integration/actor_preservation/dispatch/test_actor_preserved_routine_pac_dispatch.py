@@ -11,25 +11,25 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import PacError
-from hyprial.daemon.impl.pac.graphs.edits import add_node, create_graph
-from hyprial.daemon.impl.pac.graphs.reactor import PacReactor
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from hyprial.biz.impl.routine.execution.pac_dispatch import (
+from mobe.identity import PacError
+from mobe.core.domain.pac.graphs.edits import add_node, create_graph
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.routine.execution.pac_dispatch import (
     STATE_RUNNING,
     PacRoutineDispatch,
     )
-from hyprial.kernel import operation_key
-from hyprial.kernel import WORK_NODE
-from hyprial.kernel import STATE_ESCALATED
-from hyprial.kernel import STATE_DONE
-from hyprial.kernel import DEADLINE_NODE
-from hyprial.biz.impl.routine.execution.registry import DEFAULT_TASK_TIMEOUT_SECONDS
-from hyprial.biz.impl.routine.execution.service import RoutineService
-from hyprial.biz.impl.routine.execution.source import SourceTask
-from hyprial.biz.impl.routine.storage.store import RoutineStore
+from mobe.kernel import operation_key
+from mobe.kernel import WORK_NODE
+from mobe.kernel import STATE_ESCALATED
+from mobe.kernel import STATE_DONE
+from mobe.kernel import DEADLINE_NODE
+from mobe.core.domain.pac.routine.execution.registry import DEFAULT_TASK_TIMEOUT_SECONDS
+from mobe.core.domain.pac.routine.execution.service import RoutineService
+from mobe.core.domain.pac.routine.execution.source import SourceTask
+from mobe.core.domain.pac.routine.storage.store import RoutineStore
 
 ROUTINE = "hq-selfdrive"
 OWNER = "agent:o:test-node:duty"
@@ -217,7 +217,7 @@ def test_one_task_is_one_activated_graph_with_a_guarded_clock(tmp_path: Path) ->
     assert message["target"] == TARGET
     assert message["sender"] == OWNER
     assert "do it" in message["text"]
-    assert f"hyprial workflow complete {graph_id} {WORK_NODE}" in message["text"]
+    assert f"mobe workflow complete {graph_id} {WORK_NODE}" in message["text"]
     assert str(node[DEADLINE_NODE].deadline_ms) in message["text"]
     assert result["state"] == STATE_RUNNING
 
@@ -845,7 +845,7 @@ def test_what_the_migration_dropped_reaches_a_log_line(tmp_path: Path) -> None:
     finally:
         service.close()
 
-    from hyprial.daemon.impl.application.wiring import services as wiring_services_module
+    from mobe.core.app.application.wiring import services as wiring_services_module
 
     source = inspect.getsource(wiring_services_module._WiringServicesMixin)
     logged = [

@@ -73,7 +73,7 @@ worker 报告的 26 条中，tests/shell/squire/setup 的 24 条与 pi attach wa
 - check_module_boundaries.py：exit 0。
 - `uv run ruff check .`：All checks passed。
 - `git diff --check 6999b6ab6 HEAD`：空。
-- `git diff 6999b6ab6 HEAD -- src/hyprial/daemon/impl/links/ports.py src/hyprial/daemon/impl/dispatch/admission.py`：空。
+- `git diff 6999b6ab6 HEAD -- src/mobe/core/app/links/ports.py src/mobe/core/domain/messaging/dispatch/admission.py`：空。
 
 ## 接受的偏差
 

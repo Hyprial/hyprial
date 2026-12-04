@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 from _daemon_runner import short_temp_root
-from hyprial.daemon.impl.adapters.lark import (
+from mobe.core.edge.adapters.platform.lark import (
     ActorTarget,
     LarkSdkGateway,
 )
@@ -53,7 +53,7 @@ class FlowPorts:
     expected_file_text: Callable[..., Any]
     expected_image_text: Callable[..., Any]
     get_message: Callable[..., Any]
-    hyprial_cli: Callable[..., Any]
+    mobe_cli: Callable[..., Any]
     issue_delivery: Callable[..., Any]
     lark_cli: Callable[..., Any]
     load_approved_target: Callable[..., Any]
@@ -100,7 +100,7 @@ def run_contract(*, _ports: FlowPorts) -> int:
         # short enough for macOS's 104-byte AF_UNIX socket limit instead of
         # inheriting the long /private/var/folders/... system temp path.
         with _FailurePreservingTempDir(
-            prefix="hyprial-feishu-e2e-004-", dir=short_temp_root()
+            prefix="mobe-feishu-e2e-004-", dir=short_temp_root()
         ) as temporary:
             root = Path(temporary)
             (root / "home").mkdir()
@@ -520,7 +520,7 @@ def run_contract(*, _ports: FlowPorts) -> int:
             )
 
             current_assertion = "A13-image-attachment-roundtrip"
-            picture = root / "hyprial-contract-pixel.png"
+            picture = root / "mobe-contract-pixel.png"
             picture.write_bytes(_ports.TINY_PNG)
             image_message_id = _ports.user_send_attachment(
                 dm_chat_id, "--image", picture, f"e2e004-image-{nonce}"[:50]
@@ -561,13 +561,13 @@ def run_contract(*, _ports: FlowPorts) -> int:
             handles.clear()
 
             current_assertion = "A16-outbound-file-route-roundtrip"
-            outbound_executable, outbound_environment, hyprial_version = (
+            outbound_executable, outbound_environment, mobe_version = (
                 _ports.prepare_outbound_daemon(root, chat_id=dm_chat_id)
             )
             outbound_text = f"CONTRACT_LARK_OUTBOUND_FILE_{nonce}"
             outbound_attachment = root / "outbound-workspace" / attachment.name
             outbound_attachment.write_bytes(attachment.read_bytes())
-            outbound = _ports.hyprial_cli(
+            outbound = _ports.mobe_cli(
                 outbound_executable,
                 outbound_environment,
                 "message",
@@ -586,7 +586,7 @@ def run_contract(*, _ports: FlowPorts) -> int:
             deliveries = outbound.get("deliveries")
             if not isinstance(deliveries, list) or len(deliveries) != 1:
                 raise ContractFailure(
-                    "outbound hyprial message send did not return exactly one user delivery"
+                    "outbound mobe message send did not return exactly one user delivery"
                 )
             route_delivery = deliveries[0]
             if not isinstance(route_delivery, dict):
@@ -667,7 +667,7 @@ def run_contract(*, _ports: FlowPorts) -> int:
             outbound_environment = None
             reporter.pass_(
                 current_assertion,
-                f"hyprial_version={hyprial_version.get('version')} "
+                f"mobe_version={mobe_version.get('version')} "
                 f"native={outbound_message_id} file_name={_ports.ATTACHMENT_FILE_NAME} "
                 f"size={attachment.stat().st_size} "
                 f"sha256={hashlib.sha256(attachment.read_bytes()).hexdigest()[:12]} "

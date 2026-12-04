@@ -32,11 +32,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.org.network.ipc import ipc_org_remove
-from hyprial.daemon.impl.org.network.policy import ACL_POLICY_DOC
-from hyprial.daemon.impl.orgfs.membership import Accepted, Rejected
-from hyprial.identity import (
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.cells.kinds.org.network.ipc import ipc_org_remove
+from mobe.core.domain.cells.kinds.org.network.policy import ACL_POLICY_DOC
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted, Rejected
+from mobe.identity import (
     default_role_grants_document,
     directory_device_path,
     protected_directory_doc_id,
@@ -102,7 +102,7 @@ def _device_ids(org: Org, user: str) -> list[str]:
 class _OwnerApp:
     def __init__(self, org: Org, home: Path) -> None:
         self._runtime = SimpleNamespace(facade=org.fs(OWNER), node_id="node-owner")
-        self.hyprial_home = home
+        self.mobe_home = home
         self.node_id = "node-owner"
         self.owner = OWNER
         self._forwarding_supervisor = FakeMembershipSidecar(owner=OWNER, device_id=self.node_id)

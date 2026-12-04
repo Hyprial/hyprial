@@ -1,6 +1,6 @@
 /**
  * Decision record (S6 real-daemon group chat admin & recovery acceptance, 2026-11-22)
- * - Covers G6, G7, G8, G9, and G12 using isolated `hyprial daemon run` +
+ * - Covers G6, G7, G8, G9, and G12 using isolated `mobe daemon run` +
  *   `startActualGui` + Playwright Chromium without any `page.route`,
  *   `route.fulfill`, `route.abort`, or custom HTTP/net server code.
  * - Test 1 uses `startRealDaemon({ throughProxy: true, dropMethod:
@@ -153,10 +153,10 @@ async function historyLoaded(page) {
 
 test('real-daemon group chat recovers dropped conversations.post answer without auto-resend', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('actual-cli group-daemon-post-drop', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli group-daemon-post-drop', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-group-s6-g6-', async (root) => {
+  await withRoot('mobe-gui-group-s6-g6-', async (root) => {
     let daemon = null;
     let gui = null;
     let browser = null;
@@ -273,10 +273,10 @@ test('real-daemon group chat recovers dropped conversations.post answer without 
 
 test('real-daemon UI group create, members panel add/remove, and real AGENT_NOT_FOUND rejection', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('actual-cli group-daemon-create-members', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli group-daemon-create-members', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-group-s6-admin-', async (root) => {
+  await withRoot('mobe-gui-group-s6-admin-', async (root) => {
     let daemon = null;
     let gui = null;
     let browser = null;
@@ -479,10 +479,10 @@ test('real-daemon UI group create, members panel add/remove, and real AGENT_NOT_
 
 test('real-daemon group create recovers dropped conversations.create answer with identical idempotencyKey', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('actual-cli group-daemon-create-drop', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli group-daemon-create-drop', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-group-s6-g9-', async (root) => {
+  await withRoot('mobe-gui-group-s6-g9-', async (root) => {
     let daemon = null;
     let gui = null;
     let browser = null;

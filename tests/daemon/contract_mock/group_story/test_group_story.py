@@ -30,10 +30,10 @@ from uuid import NAMESPACE_URL, uuid5
 from contract_mock import load_contract
 import pytest
 
-from hyprial.daemon.impl.application.messaging.inbox_surface.groups.delivery import group_row_id
-from hyprial.daemon.impl.application.messaging.inbox_surface.groups.messages import EXCERPT_CHARS
-from hyprial.daemon.impl.application.messaging.inbox_surface.groups.requests import _entry_id
-from hyprial.kernel import mint_group_id, parse_agent_uri, reply_message_id
+from mobe.core.app.application.messaging.inbox_surface.groups.delivery import group_row_id
+from mobe.core.app.application.messaging.inbox_surface.groups.messages import EXCERPT_CHARS
+from mobe.core.app.application.messaging.inbox_surface.groups.requests import _entry_id
+from mobe.kernel import mint_group_id, parse_agent_uri, reply_message_id
 
 CONTRACT = load_contract()
 
@@ -69,7 +69,7 @@ def _entry(message_id: str) -> dict[str, Any]:
 
 
 def _send_id(key: str) -> str:
-    return str(uuid5(NAMESPACE_URL, f"hyprial:send:{key}:{GROUP_ID}:0"))
+    return str(uuid5(NAMESPACE_URL, f"mobe:send:{key}:{GROUP_ID}:0"))
 
 
 def _first_agreeing(method: str, scenario_kind: str, request: dict[str, Any]) -> str:

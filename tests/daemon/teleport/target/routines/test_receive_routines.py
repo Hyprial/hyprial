@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.teleport import TeleportError
-from hyprial.daemon.impl.teleport.protocol import RoutineRestore
+from mobe.core.engine.teleport import TeleportError
+from mobe.core.engine.teleport.protocol import RoutineRestore
 
 from ..support import (
     SOURCE_URI,

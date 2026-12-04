@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     HOME_ACCOUNT_MIGRATION_GUIDE,
     IDENTITY_RESIDUE_FIELDS,
     LEGACY_BUSINESS_DATABASES,
@@ -28,7 +28,7 @@ from hyprial.identity import (
     resolve_node_owner,
     resolve_node_user_id,
 )
-from hyprial.identity.impl.onboarding import identity_record
+from mobe.core.domain.cells.kinds.user.onboarding import identity_record
 
 from .support import (
     OTHER_ISSUER,
@@ -212,11 +212,11 @@ def test_home_account_is_excluded_from_logout_and_node_identity_readers(
             }
         },
     )
-    env = {"HYPRIAL_HOME": str(home)}
-    assert node_owner_or_none(env, hyprial_home=home) is None
-    assert resolve_node_user_id(env, hyprial_home=home) is None
+    env = {"MOBE_HOME": str(home)}
+    assert node_owner_or_none(env, mobe_home=home) is None
+    assert resolve_node_user_id(env, mobe_home=home) is None
     with pytest.raises(ValueError, match="user identity is not set"):
-        resolve_node_owner(env, hyprial_home=home)
+        resolve_node_owner(env, mobe_home=home)
 
 
 def test_migration_guide_constant_and_messages_pin_contract() -> None:

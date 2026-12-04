@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>hyprial org 能力全景 · 用户旅程 / GUI / MethodSpec / API / Mock</title>
+<title>mobe org 能力全景 · 用户旅程 / GUI / MethodSpec / API / Mock</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M18 40V24l14 8 14-8v16' stroke='%235eead4' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -247,7 +247,7 @@
 
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">hyprial · org lifecycle · capability map</div>
+    <div class="eyebrow">mobe · org lifecycle · capability map</div>
     <h1>组织能力全景
       <span>用户旅程 → GUI → MethodSpec → HTTP API → daemon request → daemon 方法 → Mock 数据</span>
     </h1>
@@ -320,7 +320,7 @@
         <span class="badge browser">Browser route mock</span>
         <span class="badge e2e">真实 E2E（非 mock）</span>
       </div>
-      <p style="margin-top:9px">Contract Mock 只服务 OpenAPI 中带 <code>x-hyprial-examples</code> 的操作；未来完整 intg 预期 60/60 覆盖。GUI fixture 是内存开发数据，不是后端；两种 mock 都不等于 daemon 已实现。</p>
+      <p style="margin-top:9px">Contract Mock 只服务 OpenAPI 中带 <code>x-mobe-examples</code> 的操作；未来完整 intg 预期 60/60 覆盖。GUI fixture 是内存开发数据，不是后端；两种 mock 都不等于 daemon 已实现。</p>
     </div>
   </section>
 
@@ -418,9 +418,9 @@
 <footer class="footer">
   <div class="wrap">
     <b>证据基线</b>：<code>docs/notes/org-lifecycle-batch2-2026-11-02/26-final-validation-2026-11-03.md</code>；
-    <b>MethodSpec</b>：<code>src/hyprial/daemon/impl/request_catalog/org/</code>；
+    <b>MethodSpec</b>：<code>src/mobe/core/edge/api/request_catalog/org/</code>；
     <b>GUI live source</b>：<code>gui/src/features/org/domain/live-source.ts</code>；
-    <b>Contract Mock 例子</b>：<code>src/hyprial/daemon/impl/request_catalog/**/examples.py</code>；
+    <b>Contract Mock 例子</b>：<code>src/mobe/core/edge/api/request_catalog/**/examples.py</code>；
     <b>未来 intg 例子证据</b>：<code>docs/notes/daemon-request-examples-2026-11-03/</code>（PR #2297）。
     本页面是静态 HTML，不连接 daemon，也不包含真实邀请链接或凭据。
   </div>
@@ -502,7 +502,7 @@ const JOURNEYS = [
         daemonRequest: 'org_create',
         daemonMethod: 'OrgNetworkService.create',
         mock: { layers: ['contract', 'fixture'], source: 'Contract Mock · created-and-published', sample: {
-          org: 'group-hyprial-dev', spaceId: 'space-hyprial-dev', aclSpaceId: 'space-hyprial-dev-acl',
+          org: 'group-mobe-dev', spaceId: 'space-mobe-dev', aclSpaceId: 'space-mobe-dev-acl',
           existed: false, aclExisted: false, casdoorGroup: 'verified', published: true, devicePublished: true
         }},
         note: '创建后先 refresh() 再按 id 读回 org.list 的同一行；角色/状态/机器数由列表补齐，不凭 create 结果推断。',
@@ -517,7 +517,7 @@ const JOURNEYS = [
         daemonRequest: 'org_create',
         daemonMethod: 'OrgNetworkService.create',
         mock: { layers: ['contract'], source: 'Contract Mock · resumed-without-republishing', sample: {
-          org: 'group-hyprial-dev', existed: true, aclExisted: true,
+          org: 'group-mobe-dev', existed: true, aclExisted: true,
           casdoorGroup: 'not-configured', published: false, devicePublished: false
         }},
         note: 'dispatch=unknown 只报“结果未知”，不自动重试；只有明确 not-dispatched 的失败才是普通失败。',
@@ -532,8 +532,8 @@ const JOURNEYS = [
         daemonRequest: 'org_repair',
         daemonMethod: 'OrgNetworkService.repair(apply=False)',
         mock: { layers: ['fixture'], source: 'GUI fixture · previewRepair', sample: [
-          { org: 'org-hyprial-dev', reason: '补齐组织配置空间（space-config）', repairable: true },
-          { org: 'org-hyprial-dev', reason: '重新发布这台电脑的设备记录', repairable: true }
+          { org: 'org-mobe-dev', reason: '补齐组织配置空间（space-config）', repairable: true },
+          { org: 'org-mobe-dev', reason: '重新发布这台电脑的设备记录', repairable: true }
         ]},
         note: '基线 Contract Mock 没有 org.repair 例子；未来 intg（#2297）会补。浏览器 org-rework 只 mock 了 apply=false 的预览与 apply=true 的确认路径。',
       },
@@ -547,7 +547,7 @@ const JOURNEYS = [
         daemonRequest: 'org_repair',
         daemonMethod: 'OrgNetworkService.repair(apply=True)',
         mock: { layers: ['fixture'], source: 'GUI fixture · repairOrg', sample: [
-          { org: 'org-hyprial-dev', published: true, devicePublished: true }
+          { org: 'org-mobe-dev', published: true, devicePublished: true }
         ]},
         note: 'GUI 不把“候选为空”或“repaired 为空”解释成成功；F1.1 修复后复审已验证。',
       },
@@ -607,14 +607,14 @@ const JOURNEYS = [
         daemonRequest: 'org_invite',
         daemonMethod: 'OrgNetworkService.invite',
         mock: { layers: ['contract', 'fixture', 'e2e'], source: 'Contract Mock · invite-created（E2E-025 覆盖 invite/join）', sample: {
-          org: 'group-hyprial-dev', user: 'user:bob@example',
+          org: 'group-mobe-dev', user: 'user:bob@example',
           link: 'https://hyprial.ai/join#v2.example-payload',
-          deepLink: 'hyprial://join#v2.example-payload',
-          command: "hyprial org join 'https://hyprial.ai/join#v2.example-payload'",
-          invite: 'hyprial-invite:v2:example-payload',
+          deepLink: 'mobe://join#v2.example-payload',
+          command: "mobe org join 'https://hyprial.ai/join#v2.example-payload'",
+          invite: 'mobe-invite:v2:example-payload',
           expiresAt: '2026-11-02T10:30:00Z',
-          member: { spaceId: 'space-hyprial-dev', user: 'user:bob@example', mode: 'rw' },
-          aclMember: { spaceId: 'space-hyprial-dev-acl', user: 'user:bob@example', mode: 'ro' }
+          member: { spaceId: 'space-mobe-dev', user: 'user:bob@example', mode: 'rw' },
+          aclMember: { spaceId: 'space-mobe-dev-acl', user: 'user:bob@example', mode: 'ro' }
         }},
         note: '例子里的 link 是合成的，不可兑换；真实链接不得写进日志、URL、localStorage 或遥测。',
       },
@@ -628,7 +628,7 @@ const JOURNEYS = [
         daemonRequest: 'org_join',
         daemonMethod: 'OrgNetworkService.join',
         mock: { layers: ['contract', 'fixture', 'e2e'], source: 'Contract Mock · all-steps-executed（E2E-025 覆盖 invite/join）', sample: {
-          org: 'group-hyprial-dev', spaceId: 'space-hyprial-dev',
+          org: 'group-mobe-dev', spaceId: 'space-mobe-dev',
           steps: [
             { kind: 'connect-inviter', ok: true, detail: 'tailnet redeemed; selected roster candidates mapped' },
             { kind: 'join-org', ok: true, detail: 'joined the org directory and ACL spaces' },
@@ -725,7 +725,7 @@ const JOURNEYS = [
         daemonRequest: 'org_list',
         daemonMethod: 'OrgNetworkService.list',
         mock: { layers: ['contract', 'fixture'], source: 'Contract Mock · work-org-owner', sample: {
-          orgs: [{ org: 'group-hyprial-dev', spaceId: 'space-hyprial-dev', role: 'owner', devices: 3, state: 'active' }],
+          orgs: [{ org: 'group-mobe-dev', spaceId: 'space-mobe-dev', role: 'owner', devices: 3, state: 'active' }],
           leftOrgs: []
         }},
         note: 'org.list 只发布工作组织（OC4 后无非工作组织条目），也不给 ownerLabel；GUI 不推断，显示“状态未确认”。',
@@ -789,7 +789,7 @@ const JOURNEYS = [
         daemonMethod: 'app._ipc_org_fetch',
         mock: { layers: ['contract', 'browser', 'e2e'], source: 'Contract Mock · mesh-with-candidates（E2E-025 覆盖 org.fetch）', sample: {
           requestedSources: ['node-2', 'node-3'], responseCount: 2, receivedCount: 1, rejectedCount: 1,
-          candidates: [{ path: '/tmp/hyprial-example/org-context/pending.json', version: 7, publisher: 'user:lin', receivedAt: '2026-11-02T09:30:00Z', source: 'node-2' }]
+          candidates: [{ path: '/tmp/mobe-example/org-context/pending.json', version: 7, publisher: 'user:lin', receivedAt: '2026-11-02T09:30:00Z', source: 'node-2' }]
         }},
         note: 'org.fetch 是写（mutates=true），只用用户显式动作触发；autoload 不调用它。',
       },
@@ -857,7 +857,7 @@ const JOURNEYS = [
         daemonRequest: 'org_remove',
         daemonMethod: 'OrgNetworkService.remove',
         mock: { layers: ['fixture'], source: 'GUI fixture · removalPreview', sample: {
-          revision: 7, devices: ['lin-mbp'], tailnet: 'hyprial-dev 组织网络',
+          revision: 7, devices: ['lin-mbp'], tailnet: 'mobe-dev 组织网络',
           authority: '这台电脑（authority）',
           impact: '确认后先改组织文件，再撤销组织网络；待确认、待 authority 或网络失败都不等于已完成。'
         }},
@@ -885,7 +885,7 @@ const JOURNEYS = [
         daemonRequest: 'org_leave',
         daemonMethod: 'OrgNetworkService.leave',
         mock: { layers: ['fixture'], source: 'GUI fixture · removalPreview / leaveOrg', sample: {
-          preview: { revision: 7, devices: ['yao-mbp', 'yao-mini'], tailnet: 'hyprial-dev 组织网络', authority: '这台电脑（authority）', impact: '确认后先改组织文件，再撤销组织网络；待确认、待 authority 或网络失败都不等于已完成。' },
+          preview: { revision: 7, devices: ['yao-mbp', 'yao-mini'], tailnet: 'mobe-dev 组织网络', authority: '这台电脑（authority）', impact: '确认后先改组织文件，再撤销组织网络；待确认、待 authority 或网络失败都不等于已完成。' },
           result: { phase: 'complete', complete: true }
         }},
         note: '目标包括自己与所有设备；不把“已提交”说成“已离开”。',
@@ -1201,7 +1201,7 @@ const JOURNEYS = [
         daemonRequest: 'orgfs_remove',
         daemonMethod: 'OrgFs.remove(permanent=True)',
         mock: null,
-        note: '旧的 orgfs.purge / purge_plan / purge_status / unban 已删除（只清历史的全网内容清除不再存在）。CLI 入口是 hyprial org fs rm --permanent。',
+        note: '旧的 orgfs.purge / purge_plan / purge_status / unban 已删除（只清历史的全网内容清除不再存在）。CLI 入口是 mobe org fs rm --permanent。',
       },
       {
         id: 'f-orgfs-space-api', title: '空间管理 API（仅 HTTP）', status: 'http-only',
@@ -1259,8 +1259,8 @@ const JOURNEYS = [
         gui: 'Agent 详情 / 组织分段；fixture 有完整映射。',
         spec: null, api: null, daemonRequest: null, daemonMethod: null,
         mock: { layers: ['fixture'], source: 'GUI fixture · ownerSnapshot.agentOrgs', sample: {
-          'agent-squire': ['org-hyprial-dev'],
-          'agent-writer': ['org-hyprial-dev', 'org-acme-lab']
+          'agent-squire': ['org-mobe-dev'],
+          'agent-writer': ['org-mobe-dev', 'org-acme-lab']
         }},
         note: '需要后端提供 Agent-org 归属读取；不能用 link 或消息关系推断。',
       },
@@ -1433,9 +1433,9 @@ const JOURNEYS = [
         daemonRequest: 'org_fetch',
         daemonMethod: 'app._ipc_org_fetch',
         mock: { layers: ['contract'], source: 'Contract Mock · orgfs-refreshed', sample: {
-          source: 'orgfs', refreshed: true, spaceId: 'space-hyprial-context',
+          source: 'orgfs', refreshed: true, spaceId: 'space-mobe-context',
           requestedSources: ['node-2'], responseCount: 1, receivedCount: 1, rejectedCount: 0,
-          candidates: [{ path: '/tmp/hyprial-example/org-context/pending.json', version: 8, publisher: 'user:lin', receivedAt: '2026-11-02T09:30:00Z', source: 'node-2' }]
+          candidates: [{ path: '/tmp/mobe-example/org-context/pending.json', version: 8, publisher: 'user:lin', receivedAt: '2026-11-02T09:30:00Z', source: 'node-2' }]
         }},
         note: 'org.fetch 是写，不是自动轮询；候选不会自动变成已采信配置。',
       },

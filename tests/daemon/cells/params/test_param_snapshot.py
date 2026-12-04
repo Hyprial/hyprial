@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.cells.params import (
+from mobe.core.domain.cells.params import (
     DELIVERY_BODY_RETENTION_MS,
     PARAM_SOURCE_KINDS,
     ParamSpec,
@@ -10,7 +10,7 @@ from hyprial.daemon.impl.cells.params import (
     resolve_param,
     resolve_param_detail,
 )
-from hyprial.kernel import subject_cell_id
+from mobe.kernel import subject_cell_id
 
 from tests.daemon.cells.params.param_support import (
     AGENT_ID,

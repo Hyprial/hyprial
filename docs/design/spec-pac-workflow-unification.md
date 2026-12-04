@@ -6,7 +6,7 @@ Delivery: `impl/pac-v2-full` into `intg/pac-v2-full-impl`; no production upgrade
 
 ## Product contract
 
-- Keep `hyprial workflow` as the high-level graph entry point, and `hyprial workflow`
+- Keep `mobe workflow` as the high-level graph entry point, and `mobe workflow`
   as the graph/flag/journal interface. New workflow tasks have exactly one PAC
   graph and no legacy run/executor. Reject old YAML execution semantics loudly.
 - Each executable workflow node owns a new temporary worker by default. Start

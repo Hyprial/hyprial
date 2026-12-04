@@ -6,10 +6,10 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.application import compose_daemon_worker_launch
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
-from hyprial.identity import ProviderKeys, SecretResolutionError
-from hyprial.kernel import DaemonRequestError, HarnessLaunchSpec, ipc_errors
+from mobe.core.app.application import compose_daemon_worker_launch
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
+from mobe.identity import ProviderKeys, SecretResolutionError
+from mobe.kernel import DaemonRequestError, HarnessLaunchSpec, ipc_errors
 
 OWNER_VALUE = "OWNER-SENTINEL-9876543210"
 
@@ -28,13 +28,13 @@ def _compose(harness):
     channel = build_worker_channel(
         actor="agent:owner-a:pk-node:worker",
         session_ref="sess-1",
-        hyprial_home=harness.home,
+        mobe_home=harness.home,
         state_dir=harness.state,
         node_id="pk-node",
         owner="owner-a",
     )
     return compose_daemon_worker_launch(
-        registry=harness.registry, hyprial_home=harness.home,
+        registry=harness.registry, mobe_home=harness.home,
         spec=HarnessLaunchSpec(harness="pi", name="worker", headless=True),
         channel=channel, environ={"PATH": "/usr/bin:/bin"}, app=harness.app,
     )
@@ -49,7 +49,7 @@ def _assert_sanitized(error: SecretResolutionError, category: str) -> None:
 
 
 def test_an_export_query_refusal_carries_no_context(harness, gate):
-    from hyprial.daemon.impl.provider_keys.launch import held_slots
+    from mobe.core.edge.adapters.provider.provider_key_management.launch import held_slots
 
     gate("owner-keys")
     harness.service.answer = RuntimeError(f"boom {OWNER_VALUE}")
@@ -124,7 +124,7 @@ def test_an_unavailable_service_fails_the_launch_closed(harness, gate):
 
 
 def test_a_secret_unsealed_for_another_incarnation_is_refused(harness, gate):
-    from hyprial.daemon.impl.provider_keys.api import AgentRef
+    from mobe.core.edge.adapters.provider.provider_key_management.api import AgentRef
 
     gate("owner-keys")
     real = harness.app._provider_key_agent_resolver

@@ -47,7 +47,7 @@ C4 据本文决定哪些测试参数化到新旧两套实现；阶段 E2 据本�
    没有一条经过 facade 或 sync 的入站接口。B.3（远端准入规则）定稿后，C2 要先做一个“向节点注入一条（伪造的）Yjs update”的测试工具，
    否则这一批无法改写（见 §5.3）。
 3. **`restore(node, version)` 实际是按版本恢复历史快照。** 实现取的是 `space.snapshots[version]`
-   （`src/hyprial/daemon/impl/orgfs/document/operations/tree.py:332`）。而目标形态的 trash 只保存被删节点的最后状态（10-29 决定 2，Q5）。
+   （`src/mobe/core/edge/adapters/storage/replicated_spaces/document/operations/tree.py:332`）。而目标形态的 trash 只保存被删节点的最后状态（10-29 决定 2，Q5）。
    因此凡是用 `restore` 的 facade 测试都要在 B.6 定下语义后改写，包括 `storage/tree/test_orgfs_tree.py` 与
    `document/test_scoped_rollback.py` 的 `restore` 分支、`addressing/test_orgfs_uri.py` 的 trash/restore、
    `mesh/test_orgfs_p1_integration.py` 的 restore-to-empty。
@@ -574,7 +574,7 @@ facade 选 store 的逻辑在 `document/effects.py:595-604`：`stores` 若有 `c
 
 结论：
 
-- 新 sync 只要仍用 `hyprial.daemon.impl.transport` 的 session 协议（`transport/api.py:32-73`），`_Bus`、`rebuild_catchup` 的 `_Session/_Presence`、
+- 新 sync 只要仍用 `mobe.core.edge.adapters.transport.transport` 的 session 协议（`transport/api.py:32-73`），`_Bus`、`rebuild_catchup` 的 `_Session/_Presence`、
   `_LatencyBus` 和真 Zenoh loopback 都能原样复用。这一点是 **[推]**：要等 B.4 确认 sync 帧仍走该 session 协议。
 - 与 journal 耦合的不是假传输，而是三类东西：
   (1) `KeySpace` 的 `orgfs_log`/`orgfs_log_writer`/`orgfs_log_any`/`orgfs_snapshot` 键（`transport/keys.py:186-223`）；

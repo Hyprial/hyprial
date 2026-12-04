@@ -1,7 +1,7 @@
 import threading
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.daemon.impl.transport.query_actor import QueryIoOwner
+from mobe.core.engine import AdmissionResult
+from mobe.core.edge.adapters.transport.transport.query_actor import QueryIoOwner
 
 
 class Query:

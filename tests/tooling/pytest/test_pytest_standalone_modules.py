@@ -9,7 +9,7 @@ GUARDS = {
     "tests/kernel/language/test_exception_handler_bindings.py": "def test_guard(): pass\n",
     "tests/daemon/harnesses/actors/test_harness_restore_admission.py": "def test_guard(): pass\n",
     "tests/shell/compatibility/test_unreachable_surface_retirement.py": "def test_guard(): pass\n",
-    "tests/tooling/architecture/rename/test_hyprial_rename_contract.py": "def test_guard(): pass\n",
+    "tests/tooling/architecture/rename/test_mobe_rename_contract.py": "def test_guard(): pass\n",
     "tests/tooling/isolation/windows/test_windows_suite_harness.py": "def test_guard(): pass\n",
     "tests/tooling/refactor/scanning/test_c0_scan.py": "def test_guard(): pass\n",
 }
@@ -86,7 +86,7 @@ def test_a_changed_unreferenced_test_module_runs_alone(tmp_path):
     assert set(GUARDS) <= selected
 
 
-def test_a_test_module_referenced_by_another_test_keeps_the_directory(tmp_path):
+def test_a_test_module_referenced_by_another_test_selects_its_consumer(tmp_path):
     impact = _impact()
     root, event = change(
         tmp_path,
@@ -94,8 +94,8 @@ def test_a_test_module_referenced_by_another_test_keeps_the_directory(tmp_path):
         "CASES = (1, 2, 3)\ndef test_cases(): pass\n",
     )
     selected = set(impact.plan(root, event, "pull_request")["tests"])
-    assert {"tests/daemon/test_alpha.py", "tests/daemon/test_beta.py"} <= selected
-    assert "tests/daemon/test_uses_shared.py" in selected
+    assert not {"tests/daemon/test_alpha.py", "tests/daemon/test_beta.py"} & selected
+    assert {"tests/daemon/test_shared_cases.py", "tests/daemon/test_uses_shared.py"} <= selected
 
 
 def test_a_changed_helper_keeps_the_directory(tmp_path):

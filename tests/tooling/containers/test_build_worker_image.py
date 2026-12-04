@@ -30,7 +30,7 @@ def _run_script(
     script = repo / "scripts" / "build" / "docker" / SCRIPT.name
     script.parent.mkdir(parents=True)
     shutil.copyfile(SCRIPT, script)
-    (repo / "src" / "hyprial").mkdir(parents=True)
+    (repo / "src" / "mobe").mkdir(parents=True)
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     log = tmp_path / "calls.jsonl"
@@ -43,7 +43,7 @@ with open(os.environ["BUILD_TEST_LOG"], "a") as log:
 if name == "uv":
     if args == ["build", "--wheel"]:
         pass
-    elif args == ["run", "python", "-c", "from hyprial import __version__; print(__version__)"]:
+    elif args == ["run", "python", "-c", "from mobe import __version__; print(__version__)"]:
         print(os.environ["BUILD_TEST_VERSION"])
     else:
         raise SystemExit("unexpected uv argv")
@@ -84,7 +84,7 @@ def _build_args(tmp_path: Path, proxies: dict[str, str], version: str = "0.4.4")
     """
     result, calls = _run_script(tmp_path, proxies, version)
     assert result.returncode == 0, result.stderr
-    assert result.stdout == f"built hyprial-worker:{version.replace('+', '-')}\n"
+    assert result.stdout == f"built mobe-worker:{version.replace('+', '-')}\n"
     assert result.stderr == ""
     repo = tmp_path / "repo"
     assert [call["name"] for call in calls] == ["uv", "docker"]
@@ -92,7 +92,7 @@ def _build_args(tmp_path: Path, proxies: dict[str, str], version: str = "0.4.4")
     assert all(call["cwd"] == str(repo) for call in calls)
     args = calls[-1]["args"]
     assert args[0] == "build"
-    assert args[-5:] == ["-f", "scripts/build/docker/Dockerfile.hyprial-worker", "-t", f"hyprial-worker:{version.replace('+', '-')}", "."]
+    assert args[-5:] == ["-f", "scripts/build/docker/Dockerfile.mobe-worker", "-t", f"mobe-worker:{version.replace('+', '-')}", "."]
     return args[1:-5]
 
 

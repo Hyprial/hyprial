@@ -3,12 +3,12 @@
 - 日期：2026-10-14
 - 段：设计（claude / claude-opus-5-5）
 - 分支：`wp1/send-links`，base `refactor/org-structure-constrain`
-- 依据：[design-send-links-2026-10-14.md](../design-send-links-2026-10-14.md) §3、§4、§5、§14；缝 `src/hyprial/daemon/impl/links/ports.py`（WP0）
-- 范围：`src/hyprial/daemon/impl/links/` 下新增 `model.py`、`controller.py`、`policy.py`，全部为纯函数与不可变数据；配套单元测试。不接线、不读写 orgfs、不订阅 hook bus（那是 WP2）。
+- 依据：[design-send-links-2026-10-14.md](../design-send-links-2026-10-14.md) §3、§4、§5、§14；缝 `src/mobe/core/app/links/ports.py`（WP0）
+- 范围：`src/mobe/core/app/links/` 下新增 `model.py`、`controller.py`、`policy.py`，全部为纯函数与不可变数据；配套单元测试。不接线、不读写 orgfs、不订阅 hook bus（那是 WP2）。
 
 ## 0. 硬约束（实施前先读）
 
-1. 依赖只许：标准库、`hyprial.kernel`（公共面，即 `from hyprial.kernel import ...`）、`hyprial.daemon.impl.links.ports`、以及本包内从纯到脏的前序文件（`policy` 可 import `model` 与 `controller`；`controller` 可 import `model` 的类型；`model` 不 import `controller`/`policy`）。⛔ 不得 import `inbox`、`orgfs`、`application`、`dispatch`、`delivery`、`composition`、`biz`、`shell`。由测试 T-B1 机检。
+1. 依赖只许：标准库、`mobe.kernel`（公共面，即 `from mobe.kernel import ...`）、`mobe.core.app.links.ports`、以及本包内从纯到脏的前序文件（`policy` 可 import `model` 与 `controller`；`controller` 可 import `model` 的类型；`model` 不 import `controller`/`policy`）。⛔ 不得 import `inbox`、`orgfs`、`application`、`dispatch`、`delivery`、`composition`、`biz`、`shell`。由测试 T-B1 机检。
 2. 纯：不读时钟（`time`、`datetime.now`）、不用随机数（`random`、`secrets`）、不做 I/O、不打日志。时刻一律是参数 `now_ms: int`；抖动一律是参数 `jitter: float`（调用方 WP2 从带种子的 RNG 取，范围 `[-1.0, 1.0]`）。由 T-B2 机检。
 3. 所有数据类 `@dataclass(frozen=True, slots=True)`；状态推进以「旧状态 → 新状态」返回，不原地改。
 4. URI 只经 kernel 的 `uri_scheme`、`parse_agent_uri`、`parse_user_uri` 解构；⛔ 不对 URI 做 `split(":")`（仓库已有 addressing guard）。
@@ -20,9 +20,9 @@
 
 | 文件 | 动作 | 职责 |
 | --- | --- | --- |
-| `src/hyprial/daemon/impl/links/model.py` | 新建 | link 身份、单份 link 文件、两份互引的判定、生命周期标记、最近使用时刻、文件文档的编解码 |
-| `src/hyprial/daemon/impl/links/controller.py` | 新建 | 常数集中处；样本类型；滑动窗口统计；k、W、cwnd 的纯估计与周期推进；放弃阈值与审查样本 |
-| `src/hyprial/daemon/impl/links/policy.py` | 新建 | `admit` 发送决策；owner 豁免；回复判定；派发准入；结算提示；回写引用（被铸造方）；淘汰与 k 收缩选择；回收后残余；抖动缓解 |
+| `src/mobe/core/app/links/model.py` | 新建 | link 身份、单份 link 文件、两份互引的判定、生命周期标记、最近使用时刻、文件文档的编解码 |
+| `src/mobe/core/app/links/controller.py` | 新建 | 常数集中处；样本类型；滑动窗口统计；k、W、cwnd 的纯估计与周期推进；放弃阈值与审查样本 |
+| `src/mobe/core/app/links/policy.py` | 新建 | `admit` 发送决策；owner 豁免；回复判定；派发准入；结算提示；回写引用（被铸造方）；淘汰与 k 收缩选择；回收后残余；抖动缓解 |
 | `tests/daemon/links/test_model.py` | 新建 | model 的单元测试 |
 | `tests/daemon/links/test_controller.py` | 新建 | controller 单元测试 + §5.6 控制面劣化条件 + 依赖/纯度机检 |
 | `tests/daemon/links/test_policy.py` | 新建 | policy 单元测试 + §5.6 策略面劣化条件 |
@@ -32,7 +32,7 @@
 ### 1.1 `model.py`
 
 ```python
-from hyprial.daemon.impl.links.ports import LINK_DIR, LinkState
+from mobe.core.app.links.ports import LINK_DIR, LinkState
 
 Lifecycle = Literal["regular", "pac_task"]
 LINK_FILE_SCHEMA = 1          # 文档版本号
@@ -283,7 +283,7 @@ def churning(view: NodeView, *, now_ms: int) -> bool
 
 ## 3. 测试清单
 
-运行：`PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon/links -q`。实施时先提交只含测试的红提交（或在 PR 正文贴红跑输出），再写实现。新模块不存在时，三个测试文件整体在收集期红：`ModuleNotFoundError: No module named 'hyprial.daemon.impl.links.model'`（`controller`、`policy` 同）；这是第一道红。下表「先红形状」指模块骨架存在（名字已导出、函数体 `raise NotImplementedError`）之后每条的失败形状——实施者应先落骨架再逐条转绿，PR 证据里两种红都要有。
+运行：`PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon/links -q`。实施时先提交只含测试的红提交（或在 PR 正文贴红跑输出），再写实现。新模块不存在时，三个测试文件整体在收集期红：`ModuleNotFoundError: No module named 'mobe.core.app.links.model'`（`controller`、`policy` 同）；这是第一道红。下表「先红形状」指模块骨架存在（名字已导出、函数体 `raise NotImplementedError`）之后每条的失败形状——实施者应先落骨架再逐条转绿，PR 证据里两种红都要有。
 
 URI 固定用：`A = "agent:o:m:a"`、`B = "agent:o:m:b"`、`C = "agent:o:m:c"`、`OWNER = "user:o"`、`X = "agent:p:m:x"`（另一 owner 的 agent）、`U = "user:p"`。
 
@@ -340,7 +340,7 @@ URI 固定用：`A = "agent:o:m:a"`、`B = "agent:o:m:b"`、`C = "agent:o:m:c"`�
 
 | ID | 测什么 | 先红形状 |
 | --- | --- | --- |
-| T-B1 | AST 扫 `model.py`、`controller.py`、`policy.py` 的全部 import：只允许标准库（`__future__`、`collections.abc`、`dataclasses`、`math`、`typing`、`types`、`json` 中所需者）、`hyprial.kernel`、`hyprial.daemon.impl.links.ports`、以及包内前序模块（`model ← controller ← policy` 方向）；出现 `inbox`、`orgfs`、`application`、`dispatch`、`delivery`、`composition`、`biz`、`shell` 即失败 | 文件缺失时 `FileNotFoundError`；越界时 `AssertionError: forbidden import hyprial.daemon.impl.inbox in policy.py` |
+| T-B1 | AST 扫 `model.py`、`controller.py`、`policy.py` 的全部 import：只允许标准库（`__future__`、`collections.abc`、`dataclasses`、`math`、`typing`、`types`、`json` 中所需者）、`mobe.kernel`、`mobe.core.app.links.ports`、以及包内前序模块（`model ← controller ← policy` 方向）；出现 `inbox`、`orgfs`、`application`、`dispatch`、`delivery`、`composition`、`biz`、`shell` 即失败 | 文件缺失时 `FileNotFoundError`；越界时 `AssertionError: forbidden import mobe.core.domain.messaging.inbox in policy.py` |
 | T-B2 | 同一 AST 扫描：不 import `time`、`datetime`、`random`、`secrets`、`os`、`logging`；不出现名为 `open`/`print` 的调用 | `AssertionError: impure import 'time' in controller.py` |
 
 ### 3.3 `tests/daemon/links/test_policy.py`
@@ -390,7 +390,7 @@ URI 固定用：`A = "agent:o:m:a"`、`B = "agent:o:m:b"`、`C = "agent:o:m:c"`�
 PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon/links -q
 uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py
 uv run --no-project --python 3.12 python scripts/ci/check_module_boundaries.py
-uv run ruff check src/hyprial/daemon/impl/links tests/daemon/links
+uv run ruff check src/mobe/core/app/links tests/daemon/links
 uv run --with libcst==1.9.0 pytest tests/ -q          # 全量，确认未破坏其他测试
 ```
 
@@ -398,9 +398,9 @@ uv run --with libcst==1.9.0 pytest tests/ -q          # 全量，确认未破坏
 
 1. §3 列出的 M1–M12、C1–C14、D1–D12、P1–P19、T-B1、T-B2 全部存在且通过（测试函数名以 ID 小写开头，例如 `test_d3_latecomer_baseline_expires`，便于验收者按 ID grep）。WP0 的 6 条仍通过。
 2. `git diff --name-only refactor/org-structure-constrain...HEAD` 恰为六个文件：三个源文件、三个测试文件；`ports.py` 与 `links/__init__.py` 无改动。
-3. `ls src/hyprial/daemon/impl/links | wc -l` = 5；`ls tests/daemon/links | wc -l` = 5（不含 `__pycache__`）；每文件 `wc -l` ≤ 1000。
-4. `rg -n "split\(\":\"\)|\.split\(':'\)" src/hyprial/daemon/impl/links` 无输出。
-5. `rg -n "^(from|import) " src/hyprial/daemon/impl/links/{model,controller,policy}.py` 的结果只含 §0 第 1 条允许的模块（T-B1 已机检，此条供人工复核）。
+3. `ls src/mobe/core/app/links | wc -l` = 5；`ls tests/daemon/links | wc -l` = 5（不含 `__pycache__`）；每文件 `wc -l` ≤ 1000。
+4. `rg -n "split\(\":\"\)|\.split\(':'\)" src/mobe/core/app/links` 无输出。
+5. `rg -n "^(from|import) " src/mobe/core/app/links/{model,controller,policy}.py` 的结果只含 §0 第 1 条允许的模块（T-B1 已机检，此条供人工复核）。
 6. 设计常数（`1.25`、`4`、`10`、`α=1`、`β=3`）在 `controller.py` 中只出现于 `ControllerConstants`（C1 机检）。
 7. 先红证据存在（见 §5）。
 

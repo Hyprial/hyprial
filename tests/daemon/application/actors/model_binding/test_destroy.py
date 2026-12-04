@@ -2,8 +2,8 @@
 
 import pytest
 
-from hyprial.daemon.impl.desired_state.bindings.store import ModelBindingStore
-from hyprial.kernel import DaemonRequestError, DesiredStateError
+from mobe.core.runtime.agent.desired_state.bindings.store import ModelBindingStore
+from mobe.kernel import DaemonRequestError, DesiredStateError
 from tests.identity.agents.home.roots.lifecycle.support import (
     _application,
     _isolated_environment as _isolated_environment,
@@ -104,7 +104,7 @@ def test_failed_purge_reports_deleted_entity_and_retains_marker(app, monkeypatch
 
 
 def test_recovery_purges_only_deleted_incarnation_and_preserves_replacement(app):
-    from hyprial.daemon.impl.application.model_binding.cleanup import recover_destroyed
+    from mobe.core.app.application.model_binding.cleanup import recover_destroyed
 
     old = app.agents.require("worker")
     prepare(app, old)
@@ -122,7 +122,7 @@ def test_recovery_purges_only_deleted_incarnation_and_preserves_replacement(app)
 
 
 def test_recovery_keeps_marker_when_registry_is_unreadable(app, monkeypatch):
-    from hyprial.daemon.impl.application.model_binding.cleanup import recover_destroyed
+    from mobe.core.app.application.model_binding.cleanup import recover_destroyed
 
     agent = app.agents.require("worker")
     store = app.desired_state.model_binding_store

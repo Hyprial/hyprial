@@ -1,10 +1,10 @@
 # P2 provider connectors
 
-`hyprial.harnesses.HarnessLauncher` is the concrete implementation of the
+`mobe.harnesses.HarnessLauncher` is the concrete implementation of the
 daemon-owned `HarnessLauncher` protocol (the package and symbols were renamed
-from `hyprial.providers`/`Provider*` in 0.4.0.dev1; on-disk and IPC keys keep the
+from `mobe.providers`/`Provider*` in 0.4.0.dev1; on-disk and IPC keys keep the
 historical `provider` spelling). The daemon depends only on
-`hyprial.daemon.api`; harness construction, injection, retrieval, and shutdown
+`mobe.daemon.api`; harness construction, injection, retrieval, and shutdown
 stay in this package.
 
 Pi RPC and Codex app-server children speak their own protocol over standard
@@ -36,7 +36,7 @@ MCP 2. The launcher therefore runs the packaged worker through
 claude-agent-sdk==0.2.125 --python <running interpreter>`: the daemon
 environment remains dependency-clean and the worker receives its supported
 MCP 1.x. The interpreter is requested by absolute path (the one running
-Hyprial) because a managed agent launch hands uv an isolated HOME/XDG and a
+mobe) because a managed agent launch hands uv an isolated HOME/XDG and a
 PATH that is free to offer a `python3` below the SDK's 3.10 floor; leaving the
 choice to uv's discovery resolved one such launch against Python 3.9 on
 2026-10-16. A desktop build that ships its own bootstrap keeps spawning it
@@ -53,15 +53,15 @@ uses its process-only environment grant and an `ephemeral` credential store;
 its active `CODEX_HOME` must not contain `auth.json`.
 
 When provider-aware home preparation finds an existing `auth.json` for a custom
-provider, Hyprial does not delete it. It moves the credential to the agent's
+provider, mobe does not delete it. It moves the credential to the agent's
 private state under
-`$HYPRIAL_HOME/agents/<agent>/state/credential-backups/codex/auth.json` (with a
+`$MOBE_HOME/agents/<agent>/state/credential-backups/codex/auth.json` (with a
 numeric suffix if needed), hardens the backup to mode `0600`, and removes the
 active path before Codex starts. The runtime response emits the typed
 `CODEX_CUSTOM_PROVIDER_AUTH_BACKUP` notice with the agent and exact backup
-path. `hyprial doctor --json` also reports retained backups under the
+path. `mobe doctor --json` also reports retained backups under the
 `codex-credential-backups` finding. To restore one after changing the agent
-back to provider `openai`, run `hyprial agent provider login codex --actor
+back to provider `openai`, run `mobe agent provider login codex --actor
 <agent> --force --source <absolute-backup-path>` and restart the agent; do not
 copy it into the projected native home. Retain the backup until that OpenAI
 launch is verified, then move it to an approved private archive or remove it

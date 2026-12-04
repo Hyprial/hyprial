@@ -52,13 +52,13 @@ export function registerRelayConformance(): void {
       expect(unauthenticated.status).toBe(401);
       expect(unauthenticated.json).toMatchObject({ code: 'SESSION_REQUIRED', method: 'agent.list', dispatch: 'not-dispatched' });
 
-      const wrongViewAndGeneration = await post('agent.list', { ...good, 'x-hyprial-view': 'wrong', 'x-hyprial-generation': 'old' });
+      const wrongViewAndGeneration = await post('agent.list', { ...good, 'x-mobe-view': 'wrong', 'x-mobe-generation': 'old' });
       expect(wrongViewAndGeneration.status).toBe(401);
-      const retired = await post('agent.list', { ...good, 'x-hyprial-generation': 'old' });
+      const retired = await post('agent.list', { ...good, 'x-mobe-generation': 'old' });
       expect(retired.status).toBe(403);
       expect(retired.json).toMatchObject({ code: 'GENERATION_REJECTED', method: 'agent.list' });
 
-      const wrongDigest = { ...without('x-hyprial-csrf'), 'x-hyprial-catalog-digest': 'sha256:other' };
+      const wrongDigest = { ...without('x-mobe-csrf'), 'x-mobe-catalog-digest': 'sha256:other' };
       const unknown = await post('not.registered', wrongDigest);
       expect(unknown.status).toBe(404);
       expect(unknown.json).toMatchObject({ code: 'METHOD_NOT_FOUND', method: 'not.registered' });
@@ -69,20 +69,20 @@ export function registerRelayConformance(): void {
       expect(digestBeforeCsrf.status).toBe(409);
       expect(digestBeforeCsrf.json).toMatchObject({ code: 'CATALOG_MISMATCH', method: 'agent.create' });
 
-      const textBody = { ...without('x-hyprial-csrf'), 'content-type': 'text/plain' };
+      const textBody = { ...without('x-mobe-csrf'), 'content-type': 'text/plain' };
       const csrfBeforeBody = await post('agent.create', textBody);
       expect(csrfBeforeBody.status).toBe(403);
       expect(csrfBeforeBody.json).toMatchObject({ code: 'CSRF_REJECTED', method: 'agent.create' });
-      const emptyCsrf = await post('agent.create', { ...good, 'x-hyprial-csrf': '' });
+      const emptyCsrf = await post('agent.create', { ...good, 'x-mobe-csrf': '' });
       expect(emptyCsrf.json).toMatchObject({ code: 'CSRF_REJECTED' });
-      const media = await post('agent.list', { ...without('x-hyprial-csrf'), 'content-type': 'text/plain' });
+      const media = await post('agent.list', { ...without('x-mobe-csrf'), 'content-type': 'text/plain' });
       expect(media.status).toBe(415);
       expect(media.json).toMatchObject({ code: 'HTTP_UNSUPPORTED_MEDIA_TYPE', method: 'agent.list' });
-      const emptyDigest = await post('agent.list', { ...without('x-hyprial-csrf'), 'x-hyprial-catalog-digest': '' });
+      const emptyDigest = await post('agent.list', { ...without('x-mobe-csrf'), 'x-mobe-catalog-digest': '' });
       expect(emptyDigest.status).toBe(200);
       expect(methodCalls(target)).toEqual(['/daemon/request/agent.list']);
 
-      const ignoredCsrf = await post('agent.list', { ...good, 'x-hyprial-csrf': 'not-the-csrf' });
+      const ignoredCsrf = await post('agent.list', { ...good, 'x-mobe-csrf': 'not-the-csrf' });
       expect(ignoredCsrf.status).toBe(200);
     });
   });
@@ -94,25 +94,25 @@ export function registerRelayConformance(): void {
       const gateway = await host(config(target.endpoint));
       const opened = await open(gateway.origin);
       const headers = browserHeaders(opened.session, opened.cookies);
-      const digestOf = async () => (await call(gateway.origin, '/daemon/readyz', { headers })).headers['x-hyprial-catalog-digest'];
+      const digestOf = async () => (await call(gateway.origin, '/daemon/readyz', { headers })).headers['x-mobe-catalog-digest'];
 
       expect(await digestOf()).toBe(DIGEST);
       options.readyPayload = ready({ catalogDigest: 'sha256:from-body' });
       expect(await digestOf()).toBe('sha256:from-body');
-      options.readyHeaders = { 'x-hyprial-catalog-digest': 'sha256:from-header' };
+      options.readyHeaders = { 'x-mobe-catalog-digest': 'sha256:from-header' };
       expect(await digestOf()).toBe('sha256:from-header');
 
       const method = await upstream({ method: () => ({
         status: 200,
         payload: { ...methodSuccess('agent.list'), catalogDigest: 'sha256:body-digest' },
-        headers: { 'x-hyprial-catalog-digest': 'sha256:header-digest' },
+        headers: { 'x-mobe-catalog-digest': 'sha256:header-digest' },
       }) });
       const methodGateway = await host(config(method.endpoint));
       const methodOpened = await open(methodGateway.origin);
       const answered = await call(methodGateway.origin, '/daemon/request/agent.list', {
         method: 'POST', body: {}, headers: browserHeaders(methodOpened.session, methodOpened.cookies),
       });
-      expect(answered.headers['x-hyprial-catalog-digest']).toBe('sha256:header-digest');
+      expect(answered.headers['x-mobe-catalog-digest']).toBe('sha256:header-digest');
       const bodyOnly = await upstream({ method: () => ({
         status: 200, payload: { ...methodSuccess('agent.list'), catalogDigest: 'sha256:body-digest' },
       }) });
@@ -121,7 +121,7 @@ export function registerRelayConformance(): void {
       const fromBody = await call(bodyGateway.origin, '/daemon/request/agent.list', {
         method: 'POST', body: {}, headers: browserHeaders(bodyOpened.session, bodyOpened.cookies),
       });
-      expect(fromBody.headers['x-hyprial-catalog-digest']).toBe('sha256:body-digest');
+      expect(fromBody.headers['x-mobe-catalog-digest']).toBe('sha256:body-digest');
     });
 
     it('prefers the upstream body requestId, then its header, then no header; dispatch header wins over the body', async () => {
@@ -130,16 +130,16 @@ export function registerRelayConformance(): void {
       const gateway = await host(config(target.endpoint));
       const opened = await open(gateway.origin);
       const headers = browserHeaders(opened.session, opened.cookies);
-      const idOf = async () => (await call(gateway.origin, '/daemon/readyz', { headers })).headers['x-hyprial-request-id'];
+      const idOf = async () => (await call(gateway.origin, '/daemon/readyz', { headers })).headers['x-mobe-request-id'];
 
       expect(await idOf()).toBeUndefined();
-      options.readyHeaders = { 'x-hyprial-request-id': 'header-id' };
+      options.readyHeaders = { 'x-mobe-request-id': 'header-id' };
       expect(await idOf()).toBe('header-id');
       options.readyPayload = ready({ requestId: 'body-id' });
       expect(await idOf()).toBe('body-id');
 
       const answers = [
-        { headers: { 'x-hyprial-dispatch': 'unknown' } as Record<string, string>, expected: 'unknown' },
+        { headers: { 'x-mobe-dispatch': 'unknown' } as Record<string, string>, expected: 'unknown' },
         { headers: {} as Record<string, string>, expected: 'dispatched' },
       ];
       for (const answer of answers) {
@@ -149,9 +149,9 @@ export function registerRelayConformance(): void {
         const response = await call(methodGateway.origin, '/daemon/request/agent.list', {
           method: 'POST', body: {}, headers: browserHeaders(methodOpened.session, methodOpened.cookies),
         });
-        expect(response.headers['x-hyprial-dispatch']).toBe(answer.expected);
+        expect(response.headers['x-mobe-dispatch']).toBe(answer.expected);
       }
-      expect((await call(gateway.origin, '/daemon/readyz', { headers })).headers['x-hyprial-dispatch']).toBeUndefined();
+      expect((await call(gateway.origin, '/daemon/readyz', { headers })).headers['x-mobe-dispatch']).toBeUndefined();
     });
 
     it('relays any upstream status and body, drops every other upstream header and sets Content-Length', async () => {
@@ -267,9 +267,9 @@ export function registerRelayConformance(): void {
         ['catalog owner differs', { catalogPayload: catalog({ principal: { owner: 'other', actor: PRINCIPAL.actor } }) }, 502, 'PRINCIPAL_MISMATCH'],
         ['no method list', { catalogPayload: catalog({ methods: undefined }) }, 502, 'UPSTREAM_CONTRACT_MISMATCH'],
         ['incomplete method', { catalogPayload: catalog({ methods: [{ name: 'agent.list', callable: true, state: 'available' }] }) }, 502, 'UPSTREAM_CONTRACT_MISMATCH'],
-        ['digest header differs from body', { catalogHeaders: { 'x-hyprial-catalog-digest': 'sha256:header' } }, 502, 'CATALOG_MISMATCH'],
+        ['digest header differs from body', { catalogHeaders: { 'x-mobe-catalog-digest': 'sha256:header' } }, 502, 'CATALOG_MISMATCH'],
         ['declaration differs', { catalogPayload: catalog({ declarationDigest: 'sha256:other' }) }, 502, 'CATALOG_MISMATCH'],
-        ['digest absent', { catalogPayload: catalog({ catalogDigest: undefined }), catalogHeaders: { 'x-hyprial-catalog-digest': '' } }, 502, 'CATALOG_MISMATCH'],
+        ['digest absent', { catalogPayload: catalog({ catalogDigest: undefined }), catalogHeaders: { 'x-mobe-catalog-digest': '' } }, 502, 'CATALOG_MISMATCH'],
       ];
       for (const [name, options, status, code, upstreamCode] of cases) {
         const target = await upstream(options);
@@ -372,18 +372,18 @@ export function registerRelayConformance(): void {
       const readyz = await call(gateway.origin, '/daemon/readyz', { headers });
       expect(readyz.status).toBe(200);
       expect(readyz.json).toEqual({
-        schemaVersion: 1, ok: true, requestId: readyz.headers['x-hyprial-request-id'],
+        schemaVersion: 1, ok: true, requestId: readyz.headers['x-mobe-request-id'],
         ready: true, transport: 'ready', driver: 'contract-mock',
         backend: { available: true, epoch: 'contract-mock:sha256:mock-contract' },
         catalog: { fresh: true, catalogDigest: 'sha256:mock-contract', declarationDigest: 'sha256:mock-contract' },
       });
-      expect(readyz.headers['x-hyprial-request-id']).toMatch(/^gui-/);
-      expect(readyz.headers['x-hyprial-catalog-digest']).toBe('sha256:mock-contract');
+      expect(readyz.headers['x-mobe-request-id']).toMatch(/^gui-/);
+      expect(readyz.headers['x-mobe-catalog-digest']).toBe('sha256:mock-contract');
 
       const listing = await call(gateway.origin, '/daemon/request', { headers });
       expect(listing.status).toBe(200);
       expect(listing.json).toEqual({
-        schemaVersion: 1, ok: true, requestId: listing.headers['x-hyprial-request-id'],
+        schemaVersion: 1, ok: true, requestId: listing.headers['x-mobe-request-id'],
         httpContractVersion: 1, catalogVersion: '2', catalogDigest: 'sha256:mock-contract',
         declarationDigest: 'sha256:mock-contract', generatedFrom: 'contract-mock',
         backend: { kind: 'contract-mock', epoch: 'contract-mock:sha256:mock-contract' },
@@ -392,7 +392,7 @@ export function registerRelayConformance(): void {
           name: method.name, path: `/daemon/request/${String(method.name)}`, state: 'available', callable: true, mutates: method.mutates,
         })),
       });
-      expect(listing.headers['x-hyprial-catalog-digest']).toBe('sha256:mock-contract');
+      expect(listing.headers['x-mobe-catalog-digest']).toBe('sha256:mock-contract');
       expect(target.captured.map((entry) => entry.url)).toEqual(['/healthz', '/mock/contract']);
     });
 
@@ -408,7 +408,7 @@ export function registerRelayConformance(): void {
 
       const headers = browserHeaders(opened.session, opened.cookies);
       const withoutCsrf = { ...headers };
-      delete withoutCsrf['x-hyprial-csrf'];
+      delete withoutCsrf['x-mobe-csrf'];
       const read = await call(gateway.origin, '/daemon/request/identity.whoami', { method: 'POST', body: {}, headers: withoutCsrf });
       expect(read.status).toBe(200);
       const write = await call(gateway.origin, '/daemon/request/identity.rotate', { method: 'POST', body: {}, headers: withoutCsrf });
@@ -431,7 +431,7 @@ export function registerRelayConformance(): void {
       const methods = (opened.session.catalog as { methods: Array<Record<string, unknown>> }).methods;
       expect(methods.map((method) => [method.name, method.mutates])).toEqual([['agent.list', true], ['identity.whoami', true]]);
       const withoutCsrf = { ...browserHeaders(opened.session, opened.cookies) };
-      delete withoutCsrf['x-hyprial-csrf'];
+      delete withoutCsrf['x-mobe-csrf'];
       for (const name of ['agent.list', 'identity.whoami']) {
         const refused = await call(gateway.origin, `/daemon/request/${name}`, { method: 'POST', body: {}, headers: withoutCsrf });
         expect(refused.status, name).toBe(403);

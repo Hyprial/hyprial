@@ -19,18 +19,18 @@ from tests.support.runtime._owned_applications import owned_applications as owne
 import json
 from pathlib import Path
 
-from hyprial.daemon.impl import (
+from mobe.core.app import (
     DaemonEventBridge,
     DesiredStateStore,
     HarnessResult,
     HarnessResultStatus,
     ManagedHarnessRuntime,
 )
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import canonical_agent_uri
-from hyprial.daemon.impl.inbox.contracts.api import InboxMessage
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.kernel import canonical_agent_uri
+from mobe.core.domain.messaging.inbox.contracts.api import InboxMessage
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 NODE = "resident-probe-node"
 PI_NAME = "resident-pi-worker"

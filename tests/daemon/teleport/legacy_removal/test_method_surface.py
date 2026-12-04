@@ -12,11 +12,11 @@ from __future__ import annotations
 import ast
 import json
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.ipc.router import _IPC_STATS_METHODS
-from hyprial.daemon.impl.request_catalog import daemon_catalog, daemon_openapi
-from hyprial.daemon.impl.request_catalog.migration import MIGRATED_METHODS
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.api.ipc.router import _IPC_STATS_METHODS
+from mobe.core.edge.api.request_catalog import daemon_catalog, daemon_openapi
+from mobe.core.edge.api.request_catalog.migration import MIGRATED_METHODS
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
 from .support import LEGACY_METHODS, ROOT, product_modules
 
@@ -28,7 +28,7 @@ def _transfer(names) -> list[str]:
 
 
 def _openapi_names(document: dict) -> tuple[list[str], list[str]]:
-    methods = [entry["name"] for entry in document["x-hyprial-methods"]]
+    methods = [entry["name"] for entry in document["x-mobe-methods"]]
     paths = [path.rsplit("/", 1)[-1] for path in document["paths"]]
     return methods, paths
 

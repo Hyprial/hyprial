@@ -1,4 +1,4 @@
-"""``hyprial daemon start`` reuses the one launch primitive (R5)."""
+"""``mobe daemon start`` reuses the one launch primitive (R5)."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import DaemonLaunchResult
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.support as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import DaemonLaunchResult
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.support as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 PING = {
     "running": True,
@@ -24,8 +24,8 @@ PING = {
 
 def _isolated(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     (tmp_path / "home").mkdir(mode=0o700)
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: tmp_path / "home")
-    monkeypatch.setattr(_cli_get_services(), "_hyprial_home", lambda: tmp_path / "home")
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: tmp_path / "home")
+    monkeypatch.setattr(_cli_get_services(), "_mobe_home", lambda: tmp_path / "home")
     monkeypatch.setattr(_cli_get_services(), "_state_dir", lambda: tmp_path / "state")
 
 

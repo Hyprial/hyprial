@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a hyprial wheel stamped with the PEP 440 local version segment
+# Build a mobe wheel stamped with the PEP 440 local version segment
 # X.Y.Z+g<short7> derived from the exact HEAD commit.
 #
 # The repository carries the manually declared X.Y.Z in ./VERSION, one line,

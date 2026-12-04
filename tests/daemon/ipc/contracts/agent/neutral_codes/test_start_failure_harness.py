@@ -47,8 +47,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError
 
 NEUTRAL_CREDENTIAL_MISSING = "HARNESS_CREDENTIAL_MISSING"
 NEUTRAL_LAUNCH_UNTRUSTED = "HARNESS_LAUNCH_UNTRUSTED"
@@ -82,8 +82,8 @@ class _StubHarnesses:
 
 
 def _application(root: Path):
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.daemon_wiring import daemon_dependencies
 
     app = DaemonApplication(
         state_dir=root,

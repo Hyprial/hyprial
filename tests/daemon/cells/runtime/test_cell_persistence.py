@@ -6,15 +6,15 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.cells.codec import encode
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellScope
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.daemon.impl.cells.runtime import CellCache
-from hyprial.daemon.impl.cells.runtime.mirror import CellMirror, Rejection
-from hyprial.daemon.impl.composition.cells.spaces import CellSpaces, OWNER_HOME_KIND
-from hyprial.daemon.impl.orgfs import OrgFsError
-from hyprial.identity import org_space_name
-from hyprial.kernel import keyed_cell_id
+from mobe.core.domain.cells.codec import encode
+from mobe.core.domain.cells.model import Cell, CellBinding, CellScope
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.domain.cells.runtime import CellCache
+from mobe.core.domain.cells.runtime.mirror import CellMirror, Rejection
+from mobe.core.app.composition.cells.spaces import CellSpaces, OWNER_HOME_KIND
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFsError
+from mobe.identity import org_space_name
+from mobe.kernel import keyed_cell_id
 
 from tests.daemon.cells.runtime.cell_runtime_support import (
     ORG,

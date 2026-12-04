@@ -1,7 +1,7 @@
-# HyprialOS macOS package (native shell + bundled runtime)
+# mobe macOS package (native shell + bundled runtime)
 
 This directory turns the native shell in `clients/native/` into a macOS arm64
-`HyprialOS.app` and `.dmg` that run without Python, uv, Node or Git on the
+`mobe.app` and `.dmg` that run without Python, uv, Node or Git on the
 user's machine. Plan: `docs/design/gui-single-launch-plans-2026-11-15/shell-6.md`
 §D.4 (6c), §E.2, §E.3, §F; hand-over: `macos-handoff.md` stage 3.
 
@@ -11,10 +11,10 @@ target (owner decision 2026-11-15).
 
 | File | Role |
 | --- | --- |
-| `runtime-lock.json` | python-build-standalone (PBS) asset per target: URL, size, SHA-256; the hyprial wheel tag and the uv target triple |
-| `stage_runtime.py` | builds `clients/native/src-tauri/runtime/` (git-ignored) from the locked PBS archive, the repository's locked dependencies and one hyprial wheel |
+| `runtime-lock.json` | python-build-standalone (PBS) asset per target: URL, size, SHA-256; the mobe wheel tag and the uv target triple |
+| `stage_runtime.py` | builds `clients/native/src-tauri/runtime/` (git-ignored) from the locked PBS archive, the repository's locked dependencies and one mobe wheel |
 | `verify_runtime.py` | checks a staged runtime against its manifest and runs its interpreter in an isolated, ownerless home |
-| `smoke_bundle.py` | launch smoke of a built `HyprialOS.app` (M4, M5 and the observable part of M6) |
+| `smoke_bundle.py` | launch smoke of a built `mobe.app` (M4, M5 and the observable part of M6) |
 | `sign_bundle.py` | Developer ID signing, notarization and stapling of a built app into a `-signed.dmg`; `--check-only` and `--verify-only` for the packaging script ("Developer ID signing") |
 | `signing/modes.py` | `sign_bundle.py`'s `--check-only` and `--verify-only` (kept apart so `sign_bundle.py` stays under 1000 lines) |
 | `signing/notary.py` | `sign_bundle.py`'s notarization: submit, the id from `notarytool history` during the upload, wait, log |
@@ -114,7 +114,7 @@ path, failure included.
 
 ### Daemon of the isolated home
 
-Since the daemon-first change `hyprial gui` ensures the daemon of the selected
+Since the daemon-first change `mobe gui` ensures the daemon of the selected
 home in every state (an ownerless home included) and closing the GUI never stops
 it (owner's model, not a defect; pinned by
 `tests/integration/gui_daemon_first/test_gui_command_ownerless.py`). So after a
@@ -125,7 +125,7 @@ in its own session holding `<state>/daemon.lock` and publishing its pid in
 - The daemon is expected only when the pid named by the home's own record is
   alive and holds the isolated root. `verify_runtime.py` (step `daemon`) and
   `smoke_bundle.py` (steps `daemon`, `daemon-stop`) stop it with
-  `hyprial daemon stop --json` for that home through the bundled runtime and
+  `mobe daemon stop --json` for that home through the bundled runtime and
   confirm the pid exited (`--daemon-stop-timeout`, default 30 s).
 - They FAIL when a record names a live pid that does not hold the home, when a
   process running `daemon run` on the root is not the recorded one (a second
@@ -141,12 +141,12 @@ The overlay is not in `tauri.conf.json`, so `cargo check`/`cargo test` of the
 shell never need a staged runtime.
 
 Smoke by hand (needed when `--skip-smoke` was used or the machine has no window
-server; starts a real `hyprial gui` with the bundled runtime on a throwaway
-home and refuses to run while another `hyprial-desktop` is running):
+server; starts a real `mobe gui` with the bundled runtime on a throwaway
+home and refuses to run while another `mobe-desktop` is running):
 
 ```sh
 uv run --no-project --python 3.12 python packaging/clients/smoke_bundle.py \
-  --app "$PWD/clients/native/src-tauri/target/release/bundle/macos/HyprialOS.app" \
+  --app "$PWD/clients/native/src-tauri/target/release/bundle/macos/mobe.app" \
   --root-parent "$(mktemp -d /tmp/hsm.XXXXXX)" --stop sigterm --second-start
 uv run --no-project --python 3.12 python packaging/clients/smoke_bundle.py \
   --app … --root-parent … --stop kill9 --app-home
@@ -157,9 +157,9 @@ uv run --no-project --python 3.12 python packaging/clients/smoke_bundle.py \
 `Contents/Resources/runtime` holds a PBS CPython 3.12 (`install_only_stripped`),
 the repository's locked product dependencies (`uv export --locked --no-dev
 --no-emit-project`, installed with `--require-hashes` for the lock's target
-triple) and the hyprial wheel for the commit being packaged. The shell starts
-`runtime/bin/python3.12 -I -m hyprial.cli gui --no-open --json --port 0
---stdin-stop`; `HYPRIAL_SHELL_LAUNCHER` still overrides the program
+triple) and the mobe wheel for the commit being packaged. The shell starts
+`runtime/bin/python3.12 -I -m mobe.cli gui --no-open --json --port 0
+--stdin-stop`; `MOBE_SHELL_LAUNCHER` still overrides the program
 (development, tests). There is no first-run environment build and no uv in the
 package (plan OD-1, option P1).
 
@@ -181,37 +181,37 @@ package (plan OD-1, option P1).
   Linux lock entry; the macOS check is M1 on the Mac.
 
 Measured on macOS 26.5.2, M3 Ultra (PR 6c): runtime about 380 MB on disk,
-`HyprialOS.app` about 340 MiB, `.dmg` about 114 MiB. The PR body carries the
+`mobe.app` about 340 MiB, `.dmg` about 114 MiB. The PR body carries the
 exact sizes and SHA-256 of the candidate.
 
 A wheel built outside a release records its source remote in
-`hyprial/_gui/release.json` (the build prints a notice); a candidate `.dmg`
+`mobe/_gui/release.json` (the build prints a notice); a candidate `.dmg`
 built that way is for internal testers only and is not distributed.
 
 ## App home
 
-The app runs `hyprial gui` on its **own** hyprial home, never the CLI's default
-`~/.hyprial`: the daemon requires an exact package-version match with the
-`hyprial` that runs `hyprial gui`, and a home has one lock holder, while the
-app carries its own hyprial version.
+The app runs `mobe gui` on its **own** mobe home, never the CLI's default
+`~/.mobe`: the daemon requires an exact package-version match with the
+`mobe` that runs `mobe gui`, and a home has one lock holder, while the
+app carries its own mobe version.
 
-- Default: `~/.hyprialos`, created with mode 0700 when missing (`hyprial gui`
+- Default: `~/.mobe`, created with mode 0700 when missing (`mobe gui`
   refuses a missing home with `GUI_HOME_NOT_INITIALIZED`). The state directory
-  is `~/.hyprialos/state`; an inherited `HARNESS_STATE_DIR` is removed so a
+  is `~/.mobe/state`; an inherited `HARNESS_STATE_DIR` is removed so a
   terminal's state directory can never be paired with the app home.
-- An explicit, non-empty `HYPRIAL_HOME` in the app's environment wins and is
+- An explicit, non-empty `MOBE_HOME` in the app's environment wins and is
   passed through unchanged together with its `HARNESS_STATE_DIR`. Tests and
   smokes use this (or a redirected `HOME`) and never touch the real app home.
 - Socket lengths decide the location. Under a home the product binds
   `<home>/state/daemon.sock` (home + 18 bytes) and, when a DSH TUI agent
   runtime starts, `<home>/state/dsh-tui-<16 hex>/bridge.sock` (home + 43,
   capped at 100 bytes by DSH itself); smolvm and tmux sockets live under
-  `/tmp`. The macOS limit measured here is 103 bytes. With `~/.hyprialos`
+  `/tmp`. The macOS limit measured here is 103 bytes. With `~/.mobe`
   the daemon socket fits a user home of up to 74 bytes and the DSH socket one
   of up to 46 bytes (a 39-character user name under the 7-byte macOS user-home prefix). Under
-  `~/Library/Application Support/com.hyprial.hyprialos` the daemon socket
+  `~/Library/Application Support/com.hyprial.mobe` the daemon socket
   would fit only up to a 35-byte user home and the DSH socket never.
-- Owner question: confirm `~/.hyprialos` (name and location).
+- Owner question: confirm `~/.mobe` (name and location).
 
 Decision record in code: `clients/native/launcher/src/home.rs`.
 
@@ -219,10 +219,10 @@ Decision record in code: `clients/native/launcher/src/home.rs`.
 
 | Location | Written by | Follows a redirected `HOME`? |
 | --- | --- | --- |
-| `/Applications/HyprialOS.app` (or wherever the user copied it) | the user | — |
-| `~/.hyprialos` | `hyprial gui` and the daemon of the app home | yes |
-| `~/Library/Logs/com.hyprial.hyprialos/launcher.log` (stderr of the CLI, 0600) | the shell | yes (measured) |
-| `~/Library/WebKit/com.hyprial.hyprialos`, `~/Library/Caches/com.hyprial.hyprialos`, `~/Library/HTTPStorages/com.hyprial.hyprialos.binarycookies` | WKWebView | **no**: always the real account's `~/Library` (measured) |
+| `/Applications/mobe.app` (or wherever the user copied it) | the user | — |
+| `~/.mobe` | `mobe gui` and the daemon of the app home | yes |
+| `~/Library/Logs/com.hyprial.mobe/launcher.log` (stderr of the CLI, 0600) | the shell | yes (measured) |
+| `~/Library/WebKit/com.hyprial.mobe`, `~/Library/Caches/com.hyprial.mobe`, `~/Library/HTTPStorages/com.hyprial.mobe.binarycookies` | WKWebView | **no**: always the real account's `~/Library` (measured) |
 
 The shell configures no webview data directory, so WKWebView uses its default
 per-bundle-id store. The GUI session lives in memory on the host side. The one
@@ -232,14 +232,14 @@ launches (KP-095).
 
 Uninstall:
 
-1. Quit HyprialOS (the app stops its `hyprial gui`).
+1. Quit mobe (the app stops its `mobe gui`).
 2. If a daemon runs for the app home (an initialised home), stop it with the
    bundled CLI:
-   `HYPRIAL_HOME=~/.hyprialos /Applications/HyprialOS.app/Contents/Resources/runtime/bin/python3.12 -I -m hyprial.cli daemon stop`
-3. Delete the app, `~/.hyprialos` (this deletes the app home's identity and
+   `MOBE_HOME=~/.mobe /Applications/mobe.app/Contents/Resources/runtime/bin/python3.12 -I -m mobe.cli daemon stop`
+3. Delete the app, `~/.mobe` (this deletes the app home's identity and
    messages) and the four `~/Library` entries above.
 
-The default home `~/.hyprial` and its OS service are not touched by any of this.
+The default home `~/.mobe` and its OS service are not touched by any of this.
 
 ## Signing
 
@@ -255,7 +255,7 @@ What a tester sees after downloading the `.dmg`: the quarantine attribute makes
 Gatekeeper refuse the first open. Since macOS 15, Control-click → Open no longer
 bypasses it; open once, then System Settings → Privacy & Security → "Open
 Anyway". An internal tester may instead run
-`xattr -dr com.apple.quarantine /Applications/HyprialOS.app`. Whether the bundled
+`xattr -dr com.apple.quarantine /Applications/mobe.app`. Whether the bundled
 interpreter then runs without a further prompt is UNKNOWN until checked on a
 second Mac (M8). A build run in place on the machine that built it carries no
 quarantine attribute and shows no prompt.
@@ -331,7 +331,7 @@ smoke_sigterm smoke_kill9 collect`.
 - Collect copies the dmg and manifest, regenerates `SHA256SUMS` and requires
   all three to be byte for byte what `verify_signed` checked (and the dmg the
   one it attached); any difference collects nothing signed.
-- Output when every stage passed: `HyprialOS_<version>_aarch64-signed.dmg`
+- Output when every stage passed: `mobe_<version>_aarch64-signed.dmg`
   (never the ad-hoc name), the regenerated `runtime-manifest.json`,
   `SHA256SUMS`, `BUILD-INFO.txt` (the usual record plus signing method, Team
   ID, notary submission ids, Gatekeeper verdicts and
@@ -370,7 +370,7 @@ smoke_sigterm smoke_kill9 collect`.
 - Distribution: BUILD-INFO.txt says `internal verification only` when the
   wheel inside records the public source remote (checked on the built wheel
   with `scripts/ci/wheel_source_remote.py`), otherwise `no`; never `yes`.
-  The build hook writes it when `HYPRIAL_BUILD_SOURCE_REMOTE` is set by the
+  The build hook writes it when `MOBE_BUILD_SOURCE_REMOTE` is set by the
   caller (the hook accepts only the public repository address; the
   "Package by hand" commands set it); a run without it gives a dmg for
   internal testers only. Even with it, BUILD-INFO.txt says "internal
@@ -491,7 +491,7 @@ Prerequisites (both forms):
 - The tools listed in "Build locally on a Mac" (macOS 13+ on arm64, Xcode
   command line tools, uv 0.11.7, Rust 1.93.1, Node 24, network access), a
   logged-in GUI session for the two launch smokes, and no other
-  `hyprial-desktop` running.
+  `mobe-desktop` running.
 - A clean checkout of the chosen commit (`--source-sha` refuses anything
   else, untracked files included) and an empty or new `--out` directory.
 - **The operator chooses the commit.** It must be on the mainline (`dev`, or
@@ -501,8 +501,8 @@ Prerequisites (both forms):
   `git fetch origin && git merge-base --is-ancestor <source-sha> origin/main || exit 1`.
   Run each block as a script (`bash -e`, or paste it into one): in an
   interactive shell `exit 1` closes the shell.
-- The public source remote: set `HYPRIAL_BUILD_SOURCE_REMOTE` to the value
-  of `PUBLIC_SOURCE_REMOTE` in `src/hyprial/shell/impl/gui/install/resources.py`
+- The public source remote: set `MOBE_BUILD_SOURCE_REMOTE` to the value
+  of `PUBLIC_SOURCE_REMOTE` in `src/mobe/gui/install/resources.py`
   (the only value the build hook accepts; the script never sets it). Without
   it the wheel records the checkout's internal origin (a signed run's
   BUILD-INFO.txt then says `distributable: no`). Check a built wheel with
@@ -517,7 +517,7 @@ Ad hoc (an internal candidate; no Developer ID, no notarization):
 ```sh
 git fetch origin && git merge-base --is-ancestor <source-sha> origin/dev || exit 1
 git checkout --detach <source-sha>
-HYPRIAL_BUILD_SOURCE_REMOTE=https://github.com/Hyprial/hyprial.git \
+MOBE_BUILD_SOURCE_REMOTE=https://github.com/Hyprial/mobe.git \
   bash scripts/build/package-macos-shell.sh \
   --source-sha <source-sha> --out "$PWD/dist/shell-macos-adhoc"
 ```
@@ -531,7 +531,7 @@ Developer ID Application identity is installed:
 ```sh
 git fetch origin && git merge-base --is-ancestor <source-sha> origin/dev || exit 1
 git checkout --detach <source-sha>
-HYPRIAL_BUILD_SOURCE_REMOTE=https://github.com/Hyprial/hyprial.git \
+MOBE_BUILD_SOURCE_REMOTE=https://github.com/Hyprial/mobe.git \
   bash scripts/build/package-macos-shell.sh --developer-id \
   --identity <sha1> --notary-profile <profile> \
   --source-sha <source-sha> --out "$PWD/dist/shell-macos-signed"
@@ -546,16 +546,16 @@ and `sign-bundle.json`: do not resubmit; check them later with
 
 Where the outputs land:
 
-- `--out`: the dmg (`HyprialOS_<version>_aarch64.dmg` ad hoc,
-  `HyprialOS_<version>_aarch64-signed.dmg` signed), `runtime-manifest.json`,
+- `--out`: the dmg (`mobe_<version>_aarch64.dmg` ad hoc,
+  `mobe_<version>_aarch64-signed.dmg` signed), `runtime-manifest.json`,
   `SHA256SUMS`, `BUILD-INFO.txt` and the evidence JSON; on failure
   `NOT-BUILT.txt` (and `NOT-SIGNED.txt` for a signed run) instead of the dmg.
   A signed run writes `NOT-SIGNED.txt` when it starts and removes it last,
   only when every stage passed:
   only an `--out` without `NOT-SIGNED.txt` or `NOT-BUILT.txt` counts.
-- Ad hoc app: `clients/native/src-tauri/target/release/bundle/macos/HyprialOS.app`.
+- Ad hoc app: `clients/native/src-tauri/target/release/bundle/macos/mobe.app`.
 - Signed work: `dist/shell-macos-work/signed` (the verified dmg, and the
-  stapled app under `app/HyprialOS.app`) and `dist/shell-macos-work/final/app`
+  stapled app under `app/mobe.app`) and `dist/shell-macos-work/final/app`
   (the app copied out of the dmg that the smokes launched). These are working
   copies, never the result: both directories hold `UNFINISHED.txt` from the
   moment they exist (`dist/shell-macos-work/signed/UNFINISHED.txt` and
@@ -570,10 +570,10 @@ Verify a signed result (the script already did all of this in
 ```sh
 shasum -a 256 -c SHA256SUMS                     # in the --out directory
 spctl --assess --type open --context context:primary-signature -vv \
-  dist/shell-macos-signed/HyprialOS_<version>_aarch64-signed.dmg
-spctl --assess --type execute -vv dist/shell-macos-work/signed/app/HyprialOS.app
-xcrun stapler validate dist/shell-macos-signed/HyprialOS_<version>_aarch64-signed.dmg
-xcrun stapler validate dist/shell-macos-work/signed/app/HyprialOS.app
+  dist/shell-macos-signed/mobe_<version>_aarch64-signed.dmg
+spctl --assess --type execute -vv dist/shell-macos-work/signed/app/mobe.app
+xcrun stapler validate dist/shell-macos-signed/mobe_<version>_aarch64-signed.dmg
+xcrun stapler validate dist/shell-macos-work/signed/app/mobe.app
 uv run --no-project --python 3.12 python packaging/clients/sign_bundle.py \
   --verify-only --identity <sha1> --out dist/shell-macos-work/signed \
   --evidence "$(mktemp -d)/reverify.json" --root-parent "$(mktemp -d /tmp/hsv.XXXXXX)"

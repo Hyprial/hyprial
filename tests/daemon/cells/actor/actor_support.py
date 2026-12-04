@@ -14,8 +14,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.kernel import ActorHost, create_actor_host, subject_cell_id
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.kernel import ActorHost, create_actor_host, subject_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE
 
 

@@ -2,7 +2,7 @@
 # settlement and shutdown deadlines were hand-coded 2.0s wall-clock bets in
 # test_lifecycle.py and went red under CI load (runs 45211/45455: 3-CPU cgroup
 # quota, host load ~9-10). Same class the CI workflow already declared the
-# HYPRIAL_TEST_WAIT_SECONDS knob for on 2026-10-09 ("deadlines only bound the
+# MOBE_TEST_WAIT_SECONDS knob for on 2026-10-09 ("deadlines only bound the
 # waits; assertions check state, not speed"). Sourced from the same knob so
 # shard stability is stated in one place; assertions keep checking state.
 from __future__ import annotations
@@ -19,13 +19,13 @@ from dataclasses import dataclass
 from typing import Any, get_args
 
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.actor import (
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.runtime.harness.actor import (
     HarnessRuntimeActor,
     ProcessIoPort,
 )
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.runtime.harness.runtime.ports import (
     HarnessCommand,
 )
 
@@ -44,7 +44,7 @@ class _Process:
 def _envelope(delivery: Any, *, member: str = "worker") -> Any:
     """A production-shaped dispatch envelope around one captured delivery."""
 
-    from hyprial.daemon.impl.cells.actor.contracts import (
+    from mobe.core.domain.cells.actor.contracts import (
         CellDispatchEnvelope,
         CellDispatchStamp,
     )
@@ -62,7 +62,7 @@ def _envelope(delivery: Any, *, member: str = "worker") -> Any:
 def _steer_envelope(member: str, delivery_id: str) -> Any:
     """A production-shaped steer envelope for one in-flight delivery id."""
 
-    from hyprial.daemon.impl.cells.actor.contracts import (
+    from mobe.core.domain.cells.actor.contracts import (
         CellDispatchEnvelope,
         CellDispatchStamp,
         DISPATCH_STEER,
@@ -100,7 +100,7 @@ def _spec(name: str = "worker") -> HarnessLaunchSpec:
     return HarnessLaunchSpec("codex", name, True)
 
 
-WAIT_TIMEOUT_SECONDS = float(os.environ.get("HYPRIAL_TEST_WAIT_SECONDS", "5.0"))
+WAIT_TIMEOUT_SECONDS = float(os.environ.get("MOBE_TEST_WAIT_SECONDS", "5.0"))
 
 
 def _wait_for(predicate: Any, timeout: float = 3.0) -> None:

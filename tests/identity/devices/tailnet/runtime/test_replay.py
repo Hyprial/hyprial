@@ -7,7 +7,7 @@ import struct
 
 import pytest
 
-from hyprial.identity import TailnetCredentialError
+from mobe.identity import TailnetCredentialError
 
 from .support import Context, encoded, frame, state, unavailable
 
@@ -19,7 +19,7 @@ def test_bootstrap_installs_only_socket_authenticated_descriptor(tmp_path):
         assert descriptor.target == context.targets[0]
         assert context.requests[0][:5] == b"HCA1\n"
         assert json.loads(context.requests[0][9:]) == {
-            "version": "hyprial.tailnet.credential-bootstrap.v1", "tailnetId": "tailnet-A"}
+            "version": "mobe.tailnet.credential-bootstrap.v1", "tailnetId": "tailnet-A"}
         path = state(context.home) / "descriptor.json"
         original = path.read_bytes()
         assert context.provision() == descriptor

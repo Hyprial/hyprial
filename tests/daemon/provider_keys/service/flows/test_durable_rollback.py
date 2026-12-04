@@ -11,9 +11,9 @@ import stat
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import storage
-from hyprial.daemon.impl.provider_keys.api import GRANT_TTL_MS
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.adapters.provider.provider_key_management import storage
+from mobe.core.edge.adapters.provider.provider_key_management.api import GRANT_TTL_MS
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from ..conftest import HOUR, NOW, SECRET, SUB
 

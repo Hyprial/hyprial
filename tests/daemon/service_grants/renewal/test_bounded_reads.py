@@ -17,7 +17,7 @@ from typing import Iterator
 
 import pytest
 
-from hyprial.daemon.impl.service_grants.enforcement import reader
+from mobe.core.domain.cells.service_grants.enforcement import reader
 from tests.daemon.service_grants.renewal._world import (
     BOB_NODE,
     MEMBERS,

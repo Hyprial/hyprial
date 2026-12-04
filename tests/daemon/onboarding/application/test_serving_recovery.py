@@ -12,22 +12,22 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
     observe_account,
 )
-from hyprial.daemon.impl.application.onboarding.lifecycle import ServingRecovery
-from hyprial.daemon.impl.application.onboarding.provisioning import (
+from mobe.core.app.application.onboarding.lifecycle import ServingRecovery
+from mobe.core.app.application.onboarding.provisioning import (
     DeviceProvisioningError,
 )
-from hyprial.daemon.impl.onboarding.operations import OperationService, journal
-from hyprial.daemon.impl.onboarding.operations.journal import (
+from mobe.core.app.onboarding.operations import OperationService, journal
+from mobe.core.app.onboarding.operations.journal import (
     JournalState,
     OperationReceiptError,
 )
-from hyprial.daemon.impl.request_catalog.onboarding import CallContext, Surface
-from hyprial.daemon.impl.request_catalog.onboarding.state import StoreSnapshot
-from hyprial.identity import DeviceRecord, IdentitySnapshot
+from mobe.core.edge.api.request_catalog.onboarding import CallContext, Surface
+from mobe.core.edge.api.request_catalog.onboarding.state import StoreSnapshot
+from mobe.identity import DeviceRecord, IdentitySnapshot
 
 ISSUER = "https://issuer.example.test"
 OWNER = "alice@example.test"

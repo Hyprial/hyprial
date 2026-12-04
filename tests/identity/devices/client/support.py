@@ -15,9 +15,9 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from tests.identity.devices.binding import support as binding_support
-from hyprial.identity.impl.device.client import ClientTlsMaterial
+from mobe.core.domain.cells.kinds.user.device.client import ClientTlsMaterial
 
-ENVELOPE_VERSION = "hyprial.transport.v1"
+ENVELOPE_VERSION = "mobe.transport.v1"
 
 
 @dataclass
@@ -140,7 +140,7 @@ class LoopbackAuthority:
         self._listener.bind(("127.0.0.1", 0))
         self._port = self._listener.getsockname()[1]
         self._listener.listen(2)
-        self._temporary = tempfile.TemporaryDirectory(prefix="hyprial-authority-tls-")
+        self._temporary = tempfile.TemporaryDirectory(prefix="mobe-authority-tls-")
         self._thread = threading.Thread(target=self._serve, daemon=True)
         self._thread.start()
         return self

@@ -2,7 +2,7 @@
 
 > **交付类型：方案，不是实现，也不是产品验收通过报告。**
 > 本文定义未来 dev 实现接受的输入、可观测结果、反例和闸门；本单不新增产品代码、测试实现或实现 PR。
-> 文档位于 harness-bridge 的 `docs/`：与 `design-agent-identity.md` 同仓、同 PR #434，未来修改实体、daemon、PAC 时可在同一 diff 中核对合同，不依赖另一个工作树的文件位置。
+> 文档位于 mobe 的 `docs/`：与 `design-agent-identity.md` 同仓、同 PR #434，未来修改实体、daemon、PAC 时可在同一 diff 中核对合同，不依赖另一个工作树的文件位置。
 
 ## 0. 对象、裁定、术语与完成条件
 
@@ -12,13 +12,13 @@
 
 ```sh
 # 在相应仓库执行；变量花括号保护 zsh 的 :path 解析。
-D=09ff4a3248b07626edc2fa832def0d38177b745c # harness-bridge dev 代码基线
-P=a270b01c27c393591243f8f50106b985b682fbe6 # harness-bridge PAC 材料基线，不在 D 内
+D=09ff4a3248b07626edc2fa832def0d38177b745c # mobe dev 代码基线
+P=a270b01c27c393591243f8f50106b985b682fbe6 # mobe PAC 材料基线，不在 D 内
 H=90e0f119afadd944741ae1d146a182bfb7c68343 # hq 修订规格
-S=ddf3d38b86a09af3e4b0c73fc6fc93bf57c9e465 # harness-bridge 原设计稿 / 本单起点
+S=ddf3d38b86a09af3e4b0c73fc6fc93bf57c9e465 # mobe 原设计稿 / 本单起点
 
-git show "${D}:src/hyprial/agents/registry.py"
-git show "${P}:src/hyprial/pac/lifecycle.py"
+git show "${D}:src/mobe/agents/registry.py"
+git show "${P}:src/mobe/pac/lifecycle.py"
 # hq 仓库：
 git show "${H}:notes/spec-agent-identity-acceptance-2026-09-08.md"
 ```
@@ -60,7 +60,7 @@ git show "${H}:notes/spec-agent-identity-acceptance-2026-09-08.md"
 Allen 2026-09-14 G6 两句原话（逐字）：
 
 1. 「我赞成B，agent自己的独立目录维护的是自己的“个性”，项目相关的内容放在具体的项目cwd中，如何组合则是派发任务时pac编写者的职责」
-2. 「是的,“派一个 worker 去 harness-bridge 仓干活”,显然应该自动读取那个仓的配置,“worker 启动时屏蔽” 指的是屏蔽使用系统/user的.claude/.agent 等系统级文件夹,而使用该agent自己的配置文件夹,以免被系统环境内容污染」
+2. 「是的,“派一个 worker 去 mobe 仓干活”,显然应该自动读取那个仓的配置,“worker 启动时屏蔽” 指的是屏蔽使用系统/user的.claude/.agent 等系统级文件夹,而使用该agent自己的配置文件夹,以免被系统环境内容污染」
 
 ⇒ 09-09 的「config 单显式路径」（4adc5a8e）**只约束 agent 个性配置层**：恰好一个显式绝对路径、禁止从用户级 / 系统级全局目录（`~/.claude`、`~/.agents`、`~/.codex`、`~/.pi` 等）隐式加载。**项目配置层**（仓内 `CLAUDE.md`、`AGENTS.md`、`.claude/`、`.pi/`、`.codex/`、`.agents/skills`）**随 cwd 照常自动读**。越出仓根向上到 HOME 的祖先配置文件属于用户级，仍在屏蔽范围内。
 
@@ -73,18 +73,18 @@ Allen 2026-09-14 G6 两句原话（逐字）：
 
 | 读数 | 冻结出处 / 可复算方法 | 结论边界 |
 | --- | --- | --- |
-| Agent 有 15 个 dataclass 字段；无 `config` | `D:src/hyprial/agents/registry.py`，blob `8824c8a60c38ad0dffd3d18c06781fd739c738c0`；字段见 §2 | 只描述这份实体，不证明全系统没有任何 skill 输入 |
-| `_ensure_agent` 生成、写入/合并 runtime capabilities | `D:src/hyprial/daemon/application.py:6195–6251`，blob `68a5a8421b9fb9381dc1e3f6702423beb37923f4`；`D:src/hyprial/agents/capabilities.py`，blob `a0fb32bb07aa2dac7c9aa4d15483af11cb4cc6f6` | 当前字段包含 harness/interactive/provider/model/tier/proactive_send/tool_injection/updated_at_ms；这与 Agent 的“no runtime state whatsoever”断言冲突 |
+| Agent 有 15 个 dataclass 字段；无 `config` | `D:src/mobe/agents/registry.py`，blob `8824c8a60c38ad0dffd3d18c06781fd739c738c0`；字段见 §2 | 只描述这份实体，不证明全系统没有任何 skill 输入 |
+| `_ensure_agent` 生成、写入/合并 runtime capabilities | `D:src/mobe/daemon/application.py:6195–6251`，blob `68a5a8421b9fb9381dc1e3f6702423beb37923f4`；`D:src/mobe/agents/capabilities.py`，blob `a0fb32bb07aa2dac7c9aa4d15483af11cb4cc6f6` | 当前字段包含 harness/interactive/provider/model/tier/proactive_send/tool_injection/updated_at_ms；这与 Agent 的“no runtime state whatsoever”断言冲突 |
 | 注册刷新现状已有测试钉住 | `D:tests/test_agent_entity.py:75–110` 的 `test_capmx_*` | 这些旧断言读 Agent.capabilities；未来移动写入权威时需保留其事实检验、改为读 daemon 运行投影，不能直接删掉测试 |
-| managed CREATE 先 agent.create、后 harness.ensure | `D:src/hyprial/daemon/lifecycle_manager.py:1179–1209,1247–1249,917–935,1083–1091`；blob `b42a05832846a19d842c5753b5bc2879e503188e` | 静态接线及等待次序，不是全部竞态的实跑证明；§3 单独列入口 |
-| CLI headless 与三个 TUI 提前请求 agent.create | `D:src/hyprial/cli.py:5660–5690`；claude `4619/4834`、pi `5126/5217`、codex `5327/5374`；blob `9e1a8590e8c5a1a865ca3616c8603bcda62a3e7d` | 不用 session 注册倒推这些入口的创建时点 |
-| 外部 session 接入可补建；恢复也有 seed 接线 | `D:src/hyprial/daemon/application.py:3573–3588,6143–6182` | 补建/更新依赖行是否已存在；不把一个注册样例写成所有入口或所有恢复路径的全称 |
-| D 的 `src/hyprial/pac/` 为 0 个条目 | `git ls-tree -r --name-only "${D}" -- src/hyprial/pac/` | 正控：同次读取 D 的 Agent 字段成功；不存在 PAC 测试不能算 PAC 通过 |
-| P 的 LaunchSpec 七字段为 harness/provider/model/cwd/args/tier/probes | `P:src/hyprial/pac/lifecycle.py:31–63`；blob `46fbdc3e2fab246bb4763fce067a3cd34c6bf53f` | PAC 当前保存运行配方，与目标的交身份边界有距离 |
+| managed CREATE 先 agent.create、后 harness.ensure | `D:src/mobe/daemon/lifecycle_manager.py:1179–1209,1247–1249,917–935,1083–1091`；blob `b42a05832846a19d842c5753b5bc2879e503188e` | 静态接线及等待次序，不是全部竞态的实跑证明；§3 单独列入口 |
+| CLI headless 与三个 TUI 提前请求 agent.create | `D:src/mobe/cli/__main__.py:5660–5690`；claude `4619/4834`、pi `5126/5217`、codex `5327/5374`；blob `9e1a8590e8c5a1a865ca3616c8603bcda62a3e7d` | 不用 session 注册倒推这些入口的创建时点 |
+| 外部 session 接入可补建；恢复也有 seed 接线 | `D:src/mobe/daemon/application.py:3573–3588,6143–6182` | 补建/更新依赖行是否已存在；不把一个注册样例写成所有入口或所有恢复路径的全称 |
+| D 的 `src/mobe/pac/` 为 0 个条目 | `git ls-tree -r --name-only "${D}" -- src/mobe/pac/` | 正控：同次读取 D 的 Agent 字段成功；不存在 PAC 测试不能算 PAC 通过 |
+| P 的 LaunchSpec 七字段为 harness/provider/model/cwd/args/tier/probes | `P:src/mobe/pac/lifecycle.py:31–63`；blob `46fbdc3e2fab246bb4763fce067a3cd34c6bf53f` | PAC 当前保存运行配方，与目标的交身份边界有距离 |
 | PAC 的指定 registry 名称/直接调用零命中 | P 下全部 13 个 `.py`，parsed=13、parse_errors=0、Name/Attribute 总条目=6354、findings=0；扫描 `AgentRegistry` Name 及 `agents.get/create` 直接属性 | 不处理别名/动态调用，不据此证明所有间接路径都不存在；正向证据是 LaunchSpec 和 ActorRuntime 的实际签名 |
-| tier 最小比较工具已在 D | `D:src/hyprial/dispatch/matrix.py`，blob `77d28587a3c4ce9126754ae05607141c7c9ed313`；`meets_tier` 使用 `>=`；`tier_for_model` 返回最高已知档或 None | D 的 `resolve(tier)` 与 P 的 `resolve_minimum_tier` 不混为同一个实现 |
-| P 已接最小档解析，但 launch.tier 来自 required_tier | `P:src/hyprial/pac/lifecycle.py:123–158`；`P:src/hyprial/dispatch/matrix.py`，blob `867b78ae25a53916beed02d68161b881e1214908` | actor_up 存 launch/probes 不等于已表达 actualTier、forced/planned 与判断者；需 T-D 验跨层保真 |
-| down/旧代收尾机制存在，GC 已有四态与失败可见面 | P lifecycle `_request_down/_reconcile_down/_complete_down/_retire_stale`；`D:src/hyprial/daemon/orphan_processes.py` blob `4cf9bea58bb0a15b515d3350d35e0b6ca39c7214`；`D:tests/test_orphan_process_gc.py` | “机制存在”不升级为目标身份销毁或全部回收竞态已通过 |
+| tier 最小比较工具已在 D | `D:src/mobe/dispatch/matrix.py`，blob `77d28587a3c4ce9126754ae05607141c7c9ed313`；`meets_tier` 使用 `>=`；`tier_for_model` 返回最高已知档或 None | D 的 `resolve(tier)` 与 P 的 `resolve_minimum_tier` 不混为同一个实现 |
+| P 已接最小档解析，但 launch.tier 来自 required_tier | `P:src/mobe/pac/lifecycle.py:123–158`；`P:src/mobe/dispatch/matrix.py`，blob `867b78ae25a53916beed02d68161b881e1214908` | actor_up 存 launch/probes 不等于已表达 actualTier、forced/planned 与判断者；需 T-D 验跨层保真 |
+| down/旧代收尾机制存在，GC 已有四态与失败可见面 | P lifecycle `_request_down/_reconcile_down/_complete_down/_retire_stale`；`D:src/mobe/daemon/orphan_processes.py` blob `4cf9bea58bb0a15b515d3350d35e0b6ca39c7214`；`D:tests/test_orphan_process_gc.py` | “机制存在”不升级为目标身份销毁或全部回收竞态已通过 |
 
 完整基线读数及 blob 清单保存于 `docs/notes/evidence/agent-identity-acceptance/source-readings.txt`；该文件随本方案提交，可用交付SHA:path取回。跨仓取 hq 材料使用上面的 blob，不读其他 actor 当前 checkout。
 
@@ -153,7 +153,7 @@ T-I03 是 docstring 的可执行含义，不是 grep 注释、不只是 `hasattr
 选择**恰好一个独立配置路径**。派发 PAC 的 agent/人若需要来自别处的材料，先把它们复制进这个路径；Agent config 不提供多路径、列表顶层或优先级解析链。这样来源边界有限且可审，**个性配置层**不会靠用户级 / 系统级全局目录补足。**项目配置层随 cwd 照常自动读，不在本单路径合同的适用面内**（G6，见 §0.4 / #510 设计 §4.2）。
 
 目标配置形状如下（P21 已从 `4adc5a8e` 按源移植到
-`src/hyprial/agents/config.py`，并接入当前 registry/ports/CLI/SQLite；本条只说明内核已实现，
+`src/mobe/agents/config.py`，并接入当前 registry/ports/CLI/SQLite；本条只说明内核已实现，
 不冒称三家 native loader、认证或上线组合已经验收）：
 
 ```json
@@ -248,7 +248,7 @@ PAC 的 actor 声明引用稳定身份及期望配置修订，`requires` 只有 
 
 ## 7. tier 匹配的真值表
 
-词表取 `D:src/hyprial/dispatch/matrix.py`：`fast < strong < super`；A/B口头档位不自行映射成新词表。
+词表取 `D:src/mobe/dispatch/matrix.py`：`fast < strong < super`；A/B口头档位不自行映射成新词表。
 
 | actual / minimum | fast | strong | super |
 | --- | --- | --- | --- |
@@ -261,7 +261,7 @@ PAC 的 actor 声明引用稳定身份及期望配置修订，`requires` 只有 
 | --- | --- | --- |
 | T-T01 最小比较全矩阵 | 九格+unknown分别跑生产matcher及PAC接线；未知required词编辑时拒绝。既有`meets_tier`回归保留 | 高档被等值比较拒绝、低档放行、未知词KeyError裸露或假匹配。M-T01：把>=改==（必须在higher/lower对照上红） |
 | T-T02 模型最高档与未知 | 真实TIERS中`fable/gpt-6-astra`跨strong/super出现，返回super；未知model返回None；修改候选排序不改变最高档含义 | 取到第一次出现的strong、未知猜fast。M-T02：取消reverse或unknown默认fast |
-| T-T03 可用性与能力分开（**2026-09-21 部分被取代**） | 选型**不读可用性**：矩阵静态取声明序首项，`hyprial dispatch` / PAC `requires.tier` / routine 三入口都不探活、不据标记跳过。取代段的正控：`tests/test_provider_availability_contract.py::test_pc1_selection_reads_no_runtime_fact`（探针调用数必须为 0）与 `::test_pc3_marked_head_is_still_selected_and_mark_survives`（带真实标记仍选首项、标记仍在盘上）。仍有效部分：能力矩阵语义（最高档、minimum 比较）归 T-T01/T-T02；标明不可用必须对原发送者 fail-loud，见 `::test_pc2_failed_attempt_reaches_the_sender_with_this_attempts_evidence` | 旧行「probe=False 却标已探活 / 跳过 probe」已不是坏变异：现在是**探活参与选型**才坏。M-T03：恢复据标记 `continue` 或先探活再选 ⇒ PC1/PC3 红 |
+| T-T03 可用性与能力分开（**2026-09-21 部分被取代**） | 选型**不读可用性**：矩阵静态取声明序首项，`mobe dispatch` / PAC `requires.tier` / routine 三入口都不探活、不据标记跳过。取代段的正控：`tests/test_provider_availability_contract.py::test_pc1_selection_reads_no_runtime_fact`（探针调用数必须为 0）与 `::test_pc3_marked_head_is_still_selected_and_mark_survives`（带真实标记仍选首项、标记仍在盘上）。仍有效部分：能力矩阵语义（最高档、minimum 比较）归 T-T01/T-T02；标明不可用必须对原发送者 fail-loud，见 `::test_pc2_failed_attempt_reaches_the_sender_with_this_attempts_evidence` | 旧行「probe=False 却标已探活 / 跳过 probe」已不是坏变异：现在是**探活参与选型**才坏。M-T03：恢复据标记 `continue` 或先探活再选 ⇒ PC1/PC3 红 |
 
 ## 8. 回收、所有权及不可观测路径
 
@@ -311,14 +311,14 @@ run因果仍由PAC记录，实际停止和身份副作用由daemon执行。down=
 
 | 仪器 | 内容句柄/真实类型 | 能证明什么；不能替代什么 |
 | --- | --- | --- |
-| F1 真实实体库 | `D:src/hyprial/agents/registry.py` AgentRegistry/Agent；`D:tests/test_atomic_lifecycle_ports.py` | 第二连接可见性、唯一约束/receipt fence；不证明进程实际启动 |
+| F1 真实实体库 | `D:src/mobe/agents/registry.py` AgentRegistry/Agent；`D:tests/test_atomic_lifecycle_ports.py` | 第二连接可见性、唯一约束/receipt fence；不证明进程实际启动 |
 | F2 生产四域装配 | `D:tests/test_final_composition_lifecycle.py::test_production_lifecycle_composition_runs_all_four_domain_ports`；真实 DaemonApplication/LifecycleManager/AgentActor/HarnessRuntimeActor/HarnessPortClient；`D:tests/test_hosted_transfer.py` 有完整装配夹具 | 在现 `_Launcher` 等外部I/O seam加barrier；不把manager换成inline模拟器 |
 | F3 operation/恢复 | `D:tests/test_lifecycle_process_manager.py` 的 `_CompletionPorts`/`_CompletionGate`，`D:tests/test_lifecycle_restart_compensation.py`；LifecycleMutationRequest/Completed、MutationProvenance | 精确回执时序与故障控制；最终顺序判据仍需F2+真实DB，不只检桩calls |
 | F4 档位/探测 | `D:tests/test_dispatch_matrix.py` 使用 `ProbeRun`/RuntimeCapability/UserProfileStore；P同路径的minimum解析类型 | 可以注入探测结果，但不能自行造一个 `{alive:true}` 代替ProbeRun |
 | F5 PAC领域 | `P:tests/test_pac_actor_lifecycle.py` 的 graph/coordinator/FakeRuntime，实际 RuntimeObservation/ResolvedLaunch/LaunchSpec；PacGraphStore | 支撑P的领域时序；新identity port落位时用正式新类型替换，不能仍传旧LaunchSpec假装目标边界成立 |
-| F6 公共context | `P:tests/test_pac_events_blackbox.py`、`P:src/hyprial/pac/context.py` 与subscription snapshot@cursor | 外部消费者只公开CLI/JSON，不import内部store来补字段 |
+| F6 公共context | `P:tests/test_pac_events_blackbox.py`、`P:src/mobe/pac/context.py` 与subscription snapshot@cursor | 外部消费者只公开CLI/JSON，不import内部store来补字段 |
 | F7 GC四态 | `D:tests/test_orphan_process_gc.py` 的真实OrphanProcessRegistry/ProcessLivenessState/ProcessLivenessProbeError | 注入identity reader及现process类型；不能把异常改成RuntimeObservation(False) |
-| F8 真实运行 | 目标树已有隔离E2E runner与harness驱动，临时HYPRIAL_HOME/state/socket/cwd；不使用生产actor或凭据 | 固定小产物、加载哨兵、真实进程/恢复；不可用harness明确NOT_RUN，不算成功 |
+| F8 真实运行 | 目标树已有隔离E2E runner与harness驱动，临时MOBE_HOME/state/socket/cwd；不使用生产actor或凭据 | 固定小产物、加载哨兵、真实进程/恢复；不可用harness明确NOT_RUN，不算成功 |
 
 现 `D:tests/test_agent_entity.py` 使用 `_InlineLifecycleManager`，其已有测试绿**不能单独证明T-O的生产顺序**。P的FakeRuntime也不是daemon实际生命周期证明。所有新桩需标出它实现的正式Protocol/返回类型和已有出处；未知端口形状先取生产类型，不靠想象补JSON。
 

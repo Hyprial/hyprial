@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.conversations.bypass.bypass_support import boot
 from tests.support.golden.app import ADAPTER, ALPHA, golden_daemon as golden_daemon
 from tests.support.identity.cell_push import fail_chats
@@ -58,7 +58,7 @@ def test_an_unknown_route_name_is_route_not_found_and_posts_nothing(golden_daemo
 def test_a_route_name_on_two_adapters_is_refused(golden_daemon, monkeypatch) -> None:
     booted = boot(golden_daemon, monkeypatch)
     app = booted.daemon.app
-    path = app.hyprial_home / "channels.json"
+    path = app.mobe_home / "channels.json"
     config = json.loads(path.read_text(encoding="utf-8"))
     config["gateways"].append({
         "provider": "lark", "name": "second-lark", "appId": "cli_second",
@@ -66,7 +66,7 @@ def test_a_route_name_on_two_adapters_is_refused(golden_daemon, monkeypatch) -> 
         "routes": [{"name": "group", "type": "direct", "nativeId": "oc_other"}],
     })
     path.write_text(json.dumps(config), encoding="utf-8")
-    (app.hyprial_home / "secrets" / "lark-second-lark.json").write_text(
+    (app.mobe_home / "secrets" / "lark-second-lark.json").write_text(
         json.dumps({"appSecret": "isolated-second-secret"}), encoding="utf-8",
     )
     gateway = booted.daemon.gateway

@@ -10,21 +10,21 @@ import sys
 import tempfile
 import time
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 from tests.support.runtime.environment import assert_root_local_environment, isolated_environment
 
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from hyprial.daemon.impl.bootstrap.adapter_registration import RouteInput, add_lark_gateway
+from mobe.core.app.bootstrap.adapter_registration import RouteInput, add_lark_gateway
 
 ROOT = Path(__file__).resolve().parents[4]
 
 
 def _cli(environment: dict[str, str], *args: str) -> dict[str, object]:
     result = subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", *args, "--json"],
+        [sys.executable, "-m", "mobe.cli", *args, "--json"],
         cwd=ROOT,
         env=environment,
         capture_output=True,
@@ -39,12 +39,12 @@ def _cli(environment: dict[str, str], *args: str) -> dict[str, object]:
 @contextmanager
 def _online_daemon(*, seed_adapter: bool = False) -> Iterator[tuple[Path, dict[str, str]]]:
     with tempfile.TemporaryDirectory(
-        prefix="hyprial-adapter-online-", dir=hyprial_test_tmp_root()
+        prefix="mobe-adapter-online-", dir=mobe_test_tmp_root()
     ) as raw:
         home = Path(raw)
         if seed_adapter:
             add_lark_gateway(
-                hyprial_home=home,
+                mobe_home=home,
                 name="feishu",
                 app_id="cli_app_123",
                 app_secret="synthetic-test-secret",
@@ -52,21 +52,21 @@ def _online_daemon(*, seed_adapter: bool = False) -> Iterator[tuple[Path, dict[s
             )
         environment = isolated_environment(home)
         environment.update(
-            HYPRIAL_HOME=str(home),
+            MOBE_HOME=str(home),
             HARNESS_STATE_DIR=str(home),
-            HYPRIAL_OWNER="adapter-online-test",
-            HYPRIAL_NODE_ID="adapter-online-node",
-            HYPRIAL_NETWORK_ISOLATED="1",
-            HYPRIAL_LARK_BASE_URL="http://127.0.0.1:9",
-            HYPRIAL_PEER_DISCOVERY="0",
-            HYPRIAL_ZENOH_LISTEN="",
-            HYPRIAL_ZENOH_CONNECT="",
+            MOBE_OWNER="adapter-online-test",
+            MOBE_NODE_ID="adapter-online-node",
+            MOBE_NETWORK_ISOLATED="1",
+            MOBE_LARK_BASE_URL="http://127.0.0.1:9",
+            MOBE_PEER_DISCOVERY="0",
+            MOBE_ZENOH_LISTEN="",
+            MOBE_ZENOH_CONNECT="",
         )
-        environment.pop("HYPRIAL_LARK_APP_ID", None)
-        environment.pop("HYPRIAL_LARK_APP_SECRET", None)
+        environment.pop("MOBE_LARK_APP_ID", None)
+        environment.pop("MOBE_LARK_APP_SECRET", None)
         assert_root_local_environment(home, environment)
         daemon = subprocess.Popen(
-            [sys.executable, "-m", "hyprial.cli", "daemon", "run", "--json"],
+            [sys.executable, "-m", "mobe.cli", "daemon", "run", "--json"],
             cwd=ROOT,
             env=environment,
             stdin=subprocess.DEVNULL,
@@ -88,8 +88,8 @@ def _online_daemon(*, seed_adapter: bool = False) -> Iterator[tuple[Path, dict[s
 
 def test_onboard_refreshes_running_daemon() -> None:
     with _online_daemon() as (home, environment):
-        environment["HYPRIAL_LARK_APP_ID"] = "cli_app_123"
-        environment["HYPRIAL_LARK_APP_SECRET"] = "synthetic-test-secret"
+        environment["MOBE_LARK_APP_ID"] = "cli_app_123"
+        environment["MOBE_LARK_APP_SECRET"] = "synthetic-test-secret"
         result = _cli(environment, "adapter", "add", "feishu")
         assert result["daemonReload"]["added"] == ["feishu"]
         assert _cli(environment, "adapter", "status", "feishu")["adapter"]["name"] == "feishu"
@@ -97,9 +97,9 @@ def test_onboard_refreshes_running_daemon() -> None:
 
 
 def test_online_daemon_honors_test_tmp_root(monkeypatch) -> None:
-    with tempfile.TemporaryDirectory(prefix="ao-", dir=hyprial_test_tmp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="ao-", dir=mobe_test_tmp_root()) as raw:
         root = Path(raw)
-        monkeypatch.setenv("HYPRIAL_TEST_TMP_ROOT", str(root))
+        monkeypatch.setenv("MOBE_TEST_TMP_ROOT", str(root))
         with _online_daemon() as (home, _environment):
             assert home.parent == root
 
@@ -145,7 +145,7 @@ def test_remove_while_daemon_online_clears_registry_and_view() -> None:
         assert not (home / "secrets" / "lark-feishu.json").exists()
         assert _cli(environment, "adapter", "list")["adapters"] == []
 
-        from hyprial.identity.impl.agents import AgentRegistry
+        from mobe.core.domain.cells.kinds.agent import AgentRegistry
 
         registry = AgentRegistry(
             home / "agents.sqlite3",

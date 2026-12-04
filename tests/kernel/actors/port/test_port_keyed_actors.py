@@ -11,8 +11,8 @@
 #   with the conformance cases KEY-12 to KEY-14 named as the native coverage.
 # - The pump-start interleave window is pinned at the port too (the fourth review;
 #   the fifth review follow-up): the native engine exposes conformance-only holds
-#   (HYPRIAL_ACTOR_TEST_PUMP_START_HOLD after pump establishment and
-#   HYPRIAL_ACTOR_TEST_PUMP_GATE_HOLD right after the spawnability gate, plus
+#   (MOBE_ACTOR_TEST_PUMP_START_HOLD after pump establishment and
+#   MOBE_ACTOR_TEST_PUMP_GATE_HOLD right after the spawnability gate, plus
 #   `_test_pump_start_hold_reached` / `_test_release_pump_start_hold` on the
 #   raw engine); the reference backend is held inside its install critical
 #   section by patching `Thread.start` for the actor thread, where find, a
@@ -36,7 +36,7 @@ from collections.abc import Callable, Iterator
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import (
+from mobe.core.engine import (
     ActorEvent,
     ActorHandle,
     ActorSpec,
@@ -45,7 +45,7 @@ from hyprial.kernel.impl.actor_runtime import (
     STATE_AUTHORITY,
     SupervisionPolicy,
 )
-from hyprial.kernel.impl.actor_runtime.port import ActorEngineConfig, ActorHost, ActorSpawnRefused, create_actor_host
+from mobe.core.engine.port import ActorEngineConfig, ActorHost, ActorSpawnRefused, create_actor_host
 
 
 def _wait_until(predicate: Callable[[], bool], timeout: float = 3.0) -> None:
@@ -74,7 +74,7 @@ def _config(event_sink: Callable[[ActorEvent], None] | None = None, max_restarts
 
 @pytest.fixture(params=["reference-abi", "native"])
 def host(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> Iterator[ActorHost]:
-    monkeypatch.setenv("HYPRIAL_ACTOR_BACKEND", request.param)
+    monkeypatch.setenv("MOBE_ACTOR_BACKEND", request.param)
     made = create_actor_host(_config())
     try:
         yield made
@@ -294,7 +294,7 @@ def test_eight_threads_have_one_success_and_seven_key_in_use(host: ActorHost) ->
 @pytest.mark.parametrize("backend", ["reference-abi", "native"])
 def test_events_and_keyless_handle_shape(backend: str, monkeypatch: pytest.MonkeyPatch) -> None:
     events: list[ActorEvent] = []
-    monkeypatch.setenv("HYPRIAL_ACTOR_BACKEND", backend)
+    monkeypatch.setenv("MOBE_ACTOR_BACKEND", backend)
     made = create_actor_host(_config(events.append))
     try:
         keyed = made.spawn(_spec("keyed-event", group="cell", key="c.8"))
@@ -368,9 +368,9 @@ def test_shutdown_during_factory_start_has_one_lifecycle_decision(host: ActorHos
 
 def test_pump_start_failure_is_test_only_and_releases_key(host: ActorHost, monkeypatch: pytest.MonkeyPatch) -> None:
     if _native_without_conformance_hooks(host):
-        monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_START_FAILURE", "1")
-        monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_START_HOLD", "1")
-        monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_GATE_HOLD", "1")
+        monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_START_FAILURE", "1")
+        monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_START_HOLD", "1")
+        monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_GATE_HOLD", "1")
         host.shutdown(5.0)
         ordinary = create_actor_host(_config())
         try:
@@ -384,7 +384,7 @@ def test_pump_start_failure_is_test_only_and_releases_key(host: ActorHost, monke
             assert ordinary.shutdown(5.0) is True
         return
     if host.engine._module.__name__.endswith("._core.actors"):
-        monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_START_FAILURE", "1")
+        monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_START_FAILURE", "1")
         host.shutdown(5.0)
         host = create_actor_host(_config())
     else:
@@ -424,7 +424,7 @@ def test_pump_start_phase_stays_invisible_until_adjudicated(host: ActorHost, mon
     held = threading.Event()
     release = threading.Event()
     if native:
-        monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_START_HOLD", "1")
+        monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_START_HOLD", "1")
         host.shutdown(5.0)
         host = create_actor_host(_config())
     else:
@@ -496,7 +496,7 @@ def test_shutdown_during_pump_start_returns_refusal_or_normal_stop(host: ActorHo
     held = threading.Event()
     release = threading.Event()
     if native:
-        monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_START_HOLD", "1")
+        monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_START_HOLD", "1")
         host.shutdown(5.0)
         host = create_actor_host(_config())
     else:
@@ -566,8 +566,8 @@ def test_pump_start_failure_and_shutdown_arbitrate_without_residue(
     gate = threading.Event()
     guard = 30.0
     if native:
-        monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_GATE_HOLD", "1")
-        monkeypatch.setenv("HYPRIAL_ACTOR_TEST_PUMP_START_FAILURE", "1")
+        monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_GATE_HOLD", "1")
+        monkeypatch.setenv("MOBE_ACTOR_TEST_PUMP_START_FAILURE", "1")
         host.shutdown(5.0)
         host = create_actor_host(_config())
     else:
@@ -648,10 +648,10 @@ def test_keyless_handle_repr_and_hash_keep_the_origin_dev_shape() -> None:
 def test_keyless_event_log_field_set_is_exactly_the_origin_dev_fields(
     backend: str, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_ACTOR_BACKEND", backend)
+    monkeypatch.setenv("MOBE_ACTOR_BACKEND", backend)
     made = create_actor_host(_config())
     try:
-        with caplog.at_level(logging.INFO, logger="hyprial.actor_runtime"):
+        with caplog.at_level(logging.INFO, logger="mobe.actor_runtime"):
             keyed = made.spawn(_spec("keyed-log", group="cell", key="c.log"))
             plain = made.spawn(_spec("plain-log"))
             keyed.tell("go")

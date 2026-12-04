@@ -19,21 +19,21 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.route_registration import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.route_registration import (
     RouteRegistrationClient,
     RouteRegistrationIo,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.links.zenoh_link import encode_delivery_frame
-from hyprial.daemon.impl.inbox import ZenohInboxEndpoint
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.domain.messaging.inbox.links.zenoh_link import encode_delivery_frame
+from mobe.core.domain.messaging.inbox import ZenohInboxEndpoint
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 NODE = "node-1"
 OWNER = "op"

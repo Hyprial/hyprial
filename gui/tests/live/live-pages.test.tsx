@@ -49,7 +49,7 @@ it('does not enable the legacy live bridge from production mode', () => {
   } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
 });
 it('does not enable the legacy live bridge from a compiled flag', () => {
-  vi.stubGlobal('__HYPRIAL_LIVE_ENABLED__', true);
+  vi.stubGlobal('__MOBE_LIVE_ENABLED__', true);
   const request = vi.fn();
   vi.stubGlobal('fetch', request);
   try {

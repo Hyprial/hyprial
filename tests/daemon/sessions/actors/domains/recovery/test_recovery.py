@@ -3,14 +3,14 @@ from __future__ import annotations
 import time
 from tests.support.runtime.waiting_support import await_recorded
 from pathlib import Path
-import hyprial.daemon.impl.session_actor as session_module
-from hyprial.identity.impl.agents import AgentActor, AgentRegistry
-from hyprial.identity.impl.agents.actor.ports import AgentMutationCompleted, CreateAgentCommand
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.session_actor import SessionActor
-from hyprial.daemon.impl.operations.session_ports import HeartbeatSessionCommand, RefreshSessionCommand, SessionLeaseElapsedCommand, SessionLeaseExpired, SessionLeaseSweepCompleted, SessionMutationCompleted, UnregisterSessionCommand
+import mobe.core.runtime.harness.session_actor as session_module
+from mobe.core.domain.cells.kinds.agent import AgentActor, AgentRegistry
+from mobe.core.domain.cells.kinds.agent.actor.ports import AgentMutationCompleted, CreateAgentCommand
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.runtime.harness.session_actor import SessionActor
+from mobe.core.app.operations.session_ports import HeartbeatSessionCommand, RefreshSessionCommand, SessionLeaseElapsedCommand, SessionLeaseExpired, SessionLeaseSweepCompleted, SessionMutationCompleted, UnregisterSessionCommand
 
 from ..support import (
     ACTOR,

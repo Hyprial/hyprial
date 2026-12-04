@@ -5,8 +5,8 @@ import json
 import sys
 from pathlib import Path
 
-from hyprial.daemon.impl.harnesses.codex import CodexAppServerClient
-from hyprial.kernel.impl.log import Logger
+from mobe.core.edge.adapters.harness.codex import CodexAppServerClient
+from mobe.kernel.impl.log import Logger
 
 from ..support import spec
 

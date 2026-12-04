@@ -5,8 +5,8 @@ import json
 
 import pytest
 
-from hyprial.identity import ModelConnection
-from hyprial.daemon.impl.harnesses.pi.bindings import PiModelBinding
+from mobe.identity import ModelConnection
+from mobe.core.edge.adapters.harness.pi.bindings import PiModelBinding
 
 
 def binding(**overrides):
@@ -25,7 +25,7 @@ def test_opaque_model_and_exact_template(model):
     item = definition["models"][0]
     assert definition["baseUrl"] == selected.connection.endpoint
     assert definition["api"] == "openai-completions"
-    assert definition["apiKey"] == "HYPRIAL_PI_CONNECTION_KEY"
+    assert definition["apiKey"] == "MOBE_PI_CONNECTION_KEY"
     assert item["id"] == item["name"] == model
     assert item["reasoning"] is False and item["input"] == ["text"]
     assert item["contextWindow"] == 32768 and item["maxTokens"] == 4096

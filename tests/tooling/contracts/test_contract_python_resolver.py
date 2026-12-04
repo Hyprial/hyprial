@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[3]
 def clear_ambient_contract_selection(monkeypatch: pytest.MonkeyPatch) -> None:
     """Make every resolver case own the selections it is asserting."""
 
-    for name in ("HYPRIAL_BIN", "HYPRIAL_PYTHON", "VIRTUAL_ENV"):
+    for name in ("MOBE_BIN", "MOBE_PYTHON", "VIRTUAL_ENV"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -84,13 +84,13 @@ def _sandbox(tmp_path: Path, *, standalone: bool = False) -> Path:
         _write_executable(
             root / "contract" / relative,
             "import os, pathlib, sys\n"
-            "pathlib.Path(os.environ['HYPRIAL_TEST_CHILD_LOG']).open('a').write("
+            "pathlib.Path(os.environ['MOBE_TEST_CHILD_LOG']).open('a').write("
             "f'{pathlib.Path(__file__).as_posix()}|{sys.executable}\\n')\n",
         )
     return root
 
 
-def _fake_hyprial(path: Path, marker: str) -> Path:
+def _fake_mobe(path: Path, marker: str) -> Path:
     _write_executable(
         path,
         textwrap.dedent(
@@ -101,19 +101,19 @@ def _fake_hyprial(path: Path, marker: str) -> Path:
             from pathlib import Path
             import sys
 
-            Path(os.environ["HYPRIAL_TEST_CLI_LOG"]).open("a").write({marker!r} + "\\n")
+            Path(os.environ["MOBE_TEST_CLI_LOG"]).open("a").write({marker!r} + "\\n")
             command = sys.argv[1]
             args = sys.argv[2:]
-            home = os.environ.get("HYPRIAL_HOME")
+            home = os.environ.get("MOBE_HOME")
             if command != "init" and home is not None and not Path(home).is_dir():
                 print(json.dumps({{
-                    "ok": False, "code": "HYPRIAL_HOME_NOT_INITIALIZED",
-                    "error": "HYPRIAL home does not exist or is not a directory: "
-                    + home + " (source: HYPRIAL_HOME environment variable)",
+                    "ok": False, "code": "MOBE_HOME_NOT_INITIALIZED",
+                    "error": "MOBE home does not exist or is not a directory: "
+                    + home + " (source: MOBE_HOME environment variable)",
                 }}, separators=(",", ":")))
                 raise SystemExit(1)
             if command == "agent" and args[:1] == ["start"] and "--help" in args:
-                print("Usage: hyprial agent start [OPTIONS] HARNESS [--effort LEVEL] [-- ARGS]")
+                print("Usage: mobe agent start [OPTIONS] HARNESS [--effort LEVEL] [-- ARGS]")
                 raise SystemExit(0)
             if command == "agent" and args[:1] == ["start"] and "--effort" in args:
                 print(json.dumps({{"ok": False, "code": "INVALID_ARGUMENT",
@@ -121,7 +121,7 @@ def _fake_hyprial(path: Path, marker: str) -> Path:
                                  separators=(",", ":")))
                 raise SystemExit(1)
             if command == "help":
-                value = {{"ok": True, "usage": " " .join("hyprial " + name for name in (
+                value = {{"ok": True, "usage": " " .join("mobe " + name for name in (
                     "version", "doctor", "log", "message"
                 ))}}
             elif command == "version":
@@ -174,7 +174,7 @@ def _python_wrapper(path: Path, marker: str) -> Path:
         textwrap.dedent(
             f"""\
             #!/bin/sh
-            printf '%s\\n' {marker!r} >> "$HYPRIAL_TEST_RESOLVER_LOG"
+            printf '%s\\n' {marker!r} >> "$MOBE_TEST_RESOLVER_LOG"
             exec {str(Path(sys.executable))!r} "$@"
             """
         ),
@@ -196,9 +196,9 @@ def _run(root: Path, tmp_path: Path, **env_changes: str) -> subprocess.Completed
     env = {
         **os.environ,
         "PATH": _test_path(),
-        "HYPRIAL_TEST_CHILD_LOG": str(child_log),
-        "HYPRIAL_TEST_RESOLVER_LOG": str(resolver_log),
-        "HYPRIAL_TEST_CLI_LOG": str(tmp_path / "cli.log"),
+        "MOBE_TEST_CHILD_LOG": str(child_log),
+        "MOBE_TEST_RESOLVER_LOG": str(resolver_log),
+        "MOBE_TEST_CLI_LOG": str(tmp_path / "cli.log"),
         **env_changes,
     }
     env.pop("VIRTUAL_ENV", None)
@@ -218,9 +218,9 @@ def test_bare_run_all_prefers_repo_cli_over_path_with_restricted_environment(
     tmp_path: Path,
 ) -> None:
     root = _cli_sandbox(tmp_path)
-    _fake_hyprial(root / ".venv" / "bin" / "hyprial", "repo-cli")
+    _fake_mobe(root / ".venv" / "bin" / "mobe", "repo-cli")
     path_bin = tmp_path / "path bin"
-    _fake_hyprial(path_bin / "hyprial", "path-cli")
+    _fake_mobe(path_bin / "mobe", "path-cli")
 
     completed = _run(root, tmp_path, PATH=_test_path(path_bin))
 
@@ -230,15 +230,15 @@ def test_bare_run_all_prefers_repo_cli_over_path_with_restricted_environment(
 
 def test_explicit_cli_priority_is_flag_then_env_then_repo_then_path(tmp_path: Path) -> None:
     root = _cli_sandbox(tmp_path)
-    repo = _fake_hyprial(root / ".venv" / "bin" / "hyprial", "repo-cli")
-    explicit = _fake_hyprial(tmp_path / "explicit cli", "flag-cli")
-    env_cli = _fake_hyprial(tmp_path / "environment cli", "env-cli")
+    repo = _fake_mobe(root / ".venv" / "bin" / "mobe", "repo-cli")
+    explicit = _fake_mobe(tmp_path / "explicit cli", "flag-cli")
+    env_cli = _fake_mobe(tmp_path / "environment cli", "env-cli")
     path_bin = tmp_path / "path bin"
-    _fake_hyprial(path_bin / "hyprial", "path-cli")
+    _fake_mobe(path_bin / "mobe", "path-cli")
 
     cases = (
-        (["--hyprial", str(explicit)], {"HYPRIAL_BIN": str(env_cli)}, "flag-cli"),
-        ([], {"HYPRIAL_BIN": str(env_cli)}, "env-cli"),
+        (["--mobe", str(explicit)], {"MOBE_BIN": str(env_cli)}, "flag-cli"),
+        ([], {"MOBE_BIN": str(env_cli)}, "env-cli"),
         ([], {}, "repo-cli"),
     )
     for index, (args, extra_env, expected) in enumerate(cases):
@@ -246,10 +246,10 @@ def test_explicit_cli_priority_is_flag_then_env_then_repo_then_path(tmp_path: Pa
         env = {
             **os.environ,
             "PATH": _test_path(path_bin),
-            "HYPRIAL_PYTHON": str(root / ".venv" / "bin" / "python"),
-            "HYPRIAL_TEST_CHILD_LOG": str(tmp_path / f"children-{index}.log"),
-            "HYPRIAL_TEST_RESOLVER_LOG": str(tmp_path / f"resolver-{index}.log"),
-            "HYPRIAL_TEST_CLI_LOG": str(log),
+            "MOBE_PYTHON": str(root / ".venv" / "bin" / "python"),
+            "MOBE_TEST_CHILD_LOG": str(tmp_path / f"children-{index}.log"),
+            "MOBE_TEST_RESOLVER_LOG": str(tmp_path / f"resolver-{index}.log"),
+            "MOBE_TEST_CLI_LOG": str(log),
             **extra_env,
         }
         completed = subprocess.run(
@@ -271,10 +271,10 @@ def test_explicit_cli_priority_is_flag_then_env_then_repo_then_path(tmp_path: Pa
         env={
             **os.environ,
             "PATH": _test_path(path_bin),
-            "HYPRIAL_PYTHON": str(root / ".venv" / "bin" / "python"),
-            "HYPRIAL_TEST_CHILD_LOG": str(tmp_path / "children-path.log"),
-            "HYPRIAL_TEST_RESOLVER_LOG": str(tmp_path / "resolver-path.log"),
-            "HYPRIAL_TEST_CLI_LOG": str(path_log),
+            "MOBE_PYTHON": str(root / ".venv" / "bin" / "python"),
+            "MOBE_TEST_CHILD_LOG": str(tmp_path / "children-path.log"),
+            "MOBE_TEST_RESOLVER_LOG": str(tmp_path / "resolver-path.log"),
+            "MOBE_TEST_CLI_LOG": str(path_log),
         },
         text=True,
         capture_output=True,
@@ -301,9 +301,9 @@ def test_invalid_cli_selection_fails_closed_with_source_and_path(
     tmp_path: Path, source: str, kind: str, expected: str
 ) -> None:
     root = _cli_sandbox(tmp_path)
-    repo_cli = root / ".venv" / "bin" / "hyprial"
+    repo_cli = root / ".venv" / "bin" / "mobe"
     path_bin = tmp_path / "path bin"
-    _fake_hyprial(path_bin / "hyprial", "path-cli")
+    _fake_mobe(path_bin / "mobe", "path-cli")
     selected = ""
     if kind == "missing":
         selected = str(tmp_path / "missing cli")
@@ -314,18 +314,18 @@ def test_invalid_cli_selection_fails_closed_with_source_and_path(
 
     args: list[str] = []
     extra_env: dict[str, str] = {}
-    expected_source = {"flag": "--hyprial", "environment": "HYPRIAL_BIN"}.get(source)
+    expected_source = {"flag": "--mobe", "environment": "MOBE_BIN"}.get(source)
     if source == "flag":
-        args = ["--hyprial", selected]
+        args = ["--mobe", selected]
     elif source == "environment":
-        extra_env["HYPRIAL_BIN"] = selected
+        extra_env["MOBE_BIN"] = selected
     else:
         repo_cli.parent.mkdir(parents=True, exist_ok=True)
         if kind == "missing":
             repo_cli.symlink_to(selected)
         else:
             repo_cli.write_text("not executable", encoding="utf-8")
-        expected_source = "repository .venv/bin/hyprial"
+        expected_source = "repository .venv/bin/mobe"
 
     completed = subprocess.run(
         [str(root / "contract" / "run-all.sh"), "--isolated-only", *args],
@@ -333,10 +333,10 @@ def test_invalid_cli_selection_fails_closed_with_source_and_path(
         env={
             **os.environ,
             "PATH": _test_path(path_bin),
-            "HYPRIAL_PYTHON": str(root / ".venv" / "bin" / "python"),
-            "HYPRIAL_TEST_CHILD_LOG": str(tmp_path / "children-invalid.log"),
-            "HYPRIAL_TEST_RESOLVER_LOG": str(tmp_path / "resolver-invalid.log"),
-            "HYPRIAL_TEST_CLI_LOG": str(tmp_path / "cli-invalid.log"),
+            "MOBE_PYTHON": str(root / ".venv" / "bin" / "python"),
+            "MOBE_TEST_CHILD_LOG": str(tmp_path / "children-invalid.log"),
+            "MOBE_TEST_RESOLVER_LOG": str(tmp_path / "resolver-invalid.log"),
+            "MOBE_TEST_CLI_LOG": str(tmp_path / "cli-invalid.log"),
             **extra_env,
         },
         text=True,
@@ -359,7 +359,7 @@ def test_cli_rejects_broken_links_and_directories_without_fallback(
     tmp_path: Path, source: str, kind: str
 ) -> None:
     root = _cli_sandbox(tmp_path)
-    repo_cli = root / ".venv" / "bin" / "hyprial"
+    repo_cli = root / ".venv" / "bin" / "mobe"
     repo_cli.unlink(missing_ok=True)
     selected = repo_cli if source == "repository" else tmp_path / f"{source} cli"
     selected.parent.mkdir(parents=True, exist_ok=True)
@@ -368,9 +368,9 @@ def test_cli_rejects_broken_links_and_directories_without_fallback(
     else:
         selected.mkdir()
     path_bin = tmp_path / "path bin"
-    _fake_hyprial(path_bin / "hyprial", "path-cli")
-    args = ["--hyprial", str(selected)] if source == "flag" else []
-    extra_env = {"HYPRIAL_BIN": str(selected)} if source == "environment" else {}
+    _fake_mobe(path_bin / "mobe", "path-cli")
+    args = ["--mobe", str(selected)] if source == "flag" else []
+    extra_env = {"MOBE_BIN": str(selected)} if source == "environment" else {}
 
     completed = subprocess.run(
         [str(root / "contract" / "run-all.sh"), "--isolated-only", *args],
@@ -378,10 +378,10 @@ def test_cli_rejects_broken_links_and_directories_without_fallback(
         env={
             **os.environ,
             "PATH": _test_path(path_bin),
-            "HYPRIAL_PYTHON": str(root / ".venv" / "bin" / "python"),
-            "HYPRIAL_TEST_CHILD_LOG": str(tmp_path / "children-cli-kind.log"),
-            "HYPRIAL_TEST_RESOLVER_LOG": str(tmp_path / "resolver-cli-kind.log"),
-            "HYPRIAL_TEST_CLI_LOG": str(tmp_path / "cli-kind.log"),
+            "MOBE_PYTHON": str(root / ".venv" / "bin" / "python"),
+            "MOBE_TEST_CHILD_LOG": str(tmp_path / "children-cli-kind.log"),
+            "MOBE_TEST_RESOLVER_LOG": str(tmp_path / "resolver-cli-kind.log"),
+            "MOBE_TEST_CLI_LOG": str(tmp_path / "cli-kind.log"),
             **extra_env,
         },
         text=True,
@@ -399,11 +399,11 @@ def test_cli_rejects_broken_links_and_directories_without_fallback(
 @pytest.mark.parametrize("source", ("flag", "environment"))
 def test_cli_selection_is_never_shell_evaluated(tmp_path: Path, source: str) -> None:
     root = _cli_sandbox(tmp_path)
-    (root / ".venv" / "bin" / "hyprial").unlink(missing_ok=True)
+    (root / ".venv" / "bin" / "mobe").unlink(missing_ok=True)
     injected = tmp_path / "cli-injected"
     value = f"$(touch {injected})"
-    args = ["--hyprial", value] if source == "flag" else []
-    extra_env = {"HYPRIAL_BIN": value} if source == "environment" else {}
+    args = ["--mobe", value] if source == "flag" else []
+    extra_env = {"MOBE_BIN": value} if source == "environment" else {}
 
     completed = subprocess.run(
         [str(root / "contract" / "run-all.sh"), "--isolated-only", *args],
@@ -411,10 +411,10 @@ def test_cli_selection_is_never_shell_evaluated(tmp_path: Path, source: str) -> 
         env={
             **os.environ,
             "PATH": _test_path(),
-            "HYPRIAL_PYTHON": str(root / ".venv" / "bin" / "python"),
-            "HYPRIAL_TEST_CHILD_LOG": str(tmp_path / "children-cli-injection.log"),
-            "HYPRIAL_TEST_RESOLVER_LOG": str(tmp_path / "resolver-cli-injection.log"),
-            "HYPRIAL_TEST_CLI_LOG": str(tmp_path / "cli-injection.log"),
+            "MOBE_PYTHON": str(root / ".venv" / "bin" / "python"),
+            "MOBE_TEST_CHILD_LOG": str(tmp_path / "children-cli-injection.log"),
+            "MOBE_TEST_RESOLVER_LOG": str(tmp_path / "resolver-cli-injection.log"),
+            "MOBE_TEST_CLI_LOG": str(tmp_path / "cli-injection.log"),
             **extra_env,
         },
         text=True,
@@ -429,9 +429,9 @@ def test_cli_selection_is_never_shell_evaluated(tmp_path: Path, source: str) -> 
 
 def test_standalone_cli_blackbox_uses_path_cli_not_repo_default(tmp_path: Path) -> None:
     root = _cli_sandbox(tmp_path)
-    _fake_hyprial(root / ".venv" / "bin" / "hyprial", "repo-cli")
+    _fake_mobe(root / ".venv" / "bin" / "mobe", "repo-cli")
     path_bin = tmp_path / "path bin"
-    _fake_hyprial(path_bin / "hyprial", "standalone-ts-cli")
+    _fake_mobe(path_bin / "mobe", "standalone-ts-cli")
     cli_log = tmp_path / "standalone-cli.log"
 
     completed = subprocess.run(
@@ -440,10 +440,10 @@ def test_standalone_cli_blackbox_uses_path_cli_not_repo_default(tmp_path: Path) 
         env={
             **os.environ,
             "PATH": _test_path(path_bin),
-            "HYPRIAL_PYTHON": str(root / ".venv" / "bin" / "python"),
-            "HYPRIAL_TEST_CHILD_LOG": str(tmp_path / "standalone-children.log"),
-            "HYPRIAL_TEST_RESOLVER_LOG": str(tmp_path / "standalone-resolver.log"),
-            "HYPRIAL_TEST_CLI_LOG": str(cli_log),
+            "MOBE_PYTHON": str(root / ".venv" / "bin" / "python"),
+            "MOBE_TEST_CHILD_LOG": str(tmp_path / "standalone-children.log"),
+            "MOBE_TEST_RESOLVER_LOG": str(tmp_path / "standalone-resolver.log"),
+            "MOBE_TEST_CLI_LOG": str(cli_log),
         },
         text=True,
         capture_output=True,
@@ -468,7 +468,7 @@ def test_bare_run_all_prefers_repo_venv_even_when_path_has_only_system_python(
     assert len((tmp_path / "children.log").read_text().splitlines()) == 7
 
 
-def test_explicit_hyprial_python_wins_over_repo_and_virtualenv(tmp_path: Path) -> None:
+def test_explicit_mobe_python_wins_over_repo_and_virtualenv(tmp_path: Path) -> None:
     root = _sandbox(tmp_path)
     explicit = _python_wrapper(tmp_path / "explicit python", "explicit")
     _python_wrapper(root / ".venv" / "bin" / "python", "repo-venv")
@@ -477,7 +477,7 @@ def test_explicit_hyprial_python_wins_over_repo_and_virtualenv(tmp_path: Path) -
     completed = _run(
         root,
         tmp_path,
-        HYPRIAL_PYTHON=str(explicit),
+        MOBE_PYTHON=str(explicit),
         VIRTUAL_ENV=str(virtual.parents[1]),
     )
 
@@ -551,9 +551,9 @@ def test_no_venv_falls_back_to_python3_from_path(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("value", "expected"),
     [
-        ("", "HYPRIAL_PYTHON is empty"),
-        ("missing/python", "HYPRIAL_PYTHON does not exist"),
-        ("not-executable", "HYPRIAL_PYTHON is not executable"),
+        ("", "MOBE_PYTHON is empty"),
+        ("missing/python", "MOBE_PYTHON does not exist"),
+        ("not-executable", "MOBE_PYTHON is not executable"),
     ],
 )
 def test_invalid_explicit_python_fails_closed(
@@ -568,7 +568,7 @@ def test_invalid_explicit_python_fails_closed(
     elif value:
         selected = str(tmp_path / value)
 
-    completed = _run(root, tmp_path, HYPRIAL_PYTHON=selected)
+    completed = _run(root, tmp_path, MOBE_PYTHON=selected)
 
     assert completed.returncode != 0
     assert expected in completed.stderr
@@ -586,10 +586,10 @@ def test_explicit_python_rejects_broken_link_and_directory(
     else:
         candidate.mkdir()
 
-    completed = _run(root, tmp_path, HYPRIAL_PYTHON=str(candidate))
+    completed = _run(root, tmp_path, MOBE_PYTHON=str(candidate))
 
     assert completed.returncode != 0
-    assert "HYPRIAL_PYTHON" in completed.stderr
+    assert "MOBE_PYTHON" in completed.stderr
     assert str(candidate) in completed.stderr
     assert "broken symlink" in completed.stderr if kind == "broken" else "not a file" in completed.stderr
     assert not (tmp_path / "children.log").exists()
@@ -597,7 +597,7 @@ def test_explicit_python_rejects_broken_link_and_directory(
 
 @pytest.mark.parametrize(
     "output",
-    ("", "not-hyprial-python:3:12:3"),
+    ("", "not-mobe-python:3:12:3"),
     ids=("no-output", "wrong-sentinel"),
 )
 def test_non_python_executable_is_rejected_by_exact_identity_probe(
@@ -606,7 +606,7 @@ def test_non_python_executable_is_rejected_by_exact_identity_probe(
     root = _sandbox(tmp_path)
     candidate = _non_python_executable(tmp_path / "not-python", output)
 
-    completed = _run(root, tmp_path, HYPRIAL_PYTHON=str(candidate))
+    completed = _run(root, tmp_path, MOBE_PYTHON=str(candidate))
 
     assert completed.returncode != 0
     assert "did not emit the exact Python identity" in completed.stderr
@@ -617,10 +617,10 @@ def test_non_python_executable_is_rejected_by_exact_identity_probe(
 def test_python_identity_requires_exact_sentinel(tmp_path: Path) -> None:
     root = _sandbox(tmp_path)
     impostor = _non_python_executable(
-        tmp_path / "python impostor", "not-hyprial-python:3:12:3"
+        tmp_path / "python impostor", "not-mobe-python:3:12:3"
     )
 
-    completed = _run(root, tmp_path, HYPRIAL_PYTHON=str(impostor))
+    completed = _run(root, tmp_path, MOBE_PYTHON=str(impostor))
 
     assert completed.returncode != 0
     assert "did not emit the exact Python identity" in completed.stderr
@@ -632,7 +632,7 @@ def test_python_override_is_never_shell_evaluated(tmp_path: Path) -> None:
     injected = tmp_path / "injected"
     value = f"$(touch {injected})"
 
-    completed = _run(root, tmp_path, HYPRIAL_PYTHON=value)
+    completed = _run(root, tmp_path, MOBE_PYTHON=value)
 
     assert completed.returncode != 0
     assert value in completed.stderr
@@ -669,7 +669,7 @@ def test_every_contract_child_uses_exact_selected_python_identity(tmp_path: Path
     root = _sandbox(tmp_path)
     selected = Path(sys.executable)
 
-    completed = _run(root, tmp_path, HYPRIAL_PYTHON=str(selected))
+    completed = _run(root, tmp_path, MOBE_PYTHON=str(selected))
 
     assert completed.returncode == 0, completed.stderr + completed.stdout
     children = (tmp_path / "children.log").read_text().splitlines()
@@ -683,10 +683,10 @@ def test_too_old_python_reports_required_and_observed_versions(tmp_path: Path) -
     _write_executable(
         old_python,
         "#!/bin/sh\n"
-        "printf '%s\\n' 'hyprial-contract-python-v1:3:11:9'\n",
+        "printf '%s\\n' 'mobe-contract-python-v1:3:11:9'\n",
     )
 
-    completed = _run(root, tmp_path, HYPRIAL_PYTHON=str(old_python))
+    completed = _run(root, tmp_path, MOBE_PYTHON=str(old_python))
 
     assert completed.returncode != 0
     assert "requires Python >=3.12" in completed.stderr
@@ -698,7 +698,7 @@ def test_missing_project_dependencies_fail_with_install_command(
 ) -> None:
     root = _sandbox(tmp_path)
 
-    completed = _run(root, tmp_path, HYPRIAL_PYTHON=str(dependency_free_python))
+    completed = _run(root, tmp_path, MOBE_PYTHON=str(dependency_free_python))
 
     assert completed.returncode != 0
     assert "missing required project dependencies" in completed.stderr
@@ -719,8 +719,8 @@ def test_cli_blackbox_standalone_does_not_require_project_dependencies(
         env={
             **os.environ,
             "PATH": _test_path(dependency_free_python.parent),
-            "HYPRIAL_PYTHON": str(dependency_free_python),
-            "HYPRIAL_TEST_CHILD_LOG": str(child_log),
+            "MOBE_PYTHON": str(dependency_free_python),
+            "MOBE_TEST_CHILD_LOG": str(child_log),
         },
         text=True,
         capture_output=True,
@@ -743,7 +743,7 @@ def test_cli_blackbox_wrapper_can_run_from_a_standalone_copy(
         env={
             **os.environ,
             "PATH": _test_path(dependency_free_python.parent),
-            "HYPRIAL_TEST_CHILD_LOG": str(child_log),
+            "MOBE_TEST_CHILD_LOG": str(child_log),
         },
         text=True,
         capture_output=True,
@@ -760,19 +760,19 @@ def test_standalone_cli_blackbox_rejects_empty_override(tmp_path: Path) -> None:
     completed = subprocess.run(
         [str(root / "contract" / "cli-blackbox" / "run.sh")],
         cwd=root,
-        env={**os.environ, "PATH": _test_path(), "HYPRIAL_PYTHON": ""},
+        env={**os.environ, "PATH": _test_path(), "MOBE_PYTHON": ""},
         text=True,
         capture_output=True,
         check=False,
     )
 
     assert completed.returncode != 0
-    assert "HYPRIAL_PYTHON is empty" in completed.stderr
+    assert "MOBE_PYTHON is empty" in completed.stderr
 
 
 @pytest.mark.parametrize(
     "output",
-    ("", "not-hyprial-python:3:12:3"),
+    ("", "not-mobe-python:3:12:3"),
     ids=("no-output", "wrong-sentinel"),
 )
 def test_standalone_cli_blackbox_rejects_non_python_executable(
@@ -784,7 +784,7 @@ def test_standalone_cli_blackbox_rejects_non_python_executable(
     completed = subprocess.run(
         [str(root / "contract" / "cli-blackbox" / "run.sh")],
         cwd=root,
-        env={**os.environ, "PATH": _test_path(), "HYPRIAL_PYTHON": str(candidate)},
+        env={**os.environ, "PATH": _test_path(), "MOBE_PYTHON": str(candidate)},
         text=True,
         capture_output=True,
         check=False,
@@ -799,7 +799,7 @@ def test_standalone_cli_blackbox_rejects_non_python_executable(
     [
         (
             lambda text: text.replace(
-                'elif [ -e "$hyprial_repo_root/.venv/bin/python" ] || [ -L "$hyprial_repo_root/.venv/bin/python" ]; then',
+                'elif [ -e "$mobe_repo_root/.venv/bin/python" ] || [ -L "$mobe_repo_root/.venv/bin/python" ]; then',
                 "elif false; then",
                 1,
             ),
@@ -808,35 +808,35 @@ def test_standalone_cli_blackbox_rejects_non_python_executable(
         ),
         (
             lambda text: text.replace(
-                'if [ "${HYPRIAL_PYTHON+x}" = x ]; then', "if false; then", 1
+                'if [ "${MOBE_PYTHON+x}" = x ]; then', "if false; then", 1
             ),
-            "test_explicit_hyprial_python_wins_over_repo_and_virtualenv",
+            "test_explicit_mobe_python_wins_over_repo_and_virtualenv",
             "contract/python-resolver.sh",
         ),
         (
             lambda text: text.replace(
-                'hyprial_require_project_dependencies "$REPO_ROOT"', ":", 1
+                'mobe_require_project_dependencies "$REPO_ROOT"', ":", 1
             ),
             "test_missing_project_dependencies_fail_with_install_command",
             "contract/run-all.sh",
         ),
         (
             lambda text: text.replace(
-                ' || [ -L "$hyprial_repo_root/.venv/bin/python" ]', "", 1
+                ' || [ -L "$mobe_repo_root/.venv/bin/python" ]', "", 1
             ),
             "test_repository_python_presence_is_authoritative_and_invalid_fails_closed[broken]",
             "contract/python-resolver.sh",
         ),
         (
             lambda text: text.replace(
-                'if [ ! -f "$hyprial_python_candidate" ]; then', "if false; then", 1
+                'if [ ! -f "$mobe_python_candidate" ]; then', "if false; then", 1
             ),
             "test_explicit_python_rejects_broken_link_and_directory[directory]",
             "contract/python-resolver.sh",
         ),
         (
             lambda text: text.replace(
-                '[ "$1" != hyprial-contract-python-v1 ]', "false", 1
+                '[ "$1" != mobe-contract-python-v1 ]', "false", 1
             ),
             "test_python_identity_requires_exact_sentinel",
             "contract/python-resolver.sh",
@@ -850,7 +850,7 @@ def test_standalone_cli_blackbox_rejects_non_python_executable(
         ),
         (
             lambda text: text.replace(
-                'if [ "$hyprial_cli_argument_present" = false ] && [ "${HYPRIAL_BIN+x}" != x ]; then',
+                'if [ "$mobe_cli_argument_present" = false ] && [ "${MOBE_BIN+x}" != x ]; then',
                 "if false; then",
                 1,
             ),

@@ -17,10 +17,10 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.network.supplier_health import SupplierSyncHealth
-from hyprial.daemon.impl.orgfs.storage.blobs import BlobStore
-from hyprial.daemon.impl.orgfs.sync.interface import SYNC_BLOB_FETCH_QUEUE_LIMIT, SyncError
-from hyprial.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.storage.replicated_spaces.network.supplier_health import SupplierSyncHealth
+from mobe.core.edge.adapters.storage.replicated_spaces.storage.blobs import BlobStore
+from mobe.core.edge.adapters.storage.replicated_spaces.sync.interface import SYNC_BLOB_FETCH_QUEUE_LIMIT, SyncError
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from tests.daemon.orgfs.sync.support.bus import Bus
 from tests.daemon.orgfs.sync.support.nodes import SPACE, make_node, same_state, settle, wait_for
@@ -162,7 +162,7 @@ def test_blob_handler_answers_only_for_its_own_space(bus: Bus, tmp_path) -> None
     store = BlobStore(tmp_path / "a")
     a = make_node(bus, "node-a", blobs=store)
     digest = store.put("space-other", b"secret", reason="ref")
-    from hyprial.daemon.impl.orgfs.storage.blobs import encode_request
+    from mobe.core.edge.adapters.storage.replicated_spaces.storage.blobs import encode_request
 
     probe = bus.session("node-probe")
     [reply] = probe.query(KeySpace().orgfs_blob(digest), encode_request(

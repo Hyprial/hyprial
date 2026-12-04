@@ -4,16 +4,16 @@ import threading
 
 import pytest
 
-from hyprial.kernel import ActorCell, AdmissionResult
-from hyprial.kernel import EffectCompleted
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.daemon.impl.cells.actor.contracts import CellDispatchEnvelope, CellDispatchStamp
-from hyprial.daemon.impl.dispatch.runtime.offers import (
+from mobe.kernel import ActorCell, AdmissionResult
+from mobe.kernel import EffectCompleted
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.domain.cells.actor.contracts import CellDispatchEnvelope, CellDispatchStamp
+from mobe.core.domain.messaging.dispatch.runtime.offers import (
     DispatchAgentTimeout,
     DispatchOfferCoordinator,
     DispatchOffer,
 )
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
 
 
 def _offer(worker: str) -> tuple[CellDispatchEnvelope, InboxMessage]:

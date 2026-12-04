@@ -6,14 +6,14 @@ from pathlib import Path
 from contract_mock import load_contract
 import pytest
 
-from hyprial.daemon.impl.inbox.contracts.summary import check_summary
-from hyprial.daemon.impl.request_catalog.message.send import (
+from mobe.core.domain.messaging.inbox.contracts.summary import check_summary
+from mobe.core.edge.api.request_catalog.message.send import (
     MESSAGE_SEND_EXAMPLES,
     MESSAGE_SEND_KEY_LOOKUP_EXAMPLES,
     MESSAGE_SEND_KEY_LOOKUP_SPEC,
     MESSAGE_SEND_SPEC,
 )
-from hyprial.kernel import DaemonRequestError, export_openapi, ipc_errors
+from mobe.kernel import DaemonRequestError, export_openapi, ipc_errors
 
 
 def test_http_openapi_examples_load_and_match_the_handler_error(tmp_path: Path) -> None:

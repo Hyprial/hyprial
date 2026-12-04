@@ -17,8 +17,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.configuration.launchd_jobs import argv_runs_daemon
-from hyprial.daemon.impl.operations.service import ServiceConfig, ServiceManager
+from mobe.core.app.configuration.launchd_jobs import argv_runs_daemon
+from mobe.core.app.operations.service import ServiceConfig, ServiceManager
 
 from .test_service_supervision import LaunchdSupervisor, completed, manager
 
@@ -62,7 +62,7 @@ def test_launchd_jobs_are_matched_by_resolved_argv_not_substrings(
         directory, "other-install", label="other", argv=[f"{exe}-other-install", "daemon", "run"]
     )
     _foreign_plist(directory, "wrong-subcommand", label="wrong", argv=[exe, "daemon", "status", "run"])
-    _foreign_plist(directory, "not-hyprial", label="echo", argv=["/bin/echo", exe, "daemon", "run"])
+    _foreign_plist(directory, "not-mobe", label="echo", argv=["/bin/echo", exe, "daemon", "run"])
     metadata_only = directory / "metadata.plist"
     metadata_only.write_bytes(
         plistlib.dumps(
@@ -142,8 +142,8 @@ def test_the_lock_wait_reports_through_the_cli_reporter(tmp_path: Path) -> None:
     tests injected `log=`, which is exactly why it slipped through.
     """
 
-    from hyprial.shell.impl.cli.commands.daemon import commands as daemon_commands
-    from hyprial.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
+    from mobe.cli.commands.daemon import commands as daemon_commands
+    from mobe.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
 
     attempts = {"count": 0}
     fence = object()
@@ -308,8 +308,8 @@ def test_json_mode_reports_the_wait_on_stderr(
 
     import json
 
-    from hyprial.shell.impl.cli.commands.daemon import commands as daemon_commands
-    from hyprial.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
+    from mobe.cli.commands.daemon import commands as daemon_commands
+    from mobe.daemon import DaemonOwnershipBusy, DaemonStateOwnershipFence
 
     attempts = {"count": 0}
     fence = object()
@@ -397,7 +397,7 @@ def test_program_is_the_executable_and_argv0_is_not(tmp_path: Path) -> None:
                 "Program": exe,
                 # argv[0] is the name slot launchd passes to Program; the
                 # subcommand starts at argv[1].
-                "ProgramArguments": ["hyprial", "daemon", "run", "--json"],
+                "ProgramArguments": ["mobe", "daemon", "run", "--json"],
             }
         )
     )
@@ -481,7 +481,7 @@ def test_program_shell_skips_the_name_slot(tmp_path: Path) -> None:
     """Review: `Program=/bin/bash` also passes argv[0] as the name slot.
 
     launchd runs Program and passes ProgramArguments verbatim, so the flags start
-    at argv[1]: `Program=bash` + ["hyprial", "-lc", script] runs the wrapper, while
+    at argv[1]: `Program=bash` + ["mobe", "-lc", script] runs the wrapper, while
     `Program=bash` + ["-lc", script] runs bash with -lc eaten as its name.
     """
 
@@ -493,7 +493,7 @@ def test_program_shell_skips_the_name_slot(tmp_path: Path) -> None:
     script = f"ulimit -n 65536; exec {exe} daemon run --json"
     (directory / "bash-with-name.plist").write_bytes(
         plistlib.dumps(
-            {"Label": "bash-good", "Program": "/bin/bash", "ProgramArguments": ["hyprial", "-lc", script]}
+            {"Label": "bash-good", "Program": "/bin/bash", "ProgramArguments": ["mobe", "-lc", script]}
         )
     )
     (directory / "bash-eaten-name.plist").write_bytes(
@@ -514,26 +514,26 @@ def test_the_matcher_ignores_the_name_slot_only_when_program_is_set() -> None:
     makes only the correct shape pass.
     """
 
-    executable = Path("/opt/hyprial/bin/hyprial")
+    executable = Path("/opt/mobe/bin/mobe")
     script = f"ulimit -n 65536; exec {executable} daemon run --json"
 
-    assert argv_runs_daemon(["hyprial", "-lc", script], executable, "/bin/bash") is True
+    assert argv_runs_daemon(["mobe", "-lc", script], executable, "/bin/bash") is True
     assert argv_runs_daemon(["-lc", script], executable, "/bin/bash") is False
     # No Program: argv[0] IS the program, so the flags start there.
     assert argv_runs_daemon(["/bin/bash", "-lc", script], executable) is True
 
 
 def _module_form_manager(tmp_path: Path, runner) -> ServiceManager:
-    """A manager whose unit runs ``[sys.executable, -m, hyprial.cli, daemon, run]``."""
+    """A manager whose unit runs ``[sys.executable, -m, mobe.cli, daemon, run]``."""
 
     import sys
 
     config = ServiceConfig(
         executable=Path(sys.executable),
         home=tmp_path,
-        hyprial_home=tmp_path / ".hyprial",
+        mobe_home=tmp_path / ".mobe",
         state_dir=tmp_path / "state",
-        daemon_args=("-m", "hyprial.cli", "daemon", "run"),
+        daemon_args=("-m", "mobe.cli", "daemon", "run"),
     )
     service = ServiceManager(
         config,
@@ -580,29 +580,29 @@ def test_the_module_form_is_ours_and_near_misses_are_not(tmp_path: Path) -> None
         directory,
         "module-form",
         label="module-form",
-        argv=[interpreter, "-m", "hyprial.cli", "daemon", "run"],
-        environment={"HYPRIAL_HOME": str(tmp_path / ".hyprial")},
+        argv=[interpreter, "-m", "mobe.cli", "daemon", "run"],
+        environment={"MOBE_HOME": str(tmp_path / ".mobe")},
     )
     _home_plist(
         directory,
         "wrong-interpreter",
         label="wrong-interpreter",
-        argv=["/usr/bin/other-python3", "-m", "hyprial.cli", "daemon", "run"],
-        environment={"HYPRIAL_HOME": str(tmp_path / ".hyprial")},
+        argv=["/usr/bin/other-python3", "-m", "mobe.cli", "daemon", "run"],
+        environment={"MOBE_HOME": str(tmp_path / ".mobe")},
     )
     _home_plist(
         directory,
         "wrong-module",
         label="wrong-module",
         argv=[interpreter, "-m", "otherpkg.cli", "daemon", "run"],
-        environment={"HYPRIAL_HOME": str(tmp_path / ".hyprial")},
+        environment={"MOBE_HOME": str(tmp_path / ".mobe")},
     )
     _home_plist(
         directory,
         "missing-run",
         label="missing-run",
-        argv=[interpreter, "-m", "hyprial.cli", "daemon", "status"],
-        environment={"HYPRIAL_HOME": str(tmp_path / ".hyprial")},
+        argv=[interpreter, "-m", "mobe.cli", "daemon", "status"],
+        environment={"MOBE_HOME": str(tmp_path / ".mobe")},
     )
 
     assert service._launchd_jobs() == [("module-form", ours)], service._launchd_jobs()
@@ -611,10 +611,10 @@ def test_the_module_form_is_ours_and_near_misses_are_not(tmp_path: Path) -> None
 def test_a_job_naming_another_home_is_never_adopted(tmp_path: Path) -> None:
     """Both directions: the derived manager must not adopt the default home's
     job and the default manager must not adopt a derived job. Matching is
-    executable + realpath(EnvironmentVariables.HYPRIAL_HOME)."""
+    executable + realpath(EnvironmentVariables.MOBE_HOME)."""
 
     runner = LaunchdSupervisor()
-    derived_home = tmp_path / "other-home" / ".hyprial"
+    derived_home = tmp_path / "other-home" / ".mobe"
     service = manager(tmp_path, runner)
     service.unit_path.unlink()
     exe = str(service.config.executable.resolve())
@@ -625,14 +625,14 @@ def test_a_job_naming_another_home_is_never_adopted(tmp_path: Path) -> None:
         "default-home-job",
         label="default-home-job",
         argv=[exe, "daemon", "run"],
-        environment={"HYPRIAL_HOME": str(tmp_path / ".hyprial")},
+        environment={"MOBE_HOME": str(tmp_path / ".mobe")},
     )
     derived_job = _home_plist(
         directory,
         "derived-home-job",
         label="derived-home-job",
         argv=[exe, "daemon", "run"],
-        environment={"HYPRIAL_HOME": str(derived_home)},
+        environment={"MOBE_HOME": str(derived_home)},
     )
 
     claimed = service._launchd_jobs()
@@ -642,7 +642,7 @@ def test_a_job_naming_another_home_is_never_adopted(tmp_path: Path) -> None:
     derived_config = ServiceConfig(
         executable=Path(exe),
         home=tmp_path,
-        hyprial_home=derived_home,
+        mobe_home=derived_home,
         state_dir=derived_home / "state",
     )
     derived_service = ServiceManager(
@@ -664,7 +664,7 @@ def test_a_job_without_a_home_entry_belongs_to_the_default_home_only(
     tmp_path: Path,
 ) -> None:
     """The operator wrapper predates per-home units: its job env has no
-    HYPRIAL_HOME, so the daemon inside serves the default home. The default
+    MOBE_HOME, so the daemon inside serves the default home. The default
     manager keeps claiming it; a derived manager must not."""
 
     runner = LaunchdSupervisor()
@@ -685,8 +685,8 @@ def test_a_job_without_a_home_entry_belongs_to_the_default_home_only(
     derived_config = ServiceConfig(
         executable=Path(exe),
         home=tmp_path,
-        hyprial_home=tmp_path / "other-home" / ".hyprial",
-        state_dir=tmp_path / "other-home" / ".hyprial" / "state",
+        mobe_home=tmp_path / "other-home" / ".mobe",
+        state_dir=tmp_path / "other-home" / ".mobe" / "state",
     )
     derived_service = ServiceManager(
         derived_config,

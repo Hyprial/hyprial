@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 import json
 import secrets
 import sys
@@ -20,8 +20,8 @@ from ..support import (
     _write_json,
     short_state_root as short_state_root,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_owned_daemon_cleanup_never_signals_an_already_reaped_birth() -> None:
@@ -49,7 +49,7 @@ def test_owned_daemon_cleanup_never_signals_an_already_reaped_birth() -> None:
 def test_real_init_returns_before_delayed_adapter_is_ready_then_converges_online(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    with tempfile.TemporaryDirectory(prefix="hyprial-slow-init-", dir=hyprial_test_tmp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-slow-init-", dir=mobe_test_tmp_root()) as raw:
         root = Path(raw)
         home = root / "home"
         state = root / "state"
@@ -105,18 +105,18 @@ def test_real_init_returns_before_delayed_adapter_is_ready_then_converges_online
         stop_probe = root / "worker-stopped.json"
         delay_nonce = secrets.token_hex(16)
         environment = {
-            "HYPRIAL_HOME": str(home),
+            "MOBE_HOME": str(home),
             "HARNESS_STATE_DIR": str(state),
-            "HYPRIAL_NODE_ID": "slow-init-test",
-            "HYPRIAL_LARK_WORKER_COMMAND": json.dumps(
+            "MOBE_NODE_ID": "slow-init-test",
+            "MOBE_LARK_WORKER_COMMAND": json.dumps(
                 [sys.executable, str(FAKE_LARK_WORKER)]
             ),
-            "HYPRIAL_FAKE_LARK_READY_RELEASE": str(ready_release),
-            "HYPRIAL_FAKE_LARK_DELAY_PROBE": str(delay_probe),
-            "HYPRIAL_FAKE_LARK_STOP_PROBE": str(stop_probe),
-            "HYPRIAL_FAKE_LARK_DELAY_NONCE": delay_nonce,
-            "HYPRIAL_ZENOH_LISTEN": "",
-            "HYPRIAL_ZENOH_CONNECT": "",
+            "MOBE_FAKE_LARK_READY_RELEASE": str(ready_release),
+            "MOBE_FAKE_LARK_DELAY_PROBE": str(delay_probe),
+            "MOBE_FAKE_LARK_STOP_PROBE": str(stop_probe),
+            "MOBE_FAKE_LARK_DELAY_NONCE": delay_nonce,
+            "MOBE_ZENOH_LISTEN": "",
+            "MOBE_ZENOH_CONNECT": "",
         }
         for key, value in environment.items():
             monkeypatch.setenv(key, value)

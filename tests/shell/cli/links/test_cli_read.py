@@ -1,4 +1,4 @@
-"""WP6: ``hyprial message read`` consumes one body without acking or replying.
+"""WP6: ``mobe message read`` consumes one body without acking or replying.
 
 The command is the pipe-friendly counterpart of the MCP ``harness_read_body``
 tool: stdout carries the raw body only, ``--json`` passes the daemon result
@@ -13,11 +13,11 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon import IPC_MESSAGE_READ_BODY
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.daemon import IPC_MESSAGE_READ_BODY
+from mobe.kernel import ipc_errors
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SOURCE = "agent:op:node-1:alice"
 
@@ -170,8 +170,8 @@ def test_read_help_names_the_consumption_contract() -> None:
 def test_a_managed_worker_read_carries_its_session(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:op:node-1:worker")
-    monkeypatch.setenv("HYPRIAL_WORKER_SESSION_REF", "session-worker")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:op:node-1:worker")
+    monkeypatch.setenv("MOBE_WORKER_SESSION_REF", "session-worker")
     calls = _record(monkeypatch, answer={"ok": True, "body": "x", "bodyBytes": 1})
 
     result = _invoke("read", "m1", "--from", "agent:op:node-1:worker")

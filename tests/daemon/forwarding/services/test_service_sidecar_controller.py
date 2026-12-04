@@ -8,9 +8,9 @@ from collections.abc import Iterator
 
 import pytest
 
-from hyprial.daemon.impl.forwarding import controller as controller_module
+from mobe.core.edge.services.forwarding import controller as controller_module
 
-from hyprial.daemon.impl.forwarding import (
+from mobe.core.edge.services.forwarding import (
     ForwardingSidecarController,
     ForwardingSidecarError,
     ServiceControlError,

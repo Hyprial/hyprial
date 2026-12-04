@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.shell.impl.packaging import native_engine
-from hyprial.shell.impl.packaging.tailcat_wheel import platform_tag
+from mobe.cli.packaging import native_engine
+from mobe.cli.packaging.tailcat_wheel import platform_tag
 from scripts.ci import assemble_native_prebuilt as assembly
 
 REPO = Path(__file__).resolve().parents[4]
@@ -51,8 +51,8 @@ def write_wheel(
 ) -> Path:
     dist.mkdir(parents=True, exist_ok=True)
     tag = wheel_platform or platform_tag(target)
-    path = dist / f"hyprial-{VERSION}-cp312-abi3-{tag}.whl"
-    member = f"hyprial/_core/{native_engine.wheel_module_name(target)}"
+    path = dist / f"mobe-{VERSION}-cp312-abi3-{tag}.whl"
+    member = f"mobe/_core/{native_engine.wheel_module_name(target)}"
     data = payload if payload is not None else module_bytes(target)
     with zipfile.ZipFile(path, "w") as archive:
         archive.writestr(member, data)
@@ -60,7 +60,7 @@ def write_wheel(
             archive.writestr(member, data)
         for extra in extra_members:
             archive.writestr(extra, b"")
-        archive.writestr(f"hyprial-{VERSION}.dist-info/WHEEL", b"Wheel-Version: 1.0\n")
+        archive.writestr(f"mobe-{VERSION}.dist-info/WHEEL", b"Wheel-Version: 1.0\n")
     return path
 
 
@@ -74,7 +74,7 @@ def make_receipt(
     **wheel_options,
 ) -> Path:
     wheel = write_wheel(tmp_path / "dist", target, **wheel_options)
-    member = f"hyprial/_core/{native_engine.wheel_module_name(target)}"
+    member = f"mobe/_core/{native_engine.wheel_module_name(target)}"
     with zipfile.ZipFile(wheel) as archive:
         body = archive.read(member)
     installed = tmp_path / "installed" / native_engine.wheel_module_name(target)
@@ -181,9 +181,9 @@ def test_receipt_rejects_wrong_wheel_platform(tmp_path):
 def test_receipt_rejects_non_abi3_wheel_name(tmp_path):
     dist = tmp_path / "dist"
     dist.mkdir()
-    wheel = dist / f"hyprial-{VERSION}-py3-none-any.whl"
+    wheel = dist / f"mobe-{VERSION}-py3-none-any.whl"
     with zipfile.ZipFile(wheel, "w") as archive:
-        archive.writestr("hyprial/_core/actors.pyd", module_bytes("windows/amd64"))
+        archive.writestr("mobe/_core/actors.pyd", module_bytes("windows/amd64"))
     assert (
         assembly.main(
             [
@@ -209,9 +209,9 @@ def test_receipt_rejects_missing_module(tmp_path):
     with zipfile.ZipFile(wheel, "a") as archive:
         pass
     dist = tmp_path / "dist"
-    empty = dist / f"hyprial-{VERSION}-cp312-abi3-{platform_tag('linux/amd64')}.whl"
+    empty = dist / f"mobe-{VERSION}-cp312-abi3-{platform_tag('linux/amd64')}.whl"
     with zipfile.ZipFile(empty, "w") as archive:
-        archive.writestr("hyprial/__init__.py", b"")
+        archive.writestr("mobe/__init__.py", b"")
     assert (
         assembly.main(
             [
@@ -258,7 +258,7 @@ def test_receipt_rejects_second_actor_payload(tmp_path):
     wheel = write_wheel(
         tmp_path / "dist",
         "windows/amd64",
-        extra_members=("hyprial/_core/actors.abi3.so",),
+        extra_members=("mobe/_core/actors.abi3.so",),
     )
     assert (
         assembly.main(

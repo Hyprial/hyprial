@@ -19,13 +19,13 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon import BootstrapWireHost
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.daemon.commands as _daemon_commands
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from mobe.daemon import BootstrapWireHost
+from mobe.kernel import ipc_errors
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.daemon.commands as _daemon_commands
+import mobe.cli.runtime.entry  # noqa: F401
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 PROBE = {
     "running": True,
@@ -102,14 +102,14 @@ def test_status_reraises_the_refusal_when_the_probe_itself_fails(monkeypatch: py
 
 class _ServedBootstrap:
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
-        self.root = Path(tempfile.mkdtemp(prefix="z2s", dir=hyprial_test_tmp_root()))
+        monkeypatch.delenv("MOBE_OWNER", raising=False)
+        self.root = Path(tempfile.mkdtemp(prefix="z2s", dir=mobe_test_tmp_root()))
         self.home = self.root / "home"
         self.state = self.root / "state"
         self.home.mkdir(mode=0o700)
         (self.home / "settings.json").write_text(json.dumps({"version": 1}), encoding="utf-8")
         services = _cli_get_services()
-        monkeypatch.setattr(services, "_hyprial_home", lambda: self.home)
+        monkeypatch.setattr(services, "_mobe_home", lambda: self.home)
         monkeypatch.setattr(services, "_state_dir", lambda: self.state)
         monkeypatch.setattr(services, "_socket_path", lambda: self.state / "daemon.sock")
         self.host = BootstrapWireHost.open(self.home, state_dir=self.state)
@@ -145,7 +145,7 @@ def test_status_against_a_real_bootstrap_socket_reports_the_phase(served) -> Non
 
 
 def test_name_collision_check_is_not_evaluable_against_a_real_bootstrap_socket(served) -> None:
-    from hyprial.shell.impl.cli.commands.doctor.checks.names import name_collision_check
+    from mobe.cli.commands.doctor.checks.names import name_collision_check
 
     check = name_collision_check()
 
@@ -156,7 +156,7 @@ def test_name_collision_check_is_not_evaluable_against_a_real_bootstrap_socket(s
 
 
 def test_doctor_reports_a_bootstrap_daemon_as_one_json_object(served) -> None:
-    from hyprial.shell.impl.cli.commands.doctor import commands as doctor_commands
+    from mobe.cli.commands.doctor import commands as doctor_commands
 
     report = doctor_commands._doctor_result()
 
@@ -171,13 +171,13 @@ def test_doctor_reports_a_bootstrap_daemon_as_one_json_object(served) -> None:
 def test_doctor_still_fails_for_a_refusal_that_is_not_bootstrap(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from hyprial.shell.impl.cli.commands.doctor import commands as doctor_commands
+    from mobe.cli.commands.doctor import commands as doctor_commands
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     services = _cli_get_services()
     home, state = tmp_path / "home", tmp_path / "state"
     home.mkdir(mode=0o700)
-    monkeypatch.setattr(services, "_hyprial_home", lambda: home)
+    monkeypatch.setattr(services, "_mobe_home", lambda: home)
     monkeypatch.setattr(services, "_state_dir", lambda: state)
     refusal = services.CliError(ipc_errors.INVALID_ARGUMENT, "not a bootstrap refusal")
 

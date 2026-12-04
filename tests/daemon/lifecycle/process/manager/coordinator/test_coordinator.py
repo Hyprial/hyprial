@@ -4,12 +4,12 @@ import threading
 import time
 from pathlib import Path
 import pytest
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.kernel import LifecycleMutationRequest
-from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation, LifecycleOperationConflict, LifecyclePorts, LifecycleProcessManager, LifecycleState
-from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
-from hyprial.daemon.impl.route_registration import RouteRegistrationIo
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.kernel import LifecycleMutationRequest
+from mobe.core.app.lifecycle_manager import LifecycleOperation, LifecycleOperationConflict, LifecyclePorts, LifecycleProcessManager, LifecycleState
+from mobe.core.app.lifecycle.lifecycle_coordinator import LifecycleCoordinator
+from mobe.core.app.route_registration import RouteRegistrationIo
 
 from ..support import (
     EXPECTED_TIMEOUT_SECONDS,
@@ -388,8 +388,8 @@ def test_lifecycle_operation_timeouts_are_ordered_by_derivation() -> None:
 
     import inspect
 
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.kernel import (
+    from mobe.core.app.application import DaemonApplication
+    from mobe.kernel import (
         LIFECYCLE_IPC_MARGIN_SECONDS,
         LIFECYCLE_OPERATION_DEADLINE_SECONDS,
         LIFECYCLE_WAIT_MARGIN_SECONDS,
@@ -411,7 +411,7 @@ def test_lifecycle_operation_timeouts_are_ordered_by_derivation() -> None:
     # `down` (cli.py sizes both from these three constants); the behavioural
     # pin is tests/test_harness_command_pinning.py, which observes the actual
     # timeout kwarg the command sends.
-    from hyprial.shell.impl.cli.commands.agent.runtime.start import (
+    from mobe.cli.commands.agent.runtime.start import (
         LIFECYCLE_IPC_MARGIN_SECONDS as _CLI_IPC_MARGIN,
         LIFECYCLE_OPERATION_DEADLINE_SECONDS as _CLI_DEADLINE,
         LIFECYCLE_WAIT_MARGIN_SECONDS as _CLI_WAIT_MARGIN,
@@ -424,7 +424,7 @@ def test_lifecycle_operation_timeouts_are_ordered_by_derivation() -> None:
 
 
 def test_coordinator_terminal_result_precedes_owner_custody_release(tmp_path, monkeypatch, actor_host):
-    from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import DomainCompleted
+    from mobe.core.app.lifecycle.lifecycle_coordinator import DomainCompleted
 
     router = CorrelationEventRouter()
     ports = _CompletionPorts(router)
@@ -455,7 +455,7 @@ def test_coordinator_terminal_result_precedes_owner_custody_release(tmp_path, mo
 
 
 def test_coordinator_stale_recovery_does_not_requeue_active_operation(tmp_path, monkeypatch, actor_host):
-    from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import Recovered, _Mailbox
+    from mobe.core.app.lifecycle.lifecycle_coordinator import Recovered, _Mailbox
 
     router = CorrelationEventRouter()
     ports = _CompletionPorts(router, block_effect_token="active:forward:0")
@@ -483,7 +483,7 @@ def test_coordinator_stale_recovery_does_not_requeue_active_operation(tmp_path, 
 
 
 def test_coordinator_stale_recovery_cannot_resurrect_terminal_custody(tmp_path, monkeypatch, actor_host):
-    from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import Recovered, _Mailbox
+    from mobe.core.app.lifecycle.lifecycle_coordinator import Recovered, _Mailbox
 
     router = CorrelationEventRouter()
     ports = _CompletionPorts(router)
@@ -518,7 +518,7 @@ def test_coordinator_stale_recovery_cannot_resurrect_terminal_custody(tmp_path, 
 
 
 def test_coordinator_late_reservation_ack_does_not_requeue_recovered_work(tmp_path, monkeypatch, actor_host):
-    from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import ReservationCompleted
+    from mobe.core.app.lifecycle.lifecycle_coordinator import ReservationCompleted
 
     router = CorrelationEventRouter()
     ports = _CompletionPorts(router, block_effect_token="reserve:forward:0")
@@ -612,8 +612,8 @@ def test_drain_racing_a_slow_reservation_keeps_consumer_alive(
 
 def test_start_failure_readback_uses_latest_journal_reservation(tmp_path):
     from dataclasses import replace
-    from hyprial.daemon.impl.lifecycle_manager.store import _LifecycleStore
-    from hyprial.daemon.impl.state_db import StateDatabase
+    from mobe.core.app.lifecycle_manager.store import _LifecycleStore
+    from mobe.core.app.state_db import StateDatabase
 
     store = _LifecycleStore(StateDatabase(tmp_path / "state.sqlite3"))
     target = _spec("model-test")
@@ -633,3 +633,18 @@ def test_start_failure_readback_uses_latest_journal_reservation(tmp_path):
     store.set_state(failed.operation_id, LifecycleState.COMPENSATED,
                     "late old completion", "HARNESS_START_FAILED")
     assert store.read_start_failures() == {}
+
+
+def test_completed_stop_is_invalidated_by_next_reservation(tmp_path):
+    from mobe.core.app.lifecycle_manager.store import _LifecycleStore
+    from mobe.core.app.state_db import StateDatabase
+
+    store = _LifecycleStore(StateDatabase(tmp_path / "state.sqlite3"))
+    target = _spec("stop-test")
+    stop = LifecycleOperation.deactivate("stop", target)
+    store.reserve(stop)
+    assert store.read_runtime_receipts() == ({}, {})
+    store.set_state("stop", LifecycleState.COMPLETED)
+    assert store.read_runtime_receipts() == ({}, {target.actor: "stop"})
+    store.reserve(LifecycleOperation.resume("restart", target))
+    assert store.read_runtime_receipts() == ({}, {})

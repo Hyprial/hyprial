@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.delivery import (
+from mobe.core.domain.messaging.delivery import (
     DEFAULT_BODY_RETENTION_MS,
     SOURCE_SENDER_COPY,
     SWEEP_BATCH,
@@ -31,7 +31,7 @@ from hyprial.daemon.impl.delivery import (
     payload_sha256,
     text_sha256,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
@@ -39,8 +39,8 @@ from hyprial.daemon.impl.inbox import (
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.send_lookup import lookup_send
-from hyprial.kernel import DISPATCH_MESSAGE_PREFIX, DaemonRequestError
+from mobe.core.domain.messaging.inbox.send_lookup import lookup_send
+from mobe.kernel import DISPATCH_MESSAGE_PREFIX, DaemonRequestError
 from tests.daemon.delivery.message.test_message_pending_wait import (
     READER,
     SESSION,
@@ -195,7 +195,7 @@ def test_a_full_batch_of_interaction_rows_cannot_starve_a_system_row(facade) -> 
 
 
 def test_system_notices_keep_their_own_prune(facade) -> None:
-    notice = _message("n-1", intent="system", sender="system:hyprial:node-1")
+    notice = _message("n-1", intent="system", sender="system:mobe:node-1")
     facade.receive_system_notice(notice)
     database = facade._database
     before = _rows(database, "system_notices")

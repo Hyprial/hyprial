@@ -9,17 +9,17 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.cells.codec import decode
-from hyprial.daemon.impl.cells.model import CellBinding, CellError, CellScope
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.daemon.impl.cells.runtime import CellCache
-from hyprial.kernel import keyed_cell_id
+from mobe.core.domain.cells.codec import decode
+from mobe.core.domain.cells.model import CellBinding, CellError, CellScope
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.domain.cells.runtime import CellCache
+from mobe.kernel import keyed_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, org_fs, runtime
 
 DEPARTMENT_ID = keyed_cell_id("department", ALICE, "eng")
 DEPARTMENT_DOCUMENT = json.dumps(
     {
-        "schema": "hyprial-cell/v1",
+        "schema": "mobe-cell/v1",
         "cellId": DEPARTMENT_ID,
         "kind": "department",
         "authority": ALICE,

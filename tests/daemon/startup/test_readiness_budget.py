@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.correlation.readiness_budget import (
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.app.correlation.readiness_budget import (
     FOLLOWUP_MARGIN,
     START_ADMISSION_WIDTH_DEFAULT,
     START_TIMEOUT_SECONDS_DEFAULT,

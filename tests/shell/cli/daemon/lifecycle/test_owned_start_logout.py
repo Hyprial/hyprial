@@ -1,4 +1,4 @@
-"""An owned ``hyprial daemon run`` re-enters the lifecycle loop after a pure logout.
+"""An owned ``mobe daemon run`` re-enters the lifecycle loop after a pure logout.
 
 Decision: daemon-first-z6pre-owned-logout-20261117.  The owned start asks the
 application to own the process exit unless the run stops for ``logout``; after
@@ -18,17 +18,17 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.daemon as _daemon_public
-import hyprial.identity
-import hyprial.shell.impl.cli.commands.daemon.commands as _daemon_commands
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
-import hyprial.shell.impl.daemon_wiring.onboarding as _onboarding
-import hyprial.shell.impl.daemon_wiring.onboarding.launch as _wiring_launch
-from hyprial.identity import EXPECTED_IDENTITY_GENERATION_ENV
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from hyprial.shell.impl.login.flow import credential_path
-from hyprial.shell.impl.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
+import mobe.daemon as _daemon_public
+import mobe.identity
+import mobe.cli.commands.daemon.commands as _daemon_commands
+import mobe.cli.runtime.entry  # noqa: F401
+import mobe.core.app.daemon_wiring.onboarding as _onboarding
+import mobe.core.app.daemon_wiring.onboarding.launch as _wiring_launch
+from mobe.identity import EXPECTED_IDENTITY_GENERATION_ENV
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.core.app.login.flow import credential_path
+from mobe.core.app.login.generation import IDENTITY_GENERATION_STALE_EXIT_CODE
 
 OWNED = {"interpreterOwned": True}
 OWNER = "z6pre-owner@example.test"
@@ -89,7 +89,7 @@ class _Setup:
 
     def logout(self) -> None:
         (self.home / "settings.json").write_text(json.dumps({"version": 1}))
-        credential_path(hyprial_home=self.home).unlink(missing_ok=True)
+        credential_path(mobe_home=self.home).unlink(missing_ok=True)
 
 
 @pytest.fixture
@@ -97,13 +97,13 @@ def owned(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> _Setup:
     home, state = tmp_path / "home", tmp_path / "state"
     home.mkdir(mode=0o700)
     (home / "settings.json").write_text(json.dumps({"version": 1, "owner": OWNER}))
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     services = _cli_get_services()
-    monkeypatch.setattr(services, "require_initialized_hyprial_home", lambda: home)
-    monkeypatch.setattr(services, "_hyprial_home", lambda: home)
+    monkeypatch.setattr(services, "require_initialized_mobe_home", lambda: home)
+    monkeypatch.setattr(services, "_mobe_home", lambda: home)
     monkeypatch.setattr(services, "_state_dir", lambda: state)
     monkeypatch.setattr(services, "_socket_path", lambda: state / "daemon.sock")
-    monkeypatch.setattr(hyprial.identity, "IdentityTransactionLock", _IdentityTransactions)
+    monkeypatch.setattr(mobe.identity, "IdentityTransactionLock", _IdentityTransactions)
     monkeypatch.setattr(_daemon_public, "check_native_engine", lambda: None)
     monkeypatch.setattr(
         _daemon_commands, "_acquire_daemon_fence", lambda *_a, **_k: _Transaction()
@@ -162,7 +162,7 @@ def test_any_other_stop_reason_does_not_enter_the_loop(monkeypatch, owned):
 
 
 def test_a_surviving_owner_after_logout_ends_the_process(monkeypatch, owned):
-    monkeypatch.setenv("HYPRIAL_OWNER", OWNER)
+    monkeypatch.setenv("MOBE_OWNER", OWNER)
     _install(monkeypatch, owned, "logout", lambda: None)
 
     result = _run(obj=OWNED)
@@ -173,7 +173,7 @@ def test_a_surviving_owner_after_logout_ends_the_process(monkeypatch, owned):
 
 
 def test_the_expected_generation_is_not_checked_again_after_logout(monkeypatch, owned):
-    credential = credential_path(hyprial_home=owned.home)
+    credential = credential_path(mobe_home=owned.home)
     credential.parent.mkdir(parents=True, exist_ok=True)
     credential.write_text(json.dumps({"identityGeneration": 3}))
     monkeypatch.setenv(EXPECTED_IDENTITY_GENERATION_ENV, "3")
@@ -189,7 +189,7 @@ def test_the_expected_generation_is_not_checked_again_after_logout(monkeypatch, 
 @pytest.mark.parametrize("survives", [False, True])
 def test_the_interpreter_is_left_once_after_the_envelope(monkeypatch, owned, survives):
     if survives:
-        monkeypatch.setenv("HYPRIAL_OWNER", OWNER)
+        monkeypatch.setenv("MOBE_OWNER", OWNER)
     _install(monkeypatch, owned, "logout", owned.logout)
 
     result = _run(obj=OWNED)

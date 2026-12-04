@@ -9,21 +9,21 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.pac.actors.daemon import (
+from mobe.core.domain.pac.actors.daemon import (
     DaemonActorRuntime,
     DaemonPacNotificationSender,
     PacActorService,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     LocalFirstDeliveryTransport,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.links.io import CorrelatedInboxEventRouter, InboxDeliveryIoAdapter
-from hyprial.daemon.impl.pac.views.context import node_context
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, close_graph, create_graph
-from hyprial.daemon.impl.pac.actors.coordinator import (
+from mobe.core.domain.messaging.inbox.links.io import CorrelatedInboxEventRouter, InboxDeliveryIoAdapter
+from mobe.core.domain.pac.views.context import node_context
+from mobe.core.domain.pac.graphs.edits import activate_graph, add_edge, add_node, close_graph, create_graph
+from mobe.core.domain.pac.actors.coordinator import (
     ActorCoordinator,
     FileLaunchResolver,
     LaunchSpec,
@@ -31,11 +31,11 @@ from hyprial.daemon.impl.pac.actors.coordinator import (
     RuntimeObservation,
     request_actor_stop,
 )
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.kernel import AdmissionResult
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from hyprial.daemon.impl.pac.workflows.runtime import close_workflow
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.kernel import AdmissionResult
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.workflows.runtime import close_workflow
 from tests.support.actor_hosts import new_actor_host
 
 USER_ALLEN = "user:allen"
@@ -275,9 +275,9 @@ def resolver(_ref: str, _node: Any) -> ResolvedLaunch:
 
 @pytest.fixture()
 def graph(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path))
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
-    monkeypatch.setenv("HYPRIAL_NODE_ID", "node")
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path))
+    monkeypatch.setenv("MOBE_OWNER", "allen")
+    monkeypatch.setenv("MOBE_NODE_ID", "node")
     state = tmp_path / "state"
     state.mkdir()
     store = PacGraphStore(default_database_path(state))
@@ -782,7 +782,7 @@ def test_actor_requires_tier_uses_static_matrix_selection(
     """
 
     store, _gid = graph
-    from hyprial.daemon.impl.dispatch import matrix
+    from mobe.core.domain.messaging.dispatch import matrix
 
     node = replace(
         store.node(_gid, "worker"),
@@ -791,7 +791,7 @@ def test_actor_requires_tier_uses_static_matrix_selection(
     launch = tmp_path / "launch.yaml"
     launch.write_text("cwd: /tmp\nargs: [--headless]\n")
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.probe._subprocess_runner",
+        "mobe.core.runtime.harness.probe._subprocess_runner",
         lambda *_: pytest.fail("PAC selection probed a harness"),
     )
     resolved = FileLaunchResolver(tmp_path)("launch.yaml", node)
@@ -971,7 +971,7 @@ def test_service_logs_a_repeating_skip_once_not_every_tick(graph, tmp_path: Path
 def test_service_logs_a_slow_reconcile(
     graph, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import hyprial.daemon.impl.pac.actors.daemon as pac_actor
+    import mobe.core.domain.pac.actors.daemon as pac_actor
 
     class SlowRuntime(FakeRuntime):
         def observe(self, actor_name: str) -> RuntimeObservation:

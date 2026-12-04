@@ -1,17 +1,17 @@
 """Immutable E2E-004 vocabulary and frozen default values; not credentials."""
 
 from __future__ import annotations
-from hyprial.daemon.impl.adapters.lark import ActorTarget
+from mobe.core.edge.adapters.platform.lark import ActorTarget
 
-APP_NAME = "allenwoods-hyprial-e2e"
+APP_NAME = "allenwoods-mobe-e2e"
 
 APP_ID = "cli_aaf9ea19d4b8dbe4"
 
-CHAT_ID_ENV_VAR = "HYPRIAL_E2E_LARK_CHAT_ID"
+CHAT_ID_ENV_VAR = "MOBE_E2E_LARK_CHAT_ID"
 
-APP_ID_ENV_VAR = "HYPRIAL_E2E_LARK_APP_ID"
+APP_ID_ENV_VAR = "MOBE_E2E_LARK_APP_ID"
 
-APP_SECRET_ENV_VAR = "HYPRIAL_E2E_LARK_APP_SECRET"
+APP_SECRET_ENV_VAR = "MOBE_E2E_LARK_APP_SECRET"
 
 TEST_ROUTE_NAME = "py-test"
 
@@ -50,7 +50,7 @@ ASSERTIONS = (
     "A10-evidence-sanitized",
 )
 
-ATTACHMENT_FILE_NAME = "hyprial-contract-note.txt"
+ATTACHMENT_FILE_NAME = "mobe-contract-note.txt"
 
 TINY_PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4"

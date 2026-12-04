@@ -20,7 +20,7 @@
    - NotificationSender 协议与 NullSender 加 summary: str；reactor 两处调用（规划发送、resend_undelivered）、authority resend、
      operations（rework 后缀拼接之后对最终 text 派生）、routines、dispatch/remote 接收端 offer 投递均带 summary。
    - WorkflowSender、DaemonPacNotificationSender 透传；shell _WorkflowNotificationSender 只透传入参 summary，
-     grep "hyprial.daemon.impl" control.py 无输出（原有的局部 summary_from_text 导入已删除）。
+     grep "mobe.core.app" control.py 无输出（原有的局部 summary_from_text 导入已删除）。
    - 探针（临时测试，未提交）：summary 在 inbox 行（SQL 直读）、pending_all、zenoh encode_delivery_frame/decode_delivery_frame 往返后均保持；
      ""、"   \n"、513 字节、孤立代理 "\ud800"、None、123、b"abc" 对 agent 与 user: 两类目标都抛 SUMMARY_REQUIRED（reason 分别为 empty/empty/-/invalid_utf8/missing/not_string/not_string，
      513 字节 data == {"summaryBytes": 513, "maxBytes": 512}），且 deliver_user 未被调用、inbox 无行；缺关键字为 TypeError。共 17 条探针通过。
@@ -50,7 +50,7 @@
 - red.txt 含行尾空白：原始 pytest 捕获，按 WORM 保持字节原样，接受（--check 仅对 docs/evidence 报告）。
 - gates.txt 末段「Final-tree gate rerun」引用 HEAD 5b8dd7834，该提交不在本分支历史中（推测为改写前的提交号）；本次验收已在 fb0de74c5 上独立复跑全部门禁，结论相同，接受，不要求改 WORM 证据。
 - 规格 §10 要求 WP8 删除 contract/pac/context/README.md 中「PAC 投递 summary 可能为 null」——该行在本分支与 contract/ 全树中均不存在（grep 无结果）；不构成本包缺陷。
-- reactor、authority、operations 用 hyprial.daemon 公共导出的 summary_from_text，dispatch/remote 与 routines 用 io.derive_summary；两者同一函数，边界门通过，接受。
+- reactor、authority、operations 用 mobe.daemon 公共导出的 summary_from_text，dispatch/remote 与 routines 用 io.derive_summary；两者同一函数，边界门通过，接受。
 
 ## 观察（不阻断，交集成者 / WP8）
 

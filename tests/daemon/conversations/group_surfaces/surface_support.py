@@ -23,14 +23,14 @@ from typing import Any
 from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog as local_catalog
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from hyprial.daemon.impl.mcp.api import DaemonRequestRejected
-from hyprial.shell.impl.request_http.catalog import build_view
-from hyprial.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe import __version__
+from mobe.daemon import daemon_catalog as local_catalog
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.edge.api.mcp.api import DaemonRequestRejected
+from mobe.core.edge.api.request_http.catalog import build_view
+from mobe.core.edge.api.request_http.config import Budgets, RequestHttpConfig
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 from tests.daemon.conversations.group_requests.group_request_support import GroupDaemon
 from tests.support.golden.app import OWNER as OWNER_NAME, SESSIONS
 

@@ -28,15 +28,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.actors import agent_start
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.daemon.impl.request_catalog.address_errors import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.actors import agent_start
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.address_errors import (
     RETIRED_ADDRESS_DATA,
     TARGET_UNRESOLVED_DATA,
 )
-from hyprial.identity.impl.agents import addressing
-from hyprial.kernel import DaemonRequestError, canonical_agent_uri, ipc_errors
+from mobe.core.domain.cells.kinds.agent import addressing
+from mobe.kernel import DaemonRequestError, canonical_agent_uri, ipc_errors
 from tests.kernel.actors.identity.support import application
 from tests.support.runtime._owned_applications import close_application
 

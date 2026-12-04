@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
-from hyprial.daemon.impl.request_catalog.setup import SETUP_BINDINGS
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.setup import SETUP_BINDINGS
 
-from hyprial.kernel import DaemonRequestError
+from mobe.kernel import DaemonRequestError
 from tests.daemon.ipc.contracts.agent.test_read_specs import app as app
 
 METHOD_REGISTRY = MethodRegistry.from_bindings(SETUP_BINDINGS)
@@ -37,7 +37,7 @@ def test_provider_write_persists_in_the_real_secret_resolver(app):
     result = METHOD_REGISTRY.invoke(app, WRITE, params)
     assert result == {"ok": True, "entryId": "http-test", "fieldNames": ["key"]}
     assert KEY not in json.dumps(result)
-    stored = app.hyprial_home / "secrets" / "providers" / "http-test.json"
+    stored = app.mobe_home / "secrets" / "providers" / "http-test.json"
     assert json.loads(stored.read_text()) == {"key": KEY}
 
 
@@ -73,7 +73,7 @@ def test_invalid_grant_revision_is_refused(app, revision):
 
 
 def test_secret_path_refusal_keeps_the_declared_error(app):
-    directory = app.hyprial_home / "secrets"
+    directory = app.mobe_home / "secrets"
     directory.mkdir(mode=0o755)
     directory.chmod(0o755)
     with pytest.raises(DaemonRequestError) as caught:
@@ -87,9 +87,9 @@ def test_secret_path_refusal_keeps_the_declared_error(app):
 def test_unsupported_expected_agent_is_not_an_advertised_http_fence():
     spec = METHOD_REGISTRY.get(GRANT).spec
     declaration = spec.params_schema['properties']['expectedAgent']
-    assert declaration['x-hyprial-http-forbidden'] is True
+    assert declaration['x-mobe-http-forbidden'] is True
 
 def test_setup_examples_validate_against_the_same_bindings():
-    from hyprial.kernel import validate_method_example_sets
-    from hyprial.daemon.impl.request_catalog.setup import SETUP_EXAMPLES
+    from mobe.kernel import validate_method_example_sets
+    from mobe.core.edge.api.request_catalog.setup import SETUP_EXAMPLES
     validate_method_example_sets(METHOD_REGISTRY.specs, SETUP_EXAMPLES)

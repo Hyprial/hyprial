@@ -14,11 +14,11 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from hyprial.daemon.impl.application import _undeliverable_outbox_recipient
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.daemon.impl.inbox.service.policy import OFFLINE_RECHECK_INTERVAL_MS
+from mobe.core.app.application import _undeliverable_outbox_recipient
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.domain.messaging.inbox.service.policy import OFFLINE_RECHECK_INTERVAL_MS
 
 SENDER = "agent:o:node-a:runner"
 DEAD_LOCAL = "agent:o:node-a:ghost"

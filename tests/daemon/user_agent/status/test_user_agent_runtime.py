@@ -12,8 +12,8 @@ from __future__ import annotations
 import threading
 from typing import Any
 
-from hyprial.daemon.impl.user_agent import DEFERRED, ensure_user_agent
-from hyprial.daemon.impl.user_agent import runtime
+from mobe.core.domain.cells.user_agent import DEFERRED, ensure_user_agent
+from mobe.core.domain.cells.user_agent import runtime
 
 OWNER = "owner@example"
 

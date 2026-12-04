@@ -4,13 +4,13 @@
 Only files the launcher itself persisted under the selected state root:
 - `<state>/claude-channel-<sessionRef>-<nonce>.json`: per-launch Claude MCP
   config. Rewrite `mcpServers.*.args` where the prefix is exactly
-  `["-m", "hyprial.cli", "mcp", <entry>, ...]` to
-  `["-m", "hyprial.daemon.impl.mcp.entry", <entry>, ...]`.
+  `["-m", "mobe.cli", "mcp", <entry>, ...]` to
+  `["-m", "mobe.core.edge.api.mcp.entry", <entry>, ...]`.
 - Any settings-shaped JSON discovered beside it (current releases pass
   `--settings` inline, so normally none): recursively rewrite
   `hooks.*[].hooks[].args` only under the same exact prefix.
 
-Never scan/rewrite `~/.hyprial`, `~/.claude`, project files, or arbitrary
+Never scan/rewrite `~/.mobe`, `~/.claude`, project files, or arbitrary
 JSON. Only regular files directly under the configured state root, no symlinks,
 owner-only reads/writes.
 
@@ -47,7 +47,7 @@ their module is already loaded; only new spawns fail.
 
 Doctor therefore adds a read-only live-process check:
 - scan this machine's process table for argv containing
-  `hyprial.cli mcp` (POSIX `ps`/`/proc`; Windows equivalent), parse the
+  `mobe.cli mcp` (POSIX `ps`/`/proc`; Windows equivalent), parse the
   `mcp <entry>` suffix, and list pid/entry plus session/actor when the argv
   carries them;
 - report `legacyArgvProcesses` with `relaunchRequired: true`; never signal or
@@ -70,8 +70,8 @@ the deploy batch itself needs Allen's terminal authorization.
 - One registry: `daemon/impl/upgrade/steps/` with unique IDs, idempotent
   steps, atomic result records, and a shared runner.
 - Execution has exactly two entry points, both using that runner:
-  `hyprial daemon upgrade` (install -> restart -> run pending steps -> report)
-  and `hyprial doctor --fix` (rerun pending/failed steps). The daemon
+  `mobe daemon upgrade` (install -> restart -> run pending steps -> report)
+  and `mobe doctor --fix` (rerun pending/failed steps). The daemon
   scheduler's automatic update calls the same upgrade function, not a third
   path.
 - Daemon startup performs a READ-ONLY check only: if steps are pending it
@@ -87,7 +87,7 @@ the deploy batch itself needs Allen's terminal authorization.
 
 ### Step 1: mcp-entry argv migration
 Exactly the file migration above, plus the read-only live-process detector
-(process-table argv containing `hyprial.cli mcp` -> `relaunchRequired`). File
+(process-table argv containing `mobe.cli mcp` -> `relaunchRequired`). File
 migration is step 1; live processes are reported, never killed.
 
 ### Step 2: persisted legacy timer argv
@@ -103,10 +103,10 @@ doctor finding when neither removal nor rewrite succeeds. This is the explicit
 answer to "why no rewrite": the units are removed because the daemon scheduler
 supersedes them; rewrite is only a fallback.
 
-### `hyprial daemon upgrade`
+### `mobe daemon upgrade`
 - Move the existing top-level `upgrade` group (`status`, `apply`, `run`) under
   `daemon upgrade`; remove the hidden `autoupdate` status/restart/run aliases.
-- `hyprial daemon upgrade` performs: install -> restart onto the installed
+- `mobe daemon upgrade` performs: install -> restart onto the installed
   version -> wait for upgrade steps to settle -> print step results and the
   sessions that still require relaunch (from step 1's process scan).
 - `daemon upgrade status` shows step/marker state and pending failures;
@@ -117,7 +117,7 @@ supersedes them; rewrite is only a fallback.
 
 ### Deployment
 Order for this change: after the git/editable switch run
-`hyprial daemon upgrade` (or `doctor --fix`) -> immediately relaunch every
+`mobe daemon upgrade` (or `doctor --fix`) -> immediately relaunch every
 agent session -> run doctor until legacy argv/process counts are zero.
 Deployment batches need Allen's terminal authorization; implementation PR,
 ROADMAP and runbook must state this and the editable-install new-spawn
@@ -127,23 +127,23 @@ failure mode.
 
 Only the legacy **autoupdate** units are eligible, matched by exact label or
 exact filename, never by substring/glob:
-- launchd: `~/Library/LaunchAgents/com.hyprial.hyprial.autoupdate.plist`
-  with label `com.hyprial.hyprial.autoupdate`;
-- systemd: `~/.config/systemd/user/hyprial-autoupdate.service` and
-  `~/.config/systemd/user/hyprial-autoupdate.timer`
+- launchd: `~/Library/LaunchAgents/com.hyprial.mobe.autoupdate.plist`
+  with label `com.hyprial.mobe.autoupdate`;
+- systemd: `~/.config/systemd/user/mobe-autoupdate.service` and
+  `~/.config/systemd/user/mobe-autoupdate.timer`
   (`SYSTEMD_SERVICE_UNIT` / `SYSTEMD_TIMER_UNIT`).
 
-Never touch `com.hyprial.hyprial.daemon` / `com.hyprial.hyprial.daemon.plist`,
-the `hyprial-daemon` service unit, any other hyprial unit, or third-party
+Never touch `com.hyprial.mobe.daemon` / `com.hyprial.mobe.daemon.plist`,
+the `mobe-daemon` service unit, any other mobe unit, or third-party
 units. Removal uses an injected command runner:
-- launchd only probes/bootouts `gui/<uid>/com.hyprial.hyprial.autoupdate`;
-- systemd only `systemctl --user disable --now hyprial-autoupdate.timer` and
+- launchd only probes/bootouts `gui/<uid>/com.hyprial.mobe.autoupdate`;
+- systemd only `systemctl --user disable --now mobe-autoupdate.timer` and
   `daemon-reload`.
 
 Tests must include:
 - must-fire: the exact autoupdate timer/plist is removed (with the injected
   runner recording only the timer label);
-- must-not-fire: `com.hyprial.hyprial.daemon.plist`, another hyprial unit and
+- must-not-fire: `com.hyprial.mobe.daemon.plist`, another mobe unit and
   a third-party unit in the same directory remain byte-identical;
 - a fuzzy/malformed/ambiguous match or parse failure leaves the file untouched
   and records a doctor finding.
@@ -153,13 +153,13 @@ Tests must include:
 Production has `~/Library/LaunchAgents/com.hyprial.daemon.plist` with label
 `com.hyprial.daemon`, while the current tree's
 `daemon/impl/operations/service.py` uses
-`com.hyprial.hyprial.daemon`. Current refs contain no producer of the shorter
+`com.hyprial.mobe.daemon`. Current refs contain no producer of the shorter
 `com.hyprial.daemon` name; it is an older installed artifact, not a file this
 migration may touch.
 
 The must-not-fire fixture therefore places BOTH:
 - `com.hyprial.daemon.plist`, and
-- `com.hyprial.hyprial.daemon.plist`
+- `com.hyprial.mobe.daemon.plist`
 next to the autoupdate plist and asserts both stay byte-identical. The exact
 autoupdate whitelist cannot match either daemon name.
 
@@ -203,8 +203,8 @@ the exact whitelist must leave every one untouched.
 
 ### Retired timer argv compatibility
 
-The pre-F8 real templates invoke `hyprial autoupdate run --json` (after R5 some
-variants invoke `hyprial upgrade run --json`). Step2's validator accepts either
+The pre-F8 real templates invoke `mobe autoupdate run --json` (after R5 some
+variants invoke `mobe upgrade run --json`). Step2's validator accepts either
 old argv, while still requiring the exact autoupdate label/path; `daemon upgrade
 run` is the new fallback. Red-first fixture `8d9420a84` covers both real launchd
 and systemd templates.
@@ -224,7 +224,7 @@ retired tails `autoupdate run [--json]`, `upgrade run [--json]`, or
 comment mentioning the words is not evidence; foreign argv at the exact label
 is preserved and reported. Red-first `7b1e9653d`; fixed at `afeeedcd0`.
 
-The parsed executable basename must be `hyprial`; reordered/extra argv,
+The parsed executable basename must be `mobe`; reordered/extra argv,
 foreign executables, and more than one `ExecStart`/`Unit` are foreign and stay
 byte-identical. Red-first `dc8d84465`; fixed at `9ea884cd6`.
 

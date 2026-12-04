@@ -10,13 +10,15 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
-from hyprial.identity import AgentToolProfile, resolve_agent_runtime_context
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.composition.cells import close_cell_runtime
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.identity import AgentToolProfile, resolve_agent_runtime_context
+from mobe.kernel import DaemonRequestError
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 from tests.support.runtime.environment import UNIT_USER_ID
 
@@ -52,7 +54,7 @@ def app(tmp_path: Path) -> DaemonApplication:
         socket_path=tmp_path / "daemon.sock",
         node_id="node-1",
         owner="owner", user_id=UNIT_USER_ID,
-        hyprial_home=home,
+        mobe_home=home,
     **_deep_module_daemon_dependencies())
     instance._inbox = object()  # type: ignore[assignment]
     instance._harnesses = _NoHarnesses()  # type: ignore[assignment]
@@ -60,7 +62,8 @@ def app(tmp_path: Path) -> DaemonApplication:
     try:
         yield instance
     finally:
-        instance.agents.close()
+        instance._close()
+        instance._close_home_lease()
 
 
 def _tree_snapshot(*roots: Path) -> dict[str, tuple[object, ...]]:
@@ -194,7 +197,9 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
     app: DaemonApplication, tmp_path: Path
 ) -> None:
     home = tmp_path / "home"
-    app.agents.create("migrate-me", cwd=str(tmp_path / "external"), preferred_harness="pi")
+    original = app.agents.create(
+        "migrate-me", cwd=str(tmp_path / "external"), preferred_harness="pi",
+    )
     registry_db = app._agent_registry._db  # noqa: SLF001
     with registry_db:
         registry_db.execute(
@@ -204,6 +209,10 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
     # A true legacy agent has neither the row nor the on-disk tree.
     shutil.rmtree(home / "agents" / "migrate-me")
 
+    census_before = app.handle("agent.home-census", {})["agents"]
+    assert [(row["uri"], row["homeProvisioned"]) for row in census_before] == [
+        (original.uri, False),
+    ]
     result = app.handle("agent.ensure-home", {"name": "migrate-me"})
 
     assert result["ok"] is True
@@ -214,6 +223,7 @@ def test_ensure_home_provisions_the_official_p2_home_for_a_legacy_agent(
     )
     receipt = result["home"]
     assert receipt["actor"] == "migrate-me"
+    assert receipt["entityToken"] == original.entity_token
     assert receipt["status"] == "ready"
     assert receipt["path"] == str(home / "agents" / "migrate-me")
 
@@ -254,6 +264,38 @@ def _strip_home_and_row(app: DaemonApplication, home: Path, actor: str) -> None:
     shutil.rmtree(home / "agents" / actor)
 
 
+@pytest.mark.parametrize("harness", [None, "pi"])
+def test_reusing_a_managed_agent_repairs_its_home_before_returning(
+    app: DaemonApplication, tmp_path: Path, harness: str | None,
+) -> None:
+    original = app.agents.create("reuse-home")
+    _strip_home_and_row(app, tmp_path / "home", original.actor)
+    params = {"name": original.actor, "existing": "reuse"}
+    if harness:
+        params["harness"] = harness
+    reused = app.handle("agent.create", params)
+    receipt = app._agent_registry.home_receipt(original.actor)
+    assert not reused["created"] and reused["agent"]["uri"] == original.uri
+    assert receipt.status == "ready" and receipt.entity_token == original.entity_token
+
+
+def test_failed_home_validation_preserves_existing_identity_for_retry(
+    app: DaemonApplication, tmp_path: Path,
+) -> None:
+    agent = app.agents.create("retry")
+    receipt = app._agent_registry.home_receipt(agent.actor)
+    mirror = Path(receipt.path) / "state" / "home-receipt.json"
+    saved = mirror.rename(tmp_path / "saved-receipt")
+    params = {"name": agent.actor, "existing": "reuse"}
+    with pytest.raises(DaemonRequestError, match="invalid-receipt") as failure:
+        app.handle("agent.create", params)
+    assert failure.value.code == "AGENT_ERROR"
+    assert app.agents.require(agent.actor).entity_token == agent.entity_token
+    saved.rename(mirror)
+    assert app.handle("agent.create", params)["agent"]["uri"] == agent.uri
+    assert app._agent_registry.home_receipt(agent.actor) == receipt
+
+
 def test_ensure_home_creates_an_empty_readable_secret_store(
     app: DaemonApplication, tmp_path: Path
 ) -> None:
@@ -263,7 +305,7 @@ def test_ensure_home_creates_an_empty_readable_secret_store(
     leave one behind; a ready home without it reads as a broken grant.
     """
 
-    from hyprial.identity import AgentSecretStore, agent_secret_store_exists
+    from mobe.identity import AgentSecretStore, agent_secret_store_exists
 
     home = tmp_path / "home"
     app.agents.create("store-me", cwd=str(tmp_path / "external"), preferred_harness="pi")
@@ -289,7 +331,7 @@ def test_ensure_home_rerun_keeps_existing_secret_rows_and_events(
 ) -> None:
     """A second ensure-home is a validation, never a store reset."""
 
-    from hyprial.identity import AgentSecretStore
+    from mobe.identity import AgentSecretStore
 
     home = tmp_path / "home"
     app.agents.create("keeper", cwd=str(tmp_path / "external"), preferred_harness="pi")
@@ -328,7 +370,7 @@ def test_ensure_home_materialises_a_missing_store_on_an_active_home(
     without re-provisioning or touching the home tree.
     """
 
-    from hyprial.identity import agent_secret_store_exists
+    from mobe.identity import agent_secret_store_exists
 
     home = tmp_path / "home"
     app.agents.create("active", cwd=str(tmp_path / "external"), preferred_harness="pi")
@@ -349,7 +391,7 @@ def test_ensure_home_leaves_a_store_written_before_it_untouched(
 ) -> None:
     """The repair path (active receipt) must not overwrite existing credentials."""
 
-    from hyprial.identity import AgentSecretStore
+    from mobe.identity import AgentSecretStore
 
     app.agents.create("early", cwd=str(tmp_path / "external"), preferred_harness="pi")
     agent_root = Path(app._agent_registry.home_receipt("early").path)  # noqa: SLF001
@@ -398,7 +440,7 @@ def test_home_census_cli_is_in_agent_help_and_preserves_json(
         calls.append((method, params))
         return payload
 
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
     runner = CliRunner()
 
@@ -417,7 +459,7 @@ def test_legacy_path_log_is_once_per_actor_per_daemon(
 ) -> None:
     app.agents.create("legacy", preferred_harness="claude")
     app.agents.create("other", preferred_harness="claude")
-    configured_source = Path(app.hyprial_home) / "agents" / "configured" / "config"
+    configured_source = Path(app.mobe_home) / "agents" / "configured" / "config"
     app.agents.create(
         "configured",
         config={
@@ -552,6 +594,7 @@ def test_public_p2_defaults_and_census_share_classifier_without_writes(
 ) -> None:
     app.handle("agent.create", {"name": "public-p2", "preferredHarness": "pi"})
     app.agents.create("legacy-direct", preferred_harness="pi")
+    close_cell_runtime(app)
     before = _tree_snapshot(tmp_path / "home", tmp_path / "state")
     census = app.handle("agent.home-census", {})
     assert _tree_snapshot(tmp_path / "home", tmp_path / "state") == before
@@ -603,7 +646,7 @@ def _ensure_home_cli_environment(
             return reply(params)
         return reply if reply is not None else {"ok": True}
 
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
     return calls
 
@@ -611,7 +654,6 @@ def _ensure_home_cli_environment(
 def test_ensure_home_cli_provisions_named_agents_and_reports_failures(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from hyprial.kernel import DaemonRequestError
 
     def ensure_reply(params: object) -> object:
         if params["name"] == "broken":
@@ -710,7 +752,7 @@ def test_ensure_home_survives_a_daemon_rebuild(
     """The provisioned home and its row survive daemon down + up.
 
     The legacy-host restart was the original failure trigger: after
-    ``hyprial agent stop`` the P2 read path answered ``not-provisioned`` with no
+    ``mobe agent stop`` the P2 read path answered ``not-provisioned`` with no
     official rebuild.  Two sequential application incarnations on the same
     state dir stand in for down + up: the second must validate the first
     one's receipt, not mint a second home incarnation.
@@ -725,7 +767,7 @@ def test_ensure_home_survives_a_daemon_rebuild(
             socket_path=tmp_path / "daemon.sock",
             node_id="node-1",
             owner="owner", user_id=UNIT_USER_ID,
-            hyprial_home=home,
+            mobe_home=home,
             **_deep_module_daemon_dependencies(),
         )
 

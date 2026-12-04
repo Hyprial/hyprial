@@ -1,4 +1,4 @@
-# Hyprial shared GUI (`gui/`)
+# mobe shared GUI (`gui/`)
 
 团队及 AI agent 必读：[单套 GUI 规则](docs/ui-development-standard.zh-CN.md#single-gui) ·
 [共享入口映射](docs/shared-ui-entry.zh-CN.md)。预览与正式共用展示实现，只替换数据与能力适配。
@@ -29,12 +29,12 @@ bearer and selects neither an upstream endpoint nor its identity. M1 uses only
 an already-initialized isolated home; login and first-run setup remain M2 work
 and are explicitly unavailable rather than falling back to a fixture.
 
-`hyprial gui --with-dev-tools` adds the floating developer tool layer (module
+`mobe gui --with-dev-tools` adds the floating developer tool layer (module
 index, and an API docs link over the daemon driver) to the same build; without
 the flag the host answers `/dev-tools/*` with 404 and the layer is never loaded.
 
 An explicit development preview remains available only with
-`HYPRIAL_GUI_DEV_PREVIEW=1 npm run dev`. It is fixture/component review, not the
+`MOBE_GUI_DEV_PREVIEW=1 npm run dev`. It is fixture/component review, not the
 ordinary product path and not evidence of backend success.
 
 - Applicable decisions: **ADR-GUI-003 / ADR-GUI-004 / ADR-GUI-005 /
@@ -57,7 +57,7 @@ the binding rules for this package are:
 - One product composition. `main.tsx` and the composition root only select the
   mock/real inputs (data source, capability adapters, controllers) and mount the
   same `App`. Product components, pages, reducers and view models must not read
-  `import.meta.env.DEV`, `__HYPRIAL_DEV_*`, dev-only imports, or pick product
+  `import.meta.env.DEV`, `__MOBE_DEV_*`, dev-only imports, or pick product
   components by build mode. Identical inputs must produce an identical product
   tree in both entries.
 - Capability data, not build mode. `firstRunWizardEnabled` is decided solely by
@@ -126,7 +126,7 @@ npm run build
 npm run verify            # typecheck + test + build
 
 # Explicit fixture/component preview (development mode only).
-HYPRIAL_GUI_DEV_PREVIEW=1 npm run dev
+MOBE_GUI_DEV_PREVIEW=1 npm run dev
 ```
 
 The development server (`npm run dev`, `scripts/serve.mjs`) accepts `--host`,
@@ -134,15 +134,15 @@ The development server (`npm run dev`, `scripts/serve.mjs`) accepts `--host`,
 `dist-parity` for the parity gate). With npm, pass them after `--`, for example
 `npm run dev -- --port 0`. The default is `127.0.0.1:4173` with strict port
 selection. Only loopback hosts are accepted. It serves no data: it refuses a
-`HYPRIAL_GUI_BACKEND_DRIVER` in its environment, and `npm start` no longer
+`MOBE_GUI_BACKEND_DRIVER` in its environment, and `npm start` no longer
 exists.
 
 The ordinary source host is the Python session host
-(`src/hyprial/shell/impl/gui/host`), started by `hyprial gui` (it serves
-`gui/dist` after `npm run build`) or by `hyprial gui dev` (it relays to this
-Vite dev server). It reads `HYPRIAL_GUI_BACKEND_DRIVER` (`daemon` or
-`contract-mock`), `HYPRIAL_BACKEND_ENDPOINT`, `HYPRIAL_GUI_PRINCIPAL`,
-`HYPRIAL_GUI_UPSTREAM_TOKEN` and `HYPRIAL_GUI_LAUNCH_GRANT` from the launcher's
+(`src/mobe/gui/host`), started by `mobe gui` (it serves
+`gui/dist` after `npm run build`) or by `mobe gui dev` (it relays to this
+Vite dev server). It reads `MOBE_GUI_BACKEND_DRIVER` (`daemon` or
+`contract-mock`), `MOBE_BACKEND_ENDPOINT`, `MOBE_GUI_PRINCIPAL`,
+`MOBE_GUI_UPSTREAM_TOKEN` and `MOBE_GUI_LAUNCH_GRANT` from the launcher's
 environment. The endpoint must be an explicit loopback HTTP origin. The
 operation guide
 [`../docs/guides/gui-dev-mode.md`](../docs/guides/gui-dev-mode.md) lists the
@@ -150,16 +150,16 @@ bounded TTL/capacity options and the direct invocation; do not use a resident
 daemon home or real credential for tests. Browser tests start that host through
 `tests/support/python-host.ts`.
 
-`HYPRIAL_GUI_HOME` may point at this package or its worktree root for the dev
+`MOBE_GUI_HOME` may point at this package or its worktree root for the dev
 server. The dev server prints a machine-readable readiness line on stdout; the
 launcher reads its loopback port from it:
 
 ```text
-HYPRIAL_GUI_READY {"service":"hyprial-gui","mode":"development","dataMode":"unavailable","host":"127.0.0.1","port":4173,"url":"http://127.0.0.1:4173","driver":null,"backendConfigured":false,"session":"unavailable","guiHome":"..."}
+MOBE_GUI_READY {"service":"mobe-gui","mode":"development","dataMode":"unavailable","host":"127.0.0.1","port":4173,"url":"http://127.0.0.1:4173","driver":null,"backendConfigured":false,"session":"unavailable","guiHome":"..."}
 ```
 
-SIGTERM/SIGINT produce `HYPRIAL_GUI_STOPPED {"signal":"SIGTERM"}` after the
-server closes. The Python host prints its own `HYPRIAL_GUI_READY` line with
+SIGTERM/SIGINT produce `MOBE_GUI_STOPPED {"signal":"SIGTERM"}` after the
+server closes. The Python host prints its own `MOBE_GUI_READY` line with
 `"driver":"daemon"` and `"session":"launch-required"` and answers
 `GET /__gui/healthz`, which reports whether a driver is configured, not whether
 the upstream is ready. Readiness is proved only by the session-time upstream

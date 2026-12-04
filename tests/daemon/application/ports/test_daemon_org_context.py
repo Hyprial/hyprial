@@ -5,11 +5,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.org.mesh import OrgFetchResult
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.cells.kinds.org.mesh import OrgFetchResult
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 class _Presence:
@@ -47,7 +47,7 @@ def _application(
     application = DaemonApplication(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state" / "daemon.sock",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         node_id="local-node",
         owner="owner",
         **_app_injections(),

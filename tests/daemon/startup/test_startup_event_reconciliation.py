@@ -35,12 +35,12 @@ over-long path, because the CLI socket-path pre-flight now refuses the latter
 before launching any child. Importing ``runtime.entry`` installs the CLI
 services the launch-summary helpers read, so the file passes in isolation.
 
-The editable ``hyprial`` executable is located by install scheme. ``sysconfig``'s
+The editable ``mobe`` executable is located by install scheme. ``sysconfig``'s
 ``venv`` scheme names the scripts directory of a virtual environment for the
 running platform (``Scripts`` on Windows, ``bin`` elsewhere), so the test holds
 no platform branch of its own. The base is the repository's ``.venv``, passed in
 explicitly rather than derived from the running interpreter's ``sys.prefix``.
-The file name comes from ``hyprial.kernel.executable_filename``, which is where
+The file name comes from ``mobe.kernel.executable_filename``, which is where
 the ``.exe`` suffix of Windows is decided.
 
 Decision (2026-12-01): create the temporary root, home, and state with
@@ -51,7 +51,7 @@ needs private Windows ACLs to reach the intended ipc-server failure.
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import ast
 import inspect
@@ -67,19 +67,19 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.harnesses.runtime.ports import HarnessRestoreProjection
-from hyprial.kernel import executable_filename, secure_private_directory
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.harness.runtime.ports import HarnessRestoreProjection
+from mobe.kernel import executable_filename, secure_private_directory
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
-import hyprial.shell.impl.cli.commands.common.daemon_start as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+import mobe.cli.commands.common.daemon_start as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[3]
 VENV = ROOT / ".venv"
-HYPRIAL = Path(
+MOBE = Path(
     sysconfig.get_path("scripts", "venv", vars={"base": str(VENV), "platbase": str(VENV)})
-) / executable_filename("hyprial")
+) / executable_filename("mobe")
 def _native_application_source() -> str:
     """Inventory real MRO method definitions; never execute a substitute class."""
     methods: dict[str, str] = {}
@@ -95,12 +95,10 @@ def _native_application_source() -> str:
                 methods[name] = inspect.getsource(function)
     if not methods:
         raise RuntimeError("Actual DaemonApplication MRO has no native methods")
-    # These are the three exact production Shell callbacks now injected into
-    # the former startup body. Follow their physical code, never waive a call.
-    from hyprial.shell.impl.daemon_wiring.routines import (
-        routine_runtime_factory, routine_template_renderer, routine_text_loader,
+    from mobe.core.app.daemon_wiring.routines import (
+        routine_runtime_factory, routine_text_loader,
     )
-    providers = (routine_runtime_factory, routine_template_renderer, routine_text_loader)
+    providers = (routine_runtime_factory, routine_text_loader)
     bindings = _deep_module_daemon_dependencies()
     constructor = ast.parse(inspect.getsource(DaemonApplication)).body
     assignments = [node for owner in constructor for node in ast.walk(owner)
@@ -199,10 +197,6 @@ _STARTUP_EVENT_EXCLUSIONS: dict[str, str] = {
         "pending explicit upgrade work is an operator notice; the daemon remains "
         "ready and startup continues without running the steps"
     ),
-    "alias.source-unavailable": (
-        "message/PAC/routine input validation degrades one alias lookup to "
-        "outside-domain; it is a request-time warning, not a daemon startup failure"
-    ),
     "inbox.batch.spill_sweep_failed": "the actor-private inbox-batch spill cache "
     "is bounded cleanup only; failed sweep does not decide messages or stop startup",
     "agent.session_binding.retired_skipped": (
@@ -236,7 +230,7 @@ _STARTUP_EVENT_EXCLUSIONS: dict[str, str] = {
     ),
     "network.exposure.skipped": (
         "a persisted exposure that no longer validates is skipped, not fatal; "
-        "the operator sees it in `hyprial service exposures` (NOT SERVED) and "
+        "the operator sees it in `mobe service exposures` (NOT SERVED) and "
         "in the daemon log, and startup continues"
     ),
     "tailcat.identity-reissued": (
@@ -423,7 +417,7 @@ def _literal(node: ast.expr) -> str | None:
 
 
 def _scan_startup_events(source: str) -> _StartupEventScan:
-    tree = ast.parse(source, filename="hyprial/daemon/application.py")
+    tree = ast.parse(source, filename="mobe/daemon/application.py")
     methods: dict[str, ast.FunctionDef | ast.AsyncFunctionDef] = {}
     for node in tree.body:
         if isinstance(node, ast.ClassDef) and node.name == "DaemonApplication":
@@ -524,7 +518,7 @@ def _reconciliation_problems(scan: _StartupEventScan) -> list[str]:
             "but is neither in cli._SAFE_DAEMON_STARTUP_EVENTS nor in "
             "_STARTUP_EVENT_EXCLUSIONS; decide which. If it names a startup "
             "failure it belongs in the allowlist — the launch summary is the "
-            "only place a failed `hyprial init` names its cause"
+            "only place a failed `mobe init` names its cause"
         )
     for event in sorted(exclusions - scan.events):
         problems.append(
@@ -661,7 +655,7 @@ def _application(
         state_dir=state_dir,
         socket_path=socket_path or state_dir / "daemon.sock",
         node_id=NODE,
-        hyprial_home=home,
+        mobe_home=home,
         owner=OWNER, user_id=UNIT_USER_ID,
     **_deep_module_daemon_dependencies())
     _TEST_APPLICATIONS.append(app)
@@ -761,7 +755,7 @@ def test_service_connect_construction_failure_is_a_named_startup_phase(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: Any
 ) -> None:
     app = _application(tmp_path)
-    access = app.hyprial_home / "state" / "tailcat" / "service-access.json"
+    access = app.mobe_home / "state" / "tailcat" / "service-access.json"
     access.parent.mkdir(mode=0o700)
     access.write_text("{}", encoding="utf-8")
     access.chmod(0o600)
@@ -855,12 +849,12 @@ def test_launch_summary_takes_failure_event_names_but_never_envelope_fields(
 
 # --------------------------------------------------------------------------- #
 # End to end: a daemon that dies at ipc-server bind surfaces the failure
-# event in the `hyprial init` report — the exact report shape the original
+# event in the `mobe init` report — the exact report shape the original
 # incident should have produced.
 # --------------------------------------------------------------------------- #
 
 
-@pytest.mark.skipif(not HYPRIAL.exists(), reason="editable hyprial executable is unavailable")
+@pytest.mark.skipif(not MOBE.exists(), reason="editable mobe executable is unavailable")
 def test_failed_startup_surfaces_event_in_launch_summary() -> None:
     """A directory occupying ``daemon.sock`` makes the ipc-server step fail.
 
@@ -869,7 +863,7 @@ def test_failed_startup_surfaces_event_in_launch_summary() -> None:
     be replaced: ``unlink`` of a directory raises ``IsADirectoryError`` on
     Linux and ``PermissionError`` on macOS, both before ``bind``.
     """
-    with tempfile.TemporaryDirectory(prefix="hyprial-u5-", dir=hyprial_test_tmp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-u5-", dir=mobe_test_tmp_root()) as raw:
         root = secure_private_directory(Path(raw).resolve(), create=True)
         home = secure_private_directory(root / "home", create=True)
         state = secure_private_directory(root / "state", create=True)
@@ -879,23 +873,23 @@ def test_failed_startup_surfaces_event_in_launch_summary() -> None:
         env = isolated_environment(root)
         env.update(
             {
-                "HYPRIAL_HOME": str(home),
+                "MOBE_HOME": str(home),
                 "HARNESS_STATE_DIR": str(state),
-                "HYPRIAL_NODE_ID": "startup-event-e2e",
+                "MOBE_NODE_ID": "startup-event-e2e",
                 # Never inherit a developer shell's production zenoh endpoints.
-                "HYPRIAL_ZENOH_LISTEN": "",
-                "HYPRIAL_ZENOH_CONNECT": "",
-                "HYPRIAL_PEER_DISCOVERY": "0",
+                "MOBE_ZENOH_LISTEN": "",
+                "MOBE_ZENOH_CONNECT": "",
+                "MOBE_PEER_DISCOVERY": "0",
             }
         )
         env.pop("HARNESS_SOCKET_PATH", None)
-        env.pop("HYPRIAL_INIT_READY_TIMEOUT", None)
+        env.pop("MOBE_INIT_READY_TIMEOUT", None)
 
         completed = subprocess.run(
             # ``--no-service``: the daemon is expected to FAIL startup here; the
             # per-user supervisor is boot-persistent and would keep relaunching
             # it for a home this test deletes.
-            [str(HYPRIAL), "init", "--no-service", "--ready-timeout", "30", "--json"],
+            [str(MOBE), "init", "--no-service", "--ready-timeout", "30", "--json"],
             env=env,
             text=True,
             capture_output=True,

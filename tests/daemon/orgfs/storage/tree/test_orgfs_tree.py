@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import LocalOrgFs, OrgFsError, TreeDocument
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs, OrgFsError, TreeDocument
 
 
 def test_ambiguous_paths_require_stable_id() -> None:

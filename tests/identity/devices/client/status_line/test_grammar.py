@@ -2,8 +2,8 @@
 
 import pytest
 
-from hyprial.identity.impl.device.client import http
-from hyprial.identity.interface import TransportClientError
+from mobe.core.domain.cells.kinds.user.device.client import http
+from mobe.identity.interface import TransportClientError
 from tests.identity.devices.client import support
 
 OPERATION = "11111111-1111-4111-8111-111111111111"

@@ -61,10 +61,12 @@ def _records(path: Path) -> list[dict]:
 
 def test_bootstrap_starts_with_probe_and_keeps_at02_literal(runner: Any) -> None:
     assert runner.BOOTSTRAP.startswith(runner.PROBE)
-    assert runner.BOOTSTRAP.count("'identity.impl.agents.registry')") == 1
-    assert "'identity.impl.agents.registry')" not in runner.PROBE
+    for registry in ("core.domain.cells.kinds.agent.registry", "identity.impl.agents.registry", "agents.registry"):
+        literal = f"'{registry}')"
+        assert runner.BOOTSTRAP.count(literal) == 1
+        assert literal not in runner.PROBE
     assert "_at01_note('imports-done')" in runner.BOOTSTRAP
-    assert runner.BOOTSTRAP.index("_at01_note('cli-main')") < runner.BOOTSTRAP.index("hyprial.cli.main()")
+    assert runner.BOOTSTRAP.index("_at01_note('cli-main')") < runner.BOOTSTRAP.index("mobe.cli.main()")
 
 
 def test_probe_uses_only_stdlib(runner: Any) -> None:
@@ -74,7 +76,7 @@ def test_probe_uses_only_stdlib(runner: Any) -> None:
              for alias in node.names}
     names |= {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) and node.module}
     assert names <= set(sys.stdlib_module_names), names - set(sys.stdlib_module_names)
-    assert "hyprial" not in runner.PROBE
+    assert "mobe" not in runner.PROBE
 
 
 def test_hosted_upgrade_path_installs_probe() -> None:
@@ -489,7 +491,7 @@ def timing_helpers() -> Any:
 def _start_fake(runner: Any, helpers: Any, tmp_path: Path, monkeypatch: Any, *, probe_on: bool = True) -> Any:
     monkeypatch.setattr(runner.os, "nice", lambda _increment: None)
     # 导入放慢 1.2s，保证就绪前至少有两条采样
-    tree = helpers._fake_tree(tmp_path / "tree", extra={"identity/impl/agents/registry.py": "import time\ntime.sleep(1.2)\nVALUE = 1\n"})
+    tree = helpers._fake_tree(tmp_path / "tree", extra={helpers.REGISTRY_SOURCE: "import time\ntime.sleep(1.2)\nVALUE = 1\n"})
     scenario = helpers._scenario(runner, tmp_path, tree)
     monkeypatch.setattr(runner, "ping", helpers._ready_after(runner, scenario, scenario.root / "daemon-1-timing.json"))
     if not probe_on:

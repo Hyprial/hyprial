@@ -3,20 +3,30 @@
 The literal ids below pin the formula: a change of tag, framing, hash,
 encoding or a key rule moves every default conversation and must fail here
 first.
+
+Decision (2026-12-03, product rename): the derived ids in this file were
+recorded again. The seed tags hold the product name and changed with it, by
+owner ruling (the derivation seeds follow the rename as a breaking migration,
+R2). Each new value had to agree between two sources: the renamed
+derivation, and a standard-library reference that had first reproduced
+every previous value from the source before the rename. The framing and
+the formulas did not change. The record of the re-recording is in the
+module docstring of ``tests/daemon/conversations/keys/test_frozen_keys.py``.
+Every pinned ``dc.`` id changed: each is a hash of the seed tag and the two endpoint keys.
 """
 
 from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.conversations.ids import (
+from mobe.core.domain.messaging.conversations.ids import (
     DEFAULT_CONVERSATION_PREFIX,
     default_conversation_id,
     default_conversation_seed,
     endpoint_key,
 )
-from hyprial.daemon.impl.conversations.keys import direct_endpoint
-from hyprial.kernel import (
+from mobe.core.domain.messaging.conversations.keys import direct_endpoint
+from mobe.kernel import (
     DISPATCH_SERVICE_ACTOR_NAME,
     TURN_HOOKS_ACTOR_NAME,
     canonical_agent_uri,
@@ -39,20 +49,20 @@ PINNED = (
     (
         canonical_agent_uri("op", "node-1", AGENT_ID),
         canonical_agent_uri("op", "node-1", PEER_ID),
-        "dc.n5fs7qnuxyt2bwupezrd3kuqqy",
+        "dc.zvki2ym3gsnwlmy7oq6cdadyqi",
     ),
-    (canonical_agent_uri("op", "node-1", AGENT_ID), "user:op", "dc.yxfzzbasf44op7qnmcmo2if62m"),
-    (ALPHA, BETA, "dc.quh7gwxudevchjablaf4yh6yxq"),
-    (ALPHA, "user:op", "dc.xy6aor733a6q3lphrp6gaaxmay"),
-    ("user:op", "user:ann", "dc.jtbjgasdysdos7leuf4geogie4"),
-    (DISPATCH, ALPHA, "dc.iq2c6hoykp23dhyoykao6am4ti"),
-    (HOOKS, ALPHA, "dc.jf536jauegqesml3oqt5ojmso4"),
-    ("adapter:lark:golden-lark", ALPHA, "dc.sbr3c2bdfxfxkt5gc6utcd3co4"),
-    (ALPHA, "route:golden-lark:group", "dc.ocxlv37lqyxcazemgcfayvnssi"),
-    ("adapter:op:node-1:lark", ALPHA, "dc.zwie6wf5zg7f547n36q67uotoi"),
-    (ALPHA, ALPHA, "dc.dhlrqwya3wyus6hlokhwoipula"),
-    ("system:watchdog", "worker", "dc.nmt5srrjhosroocnq5xytiwo2m"),
-    ("", "", "dc.r5dj33oxka7xjjpchbbbr2p7b4"),
+    (canonical_agent_uri("op", "node-1", AGENT_ID), "user:op", "dc.5c6td3acmf3wvxstfndgx7vuye"),
+    (ALPHA, BETA, "dc.g2w6yfpuf6etbe23dt2z5qoqdy"),
+    (ALPHA, "user:op", "dc.274nyuw5e3t2r2mjhevbzyqpse"),
+    ("user:op", "user:ann", "dc.qvmcpyb4ozxjhc5azsi4fqll6i"),
+    (DISPATCH, ALPHA, "dc.rbs6omxlp5lwdw56jn3xd4fyce"),
+    (HOOKS, ALPHA, "dc.6xclusy2j6gli67hjbipydwe5e"),
+    ("adapter:lark:golden-lark", ALPHA, "dc.baq5qs5rk77gmrrcfizdsebi7i"),
+    (ALPHA, "route:golden-lark:group", "dc.gt6doehi3uv5jjd7gllui7pd3m"),
+    ("adapter:op:node-1:lark", ALPHA, "dc.fxx4uopv5ljfe7k5jscsgzjh34"),
+    (ALPHA, ALPHA, "dc.5mtrbzp7ksw475h3qfo2w6kqnu"),
+    ("system:watchdog", "worker", "dc.toas5qj6i6usdz7zr7hqqaptxy"),
+    ("", "", "dc.skjc5rnf6pnhh7woorhv2bnh74"),
 )
 
 

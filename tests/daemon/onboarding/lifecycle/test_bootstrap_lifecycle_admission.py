@@ -7,15 +7,15 @@ import sys
 
 import pytest
 
-from hyprial.daemon.impl.onboarding.lifecycle.admission import BootstrapAdmission
-from hyprial.daemon.impl.configuration.ownership import DaemonOwnershipBusy, DaemonStateOwnershipFence
-from hyprial.identity import IdentityTransactionBusy, IdentityTransactionLock, IdentityRecordError
-from hyprial.kernel import process_birth_identity
+from mobe.core.app.onboarding.lifecycle.admission import BootstrapAdmission
+from mobe.core.app.configuration.ownership import DaemonOwnershipBusy, DaemonStateOwnershipFence
+from mobe.identity import IdentityTransactionBusy, IdentityTransactionLock, IdentityRecordError
+from mobe.kernel import process_birth_identity
 
 
 @pytest.fixture(autouse=True)
 def empty_override(monkeypatch):
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
 
 
 def test_empty_home_admission_holds_both_locks_without_starting_business(tmp_path):
@@ -80,7 +80,7 @@ def test_reaped_previous_process_admits_without_deleting_records(tmp_path):
 
 
 def test_reaped_bootstrap_record_is_removed_before_new_admission(tmp_path):
-    from hyprial.daemon.impl.onboarding.records import BootstrapRecord
+    from mobe.core.app.onboarding.records import BootstrapRecord
 
     child = subprocess.Popen(
         [sys.executable, "-c", "import sys; sys.stdin.buffer.read(1)"],
@@ -122,7 +122,7 @@ def test_unverifiable_normal_record_refuses_and_releases_locks(tmp_path, raw):
 
 
 def test_identity_is_rechecked_under_both_locks(tmp_path, monkeypatch):
-    import hyprial.daemon.impl.onboarding.lifecycle.admission as module
+    import mobe.core.app.onboarding.lifecycle.admission as module
     original = module.read_identity_admission
     calls = []
 
@@ -156,7 +156,7 @@ def test_symlink_home_does_not_create_locks_in_target(tmp_path):
 
 
 def test_live_bootstrap_record_is_rejected_without_removal(tmp_path):
-    from hyprial.daemon.impl.onboarding.records import BootstrapRecord
+    from mobe.core.app.onboarding.records import BootstrapRecord
     state = tmp_path / "state"
     record = BootstrapRecord.current(str(tmp_path / "ipc.sock"))
     record.publish(state)
@@ -188,7 +188,7 @@ def _reaped_child(tmp_path):
 
 @pytest.mark.parametrize("with_record", [True, False])
 def test_dead_bootstrap_marker_and_record_are_reaped_then_admitted(tmp_path, with_record):
-    from hyprial.daemon.impl.onboarding.records import BootstrapRecord
+    from mobe.core.app.onboarding.records import BootstrapRecord
 
     pid, birth = _reaped_child(tmp_path)
     state = tmp_path / "state"
@@ -204,7 +204,7 @@ def test_dead_bootstrap_marker_and_record_are_reaped_then_admitted(tmp_path, wit
 
 
 def test_live_bootstrap_marker_refuses_and_keeps_both_records(tmp_path):
-    from hyprial.daemon.impl.onboarding.records import BootstrapRecord
+    from mobe.core.app.onboarding.records import BootstrapRecord
 
     state = tmp_path / "state"
     state.mkdir()
@@ -224,7 +224,7 @@ def test_bootstrap_marker_with_a_reused_pid_is_reaped_then_admitted(tmp_path, wi
     """Decision (KP-079): a different birth at the recorded pid proves the recorded
     bootstrap process is gone (births are unique per process start), so the stale
     records are reaped under the held locks; nothing is adopted or signalled."""
-    from hyprial.daemon.impl.onboarding.records import BootstrapRecord
+    from mobe.core.app.onboarding.records import BootstrapRecord
 
     state = tmp_path / "state"
     state.mkdir()
@@ -239,7 +239,7 @@ def test_bootstrap_marker_with_a_reused_pid_is_reaped_then_admitted(tmp_path, wi
 
 
 def test_bootstrap_record_alone_with_a_reused_pid_is_reaped(tmp_path):
-    from hyprial.daemon.impl.onboarding.records import BootstrapRecord
+    from mobe.core.app.onboarding.records import BootstrapRecord
 
     state = tmp_path / "state"
     state.mkdir()
@@ -250,7 +250,7 @@ def test_bootstrap_record_alone_with_a_reused_pid_is_reaped(tmp_path):
 
 
 def test_bootstrap_marker_when_birth_identities_are_unreadable_still_refuses(tmp_path, monkeypatch):
-    from hyprial.daemon.impl.onboarding import processes
+    from mobe.core.app.onboarding import processes
 
     state = tmp_path / "state"
     state.mkdir()
@@ -291,7 +291,7 @@ def test_bootstrap_marker_without_a_birth_identity_refuses(tmp_path, birth):
 
 
 def test_bootstrap_marker_disagreeing_with_the_bootstrap_record_refuses(tmp_path):
-    from hyprial.daemon.impl.onboarding.records import BootstrapRecord
+    from mobe.core.app.onboarding.records import BootstrapRecord
 
     pid, birth = _reaped_child(tmp_path)
     state = tmp_path / "state"

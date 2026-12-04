@@ -171,10 +171,10 @@ async function runLarkUnbindBrowser(gui, daemon, evidenceDir, actors) {
 
 test('actual CLI real-daemon Connections page conditionally unbinds Lark', { timeout: 300_000 }, async () => {
   if (!driverEnabled('daemon')) {
-    recordNotRun('actual-cli lark-unbind', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli lark-unbind', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-lark-unbind-', async (root) => {
+  await withRoot('mobe-gui-lark-unbind-', async (root) => {
     let daemon = null;
     let gui = null;
     try {
@@ -244,7 +244,7 @@ test('actual CLI real-daemon Connections page conditionally unbinds Lark', { tim
       daemon.dropScenario = 'none';
       await bindViaCell(daemon.upstreamPath, daemon.actors.expected);
       gui = await startActualGui({ root, driver: 'daemon' });
-      const evidenceDir = process.env.HYPRIAL_LARK_EVIDENCE_DIR
+      const evidenceDir = process.env.MOBE_LARK_EVIDENCE_DIR
         ?? join(tmpdir(), `gui-rel-d-lark-e1-${process.pid}`);
       const evidence = await runLarkUnbindBrowser(gui, daemon, evidenceDir, {
         adapter,

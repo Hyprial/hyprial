@@ -55,8 +55,8 @@ def _program(
     return textwrap.dedent(
         f"""
         import queue, threading, sys
-        import hyprial.daemon.impl.application as app
-        import hyprial.daemon.impl.application.shutdown as shutdown_mod
+        import mobe.core.app.application as app
+        import mobe.core.app.application.shutdown as shutdown_mod
 
         # The exit-backstop budget lives with the shutdown cluster since the
         # application split; DaemonApplication itself stays on the package.
@@ -211,7 +211,7 @@ def test_the_stacks_survive_the_restart_that_the_stall_itself_triggers(
 
     assert result.returncode == _EXIT_CODE_STUCK, result.stderr[-800:]
 
-    from hyprial.daemon.impl.processes.shutdown_stall import stall_dump_path
+    from mobe.core.app.processes.shutdown_stall import stall_dump_path
 
     dump = Path(str(stall_dump_path(state_dir)))
     assert dump.exists(), (
@@ -256,7 +256,7 @@ def test_a_healthy_exit_leaves_no_thread_dump_behind(tmp_path: Any) -> None:
         "when there was nothing to force"
     )
 
-    from hyprial.daemon.impl.processes.shutdown_stall import stall_dump_path
+    from mobe.core.app.processes.shutdown_stall import stall_dump_path
 
     assert not Path(str(stall_dump_path(state_dir))).exists(), (
         "a clean shutdown wrote a stall dump; on this build every restart "
@@ -276,8 +276,8 @@ def test_an_embedded_daemon_does_not_arm_a_process_wide_watchdog() -> None:
     thirty-second subprocess budget.  The diagnostic became the disturbance.
     """
 
-    import hyprial.daemon.impl.application as app
-    import hyprial.daemon.impl.application.startup as startup_mod
+    import mobe.core.app.application as app
+    import mobe.core.app.application.startup as startup_mod
 
     armed: list[str] = []
 
@@ -315,12 +315,12 @@ def test_run_arms_backstop_before_a_blocked_close(close_stage: str) -> None:
         import threading
         import sys
         from types import SimpleNamespace
-        from hyprial.daemon.impl.application.startup import _StartupMixin
-        from hyprial.daemon.impl.application.shutdown import _ShutdownMixin
-        import hyprial.daemon.impl.application.startup as startup
-        from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-        from hyprial.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
-        from hyprial.daemon.impl.composition.domains import AgentSessionDomains
+        from mobe.core.app.application.startup import _StartupMixin
+        from mobe.core.app.application.shutdown import _ShutdownMixin
+        import mobe.core.app.application.startup as startup
+        from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
+        from mobe.core.runtime.harness.actor.facade import HarnessRuntimeFacade
+        from mobe.core.app.composition.domains import AgentSessionDomains
 
         stage = CLOSE_STAGE
         startup.TEARDOWN_BUDGETED_SECONDS = 0.2 if stage == "generic" else 6.0
@@ -395,7 +395,7 @@ def test_rearm_supersedes_old_timer_and_new_timer_still_fires() -> None:
         """
         import threading
         import time
-        from hyprial.daemon.impl.application.shutdown import _ShutdownMixin
+        from mobe.core.app.application.shutdown import _ShutdownMixin
 
         class Stub(_ShutdownMixin):
             _owns_process_exit = True
@@ -427,6 +427,6 @@ def test_the_knobs_this_test_overrides_still_exist(attribute: str) -> None:
     real budget instead -- passing for the wrong reason, or timing out for one.
     """
 
-    import hyprial.daemon.impl.application.shutdown as app
+    import mobe.core.app.application.shutdown as app
 
     assert isinstance(getattr(app, attribute), (int, float))

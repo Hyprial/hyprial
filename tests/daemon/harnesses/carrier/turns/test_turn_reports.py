@@ -15,15 +15,15 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.wiring.reply_reminder_hooks import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.wiring.reply_reminder_hooks import (
     wire_reply_reminder_hooks,
 )
-from hyprial.daemon.impl.hooks import DaemonHookService
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.kernel import DaemonRequestError, HookBus, canonical_agent_uri
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _daemon_dependencies
+from mobe.core.app.hooks import DaemonHookService
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.kernel import DaemonRequestError, HookBus, canonical_agent_uri
+from mobe.core.app.daemon_wiring import daemon_dependencies as _daemon_dependencies
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
 NODE = "wp5a-turns"
@@ -491,7 +491,7 @@ def test_started_dedup_is_per_session_and_report(actor_host, tmp_path: Path) -> 
 def test_a_new_runtime_needs_no_contract_change(actor_host, tmp_path: Path) -> None:
     """K8: an unknown runtime works through the same neutral contract."""
 
-    from hyprial.daemon.impl.harnesses.carrier.contract import (
+    from mobe.core.runtime.harness.carrier.contract import (
         IPC_SESSION_TURN_ENDED,
         IPC_SESSION_TURN_STARTED,
     )

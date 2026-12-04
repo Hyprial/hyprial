@@ -1,7 +1,7 @@
 # Decision record (file header; no inline comments by repository rule):
 # - P6 pinned the create_engine seam, S moved the shipped default, and P8
-#   removed the pykka backend: an unset HYPRIAL_ACTOR_BACKEND selects the
-#   native engine over hyprial._core.actors, explicit reference-abi serves the
+#   removed the pykka backend: an unset MOBE_ACTOR_BACKEND selects the
+#   native engine over mobe._core.actors, explicit reference-abi serves the
 #   same port from the packaged pure-Python ABI engine, and a missing or
 #   foreign native module fails closed. Every case goes through create_engine,
 #   not a backend constructor, so the selector and the adapter are exercised
@@ -25,7 +25,7 @@ from collections.abc import Callable
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import (
+from mobe.core.engine import (
     ActorAdmissionError,
     ActorEvent,
     ActorEventKind,
@@ -37,16 +37,16 @@ from hyprial.kernel.impl.actor_runtime import (
     STATE_AUTHORITY,
     SupervisionPolicy,
 )
-from hyprial.kernel.impl.actor_runtime.backends.abi import AbiEngine
-from hyprial.kernel.impl.actor_runtime.backends.native import (
+from mobe.core.engine.backends.abi import AbiEngine
+from mobe.core.engine.backends.native import (
     NATIVE_MODULE,
     ActorBackendUnavailableError,
 )
-from hyprial.kernel.impl.actor_runtime.port import (
+from mobe.core.engine.port import (
     ActorEngineConfig,
     create_engine,
 )
-from hyprial.kernel.impl.actor_runtime.port.config import (
+from mobe.core.engine.port.config import (
     ACTOR_BACKENDS,
     ACTOR_BACKEND_ENV,
     DEFAULT_ACTOR_BACKEND,
@@ -299,9 +299,9 @@ def _fake_native_module(version: object = 1) -> types.ModuleType:
 
 
 def _install_native(monkeypatch: pytest.MonkeyPatch, module: object) -> None:
-    package = types.ModuleType("hyprial._core")
+    package = types.ModuleType("mobe._core")
     package.__path__ = []
-    monkeypatch.setitem(sys.modules, "hyprial._core", package)
+    monkeypatch.setitem(sys.modules, "mobe._core", package)
     monkeypatch.setitem(sys.modules, NATIVE_MODULE, module)
 
 
@@ -340,7 +340,7 @@ def test_native_backend_missing_extension_fails_closed(
         create_engine(_config())
     assert NATIVE_MODULE in str(missing.value)
     assert "fail closed" in str(missing.value)
-    assert "HYPRIAL_BUILD_NATIVE=1 uv sync --reinstall-package hyprial" in str(missing.value)
+    assert "MOBE_BUILD_NATIVE=1 uv sync --reinstall-package mobe" in str(missing.value)
 
 
 def test_native_backend_rejects_a_foreign_abi(

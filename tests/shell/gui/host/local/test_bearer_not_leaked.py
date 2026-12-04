@@ -14,9 +14,9 @@ import json
 import signal
 import threading
 
-from hyprial.shell.impl.gui.host import __main__ as host_main
-from hyprial.shell.impl.gui.host.app import HostApp
-from hyprial.shell.impl.gui.host.local import LocalDaemon
+from mobe.gui.host import __main__ as host_main
+from mobe.gui.host.app import HostApp
+from mobe.gui.host.local import LocalDaemon
 from tests.shell.gui.host.local.support import world
 from tests.shell.gui.host.local.test_serve_local import RUN_BOUND_SECONDS, arguments, launcher_environment
 from tests.shell.request_http.rebind.support import OWNER, write_home
@@ -64,7 +64,7 @@ def test_neither_bearer_reaches_the_host_output_across_a_rebind(tmp_path, monkey
 
     assert not bound_fired.is_set() and code == 0, captured.err
     assert len(tokens) == 2 and tokens[0] != tokens[1] and all(len(token) >= 16 for token in tokens)
-    ready = [line for line in captured.out.splitlines() if line.startswith("HYPRIAL_GUI_READY ")]
+    ready = [line for line in captured.out.splitlines() if line.startswith("MOBE_GUI_READY ")]
     assert len(ready) == 1 and json.loads(ready[0].split(" ", 1)[1])["driver"] == "daemon"
     for token in tokens:
         assert token not in captured.out

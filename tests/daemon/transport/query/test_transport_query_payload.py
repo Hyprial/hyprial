@@ -12,7 +12,7 @@ import time
 import pytest
 import zenoh
 
-from hyprial.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.transport.transport import KeySpace, ZenohConfig, ZenohTransport
 
 
 def _port() -> int:
@@ -23,9 +23,9 @@ def _port() -> int:
 
 @pytest.fixture(autouse=True)
 def isolated_transport_environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _pair() -> tuple[ZenohTransport, ZenohTransport]:
@@ -47,7 +47,7 @@ def test_query_can_reply_from_another_thread_after_direct_callback_returns() -> 
     """A Query owns its lifetime until drop, not until its callback returns."""
 
     owner, observer = _pair()
-    key = "hyprial/test/query-lifetime/reply"
+    key = "mobe/test/query-lifetime/reply"
     handed_off: queue.Queue[object] = queue.Queue()
 
     def hand_off(query: object) -> None:
@@ -90,7 +90,7 @@ def test_query_can_reply_from_another_thread_after_direct_callback_returns() -> 
 
 def test_query_dropped_after_direct_callback_returns_completes_without_reply() -> None:
     owner, observer = _pair()
-    key = "hyprial/test/query-lifetime/drop"
+    key = "mobe/test/query-lifetime/drop"
     handed_off: queue.Queue[object] = queue.Queue()
     registration = owner._session.declare_queryable(
         key,
@@ -120,8 +120,8 @@ def test_query_dropped_after_direct_callback_returns_completes_without_reply() -
 def test_orgfs_keys_are_canonical_and_reject_unsafe_segments() -> None:
     keys = KeySpace()
 
-    assert keys.orgfs_blob("a" * 64) == f"hyprial/v1/org/fs/blob/{'a' * 64}"
-    assert keys.orgfs_announce("node") == "hyprial/v1/org/fs/announce/node"
+    assert keys.orgfs_blob("a" * 64) == f"mobe/v1/org/fs/blob/{'a' * 64}"
+    assert keys.orgfs_announce("node") == "mobe/v1/org/fs/announce/node"
 
     with pytest.raises(ValueError):
         keys.orgfs_announce("node/with-slash")
@@ -212,13 +212,13 @@ def test_callback_registrations_do_not_create_one_python_thread_each() -> None:
     query_worker_baseline = {
         thread.ident
         for thread in threading.enumerate()
-        if thread.name.startswith("hyprial-zenoh-query-")
+        if thread.name.startswith("mobe-zenoh-query-")
     }
     registrations = []
     received = [threading.Event() for _ in range(12)]
     try:
         for index, event in enumerate(received):
-            key = f"hyprial/test/callback-thread/{index}"
+            key = f"mobe/test/callback-thread/{index}"
             registrations.append(
                 owner.subscribe(key, lambda _sample, ready=event: ready.set())
             )
@@ -232,7 +232,7 @@ def test_callback_registrations_do_not_create_one_python_thread_each() -> None:
         # link; this is setup convergence, not the thread-release deadline.
         time.sleep(0.3)
         for index, event in enumerate(received):
-            key = f"hyprial/test/callback-thread/{index}"
+            key = f"mobe/test/callback-thread/{index}"
             observer.put(key, b"sample")
             assert event.wait(2.0)
             assert [sample.payload for sample in observer.get(key, timeout=2.0)] == [
@@ -249,7 +249,7 @@ def test_callback_registrations_do_not_create_one_python_thread_each() -> None:
         query_workers = {
             thread.ident
             for thread in threading.enumerate()
-            if thread.name.startswith("hyprial-zenoh-query-")
+            if thread.name.startswith("mobe-zenoh-query-")
             and thread.ident not in query_worker_baseline
         }
         assert len(query_workers) == 4
@@ -276,7 +276,7 @@ def test_callback_registrations_do_not_create_one_python_thread_each() -> None:
         live_query_workers = {
             thread.ident
             for thread in threading.enumerate()
-            if thread.name.startswith("hyprial-zenoh-query-")
+            if thread.name.startswith("mobe-zenoh-query-")
         }
         if live_query_workers <= query_worker_baseline:
             break
@@ -286,8 +286,8 @@ def test_callback_registrations_do_not_create_one_python_thread_each() -> None:
 
 def test_slow_query_handler_does_not_stall_subscriber_on_same_session() -> None:
     owner, observer = _pair()
-    query_key = "hyprial/test/query-stall"
-    sample_key = "hyprial/test/query-stall/sample"
+    query_key = "mobe/test/query-stall"
+    sample_key = "mobe/test/query-stall/sample"
     handler_entered = threading.Event()
     sample_received = threading.Event()
 
@@ -339,7 +339,7 @@ def test_handler_exception_is_logged_and_queryable_survives(caplog) -> None:
     registration = owner.declare_query_handler(key, handler)
     try:
         time.sleep(0.3)
-        with caplog.at_level("ERROR", logger="hyprial.transport.zenoh"):
+        with caplog.at_level("ERROR", logger="mobe.transport.zenoh"):
             assert observer.query(key, b"first", timeout=0.5) == []
         assert "orgfs query handler failed" in caplog.text
 

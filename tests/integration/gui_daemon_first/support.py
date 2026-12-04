@@ -1,9 +1,9 @@
-"""Real ``hyprial gui`` hosts beside a real bootstrap daemon.
+"""Real ``mobe gui`` hosts beside a real bootstrap daemon.
 
 Decision: daemon-first-z6a-child-support-20261117, moved to the one-process host
 by 2822 B4.  The daemon is the controlled identity entry of ``daemon_lifecycle``
 (a login commits an owner without a network issuer); the host is the unmodified
-``hyprial gui --no-open --json --port 0 --stdin-stop`` command on the same
+``mobe gui --no-open --json --port 0 --stdin-stop`` command on the same
 isolated home, which serves the request-http dispatch in its own process.  A test
 reaches it as a browser does: the launch grant opens a session, and every call
 carries that session's cookies, CSRF and view proof.  The old child's ``server.json``
@@ -65,19 +65,19 @@ ISSUER = "https://issuer.example.test"
 HOST_SHIM = r'''
 import sys
 from pathlib import Path
-from hyprial.shell.impl.gui.install import launch, resources
+from mobe.gui.install import launch, resources
 
 assets = Path(sys.argv.pop(1))
 launch.installed_asset_root = lambda: assets
 resources.installed_asset_root = lambda: assets
-from hyprial.cli import main
+from mobe.cli import main
 
 sys.exit(main())
 '''
 
 
 class HostGui:
-    """One real ``hyprial gui --no-open --json --port 0 --stdin-stop`` and its one host.
+    """One real ``mobe gui --no-open --json --port 0 --stdin-stop`` and its one host.
 
     Used as a context manager: leaving it stops the launcher through its stdin
     and then kills only the processes whose pid and birth identity were
@@ -203,10 +203,10 @@ class HostSession:
     def headers(self) -> dict[str, str]:
         return {
             "Cookie": self.cookies,
-            "X-Hyprial-View": str(self.opened["view"]),
-            "X-Hyprial-Generation": str(self.opened["generation"]),
-            "X-Hyprial-Csrf": str(self.opened["csrf"]),
-            "X-Hyprial-Catalog-Digest": str(self.opened["catalog"]["digest"]),
+            "X-Mobe-View": str(self.opened["view"]),
+            "X-Mobe-Generation": str(self.opened["generation"]),
+            "X-Mobe-Csrf": str(self.opened["csrf"]),
+            "X-Mobe-Catalog-Digest": str(self.opened["catalog"]["digest"]),
         }
 
     def call(self, method: str, body: dict | None = None, *, headers: dict[str, str] | None = None) -> tuple[int, Any]:
@@ -266,31 +266,31 @@ def assert_unavailable(status: int, payload: Any) -> None:
 GUI_CHILD = r'''
 import sys
 from pathlib import Path
-from hyprial.shell.impl.gui.install import launch as target_launch
+from mobe.gui.install import launch as target_launch
 
 root = Path(sys.argv[1])
 target_launch.installed_asset_root = lambda: root
-from hyprial.cli import main
+from mobe.cli import main
 
-sys.argv = ["hyprial", "gui", "--no-open", "--json", "--port", sys.argv[2]]
+sys.argv = ["mobe", "gui", "--no-open", "--json", "--port", sys.argv[2]]
 main()
 '''
 STARTUP_SECONDS = 120.0
 
 
 def wheel_assets(root: Path) -> Path:
-    from hyprial.shell.impl.gui.install import resources
+    from mobe.gui.install import resources
 
     directory = root / "wheel-gui"
     directory.mkdir()
-    (directory / "index.html").write_text("<!doctype html><title>Hyprial</title>\n", encoding="utf-8")
+    (directory / "index.html").write_text("<!doctype html><title>mobe</title>\n", encoding="utf-8")
     resources.write_manifest(
         directory,
         resources.build_manifest(
             directory,
             package_version="0.0.0",
             source_commit="d" * 40,
-            source_remote="https://example.invalid/hyprial",
+            source_remote="https://example.invalid/mobe",
             gui_version="0.0.0",
         ),
     )
@@ -342,7 +342,7 @@ def read_record(command: GuiCommand, stderr_path: Path) -> dict:
 
 
 class GuiCommand:
-    """One ``hyprial gui`` launcher and every process it started, identified by pid and birth.
+    """One ``mobe gui`` launcher and every process it started, identified by pid and birth.
 
     The static host runs in its own session, so killing the launcher's process
     group does not reach it.  ``snapshot`` records the launcher's descendants

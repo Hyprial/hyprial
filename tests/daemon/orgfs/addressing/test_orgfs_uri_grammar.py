@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.configuration.identity import classify_target_identity
-from hyprial.kernel.impl.primitives.uri import (
+from mobe.core.app.configuration.identity import classify_target_identity
+from mobe.kernel.impl.primitives.uri import (
     OrgfsWebNetwork,
     canonical_orgfs_uri,
     delivery_address_error,

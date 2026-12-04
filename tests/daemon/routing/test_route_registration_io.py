@@ -6,11 +6,11 @@ from dataclasses import dataclass
 
 import pytest
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.correlation.correlation import CompletionReceipt, CorrelationEventRouter
-from hyprial.kernel import LifecycleMutationRequest
-from hyprial.daemon.impl.network.route_ports import DropRouteCommand, EnsureRouteCommand, RouteSpec
-from hyprial.daemon.impl.route_registration import (
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.core.app.correlation.correlation import CompletionReceipt, CorrelationEventRouter
+from mobe.kernel import LifecycleMutationRequest
+from mobe.core.edge.adapters.transport.network.route_ports import DropRouteCommand, EnsureRouteCommand, RouteSpec
+from mobe.core.app.route_registration import (
     RouteCommandError,
     RouteRegistrationClient,
     RouteRegistrationIo,

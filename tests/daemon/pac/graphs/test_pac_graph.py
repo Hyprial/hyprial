@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     PAC_EDGE_EXISTS,
     PAC_EDGE_INVALID,
     PAC_GRAPH_FORWARD_CYCLE,
@@ -28,8 +28,8 @@ from hyprial.identity import (
     PAC_PRINCIPAL_SHAPE_INVALID,
     PacError,
 )
-from hyprial.daemon.impl.pac.graphs.edits import add_edge, add_node, create_graph, show_graph
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.graphs.edits import add_edge, add_node, create_graph, show_graph
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 from tests.support.pac.builders import ALLEN_BACK, ALLEN_FORWARD, ALLEN_OWNERS, build_allen_graph
 
 __all__ = ["ALLEN_OWNERS", "build_allen_graph"]
@@ -39,7 +39,7 @@ __all__ = ["ALLEN_OWNERS", "build_allen_graph"]
 def state_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     state = tmp_path / "state"
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("HARNESS_STATE_DIR", raising=False)
     (tmp_path / "home").mkdir(exist_ok=True)
     return state
@@ -53,7 +53,7 @@ def state_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_create_then_edits_then_show_restates_the_whole_graph(
     state_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store, graph_id = build_allen_graph(state_dir)
     try:
         raw = sqlite3.connect(default_database_path(state_dir))
@@ -108,7 +108,7 @@ def test_create_then_edits_then_show_restates_the_whole_graph(
 
 
 def test_cas_conflict_refuses_a_stale_edit(state_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         head = create_graph(store, name="cas", created_by="user:allen")
@@ -144,7 +144,7 @@ def test_cas_conflict_refuses_a_stale_edit(state_dir: Path, monkeypatch: pytest.
 def test_stale_editor_after_commit_gets_version_conflict_for_add_node(
     state_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         graph_id = create_graph(store, name="stale-node", created_by="user:allen")["graphId"]
@@ -175,7 +175,7 @@ def test_stale_editor_after_commit_gets_version_conflict_for_add_node(
 def test_stale_editor_after_commit_gets_version_conflict_for_add_edge(
     state_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         graph_id = create_graph(store, name="stale-edge", created_by="user:allen")["graphId"]
@@ -210,7 +210,7 @@ def test_stale_editor_after_commit_gets_version_conflict_for_add_edge(
 
 
 def test_concurrent_same_expect_version_exactly_one_wins(state_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         head = create_graph(store, name="race", created_by="user:allen")
@@ -277,7 +277,7 @@ def test_concurrent_same_expect_version_exactly_one_wins(state_dir: Path, monkey
 def test_operation_key_replay_survives_store_restart(
     state_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     path = default_database_path(state_dir)
     store = PacGraphStore(path)
     first = create_graph(
@@ -330,7 +330,7 @@ def test_operation_key_replay_with_a_different_principal_is_refused(
     ``--by`` under a known key is a structured refusal, never a silent
     re-bind and never a second graph."""
 
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         first = create_graph(
@@ -362,7 +362,7 @@ def test_operation_key_replay_with_a_different_principal_is_refused(
 def test_concurrent_same_operation_key_returns_one_durable_graph(
     state_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     path = default_database_path(state_dir)
     PacGraphStore(path).close()  # migrate before the concurrent open race
     barrier = threading.Barrier(4)
@@ -421,7 +421,7 @@ def test_concurrent_same_operation_key_returns_one_durable_graph(
 def test_forward_edge_closing_a_loop_is_rejected(state_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A back edge that forgot to declare itself is a forward cycle — the
     exact shape spec ① rejects (环只由 back 边表达)."""
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         graph_id = create_graph(store, name="cycle", created_by="user:allen")["graphId"]
@@ -456,7 +456,7 @@ def test_forward_cycle_is_rejected_even_through_a_convergence_node(
     one that closes through a convergence node.  A node visited in two
     rounds is two nodes, never a forward re-entry edge."""
 
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         graph_id = create_graph(store, name="convergence-cycle", created_by="user:allen")["graphId"]
@@ -490,7 +490,7 @@ def test_forward_cycle_is_rejected_even_through_a_convergence_node(
 
 
 def test_self_edge_is_rejected(state_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         graph_id = create_graph(store, name="self", created_by="user:allen")["graphId"]
@@ -511,8 +511,8 @@ def test_bare_owner_names_are_rejected_at_the_write_boundary(
     name reaching the boundary is a caller defect (resolution happens BEFORE
     it), rejected with the shape code and zero writes."""
 
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
-    monkeypatch.setenv("HYPRIAL_HOME", str(state_dir.parent / "home"))
+    monkeypatch.setenv("MOBE_OWNER", "allen")
+    monkeypatch.setenv("MOBE_HOME", str(state_dir.parent / "home"))
     store = PacGraphStore(default_database_path(state_dir))
     try:
         graph_id = create_graph(store, name="owners", created_by="user:allen")["graphId"]
@@ -549,7 +549,7 @@ def test_foreign_agent_uri_is_storable_without_local_knowledge(
     """D1 §1.3 (T2): a fully-specified URI this node does NOT know is a legal
     owner -- legality is shape, never local registration or reachability."""
 
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         graph_id = create_graph(store, name="foreign", created_by="user:allen")["graphId"]
@@ -584,7 +584,7 @@ def test_owner_stored_as_full_principal_uri(
     replaces the old short-name rule for PAC owners); actor_name stays a
     local short name."""
 
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store, graph_id = build_allen_graph(state_dir)
     try:
         for node in store.nodes(graph_id):
@@ -598,7 +598,7 @@ def test_owner_stored_as_full_principal_uri(
 def test_actor_and_end_nodes_store_owned_identity_and_references_only(
     state_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         graph_id = create_graph(store, name="actor-shape", created_by="user:allen")["graphId"]
@@ -650,7 +650,7 @@ def test_actor_and_end_nodes_store_owned_identity_and_references_only(
 def test_actor_shape_and_global_run_ownership_are_enforced(
     state_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         first = create_graph(store, name="first", created_by="user:allen")["graphId"]
@@ -708,7 +708,7 @@ def test_actor_shape_and_global_run_ownership_are_enforced(
 def test_capability_requirements_are_typed_node_data(
     state_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         graph_id = create_graph(store, name="requires", created_by="user:allen")["graphId"]
@@ -745,7 +745,7 @@ def test_capability_requirements_are_typed_node_data(
 def test_brief_ref_is_a_bounded_single_line_reference(
     state_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         graph_id = create_graph(store, name="refs", created_by="user:allen")["graphId"]
@@ -795,7 +795,7 @@ def test_brief_ref_is_a_bounded_single_line_reference(
 def test_pac_database_is_a_separate_file_from_v1(
     state_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store, graph_id = build_allen_graph(state_dir)
     try:
         assert default_database_path(state_dir).name == "pac-graph.sqlite3"
@@ -808,7 +808,7 @@ def test_pac_database_is_a_separate_file_from_v1(
 
 
 def test_missing_graph_missing_node_duplicate_shapes(state_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     store = PacGraphStore(default_database_path(state_dir))
     try:
         with pytest.raises(PacError) as raised:

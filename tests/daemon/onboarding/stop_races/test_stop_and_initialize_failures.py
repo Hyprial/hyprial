@@ -12,9 +12,9 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.bootstrap import wire as wire_module
-from hyprial.daemon.impl.onboarding.operations import OperationService
-from hyprial.kernel import RequestPortError, daemon_request_once, ipc_errors
+from mobe.core.app.application.onboarding.bootstrap import wire as wire_module
+from mobe.core.app.onboarding.operations import OperationService
+from mobe.kernel import RequestPortError, daemon_request_once, ipc_errors
 
 from tests.daemon.onboarding.wire.wire_support import OWNER, assert_home_released
 

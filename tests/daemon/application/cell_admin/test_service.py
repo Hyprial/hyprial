@@ -8,17 +8,17 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application.actors.cell_admin import (
+from mobe.core.app.application.actors.cell_admin import (
     get_agent_cell,
     update_agent_cell,
 )
-from hyprial.daemon.impl.cells.actor import (
+from mobe.core.domain.cells.actor import (
     CellActorMemberSnapshot,
     CellActorSnapshot,
     CellActorState,
     CellMemberPhase,
 )
-from hyprial.daemon.impl.cells.model import (
+from mobe.core.domain.cells.model import (
     Cell,
     CellBinding,
     CellError,
@@ -26,9 +26,9 @@ from hyprial.daemon.impl.cells.model import (
     CellPermissions,
     CellScope,
 )
-from hyprial.daemon.impl.cells.ports import CellRuntimeHealth
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.kernel import (
+from mobe.core.domain.cells.ports import CellRuntimeHealth
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.kernel import (
     DaemonRequestError,
     canonical_agent_uri,
     ipc_errors,
@@ -207,8 +207,8 @@ def _make_app(
         capabilities={},
     )
     user_agent = SimpleNamespace(
-        actor="hyprial-user",
-        uri=canonical_agent_uri("alice", "node-1", "hyprial-user"),
+        actor="mobe-user",
+        uri=canonical_agent_uri("alice", "node-1", "mobe-user"),
         agent_id=USER_AGENT_ID,
         cell_id=USER_CELL_ID,
         owner=OWNER,
@@ -224,7 +224,7 @@ def _make_app(
         return SimpleNamespace(facade=facade)
 
     app = SimpleNamespace(
-        agents=_FakeAgents({"worker": agent, AGENT_URI: agent, "hyprial-user": user_agent}),
+        agents=_FakeAgents({"worker": agent, AGENT_URI: agent, "mobe-user": user_agent}),
         _cell_runtime=runtime,
         _cell_actor_registry=_FakeActorRegistry({CELL_ID: snapshot} if snapshot else {}),
         _require_orgfs_runtime=require_orgfs,
@@ -508,7 +508,7 @@ def test_a_cell_with_the_user_template_is_held_to_the_user_agent_allow_list() ->
         authority=OWNER,
         scope=CellScope.of_org(),
         binding=CellBinding.subject(USER_AGENT_ID),
-        name="hyprial-user",
+        name="mobe-user",
         members=(),
         params={"agent.role": "user", "agent.template": "user"},
         revision=1,
@@ -517,13 +517,13 @@ def test_a_cell_with_the_user_template_is_held_to_the_user_agent_allow_list() ->
     )
     app._cell_runtime._cells[USER_CELL_ID] = user_cell
 
-    assert get_agent_cell(app, {"name": "hyprial-user"})["cell"]["cellId"] == USER_CELL_ID
+    assert get_agent_cell(app, {"name": "mobe-user"})["cell"]["cellId"] == USER_CELL_ID
 
     with pytest.raises(DaemonRequestError) as update_user:
         update_agent_cell(
             app,
             {
-                "name": "hyprial-user",
+                "name": "mobe-user",
                 "expectedRevision": 1,
                 "members": [],
                 "params": {},

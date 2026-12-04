@@ -16,9 +16,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application.actors.sessions import route_retry as routes_module
-from hyprial.daemon.impl.application.actors.sessions.routes import _SessionRoutesMixin
-from hyprial.daemon.impl.route_registration import (
+from mobe.core.app.application.actors.sessions import route_retry as routes_module
+from mobe.core.app.application.actors.sessions.routes import _SessionRoutesMixin
+from mobe.core.app.route_registration import (
     RouteCommandError,
     RouteRegistrationClient,
 )

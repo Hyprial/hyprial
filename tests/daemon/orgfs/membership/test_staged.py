@@ -7,7 +7,7 @@ import json
 import pytest
 from pycrdt import Array, Doc, Map, Text
 
-from hyprial.daemon.impl.orgfs.membership import (
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import (
     StagedDoc,
     decode_vector,
     doc_kind,
@@ -170,8 +170,8 @@ def test_staged_export_round_trips() -> None:
 def test_materialize_tree_matches_tree_document_on_random_moves() -> None:
     import random
 
-    from hyprial.daemon.impl.orgfs.document.model import TreeDocument
-    from hyprial.daemon.impl.orgfs.membership import materialize_tree, tree_paths
+    from mobe.core.edge.adapters.storage.replicated_spaces.document.model import TreeDocument
+    from mobe.core.edge.adapters.storage.replicated_spaces.membership import materialize_tree, tree_paths
 
     for seed in range(40):
         rng = random.Random(seed)
@@ -235,8 +235,8 @@ def _cycle_tree_update() -> bytes:
 
 
 def test_admission_and_facade_give_the_same_paths_for_a_merged_cycle() -> None:
-    from hyprial.daemon.impl.orgfs.document.coordinator.registry import StateTree
-    from hyprial.daemon.impl.orgfs.membership import tree_paths
+    from mobe.core.edge.adapters.storage.replicated_spaces.document.coordinator.registry import StateTree
+    from mobe.core.edge.adapters.storage.replicated_spaces.membership import tree_paths
 
     update = _cycle_tree_update()
     facade = StateTree(client_id=9, update=update).materialize()
@@ -249,7 +249,7 @@ def test_admission_and_facade_give_the_same_paths_for_a_merged_cycle() -> None:
 
 @pytest.mark.parametrize("loser", ["root", "x"])
 def test_break_cycles_terminates_when_the_root_row_is_in_the_cycle(loser) -> None:
-    from hyprial.daemon.impl.orgfs.membership import break_cycles
+    from mobe.core.edge.adapters.storage.replicated_spaces.membership import break_cycles
 
     placed = {
         "root": {"node_id": "root", "parent": "x", "name": ""},

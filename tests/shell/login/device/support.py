@@ -1,16 +1,20 @@
-"``hyprial login`` identity stage against the in-repo fake OIDC (login U2).\n\nEvery test runs the real flow over a real threaded ``http.server``\n(``tests/fixtures/network/fake_oidc.py``) with only the *clock* injected where the\nassertion is about rhythm (T4) — everything else is real HTTP on loopback.\n\n⚠️ The autouse home fixture sets ``HYPRIAL_OWNER``; step 7 of the flow treats a\nnon-empty *different* override as fatal, so every test here clears or\nmatches it explicitly (``monkeypatch.setenv``/``delenv``) — the spec's\nfixture reminder, honored per-test instead of trusted silently.\n"
+"``mobe login`` identity stage against the in-repo fake OIDC (login U2).\n\nEvery test runs the real flow over a real threaded ``http.server``\n(``tests/fixtures/network/fake_oidc.py``) with only the *clock* injected where the\nassertion is about rhythm (T4) — everything else is real HTTP on loopback.\n\n⚠️ The autouse home fixture sets ``MOBE_OWNER``; step 7 of the flow treats a\nnon-empty *different* override as fatal, so every test here clears or\nmatches it explicitly (``monkeypatch.setenv``/``delenv``) — the spec's\nfixture reminder, honored per-test instead of trusted silently.\n\nThe issuer host the T13 tripwire looks for is read from the default profile\nrather than typed here, so the tripwire follows a reviewed change of that host\nand keeps naming the host the login code must not type.\n"
 
 from __future__ import annotations
 
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'tests/fixtures'))
 
 
-from hyprial.daemon.impl.configuration.network_profile import NetworkProfile
-from hyprial.shell.impl.login.flow import (
+from mobe.core.app.configuration.network_profile import (
+    DEFAULT_PROFILE,
+    NetworkProfile,
+)
+from mobe.core.app.login.flow import (
     CREDENTIAL_VERSION,
     LoginCredential,
     _write_credential,
@@ -18,7 +22,7 @@ from hyprial.shell.impl.login.flow import (
 )
 
 _SRC_ROOT = Path(__file__).resolve().parents[4] / 'src'
-_ISSUER_LITERAL = "auth.hyprial.com"
+_ISSUER_LITERAL = urlparse(DEFAULT_PROFILE.issuer).hostname
 
 
 # -- helpers -------------------------------------------------------------------
@@ -72,7 +76,7 @@ def _seed_credential(
     refresh_token: str = "fake-refresh-token-1",
     identity_generation: int = 1,
 ) -> Path:
-    target = credential_path({"HYPRIAL_HOME": str(home)}, hyprial_home=home)
+    target = credential_path({"MOBE_HOME": str(home)}, mobe_home=home)
     _write_credential(
         LoginCredential(
             version=CREDENTIAL_VERSION,
@@ -89,9 +93,9 @@ def _seed_credential(
 # -- T11: the daemon neither imports login nor reads the credential ------------------
 
 
-_DAEMON_TREE = _SRC_ROOT / "hyprial" / "daemon"
+_DAEMON_TREE = _SRC_ROOT / "mobe" / "daemon"
 _FORBIDDEN = re.compile(
-    r"(?:from\s+hyprial\.login\s+import|import\s+hyprial\.login|from\s+hyprial\s+import\s+login|"
+    r"(?:from\s+mobe\.login\s+import|import\s+mobe\.login|from\s+mobe\s+import\s+login|"
     r"login\.json|SECRETS_DIRNAME|read_login_credential|refresh_access_token|run_login)"
 )
 
@@ -111,7 +115,7 @@ _FORBIDDEN = re.compile(
 def _fail_token_polls(monkeypatch, failures: dict[int, BaseException]) -> list[int]:
     """Make chosen token-endpoint polls (1-based) fail at the socket boundary."""
 
-    from hyprial.shell.impl.login import oidc
+    from mobe.core.app.login import oidc
 
     real_url_opener = oidc.url_opener
     seen: list[int] = []
@@ -139,7 +143,7 @@ def _fail_token_polls(monkeypatch, failures: dict[int, BaseException]) -> list[i
 # urllib ignores ALL_PROXY for http/https (an "all" entry ProxyHandler never
 # applies), so on an ALL_PROXY-only host every issuer request went DIRECT --
 # the route the member's host measured at 2/6 and 4/6 -- while curl used the
-# proxy.  hyprial.proxy_route applies the workers' rule to login too.
+# proxy.  mobe.proxy_route applies the workers' rule to login too.
 
 
 class _ForwardingProxy:

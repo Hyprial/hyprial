@@ -2,21 +2,21 @@
 from concurrent.futures import ThreadPoolExecutor
 import threading
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.composition import CorrelatedDomainEvents, HarnessPortClient
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.lifecycle_manager import LifecycleState
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.composition import CorrelatedDomainEvents, HarnessPortClient
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.app.lifecycle_manager import LifecycleState
 from tests.daemon.application.composition.composition.test_final_composition_lifecycle import _Inbox, _Launcher, _LocalDelivery, _Transport, _lifecycle_create_operation
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 def test_slow_durable_reservation_keeps_original_admission(tmp_path, monkeypatch):
     app = DaemonApplication(
         state_dir=tmp_path / "state", socket_path=tmp_path / "daemon.sock",
-        hyprial_home=tmp_path / "home", node_id="node-1", owner="owner",
+        mobe_home=tmp_path / "home", node_id="node-1", owner="owner",
         zenoh_listen=("tcp/127.0.0.1:0",), zenoh_connect=(),
         **_app_injections(),
     )

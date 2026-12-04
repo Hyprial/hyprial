@@ -50,7 +50,7 @@ parameters. An execute route is omitted unless its declared `previewOf` names
 an admitted preview route. Ordinary `confirmation=none` methods are unchanged.
 
 The public catalog carries `preview` / `previewOf`; OpenAPI carries
-`x-hyprial-preview` / `x-hyprial-preview-of`. These facts participate in both
+`x-mobe-preview` / `x-mobe-preview-of`. These facts participate in both
 declaration and HTTP contract digests. They describe the protocol, not an
 authorization decision or an automatic confirmation. The daemon domain must
 bind the trusted caller/session and resource version, atomically claim execution
@@ -65,7 +65,7 @@ Agent/platform deletion needs separate domain and GUI acceptance.
 ## Principal change in place (`local-gui`)
 
 The `local-gui` principal is served by the GUI host inside its own process; the
-standalone `python -m hyprial.shell.impl.request_http serve` entry refuses a
+standalone `python -m mobe.core.edge.api.request_http serve` entry refuses a
 `local-gui` config (`CONFIG_INVALID`, exit 2) and serves `local-operator` only.
 The config's former `transport` block is retired: a `transport` key in a config
 file is refused as an unknown key (`CONFIG_INVALID`, exit 2), and `server.json`

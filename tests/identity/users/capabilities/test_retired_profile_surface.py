@@ -1,8 +1,8 @@
 """S3c: the user profile, users.json readers and the squire probe label are gone.
 
 Decision notes: ``users.json`` may be named only by
-``identity/impl/onboarding/home_binding.py`` (the list of business files an
-adopted home leaves alone); nothing reads it.  The scan is textual on purpose:
+``core/domain/cells/kinds/user/onboarding/home_binding.py`` (the stat-only
+list of business files an adopted home leaves alone). The scan is textual on purpose:
 it also catches a reader hidden behind a variable or a docstring-only mention
 that is really a path builder.
 """
@@ -14,13 +14,13 @@ from pathlib import Path
 
 import pytest
 
-import hyprial
-import hyprial.daemon
-import hyprial.identity
-import hyprial.kernel
+import mobe
+import mobe.daemon
+import mobe.identity
+import mobe.kernel
 
-SOURCE_ROOT = Path(hyprial.__file__).resolve().parent
-USERS_JSON_ALLOWED = {Path("identity/impl/onboarding/home_binding.py")}
+SOURCE_ROOT = Path(mobe.__file__).resolve().parent
+HOME_BINDING = Path("core/domain/cells/kinds/user/onboarding/home_binding.py")
 
 
 def product_files() -> list[Path]:
@@ -41,27 +41,27 @@ def product_files() -> list[Path]:
     ],
 )
 def test_identity_no_longer_exports_the_profile_vocabulary(name: str) -> None:
-    assert not hasattr(hyprial.identity, name)
-    assert name not in getattr(hyprial.identity, "__all__", ())
+    assert not hasattr(mobe.identity, name)
+    assert name not in getattr(mobe.identity, "__all__", ())
 
 
 @pytest.mark.parametrize("name", ["active_profile", "probe_profile", "UserProfileStore"])
 def test_daemon_no_longer_exports_the_profile_helpers(name: str) -> None:
-    assert not hasattr(hyprial.daemon, name)
-    assert name not in getattr(hyprial.daemon, "__all__", ())
+    assert not hasattr(mobe.daemon, name)
+    assert name not in getattr(mobe.daemon, "__all__", ())
 
 
 def test_kernel_has_no_parse_channel_uri() -> None:
-    assert not hasattr(hyprial.kernel, "parse_channel_uri")
-    assert "parse_channel_uri" not in getattr(hyprial.kernel, "__all__", ())
+    assert not hasattr(mobe.kernel, "parse_channel_uri")
+    assert "parse_channel_uri" not in getattr(mobe.kernel, "__all__", ())
 
 
 @pytest.mark.parametrize(
     "module",
     [
-        "hyprial.identity.impl.users.profile",
-        "hyprial.identity.impl.users._store_lock",
-        "hyprial.daemon.impl.identity.profiles",
+        "mobe.core.domain.cells.kinds.user.users.profile",
+        "mobe.core.domain.cells.kinds.user.users._store_lock",
+        "mobe.core.app.identity.profiles",
     ],
 )
 def test_retired_modules_do_not_import(module: str) -> None:
@@ -70,7 +70,7 @@ def test_retired_modules_do_not_import(module: str) -> None:
 
 
 def test_the_capability_store_module_is_the_one_survivor_of_users() -> None:
-    module = importlib.import_module("hyprial.identity.impl.users.runtime_capabilities")
+    module = importlib.import_module("mobe.core.domain.cells.kinds.user.users.runtime_capabilities")
 
     for name in ("RuntimeCapability", "RuntimeCapabilityError", "RuntimeCapabilityStore"):
         assert hasattr(module, name)
@@ -78,18 +78,17 @@ def test_the_capability_store_module_is_the_one_survivor_of_users() -> None:
 
 
 def test_only_home_binding_names_users_json() -> None:
-    offenders = sorted(
-        str(path.relative_to(SOURCE_ROOT))
+    hits = [
+        path.relative_to(SOURCE_ROOT)
         for path in product_files()
         if "users.json" in path.read_text(encoding="utf-8", errors="ignore")
-        and path.relative_to(SOURCE_ROOT) not in USERS_JSON_ALLOWED
-    )
+    ]
 
-    assert offenders == []
+    assert hits == [HOME_BINDING]
 
 
 def test_home_binding_only_lists_users_json_as_a_file_to_leave_alone() -> None:
-    path = SOURCE_ROOT / "identity/impl/onboarding/home_binding.py"
+    path = SOURCE_ROOT / HOME_BINDING
     text = path.read_text(encoding="utf-8")
 
     assert text.count("users.json") == 1

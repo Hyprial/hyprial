@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """E2E-013: all-harness lifecycle roundtrip with mid-life harness and model switch.
 
-One full lifecycle per harness (agent create -> hyprial agent start -> registration ->
+One full lifecycle per harness (agent create -> mobe agent start -> registration ->
 correlated roundtrip) for claude, pi, and codex; the A9 mid-life harness
 switch on one living agent (same entity, zeroed context, surviving cell binding);
 a same-harness model switch; a #106 kill -9 convergence cross-check; and a
@@ -76,7 +76,7 @@ from _harness_lifecycle import scenario as _scenario_impl  # noqa: E402
 from _diagnostic_text import clip, one_line
 from _daemon_runner import (desired_state_document as desired_state_document,
     IsolatedDaemon,
-    hyprial_executable as hyprial_executable,
+    mobe_executable as mobe_executable,
     short_temp_root as short_temp_root,
     teardown_guard as teardown_guard,
 )
@@ -97,25 +97,25 @@ SCENARIO = "E2E-013"
 # deepseek-flash, while desired-state still observes a changed model id.
 CLAUDE_MODEL = DEEPSEEK_MODEL
 CLAUDE_MODEL_ALT = os.environ.get(
-    "HYPRIAL_E2E013_CLAUDE_MODEL_ALT", "claude-sonnet-4-5"
+    "MOBE_E2E013_CLAUDE_MODEL_ALT", "claude-sonnet-4-5"
 )
 PI_PROVIDER = DEEPSEEK_PROVIDER
 PI_MODEL = DEEPSEEK_MODEL
-REPLY_TIMEOUT = float(os.environ.get("HYPRIAL_E2E013_REPLY_TIMEOUT", "240"))
-LARK_REPLY_TIMEOUT = float(os.environ.get("HYPRIAL_E2E013_LARK_REPLY_TIMEOUT", "240"))
+REPLY_TIMEOUT = float(os.environ.get("MOBE_E2E013_REPLY_TIMEOUT", "240"))
+LARK_REPLY_TIMEOUT = float(os.environ.get("MOBE_E2E013_LARK_REPLY_TIMEOUT", "240"))
 
 MORPH_NAME = "e2e013-morph"
 PIN_PROBE_ADAPTER = "e2e013-pin-probe"
 
 # -- Lark leg (dedicated test App only; production Apps are a red line) ------
-LARK_APP_NAME = "allenwoods-hyprial-e2e"
+LARK_APP_NAME = "allenwoods-mobe-e2e"
 LARK_APP_ID = "cli_aaf9ea19d4b8dbe4"
-LARK_SECRET_PATH = Path.home() / ".hyprial" / "secrets" / "lark-allenwoods-hyprial-e2e.json"
+LARK_SECRET_PATH = Path.home() / ".mobe" / "secrets" / "lark-allenwoods-mobe-e2e.json"
 #: CI credential injection (e2e-macos-credentialed.yml).  When both are set the
 #: Lark leg takes the App credential from the environment and never opens
 #: the production secret file; a wrong injected id blocks loudly.
-LARK_APP_ID_ENV_VAR = "HYPRIAL_E2E_LARK_APP_ID"
-LARK_APP_SECRET_ENV_VAR = "HYPRIAL_E2E_LARK_APP_SECRET"
+LARK_APP_ID_ENV_VAR = "MOBE_E2E_LARK_APP_ID"
+LARK_APP_SECRET_ENV_VAR = "MOBE_E2E_LARK_APP_SECRET"
 LARK_CLI = Path("/opt/homebrew/bin/lark-cli")
 LARK_CHANNEL_ACTOR = f"adapter:lark:{LARK_APP_NAME}"
 LARK_OUTBOUND_ROUTE = "e2e013-agent-outbound"
@@ -350,7 +350,7 @@ def claude_cli_pids(owner_pid: int) -> tuple[int, ...]:
     so the cwd assertion must target it.  Its argv0 basename is ``claude``,
     which excludes both wrappers (their commands merely *mention*
     ``claude-agent-sdk``) and the worker's
-    ``python -m hyprial.daemon.impl.mcp.entry agent-channel``
+    ``python -m mobe.core.edge.api.mcp.entry agent-channel``
     python child.
     """
     return _processes_impl.claude_cli_pids({'_is_claude_cli_command': _is_claude_cli_command, 'daemon_descendant_pids': daemon_descendant_pids}, owner_pid)
@@ -492,7 +492,7 @@ def _lark_user_valid(auth: dict[str, Any], user: dict[str, Any]) -> bool:
 
 def _lark_reauth_check_summary() -> str:
     """Best-effort: walk the lark-cli device flow to 'one click away' and
-    push the link to the configured route (hyprial adapter user-auth check).  Never
+    push the link to the configured route (mobe adapter user-auth check).  Never
     raises; the summary it returns goes into the BLOCKED message so a red
     gate says '凭据问题,链接已推给 X' instead of looking like a product
     failure."""
@@ -640,7 +640,7 @@ def write_channel_config(
     lark_chat_id: str | None = None,
     lark_secret: str | None = None,
 ) -> None:
-    """Write the disposable gateways before ``hyprial init`` loads them.
+    """Write the disposable gateways before ``mobe init`` loads them.
 
     The probe gateway exists only for pin semantics and is never started;
     its credential is fabricated.  The real test-App gateway rides only when
@@ -759,7 +759,7 @@ def start_worker(
     check: str,
     model: str = DEEPSEEK_MODEL,
 ) -> dict[str, Any] | None:
-    """`hyprial agent start --headless` with E2E-006's BLOCKED/FAIL separation."""
+    """`mobe agent start --headless` with E2E-006's BLOCKED/FAIL separation."""
     return _worker_impl.start_worker({'DEEPSEEK_PROVIDER': DEEPSEEK_PROVIDER, 'run_cli': run_cli, 'start_failure_status': start_failure_status}, daemon, report, harness=harness, name=name, nickname=nickname, cwd=cwd, args=args, check=check, model=model)
 
 
@@ -912,7 +912,7 @@ def run_teardown_persistence_phase(
     available: dict[str, bool],
     report: Report,
 ) -> None:
-    """Teardown semantics: `hyprial agent stop` is manual, permanent, and must stick.
+    """Teardown semantics: `mobe agent stop` is manual, permanent, and must stick.
 
     The differential this pins (production incident 2026-08-15: four
     historical workers revived on every daemon restart because they were
@@ -972,7 +972,7 @@ def main() -> int:
         'argparse': argparse,
         'deepseek_environment': deepseek_environment,
         'fifo_checks': fifo_checks,
-        'hyprial_executable': hyprial_executable,
+        'mobe_executable': mobe_executable,
         'preflight_binaries': preflight_binaries,
         'preflight_lark': preflight_lark,
         'run_harness_case': run_harness_case,

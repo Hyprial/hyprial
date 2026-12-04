@@ -1,6 +1,6 @@
 """Review fixes for the forwarding supervisor: wedged children, honesty, races.
 
-Five findings from the 460e421c review (hyprial-developer, 2026-09-15):
+Five findings from the 460e421c review (mobe-developer, 2026-09-15):
 
 * **B** -- a sidecar that lives but cannot answer ``status`` (the Go
   ``CONTROL_UNREACHABLE`` / "cannot read node status" shape) used to emit one
@@ -21,8 +21,8 @@ Five findings from the 460e421c review (hyprial-developer, 2026-09-15):
 * **E** -- the ``forwarding`` block is pinned through the IPC dispatcher
   (``ping``), not by calling the helper directly.
 
-Every daemon here pins ``HYPRIAL_PEER_DISCOVERY=0`` (or a loopback
-``HYPRIAL_PEER_DISCOVERY_COMMAND``): a test daemon must never reach the
+Every daemon here pins ``MOBE_PEER_DISCOVERY=0`` (or a loopback
+``MOBE_PEER_DISCOVERY_COMMAND``): a test daemon must never reach the
 tailscale backend or the production mesh.
 """
 
@@ -39,12 +39,12 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime.policies import DEFAULT_POLICIES, PROCESS_LIFECYCLE
-from hyprial.kernel.impl.actor_runtime.scheduler import GenerationScheduler
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.forwarding import ForwardingSidecarSupervisor
-from hyprial.daemon.impl.forwarding.slots import slot_endpoints
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.engine.policies import DEFAULT_POLICIES, PROCESS_LIFECYCLE
+from mobe.core.engine.scheduler import GenerationScheduler
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.services.forwarding import ForwardingSidecarSupervisor
+from mobe.core.edge.services.forwarding.slots import slot_endpoints
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 FIXTURE = Path(__file__).resolve().parents[4] / 'tests/fixtures/network/fake_forwarding_sidecar.py'
 _POLICY = DEFAULT_POLICIES[PROCESS_LIFECYCLE]
@@ -122,11 +122,11 @@ def _app(
     extra_env: dict[str, str] | None = None,
 ) -> DaemonApplication:
     monkeypatch.setenv(
-        "HYPRIAL_FORWARDING_COMMAND",
+        "MOBE_FORWARDING_COMMAND",
         json.dumps([sys.executable, str(FIXTURE)]),
     )
     monkeypatch.setenv(
-        "HYPRIAL_FORWARDING_UP",
+        "MOBE_FORWARDING_UP",
         json.dumps(
             {
                 "v": 7, "requestId": "up-fixture",
@@ -141,9 +141,9 @@ def _app(
         ),
     )
     monkeypatch.setenv("FAKE_FORWARD_RECEIPT", str(tmp_path / "receipt.jsonl"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     # A small fixed pool so the dialed slot set is short and assertable.
-    monkeypatch.setenv("HYPRIAL_ZENOH_SLOT_POOL", "2")
+    monkeypatch.setenv("MOBE_ZENOH_SLOT_POOL", "2")
     for key, value in (extra_env or {}).items():
         monkeypatch.setenv(key, value)
     (tmp_path / "state").mkdir(parents=True, exist_ok=True)
@@ -151,7 +151,7 @@ def _app(
         state_dir=tmp_path / "daemon-state",
         socket_path=tmp_path / "daemon-state/daemon.sock",
         node_id="review-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
     **_deep_module_daemon_dependencies())
 

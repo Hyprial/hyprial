@@ -7,20 +7,20 @@ from pathlib import Path
 from types import SimpleNamespace
 import pytest
 
-from hyprial.identity import is_inactive
-from hyprial.identity.impl.agents.state.worker_state import (
+from mobe.identity import is_inactive
+from mobe.core.domain.cells.kinds.agent.state.worker_state import (
     RESTORE_THRESHOLD_MS,
     PacRestoreFacts,
     desired_generation,
 )
-from hyprial.identity.impl.agents.state.restore_migration import (
+from mobe.core.domain.cells.kinds.agent.state.restore_migration import (
     LegacyKeepMigrationError,
 )
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-from hyprial.shell.impl.cli.commands.doctor.commands import _restore_doctor_check
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
+from mobe.cli.commands.doctor.commands import _restore_doctor_check
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
 
 
@@ -578,9 +578,9 @@ def test_doctor_reports_restore_counts_and_exact_remediation() -> None:
     assert check["status"] == "warn"
     assert (
         check["action"]["command"]
-        == "hyprial agent restore <name> always"
+        == "mobe agent restore <name> always"
     )
-    assert "hyprial agent unblock <name>" in check["action"]["description"]
+    assert "mobe agent unblock <name>" in check["action"]["description"]
 
 
 class _Process:

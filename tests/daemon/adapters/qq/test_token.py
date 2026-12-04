@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import OnboardingAttempt, VerifiedCallbackRequest
+from mobe.core.edge.adapters.platform.contracts import OnboardingAttempt, VerifiedCallbackRequest
 
 from .support import (
     APP_ID,
@@ -212,7 +212,7 @@ def test_token_blocks_after_expiry_until_fetch_recovers(tmp_path: Path) -> None:
         http = LocalHTTP()
         await http.start()
         try:
-            from hyprial.daemon.impl.adapters.qq.errors import QQTokenUnavailable
+            from mobe.core.edge.adapters.platform.qq.errors import QQTokenUnavailable
 
             _token_handler(http, [("tok-1", 100), (None, 500), ("tok-2", 7200)])
             clock = ManualClock()
@@ -246,7 +246,7 @@ def test_token_error_never_carries_secret_or_response_body(tmp_path: Path) -> No
         http = LocalHTTP()
         await http.start()
         try:
-            from hyprial.daemon.impl.adapters.qq.errors import QQProtocolError
+            from mobe.core.edge.adapters.platform.qq.errors import QQProtocolError
 
             async def respond(request: object) -> tuple[int, dict[str, str], bytes]:
                 return json_response(400, {"detail": f"leak {APP_SECRET}"})
@@ -309,7 +309,7 @@ def test_token_stop_cancels_and_joins_background_task(tmp_path: Path) -> None:
 
 def test_onboarding_uses_official_endpoints_and_hides_proactive_support(tmp_path: Path) -> None:
     async def scenario(tmp_path: Path) -> None:
-        from hyprial.daemon.impl.adapters.qq.provider import QQOfficialBotOnboarding
+        from mobe.core.edge.adapters.platform.qq.provider import QQOfficialBotOnboarding
         from .support import StaticCredentials
 
         http = LocalHTTP()
@@ -322,7 +322,7 @@ def test_onboarding_uses_official_endpoints_and_hides_proactive_support(tmp_path
                 assert request.method == "GET"  # type: ignore[attr-defined]
                 assert request.path == "/users/@me"  # type: ignore[attr-defined]
                 assert request.header("authorization") == "QQBot tok-1"  # type: ignore[attr-defined]
-                return json_response(200, {"id": BOT_ID, "username": "hyprial", "bot": True})
+                return json_response(200, {"id": BOT_ID, "username": "mobe", "bot": True})
 
             http.responder = respond
             components = build_components(
@@ -359,7 +359,7 @@ def test_onboarding_uses_official_endpoints_and_hides_proactive_support(tmp_path
 
 
 def test_runtime_rejects_callbacks_from_official_gateway(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.adapters.qq.provider import QQOfficialBotRuntime
+    from mobe.core.edge.adapters.platform.qq.provider import QQOfficialBotRuntime
 
     async def scenario(tmp_path: Path) -> None:
         http = LocalHTTP()

@@ -12,16 +12,16 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog as local_catalog
-from hyprial.daemon.impl.request_catalog.conversations import CONVERSATIONS_LIST_SPEC
-from hyprial.daemon.impl.request_catalog.conversations.examples import CONVERSATION_EXAMPLES
-from hyprial.daemon.impl.request_catalog.conversations.group_examples import GROUP_EXAMPLES
-from hyprial.daemon.impl.request_catalog.conversations.groups import GROUP_BINDINGS
-from hyprial.kernel import validate_method_example_set
-from hyprial.shell.impl.request_http.catalog import build_view
-from hyprial.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe import __version__
+from mobe.daemon import daemon_catalog as local_catalog
+from mobe.core.edge.api.request_catalog.conversations import CONVERSATIONS_LIST_SPEC
+from mobe.core.edge.api.request_catalog.conversations.examples import CONVERSATION_EXAMPLES
+from mobe.core.edge.api.request_catalog.conversations.group_examples import GROUP_EXAMPLES
+from mobe.core.edge.api.request_catalog.conversations.groups import GROUP_BINDINGS
+from mobe.kernel import validate_method_example_set
+from mobe.core.edge.api.request_http.catalog import build_view
+from mobe.core.edge.api.request_http.config import Budgets, RequestHttpConfig
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 
 HOST_ONLY = frozenset({"from", "actor", "sessionRef", "onBehalfOf"})
 CALLER = {
@@ -67,7 +67,7 @@ def test_the_group_methods_bind_the_list_selector() -> None:
         assert spec.owner == "daemon.conversations", name
         properties = spec.params_schema["properties"]
         for field in HOST_ONLY:
-            assert properties[field]["x-hyprial-http-forbidden"] is True, (name, field)
+            assert properties[field]["x-mobe-http-forbidden"] is True, (name, field)
         assert spec.mutates is (name != "conversations.get"), name
 
 

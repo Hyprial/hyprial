@@ -15,8 +15,8 @@ import threading
 import time
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.adapters.lark.contracts.errors import AdapterStartError
-from hyprial.daemon.impl.adapters.lark.worker.process import ERROR, LarkWorkerProcess, _wait_readable
+from mobe.core.edge.adapters.platform.lark.contracts.errors import AdapterStartError
+from mobe.core.edge.adapters.platform.lark.worker.process import ERROR, LarkWorkerProcess, _wait_readable
 
 from ..support import (
     _gateway,
@@ -93,7 +93,7 @@ def test_sdk_log_noise_on_stdout_does_not_break_the_ready_signal(
               "wss://msg-frontier.feishu.cn/...", flush=True)
         print("[Lark] [2026-08-08 19:52:50,490] [DEBUG] heartbeat scheduled",
               flush=True)
-        os.write(int(os.environ["HYPRIAL_LARK_READY_FD"]),
+        os.write(int(os.environ["MOBE_LARK_READY_FD"]),
                  json.dumps({"status": "online", "name": name}).encode() + b"\\n")
         while True:
             time.sleep(0.05)
@@ -176,7 +176,7 @@ def test_sdk_log_flood_on_stdout_cannot_block_the_ready_signal(
             print(f"[Lark] [2026-08-08 19:52:50,{index % 1000:03d}] [INFO] "
                   f"websocket frame batch {index} dispatched", flush=False)
         sys.stdout.flush()
-        os.write(int(os.environ["HYPRIAL_LARK_READY_FD"]),
+        os.write(int(os.environ["MOBE_LARK_READY_FD"]),
                  json.dumps({"status": "online", "name": name}).encode() + b"\\n")
         while True:
             time.sleep(0.05)
@@ -239,11 +239,11 @@ def test_worker_exiting_without_a_signal_fails_immediately(tmp_path: Path) -> No
 def test_failed_start_closes_control_socket_when_child_exits_after_ready(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import hyprial.daemon.impl.adapters.lark.worker.process as runtime
+    import mobe.core.edge.adapters.platform.lark.worker.process as runtime
 
     script = _write(tmp_path, """
         import json, os, sys
-        os.write(int(os.environ["HYPRIAL_LARK_READY_FD"]),
+        os.write(int(os.environ["MOBE_LARK_READY_FD"]),
                  json.dumps({"status": "online", "name": sys.argv[1]}).encode() + b"\\n")
     """)
     launcher = _launcher(tmp_path, script, startup_timeout=5.0)
@@ -299,7 +299,7 @@ def test_worker_self_exit_releases_stdout_pipe_while_process_is_held(
         import json, os, sys, time
         from pathlib import Path
 
-        os.write(int(os.environ["HYPRIAL_LARK_READY_FD"]),
+        os.write(int(os.environ["MOBE_LARK_READY_FD"]),
                  json.dumps({"status": "online", "name": sys.argv[1]}).encode() + b"\\n")
         print("[Lark] one line then exit", flush=True)
         # The test releases us only after start() has returned a confirmed
@@ -340,7 +340,7 @@ def test_non_json_bytes_on_the_ready_channel_are_an_invalid_signal(
         """
         import os, time
 
-        os.write(int(os.environ["HYPRIAL_LARK_READY_FD"]), b"not json\\n")
+        os.write(int(os.environ["MOBE_LARK_READY_FD"]), b"not json\\n")
         while True:
             time.sleep(0.05)
         """,
@@ -431,7 +431,7 @@ def test_ready_is_logged_before_start_returns_even_when_the_write_is_slow(
     A slow ready write reproduces that window deterministically.
     """
 
-    from hyprial.daemon.impl.adapters.lark.worker import process as worker_process
+    from mobe.core.edge.adapters.platform.lark.worker import process as worker_process
 
     real_adapter = worker_process.Logger.adapter
 
@@ -457,7 +457,7 @@ def test_ready_is_logged_before_start_returns_even_when_the_write_is_slow(
         """
         import json, os, sys, time
 
-        os.write(int(os.environ["HYPRIAL_LARK_READY_FD"]),
+        os.write(int(os.environ["MOBE_LARK_READY_FD"]),
                  json.dumps({"status": "online", "name": sys.argv[1]}).encode() + b"\\n")
         while True:
             time.sleep(0.05)

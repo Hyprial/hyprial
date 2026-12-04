@@ -11,12 +11,12 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.pac.held_reminder import (
+from mobe.core.domain.pac.held_reminder import (
     HELD_REMINDER_KEY,
     HeldReminder,
     HeldReminderConfig,
 )
-from hyprial.kernel import GenerationScheduler
+from mobe.kernel import GenerationScheduler
 
 from .support import (
     AGENT,
@@ -190,20 +190,20 @@ def test_config_reads_the_switch_and_threshold_from_the_environment():
     assert HeldReminderConfig.from_environment({}).enabled is True
     assert HeldReminderConfig.from_environment({}).threshold_ms == 6 * HOUR_MS
     assert (
-        HeldReminderConfig.from_environment({"HYPRIAL_PAC_HELD_REMINDER": "0"})
+        HeldReminderConfig.from_environment({"MOBE_PAC_HELD_REMINDER": "0"})
         .enabled
         is False
     )
     assert (
         HeldReminderConfig.from_environment(
-            {"HYPRIAL_PAC_HELD_REMINDER_THRESHOLD_SECONDS": "900"}
+            {"MOBE_PAC_HELD_REMINDER_THRESHOLD_SECONDS": "900"}
         ).threshold_ms
         == 900_000
     )
     # An unreadable override falls back to the default rather than disabling.
     assert (
         HeldReminderConfig.from_environment(
-            {"HYPRIAL_PAC_HELD_REMINDER_THRESHOLD_SECONDS": "soon"}
+            {"MOBE_PAC_HELD_REMINDER_THRESHOLD_SECONDS": "soon"}
         ).threshold_ms
         == 6 * HOUR_MS
     )
@@ -291,7 +291,7 @@ def test_v19_database_gains_a_dated_hold_backfilled_from_the_journal(tmp_path):
 
     import sqlite3
 
-    from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.storage.store import PacGraphStore
 
     sender = Sender()
     clock = Clock()
@@ -331,8 +331,8 @@ def test_local_user_creator_is_resolvable(tmp_path):
     be judged from this node at all.
     """
 
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.daemon_wiring import daemon_dependencies
 
     state = tmp_path / "state"
     state.mkdir(parents=True, exist_ok=True)
@@ -364,7 +364,7 @@ def test_local_user_creator_is_resolvable(tmp_path):
 def test_worker_state_is_reported_as_activation_not_observed_liveness(harness):
     """A worker whose up activation is merely settled is not proven live."""
 
-    from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.storage.store import PacGraphStore
 
     workflow, sender, clock, tmp_path = harness
     graph = start_graph(workflow, [{"id": "worker", "task": "do it"}], key="up-worker")

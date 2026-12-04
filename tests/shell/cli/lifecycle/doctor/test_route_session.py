@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-import hyprial.shell.impl.cli.commands.doctor.commands as doctor_module
+import mobe.cli.commands.doctor.commands as doctor_module
 
 
 def _write_route_session_log(home: Path, entries: list[dict[str, Any]]) -> None:

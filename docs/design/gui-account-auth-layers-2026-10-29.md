@@ -10,9 +10,9 @@
 | `gui/src/platform/auth/` | 页面调用接口、Web/原生能力适配 | 业务后端协议和凭证管理 |
 | `gui/server/auth/` | Web 本机受限桥、进程与请求生命周期、公开输出过滤 | 任意命令执行、重写认证算法 |
 | `clients/native/` | 桌面命令桥和包内运行时选择，独立实例 home | 自动调用系统安装的 CLI |
-| `src/hyprial/shell/` | 既有登录、凭证保存、设备初始化的权威实现 | 本次不修改 |
+| `src/mobe/shell/` | 既有登录、凭证保存、设备初始化的权威实现 | 本次不修改 |
 
-Web 使用启动者配置的当前 CLI 实例，桌面使用包内独立实例。不得从浏览器参数选择 Python、home、owner 或命令。后台调用公开的 `hyprial.shell.desktop_network`，不跨域导入 impl、不复制 OIDC。
+Web 使用启动者配置的当前 CLI 实例，桌面使用包内独立实例。不得从浏览器参数选择 Python、home、owner 或命令。后台调用公开的 `mobe.shell.desktop_network`，不跨域导入 impl、不复制 OIDC。
 
 ## 页面行为
 
@@ -25,13 +25,13 @@ Web 使用启动者配置的当前 CLI 实例，桌面使用包内独立实例�
 默认 `npm run dev` 不启用本机认证。由可信启动端显式设置：
 
 ```sh
-export HYPRIAL_GUI_AUTH=local
-export HYPRIAL_GUI_AUTH_PYTHON=/absolute/path/to/hyprial-runtime/bin/python
-export HYPRIAL_HOME=/absolute/path/to/the-selected-hyprial-home
+export MOBE_GUI_AUTH=local
+export MOBE_GUI_AUTH_PYTHON=/absolute/path/to/mobe-runtime/bin/python
+export MOBE_HOME=/absolute/path/to/the-selected-mobe-home
 npm --prefix gui run dev -- --host 127.0.0.1 --port 4175
 ```
 
-解释器必须已安装 Hyprial，并提供上述公开 API。路径由部署端确定，不建议用户猜路径或新装另一份环境。暂不修改公共 CLI launcher；共享集成人后续衔接启动参数。默认演示页面仍保持隔离，不因服务环境开启而自动登录。
+解释器必须已安装 mobe，并提供上述公开 API。路径由部署端确定，不建议用户猜路径或新装另一份环境。暂不修改公共 CLI launcher；共享集成人后续衔接启动参数。默认演示页面仍保持隔离，不因服务环境开启而自动登录。
 
 开发验收页面为 `/src/features/dev01/onboarding/preview.html?auth=local`（Vite 开发模式）。不带 `auth=local` 保留演示模式。该私有页面尚非正式 AppShell 首次设置入口；生产构建的页面路由由共享集成人接入。
 

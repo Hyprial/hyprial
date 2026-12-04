@@ -1,4 +1,4 @@
-"""The ``hyprial message group`` command tree, its parameters and help, as a snapshot.
+"""The ``mobe message group`` command tree, its parameters and help, as a snapshot.
 
 The tree is the one ``docs/reference/cli-command-inventory.json`` records;
 this snapshot pins the parts a user reads: command names, parameters and
@@ -13,8 +13,8 @@ from typing import Any
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401
 
 JSON = ("--json", "Emit JSON only.")
 

@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.credentials.authorization.service import LarkAuthorizationService
+from mobe.core.edge.adapters.platform.lark.credentials.authorization.service import LarkAuthorizationService
 from tests.daemon.adapters.lark.identity.authorization.test_service import Registrar, eventually, home as home_fixture
 
 home = home_fixture
@@ -88,7 +88,7 @@ def test_invalid_consent_never_starts_worker(home, tmp_path, capabilities):
 
 
 def test_receipt_failure_before_admission_does_not_start_worker(home, tmp_path, monkeypatch):
-    from hyprial.daemon.impl.adapters.lark.credentials.authorization import receipts
+    from mobe.core.edge.adapters.platform.lark.credentials.authorization import receipts
 
     registrar = Registrar()
     service = make_service(home, tmp_path, registrar)
@@ -104,7 +104,7 @@ def test_receipt_failure_before_admission_does_not_start_worker(home, tmp_path, 
 
 
 def test_cancel_reaps_worker_even_if_receipt_storage_fails(home, tmp_path, monkeypatch):
-    from hyprial.daemon.impl.adapters.lark.credentials.authorization import receipts
+    from mobe.core.edge.adapters.platform.lark.credentials.authorization import receipts
 
     registrar = Registrar()
     service = make_service(home, tmp_path, registrar)
@@ -126,7 +126,7 @@ def test_cancel_reaps_worker_even_if_receipt_storage_fails(home, tmp_path, monke
 
 @pytest.mark.parametrize("state", ["starting", "awaiting_user", "checking"])
 def test_recovery_of_an_interrupted_operation_never_restores_handoff(home, tmp_path, state):
-    from hyprial.daemon.impl.adapters.lark.credentials.authorization.receipts import AuthorizationReceipts
+    from mobe.core.edge.adapters.platform.lark.credentials.authorization.receipts import AuthorizationReceipts
 
     path = tmp_path / "receipts" / "authorization.json"
     AuthorizationReceipts(path).save({"id": {
@@ -145,8 +145,8 @@ def test_recovery_of_an_interrupted_operation_never_restores_handoff(home, tmp_p
 
 
 def test_worker_passes_only_explicit_capabilities_to_existing_library(home, tmp_path, monkeypatch):
-    from hyprial.daemon.impl.adapters.lark.credentials.authorization import worker
-    from hyprial.daemon.impl.adapters.lark.credentials import onboarding
+    from mobe.core.edge.adapters.platform.lark.credentials.authorization import worker
+    from mobe.core.edge.adapters.platform.lark.credentials import onboarding
 
     requested = []
     monkeypatch.setattr(onboarding, "reauthorize_lark_app", lambda **kwargs: requested.extend(kwargs["capabilities"]))

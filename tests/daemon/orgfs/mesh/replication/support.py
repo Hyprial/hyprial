@@ -11,12 +11,12 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.configuration.identity import classify_target_identity
-from hyprial.daemon.impl.transport import (
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.app.configuration.identity import classify_target_identity
+from mobe.core.edge.adapters.transport.transport import (
     KeySpace,
     LivelinessDirectory)
-from hyprial.kernel.impl.primitives.uri import TARGET_KIND_HOST
+from mobe.kernel.impl.primitives.uri import TARGET_KIND_HOST
 
 
 def _port() -> int:
@@ -27,9 +27,9 @@ def _port() -> int:
 
 @pytest.fixture(autouse=True)
 def isolated_orgfs_environment(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _eventually(action, *, timeout: float = 8.0):

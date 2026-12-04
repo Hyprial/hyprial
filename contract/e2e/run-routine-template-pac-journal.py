@@ -12,8 +12,8 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from hyprial.biz.impl.routine.templates import render_template
-from _daemon_runner import IsolatedDaemon, hyprial_executable, short_temp_root
+from mobe.core.domain.pac.routine.templates import render_template
+from _daemon_runner import IsolatedDaemon, mobe_executable, short_temp_root
 
 ROUTINE = "pac-template-e2e"
 ACTOR = "agent:e2e:routine-template-pac-e2e:coordinator"
@@ -24,7 +24,7 @@ def main() -> int:
     root = Path(
         tempfile.mkdtemp(prefix="pac-journal-e2e-", dir=short_temp_root())
     ).resolve()
-    daemon = IsolatedDaemon(hyprial_executable(), root, "routine-template-pac-e2e")
+    daemon = IsolatedDaemon(mobe_executable(), root, "routine-template-pac-e2e")
     helpers = runpy.run_path(str(Path(__file__).with_name("run-selfdrive-routine.py")))
     started = False
     try:

@@ -7,13 +7,13 @@ import json
 
 import pytest
 
-from hyprial.identity.interface import TransportCredentialError
+from mobe.identity.interface import TransportCredentialError
 
 from . import support
 
 
 def _product():
-    from hyprial.identity.impl.device.binding import (
+    from mobe.core.domain.cells.kinds.user.device.binding import (
         binding_claims,
         binding_digest,
         binding_uri,
@@ -91,7 +91,7 @@ def test_claim_builder_binds_response_and_device_values() -> None:
 @pytest.mark.parametrize(
     "mutate",
     [
-        pytest.param(lambda claims: claims.__setitem__("profile", "hyprial.transport.binding.v2"), id="profile"),
+        pytest.param(lambda claims: claims.__setitem__("profile", "mobe.transport.binding.v2"), id="profile"),
         pytest.param(lambda claims: claims.__setitem__("credentialGeneration", True), id="bool-generation"),
         pytest.param(lambda claims: claims.__setitem__("credentialGeneration", 1.0), id="float-generation"),
         pytest.param(lambda claims: claims.__setitem__("credentialGeneration", "1"), id="string-generation"),

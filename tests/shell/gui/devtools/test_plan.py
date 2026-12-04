@@ -1,9 +1,9 @@
-# Decision record (hyprial gui --with-dev-tools, PR 4b-C, 2026-11-17):
+# Decision record (mobe gui --with-dev-tools, PR 4b-C, 2026-11-17):
 # - The flag is a launch argument of the host and nothing else: the cases read
 #   the host argv of the plan for a source checkout, for `dev` and for an
 #   installed tree, and require `--dev-tools` exactly when the plan says so. A
 #   default plan of either kind must not hold the argument; that is what the
-#   native shell and a plain `hyprial gui` rely on.
+#   native shell and a plain `mobe gui` rely on.
 # - `dev` implies the tools; `dev --with-dev-tools` is the same plan.
 # - The host confirms the flag on its ready line; a host that reports the other
 #   value is a contract failure, not a silently different session.
@@ -19,12 +19,12 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
-from hyprial.shell.impl.cli.commands.common.root import app as cli_root
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.backend import source as backend_source
-from hyprial.shell.impl.gui.errors import GuiError
-from hyprial.shell.impl.gui.install import launch as target_launch
+import mobe.cli.runtime.entry  # noqa: F401
+from mobe.cli.commands.common.root import app as cli_root
+from mobe.gui import launcher
+from mobe.gui.backend import source as backend_source
+from mobe.gui.errors import GuiError
+from mobe.gui.install import launch as target_launch
 from tests.shell.gui.backend import test_source_session as fixtures
 from tests.shell.gui.installed.test_installed_gui import _admission, _assets
 from tests.shell.gui.lifecycle.test_gui_launcher import _fake_inspect, _project
@@ -44,7 +44,7 @@ def source_plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, action: str, **
     return launcher.build_plan(
         action,
         environ={
-            "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+            "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
             "HARNESS_STATE_DIR": str(tmp_path / "state"),
             "PATH": "/usr/bin",
         },
@@ -110,10 +110,10 @@ def test_no_environment_variable_turns_the_tools_on(tmp_path: Path, monkeypatch:
     plan = launcher.build_plan(
         "",
         environ={
-            "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+            "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
             "HARNESS_STATE_DIR": str(tmp_path / "state"),
-            "HYPRIAL_DEV_TOOLS": "1",
-            "HYPRIAL_GUI_DEV_TOOLS": "1",
+            "MOBE_DEV_TOOLS": "1",
+            "MOBE_GUI_DEV_TOOLS": "1",
         },
         cwd=tmp_path,
         inspect=_fake_inspect(project),

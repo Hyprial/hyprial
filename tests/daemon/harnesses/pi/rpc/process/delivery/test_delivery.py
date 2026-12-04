@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessResultStatus
-from hyprial.daemon.impl.harnesses import HarnessLauncher, HarnessStartError
+from mobe.core.app.api import HarnessResultStatus
+from mobe.core.runtime.harness import HarnessLauncher, HarnessStartError
 
 from ..support import (
     _prompt,
@@ -192,7 +192,7 @@ def test_default_launcher_gives_headless_pi_a_streaming_process() -> None:
 def test_default_launcher_refuses_headless_pi_that_never_became_ready() -> None:
     """Defect C: a pi worker that never answered its ready probe is not started.
 
-    2026-10-16 production: ``hyprial start`` returned ``ok:true`` while no pi
+    2026-10-16 production: ``mobe start`` returned ``ok:true`` while no pi
     child existed, because the launcher's ``rpc`` branch returned the process
     before readiness (unlike codex/dsh/python-worker).  The failure lived only
     in ``last_error``.  This pins the readiness gate.
@@ -230,9 +230,9 @@ def test_default_launcher_refuses_a_p2_cwd_outside_its_own_workspace(
 
     from types import SimpleNamespace
 
-    from hyprial.daemon.impl.harnesses.pi.loader import PiProjectTrustError
-    from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.core.edge.adapters.harness.pi.loader import PiProjectTrustError
+    from mobe.core.runtime.harness.worker_channel import build_worker_channel
+    from mobe.kernel import HarnessLaunchSpec
 
     workspace = tmp_path / "agents" / "pi-worker" / "workspace"
     workspace.mkdir(parents=True)
@@ -240,7 +240,7 @@ def test_default_launcher_refuses_a_p2_cwd_outside_its_own_workspace(
     channel = build_worker_channel(
         actor="agent:op:node-1:pi-worker",
         session_ref="session-1",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=tmp_path / "state",
         runtime_context=SimpleNamespace(
             roots=SimpleNamespace(workspace_root=workspace)
@@ -257,7 +257,7 @@ def test_default_launcher_refuses_a_p2_cwd_outside_its_own_workspace(
 
 
 def test_launcher_keeps_a_definite_configuration_refusal():
-    from hyprial.daemon.impl.harnesses.pi.loader import PiStartPreconditionError
+    from mobe.core.edge.adapters.harness.pi.loader import PiStartPreconditionError
 
     class Refused:
         p2_managed = True

@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import NativeSubmissionOutcome, PartSubmission, freeze_json_v1
-from hyprial.daemon.impl.adapters.matrix import (
+from mobe.core.edge.adapters.platform.contracts import NativeSubmissionOutcome, PartSubmission, freeze_json_v1
+from mobe.core.edge.adapters.platform.matrix import (
     MatrixCryptoBlocked,
     MatrixRateLimited,
     MatrixRuntime,
@@ -21,7 +21,7 @@ def _room_evidence(room_id: str, encrypted: bool) -> str:
     state = "encrypted" if encrypted else "plaintext"
     digest = hashlib.sha256(
         (
-            "hyprial-matrix-room-encryption-v1\0"
+            "mobe-matrix-room-encryption-v1\0"
             f"matrix-main\0{3}\0{room_id}\0{state}"
         ).encode("utf-8")
     ).hexdigest()
@@ -292,8 +292,8 @@ def test_transaction_id_is_stable_rate_limit_is_retryable_and_unknown_only_recon
         runtime = MatrixRuntime(transport, state, Credentials(), "receiver:matrix", crypto=None)
         await runtime.start(instance(), object())
         operation = _operation(encrypted=False, key="same-durable-attempt")
-        expected_txn = "hyprial-" + hashlib.sha256(
-            b"hyprial-matrix-transaction-v1\0same-durable-attempt"
+        expected_txn = "mobe-" + hashlib.sha256(
+            b"mobe-matrix-transaction-v1\0same-durable-attempt"
         ).hexdigest()
         assert matrix_transaction_id("same-durable-attempt") == expected_txn
         assert matrix_transaction_id("different-attempt") != expected_txn

@@ -4,8 +4,8 @@ from copy import deepcopy
 
 import pytest
 
-from hyprial.shell.impl.http_contract import HttpMethod, ProjectionError, build_openapi
-from hyprial.shell.impl.request_http.catalog import declaration_digest
+from mobe.core.edge.api.http_contract import HttpMethod, ProjectionError, build_openapi
+from mobe.core.edge.api.request_http.catalog import declaration_digest
 from tests.shell.http_contract.test_projection import _entry
 from tests.shell.request_http.test_catalog import _view
 
@@ -51,9 +51,9 @@ def test_catalog_and_openapi_preserve_preview_binding_without_replacement_params
     document = build_openapi(methods)
     pre = document["paths"]["/daemon/request/demo.remove.preview"]["post"]
     run = document["paths"]["/daemon/request/demo.remove"]["post"]
-    assert pre["x-hyprial-preview"] == preview["preview"]
-    assert run["x-hyprial-preview-of"] == preview["name"]
-    assert run["x-hyprial-retry"] == "never"
+    assert pre["x-mobe-preview"] == preview["preview"]
+    assert run["x-mobe-preview-of"] == preview["name"]
+    assert run["x-mobe-retry"] == "never"
     assert document["components"]["schemas"]["params.demo.remove"] == execute["paramsSchema"]
 
 
@@ -103,7 +103,7 @@ def test_hidden_preview_cannot_admit_execute():
 
 def test_http_forbidden_operation_id_excludes_execute_without_breaking_catalog():
     preview, execute = pair()
-    execute["paramsSchema"]["properties"]["operationId"]["x-hyprial-http-forbidden"] = True
+    execute["paramsSchema"]["properties"]["operationId"]["x-mobe-http-forbidden"] = True
     view = _view([preview, execute])
     assert set(view.routes) == {preview["name"]}
     with pytest.raises(ProjectionError):

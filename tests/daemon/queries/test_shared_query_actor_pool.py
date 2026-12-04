@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
-from hyprial.daemon.impl.transport.session_actor import TransportSessionAuthority
-from hyprial.daemon.impl.transport.zenoh.dispatchers import _QueryDispatcher
+from mobe.core.engine import AdmissionResult
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.transport.transport.session_actor import TransportSessionAuthority
+from mobe.core.edge.adapters.transport.transport.zenoh.dispatchers import _QueryDispatcher
 
 
 def _endpoint() -> str:
@@ -24,9 +24,9 @@ def _endpoint() -> str:
 
 @pytest.fixture(autouse=True)
 def isolated_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
 
 
 def _pair() -> tuple[ZenohTransport, ZenohTransport]:
@@ -40,7 +40,7 @@ def _pair() -> tuple[ZenohTransport, ZenohTransport]:
 def test_composed_transport_close_keeps_held_query_until_retry() -> None:
     native, observer = _pair()
     authority = TransportSessionAuthority(native)
-    key = "hyprial/test/query-custody/close"
+    key = "mobe/test/query-custody/close"
     entered = threading.Event()
     release = threading.Event()
     calls: list[str] = []
@@ -102,7 +102,7 @@ def test_composed_transport_close_keeps_held_query_until_retry() -> None:
 
 def test_direct_registration_pool_replies_before_native_drop() -> None:
     native, observer = _pair()
-    key = "hyprial/test/query-custody/direct"
+    key = "mobe/test/query-custody/direct"
     finished = threading.Event()
 
     class Query:
@@ -146,7 +146,7 @@ def test_failed_native_query_close_retries_same_accepted_handler(
 ) -> None:
     native, observer = _pair()
     authority = TransportSessionAuthority(native)
-    key = "hyprial/test/query-custody/failed-close"
+    key = "mobe/test/query-custody/failed-close"
     entered = threading.Event()
     release = threading.Event()
     dropped = threading.Event()
@@ -211,7 +211,7 @@ def test_failed_native_query_close_retries_same_accepted_handler(
 
 def test_rebuild_waits_for_query_handler_put_before_replacing_session() -> None:
     owner, observer = _pair()
-    key = "hyprial/test/query-custody/rebuild"
+    key = "mobe/test/query-custody/rebuild"
     sample_key = key + "/sample"
     entered = threading.Event()
     permit_put = threading.Event()
@@ -269,7 +269,7 @@ def test_rebuild_waits_for_query_handler_put_before_replacing_session() -> None:
 
 def test_rebuild_timeout_preserves_old_session_and_resumes_query_admission() -> None:
     owner, observer = _pair()
-    key = "hyprial/test/query-custody/rebuild-timeout"
+    key = "mobe/test/query-custody/rebuild-timeout"
     entered = threading.Event()
     release = threading.Event()
     old_session = owner._session
@@ -301,7 +301,7 @@ def test_rebuild_timeout_preserves_old_session_and_resumes_query_admission() -> 
 
 def test_failed_native_drop_retains_exact_cell_until_explicit_retry() -> None:
     native, observer = _pair()
-    key = "hyprial/test/query-custody/drop-retry"
+    key = "mobe/test/query-custody/drop-retry"
     handled = threading.Event()
     calls = 0
 
@@ -359,7 +359,7 @@ def test_failed_retirement_retries_without_repeating_successful_drop(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     native, observer = _pair()
-    key = "hyprial/test/query-custody/retire-retry"
+    key = "mobe/test/query-custody/retire-retry"
     handled = threading.Event()
     calls = 0
 
@@ -451,7 +451,7 @@ def test_rejected_query_drop_failure_is_observable_without_handler_admission(
         deliver(active)
         assert entered.wait(1)
         deliver(queued)
-        with caplog.at_level(logging.ERROR, logger="hyprial.transport.zenoh"):
+        with caplog.at_level(logging.ERROR, logger="mobe.transport.zenoh"):
             deliver(refused)
         assert refused.drops == 1
         assert refused not in handled
@@ -519,7 +519,7 @@ def test_close_waits_for_native_query_declaration_before_snapshot(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     native, observer = _pair()
-    key = "hyprial/test/query-custody/register-race"
+    key = "mobe/test/query-custody/register-race"
     registered = threading.Event()
     release = threading.Event()
     original_register = native._register

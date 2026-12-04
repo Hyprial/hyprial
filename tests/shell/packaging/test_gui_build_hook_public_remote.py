@@ -1,11 +1,11 @@
 """Release wheels record the public repository as the GUI source remote.
 
-``HYPRIAL_BUILD_SOURCE_REMOTE`` is the one explicit build input that replaces
-a checkout's ``remote.origin.url`` in ``hyprial/_gui/release.json``.  It is
+``MOBE_BUILD_SOURCE_REMOTE`` is the one explicit build input that replaces
+a checkout's ``remote.origin.url`` in ``mobe/_gui/release.json``.  It is
 fail-closed: only the published public remote is accepted, an empty value or
 any other value is a build error, and it is refused on a snapshot tree whose
 stamp already decides.  Unset keeps the checkout remote (so an internal
-developer's wheel still drives ``hyprial gui dev``) and prints a notice that
+developer's wheel still drives ``mobe gui dev``) and prints a notice that
 the wheel is for local use only.  The fixture origin uses a reserved
 ``.invalid`` host.
 """
@@ -33,9 +33,9 @@ from .test_gui_build_hook_source_guard import (
     module,
 )
 
-ENV = "HYPRIAL_BUILD_SOURCE_REMOTE"
+ENV = "MOBE_BUILD_SOURCE_REMOTE"
 INTERNAL_REMOTE = "ssh://git@git.internal.invalid/org/repo.git"
-RESOURCES = REPO / "src/hyprial/shell/impl/gui/install/resources.py"
+RESOURCES = REPO / "src/mobe/gui/install/resources.py"
 PUBLISH_SCRIPT = REPO / "scripts/ci/github_publish.py"
 
 
@@ -48,7 +48,7 @@ def _internal_repo(tmp_path: Path) -> Path:
 def _manifest(build_data: dict) -> dict:
     staged = _staged_files(build_data)
     return json.loads(
-        staged["hyprial/_gui/release.json"].read_text(encoding="utf-8")
+        staged["mobe/_gui/release.json"].read_text(encoding="utf-8")
     )
 
 
@@ -104,9 +104,9 @@ def test_public_remote_replaces_the_checkout_remote_and_keeps_the_commit(
         INTERNAL_REMOTE,
         PUBLISH_REMOTE + "\n",
         " " + PUBLISH_REMOTE,
-        "https://github.com/Hyprial/hyprial",
-        "https://user:secret@github.com/Hyprial/hyprial.git",
-        "https://github.com/Hyprial/hyprial.git?token=x",
+        "https://github.com/Hyprial/mobe",
+        "https://user:secret@github.com/Hyprial/mobe.git",
+        "https://github.com/Hyprial/mobe.git?token=x",
     ],
 )
 def test_any_other_value_is_a_build_error_before_npm(

@@ -3,7 +3,7 @@
 Card 260 / spec 2026-09-04: two machines, two providers, one shape.  pi's
 ``agent_end`` carried an assistant message with ``stopReason:"error"`` and the
 provider's own ``errorMessage`` ("fetch failed" on openai-codex; an OAuth
-refresh failure on kimi), while hyprial reported only "pi returned no final
+refresh failure on kimi), while mobe reported only "pi returned no final
 assistant text" and retried by attempt count alone.  The reason was in hand
 on the same message object and was thrown away; the retries could not heal an
 expired token, so they multiplied cost without any chance of success
@@ -28,17 +28,17 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from hyprial.daemon.impl.harnesses.streaming import StreamingTurnProcess
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
+from mobe.core.app.api import HarnessDelivery, HarnessResultStatus
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
+from mobe.core.runtime.harness.streaming import StreamingTurnProcess
+from mobe.core.runtime.harness.turn_delivery.turn.turn_ports import (
     EnqueueTurnCommand,
     TurnDeliveryProjection,
 )
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
-from hyprial.daemon.impl.inbox import (
+from mobe.core.runtime.harness.turn_delivery.turn.turn_runtime import TurnRuntime
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
@@ -70,7 +70,7 @@ def _provider_error_process(mode: str, state_dir: Path | None = None) -> PiRpcPr
         channel = build_worker_channel(
             actor="agent:op:node-1:pi-worker",
             session_ref="worker-session",
-            hyprial_home=state_dir / "home",
+            mobe_home=state_dir / "home",
             state_dir=state_dir / "state",
         )
     return PiRpcProcess(
@@ -163,7 +163,7 @@ def test_provider_stop_error_is_reported_verbatim() -> None:
 
 
 def test_provider_auth_error_is_reported_verbatim() -> None:
-    """The f2lt/kimi shape: an OAuth refresh failure must reach hyprial verbatim."""
+    """The f2lt/kimi shape: an OAuth refresh failure must reach mobe verbatim."""
 
     process = _provider_error_process("provider-auth-error")
     try:
@@ -197,7 +197,7 @@ def test_earlier_text_does_not_mask_a_terminal_provider_error() -> None:
     the final answer, and reporting it as COMPLETED would hide the failure.
     """
 
-    from hyprial.daemon.impl.harnesses.pi.messages import _assistant_provider_error
+    from mobe.core.edge.adapters.harness.pi.messages import _assistant_provider_error
 
     messages = [
         {"role": "assistant", "content": [{"type": "text", "text": "partial"}]},

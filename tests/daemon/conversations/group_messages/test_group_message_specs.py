@@ -12,14 +12,14 @@ from __future__ import annotations
 
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog.conversations import (
+from mobe.core.edge.api.request_catalog.conversations import (
     CONVERSATIONS_HISTORY_SPEC,
     CONVERSATIONS_LIST_SPEC,
 )
-from hyprial.daemon.impl.request_catalog.conversations.examples import CONVERSATION_EXAMPLES
-from hyprial.daemon.impl.request_catalog.conversations.group_examples import GROUP_ID
-from hyprial.daemon.impl.request_catalog.message.send.specs import MESSAGE_SEND_SPEC
-from hyprial.kernel import project_http_params_schema, validate_method_example_set
+from mobe.core.edge.api.request_catalog.conversations.examples import CONVERSATION_EXAMPLES
+from mobe.core.edge.api.request_catalog.conversations.group_examples import GROUP_ID
+from mobe.core.edge.api.request_catalog.message.send.specs import MESSAGE_SEND_SPEC
+from mobe.kernel import project_http_params_schema, validate_method_example_set
 
 GROUP = "g.groupexampleaaaaaaaaaaaaaa"
 CELL = "c.aaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -47,7 +47,7 @@ def test_send_takes_mentions_over_ipc_and_keeps_its_http_profile() -> None:
     )
 
     assert "mentions" in properties
-    assert properties["mentions"]["x-hyprial-http-forbidden"] is True
+    assert properties["mentions"]["x-mobe-http-forbidden"] is True
     assert "mentions" not in http["properties"] and "replyTo" not in http["properties"]
     assert "to" in http["required"]
 

@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.org.network import ipc
-from hyprial.kernel import DaemonRequestError
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.cells.kinds.org.network import ipc
+from mobe.kernel import DaemonRequestError
+from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.support.tailnet_daemon import membership_services
 
 
@@ -14,7 +14,7 @@ from tests.support.tailnet_daemon import membership_services
 def app(tmp_path, own_daemon_application):
     return own_daemon_application(DaemonApplication(
         state_dir=tmp_path / "state", socket_path=tmp_path / "daemon.sock",
-        hyprial_home=tmp_path / "home", node_id="fixture-node", owner="fixture-owner",
+        mobe_home=tmp_path / "home", node_id="fixture-node", owner="fixture-owner",
         **daemon_dependencies(),
     ))
 

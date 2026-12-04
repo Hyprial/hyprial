@@ -14,9 +14,9 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from hyprial.daemon import create_lark_authorization_service
-from hyprial.kernel import create_owned_process_group
-from hyprial.daemon.impl.adapters.lark.credentials.authorization.process import AuthorizationEffect
+from mobe.daemon import create_lark_authorization_service
+from mobe.kernel import create_owned_process_group
+from mobe.core.edge.adapters.platform.lark.credentials.authorization.process import AuthorizationEffect
 from tests.daemon.adapters.lark.identity.authorization.test_service import home as home
 
 
@@ -90,9 +90,9 @@ def standin(monkeypatch):
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
     thread.start()
     origin = f"http://127.0.0.1:{server.server_port}"
-    monkeypatch.setenv("HYPRIAL_LARK_ACCOUNTS_DOMAIN", origin)
-    monkeypatch.setenv("HYPRIAL_LARK_BASE_URL", origin)
-    monkeypatch.setenv("HYPRIAL_LARK_APP_SECRET", "ambient-secret-must-not-be-inherited")
+    monkeypatch.setenv("MOBE_LARK_ACCOUNTS_DOMAIN", origin)
+    monkeypatch.setenv("MOBE_LARK_BASE_URL", origin)
+    monkeypatch.setenv("MOBE_LARK_APP_SECRET", "ambient-secret-must-not-be-inherited")
     yield state
     state.release.set()
     server.shutdown()
@@ -155,17 +155,17 @@ def test_worker_environment_excludes_ambient_credentials(home, tmp_path, standin
             captured.append(kwargs["env"])
         return original(*args, **kwargs)
 
-    monkeypatch.setattr("hyprial.daemon.impl.adapters.lark.credentials.authorization.process.subprocess.Popen", spawn)
+    monkeypatch.setattr("mobe.core.edge.adapters.platform.lark.credentials.authorization.process.subprocess.Popen", spawn)
     monkeypatch.setenv("OPENAI_API_KEY", "ambient-ai-credential")
-    monkeypatch.setenv("HYPRIAL_LARK_APP_ID", "ambient-app")
+    monkeypatch.setenv("MOBE_LARK_APP_ID", "ambient-app")
     service = create_lark_authorization_service(home, tmp_path)
     try:
         assert service.status("test")["authorization"] == "unauthorized"
     finally:
         service.close()
     assert captured
-    assert all("HYPRIAL_LARK_APP_SECRET" not in env and "OPENAI_API_KEY" not in env
-               and "HYPRIAL_LARK_APP_ID" not in env and env["HOME"] != str(home)
+    assert all("MOBE_LARK_APP_SECRET" not in env and "OPENAI_API_KEY" not in env
+               and "MOBE_LARK_APP_ID" not in env and env["HOME"] != str(home)
                for env in captured)
 
 
@@ -218,11 +218,11 @@ def test_host_crash_stops_a_worker_blocked_in_sdk_io(home, tmp_path, standin, bi
     standin.hang = "init"
     script = """
 import json, subprocess, sys
-from hyprial.daemon.impl.adapters.lark.credentials.authorization.process import AuthorizationEffect
+from mobe.core.edge.adapters.platform.lark.credentials.authorization.process import AuthorizationEffect
 if sys.argv[3] == 'disabled':
     spawn = subprocess.Popen
     def without_binding(argv, **kwargs):
-        mutation = ('from hyprial.daemon.impl.adapters.lark.credentials.authorization import worker; '
+        mutation = ('from mobe.core.edge.adapters.platform.lark.credentials.authorization import worker; '
                     'worker.bind_current_process_to_parent = lambda *args, **kwargs: lambda: None; worker.main()')
         return spawn([argv[0], '-c', mutation, argv[-1]], **kwargs)
     subprocess.Popen = without_binding

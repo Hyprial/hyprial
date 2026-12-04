@@ -19,23 +19,23 @@ from uuid import NAMESPACE_URL, uuid5
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.turn_delivery.protocol import (
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.turn_delivery.protocol import (
     TURN_HOOK_CALLBACK_ACTOR,
 )
-from hyprial.daemon.impl.harnesses.turn_delivery.service import (
+from mobe.core.runtime.harness.turn_delivery.service import (
     InboxTurnHookInvoker,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
     InboxAuthorityTimeout,
     InboxMessage,
 )
-from hyprial.kernel import TURN_HOOKS_ACTOR_NAME, parse_agent_uri
-from hyprial.daemon.impl.runtime import DaemonEventBridge
+from mobe.kernel import TURN_HOOKS_ACTOR_NAME, parse_agent_uri
+from mobe.core.app.runtime import DaemonEventBridge
 from tests.support.actor_hosts import new_actor_host
 
 NODE = "wp5a-mechanisms"
@@ -477,7 +477,7 @@ def test_mechanism_answer_confirm_timeout_retries_same_id_once(
             if item.intent == "reply"
         ]
         assert [item.message_id for item in answers] == [
-            str(uuid5(NAMESPACE_URL, "hyprial-mechanism-reply:m-4"))
+            str(uuid5(NAMESPACE_URL, "mobe-mechanism-reply:m-4"))
         ]
         assert harnesses.turns == 1  # the handler/worker never re-ran
         assert real_inbox.pending_messages(WORKER) == ()
@@ -521,7 +521,7 @@ def test_mechanism_answer_carries_reply_to_and_summary(
             item for item in inbox.pending_messages(PERSON) if item.intent == "reply"
         )
         assert answer.message_id == str(
-            uuid5(NAMESPACE_URL, "hyprial-mechanism-reply:m-5")
+            uuid5(NAMESPACE_URL, "mobe-mechanism-reply:m-5")
         )
         assert answer.conversation_id == "conv-shared"
         body = json.loads(answer.payload)
@@ -584,7 +584,7 @@ def test_reply_or_event_to_a_mechanism_gets_no_answer(
         assert inbox.pending_messages(PERSON) == ()
         assert harnesses.turns == 2
         assert all(
-            item.message_id != str(uuid5(NAMESPACE_URL, "hyprial-mechanism-reply:m-6r"))
+            item.message_id != str(uuid5(NAMESPACE_URL, "mobe-mechanism-reply:m-6r"))
             for item in inbox.outbox_items()
         )
     finally:

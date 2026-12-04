@@ -21,7 +21,7 @@ from typing import Any, Callable, Mapping
 
 from pycrdt import Array, Doc, Map, Text
 
-from hyprial.daemon.impl.orgfs.membership import (
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import (
     Accepted,
     AdmissionResult,
     StagedDoc,
@@ -36,7 +36,7 @@ from hyprial.daemon.impl.orgfs.membership import (
     with_row_deleted_batch,
     write_space,
 )
-from hyprial.identity import (
+from mobe.identity import (
     org_from_space_name,
     protected_directory_doc_id,
     protected_directory_node_id,

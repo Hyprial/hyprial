@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.service import ConsumptionState, InboxService
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.service import ConsumptionState, InboxService
 
 SENDER = "agent:bobadmin:node-a:runner"
 TARGET = "agent:bobadmin:node-a:worker"

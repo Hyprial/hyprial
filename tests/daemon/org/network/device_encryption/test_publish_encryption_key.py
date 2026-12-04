@@ -18,15 +18,15 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.identity as identity
-from hyprial.daemon.impl.org.network.device_key import (
+import mobe.identity as identity
+from mobe.core.domain.cells.kinds.org.network.device_key import (
     encryption_key_reader,
     ensure_encryption_key,
 )
-from hyprial.daemon.impl.org.network.directory import InvalidDeviceQuarantine
-from hyprial.daemon.impl.org.network.service import OrgNetworkService
-from hyprial.identity import id_form_minting
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
+from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
+from mobe.identity import id_form_minting
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
 from tests.daemon.org.network.test_org_network_service import (
     NODE_ID,
     OWN_ADDRESS,

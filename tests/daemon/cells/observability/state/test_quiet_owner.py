@@ -2,9 +2,9 @@
 import sys
 import time
 
-from hyprial.daemon.impl.harnesses.codex.client import CodexAppServerProcess
-from hyprial.daemon.impl.cells.observability.policy import RunPolicy
-from hyprial.daemon.impl.cells.observability.reducer import derive_run_state
+from mobe.core.edge.adapters.harness.codex.client import CodexAppServerProcess
+from mobe.core.domain.cells.observability.policy import RunPolicy
+from mobe.core.domain.cells.observability.reducer import derive_run_state
 from tests.daemon.turns.test_turn_stall_watch import FAKE_CODEX, codex_spec, delivery, wire_methods
 
 

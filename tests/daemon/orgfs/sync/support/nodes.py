@@ -6,10 +6,10 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 import time
 
-from hyprial.daemon.impl.orgfs.network.supplier_health import SupplierSyncHealth
-from hyprial.daemon.impl.orgfs.storage.blobs import BlobStore
-from hyprial.daemon.impl.orgfs.sync.space import StateSpaceSync
-from hyprial.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.storage.replicated_spaces.network.supplier_health import SupplierSyncHealth
+from mobe.core.edge.adapters.storage.replicated_spaces.storage.blobs import BlobStore
+from mobe.core.edge.adapters.storage.replicated_spaces.sync.space import StateSpaceSync
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from tests.daemon.orgfs.sync.support.bus import Bus, Session
 from tests.daemon.orgfs.sync.support.host import MemoryHost

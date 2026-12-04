@@ -4,10 +4,10 @@ from dataclasses import replace
 import json
 import pytest
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.composition.views import harness_launch_projection
-from hyprial.daemon.impl.harnesses.actor.contracts import _launch_projection, _launch_spec
-from hyprial.daemon.impl.application.model_binding.admission import pin
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.app.composition.views import harness_launch_projection
+from mobe.core.runtime.harness.actor.contracts import _launch_projection, _launch_spec
+from mobe.core.app.application.model_binding.admission import pin
 from tests.daemon.harnesses.pi.connections.support import options, running, reservation
 from tests.daemon.harnesses.pi.connections.test_requests import upstream, prompt
 from .test_connection import configured as configured, compose
@@ -21,7 +21,7 @@ from tests.identity.agents.home.roots.lifecycle.support import (
 def test_agent_start_uses_saved_binding_without_legacy_default(
     configured, monkeypatch, member_form
 ):
-    from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 
     app, _, _, expected, _ = configured
     agent = app.agents.require("worker")
@@ -62,7 +62,7 @@ def test_agent_start_uses_saved_binding_without_legacy_default(
 
 
 def test_launcher_passes_resolved_binding_to_pi_process(configured, monkeypatch):
-    from hyprial.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
+    from mobe.core.runtime.harness.runtime.launcher import HarnessLauncher
 
     launch = compose(configured)
     captured = {}
@@ -72,7 +72,7 @@ def test_launcher_passes_resolved_binding_to_pi_process(configured, monkeypatch)
         return captured
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.runtime.launcher.PiRpcProcess", process
+        "mobe.core.runtime.harness.runtime.launcher.PiRpcProcess", process
     )
     launcher = HarnessLauncher(
         worker_channel_factory=lambda _: configured[2],
@@ -84,11 +84,11 @@ def test_launcher_passes_resolved_binding_to_pi_process(configured, monkeypatch)
 
 
 def test_bound_launch_without_composition_cannot_use_ambient_fallback(configured, monkeypatch):
-    from hyprial.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
-    from hyprial.daemon.impl.harnesses.pi.bindings.errors import PiModelBindingError
+    from mobe.core.runtime.harness.runtime.launcher import HarnessLauncher
+    from mobe.core.edge.adapters.harness.pi.bindings.errors import PiModelBindingError
 
     processes = []
-    monkeypatch.setattr("hyprial.daemon.impl.harnesses.runtime.launcher.PiRpcProcess",
+    monkeypatch.setattr("mobe.core.runtime.harness.runtime.launcher.PiRpcProcess",
                         lambda *args, **kwargs: processes.append(kwargs))
     with pytest.raises(PiModelBindingError) as error:
         HarnessLauncher()._make_pi_process(configured[3])

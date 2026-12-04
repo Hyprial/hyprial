@@ -10,21 +10,21 @@ import pytest
 from typer.testing import CliRunner
 from jsonschema import Draft202012Validator
 
-from hyprial.identity import PacError
-from hyprial.daemon.impl.pac.storage.journal import EVENT_TYPES, EventEnvelope, append_event
-from hyprial.daemon.impl.pac.graphs.edits import close_graph
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.graphs.projection import ProjectionState, fold_event
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.graphs.subscription import events_since
+from mobe.identity import PacError
+from mobe.core.domain.pac.storage.journal import EVENT_TYPES, EventEnvelope, append_event
+from mobe.core.domain.pac.graphs.edits import close_graph
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.graphs.projection import ProjectionState, fold_event
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.graphs.subscription import events_since
 from tests.support.pac.builders import build_allen_graph, principal_uri
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 @pytest.fixture()
 def emitted():
-    store, gid = build_allen_graph(Path(os.environ["HARNESS_STATE_DIR"]), principal="hyprial-unit-owner")
+    store, gid = build_allen_graph(Path(os.environ["HARNESS_STATE_DIR"]), principal="mobe-unit-owner")
     PacReactor(store, clock=lambda: 100).set_flag(gid, "feat-collector", actor=principal_uri("feat-bot"), reason_ref="artifact#result")
     event = next(e for e in events_since(store.path, gid, 0)["events"] if e["type"] == "flag_set")
     yield store, gid, event
@@ -43,7 +43,7 @@ def test_all_public_tags_round_trip_against_schema_with_real_outcome_payloads(em
     reactor = PacReactor(store, sender=NullSender())
     reactor.resend_undelivered(gid)
     reactor.reset_flag(gid, "feat-collector", actor=principal_uri("feat-bot"))
-    close_graph(store, gid, actor=principal_uri("hyprial-unit-owner"))
+    close_graph(store, gid, actor=principal_uri("mobe-unit-owner"))
     events = events_since(store.path, gid, 0)["events"]
     by_type = {event["type"]: event for event in events}
     # Import the actual original-implementation fixture for a real baseline.
@@ -59,7 +59,7 @@ def test_all_public_tags_round_trip_against_schema_with_real_outcome_payloads(em
     finally:
         legacy.close()
     # A real graph workflow produces its request event on the public journal.
-    from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
     workflow = GraphWorkflowService(state_dir=tmp_path, owner="test", machine="node",
                                     sender=NullSender(), clock_ms=lambda: 1000, start_thread=False)
     try:

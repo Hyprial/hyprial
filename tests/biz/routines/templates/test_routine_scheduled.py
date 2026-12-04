@@ -3,11 +3,11 @@ import time
 import pytest
 import yaml
 
-from hyprial.daemon.impl.pac.graphs.reactor import PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from hyprial.biz.impl.routine.execution.pac_dispatch import PacRoutineDispatch
-from hyprial.biz.impl.routine.contracts.schema import RoutineSchemaError, load_routine_text
-from hyprial.biz.impl.routine.execution.service import RoutineService
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.routine.execution.pac_dispatch import PacRoutineDispatch
+from mobe.core.domain.pac.routine.contracts.schema import RoutineSchemaError, load_routine_text
+from mobe.core.domain.pac.routine.execution.service import RoutineService
 
 OWNER = "user:test"
 ACTOR = "agent:test:machine:coordinator"
@@ -201,7 +201,7 @@ def test_pause_resume_preserves_phase_and_new_registration_has_new_identity(tmp_
 
 
 def test_production_routine_bridge_uses_fenced_workflow_requests(tmp_path):
-    from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
     clock = Clock()
     messages = []
@@ -239,7 +239,7 @@ def test_production_routine_bridge_uses_fenced_workflow_requests(tmp_path):
         graph = routine.status(name="coordinate")["inFlight"][0]["runId"]
         workflow._tick()
         assert len(messages) == 1
-        assert "hyprial workflow complete" in messages[0]["text"]
+        assert "mobe workflow complete" in messages[0]["text"]
         node = workflow.status(run_id=graph)["nodes"][0]
         store = PacGraphStore(workflow.database)
         try:
@@ -264,9 +264,9 @@ def test_production_routine_bridge_uses_fenced_workflow_requests(tmp_path):
 
 
 def test_managed_source_replay_uses_uuid_when_idle_description_changes(tmp_path):
-    from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-    from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-    from hyprial.identity import PacError
+    from mobe.core.domain.pac.graphs.reactor import NullSender
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+    from mobe.identity import PacError
 
     workflow = GraphWorkflowService(
         state_dir=tmp_path,

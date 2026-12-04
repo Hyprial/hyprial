@@ -10,16 +10,16 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.composition.actors import ActorHostRegistry
-from hyprial.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
-from hyprial.daemon.impl.org.network import ipc
-from hyprial.daemon.impl.org.cell_actor import (
+from mobe.core.app.composition.actors import ActorHostRegistry
+from mobe.core.app.composition.cells import cell_runtime, close_cell_runtime
+from mobe.core.domain.cells.kinds.org.network import ipc
+from mobe.core.domain.cells.kinds.org.cell_actor import (
     OrgCellActorRegistry,
     OrgMemberWrite,
     ensure_org_cell_actors,
     org_cell_actors,
 )
-from hyprial.daemon.impl.org.network.ipc import (
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     ipc_org_create,
     ipc_org_invite,
     ipc_org_join,
@@ -30,11 +30,11 @@ from hyprial.daemon.impl.org.network.ipc import (
     process_leave_requests_for_app,
     publish_self_for_app,
 )
-from hyprial.daemon.impl.org.network.service import OrgNetworkError
-from hyprial.daemon.impl.org.network.tailnet import TailnetLifecycle
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.identity.impl.device import DeviceRecord, address_path, write_device_record
-from hyprial.kernel import DaemonRequestError, keyed_cell_id
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
+from mobe.core.domain.cells.kinds.org.network.tailnet import TailnetLifecycle
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, address_path, write_device_record
+from mobe.kernel import DaemonRequestError, keyed_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import uid_for
 from tests.daemon.org.cell_actor.replica_support import link_replicas
 from tests.support.tailnet_membership import (
@@ -65,20 +65,13 @@ class _OrgApp:
         runtime: Any = None,
         sidecar: FakeMembershipSidecar | None = None,
     ) -> None:
-        self.hyprial_home = tmp_path / f"home-{node_id}"
-        self.hyprial_home.mkdir(mode=0o700, parents=True, exist_ok=True)
-        self.state_dir = self.hyprial_home / "state"
+        self.mobe_home = tmp_path / f"home-{node_id}"
+        self.mobe_home.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self.state_dir = self.mobe_home / "state"
         self.state_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.owner = owner
         self.user_id = user_id
         self.user_issuer = "https://login.example.com"
-        self.oidc_claims_verified = True
-        self.oidc_claims = {
-            "iss": self.user_issuer,
-            "sub": user_id,
-            "preferred_username": owner,
-        }
-        self.oidc_roster: dict[str, dict[str, Any]] | None = None
         self.node_id = node_id
         self._runtime = runtime or SimpleNamespace(
             facade=LocalOrgFs(author=f"user:{owner}")
@@ -92,7 +85,7 @@ class _OrgApp:
         self.agents = SimpleNamespace(list=lambda: ())
         self.events: list[tuple[str, str, dict[str, Any]]] = []
         write_device_record(
-            self.hyprial_home,
+            self.mobe_home,
             DeviceRecord(
                 device_id=node_id,
                 owner=owner,
@@ -102,22 +95,13 @@ class _OrgApp:
                 name=f"machine-{node_id}",
             ),
         )
-        address_path(self.hyprial_home).write_text(
+        address_path(self.mobe_home).write_text(
             f"tcp://127.0.0.1:{7447 if node_id == 'node-a' else 7448}#psk-{node_id}",
             encoding="utf-8",
         )
 
     def _require_orgfs_runtime(self) -> Any:
         return self._runtime
-
-    def authenticated_oidc_roster(self, _org: str) -> dict[str, dict[str, Any]] | None:
-        return self.oidc_roster
-
-    def authenticated_oidc_issuer(self, _org: str) -> str:
-        return self.user_issuer
-
-    def authenticated_oidc_claims(self) -> dict[str, str]:
-        return dict(self.oidc_claims)
 
     def _start_forwarding_supervisor(self) -> None:
         pass
@@ -274,10 +258,6 @@ def test_member_machine_org_cell_actor_is_readonly_and_does_not_hold_cells_for_o
     try:
         space_id = ipc_org_create(alice_app, {"org": "group-acme"})["spaceId"]
         invited = ipc_org_invite(alice_app, {"org": "group-acme", "user": f"user:{BOB_OWNER}"})
-        bob_app.oidc_roster = {
-            f"u.{ALICE_UID}": {"username": ALICE_OWNER},
-            f"u.{BOB_UID}": {"username": BOB_OWNER},
-        }
 
         link_replicas(alice_app, bob_app)
 

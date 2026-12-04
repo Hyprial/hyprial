@@ -10,19 +10,19 @@ from typing import Any
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.kernel import PAC_GC_INTERVAL_SECONDS
-from hyprial.daemon.impl.pac.actors.gc import PacGc
-from hyprial.daemon.impl.pac.graphs.edits import close_graph
-from hyprial.daemon.impl.pac.actors.coordinator import RuntimeObservation
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.doctor.commands as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.kernel import PAC_GC_INTERVAL_SECONDS
+from mobe.core.domain.pac.actors.gc import PacGc
+from mobe.core.domain.pac.graphs.edits import close_graph
+from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.doctor.commands as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.identity.cell_runtime import RegistryCellRuntime
 
 
@@ -46,7 +46,7 @@ class Application:
             tmp_path / "state" / "agents.sqlite3",
             owner="test",
             machine="machine",
-            hyprial_home=home,
+            mobe_home=home,
         )
         self._cell_runtime: Any = RegistryCellRuntime(self.agents)
         self.destroyed: list[str] = []
@@ -471,7 +471,7 @@ def test_gc_cadence_is_five_minutes_with_bounded_jitter(tmp_path: Path) -> None:
         assert gc._delay() == 270.0
         gc.jitter = lambda: 1.0
         assert gc._delay() == 330.0
-        assert gc.thread.name == "hyprial-pac-gc"
+        assert gc.thread.name == "mobe-pac-gc"
     finally:
         gc.close()
         application.agents.close()
@@ -479,7 +479,7 @@ def test_gc_cadence_is_five_minutes_with_bounded_jitter(tmp_path: Path) -> None:
 
 def test_cli_preview_and_help_inventory(monkeypatch: Any) -> None:
     calls: list[tuple[str, dict[str, object]]] = []
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(
         _cli_support,
         "_daemon_request",
@@ -489,7 +489,7 @@ def test_cli_preview_and_help_inventory(monkeypatch: Any) -> None:
     # The read-only worktree advice has its own suite; keep this test on the
     # daemon preview it exists to pin.
     monkeypatch.setattr(
-        "hyprial.shell.impl.cli.commands.workflow.misc.collect_worktree_reports",
+        "mobe.cli.commands.workflow.misc.collect_worktree_reports",
         lambda repos, base=None: [],
     )
 
@@ -506,7 +506,7 @@ def test_cli_preview_and_help_inventory(monkeypatch: Any) -> None:
 
 
 def test_cli_refuses_mutating_gc_mode(monkeypatch: Any) -> None:
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     result = CliRunner().invoke(_cli_root_app, ["workflow", "gc", "--json"])
 
     assert result.exit_code == 1
@@ -518,7 +518,7 @@ def test_workflow_gc_help_and_retired_pac_have_no_ipc(monkeypatch: Any) -> None:
         raise AssertionError("help and rejected modes must not issue IPC")
 
     monkeypatch.setattr(_cli_support, "_daemon_request", unexpected_request)
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     runner = CliRunner()
     help_result = runner.invoke(_cli_root_app, ["workflow", "gc", "--help"])
     assert help_result.exit_code == 0, help_result.output
@@ -540,8 +540,8 @@ def test_gc_doctor_first_pass_hint_uses_workflow_namespace() -> None:
         {"pacGc": {"lastPassAtMs": None, "lastRemovedCount": 0, "removableBacklog": None}}
     )
     assert check is not None
-    assert "hyprial workflow gc --dry-run" in check["detail"]
-    assert "hyprial pac gc" not in check["detail"]
+    assert "mobe workflow gc --dry-run" in check["detail"]
+    assert "mobe pac gc" not in check["detail"]
 
 
 def test_doctor_projects_last_pass_and_its_backlog() -> None:

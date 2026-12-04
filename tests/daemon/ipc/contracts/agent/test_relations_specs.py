@@ -57,16 +57,16 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.biz import RoutineService
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
-from hyprial.daemon.impl.request_catalog import agent as agent_catalog
-from hyprial.daemon.impl.request_catalog.agent import relations as relations_catalog
-from hyprial.identity import PAC_PRINCIPAL_UNVERIFIED, AgentError
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
-from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.biz import RoutineService
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
+from mobe.core.edge.api.request_catalog import agent as agent_catalog
+from mobe.core.edge.api.request_catalog.agent import relations as relations_catalog
+from mobe.identity import PAC_PRINCIPAL_UNVERIFIED, AgentError
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.core.app.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
 
 OWNER = "spec-owner"
 NODE = "spec-node"
@@ -153,7 +153,7 @@ class _SenderStub:
 
 @pytest.fixture
 def app() -> Iterator[DaemonApplication]:
-    with tempfile.TemporaryDirectory(prefix="hyprial-rel-") as directory:
+    with tempfile.TemporaryDirectory(prefix="mobe-rel-") as directory:
         application = _application(Path(directory))
         routines = RoutineService(
             pac=_PacStub(),
@@ -447,8 +447,8 @@ def _legacy_routine_status(app: DaemonApplication, params: dict[str, Any]) -> An
     (router.py: caller wrap first, then the alive-service gate validates the
     name via _required_string before status())."""
 
-    from hyprial.daemon.impl.ipc.params import _required_string
-    from hyprial.kernel import canonical_user_uri
+    from mobe.core.edge.api.ipc.params import _required_string
+    from mobe.kernel import canonical_user_uri
 
     routine_caller = app._workflow_caller(dict(params))
     if app._routine_service is not None:
@@ -740,12 +740,12 @@ def test_migrated_audit_and_legacy_workflow_status_route(
 
 _CODE_RE = re.compile(r"^[A-Z][A-Z0-9_]{2,}$")
 
-_SRC_ROOT = Path(__file__).resolve().parents[5] / "src" / "hyprial"
+_SRC_ROOT = Path(__file__).resolve().parents[5] / "src" / "mobe"
 
-_RELATIONS = "daemon/impl/request_catalog/agent/relations.py"
-_AGENT_CATALOG = "daemon/impl/request_catalog/agent/__init__.py"
-_ROUTINES = "daemon/impl/application/actors/routines.py"
-_WORKFLOWS = "daemon/impl/application/workflows.py"
+_RELATIONS = "core/edge/api/request_catalog/agent/relations.py"
+_AGENT_CATALOG = "core/edge/api/request_catalog/agent/__init__.py"
+_ROUTINES = "core/app/application/actors/routines.py"
+_WORKFLOWS = "core/app/application/workflows.py"
 
 _METHOD_BOUNDARIES = {
     "routine.list": (
@@ -785,7 +785,7 @@ _METHOD_BOUNDARIES = {
 _METHOD_BRANCHES = {
     "agent.home-census": (
         (
-            "daemon/impl/application/actors/agents_admin/registry_ops.py",
+            "core/app/application/actors/agents_admin/registry_ops.py",
             "_handle_agent",
             "agent.home-census",
         ),
@@ -793,16 +793,16 @@ _METHOD_BRANCHES = {
 }
 
 _ROUTINE_LIST_PRODUCERS = (
-    ("biz/impl/routine/execution/service.py", ("list", "read_routines")),
-    ("shell/impl/daemon_wiring/routine_service.py", ("_call", "list")),
+    ("core/domain/pac/routine/execution/service.py", ("list", "read_routines")),
+    ("core/app/daemon_wiring/routine_service.py", ("_call", "list")),
 )
 _ROUTINE_STATUS_PRODUCERS = (
-    ("biz/impl/routine/execution/service.py", ("status", "read_routine")),
-    ("shell/impl/daemon_wiring/routine_service.py", ("_call", "status")),
+    ("core/domain/pac/routine/execution/service.py", ("RoutineFacade.status", "read_routine")),
+    ("core/app/daemon_wiring/routine_service.py", ("_call", "status")),
 )
 _WORKFLOW_PRODUCERS = (
-    ("daemon/impl/pac/workflows/runtime/core.py", ("_open",)),
-    ("daemon/impl/pac/workflows/runtime/operations.py", ("list",)),
+    ("core/domain/pac/workflows/runtime/core.py", ("_open",)),
+    ("core/domain/pac/workflows/runtime/operations.py", ("list",)),
 )
 _METHOD_PRODUCERS = {
     "routine.list": _ROUTINE_LIST_PRODUCERS,
@@ -863,24 +863,31 @@ def _function_source(module: str, name: str) -> str:
     path = _SRC_ROOT / module
     source = path.read_text(encoding="utf-8")
     tree = ast.parse(source)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == name:
-            return ast.get_source_segment(source, node) or ""
-    raise AssertionError(f"{module}:{name} not found")
+    owner, _, function = name.rpartition(".")
+    nodes = ast.walk(tree)
+    if owner:
+        nodes = (
+            member for node in tree.body
+            if isinstance(node, ast.ClassDef) and node.name == owner
+            for member in node.body
+        )
+    matches = [
+        node for node in nodes
+        if isinstance(node, ast.FunctionDef) and node.name == function
+    ]
+    assert len(matches) == 1, f"{module}:{name} expected one definition, found {len(matches)}"
+    return ast.get_source_segment(source, matches[0]) or ""
 
 
 def _branch_source(module: str, function: str, marker: str) -> str:
-    path = _SRC_ROOT / module
-    source = path.read_text(encoding="utf-8")
-    tree = ast.parse(source)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == function:
-            for child in ast.walk(node):
-                if isinstance(child, ast.If):
-                    segment = ast.get_source_segment(source, child)
-                    if segment and marker in segment:
-                        return segment
-    raise AssertionError(f"{module}:{function}:{marker} branch not found")
+    source = textwrap.dedent(_function_source(module, function))
+    condition = ast.dump(ast.parse(f"method == {marker!r}", mode="eval").body)
+    matches = [
+        node for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.If) and ast.dump(node.test) == condition
+    ]
+    assert len(matches) == 1, f"{module}:{function}:{marker} expected one branch, found {len(matches)}"
+    return ast.get_source_segment(source, matches[0]) or ""
 
 
 def _literal_codes(source: str) -> set[str]:
@@ -917,6 +924,7 @@ def test_every_method_declares_its_own_reachable_error_set() -> None:
         spec = METHOD_REGISTRY.get(method).spec  # type: ignore[union-attr]
         declared = {error.code for error in spec.errors}
         candidates = _method_candidates(method)
+        assert candidates, f"{method}: the source scan found no error codes"
         unexplained = candidates - declared - set(_METHOD_EXCLUSIONS[method])
         assert not unexplained, (method, sorted(unexplained))
         for code, reason in _METHOD_EXCLUSIONS[method].items():

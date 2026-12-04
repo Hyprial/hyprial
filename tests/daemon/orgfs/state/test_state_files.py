@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.state import (
+from mobe.core.edge.adapters.storage.replicated_spaces.state import (
     LAYOUT_VERSION,
     ORGFS_LAYOUT_UNSUPPORTED,
     Batch,
@@ -19,7 +19,7 @@ from hyprial.daemon.impl.orgfs.state import (
     is_space_directory_name,
     space_directory_kind,
 )
-from hyprial.daemon.impl.orgfs.storage.vocabulary import StoreError, document_file_stem
+from mobe.core.edge.adapters.storage.replicated_spaces.storage.vocabulary import StoreError, document_file_stem
 
 from .conftest import SPACE_ID, StoreFactory, Writer, content_doc_id, invite_doc_id, materialize
 
@@ -246,7 +246,7 @@ def test_a_leftover_pending_temp_file_is_removed_on_open(file_factory: StoreFact
 
 
 def test_the_layout_code_is_the_registered_wire_code() -> None:
-    from hyprial.kernel import ipc_errors
+    from mobe.kernel import ipc_errors
 
     assert ORGFS_LAYOUT_UNSUPPORTED == "ORGFS_LAYOUT_UNSUPPORTED"
     assert ORGFS_LAYOUT_UNSUPPORTED in ipc_errors.ALL_CODES
@@ -348,7 +348,7 @@ def _text_of(store: FileStateStore, doc_id: str) -> str:
 
 
 def test_delta_scan_cache_is_bounded_by_entries_and_bytes(file_factory: StoreFactory) -> None:
-    from hyprial.daemon.impl.orgfs.state.files import SCAN_CACHE_BYTES, SCAN_CACHE_ENTRIES
+    from mobe.core.edge.adapters.storage.replicated_spaces.state.files import SCAN_CACHE_BYTES, SCAN_CACHE_ENTRIES
 
     store = file_factory.open()
     doc_ids = [f"doc-{index:04d}" for index in range(SCAN_CACHE_ENTRIES + 40)]

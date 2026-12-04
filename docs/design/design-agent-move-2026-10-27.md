@@ -12,7 +12,7 @@
 
 ```
 ① "transfer 命令全部改为 agent move（或者只是 move），不要再保留 transfer（评论，文档也记得清理）"
-② "agent move 不应该依赖 ssh 权限，应该走 hyprial 的 zenoh 传输，从而和未来的 zenoh acl 集成"
+② "agent move 不应该依赖 ssh 权限，应该走 mobe 的 zenoh 传输，从而和未来的 zenoh acl 集成"
 ```
 
 ### 0.1 追加裁定与澄清（2026-10-27 第二轮讨论）
@@ -40,7 +40,7 @@
 ### 0.3 第四轮：传输改用**已有的 OrgFS**（撤回本文 §3.2① 的新 key 族）
 
 ```
-读 devusr 的 #2004 提案时核对代码，发现我 §3.2①「新增 hyprial/v1/move/** 族」是重复造：
+读 devusr 的 #2004 提案时核对代码，发现我 §3.2①「新增 mobe/v1/move/** 族」是重复造：
 `transport/keys.py` 里**已经有** orgfs_blob / orgfs_snapshot / orgfs_sync / orgfs_announce / orgfs_log 族，
 OrgFS 本身就跑在 TransportSession（zenoh）上，`orgfs/network/` 有 chunk / digest / offer / receipt。
 ⇒ 传输直接复用 OrgFS blob 通道（这也正是 Allen 的 zenoh 裁定所指），⛔ 不新建 move 族。
@@ -57,17 +57,17 @@ OrgFS 本身就跑在 TransportSession（zenoh）上，`orgfs/network/` 有 chun
 
 | 事实 | 读数 | 复核命令 |
 |---|---|---|
-| 用户入口 | `hyprial agent move <name> --to <host>` | `hyprial agent move --help` |
-| 协议组 | `agent transfer`，`hidden=True` | `grep -n 'name="transfer", hidden=True' src/hyprial/shell/impl/cli/runtime/entry.py` |
-| 协议动词 | bundle export/validate/receive/land/complete · credential seal/open · trust-source add/list/retire · precheck · receive · recipient-key · cred-staged · container-home · session-path · runtime probe/downgrade-state | `grep -n 'def transfer_' src/hyprial/shell/impl/cli/commands/transfer/*.py` |
-| 跨机控制面 | **SSH 跑对端 `hyprial` CLI** + `rsync`/`docker save` 搬字节 | `sed -n '1,10p' src/hyprial/daemon/impl/transfer/execution/ssh.py` |
-| zenoh 传输 | 已有 `put/get/query/subscribe/declare_queryable/liveliness` | `grep -n 'def ' src/hyprial/daemon/impl/transport/api.py` |
-| zenoh key 空间 | `hyprial/v1/<family>/…`；族：inbox / receipt / fetch-receipt / custody / custody-receipt | `grep -n 'def ' src/hyprial/daemon/impl/transport/keys.py` |
+| 用户入口 | `mobe agent move <name> --to <host>` | `mobe agent move --help` |
+| 协议组 | `agent transfer`，`hidden=True` | `grep -n 'name="transfer", hidden=True' src/mobe/cli/runtime/entry.py` |
+| 协议动词 | bundle export/validate/receive/land/complete · credential seal/open · trust-source add/list/retire · precheck · receive · recipient-key · cred-staged · container-home · session-path · runtime probe/downgrade-state | `grep -n 'def transfer_' src/mobe/cli/commands/transfer/*.py` |
+| 跨机控制面 | **SSH 跑对端 `mobe` CLI** + `rsync`/`docker save` 搬字节 | `sed -n '1,10p' src/mobe/core/engine/transfer/execution/ssh.py` |
+| zenoh 传输 | 已有 `put/get/query/subscribe/declare_queryable/liveliness` | `grep -n 'def ' src/mobe/core/edge/adapters/transport/transport/api.py` |
+| zenoh key 空间 | `mobe/v1/<family>/…`；族：inbox / receipt / fetch-receipt / custody / custody-receipt | `grep -n 'def ' src/mobe/core/edge/adapters/transport/transport/keys.py` |
 | move 的 key 族 | **不存在**（`grep -c 'def move' keys.py` = 0） | 同上 |
 | zenoh 大块传输原语 | **不存在**（`grep -c 'chunk' transport/zenoh/transport.py` = 0） | 同左 |
 | 改名规模 | `TRANSFER_*` 错误码：src 120 处 · tests 137 处 · docs 111 处 | `grep -rn 'TRANSFER_[A-Z_]*' --include=*.py src \| wc -l` |
 | 跨机验证状态 | 矩阵 7 行：`NOT_RUN` 5 · `UNSUPPORTED` 2 · **`PASS` 0** | `python3 -c "import json;print(json.load(open('docs/evidence/transfer-at12-support-matrix.json'))['rows'])"` |
-| 跨机 TUI 白名单 | `RESUMABLE_TUI_HARNESSES = {"claude","pi"}`（codex 明确未列） | `sed -n '54,58p' src/hyprial/daemon/impl/transfer/p2/source/session.py` |
+| 跨机 TUI 白名单 | `RESUMABLE_TUI_HARNESSES = {"claude","pi"}`（codex 明确未列） | `sed -n '54,58p' src/mobe/core/engine/transfer/p2/source/session.py` |
 
 **结论**：move 的语义、存储、journal、崩溃窗处理都不缺；缺的是 ① 名字 ② 传输 ③ 用户可用的确认与自报。
 
@@ -78,17 +78,17 @@ OrgFS 本身就跑在 TransportSession（zenoh）上，`orgfs/network/` 有 chun
 ### 2.1 命令树（改后）
 
 ```
-hyprial agent move <name> --to <host>          # 操作员入口，语义不变
-hyprial agent move <name> --to <host> --invite # 只产邀请链接，不动 worker（§4.1）
+mobe agent move <name> --to <host>          # 操作员入口，语义不变
+mobe agent move <name> --to <host> --invite # 只产邀请链接，不动 worker（§4.1）
 
-hyprial move bundle  export|validate|receive|land|complete
-hyprial move credential seal|open
-hyprial move trust-source add|list|retire
-hyprial move precheck | receive | recipient-key | cred-staged | container-home | session-path
-hyprial move runtime probe|downgrade-state
+mobe move bundle  export|validate|receive|land|complete
+mobe move credential seal|open
+mobe move trust-source add|list|retire
+mobe move precheck | receive | recipient-key | cred-staged | container-home | session-path
+mobe move runtime probe|downgrade-state
 ```
 
-**为什么协议动词放在 `hyprial move` 而不是 `hyprial agent move` 下面**：`agent move` 的第一个位置参数是
+**为什么协议动词放在 `mobe move` 而不是 `mobe agent move` 下面**：`agent move` 的第一个位置参数是
 **agent 名**。把动词做成它的子命令，等于让"叫 bundle 的 agent"和一个协议动词争同一个位置。两棵树分开，
 冲突不可能发生，也不需要 `--` 这种补丁。这条规则要写进设计：**同级不许既有"名字"位置参数、又有动词子命令**。
 
@@ -99,7 +99,7 @@ CLI           entry.py 的 hidden typer 注册；commands/transfer/ 目录名与
 命令字符串    docs/expected-commands.md；runbook 全文；help 字符串；脚本与 PAC yaml 里的 `agent transfer`
 错误码        TRANSFER_* → MOVE_*（120 处 src · 137 处 tests · 111 处 docs）
 标识符        transfer_* 函数名 / TransferError / TransferCommands / _transfer_p2 等（src 109 个文件命中 'transfer'）
-模块路径      src/hyprial/daemon/impl/transfer/ → .../move/（含 111 个测试文件的 import 路径）
+模块路径      src/mobe/core/engine/transfer/ → .../move/（含 111 个测试文件的 import 路径）
 文档          docs/design/design-transfer-container.md · docs/guides/transfer-at12-cross-machine-runbook.md ·
               docs/evidence/transfer-at12-support-matrix.json（文件名也是载体）
 ```
@@ -110,7 +110,7 @@ CLI           entry.py 的 hidden typer 注册；commands/transfer/ 目录名与
 ⛔ 静默回落到旧动词（那会把"两端不同版本"伪装成"跑通了"）。做法：
 
 ```
-1) 先取对端能力：`hyprial move runtime probe --json`（新）→ 失败/无此命令 ⇒ 判对端是旧版本
+1) 先取对端能力：`mobe move runtime probe --json`（新）→ 失败/无此命令 ⇒ 判对端是旧版本
 2) 旧对端 ⇒ 以 MOVE_PROTOCOL_UNAVAILABLE 退出，正文写"对端 <version> 需升级到 >= <min>"
 3) 版本下界写成一个常量，与 probe 输出里的 version 比较；⛔ 靠"试试看能不能跑"判版本
 4) 反向（旧源端 → 新对端）：新对端仍需接受旧动词一段时间？—— **不需要**，见 §2.4
@@ -118,7 +118,7 @@ CLI           entry.py 的 hidden typer 注册；commands/transfer/ 目录名与
 
 ### 2.4 旧动词不保留，但旧**行为**要能被观测到
 
-`transfer` 是内部协议名，没有第三方调用者，唯一跨版本风险是"两台机器的 hyprial 版本不同"，
+`transfer` 是内部协议名，没有第三方调用者，唯一跨版本风险是"两台机器的 mobe 版本不同"，
 已由 §2.3 的 probe gate 覆盖。因此**不设 alias、不设 deprecation 期**（与 Allen "不要保留"一致）。
 代价要写进发布说明：升级顺序必须是"先升级对端，再升级源端"，否则 move 会以 `MOVE_PROTOCOL_UNAVAILABLE` 拒绝。
 
@@ -129,7 +129,7 @@ CLI           entry.py 的 hidden typer 注册；commands/transfer/ 目录名与
 ### 3.1 为什么这不是"换个传输实现"
 
 SSH 路径的授权模型是**宿主级**的：谁能 ssh 到这台机器，谁就能搬。所以今天 move 的"授权"实际上是
-"你有没有那台机器的 shell"。zenoh 路径换成**成员级 + key 族级**授权：谁能在 `hyprial/v1/move/**` 上
+"你有没有那台机器的 shell"。zenoh 路径换成**成员级 + key 族级**授权：谁能在 `mobe/v1/move/**` 上
 put/query。这两件事的差别不在传输，而在**谁能发起**，而这正是 §4 邀请/确认要解决的问题。
 
 ⇒ 结论：邀请令牌不是"链接里的密码"，它必须能落成一条**授权事实**（谁、对哪个 actor、在哪一段时间、
@@ -156,7 +156,7 @@ put/query。这两件事的差别不在传输，而在**谁能发起**，而这�
 delete_when（三条同时满足才删）：
   a) S1–S4 全部在 **zenoh-only** 下绿（无 ssh 二进制在 PATH 上也能跑）
   b) S5 真两机在 zenoh 下 PASS，矩阵该行改成 PASS 并写读数
-  c) runbook 的 SSH 前置（`--remote-hyprial`、ssh 免密、ssh 控制面）整节删除并留一条"已退役"记录
+  c) runbook 的 SSH 前置（`--remote-mobe`、ssh 免密、ssh 控制面）整节删除并留一条"已退役"记录
 退役会丢什么（必须写进证据）：
   · `transfer/execution/ssh.py` 与其测试（含 `tests/integration/transfer/runtime/test_transfer_ssh.py`）
   · runbook §"运维窗口"里依赖 shell 的预检步骤
@@ -165,7 +165,7 @@ delete_when（三条同时满足才删）：
 
 ### 3.4 与 zenoh ACL 的关系（已存在的分支，别另起一套）
 
-`intg/zenoh-acl-20261021 @ a931a1c5f` 已有 `src/hyprial/daemon/impl/transport/security/{acl,policy_model,verify}.py`
+`intg/zenoh-acl-20261021 @ a931a1c5f` 已有 `src/mobe/core/edge/adapters/transport/transport/security/{acl,policy_model,verify}.py`
 （`AclRule` / `AclSubject` / `AclPolicy`，以及 space 级 `readers/writers/servers`）。
 move 的接入方式：
 
@@ -180,7 +180,7 @@ move 的接入方式：
 ## 3.5 数据面候选：tailcat（未定，先给评估口径）
 
 ```
-是什么  userspace WireGuard 引擎 sidecar（`hyprial-tailcat`，`daemon/impl/network/tailcat/`），
+是什么  userspace WireGuard 引擎 sidecar（`mobe-tailcat`，`daemon/impl/network/tailcat/`），
         IP 层，已用于设备/tailnet 接入（`DialTCPPort`），**今天不承载 orgfs/inbox 的批量字节**
 为什么可能更快  zenoh 是 pub/sub：单消息、无流式原语（§1 实测 chunk 0 命中）⇒ 大 bundle 要在总线里
         自己造一条流控通道；tailcat 是 IP ⇒ 字节走一条普通 TCP，吞吐接近 userspace WireGuard
@@ -265,10 +265,10 @@ Allen 2026-10-27：ACL 只有 space 级，需要 host 级，定义"支持哪些 
 ### 4.1 邀请（**已取消**，以下仅保留为历史，别照它实现）
 
 ```
-命令   hyprial agent move <name> --to <host> --invite [--ttl 15m]
-输出   一条链接 hyprial://move#v1.<base64url>，payload 至少含：
+命令   mobe agent move <name> --to <host> --invite [--ttl 15m]
+输出   一条链接 mobe://move#v1.<base64url>，payload 至少含：
        sourceNodeId · targetNodeId · actor · owner · 单次用途 · 过期时刻 · 目标端指纹 · 令牌 id
-复刻   app/src-tauri/src/deeplink/invite.rs 的既定形状（PREFIX "hyprial://join#v1."，上限 16 KiB，
+复刻   app/src-tauri/src/deeplink/invite.rs 的既定形状（PREFIX "mobe://join#v1."，上限 16 KiB，
        base64url，链接即秘密、不进日志、走 stdin 不走 argv）。⛔ 新造第二套编码
 约束   链接只产链接，不动 worker；同一 agent 未确认前可以有多个未消费令牌，但**只能被消费一次**
 ```
@@ -358,17 +358,17 @@ Q3 bundle 里 worktree 的体积上限：超过多少就不走 zenoh、直接拒
 
 ## Contract-Impact
 
-- CLI 命令面：新增 `hyprial move` 顶层组；移除 `hyprial agent transfer`（含 hidden）；`hyprial agent move` 语义不变，
+- CLI 命令面：新增 `mobe move` 顶层组；移除 `mobe agent transfer`（含 hidden）；`mobe agent move` 语义不变，
   新增 `--invite`。⇒ **破坏性**，需发布说明与升级顺序（§2.4）。
 - 错误码：`TRANSFER_*` → `MOVE_*`；新增 `MOVE_PROTOCOL_UNAVAILABLE` / `MOVE_TOKEN_REFUSED` / `MOVE_RESUME_UNVERIFIED`。
-- 传输：新增 zenoh key 族 `hyprial/v1/move/**` 与大块分片原语；SSH 控制面进入退役（§3.3）。
+- 传输：新增 zenoh key 族 `mobe/v1/move/**` 与大块分片原语；SSH 控制面进入退役（§3.3）。
 - 事件/台账：**不新增令牌事件**（第三轮取消链接令牌）；move 事实进既有 append-only 事件流，
   授权事实进 ACL 的 grant/epoch。
 - 存储真值：不新增；复用既有 journal 与事件流（§3.2 ④）。
 
 ## Skill-Impact
 
-- needed: `hyprial-ops` 技能里凡教"`agent transfer`"的段落改为 `agent move` / 协议动词 `hyprial move …`；
+- needed: `mobe-ops` 技能里凡教"`agent transfer`"的段落改为 `agent move` / 协议动词 `mobe move …`；
   另需一条"move 只走 zenoh，不再需要 ssh 免密"的运维说明。
 
 ---

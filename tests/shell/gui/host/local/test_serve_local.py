@@ -20,12 +20,12 @@ from typing import Any
 
 import pytest
 
-from hyprial.shell.impl.gui.host import __main__ as host_main
-from hyprial.shell.impl.gui.host import app as app_module
-from hyprial.shell.impl.gui.host import local as local_module
-from hyprial.shell.impl.gui.host.app import HostApp
-from hyprial.shell.impl.gui.host.local import LocalDaemon
-from hyprial.shell.impl.request_http.bootstrap import gui as bootstrap_gui
+from mobe.gui.host import __main__ as host_main
+from mobe.gui.host import app as app_module
+from mobe.gui.host import local as local_module
+from mobe.gui.host.app import HostApp
+from mobe.gui.host.local import LocalDaemon
+from mobe.core.edge.api.request_http.bootstrap import gui as bootstrap_gui
 from tests.shell.gui.host.local.support import NODE, world
 from tests.shell.gui.host.support import GRANT, UPSTREAM_TOKEN
 from tests.shell.request_http.rebind.support import OWNER, write_home
@@ -36,7 +36,7 @@ RUN_BOUND_SECONDS = 60.0
 def assets(tmp_path: Path) -> Path:
     root = tmp_path / "gui"
     root.mkdir(exist_ok=True)
-    (root / "index.html").write_text("<!doctype html><title>Hyprial</title>")
+    (root / "index.html").write_text("<!doctype html><title>mobe</title>")
     return root
 
 
@@ -52,10 +52,10 @@ def arguments(tmp_path: Path, *extra: str) -> list[str]:
 @pytest.fixture(autouse=True)
 def launcher_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in list(os.environ):
-        if name.startswith(("HYPRIAL_GUI_", "HYPRIAL_BACKEND")):
+        if name.startswith(("MOBE_GUI_", "MOBE_BACKEND")):
             monkeypatch.delenv(name)
-    monkeypatch.setenv("HYPRIAL_GUI_BACKEND_DRIVER", "daemon")
-    monkeypatch.setenv("HYPRIAL_GUI_LAUNCH_GRANT", GRANT)
+    monkeypatch.setenv("MOBE_GUI_BACKEND_DRIVER", "daemon")
+    monkeypatch.setenv("MOBE_GUI_LAUNCH_GRANT", GRANT)
 
 
 def last_report(capfd: Any) -> tuple[str, dict[str, Any]]:
@@ -67,23 +67,23 @@ def test_a_partial_set_of_daemon_arguments_is_refused(tmp_path, capfd) -> None:
     argv = ["serve", "--port", "0", "--root", str(assets(tmp_path)), "--home", str(tmp_path / "home")]
     assert host_main.serve(argv) == 2
     out, report = last_report(capfd)
-    assert report["code"] == "INVALID_ARGUMENT" and "HYPRIAL_GUI_READY" not in out
+    assert report["code"] == "INVALID_ARGUMENT" and "MOBE_GUI_READY" not in out
     argv = ["serve", "--port", "0", "--root", str(assets(tmp_path)), "--node", NODE]
     assert host_main.serve(argv) == 2
 
 
-@pytest.mark.parametrize("name", ["HYPRIAL_BACKEND_ENDPOINT", "HYPRIAL_GUI_UPSTREAM_TOKEN"])
+@pytest.mark.parametrize("name", ["MOBE_BACKEND_ENDPOINT", "MOBE_GUI_UPSTREAM_TOKEN"])
 def test_an_upstream_variable_is_refused_for_the_in_process_driver(tmp_path, monkeypatch, capfd, name) -> None:
     world(tmp_path, monkeypatch, phase="serving")
     monkeypatch.setenv(name, "http://127.0.0.1:9" if name.endswith("ENDPOINT") else UPSTREAM_TOKEN)
     assert host_main.serve(arguments(tmp_path)) == 2
     out, report = last_report(capfd)
     assert report["code"] == "INVALID_CONFIG" and name in report["message"]
-    assert UPSTREAM_TOKEN not in json.dumps(report) and "HYPRIAL_GUI_READY" not in out
+    assert UPSTREAM_TOKEN not in json.dumps(report) and "MOBE_GUI_READY" not in out
 
 
 def test_the_contract_mock_driver_cannot_be_served_in_process(tmp_path, monkeypatch, capfd) -> None:
-    monkeypatch.setenv("HYPRIAL_GUI_BACKEND_DRIVER", "contract-mock")
+    monkeypatch.setenv("MOBE_GUI_BACKEND_DRIVER", "contract-mock")
     assert host_main.serve(arguments(tmp_path)) == 2
     assert last_report(capfd)[1]["code"] == "INVALID_CONFIG"
 
@@ -94,7 +94,7 @@ def test_no_daemon_is_exit_three_before_any_ready_line(tmp_path, monkeypatch, ca
     assert host_main.serve(arguments(tmp_path)) == 3
     out, report = last_report(capfd)
     assert report["code"] == "BACKEND_UNAVAILABLE" and report["ok"] is False
-    assert "HYPRIAL_GUI_READY" not in out and "HYPRIAL_GUI_STOPPED" not in out
+    assert "MOBE_GUI_READY" not in out and "MOBE_GUI_STOPPED" not in out
 
 
 def test_a_watcher_that_dies_ends_the_host_with_exit_three(tmp_path, monkeypatch, capfd) -> None:
@@ -134,7 +134,7 @@ def test_a_watcher_that_dies_ends_the_host_with_exit_three(tmp_path, monkeypatch
     captured = capfd.readouterr()
     reports = [json.loads(line) for line in captured.err.splitlines() if line.startswith("{")]
     assert code == 3, captured.err
-    assert captured.out.startswith("HYPRIAL_GUI_READY ") and "HYPRIAL_GUI_STOPPED" in captured.out
+    assert captured.out.startswith("MOBE_GUI_READY ") and "MOBE_GUI_STOPPED" in captured.out
     names = [r.get("event") or r.get("code") for r in reports]
     assert "watcher_failed" in names and names[-1] == "GUI_WATCHER_FAILED"
     assert names.index("watcher_failed") < names.index("stopped")
@@ -187,6 +187,6 @@ def test_a_watcher_that_failed_before_the_start_prints_no_ready_line(tmp_path, m
         bound.cancel()
     captured = capfd.readouterr()
     assert not bound_fired.is_set()
-    assert code == 3 and "HYPRIAL_GUI_READY" not in captured.out
-    assert "HYPRIAL_GUI_STOPPED" in captured.out
+    assert code == 3 and "MOBE_GUI_READY" not in captured.out
+    assert "MOBE_GUI_STOPPED" in captured.out
     assert "watcher_failed" in captured.err

@@ -15,12 +15,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.org.network.ipc import ipc_org_create
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.identity.impl.agents import addressing
-from hyprial.identity.impl.device import DeviceRecord, address_path, write_device_record
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.cells.kinds.org.network.ipc import ipc_org_create
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.domain.cells.kinds.agent import addressing
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, address_path, write_device_record
 from tests.daemon.org.network.test_org_network_ipc import NODE_ID, OWNER, _FakeApp
 from tests.kernel.actors.identity.support import application
 from tests.support.runtime._owned_applications import close_application
@@ -63,7 +63,7 @@ def test_targets_agent_rows_carry_the_id_and_display_name(daemon, minting) -> No
 
 
 def test_existing_targets_returns_shared_org_agents(daemon, monkeypatch) -> None:
-    from hyprial.daemon.impl.org.network import member_agents
+    from mobe.core.domain.cells.kinds.org.network import member_agents
 
     uri = "agent:peer@example:node-peer:a." + "p" * 26
     row = {
@@ -83,7 +83,7 @@ def test_existing_targets_returns_shared_org_agents(daemon, monkeypatch) -> None
 
 
 def test_targets_merge_org_metadata_into_existing_actor_rows(daemon, monkeypatch) -> None:
-    from hyprial.daemon.impl.org.network import member_agents
+    from mobe.core.domain.cells.kinds.org.network import member_agents
 
     remote_uri = "agent:peer@example:node-peer:a." + "p" * 26
     daemon.handle("agent.create", {"name": "worker"})

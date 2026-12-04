@@ -15,16 +15,16 @@ import pytest
 from typer.main import get_command
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.configuration.network_profile import NetworkProfile
-from hyprial.identity import (
+from mobe.core.app.configuration.network_profile import NetworkProfile
+from mobe.identity import (
     DeviceRecord,
     device_key_path,
     write_device_record,
 )
-from hyprial.kernel import resolve_node_id
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import resolve_node_id
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 runner = CliRunner()
 _ISSUER = "https://issuer.example.test"
@@ -38,10 +38,10 @@ def _home(tmp_path: Path) -> Path:
 
 def _env(home: Path) -> dict[str, str]:
     return {
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home / "state"),
-        "HYPRIAL_OWNER": "",
-        "HYPRIAL_NETWORK_ISOLATED": "1",
+        "MOBE_OWNER": "",
+        "MOBE_NETWORK_ISOLATED": "1",
     }
 
 
@@ -136,7 +136,7 @@ def test_login_logout_help_documents_session_semantics() -> None:
 def test_logout_docs_warn_that_issuer_tokens_are_not_revoked() -> None:
     repository = Path(__file__).resolve().parents[3]
     guide = (repository / "docs/guides/operator-guide.md").read_text(encoding="utf-8")
-    skill = (repository / ".agents/skills/hyprial-e2e/SKILL.md").read_text(
+    skill = (repository / ".agents/skills/mobe-e2e/SKILL.md").read_text(
         encoding="utf-8"
     )
 

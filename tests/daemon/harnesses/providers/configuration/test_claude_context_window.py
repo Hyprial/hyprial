@@ -32,16 +32,16 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
-from hyprial.daemon.impl.harnesses.codex import CodexAppServerClient
-from hyprial.daemon.impl.harnesses.model_provider import (
+from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
+from mobe.core.edge.adapters.harness.codex import CodexAppServerClient
+from mobe.core.runtime.harness.model_provider import (
     DEEPSEEK_API_KEY_ENV,
     DEEPSEEK_MODEL,
-    HYPRIAL_API_KEY_ENV,
+    MOBE_API_KEY_ENV,
     claude_provider_environment,
     codex_provider_configuration,
 )
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.kernel import HarnessLaunchSpec
 
 KEY = "test-deepseek-key-never-log"
 
@@ -207,15 +207,15 @@ def test_native_anthropic_claude_is_untouched() -> None:
 
 
 def test_the_gateway_provider_is_untouched() -> None:
-    """``hyprial`` models are Anthropic ids the gateway routes; not sized here.
+    """``mobe`` models are Anthropic ids the gateway routes; not sized here.
 
     The gateway's windows are the vendor's, not this table's: guessing one
     here would silently compact a 1M model at 200k, or the reverse.
     """
 
     result = claude_provider_environment(
-        spec(provider="hyprial", model="anthropic/claude-sonnet-4-6"),
-        {HYPRIAL_API_KEY_ENV: "member-key-never-log"},
+        spec(provider="mobe", model="anthropic/claude-sonnet-4-6"),
+        {MOBE_API_KEY_ENV: "member-key-never-log"},
     )
 
     assert MAX_CONTEXT_ENV not in result

@@ -1,4 +1,4 @@
-"""A fake bundled runtime and a fake ``HyprialOS.app`` for the daemon-aware verifier and smoke.
+"""A fake bundled runtime and a fake ``mobe.app`` for the daemon-aware verifier and smoke.
 
 The fake ``bin/python3.12`` runs :data:`CLI` with this test's interpreter. It
 answers ``version --json``, ``gui --no-open --json --port 0 --stdin-stop`` and
@@ -6,9 +6,9 @@ answers ``version --json``, ``gui --no-open --json --port 0 --stdin-stop`` and
 ``gui`` ensures a detached daemon (own session, lock file held, pid published in
 ``<state>/daemon.json``) and closing the GUI never stops it; ``daemon stop``
 asks the daemon recorded for the home to exit and, like the real CLI, refuses
-(``HYPRIAL_HOME_NOT_INITIALIZED``) a home that does not exist; the home is
-``HYPRIAL_HOME``, else ``<HOME>/.hyprial``, and the fake app sets
-``<HOME>/.hyprialos`` for its child the way the shell does. Behaviour is switched by a
+(``MOBE_HOME_NOT_INITIALIZED``) a home that does not exist; the home is
+``MOBE_HOME``, else ``<HOME>/.mobe``, and the fake app sets
+``<HOME>/.mobe`` for its child the way the shell does. Behaviour is switched by a
 ``mode`` file next to the interpreter (the runtime is run with a scrubbed
 environment); ``consume-after`` makes ``gui`` remove ``launch.url`` that many
 seconds after writing it, like a webview that loaded the page.
@@ -73,9 +73,9 @@ from pathlib import Path
 here = Path(sys.argv[0]).resolve().parent
 mode = (here / "mode").read_text().strip() if (here / "mode").exists() else "daemon"
 args = sys.argv[1:]
-assert args[:3] == ["-I", "-m", "hyprial.cli"], args
+assert args[:3] == ["-I", "-m", "mobe.cli"], args
 command = args[3:]
-home = Path(os.environ["HYPRIAL_HOME"]) if "HYPRIAL_HOME" in os.environ else Path(os.environ["HOME"]) / ".hyprial"
+home = Path(os.environ["MOBE_HOME"]) if "MOBE_HOME" in os.environ else Path(os.environ["HOME"]) / ".mobe"
 state = Path(os.environ["HARNESS_STATE_DIR"]) if "HARNESS_STATE_DIR" in os.environ else home / "state"
 record_path = state / "daemon.json"
 DAEMON_CODE = (here / "daemon_code.txt").read_text()
@@ -142,7 +142,7 @@ if command == ["version", "--json"]:
 
 if command == ["daemon", "stop", "--json"]:
     if not home.is_dir():
-        print(json.dumps({"ok": False, "code": "HYPRIAL_HOME_NOT_INITIALIZED", "error": f"HYPRIAL home does not exist or is not a directory: {home}"}))
+        print(json.dumps({"ok": False, "code": "MOBE_HOME_NOT_INITIALIZED", "error": f"MOBE home does not exist or is not a directory: {home}"}))
         raise SystemExit(1)
     pid = recorded_pid()
     if pid is None:
@@ -191,12 +191,12 @@ if instance.exists():
         pass
 instance.write_text(str(os.getpid()))
 environment = dict(os.environ)
-if "HYPRIAL_HOME" not in environment:
-    app_home = Path(environment["HOME"]) / ".hyprialos"
+if "MOBE_HOME" not in environment:
+    app_home = Path(environment["HOME"]) / ".mobe"
     app_home.mkdir(mode=0o700, exist_ok=True)
-    environment["HYPRIAL_HOME"] = str(app_home)
+    environment["MOBE_HOME"] = str(app_home)
     environment.pop("HARNESS_STATE_DIR", None)
-child = subprocess.Popen([str(interpreter), "-I", "-m", "hyprial.cli", "gui", "--no-open", "--json", "--port", "0", "--stdin-stop"], env=environment, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
+child = subprocess.Popen([str(interpreter), "-I", "-m", "mobe.cli", "gui", "--no-open", "--json", "--port", "0", "--stdin-stop"], env=environment, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
 
 
 def leave(*_):
@@ -228,22 +228,22 @@ def runtime(base: Path, mode: str = "daemon", *, consume_after: float | None = N
     if consume_after is not None:
         (target / "bin" / "consume-after").write_text(str(consume_after), encoding="utf-8")
     lock = stage.load_lock(LOCK)
-    facts = {"file": f"hyprial-{VERSION}-py3-none-any.whl", "version": VERSION, "sha256": "0" * 64, "sourceCommit": "c" * 40}
+    facts = {"file": f"mobe-{VERSION}-py3-none-any.whl", "version": VERSION, "sha256": "0" * 64, "sourceCommit": "c" * 40}
     manifest = stage.build_manifest(target, lock, "aarch64-apple-darwin", facts)
     (target / "runtime-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     return target
 
 
 def app(base: Path, mode: str = "daemon") -> Path:
-    """A fake ``HyprialOS.app`` whose bundled runtime is :func:`runtime` and whose binary starts the CLI like the shell."""
+    """A fake ``mobe.app`` whose bundled runtime is :func:`runtime` and whose binary starts the CLI like the shell."""
 
-    bundle = base / "HyprialOS.app"
+    bundle = base / "mobe.app"
     contents = bundle / "Contents"
     (contents / "MacOS").mkdir(parents=True)
     (contents / "Resources").mkdir()
     built = runtime(base, mode, consume_after=0.3)
     built.rename(contents / "Resources" / "runtime")
-    binary = contents / "MacOS" / "hyprial-desktop"
+    binary = contents / "MacOS" / "mobe-desktop"
     binary.write_text(f"#!{sys.executable}\n{APP}", encoding="utf-8")
     binary.chmod(0o755)
     return bundle

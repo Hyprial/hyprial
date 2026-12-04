@@ -1,6 +1,6 @@
 # Decisions (phase D, package T3, 2026-11-25):
 # - Replicas are ``LocalOrgFs`` nodes (built directly, independent of
-#   ``HYPRIAL_ORGFS_IMPL``) from the coordinator tests' in-process helpers
+#   ``MOBE_ORGFS_IMPL``) from the coordinator tests' in-process helpers
 #   (``tests/daemon/orgfs/coordinator/support.py``, imported read-only): the
 #   owner sets the space up, every other replica is a clone of the owner's
 #   durable state, and a ``Cluster`` captures each replica's publications.
@@ -18,8 +18,8 @@ from typing import Callable
 
 import pytest
 
-from hyprial.daemon.impl.orgfs import OrgFsError
-from hyprial.daemon.impl.orgfs.document.coordinator import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.document.coordinator import LocalOrgFs
 
 from tests.daemon.orgfs.coordinator.support import Cluster, Node, clone_node
 

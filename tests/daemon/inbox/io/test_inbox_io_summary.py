@@ -21,27 +21,27 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application.actors.routines import _RoutinesMixin
-from hyprial.daemon.impl.dispatch.identity import dispatch_message_id
-from hyprial.daemon.impl.dispatch.remote import RemoteWorkflow
-from hyprial.daemon.impl.inbox import (
+from mobe.core.app.application.actors.routines import _RoutinesMixin
+from mobe.core.domain.messaging.dispatch.identity import dispatch_message_id
+from mobe.core.domain.messaging.dispatch.remote import RemoteWorkflow
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.contracts.summary import summary_from_text
-from hyprial.daemon.impl.inbox.links.io import (
+from mobe.core.domain.messaging.inbox.contracts.summary import summary_from_text
+from mobe.core.domain.messaging.inbox.links.io import (
     CorrelatedInboxEventRouter,
     InboxDeliveryIoAdapter,
 )
-from hyprial.daemon.impl.inbox.links.local_link import LocalFirstDeliveryTransport
-from hyprial.daemon.impl.pac.actors.daemon import DaemonPacNotificationSender
-from hyprial.daemon.impl.pac.graphs.reactor import PacReactor
-from hyprial.daemon.impl.pac.storage.store import (
+from mobe.core.domain.messaging.inbox.links.local_link import LocalFirstDeliveryTransport
+from mobe.core.domain.pac.actors.daemon import DaemonPacNotificationSender
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import (
     PacGraphStore,
     default_database_path,
 )
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.support.pac.builders import build_allen_graph, principal_uri
 from tests.support.actor_hosts import new_actor_host
 
@@ -212,7 +212,7 @@ def test_pac_senders_pass_a_deterministic_summary(
 ) -> None:
     state = tmp_path / "state"
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("HARNESS_STATE_DIR", raising=False)
     (tmp_path / "home").mkdir(exist_ok=True)
     store, graph_id = build_allen_graph(state)
@@ -391,7 +391,7 @@ def test_user_target_keeps_the_dm_path(inbox) -> None:
 def test_the_shell_workflow_sender_uses_only_the_public_face() -> None:
     control = (
         ROOT
-        / "src/hyprial/shell/impl/cli/commands/workflow/control.py"
+        / "src/mobe/cli/commands/workflow/control.py"
     )
     tree = ast.parse(control.read_text(encoding="utf-8"))
     imported: list[str] = []
@@ -401,5 +401,5 @@ def test_the_shell_workflow_sender_uses_only_the_public_face() -> None:
         elif isinstance(node, ast.ImportFrom) and node.module:
             imported.append(node.module)
     assert not [
-        module for module in imported if module.startswith("hyprial.daemon.impl")
+        module for module in imported if module.startswith("mobe.core.app")
     ], imported

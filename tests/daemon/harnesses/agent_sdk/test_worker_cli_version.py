@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.harnesses.agent_sdk as agent_sdk_module
+import mobe.core.edge.adapters.harness.agent_sdk as agent_sdk_module
 
 WORKER = Path(agent_sdk_module.__file__).with_name("_agent_sdk_worker.py")
 _UNREADABLE_WARNING = "cannot read the bundled Claude Code version"
@@ -100,9 +100,9 @@ def test_unreadable_version_warns_and_proceeds(
 
 
 def test_external_cli_skips_the_bundled_version_check(tmp_path: Path) -> None:
-    result = _probe(tmp_path, "2.1.1", HYPRIAL_CLAUDE_EXECUTABLE=sys.executable)
+    result = _probe(tmp_path, "2.1.1", MOBE_CLAUDE_EXECUTABLE=sys.executable)
 
     assert result.returncode == 0, result.stderr
     assert _first_frame(result)["type"] == "probe"
-    assert "check skipped: HYPRIAL_CLAUDE_EXECUTABLE is set" in result.stderr
+    assert "check skipped: MOBE_CLAUDE_EXECUTABLE is set" in result.stderr
     assert "bundles Claude Code" not in result.stderr

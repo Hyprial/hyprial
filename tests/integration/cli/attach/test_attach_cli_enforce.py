@@ -1,4 +1,4 @@
-"""S8 under ``HYPRIAL_SENDER_AUTH_MODE=enforce`` on a real isolated daemon.
+"""S8 under ``MOBE_SENDER_AUTH_MODE=enforce`` on a real isolated daemon.
 
 Pins what an attached harness can do today without a registered session
 (the review asked for this to be explicit, not implied by observe mode):
@@ -8,7 +8,7 @@ Pins what an attached harness can do today without a registered session
   operator form of ``message batch`` yet;
 - the operator form ``--from user:<owner> --on-behalf-of <attached>`` works
   for ``message reply`` and ``message ack``;
-- ``hyprial agent start`` of an attached agent is refused
+- ``mobe agent start`` of an attached agent is refused
   ``INVALID_ARGUMENT`` before anything is launched (custody=external): the
   harness binaries on PATH are stubs that leave a marker when run, and no
   marker appears.
@@ -29,7 +29,7 @@ from tests.integration.cli.attach.test_attach_cli_e2e import (
     _refused,
     _start_daemon,
 )
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 OPERATOR = f"user:{OWNER}"
 HARNESSES = ("claude", "pi")
@@ -54,11 +54,11 @@ def _start_refused(env: dict[str, str], harness: str) -> None:
 
 
 def test_an_attached_harness_under_enforced_sender_auth() -> None:
-    with tempfile.TemporaryDirectory(prefix="s8e-", dir=hyprial_test_tmp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="s8e-", dir=mobe_test_tmp_root()) as raw:
         root = Path(raw) / "e2e"
         root.mkdir()
         bin_dir, marker = _stub_harnesses(root)
-        env = {**_environment(root), "HYPRIAL_SENDER_AUTH_MODE": "enforce"}
+        env = {**_environment(root), "MOBE_SENDER_AUTH_MODE": "enforce"}
         env["PATH"] = f"{bin_dir}{os.pathsep}{env.get('PATH', '')}"
         process, log = _start_daemon(root, env)
         try:

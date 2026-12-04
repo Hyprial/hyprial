@@ -21,21 +21,27 @@ Two guarantees are asserted here:
 
 from __future__ import annotations
 
+from dataclasses import replace
+import json
 import threading
 import time
 from pathlib import Path
 
+import pytest
 
-from hyprial.biz.impl.routine.contracts.ports import (
+from mobe.core.domain.pac.routine.contracts.ports import (
+    PauseRoutineCommand,
     RemoveRoutineCommand,
+    ResumeRoutineCommand,
+    RoutineMutationCompleted,
     RoutinePacIoCompleted,
 )
-from hyprial.biz.impl.routine.execution.registry import (
+from mobe.core.domain.pac.routine.execution.registry import (
     RoutinePacEffect,
     RoutineRegistry,
 )
-from hyprial.biz.impl.routine.execution.service import RoutineService
-from hyprial.biz.impl.routine.storage.store import (
+from mobe.core.domain.pac.routine.execution.service import RoutineService
+from mobe.core.domain.pac.routine.storage.store import (
     InFlightRow,
     RoutineCycleRow,
     RoutineRow,
@@ -299,11 +305,9 @@ def test_pause_after_dispatch_leaves_set_usable(tmp_path: Path) -> None:
         service.close()
 
 
-def test_last_binding_refusal_documents_the_placeholder_escape_hatch(
+def test_remove_settles_the_last_routine_without_a_placeholder(
     tmp_path: Path,
 ) -> None:
-    """The refusal used to name two doors that both refuse; say the third one out loud."""
-
     store = RoutineStore(tmp_path / "routines.sqlite3")
     published: list[object] = []
     try:
@@ -322,21 +326,15 @@ def test_last_binding_refusal_documents_the_placeholder_escape_hatch(
             )
         )
 
-        rejected = [
-            item
-            for item in published
-            if getattr(item, "code", None) == "ROUTINE_LAST_BINDING"
-        ]
-        assert rejected, "expected a ROUTINE_LAST_BINDING refusal"
-        detail = rejected[-1].detail
-        assert "placeholder" in detail
-        assert "ROUTINE_BUSY" in detail
+        [completed] = [event for event in published if isinstance(event, RoutineMutationCompleted)]
+        assert completed.result.removed is True
+        assert store.get_routine("cli-dev-duty") is None
     finally:
         store.close()
 
 
-def test_completion_while_enabled_clears_in_flight(tmp_path: Path) -> None:
-    """Baseline: the healthy round.  A fix that breaks this one is over-reach."""
+@pytest.mark.parametrize("interleaving", ["active", "pause", "pause-resume"])
+def test_status_receipts_settle_once_and_release_the_cycle(tmp_path: Path, interleaving: str) -> None:
 
     store = RoutineStore(tmp_path / "routines.sqlite3")
     published: list[object] = []
@@ -363,20 +361,25 @@ def test_completion_while_enabled_clears_in_flight(tmp_path: Path) -> None:
         )
         store.apply(add_effects=(RoutineRegistry.effect_row(effect),))
 
-        registry(
-            RoutinePacIoCompleted(
-                correlation_id=effect.effect_id,
-                generation=1,
-                version=1,
-                routine_name="cli-dev-duty",
-                task_uuid=TASK_UUID,
-                operation="pac.status",
-                graph_id=GRAPH_ID,
-                state="done",
-            )
+        terminal = RoutinePacIoCompleted(
+            correlation_id=effect.effect_id,
+            generation=1,
+            version=1,
+            routine_name="cli-dev-duty",
+            task_uuid=TASK_UUID,
+            operation="pac.status",
+            graph_id=GRAPH_ID,
+            state="done",
         )
+        if interleaving != "active":
+            registry(PauseRoutineCommand("pause", effect.routine_name))
+            if interleaving == "pause-resume":
+                registry(ResumeRoutineCommand("resume", effect.routine_name))
+            registry(replace(terminal, correlation_id="late-terminal"))
+        registry(terminal)
 
         assert store.in_flight(routine="cli-dev-duty") == ()
+        assert json.loads(store.get_routine("cli-dev-duty").outcomes) == ["done"]
         # The healthy path finishes the cycle once its only task settles.
         assert store.cycle_for_routine("cli-dev-duty") is None
         # The completion was consumed as a real effect transition, not by the

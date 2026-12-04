@@ -6,15 +6,15 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from hyprial.daemon.impl.dispatch.identity import dispatch_message_id
-from hyprial.daemon.impl.inbox.contracts.summary import summary_from_text
-from hyprial.daemon.impl.dispatch.remote import RemoteWorkflow
-from hyprial.identity import PacError
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.daemon.impl.transport.api import TransportSample
+from mobe.core.domain.messaging.dispatch.identity import dispatch_message_id
+from mobe.core.domain.messaging.inbox.contracts.summary import summary_from_text
+from mobe.core.domain.messaging.dispatch.remote import RemoteWorkflow
+from mobe.identity import PacError
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.edge.adapters.transport.transport.api import TransportSample
 
 
 class Mesh:
@@ -190,7 +190,7 @@ def test_remote_borrow_complete_exactly_once_and_no_capability_in_prompt(pair):
     a, b, _ = pair
     graph, grant = dispatch(pair)
     body = b._pac_notification_io.messages[grant["messageId"]]["text"]
-    assert "hyprial workflow complete" in body and grant["capability"] not in body
+    assert "mobe workflow complete" in body and grant["capability"] not in body
     assert a.remote.current(grant)["current"]
     result = b.remote.forward("workflow.complete", params(grant), grant["owner"])
     assert result["returnState"] == "accepted"
@@ -488,8 +488,8 @@ def test_remote_offer_replay_and_missing_actor_admission(pair):
 def test_remote_guard_classifies_exact_binding_and_preserves_ordinary_messages(
     pair, monkeypatch
 ):
-    from hyprial.daemon.impl.pac.contracts.delivery import delivery_current, is_workflow_delivery
-    from hyprial.daemon.impl.pac.contracts.bindings import RemoteWorkflowUnavailable
+    from mobe.core.domain.pac.contracts.delivery import delivery_current, is_workflow_delivery
+    from mobe.core.domain.pac.contracts.bindings import RemoteWorkflowUnavailable
 
     a, b, _ = pair
     graph, grant = dispatch(pair)
@@ -566,7 +566,7 @@ def test_remote_reset_is_fenced_and_replay_does_not_reset_new_round(pair):
 
 
 def test_authority_rejects_late_completion_and_failure(pair, monkeypatch):
-    import hyprial.daemon.impl.dispatch.remote as remote
+    import mobe.core.domain.messaging.dispatch.remote as remote
 
     a, b, _ = pair
     graph, grant = dispatch(pair)
@@ -587,7 +587,7 @@ def test_authority_rejects_late_completion_and_failure(pair, monkeypatch):
 def test_wire_shutdown_budget_holds_when_a_handler_is_stuck():
     import threading
     from time import monotonic
-    from hyprial.daemon.impl.dispatch.remote import RemoteWire
+    from mobe.core.domain.messaging.dispatch.remote import RemoteWire
 
     entered, release = threading.Event(), threading.Event()
     mesh = Mesh()

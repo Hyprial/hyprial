@@ -7,12 +7,12 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.service_connect import ServiceConnectError, ServiceManager
-from hyprial.daemon.impl.service_connect.models import CatalogEntry as _CatalogEntryModel
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.services.service_connect import ServiceConnectError, ServiceManager
+from mobe.core.edge.services.service_connect.models import CatalogEntry as _CatalogEntryModel
 
-from hyprial.daemon.impl.service_connect.registry import CatalogRegistry
-from hyprial.daemon.impl.service_connect import manager as manager_module
+from mobe.core.edge.services.service_connect.registry import CatalogRegistry
+from mobe.core.edge.services.service_connect import manager as manager_module
 
 from .support import (
     FakeController,

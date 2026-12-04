@@ -6,11 +6,11 @@ from threading import Event
 
 import pytest
 
-from hyprial.daemon.impl.desired_state import DesiredStateStore, ServiceGrantOrigin
-from hyprial.daemon.impl.service_connect import ServiceConnectError, ServiceManager
-from hyprial.daemon.impl.service_connect.derived import DerivedEntry
-from hyprial.daemon.impl.service_connect.models import CatalogEntry, ProtectedDevice
-from hyprial.kernel import create_actor_host
+from mobe.core.runtime.agent.desired_state import DesiredStateStore, ServiceGrantOrigin
+from mobe.core.edge.services.service_connect import ServiceConnectError, ServiceManager
+from mobe.core.edge.services.service_connect.derived import DerivedEntry
+from mobe.core.edge.services.service_connect.models import CatalogEntry, ProtectedDevice
+from mobe.kernel import create_actor_host
 from tests.daemon.service_connect.support import FakeController, ManualScheduler
 
 NAME = "edge"
@@ -104,7 +104,7 @@ class _Recovery:
 
 @pytest.fixture
 def recovery(tmp_path, record_property, monkeypatch):
-    monkeypatch.setenv("HYPRIAL_ACTOR_BACKEND", "reference-abi")
+    monkeypatch.setenv("MOBE_ACTOR_BACKEND", "reference-abi")
     host = create_actor_host()
     world = _Recovery(tmp_path / "home", host, record_property)
     try:

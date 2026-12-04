@@ -11,15 +11,15 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.daemon.impl.cells.actor.contracts import (
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.domain.cells.actor.contracts import (
     CellDispatchStamp,
     DISPATCH_STEER,
     DISPATCH_TURN,
 )
-from hyprial.daemon.impl.cells.actor.snapshot import CellActorSnapshot
-from hyprial.daemon.impl.cells.actor.snapshot import CellActorState
-from hyprial.daemon.impl.composition.cell_delivery.headless import (
+from mobe.core.domain.cells.actor.snapshot import CellActorSnapshot
+from mobe.core.domain.cells.actor.snapshot import CellActorState
+from mobe.core.app.composition.cell_delivery.headless import (
     HeadlessCellDelivery,
     build_headless_envelope,
     build_steer_envelope,
@@ -102,12 +102,12 @@ def test_envelope_refuses_origin_ids_that_do_not_match_the_input() -> None:
         "c.test", "agent:op:node:worker", "ce-1", 1, ("m-2",)
     )
     with pytest.raises(TypeError, match="match the captured input"):
-        from hyprial.daemon.impl.cells.actor.contracts import CellDispatchEnvelope
+        from mobe.core.domain.cells.actor.contracts import CellDispatchEnvelope
         CellDispatchEnvelope(stamp=stamp, input=_delivery("m-1"))
 
 
 def test_envelope_refuses_a_turn_without_input() -> None:
-    from hyprial.daemon.impl.cells.actor.contracts import CellDispatchEnvelope
+    from mobe.core.domain.cells.actor.contracts import CellDispatchEnvelope
     stamp = CellDispatchStamp("c.test", "agent:op:node:worker", "ce-1", 1, ("m-1",))
     with pytest.raises(TypeError, match="without input must be a steer"):
         CellDispatchEnvelope(stamp=stamp, input=None)
@@ -216,7 +216,7 @@ def test_steer_envelope_without_a_stamp_is_none() -> None:
 
 
 def test_a_steer_envelope_is_exactly_no_input_and_one_origin_id() -> None:
-    from hyprial.daemon.impl.cells.actor.contracts import CellDispatchEnvelope
+    from mobe.core.domain.cells.actor.contracts import CellDispatchEnvelope
 
     stamp = CellDispatchStamp("c.test", "agent:op:node:worker", "ce-1", 1, ("m-1",))
     with pytest.raises(TypeError, match="steer envelope carries no input"):
@@ -243,8 +243,8 @@ def test_a_stamp_rejects_every_non_headless_source() -> None:
 def test_the_dispatch_port_never_composes_the_cell_world(monkeypatch) -> None:
     import types
 
-    from hyprial.daemon.impl.composition import cell_delivery as package
-    from hyprial.daemon.impl.composition.cells import wiring
+    from mobe.core.app.composition import cell_delivery as package
+    from mobe.core.app.composition.cells import wiring
 
     calls = {"count": 0}
 
@@ -256,7 +256,7 @@ def test_the_dispatch_port_never_composes_the_cell_world(monkeypatch) -> None:
     package_cells = types.ModuleType("stub")
     package_cells.cell_runtime = counted
     monkeypatch.setattr(
-        "hyprial.daemon.impl.composition.cells.cell_runtime", counted
+        "mobe.core.app.composition.cells.cell_runtime", counted
     )
     app = types.SimpleNamespace(
         _cell_runtime_closed=False,

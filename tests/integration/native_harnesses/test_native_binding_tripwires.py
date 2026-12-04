@@ -29,11 +29,11 @@ from .test_native_resident_tripwires import NATIVE_ORIGINS
 def test_original_root_network_providers_are_not_reclassified_as_old_resident(path):
     role, origins = NATIVE_ORIGINS[path]
     assert role == "other-original"
-    assert all(not origin.startswith("src/hyprial/daemon/") for origin in origins)
+    assert all(not origin.startswith("src/mobe/daemon/") for origin in origins)
 
 
 def test_public_literal_map_is_binding_but_mutated_getter_is_implementation():
-    prefix = "_FACADE_EXPORTS = {'run_join': ('hyprial.daemon.impl.network.tsnet_join', 'run_join')}\n__all__ = ['run_join']\n"
+    prefix = "_FACADE_EXPORTS = {'run_join': ('mobe.core.edge.adapters.transport.network.tsnet_join', 'run_join')}\n__all__ = ['run_join']\n"
     face = prefix + ast.unparse(_GETTER) + "\n" + ast.unparse(_DIR)
     path = "daemon/interface.py"
     assert _scan_sources({path: face}, _JOIN_PATTERN) == {}
@@ -51,16 +51,16 @@ def test_known_binding_namespace_cannot_grow_runtime_auth_code():
 
 
 @pytest.mark.parametrize("pattern,payload", [
-    (_LOGIN_PATTERN, "import hyprial.login"), (_LOGIN_PATTERN, "from hyprial import login"),
-    (_LOGIN_PATTERN, "from hyprial.shell.impl import login as auth"),
-    (_LOGIN_PATTERN, "from hyprial.shell.impl.login.oidc import _origin as alias"),
-    (_LOGIN_PATTERN, "from hyprial.shell.impl.login.flow import LoginError as failure"),
+    (_LOGIN_PATTERN, "import mobe.login"), (_LOGIN_PATTERN, "from mobe import login"),
+    (_LOGIN_PATTERN, "from mobe.core.app import login as auth"),
+    (_LOGIN_PATTERN, "from mobe.core.app.login.oidc import _origin as alias"),
+    (_LOGIN_PATTERN, "from mobe.core.app.login.flow import LoginError as failure"),
     (_LOGIN_PATTERN, "def resident():\n    return open('login.json').read()"),
     (_LOGIN_PATTERN, "def resident():\n    return SECRETS_DIRNAME"),
     (_LOGIN_PATTERN, "def resident():\n    return refresh_access_token()"),
     (_LOGIN_PATTERN, "def resident():\n    return run_login()"),
-    (_JOIN_PATTERN, "import hyprial.daemon.impl.network.tsnet_join"),
-    (_JOIN_PATTERN, "import hyprial.daemon.impl.network.tsnet_sidecar"),
+    (_JOIN_PATTERN, "import mobe.core.edge.adapters.transport.network.tsnet_join"),
+    (_JOIN_PATTERN, "import mobe.core.edge.adapters.transport.network.tsnet_sidecar"),
     (_JOIN_PATTERN, "def resident():\n    return open('node.json').read()"),
     (_JOIN_PATTERN, "def resident():\n    return TSNET_STATE_DIRNAME"),
     (_JOIN_PATTERN, "def resident():\n    return install_sidecar()"),

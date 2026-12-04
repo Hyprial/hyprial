@@ -1,8 +1,8 @@
 """Daemon-managed headless workers speak to the daemon as their OWN actor.
 
 These tests fence the "worker session identity collision": a daemon-launched
-headless worker must not inherit the coordinator's ambient harness-bridge MCP
-config.  They verify (1) worker launch injects a harness-bridge server carrying
+headless worker must not inherit the coordinator's ambient mobe MCP
+config.  They verify (1) worker launch injects a mobe server carrying
 the worker's canonical actor, (2) the worker's setting sources exclude the
 ambient server -- proven end-to-end through the real isolated ``_options()``
 parser -- and (3) the daemon accepts the worker's session so ``identity.whoami``
@@ -25,23 +25,23 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.mcp import entry as mcp_entry
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses import agent_sdk as agent_sdk_module
-from hyprial.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient, create_claude_sdk_client
-from hyprial.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
-from hyprial.daemon.impl.harnesses.worker_channel import (
+from mobe.core.edge.api.mcp import entry as mcp_entry
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.edge.adapters.harness import agent_sdk as agent_sdk_module
+from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient, create_claude_sdk_client
+from mobe.core.runtime.harness.runtime.launcher import HarnessLauncher
+from mobe.core.runtime.harness.worker_channel import (
     WORKER_HARNESS_TOOLS,
     WorkerAuthorityPolicy,
     WorkerChannel,
     build_worker_channel,
 )
-from hyprial.daemon.impl.harnesses.turn_delivery.channel.templates import (
+from mobe.core.runtime.harness.turn_delivery.channel.templates import (
     load_worker_channel_template,
 )
-from hyprial.daemon.impl.harnesses.turn_delivery.channel import templates as templates_module
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.runtime.harness.turn_delivery.channel import templates as templates_module
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 CANONICAL = "agent:allen:node-1:kanban-watcher"
 SEEDED_ALLOW, WORKER_CLI_DENY_TOOLS = load_worker_channel_template(
@@ -54,9 +54,9 @@ def test_managed_worker_policy_is_packaged_template_data() -> None:
     template = load_worker_channel_template("managed-worker")
 
     assert template.harness_tools == WORKER_HARNESS_TOOLS
-    assert template.allowed_tools == ("Bash(hyprial:*)",)
+    assert template.allowed_tools == ("Bash(mobe:*)",)
     assert template.member_rules() == (
-        tuple(f"mcp__harness-bridge__{tool}" for tool in WORKER_HARNESS_TOOLS)
+        tuple(f"mcp__mobe__{tool}" for tool in WORKER_HARNESS_TOOLS)
         + template.allowed_tools,
         template.disallowed_tools,
     )
@@ -66,16 +66,16 @@ def test_a_channel_without_a_document_policy_carries_only_its_bridge_tools() -> 
     channel = build_worker_channel(
         actor=CANONICAL,
         session_ref="sess-xyz",
-        hyprial_home=Path("/h/home"),
+        mobe_home=Path("/h/home"),
         state_dir=Path("/h/state"),
     )
 
     assert channel.authority is None
     assert channel.allowed_tools == tuple(
-        f"mcp__harness-bridge__{tool}" for tool in WORKER_HARNESS_TOOLS
+        f"mcp__mobe__{tool}" for tool in WORKER_HARNESS_TOOLS
     )
     assert channel.disallowed_tools == ()
-    assert "Bash(hyprial:*)" not in channel.allowed_tools
+    assert "Bash(mobe:*)" not in channel.allowed_tools
 
 
 def _write_worker_template(tmp_path: Path, payload: dict[str, object]) -> None:
@@ -91,8 +91,8 @@ def _write_worker_template(tmp_path: Path, payload: dict[str, object]) -> None:
         ("allowedTools", []),
         ("disallowedTools", []),
         ("harnessTools", ["harness_ack", "harness_ack"]),
-        ("allowedTools", ["Bash(hyprial:*)", "Bash(hyprial:*)"]),
-        ("disallowedTools", ["Bash(hyprial daemon:*)", "Bash(hyprial daemon:*)"]),
+        ("allowedTools", ["Bash(mobe:*)", "Bash(mobe:*)"]),
+        ("disallowedTools", ["Bash(mobe daemon:*)", "Bash(mobe daemon:*)"]),
     ],
 )
 def test_worker_template_rejects_empty_or_duplicate_policy_items(
@@ -102,8 +102,8 @@ def test_worker_template_rejects_empty_or_duplicate_policy_items(
         "version": 1,
         "name": "test",
         "harnessTools": ["harness_ack"],
-        "allowedTools": ["Bash(hyprial:*)"],
-        "disallowedTools": ["Bash(hyprial daemon:*)"],
+        "allowedTools": ["Bash(mobe:*)"],
+        "disallowedTools": ["Bash(mobe daemon:*)"],
     }
     payload[field] = value
     _write_worker_template(tmp_path, payload)
@@ -120,8 +120,8 @@ def test_worker_template_rejects_unknown_top_level_keys(
         "version": 1,
         "name": "test",
         "harnessTools": ["harness_ack"],
-        "allowedTools": ["Bash(hyprial:*)"],
-        "disallowedTools": ["Bash(hyprial daemon:*)"],
+        "allowedTools": ["Bash(mobe:*)"],
+        "disallowedTools": ["Bash(mobe daemon:*)"],
         "unexpected": True,
     }
     _write_worker_template(tmp_path, payload)
@@ -137,7 +137,7 @@ def _worker_channel() -> WorkerChannel:
     return build_worker_channel(
         actor=CANONICAL,
         session_ref="sess-xyz",
-        hyprial_home=Path("/h/home"),
+        mobe_home=Path("/h/home"),
         state_dir=Path("/h/state"),
         authority=WorkerAuthorityPolicy(
             {"allowedTools": list(SEEDED_ALLOW), "disallowedTools": list(WORKER_CLI_DENY_TOOLS)},
@@ -159,16 +159,16 @@ def test_build_worker_channel_pins_canonical_actor_and_this_daemon() -> None:
 
     assert server["type"] == "stdio"
     args = server["args"]
-    assert args[:3] == ["-m", "hyprial.daemon.impl.mcp.entry", "agent-channel"]
+    assert args[:3] == ["-m", "mobe.core.edge.api.mcp.entry", "agent-channel"]
     assert _arg(args, "--actor") == CANONICAL
     assert "--session-ref" not in args
     # The stdio child is pinned to THIS daemon, not the worker's inherited env.
     assert server["env"] == {
-        "HYPRIAL_HOME": "/h/home",
+        "MOBE_HOME": "/h/home",
         "HARNESS_STATE_DIR": "/h/state",
-        "HYPRIAL_WORKER_SESSION_REF": "sess-xyz",
+        "MOBE_WORKER_SESSION_REF": "sess-xyz",
     }
-    assert "mcp__harness-bridge__harness_send" in channel.allowed_tools
+    assert "mcp__mobe__harness_send" in channel.allowed_tools
 
 
 def test_isolated_client_injects_worker_server_and_excludes_ambient() -> None:
@@ -179,24 +179,24 @@ def test_isolated_client_injects_worker_server_and_excludes_ambient() -> None:
 
     assert isinstance(client, IsolatedAgentSdkClient)
     options = client.options
-    # Requirement 2: setting sources exclude the ambient harness-bridge server.
+    # Requirement 2: setting sources exclude the ambient mobe server.
     # "project" is kept on purpose (CLAUDE.md + project permissions); user/local
     # are dropped and strict MCP config excludes settings-file servers entirely.
     assert options["settingSources"] == ["project"]
     assert "user" not in options["settingSources"]
     assert options["strictMcpConfig"] is True
-    server = options["mcpServers"]["harness-bridge"]
+    server = options["mcpServers"]["mobe"]
     assert _arg(server["args"], "--actor") == CANONICAL
-    assert "mcp__harness-bridge__harness_send" in options["allowedTools"]
-    assert "Bash(hyprial:*)" in options["allowedTools"]
+    assert "mcp__mobe__harness_send" in options["allowedTools"]
+    assert "Bash(mobe:*)" in options["allowedTools"]
     assert options["disallowedTools"] == list(WORKER_CLI_DENY_TOOLS)
 
 
 def test_worker_cli_policy_allows_the_product_cli_but_denies_state_changes() -> None:
-    """Allow ``hyprial`` but deny the irreversible state-changing commands.
+    """Allow ``mobe`` but deny the irreversible state-changing commands.
 
     The allow half is useless for a headless worker without the deny half:
-    ``Bash(hyprial:*)`` also matches ``hyprial daemon restart``.  B-min (owner
+    ``Bash(mobe:*)`` also matches ``mobe daemon restart``.  B-min (owner
     2026-11-24) keeps ``org`` subcommands allowed except ``org fs``.
     """
 
@@ -205,10 +205,10 @@ def test_worker_cli_policy_allows_the_product_cli_but_denies_state_changes() -> 
     assert channel.allowed_tools[-len(WORKER_CLI_ALLOW_TOOLS) :] == WORKER_CLI_ALLOW_TOOLS
     assert channel.disallowed_tools == WORKER_CLI_DENY_TOOLS
     assert set(channel.disallowed_tools) == {
-        "Bash(hyprial agent destroy:*)",
-        "Bash(hyprial daemon:*)",
-        "Bash(hyprial init:*)",
-        "Bash(hyprial org fs:*)",
+        "Bash(mobe agent destroy:*)",
+        "Bash(mobe daemon:*)",
+        "Bash(mobe init:*)",
+        "Bash(mobe org fs:*)",
     }
 
 
@@ -227,8 +227,8 @@ def test_worker_cli_policy_denies_deploy_and_destructive_commands() -> None:
 
     channel = _worker_channel()
     deny = (
-        "Bash(hyprial daemon:*)",
-        "Bash(hyprial agent destroy:*)",
+        "Bash(mobe daemon:*)",
+        "Bash(mobe agent destroy:*)",
     )
     for rule in deny:
         assert rule in channel.disallowed_tools
@@ -286,7 +286,7 @@ import json, os
 class ClaudeAgentOptions:
     def __init__(self, **kwargs):
         self.kwargs = kwargs
-        dump = os.environ.get("HYPRIAL_TEST_OPTIONS_DUMP")
+        dump = os.environ.get("MOBE_TEST_OPTIONS_DUMP")
         if dump:
             with open(dump, "w", encoding="utf-8") as stream:
                 json.dump(kwargs, stream)
@@ -310,13 +310,13 @@ class ResultMessage:
     client = IsolatedAgentSdkClient(
         spec, worker_channel=_worker_channel(), worker_command=(sys.executable,)
     )
-    options_json = client._env["HYPRIAL_AGENT_SDK_OPTIONS"]
+    options_json = client._env["MOBE_AGENT_SDK_OPTIONS"]
     dump_path = tmp_path / "options.json"
     environment = {
         "PATH": os.environ.get("PATH", ""),
         "PYTHONPATH": str(tmp_path),
-        "HYPRIAL_AGENT_SDK_OPTIONS": options_json,
-        "HYPRIAL_TEST_OPTIONS_DUMP": str(dump_path),
+        "MOBE_AGENT_SDK_OPTIONS": options_json,
+        "MOBE_TEST_OPTIONS_DUMP": str(dump_path),
     }
     if "SYSTEMROOT" in os.environ:
         environment["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
@@ -334,16 +334,16 @@ class ResultMessage:
     dumped = json.loads(dump_path.read_text(encoding="utf-8"))
     assert dumped["setting_sources"] == ["project"]
     assert dumped["strict_mcp_config"] is True
-    server = dumped["mcp_servers"]["harness-bridge"]
+    server = dumped["mcp_servers"]["mobe"]
     assert _arg(server["args"], "--actor") == CANONICAL
-    assert "mcp__harness-bridge__harness_send" in dumped["allowed_tools"]
-    assert "Bash(hyprial:*)" in dumped["allowed_tools"]
+    assert "mcp__mobe__harness_send" in dumped["allowed_tools"]
+    assert "Bash(mobe:*)" in dumped["allowed_tools"]
     assert dumped["disallowed_tools"] == list(WORKER_CLI_DENY_TOOLS)
     # The destructive rules must survive the daemon -> worker hand-off,
     # not only exist in the constant.
     for rule in (
-        "Bash(hyprial agent destroy:*)",
-        "Bash(hyprial org fs:*)",
+        "Bash(mobe agent destroy:*)",
+        "Bash(mobe org fs:*)",
     ):
         assert rule in dumped["disallowed_tools"]
 
@@ -422,7 +422,7 @@ def test_whoami_returns_the_worker_actor_for_a_registered_worker(
     channel = build_worker_channel(
         actor=app._canonical_harness_uri("kanban-watcher"),
         session_ref="sess-1",
-        hyprial_home=app.hyprial_home,
+        mobe_home=app.mobe_home,
         state_dir=app.state_dir,
     )
     _register_worker_session(app, channel.actor, channel.session_ref)
@@ -507,7 +507,7 @@ def test_worker_sessions_do_not_change_interactive_fencing(tmp_path: Path) -> No
 def test_all_worker_tools_are_pre_authorized() -> None:
     channel = _worker_channel()
     assert channel.allowed_tools == tuple(
-        f"mcp__harness-bridge__{tool}" for tool in WORKER_HARNESS_TOOLS
+        f"mcp__mobe__{tool}" for tool in WORKER_HARNESS_TOOLS
     ) + WORKER_CLI_ALLOW_TOOLS
 
 

@@ -6,8 +6,8 @@ import importlib
 import sys
 from pathlib import Path
 
-from hyprial.daemon.impl.harnesses import actor as actor_package
-from hyprial.daemon.impl.harnesses.actor import (
+from mobe.core.runtime.harness import actor as actor_package
+from mobe.core.runtime.harness.actor import (
     HarnessProjection,
     HarnessRuntimeActor,
     HarnessRuntimeClosed,
@@ -15,24 +15,24 @@ from hyprial.daemon.impl.harnesses.actor import (
     ProcessIdentity,
     ProcessIoPort,
 )
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor as OwnerActor
-from hyprial.daemon.impl.harnesses.actor.behaviors.delivery import (
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor as OwnerActor
+from mobe.core.runtime.harness.actor.behaviors.delivery import (
     _DeliveryBehavior,
 )
-from hyprial.daemon.impl.harnesses.actor.behaviors.desired import _DesiredBehavior
-from hyprial.daemon.impl.harnesses.actor.behaviors.lifecycle import (
+from mobe.core.runtime.harness.actor.behaviors.desired import _DesiredBehavior
+from mobe.core.runtime.harness.actor.behaviors.lifecycle import (
     _LifecycleBehavior,
 )
-from hyprial.daemon.impl.harnesses.actor.behaviors.process_events import (
+from mobe.core.runtime.harness.actor.behaviors.process_events import (
     _ProcessEventsBehavior,
 )
-from hyprial.daemon.impl.harnesses.actor.behaviors.reconcile import (
+from mobe.core.runtime.harness.actor.behaviors.reconcile import (
     _ReconcileBehavior,
 )
 
 
-SOURCE_ROOT = Path(__file__).resolve().parents[4] / 'src/hyprial'
-ACTOR_ROOT = SOURCE_ROOT / "daemon" / "impl" / "harnesses" / "actor"
+SOURCE_ROOT = Path(__file__).resolve().parents[4] / "src/mobe"
+ACTOR_ROOT = SOURCE_ROOT / "core/runtime/harness/actor"
 BEHAVIORS_ROOT = ACTOR_ROOT / "behaviors"
 LEGACY_FLAT = SOURCE_ROOT / "daemon" / "impl" / "harness_actor.py"
 
@@ -52,26 +52,28 @@ def _direct_files(directory: Path) -> list[Path]:
 def test_legacy_flat_module_is_removed() -> None:
     assert not LEGACY_FLAT.exists()
     assert not (SOURCE_ROOT / "daemon" / "harness_actor.py").exists()
+    assert not (SOURCE_ROOT / "core/app/harness_actor.py").exists()
 
 
 def test_package_is_the_actual_module_owner() -> None:
-    assert HarnessRuntimeActor.__module__ == "hyprial.daemon.impl.harnesses.actor.actor"
-    assert HarnessRuntimeFacade.__module__ == "hyprial.daemon.impl.harnesses.actor.facade"
-    assert ProcessIoPort.__module__ == "hyprial.daemon.impl.harnesses.actor.io_port"
-    assert HarnessProjection.__module__ == "hyprial.daemon.impl.harnesses.actor.contracts"
-    assert ProcessIdentity.__module__ == "hyprial.daemon.impl.harnesses.actor.contracts"
-    assert HarnessRuntimeClosed.__module__ == "hyprial.daemon.impl.harnesses.actor.contracts"
+    assert HarnessRuntimeActor.__module__ == "mobe.core.runtime.harness.actor.actor"
+    assert HarnessRuntimeFacade.__module__ == "mobe.core.runtime.harness.actor.facade"
+    assert ProcessIoPort.__module__ == "mobe.core.runtime.harness.actor.io_port"
+    assert HarnessProjection.__module__ == "mobe.core.runtime.harness.actor.contracts"
+    assert ProcessIdentity.__module__ == "mobe.core.runtime.harness.actor.contracts"
+    assert HarnessRuntimeClosed.__module__ == "mobe.core.runtime.harness.actor.contracts"
     assert OwnerActor is HarnessRuntimeActor
 
 
 def test_importing_package_does_not_recreate_flat_forwarder() -> None:
-    importlib.import_module("hyprial.daemon.impl.harnesses.actor")
-    assert "hyprial.daemon.impl.harness_actor" not in sys.modules
+    importlib.import_module("mobe.core.runtime.harness.actor")
+    assert "mobe.core.app.harness_actor" not in sys.modules
 
 
 def test_owned_directories_respect_structural_limits() -> None:
     for directory in (ACTOR_ROOT, BEHAVIORS_ROOT):
         files = _direct_files(directory)
+        assert files, f"no direct files under {directory}"
         assert len(files) <= 7, (directory, [f.name for f in files])
         for path in files:
             assert path.suffix == ".py"
@@ -84,7 +86,7 @@ def test_canonical_actor_composes_every_behaviour_mixin() -> None:
         assert mixin in HarnessRuntimeActor.__mro__
     # base owner wins; mixins never define __init__ or a second state host.
     assert HarnessRuntimeActor.__init__.__module__ == (
-        "hyprial.daemon.impl.harnesses.actor.actor"
+        "mobe.core.runtime.harness.actor.actor"
     )
     for mixin in MIXINS:
         assert "__init__" not in mixin.__dict__
@@ -107,7 +109,7 @@ def test_method_ownership_is_semantic_and_disjoint() -> None:
     }
     for method, owner in expected.items():
         assert getattr(HarnessRuntimeActor, method).__module__ == (
-            f"hyprial.daemon.impl.harnesses.actor.{owner}"
+            f"mobe.core.runtime.harness.actor.{owner}"
         ), (method, owner)
 
     seen: dict[str, str] = {}

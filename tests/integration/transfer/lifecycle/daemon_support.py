@@ -16,16 +16,16 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.core.app.application import DaemonApplication
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.app.lifecycle_manager import (
     LifecycleKind,
     LifecycleOperation,
     LifecycleResult,
     LifecycleState)
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
 
 OWNER = "alice"
@@ -138,6 +138,9 @@ class _InlineLifecycleManager:
 
     def wait(self, operation_id: str, _timeout: float) -> LifecycleResult:
         return self._results[operation_id]
+
+    def read_runtime_receipts(self):
+        return {}, {}
 
 
 def _application(

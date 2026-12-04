@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.ipc import server
-from hyprial.kernel import MEMBERSHIP_BUDGETS, MEMBERSHIP_REPLY_MARGIN_SECONDS
+from mobe.core.edge.api.ipc import server
+from mobe.kernel import MEMBERSHIP_BUDGETS, MEMBERSHIP_REPLY_MARGIN_SECONDS
 
 
 def dispatch_at(monkeypatch, method, ready_at, response):
@@ -66,14 +66,15 @@ def test_explicit_join_wait_reaches_socket_without_default_cap(monkeypatch, tmp_
     import json
     import socket as socket_module
 
-    from hyprial.kernel.impl.ipc import client
-    from hyprial.kernel.impl.manysys.ipc import posix as local_ipc_posix
-    from hyprial.shell.impl.invites.join import request_join
+    from mobe.cli.commands.org.member.render import join_progress
+    from mobe.core.app.invites.join import request_join
+    from mobe.kernel.impl.ipc import client
+    from mobe.kernel.impl.manysys.ipc import posix as local_ipc_posix
 
     if override is None:
-        monkeypatch.delenv("HYPRIAL_IPC_ROUNDTRIP_SECONDS", raising=False)
+        monkeypatch.delenv("MOBE_IPC_ROUNDTRIP_SECONDS", raising=False)
     else:
-        monkeypatch.setenv("HYPRIAL_IPC_ROUNDTRIP_SECONDS", override)
+        monkeypatch.setenv("MOBE_IPC_ROUNDTRIP_SECONDS", override)
     assert client._daemon_ipc_roundtrip_seconds() == (15 if override is None else 1)
     waits = []
     frames = []
@@ -98,7 +99,9 @@ def test_explicit_join_wait_reaches_socket_without_default_cap(monkeypatch, tmp_
     runtime = SimpleNamespace(request=lambda method, params, **kwargs: client.daemon_request(
         method, params, socket_path=tmp_path / "isolated.sock", **kwargs,
     ))
-    assert request_join(runtime, "test-invite", method=method) == {"joined": True}
+    assert request_join(
+        runtime, method, {"link": "test-invite"}, announce=join_progress(json_output=False)
+    ) == {"joined": True}
     assert frames[0]["method"] == method
     assert waits == [MEMBERSHIP_BUDGETS["join-cli"].seconds]
 

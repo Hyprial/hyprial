@@ -1,7 +1,7 @@
 """Wire option B: two-way compatibility with a 0.5.5.3.3 node.
 
 The 0.5.5.3.3 side runs in the installed wheel's own interpreter
-(``HYPRIAL_0553_PYTHON``, default the uv tool install), isolated with ``-I``
+(``MOBE_0553_PYTHON``, default the uv tool install), isolated with ``-I``
 and a private HOME/TMPDIR, so none of this tree is importable there.
 
 * new to old: a frame this tree's sender stamps decodes on 0.5.5.3.3, is
@@ -25,26 +25,26 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.envelope import (
+from mobe.core.domain.messaging.inbox.envelope import (
     EnvelopeStampingTransport,
     derive_message_class,
     message_class_of,
 )
-from hyprial.daemon.impl.inbox.links.zenoh_link import (
+from mobe.core.domain.messaging.inbox.links.zenoh_link import (
     decode_delivery_frame,
     encode_delivery_frame,
 )
-from hyprial.kernel import MessageClass, mint_thread_id
+from mobe.kernel import MessageClass, mint_thread_id
 
 OLD_PYTHON = Path(
     os.environ.get(
-        "HYPRIAL_0553_PYTHON", "/root/.local/share/uv/tools/hyprial/bin/python"
+        "MOBE_0553_PYTHON", "/root/.local/share/uv/tools/mobe/bin/python"
     )
 )
 OLD_VERSION = "0.5.5.3.3"
@@ -69,19 +69,19 @@ PAYLOAD = json.dumps(
 _OLD_SIDE = r"""
 import base64, importlib.metadata, json, sys, tempfile
 from pathlib import Path
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.history import conversation_messages
-from hyprial.daemon.impl.inbox.links.zenoh_link import (
+from mobe.core.domain.messaging.inbox.history import conversation_messages
+from mobe.core.domain.messaging.inbox.links.zenoh_link import (
     decode_delivery_frame, encode_delivery_frame,
 )
-from hyprial.daemon.impl.application.messaging.inbox_surface.queries import (
+from mobe.core.app.application.messaging.inbox_surface.queries import (
     _MessageQueriesMixin,
 )
 
 request = json.load(sys.stdin)
-out = {"version": importlib.metadata.version("hyprial")}
+out = {"version": importlib.metadata.version("mobe")}
 if request["mode"] == "encode":
     fields = dict(request["fields"])
     message = InboxMessage(
@@ -138,7 +138,7 @@ def _old(tmp_path: Path, request: dict[str, object]) -> dict[str, object]:
     env = {
         "HOME": str(home),
         "TMPDIR": str(tmp),
-        "HYPRIAL_HOME": str(home / ".hyprial"),
+        "MOBE_HOME": str(home / ".mobe"),
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
     }
     completed = subprocess.run(

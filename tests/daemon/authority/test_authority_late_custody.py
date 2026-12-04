@@ -5,8 +5,8 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl import state_persistence as state
-from hyprial.daemon.impl.pac.graphs import authority as pac
+from mobe.core.app import state_persistence as state
+from mobe.core.domain.pac.graphs import authority as pac
 
 
 @pytest.mark.parametrize("module,authority_class", [

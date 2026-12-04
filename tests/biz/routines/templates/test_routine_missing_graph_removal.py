@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.identity import PacError, PAC_GRAPH_NOT_OWNER
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-from hyprial.daemon.impl.pac.storage.store import default_database_path
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.identity import PacError, PAC_GRAPH_NOT_OWNER
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.storage.store import default_database_path
 
 
 @pytest.mark.parametrize("entry", ["helper", "ipc"])

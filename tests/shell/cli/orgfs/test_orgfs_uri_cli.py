@@ -1,5 +1,5 @@
 # Decision (OrgFS package D4b, 2026-11-25): the CLI is the built app of
-# ``hyprial.shell.impl.cli.runtime.entry``; ``commands.common.root.app`` holds
+# ``mobe.cli.runtime.entry``; ``commands.common.root.app`` holds
 # no command until ``build_app`` has run, so a run of this file alone (or an
 # xdist worker that collected nothing else) failed with "Could not get a
 # command for this Typer instance".
@@ -11,27 +11,27 @@ import json
 
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.runtime.entry import app
-from hyprial.shell.impl.cli.commands.fs import commands as fs_module
-from hyprial.kernel.impl.primitives.uri import canonical_orgfs_uri
+from mobe.cli.runtime.entry import app
+from mobe.cli.commands.fs import commands as fs_module
+from mobe.kernel.impl.primitives.uri import canonical_orgfs_uri
 
 OWNER = "owner@example.com"
 
 
 def test_fs_resolve_cli_accepts_the_single_argument_uri_form(monkeypatch, tmp_path) -> None:
-    """hyprial fs resolve <uri> picks the spaceId through the one reader and
+    """mobe fs resolve <uri> picks the spaceId through the one reader and
     sends the full URI as the path; the daemon re-checks the binding."""
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     calls = []
 
     def request(method, params=None, **_kwargs):
         calls.append((method, params or {}))
         return {"nodes": []}
 
-    monkeypatch.setattr('hyprial.shell.impl.cli.commands.common.support._daemon_request', request)
+    monkeypatch.setattr('mobe.cli.commands.common.support._daemon_request', request)
     runner = CliRunner()
 
     uri = canonical_orgfs_uri(OWNER, "6b69777a-3e0e-4d2b-9d8c-3f6a7b1c2d4e", "ab" * 16)
@@ -55,7 +55,7 @@ def test_fs_resolve_cli_accepts_the_single_argument_uri_form(monkeypatch, tmp_pa
 def test_cli_human_output_derives_the_web_url_on_another_domain(
     monkeypatch, tmp_path
 ) -> None:
-    """§7a surface test on a non-hyprial domain: nothing assumes ours.
+    """§7a surface test on a non-mobe domain: nothing assumes ours.
     Kill-mutation: hard-coding the web host in the derivation helper turns
     this red (together with the static guard)."""
 
@@ -66,7 +66,7 @@ def test_cli_human_output_derives_the_web_url_on_another_domain(
     (home / "settings.json").write_text(
         json.dumps({"orgfs": {"web_host": "fs.corp-b.example"}}), encoding="utf-8"
     )
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
 
     space_id = "6b69777a-3e0e-4d2b-9d8c-3f6a7b1c2d4e"
     node_id = "ab" * 16
@@ -85,7 +85,7 @@ def test_cli_human_output_derives_the_web_url_on_another_domain(
             ]
         }
 
-    monkeypatch.setattr('hyprial.shell.impl.cli.commands.common.support._daemon_request', request)
+    monkeypatch.setattr('mobe.cli.commands.common.support._daemon_request', request)
     runner = CliRunner()
 
     human = runner.invoke(app, ["org", "fs", "resolve", uri])
@@ -106,8 +106,8 @@ def test_local_file_commands_send_only_the_daemon_resolved_caller_identity(
 ) -> None:
     """m4: import/export have no caller-selected identity on their wire request."""
 
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
-    monkeypatch.delenv("HYPRIAL_WORKER_SESSION_REF", raising=False)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
+    monkeypatch.delenv("MOBE_WORKER_SESSION_REF", raising=False)
     monkeypatch.setattr(fs_module, "_local_operator_identity", lambda: "user:local-owner")
     calls = []
     monkeypatch.setattr(

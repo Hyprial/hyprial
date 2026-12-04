@@ -1,14 +1,14 @@
 import pytest
 from tests.support.tailnet_membership import confirmation, confirm_removal
 
-from hyprial.identity import InviteError, decode_invite
+from mobe.identity import InviteError, decode_invite
 
 
 @pytest.fixture
 def conflicted_removal(tmp_path):
     import copy
-    from hyprial.daemon.impl.forwarding.membership.removal import RemovalJournal
-    from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
+    from mobe.core.edge.services.forwarding.membership.removal import RemovalJournal
+    from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
     def member(device):
         return {'owner': 'bob', 'deviceId': device, 'state': 'active',
                 'masterPublic': 'master-' + device, 'serverPublic': 'server-' + device}
@@ -71,7 +71,7 @@ def test_conflict_skips_targets_already_removed(conflicted_removal, removed):
 
 @pytest.mark.parametrize('change_device_id', [False, True, 'server-rotation'])
 def test_conflict_refuses_replacement_incarnation(conflicted_removal, change_device_id):
-    from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
+    from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
     journal, table, requests, calls, upper, _initial, _member = conflicted_removal
     if change_device_id:
         table['members'][0]['deviceId'] = 'replacement'
@@ -96,7 +96,7 @@ def test_confirmed_retry_cannot_bypass_new_conflict_preview(conflicted_removal):
     'targetIdentityDigests', 'targetKeyDigests', 'revisionConflictProof'])
 def test_conflict_requires_complete_original_evidence(conflicted_removal, missing):
     import json
-    from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
+    from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
     journal, _table, requests, calls, upper, initial, _member = conflicted_removal
     path = next(journal.root.glob('*.json'))
     operation = json.loads(path.read_text())
@@ -110,12 +110,12 @@ def test_conflict_requires_complete_original_evidence(conflicted_removal, missin
 
 def test_v1_invite_refused_with_reissue_code():
     with pytest.raises(InviteError) as error:
-        decode_invite('hyprial-invite:v1:e30')
+        decode_invite('mobe-invite:v1:e30')
     assert error.value.code == 'INVITE_VERSION_UNSUPPORTED'
 
 
 def test_unconfirmed_discovery_does_not_remove_anything(tmp_path):
-    from hyprial.daemon.impl.forwarding.membership.removal import RemovalJournal
+    from mobe.core.edge.services.forwarding.membership.removal import RemovalJournal
     calls = []
     def rpc(op, params):
         assert op == 'membership-status'
@@ -131,7 +131,7 @@ def test_unconfirmed_discovery_does_not_remove_anything(tmp_path):
 
 
 def test_removal_retries_fixed_request_after_lost_reply(tmp_path):
-    from hyprial.daemon.impl.forwarding.membership.removal import RemovalJournal
+    from mobe.core.edge.services.forwarding.membership.removal import RemovalJournal
     calls, revokes = [], []
     def rpc(op, params):
         if op == 'membership-status':
@@ -154,7 +154,7 @@ def test_removal_retries_fixed_request_after_lost_reply(tmp_path):
 
 
 def test_orgfs_failure_prevents_revoke(tmp_path):
-    from hyprial.daemon.impl.forwarding.membership.removal import RemovalJournal
+    from mobe.core.edge.services.forwarding.membership.removal import RemovalJournal
     calls = []
     def rpc(op, params):
         calls.append(op)
@@ -170,7 +170,7 @@ def test_orgfs_failure_prevents_revoke(tmp_path):
 
 
 def test_empty_target_removal_completes_without_invalid_empty_revoke(tmp_path):
-    from hyprial.daemon.impl.forwarding.membership.removal import RemovalJournal
+    from mobe.core.edge.services.forwarding.membership.removal import RemovalJournal
     upper = []
     def rpc(op, params):
         assert op == 'membership-status', 'empty member-revoke is BAD_REQUEST under v6'
@@ -183,7 +183,7 @@ def test_empty_target_removal_completes_without_invalid_empty_revoke(tmp_path):
 
 
 def test_nonauthority_discovery_records_pending_authority_without_confirmation(tmp_path):
-    from hyprial.daemon.impl.forwarding.membership.removal import RemovalJournal
+    from mobe.core.edge.services.forwarding.membership.removal import RemovalJournal
     def rpc(op, params):
         assert op == 'membership-status'
         return {'tailnets': [{'tailnetId': 's', 'revision': 3, 'role': 'member',

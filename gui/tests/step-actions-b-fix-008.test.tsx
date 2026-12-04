@@ -9,13 +9,13 @@ describe('StepActions', () => {
     const onClick = vi.fn();
     render(
       <StepActions
-        model={{ kind: 'single', primary: { label: '登录 Hyprial', onClick } }}
+        model={{ kind: 'single', primary: { label: '登录 mobe', onClick } }}
       />,
     );
-    const row = screen.getByRole('button', { name: '登录 Hyprial' }).closest('.dev01-v17-actions');
+    const row = screen.getByRole('button', { name: '登录 mobe' }).closest('.dev01-v17-actions');
     expect(row).not.toBeNull();
     expect(row?.getAttribute('data-actions')).toBe('single');
-    const button = screen.getByRole('button', { name: '登录 Hyprial' });
+    const button = screen.getByRole('button', { name: '登录 mobe' });
     expect(button.className).toContain('ui-button--primary');
     expect(button.className).toContain('ui-button--full');
     await userEvent.click(button);
@@ -71,10 +71,10 @@ describe('StepActions', () => {
     const onClick = vi.fn();
     render(
       <StepActions
-        model={{ kind: 'single', primary: { label: '登录 Hyprial', onClick, disabled: true } }}
+        model={{ kind: 'single', primary: { label: '登录 mobe', onClick, disabled: true } }}
       />,
     );
-    const button = screen.getByRole('button', { name: '登录 Hyprial' });
+    const button = screen.getByRole('button', { name: '登录 mobe' });
     expect(button).toBeDisabled();
     await userEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();

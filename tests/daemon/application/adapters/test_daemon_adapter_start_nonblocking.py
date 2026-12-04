@@ -14,18 +14,18 @@ These tests pin the fix at two levels:
     trap); and
   * a live daemon keeps serving other IPC while an adapter start is in flight.
 
-The editable ``hyprial`` executable is located by install scheme. ``sysconfig``'s
+The editable ``mobe`` executable is located by install scheme. ``sysconfig``'s
 ``venv`` scheme names the scripts directory of a virtual environment for the
 running platform (``Scripts`` on Windows, ``bin`` elsewhere), so the test holds
 no platform branch of its own. The base is the repository's ``.venv``, passed in
 explicitly rather than derived from the running interpreter's ``sys.prefix``.
-The file name comes from ``hyprial.kernel.executable_filename``, which is where
+The file name comes from ``mobe.kernel.executable_filename``, which is where
 the ``.exe`` suffix of Windows is decided.
 """
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import subprocess
@@ -38,9 +38,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from hyprial.daemon.impl.adapters.lark.worker.process import LarkWorkerLauncher
-from hyprial.kernel import (
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.edge.adapters.platform.lark.worker.process import LarkWorkerLauncher
+from mobe.kernel import (
     ChannelConfiguration,
     LarkGatewayConfig,
     PersistentConfigStore,
@@ -49,9 +49,9 @@ from hyprial.kernel import (
 
 ROOT = Path(__file__).resolve().parents[4]
 VENV = ROOT / ".venv"
-HYPRIAL = Path(
+MOBE = Path(
     sysconfig.get_path("scripts", "venv", vars={"base": str(VENV), "platbase": str(VENV)})
-) / executable_filename("hyprial")
+) / executable_filename("mobe")
 NEVER_READY_WORKER = ROOT / "tests" / "fixtures" / "lark" / "never_ready_lark_worker.py"
 
 
@@ -68,7 +68,7 @@ def _never_ready_supervisor(
     secret.write_text(json.dumps({"appSecret": "unit-test-secret"}), encoding="utf-8")
     secret.chmod(0o600)
     launcher = LarkWorkerLauncher(
-        hyprial_home=home,
+        mobe_home=home,
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "daemon.sock",
         config_store=PersistentConfigStore(home, tmp_path / "state"),
@@ -143,15 +143,15 @@ def _env(home: Path, state: Path) -> dict[str, str]:
     env = isolated_environment(home.parent)
     env.update(
         {
-            "HYPRIAL_HOME": str(home),
+            "MOBE_HOME": str(home),
             "HARNESS_STATE_DIR": str(state),
-            "HYPRIAL_NODE_ID": "adapter-wedge-contract",
-            "HYPRIAL_LARK_WORKER_COMMAND": json.dumps(
+            "MOBE_NODE_ID": "adapter-wedge-contract",
+            "MOBE_LARK_WORKER_COMMAND": json.dumps(
                 [sys.executable, str(NEVER_READY_WORKER)]
             ),
             # Never inherit a developer shell's production zenoh endpoints.
-            "HYPRIAL_ZENOH_LISTEN": "",
-            "HYPRIAL_ZENOH_CONNECT": "",
+            "MOBE_ZENOH_LISTEN": "",
+            "MOBE_ZENOH_CONNECT": "",
         }
     )
     env.pop("HARNESS_SOCKET_PATH", None)
@@ -161,7 +161,7 @@ def _env(home: Path, state: Path) -> dict[str, str]:
 def _cli(env: dict[str, str], *args: str, timeout: float = 30.0):
     began = time.monotonic()
     completed = subprocess.run(
-        [str(HYPRIAL), *args, "--json"],
+        [str(MOBE), *args, "--json"],
         env=env,
         text=True,
         capture_output=True,
@@ -171,11 +171,11 @@ def _cli(env: dict[str, str], *args: str, timeout: float = 30.0):
     return time.monotonic() - began, completed
 
 
-@pytest.mark.skipif(not HYPRIAL.exists(), reason="editable hyprial executable is unavailable")
+@pytest.mark.skipif(not MOBE.exists(), reason="editable mobe executable is unavailable")
 def test_adapter_start_does_not_wedge_the_daemon_dispatcher() -> None:
     # Keep the daemon's AF_UNIX socket path short on both Linux and macOS.
     # ``/private/tmp`` is macOS-specific; its portable short alias is ``/tmp``.
-    with tempfile.TemporaryDirectory(prefix="hyprial-wedge-", dir=hyprial_test_tmp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-wedge-", dir=mobe_test_tmp_root()) as raw:
         root = Path(raw)
         home, state = root / "home", root / "state"
         _write_json(
@@ -244,7 +244,7 @@ def test_adapter_start_does_not_wedge_the_daemon_dispatcher() -> None:
             assert json.loads(probe.stdout)["daemon"]["running"] is True
         finally:
             subprocess.run(
-                [str(HYPRIAL), "daemon", "stop", "--json"],
+                [str(MOBE), "daemon", "stop", "--json"],
                 env=env,
                 text=True,
                 capture_output=True,

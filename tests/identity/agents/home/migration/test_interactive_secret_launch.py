@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.identity import AgentSecretStore
-from hyprial.kernel import DaemonRequestError
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.core.app.application import DaemonApplication
+from mobe.identity import AgentSecretStore
+from mobe.kernel import DaemonRequestError
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.support.runtime._owned_applications import (
@@ -19,7 +19,7 @@ from tests.support.runtime._owned_applications import (
 )
 
 
-CANARY = "HYPRIAL-CANARY-9d76c82d-f204-4be4-a7d8-f606a23e0edc"
+CANARY = "MOBE-CANARY-9d76c82d-f204-4be4-a7d8-f606a23e0edc"
 
 
 class _Harnesses:
@@ -52,7 +52,7 @@ def secret_app(tmp_path: Path) -> tuple[DaemonApplication, Path]:
         socket_path=tmp_path / "daemon.sock",
         node_id="node",
         owner="owner",
-        hyprial_home=home,
+        mobe_home=home,
         **_deep_module_daemon_dependencies(),
     )
     app._inbox = object()  # type: ignore[assignment]
@@ -275,7 +275,7 @@ def test_t1_any_resolution_failure_releases_lease_with_a_coded_refusal(
     # of the 64 launch slots) and surfaced without an error code.
     import sqlite3
 
-    from hyprial.daemon.impl.application.actors.agents_admin import (
+    from mobe.core.app.application.actors.agents_admin import (
         provider_credential,
     )
 

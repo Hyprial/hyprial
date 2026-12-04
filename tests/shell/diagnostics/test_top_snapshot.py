@@ -1,4 +1,4 @@
-"""``top.snapshot`` / ``hyprial agent top`` contract tests.
+"""``top.snapshot`` / ``mobe agent top`` contract tests.
 
 Two regression sources are pinned here:
 
@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.operations.top import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.operations.top import (
     InteractiveTurnStats,
     TopThresholds,
     WorkerTurnStats,
@@ -26,14 +26,14 @@ from hyprial.daemon.impl.operations.top import (
     classify_actor,
     read_worker_turn_stats,
 )
-from hyprial.shell.impl.cli.commands.daemon.top import _render_top, _top_state_label
-from hyprial.daemon.impl.inbox import (
+from mobe.cli.commands.daemon.top import _render_top, _top_state_label
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 NOW_MS = 1_800_000_000_000  # fixed reference instant for every test
 

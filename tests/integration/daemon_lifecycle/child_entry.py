@@ -1,4 +1,4 @@
-"""The real ``hyprial daemon run --json`` CLI path with a controlled identity port.
+"""The real ``mobe daemon run --json`` CLI path with a controlled identity port.
 
 Decision: daemon-first-z2-controlled-entry-20261116.  Real OIDC is unavailable
 in a test environment, so this entry replaces exactly three ports before it
@@ -49,19 +49,19 @@ import threading
 ROOT = os.environ["Z2_REPO_ROOT"]
 sys.path.insert(0, ROOT)
 
-from hyprial.daemon.impl.application.onboarding.bootstrap import wire  # noqa: E402
-from hyprial.daemon.impl.application.onboarding.lifecycle import recovery  # noqa: E402
-from hyprial.daemon.impl.application.onboarding.provisioning import (  # noqa: E402
+from mobe.core.app.application.onboarding.bootstrap import wire  # noqa: E402
+from mobe.core.app.application.onboarding.lifecycle import recovery  # noqa: E402
+from mobe.core.app.application.onboarding.provisioning import (  # noqa: E402
     DeviceProvisioningError,
 )
-from hyprial.identity import (  # noqa: E402
+from mobe.identity import (  # noqa: E402
     AuthProfile,
     DeviceRecord,
     IdentityBegin,
     IdentityPublicState,
     write_device_record,
 )
-from hyprial.shell.impl.daemon_wiring.onboarding import launch  # noqa: E402
+from mobe.core.app.daemon_wiring.onboarding import launch  # noqa: E402
 
 OWNER = "z2-owner@example.test"
 ISSUER = "https://issuer.example.test"
@@ -200,5 +200,5 @@ launch.launch_daemon_lifecycle = _recording_lifecycle
 if os.environ.get("Z2_LINGER_THREAD"):
     threading.Thread(target=queue.Queue().get, name="z2-linger").start()
 
-sys.argv = ["hyprial", "daemon", "run", "--json"]
-runpy.run_module("hyprial.cli", run_name="__main__")
+sys.argv = ["mobe", "daemon", "run", "--json"]
+runpy.run_module("mobe.cli", run_name="__main__")

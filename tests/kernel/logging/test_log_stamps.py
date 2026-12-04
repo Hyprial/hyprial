@@ -18,7 +18,7 @@ import sys
 
 import pytest
 
-from hyprial.kernel import LogStamp, stamp_std_streams
+from mobe.kernel import LogStamp, stamp_std_streams
 
 ISO_MILLISECONDS = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
 

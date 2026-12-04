@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exec Codex with HYPRIAL's DeepSeek config without putting a key in argv."""
+"""Exec Codex with MOBE's DeepSeek config without putting a key in argv."""
 
 from __future__ import annotations
 
@@ -14,12 +14,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _deepseek import MODEL, PROVIDER, deepseek_environment
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.model_provider import codex_provider_configuration
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.runtime.harness.model_provider import codex_provider_configuration
 
 
 def main() -> None:
-    configured = os.environ.get("HYPRIAL_CODEX_BIN")
+    configured = os.environ.get("MOBE_CODEX_BIN")
     binary = Path(configured) if configured else Path(shutil.which("codex") or "")
     if not binary.is_file():
         raise SystemExit("codex executable is unavailable")

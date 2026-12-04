@@ -6,6 +6,6 @@ the real classes rather than look-alikes.
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.orgfs.membership import Accepted, Pending, Rejected
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted, Pending, Rejected
 
 __all__ = ["Accepted", "Pending", "Rejected"]

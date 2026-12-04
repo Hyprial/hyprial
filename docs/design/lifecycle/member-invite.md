@@ -46,8 +46,8 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 所有者 | 输入受邀人的账号并生成邀请 | 返回邀请链接；不显示“成员已加入” | `hyprial org invite <org> --user <user>` | `org.invite` | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/org/network/service.py:258-353`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：生成时已调用 `_invite_casdoor_first` 写成员，返回 member/aclMember，不能等同设备已加入 |
-| 2 | 所有者 | 复制链接并私发给受邀人 | 只确认复制；链接关闭后不再展示 | —（邀请命令只输出链接） | —（剪贴板、关闭后清理属客户端） | 缺口 | dev@4d676ec37 `src/hyprial/daemon/impl/org/network/service.py:333-353`：仅返回 link/deepLink/command，无复制或清理接口；建议客户端实现，不新增消息自动发送 |
+| 1 | 所有者 | 输入受邀人的账号并生成邀请 | 返回邀请链接；不显示“成员已加入” | `mobe org invite <org> --user <user>` | `org.invite` | 有差异 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/service.py:258-353`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：生成时已调用 `_invite_casdoor_first` 写成员，返回 member/aclMember，不能等同设备已加入 |
+| 2 | 所有者 | 复制链接并私发给受邀人 | 只确认复制；链接关闭后不再展示 | —（邀请命令只输出链接） | —（剪贴板、关闭后清理属客户端） | 缺口 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/service.py:333-353`：仅返回 link/deepLink/command，无复制或清理接口；建议客户端实现，不新增消息自动发送 |
 
 异常：账号不存在、账号服务不可用或额度已满时，保留账号输入并显示原因。没有所有者权限时说明所需权限。链接过期或已使用时重新生成；不得自动重发含凭据的链接。
 
@@ -59,9 +59,9 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 受邀人 | 打开本机待处理邀请列表 | 显示可领取记录或状态未确认 | `hyprial org pending --json`（PR #2221） | `org.invites.list`（PR #2221；输入账号邀请快照） | 有差异 | PR #2221@92cede5c8 `src/hyprial/daemon/impl/request_catalog/org/invites.py:45-52,134-147`；`src/hyprial/shell/impl/cli/commands/org/member/commands.py:193-233`；契约：PR #2221 已声明，dev 无此方法。行为/字段：账号读取仍在 CLI，非无参端到端列表 |
-| 2 | 受邀人 | 逐条确认加入 | 显示“正在加入”；成功后显示“已加入” | `hyprial org pending`（TTY 逐条确认，PR #2221） | `org.invites.accept`（`inviteId` + `link`；HTTP 未开放） | 已有（PR #2221，未合） | PR #2221@92cede5c8 `src/hyprial/daemon/impl/request_catalog/org/invites.py:149-166`；`src/hyprial/daemon/impl/org/membership/invites/service.py:89-142`：绑定邀请、单飞、检查实际加入结果；dev 尚无此方法 |
-| 3 | 受邀人 | 决定是否设为当前组织 | 只有明确选择才改变当前组织 | `hyprial org use <org>`（PR #2217） | `org.use`（HTTP 未开放） | 已有（PR #2217，未合） | PR #2217@06a2aee3b `src/hyprial/daemon/impl/org/membership/context/resolver.py:52-58`；`src/hyprial/daemon/impl/request_catalog/org/context.py:160-182` |
+| 1 | 受邀人 | 打开本机待处理邀请列表 | 显示可领取记录或状态未确认 | `mobe org pending --json`（PR #2221） | `org.invites.list`（PR #2221；输入账号邀请快照） | 有差异 | PR #2221@92cede5c8 `src/mobe/core/edge/api/request_catalog/org/invites.py:45-52,134-147`；`src/mobe/cli/commands/org/member/commands.py:193-233`；契约：PR #2221 已声明，dev 无此方法。行为/字段：账号读取仍在 CLI，非无参端到端列表 |
+| 2 | 受邀人 | 逐条确认加入 | 显示“正在加入”；成功后显示“已加入” | `mobe org pending`（TTY 逐条确认，PR #2221） | `org.invites.accept`（`inviteId` + `link`；HTTP 未开放） | 已有（PR #2221，未合） | PR #2221@92cede5c8 `src/mobe/core/edge/api/request_catalog/org/invites.py:149-166`；`src/mobe/core/domain/cells/kinds/org/membership/invites/service.py:89-142`：绑定邀请、单飞、检查实际加入结果；dev 尚无此方法 |
+| 3 | 受邀人 | 决定是否设为当前组织 | 只有明确选择才改变当前组织 | `mobe org use <org>`（PR #2217） | `org.use`（HTTP 未开放） | 已有（PR #2217，未合） | PR #2217@06a2aee3b `src/mobe/core/domain/cells/kinds/org/membership/context/resolver.py:52-58`；`src/mobe/core/edge/api/request_catalog/org/context.py:160-182` |
 
 异常：设备未就绪时提示完成登录。已加入或曾主动离开时显示“已跳过”及原因。失败时显示“未加入：原因”并允许按结果重试。拒绝邀请是规划能力，后端支持前不得显示已拒绝。
 
@@ -73,9 +73,9 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 受邀人 | 在密码输入框粘贴链接并提交 | 输入框清空；显示四步进度 | `hyprial org join -`（stdin，避免链接进 argv） | `org.join`（PR #2221 声明；HTTP 未开放） | 有差异 | PR #2221@92cede5c8 `src/hyprial/daemon/impl/request_catalog/org/join.py:61-87`；契约：PR #2221 已声明。行为/字段：unary 最终 steps 数组，不是四步实时进度流；输入框清空属客户端 |
-| 2 | 系统 | 连接邀请人、加入组织、注册设备、连接成员 | 四步完成后才显示“已加入” | `hyprial org join -` | `org.join`（PR #2221 契约 HTTP 未开放） | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/org/network/service.py:355-370,540-565`；行为/字段：register-device 可返回 skipped 而 steps.ok=true；契约：PR #2221@92cede5c8 `src/hyprial/daemon/impl/request_catalog/org/join.py:61-87` 声明契约不消除直接 join 的该语义 |
-| 3 | 受邀人 | 决定是否设为当前组织 | 保持原组织或切换到新组织 | `hyprial org use <org>`（PR #2217） | `org.use`（HTTP 未开放） | 已有（PR #2217，未合） | PR #2217@06a2aee3b `src/hyprial/daemon/impl/org/membership/context/resolver.py:52-58`；`src/hyprial/daemon/impl/request_catalog/org/context.py:160-182` |
+| 1 | 受邀人 | 在密码输入框粘贴链接并提交 | 输入框清空；显示四步进度 | `mobe org join -`（stdin，避免链接进 argv） | `org.join`（PR #2221 声明；HTTP 未开放） | 有差异 | PR #2221@92cede5c8 `src/mobe/core/edge/api/request_catalog/org/join.py:61-87`；契约：PR #2221 已声明。行为/字段：unary 最终 steps 数组，不是四步实时进度流；输入框清空属客户端 |
+| 2 | 系统 | 连接邀请人、加入组织、注册设备、连接成员 | 四步完成后才显示“已加入” | `mobe org join -` | `org.join`（PR #2221 契约 HTTP 未开放） | 有差异 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/service.py:355-370,540-565`；行为/字段：register-device 可返回 skipped 而 steps.ok=true；契约：PR #2221@92cede5c8 `src/mobe/core/edge/api/request_catalog/org/join.py:61-87` 声明契约不消除直接 join 的该语义 |
+| 3 | 受邀人 | 决定是否设为当前组织 | 保持原组织或切换到新组织 | `mobe org use <org>`（PR #2217） | `org.use`（HTTP 未开放） | 已有（PR #2217，未合） | PR #2217@06a2aee3b `src/mobe/core/domain/cells/kinds/org/membership/context/resolver.py:52-58`；`src/mobe/core/edge/api/request_catalog/org/context.py:160-182` |
 
 异常：过期、已使用、无效或格式错误时，请邀请人重新发送；旧版链接需重新签发。受邀人已被移出时，不提供原链接重试。75 秒超时只显示“加入未完成”，重试前须核对实际加入结果。
 

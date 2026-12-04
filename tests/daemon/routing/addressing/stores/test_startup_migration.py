@@ -21,17 +21,17 @@ from types import SimpleNamespace
 
 import pytest
 
-import hyprial.identity.impl.agents.addressing as addressing
-from hyprial.daemon.impl.application.actors import stored_agent_uris
-from hyprial.daemon.impl.org.network.state import add_org_acl_grant, read_org_acl_grants
-from hyprial.daemon.impl.adapters.lark.state.agent_uris import MIGRATION_MARKER_KEY
-from hyprial.daemon.impl.pac.graphs import authority
-from hyprial.daemon.impl.pac.storage import agent_uris as pac_agent_uris
-from hyprial.daemon.impl.pac.storage import legacy
-from hyprial.daemon.impl.pac.storage.migrations import SCHEMA_VERSION
-from hyprial.identity import AgentRegistry
-from hyprial.kernel import canonical_agent_uri
-from hyprial.shell.impl.daemon_wiring import routines as routine_wiring
+import mobe.core.domain.cells.kinds.agent.addressing as addressing
+from mobe.core.app.application.actors import stored_agent_uris
+from mobe.core.domain.cells.kinds.org.network.state import add_org_acl_grant, read_org_acl_grants
+from mobe.core.edge.adapters.platform.lark.state.agent_uris import MIGRATION_MARKER_KEY
+from mobe.core.domain.pac.graphs import authority
+from mobe.core.domain.pac.storage import agent_uris as pac_agent_uris
+from mobe.core.domain.pac.storage import legacy
+from mobe.core.domain.pac.storage.migrations import SCHEMA_VERSION
+from mobe.identity import AgentRegistry
+from mobe.kernel import canonical_agent_uri
+from mobe.core.app.daemon_wiring import routines as routine_wiring
 from tests.support.runtime.cell_delivery.composition_probe import _probe
 from tests.daemon.routing.addressing.stores.test_store_migrations import (
     ID_URI,
@@ -261,7 +261,7 @@ def test_a_failing_store_is_logged_and_left_for_the_next_start(
     app = SimpleNamespace(
         node_id="node-1",
         state_dir=tmp_path / "state",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         _agent_address=lambda name, owner=None: ID_URI if name == "worker" else name,
         _log=lambda level, _component, event, **fields: logged.append(
             (level, event, fields)
@@ -326,7 +326,7 @@ def test_a_failed_workflow_cutover_leaves_the_pac_store_unopened(
     app = SimpleNamespace(
         node_id="node-1",
         state_dir=tmp_path / "state",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         _agent_address=lambda name, owner=None: ID_URI if name == "worker" else name,
         _log=lambda *_args, **_fields: None,
     )

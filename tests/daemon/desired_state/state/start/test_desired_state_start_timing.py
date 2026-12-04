@@ -28,21 +28,21 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow, _SCHEMA
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow, _SCHEMA
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.harnesses.actor.facade import HarnessRuntimeFacade
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.actor.facade import HarnessRuntimeFacade
+from mobe.core.runtime.harness.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
     HarnessRestoreProjection,
 )
-from hyprial.kernel import LifecycleMutationCompleted
+from mobe.kernel import LifecycleMutationCompleted
 
 from tests.daemon.lifecycle.lifecycle.ports.support import _Events, _Launcher, _request
 from tests.support.runtime.environment import UNIT_USER_ID
@@ -249,7 +249,7 @@ def _application(
         state_dir=state_dir,
         socket_path=state_dir / "daemon.sock",
         node_id=NODE,
-        hyprial_home=home,
+        mobe_home=home,
         owner=OWNER, user_id=UNIT_USER_ID,
     **_deep_module_daemon_dependencies())
 
@@ -337,7 +337,7 @@ def _old_schema() -> str:
 
     status = (
         "    status TEXT NOT NULL DEFAULT 'running' "
-        "CHECK (status IN ('running', 'failed')),"
+        "CHECK (status IN ('running', 'failed', 'stopped')),"
     )
     member = "    harness TEXT NOT NULL, name TEXT NOT NULL, member TEXT NOT NULL DEFAULT '',\n"
     assert status in _SCHEMA and member in _SCHEMA, "schema drifted; update the migration fixture"

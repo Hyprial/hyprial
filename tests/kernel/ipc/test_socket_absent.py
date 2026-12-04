@@ -10,15 +10,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import daemon_socket_absent
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from mobe.kernel import daemon_socket_absent
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 pytestmark = pytest.mark.skipif(os.name == "nt", reason="AF_UNIX listener fixtures are POSIX only")
 
 
 @pytest.fixture
 def path():
-    root = Path(tempfile.mkdtemp(prefix="sa", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="sa", dir=mobe_test_tmp_root()))
     try:
         yield root / "s.sock"
     finally:

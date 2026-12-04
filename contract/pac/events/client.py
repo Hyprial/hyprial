@@ -1,6 +1,6 @@
 """Independent sample consumer of the public workflow events JSON contract.
 
-Standard library only. This module never imports hyprial or opens a database.
+Standard library only. This module never imports mobe or opens a database.
 Consumers persist a snapshot plus cursor, ignore duplicates, and bootstrap again
 on structure invalidation, journal replacement, or unsupported event versions.
 """

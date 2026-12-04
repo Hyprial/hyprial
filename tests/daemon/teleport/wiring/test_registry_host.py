@@ -1,8 +1,8 @@
 """The real ``TargetHost`` adapter against a real ``AgentRegistry`` in a temp home.
 
-Contract pinned here (module ``hyprial.daemon.impl.teleport.wiring.target``):
+Contract pinned here (module ``mobe.core.engine.teleport.wiring.target``):
 
-- ``RegistryTargetHost(*, node_id, owner, registry, hyprial_home,
+- ``RegistryTargetHost(*, node_id, owner, registry, mobe_home,
   runtime_available)`` implements ``TargetHost``.  Further keyword-only
   collaborators (lifecycle manager, harness port, ...) needed by ``start`` and
   ``stop`` must default to ``None`` so the adapter can be built without a
@@ -10,7 +10,7 @@ Contract pinned here (module ``hyprial.daemon.impl.teleport.wiring.target``):
   exists on the development machine (protocol §8: real start + strict resume
   on a freshly landed row stays UNKNOWN until a real daemon run).
 - ``land`` lands through ``land_bundle_into_registry`` with an unsigned-bundle
-  policy (protocol §0), ``home_root = hyprial_home / "agents"``, a fresh
+  policy (protocol §0), ``home_root = mobe_home / "agents"``, a fresh
   incarnation and ``cwd = <home>/workspace``.  A taken name is
   ``TELEPORT_AGENT_EXISTS``; every other landing refusal (owner mismatch,
   invalid bundle) is ``TELEPORT_LANDING_FAILED`` and leaves no row.
@@ -18,7 +18,7 @@ Contract pinned here (module ``hyprial.daemon.impl.teleport.wiring.target``):
 - ``activate`` / ``deactivate`` use ``RuntimeContextActivation`` for the
   landed harness.
 - ``recipient_public_key`` is the public half of
-  ``ensure_recipient_key(recipient_key_path(hyprial_home))``.
+  ``ensure_recipient_key(recipient_key_path(mobe_home))``.
 - ``runtime_supported(h)`` is ``h in {"claude", "codex", "pi"} and
   runtime_available(h)``.
 """
@@ -32,23 +32,23 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.org.network.member_agents.exclusions import (
+from mobe.core.domain.cells.kinds.org.network.member_agents.exclusions import (
     TRANSFER_EXCLUSIONS_RELPATH,
     OrgAgentExclusion,
     OrgAgentExclusionStore,
 )
-from hyprial.daemon.impl.transfer.archive.bundle import export_bundle
-from hyprial.daemon.impl.transfer.archive.envelope import (
+from mobe.core.engine.transfer.archive.bundle import export_bundle
+from mobe.core.engine.transfer.archive.envelope import (
     ensure_recipient_key,
     recipient_key_path,
 )
-from hyprial.identity import agent_id_for_entity_token
-from hyprial.identity.impl.agents.registry._core import AgentRegistry
+from mobe.identity import agent_id_for_entity_token
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
 
 from ..stream.samples import make_home
 from ..support import teleport
 
-WIRING = "hyprial.daemon.impl.teleport.wiring.target"
+WIRING = "mobe.core.engine.teleport.wiring.target"
 OWNER = "owner-1"
 NODE = "node-b"
 AGENT = "worker"
@@ -91,14 +91,14 @@ def _host(tmp_path: Path, *, available=lambda _harness: True):
     home = tmp_path / "target-home"
     home.mkdir()
     registry = AgentRegistry(
-        home / "agents.sqlite3", owner=OWNER, machine=NODE, hyprial_home=home
+        home / "agents.sqlite3", owner=OWNER, machine=NODE, mobe_home=home
     )
     _OPENED.append(registry)
     host = wiring().RegistryTargetHost(
         node_id=NODE,
         owner=OWNER,
         registry=registry,
-        hyprial_home=home,
+        mobe_home=home,
         runtime_available=available,
     )
     return host, registry, home
@@ -192,14 +192,14 @@ def test_standalone_host_lands_carried_exclusions_with_absent_state_and_undo_cle
     home.mkdir(mode=0o700)
     assert not (home / "state").exists()
     registry = AgentRegistry(
-        home / "agents.sqlite3", owner=OWNER, machine=NODE, hyprial_home=home
+        home / "agents.sqlite3", owner=OWNER, machine=NODE, mobe_home=home
     )
     _OPENED.append(registry)
     host = wiring().RegistryTargetHost(
         node_id=NODE,
         owner=OWNER,
         registry=registry,
-        hyprial_home=home,
+        mobe_home=home,
         runtime_available=lambda _harness: True,
     )
     source_agent_id = "a." + "c" * 26

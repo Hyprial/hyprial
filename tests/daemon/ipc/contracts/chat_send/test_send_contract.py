@@ -9,18 +9,18 @@ from types import MethodType, SimpleNamespace
 from jsonschema import Draft202012Validator
 import pytest
 
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
-from hyprial.daemon.impl.request_catalog.daemon.message_lookup import MESSAGE_SEND_LOOKUP_SPEC
-from hyprial.daemon.impl.application.messaging.inbox_surface.send import _MessageSendMixin
-from hyprial.daemon.impl.application.messaging.visibility import _VisibilityMixin
-from hyprial.daemon.impl.application.messaging.delivery.sends import _require_deliverable_send_target
-from hyprial.daemon.impl.alias_resolver import AliasKind, AliasStatus, AliasValidationError
-from hyprial.kernel import DaemonRequestError, ipc_errors, validate_method_example_set
-from hyprial.kernel.impl.contracts.daemon.http_params import project_http_params_schema
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
+from mobe.core.edge.api.request_catalog.daemon.message_lookup import MESSAGE_SEND_LOOKUP_SPEC
+from mobe.core.app.application.messaging.inbox_surface.send import _MessageSendMixin
+from mobe.core.app.application.messaging.visibility import _VisibilityMixin
+from mobe.core.app.application.messaging.delivery.sends import _require_deliverable_send_target
+from mobe.core.app.identity.impl.alias_resolver import AliasKind, AliasStatus, AliasValidationError
+from mobe.kernel import DaemonRequestError, ipc_errors, validate_method_example_set
+from mobe.kernel.impl.contracts.daemon.http_params import project_http_params_schema
 
 
 def _module():
-    return import_module("hyprial.daemon.impl.request_catalog.message.send")
+    return import_module("mobe.core.edge.api.request_catalog.message.send")
 
 
 KEY_LOOKUP_VALID_KEY = "a" * 43
@@ -49,8 +49,8 @@ def test_http_requires_a_nonblank_stable_key_without_changing_legacy_ipc() -> No
     assert spec.http_exposed is True
     assert http.identity.mode == "local-owner-user-selector"
     assert http.identity.param == "actor"
-    assert spec.params_schema["properties"]["sessionRef"]["x-hyprial-http-forbidden"] is True
-    assert spec.params_schema["properties"]["from"]["x-hyprial-http-forbidden"] is True
+    assert spec.params_schema["properties"]["sessionRef"]["x-mobe-http-forbidden"] is True
+    assert spec.params_schema["properties"]["from"]["x-mobe-http-forbidden"] is True
     projected = project_http_params_schema(spec.params_schema, http.params_constraints)
     validator = Draft202012Validator(projected)
     assert not list(validator.iter_errors(_request()))
@@ -257,7 +257,7 @@ def _user_send_app(user_delivery) -> SimpleNamespace:
     ipc_errors.USER_DELIVERY_UNAVAILABLE,
 ))
 def test_s10_user_delivery_refusal_survives_the_registry(code: str) -> None:
-    from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryResult
+    from mobe.core.runtime.ports.interface import UserDeliveryResult
 
     registry = MethodRegistry.from_bindings(_module().MESSAGE_SEND_BINDINGS)
     seen: list[object] = []
@@ -317,10 +317,9 @@ def test_a_user_agent_cell_push_refusal_survives_the_registry(tmp_path) -> None:
     it to ``DAEMON_ERROR``.
     """
 
-    from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryResult
-    from hyprial.daemon.impl.adapters.user_delivery.receiver import (
-        ReceiverUserDelivery, UserDeliveryLedger,
-    )
+    from mobe.core.runtime.ports.interface import UserDeliveryResult
+    from mobe.core.edge.adapters.storage.user_delivery.ledger import UserDeliveryLedger
+    from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
     receiver = ReceiverUserDelivery(
         node_id="node", owns=lambda owner: True,
         ledger=UserDeliveryLedger(tmp_path / "user-deliveries.json"),

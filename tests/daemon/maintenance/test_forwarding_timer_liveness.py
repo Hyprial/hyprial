@@ -12,10 +12,10 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application.messaging.instrumentation import (
+from mobe.core.app.application.messaging.instrumentation import (
     orgfs_announce as instrumentation_module,
 )
-from hyprial.daemon.impl.application.messaging.maintenance import _MaintenanceMixin
+from mobe.core.app.application.messaging.maintenance import _MaintenanceMixin
 
 
 class _DialState:

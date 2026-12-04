@@ -22,7 +22,7 @@ Usage::
 
     python scripts/verify/windows_followup_probe.py
 
-Requires ``pi`` and ``node`` on PATH and an importable ``hyprial``.
+Requires ``pi`` and ``node`` on PATH and an importable ``mobe``.
 """
 
 from __future__ import annotations
@@ -70,7 +70,7 @@ def _guarded(probe: Any) -> dict[str, Any]:
 
 
 def probe_package_root() -> dict[str, Any]:
-    from hyprial.daemon.impl.harnesses.pi.loader import find_pi_package_root
+    from mobe.core.edge.adapters.harness.pi.loader import find_pi_package_root
 
     located = shutil.which("pi")
     if located is None:
@@ -126,7 +126,7 @@ def _pi_cli(root: Path) -> Path | None:
 
 
 def probe_environment(package_root: str | None) -> dict[str, Any]:
-    from hyprial.identity.impl.agents.home.environment import (
+    from mobe.core.runtime.agent.home.environment import (
         whitelist_replacement_environment,
     )
 

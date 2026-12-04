@@ -13,20 +13,20 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.cells.runtime.agents import agent_cell_spec
-from hyprial.daemon.impl.dispatch.admission import dispatch_gate
-from hyprial.daemon.impl.org.membership.migration.inventory import snapshot
-from hyprial.daemon.impl.transfer.landing.registry import (
+from mobe.core.domain.cells.runtime.agents import agent_cell_spec
+from mobe.core.domain.messaging.dispatch.admission import dispatch_gate
+from mobe.core.domain.cells.kinds.org.membership.migration.inventory import snapshot
+from mobe.core.engine.transfer.landing.registry import (
     LandingError,
     RegistryLandingAuthority,
 )
-from hyprial.daemon.impl.user_agent import (
+from mobe.core.domain.cells.user_agent import (
     CREATED,
     USER_AGENT_NAME,
     local_user_agent,
     run_user_agent_ensure,
 )
-from hyprial.kernel import DaemonRequestError
+from mobe.kernel import DaemonRequestError
 from tests.daemon.org_membership.storage.support import FakeFacade
 from tests.identity.agents.registry.entity.support import (
     NODE,

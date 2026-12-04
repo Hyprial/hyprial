@@ -13,25 +13,25 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.harnesses.model_provider import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.harness.model_provider import (
     AgentProviderCredentialMissing,
 )
-from hyprial.identity import AgentSecretStore
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.identity import AgentSecretStore
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.support.runtime._owned_applications import (
     owned_applications as owned_applications,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
-CANARY = "HYPRIAL-CANARY-c81e32a1-430a-42d4-a097-41b1c4d1a6be"
+CANARY = "MOBE-CANARY-c81e32a1-430a-42d4-a097-41b1c4d1a6be"
 SESSION = "11111111-2222-3333-4444-555555555555"
 
 
@@ -66,13 +66,13 @@ def _prepare(
     home = tmp_path / "home"
     state = tmp_path / "state"
     home.mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     monkeypatch.setattr(_cli_get_services(), "uuid4", lambda: uuid.UUID(SESSION))
     monkeypatch.setattr(_cli_get_services(), "_create_agent_for_start", lambda **_kwargs: {})
     monkeypatch.setattr(
-        "hyprial.daemon.impl.mcp.channel.ownership._read_process_identity",
+        "mobe.core.edge.api.mcp.channel.ownership._read_process_identity",
         lambda _pid: None,
     )
     app = DaemonApplication(
@@ -80,7 +80,7 @@ def _prepare(
         socket_path=tmp_path / "daemon.sock",
         node_id="node",
         owner="op",
-        hyprial_home=home,
+        mobe_home=home,
         **_deep_module_daemon_dependencies(),
     )
     app._inbox = object()  # type: ignore[assignment]

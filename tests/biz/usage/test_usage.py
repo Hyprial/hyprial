@@ -1,4 +1,4 @@
-"""Usage/quota collection for ``hyprial agent top``: parsing, normalization, degradation.
+"""Usage/quota collection for ``mobe agent top``: parsing, normalization, degradation.
 
 Fixture bodies mirror the live 2026-08-18 probe captures; all three shapes
 (claude, codex, kimi) were re-verified against the real endpoints during
@@ -15,14 +15,14 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.biz.impl.usage as usage
-from hyprial.biz.impl.usage import (
+import mobe.core.app.usage.collection as usage
+from mobe.core.app.usage.collection import (
     UsageCache,
     collect_claude,
     collect_codex,
     collect_kimi,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 NOW_MS = 1_787_043_000_000
 FIXTURE_TOKEN = "fixture-token-not-real"
@@ -809,8 +809,8 @@ def test_payloads_never_contain_token_material(tmp_path: Path) -> None:
 
 
 def test_top_snapshot_includes_quota(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.application import DaemonApplication
-    from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
 
     state_dir = tmp_path / "state"
     (state_dir / "logs" / "workers").mkdir(parents=True, exist_ok=True)

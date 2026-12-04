@@ -4,12 +4,12 @@ import json
 from pathlib import Path
 
 
-from hyprial.identity.impl.agents.home.config import (
+from mobe.core.runtime.agent.home.config import (
     ConfigManifest,
     ConfigProjectionReceipt,
     NativeConfigProjection,
 )
-from hyprial.identity.impl.agents.runtime import (
+from mobe.core.domain.cells.kinds.agent.runtime import (
     AgentRuntimeContext,
     AgentRuntimeRoots,
 )

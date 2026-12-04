@@ -47,10 +47,10 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from tests.support.tailnet_daemon import membership_services
-from hyprial.kernel import DaemonRequestError, HarnessLaunchSpec
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 
@@ -120,7 +120,7 @@ def _build_app(
             state_dir=state,
             socket_path=state / "daemon.sock",
             node_id=node_id,
-            hyprial_home=home,
+            mobe_home=home,
             owner=owner,
             **_deep_module_daemon_dependencies(),
         )
@@ -148,7 +148,7 @@ def _interactive_agent(
             "actor": name,
             "sessionRef": session_ref,
             "cwd": str(cwd),
-            "command": ["hyprial-entry-gate-carrier"],
+            "command": ["mobe-entry-gate-carrier"],
             "source": "claude-channel",
             "runtime": "claude_interactive",
         },
@@ -220,9 +220,9 @@ def local_membership():
 def gate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, own_daemon_application, local_membership):
     """One owner node: the org exists and every caller identity is registered."""
 
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     root = Path(os.path.realpath(tmp_path))
-    monkeypatch.setenv("HYPRIAL_HOME", str(root / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(root / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(root / "state"))
     app, harnesses = _build_app(
         own_daemon_application,
@@ -425,7 +425,7 @@ def member_node(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, own_daemon_appl
     phase is closed; the member daemon reopens it as ``user:bob``).
     """
 
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     root = Path(os.path.realpath(tmp_path))
     owner_state = root / "owner-state"
     owner_home = root / "owner-home"
@@ -455,7 +455,7 @@ def member_node(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, own_daemon_appl
         node_id=MEMBER_NODE,
         owner=MEMBER,
     )
-    monkeypatch.setenv("HYPRIAL_HOME", str(root / "member-home"))
+    monkeypatch.setenv("MOBE_HOME", str(root / "member-home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(member_state))
     return {
         "app": app,

@@ -12,14 +12,14 @@ import pytest
 from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
-from hyprial.daemon.impl.application import DaemonApplication,DaemonRequestError
-from hyprial.daemon.impl.ipc.params import _peer_process_id
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
-from hyprial.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from hyprial.kernel import canonical_agent_uri
-from hyprial.shell.impl.cli.commands.workflow.control import _WorkflowNotificationSender
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
+from mobe.core.app.application import DaemonApplication,DaemonRequestError
+from mobe.core.edge.api.ipc.params import _peer_process_id
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.kernel import canonical_agent_uri
+from mobe.cli.commands.workflow.control import _WorkflowNotificationSender
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
 
 
 OWNER = "op"
@@ -63,7 +63,7 @@ def _assemble_app(
 ) -> tuple[DaemonApplication, InboxService, Path]:
     """A disposable application/state pair; no request reaches a live daemon."""
 
-    monkeypatch.setenv("HYPRIAL_SENDER_AUTH_MODE", "enforce")
+    monkeypatch.setenv("MOBE_SENDER_AUTH_MODE", "enforce")
     state = tmp_path / "state"
     workspace = tmp_path / "workspace"
     workspace.mkdir()
@@ -361,8 +361,8 @@ def test_worker_workflow_notification_stays_from_the_worker_session(
     isolated_app: DaemonApplication,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", _actor(isolated_app))
-    monkeypatch.setenv("HYPRIAL_WORKER_SESSION_REF", SESSION)
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", _actor(isolated_app))
+    monkeypatch.setenv("MOBE_WORKER_SESSION_REF", SESSION)
     monkeypatch.setattr(
         _cli_support,
         "_daemon_request",
@@ -564,7 +564,7 @@ def test_observe_preserves_sessionless_dev_semantics_with_one_log_per_call(
 def test_rollout_defaults_to_observe(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("HYPRIAL_SENDER_AUTH_MODE", raising=False)
+    monkeypatch.delenv("MOBE_SENDER_AUTH_MODE", raising=False)
     state = tmp_path / "default-observe"
     app = DaemonApplication(
         state_dir=state,

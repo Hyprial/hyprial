@@ -21,16 +21,16 @@ import time
 
 import pytest
 
-import hyprial.daemon.impl.org.network as org_network
-import hyprial.daemon.impl.forwarding.slots.reconcile as slot_reconcile
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.bootstrap.discovery import ForwardingEndpoints
-from hyprial.daemon.impl.forwarding.slots import (
+import mobe.core.domain.cells.kinds.org.network as org_network
+import mobe.core.edge.services.forwarding.slots.reconcile as slot_reconcile
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.bootstrap.discovery import ForwardingEndpoints
+from mobe.core.edge.services.forwarding.slots import (
     SLOT_POOL_ENV,
     slot_socket_path,
     slot_store_for_app,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 CONFIGURED = ("tcp/10.0.0.9:7447",)
 
@@ -88,7 +88,7 @@ class _Transport:
 
 
 def _build_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, directory: dict[str, str]):
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     monkeypatch.setenv(SLOT_POOL_ENV, "4")
     monkeypatch.setattr(
         org_network, "directory_peers_for_app", lambda _app: dict(directory)
@@ -103,7 +103,7 @@ def _build_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, directory: dict[
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state/daemon.sock",
         node_id="slots-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
         forwarding_discovery=backend,
     **_deep_module_daemon_dependencies())
@@ -144,7 +144,7 @@ def _wire_id(application, label):
     store = slot_store_for_app(application)
     slot = store.slot_for(label)
     assert slot is not None
-    return str(slot_socket_path(application.hyprial_home, slot))
+    return str(slot_socket_path(application.mobe_home, slot))
 
 
 def test_join_leave_and_rebind_never_touch_the_session(app) -> None:
@@ -223,7 +223,7 @@ def test_sidecar_withdrawn_mapping_is_reapplied_without_session_rebuild(app) -> 
 
 
 def test_already_absent_unmap_releases_memo_and_slot(app, monkeypatch) -> None:
-    from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
+    from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
 
     application, controller, transport, _events, directory = app
     application._reconcile_forwarding_endpoints()
@@ -244,7 +244,7 @@ def test_already_absent_unmap_releases_memo_and_slot(app, monkeypatch) -> None:
 
 @pytest.mark.parametrize('code', ['BAD_REQUEST', 'IPC_TIMEOUT', 'PEER_NOT_ALLOWED'])
 def test_other_unmap_errors_keep_mapping_and_assignment(app, monkeypatch, code) -> None:
-    from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
+    from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
 
     application, controller, _transport, _events, directory = app
     application._reconcile_forwarding_endpoints()
@@ -309,7 +309,7 @@ def test_a_restart_keeps_the_connect_set_and_the_slots(app, tmp_path, monkeypatc
 def test_exhaustion_grows_once_alarms_and_is_the_only_rebuild(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     monkeypatch.setenv(SLOT_POOL_ENV, "2")
     directory = {"alice/dev-a": "tc://alice-a"}
     monkeypatch.setattr(
@@ -325,7 +325,7 @@ def test_exhaustion_grows_once_alarms_and_is_the_only_rebuild(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state/daemon.sock",
         node_id="exhaust-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
         forwarding_discovery=backend,
     **_deep_module_daemon_dependencies())

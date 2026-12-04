@@ -11,11 +11,17 @@
 # Encodes today's rules: the tree is the criterion · the certificate is per-tree ·
 # read the EFFECTIVE permission (the join), not the containers · measure the artifact that ACTS ·
 # every reading carries its moment. The merge itself is fired by hand.
+# DEFAULT REPO (2026-12-03, t1rd for the owner, product rename): the default names the repository
+# the instrument is checked out of, the product repository on GitHub. It was the archived Forgejo
+# repository, so on every checkout of the renamed repository the origin check below failed with
+# exit 2 and no reading was taken. The Forgejo readings this script still makes (the tea API, the
+# container's hook fingerprints under /data/git/repositories) were not exercised after the change:
+# they need a running Forgejo, which is archived (R9).
 set -uo pipefail
-REPO="${2:-HyprialOS/harness-bridge}"
+REPO="${2:-Hyprial/mobe}"
 BASE="${3:-dev}"
 # ④: container + docker binary are host assumptions ⇒ env-overridable, and their absence gets its OWN exit (3).
-FORGEJO_CONTAINER="${FORGEJO_CONTAINER:-hyprial-forgejo-forgejo-1}"
+FORGEJO_CONTAINER="${FORGEJO_CONTAINER:-mobe-forgejo-forgejo-1}"
 DOCKER="${DOCKER:-docker}"
 # ③: the job-log reader lives outside this repo ⇒ the caller names it; missing ⇒ loud, never an empty log.
 JOBLOG="${JOBLOG:-}"
@@ -215,10 +221,10 @@ else
   #    2026-09-19: DOCKER 的可执行性与 forgejo 容器的在位已在开局查过(缺 ⇒ exit 3);这里只剩 postgres 发现。
   FIELD=""; WHY=""
   ALL=$("$DOCKER" ps --format '{{.Names}}' 2>/dev/null | grep -i postgres || true)
-  # ⚠️ ⛔ 用 `grep -m1` 静默挑第一个:本机有多套 postgres(实测挑到了别的项目的 `hyprial-sub2api-postgres`
+  # ⚠️ ⛔ 用 `grep -m1` 静默挑第一个:本机有多套 postgres(实测挑到了别的项目的 `mobe-sub2api-postgres`
   #    ⇒ 查询当然返回空,而"空"与"没有那一行"同形)。判据:候选必须【唯一】,否则点名报歧义。
   # ⚠️ post-freeze delta #1(2026-09-19,hq-adjutant 裁定;快照字节保持原样,仓内副本唯此一行偏差):
-  #    postgres 容器的【身份】必须是两个条件的合取 forgejo ∧ postgres(实测命中 hyprial-forgejo-postgres-1):
+  #    postgres 容器的【身份】必须是两个条件的合取 forgejo ∧ postgres(实测命中 mobe-forgejo-postgres-1):
   #    · 单用 forgejo ⇒ 会挑到应用容器(其中没有 psql ⇒ 响亮报错)
   #    · 单用 postgres ⇒ 会挑到别的项目的库(查询返回空 ⇒ 【静默】:"空"被读成"没有那一行")
   PGC=$(printf '%s\n' "$ALL" | grep -i forgejo | grep -i postgres | head -1)

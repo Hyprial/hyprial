@@ -13,11 +13,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.webserver import (
+from mobe.core.edge.adapters.storage.replicated_spaces.webserver import (
     WebServiceConfig,
     build_server,
 )
-from hyprial.daemon.impl.orgfs.webserver import server as server_module
+from mobe.core.edge.adapters.storage.replicated_spaces.webserver import server as server_module
 
 from .support import _write_self_signed_cert
 from .support import sock_dir as sock_dir

@@ -3,7 +3,7 @@
 > **2026-11-14 已被取代：** 本文描述的原生壳（`clients/native/`）与打包线（`packaging/clients/`）已整体删除，
 > 其安排由 `docs/design/gui-single-launch-2026-11-14.md` 取代。以下内容仅作历史记录保留，文中路径在当前树内不存在。
 
-日期：2026-10-19。范围：官方 harness-bridge 的五端客户端。
+日期：2026-10-19。范围：官方 mobe 的五端客户端。
 源码快照：`intg/gui-app-core-20261008` @ `b02b3b13273978dc07e86dd1ed8ab04c2a66cd5e`。
 本文是当前实现与目标差距的说明，不修改接口、身份协议或本地工作流规则。
 相关文档：[多端通信架构](multiplatform-communication-architecture-2026-10-19.md)。
@@ -31,7 +31,7 @@ flowchart TB
   LOCAL[本地 IPC 连接]
   MOBILE[移动原生桥：Rust 到 Go]
   HOST[节点侧 App Core host / adapter]
-  DAEMON[Hyprial daemon：身份、消息、历史、调度]
+  DAEMON[mobe daemon：身份、消息、历史、调度]
   AGENT[托管 Agent / harness / 模型服务]
   PACK[桌面 Power Pack：载荷、首启、本地管理、进程监督]
   UI --> PORT --> RUST
@@ -56,7 +56,7 @@ flowchart TB
 | Power Pack | 本地载荷选择、首启、账号窗口、daemon/host 启动、自己创建的子进程监督、更新和本地 Agent 管理 | 移动端运行、所有主机的任意进程管理 |
 | harness | 在主机上执行模型回合与工具调用 | 在手机上复制一套运行环境 |
 
-功能语义以实际 Hyprial CLI/API 为准；v11 原型指导布局，不作为不存在能力的证明。
+功能语义以实际 mobe CLI/API 为准；v11 原型指导布局，不作为不存在能力的证明。
 
 ## 4. 编译与发行形态
 
@@ -129,7 +129,7 @@ Core 的运行时不依赖 Node/Python；桌面 Power Pack 的载荷与构建工
 - Core UI：`src/gui/core/README.md`、`connection.mjs`、`chat.mjs`、`views/`。
 - 本地管理：`app/src-tauri/src/power_pack/{mod,management,agents}.rs`。
 - 桌面启动与进程：`app/src-tauri/src/runtime/`、`startup/`、`supervisor/`。
-- 节点适配：`src/hyprial/shell/impl/gui/adapter/{chat,host,envelope}.py`。
-- 移动桥：`app/src-tauri/src/bridge/mobile.rs`、`sidecar/hyprial-tailcat/mobilebridge/`。
+- 节点适配：`src/mobe/gui/adapter/{chat,host,envelope}.py`。
+- 移动桥：`app/src-tauri/src/bridge/mobile.rs`、`sidecar/mobe-tailcat/mobilebridge/`。
 - Android producer：`app/scripts/build-android.cjs`。
 - [最小聊天原始方案](app-core-chat-mvp-2026-10-08.md)、[host 配置与认证契约](app-core-host-address-config-20261017.md)。旧文档中的实施状态可能早于本文，具体状态以快照与实测证据为准。

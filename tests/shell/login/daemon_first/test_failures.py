@@ -13,7 +13,7 @@ import json
 
 import pytest
 
-from hyprial.kernel import RequestPortError, ipc_errors
+from mobe.kernel import RequestPortError, ipc_errors
 
 from .support import OPERATION_ID, answer
 
@@ -55,7 +55,7 @@ def test_a_stopped_daemon_after_the_commit_names_the_start_that_completes_it(mak
     assert payload["code"] == ipc_errors.SUBMIT_OUTCOME_UNKNOWN
     assert payload["data"]["identityCommitted"] is True
     assert payload["data"]["failure"] == failure
-    assert payload["data"]["nextSteps"] == ["hyprial daemon start"]
+    assert payload["data"]["nextSteps"] == ["mobe daemon start"]
 
 
 def test_a_wait_that_ends_without_a_terminal_stage_is_unknown_and_is_not_asked_again(make_world):
@@ -66,7 +66,7 @@ def test_a_wait_that_ends_without_a_terminal_stage_is_unknown_and_is_not_asked_a
 
     assert payload["code"] == ipc_errors.SUBMIT_OUTCOME_UNKNOWN
     assert payload["data"]["stage"] == "starting"
-    assert payload["data"]["nextSteps"] == ["hyprial daemon status"]
+    assert payload["data"]["nextSteps"] == ["mobe daemon status"]
     assert world.methods.count("auth.operation.get") == 1
 
 
@@ -138,7 +138,7 @@ def _one_cancel(world, result, *, json_output=True):
 
 
 def test_an_interrupt_while_opening_the_browser_sends_exactly_one_cancel(make_world, monkeypatch):
-    import hyprial.shell.impl.login.flow as login_flow
+    import mobe.core.app.login.flow as login_flow
 
     world = make_world(cell="ownerless", phase="bootstrap")
 
@@ -151,7 +151,7 @@ def test_an_interrupt_while_opening_the_browser_sends_exactly_one_cancel(make_wo
 
 
 def test_an_interrupt_while_showing_the_code_sends_exactly_one_cancel(make_world, monkeypatch):
-    from hyprial.shell.impl.cli.commands.common.services import get_services
+    from mobe.cli.commands.common.services import get_services
 
     world = make_world(cell="ownerless", phase="bootstrap")
 
@@ -175,5 +175,5 @@ def test_a_wait_whose_transport_fails_is_an_unknown_outcome_and_is_not_retried(m
     payload = _failure(world, world.login("--no-open"))
 
     assert payload["code"] == ipc_errors.SUBMIT_OUTCOME_UNKNOWN
-    assert payload["data"]["nextSteps"] == ["hyprial daemon status", "hyprial login"]
+    assert payload["data"]["nextSteps"] == ["mobe daemon status", "mobe login"]
     assert world.methods == ["ping", "auth.login.begin", "auth.operation.get"]

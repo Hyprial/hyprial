@@ -2,7 +2,7 @@
 
 The in-process contract tests compare the legacy handler with the registry
 binding; this one proves the same declarations survive the actual IPC transport
-and that ``hyprial agent list`` / ``hyprial agent secret ls`` still print the
+and that ``mobe agent list`` / ``mobe agent secret ls`` still print the
 daemon result unchanged, including the ``AGENT_NOT_FOUND`` exit path.
 """
 
@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog import agent as agent_catalog
+from mobe.core.edge.api.request_catalog import agent as agent_catalog
 from tests.daemon.channels.mcp.lifecycle.test_mcp_channel_owner_migration_e2e import (
     IsolatedHarness,
 )
@@ -37,7 +37,7 @@ def harness(tmp_path: Path):
 
 def _cli(node: IsolatedHarness, *arguments: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", *arguments, "--json"],
+        [sys.executable, "-m", "mobe.cli", *arguments, "--json"],
         env=node.environment,
         capture_output=True,
         text=True,

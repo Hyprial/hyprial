@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 import pytest
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.daemon.impl.correlation.correlation import (
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.core.app.correlation.correlation import (
     CompletionReceipt,
     CorrelationEventRouter,
     CorrelationRouterOverloaded,

@@ -1,6 +1,6 @@
 # T2 wire-contract integration
 
-`hyprial.contracts.wire.evaluate_case` is the Python execution adapter for the
+`mobe.contracts.wire.evaluate_case` is the Python execution adapter for the
 frozen, language-neutral corpus (27 cases as of 2026-08-25; three IRC-only
 cases retired, see below). It is test infrastructure shipped with the package
 so the same public gate can run against every integration SHA.
@@ -8,7 +8,7 @@ so the same public gate can run against every integration SHA.
 ## Real module path
 
 ⚠️ **Updated 2026-08-25 (PAC NAMT3 664a7d314947, IRC codec removal — see
-`docs/reference/proto.md` §6):** the IRC line codec (`hyprial.proto`) this section used to
+`docs/reference/proto.md` §6):** the IRC line codec (`mobe.proto`) this section used to
 describe has been deleted entirely; it had zero production callers (confirmed
 before deletion). Envelope fixtures are now consumed directly as JSON — no
 wire-format conversion step. `_message()` in `contracts/wire.py` reads
@@ -31,7 +31,7 @@ derived independently.
 
 ## Integration seams found
 
-1. The runner existed but the `hyprial.contracts.wire` package did not. T2 adds the
+1. The runner existed but the `mobe.contracts.wire` package did not. T2 adds the
    executable adapter and a full-corpus pytest gate.
 2. No target-registry or Lark adapter module is present on current `dev`.
    WG-017..WG-025 therefore use deterministic registry inputs and a persistent
@@ -43,16 +43,16 @@ derived independently.
 4. The test dependency is an optional extra. The reproducible full gate is
    `uv run --locked --extra test pytest`, not bare `uv run pytest`.
 5. E2E-005 publishes old and new version tags into a disposable bare remote,
-   installs the old tag, then proves `hyprial daemon upgrade` selects the highest PEP 440
+   installs the old tag, then proves `mobe daemon upgrade` selects the highest PEP 440
    tag and reports its exact tag plus commit. No branch participates.
 
 ## Gates
 
 ```sh
-UV_CACHE_DIR=/tmp/hyprial-t2-uv-cache uv run --locked python contract/wire/golden/run-python.py
-UV_CACHE_DIR=/tmp/hyprial-t2-uv-cache uv run --locked --extra test pytest
-UV_CACHE_DIR=/tmp/hyprial-t2-uv-cache uv run --locked --extra test \
-  ./contract/run-all.sh --hyprial .venv/bin/hyprial --doctor-schema sealed --isolated-only
+UV_CACHE_DIR=/tmp/mobe-t2-uv-cache uv run --locked python contract/wire/golden/run-python.py
+UV_CACHE_DIR=/tmp/mobe-t2-uv-cache uv run --locked --extra test pytest
+UV_CACHE_DIR=/tmp/mobe-t2-uv-cache uv run --locked --extra test \
+  ./contract/run-all.sh --mobe .venv/bin/mobe --doctor-schema sealed --isolated-only
 uv run python contract/e2e/run-uv-install-flow.py
 uv run python contract/e2e/run-daemon-restart-survival.py
 uv run python contract/e2e/run-pin-restart-survival.py

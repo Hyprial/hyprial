@@ -896,79 +896,6 @@ wheels = [
 ]
 
 [[package]]
-name = "hyprial"
-source = { editable = "." }
-dependencies = [
-    { name = "cryptography" },
-    { name = "eclipse-zenoh" },
-    { name = "fastapi" },
-    { name = "filelock" },
-    { name = "httptools" },
-    { name = "httpx" },
-    { name = "jsonschema" },
-    { name = "lark-oapi" },
-    { name = "mcp" },
-    { name = "packaging" },
-    { name = "pycasbin" },
-    { name = "pycrdt" },
-    { name = "pywin32", marker = "sys_platform == 'win32'" },
-    { name = "pyyaml" },
-    { name = "rich" },
-    { name = "typer" },
-    { name = "typesafe-sdk" },
-    { name = "uvicorn" },
-    { name = "websockets" },
-]
-
-[package.optional-dependencies]
-adapter-dingtalk = [
-    { name = "dingtalk-stream" },
-]
-adapter-matrix = [
-    { name = "matrix-nio", extra = ["e2e"] },
-    { name = "vodozemac" },
-]
-adapter-wecom = [
-    { name = "wecom-aibot-python-sdk" },
-]
-test = [
-    { name = "pytest" },
-    { name = "pytest-xdist" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "cryptography" },
-    { name = "dingtalk-stream", marker = "extra == 'adapter-dingtalk'", specifier = "==0.24.3" },
-    { name = "eclipse-zenoh", specifier = "==1.9.0" },
-    { name = "fastapi", specifier = "==0.162.0" },
-    { name = "filelock", specifier = "==4.2.9" },
-    { name = "httptools", specifier = "==0.9.0" },
-    { name = "httpx", specifier = "==0.28.1" },
-    { name = "jsonschema", specifier = ">=4.26,<5" },
-    { name = "lark-oapi" },
-    { name = "matrix-nio", extras = ["e2e"], marker = "extra == 'adapter-matrix'", specifier = "==0.26.0" },
-    { name = "mcp", specifier = "==2.0.0" },
-    { name = "packaging" },
-    { name = "pycasbin", specifier = ">=2.8,<3" },
-    { name = "pycrdt", specifier = "==0.14.9" },
-    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.4,<9" },
-    { name = "pytest-xdist", marker = "extra == 'test'", specifier = ">=3.8,<4" },
-    { name = "pywin32", marker = "sys_platform == 'win32'", specifier = "==312" },
-    { name = "pyyaml" },
-    { name = "rich" },
-    { name = "ruff", marker = "extra == 'test'", specifier = ">=0.12,<1" },
-    { name = "typer" },
-    { name = "typesafe-sdk", specifier = "==0.7.0" },
-    { name = "uvicorn", specifier = "==0.54.0" },
-    { name = "vodozemac", marker = "extra == 'adapter-matrix'", specifier = "==0.10.0" },
-    { name = "websockets", specifier = "==15.0.1" },
-    { name = "wecom-aibot-python-sdk", marker = "extra == 'adapter-wecom'", specifier = "==1.0.2" },
-]
-provides-extras = ["adapter-dingtalk", "adapter-matrix", "adapter-wecom", "test"]
-
-[[package]]
 name = "idna"
 version = "3.20"
 source = { registry = "https://pypi.org/simple" }
@@ -1114,6 +1041,79 @@ sdist = { url = "https://files.pythonhosted.org/packages/d6/54/cfe61301667036ec9
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl", hash = "sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8", size = 9979, upload-time = "2022-08-14T12:40:09.779Z" },
 ]
+
+[[package]]
+name = "mobe"
+source = { editable = "." }
+dependencies = [
+    { name = "cryptography" },
+    { name = "eclipse-zenoh" },
+    { name = "fastapi" },
+    { name = "filelock" },
+    { name = "httptools" },
+    { name = "httpx" },
+    { name = "jsonschema" },
+    { name = "lark-oapi" },
+    { name = "mcp" },
+    { name = "packaging" },
+    { name = "pycasbin" },
+    { name = "pycrdt" },
+    { name = "pywin32", marker = "sys_platform == 'win32'" },
+    { name = "pyyaml" },
+    { name = "rich" },
+    { name = "typer" },
+    { name = "typesafe-sdk" },
+    { name = "uvicorn" },
+    { name = "websockets" },
+]
+
+[package.optional-dependencies]
+adapter-dingtalk = [
+    { name = "dingtalk-stream" },
+]
+adapter-matrix = [
+    { name = "matrix-nio", extra = ["e2e"] },
+    { name = "vodozemac" },
+]
+adapter-wecom = [
+    { name = "wecom-aibot-python-sdk" },
+]
+test = [
+    { name = "pytest" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cryptography" },
+    { name = "dingtalk-stream", marker = "extra == 'adapter-dingtalk'", specifier = "==0.24.3" },
+    { name = "eclipse-zenoh", specifier = "==1.9.0" },
+    { name = "fastapi", specifier = "==0.162.0" },
+    { name = "filelock", specifier = "==4.2.9" },
+    { name = "httptools", specifier = "==0.9.0" },
+    { name = "httpx", specifier = "==0.28.1" },
+    { name = "jsonschema", specifier = ">=4.26,<5" },
+    { name = "lark-oapi" },
+    { name = "matrix-nio", extras = ["e2e"], marker = "extra == 'adapter-matrix'", specifier = "==0.26.0" },
+    { name = "mcp", specifier = "==2.0.0" },
+    { name = "packaging" },
+    { name = "pycasbin", specifier = ">=2.8,<3" },
+    { name = "pycrdt", specifier = "==0.14.9" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.4,<9" },
+    { name = "pytest-xdist", marker = "extra == 'test'", specifier = ">=3.8,<4" },
+    { name = "pywin32", marker = "sys_platform == 'win32'", specifier = "==312" },
+    { name = "pyyaml" },
+    { name = "rich" },
+    { name = "ruff", marker = "extra == 'test'", specifier = ">=0.12,<1" },
+    { name = "typer" },
+    { name = "typesafe-sdk", specifier = "==0.7.0" },
+    { name = "uvicorn", specifier = "==0.54.0" },
+    { name = "vodozemac", marker = "extra == 'adapter-matrix'", specifier = "==0.10.0" },
+    { name = "websockets", specifier = "==15.0.1" },
+    { name = "wecom-aibot-python-sdk", marker = "extra == 'adapter-wecom'", specifier = "==1.0.2" },
+]
+provides-extras = ["adapter-dingtalk", "adapter-matrix", "adapter-wecom", "test"]
 
 [[package]]
 name = "multidict"

@@ -37,11 +37,11 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from hyprial.kernel import CHANNEL_PROTOCOL_VERSION, is_agent_id_segment
+from mobe.kernel import CHANNEL_PROTOCOL_VERSION, is_agent_id_segment
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _daemon_runner import IsolatedDaemon, hyprial_executable, sanitized_env, short_temp_root
+from _daemon_runner import IsolatedDaemon, mobe_executable, sanitized_env, short_temp_root
 from _diagnostic_text import clip, one_line
 
 SCENARIO = "E2E-018"
@@ -250,7 +250,7 @@ def register_agent_session(daemon: IsolatedDaemon, actor_uri: str) -> str:
     session_ref = f"e2e-fence-{uuid4().hex[:12]}"
     lease = uuid4().hex
     # A real session's cwd is a project directory, never one that contains the
-    # hyprial home: `agent create` gives each agent a config C under
+    # mobe home: `agent create` gives each agent a config C under
     # <root>/home/agents/<name>/config, and a cwd of the whole root would
     # contain it (refused: config C must not be contained by agent cwd).
     workspace = daemon.root / "fence-workspace"
@@ -260,7 +260,7 @@ def register_agent_session(daemon: IsolatedDaemon, actor_uri: str) -> str:
         {"actor": actor_uri, "sessionRef": session_ref, "source": "claude-channel",
          "cwd": str(workspace), "channelConfirmed": True,
          "channelProtocolVersion": CHANNEL_PROTOCOL_VERSION, "channelLeaseToken": lease,
-         "command": ["hyprial-e2e-fence-sim", "--actor", actor_uri]},
+         "command": ["mobe-e2e-fence-sim", "--actor", actor_uri]},
     )
     assert isinstance(result, dict), result
     bindings = getattr(daemon, "_scenario_sessions", {})
@@ -376,8 +376,8 @@ def expected_flag_flow(agents: dict[str, str]) -> list[tuple[str, str, str]]:
 def main() -> int:
     report = Report()
     current_step = "daemon"
-    executable = hyprial_executable()
-    with tempfile.TemporaryDirectory(prefix="hyprial-e2e-018-", dir=short_temp_root()) as temporary:
+    executable = mobe_executable()
+    with tempfile.TemporaryDirectory(prefix="mobe-e2e-018-", dir=short_temp_root()) as temporary:
         root = Path(temporary)
         daemon = IsolatedDaemon(executable, root, "pac-e2e018-node")
         daemon.env = sanitized_env(daemon.env)
@@ -463,13 +463,13 @@ def main() -> int:
                 if uri not in sessions:
                     sessions[uri] = register_agent_session(daemon, uri)
                 keep_sessions_alive(daemon)
-                return {"HYPRIAL_WORKER_ACTOR": uri,
-                        "HYPRIAL_WORKER_SESSION_REF": sessions[uri]}
+                return {"MOBE_WORKER_ACTOR": uri,
+                        "MOBE_WORKER_SESSION_REF": sessions[uri]}
 
             def body_text(message: dict[str, Any], actor: str) -> str:
                 """Read the body of a summary-located pending row."""
 
-                session_ref = actor_env(actor)["HYPRIAL_WORKER_SESSION_REF"]
+                session_ref = actor_env(actor)["MOBE_WORKER_SESSION_REF"]
                 return read_message_body(
                     daemon, principal_uri(actor, agents), session_ref,
                     str(message["messageId"]),
@@ -551,8 +551,8 @@ def main() -> int:
             )
             assert code == 1 and payload and payload.get("code") == "PAC_FLAG_NOT_OWNER"
             code, payload, diagnostic = run_cli_as(
-                daemon, {"HYPRIAL_WORKER_ACTOR": feat_uri,
-                         "HYPRIAL_WORKER_SESSION_REF": "stale"},
+                daemon, {"MOBE_WORKER_ACTOR": feat_uri,
+                         "MOBE_WORKER_SESSION_REF": "stale"},
                 "workflow", "complete", graph_id, "feat-collector", "--request-id",
                 first_request, "--reason-ref", "e2e018:stale", "--json",
             )
@@ -723,7 +723,7 @@ def main() -> int:
                 for text in back_bodies.values()
             ), f"explicit rework event expected={back_event_id} actual={back_bodies}"
             assert any(
-                "Complete explicitly: hyprial workflow complete" in text
+                "Complete explicitly: mobe workflow complete" in text
                 for text in back_bodies.values()
             ), f"explicit completion command expected=True actual={back_bodies}"
             code, cancelled, diagnostic = run_cli(

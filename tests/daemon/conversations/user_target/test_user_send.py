@@ -10,14 +10,24 @@ send.
 dev derives it today.  Each machine's user agent has its own registry-minted
 id; ``FORMER_USER_AGENT_ID`` is the id an older build derived from the owner
 for every machine.
+
+Decision (2026-12-03, product rename): the derived ids in this file were
+recorded again. The seed tags hold the product name and changed with it, by
+owner ruling (the derivation seeds follow the rename as a breaking migration,
+R2). Each new value had to agree between two sources: the renamed
+derivation, and a standard-library reference that had first reproduced
+every previous value from the source before the rename. The framing and
+the formulas did not change. The record of the re-recording is in the
+module docstring of ``tests/daemon/conversations/keys/test_frozen_keys.py``.
+Only ``DEFAULT_ALPHA_USER`` changed.
 """
 
 from __future__ import annotations
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError, canonical_user_uri, ipc_errors
-from hyprial.shell.impl.request_http.config import _actor as http_principal_actor
+from mobe.kernel import DaemonRequestError, canonical_user_uri, ipc_errors
+from mobe.core.edge.api.request_http.config import _actor as http_principal_actor
 from tests.daemon.acceptance.acceptance_support import send, session
 from tests.daemon.conversations.bypass.bypass_support import boot, settle, stored
 from tests.daemon.conversations.user_target.user_target_support import (
@@ -29,7 +39,7 @@ from tests.daemon.conversations.user_target.user_target_support import (
 from tests.support.golden.app import ADAPTER, ALPHA, OWNER, OWNER_USER, golden_daemon as golden_daemon
 from tests.support.identity.cell_push import bind_user_agent
 
-DEFAULT_ALPHA_USER = "dc.xy6aor733a6q3lphrp6gaaxmay"
+DEFAULT_ALPHA_USER = "dc.274nyuw5e3t2r2mjhevbzyqpse"
 FORMER_USER_AGENT_ID = "a.vataro664zkhlfnya2ubzymqxq"
 
 
@@ -105,10 +115,10 @@ def test_default_conversation_ids_and_peers_are_dev_literals(golden_daemon, monk
 @pytest.mark.parametrize(
     "address",
     [
-        "agent:op:node-9:hyprial-user",
-        "agent:op:node-1:hyprial-user",
+        "agent:op:node-9:mobe-user",
+        "agent:op:node-1:mobe-user",
         "local-id-form",
-        "hyprial-user",
+        "mobe-user",
     ],
 )
 def test_any_machines_user_agent_address_is_the_owner(golden_daemon, monkeypatch, address) -> None:
@@ -254,5 +264,35 @@ def test_targets_list_the_owner_and_hide_user_agent_rows(golden_daemon, monkeypa
     assert users == [{"targetKind": "user", "targetUri": OWNER_USER, "actor": OWNER_USER,
                       "status": "user-agent", "deliverable": True}]
     local = user_agent_id_address(booted.app)
-    assert not any("hyprial-user" in row["targetUri"] or row["targetUri"] == local
+    assert not any("mobe-user" in row["targetUri"] or row["targetUri"] == local
                    for row in targets)
+
+
+def test_user_receipt_survives_conversation_storage_outage(golden_daemon, monkeypatch) -> None:
+    booted = boot_with_user_agent(golden_daemon, monkeypatch)
+    app = booted.app
+    settle(booted)
+    answer = send(app, ALPHA, OWNER_USER, "uc02-outage-operation-01")
+    message_id = answer["messageId"]
+    params = {**session(ALPHA), "operationKey": "key-uc02-outage-operation-01"}
+    receipt = app.handle("message.send.key_lookup", params)
+    assert receipt == {
+        "status": "accepted",
+        "commandId": params["operationKey"],
+        "messageId": message_id,
+        "conversationId": answer["conversationId"],
+    }
+
+    cells = app._require_orgfs_runtime().facade
+    cells.down = True
+    try:
+        failed = booted.recorder.run_once()
+        assert failed.failed or failed.unavailable
+        assert cells.refused
+        assert app.handle("message.send.key_lookup", params) == receipt
+        assert set(stored(app, message_id)) == {"inbox", "sender_copies"}
+    finally:
+        cells.down = False
+
+    assert settle(booted).sources(message_id) == ["inbox", "sender_copies"]
+    assert app.handle("message.send.key_lookup", params) == receipt

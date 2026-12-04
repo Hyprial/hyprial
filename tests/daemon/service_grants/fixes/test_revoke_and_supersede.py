@@ -16,10 +16,10 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.service_grants import ServiceGrantService
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.domain.cells.service_grants import ServiceGrantService
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from tests.daemon.service_grants.fixes.test_reader_hardening import _bob_writes, _record
 from tests.daemon.service_grants.test_service_grants_core import (

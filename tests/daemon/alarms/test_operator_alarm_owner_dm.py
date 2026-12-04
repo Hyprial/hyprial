@@ -16,14 +16,14 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon import Alarm, AlarmResult
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.messaging.operator_alarm import (
+from mobe.daemon import Alarm, AlarmResult
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.messaging.operator_alarm import (
     OperatorAlarmDelivery,
 )
-from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 
 class _Emitter:
@@ -129,13 +129,13 @@ def test_harness_and_state_writer_alarms_each_deliver_one_owner_dm(
         assert harness.message == (
             "托管 worker codex:worker-7 已失败，重启预算已用完，不会再自动重启。"
             f"节点：{application.node_id}。"
-            "处理：用 hyprial daemon status 查看它的状态和最后的错误。"
+            "处理：用 mobe daemon status 查看它的状态和最后的错误。"
         )
         assert writer.message.startswith("daemon 状态写入者饱和，")
         assert f"节点：{application.node_id}。" in writer.message
         assert "utilization=0.97" in writer.message
         assert "queued=41" in writer.message
-        assert "hyprial-cli-developer" not in writer.message
+        assert "mobe-cli-developer" not in writer.message
         assert "持续超过 10 分钟请检查最近的部署" in writer.message
         assert harness.sender == writer.sender == "daemon-alarm"
         assert harness.conversation_id == "daemon-harness-failed"
@@ -154,7 +154,7 @@ def test_start_precondition_alarm_names_no_retry_and_next_step(tmp_path: Path) -
     try:
         next_step = (
             "Pi P2 headless launch requires explicit --approve trust. "
-            "Run: `hyprial start pi --name worker --headless -- --approve`."
+            "Run: `mobe start pi --name worker --headless -- --approve`."
         )
         application._raise_harness_failed_alarm(
             "pi:worker",
@@ -412,7 +412,7 @@ def test_a_known_harness_failure_names_its_restart_command(tmp_path: Path) -> No
     )
     message = _owner_message_for_spec(tmp_path, spec)
     assert message.endswith(
-        "处理：确认原因后执行 hyprial agent start codex --name 'worker seven' "
+        "处理：确认原因后执行 mobe agent start codex --name 'worker seven' "
         "--nickname 'operator'\"'\"'s worker' --cwd "
         f"'{tmp_path / 'working directory'}' --headless "
         "--provider 'openai compatible' --model 'model'\"'\"'s name' "
@@ -458,9 +458,9 @@ def test_isolated_or_routed_harness_uses_generic_restart_guidance(
 ) -> None:
     message = _owner_message_for_spec(tmp_path, spec)
     assert message.endswith(
-        "处理：运行 hyprial daemon status 查看并按原隔离方式重启 worker。"
+        "处理：运行 mobe daemon status 查看并按原隔离方式重启 worker。"
     )
-    assert "hyprial agent start" not in message
+    assert "mobe agent start" not in message
 
 
 def test_restart_command_redacts_secret_like_runtime_arguments(
@@ -508,8 +508,8 @@ def test_pac_owned_worker_points_at_workflow_inspection(tmp_path: Path) -> None:
     )
     message = _owner_message_for_spec(tmp_path, spec)
     assert "属于 PAC graph" in message
-    assert "hyprial workflow inspect" in message
-    assert "hyprial agent start" not in message
+    assert "mobe workflow inspect" in message
+    assert "mobe agent start" not in message
 
 
 def test_failed_harness_spec_lookup_still_delivers_generic_owner_dm(
@@ -529,6 +529,6 @@ def test_failed_harness_spec_lookup_still_delivers_generic_owner_dm(
         delivery.wait_for(1)
         [request] = delivery.requests
         assert "worker codex:worker-lookup-failed 已失败" in request.message
-        assert "用 hyprial daemon status 查看它的状态和最后的错误" in request.message
+        assert "用 mobe daemon status 查看它的状态和最后的错误" in request.message
     finally:
         _close(application)

@@ -8,14 +8,14 @@ import { surfaceForPath, normalizeModel, errorResponse } from "../src/routing.ts
 import { verifyJwt, signForTest, type Jwks } from "../src/jwt.ts";
 
 test("身份：org 与 sub 必填，缺失即拒（⛔ 不从请求体读身份）", () => {
-  assert.deepEqual(identityFromClaims({ sub: "u1", owner: "hyprial/orgA" }), { org: "hyprial", user: "u1" });
+  assert.deepEqual(identityFromClaims({ sub: "u1", owner: "mobe/orgA" }), { org: "mobe", user: "u1" });
   assert.throws(() => identityFromClaims({ sub: "u1" }), /IDENTITY_MISSING_ORG/);
-  assert.throws(() => identityFromClaims({ owner: "hyprial/orgA" }), /IDENTITY_MISSING_SUB/);
+  assert.throws(() => identityFromClaims({ owner: "mobe/orgA" }), /IDENTITY_MISSING_SUB/);
 });
 
 test("metadata：≤5 项且不含 cf.* 键", () => {
   const m = gatewayMetadata(
-    { org: "hyprial", user: "u1", agent: "a", harness: "claude", run: "r" },
+    { org: "mobe", user: "u1", agent: "a", harness: "claude", run: "r" },
     "req-1",
   );
   assert.ok(Object.keys(m).length <= 5);
@@ -25,7 +25,7 @@ test("metadata：≤5 项且不含 cf.* 键", () => {
 
 test("客户端上下文只作标注（缺失不报错，⛔ 不参与授权）", () => {
   assert.deepEqual(contextFromHeaders(new Headers()), { agent: undefined, harness: undefined, run: undefined });
-  const h = new Headers({ "x-hyprial-harness": "pi" });
+  const h = new Headers({ "x-mobe-harness": "pi" });
   assert.equal(contextFromHeaders(h).harness, "pi");
 });
 
@@ -71,18 +71,18 @@ test("验签：自签 JWT 通过；篡改/换 kid/过期/算法混淆 全部拒�
   pub.kid = "k1"; pub.alg = "RS256"; pub.use = "sig";
   const jwks: Jwks = { keys: [pub] };
   const now = Math.floor(Date.now() / 1000);
-  const good = await signForTest({ sub: "u1", owner: "hyprial/orgA", iss: "https://auth.hyprial.com", aud: "model-gateway", exp: now + 60 }, kp.privateKey, "k1");
-  const claims = await verifyJwt(good, jwks, { issuer: "https://auth.hyprial.com", audience: "model-gateway" });
+  const good = await signForTest({ sub: "u1", owner: "mobe/orgA", iss: "https://auth.hyprial.ai", aud: "model-gateway", exp: now + 60 }, kp.privateKey, "k1");
+  const claims = await verifyJwt(good, jwks, { issuer: "https://auth.hyprial.ai", audience: "model-gateway" });
   assert.equal(claims.sub, "u1");
   // 篡改 payload
   const [, p, s] = good.split(".");
-  const tampered = `${good.split(".")[0]}.${Buffer.from(JSON.stringify({ sub: "evil", owner: "hyprial/orgA", exp: now + 60 })).toString("base64url")}.${s}`;
+  const tampered = `${good.split(".")[0]}.${Buffer.from(JSON.stringify({ sub: "evil", owner: "mobe/orgA", exp: now + 60 })).toString("base64url")}.${s}`;
   await assert.rejects(() => verifyJwt(tampered, jwks), /JWT_SIGNATURE_INVALID/);
   // 未知 kid
   const other = await signForTest({ sub: "u1", exp: now + 60 }, kp.privateKey, "k2");
   await assert.rejects(() => verifyJwt(other, jwks), /JWT_KID_UNKNOWN/);
   // 过期
-  const expired = await signForTest({ sub: "u1", owner: "hyprial/orgA", exp: now - 10 }, kp.privateKey, "k1");
+  const expired = await signForTest({ sub: "u1", owner: "mobe/orgA", exp: now - 10 }, kp.privateKey, "k1");
   await assert.rejects(() => verifyJwt(expired, jwks), /JWT_EXPIRED/);
   // 算法混淆：header alg=none
   const noneTok = `${Buffer.from(JSON.stringify({ alg: "none", kid: "k1" })).toString("base64url")}.${p}.`;
@@ -94,14 +94,14 @@ test("验签：aud 为数组形态（Casdoor 实测）命中即过；数组内�
   const pub = (await crypto.subtle.exportKey("jwk", kp.publicKey)) as JsonWebKey & { kid?: string };
   pub.kid = "k9"; pub.alg = "RS256"; pub.use = "sig";
   const jwks: Jwks = { keys: [pub] };
-  const ISS = "https://auth.hyprial.com";
+  const ISS = "https://auth.hyprial.ai";
   const CLIENT_ID = "2cdd1defc1a0e219fafb";
   const now = Math.floor(Date.now() / 1000);
   // ⭐ 真实形态：aud = ["<clientId>"]（可能还含别的）
-  const tok = await signForTest({ sub: "u1", owner: "hyprial/orgA", iss: ISS, aud: [CLIENT_ID, "https://other.example"], exp: now + 60 }, kp.privateKey, "k9");
+  const tok = await signForTest({ sub: "u1", owner: "mobe/orgA", iss: ISS, aud: [CLIENT_ID, "https://other.example"], exp: now + 60 }, kp.privateKey, "k9");
   const claims = await verifyJwt(tok, jwks, { issuer: ISS, audience: CLIENT_ID });
   assert.equal(claims.sub, "u1");
   // 数组里不含目标 ⇒ 拒
-  const other = await signForTest({ sub: "u1", owner: "hyprial/orgA", iss: ISS, aud: ["someone-else"], exp: now + 60 }, kp.privateKey, "k9");
+  const other = await signForTest({ sub: "u1", owner: "mobe/orgA", iss: ISS, aud: ["someone-else"], exp: now + 60 }, kp.privateKey, "k9");
   await assert.rejects(() => verifyJwt(other, jwks, { issuer: ISS, audience: CLIENT_ID }), /JWT_AUD_MISMATCH/);
 });

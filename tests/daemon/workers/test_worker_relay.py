@@ -33,21 +33,21 @@ import pytest
 from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
-from hyprial.kernel import WorkerBinding
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.kernel.impl.manysys.ipc import local_ipc_backend
-from hyprial.daemon.impl.harnesses.worker_relay import BoundWorkerRelay
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.daemon.impl.mcp import create_mcp_server
+from mobe.kernel import WorkerBinding
+from mobe.core.app.application import DaemonApplication
+from mobe.kernel import HarnessLaunchSpec
+from mobe.kernel.impl.manysys.ipc import local_ipc_backend
+from mobe.core.runtime.harness.worker_relay import BoundWorkerRelay
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.edge.api.mcp import create_mcp_server
 from tests.kernel.ipc.local_ipc.recording_backend import RecordingBackend
-from hyprial.daemon.impl.mcp.proxy import StatelessDaemonProxy
-from hyprial.daemon.impl.mcp.unix import UnixDaemonConnectionFactory
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.edge.api.mcp.proxy import StatelessDaemonProxy
+from mobe.core.edge.api.mcp.unix import UnixDaemonConnectionFactory
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 ACTOR = "agent:test:isolated:alice"
 OTHER = "agent:test:isolated:bob"
@@ -86,13 +86,13 @@ def isolated(monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest):
     user_home = root / "user-home"
     user_home.mkdir()
     monkeypatch.setenv("HOME", str(user_home))
-    monkeypatch.setenv("HYPRIAL_HOME", str(root / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(root / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(root / "harness-state"))
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(root / "isolated.sock"))
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
     app = DaemonApplication(
         state_dir=root / "state",
-        hyprial_home=root / "home",
+        mobe_home=root / "home",
         socket_path=root / "daemon.sock",
         node_id="isolated",
         owner="test",
@@ -275,7 +275,7 @@ def test_expired_binding_never_renews(isolated, change):
                 {
                     "actor": ACTOR,
                     "sessionRef": binding.session_ref,
-                    "cwd": str(app.hyprial_home),
+                    "cwd": str(app.mobe_home),
                     "command": ["codex"],
                     "source": "codex-app-server",
                 },
@@ -318,7 +318,7 @@ def test_send_retry_and_cross_worker_id_namespace(isolated):
 
 @pytest.fixture
 def enforced_isolated(monkeypatch, request):
-    monkeypatch.setenv("HYPRIAL_SENDER_AUTH_MODE", "enforce")
+    monkeypatch.setenv("MOBE_SENDER_AUTH_MODE", "enforce")
     return request.getfixturevalue("isolated")
 
 
@@ -344,7 +344,7 @@ def test_enforced_sender_auth_preserves_scoped_relay_identity_and_retry(enforced
 def test_python_and_typescript_clients_use_same_socket(isolated, monkeypatch):
     root, _, relay, binding = isolated
     monkeypatch.setenv("HARNESS_STATE_DIR", str(relay.directory))
-    monkeypatch.setenv("HYPRIAL_HOME", str(root / "wrong-home"))
+    monkeypatch.setenv("MOBE_HOME", str(root / "wrong-home"))
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(root / "wrong.sock"))
     assert _cli_get_services()._socket_path() == relay.socket_path
 
@@ -367,7 +367,7 @@ def test_python_and_typescript_clients_use_same_socket(isolated, monkeypatch):
     if (major, minor) < (22, 6):
         pytest.skip("Node lacks native TypeScript stripping: actual TS carrier NOT_RUN")
     source = (
-        Path(__file__).resolve().parents[3] / 'src/hyprial/daemon/impl/harnesses/pi/resources/pi_daemon_ipc.ts'
+        Path(__file__).resolve().parents[3] / 'src/mobe/core/edge/adapters/harness/pi/resources/pi_daemon_ipc.ts'
     )
     script = f"import {{daemonSocketPath,callDaemon}} from {json.dumps(source.as_uri())}; console.log(JSON.stringify({{socket:daemonSocketPath(), result:await callDaemon('identity.whoami',{{actor:{json.dumps(binding.actor)},sessionRef:{json.dumps(binding.session_ref)}}},false)}}));"
     result = subprocess.run(
@@ -404,7 +404,7 @@ def test_half_frame_deadline_and_close_revoke_connections(isolated):
 
 def test_limit_and_unknown_payloads_leave_channel_usable(isolated, monkeypatch):
     _, _, relay, binding = isolated
-    import hyprial.daemon.impl.harnesses.turn_delivery.channel.worker_relay as module
+    import mobe.core.runtime.harness.turn_delivery.channel.worker_relay as module
 
     monkeypatch.setattr(module, "MAX_FRAME_BYTES", 4096)
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as peer:

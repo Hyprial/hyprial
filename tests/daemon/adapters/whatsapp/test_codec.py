@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AttachmentBlock,
     HydratedEvent,
     TextBlock,
@@ -13,7 +13,7 @@ from .support import envelope, instance, native_event, target
 
 
 def _codec():
-    from hyprial.daemon.impl.adapters.whatsapp import WhatsAppCodec
+    from mobe.core.edge.adapters.platform.whatsapp import WhatsAppCodec
 
     return WhatsAppCodec(instance(), account_jid="15550001@s.whatsapp.net")
 
@@ -59,7 +59,7 @@ def test_normalize_fails_closed_on_wrong_scope_bounds_secrets_and_missing_ids(
 
 
 def test_render_materializes_exact_driver_reply_and_single_media_send_operation() -> None:
-    from hyprial.daemon.impl.adapters.contracts import (
+    from mobe.core.edge.adapters.platform.contracts import (
         AttachmentHandle,
         ChatReplyIntent,
         IntentPayload,
@@ -76,7 +76,7 @@ def test_render_materializes_exact_driver_reply_and_single_media_send_operation(
         expires_at_ms=None,
     )
     intent = ChatReplyIntent(
-        schema="hyprial.chat.intent.chat-reply/v1",
+        schema="mobe.chat.intent.chat-reply/v1",
         payload=IntentPayload(
             intent_id="intent-1",
             content=(TextBlock("text", "reply"), AttachmentBlock("attachment", attachment)),

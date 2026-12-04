@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     AgentRegistry,
     AgentSecretStore,
     SecretResolutionError,
@@ -25,7 +25,7 @@ def custody(tmp_path: Path):
     home.mkdir(mode=0o700)
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3",
-        owner="owner", machine="node", hyprial_home=home,
+        owner="owner", machine="node", mobe_home=home,
     )
     registry.create("worker")
     registry.grant_secret(
@@ -81,7 +81,7 @@ def test_set_grant_resolve_and_rotate_remove(custody) -> None:
     assert error.value.category == "missing"
     assert "cloudflare-routes" in str(error.value)
     assert (
-        "hyprial agent secret set --agent worker --service cloudflare-routes "
+        "mobe agent secret set --agent worker --service cloudflare-routes "
         "--field CLOUDFLARE_API_TOKEN"
     ) in str(error.value)
     assert all(value not in str(error.value) for value in (first, second))
@@ -192,7 +192,7 @@ def test_genuinely_missing_legacy_entry_has_guided_error(custody) -> None:
     with pytest.raises(SecretResolutionError) as error:
         resolver.resolve("worker", "routes")
     assert error.value.category == "missing"
-    assert "hyprial agent secret set --agent worker" in str(error.value)
+    assert "mobe agent secret set --agent worker" in str(error.value)
     assert "--field CLOUDFLARE_API_TOKEN" in str(error.value)
 
 

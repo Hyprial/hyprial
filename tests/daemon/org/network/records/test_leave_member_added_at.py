@@ -17,15 +17,15 @@ from typing import Any, Iterator
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import (
+from mobe.core.domain.cells.kinds.org.network.directory import (
     InvalidDeviceDiagnostics,
     OrgFsDirectoryStore,
     leave_request_admitted,
 )
-from hyprial.daemon.impl.org.network.service import OrgNetworkService
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
-from hyprial.identity.impl.org_directory import DirectoryDevice
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
+from mobe.core.domain.cells.kinds.org.org_directory import DirectoryDevice
 
 from tests.support.tailnet_membership import (
     FakeMembershipSidecar,
@@ -240,6 +240,6 @@ def test_the_sweep_skips_a_stale_request_as_stale(runtime: OrgFsRuntime, home: P
 def test_the_record_format_check_requires_a_non_empty_string(
     record: object, expected: str | None
 ) -> None:
-    from hyprial.daemon.impl.org.network.directory import leave_request_member_added_at
+    from mobe.core.domain.cells.kinds.org.network.directory import leave_request_member_added_at
 
     assert leave_request_member_added_at(record) == expected

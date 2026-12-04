@@ -10,10 +10,10 @@ from contextlib import closing
 
 import pytest
 
-from hyprial.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
-from hyprial.daemon.impl.inbox.authority.errors import InboxSubmissionOutcomeUnknown
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.kernel import DaemonRequestError
+from mobe.core.domain.messaging.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+from mobe.core.domain.messaging.inbox.authority.errors import InboxSubmissionOutcomeUnknown
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.kernel import DaemonRequestError
 from tests.daemon.delivery.message.test_message_history import (
     CONVERSATION, OTHER_SESSION, SESSION,
     _remote_delivery, harness as harness,
@@ -41,7 +41,7 @@ def _lookup(harness, **overrides):
 
 
 def test_lookup_is_http_exposed_without_migrating_the_message_family():
-    from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
 
     binding = METHOD_REGISTRY.get("message.send.lookup")
     assert binding is not None

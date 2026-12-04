@@ -43,8 +43,8 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 受邀人 | 从待处理邀请或链接加入 | 加入结果由后端确认 | `hyprial org pending`（PR #2221）；`hyprial org join -` | `org.invites.accept` / `org.join`（PR #2221；HTTP 未开放） | 有差异 | PR #2221@92cede5c8 `src/hyprial/daemon/impl/org/membership/invites/service.py:89-142` 确认拾取完整性；dev@4d676ec37 `src/hyprial/daemon/impl/org/network/service.py:540-556` 直接 join 仍允许设备注册 skipped；两条路径完成语义不同 |
-| 2 | 系统 | 刷新组织成员关系 | 成员列表在变化事件或手动刷新后更新 | `hyprial org fs member list <space-id>` | `orgfs.members`（OrgFS 投影） | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/application/messaging/orgfs_bridge.py:591-601`；`src/hyprial/daemon/impl/org/network/ipc.py:548-606`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：Casdoor 后台同步，查询只返回 OrgFS 成员，不是 Casdoor 实时确认或 GUI 事件订阅 |
+| 1 | 受邀人 | 从待处理邀请或链接加入 | 加入结果由后端确认 | `mobe org pending`（PR #2221）；`mobe org join -` | `org.invites.accept` / `org.join`（PR #2221；HTTP 未开放） | 有差异 | PR #2221@92cede5c8 `src/mobe/core/domain/cells/kinds/org/membership/invites/service.py:89-142` 确认拾取完整性；dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/service.py:540-556` 直接 join 仍允许设备注册 skipped；两条路径完成语义不同 |
+| 2 | 系统 | 刷新组织成员关系 | 成员列表在变化事件或手动刷新后更新 | `mobe org fs member list <space-id>` | `orgfs.members`（OrgFS 投影） | 有差异 | dev@4d676ec37 `src/mobe/core/app/application/messaging/orgfs_bridge.py:591-601`；`src/mobe/core/domain/cells/kinds/org/network/ipc.py:548-606`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：Casdoor 后台同步，查询只返回 OrgFS 成员，不是 Casdoor 实时确认或 GUI 事件订阅 |
 
 异常：邀请已接受但设备尚未加入时，不显示“本机已加入”。成员列表未刷新时，只显示“同步中”或“状态未确认”，不从邀请状态推断成员已出现。
 
@@ -56,9 +56,9 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 所有者 | 请求移除预览 | 获得 operationId、影响设备与阶段 | `hyprial org remove <org> <user>`（交互确认前） | `org.remove`（`confirmed=false`） | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/org/network/ipc.py:287-300`；`src/hyprial/daemon/impl/org/network/tailnet/__init__.py:72-94`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：同方法生成预览/阶段，不是独立 preview |
-| 2 | 所有者 | 核对预览并确认 | 同一 operationId 的移除开始 | `hyprial org remove <org> <user>`（确认后） | `org.remove`（`confirmed=true`、`operationId`、`deviceIds`） | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/org/network/ipc.py:287-300`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：参数已承载同一操作确认，未发现额外偏差 |
-| 3 | 系统 | 更新 Casdoor、OrgFS 和 tailnet | 后端确认完成后才更新成员状态 | `hyprial org remove <org> <user>`（同一操作内部执行） | `org.remove` | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/org/network/tailnet/__init__.py:72-94`；`src/hyprial/daemon/impl/org/network/service.py:400-414`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：返回 phase，但无独立 operation 状态查询，不能把任意返回当 complete |
+| 1 | 所有者 | 请求移除预览 | 获得 operationId、影响设备与阶段 | `mobe org remove <org> <user>`（交互确认前） | `org.remove`（`confirmed=false`） | 有差异 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/ipc.py:287-300`；`src/mobe/core/domain/cells/kinds/org/network/tailnet/__init__.py:72-94`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：同方法生成预览/阶段，不是独立 preview |
+| 2 | 所有者 | 核对预览并确认 | 同一 operationId 的移除开始 | `mobe org remove <org> <user>`（确认后） | `org.remove`（`confirmed=true`、`operationId`、`deviceIds`） | 有差异 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/ipc.py:287-300`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：参数已承载同一操作确认，未发现额外偏差 |
+| 3 | 系统 | 更新 Casdoor、OrgFS 和 tailnet | 后端确认完成后才更新成员状态 | `mobe org remove <org> <user>`（同一操作内部执行） | `org.remove` | 有差异 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/tailnet/__init__.py:72-94`；`src/mobe/core/domain/cells/kinds/org/network/service.py:400-414`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：返回 phase，但无独立 operation 状态查询，不能把任意返回当 complete |
 
 异常：预览过期或版本冲突时重新取得预览，旧确认不能复用。非 authority 节点或最后 authority 的移除被拒绝。超时后先核对 operationId，不盲目重发。
 
@@ -70,8 +70,8 @@ stateDiagram-v2
 
 | 步骤 | 角色 | 操作 | 预期结果（状态） | CLI 命令 | daemon 方法 | 现状 | 依据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 成员 | 请求离开预览 | 显示影响设备与后续访问变化 | `hyprial org leave <org>`（交互确认前） | `org.leave`（`confirmed=false`） | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/org/network/ipc.py:274-284`；`src/hyprial/daemon/impl/org/network/tailnet/__init__.py:72-94`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：同方法预览，confirmed=false 不是独立只读方法 |
-| 2 | 成员 | 确认同一预览 | 后端完成后记录“已离开” | `hyprial org leave <org>`（确认后） | `org.leave`（`confirmed=true`、`operationId`、`deviceIds`） | 有差异 | dev@4d676ec37 `src/hyprial/daemon/impl/org/network/service.py:382-398`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：仅 phase=complete 写本机 left，不将中间阶段当完成 |
+| 1 | 成员 | 请求离开预览 | 显示影响设备与后续访问变化 | `mobe org leave <org>`（交互确认前） | `org.leave`（`confirmed=false`） | 有差异 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/ipc.py:274-284`；`src/mobe/core/domain/cells/kinds/org/network/tailnet/__init__.py:72-94`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：同方法预览，confirmed=false 不是独立只读方法 |
+| 2 | 成员 | 确认同一预览 | 后端完成后记录“已离开” | `mobe org leave <org>`（确认后） | `org.leave`（`confirmed=true`、`operationId`、`deviceIds`） | 有差异 | dev@4d676ec37 `src/mobe/core/domain/cells/kinds/org/network/service.py:382-398`；契约：有差异：无契约（MethodSpec 未声明）。行为/字段：仅 phase=complete 写本机 left，不将中间阶段当完成 |
 
 异常：预览版本变化时重新确认。曾主动离开的组织在待处理邀请拾取中会被跳过；持有效链接主动加入可清除该组织的“已离开”记录。
 

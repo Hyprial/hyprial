@@ -14,12 +14,12 @@ import sys
 import tempfile
 import time
 
-from hyprial.daemon import ensure_device_key
-from hyprial.daemon.impl.forwarding.controller import ForwardingSidecarController
-from hyprial.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION
-from hyprial.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.identity import address_path, device_key_path
+from mobe.daemon import ensure_device_key
+from mobe.core.edge.services.forwarding.controller import ForwardingSidecarController
+from mobe.core.edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.identity import address_path, device_key_path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from tests.daemon.org.network.status.test_device_removal import SQLiteGroups  # noqa: E402
@@ -27,14 +27,14 @@ from tests.daemon.org.network.status.test_device_removal import SQLiteGroups  # 
 ORG = 'group-device-smoke'
 OWNER = 'owner@example'
 USER = 'user:bob@example'
-GROUP = 'hyprial/' + ORG
+GROUP = 'mobe/' + ORG
 
 
 def run(binary, relay_binary):
     with tempfile.TemporaryDirectory(prefix='hr-device-', dir='/private/tmp') as directory:
         root = Path(directory)
         env = {key: value for key, value in os.environ.items()
-               if not key.startswith(('HYPRIAL_', 'HARNESS_'))
+               if not key.startswith(('MOBE_', 'HARNESS_'))
                and key.lower() not in ('http_proxy', 'https_proxy', 'all_proxy')}
         env.update(HOME=str(root / 'sandbox'), NO_PROXY='localhost,127.0.0.1,::1')
         Path(env['HOME']).mkdir(mode=0o700)
@@ -44,7 +44,7 @@ def run(binary, relay_binary):
         runtime = None
         try:
             derp = json.loads(relay.stdout.readline())['derp']
-            env.update(HYPRIAL_TAILCAT_BINARY=str(binary), HYPRIAL_TAILCAT_DERP=json.dumps(derp))
+            env.update(MOBE_TAILCAT_BINARY=str(binary), MOBE_TAILCAT_DERP=json.dumps(derp))
             homes, ups = [], []
             for device in ('a1', 'b1', 'b2'):
                 owner = OWNER if device == 'a1' else 'bob@example'
@@ -66,7 +66,7 @@ def run(binary, relay_binary):
                 ups.append(up)
             groups_path = root / 'groups.sqlite'
             groups = SQLiteGroups(groups_path)
-            groups.add_member(GROUP, 'hyprial/' + OWNER)
+            groups.add_member(GROUP, 'mobe/' + OWNER)
             runtime = OrgFsRuntime(root / 'orgfs', node_id='a1', author='user:' + OWNER)
 
             def service():
@@ -90,7 +90,7 @@ def run(binary, relay_binary):
                 directory = runtime.facade.members(space)
                 acl = next(row for row in runtime.facade.spaces() if row.name == ORG + '-acl')
                 return {'devices': {row['deviceId']: row['state'] for row in table['members']},
-                        'casdoorProtocolGroup': SQLiteGroups(groups_path).member_state(GROUP, 'hyprial/bob@example'),
+                        'casdoorProtocolGroup': SQLiteGroups(groups_path).member_state(GROUP, 'mobe/bob@example'),
                         'directoryMember': USER in {row.user for row in directory},
                         'aclMember': USER in {row.user for row in runtime.facade.members(acl.space_id)}}
 

@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.cells.model import CellBinding
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.daemon.impl.cells.runtime import (
+from mobe.core.domain.cells.model import CellBinding
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.domain.cells.runtime import (
     CellCache,
     CellCacheConflict,
     CellCacheIdentity,
@@ -23,7 +23,7 @@ from hyprial.daemon.impl.cells.runtime import (
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, MALLORY, org_fs, runtime
 
 ISSUER = "https://id.example"
-SRC = Path(__file__).resolve().parents[5] / "src" / "hyprial"
+SRC = Path(__file__).resolve().parents[5] / "src" / "mobe"
 
 
 def _files(state: Path) -> dict[str, bytes]:
@@ -169,8 +169,9 @@ def test_t_id_4_only_the_create_flow_writes_cache_meta() -> None:
         for path in SRC.rglob("*.py")
         if writes.search(path.read_text(encoding="utf-8"))
     )
-    assert hits == ["daemon/impl/cells/runtime/cache.py"]
-    cache_text = (SRC / "daemon/impl/cells/runtime/cache.py").read_text(encoding="utf-8")
+    cache_path = "core/domain/cells/runtime/cache.py"
+    assert hits == [cache_path], hits
+    cache_text = (SRC / cache_path).read_text(encoding="utf-8")
     create = cache_text[cache_text.index("def create_cell_cache"):]
     before_create = cache_text[: cache_text.index("def create_cell_cache")]
     assert not writes.search(before_create)
@@ -185,8 +186,8 @@ def test_t_id_5_the_check_reads_a_live_cache_without_changing_or_adding_files(
     try:
         fs, _space = org_fs()
         from tests.daemon.cells.runtime.cell_runtime_support import Clock, Log
-        from hyprial.daemon.impl.cells.runtime import CellRuntime
-        from hyprial.daemon.impl.composition.cells.spaces import CellSpaces
+        from mobe.core.domain.cells.runtime import CellRuntime
+        from mobe.core.app.composition.cells.spaces import CellSpaces
         from tests.daemon.cells.runtime.cell_runtime_support import identity_for
 
         cells = CellRuntime(fs=fs, spaces=CellSpaces(fs), cache=cache,
@@ -206,7 +207,7 @@ def test_t_id_5_the_check_reads_a_live_cache_without_changing_or_adding_files(
 
 
 def test_the_daemon_face_exports_cell_cache_identity_conflict() -> None:
-    import hyprial.daemon as daemon
+    import mobe.daemon as daemon
 
     assert daemon.cell_cache_identity_conflict is cell_cache_identity_conflict
     assert not hasattr(daemon, "cell_authority_report")

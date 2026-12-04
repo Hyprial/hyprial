@@ -16,9 +16,9 @@ from scripts.refactor.transforms.common import ToolError, Workspace
 from scripts.refactor.transforms.scope_policy import ScopePolicy, classify_path
 
 CFG = {
-    "roots": ["src/hyprial"],
-    "layer_order": ["kernel", "biz"],
-    "layer_of_module": {"hyprial.kernel": "kernel", "hyprial.biz": "biz"},
+    "roots": ["src/mobe"],
+    "layer_order": ["kernel", "app"],
+    "layer_of_module": {"mobe.kernel": "kernel", "mobe.core.app": "app"},
 }
 
 
@@ -27,63 +27,68 @@ class DynamicFactsTests(RepoFixture):
 
     def setUp(self):
         super().setUp()
-        self.write("src/hyprial/kernel/__init__.py", "")
-        self.write("src/hyprial/kernel/local.py", "value = 1\n")
-        self.write("src/hyprial/biz/__init__.py", "")
-        self.write("src/hyprial/biz/impl/__init__.py", "")
-        self.write("src/hyprial/biz/impl/work.py", "value = 1\n")
+        self.write("src/mobe/kernel/__init__.py", "")
+        self.write("src/mobe/kernel/local.py", "value = 1\n")
+        self.write("src/mobe/core/app/__init__.py", "")
+        self.write("src/mobe/core/app/work.py", "value = 1\n")
 
     def _check(self, code):
-        self.write("src/hyprial/kernel/use.py", code)
-        return verify_module.check_boundary_direction(self.root, CFG)
+        self.write("src/mobe/kernel/use.py", code)
+        report = verify_module.check_boundary_direction(self.root, CFG)
+        self.assertEqual(report["product_files_covered"], 5, report)
+        return report
+
+    def _assert_reverse_import(self, report):
+        self.assertEqual(report["status"], verify_module.FAILED, report)
+        self.assertEqual(report["pending_dynamic_refs"], [], report)
+        self.assertEqual(report["cross_layer_edges"], 1, report)
+        self.assertEqual(
+            [(row.get("path"), row.get("import_kind"), row.get("target")) for row in report["violations"]],
+            [("src/mobe/kernel/use.py", "dynamic", "mobe.core.app.work")],
+            report,
+        )
 
     def test_module_aliased_importlib_reverse_is_caught(self):
         report = self._check(
-            "import importlib as il\nil.import_module('hyprial.biz.impl.work')\n"
+            "import importlib as il\nil.import_module('mobe.core.app.work')\n"
         )
-        self.assertIn(
-            report["status"], (verify_module.FAILED, verify_module.BLOCKED), report
-        )
-        self.assertEqual(report["status"], verify_module.FAILED, report)
-        self.assertTrue(
-            any(v.get("target") == "hyprial.biz.impl.work" for v in report["violations"]),
-            report["violations"],
-        )
+        self._assert_reverse_import(report)
 
     def test_builtin_dunder_import_reverse_is_caught(self):
-        report = self._check("__import__('hyprial.biz.impl.work')\n")
-        self.assertEqual(report["status"], verify_module.FAILED, report)
-        self.assertTrue(
-            any(v.get("target") == "hyprial.biz.impl.work" for v in report["violations"]),
-            report["violations"],
-        )
+        report = self._check("__import__('mobe.core.app.work')\n")
+        self._assert_reverse_import(report)
 
     def test_same_name_constant_in_unrelated_scope_stops_inference(self):
-        # outer target points at biz; an unrelated function-local constant of
-        # the same name pointing at kernel must NOT mask the reverse target.
-        # Conservative outcome: stop inferring -> BLOCKED (lead, not a gate).
+        """A kernel-local binding must not mask the outer target in core/app."""
         report = self._check(
             "from importlib import import_module as load\n"
-            "target = 'hyprial.biz.impl.work'\n"
-            "def unrelated():\n    target = 'hyprial.kernel.local'\n"
+            "target = 'mobe.core.app.work'\n"
+            "def unrelated():\n    target = 'mobe.kernel.local'\n"
             "load(target)\n"
         )
         self.assertEqual(report["status"], verify_module.BLOCKED, report)
-        self.assertTrue(report["pending_dynamic_refs"], report)
+        self.assertEqual(report["violations"], [], report)
+        self.assertEqual(report["cross_layer_edges"], 0, report)
+        self.assertEqual(
+            [(row["path"], row["target"], row["lead"]) for row in report["pending_dynamic_refs"]],
+            [("src/mobe/kernel/use.py", None, True)],
+            report,
+        )
 
     def test_control_plain_importlib_still_failed(self):
         report = self._check(
-            "import importlib\nimportlib.import_module('hyprial.biz.impl.work')\n"
+            "import importlib\nimportlib.import_module('mobe.core.app.work')\n"
         )
-        self.assertEqual(report["status"], verify_module.FAILED, report)
+        self._assert_reverse_import(report)
 
     def test_conservative_leads_are_labelled_not_gates(self):
         report = self._check(
             "from importlib import import_module as load\n"
-            "target = 'hyprial.biz.impl.work'\n"
-            "def unrelated():\n    target = 'hyprial.kernel.local'\n"
+            "target = 'mobe.core.app.work'\n"
+            "def unrelated():\n    target = 'mobe.kernel.local'\n"
             "load(target)\n"
         )
+        self.assertTrue(report["pending_dynamic_refs"], report)
         for row in report["pending_dynamic_refs"]:
             self.assertTrue(row.get("lead"), "unresolved leads must be labelled as leads")
 
@@ -93,30 +98,30 @@ class ContainmentTests(RepoFixture):
 
     def test_symlink_to_checkout_parent_refused(self):
         outside_parent = self.root.parent
-        (self.root / "src/hyprial").mkdir(parents=True)
-        (self.root / "src/hyprial/escape").symlink_to(outside_parent, target_is_directory=True)
+        (self.root / "src/mobe").mkdir(parents=True)
+        (self.root / "src/mobe/escape").symlink_to(outside_parent, target_is_directory=True)
         ws = Workspace(self.root, [])
         with self.assertRaises(ToolError):
-            ws.write("src/hyprial/escape/virtual-only.py", b"value = 1\n")
+            ws.write("src/mobe/escape/virtual-only.py", b"value = 1\n")
 
     def test_inward_symlink_also_refused(self):
         # a symlink pointing INTO the protected tree is refused too: this
         # call path does not distinguish, it refuses all symlink writes
-        (self.root / "src/hyprial").mkdir(parents=True)
+        (self.root / "src/mobe").mkdir(parents=True)
         (self.root / "docs/notes").mkdir(parents=True)
         (self.root / "docs/notes/example.py").write_text("E\n")
-        (self.root / "src/hyprial/alias").symlink_to(
+        (self.root / "src/mobe/alias").symlink_to(
             self.root / "docs/notes", target_is_directory=True
         )
         ws = Workspace(self.root, [])
         with self.assertRaises(ToolError):
-            ws.write("src/hyprial/alias/evil.py", b"x\n")
+            ws.write("src/mobe/alias/evil.py", b"x\n")
 
     def test_plain_path_still_writable(self):
-        (self.root / "src/hyprial").mkdir(parents=True)
+        (self.root / "src/mobe").mkdir(parents=True)
         ws = Workspace(self.root, [])
-        ws.write("src/hyprial/plain.py", b"x = 1\n")
-        self.assertEqual(ws.read("src/hyprial/plain.py"), b"x = 1\n")
+        ws.write("src/mobe/plain.py", b"x = 1\n")
+        self.assertEqual(ws.read("src/mobe/plain.py"), b"x = 1\n")
 
 
 class ScopeFloorTests(unittest.TestCase):
@@ -148,9 +153,9 @@ class ScopeFloorTests(unittest.TestCase):
             self.assertFalse(decision["writable"], f"{rel}: {decision}")
 
     def test_extra_still_works_inside_writable_scopes(self):
-        policy = ScopePolicy(read_only_extra=("src/hyprial/frozen.py",))
-        self.assertFalse(classify_path("src/hyprial/frozen.py", policy)["writable"])
-        self.assertTrue(classify_path("src/hyprial/other.py", policy)["writable"])
+        policy = ScopePolicy(read_only_extra=("src/mobe/frozen.py",))
+        self.assertFalse(classify_path("src/mobe/frozen.py", policy)["writable"])
+        self.assertTrue(classify_path("src/mobe/other.py", policy)["writable"])
 
 
 if __name__ == "__main__":

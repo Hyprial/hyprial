@@ -10,16 +10,16 @@ from typing import Any, Callable
 
 import pytest
 
-import hyprial.identity.impl.agents.actor._core as actor_module
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.identity.impl.agents.actor._core import AgentActor
-from hyprial.identity.impl.agents.migration.actor import (
+import mobe.core.domain.cells.kinds.agent.actor._core as actor_module
+from mobe.core.engine import AdmissionResult
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+from mobe.core.domain.cells.kinds.agent.migration.actor import (
     MigrationOutcome,
     MigrationOwnerCall,
 )
-from hyprial.identity.impl.agents.actor.ports import UpdateAgentCommand
-from hyprial.identity.impl.agents.registry._core import AgentRegistry
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.core.domain.cells.kinds.agent.actor.ports import UpdateAgentCommand
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
 from tests.support.actor_hosts import InterceptingHost, new_actor_host, wrap_cell
 
 
@@ -38,7 +38,7 @@ def migration_actor(tmp_path: Path):
         tmp_path / "agents.sqlite3",
         owner="op",
         machine="node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
     )
     registry.create("foo")
     registry.create("bar")
@@ -222,7 +222,7 @@ def test_failed_actor_start_closes_migration_effect_thread(tmp_path: Path) -> No
         tmp_path / "agents.sqlite3",
         owner="op",
         machine="node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
     )
 
     class RefusingHost(InterceptingHost):

@@ -1,0 +1,3361 @@
+{
+  "files": {
+    "docs/assets/brand/hyprial-lockup-en-dark.png": "a brand asset keeps the file name it is published under",
+    "docs/assets/brand/hyprial-lockup-en-light.png": "a brand asset keeps the file name it is published under",
+    "docs/design/product-rename-mobe-2026-12-03.md": "the design record of the rename",
+    "docs/notes/ast-migration-2026-12-03/pac-draft.json": "append-only notes (R6)",
+    "gui/evidence/dev01-v17-visual-20261028/README.md": "append-only evidence (R6)",
+    "gui/evidence/dev01-v17-visual-20261028/full-vitest.json": "append-only evidence (R6)",
+    "gui/evidence/dev01-v17-visual-20261028/visual/1440-implementation.png": "append-only evidence (R6)",
+    "gui/evidence/dev01-v17-visual-20261028/visual/1440-prototype.png": "append-only evidence (R6)",
+    "gui/evidence/dev01-v17-visual-20261028/visual/375-implementation.png": "append-only evidence (R6)",
+    "gui/evidence/dev01-v17-visual-20261028/visual/375-prototype.png": "append-only evidence (R6)",
+    "gui/evidence/dev01-v17-visual-20261028/visual/760-implementation.png": "append-only evidence (R6)",
+    "gui/evidence/dev01-v17-visual-20261028/visual/760-prototype.png": "append-only evidence (R6)",
+    "gui/evidence/dev01-v17-visual-20261028/visual/report.json": "append-only evidence (R6)",
+    "gui/evidence/safe-r1-fix-r1/overview-1440.png": "append-only evidence (R6)",
+    "gui/evidence/safe-r1-fix-r1/overview-760.png": "append-only evidence (R6)",
+    "gui/evidence/safe-r1-fix-r2/overview-1440.png": "append-only evidence (R6)",
+    "gui/evidence/safe-r1-fix-r2/overview-760.png": "append-only evidence (R6)",
+    "scripts/archived/cleanup_resolved_retry_dlq.py": "archived material (R6)",
+    "scripts/archived/count_cli_alias_references.py": "archived material (R6)",
+    "scripts/archived/pac-slice1-mutations.py": "archived material (R6)",
+    "scripts/archived/probe_agent_home_p20.py": "archived material (R6)",
+    "scripts/archived/rehearse_login_switch.py": "archived material (R6)",
+    "scripts/archived/run_timeout_candidate_measurement.py": "archived material (R6)",
+    "scripts/archived/timeout_candidate_measurement.py": "archived material (R6)",
+    "scripts/refactor/module-map.original.json": "a snapshot pinned by sha in the refactor tooling (R6)",
+    "scripts/refactor/preview/diff.patch": "a snapshot pinned by sha in the refactor tooling (R6)",
+    "scripts/refactor/preview/manifest.demo.json": "a snapshot pinned by sha in the refactor tooling (R6)",
+    "scripts/refactor/preview/plan.json": "a snapshot pinned by sha in the refactor tooling (R6)",
+    "scripts/refactor/preview/scope-report.json": "a snapshot pinned by sha in the refactor tooling (R6)",
+    "scripts/rename/README.md": "the brief of the rename names what it renames",
+    "scripts/rename/impl/__init__.py": "the rename tool names the old product on every line",
+    "scripts/rename/impl/allowlist.py": "the rename tool names the old product on every line",
+    "scripts/rename/impl/engine.py": "the rename tool names the old product on every line",
+    "scripts/rename/impl/identifiers.py": "the rename tool names the old product on every line",
+    "scripts/rename/impl/manifest.py": "the rename tool names the old product on every line",
+    "scripts/rename/impl/paths.py": "the rename tool names the old product on every line",
+    "scripts/rename/impl/rules.py": "the rename tool names the old product on every line",
+    "scripts/rename/rename.py": "the rename tool names the old product on every line",
+    "scripts/rename/rename_manifest.json": "the rename tool names the old product on every line",
+    "tests/tooling/architecture/rename/test_rename_manifest.py": "a test of the rename tool names the old spelling next to the new one",
+    "tests/tooling/architecture/rename/test_rename_pipeline.py": "a test of the rename tool names the old spelling next to the new one",
+    "tests/tooling/architecture/rename/test_rename_rules.py": "a test of the rename tool names the old spelling next to the new one"
+  },
+  "policy": "Old product names that stay, each by file and spelling with the exact number of times it occurs. Written by scripts/rename/rename.py allowlist from the protections of the rename; never edited to add a name. Entries only leave: the gate fails on a name that is not here, on a count above the recorded one, and on a count below it.",
+  "released": {
+    "CHANGELOG.md": {
+      "HYPRIAL": 32,
+      "Hyprial": 1,
+      "harness-bridge": 2,
+      "hyprial": 132
+    }
+  },
+  "schema": 1,
+  "spans": {
+    ".agents/skills/mobe-e2e/SKILL.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    ".agents/skills/mobe-e2e/references/verifier-protocol.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_owner_literal"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    ".github/CODEOWNERS": {
+      "Hyprial": {
+        "categories": [
+          "github_team"
+        ],
+        "count": 11
+      }
+    },
+    ".github/workflows/pypi-publish.yml": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "CHANGELOG.md": {
+      "hyprial": {
+        "categories": [
+          "retired_installation"
+        ],
+        "count": 5
+      }
+    },
+    "GLOSSARY.md": {
+      "Hyprial": {
+        "categories": [
+          "company_brand",
+          "github_org",
+          "glossary_company_entry"
+        ],
+        "count": 4
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "glossary_company_entry"
+        ],
+        "count": 2
+      }
+    },
+    "LICENSE": {
+      "Hyprial": {
+        "categories": [
+          "company_legal"
+        ],
+        "count": 1
+      }
+    },
+    "README.md": {
+      "Hyprial": {
+        "categories": [
+          "company_byline",
+          "company_legal",
+          "github_org"
+        ],
+        "count": 5
+      },
+      "harness-bridge": {
+        "categories": [
+          "external_repo"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 9
+      }
+    },
+    "ROADMAP.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts",
+          "historical_label"
+        ],
+        "count": 5
+      }
+    },
+    "clients/native/launcher/src/home.rs": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "clients/native/src-tauri/tauri.conf.json": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "contract/README.md": {
+      "harness-bridge": {
+        "categories": [
+          "external_repo"
+        ],
+        "count": 1
+      }
+    },
+    "contract/adapters/identity-authority-v1/schema.json": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "contract/adapters/migration-v1/schema.json": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "contract/adapters/platform-provenance-v1/schema.json": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "contract/adapters/shared-channel-v1/schema.json": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "contract/daemon-lifecycle/service-supervision.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 2
+      }
+    },
+    "contract/daemon-request/credential-probe.md": {
+      "Hyprial": {
+        "categories": [
+          "company_model_service"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "contract/daemon-request/http-envelope.schema.json": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "contract/daemon-request/openapi.json": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 18
+      }
+    },
+    "contract/daemon-request/pi-model-connections.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "contract/e2e/05-uv-install-flow.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "github_org"
+        ],
+        "count": 2
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "contract/e2e/run-inprocess-autoupdate.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "contract/e2e/run-upgrade-continuity.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts",
+          "github_org"
+        ],
+        "count": 2
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "contract/e2e/run-uv-install-flow.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts",
+          "github_org"
+        ],
+        "count": 2
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "contract/identity/transport-credential.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "contract/sidecar-tailcat/golden/commands.jsonl": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "contract/sidecar-tailcat/golden/events.jsonl": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "contract/wire/daemon-bootstrap-auth.schema.json": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "contract/wire/golden/expectations.json": {
+      "harness-bridge": {
+        "categories": [
+          "external_repo"
+        ],
+        "count": 46
+      }
+    },
+    "contract/wire/golden/validate.py": {
+      "harness-bridge": {
+        "categories": [
+          "external_repo"
+        ],
+        "count": 1
+      }
+    },
+    "contract/wire/org-invite-short-link.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "contract/wire/trajectory.schema.json": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "contract/workers/python-worker/protocol.schema.json": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/actor-rustify-implementation-plan-2026-10-24.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/actor-rustify-review-response-2026-10-24.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 3
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 3
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 3
+      }
+    },
+    "docs/design/actor-rustify-s0-s1-deliverables-2026-10-24.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/agent-comms-refactor-proposal-20261027.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 8
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 8
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 8
+      }
+    },
+    "docs/design/agent-move-refactor-proposal-20261028.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 9
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 9
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 9
+      }
+    },
+    "docs/design/agent-org-membership-2026-11-18.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/agent-teleport-handoff.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts"
+        ],
+        "count": 3
+      }
+    },
+    "docs/design/app-cli-capability-audit-2026-10-08.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/app-core-chat-mvp-2026-10-08.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "local_path"
+        ],
+        "count": 4
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/app-core-host-address-config-20261017.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/architecture-boundaries-2026-12-03.md": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/cell-model-phase-b-brief-2026-11-03.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/cli-daemon-request-convergence-2026-11-14.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 4
+      }
+    },
+    "docs/design/cli-daemon-request-convergence-2026-11-14/execution-goal.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 22
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 44
+      }
+    },
+    "docs/design/cli-daemon-request-convergence-2026-11-14/verification.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/cloud-agent-attach-2026-11-02.md": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/conversation-implementation-plan-2026-11-17.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 3
+      }
+    },
+    "docs/design/daemon-first-init-login-decoupling-2026-11-15.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 8
+      }
+    },
+    "docs/design/daemon-first-z8-per-home-service-handoff-2026-11-15.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 4
+      }
+    },
+    "docs/design/daemon-request/a-dev-thaw-sync-2026-10-30.yaml": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/daemon-request/cli-surface.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 2
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/daemon-request/coordination-2026-10-28.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 7
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 7
+      }
+    },
+    "docs/design/daemon-request/execution-2026-10-28.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/daemon-request/http-development-parallel-2026-10-30.yaml": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/daemon-request/m-container-pr-body-2026-10-31.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 3
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 3
+      }
+    },
+    "docs/design/daemon-upgrade-steps-2026-10-20.md": {
+      "hyprial": {
+        "categories": [
+          "historical_label",
+          "reverse_dns"
+        ],
+        "count": 16
+      }
+    },
+    "docs/design/design-agent-home-dirs.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/design-login-identity-surface.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/design-model-router-integration-2026-10-09.md": {
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 4
+      }
+    },
+    "docs/design/design-owner-shortname.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/design-sidecar-via-login.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/design-socialware-release-install.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "forgejo_hosts"
+        ],
+        "count": 4
+      }
+    },
+    "docs/design/design-user-proxy-harness.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/design.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "external_repo",
+          "forgejo_history"
+        ],
+        "count": 3
+      }
+    },
+    "docs/design/dev-03-interface-proposal.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/dev-ci-stability-2026-11-14.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/github-development-migration-2026-11-15.md": {
+      "Hyprial": {
+        "categories": [
+          "company_mention",
+          "github_org"
+        ],
+        "count": 4
+      }
+    },
+    "docs/design/gui-agent-display-name-labels-handoff-2026-11-07.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/gui-dev01-onboarding-plan-2026-10-28.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 3
+      }
+    },
+    "docs/design/gui-dev01-settings-2026-10-28.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/gui-live-0554/01-coordinator.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/gui-principal-user-proxy-handoff-2026-11-07.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/gui-settings-user-org-convergence-2026-11-09.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/gui-single-launch-plans-2026-11-15/README.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/gui-single-launch-plans-2026-11-15/daemon-first.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 4
+      }
+    },
+    "docs/design/gui-single-launch-plans-2026-11-15/daemon-lifecycle.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 7
+      }
+    },
+    "docs/design/gui-single-launch-plans-2026-11-15/macos-handoff.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/gui-single-launch-plans-2026-11-15/shell-6.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/gui-single-launch-plans-2026-11-15/shell-6b-handoff.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/gui-testing-architecture-handoff-2026-11-08.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 4
+      }
+    },
+    "docs/design/gui-v0.1-lifecycle-todo.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 4
+      }
+    },
+    "docs/design/gui-v0.1-method-plan-2026-11-13.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 4
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 8
+      }
+    },
+    "docs/design/kernel-isolation-and-rust-core-survey-2026-10-23.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts",
+          "github_org"
+        ],
+        "count": 3
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/lifecycle/README.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/mobe-login-design.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 12
+      }
+    },
+    "docs/design/mobe-logo/README.md": {
+      "Hyprial": {
+        "categories": [
+          "company_legal",
+          "company_mention",
+          "github_org"
+        ],
+        "count": 12
+      }
+    },
+    "docs/design/model-connections-contract-stage-2026-11-24.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/native-wheel-publication-0554.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts"
+        ],
+        "count": 4
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts"
+        ],
+        "count": 5
+      }
+    },
+    "docs/design/ops-upgrade-smoke-macos-plan-2026-11-20.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 6
+      }
+    },
+    "docs/design/org-backend-integration-prep-2026-11-17.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/org-membership-impl-plan-2026-10-31.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/orgfs-minimal-plan-2026-11-24.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/packaging-host-split-20261113/IMPLEMENTATION-STATUS.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/plan-intg-agent-secret-pac-2026-10-22.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/public-snapshot-denylist-2026-11-03.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "github_org"
+        ],
+        "count": 3
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/send-links-impl/wp3b-acceptance-1.md": {
+      "Hyprial": {
+        "categories": [
+          "local_path"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "local_path"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/send-links-impl/wp3b-acceptance-2.md": {
+      "Hyprial": {
+        "categories": [
+          "local_path"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "local_path"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/spec-sidecar-rename-reachability.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/tailcat-casdoor-experiment.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 23
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 23
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "forgejo_hosts"
+        ],
+        "count": 47
+      }
+    },
+    "docs/design/tailnet-cutover-architecture-2026-10-03.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 5
+      }
+    },
+    "docs/design/tailnet-cutover-m0-2026-10-03.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 3
+      }
+    },
+    "docs/design/tauri-v2-migration.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 3
+      }
+    },
+    "docs/design/upgrade-restart-via-launchd-2026-10-31.md": {
+      "hyprial": {
+        "categories": [
+          "historical_label",
+          "reverse_dns"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/user-delivery-routing-0555-2026-11-04.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "docs/design/uuid-addressing-handoff-2026-11-04.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/uuid-addressing-recon-2026-10-15.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "docs/design/z8-per-home-service-implementation-plan-2026-11-15.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 3
+      }
+    },
+    "docs/domains/gui/team-mobe-api-client-guide.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 19
+      }
+    },
+    "docs/gui/org/index.html": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "docs/guides/cutover-runbook.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history",
+          "retired_package"
+        ],
+        "count": 3
+      },
+      "hyprial": {
+        "categories": [
+          "retired_package"
+        ],
+        "count": 2
+      }
+    },
+    "docs/guides/daemon-recovery-runbook.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/guides/e2e-dev-readiness-2026-11-08.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 17
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 34
+      }
+    },
+    "docs/guides/github-migration-cutover.md": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 2
+      }
+    },
+    "docs/guides/homepage-changelog-sync.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 2
+      }
+    },
+    "docs/guides/network-isolation.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "docs/guides/operator-guide.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 3
+      },
+      "harness-bridge": {
+        "categories": [
+          "external_repo",
+          "forgejo_history",
+          "retired_package"
+        ],
+        "count": 5
+      },
+      "hyprial": {
+        "categories": [
+          "retired_package"
+        ],
+        "count": 1
+      }
+    },
+    "docs/guides/release-rules.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts",
+          "github_org"
+        ],
+        "count": 4
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "docs/guides/upgrade-tracks.md": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "docs/guides/wheel-distribution.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts",
+          "github_org"
+        ],
+        "count": 4
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "forgejo_hosts"
+        ],
+        "count": 14
+      }
+    },
+    "docs/i18n/README.zh-CN.md": {
+      "Hyprial": {
+        "categories": [
+          "company_byline",
+          "company_legal",
+          "github_org"
+        ],
+        "count": 5
+      },
+      "harness-bridge": {
+        "categories": [
+          "external_repo"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 9
+      }
+    },
+    "docs/reference/ci-native-conformance-routing.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 2
+      }
+    },
+    "docs/reference/known-problems.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts",
+          "github_org"
+        ],
+        "count": 33
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts",
+          "historical_label",
+          "reverse_dns"
+        ],
+        "count": 21
+      }
+    },
+    "edge/derpmap/README.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 4
+      }
+    },
+    "edge/derpmap/test/derpmap.test.ts": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "edge/derpmap/wrangler.toml": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "edge/mobe-dl/README.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 4
+      }
+    },
+    "edge/mobe-dl/src/index.ts": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "edge/mobe-dl/test/index.test.ts": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 23
+      }
+    },
+    "edge/mobe-dl/wrangler.toml": {
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "deployed_infrastructure"
+        ],
+        "count": 4
+      }
+    },
+    "edge/model-gateway/README.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "edge/model-gateway/probe.sh": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "edge/model-gateway/test/core.test.ts": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 3
+      }
+    },
+    "edge/model-gateway/test/handler.test.ts": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 3
+      }
+    },
+    "edge/model-gateway/wrangler.toml": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 4
+      }
+    },
+    "gui/docs/org/interaction-design.zh-CN.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "gui/docs/org/prd.zh-CN.md": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "gui/docs/theming.zh-CN.md": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "gui/src/dev/contract-mock/contract.generated.json": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 8
+      }
+    },
+    "gui/src/dev/org/fixture-data.ts": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "gui/src/features/connections/credentials-view-model.ts": {
+      "Hyprial": {
+        "categories": [
+          "company_model_service"
+        ],
+        "count": 1
+      }
+    },
+    "gui/src/features/onboarding/impl/assets/README.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "gui/tests/auth-client.test.ts": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 3
+      }
+    },
+    "gui/tests/modules/dev04/org-request-lifecycle.test.tsx": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 17
+      }
+    },
+    "gui/tests/modules/dev04/org-unavailable-notify.test.tsx": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 3
+      }
+    },
+    "gui/tests/native-host.test.tsx": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 3
+      }
+    },
+    "install.ps1": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "install.sh": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "packaging/clients/README.md": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 5
+      }
+    },
+    "packaging/clients/smoke_bundle.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "packaging/pypi-placeholder/README.md": {
+      "Hyprial": {
+        "categories": [
+          "company_byline",
+          "github_org"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "packaging/pypi-placeholder/pyproject.toml": {
+      "Hyprial": {
+        "categories": [
+          "company_legal",
+          "github_org"
+        ],
+        "count": 3
+      }
+    },
+    "packaging/pypi-placeholder/src/mobe/__init__.py": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/build/package-macos-shell.sh": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 7
+      }
+    },
+    "scripts/ci/attach_wheel_assets.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts",
+          "github_org"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/ci/cancel-queue-plan.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/ci/check_shell_pr.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/ci/github_publish.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "github_org"
+        ],
+        "count": 4
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "scripts/ci/r2_upload.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/ops/README.md": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 3
+      }
+    },
+    "scripts/ops/_dev_upgrade_smoke/service.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/release/homepage_changelog.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts"
+        ],
+        "count": 3
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "scripts/verify/README.md": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/verify/devcheck.sh": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/verify/intggate.sh": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/verify/onbranch.sh": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/verify/postmerge.sh": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/verify/premerge.sh": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/verify/tagaccept.sh": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "scripts/verify/test-wheel-on-windows.ps1": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 2
+      }
+    },
+    "scripts/verify/verify_public_install.py": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/cmd/mobe-tailcat-labrelay/main.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/cmd/mobe-tailcat-labrelay/main_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/cmd/mobe-tailcat/main.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 5
+      }
+    },
+    "sidecar/mobe-tailcat/go.mod": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/contracttest/golden_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "sidecar/mobe-tailcat/internal/derpidentity/shared_client_key_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 2
+      }
+    },
+    "sidecar/mobe-tailcat/internal/engine/clients.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 3
+      }
+    },
+    "sidecar/mobe-tailcat/internal/engine/clients_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 3
+      }
+    },
+    "sidecar/mobe-tailcat/internal/engine/engine.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 5
+      }
+    },
+    "sidecar/mobe-tailcat/internal/engine/engine_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 2
+      }
+    },
+    "sidecar/mobe-tailcat/internal/engine/services.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/engine/services_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/labrelay/labrelay.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/membership/operations.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/membership/runtime.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/membership/store.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/membership/types.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/membershiptest/budget_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 3
+      }
+    },
+    "sidecar/mobe-tailcat/internal/membershiptest/exposure_keys_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 2
+      }
+    },
+    "sidecar/mobe-tailcat/internal/membershiptest/fallback_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 3
+      }
+    },
+    "sidecar/mobe-tailcat/internal/membershiptest/hint_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/membershiptest/join_scenarios_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 4
+      }
+    },
+    "sidecar/mobe-tailcat/internal/membershiptest/network_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 4
+      }
+    },
+    "sidecar/mobe-tailcat/internal/membershiptest/proxy_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 3
+      }
+    },
+    "sidecar/mobe-tailcat/internal/proto/message.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 3
+      }
+    },
+    "sidecar/mobe-tailcat/internal/proto/message_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/proxytest/proxy_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/serve/serve.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 5
+      }
+    },
+    "sidecar/mobe-tailcat/internal/serve/serve_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 4
+      }
+    },
+    "sidecar/mobe-tailcat/internal/serve/service.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 2
+      }
+    },
+    "sidecar/mobe-tailcat/internal/serve/service_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 3
+      }
+    },
+    "sidecar/mobe-tailcat/internal/servicehost/config.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/servicehost/run.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "sidecar/mobe-tailcat/internal/servicehost/run_test.go": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/app/autoupdate/__init__.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/app/configuration/launchd_jobs.py": {
+      "hyprial": {
+        "categories": [
+          "historical_label"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/app/configuration/network_profile.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 3
+      }
+    },
+    "src/mobe/core/app/invites/casdoor.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/app/invites/shortlink.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "src/mobe/core/app/operations/service/__init__.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 2
+      }
+    },
+    "src/mobe/core/app/operations/service/identity.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 2
+      }
+    },
+    "src/mobe/core/app/operations/service/types.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/domain/cells/kinds/agent/runtime/tool_profile/identity.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "src/mobe/core/domain/cells/kinds/agent/runtime/tool_profile/profiles.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "forgejo_hosts"
+        ],
+        "count": 5
+      }
+    },
+    "src/mobe/core/domain/cells/kinds/org/org_directory/invite.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/domain/cells/kinds/user/device/binding/profile.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/domain/cells/kinds/user/device/tailnet/authority/profile.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/edge/api/request_catalog/org/examples.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 5
+      }
+    },
+    "src/mobe/core/runtime/agent/home/readiness_checks/path_identity.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/runtime/agent/model_probe/request.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/core/runtime/harness/model_provider.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "src/mobe/gui/install/resources.py": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/kernel/impl/facts/update_source.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts",
+          "github_org"
+        ],
+        "count": 2
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "src/mobe/skills/mobe-ops/SKILL.md": {
+      "Hyprial": {
+        "categories": [
+          "company_model_service",
+          "github_org"
+        ],
+        "count": 2
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/daemon/adapters/lark/actors/adapter/inbound/test_inbound.py": {
+      "Hyprial": {
+        "categories": [
+          "company_org_mention"
+        ],
+        "count": 3
+      }
+    },
+    "tests/daemon/application/composition/service/install_startup/test_startup_progress.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "tests/daemon/application/composition/service/test_daemon_service.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 10
+      }
+    },
+    "tests/daemon/application/composition/service/test_launchd_jobs.py": {
+      "hyprial": {
+        "categories": [
+          "historical_label"
+        ],
+        "count": 18
+      }
+    },
+    "tests/daemon/application/composition/service/test_service_supervision.py": {
+      "hyprial": {
+        "categories": [
+          "historical_label",
+          "reverse_dns"
+        ],
+        "count": 6
+      }
+    },
+    "tests/daemon/application/composition/service/test_tripwire.py": {
+      "hyprial": {
+        "categories": [
+          "historical_label",
+          "reverse_dns"
+        ],
+        "count": 6
+      }
+    },
+    "tests/daemon/application/composition/service/venv_program/test_venv_program.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "tests/daemon/harnesses/providers/configuration/test_mobe_provider.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 3
+      }
+    },
+    "tests/daemon/ipc/contracts/org/test_org_write_specs.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 15
+      }
+    },
+    "tests/daemon/network/test_network_profile.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 7
+      }
+    },
+    "tests/daemon/org/network/test_org_network_service.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "tests/daemon/upgrade/test_steps.py": {
+      "hyprial": {
+        "categories": [
+          "historical_label",
+          "reverse_dns"
+        ],
+        "count": 10
+      }
+    },
+    "tests/daemon/workers/test_worker_proxy.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "tests/daemon/workers/test_worker_proxy_codex_seam.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "tests/fixtures/agent_home_p20/tool-profile/gitconfig": {
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "forgejo_hosts"
+        ],
+        "count": 3
+      }
+    },
+    "tests/fixtures/agent_home_p20/tool-profile/ssh_config": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 3
+      }
+    },
+    "tests/fixtures/cli_compat/old-0.5.4-machine-argv.json": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "tests/identity/agents/configuration/test_agent_secret_delivery.py": {
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "tests/identity/agents/home/migration/test_agent_home_p2_environment.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain",
+          "forgejo_hosts"
+        ],
+        "count": 3
+      }
+    },
+    "tests/identity/agents/home/readiness/test_readiness.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/identity/agents/home/roots/test_agent_home_census.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/identity/agents/runtime/test_git_identity_migration.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 3
+      }
+    },
+    "tests/identity/agents/runtime/test_git_identity_resolution.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 6
+      }
+    },
+    "tests/identity/agents/runtime/test_no_personal_git_identity.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/identity/devices/binding/fixtures/issuer-binding-profile-v3-vectors.json": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 3
+      }
+    },
+    "tests/identity/devices/binding/support.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/identity/devices/binding/test_binding_uri.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/identity/devices/tailnet/authority/test_issuer.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/identity/org_directory/test_invite.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/integration/actor_preservation/orgfs/test_actor_preserved_uri_construction_guard.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/integration/hosted/gate/test_hosted_suite_known_failures.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      }
+    },
+    "tests/integration/identity/contracts/test_person_registry_without_binding.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/kernel/addressing/test_uri_construction_guard.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/shell/cli/agents/claude/test_profile.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/shell/cli/daemon/startup/test_daemon_autoinstall.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 3
+      }
+    },
+    "tests/shell/cli/daemon/test_supervisor_recovery.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 2
+      }
+    },
+    "tests/shell/cli/daemon/test_supervisor_routing.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 3
+      }
+    },
+    "tests/shell/cli/installation/restart/post_install/guard_support.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "tests/shell/cli/installation/restart/support.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "tests/shell/cli/installation/restart/test_launch.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 2
+      }
+    },
+    "tests/shell/cli/installation/restart/test_upgrade_verdict.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "tests/shell/cli/installation/test_cli_autoupdate.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_hosts",
+          "github_org"
+        ],
+        "count": 7
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 2
+      }
+    },
+    "tests/shell/cli/installation/test_cli_version.py": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 2
+      }
+    },
+    "tests/shell/cli/lifecycle/service/test_daemon_service_cli.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 6
+      }
+    },
+    "tests/shell/cli/lifecycle/service/test_program_and_install.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 2
+      }
+    },
+    "tests/shell/cli/org/test_cli_org.py": {
+      "Hyprial": {
+        "categories": [
+          "organisation_name"
+        ],
+        "count": 1
+      }
+    },
+    "tests/shell/gui/installed/test_installed_gui.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 2
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 2
+      }
+    },
+    "tests/shell/invites/test_casdoor.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/shell/invites/test_invite_short_cli.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 4
+      }
+    },
+    "tests/shell/invites/test_shortlink.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 5
+      }
+    },
+    "tests/shell/packaging/test_gui_build_hook_public_remote.py": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 3
+      }
+    },
+    "tests/shell/packaging/test_gui_build_hook_snapshot_stamp.py": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "tests/shell/packaging/test_gui_build_hook_source_guard.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "tests/shell/packaging/test_tailcat_wheel.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      }
+    },
+    "tests/shell/profiles/test_profile_cli.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/shell/updates/general/resolution/support.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "github_org"
+        ],
+        "count": 3
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 2
+      }
+    },
+    "tests/shell/updates/general/resolution/test_sources_tracks.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 6
+      },
+      "harness-bridge": {
+        "categories": [
+          "external_repo",
+          "forgejo_history"
+        ],
+        "count": 8
+      }
+    },
+    "tests/shell/upgrades/test_upgrade_isolation_guards.py": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "tests/support/ci/attach/test_wheel_assets.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "github_org"
+        ],
+        "count": 14
+      }
+    },
+    "tests/support/runtime/environment.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "tests/tooling/architecture/native/test_native_shell_surface.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "tests/tooling/architecture/rename/test_repository_rename.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "github_org"
+        ],
+        "count": 2
+      },
+      "harness-bridge": {
+        "categories": [
+          "external_repo",
+          "forgejo_history",
+          "retired_package"
+        ],
+        "count": 3
+      },
+      "hyprial": {
+        "categories": [
+          "retired_package"
+        ],
+        "count": 1
+      }
+    },
+    "tests/tooling/architecture/repo/test_stale_repo_url_lint.py": {
+      "harness-bridge": {
+        "categories": [
+          "external_repo"
+        ],
+        "count": 13
+      }
+    },
+    "tests/tooling/ci/execution/test_ci_internal_origin.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 2
+      }
+    },
+    "tests/tooling/ci/hygiene/test_pr_hygiene_git.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_history"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 4
+      }
+    },
+    "tests/tooling/ci/tailcat_wheel/test_verify.py": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 2
+      }
+    },
+    "tests/tooling/ci/tailcat_wheel/test_wheel_source_remote_guard.py": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "tests/tooling/documentation/test_open_source_project_docs.py": {
+      "Hyprial": {
+        "categories": [
+          "company_legal",
+          "github_org"
+        ],
+        "count": 4
+      },
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 5
+      }
+    },
+    "tests/tooling/ops/macos/test_macos_native_actor.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "tests/tooling/ops/service/test_service_guards.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "tests/tooling/ops/service/test_service_rollback.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "tests/tooling/release/homepage/test_public_changelog_sync.py": {
+      "Hyprial": {
+        "categories": [
+          "forgejo_history",
+          "forgejo_hosts",
+          "organisation_name"
+        ],
+        "count": 12
+      },
+      "harness-bridge": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 1
+      },
+      "hyprial": {
+        "categories": [
+          "forgejo_hosts"
+        ],
+        "count": 6
+      }
+    },
+    "tests/tooling/release/install/test_installers.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/tooling/release/install/test_transport.py": {
+      "hyprial": {
+        "categories": [
+          "company_domain"
+        ],
+        "count": 1
+      }
+    },
+    "tests/tooling/release/install/test_wheels.py": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 1
+      }
+    },
+    "tests/tooling/release/publish/verify/test_public_install_fetch_failures.py": {
+      "Hyprial": {
+        "categories": [
+          "github_org"
+        ],
+        "count": 2
+      }
+    },
+    "tests/tooling/release/shell/candidate/script_support.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    },
+    "tests/tooling/release/shell/candidate/test_package_script_policy.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 8
+      }
+    },
+    "tests/tooling/release/shell/signing/bundle/bundle_fakes.py": {
+      "hyprial": {
+        "categories": [
+          "reverse_dns"
+        ],
+        "count": 1
+      }
+    }
+  }
+}

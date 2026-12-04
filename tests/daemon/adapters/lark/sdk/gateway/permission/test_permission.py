@@ -4,8 +4,8 @@ import json
 from types import SimpleNamespace
 import lark_oapi as lark
 from lark_oapi.api.im.v1 import CreateMessageResponse
-from hyprial.daemon.impl.adapters.lark import LarkApiError, LarkSdkGateway
-from hyprial.daemon.impl.adapters.lark.credentials.scopes import LarkScopeRecovery
+from mobe.core.edge.adapters.platform.lark import LarkApiError, LarkSdkGateway
+from mobe.core.edge.adapters.platform.lark.credentials.scopes import LarkScopeRecovery
 
 from ..support import (
     FakeClient,
@@ -89,7 +89,7 @@ def test_sdk_larksuite_without_console_url_carries_specific_reason(
 ) -> None:  # type: ignore[no-untyped-def]
     from lark_oapi.core.model.error import Error
 
-    monkeypatch.setenv("HYPRIAL_LARK_BASE_URL", "https://open.larksuite.com")
+    monkeypatch.setenv("MOBE_LARK_BASE_URL", "https://open.larksuite.com")
     client = FakeClient()
     client.message.create = lambda _request: SimpleNamespace(
         success=lambda: False,

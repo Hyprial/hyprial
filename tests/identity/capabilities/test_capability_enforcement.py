@@ -6,7 +6,7 @@ import pytest
 
 from tests.daemon.ipc.contracts.agent.grant_simulation.test_grant_simulation import online as online, server as server, app as app
 
-from hyprial.identity.impl.agents.runtime.enforcement import (
+from mobe.core.domain.cells.kinds.agent.runtime.enforcement import (
     CAPABILITY_ENTRY_POINTS,
     CapabilityRecord,
     EnforcementScopeError,
@@ -178,7 +178,7 @@ def test_cli_grants_check_allowed_and_denied(online) -> None:
 
     from typer.testing import CliRunner
 
-    from hyprial.shell.impl.cli.runtime import entry as cli
+    from mobe.cli.runtime import entry as cli
 
     runner = CliRunner()
 
@@ -232,7 +232,7 @@ def test_cli_grants_check_shared_path_write_and_operator(online) -> None:
 
     from typer.testing import CliRunner
 
-    from hyprial.shell.impl.cli.runtime import entry as cli
+    from mobe.cli.runtime import entry as cli
 
     runner = CliRunner()
 
@@ -281,7 +281,7 @@ def test_cli_grants_check_refuses_the_retired_channel_capability(online) -> None
 
     from typer.testing import CliRunner
 
-    from hyprial.shell.impl.cli.runtime import entry as cli
+    from mobe.cli.runtime import entry as cli
 
     for caller in ([], ["--caller", GUEST, "--hosted", "--scope", '["lark:ops"]']):
         refused = CliRunner().invoke(

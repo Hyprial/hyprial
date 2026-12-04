@@ -1,4 +1,4 @@
-# Hyprial GUI 设计与研发规范
+# mobe GUI 设计与研发规范
 
 文档版本：2026-11-09（补充 dev/product 等价改造约束）
 
@@ -69,7 +69,7 @@
 本节约束所有 GUI 研发人员和 AI agent；[共享入口说明](shared-ui-entry.zh-CN.md) 记录具体实现路径。
 
 - 同一产品路由必须复用相同展示组件、布局、样式 token、表单校验及状态展示。禁止复制为 Preview/Fixture 与 Live/Production 两份页面，也不能以独立 HTML 代替产品预览。
-- 差异只允许存在于组合根选择的输入：数据源、能力适配器与控制器，fixture 与真实控制器向同一个视图传递数据、能力和回调。相同输入下，开发预览与正式入口的产品 `#root` 规范化 DOM、关键布局和操作结果必须一致。产品组件、页面、reducer 和 view model 不得包含 `import.meta.env.DEV`、`__HYPRIAL_DEV_*`、dev-only import 或按构建模式选择产品组件的分支；不能为了统一组合丢失真实授权、取消确认、重试、历史续载或结果未知状态。
+- 差异只允许存在于组合根选择的输入：数据源、能力适配器与控制器，fixture 与真实控制器向同一个视图传递数据、能力和回调。相同输入下，开发预览与正式入口的产品 `#root` 规范化 DOM、关键布局和操作结果必须一致。产品组件、页面、reducer 和 view model 不得包含 `import.meta.env.DEV`、`__MOBE_DEV_*`、dev-only import 或按构建模式选择产品组件的分支；不能为了统一组合丢失真实授权、取消确认、重试、历史续载或结果未知状态。
 - `firstRunWizardEnabled` 是能力数据，只由注入的 capabilities 决定，不得再检查构建模式。为 `true` 时两个入口打开同一个首次设置页；为 `false` 时两个入口执行相同的隐藏与路由拒绝逻辑。
 - 开发工具收进独立浮动工具层：默认只显示右下浮动球，点击展开；支持 Escape/外部点击关闭、键盘操作与焦点恢复，面板非模态、限制最大尺寸并内部滚动。浮动工具及其面板是唯一允许的开发期附加 UI，必须位于产品 `#root` 之外，不改变产品布局，且不进入正式构建；production 不挂载开发工具 root。常驻 dev 工具栏、底部模块索引、导航 `devLabels` 和改变产品布局的 `.dev-preview-frame` 随 2026-11-09 dev/product 等价改造退役，不得恢复。
 - 浮动工具层只经 `src/dev/tools` 的 `mountDevTools(container, context)` 挂载，容器必须在产品 `#root` 之外；工具层不得导入场景、会话、mock 或 fixture 模块。仅对模拟数据有意义的工具（账号与初始化预设、归档场景选择）由 fixture 组合经 context 提供；组合为真实后端时这些工具不渲染，也不显示说明文字；工具层不得改写 URL 或产品状态。
@@ -77,7 +77,7 @@
 - 真实能力不可用时不换另一套页面、不回退模拟成功、也不在页面上写说明；按 [§4.7](#unavailable)：没有能力端口的不渲染，被拒绝的在用户操作时发通知。缺少数据证据不等于空列表。预览标记模拟，默认不得触发真实登录、凭据写入、进程启动或消息发送。
 - 新页面先登记共享视图与控制器路径。公共组件接口、路由和 token 改动协调收拢，不能复制一份规避团队并行冲突。研发补齐的视觉差异按交接模板交产品纳入后续设计。
 - 开发与正式模式运行同一组适用的 UI 交互断言，分别注入模拟能力与真实/不可用能力，覆盖草稿、加载、失败、未知、禁用和响应式状态。两种模式的业务能力不必相等，模拟测试不代表真实收发通过。
-- PR 列出两个入口复用的视图路径、能力差异、验证命令与结果。双入口等价防回归以三层门为准：静态门 `verify:dev-product-parity`（产品 import graph 与禁止的环境分支）、浏览器门 `verify:dev-browser-parity`（相同 mock 输入下比较产品根 DOM、布局与操作序列，并覆盖浮动工具交互；其 production 侧使用独立 `dist-parity` 测试产物——与正式产物一样执行 PROD 构建和 DCE，只在组合根开启显式 mock 输入、不挂载开发工具，只用于等价测试，不是发布物）、产物门 `verify:production-copy`（正式 bundle 不得包含开发工具、fixture 组合、场景文案或 dev-only CSS；正式 `dist` 零 mock——不含 mock、fixture URL 或场景数据，产物门只扫描正式 `dist`）；三者接入 `.github/workflows/gate-gui.yml`，浏览器或产物缺失必须 FAIL，不得 skip 后报告 PASS。不得为了让浏览器门直接驱动正式入口而把测试 URL、mock composition 或场景数据打包进正式发布产物。启动器相关改动还须验证实际 `hyprial gui dev` 与 `hyprial gui`。未运行项写 NOT RUN/BLOCKED，不宣称全量通过。
+- PR 列出两个入口复用的视图路径、能力差异、验证命令与结果。双入口等价防回归以三层门为准：静态门 `verify:dev-product-parity`（产品 import graph 与禁止的环境分支）、浏览器门 `verify:dev-browser-parity`（相同 mock 输入下比较产品根 DOM、布局与操作序列，并覆盖浮动工具交互；其 production 侧使用独立 `dist-parity` 测试产物——与正式产物一样执行 PROD 构建和 DCE，只在组合根开启显式 mock 输入、不挂载开发工具，只用于等价测试，不是发布物）、产物门 `verify:production-copy`（正式 bundle 不得包含开发工具、fixture 组合、场景文案或 dev-only CSS；正式 `dist` 零 mock——不含 mock、fixture URL 或场景数据，产物门只扫描正式 `dist`）；三者接入 `.github/workflows/gate-gui.yml`，浏览器或产物缺失必须 FAIL，不得 skip 后报告 PASS。不得为了让浏览器门直接驱动正式入口而把测试 URL、mock composition 或场景数据打包进正式发布产物。启动器相关改动还须验证实际 `mobe gui dev` 与 `mobe gui`。未运行项写 NOT RUN/BLOCKED，不宣称全量通过。
 
 发现新增第二套展示实现，应先收敛再交付。临时迁移例外必须经团队明确确认，并记录 owner、唯一主入口、退场条件和跟踪任务，不能自行以“预览需要”作为例外。
 
@@ -95,7 +95,7 @@
 owner 2026-11-14 决定：GUI 的所有 API 路径都走 daemon request，由 CI 门禁守住，不靠评审记忆。
 
 - `gui/src` 中只有传输模块可以引用 `fetch`、`XMLHttpRequest`、`EventSource`、`WebSocket`、`sendBeacon`（含 `globalThis['fetch']`、`const { fetch } = window`、`Reflect.get(globalThis, 'fetch')`、`window.navigator.sendBeacon` 等括号、解构与全局链写法），或书写请求路径（`/api/…`、`/daemon/…`、`/__gui/…`、绝对 URL）；`/api/gui/v1/`、`/api/reference/`、`/__gui/auth/` 三个旧前缀出现在任何字符串或模板字面量的任意位置都是违规（传输模块也不例外）。任何位置都不得导入 `axios`、`ky`、`got`、`undici`、`node-fetch`、`superagent`、`cross-fetch`、`ofetch`，`gui/package.json` 也不得依赖它们。`gui/index.html` 与 `gui/src`、`gui/public` 下 html 的内联 `<script>` 同样扫描；`gui/src` 内名为 `dist`、`node_modules` 的目录不跳过。传输模块是 `client/transport.ts`、`client/types.ts` 与 `app/backend/browser-session.ts`；`HttpTransport` 只在 `app/backend/browser-session.ts` 构造。feature、页面、适配器和 `gui/src/dev` 都不例外。
-- 数据宿主有两个：Python 会话 host（`src/hyprial/shell/impl/gui/host`，同源宿主；`gui/server/daemon-request` 的 Node host 已于 2026-11-16 删除），以及 Contract Mock 引擎 `gui/contract-mock`（Node 进程形态与浏览器内 `fetch` 形态，只回放契约例子，不含自己的业务数据，产品代码不得导入；见下文 mock 来源门禁）。只有 Contract Mock 的 `gui/contract-mock/serve.ts` 登记为 `sanctionedHostRoots`，新增豁免需要 `REVIEWED_SCANNER_SHA256`。`gui/tests`、`gui/scripts`、`gui/server`（已无内容，回来的服务目录是无豁免的违规）与每个 `vite*.config.*`、`vitest*.config.*`、`playwright*.config.*` 不得挂载路由（`configureServer`、`configurePreviewServer`、`middlewares.use`，包括经别名、解构或括号访问）、启动服务（`node:http`/`https`/`http2`/`net`/`tls` 的命名、默认、命名空间、动态与 `require` 形式，`express`、`connect`、`koa`、`fastify`、`polka`、`sirv`，或带 `plugins`/`configureServer` 的 `vite` `createServer`），`route.fulfill`（含括号访问）也一样；浏览器测试也不得新增 `route.fulfill` 伪造业务应答（存量已随 PR 1e-4 全部删除）。`pending` 只剩 `gui/tests/daemon-request-host/host.test.ts` 的假上游 `listen`（Python host 契约套件的故障注入上游，见 KP-063）。需要模拟后端时使用 daemon request 的 Contract Mock driver。
+- 数据宿主有两个：Python 会话 host（`src/mobe/gui/host`，同源宿主；`gui/server/daemon-request` 的 Node host 已于 2026-11-16 删除），以及 Contract Mock 引擎 `gui/contract-mock`（Node 进程形态与浏览器内 `fetch` 形态，只回放契约例子，不含自己的业务数据，产品代码不得导入；见下文 mock 来源门禁）。只有 Contract Mock 的 `gui/contract-mock/serve.ts` 登记为 `sanctionedHostRoots`，新增豁免需要 `REVIEWED_SCANNER_SHA256`。`gui/tests`、`gui/scripts`、`gui/server`（已无内容，回来的服务目录是无豁免的违规）与每个 `vite*.config.*`、`vitest*.config.*`、`playwright*.config.*` 不得挂载路由（`configureServer`、`configurePreviewServer`、`middlewares.use`，包括经别名、解构或括号访问）、启动服务（`node:http`/`https`/`http2`/`net`/`tls` 的命名、默认、命名空间、动态与 `require` 形式，`express`、`connect`、`koa`、`fastify`、`polka`、`sirv`，或带 `plugins`/`configureServer` 的 `vite` `createServer`），`route.fulfill`（含括号访问）也一样；浏览器测试也不得新增 `route.fulfill` 伪造业务应答（存量已随 PR 1e-4 全部删除）。`pending` 只剩 `gui/tests/daemon-request-host/host.test.ts` 的假上游 `listen`（Python host 契约套件的故障注入上游，见 KP-063）。需要模拟后端时使用 daemon request 的 Contract Mock driver。
 - 门禁：`node scripts/ci/check_gui_request_paths.mjs`，接入 `.github/workflows/gate-gui.yml` 的 “Check daemon request client generation and architecture”。扫描 `gui/src` 全部源码（含 `dev/` 与生成 client），没有目录级豁免。
 - 清单文件 `scripts/ci/gui-request-paths-ledger.json` 有两个列表，行都带 `kind`、`path`、`subject`、`count`，未知键或未知 `kind` 直接失败：`allowlist` 是暂时保留的例外，每行必须写明自己的理由（例如 Tauri 的强制要求）；`pending` 登记后续 PR 尚未删除的存量。条目不再匹配时门禁同样失败。指向保留域名 `.invalid` 的 URL 不可能被请求，不算违规；仅有 `https://` 前缀的输入框占位文案不是 URL。
 - 两个列表都只减不增：门禁用 `--base-ref` 与基线分支上的清单比较，新增行或变大的 `count` 失败，因此在同一 PR 里新增违规并新增清单行不会通过。基线没有清单时（首次落地）只在 `--allow-first-seed` 且基线分支为 dev/main、清单摘要与脚本内固定值一致时放行；空的、解析不了的基线引用或读不出的基线清单一律失败。已消除的条目必须从清单删除，`pending` 清空后保持为空。
@@ -117,7 +117,7 @@ owner 2026-11-14 决定：GUI 的所有 API 路径都走 daemon request，由 CI
 
 截至本文档更新时：
 
-- 普通源码入口经 Python 会话 host：同一构建只选择一个 daemon 或 Contract Mock driver，经同一 generated client 装配已注册的 Agent、设置读取、聊天读取与组织能力。fixture 仅由 `HYPRIAL_GUI_DEV_PREVIEW=1` 的显式开发预览或测试组合选择，不是普通入口的回退。
+- 普通源码入口经 Python 会话 host：同一构建只选择一个 daemon 或 Contract Mock driver，经同一 generated client 装配已注册的 Agent、设置读取、聊天读取与组织能力。fixture 仅由 `MOBE_GUI_DEV_PREVIEW=1` 的显式开发预览或测试组合选择，不是普通入口的回退。
 - 普通入口在首次设置共享组件中按 `account → device → 普通 Agent 运行配置（DeepSeek 凭证保存或 configureAgent）→ conversation（P3 reply confirmation）` 推进：DeepSeek 凭证保存消费 `deepseek-official`/`key` 映射，经同一 generated client 调用已注册的 `agent.secret.provider-write`，保存前读取 `agent.secret.list` 并拒绝在已有 grant 引用时静默覆盖；原首启 `SquireStep`、`prepareSquire`、`SquireIdentityStore` 与 `name-frozen` 分支已在 S2d 删除。Settings 不再承载 provider，只组合账号、用户身份和设备/组织导航；账号登录与设备初始化已有 daemon request 适配。
 - S1 primitives 已存在并通过组件测试：Button、Card/StatusCard、States、Dialog、Field、Notice、PageHeader、ProgressBar、Stepper、DiagnosticBox。
 - Button/Card 已通过原有 primitives 接口适配本地 shadcn 实现；fixture 开始页仅推荐区域完成迁移，详见 [shadcn 示例说明](shadcn.md)。公共参数与其他页面的迁移范围见 [组件目录](component-catalog.zh-CN.md)。
@@ -153,7 +153,7 @@ owner 2026-11-14 决定：GUI 的所有 API 路径都走 daemon request，由 CI
 
 样式分三层（详见 [主题系统](theming.zh-CN.md)）：
 
-1. **主题文件** `gui/src/styles/themes/hyprial-v5.css`：shadcn 标准语义变量，是颜色、阴影、字体族字面量的唯一来源。
+1. **主题文件** `gui/src/styles/themes/mobe-v5.css`：shadcn 标准语义变量，是颜色、阴影、字体族字面量的唯一来源。
 2. **`gui/src/styles/tokens.css`**：`--ui-*` 语义别名（指向主题变量）与间距、字号、行高、z-index、动效、控件尺寸刻度，是组件的消费面。旧层（`--ink`、`--paper`、`--line`、`--green`、`--btn-*` 等）已退役。
 3. **`gui/src/styles/shadcn.css`**：`@theme inline` 把 `--color-*` 映射到主题变量。
 
@@ -380,9 +380,9 @@ toast 的自动消失默认只适用于 info / success；错误与警告停留�
 页面和 primitives 必须：
 
 - 不调用 `child_process`、shell、文件系统或任意命令行。
-- 不拼装 `hyprial` 命令或把 command 字符串当成正式业务接口。当前占位适配器中的 command 名只是本批本地边界，不是未来契约。
+- 不拼装 `mobe` 命令或把 command 字符串当成正式业务接口。当前占位适配器中的 command 名只是本批本地边界，不是未来契约。
 - 不自行保存/刷新 token、不自行判定服务端权限、不自行重试写操作。
-- 不直接导入 `src/hyprial`、daemon 数据库或内部实现。
+- 不直接导入 `src/mobe`、daemon 数据库或内部实现。
 - 不把“本地能显示”当成“服务端已授权”。
 
 正式 HTTP、认证、事件、错误码和跨端接口由对应契约 owner 定义。本规范只规定界面如何消费类型化适配器和展示状态；不得在 UI 文档里私自创造接口 schema。
@@ -416,7 +416,7 @@ toast 的自动消失默认只适用于 info / success；错误与警告停留�
 
 ### 8.1 开发预览
 
-首选 `hyprial gui dev`，按 [开发模式操作手册](dev-mode-user-guide.zh-CN.md) 使用自动稀疏工作树。必须：
+首选 `mobe gui dev`，按 [开发模式操作手册](dev-mode-user-guide.zh-CN.md) 使用自动稀疏工作树。必须：
 
 - 在独立任务 worktree 中修改，不覆盖他人的 dirty/untracked 文件。
 - 修改前先读适用的 `AGENTS.md`、本规范和组件目录。

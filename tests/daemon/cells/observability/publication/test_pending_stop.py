@@ -5,9 +5,9 @@ import threading
 import pytest
 
 from tests.daemon.cells.observability.mount.test_mount import composed as composed, registered, settle
-from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation, LifecycleState
-from hyprial.daemon.impl.cells.observability.model import RunFacts
-from hyprial.kernel import PortAdmission
+from mobe.core.app.lifecycle_manager import LifecycleOperation, LifecycleState
+from mobe.core.domain.cells.observability.model import RunFacts
+from mobe.kernel import PortAdmission
 
 
 @pytest.fixture(autouse=True)
@@ -15,10 +15,10 @@ def isolated(tmp_path, monkeypatch):
     home = tmp_path / 'review-home'
     home.mkdir(mode=0o700)
     (home / 'settings.json').write_text(json.dumps({'version': 1, 'owner': 'review'}))
-    monkeypatch.setenv('HYPRIAL_HOME', str(home))
+    monkeypatch.setenv('MOBE_HOME', str(home))
     monkeypatch.setenv('HARNESS_STATE_DIR', str(home / 'state'))
-    monkeypatch.setenv('HYPRIAL_NETWORK_ISOLATED', '1')
-    monkeypatch.setenv('HYPRIAL_OWNER', 'review')
+    monkeypatch.setenv('MOBE_NETWORK_ISOLATED', '1')
+    monkeypatch.setenv('MOBE_OWNER', 'review')
 
 
 def test_unresolved_stop_is_stopping(composed, monkeypatch):

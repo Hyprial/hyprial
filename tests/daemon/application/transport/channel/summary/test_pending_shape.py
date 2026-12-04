@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
 
 from ..support import (
     FakeInbox,

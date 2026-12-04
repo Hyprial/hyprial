@@ -1,4 +1,4 @@
-# Hyprial peer connectivity engine comparison
+# mobe peer connectivity engine comparison
 
 **Date:** 2026-10-22
 
@@ -26,7 +26,7 @@ first useful spike. A custom Zenoh link is not the first spike.
 Go libp2p remains a viable replacement. It has a mature multi-peer host,
 Direct Connection Upgrade through Relay (DCUtR), and Circuit Relay v2. It needs
 libp2p relays and a stream-to-loopback bridge. Its protocol surface is larger
-than Hyprial needs. Confidence is **medium**.
+than mobe needs. Confidence is **medium**.
 
 Innernet and Headscale can place their coordinator on an org member node. That
 shape satisfies the corrected peer-to-peer criterion. Neither project documents
@@ -46,10 +46,10 @@ The comparison uses these invariants:
    org, space, topic, or agent concepts.
 2. Identity belongs to the daemon device. A future agent identity chains from
    the daemon identity.
-3. Authenticated daemons inside the Hyprial network are trusted.
+3. Authenticated daemons inside the mobe network are trusted.
 4. Zenoh mTLS and ACL remain an application-transport layer. A tunnel identity
    can add defense in depth, but cannot replace that work.
-5. Hyprial uses library APIs. A bundled executable is acceptable as a sidecar;
+5. mobe uses library APIs. A bundled executable is acceptable as a sidecar;
    a user-facing engine CLI is not required.
 6. A coordinator is acceptable when an org member node can run it. Multiple
    coordinators or a supported standby are advantages.
@@ -68,13 +68,13 @@ not reject an engine merely because it has a coordinator. It separately asks:
 
 The current sidecar owns Tailcat keys, admission, relays, and loopback mappings.
 `Engine.Up` creates one Tailcat server and installs the client-key admission
-hook (`sidecar/hyprial-tailcat/internal/engine/engine.go:170-240`). `MapPeer`
+hook (`sidecar/mobe-tailcat/internal/engine/engine.go:170-240`). `MapPeer`
 allocates a loopback TCP port and dials a peer through a client lease
 (`engine.go:345-390`). The client pool creates one `tailcat.Client` per secret
 Tailcat address (`internal/engine/clients.go:40-53`).
 
 Zenoh receives ordinary endpoints. Discovery is off by default, and configured
-peers are desired links with retry (`src/hyprial/daemon/impl/transport/zenoh/config.py:92-109,178-213`).
+peers are desired links with retry (`src/mobe/core/edge/adapters/transport/transport/zenoh/config.py:92-109,178-213`).
 The Python daemon opens a native Zenoh session from that configuration
 (`transport.py:129-157`). This boundary keeps engine and application semantics
 separate and should survive an engine change.
@@ -144,7 +144,7 @@ synthesizes a network map. The current client map contains one server, while the
 server admits many clients into one engine. The pinned module is
 `github.com/tailscale/tailcat@b4dc28e8aa89`.
 
-Hyprial already separates inbound server and outbound client keys. The key file
+mobe already separates inbound server and outbound client keys. The key file
 and secret address stay outside argv and logs
 (`docs/design/tailnet-cutover-architecture-2026-10-03.md:43-51`). The sidecar
 proxies the local Zenoh TCP listener without understanding Zenoh
@@ -190,7 +190,7 @@ A direct A4 implementation has more lifecycle and upstream-rebase risk.
 
 ### 6.4 Coordination, identity, and relay
 
-Tailcat has no control server. The Hyprial directory supplies peer records.
+Tailcat has no control server. The mobe directory supplies peer records.
 DERP supplies rendezvous and fallback data transport. An org can run DERP on a
 reachable member node, and a DERP map can list multiple regions. Relay
 redundancy is independent of org or space semantics.
@@ -204,7 +204,7 @@ ACL.
 
 Tailcat and the current sidecar are Go. A2 preserves build, supervision,
 protocol, diagnostics, and the loopback Zenoh handoff. Tailcat is BSD-3-Clause
-and had an upstream v0.7.0 release on 2026-09-19. The reviewed Hyprial pin is a
+and had an upstream v0.7.0 release on 2026-09-19. The reviewed mobe pin is a
 newer pseudo-version.
 
 Tailcat's upstream product remains point-to-point. A2 and A4 would be a fork
@@ -241,7 +241,7 @@ The reviewed Headscale 0.29.3 shape still has four costs:
 2. SQLite is the recommended database. Upstream documentation does not describe
    active-active Headscale control replicas.
 3. A standby needs replicated database, private keys, and endpoint failover.
-   That operating model would be Hyprial-owned.
+   That operating model would be Mobe-owned.
 4. A new device must reach Headscale before the private network exists. A
    member-hosted coordinator therefore needs a public address or another
    bootstrap transport.
@@ -279,7 +279,7 @@ to a direct connection.
 
 ### 7.2 Coordination and failover
 
-Libp2p does not require a central coordinator. Hyprial can distribute signed
+Libp2p does not require a central coordinator. mobe can distribute signed
 `peer.AddrInfo` and relay addresses through its existing directory. DHT,
 rendezvous, mDNS, or pubsub discovery can remain optional.
 
@@ -290,7 +290,7 @@ single authoritative relay database to replicate.
 
 ### 7.3 Identity and Zenoh fit
 
-A libp2p Peer ID derives from the host public key. Hyprial can use a dedicated
+A libp2p Peer ID derives from the host public key. mobe can use a dedicated
 connectivity key and bind the Peer ID to the daemon certificate in the device
 record. Reusing the certificate private key is only suitable if key type,
 rotation, and custody match libp2p's identity API.
@@ -321,7 +321,7 @@ The main risks are:
 - Circuit Relay v2 has quotas and reservation lifetimes. The experiment raised
   its default 128 KiB circuit data limit for the 60-second run.
 - DCUtR success still depends on both NATs and UDP reachability.
-- Relay operations, abuse controls, reservations, and discovery become Hyprial
+- Relay operations, abuse controls, reservations, and discovery become mobe
   responsibilities.
 - The protocol suite and resource manager add more policy surface than a simple
   device tunnel needs.
@@ -354,7 +354,7 @@ one endpoint runtime shape through 7 forced-relay peer streams.
 
 ### 8.2 Coordination and failover
 
-Iroh does not require one control server. Hyprial can store `EndpointId`, direct
+Iroh does not require one control server. mobe can store `EndpointId`, direct
 addresses, and relay URLs in its device directory. Iroh address-lookup providers
 such as DNS, Pkarr, mainline DHT, or mDNS are optional.
 
@@ -366,7 +366,7 @@ There is no org authority inside the relay.
 
 ### 8.3 Identity and Zenoh fit
 
-Iroh uses an Ed25519 endpoint key. Hyprial can bind the `EndpointId` to the
+Iroh uses an Ed25519 endpoint key. mobe can bind the `EndpointId` to the
 daemon certificate in the signed device record. Iroh encryption authenticates
 the connectivity endpoint. Zenoh mTLS independently authenticates the daemon
 and applies ACL.
@@ -450,7 +450,7 @@ Relay v2. A separately routed WireGuard gateway would add another topology and
 operating model.
 
 WireGuard public keys identify network peers. The server invitation and server
-certificate add control identity. Hyprial would bind the WireGuard key to the
+certificate add control identity. mobe would bind the WireGuard key to the
 daemon certificate. Zenoh can then use ordinary WireGuard IP addresses and keep
 mTLS and ACL above the interface.
 
@@ -463,7 +463,7 @@ considered experimental.
 Migration cost is high because packaging must configure WireGuard on macOS,
 Linux, and Windows, handle privileges, allocate CIDRs, avoid route conflicts,
 and remove current loopback mappings. The absent relay fallback is the primary
-connectivity risk. Innernet should be reconsidered only if Hyprial accepts a
+connectivity risk. Innernet should be reconsidered only if mobe accepts a
 managed OS VPN interface or innernet adds a suitable relay and supported server
 failover.
 
@@ -578,7 +578,7 @@ The pinned Python binding compiles the Rust crate in
 The engine choice does not need one private key format for every layer. A device
 record can bind these values:
 
-- stable Hyprial device ID;
+- stable mobe device ID;
 - daemon mTLS certificate chain and generation;
 - connectivity public key: Tailcat node key, libp2p Peer ID, iroh Endpoint ID,
   innernet WireGuard key, or Tailscale node identity;
@@ -669,12 +669,12 @@ resource tests.
 
 This study read these fixed sources:
 
-- Hyprial repository `e19a74d9fbbbf350bc8e7d630239fd5aab985168`;
+- mobe repository `e19a74d9fbbbf350bc8e7d630239fd5aab985168`;
 - WIP Tailcat layering record at branch commit
   `3e0d78e9a5c6e308267684117f1a9b45e674744e`;
 - Tailcat `b4dc28e8aa8936f0a90a41ad8293a64e3d6b645f` and Tailscale
   commit `a0e471a35b8f38ee6abcfded937d3979ede68234`, resolved from the
-  pseudo-version in `sidecar/hyprial-tailcat/go.mod:6-8`;
+  pseudo-version in `sidecar/mobe-tailcat/go.mod:6-8`;
 - iroh 1.4.0 commit `55908a5809b61c72ec8deeff024038f4a9d68ab7`;
 - go-libp2p 0.50.0 commit `3c2c902122cb6fae3897f729a3dbb9d4665ae90d`;
 - Innernet 2.0.0 commit `dbdb0097b397fa5b10566ae58d33c699142102f2`;

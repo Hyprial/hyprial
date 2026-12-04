@@ -15,10 +15,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.pac.actors.coordinator import RuntimeObservation
-from hyprial.daemon.impl.pac.actors.daemon import DaemonActorRuntime
-from hyprial.daemon.impl.pac.actors.gc import PacGc
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
+from mobe.core.domain.pac.actors.daemon import DaemonActorRuntime
+from mobe.core.domain.pac.actors.gc import PacGc
+from mobe.core.domain.pac.storage.store import PacGraphStore
 from tests.daemon.pac.actors.test_pac_worker_reclaim import (
     USER,
     _managed,
@@ -117,7 +117,7 @@ class _Spec:
 
 
 def _observe_application(*, bound: tuple[str, ...], sessions, online: bool):
-    from hyprial.kernel import subject_cell_id
+    from mobe.kernel import subject_cell_id
 
     agent_id = "a." + "a" * 26
     agent = SimpleNamespace(

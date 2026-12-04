@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 
 import pytest
 
-from hyprial.daemon.impl.delivery import (
+from mobe.core.domain.messaging.delivery import (
     BODY_RETENTION_PARAM,
     DEFAULT_BODY_RETENTION_MS,
     INVALID_TEXT_DIGEST,
@@ -25,7 +25,7 @@ from hyprial.daemon.impl.delivery import (
     residue_payload,
     text_sha256,
 )
-from hyprial.kernel import MessageClass
+from mobe.kernel import MessageClass
 
 SHA = "a" * 64
 

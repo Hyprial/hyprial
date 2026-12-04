@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.pac.actors.coordinator import RuntimeObservation
+from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
 from tests.daemon.pac.actors.test_pac_worker_reclaim import (
     USER,
     _activation,

@@ -14,14 +14,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from hyprial.daemon.impl.cells.actor.contracts import (
+from mobe.core.domain.cells.actor.contracts import (
     CellDispatchEnvelope,
     CellDispatchStamp,
 )
-from hyprial.daemon.impl.composition.cell_delivery.headless import (
+from mobe.core.app.composition.cell_delivery.headless import (
     build_steer_envelope,
 )
-from hyprial.daemon.impl.composition.cell_delivery.port import InteractiveAdmission
+from mobe.core.app.composition.cell_delivery.port import InteractiveAdmission
 
 
 class AdmittingCellDelivery:

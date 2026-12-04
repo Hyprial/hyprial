@@ -2,7 +2,7 @@
 
 dev's I6-2 startup tests drive the generic effect path.  In production a
 claude agent's own member (the document member named by the agent URI) takes
-the own-member path instead, so these cases boot a copied home through the
+the own-member path instead, so these cases reopen the same home through the
 production lifecycle coordinator, let boot restore launch the row, then let
 member reconcile meet it:
 
@@ -18,13 +18,11 @@ member reconcile meet it:
 
 from __future__ import annotations
 
-import shutil
-from pathlib import Path
 from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.cells.reconcile import CellReconcileState, ReconcileMemberPhase
+from mobe.core.domain.cells.reconcile import CellReconcileState, ReconcileMemberPhase
 from tests.daemon.application.actors.harness_args_lifecycle.test_policy_reconcile import (
     _cell,
     _digest,
@@ -35,6 +33,7 @@ from tests.daemon.application.actors.harness_args_lifecycle.test_policy_reconcil
 )
 from tests.daemon.application.actors.harness_args_lifecycle.test_policy_reconcile_real_manager import (
     _manager_healthy,
+    _shut_down,
     _started_with_template,
     _template_rules,
     real_rig as real_rig,
@@ -52,13 +51,6 @@ from tests.identity.agents.registry.entity.support import (
 )
 
 
-def _copy_home(app: Any, factory: pytest.TempPathFactory) -> Path:
-    home = factory.mktemp("rebooted-home")
-    shutil.copytree(app.state_dir, home, dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("*.sock", "*.lock", "*.lease"))
-    return home
-
-
 def _settled(app: Any, cell_id: str, digest: str) -> bool:
     member = _member(app, cell_id)
     snapshot = app._cell_reconcile_coordinator.snapshot(cell_id)
@@ -73,11 +65,11 @@ def _settled(app: Any, cell_id: str, digest: str) -> bool:
 
 
 def test_an_unchanged_document_adopts_the_restored_own_harness(
-    real_rig: Any, monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory
+    real_rig: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     app, _launcher = real_rig
     _started_with_template(app)
-    booted, relauncher, close = _boot(_copy_home(app, tmp_path_factory), monkeypatch)
+    booted, relauncher, close = _boot(_shut_down(app), monkeypatch)
     try:
         _restored(booted, relauncher)
         allow, deny = _template_rules()
@@ -93,11 +85,11 @@ def test_an_unchanged_document_adopts_the_restored_own_harness(
 
 
 def test_a_model_edited_while_down_restarts_the_own_harness_once_in_place(
-    real_rig: Any, monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory
+    real_rig: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     app, _launcher = real_rig
     _started_with_template(app)
-    booted, relauncher, close = _boot(_copy_home(app, tmp_path_factory), monkeypatch)
+    booted, relauncher, close = _boot(_shut_down(app), monkeypatch)
     try:
         _restored(booted, relauncher)
         restored = relauncher.launches[0][2]
@@ -136,7 +128,7 @@ def test_a_model_edited_while_down_restarts_the_own_harness_once_in_place(
 
 
 def test_a_kept_launch_intent_is_restored_once_and_adopted_after_a_reboot(
-    real_rig: Any, monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory
+    real_rig: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     app, launcher = real_rig
     cell = _started_with_template(app)
@@ -149,7 +141,7 @@ def test_a_kept_launch_intent_is_restored_once_and_adopted_after_a_reboot(
     assert [row.status for row in _durable_rows(app)] == ["running"]
     broken["on"] = False
 
-    booted, relauncher, close = _boot(_copy_home(app, tmp_path_factory), monkeypatch)
+    booted, relauncher, close = _boot(_shut_down(app), monkeypatch)
     try:
         _restored(booted, relauncher)
         booted_cell = _cell(booted, "foo")[2]

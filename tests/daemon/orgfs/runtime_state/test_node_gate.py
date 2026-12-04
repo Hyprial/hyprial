@@ -10,8 +10,8 @@
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.identity import DIRECTORY_DIR, DirectoryDevice
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.identity import DIRECTORY_DIR, DirectoryDevice
 
 from .support import Peer, Peers, eventually, holds, text
 

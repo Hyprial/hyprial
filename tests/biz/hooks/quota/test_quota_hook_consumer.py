@@ -5,10 +5,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.biz.impl.hooks.quota import QUOTA_HOOK_EVENTS, QuotaHookConsumer
-from hyprial.biz.impl.hooks.quota.policy import QuotaWatchdog
-from hyprial.biz.impl.usage import QuotaWindow, SourceSnapshot
-from hyprial.kernel import HookEvent, usage_refreshed_payload
+from mobe.core.app.biz_hooks.quota import QUOTA_HOOK_EVENTS, QuotaHookConsumer
+from mobe.core.app.biz_hooks.quota.policy import QuotaWatchdog
+from mobe.core.app.usage.collection import QuotaWindow, SourceSnapshot
+from mobe.kernel import HookEvent, usage_refreshed_payload
 
 NOW_MS = 1_787_043_000_000
 RESET_A = NOW_MS + 3 * 3_600_000

@@ -1,4 +1,4 @@
-"""Identity mapping: platform ids ↔ display names ↔ hyprial owners, on record.
+"""Identity mapping: platform ids ↔ display names ↔ mobe owners, on record.
 
 Covers the incident-driven guarantees: the schema upgrade that adds the
 ``identities`` table to existing v2 databases, idempotent observation that
@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark import (
+from mobe.core.edge.adapters.platform.lark import (
     LarkAdapter,
     LarkBotInfo,
     LarkChatMember,
@@ -200,10 +200,10 @@ def _ok(data: object) -> SimpleNamespace:
 
 
 def _cli_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    home = tmp_path / "hyprial-home"
+    home = tmp_path / "mobe-home"
     state_dir = home / "state"
     state_dir.mkdir(parents=True)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state_dir))
     return state_dir
 

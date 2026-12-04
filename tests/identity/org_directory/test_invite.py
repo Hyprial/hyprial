@@ -11,12 +11,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from hyprial.identity.impl.org_directory.bootstrap import (
+from mobe.core.domain.cells.kinds.org.org_directory.bootstrap import (
     bootstrap_yaml,
     default_bootstrap,
     parse_bootstrap_yaml,
 )
-from hyprial.identity.impl.org_directory.invite import (
+from mobe.core.domain.cells.kinds.org.org_directory.invite import (
     INVITE_DIGEST_MISMATCH,
     INVITE_EXPIRED,
     INVITE_MALFORMED,
@@ -293,7 +293,7 @@ def _payload_of(link: InviteLink) -> str:
 
 
 def test_https_form_round_trips_and_matches_the_payload() -> None:
-    from hyprial.identity.impl.org_directory.invite import invite_https_url
+    from mobe.core.domain.cells.kinds.org.org_directory.invite import invite_https_url
 
     link = _link()
     url = invite_https_url(link, "https://invite.example.org")
@@ -302,7 +302,7 @@ def test_https_form_round_trips_and_matches_the_payload() -> None:
 
 
 def test_https_form_tolerates_a_trailing_slash_in_the_base_url() -> None:
-    from hyprial.identity.impl.org_directory.invite import invite_https_url
+    from mobe.core.domain.cells.kinds.org.org_directory.invite import invite_https_url
 
     link = _link()
     url = invite_https_url(link, "https://invite.example.org/")
@@ -311,7 +311,7 @@ def test_https_form_tolerates_a_trailing_slash_in_the_base_url() -> None:
 
 
 def test_https_form_refuses_a_non_https_base_url() -> None:
-    from hyprial.identity.impl.org_directory.invite import invite_https_url
+    from mobe.core.domain.cells.kinds.org.org_directory.invite import invite_https_url
 
     with pytest.raises(InviteError) as caught:
         invite_https_url(_link(), "http://invite.example.org")
@@ -319,11 +319,11 @@ def test_https_form_refuses_a_non_https_base_url() -> None:
 
 
 def test_deep_link_form_round_trips() -> None:
-    from hyprial.identity.impl.org_directory.invite import invite_deep_link
+    from mobe.core.domain.cells.kinds.org.org_directory.invite import invite_deep_link
 
     link = _link()
     deep = invite_deep_link(link)
-    assert deep == f"hyprial://join#v2.{_payload_of(link)}"
+    assert deep == f"mobe://join#v2.{_payload_of(link)}"
     assert decode_invite(deep) == link
 
 
@@ -333,7 +333,7 @@ def test_bare_v2_payload_decodes() -> None:
 
 
 def test_all_four_forms_of_one_link_decode_equal() -> None:
-    from hyprial.identity.impl.org_directory.invite import (
+    from mobe.core.domain.cells.kinds.org.org_directory.invite import (
         invite_deep_link,
         invite_https_url,
     )
@@ -376,9 +376,9 @@ def test_https_form_accepts_any_host_and_longer_join_paths() -> None:
         "https://invite.example.org/joinx#v2.abc",
         "https://invite.example.org#v2.abc",  # no path
         "http://invite.example.org/join#v2.abc",  # not https
-        "hyprial://other#v2.abc",  # wrong deep-link authority
-        "hyprial://join",  # no fragment
-        "hyprial://join#v3.abc",  # wrong fragment version
+        "mobe://other#v2.abc",  # wrong deep-link authority
+        "mobe://join",  # no fragment
+        "mobe://join#v3.abc",  # wrong fragment version
         "v3.abc",  # bare payload of another version
     ],
 )

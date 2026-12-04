@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[4]
-SOURCE = ROOT / "src" / "hyprial"
+SOURCE = ROOT / "src" / "mobe"
 URI_MODULE = SOURCE / "kernel" / "impl" / "primitives" / "uri.py"
 PREDICATES = {
     "is_user_id_segment",
@@ -20,14 +20,14 @@ PREDICATES = {
 }
 AGGREGATE_PREDICATE = "is_identity_id_segment"
 GATE_FILES = {
-    SOURCE / "shell" / "impl" / "login" / "flow.py",
-    SOURCE / "daemon" / "impl" / "configuration" / "identity.py",
-    SOURCE / "identity" / "impl" / "device" / "models.py",
-    SOURCE / "daemon" / "impl" / "network" / "tailcat" / "keys.py",
-    SOURCE / "identity" / "impl" / "agents" / "registry" / "_core.py",
-    SOURCE / "identity" / "impl" / "users" / "store" / "_store.py",
-    SOURCE / "daemon" / "impl" / "pac" / "graphs" / "edits.py",
-    SOURCE / "daemon" / "impl" / "bootstrap" / "adapter_registration.py",
+    SOURCE / "core/app/login/flow.py",
+    SOURCE / "core/app/configuration/identity.py",
+    SOURCE / "core/domain/cells/kinds/user/device/models.py",
+    SOURCE / "core/edge/adapters/transport/network/tailcat/keys.py",
+    SOURCE / "core/domain/cells/kinds/agent/registry/_core.py",
+    SOURCE / "core/domain/cells/kinds/user/users/store/_store.py",
+    SOURCE / "core/domain/pac/graphs/edits.py",
+    SOURCE / "core/app/bootstrap/adapter_registration.py",
 }
 PRIVATE_PREFIXES = {"u.", "d.", "a."}
 PRIVATE_REGEX_FRAGMENTS = ("ou_", "[a-z2-7]{26}", "[0-9a-f]{32}")
@@ -58,10 +58,10 @@ def test_no_other_source_module_hard_codes_the_old_prefix_tuple() -> None:
 def _imports_uri_predicates(tree: ast.AST) -> bool:
     names = PREDICATES | {AGGREGATE_PREDICATE, "uri"}
     modules = {
-        "hyprial.kernel",
-        "hyprial.kernel.interface",
-        "hyprial.kernel.impl.primitives",
-        "hyprial.kernel.impl.primitives.uri",
+        "mobe.kernel",
+        "mobe.kernel.interface",
+        "mobe.kernel.impl.primitives",
+        "mobe.kernel.impl.primitives.uri",
     }
     return any(
         isinstance(node, ast.ImportFrom)

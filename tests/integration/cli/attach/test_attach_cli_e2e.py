@@ -1,6 +1,6 @@
 """S8 end to end on a real isolated daemon: attach -> send -> batch/read -> reply -> ack -> detach.
 
-A fresh ``hyprial daemon run`` in an isolated home/state root (Zenoh
+A fresh ``mobe daemon run`` in an isolated home/state root (Zenoh
 isolated, peer discovery off, links enforced), driven only through the real
 CLI as subprocesses: no mock request port.  The external harness is played
 by the CLI calls that name the attached agent with ``--from``: it reads with
@@ -23,7 +23,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 from tests.support.runtime.environment import UNIT_USER_ID
 
 OWNER = "s8-owner"
@@ -40,22 +40,22 @@ def _environment(root: Path) -> dict[str, str]:
     env = {
         key: value
         for key, value in os.environ.items()
-        if not key.startswith(("HYPRIAL_", "HARNESS_"))
+        if not key.startswith(("MOBE_", "HARNESS_"))
     }
     env.update(
         {
             "HOME": str(root / "user"),
             "TMPDIR": str(root / "tmp"),
-            "HYPRIAL_HOME": str(root / "home"),
+            "MOBE_HOME": str(root / "home"),
             "HARNESS_STATE_DIR": str(root / "state"),
-            "HYPRIAL_NETWORK_ISOLATED": "1",
-            "HYPRIAL_ZENOH_LISTEN": "",
-            "HYPRIAL_ZENOH_CONNECT": "",
-            "HYPRIAL_PEER_DISCOVERY": "0",
-            "HYPRIAL_OWNER": OWNER,
-            "HYPRIAL_USER_ID": UNIT_USER_ID,
-            "HYPRIAL_NODE_ID": NODE,
-            "HYPRIAL_LINKS_BYPASS": "0",
+            "MOBE_NETWORK_ISOLATED": "1",
+            "MOBE_ZENOH_LISTEN": "",
+            "MOBE_ZENOH_CONNECT": "",
+            "MOBE_PEER_DISCOVERY": "0",
+            "MOBE_OWNER": OWNER,
+            "MOBE_USER_ID": UNIT_USER_ID,
+            "MOBE_NODE_ID": NODE,
+            "MOBE_LINKS_BYPASS": "0",
         }
     )
     env.pop("HARNESS_SOCKET_PATH", None)
@@ -85,7 +85,7 @@ def _ping(socket_path: Path) -> dict[str, Any]:
 def _start_daemon(root: Path, env: dict[str, str]) -> tuple[subprocess.Popen[str], Any]:
     log = (root / "daemon.log").open("w", encoding="utf-8")
     process = subprocess.Popen(
-        [sys.executable, "-m", "hyprial.cli", "daemon", "run"],
+        [sys.executable, "-m", "mobe.cli", "daemon", "run"],
         cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, text=True,
     )
     socket_path = Path(env["HARNESS_STATE_DIR"]) / "daemon.sock"
@@ -117,7 +117,7 @@ def _start_daemon(root: Path, env: dict[str, str]) -> tuple[subprocess.Popen[str
 
 def _cli(env: dict[str, str], *argv: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", *argv],
+        [sys.executable, "-m", "mobe.cli", *argv],
         env=env, capture_output=True, text=True, timeout=120, check=False,
     )
 
@@ -144,7 +144,7 @@ def _batch_ids(env: dict[str, str]) -> list[str]:
 
 
 def test_attach_send_read_reply_ack_detach_on_a_real_daemon() -> None:
-    with tempfile.TemporaryDirectory(prefix="s8-", dir=hyprial_test_tmp_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="s8-", dir=mobe_test_tmp_root()) as raw:
         root = Path(raw) / "e2e"
         root.mkdir()
         env = _environment(root)

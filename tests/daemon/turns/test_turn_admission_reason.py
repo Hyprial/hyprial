@@ -17,8 +17,8 @@ import logging
 
 import pytest
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import _AdmissionGate
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.core.runtime.harness.turn_delivery.turn.turn_runtime import _AdmissionGate
 
 
 def test_a_repeat_delivery_is_refused_as_already_reserved() -> None:
@@ -100,7 +100,7 @@ def test_refusal_reaches_the_log(caplog: pytest.LogCaptureFixture) -> None:
     code and nowhere an operator can read it.
     """
 
-    from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
+    from mobe.core.runtime.harness.turn_delivery.turn.turn_runtime import TurnRuntime
 
     runtime = TurnRuntime(
         name="admission-log-probe",
@@ -111,7 +111,7 @@ def test_refusal_reaches_the_log(caplog: pytest.LogCaptureFixture) -> None:
         io_failure_decision=lambda *_a, **_k: None,
     )
     try:
-        from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
+        from mobe.core.runtime.harness.turn_delivery.turn.turn_ports import (
             EnqueueTurnCommand,
             TurnDeliveryProjection,
         )
@@ -127,7 +127,7 @@ def test_refusal_reaches_the_log(caplog: pytest.LogCaptureFixture) -> None:
             correlation_id="delivery-logged", delivery=delivery
         )
         runtime.submit(command)
-        with caplog.at_level(logging.INFO, logger="hyprial.turn_runtime"):
+        with caplog.at_level(logging.INFO, logger="mobe.turn_runtime"):
             runtime.submit(command)
     finally:
         runtime.drain(1.0)

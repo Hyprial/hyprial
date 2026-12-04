@@ -5,14 +5,14 @@ import sqlite3
 import threading
 from pathlib import Path
 import pytest
-from hyprial.kernel.impl.actor_runtime import ActorState
-from hyprial.daemon import Alarm, AlarmResult
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox import DEFAULT_HOLD_TTL_MS, ActorAlarmEmitter, DeliveryCustodyCoordinator, DeliveryCustodyFacade, DeliveryLifecycle, InboxMessage, MemoryDeliveryTransport
-from hyprial.daemon.impl.inbox.tracking.progress import ProgressEvent
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.daemon.impl.inbox.actor import DispatchIoRequested
-from hyprial.daemon.impl.dispatch.alarm import DispatchAlarm
+from mobe.core.engine import ActorState
+from mobe.daemon import Alarm, AlarmResult
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import DEFAULT_HOLD_TTL_MS, ActorAlarmEmitter, DeliveryCustodyCoordinator, DeliveryCustodyFacade, DeliveryLifecycle, InboxMessage, MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.tracking.progress import ProgressEvent
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.domain.messaging.inbox.actor import DispatchIoRequested
+from mobe.core.domain.messaging.dispatch.alarm import DispatchAlarm
 
 from ..support import (
     _Events,
@@ -86,7 +86,7 @@ def test_runtime_mutation_ports_share_only_the_inbox_owner_thread(
     notice = InboxMessage(
         message_id="runtime-notice",
         conversation_id="c1",
-        sender="system:hyprial:node-b",
+        sender="system:mobe:node-b",
         recipient=message.recipient,
         payload=b'{"message":"notice"}',
         intent="system",
@@ -114,7 +114,7 @@ def test_system_notice_progress_and_prune_paths_use_authority(
     notice = InboxMessage(
         message_id="notice-1",
         conversation_id="c1",
-        sender="system:hyprial:node-b",
+        sender="system:mobe:node-b",
         recipient="agent:owner:node-b:bob",
         payload=b'{"message":"notice"}',
         intent="system",

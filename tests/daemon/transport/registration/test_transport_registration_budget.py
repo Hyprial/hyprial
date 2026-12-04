@@ -9,9 +9,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.transport.api import TransportSample
-from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
-from hyprial.daemon.impl.transport.session_actor import TransportSessionAuthority
+from mobe.core.edge.adapters.transport.transport.api import TransportSample
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.transport.transport.session_actor import TransportSessionAuthority
 
 
 class Registration:
@@ -208,10 +208,10 @@ def test_real_loopback_native_declarations_share_control_owner_budget() -> None:
     registrations = []
     try:
         for index in range(4):
-            registrations.append(owner.declare_liveliness(f"hyprial/test/budget/actor/{index}"))
+            registrations.append(owner.declare_liveliness(f"mobe/test/budget/actor/{index}"))
             registrations.append(
                 owner.declare_queryable(
-                    f"hyprial/test/budget/inbox/{index}", lambda _selector: b"ok"
+                    f"mobe/test/budget/inbox/{index}", lambda _selector: b"ok"
                 )
             )
         assert owner.projection().registrations == 8

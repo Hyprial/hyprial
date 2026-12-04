@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hyprial.com/contract/daemon-request/http-envelope.schema.json",
-  "title": "Hyprial daemon request HTTP transport envelope",
+  "title": "mobe daemon request HTTP transport envelope",
   "description": "Temporary M-03 mirror of the H-01 SuccessEnvelope/ErrorEnvelope payload. The Contract Mock validates every response against this file. HM-01 must replace or confirm it against the accepted H projection; until then this file is a pinned development seam, not a second transport authority.",
   "$defs": {
     "success": {
@@ -84,18 +84,18 @@
       "additionalProperties": false
     }
   },
-  "x-hyprial-http-contract-version": 1,
-  "x-hyprial-source": {
+  "x-mobe-http-contract-version": 1,
+  "x-mobe-source": {
     "commit": "02b9001fae32bd998a75654c0ea259d94276c7c5",
     "classes": [
-      "hyprial.shell.impl.request_http.app.SuccessEnvelope",
-      "hyprial.shell.impl.request_http.app.ErrorEnvelope",
-      "hyprial.shell.impl.request_http.server._error_payload"
+      "mobe.core.edge.api.request_http.app.SuccessEnvelope",
+      "mobe.core.edge.api.request_http.app.ErrorEnvelope",
+      "mobe.core.edge.api.request_http.server._error_payload"
     ],
     "note": "Field shape and status mapping were read from the H-01 candidate on 2026-10-31. This file is the M-side mock seam; HM-01 owns the combined replacement check."
   },
-  "x-hyprial-status-default": 500,
-  "x-hyprial-status-by-code": {
+  "x-mobe-status-default": 500,
+  "x-mobe-status-by-code": {
     "INVALID_ARGUMENT": 400,
     "INVALID_REQUEST": 400,
     "INVALID_PARAMS": 400,

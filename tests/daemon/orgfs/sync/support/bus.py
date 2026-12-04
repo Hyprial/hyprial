@@ -13,7 +13,7 @@ from collections.abc import Callable
 from fnmatch import fnmatch
 import threading
 
-from hyprial.daemon.impl.transport import TransportSample
+from mobe.core.edge.adapters.transport.transport import TransportSample
 
 
 class Registration:

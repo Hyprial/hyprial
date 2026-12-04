@@ -5,10 +5,10 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.inbox.contracts.api import InboxMessage
-from hyprial.daemon.impl.inbox.contracts.origin import OriginClaim, OriginOwnerKind
-from hyprial.daemon.impl.operations.top import build_top_snapshot
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
+from mobe.core.domain.messaging.inbox.contracts.api import InboxMessage
+from mobe.core.domain.messaging.inbox.contracts.origin import OriginClaim, OriginOwnerKind
+from mobe.core.app.operations.top import build_top_snapshot
+from mobe.core.runtime.harness.turn_delivery.turn.turn_ports import (
     CloseTurnPumpCommand,
     EnqueueTurnCommand,
     SteerTurnCommand,
@@ -16,7 +16,7 @@ from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_ports import (
     TurnResultProjection,
     TurnSteerIoCompleted,
 )
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_runtime import TurnRuntime
+from mobe.core.runtime.harness.turn_delivery.turn.turn_runtime import TurnRuntime
 from tests.identity.providers.lifecycle.availability.support import WORKER, _request
 from .test_batch_failure_fanout import _arrange
 

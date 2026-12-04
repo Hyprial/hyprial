@@ -6,14 +6,14 @@ import threading
 import time
 from pathlib import Path
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.correlation.bounded_cadence import CadenceCompleted
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.harnesses.runtime.ports import ClaimedHarnessResult, HarnessResultsClaimed
-from hyprial.daemon.impl.runtime import DaemonEventBridge
-from hyprial.daemon.impl.processes.result_settlement import ResultSettlementCoordinator
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.engine import AdmissionResult
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.app.correlation.bounded_cadence import CadenceCompleted
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.runtime.ports import ClaimedHarnessResult, HarnessResultsClaimed
+from mobe.core.app.runtime import DaemonEventBridge
+from mobe.core.app.processes.result_settlement import ResultSettlementCoordinator
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
 
 
 def _claim(delivery_id: str) -> ClaimedHarnessResult:

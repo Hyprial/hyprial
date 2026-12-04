@@ -35,7 +35,7 @@ deterministic.
 Decision 2026-11-27: the pure heartbeat window uses the application-owned
 ``_ipc_stats_snapshot()`` so the measurement denominator contains no unbilled
 ``ps`` request, and its coverage numerator is ``coverageCpuMs`` as defined by
-``src/hyprial/daemon/impl/ipc/ipc_stats.py:83,91``.
+``src/mobe/core/edge/api/ipc/ipc_stats.py:83,91``.
 """
 
 from __future__ import annotations
@@ -50,12 +50,12 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.ipc.ipc_stats import OTHER_KEY, CallCostCounters
-from hyprial.daemon.impl.ipc.router import _IPC_STATS_METHODS
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.api.ipc.ipc_stats import OTHER_KEY, CallCostCounters
+from mobe.core.edge.api.ipc.router import _IPC_STATS_METHODS
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 LEASE = "ipc-cost-lease-token-" + "0" * 24
 
@@ -543,7 +543,7 @@ def test_steady_heartbeats_keep_agent_liveness_past_its_ttl(
     heartbeating session offline one TTL later.
     """
 
-    from hyprial.identity.impl.agents.state.liveness import AGENT_HEARTBEAT_TTL_SECONDS
+    from mobe.core.domain.cells.kinds.agent.state.liveness import AGENT_HEARTBEAT_TTL_SECONDS
 
     now = [1000.0]
     app._clock = lambda: now[0]  # type: ignore[method-assign]
@@ -568,7 +568,7 @@ def test_steady_heartbeats_keep_agent_liveness_past_its_ttl(
 
 
 def _agent_actor_module():  # type: ignore[no-untyped-def]
-    from hyprial.identity.impl.agents.actor import _AgentGeneration
+    from mobe.core.domain.cells.kinds.agent.actor import _AgentGeneration
 
     # The inherited bind method uses the generation-operations module's
     # imported global, not the package face or the function-definition module.
@@ -596,7 +596,7 @@ def _count_rebuilds(monkeypatch: pytest.MonkeyPatch, app: DaemonApplication):  #
 
 
 def _count_saves(monkeypatch: pytest.MonkeyPatch) -> dict[str, int]:
-    from hyprial.daemon.impl.desired_state import DesiredStateStore
+    from mobe.core.runtime.agent.desired_state import DesiredStateStore
 
     original = DesiredStateStore.save
     counts = {"save": 0}
@@ -639,7 +639,7 @@ def test_steady_heartbeat_skips_the_projection_rebuild_and_the_durable_rewrite(
 def test_lost_changed_or_stale_binding_still_rebuilds_and_rebinds(
     app: DaemonApplication, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.identity.impl.agents.state.liveness import AGENT_HEARTBEAT_TTL_SECONDS
+    from mobe.core.domain.cells.kinds.agent.state.liveness import AGENT_HEARTBEAT_TTL_SECONDS
 
     now = [1000.0]
     app._clock = lambda: now[0]  # type: ignore[method-assign]

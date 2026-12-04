@@ -17,14 +17,14 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.application.netendpoints.forwarding as forwarding_ops
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.forwarding.slots import (
+import mobe.core.app.application.netendpoints.forwarding as forwarding_ops
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.services.forwarding.slots import (
     SLOT_TRANSPORT_ENV,
     ensure_slots_dir,
     slots_dir,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 class _Supervisor:
@@ -50,8 +50,8 @@ class _Supervisor:
 def _build_app(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> DaemonApplication:
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
-    # The home a fresh `hyprial login` leaves behind: existing, but with
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
+    # The home a fresh `mobe login` leaves behind: existing, but with
     # no state/tailcat/slots chain.
     home = tmp_path / "home"
     home.mkdir()
@@ -59,7 +59,7 @@ def _build_app(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state/daemon.sock",
         node_id="slots-dir-node",
-        hyprial_home=home,
+        mobe_home=home,
         owner="tester",
         **_deep_module_daemon_dependencies(),
     )
@@ -75,17 +75,17 @@ def test_up_start_path_creates_the_slots_directory(
         supervisor = _Supervisor(environ, **kwargs)
         # The up request would leave through ensure_started; capture the
         # guard's outcome at the moment the sender came into being.
-        supervisor.dir_present_at_construction = slots_dir(app.hyprial_home).is_dir()
+        supervisor.dir_present_at_construction = slots_dir(app.mobe_home).is_dir()
         made.append(supervisor)
         return supervisor
 
     monkeypatch.setattr(forwarding_ops, "ForwardingSidecarSupervisor", factory)
-    app._forwarding_environment = {"HYPRIAL_FORWARDING_TEST": "1"}
+    app._forwarding_environment = {"MOBE_FORWARDING_TEST": "1"}
 
     app._start_forwarding_supervisor()
 
     # The fresh home gained the whole missing chain.
-    assert slots_dir(app.hyprial_home).is_dir()
+    assert slots_dir(app.mobe_home).is_dir()
     # The start path completed, unix transport was named for the sender,
     # and the directory pre-dated it -- the guard runs before any
     # slots-carrying up can leave the process.
@@ -110,14 +110,14 @@ def test_tcp_transport_never_creates_the_slots_directory(
         return supervisor
 
     monkeypatch.setattr(forwarding_ops, "ForwardingSidecarSupervisor", factory)
-    app._forwarding_environment = {"HYPRIAL_FORWARDING_TEST": "1"}
+    app._forwarding_environment = {"MOBE_FORWARDING_TEST": "1"}
 
     app._start_forwarding_supervisor()
 
     # TCP slots are kernel-assigned loopback ports: no socket directory
     # is involved, so none may be created.
     assert made and made[0].started
-    assert not slots_dir(app.hyprial_home).exists()
+    assert not slots_dir(app.mobe_home).exists()
 
 
 def test_ensure_slots_dir_is_idempotent(tmp_path: Path) -> None:

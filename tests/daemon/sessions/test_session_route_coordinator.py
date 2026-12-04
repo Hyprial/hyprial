@@ -4,11 +4,11 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.composition.actors import ActorHostRegistry
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.kernel import ActorCell
-from hyprial.kernel.impl.actor_runtime.effects import EffectCompleted
-from hyprial.daemon.impl.network.routing.session_route_coordinator import (
+from mobe.core.app.composition.actors import ActorHostRegistry
+from mobe.core.engine import AdmissionResult
+from mobe.kernel import ActorCell
+from mobe.core.engine.effects import EffectCompleted
+from mobe.core.edge.adapters.transport.network.routing.session_route_coordinator import (
     SessionRouteCoordinator,
     SessionRouteKind,
 )

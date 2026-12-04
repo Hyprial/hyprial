@@ -13,19 +13,19 @@ import subprocess
 import sys
 import tempfile
 
-from hyprial.daemon import DaemonStateOwnershipFence, ensure_device_key, verify_tailcat_sidecar
-from hyprial.daemon.impl.forwarding.controller import ForwardingSidecarController
-from hyprial.daemon.impl.forwarding.membership.maintenance import TailnetMaintenance
-from hyprial.daemon.impl.forwarding.membership.removal import RemovalJournal
-from hyprial.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION, ForwardingSidecarError
-from hyprial.identity import address_path, device_key_path
+from mobe.daemon import DaemonStateOwnershipFence, ensure_device_key, verify_tailcat_sidecar
+from mobe.core.edge.services.forwarding.controller import ForwardingSidecarController
+from mobe.core.edge.services.forwarding.membership.maintenance import TailnetMaintenance
+from mobe.core.edge.services.forwarding.membership.removal import RemovalJournal
+from mobe.core.edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION, ForwardingSidecarError
+from mobe.identity import address_path, device_key_path
 
 
 def run(binary: Path, relay_binary: Path):
     with tempfile.TemporaryDirectory(prefix='hr-rp-', dir='/tmp') as directory:
         root = Path(directory)
         env = {key: value for key, value in os.environ.items()
-               if not key.startswith(('HYPRIAL_', 'HARNESS_')) and key.lower() not in
+               if not key.startswith(('MOBE_', 'HARNESS_')) and key.lower() not in
                ('http_proxy', 'https_proxy', 'all_proxy')}
         env.update(HOME=str(root / 'sandbox'), NO_PROXY='localhost,127.0.0.1,::1')
         Path(env['HOME']).mkdir(mode=0o700)
@@ -34,7 +34,7 @@ def run(binary: Path, relay_binary: Path):
         controllers = []
         try:
             derp = json.loads(relay.stdout.readline())['derp']
-            env.update(HYPRIAL_TAILCAT_BINARY=str(binary), HYPRIAL_TAILCAT_DERP=json.dumps(derp))
+            env.update(MOBE_TAILCAT_BINARY=str(binary), MOBE_TAILCAT_DERP=json.dumps(derp))
             assert verify_tailcat_sidecar(root, env)['v'] == FORWARD_PROTOCOL_VERSION
             rows = []
             for device in ('old', 'new', 'victim'):
@@ -91,8 +91,8 @@ def run(binary: Path, relay_binary: Path):
             home = root / 'old'
             (home / 'settings.json').write_text(json.dumps({'owner': 'alice'}))
             os.chmod(home / 'settings.json', 0o600)
-            cli_env = env | {'HYPRIAL_HOME': str(home), 'HARNESS_STATE_DIR': str(home / 'state')}
-            command = [sys.executable, '-m', 'hyprial.cli', 'org', 'repin', 'space',
+            cli_env = env | {'MOBE_HOME': str(home), 'HARNESS_STATE_DIR': str(home / 'state')}
+            command = [sys.executable, '-m', 'mobe.cli', 'org', 'repin', 'space',
                        '--authority', 'new', '--json']
             def invoke(*flags):
                 completed = subprocess.run(command + list(flags), env=cli_env, capture_output=True, timeout=55)

@@ -30,7 +30,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.bootstrap import exit_independence as ei
+from mobe.core.app.bootstrap import exit_independence as ei
 
 
 def test_the_exit_runs_after_our_own_teardown_and_not_before() -> None:
@@ -241,7 +241,7 @@ def test_an_embedded_daemon_discharges_its_teardown_without_taking_the_process()
     guard held; taking the exit would end the host.
     """
 
-    import hyprial.daemon.impl.application as app
+    import mobe.core.app.application as app
 
     closed: list[str] = []
     restored: list[object] = []
@@ -304,7 +304,7 @@ def test_the_last_step_flushes_after_everything_that_writes() -> None:
 
     import io
 
-    import hyprial.daemon.impl.application as app
+    import mobe.core.app.application as app
 
     order: list[str] = []
 
@@ -360,10 +360,10 @@ def test_the_stall_dump_is_armed_before_the_proactive_exit_can_be_reached() -> N
 
     import ast
     from pathlib import Path
-    from hyprial.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     from tests.daemon.startup.test_startup_event_reconciliation import _native_application_source
-    native_root = Path(__file__).resolve().parents[3] / 'src/hyprial'
+    native_root = Path(__file__).resolve().parents[3] / 'src/mobe'
     if not Path(DaemonApplication.run.__code__.co_filename).is_relative_to(native_root):
         raise RuntimeError("Exit source reader resolved outside the native product tree")
     source = _native_application_source()

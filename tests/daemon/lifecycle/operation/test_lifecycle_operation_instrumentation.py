@@ -18,19 +18,19 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.harnesses.runtime.ports import HarnessLaunchProjection
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.harness.runtime.ports import HarnessLaunchProjection
+from mobe.core.app.lifecycle_manager import (
     LifecycleOperation,
     LifecycleResult,
     LifecycleSpec,
     LifecycleState,
 )
-from hyprial.daemon.impl.network.route_ports import RouteSpec
+from mobe.core.edge.adapters.transport.network.route_ports import RouteSpec
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 class _Recorder:

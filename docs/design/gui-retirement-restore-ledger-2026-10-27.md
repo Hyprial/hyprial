@@ -4,12 +4,12 @@
 > 最小壳的重建范围见 `docs/design/gui-single-launch-2026-11-14.md` 第 4 节。下文的“新位置”条目保留为历史记录。
 
 > **2026-11-19 补记：** 2026-11-14 的删除之后，最小原生壳与打包线已自 2026-11-15 起在
-> `clients/native/` 与 `packaging/clients/` 重建（PR 6b #2840、6c #2889），运行 `hyprial gui --no-open --json --port 0 --stdin-stop`；
+> `clients/native/` 与 `packaging/clients/` 重建（PR 6b #2840、6c #2889），运行 `mobe gui --no-open --json --port 0 --stdin-stop`；
 > 旧 `src/gui` 与 `app` 仍不恢复。
 
 状态：实施台账，随实际清理 PR 入库；本文件不是恢复完成声明。
 目标架构：新共享 UI 落 `gui/`，原生壳落 `clients/native/`，构建分发落
-`packaging/clients/`；业务 CLI/daemon/agent/消息/Tailcat 保留在 `src/hyprial/`。
+`packaging/clients/`；业务 CLI/daemon/agent/消息/Tailcat 保留在 `src/mobe/`。
 本批只做临时退场，不要求旧 GUI/desktop 打包可用，也不恢复旧 status/stop 或旧升级兼容。
 
 - 清理前基线：`dev = 3252c112c2ddc29374ce04c3fda1463334d36f65`
@@ -26,7 +26,7 @@
   `d2a662bc84825f19aac67da06963224320fd281c`，目标 `dev`）
 - 合入顺序：C 公共 CI 配套 → B 本后端接线 PR → A 纯 GUI 路径清理到
   `intg/gui-retire-20261027` → A 提升到 `dev`（独立审核）。所有发布 PR 本 worker 不代合。
-- 依赖说明：B 的 `src/hyprial/shell/impl/gui/**` 路径被 `ci-plan.mjs` 归为 GUI，
+- 依赖说明：B 的 `src/mobe/gui/**` 路径被 `ci-plan.mjs` 归为 GUI，
   普通 head 直指 `dev` 会触发 `CI_ROUTE`；C #1997 明确不改 planner，该实际路由待
   operator 决定。本 worker 不修改 `scripts/ci` 或 `.forgejo`。A 删除路径后还需要 C
   更新结构根和 GUI npm 前置。
@@ -43,7 +43,7 @@ skip 不冒充通过。
 ## R01 — 构建钩子注册
 
 - 旧入口：`pyproject.toml` `[tool.hatch.build.hooks.custom]`
-  `path = "src/hyprial/gui_build_hook.py"`；`scripts/ci/check_module_boundaries.py`
+  `path = "src/mobe/gui_build_hook.py"`；`scripts/ci/check_module_boundaries.py`
   的 `OUTER_ENTRIES = {"cli.py", "gui_build_hook.py"}`。
 - 清理前 SHA：`3252c112c2ddc29374ce04c3fda1463334d36f65`。
 - 实际改动：`pyproject.toml` 注册保留；钩子内部不再加载/构建 GUI（见 R02）。
@@ -58,16 +58,16 @@ skip 不冒充通过。
 
 ## R02 — `gui_build_hook.py` GUI staging、worker-image provenance
 
-- 旧入口/符号：`src/hyprial/gui_build_hook.py` 模块级
+- 旧入口/符号：`src/mobe/gui_build_hook.py` 模块级
   `bundle_tools = runpy.run_path(...gui/bundle.py)`、`build_gui`、
   `CustomBuildHook._stage_gui`；`scripts/build/docker/build-worker-image.sh`
-  `stamp=src/hyprial/gui-source.json`、`git status -- src/gui`、`runpy ... bundle.py`
-  及 stamp trap；`scripts/build/docker/Dockerfile.hyprial-worker` 旧 GUI 注释；
-  `src/hyprial/shell/impl/packaging/tailcat_wheel.py` 旧 `bundle.py` 注释。
+  `stamp=src/mobe/gui-source.json`、`git status -- src/gui`、`runpy ... bundle.py`
+  及 stamp trap；`scripts/build/docker/Dockerfile.mobe-worker` 旧 GUI 注释；
+  `src/mobe/cli/packaging/tailcat_wheel.py` 旧 `bundle.py` 注释。
 - 清理前 SHA：`3252c112c2ddc29374ce04c3fda1463334d36f65`。
 - 实际改动（本 PR）：`gui_build_hook.py` 只加载 `tailcat_wheel.py`，删除 GUI 导入和
-  `_stage_gui`，保留 `HYPRIAL_BUILD_WORKER_WHEEL=1` 与
-  `HYPRIAL_TAILCAT_ALLOW_MISSING` 语义；worker-image 脚本删除 GUI provenance
+  `_stage_gui`，保留 `MOBE_BUILD_WORKER_WHEEL=1` 与
+  `MOBE_TAILCAT_ALLOW_MISSING` 语义；worker-image 脚本删除 GUI provenance
   stamp/git 探针，直接 `uv build --wheel` → 版本读取 → `docker build`；Dockerfile 和
   tailcat 注释去掉旧 GUI provenance 声明。
 - 原因/保留消费者：旧 GUI 构建与 `src/gui` 同时退场，但 CLI wheel/sdist 和 worker
@@ -83,12 +83,12 @@ skip 不冒充通过。
 
 ## R03 — 旧 GUI 构建/解包模块与 `_gui` 载荷
 
-- 旧入口/符号：`src/hyprial/shell/impl/gui/bundle.py`（`REQUIRED_INPUTS`、
+- 旧入口/符号：`src/mobe/gui/bundle.py`（`REQUIRED_INPUTS`、
   `build_gui`、`stamp_snapshot`、`source_revision`）、
   `product.py`（`product_bundle`/`PRODUCT_INPUTS`）、`unpack.py`
   （`ensure_unpacked`、`unpacked_state`、`gui_source`）；
-  `src/hyprial/shell/interface.py` 的 `product_gui_bundle` 三处注册；
-  wheel 内 `hyprial/_gui` 载荷与 `src/hyprial/gui-source.json`。
+  `src/mobe/shell/interface.py` 的 `product_gui_bundle` 三处注册；
+  wheel 内 `mobe/_gui` 载荷与 `src/mobe/gui-source.json`。
 - 清理前 SHA：`3252c112c2ddc29374ce04c3fda1463334d36f65`。
 - 实际改动（本 PR）：删除三个实现文件；从 `shell/interface.py` 删除
   `product_gui_bundle` 的 TYPE_CHECKING 导入、`_FACADE_EXPORTS` 和 `__all__` 注册。
@@ -99,17 +99,17 @@ skip 不冒充通过。
 - 验证：删除后无 `product_gui_bundle`/`bundle.py`/`product.py`/`unpack.py` 活动导入
   （静态检索）；CLI 导入和焦点测试见 V1/V2。真实 wheel 载荷 `NOT_RUN`。
 - 状态：`已清理并轻量验证`。
-## R04 — `hyprial gui` 注册、apps/runtime、facade
+## R04 — `mobe gui` 注册、apps/runtime、facade
 
-- 旧入口/符号：`src/hyprial/shell/impl/gui/apps.py` 旧生命周期/选择器/upgrade；
+- 旧入口/符号：`src/mobe/gui/apps.py` 旧生命周期/选择器/upgrade；
   `runtime.py` 的 `gui_status`/`start_gui_background`/`stop_gui`、`_lifecycle_lock`、
   `_READY_TIMEOUT` 等；CLI `commands/gui/commands.py` 与
   `commands/upgrade/commands.py` 的旧文案；`shell/interface.py` facade 名称；
   `tests/supervision_exemptions.json` 的 GUI `_READY_TIMEOUT` 豁免。
 - 清理前 SHA：`3252c112c2ddc29374ce04c3fda1463334d36f65`。
 - 实际改动（本 PR）：`apps.py` 与 `runtime.py` 改成最小 fail-closed 占位，保留公共
-  文件名、函数名、签名和 `hyprial gui [start|status|stop|upgrade]` 语法；所有操作抛
-  `GUI_UNAVAILABLE`，不创建 `$HYPRIAL_HOME/apps/`，不恢复旧 status/stop。CLI help
+  文件名、函数名、签名和 `mobe gui [start|status|stop|upgrade]` 语法；所有操作抛
+  `GUI_UNAVAILABLE`，不创建 `$MOBE_HOME/apps/`，不恢复旧 status/stop。CLI help
   文案改为“临时不可用”。`_unpack_paired_gui` 捕获错误并记录
   `{"ok": false, "code": "GUI_UNAVAILABLE"}`，不让已成功的 daemon upgrade 失败。
   删除 supervision 清单中的 `_READY_TIMEOUT` 条目并同步
@@ -124,7 +124,7 @@ skip 不冒充通过。
 - 状态：`已清理并轻量验证`。
 - 状态变化（2026-11-19，Z-7 A2）：`runtime.py` 整个删除；`apps.py` 只保留升级路径仍调用的
   `upgrade`（仍返回 `GUI_UNAVAILABLE`）；`shell/interface.py` 里对应的 GUI 生命周期名称与
-  `start_gui_background` 删除。`hyprial gui start|status|stop|upgrade` 由
+  `start_gui_background` 删除。`mobe gui start|status|stop|upgrade` 由
   `backend/config.py` 以 `INVALID_ARGUMENT` 拒绝，不再经过这些占位。
 ## R05 — 旧 `src/gui/**` UI、exports、启动脚本
 
@@ -144,7 +144,7 @@ skip 不冒充通过。
 
 ## R06 — 旧 GUI 开发预览入口
 
-- 旧入口：`src/gui` 内开发服务器/启动脚本和旧 `hyprial gui` 预览路径。
+- 旧入口：`src/gui` 内开发服务器/启动脚本和旧 `mobe gui` 预览路径。
 - 清理前 SHA：`3252c112c2ddc29374ce04c3fda1463334d36f65`。
 - 实际改动：随 R05 的 PR A #1999 同批删除 `src/gui/scripts/start-gui.sh`、开发预览/
   product server 源与测试；新 dev-mode 未实现。
@@ -164,7 +164,7 @@ skip 不冒充通过。
   `tests/integration/desktop/test_tauri_handoff.py`、仅服务旧 app 构建的
   `scripts/verify/app-env-preflight.{mjs,test.mjs}` 与
   `docs/guides/app-environment-preflight.md`；本后端 PR 不删除。
-- 原因/保留消费者：旧桌面/移动客户端实现临时退场；核心 harness 保留在 `src/hyprial`。
+- 原因/保留消费者：旧桌面/移动客户端实现临时退场；核心 harness 保留在 `src/mobe`。
   旧 `desktop-check`/`desktop-release` CI 文件暂不改，登记 R11。
 - 新位置/恢复 owner/PR：`clients/native/`，接 `gui` 共享产物和平台适配；五端验证不得
   用网页预览替代；owner 由 coordinator 指定。
@@ -223,7 +223,7 @@ skip 不冒充通过。
   CI-policy tests 中旧 GUI/desktop 路径断言。
 - 清理前 SHA：`3252c112c2ddc29374ce04c3fda1463334d36f65`。
 - 实际改动：**本 worker 不修改 `scripts/ci` 或 `.forgejo`**。已向 operator/CI owner
-  报告精确路由矛盾：B 的 `src/hyprial/shell/impl/gui/**` 被归为 GUI，普通 head 直指
+  报告精确路由矛盾：B 的 `src/mobe/gui/**` 被归为 GUI，普通 head 直指
   `dev` 会 `CI_ROUTE`；A 删除 `src/gui`/`app/src` 会触发 `missing-product-root` 和
   unconditional npm 失败。C 公共 CI 配套为本批依赖。
 - C 范围（`local-windows-worker` 2026-10-27 声明）：仅
@@ -238,7 +238,7 @@ skip 不冒充通过。
   本 PR #1998 提交至 `docs/design/gui-retirement-restore-ledger-2026-10-27.md`；已向
   C owner 同步，合入后以实际 dev SHA 为准 rebase A。
 - **B 落地路由阻塞（2026-10-27 实测）**：B #1998 目标 dev，改动含
-  `src/hyprial/shell/impl/gui/**`；`scripts/ci/ci-plan.mjs` 的 `component()` 将该前缀
+  `src/mobe/gui/**`；`scripts/ci/ci-plan.mjs` 的 `component()` 将该前缀
   归为 `gui`，PR 路由仅接受 head/非 dev base 的 `intg/gui*`，否则 `CI_ROUTE`。
   C #1997 明确不改 planner、不加例外，因此 C 合入后 B→dev 仍会被拒。A #1999 目标
   干净的 `intg/gui-retire-20261027`，路由可通过。已报 operator 选择：B 改目标干净
@@ -262,14 +262,14 @@ skip 不冒充通过。
 
 - 旧入口/符号：
   `scripts/build/docker/build-worker-image.sh` 的 GUI provenance（已删）；
-  `scripts/build/docker/Dockerfile.hyprial-worker` 旧 GUI 注释（已改）；
+  `scripts/build/docker/Dockerfile.mobe-worker` 旧 GUI 注释（已改）；
   `.dockerignore` 的 `src/gui/node_modules`（已删）；
   `scripts/ci/github_publish.py` 的条件
-  `out/src/hyprial/shell/impl/gui/bundle.py` + `src/gui/package.json` provenance 块
+  `out/src/mobe/shell/impl/gui/bundle.py` + `src/gui/package.json` provenance 块
   （保留但条件已恒假，登记给 CI owner）；
   `tests/tooling/release/publish/github/test_snapshot.py` 的 GUI provenance 用例（已删）；
   `tests/support/release/gui_release_test_support.py`（已删）；
-  `scripts/ci/check_hyprial_merge_residuals.py` 相关测试（保留，合成 fixture）；
+  `scripts/ci/check_mobe_merge_residuals.py` 相关测试（保留，合成 fixture）；
   `scripts/refactor/integration-contract.python.json` 与
   `scripts/refactor/PENDING-DECISIONS.md` 仍描述旧 `src/gui`/`gui_runtime` 模块
   （历史重构输入，无活动执行消费者，保留不改）。
@@ -312,7 +312,7 @@ skip 不冒充通过。
 ## R14 — README/AGENTS/skills/架构与开发指引
 
 - 旧入口/文件：`README.md` Development/Contributing、`CONTRIBUTING.md` 开发环境、
-  `AGENTS.md` 环境/布局/Skills、`src/hyprial/skills/hyprial-ops/SKILL.md` GUI 工作空间、
+  `AGENTS.md` 环境/布局/Skills、`src/mobe/skills/mobe-ops/SKILL.md` GUI 工作空间、
   `.agents/skills/gui-workflow/SKILL.md` 活动 GUI 指引；README/AGENTS 链接的
   `docs/design/design.md` 架构入口与 `docs/reference/cli-top-level-command-consolidation.md`
   命令盘点仍把旧 `src/gui`/desktop 和 `gui` 生命周期写成当前能力。
@@ -329,7 +329,7 @@ skip 不冒充通过。
 - 状态：`已清理并轻量验证`。
 ## R15 — 共享 adapter/授权/会话/移动服务
 
-- 旧入口/保留：`src/hyprial/shell/impl/gui/adapter/**`（25 文件，含 mobile pairing、
+- 旧入口/保留：`src/mobe/gui/adapter/**`（25 文件，含 mobile pairing、
   auth envelope、host exposure、chat adapter 等），对应
   `tests/shell/gui/adapter/**` 测试全部保留；`contract/sidecar-tailcat/README.md`
   相关引用不变。
@@ -352,8 +352,8 @@ skip 不冒充通过。
 | R | 旧入口/能力 | 本批实际处理 |
 | --- | --- | --- |
 | R01 | `scripts/ci/check_module_boundaries.py` `OUTER_ENTRIES` | 保留；CI owner 后续改根时同步 |
-| R02 | `build-worker-image.sh` GUI stamp；`Dockerfile.hyprial-worker` 注释；`tailcat_wheel.py` 注释 | 已清除/更新；worker wheel 与 Tailcat 语义保留 |
-| R03 | `shell/interface.py` `product_gui_bundle`；`hyprial/_gui` | 已删除注册与旧载荷生产；用户数据不动 |
+| R02 | `build-worker-image.sh` GUI stamp；`Dockerfile.mobe-worker` 注释；`tailcat_wheel.py` 注释 | 已清除/更新；worker wheel 与 Tailcat 语义保留 |
+| R03 | `shell/interface.py` `product_gui_bundle`；`mobe/_gui` | 已删除注册与旧载荷生产；用户数据不动 |
 | R04 | `entry.py`/`services.py` 的 `start_gui_background`；`supervision_exemptions.json` GUI 常量 | 公共名称保留并 fail-closed；监督豁免删除并更新摘要；Z-7 A2（2026-11-19）删除这些名称，只留 `apps.upgrade` |
 | R05/R06 | `src/gui` 开发预览/启动脚本 | PR A #1999 已删除 78 文件；新 dev-mode 另案 |
 | R07 | `app/components/dsh`、旧 app 预检、`tests/integration/desktop/test_tauri_handoff.py` | PR A #1999 已删除；其他 desktop network/SDK 测试保留 |
@@ -374,8 +374,8 @@ registry 不变，精确 PR head 以 Forgejo 为准，合并时 CI 在最终 hea
 
 | ID | 范围 | 命令/方式 | 结果 |
 | --- | --- | --- | --- |
-| V1 | 导入/编译、删除模块无活动引用 | `uv run --no-project python -m compileall -q src/hyprial`；`rg` 检索旧 `gui/bundle`、`product_gui_bundle`、`gui-source.json`、`apps/gui` | PASS：compileall 无错误；无活动导入；仅剩测试负断言、说明文案和历史 `scripts/refactor/integration-contract.python.json`（已登记 R12） |
-| V2 | CLI 启动注册、`hyprial gui` 明确不可用 | `test_gui_apps.py`、`test_gui_runtime.py`、CLI help inventory/coverage | PASS：本批 18 passed（生命周期/升级）+ 377 passed（含 help inventory/coverage、daemon start/unavailable）；`GUI_UNAVAILABLE` 扁平错误与 exit 1 有测试断言。手工 `env ... .venv/bin/hyprial gui status --json` 冒烟 BLOCKED（Bash 返回“This command requires approval”，未绕过，改由测试路径覆盖） |
+| V1 | 导入/编译、删除模块无活动引用 | `uv run --no-project python -m compileall -q src/mobe`；`rg` 检索旧 `gui/bundle`、`product_gui_bundle`、`gui-source.json`、`apps/gui` | PASS：compileall 无错误；无活动导入；仅剩测试负断言、说明文案和历史 `scripts/refactor/integration-contract.python.json`（已登记 R12） |
+| V2 | CLI 启动注册、`mobe gui` 明确不可用 | `test_gui_apps.py`、`test_gui_runtime.py`、CLI help inventory/coverage | PASS：本批 18 passed（生命周期/升级）+ 377 passed（含 help inventory/coverage、daemon start/unavailable）；`GUI_UNAVAILABLE` 扁平错误与 exit 1 有测试断言。手工 `env ... .venv/bin/mobe gui status --json` 冒烟 BLOCKED（Bash 返回“This command requires approval”，未绕过，改由测试路径覆盖） |
 | V3 | daemon/agent/message 核心冒烟 | `uv run pytest -q tests/shell/cli/communication`；`tests/shell/cli/test_cli_daemon_start.py`、`test_cli_daemon_unavailable.py` | PASS：communication 38 passed；daemon start/unavailable 与 CLI 注册在 377 passed 批次内；测试隔离，不触碰生产 daemon/用户数据 |
 | V4 | 保留 adapter 测试 | `uv run pytest -q tests/shell/gui/adapter tests/shell/cli/presentation/test_cli_help_inventory.py tests/shell/cli/presentation/test_cli_help_coverage.py tests/shell/cli/test_cli_daemon_start.py tests/shell/cli/lifecycle/test_cli_daemon_unavailable.py` | PASS：377 passed |
 | V5 | hook/Tailcat/worker-image 静态 | `test_gui_build_hook_worker_switch.py`、`test_tailcat_wheel.py`、`test_build_worker_image.py`、`test_worker_image_gitless_wheel.py` 静态臂 | PASS：hook/tailcat 42 passed；worker-image 静态 31 passed、1 deselected（真实 gitless build 属 V7） |
@@ -383,7 +383,7 @@ registry 不变，精确 PR head 以 Forgejo 为准，合并时 CI 在最终 hea
 | V7 | 真实 wheel/sdist、docker | 需先报告 CPU/内存/缓存/slot | `NOT_RUN`（重负载未执行；未获 slot） |
 | V8 | 全量 pytest/五端打包 | 4GB WSL 与本次范围禁止 | `NOT_RUN` |
 | V9 | PR A 纯路径删除 | PR #1999 / head `d9b953805`：`git diff --cached --name-status --diff-filter=MARCT`、`git status -uall`、`git grep app-env-preflight`、结构门；C 补丁干跑；A `base-freshness`/`submitted-by` | 344 paths 全部删除（`src/gui` 78 + `app` 262 + 4 app-only），0 新增/修改、无未跟踪；app 预检无剩余活动引用；当前基结构门预期 **FAIL**，仅 `missing-product-root: src/gui, app/src`（C PR #1997 head `d2a662bc` 已提交未合）。C 补丁干跑结构门 **PASS**（3464 files、945 modules、`violations: []`）；A 删除树模块边界门 **PASS**（1055 files、10475 imports、`violations: []`）；`base-freshness`/`submitted-by` 本地通过。未跑全量/真实构建/五端 |
-| V10 | PR 路由探针与线上状态 | `node -e` 调用 `ci-plan.mjs component('src/hyprial/shell/impl/gui/runtime.py')`；核对 `ci-plan.mjs` PR 路由分支；`fj pr status 1998`/`1999` | `component(...) === 'gui'`；B #1998（target dev）按静态路由仍会被 `CI_ROUTE` 拒绝，C #1997 不改 planner；A #1999（target `intg/gui-retire-*`）路由可通过。06:45Z 线上 B（`44043baa3` 之后）为 `gui-unit` Failure、`tests/*` Pending。文档 head `1d04bc712` 的线上快照：`tests/pr-hygiene`、`contract-impact`、`skill-declaration`、`hosted-agent-e2e` Success；`gui/gui-unit`、`tests/cli-help-inventory`、`tests/checks`、`tests/unit` Failure；四个 pytest shard 与 `tailcat` Skipped。`checks` 的 fail-closed 汇总步在 `cli-help-inventory` 非 success 时会输出 `CI_ROUTE: upstream plan failed`，该形态与路由拒绝一致；未取得运行日志，不把它宣称为日志证据。B 落地 **BLOCKED** 待 operator 选路；未改 planner/未绕过 |
+| V10 | PR 路由探针与线上状态 | `node -e` 调用 `ci-plan.mjs component('src/mobe/gui/runtime.py')`；核对 `ci-plan.mjs` PR 路由分支；`fj pr status 1998`/`1999` | `component(...) === 'gui'`；B #1998（target dev）按静态路由仍会被 `CI_ROUTE` 拒绝，C #1997 不改 planner；A #1999（target `intg/gui-retire-*`）路由可通过。06:45Z 线上 B（`44043baa3` 之后）为 `gui-unit` Failure、`tests/*` Pending。文档 head `1d04bc712` 的线上快照：`tests/pr-hygiene`、`contract-impact`、`skill-declaration`、`hosted-agent-e2e` Success；`gui/gui-unit`、`tests/cli-help-inventory`、`tests/checks`、`tests/unit` Failure；四个 pytest shard 与 `tailcat` Skipped。`checks` 的 fail-closed 汇总步在 `cli-help-inventory` 非 success 时会输出 `CI_ROUTE: upstream plan failed`，该形态与路由拒绝一致；未取得运行日志，不把它宣称为日志证据。B 落地 **BLOCKED** 待 operator 选路；未改 planner/未绕过 |
 | V11 | PR-hygiene 本地门（不替代远端 CI） | B head `a7c532571`：`check_pr_hygiene.py merge-tree --base-ref dev`、`registry-union`、`submitted-by`；A head `d9b953805`：`base-freshness`、`submitted-by` | B merge-tree **PASS**（merge tree `7a91f37e5`；Node CI-policy/fast pytest green）、registry-union **PASS**、submitted-by **PASS**；临时 merge worktree 已移除。A base-freshness **PASS**、submitted-by **PASS**（远端 body 首行已正确，本地 body 文件随后补齐）。A 的 merge-tree 仍预期红，直到 C 合入并 rebase；远端 required 状态仍 `UNKNOWN`。最终文档 head `1d04bc712` 复跑：merge-tree **PASS**（merge tree `3115be0e1e9bcf0cd72befbe079a1ab79c63f2f0`；Node CI-policy 与快速 pytest 195 passed）、registry-union **PASS**、submitted-by **PASS**；同 head `test_open_source_project_docs.py` 8 passed；临时 merge worktree 已移除 |
 
 验证合计：585 passed，1 deselected；未运行项不冒充通过。真实 GUI、真实授权/收发、
@@ -396,7 +396,7 @@ registry 不变，精确 PR head 以 Forgejo 为准，合并时 CI 在最终 hea
   `intg/gui-retire-20261027` = dev `3252c112`），344 个纯删除；合入前仍须核对
   `src/gui` 78、`app` 262、`test_tauri_handoff.py` 与 4 个 app-only 文件无遗漏，
   且 C/B 已就位。
-- B #1998 不能直接合 dev：planner 仍将 `src/hyprial/shell/impl/gui/**` 归为 GUI 并
+- B #1998 不能直接合 dev：planner 仍将 `src/mobe/gui/**` 归为 GUI 并
   要求 `intg/gui*` 路由；必须等 operator 选定受支持路径后才能合入，不得把“实现和 PR
   完成”写成“已可合入/已交付”。
 - R11/R12 的 CI 悬空入口由 C/CI owner 处理后更新本表；本 worker 不得把 C 的改动

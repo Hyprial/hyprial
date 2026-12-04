@@ -1,7 +1,7 @@
 """One physical IPC helper owner, with unchanged parameter and peer-PID semantics.
 
 The peer-PID reader physically lives in the kernel local IPC seam
-(``hyprial.kernel.impl.manysys.ipc.posix``) since the ipc-seam slice;
+(``mobe.kernel.impl.manysys.ipc.posix``) since the ipc-seam slice;
 ``params._peer_process_id`` keeps the name as a thin forward to it.  The
 credential semantics below are asserted against the seam, and the forward is
 pinned by its own test.
@@ -17,9 +17,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.ipc import params
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.kernel.impl.manysys.ipc import posix as local_ipc_posix
+from mobe.core.edge.api.ipc import params
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.kernel.impl.manysys.ipc import posix as local_ipc_posix
 
 HELPERS = (
     "_required_string", "_optional_string_param", "_optional_positive_integer",

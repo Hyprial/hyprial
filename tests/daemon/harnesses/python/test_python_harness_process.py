@@ -14,17 +14,17 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from hyprial.daemon.impl.inbox import (
+from mobe.core.app.api import HarnessDelivery, HarnessResultStatus
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.operations.top import read_worker_turn_stats
-from hyprial.daemon.impl.harnesses.python_worker import PythonHarnessProcess
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.app.operations.top import read_worker_turn_stats
+from mobe.core.edge.adapters.harness.python_worker import PythonHarnessProcess
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
 
 def _environment(state_dir: Path | None = None) -> dict[str, str]:
@@ -53,7 +53,7 @@ def _process(tmp_path: Path, *, on_turn_completed=None) -> PythonHarnessProcess:
         command=(
             sys.executable,
             "-m",
-            "hyprial.daemon.impl.harnesses.python_worker._python_worker",
+            "mobe.core.edge.adapters.harness.python_worker._python_worker",
             "--kind",
             "jev",
         ),
@@ -95,7 +95,7 @@ def test_python_worker_skips_a_consumed_delivery_before_writing_the_call(
     channel = build_worker_channel(
         actor=recipient,
         session_ref="python-pending-fence",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=state_dir,
     )
     spec = HarnessLaunchSpec(
@@ -106,7 +106,7 @@ def test_python_worker_skips_a_consumed_delivery_before_writing_the_call(
         command=(
             sys.executable,
             "-m",
-            "hyprial.daemon.impl.harnesses.python_worker._python_worker",
+            "mobe.core.edge.adapters.harness.python_worker._python_worker",
             "--kind",
             "jev",
         ),
@@ -149,11 +149,11 @@ def test_python_worker_prompts_a_system_notice_without_an_inbox_row(
     process.worker_channel = build_worker_channel(
         actor="agent:alice:mac:route-chooser",
         session_ref="python-notice-fence",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=state_dir,
     )
     monkeypatch.setattr(
-        "hyprial.daemon.impl.inbox.authority.read.delivery_pending",
+        "mobe.core.domain.messaging.inbox.authority.read.delivery_pending",
         lambda *_args, **_kwargs: pytest.fail("notice consulted inbox projection"),
     )
     writer = process._write_frame  # noqa: SLF001 - pre-write admission probe
@@ -162,7 +162,7 @@ def test_python_worker_prompts_a_system_notice_without_an_inbox_row(
     notice = HarnessDelivery(
         "python-notice",
         "conversation",
-        "system:hyprial:remote-node",
+        "system:mobe:remote-node",
         "agent:alice:mac:route-chooser",
         '{"message":"delivery failed","systemNotice":true}',
         notice=True,
@@ -188,7 +188,7 @@ def test_python_worker_warns_once_per_projection_failure_kind(tmp_path: Path) ->
     process.worker_channel = build_worker_channel(
         actor="agent:alice:mac:route-chooser",
         session_ref="python-projection-warning-fence",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=state_dir,
     )
     writer = process._write_frame  # noqa: SLF001 - pre-write admission probe
@@ -457,7 +457,7 @@ def test_the_jev_ready_frame_keeps_exactly_its_published_keys(tmp_path: Path) ->
 
 
 def _fake_jev_ready_error(tmp_path: Path, body: str):
-    from hyprial.daemon.impl.harnesses.protocol.common import HarnessStartError
+    from mobe.core.runtime.harness.protocol.common import HarnessStartError
 
     fake = tmp_path / "fake_jev.py"
     fake.write_text(body, encoding="utf-8")
@@ -476,7 +476,7 @@ def _fake_jev_ready_error(tmp_path: Path, body: str):
     return exc_info.value
 
 
-def test_a_jev_ready_frame_carrying_hyprial_commit_is_refused_as_invalid_fields(
+def test_a_jev_ready_frame_carrying_mobe_commit_is_refused_as_invalid_fields(
     tmp_path: Path,
 ) -> None:
     """The key-set check must reject the deleted commit key before the script
@@ -489,7 +489,7 @@ def test_a_jev_ready_frame_carrying_hyprial_commit_is_refused_as_invalid_fields(
         "'effectiveConfig':{'concurrency':10,'mode':'pool','protocolVersion':1},"
         "'typesafeSdkVersion':'0.7.0','scriptSha256':'0'*64,'startupHash':'0'*64,"
         "'credentialSource':None,"
-        "'hyprialCommit':'3137ed2ad92e5bb2c4369661d660815b63ae787b'}), flush=True)\n"
+        "'mobeCommit':'3137ed2ad92e5bb2c4369661d660815b63ae787b'}), flush=True)\n"
         "sys.stdin.read()\n",
     )
     assert "invalid fields" in str(error)

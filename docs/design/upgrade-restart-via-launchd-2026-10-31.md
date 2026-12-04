@@ -6,7 +6,7 @@
 ## 1. 决策
 
 服务管理器持有 daemon 的启动权。升级器只暂停、更新和恢复已核实的服务。
-服务管理器失败时，升级器不得回退到 `hyprial daemon start` 或直接派生 daemon。
+服务管理器失败时，升级器不得回退到 `mobe daemon start` 或直接派生 daemon。
 
 macOS 的切换顺序固定为：
 
@@ -25,11 +25,11 @@ Linux 使用同一事务，暂停和恢复分别走 `systemctl --user stop` / `s
 
 自动升级仍遵守“默认关闭、安装后等待确认”的既有政策。
 默认情况下，定时任务只安装到隔离的候选环境，不替换活动 tool，不停止 daemon；
-`hyprial daemon upgrade apply` 才执行上述切换事务。
+`mobe daemon upgrade apply` 才执行上述切换事务。
 手动 `--no-restart` 使用相同候选安装路径。
 
-Allen 2026-10-31 裁定（原话）：“默认装到隔离的候选目录，但应该允许 hyprial daemon upgrade --autoapply 实现自动升级”。
-因此增加显式开关 `hyprial daemon upgrade --autoapply`：打开后，定时任务在候选准备并预检通过后，
+Allen 2026-10-31 裁定（原话）：“默认装到隔离的候选目录，但应该允许 mobe daemon upgrade --autoapply 实现自动升级”。
+因此增加显式开关 `mobe daemon upgrade --autoapply`：打开后，定时任务在候选准备并预检通过后，
 自动执行与 `apply` 完全相同的切换事务（同一 preflight、同一 120 s 判据、同一失败回滚），
 不另设第二条切换路径。开关默认关闭，状态与当前值由 `daemon upgrade status` 报告；
 关闭开关只影响之后的定时任务，不中断正在进行的事务。
@@ -56,21 +56,21 @@ Allen 2026-10-31 裁定（原话）：“默认装到隔离的候选目录，但
 
 | 位置 | 基线行为 | 本提案的变化 |
 | --- | --- | --- |
-| `src/hyprial/shell/impl/cli/commands/common/pending_restart.py` | `uv tool install` 后调用共享重启逻辑；核实 pid、epoch、版本 | 把服务识别和暂停移到活动安装之前；增加 commit 与 Zenoh 判据 |
-| `src/hyprial/shell/impl/cli/commands/daemon/service.py` | 已安装且已归属的服务走 supervisor；归属丢失时拒绝直接启动 | 保留拒绝回退；在事务开始时冻结归属，停机后不重新分类为 unmanaged |
-| `src/hyprial/daemon/impl/operations/service.py` | launchd 重启使用 `kickstart -k`；systemd 使用 `restart` | 升级改用明确的暂停、安装、恢复阶段 |
+| `src/mobe/cli/commands/common/pending_restart.py` | `uv tool install` 后调用共享重启逻辑；核实 pid、epoch、版本 | 把服务识别和暂停移到活动安装之前；增加 commit 与 Zenoh 判据 |
+| `src/mobe/cli/commands/daemon/service.py` | 已安装且已归属的服务走 supervisor；归属丢失时拒绝直接启动 | 保留拒绝回退；在事务开始时冻结归属，停机后不重新分类为 unmanaged |
+| `src/mobe/core/app/operations/service.py` | launchd 重启使用 `kickstart -k`；systemd 使用 `restart` | 升级改用明确的暂停、安装、恢复阶段 |
 | 同上 | `_unload` 已等待服务不存在，`_load` 已对 EIO 重试 | 改为接收冻结的实际 label/path 和共享 deadline；不能只用规范 label |
 | 同上 | launchd 能按解析后的 executable / `daemon run` argv 识别自定义 label | 保留此能力；多个匹配 job 必须拒绝，不能取首个 job 继续 |
-| `src/hyprial/daemon/impl/updates/installation.py` | `git_env()` 复制 `os.environ`，再加入无交互 Git 设置 | 不归因为“此函数删除代理”；补齐代理进入 service / installer 的边界 |
-| `src/hyprial/daemon/impl/autoupdate/__init__.py` | scheduler 子进程继承 daemon 环境 | 明确自动安装的代理来源与独立协调进程 |
-| `src/hyprial/shell/impl/cli/commands/upgrade/autoupdate.py` | 定时安装不重启；apply 确认；当前状态可仅凭 pid 变化判 applied | 保留确认政策；改成核实目标 commit、实例与服务归属 |
-| `src/hyprial/daemon/impl/services/` | launchd KeepAlive；systemd Restart=always、KillMode=control-group | 停止后才修改活动安装；协调进程必须在 daemon 管理范围之外 |
+| `src/mobe/core/app/updates/installation.py` | `git_env()` 复制 `os.environ`，再加入无交互 Git 设置 | 不归因为“此函数删除代理”；补齐代理进入 service / installer 的边界 |
+| `src/mobe/core/app/autoupdate/__init__.py` | scheduler 子进程继承 daemon 环境 | 明确自动安装的代理来源与独立协调进程 |
+| `src/mobe/cli/commands/upgrade/autoupdate.py` | 定时安装不重启；apply 确认；当前状态可仅凭 pid 变化判 applied | 保留确认政策；改成核实目标 commit、实例与服务归属 |
+| `src/mobe/core/edge/services/services/` | launchd KeepAlive；systemd Restart=always、KillMode=control-group | 停止后才修改活动安装；协调进程必须在 daemon 管理范围之外 |
 
 `kickstart -k` 本身仍由 launchd 启动 daemon。
 问题是原流程在安装期间没有暂停 KeepAlive，也不能证明旧子进程已退出。
 不能把现有 supervisor 支持描述成完全缺失。
 
-当前公开命令是 `hyprial daemon upgrade [status|apply]`。
+当前公开命令是 `mobe daemon upgrade [status|apply]`。
 本文中的 autoupgrade 指 daemon 内的自动调度，不新增顶层命令或外部定时器。
 
 ## 3. 权威边界与实现职责
@@ -106,7 +106,7 @@ shell 只编排公开能力并通过 `CliResult` 输出。
 
 无论调用方是终端还是 daemon 托管的 worker，执行器都交给独立的一次性 job：
 
-- launchd：单独的 `hyprial-upgrade-<transaction-id>` job，不属于 daemon job。
+- launchd：单独的 `mobe-upgrade-<transaction-id>` job，不属于 daemon job。
 - systemd：`systemd-run --user` 创建独立 transient service / cgroup。
 - 先收到执行器的 durable 接管回执，再允许暂停 daemon。
 - 无法建立独立执行器时，在停止前报失败。
@@ -174,7 +174,7 @@ apply 读取该候选并重新 preflight，不沿用旧的进程快照。
 1. 核实安装源、确切 commit、`uv.lock` 与导出的 constraints。
 2. 保留现有 local-source / tool-dir guard，不允许写入另一个安装。
 3. 核实 manager 可访问，服务文件和父目录归当前 uid 且不可由其他用户改写。
-4. 解析真实 job 的 argv、HOME、HYPRIAL_HOME、state root 与 executable。
+4. 解析真实 job 的 argv、HOME、MOBE_HOME、state root 与 executable。
 5. 核实 serving pid 等于 manager 主进程，且只有一个匹配服务。
 6. 保存 old epoch、进程出生标识和受管子进程清单。
 7. 准备候选安装物、完整依赖与可离线使用的回滚物。
@@ -212,9 +212,9 @@ apply 读取该候选并重新 preflight，不沿用旧的进程快照。
 ### 5.1 冻结真实 job
 
 以归属检查得到的 `(gui/<uid>, label, plistPath)` 为目标。
-规范 label 是 `com.hyprial.hyprial.daemon`；
+规范 label 是 `com.hyprial.mobe.daemon`；
 历史安装可能使用 `com.hyprial.daemon` 或可归属的自定义 label。
-不得猜 label，也不得按名字包含 `hyprial` 批量操作。
+不得猜 label，也不得按名字包含 `mobe` 批量操作。
 
 服务发现必须返回全部匹配项。
 发现两个可归属的 daemon job 时，升级拒绝并列出脱敏目标。
@@ -513,8 +513,8 @@ mock 只能证明命令顺序与判定，不能代替真实服务验收。
 测试环境必须显式设置：
 
 ```text
-HOME、HYPRIAL_HOME、HARNESS_STATE_DIR、socket、UV_TOOL_DIR、UV_TOOL_BIN_DIR
-HYPRIAL_NETWORK_ISOLATED=1
+HOME、MOBE_HOME、HARNESS_STATE_DIR、socket、UV_TOOL_DIR、UV_TOOL_BIN_DIR
+MOBE_NETWORK_ISOLATED=1
 NO_PROXY=127.0.0.1,localhost,::1
 ```
 
@@ -564,7 +564,7 @@ cleanup 必须在 finally 中恢复/卸载测试 unit，并检查测试进程与
 - `contract/daemon-lifecycle/service-supervision.md`：升级的暂停/恢复例外、归属与唯一启动方；
 - CLI black-box / autoupdate status 语料：候选状态、pending 与失败结果；
 - daemon status / 日志契约：运行 commit、epoch 关联的 session-open 事实；
-- `.agents/skills/hyprial-e2e/`、运维升级说明与自动升级说明；
+- `.agents/skills/mobe-e2e/`、运维升级说明与自动升级说明；
 - `docs/design/daemon-upgrade-steps-2026-10-20.md` 的执行顺序说明；
 - ROADMAP：真实双平台升级与恢复的发版义务和证据入口。
 

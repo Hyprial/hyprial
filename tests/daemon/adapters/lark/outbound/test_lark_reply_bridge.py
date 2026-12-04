@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from hyprial.daemon.impl.adapters.lark import HarnessDelivery
-from hyprial.daemon.impl.adapters.lark.contracts.reply_bridge import LarkReplyBridgeTransport
-from hyprial.daemon.impl.inbox import (
+from mobe.core.edge.adapters.platform.lark import HarnessDelivery
+from mobe.core.edge.adapters.platform.lark.contracts.reply_bridge import LarkReplyBridgeTransport
+from mobe.core.domain.messaging.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     InboxMessage,

@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import yaml
 
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
 USER = "user:test"
 AGENT = "agent:test:machine:worker"

@@ -17,12 +17,12 @@
     ]
   },
   "headers": {
-    "requestId": "X-Hyprial-Request-Id",
-    "catalogDigest": "X-Hyprial-Catalog-Digest",
+    "requestId": "X-Mobe-Request-Id",
+    "catalogDigest": "X-Mobe-Catalog-Digest",
     "authentication": "Authorization: Bearer <server.json token>",
     "corsAllowMethods": "GET, POST, OPTIONS",
-    "corsAllowHeaders": "Authorization, Content-Type, X-Hyprial-Catalog-Digest",
-    "corsExposeHeaders": "X-Hyprial-Request-Id, X-Hyprial-Catalog-Digest",
+    "corsAllowHeaders": "Authorization, Content-Type, X-Mobe-Catalog-Digest",
+    "corsExposeHeaders": "X-Mobe-Request-Id, X-Mobe-Catalog-Digest",
     "caseInsensitive": true
   },
   "endpoints": {
@@ -234,6 +234,15 @@
     "MODEL_CONFIGURATION_CONFLICT": 409,
     "MODEL_CONFIGURATION_INCOMPLETE": 409,
     "MODEL_OPERATION_CAPACITY_EXCEEDED": 409,
+    "INTERACTIVE_KEY_CONNECTION_UNSUPPORTED": 400,
+    "TERMINAL_STILL_FINISHING": 409,
+    "TERMINAL_HOST_UNAVAILABLE": 503,
+    "TERMINAL_SOCKET_PATH_TOO_LONG": 400,
+    "RESUME_SESSION_NOT_FOUND": 404,
+    "STRICT_RESUME_FAILED": 409,
+    "RESUME_AGENT_RESTORE_FAILED": 409,
+    "AGENT_NOT_FOUND": 404,
+    "AGENT_ALREADY_RUNNING": 409,
     "MODEL_AUTH_UNAVAILABLE": 403,
     "MODEL_SESSION_BUSY": 409,
     "MODEL_RESUME_MISMATCH": 409,

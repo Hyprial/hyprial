@@ -4,10 +4,10 @@ import socket
 import time
 from pathlib import Path
 
-from hyprial.daemon.impl.org.document import parse_document
-from hyprial.daemon.impl.org.mesh import OrgContextMesh
-from hyprial.daemon.impl.org.store import OrgContextStore
-from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
+from mobe.core.domain.cells.kinds.org.document import parse_document
+from mobe.core.domain.cells.kinds.org.mesh import OrgContextMesh
+from mobe.core.domain.cells.kinds.org.store import OrgContextStore
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
 from tests.support.actor_hosts import new_actor_host
 
 

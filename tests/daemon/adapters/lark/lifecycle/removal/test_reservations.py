@@ -10,9 +10,9 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.runtime.commands import _BeginRemoval, _Reconcile
-from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from hyprial.kernel import ChannelConfiguration
+from mobe.core.edge.adapters.platform.lark.runtime.commands import _BeginRemoval, _Reconcile
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.kernel import ChannelConfiguration
 from tests.daemon.adapters.lark.lifecycle.test_lark_lifecycle_guards import (
     _Launcher,
     _SpawnGatedLauncher,
@@ -176,7 +176,7 @@ def test_caller_timeout_preserves_reservation_and_late_stop_settles() -> None:
 
 
 def test_reservation_survives_actor_generation_restart() -> None:
-    from hyprial.kernel import ActorState
+    from mobe.kernel import ActorState
 
     launcher = _Launcher()
     runtime = AdapterRuntime(launcher, ChannelConfiguration(gateways=(_gateway("app"),)))
@@ -204,7 +204,7 @@ def test_reservation_survives_actor_generation_restart() -> None:
 
 
 def test_inflight_restore_prevents_removal_before_stop_is_submitted() -> None:
-    from hyprial.daemon.impl.adapters.lark.runtime.commands import _Restore
+    from mobe.core.edge.adapters.platform.lark.runtime.commands import _Restore
 
     launcher = _SpawnGatedLauncher("app")
     runtime = AdapterRuntime(launcher, ChannelConfiguration(gateways=(_gateway("app"),)))

@@ -7,7 +7,7 @@ import json
 import pytest
 from pycrdt import Doc, Map, Text
 
-from hyprial.daemon.impl.orgfs.membership import (
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import (
     decode_vector,
     document_authors,
     local_commit,

@@ -10,7 +10,7 @@ import tempfile
 import time
 
 from tests.integration.claude_credential.bait import prepare_bait_worker
-from hyprial.identity import AgentRegistry
+from mobe.identity import AgentRegistry
 from tests.daemon.channels.mcp.lifecycle.test_mcp_channel_owner_migration_e2e import IsolatedHarness
 
 REPO = Path(__file__).resolve().parents[3]
@@ -37,9 +37,9 @@ def test_pac_default_missing_and_resident_native():
     assert uv
     node.environment = {
         "PATH": os.environ["PATH"], "HOME": str(root / "user"),
-        "HYPRIAL_HOME": str(node.home), "HARNESS_STATE_DIR": str(node.state),
-        "HYPRIAL_NODE_ID": "claudecred-host", "HYPRIAL_NETWORK_ISOLATED": "1",
-        "HYPRIAL_ZENOH_LISTEN": "", "HYPRIAL_ZENOH_CONNECT": "",
+        "MOBE_HOME": str(node.home), "HARNESS_STATE_DIR": str(node.state),
+        "MOBE_NODE_ID": "claudecred-host", "MOBE_NETWORK_ISOLATED": "1",
+        "MOBE_ZENOH_LISTEN": "", "MOBE_ZENOH_CONNECT": "",
         "NO_PROXY": "127.0.0.1,localhost,::1", "UV_CACHE_DIR": str(root / "uv-cache"),
         "UV_TOOL_DIR": str(root / "uv-tools"), "PYTHONPATH": str(REPO / "src"),
         **{f"XDG_{name}_HOME": str(root / name.lower()) for name in ("CONFIG", "CACHE", "DATA", "STATE")},
@@ -50,7 +50,7 @@ def test_pac_default_missing_and_resident_native():
     # No Keychain access: this tests only source admission, not vendor auth.
     node.state.mkdir(parents=True, exist_ok=True)
     registry = AgentRegistry(node.state / "agents.sqlite3", owner=OWNER,
-                             machine="claudecred-host", hyprial_home=node.home.resolve())
+                             machine="claudecred-host", mobe_home=node.home.resolve())
     try:
         registry.create("resident", preferred_harness="claude")
         native = Path(registry.home_receipt("resident").path) / "secrets/native/claude"
@@ -64,9 +64,9 @@ def test_pac_default_missing_and_resident_native():
     node.environment["CLAUDE_CONFIG_DIR"] = str(Path(node.environment["HOME"]) / ".claude")
     bootstrap = root / "daemon.py"
     bootstrap.write_text(audit +
-        "from hyprial.daemon.impl.harnesses import agent_sdk\n"
+        "from mobe.core.edge.adapters.harness import agent_sdk\n"
         f"agent_sdk.sdk_worker_command = lambda **kw: {(uv, 'run', '--no-project', '--python', sys.executable, 'python', str(fake))!r}\n"
-        "from hyprial.shell.impl.cli.runtime.entry import main\nmain()\n"
+        "from mobe.cli.runtime.entry import main\nmain()\n"
     )
     identity = {"actor": f"user:{OWNER}"}
     graphs = []

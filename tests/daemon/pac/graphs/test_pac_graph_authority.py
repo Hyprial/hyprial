@@ -10,23 +10,23 @@ from uuid import uuid4
 
 import pytest
 
-import hyprial.daemon.impl.pac.graphs.authority as authority_module
-import hyprial.daemon.impl.pac.graphs.authority.generation as authority_generation
-from hyprial.daemon.impl.pac.graphs.authority import (
+import mobe.core.domain.pac.graphs.authority as authority_module
+import mobe.core.domain.pac.graphs.authority.generation as authority_generation
+from mobe.core.domain.pac.graphs.authority import (
     PacGraphAuthority,
     PacGraphTimeout,
     _ActorEffect,
     _ActorEffectCompleted,
 )
-from hyprial.daemon.impl.pac.graphs.edits import add_edge, add_node, create_graph
-from hyprial.daemon.impl.pac.actors.coordinator import RuntimeObservation
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-from hyprial.daemon.impl.pac.contracts.restore import PacRestoreFacts
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.graphs.edits import add_edge, add_node, create_graph
+from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.contracts.restore import PacRestoreFacts
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
 
-OWNER = "user:hyprial-unit-owner"
+OWNER = "user:mobe-unit-owner"
 BORROWED = "agent:test:machine:wf-borrowed-adversary"
 
 
@@ -786,8 +786,8 @@ def test_legacy_delivery_lane_terminalizes_a_permanent_failure_once(
     before the port, _delivery_loop swallowed every error and retried forever.
     """
 
-    from hyprial.kernel import ipc_errors
-    from hyprial.daemon.impl.inbox.links.io import InboxIoError
+    from mobe.kernel import ipc_errors
+    from mobe.core.domain.messaging.inbox.links.io import InboxIoError
 
     database, graph_id = _graph(tmp_path)
     attempts: list[dict] = []

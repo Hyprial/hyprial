@@ -6,7 +6,7 @@ import json
 from dataclasses import dataclass
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AdapterInstanceRef,
     AuthorizedChatTarget,
     AudienceSnapshot,
@@ -22,7 +22,7 @@ APP_TOKEN = "xapp-" + "a" * 20
 
 class Credentials:
     async def resolve(self, credential_ref: str):
-        from hyprial.daemon.impl.adapters.slack import SlackCredentials
+        from mobe.core.edge.adapters.platform.slack import SlackCredentials
 
         assert credential_ref == "receiver:slack"
         return SlackCredentials(BOT_TOKEN, APP_TOKEN)

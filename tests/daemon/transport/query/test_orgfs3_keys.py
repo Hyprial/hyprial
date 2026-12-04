@@ -10,14 +10,14 @@ from fnmatch import fnmatch
 
 import pytest
 
-from hyprial.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 
 def test_orgfs3_keys_are_canonical() -> None:
     keys = KeySpace()
 
-    assert keys.orgfs3_sync("space", "node-a") == "hyprial/v1/org/fs3/sync/space/node-a"
-    assert keys.orgfs3_update("space") == "hyprial/v1/org/fs3/update/space"
+    assert keys.orgfs3_sync("space", "node-a") == "mobe/v1/org/fs3/sync/space/node-a"
+    assert keys.orgfs3_update("space") == "mobe/v1/org/fs3/update/space"
 
 
 @pytest.mark.parametrize(
@@ -49,5 +49,5 @@ def test_orgfs3_keys_are_disjoint_from_the_journal_keys() -> None:
 def test_orgfs_blob_any_is_the_handler_wildcard_of_orgfs_blob() -> None:
     keys = KeySpace()
 
-    assert keys.orgfs_blob_any() == "hyprial/v1/org/fs/blob/*"
+    assert keys.orgfs_blob_any() == "mobe/v1/org/fs/blob/*"
     assert fnmatch(keys.orgfs_blob("a" * 64), keys.orgfs_blob_any())

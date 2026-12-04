@@ -2,18 +2,18 @@
 
 Decisions (owner-approved 2026-11-20, plan sections 2 and 4.4, owner answers Q1
 (a), Q2 and Q9; PR-3):
-- ``hyprial gui --no-open --json --port <p> --stdin-stop`` runs as a child of
+- ``mobe gui --no-open --json --port <p> --stdin-stop`` runs as a child of
   this script through ``Runner.spawn`` (own session, stdin and stdout pipes,
   stderr in ``<artifacts>/gui-<epoch>.err.log``), on Linux and macOS alike.  No
   ``systemd-run``, no transient unit, no service manager: the GUI never outlives
   the script, because a closed stdin (also when the script dies) stops it.
 - The child gets the live environment (``live_environment``: the target
-  HYPRIAL_HOME / HARNESS_STATE_DIR, since ``hyprial gui`` ensures the daemon of
-  the home it resolves) without any ``HYPRIAL_GUI_*`` variable,
-  ``HYPRIAL_BACKEND_ENDPOINT`` or ``HYPRIAL_DEV_GUI_HOME``: inherited GUI
+  MOBE_HOME / HARNESS_STATE_DIR, since ``mobe gui`` ensures the daemon of
+  the home it resolves) without any ``MOBE_GUI_*`` variable,
+  ``MOBE_BACKEND_ENDPOINT`` or ``MOBE_DEV_GUI_HOME``: inherited GUI
   configuration is refused by the product (``GUI_CONFIG_CONFLICT``) or would
   pick another driver, home or grant.
-- Q9: the script owns ``HYPRIAL_GUI_LAUNCH_TTL_MS``.  Without a hold it is not
+- Q9: the script owns ``MOBE_GUI_LAUNCH_TTL_MS``.  Without a hold it is not
   set, so the product default (60 s) applies: nobody opens the GUI and the
   checks never use the grant.  With ``--gui-hold-minutes N`` it is N minutes
   capped at 10 (at least 60 s), so a person can still log in during a hold.
@@ -97,7 +97,7 @@ GUI_STOP_STEPS = (
 )
 GUI_TTL_MIN_MS = 60_000
 GUI_TTL_MAX_MS = 600_000
-GUI_ENV_DROPPED = ("HYPRIAL_BACKEND_ENDPOINT", "HYPRIAL_DEV_GUI_HOME")
+GUI_ENV_DROPPED = ("MOBE_BACKEND_ENDPOINT", "MOBE_DEV_GUI_HOME")
 
 
 class GuiMixin:
@@ -122,11 +122,11 @@ class GuiMixin:
         env = {
             key: value
             for key, value in self.live_environment().items()
-            if not key.startswith("HYPRIAL_GUI_") and key not in GUI_ENV_DROPPED
+            if not key.startswith("MOBE_GUI_") and key not in GUI_ENV_DROPPED
         }
         ttl = self.launch_ttl_ms() if grant else None
         if ttl is not None:
-            env["HYPRIAL_GUI_LAUNCH_TTL_MS"] = str(ttl)
+            env["MOBE_GUI_LAUNCH_TTL_MS"] = str(ttl)
         return env
 
     def read_target_daemon(self, label: str = "gui-pre-daemon") -> dict[str, Any] | None:
@@ -186,7 +186,7 @@ class GuiMixin:
                 command, env=self.gui_environment(), stderr_path=stderr_log
             )
         except OSError as error:
-            self.check("gui.start", FAIL, f"cannot start hyprial gui: {error}")
+            self.check("gui.start", FAIL, f"cannot start mobe gui: {error}")
             return False
         self.gui["pid"] = child.pid
         try:
@@ -237,12 +237,12 @@ class GuiMixin:
                 return None, f"first stdout line is not a JSON object: {line.strip()[:200]!r}"
             if code == 0:
                 return None, (
-                    "hyprial gui stopped (exit 0) before its startup record; "
+                    "mobe gui stopped (exit 0) before its startup record; "
                     "nothing requested a stop"
                 )
             if code is not None:
                 return None, (
-                    f"hyprial gui exited rc={code} without a startup record; "
+                    f"mobe gui exited rc={code} without a startup record; "
                     f"see {stderr_log}"
                 )
             now = self.clock.monotonic()
@@ -266,7 +266,7 @@ class GuiMixin:
                 f"runtime {runtime} of home {self.home}; stop that GUI, or run "
                 "without --gui"
             )
-        return f"hyprial gui failed: code={code} error={error!r}"
+        return f"mobe gui failed: code={code} error={error!r}"
 
     def inspect_gui(
         self, child: Any, before: dict[str, Any], stderr_log: Path

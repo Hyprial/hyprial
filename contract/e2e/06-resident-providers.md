@@ -7,12 +7,12 @@
   the local Pi `deepseek` API-key entry. All three harnesses use that one
   provider/model; ChatGPT and Anthropic subscription quotas are not inputs.
 - [REAL ENV] A real Pi skill directory exists; override it with
-  `HYPRIAL_RESIDENT_SKILL=/path/to/workspace/kanban/.claude/skills/kanban` when
+  `MOBE_RESIDENT_SKILL=/path/to/workspace/kanban/.claude/skills/kanban` when
   needed.
   **Mandatory when running from a git worktree**: the default locates the skill
   via `ROOT.parents[2]`, which silently resolves wrong under a worktree and
   surfaces as a misleading `BLOCKED preflight.pi-skill`.
-- The runner owns disposable `HYPRIAL_HOME` and `HARNESS_STATE_DIR` roots and never uses the production daemon socket.
+- The runner owns disposable `MOBE_HOME` and `HARNESS_STATE_DIR` roots and never uses the production daemon socket.
 - Pi receives a disposable Git project containing the selected skill under
   `.pi/skills/`, with explicit `--approve` project trust. The retired `--skill`
   passthrough is not used. Agent-owned model credentials are still required;
@@ -21,9 +21,9 @@
 ## Steps
 
 1. Start a real Python daemon in a temporary state root.
-2. Start Pi, Codex, and Claude resident workers through `hyprial agent start`, selecting
-   `--provider deepseek --model deepseek-flash` at the public Hyprial layer.
-3. Assert `hyprial daemon status`, schema-v1 desired state, Harness send/reply, and reply acknowledgement for each worker.
+2. Start Pi, Codex, and Claude resident workers through `mobe agent start`, selecting
+   `--provider deepseek --model deepseek-flash` at the public mobe layer.
+3. Assert `mobe daemon status`, schema-v1 desired state, Harness send/reply, and reply acknowledgement for each worker.
 4. Restart the daemon after each provider and assert desired-state recovery.
 5. For Claude, capture the session transcript before restart; after the
    daemon restarts and recovers the worker, run a second roundtrip and
@@ -41,7 +41,7 @@
   honestly declared degraded (as codex was on the PTY path) is asserted
   against that baseline instead: the send is accepted and durably queued,
   never silently dropped, and no phantom reply appears.  The runner consults
-  `hyprial.harnesses.capabilities` directly, so promotions and demotions
+  `mobe.harnesses.capabilities` directly, so promotions and demotions
   re-select the matching assertion automatically.
 - Claude and Pi must obey the explicit `harness_reply` probe. The DeepSeek
   Codex leg accepts either that tool path or the deterministic synthesized
@@ -64,11 +64,11 @@ SIGKILL recovery, same-thread context, turn interrupt, and fail-closed command
 approval):
 
 ```sh
-HYPRIAL_BIN="$(uv run --project . which hyprial)" \
+MOBE_BIN="$(uv run --project . which mobe)" \
   uv run python contract/e2e/run-codex-app-server.py
 ```
 
-Codex child-process recovery resumes the same native thread. A full hyprial daemon
+Codex child-process recovery resumes the same native thread. A full mobe daemon
 restart restores the desired worker but does not yet persist that native thread
 ID, so conversation continuity across daemon restart remains degraded and is
 declared that way in the capability table.

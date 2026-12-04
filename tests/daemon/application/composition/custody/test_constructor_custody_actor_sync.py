@@ -18,11 +18,11 @@ from types import SimpleNamespace
 
 import pytest
 
-import hyprial.daemon.impl.autoupdate.actor as autoupdate_actor
-import hyprial.daemon.impl.transport.session_actor as session_actor
-from hyprial.kernel.impl.actor_runtime import ActorSpec
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.application import DaemonApplication
+import mobe.core.app.autoupdate.actor as autoupdate_actor
+import mobe.core.edge.adapters.transport.transport.session_actor as session_actor
+from mobe.core.engine import ActorSpec
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.core.app.application import DaemonApplication
 from tests.daemon.startup.test_startup_event_reconciliation import _native_application_source
 
 
@@ -83,7 +83,7 @@ class _Host:
 def _source_root() -> Path:
     return Path(
         os.environ.get(
-            "HYPRIAL_CONSTRUCTOR_SOURCE_ROOT", Path(__file__).resolve().parents[5]
+            "MOBE_CONSTRUCTOR_SOURCE_ROOT", Path(__file__).resolve().parents[5]
         )
     )
 
@@ -132,7 +132,7 @@ def test_transport_authority_constructor_rolls_back_each_allocation_stage(
     # Self-built scheduler: the rollback must shut it down.  The factory lives
     # in the composition root and is imported lazily by the constructor.
     monkeypatch.setattr(
-        "hyprial.daemon.impl.composition.actors.create_generation_scheduler",
+        "mobe.core.app.composition.actors.create_generation_scheduler",
         lambda: scheduler,
     )
     native = SimpleNamespace(config=object())
@@ -152,7 +152,7 @@ def test_transport_authority_constructor_rolls_back_each_allocation_stage(
 
 
 def _open_transport_from_isolated_source(**dependencies):  # type: ignore[no-untyped-def]
-    source = (_source_root() / "src/hyprial/daemon/impl/application/netendpoints/endpoints.py").read_text(
+    source = (_source_root() / "src/mobe/core/app/application/netendpoints/endpoints.py").read_text(
         encoding="utf-8"
     )
     node = next(node for node in ast.parse(source).body
@@ -246,7 +246,7 @@ def test_autoupdate_constructor_rollback_and_stop_stages_are_truthful(
     failing_host = _Host(RuntimeError("lane failed"))
     monkeypatch.setattr(
         autoupdate_actor, "InProcessAutoUpdateScheduler",
-        lambda **_kwargs: SimpleNamespace(_hyprial_home=tmp_path),
+        lambda **_kwargs: SimpleNamespace(_mobe_home=tmp_path),
     )
 
     with pytest.raises(RuntimeError, match="lane failed"):
@@ -276,7 +276,7 @@ def test_autoupdate_constructor_rollback_and_stop_stages_are_truthful(
 
 def test_session_route_constructor_failure_stops_its_actor() -> None:
     source = (
-        _source_root() / "src/hyprial/daemon/impl/network/routing/session_route_coordinator.py"
+        _source_root() / "src/mobe/core/edge/adapters/transport/network/routing/session_route_coordinator.py"
     ).read_text(encoding="utf-8")
     tree = ast.parse(source)
     owner = next(

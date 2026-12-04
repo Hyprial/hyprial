@@ -19,20 +19,20 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.shell.impl.cli.commands.adapter import admin as adapter_admin
-from hyprial.shell.impl.cli.commands.adapter import authorize as adapter_authorize
+from mobe.cli.commands.adapter import admin as adapter_admin
+from mobe.cli.commands.adapter import authorize as adapter_authorize
 
-from hyprial.daemon.impl.adapters.lark.contracts.endpoint import (
+from mobe.core.edge.adapters.platform.lark.contracts.endpoint import (
     FEISHU_BASE_URL,
     LARK_BASE_URL_ENV,
     is_production_lark,
     lark_base_url,
 )
-from hyprial.daemon.impl.adapters.lark.credentials.scopes import LarkScopeClient
-from hyprial.daemon.impl.adapters.lark.outbound.sdk import LarkSdkGateway
-from hyprial.daemon.impl.adapters.lark.outbound.stream import LarkEventStream
+from mobe.core.edge.adapters.platform.lark.credentials.scopes import LarkScopeClient
+from mobe.core.edge.adapters.platform.lark.outbound.sdk import LarkSdkGateway
+from mobe.core.edge.adapters.platform.lark.outbound.stream import LarkEventStream
 
-SOURCE_DIR = Path(__file__).resolve().parents[5] / 'src/hyprial'
+SOURCE_DIR = Path(__file__).resolve().parents[5] / 'src/mobe'
 LOCAL = "http://127.0.0.1:8931"
 
 # Occurrences of the production host that are NOT network exits, each with the
@@ -40,7 +40,7 @@ LOCAL = "http://127.0.0.1:8931"
 # exhaustiveness test below, which is the point: a fourth exit added later must
 # not be able to appear silently.
 #
-# Keyed by path relative to src/hyprial.  The scan used to cover only the adapter
+# Keyed by path relative to src/mobe.  The scan used to cover only the adapter
 # package, under a name that promised the whole thing -- so an OpenAPI exit
 # opened in cli.py or daemon/ would have passed it while the name went on
 # claiming otherwise.  That is worse than having no such test, because "there
@@ -58,35 +58,35 @@ NON_EXIT_OCCURRENCES = {
     #      Not an exit -- but note it would reject a stand-in origin's
     #      authorization URL, which is a real interaction to handle when a
     #      scenario first reaches it.
-    "daemon/impl/adapters/lark/credentials/scopes.py": 3,
+    "core/edge/adapters/platform/lark/credentials/scopes.py": 3,
     # Two allowed browser verification hosts in _HOSTS. The authorization
     # service validates an SDK-returned URL but never requests either host;
     # its worker's OpenAPI inventory still uses configured_scope_client and
     # lark_base_url(), and device registration uses ACCOUNTS_DOMAIN_ENV.
-    "daemon/impl/adapters/lark/credentials/authorization/service.py": 2,
+    "core/edge/adapters/platform/lark/credentials/authorization/service.py": 2,
     # One documentation reference in a comment: the page whose error table
     # names the codes in _UNREADABLE_CHAT_CODES.  Not an exit -- this module
     # never requests that host -- and the host is spelled out on purpose,
     # because "the platform documents these codes" is a memory while a
     # citation the reviewer can open is a reading, and those three codes are
     # exactly the part of that change a reviewer has to check for themselves.
-    "daemon/impl/adapters/lark/inbound/reconcile.py": 1,
+    "core/edge/adapters/platform/lark/inbound/reconcile.py": 1,
     # This module states the default it hands out.
-    "daemon/impl/adapters/lark/contracts/endpoint.py": 2,
+    "core/edge/adapters/platform/lark/contracts/endpoint.py": 2,
     # Three documentation links in comments, naming the Lark pages that
     # specify the error codes and upload endpoints this module handles.
-    "daemon/impl/network/route_delivery.py": 3,
+    "core/edge/adapters/transport/network/route_delivery.py": 3,
     # Two documentation links in a comment, naming the official "Get chat
     # history" error-code table (feishu.cn and its larksuite.com mirror)
     # that LARK_HISTORY_CODES_PERMANENT_CHAT_GONE is sourced from.
-    "daemon/impl/adapters/lark/outbound/sdk_base.py": 2,
+    "core/edge/adapters/platform/lark/outbound/sdk_base.py": 2,
 }
 
 # Lark's other service.  The accounts / device-authorization endpoint is a
 # separate host with its own long-standing knob, exercised by E2E-011 against
 # a loopback stand-in.  Recorded here because "I checked and it is unrelated"
 # and "I never looked" are indistinguishable afterwards.
-ACCOUNTS_DOMAIN_ENV = "HYPRIAL_LARK_ACCOUNTS_DOMAIN"
+ACCOUNTS_DOMAIN_ENV = "MOBE_LARK_ACCOUNTS_DOMAIN"
 
 
 def test_the_default_is_the_vendor_host(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -177,7 +177,7 @@ def test_no_fourth_exit_can_appear_unnoticed() -> None:
 
     Wiring three of four exits and wiring four of four look identical from
     outside, and the unwired one would read as protected.  This counts them
-    instead: any new occurrence of the vendor host in the adapter has to be
+    instead: any new occurrence of the vendor host in the source tree has to be
     justified here, which forces whoever adds one to decide whether it is a
     network exit.
     """
@@ -189,10 +189,10 @@ def test_no_fourth_exit_can_appear_unnoticed() -> None:
         text = path.read_text(encoding="utf-8")
         count = text.count("open.feishu.cn") + text.count("open.larksuite.com")
         if count:
-            found[str(path.relative_to(SOURCE_DIR))] = count
+            found[path.relative_to(SOURCE_DIR).as_posix()] = count
 
     assert found == NON_EXIT_OCCURRENCES, (
-        "the production Lark host appears somewhere new in src/hyprial; if it is a "
+        "the production Lark host appears somewhere new in src/mobe; if it is a "
         "network exit it must go through lark_base_url(), and if it is not, "
         "record it in NON_EXIT_OCCURRENCES with the reason"
     )

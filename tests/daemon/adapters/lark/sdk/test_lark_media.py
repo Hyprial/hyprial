@@ -3,7 +3,7 @@
 Covers the whole loop with fakes: image/file/post stand-ins print a
 ``ref:<message_id>/<key>`` handle, expanded merge-forward children carry
 their sender (recorded display name when the identities table knows one,
-raw platform id otherwise), and ``hyprial adapter media get`` turns a printed
+raw platform id otherwise), and ``mobe adapter media get`` turns a printed
 ref back into local bytes via the adapter's own credential — loudly and
 without ever echoing SDK error text.
 """
@@ -22,20 +22,20 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark import LarkSdkGateway
-from hyprial.daemon.impl.adapters.lark.contracts.messages import (
+from mobe.core.edge.adapters.platform.lark import LarkSdkGateway
+from mobe.core.edge.adapters.platform.lark.contracts.messages import (
     LarkForwardedItem,
     media_ref,
     normalize_lark_message_content,
     normalize_merge_forward,
 )
-from hyprial.daemon.impl.adapters.lark.media.media import (
+from mobe.core.edge.adapters.platform.lark.media.media import (
     MediaFetchError,
     MediaRef,
     fetch_media,
     parse_media_ref,
 )
-from hyprial.daemon.impl.adapters.lark.state.store import LarkStateStore
+from mobe.core.edge.adapters.platform.lark.state.store import LarkStateStore
 
 ROOT = Path(__file__).resolve().parents[5]
 
@@ -381,7 +381,7 @@ class ForwardShellOnlyGateway(FakeDownloadGateway):
     def download_message_resource(
         self, message_id: str, file_key: str, *, resource_type: str
     ) -> tuple[bytes, str | None, str | None]:
-        from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
+        from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError
 
         if message_id != "om_shell":
             raise LarkApiError(
@@ -533,7 +533,7 @@ def test_fetch_media_rejects_an_unsafe_adapter_directory_name(
 def test_platform_234003_has_stable_actionable_code_without_platform_text(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
+    from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError
 
     error = LarkApiError(
         "get message resource",
@@ -572,7 +572,7 @@ def test_platform_234003_has_stable_actionable_code_without_platform_text(
 def test_resource_permission_rejections_have_stable_codes(
     tmp_path: Path, platform_code: int, stable_code: str
 ) -> None:
-    from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
+    from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError
 
     with pytest.raises(MediaFetchError) as info:
         fetch_media(
@@ -595,7 +595,7 @@ def test_resource_permission_rejections_have_stable_codes(
 def test_platform_rejection_is_summarized_without_platform_text(
     tmp_path: Path,
 ) -> None:
-    from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
+    from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError
 
     error = LarkApiError(
         "get message resource",
@@ -653,12 +653,12 @@ def _run_media_get(
 ) -> subprocess.CompletedProcess[str]:
     environment = {
         **os.environ,
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home),
     }
-    environment.pop("HYPRIAL_ZENOH_LISTEN", None)
+    environment.pop("MOBE_ZENOH_LISTEN", None)
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", "adapter", "media", "get", *arguments],
+        [sys.executable, "-m", "mobe.cli", "adapter", "media", "get", *arguments],
         cwd=ROOT,
         env=environment,
         text=True,

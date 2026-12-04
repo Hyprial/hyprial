@@ -6,7 +6,7 @@
  *   不再调用任何 adapter.pin/unpin 方法（已退役）。
  * - 绑定写入是「给 cell 增加一个 role=adapter 成员并在 cell.members 参数里指向本机
  *   adapter 配置」；新成员 ref 与 adapter 同名。解绑与幂等判断按参数里的 adapter
- *   字段匹配（`hyprial agent cell apply` 写入的成员 ref 可以与 adapter 不同名），
+ *   字段匹配（`mobe agent cell apply` 写入的成员 ref 可以与 adapter 不同名），
  *   覆盖所有 adapter 成员；解绑找不到匹配成员时抛错，不静默返回。
  * - CAS 冲突（INVALID_ARGUMENT 携带 expected/current）与目录拒绝（methodRefusal）
  *   原样抛出，页面据此发通知；只有携带 expected/current 的 INVALID_ARGUMENT 才是

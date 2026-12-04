@@ -7,7 +7,7 @@ import sys
 from types import SimpleNamespace
 from uuid import NAMESPACE_URL, uuid5
 import lark_oapi as lark
-from hyprial.daemon.impl.adapters.lark import LarkEventStream, LarkSdkGateway, normalize_sdk_event
+from mobe.core.edge.adapters.platform.lark import LarkEventStream, LarkSdkGateway, normalize_sdk_event
 
 from ..support import (
     FIXTURES,
@@ -66,7 +66,7 @@ def test_sdk_gateway_builds_generated_im_requests() -> None:
     assert reply.message_id == "om_in"
     assert json.loads(reply.request_body.content) == {"text": "hello"}
     assert reply.request_body.uuid == str(
-        uuid5(NAMESPACE_URL, "hyprial:lark-reply:om_in:command:help")
+        uuid5(NAMESPACE_URL, "mobe:lark-reply:om_in:command:help")
     )
     assert client.message.creates == []
     assert client.reaction.lists[0].reaction_type == "OnIt"
@@ -166,7 +166,7 @@ def test_default_event_stream_async_test_lifecycle_awaits_cache_cron() -> None:
 import asyncio
 import gc
 
-from hyprial.daemon.impl.adapters.lark import LarkEventStream
+from mobe.core.edge.adapters.platform.lark import LarkEventStream
 
 
 async def main() -> None:

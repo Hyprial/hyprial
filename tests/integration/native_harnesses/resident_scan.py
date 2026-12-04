@@ -1,11 +1,24 @@
-"""AST helpers for the T11 resident ownership tripwire (no inventory data here)."""
+"""AST helpers for the T11 resident ownership tripwire (no inventory data here).
+
+The frozen ledger keeps pre-relocation identities. This module owns the single
+live projection used by every current-path consumer: ``live_path`` translates a
+frozen identity with ``scripts/rename/core_layout.json`` plus three exact file
+overrides verified against the live tree, and ``live_origins`` classifies both
+the frozen identity and the projected current path to the same original
+attribution, so the frozen union, parts and historical rows stay byte-identical.
+Shared ``core/app`` landings additionally use the generated exact per-file Git
+evidence in ``scripts/rename/shared_root_sources.json``: proven non-daemon
+origins keep their attribution, everything else at a shared landing fails
+closed.
+"""
 from __future__ import annotations
 import ast
 from importlib.util import resolve_name
+import json
 from pathlib import Path
 import re
 
-_LOGIN_MODULES = {"hyprial.login", "hyprial.shell.login", "hyprial.shell.impl.login", "hyprial.shell.impl.login.flow", "hyprial.shell.impl.login.oidc"}
+_LOGIN_MODULES = {"mobe.login", "mobe.shell.login", "mobe.core.app.login", "mobe.core.app.login.flow", "mobe.core.app.login.oidc"}
 _GETTER = ast.parse('''
 def __getattr__(name: str):
     try:
@@ -109,7 +122,7 @@ def _protected_lines(source, relative, pattern):
                 if forbidden(value) or any(pattern.search(name) for name in stored):
                     protected_names.update(stored)
     lines = set()
-    package = "hyprial." + relative.removesuffix(".py").replace("/", ".")
+    package = "mobe." + relative.removesuffix(".py").replace("/", ".")
     package = package.removesuffix(".__init__") if relative.endswith("/__init__.py") else package.rsplit(".", 1)[0]
     for node in ast.walk(tree):
         if id(node) in allowed:
@@ -142,10 +155,173 @@ def _protected_lines(source, relative, pattern):
 
 
 _LOGIN_PATTERN = re.compile(
-    r"(?:from\s+hyprial\.login\s+import|import\s+hyprial\.login|from\s+hyprial\s+import\s+login|"
+    r"(?:from\s+mobe\.login\s+import|import\s+mobe\.login|from\s+mobe\s+import\s+login|"
     r"login\.json|SECRETS_DIRNAME|read_login_credential|refresh_access_token|run_login)"
 )
 _JOIN_PATTERN = re.compile(r"(?:tsnet_join|tsnet_sidecar|node\.json|TSNET_STATE_DIRNAME|run_join|install_sidecar)")
+
+_LAYOUT_PATH = Path(__file__).resolve().parents[3] / "scripts" / "rename" / "core_layout.json"
+_FILE_OVERRIDES = {
+    "daemon/impl/alias_resolver.py": "core/app/identity/impl/alias_resolver.py",
+    "daemon/impl/desired_state_io.py": "core/app/state_persistence/impl/desired_state_io.py",
+    "daemon/impl/forwarding_config.py": "core/app/configuration/impl/forwarding_config.py",
+}
+_LEGACY_OVERRIDES = {new: old for old, new in _FILE_OVERRIDES.items()}
+
+
+def _relocation_pairs() -> list[tuple[str, str]]:
+    raw = json.loads(_LAYOUT_PATH.read_text(encoding="utf-8"))
+    pairs = [
+        (old.replace(".", "/").removeprefix("mobe/"), new.replace(".", "/").removeprefix("mobe/"))
+        for old, new in raw.items()
+    ]
+    return sorted(pairs, key=lambda pair: -len(pair[0]))
+
+
+_RELOCATIONS = _relocation_pairs()
+
+
+def _landing_olds(key: str) -> list[str]:
+    best, olds = 0, []
+    for old, new in _RELOCATIONS:
+        if key == new + ".py" or key.startswith(new + "/"):
+            if len(new) > best:
+                best, olds = len(new), [old]
+            elif len(new) == best:
+                olds.append(old)
+    return olds
+
+
+def _has_landing(key: str) -> bool:
+    """True when any relocation row names a current landing for ``key``."""
+
+    return bool(_landing_olds(key))
+
+
+def ambiguous_shared_root(key: str) -> bool:
+    """Maximal landings name both daemon and non-daemon pre-image roots."""
+
+    olds = _landing_olds(key)
+    return any(old.startswith("daemon/") for old in olds) and any(
+        not old.startswith("daemon/") for old in olds
+    )
+
+
+_EXACT_SOURCES_PATH = Path(__file__).resolve().parents[3] / "scripts" / "rename" / "shared_root_sources.json"
+
+
+def exact_shared_root_document() -> dict:
+    """The generated exact Git evidence for shared-root current paths."""
+
+    return json.loads(_EXACT_SOURCES_PATH.read_text(encoding="utf-8"))
+
+
+def exact_non_daemon_sources() -> set[str]:
+    """Current paths whose exact Git evidence proves a non-daemon origin."""
+
+    document = exact_shared_root_document()
+    return set(document["non_daemon"]) | set(document["new_package_inits"])
+
+
+_EXACT_NON_DAEMON = exact_non_daemon_sources()
+
+
+def in_live_resident_scope(relative: str, origins: dict) -> bool:
+    """The one scope predicate shared by the real scan and the live-tree check.
+
+    Declared rows are always scanned. Exact non-daemon evidence only exempts
+    ambiguous shared-root paths, so a forged entry cannot cover an
+    unambiguous daemon landing; every other unclassified file at a daemon or
+    ambiguous landing, or with no landing at all, fails closed into the scan.
+    """
+
+    if relative in origins:
+        return True
+    if relative in _EXACT_NON_DAEMON and ambiguous_shared_root(relative):
+        return False
+    return (ambiguous_shared_root(relative) or legacy_path(relative).startswith("daemon/")
+            or (relative.startswith("core/") and not _has_landing(relative)))
+
+
+def live_path(key: str) -> str:
+    """Current path of a frozen pre-relocation identity (identity if unmoved)."""
+
+    if key in _FILE_OVERRIDES:
+        return _FILE_OVERRIDES[key]
+    for old, new in _RELOCATIONS:
+        if key == old + ".py" or key.startswith(old + "/"):
+            return new + key[len(old):]
+    return key
+
+
+def legacy_path(key: str) -> str:
+    """Pre-relocation identity of a current path; most specific landing wins."""
+
+    if key in _LEGACY_OVERRIDES:
+        return _LEGACY_OVERRIDES[key]
+    best: tuple[str, str] | None = None
+    for old, new in _RELOCATIONS:
+        if key == new + ".py" or key.startswith(new + "/"):
+            if best is None or len(new) > len(best[1]):
+                best = (old, new)
+    if best is None:
+        return key
+    old, new = best
+    return old + key[len(new):]
+
+
+def declared_legacy_path(key: str) -> str:
+    """Declared rows originate in daemon/impl: a merged landing namespace
+    resolves to the daemon candidate, not to the neighbour's pre-image."""
+
+    if key in _LEGACY_OVERRIDES:
+        return _LEGACY_OVERRIDES[key]
+    best: tuple[str, str] | None = None
+    for old, new in _RELOCATIONS:
+        if not old.startswith("daemon/"):
+            continue
+        if key == new + ".py" or key.startswith(new + "/"):
+            if best is None or len(new) > len(best[1]):
+                best = (old, new)
+    if best is None:
+        return legacy_path(key)
+    old, new = best
+    return old + key[len(new):]
+
+
+_USER_DELIVERY_OLD = "daemon/impl/adapters/user_delivery/"
+_USER_DELIVERY_INIT = "core/domain/messaging/user_delivery/__init__.py"
+
+
+def live_ledger_paths(origins: dict, historical: frozenset[str]) -> dict[str, str]:
+    """Project live identities, keeping the #157 replacement package distinct."""
+    retired_init = _USER_DELIVERY_OLD + "__init__.py"
+    retired_parts = {_USER_DELIVERY_OLD + name for name in ("actor.py", "ledger_actor.py", "receiver.py")}
+    if (
+        origins.get(retired_init) == ("other-original", ("src/mobe/squire/",))
+        and origins.get(_USER_DELIVERY_INIT) == ("resident", ("src/mobe/core/domain/messaging/user_delivery/",))
+        and retired_parts <= historical
+    ):
+        historical = historical | {retired_init}
+    return {old: live_path(old) for old in origins if old not in historical}
+
+
+def live_origins() -> dict:
+    """The one reconcilable projection of the frozen ledger onto current paths.
+
+    Both the frozen identity and the projected current path classify to the
+    same original (role, origins); historical rows keep their old identity.
+    """
+
+    from .resident_metadata import HISTORICAL_ROWS
+    from .test_native_resident_tripwires import NATIVE_ORIGINS
+
+    projected = dict(NATIVE_ORIGINS)
+    for old, new in live_ledger_paths(NATIVE_ORIGINS, HISTORICAL_ROWS).items():
+        if new != old and new in projected:
+            raise ValueError(f"relocation collision at {new!r}: {old!r}")
+        projected[new] = NATIVE_ORIGINS[old]
+    return projected
 
 
 def scan_sources(sources, pattern, origins):
@@ -172,32 +348,44 @@ def scan_sources(sources, pattern, origins):
 
 
 def scan_resident_offenders(src_root: Path, pattern, origins, historical):
-    """Scan all daemon inputs for classification, then the preserved resident scope."""
-    root = src_root / "hyprial"
-    sources = {path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
-               for path in sorted((root / "daemon").rglob("*.py"))}
+    """Scan current daemon inputs for classification, then the resident scope.
+
+    The live scan and the live-tree reconciliation share
+    ``in_live_resident_scope``: every projected row, every unclassified file
+    at a daemon or ambiguous shared landing without exact non-daemon Git
+    evidence, and every brand-new identity with no landing at all. Exact
+    evidence never exempts unambiguous daemon landings. Resident rows outside
+    ``daemon/`` and ``core/`` keep their own cluster scan; only current
+    identities take the missing-file check.
+    """
+    root = src_root / "mobe"
+    sources = {}
+    for top in ("daemon", "core"):
+        for path in sorted((root / top).rglob("*.py")):
+            relative = path.relative_to(root).as_posix()
+            if in_live_resident_scope(relative, origins):
+                sources[relative] = path.read_text(encoding="utf-8")
     extra_clusters = {str(Path(path).parent) for path, (role, _) in origins.items()
-                      if role == "resident" and not path.startswith("daemon/")}
+                      if role == "resident" and not path.startswith(("daemon/", "core/"))}
     for cluster in sorted(extra_clusters):
         for path in sorted((root / cluster).rglob("*.py")):
             sources[path.relative_to(root).as_posix()] = path.read_text(encoding="utf-8")
     result = scan_sources(sources, pattern, origins)
     for relative, (role, _) in origins.items():
-        if role == "resident" and relative not in sources and relative not in historical:
+        if (role == "resident" and live_path(relative) == relative
+                and relative not in sources and relative not in historical):
             result[relative] = [1]  # A moved/deleted live descendant cannot silently shrink the scan.
     return {root / path: lines for path, lines in result.items()}
 
 
 def native_scan_sources(sources, pattern):
     """Use the closed literal inventory without changing scan semantics."""
-    from .test_native_resident_tripwires import NATIVE_ORIGINS
 
-    return scan_sources(sources, pattern, NATIVE_ORIGINS)
+    return scan_sources(sources, pattern, live_origins())
 
 
 def native_resident_offenders(src_root: Path, pattern):
     """Scan all daemon inputs with the same live and historical inventory."""
     from .resident_metadata import HISTORICAL_ROWS
-    from .test_native_resident_tripwires import NATIVE_ORIGINS
 
-    return scan_resident_offenders(src_root, pattern, NATIVE_ORIGINS, HISTORICAL_ROWS)
+    return scan_resident_offenders(src_root, pattern, live_origins(), HISTORICAL_ROWS)

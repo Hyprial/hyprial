@@ -6,13 +6,13 @@ import stat
 
 import pytest
 
-from hyprial.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     AgentConfig,
     AgentConfigError,
     AgentRegistry,
     resolve_agent_runtime_context,
 )
-from hyprial.identity.impl.agents.home.readiness_checks.checks import _config_check
+from mobe.core.runtime.agent.home.readiness_checks.checks import _config_check
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 
@@ -21,9 +21,9 @@ pytestmark = pytest.mark.skipif(os.name == "nt", reason="POSIX mode regression; 
 
 @pytest.fixture
 def agent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "process-home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "process-home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "process-state"))
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
     source = tmp_path / "C"
     for name, body in (("settings.json", "{}\n"), ("AGENTS.md", "Instructions\n")):
         path = source / "native" / "pi" / name
@@ -32,7 +32,7 @@ def agent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         path.chmod(0o644)
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3",
-        owner="test-owner", machine="test-node", hyprial_home=tmp_path / "hyprial",
+        owner="test-owner", machine="test-node", mobe_home=tmp_path / "mobe",
     )
     try:
         registry.create("worker", config=AgentConfig(str(source)))
@@ -137,7 +137,7 @@ def test_readiness_refuses_existing_invalid_projection_without_writing(agent, ru
 
 
 def test_rebind_preview_lists_all_changes_and_preserves_mixed_modes(agent):
-    from hyprial.identity.impl.agents.config_rebind.projection_diff import projection_changes
+    from mobe.core.domain.cells.kinds.agent.config_rebind.projection_diff import projection_changes
 
     context = _resolve(agent)
     root = context.roots.projection_root
@@ -158,7 +158,7 @@ def test_rebind_preview_lists_all_changes_and_preserves_mixed_modes(agent):
 
 
 def test_rebind_preview_does_not_follow_linked_projection(agent, tmp_path):
-    from hyprial.identity.impl.agents.config_rebind.projection_diff import projection_changes
+    from mobe.core.domain.cells.kinds.agent.config_rebind.projection_diff import projection_changes
 
     context = _resolve(agent)
     root = context.roots.projection_root

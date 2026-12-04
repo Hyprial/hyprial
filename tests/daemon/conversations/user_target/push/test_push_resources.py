@@ -21,8 +21,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
-from hyprial.kernel import DaemonRequestError
+from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError
+from mobe.kernel import DaemonRequestError
 from tests.daemon.acceptance.acceptance_support import session
 from tests.daemon.conversations.bypass.bypass_support import boot, stored
 from tests.daemon.conversations.user_target.user_target_support import boot_with_user_agent

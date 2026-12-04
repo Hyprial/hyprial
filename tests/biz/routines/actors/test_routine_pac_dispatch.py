@@ -11,23 +11,23 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import PacError
-from hyprial.daemon.impl.pac.graphs.edits import add_node, create_graph
-from hyprial.daemon.impl.pac.graphs.reactor import PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from hyprial.biz.impl.routine.execution.pac_dispatch import (
+from mobe.identity import PacError
+from mobe.core.domain.pac.graphs.edits import add_node, create_graph
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.routine.execution.pac_dispatch import (
     STATE_RUNNING,
     PacRoutineDispatch,
     )
-from hyprial.kernel import operation_key
-from hyprial.kernel import WORK_NODE
-from hyprial.kernel import STATE_ESCALATED
-from hyprial.kernel import STATE_DONE
-from hyprial.kernel import DEADLINE_NODE
-from hyprial.biz.impl.routine.execution.registry import DEFAULT_TASK_TIMEOUT_SECONDS
-from hyprial.biz.impl.routine.execution.service import RoutineService
-from hyprial.biz.impl.routine.execution.source import SourceTask
-from hyprial.biz.impl.routine.storage.store import RoutineStore
+from mobe.kernel import operation_key
+from mobe.kernel import WORK_NODE
+from mobe.kernel import STATE_ESCALATED
+from mobe.kernel import STATE_DONE
+from mobe.kernel import DEADLINE_NODE
+from mobe.core.domain.pac.routine.execution.registry import DEFAULT_TASK_TIMEOUT_SECONDS
+from mobe.core.domain.pac.routine.execution.service import RoutineService
+from mobe.core.domain.pac.routine.execution.source import SourceTask
+from mobe.core.domain.pac.routine.storage.store import RoutineStore
 
 ROUTINE = "hq-selfdrive"
 OWNER = "agent:o:test-node:duty"
@@ -215,7 +215,7 @@ def test_one_task_is_one_activated_graph_with_a_guarded_clock(tmp_path: Path) ->
     assert message["target"] == TARGET
     assert message["sender"] == OWNER
     assert "do it" in message["text"]
-    assert f"hyprial workflow complete {graph_id} {WORK_NODE}" in message["text"]
+    assert f"mobe workflow complete {graph_id} {WORK_NODE}" in message["text"]
     assert str(node[DEADLINE_NODE].deadline_ms) in message["text"]
     assert result["state"] == STATE_RUNNING
 
@@ -628,6 +628,29 @@ def test_a_cycle_builds_a_real_graph_and_closes_it_when_the_owner_is_done(
         service.close()
 
 
+def test_paused_task_times_out_once_at_its_original_pac_deadline(tmp_path: Path) -> None:
+    task = SourceTask(uuid="pending", description="hold", tags=("route:self",))
+    service, plane, clock, _ = make_service(tmp_path, [task])
+    try:
+        service.submit_timer()
+        _wait(lambda: service.status(name=ROUTINE)["inFlight"])
+        graph_id = service.status(name=ROUTINE)["inFlight"][0]["runId"]
+        deadline = nodes(tmp_path, graph_id)[DEADLINE_NODE].deadline_ms
+        service.pause(name=ROUTINE)
+        clock.now_ms = deadline
+        assert tick(tmp_path, graph_id, clock=clock) == []
+        assert nodes(tmp_path, graph_id)[DEADLINE_NODE].deadline_ms == deadline
+        clock.now_ms += 1
+        assert [event.recipient for event in tick(tmp_path, graph_id, clock=clock)] == [ESCALATE_TO]
+        service.submit_timer()
+        _wait(lambda: service.status(name=ROUTINE)["outcomes"] == ["escalated"])
+        assert tick(tmp_path, graph_id, clock=clock) == []
+        assert service.status(name=ROUTINE)["inFlight"] == []
+        assert len(plane.queued) == len(graphs(tmp_path)) == 1
+    finally:
+        service.close()
+
+
 def test_a_settled_task_the_source_keeps_listing_does_not_trip_the_breaker(
     tmp_path: Path,
 ) -> None:
@@ -747,7 +770,7 @@ def test_what_the_migration_dropped_reaches_a_log_line(tmp_path: Path) -> None:
     finally:
         service.close()
 
-    from hyprial.daemon.impl.application.wiring import services as wiring_services_module
+    from mobe.core.app.application.wiring import services as wiring_services_module
 
     source = inspect.getsource(wiring_services_module._WiringServicesMixin)
     logged = [

@@ -1,7 +1,7 @@
 """message.send resourcePaths go through path_authz for every caller kind.
 
 The gap this closes: any socket caller could name any file the daemon can
-read (``~/.hyprial/secrets`` included) and have it uploaded to the owner's chat.
+read (``~/.mobe/secrets`` included) and have it uploaded to the owner's chat.
 """
 
 from __future__ import annotations
@@ -12,10 +12,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark import LarkSdkGateway
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.daemon.impl.user_agent import CREATED, PRESENT, run_user_agent_ensure
+from mobe.core.edge.adapters.platform.lark import LarkSdkGateway
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.domain.cells.user_agent import CREATED, PRESENT, run_user_agent_ensure
 from tests.daemon.routing.test_route_outbound import FakeChatGateway, FakeInbox, _home
 from tests.support.identity.cell_push import bind_user_agent
 
@@ -34,7 +34,7 @@ IMPOSTOR_SESSION = "session-not-kanban"
 @pytest.fixture
 def gated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     root = Path(os.path.realpath(tmp_path))
-    monkeypatch.delenv("HYPRIAL_SENDER_AUTH_MODE", raising=False)  # observe
+    monkeypatch.delenv("MOBE_SENDER_AUTH_MODE", raising=False)  # observe
     home = _home(root)
     repo = root / "repo"
     repo.mkdir()
@@ -46,7 +46,7 @@ def gated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         state_dir=state,
         socket_path=state / "daemon.sock",
         node_id="sender-mac",
-        hyprial_home=home,
+        mobe_home=home,
         owner="alice",
     **_deep_module_daemon_dependencies())
     app._inbox = FakeInbox()
@@ -56,7 +56,7 @@ def gated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         LarkSdkGateway, "from_credentials", lambda app_id, secret, **_: gateway
     )
     assert run_user_agent_ensure(app) in (CREATED, PRESENT)
-    bind_user_agent(app, "alicesmith-hyprial-e2e", default_route="py-test")
+    bind_user_agent(app, "alicesmith-mobe-e2e", default_route="py-test")
     app.handle("agent.create", {"name": ACTOR_NAME})
     app.handle(
         "session.register",
@@ -156,12 +156,12 @@ def test_session_cannot_attach_outside_its_roots(gated) -> None:
     assert error.data["reason"] == "outside-allowed-roots"
 
 
-def test_session_symlink_to_hyprial_secrets_is_refused_without_the_path(gated) -> None:
+def test_session_symlink_to_mobe_secrets_is_refused_without_the_path(gated) -> None:
     link = gated["repo"] / "creds.txt"
-    link.symlink_to(gated["home"] / "secrets" / "lark-alicesmith-hyprial-e2e.json")
+    link.symlink_to(gated["home"] / "secrets" / "lark-alicesmith-mobe-e2e.json")
 
     error = _refused(gated, _SESSION, link)
-    assert error.data["reason"] == "hyprial-home"
+    assert error.data["reason"] == "mobe-home"
     assert "path" not in error.data
     assert "secrets" not in str(error)
 
@@ -175,7 +175,7 @@ def test_unauthenticated_claim_may_attach_nothing(gated) -> None:
     assert error.data["reason"] == "caller-not-authenticated"
 
 
-def test_operator_attaches_anywhere_but_the_hyprial_home(gated) -> None:
+def test_operator_attaches_anywhere_but_the_mobe_home(gated) -> None:
     (gated["outside"] / "notes.txt").write_text("operator bytes")
 
     _ipc_send(gated["app"], _OPERATOR, gated["outside"] / "notes.txt")
@@ -184,16 +184,16 @@ def test_operator_attaches_anywhere_but_the_hyprial_home(gated) -> None:
     gated["gateway"].calls.clear()
     gated["gateway"].file_calls.clear()
     error = _refused(
-        gated, _OPERATOR, gated["home"] / "secrets" / "lark-alicesmith-hyprial-e2e.json"
+        gated, _OPERATOR, gated["home"] / "secrets" / "lark-alicesmith-mobe-e2e.json"
     )
-    assert error.data["reason"] == "hyprial-home"
+    assert error.data["reason"] == "mobe-home"
 
 
 def _assert_home_refusal_without_path(
     gated, sender: dict[str, str], path: Path
 ) -> None:
     error = _refused(gated, sender, path)
-    assert error.data["reason"] == "hyprial-home"
+    assert error.data["reason"] == "mobe-home"
     assert "path" not in error.data
     assert str(path) not in str(error)
 
@@ -223,7 +223,7 @@ def test_app_reports_symlink_escape_is_refused_without_the_path(
     gated, target_kind: str
 ) -> None:
     if target_kind == "secrets":
-        target = gated["home"] / "secrets" / "lark-alicesmith-hyprial-e2e.json"
+        target = gated["home"] / "secrets" / "lark-alicesmith-mobe-e2e.json"
     else:
         target = gated["other_app_reports"] / "private.html"
         target.write_text("other app")
@@ -267,7 +267,7 @@ def test_managed_worker_cwd_comes_from_its_harness_spec(
     # its launch spec registered.
     from dataclasses import replace
 
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.kernel import HarnessLaunchSpec
 
     app = gated["app"]
     spec = HarnessLaunchSpec(
@@ -286,7 +286,7 @@ def test_app_reports_require_the_exact_home_layout_cwd(tmp_path: Path) -> None:
     LOOKS like the layout (elsewhere on disk) or reaches it through a symlink
     from outside; only ``<home>/apps/<app>/agent-home`` itself proves it."""
 
-    from hyprial.daemon.impl.path_authz import session_attachment_policy
+    from mobe.core.edge.api.path_authz import session_attachment_policy
 
     home = (tmp_path / "home").resolve()
     real_cwd = home / "apps" / "kanban" / "agent-home"
@@ -325,7 +325,7 @@ def test_reports_root_replaced_by_a_symlink_is_not_an_attachment_root(
     reports = gated["app_reports"]
     if target_kind == "secrets":
         target_dir = home / "secrets"
-        target_file = target_dir / "lark-alicesmith-hyprial-e2e.json"
+        target_file = target_dir / "lark-alicesmith-mobe-e2e.json"
     elif target_kind == "other-agent-workspace":
         target_dir = home / "agents" / "victim" / "workspace"
         target_dir.mkdir(parents=True, exist_ok=True)
@@ -342,7 +342,7 @@ def test_reports_root_replaced_by_a_symlink_is_not_an_attachment_root(
 
     path = reports / target_file.relative_to(target_dir)
     error = _refused(gated, _APP_SESSION, path)
-    assert error.data["reason"] in {"hyprial-home", "other-agent-home"}
+    assert error.data["reason"] in {"mobe-home", "other-agent-home"}
     assert "path" not in error.data
     assert str(path) not in str(error)
 
@@ -357,7 +357,7 @@ def test_root_swapped_for_a_symlink_after_the_policy_is_built_is_not_followed(
 
     import shutil
 
-    from hyprial.daemon.impl.path_authz import (
+    from mobe.core.edge.api.path_authz import (
         PathRefused,
         read_authorized_file,
         session_attachment_policy,
@@ -391,7 +391,7 @@ def test_app_reports_hardlink_to_a_secret_is_refused_without_the_path(gated) -> 
     """The st_nlink rule also covers the app reports root (#1204): a link in
     reports to ``secrets/`` is refused, and the refusal names no path."""
 
-    secret = gated["home"] / "secrets" / "lark-alicesmith-hyprial-e2e.json"
+    secret = gated["home"] / "secrets" / "lark-alicesmith-mobe-e2e.json"
     link = gated["app_reports"] / "daily.html"
     os.link(secret, link)
 

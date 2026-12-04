@@ -36,8 +36,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.conversations import RECORDS_DATABASE, ConversationRecorder
-from hyprial.daemon.impl.conversations.record.store import (
+from mobe.core.domain.messaging.conversations import RECORDS_DATABASE, ConversationRecorder
+from mobe.core.domain.messaging.conversations.record.store import (
     SKIPPED_PREFIX,
     STATUS_GRANTED,
     STATUS_RECORDED,

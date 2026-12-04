@@ -8,21 +8,21 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.codex import (
+from mobe.core.edge.adapters.harness.codex import (
     CodexAgentHomeError,
     CodexInteractiveAppServer,
     _validate_codex_native_load,
     prepare_codex_runtime_context,
 )
-from hyprial.daemon.impl.harnesses.codex.launch.inputs import (
+from mobe.core.edge.adapters.harness.codex.launch.inputs import (
     build_codex_launch_inputs,
 )
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents.home.config import AgentConfig
-from hyprial.identity.impl.agents.runtime import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.config import AgentConfig
+from mobe.core.domain.cells.kinds.agent.runtime import (
     resolve_agent_runtime_context,
 )
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.kernel import HarnessLaunchSpec
 
 from ..support import _native_responses
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
@@ -116,19 +116,19 @@ def test_real_codex_validates_fresh_daemon_agent_home(
     codex_bin = shutil.which("codex")
     assert codex_bin is not None
     home = tmp_path / "home"
-    hyprial_home = tmp_path / "hyprial"
+    mobe_home = tmp_path / "mobe"
     state_dir = tmp_path / "state"
     source = tmp_path / "agent-config"
     workspace = tmp_path / "workspace"
     temporary = tmp_path / "tmp"
-    for path in (home, hyprial_home, state_dir, source, workspace, temporary):
+    for path in (home, mobe_home, state_dir, source, workspace, temporary):
         path.mkdir(parents=True)
     (workspace / ".git").mkdir()
     registry = AgentRegistry(
         state_dir / "agents.sqlite3",
         owner="owner",
         machine="node",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
     )
     socket_root = Path(
         tempfile.mkdtemp(
@@ -194,7 +194,7 @@ def test_real_codex_validates_fresh_daemon_agent_home(
             interactive_channel={
                 "actor": context.actor,
                 "session_ref_file": state_dir / "session-ref",
-                "hyprial_home": hyprial_home,
+                "mobe_home": mobe_home,
                 "state_dir": state_dir,
             },
             allow_legacy_home_fallback=False,
@@ -272,14 +272,14 @@ def test_native_loader_validates_portable_system_config_layer(
             model_provider="openai",
         )
 
-    from hyprial.kernel import private_metadata_violation as real_violation
+    from mobe.kernel import private_metadata_violation as real_violation
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.harnesses.codex.launch.validation.private_metadata_violation",
+        "mobe.core.edge.adapters.harness.codex.launch.validation.private_metadata_violation",
         lambda path, metadata, *, mode: real_violation(path, metadata, mode=mode),
     )
     monkeypatch.setattr(
-        "hyprial.kernel.impl.manysys.interface.posix_metadata_enforced",
+        "mobe.kernel.impl.manysys.interface.posix_metadata_enforced",
         lambda: False,
     )
     evidence = _validate_codex_native_load(

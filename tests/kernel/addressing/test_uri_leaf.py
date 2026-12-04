@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from hyprial.kernel.impl.primitives.uri import (
+from mobe.kernel.impl.primitives.uri import (
     parse_adapter_short_uri,
     is_agent_id_segment,
     is_device_id_segment,
@@ -71,15 +71,15 @@ def test_agent_id_segment_exact_boundaries(segment: str, expected: bool) -> None
     assert is_agent_id_segment(segment) is expected
 
 
-def test_routine_and_workflow_schemas_are_safe_as_first_hyprial_import() -> None:
-    """Each schema must import cleanly before any other hyprial module is loaded."""
+def test_routine_and_workflow_schemas_are_safe_as_first_mobe_import() -> None:
+    """Each schema must import cleanly before any other mobe module is loaded."""
 
-    for module in ('hyprial.biz.impl.routine.contracts.schema', 'hyprial.daemon.impl.pac.contracts.workflow'):
+    for module in ('mobe.core.domain.pac.routine.contracts.schema', 'mobe.core.domain.pac.contracts.workflow'):
         probe = subprocess.run(
             [
                 sys.executable,
                 "-c",
-                f"import {module}, sys; assert 'hyprial.daemon.impl.application' not in sys.modules",
+                f"import {module}, sys; assert 'mobe.core.app.application' not in sys.modules",
             ],
             capture_output=True,
             text=True,
@@ -90,7 +90,7 @@ def test_routine_and_workflow_schemas_are_safe_as_first_hyprial_import() -> None
 
 
 def test_daemon_identity_does_not_reexport_the_uri_surface() -> None:
-    identity = importlib.import_module("hyprial.daemon.impl.configuration.identity")
+    identity = importlib.import_module("mobe.core.app.configuration.identity")
     moved_names = {
         "ADAPTER_URI_PREFIX",
         "AGENT_URI_PREFIX",
@@ -113,8 +113,8 @@ def test_schema_first_import_guard_rejects_the_real_application_owner() -> None:
         [
             sys.executable,
             "-c",
-            "import hyprial.daemon.impl.application, sys; "
-            "assert 'hyprial.daemon.impl.application' not in sys.modules",
+            "import mobe.core.app.application, sys; "
+            "assert 'mobe.core.app.application' not in sys.modules",
         ],
         capture_output=True,
         text=True,

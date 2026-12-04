@@ -21,7 +21,7 @@ from __future__ import annotations
 import typer
 from typer._click import Context
 
-from hyprial.shell.impl.cli.commands.common.root import app
+from mobe.cli.commands.common.root import app
 
 #: Parameters with no help text, measured on this branch. Only ever lower it.
 #: 2026-09-18: squire setup --owner-key/--login-name/--machine/--machine-key
@@ -61,14 +61,14 @@ def _walk(command: object, ctx: Context) -> tuple[list[str], list[str]]:
 
 def _measure() -> tuple[list[str], list[str]]:
     root = typer.main.get_command(app)
-    return _walk(root, Context(root, info_name="hyprial"))
+    return _walk(root, Context(root, info_name="mobe"))
 
 
 def test_every_command_has_help_text() -> None:
     """Command-level help is at 100% and must stay there."""
 
     root = typer.main.get_command(app)
-    ctx = Context(root, info_name="hyprial")
+    ctx = Context(root, info_name="mobe")
     commands, _ = _walk(root, ctx)
     assert commands, "sanity: the CLI must expose commands"
 

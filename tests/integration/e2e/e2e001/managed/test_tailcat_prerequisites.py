@@ -11,10 +11,10 @@ from tests.integration.e2e.e2e001.test_e2e001_container_owner import load_runner
 def test_image_builds_current_linux_sidecar_and_labrelay():
     runner = load_runner()
     text = (runner.ROOT / "contract/e2e/docker/Dockerfile").read_text()
-    assert "COPY sidecar/hyprial-tailcat" in text
+    assert "COPY sidecar/mobe-tailcat" in text
     assert "golang:1.27.1" in text
-    assert "./cmd/hyprial-tailcat-labrelay" in text
-    assert "./cmd/hyprial-tailcat" in text
+    assert "./cmd/mobe-tailcat-labrelay" in text
+    assert "./cmd/mobe-tailcat" in text
     assert "CGO_ENABLED=0" in text
 
 
@@ -22,21 +22,21 @@ def test_container_uses_private_backend_and_owned_relay():
     runner = load_runner()
     runner._DERP.update({"host": "172.29.31.2", "derpPort": 12345, "stunPort": 12346, "insecureForTests": True})
     env = runner.container_environment(runner.NODES[0])
-    assert env["HYPRIAL_ZENOH_LISTEN"] == "unixsock-stream//data/home/net/zenoh.sock"
-    assert "HYPRIAL_ZENOH_CONNECT" not in env
-    assert env["HYPRIAL_FORWARDING"] == "on"
-    assert env["HYPRIAL_TAILCAT_BINARY"] == "/opt/hyprial/bin/hyprial-tailcat"
-    assert json.loads(env["HYPRIAL_TAILCAT_DERP"])["host"] == "172.29.31.2"
-    assert env["HYPRIAL_PEER_DISCOVERY"] == env["HYPRIAL_ZENOH_GOSSIP"] == "0"
-    assert env["HYPRIAL_USAGE_DISABLE"] == "1"
+    assert env["MOBE_ZENOH_LISTEN"] == "unixsock-stream//data/home/net/zenoh.sock"
+    assert "MOBE_ZENOH_CONNECT" not in env
+    assert env["MOBE_FORWARDING"] == "on"
+    assert env["MOBE_TAILCAT_BINARY"] == "/opt/mobe/bin/mobe-tailcat"
+    assert json.loads(env["MOBE_TAILCAT_DERP"])["host"] == "172.29.31.2"
+    assert env["MOBE_PEER_DISCOVERY"] == env["MOBE_ZENOH_GOSSIP"] == "0"
+    assert env["MOBE_USAGE_DISABLE"] == "1"
 
 
 def test_entrypoint_initializes_device_without_replacing_pid_one():
     runner = load_runner()
     text = (runner.ROOT / "contract/e2e/docker/entrypoint.sh").read_text()
     assert "ensure_device_key" in text
-    assert "device_id=os.environ[\"HYPRIAL_NODE_ID\"]" in text
-    assert "exec hyprial daemon run" in text
+    assert "device_id=os.environ[\"MOBE_NODE_ID\"]" in text
+    assert "exec mobe daemon run" in text
 
 
 @pytest.mark.parametrize("foreign", ["tcp/other-node:7447", "unixsock-stream//outside/slot-00"])
@@ -83,7 +83,7 @@ def test_org_invite_join_uses_public_lifecycle_and_stdin_only(monkeypatch):
         raise AssertionError(f"must use the public org lifecycle: {args}")
 
     def execute(argv, **kwargs):
-        assert argv == ["docker", "exec", "-i", runner.NODES[1], "hyprial", "org", "join", "-", "--json"]
+        assert argv == ["docker", "exec", "-i", runner.NODES[1], "mobe", "org", "join", "-", "--json"]
         assert invite not in str(argv)
         assert kwargs["input"] == invite
         return CompletedProcess(argv, 0, json.dumps({"ok": True, "org": name, "steps": [{"ok": True}]}), "")

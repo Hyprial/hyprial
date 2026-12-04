@@ -72,7 +72,7 @@ orgfs 9 · dispatch 6 · adapters(lark) 5 · transport 3 · squire 3 · processe
            PykkaEngine        NativeAbiEngine(Python 适配)
         (guardian+pykka)          │ 原生 ABI (§2.4)
                          ┌────────┴─────────┐
-              reference_abi.py(纯 Python)   hyprial._core.actors (PyO3，Rust 开发者交付)
+              reference_abi.py(纯 Python)   mobe._core.actors (PyO3，Rust 开发者交付)
 ```
 
 ### 2.2 业务能力层（kernel 公共面）
@@ -116,7 +116,7 @@ class ActorEngine(Protocol):
 ### 2.4 原生 ABI：Rust 开发者唯一要实现的面
 
 ```text
-hyprial._core.actors.Engine(*, policies: dict[str, (max_restarts:int, window:float, base:float, max:float, jitter:float)],
+mobe._core.actors.Engine(*, policies: dict[str, (max_restarts:int, window:float, base:float, max:float, jitter:float)],
                             jitter_seed: int | None, event_sink: Callable[[tuple], None],
                             expected_error_type: type)
   .spawn(name, handler_factory, capacity:int, profile:str, undelivered_sink|None, event_sink|None) -> actor_id:str
@@ -142,15 +142,15 @@ event tuple = (kind, actor_id, name, generation, command_type|None, code|None, d
 
 ## 3. 去持有与门禁
 
-- **定义**：只有 `src/hyprial/kernel/impl/actor_runtime/**` 与显式列名的组合根文件可以 import/构造 `ActorRuntime`、`ActorEngine`、`ActorGuardian`、`create_actor_host`、`create_engine`。组合根候选：`daemon/impl/application/wiring/*`、`daemon/impl/composition/domains.py`、CLI/MCP/worker 进程入口、`kernel/impl/log/__init__.py`。哪些进程实例化这 60 个 owner：**UNKNOWN**，P1 盘点。业务只经构造参数拿 `ActorSpawner`。
+- **定义**：只有 `src/mobe/core/engine/**` 与显式列名的组合根文件可以 import/构造 `ActorRuntime`、`ActorEngine`、`ActorGuardian`、`create_actor_host`、`create_engine`。组合根候选：`daemon/impl/application/wiring/*`、`daemon/impl/composition/domains.py`、CLI/MCP/worker 进程入口、`kernel/impl/log/__init__.py`。哪些进程实例化这 60 个 owner：**UNKNOWN**，P1 盘点。业务只经构造参数拿 `ActorSpawner`。
 - **门禁（P4）**：`tests/support/gates/actor_boundary_gate.py` 新增 AST 规则 `engine-holding`；清单 `tests/actor_engine_holding_exemptions.json`（shrinking-only，初始 64 条）；测试内手抄独立 recall 名单防扫描器失明；PAC Protocol `ActorRuntime` 改名 `PacWorkerRuntime` 消除重名。
-- **收尾（P8）**：清单归零后删除，`hyprial.kernel` 不再导出 `ActorRuntime`/`GenerationScheduler`。
+- **收尾（P8）**：清单归零后删除，`mobe.kernel` 不再导出 `ActorRuntime`/`GenerationScheduler`。
 - 现有 3 条 legacy 豁免（AgentRegistry/DaemonApplication/InboxService）针对锁式 owner，与引擎持有无关，建议不纳入（D10）。
 
 ## 4. 一致性套件
 
-- 目录 `conformance/actor_engine/`，自带 conftest/pytest.ini，`--actor-backend=pykka|reference-abi|native`。只允许 import port/contracts/policies；含 import 闭包用例，断言不加载 `hyprial.(daemon|identity|biz|shell)`。
-- Rust 开发者运行（拟定，取决于 D8）：`maturin develop -m crates/hyprial-py/Cargo.toml && uv run --python 3.12 pytest conformance/actor_engine --actor-backend=native -q`。
+- 目录 `conformance/actor_engine/`，自带 conftest/pytest.ini，`--actor-backend=pykka|reference-abi|native`。只允许 import port/contracts/policies；含 import 闭包用例，断言不加载 `mobe.(daemon|identity|biz|shell)`。
+- Rust 开发者运行（拟定，取决于 D8）：`maturin develop -m crates/mobe-py/Cargo.toml && uv run --python 3.12 pytest conformance/actor_engine --actor-backend=native -q`。
 - CI：pykka 与 reference-abi 为必过 job；native job 在 intg 上由 CI-I 规则新增；缺 `_core` 时 fail-closed，不得 skip 成绿。计时用例极小 backoff、jitter_ratio=0、连跑 3 次。
 
 | 组 | 用例 |
@@ -187,7 +187,7 @@ event tuple = (kind, actor_id, name, generation, command_type|None, code|None, d
 | B4 | lifecycle 3 + operations 2 + squire 3 + forwarding 2 + configuration/autoupdate/state_persistence | P4、P5 | 2 | 同上 |
 | B5 | identity 2 + session_actor + inbox 2 + harnesses 3 + org 2 + pac 1 | P4、P5 | 2.5 | 同上 |
 | B6 | biz 3 + kernel log writer + hooks bus；7 处 scheduler 与 48 处 EffectLane 改走 host 工厂 | P4、P5 | 1.5 | 同上 |
-| P6 | `backends/native.py` 适配 + `backends/reference_abi.py` + 后端选择 `HYPRIAL_ACTOR_BACKEND`（缺 native fail-closed） | P2、P3a | 2.5 | 与 B* |
+| P6 | `backends/native.py` 适配 + `backends/reference_abi.py` + 后端选择 `MOBE_ACTOR_BACKEND`（缺 native fail-closed） | P2、P3a | 2.5 | 与 B* |
 | P7 | 隔离模式 → 每进程一个共享引擎；附线程数、tell 延迟与全量测试证据 | B1–B6 | 1.5 | — |
 | P8 | 删兼容门面与 `runtime:` 注入参数，公共面不导出，清单归零后删除 | P7 | 1 | — |
 | P9 | 交接骨架：最小 `crates/` workspace（对齐 S1-A）、PyO3 存根、构建接线、native job | P0b、P6、D8 | 2 | 与 P7/P8 |
@@ -206,9 +206,9 @@ event tuple = (kind, actor_id, name, generation, command_type|None, code|None, d
 
 1. D1–D9 已裁定；ABI 规格获批，`ENGINE_ABI_VERSION=1` 冻结。
 2. 套件在 pykka 与 reference-abi 上连续 3 次全绿，可一条命令独立运行，import 闭包用例通过。
-3. `engine-holding` 零豁免；`hyprial.kernel` 不导出 ActorRuntime。
+3. `engine-holding` 零豁免；`mobe.kernel` 不导出 ActorRuntime。
 4. P7 共享引擎已上线，全量 `tests/` 在 pykka 上绿。
-5. `HYPRIAL_ACTOR_BACKEND=native` 缝就位，缺 `_core` fail-closed；P9 存根可 import，套件对它稳定显示红。
+5. `MOBE_ACTOR_BACKEND=native` 缝就位，缺 `_core` fail-closed；P9 存根可 import，套件对它稳定显示红。
 6. CI-I 已在 intg 落地；intg 与新 BASE 同步；Rust 工具链与平台 job 就位。
 7. 交接包：规格文档、套件运行说明、性能对照基线、术语表；不需要任何业务文档。
 
@@ -223,7 +223,7 @@ event tuple = (kind, actor_id, name, generation, command_type|None, code|None, d
 | D5 | 注入方式 | 显式构造参数注入，不用进程级全局 host |
 | D6 | 每进程一个共享引擎 | 共享（P7） |
 | D7 | 落地路径 | 去持有走 release→dev，原生部分留 intg |
-| D8 | 原生模块名与打包 | 沿用 `hyprial._core`，暴露 `actors.Engine`；是否换 maturin/拆 wheel：**UNKNOWN** |
+| D8 | 原生模块名与打包 | 沿用 `mobe._core`，暴露 `actors.Engine`；是否换 maturin/拆 wheel：**UNKNOWN** |
 | D9 | 线程模型、BaseException 语义 | 每 actor 可独立阻塞不饿死他者；BaseException 按子失败处理；pykka 现行行为 **UNKNOWN**，P1 实测 |
 | D10 | 3 条 legacy 豁免 | 不纳入 |
 | D11 | 纯 Python 参考 ABI 后端 | 提供 |
@@ -307,7 +307,7 @@ event tuple = (kind, actor_id, name, generation, command_type|None, code|None, d
 
 ### D7 落地路径 —— 已裁（Allen 2026-11-01）
 
-- 原话：「同意，实际上我准备尽快派独立开发者去完成 actor-rustify 侧的 rust 代码，完成后合入集成分支，与当前 hyprial 主开发线路不重合，rust 代码开发完后直接替换当前核心引擎」。
+- 原话：「同意，实际上我准备尽快派独立开发者去完成 actor-rustify 侧的 rust 代码，完成后合入集成分支，与当前 mobe 主开发线路不重合，rust 代码开发完后直接替换当前核心引擎」。
 - Python 侧去持有（P2–P8、B1–B6，不含原生代码）按批次走 `release/*` → dev；容器为 WIP PR #2248（`infra-ops/pre-actor-rustify` → release/v0.5.5.4）。
 - Rust 侧（crates、PyO3 模块、CI-I、native job）由独立开发者在 `intg/actor-rustify` 完成，与主开发线不重合；完成后经后端选择缝直接替换当前引擎。
 - 修订 G0 第⑭条：“内部 PR 只进 intg”改为“仅 Rust/原生代码只进 intg；不含原生代码的去持有重构走 release→dev”。周同步（release → intg）保留并执行。
@@ -321,7 +321,7 @@ Rust 开发者开工只依赖“接口 + 验收”，不依赖业务侧去持有
 | 解锁线（先做） | P1 ABI 规格冻结 → P2 端口 + PykkaEngine → P3a/P3b 一致性套件 → P6 参考 ABI + 后端选择缝 → P9 crates 骨架与 PyO3 存根 + P0a/P0b intg 同步与 CI-I | Rust 开发者 | 约 9–10 人日；P1 冻结后（约 2 天）即可开工写 Rust，套件随后分批到位 |
 | 替换线（并行） | P4 门禁 → P5 组合根 → B1–B6 去持有（含 EffectLane / 计时器收编）→ P7 共享引擎 → P8 清理 | 主线，随 release 发布 | 约 20 人日 |
 
-“直接替换当前核心引擎”的前提：替换线 P7 完成（全仓只经组合根持有引擎）+ Rust 实现在一致性套件 native 后端全绿 + 平台硬格（G0⑧）通过。替换本身是切换 `HYPRIAL_ACTOR_BACKEND` 默认值的一个小提交。
+“直接替换当前核心引擎”的前提：替换线 P7 完成（全仓只经组合根持有引擎）+ Rust 实现在一致性套件 native 后端全绿 + 平台硬格（G0⑧）通过。替换本身是切换 `MOBE_ACTOR_BACKEND` 默认值的一个小提交。
 
 ### D12 free-threading 就绪 —— 已裁（Allen 2026-11-01）
 

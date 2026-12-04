@@ -30,8 +30,8 @@ import subprocess
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents.runtime.context import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.runtime.context import (
     AgentToolProfile,
     resolve_agent_runtime_context,
 )
@@ -75,13 +75,13 @@ def _config(root: Path) -> Path:
 
 
 def _registry(tmp_path: Path) -> tuple[AgentRegistry, str, str]:
-    hyprial_home = tmp_path / "hyprial"
-    hyprial_home.mkdir(parents=True)
+    mobe_home = tmp_path / "mobe"
+    mobe_home.mkdir(parents=True)
     registry = AgentRegistry(
         tmp_path / "state" / "agents.sqlite3",
         owner="migration-owner",
         machine="migration-node",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
     )
     config = _config(tmp_path)
     registry.create(
@@ -93,7 +93,7 @@ def _registry(tmp_path: Path) -> tuple[AgentRegistry, str, str]:
         },
     )
     registry.ensure_home("worker")
-    return registry, str(tmp_path / "work"), str(hyprial_home)
+    return registry, str(tmp_path / "work"), str(mobe_home)
 
 
 def _owner_home(tmp_path: Path) -> Path:

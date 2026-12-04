@@ -17,13 +17,13 @@ so the connect set never changes while members come and go.
 
 from __future__ import annotations
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
-from hyprial.shell.impl.cli.commands.common import daemon_start
+from mobe.cli.commands.common import daemon_start
 import pytest
 
-from hyprial.daemon.impl.forwarding_config import ForwardingPolicy
-from hyprial.daemon.impl.bootstrap.discovery import (
+from mobe.core.app.configuration.impl.forwarding_config import ForwardingPolicy
+from mobe.core.app.bootstrap.discovery import (
     EndpointDiscovery,
     StaticEndpoints,
     ForwardingEndpoints,
@@ -33,12 +33,12 @@ from hyprial.daemon.impl.bootstrap.discovery import (
 
 #: The fixed slot pool this backend answers: two unix slots, assertable.
 SLOTS = (
-    "unixsock-stream/run/hyprial/slots/slot-00",
-    "unixsock-stream/run/hyprial/slots/slot-01",
+    "unixsock-stream/run/mobe/slots/slot-00",
+    "unixsock-stream/run/mobe/slots/slot-01",
 )
 #: The slots' wire ids -- what ``map-peer`` names for the socket paths.
-SLOT0_PATH = "run/hyprial/slots/slot-00"
-SLOT1_PATH = "run/hyprial/slots/slot-01"
+SLOT0_PATH = "run/mobe/slots/slot-00"
+SLOT1_PATH = "run/mobe/slots/slot-01"
 
 
 class _SlotController:
@@ -142,18 +142,18 @@ def test_forwarding_backend_close_is_daemon_owned() -> None:
 
 
 def test_daemon_owns_forwarding_backend_through_shutdown(tmp_path, monkeypatch) -> None:
-    from hyprial.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     # Coexist default: pin the discovery half off so the assertion is about
     # the injected forwarding backend alone.
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     controller = _SlotController()
     backend = ForwardingEndpoints(controller, slots=lambda: SLOTS)
     app = DaemonApplication(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state/daemon.sock",
         node_id="forward-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
         forwarding_discovery=backend,
         **_app_injections(),
@@ -172,9 +172,9 @@ def test_peer_change_rebinds_slots_and_needs_no_restart(
     rebinds a slot and leaves the connect set alone -- no session rebuild,
     no ``zenoh.forwarding.changed``, ``restartRequired`` stays False."""
 
-    from hyprial.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     controller = _SlotController()
     directory = {"owner/peer-two": "tailcat://peer-two"}
     monkeypatch.setattr(
@@ -185,7 +185,7 @@ def test_peer_change_rebinds_slots_and_needs_no_restart(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state/daemon.sock",
         node_id="forward-node",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="tester",
         forwarding_discovery=backend,
         **_app_injections(),
@@ -253,7 +253,7 @@ def test_discovery_never_replaces_configuration() -> None:
 def test_a_command_backend_supplies_arbitrary_endpoints(tmp_path) -> None:
     """The escape hatch, and what makes a mesh testable on one machine."""
 
-    from hyprial.daemon.impl.bootstrap.discovery import CommandEndpoints
+    from mobe.core.app.bootstrap.discovery import CommandEndpoints
 
     script = tmp_path / "dir.sh"
     script.write_text(
@@ -277,7 +277,7 @@ def test_a_command_backend_supplies_arbitrary_endpoints(tmp_path) -> None:
 def test_a_command_backend_that_fails_stays_silent(command) -> None:
     """Same contract as every other backend: it may not break startup."""
 
-    from hyprial.daemon.impl.bootstrap.discovery import CommandEndpoints
+    from mobe.core.app.bootstrap.discovery import CommandEndpoints
 
     assert CommandEndpoints(command).list_reachable_endpoints() == ()
 
@@ -292,9 +292,9 @@ def test_the_switch_defaults_to_on_and_a_typo_still_raises() -> None:
 
     import os
 
-    from hyprial.daemon.impl.transport import zenoh_environment_flag
+    from mobe.core.edge.adapters.transport.transport import zenoh_environment_flag
 
-    name = "HYPRIAL_TEST_DISCOVERY_FLAG"
+    name = "MOBE_TEST_DISCOVERY_FLAG"
     os.environ.pop(name, None)
     assert zenoh_environment_flag(name, default=True) is True
 
@@ -315,7 +315,7 @@ def test_the_switch_defaults_to_on_and_a_typo_still_raises() -> None:
 def test_a_node_with_no_configured_endpoints_is_not_isolated_if_discovery_finds_some() -> None:
     """The isolation warning must ask about EFFECTIVE endpoints, not configured ones."""
 
-    from hyprial.daemon.impl.bootstrap.discovery import StaticEndpoints, merge_endpoints
+    from mobe.core.app.bootstrap.discovery import StaticEndpoints, merge_endpoints
 
     configured: tuple[str, ...] = ()
     discovered = StaticEndpoints(("tcp/127.0.0.1:7801",)).list_reachable_endpoints()
@@ -328,7 +328,7 @@ def test_a_node_with_no_configured_endpoints_is_not_isolated_if_discovery_finds_
 def test_a_node_with_neither_source_really_is_isolated() -> None:
     """The other direction, so the assertion above cannot pass vacuously."""
 
-    from hyprial.daemon.impl.bootstrap.discovery import StaticEndpoints, merge_endpoints
+    from mobe.core.app.bootstrap.discovery import StaticEndpoints, merge_endpoints
 
     effective = merge_endpoints((), StaticEndpoints(()).list_reachable_endpoints())
 
@@ -342,7 +342,7 @@ def test_there_is_no_host_tailnet_to_derive_a_listen_from_any_more() -> None:
     not to an address this process could bind.
     """
 
-    from hyprial.daemon.impl import application
+    from mobe.core.app import application
 
     derived = application.DaemonApplication._derive_listen_endpoint(
         object()  # type: ignore[arg-type]
@@ -364,16 +364,16 @@ def test_the_launcher_turns_the_flags_into_a_one_launch_override() -> None:
     # body that actually writes the overrides) and owns the end of its module.
     assert "def _launch_daemon_process_locked" in launcher
 
-    assert 'environment["HYPRIAL_ZENOH_LISTEN"] = listen' in launcher
-    assert 'environment["HYPRIAL_ZENOH_CONNECT"] = connect' in launcher
+    assert 'environment["MOBE_ZENOH_LISTEN"] = listen' in launcher
+    assert 'environment["MOBE_ZENOH_CONNECT"] = connect' in launcher
 
 
 def test_init_no_longer_writes_endpoints_to_desired_state() -> None:
-    """A machine's address is not hyprial's to remember."""
+    """A machine's address is not mobe's to remember."""
 
     from pathlib import Path
 
-    source = (Path(__file__).resolve().parents[4] / 'src/hyprial/cli.py').read_text()
+    source = (Path(__file__).resolve().parents[4] / 'src/mobe/cli/__main__.py').read_text()
 
     assert "update_zenoh_endpoints(" not in source, (
         "init must not persist zenoh endpoints"
@@ -428,7 +428,7 @@ def test_forwarding_backend_last_poll_records_why_it_failed() -> None:
 
 
 def test_forwarding_status_names_each_peer_and_whether_it_was_dialed(tmp_path) -> None:
-    from hyprial.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     controller = _SlotController()
     controller.connection_telemetry = {  # type: ignore[attr-defined]
@@ -446,7 +446,7 @@ def test_forwarding_status_names_each_peer_and_whether_it_was_dialed(tmp_path) -
     app._forwarding_effective = effective
     app._forwarding_policy = ForwardingPolicy("manual", "default")
     app._forwarding_unavailable = None
-    app.hyprial_home = tmp_path
+    app.mobe_home = tmp_path
     # The session opened when only the first slot was dialed: a peer on a
     # later slot is visible, and visibly NOT dialed.
     app._forwarding_dialed = (SLOTS[0],)
@@ -469,7 +469,7 @@ def test_forwarding_status_names_each_peer_and_whether_it_was_dialed(tmp_path) -
 
 
 def test_forwarding_status_keeps_capability_absent_distinct(tmp_path) -> None:
-    from hyprial.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     controller = _SlotController()
     controller.connection_telemetry = None  # type: ignore[attr-defined]
@@ -482,7 +482,7 @@ def test_forwarding_status_keeps_capability_absent_distinct(tmp_path) -> None:
     app._forwarding_policy = ForwardingPolicy("manual", "default")
     app._forwarding_unavailable = None
     app._forwarding_dialed = ()
-    app.hyprial_home = tmp_path
+    app.mobe_home = tmp_path
 
     status = app._forwarding_status_json()
 

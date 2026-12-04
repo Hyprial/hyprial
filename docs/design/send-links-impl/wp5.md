@@ -4,7 +4,7 @@
 - 段：设计（claude / claude-opus-5-5）
 - 分支：`wp5/send-links`，base `refactor/org-structure-constrain`（WP0、WP1、WP7 已合；集成分支已有裁定 63）
 - 依据：[design-send-links-2026-10-14.md](../design-send-links-2026-10-14.md) §4.4、§4.5、§7、§8.1、§8.2、§11、§14；本目录 README 裁定 1–63（本包受约束：11、12、19、26、31、37、38、41、43、45、51、53–63）
-- 缝：`src/hyprial/daemon/impl/links/ports.py`（`SettleHint`、`IPC_MESSAGE_READ_BODY`、`IPC_MESSAGE_SETTLE_HINT`、`LinkGate.settle_hint`）。⛔ 任何子包都不改此文件。
+- 缝：`src/mobe/core/app/links/ports.py`（`SettleHint`、`IPC_MESSAGE_READ_BODY`、`IPC_MESSAGE_SETTLE_HINT`、`LinkGate.settle_hint`）。⛔ 任何子包都不改此文件。
 - 文件组：本文（总览、WP5-A、WP5-D）；[wp5c.md](wp5c.md)（WP5-C：pi、codex、claude 三个 interactive 载体）；[wp5b.md](wp5b.md)（WP5-B：interactive codex 的 thread-scoped MCP，裁定 57）。
 
 ## 结论
@@ -58,13 +58,13 @@
 | WP5-A | `wp5a/send-links` | daemon 侧契约、headless 载体、turn IPC、seq 临界区、失败重试资格、机制应答、keep 恢复场景 | WP3-A、WP4 返工 2（含裁定 63 守卫）合入集成分支 | 本文 §2–§5、§7.1–§7.6、§8 |
 | WP5-D | `wp5d/send-links` | PAC 与 routine 内部投递带 summary | WP3-A 合入 | 本文 §6、§7.7、§8 |
 | WP5-C | `wp5c/send-links` | pi attach、codex interactive、claude channel 三个适配 | WP5-A 合入 | wp5c.md |
-| WP5-B | `wp5b/send-links` | interactive codex 线程挂 `harness-bridge` MCP，能力改 native | WP5-C 合入 | wp5b.md |
+| WP5-B | `wp5b/send-links` | interactive codex 线程挂 `mobe` MCP，能力改 native | WP5-C 合入 | wp5b.md |
 
 合并顺序：`WP3-A、WP4 → {WP5-A ∥ WP5-D} → WP5-C → WP5-B`。WP5-A 与 WP5-D 文件不相交，可任意先后。WP5-C 内部三个载体文件不相交，实施者可再分 `wp5c-pi`、`wp5c-codex`、`wp5c-claude` 三条分支并行，合并次序不限。WP3-B 在 WP5-A、WP5-C、WP5-D 合入后进行（裁定 27）；集成分支合 dev 还需 WP5-B（裁定 57）。
 
 ### 1.2 各子包禁区（⛔ 改了即验收不通过）
 
-- 全部：`links/ports.py`、`links/` 下任何文件、`kernel/`、`biz/`（含 `biz/impl/turn_pulse.py` 与 WP7 消费者）、`pi_harness_bridge.ts`（WP6）、`ipc/wire.py`、`contract/`（WP8）、`dispatch/remote/__init__.py` 除 WP5-D 的那一行外。
+- 全部：`links/ports.py`、`links/` 下任何文件、`kernel/`、`biz/`（含 `biz/impl/turn_pulse.py` 与 WP7 消费者）、`pi_mobe.ts`（WP6）、`ipc/wire.py`、`contract/`（WP8）、`dispatch/remote/__init__.py` 除 WP5-D 的那一行外。
 - WP5-A：不改 `harnesses/pi/`、`harnesses/codex/`、`harnesses/carrier/codex_carrier_store.py`、`harnesses/carrier/interactive_carrier_runtime.py`、`mcp/channel/`、`shell/`、`capabilities.py`、`pac/`、`inbox/links/io.py`。
 - WP5-D：只改 §6 列出的文件。不改 `runtime/`、`harnesses/`、`hooks/`、`application/actors/sessions/`。
 - WP5-C：不改 `contract.py`、`inbox/contracts/settlement.py`、`application/actors/sessions/turns.py`、`hooks/service.py`、`runtime/`、`inbox/` 的逻辑；契约有缺口时停下报集成者，不在适配里补第二份判定。不改 `capabilities.py`（归 WP5-B）。
@@ -158,11 +158,11 @@ application/actors/sessions/turns.py（turn IPC 端；不 import contract.py，�
 pi / codex / claude 适配（WP5-C）
 ```
 
-- `contract.py` 只许 import：标准库、`hyprial.kernel`、`hyprial.daemon.impl.links.ports`、`hyprial.daemon.impl.inbox.contracts.api`、`hyprial.daemon.impl.inbox.contracts.summary`（WP3-A）。G1 机检。
-- `inbox/contracts/settlement.py` 只许 import：标准库、`hyprial.kernel`、`hyprial.daemon.impl.links.ports`、`hyprial.daemon.impl.inbox.contracts.api`。G1 机检。
+- `contract.py` 只许 import：标准库、`mobe.kernel`、`mobe.core.app.links.ports`、`mobe.core.domain.messaging.inbox.contracts.api`、`mobe.core.domain.messaging.inbox.contracts.summary`（WP3-A）。G1 机检。
+- `inbox/contracts/settlement.py` 只许 import：标准库、`mobe.kernel`、`mobe.core.app.links.ports`、`mobe.core.domain.messaging.inbox.contracts.api`。G1 机检。
 - 反方向：`links/`、`inbox/`、`application/` 不 import `harnesses.carrier`（G2）。消息权威入口不依赖载体目录。
 - harness 名：`contract.py`、`inbox/contracts/settlement.py`、`turns.py` 中不得出现 `pi_interactive`、`codex_interactive`、`claude_interactive`、`claude-channel` 等任何 runtime 或 harness 名（G7）。具体 runtime 名、启动参数、MCP 配置、hook 信号格式只属于各自适配器或 composition。
-- 层：全部在 daemon 域；kernel、identity、biz 不改；shell 只在 WP5-C/D 改两处文字与一处参数透传，且只用 `hyprial.daemon` 公共面（G6）。
+- 层：全部在 daemon 域；kernel、identity、biz 不改；shell 只在 WP5-C/D 改两处文字与一处参数透传，且只用 `mobe.daemon` 公共面（G6）。
 - 新 harness 接入只做三件事：用 `render_injection`（或 golden）渲染注入；实现 `CarrierPort` 的四个调用（Python 可用 `IpcCarrierPort`）；按现有 `session.register` 注册 interactive 会话。K8 证明不需要改 contract、links、inbox。
 
 ### 2.2 `contract.py` 公共内容
@@ -219,7 +219,7 @@ class IpcCarrierPort:       # Python 载体通用适配；方法名用本模块�
 ```
 summary: <summary>
 (intent: <intent>, kind: message, messageId: <id>, bodyBytes: <n>)
-Full body: harness_read_body("<id>") or `hyprial read <id>`. Reply with harness_reply("<id>", …); if no reply is needed, harness_ack("<id>").
+Full body: harness_read_body("<id>") or `mobe read <id>`. Reply with harness_reply("<id>", …); if no reply is needed, harness_ack("<id>").
 ```
 
 summary 为 None：首行为 `summary: (none; the sender gave no summary)`，其余不变。`kind == "notice"`：只有一行 `notice: <summary>`。
@@ -252,7 +252,7 @@ def settle_hint_for(*, pending: InboxMessage | None, gate: LinkGate | None,
 
 ### 3.1 删除
 
-- `runtime/forwards.py::_reply_and_ack`（717–743 行，`uuid5(NAMESPACE_URL, f"hyprial-agent-sdk-reply:{id}")` 的 reply）整段删除，不留兼容壳。
+- `runtime/forwards.py::_reply_and_ack`（717–743 行，`uuid5(NAMESPACE_URL, f"mobe-agent-sdk-reply:{id}")` 的 reply）整段删除，不留兼容壳。
 - `runtime/results.py` 中 254–266 行与 409–424 行两处 `try: if original.intent == "reply": … else: self._reply_and_ack(...)` 块，由 §3.2/§3.4 替换。
 - `results.py::_reply_already_settled` 改名 `_mechanism_answer_settled`，`runtime/settlement.py::_reply_already_answered` 改名 `_answer_already_committed`（`runtime/__init__.py:28` 导出同步）；两者只在 §3.4 的机制应答路径调用。
 - 门禁数据：`tests/support/gates/authority_migration.py` 第 39、40 行两条 `_reply_and_ack` 键删除；`tests/inbox_authority_exemptions.json` 中 owner 为 `DaemonEventBridge._reply_and_ack` 的两条（ack、submit）删除；`_submit_loud` 条目只改 reason 措辞。
@@ -302,8 +302,8 @@ acknowledged = (self.inbox.ack(original.recipient, original.message_id).acknowle
 
 | 例外 | 判定（全部为真） | 应答函数 | id 前缀 |
 | --- | --- | --- | --- |
-| hook 交换 | 权威 `original.intent == "request"`；`is_hook_request(original)`；`parse_agent_uri(original.sender)` 的 actor 段等于 `TURN_HOOK_CALLBACK_ACTOR`（`"_turn-hooks"`，裁定 45/51；注册守卫见裁定 63） | `_answer_hook_request` | `hyprial-turn-hook-reply:` |
-| python_worker | 权威 `original.intent == "request"`；`mechanism_of(self._harness_kind(recipient actor)) == "python_worker"`，其中 `mechanism_of(h) = support(h, headless=True, capability=HEADLESS_EXEC).mechanism`。user-proxy 的 `result` 帧属此类；`forward` 帧仍走原 forward 路径 | `_answer_mechanism_result` | `hyprial-mechanism-reply:` |
+| hook 交换 | 权威 `original.intent == "request"`；`is_hook_request(original)`；`parse_agent_uri(original.sender)` 的 actor 段等于 `TURN_HOOK_CALLBACK_ACTOR`（`"_turn-hooks"`，裁定 45/51；注册守卫见裁定 63） | `_answer_hook_request` | `mobe-turn-hook-reply:` |
+| python_worker | 权威 `original.intent == "request"`；`mechanism_of(self._harness_kind(recipient actor)) == "python_worker"`，其中 `mechanism_of(h) = support(h, headless=True, capability=HEADLESS_EXEC).mechanism`。user-proxy 的 `result` 帧属此类；`forward` 帧仍走原 forward 路径 | `_answer_mechanism_result` | `mobe-mechanism-reply:` |
 
 - `turn_delivery/protocol.py` 新增 `TURN_HOOK_CALLBACK_ACTOR`、`is_mechanism_hook_request(message) -> bool`（上表第一行三条）与 `mechanism_of`。`reconcile.py` 与 `results.py` 只调这两个函数，⛔ 不信 `delivery.hook_request` 布尔、不按 harness 名猜机制。
 - 应答消息：`message_id = str(uuid5(NAMESPACE_URL, prefix + original.message_id))`；`conversation_id = original.conversation_id`；`sender = original.recipient`、`recipient = original.sender`；`intent = "reply"`；payload `{"message": output, "replyTo": original.message_id, "origin": {"via": "daemon", "mechanism": "turn-hook" | "python_worker", "onBehalfOf": original.recipient}}`；`summary = summary_from_text(output)`（空输出时 `summary_from_text("(empty result)")`，正文仍为空串）；`idempotency_key = f"reply:{original.message_id}"`；`lifecycle = DURABLE_SERVICE`。
@@ -385,7 +385,7 @@ WP7 I2 用闭区间 `[turn.started.startedAtMs, turn.completed.endedAtMs]` 收 `
 
 - `inbox/links/io.py`：`InboxDeliveryIoAdapter.deliver(*, effect_id, sender, target, conversation_id, text, summary: str, expires_at_ms=None)`，`summary` 必填关键字，进入 `InboxMessage(..., summary=check_summary(summary, required=True))`。`user:` 目标走 `_deliver_to_user`，先校验 summary，DM 路径不变（裁定 37）。新增 `@staticmethod derive_summary(text) -> str`（即 `summary_from_text(text)`）。
 - `NotificationSender.send`（`pac/graphs/reactor.py` 的 Protocol）加必填 `summary: str`。`DaemonPacNotificationSender.send`、`WorkflowSender.send` 透传；`send_workflow_request` 远端路径不带 summary（跨节点协议不改），由接收节点 `dispatch/remote/__init__.py:748` 的 `deliver` 用 `derive_summary(text)` 生成。
-- shell `_WorkflowNotificationSender.send` 只透传收到的 summary；若须派生，只用 `hyprial.daemon` 公共导出的 `summary_from_text`。⛔ shell 不 import `hyprial.daemon.impl`（G6）。
+- shell `_WorkflowNotificationSender.send` 只透传收到的 summary；若须派生，只用 `mobe.daemon` 公共导出的 `summary_from_text`。⛔ shell 不 import `mobe.core.app`（G6）。
 - 调用点（用最终发送的文本派生，同一 idempotency key 重发时 summary 相同）：`reactor.py:483`、`reactor.py:954`、`authority/__init__.py:897`、`operations.py:55`（rework 后缀之后再派生）、`routines.py:79`、`dispatch/remote/__init__.py:748`。
 
 ## 7. 测试清单（WP5-A、WP5-D；WP5-C 见 wp5c §6，WP5-B 见 wp5b §3）
@@ -411,7 +411,7 @@ WP7 I2 用闭区间 `[turn.started.startedAtMs, turn.completed.endedAtMs]` 收 `
 | --- | --- | --- | --- |
 | G1 | `test_contract_and_settlement_import_only_allowed_modules` | AST：两文件的 import 只在 §2.1 允许表内 | `FileNotFoundError` |
 | G2 | `test_links_inbox_application_never_import_carriers` | `links/`、`inbox/`、`application/` 下无 `harnesses.carrier` import | 守护 |
-| G3 | `test_only_mechanism_functions_build_a_reply` | AST 扫 `runtime/*.py`、`harnesses/carrier/*.py`：构造 `intent="reply"` 的 `InboxMessage` 只出现在 `_answer_hook_request`、`_answer_mechanism_result` 两个函数体内；这两个函数只在 `_settle_mechanism_answer` 内被调用；`_settle_mechanism_answer` 在 `results.py` 恰被调用 2 次；`"message.reply"`、`_reply_and_ack`、`hyprial-agent-sdk-reply` 零命中 | `AssertionError`：列出 `_reply_and_ack` |
+| G3 | `test_only_mechanism_functions_build_a_reply` | AST 扫 `runtime/*.py`、`harnesses/carrier/*.py`：构造 `intent="reply"` 的 `InboxMessage` 只出现在 `_answer_hook_request`、`_answer_mechanism_result` 两个函数体内；这两个函数只在 `_settle_mechanism_answer` 内被调用；`_settle_mechanism_answer` 在 `results.py` 恰被调用 2 次；`"message.reply"`、`_reply_and_ack`、`mobe-agent-sdk-reply` 零命中 | `AssertionError`：列出 `_reply_and_ack` |
 | G7 | `test_contract_names_no_harness` | `contract.py`、`inbox/contracts/settlement.py`、`application/actors/sessions/turns.py` 不含 `pi_interactive`、`codex_interactive`、`claude_interactive`、`claude-channel`、`CARRIER_RUNTIMES` | `FileNotFoundError` |
 
 ### 7.3 headless：`tests/daemon/harnesses/carrier/headless/test_headless_carrier.py`
@@ -420,7 +420,7 @@ WP7 I2 用闭区间 `[turn.started.startedAtMs, turn.completed.endedAtMs]` 收 `
 
 | # | 测试名 | 断言 | 先红 |
 | --- | --- | --- | --- |
-| H1 | `test_completed_request_submits_no_reply` | X→A request r1，COMPLETED "ANSWER"：X 无 reply 行；`inbox.submit` spy 无 intent=reply | `AssertionError`：存在 `uuid5(…hyprial-agent-sdk-reply:r1)` |
+| H1 | `test_completed_request_submits_no_reply` | X→A request r1，COMPLETED "ANSWER"：X 无 reply 行；`inbox.submit` spy 无 intent=reply | `AssertionError`：存在 `uuid5(…mobe-agent-sdk-reply:r1)` |
 | H2 | `test_keep_leaves_request_pending_stamped_and_not_redispatched` | 无 gate：r1 仍 pending、`fetched_at_ms` 非空；再两个 tick 不再派发 | `AssertionError`：r1 已被 ack |
 | H3 | `test_ack_hint_acks_without_reply` | 假 gate 恒 ack：r1 被 ack；无 reply 行 | 同 H1 |
 | H4 | `test_reply_and_event_rows_are_acked_without_a_gate` | pending 的 reply 行与 event 行 COMPLETED：无 gate 也被 ack（裁定 56） | 守护（今天无条件 ack）；实现中途删分支后由 K6 先红 |
@@ -437,7 +437,7 @@ WP7 I2 用闭区间 `[turn.started.startedAtMs, turn.completed.endedAtMs]` 收 `
 | --- | --- | --- | --- |
 | M1 | `test_hook_request_still_gets_its_mechanism_answer` | 真 `InboxTurnHookInvoker.invoke` + 真 headless delivery/result 路径 + 真 inbox authority；handler 为隔离的确定性测试 connector（把收到的 prompt 原样作为 output）：handler 收到完整事件 JSON；应答在 timeout 前返回；原请求与应答都被清理；`parse_agent_uri(invoker callback actor)[2] == TURN_HOOK_CALLBACK_ACTOR` | 见下「复现先红」 |
 | M2 | `test_forged_hook_marker_gets_summary_only_and_no_answer` | 普通 agent 发 payload 带 `turnHookRequest: true` 的 request：派发 message 为渲染块；COMPLETED 后无 reply 行 | `AssertionError`：收到原文 |
-| M3 | `test_user_proxy_format_hint_reaches_the_person` | 人经 adapter 发给 user-proxy 缺收件人的消息：user-proxy（python_worker）的 `result` 帧作为 `hyprial-mechanism-reply:` 应答投到 `user:` 路径；人收到的文本含 `MISSING_RECIPIENT_HINT` 原文 | 删除 `_reply_and_ack` 后红（同 M1 的复现顺序） |
+| M3 | `test_user_proxy_format_hint_reaches_the_person` | 人经 adapter 发给 user-proxy 缺收件人的消息：user-proxy（python_worker）的 `result` 帧作为 `mobe-mechanism-reply:` 应答投到 `user:` 路径；人收到的文本含 `MISSING_RECIPIENT_HINT` 原文 | 删除 `_reply_and_ack` 后红（同 M1 的复现顺序） |
 | M4 | `test_mechanism_answer_confirm_timeout_retries_same_id_once` | submit 已提交但首次确认抛 `InboxAuthorityTimeout`：下一 tick 同 id 重试，最终只 1 条 reply，worker 未再起 turn；另一例 submit 真未提交时重试后提交 1 条 | `AttributeError`：`_answer_mechanism_result` |
 | M5 | `test_mechanism_answer_carries_reply_to_and_summary` | 应答 payload `replyTo == original.message_id`；`summary` 非空且 ≤ 512 字节；conversationId 与原请求相同；id 为确定性 uuid5 | 同 M4 |
 | M6 | `test_reply_or_event_to_a_mechanism_gets_no_answer` | 发给 python_worker 的 reply 行与 event 行 COMPLETED：无新 reply，按裁定 56 ack | 同 M4 |
@@ -490,7 +490,7 @@ R3（pi）、R4（codex）在 wp5c §5。
 | S3 | `test_pac_senders_pass_a_deterministic_summary` | 规划发送与 `resend_undelivered` 对同一 `(event_id, edge)` 的 summary 相同且等于 `summary_from_text(text)`；`DaemonPacNotificationSender` 原样透传 | `TypeError` |
 | S4 | `test_routine_and_remote_paths_pass_summary` | routines 投递与 `dispatch/remote` offer 投递的 inbox 行 summary 非空 | `AssertionError`：None |
 | S5 | `test_user_target_keeps_the_dm_path` | `user:` 目标走 `deliver_user`，不写 inbox 行；summary 仍校验 | 校验部分同 S1 |
-| G6 | `test_shell_workflow_sender_uses_public_face` | AST：`shell/impl/cli/commands/workflow/control.py` 不 import `hyprial.daemon.impl` | 守护 |
+| G6 | `test_shell_workflow_sender_uses_public_face` | AST：`shell/impl/cli/commands/workflow/control.py` 不 import `mobe.core.app` | 守护 |
 
 ### 7.8 需改写或删除的现有测试（WP5-A）
 
@@ -511,22 +511,22 @@ R3（pi）、R4（codex）在 wp5c §5。
 4. `uv run --with libcst==1.9.0 pytest tests/` 报真实结果；无关失败逐条列出并附实施 base 上同样失败的证明；缺 Node 24、GUI 依赖或 pi SDK 时报 BLOCKED。
 5. `uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py` 与 `… check_module_boundaries.py` 输出 `"violations": []`；`uv run ruff check .` 输出 `All checks passed!`。
 6. WP5-A 以下 grep **无输出**：
-   - `grep -rn "_reply_and_ack\|hyprial-agent-sdk-reply\|_reply_already_answered\|_reply_already_settled\|_pending_reply_results" src/hyprial`
-   - `grep -rn '"message.reply"' src/hyprial/daemon/impl/runtime src/hyprial/daemon/impl/harnesses/carrier`
-   - `grep -rn "CARRIER_RUNTIMES\|claude_interactive\|pi_interactive\|codex_interactive" src/hyprial/daemon/impl/harnesses/carrier/contract.py src/hyprial/daemon/impl/inbox/contracts/settlement.py src/hyprial/daemon/impl/application/actors/sessions/turns.py`
-   - `grep -rn "turn reports require the current claude_interactive session" src/hyprial`
-   - `grep -rn "harnesses.carrier" src/hyprial/daemon/impl/links src/hyprial/daemon/impl/inbox src/hyprial/daemon/impl/application`
-   - `git diff --name-only <base>..HEAD -- src/hyprial/daemon/impl/links src/hyprial/kernel src/hyprial/biz src/hyprial/shell src/hyprial/daemon/impl/harnesses/pi src/hyprial/daemon/impl/harnesses/codex src/hyprial/daemon/impl/mcp src/hyprial/daemon/impl/application/wiring/transport.py`
+   - `grep -rn "_reply_and_ack\|mobe-agent-sdk-reply\|_reply_already_answered\|_reply_already_settled\|_pending_reply_results" src/mobe`
+   - `grep -rn '"message.reply"' src/mobe/core/app/runtime src/mobe/core/runtime/harness/carrier`
+   - `grep -rn "CARRIER_RUNTIMES\|claude_interactive\|pi_interactive\|codex_interactive" src/mobe/core/runtime/harness/carrier/contract.py src/mobe/core/domain/messaging/inbox/contracts/settlement.py src/mobe/core/app/application/actors/sessions/turns.py`
+   - `grep -rn "turn reports require the current claude_interactive session" src/mobe`
+   - `grep -rn "harnesses.carrier" src/mobe/core/app/links src/mobe/core/domain/messaging/inbox src/mobe/core/app/application`
+   - `git diff --name-only <base>..HEAD -- src/mobe/core/app/links src/mobe/kernel src/mobe/biz src/mobe/shell src/mobe/core/edge/adapters/harness/pi src/mobe/core/edge/adapters/harness/codex src/mobe/core/edge/api/mcp src/mobe/core/app/application/wiring/transport.py`
 7. WP5-A 以下 grep **恰有输出**：
-   - `grep -c "def _answer_hook_request\|def _answer_mechanism_result" src/hyprial/daemon/impl/runtime/forwards.py` → `2`
-   - `grep -c "_settle_mechanism_answer(" src/hyprial/daemon/impl/runtime/results.py` → `3`（一处定义、两处调用）
-   - `grep -c "fetched_at_ms IS NULL" src/hyprial/daemon/impl/inbox/service/projection.py` 与 `…/inbox/authority/read.py` → 各 ≥ 1，且同文件 `grep -c "s.terminal = 0 AND s.next_attempt_ms <= ?"` ≥ 1
-   - `grep -n "completed_turn" src/hyprial/daemon/impl/inbox/contracts/ports.py` → 1 行
-   - `grep -n "def settle_hint_for" src/hyprial/daemon/impl/inbox/contracts/settlement.py` → 1 行；`grep -c "settle_hint_for" src/hyprial/daemon/impl/application/messaging/inbox_surface/queries.py src/hyprial/daemon/impl/runtime/results.py` 两文件各 ≥ 1
-   - `grep -n "_publish_lock" src/hyprial/daemon/impl/hooks/service.py` → ≥ 2 行（定义与使用）
+   - `grep -c "def _answer_hook_request\|def _answer_mechanism_result" src/mobe/core/app/runtime/forwards.py` → `2`
+   - `grep -c "_settle_mechanism_answer(" src/mobe/core/app/runtime/results.py` → `3`（一处定义、两处调用）
+   - `grep -c "fetched_at_ms IS NULL" src/mobe/core/domain/messaging/inbox/service/projection.py` 与 `…/inbox/authority/read.py` → 各 ≥ 1，且同文件 `grep -c "s.terminal = 0 AND s.next_attempt_ms <= ?"` ≥ 1
+   - `grep -n "completed_turn" src/mobe/core/domain/messaging/inbox/contracts/ports.py` → 1 行
+   - `grep -n "def settle_hint_for" src/mobe/core/domain/messaging/inbox/contracts/settlement.py` → 1 行；`grep -c "settle_hint_for" src/mobe/core/app/application/messaging/inbox_surface/queries.py src/mobe/core/app/runtime/results.py` 两文件各 ≥ 1
+   - `grep -n "_publish_lock" src/mobe/core/app/hooks/service.py` → ≥ 2 行（定义与使用）
    - `grep -c '"operation": "fetch_pending"' tests/inbox_authority_exemptions.json` 比 base 多 2
-8. WP5-D：`grep -n "summary: str" src/hyprial/daemon/impl/inbox/links/io.py` 位于 `def deliver(` 参数内；`wc -l < src/hyprial/daemon/impl/dispatch/remote/__init__.py` ≤ 1000；`git diff <base>..HEAD -- src/hyprial/daemon/impl/dispatch/remote/__init__.py | grep -c '^+[^+]'` → `1`；`grep -rn "hyprial.daemon.impl" src/hyprial/shell/impl/cli/commands/workflow/control.py` 无输出。
-9. 预算：`wc -l` 满足 §1.4/§1.5；`find src/hyprial/daemon/impl/harnesses/carrier -maxdepth 1 -type f | wc -l` → 4；`find src/hyprial/daemon/impl/inbox/contracts -maxdepth 1 -type f | wc -l` → 5；`find src/hyprial/daemon/impl/application/actors/sessions -maxdepth 1 -type f | wc -l` → 4。
+8. WP5-D：`grep -n "summary: str" src/mobe/core/domain/messaging/inbox/links/io.py` 位于 `def deliver(` 参数内；`wc -l < src/mobe/core/domain/messaging/dispatch/remote/__init__.py` ≤ 1000；`git diff <base>..HEAD -- src/mobe/core/domain/messaging/dispatch/remote/__init__.py | grep -c '^+[^+]'` → `1`；`grep -rn "mobe.core.app" src/mobe/cli/commands/workflow/control.py` 无输出。
+9. 预算：`wc -l` 满足 §1.4/§1.5；`find src/mobe/core/runtime/harness/carrier -maxdepth 1 -type f | wc -l` → 4；`find src/mobe/core/domain/messaging/inbox/contracts -maxdepth 1 -type f | wc -l` → 5；`find src/mobe/core/app/application/actors/sessions -maxdepth 1 -type f | wc -l` → 4。
 10. 先红证据：测试提交早于实现提交；在测试提交上跑第 1、2 条，失败形状与 §7 一致（守护除外）；M1/M3 按 §7.4 的三段提交顺序取证。
 11. PR 正文含 `Contract-Impact:` 与 `Skill-Impact:`（§10），`scripts/verify/check_contract_impact.py` 通过；列出净增的 authority 豁免条目与理由。
 
@@ -542,7 +542,7 @@ R3（pi）、R4（codex）在 wp5c §5。
 | `message.settle_hint` 与 fence；`_ipc_message_settle_hint` | WP3-A | 判定换成 `settle_hint_for`（A）；C 的结算 |
 | `message.read_body` 及其单条 `fetch_pending` | WP3-A | 注入里指给 agent 的路径；§3.3 的事实前提 |
 | `fetch_pending(recipient, *, message_id=…)`、`FetchPendingCommand.message_id` | WP3-A | §3.3 在其上加 `completed_turn` |
-| `inbox.contracts.summary` 与 `hyprial.daemon.summary_from_text` | WP3-A | 渲染、机制应答 summary、PAC |
+| `inbox.contracts.summary` 与 `mobe.daemon.summary_from_text` | WP3-A | 渲染、机制应答 summary、PAC |
 | `InboxMessage.summary` 三表持久化；`DaemonApplication._link_gate` | WP3-A | headless 注入；IPC 端门 |
 | `LinkAdmission`、准入后派发查询、内部 actor 保留名与注册守卫 | WP4（含返工 2、裁定 63） | 门的访问器；§3.4 身份判定的安全前提 |
 | `harness_read_body` 工具 | WP6（与 WP3-A 同批，裁定 41） | 注入末行指向的工具 |
@@ -582,24 +582,24 @@ R3（pi）、R4（codex）在 wp5c §5。
 评审 9 条阻断的事实依据均已对代码复核成立，无驳回项。以下为并入时需集成者知悉或裁定的点；正文按现行裁定与本节的落地方式写。
 
 1. **B1 依据的提交号已过期**：评审引用 WP3-A `4eb154e1a`；当前 `wp3/send-links` 为 `b616e4a58`，`queries.py:448–450` 仍对单条调用 `fetch_pending`，结论不变。
-2. **B4 的 turn 开始信号**：正文用 Claude Code `UserPromptSubmit` hook 调用现有 `hyprial.biz.impl.turn_pulse`（只换 `--signal-dir`），不改 biz。channel 推送触发的模型 turn 是否触发 `UserPromptSubmit` 为 UNKNOWN；正文以 `harness_read` 同步补报 start 兜底（wp5c §4），真实 TUI 联测 BLOCKED-on-WP8。若集成者要求更强的开始信号，需另改 hook 配置或 biz 模块。
+2. **B4 的 turn 开始信号**：正文用 Claude Code `UserPromptSubmit` hook 调用现有 `mobe.core.app.turn_pulse`（只换 `--signal-dir`），不改 biz。channel 推送触发的模型 turn 是否触发 `UserPromptSubmit` 为 UNKNOWN；正文以 `harness_read` 同步补报 start 兜底（wp5c §4），真实 TUI 联测 BLOCKED-on-WP8。若集成者要求更强的开始信号，需另改 hook 配置或 biz 模块。
 3. **B7 第 4 点对 pi 的「进程恢复保留未确认报告」**：pi 扩展没有 durable 存储；扩展进程重启即重新注册、得到新 sessionRef，旧报告必被 fence 拒绝（`SESSION_SUPERSEDED`/`STALE_SESSION`），持久化后也只能丢弃。正文规定 pi 在进程内保留并重试，扩展重启时的丢失在 R3/P10 明确记录，不冒充 headless 保证。若集成者仍要求持久：pi 在会话状态目录写 `turn-reports.json`，重启后对新会话不重放、只记诊断（改动约 +40 行 TS 与一条测试）。
 4. **B6 的身份判定依赖裁定 63**：保留名注册守卫在 WP4 返工 2 中；守卫合入前，任何人可注册 `_turn-hooks` 名伪造 hook 请求。正文把 WP4 返工 2 列为 WP5-A 的合入前置（§1.1）。
 5. **B5 去掉 runtime 白名单后的副作用**：`_record_interactive_turn_reports` 的计数从只记 claude 扩到所有 interactive 会话；`top` 的显示仍只对 claude（非目标，不改）。无冲突，仅告知。
 6. **`capabilities.py:167` 的归属**：v1 让 WP5 改注释、WP5-B 改同一处为 native；v2 全部归 WP5-B，WP5-C 不碰，避免同行冲突。
 7. **授权豁免净增 +4**：裁定 61 只批了 `fetch_pending` 两条；B6 要求机制应答保留 submit 与 ack，需要两个新 owner 各两条，替代删除的 `_reply_and_ack` 两条（净 +2）。这是裁定 58/59 的直接后果，正文照写；若集成者要求不增 owner，替代是机制应答继续用 `_reply_and_ack` 原名原 owner（但 G3 与验收第 6 条需改为允许该名）。
 8. **WP3-B 的前置**：README 写「WP3-A、WP5、WP6 合并后」。v2 建议解释为 WP5-A、WP5-C、WP5-D；WP5-B 不阻塞 WP3-B，只阻塞合 dev（裁定 57）。待集成者确认。
-9. **裁定 57 的「thread-scoped」可能不可直接实现**：interactive codex 的 thread/start 由 TUI 经 `--remote` 发出，不经 hyprial；sessionRef 在 app-server 启动后才发现（`sessions.py::_start_interactive_codex`）。wp5b §1 设第 0 步实测：方案 T（carrier 对已发现线程 `thread/resume` 带 MCP config）可行则照裁定；只有方案 P（app-server 进程级 `config_args` + 延迟读取 sessionRef）可行时，先报集成者确认再实施。
+9. **裁定 57 的「thread-scoped」可能不可直接实现**：interactive codex 的 thread/start 由 TUI 经 `--remote` 发出，不经 mobe；sessionRef 在 app-server 启动后才发现（`sessions.py::_start_interactive_codex`）。wp5b §1 设第 0 步实测：方案 T（carrier 对已发现线程 `thread/resume` 带 MCP config）可行则照裁定；只有方案 P（app-server 进程级 `config_args` + 延迟读取 sessionRef）可行时，先报集成者确认再实施。
 
 ## 10. Skill-Impact 与 Contract-Impact（交 WP8）
 
-- Skill-Impact: updated（交 WP8）。hyprial-ops skill：载体只注入 summary；正文用 `harness_read_body` 或 `hyprial read`；请求不会被自动回复，必须 `reply` 或 `ack`；轮末未回复的请求会收到提醒（WP7）。pi 与 codex interactive 说明删去「轮末自动回复」。
+- Skill-Impact: updated（交 WP8）。mobe-ops skill：载体只注入 summary；正文用 `harness_read_body` 或 `mobe read`；请求不会被自动回复，必须 `reply` 或 `ack`；轮末未回复的请求会收到提醒（WP7）。pi 与 codex interactive 说明删去「轮末自动回复」。
 - Contract-Impact（各子包 PR 正文写此行；`contract/` 同步由 WP8 承担）：
   - 新 IPC `session.turn.started`；`session.turn.ended` 新增可选 `status`、`deliveryId`，接受任何当前 interactive 会话，返回体新增 `endedAtMs`；按 `(actor, sessionRef, reportId)` 幂等。
   - `turn.started`/`turn.completed`/`turn.failed` 覆盖 interactive 载体，`collectionMethod` 为 `daemon`、`fidelity` 为 `observed`、`sender`/`conversation`/`promptExcerpt`/`outputExcerpt` 为空串。
   - 注入文本格式（§2.3）是新的人读约定，golden 在 `tests/daemon/harnesses/carrier/injection_golden.json`；WP8 决定是否搬进 `contract/`。
   - wire golden `WG-001` 的 `autoReply: true` 字段名与新语义不符；本包不改，WP8 决定。
-  - headless 回复 id 前缀 `hyprial-agent-sdk-reply:` 不再出现；机制应答改用 `hyprial-turn-hook-reply:`、`hyprial-mechanism-reply:`，payload 带 `replyTo` 与 `origin.mechanism`。
+  - headless 回复 id 前缀 `mobe-agent-sdk-reply:` 不再出现；机制应答改用 `mobe-turn-hook-reply:`、`mobe-mechanism-reply:`，payload 带 `replyTo` 与 `origin.mechanism`。
   - `message.settle_hint` 对仍 pending 的 reply/event 行答 `ack`。
   - PAC 投递行开始带 summary（`contract/pac/context/README.md` 中「PAC 投递 summary 可能为 null」由 WP8 删除）。
 
@@ -704,7 +704,7 @@ R3（pi）、R4（codex）在 wp5c §5。
 2. python_worker 例外按可信启动声明的执行机制判断，使用 `support(harness, headless=True, capability=HEADLESS_EXEC).mechanism`。不得按 harness 名猜测。`user-proxy` 的 result 帧必须进入该分支；forward 帧继续走原 forward 路径。
 3. 两个例外只在 completed、非 forward、非已处理 workflow outcome 的分支执行。普通模型结果始终走 settle_hint，不使用最终文本。reply/event 行不得触发新的机制应答链。
 4. 新应答必须带确定性 messageId、`replyTo=original.message_id`、由输出确定性派生的合法 summary，并保持原 conversationId。先确认 durable submit，再 ack 原请求。确认未知时保留同一结果/同一 id 重试，不重跑 handler 或脚本，不改成 ack。必须区分已提交后的确认超时与真正未提交。
-5. G3 改为函数级允许表：只有 `_answer_hook_request`、`_answer_mechanism_result` 能构造机制 reply；只允许上述受保护的调用点。普通模型路径的 message.reply 与旧 `hyprial-agent-sdk-reply` 前缀仍为零。§5 的无回复要求增加这 2 个机制例外，§8.6 同步调整。不得整文件豁免。
+5. G3 改为函数级允许表：只有 `_answer_hook_request`、`_answer_mechanism_result` 能构造机制 reply；只允许上述受保护的调用点。普通模型路径的 message.reply 与旧 `mobe-agent-sdk-reply` 前缀仍为零。§5 的无回复要求增加这 2 个机制例外，§8.6 同步调整。不得整文件豁免。
 6. 裁定 58 的复现必须使用真 `InboxTurnHookInvoker.invoke`、真 headless delivery/result 路径与真 inbox authority；handler 可为隔离的确定性测试 connector，不能用直接把 reply 塞进 inbox 的假 handler。验证 handler 收到完整事件 JSON，应答在 timeout 前返回，原请求与回执都清理。另测普通 sender 伪造 hook 标记时仍只收到 summary，且不生成自动回复。
 7. 增加 submit 已提交但首次确认超时的机制应答测试。重试只产生 1 条 reply，不再启动 turn。`test_user_proxy_format_hint_reaches_the_person` 必须穿过 python_worker 与用户投递边界，并检查人的提示原文。
 
@@ -770,7 +770,7 @@ R5/R6 在 WP2 未合时明确写 BLOCKED-on-WP2，不得用恒定假 gate 的通
 
 当前拟定的 contract→kernel、contract→daemon 内部协议均未跨五层。application→harnesses 是同 daemon 域内的职责倒置，B5 给出了修正规格。这种依赖不属于 kernel/biz 越层。
 
-shell 的 `_WorkflowNotificationSender` 必须只透传传入 summary。若 shell 需要派生，使用 `hyprial.daemon` 公共导出的 `summary_from_text`，不能 import `daemon.impl.inbox.contracts.summary`。biz 提醒消费者继续只用 `hyprial.daemon` 公共面。宜为本次改动的 shell/biz 文件增加 import 守护，并保留结构门、模块边界门。ports.py 不改名、不复制。
+shell 的 `_WorkflowNotificationSender` 必须只透传传入 summary。若 shell 需要派生，使用 `mobe.daemon` 公共导出的 `summary_from_text`，不能 import `daemon.impl.inbox.contracts.summary`。biz 提醒消费者继续只用 `mobe.daemon` 公共面。宜为本次改动的 shell/biz 文件增加 import 守护，并保留结构门、模块边界门。ports.py 不改名、不复制。
 
 #### [建议 A3] 完整 daemon 重启能清高水位，但必须保留同生同灭前提
 
@@ -786,7 +786,7 @@ WP5-B 仍是独立交付门，不因 WP5 自动回复已删除而视为完成。
 
 ### 11.3 自动回复调用审计
 
-命令：`grep -RnE 'message\\.reply|reply_and_ack|_settle_final|intent[[:space:]]*=[[:space:]]*"reply"|"intent":[[:space:]]*"reply"' src/hyprial --exclude-dir=__pycache__`。另查 `.reply(`、机制 result/forward 路径。
+命令：`grep -RnE 'message\\.reply|reply_and_ack|_settle_final|intent[[:space:]]*=[[:space:]]*"reply"|"intent":[[:space:]]*"reply"' src/mobe --exclude-dir=__pycache__`。另查 `.reply(`、机制 result/forward 路径。
 
 | 命中路径与调用 | 判定与动作 |
 | --- | --- |
@@ -794,7 +794,7 @@ WP5-B 仍是独立交付门，不因 WP5 自动回复已删除而视为完成。
 | `pi_harness_attach.ts:480::settleMessage`；`failOutstanding` → `completeOutstanding` → `settleMessage` | 正常最终文本、空输出与 abort 的 failure 文本共用此代答路径；全部删除 reply 分支，失败不能改为代答 |
 | `codex/carrier.py:640::_settle_finals` → `settlement.py:162::_settle_final` | 第 3 处模型代答；删除 message.reply，保留按 hint 结算 |
 | `codex/settlement.py:251::_settle_reply_unavailable` 与其中 6 个 `method="message.reply"` | 同一回复路径的判定/日志/重试参数，不是 6 个新投递入口；删除回复专用判定，保留 ack 证据处理 |
-| `shell/.../message/reply.py:34`、`mcp/server.py:165`、`mcp/channel/adapter.py:334`、`pi_harness_bridge.ts:128` | agent 显式 reply 工具；保留，summary 与工具参数由 WP6 负责 |
+| `shell/.../message/reply.py:34`、`mcp/server.py:165`、`mcp/channel/adapter.py:334`、`pi_mobe.ts:128` | agent 显式 reply 工具；保留，summary 与工具参数由 WP6 负责 |
 | `ipc/router.py:106,555`、`application/.../inbox_surface/send.py:655`；send.py:362 | IPC 登记/路由与显式 reply/replyTo 构造；保留，不是载体轮末代答。replyTo 校验与关联按裁定 39/55 |
 | `correlation/availability_loud.py:179`；runtime 的 `_submit_loud`、`_loud_harness_failure` | 自动发送的失败/无进展诊断通知；按 §1.2 保留。输出来自失败事实，不闭合原请求 |
 | `adapters/lark/outbound/sdk.py:670::_client.im.v1.message.reply` | Lark 平台的线程投递 API；不是 message.reply 载体代答，保留 |

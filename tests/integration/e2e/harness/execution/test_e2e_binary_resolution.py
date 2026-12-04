@@ -1,7 +1,7 @@
 """E2E scenarios must run the tree under test, and be able to prove it.
 
 One E2E run's provenance became undeterminable after the fact: the resolver
-picked a binary, resolved it, and returned only the path, so "which hyprial did
+picked a binary, resolved it, and returned only the path, so "which mobe did
 that run exercise" had no answer left anywhere.  Worse, its last candidate
 was ``PATH`` -- the installed production build -- selected silently.  A
 scenario could therefore pass while testing something other than the
@@ -38,7 +38,7 @@ def _resolution():
     """The module that OWNS the resolution behaviour.
 
     2026-10-16: the resolver was split out of _daemon_runner.py into
-    contract/e2e/_hyprial_resolution.py to get that file back under the 1000-line
+    contract/e2e/_mobe_resolution.py to get that file back under the 1000-line
     structural limit.  The scenarios below patch the resolver's ROOT and its view
     of PATH, so the patch belongs on the module that reads those names; patching
     them on _daemon_runner would now be a patch on a re-export that nothing reads
@@ -46,7 +46,7 @@ def _resolution():
     """
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    return importlib.import_module("contract.e2e._hyprial_resolution")
+    return importlib.import_module("contract.e2e._mobe_resolution")
 
 
 def test_missing_tree_venv_never_silently_falls_back_to_path(
@@ -55,22 +55,22 @@ def test_missing_tree_venv_never_silently_falls_back_to_path(
     """The production build on PATH must not stand in for the tree under test.
 
     Reverting to a PATH candidate makes this return a path instead of raising:
-    the scenario would then run the installed hyprial and report success.
+    the scenario would then run the installed mobe and report success.
     """
 
     runner = _runner()
     resolution = _resolution()
-    monkeypatch.setattr(resolution, "ROOT", tmp_path)  # no .venv/bin/hyprial here
-    monkeypatch.delenv("HYPRIAL_BIN", raising=False)
+    monkeypatch.setattr(resolution, "ROOT", tmp_path)  # no .venv/bin/mobe here
+    monkeypatch.delenv("MOBE_BIN", raising=False)
 
-    fake_path_hyprial = tmp_path / "usr-bin" / "hyprial"
-    fake_path_hyprial.parent.mkdir(parents=True)
-    fake_path_hyprial.write_text("#!/bin/sh\nexit 0\n")
-    fake_path_hyprial.chmod(0o755)
-    monkeypatch.setattr(resolution.shutil, "which", lambda _name: str(fake_path_hyprial))
+    fake_path_mobe = tmp_path / "usr-bin" / "mobe"
+    fake_path_mobe.parent.mkdir(parents=True)
+    fake_path_mobe.write_text("#!/bin/sh\nexit 0\n")
+    fake_path_mobe.chmod(0o755)
+    monkeypatch.setattr(resolution.shutil, "which", lambda _name: str(fake_path_mobe))
 
     with pytest.raises(AssertionError) as excinfo:
-        runner.resolve_hyprial()
+        runner.resolve_mobe()
 
     # It must not merely fail -- it must say why PATH was refused, or the next
     # person re-adds the fallback to "fix" the error.
@@ -82,7 +82,7 @@ def test_error_names_every_candidate_including_the_refused_one(
 ) -> None:
     """The message must not describe a narrower search than was performed.
 
-    The previous text named HYPRIAL_BIN and .venv only, while the resolver also
+    The previous text named MOBE_BIN and .venv only, while the resolver also
     consulted PATH -- so its reader built a two-candidate mental model of a
     three-candidate resolver, and the omitted one was the harmful one.
     """
@@ -90,16 +90,16 @@ def test_error_names_every_candidate_including_the_refused_one(
     runner = _runner()
     resolution = _resolution()
     monkeypatch.setattr(resolution, "ROOT", tmp_path)
-    monkeypatch.delenv("HYPRIAL_BIN", raising=False)
-    monkeypatch.setattr(resolution.shutil, "which", lambda _name: "/usr/local/bin/hyprial")
+    monkeypatch.delenv("MOBE_BIN", raising=False)
+    monkeypatch.setattr(resolution.shutil, "which", lambda _name: "/usr/local/bin/mobe")
 
     with pytest.raises(AssertionError) as excinfo:
-        runner.resolve_hyprial()
+        runner.resolve_mobe()
 
     message = str(excinfo.value)
-    assert "HYPRIAL_BIN" in message
+    assert "MOBE_BIN" in message
     assert ".venv" in message
-    assert "/usr/local/bin/hyprial" in message
+    assert "/usr/local/bin/mobe" in message
 
 
 def test_resolution_reports_which_candidate_won(
@@ -110,19 +110,19 @@ def test_resolution_reports_which_candidate_won(
     runner = _runner()
     resolution = _resolution()
     monkeypatch.setattr(resolution, "ROOT", tmp_path)
-    chosen = tmp_path / "explicit" / "hyprial"
+    chosen = tmp_path / "explicit" / "mobe"
     chosen.parent.mkdir(parents=True)
     chosen.write_text("#!/bin/sh\nexit 0\n")
     chosen.chmod(0o755)
-    monkeypatch.setenv("HYPRIAL_BIN", str(chosen))
+    monkeypatch.setenv("MOBE_BIN", str(chosen))
 
-    resolution = runner.resolve_hyprial()
+    resolution = runner.resolve_mobe()
 
     assert resolution.path == chosen.resolve()
-    assert resolution.source == "HYPRIAL_BIN"
+    assert resolution.source == "MOBE_BIN"
     # This particular binary is a bare shell script with no venv around it, so
     # no installer record exists to name a tree.  That is why src_dir is None
-    # here -- NOT because the binary came from HYPRIAL_BIN.  The earlier version of
+    # here -- NOT because the binary came from MOBE_BIN.  The earlier version of
     # this test asserted the same value for the opposite reason, and that
     # reading is what shipped the defect: the resolver used the candidate's
     # name as a proxy for whether a tree existed, and refused to look.
@@ -140,11 +140,11 @@ def _plant_editable_install(venv: Path, tree: Path, *, python: str = "3.12") -> 
     nothing about the installer.
     """
 
-    binary = venv / "bin" / "hyprial"
+    binary = venv / "bin" / "mobe"
     binary.parent.mkdir(parents=True, exist_ok=True)
     binary.write_text("#!/bin/sh\nexit 0\n")
     binary.chmod(0o755)
-    dist_info = venv / "lib" / f"python{python}" / "site-packages" / "hyprial-0.4.2.dist-info"
+    dist_info = venv / "lib" / f"python{python}" / "site-packages" / "mobe-0.4.2.dist-info"
     dist_info.mkdir(parents=True, exist_ok=True)
     (dist_info / "direct_url.json").write_text(
         json.dumps({"url": tree.as_uri(), "dir_info": {"editable": True}}),
@@ -153,12 +153,12 @@ def _plant_editable_install(venv: Path, tree: Path, *, python: str = "3.12") -> 
     return binary
 
 
-def test_hyprial_bin_pointing_into_a_checkout_is_given_its_tree(
+def test_mobe_bin_pointing_into_a_checkout_is_given_its_tree(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The layout CI actually uses must resolve to the checkout under test.
 
-    ``HYPRIAL_BIN`` in the workflow is ``$GITHUB_WORKSPACE/.venv/bin/hyprial`` -- a
+    ``MOBE_BIN`` in the workflow is ``$GITHUB_WORKSPACE/.venv/bin/mobe`` -- a
     venv built from the very checkout whose SHA the run declares.  Deciding
     src_dir from the candidate's name refused that tree, so every scenario
     that declared a SHA failed on a guard that had the answer available and
@@ -171,11 +171,11 @@ def test_hyprial_bin_pointing_into_a_checkout_is_given_its_tree(
     tree = tmp_path / "workspace"
     tree.mkdir()
     binary = _plant_editable_install(tree / ".venv", tree)
-    monkeypatch.setenv("HYPRIAL_BIN", str(binary))
+    monkeypatch.setenv("MOBE_BIN", str(binary))
 
-    resolution = runner.resolve_hyprial()
+    resolution = runner.resolve_mobe()
 
-    assert resolution.source == "HYPRIAL_BIN"
+    assert resolution.source == "MOBE_BIN"
     assert resolution.src_dir == tree
     assert "editable install recorded by" in resolution.src_reason
 
@@ -197,13 +197,13 @@ def test_a_non_editable_install_is_not_treated_as_the_tree(
     tree.mkdir()
     venv = tmp_path / "elsewhere" / ".venv"
     binary = _plant_editable_install(venv, tree)
-    record = next(venv.glob("lib/python*/site-packages/hyprial-*.dist-info/direct_url.json"))
+    record = next(venv.glob("lib/python*/site-packages/mobe-*.dist-info/direct_url.json"))
     record.write_text(
         json.dumps({"url": tree.as_uri(), "dir_info": {}}), encoding="utf-8"
     )
-    monkeypatch.setenv("HYPRIAL_BIN", str(binary))
+    monkeypatch.setenv("MOBE_BIN", str(binary))
 
-    resolution = runner.resolve_hyprial()
+    resolution = runner.resolve_mobe()
 
     assert resolution.src_dir is None
     assert "non-editable" in resolution.src_reason
@@ -220,26 +220,26 @@ def test_the_refusal_carries_what_was_looked_for(
     """
 
     runner = _runner()
-    monkeypatch.setenv("HYPRIAL_E2E_EXPECT_SHA", "c" * 40)
-    resolution = runner.HYPRIALResolution(
-        path=Path("/tmp/hyprial"),
-        source="HYPRIAL_BIN",
+    monkeypatch.setenv("MOBE_E2E_EXPECT_SHA", "c" * 40)
+    resolution = runner.MOBEResolution(
+        path=Path("/tmp/mobe"),
+        source="MOBE_BIN",
         src_dir=None,
         tree_head=None,
-        src_reason="no hyprial-*.dist-info under /tmp/venv",
+        src_reason="no mobe-*.dist-info under /tmp/venv",
     )
 
     with pytest.raises(AssertionError) as excinfo:
         runner.assert_tree_matches_declared_sha(resolution)
 
-    assert "no hyprial-*.dist-info under /tmp/venv" in str(excinfo.value)
+    assert "no mobe-*.dist-info under /tmp/venv" in str(excinfo.value)
 
 
 def test_declared_sha_mismatch_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     runner = _runner()
-    monkeypatch.setenv("HYPRIAL_E2E_EXPECT_SHA", "0" * 40)
-    resolution = runner.HYPRIALResolution(
-        path=Path("/tmp/hyprial"),
+    monkeypatch.setenv("MOBE_E2E_EXPECT_SHA", "0" * 40)
+    resolution = runner.MOBEResolution(
+        path=Path("/tmp/mobe"),
         source="tree .venv",
         src_dir=Path("/tmp/tree"),
         tree_head="a" * 40,
@@ -260,16 +260,16 @@ def test_declared_sha_check_fails_when_its_subject_is_unobservable(
     """
 
     runner = _runner()
-    monkeypatch.setenv("HYPRIAL_E2E_EXPECT_SHA", "a" * 40)
+    monkeypatch.setenv("MOBE_E2E_EXPECT_SHA", "a" * 40)
 
-    no_tree = runner.HYPRIALResolution(
-        path=Path("/tmp/hyprial"), source="HYPRIAL_BIN", src_dir=None, tree_head=None
+    no_tree = runner.MOBEResolution(
+        path=Path("/tmp/mobe"), source="MOBE_BIN", src_dir=None, tree_head=None
     )
     with pytest.raises(AssertionError, match="no source tree"):
         runner.assert_tree_matches_declared_sha(no_tree)
 
-    unreadable = runner.HYPRIALResolution(
-        path=Path("/tmp/hyprial"),
+    unreadable = runner.MOBEResolution(
+        path=Path("/tmp/mobe"),
         source="tree .venv",
         src_dir=Path("/tmp/tree"),
         tree_head=None,
@@ -278,60 +278,60 @@ def test_declared_sha_check_fails_when_its_subject_is_unobservable(
         runner.assert_tree_matches_declared_sha(unreadable)
 
 
-def test_hyprial_executable_records_provenance_for_every_scenario(
+def test_mobe_executable_records_provenance_for_every_scenario(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Provenance must not depend on each scenario remembering to ask for it.
 
-    Twenty scenarios call hyprial_executable(); routing the record through it is
-    what makes "which hyprial ran" answerable without editing all twenty.
+    Twenty scenarios call mobe_executable(); routing the record through it is
+    what makes "which mobe ran" answerable without editing all twenty.
     """
 
     runner = _runner()
     resolution = _resolution()
     monkeypatch.setattr(resolution, "_RECORDED_RESOLUTION", None)
-    chosen = tmp_path / "bin" / "hyprial"
+    chosen = tmp_path / "bin" / "mobe"
     chosen.parent.mkdir(parents=True)
     chosen.write_text("#!/bin/sh\nexit 0\n")
     chosen.chmod(0o755)
-    monkeypatch.setenv("HYPRIAL_BIN", str(chosen))
-    monkeypatch.delenv("HYPRIAL_E2E_EXPECT_SHA", raising=False)
+    monkeypatch.setenv("MOBE_BIN", str(chosen))
+    monkeypatch.delenv("MOBE_E2E_EXPECT_SHA", raising=False)
     monkeypatch.delenv("GITHUB_SHA", raising=False)
 
-    runner.hyprial_executable()
+    runner.mobe_executable()
 
     printed = capsys.readouterr().out
-    assert "hyprial-under-test" in printed
+    assert "mobe-under-test" in printed
     assert f"path={chosen.resolve()}" in printed
-    assert "source=HYPRIAL_BIN" in printed
+    assert "source=MOBE_BIN" in printed
 
 
-def test_hyprial_executable_enforces_a_declared_sha(
+def test_mobe_executable_enforces_a_declared_sha(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The assertion has to sit on the path scenarios actually take."""
 
     runner = _runner()
-    chosen = tmp_path / "bin" / "hyprial"
+    chosen = tmp_path / "bin" / "mobe"
     chosen.parent.mkdir(parents=True)
     chosen.write_text("#!/bin/sh\nexit 0\n")
     chosen.chmod(0o755)
-    monkeypatch.setenv("HYPRIAL_BIN", str(chosen))
-    monkeypatch.setenv("HYPRIAL_E2E_EXPECT_SHA", "b" * 40)
+    monkeypatch.setenv("MOBE_BIN", str(chosen))
+    monkeypatch.setenv("MOBE_E2E_EXPECT_SHA", "b" * 40)
 
     with pytest.raises(AssertionError, match="cannot be checked"):
-        runner.hyprial_executable()
+        runner.mobe_executable()
 
 
 def test_declaring_no_sha_is_a_noop(monkeypatch: pytest.MonkeyPatch) -> None:
     """Local runs declare nothing; the check must not invent a requirement."""
 
     runner = _runner()
-    monkeypatch.delenv("HYPRIAL_E2E_EXPECT_SHA", raising=False)
+    monkeypatch.delenv("MOBE_E2E_EXPECT_SHA", raising=False)
     monkeypatch.delenv("GITHUB_SHA", raising=False)
 
     runner.assert_tree_matches_declared_sha(
-        runner.HYPRIALResolution(
-            path=Path("/tmp/hyprial"), source="HYPRIAL_BIN", src_dir=None, tree_head=None
+        runner.MOBEResolution(
+            path=Path("/tmp/mobe"), source="MOBE_BIN", src_dir=None, tree_head=None
         )
     )

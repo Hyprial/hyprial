@@ -29,16 +29,16 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.pac.actors.coordinator import LaunchSpec, RuntimeObservation
-from hyprial.daemon.impl.pac.actors.daemon import PacActorService
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.daemon.impl.pac.graphs.edits import (
+from mobe.core.domain.pac.actors.coordinator import LaunchSpec, RuntimeObservation
+from mobe.core.domain.pac.actors.daemon import PacActorService
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.graphs.edits import (
     add_node,
     close_graph,
     create_graph,
 )
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender
-from hyprial.daemon.impl.pac.storage.store import (
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.storage.store import (
     PacGraphStore,
     default_database_path,
 )
@@ -88,10 +88,10 @@ def _state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     state = tmp_path / "state"
     home.mkdir()
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.setenv("HYPRIAL_OWNER", "event-owner")
-    monkeypatch.setenv("HYPRIAL_PEER_DISCOVERY", "0")
+    monkeypatch.setenv("MOBE_OWNER", "event-owner")
+    monkeypatch.setenv("MOBE_PEER_DISCOVERY", "0")
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(tmp_path / "daemon.sock"))
     return state
 

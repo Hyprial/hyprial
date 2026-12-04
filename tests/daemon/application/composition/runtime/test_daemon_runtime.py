@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl import (
+from mobe.core.app import (
     DaemonEventBridge,
     DesiredStateStore,
     HarnessLaunchSpec,
     ManagedHarnessRuntime,
 )
-from hyprial.kernel import canonical_agent_uri
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxAuthorityUnavailable, InboxMessage
+from mobe.kernel import canonical_agent_uri
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxAuthorityUnavailable, InboxMessage
 from tests.support.runtime._desired_state import write_v1
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
@@ -169,7 +169,7 @@ def test_mailbox_role_is_advertised_and_provider_crashes_are_restarted(
         cell_delivery=AdmittingCellDelivery(), actor_host=actor_host,
     )
     runtime.start()
-    assert transport.liveliness == ["hyprial/v1/liveliness/mailbox/node-mailbox"]
+    assert transport.liveliness == ["mobe/v1/liveliness/mailbox/node-mailbox"]
 
     launcher.started[0][1].running = False
     outcome = _tick_until(runtime, lambda o: o.harness_restarts == 1)
@@ -390,7 +390,7 @@ def test_streaming_provider_gets_system_notice_once_without_fifo_ack(
     notice = InboxMessage(
         message_id="notice-1",
         conversation_id="conversation-1",
-        sender="system:hyprial:remote-node",
+        sender="system:mobe:remote-node",
         recipient=SQUIRE_URI,
         payload=b'{"message":"failed: original-1"}',
         intent="system",
@@ -831,7 +831,7 @@ def test_retry_pump_yields_on_stale_command_without_error(
 def test_prune_yields_on_fence_race_and_retries_next_tick(
     tmp_path: Path, *, actor_host
 ) -> None:
-    from hyprial.daemon.impl.inbox.contracts.api import InboxPruneItem
+    from mobe.core.domain.messaging.inbox.contracts.api import InboxPruneItem
 
     item = InboxPruneItem("expired", "agent:o:n:worker", "TTL_EXPIRED", 1, 2)
 

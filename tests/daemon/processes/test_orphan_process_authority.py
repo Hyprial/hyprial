@@ -4,8 +4,8 @@ import threading
 
 import pytest
 
-from hyprial.kernel import ProcessLiveness, ProcessLivenessState
-from hyprial.daemon.impl.processes.orphan_processes import OrphanProcessAuthority
+from mobe.kernel import ProcessLiveness, ProcessLivenessState
+from mobe.core.app.processes.orphan_processes import OrphanProcessAuthority
 
 
 class _Process:

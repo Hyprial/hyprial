@@ -17,21 +17,21 @@ import urllib.request
 
 import pytest
 
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui import worktree as auto_worktree
-from hyprial.shell.impl.gui.backend.admission import SourceAdmission
-from hyprial.shell.impl.gui.errors import GuiError
-from hyprial.shell.impl.gui.install import dev_source
-from hyprial.shell.impl.gui.install import launch as target_launch
-from hyprial.shell.impl.gui.install import resources
-from hyprial.shell.impl.gui.project import GuiProject
+from mobe.gui import launcher
+from mobe.gui import worktree as auto_worktree
+from mobe.gui.backend.admission import SourceAdmission
+from mobe.gui.errors import GuiError
+from mobe.gui.install import dev_source
+from mobe.gui.install import launch as target_launch
+from mobe.gui.install import resources
+from mobe.gui.project import GuiProject
 
 
 def _assets(
     tmp_path: Path,
     *,
     commit: str = "a" * 40,
-    remote: str = "https://example.invalid/hyprial",
+    remote: str = "https://example.invalid/mobe",
 ) -> Path:
     root = tmp_path / "wheel-gui"
     root.mkdir(parents=True)
@@ -79,7 +79,7 @@ def _source_repo(tmp_path: Path) -> tuple[Path, Path, str]:
     _git(source, "config", "user.email", "test@example.invalid")
     (source / "gui").mkdir()
     (source / "gui" / "package.json").write_text(
-        json.dumps({"name": "@hyprial/gui-app", "scripts": {"dev": "vite"}}),
+        json.dumps({"name": "@mobe/gui-app", "scripts": {"dev": "vite"}}),
         encoding="utf-8",
     )
     _git(source, "add", ".")
@@ -128,8 +128,8 @@ def _which(name: str):
 
 def _env(tmp_path: Path) -> dict[str, str]:
     return {
-        "HYPRIAL_HOME": str(tmp_path / "home"),
-        "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+        "MOBE_HOME": str(tmp_path / "home"),
+        "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
         "PATH": os.environ.get("PATH", ""),
         "HOME": str(tmp_path / "user-home"),
     }
@@ -146,7 +146,7 @@ def test_normal_installed_assets_use_the_python_host_without_node(
 
     plan = launcher.build_plan(
         "",
-        environ={"HYPRIAL_DEV_GUI_HOME": str(tmp_path / "unused-dev-home")},
+        environ={"MOBE_DEV_GUI_HOME": str(tmp_path / "unused-dev-home")},
         cwd=tmp_path,
         inspect=lambda *a, **k: pytest.fail("installed normal mode must not inspect npm"),
         admit=lambda **k: _admission(tmp_path),
@@ -161,7 +161,7 @@ def test_normal_installed_assets_use_the_python_host_without_node(
         sys.executable,
         "-P",
         "-m",
-        "hyprial.shell.impl.gui.host",
+        "mobe.gui.host",
         "serve",
     )
     assert plan.project.node == ""
@@ -191,7 +191,7 @@ def test_normal_mode_rejects_gui_home_option(
 
 
 @pytest.mark.parametrize("installed", [True, False])
-def test_normal_mode_rejects_inherited_hyprial_gui_home(
+def test_normal_mode_rejects_inherited_mobe_gui_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, installed: bool
 ) -> None:
     monkeypatch.setattr(launcher, "_assert_port_free", lambda host, port: None)
@@ -203,16 +203,16 @@ def test_normal_mode_rejects_inherited_hyprial_gui_home(
     with pytest.raises(GuiError) as caught:
         launcher.build_plan(
             "",
-            environ={"HYPRIAL_GUI_HOME": str(tmp_path)},
+            environ={"MOBE_GUI_HOME": str(tmp_path)},
             cwd=tmp_path,
             inspect=lambda *a, **k: pytest.fail("rejected variable reached inspect"),
         )
 
     assert caught.value.code == "GUI_CONFIG_CONFLICT"
-    assert caught.value.data["variables"] == ["HYPRIAL_GUI_HOME"]
+    assert caught.value.data["variables"] == ["MOBE_GUI_HOME"]
 
 
-def test_normal_mode_treats_blank_hyprial_gui_home_as_unset_and_still_hands_it_to_the_child(
+def test_normal_mode_treats_blank_mobe_gui_home_as_unset_and_still_hands_it_to_the_child(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root = _assets(tmp_path)
@@ -221,14 +221,14 @@ def test_normal_mode_treats_blank_hyprial_gui_home_as_unset_and_still_hands_it_t
 
     plan = launcher.build_plan(
         "",
-        environ={"HYPRIAL_GUI_HOME": "  "},
+        environ={"MOBE_GUI_HOME": "  "},
         cwd=tmp_path,
         inspect=lambda *a, **k: pytest.fail("installed assets must not inspect npm"),
         admit=lambda **k: _admission(tmp_path),
     )
 
     assert plan.project.installed is True
-    assert plan.env["HYPRIAL_GUI_HOME"] == str(root.resolve())
+    assert plan.env["MOBE_GUI_HOME"] == str(root.resolve())
 
 
 def test_built_in_assets_are_verified_and_tampering_is_refused(
@@ -252,7 +252,7 @@ def test_built_in_assets_are_verified_and_tampering_is_refused(
     assert caught.value.code == "GUI_ASSETS_INVALID"
 
 
-def test_dev_ignores_hyprial_gui_home_even_when_equal_to_the_dev_home(
+def test_dev_ignores_mobe_gui_home_even_when_equal_to_the_dev_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(launcher, "_assert_port_free", lambda host, port: None)
@@ -264,23 +264,23 @@ def test_dev_ignores_hyprial_gui_home_even_when_equal_to_the_dev_home(
     plan = launcher.build_plan(
         "dev",
         environ={
-            "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
-            "HYPRIAL_GUI_HOME": str(normal),
-            "HYPRIAL_DEV_GUI_HOME": str(dev),
+            "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
+            "MOBE_GUI_HOME": str(normal),
+            "MOBE_DEV_GUI_HOME": str(dev),
         },
         cwd=tmp_path,
         inspect=lambda home, **k: _fake_project(home),
     )
     assert plan.project.home == dev.resolve()
     assert plan.auto_worktree is None
-    assert plan.env["HYPRIAL_GUI_HOME"] == str(dev.resolve())
+    assert plan.env["MOBE_GUI_HOME"] == str(dev.resolve())
 
     same = launcher.build_plan(
         "dev",
         environ={
-            "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
-            "HYPRIAL_GUI_HOME": str(dev),
-            "HYPRIAL_DEV_GUI_HOME": str(dev),
+            "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
+            "MOBE_GUI_HOME": str(dev),
+            "MOBE_DEV_GUI_HOME": str(dev),
         },
         cwd=tmp_path,
         inspect=lambda home, **k: _fake_project(home),
@@ -307,7 +307,7 @@ def test_built_in_asset_directory_is_not_a_dev_worktree(
     assert caught.value.code == "GUI_DEV_HOME_INVALID"
 
 
-def test_dev_ignores_hyprial_gui_home_and_uses_installed_exact_source(
+def test_dev_ignores_mobe_gui_home_and_uses_installed_exact_source(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assets = _assets(tmp_path)
@@ -347,9 +347,9 @@ def test_dev_ignores_hyprial_gui_home_and_uses_installed_exact_source(
     plan = launcher.build_plan(
         "dev",
         environ={
-            "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+            "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
             "HARNESS_STATE_DIR": str(tmp_path / "state"),
-            "HYPRIAL_GUI_HOME": str(normal),
+            "MOBE_GUI_HOME": str(normal),
         },
         cwd=work,
         inspect=lambda home, **k: _fake_project(home, deps=False),
@@ -359,7 +359,7 @@ def test_dev_ignores_hyprial_gui_home_and_uses_installed_exact_source(
     assert plan.auto_worktree is auto
     assert plan.project.home == auto_home
     assert not (auto_home / "node_modules").exists()
-    assert plan.env["HYPRIAL_GUI_HOME"] == str(auto_home)
+    assert plan.env["MOBE_GUI_HOME"] == str(auto_home)
 
 
 def test_installed_dev_missing_git_has_actionable_error(
@@ -531,24 +531,24 @@ def _dev_session(plan: launcher.GuiLaunchPlan) -> launcher.GuiSession:
     ("remote_url", "expected_display"),
     [
         (
-            "https://user:s3cr3t@example.invalid/hyprial.git",
-            "https://example.invalid/hyprial.git",
+            "https://user:s3cr3t@example.invalid/mobe.git",
+            "https://example.invalid/mobe.git",
         ),
         (
-            "https://example.invalid/hyprial.git?token=s3cr3t",
-            "https://example.invalid/hyprial.git",
+            "https://example.invalid/mobe.git?token=s3cr3t",
+            "https://example.invalid/mobe.git",
         ),
         (
-            "https://example.invalid/hyprial.git#s3cr3t",
-            "https://example.invalid/hyprial.git",
+            "https://example.invalid/mobe.git#s3cr3t",
+            "https://example.invalid/mobe.git",
         ),
         (
-            "git@example.invalid:hyprial.git?token=s3cr3t",
-            "example.invalid:hyprial.git",
+            "git@example.invalid:mobe.git?token=s3cr3t",
+            "example.invalid:mobe.git",
         ),
         (
-            "ssh://git@example.invalid/hyprial.git",
-            "ssh://git@example.invalid/hyprial.git",
+            "ssh://git@example.invalid/mobe.git",
+            "ssh://git@example.invalid/mobe.git",
         ),
     ],
 )
@@ -584,7 +584,7 @@ def test_startup_payload_redacts_source_and_auto_remote_credentials(
     tmp_path: Path,
 ) -> None:
     secret_remote = (
-        "https://user:s3cr3t@example.invalid/hyprial.git?token=s3cr3t"
+        "https://user:s3cr3t@example.invalid/mobe.git?token=s3cr3t"
     )
     home = tmp_path / "gui"
     project = replace(
@@ -624,22 +624,22 @@ def test_startup_payload_redacts_source_and_auto_remote_credentials(
 
     assert "s3cr3t" not in json.dumps(payload)
     assert "s3cr3t" not in human
-    assert payload["source_remote"] == "https://example.invalid/hyprial.git"
+    assert payload["source_remote"] == "https://example.invalid/mobe.git"
     assert (
         payload["auto_worktree"]["remote"]
-        == "https://example.invalid/hyprial.git"
+        == "https://example.invalid/mobe.git"
     )
 
 
 @pytest.mark.parametrize(
     "source_remote",
     [
-        "https://user:s3cr3t@example.invalid/hyprial.git",
-        "https://s3cr3t@example.invalid/hyprial.git",
-        "git:s3cr3t@example.invalid:hyprial.git",
-        "https://example.invalid/hyprial.git?token=s3cr3t",
-        "https://example.invalid/hyprial.git#s3cr3t",
-        "git@example.invalid:hyprial.git?token=s3cr3t",
+        "https://user:s3cr3t@example.invalid/mobe.git",
+        "https://s3cr3t@example.invalid/mobe.git",
+        "git:s3cr3t@example.invalid:mobe.git",
+        "https://example.invalid/mobe.git?token=s3cr3t",
+        "https://example.invalid/mobe.git#s3cr3t",
+        "git@example.invalid:mobe.git?token=s3cr3t",
     ],
 )
 def test_dev_source_rejects_credentials_without_echoing_them(
@@ -701,18 +701,18 @@ def test_installed_host_serves_verified_assets_and_answers_unserved_api_paths_wi
         port = int(probe.getsockname()[1])
     environment = {
         "PATH": os.environ.get("PATH", ""),
-        "HYPRIAL_GUI_BACKEND_DRIVER": "daemon",
-        "HYPRIAL_BACKEND_ENDPOINT": "http://127.0.0.1:9",
-        "HYPRIAL_GUI_UPSTREAM_TOKEN": "installed-upstream-bearer",
-        "HYPRIAL_GUI_LAUNCH_GRANT": "installed-launch-grant-" + "g" * 32,
-        "HYPRIAL_GUI_PRINCIPAL": "user:installed-owner",
-        "HYPRIAL_NODE_ID": "installed-node",
+        "MOBE_GUI_BACKEND_DRIVER": "daemon",
+        "MOBE_BACKEND_ENDPOINT": "http://127.0.0.1:9",
+        "MOBE_GUI_UPSTREAM_TOKEN": "installed-upstream-bearer",
+        "MOBE_GUI_LAUNCH_GRANT": "installed-launch-grant-" + "g" * 32,
+        "MOBE_GUI_PRINCIPAL": "user:installed-owner",
+        "MOBE_NODE_ID": "installed-node",
     }
     process = subprocess.Popen(
         [
             sys.executable,
             "-m",
-            "hyprial.shell.impl.gui.host",
+            "mobe.gui.host",
             "serve",
             "--root",
             str(root),
@@ -730,8 +730,8 @@ def test_installed_host_serves_verified_assets_and_answers_unserved_api_paths_wi
     try:
         assert process.stdout is not None
         line = process.stdout.readline()
-        assert line.startswith("HYPRIAL_GUI_READY "), line
-        assert json.loads(line[len("HYPRIAL_GUI_READY ") :])["dataMode"] == "hosted"
+        assert line.startswith("MOBE_GUI_READY "), line
+        assert json.loads(line[len("MOBE_GUI_READY ") :])["dataMode"] == "hosted"
         with urllib.request.urlopen(
             f"http://127.0.0.1:{port}/__gui/healthz", timeout=5
         ) as response:
@@ -756,7 +756,7 @@ def test_installed_host_serves_verified_assets_and_answers_unserved_api_paths_wi
             envelope = json.loads(caught.value.read())
             assert envelope["ok"] is False
             assert envelope["code"] == code
-            assert "X-Hyprial-Backend" not in caught.value.headers
+            assert "X-Mobe-Backend" not in caught.value.headers
             assert "not implemented" not in json.dumps(envelope)
 
         process.send_signal(signal.SIGTERM)
@@ -801,14 +801,14 @@ def test_manifest_rejects_credentials_in_source_remote(tmp_path: Path) -> None:
             root,
             package_version="1",
             source_commit="a" * 40,
-            source_remote="https://token@example.invalid/hyprial",
+            source_remote="https://token@example.invalid/mobe",
             gui_version="1",
         )
     assert caught.value.code == "GUI_MANIFEST_INVALID"
     assert "token" not in str(caught.value)
 
     manifest = resources.read_manifest(root / resources.MANIFEST_NAME)
-    manifest["sourceRemote"] = "https://token@example.invalid/hyprial"
+    manifest["sourceRemote"] = "https://token@example.invalid/mobe"
     (root / resources.MANIFEST_NAME).write_text(
         json.dumps(manifest), encoding="utf-8"
     )
@@ -821,9 +821,9 @@ def test_manifest_rejects_credentials_in_source_remote(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "source_remote",
     [
-        "https://example.invalid/hyprial?token=s3cr3t",
-        "https://example.invalid/hyprial#s3cr3t",
-        "ssh://git@example.invalid/hyprial?token=s3cr3t",
+        "https://example.invalid/mobe?token=s3cr3t",
+        "https://example.invalid/mobe#s3cr3t",
+        "ssh://git@example.invalid/mobe?token=s3cr3t",
     ],
 )
 def test_manifest_rejects_query_and_fragment_secrets(
@@ -842,10 +842,10 @@ def test_manifest_rejects_query_and_fragment_secrets(
     assert "s3cr3t" not in str(caught.value)
 
     resources.validate_source_remote(
-        "ssh://git@example.invalid/hyprial.git"
+        "ssh://git@example.invalid/mobe.git"
     )
     resources.validate_source_remote(
-        "git@example.invalid:hyprial.git"
+        "git@example.invalid:mobe.git"
     )
 
 
@@ -949,7 +949,7 @@ def test_wheel_manifest_requires_full_sha_and_complete_files(tmp_path: Path) -> 
             empty,
             package_version="1",
             source_commit="a" * 40,
-            source_remote="https://example.invalid/hyprial",
+            source_remote="https://example.invalid/mobe",
             gui_version="1",
         )
     assert caught.value.code == "GUI_ASSETS_MISSING"
@@ -960,7 +960,7 @@ def test_wheel_manifest_requires_full_sha_and_complete_files(tmp_path: Path) -> 
                 root,
                 package_version="1" if field == "gui_version" else "",
                 source_commit="a" * 40,
-                source_remote="https://example.invalid/hyprial",
+                source_remote="https://example.invalid/mobe",
                 gui_version="1" if field == "package_version" else "",
             )
         assert caught.value.code == "GUI_MANIFEST_INVALID"
@@ -974,9 +974,9 @@ def test_explicit_dev_prompt_does_not_claim_source_verified(tmp_path, monkeypatc
     plan = launcher.build_plan(
         "dev", gui_home=None if via_env else home,
         environ={
-            "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+            "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
             "HARNESS_STATE_DIR": str(tmp_path / "state"),
-            **({"HYPRIAL_DEV_GUI_HOME": str(home)} if via_env else {}),
+            **({"MOBE_DEV_GUI_HOME": str(home)} if via_env else {}),
         },
         cwd=tmp_path, inspect=lambda root, **k: _fake_project(root), which=_which,
     )

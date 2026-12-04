@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.daemon.impl.org.network.state import (
+from mobe.core.domain.cells.kinds.org.network.state import (
     add_left_org,
     add_org_acl_grant,
     clear_left_org,
@@ -16,7 +16,7 @@ from hyprial.daemon.impl.org.network.state import (
 
 
 def test_directory_bootstrap_operations_are_retired() -> None:
-    from hyprial.daemon.impl.org.network import state
+    from mobe.core.domain.cells.kinds.org.network import state
     assert not hasattr(state, 'add_bootstrap_peer')
     assert not hasattr(state, 'read_bootstrap_peers')
 

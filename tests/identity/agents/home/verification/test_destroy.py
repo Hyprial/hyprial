@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.composition import AgentSessionDomains, CorrelatedDomainEvents, DomainCommandError
-from hyprial.daemon.impl.composition.views import AgentDirectoryFacade
-from hyprial.identity import AgentDestroySettled
-from hyprial.kernel import PortAdmission
+from mobe.core.app.composition import AgentSessionDomains, CorrelatedDomainEvents, DomainCommandError
+from mobe.core.app.composition.views import AgentDirectoryFacade
+from mobe.identity import AgentDestroySettled
+from mobe.kernel import PortAdmission
 
 
 def facade_for(actor, bus):

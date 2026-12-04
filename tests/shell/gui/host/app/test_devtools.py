@@ -18,7 +18,7 @@ from typing import Any
 import httpx
 import pytest
 
-from hyprial.shell.impl.gui.host.web.devtools import ATTACH_PATH, SCHEMA_PATH, DevTools
+from mobe.gui.host.web.devtools import ATTACH_PATH, SCHEMA_PATH, DevTools
 from tests.shell.gui.host.support import (
     ENDPOINT,
     UPSTREAM_TOKEN,
@@ -35,19 +35,19 @@ WITH_DOCS = DevTools(docs=DOCS)
 WITHOUT_DOCS = DevTools(docs=None)
 SCHEMA = {
     "openapi": "3.1.0",
-    "info": {"title": "Hyprial daemon request", "version": "1"},
+    "info": {"title": "mobe daemon request", "version": "1"},
     "servers": [{"url": "http://127.0.0.1:8791"}],
-    "security": [{"HyprialBearer": []}],
+    "security": [{"MobeBearer": []}],
     "paths": {
-        "/daemon/request": {"get": {"operationId": "catalog", "security": [{"HyprialBearer": []}]}},
-        "/daemon/request/agent.list": {"post": {"operationId": "agent.list", "security": [{"HyprialBearer": []}]}},
+        "/daemon/request": {"get": {"operationId": "catalog", "security": [{"MobeBearer": []}]}},
+        "/daemon/request/agent.list": {"post": {"operationId": "agent.list", "security": [{"MobeBearer": []}]}},
         "/readyz": {"get": {"operationId": "ready"}},
         "/openapi.json": {"get": {"operationId": "schema"}},
         "/daemon/requests": {"get": {"operationId": "lookalike"}},
     },
     "components": {
         "schemas": {"Agent": {"type": "object"}},
-        "securitySchemes": {"HyprialBearer": {"type": "http", "scheme": "bearer"}},
+        "securitySchemes": {"MobeBearer": {"type": "http", "scheme": "bearer"}},
     },
 }
 
@@ -72,15 +72,15 @@ def mock_transport() -> httpx.MockTransport:
 
 
 def control_cookie(opened: Opened) -> str:
-    return next(part for part in opened.cookies.split("; ") if part.startswith("hyprial_gui_control="))
+    return next(part for part in opened.cookies.split("; ") if part.startswith("mobe_gui_control="))
 
 
 def session_cookie(opened: Opened) -> str:
-    return next(part for part in opened.cookies.split("; ") if part.startswith("hyprial_gui_session="))
+    return next(part for part in opened.cookies.split("; ") if part.startswith("mobe_gui_session="))
 
 
 def proof(opened: Opened, **overrides: str) -> dict[str, str]:
-    headers = {"cookie": opened.cookies, "x-hyprial-view": str(opened.session["view"])}
+    headers = {"cookie": opened.cookies, "x-mobe-view": str(opened.session["view"])}
     headers.update(overrides)
     return {name: value for name, value in headers.items() if value != ""}
 
@@ -119,7 +119,7 @@ def test_the_session_reports_the_capability_only_with_developer_tools(
             "/daemon/session",
             method="POST",
             body={},
-            headers={"cookie": control_cookie(opened), "x-hyprial-view": str(opened.session["view"])},
+            headers={"cookie": control_cookie(opened), "x-mobe-view": str(opened.session["view"])},
         )
         assert refreshed.status == 200 and refreshed.json["devTools"] == expected
         health = await gateway.call("/__gui/healthz")
@@ -178,7 +178,7 @@ def test_attach_follows_a_refresh_of_the_opener() -> None:
                 "/daemon/session",
                 method="POST",
                 body={},
-                headers={"cookie": control_cookie(opened), "x-hyprial-view": str(opened.session["view"])},
+                headers={"cookie": control_cookie(opened), "x-mobe-view": str(opened.session["view"])},
             )
         )
         assert refreshed.session["generation"] != opened.session["generation"]
@@ -208,9 +208,9 @@ def test_attach_refuses_every_incomplete_or_wrong_proof() -> None:
             "no session cookie": proof(opened, cookie=control_cookie(opened)),
             "no cookie": proof(opened, cookie=""),
             "no view": {"cookie": opened.cookies},
-            "wrong view": proof(opened, **{"x-hyprial-view": "another-view"}),
-            "unknown session": proof(opened, cookie=f"{control_cookie(opened)}; hyprial_gui_session=unknown"),
-            "unknown control": proof(opened, cookie=f"hyprial_gui_control=unknown; {session_cookie(opened)}"),
+            "wrong view": proof(opened, **{"x-mobe-view": "another-view"}),
+            "unknown session": proof(opened, cookie=f"{control_cookie(opened)}; mobe_gui_session=unknown"),
+            "unknown control": proof(opened, cookie=f"mobe_gui_control=unknown; {session_cookie(opened)}"),
         }
         for name, headers in refusals.items():
             reply = await attach(gateway, opened, headers=headers)
@@ -253,13 +253,13 @@ def test_the_schema_relay_keeps_the_request_paths_and_no_credential_scheme() -> 
         for item in document["paths"].values():
             for operation in item.values():
                 assert "security" not in operation
-        assert "HyprialBearer" not in reply.raw and "bearer" not in reply.raw.lower()
+        assert "MobeBearer" not in reply.raw and "bearer" not in reply.raw.lower()
         assert UPSTREAM_TOKEN not in reply.raw
         assert UPSTREAM_TOKEN not in json.dumps(dict(reply.headers))
         sent = [request for request in upstream.captured if request.url.path == "/openapi.json"]
         assert len(sent) == 1 and sent[0].method == "GET"
         assert sent[0].headers["authorization"] == f"Bearer {UPSTREAM_TOKEN}"
-        assert "cookie" not in sent[0].headers and "x-hyprial-view" not in sent[0].headers
+        assert "cookie" not in sent[0].headers and "x-mobe-view" not in sent[0].headers
 
     run_gateway(scenario, upstream=upstream, dev_tools=WITH_DOCS)
 
@@ -271,7 +271,7 @@ def test_the_schema_relay_needs_a_live_session_and_get() -> None:
         opened = await gateway.open()
         anonymous = await gateway.call(SCHEMA_PATH)
         assert (anonymous.status, anonymous.json["code"]) == (401, "SESSION_REQUIRED")
-        stale = await gateway.call(SCHEMA_PATH, headers={**opened.headers(), "x-hyprial-generation": "retired"})
+        stale = await gateway.call(SCHEMA_PATH, headers={**opened.headers(), "x-mobe-generation": "retired"})
         assert (stale.status, stale.json["code"]) == (403, "GENERATION_REJECTED")
         posted = await gateway.call(SCHEMA_PATH, method="POST", body={}, headers=opened.headers())
         assert (posted.status, posted.json["code"]) == (405, "HTTP_METHOD_NOT_ALLOWED")

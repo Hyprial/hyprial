@@ -13,8 +13,8 @@ import { startPythonHost } from './support/python-host.ts';
 import { startGuiServer } from '../scripts/serve.mjs';
 
 const chromePath = browserExecutable();
-const evidenceDir = process.env.HYPRIAL_BROWSER_EVIDENCE_DIR
-  ? resolve(process.env.HYPRIAL_BROWSER_EVIDENCE_DIR)
+const evidenceDir = process.env.MOBE_BROWSER_EVIDENCE_DIR
+  ? resolve(process.env.MOBE_BROWSER_EVIDENCE_DIR)
   : null;
 const viewports = [
   { width: 375, height: 320 },
@@ -34,9 +34,9 @@ const isolatedOwner = 'first-run-contract-owner';
 const isolatedNode = 'first-run-contract-node';
 const isolatedPrincipal = `user:${isolatedOwner}`;
 
-process.env.HYPRIAL_GUI_HOME = resolve(import.meta.dirname, '..');
-process.env.HYPRIAL_BACKEND_ENDPOINT = '';
-process.env.HYPRIAL_GUI_AUTH = ''; // This contract exercises the explicitly disabled local host.
+process.env.MOBE_GUI_HOME = resolve(import.meta.dirname, '..');
+process.env.MOBE_BACKEND_ENDPOINT = '';
+process.env.MOBE_GUI_AUTH = ''; // This contract exercises the explicitly disabled local host.
 
 function delay(milliseconds) {
   return new Promise(resolveDelay => setTimeout(resolveDelay, milliseconds));
@@ -45,20 +45,20 @@ function delay(milliseconds) {
 function isolatedEnvironment(root) {
   const inherited = Object.fromEntries(
     Object.entries(process.env).filter(
-      ([name]) => !name.startsWith('HYPRIAL_') && !name.startsWith('HARNESS_'),
+      ([name]) => !name.startsWith('MOBE_') && !name.startsWith('HARNESS_'),
     ),
   );
   return {
     ...inherited,
     HOME: join(root, 'user'),
-    HYPRIAL_HOME: join(root, 'home'),
+    MOBE_HOME: join(root, 'home'),
     HARNESS_STATE_DIR: join(root, 'state'),
-    HYPRIAL_NETWORK_ISOLATED: '1',
-    HYPRIAL_ZENOH_LISTEN: '',
-    HYPRIAL_ZENOH_CONNECT: '',
-    HYPRIAL_PEER_DISCOVERY: '0',
-    HYPRIAL_OWNER: isolatedOwner,
-    HYPRIAL_NODE_ID: isolatedNode,
+    MOBE_NETWORK_ISOLATED: '1',
+    MOBE_ZENOH_LISTEN: '',
+    MOBE_ZENOH_CONNECT: '',
+    MOBE_PEER_DISCOVERY: '0',
+    MOBE_OWNER: isolatedOwner,
+    MOBE_NODE_ID: isolatedNode,
     NO_PROXY: '127.0.0.1,localhost,::1',
     no_proxy: '127.0.0.1,localhost,::1',
     UV_CACHE_DIR: join(root, 'uv-cache'),
@@ -140,7 +140,7 @@ async function stopChild(child) {
 
 async function startIsolatedServices() {
   const tempRoot = process.platform === 'win32' ? tmpdir() : '/tmp';
-  const root = await mkdtemp(join(tempRoot, 'hyprial-first-run-browser-'));
+  const root = await mkdtemp(join(tempRoot, 'mobe-first-run-browser-'));
   const children = [];
   const close = async () => {
     await Promise.allSettled(children.splice(0).reverse().map(stopChild));
@@ -165,13 +165,13 @@ async function startIsolatedServices() {
     }), { mode: 0o600 });
     const env = isolatedEnvironment(root);
     const daemonLog = join(root, 'daemon.log');
-    const daemon = startPython(['-m', 'hyprial.cli', 'daemon', 'run'], env, daemonLog);
+    const daemon = startPython(['-m', 'mobe.cli', 'daemon', 'run'], env, daemonLog);
     children.push(daemon);
     await waitForChildFile(daemon, join(root, 'state', 'daemon.sock'), daemonLog, 60_000);
 
     const httpLog = join(root, 'request-http.log');
     const http = startPython([
-      '-m', 'hyprial.shell.impl.request_http', 'serve', '--config', configPath,
+      '-m', 'mobe.core.edge.api.request_http', 'serve', '--config', configPath,
     ], env, httpLog);
     children.push(http);
     const serverJson = join(root, 'runtime', 'server.json');
@@ -290,7 +290,7 @@ async function assertFailureStep(page, title, step) {
 }
 
 async function signIn(page) {
-  await page.getByRole('button', { name: '登录 Hyprial', exact: true }).click();
+  await page.getByRole('button', { name: '登录 mobe', exact: true }).click();
   await page.getByRole('button', { name: '继续到设备', exact: true }).click();
   await page.getByRole('button', { name: '初始化当前设备', exact: true }).click();
   await page.getByRole('button', { name: '继续到运行配置', exact: true }).click();
@@ -345,7 +345,7 @@ async function assertStartConnectionCenterClick(page, width) {
 }
 
 async function assertAccountTabOrderSkipsModuleIndex(page) {
-  await page.getByRole('button', { name: '登录 Hyprial', exact: true }).focus();
+  await page.getByRole('button', { name: '登录 mobe', exact: true }).focus();
   for (let i = 0; i < 4; i++) {
     assert.equal(await page.evaluate(() => !!document.activeElement?.closest('.dev-module-index')), false);
     await page.keyboard.press('Tab');
@@ -530,7 +530,7 @@ async function assertSettingsUserOrgSurface(page, width, height) {
     ],
   }));
   assert.deepEqual(storage.local, [], 'Settings: no credential or account value may enter local storage');
-  assert.deepEqual(storage.session, ['hyprial.gui.session-view']);
+  assert.deepEqual(storage.session, ['mobe.gui.session-view']);
   assert.equal(storage.values.some(value => value?.includes('settings-contract-key')), false);
   await assertNoHorizontalOverflow(page, 'production settings user/org surface');
   await capture(page, width, height, 'production-settings-user-org');
@@ -652,7 +652,7 @@ async function runProductionViewport(browser, server, viewport, grant) {
     );
     assert.deepEqual(
       storage.session,
-      ['hyprial.gui.session-view'],
+      ['mobe.gui.session-view'],
       'production account flow may only retain the connected-session view proof',
     );
     assert.equal(
@@ -690,11 +690,11 @@ async function runMode(mode) {
   let server;
   let browser;
   let services;
-  const previousModuleLabels = process.env.HYPRIAL_DEV_MODULE_LABELS;
-  const previousDevPreview = process.env.HYPRIAL_GUI_DEV_PREVIEW;
+  const previousModuleLabels = process.env.MOBE_DEV_MODULE_LABELS;
+  const previousDevPreview = process.env.MOBE_GUI_DEV_PREVIEW;
   if (mode === 'development') {
-    process.env.HYPRIAL_DEV_MODULE_LABELS = '1';
-    process.env.HYPRIAL_GUI_DEV_PREVIEW = '1';
+    process.env.MOBE_DEV_MODULE_LABELS = '1';
+    process.env.MOBE_GUI_DEV_PREVIEW = '1';
   }
   try {
     if (mode === 'production') {
@@ -753,14 +753,14 @@ async function runMode(mode) {
       await assertPortClosed(server.port);
     }
     if (previousModuleLabels === undefined) {
-      delete process.env.HYPRIAL_DEV_MODULE_LABELS;
+      delete process.env.MOBE_DEV_MODULE_LABELS;
     } else {
-      process.env.HYPRIAL_DEV_MODULE_LABELS = previousModuleLabels;
+      process.env.MOBE_DEV_MODULE_LABELS = previousModuleLabels;
     }
     if (previousDevPreview === undefined) {
-      delete process.env.HYPRIAL_GUI_DEV_PREVIEW;
+      delete process.env.MOBE_GUI_DEV_PREVIEW;
     } else {
-      process.env.HYPRIAL_GUI_DEV_PREVIEW = previousDevPreview;
+      process.env.MOBE_GUI_DEV_PREVIEW = previousDevPreview;
     }
   }
 }

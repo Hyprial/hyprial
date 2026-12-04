@@ -6,8 +6,8 @@ tests drive the REAL seam (real connect failures, closes and timeouts) and
 assert every wire fact unchanged -- the raised type follows the seam.
 
 The CLI cannot tell why a connect failed (never started / mid-restart /
-hijacked HYPRIAL_HOME / permissions), so the message must not guess a cause or
-prescribe a remedy -- "run hyprial init" aimed at a hijacked state dir once
+hijacked MOBE_HOME / permissions), so the message must not guess a cause or
+prescribe a remedy -- "run mobe init" aimed at a hijacked state dir once
 nearly spawned a second daemon in the production home.  Error CODES stay
 machine-stable (they are the transient-classification criteria the E2E
 runner relies on); only the human wording changed.
@@ -15,7 +15,7 @@ runner relies on); only the human wording changed.
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import socket
 import threading
@@ -23,12 +23,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel.impl.contracts.daemon.ipc_errors import (
+from mobe.kernel.impl.contracts.daemon.ipc_errors import (
     DaemonDisconnectedError,
     DaemonUnavailableError,
     IpcTimeoutError,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common import support as _cli_support
 
 
 @pytest.fixture
@@ -39,7 +39,7 @@ def state(tmp_path: Path) -> Path:
     import shutil
     import tempfile
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-unavail-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-unavail-", dir=mobe_test_tmp_root()))
     path = root / "state"
     path.mkdir(parents=True)
     yield path
@@ -47,7 +47,7 @@ def state(tmp_path: Path) -> Path:
 
 
 def _advice_forbidden(message: str) -> None:
-    for phrase in ("hyprial init", "retry", "you should", "run '"):
+    for phrase in ("mobe init", "retry", "you should", "run '"):
         assert phrase not in message, f"message prescribes a remedy: {phrase!r}"
 
 
@@ -55,7 +55,7 @@ def test_unavailable_reports_socket_and_errno_without_advice(
     monkeypatch: pytest.MonkeyPatch, state: Path
 ) -> None:
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.setenv("HYPRIAL_HOME", str(state.parent / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(state.parent / "home"))
     monkeypatch.delenv("HARNESS_SOCKET_PATH", raising=False)
     with pytest.raises(DaemonUnavailableError) as caught:
         _cli_support._daemon_request("ps", timeout=0.5)
@@ -73,12 +73,12 @@ def test_unavailable_shows_a_hijacked_socket_path_as_is(
 ) -> None:
     """HARNESS_STATE_DIR pointing at another installation's state (the real
     squire-test-daemon incident): the message shows the hijacked path and
-    offers no remedy -- it must never say 'hyprial init' here."""
+    offers no remedy -- it must never say 'mobe init' here."""
 
     (state / "daemon.lock").touch()  # markers of the foreign installation
     (state / "daemon.json").write_text('{"pid": 17428}')
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
-    monkeypatch.setenv("HYPRIAL_HOME", str(state.parent / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(state.parent / "home"))
     monkeypatch.delenv("HARNESS_SOCKET_PATH", raising=False)
     with pytest.raises(DaemonUnavailableError) as caught:
         _cli_support._daemon_request("ps", timeout=0.5)

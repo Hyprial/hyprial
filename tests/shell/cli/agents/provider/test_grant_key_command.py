@@ -1,4 +1,4 @@
-"""``hyprial agent provider grant-key``: one user-provider entry, many agents.
+"""``mobe agent provider grant-key``: one user-provider entry, many agents.
 
 The convenience is a loop over the existing ``agent.secret.grant``: each actor
 gets its own grant (its own revoke), the source is always the daemon login
@@ -13,11 +13,11 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import ipc_errors
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 BASE = [
     "agent", "provider", "grant-key",
@@ -68,7 +68,7 @@ def _held(actor: str, entry: str = "deepseek", revision: int = 1) -> dict[str, o
 
 @pytest.fixture(autouse=True)
 def _initialized(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
 
 
 def _run(monkeypatch: pytest.MonkeyPatch, daemon: _Daemon, *actors: str, extra: tuple[str, ...] = ()):  # type: ignore[no-untyped-def]
@@ -102,8 +102,8 @@ def test_each_actor_gets_its_own_user_provider_grant(
     assert payload["ok"] is True
     assert payload["granted"] == ["pi-a", "pi-b"]
     assert payload["revoke"] == [
-        "hyprial agent secret revoke pi-a deepseek-key",
-        "hyprial agent secret revoke pi-b deepseek-key",
+        "mobe agent secret revoke pi-a deepseek-key",
+        "mobe agent secret revoke pi-b deepseek-key",
     ]
 
 
@@ -152,8 +152,8 @@ def test_a_rerun_skips_actors_already_holding_the_same_grant(
     assert payload["alreadyGranted"] == ["pi-a"]
     assert payload["granted"] == ["pi-b"]
     assert payload["revoke"] == [
-        "hyprial agent secret revoke pi-a deepseek-key",
-        "hyprial agent secret revoke pi-b deepseek-key",
+        "mobe agent secret revoke pi-a deepseek-key",
+        "mobe agent secret revoke pi-b deepseek-key",
     ]
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.shell.impl.gui.host.web.assets import AssetTree
+from mobe.gui.host.web.assets import AssetTree
 from tests.shell.gui.host.support import run_gateway
 from tests.shell.gui.host.web.test_assets import build_root
 
@@ -58,6 +58,6 @@ def test_a_dot_segment_that_leaves_daemon_is_a_static_request_that_passes_the_ho
         return (served[0], served[2].decode()), (denied[0], denied[2].decode()), (session[0], session[2].decode())
 
     served, denied, session = run_gateway(scenario, assets=holder)
-    assert served[0] == 200 and "<title>Hyprial</title>" in served[1]
+    assert served[0] == 200 and "<title>mobe</title>" in served[1]
     assert denied[0] == 403 and '"code":"HTTP_HOST_DENIED"' in denied[1]
     assert session[0] == 403 and '"code":"HTTP_HOST_DENIED"' in session[1]

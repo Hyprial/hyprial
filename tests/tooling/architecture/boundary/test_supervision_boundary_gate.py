@@ -28,7 +28,7 @@ from pathlib import Path
 
 from tests.support.gates.supervision_boundary_gate import Finding, names_a_managed_concept, owned_symbols, scan_blocking_waits, scan_retry_backoff, scan_supervision_sites, validate_supervision_manifest
 
-SRC = Path(__file__).resolve().parents[4] / 'src/hyprial'
+SRC = Path(__file__).resolve().parents[4] / 'src/mobe'
 MANIFEST = Path(__file__).resolve().parents[4] / 'tests/supervision_exemptions.json'
 
 #: Transcribed from the standard's §2 table, which was compiled by hand before
@@ -59,15 +59,15 @@ MANIFEST = Path(__file__).resolve().parents[4] / 'tests/supervision_exemptions.j
 #: owner of every non-Lark running row and were deleted with their audit.
 #: Verified by reading the source: removed site, not a scanner blind spot.
 NAMED_BY_THE_STANDARD = (
-    ("src/hyprial/daemon/impl/processes/supervisor.py", "_start_timeout_seconds"),
-    ("src/hyprial/daemon/impl/harnesses/actor/actor.py", "start_timeout_seconds"),
-    ("src/hyprial/daemon/impl/harnesses/actor/behaviors/lifecycle.py", "_starts_in_flight"),
-    ("src/hyprial/daemon/impl/harnesses/actor/behaviors/delivery/__init__.py", "_on_start_timeout"),
-    ("src/hyprial/daemon/impl/harnesses/runtime/ports.py", "HarnessStartTimerElapsedCommand"),
-    ("src/hyprial/daemon/impl/adapters/lark/worker/process.py", "startup_timeout"),
-    ("src/hyprial/shell/impl/cli/commands/common/support.py", "DAEMON_START_HARD_CAP_SECONDS"),
-    ("src/hyprial/shell/impl/cli/commands/common/support.py", "DAEMON_START_IDLE_BUDGET_SECONDS"),
-    ("src/hyprial/shell/impl/cli/commands/common/daemon_start.py", "ready_timeout"),
+    ("src/mobe/core/app/processes/supervisor.py", "_start_timeout_seconds"),
+    ("src/mobe/core/runtime/harness/actor/actor.py", "start_timeout_seconds"),
+    ("src/mobe/core/runtime/harness/actor/behaviors/lifecycle.py", "_starts_in_flight"),
+    ("src/mobe/core/runtime/harness/actor/behaviors/delivery/__init__.py", "_on_start_timeout"),
+    ("src/mobe/core/runtime/harness/runtime/ports.py", "HarnessStartTimerElapsedCommand"),
+    ("src/mobe/core/edge/adapters/platform/lark/worker/process.py", "startup_timeout"),
+    ("src/mobe/cli/commands/common/support.py", "DAEMON_START_HARD_CAP_SECONDS"),
+    ("src/mobe/cli/commands/common/support.py", "DAEMON_START_IDLE_BUDGET_SECONDS"),
+    ("src/mobe/cli/commands/common/daemon_start.py", "ready_timeout"),
 )
 
 
@@ -90,7 +90,7 @@ def _entry(path: str, symbol: str) -> dict[str, str]:
     return {
         "path": path,
         "symbol": symbol,
-        "owner": "hyprial-developer",
+        "owner": "mobe-developer",
         "card": "5c8743093ff5",
         "reason": "test fixture",
     }
@@ -140,10 +140,10 @@ def test_the_managed_sites_are_a_larger_set_than_the_hand_written_five() -> None
     # in that module.  Verified by reading the source: removed site, not a
     # scanner blind spot (the other four modules still report).
     hand_written = {
-        "src/hyprial/daemon/impl/processes/supervisor.py",
-        "src/hyprial/daemon/impl/harnesses/actor/actor.py",
-        "src/hyprial/daemon/impl/adapters/lark/worker/process.py",
-        "src/hyprial/shell/impl/cli/commands/common/support.py",
+        "src/mobe/core/app/processes/supervisor.py",
+        "src/mobe/core/runtime/harness/actor/actor.py",
+        "src/mobe/core/edge/adapters/platform/lark/worker/process.py",
+        "src/mobe/cli/commands/common/support.py",
     }
     assert hand_written <= modules, "a hand-named module vanished from the scan"
     assert len(modules) > len(hand_written), (
@@ -165,7 +165,7 @@ def test_mutation_a_new_self_built_start_timeout_is_caught(tmp_path: Path) -> No
     )
 
     _write(tmp_path, "clean.py", "START_TIMEOUT_SECONDS = 5.0\n")
-    assert owned_symbols(tmp_path) == {("src/hyprial/clean.py", "START_TIMEOUT_SECONDS")}
+    assert owned_symbols(tmp_path) == {("src/mobe/clean.py", "START_TIMEOUT_SECONDS")}
 
 
 def test_mutation_dropping_a_live_entry_from_the_manifest_is_caught(
@@ -184,7 +184,7 @@ def test_mutation_keeping_an_entry_for_a_removed_site_is_caught(
     """§2 mutation 3: the migration happened, the exemption became dead code."""
 
     _write(tmp_path, "site.py", "PLAIN = 1\n")
-    manifest = _manifest(tmp_path, [_entry("src/hyprial/site.py", "START_TIMEOUT_SECONDS")])
+    manifest = _manifest(tmp_path, [_entry("src/mobe/site.py", "START_TIMEOUT_SECONDS")])
     errors = validate_supervision_manifest(tmp_path, manifest)
     assert any("stale supervision exemption must shrink now" in error for error in errors), errors
 
@@ -199,7 +199,7 @@ def test_the_manifest_requires_an_owner_and_a_card(tmp_path: Path) -> None:
             {
                 "schema_version": 1,
                 "policy": "shrinking-only",
-                "exemptions": [{"path": "src/hyprial/site.py", "symbol": "X", "reason": "r"}],
+                "exemptions": [{"path": "src/mobe/site.py", "symbol": "X", "reason": "r"}],
             }
         ),
         encoding="utf-8",
@@ -290,17 +290,27 @@ def test_retry_backoff_is_reported_separately_and_never_manifested() -> None:
 
 def test_update_probe_retry_is_registered_as_non_supervision_retry() -> None:
     tier_two = {finding.key for finding in scan_retry_backoff(SRC)}
-    assert ("src/hyprial/daemon/impl/updates/installation.py", "LS_REMOTE_RETRY_COUNT") in tier_two
+    assert ("src/mobe/core/app/updates/installation.py", "LS_REMOTE_RETRY_COUNT") in tier_two
 
 
 def test_core_defines_the_capabilities_and_is_therefore_exempt(tmp_path: Path) -> None:
-    """A hit inside ``actor_runtime`` is core doing its job, not a violation."""
+    """Managed definitions are exempt within the actor engine footprint."""
 
-    _write(tmp_path, "kernel/impl/actor_runtime/api.py", "START_TIMEOUT_SECONDS = 5.0\n")
+    source = "START_TIMEOUT_SECONDS = 5.0\n"
+    _write(tmp_path, "core/engine/policies.py", source)
     assert owned_symbols(tmp_path) == set()
 
-    _write(tmp_path, "daemon/impl/api.py", "START_TIMEOUT_SECONDS = 5.0\n")
-    assert owned_symbols(tmp_path) == {("src/hyprial/daemon/impl/api.py", "START_TIMEOUT_SECONDS")}
+    outside_engine = (
+        "core/app/api.py",
+        "core/engine/teleport/api.py",
+        "core/engine/transfer/api.py",
+        "core/engine/unknown/api.py",
+    )
+    for relative in outside_engine:
+        _write(tmp_path, relative, source)
+    assert owned_symbols(tmp_path) == {
+        (f"src/mobe/{relative}", "START_TIMEOUT_SECONDS") for relative in outside_engine
+    }
 
 
 def test_findings_are_keyed_without_line_numbers() -> None:

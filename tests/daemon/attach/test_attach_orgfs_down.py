@@ -17,8 +17,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from hyprial.daemon.impl.composition.cells import cell_runtime
-from hyprial.identity import org_space_name
+from mobe.core.app.composition.cells import cell_runtime
+from mobe.identity import org_space_name
 from tests.daemon.acceptance.acceptance_support import (
     Outage,
     attach_cell_orgfs,

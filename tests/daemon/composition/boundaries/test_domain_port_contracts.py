@@ -11,28 +11,28 @@ from typing import get_args
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.ports.ports import AdapterProjection, AdapterReloadProjection, AdaptersProjection
-from hyprial.identity.impl.agents.actor.ports import AgentProjection, AgentsProjection
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.daemon.impl.harnesses.runtime.ports import HarnessLaunchProjection, HarnessStatusProjection
-from hyprial.daemon.impl.operations.session_ports import SessionMutationProjection
-from hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_ports import TurnResultProjection
-from hyprial.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.contracts.ports import SubmissionProjection, SubmitMessageCommand
-from hyprial.biz.impl.routine.contracts.ports import (
+from mobe.core.edge.adapters.platform.lark.ports.ports import AdapterProjection, AdapterReloadProjection, AdaptersProjection
+from mobe.core.domain.cells.kinds.agent.actor.ports import AgentProjection, AgentsProjection
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.core.runtime.harness.runtime.ports import HarnessLaunchProjection, HarnessStatusProjection
+from mobe.core.app.operations.session_ports import SessionMutationProjection
+from mobe.core.runtime.harness.turn_delivery.turn.turn_ports import TurnResultProjection
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.contracts.ports import SubmissionProjection, SubmitMessageCommand
+from mobe.core.domain.pac.routine.contracts.ports import (
     RoutineInFlightProjection,
     RoutineProjection,
     RoutinesProjection,
 )
 
 PORT_MODULE_NAMES = (
-    'hyprial.daemon.impl.inbox.contracts.ports',
-    'hyprial.biz.impl.routine.contracts.ports',
-    'hyprial.daemon.impl.harnesses.runtime.ports',
-    'hyprial.daemon.impl.harnesses.turn_delivery.turn.turn_ports',
-    "hyprial.daemon.impl.adapters.lark.ports.ports",
-    'hyprial.daemon.impl.operations.session_ports',
-    'hyprial.identity.impl.agents.actor.ports',
+    'mobe.core.domain.messaging.inbox.contracts.ports',
+    'mobe.core.domain.pac.routine.contracts.ports',
+    'mobe.core.runtime.harness.runtime.ports',
+    'mobe.core.runtime.harness.turn_delivery.turn.turn_ports',
+    "mobe.core.edge.adapters.platform.lark.ports.ports",
+    'mobe.core.app.operations.session_ports',
+    'mobe.core.domain.cells.kinds.agent.actor.ports',
 )
 EVENT_ALIAS_NAMES = (
     "InboxEvent",
@@ -69,9 +69,9 @@ def test_inbox_and_contract_ports_import_in_a_fresh_process() -> None:
             sys.executable,
             "-c",
             (
-                'from hyprial.daemon.impl.inbox import DeliveryCustody, InboxService; '
-                'from hyprial.daemon.impl.ipc.wire import evaluate_case; '
-                "from hyprial.daemon.impl.adapters.lark.state.store import LarkStateStore"
+                'from mobe.core.domain.messaging.inbox import DeliveryCustody, InboxService; '
+                'from mobe.core.edge.api.ipc.wire import evaluate_case; '
+                "from mobe.core.edge.adapters.platform.lark.state.store import LarkStateStore"
             ),
         ],
         capture_output=True,

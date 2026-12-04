@@ -26,9 +26,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-from hyprial.daemon.impl.delivery import DEFAULT_BODY_RETENTION_MS, RESIDUE_KEYS
-from hyprial.daemon.impl.orgfs import LocalOrgFs
+from mobe.core.app.composition.conversations import compose_conversation_recorder
+from mobe.core.domain.messaging.delivery import DEFAULT_BODY_RETENTION_MS, RESIDUE_KEYS
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
 from tests.support.golden.app import (
     ALPHA,
     BETA,

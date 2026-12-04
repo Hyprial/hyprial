@@ -13,12 +13,12 @@ import tempfile
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui import worktree as auto_worktree
-from hyprial.shell.impl.gui.install import launch as target_launch
-from hyprial.shell.impl.gui.errors import GuiError
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401
+from mobe.gui import launcher
+from mobe.gui import worktree as auto_worktree
+from mobe.gui.install import launch as target_launch
+from mobe.gui.errors import GuiError
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401
 
 from .test_gui_launcher import (
     FakeProcess,
@@ -64,8 +64,8 @@ def _git(repo: Path, *args: str, env: dict[str, str] | None = None) -> str:
     return completed.stdout.strip()
 
 
-def _clear_hyprial_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in [key for key in os.environ if key.startswith("HYPRIAL_")]:
+def _clear_mobe_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in [key for key in os.environ if key.startswith("MOBE_")]:
         monkeypatch.delenv(name)
 
 
@@ -76,7 +76,7 @@ def _write_project(repo: Path) -> None:
     (gui / "package.json").write_text(
         json.dumps(
             {
-                "name": "@hyprial/gui-app",
+                "name": "@mobe/gui-app",
                 "version": "0.0.0",
                 "scripts": {
                     "build": "vite build",
@@ -90,12 +90,12 @@ def _write_project(repo: Path) -> None:
     (gui / "package-lock.json").write_text(
         json.dumps(
             {
-                "name": "@hyprial/gui-app",
+                "name": "@mobe/gui-app",
                 "version": "0.0.0",
                 "lockfileVersion": 3,
                 "requires": True,
                 "packages": {
-                    "": {"name": "@hyprial/gui-app", "version": "0.0.0"}
+                    "": {"name": "@mobe/gui-app", "version": "0.0.0"}
                 },
             }
         ),
@@ -104,8 +104,8 @@ def _write_project(repo: Path) -> None:
     (gui / "src" / "app.js").write_text("export const app = true;\n", encoding="utf-8")
     (gui / "scripts" / "serve.mjs").write_text("// serve\n", encoding="utf-8")
     (gui / "scripts" / "stub-backend.mjs").write_text("// stub\n", encoding="utf-8")
-    (repo / "src" / "hyprial").mkdir(parents=True)
-    (repo / "src" / "hyprial" / "not_gui.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (repo / "src" / "mobe").mkdir(parents=True)
+    (repo / "src" / "mobe" / "not_gui.py").write_text("VALUE = 1\n", encoding="utf-8")
     (repo / "tests").mkdir()
     (repo / "tests" / "test_not_gui.py").write_text("def test_ok():\n    assert True\n", encoding="utf-8")
     (repo / "docs").mkdir()
@@ -130,7 +130,7 @@ def source_repo(tmp_path: Path) -> Path:
 
 def _source_env(tmp_path: Path, **extra: str) -> dict[str, str]:
     return {
-        "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
+        "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
         "HARNESS_STATE_DIR": str(tmp_path / "state"),
         **extra,
     }
@@ -164,7 +164,7 @@ def test_build_plan_dev_without_explicit_home_uses_the_checkout_gui(
     assert calls[0]["cwd"] == source
     assert plan.auto_worktree is None
     assert plan.project.home == home
-    assert plan.env["HYPRIAL_GUI_HOME"] == str(home)
+    assert plan.env["MOBE_GUI_HOME"] == str(home)
     assert not (source / ".worktrees").exists()
 
 def test_dev_in_a_real_checkout_creates_no_worktree_branch_or_install(
@@ -218,14 +218,14 @@ def test_build_plan_dev_explicit_env_home_does_not_discover(
         "dev",
         environ=_source_env(
             tmp_path,
-            HYPRIAL_DEV_GUI_HOME=str(project.home),
+            MOBE_DEV_GUI_HOME=str(project.home),
         ),
         cwd=tmp_path,
         inspect=_fake_inspect(project),
     )
 
     assert plan.auto_worktree is None
-    assert plan.env["HYPRIAL_GUI_HOME"] == str(project.home)
+    assert plan.env["MOBE_GUI_HOME"] == str(project.home)
 
 
 def test_build_plan_dev_explicit_option_home_does_not_discover(
@@ -248,7 +248,7 @@ def test_build_plan_dev_explicit_option_home_does_not_discover(
     )
 
     assert plan.auto_worktree is None
-    assert plan.env["HYPRIAL_GUI_HOME"] == str(project.home)
+    assert plan.env["MOBE_GUI_HOME"] == str(project.home)
 
 
 def test_build_plan_normal_without_home_does_not_discover(
@@ -285,15 +285,15 @@ def test_dev_admission_rejects_before_discovery_or_product_subprocess(
     environ = {"HARNESS_STATE_DIR": str(tmp_path / "state")}
     expected = "GUI_BACKEND_DRIVER"
     if case == "invalid-driver":
-        environ["HYPRIAL_GUI_BACKEND_DRIVER"] = "fixture"
+        environ["MOBE_GUI_BACKEND_DRIVER"] = "fixture"
     elif case in {"default-driver", "missing-home", "owner-override"}:
         if case != "default-driver":
-            environ["HYPRIAL_GUI_BACKEND_DRIVER"] = "daemon"
-        environ["HYPRIAL_HOME"] = str(home)
+            environ["MOBE_GUI_BACKEND_DRIVER"] = "daemon"
+        environ["MOBE_HOME"] = str(home)
         if case == "owner-override":
             home.mkdir(mode=0o700)
             (home / "settings.json").write_text('{"version": 1}\n', encoding="utf-8")
-            environ["HYPRIAL_OWNER"] = "forbidden"
+            environ["MOBE_OWNER"] = "forbidden"
             expected = "GUI_OWNER_OVERRIDE"
         else:
             expected = "GUI_HOME_NOT_INITIALIZED"
@@ -328,20 +328,20 @@ def test_dev_admission_rejects_before_discovery_or_product_subprocess(
 def test_cli_dev_admission_is_rejected_before_discovery_or_session(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, case: str
 ) -> None:
-    _clear_hyprial_env(monkeypatch)
+    _clear_mobe_env(monkeypatch)
     home = tmp_path / "home"
     environment = {"HARNESS_STATE_DIR": str(tmp_path / "state")}
     expected = "GUI_BACKEND_DRIVER"
     if case == "invalid-driver":
-        environment["HYPRIAL_GUI_BACKEND_DRIVER"] = "fixture"
+        environment["MOBE_GUI_BACKEND_DRIVER"] = "fixture"
     elif case in {"default-driver", "missing-home", "owner-override"}:
         if case != "default-driver":
-            environment["HYPRIAL_GUI_BACKEND_DRIVER"] = "daemon"
-        environment["HYPRIAL_HOME"] = str(home)
+            environment["MOBE_GUI_BACKEND_DRIVER"] = "daemon"
+        environment["MOBE_HOME"] = str(home)
         if case == "owner-override":
             home.mkdir(mode=0o700)
             (home / "settings.json").write_text('{"version": 1}\n', encoding="utf-8")
-            environment["HYPRIAL_OWNER"] = "forbidden"
+            environment["MOBE_OWNER"] = "forbidden"
             expected = "GUI_OWNER_OVERRIDE"
         else:
             expected = "GUI_HOME_NOT_INITIALIZED"
@@ -412,7 +412,7 @@ def test_no_source_repository_is_a_clear_failure(
 def test_cli_normal_rejects_gui_home_option(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    _clear_hyprial_env(monkeypatch)
+    _clear_mobe_env(monkeypatch)
 
     def unreachable(*args, **kwargs):
         raise AssertionError("normal mode reached session startup")
@@ -429,10 +429,10 @@ def test_cli_normal_rejects_gui_home_option(
     assert json.loads(result.stdout)["code"] == "INVALID_ARGUMENT"
 
 
-def test_cli_normal_rejects_inherited_hyprial_gui_home(
+def test_cli_normal_rejects_inherited_mobe_gui_home(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    _clear_hyprial_env(monkeypatch)
+    _clear_mobe_env(monkeypatch)
 
     def unreachable(*args, **kwargs):
         raise AssertionError("normal mode reached session startup")
@@ -443,7 +443,7 @@ def test_cli_normal_rejects_inherited_hyprial_gui_home(
         _cli_root_app,
         ["gui", "--json"],
         env={
-            "HYPRIAL_GUI_HOME": str(tmp_path),
+            "MOBE_GUI_HOME": str(tmp_path),
             "HARNESS_STATE_DIR": str(tmp_path / "state"),
         },
     )
@@ -451,7 +451,7 @@ def test_cli_normal_rejects_inherited_hyprial_gui_home(
     assert result.exit_code == 1, result.output
     payload = json.loads(result.stdout)
     assert payload["code"] == "GUI_CONFIG_CONFLICT"
-    assert payload["data"]["variables"] == ["HYPRIAL_GUI_HOME"]
+    assert payload["data"]["variables"] == ["MOBE_GUI_HOME"]
 
 
 def _deps_inspect(home: Path, tmp_path: Path):
@@ -525,7 +525,7 @@ def test_explicit_dev_home_without_node_modules_names_the_install_command(
     monkeypatch.setattr(
         launcher, "_assert_port_free", lambda host, port: pytest.fail("bound a port")
     )
-    extra = {"HYPRIAL_DEV_GUI_HOME": str(home)} if via == "env" else {}
+    extra = {"MOBE_DEV_GUI_HOME": str(home)} if via == "env" else {}
 
     with pytest.raises(GuiError) as caught:
         launcher.build_plan(

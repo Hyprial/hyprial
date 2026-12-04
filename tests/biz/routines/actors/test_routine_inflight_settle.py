@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.biz.impl.routine.execution.service import RoutineService, RoutineServiceError
+from mobe.core.domain.pac.routine.execution.service import RoutineService, RoutineServiceError
 
 
 SCHEDULED = """

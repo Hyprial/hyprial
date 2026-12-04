@@ -1,4 +1,4 @@
-"""WP5 acceptance checks for ``hyprial agent secret``."""
+"""WP5 acceptance checks for ``mobe agent secret``."""
 
 from __future__ import annotations
 
@@ -10,11 +10,11 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.identity import AgentSecretStore
-from hyprial.shell.impl.cli.commands.agent import secret as secret_commands
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.identity import AgentSecretStore
+from mobe.cli.commands.agent import secret as secret_commands
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 @pytest.fixture
@@ -24,8 +24,8 @@ def secret_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (home / "agents").mkdir(mode=0o700)
     for actor in ("worker", "human-warning", "validated"):
         (home / "agents" / actor).mkdir(mode=0o700)
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
-    monkeypatch.setattr(_cli_get_services(), "_hyprial_home", lambda: home)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "_mobe_home", lambda: home)
     monkeypatch.setattr(
         secret_commands,
         "_local_operator_identity",

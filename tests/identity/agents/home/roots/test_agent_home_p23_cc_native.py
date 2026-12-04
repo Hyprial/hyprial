@@ -23,23 +23,23 @@ from typing import Any
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents.home.environment import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.environment import (
     ChildEnvironmentLaunch,
     CompleteChildEnvironment,
     compose_worker_child_launch,
 )
-from hyprial.identity.impl.agents.runtime.context import (
+from mobe.core.domain.cells.kinds.agent.runtime.context import (
     AgentRuntimeContext,
     resolve_agent_runtime_context,
 )
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
-from hyprial.daemon.impl.harnesses.claude.runtime import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
+from mobe.core.edge.adapters.harness.claude.runtime import (
     claude_runtime_session_file,
     prepare_claude_runtime_context,
 )
-from hyprial.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
+from mobe.core.runtime.harness.worker_channel import WorkerChannel, build_worker_channel
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 pytestmark = pytest.mark.skipif(
@@ -183,13 +183,13 @@ def _configured_launch(
         {"claudeAiOauth": {"accessToken": "P23_CC_HOST_TOKEN_NOT_A_SECRET"}},
     )
 
-    hyprial_home = tmp_path / "hyprial"
-    hyprial_home.mkdir()
+    mobe_home = tmp_path / "mobe"
+    mobe_home.mkdir()
     registry = AgentRegistry(
         tmp_path / "registry" / "agents.sqlite3",
         owner="p23cc",
         machine="test",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
     )
     registry.create(
         "native-loader",
@@ -211,13 +211,13 @@ def _configured_launch(
     channel = build_worker_channel(
         actor=registry.require("native-loader").uri,
         session_ref="p23cc-native-loader",
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
         state_dir=tmp_path / "state",
         runtime_context=context,
     )
     launch = compose_worker_child_launch(
         registry=registry,
-        hyprial_home=hyprial_home,
+        mobe_home=mobe_home,
         channel=channel,
         environ={"PATH": os.environ.get("PATH", "/usr/bin:/bin")},
         agent_name="native-loader",
@@ -234,8 +234,8 @@ def _configured_launch(
         "DISABLE_ERROR_REPORTING": "1",
         "HTTPS_PROXY": "",
         "HTTP_PROXY": "",
-        "HYPRIAL_AGENT_SDK_CONNECT_TIMEOUT_SECONDS": "20",
-        "HYPRIAL_CLAUDE_EXECUTABLE": claude,
+        "MOBE_AGENT_SDK_CONNECT_TIMEOUT_SECONDS": "20",
+        "MOBE_CLAUDE_EXECUTABLE": claude,
         "NO_PROXY": "127.0.0.1,localhost",
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
         "UV_CACHE_DIR": "/tmp/ah-p23-cc-uv-cache",

@@ -1,4 +1,4 @@
-# hyprial CLI 重构实施计划（cli refactor plan）
+# mobe CLI 重构实施计划（cli refactor plan）
 
 > **R17 work plan superseded (#2214, 2026-11-08).** Keep only `org work
 > ls/show` as ordinary OrgFS read shortcuts; do not implement or restore the
@@ -13,7 +13,7 @@
 - 代码基线：dev `74c86b5f` 或更新。文中 A/B/C 的 `file:line` 按重叠排查当时的基线 `085fd2cc` 核对；
   `085fd2cc` 不是 `74c86b5f` 的祖先，行号在 dev 上可能漂移（例如 `_restart_daemon_onto_install` 在
   `085fd2cc` 是 `upgrade.py:471`，在 `74c86b5f` 是 `:446`），实施时以函数名为准。
-- 路径简写：相对 `src/hyprial/`；`cc/` = `shell/impl/cli/commands/`，`app/` = `daemon/impl/application/`。
+- 路径简写：相对 `src/mobe/`；`cc/` = `shell/impl/cli/commands/`，`app/` = `daemon/impl/application/`。
 
 规则（每个 PR 都适用）：
 
@@ -76,7 +76,7 @@ F 系列可在 M0 之后任意并行，但同一文件上的 PR 按表内依赖�
   identities 表、`users.json` 的 `owner_open_id`），入站按 users 库 → identities 表兜底，`owner_open_id` 另由三处读取；
   且都是单机的，节点之间可能对同一账号给出不同答案。入口与精确位置见 org-improver 设计分支
   `docs/design/notes-identity-entrypoints-2026-10-06.md`。
-- 决定（Allen 10-06 把"以 hyprial login 为唯一身份来源"交给 org-improver，卡 21aafdb0；契约
+- 决定（Allen 10-06 把"以 mobe login 为唯一身份来源"交给 org-improver，卡 21aafdb0；契约
   `docs/design/design-identity-resolver-2026-10-06.md` @ d1d36662）：键是 **union_id**（各飞书 app 间一致，open_id 每个 app
   不同），权威在 **Casdoor**（`properties.oauth_Lark_unionId`）；daemon 只有一个解析器
   `identity.resolve(lark, union_id) → {user, source, verified} | None`，不回落 open_id；`users.sqlite3` 变成按 union_id 的
@@ -182,10 +182,10 @@ F 系列可在 M0 之后任意并行，但同一文件上的 PR 按表内依赖�
 | R11 | mcp 出 CLI 树 | channel 服务器改模块私有入口；同 PR 改 spawn argv：`daemon/impl/harnesses/turn_delivery/channel/worker_channel.py:123,138`、`daemon/impl/mcp/channel/loops.py`、`contract/e2e/run-all-harness-lifecycle.py`；删 `mcp claude-turn-ended`（《盘点》AA） | — | M0 |
 | R12 | **send/ack/reply + fs（爆炸半径最大）** | **已落地**：`send/ack/reply` → `message send/ack/reply`；`fs` 内部重组（`space`/`member`/`trash`/`purge` 子组；`fs` 保留一级）；一级 `send`/`ack`/`reply` 删除（无别名） | — | M0、R2、R3；单独窗口，建议放最后 |
 | R13 | user | F1 之后的命令面跟进：`user` 二级定形；删 `adapter identities upsert`、`squire setup --owner-open-id` 的独立登记入口 | —（A2 本身归 F1） | F1；**阻塞于 Allen 定形态** |
-| R14 | agent home provision | 新增 `agent home provision <NAME>`（IPC `agent.home.provision`，卡 905a6523，hyprial-cli-developer 实现）。daemon/IPC 侧先落地；CLI 入口在 M0.3 之后以小 PR 加在目标位置（先建只含 provision 的 `agent home` 子组，R1 再把 census/migrate 迁入）。幂等：已有就绪 home 返回 `provisioned:false`；home 存在但不可用 → `AGENT_HOME_CONFLICT`；未知 agent → `AGENT_NOT_FOUND` | — | M0.3、卡 905a6523 的 daemon 侧 |
+| R14 | agent home provision | 新增 `agent home provision <NAME>`（IPC `agent.home.provision`，卡 905a6523，mobe-cli-developer 实现）。daemon/IPC 侧先落地；CLI 入口在 M0.3 之后以小 PR 加在目标位置（先建只含 provision 的 `agent home` 子组，R1 再把 census/migrate 迁入）。幂等：已有就绪 home 返回 `provisioned:false`；home 存在但不可用 → `AGENT_HOME_CONFLICT`；未知 agent → `AGENT_NOT_FOUND` | — | M0.3、卡 905a6523 的 daemon 侧 |
 | R15 | PAC overview serve | `workflow overview serve` / `routine overview show\|serve`：统一 pac overview 模块（模型、页面、SSE 服务各一份），两个入口只差 `--focus`；默认 127.0.0.1，`0.0.0.0` 显式给出并提示无认证；只读 | — | M0.3（workflow/routine 拆包之后） |
-| R16 | workflow progress | `workflow progress <GRAPH> <NODE> --note`（A-cli）与 list/inspect/overview 的 `lastProgressNote` 展示；daemon 侧 `pac.progress` + MCP `workflow_progress`（A-daemon，hyprial-cli-developer）先落地（#1210） | — | M0.3、A-daemon |
-| R17 | org work | #1230（hyprial-cli-developer）在 `commands/org/` 下落地 `org work add…repair` 与 `--org` 解析（work 所在 space = 组织目录 space `group-<NAME>`）。随后一个小 PR 把 `workflow missions collect\|finish\|check` 搬成 `org work collect\|finish` 与 `ls --invalid`，删除旧路径（不留别名），同 PR 改 squire `SKILL-template.md` 的调用方（:120/:124/:139/:155），PR 说明里请 hq 在安装后重新生成各 squire 家目录的技能副本，并核对 routine 定义里有无 `workflow missions` | — | M0.2（`org/` 包已建）；work items 设计 §3 @66b132a9 |
+| R16 | workflow progress | `workflow progress <GRAPH> <NODE> --note`（A-cli）与 list/inspect/overview 的 `lastProgressNote` 展示；daemon 侧 `pac.progress` + MCP `workflow_progress`（A-daemon，mobe-cli-developer）先落地（#1210） | — | M0.3、A-daemon |
+| R17 | org work | #1230（mobe-cli-developer）在 `commands/org/` 下落地 `org work add…repair` 与 `--org` 解析（work 所在 space = 组织目录 space `group-<NAME>`）。随后一个小 PR 把 `workflow missions collect\|finish\|check` 搬成 `org work collect\|finish` 与 `ls --invalid`，删除旧路径（不留别名），同 PR 改 squire `SKILL-template.md` 的调用方（:120/:124/:139/:155），PR 说明里请 hq 在安装后重新生成各 squire 家目录的技能副本，并核对 routine 定义里有无 `workflow missions` | — | M0.2（`org/` 包已建）；work items 设计 §3 @66b132a9 |
 
 R12 的调用面：skill、squire 模板两份、desktop、e2e 契约与 `contract/cli-blackbox/run.py` 里 `send`/`ack` 的字面量都在此 PR 改完；
 其中 agent 侧 MCP 工具名（`harness_send` 等）不是 CLI 拼写，不受影响，但其文档里引用的 CLI 拼写要改。
@@ -196,11 +196,11 @@ R12 的调用面：skill、squire 模板两份、desktop、e2e 契约与 `contra
 2. 测试 argv 字面量：`tests/shell/cli/**`、`tests/integration/transfer/**`。
 3. 冻结基线：`tests/fixtures/transfer_cli/command-graph-declarations-epoch.json`（仅 R1）。
 4. 概念守护：`tests/shell/cli/presentation/test_cli_help_inventory.py`（钉一级名）、`.../presentation/test_cli_top_level_concepts.py`、`tests/shell/compatibility/test_retired_surface.py`（加旧拼写守护）、`.../presentation/test_cli_help_coverage.py`（参数预算）。
-5. 契约：`contract/cli-blackbox/run.py:160-164` 钉 `version ps doctor send ack log targets` 与 sealed `hyprial service`、`hyprial adapter pin`。分到 PR：R2 改 `targets`；R7 改 `ps`，`hyprial service` 重钉或删（视 R7 是否注册 `service` 占位叶而定）；R12 改 `send`、`ack`。其余 e2e runner 按《盘点》§7 表逐项改；否则 PR 正文写 `Contract-Impact:`。
-6. 模板与 skill：squire 模板两份（`docs/domains/squire/SKILL-template.md`、`src/hyprial/daemon/impl/squire/SKILL-template.md`）、`.agents/skills/*/SKILL.md`；PR 正文写 `Skill-Impact`。
+5. 契约：`contract/cli-blackbox/run.py:160-164` 钉 `version ps doctor send ack log targets` 与 sealed `mobe service`、`mobe adapter pin`。分到 PR：R2 改 `targets`；R7 改 `ps`，`mobe service` 重钉或删（视 R7 是否注册 `service` 占位叶而定）；R12 改 `send`、`ack`。其余 e2e runner 按《盘点》§7 表逐项改；否则 PR 正文写 `Contract-Impact:`。
+6. 模板与 skill：squire 模板两份（`docs/domains/squire/SKILL-template.md`、`src/mobe/core/app/squire/SKILL-template.md`）、`.agents/skills/*/SKILL.md`；PR 正文写 `Skill-Impact`。
 7. desktop：`desktop/src-tauri/src/**` 里拼出的 argv（R8 必改；其它 PR grep 确认）。
 8. 文档：`docs/` 内引用；《目标》若有偏差同 PR 回填。
-9. 无需手工同步：`hyprial help` 文本与 `check_cli_help_inventory.py`（渲染自注册树）。
+9. 无需手工同步：`mobe help` 文本与 `check_cli_help_inventory.py`（渲染自注册树）。
 
 ## 5. 顺序与依赖
 
@@ -255,7 +255,7 @@ M0.1 → M0.2 → M0.3
 - transfer 协议级命令只隐藏不删除（`agent transfer …`，两端 daemon 与脚本仍在用）。
 - `host create`、`host status`、`service connect/…` 只预留入口，本计划不实现其功能。
 - 不给 `grant … check/visibility` 加 `--live`（D7，另议）。
-- 不改持久化数据值：`hosted_by='transfer-receive'`、`via="hyprial restart"`。
+- 不改持久化数据值：`hosted_by='transfer-receive'`、`via="mobe restart"`。
 - `fs` 内部分层（`purge …`、`space …`）不在本轮。
 - 已核对为确实不同、不动：`worktrees` 与 doctor、`adapter scopes check` 与一级 `doctor`、`agent home-census`、`grants-check` 与 `grants-visibility`、`fs` 与 `org` 的 join/invite、`network exposures` 与 `org network`、`adapter add --route` 与 `adapter route add`。
 

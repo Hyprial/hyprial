@@ -2,10 +2,10 @@ import pytest
 import yaml
 import time
 import threading
-from hyprial.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from hyprial.daemon.impl.pac.storage.store import default_database_path
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService, WorkflowServiceError
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.storage.store import default_database_path
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService, WorkflowServiceError
 
 from ..support import (
     AGENT,
@@ -113,7 +113,7 @@ def test_borrowed_root_is_dispatched_once_and_completes_only_by_flag(service):
     assert len(sender.messages) == 1
     message = next(iter(sender.messages.values()))
     assert "actual task" in message["text"]
-    assert "hyprial workflow complete" in message["text"]
+    assert "mobe workflow complete" in message["text"]
     assert "--request-id workflow-request:" in message["text"]
     assert "--output-text <result>" in message["text"]
     assert svc.status(run_id=graph)["state"] == "running"
@@ -305,7 +305,7 @@ def test_failure_policy_is_applied_and_alert_survives_close(service, policy, exp
 
 
 def test_delivery_binding_exists_before_transport_and_is_revoked_on_close(service):
-    from hyprial.daemon.impl.pac.contracts.delivery import delivery_current
+    from mobe.core.domain.pac.contracts.delivery import delivery_current
 
     svc, _, clock = service
     graph = start(svc, [{"id": "work", "task": "work", "owner": AGENT}])

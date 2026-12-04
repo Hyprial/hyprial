@@ -4,11 +4,11 @@ import threading
 
 import pytest
 
-from hyprial.identity import AgentRegistry, SecretSource
-from hyprial.identity.impl.agents.actor._core import AgentActor
-from hyprial.identity.impl.agents.actor.ports import GrantAgentSecretCommand
-from hyprial.identity.impl.agents.registry.config_binding import AgentIncarnationMismatch
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.identity import AgentRegistry, SecretSource
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+from mobe.core.domain.cells.kinds.agent.actor.ports import GrantAgentSecretCommand
+from mobe.core.domain.cells.kinds.agent.registry.config_binding import AgentIncarnationMismatch
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
 from tests.support.actor_hosts import new_actor_host
 
 
@@ -16,7 +16,7 @@ from tests.support.actor_hosts import new_actor_host
 def registry(tmp_path):
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
-    registry = AgentRegistry(tmp_path / "state" / "agents.sqlite3", owner="owner", machine="node", hyprial_home=home)
+    registry = AgentRegistry(tmp_path / "state" / "agents.sqlite3", owner="owner", machine="node", mobe_home=home)
     registry.create("worker")
     try:
         yield registry

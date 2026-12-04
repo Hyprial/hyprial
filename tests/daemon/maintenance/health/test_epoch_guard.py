@@ -1,8 +1,8 @@
 """Delayed destructive requests cannot stop a replacement generation."""
 from types import SimpleNamespace
 import pytest
-from hyprial.daemon.impl.ipc.router import _IpcDispatchMixin
-from hyprial.daemon.impl.ipc.params import DaemonRequestError
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
+from mobe.core.edge.api.ipc.params import DaemonRequestError
 
 
 def test_shutdown_rejects_stale_epoch_without_stop():

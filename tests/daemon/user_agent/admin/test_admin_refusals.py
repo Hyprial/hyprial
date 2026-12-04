@@ -34,11 +34,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.daemon.impl.user_agent import USER_AGENT_NAME, local_user_agent, run_user_agent_ensure
-from hyprial.daemon.impl.user_agent import admin
-from hyprial.kernel import ipc_errors
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.domain.cells.user_agent import USER_AGENT_NAME, local_user_agent, run_user_agent_ensure
+from mobe.core.domain.cells.user_agent import admin
+from mobe.kernel import ipc_errors
 from tests.identity.agents.registry.entity.support import (
     OWNER,
     _close_test_applications as _close_test_applications,

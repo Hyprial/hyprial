@@ -7,15 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AudienceSnapshot,
     ChatRef,
     HydratedEvent,
     PrincipalRef,
 )
-from hyprial.daemon.impl.adapters.qq.components import QQOperationStore
-from hyprial.daemon.impl.adapters.qq.errors import QQMsgSeqLimit
-from hyprial.daemon.impl.adapters.qq.codec import QQEventCodec
+from mobe.core.edge.adapters.platform.qq.components import QQOperationStore
+from mobe.core.edge.adapters.platform.qq.errors import QQMsgSeqLimit
+from mobe.core.edge.adapters.platform.qq.codec import QQEventCodec
 
 from .support import APP_ID, BOT_ID, qq_instance
 
@@ -221,7 +221,7 @@ def test_media_state_round_trips_across_restart(tmp_path: Path) -> None:
 
 
 def _hydrated(frame: dict) -> HydratedEvent:
-    from hyprial.daemon.impl.adapters.contracts import (
+    from mobe.core.edge.adapters.platform.contracts import (
         IngressObservation,
         NativeAlias,
         PlatformEventEnvelope,
@@ -270,7 +270,7 @@ def test_codec_decodes_group_provenance_with_msg_seq_and_media() -> None:
         }
     )
     normalized, platform = codec.decode(event)
-    assert platform.schema == "hyprial.chat.platform.qq/v1"
+    assert platform.schema == "mobe.chat.platform.qq/v1"
     assert platform.event_id == "event-1"
     assert platform.message_id == "message-1"
     assert platform.reply_id == "message-0"
@@ -328,7 +328,7 @@ def _reply_target(parent_id: str | None):
         content = ()
         attachments = ()
 
-    from hyprial.daemon.impl.adapters.contracts import AuthorizedChatTarget
+    from mobe.core.edge.adapters.platform.contracts import AuthorizedChatTarget
 
     return AuthorizedChatTarget("t-1", chat, audience, "reply", parent_id), _Message()
 
@@ -349,6 +349,6 @@ def test_codec_render_is_passive_only_and_carries_msg_id() -> None:
 
 
 def _resolved(target):
-    from hyprial.daemon.impl.adapters.contracts import NativeTargetResolution
+    from mobe.core.edge.adapters.platform.contracts import NativeTargetResolution
 
     return NativeTargetResolution(target, "resolved", "group-1", None, None)

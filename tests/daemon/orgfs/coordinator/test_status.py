@@ -16,11 +16,11 @@ import threading
 
 import pytest
 
-from hyprial.kernel import ORGFS_CONTENT_PENDING
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.membership import read_member_rows, read_space
-from hyprial.daemon.impl.orgfs.state import MemoryBacking
-from hyprial.daemon.impl.orgfs.sync import PeerObservation
+from mobe.kernel import ORGFS_CONTENT_PENDING
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import read_member_rows, read_space
+from mobe.core.edge.adapters.storage.replicated_spaces.state import MemoryBacking
+from mobe.core.edge.adapters.storage.replicated_spaces.sync import PeerObservation
 
 from .support import OWNER, Cluster, Node, RecordingSync, clone_node, copy_backing
 

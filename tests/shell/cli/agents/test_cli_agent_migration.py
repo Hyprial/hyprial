@@ -8,21 +8,21 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
-_AGENT_URI = "agent:hyprial-unit-owner:test-node:fixture-agent"
+_AGENT_URI = "agent:mobe-unit-owner:test-node:fixture-agent"
 _AGENT_ID = "a.c43qk7p25rylpjvgvd7ynqefqq"
-_AGENT_ID_URI = f"agent:hyprial-unit-owner:test-node:{_AGENT_ID}"
+_AGENT_ID_URI = f"agent:mobe-unit-owner:test-node:{_AGENT_ID}"
 #: The daemon's ``agent.list`` row for the id-minted fixture agent.
 _AGENT_ROW = {
     "actor": "fixture-agent",
     "agentId": _AGENT_ID,
     "displayName": None,
     "uri": _AGENT_ID_URI,
-    "owner": "hyprial-unit-owner",
+    "owner": "mobe-unit-owner",
     "machine": "test-node",
 }
 _MIGRATION_METHODS = {
@@ -84,7 +84,7 @@ def test_active_bound_routine_blocks_every_migration_operation(
         "code": "ROUTINE_ACTIVE",
         "error": (
             "enabled routine(s) resident-squire are bound to agent 'fixture-agent'; "
-            "pause them with `hyprial routine pause <name>` and resume after the migration"
+            "pause them with `mobe routine pause <name>` and resume after the migration"
         ),
     }
     assert calls == ["routine.list", "agent.list"]
@@ -100,7 +100,7 @@ def test_active_bound_routine_blocks_every_migration_operation(
         (
             {
                 "name": "other-agent",
-                "owner": "agent:hyprial-unit-owner:test-node:other-agent",
+                "owner": "agent:mobe-unit-owner:test-node:other-agent",
                 "enabled": True,
             },
             "execute",
@@ -321,7 +321,7 @@ def test_migration_guard_resolves_id_form_bindings_through_the_daemon_rows(
 def test_migration_guard_ignores_another_agents_id_form_binding(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    other_uri = "agent:hyprial-unit-owner:test-node:a.m6kouvhslovvgk3a3lgjshcfkq"
+    other_uri = "agent:mobe-unit-owner:test-node:a.m6kouvhslovvgk3a3lgjshcfkq"
     calls: list[str] = []
 
     def request(method: str, _params: dict[str, object], **_kwargs: object) -> dict[str, object]:
@@ -351,8 +351,8 @@ def test_migration_guard_ignores_another_agents_id_form_binding(
     ("requested", "binding"),
     [
         # A same-named agent on another node of the same owner.
-        (_AGENT_URI, "agent:hyprial-unit-owner:other-node:fixture-agent"),
-        (_AGENT_ID_URI, "agent:hyprial-unit-owner:other-node:fixture-agent"),
+        (_AGENT_URI, "agent:mobe-unit-owner:other-node:fixture-agent"),
+        (_AGENT_ID_URI, "agent:mobe-unit-owner:other-node:fixture-agent"),
         # An external URI whose last segment is only this agent's display
         # name: agent URIs are minted from the actor or agentId, never from it.
         (_AGENT_URI, "agent:bob:laptop:shown"),

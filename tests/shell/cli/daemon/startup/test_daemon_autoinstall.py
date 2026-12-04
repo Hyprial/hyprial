@@ -24,22 +24,22 @@ from typing import Any
 
 import pytest
 
-import hyprial
-from hyprial.daemon import ServiceOwnershipError
-from hyprial.daemon.impl.operations.service import (
+import mobe
+from mobe.daemon import ServiceOwnershipError
+from mobe.core.app.operations.service import (
     ServiceCommandError,
     ServiceStatus,
 )
-from hyprial.kernel import DaemonLaunchResult, ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.pending_restart import restart_daemon
-from hyprial.shell.impl.cli.commands.common.services import get_services
-from hyprial.shell.impl.cli.commands.daemon import service as service_module
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import DaemonLaunchResult, ipc_errors
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.pending_restart import restart_daemon
+from mobe.cli.commands.common.services import get_services
+from mobe.cli.commands.daemon import service as service_module
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.runtime.environment import isolated_environment
 from tests.support.runtime.environment import real_account_home
 
-SERVICE_OPT_OUTS = ("HYPRIAL_SERVICE_AUTOINSTALL", "HYPRIAL_DAEMON_AUTOSTART")
+SERVICE_OPT_OUTS = ("MOBE_SERVICE_AUTOINSTALL", "MOBE_DAEMON_AUTOSTART")
 
 
 class FakeRunner:
@@ -70,9 +70,9 @@ class FakeServiceManager:
         self.revert_error = revert_error
         self.install_calls = 0
         self.reverts: list[tuple[str | None, bool]] = []
-        self.unit = "com.hyprial.hyprial.daemon"
+        self.unit = "com.hyprial.mobe.daemon"
         self.unit_path = (
-            root / "Library" / "LaunchAgents" / "com.hyprial.hyprial.daemon.plist"
+            root / "Library" / "LaunchAgents" / "com.hyprial.mobe.daemon.plist"
         )
 
     def _status(self, *, loaded: bool) -> ServiceStatus:
@@ -116,13 +116,13 @@ class FakeServiceManager:
 @pytest.fixture
 def services(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
     services = get_services()
-    monkeypatch.setattr(services, "_hyprial_home", lambda: tmp_path / "home")
+    monkeypatch.setattr(services, "_mobe_home", lambda: tmp_path / "home")
     monkeypatch.setattr(services, "_state_dir", lambda: tmp_path / "state")
     return services
 
 
 def _patch_notices(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    from hyprial.shell.impl.cli.commands.common import daemon_start as daemon_start_module
+    from mobe.cli.commands.common import daemon_start as daemon_start_module
 
     notices: list[str] = []
     monkeypatch.setattr(daemon_start_module, "notice", notices.append)
@@ -170,31 +170,31 @@ def _forbid_detached_spawn(
 
 
 def _opt_in(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HYPRIAL_SERVICE_AUTOINSTALL", "1")
-    monkeypatch.setenv("HYPRIAL_DAEMON_AUTOSTART", "1")
+    monkeypatch.setenv("MOBE_SERVICE_AUTOINSTALL", "1")
+    monkeypatch.setenv("MOBE_DAEMON_AUTOSTART", "1")
     monkeypatch.setenv("HOME", str(real_account_home()))
     monkeypatch.setenv("PATH", "")
 
 
 def test_in_process_fixture_pins_both_service_opt_outs() -> None:
-    assert os.environ["HYPRIAL_SERVICE_AUTOINSTALL"] == "0"
-    assert os.environ["HYPRIAL_DAEMON_AUTOSTART"] == "0"
+    assert os.environ["MOBE_SERVICE_AUTOINSTALL"] == "0"
+    assert os.environ["MOBE_DAEMON_AUTOSTART"] == "0"
 
 
 def test_isolated_environment_pins_both_opt_outs_for_children(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_SERVICE_AUTOINSTALL", "1")
-    monkeypatch.setenv("HYPRIAL_DAEMON_AUTOSTART", "1")
+    monkeypatch.setenv("MOBE_SERVICE_AUTOINSTALL", "1")
+    monkeypatch.setenv("MOBE_DAEMON_AUTOSTART", "1")
     env = isolated_environment(tmp_path)
-    assert env["HYPRIAL_SERVICE_AUTOINSTALL"] == "0"
-    assert env["HYPRIAL_DAEMON_AUTOSTART"] == "0"
+    assert env["MOBE_SERVICE_AUTOINSTALL"] == "0"
+    assert env["MOBE_DAEMON_AUTOSTART"] == "0"
     probe = subprocess.run(
         [
             sys.executable,
             "-c",
-            "import os; print(os.environ['HYPRIAL_SERVICE_AUTOINSTALL'], "
-            "os.environ['HYPRIAL_DAEMON_AUTOSTART'])",
+            "import os; print(os.environ['MOBE_SERVICE_AUTOINSTALL'], "
+            "os.environ['MOBE_DAEMON_AUTOSTART'])",
         ],
         env=env,
         capture_output=True,
@@ -229,7 +229,7 @@ def _env_write_offenders(path: Path, node: ast.AST) -> list[str]:
 
 
 def test_product_code_never_sets_the_service_opt_outs() -> None:
-    root = Path(hyprial.__file__).resolve().parent
+    root = Path(mobe.__file__).resolve().parent
     offenders: list[str] = []
     for path in sorted(root.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -342,7 +342,7 @@ def test_socket_path_over_the_af_unix_limit_is_named_before_any_install_or_spawn
 def test_socket_path_exactly_at_the_limit_is_accepted(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, services  # type: ignore[no-untyped-def]
 ) -> None:
-    from hyprial.shell.impl.cli.commands.common import daemon_start as daemon_start_module
+    from mobe.cli.commands.common import daemon_start as daemon_start_module
 
     limit = daemon_start_module._af_unix_path_limit()
     assert limit is not None
@@ -401,8 +401,8 @@ def test_installed_supervisor_starts_through_the_manager_without_installing(
 def test_service_opt_outs_keep_the_detached_spawn(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, services  # type: ignore[no-untyped-def]
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_SERVICE_AUTOINSTALL", "0")
-    monkeypatch.setenv("HYPRIAL_DAEMON_AUTOSTART", "0")
+    monkeypatch.setenv("MOBE_SERVICE_AUTOINSTALL", "0")
+    monkeypatch.setenv("MOBE_DAEMON_AUTOSTART", "0")
     manager = FakeServiceManager(tmp_path)
     monkeypatch.setattr(service_module, "_service_manager", lambda: manager)
     spawned = _patch_detached_spawn(monkeypatch, services)
@@ -426,7 +426,7 @@ def test_service_opt_outs_keep_the_detached_spawn(
 def test_autostart_opt_out_bypasses_even_an_installed_supervisor(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, services  # type: ignore[no-untyped-def]
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_DAEMON_AUTOSTART", "0")
+    monkeypatch.setenv("MOBE_DAEMON_AUTOSTART", "0")
     manager = FakeServiceManager(tmp_path)
     manager.unit_path.parent.mkdir(parents=True)
     manager.unit_path.write_text("fake-unit-bytes", encoding="utf-8")
@@ -445,7 +445,7 @@ def test_autostart_opt_out_bypasses_even_an_installed_supervisor(
 def test_autostart_opt_out_refuses_only_implicit_callers(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, services  # type: ignore[no-untyped-def]
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_DAEMON_AUTOSTART", "0")
+    monkeypatch.setenv("MOBE_DAEMON_AUTOSTART", "0")
     manager = FakeServiceManager(tmp_path)
     monkeypatch.setattr(service_module, "_service_manager", lambda: manager)
     _forbid_detached_spawn(monkeypatch, services)
@@ -481,7 +481,7 @@ def test_translocated_program_path_skips_install(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, services  # type: ignore[no-untyped-def]
 ) -> None:
     _opt_in(monkeypatch)
-    translocated = tmp_path / "AppTranslocation" / "app" / "hyprial"
+    translocated = tmp_path / "AppTranslocation" / "app" / "mobe"
     monkeypatch.setattr(sys, "argv", [str(translocated)])
     manager = FakeServiceManager(tmp_path)
     monkeypatch.setattr(service_module, "_service_manager", lambda: manager)
@@ -504,7 +504,7 @@ def test_translocated_program_path_skips_install(
             reason="supervisor-file-foreign",
         ),
         ServiceOwnershipError(
-            "user-service management requires HYPRIAL_HOME=$HOME/.hyprial",
+            "user-service management requires MOBE_HOME=$HOME/.mobe",
             reason="service-home-nondefault",
         ),
         ServiceCommandError(
@@ -584,7 +584,7 @@ def test_pending_restart_launch_passes_autoinstall_false(
         unit_path=missing_unit,
         inspect=lambda serving_pid=None: SimpleNamespace(
             platform="launchd",
-            unit="com.hyprial.hyprial.daemon",
+            unit="com.hyprial.mobe.daemon",
             unit_path=missing_unit,
             installed=False,
             loaded=False,
@@ -636,7 +636,7 @@ def test_account_home_match_fails_closed_without_pwd(
 ) -> None:
     import builtins
 
-    from hyprial.shell.impl.cli.commands.common import daemon_start as daemon_start_module
+    from mobe.cli.commands.common import daemon_start as daemon_start_module
 
     real_import = builtins.__import__
 

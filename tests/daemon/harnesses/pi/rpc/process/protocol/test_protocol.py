@@ -8,17 +8,17 @@ import sys
 import time
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.api import HarnessResultStatus, StreamingHarnessProcess
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.inbox import (
+from mobe.core.app.api import HarnessResultStatus, StreamingHarnessProcess
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.harnesses.pi.rpc_client import PiRpcClient, without_pi_reserved_arguments
-from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient, without_pi_reserved_arguments
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
 from ..support import (
     FAKE_PI,
@@ -203,10 +203,10 @@ def test_nonterminal_or_incomplete_native_state_does_not_settle(state: dict, tmp
         assert process.enqueue(delivery("delivery-busy", "wait for native terminal"))
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline:
-            if command_log.exists() and "hyprial-settle-" in command_log.read_text():
+            if command_log.exists() and "mobe-settle-" in command_log.read_text():
                 break
             time.sleep(0.01)
-        assert "hyprial-settle-" in command_log.read_text()
+        assert "mobe-settle-" in command_log.read_text()
         time.sleep(0.12)
         assert process.drain_results() == ()
         assert not any(event.terminal for event in process.drain_progress())
@@ -283,7 +283,7 @@ def test_missing_agent_settled_requires_positive_native_idle_state(tmp_path: Pat
         assert events[-1].summary == "pi turn settled"
         assert events[-1].terminal is True
         commands = [json.loads(line) for line in command_log.read_text().splitlines()]
-        assert any(row.get("id", "").startswith("hyprial-settle-") for row in commands)
+        assert any(row.get("id", "").startswith("mobe-settle-") for row in commands)
     finally:
         process.stop()
 
@@ -362,7 +362,7 @@ def test_idle_child_exit_converges_process_health_and_writes_worker_log(
     channel = build_worker_channel(
         actor="agent:op:node-1:pi-worker",
         session_ref="worker-session",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         state_dir=state_dir,
     )
     launch = spec(session_ref="stable-session")

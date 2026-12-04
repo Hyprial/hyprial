@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.shell.impl.gui.host.envelope import MAX_REQUEST_BYTES, MAX_SESSION_BYTES
+from mobe.gui.host.envelope import MAX_REQUEST_BYTES, MAX_SESSION_BYTES
 from tests.shell.gui.host.support import FakeUpstream, run_gateway
 
 DEEP_REQUEST = ('{"a":' * 20_000) + "1" + ("}" * 20_000)

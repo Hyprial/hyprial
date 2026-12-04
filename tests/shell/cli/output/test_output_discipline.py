@@ -3,10 +3,10 @@
 import ast
 from pathlib import Path
 
-import hyprial
+import mobe
 
-SRC = Path(hyprial.__file__).resolve().parent
-COMMANDS = SRC / "shell" / "impl" / "cli" / "commands"
+SRC = Path(mobe.__file__).resolve().parent
+COMMANDS = SRC / "cli" / "commands"
 
 # Direct output a command module must not perform: results go through
 # CliResult/CliStream, everything else through cli/output channels.

@@ -6,12 +6,12 @@ import uuid
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.orgfs.api import ORGFS_ERROR_CODES, OrgFsError
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.kernel import canonical_orgfs_uri, parse_orgfs_uri
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.kernel import DaemonRequestError
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.adapters.storage.replicated_spaces.api import ORGFS_ERROR_CODES, OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.kernel import canonical_orgfs_uri, parse_orgfs_uri
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 OWNER = "owner@example.com"
 
@@ -26,7 +26,7 @@ def _application(tmp_path) -> DaemonApplication:
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "daemon.sock",
         node_id="node-a",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner=OWNER,
     **_deep_module_daemon_dependencies())
     application._transport = _FakeTransport()  # type: ignore[assignment]
@@ -203,9 +203,9 @@ def test_orgfs_error_code_registry_covers_every_raised_code() -> None:
     import ast
     from pathlib import Path
 
-    from hyprial.kernel import ipc_errors
+    from mobe.kernel import ipc_errors
 
-    src = Path(__file__).resolve().parents[4] / 'src/hyprial/daemon/impl/orgfs'
+    src = Path(__file__).resolve().parents[4] / 'src/mobe/core/edge/adapters/storage/replicated_spaces'
     raised: set[str] = set()
     for path in sorted(src.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))

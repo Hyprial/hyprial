@@ -102,7 +102,7 @@ Allen 那句「省强力档 token」把降级从**妥协**变成了**策略** �
 ### 2.1 实体与持久化:已经存在
 
 ```
-class Agent(src/hyprial/agents/registry.py)
+class Agent(src/mobe/agents/registry.py)
   -- identity(this class is the sole owner)--  uri · actor · owner · machine
   -- configuration independent of any harness -- cwd · provider · model · capabilities
   -- per-harness launch arguments; NOT "which harness is current" -- harness_args · preferred_harness
@@ -121,7 +121,7 @@ docstring 原文:
 > *"Contains no runtime state whatsoever: **not the harness currently running it**, not its pid,
 > not whether it is online."*
 
-**实测**:`src/hyprial/daemon/application.py:6216-6230`,**每次 session 注册**都
+**实测**:`src/mobe/daemon/application.py:6216-6230`,**每次 session 注册**都
 `runtime_capabilities(harness, interactive=…, provider=…, model=…, args=…)`,
 并把产出写进 `capabilities`(create 时直接传;已存在则并进去)。
 该产出含 **`harness` · `interactive`** · tier · proactive_send · tool_injection。
@@ -130,11 +130,11 @@ docstring 原文:
 ### 2.3 ⛔ PAC 今天持有的是「怎么运行」,不是「身份」
 
 ```python
-class LaunchSpec(src/hyprial/pac/lifecycle.py):
+class LaunchSpec(src/mobe/pac/lifecycle.py):
     harness: str          # ← 第一个字段
     provider · model · cwd · args · tier · probes
 ```
-且在 `src/hyprial/pac/` 下搜 `AgentRegistry` / `agents.create` / `agents.get`:**代码命中 = 0**
+且在 `src/mobe/pac/` 下搜 `AgentRegistry` / `agents.create` / `agents.get`:**代码命中 = 0**
 (仅三处注释在说边界:*"outside the frozen daemon-IPC registry"* / *"without instantiating the registry machinery"*)。
 ⇒ **PAC 起的是【进程/运行实例】,⛔ 它不创建也不删除 `agents` 表那一行。**
 
@@ -150,9 +150,9 @@ class LaunchSpec(src/hyprial/pac/lifecycle.py):
 **撤回原来的全称「进程先起 → session 注册 → daemon 才建记录」。**
 在 dev `09ff4a3248b07626edc2fa832def0d38177b745c`：
 
-- daemon managed CREATE 的前向计划为 `agent.create → route.persona.ensure → agent.bind → harness.ensure → [仅 spec.session 非空] session.register → route.managed.ensure`。出处：`src/hyprial/daemon/lifecycle_manager.py:1179–1209`；`:1247–1249` 将 CREATE 接到该计划，`:917–935` 顺序执行，`:1083–1091` 逐步等待完成回执。
-- `hyprial start` managed headless 在 `src/hyprial/cli.py:5660–5668` 先调用 `_create_agent_for_start`，`:5690` 才请求 `lifecycle.start`。CLI 托管 TUI 的创建／Popen 站点分别为 claude `4619/4834`、pi `5126/5217`、codex `5327/5374`。
-- 外部已运行会话直接 `session.register` 时，`src/hyprial/daemon/application.py:3573–3588` 调 `_ensure_agent`，可补建或更新记录；不能把这个兼容入口概括成全部启动路径。恢复入口另列验收，不能以注册事件作为每条路径都有的锚点。
+- daemon managed CREATE 的前向计划为 `agent.create → route.persona.ensure → agent.bind → harness.ensure → [仅 spec.session 非空] session.register → route.managed.ensure`。出处：`src/mobe/daemon/lifecycle_manager.py:1179–1209`；`:1247–1249` 将 CREATE 接到该计划，`:917–935` 顺序执行，`:1083–1091` 逐步等待完成回执。
+- `mobe start` managed headless 在 `src/mobe/cli/__main__.py:5660–5668` 先调用 `_create_agent_for_start`，`:5690` 才请求 `lifecycle.start`。CLI 托管 TUI 的创建／Popen 站点分别为 claude `4619/4834`、pi `5126/5217`、codex `5327/5374`。
+- 外部已运行会话直接 `session.register` 时，`src/mobe/daemon/application.py:3573–3588` 调 `_ensure_agent`，可补建或更新记录；不能把这个兼容入口概括成全部启动路径。恢复入口另列验收，不能以注册事件作为每条路径都有的锚点。
 
 以上是冻结源码的执行路径证据，**不是 OS 进程时间线实测，也不证明全部崩溃／并发／恢复路径正确**。
 三个文件的 blob 依次为 `b42a05832846a19d842c5753b5bc2879e503188e`、`9e1a8590e8c5a1a865ca3616c8603bcda62a3e7d`、`68a5a8421b9fb9381dc1e3f6702423beb37923f4`。
@@ -205,7 +205,7 @@ Allen 后续裁定 `config` 是**一个单独的显式路径**：需要的材料
 Allen 2026-09-14 G6 两句原话（逐字）：
 
 1. 「我赞成B，agent自己的独立目录维护的是自己的“个性”，项目相关的内容放在具体的项目cwd中，如何组合则是派发任务时pac编写者的职责」
-2. 「是的,“派一个 worker 去 harness-bridge 仓干活”,显然应该自动读取那个仓的配置,“worker 启动时屏蔽” 指的是屏蔽使用系统/user的.claude/.agent 等系统级文件夹,而使用该agent自己的配置文件夹,以免被系统环境内容污染」
+2. 「是的,“派一个 worker 去 mobe 仓干活”,显然应该自动读取那个仓的配置,“worker 启动时屏蔽” 指的是屏蔽使用系统/user的.claude/.agent 等系统级文件夹,而使用该agent自己的配置文件夹,以免被系统环境内容污染」
 
 - **个性配置层**：唯一来源是该 agent 自己的配置目录（推荐 `C=A/config`）。09-09 单路径裁定（4adc5a8e）继续约束**这一层**：恰好一个显式绝对路径、材料先复制进去、禁止从用户级/系统级全局目录（`~/.claude`、`~/.agents`、`~/.codex`、`~/.pi` 等）隐式加载。
 - **项目配置层**：仓内 `CLAUDE.md`、`AGENTS.md`、`.claude/`、`.pi/`、`.codex/`、`.agents/skills` **随 cwd 照常自动读**。选哪个仓、个性与项目内容如何组合，是派发任务时 PAC 编写者的职责。

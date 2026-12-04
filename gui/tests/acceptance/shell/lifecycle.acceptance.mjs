@@ -37,7 +37,7 @@ test('actual CLI ordinary App: both drivers share build, page and paths', { time
   ];
   for (const { driver, scenario } of cases) {
     if (!driverEnabled(driver)) {
-      recordNotRun(`actual-cli ${driver}/${scenario}`, 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+      recordNotRun(`actual-cli ${driver}/${scenario}`, 'filtered by MOBE_ACCEPTANCE_DRIVERS');
       continue;
     }
     if (driver === 'contract-mock' && scenario === 'empty') {
@@ -47,7 +47,7 @@ test('actual CLI ordinary App: both drivers share build, page and paths', { time
       );
       continue;
     }
-    await withRoot(`hyprial-gui-cli-${driver}-${scenario}-`, async (root) => {
+    await withRoot(`mobe-gui-cli-${driver}-${scenario}-`, async (root) => {
       let daemon = null;
       let gui = null;
       try {
@@ -59,7 +59,7 @@ test('actual CLI ordinary App: both drivers share build, page and paths', { time
         const browser = await runBrowser(gui.handoffPath, gui.launchUrl, gui.origin, gui.secrets, driver, scenario);
         assert.ok(browser.requestCount >= 3);
         assert.ok(browser.receiptCount >= 1);
-        assert.equal(browser.title, 'Hyprial OS');
+        assert.equal(browser.title, 'mobe');
         assert.equal(browser.path, '/');
         assert.ok(browser.requestPaths.includes('/daemon/session'));
         assert.ok(browser.requestPaths.some((path) => path.startsWith('/daemon/request/')));
@@ -117,17 +117,17 @@ test('actual CLI ordinary App: both drivers share build, page and paths', { time
 
 test('actual CLI dev entry uses the same App and consumes its private handoff', { timeout: 180_000 }, async () => {
   if (!driverEnabled('contract-mock')) {
-    recordNotRun('actual-cli dev', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli dev', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-cli-dev-', async (root) => {
+  await withRoot('mobe-gui-cli-dev-', async (root) => {
     let gui = null;
     try {
       await prepareRoot(root);
       gui = await startActualGui({ root, driver: 'contract-mock', mode: 'dev', scenario: 'success' });
       const result = await runBrowser(gui.handoffPath, gui.launchUrl, gui.origin, gui.secrets, 'contract-mock', 'success');
       assert.ok(result.requestCount >= 3);
-      assert.equal(result.title, 'Hyprial OS');
+      assert.equal(result.title, 'mobe');
       assert.equal(result.path, '/');
       await terminateGuiAndCheck(gui);
       process.stdout.write(`PASS actual-cli dev requests=${result.requestCount}\n`);
@@ -139,10 +139,10 @@ test('actual CLI dev entry uses the same App and consumes its private handoff', 
 
 test('actual CLI no-open handoff is removed by launch expiry', { timeout: 180_000 }, async () => {
   if (!driverEnabled('contract-mock')) {
-    recordNotRun('actual-cli handoff-expiry', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli handoff-expiry', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-cli-expiry-', async (root) => {
+  await withRoot('mobe-gui-cli-expiry-', async (root) => {
     let gui = null;
     try {
       await prepareRoot(root);
@@ -160,10 +160,10 @@ test('actual CLI no-open handoff is removed by launch expiry', { timeout: 180_00
 
 test('actual CLI SIGTERM reclaims owned children and private files', { timeout: 180_000 }, async () => {
   if (!driverEnabled('contract-mock')) {
-    recordNotRun('actual-cli SIGTERM cleanup', 'filtered by HYPRIAL_ACCEPTANCE_DRIVERS');
+    recordNotRun('actual-cli SIGTERM cleanup', 'filtered by MOBE_ACCEPTANCE_DRIVERS');
     return;
   }
-  await withRoot('hyprial-gui-cli-sigterm-', async (root) => {
+  await withRoot('mobe-gui-cli-sigterm-', async (root) => {
     let gui = null;
     try {
       await prepareRoot(root);

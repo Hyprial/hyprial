@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import inspect
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
 from tests.support.gates.atomic_lifecycle_authority_gate import scan_agent_store, scan_composition, scan_harness_custody
 
 def test_composition_has_no_pre_read_or_independent_lifecycle_journal() -> None:

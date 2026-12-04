@@ -21,14 +21,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _daemon_runner import (  # noqa: E402
     IsolatedDaemon,
     artifacts_root,
-    hyprial_executable,
+    mobe_executable,
     launch_result_is_ready,
     scenario_tempdir,
 )
 from _tailcat_isolation import local_topology_violations  # noqa: E402
 from _presence_trace import PresenceTrace
 from _orgfs_redial_fixture import LeasedUnixFixture, membership_params, scenario_root
-from hyprial.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION, ForwardingSidecarError
+from mobe.core.edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION, ForwardingSidecarError
 
 SCENARIO = "E2E-021"
 OVERALL_TIMEOUT_SECONDS = 240
@@ -41,7 +41,7 @@ _TRACE_CAPTURE_FAILURES = 0
 
 
 def _ci_capture_enabled() -> bool:
-    return bool(os.environ.get("HYPRIAL_E2E_ARTIFACTS") or os.environ.get("HYPRIAL_E2E_ROOT"))
+    return bool(os.environ.get("MOBE_E2E_ARTIFACTS") or os.environ.get("MOBE_E2E_ROOT"))
 
 
 def _observed(daemon: IsolatedDaemon, command: str, *args: str, **kwargs: Any) -> Any:
@@ -261,7 +261,7 @@ def _plant_directory_device(
     create a forwarding candidate. Only a leased sidecar roster can do that.
     """
 
-    from hyprial.identity.impl.org_directory.models import directory_device_path
+    from mobe.core.domain.cells.kinds.org.org_directory.models import directory_device_path
 
     path = directory_device_path(owner, device_id)
     try:
@@ -323,21 +323,21 @@ def _prepare_loopback(daemon: IsolatedDaemon) -> None:
     """Opt out of the isolation veto while preserving a closed loopback mesh."""
 
     for name in tuple(daemon.env):
-        if name.startswith("HYPRIAL_FORWARDING_"):
+        if name.startswith("MOBE_FORWARDING_"):
             daemon.env.pop(name, None)
     daemon.env.update(
         {
-            "HYPRIAL_NETWORK_ISOLATED": "0",
-            "HYPRIAL_PEER_DISCOVERY": "0",
-            "HYPRIAL_USAGE_DISABLE": "1",
-            "HYPRIAL_ZENOH_GOSSIP": "0",
-            "HYPRIAL_FORWARDING": "off",
+            "MOBE_NETWORK_ISOLATED": "0",
+            "MOBE_PEER_DISCOVERY": "0",
+            "MOBE_USAGE_DISABLE": "1",
+            "MOBE_ZENOH_GOSSIP": "0",
+            "MOBE_FORWARDING": "off",
             "NO_PROXY": "127.0.0.1,localhost,::1",
         }
     )
-    daemon.env.pop("HYPRIAL_PEER_DISCOVERY_COMMAND", None)
+    daemon.env.pop("MOBE_PEER_DISCOVERY_COMMAND", None)
     if _ci_capture_enabled():
-        daemon.env["HYPRIAL_E2E_TRACE_PRESENCE"] = "1"
+        daemon.env["MOBE_E2E_TRACE_PRESENCE"] = "1"
 
 
 def _configure_forwarding(
@@ -351,12 +351,12 @@ def _configure_forwarding(
 ) -> None:
     sidecar_state = daemon.root / "sidecar-state"
     sidecar_state.mkdir(parents=True, exist_ok=True, mode=0o700)
-    from hyprial.identity import DeviceRecord, address_path, device_key_path, write_device_record
-    key_file = device_key_path(Path(daemon.env["HYPRIAL_HOME"]))
+    from mobe.identity import DeviceRecord, address_path, device_key_path, write_device_record
+    key_file = device_key_path(Path(daemon.env["MOBE_HOME"]))
     key_file.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    row = (member_factory or _fixture_member)(daemon.env["HYPRIAL_OWNER"], daemon.node_id, "", local=daemon.node_id == "orgfs-redial-a")
-    write_device_record(Path(daemon.env["HYPRIAL_HOME"]), DeviceRecord(
-        device_id=daemon.node_id, owner=daemon.env["HYPRIAL_OWNER"],
+    row = (member_factory or _fixture_member)(daemon.env["MOBE_OWNER"], daemon.node_id, "", local=daemon.node_id == "orgfs-redial-a")
+    write_device_record(Path(daemon.env["MOBE_HOME"]), DeviceRecord(
+        device_id=daemon.node_id, owner=daemon.env["MOBE_OWNER"],
         server_public=row["serverPublic"], client_public=row["masterPublic"],
     ))
     key_file.write_text(
@@ -372,9 +372,9 @@ def _configure_forwarding(
     key_file.chmod(0o600)
     daemon.env.update(
         {
-            "HYPRIAL_FORWARDING": "on",
-            "HYPRIAL_FORWARDING_EXCLUSIVE": "1",
-            "HYPRIAL_FORWARDING_COMMAND": json.dumps(
+            "MOBE_FORWARDING": "on",
+            "MOBE_FORWARDING_EXCLUSIVE": "1",
+            "MOBE_FORWARDING_COMMAND": json.dumps(
                 sidecar_command or [
                     sys.executable,
                     str(Path(__file__).resolve()),
@@ -383,20 +383,20 @@ def _configure_forwarding(
                     str(pid_path),
                 ]
             ),
-            "HYPRIAL_FORWARDING_UP": json.dumps(
+            "MOBE_FORWARDING_UP": json.dumps(
                 {
                     "v": FORWARD_PROTOCOL_VERSION,
                     "op": "up",
                     "keyFile": str(key_file),
                     "membershipStore": str(sidecar_state / "membership.json"),
-                    "owner": daemon.env["HYPRIAL_OWNER"],
+                    "owner": daemon.env["MOBE_OWNER"],
                     "deviceId": daemon.node_id,
-                    "addressFile": str(address_path(Path(daemon.env["HYPRIAL_HOME"]))),
+                    "addressFile": str(address_path(Path(daemon.env["MOBE_HOME"]))),
                     "inboundTarget": f"unix:{listen.removeprefix('unixsock-stream/')}",
                     "peerPort": 7447,
                     "slots": [
                         str(
-                            Path(daemon.env["HYPRIAL_HOME"])
+                            Path(daemon.env["MOBE_HOME"])
                             / "state/tailcat/slots/slot-00"
                         )
                     ],
@@ -583,7 +583,7 @@ def _assert_clean_logs(*daemons: IsolatedDaemon) -> None:
 
 
 def _run() -> int:
-    executable = hyprial_executable()
+    executable = mobe_executable()
     with scenario_root() as temporary, scenario_tempdir(SCENARIO.lower(), directory=temporary) as root:
         for node in ("a", "b"):
             (root / node).mkdir(mode=0o700)
@@ -603,9 +603,9 @@ def _run() -> int:
         )
         _prepare_loopback(daemon_a)
         _prepare_loopback(daemon_b)
-        daemon_a.env["HYPRIAL_OWNER"] = "redial-a"
-        daemon_b.env["HYPRIAL_OWNER"] = "redial-b"
-        daemon_a.env["HYPRIAL_ZENOH_SLOT_POOL"] = "1"
+        daemon_a.env["MOBE_OWNER"] = "redial-a"
+        daemon_b.env["MOBE_OWNER"] = "redial-b"
+        daemon_a.env["MOBE_ZENOH_SLOT_POOL"] = "1"
         _configure_forwarding(
             daemon_a,
             listen=a_listen,

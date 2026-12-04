@@ -23,9 +23,9 @@ from scripts.ci import wheel_source_remote as guard
 from tests.support.ci.ci_workflow_policy import ROOT
 
 GUARD = ROOT / "scripts/ci/wheel_source_remote.py"
-RESOURCES = ROOT / "src/hyprial/shell/impl/gui/install/resources.py"
+RESOURCES = ROOT / "src/mobe/gui/install/resources.py"
 DEPENDENTS = "attach_wheel_assets.py, publish_wheels.py, verify_tailcat_wheels.py"
-PUBLIC = "https://github.com/Hyprial/hyprial.git"
+PUBLIC = "https://github.com/Hyprial/mobe.git"
 
 
 def _isolated(code: str) -> subprocess.CompletedProcess[str]:
@@ -39,11 +39,11 @@ def _isolated(code: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_guard_loads_in_an_isolated_interpreter_without_hyprial() -> None:
+def test_guard_loads_in_an_isolated_interpreter_without_mobe() -> None:
     probe = (
         "import runpy, sys\n"
         f"ns = runpy.run_path({str(GUARD)!r})\n"
-        "loaded = [m for m in sys.modules if m == 'hyprial' or m.startswith('hyprial.')]\n"
+        "loaded = [m for m in sys.modules if m == 'mobe' or m.startswith('mobe.')]\n"
         "assert not loaded, loaded\n"
         f"assert ns['PUBLIC_SOURCE_REMOTE'] == {PUBLIC!r}, ns['PUBLIC_SOURCE_REMOTE']\n"
     )

@@ -4,15 +4,15 @@ from types import SimpleNamespace
 import pytest
 
 from .fixtures import migrated_state as DesiredState
-from hyprial.daemon.impl.harnesses.capabilities import DECLARED_HARNESSES
-from hyprial.daemon.impl.runtime.results import _BridgeResultsMixin
-from hyprial.identity.impl.agents.migration.actor import config_rebind_quiescence
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.core.runtime.harness.capabilities import DECLARED_HARNESSES
+from mobe.core.app.runtime.results import _BridgeResultsMixin
+from mobe.core.domain.cells.kinds.agent.migration.actor import config_rebind_quiescence
+from mobe.kernel import HarnessLaunchSpec
 
 
 def test_shared_worker_vocabulary_matches_capabilities():
-    from hyprial.daemon.impl.harnesses.capabilities import _DECLARATIONS
-    from hyprial.kernel import DECLARED_HARNESSES as shared
+    from mobe.core.runtime.harness.capabilities import _DECLARATIONS
+    from mobe.kernel import DECLARED_HARNESSES as shared
 
     assert shared is DECLARED_HARNESSES
     assert shared == {name for name, _ in _DECLARATIONS}
@@ -70,7 +70,7 @@ def test_adapter_row_does_not_enter_agent_stranded_sweep(kind):
 
 @pytest.mark.parametrize("ambiguous", [False, True])
 def test_status_snapshot_never_uses_adapter_owner(ambiguous):
-    from hyprial.daemon.impl.application.messaging.status.snapshots import (
+    from mobe.core.app.application.messaging.status.snapshots import (
         _WorkerSnapshotMixin,
     )
 
@@ -95,7 +95,7 @@ def test_status_snapshot_never_uses_adapter_owner(ambiguous):
 
 
 def test_corrupt_routine_marker_cannot_retire_adapter():
-    from hyprial.daemon.impl.application.actors.routines import _RoutinesMixin
+    from mobe.core.app.application.actors.routines import _RoutinesMixin
 
     calls = []
     app = SimpleNamespace(
@@ -115,7 +115,7 @@ def test_corrupt_routine_marker_cannot_retire_adapter():
 
 @pytest.mark.parametrize("persisted", [False, True])
 def test_down_without_adapter_client_does_not_deactivate_or_release_agent(persisted):
-    from hyprial.daemon.impl.application.actors.lifecycle_ops import _LifecycleOpsMixin
+    from mobe.core.app.application.actors.lifecycle_ops import _LifecycleOpsMixin
 
     calls = []
     app = SimpleNamespace(
@@ -133,10 +133,10 @@ def test_down_without_adapter_client_does_not_deactivate_or_release_agent(persis
 
 
 def test_pac_adapter_launch_cannot_create_agent_lifecycle():
-    from hyprial.daemon.impl.application.actors.lifecycle_ops import _LifecycleOpsMixin
-    from hyprial.daemon.impl.pac.actors.coordinator.types import LaunchSpec
-    from hyprial.daemon.impl.pac.actors.daemon import DaemonActorRuntime
-    from hyprial.kernel import DaemonRequestError
+    from mobe.core.app.application.actors.lifecycle_ops import _LifecycleOpsMixin
+    from mobe.core.domain.pac.actors.coordinator.types import LaunchSpec
+    from mobe.core.domain.pac.actors.daemon import DaemonActorRuntime
+    from mobe.kernel import DaemonRequestError
 
     conversions = []
     app = SimpleNamespace(

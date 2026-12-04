@@ -1,6 +1,6 @@
 """Real snapshot and registered text inspection with a deterministic sampler."""
 
-from hyprial.daemon.impl.operations import top
+from mobe.core.app.operations import top
 from tests.support.golden.app import golden_daemon as golden_daemon
 
 

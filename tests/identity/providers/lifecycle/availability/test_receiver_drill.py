@@ -5,10 +5,10 @@ from __future__ import annotations
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 import json
 from pathlib import Path
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl import DaemonEventBridge
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.app import DaemonEventBridge
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
 
 from .support import (
     FakeHarnessFarm,
@@ -35,7 +35,7 @@ def test_pc2_isolated_receiver_drill_five_notices_no_online_send(
     other recipient (no online group/DM, no owner, no real device login).
     """
 
-    from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+    from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
 
     state_dir = tmp_path / "state"
     state_dir.mkdir(parents=True, exist_ok=True)

@@ -17,7 +17,7 @@
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.orgfs import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFsError
 
 from ..support import eventually
 

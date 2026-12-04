@@ -24,15 +24,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon import DaemonOwnershipBusy
-from hyprial.kernel import canonical_user_uri
-from hyprial.shell.impl.request_http.bootstrap import gui
-from hyprial.shell.impl.request_http.config import (
+from mobe.daemon import DaemonOwnershipBusy
+from mobe.kernel import canonical_user_uri
+from mobe.core.edge.api.request_http.bootstrap import gui
+from mobe.core.edge.api.request_http.config import (
     DEFAULT_BUDGETS,
     RequestHttpConfig,
     _budgets,
 )
-from hyprial.shell.impl.request_http.server import StartupRefusal
+from mobe.core.edge.api.request_http.server import StartupRefusal
 
 OWNER = "loop-owner@example.test"
 

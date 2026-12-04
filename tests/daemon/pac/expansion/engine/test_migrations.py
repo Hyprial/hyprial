@@ -7,8 +7,8 @@ import sqlite3
 
 import pytest
 
-import hyprial.daemon.impl.pac.storage.migrations as migrations
-from hyprial.daemon.impl.pac.storage.migrations import SCHEMA_VERSION
+import mobe.core.domain.pac.storage.migrations as migrations
+from mobe.core.domain.pac.storage.migrations import SCHEMA_VERSION
 
 from .support import store, strip_v18
 

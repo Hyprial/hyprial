@@ -1,5 +1,5 @@
 """A fresh heartbeat cannot repair lost turn-state coverage."""
-from hyprial.daemon.impl.session_actor.internals import _SessionRuntimeState
+from mobe.core.runtime.harness.session_actor.internals import _SessionRuntimeState
 
 
 def test_gap_is_detected_even_without_a_status_read_during_disconnect():

@@ -3,8 +3,8 @@ import ast
 import inspect
 import textwrap
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import DaemonStartupPhase
+from mobe.core.app.application import DaemonApplication
+from mobe.kernel import DaemonStartupPhase
 
 
 def test_delivery_plane_slow_operations_are_individually_named_startup_phases():

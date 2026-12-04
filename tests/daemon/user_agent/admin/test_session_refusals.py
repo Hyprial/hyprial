@@ -25,9 +25,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.user_agent import USER_AGENT_NAME, local_user_agent, run_user_agent_ensure
-from hyprial.kernel import WorkerBinding, agent_uri_actor, ipc_errors
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.cells.user_agent import USER_AGENT_NAME, local_user_agent, run_user_agent_ensure
+from mobe.kernel import WorkerBinding, agent_uri_actor, ipc_errors
 from tests.identity.agents.registry.entity.support import (
     NODE,
     OWNER,

@@ -12,9 +12,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.membership import migration
-from hyprial.daemon.impl.forwarding.membership.settings import durable_json_write
-from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
+from mobe.core.edge.services.forwarding.membership import migration
+from mobe.core.edge.services.forwarding.membership.settings import durable_json_write
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
 
 
 def seed(home, tailnet_id, *, stale_code=None):
@@ -60,7 +60,7 @@ def ordered_receipts(monkeypatch, order):
 
 
 def app_for(home, authority):
-    return SimpleNamespace(hyprial_home=home,
+    return SimpleNamespace(mobe_home=home,
                            _forwarding_supervisor=SimpleNamespace(membership_request=authority))
 
 

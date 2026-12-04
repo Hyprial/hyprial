@@ -17,8 +17,8 @@ from typing import Any
 import httpx
 import pytest
 
-from hyprial.shell.impl.gui.host.web.assets import AssetTree
-from hyprial.shell.impl.gui.host.web.devtools import (
+from mobe.gui.host.web.assets import AssetTree
+from mobe.gui.host.web.devtools import (
     ATTACH_PATH,
     DOCS_CSP,
     SCHEMA_PATH,
@@ -32,11 +32,11 @@ from hyprial.shell.impl.gui.host.web.devtools import (
 from tests.shell.gui.host.support import GRANT, UPSTREAM_TOKEN, host_config, run_gateway
 from tests.shell.gui.host.web.test_live import Chunks, seen_nothing, vite
 
-INDEX = "<!doctype html><title>Hyprial</title>"
+INDEX = "<!doctype html><title>mobe</title>"
 BUNDLE = b"window.SwaggerUIBundle=function(){};"
 STYLE = b".swagger-ui{color:black}"
 DOCS = {"swagger-ui-bundle.js": BUNDLE, "swagger-ui.css": STYLE}
-DOCS_PATHS = ("/docs", "/docs-assets/hyprial-docs.js", "/docs-assets/swagger-ui-bundle.js", "/docs-assets/swagger-ui.css")
+DOCS_PATHS = ("/docs", "/docs-assets/mobe-docs.js", "/docs-assets/swagger-ui-bundle.js", "/docs-assets/swagger-ui.css")
 
 
 def tree(tmp_path: Path, *, dev_tools: bool) -> AssetTree:
@@ -69,19 +69,19 @@ def test_the_docs_page_is_a_static_shell_under_a_same_origin_policy(tmp_path: Pa
     assert reply.headers["x-content-type-options"] == "nosniff"
     assert reply.headers["cache-control"] == "no-store"
     assert reply.headers["content-length"] == str(len(reply.raw.encode()))
-    for name in ("hyprial-docs.js", "swagger-ui-bundle.js", "swagger-ui.css"):
+    for name in ("mobe-docs.js", "swagger-ui-bundle.js", "swagger-ui.css"):
         assert f"/docs-assets/{name}" in reply.raw
     assert "<script>" not in reply.raw and "onload" not in reply.raw
-    assert "Hyprial</title>" not in reply.raw
+    assert "mobe</title>" not in reply.raw
 
 
 def test_the_docs_script_attaches_and_never_names_a_credential(tmp_path: Path) -> None:
-    reply = get(tmp_path, "/docs-assets/hyprial-docs.js", DevTools(docs=DOCS))
+    reply = get(tmp_path, "/docs-assets/mobe-docs.js", DevTools(docs=DOCS))
     assert reply.status == 200
     assert reply.headers["content-type"] == "text/javascript; charset=utf-8"
     assert reply.headers["cache-control"] == "no-store"
     assert reply.headers["x-content-type-options"] == "nosniff"
-    for needle in (ATTACH_PATH, SCHEMA_PATH, VIEW_STORAGE_KEY, "x-hyprial-view", "x-hyprial-generation", "x-hyprial-csrf"):
+    for needle in (ATTACH_PATH, SCHEMA_PATH, VIEW_STORAGE_KEY, "x-mobe-view", "x-mobe-generation", "x-mobe-csrf"):
         assert needle in reply.raw, needle
     assert "delete headers.Authorization" in reply.raw
     assert "Bearer" not in reply.raw and "token" not in reply.raw.lower()
@@ -173,7 +173,7 @@ def live_get(path: str, handler: Any, dev_tools: DevTools | None) -> Any:
     "path",
     [
         "/docs",
-        "/docs-assets/hyprial-docs.js",
+        "/docs-assets/mobe-docs.js",
         "/docs-assets/swagger-ui-bundle.js",
         "/docs-assets/unknown",
         "/dev-tools/tools-abc.js",
@@ -216,7 +216,7 @@ def test_the_prefix_is_compared_case_folded_not_lower_cased() -> None:
 
 
 def test_the_docs_script_drops_the_opener_before_anything_else(tmp_path: Path) -> None:
-    script = get(tmp_path, "/docs-assets/hyprial-docs.js", DevTools(docs=DOCS)).raw
+    script = get(tmp_path, "/docs-assets/mobe-docs.js", DevTools(docs=DOCS)).raw
     assert script.count("window.opener") == 1
     assert script.index("window.opener = null") < script.index("sessionStorage") < script.index("fetch(")
 

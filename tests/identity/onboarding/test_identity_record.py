@@ -12,10 +12,10 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.identity as identity_face
-from hyprial.daemon.impl.configuration import identity as daemon_identity
-from hyprial.identity.impl.onboarding import identity_record
-from hyprial.identity.impl.onboarding.identity_record import (
+import mobe.identity as identity_face
+from mobe.core.app.configuration import identity as daemon_identity
+from mobe.core.domain.cells.kinds.user.onboarding import identity_record
+from mobe.core.domain.cells.kinds.user.onboarding.identity_record import (
     IDENTITY_RESIDUE_FIELDS,
     IdentityRecordError,
     node_owner_or_none,
@@ -29,7 +29,7 @@ from hyprial.identity.impl.onboarding.identity_record import (
     write_settings_identity,
     write_settings_owner,
 )
-from hyprial.identity.impl.onboarding.ports import IdentitySnapshot
+from mobe.core.domain.cells.kinds.user.onboarding.ports import IdentitySnapshot
 
 
 def _home(tmp_path: Path) -> Path:
@@ -58,7 +58,7 @@ def test_record_round_trip_preserves_unrelated_settings(tmp_path: Path) -> None:
         issuer="https://issuer.example",
         user_id="u-1",
         username="Allen",
-        hyprial_home=home,
+        mobe_home=home,
     )
     assert path == home / "settings.json"
     record = json.loads(path.read_text(encoding="utf-8"))
@@ -70,12 +70,12 @@ def test_record_round_trip_preserves_unrelated_settings(tmp_path: Path) -> None:
     assert record["userId"] == "u-1"
     assert record["username"] == "Allen"
     assert "identityClaims" not in record
-    assert read_settings_identity(hyprial_home=home) == (
+    assert read_settings_identity(mobe_home=home) == (
         "allenwoods",
         "casdoor",
         "https://issuer.example",
     )
-    assert read_settings_identity_metadata(hyprial_home=home) == (
+    assert read_settings_identity_metadata(mobe_home=home) == (
         "casdoor",
         "https://issuer.example",
     )
@@ -84,11 +84,11 @@ def test_record_round_trip_preserves_unrelated_settings(tmp_path: Path) -> None:
 def test_identical_write_is_byte_stable(tmp_path: Path) -> None:
     home = _home(tmp_path)
     first = write_settings_identity(
-        "allenwoods", mode="casdoor", issuer="https://issuer.example", hyprial_home=home
+        "allenwoods", mode="casdoor", issuer="https://issuer.example", mobe_home=home
     )
     before = first.read_bytes()
     second = write_settings_identity(
-        "allenwoods", mode="casdoor", issuer="https://issuer.example", hyprial_home=home
+        "allenwoods", mode="casdoor", issuer="https://issuer.example", mobe_home=home
     )
     assert second == first
     assert second.read_bytes() == before
@@ -103,11 +103,11 @@ def test_writers_do_not_accept_an_identity_binding(tmp_path: Path) -> None:
             mode="casdoor",
             issuer="https://issuer.example",
             identity_binding=_binding(),
-            hyprial_home=home,
+            mobe_home=home,
         )
     with pytest.raises(TypeError):
         write_settings_owner(
-            "allenwoods", identity_binding=_binding(), hyprial_home=home
+            "allenwoods", identity_binding=_binding(), mobe_home=home
         )
     assert not (home / "settings.json").exists()
 
@@ -122,9 +122,9 @@ def test_writers_leave_a_stored_binding_untouched(tmp_path: Path) -> None:
         "allenwoods",
         mode="casdoor",
         issuer="https://issuer.example",
-        hyprial_home=home,
+        mobe_home=home,
     )
-    write_settings_owner("allenwoods", hyprial_home=home)
+    write_settings_owner("allenwoods", mobe_home=home)
     record = json.loads((home / "settings.json").read_text(encoding="utf-8"))
     assert record["identityBinding"] == _binding()
     assert record["owner"] == "allenwoods"
@@ -133,10 +133,10 @@ def test_writers_leave_a_stored_binding_untouched(tmp_path: Path) -> None:
 def test_owner_only_write_keeps_identity_metadata(tmp_path: Path) -> None:
     home = _home(tmp_path)
     write_settings_identity(
-        "allenwoods", mode="casdoor", issuer="https://issuer.example", hyprial_home=home
+        "allenwoods", mode="casdoor", issuer="https://issuer.example", mobe_home=home
     )
-    write_settings_owner("allenwoods", hyprial_home=home)
-    assert read_settings_identity(hyprial_home=home) == (
+    write_settings_owner("allenwoods", mobe_home=home)
+    assert read_settings_identity(mobe_home=home) == (
         "allenwoods",
         "casdoor",
         "https://issuer.example",
@@ -158,7 +158,7 @@ def test_identity_mode_validation_refuses_partial_records(
     home = _home(tmp_path)
     with pytest.raises(ValueError, match=message):
         write_settings_identity(
-            "allenwoods", mode=mode, issuer=issuer, hyprial_home=home
+            "allenwoods", mode=mode, issuer=issuer, mobe_home=home
         )
     assert not (home / "settings.json").exists()
 
@@ -167,60 +167,60 @@ def test_owner_grammar_matches_both_write_surfaces(tmp_path: Path) -> None:
     home = _home(tmp_path)
     reserved = "u.ou_" + "b" * 32
     for writer in (
-        lambda: write_settings_owner(reserved, hyprial_home=home),
+        lambda: write_settings_owner(reserved, mobe_home=home),
         lambda: write_settings_identity(
             reserved,
             mode="casdoor",
             issuer="https://issuer.example",
-            hyprial_home=home,
+            mobe_home=home,
         ),
     ):
         with pytest.raises(ValueError, match="identity id shape"):
             writer()
     with pytest.raises(ValueError, match="contain no ':'"):
         write_settings_identity(
-            "bad:owner", mode="casdoor", issuer="https://issuer.example", hyprial_home=home
+            "bad:owner", mode="casdoor", issuer="https://issuer.example", mobe_home=home
         )
     assert not (home / "settings.json").exists()
 
 
 def test_resolve_owner_precedence_and_loud_failure(tmp_path: Path) -> None:
     home = _home(tmp_path)
-    write_settings_owner("settings-owner", hyprial_home=home)
-    assert node_owner_or_none({}, hyprial_home=home) == "settings-owner"
-    assert resolve_node_owner({}, hyprial_home=home) == "settings-owner"
+    write_settings_owner("settings-owner", mobe_home=home)
+    assert node_owner_or_none({}, mobe_home=home) == "settings-owner"
+    assert resolve_node_owner({}, mobe_home=home) == "settings-owner"
     assert (
-        resolve_node_owner({"HYPRIAL_OWNER": "override-owner"}, hyprial_home=home)
+        resolve_node_owner({"MOBE_OWNER": "override-owner"}, mobe_home=home)
         == "override-owner"
     )
-    assert node_owner_or_none({"HYPRIAL_OWNER": "  "}, hyprial_home=home) == "settings-owner"
+    assert node_owner_or_none({"MOBE_OWNER": "  "}, mobe_home=home) == "settings-owner"
     with pytest.raises(ValueError, match="must not contain ':'"):
-        node_owner_or_none({"HYPRIAL_OWNER": "bad:owner"}, hyprial_home=home)
+        node_owner_or_none({"MOBE_OWNER": "bad:owner"}, mobe_home=home)
 
     empty = _home(tmp_path / "empty")
-    with pytest.raises(ValueError, match="hyprial login"):
-        resolve_node_owner({}, hyprial_home=empty)
-    assert node_owner_or_none({}, hyprial_home=empty) is None
+    with pytest.raises(ValueError, match="mobe login"):
+        resolve_node_owner({}, mobe_home=empty)
+    assert node_owner_or_none({}, mobe_home=empty) is None
 
 
 def test_malformed_settings_never_rewrites_the_file(tmp_path: Path) -> None:
     home = _home(tmp_path)
     (home / "settings.json").write_text("{not-json", encoding="utf-8")
     before = (home / "settings.json").read_bytes()
-    assert read_settings_identity(hyprial_home=home) is None
+    assert read_settings_identity(mobe_home=home) is None
     with pytest.raises(ValueError, match="cannot parse"):
         write_settings_identity(
             "allenwoods",
             mode="casdoor",
             issuer="https://issuer.example",
-            hyprial_home=home,
+            mobe_home=home,
         )
     assert (home / "settings.json").read_bytes() == before
 
 
 def test_settings_path_prefers_explicit_home() -> None:
     explicit = Path("/tmp/explicit-home")
-    environ = {"HYPRIAL_HOME": "/tmp/environment-home"}
+    environ = {"MOBE_HOME": "/tmp/environment-home"}
     assert settings_path(environ, explicit) == explicit / "settings.json"
     assert settings_path(environ, None) == Path(
         "/tmp/environment-home/settings.json"
@@ -244,9 +244,9 @@ def test_daemon_public_aliases_are_the_identity_authority(tmp_path: Path) -> Non
         "allenwoods",
         mode="casdoor",
         issuer="https://issuer.example",
-        hyprial_home=home,
+        mobe_home=home,
     )
-    assert identity_face.read_settings_identity(hyprial_home=home) == (
+    assert identity_face.read_settings_identity(mobe_home=home) == (
         "allenwoods",
         "casdoor",
         "https://issuer.example",
@@ -272,7 +272,7 @@ def test_strict_admission_distinguishes_missing_empty_and_owned(
         "allenwoods",
         mode="casdoor",
         issuer="https://issuer.example",
-        hyprial_home=home,
+        mobe_home=home,
     )
     owned = read_identity_admission(home)
     assert owned.present is True
@@ -294,7 +294,7 @@ def test_strict_admission_accepts_a_legacy_owner_only_record(tmp_path: Path) -> 
     assert admission.snapshot == IdentitySnapshot(
         owner="allenwoods", mode=None, issuer=""
     )
-    assert read_settings_identity(hyprial_home=home) == (
+    assert read_settings_identity(mobe_home=home) == (
         "allenwoods",
         None,
         "",
@@ -364,7 +364,7 @@ def test_strict_admission_refuses_symlinked_settings_without_following(
         "allenwoods",
         mode="casdoor",
         issuer="https://issuer.example",
-        hyprial_home=source,
+        mobe_home=source,
     )
     other = _home(tmp_path / "other")
     (other / "settings.json").symlink_to(source / "settings.json")
@@ -392,10 +392,10 @@ def test_strict_admission_reads_only_the_explicit_home(
         "allenwoods",
         mode="casdoor",
         issuer="https://issuer.example",
-        hyprial_home=source,
+        mobe_home=source,
     )
     wrong = _home(tmp_path / "wrong-home")
-    monkeypatch.setenv("HYPRIAL_HOME", str(source))
+    monkeypatch.setenv("MOBE_HOME", str(source))
     admission = read_identity_admission(wrong)
     assert admission.present is False
     assert admission.snapshot == IdentitySnapshot()
@@ -406,13 +406,13 @@ def test_legacy_lenient_reader_still_hides_strict_failures(tmp_path: Path) -> No
     home = _home(tmp_path)
     path = home / "settings.json"
     path.write_text('{"identityMode": "casdoor"}', encoding="utf-8")
-    assert read_settings_identity(hyprial_home=home) is None
+    assert read_settings_identity(mobe_home=home) is None
     path.write_text("{not-json", encoding="utf-8")
-    assert read_settings_identity(hyprial_home=home) is None
+    assert read_settings_identity(mobe_home=home) is None
     path.write_text("[]", encoding="utf-8")
-    assert read_settings_identity(hyprial_home=home) is None
+    assert read_settings_identity(mobe_home=home) is None
     path.write_text('{"owner": 7}', encoding="utf-8")
-    assert read_settings_identity(hyprial_home=home) is None
+    assert read_settings_identity(mobe_home=home) is None
 
 
 def test_strict_admission_public_exports_are_the_record_authority() -> None:
@@ -428,7 +428,7 @@ def _device(
     *,
     owner: str = "allenwoods",
 ) -> None:
-    from hyprial.identity.impl.device import DeviceRecord, write_device_record
+    from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
 
     write_device_record(
         home,
@@ -451,7 +451,7 @@ def test_onboarding_subject_requires_issuer_user_and_device(tmp_path: Path) -> N
         mode="casdoor",
         issuer="https://issuer.example",
         user_id="u-1",
-        hyprial_home=home,
+        mobe_home=home,
     )
     _device(home)
     subject = identity_record.read_onboarding_subject(home)
@@ -471,7 +471,7 @@ def test_onboarding_subject_never_falls_back_to_owner_or_a_shared_partition(
         "allenwoods",
         mode="casdoor",
         issuer="https://issuer.example",
-        hyprial_home=home,
+        mobe_home=home,
     )
     _device(home)
     assert identity_record.read_onboarding_subject(home) is None
@@ -482,7 +482,7 @@ def test_onboarding_subject_never_falls_back_to_owner_or_a_shared_partition(
         mode="casdoor",
         issuer="https://issuer.example",
         user_id="u-1",
-        hyprial_home=other,
+        mobe_home=other,
     )
     assert identity_record.read_onboarding_subject(other) is None
 
@@ -501,7 +501,7 @@ def test_onboarding_subject_requires_the_device_owner_to_match(tmp_path: Path) -
         mode="casdoor",
         issuer="https://issuer.example",
         user_id="u-1",
-        hyprial_home=home,
+        mobe_home=home,
     )
     _device(home, owner="someone-else")
 
@@ -519,7 +519,7 @@ def test_onboarding_identity_returns_one_consistent_view(tmp_path: Path) -> None
         mode="casdoor",
         issuer="https://issuer.example",
         user_id="u-1",
-        hyprial_home=home,
+        mobe_home=home,
     )
     _device(home)
 
@@ -545,13 +545,13 @@ def _settings(home: Path, **fields: object) -> None:
 
 def test_user_id_source_order_is_env_then_settings_then_none(tmp_path: Path) -> None:
     home = _home(tmp_path)
-    assert resolve_node_user_id({}, hyprial_home=home) is None
+    assert resolve_node_user_id({}, mobe_home=home) is None
     _settings(home, owner="alice", userId=UID)
-    assert resolve_node_user_id({}, hyprial_home=home) == UID
-    assert resolve_node_user_id({"HYPRIAL_USER_ID": UUID_UID}, hyprial_home=home) == UUID_UID
+    assert resolve_node_user_id({}, mobe_home=home) == UID
+    assert resolve_node_user_id({"MOBE_USER_ID": UUID_UID}, mobe_home=home) == UUID_UID
     assert (
         resolve_node_user_id(
-            {"HYPRIAL_OWNER": "carol", "HYPRIAL_USER_ID": UUID_UID}, hyprial_home=home
+            {"MOBE_OWNER": "carol", "MOBE_USER_ID": UUID_UID}, mobe_home=home
         )
         == UUID_UID
     )
@@ -560,18 +560,18 @@ def test_user_id_source_order_is_env_then_settings_then_none(tmp_path: Path) -> 
 def test_an_owner_override_without_a_user_id_never_reads_settings(tmp_path: Path) -> None:
     home = _home(tmp_path)
     _settings(home, owner="alice", userId=UID)
-    assert resolve_node_user_id({"HYPRIAL_OWNER": "carol"}, hyprial_home=home) is None
+    assert resolve_node_user_id({"MOBE_OWNER": "carol"}, mobe_home=home) is None
 
 
 @pytest.mark.parametrize("value", ["alice", "u.ou_" + "ab" * 16, "ou_short", "OU_" + "AB" * 16])
 def test_an_unusable_user_id_raises_instead_of_falling_back(tmp_path: Path, value: str) -> None:
     home = _home(tmp_path)
     with pytest.raises(IdentityRecordError) as from_env:
-        resolve_node_user_id({"HYPRIAL_USER_ID": value}, hyprial_home=home)
-    assert from_env.value.data["field"] == "HYPRIAL_USER_ID"
+        resolve_node_user_id({"MOBE_USER_ID": value}, mobe_home=home)
+    assert from_env.value.data["field"] == "MOBE_USER_ID"
     _settings(home, owner="alice", userId=value)
     with pytest.raises(IdentityRecordError) as from_settings:
-        resolve_node_user_id({}, hyprial_home=home)
+        resolve_node_user_id({}, mobe_home=home)
     assert from_settings.value.data["field"] == "userId"
     assert from_env.value.code == from_settings.value.code == "IDENTITY_METADATA_INVALID"
 
@@ -580,7 +580,7 @@ def test_a_non_string_settings_user_id_is_refused(tmp_path: Path) -> None:
     home = _home(tmp_path)
     _settings(home, owner="alice", userId=7)
     with pytest.raises(IdentityRecordError) as raised:
-        resolve_node_user_id({}, hyprial_home=home)
+        resolve_node_user_id({}, mobe_home=home)
     assert raised.value.code == "IDENTITY_METADATA_INVALID"
 
 
@@ -588,9 +588,9 @@ def test_a_non_string_settings_user_id_is_refused(tmp_path: Path) -> None:
 def test_an_id_shaped_owner_override_is_refused(tmp_path: Path, owner: str) -> None:
     home = _home(tmp_path)
     with pytest.raises(ValueError, match="identity id shape"):
-        node_owner_or_none({"HYPRIAL_OWNER": owner}, hyprial_home=home)
+        node_owner_or_none({"MOBE_OWNER": owner}, mobe_home=home)
     with pytest.raises(ValueError, match="identity id shape"):
-        resolve_node_owner({"HYPRIAL_OWNER": owner}, hyprial_home=home)
+        resolve_node_owner({"MOBE_OWNER": owner}, mobe_home=home)
 
 
 def test_the_public_faces_export_the_user_id_reader() -> None:
@@ -605,13 +605,13 @@ def test_the_serving_uid_pairs_with_an_explicit_owner_and_the_settings_issuer(
     _settings(home, owner="alice", userId=UID, identityMode="casdoor",
               identityIssuer="https://id.example")
     resolve = daemon_identity.resolve_user_identity
-    common = {"hyprial_home": home, "settings_issuer": "https://id.example"}
+    common = {"mobe_home": home, "settings_issuer": "https://id.example"}
     assert resolve(owner="alice", user_id=None, **common) == (None, "")
     assert resolve(owner="alice", user_id=UUID_UID, **common) == (UUID_UID, "")
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
-    monkeypatch.delenv("HYPRIAL_USER_ID", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_USER_ID", raising=False)
     assert resolve(owner=None, user_id=None, **common) == (UID, "https://id.example")
-    monkeypatch.setenv("HYPRIAL_USER_ID", UUID_UID)
+    monkeypatch.setenv("MOBE_USER_ID", UUID_UID)
     assert resolve(owner=None, user_id=None, **common) == (UUID_UID, "")
-    monkeypatch.setenv("HYPRIAL_USER_ID", "not-a-sub")
+    monkeypatch.setenv("MOBE_USER_ID", "not-a-sub")
     assert resolve(owner=None, user_id=None, **common) == (None, "")

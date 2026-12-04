@@ -15,7 +15,7 @@ import re
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.shell.impl.http_contract import (
+from mobe.core.edge.api.http_contract import (
     BEARER_SCHEME,
     DISPATCH_STATES,
     HTTP_CONTRACT_VERSION,
@@ -30,7 +30,7 @@ from hyprial.shell.impl.http_contract import (
     owners_from_document,
     project_catalog,
 )
-from hyprial.shell.impl.http_contract.__main__ import main
+from mobe.core.edge.api.http_contract.__main__ import main
 
 PARAMS: dict[str, object] = {
     "type": "object",
@@ -118,13 +118,13 @@ def test_write_is_projected_as_never_retried_and_reads_stay_safe() -> None:
     read = document["paths"]["/daemon/request/demo.read"]["post"]
     write = document["paths"]["/daemon/request/demo.write"]["post"]
 
-    assert read["x-hyprial-call-profile"] == "read"
-    assert read["x-hyprial-mutates"] is False
-    assert read["x-hyprial-retry"] == "safe"
-    assert write["x-hyprial-call-profile"] == "write"
-    assert write["x-hyprial-mutates"] is True
-    assert write["x-hyprial-retry"] == "never"
-    assert write["x-hyprial-confirmation"] == "none"
+    assert read["x-mobe-call-profile"] == "read"
+    assert read["x-mobe-mutates"] is False
+    assert read["x-mobe-retry"] == "safe"
+    assert write["x-mobe-call-profile"] == "write"
+    assert write["x-mobe-mutates"] is True
+    assert write["x-mobe-retry"] == "never"
+    assert write["x-mobe-confirmation"] == "none"
     assert "never retried" in write["description"]
     assert "unknown" in write["description"]
     assert "retry is safe" in read["description"]
@@ -137,11 +137,11 @@ def test_every_operation_declares_server_bound_caller_and_no_inferred_target() -
 
     for operation in (read, write):
         assert operation["security"] == [{BEARER_SCHEME: []}]
-        assert operation["x-hyprial-caller"]["source"] == "server-binding"
-        assert operation["x-hyprial-caller"]["authority"] == "transport"
-        assert operation["x-hyprial-target"] is None
-    assert "selector" not in read["x-hyprial-caller"]
-    assert write["x-hyprial-caller"]["selector"] == {
+        assert operation["x-mobe-caller"]["source"] == "server-binding"
+        assert operation["x-mobe-caller"]["authority"] == "transport"
+        assert operation["x-mobe-target"] is None
+    assert "selector" not in read["x-mobe-caller"]
+    assert write["x-mobe-caller"]["selector"] == {
         "param": "agent",
         "mode": "local-owner-user-selector",
         "missing": "injected-from-server",
@@ -161,8 +161,8 @@ def test_caller_selector_is_valid_on_a_read_and_is_never_a_business_target() -> 
     )
     document = build_openapi((HttpMethod.from_catalog_entry(entry),))
     operation = document["paths"]["/daemon/request/demo.read"]["post"]
-    assert operation["x-hyprial-caller"]["selector"]["param"] == "agent"
-    assert operation["x-hyprial-target"] is None
+    assert operation["x-mobe-caller"]["selector"]["param"] == "agent"
+    assert operation["x-mobe-target"] is None
     description = operation["requestBody"]["content"]["application/json"]["description"]
     assert "not substituted" not in description
     assert "caller" in description
@@ -182,7 +182,7 @@ def test_owner_user_selector_projects_optional_actor_from_trusted_owner() -> Non
     )
     document = build_openapi((HttpMethod.from_catalog_entry(entry),))
     operation = document["paths"]["/daemon/request/demo.read"]["post"]
-    assert operation["x-hyprial-caller"]["selector"] == {
+    assert operation["x-mobe-caller"]["selector"] == {
         "param": "actor", "mode": "local-owner-user-selector",
         "missing": "injected-from-server", "foreign": "refused-before-dispatch",
     }
@@ -219,7 +219,7 @@ def test_owner_selector_is_injected_and_explicit_identity_is_a_400() -> None:
     )
     document = build_openapi((HttpMethod.from_catalog_entry(entry),))
     operation = document["paths"]["/daemon/request/demo.write"]["post"]
-    selector = operation["x-hyprial-caller"]["selector"]
+    selector = operation["x-mobe-caller"]["selector"]
     assert selector["mode"] == "local-owner-selector"
     assert selector["foreign"] == "refused-with-400-before-dispatch"
     description = operation["requestBody"]["content"]["application/json"]["description"]
@@ -236,11 +236,11 @@ def test_business_targets_are_ordinary_params_with_or_without_a_selector() -> No
     )
     document = build_openapi((HttpMethod.from_catalog_entry(entry),))
     operation = document["paths"]["/daemon/request/demo.write"]["post"]
-    assert operation["x-hyprial-caller"] == {
+    assert operation["x-mobe-caller"] == {
         "source": "server-binding",
         "authority": "transport",
     }
-    assert operation["x-hyprial-target"] is None
+    assert operation["x-mobe-target"] is None
     assert document["components"]["schemas"]["params.demo.write"]["required"] == [
         "agent"
     ]
@@ -253,7 +253,7 @@ def test_route_payload_without_owner_is_consumable_and_owner_adapter_is_explicit
     operation = document["paths"]["/daemon/request/demo.read"]["post"]
     assert "tags" not in operation
     assert document["tags"] == []
-    assert document["x-hyprial-http-contract"]["methods"][0]["owner"] is None
+    assert document["x-mobe-http-contract"]["methods"][0]["owner"] is None
 
     owners = owners_from_document(
         {"methods": [{"name": "demo.read", "owner": "declared.demo"}]}
@@ -311,7 +311,7 @@ def test_empty_declared_error_description_is_legal() -> None:
     )
     method = HttpMethod.from_catalog_entry(entry)
     operation = build_openapi((method,))["paths"]["/daemon/request/demo.read"]["post"]
-    assert operation["x-hyprial-errors"][0]["description"] == ""
+    assert operation["x-mobe-errors"][0]["description"] == ""
 
 
 def test_shared_status_text_defers_dispatch_to_the_envelope() -> None:
@@ -395,7 +395,7 @@ def test_envelope_auth_errors_and_declared_errors_are_one_projection() -> None:
     assert set(by_code) == {"INVALID_ARGUMENT", "CALLER_NOT_AUTHORIZED"}
     assert by_code["INVALID_ARGUMENT"]["properties"]["data"] == ERRORS[0]["dataSchema"]
     assert by_code["CALLER_NOT_AUTHORIZED"]["properties"]["data"] == {}
-    assert operation["x-hyprial-errors"] == [
+    assert operation["x-mobe-errors"] == [
         {
             "code": "INVALID_ARGUMENT",
             "description": ERRORS[0]["description"],
@@ -420,7 +420,7 @@ def test_transport_error_table_is_complete_and_unique() -> None:
         assert error.description
     document = build_openapi(_methods())
     listed = {
-        entry["code"] for entry in document["x-hyprial-http-contract"]["transportErrors"]
+        entry["code"] for entry in document["x-mobe-http-contract"]["transportErrors"]
     }
     assert listed == set(codes)
 
@@ -438,7 +438,7 @@ def test_projection_is_deterministic_order_independent_and_volatile_free() -> No
         "nowMs",
         "epoch",
         "pid",
-        "HYPRIAL_HOME",
+        "MOBE_HOME",
         "/Users/",
         "127.0.0.1",
         "localhost",
@@ -497,7 +497,7 @@ def test_unknown_methods_are_never_invented() -> None:
         "/daemon/request/demo.write",
     }
     assert "demo.other" not in canonical_json(document)
-    summary = document["x-hyprial-http-contract"]["methods"]
+    summary = document["x-mobe-http-contract"]["methods"]
     assert [item["name"] for item in summary] == ["demo.read", "demo.write"]
     assert [item["callProfile"] for item in summary] == ["read", "write"]
 
@@ -603,7 +603,7 @@ def test_declared_error_codes_accept_upper_and_frozen_lower_kebab() -> None:
         )
         document = build_openapi((HttpMethod.from_catalog_entry(entry),))
         operation = document["paths"]["/daemon/request/demo.read"]["post"]
-        assert operation["x-hyprial-errors"][0]["code"] == code
+        assert operation["x-mobe-errors"][0]["code"] == code
         default = operation["responses"]["default"]["content"]["application/json"][
             "schema"
         ]

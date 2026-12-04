@@ -27,9 +27,9 @@ import signal
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.bootstrap import wire
-from hyprial.daemon.impl.application.onboarding.lifecycle import ownerless as lifecycle
-from hyprial.kernel import process_birth_identity
+from mobe.core.app.application.onboarding.bootstrap import wire
+from mobe.core.app.application.onboarding.lifecycle import ownerless as lifecycle
+from mobe.kernel import process_birth_identity
 
 
 class _Runtime:
@@ -287,10 +287,10 @@ def test_the_ready_marker_names_the_process_and_is_removed_only_when_it_is_ours(
 
 def test_daemon_process_entry_sets_private_umask_once_across_phases(monkeypatch, tmp_path):
     import sys
-    import hyprial.kernel as kernel_module
-    from hyprial.daemon.impl.application import startup as startup_module
-    from hyprial.shell.impl.cli.runtime import entry as cli_entry
-    from hyprial.shell.impl.gui.host import __main__ as gui_host_main
+    import mobe.kernel as kernel_module
+    from mobe.core.app.application import startup as startup_module
+    from mobe.cli.runtime import entry as cli_entry
+    from mobe.gui.host import __main__ as gui_host_main
 
     assert not hasattr(lifecycle, "apply_private_umask")
     assert not hasattr(startup_module, "apply_private_umask")
@@ -318,7 +318,7 @@ def test_daemon_process_entry_sets_private_umask_once_across_phases(monkeypatch,
         "app",
         lambda **_kwargs: loop.run(owns_process_exit=False, exit_unless_logout=True) or 0,
     )
-    monkeypatch.setattr(sys, "argv", ["hyprial", "daemon", "run", "--json"])
+    monkeypatch.setattr(sys, "argv", ["mobe", "daemon", "run", "--json"])
     cli_entry.main()
 
     assert umask_calls == ["kernel:0o77"]

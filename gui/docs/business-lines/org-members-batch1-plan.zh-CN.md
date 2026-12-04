@@ -26,7 +26,7 @@
 
 | 能力 | 现状（`intg/gui-v1` @ 196bf209） | 本批 | HTTP 准入 |
 | --- | --- | --- | --- |
-| `org.list` | 已实现可经 IPC 调用：`src/hyprial/daemon/impl/org/network/ipc.py:314` → `OrgNetworkService.list()`（`org/network/service.py:422`）。无 MethodSpec，生成 client 无 `org.*`，未准入 HTTP | 新增 MethodSpec + 真实 handler 绑定 | H-01 读画像：`mutates=false`、`retry=safe`、identity `none` |
+| `org.list` | 已实现可经 IPC 调用：`src/mobe/core/domain/cells/kinds/org/network/ipc.py:314` → `OrgNetworkService.list()`（`org/network/service.py:422`）。无 MethodSpec，生成 client 无 `org.*`，未准入 HTTP | 新增 MethodSpec + 真实 handler 绑定 | H-01 读画像：`mutates=false`、`retry=safe`、identity `none` |
 | `org.fetch` | 已实现可经 IPC 调用：`app._ipc_org_fetch(params)`（`application/messaging/status/views.py:664`）。无 MethodSpec，未准入 HTTP | 新增 MethodSpec + 真实 handler 绑定 | H-03 写画像：`mutates=true`、`retry=never`、identity `none`、confirmation `none`、unary |
 | `org.network` / `org.remove` / `org.invite` 等 | 仅 IPC | 不做 | — |
 | `link.list` / `link.stats` | 已有 MethodSpec，`http_exposed=True`（`request_catalog/link.py:203/222`） | 不做（需要宿主可信 actor 身份，另批） | 已准入 |
@@ -47,7 +47,7 @@
 
 本线独占：
 
-- `src/hyprial/daemon/impl/request_catalog/org.py`（新文件）、`request_catalog/__init__.py`、
+- `src/mobe/core/edge/api/request_catalog/org.py`（新文件）、`request_catalog/__init__.py`、
   `registry.py` 的绑定组合。
 - `gui/src/features/org/api/*`、`gui/src/features/org/domain/live-source.ts`、org 域名类型与
   页面/Settings 的接线。
@@ -60,7 +60,7 @@
 
 ### 4.1 daemon request
 
-1. `src/hyprial/daemon/impl/request_catalog/org.py`（新）
+1. `src/mobe/core/edge/api/request_catalog/org.py`（新）
    - `ORG_LIST_SPEC`：handler 直接调用 `ipc_org_list(app, params)`；空参数对象
      （`additionalProperties=false`）；结果按真实返回：
      `{orgs: [{org, spaceId: string|null, role: string|null, devices: int, state: string}], leftOrgs: [string]}`。
@@ -75,10 +75,10 @@
      丢掉语义）。至少核对：`INVALID_ARGUMENT`、`DAEMON_NOT_READY`、`ORG_SOURCE_UNREACHABLE`
      （data `{availableSources: [string]}`）、`ORG_SPACE_NOT_JOINED`（data `{hint}`）、
      `ORG_NETWORK_ERROR` 以及 `org.list` 路径上真实可达的 orgfs code；用故障注入测试逐项确认。
-2. `src/hyprial/daemon/impl/request_catalog/__init__.py`、`registry.py`：导出 `ORG_BINDINGS` 并纳入
+2. `src/mobe/core/edge/api/request_catalog/__init__.py`、`registry.py`：导出 `ORG_BINDINGS` 并纳入
    `_build_registry()`。**不把 `org` 加入 `MIGRATED_FAMILIES`**：org 族还有大量未迁移方法，
    加入封闭族会让它们全部变成 `METHOD_NOT_FOUND`。只登记这两个名字。
-3. `src/hyprial/daemon/impl/request_catalog/org_examples.py`（或现有 examples 模块）：
+3. `src/mobe/core/edge/api/request_catalog/org_examples.py`（或现有 examples 模块）：
    `org.list` 成功/空/结构非法参数；`org.fetch` 成功（0 候选与有候选）、orgfs 可选字段、
    超时参数非法；错误用例覆盖 `ORG_SOURCE_UNREACHABLE` 的 data。示例必须被各自 schema 校验，
    供 Contract Mock 使用；不手写第二份 DTO。
@@ -211,7 +211,7 @@ org 页面自身与后续批次。邀请链接等凭据一律占位值，不写�
 ## 10. PAC 执行方式（coordinator：cc-gui-orgs）
 
 - 实现节点：PAC format 2，`launch: {harness: pi, provider: deepseek, model: deepseek-flash,
-  args: ["--thinking","max"], cwd: /Users/member-b/projects/hyprial-gui-org-members-20261102}`，
+  args: ["--thinking","max"], cwd: /Users/member-b/projects/mobe-gui-org-members-20261102}`，
   即「deepseek flash max」；显式 cwd 使用本分支工作树，不让 PAC 另建隔离 worktree。
 - 每个实现节点完成后 PAC 通知 coordinator；coordinator 检查固定 SHA 与证据，再把该 SHA
   交 `codex-gui-orgs-review` 独立评审。评审不通过则用新图派修复节点（同一工作树），

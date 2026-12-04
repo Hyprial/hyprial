@@ -5,20 +5,23 @@ import time
 from dataclasses import replace
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.adapters.user_delivery.receiver import (
-    display_sender,
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.adapters.storage.user_delivery.ledger import (
     USER_DELIVERY_LEDGER_MAX_ENTRIES,
     USER_DELIVERY_LEDGER_RETENTION_DAYS,
-    ReceiverUserDelivery,
     UserDeliveryLedger,
-    UserDeliveryRequest,
-    UserDeliveryResult,
+)
+from mobe.core.edge.adapters.transport.user_delivery.transport import (
     ZenohUserDeliveryEndpoint,
     ZenohUserDeliveryTransport,
 )
-from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.edge.adapters.transport.network.route_push import display_sender
+from mobe.core.edge.adapters.transport.transport.keys import KeySpace
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.messaging.user_delivery.receiver import ReceiverUserDelivery
+from mobe.core.domain.messaging.user_delivery.actor import UserDeliveryActor
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.golden.app import golden_daemon as golden_daemon
 
 from ..support import (
@@ -251,9 +254,9 @@ def test_two_daemons_route_to_the_receivers_owner_push_and_retry_idempotently(
     receiver_session = ZenohTransport(ZenohConfig(listen=(endpoint,)))
     sender_session = ZenohTransport(ZenohConfig(connect=(endpoint,)))
     receiver_endpoint = ZenohUserDeliveryEndpoint(
-        receiver_session, receiver, actor_host=actor_host
+        receiver_session, UserDeliveryActor(receiver, actor_host=actor_host), keys=KeySpace(),
     )
-    sender = ZenohUserDeliveryTransport(sender_session, receipt_timeout=2.0)
+    sender = ZenohUserDeliveryTransport(sender_session, keys=KeySpace(), receipt_timeout=2.0)
     try:
         time.sleep(0.5)
         first = sender.deliver(_request())
@@ -450,8 +453,8 @@ def test_missing_user_delivery_is_transient_while_starting_or_stopping(
     # A drain in either window must retry, or every restart would terminally
     # fail alerts that were merely early.  Only a settled daemon with no user
     # delivery configured is a permanent refusal.
-    from hyprial.kernel import ipc_errors
-    from hyprial.daemon.impl.inbox.links.io import InboxIoError
+    from mobe.kernel import ipc_errors
+    from mobe.core.domain.messaging.inbox.links.io import InboxIoError
 
     app = DaemonApplication(
         state_dir=tmp_path / "state",

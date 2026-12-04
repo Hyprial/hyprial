@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters import dingtalk as dingtalk_provider
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform import dingtalk as dingtalk_provider
+from mobe.core.edge.adapters.platform.contracts import (
     AdapterInstanceRef,
     AudienceSnapshot,
     AuthorizedChatTarget,
@@ -20,7 +20,7 @@ from hyprial.daemon.impl.adapters.contracts import (
     VerifiedCallbackRequest,
     freeze_json_v1,
 )
-from hyprial.daemon.impl.adapters.dingtalk import (
+from mobe.core.edge.adapters.platform.dingtalk import (
     DingTalkCredentials,
     DingTalkProtocolError,
     DingTalkReplyRouteStore,

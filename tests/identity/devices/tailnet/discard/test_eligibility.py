@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.identity import TailnetCredentialError, TransportClientError
+from mobe.identity import TailnetCredentialError, TransportClientError
 from ..support import LoopbackAuthority, connect_context, enroll_ready, request_count
 
 from . import Context, inventory, reject, stage, targets
@@ -89,7 +89,7 @@ def test_adopted_staging_never_inherits_discard_proof(tmp_path, rejected):
     "state", ["unknown", "unknown-not-sent", "success", "key-installed", "committed"]
 )
 def test_remote_pending_or_installed_is_never_discardable(tmp_path, state, monkeypatch):
-    from hyprial.identity.impl.device import transport_credential as storage
+    from mobe.core.domain.cells.kinds.user.device import transport_credential as storage
 
     with LoopbackAuthority([], accept_timeout=0.5) as server:
         c = connect_context(tmp_path, server)
@@ -171,7 +171,7 @@ def test_original_rejected_renewal_preserves_ready_files_and_allows_new_operatio
 
 
 def test_foreign_fabricated_and_retirement_handles_have_no_discard_authority(tmp_path):
-    from hyprial.identity import TailnetCredentialOperation
+    from mobe.identity import TailnetCredentialOperation
 
     with LoopbackAuthority([], accept_timeout=0.5) as bootstrap:
         c = connect_context(tmp_path, bootstrap)
@@ -218,7 +218,7 @@ def test_adopted_rejection_under_new_https_configuration_does_not_settle_old_ope
 def test_discard_refusal_keeps_original_operation_recoverable(
     tmp_path, monkeypatch, state
 ):
-    from hyprial.identity.impl.device import transport_credential as storage
+    from mobe.core.domain.cells.kinds.user.device import transport_credential as storage
 
     with LoopbackAuthority([], max_sessions=2, accept_timeout=0.5) as server:
         c = connect_context(tmp_path, server)

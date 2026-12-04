@@ -7,18 +7,18 @@ Evidence/baseline: read-only source verification at feat/pac-expand-v2 HEAD cea1
 Approved scope unchanged: frozen parent/child graphs; one plan completion binds one child beneath an existing placeholder; org ceilings only tighten; optional per-execute-node worktrees; child failure applies the parent's failure policy. No nested expansion, generation-2 replanning, automatic push/PR or adoption of borrowed workers.
 
 Exact path abbreviations used below:
- P = src/hyprial/daemon/impl/pac
- A = src/hyprial/daemon/impl/application
- D = src/hyprial/daemon/impl/dispatch
+ P = src/mobe/core/domain/pac
+ A = src/mobe/core/app/application
+ D = src/mobe/core/domain/messaging/dispatch
  T = tests/daemon/pac
  Expanding these prefixes yields each exact owned path or file:line reference; braces enumerate files, not ownership globs.
 
 1. MAPPING
 
-Old product paths (src/hyprial/ prefix implicit on LEFT):
+Old product paths (src/mobe/ prefix implicit on LEFT):
  pac/workflow_schema.py -> P/contracts/workflow.py
- pac/errors.py -> identity/impl/pac_errors.py; consume through hyprial.identity
- pac/principal.py -> identity/impl/principal.py; consume through hyprial.identity
+ pac/errors.py -> identity/impl/pac_errors.py; consume through mobe.identity
+ pac/principal.py -> identity/impl/principal.py; consume through mobe.identity
  pac/graph.py -> P/graphs/edits.py
  pac/store.py -> P/storage/store.py
  pac/migrations.py -> P/storage/migrations/__init__.py (latest steps/driver) AND upgrades.py (earlier catalogue and SCHEMA_VERSION)
@@ -35,8 +35,8 @@ Old product paths (src/hyprial/ prefix implicit on LEFT):
  daemon/application.py -> A/__init__.py plus semantic mixins; relevant seams A/workflows.py, A/wiring/services.py, A/shutdown.py; routing moved to daemon/impl/ipc/router.py. No new PAC implementation in application facade.
  dispatch/remote_workflow.py -> D/remote/__init__.py AND D/remote/wire.py
  dispatch/workflow_observation.py -> D/workflow_observation.py
- dispatch/matrix.py -> D/matrix.py for selection; TIERS/Candidate/tier_for_model moved to kernel/impl/facts/tier_vocab.py, publicly hyprial.kernel
- persistent_config.py -> kernel/impl/configuration/persistent_config.py, publicly hyprial.kernel
+ dispatch/matrix.py -> D/matrix.py for selection; TIERS/Candidate/tier_for_model moved to kernel/impl/facts/tier_vocab.py, publicly mobe.kernel
+ persistent_config.py -> kernel/impl/configuration/persistent_config.py, publicly mobe.kernel
  workflow/cli.py -> shell/impl/cli/commands/routines/workflow.py; list renderer additionally shell/impl/cli/commands/observe/overview.py
  mcp/server.py -> daemon/impl/mcp/server.py
  pac/overview.py -> P/views/overview.py
@@ -44,10 +44,10 @@ Old product paths (src/hyprial/ prefix implicit on LEFT):
  cli_inventory.py -> shell/impl/cli/inventory.py
  contracts/lifecycle_budgets.py -> kernel/impl/contracts/daemon/lifecycle_budgets.py; public exports in kernel/interface.py
  contracts/daemon_teardown.py -> kernel/impl/contracts/daemon/daemon_teardown.py
- Related IPC error registry -> kernel/impl/contracts/daemon/ipc_errors.py; consume public hyprial.kernel.ipc_errors
+ Related IPC error registry -> kernel/impl/contracts/daemon/ipc_errors.py; consume public mobe.kernel.ipc_errors
  Bare workflow_schema.py/schema.py, workflow_runtime.py/runtime.py, lifecycle.py, authority.py, application.py, graph.py, reactor.py, store.py, journal.py, migrations.py and overview.py references in the old prose denote the corresponding mappings above, NOT new root modules.
 
-Old proposed modules never existed; do not resurrect top-level hyprial.pac:
+Old proposed modules never existed; do not resurrect top-level mobe.pac:
  pac/expansion_policy.py -> NEW P/contracts/expansion/policy.py
  pac/workflow_expansion.py -> NEW P/contracts/expansion/{document.py,validation.py}
  pac/expansion_runtime.py -> NEW P/workflows/expansion/{transactions.py,projection.py,results.py,storage.py}
@@ -92,11 +92,11 @@ Docs/skills/operational paths:
  docs/workflow-node-observation.md -> docs/reference/workflow-node-observation.md
  docs/proto.md -> docs/reference/proto.md
  docs/design/pac-expand/pac-expand-plan.md -> absent; carried text is docs/design/pac-expand/pac-expand-plan-prerefactor.md; review is docs/design/pac-expand/pac-expand-review-prerefactor.md. This output supersedes their implementation instructions, not approved design.
- .agents/skills/hyprial-workflow/SKILL.md -> same
+ .agents/skills/mobe-workflow/SKILL.md -> same
  .agents/skills/h2b-workflow -> absent; no host skill edits
- <HYPRIAL_HOME>/pac-expansion.json -> PROPOSED trusted config, not existing configuration
+ <MOBE_HOME>/pac-expansion.json -> PROPOSED trusted config, not existing configuration
  <workRoot>/.pac-worktrees/<child>/<node> and workflow-artifacts -> runtime artifacts, not source paths
- sidecar -> actual Go module is sidecar/hyprial-tailcat
+ sidecar -> actual Go module is sidecar/mobe-tailcat
  $PY -m pytest -> uv-managed offline focused commands below; no bare python or guessed system interpreter
 
 2. CORRECTIONS — REVERIFIED C01–C22, THEN REFACTOR FINDINGS
@@ -107,7 +107,7 @@ C02. Writer/admission STILL REQUIRED but split among semantic owners. A/workflow
 
 C03. Grammar contradiction STILL PRESENT. P/contracts/workflow.py:203–236 requires name/version; :267–298 rejects expansion/expands/limits; :327 requires task; :393–421 permits DAG plus explicit end-backed rework. Approved example integrate needs task and every cwd must satisfy policy. Freeze special child envelope {version:2,nodes,edges?}, generate name, forbid root defaults/workers/on_failure/escalate_to/name. Parent source task/role:plan has one target; placeholder has exactly that planner as incoming forward dependency. No orphan/multiple source, worker/owner/launch on placeholder, or back edge touching endpoints. Child task/report only, no nesting/back edges/shared workers. These implement v1, not structural editing.
 
-C04. System identity/storage STILL REQUIRED. identity/impl/principal.py:69–117 accepts user:/agent:, not system:pac. P/storage/store.py:72–86 and migrations/upgrades.py:86–115 restrict physical kinds. Use physical task + workflow_nodes.node_kind='expansion'; public projection expansion. Owner via hyprial.kernel.canonical_agent_uri(local_owner,machine,'pac-expansion'), never handwritten URI. Reserved system marker, not launched/borrowed agent. Parent roster ownership='system', no actorNode/worker receipt. Admission skips placeholder, not borrowed-agent lookup. Public complete/fail/reset refuse even if caller presents reserved URI.
+C04. System identity/storage STILL REQUIRED. identity/impl/principal.py:69–117 accepts user:/agent:, not system:pac. P/storage/store.py:72–86 and migrations/upgrades.py:86–115 restrict physical kinds. Use physical task + workflow_nodes.node_kind='expansion'; public projection expansion. Owner via mobe.kernel.canonical_agent_uri(local_owner,machine,'pac-expansion'), never handwritten URI. Reserved system marker, not launched/borrowed agent. Parent roster ownership='system', no actorNode/worker receipt. Admission skips placeholder, not borrowed-agent lookup. Public complete/fail/reset refuse even if caller presents reserved URI.
 
 C05. Placeholder state STILL REQUIRED. runtime/core.py:288–368 _request emits turn/delivery; :425–599 _project would request an actorless task. Branch before generic dispatch. Unbound pending; acceptance atomically requested with internal request/input token/generation=1/fixed D, no inbox turn/delivery. Child completed -> real flag/done; failed/cancelled -> failure; parent closure -> cancellation/cascade. Planner done without binding is invariant failure. Internal request never human-completable; projection idempotent.
 
@@ -127,7 +127,7 @@ C12. Binding STILL REQUIRED. migrations/upgrades.py:534–560 has no parent/bind
 
 C13. Trusted policy DOES NOT EXIST; config landscape changed. kernel/impl/configuration/persistent_config.py:203–228 is channels/users. D/matrix.py:38–120 now has operator dispatch-policy.json, but only workflowReminder/advice, not authorization; advice fails open. Add separate trusted HOME/pac-expansion.json, never client cwd/home. Missing/bad policy fails closed for expansion-enabled admission only. Snapshot defaults/ceilings in parent; widening cannot widen it; later tightening constrains NEW acceptance, not running-child mutation. Empty lists mean none. No HQ path constant or distributed-policy-service claim.
 
-C14. Validator detail holds but tier_for_model MOVED. Use public hyprial.kernel TIERS/tier_for_model (kernel/impl/facts/tier_vocab.py:45–72), not matrix.tier_for_model. Highest-tier semantics: fable/astra super even when also in strong. Current fast head codex/gpt-5.6-luna, strong head codex/gpt-5.6-sol; don't freeze old names. Reuse contracts/workflow.py:73–121 launch normalization/static selection, check actual model tier even for tier launch. No probes/fallback/minimum-tier authorization; unknown explicit model rejected. Canonical absolute/symlink/.. containment, repo/generated root within tightened cwdUnder; exact canonical owners; no borrowed launch/nonempty args. Bound bytes/depth/aliases, reject duplicate/non-string keys/non-JSON values; count business nodes only.
+C14. Validator detail holds but tier_for_model MOVED. Use public mobe.kernel TIERS/tier_for_model (kernel/impl/facts/tier_vocab.py:45–72), not matrix.tier_for_model. Highest-tier semantics: fable/astra super even when also in strong. Current fast head codex/gpt-5.6-luna, strong head codex/gpt-5.6-sol; don't freeze old names. Reuse contracts/workflow.py:73–121 launch normalization/static selection, check actual model tier even for tier launch. No probes/fallback/minimum-tier authorization; unknown explicit model rejected. Canonical absolute/symlink/.. containment, repo/generated root within tightened cwdUnder; exact canonical owners; no borrowed launch/nonempty args. Bound bytes/depth/aliases, reject duplicate/non-string keys/non-JSON values; count business nodes only.
 
 C15. Per-node != per-actor. contracts/workflow.py:302–326,409–421 allows shared workers; graphs.py:168–196 creates actor per worker; coordinator/start.py:21 reconciles actors. Restricted child disallows sharing. Only workflow-owned execute gets worktree. Borrowed local/remote never relocated/cleaned. Authorized explicit cwd retains approved override: prepare/track promised managed worktree, preserve effectiveCwd, show both and isolation-bypass warning; never remove explicitCwd. Non-execute needs authorized explicit cwd if no managed default.
 
@@ -145,11 +145,11 @@ C21. Journal/alerts/errors STILL REQUIRED; preserve #987. P/storage/journal.py:2
 
 C22. All integration/docs seams still required, now mapped; settled design not reopened. Fix missing task/unauthorized cwd/v0.1 wording/former questions. Published additive fields/errors require contract/; worker procedure needs repository skill. Leaf options need help=; root help generated by shell/impl/cli/inventory.py:33, no invented snapshot/root command.
 
-R23 NEW LAYERS. scripts/ci/check_module_boundaries.py:19–22,459–484 enforces kernel -> identity -> daemon -> biz -> shell; cross-domain only public package/interface.__all__. PAC same-daemon impl imports allowed, no biz/shell. Shell uses hyprial.daemon/biz, never daemon.impl; preserve lazy imports/CLI startup budget. PacError/constants are identity; tier vocabulary/budgets kernel. Shared contracts-first public exports; no copied validator/error class/CLI selection authority. CLI uses shell/impl/cli/output CliResult/render/warn/confirm, never print/typer.echo; tests/shell/cli/output/test_output_discipline.py:61–84.
+R23 NEW LAYERS. scripts/ci/check_module_boundaries.py:19–22,459–484 enforces kernel -> identity -> daemon -> biz -> shell; cross-domain only public package/interface.__all__. PAC same-daemon impl imports allowed, no biz/shell. Shell uses mobe.daemon/biz, never daemon.impl; preserve lazy imports/CLI startup budget. PacError/constants are identity; tier vocabulary/budgets kernel. Shared contracts-first public exports; no copied validator/error class/CLI selection authority. CLI uses shell/impl/cli/output CliResult/render/warn/confirm, never print/typer.echo; tests/shell/cli/output/test_output_discipline.py:61–84.
 
 R24 NEW LIMITS/OWNERSHIP. contracts already six direct files; use expansion subpackage. runtime/operations.py 748 lines, reactor.py 898, CLI routines/workflow.py 916: helpers, not append-until-overlimit or exemption. Every product/test code directory <=7 direct files and each code file <=1000 lines. T/graphs already seven files; new tests in T/expansion/engine. tests/tooling/architecture/refactor/test_pac_refactor_layout.py:32–78 + structural scripts enforce current packages/retired names.
 
-R25 NEW GUARD HAZARDS. T/architecture/test_pac_tripwire.py:28 still scans absent src/hyprial/pac: source scan VACUOUS though planted-reader test may pass. Prerequisite repairs root to daemon/impl/pac, current banned imports, nonempty assertion; preserve negative/mutation checks. tests/integration/native_harnesses/test_native_resident_tripwires.py:653–700 finite NATIVE_ORIGINS rejects ANY unclassified new daemon .py, consumed by tests/shell/login/device/test_boundaries.py:28–43. Common base seeds exact modules/registers conservative resident origins with explicit new-module provenance, not invented historical relocation or directory waiver. Retain mutations. tests/identity/providers/lifecycle/availability/support.py:67–85 exact selection-callsite inventory: reuse workflow.launch, no new resolver reader; any necessary added reader is integrator-reviewed/registered BEFORE redispatch.
+R25 NEW GUARD HAZARDS. T/architecture/test_pac_tripwire.py:28 still scans absent src/mobe/pac: source scan VACUOUS though planted-reader test may pass. Prerequisite repairs root to daemon/impl/pac, current banned imports, nonempty assertion; preserve negative/mutation checks. tests/integration/native_harnesses/test_native_resident_tripwires.py:653–700 finite NATIVE_ORIGINS rejects ANY unclassified new daemon .py, consumed by tests/shell/login/device/test_boundaries.py:28–43. Common base seeds exact modules/registers conservative resident origins with explicit new-module provenance, not invented historical relocation or directory waiver. Retain mutations. tests/identity/providers/lifecycle/availability/support.py:67–85 exact selection-callsite inventory: reuse workflow.launch, no new resolver reader; any necessary added reader is integrator-reviewed/registered BEFORE redispatch.
 
 R26 / P1 RESOLVED. #987 landed as 4b51a309b9c781c0004db5c2287f4dd96b0206ff and is ancestor. Current SCHEMA_VERSION=17 at migrations/upgrades.py:20. S2 alone implements 17->18 on common base from exact HEAD above, never 16->17. Existing assertions: T/graphs/test_pac_migrations.py:44,197,263 and T/workflows/delivery/test_pac_workflow_delivery_failure.py:326 expect17. Synthetic downgrades start from latest (:267–305 delivery; migration helpers :142–181,245–257): assertion-only update wrong. Drop v18 structures/columns/triggers for downgraded fixtures or construct version-specific fixture. Preserve #987 failed_at/failure_code/failure_detail/indexes in genuine v17 case. Never rewrite WORM fixtures.
 
@@ -161,10 +161,10 @@ R27 AUTHOR IDENTITY. graphs.py:63–90 compares resolved spec digest for parent 
 Start cea1475ca03908ecead402148de7afecaf5b67f0, product base e43b3131afbd7d4bd6cec156b897f29fdc013ba3/schema17. Make one testable conventional contracts-first commit; record actual SHA BASE_CONTRACTS in every brief. No invented future SHA: no worker starts before commit exists; all four separate worktrees fork exactly it. S2 migration explicitly v17->v18 on BASE_CONTRACTS. Re-audit base changes.
 
 Exclusive prerequisite files:
- src/hyprial/identity/impl/pac_errors.py
- src/hyprial/identity/interface.py
- src/hyprial/kernel/impl/contracts/daemon/lifecycle_budgets.py
- src/hyprial/kernel/interface.py
+ src/mobe/core/app/pac_errors.py
+ src/mobe/identity/interface.py
+ src/mobe/kernel/impl/contracts/daemon/lifecycle_budgets.py
+ src/mobe/kernel/interface.py
  NEW P/contracts/expansion/types.py
  NEW contract/wire/pac-expansion.md
  tests/daemon/pac/architecture/test_pac_tripwire.py
@@ -186,10 +186,10 @@ F1 POLICY/GRAMMAR
  Managed path <workRoot>/.pac-worktrees/<childGraphId>/<nodeId>, branch pac/<childGraphId>/<nodeId>, expansion generation1. Explicit cwd permitted under ceiling, with visible isolation-bypass warning.
 
 F2 ERRORS
- Define in identity/impl/pac_errors.py, export hyprial.identity:
+ Define in identity/impl/pac_errors.py, export mobe.identity:
  PAC_EXPANSION_INVALID, PAC_EXPANSION_POLICY_UNAVAILABLE, PAC_EXPANSION_ALREADY_BOUND, PAC_EXPANSION_SYSTEM_NODE, PAC_WORKTREE_PREPARE_FAILED, PAC_WORKTREE_IDENTITY_MISMATCH, PAC_WORKTREE_CLEANUP_FAILED.
  PAC_EXPANSION_INVALID data={field:<JSON-style path>,reason:<stable tag>}; tags syntax,unknown-field,required,unexpected,kind,nested,cycle,count,tier,owner,cwd,timeout,args,worker-sharing,transport-size.
- Retain WORKFLOW_SCHEMA_ERROR (bad/widened parent), WORKFLOW_OUTCOME_CONFLICT, WORKFLOW_REQUEST_STALE, WORKFLOW_DEADLINE_EXPIRED, WORKFLOW_OUTPUT_INVALID. No duplicate IPC literals to game registry; generic registered errors through hyprial.kernel.ipc_errors.
+ Retain WORKFLOW_SCHEMA_ERROR (bad/widened parent), WORKFLOW_OUTCOME_CONFLICT, WORKFLOW_REQUEST_STALE, WORKFLOW_DEADLINE_EXPIRED, WORKFLOW_OUTPUT_INVALID. No duplicate IPC literals to game registry; generic registered errors through mobe.kernel.ipc_errors.
  Worktree error data bounded graphId,nodeId,path,stage; no env/secrets. Unsupported peer -> existing WORKFLOW_REMOTE_INVALID with data {field:'expansion',reason:'unsupported-peer'}, never downgrade. Service/application/remote .data preserved.
 
 F3 PUBLIC/WIRE
@@ -299,10 +299,10 @@ S3 GIT EFFECTS
 S4 SURFACES
  Goal CLI/MCP/human output/overview against frozen mocked IPC.
  EXACT OWNED:
- src/hyprial/shell/impl/cli/commands/routines/workflow.py
- src/hyprial/shell/impl/cli/commands/routines/workflow_expansion.py (new helper)
- src/hyprial/shell/impl/cli/commands/observe/overview.py
- src/hyprial/daemon/impl/mcp/server.py
+ src/mobe/cli/commands/routines/workflow.py
+ src/mobe/cli/commands/routines/workflow_expansion.py (new helper)
+ src/mobe/cli/commands/observe/overview.py
+ src/mobe/core/edge/api/mcp/server.py
  P/views/overview.py
  P/views/overview_page.html
  NEW tests/shell/cli/workflows/expansion/__init__.py
@@ -336,7 +336,7 @@ Exact common pytest command (mixed functional files use exact static guard IDs t
  tests/tooling/architecture/workflow/test_workflow_effect_id_gate.py \
  tests/tooling/architecture/ipc/test_ipc_transient_judgment.py \
  tests/tooling/architecture/persistence/test_sqlite_durability_policy.py \
- tests/tooling/architecture/rename/test_hyprial_rename_contract.py \
+ tests/tooling/architecture/rename/test_mobe_rename_contract.py \
  tests/tooling/architecture/lint/test_provider_term_lint.py \
  tests/tooling/architecture/repo/test_stale_repo_url_lint.py \
  tests/daemon/ipc/error/test_ipc_error_code_registry.py \
@@ -371,7 +371,7 @@ Exact common pytest command (mixed functional files use exact static guard IDs t
 These are current source-scanning/refactor/authority gates, not stale root filenames. No vacuous scan PASS: tripwire repair prerequisite. Unallocated new file requires fresh inventory/ownership review.
 
 No Go implementation ownership in v1 (PAC/MCP Python, tailcat transport). If integration touches sidecar/wire seam or requests Go guard, ONLY:
- (cd sidecar/hyprial-tailcat && GOPROXY=off GOFLAGS=-mod=mod go test ./internal/...)
+ (cd sidecar/mobe-tailcat && GOPROXY=off GOFLAGS=-mod=mod go test ./internal/...)
  No downloads/go test ./.../imaginary sidecar/internal. Missing cached modules BLOCKED, not skip.
 
 4. INTEGRATION — SINGLE OWNER AFTER WORKERS STOP
@@ -391,7 +391,7 @@ Exact production integration files (plus necessary amendments to already-merged 
  P/actors/daemon.py
  A/workflows.py
  A/wiring/services.py
- src/hyprial/daemon/impl/ipc/router.py
+ src/mobe/core/edge/api/ipc/router.py
  D/remote/__init__.py
  D/remote/wire.py
  D/remote/expansion.py (new custody/preview helper shell)
@@ -438,7 +438,7 @@ I6 Integrator docs/contracts/help/skill:
  docs/design/spec-pac-workflow-unification.md
  docs/reference/workflow-node-observation.md
  docs/reference/proto.md
- .agents/skills/hyprial-workflow/SKILL.md
+ .agents/skills/mobe-workflow/SKILL.md
  No root new md/WORM/host-skill edits/push/PR. Contract examples are requirements, not claimed executed live scenarios.
  Document policy/defaults/tightening, envelope, rejection vs accepted replay, fixed D, hold!=replan, explicit cwd isolation caveat, cleanup debt/dirty retention, manual same-repo branch integration/no push. Until predecessor output lands, review briefs explicitly name artifact PATH; afterwards bounded output and remaining inspect ACLs.
  Help via isolated CliRunner: workflow --help and plan/complete/status/list/inspect/cancel/worker --help; MCP schema. Generated root inventory no invented command. Every new option help=; one JSON object with ok/exit status/stderr discipline.

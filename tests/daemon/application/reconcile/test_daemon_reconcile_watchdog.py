@@ -18,7 +18,7 @@ pytest's tmp_path on this host exceeds it.
 
 from __future__ import annotations
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import shutil
@@ -29,14 +29,14 @@ import time
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.runtime import ReconcileSummary
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.app.application import DaemonApplication
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.app.runtime import ReconcileSummary
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 class _FakePresence:
@@ -123,7 +123,7 @@ def _app(state: Path) -> DaemonApplication:
         state_dir=state / "state",
         socket_path=state / "state" / "daemon.sock",
         node_id="reconcile-watchdog-test",
-        hyprial_home=state / "home",
+        mobe_home=state / "home",
         **_app_injections(),
     )
 
@@ -174,7 +174,7 @@ def test_never_ready_harness_neither_blocks_accept_nor_retries_forever() -> None
     start, and the culprit is failed (retries stop) instead of consuming
     one tick-blocking start per pass."""
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-wd-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-wd-", dir=mobe_test_tmp_root()))
     launcher = _NeverReadyLauncher()
     supervisor = ManagedHarnessRuntime(
         launcher,
@@ -326,8 +326,8 @@ def test_overrun_tick_is_logged_with_duration_and_culprit(
         def stop(self) -> None:
             pass
 
-    monkeypatch.setenv("HYPRIAL_RECONCILE_TICK_BUDGET", "0.1")
-    root = Path(tempfile.mkdtemp(prefix="hyprial-wd-", dir=hyprial_test_tmp_root()))
+    monkeypatch.setenv("MOBE_RECONCILE_TICK_BUDGET", "0.1")
+    root = Path(tempfile.mkdtemp(prefix="mobe-wd-", dir=mobe_test_tmp_root()))
     app = _app(root)
     runtime = _SlowRuntime()
     _wire(app, root, runtime)
@@ -385,7 +385,7 @@ def test_slow_request_does_not_block_maintenance_scheduler(
         def stop(self) -> None:
             pass
 
-    root = Path(tempfile.mkdtemp(prefix="hyprial-wd-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-wd-", dir=mobe_test_tmp_root()))
     app = _app(root)
     runtime = _FastRuntime()
     runtime.calls = 0
@@ -504,8 +504,8 @@ def test_overrun_tick_names_the_top_offenders_not_just_the_slowest(
         def stop(self) -> None:
             pass
 
-    monkeypatch.setenv("HYPRIAL_RECONCILE_TICK_BUDGET", "0.1")
-    root = Path(tempfile.mkdtemp(prefix="hyprial-wd-", dir=hyprial_test_tmp_root()))
+    monkeypatch.setenv("MOBE_RECONCILE_TICK_BUDGET", "0.1")
+    root = Path(tempfile.mkdtemp(prefix="mobe-wd-", dir=mobe_test_tmp_root()))
     app = _app(root)
     runtime = _MultiPhaseRuntime()
     _wire(app, root, runtime)

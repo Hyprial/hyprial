@@ -8,20 +8,20 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.path_authz import (
+from mobe.core.edge.api.path_authz import (
     PathRefused,
     operator_policy,
     session_policy,
 )
-from hyprial.daemon.impl.path_authz import write as write_module
-from hyprial.daemon.impl.path_authz.write import authorize_write_path, write_authorized_file
-from hyprial.kernel import posix_metadata_enforced
+from mobe.core.edge.api.path_authz import write as write_module
+from mobe.core.edge.api.path_authz.write import authorize_write_path, write_authorized_file
+from mobe.kernel import posix_metadata_enforced
 
 
 @pytest.fixture
 def roots(tmp_path: Path):
     root = Path(os.path.realpath(tmp_path))
-    home = root / "hyprial-home"
+    home = root / "mobe-home"
     workspace = home / "agents" / "worker" / "workspace"
     workspace.mkdir(parents=True)
     (home / "secrets").mkdir()
@@ -64,13 +64,13 @@ def test_session_cannot_write_outside_its_roots(roots) -> None:
     assert not (roots["outside"] / "x.bin").exists()
 
 
-def test_nobody_writes_into_the_hyprial_home_or_state_dir(roots) -> None:
+def test_nobody_writes_into_the_mobe_home_or_state_dir(roots) -> None:
     for policy in (roots["session"], roots["operator"]):
         home_error = _refused(roots["home"] / "secrets" / "planted.json", policy)
-        assert home_error.reason == "hyprial-home"
+        assert home_error.reason == "mobe-home"
         assert home_error.path is None
         state_error = _refused(roots["state"] / "daemon.sock", policy)
-        assert state_error.reason == "hyprial-home"
+        assert state_error.reason == "mobe-home"
     assert not (roots["home"] / "secrets" / "planted.json").exists()
 
 
@@ -84,7 +84,7 @@ def test_symlinked_parent_into_the_home_is_judged_where_it_lands(roots) -> None:
 
     error = _refused(link / "planted.json", roots["session"])
 
-    assert error.reason == "hyprial-home"
+    assert error.reason == "mobe-home"
     assert not (roots["home"] / "secrets" / "planted.json").exists()
 
 
@@ -221,7 +221,7 @@ def test_a_fifo_is_refused_without_blocking(roots) -> None:
 
 def test_workspace_that_is_a_symlink_to_the_home_grants_nothing(tmp_path: Path) -> None:
     root = Path(os.path.realpath(tmp_path))
-    home = root / "hyprial-home"
+    home = root / "mobe-home"
     (home / "secrets").mkdir(parents=True)
     agent = home / "agents" / "worker"
     agent.mkdir(parents=True)
@@ -230,7 +230,7 @@ def test_workspace_that_is_a_symlink_to_the_home_grants_nothing(tmp_path: Path) 
 
     error = _refused(agent / "workspace" / "secrets" / "planted.json", policy)
 
-    assert error.reason in {"hyprial-home", "other-agent-home"}
+    assert error.reason in {"mobe-home", "other-agent-home"}
     assert not (home / "secrets" / "planted.json").exists()
 
 

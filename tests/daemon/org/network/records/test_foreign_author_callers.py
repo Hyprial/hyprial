@@ -18,13 +18,13 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import (
+from mobe.core.domain.cells.kinds.org.network.directory import (
     OrgFsDirectoryStore,
     leave_request_admitted,
 )
-from hyprial.daemon.impl.org.network.member_agents import MemberAgentDirectory
-from hyprial.daemon.impl.orgfs.membership import Rejected
-from hyprial.identity.impl.org_directory import DirectoryDevice
+from mobe.core.domain.cells.kinds.org.network.member_agents import MemberAgentDirectory
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Rejected
+from mobe.core.domain.cells.kinds.org.org_directory import DirectoryDevice
 
 from tests.daemon.orgfs.mesh.device_rows.support import BOB, ORG, OWNER, Org, refused
 

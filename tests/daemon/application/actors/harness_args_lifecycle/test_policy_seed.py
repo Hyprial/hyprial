@@ -15,15 +15,15 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.actors import lifecycle_ops
-from hyprial.daemon.impl.composition.cells import cell_runtime
-from hyprial.daemon.impl.composition.cells import wiring as cells_wiring
-from hyprial.daemon.impl.composition.cells.reconcile import member_launch_policy
-from hyprial.daemon.impl.harnesses.turn_delivery.channel.templates import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.actors import lifecycle_ops
+from mobe.core.app.composition.cells import cell_runtime
+from mobe.core.app.composition.cells import wiring as cells_wiring
+from mobe.core.app.composition.cells.reconcile import member_launch_policy
+from mobe.core.runtime.harness.turn_delivery.channel.templates import (
     load_worker_channel_template,
 )
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.kernel import HarnessLaunchSpec
 
 from tests.identity.agents.registry.entity.support import (
     _close_test_applications as _close_test_applications,
@@ -99,7 +99,7 @@ def test_lifecycle_start_and_restore_apply_a_document_deny(
     cell = runtime.lookup(agent.cell_id)
     assert cell is not None
     members = cell.param("cell.members") or {}
-    members[agent.uri] = {**members.get(agent.uri, {}), "deny": ["Bash(hyprial agent stop:*)"]}
+    members[agent.uri] = {**members.get(agent.uri, {}), "deny": ["Bash(mobe agent stop:*)"]}
     current = {key: cell.param(key) for key in cell.params}
     runtime.update(
         cell.cell_id, params={**current, "cell.members": members}, expect_revision=cell.revision
@@ -113,7 +113,7 @@ def test_lifecycle_start_and_restore_apply_a_document_deny(
         assert launch is not None
         assert dict(launch.launch_options) == {
             "allowedTools": [],
-            "disallowedTools": ["Bash(hyprial agent stop:*)"],
+            "disallowedTools": ["Bash(mobe agent stop:*)"],
         }
 
 

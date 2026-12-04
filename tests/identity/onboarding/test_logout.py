@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     IDENTITY_RESIDUE_FIELDS,
     LOGIN_ARTIFACT_LABELS,
     LOGIN_SETTINGS_FIELDS,

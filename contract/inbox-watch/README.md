@@ -5,7 +5,7 @@ after a daemon restart, list, hold on `message.pending.wait`, decide what is
 new, re-wake the backlog. The Claude Channel, the Codex carrier and pi attach
 all drive one I/O-free state machine:
 
-- Python: `src/hyprial/daemon/impl/inbox_watch.py`
+- Python: `src/mobe/core/app/inbox_watch.py`
 - TypeScript port: `pi/resources/pi_inbox_watch.ts` (planned)
 
 The cases in `cases/` are the contract both implementations run. The

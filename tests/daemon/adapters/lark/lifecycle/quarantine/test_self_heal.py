@@ -6,9 +6,9 @@ from threading import Event
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.runtime.handler import _AdapterHandler
-from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from hyprial.kernel import ChannelConfiguration, LarkGatewayConfig
+from mobe.core.edge.adapters.platform.lark.runtime.handler import _AdapterHandler
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.kernel import ChannelConfiguration, LarkGatewayConfig
 
 
 @dataclass

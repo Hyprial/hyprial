@@ -6,10 +6,10 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from hyprial.daemon.impl.composition.events import CorrelatedDomainEvents, DomainCommandError
-from hyprial.daemon.impl.composition.ports import LarkPortClient
-from hyprial.kernel import ChannelConfiguration
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.app.composition.events import CorrelatedDomainEvents, DomainCommandError
+from mobe.core.app.composition.ports import LarkPortClient
+from mobe.kernel import ChannelConfiguration
 from tests.daemon.adapters.lark.lifecycle.test_lark_lifecycle_guards import _Launcher, _gateway
 
 

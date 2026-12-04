@@ -12,9 +12,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys.api import AgentRef, LaunchSecret
-from hyprial.identity import AgentSecretStore, SecretResolver, SecretSource
-from hyprial.identity.impl.agents import AgentRegistry
+from mobe.core.edge.adapters.provider.provider_key_management.api import AgentRef, LaunchSecret
+from mobe.identity import AgentSecretStore, SecretResolver, SecretSource
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
 
 LEGACY_VALUE = "LEGACY-SENTINEL-0123456789"
 OWNER_VALUE = "OWNER-SENTINEL-9876543210"
@@ -63,20 +63,20 @@ class Harness:
             self.state / "agents.sqlite3",
             owner="owner-a",
             machine="pk-node",
-            hyprial_home=self.home,
+            mobe_home=self.home,
         )
         self.agent = self.registry.create("worker")
         self.service = FakeService()
         self.resolved: list[tuple[str, object]] = []
         self.app = SimpleNamespace(
-            hyprial_home=self.home,
+            mobe_home=self.home,
             state_dir=self.state,
             owner="owner-a",
             _provider_key_service=self.service,
             _provider_key_agent_resolver=self._resolve,
             agents=self.registry,
         )
-        from hyprial.daemon.impl.desired_state.store import DesiredStateStore
+        from mobe.core.runtime.agent.desired_state.store import DesiredStateStore
 
         self.app.desired_state = DesiredStateStore(self.state / "desired-state.json")
 

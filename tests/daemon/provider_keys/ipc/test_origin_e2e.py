@@ -29,8 +29,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import api
-from hyprial.kernel import daemon_request_once, ipc_errors
+from mobe.core.edge.adapters.provider.provider_key_management import api
+from mobe.kernel import daemon_request_once, ipc_errors
 
 from tests.integration.request_http.conftest import (  # noqa: F401
     ACTOR,
@@ -46,11 +46,13 @@ _SITECUSTOMIZE = textwrap.dedent(
     '''
     """Extend the frozen registry with one origin probe inside the test subprocesses."""
     from functools import partial
+    import os
+    os.environ['MAGPIE_ADDR'] = 'invalid-test-address'
 
-    from hyprial.daemon.impl.provider_keys.ipc import preauthorize
-    from hyprial.daemon.impl.request_catalog import registry as _registry
-    import hyprial.daemon.impl.request_catalog as _package
-    from hyprial.kernel import IdempotencySpec, MethodError, MethodSpec, ipc_errors
+    from mobe.core.edge.adapters.provider.provider_key_management.ipc import preauthorize
+    from mobe.core.edge.api.request_catalog import registry as _registry
+    import mobe.core.edge.api.request_catalog as _package
+    from mobe.kernel import IdempotencySpec, MethodError, MethodSpec, ipc_errors
 
     _NAME = "synthetic.pkOriginProbe"
     _SPEC = MethodSpec(
@@ -118,7 +120,7 @@ def test_http_forwarded_requests_arrive_as_ipc_and_workers_cannot_reach_provider
             PROBE, {}, socket_path=isolation.socket_path, timeout=5
         ) == {"origin": "ipc"}
         assert _code(isolation.socket_path, api.USER_PROVIDER_LIST, {}) == \
-            ipc_errors.PROVIDER_STORE_UNAVAILABLE
+            ipc_errors.SERVICE_UNAVAILABLE
         for key in ("actor", "sessionRef"):
             assert _code(isolation.socket_path, api.USER_PROVIDER_LIST, {key: ACTOR}) == \
                 ipc_errors.CALLER_NOT_AUTHORIZED
@@ -154,7 +156,7 @@ def test_http_forwarded_requests_arrive_as_ipc_and_workers_cannot_reach_provider
             status, _, payload = http.request(
                 "POST", f"/daemon/request/{api.USER_PROVIDER_LIST}", body={}
             )
-            assert payload["code"] == ipc_errors.PROVIDER_STORE_UNAVAILABLE, (status, payload)
+            assert payload["code"] == ipc_errors.SERVICE_UNAVAILABLE, (status, payload)
             for name in sorted(api.PROVIDER_KEY_METHODS - {api.USER_PROVIDER_LIST}):
                 status, _, payload = http.request("POST", f"/daemon/request/{name}", body={})
                 assert payload["code"] == ipc_errors.INVALID_ARGUMENT, (name, status, payload)

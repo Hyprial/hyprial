@@ -17,9 +17,9 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.inbox import (
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
@@ -28,7 +28,7 @@ from hyprial.daemon.impl.inbox import (
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.runtime import DaemonEventBridge
+from mobe.core.app.runtime import DaemonEventBridge
 from tests.support.actor_hosts import new_actor_host
 
 NODE = "wp5a-headless"

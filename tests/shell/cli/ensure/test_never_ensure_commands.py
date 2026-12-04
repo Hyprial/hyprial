@@ -14,8 +14,8 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support
-from hyprial.shell.impl.cli.runtime import entry
+from mobe.cli.commands.common import support
+from mobe.cli.runtime import entry
 
 from .conftest import unavailable
 
@@ -74,7 +74,7 @@ def test_a_business_command_keeps_the_default(recorded_executes):
 
 
 def test_daemon_status_reports_absence_without_starting(ensure_env, monkeypatch):
-    monkeypatch.delenv("HYPRIAL_DAEMON_AUTOSTART", raising=False)
+    monkeypatch.delenv("MOBE_DAEMON_AUTOSTART", raising=False)
     ensure_env.script = [unavailable()] * 4
 
     result = CliRunner().invoke(entry.app, ["daemon", "status", "--json"])
@@ -86,7 +86,7 @@ def test_daemon_status_reports_absence_without_starting(ensure_env, monkeypatch)
 
 
 def test_a_business_command_with_the_opt_out_removed_reaches_the_launch_once(ensure_env, monkeypatch):
-    monkeypatch.delenv("HYPRIAL_DAEMON_AUTOSTART", raising=False)
+    monkeypatch.delenv("MOBE_DAEMON_AUTOSTART", raising=False)
     ensure_env.script = [unavailable(), unavailable()]
 
     result = CliRunner().invoke(entry.app, ["agent", "list", "--json"])
@@ -97,9 +97,9 @@ def test_a_business_command_with_the_opt_out_removed_reaches_the_launch_once(ens
 
 
 def test_tiers_probe_never_starts_the_daemon(ensure_env, monkeypatch):
-    import hyprial.daemon as daemon
+    import mobe.daemon as daemon
 
-    monkeypatch.delenv("HYPRIAL_DAEMON_AUTOSTART", raising=False)
+    monkeypatch.delenv("MOBE_DAEMON_AUTOSTART", raising=False)
     monkeypatch.setattr(
         daemon, "probe_capabilities",
         lambda *args, **kwargs: {"ok": True, "probe": "user-runtime-capability", "capabilities": []},

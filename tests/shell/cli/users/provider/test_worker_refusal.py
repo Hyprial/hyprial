@@ -10,7 +10,7 @@ import json
 
 import pytest
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
 from .conftest import KEY_ID, SENTINEL, WORKER_ENV, FakeDaemon, invoke
 
@@ -18,7 +18,6 @@ COMMANDS = [
     ["user", "provider", "login", "openai", "--api-key-stdin"],
     ["user", "provider", "list"],
     ["user", "provider", "logout", KEY_ID, "--yes"],
-    ["user", "provider", "rotate", KEY_ID, "--replace-stdin"],
     ["agent", "provider", "allow", "--actor", "pi-a", "--provider", "openai"],
     ["agent", "provider", "revoke", "--actor", "pi-a", "--provider", "openai"],
     ["agent", "provider", "status", "--actor", "pi-a"],
@@ -30,7 +29,7 @@ COMMANDS = [
 def test_worker_shell_is_refused_before_ipc(
     monkeypatch: pytest.MonkeyPatch, daemon: FakeDaemon, command: list[str], variable: str,
 ) -> None:
-    monkeypatch.setenv(variable, "hyprial://synthetic/worker")
+    monkeypatch.setenv(variable, "mobe://synthetic/worker")
 
     result = invoke([*command, "--json"], stdin=SENTINEL)
 
@@ -44,12 +43,11 @@ def test_worker_shell_is_refused_before_ipc(
 
 SECRET_COMMANDS = [
     ["user", "provider", "login", "openai", "--api-key-stdin"],
-    ["user", "provider", "rotate", KEY_ID, "--replace-stdin"],
 ]
 
 
 def _spy_reader(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    from hyprial.shell.impl.cli.commands.user import provider as user_provider
+    from mobe.cli.commands.user import provider as user_provider
 
     reads: list[str] = []
 
@@ -95,7 +93,7 @@ def test_worker_refusal_wins_over_a_terminal_stdin_refusal(
     monkeypatch: pytest.MonkeyPatch, daemon: FakeDaemon, command: list[str], tty,  # type: ignore[no-untyped-def]
 ) -> None:
     tty(True)
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "hyprial://synthetic/worker")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "mobe://synthetic/worker")
 
     result = invoke([*command, "--json"], stdin=SENTINEL)
 
@@ -108,7 +106,7 @@ def test_logout_without_yes_in_worker_shell_is_refused_as_unauthorized(
     monkeypatch: pytest.MonkeyPatch, daemon: FakeDaemon, tty,  # type: ignore[no-untyped-def]
 ) -> None:
     tty(True)
-    monkeypatch.setenv("HYPRIAL_MANAGED_WORKER", "1")
+    monkeypatch.setenv("MOBE_MANAGED_WORKER", "1")
 
     result = invoke(["user", "provider", "logout", KEY_ID], stdin="y\n")
 

@@ -6,25 +6,25 @@ import inspect
 
 from dataclasses import dataclass
 
-from hyprial.identity.impl.agents.actor.ports import (
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     CreateAgentCommand,
     DestroyAgentCommand,
 )
-from hyprial.kernel import (
+from mobe.kernel import (
     LIFECYCLE_OPERATION_DEADLINE_SECONDS,
     LIFECYCLE_WAIT_MARGIN_SECONDS,
 )
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.composition import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.app.composition import (
     AgentSessionDomains,
     HarnessPortClient,
 )
-from hyprial.daemon.impl.lifecycle_manager import LifecycleProcessManager
-from hyprial.daemon.impl.lifecycle.lifecycle_receipts import (
+from mobe.core.app.lifecycle_manager import LifecycleProcessManager
+from mobe.core.app.lifecycle.lifecycle_receipts import (
     LifecycleMutationFailed,
     )
-from hyprial.kernel import LifecycleMutationCompleted
-from hyprial.kernel import LifecycleMutationRequest
+from mobe.kernel import LifecycleMutationCompleted
+from mobe.kernel import LifecycleMutationRequest
 
 
 # Every wait budget below is READ from the product's own signatures or

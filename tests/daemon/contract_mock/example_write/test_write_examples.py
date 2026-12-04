@@ -7,9 +7,9 @@ import json
 import pytest
 
 from contract_mock import load_contract
-from hyprial.daemon.impl.request_catalog.org.orgfs.write_examples import ORGFS_WRITE_EXAMPLES
-from hyprial.daemon.impl.request_catalog.org.orgfs.write_specs import BATCH4_ORGFS_BINDINGS
-from hyprial.kernel import export_openapi, validate_method_example_sets
+from mobe.core.edge.api.request_catalog.org.orgfs.write_examples import ORGFS_WRITE_EXAMPLES
+from mobe.core.edge.api.request_catalog.org.orgfs.write_specs import BATCH4_ORGFS_BINDINGS
+from mobe.kernel import export_openapi, validate_method_example_sets
 
 from .producers import plain
 
@@ -36,7 +36,7 @@ def write_contract(tmp_path_factory):
 def test_http_projection_preserves_full_methodspec_validation(write_contract, method):
     from dataclasses import replace
 
-    from hyprial.kernel import ExampleSpecError
+    from mobe.kernel import ExampleSpecError
 
     example_set = next(item for item in ORGFS_WRITE_EXAMPLES if item.method == method)
     for case in example_set.cases:

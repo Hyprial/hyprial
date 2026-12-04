@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.application.startup import _StartupMixin
-from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
-from hyprial.kernel import DaemonStartupPhase
+from mobe.core.app.application.startup import _StartupMixin
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
+from mobe.kernel import DaemonStartupPhase
 
 
 class _Recorder(_StartupMixin):
@@ -54,7 +54,7 @@ def _fail(recorder: _Recorder) -> None:
 
 
 def test_start_failed_counts_consecutive_attempts_with_a_growing_backoff(tmp_path):
-    from hyprial.daemon.impl.application.start_backoff import reset_start_failures
+    from mobe.core.app.application.start_backoff import reset_start_failures
 
     first = _Recorder()
     first.state_dir = tmp_path
@@ -76,7 +76,7 @@ def test_start_failed_counts_consecutive_attempts_with_a_growing_backoff(tmp_pat
 
 
 def test_backoff_is_capped_at_one_minute(tmp_path):
-    from hyprial.daemon.impl.application.start_backoff import record_start_failure
+    from mobe.core.app.application.start_backoff import record_start_failure
     for _ in range(10):
         fields = record_start_failure(tmp_path)
     assert fields == {'attempt': 10, 'backoffMs': 60000}
@@ -90,7 +90,7 @@ def test_start_failed_without_a_state_dir_reports_unknown_attempt():
 
 def test_failed_starts_persist_an_operator_readable_counter(tmp_path):
     import json
-    from hyprial.daemon.impl.application.start_backoff import failures_path, read_start_failures
+    from mobe.core.app.application.start_backoff import failures_path, read_start_failures
 
     first = _Recorder()
     first.state_dir = tmp_path

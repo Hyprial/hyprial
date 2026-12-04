@@ -11,9 +11,9 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from hyprial.daemon.impl import application
-from hyprial.daemon.impl.application.messaging.delivery import lark as gateway_owner
-from hyprial.daemon.impl.adapters.lark.outbound.gateway import GatewayIoAuthority
+from mobe.core.app import application
+from mobe.core.app.application.messaging.delivery import lark as gateway_owner
+from mobe.core.edge.adapters.platform.lark.outbound.gateway import GatewayIoAuthority
 
 
 def _owner(tmp_path: Path, built: list[str]) -> SimpleNamespace:
@@ -24,7 +24,7 @@ def _owner(tmp_path: Path, built: list[str]) -> SimpleNamespace:
         return SimpleNamespace(secret=secret)
 
     return SimpleNamespace(
-        hyprial_home=tmp_path,
+        mobe_home=tmp_path,
         state_dir=tmp_path,
         _route_gateway_cache=application._RouteGatewayCache(),
         _lark_gateway_with_scope_recovery=build,

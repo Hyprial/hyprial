@@ -97,7 +97,7 @@ function asCounts(findings) {
 
 function catalog(root) {
   const document = JSON.parse(readFileSync(join(root, 'contract/daemon-request/openapi.json'), 'utf8'));
-  const methods = document['x-hyprial-methods'].map(row => row.name);
+  const methods = document['x-mobe-methods'].map(row => row.name);
   const paths = new Map();
   const camel = value => value.replace(/[-_](.)/g, (_, character) => character.toUpperCase());
   for (const method of methods) {

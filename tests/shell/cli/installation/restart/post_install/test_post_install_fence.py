@@ -14,6 +14,7 @@ from .guard_support import (
     copy_package,
     mutate_function,
     mutate_function_statement,
+    module_path,
     run_profile,
     run_static_scan,
     surface_data,
@@ -42,7 +43,7 @@ def test_committed_surface_is_the_true_root_profile_projection(
     functions, modules = _surface()
     data = surface_data()
     assert data["root"] == {
-        "module": "hyprial.shell.impl.cli.commands.upgrade.commands",
+        "module": "mobe.cli.commands.upgrade.commands",
         "function": "_perform_upgrade",
         "swapCall": "_install_locked_requirement",
         "continuationLine": 327,
@@ -100,18 +101,18 @@ def test_branch_forcing_profile_stays_inside_committed_surface(
 @pytest.mark.parametrize(
     "statement",
     (
-        "import hyprial.daemon.impl.configuration.home_guard",
-        "from hyprial.daemon.impl.configuration import home_guard",
+        "import mobe.core.app.configuration.home_guard",
+        "from mobe.core.app.configuration import home_guard",
         f'importlib.import_module("{LAZY_TARGET}")',
         f'__import__("{LAZY_TARGET}")',
-        "from hyprial.daemon import live_daemon_pid",
-        "import hyprial.daemon as daemon_facade\ndaemon_facade.live_daemon_pid",
+        "from mobe.daemon import live_daemon_pid",
+        "import mobe.daemon as daemon_facade\ndaemon_facade.live_daemon_pid",
     ),
     ids=("import", "from-import", "importlib", "dunder-import", "lazy-from", "lazy-attribute"),
 )
 def test_static_scan_covers_every_import_route(tmp_path: Path, statement: str) -> None:
     function_id = (
-        "hyprial.shell.impl.cli.commands.upgrade.commands:_pending_connector_count"
+        "mobe.cli.commands.upgrade.commands:_pending_connector_count"
     )
     package_root = copy_package(tmp_path)
     if statement.startswith("importlib."):
@@ -126,13 +127,13 @@ def test_static_scan_covers_every_import_route(tmp_path: Path, statement: str) -
 
 def test_static_scan_rejects_a_nonliteral_dynamic_import(tmp_path: Path) -> None:
     function_id = (
-        "hyprial.shell.impl.cli.commands.upgrade.commands:_pending_connector_count"
+        "mobe.cli.commands.upgrade.commands:_pending_connector_count"
     )
     package_root = copy_package(tmp_path)
     mutate_function_statement(
         package_root,
         function_id,
-        "import importlib\ntarget = 'hyprial.daemon.impl.configuration.home_guard'\n"
+        "import importlib\ntarget = 'mobe.core.app.configuration.home_guard'\n"
         "importlib.import_module(target)",
     )
     _functions, modules = _surface()
@@ -149,8 +150,8 @@ def test_static_scan_rejects_a_nonliteral_dynamic_import(tmp_path: Path) -> None
 @pytest.mark.parametrize(
     "function_id",
     (
-        "hyprial.shell.impl.cli.commands.upgrade.commands:_pending_connector_count",
-        "hyprial.shell.impl.cli.commands.common.daemon_stop:_observe_restart_process",
+        "mobe.cli.commands.upgrade.commands:_pending_connector_count",
+        "mobe.cli.commands.common.daemon_stop:_observe_restart_process",
     ),
 )
 def test_reviewer_mutations_fail_the_static_scan(
@@ -172,19 +173,19 @@ def test_reviewer_mutations_fail_the_static_scan(
     ("function_id", "scenario"),
     (
         (
-            "hyprial.shell.impl.cli.commands.upgrade.commands:_pending_connector_count",
+            "mobe.cli.commands.upgrade.commands:_pending_connector_count",
             "not-reconciled",
         ),
         (
-            "hyprial.shell.impl.cli.commands.common.daemon_stop:_observe_restart_process",
+            "mobe.cli.commands.common.daemon_stop:_observe_restart_process",
             "child-exited",
         ),
         (
-            "hyprial.shell.impl.cli.commands.upgrade.commands:_follow_up_restore_confirmation",
+            "mobe.cli.commands.upgrade.commands:_follow_up_restore_confirmation",
             "not-reconciled",
         ),
         (
-            "hyprial.daemon.impl.autoupdate.alert:run_self_check",
+            "mobe.core.app.autoupdate.alert:run_self_check",
             "reconciled",
         ),
     ),
@@ -232,12 +233,12 @@ def test_every_profiled_function_rejects_a_new_lazy_import_under_m2(
     completed = run_profile(package_root, scenario)
 
     assert completed.returncode != 0
-    if function_id == "hyprial.daemon.interface:__getattr__":
+    if function_id == "mobe.daemon.interface:__getattr__":
         # The exact facade import recursively re-enters the facade before it
         # can resolve its provider. It is RED under M2 and M1, but no provider
         # module reaches meta_path for the side channel to record.
         assert "cannot import name 'live_daemon_pid'" in completed.stderr
-        assert "partially initialized module 'hyprial.daemon'" in completed.stderr
+        assert "partially initialized module 'mobe.daemon'" in completed.stderr
     else:
         assert "post-install import fence blocked attempts" in completed.stderr
         assert LAZY_TARGET in completed.stderr
@@ -246,11 +247,11 @@ def test_every_profiled_function_rejects_a_new_lazy_import_under_m2(
 @pytest.mark.parametrize(
     "function_id",
     (
-        "hyprial.shell.impl.gui.apps:upgrade",
-        "hyprial.shell.impl.cli.commands.upgrade.commands:_unpack_paired_gui",
-        "hyprial.shell.impl.gui.apps:_unavailable",
-        "hyprial.shell.impl.cli.commands.common.support:request_upgrade_steps",
-        "hyprial.shell.impl.cli.output.errors:json_failure",
+        "mobe.gui.apps:upgrade",
+        "mobe.cli.commands.upgrade.commands:_unpack_paired_gui",
+        "mobe.gui.apps:_unavailable",
+        "mobe.cli.commands.common.support:request_upgrade_steps",
+        "mobe.cli.output.errors:json_failure",
     ),
     ids=(
         "paired-gui",
@@ -280,11 +281,11 @@ def test_true_root_mutations_fail_the_static_scan(
 @pytest.mark.parametrize(
     ("function_id", "scenario"),
     (
-        ("hyprial.shell.impl.gui.apps:upgrade", "gui-present"),
-        ("hyprial.shell.impl.cli.commands.upgrade.commands:_unpack_paired_gui", "gui-present"),
-        ("hyprial.shell.impl.gui.apps:_unavailable", "gui-present"),
-        ("hyprial.shell.impl.cli.commands.common.support:request_upgrade_steps", "steps-pending"),
-        ("hyprial.shell.impl.cli.output.errors:json_failure", "child-exited"),
+        ("mobe.gui.apps:upgrade", "gui-present"),
+        ("mobe.cli.commands.upgrade.commands:_unpack_paired_gui", "gui-present"),
+        ("mobe.gui.apps:_unavailable", "gui-present"),
+        ("mobe.cli.commands.common.support:request_upgrade_steps", "steps-pending"),
+        ("mobe.cli.output.errors:json_failure", "child-exited"),
     ),
     ids=(
         "paired-gui",
@@ -319,6 +320,26 @@ def test_profile_rejects_a_new_called_helper_until_data_is_updated(
     assert helper in set(payload["trace"]) - set(functions)
 
 
+def test_primer_loads_whole_module_scan_targets_before_the_package_swap(
+    tmp_path: Path,
+) -> None:
+    old_root = copy_package(tmp_path / "old")
+    new_root = copy_package(tmp_path / "new")
+
+    completed = run_profile(
+        old_root,
+        "reconciled",
+        mode="stale",
+        new_package_root=new_root,
+    )
+    payload = _payload(completed)
+
+    assert {
+        "mobe.core.domain.cells.kinds.agent.registry._core",
+        "mobe.core.runtime.harness.capabilities",
+    } <= set(payload["primed"])
+
+
 def test_stale_old_package_runs_restart_marker_and_real_renderer(
     tmp_path: Path,
 ) -> None:
@@ -327,16 +348,16 @@ def test_stale_old_package_runs_restart_marker_and_real_renderer(
     old_root = copy_package(tmp_path / "old")
     new_root = copy_package(tmp_path / "new")
     future_name = "POST_INSTALL_NEW_KERNEL_NAME"
-    new_kernel = new_root / "hyprial" / "kernel" / "__init__.py"
+    new_kernel = new_root / "mobe" / "kernel" / "__init__.py"
     new_kernel.write_text(
         new_kernel.read_text(encoding="utf-8")
         + f"\n{future_name} = 'new-files-only'\n",
         encoding="utf-8",
     )
-    new_alert = new_root / "hyprial" / "daemon" / "impl" / "autoupdate" / "alert.py"
+    new_alert = module_path(new_root, "mobe.core.app.autoupdate.alert")
     new_alert.write_text(
         new_alert.read_text(encoding="utf-8")
-        + f"\nfrom hyprial.kernel import {future_name}\n",
+        + f"\nfrom mobe.kernel import {future_name}\n",
         encoding="utf-8",
     )
 
@@ -349,7 +370,7 @@ def test_stale_old_package_runs_restart_marker_and_real_renderer(
     if completed.returncode != 0:
         expected = (
             "cannot import name 'POST_INSTALL_NEW_KERNEL_NAME' "
-            "from 'hyprial.kernel'"
+            "from 'mobe.kernel'"
         )
         assert "ImportError" in completed.stderr and expected in completed.stderr, (
             completed.stderr

@@ -1,11 +1,26 @@
-"""Synthetic positive/negative controls for the A-03 exact import ratchet."""
+"""Synthetic positive/negative controls for the A-03 exact import ratchet.
 
+Decision (2026-12-03, product rename): the gate maps a base ledger through
+the rename's rules when that ledger is the last one written under the previous
+name.  The tests at the end of this file cover that path with the repository's
+real rule table, its growth ceiling over a mapped base, and the paired anchors.
+``PRE_RENAME_REFS`` names the refs that may hold the last pre-rename ledger, in
+the order they are tried: the first parent of a pull-request merge commit on a
+shallow CI runner, the base branch on a full clone, and the merge parent of the
+rename in history.  A ref whose ledger is not the anchored blob is passed over,
+so the list stops matching by itself once the rename has reached the base
+branch. The #163 replay is anchored to the ledger immediately before the CLI
+move. The repository checks recover that ledger and exception manifest by
+reversing only the reviewed consumer path change.
+"""
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -27,18 +42,18 @@ class ImportRatchetTests(unittest.TestCase):
     def setUp(self):
         self._original_exception_digest = GATE.REVIEWED_EXCEPTION_DIGEST
         self.addCleanup(setattr, GATE, "REVIEWED_EXCEPTION_DIGEST", self._original_exception_digest)
-        directory = tempfile.TemporaryDirectory(prefix="hyprial-import-ratchet-")
+        directory = tempfile.TemporaryDirectory(prefix="mobe-import-ratchet-")
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         self.cli = self.write(
-            "src/hyprial/shell/impl/cli/commands/demo.py",
+            "src/mobe/cli/commands/demo.py",
             """
             from __future__ import annotations
 
-            from hyprial.daemon import BusinessStore
+            from mobe.daemon import BusinessStore
             """,
         )
-        self.write("src/hyprial/daemon/impl/thing.py", "class Thing:\n    pass\n")
+        self.write("src/mobe/core/app/thing.py", "class Thing:\n    pass\n")
         self.baseline = self.root / GATE.BASELINE_RELATIVE_PATH
 
     def write(self, path, source):
@@ -62,7 +77,7 @@ class ImportRatchetTests(unittest.TestCase):
 
         self.cli.write_text(
             self.cli.read_text()
-            + "\nfrom hyprial.identity import UserStore\n"
+            + "\nfrom mobe.identity import UserStore\n"
         )
         grown = GATE.check(self.root, self.baseline)
         self.assertIn("new-cli-backend-import", self.kinds(grown))
@@ -85,8 +100,8 @@ class ImportRatchetTests(unittest.TestCase):
                 import importlib
 
                 def load():
-                    from hyprial.identity import AgentStore as Store
-                    return Store, importlib.import_module("hyprial.biz.routines")
+                    from mobe.identity import AgentStore as Store
+                    return Store, importlib.import_module("mobe.biz.routines")
                 """
             ).lstrip()
         )
@@ -94,19 +109,19 @@ class ImportRatchetTests(unittest.TestCase):
         document = json.loads(self.baseline.read_text())
         edges = {(row["path"], row["module"], row["symbol"]) for row in document["edges"]}
         self.assertIn(
-            ("src/hyprial/shell/impl/cli/commands/demo.py", "hyprial.identity", "AgentStore"),
+            ("src/mobe/cli/commands/demo.py", "mobe.identity", "AgentStore"),
             edges,
         )
         self.assertIn(
-            ("src/hyprial/shell/impl/cli/commands/demo.py", "hyprial.biz.routines", None),
+            ("src/mobe/cli/commands/demo.py", "mobe.biz.routines", None),
             edges,
         )
 
     def test_backend_importing_the_cli_is_refused(self):
         GATE.write_baseline(self.root, self.baseline)
         self.write(
-            "src/hyprial/daemon/impl/reverse.py",
-            "from hyprial.shell.impl.cli.commands.common.root import app\n",
+            "src/mobe/core/app/reverse.py",
+            "from mobe.cli.commands.common.root import app\n",
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("reverse-backend-import", self.kinds(report), report)
@@ -116,7 +131,7 @@ class ImportRatchetTests(unittest.TestCase):
     def test_increasing_a_count_is_not_a_shrink(self):
         GATE.write_baseline(self.root, self.baseline)
         self.cli.write_text(
-            "from hyprial.daemon import BusinessStore\nfrom hyprial.daemon import BusinessStore\n"
+            "from mobe.daemon import BusinessStore\nfrom mobe.daemon import BusinessStore\n"
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("cli-backend-import-grew", self.kinds(report), report)
@@ -124,18 +139,18 @@ class ImportRatchetTests(unittest.TestCase):
     def test_shell_reexport_and_internal_impl_are_not_laundered(self):
         GATE.write_baseline(self.root, self.baseline)
         self.write(
-            "src/hyprial/shell/impl/helpers.py",
-            "from hyprial.identity import UserStore as Store\n",
+            "src/mobe/core/app/helpers.py",
+            "from mobe.identity import UserStore as Store\n",
         )
         self.cli.write_text(
-            "from hyprial.shell.impl.helpers import Store\n"
+            "from mobe.core.app.helpers import Store\n"
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("cli-reexport-bypass", self.kinds(report), report)
         self.assertEqual(GATE.write_baseline(self.root, self.baseline)["status"], "FAIL")
 
         self.cli.write_text(
-            "from hyprial.kernel.impl.ipc.client import daemon_request\n"
+            "from mobe.kernel.impl.ipc.client import daemon_request\n"
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("new-cli-backend-import", self.kinds(report), report)
@@ -146,23 +161,64 @@ class ImportRatchetTests(unittest.TestCase):
                 """
                 import importlib
 
-                __import__("hyprial.daemon")
-                importlib.import_module(".impl", package="hyprial.kernel")
+                __import__("mobe.daemon")
+                importlib.import_module(".impl", package="mobe.kernel")
                 """
             ).lstrip()
         )
         GATE.write_baseline(self.root, self.baseline)
         document = json.loads(self.baseline.read_text())
         edges = {(row["module"], row["symbol"]) for row in document["edges"]}
-        self.assertIn(("hyprial.daemon", None), edges)
-        self.assertIn(("hyprial.kernel.impl", None), edges)
+        self.assertIn(("mobe.daemon", None), edges)
+        self.assertIn(("mobe.kernel.impl", None), edges)
 
         self.cli.write_text(
-            "import importlib\nname = 'hyprial.daemon'\nimportlib.import_module(name)\n"
+            "import importlib\nname = 'mobe.daemon'\nimportlib.import_module(name)\n"
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("unresolved-dynamic-import", self.kinds(report), report)
         self.assertEqual(GATE.write_baseline(self.root, self.baseline)["status"], "FAIL")
+
+    def test_run_path_resolves_only_a_literal_python_sibling(self):
+        source = (
+            'import runpy\nfrom pathlib import Path\n'
+            'runpy.run_path(str(Path(__file__).with_name("helper.py")))\n'
+        )
+        path = "src/mobe/kernel/source.py"
+        self.write(path, source)
+        assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
+        imports, unresolved = GATE._scan_imports(path, ast.parse(source))
+        assert ("mobe.kernel.helper", None) in imports
+        assert not unresolved
+
+        for replacement in ('filename', '"../cli/helper.py"', '"/tmp/helper.py"'):
+            with self.subTest(replacement=replacement):
+                self.write(path, source.replace('"helper.py"', replacement))
+                report = GATE.check(self.root, self.baseline)
+                assert self.kinds(report) == ["unresolved-dynamic-import"], report
+
+        self.write(path, source.replace('runpy.run_path', 'Path = make_path()\nrunpy.run_path'))
+        report = GATE.check(self.root, self.baseline)
+        assert self.kinds(report) == ["unresolved-dynamic-import"], report
+
+    def test_only_reviewed_facade_paths_accept_lazy_imports(self):
+        source = """
+            _EXPORTS = {"Thing": ("mobe.core.app.implementation", "Thing")}
+
+            def __getattr__(name):
+                module, symbol = _EXPORTS[name]
+                from importlib import import_module
+                return getattr(import_module(module), symbol)
+            """
+        self.write("src/mobe/core/app/__init__.py", source)
+        assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
+
+        path = "src/mobe/core/app/unreviewed/__init__.py"
+        self.write(path, source)
+        report = GATE.check(self.root, self.baseline)
+        assert report["violations"] == [
+            {"kind": "unresolved-dynamic-import", "path": path, "target": "<non-literal>"}
+        ]
 
     def _write_exceptions(self, entries: list[dict[str, object]]) -> Path:
         path = self.root / GATE.EXCEPTIONS_RELATIVE_PATH
@@ -183,8 +239,8 @@ class ImportRatchetTests(unittest.TestCase):
 
     def _exception(self, symbol: str, count: int = 1) -> dict[str, object]:
         return {
-            "path": "src/hyprial/shell/impl/cli/commands/demo.py",
-            "module": "hyprial.identity",
+            "path": "src/mobe/cli/commands/demo.py",
+            "module": "mobe.identity",
             "symbol": symbol,
             "count": count,
             "category": "protocol",
@@ -194,14 +250,14 @@ class ImportRatchetTests(unittest.TestCase):
     def test_exception_manifest_is_exact_and_digest_anchored(self):
         GATE.write_baseline(self.root, self.baseline)
         self.cli.write_text(
-            "from hyprial.daemon import BusinessStore\n"
-            "from hyprial.identity import UserStore\n"
+            "from mobe.daemon import BusinessStore\n"
+            "from mobe.identity import UserStore\n"
         )
         self._write_exceptions([self._exception("UserStore")])
         self.assertEqual(GATE.check(self.root, self.baseline)["status"], "PASS")
 
         self.cli.write_text(
-            self.cli.read_text() + "from hyprial.biz import RoutineStore\n"
+            self.cli.read_text() + "from mobe.biz import RoutineStore\n"
         )
         extra = GATE.check(self.root, self.baseline)
         self.assertIn("new-cli-backend-import", self.kinds(extra), extra)
@@ -210,11 +266,11 @@ class ImportRatchetTests(unittest.TestCase):
         mismatch = GATE.check(self.root, self.baseline)
         self.assertIn("exception-count-mismatch", self.kinds(mismatch), mismatch)
 
-        self.cli.write_text("from hyprial.daemon import BusinessStore\n")
+        self.cli.write_text("from mobe.daemon import BusinessStore\n")
         self._write_exceptions([
             {
-                "path": "src/hyprial/shell/impl/cli/commands/demo.py",
-                "module": "hyprial.daemon",
+                "path": "src/mobe/cli/commands/demo.py",
+                "module": "mobe.daemon",
                 "symbol": "BusinessStore",
                 "count": 1,
                 "category": "protocol",
@@ -237,12 +293,12 @@ class ImportRatchetTests(unittest.TestCase):
     def test_cli_input_output_exception_remains_exact(self):
         GATE.write_baseline(self.root, self.baseline)
         self.cli.write_text(
-            "from hyprial.daemon import BusinessStore\n"
-            "from hyprial.biz import template_text\n"
+            "from mobe.daemon import BusinessStore\n"
+            "from mobe.biz import template_text\n"
         )
         entry = {
-            "path": "src/hyprial/shell/impl/cli/commands/demo.py",
-            "module": "hyprial.biz",
+            "path": "src/mobe/cli/commands/demo.py",
+            "module": "mobe.biz",
             "symbol": "template_text",
             "count": 1,
             "category": "cli-input-output",
@@ -251,18 +307,18 @@ class ImportRatchetTests(unittest.TestCase):
         self._write_exceptions([entry])
         self.assertEqual(GATE.check(self.root, self.baseline)["status"], "PASS")
 
-        self.cli.write_text(self.cli.read_text() + "from hyprial.biz import render_template\n")
+        self.cli.write_text(self.cli.read_text() + "from mobe.biz import render_template\n")
         self.assertIn("new-cli-backend-import", self.kinds(GATE.check(self.root, self.baseline)))
-        self.cli.write_text(self.cli.read_text() + "from hyprial.biz import template_text\n")
+        self.cli.write_text(self.cli.read_text() + "from mobe.biz import template_text\n")
         self.assertIn("exception-count-mismatch", self.kinds(GATE.check(self.root, self.baseline)))
 
-        self.cli.write_text("from hyprial.daemon import BusinessStore\nfrom hyprial.biz import template_text\n")
-        entry["path"] = "src/hyprial/shell/impl/cli/commands/other.py"
+        self.cli.write_text("from mobe.daemon import BusinessStore\nfrom mobe.biz import template_text\n")
+        entry["path"] = "src/mobe/cli/commands/other.py"
         self._write_exceptions([entry])
         self.assertIn("exception-unused", self.kinds(GATE.check(self.root, self.baseline)))
         self.assertIn("new-cli-backend-import", self.kinds(GATE.check(self.root, self.baseline)))
 
-        entry["path"] = "src/hyprial/shell/impl/cli/commands/demo.py"
+        entry["path"] = "src/mobe/cli/commands/demo.py"
         path = self._write_exceptions([entry])
         document = json.loads(path.read_text())
         document["entries"].append({**entry, "symbol": "render_template"})
@@ -291,15 +347,15 @@ class ImportRatchetTests(unittest.TestCase):
         git("commit", "-q", "-m", "base")
 
         self.cli.write_text(
-            "from hyprial.daemon import BusinessStore\n"
-            "from hyprial.identity import UserStore\n"
+            "from mobe.daemon import BusinessStore\n"
+            "from mobe.identity import UserStore\n"
         )
         self._write_exceptions([self._exception("UserStore")])
         covered = GATE.check(self.root, self.baseline, base_ref="HEAD")
         self.assertEqual(covered["status"], "PASS", covered)
 
         self.cli.write_text(
-            self.cli.read_text() + "from hyprial.biz import RoutineStore\n"
+            self.cli.read_text() + "from mobe.biz import RoutineStore\n"
         )
         grown = GATE.check(self.root, self.baseline, base_ref="HEAD")
         self.assertIn("base-import-edge-growth", self.kinds(grown), grown)
@@ -337,7 +393,7 @@ class ImportRatchetTests(unittest.TestCase):
         git("commit", "-q", "-m", "base")
 
         self.cli.write_text(
-            "from hyprial.daemon import BusinessStore\nfrom hyprial.identity import UserStore\n"
+            "from mobe.daemon import BusinessStore\nfrom mobe.identity import UserStore\n"
         )
         report = GATE.check(self.root, self.baseline, base_ref="HEAD")
         self.assertIn("base-import-edge-growth", self.kinds(report), report)
@@ -347,23 +403,233 @@ class ImportRatchetTests(unittest.TestCase):
 
     def test_two_hop_shell_reexport_is_still_a_backend_edge(self):
         self.write(
-            "src/hyprial/shell/impl/helpers/a.py",
-            "from hyprial.daemon import BusinessStore as Thing\n",
+            "src/mobe/core/app/helpers/a.py",
+            "from mobe.daemon import BusinessStore as Thing\n",
         )
         self.write(
-            "src/hyprial/shell/impl/helpers/b.py",
-            "from hyprial.shell.impl.helpers.a import Thing\n",
+            "src/mobe/cli/helpers/b.py",
+            "from mobe.core.app.helpers.a import Thing\n",
         )
-        self.cli.write_text(
-            "from hyprial.shell.impl.helpers.b import Thing\n"
-        )
+        self.cli.write_text("from mobe.cli.helpers.b import Thing\n")
         GATE.write_baseline(self.root, self.baseline)
         current, _reverse, reexported, unresolved = GATE.scan(self.root)
         assert not unresolved
         edge = GATE.Edge(
-            "src/hyprial/shell/impl/cli/commands/demo.py",
-            "hyprial.daemon",
+            "src/mobe/cli/commands/demo.py",
+            "mobe.daemon",
             "BusinessStore",
         )
         assert current[edge] == 1
         assert edge in reexported
+
+    def _rename_git(self):
+        def git(*args):
+            return subprocess.run(
+                ["git", "-C", str(self.root), *args],
+                capture_output=True,
+                text=True,
+                check=True,
+                env={
+                    **os.environ,
+                    "GIT_AUTHOR_NAME": "ratchet",
+                    "GIT_AUTHOR_EMAIL": "ratchet@example.invalid",
+                    "GIT_COMMITTER_NAME": "ratchet",
+                    "GIT_COMMITTER_EMAIL": "ratchet@example.invalid",
+                },
+            )
+
+        return git
+
+    def _copy_rename_rules(self) -> Path:
+        """The repository's real rule table, at the path the gate loads it from."""
+
+        target = self.root / GATE.RENAME_RULES_RELATIVE_PATH
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / GATE.RENAME_RULES_RELATIVE_PATH, target)
+        return target
+
+    def _pre_rename_repository(self) -> tuple[bytes, Path]:
+        """A renamed tree whose committed base ledger is spelled under the previous name.
+
+        The gate writes the current ledger for the renamed tree.  The base
+        ledger is that text with the two package tokens spelled under the
+        previous name, committed as the base.  This control is about the
+        gate's behaviour around the mapping; that the rules map the real
+        ledger byte for byte is the repository-level test below.
+        """
+
+        git = self._rename_git()
+        git("init", "-q")
+        assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
+        current = self.baseline.read_text()
+        assert '"path":"src/mobe/cli/commands/demo.py"' in current
+        assert '"module":"mobe.daemon","symbol":"BusinessStore","count":1' in current
+        previous = "hyp" + "rial"
+        pre_rename_ledger = current.replace("mobe", previous).encode("utf-8")
+        assert pre_rename_ledger != current.encode("utf-8")
+        self.baseline.write_bytes(pre_rename_ledger)
+        git("add", ".")
+        git("commit", "-q", "-m", "pre-rename")
+        self.baseline.write_text(current)
+        rules = self._copy_rename_rules()
+        self._anchor_pre_rename_ledger(pre_rename_ledger)
+        return pre_rename_ledger, rules
+
+    def _anchor_pre_rename_ledger(self, pre_rename_ledger: bytes) -> None:
+        original = GATE.PRE_RENAME_BASE_LEDGER_SHA256
+        self.addCleanup(setattr, GATE, "PRE_RENAME_BASE_LEDGER_SHA256", original)
+        GATE.PRE_RENAME_BASE_LEDGER_SHA256 = hashlib.sha256(pre_rename_ledger).hexdigest()
+
+    def test_a_pre_rename_base_ledger_is_mapped_through_the_rename_rules(self):
+        """Decision (2026-12-03, product rename): the base ledger is read under the new name.
+
+        The gate maps a base ledger through ``scripts/rename/impl/rules.py``
+        and only when the blob is anchored as the last pre-rename ledger.  The
+        control uses the repository's real rule table on a ledger whose paths
+        carry the previous package name; without the anchor the same text is
+        returned as it is and the renamed tree reads as growth.
+        """
+
+        pre_rename_ledger, rules = self._pre_rename_repository()
+        anchored = GATE.PRE_RENAME_BASE_LEDGER_SHA256
+        GATE.PRE_RENAME_BASE_LEDGER_SHA256 = "0" * 64
+
+        assert GATE._base_ledger_text(pre_rename_ledger, self.root) == (
+            pre_rename_ledger.decode("utf-8"), False
+        )
+        unanchored = GATE.check(self.root, self.baseline, base_ref="HEAD")
+        assert sorted(self.kinds(unanchored)) == [
+            "base-import-edge-growth",
+            "ledger-growth",
+        ], unanchored
+
+        GATE.PRE_RENAME_BASE_LEDGER_SHA256 = anchored
+        text, mapped = GATE._base_ledger_text(pre_rename_ledger, self.root)
+        assert mapped is True
+        assert text == self.baseline.read_text()
+        assert GATE.load_git_baseline(self.root, "HEAD") == GATE.load_baseline(self.baseline)
+        report = GATE.check(self.root, self.baseline, base_ref="HEAD")
+        assert report["status"] == "PASS", report
+
+        rules.unlink()
+        missing = GATE.check(self.root, self.baseline, base_ref="HEAD")
+        assert self.kinds(missing) == ["missing-base-ledger"], missing
+
+    def test_core_layout_replays_only_the_anchored_base_and_keeps_its_ceiling(self):
+        git = self._rename_git()
+        git("init", "-q")
+        assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
+        current = self.baseline.read_bytes()
+        assert b'"path":"src/mobe/cli/commands/demo.py"' in current
+        previous = current.replace(b'"path":"src/mobe/cli/', b'"path":"src/mobe/shell/impl/cli/')
+        self.baseline.write_bytes(previous)
+        git("add", ".")
+        git("commit", "-q", "-m", "before core layout")
+        self.baseline.write_bytes(current)
+
+        self.addCleanup(
+            setattr, GATE, "PRE_LAYOUT_BASE_LEDGER_SHA256", GATE.PRE_LAYOUT_BASE_LEDGER_SHA256
+        )
+        GATE.PRE_LAYOUT_BASE_LEDGER_SHA256 = "0" * 64
+        report = GATE.check(self.root, self.baseline, base_ref="HEAD")
+        assert self.kinds(report) == ["base-import-edge-growth", "ledger-growth"], report
+
+        GATE.PRE_LAYOUT_BASE_LEDGER_SHA256 = hashlib.sha256(previous).hexdigest()
+        report = GATE.check(self.root, self.baseline, base_ref="HEAD")
+        assert report["status"] == "PASS", report
+
+        self.cli.write_text(
+            self.cli.read_text()
+            + "\nfrom mobe.daemon import BusinessStore\n"
+            + "from mobe.daemon import NewStore\n"
+        )
+        report = GATE.check(self.root, self.baseline, base_ref="HEAD")
+        assert report["status"] == "FAIL", report
+        assert [(row["kind"], row["symbol"], row["count"]) for row in report["violations"]] == [
+            ("base-import-edge-growth", "BusinessStore", 2),
+            ("base-import-edge-growth", "NewStore", 1),
+            ("cli-backend-import-grew", "BusinessStore", 2),
+            ("new-cli-backend-import", "NewStore", 1),
+        ]
+
+    def test_growth_over_a_mapped_base_ledger_still_fails(self):
+        """The mapping renames the base; it does not loosen the ceiling."""
+
+        self._pre_rename_repository()
+        base = GATE.load_git_baseline(self.root, "HEAD")
+        ledger = GATE.load_baseline(self.baseline)
+        assert base == ledger and len(base) == 1
+        assert GATE._base_growth(ledger, ledger, base) == []
+
+        edge, count = next(iter(base.items()))
+        grown = {edge: count + 1}
+        kinds = [row["kind"] for row in GATE._base_growth(grown, grown, base)]
+        assert sorted(kinds) == ["base-import-edge-growth", "ledger-growth"], kinds
+
+        new_edge = GATE.Edge(
+            "src/mobe/cli/commands/other.py", "mobe.daemon", "Thing"
+        )
+        kinds = [row["kind"] for row in GATE._base_growth({**ledger, new_edge: 1}, ledger, base)]
+        assert kinds == ["base-import-edge-growth"], kinds
+        kinds = [row["kind"] for row in GATE._base_growth(ledger, {**ledger, new_edge: 1}, base)]
+        assert kinds == ["ledger-growth"], kinds
+
+
+PRE_LAYOUT_EXCEPTION_DIGEST = "c606932aa5d70058c5d8bcf96b1a613cfe4a38f654e10e4e38eaf6f8ceafd79b"
+RENAME_MERGE_PARENT = "0ca475467e"
+PRE_RENAME_REFS = ("HEAD^1", "origin/dev", RENAME_MERGE_PARENT)
+
+
+def _pre_rename_blob(refs: tuple[str, ...]) -> bytes | None:
+    """The anchored pre-rename ledger blob from the first ref that holds it, or None."""
+
+    for ref in refs:
+        result = subprocess.run(
+            ["git", "-C", str(ROOT), "show", f"{ref}:{GATE.BASELINE_RELATIVE_PATH}"],
+            capture_output=True,
+            check=False,
+        )
+        if (
+            result.returncode == 0
+            and hashlib.sha256(result.stdout).hexdigest() == GATE.PRE_RENAME_BASE_LEDGER_SHA256
+        ):
+            return result.stdout
+    return None
+
+
+def test_the_repository_replays_the_reviewed_cli_paths_byte_for_byte() -> None:
+    """Verify the old anchors through the package rename and the #163 CLI move."""
+
+    layout = json.loads((ROOT / "scripts/rename/core_layout.json").read_bytes())
+    old_module = GATE.PRE_LAYOUT_CLI_ROOT.removeprefix("src/").replace("/", ".")
+    new_module = layout[old_module]
+    assert "src/" + new_module.replace(".", "/") == GATE.CLI_ROOT
+
+    exceptions = (ROOT / GATE.EXCEPTIONS_RELATIVE_PATH).read_bytes()
+    ledger = (ROOT / GATE.BASELINE_RELATIVE_PATH).read_bytes()
+    old_path = (GATE.PRE_LAYOUT_CLI_ROOT + "/").encode()
+    new_path = (GATE.CLI_ROOT + "/").encode()
+    pre_layout_exceptions = exceptions.replace(b'"path": "' + new_path, b'"path": "' + old_path)
+    pre_layout_ledger = ledger.replace(b'"path":"' + new_path, b'"path":"' + old_path)
+    assert hashlib.sha256(exceptions).hexdigest() == GATE.REVIEWED_EXCEPTION_DIGEST
+    assert hashlib.sha256(pre_layout_exceptions).hexdigest() == PRE_LAYOUT_EXCEPTION_DIGEST
+    assert hashlib.sha256(pre_layout_ledger).hexdigest() == GATE.PRE_LAYOUT_BASE_LEDGER_SHA256
+    assert GATE.PRE_RENAME_EXCEPTION_DIGEST != PRE_LAYOUT_EXCEPTION_DIGEST
+    assert GATE.PRE_RENAME_BASE_LEDGER_SHA256 != GATE.PRE_LAYOUT_BASE_LEDGER_SHA256
+
+    rules = GATE._rename_rules(ROOT)
+    for raw, relative in (
+        (ledger, GATE.BASELINE_RELATIVE_PATH),
+        (exceptions, GATE.EXCEPTIONS_RELATIVE_PATH),
+    ):
+        again, replaced = rules.apply_rules(raw.decode("utf-8"), relative=relative)
+        assert (replaced, again.encode("utf-8")) == (0, raw)
+
+    pre_rename = _pre_rename_blob(PRE_RENAME_REFS)
+    if pre_rename is None:
+        report = GATE.check(ROOT, ROOT / GATE.BASELINE_RELATIVE_PATH, base_ref="no-such-base")
+        assert [row["kind"] for row in report["violations"]] == ["missing-base-ledger"]
+        return
+    text, mapped = GATE._base_ledger_text(pre_rename, ROOT)
+    assert mapped is True
+    assert text.encode("utf-8") == pre_layout_ledger

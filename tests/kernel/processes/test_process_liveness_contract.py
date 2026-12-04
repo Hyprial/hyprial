@@ -4,11 +4,11 @@ import os
 
 import pytest
 
-import hyprial.daemon.impl.harnesses.codex.process as codex_harness
-from hyprial.daemon.impl.api import ProcessLivenessProbeError
-from hyprial.kernel import ProcessLivenessState
-from hyprial.daemon.impl.harnesses.codex.process import _OwnedProcessGroup
-from hyprial.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
+import mobe.core.edge.adapters.harness.codex.process as codex_harness
+from mobe.core.app.api import ProcessLivenessProbeError
+from mobe.kernel import ProcessLivenessState
+from mobe.core.edge.adapters.harness.codex.process import _OwnedProcessGroup
+from mobe.core.runtime.harness.streaming.process import StreamingTurnProcess
 
 
 def _record_observation(

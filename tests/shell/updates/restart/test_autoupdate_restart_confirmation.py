@@ -7,7 +7,7 @@ run found the new version "already current" and never restarted, leaving the
 daemon on old code indefinitely.
 
 Now: the timer installs and records a pending restart (R2: nothing is sent to
-any IM); ``hyprial daemon upgrade apply`` applies it.
+any IM); ``mobe daemon upgrade apply`` applies it.
 """
 
 from __future__ import annotations
@@ -18,16 +18,16 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 
-import hyprial.daemon.impl.updates as updates
-from hyprial.daemon.impl.autoupdate import read_last_run, write_last_run
+import mobe.core.app.updates as updates
+from mobe.core.app.autoupdate import read_last_run, write_last_run
 from tests.shell.cli.installation.restart.support import _fake_upgrade
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.pending_restart as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.pending_restart as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _pending(tmp_path: Path) -> Path:
@@ -56,7 +56,7 @@ def test_the_timer_installs_without_restarting_and_records_the_restart(
     assert result["restartRequired"] is True
     assert result["restart"]["awaitingConfirmation"] is True
     assert result["restart"]["attempted"] is False
-    assert "hyprial daemon upgrade apply" in result["restart"]["reason"]
+    assert "mobe daemon upgrade apply" in result["restart"]["reason"]
     assert not any(event.startswith("shutdown") for event in events)
     pending = json.loads(_pending(tmp_path).read_text(encoding="utf-8"))
     assert pending["tag"] == "v0.4.0.dev2"
@@ -131,7 +131,7 @@ def test_autoupdate_status_drops_stale_wait_after_confirmed_restart(
     assert record is not None
     assert record["restartRequired"] is False
     assert record["restart"]["awaitingConfirmation"] is False
-    assert record["restartConfirmation"]["via"] == "hyprial daemon upgrade apply"
+    assert record["restartConfirmation"]["via"] == "mobe daemon upgrade apply"
     assert "waits for confirmation" not in json.dumps(record)
 
     monkeypatch.setattr(
@@ -180,7 +180,7 @@ def test_restart_skips_a_daemon_that_was_already_restarted_after_the_install(
 
 
 def test_apply_calls_the_shared_upgrade_step_runner(monkeypatch, tmp_path) -> None:
-    from hyprial.shell.impl.cli.commands.upgrade import commands as upgrade_commands
+    from mobe.cli.commands.upgrade import commands as upgrade_commands
 
     _fake_upgrade(monkeypatch, tmp_path)
     calls: list[str] = []

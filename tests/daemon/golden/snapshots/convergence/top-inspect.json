@@ -1,5 +1,5 @@
 {
- "schema": "hyprial-golden/v1",
+ "schema": "mobe-golden/v1",
  "group": "convergence",
  "scenario": "top-inspect",
  "steps": [
@@ -51,9 +51,9 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "28735ee3675d34f45aebab5af97878b3",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#2>",
-       "revision": 4
+       "revision": 1
       },
       "sources": [
        "interactive_session",
@@ -107,9 +107,9 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "2b54062b7c8d7d23e92e28a8c8bbeaed",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#2>",
-       "revision": 4
+       "revision": 1
       },
       "sources": [
        "interactive_session",
@@ -163,9 +163,9 @@
         "quietAfterMs": null
        },
        "lastKnown": null,
-       "runtimeIncarnation": "49d4f9166670ba50c11416784d0c5565",
+       "runtimeIncarnation": "<runtime-incarnation:str>",
        "epoch": "<uuid4#2>",
-       "revision": 4
+       "revision": 1
       },
       "sources": [
        "interactive_session",

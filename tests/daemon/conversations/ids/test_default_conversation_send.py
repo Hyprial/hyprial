@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.conversations.ids import (
+from mobe.core.domain.messaging.conversations.ids import (
     default_conversation_id as _id_of_keys,
     endpoint_key,
 )

@@ -21,19 +21,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application.actors.agents_registry import (
+from mobe.core.app.application.actors.agents_registry import (
     _AgentsRegistryMixin,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.desired_state import InteractiveSession
-from hyprial.identity import AgentRegistry
-from hyprial.identity.impl.agents import addressing
-from hyprial.kernel import canonical_agent_uri
+from mobe.core.runtime.agent.desired_state import InteractiveSession
+from mobe.identity import AgentRegistry
+from mobe.core.domain.cells.kinds.agent import addressing
+from mobe.kernel import canonical_agent_uri
 from tests.daemon.application.composition.composition.test_final_composition_lifecycle import (
     _Presence,
     _close_application,
@@ -246,7 +246,7 @@ def test_history_reads_only_the_agents_own_address(flipped) -> None:
 
 
 def test_reply_reminders_skip_a_request_queued_at_the_name_uri(flipped) -> None:
-    from hyprial.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+    from mobe.core.app.application.messaging.inbox_surface.reply_reminders import (
         InboxReplyReminders,
     )
 
@@ -263,7 +263,7 @@ def test_reply_reminders_skip_a_request_queued_at_the_name_uri(flipped) -> None:
 def test_reply_reminders_list_requests_in_one_arrival_order_across_read_keys(
     flipped,
 ) -> None:
-    from hyprial.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+    from mobe.core.app.application.messaging.inbox_surface.reply_reminders import (
         InboxReplyReminders,
     )
 
@@ -304,9 +304,9 @@ HEADLESS_ID_URI = f"agent:{OWNER}:{NODE}:a.bl5ksbh3pghtmvnfo5peihbyke"
 def headless(tmp_path: Path, *, actor_host):
     """A real inbox and runtime pulling for the id-minted headless ``worker``."""
 
-    from hyprial.daemon.impl import DaemonEventBridge
-    from hyprial.daemon.impl.desired_state import DesiredStateStore
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.core.app import DaemonEventBridge
+    from mobe.core.runtime.agent.desired_state import DesiredStateStore
+    from mobe.kernel import HarnessLaunchSpec
     from tests.identity.providers.lifecycle.availability.support import (
         FakeHarnessFarm,
         _NullTransport,
@@ -361,7 +361,7 @@ def test_headless_runtime_batches_a_row_queued_at_the_id_uri(headless) -> None:
 
 
 def test_headless_runtime_claims_rows_under_every_consumer_read_key(headless) -> None:
-    from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
+    from mobe.core.app.api import HarnessResult, HarnessResultStatus
 
     inbox, harnesses, runtime, deliveries = headless
     assert inbox.receive(_pre_flip_request("pre-flip", NAME_URI, 1)).accepted
@@ -390,7 +390,7 @@ def test_headless_runtime_claims_rows_under_every_consumer_read_key(headless) ->
 def test_started_runtime_bridge_reads_only_the_official_address(
     tmp_path: Path, monkeypatch, id_form
 ) -> None:
-    from hyprial.daemon.impl.application.wiring import transport as wiring
+    from mobe.core.app.application.wiring import transport as wiring
     from tests.support.runtime.cell_delivery.composition_probe import _probe
     from tests.daemon.progress.test_progress_end_to_end import _CompositionRuntime
 
@@ -423,7 +423,7 @@ def test_started_runtime_bridge_reads_only_the_official_address(
 def test_started_runtime_bridge_maps_a_live_name_uri_to_the_official_address(
     tmp_path: Path, monkeypatch, id_form
 ) -> None:
-    from hyprial.daemon.impl.application.wiring import transport as wiring
+    from mobe.core.app.application.wiring import transport as wiring
     from tests.support.runtime.cell_delivery.composition_probe import _probe
     from tests.daemon.progress.test_progress_end_to_end import _CompositionRuntime
 
@@ -471,7 +471,7 @@ def _queued_message(message_id: str, recipient: str, created_at_ms: int) -> Inbo
 def test_headless_runtime_settles_each_batch_member_under_its_own_key(
     headless, first: str, second: str
 ) -> None:
-    from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
+    from mobe.core.app.api import HarnessResult, HarnessResultStatus
 
     inbox, harnesses, runtime, deliveries = headless
     assert inbox.receive(_queued_message("m1", first, 1)).accepted
@@ -498,7 +498,7 @@ def test_headless_runtime_settles_each_batch_member_under_its_own_key(
 
 
 def test_claimed_batch_result_settles_each_member_under_its_own_key(headless) -> None:
-    from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
+    from mobe.core.app.api import HarnessResult, HarnessResultStatus
 
     inbox, _harnesses, runtime, _deliveries = headless
     assert inbox.receive(_queued_message("m1", NAME_URI, 1)).accepted
@@ -513,7 +513,7 @@ def test_claimed_batch_result_settles_each_member_under_its_own_key(headless) ->
 
 
 def _id_first_batch_result() -> object:
-    from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
+    from mobe.core.app.api import HarnessResult, HarnessResultStatus
 
     return HarnessResult(
         "m1", HEADLESS_ID_URI, HarnessResultStatus.COMPLETED, message_ids=("m1", "m2"),
@@ -544,7 +544,7 @@ def test_id_first_batch_settles_the_name_uri_member_without_a_running_worker(
 
 
 def test_claimed_batch_retry_rereads_each_member_home(headless) -> None:
-    from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
+    from mobe.core.app.api import HarnessResult, HarnessResultStatus
 
     inbox, harnesses, runtime, _deliveries = headless
     assert inbox.receive(_queued_message("m2", NAME_URI, 2)).accepted
@@ -558,7 +558,7 @@ def test_claimed_batch_retry_rereads_each_member_home(headless) -> None:
 
 
 def test_drained_batch_result_survives_an_inbox_read_failure(headless, monkeypatch) -> None:
-    from hyprial.daemon.impl.inbox import InboxAuthorityTimeout
+    from mobe.core.domain.messaging.inbox import InboxAuthorityTimeout
 
     inbox, harnesses, runtime, _deliveries = headless
     assert inbox.receive(_queued_message("m1", HEADLESS_ID_URI, 1)).accepted
@@ -584,7 +584,7 @@ def test_drained_batch_result_survives_an_inbox_read_failure(headless, monkeypat
 def test_mechanism_answer_to_a_pre_flip_row_speaks_from_the_official_address(
     headless, monkeypatch, mechanism: str
 ) -> None:
-    from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
+    from mobe.core.app.api import HarnessResult, HarnessResultStatus
 
     inbox, _harnesses, runtime, _deliveries = headless
     original = _pre_flip_request("pre-flip", NAME_URI, 1)

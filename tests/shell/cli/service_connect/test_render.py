@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from hyprial.shell.impl.cli.commands.service.presentation import (
+from mobe.cli.commands.service.presentation import (
     render_connect,
     render_disconnect,
     render_guide,
@@ -40,7 +40,7 @@ def test_connect_render_is_loopback_and_manual_without_secret_injection() -> Non
 
     assert "Connected: api (sub2api:8080) → http://127.0.0.1:18080   [direct]" in text
     assert "Use:  export ANTHROPIC_BASE_URL=http://127.0.0.1:18080" in text
-    assert "Guide: hyprial org service guide api" in text
+    assert "Guide: mobe org service guide api" in text
     assert "address" not in text
     assert "target" not in text
 

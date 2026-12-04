@@ -5,8 +5,8 @@ from __future__ import annotations
 import importlib
 from pathlib import Path
 
-from hyprial.daemon.impl.teleport import TeleportError
-from hyprial.daemon.impl.teleport.protocol import RoutinePayload
+from mobe.core.engine.teleport import TeleportError
+from mobe.core.engine.teleport.protocol import RoutinePayload
 
 from ..fakes import SOURCE_URI, expect_failure, source
 from .support import (
@@ -24,7 +24,7 @@ from .support import (
 
 
 def test_select_routines_keeps_every_listed_routine() -> None:
-    preflight = importlib.import_module("hyprial.daemon.impl.teleport.source.preflight")
+    preflight = importlib.import_module("mobe.core.engine.teleport.source.preflight")
     refs = [source().RoutineRef(name, flag) for name, flag in LISTED]
     assert preflight.select_routines(refs) == tuple(refs)
 

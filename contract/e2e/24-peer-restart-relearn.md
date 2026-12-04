@@ -3,17 +3,17 @@
 ## Preconditions
 
 - Run with `uv run --no-sync python contract/e2e/run-peer-restart-relearn.py`
-  and `HYPRIAL_BIN` pointing to this checkout's executable.
+  and `MOBE_BIN` pointing to this checkout's executable.
 - Both daemon homes and state directories are disposable.
 - Up to two independent case processes run at once. Their worker HOME/XDG,
   daemon homes, owner and node IDs, OrgFS spaces, roster and key files, and
   private Unix endpoints are separate. Fixed golden synthetic public key
   values do not represent a shared membership store or a real key exchange.
 - Both nodes use E2E-021's narrow forwarding exception:
-  `HYPRIAL_NETWORK_ISOLATED=0`, explicit private Unix endpoints, with peer discovery,
+  `MOBE_NETWORK_ISOLATED=0`, explicit private Unix endpoints, with peer discovery,
   gossip, usage fetches, Tailnet, and Headscale disabled.
 - Both nodes use E2E-021's protocol-v7 leased-roster fixture. A starts with
-  `HYPRIAL_ZENOH_SLOT_POOL=1`. The fixture reports exact `{peer, slot}`
+  `MOBE_ZENOH_SLOT_POOL=1`. The fixture reports exact `{peer, slot}`
   mappings and proxies only owned private Unix streams. It does not implement
   Tailcat, DERP, cryptography or a remote control authority.
 - Every start and restart validates effective endpoints with

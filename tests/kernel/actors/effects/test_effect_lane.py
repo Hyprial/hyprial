@@ -1,16 +1,17 @@
 import threading
+import time
 from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel.impl.actor_runtime.contracts import AdmissionResult
-from hyprial.kernel.impl.actor_runtime.effects import EffectLane, EffectRequest
+from mobe.core.engine.contracts import AdmissionResult
+from mobe.core.engine.effects import EffectLane, EffectRequest
 
 
 @pytest.mark.parametrize("kind", ["kernel", "home"])
 def test_idle_effect_worker_parks_without_timer_and_close_wakes_it(monkeypatch, kind):
-    from hyprial.identity.impl.agents.home import effects as home_effects
-    from hyprial.kernel.impl.actor_runtime import effects as kernel_effects
+    from mobe.core.runtime.agent.home import effects as home_effects
+    from mobe.core.engine import effects as kernel_effects
 
     module = kernel_effects if kind == "kernel" else home_effects
     parked = threading.Event()
@@ -41,7 +42,7 @@ def test_idle_effect_worker_parks_without_timer_and_close_wakes_it(monkeypatch, 
 
 @pytest.mark.parametrize("kind", ["kernel", "home"])
 def test_close_with_unsubmitted_reservation_wakes_after_cancellation(kind):
-    from hyprial.identity.impl.agents.home.effects import AgentHomeEffectLane
+    from mobe.core.runtime.agent.home.effects import AgentHomeEffectLane
 
     if kind == "kernel":
         lane = EffectLane(name="reserved-cancel", execute=lambda value: value,
@@ -282,14 +283,14 @@ def test_effect_failure_without_provider_detail_remains_class_name_only():
 def test_completion_waits_in_a_restarting_owner_mailbox_without_duplicates():
     import time
 
-    from hyprial.kernel.impl.actor_runtime import (
+    from mobe.core.engine import (
         STATE_AUTHORITY,
         ActorSpec,
         ActorState,
         SupervisionPolicy,
     )
-    from hyprial.kernel.impl.actor_runtime.effects import EffectCompleted
-    from hyprial.kernel.impl.actor_runtime.port import ActorEngineConfig, create_engine
+    from mobe.core.engine.effects import EffectCompleted
+    from mobe.core.engine.port import ActorEngineConfig, create_engine
 
     entered, release = threading.Event(), threading.Event()
     copies: list[tuple[int, str]] = []
@@ -351,7 +352,7 @@ def test_completion_waits_in_a_restarting_owner_mailbox_without_duplicates():
 
 
 def test_owner_gone_dead_letters_once_and_settles_the_token():
-    from hyprial.kernel.impl.actor_runtime.effects import OwnerGone
+    from mobe.core.engine.effects import OwnerGone
 
     offers, dead = [], []
     lane = EffectLane(
@@ -397,3 +398,43 @@ def test_admission_only_callback_keeps_the_retry_until_acknowledged():
     assert lane.snapshot().outstanding == 1
     assert lane.acknowledge("op", 1) is True
     assert lane.close(1)
+
+
+@pytest.mark.parametrize("workers,fail_index", [(2, 1), (3, 2)])
+def test_constructor_start_failure_closes_lane_and_reaps_started_workers(
+    monkeypatch, workers, fail_index
+):
+    created = []
+    real_start = threading.Thread.start
+
+    def flaky_start(thread):
+        if thread.name.startswith("lane-rollback-"):
+            created.append(thread)
+            if thread.name == f"lane-rollback-{fail_index}":
+                raise RuntimeError("injected worker start failure")
+        real_start(thread)
+
+    monkeypatch.setattr(threading.Thread, "start", flaky_start)
+    with pytest.raises(RuntimeError, match="injected worker start failure"):
+        EffectLane(
+            name="lane-rollback",
+            execute=lambda value: value,
+            complete=lambda event: AdmissionResult.ACCEPTED,
+            workers=workers,
+        )
+    monkeypatch.undo()
+
+    started = [thread for thread in created if thread.ident is not None]
+    assert len(started) == fail_index, "only earlier workers may have started"
+    deadline = time.monotonic() + 2.0
+    for thread in started:
+        thread.join(max(0.0, deadline - time.monotonic()))
+    assert [thread.name for thread in started if thread.is_alive()] == []
+
+    lane = EffectLane(
+        name="lane-after-rollback",
+        execute=lambda value: value,
+        complete=lambda event: AdmissionResult.ACCEPTED,
+        workers=workers,
+    )
+    assert lane.close(1.0) is True

@@ -35,44 +35,45 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[4]
-SOURCE = ROOT / "src" / "hyprial"
+SOURCE = ROOT / "src" / "mobe"
+USER_ONBOARDING = "core/domain/cells/kinds/user/onboarding"
 LOGIN_ROOTS = (
-    "shell/impl/login",
-    "shell/impl/cli/commands/login",
-    "shell/impl/cli/commands/init",
-    "shell/impl/cli/commands/org",
-    "shell/impl/invites",
-    "identity/impl/onboarding",
+    "core/app/login",
+    "cli/commands/login",
+    "cli/commands/init",
+    "cli/commands/org",
+    "core/app/invites",
+    USER_ONBOARDING,
 )
 WIDENED_ROOTS = (
-    "daemon/impl/lifecycle",
-    "daemon/impl/lifecycle_manager",
-    "daemon/impl/onboarding",
-    "daemon/impl/conversations",
-    "daemon/impl/delivery",
-    "daemon/impl/session_actor",
-    "daemon/impl/transport",
-    "daemon/impl/dispatch",
-    "daemon/impl/forwarding",
-    "identity/impl/org_membership",
-    "identity/impl/device",
-    "identity/impl/authorization",
-    "identity/impl/user_key",
-    "shell/impl/gui",
-    "shell/impl/request_http",
-    "shell/impl/http_contract",
-    "shell/impl/daemon_wiring",
-    "shell/impl/cli/commands/daemon",
-    "shell/impl/cli/commands/message",
-    "shell/impl/cli/commands/gui",
-    "shell/impl/cli/commands/config",
-    "shell/impl/cli/commands/host",
-    "daemon/impl/identity",
-    "daemon/impl/request_catalog/identity",
-    "shell/impl/cli/commands/user",
-    "identity/impl/org_directory",
-    "daemon/impl/org/network",
-    "daemon/impl/orgfs/storage",
+    "core/app/lifecycle",
+    "core/app/lifecycle_manager",
+    "core/app/onboarding",
+    "core/domain/messaging/conversations",
+    "core/domain/messaging/delivery",
+    "core/runtime/harness/session_actor",
+    "core/edge/adapters/transport/transport",
+    "core/domain/messaging/dispatch",
+    "core/edge/services/forwarding",
+    "core/domain/cells/kinds/org/org_membership",
+    "core/domain/cells/kinds/user/device",
+    "core/domain/cells/authorization",
+    "core/domain/cells/kinds/user/user_key",
+    "gui",
+    "core/edge/api/request_http",
+    "core/edge/api/http_contract",
+    "core/app/daemon_wiring",
+    "cli/commands/daemon",
+    "cli/commands/message",
+    "cli/commands/gui",
+    "cli/commands/config",
+    "cli/commands/host",
+    "core/app/identity",
+    "core/edge/api/request_catalog/identity",
+    "cli/commands/user",
+    "core/domain/cells/kinds/org/org_directory",
+    "core/domain/cells/kinds/org/network",
+    "core/edge/adapters/storage/replicated_spaces/storage",
 )
 SCANNED_ROOTS = LOGIN_ROOTS + WIDENED_ROOTS
 BINDING_TOKENS = (
@@ -170,23 +171,23 @@ def test_the_production_exemption_table_is_empty() -> None:
 def test_exemptions_cover_only_their_exact_literals_in_their_exact_files(
     tmp_path: Path,
 ) -> None:
-    exempt_file = "identity/impl/onboarding/logout.py"
+    exempt_file = f"{USER_ONBOARDING}/logout.py"
     literal = '"identityBinding",'
     synthetic: Mapping[str, tuple[str, ...]] = {exempt_file: (literal,)}
-    _plant(tmp_path, "identity/impl/onboarding", "logout.py",
+    _plant(tmp_path, USER_ONBOARDING, "logout.py",
            'a = "identityBinding",\n')
     assert scan(tmp_path, SCANNED_ROOTS, synthetic) == []
-    _plant(tmp_path, "identity/impl/onboarding", "logout.py",
+    _plant(tmp_path, USER_ONBOARDING, "logout.py",
            'a = "identityBinding",\nb = "identityBinding"\n')
     assert scan(tmp_path, SCANNED_ROOTS, synthetic) == [
         (exempt_file, "identityBinding")
     ]
-    _plant(tmp_path, "identity/impl/onboarding", "logout.py",
+    _plant(tmp_path, USER_ONBOARDING, "logout.py",
            'a = "identityBinding",\n')
-    _plant(tmp_path, "identity/impl/onboarding", "other.py",
+    _plant(tmp_path, USER_ONBOARDING, "other.py",
            'a = "identityBinding",\n')
     assert scan(tmp_path, SCANNED_ROOTS, synthetic) == [
-        ("identity/impl/onboarding/other.py", "identityBinding")
+        (f"{USER_ONBOARDING}/other.py", "identityBinding")
     ]
 
 
@@ -194,8 +195,8 @@ def test_the_residue_lists_have_no_binding_exemption_any_more(
     tmp_path: Path,
 ) -> None:
     for name in ("logout.py", "identity_record.py"):
-        _plant(tmp_path, "identity/impl/onboarding", name, 'FIELDS = (\n    "identityBinding",\n)\n')
+        _plant(tmp_path, USER_ONBOARDING, name, 'FIELDS = (\n    "identityBinding",\n)\n')
     assert scan(tmp_path, SCANNED_ROOTS, EXEMPT_LITERALS) == [
-        ("identity/impl/onboarding/identity_record.py", "identityBinding"),
-        ("identity/impl/onboarding/logout.py", "identityBinding"),
+        (f"{USER_ONBOARDING}/identity_record.py", "identityBinding"),
+        (f"{USER_ONBOARDING}/logout.py", "identityBinding"),
     ]

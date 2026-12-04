@@ -1,4 +1,4 @@
-"""``hyprial daemon restart`` safety and reporting contracts."""
+"""``mobe daemon restart`` safety and reporting contracts."""
 
 from __future__ import annotations
 
@@ -10,15 +10,15 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.autoupdate import read_last_run, write_last_run
-from hyprial.kernel import ipc_errors
-from hyprial.kernel import DaemonLaunchResult
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.pending_restart as _cli_owner_2
-import hyprial.shell.impl.cli.commands.common.support as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.autoupdate import read_last_run, write_last_run
+from mobe.kernel import ipc_errors
+from mobe.kernel import DaemonLaunchResult
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.pending_restart as _cli_owner_2
+import mobe.cli.commands.common.support as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 BEFORE = {
@@ -48,10 +48,10 @@ def _fake_restart(
 ) -> list[str]:
     events: list[str] = []
     (tmp_path / "state").mkdir()
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: tmp_path)
-    monkeypatch.setattr(_cli_get_services(), "_hyprial_home", lambda: tmp_path)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: tmp_path)
+    monkeypatch.setattr(_cli_get_services(), "_mobe_home", lambda: tmp_path)
     monkeypatch.setattr(_cli_get_services(), "_state_dir", lambda: tmp_path / "state")
-    import hyprial.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     missing_unit = tmp_path / "unconfigured-service.plist"
     manager = SimpleNamespace(
@@ -90,7 +90,7 @@ def _fake_restart(
 def test_restart_without_in_flight_turns_uses_supervisor_when_it_owns_daemon(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import hyprial.shell.impl.cli.commands.daemon.service as service_module
+    import mobe.cli.commands.daemon.service as service_module
 
     events = _fake_restart(monkeypatch, tmp_path)
     monkeypatch.setattr(
@@ -117,8 +117,8 @@ def test_restart_has_no_user_proxy_reminder(
     """S2c (owner 2026-11-21): restart no longer pushes a user-proxy setup."""
 
     _fake_restart(monkeypatch, tmp_path)
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
-    monkeypatch.delenv("HYPRIAL_NETWORK_ISOLATED", raising=False)
+    monkeypatch.setenv("MOBE_OWNER", "allen")
+    monkeypatch.delenv("MOBE_NETWORK_ISOLATED", raising=False)
 
     result = CliRunner().invoke(_cli_root_app, ["daemon", "restart", "--json"])
 
@@ -274,7 +274,7 @@ def test_restart_confirms_pending_autoupdate_and_annotates_last_run(
     assert record["restartRequired"] is False
     assert record["restart"]["awaitingConfirmation"] is False
     confirmation = record["restartConfirmation"]
-    assert confirmation["via"] == "hyprial daemon restart"
+    assert confirmation["via"] == "mobe daemon restart"
     assert confirmation["newPid"] == 4202
     assert confirmation["newEpoch"] == "new-epoch"
     assert isinstance(confirmation["restartedAt"], str)

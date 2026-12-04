@@ -17,11 +17,11 @@ from typing import Any, Iterator
 
 import pytest
 
-import hyprial.identity as identity
-from hyprial.daemon.impl.forwarding.store import ExposureStore
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.service_grants import (
+import mobe.identity as identity
+from mobe.core.edge.services.forwarding.store import ExposureStore
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.domain.cells.service_grants import (
     ALL_MEMBERS,
     GrantRecipient,
     ServiceEndpoint,
@@ -34,8 +34,8 @@ from hyprial.daemon.impl.service_grants import (
     is_grant_effective,
     load_org_service_grants,
 )
-from hyprial.identity import DirectoryDevice, EncryptionKey, SealedEnvelope
-from hyprial.kernel import DaemonRequestError, ipc_errors, write_private_file_atomic
+from mobe.identity import DirectoryDevice, EncryptionKey, SealedEnvelope
+from mobe.kernel import DaemonRequestError, ipc_errors, write_private_file_atomic
 
 SYNTHETIC_SECRET = "SYNTHETIC-SERVICE-GRANT-TEST-KEY-9876543210"
 ORG = "group-acme"

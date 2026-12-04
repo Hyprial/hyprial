@@ -3,7 +3,7 @@
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog.agent.provider_auth import SPEC
+from mobe.core.edge.api.request_catalog.agent.provider_auth import SPEC
 from tests.daemon.harnesses.providers.test_daemon_provider_login import (
     ACTOR, provider_app as provider_app,
 )

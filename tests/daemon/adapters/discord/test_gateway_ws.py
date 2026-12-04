@@ -7,11 +7,11 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.adapters.common.transport import (
+from mobe.core.edge.adapters.platform.common.transport import (
     WebSocketCloseObservation,
     WebSocketCloseOrigin,
 )
-from hyprial.daemon.impl.adapters.discord import (
+from mobe.core.edge.adapters.platform.discord import (
     DiscordConnectionClosed,
     DiscordEndpointPolicy,
     DiscordFatalCloseError,
@@ -20,7 +20,7 @@ from hyprial.daemon.impl.adapters.discord import (
     GatewayAction,
     classify_gateway_close,
 )
-from hyprial.daemon.impl.adapters.discord.errors import DiscordProtocolError
+from mobe.core.edge.adapters.platform.discord.errors import DiscordProtocolError
 
 from .support import (
     Credentials,

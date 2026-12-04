@@ -8,25 +8,25 @@ from pathlib import Path
 import pytest
 
 from contract_mock.contract import load_contract
-from hyprial.daemon.impl.request_catalog.org.management_examples import (
+from mobe.core.edge.api.request_catalog.org.management_examples import (
     ORG_MANAGEMENT_EXAMPLES,
 )
-from hyprial.daemon.impl.request_catalog.org.network_specs import (
+from mobe.core.edge.api.request_catalog.org.network_specs import (
     ORG_NETWORK_SPEC,
     ORG_PUBLISH_SPEC,
     ORG_REPAIR_SPEC,
 )
-from hyprial.daemon.impl.request_catalog.org.removal_specs import (
+from mobe.core.edge.api.request_catalog.org.removal_specs import (
     ORG_DELETE_SPEC,
     ORG_EXECUTE_SPEC,
     ORG_LEAVE_SPEC,
     ORG_REMOVE_SPEC,
 )
-from hyprial.daemon.impl.request_catalog.org.view_specs import (
+from mobe.core.edge.api.request_catalog.org.view_specs import (
     HOSTS_SPEC,
     TOP_SNAPSHOT_SPEC,
 )
-from hyprial.kernel import export_openapi
+from mobe.kernel import export_openapi
 
 
 SPECS = (
@@ -49,11 +49,11 @@ def test_management_examples_export_and_have_all_cases() -> None:
         for method in {spec.name for spec in SPECS}
     }
     assert set(operations) == {example.method for example in ORG_MANAGEMENT_EXAMPLES}
-    assert all(operation["x-hyprial-examples"] for operation in operations.values())
-    assert "success" not in operations["org.delete"].get("x-hyprial-example-gaps", {})
+    assert all(operation["x-mobe-examples"] for operation in operations.values())
+    assert "success" not in operations["org.delete"].get("x-mobe-example-gaps", {})
     assert any(
         case["kind"] == "success"
-        for case in operations["org.delete"]["x-hyprial-examples"]
+        for case in operations["org.delete"]["x-mobe-examples"]
     )
 
 
@@ -74,10 +74,10 @@ def test_management_examples_are_consumed_by_contract_mock_loader(
 
 
 def test_success_gap_cannot_coexist_with_success_case() -> None:
-    from hyprial.daemon.impl.request_catalog.org.management_examples.values import (
+    from mobe.core.edge.api.request_catalog.org.management_examples.values import (
         delete_complete,
     )
-    from hyprial.kernel import MethodExample, MethodExampleSet
+    from mobe.kernel import MethodExample, MethodExampleSet
 
     bad = MethodExampleSet(
         method="org.delete",
@@ -88,7 +88,7 @@ def test_success_gap_cannot_coexist_with_success_case() -> None:
                 name="success",
                 kind="success",
                 description="contradictory",
-                params={"org": "group-hyprial-dev"},
+                params={"org": "group-mobe-dev"},
                 result=delete_complete(),
             ),
         ),
@@ -99,7 +99,7 @@ def test_success_gap_cannot_coexist_with_success_case() -> None:
 
 def test_missing_success_without_explicit_gap_still_fails():
     from dataclasses import replace
-    from hyprial.kernel import ExampleSpecError
+    from mobe.kernel import ExampleSpecError
 
     source = next(group for group in ORG_MANAGEMENT_EXAMPLES if group.method == "hosts")
     incomplete = replace(
@@ -111,20 +111,20 @@ def test_missing_success_without_explicit_gap_still_fails():
 
 def test_full_params_validation_precedes_http_identity_projection():
     from dataclasses import replace
-    from hyprial.daemon.impl.request_catalog.org.orgfs.write_examples import (
+    from mobe.core.edge.api.request_catalog.org.orgfs.write_examples import (
         ORGFS_WRITE_EXAMPLES,
     )
-    from hyprial.daemon.impl.request_catalog.org.orgfs.write_specs import (
+    from mobe.core.edge.api.request_catalog.org.orgfs.write_specs import (
         ORGFS_EXPORT_SPEC,
     )
-    from hyprial.kernel import ExampleSpecError
+    from mobe.kernel import ExampleSpecError
 
     source = next(
         group for group in ORGFS_WRITE_EXAMPLES if group.method == "orgfs.export"
     )
     document = export_openapi((ORGFS_EXPORT_SPEC,), example_sets=(source,))
     operation = document["paths"]["/daemon/request/orgfs.export"]["post"]
-    assert all("from" not in case["params"] for case in operation["x-hyprial-examples"])
+    assert all("from" not in case["params"] for case in operation["x-mobe-examples"])
     invalid_source = replace(
         source,
         cases=tuple(

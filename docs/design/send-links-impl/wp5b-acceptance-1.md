@@ -12,9 +12,9 @@
 
 1. 探针结论有证据 —— PASS。`probe.txt` 写明 codex-cli 0.162.1、隔离 CODEX_HOME、本地 Responses 桩、命令与原始事件行：
    方案 T 首轮前 `no rollout found`，首轮后第二连接 resume 带 config 返回成功但无 `mcpServer/startupStatus/updated`、
-   `mcpServerStatus/list` 为空、模型工具表无 harness-bridge；方案 P `-c mcp_servers.harness-bridge.*` 下 TUI 线程
+   `mcpServerStatus/list` 为空、模型工具表无 mobe；方案 P `-c mcp_servers.mobe.*` 下 TUI 线程
    `startupStatus` 带 threadId、status ready。本机复跑 `probe-scripts/smoke.py`（真实 codex 0.162.1 + 生成的 `-c` 参数 +
-   真实 `python -m hyprial.daemon.impl.mcp.entry agent-channel`）：`runtimeStatus connected`，harness_* 工具全在，与 `smoke-mount.txt` 一致。
+   真实 `python -m mobe.core.edge.api.mcp.entry agent-channel`）：`runtimeStatus connected`，harness_* 工具全在，与 `smoke-mount.txt` 一致。
    裁定 65 的条件（fence 按 sessionRef 生效）用真实 `DaemonApplication` 探针核（scratch，未提交）：
    `SessionRefFileProxy` + `create_mcp_server` + `app.handle(..., _trusted_message_origin="ipc")`，`harness_read_body`：
    - 未注册、文件不存在：签 `pending`，答 `STALE_SESSION`；
@@ -22,7 +22,7 @@
    - 文件写入外来 ref `ghost`：`SESSION_SUPERSEDED`，拒；
    - 文件写入 `session-1`：成功返回正文，请求带 `sessionRef=session-1`；
    - 新会话 `session-2` 注册后旧文件值：`SESSION_SUPERSEDED`，拒。
-   文件位置：`_start_interactive_codex` 的 `tempfile.mkdtemp(prefix="hyprial-codex-attach-", dir="/tmp")` 根下的
+   文件位置：`_start_interactive_codex` 的 `tempfile.mkdtemp(prefix="mobe-codex-attach-", dir="/tmp")` 根下的
    `session-ref`（与 `app.sock` 同目录，目录 0700，文件按默认 umask；先写 `.tmp` 再 `replace` 原子发布；finally 中 `rmtree`）。
    不在 agent state dir 内，但属启动私有目录，满足裁定 77「私有文件」，按偏差接受。
 2. 裁定 77 审批策略 —— FAIL。`_start_interactive_codex` 的 TUI argv 为 `codex [provider_args] [resume] --no-alt-screen
@@ -30,7 +30,7 @@
    `--dangerously-bypass-approvals-and-sandbox`（`_reject_codex_session_args` 只拒传输类旗标）；resume 路径
    `server.resume_thread(resume, runtime_args=…)` 同样只按用户参数定 `approvalPolicy`。审批策略因此由用户参数与
    codex 配置决定，`-a never` 时工具挂上却全被拒（probe.txt 实测）。`capabilities.py` 167 行注释未写该前提；
-   `src/hyprial/skills/hyprial-ops/SKILL.md` 无 interactive codex 的说明。
+   `src/mobe/skills/mobe-ops/SKILL.md` 无 interactive codex 的说明。
 3. 测试 —— PASS（附注）。`tests/daemon/harnesses/codex/test_codex_interactive_mcp.py` 8 个测试：Y1–Y7 +
    `test_interactive_config_args_carry_no_session_ref`。都经真实 `create_mcp_server` 工具面（InMemoryTransport），
    `harness_reply`（replyTo、summary、actor、sessionRef=thread、行闭合）、`harness_read_body`（正文、fetched）、
@@ -63,7 +63,7 @@
    - `support("codex", headless=False)` 的 `PROACTIVE_SEND`、`TOOL_INJECTION` 由 unsupported 改为 `native("app_server")`；
      `contract/e2e/run-resident-providers.py` 只读 headless 声明，不受影响。identity 侧运行时 capabilities 字段
      `proactive_send`/`tool_injection` 对 interactive codex 的取值随之变化，WP8 契约需写。
-   - 新增隐藏 CLI 选项 `python -m hyprial.daemon.impl.mcp.entry agent-channel --session-ref-file <path>`；占位 sessionRef 为字面值 `pending`。
+   - 新增隐藏 CLI 选项 `python -m mobe.core.edge.api.mcp.entry agent-channel --session-ref-file <path>`；占位 sessionRef 为字面值 `pending`。
    - 审批策略：interactive codex 以 `on-request` 启动（裁定 77，返工后落地），`-a never` 只用于 headless。
    - 真实 TUI 模型调用 + 审批交互的端到端场景归 WP8（BLOCKED-on-WP8）。
 
@@ -76,7 +76,7 @@ kernel POSIX listener fd、wait_without_polling 本轮未红。
 
 ## 探针发现
 
-1. 真实 codex 0.162.1 下方案 P 可复现；`-c` 参数只含解释器路径、actor、ref 文件路径与 `HYPRIAL_HOME`，app-server argv 中无凭据。
+1. 真实 codex 0.162.1 下方案 P 可复现；`-c` 参数只含解释器路径、actor、ref 文件路径与 `MOBE_HOME`，app-server argv 中无凭据。
 2. 占位窗口的拒绝码不总是 `STALE_SESSION`：actor 已有注册会话（`session.register` 与写文件之间的极短窗口，或
    `resume` 时旧会话仍在）时，`pending` 被 fence 判为 `SESSION_SUPERSEDED`。worker stdio 服务器无 supersede 闩锁，
    逐调用判定，文件写入后即恢复，因此不影响功能；只是 wp5b.md 与裁定 77「fence 答 STALE_SESSION」的表述不完整。
@@ -103,7 +103,7 @@ kernel POSIX listener fd、wait_without_polling 本轮未红。
    `--dangerously-bypass-approvals-and-sandbox` 时以 `INVALID_ARGUMENT` 拒绝（或经集成者确认改为 stderr 警告并在
    输出标明工具不可用）。先红测试：Y1 同款假进程断言 TUI argv 含 `-a on-request`，并断言 `-a never` 的处理。
 2. `capabilities.py` 的 `("codex", False)` 注释写明 native 以 `on-request` 启动为前提；
-   `src/hyprial/skills/hyprial-ops/SKILL.md` 补一条 interactive codex 的工具面与审批说明（PR 写 Skill-Impact）。
+   `src/mobe/skills/mobe-ops/SKILL.md` 补一条 interactive codex 的工具面与审批说明（PR 写 Skill-Impact）。
 3. 让 `uv run ruff check .` 归零：整理 `wp5b/probe-scripts/*.py`（拆一行多语句、删未用导入），或改为非 `.py` 扩展名
    存档；不改 `pyproject.toml` 的排除表。
 4. wp5b.md 第 0 步结论补一句：占位期在 actor 已有注册会话时 fence 答 `SESSION_SUPERSEDED`（探针发现 2）。

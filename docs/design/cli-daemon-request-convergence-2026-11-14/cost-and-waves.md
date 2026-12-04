@@ -1,6 +1,6 @@
 # CLI → daemon_request 当前树施工规划（design-only）
 
-基线 `dev@533ef27ca42e53230224d55e58ba074f93d0eb15`。以下仅用于 WIP PR 设计；owner 确认前不实施。禁改 `gui/`、`src/hyprial/shell/impl/gui/`、`contract/daemon-request/contract_mock/`、`clients/`、`packaging/`；不扩 import baseline、不绕门。
+基线 `dev@533ef27ca42e53230224d55e58ba074f93d0eb15`。以下仅用于 WIP PR 设计；owner 确认前不实施。禁改 `gui/`、`src/mobe/gui/`、`contract/daemon-request/contract_mock/`、`clients/`、`packaging/`；不扩 import baseline、不绕门。
 
 ## 口径
 
@@ -54,7 +54,7 @@
 5. W4 高风险生命周期后置：daemon/doctor/profile/init/login/upgrade；daemon→init/upgrade，user+profile+daemon→login。B01–B09 只按“命令路径+公开能力+运行条件”允许，不整组豁免。KP-005、KP-039 等真实场景未验保持 BLOCKED。
 6. W5 收口：内部非 CLI 方法声明/handler 补齐，`CliServices`/入口消费者退场，import ledger 只减至零非白名单，最终 intg head 和安装产物验证。当前不安排会修改 `packaging/`、`clients/` 或 GUI 的物理目录/入口搬迁；若确需，另行范围裁决。
 
-独立组 PR 可并行准备，astra 根据实际文件和接口交集分配并发；允许的并发数随无冲突切片数量决定；若触同一 handler/catalog/contract snapshot、`runtime/registration.py`、`runtime/services.py`、`commands/common/services.py`、output 或 import ledger，必须串行合入并重放后合者焦点门。每组 PR 必有真实 daemon handler/MethodSpec/薄 CLI、同批消费者和契约更新；不允许 placeholder、兼容 shim、历史整组豁免、baseline 扩容、盲写重试。gate：结构≤7文件/目录且≤1000行/文件、模块方向、import 精确棘轮、registry 可达=声明=handler、OpenAPI 可重复生成、契约 diff、CLI 输出纪律、负控。行为变更先失败再通过；隔离 home/socket/cache 的焦点→`src/hyprial/` 改动时 `uv run --with libcst==1.9.0 pytest tests/` + `uv run ruff check .`→适用 `./contract/run-all.sh --isolated-only`→临时隔离目录的安装 wheel/daemon/harness 真实场景（不修改 packaging/clients）；FAIL/BLOCKED 不记 PASS，也不为 KP 存量放宽门。
+独立组 PR 可并行准备，astra 根据实际文件和接口交集分配并发；允许的并发数随无冲突切片数量决定；若触同一 handler/catalog/contract snapshot、`runtime/registration.py`、`runtime/services.py`、`commands/common/services.py`、output 或 import ledger，必须串行合入并重放后合者焦点门。每组 PR 必有真实 daemon handler/MethodSpec/薄 CLI、同批消费者和契约更新；不允许 placeholder、兼容 shim、历史整组豁免、baseline 扩容、盲写重试。gate：结构≤7文件/目录且≤1000行/文件、模块方向、import 精确棘轮、registry 可达=声明=handler、OpenAPI 可重复生成、契约 diff、CLI 输出纪律、负控。行为变更先失败再通过；隔离 home/socket/cache 的焦点→`src/mobe/` 改动时 `uv run --with libcst==1.9.0 pytest tests/` + `uv run ruff check .`→适用 `./contract/run-all.sh --isolated-only`→临时隔离目录的安装 wheel/daemon/harness 真实场景（不修改 packaging/clients）；FAIL/BLOCKED 不记 PASS，也不为 KP 存量放宽门。
 
 ΔL 包含适用的两台账、精确 exception manifest、架构 baseline 与相应 reviewed digest 源文件，实际仅改需要的项；A03 immutable seed 永不随缩账重写。纯文档本 PR 的产品 diff 为零。
 

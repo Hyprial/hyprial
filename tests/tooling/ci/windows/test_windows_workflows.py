@@ -47,7 +47,7 @@ PRIVATE_IP = re.compile(
 EMAIL = re.compile(r"[\w.+-]+@([\w-]+\.[\w.]+)")
 ALLOWED_SUITE_STEP_ENV = frozenset(
     {
-        "HYPRIAL_BUILD_NATIVE",
+        "MOBE_BUILD_NATIVE",
         "WINDOWS_SUITE_ACL_PROBE",
         "WINDOWS_SUITE_SELECTION",
         "WINDOWS_SUITE_SHARD",
@@ -243,6 +243,165 @@ def test_triggers_paths_and_sensitive_text() -> None:
         if line.strip() and not line.strip().startswith("#")
     ]
     assert arm_lines == []
+
+
+ORG_GUARD_TESTS = (
+    "tests/daemon/org_membership/storage/test_owner_store.py",
+    "tests/daemon/org_membership/structure/test_seams.py",
+)
+WINDOWS_POSITIVE = (
+    "src/mobe/kernel/impl/manysys/ipc/windows_pipe.py",
+    "src/mobe/kernel/impl/manysys/process/windows_owned_process.py",
+    "src/mobe/kernel/impl/manysys/fs/__init__.py",
+    "src/mobe/kernel/impl/ipc/client.py",
+    "src/mobe/kernel/impl/primitives/node_identity.py",
+    "src/mobe/core/edge/api/ipc/__init__.py",
+    "src/mobe/gui/launcher.py",
+    "src/mobe/gui/host/app.py",
+    "src/mobe/gui_build_hook.py",
+    "src/mobe/cli/packaging/native_engine.py",
+    "src/mobe/cli/packaging/tailcat_wheel.py",
+    "gui/package.json",
+    "gui/src/app.tsx",
+    "crates/mobe-py/src/lib.rs",
+    "crates/Cargo.toml",
+    "crates/Cargo.lock",
+    "sidecar/mobe-tailcat/cmd/mobe-tailcat/main.go",
+    "sidecar/mobe-tailcat/go.mod",
+    "packaging/clients/stage_runtime.py",
+    "scripts/build/build_native_engine.sh",
+    "scripts/build/native-engine.epoch",
+    "scripts/ci/windows/smoke.py",
+    "scripts/ci/windows/tier1-tests.txt",
+    "scripts/ci/windows/run_waves.py",
+    "scripts/ci/check_windows_portability.py",
+    "pyproject.toml",
+    "uv.lock",
+    "VERSION",
+    ".github/workflows/windows-smoke.yml",
+)
+WINDOWS_NEGATIVE = ORG_GUARD_TESTS + (
+    "src/mobe/core/domain/cells/actor/actor.py",
+    "src/mobe/biz/interface.py",
+    "tests/daemon/pac/graphs/test_pac_graph.py",
+    "tests/shell/cli/adapters/test_cli_adapter_add.py",
+    "tests/tooling/pytest/test_pytest_impact.py",
+    "docs/design/design.md",
+    "docs/reference/known-problems.md",
+    "README.md",
+    "CHANGELOG.md",
+    "scripts/ci/pytest_impact.py",
+    "scripts/ci/ci-plan.mjs",
+    "contract/daemon-request/openapi.json",
+    ".github/workflows/gate.yml",
+)
+
+
+def smoke_paths(event: str) -> list[str]:
+    return [str(item) for item in trigger(document())[event]["paths"]]
+
+
+def matches(pattern: str, path: str) -> bool:
+    """The two forms the smoke workflow's filter is allowed to use, and no other.
+
+    A literal path matches itself; ``<prefix>/**`` matches the prefix directory
+    and everything below it, which is what GitHub's ``**`` (zero or more of
+    any character) means for a pattern written that way.  No other glob is
+    accepted here on purpose: the shape of every pattern is asserted first, so
+    a pattern this function would answer wrongly fails the shape test instead
+    of silently matching.
+    """
+
+    if pattern.endswith("/**"):
+        directory = pattern[:-3]
+        return path == directory or path.startswith(f"{directory}/")
+    return path == pattern
+
+
+def test_the_path_filter_uses_only_literal_paths_and_directory_suffixes() -> None:
+    """Fail loudly if a pattern needs glob semantics these tests do not model.
+
+    A pattern is either a literal path or ``<directory>/**``.  The only ``*``
+    allowed is that closing ``/**``; ``!``, ``?``, ``+``, ``[`` and a ``*``
+    anywhere else each need semantics this file does not implement, so one of
+    them fails here and forces the matching below to be extended first.
+    """
+
+    for event in ("pull_request", "push"):
+        for pattern in smoke_paths(event):
+            assert pattern and not pattern.startswith(("!", "/")), pattern
+            assert all(character not in pattern for character in "?+[]!"), pattern
+            directory = pattern[:-3] if pattern.endswith("/**") else pattern
+            assert "*" not in directory, pattern
+            if pattern.endswith("/**"):
+                assert directory and not directory.endswith("/"), pattern
+                assert (ROOT / directory).is_dir(), f"{pattern} names no directory in the tree"
+            else:
+                assert not pattern.endswith("/"), pattern
+                assert (ROOT / pattern).exists(), f"{pattern} names nothing in the tree"
+
+
+def test_push_and_pull_request_use_the_same_explicit_paths() -> None:
+    assert smoke_paths("pull_request") == smoke_paths("push")
+    assert smoke_paths("push"), "the path filter is empty"
+
+
+def test_no_broad_prefix_remains_in_the_filter() -> None:
+    """``src/**``, ``tests/**`` and ``contract/**`` matched almost every pull request.
+
+    They cross the line between what the Windows jobs read and what they do
+    not: each one covers paths listed in ``WINDOWS_NEGATIVE``.  A prefix that
+    covers Windows inputs only is not broad.  ``gui/**`` and ``crates/**`` are
+    built whole by the wheel job, and ``packaging/**`` is thirteen files of
+    native-client packaging, so none of them has a negative below it.
+    """
+
+    patterns = smoke_paths("push")
+    for prefix in ("src", "tests", "contract", "scripts", ".github"):
+        assert f"{prefix}/**" not in patterns, f"{prefix}/**"
+    matched = [path for path in WINDOWS_NEGATIVE if any(matches(pattern, path) for pattern in patterns)]
+    assert matched == [], matched
+
+
+def test_every_windows_input_still_triggers_the_workflow() -> None:
+    patterns = smoke_paths("push")
+    missing = [path for path in WINDOWS_POSITIVE if not any(matches(pattern, path) for pattern in patterns)]
+    assert missing == [], missing
+
+
+def test_every_active_tier1_test_still_triggers_the_workflow() -> None:
+    """Each real W1 test path: a change to it must reach the Windows runner."""
+
+    patterns = smoke_paths("push")
+    tier = [
+        line.strip()
+        for line in (ROOT / "scripts/ci/windows/tier1-tests.txt").read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+    assert len(tier) >= 6, tier
+    missing = [path for path in tier if not any(matches(pattern, path) for pattern in patterns)]
+    assert missing == [], missing
+
+
+def test_paths_unrelated_to_windows_no_longer_trigger_the_workflow() -> None:
+    patterns = smoke_paths("push")
+    triggered = [path for path in WINDOWS_NEGATIVE if any(matches(pattern, path) for pattern in patterns)]
+    assert triggered == [], triggered
+
+
+def test_the_pull_request_205_change_does_not_trigger_the_workflow() -> None:
+    """The measured case: two org-membership guard tests ran windows-smoke for nothing."""
+
+    patterns = smoke_paths("pull_request")
+    assert [path for path in ORG_GUARD_TESTS if any(matches(pattern, path) for pattern in patterns)] == []
+
+
+def test_the_windows_workflow_keeps_its_manual_entry_and_every_job() -> None:
+    value = document()
+    events = trigger(value)
+    assert set(events) == {"pull_request", "push", "workflow_dispatch"}
+    assert "paths" not in (events["workflow_dispatch"] or {})
+    assert set(jobs(value)) == {"build-wheel", "w1-x64", "smoke-x64", "smoke-arm", "windows-smoke-summary"}
 
 
 def test_rejected_files_are_not_admitted() -> None:
@@ -632,7 +791,7 @@ def test_suite_jobs_runners_timeouts_and_wave_budget() -> None:
         install_step = next(
             item for item in steps(all_jobs[job_name]) if item.get("name") == "Install the editable test environment"
         )
-        assert "HYPRIAL_BUILD_NATIVE" not in (install_step.get("env") or {})
+        assert "MOBE_BUILD_NATIVE" not in (install_step.get("env") or {})
 
 
 def test_suite_env_uploads_pwsh_and_sensitive_text() -> None:
@@ -770,7 +929,7 @@ def test_suite_legs_import_the_native_module_before_waves() -> None:
         assert "env" not in check
         lines = [line.strip() for line in str(check["run"]).splitlines() if line.strip()]
         assert lines == [
-            '.venv\\Scripts\\python.exe -c "import hyprial._core.actors as m; '
+            '.venv\\Scripts\\python.exe -c "import mobe._core.actors as m; '
             'assert m.ENGINE_ABI_VERSION == 1, m.ENGINE_ABI_VERSION; print(m.__file__)"',
             "$code = $LASTEXITCODE",
             "exit $code",

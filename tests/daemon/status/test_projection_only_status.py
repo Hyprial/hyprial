@@ -8,8 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.messaging.status.refresh import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.messaging.status.refresh import (
     CoalescedRefreshAuthority,
 )
 from tests.shell.diagnostics.test_ps_status_snapshot import (

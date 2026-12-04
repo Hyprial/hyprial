@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AdapterInstanceRef,
     AudienceSnapshot,
     AuthorizedChatTarget,
@@ -20,8 +20,8 @@ from hyprial.daemon.impl.adapters.contracts import (
     VerifiedCallbackRequest,
     freeze_json_v1,
 )
-from hyprial.daemon.impl.adapters import weixin as weixin_provider
-from hyprial.daemon.impl.adapters.weixin import (
+from mobe.core.edge.adapters.platform import weixin as weixin_provider
+from mobe.core.edge.adapters.platform.weixin import (
     WeixinCredentials,
     WeixinProtocolError,
     WeixinRuntime,

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.cells.structure import (
+from mobe.core.domain.cells.structure import (
     HopEnd,
     HopToFailOpen,
     HopToMember,
@@ -263,7 +263,7 @@ def test_next_hop_on_the_reserved_label_takes_the_first_connection() -> None:
 
 
 def test_cell_push_targets_take_the_user_connections_in_document_order() -> None:
-    from hyprial.daemon.impl.cells.structure import cell_push_targets
+    from mobe.core.domain.cells.structure import cell_push_targets
 
     structure = parse_structure(structure_cell(
         (("im", "adapter"), ("ops", "adapter")),
@@ -279,7 +279,7 @@ def test_cell_push_targets_take_the_user_connections_in_document_order() -> None
 
 
 def test_cell_push_targets_default_to_every_adapter_member_without_a_user_row() -> None:
-    from hyprial.daemon.impl.cells.structure import cell_push_targets
+    from mobe.core.domain.cells.structure import cell_push_targets
 
     structure = parse_structure(structure_cell((("im", "adapter"), ("ops", "adapter"))))
     assert cell_push_targets(structure) == (PushTarget("im"), PushTarget("ops"))
@@ -287,7 +287,7 @@ def test_cell_push_targets_default_to_every_adapter_member_without_a_user_row() 
 
 
 def test_cell_push_targets_refuse_a_cell_with_a_harness_member() -> None:
-    from hyprial.daemon.impl.cells.structure import cell_push_targets
+    from mobe.core.domain.cells.structure import cell_push_targets
 
     structure = parse_structure(structure_cell((("a", "harness"), ("im", "adapter"))))
     with pytest.raises(TypeError):

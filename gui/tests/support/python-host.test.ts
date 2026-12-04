@@ -32,33 +32,33 @@ async function start(options: Partial<PythonHostOptions> = {}): Promise<PythonHo
 }
 
 describe('the host environment and arguments', () => {
-  it('carries the secrets only in the environment and drops every HYPRIAL_ variable of the caller', () => {
+  it('carries the secrets only in the environment and drops every MOBE_ variable of the caller', () => {
     const env = hostEnvironment(
       { ...BASE, handoffPath: '/tmp/launch.url', launchTtlMs: 5000 },
       'grant-value',
-      { HYPRIAL_GUI_PRINCIPAL: 'user:leaked', HYPRIAL_HOME: '/home/leaked', PATH: '/bin' },
+      { MOBE_GUI_PRINCIPAL: 'user:leaked', MOBE_HOME: '/home/leaked', PATH: '/bin' },
     );
     expect(env).toMatchObject({
       PATH: '/bin',
-      HYPRIAL_GUI_BACKEND_DRIVER: 'daemon',
-      HYPRIAL_GUI_UPSTREAM_TOKEN: 'upstream-secret-never-for-argv',
-      HYPRIAL_GUI_LAUNCH_GRANT: 'grant-value',
-      HYPRIAL_GUI_PRINCIPAL: 'user:owner',
-      HYPRIAL_NODE_ID: 'node',
-      HYPRIAL_GUI_HANDOFF_PATH: '/tmp/launch.url',
-      HYPRIAL_GUI_LAUNCH_TTL_MS: '5000',
+      MOBE_GUI_BACKEND_DRIVER: 'daemon',
+      MOBE_GUI_UPSTREAM_TOKEN: 'upstream-secret-never-for-argv',
+      MOBE_GUI_LAUNCH_GRANT: 'grant-value',
+      MOBE_GUI_PRINCIPAL: 'user:owner',
+      MOBE_NODE_ID: 'node',
+      MOBE_GUI_HANDOFF_PATH: '/tmp/launch.url',
+      MOBE_GUI_LAUNCH_TTL_MS: '5000',
     });
-    expect(env.HYPRIAL_HOME).toBeUndefined();
+    expect(env.MOBE_HOME).toBeUndefined();
     expect(hostArguments(BASE, '/dist').join(' ')).not.toMatch(/secret|grant-value/);
   });
 
   it('leaves the principal out for an anonymous bootstrap and refuses a root together with a live upstream', () => {
     const anonymous = { kind: 'anonymous-bootstrap', owner: null, node: null, actor: null } as const;
     const env = hostEnvironment({ ...BASE, principal: anonymous }, 'g', {});
-    expect(env.HYPRIAL_GUI_PRINCIPAL).toBeUndefined();
-    expect(env.HYPRIAL_NODE_ID).toBeUndefined();
+    expect(env.MOBE_GUI_PRINCIPAL).toBeUndefined();
+    expect(env.MOBE_NODE_ID).toBeUndefined();
     expect(hostArguments({ ...BASE, liveUpstream: 'http://127.0.0.1:5173' }, undefined)).toEqual([
-      '-m', 'hyprial.shell.impl.gui.host', 'serve', '--port', '0', '--live-upstream', 'http://127.0.0.1:5173',
+      '-m', 'mobe.gui.host', 'serve', '--port', '0', '--live-upstream', 'http://127.0.0.1:5173',
     ]);
     expect(() => hostArguments({ ...BASE, root: '/dist', liveUpstream: 'http://127.0.0.1:5173' }, '/dist')).toThrow(/not both/);
     expect(hostArguments(BASE, '/dist')).not.toContain('--dev-tools');
@@ -90,7 +90,7 @@ describe('a started Python host', () => {
     const host = await start({ liveUpstream: dev.origin });
     const health = await (await fetch(`${host.origin}/__gui/healthz`)).json() as Record<string, unknown>;
     expect(health.mode).toBe('development');
-    expect(await (await fetch(`${host.origin}/`)).text()).toBe('<!doctype html><title>Hyprial</title>');
+    expect(await (await fetch(`${host.origin}/`)).text()).toBe('<!doctype html><title>mobe</title>');
     expect((await fetch(`${host.origin}/missing.js`)).status).toBe(404);
   });
 

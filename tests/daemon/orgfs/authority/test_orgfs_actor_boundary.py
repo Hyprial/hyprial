@@ -19,18 +19,18 @@ import time
 
 import pytest
 
-from hyprial.kernel import ActorCell
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.daemon.impl.orgfs.api import ChangeEvent, OrgFsError
-from hyprial.daemon.impl.orgfs.storage.blob_authority import BlobAuthority
-from hyprial.daemon.impl.orgfs.storage.blobs import BlobError
-from hyprial.daemon.impl.orgfs.docs import LocalOrgFs
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.orgfs.composition.vocabulary import (
+from mobe.kernel import ActorCell
+from mobe.core.engine import AdmissionResult
+from mobe.core.edge.adapters.storage.replicated_spaces.api import ChangeEvent, OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.storage.blob_authority import BlobAuthority
+from mobe.core.edge.adapters.storage.replicated_spaces.storage.blobs import BlobError
+from mobe.core.edge.adapters.storage.replicated_spaces.docs import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.vocabulary import (
     _DirectoryCommand,
     _SpaceResourceHandle,
     _DirectoryEffect)
-from hyprial.daemon.impl.transport import TransportSample
+from mobe.core.edge.adapters.transport.transport import TransportSample
 
 
 def test_watchers_run_after_space_authority_lock_is_released() -> None:
@@ -92,7 +92,7 @@ def test_committed_watcher_effects_keep_space_commit_order() -> None:
 
 
 def test_effect_lane_overload_rejects_mutation_before_commit(monkeypatch) -> None:
-    monkeypatch.setattr('hyprial.daemon.impl.orgfs.document.effects._FACADE_EFFECT_CAPACITY', 1)
+    monkeypatch.setattr('mobe.core.edge.adapters.storage.replicated_spaces.document.effects._FACADE_EFFECT_CAPACITY', 1)
     facade = LocalOrgFs()
     space = facade.create_space("bounded effects")
     callback_started = threading.Event()

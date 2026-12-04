@@ -15,8 +15,8 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
-from hyprial.identity.impl.device import transport_credential as credential_module
-from hyprial.identity.interface import (
+from mobe.core.domain.cells.kinds.user.device import transport_credential as credential_module
+from mobe.identity.interface import (
     DeviceRecord,
     TransportCredentialError,
     binding_claims,

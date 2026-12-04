@@ -21,11 +21,11 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.cells.ports import CellIdentity
-from hyprial.daemon.impl.cells.runtime import CellCache, CellRuntime
-from hyprial.daemon.impl.composition.cells.spaces import CellSpaces
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.identity import org_space_name
+from mobe.core.domain.cells.ports import CellIdentity
+from mobe.core.domain.cells.runtime import CellCache, CellRuntime
+from mobe.core.app.composition.cells.spaces import CellSpaces
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.identity import org_space_name
 
 ORG = "group-acme"
 RETIRED_GRAPH_ID = "c.zr6keg3asjepe2gyxaxj7cebt4"
@@ -37,8 +37,8 @@ RETIRED_GRAPH_DOCUMENT = (
     '"name":"nightly","params":{"pac.definition":{"digest":"sha256:'
     + "ab" * 32
     + '","name":"nightly","onFailure":"stop",'
-    '"schema":"hyprial-pac-graph-definition/v1","specification":"{}"}},'
-    '"permissions":{},"retired":false,"revision":1,"schema":"hyprial-cell/v1",'
+    '"schema":"mobe-pac-graph-definition/v1","specification":"{}"}},'
+    '"permissions":{},"retired":false,"revision":1,"schema":"mobe-cell/v1",'
     '"scope":{"kind":"owner","org":null},"updatedAtMs":1001}'
 )
 
@@ -48,7 +48,7 @@ RETIRED_ROUTINE_DOCUMENT = (
     '{"authority":"user:alice","binding":{"type":"keyed","value":"agent-default"},'
     '"cellId":"c.b3oddul6ywwufr6qiwpmtc4o6a","kind":"routine","members":[],'
     '"name":"","params":{"routines.agentDefault":{"enabled":true,"interval":"30m"}},'
-    '"permissions":{},"retired":false,"revision":2,"schema":"hyprial-cell/v1",'
+    '"permissions":{},"retired":false,"revision":2,"schema":"mobe-cell/v1",'
     '"scope":{"kind":"org","org":null},"updatedAtMs":1002}'
 )
 
@@ -59,7 +59,7 @@ RETIRED_CONVERSATION_DOCUMENT = (
     '"cellId":"c.olj5bkoknqoarljer7i6t24jzq","kind":"conversation","members":'
     '[{"ref":"agent:alice:mac:a","role":"member"},{"ref":"agent:alice:mac:b",'
     '"role":"member"}],"name":"conv-1","params":{},"permissions":{},'
-    '"retired":false,"revision":1,"schema":"hyprial-cell/v1",'
+    '"retired":false,"revision":1,"schema":"mobe-cell/v1",'
     '"scope":{"kind":"owner","org":null},"updatedAtMs":0}'
 )
 

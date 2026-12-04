@@ -20,9 +20,9 @@ from collections.abc import Mapping
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.org.network.status.view import device_view
-from hyprial.daemon.impl.request_catalog.org.network_specs import _NETWORK_RESULT
-from hyprial.identity import DirectoryDevice
+from mobe.core.domain.cells.kinds.org.network.status.view import device_view
+from mobe.core.edge.api.request_catalog.org.network_specs import _NETWORK_RESULT
+from mobe.identity import DirectoryDevice
 
 PUBLIC_KEY = base64.b64encode(bytes(range(1, 33))).decode("ascii")
 KEY_ID = "x25519:" + hashlib.sha256(bytes(range(1, 33))).hexdigest()[:32]
@@ -163,7 +163,7 @@ def test_what_the_daemon_renders_from_a_real_row_is_a_valid_result() -> None:
 def test_the_published_example_stays_valid() -> None:
     """The contract example must not drift from what the daemon really answers."""
 
-    from hyprial.daemon.impl.request_catalog.org.management_examples import (
+    from mobe.core.edge.api.request_catalog.org.management_examples import (
         ORG_MANAGEMENT_EXAMPLES,
     )
 

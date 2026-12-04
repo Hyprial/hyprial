@@ -17,7 +17,7 @@
 7. B5 — PASS。test_offer_coordinator_head_is_held_without_blocking_others（actor_mode=True 生产 offer coordinator）、test_reclaimed_row_is_not_revived、test_waiting_row_expires_without_dispatch_or_resend、test_window_shrink_and_release_re_evaluates、test_budget_is_shared_across_different_senders 均通过。
 8. B6 — PASS。views.py 改为 inbox 行 + `governs` − `admitted_message_ids`；read.py 加 `fetched_at_ms IS NULL`；ack（retry.py）与 TTL prune（projection.py）调用 `forget`；三条红测试转绿。
 9. T17 — PASS（附注）。test_real_composition_passes_one_link_admission_to_both_owners 走真实 `DaemonApplication._start_runtime`，断言 coordinator 的 `service_options["link_admission"]` 与 bridge 的 `link_admission` 均 `is app.link_admission`。未断言「进程内只有一个 LinkAdmission 实例」，但两处默认只在传入 None 时触发、而两处都拿到了同一对象，等价成立，接受。
-10. 测试替身移出产品 — PASS（附注）。`git grep -n "admit_send\|settle_hint" -- src/hyprial/daemon/impl/dispatch src/hyprial/daemon/impl/runtime src/hyprial/daemon/impl/inbox` 无输出；替身在 tests/support/links/gate.py；读取处打 `link.e2e_permissive_gate` warn。
+10. 测试替身移出产品 — PASS（附注）。`git grep -n "admit_send\|settle_hint" -- src/mobe/core/domain/messaging/dispatch src/mobe/core/app/runtime src/mobe/core/domain/messaging/inbox` 无输出；替身在 tests/support/links/gate.py；读取处打 `link.e2e_permissive_gate` warn。
 
 ## 本次附加检查
 
@@ -29,7 +29,7 @@
 - 裁定 26/54 — PASS。未绑定：ingress 接收（ingress_refusal 返回 None）、dispatch 持有（dispatch_admitted 返回 False），与 54 的「发送方 hold，接收方不派发」一致；WP4 未触碰发送路径，无矛盾。
 - 裁定 37 — PASS。`user:` 目标与发送方均不受管（matrix 中 `(A, user:op) -> False`、`(user:op, B) -> False`）。
 - 裁定 38 — PASS。`git grep -n "def link_governed" -- src` 仅 dispatch/admission.py 一处。
-- ports.py 未改（`git diff 195d49f01 HEAD -- src/hyprial/daemon/impl/links/ports.py` 为空）。
+- ports.py 未改（`git diff 195d49f01 HEAD -- src/mobe/core/app/links/ports.py` 为空）。
 - 焦点：`uv run --extra test pytest tests/daemon/dispatch tests/daemon/delivery tests/daemon/links tests/daemon/ipc/error -q` → 393 passed。证据声称的 `tests/daemon/links tests/daemon/inbox tests/daemon/delivery tests/daemon/dispatch` → 514 passed，复现。
 - 全量 daemon：`uv run --extra test pytest tests/daemon -q` → 5 failed, 6448 passed, 5 skipped, 5 xfailed, 1 xpassed, 1 error（18:23）。逐条判定：
   - pi controlled_loader t04-t06：dev 既有红。
@@ -50,7 +50,7 @@
 
 ## 集成者在合并时补（WP2 前置，不作拒绝理由）
 
-LinkAdmission（src/hyprial/daemon/impl/dispatch/admission.py）现状：`governs(sender, recipient)` 已存在（189 行起）；`internal_actors` 与 `gate` 只读属性不存在（只有私有 `_internal_actors`、`_gate` 与 `bound`）。在 `bound` 属性后补：
+LinkAdmission（src/mobe/core/domain/messaging/dispatch/admission.py）现状：`governs(sender, recipient)` 已存在（189 行起）；`internal_actors` 与 `gate` 只读属性不存在（只有私有 `_internal_actors`、`_gate` 与 `bound`）。在 `bound` 属性后补：
 
 ```python
     @property

@@ -164,7 +164,7 @@ def test_scan_is_deterministic(report: dict[str, object]) -> None:
 
 def test_every_site_has_owner_context_and_roles(report: dict[str, object]) -> None:
     for site in report["sites"]:
-        assert site["path"].startswith("src/hyprial/")
+        assert site["path"].startswith("src/mobe/")
         assert site["line"] >= 1
         assert site["roles"], f"unattributed site: {site}"
         assert set(site["roles"]) <= {"cli", "daemon", "worker", "mcp"}
@@ -175,16 +175,24 @@ def test_every_site_has_owner_context_and_roles(report: dict[str, object]) -> No
 
 
 def test_undelivered_sink_files_match_p1_scope(report: dict[str, object]) -> None:
-    paths = sorted(
-        {
-            site["path"]
-            for site in report["sites"]
-            if site["kind"] == "undelivered_sink"
-        }
-    )
-    assert len(paths) == 11
-    assert all(path.startswith("src/hyprial/daemon/") or
-               path.startswith("src/hyprial/identity/") for path in paths)
+    paths = {
+        site["path"]
+        for site in report["sites"]
+        if site["kind"] == "undelivered_sink"
+    }
+    assert paths == {
+        "src/mobe/core/app/processes/process_owner.py",
+        "src/mobe/core/app/state_persistence/authority.py",
+        "src/mobe/core/domain/cells/kinds/agent/actor/_core.py",
+        "src/mobe/core/domain/messaging/inbox/actor/coordinator.py",
+        "src/mobe/core/domain/messaging/user_delivery/actor.py",
+        "src/mobe/core/domain/messaging/user_delivery/ledger_actor.py",
+        "src/mobe/core/domain/pac/graphs/authority/__init__.py",
+        "src/mobe/core/edge/adapters/platform/lark/outbound/gateway.py",
+        "src/mobe/core/edge/adapters/transport/network/routing/session_route_coordinator.py",
+        "src/mobe/core/runtime/harness/actor/actor.py",
+        "src/mobe/core/runtime/harness/session_actor/actor.py",
+    }
 
 
 def test_subscripted_generic_lane_constructions_are_recorded() -> None:
@@ -207,7 +215,7 @@ def test_subscripted_generic_lane_constructions_are_recorded() -> None:
 def test_agent_actor_lanes_come_from_the_injected_host(
     report: dict[str, object],
 ) -> None:
-    path = "src/hyprial/identity/impl/agents/actor/_core.py"
+    path = "src/mobe/core/domain/cells/kinds/agent/actor/_core.py"
     assert not [
         site for site in report["sites"]
         if site["path"] == path and site["kind"] == "effect_lane_generic"
@@ -247,7 +255,7 @@ def test_effect_site_extraction_contract(report: dict[str, object]) -> None:
 def test_cross_file_state_effects_is_t2() -> None:
     source = (
         REPO_ROOT
-        / "src/hyprial/identity/impl/agents/actor/_generation_ops.py"
+        / "src/mobe/core/domain/cells/kinds/agent/actor/_generation_ops.py"
     ).read_text(encoding="utf-8")
     tree = ast.parse(source)
     aliases: set[str] = set()

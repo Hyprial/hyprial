@@ -91,10 +91,10 @@ def scan_bypasses(src_root: Path) -> tuple[Bypass, ...]:
         service_symbols = {"InboxService"}
         service_modules: set[str] = set()
         service_providers = {
-                "hyprial.inbox",
-                "hyprial.daemon",
-                "hyprial.daemon.impl.inbox",
-                "hyprial.daemon.impl.inbox.service",
+                "mobe.inbox",
+                "mobe.daemon",
+                "mobe.core.domain.messaging.inbox",
+                "mobe.core.domain.messaging.inbox.service",
         }
         package = module_name(label)
         if not label.endswith('/__init__.py'):
@@ -108,7 +108,7 @@ def scan_bypasses(src_root: Path) -> tuple[Bypass, ...]:
                 for alias in node.names:
                     if alias.name == "InboxService":
                         service_symbols.add(alias.asname or alias.name)
-            elif isinstance(node, ast.ImportFrom) and module == 'hyprial.daemon.impl.inbox.actor.internal':
+            elif isinstance(node, ast.ImportFrom) and module == 'mobe.core.domain.messaging.inbox.actor.internal':
                 for alias in node.names:
                     if alias.name == '_ActorOwnedInboxService':
                         service_symbols.add(alias.asname or alias.name)
@@ -251,7 +251,7 @@ def scan_bypasses(src_root: Path) -> tuple[Bypass, ...]:
                     for alias in node.names:
                         bound_by_scope[scope].add(alias.asname or alias.name.split('.')[0])
         for alias, providers in imports.items():
-            if providers == [('hyprial.biz', 'RoutineService')]:
+            if providers == [('mobe.biz', 'RoutineService')]:
                 routine_aliases.add(alias)
         for node in ast.walk(tree):
             if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):

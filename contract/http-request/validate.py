@@ -20,8 +20,8 @@ CONTRACT = Path(__file__).with_name("http-contract.v1.json")
 from jsonschema import Draft202012Validator  # noqa: E402
 from jsonschema.exceptions import SchemaError  # noqa: E402
 
-from hyprial.kernel import LEGACY_KEBAB_CODES  # noqa: E402
-from hyprial.shell.impl.request_http.errors import (  # noqa: E402
+from mobe.kernel import LEGACY_KEBAB_CODES  # noqa: E402
+from mobe.core.edge.api.request_http.errors import (  # noqa: E402
     RETRYABLE_CODES,
     STATUS_BY_CODE,
 )
@@ -66,9 +66,9 @@ def problems(document: dict) -> list[str]:
         if not isinstance(enum, list) or set(enum) != set(LEGACY_KEBAB_CODES):
             issues.append("errorEnvelope legacy enum differs from LEGACY_KEBAB_CODES")
     headers = document.get("headers", {})
-    if headers.get("catalogDigest") != "X-Hyprial-Catalog-Digest":
+    if headers.get("catalogDigest") != "X-Mobe-Catalog-Digest":
         issues.append("catalog digest header changed")
-    if headers.get("requestId") != "X-Hyprial-Request-Id":
+    if headers.get("requestId") != "X-Mobe-Request-Id":
         issues.append("request id header changed")
     if "OPTIONS /readyz|/daemon/request|/daemon/request/<method>" not in document.get("endpoints", {}):
         issues.append("protected GET preflight is not declared")

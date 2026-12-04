@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.probe import (
+from mobe.core.runtime.harness.probe import (
     ProbeRun,
     RuntimeProber,
     _subprocess_runner,
@@ -16,7 +16,7 @@ from hyprial.daemon.impl.harnesses.probe import (
     classify_run,
     probe_combinations,
 )
-from hyprial.identity import RuntimeCapabilityStore
+from mobe.identity import RuntimeCapabilityStore
 
 OWNER = "owner-key-1"
 
@@ -109,7 +109,7 @@ def test_classify_run_generic_failure() -> None:
 
 
 def test_subprocess_runner_reports_missing_command() -> None:
-    run = _subprocess_runner(("hyprial-definitely-not-a-real-binary",), 1.0)
+    run = _subprocess_runner(("mobe-definitely-not-a-real-binary",), 1.0)
     assert run.exit_code is None
     assert run.timed_out is False
     assert "command not found" in run.output

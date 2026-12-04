@@ -96,7 +96,7 @@ SHA/tree，再释放实现节点；本文中的 A 接口、schema 与摘要在�
 
 准备阶段曾在隔离 tmp home/state 上跑过一次性探针：
 
-- 启动 `uv run python -m hyprial.cli daemon run`（pid 86225）；
+- 启动 `uv run python -m mobe.cli daemon run`（pid 86225）；
 - `ping` 返回 `version=0.5.5.2`、`nodeId=h01-node`、`owner=h01-owner`、
   `phase=reconciled`；
 - 裸 IPC `link.list`/`link.stats` 成功，`link.add` 被 `SENDER_UNRESOLVED` 拒绝；
@@ -268,8 +268,8 @@ A 的校验还要保证：
   }
   ```
 - `export_openapi` 的每个 `POST /daemon/request/<method>` 增加
-  `x-hyprial-http-binding`（同上 JSON），并继续只在 `http_exposed=true` 时生成 path；
-  未暴露方法只在 `x-hyprial-methods` 中列出，不生成 path。
+  `x-mobe-http-binding`（同上 JSON），并继续只在 `http_exposed=true` 时生成 path；
+  未暴露方法只在 `x-mobe-methods` 中列出，不生成 path。
 - `contract/daemon-request/openapi.json` 重新生成；`contract/daemon-request/README.md`
   说明 `httpBinding` 是 HTTP 传输绑定，不是授权声明。
 - `link.list`/`link.stats` 增加
@@ -296,7 +296,7 @@ params: {"type":"object","properties":{},"additionalProperties":false}
 handler 读取：
 
 - 运行 daemon 的 `METHOD_REGISTRY.specs`（声明与绑定）；
-- `app.epoch`、`hyprial.__version__`、restore gate 状态；
+- `app.epoch`、`mobe.__version__`、restore gate 状态；
 - `READINESS_PROBES`（见下）；
 - **不**调用任何业务方法，不读取 inbox/links/PAC 等业务状态，不试调用方法。
 
@@ -392,13 +392,13 @@ READINESS_PROBES = {
 - `daemon.catalog` 进入 `request_catalog` 的 meta binding（与 `LINK_BINDINGS` 一起
   freeze），不进入 `MIGRATED_FAMILIES` 的旧 router 回退。
 - `_IPC_STATS_METHODS`/inventory/contract 测试同步；`daemon.catalog` 在
-  `openapi.json` 的 `x-hyprial-methods` 可见，但 `httpExposed=false`，没有 path。
+  `openapi.json` 的 `x-mobe-methods` 可见，但 `httpExposed=false`，没有 path。
 - `daemon.catalog` 本身不读取 `daemon_catalog()` 的 JSON 结果；它从同一个
   `METHOD_REGISTRY` 生成，避免两套声明。
 
 ### 6.3 本地投影的角色
 
-`hyprial.daemon.daemon_catalog()` 继续保留，但只用于：
+`mobe.daemon.daemon_catalog()` 继续保留，但只用于：
 
 - HTTP 进程启动时计算**声明对照摘要**；
 - 类型/契约测试的本地 fixture；
@@ -413,11 +413,11 @@ READINESS_PROBES = {
 ### 7.1 入口与生命周期
 
 ```sh
-uv run python -m hyprial.shell.impl.request_http serve --config /abs/path/request-http.json
+uv run python -m mobe.core.edge.api.request_http serve --config /abs/path/request-http.json
 ```
 
 - 前台进程，不 daemonize、不 fork、不启动/停止 daemon。
-- 只读 `--config` 的 JSON；不读 `HYPRIAL_HOME`、`HARNESS_STATE_DIR`、`HYPRIAL_OWNER`
+- 只读 `--config` 的 JSON；不读 `MOBE_HOME`、`HARNESS_STATE_DIR`、`MOBE_OWNER`
   来决定后端/身份（启动器可解析，但必须写进配置）。
 - stdout 为空；stderr 为 JSON lines；无 token、无 body、无 params。
 - 退出码：
@@ -430,7 +430,7 @@ uv run python -m hyprial.shell.impl.request_http serve --config /abs/path/reques
   - `1`：未预期异常。
 - 就绪不靠 stdout：`server.json` 是传输就绪契约；`/readyz` 是业务就绪契约。
 
-H-01 不新增 `hyprial http ...` CLI 命令族；模块入口是唯一启动面。若审核要求 CLI
+H-01 不新增 `mobe http ...` CLI 命令族；模块入口是唯一启动面。若审核要求 CLI
 命令，那是新增业务族的独立决定（D12）。
 
 ### 7.2 运行时描述文件
@@ -549,8 +549,8 @@ HTTP status 或 code 猜“未执行”；服务端按来源/阶段填值，不�
 - `data` 默认只透传 daemon 声明过的域数据，并按 catalog 的 `errors[].dataSchema`
   校验；`PRINCIPAL_MISMATCH` 只带 `{"field": "<param>"}`，不带 body 值；未声明/
   超限 data 丢弃。
-- 所有响应（成功/错误）带 `X-Hyprial-Request-Id` 和
-  `X-Hyprial-Catalog-Digest`。`X-Hyprial-Catalog-Digest` 是摘要的权威位置；
+- 所有响应（成功/错误）带 `X-Mobe-Request-Id` 和
+  `X-Mobe-Catalog-Digest`。`X-Mobe-Catalog-Digest` 是摘要的权威位置；
   `GET /daemon/request` body 的 `catalogDigest` 必须等于该头；POST 成功/错误 body
   不再重复 digest 字段，客户端以响应头为准。
 
@@ -574,7 +574,7 @@ HTTP status 或 code 猜“未执行”；服务端按来源/阶段填值，不�
    - 对每个方法计算 `httpContractDigest`（§12）；
    - `available`/`not-ready` 进入 route；`unsupported`/`disabled` 不进入；
    - 记录 `unsupported` 原因到 stderr（不把写方法自动暴露）。
-6. 校验 `ping.version == hyprial.__version__`、`nodeId/owner` 与配置 principal 一致；
+6. 校验 `ping.version == mobe.__version__`、`nodeId/owner` 与配置 principal 一致；
    失败 → 退出 3 `VERSION_MISMATCH`/`PRINCIPAL_CONFIG_MISMATCH`。
 7. bind `127.0.0.1:port`，生成 token，原子写 `server.json`，开始 accept。
 
@@ -743,7 +743,7 @@ POST 的 state 快照最多缓存 1 秒（`stateRefreshMs=1000`）：过期就�
   `disabled` 不出现。客户端只调用 `callable=true`；`not-ready` 只用于状态展示。
   `callable=false` 的入口即使被直接 POST，也只返回 503 `HTTP_NOT_READY` 或 404，
   不进入 handler。
-- `catalogDigest` 在目录 body 与 `X-Hyprial-Catalog-Digest` 响应头中必须相等；
+- `catalogDigest` 在目录 body 与 `X-Mobe-Catalog-Digest` 响应头中必须相等；
   POST 成功/错误 body 不重复该字段，以响应头为准。
 - `state`/`callable`/`reason`/`backend`/`principal` 是动态字段，不进入摘要。
 - `audience` 含 `local-operator` 是本片暴露的**必要条件**（route 过滤）；它不是授权
@@ -867,7 +867,7 @@ framing 规则（R5）：
   非数字/负数/超过 256 KiB → 400/413。
 - `Transfer-Encoding` 任意值 → 400；`TE`+`CL` 同时出现 → 400；重复/冲突的
   `Content-Length`（如 `1, 2`）→ 400；重复的 `Authorization`/`Origin`/`Host`/
-  `Content-Type`/`X-Hyprial-Catalog-Digest` → 400。
+  `Content-Type`/`X-Mobe-Catalog-Digest` → 400。
 - header 读取超时由 Uvicorn httptools protocol 的 timer 在 header 未完成时关闭连接；
   body 读取超时由 ASGI 层返回 408。`idleTimeoutSeconds` 接到 Uvicorn keep-alive
   timeout；响应仍声明 `Connection: close`。
@@ -889,15 +889,15 @@ framing 规则（R5）：
   - 实际响应（含错误）：`Access-Control-Allow-Origin: <origin>`、`Vary: Origin`；
   - 预检：`Access-Control-Allow-Methods: GET, POST, OPTIONS`、
     `Access-Control-Allow-Headers: Authorization, Content-Type,
-    X-Hyprial-Catalog-Digest`、`Access-Control-Max-Age: 600`；
-  - `Access-Control-Expose-Headers: X-Hyprial-Request-Id,
-    X-Hyprial-Catalog-Digest`，让浏览器读取关联/摘要头；
+    X-Mobe-Catalog-Digest`、`Access-Control-Max-Age: 600`；
+  - `Access-Control-Expose-Headers: X-Mobe-Request-Id,
+    X-Mobe-Catalog-Digest`，让浏览器读取关联/摘要头；
   - 永不设置 `Access-Control-Allow-Credentials`。
 - 预检覆盖 `/readyz`、`/daemon/request`、`/openapi.json`、
   `/daemon/request/<method>`；只校验 Origin/Host，不要求 Bearer，不调用 daemon。
   `/healthz` 是无自定义头的简单 GET，不要求预检。
-- 所有响应（含错误）带 `X-Hyprial-Request-Id` 和 `X-Hyprial-Catalog-Digest`；
-  `X-Hyprial-Catalog-Digest` 是摘要的权威位置。`GET /daemon/request` body 的
+- 所有响应（含错误）带 `X-Mobe-Request-Id` 和 `X-Mobe-Catalog-Digest`；
+  `X-Mobe-Catalog-Digest` 是摘要的权威位置。`GET /daemon/request` body 的
   `catalogDigest` 必须等于该头；POST 成功/错误 body 不带 digest 字段，客户端以响应头
   为准。测试对拍目录 body/header、POST header/目录 digest。
 - H-02 的独立 browser fetch 最小验证使用真实浏览器和真实 CORS；没有可用浏览器时
@@ -1119,9 +1119,9 @@ export class RequestHttpError extends Error {
 ```
 
 - 初始化时 `GET /daemon/request`，用 body 的 `catalogDigest` 与
-  `X-Hyprial-Catalog-Digest` 对拍；之后每个 POST 都以响应头 digest 为准。不一致抛
+  `X-Mobe-Catalog-Digest` 对拍；之后每个 POST 都以响应头 digest 为准。不一致抛
   `catalog-mismatch`，拒绝调用。
-- 每个 POST 带 `X-Hyprial-Catalog-Digest`；409 `CATALOG_MISMATCH` 不自动重试。
+- 每个 POST 带 `X-Mobe-Catalog-Digest`；409 `CATALOG_MISMATCH` 不自动重试。
 - `outcomeUnknown` 只由 `dispatch="unknown"` 决定，不由 HTTP status 或 code 推断。
 - `retryable` 必须同时满足：safe read（`mutates=false && retry=safe`）、status/code
   在瞬态许可（§11.2）、未取消且在总预算内。`dispatch=unknown`/`not-dispatched`
@@ -1142,7 +1142,7 @@ BLOCKED。不以 mock/fixture 代替真实 daemon。
 ### 14.1 Python 布局（≤7 文件/目录，≤1000 行/文件）
 
 ```text
-src/hyprial/shell/
+src/mobe/shell/
   impl/
     request_http/
       __init__.py      # serve(), RequestHttpConfig, 错误类型
@@ -1155,7 +1155,7 @@ src/hyprial/shell/
 ```
 
 7 个直接文件；依赖 `shell(4) → daemon(2)/kernel(0)`，只经公共面
-`hyprial.daemon`/`hyprial.kernel`；禁止 daemon.impl、shell.impl.cli；不 import
+`mobe.daemon`/`mobe.kernel`；禁止 daemon.impl、shell.impl.cli；不 import
 typer/rich；不新增根入口/console script。产品依赖新增并锁定
 `fastapi==0.162.0`、`uvicorn==0.54.0`、`httptools==0.9.0`；HTTP 入口模块导入时不
 急切加载 FastAPI/Uvicorn（有测试）。
@@ -1242,14 +1242,14 @@ tests/integration/request_http/
 ### 15.2 真实隔离 daemon + 真实 HTTP
 
 fixture：tmp `home`（settings owner）、`state`（daemon.sock）、`request-http`
-（server.json/lock）；env 固定 `HYPRIAL_HOME`/`HARNESS_STATE_DIR`/`HYPRIAL_NODE_ID`，
-移除 `HYPRIAL_OWNER`，`ZENOH_*=""`/`PEER_DISCOVERY=0`。
+（server.json/lock）；env 固定 `MOBE_HOME`/`HARNESS_STATE_DIR`/`MOBE_NODE_ID`，
+移除 `MOBE_OWNER`，`ZENOH_*=""`/`PEER_DISCOVERY=0`。
 
 步骤：
 
-1. `uv run python -m hyprial.cli daemon run`，等待 `ping`（记录 pid/version/node/owner/
+1. `uv run python -m mobe.cli daemon run`，等待 `ping`（记录 pid/version/node/owner/
    epoch/phase）。
-2. 显式 config 启动 `uv run python -m hyprial.shell.impl.request_http serve --config`；
+2. 显式 config 启动 `uv run python -m mobe.core.edge.api.request_http serve --config`；
    等 `server.json`；校验 endpoint 127.0.0.1、0600、digest、backend.epoch。
 3. `GET /healthz` 200；`GET /readyz` 200（phase serving）且 methods available。
 4. `GET /daemon/request`：包含 `link.list/stats/add/drop`；state、digest、identity
@@ -1290,7 +1290,7 @@ fixture：tmp `home`（settings owner）、`state`（daemon.sock）、`request-h
 12. **CORS**：真实浏览器（H-02）从 allowlist origin fetch；`/readyz`、`/daemon/request`
     与方法 POST 的预检；错误响应/暴露头实测；不允许 origin 403；无浏览器 BLOCKED。
 13. 关闭/单实例/崩溃：同 §15.1 + daemon 仍可 ping。
-14. 隔离断言：socket 在 tmp，不读 `~/.hyprial`，不触碰 Lark/凭据/生产 daemon；
+14. 隔离断言：socket 在 tmp，不读 `~/.mobe`，不触碰 Lark/凭据/生产 daemon；
     按 PID 清理。
 
 ### 15.3 全量与未测

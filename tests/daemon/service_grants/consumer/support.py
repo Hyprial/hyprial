@@ -19,14 +19,14 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
-from hyprial.daemon.impl.org.network.device_key import ensure_encryption_key
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.org.network.state import add_left_org
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.service_connect import ServiceManager
-from hyprial.daemon.impl.service_grants import ServiceGrantService
-from hyprial.identity import DEVICE_RECORD_RELPATH, DeviceRecord, DirectoryDevice, write_device_record
-from hyprial.kernel import atomic_json_write, write_private_file_atomic
+from mobe.core.domain.cells.kinds.org.network.device_key import ensure_encryption_key
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.domain.cells.kinds.org.network.state import add_left_org
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.services.service_connect import ServiceManager
+from mobe.core.domain.cells.service_grants import ServiceGrantService
+from mobe.identity import DEVICE_RECORD_RELPATH, DeviceRecord, DirectoryDevice, write_device_record
+from mobe.kernel import atomic_json_write, write_private_file_atomic
 
 from tests.daemon.service_connect.support import ManualScheduler
 

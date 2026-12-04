@@ -19,15 +19,15 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import ipc_errors
-from hyprial.identity.impl.users.home import UserHomeError, ensure_user_home
-from hyprial.identity.impl.users.store._base import (
+from mobe.kernel import ipc_errors
+from mobe.core.domain.cells.kinds.user.users.home import UserHomeError, ensure_user_home
+from mobe.core.domain.cells.kinds.user.users.store._base import (
     USER_EXISTS,
     USER_OWNER_FORBIDDEN,
     USER_OWNER_REQUIRED,
     UserStoreError,
 )
-from hyprial.identity.impl.users.store._store import (
+from mobe.core.domain.cells.kinds.user.users.store._store import (
     UserStore,
     )
 
@@ -43,7 +43,7 @@ def home(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def store(tmp_path: Path, home: Path):
-    users = UserStore(tmp_path / "state" / "users.sqlite3", hyprial_home=home)
+    users = UserStore(tmp_path / "state" / "users.sqlite3", mobe_home=home)
     try:
         yield users
     finally:
@@ -97,7 +97,7 @@ def test_the_table_refuses_the_forbidden_shapes_even_past_the_code(
 
 
 def test_a_member_key_is_the_owner_slug(store: UserStore) -> None:
-    from hyprial.identity.impl.identity_slug import identity_slug
+    from mobe.core.app.identity.impl.identity_slug import identity_slug
 
     user = store.add_user(kind="member", owner=OWNER, confirmed_by="allen")
 
@@ -254,7 +254,7 @@ def test_a_symlinked_users_root_is_refused_and_nothing_is_recorded(
 
 
 def test_a_symlinked_user_directory_is_refused(tmp_path: Path, home: Path) -> None:
-    from hyprial.identity.impl.users.store._base import User
+    from mobe.core.domain.cells.kinds.user.users.store._base import User
 
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir(mode=0o700)
@@ -283,7 +283,7 @@ def test_a_loosened_home_directory_is_refused(home: Path, store: UserStore) -> N
 
 
 def test_a_traversal_key_is_refused_before_any_directory(home: Path) -> None:
-    from hyprial.identity.impl.users.store._base import User
+    from mobe.core.domain.cells.kinds.user.users.store._base import User
 
     user = User("..", "guest", None, "x", None, None, "t", 1, 1)
 
@@ -341,7 +341,7 @@ def test_ensure_user_home_writes_profile_without_o_nofollow(
     home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import json
-    from hyprial.identity.impl.users.store._base import User
+    from mobe.core.domain.cells.kinds.user.users.store._base import User
 
     monkeypatch.delattr(os, "O_NOFOLLOW", raising=False)
     first = User("guest-a1b2c3d4", "guest", None, "初值", None, None, "t", 1, 1000)

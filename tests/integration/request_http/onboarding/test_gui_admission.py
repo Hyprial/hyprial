@@ -23,28 +23,28 @@ import urllib.request
 
 import pytest
 
-from hyprial import __version__
-from hyprial.daemon.impl.application.onboarding import gui_host
-from hyprial.daemon.impl.application.onboarding.bootstrap.dispatcher import (
+from mobe import __version__
+from mobe.core.app.application.onboarding import gui_host
+from mobe.core.app.application.onboarding.bootstrap.dispatcher import (
     BOOTSTRAP_CALLABLE_METHODS,
 )
-from hyprial.daemon.impl.application.onboarding.gui_host import (
+from mobe.core.app.application.onboarding.gui_host import (
     DISABLED_METHODS,
     GuiRuntimeHost,
     METHODS,
     SERVING_ONLY_METHODS,
 )
-from hyprial.kernel import (
+from mobe.kernel import (
     DaemonRequestError,
     canonical_user_uri,
     ipc_errors,
 )
-from hyprial.shell.impl.request_http.config import (
+from mobe.core.edge.api.request_http.config import (
     DEFAULT_BUDGETS,
     RequestHttpConfig,
     _budgets,
 )
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 
 
 def _home(tmp_path: Path, *, owner: str | None) -> Path:
@@ -116,7 +116,7 @@ def test_serving_projects_the_account_surface_and_forwards_all_of_it(
     """F2-v4: no local onboarding port; the account surface is the daemon's."""
 
     home = _home(tmp_path, owner="serving-owner")
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     state = tmp_path / "state"
     state.mkdir(mode=0o700)
     recorder = _RecordingDaemon(ping=_ping_answer(), catalog=_account_catalog())
@@ -163,7 +163,7 @@ def test_serving_projects_the_account_surface_and_forwards_all_of_it(
 
 def test_host_refuses_wrong_socket_and_a_symlinked_home(tmp_path, monkeypatch):
     home = _home(tmp_path, owner="serving-owner")
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setattr(gui_host, "daemon_request_once", _serving_daemon("serving-owner"))
     host = GuiRuntimeHost(home)
     try:
@@ -186,7 +186,7 @@ def test_host_refuses_wrong_socket_and_a_symlinked_home(tmp_path, monkeypatch):
 
 def test_legacy_four_method_freeze_and_disabled_methods(tmp_path, monkeypatch):
     home = _home(tmp_path, owner="serving-owner")
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     assert len(METHODS) == 4
     assert DISABLED_METHODS == {
         "onboarding.device.ensure",
@@ -236,7 +236,7 @@ def test_loopback_http_requires_the_gui_host(tmp_path):
         source=home,
         principal_kind="local-gui",
     )
-    from hyprial.shell.impl.request_http.server import StartupRefusal
+    from mobe.core.edge.api.request_http.server import StartupRefusal
 
     with pytest.raises(StartupRefusal) as refused:
         RequestHttpServer(config, request_once=lambda *args, **kwargs: {})
@@ -258,7 +258,7 @@ def test_serving_child_publishes_the_canonical_actor_the_session_host_compares(
 
     owner = "serving-owner"
     home = _home(tmp_path, owner=owner)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     state = tmp_path / "state"
     state.mkdir(mode=0o700)
     actor = canonical_user_uri(owner)
@@ -306,7 +306,7 @@ def test_serving_child_refuses_a_missing_or_foreign_actor(
 
     owner = "serving-owner"
     home = _home(tmp_path, owner=owner)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     state = tmp_path / "state"
     state.mkdir(mode=0o700)
     monkeypatch.setattr(gui_host, "daemon_request_once", _serving_daemon(owner))
@@ -401,7 +401,7 @@ def _ping_answer(owner: str = "serving-owner") -> dict:
 def _serving_daemon(owner: str = "serving-owner") -> _RecordingDaemon:
     """A serving daemon that answers its ping and its whole declared catalog."""
 
-    from hyprial.daemon import daemon_catalog
+    from mobe.daemon import daemon_catalog
 
     catalog = {
         "schemaVersion": 1,
@@ -418,7 +418,7 @@ def _serving_daemon(owner: str = "serving-owner") -> _RecordingDaemon:
 
 def _serving_host(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: str = "serving-owner"):
     home = _home(tmp_path, owner=owner)
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     state = tmp_path / "state"
     state.mkdir(mode=0o700)
     actor = canonical_user_uri(owner)
@@ -571,7 +571,7 @@ def test_serving_host_never_opens_the_onboarding_journal(
     still opened the onboarding store locally.
     """
 
-    from hyprial.daemon.impl.onboarding.operations.service import OperationService
+    from mobe.core.app.onboarding.operations.service import OperationService
 
     def forbidden(*_args: Any, **_kwargs: Any):
         raise AssertionError(
@@ -581,7 +581,7 @@ def test_serving_host_never_opens_the_onboarding_journal(
     monkeypatch.setattr(OperationService, "open", forbidden)
 
     home = _home(tmp_path, owner="serving-owner")
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     state = tmp_path / "state"
     state.mkdir(mode=0o700)
     recorder = _RecordingDaemon(ping=_ping_answer(), catalog=_account_catalog())

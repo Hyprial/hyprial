@@ -1,4 +1,4 @@
-"""WP5-B: the interactive Codex thread gets the harness-bridge MCP surface.
+"""WP5-B: the interactive Codex thread gets the mobe MCP surface.
 
 Mounting is app-server level (step-0 probe, wp5b.md section 1): the TUI sends
 thread/start itself, so the server rides ``codex app-server -c`` and reads the
@@ -20,15 +20,15 @@ from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.harnesses.capabilities import support
-from hyprial.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from hyprial.daemon.impl.mcp.api import DaemonRequestRejected
-from hyprial.kernel import Capability, SupportLevel, ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.core.runtime.harness.capabilities import support
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.edge.api.mcp.api import DaemonRequestRejected
+from mobe.kernel import Capability, SupportLevel, ipc_errors
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 pytestmark = pytest.mark.anyio
 
@@ -85,7 +85,7 @@ async def _thread_tools(
 ) -> AsyncIterator[ClientSession]:
     """What the model in the interactive thread talks to."""
 
-    from hyprial.daemon.impl.mcp.entry import SessionRefFileProxy
+    from mobe.core.edge.api.mcp.entry import SessionRefFileProxy
 
     proxy = SessionRefFileProxy(StatelessDaemonProxy(daemon), ref_file, PENDING)
     server = create_mcp_server(proxy, actor=ACTOR, session_ref=PENDING, workflow_tools=True)
@@ -102,7 +102,7 @@ def _registered(daemon: FakeDaemon, ref_file: Path) -> None:
     ref_file.write_text(THREAD_ID, encoding="utf-8")
 
 
-def test_interactive_session_mounts_harness_bridge(
+def test_interactive_session_mounts_mobe(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     seen: dict[str, Any] = {"calls": []}
@@ -125,7 +125,7 @@ def test_interactive_session_mounts_harness_bridge(
         def __init__(self, socket_path: Path, **kwargs: Any) -> None:
             seen["server_env"] = kwargs.get("env")
             seen["config_args"] = tuple(kwargs.get("config_args", ()))
-            args = [v for v in seen["config_args"] if v.startswith("mcp_servers.harness-bridge.args=")]
+            args = [v for v in seen["config_args"] if v.startswith("mcp_servers.mobe.args=")]
             decoded = json.loads(args[0].split("=", 1)[1]) if args else []
             if "--session-ref-file" in decoded:
                 seen["ref_file"] = decoded[decoded.index("--session-ref-file") + 1]
@@ -151,9 +151,9 @@ def test_interactive_session_mounts_harness_bridge(
     monkeypatch.setenv("HARNESS_CODEX_BIN", "/test/bin/codex")
     monkeypatch.setattr(_cli_get_services(), "_runtime_context_environment", lambda **_k: None)
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
-    monkeypatch.setattr("hyprial.daemon.CodexInteractiveAppServer", FakeServer)
+    monkeypatch.setattr("mobe.daemon.CodexInteractiveAppServer", FakeServer)
     monkeypatch.setattr(_cli_subprocess, "Popen", FakeProcess)
-    from hyprial.daemon.impl.mcp.channel import ownership as mcp_channel
+    from mobe.core.edge.api.mcp.channel import ownership as mcp_channel
 
     monkeypatch.setattr(mcp_channel, "_read_process_identity", lambda _pid: "proc:1")
 
@@ -163,7 +163,7 @@ def test_interactive_session_mounts_harness_bridge(
 
     assert result.exit_code == 0, result.output
     config = seen["config_args"]
-    assert any(v.startswith("mcp_servers.harness-bridge.command=") for v in config)
+    assert any(v.startswith("mcp_servers.mobe.command=") for v in config)
     decoded = seen["decoded_args"]
     assert decoded[decoded.index("--actor") + 1] == ACTOR
     assert "agent-channel" in decoded
@@ -171,10 +171,10 @@ def test_interactive_session_mounts_harness_bridge(
     assert seen["file_at_register"] is False
     assert seen["file_after"] == THREAD_ID
     environment = seen["server_env"]
-    assert environment["HYPRIAL_AGENT_SESSION"] == "1"
-    assert environment["HYPRIAL_WORKER_ACTOR"] == ACTOR
-    assert environment["HYPRIAL_WORKER_SESSION_REF_FILE"] == seen["ref_file"]
-    assert "HYPRIAL_WORKER_SESSION_REF" not in environment
+    assert environment["MOBE_AGENT_SESSION"] == "1"
+    assert environment["MOBE_WORKER_ACTOR"] == ACTOR
+    assert environment["MOBE_WORKER_SESSION_REF_FILE"] == seen["ref_file"]
+    assert "MOBE_WORKER_SESSION_REF" not in environment
     # The mount is app-server level: nothing MCP rides the remote TUI argv.
     assert not any("mcp_servers" in part for part in seen["tui_argv"])
 
@@ -272,17 +272,17 @@ async def test_interactive_mcp_is_session_fenced(tmp_path: Path) -> None:
 def test_interactive_config_args_carry_no_session_ref() -> None:
     """The file is the only late-bound identity input: actor stays fixed."""
 
-    from hyprial.daemon import interactive_channel_config_args
+    from mobe.daemon import interactive_channel_config_args
 
     args = interactive_channel_config_args(
         actor=ACTOR,
         session_ref_file=Path("/tmp/x/ref"),
-        hyprial_home=Path("/tmp/h"),
+        mobe_home=Path("/tmp/h"),
         state_dir=Path("/tmp/h/state"),
     )
     assert args[0] == "-c"
     joined = " ".join(args)
-    assert "HYPRIAL_WORKER_SESSION_REF" not in joined
+    assert "MOBE_WORKER_SESSION_REF" not in joined
 
 
 async def test_native_capabilities_are_backed_by_a_tool_call(tmp_path: Path) -> None:
@@ -298,7 +298,7 @@ async def test_native_capabilities_are_backed_by_a_tool_call(tmp_path: Path) -> 
 
 # Ruling 77: under ``-a never`` codex refuses every MCP tool call, so an
 # interactive launch asks for ``on-request`` and refuses the policies that
-# would silently disable the harness-bridge tools.
+# would silently disable the mobe tools.
 
 
 def _launch(
@@ -350,9 +350,9 @@ def _launch(
     monkeypatch.setenv("HARNESS_CODEX_BIN", "/test/bin/codex")
     monkeypatch.setattr(_cli_get_services(), "_runtime_context_environment", lambda **_k: None)
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
-    monkeypatch.setattr("hyprial.daemon.CodexInteractiveAppServer", FakeServer)
+    monkeypatch.setattr("mobe.daemon.CodexInteractiveAppServer", FakeServer)
     monkeypatch.setattr(_cli_subprocess, "Popen", FakeProcess)
-    from hyprial.daemon.impl.mcp.channel import ownership as mcp_channel
+    from mobe.core.edge.api.mcp.channel import ownership as mcp_channel
 
     monkeypatch.setattr(mcp_channel, "_read_process_identity", lambda _pid: "proc:1")
     _cli_get_services()._start_interactive_codex(

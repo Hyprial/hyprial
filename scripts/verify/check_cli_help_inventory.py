@@ -4,7 +4,7 @@
 The committed JSON is derived from the live registration tree, never edited by
 hand.  A changed command, visibility, executable group or parameter fails this
 gate until the author regenerates the file with ``--write`` and reviews the
-diff.  ``hyprial help`` is checked in the same run so the human top-level view
+diff.  ``mobe help`` is checked in the same run so the human top-level view
 cannot drift from the same tree.
 
 The source command families named by the A design: ``common`` is shared
@@ -15,7 +15,7 @@ migration lands; the family names still correspond to source directories.
 Decision (S2b, 2026-11-21): the dedicated Squire CLI is gone, so the
 top-level ``squire`` entry is dropped from TOP_LEVEL_FAMILIES.
 
-Decision (I7b-1, 2026-11-24): ``hyprial user proxy`` and
+Decision (I7b-1, 2026-11-24): ``mobe user proxy`` and
 ``commands/squire/`` are deleted, so ``user proxy`` and ``squire`` are
 dropped from FAMILY_PREFIXES and SOURCE_FAMILIES.
 
@@ -23,7 +23,7 @@ Decision (W1D, 2026-11-21): the hidden ``agent runtime`` smolvm group and
 ``commands/transfer/`` are retired, so ``agent runtime`` and ``transfer``
 are dropped from FAMILY_PREFIXES and SOURCE_FAMILIES.
 
-Decision (T2a, 2026-11-22): ``hyprial agent link`` and ``commands/link/``
+Decision (T2a, 2026-11-22): ``mobe agent link`` and ``commands/link/``
 are removed, so ``agent link`` and ``link`` are dropped from FAMILY_PREFIXES
 and SOURCE_FAMILIES.
 """
@@ -105,8 +105,8 @@ def _listed_inventory(usage: str) -> tuple[tuple[str, bool], ...]:
             hidden = False
         elif line == "Hidden commands (internal):":
             hidden = True
-        elif line.startswith("  hyprial ") and hidden is not None:
-            commands.append((line.removeprefix("  hyprial "), hidden))
+        elif line.startswith("  mobe ") and hidden is not None:
+            commands.append((line.removeprefix("  mobe "), hidden))
     return tuple(commands)
 
 
@@ -117,15 +117,15 @@ def _lines(commands: tuple[tuple[str, bool], ...]) -> list[str]:
 def _read_live_help() -> str:
     from typer.testing import CliRunner
 
-    from hyprial.shell.impl.cli.runtime import entry as cli
+    from mobe.cli.runtime import entry as cli
 
     result = CliRunner().invoke(cli.app, ["help", "--json"])
     if result.exit_code != 0:
-        raise RuntimeError(f"hyprial help --json failed: {result.output.strip()}")
+        raise RuntimeError(f"mobe help --json failed: {result.output.strip()}")
     payload = json.loads(result.stdout)
     usage = payload.get("usage")
     if not isinstance(usage, str):
-        raise RuntimeError("hyprial help --json did not return a string usage field")
+        raise RuntimeError("mobe help --json did not return a string usage field")
     return usage
 
 
@@ -193,7 +193,7 @@ def _parameter_payload(parameter: object) -> dict[str, object]:
 
 
 def _callback_family(module: str | None) -> str | None:
-    prefix = "hyprial.shell.impl.cli.commands."
+    prefix = "mobe.cli.commands."
     if not module or not module.startswith(prefix):
         return None
     family = module[len(prefix) :].split(".", 1)[0]
@@ -236,7 +236,7 @@ def callback_family_problems(commands: list[dict[str, object]]) -> list[str]:
 def inventory_payload(typer_app: object) -> dict[str, object]:
     from typer.main import get_command
 
-    from hyprial.shell.impl.cli.inventory import (
+    from mobe.cli.inventory import (
         registered_command_tree,
         registered_root_parameters,
     )
@@ -282,7 +282,7 @@ def inventory_payload(typer_app: object) -> dict[str, object]:
     return {
         "schemaVersion": 1,
         "generator": "scripts/verify/check_cli_help_inventory.py --write",
-        "root": "hyprial",
+        "root": "mobe",
         "rootHelp": getattr(get_command(typer_app), "help", None),
         "rootParams": root_params,
         "sourceFamilies": list(SOURCE_FAMILIES),
@@ -381,7 +381,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--help-file",
         type=Path,
-        help="Compare this captured help text instead of invoking hyprial (test hook).",
+        help="Compare this captured help text instead of invoking mobe (test hook).",
     )
     parser.add_argument(
         "--inventory-file",
@@ -396,18 +396,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    # Import hyprial only after selecting an empty home. This keeps any
+    # Import mobe only after selecting an empty home. This keeps any
     # operator-machine state out of the source-tree CI gate.
-    with tempfile.TemporaryDirectory(prefix="hyprial-help-inventory-") as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-help-inventory-") as raw:
         home = Path(raw) / "home"
         state = Path(raw) / "state"
         home.mkdir(mode=0o700)
         state.mkdir(mode=0o700)
-        os.environ["HYPRIAL_HOME"] = str(home)
+        os.environ["MOBE_HOME"] = str(home)
         os.environ["HARNESS_STATE_DIR"] = str(state)
 
-        from hyprial.shell.impl.cli.runtime import entry as cli
-        from hyprial.shell.impl.cli.inventory import registered_top_level
+        from mobe.cli.runtime import entry as cli
+        from mobe.cli.inventory import registered_top_level
 
         registered = registered_top_level(cli.app)
         # The human inventory groups visible commands before internal ones;
@@ -463,7 +463,7 @@ def main(argv: list[str] | None = None) -> int:
                 _lines(actual),
                 _lines(listed),
                 fromfile="Typer registration tree",
-                tofile="hyprial help inventory",
+                tofile="mobe help inventory",
                 lineterm="",
             )
         )

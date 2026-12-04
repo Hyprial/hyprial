@@ -8,22 +8,22 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.operations.service import (
+from mobe.core.app.operations.service import (
     ServiceConfig,
     ServiceManager,
     ServiceOwnershipError,
     ServiceTemplates,
 )
-from hyprial.daemon.impl.operations.service import identity
+from mobe.core.app.operations.service import identity
 
 
 def test_launchd_template_keeps_daemon_alive_and_preserves_isolated_state(
     tmp_path: Path,
 ) -> None:
     config = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path / "home",
-        hyprial_home=tmp_path / "hyprial home",
+        mobe_home=tmp_path / "mobe home",
         state_dir=tmp_path / "state & logs",
     )
 
@@ -31,7 +31,7 @@ def test_launchd_template_keeps_daemon_alive_and_preserves_isolated_state(
 
     assert "<key>RunAtLoad</key>" in rendered
     assert "<key>KeepAlive</key>" in rendered
-    assert "HYPRIAL_HOME" in rendered
+    assert "MOBE_HOME" in rendered
     assert "HARNESS_STATE_DIR" in rendered
     assert "state &amp; logs" in rendered
     assert "<string>daemon</string>" in rendered
@@ -42,9 +42,9 @@ def test_systemd_template_restarts_and_uses_control_group_shutdown(
     tmp_path: Path,
 ) -> None:
     config = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path / "home",
-        hyprial_home=tmp_path / "hyprial home",
+        mobe_home=tmp_path / "mobe home",
         state_dir=tmp_path / "state",
     )
 
@@ -53,7 +53,7 @@ def test_systemd_template_restarts_and_uses_control_group_shutdown(
     assert "Restart=always" in rendered
     assert "KillMode=control-group" in rendered
     assert "WantedBy=default.target" in rendered
-    assert 'Environment="HYPRIAL_HOME=' in rendered
+    assert 'Environment="MOBE_HOME=' in rendered
     assert 'Environment="HARNESS_STATE_DIR=' in rendered
     assert " daemon run" in rendered
 
@@ -65,10 +65,10 @@ _GOLDEN_LAUNCHD = """<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.hyprial.hyprial.daemon</string>
+  <string>com.hyprial.mobe.daemon</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/opt/hyprial/bin/hyprial</string>
+    <string>/opt/mobe/bin/mobe</string>
     <string>daemon</string>
     <string>run</string>
   </array>
@@ -78,16 +78,16 @@ _GOLDEN_LAUNCHD = """<?xml version="1.0" encoding="UTF-8"?>
     <string>{home}</string>
     <key>PATH</key>
     <string>{path}</string>
-    <key>HYPRIAL_HOME</key>
-    <string>{hyprial_home}</string>
+    <key>MOBE_HOME</key>
+    <string>{mobe_home}</string>
     <key>HARNESS_STATE_DIR</key>
     <string>{state_dir}</string>
-    <key>HYPRIAL_SERVICE_MANAGED</key>
+    <key>MOBE_SERVICE_MANAGED</key>
     <string>1</string>
-    <key>HYPRIAL_SERVICE_MANAGER</key>
+    <key>MOBE_SERVICE_MANAGER</key>
     <string>launchd</string>
-    <key>HYPRIAL_SERVICE_UNIT</key>
-    <string>com.hyprial.hyprial.daemon</string>
+    <key>MOBE_SERVICE_UNIT</key>
+    <string>com.hyprial.mobe.daemon</string>
   </dict>
   <key>RunAtLoad</key>
   <true/>
@@ -108,20 +108,20 @@ _GOLDEN_LAUNCHD = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 _GOLDEN_SYSTEMD = """[Unit]
-Description=Harness Bridge daemon
+Description=mobe daemon
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart="/opt/hyprial/bin/hyprial" daemon run
+ExecStart="/opt/mobe/bin/mobe" daemon run
 Environment="HOME={home}"
 Environment="PATH={path}"
-Environment="HYPRIAL_HOME={hyprial_home}"
+Environment="MOBE_HOME={mobe_home}"
 Environment="HARNESS_STATE_DIR={state_dir}"
-Environment="HYPRIAL_SERVICE_MANAGED=1"
-Environment="HYPRIAL_SERVICE_MANAGER=systemd"
-Environment="HYPRIAL_SERVICE_UNIT=hyprial.service"
+Environment="MOBE_SERVICE_MANAGED=1"
+Environment="MOBE_SERVICE_MANAGER=systemd"
+Environment="MOBE_SERVICE_UNIT=mobe.service"
 Restart=always
 RestartSec=5
 KillMode=control-group
@@ -135,16 +135,16 @@ WantedBy=default.target
 
 
 def _identity_config(
-    tmp_path: Path, *, hyprial_home: Path | None = None
+    tmp_path: Path, *, mobe_home: Path | None = None
 ) -> ServiceConfig:
     home = tmp_path / "home"
     return ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=home,
-        hyprial_home=(
-            home / ".hyprial" if hyprial_home is None else hyprial_home
+        mobe_home=(
+            home / ".mobe" if mobe_home is None else mobe_home
         ),
-        state_dir=(home / ".hyprial" if hyprial_home is None else hyprial_home)
+        state_dir=(home / ".mobe" if mobe_home is None else mobe_home)
         / "state",
         path_env=_DEFAULT_PATH_ENV,
         proxy_env={},
@@ -159,7 +159,7 @@ def test_default_home_render_is_byte_identical(tmp_path: Path) -> None:
     fields = {
         "home": str(config.home.resolve()),
         "path": _DEFAULT_PATH_ENV,
-        "hyprial_home": str(config.hyprial_home.resolve()),
+        "mobe_home": str(config.mobe_home.resolve()),
         "state_dir": str(config.state_dir.resolve()),
         "stdout_log": str(
             (config.state_dir / "daemon-service.stdout.log").resolve()
@@ -171,8 +171,8 @@ def test_default_home_render_is_byte_identical(tmp_path: Path) -> None:
 
     assert templates.render_launchd(config) == _GOLDEN_LAUNCHD.format(**fields)
     assert templates.render_systemd(config) == _GOLDEN_SYSTEMD.format(**fields)
-    assert identity.launchd_label(config) == "com.hyprial.hyprial.daemon"
-    assert identity.systemd_unit(config) == "hyprial.service"
+    assert identity.launchd_label(config) == "com.hyprial.mobe.daemon"
+    assert identity.systemd_unit(config) == "mobe.service"
     launchd_manager = ServiceManager(
         config, platform="launchd", service_home=config.home
     )
@@ -181,29 +181,29 @@ def test_default_home_render_is_byte_identical(tmp_path: Path) -> None:
     )
     assert launchd_manager.unit_path == (
         config.home / "Library" / "LaunchAgents"
-        / "com.hyprial.hyprial.daemon.plist"
+        / "com.hyprial.mobe.daemon.plist"
     )
     assert systemd_manager.unit_path == (
-        config.home / ".config" / "systemd" / "user" / "hyprial.service"
+        config.home / ".config" / "systemd" / "user" / "mobe.service"
     )
 
 
 def test_nondefault_home_derives_deterministic_names_and_marks_the_unit(
     tmp_path: Path,
 ) -> None:
-    hyprial_home = tmp_path / "home" / ".hyprial-acceptance"
-    config = _identity_config(tmp_path, hyprial_home=hyprial_home)
+    mobe_home = tmp_path / "home" / ".mobe-acceptance"
+    config = _identity_config(tmp_path, mobe_home=mobe_home)
     expected_id = hashlib.sha256(
-        os.fsencode(os.path.realpath(hyprial_home))
+        os.fsencode(os.path.realpath(mobe_home))
     ).hexdigest()[:12]
-    label = f"com.hyprial.hyprial.daemon.{expected_id}"
-    unit = f"hyprial-{expected_id}.service"
+    label = f"com.hyprial.mobe.daemon.{expected_id}"
+    unit = f"mobe-{expected_id}.service"
 
-    assert identity.home_unit_id(hyprial_home) == expected_id
+    assert identity.home_unit_id(mobe_home) == expected_id
     assert len(expected_id) == 12
     assert set(expected_id) <= set("0123456789abcdef")
-    assert identity.home_unit_id(hyprial_home) == identity.home_unit_id(
-        hyprial_home
+    assert identity.home_unit_id(mobe_home) == identity.home_unit_id(
+        mobe_home
     )
     assert identity.launchd_label(config) == label
     assert identity.systemd_unit(config) == unit
@@ -219,8 +219,8 @@ def test_nondefault_home_derives_deterministic_names_and_marks_the_unit(
     launchd_rendered = ServiceTemplates().render_launchd(config)
     assert f"<string>{label}</string>" in launchd_rendered
     systemd_rendered = ServiceTemplates().render_systemd(config)
-    assert f'Environment="HYPRIAL_SERVICE_UNIT={unit}"' in systemd_rendered
-    assert f"<string>{hyprial_home.resolve()}</string>" in launchd_rendered
+    assert f'Environment="MOBE_SERVICE_UNIT={unit}"' in systemd_rendered
+    assert f"<string>{mobe_home.resolve()}</string>" in launchd_rendered
 
 
 def test_canonicalization_collapses_symlink_trailing_slash_and_dot_segments(
@@ -253,9 +253,9 @@ def test_proxy_variables_render_into_both_units_with_escaping(
     tmp_path: Path,
 ) -> None:
     config = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path / "home",
-        hyprial_home=tmp_path / "home" / ".hyprial",
+        mobe_home=tmp_path / "home" / ".mobe",
         state_dir=tmp_path / "state",
         path_env=_DEFAULT_PATH_ENV,
         proxy_env={
@@ -289,9 +289,9 @@ def test_systemd_proxy_values_double_percent_and_escape_quotes(
     tmp_path: Path,
 ) -> None:
     config = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path / "home",
-        hyprial_home=tmp_path / "home" / ".hyprial",
+        mobe_home=tmp_path / "home" / ".mobe",
         state_dir=tmp_path / "state",
         path_env=_DEFAULT_PATH_ENV,
         proxy_env={"NO_PROXY": "a%b\\c\"d"},
@@ -309,9 +309,9 @@ def test_absent_and_empty_proxy_values_render_deterministically(
     a present-but-empty value renders as an empty value, not a missing key."""
 
     base_config = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path / "home",
-        hyprial_home=tmp_path / "home" / ".hyprial",
+        mobe_home=tmp_path / "home" / ".mobe",
         state_dir=tmp_path / "state",
         path_env=_DEFAULT_PATH_ENV,
         proxy_env={},
@@ -321,9 +321,9 @@ def test_absent_and_empty_proxy_values_render_deterministically(
     baseline_systemd = templates.render_systemd(base_config)
 
     absent = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path / "home",
-        hyprial_home=tmp_path / "home" / ".hyprial",
+        mobe_home=tmp_path / "home" / ".mobe",
         state_dir=tmp_path / "state",
         path_env=_DEFAULT_PATH_ENV,
         proxy_env={"HTTPS_PROXY": "https://proxy:8443"},
@@ -337,9 +337,9 @@ def test_absent_and_empty_proxy_values_render_deterministically(
     assert "NO_PROXY" not in absent_systemd
 
     empty = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path / "home",
-        hyprial_home=tmp_path / "home" / ".hyprial",
+        mobe_home=tmp_path / "home" / ".mobe",
         state_dir=tmp_path / "state",
         path_env=_DEFAULT_PATH_ENV,
         proxy_env={"NO_PROXY": ""},
@@ -348,16 +348,16 @@ def test_absent_and_empty_proxy_values_render_deterministically(
     assert 'Environment="NO_PROXY="' in templates.render_systemd(empty)
 
     ordered = ServiceConfig(
-        executable=Path("/opt/hyprial/bin/hyprial"),
+        executable=Path("/opt/mobe/bin/mobe"),
         home=tmp_path / "home",
-        hyprial_home=tmp_path / "home" / ".hyprial",
+        mobe_home=tmp_path / "home" / ".mobe",
         state_dir=tmp_path / "state",
         path_env=_DEFAULT_PATH_ENV,
         proxy_env={"NO_PROXY": "localhost", "HTTP_PROXY": "http://p:1"},
     )
     ordered_launchd = templates.render_launchd(ordered)
     assert ordered_launchd.index("HTTP_PROXY") < ordered_launchd.index("NO_PROXY")
-    assert baseline_launchd.index("HYPRIAL_SERVICE_UNIT") < len(baseline_launchd)
+    assert baseline_launchd.index("MOBE_SERVICE_UNIT") < len(baseline_launchd)
     assert "PROXY" not in baseline_launchd and "PROXY" not in baseline_systemd
 
 
@@ -365,11 +365,11 @@ def test_module_form_renders_the_python_m_invocation(tmp_path: Path) -> None:
     config = ServiceConfig(
         executable=Path(sys.executable),
         home=tmp_path / "home",
-        hyprial_home=tmp_path / "home" / ".hyprial",
+        mobe_home=tmp_path / "home" / ".mobe",
         state_dir=tmp_path / "state",
         path_env=_DEFAULT_PATH_ENV,
         proxy_env={},
-        daemon_args=("-m", "hyprial.cli", "daemon", "run"),
+        daemon_args=("-m", "mobe.cli", "daemon", "run"),
     )
     templates = ServiceTemplates()
 
@@ -379,10 +379,10 @@ def test_module_form_renders_the_python_m_invocation(tmp_path: Path) -> None:
 
     assert (
         f"    <string>{resolved_interpreter}</string>\n    <string>-m</string>\n"
-        "    <string>hyprial.cli</string>\n    <string>daemon</string>\n"
+        "    <string>mobe.cli</string>\n    <string>daemon</string>\n"
         "    <string>run</string>"
     ) in launchd
-    assert f'ExecStart="{resolved_interpreter}" -m hyprial.cli daemon run' in systemd
+    assert f'ExecStart="{resolved_interpreter}" -m mobe.cli daemon run' in systemd
 
 
 def test_default_and_derived_homes_own_distinct_units_and_uninstall_removes_only_its_own(
@@ -390,7 +390,7 @@ def test_default_and_derived_homes_own_distinct_units_and_uninstall_removes_only
 ) -> None:
     default_config = _identity_config(tmp_path)
     derived_config = _identity_config(
-        tmp_path, hyprial_home=tmp_path / "home" / ".hyprial-acceptance"
+        tmp_path, mobe_home=tmp_path / "home" / ".mobe-acceptance"
     )
     default = ServiceManager(
         default_config,
@@ -448,7 +448,7 @@ class FakeSystemd:
                 return completed(
                     command,
                     4,
-                    stderr="Unit hyprial.service could not be found.",
+                    stderr="Unit mobe.service could not be found.",
                 )
             return completed(
                 command,
@@ -482,9 +482,9 @@ def test_systemd_manager_install_and_uninstall_are_idempotent(tmp_path: Path) ->
     handoffs: list[str] = []
     manager = ServiceManager(
         ServiceConfig(
-            executable=Path("/opt/hyprial/bin/hyprial"),
+            executable=Path("/opt/mobe/bin/mobe"),
             home=tmp_path,
-            hyprial_home=tmp_path / ".hyprial",
+            mobe_home=tmp_path / ".mobe",
             state_dir=tmp_path / "state",
         ),
         platform="systemd",
@@ -519,7 +519,7 @@ class FakeLaunchd:
                     command,
                     113,
                     stderr=(
-                        'Could not find service "com.hyprial.hyprial.daemon" '
+                        'Could not find service "com.hyprial.mobe.daemon" '
                         "in domain for user gui: 501"
                     ),
                 )
@@ -540,9 +540,9 @@ def test_launchd_manager_install_and_uninstall_are_idempotent(tmp_path: Path) ->
     runner = FakeLaunchd()
     manager = ServiceManager(
         ServiceConfig(
-            executable=Path("/opt/hyprial/bin/hyprial"),
+            executable=Path("/opt/mobe/bin/mobe"),
             home=tmp_path,
-            hyprial_home=tmp_path / ".hyprial",
+            mobe_home=tmp_path / ".mobe",
             state_dir=tmp_path / "state",
         ),
         platform="launchd",
@@ -573,13 +573,13 @@ def _recording_runner(commands: list[tuple[str, ...]]):
     return runner
 
 
-def test_install_refuses_a_hyprial_home_outside_the_operating_home(
+def test_install_refuses_a_mobe_home_outside_the_operating_home(
     tmp_path: Path,
 ) -> None:
     """A supervisor unit is only ever written under the operating home.
 
-    Regression (2026-10-30): ``hyprial init`` installs autostart by default, so
-    any caller holding a disposable ``HYPRIAL_HOME`` -- this repository's own
+    Regression (2026-10-30): ``mobe init`` installs autostart by default, so
+    any caller holding a disposable ``MOBE_HOME`` -- this repository's own
     daemon tests -- and an unchanged ``HOME`` wrote a boot-persistent launchd job
     pointing at the throwaway home into the developer's real
     ``~/Library/LaunchAgents``, where it outlived the test.
@@ -592,9 +592,9 @@ def test_install_refuses_a_hyprial_home_outside_the_operating_home(
     commands: list[tuple[str, ...]] = []
     manager = ServiceManager(
         ServiceConfig(
-            executable=Path("/opt/hyprial/bin/hyprial"),
+            executable=Path("/opt/mobe/bin/mobe"),
             home=operating_home,
-            hyprial_home=disposable / "hyprial",
+            mobe_home=disposable / "mobe",
             state_dir=disposable / "state",
         ),
         platform="launchd",
@@ -607,13 +607,13 @@ def test_install_refuses_a_hyprial_home_outside_the_operating_home(
     with pytest.raises(ServiceOwnershipError) as refused:
         manager.install()
 
-    assert refused.value.reason == "hyprial-home-outside-operating-home"
+    assert refused.value.reason == "mobe-home-outside-operating-home"
     assert not manager.unit_path.exists()
     # The refusal comes before any supervisor command: no probe, no bootstrap.
     assert commands == []
 
 
-def test_uninstall_refuses_a_hyprial_home_outside_the_operating_home(
+def test_uninstall_refuses_a_mobe_home_outside_the_operating_home(
     tmp_path: Path,
 ) -> None:
     """Uninstall is the same write class: it must not unload a foreign job."""
@@ -625,9 +625,9 @@ def test_uninstall_refuses_a_hyprial_home_outside_the_operating_home(
     commands: list[tuple[str, ...]] = []
     manager = ServiceManager(
         ServiceConfig(
-            executable=Path("/opt/hyprial/bin/hyprial"),
+            executable=Path("/opt/mobe/bin/mobe"),
             home=operating_home,
-            hyprial_home=disposable / "hyprial",
+            mobe_home=disposable / "mobe",
             state_dir=disposable / "state",
         ),
         platform="launchd",
@@ -644,14 +644,14 @@ def test_uninstall_refuses_a_hyprial_home_outside_the_operating_home(
     with pytest.raises(ServiceOwnershipError) as refused:
         manager.uninstall()
 
-    assert refused.value.reason == "hyprial-home-outside-operating-home"
+    assert refused.value.reason == "mobe-home-outside-operating-home"
     assert manager.unit_path.is_file()
     assert commands == []
 
 
 def _print_output(*, path: str, pid: int = 4242) -> str:
     return (
-        "gui/501/com.hyprial.hyprial.daemon = {\n"
+        "gui/501/com.hyprial.mobe.daemon = {\n"
         "\tactive count = 1\n"
         f"\tpath = {path}\n"
         "\ttype = LaunchAgent\n"
@@ -666,7 +666,7 @@ def test_a_loaded_label_from_another_home_is_not_this_homes_supervisor(
 ) -> None:
     """The launchd label is machine-global; the unit file is per home.
 
-    A loaded ``com.hyprial.hyprial.daemon`` whose plist lives in another home
+    A loaded ``com.hyprial.mobe.daemon`` whose plist lives in another home
     (the operator's real one, or a leaked test unit) says nothing about THIS
     home.  Reporting it as this home's supervisor made ``doctor`` fail with
     "the loaded supervisor service file is missing" for every other home on the
@@ -674,7 +674,7 @@ def test_a_loaded_label_from_another_home_is_not_this_homes_supervisor(
     """
 
     operating_home = tmp_path / "operating-home"
-    foreign = Path("/Users/operator/Library/LaunchAgents/com.hyprial.hyprial.daemon.plist")
+    foreign = Path("/Users/operator/Library/LaunchAgents/com.hyprial.mobe.daemon.plist")
 
     def runner(command, *, timeout: float | None = None):  # type: ignore[no-untyped-def]
         del timeout
@@ -684,10 +684,10 @@ def test_a_loaded_label_from_another_home_is_not_this_homes_supervisor(
 
     manager = ServiceManager(
         ServiceConfig(
-            executable=Path("/opt/hyprial/bin/hyprial"),
+            executable=Path("/opt/mobe/bin/mobe"),
             home=operating_home,
-            hyprial_home=operating_home / ".hyprial",
-            state_dir=operating_home / ".hyprial" / "state",
+            mobe_home=operating_home / ".mobe",
+            state_dir=operating_home / ".mobe" / "state",
         ),
         platform="launchd",
         service_home=operating_home,
@@ -732,13 +732,13 @@ def test_a_loaded_systemd_unit_from_another_home_is_not_this_homes_supervisor(
     tmp_path: Path,
 ) -> None:
     operating_home = tmp_path / "operating-home"
-    foreign = Path("/home/operator/.config/systemd/user/hyprial.service")
+    foreign = Path("/home/operator/.config/systemd/user/mobe.service")
     manager = ServiceManager(
         ServiceConfig(
-            executable=Path("/opt/hyprial/bin/hyprial"),
+            executable=Path("/opt/mobe/bin/mobe"),
             home=operating_home,
-            hyprial_home=operating_home / ".hyprial",
-            state_dir=operating_home / ".hyprial" / "state",
+            mobe_home=operating_home / ".mobe",
+            state_dir=operating_home / ".mobe" / "state",
         ),
         platform="systemd",
         service_home=operating_home,
@@ -760,7 +760,7 @@ def _collision_manager(
 ):
     """A home with no (or a matching) unit file, and a label loaded elsewhere.
 
-    Mirrors the reviewer repro for 0633c00d0: HYPRIAL_HOME is *inside* the
+    Mirrors the reviewer repro for 0633c00d0: MOBE_HOME is *inside* the
     operating home, so the home guard passes, and the supervisor reports that
     the machine-global label was loaded from another unit file.
     """
@@ -768,7 +768,7 @@ def _collision_manager(
     operating_home = tmp_path / "home"
     foreign = tmp_path / "operator" / "Library" / "LaunchAgents"
     foreign.mkdir(parents=True)
-    foreign_plist = foreign / "com.hyprial.hyprial.daemon.plist"
+    foreign_plist = foreign / "com.hyprial.mobe.daemon.plist"
 
     def runner(command, *, timeout: float | None = None):  # type: ignore[no-untyped-def]
         del timeout
@@ -777,10 +777,10 @@ def _collision_manager(
 
     manager = ServiceManager(
         ServiceConfig(
-            executable=Path("/opt/hyprial/bin/hyprial"),
+            executable=Path("/opt/mobe/bin/mobe"),
             home=operating_home,
-            hyprial_home=operating_home / ".hyprial",
-            state_dir=operating_home / ".hyprial" / "state",
+            mobe_home=operating_home / ".mobe",
+            state_dir=operating_home / ".mobe" / "state",
         ),
         platform="launchd",
         service_home=operating_home,
@@ -888,14 +888,14 @@ def test_systemd_install_refuses_a_foreign_unit_without_enabling_it(
 ) -> None:
     operating_home = tmp_path / "home"
     runner = FakeCollidingSystemd(
-        Path("/home/operator/.config/systemd/user/hyprial.service")
+        Path("/home/operator/.config/systemd/user/mobe.service")
     )
     manager = ServiceManager(
         ServiceConfig(
-            executable=Path("/opt/hyprial/bin/hyprial"),
+            executable=Path("/opt/mobe/bin/mobe"),
             home=operating_home,
-            hyprial_home=operating_home / ".hyprial",
-            state_dir=operating_home / ".hyprial" / "state",
+            mobe_home=operating_home / ".mobe",
+            state_dir=operating_home / ".mobe" / "state",
         ),
         platform="systemd",
         service_home=operating_home,

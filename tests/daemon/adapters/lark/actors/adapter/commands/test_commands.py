@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.adapters.lark import AgentDirectoryEntry, ActorTarget, RuntimeTarget
-from hyprial.daemon.impl.adapters.lark.worker.daemon_link import _Routes
-from hyprial.daemon.impl.adapters.lark.worker import daemon_link as lark_worker_daemon_link
+from mobe.core.edge.adapters.platform.lark import AgentDirectoryEntry, ActorTarget, RuntimeTarget
+from mobe.core.edge.adapters.platform.lark.worker.daemon_link import _Routes
+from mobe.core.edge.adapters.platform.lark.worker import daemon_link as lark_worker_daemon_link
 
 from ..support import (
     actor as actor,
@@ -37,7 +37,7 @@ def test_agents_lists_agent_entities_with_current_status_and_metadata(
         adapter.handle_sdk_event,
         event_id="evt_agents",
         message_id="om_agents",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
 
     assert harness.requests == []
@@ -56,7 +56,7 @@ def test_agents_empty_directory_is_friendly(
         adapter.handle_sdk_event,
         event_id="evt_agents_empty",
         message_id="om_agents_empty",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
 
     assert harness.requests == []
@@ -125,7 +125,7 @@ def test_worker_agent_directory_joins_registry_records_with_live_presence(
     (
         (
             "meta:\n  version: 7\n  issued_at: 2026-08-16\n  publisher: alicesmith\n"
-            "lines:\n  - hyprial\n# accepted context\nowner: hq",
+            "lines:\n  - mobe\n# accepted context\nowner: hq",
             "version=7 issued_at=2026-08-16 publisher=alicesmith",
         ),
         (
@@ -153,7 +153,7 @@ def test_org_summary_reads_meta_and_degrades_to_absent(
         adapter.handle_sdk_event,
         event_id=f"evt_org_{expected[:4]}",
         message_id=f"om_org_{expected[:4]}",
-        text="/hyprial org",
+        text="/mobe org",
     )
 
     assert harness.requests == []
@@ -175,14 +175,14 @@ def test_ask_exact_runtime_target_forwards_only_message_body(
         adapter.handle_sdk_event,
         event_id="evt_ask",
         message_id="om_ask",
-        text=f"/hyprial ask {target.target_uri} inspect the queue",
+        text=f"/mobe ask {target.target_uri} inspect the queue",
     )
 
     assert len(harness.requests) == 1
     request = harness.requests[0]
     assert request.to.actor_id == target.target_uri
     assert request.text == "inspect the queue"
-    assert "/hyprial" not in request.text
+    assert "/mobe" not in request.text
 
 
 def test_ask_preserves_the_complete_multiline_message_body(
@@ -197,7 +197,7 @@ def test_ask_preserves_the_complete_multiline_message_body(
         adapter.handle_sdk_event,
         event_id="evt_ask_multiline",
         message_id="om_ask_multiline",
-        text=f"/hyprial ask {target.target_uri} {body}",
+        text=f"/mobe ask {target.target_uri} {body}",
     )
 
     assert len(harness.requests) == 1
@@ -232,7 +232,7 @@ def test_ask_unknown_or_ambiguous_target_fails_locally_without_forwarding(
         adapter.handle_sdk_event,
         event_id=f"evt_{expected}",
         message_id=f"om_{expected}",
-        text=f"/hyprial ask {token} do it",
+        text=f"/mobe ask {token} do it",
     )
 
     assert harness.requests == []
@@ -260,7 +260,7 @@ def test_agents_and_ambiguity_replies_are_deterministic_and_byte_bounded(
         adapter.handle_sdk_event,
         event_id="evt_many_agents",
         message_id="om_many_agents",
-        text="/hyprial agents",
+        text="/mobe agents",
     )
     listing = lark.last_reply_text or ""
     assert (
@@ -274,7 +274,7 @@ def test_agents_and_ambiguity_replies_are_deterministic_and_byte_bounded(
         adapter.handle_sdk_event,
         event_id="evt_many_aliases",
         message_id="om_many_aliases",
-        text="/hyprial ask shared do it",
+        text="/mobe ask shared do it",
     )
     ambiguity = lark.last_reply_text or ""
     assert harness.requests == []
@@ -302,7 +302,7 @@ def test_ask_rejects_an_unsafe_runtime_target_returned_by_directory(
         adapter.handle_sdk_event,
         event_id="evt_unsafe_directory_target",
         message_id="om_unsafe_directory_target",
-        text="/hyprial ask safe-alias do it",
+        text="/mobe ask safe-alias do it",
     )
 
     assert harness.requests == []
@@ -318,14 +318,14 @@ def test_ask_rejects_a_control_character_target_before_directory_lookup(
         adapter.handle_sdk_event,
         event_id="evt_control_target",
         message_id="om_control_target",
-        text="/hyprial ask bad\x00target do it",
+        text="/mobe ask bad\x00target do it",
     )
 
     assert harness.requests == []
     assert "INVALID_TARGET" in (lark.last_reply_text or "")
 
 
-@pytest.mark.parametrize("text", ("/hyprial agents pin worker", "/hyprial agents unpin"))
+@pytest.mark.parametrize("text", ("/mobe agents pin worker", "/mobe agents unpin"))
 def test_pin_commands_show_the_current_binding_and_name_the_exact_cli_remedy(
     tmp_path: Path, actor: ActorTarget, text: str
 ) -> None:
@@ -349,11 +349,11 @@ def test_pin_commands_show_the_current_binding_and_name_the_exact_cli_remedy(
     assert lark.last_reply_text is not None
     assert f"bound to: {actor.actor_id}" in lark.last_reply_text
     assert "not supported in Lark chat" in lark.last_reply_text
-    assert "hyprial agent cell show <agent>" in lark.last_reply_text
-    assert "hyprial agent cell apply" in lark.last_reply_text
+    assert "mobe agent cell show <agent>" in lark.last_reply_text
+    assert "mobe agent cell apply" in lark.last_reply_text
 
 
-@pytest.mark.parametrize("text", ("/hyprial agents pin worker", "/hyprial agents unpin"))
+@pytest.mark.parametrize("text", ("/mobe agents pin worker", "/mobe agents unpin"))
 def test_pin_commands_without_a_binding_say_so(
     tmp_path: Path, actor: ActorTarget, text: str
 ) -> None:
@@ -370,7 +370,7 @@ def test_pin_commands_without_a_binding_say_so(
     assert harness.requests == []
     assert lark.last_reply_text is not None
     assert "no bound agent" in lark.last_reply_text
-    assert "hyprial agent cell" in lark.last_reply_text
+    assert "mobe agent cell" in lark.last_reply_text
 
 
 def test_route_command_is_consumed_with_explicit_unsupported_response(
@@ -382,7 +382,7 @@ def test_route_command_is_consumed_with_explicit_unsupported_response(
         adapter.handle_sdk_event,
         event_id="evt_route",
         message_id="om_route",
-        text="/hyprial route list",
+        text="/mobe route list",
     )
 
     assert harness.requests == []

@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.daemon.impl.mcp as mcp
-import hyprial.daemon.impl.transport as transport
-from hyprial import daemon
-from hyprial.daemon.impl import runtime
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.core.edge.api.mcp as mcp
+import mobe.core.edge.adapters.transport.transport as transport
+from mobe import daemon
+from mobe.core.app import runtime
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -24,16 +24,16 @@ PRODUCT_ROOTS = (ROOT / "src", ROOT / "contract")
 
 RETIRED_MODULES = frozenset(
     {
-        "hyprial.daemon.impl.doctor",
-        "hyprial.daemon.impl.zenohd",
-        "hyprial.transport.storage",
-        "hyprial.mcp.http",
-        "hyprial.daemon.impl.request_catalog.adapter.pins",
-        "hyprial.daemon.impl.request_catalog.agent.authority",
-        "hyprial.shell.impl.cli.commands.adapter.pins",
-        "hyprial.shell.impl.cli.commands.agent.authority",
-        "hyprial.daemon.impl.composition.agent_pins",
-        "hyprial.identity.impl.agents.actor.adapter_removal",
+        "mobe.core.app.doctor",
+        "mobe.core.app.zenohd",
+        "mobe.transport.storage",
+        "mobe.mcp.http",
+        "mobe.core.edge.api.request_catalog.adapter.pins",
+        "mobe.core.edge.api.request_catalog.agent.authority",
+        "mobe.cli.commands.adapter.pins",
+        "mobe.cli.commands.agent.authority",
+        "mobe.core.app.composition.agent_pins",
+        "mobe.core.domain.cells.kinds.agent.actor.adapter_removal",
     }
 )
 RETIRED_DEFINITIONS = frozenset(
@@ -104,7 +104,7 @@ def test_retired_spec_does_not_hide_an_unrelated_missing_dependency(monkeypatch)
 
     monkeypatch.setattr(importlib.util, "find_spec", unavailable)
     with pytest.raises(ModuleNotFoundError, match="missing dependency"):
-        _retired_spec("hyprial.mcp.http")
+        _retired_spec("mobe.mcp.http")
 
 
 def test_retired_modules_and_self_only_tests_are_physically_absent() -> None:
@@ -139,7 +139,7 @@ def _scan_retired_surface(
                     module = _resolved_import(current, path, node)
                     for alias in node.names:
                         if module in RETIRED_MODULES or (
-                            (module == "hyprial" or module.startswith("hyprial."))
+                            (module == "mobe" or module.startswith("mobe."))
                             and alias.name in RETIRED_DEFINITIONS
                         ):
                             retired_imports.append(
@@ -172,14 +172,14 @@ def test_retirement_gate_catches_from_import_alias_provenance(
 ) -> None:
     probe = tmp_path / "probe.py"
     probe.write_text(
-        "from hyprial.mcp import McpHttpConfig as LegacyHttp\n",
+        "from mobe.mcp import McpHttpConfig as LegacyHttp\n",
         encoding="utf-8",
     )
 
     retired_imports, definitions = _scan_retired_surface((tmp_path,))
 
     assert retired_imports == [
-        (probe, "hyprial.mcp", "McpHttpConfig", "LegacyHttp")
+        (probe, "mobe.mcp", "McpHttpConfig", "LegacyHttp")
     ]
     assert definitions == []
 
@@ -230,7 +230,7 @@ def test_public_imports_and_cli_expose_only_live_replacements() -> None:
     groups = {group.name for group in _cli_root_app.registered_groups}
     assert "mcp" not in groups
 
-    from hyprial.daemon.impl.mcp import entry as mcp_entry
+    from mobe.core.edge.api.mcp import entry as mcp_entry
 
     assert callable(mcp_entry.main)
     # The one deleted command is not a subcommand of the private entry either.

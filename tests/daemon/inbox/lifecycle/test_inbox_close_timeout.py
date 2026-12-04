@@ -15,13 +15,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     MemoryDeliveryTransport,
 )
-from hyprial.daemon.impl.inbox.actor import DeliveryCustody, InboxAuthorityTimeout
-from hyprial.daemon.impl.inbox.contracts.ports import CloseInboxCommand
+from mobe.core.domain.messaging.inbox.actor import DeliveryCustody, InboxAuthorityTimeout
+from mobe.core.domain.messaging.inbox.contracts.ports import CloseInboxCommand
 from tests.support.actor_hosts import new_actor_host
 
 

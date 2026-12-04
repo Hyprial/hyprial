@@ -45,21 +45,21 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-ACTOR_DIR = REPO / "src/hyprial/daemon/impl/cells/actor"
+ACTOR_DIR = REPO / "src/mobe/core/domain/cells/actor"
 SRC = REPO / "src"
 
 ALLOWED_ACTOR_IMPORTS = frozenset(
     {
-        "hyprial.daemon.impl.cells.actor",
-        "hyprial.daemon.impl.cells.actor.contracts",
-        "hyprial.daemon.impl.cells.actor.actor",
-        "hyprial.daemon.impl.cells.actor.registry",
-        "hyprial.daemon.impl.cells.actor.snapshot",
-        "hyprial.daemon.impl.cells.model",
-        "hyprial.daemon.impl.cells.codec",
-        "hyprial.daemon.impl.cells.structure",
-        "hyprial.daemon.impl.cells.ports",
-        "hyprial.kernel",
+        "mobe.core.domain.cells.actor",
+        "mobe.core.domain.cells.actor.contracts",
+        "mobe.core.domain.cells.actor.actor",
+        "mobe.core.domain.cells.actor.registry",
+        "mobe.core.domain.cells.actor.snapshot",
+        "mobe.core.domain.cells.model",
+        "mobe.core.domain.cells.codec",
+        "mobe.core.domain.cells.structure",
+        "mobe.core.domain.cells.ports",
+        "mobe.kernel",
     }
 )
 
@@ -81,21 +81,21 @@ STDLIB_SLICE = frozenset(
 
 ALLOWED_ACTOR_CONSUMERS = frozenset(
     {
-        "src/hyprial/daemon/impl/composition/cells/wiring.py",
-        "src/hyprial/daemon/impl/composition/cell_delivery/headless.py",
-        "src/hyprial/daemon/impl/composition/cell_observation/cell_states.py",
-        "src/hyprial/daemon/impl/composition/harness_ports.py",
-        "src/hyprial/daemon/impl/harnesses/actor/behaviors/delivery/gate.py",
+        "src/mobe/core/app/composition/cells/wiring.py",
+        "src/mobe/core/app/composition/cell_delivery/headless.py",
+        "src/mobe/core/app/composition/cell_observation/cell_states.py",
+        "src/mobe/core/app/composition/harness_ports.py",
+        "src/mobe/core/runtime/harness/actor/behaviors/delivery/gate.py",
     }
 )
 
-RUNTIME_FILE = "src/hyprial/daemon/impl/cells/runtime/service.py"
+RUNTIME_FILE = "src/mobe/core/domain/cells/runtime/service.py"
 FORBIDDEN_RUNTIME_IMPORT_PARTS = (
-    "hyprial.daemon.impl.dispatch",
-    "hyprial.daemon.impl.harnesses",
-    "hyprial.daemon.impl.inbox",
-    "hyprial.daemon.impl.links",
-    "hyprial.daemon.impl.threads",
+    "mobe.core.domain.messaging.dispatch",
+    "mobe.core.runtime.harness",
+    "mobe.core.domain.messaging.inbox",
+    "mobe.core.app.links",
+    "mobe.core.app.threads",
 )
 
 FORBIDDEN_QUALIFIED_CALLS = frozenset(
@@ -201,11 +201,11 @@ def _type_checking_lines(tree: ast.Module) -> set[int]:
 
 
 def scan_consumers(src_root: Path) -> list[Finding]:
-    prefix = "hyprial.daemon.impl.cells.actor"
+    prefix = "mobe.core.domain.cells.actor"
     findings: list[Finding] = []
     for file in sorted(src_root.rglob("*.py")):
         relative = file.relative_to(src_root).as_posix()
-        if relative.startswith("hyprial/daemon/impl/cells/actor/"):
+        if relative.startswith("mobe/core/domain/cells/actor/"):
             continue
         tree = ast.parse(file.read_text(encoding="utf-8"), filename=str(file))
         guarded = _type_checking_lines(tree)
@@ -241,13 +241,13 @@ def scan_cell_key_mutations(src_root: Path) -> list[Finding]:
     findings: list[Finding] = []
     for file in sorted(src_root.rglob("*.py")):
         relative = file.relative_to(src_root).as_posix()
-        if relative.startswith("hyprial/daemon/impl/cells/actor/"):
+        if relative.startswith("mobe/core/domain/cells/actor/"):
             continue
         tree = ast.parse(file.read_text(encoding="utf-8"), filename=str(file))
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom) and node.module is not None:
                 module = node.module.lstrip(".")
-                if module.startswith("hyprial.daemon.impl.cells.actor") and any(
+                if module.startswith("mobe.core.domain.cells.actor") and any(
                     alias.name in {"CELL_ACTOR_GROUP", "_CELL_ACTOR_GROUP"}
                     for alias in node.names
                 ):
@@ -297,7 +297,7 @@ def test_the_scanner_sees_an_import_outside_the_stdlib_slice(tmp_path: Path) -> 
 
 def test_the_scanner_sees_a_product_domain_import(tmp_path: Path) -> None:
     (tmp_path / "actor.py").write_text(
-        "from hyprial.daemon.impl.inbox import something\n", encoding="utf-8"
+        "from mobe.core.domain.messaging.inbox import something\n", encoding="utf-8"
     )
     findings = scan_actor_dir(tmp_path)
     assert any(f.kind == "actor-import" and "inbox" in f.detail for f in findings)
@@ -345,10 +345,10 @@ def test_the_scanner_sees_a_strategy_class_name(tmp_path: Path) -> None:
 
 
 def test_the_scanner_sees_an_unwired_consumer(tmp_path: Path) -> None:
-    pkg = tmp_path / "hyprial/daemon/impl/dispatch"
+    pkg = tmp_path / "mobe/core/domain/messaging/dispatch"
     pkg.mkdir(parents=True)
     (pkg / "runtime.py").write_text(
-        "from hyprial.daemon.impl.cells.actor import CellActorRegistry\n",
+        "from mobe.core.domain.cells.actor import CellActorRegistry\n",
         encoding="utf-8",
     )
     findings = scan_consumers(tmp_path)
@@ -356,10 +356,10 @@ def test_the_scanner_sees_an_unwired_consumer(tmp_path: Path) -> None:
 
 
 def test_the_scanner_allows_the_wiring_consumer(tmp_path: Path) -> None:
-    pkg = tmp_path / "hyprial/daemon/impl/composition/cells"
+    pkg = tmp_path / "mobe/core/app/composition/cells"
     pkg.mkdir(parents=True)
     (pkg / "wiring.py").write_text(
-        "from hyprial.daemon.impl.cells.actor import CellActorRegistry\n",
+        "from mobe.core.domain.cells.actor import CellActorRegistry\n",
         encoding="utf-8",
     )
     findings = scan_consumers(tmp_path)
@@ -369,7 +369,7 @@ def test_the_scanner_allows_the_wiring_consumer(tmp_path: Path) -> None:
 def test_the_scanner_sees_a_runtime_delivery_import(tmp_path: Path) -> None:
     sample = tmp_path / "service.py"
     sample.write_text(
-        "from hyprial.daemon.impl.harnesses.actor import anything\n", encoding="utf-8"
+        "from mobe.core.runtime.harness.actor import anything\n", encoding="utf-8"
     )
     findings = scan_runtime_imports(sample)
     assert any(f.kind == "runtime-import" for f in findings)
@@ -388,7 +388,7 @@ def test_the_scanner_sees_a_cell_key_spec_or_find(tmp_path: Path) -> None:
 def test_the_scanner_rejects_a_cell_group_constant_import(tmp_path: Path) -> None:
     sample = tmp_path / "other.py"
     sample.write_text(
-        "from hyprial.daemon.impl.cells.actor.registry import _CELL_ACTOR_GROUP\n",
+        "from mobe.core.domain.cells.actor.registry import _CELL_ACTOR_GROUP\n",
         encoding="utf-8",
     )
     findings = scan_cell_key_mutations(tmp_path)

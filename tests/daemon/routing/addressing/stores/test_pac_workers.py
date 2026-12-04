@@ -14,10 +14,10 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from hyprial.daemon.impl.pac.storage.agent_uris import migrate_pac_agent_uris
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.kernel import is_agent_id_segment, parse_agent_uri
+from mobe.core.domain.pac.storage.agent_uris import migrate_pac_agent_uris
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.kernel import is_agent_id_segment, parse_agent_uri
 
 USER = "user:test"
 BORROWED = "agent:test:machine:helper"

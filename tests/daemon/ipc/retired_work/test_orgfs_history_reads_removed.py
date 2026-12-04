@@ -19,13 +19,13 @@ import pytest
 from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
-from hyprial.daemon.impl.application.messaging import orgfs_bridge
-from hyprial.daemon.impl.ipc.router import _IPC_STATS_METHODS
-from hyprial.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from hyprial.daemon.impl.orgfs.api import OrgFs
-from hyprial.daemon.impl.orgfs.docs import LocalOrgFs
-from hyprial.daemon.impl.request_catalog.migration import MIGRATED_METHODS
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.app.application.messaging import orgfs_bridge
+from mobe.core.edge.api.ipc.router import _IPC_STATS_METHODS
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.docs import LocalOrgFs
+from mobe.core.edge.api.request_catalog.migration import MIGRATED_METHODS
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
 _REMOVED_METHODS = ("orgfs.read_at", "orgfs.stat_at")
 _REMOVED_TOOLS = ("orgfs_read_at", "orgfs_stat_at")

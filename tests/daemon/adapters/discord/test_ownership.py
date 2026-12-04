@@ -11,8 +11,8 @@ import httpx
 import pytest
 import websockets
 
-from hyprial.daemon.impl.adapters.common.transport import ResourceCloseState
-from hyprial.daemon.impl.adapters.discord import (
+from mobe.core.edge.adapters.platform.common.transport import ResourceCloseState
+from mobe.core.edge.adapters.platform.discord import (
     DiscordEndpointPolicy,
     DiscordGatewayTransport,
 )
@@ -167,11 +167,11 @@ def test_transport_bundle_never_closes_media_authority(
     _loopback_env(monkeypatch)
 
     async def scenario() -> None:
-        from hyprial.daemon.impl.adapters.common.transport import (
+        from mobe.core.edge.adapters.platform.common.transport import (
             NativeMediaScope,
             SealedNativeMediaAuthority,
         )
-        from hyprial.daemon.impl.adapters.discord import (
+        from mobe.core.edge.adapters.platform.discord import (
             DiscordGatewayRuntime,
             DiscordMedia,
         )

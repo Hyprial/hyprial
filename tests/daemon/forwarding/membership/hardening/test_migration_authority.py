@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.membership.migration import migrate_for_app, receipt_path, select_authority
-from hyprial.daemon.impl.forwarding.membership.settings import tailnet_settings
-from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
+from mobe.core.edge.services.forwarding.membership.migration import migrate_for_app, receipt_path, select_authority
+from mobe.core.edge.services.forwarding.membership.settings import tailnet_settings
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
 from tests.daemon.forwarding.membership.hardening.support import LOCAL_DEVICE, OWNER, LegacyHome, legacy_row
 from tests.support.tailnet_membership import key, member
 
@@ -23,7 +23,7 @@ def test_multi_device_owner_without_pin_names_candidates_and_remedy():
     error = caught.value
     assert error.code == 'MIGRATION_AUTHORITY_MISSING'
     assert LOCAL_DEVICE in str(error) and 'alice-old' in str(error)
-    assert f'hyprial org pin-authority {SPACE} --device' in str(error)
+    assert f'mobe org pin-authority {SPACE} --device' in str(error)
     assert 'nodekey:' not in str(error) and 'addr-' not in str(error)
 
 
@@ -55,7 +55,7 @@ def test_sole_remote_owner_row_is_not_elected_without_a_pin():
                          local_device_id='bob-laptop', authority_default=None)
     assert caught.value.code == 'MIGRATION_AUTHORITY_MISSING'
     assert 'alice-only' in str(caught.value) and 'bob-laptop' not in str(caught.value)
-    assert f'hyprial org pin-authority {SPACE} --device' in str(caught.value)
+    assert f'mobe org pin-authority {SPACE} --device' in str(caught.value)
 
 
 def test_pin_is_used_as_is_without_requiring_a_matching_row():

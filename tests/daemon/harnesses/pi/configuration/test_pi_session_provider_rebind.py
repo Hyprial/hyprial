@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.pi.loader import PI_CONTROLLED_LOADER
+from mobe.core.edge.adapters.harness.pi.loader import PI_CONTROLLED_LOADER
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 NODE = shutil.which("node")
@@ -295,12 +295,12 @@ def test_a_live_worker_logs_the_rebind_warning_while_it_runs(tmp_path: Path) -> 
         _grant_deepseek,
         _p2_pi_context,
     )
-    from hyprial.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-    from hyprial.identity.impl.agents.runtime import (
+    from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
+    from mobe.core.domain.cells.kinds.agent.runtime import (
         resolve_agent_runtime_context,
     )
 
-    registry, hyprial_home, _repository, cwd, _stale = _p2_pi_context(tmp_path)
+    registry, mobe_home, _repository, cwd, _stale = _p2_pi_context(tmp_path)
     settings = tmp_path / "personality" / "native" / "pi" / "settings.json"
     settings.write_text(
         json.dumps(
@@ -317,8 +317,8 @@ def test_a_live_worker_logs_the_rebind_warning_while_it_runs(tmp_path: Path) -> 
         tool_profile=TEST_TOOL_PROFILE,
     )
     assert context is not None
-    _grant_deepseek(registry, hyprial_home)
-    channel, complete = _complete_launch(registry, hyprial_home, context, tmp_path)
+    _grant_deepseek(registry, mobe_home)
+    channel, complete = _complete_launch(registry, mobe_home, context, tmp_path)
     session_file = (
         context.roots.session_root
         / "2026-10-16T00-00-00-000Z_live-rebind.jsonl"
@@ -377,7 +377,7 @@ def test_a_live_worker_logs_the_rebind_warning_while_it_runs(tmp_path: Path) -> 
 def test_the_stderr_tail_forwards_a_warning_split_across_chunks() -> None:
     """A 4 KiB read boundary must not drop a live rebind warning."""
 
-    from hyprial.daemon.impl.harnesses.pi.stderr_warnings import PiStderrTail
+    from mobe.core.edge.adapters.harness.pi.stderr_warnings import PiStderrTail
 
     class Recorder:
         def __init__(self) -> None:

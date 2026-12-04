@@ -15,7 +15,7 @@ adapter、daemon 等产品术语以仓库根目录的 [GLOSSARY.md](../GLOSSARY.
 | GUI capability | 注入页面的类型化读取、写入或状态能力 | “有组件”不表示能力已接通；缺能力应显示不可用 | [capabilities.tsx](src/app/capabilities.tsx) |
 | GUI 适配器 | 把业务能力的输入、结果和错误转成视图所需模型 | 不拥有 daemon 权威，也不等同于平台 adapter | [features/](src/features/)、[adapters/](src/adapters/) |
 | feature 公共入口 | 每个业务模块的 `index.ts`，向其他模块公开可消费的类型和能力 | 跨模块不穿透 `impl/`；实现细节可独立调整 | [模块边界](docs/module-boundaries.md) |
-| 同源宿主 | 提供 GUI 资源、浏览器会话与 `/daemon/request/<method>` 代理的受信进程（Python 会话 host，`src/hyprial/shell/impl/gui/host`） | 浏览器不能选择上游地址、身份或 bearer | [会话契约](../contract/gui-session/README.md)、[GUI README](README.md) |
+| 同源宿主 | 提供 GUI 资源、浏览器会话与 `/daemon/request/<method>` 代理的受信进程（Python 会话 host，`src/mobe/gui/host`） | 浏览器不能选择上游地址、身份或 bearer | [会话契约](../contract/gui-session/README.md)、[GUI README](README.md) |
 | backend driver | 宿主选择的 `daemon` 或 `contract-mock` 上游 | 选择权不在页面、query 参数或 feature 内 | [会话契约](../contract/gui-session/README.md) |
 | Contract Mock | 使用契约样例的隔离上游驱动，走普通产品接线 | 不等于前端 fixture，也不证明真实 daemon 可用 | [GUI README](README.md) |
 | browser bootstrap | 页面打开时用一次性授权建立、恢复或刷新浏览器会话 | 未建立会话时显示失败页，不回退为演示数据 | [browser-session.ts](src/app/backend/browser-session.ts)、[main.tsx](src/main.tsx) |

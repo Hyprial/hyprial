@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.kernel import (
+from mobe.kernel import (
     is_cell_id_segment,
     is_identity_id_segment,
     is_thread_id_segment,
@@ -74,7 +74,7 @@ def test_minting_without_a_seed_is_random() -> None:
 
 
 def test_keyed_cell_id_is_deterministic_and_separates_kind_authority_and_key() -> None:
-    from hyprial.kernel import keyed_cell_id
+    from mobe.kernel import keyed_cell_id
 
     cell = keyed_cell_id("conversation", "user:alice", "t.x\0")
     assert is_cell_id_segment(cell)
@@ -89,7 +89,7 @@ def test_keyed_cell_id_is_deterministic_and_separates_kind_authority_and_key() -
 
 
 def test_subject_cell_id_differs_from_keyed_and_from_plain_minting() -> None:
-    from hyprial.kernel import keyed_cell_id, subject_cell_id
+    from mobe.kernel import keyed_cell_id, subject_cell_id
 
     agent_id = "a." + "b" * 26
     cell = subject_cell_id("agent", agent_id)
@@ -102,7 +102,7 @@ def test_subject_cell_id_differs_from_keyed_and_from_plain_minting() -> None:
 
 @pytest.mark.parametrize("kind", ["", "Agent", "a\0b", "x" * 65])
 def test_cell_id_helpers_reject_an_invalid_kind(kind: str) -> None:
-    from hyprial.kernel import keyed_cell_id, subject_cell_id
+    from mobe.kernel import keyed_cell_id, subject_cell_id
 
     with pytest.raises(ValueError):
         keyed_cell_id(kind, "user:alice", "k")
@@ -111,7 +111,7 @@ def test_cell_id_helpers_reject_an_invalid_kind(kind: str) -> None:
 
 
 def test_subject_cell_id_rejects_an_empty_subject() -> None:
-    from hyprial.kernel import subject_cell_id
+    from mobe.kernel import subject_cell_id
 
     with pytest.raises(ValueError):
         subject_cell_id("agent", "")

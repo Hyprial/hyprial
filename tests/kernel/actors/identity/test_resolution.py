@@ -4,12 +4,12 @@ from __future__ import annotations
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.desired_state import InteractiveSession
-from hyprial.kernel import canonical_agent_uri
-from hyprial.identity import DeviceRecord, write_device_record
-from hyprial.daemon.impl.configuration.identity import write_settings_identity
-from hyprial.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.runtime.agent.desired_state import InteractiveSession
+from mobe.kernel import canonical_agent_uri
+from mobe.identity import DeviceRecord, write_device_record
+from mobe.core.app.configuration.identity import write_settings_identity
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
 )
@@ -41,10 +41,10 @@ def _p1_identity_variant(request: pytest.FixtureRequest, tmp_path: Path) -> None
     write_settings_identity(
         "op",
         mode="casdoor",
-        issuer="https://auth.hyprial.test",
+        issuer="https://auth.mobe.test",
         user_id="user-a",
         username="op",
-        hyprial_home=tmp_path,
+        mobe_home=tmp_path,
     )
     write_device_record(
         tmp_path,

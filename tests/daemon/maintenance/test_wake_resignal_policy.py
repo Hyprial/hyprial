@@ -13,8 +13,8 @@ from dataclasses import dataclass
 
 import pytest
 
-from hyprial.daemon.impl import DesiredState, InteractiveSession
-from hyprial.daemon.impl.mcp import WakeAttempt, WakeCoordinator, WakeDeliveryState, WakeStatus
+from mobe.core.app import DesiredState, InteractiveSession
+from mobe.core.edge.api.mcp import WakeAttempt, WakeCoordinator, WakeDeliveryState, WakeStatus
 
 LONG_FALLBACK = 600.0
 

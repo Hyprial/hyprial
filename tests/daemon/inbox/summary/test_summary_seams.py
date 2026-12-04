@@ -12,9 +12,9 @@ from __future__ import annotations
 
 import json
 
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.contracts.summary import SUMMARY_MAX_BYTES
-from hyprial.daemon.impl.inbox.links.zenoh_link import (
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.contracts.summary import SUMMARY_MAX_BYTES
+from mobe.core.domain.messaging.inbox.links.zenoh_link import (
     decode_delivery_frame,
     encode_delivery_frame,
 )

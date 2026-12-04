@@ -7,38 +7,38 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents.actor.ports import AgentMutationCompleted, BindAgentCommand
-from hyprial.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from hyprial.kernel import (
+from mobe.core.domain.cells.kinds.agent.actor.ports import AgentMutationCompleted, BindAgentCommand
+from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
+from mobe.kernel import (
     LIFECYCLE_OPERATION_DEADLINE_SECONDS,
     LIFECYCLE_WAIT_MARGIN_SECONDS,
 )
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.correlation.correlation import CompletionReceipt
-from hyprial.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.correlation.correlation import CompletionReceipt
+from mobe.core.runtime.harness.runtime.ports import (
     HarnessLaunchProjection,
     HarnessMutationCompleted,
 )
-from hyprial.daemon.impl.lifecycle.lifecycle_receipts import (
+from mobe.core.app.lifecycle.lifecycle_receipts import (
     LifecycleMutationFailed,
     MutationProvenance,
 )
-from hyprial.kernel import LifecycleMutationCompleted
-from hyprial.kernel import LifecycleMutationRequest
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.kernel import LifecycleMutationCompleted
+from mobe.kernel import LifecycleMutationRequest
+from mobe.core.app.lifecycle_manager import (
     LifecyclePorts,
     LifecycleProcessManager,
     LifecycleSpec,
     SessionLifecycleSpec,
 )
-from hyprial.daemon.impl.network.route_ports import (
+from mobe.core.edge.adapters.transport.network.route_ports import (
     DropRouteCommand,
     EnsureRouteCommand,
     RouteMutationCompleted,
     RouteMutationFailed,
     RouteSpec,
 )
-from hyprial.daemon.impl.operations.session_ports import (
+from mobe.core.app.operations.session_ports import (
     SessionMutationCompleted,
     SessionMutationProjection,
 )
@@ -382,9 +382,10 @@ def _resource_key(command: object) -> str:
         return f"binding:{getattr(command, 'actor')}"
     if name == "EnsureHarnessCommand":
         spec = getattr(command, "spec")
-        return f"harness:{spec.harness}:{spec.name}"
+        return f"harness:{spec.harness}:{spec.member or spec.name}"
     if name == "RemoveHarnessCommand":
-        return f"harness:{getattr(command, 'harness')}:{getattr(command, 'name')}"
+        member = getattr(command, "member") or getattr(command, "name")
+        return f"harness:{getattr(command, 'harness')}:{member}"
     if name in {"RegisterSessionCommand", "UnregisterSessionCommand"}:
         return f"session:{getattr(command, 'actor')}"
     raise TypeError(f"unsupported lifecycle test resource: {name}")

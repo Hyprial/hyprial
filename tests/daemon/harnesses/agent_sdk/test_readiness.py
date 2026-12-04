@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.agent_sdk import readiness
-from hyprial.kernel import redact
+from mobe.core.edge.adapters.harness.agent_sdk import readiness
+from mobe.kernel import redact
 
 
 @pytest.mark.anyio

@@ -26,8 +26,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 from ..target.support import RecordingSession
 from .support import legacy_name, product_modules
@@ -140,7 +140,7 @@ def _application(tmp_path: Path) -> DaemonApplication:
         socket_path=tmp_path / "daemon.sock",
         node_id=NODE,
         owner=OWNER,
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         zenoh_listen=(endpoint,),
         zenoh_connect=(),
         **daemon_dependencies(),

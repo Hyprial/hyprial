@@ -24,7 +24,7 @@
 
 | # | 本稿原文所在位置 | 原来的说法 | 现在的做法 | 实现 |
 |---|---|---|---|---|
-| 1 | 7.6 第 3 条；8.1「升级失败提醒」；8.5 迁移说明规格；8.7 R2 行；9.2 第 3 行 | daemon 起不来时的升级失败提醒发到各 adapter 的默认路由 | 删除（Allen 推翻原裁定）：daemon 起不来时不向任何 IM 发消息；失败看 `hyprial daemon upgrade` 的输出与退出码、`upgrade status` 的 `lastRun`、失败标记文件 | #2989 |
+| 1 | 7.6 第 3 条；8.1「升级失败提醒」；8.5 迁移说明规格；8.7 R2 行；9.2 第 3 行 | daemon 起不来时的升级失败提醒发到各 adapter 的默认路由 | 删除（Allen 推翻原裁定）：daemon 起不来时不向任何 IM 发消息；失败看 `mobe daemon upgrade` 的输出与退出码、`upgrade status` 的 `lastRun`、失败标记文件 | #2989 |
 | 2 | 8.1「daemon 自己发给用户的消息」；8.5 表「daemon 自己的通知改走入队路径」；8.7 R2 行 | daemon 自己的通知改走入队路径，有 user-proxy 交给它，没有只在 GUI/CLI | 删除 daemon 到用户的这条推送路径。监控类通知（配额与收件箱看门狗、运维告警、OrgFS 通知、agent 被阻塞、模型提供方需重新登录、其他 owner 告警）只写日志：`warn` 级、component `daemon`，带全文 `text` 与 `idempotencyKey`；不入队、不进对话、不推送。事件名见迁移说明第 5 节 | #2989 |
 | 3 | 8.1（同上一段） | routine、workflow、PAC 报告由 daemon 直接发 | 由负责的 agent 作为普通 agent 到 `user:<owner>` 消息发出（幂等键 `workflow-escalate:<id>`），推送按 8.1 的情况判定；找不到本机负责 agent 时不发送，只记 `workflow.user_report.unsent` | #2989 |
 | 4 | 8.1「daemon 自己发给用户的消息」末句 | 重启通知「不再确认送达，只确认已记录」 | 重启前通知（IPC 方法 `autoupdate.notify`）删除；重启只在日志里留 `daemon.stopping`、`daemon.ready` 与 `autoupdate.run.*` | #2989 |
@@ -33,15 +33,15 @@
 | 7 | 8.3「投递条目的形状」 | 没推时只有 `pushCode` | 没推时日志 `send.user_push` 另带 `pushSkipped: sender-pinned \| no-user-proxy` | #2989 |
 | 8 | 8.4 | 发送者块的字段名与批量读取 | origin 用 `chatKind`（取代 `chatType`）、`sender{kind, platformId, displayName}`、`provider`、`platformMessageId`、`platformCreatedAt`、`via`；批量读取（`message.pending.batch`）把存储的 origin 里当前 schema 不认识的字段丢掉，只改发布视图、不改存储；批量 origin schema 另加了 `mechanism` | #2970 |
 | 9 | 8.4 转述证据；8.6 | 删除 `inbox/relay/`、`message.relay.verify`、`relay` 参数 | 同上，另删 MCP 的 `relay_message_id` 与 CLI 的 `--relay-message-id` | #2970 |
-| 10 | 8.5 迁移说明规格（1 至 6 条）与 3.1 | 本稿列出的迁移说明要点 | 以 `docs/guides/migration-im-push-by-agent-binding.md` 为准。差别：`identityClaims` R1 之后不再写入、登出也不再清理，但解析器在 R3 之前仍读它，所以列在「现在还不要删」；`identity.sqlite3`、`users.sqlite3` 与两个缓存文件同理，不在「可删除」里；不再有升级提醒一项；「升级前在旧版本运行 `hyprial user bindings withdraw --all`」已核实 0.5.5.3.4 有此命令，R3 之前当前 dev 也有；迁移说明另有第 13 节 node id 文件，与本稿无关 | #2991 |
-| 11 | 8.5 表「T2-E squire 私信……」行 | 删除 squire 私信、`--owner-open-id --binding-code` | 另删了 `hyprial squire setup --channel`（超出 R2 原定最小范围，#2989 的说明里已写明） | #2989 |
+| 10 | 8.5 迁移说明规格（1 至 6 条）与 3.1 | 本稿列出的迁移说明要点 | 以 `docs/guides/migration-im-push-by-agent-binding.md` 为准。差别：`identityClaims` R1 之后不再写入、登出也不再清理，但解析器在 R3 之前仍读它，所以列在「现在还不要删」；`identity.sqlite3`、`users.sqlite3` 与两个缓存文件同理，不在「可删除」里；不再有升级提醒一项；「升级前在旧版本运行 `mobe user bindings withdraw --all`」已核实 0.5.5.3.4 有此命令，R3 之前当前 dev 也有；迁移说明另有第 13 节 node id 文件，与本稿无关 | #2991 |
+| 11 | 8.5 表「T2-E squire 私信……」行 | 删除 squire 私信、`--owner-open-id --binding-code` | 另删了 `mobe squire setup --channel`（超出 R2 原定最小范围，#2989 的说明里已写明） | #2989 |
 | 12 | 8.6 | 已发布接口的删除项 | 另删：IPC 方法 `autoupdate.notify`；升级结果的 `ownerAlert`、`restart.followUp.alert`、`survivorAlert`；失败标记的 `alert`；last-run 的 `notification`；启动警告 `SQUIRE_PROFILE_UNREADABLE`、`SQUIRE_RECEIVERS_UNAVAILABLE`、`SQUIRE_NOT_CONFIGURED` 改为 `SQUIRE_USER_PROXY_NOT_CONFIGURED`；`message.send` 响应里的 `IDENTITY_CONFLICT`、`IDENTITY_SOURCE_UNAVAILABLE`、`IDENTITY_UNBOUND`；delivery entry 去掉 `adapter` | #2989 |
-| 13 | 3.3 第 3 条；5；9.2 末段「KP-110」 | 每台登录过的机器一个零 harness 的 `hyprial-user`（原文没有写它的 id 从哪来；代码里原为由 owner 派生） | 每台机器的用户 agent 是独立 agent：id 由 registry 像普通 agent 一样铸造，不再由 owner 派生；本机这一个靠 registry 里的标记识别，发给它的消息仍落到 `user:<owner>`；别的机器的用户 agent 的 id 形态地址按普通 agent 地址处理。合并这些实例留到 OrgFS 链接建立之后，尚未设计 | #2992 |
-| 14 | 4（约束）；3.3 | 此前有读主机名的架构测试、按名字冻结 agent 名 | 读主机名的测试已删除（#2982）；node id 只读 `HYPRIAL_NODE_ID` 或 `<HYPRIAL_HOME>/node-id`（#3008）；冻结 agent 名的台账已删除（#3006）。这三项不改变本稿的设计，只改变上文提到的地址与名字的前提 | #2982、#3008、#3006 |
+| 13 | 3.3 第 3 条；5；9.2 末段「KP-110」 | 每台登录过的机器一个零 harness 的 `mobe-user`（原文没有写它的 id 从哪来；代码里原为由 owner 派生） | 每台机器的用户 agent 是独立 agent：id 由 registry 像普通 agent 一样铸造，不再由 owner 派生；本机这一个靠 registry 里的标记识别，发给它的消息仍落到 `user:<owner>`；别的机器的用户 agent 的 id 形态地址按普通 agent 地址处理。合并这些实例留到 OrgFS 链接建立之后，尚未设计 | #2992 |
+| 14 | 4（约束）；3.3 | 此前有读主机名的架构测试、按名字冻结 agent 名 | 读主机名的测试已删除（#2982）；node id 只读 `MOBE_NODE_ID` 或 `<MOBE_HOME>/node-id`（#3008）；冻结 agent 名的台账已删除（#3006）。这三项不改变本稿的设计，只改变上文提到的地址与名字的前提 | #2982、#3008、#3006 |
 | 15 | 本稿多处提到 send-link、thread、squire | 作为现状引用 | send-link 组件、thread 这个名词与 squire 整体由 cell 模型线删除；本稿不展开，也不再改 | cell 模型线（未合入） |
 | 16 | 8.6 末段 GLOSSARY | 随 R4 改 `user`、`squire`、`platform identity sync`、`platform identity lookup` | R4 只改了 `user` 与 `squire`（现状与两条私信路径那一句）；`platform identity sync`、`lookup` 在 R1 之后仍成立，未改，R3 时再看；`route` 随 cell 切片 | #2991 |
 
-另有两项已登记的后续：`hyprial log --event` 事件名过滤与 GUI 日志页 `log.page` 的事件白名单（KP-114）。
+另有两项已登记的后续：`mobe log --event` 事件名过滤与 GUI 日志页 `log.page` 的事件白名单（KP-114）。
 
 ### 仍未完成
 
@@ -85,10 +85,10 @@ Allen 要求把 user 与 IM 身份的绑定全部清除。GUI 线已派出只读
 |---|---|---|---|---|---|---|---|
 | T2-A | `identity/impl/org_directory/models.py` 的 `EXTERNAL_ACCOUNT_CLAIM_KEYS`、`external_account_claims`；`identity/impl/onboarding/identity_record.py`；`shell/impl/login/oidc.py`、`login/flow.py`【已核对：常量与两处读取仍在；登录侧调用点取自清查 R-grep】 | 每次登录把 owner 的飞书 union id 投影进 `settings.json` `identityClaims`（S1） | 写：登录。读：解析器的 `casdoor-login` 来源（`IdentityResolver.is_owner_union`）、发布器守卫（`messaging/identity_binding.py`）、`daemon/impl/identity/bindings.py`【已核对】 | 本节点再也认不出「owner 本人从飞书发来」：入站标注里没有人是 owner（功能失效，非放行） | 删除，无替代：推送只看发送方 agent 的绑定，入站不判定 owner（8.1、8.4） | S1 | 无 |
 | T2-B | `messaging/identity_binding.py` 全文件；`daemon/impl/identity/{bindings.py,jwks/,mutation/suppression.py}`；`org/network/directory.py`、`org/network/ipc.py` 的加入后发布；OrgFS 发布时间门；kernel 的六个 `IDENTITY_BINDING_*` 预算；启动阶段【文件存在已核对；行级取自清查】 | 把持有的证明发布到每个已加入 org 的 `directory/people/<slug>/binding.json`（S3）；其他成员验证后缓存（S4）；`identity.binding.publish|withdraw`、`identity.bindings.audit` | 写：本机 daemon。读：其他成员的 daemon（解析器 `org-directory` 来源）【取自清查 R】 | 持有旧行的成员在别的节点上不再被识别；#2943 之后本来就没有新证明的产生方 | 删除，无替代：IM 发送者就是拥有该账号的人，不加第二层证明 | S2、S3、S4 | 无 |
-| T2-C | `daemon/impl/identity/{resolver,store,models,ipc}.py`、`mutation/overrides.py`、`audit/`；`identity/impl/users/store/**`；`cli/commands/user/commands.py` 的 `bind`、`unbind`、`whois`、`bindings audit|publish|withdraw`；GUI `PlatformIdentity{Configure,Lookup}.tsx`【已核对：文件与命令仍在；`identity.resolve`、`identity.override.set|clear`、`identity.users.*` 在 `request_catalog/identity/` 与 `openapi.json` 中仍在】 | 合并五个来源（`casdoor-login`、`org-directory`、`local-override`、`legacy-user-bind`、`legacy-identities`）把飞书账号解析成 hyprial user | 写：操作者（`identity.override.set`、`user bind`）。读：入站发送者标注、出站取 open_id（`owner_open_id`、`profile_open_id`）、转述证据（经发送者标注）【已核对】 | 入站没有人是 owner；出站四条路径取不到收件人；转述全部不成立 | 解析器、覆盖库、账号表 API 与绑定命令删除；只有名字的人员登记（`user add|show|list`、`identity.users.*`）保留（8.5） | S5（`identity.sqlite3`）、S6（`users.sqlite3` `user_accounts`、`profile.json` `accounts[]`） | 无 |
-| T2-D | `adapters/lark/inbound/adapter.py` `_resolved_sender`；`inbound/pipeline.py` 把它放进 `providerMetadata.sender`；`daemon/impl/api.py` `describe_sender`；`messaging/visibility.py` 的发送者块校验与 `_message_origin`；`request_catalog/message/batch.py` 的 origin 结构；`inbox/batch/render.py`；`hyprial-ops/SKILL.md` 关于 `standing: verified` 的指引【已核对】 | 每条飞书入站带一个发送者块（`owner`、`standing`、`userKey`、`unionId` 等）；agent 看到「owner X, verified」或「NOT verified」一行 | 写：adapter worker（调用解析器）。读：agent 提示、批量渲染、转述证据（T2-G）【已核对】 | 所有人读作 `unresolved`；按 skill 行事的 agent 不再把任何人当作 owner（功能失效，非放行） | 改：发送者块只留 adapter 给出的通用事实（adapter、账号 id、显示名、聊天种类），去掉 `owner`、`standing`、`unionId`、`userKey` 与 verified 标注（8.4） | 无落盘；已发布字段变化，需同步 `contract/` 与 `Skill-Impact` | 无（随新设计） |
+| T2-C | `daemon/impl/identity/{resolver,store,models,ipc}.py`、`mutation/overrides.py`、`audit/`；`identity/impl/users/store/**`；`cli/commands/user/commands.py` 的 `bind`、`unbind`、`whois`、`bindings audit|publish|withdraw`；GUI `PlatformIdentity{Configure,Lookup}.tsx`【已核对：文件与命令仍在；`identity.resolve`、`identity.override.set|clear`、`identity.users.*` 在 `request_catalog/identity/` 与 `openapi.json` 中仍在】 | 合并五个来源（`casdoor-login`、`org-directory`、`local-override`、`legacy-user-bind`、`legacy-identities`）把飞书账号解析成 mobe user | 写：操作者（`identity.override.set`、`user bind`）。读：入站发送者标注、出站取 open_id（`owner_open_id`、`profile_open_id`）、转述证据（经发送者标注）【已核对】 | 入站没有人是 owner；出站四条路径取不到收件人；转述全部不成立 | 解析器、覆盖库、账号表 API 与绑定命令删除；只有名字的人员登记（`user add|show|list`、`identity.users.*`）保留（8.5） | S5（`identity.sqlite3`）、S6（`users.sqlite3` `user_accounts`、`profile.json` `accounts[]`） | 无 |
+| T2-D | `adapters/lark/inbound/adapter.py` `_resolved_sender`；`inbound/pipeline.py` 把它放进 `providerMetadata.sender`；`daemon/impl/api.py` `describe_sender`；`messaging/visibility.py` 的发送者块校验与 `_message_origin`；`request_catalog/message/batch.py` 的 origin 结构；`inbox/batch/render.py`；`mobe-ops/SKILL.md` 关于 `standing: verified` 的指引【已核对】 | 每条飞书入站带一个发送者块（`owner`、`standing`、`userKey`、`unionId` 等）；agent 看到「owner X, verified」或「NOT verified」一行 | 写：adapter worker（调用解析器）。读：agent 提示、批量渲染、转述证据（T2-G）【已核对】 | 所有人读作 `unresolved`；按 skill 行事的 agent 不再把任何人当作 owner（功能失效，非放行） | 改：发送者块只留 adapter 给出的通用事实（adapter、账号 id、显示名、聊天种类），去掉 `owner`、`standing`、`unionId`、`userKey` 与 verified 标注（8.4） | 无落盘；已发布字段变化，需同步 `contract/` 与 `Skill-Impact` | 无（随新设计） |
 | T2-E | `inbox_surface/agent_bot.py`、`agent_bot_attempts.py`；`adapters/user_delivery/receiver.py` 的 squire 分支；`messaging/status/views.py`、`messaging/visibility.py` `_reply_path_unavailable`；`autoupdate/alert.py` `_owner_binding`；`cli/commands/squire/squire.py` 与 `agent_templates/setup.py` 的 `--owner-open-id --binding-code`【已核对】 | 发给 `user:<owner>` 的推送从 S5/S6/S7 取 open_id（`owner_open_id`、`profile_open_id`、`users.json` `ownerOpenId`） | 写：操作者经 `squire setup`。读：四条出站路径与两处视图【已核对】 | 往飞书推给用户全部失败；消息仍入队并记录（UA2 之后），只是不推送 | 删除按人的 IM 账号私信的两条路径（squire 私信、agent 机器人按 open_id 私信）与 `ownerOpenId`、squire 的 `--owner-open-id --binding-code`、升级提醒私信；推送改为 8.1 的三种情况（第 2 种归 cell 切片，期间有空档，7.5），user-proxy 保留 | S7 `ownerOpenId`、`pendingBindings` | 无（空档已裁定，7.5） |
-| T2-F | `adapters/lark/state/{schema,records,store}.py` 的 `identities.hyprial_owner`、`standing`；`request_catalog/adapter/identities.py` 的 `hyprialOwner`；`cli/commands/adapter/data.py`；GUI `PlatformIntegrationDetail.tsx`【已核对；`upsert_identity` 在 `src` 里没有调用方，已核对】 | 历史行带 hyprial owner，经 `adapter.identities.list` 展示，并作为解析器的 `legacy-identities` 来源 | 写：无。读：解析器、列表展示【已核对】 | 历史行的 owner 不再显示；解析少一个来源 | 从读模型删除；表结构不改（`standing` 是非空列【已核对】，改表本身就是迁移） | `adapters.sqlite3` 历史行的两列 | 无 |
+| T2-F | `adapters/lark/state/{schema,records,store}.py` 的 `identities.mobe_owner`、`standing`；`request_catalog/adapter/identities.py` 的 `mobeOwner`；`cli/commands/adapter/data.py`；GUI `PlatformIntegrationDetail.tsx`【已核对；`upsert_identity` 在 `src` 里没有调用方，已核对】 | 历史行带 mobe owner，经 `adapter.identities.list` 展示，并作为解析器的 `legacy-identities` 来源 | 写：无。读：解析器、列表展示【已核对】 | 历史行的 owner 不再显示；解析少一个来源 | 从读模型删除；表结构不改（`standing` 是非空列【已核对】，改表本身就是迁移） | `adapters.sqlite3` 历史行的两列 | 无 |
 | **T2-G**（清查漏项） | `inbox/relay/verdict.py`、`inbox/relay/surface.py`；`message.relay.verify`；`message.send` 的 `relay` 参数；`contract/owner-relay/README.md`【已核对】 | 一个 agent 把 owner 的飞书私信转述给另一个 agent 时，daemon 只在原始入站行是飞书私信、发送者块为 `verified` 且带 owner 时生成并承认转述证据；提供方写死为飞书 | 读：发送路径（生成证据）、`message.relay.verify`（校验）。数据来自 T2-D 的发送者块；转述包整段拷贝发送者块【已核对】 | 所有转述不成立（失败即拒绝，功能失效，不是放行）；这是唯一一个按「是否 owner」做决定的代码门 | 它依赖「飞书私信来自 verified owner」，新前提下这个判断不存在；退役（7.6 第 1 条，8.4） | 无落盘 | 无 |
 | **T2-H**（清查列为保留） | `org/membership/receivers.py`（`receivers_route`、`owner_receivers_view`、`ReceiversService`）；读取方：`user_delivery/receiver.py` 的 `owns` 与路由、`application/startup.py` 挂接 squire adapter、`application/owner_routing`、`messaging/visibility.py`、`UserProfileAuthority`、`send_targets/user.py` `push_evidence`、`org.receivers.get|set`、`squire setup` 的写入、CLI `common/support.py`【已核对】 | 个人 org 的 `receivers.json` 记「这个人在哪台机器、哪个 squire adapter、哪个 user-proxy 上可达」；本地 profile 作一个版本的迁移来源 | 写：`squire setup`、`org.receivers.set`。读：上列各处【已核对】 | 推送找不到 squire 与 user-proxy；`push_evidence` 退化为 `UNKNOWN`（每次推送等 3 秒）——这条退化路径今天已写好【已核对：`receivers.py` 文件头】 | squire 部分删除；「用户绑定了 user-proxy」改为本机事实（8.2）；`push_evidence` 与 3 秒等待删除（8.3）；文件随个人 org 删除（W1f） | 个人 org 里的 `receivers.json` | 无（与组织线 W1f 同步） |
 
@@ -114,7 +114,7 @@ Allen 要求把 user 与 IM 身份的绑定全部清除。GUI 线已派出只读
 
 **3. 组织功能是否读用户的 IM 身份。** 不读。仅有的接触点是加入后的尽力发布与目录里的绑定行，删掉后组织功能不受影响【取自清查 R-grep】。但 receivers 记录（T2-H）是个人 org 的数据、被出站读取，随个人 org 的删除一起处理。
 
-**4. 是否发布到别的节点或别的用户可读的位置。** 是：S2 那一行被发布到每个已加入、未屏蔽 org 的 `directory/people/<slug>/binding.json`，其他成员的 daemon 验证后写入 S4【取自清查 R】。`hyprial user bindings withdraw` 会删除自己在所选 org 里的那一行【已核对：`_withdraw_identity_binding` 调用 `remove_binding`】。另外，个人 org 的 `receivers.json` 会复制到持有该空间的节点【已核对：`receivers.py` 文件头】，它不含 IM id，但含 squire adapter 端点。
+**4. 是否发布到别的节点或别的用户可读的位置。** 是：S2 那一行被发布到每个已加入、未屏蔽 org 的 `directory/people/<slug>/binding.json`，其他成员的 daemon 验证后写入 S4【取自清查 R】。`mobe user bindings withdraw` 会删除自己在所选 org 里的那一行【已核对：`_withdraw_identity_binding` 调用 `remove_binding`】。另外，个人 org 的 `receivers.json` 会复制到持有该空间的节点【已核对：`receivers.py` 文件头】，它不含 IM id，但含 squire adapter 端点。
 
 **5. 落盘或同步出去、需要迁移或失效的数据。** S1–S7 全部（3.2）；已复制的 `people` 段文档：OrgFS 收到同步更新与读取副本键时都校验受保护文档 id，段名不在词表里即拒绝【已核对：`orgfs/network/protocol.py`、`orgfs/storage/replica.py`】，所以词表里的 `people` 不能随手删；`users.sqlite3`、`identity.sqlite3`、`profile.json`；`settings.json` 的 `identityClaims`、`identityBinding` 由登出删除，并列在身份残留检查的字段表里【已核对：`identity/impl/onboarding/logout.py`、`identity_record.py`】；`users.json` profile 校验只按已知字段重建记录【已核对：`persistent_config.py` `_validate_user_profile`】；个人 org 的 `receivers.json`【已核对】；启动事件日志里可能出现的启动阶段名【取自清查 U】。
 
@@ -136,7 +136,7 @@ Allen 要求把 user 与 IM 身份的绑定全部清除。GUI 线已派出只读
 
 1. **出站已在队列之后**（UA2、UA2b、UA2c、UA2d 合入）：发给本机 owner 的消息先入队并记录，推送是附加的；清查的「取不到收件人就以 `IDENTITY_*` 拒绝」今天只对不入队的路径（另一 owner、本机没有用户 agent）原样成立【已核对】。
 2. **`push_evidence` 三分类与 3 秒无人认领的吞掉**是清查之后新增的，且已把 receivers 读取集中到 `owner_receivers_view` 一处，注明随 W1f 删除【已核对】。
-3. **用户 agent 已存在**：每台登录过的机器一个零 harness 的 `hyprial-user`（`daemon/impl/user_agent/`）；`user:<owner>` 在本机注册为本地 actor，信封里始终是 `user:<owner>`，机器本地的用户 agent 地址不进信封【已核对：`local_target.py` 文件头】。
+3. **用户 agent 已存在**：每台登录过的机器一个零 harness 的 `mobe-user`（`daemon/impl/user_agent/`）；`user:<owner>` 在本机注册为本地 actor，信封里始终是 `user:<owner>`，机器本地的用户 agent 地址不进信封【已核对：`local_target.py` 文件头】。
    - **已被取代（2026-11-20，#2992）**：每台机器的用户 agent 现在是独立 agent，id 由 registry 铸造，不再由 owner 派生；见修订节第 13 行。
 4. **`adapter.pin` 到用户 agent 被拒**，错误码 `USER_AGENT_IMMUTABLE`，理由是它不运行、消息无人取走；`session.register` 同样拒绝以用户 agent 身份登记会话【已核对】。
 5. **转述证据是一个读「是否 owner」的代码门**（T2-G），清查未列【已核对】。
@@ -145,18 +145,18 @@ Allen 要求把 user 与 IM 身份的绑定全部清除。GUI 线已派出只读
 8. **现有验证码不经过飞书**：`squire setup` 生成的码只在本机输出里出现，open_id 由操作者从 daemon 日志里抄写，码从不与私信内容比对【已核对】。
 9. **`receiver.py` 的中文指引** `UNCONFIGURED_SQUIRE_MESSAGE` 仍写 `--owner-open-id`【已核对】，随 T2-E 改。
 10. **GLOSSARY 的 `user` 条目**「现状」一栏仍写「发给 `user:<owner>` 的消息……不进本地收件箱，也不进记录」，UA2 之后已不成立；定义一栏「投递时解析到它的端点（GUI、adapter 账号、user-proxy）」也带着第 7 节更正掉的前提【已核对】；要改的 GLOSSARY 条目见 8.6。
-11. **通用 adapter 契约已有发送者类型但未接入**：`adapters/contracts/values.py` 的 `PrincipalRef`（`provider_subject_id`、`display_name`、`is_self`，以及承载旧绑定模型的 `hyprial_principal`、`proof_ref`、`standing`、`resolution`）与 `contracts/content.py` 的 `ChatContext.sender`，被各驱动构造（slack 已读：`hyprial_principal` 为空、`resolution` 为 `unresolved`；matrix、discord、telegram、whatsapp 等为 grep 命中，未逐个读）；在当前代码里没有找到把通用 `ChatMessage` 送进 `message.send` 的路径（只按类型名 grep），接入 agent 的看来只有飞书。
+11. **通用 adapter 契约已有发送者类型但未接入**：`adapters/contracts/values.py` 的 `PrincipalRef`（`provider_subject_id`、`display_name`、`is_self`，以及承载旧绑定模型的 `mobe_principal`、`proof_ref`、`standing`、`resolution`）与 `contracts/content.py` 的 `ChatContext.sender`，被各驱动构造（slack 已读：`mobe_principal` 为空、`resolution` 为 `unresolved`；matrix、discord、telegram、whatsapp 等为 grep 命中，未逐个读）；在当前代码里没有找到把通用 `ChatMessage` 送进 `message.send` 的路径（只按类型名 grep），接入 agent 的看来只有飞书。
 
 ## 4. 约束
 
 - **安全优先于清除。** 入站身份判断的任何替换，在替代形态就位并有测试之前不删除原有判断。「删掉之后任何人发的都被当成 owner」是不可接受的中间状态。
 - **需要真实飞书环境的验证。** 出入站行为的改变不能只靠单元测试合入；验证方式在实施前定。
 - **与在途工作的文件冲突。** 以下文件曾在 conversation 线的未合入分支上有改动（UA2；#2941）。第一档请避开它们，或等这两片合入后再动：
-  - `src/hyprial/daemon/impl/application/messaging/inbox_surface/send_targets/user.py`
-  - `src/hyprial/daemon/impl/adapters/user_delivery/receiver.py`
-  - `src/hyprial/daemon/impl/org/membership/receivers.py`
-  - `src/hyprial/daemon/impl/user_agent/`
-  - `src/hyprial/daemon/impl/application/messaging/delivery/sends.py`
+  - `src/mobe/core/app/application/messaging/inbox_surface/send_targets/user.py`
+  - `src/mobe/core/domain/messaging/user_delivery/receiver.py`
+  - `src/mobe/core/domain/cells/kinds/org/membership/receivers.py`
+  - `src/mobe/core/domain/cells/user_agent/`
+  - `src/mobe/core/app/application/messaging/delivery/sends.py`
   （2026-11-19 注：#2941 与 UA2 系列均已合入，#2955 未碰这些文件；这条约束对第二档自身不再构成冲突。）
 - **不添加复杂机制**（Allen 2026-11-18）。不新造并行的身份体系。
 - **结构测试的范围**（#2955 扩大后）：`daemon/impl/{conversations,delivery,links,threads,dispatch,forwarding,session_actor,transport,lifecycle,lifecycle_manager,onboarding}` 里不得出现绑定相关词或 `lark`；新设计若要在这些目录里提到 adapter，先与 GUI 线商量。
@@ -278,7 +278,7 @@ Allen（2026-11-19）：
 
 ### 8.2 user-proxy（第 3 种，本轮）
 
-**今天**【已核对】：`hyprial user proxy setup --adapter <专用 adapter> --route <路由>`（`shell/impl/cli/commands/squire/user_proxy.py`）把专用 adapter pin 给 proxy agent、以 `--route` 启动 `user-proxy` harness，并经 `org.receivers.set` 写 `receivers.userProxy`；它读 `receivers.squire` 以拒绝 squire 的 adapter。交接在 `_deliver_to_live_user_proxy`：proxy 不在运行时返回 None，让 receiver 退回 squire 私信。proxy 往 IM 发的目的地是它自己的路由（`_forward_as_actor` 直接调 `_deliver_route_target`），从来不是 open_id；它转发给 `user:` 的那份带 `FORWARD` 标记、不再推送【已核对：`sends.py` 文件头 UA2b 第 1 条】。
+**今天**【已核对】：`mobe user proxy setup --adapter <专用 adapter> --route <路由>`（`shell/impl/cli/commands/squire/user_proxy.py`）把专用 adapter pin 给 proxy agent、以 `--route` 启动 `user-proxy` harness，并经 `org.receivers.set` 写 `receivers.userProxy`；它读 `receivers.squire` 以拒绝 squire 的 adapter。交接在 `_deliver_to_live_user_proxy`：proxy 不在运行时返回 None，让 receiver 退回 squire 私信。proxy 往 IM 发的目的地是它自己的路由（`_forward_as_actor` 直接调 `_deliver_route_target`），从来不是 open_id；它转发给 `user:` 的那份带 `FORWARD` 标记、不再推送【已核对：`sends.py` 文件头 UA2b 第 1 条】。
 
 **本轮：**
 
@@ -311,7 +311,7 @@ squire 私信与 agent 机器人按 open_id 私信 owner 都在**本轮**（群�
 ### 8.4 入站：通用的发送者，与转述证据（本轮）
 
 - **agent 看到什么**（对所有 adapter 相同）：`from` 是 adapter 地址（回复经它回去，与今天相同）；origin 带 adapter 给出的平台事实：平台账号 id、平台显示名（来自 adapter 自己的 `identities` 观测表，可能为空）、聊天种类（通用值 `dm`/`group`，契约已有 `CHAT_KINDS`【已核对】）、平台消息 id 与时间。提示行为「<显示名或账号 id>（经 adapter:<种类>:<名>，账号 <id>）」。不再有 `owner`、`standing`、`unionId`、`userKey`、`candidate*`、`lookupFailed` 与 `verified`/`NOT verified`。
-- **删除的位置**：`lark/inbound/adapter.py` `_resolved_sender` 不再调用解析器，只读 adapter 自己的观测表；`credentials/identities.py` `resolve_sender_identity` 去掉读用户库（S6）的分支；`api.py` `describe_sender`、`inbox/batch/render.py`、`messaging/visibility.py` 的发送者块校验、`request_catalog/message/batch.py` 的 origin 结构随之收窄；`hyprial-ops/SKILL.md` 第 716–736 行一段改为通用说法：「经 adapter 来的消息，说话人是拥有该平台账号的人；hyprial 不判定他是不是 owner；owner 的指令以 `user:<owner>` 的身份到达（GUI、CLI）」。
+- **删除的位置**：`lark/inbound/adapter.py` `_resolved_sender` 不再调用解析器，只读 adapter 自己的观测表；`credentials/identities.py` `resolve_sender_identity` 去掉读用户库（S6）的分支；`api.py` `describe_sender`、`inbox/batch/render.py`、`messaging/visibility.py` 的发送者块校验、`request_catalog/message/batch.py` 的 origin 结构随之收窄；`mobe-ops/SKILL.md` 第 716–736 行一段改为通用说法：「经 adapter 来的消息，说话人是拥有该平台账号的人；mobe 不判定他是不是 owner；owner 的指令以 `user:<owner>` 的身份到达（GUI、CLI）」。
 - **as-built（#2970，2026-11-20）**：origin 的字段是 `chatKind`（取代 `chatType`）、`sender{kind, platformId, displayName}`、`provider`、`platformMessageId`、`platformCreatedAt`、`via`；提示行为 `<显示名> (via <adapter 地址>, account <平台账号 id>)`。批量读取（`message.pending.batch`）把存储的 origin 里当前 schema 不认识的字段丢掉，只改发布视图、不改存储（Allen：「同意，来源信息里有不认识的字段时，把那些字段丢掉」）；批量 origin schema 另加了 `mechanism`。
 - **转述证据（T2-G）**：用途是让一个 agent 把「owner 在飞书私信里说的话」带着 daemon 的证明转给另一个 agent（`contract/owner-relay/README.md`）；判据「飞书、私聊、`verified` 且带 owner」【已核对】在新前提下无法成立。退役（7.6 第 1 条）：删除 `inbox/relay/`、`message.relay.verify`、`message.send` 的 `relay` 参数与 `contract/owner-relay/`，归 R1。as-built（#2970）：已随 R1 删除，另删 MCP 的 `relay_message_id` 与 CLI 的 `--relay-message-id`。
 
@@ -329,7 +329,7 @@ squire 私信与 agent 机器人按 open_id 私信 owner 都在**本轮**（群�
 | `push_evidence`、3 秒等待、本 owner 推送的 Zenoh 交接与接收方选机器 | 删除（8.3） | 本轮 |
 | user-proxy 改为本机事实（第 3 种） | 改（8.2） | 本轮 |
 | daemon 自己的通知改走入队路径 | 改（8.1）。**已被取代（2026-11-20，#2989）**：daemon 通知只写日志；报告由负责的 agent 发出 | 本轮 |
-| T2-F `hyprialOwner` | 从读模型删除，表结构不改；解析器的 `legacy-identities` 来源随 T2-C | 本轮 |
+| T2-F `mobeOwner` | 从读模型删除，表结构不改；解析器的 `legacy-identities` 来源随 T2-C | 本轮 |
 | T2-G 转述证据 | 退役：`inbox/relay/`、`message.relay.verify`、`relay` 参数、`contract/owner-relay/` | 本轮（R1） |
 | T2-H `receivers.json` | squire 与 userProxy 两部分本轮不再读写；文件与 `org.receivers.get|set` 随 W1f 删除 | 本轮（读写）／W1f（文件） |
 | 第 2 种情况（推到绑定的聊天） | 新增 | cell 组（#2712） |
@@ -340,11 +340,11 @@ squire 私信与 agent 机器人按 open_id 私信 owner 都在**本轮**（群�
 
 （**已被取代（2026-11-20，#2991）**：迁移说明已写成，以该文件为准；下面 1 至 6 条是写之前的规格，与成文的差别见修订节第 10 行：`identityClaims`、`identity.sqlite3`、`users.sqlite3` 与两个缓存文件在 R3 之前仍被读取，所以不在「可删除」里；不再有升级提醒一项。）
 
-1. **不再有的**：squire 私信你；agent 机器人按你的 open_id 私信你；`squire setup --owner-open-id --binding-code`；`hyprial user bind|unbind|whois|bindings …`；GUI 的「配置绑定」「查询绑定」。
+1. **不再有的**：squire 私信你；agent 机器人按你的 open_id 私信你；`squire setup --owner-open-id --binding-code`；`mobe user bind|unbind|whois|bindings …`；GUI 的「配置绑定」「查询绑定」。
 2. **空档**（必须写明）：在 agent 绑定聊天的推送（cell 切片）发布之前，pin 了飞书 adapter 的 agent 发给你的消息只在 GUI、CLI 里，不会出现在飞书——即使你设置了 user-proxy。没有 pin 的 agent 与 daemon 通知不受此限。
-3. **过渡**：用 `hyprial user proxy setup` 绑定 user-proxy，没有 pin 的 agent 与 daemon 通知会经它到飞书；对 pin 了 adapter 的 agent，要么在 GUI、CLI 里看，要么等 cell 切片（或解除 pin，代价是飞书里发给该机器人的消息不再进这个 agent）。
+3. **过渡**：用 `mobe user proxy setup` 绑定 user-proxy，没有 pin 的 agent 与 daemon 通知会经它到飞书；对 pin 了 adapter 的 agent，要么在 GUI、CLI 里看，要么等 cell 切片（或解除 pin，代价是飞书里发给该机器人的消息不再进这个 agent）。
 4. **被忽略、可选清理**：`settings.json` 的 `identityClaims`、`identityBinding`；`state/identity.sqlite3`；`state/users.json` 的 `ownerOpenId`；`state/squire-setup.json`；`state/verified-org-bindings.json`、`state/identity-binding-suppression.json`。
-5. **组织空间里的绑定行**：新版本不读。想让还在旧版本上的成员不再据它识别你，**升级前**在旧版本上运行 `hyprial user bindings withdraw --all`（它删除你在各 org 的那一行【已核对】）。
+5. **组织空间里的绑定行**：新版本不读。想让还在旧版本上的成员不再据它识别你，**升级前**在旧版本上运行 `mobe user bindings withdraw --all`（它删除你在各 org 的那一行【已核对】）。
 6. **跳过会怎样**：消息都在 GUI、CLI 的对话里；只是不会出现在飞书。
 
 旧节点仍在做什么（不在代码里处理）：旧版本成员继续验证已复制的绑定行；旧版本节点继续按 `receivers.json` 与两条私信路径推送，只影响它自己。
@@ -353,14 +353,14 @@ squire 私信与 agent 机器人按 open_id 私信 owner 都在**本轮**（群�
 
 | 类别 | 删除 | 改变 |
 |---|---|---|
-| 请求方法 | `identity.resolve`、`identity.override.set|clear`、`identity.bindings.list|audit`、`identity.binding.publish|withdraw`；`message.relay.verify`；（随 W1f）`org.receivers.get|set` | `message.send` 投递条目的推送字段（8.3）与 origin 结构（8.4）；删除 `relay` 参数；`adapter.identities.list` 去掉 `hyprialOwner` |
+| 请求方法 | `identity.resolve`、`identity.override.set|clear`、`identity.bindings.list|audit`、`identity.binding.publish|withdraw`；`message.relay.verify`；（随 W1f）`org.receivers.get|set` | `message.send` 投递条目的推送字段（8.3）与 origin 结构（8.4）；删除 `relay` 参数；`adapter.identities.list` 去掉 `mobeOwner` |
 | CLI | `user bind|unbind|whois`、`user list --source`、`user bindings audit|publish|withdraw`；`squire setup --owner-open-id --binding-code` | `user proxy setup|status` 不再读写 receivers；`adapter identities list|find` 输出列 |
 | GUI（GUI 线做） | 「配置绑定」「查询绑定」、身份绑定列 | 消息的说话人显示 |
 | 错误码 | `IDENTITY_OVERRIDE_FORBIDDEN` 无人使用（`FROZEN_CODES` 删一项需 Allen 批准）；user 推送上的 `IDENTITY_*` 不再出现；`IDENTITY_UNBOUND` 在 onboarding 另有含义，保留 | `UNCONFIGURED_SQUIRE_MESSAGE` 改为指向 user-proxy |
-| skill | `hyprial-ops/SKILL.md` 的 verified 指引、`user bind` 补登记、五种来源、授权白名单一句 | 通用的发送者说法（8.4）；发给 `user:` 何时推送、空档 |
+| skill | `mobe-ops/SKILL.md` 的 verified 指引、`user bind` 补登记、五种来源、授权白名单一句 | 通用的发送者说法（8.4）；发给 `user:` 何时推送、空档 |
 
-- **as-built 补充（2026-11-20，#2989）**：另删 IPC 方法 `autoupdate.notify`；升级结果的 `ownerAlert`、`restart.followUp.alert`、`survivorAlert`；失败标记的 `alert`；last-run 的 `notification`；启动警告 `SQUIRE_PROFILE_UNREADABLE`、`SQUIRE_RECEIVERS_UNAVAILABLE`、`SQUIRE_NOT_CONFIGURED` 改为 `SQUIRE_USER_PROXY_NOT_CONFIGURED`；`message.send` 响应里的 `IDENTITY_CONFLICT`、`IDENTITY_SOURCE_UNAVAILABLE`、`IDENTITY_UNBOUND`；delivery entry 去掉 `adapter`。后续项：`hyprial log --event` 过滤与 GUI 日志页 `log.page` 的事件白名单（KP-114）。
-- `Contract-Impact`：上表各项；删除 `contract/owner-relay/`；`Skill-Impact`：`hyprial-ops/SKILL.md`、squire 相关文字。
+- **as-built 补充（2026-11-20，#2989）**：另删 IPC 方法 `autoupdate.notify`；升级结果的 `ownerAlert`、`restart.followUp.alert`、`survivorAlert`；失败标记的 `alert`；last-run 的 `notification`；启动警告 `SQUIRE_PROFILE_UNREADABLE`、`SQUIRE_RECEIVERS_UNAVAILABLE`、`SQUIRE_NOT_CONFIGURED` 改为 `SQUIRE_USER_PROXY_NOT_CONFIGURED`；`message.send` 响应里的 `IDENTITY_CONFLICT`、`IDENTITY_SOURCE_UNAVAILABLE`、`IDENTITY_UNBOUND`；delivery entry 去掉 `adapter`。后续项：`mobe log --event` 过滤与 GUI 日志页 `log.page` 的事件白名单（KP-114）。
+- `Contract-Impact`：上表各项；删除 `contract/owner-relay/`；`Skill-Impact`：`mobe-ops/SKILL.md`、squire 相关文字。
 - 会动的登记【取自清查 R-grep，实施时逐项复核】：`contract/daemon-request/openapi.json` 与生成的 GUI 客户端、`contract.generated.json`；`contract/cli/surface.json`、`docs/reference/cli-command-inventory.json`、`post_install_surface.json`；`scripts/ci/daemon-request-architecture-baseline.json`、`scripts/ci/import-ratchet-exceptions.json`；`tests/tooling/architecture/ipc/test_legacy_permit_retirement.py` 的方法表；kernel 的六个 `IDENTITY_BINDING_*` 预算；`contract/e2e/09-squire-setup.md`、`run-squire-setup.py`；golden 快照。都只减不增；结构测试 `test_login_names_no_adapter.py` 可随删除扩大范围（收紧）。
 - **已被取代（2026-11-20，#2991）**：下面的 GLOSSARY 清单里，R4 只改了 `user`、`squire`；`platform identity sync`、`lookup` 在 R1 之后仍成立，未改，R3 时再看；`route` 随 cell 切片。
 - GLOSSARY 要改的条目（不在本文改，R4 里改）：`user`（端点说法、「不进记录」的现状）、`squire`（「经 user delivery 送到 owner 的 adapter 端点」）、`platform identity sync`（`verified` 一句）、`platform identity lookup`（随 GUI 面板删除）；随 cell 切片：`route`（第 2 种情况按 cell 连接数据改写）。
@@ -393,7 +393,7 @@ squire 私信与 agent 机器人按 open_id 私信 owner 都在**本轮**（群�
 ### 8.8 风险与无法在本地验证的
 
 - **空档**（7.5、8.3；已登记为 KP-113）：pin 了飞书 adapter 的 agent 在 cell 切片之前不推送到飞书；依赖它在飞书里收 agent 主动消息的用户会察觉。迁移说明必须写明，并与 R2 同时发布。
-- **用户通知变少**：今天经 squire 私信收到的 daemon 通知与无 pin agent 的消息，没有 user-proxy 的用户升级后只能在 GUI、CLI 看到。这是裁定的目标状态。**已被取代（2026-11-20）**：daemon 通知现在任何用户都只在日志里；`hyprial log` 没有按事件名过滤（KP-114）。无 pin agent 的消息仍按本条。
+- **用户通知变少**：今天经 squire 私信收到的 daemon 通知与无 pin agent 的消息，没有 user-proxy 的用户升级后只能在 GUI、CLI 看到。这是裁定的目标状态。**已被取代（2026-11-20）**：daemon 通知现在任何用户都只在日志里；`mobe log` 没有按事件名过滤（KP-114）。无 pin agent 的消息仍按本条。
 - **飞书侧**：user-proxy 转发需要应用在 proxy 路由所指的聊天里；要在真实飞书里测。
 - 本文未运行任何测试或 daemon。
 

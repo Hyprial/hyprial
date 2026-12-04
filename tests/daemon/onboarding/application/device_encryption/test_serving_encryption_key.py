@@ -25,16 +25,16 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
-from hyprial.daemon.impl.application.onboarding.lifecycle import (
+from mobe.core.app.application.onboarding.lifecycle import (
     ServingRecovery,
     recovery as recovery_module,
 )
-from hyprial.daemon.impl.onboarding.operations import OperationService, journal
-from hyprial.daemon.impl.org.network.device_key import ensure_encryption_key
-from hyprial.identity import (
+from mobe.core.app.onboarding.operations import OperationService, journal
+from mobe.core.domain.cells.kinds.org.network.device_key import ensure_encryption_key
+from mobe.identity import (
     DeviceRecord,
     IdentitySnapshot,
     IdentityTransactionLock,
@@ -66,7 +66,7 @@ def _hold_identity_lock_in_another_process(home: str, signals: str) -> None:
     child, so it stays at module level and takes only plain values.
     """
 
-    from hyprial.identity import IdentityTransactionLock
+    from mobe.identity import IdentityTransactionLock
 
     signal_dir = Path(signals)
     held = IdentityTransactionLock.acquire(Path(home), timeout=0)

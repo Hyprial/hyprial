@@ -12,12 +12,12 @@ from .support import (
     _initialized_command_home as _initialized_command_home,
     _legacy_runtime_context as _legacy_runtime_context,
 )
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
 import pytest
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 @pytest.mark.parametrize(
@@ -63,7 +63,7 @@ def test_interactive_claude_uses_current_stored_args(
             self.returncode = 0
             return 0
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
     monkeypatch.setattr(_cli_subprocess, "Popen", Process)
@@ -89,12 +89,12 @@ def test_interactive_claude_rejects_invalid_stored_permission_mode(monkeypatch: 
         assert method == "ps"
         return {"daemon": {"running": True, "nodeId": "node-1", "owner": "op"}}
 
-    from hyprial.daemon.impl.mcp.channel import ownership as channel_ownership
+    from mobe.core.edge.api.mcp.channel import ownership as channel_ownership
 
     def forbidden_spawn(*_args, **_kwargs):
         raise AssertionError("invalid stored mode must not spawn Claude")
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
     monkeypatch.setattr(channel_ownership, "_read_process_identity", lambda _pid: "isolated-birth")
     monkeypatch.setattr(_cli_subprocess, "Popen", forbidden_spawn)
@@ -118,10 +118,10 @@ def test_start_claude_interactive_golden_byte_exact(
 
     import uuid as uuid_module
 
-    from hyprial.daemon.impl.mcp.channel import ownership as mcp_channel
+    from mobe.core.edge.api.mcp.channel import ownership as mcp_channel
 
     state_dir = tmp_path / "state"
-    hyprial_home = tmp_path / "home"
+    mobe_home = tmp_path / "home"
     session_uuid = uuid_module.UUID("11111111-2222-3333-4444-555555555555")
     config_uuid = uuid_module.UUID("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
     uuids = iter([session_uuid, config_uuid])
@@ -172,7 +172,7 @@ def test_start_claude_interactive_golden_byte_exact(
             self.returncode = 0
             return 0
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(hyprial_home))
+    monkeypatch.setenv("MOBE_HOME", str(mobe_home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state_dir))
     monkeypatch.setenv("HARNESS_CLAUDE_BIN", "/test/bin/claude")
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
@@ -211,7 +211,7 @@ def test_start_claude_interactive_golden_byte_exact(
         "command": sys.executable,
         "args": [
             "-m",
-            "hyprial.daemon.impl.mcp.entry",
+            "mobe.core.edge.api.mcp.entry",
             "claude-channel-recover",
             "--signal-path",
             str(recovery_path),
@@ -222,7 +222,7 @@ def test_start_claude_interactive_golden_byte_exact(
         "command": sys.executable,
         "args": [
             "-m",
-            "hyprial.biz.impl.turn_pulse",
+            "mobe.core.app.turn_pulse",
             "--signal-dir",
             str(turn_signal_dir),
         ],
@@ -233,7 +233,7 @@ def test_start_claude_interactive_golden_byte_exact(
         "command": sys.executable,
         "args": [
             "-m",
-            "hyprial.biz.impl.turn_pulse",
+            "mobe.core.app.turn_pulse",
             "--signal-dir",
             str(turn_signal_dir / "start"),
         ],
@@ -243,14 +243,14 @@ def test_start_claude_interactive_golden_byte_exact(
         {
             "permissions": {
                 "allow": [
-                    "mcp__harness-bridge__harness_ack",
-                    "mcp__harness-bridge__harness_progress",
-                    "mcp__harness-bridge__harness_read",
-                    "mcp__harness-bridge__harness_read_body",
-                    "mcp__harness-bridge__harness_reply",
-                    "mcp__harness-bridge__harness_send",
-                    "mcp__harness-bridge__harness_targets",
-                    "mcp__harness-bridge__harness_whoami",
+                    "mcp__mobe__harness_ack",
+                    "mcp__mobe__harness_progress",
+                    "mcp__mobe__harness_read",
+                    "mcp__mobe__harness_read_body",
+                    "mcp__mobe__harness_reply",
+                    "mcp__mobe__harness_send",
+                    "mcp__mobe__harness_targets",
+                    "mcp__mobe__harness_whoami",
                 ]
             },
             "hooks": {
@@ -287,18 +287,18 @@ def test_start_claude_interactive_golden_byte_exact(
         "--mcp-config",
         str(config_path),
         "--strict-mcp-config",
-        # The packaged hyprial skill rides a per-launch session-scoped plugin, so
-        # a session's capability surface comes from HYPRIAL_HOME rather than from
+        # The packaged mobe skill rides a per-launch session-scoped plugin, so
+        # a session's capability surface comes from MOBE_HOME rather than from
         # whatever the launch directory happens to have registered.
         "--plugin-dir",
         str(state_dir / f"{config_path.stem}-skills"),
         "--settings",
         settings_json,
         "--dangerously-load-development-channels",
-        "server:harness-bridge",
+        "server:mobe",
         "--append-system-prompt",
         (
-            "Harness Network is connected through the harness-bridge MCP server. "
+            "Harness Network is connected through the mobe MCP server. "
             "When a Harness channel notification arrives, immediately call "
             "harness_read and handle every pending message in FIFO order. Reply to "
             "requests with harness_reply; use harness_ack only when no reply is "
@@ -310,12 +310,12 @@ def test_start_claude_interactive_golden_byte_exact(
     # 2. On-disk mcp-config JSON, byte-exact.
     expected_config = {
         "mcpServers": {
-            "harness-bridge": {
+            "mobe": {
                 "type": "stdio",
                 "command": sys.executable,
                 "args": [
                     "-m",
-                    "hyprial.daemon.impl.mcp.entry",
+                    "mobe.core.edge.api.mcp.entry",
                     "claude-channel",
                     "--actor",
                     # The bare name only: the daemon mints the canonical URI
@@ -339,7 +339,7 @@ def test_start_claude_interactive_golden_byte_exact(
                     owner_identity,
                 ],
                 "env": {
-                    "HYPRIAL_HOME": str(hyprial_home.resolve()),
+                    "MOBE_HOME": str(mobe_home.resolve()),
                     "HARNESS_STATE_DIR": str(state_dir.resolve()),
                 },
             }
@@ -358,17 +358,17 @@ def test_start_claude_interactive_golden_byte_exact(
     assert observed["kwargs"]["cwd"] == tmp_path
     import os as os_module
 
-    from hyprial.identity.impl.agents.home.environment import whitelist_replacement_environment
+    from mobe.core.runtime.agent.home.environment import whitelist_replacement_environment
 
     assert observed["kwargs"]["env"] == whitelist_replacement_environment(
         dict(os_module.environ),
         # M2 (PR #536 review): the attached carrier and every shell it runs
-        # carry the daemon-bound identity, so `hyprial workflow` writes from the
+        # carry the daemon-bound identity, so `mobe workflow` writes from the
         # TUI ride the fenced path instead of the human identity.
         {
-            "HYPRIAL_AGENT_SESSION": "1",
-            "HYPRIAL_WORKER_ACTOR": "agent:op:node-1:worker-node",
-            "HYPRIAL_WORKER_SESSION_REF_FILE": str(
+            "MOBE_AGENT_SESSION": "1",
+            "MOBE_WORKER_ACTOR": "agent:op:node-1:worker-node",
+            "MOBE_WORKER_SESSION_REF_FILE": str(
                 config_path.with_suffix(".session-ref")
             ),
         },
@@ -377,7 +377,7 @@ def test_start_claude_interactive_golden_byte_exact(
     assert observed["kwargs"]["stdout"].name == "<stderr>"
 
     # 4. Registration polling parameters: agent create first (decision A5 --
-    # `hyprial agent start` creates the agent through the same command `hyprial agent
+    # `mobe agent start` creates the agent through the same command `mobe agent
     # create` uses, so no connector can exist without an identity), then ps
     # for actor resolution, then one ps poll per 0.1s tick until
     # channelConfirmed, each with default timeout.
@@ -457,7 +457,7 @@ def test_start_claude_interactive_injects_channel_mcp_and_settings(
             self.returncode = 0
             return 0
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state_dir))
     monkeypatch.setenv("HARNESS_CLAUDE_BIN", "/test/bin/claude")
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
@@ -502,19 +502,19 @@ def test_start_claude_interactive_injects_channel_mcp_and_settings(
     assert "--dangerously-load-development-channels" in argv
     assert (
         argv[argv.index("--dangerously-load-development-channels") + 1]
-        == "server:harness-bridge"
+        == "server:mobe"
     )
     assert argv[argv.index("--session-id") + 1] == payload["sessionRef"]
     settings = json.loads(argv[argv.index("--settings") + 1])
-    assert "mcp__harness-bridge__harness_read" in settings["permissions"]["allow"]
-    assert "mcp__harness-bridge__harness_reply" in settings["permissions"]["allow"]
+    assert "mcp__mobe__harness_read" in settings["permissions"]["allow"]
+    assert "mcp__mobe__harness_reply" in settings["permissions"]["allow"]
     assert settings["hooks"]["SessionStart"][0]["matcher"] == (
         "startup|resume|clear|compact"
     )
     assert settings["hooks"]["Stop"][0]["hooks"][0]["timeout"] == 5
     assert settings["hooks"]["Stop"][0]["hooks"][0]["args"][:2] == [
         "-m",
-        "hyprial.biz.impl.turn_pulse",
+        "mobe.core.app.turn_pulse",
     ]
     assert settings["hooks"]["Stop"][0]["hooks"][0]["args"][-1].endswith(
         ".turns"
@@ -522,10 +522,10 @@ def test_start_claude_interactive_injects_channel_mcp_and_settings(
     assert "rate_limit" in settings["hooks"]["StopFailure"][0]["matcher"]
     assert "model_not_found" in settings["hooks"]["StopFailure"][0]["matcher"]
 
-    server = observed["config"]["mcpServers"]["harness-bridge"]
+    server = observed["config"]["mcpServers"]["mobe"]
     assert server["type"] == "stdio"
     assert server["command"]
-    assert server["args"][:3] == ["-m", "hyprial.daemon.impl.mcp.entry", "claude-channel"]
+    assert server["args"][:3] == ["-m", "mobe.core.edge.api.mcp.entry", "claude-channel"]
     # F1: the launch persists the BARE actor name; the daemon mints the
     # canonical URI per call, so an owner change never strands a running
     # channel on a dead owner segment (#352).
@@ -540,10 +540,10 @@ def test_start_claude_interactive_injects_channel_mcp_and_settings(
         hook_args = settings["hooks"][event][0]["hooks"][0]["args"]
         assert Path(hook_args[hook_args.index("--signal-path") + 1]) == recovery_path
     assert server["env"] == {
-        "HYPRIAL_HOME": str((tmp_path / "home").resolve()),
+        "MOBE_HOME": str((tmp_path / "home").resolve()),
         "HARNESS_STATE_DIR": str(state_dir.resolve()),
     }
-    # Decision A5: `hyprial agent start` reaches agent creation through `agent.create`
+    # Decision A5: `mobe agent start` reaches agent creation through `agent.create`
     # before it resolves the actor or launches anything.
     assert calls[0][0] == "agent.create"
     assert calls[0][1]["name"] == "worker-node"
@@ -561,7 +561,7 @@ def test_channel_registration_compares_the_official_address() -> None:
     """D12 for the Claude carrier: ``ps`` lists the Channel session at the
     record's id URI, not at a name URI the launcher holds."""
 
-    from hyprial.shell.impl.cli.commands.agent.runtime.interactive import (
+    from mobe.cli.commands.agent.runtime.interactive import (
         _channel_registration_confirmed,
     )
 
@@ -644,7 +644,7 @@ def test_start_claude_interactive_uri_name_confirms_at_the_id_address(
         def sleep(self, seconds: float) -> None:
             self.now += max(seconds, 1.0)
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("HARNESS_CLAUDE_BIN", "/test/bin/claude")
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
@@ -679,7 +679,7 @@ def test_runtime_context_notice_is_warned_not_crashed(
     would leak a stderr warning into ``--json`` output.
     """
 
-    from hyprial.shell.impl.cli.commands.agent.runtime.interactive import (
+    from mobe.cli.commands.agent.runtime.interactive import (
         _runtime_context_environment,
     )
 
@@ -735,7 +735,7 @@ def test_start_claude_interactive_passes_json_output_to_runtime_notices(
     call site would print the notice on stderr under ``--json``.
     """
 
-    from hyprial.shell.impl.cli.commands.agent.runtime.interactive import (
+    from mobe.cli.commands.agent.runtime.interactive import (
         _runtime_context_environment as _real_runtime_context_environment,
     )
 
@@ -807,7 +807,7 @@ def test_start_claude_interactive_passes_json_output_to_runtime_notices(
         def kill(self) -> None:
             self.returncode = -9
 
-    monkeypatch.setenv("HYPRIAL_HOME", str(home))
+    monkeypatch.setenv("MOBE_HOME", str(home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state))
     monkeypatch.setenv("HARNESS_CLAUDE_BIN", "/test/bin/claude")
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)

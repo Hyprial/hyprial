@@ -13,25 +13,25 @@ from pathlib import Path
 
 import pytest
 
-import hyprial.biz.impl.usage as usage
-from hyprial.kernel.impl.actor_runtime import AdmissionResult, SupervisionPolicy
-from hyprial.kernel import capped_exponential
-from hyprial.kernel.impl.contracts.ports import PortCommandRejected
-from hyprial.daemon.impl.harnesses.actor.behaviors import desired as harness_actor
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.daemon.impl.desired_state import DesiredState
-from hyprial.daemon.impl.desired_state_io import DesiredStateIoCompleted
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.harnesses.actor.contracts import _Record
-from hyprial.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
-from hyprial.kernel import (
+import mobe.core.app.usage.collection as usage
+from mobe.core.engine import AdmissionResult, SupervisionPolicy
+from mobe.kernel import capped_exponential
+from mobe.kernel.impl.contracts.ports import PortCommandRejected
+from mobe.core.runtime.harness.actor.behaviors import desired as harness_actor
+from mobe.core.app.api import HarnessDelivery
+from mobe.core.runtime.agent.desired_state import DesiredState
+from mobe.core.app.state_persistence.impl.desired_state_io import DesiredStateIoCompleted
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.actor.contracts import _Record
+from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
+from mobe.kernel import (
     MutationProvenance,
 )
-from hyprial.kernel import LifecycleMutationRequest
-from hyprial.daemon.impl.harnesses import codex
-from hyprial.daemon.impl.harnesses.codex import settlement as codex_settlement
-from hyprial.daemon.impl.harnesses.carrier.interactive_carrier_runtime import CarrierDeliverySnapshot
-from hyprial.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
+from mobe.kernel import LifecycleMutationRequest
+from mobe.core.edge.adapters.harness import codex
+from mobe.core.edge.adapters.harness.codex import settlement as codex_settlement
+from mobe.core.runtime.harness.carrier.interactive_carrier_runtime import CarrierDeliverySnapshot
+from mobe.core.runtime.harness.streaming.process import StreamingTurnProcess
 
 BIG = 10_000
 

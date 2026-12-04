@@ -270,9 +270,9 @@ export function createConnectedAccountPort(
       reconciledLogin = null;
       return {
         account: unavailable(error instanceof TransportError && error.kind === 'network'
-          ? '无法连接本机服务，请重新打开 Hyprial。'
+          ? '无法连接本机服务，请重新打开 mobe。'
           : error instanceof ClientError && ['SESSION_REQUIRED', 'SESSION_EXPIRED', 'UNAUTHORIZED'].includes(error.code)
-            ? '界面会话已失效，请重新打开 Hyprial。'
+            ? '界面会话已失效，请重新打开 mobe。'
             : '暂时无法读取账号信息，请刷新重试。'),
         device: { status: 'unknown', message: '设备状态尚未确认。' },
         firstRun: { state: 'unavailable', revision: 0, confirmed: [], updatedAt: null, skipped: false },
@@ -544,7 +544,7 @@ export function createConnectedAccountPort(
       const accepted = await client.auth.logout({ confirm: true, operationKey: newOperationKey() });
       operationId = accepted.operationId;
       if (accepted.state === 'failed') {
-        return { status: 'failed', message: '退出未完成，请重新打开 Hyprial。', removed: accepted.removed, nextAction: accepted.nextAction };
+        return { status: 'failed', message: '退出未完成，请重新打开 mobe。', removed: accepted.removed, nextAction: accepted.nextAction };
       }
       if (accepted.state === 'unknown') {
         return { status: 'unknown', message: '退出结果未知，请刷新账号状态。', removed: accepted.removed, nextAction: accepted.nextAction };
@@ -564,7 +564,7 @@ export function createConnectedAccountPort(
           message:
             removed === undefined
               ? `退出请求未被接受（${error.code}）。`
-              : `部分登录信息已移除（${error.code}），请重新打开 Hyprial。`,
+              : `部分登录信息已移除（${error.code}），请重新打开 mobe。`,
           code: error.code,
           ...(removed === undefined ? {} : { removed, nextAction: 'inspect' as const }),
         };
@@ -591,7 +591,7 @@ export function createConnectedAccountPort(
             };
           }
           if (operation.state === 'failed') {
-            return { status: 'failed', message: '退出未完成，请重新打开 Hyprial。',
+            return { status: 'failed', message: '退出未完成，请重新打开 mobe。',
               removed: operation.removed, nextAction: 'inspect',
               ...(operation.failure ? { code: operation.failure.reason } : {}) };
           }

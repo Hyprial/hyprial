@@ -14,13 +14,13 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.identity.impl.agents.home.config import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.agent.home.config import (
     AgentConfig,
     build_native_projection,
     materialize_native_projection,
 )
-from hyprial.identity.impl.agents.home.readiness import (
+from mobe.core.runtime.agent.home.readiness import (
     BLOCKED,
     PASS,
     ROLE_TEMPLATES,
@@ -31,15 +31,15 @@ from hyprial.identity.impl.agents.home.readiness import (
     assess_agent_readiness,
     parse_tool_declaration,
 )
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.support.runtime._owned_applications import (
     owned_applications as owned_applications,
 )
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 
 ENTITY = "readiness-entity"
 FJ_HOST = "code.hyprial.com"
@@ -57,8 +57,8 @@ def _install_tools(bin_dir: Path, invocation_log: Path) -> dict[str, Path]:
     tools = {
         "git": _script(bin_dir / "git", "printf 'git version 2.50.0\\n'\n"),
         "node": _script(bin_dir / "node", "printf 'v24.21.0\\n'\n"),
-        "hyprial": _script(
-            bin_dir / "hyprial", "printf 'packageVersion: 0.5.4\\n'\n"
+        "mobe": _script(
+            bin_dir / "mobe", "printf 'packageVersion: 0.5.4\\n'\n"
         ),
     }
     tools["fj"] = _script(
@@ -84,7 +84,7 @@ exit 2
 
 
 def _home(tmp_path: Path) -> Path:
-    home = tmp_path / "hyprial-home" / "agents" / "worker"
+    home = tmp_path / "mobe-home" / "agents" / "worker"
     home.mkdir(parents=True)
     home.chmod(0o700)
     (home / "secrets").mkdir()
@@ -447,8 +447,8 @@ def test_env_wrapper_grant_requires_exact_key_and_exact_wrapped_tool(
     "env_rule",
     [
         "Bash(env:*)",
-        "Bash(env HYPRIAL_*:*)",
-        "Bash(env HYPRIAL_APP_CORE_CONFIG=*:*)",
+        "Bash(env MOBE_*:*)",
+        "Bash(env MOBE_APP_CORE_CONFIG=*:*)",
         "Bash(env READINESS_OTHER_KEY=value {git}:*)",
         "Bash(env READINESS_TEST_KEY=value git:*)",
     ],
@@ -656,7 +656,7 @@ def test_roles_separate_capabilities_and_private_workspace_roots(
     bin_dir = tmp_path / "bin"
     invocation_log = tmp_path / "fj-invocations.log"
     _install_tools(bin_dir, invocation_log)
-    _settings(config_dir, ["Bash(git:*)", "Bash(hyprial:*)", "Bash(fj:*)"])
+    _settings(config_dir, ["Bash(git:*)", "Bash(mobe:*)", "Bash(fj:*)"])
 
     report = _assess(
         tmp_path,
@@ -670,7 +670,7 @@ def test_roles_separate_capabilities_and_private_workspace_roots(
     checks = _checks(report)
     assert "tool:fj" not in checks, "the pac role must not require Forgejo tooling"
     assert "identity:forgejo" not in checks, "identity is opt-in, not a pac default"
-    assert checks["tool:hyprial"] == PASS
+    assert checks["tool:mobe"] == PASS
     assert checks["work-path:cwd"] == BLOCKED
     assert "role and workspace roots must be separate" in _detail(
         report, "work-path:cwd"
@@ -816,7 +816,7 @@ def test_running_native_settings_symlink_is_confined_to_agent_home(
 def test_cli_is_a_gate_and_forwards_explicit_options(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.shell.impl.cli.runtime import entry as cli
+    from mobe.cli.runtime import entry as cli
 
     calls: list[tuple[str, Any]] = []
     payloads = [
@@ -828,7 +828,7 @@ def test_cli_is_a_gate_and_forwards_explicit_options(
         calls.append((method, params))
         return payloads[len(calls) - 1]
 
-    monkeypatch.setattr(_cli_get_services(), "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(_cli_get_services(), "require_initialized_mobe_home", lambda: None)
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
     runner = CliRunner()
     argv = [
@@ -912,7 +912,7 @@ def test_daemon_readiness_rpc_is_nonsecret_and_read_only(
         socket_path=tmp_path / "daemon.sock",
         node_id="readiness-node",
         owner="readiness-owner",
-        hyprial_home=tmp_path / "daemon-home",
+        mobe_home=tmp_path / "daemon-home",
         **_deep_module_daemon_dependencies(),
     )
     app._inbox = object()  # type: ignore[assignment]
@@ -977,6 +977,6 @@ def test_tool_declaration_validation() -> None:
         "EXACT_KEY",
     )
     with pytest.raises(ValueError, match="exact environment variable names"):
-        RoleTemplate("test", (), env_keys=("HYPRIAL_*",))
+        RoleTemplate("test", (), env_keys=("MOBE_*",))
     with pytest.raises(ValueError, match="duplicates"):
         RoleTemplate("test", (), env_keys=("A", "A"))

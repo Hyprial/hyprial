@@ -3,8 +3,8 @@
 Policy (2026-09-21): availability is the user's guarantee, never a dispatch
 input.  ``resolve``/``resolve_minimum_tier`` return the first declared
 candidate and read no runtime fact.  Recorded probe facts are displayed by
-``hyprial agent tiers``; fresh probes run only through
-``hyprial agent tiers probe`` and :func:`classify_run`.
+``mobe agent tiers``; fresh probes run only through
+``mobe agent tiers probe`` and :func:`classify_run`.
 """
 from __future__ import annotations
 
@@ -16,18 +16,18 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import ipc_errors
-from hyprial.daemon.impl.dispatch import matrix
-from hyprial.daemon.impl.harnesses import probe as probe_module
-from hyprial.daemon.impl.harnesses.probe import (
+from mobe.kernel import ipc_errors
+from mobe.core.domain.messaging.dispatch import matrix
+from mobe.core.runtime.harness import probe as probe_module
+from mobe.core.runtime.harness.probe import (
     ProbeRun,
     RuntimeProber,
     build_probe_command,
     classify_run,
 )
-from hyprial.identity import RuntimeCapability, RuntimeCapabilityStore
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.identity import RuntimeCapability, RuntimeCapabilityStore
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_matrix_exact_order_and_native_commands():
@@ -131,27 +131,27 @@ def test_mark_is_recorded_and_cannot_change_selection():
 
     store = capability_store()
     marked = matrix.TIERS["super"][0]
-    store.set(os.environ["HYPRIAL_OWNER"], RuntimeCapability(
+    store.set(os.environ["MOBE_OWNER"], RuntimeCapability(
         harness=marked.harness, provider=marked.provider, model=marked.model,
         status="unavailable", reason="usage-limit", detail="quota readout",
         probed_at="2026-09-07T00:00:00Z",
     ))
     for candidate in matrix.TIERS["super"][1:]:
-        store.set(os.environ["HYPRIAL_OWNER"], RuntimeCapability(
+        store.set(os.environ["MOBE_OWNER"], RuntimeCapability(
             harness=candidate.harness, provider=candidate.provider,
             model=candidate.model, status="unavailable", reason="usage-limit",
             probed_at="2026-09-07T00:00:00Z",
         ))
     assert matrix.resolve("super").selected == marked
     assert store.get(
-        os.environ["HYPRIAL_OWNER"], marked.harness, marked.model, marked.provider
+        os.environ["MOBE_OWNER"], marked.harness, marked.model, marked.provider
     ).status == "unavailable"
 
 
 def test_agent_tiers_reads_recorded_availability_without_probing(monkeypatch):
     store = capability_store()
     selected = matrix.TIERS["super"][0]
-    store.set(os.environ["HYPRIAL_OWNER"], RuntimeCapability(
+    store.set(os.environ["MOBE_OWNER"], RuntimeCapability(
         harness=selected.harness, provider=selected.provider, model=selected.model,
         status="unavailable", reason="usage-limit", detail="quota readout",
         retry_at="2026-10-11T00:00:00Z", probed_at="2026-10-10T00:00:00Z",

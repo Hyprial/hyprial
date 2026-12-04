@@ -4,10 +4,10 @@ from dataclasses import FrozenInstanceError, replace
 
 import pytest
 
-from hyprial.daemon.impl.pac.contracts.expansion.types import PreparedExpansion
-from hyprial.daemon.impl.pac.contracts.workflow import load_workflow_text
-from hyprial.kernel import interface as kernel_contracts
-from hyprial.kernel.impl.contracts.daemon import lifecycle_budgets
+from mobe.core.domain.pac.contracts.expansion.types import PreparedExpansion
+from mobe.core.domain.pac.contracts.workflow import load_workflow_text
+from mobe.kernel import interface as kernel_contracts
+from mobe.kernel.impl.contracts.daemon import lifecycle_budgets
 
 
 ORDINARY_CANONICAL = (

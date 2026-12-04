@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.state.store import LarkStateStore
+from mobe.core.edge.adapters.platform.lark.state.store import LarkStateStore
 
 
 def test_schema_ddl_is_one_immediate_transaction(tmp_path, monkeypatch):

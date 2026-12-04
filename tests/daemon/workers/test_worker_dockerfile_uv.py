@@ -1,6 +1,6 @@
 """Execute the Dockerfile's actual uv RUN bodies with /bin/sh stubs.
 
-No Docker build, uv download, /opt chmod or /tmp/hyprial-src removal occurs.
+No Docker build, uv download, /opt chmod or /tmp/mobe-src removal occurs.
 The set-but-empty environment and error text come from card eef7d275
 (uv 0.8.15); the host uv version is deliberately irrelevant to this test.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 
-DOCKERFILE = Path(__file__).resolve().parents[3] / 'scripts/build/docker/Dockerfile.hyprial-worker'
+DOCKERFILE = Path(__file__).resolve().parents[3] / 'scripts/build/docker/Dockerfile.mobe-worker'
 KEYS = ("UV_PYTHON_INSTALL_MIRROR", "UV_INDEX_URL")
 
 
@@ -21,7 +21,7 @@ def _uv_run_blocks() -> list[str]:
     # Dockerfile shell-form continuations, not a second copy of the RUN code.
     lines = DOCKERFILE.read_text().replace("\\\n", "").splitlines()
     blocks = [line.removeprefix("RUN ") for line in lines if line.startswith("RUN ") and "uv venv" in line]
-    assert len(blocks) == 2  # hyprial venv and persistent claude SDK venv
+    assert len(blocks) == 2  # mobe venv and persistent claude SDK venv
     return blocks
 
 
@@ -45,8 +45,8 @@ case "$name" in
       exit 23
     fi
     ;;
-  rm) test "$*" = '-rf /tmp/hyprial-src' ;;
-  chmod) test "$*" = '-R a+rX /opt/hyprial' ;;
+  rm) test "$*" = '-rf /tmp/mobe-src' ;;
+  chmod) test "$*" = '-R a+rX /opt/mobe' ;;
   *) exit 85 ;;
 esac
 '''

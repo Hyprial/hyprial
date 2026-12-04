@@ -23,13 +23,13 @@ from typing import Any
 
 import pytest
 
-from hyprial.kernel import ipc_errors
-from hyprial.kernel import DaemonLaunchResult
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.support as _cli_owner_1
+from mobe.kernel import ipc_errors
+from mobe.kernel import DaemonLaunchResult
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.support as _cli_owner_1
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 # Mirror the runner import convention (tests/test_e2e_runner_teardown.py):
 # the scenario helpers live outside the package and put their own directory
@@ -278,7 +278,7 @@ def test_unsupervised_legacy_probe_cannot_double_the_hard_cap(
 
 
 def _pin_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(home_with_node_id(tmp_path / "home")))
+    monkeypatch.setenv("MOBE_HOME", str(home_with_node_id(tmp_path / "home")))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.delenv("HARNESS_SOCKET_PATH", raising=False)
     monkeypatch.delenv("HARNESS_CONFIG", raising=False)
@@ -368,7 +368,7 @@ def test_real_launcher_already_running_branch_builds_the_same_type(
 def test_the_e2e_runner_reads_the_typed_payload_flat() -> None:
     """Third reader (adjudication ④): the runner parses the type's form.
 
-    ``contract/e2e/_daemon_runner.py`` reads ``hyprial init --json``
+    ``contract/e2e/_daemon_runner.py`` reads ``mobe init --json``
     output after it crosses the process boundary, so this is the only place
     the cross-process shape is pinned against the in-process type.
     """
@@ -408,7 +408,7 @@ def test_wait_for_daemon_reaches_a_pre_ping_daemon_through_the_probe(monkeypatch
     i.e. a pre-ping daemon under this CLI.  Production meets the same pair
     between `uv tool install` and the daemon restart.  One probe path.
     """
-    from hyprial.kernel import ipc_errors
+    from mobe.kernel import ipc_errors
 
     calls: list[str] = []
 

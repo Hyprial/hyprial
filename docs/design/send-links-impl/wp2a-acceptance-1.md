@@ -14,7 +14,7 @@
 | 1a | 改动范围 | PASS | `git diff a4900d08f HEAD --stat`：src 只有 `links/policy.py`（+5）、`links/service/` 7 个文件、`links/store.py`；tests 只有 `tests/daemon/links/**` 与 `tests/support/links/{ledger,org}.py`；docs 只有 wp2.md 与 wp2 证据目录 |
 | 1b | 缝不动 | PASS | `ports.py`、`model.py`、`controller.py`、`hooks/service.py`、`dispatch/admission.py`、`transport.py`、`application/__init__.py` 对 `a4900d08f` 与对 `aab662594` 的 diff 均为空 |
 | 1c | policy 只改裁定 44 | PASS | `policy.governed` 只加 `user:` 目标返回 False 一处（5 行）；`test_policy.py` 把 p3 改为 p1 的 `user:` 豁免测试 |
-| 1d | 文件数与行数 | PASS | `links/` 顶层 6 个 .py 加 `service/` 目录；`service/` 7 个文件，最大 `core.py` 589 行；`from hyprial.daemon.impl.links.service import LinkService` 可用（全套测试经此导入） |
+| 1d | 文件数与行数 | PASS | `links/` 顶层 6 个 .py 加 `service/` 目录；`service/` 7 个文件，最大 `core.py` 589 行；`from mobe.core.app.links.service import LinkService` 可用（全套测试经此导入） |
 | 2 | 语义探针 | FAIL | 6 条探针中 4 条失败，见 §2。P-1、P-3、P-4 是缺陷；P-2 记为观察，不判失败 |
 | 3 | 先红后绿 | PASS（弱红） | 在 scratch worktree 中，用 `aef0f729f` 的 262 行骨架 `service.py` 替换 `service/` 包后跑 `test_gate.py`：21 failed，21 条均为 `E NotImplementedError`，与 `red-g-skeleton.txt` 一致。G/H/R 的测试与实现在同一批提交里落地，红日志是事后回放；SA 组的 `51087f0e2`（只含测试）先于 `e341edccb`（修复）。骨架红只证明「未实现」，强度不如行为断言红。最终测试断言的是行为，按 §9.5 第 3 条接受 |
 | 4a | `tests/daemon/links` | PASS | `PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon/links -q`：252 passed |
@@ -26,8 +26,8 @@
 | 5 | 编号覆盖 | FAIL | `grep -rhoE 'def test_(st\|g\|h\|r\|sa)[0-9]+_' tests/daemon/links \| sort -u \| wc -l` 为 68，应为 69。缺 **H14**（放行与过期竞争：本次 pass 中恰好到期的行只出现在 `expired`）。证据 wp2a.md 写的「69 engine cases」与实测不符。S-B1、S-B2 共 3 个函数，存在 |
 | 6 | 合并就绪 | PASS | `git merge-tree --write-tree refactor/org-structure-constrain HEAD` 无冲突（树 `879c0023e`）；`git merge-tree --write-tree wp2b/send-links HEAD`（wp2b 在 `86a02f5c7`）无冲突（树 `31954a9e3`），合并后 `links/service.py` 被包取代，wp2b 未改 `links/` |
 | 7 | Contract-Impact | PASS | `git diff a4900d08f HEAD -- contract/` 为空。`link.minted`、`link.reclaimed` 取自 `ports.EVENT_LINK_*`（WP0），没有新增已发布字段。`link.*_failed` 只是日志事件名，不是 hook 事件 |
-| — | 无旁路状态文件（§5 第 12 条） | PASS | `git grep -n 'LinkStateFile\|state\.json' -- src/hyprial/daemon/impl/links` 无匹配 |
-| — | deque 切片修复（e341edccb） | PASS | SA12 是回归测试，`red-sa12-slice-trim.txt` 有修复前的 `TypeError`；`grep -rnE 'del [a-z_.]+\[[^]]*:[^]]*\]' src/hyprial/daemon/impl/links` 无匹配 |
+| — | 无旁路状态文件（§5 第 12 条） | PASS | `git grep -n 'LinkStateFile\|state\.json' -- src/mobe/core/app/links` 无匹配 |
+| — | deque 切片修复（e341edccb） | PASS | SA12 是回归测试，`red-sa12-slice-trim.txt` 有修复前的 `TypeError`；`grep -rnE 'del [a-z_.]+\[[^]]*:[^]]*\]' src/mobe/core/app/links` 无匹配 |
 | — | 样本不走 bus（裁定 46） | PASS | `observe_hook` 只调 `kick()`；样本只来自 `submitted`、`reply_received`、`injected`、`admit_dispatch`、tick 中的 ledger 对账 |
 
 ## 2. 探针结果

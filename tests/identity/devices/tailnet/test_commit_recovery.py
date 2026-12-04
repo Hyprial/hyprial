@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 
-from hyprial.identity import TailnetCredentialError, read_transport_credential
+from mobe.identity import TailnetCredentialError, read_transport_credential
 from .support import LoopbackAuthority, connect_context, inventory, stage
 
 
@@ -131,7 +131,7 @@ def test_pending_home_slot_rejects_new_retire_or_duplicate_stage(tmp_path):
 
 
 def test_foreign_and_fabricated_handles_and_kind_misuse(tmp_path):
-    from hyprial.identity import TailnetCredentialOperation
+    from mobe.identity import TailnetCredentialOperation
 
     c = connect_context(
         tmp_path, type("Server", (), {"origin": "https://127.0.0.1:1", "ca": None})()
@@ -160,7 +160,7 @@ def test_offline_status_with_no_credential(tmp_path):
 def test_commit_exception_recovers_spki_without_second_server_mutation(
     tmp_path, monkeypatch
 ):
-    from hyprial.identity.impl.device import transport_credential as storage
+    from mobe.core.domain.cells.kinds.user.device import transport_credential as storage
 
     with LoopbackAuthority([]) as server:
         c = connect_context(tmp_path, server)
@@ -256,7 +256,7 @@ def test_operation_status_never_exposes_cached_certificate_pem(tmp_path):
 
 def test_received_non_ascii_certificate_failure_detaches_raw_chain(tmp_path):
     import json
-    from hyprial.identity import TransportCredentialError
+    from mobe.identity import TransportCredentialError
     from tests.identity.devices.client.support import raw_response, success_envelope
 
     with LoopbackAuthority([]) as server:
@@ -290,7 +290,7 @@ def test_received_non_ascii_certificate_failure_detaches_raw_chain(tmp_path):
 @pytest.mark.parametrize("method", ["read", "status"])
 def test_offline_corrupt_enrollment_detaches_raw_json_chain(tmp_path, method):
     from .support import Context
-    from hyprial.identity import TransportCredentialError
+    from mobe.identity import TransportCredentialError
 
     c = Context(tmp_path)
     w = c.workflow()

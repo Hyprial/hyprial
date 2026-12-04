@@ -5,13 +5,13 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark import (
+from mobe.core.edge.adapters.platform.lark import (
     HarnessReceipt,
     LarkAdapter,
     LarkInboundMessage,
     LarkStateStore,
 )
-from hyprial.daemon.impl.adapters.lark.worker import daemon_link as worker
+from mobe.core.edge.adapters.platform.lark.worker import daemon_link as worker
 
 
 class _InboundLark:

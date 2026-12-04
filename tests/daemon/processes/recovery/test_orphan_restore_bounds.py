@@ -5,10 +5,10 @@ import weakref
 
 import pytest
 
-from hyprial.daemon.impl.processes.orphan.models import _OrphanEntry
-from hyprial.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
-from hyprial.daemon.impl.processes.storage.journal import CustodyJournal
-from hyprial.kernel import ProcessLiveness, ProcessLivenessState, atomic_json_write
+from mobe.core.app.processes.orphan.models import _OrphanEntry
+from mobe.core.app.processes.orphan_processes import OrphanProcessRegistry
+from mobe.core.app.processes.storage.journal import CustodyJournal
+from mobe.kernel import ProcessLiveness, ProcessLivenessState, atomic_json_write
 
 
 class Alive:
@@ -39,7 +39,7 @@ def row(index, *, harness=None, legacy=False, **fields):
 def store(path, rows, source):
     if source == "snapshot":
         path.write_text(json.dumps({
-            "schema": "hyprial.orphan-processes/v1", "orphans": rows,
+            "schema": "mobe.orphan-processes/v1", "orphans": rows,
         }))
     else:
         if source == "snapshot+journal":

@@ -6,15 +6,15 @@ from types import SimpleNamespace
 from jsonschema import Draft202012Validator
 import pytest
 
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
-from hyprial.kernel import (
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
+from mobe.kernel import (
     DaemonRequestError, ipc_errors, project_http_params_schema,
     validate_method_example_set,
 )
 
 
 def test_progress_list_preserves_consumer_scope_and_result_shape() -> None:
-    module = import_module("hyprial.daemon.impl.request_catalog.message.progress")
+    module = import_module("mobe.core.edge.api.request_catalog.message.progress")
     registry = MethodRegistry.from_bindings(module.CHAT_PROGRESS_BINDINGS)
     params = {"actor": "user:alice", "deliveryId": "delivery-1", "sinceSeq": 0}
     result = {"ok": True, "events": [], "daemonEpoch": "epoch-1"}
@@ -37,7 +37,7 @@ def test_progress_list_preserves_consumer_scope_and_result_shape() -> None:
 
 
 def test_progress_list_handler_owns_legacy_cursor_validation_and_http_is_strict() -> None:
-    module = import_module("hyprial.daemon.impl.request_catalog.message.progress")
+    module = import_module("mobe.core.edge.api.request_catalog.message.progress")
     registry = MethodRegistry.from_bindings(module.CHAT_PROGRESS_BINDINGS)
     params = {"actor": "user:alice", "sinceSeq": -1}
     calls: list[dict[str, object]] = []
@@ -57,7 +57,7 @@ def test_progress_list_handler_owns_legacy_cursor_validation_and_http_is_strict(
 
 
 def test_progress_list_preserves_declared_sender_error_data() -> None:
-    module = import_module("hyprial.daemon.impl.request_catalog.message.progress")
+    module = import_module("mobe.core.edge.api.request_catalog.message.progress")
     registry = MethodRegistry.from_bindings(module.CHAT_PROGRESS_BINDINGS)
 
     def unresolved(*_args: object, **_kwargs: object) -> None:
@@ -71,5 +71,5 @@ def test_progress_list_preserves_declared_sender_error_data() -> None:
 
 
 def test_progress_examples_match_spec() -> None:
-    module = import_module("hyprial.daemon.impl.request_catalog.message.progress")
+    module = import_module("mobe.core.edge.api.request_catalog.message.progress")
     validate_method_example_set(module.PROGRESS_LIST_SPEC, module.PROGRESS_LIST_EXAMPLES)

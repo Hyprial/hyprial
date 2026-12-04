@@ -15,10 +15,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.composition.cells import cell_runtime
-from hyprial.daemon.impl.forwarding.policy import ForwardingSidecarError
-from hyprial.daemon.impl.org.cell_actor import org_cell_actors
-from hyprial.daemon.impl.org.network.ipc import (
+from mobe.core.app.composition.cells import cell_runtime
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
+from mobe.core.domain.cells.kinds.org.cell_actor import org_cell_actors
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     _build_service,
     ipc_org_create,
     ipc_org_delete,
@@ -26,11 +26,11 @@ from hyprial.daemon.impl.org.network.ipc import (
     ipc_org_network,
     ipc_org_repair,
 )
-from hyprial.daemon.impl.org.network.state import begin_org_create
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.request_catalog.registry import _build_registry
-from hyprial.identity import ORG_META_DOC
-from hyprial.kernel import DaemonRequestError, ipc_errors, keyed_cell_id
+from mobe.core.domain.cells.kinds.org.network.state import begin_org_create
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.api.request_catalog.registry import _build_registry
+from mobe.identity import ORG_META_DOC
+from mobe.kernel import DaemonRequestError, ipc_errors, keyed_cell_id
 
 from tests.daemon.org.cell_actor.test_org_cell_actor import (
     ALICE_DEVICE_UID,
@@ -340,7 +340,7 @@ def test_parent_delete_is_refused_while_a_sub_org_is_live(app: _OrgApp) -> None:
     service = _build_service(app)
     assert service._org_state(ORG) == "active"
     assert not app._forwarding_supervisor.tailnets[created["tailnetId"]].get("closed")
-    assert not (app.hyprial_home / f"state/org/deletions/{ORG}.json").exists()
+    assert not (app.mobe_home / f"state/org/deletions/{ORG}.json").exists()
 
 
 def test_parent_confirmation_is_refused_when_a_sub_org_appears_after_preview(
@@ -490,7 +490,7 @@ def test_parent_delete_consults_the_sub_org_cell_parent(app: _OrgApp) -> None:
 def test_parent_delete_counts_an_interrupted_sub_org_create(app: _OrgApp) -> None:
     root = ipc_org_create(app, {"org": ORG})
     begin_org_create(
-        app.hyprial_home,
+        app.mobe_home,
         org=SUB,
         node_id="node-a",
         owner=ALICE_OWNER,
@@ -552,7 +552,7 @@ def test_sub_org_delete_requires_the_inherited_tailnet_row(app: _OrgApp) -> None
 
 def test_deleted_sub_org_cleanup_never_touches_a_tailnet(app: _OrgApp) -> None:
     _sub_org(app)
-    removal_dir = app.hyprial_home / "state" / "sub-org-removal"
+    removal_dir = app.mobe_home / "state" / "sub-org-removal"
     removal_dir.mkdir(parents=True, exist_ok=True)
     (removal_dir / f"{SUB}--bob.json").write_text("{}", encoding="utf-8")
     _complete_delete(app, SUB)

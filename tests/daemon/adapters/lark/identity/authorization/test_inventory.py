@@ -2,7 +2,7 @@
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.credentials.authorization.inventory import scope_inventory
+from mobe.core.edge.adapters.platform.lark.credentials.authorization.inventory import scope_inventory
 from tests.daemon.adapters.lark.identity.authorization.test_service import home as home
 
 
@@ -17,7 +17,7 @@ def test_malformed_inventory_remains_unconfirmed(home, tmp_path, monkeypatch, re
     class Client:
         def list_scopes(self):
             return response
-    monkeypatch.setattr("hyprial.daemon.impl.adapters.lark.credentials.authorization.inventory.configured_scope_client",
+    monkeypatch.setattr("mobe.core.edge.adapters.platform.lark.credentials.authorization.inventory.configured_scope_client",
                         lambda *_: ("cli_test", Client()))
     result = scope_inventory(home, tmp_path, "test")
     assert result["authorization"] == "unconfirmed"
@@ -29,7 +29,7 @@ def test_valid_empty_inventory_is_unauthorized_and_user_scopes_do_not_grant(home
             return {"code": 0, "data": {"scopes": [
                 {"scope_name": "im:message", "grant_status": 1, "scope_type": "user"},
             ]}}
-    monkeypatch.setattr("hyprial.daemon.impl.adapters.lark.credentials.authorization.inventory.configured_scope_client",
+    monkeypatch.setattr("mobe.core.edge.adapters.platform.lark.credentials.authorization.inventory.configured_scope_client",
                         lambda *_: ("cli_test", Client()))
     result = scope_inventory(home, tmp_path, "test")
     assert result["authorization"] == "unauthorized"
@@ -60,7 +60,7 @@ def test_conflicting_implicit_and_explicit_tenant_grants_are_unconfirmed(home, t
                 {"scope_name": "im:message.group_at_msg:readonly", "grant_status": 1},
             ]}}
 
-    monkeypatch.setattr("hyprial.daemon.impl.adapters.lark.credentials.authorization.inventory.configured_scope_client",
+    monkeypatch.setattr("mobe.core.edge.adapters.platform.lark.credentials.authorization.inventory.configured_scope_client",
                         lambda *_: ("cli_test", Client()))
     result = scope_inventory(home, tmp_path, "test")
     assert result["authorization"] == "unconfirmed"

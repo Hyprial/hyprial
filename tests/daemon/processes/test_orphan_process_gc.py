@@ -10,16 +10,16 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl import ManagedHarnessRuntime
-from hyprial.daemon.impl.api import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.app import ManagedHarnessRuntime
+from mobe.core.app.api import (
     ProcessLivenessProbeError,
 )
-from hyprial.kernel import ProcessLiveness, ProcessLivenessState
-from hyprial.daemon.impl.composition import HarnessPortClient
-from hyprial.daemon.impl.harnesses.actor.contracts import HarnessRuntimeClosed, _default_identity_reader
-from hyprial.daemon.impl.processes.orphan_processes import OrphanProcessRegistry
-from hyprial.daemon.impl.harnesses.codex.process import _OwnedProcessGroup
+from mobe.kernel import ProcessLiveness, ProcessLivenessState
+from mobe.core.app.composition import HarnessPortClient
+from mobe.core.runtime.harness.actor.contracts import HarnessRuntimeClosed, _default_identity_reader
+from mobe.core.app.processes.orphan_processes import OrphanProcessRegistry
+from mobe.core.edge.adapters.harness.codex.process import _OwnedProcessGroup
 from tests.support.windows_suite.host import pid_alive
 
 
@@ -294,8 +294,8 @@ def test_actor_takes_persistent_custody_before_real_process_stop_fails(
         with pytest.raises(RuntimeError, match="blocked stop"):
             supervisor.remove("test", "worker")
 
-        from hyprial.daemon.impl.processes.storage.journal import CustodyJournal
-        from hyprial.kernel import atomic_json_write
+        from mobe.core.app.processes.storage.journal import CustodyJournal
+        from mobe.kernel import atomic_json_write
         persisted = {"orphans": list(CustodyJournal(
             tmp_path / "orphan-processes.json", atomic_json_write
         ).rows.values())}
@@ -583,7 +583,7 @@ def test_stored_marker_missing_a_component_matches_the_live_process(
     signals: list[tuple[int, signal.Signals]] = []
     monkeypatch.setattr(os, "killpg", lambda pid, sig: signals.append((pid, sig)))
     monkeypatch.setattr(
-        "hyprial.kernel.impl.manysys.process.owned_process.scoped_process_birth_marker",
+        "mobe.kernel.impl.manysys.process.owned_process.scoped_process_birth_marker",
         lambda _pid: _STORM_LIVE,
     )
     events: list[tuple[str, str]] = []
@@ -648,7 +648,7 @@ def test_pid_reuse_retires_the_record_instead_of_probing_forever(
 def test_component_identity_match_semantics_and_the_second_tolerance() -> None:
     """Direct controls for the shared comparator itself."""
 
-    from hyprial.daemon.impl.mcp.channel.ownership import _process_identities_match
+    from mobe.core.edge.api.mcp.channel.ownership import _process_identities_match
 
     # Positive: fewer stored components, more live ones, one shared equal.
     assert _process_identities_match(_STORM_STORED, _STORM_LIVE)
@@ -681,7 +681,7 @@ def test_legacy_linux_darwin_win32_persisted_orphan_records_recover_and_clean_up
         7003: "proc-starttime:999999",
     }
     monkeypatch.setattr(
-        "hyprial.kernel.impl.manysys.process.owned_process.scoped_process_birth_marker",
+        "mobe.kernel.impl.manysys.process.owned_process.scoped_process_birth_marker",
         lambda pid: live_by_pid.get(pid),
     )
 
@@ -731,7 +731,7 @@ def test_legacy_linux_darwin_win32_persisted_orphan_records_recover_and_clean_up
     )
     terminated_win: list[tuple[int, str | None, bool]] = []
     monkeypatch.setattr(
-        "hyprial.daemon.impl.processes.orphan_processes.terminate_fenced_process",
+        "mobe.core.app.processes.orphan_processes.terminate_fenced_process",
         lambda pid, *, birth_marker=None, process_group=False: (
             terminated_win.append((pid, birth_marker, process_group)) or True
         ),

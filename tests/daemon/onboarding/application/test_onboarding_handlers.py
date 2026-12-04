@@ -12,14 +12,14 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.errors import (
+from mobe.core.app.application.onboarding.errors import (
     OnboardingGatewayError,
 )
-from hyprial.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     CallContext,
     Surface,
 )
-from hyprial.daemon.impl.request_catalog.onboarding.handlers import (
+from mobe.core.edge.api.request_catalog.onboarding.handlers import (
     ONBOARDING_BINDINGS,
     auth_login_begin,
     auth_logout,
@@ -35,12 +35,12 @@ from hyprial.daemon.impl.request_catalog.onboarding.handlers import (
     onboarding_initialize,
     onboarding_status,
 )
-from hyprial.daemon.impl.request_catalog.onboarding.specs import (
+from mobe.core.edge.api.request_catalog.onboarding.specs import (
     AUTH_OPERATION_CONFLICT,
     ONBOARDING_SPECS,
     REGISTRATION_UNAVAILABLE,
 )
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 SURFACE = Surface("home-binding", "host-control", "view", "generation-1")
 CONTEXT = CallContext(

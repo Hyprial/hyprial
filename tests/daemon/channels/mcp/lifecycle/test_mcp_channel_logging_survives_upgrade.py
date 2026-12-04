@@ -2,7 +2,7 @@
 
 The MCP SDK's ``configure_logging`` installs a rich ``RichHandler``.  Rich
 renders lazily: the first record imports ``rich.table`` and friends.  During an
-in-place ``hyprial daemon upgrade`` the old channel process keeps running while its
+in-place ``mobe daemon upgrade`` the old channel process keeps running while its
 package files are swapped, so that first warning raised
 ``ModuleNotFoundError: No module named 'rich.table'`` straight out of
 ``logger.warning`` and killed the channel (nightly E2E-010 upgrade-continuity).
@@ -21,8 +21,8 @@ import pytest
 _PROBE = r"""
 import importlib.abc, logging, sys
 
-from hyprial.daemon.impl.mcp.proxy import StatelessDaemonProxy
-from hyprial.daemon.impl.mcp.server import create_mcp_server
+from mobe.core.edge.api.mcp.proxy import StatelessDaemonProxy
+from mobe.core.edge.api.mcp.server import create_mcp_server
 
 create_mcp_server(
     StatelessDaemonProxy.__new__(StatelessDaemonProxy),
@@ -44,7 +44,7 @@ for name in [name for name in sys.modules if name.startswith("rich.")]:
         del sys.modules[name]
 sys.meta_path.insert(0, _SwappedOut())
 
-logging.getLogger("hyprial.daemon.impl.mcp.channel.loops").warning(
+logging.getLogger("mobe.core.edge.api.mcp.channel.loops").warning(
     "channel poll failed: %s", "PROBE_MARKER"
 )
 print("LOGGED_WITHOUT_IMPORT", flush=True)

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from uuid import NAMESPACE_URL, uuid5
 
-from hyprial.daemon.impl.inbox.service.core import InboxServiceCoreMixin
+from mobe.core.domain.messaging.inbox.service.core import InboxServiceCoreMixin
 from tests.daemon.conversations.group_delivery.delivery_support import (
     batch,
     group_daemon,
@@ -37,7 +37,7 @@ def test_the_row_id_is_per_group_entry_and_member(golden_daemon, monkeypatch) ->
     (row,) = group_rows(booted, "alpha", group)
     member = booted.agent_id("alpha")
     assert row.message_id == str(uuid5(
-        NAMESPACE_URL, f"hyprial:group-row:{group}:{sent['messageId']}:{member}"))
+        NAMESPACE_URL, f"mobe:group-row:{group}:{sent['messageId']}:{member}"))
     assert row.idempotency_key == f"group:{group}:{sent['messageId']}:{member}"
 
 
@@ -101,7 +101,7 @@ def test_the_pass_skips_entries_older_than_the_dedup_window(golden_daemon, monke
 
 
 def test_the_row_window_is_the_inbox_dedup_window() -> None:
-    from hyprial.daemon.impl.application.messaging.inbox_surface.groups.delivery import (
+    from mobe.core.app.application.messaging.inbox_surface.groups.delivery import (
         ROW_WINDOW_MS,
     )
 
@@ -111,7 +111,7 @@ def test_the_row_window_is_the_inbox_dedup_window() -> None:
 def test_the_daemon_start_runs_the_pass_on_its_own_thread(golden_daemon, monkeypatch) -> None:
     import inspect
 
-    from hyprial.daemon.impl.composition.conversations import group_delivery, wiring
+    from mobe.core.app.composition.conversations import group_delivery, wiring
 
     booted = group_daemon(golden_daemon, monkeypatch)
     group = make_group(booted, ("alpha",))

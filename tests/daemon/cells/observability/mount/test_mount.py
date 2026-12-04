@@ -11,15 +11,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon import cell_observation
-from hyprial.daemon.impl.composition import AgentIdentityProjectionView, CorrelatedDomainEvents, HarnessPortClient
-from hyprial.daemon.impl.composition.cell_observation import CellObservationView
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
-from hyprial.daemon.impl.harnesses.runtime.ports import HarnessLaunchProjection
-from hyprial.daemon.impl.lifecycle_manager import LifecycleOperation, LifecycleSpec, LifecycleState
-from hyprial.daemon.impl.network.route_ports import RouteSpec
-from hyprial.kernel import HarnessLaunchSpec, PortAdmission, ProcessLiveness, ProcessLivenessState
+from mobe.daemon import cell_observation
+from mobe.core.app.composition import AgentIdentityProjectionView, CorrelatedDomainEvents, HarnessPortClient
+from mobe.core.app.composition.cell_observation import CellObservationView
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.actor.contracts import HarnessProjection, _Record
+from mobe.core.runtime.harness.runtime.ports import HarnessLaunchProjection
+from mobe.core.app.lifecycle_manager import LifecycleOperation, LifecycleSpec, LifecycleState
+from mobe.core.edge.adapters.transport.network.route_ports import RouteSpec
+from mobe.kernel import HarnessLaunchSpec, PortAdmission, ProcessLiveness, ProcessLivenessState
 from tests.daemon.application.composition.composition.test_final_composition_lifecycle import (
     _isolated_application, _close_application, _Transport, _LocalDelivery, _Inbox,
     TERMINAL_WAIT_SECONDS,

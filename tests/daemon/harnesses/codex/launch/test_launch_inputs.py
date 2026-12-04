@@ -6,13 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.codex.launch import build_codex_launch_inputs
-from hyprial.daemon.impl.harnesses.codex.launch import inputs as launch_inputs_module
-from hyprial.daemon.impl.harnesses.codex.native_env import (
+from mobe.core.edge.adapters.harness.codex.launch import build_codex_launch_inputs
+from mobe.core.edge.adapters.harness.codex.launch import inputs as launch_inputs_module
+from mobe.core.edge.adapters.harness.codex.native_env import (
     CodexAgentHomeError,
     _validate_codex_native_load,
 )
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.kernel import HarnessLaunchSpec
 
 from ..native_home.support import _native_responses
 
@@ -41,7 +41,7 @@ def _inputs(tmp_path: Path, provider: str):
         interactive_channel={
             "actor": ACTOR,
             "session_ref_file": tmp_path / "session-ref",
-            "hyprial_home": tmp_path / "hyprial",
+            "mobe_home": tmp_path / "mobe",
             "state_dir": tmp_path / "state",
         },
         allow_legacy_home_fallback=False,
@@ -105,8 +105,8 @@ def test_interactive_launch_argv_is_the_exact_validated_layer(
 
     assert evidence.auth_store == ("ephemeral" if provider == "deepseek" else "file")
     servers = inputs.expected_session_flags["mcp_servers"]
-    assert isinstance(servers, dict) and set(servers) == {"harness-bridge"}
-    bridge = servers["harness-bridge"]
+    assert isinstance(servers, dict) and set(servers) == {"mobe"}
+    bridge = servers["mobe"]
     assert isinstance(bridge, dict) and set(bridge) == {"command", "args", "env"}
     command = inputs.app_server_command(("codex",), "--listen", "test")
     app_server = command.index("app-server")
@@ -188,7 +188,7 @@ def test_injection_builder_rejects_incompatible_launch_modes(tmp_path: Path) -> 
     channel = {
         "actor": ACTOR,
         "session_ref_file": tmp_path / "session-ref",
-        "hyprial_home": tmp_path / "hyprial",
+        "mobe_home": tmp_path / "mobe",
         "state_dir": tmp_path / "state",
     }
 
@@ -226,17 +226,17 @@ def test_extra_mcp_server_is_refused(tmp_path: Path) -> None:
         )
 
 
-def test_harness_bridge_extra_key_is_refused(tmp_path: Path) -> None:
+def test_mobe_extra_key_is_refused(tmp_path: Path) -> None:
     native, cwd, initialize, config_read, account_read, skills, inputs = _responses_for(
         tmp_path, provider="openai"
     )
-    config_read["layers"][0]["config"]["mcp_servers"]["harness-bridge"][
+    config_read["layers"][0]["config"]["mcp_servers"]["mobe"][
         "unapproved"
     ] = True
 
     with pytest.raises(
         CodexAgentHomeError,
-        match=r"not an approved launch input: mcp_servers\.harness-bridge\.unapproved",
+        match=r"not an approved launch input: mcp_servers\.mobe\.unapproved",
     ):
         _validate_codex_native_load(
             initialize=initialize,
@@ -250,11 +250,11 @@ def test_harness_bridge_extra_key_is_refused(tmp_path: Path) -> None:
         )
 
 
-def test_harness_bridge_value_mismatch_is_refused(tmp_path: Path) -> None:
+def test_mobe_value_mismatch_is_refused(tmp_path: Path) -> None:
     native, cwd, initialize, config_read, account_read, skills, inputs = _responses_for(
         tmp_path, provider="openai"
     )
-    config_read["layers"][0]["config"]["mcp_servers"]["harness-bridge"]["command"] = (
+    config_read["layers"][0]["config"]["mcp_servers"]["mobe"]["command"] = (
         "unapproved"
     )
 
@@ -272,7 +272,7 @@ def test_harness_bridge_value_mismatch_is_refused(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("layer_type", ["project", "user"])
-def test_config_layer_harness_bridge_is_refused(
+def test_config_layer_mobe_is_refused(
     tmp_path: Path, layer_type: str
 ) -> None:
     native, cwd, initialize, config_read, account_read, skills, inputs = _responses_for(
@@ -284,8 +284,8 @@ def test_config_layer_harness_bridge_is_refused(
         if layer["name"]["type"] == layer_type
     )
     config_layer["config"]["mcp_servers"] = {
-        "harness-bridge": copy.deepcopy(
-            inputs.expected_session_flags["mcp_servers"]["harness-bridge"]
+        "mobe": copy.deepcopy(
+            inputs.expected_session_flags["mcp_servers"]["mobe"]
         )
     }
 

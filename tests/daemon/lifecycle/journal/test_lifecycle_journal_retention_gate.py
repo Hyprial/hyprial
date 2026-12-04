@@ -20,7 +20,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "src" / "hyprial"
+SRC = ROOT / "src" / "mobe"
 
 # Realistic prune spellings: plain DELETE, quoted identifiers, DROP TABLE
 # (with or without IF EXISTS), across any whitespace/case.
@@ -59,7 +59,7 @@ def test_journal_tables_are_never_pruned_in_src() -> None:
 
 
 def test_rescue_warning_stays_anchored_at_the_dependency() -> None:
-    source = (SRC / "daemon" / "impl" / "desired_state" / "sqlite.py").read_text(
+    source = (SRC / "core" / "runtime" / "agent" / "desired_state" / "sqlite.py").read_text(
         encoding="utf-8"
     )
     assert _ANCHOR_FRAGMENT in source, (

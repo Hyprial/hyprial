@@ -13,7 +13,7 @@ separate and are not claimed here.
 ```text
 MethodSpec declarations
   └─ daemon_openapi()                       contract/daemon-request/openapi.json
-       └─ x-hyprial-examples (same schema)  examples validated by each method's own schemas
+       └─ x-mobe-examples (same schema)  examples validated by each method's own schemas
        └─ Contract Mock                     POST /daemon/request/<method> + HTTP envelope
        └─ generated client (H-02, later)    MethodSpec → OpenAPI → TS
 ```
@@ -28,7 +28,7 @@ MethodSpec declarations
 - It is not H, not a browser-integration proof and not a permission or
   credential-write test. H-02/HM-01 own the transport/client parity check.
 - The mock reads only the committed business projection; it does not import
-  `hyprial`, so it cannot quietly start a daemon or take a second schema copy.
+  `mobe`, so it cannot quietly start a daemon or take a second schema copy.
   The browser form imports `gui/src/dev/contract-mock/contract.generated.json`,
   the same projection written by `npm --prefix gui run client:reference` and
   byte-checked by `client:reference:check`; nothing else may import that table
@@ -50,7 +50,7 @@ Exit codes are three-state:
 
 The combination snapshot contains five methods with 23 example cases and
 exits 0. The cases live in
-`src/hyprial/daemon/impl/request_catalog/examples.py`; regenerate after changing
+`src/mobe/core/edge/api/request_catalog/examples.py`; regenerate after changing
 a declaration or example:
 
 ```sh
@@ -219,7 +219,7 @@ until H-02 lands, `MethodSpec → TS` drift is **BLOCKED**, not verified.
 ## 5. Same-source examples
 
 Examples live in `REQUEST_EXAMPLES` in
-`src/hyprial/daemon/impl/request_catalog/examples.py`. Each set names an
+`src/mobe/core/edge/api/request_catalog/examples.py`. Each set names an
 `http_exposed` method and carries cases with:
 
 - `success`, `empty` or `unconfigured` — params and result validated by the
@@ -238,8 +238,8 @@ Examples live in `REQUEST_EXAMPLES` in
 - `empty_not_applicable` / `domain_errors_not_applicable` — explicit reasons
   when a method has no such legal state. The mock reports these as gaps.
 
-`export_openapi()` validates every case, adds `x-hyprial-examples` and
-`x-hyprial-example-gaps` to the operation, and adds JSON Schema `examples` to
+`export_openapi()` validates every case, adds `x-mobe-examples` and
+`x-mobe-example-gaps` to the operation, and adds JSON Schema `examples` to
 the request/result schemas. Regeneration is the only edit path.
 
 ## 6. Drift and breaking-change rules
@@ -267,7 +267,7 @@ this script adds the schema/example-specific detection it does not cover.
 
 ## 7. Sensitive-input rules
 
-- No real token, credential file, PEM, API key, `HYPRIAL_HOME` path or
+- No real token, credential file, PEM, API key, `MOBE_HOME` path or
   `/Users/...` path is allowed in an example, mock response, OpenAPI, log or
   screenshot.
 - Provider login examples use `setupToken: "example-not-a-credential"` and

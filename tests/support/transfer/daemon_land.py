@@ -13,13 +13,13 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from hyprial.daemon.impl.transfer.archive.bundle import BundleError
-from hyprial.daemon.impl.transfer.landing.credentials import CredentialLandingError
-from hyprial.daemon.impl.transfer.landing.registry import (
+from mobe.core.engine.transfer.archive.bundle import BundleError
+from mobe.core.engine.transfer.landing.credentials import CredentialLandingError
+from mobe.core.engine.transfer.landing.registry import (
     LandingError,
     land_bundle_into_registry,
 )
-from hyprial.kernel import canonical_user_uri
+from mobe.kernel import canonical_user_uri
 
 LANDING_REFUSALS = (
     LandingError,
@@ -40,8 +40,8 @@ def land_in_daemon(
     result = land_bundle_into_registry(
         str(bundle_dir),
         registry=app.agents,
-        home_root=app.hyprial_home / "agents",
-        machine_home=app.hyprial_home,
+        home_root=app.mobe_home / "agents",
+        machine_home=app.mobe_home,
         staging=staging_root(app) / uuid4().hex,
         granted_by=canonical_user_uri(app.owner),
         expected_actor=actor,

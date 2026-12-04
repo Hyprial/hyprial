@@ -12,15 +12,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import PortAdmission
-from hyprial.biz.impl.routine.execution.coordinator import (
+from mobe.kernel import PortAdmission
+from mobe.core.domain.pac.routine.execution.coordinator import (
     AgentCreationCompensation, RoutineCoordinator, RoutineCoordinatorError,
     RoutineCoordinatorTimeout, _Generation, add_command, remove_command,
 )
-from hyprial.biz.impl.routine.execution.service import RoutineServiceError
-from hyprial.biz.impl.routine.execution.service import RoutineService
-from hyprial.biz.impl.routine.templates import render_template
-from hyprial.biz.impl.routine.contracts.schema import load_routine_text
+from mobe.core.domain.pac.routine.execution.service import RoutineServiceError
+from mobe.core.domain.pac.routine.execution.service import RoutineService
+from mobe.core.domain.pac.routine.templates import render_template
+from mobe.core.domain.pac.routine.contracts.schema import load_routine_text
 
 
 def _yaml(name: str) -> str:
@@ -276,36 +276,37 @@ def test_projection_returns_deeply_defensive_result(tmp_path: Path) -> None:
         assert coordinator.close(3.0)
 
 
-def test_real_coordinator_parallel_last_binding_keeps_survivor_operational(
+def test_parallel_removals_and_retries_retire_each_registration_once(
     tmp_path: Path,
 ) -> None:
-    actor = "agent:test:node:resident"
     routines = RoutineService(
         pac=SimpleNamespace(rearm_boundary=lambda **_kwargs: 0), alarm=object(), state_dir=tmp_path,
         source_query=lambda _filter: [],
     )
-    owned = {"first", "second"}
-    for name in sorted(owned):
+    names = ("first", "second")
+    retired: list[str] = []
+    for name in names:
         routines.add(
             yaml_text=(
                 "version: 2\n"
                 "mode: scheduled\n"
                 f"name: {name}\n"
                 "schedule:\n  interval: 15m\n"
-                f"actor: {actor}\n"
+                "launch: {harness: codex, model: fixture}\n"
                 "role: dispatch\n"
                 "task: work\n"
                 "on_task_timeout:\n"
                 "  action: escalate\n"
                 "  escalate_to: user:test\n"
             ),
+            registration_id=f"registration-{name}",
             owner="user:test",
             enabled=True,
         )
 
     def retire(routine):  # type: ignore[no-untyped-def]
-        owned.discard(str(routine["name"]))
-        return {"actor": routine["actor"], "retired": True}
+        retired.append(str(routine["registrationId"]))
+        return {"retired": True}
 
     coordinator = RoutineCoordinator(
         state_dir=tmp_path,
@@ -329,17 +330,19 @@ def test_real_coordinator_parallel_last_binding_keeps_survivor_operational(
         except RoutineCoordinatorError as error:
             outcomes.append(error.code)
 
-    threads = [threading.Thread(target=remove, args=(name,)) for name in sorted(owned)]
+    threads = [threading.Thread(target=remove, args=(name,)) for name in (*names, *names)]
     try:
         for thread in threads:
             thread.start()
         for thread in threads:
             thread.join(3.0)
             assert not thread.is_alive()
-        assert sorted(outcomes) == ["ROUTINE_LAST_BINDING", "removed"]
-        [survivor] = routines.list()["routines"]
-        assert survivor["enabled"] is True
-        assert survivor["name"] in owned
+        assert outcomes == ["removed"] * 4
+        for name in names:
+            remove(name)
+        assert outcomes == ["removed"] * 6
+        assert sorted(retired) == ["registration-first", "registration-second"]
+        assert routines.list()["routines"] == []
     finally:
         assert coordinator.close(3.0)
         routines.close()
@@ -756,7 +759,7 @@ def test_legacy_agent_compensation_gains_stable_settlement_id(
         assert coordinator.close(3.0)
 
 
-def test_legacy_post_snapshot_last_binding_refusal_restores_binding(
+def test_legacy_post_snapshot_last_binding_removal_resumes_after_restart(
     tmp_path: Path,
 ) -> None:
     routines = RoutineService(
@@ -802,11 +805,9 @@ def test_legacy_post_snapshot_last_binding_refusal_restores_binding(
         close_graph=lambda _graph, _actor: None,
     )
     try:
-        with pytest.raises(RoutineCoordinatorError) as caught:
-            coordinator.wait("legacy-stranded", 3.0)
-        assert caught.value.code == "ROUTINE_LAST_BINDING"
-        assert routines.status(name="first")["enabled"] is True
-        assert restored == ["first"]
+        assert coordinator.wait("legacy-stranded", 3.0)["removed"] is True
+        assert routines.list()["routines"] == []
+        assert restored == []
     finally:
         assert coordinator.close(3.0)
         routines.close()
@@ -910,8 +911,8 @@ def test_add_conflict_compares_produces_through_the_injected_key(
 def test_failed_restart_factory_keeps_coordinator_generation_equal_to_engine(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.biz.impl.routine.execution.coordinator import generation as module
-    from hyprial.kernel import ActorState, AdmissionResult
+    from mobe.core.domain.pac.routine.execution.coordinator import generation as module
+    from mobe.kernel import ActorState, AdmissionResult
 
     coordinator = RoutineCoordinator(
         state_dir=tmp_path, routines=Routines(),

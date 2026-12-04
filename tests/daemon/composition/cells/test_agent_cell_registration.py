@@ -16,10 +16,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from hyprial.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.identity import org_space_name
-from hyprial.identity.impl.agents import Agent
+from mobe.core.app.composition.cells import cell_runtime, close_cell_runtime
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.identity import org_space_name
+from mobe.core.domain.cells.kinds.agent import Agent
 from tests.daemon.acceptance.acceptance_support import (
     Outage,
     boot_like_services,
@@ -81,7 +81,7 @@ def _app(tmp_path: Path, agents: _Agents) -> Any:
     runtime = SimpleNamespace(facade=fs)
     return SimpleNamespace(
         state_dir=tmp_path / "state",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="alice",
         user_id=uid_for("user:alice"),
         user_issuer="",

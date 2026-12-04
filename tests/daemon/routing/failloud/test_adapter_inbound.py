@@ -13,8 +13,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark import ActorTarget
-from hyprial.kernel import ipc_errors
+from mobe.core.edge.adapters.platform.lark import ActorTarget
+from mobe.kernel import ipc_errors
 from tests.daemon.adapters.lark.outbound.test_lark_submission_outcome_unknown import (  # noqa: F401
     make_rig,
 )

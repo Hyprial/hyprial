@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 
-from hyprial.daemon.impl.transfer.archive.bundle import BundleTamperError, export_bundle
-from hyprial.daemon.impl.transfer.landing.receive import (
+from mobe.core.engine.transfer.archive.bundle import BundleTamperError, export_bundle
+from mobe.core.engine.transfer.landing.receive import (
     ReceiveActorMismatch,
     ReceiveDestinationNotEmpty,
     ReceiveFailed,
@@ -170,7 +170,7 @@ def test_receive_failure_undoes_the_created_tree(
     bundle_dir = _bundle(tmp_path)
     destination = tmp_path / "target-home"
 
-    import hyprial.daemon.impl.transfer.landing.receive as receive_module
+    import mobe.core.engine.transfer.landing.receive as receive_module
 
     real_copy = receive_module.shutil.copyfile
     calls = {"count": 0}
@@ -200,7 +200,7 @@ def test_receive_failure_keeps_a_prepared_empty_directory(
     destination = tmp_path / "prepared-home"
     destination.mkdir()
 
-    import hyprial.daemon.impl.transfer.landing.receive as receive_module
+    import mobe.core.engine.transfer.landing.receive as receive_module
 
     def always_fail(source, target, *args, **kwargs):  # type: ignore[no-untyped-def]
         raise OSError("simulated disk failure")

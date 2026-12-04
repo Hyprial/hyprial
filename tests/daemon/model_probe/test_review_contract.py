@@ -3,10 +3,10 @@
 import json
 import pytest
 
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.identity import ProviderKeys
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.request_http.errors import status_for
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.identity import ProviderKeys
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.api.request_http.errors import status_for
 from tests.daemon.model_probe.test_saved_connection import saved as saved
 from tests.daemon.provider_keys.legacy.test_legacy_secret_hook import real_app as real_app
 
@@ -49,7 +49,7 @@ def test_json_integral_numbers_match_schema_and_runtime(saved, monkeypatch):
     config['preset']['version'] = 1.0
     call(app, 'configure', {'entryId': 'custom', 'fieldName': 'key', 'connection': config,
                           'expectedRevision': 1.0})
-    from hyprial.daemon.impl.model_probe.request import prepare
+    from mobe.core.runtime.agent.model_probe.request import prepare
     prepared = prepare({'provider': 'deepseek', 'secret': 'synthetic', 'model': 'hy4-flash',
                         'timeoutSeconds': 30.0})
     assert prepared.body['model'] == 'hy4-flash'
@@ -59,7 +59,7 @@ def test_json_integral_numbers_match_schema_and_runtime(saved, monkeypatch):
                                      'https://example.test/\u00a0x'])
 def test_invalid_saved_endpoint_is_rejected_before_write(saved, endpoint):
     app, resolver, _ = saved
-    path = resolver.hyprial_home / 'secrets/providers/custom.json'
+    path = resolver.mobe_home / 'secrets/providers/custom.json'
     before = path.read_bytes()
     connection = {'version': 1, 'endpoint': endpoint, 'protocol': 'openai-completions',
                   'profile': 'openai-chat-completions/v1'}
@@ -79,7 +79,7 @@ def test_unusable_new_connection_key_is_rejected_before_write(saved, key):
         call(app, 'configure', {'entryId': 'new', 'fieldName': 'key', 'connection': connection,
                               'expectedRevision': 0, 'value': key})
     assert error.value.code in {ipc_errors.MODEL_CONFIGURATION_INVALID, ipc_errors.INVALID_ARGUMENT}
-    assert not (resolver.hyprial_home / 'secrets/providers/new.json').exists()
+    assert not (resolver.mobe_home / 'secrets/providers/new.json').exists()
 
 
 def test_missing_first_key_is_configuration_error(saved):
@@ -95,7 +95,7 @@ def test_missing_first_key_is_configuration_error(saved):
 
 def test_corrupt_gate_has_safe_authority_error(saved, monkeypatch):
     app, _, selected = saved
-    from hyprial.daemon.impl.provider_keys import legacy
+    from mobe.core.edge.adapters.provider.provider_key_management import legacy
 
     def corrupt(*args):
         raise ProviderKeys.Error(ipc_errors.PROVIDER_STORE_UNAVAILABLE)
@@ -115,7 +115,7 @@ def test_connection_errors_have_http_status():
 
 def test_legacy_timeout_has_phase_without_changing_legacy_input(saved, monkeypatch):
     app, _, _ = saved
-    from hyprial.daemon.impl import model_probe
+    from mobe.core.runtime.agent import model_probe
 
     async def timeout(params):
         return {'ok': True, 'outcome': 'timeout', 'httpStatus': None, 'latencyMs': 10}
@@ -127,8 +127,8 @@ def test_legacy_timeout_has_phase_without_changing_legacy_input(saved, monkeypat
 
 
 def test_saved_shape_http_preserves_precise_errors_and_revision(saved, tmp_path, monkeypatch):
-    from hyprial.daemon.impl import model_probe
-    from hyprial.shell.impl.request_http.server import RequestHttpServer
+    from mobe.core.runtime.agent import model_probe
+    from mobe.core.edge.api.request_http.server import RequestHttpServer
     from tests.shell.request_http.test_server import _config, _entries, _fake, _http
 
     app, resolver, selected = saved
@@ -158,7 +158,7 @@ def test_saved_shape_http_preserves_precise_errors_and_revision(saved, tmp_path,
             token=server.token, body={**body, 'connection': dict(selected, configRevision=2)})
         assert status == 409
         assert json.loads(response)['data'] == {'phase': 'bind', 'reason': 'revision-mismatch'}
-        path = resolver.hyprial_home / 'secrets/providers/custom.json'
+        path = resolver.mobe_home / 'secrets/providers/custom.json'
         path.unlink()
         status, _, response = _http(server, 'POST', '/daemon/request/agent.secret.provider-test',
                                     token=server.token, body=body)
@@ -170,17 +170,17 @@ def test_saved_shape_http_preserves_precise_errors_and_revision(saved, tmp_path,
 
 
 def test_method_level_old_writer_preserves_v2_route_and_rejects_bad_key(real_app):
-    from hyprial.identity import SecretResolver
+    from mobe.identity import SecretResolver
 
     connection = {'version': 1, 'endpoint': 'https://model.example/v1',
                   'protocol': 'openai-completions', 'profile': 'openai-chat-completions/v1'}
     call(real_app, 'configure', {'entryId': 'custom', 'fieldName': 'key', 'value': 'synthetic',
                                 'connection': connection, 'expectedRevision': 0})
-    resolver = SecretResolver(real_app.hyprial_home, real_app._agent_registry)
+    resolver = SecretResolver(real_app.mobe_home, real_app._agent_registry)
     before = resolver.model_service_metadata('custom')
     call(real_app, 'write', {'entryId': 'custom', 'fieldName': 'key', 'value': 'synthetic-rotated'})
     assert resolver.model_service_metadata('custom') == before
-    path = resolver.hyprial_home / 'secrets/providers/custom.json'
+    path = resolver.mobe_home / 'secrets/providers/custom.json'
     data = path.read_bytes()
     with pytest.raises(DaemonRequestError):
         call(real_app, 'write', {'entryId': 'custom', 'fieldName': 'key', 'value': 'invalid\tkey'})

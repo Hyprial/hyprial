@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.provider_keys import models
-from hyprial.kernel import ipc_errors
+from mobe.core.edge.adapters.provider.provider_keys import models
+from mobe.kernel import ipc_errors
 from record_vectors import (
     AGENT, ENVELOPE_PURPOSE, GRANT_PURPOSE, OWNER, RECIPIENT_PRIVATE, RECORD_PURPOSE, grant_payload,
     grant_state_payload, key_payload, raw_sign, recipient_key_id, recipient_public, records_fixture,
@@ -26,7 +26,7 @@ def test_record_purpose_is_whitelisted_and_distinct():
     assert len(set(inputs.values())) == 3
     assert inputs[RECORD_PURPOSE] == RECORD_PURPOSE + b"\0" + hashlib.sha256(
         models.encode(value)).digest()
-    for other in (b"hyprial/provider-key/record/v2", b"", RECORD_PURPOSE + b"\0"):
+    for other in (b"mobe/provider-key/record/v2", b"", RECORD_PURPOSE + b"\0"):
         with pytest.raises(models.Error) as raised:
             models.signed_input(other, value)
         assert raised.value.code == INVALID
@@ -214,7 +214,7 @@ def test_record_digest_matches_e1_grant_digest(core, signer):
 
 
 def test_signature_is_checked_before_any_schema_read(core, owner_key, monkeypatch):
-    from hyprial.identity.impl.provider_keys import records
+    from mobe.core.edge.adapters.provider.provider_keys import records
     seen = []
     monkeypatch.setattr(records, "_validate", lambda payload: seen.append(payload))
     forged = raw_sign(RECORD_PURPOSE, key_payload(), private=bytes(range(100, 132)))

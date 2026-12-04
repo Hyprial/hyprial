@@ -13,19 +13,19 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.provider_keys import api
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.daemon.impl.user_agent import USER_AGENT_NAME, local_user_agent, run_user_agent_ensure
-from hyprial.daemon.impl.user_agent.naming import user_agent_capabilities
-from hyprial.identity import (
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.edge.adapters.provider.provider_key_management import api
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.domain.cells.user_agent import USER_AGENT_NAME, local_user_agent, run_user_agent_ensure
+from mobe.core.domain.cells.user_agent.naming import user_agent_capabilities
+from mobe.identity import (
     AgentCapabilityGrantCompleted,
     AgentSecretGrantCompleted,
     GrantAgentCapabilityCommand,
     GrantAgentSecretCommand,
     SecretSource,
 )
-from hyprial.kernel import canonical_user_uri
+from mobe.kernel import canonical_user_uri
 from tests.daemon.provider_keys.ipc.conftest import make_app
 from tests.daemon.provider_keys.service.conftest import World
 from tests.identity.agents.registry.entity.support import (
@@ -108,7 +108,7 @@ def test_a_provider_grant_on_the_user_agent_can_be_revoked(keys_world, tmp_path:
         legacy_ref={"entryId": "deepseek", "fieldName": "key", "revision": 1},
     )
     app = make_app(tmp_path / "app")
-    for name in ("hyprial_home", "state_dir", "owner", "agents", "_user_key_signer",
+    for name in ("mobe_home", "state_dir", "owner", "agents", "_user_key_signer",
                  "_provider_key_space_resolver", "_provider_key_owner_key_port",
                  "_provider_key_clock"):
         setattr(app, name, getattr(world.app, name))

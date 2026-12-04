@@ -6,14 +6,14 @@ import os
 import sys
 from pathlib import Path
 import pytest
-import hyprial.daemon.impl.harnesses.agent_sdk as agent_sdk_module
-from hyprial.identity.impl.agents.home.environment import CompleteChildEnvironment
-from hyprial.identity.impl.agents.runtime.context import resolve_agent_runtime_context
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.agent_sdk import AGENT_SDK_VERSION, ClaudeAgentSdkProcess, IsolatedAgentSdkClient, create_claude_sdk_client
-from hyprial.daemon.impl.harnesses.claude.runtime import ClaudeRuntimeError, prepare_claude_runtime_context, validate_claude_auth_environment
-from hyprial.kernel import ipc_errors
-from hyprial.daemon.impl.harnesses.model_provider import ModelProviderError
+import mobe.core.edge.adapters.harness.agent_sdk as agent_sdk_module
+from mobe.core.runtime.agent.home.environment import CompleteChildEnvironment
+from mobe.core.domain.cells.kinds.agent.runtime.context import resolve_agent_runtime_context
+from mobe.kernel import HarnessLaunchSpec
+from mobe.core.edge.adapters.harness.agent_sdk import AGENT_SDK_VERSION, ClaudeAgentSdkProcess, IsolatedAgentSdkClient, create_claude_sdk_client
+from mobe.core.edge.adapters.harness.claude.runtime import ClaudeRuntimeError, prepare_claude_runtime_context, validate_claude_auth_environment
+from mobe.kernel import ipc_errors
+from mobe.core.runtime.harness.model_provider import ModelProviderError
 
 from ..support import (
     FakeClient,
@@ -70,7 +70,7 @@ def test_agent_config_loads_redirected_user_project_local_under_strict_mcp(
         assert client.options["settingSources"] == ["user", "project", "local"]
         assert client.options["strictMcpConfig"] is True
         assert client.options["mcpServers"] == {
-            "harness-bridge": channel.mcp_server
+            "mobe": channel.mcp_server
         }
         assert client._runtime_context is context
         assert client._env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] == "1"
@@ -510,7 +510,7 @@ def test_headless_claude_rejects_missing_credential_before_retry_loop(
 
 @pytest.mark.parametrize("removed", ["projects", "settings.json"])
 def test_authority_prepared_claude_view_is_verified_without_recreation(tmp_path, removed):
-    from hyprial.kernel import manysys
+    from mobe.kernel import manysys
 
     registry, context, _channel, _launch = _configured_claude_launch(tmp_path)
     try:

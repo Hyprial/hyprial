@@ -101,7 +101,7 @@ release-package，而 [CI plan](../../scripts/ci/ci-plan.mjs) 的 package 选择
 禁止路径/模块，避免把“没有匹配到单词”当作完整的依赖隔离证明。
 
 [共享浏览器入口](../../gui/tests/support/shared-views-browser.mjs) 将多个页面检查串到相同的
-completeFirstRun 前置流程。KP-025 在“登录 Hyprial”处超时后，后续聊天/组织等场景没有执行到。
+completeFirstRun 前置流程。KP-025 在“登录 mobe”处超时后，后续聊天/组织等场景没有执行到。
 package 中部分浏览器文件被默认 test 排除，有单独脚本；应建立明确的收集与 CI 执行清单，
 逐一说明在哪个 job 运行，不能把“文件存在”写成“CI 已覆盖”。
 
@@ -262,7 +262,7 @@ pending/disabled、空值往返、字段错误及菜单无遮盖。截图应与�
 | 显式 production-copy 脚本 | PASS，0 forbidden markers | 刚构建的 dist；不证明结构性 dev/test 隔离 |
 | §5 四个探针 | FAIL，4/4 | 名称、Field 描述合并、Field + Select 错误、子菜单 Esc |
 | Chromium 组合探针 | 已复现缺陷 | C1 / C5；不是完整产品或业务路由验收 |
-| `linked-preview-browser.mjs` | FAIL；后续场景 BLOCKED | 等待“登录 Hyprial”30 秒超时，匹配已登记 KP-025 |
+| `linked-preview-browser.mjs` | FAIL；后续场景 BLOCKED | 等待“登录 mobe”30 秒超时，匹配已登记 KP-025 |
 | 全量 GUI / Python / 真实 daemon / 原生与真机 | NOT RUN / UNKNOWN | 没有本线运行结论；不引用 #2578 的 1709 项记录冒充本线全量实测 |
 | 新文档基线运行时复测 | NOT RUN | 仅完成相关 10 个文件原字节比较 |
 
@@ -277,7 +277,7 @@ npm --prefix gui test -- --reporter=dot \
   tests/production-copy-gate.test.mjs
 npm --prefix gui run build
 node gui/scripts/verify-production-copy.mjs gui/dist
-HYPRIAL_BROWSER_EXECUTABLE=/usr/bin/chromium node gui/tests/linked-preview-browser.mjs
+MOBE_BROWSER_EXECUTABLE=/usr/bin/chromium node gui/tests/linked-preview-browser.mjs
 ```
 
 浏览器可执行路径按实际环境替换；必须记录 Node/npm/浏览器版本、精确 SHA 与所选数据源。

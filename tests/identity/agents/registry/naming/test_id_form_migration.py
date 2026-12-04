@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
-from hyprial.identity.impl.agents import addressing
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.domain.cells.kinds.agent import addressing
 
 from .conftest import NODE, OWNER
 
@@ -29,7 +29,7 @@ def _seeded_before_the_flip(switch_off: None) -> None:
 def _open(tmp_path: Path, *, home: bool = False) -> AgentRegistry:
     return AgentRegistry(
         tmp_path / "state" / "agents.sqlite3", owner=OWNER, machine=NODE,
-        hyprial_home=(tmp_path / "hyprial") if home else None,
+        mobe_home=(tmp_path / "mobe") if home else None,
     )
 
 

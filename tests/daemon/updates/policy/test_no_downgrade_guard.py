@@ -7,7 +7,7 @@ track installs an older build -- emitting the same log line as a normal upgrade,
 because from the code's point of view it *is* one.
 
 ⚠️ The interesting half of this file is not that rollbacks are refused. It is
-that **deliberate** downgrades still work. `hyprial daemon upgrade --tag v0.4.1` is a person
+that **deliberate** downgrades still work. `mobe daemon upgrade --tag v0.4.1` is a person
 choosing to go back, and a "never downgrade" implementation would pass every
 rollback test in here while silently removing the one path whose entire purpose
 is to downgrade. That test is the control group, and without it the suite cannot
@@ -18,9 +18,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.shell.impl.cli.commands.upgrade import commands as upgrade_commands
+from mobe.cli.commands.upgrade import commands as upgrade_commands
 
-from hyprial.daemon.impl.updates import (
+from mobe.core.app.updates import (
     Installation,
     RemoteResolution,
     resolution_is_a_downgrade,
@@ -34,7 +34,7 @@ def _installed(version: str | None, commit: str | None = "c_installed") -> Insta
         version=version,
         commit=commit,
         requested_revision="v0.4.2",
-        url="https://example.invalid/hyprial.git",
+        url="https://example.invalid/mobe.git",
     )
 
 

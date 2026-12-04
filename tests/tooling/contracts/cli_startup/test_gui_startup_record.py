@@ -1,4 +1,4 @@
-"""The ``hyprial gui --json`` startup stream contract and the code that emits it.
+"""The ``mobe gui --json`` startup stream contract and the code that emits it.
 
 Decision record (2026-11-16, PR 6a): the corpus lives in ``contract/cli`` next to
 the command-surface snapshot and is not part of ``contract/run-all.sh``, like
@@ -20,9 +20,9 @@ from urllib.parse import urlsplit
 import jsonschema
 import pytest
 
-from hyprial.shell.impl.cli.output.errors import json_failure
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.errors import GuiError
+from mobe.cli.output.errors import json_failure
+from mobe.gui import launcher
+from mobe.gui.errors import GuiError
 from tests.shell.gui.backend import test_source_session as fixtures
 
 CORPUS = Path(__file__).resolve().parents[4] / "contract" / "cli" / "gui-startup-record.v1.json"
@@ -60,7 +60,7 @@ def _consumer_checks(record: dict[str, Any]) -> None:
 
 
 def test_the_corpus_is_one_versioned_document(corpus: dict[str, Any]) -> None:
-    assert corpus["contract"] == "hyprial-gui-startup-record"
+    assert corpus["contract"] == "mobe-gui-startup-record"
     assert corpus["version"] == 1
     assert corpus["examples"]["startup"] and corpus["examples"]["failure"]
 
@@ -104,12 +104,12 @@ def test_the_schemas_refuse_what_a_consumer_must_not_accept(corpus: dict[str, An
 
 
 WINDOWS_HANDOFFS = (
-    "C:\\Users\\someone\\AppData\\Local\\hyprial\\gui\\daemon\\launch.url",
+    "C:\\Users\\someone\\AppData\\Local\\mobe\\gui\\daemon\\launch.url",
     "d:/state/gui/daemon/launch.url",
-    "\\\\server\\share\\hyprial\\gui\\daemon\\launch.url",
-    "\\\\?\\C:\\Users\\someone\\hyprial\\gui\\daemon\\launch.url",
-    str(PureWindowsPath("C:/Users/someone/hyprial/gui/daemon/launch.url")),
-    str(PureWindowsPath("//server/share/hyprial/gui/daemon/launch.url")),
+    "\\\\server\\share\\mobe\\gui\\daemon\\launch.url",
+    "\\\\?\\C:\\Users\\someone\\mobe\\gui\\daemon\\launch.url",
+    str(PureWindowsPath("C:/Users/someone/mobe/gui/daemon/launch.url")),
+    str(PureWindowsPath("//server/share/mobe/gui/daemon/launch.url")),
 )
 NON_ABSOLUTE_HANDOFFS = (
     "relative/launch.url",
@@ -139,8 +139,8 @@ def test_the_corpus_has_a_windows_shaped_handoff_example(corpus: dict[str, Any])
 
 
 def test_pathlib_renders_windows_handoffs_with_backslashes() -> None:
-    assert WINDOWS_HANDOFFS[-2] == "C:\\Users\\someone\\hyprial\\gui\\daemon\\launch.url"
-    assert WINDOWS_HANDOFFS[-1] == "\\\\server\\share\\hyprial\\gui\\daemon\\launch.url"
+    assert WINDOWS_HANDOFFS[-2] == "C:\\Users\\someone\\mobe\\gui\\daemon\\launch.url"
+    assert WINDOWS_HANDOFFS[-1] == "\\\\server\\share\\mobe\\gui\\daemon\\launch.url"
 
 
 def test_backend_owned_is_false_for_the_daemon_driver_and_true_for_the_mock(

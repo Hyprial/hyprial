@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import AgentRegistry, SecretResolver, SecretResolutionError, SecretSource
+from mobe.identity import AgentRegistry, SecretResolver, SecretResolutionError, SecretSource
 
 
 @pytest.fixture
@@ -13,7 +13,7 @@ def store(tmp_path):
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     registry = AgentRegistry(tmp_path / "state" / "agents.sqlite3", owner="owner",
-                             machine="node", hyprial_home=home)
+                             machine="node", mobe_home=home)
     registry.create("worker")
     try:
         yield registry, SecretResolver(home, registry)
@@ -48,8 +48,8 @@ def test_existing_whole_file_grant_preserves_legacy_text(store, raw):
 
 
 def test_private_read_failure_is_typed_and_does_not_expose_error_text(store, monkeypatch):
-    from hyprial.identity.impl.agents.runtime import secrets
-    from hyprial.kernel import PrivateAccessUnsupported
+    from mobe.core.domain.cells.kinds.agent.runtime import secrets
+    from mobe.kernel import PrivateAccessUnsupported
 
     registry, resolver = store
     resolver.write_user_provider("gateway", {"TOKEN": "synthetic"})
@@ -72,7 +72,7 @@ def test_configure_rotate_and_reopen_preserve_route_and_other_fields(store):
     row = grant(registry)
     assert row.route_required is True
     resolver.write_user_provider("gateway", {"TOKEN": "synthetic-second"})
-    reopened = SecretResolver(resolver.hyprial_home, registry)
+    reopened = SecretResolver(resolver.mobe_home, registry)
     result = reopened.resolve("worker", "model")
     assert result.route.endpoint == "https://model.example/v1"
     assert result.route.protocol == "openai-completions"
@@ -109,12 +109,12 @@ def test_custom_record_cannot_be_granted_as_whole_json(store):
 
 
 def test_transfer_cannot_export_custom_key_without_its_service_route(store):
-    from hyprial.daemon.impl.transfer.archive.env_credentials import resolve_env_credentials
+    from mobe.core.engine.transfer.archive.env_credentials import resolve_env_credentials
 
     registry, resolver = store
     configure(resolver, value="synthetic-routed-key")
     grant(registry)
-    rows = resolve_env_credentials(registry=registry, hyprial_home=resolver.hyprial_home,
+    rows = resolve_env_credentials(registry=registry, mobe_home=resolver.mobe_home,
                                    agent_name="worker", harness="pi")
     assert len(rows) == 1
     assert rows[0].requires_reauth is True
@@ -192,28 +192,28 @@ def test_unaware_launch_consumer_cannot_drop_route(store):
 def test_daemon_worker_uses_route_and_granted_key_over_deployment_default(store):
     from types import SimpleNamespace
 
-    from hyprial.daemon.impl.application.netendpoints.endpoints import compose_daemon_worker_launch
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.core.app.application.netendpoints.endpoints import compose_daemon_worker_launch
+    from mobe.kernel import HarnessLaunchSpec
 
     registry, resolver = store
     configure(resolver, value="synthetic-new")
     grant(registry)
     launch = compose_daemon_worker_launch(
-        registry=registry, hyprial_home=resolver.hyprial_home,
+        registry=registry, mobe_home=resolver.mobe_home,
         spec=HarnessLaunchSpec(harness="pi", name="worker", model_provider="deepseek",
                                model="deepseek-flash", headless=True),
         channel=SimpleNamespace(actor="worker", identity_environment=lambda: {}),
-        environ={"HYPRIAL_OPENAI_BASE_URL": "https://deployment.example/v1"},
+        environ={"MOBE_OPENAI_BASE_URL": "https://deployment.example/v1"},
     )
     environment = launch.environment.for_exec()
-    assert environment["HYPRIAL_OPENAI_BASE_URL"] == "https://model.example/v1"
+    assert environment["MOBE_OPENAI_BASE_URL"] == "https://model.example/v1"
     assert environment["DEEPSEEK_API_KEY"] == "synthetic-new"
     assert launch.grants == (("model", 1),)
 
 
 @pytest.mark.parametrize("grant_first", [False, True])
 def test_interactive_consumer_refuses_configured_user_grant(store, grant_first):
-    from hyprial.daemon.impl.application.actors.agents_admin.provider_credential import materialize_agent_secret_environment
+    from mobe.core.app.application.actors.agents_admin.provider_credential import materialize_agent_secret_environment
 
     registry, resolver = store
     if grant_first:

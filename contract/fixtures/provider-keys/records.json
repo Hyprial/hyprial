@@ -19,7 +19,7 @@
         },
         "sealedBy": {
           "keyId": "ed25519:56475aa75463474c0285df5dbf2bcab7",
-          "sig": "noJrd9VPBmZESJq9a/EKXT9hajdxvL3eRnNQPX5pSjX4OrmJvnXf0Afq4rqTpNl9CeO9oah3oUtnyzy8EUIWCg=="
+          "sig": "KIdBl32vql4QnB3X4XiNV/I5PsiRsG/P+7qSys8VrKAyxeJUIMfveeFBxNXe8jIm8KCXGQtODJHNMx8H07bFCw=="
         }
       },
       "grantId": "synthetic",
@@ -35,7 +35,7 @@
     },
     "sealedBy": {
       "keyId": "ed25519:56475aa75463474c0285df5dbf2bcab7",
-      "sig": "W4USLF2iLR01F3RL4UvFk1OY2LnO7MLLLVORQmVcXvAeGiFH/d5lUmGt1qeu8YMdfImdfBwVY6ucmxGW9lrtCg=="
+      "sig": "f9ALqHK1L4ZTcgsUf2ZaFm1ipFUGCpAyGxs4fpU30T33vXWdCOY2WdA1EdWF/pyCeeOHccjqY1qJvxuE/9KNBg=="
     }
   },
   "keyRecord": {
@@ -67,7 +67,7 @@
     },
     "sealedBy": {
       "keyId": "ed25519:56475aa75463474c0285df5dbf2bcab7",
-      "sig": "P3nhyQEiIRRCJ52aPnSjxRqg5dJA5OJ1nb82szj8ma+y4L/f9E0C0LTmJHbv1l+BINGGOiSpBpi43YHTxzOCCA=="
+      "sig": "3Q2imsGi78e75rYWg1NCHkkyXtXenLHLKUoWsvgFeBuuTnFPHry/AEyyvBxSQwhQtBeeYOmVZgua6vkpVP0bCA=="
     }
   },
   "notice": "PUBLIC SYNTHETIC TEST KEYS ONLY; never use these keys in production",
@@ -75,5 +75,5 @@
   "ownerKeyId": "ed25519:56475aa75463474c0285df5dbf2bcab7",
   "ownerPrivate": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
   "ownerPublic": "A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=",
-  "recordPurpose": "hyprial/provider-key/record/v1"
+  "recordPurpose": "mobe/provider-key/record/v1"
 }

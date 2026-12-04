@@ -3,12 +3,12 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog import DAEMON_CATALOG_SPEC
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.daemon.impl.request_catalog.migration import (
+from mobe.core.edge.api.request_catalog import DAEMON_CATALOG_SPEC
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.migration import (
     MIGRATED_FAMILIES, MIGRATED_METHODS, validate_migration_coverage,
 )
-from hyprial.kernel import MethodSpecError, validate_method_spec
+from mobe.kernel import MethodSpecError, validate_method_spec
 
 
 def test_the_migration_record_is_precise_per_method() -> None:
@@ -32,7 +32,7 @@ def test_identical_declared_schemas_are_metaschema_checked_once(monkeypatch) -> 
     times; the metaschema verdict depends only on schema content.
     """
 
-    from hyprial.kernel.impl.contracts.daemon import method_spec
+    from mobe.kernel.impl.contracts.daemon import method_spec
 
     checks: list[object] = []
     real = method_spec.Draft202012Validator.check_schema
@@ -69,8 +69,8 @@ def test_new_methods_can_be_declared_without_migrating_their_whole_family() -> N
 
 
 def test_orgfs_family_exactly_matches_registered_migrated_and_bridge_methods() -> None:
-    from hyprial.daemon.impl.application.messaging.orgfs_bridge import _ORGFS_MUTATING_METHODS, _ORGFS_READ_METHODS
-    from hyprial.daemon.impl.request_catalog.org.orgfs import BATCH3_ORGFS_BINDINGS, BATCH4_ORGFS_BINDINGS
+    from mobe.core.app.application.messaging.orgfs_bridge import _ORGFS_MUTATING_METHODS, _ORGFS_READ_METHODS
+    from mobe.core.edge.api.request_catalog.org.orgfs import BATCH3_ORGFS_BINDINGS, BATCH4_ORGFS_BINDINGS
 
     reads = {
         "orgfs.spaces", "orgfs.resolve", "orgfs.ls", "orgfs.stat", "orgfs.read",

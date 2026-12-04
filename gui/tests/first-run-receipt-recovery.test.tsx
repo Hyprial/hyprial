@@ -125,7 +125,7 @@ it('keeps state none as no history without restoring a step', async () => {
       firstRun: { state: 'none', revision: 0, confirmed: [], updatedAt: null },
     }),
   }} />);
-  expect(await screen.findByRole('button', { name: '登录 Hyprial' })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: '登录 mobe' })).toBeInTheDocument();
   expect(document.querySelector('[data-active-step]')).toHaveAttribute('data-active-step', 'account');
   expect(screen.queryByText(/首次设置记录/)).not.toBeInTheDocument();
 });

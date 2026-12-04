@@ -99,7 +99,7 @@ function refusal(id: string, error: Refusal): Response {
       dispatch: 'not-dispatched',
       ...(error.method === undefined ? {} : { method: error.method }),
     },
-    { 'x-hyprial-request-id': id },
+    { 'x-mobe-request-id': id },
   );
 }
 
@@ -182,7 +182,7 @@ export function createContractMockFetch(
   const principalView = { kind: 'serving', owner: principal.owner, node: principal.node, actor: principal.actor };
 
   const ok = (id: string, fields: Record<string, unknown>, extra: Record<string, string> = {}) =>
-    respond(200, { schemaVersion: 1, ok: true, requestId: id, ...fields }, { 'x-hyprial-request-id': id, ...extra });
+    respond(200, { schemaVersion: 1, ok: true, requestId: id, ...fields }, { 'x-mobe-request-id': id, ...extra });
 
   const sessionBody = (id: string, state: BrowserSessionState) => ({
     driver: 'contract-mock',
@@ -216,18 +216,18 @@ export function createContractMockFetch(
   };
 
   const authenticate = (headers: Headers): BrowserSessionState => {
-    const state = live(headers.get('x-hyprial-view'));
+    const state = live(headers.get('x-mobe-view'));
     if (state === null || state.expiresAt <= now()) {
       throw refuse(401, 'SESSION_REQUIRED', 'a live business session and view proof are required');
     }
-    if (!sameText(state.generation, headers.get('x-hyprial-generation'))) {
+    if (!sameText(state.generation, headers.get('x-mobe-generation'))) {
       throw refuse(403, 'GENERATION_REJECTED', 'the request generation is no longer current');
     }
     return state;
   };
 
   const requirePin = (headers: Headers, method?: string) => {
-    const candidate = headers.get('x-hyprial-catalog-digest');
+    const candidate = headers.get('x-mobe-catalog-digest');
     if (candidate !== null && candidate !== table.digest) {
       throw refuse(409, 'CATALOG_MISMATCH', 'the browser catalog digest differs from the session pin', method);
     }
@@ -268,7 +268,7 @@ export function createContractMockFetch(
       return mint(id, token(), now() + ttl);
     }
     if (keys.length !== 0) throw refuse(400, 'INVALID_REQUEST', 'a refresh body must be an empty JSON object');
-    const view = headers.get('x-hyprial-view');
+    const view = headers.get('x-mobe-view');
     const control = live(view);
     if (view === null || control === null) {
       throw refuse(401, 'SESSION_REQUIRED', 'refresh requires the control cookie and view proof');
@@ -290,16 +290,16 @@ export function createContractMockFetch(
       throw refuse(404, 'METHOD_NOT_FOUND', 'the method is not present in the pinned catalog', method);
     }
     requirePin(headers, method);
-    if (entry.mutates && !sameText(state.csrf, headers.get('x-hyprial-csrf'))) {
+    if (entry.mutates && !sameText(state.csrf, headers.get('x-mobe-csrf'))) {
       throw refuse(403, 'CSRF_REJECTED', 'the mutation CSRF value is missing or no longer current', method);
     }
     const params = await readObject(input, init, headers, MAX_REQUEST_BYTES, method);
     authenticate(headers);
     const reply: MockResponse = mock.handle(method, params);
-    const headersOut: Record<string, string> = { 'x-hyprial-catalog-digest': table.digest };
+    const headersOut: Record<string, string> = { 'x-mobe-catalog-digest': table.digest };
     const requestId = reply.payload.requestId;
-    if (typeof requestId === 'string') headersOut['x-hyprial-request-id'] = requestId;
-    if (typeof reply.payload.dispatch === 'string') headersOut['x-hyprial-dispatch'] = reply.payload.dispatch;
+    if (typeof requestId === 'string') headersOut['x-mobe-request-id'] = requestId;
+    if (typeof reply.payload.dispatch === 'string') headersOut['x-mobe-dispatch'] = reply.payload.dispatch;
     return respond(reply.status, reply.payload, headersOut);
   };
 
@@ -317,15 +317,15 @@ export function createContractMockFetch(
       if (command !== 'POST') throw refuse(405, 'HTTP_METHOD_NOT_ALLOWED', 'session status requires POST');
       const body = await readObject(input, init, headers, MAX_SESSION_BYTES);
       if (Object.keys(body).length !== 0) throw refuse(400, 'INVALID_REQUEST', 'session status takes no authority fields');
-      const state = live(headers.get('x-hyprial-view'));
-      const current = state !== null && state.expiresAt > now() && sameText(state.generation, headers.get('x-hyprial-generation'));
+      const state = live(headers.get('x-mobe-view'));
+      const current = state !== null && state.expiresAt > now() && sameText(state.generation, headers.get('x-mobe-generation'));
       return ok(id, { current });
     }
     if (path === '/daemon/session/logout') {
       if (command !== 'POST') throw refuse(405, 'HTTP_METHOD_NOT_ALLOWED', 'logout requires POST');
       await readObject(input, init, headers, MAX_SESSION_BYTES);
       const state = authenticate(headers);
-      if (!sameText(state.csrf, headers.get('x-hyprial-csrf'))) {
+      if (!sameText(state.csrf, headers.get('x-mobe-csrf'))) {
         throw refuse(403, 'CSRF_REJECTED', 'the mutation CSRF value is missing or no longer current');
       }
       sessions.delete(state.view);
@@ -344,7 +344,7 @@ export function createContractMockFetch(
           backend: { available: true, epoch: `contract-mock:${table.digest}` },
           catalog: { fresh: true, catalogDigest: table.digest, declarationDigest: table.digest },
         },
-        { 'x-hyprial-catalog-digest': table.digest },
+        { 'x-mobe-catalog-digest': table.digest },
       );
     }
     if (path === REQUEST_PREFIX) {
@@ -372,7 +372,7 @@ export function createContractMockFetch(
             mutates: table.methods[name].mutates,
           })),
         },
-        { 'x-hyprial-request-id': id, 'x-hyprial-catalog-digest': table.digest },
+        { 'x-mobe-request-id': id, 'x-mobe-catalog-digest': table.digest },
       );
     }
     if (path.startsWith(`${REQUEST_PREFIX}/`)) {

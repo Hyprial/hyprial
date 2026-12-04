@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl import state_db as module
-from hyprial.daemon.impl.state_db import StateDatabase
+from mobe.core.app import state_db as module
+from mobe.core.app.state_db import StateDatabase
 
 
 def contended_open(tmp_path, monkeypatch, *, mode, release_on_busy):

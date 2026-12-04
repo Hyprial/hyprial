@@ -14,11 +14,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.org.document import parse_document, serialize_document
+from mobe.core.domain.cells.kinds.org.document import parse_document, serialize_document
 
 ROOT = Path(__file__).resolve().parents[4]
 
-DOCUMENT = """# Harness Bridge organization
+DOCUMENT = """# mobe organization
 
 The owner-adopted view.
 
@@ -28,7 +28,7 @@ meta:
   issued_at: 2026-08-16
   publisher: alicesmith
 lines:
-  - {line: hyprial, owner: gregpaws}
+  - {line: mobe, owner: gregpaws}
 members: []
 routing: []
 norms:
@@ -44,7 +44,7 @@ def _environment(home: Path) -> dict[str, str]:
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
     return {
         **os.environ,
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home / "state"),
         "NO_COLOR": "1",
         "TERM": "dumb",
@@ -53,7 +53,7 @@ def _environment(home: Path) -> dict[str, str]:
 
 def _run(home: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", "org", "context", *args, "--json"],
+        [sys.executable, "-m", "mobe.cli", "org", "context", *args, "--json"],
         cwd=ROOT,
         env=_environment(home),
         text=True,
@@ -64,7 +64,7 @@ def _run(home: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 def _run_human(home: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", "org", "context", *args],
+        [sys.executable, "-m", "mobe.cli", "org", "context", *args],
         cwd=ROOT,
         env=_environment(home),
         text=True,
@@ -117,7 +117,7 @@ def test_org_show_full_falls_back_when_the_adoption_record_is_missing(
 
     assert shown["ok"] is True
     assert shown["documentSha256"]
-    assert shown["document"]["lines"][0]["line"] == "hyprial"
+    assert shown["document"]["lines"][0]["line"] == "mobe"
     assert "adoptedAt" not in shown
     assert shown["warnings"][0]["code"]
 

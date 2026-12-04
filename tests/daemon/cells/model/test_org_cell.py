@@ -7,8 +7,8 @@ from typing import Any, get_args
 
 import pytest
 
-from hyprial.daemon.impl.cells.codec import decode, encode, from_document, to_document, verify
-from hyprial.daemon.impl.cells.model import (
+from mobe.core.domain.cells.codec import decode, encode, from_document, to_document, verify
+from mobe.core.domain.cells.model import (
     CELL_KINDS,
     EAGER_KINDS,
     Cell,
@@ -20,8 +20,8 @@ from hyprial.daemon.impl.cells.model import (
     CellScope,
     default_scope,
 )
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.kernel import keyed_cell_id, subject_cell_id
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.kernel import keyed_cell_id, subject_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, authority_for, uid_for
 
 BOB = authority_for("user:bob")
@@ -103,15 +103,15 @@ def test_agent_cell_encode_golden_bytes() -> None:
         + '","kind":"agent","members":[{"ref":"agent:alice:mac:worker","role":"harness"}],'
         '"name":"worker","params":{"delivery.bodyRetentionMs":3600000},'
         '"permissions":{},"retired":false,"revision":2,'
-        '"schema":"hyprial-cell/v1","scope":{"kind":"org","org":null},"updatedAtMs":42}'
+        '"schema":"mobe-cell/v1","scope":{"kind":"org","org":null},"updatedAtMs":42}'
     )
     assert encode(cell) == expected
 
 
-def test_cell_kinds_are_converged_to_agent_and_org() -> None:
-    assert CELL_KINDS == frozenset({"agent", "org"})
+def test_registered_cell_kinds_and_default_scopes() -> None:
+    assert CELL_KINDS == frozenset({"agent", "org", "user"})
     assert EAGER_KINDS == CELL_KINDS
-    assert set(get_args(CellKind)) == {"agent", "org"}
+    assert set(get_args(CellKind)) == {"agent", "org", "user"}
     assert default_scope("agent") == CellScope.of_org()
     with pytest.raises(CellError) as raised:
         default_scope("org")
@@ -162,7 +162,7 @@ def test_valid_org_cell_round_trips_and_verifies() -> None:
     )
     text = encode(cell)
     doc = to_document(cell)
-    assert doc["schema"] == "hyprial-cell/v1"
+    assert doc["schema"] == "mobe-cell/v1"
     assert decode(text) == cell
     assert from_document(doc) == cell
     assert (

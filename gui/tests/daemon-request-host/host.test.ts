@@ -101,13 +101,13 @@ describe('same-origin host admission', () => {
     expect(read.json).toMatchObject({ ready: true, transport: 'ready' });
 
     const drift = await call(gateway.origin, '/daemon/readyz', {
-      headers: { ...browserHeaders(opened.session, opened.cookies), 'x-hyprial-catalog-digest': 'sha256:other' },
+      headers: { ...browserHeaders(opened.session, opened.cookies), 'x-mobe-catalog-digest': 'sha256:other' },
     });
     expect(drift.status).toBe(409);
     expect(drift.json).toMatchObject({ code: 'CATALOG_MISMATCH', dispatch: 'not-dispatched' });
 
     const write = await call(gateway.origin, '/daemon/session', {
-      method: 'POST', body: {}, omitOrigin: true, headers: { 'x-hyprial-view': String(opened.session.view) },
+      method: 'POST', body: {}, omitOrigin: true, headers: { 'x-mobe-view': String(opened.session.view) },
     });
     expect(write.status).toBe(403);
     expect(write.json).toMatchObject({ code: 'ORIGIN_REQUIRED' });
@@ -154,7 +154,7 @@ describe('same-origin host admission', () => {
     const response = await call(gateway.origin, '/daemon/readyz', {
       headers: {
         cookie: opened.cookies,
-        'x-hyprial-generation': String(opened.session.generation),
+        'x-mobe-generation': String(opened.session.generation),
       },
     });
     expect(response.status).toBe(401);
@@ -167,7 +167,7 @@ describe('session rotation and fencing', () => {
     const target = await upstream();
     const gateway = await host(config(target.endpoint));
     const opened = await open(gateway.origin);
-    const control = opened.cookies.split('; ').find((part) => part.startsWith('hyprial_gui_control='));
+    const control = opened.cookies.split('; ').find((part) => part.startsWith('mobe_gui_control='));
     expect(control).toBeDefined();
 
     const refreshed = await call(gateway.origin, '/daemon/session', {
@@ -175,7 +175,7 @@ describe('session rotation and fencing', () => {
       body: {},
       headers: {
         cookie: control as string,
-        'x-hyprial-view': String(opened.session.view),
+        'x-mobe-view': String(opened.session.view),
       },
     });
     expect(refreshed.status).toBe(200);
@@ -187,8 +187,8 @@ describe('session rotation and fencing', () => {
     const retired = await call(gateway.origin, '/daemon/request/agent.list', {
       method: 'POST', body: {}, headers: {
         cookie: opened.cookies,
-        'x-hyprial-view': String(opened.session.view),
-        'x-hyprial-generation': String(opened.session.generation),
+        'x-mobe-view': String(opened.session.view),
+        'x-mobe-generation': String(opened.session.generation),
       },
     });
     expect(retired.status).toBe(401);
@@ -206,9 +206,9 @@ describe('session rotation and fencing', () => {
       method: 'POST', body: {},
       headers: {
         cookie: cookiesFrom(refreshed),
-        'x-hyprial-view': String(next.view),
-        'x-hyprial-generation': String(next.generation),
-        'x-hyprial-catalog-digest': DIGEST,
+        'x-mobe-view': String(next.view),
+        'x-mobe-generation': String(next.generation),
+        'x-mobe-catalog-digest': DIGEST,
       },
     });
     expect(readWithoutCsrf.status).toBe(200);
@@ -244,7 +244,7 @@ describe('developer tools session attach', () => {
     const plainSession = await open(plain.origin);
     expect(plainSession.session.devTools).toBeUndefined();
     const absent = await call(plain.origin, '/daemon/session/attach', {
-      method: 'POST', body: {}, headers: { cookie: plainSession.cookies, 'x-hyprial-view': String(plainSession.session.view) },
+      method: 'POST', body: {}, headers: { cookie: plainSession.cookies, 'x-mobe-view': String(plainSession.session.view) },
     });
     expect(absent.status).toBe(404);
     expect(absent.json).toMatchObject({ code: 'METHOD_NOT_FOUND', dispatch: 'not-dispatched' });
@@ -254,7 +254,7 @@ describe('developer tools session attach', () => {
     const opened = await open(gateway.origin);
     conforms('sessionResponse', opened.session);
     expect(opened.session.devTools).toEqual({ apiDocs: false });
-    const proof = { cookie: opened.cookies, 'x-hyprial-view': String(opened.session.view) };
+    const proof = { cookie: opened.cookies, 'x-mobe-view': String(opened.session.view) };
     const attached = await call(gateway.origin, '/daemon/session/attach', { method: 'POST', body: {}, headers: proof });
     expect(attached.status).toBe(200);
     conforms('attachResponse', attached.json);
@@ -288,18 +288,18 @@ describe('logout CSRF', () => {
     const target = await upstream();
     const gateway = await host(config(target.endpoint));
     const opened = await open(gateway.origin);
-    const control = opened.cookies.split('; ').find((part) => part.startsWith('hyprial_gui_control=')) as string;
+    const control = opened.cookies.split('; ').find((part) => part.startsWith('mobe_gui_control=')) as string;
     const refreshed = await call(gateway.origin, '/daemon/session', {
-      method: 'POST', body: {}, headers: { cookie: control, 'x-hyprial-view': String(opened.session.view) },
+      method: 'POST', body: {}, headers: { cookie: control, 'x-mobe-view': String(opened.session.view) },
     });
     const next = refreshed.json as Record<string, unknown>;
     const headers = browserHeaders(next, cookiesFrom(refreshed));
     const withoutCsrf = { ...headers };
-    delete withoutCsrf['x-hyprial-csrf'];
+    delete withoutCsrf['x-mobe-csrf'];
     const attempts: Array<[string, Record<string, string>]> = [
       ['missing', withoutCsrf],
-      ['empty', { ...headers, 'x-hyprial-csrf': '' }],
-      ['retired', { ...headers, 'x-hyprial-csrf': String(opened.session.csrf) }],
+      ['empty', { ...headers, 'x-mobe-csrf': '' }],
+      ['retired', { ...headers, 'x-mobe-csrf': String(opened.session.csrf) }],
     ];
     for (const [name, attempt] of attempts) {
       const refused = await call(gateway.origin, '/daemon/session/logout', { method: 'POST', body: {}, headers: attempt });
@@ -425,7 +425,7 @@ describe('upstream readiness, identity and catalog pin', () => {
     ]));
 
     const readHeaders = browserHeaders(opened.session, opened.cookies);
-    delete readHeaders['x-hyprial-csrf'];
+    delete readHeaders['x-mobe-csrf'];
     const read = await call(gateway.origin, '/daemon/request/agent.list', {
       method: 'POST', body: {}, headers: readHeaders,
     });
@@ -481,7 +481,7 @@ describe('method relay and dispatch receipts', () => {
     expect(blocked.json).toMatchObject({ code: 'METHOD_NOT_CALLABLE', dispatch: 'not-dispatched' });
 
     const driftHeaders = browserHeaders(opened.session, opened.cookies);
-    driftHeaders['x-hyprial-catalog-digest'] = 'sha256:other';
+    driftHeaders['x-mobe-catalog-digest'] = 'sha256:other';
     const drift = await call(gateway.origin, '/daemon/request/agent.list', {
       method: 'POST', body: {}, headers: driftHeaders,
     });
@@ -490,12 +490,12 @@ describe('method relay and dispatch receipts', () => {
     expect(dispatches).toBe(0);
 
     const pinnedHeaders = browserHeaders(opened.session, opened.cookies);
-    delete pinnedHeaders['x-hyprial-catalog-digest'];
+    delete pinnedHeaders['x-mobe-catalog-digest'];
     const pinned = await call(gateway.origin, '/daemon/request/agent.list', {
       method: 'POST', body: {}, headers: pinnedHeaders,
     });
     expect(pinned.status).toBe(200);
-    expect(observed).toMatchObject({ 'x-hyprial-catalog-digest': DIGEST });
+    expect(observed).toMatchObject({ 'x-mobe-catalog-digest': DIGEST });
     expect(dispatches).toBe(1);
   });
 
@@ -508,9 +508,9 @@ describe('method relay and dispatch receipts', () => {
           status: 202,
           payload: methodSuccess('agent.list', 'upstream-request-42'),
           headers: {
-            'x-hyprial-request-id': 'header-request',
-            'x-hyprial-catalog-digest': DIGEST,
-            'x-hyprial-dispatch': 'dispatched',
+            'x-mobe-request-id': 'header-request',
+            'x-mobe-catalog-digest': DIGEST,
+            'x-mobe-dispatch': 'dispatched',
           },
         };
       },
@@ -522,25 +522,25 @@ describe('method relay and dispatch receipts', () => {
       body: { query: 'ignored-body-value' },
       headers: {
         ...browserHeaders(opened.session, opened.cookies),
-        'x-hyprial-request-id': 'browser-request-id',
-        'x-hyprial-catalog-digest': DIGEST,
+        'x-mobe-request-id': 'browser-request-id',
+        'x-mobe-catalog-digest': DIGEST,
         cookie: `${opened.cookies}; hostile=value`,
       },
     });
     expect(response.status).toBe(202);
-    expect(response.headers['x-hyprial-request-id']).toBe('upstream-request-42');
-    expect(response.headers['x-hyprial-catalog-digest']).toBe(DIGEST);
-    expect(response.headers['x-hyprial-dispatch']).toBe('dispatched');
+    expect(response.headers['x-mobe-request-id']).toBe('upstream-request-42');
+    expect(response.headers['x-mobe-catalog-digest']).toBe(DIGEST);
+    expect(response.headers['x-mobe-dispatch']).toBe('dispatched');
     expect(observed).toMatchObject({
       url: '/daemon/request/agent.list?view=inbox&size=2',
       headers: {
         authorization: `Bearer ${UPSTREAM_TOKEN}`,
-        'x-hyprial-request-id': 'browser-request-id',
-        'x-hyprial-catalog-digest': DIGEST,
+        'x-mobe-request-id': 'browser-request-id',
+        'x-mobe-catalog-digest': DIGEST,
       },
     });
-    expect(JSON.stringify(observed)).not.toContain('hyprial_gui_session');
-    expect(JSON.stringify(observed)).not.toContain('hyprial_gui_control');
+    expect(JSON.stringify(observed)).not.toContain('mobe_gui_session');
+    expect(JSON.stringify(observed)).not.toContain('mobe_gui_control');
   });
 
   it('rejects malformed method bodies before dispatch and forwards a host request id', async () => {
@@ -549,7 +549,7 @@ describe('method relay and dispatch receipts', () => {
     const target = await upstream({
       method: (request) => {
         dispatches += 1;
-        const requestId = request.headers['x-hyprial-request-id'];
+        const requestId = request.headers['x-mobe-request-id'];
         forwardedRequestId = Array.isArray(requestId) ? requestId[0] : requestId;
         return { status: 200, payload: methodSuccess('agent.list') };
       },
@@ -588,7 +588,7 @@ describe('method relay and dispatch receipts', () => {
     });
     expect(accepted.status).toBe(200);
     expect(forwardedRequestId).toMatch(/^gui-/);
-    expect(accepted.headers['x-hyprial-request-id']).toBe('upstream-request');
+    expect(accepted.headers['x-mobe-request-id']).toBe('upstream-request');
   });
 
   it('relays a missing Contract Mock scenario as a truthful 409 receipt', async () => {
@@ -609,7 +609,7 @@ describe('method relay and dispatch receipts', () => {
     });
     expect(response.status).toBe(409);
     expect(response.json).toEqual(missing);
-    expect(response.headers['x-hyprial-request-id']).toBe('mock-request');
+    expect(response.headers['x-mobe-request-id']).toBe('mock-request');
   });
 
   it('rejects invalid or oversized upstream method envelopes', async () => {

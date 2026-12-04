@@ -6,18 +6,18 @@ import threading
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     AgentActor,
     AgentConfig,
     AgentRegistry,
     BindAgentConfigCommand,
     agent_config_digest,
 )
-from hyprial.identity.impl.agents.registry._base import AgentError
-from hyprial.identity.impl.agents.registry import config_binding
-from hyprial.daemon.impl.composition.domains import AgentSessionDomains
-from hyprial.daemon.impl.composition.events import CorrelatedDomainEvents, DomainCommandError
-from hyprial.daemon.impl.composition.views import AgentDirectoryFacade
+from mobe.core.domain.cells.kinds.agent.registry._base import AgentError
+from mobe.core.domain.cells.kinds.agent.registry import config_binding
+from mobe.core.app.composition.domains import AgentSessionDomains
+from mobe.core.app.composition.events import CorrelatedDomainEvents, DomainCommandError
+from mobe.core.app.composition.views import AgentDirectoryFacade
 from tests.support.actor_hosts import new_actor_host
 
 

@@ -11,25 +11,25 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.kernel import HarnessLaunchSpec, secure_private_directory
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.core.app.application import DaemonApplication
+from mobe.kernel import HarnessLaunchSpec, secure_private_directory
+from mobe.core.app.lifecycle_manager import (
     LifecycleKind,
     LifecycleOperation,
     LifecycleResult,
     LifecycleState,
 )
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.inbox import (
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.core.domain.messaging.inbox import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
     SubmissionResult,
 )
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
-from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
+from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
 from tests.support.runtime.environment import UNIT_USER_ID
 
 OWNER = "op"
@@ -177,6 +177,9 @@ class _InlineLifecycleManager:
     def wait(self, operation_id: str, _timeout: float) -> LifecycleResult:
         return self._results[operation_id]
 
+    def read_runtime_receipts(self):
+        return {}, {}
+
     def drain(self, _timeout: float) -> bool:
         # Every operation settles synchronously in submit().
         return True
@@ -219,7 +222,7 @@ def application(
 
 
 def enable_routines(app: DaemonApplication, state_dir: Path) -> None:
-    from hyprial.biz.impl.routine.execution.service import RoutineService
+    from mobe.core.domain.pac.routine.execution.service import RoutineService
 
     class Pac:
         def rearm_boundary(self, *, routine_name: str) -> int:
@@ -233,7 +236,7 @@ def enable_routines(app: DaemonApplication, state_dir: Path) -> None:
 
 
 def enable_routine_coordinator(app: DaemonApplication, state_dir: Path) -> None:
-    from hyprial.biz.impl.routine.execution.coordinator import RoutineCoordinator
+    from mobe.core.domain.pac.routine.execution.coordinator import RoutineCoordinator
 
     assert app._routine_service is not None
     coordinator = RoutineCoordinator(
@@ -334,10 +337,29 @@ def _scheduled_routine(
     )
 
 
+def add_bound_routine(app: DaemonApplication, name: str, agent: str) -> str:
+    text = _scheduled_routine(name, address(app, agent))
+    return app.handle("routine.add", {"yaml": text, "actor": f"user:{OWNER}"})["name"]
+
+
+def legacy_home_template(agent: Any) -> tuple[str, str]:
+    """The stored name and template used by the last automatic producer."""
+    import hashlib
+
+    from mobe.biz import render_template
+
+    digest = hashlib.sha256(agent.uri.encode()).hexdigest()[:16]
+    name = f"agent-home-setup-{digest}"
+    text = render_template(
+        "agent-home-setup", owner=agent.uri, escalate_to=f"user:{agent.owner}", name=name,
+    )
+    return name, text
+
+
 def address_of(agent: Any) -> str:
     """The official id-form address an agent record is reached at."""
 
-    from hyprial.kernel import canonical_agent_uri
+    from mobe.kernel import canonical_agent_uri
 
     assert agent.agent_id, agent
     return canonical_agent_uri(agent.owner, agent.machine, agent.agent_id)

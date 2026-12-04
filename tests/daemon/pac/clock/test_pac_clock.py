@@ -12,18 +12,18 @@ import threading
 
 import pytest
 
-from hyprial.identity import PAC_NODE_SHAPE_INVALID, PacError
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.identity import PAC_NODE_SHAPE_INVALID, PacError
+from mobe.core.domain.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 
 
 @pytest.fixture()
 def clock_graph(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     state = tmp_path / "state"
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     monkeypatch.delenv("HARNESS_STATE_DIR", raising=False)
     (tmp_path / "home").mkdir(exist_ok=True)
     # No agents registry: the owner write boundary validates principal shape
@@ -151,8 +151,8 @@ def _build_guarded_clock(state: Path) -> tuple[PacGraphStore, str]:
 def test_guarded_clock_unfinished_task_goes_overdue_exactly_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     (tmp_path / "home").mkdir()
     state = tmp_path / "state"
     state.mkdir()
@@ -172,8 +172,8 @@ def test_guarded_clock_unfinished_task_goes_overdue_exactly_once(
 def test_guarded_clock_completion_wins_expiry_race_in_one_transaction(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     (tmp_path / "home").mkdir()
     state = tmp_path / "state"
     state.mkdir()
@@ -223,8 +223,8 @@ def test_guarded_clock_completion_wins_expiry_race_in_one_transaction(
 def test_clock_node_requires_a_deadline_and_task_refuses_one(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     state = tmp_path / "state"
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("HYPRIAL_OWNER", "allen")
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_OWNER", "allen")
     monkeypatch.delenv("HARNESS_STATE_DIR", raising=False)
     (tmp_path / "home").mkdir(exist_ok=True)
     store = PacGraphStore(default_database_path(state_dir=state))

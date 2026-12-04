@@ -40,4 +40,4 @@
 - PASS：与接入前快照比较标题、统计卡、侧栏、旧按钮和看板的 computed style，一致。
 - PASS：独立审阅发现的 selected Card 阴影与 sm Button 行高问题已修复；回归测试先失败后通过，审阅者再次用 Chromium 核验。
 - 环境说明：WSL 原 IPv4 回环路由拒绝连接，挂载盘默认并发曾导致 worker/交互超时。最终在与工作树源码一致的 Linux 临时副本中干净安装，并使用 `unshare --user --map-root-user --net` 的隔离回环网络和 2 个测试 worker 通过全部 GUI 测试；没有修改系统路由或测试断言来规避失败。
-- BLOCKED：稀疏工作树中的 Python 结构门缺少 `src/hyprial` / `tests`，完整 Python 测试未运行；本次没有修改 Python 或协议代码。远端 CI 结果须独立复核。
+- BLOCKED：稀疏工作树中的 Python 结构门缺少 `src/mobe` / `tests`，完整 Python 测试未运行；本次没有修改 Python 或协议代码。远端 CI 结果须独立复核。

@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.codex import CodexAgentHomeError
-from hyprial.daemon.impl.harnesses.codex.native_env import (
+from mobe.core.edge.adapters.harness.codex import CodexAgentHomeError
+from mobe.core.edge.adapters.harness.codex.native_env import (
     _verify_codex_native_inventory,
 )
 

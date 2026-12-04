@@ -49,34 +49,34 @@ class ModuleIndexTests(unittest.TestCase):
     def test_modules_packages_and_namespace(self):
         index = ModuleIndex(
             [
-                "src/hyprial/__init__.py",
-                "src/hyprial/agents/__init__.py",
-                "src/hyprial/agents/registry.py",
-                "src/hyprial/nsp/child.py",  # directory without __init__.py
+                "src/mobe/__init__.py",
+                "src/mobe/agents/__init__.py",
+                "src/mobe/agents/registry.py",
+                "src/mobe/nsp/child.py",  # directory without __init__.py
                 "tests/helper.py",
             ]
         )
-        self.assertEqual(index.module_of("src/hyprial/agents/registry.py"), "hyprial.agents.registry")
-        self.assertEqual(index.path_of("hyprial.agents.registry"), "src/hyprial/agents/registry.py")
-        self.assertTrue(index.is_package("hyprial.agents"))
-        self.assertTrue(index.is_package("hyprial.nsp"))  # namespace package
-        self.assertTrue(index.is_module("hyprial.nsp.child"))
+        self.assertEqual(index.module_of("src/mobe/agents/registry.py"), "mobe.agents.registry")
+        self.assertEqual(index.path_of("mobe.agents.registry"), "src/mobe/agents/registry.py")
+        self.assertTrue(index.is_package("mobe.agents"))
+        self.assertTrue(index.is_package("mobe.nsp"))  # namespace package
+        self.assertTrue(index.is_module("mobe.nsp.child"))
         self.assertEqual(index.file_package("tests/helper.py"), "tests")
 
     def test_relative_resolution_layers(self):
-        index = ModuleIndex(["src/hyprial/a/b/c.py", "src/hyprial/a/base.py", "src/hyprial/top.py"])
+        index = ModuleIndex(["src/mobe/a/b/c.py", "src/mobe/a/base.py", "src/mobe/top.py"])
         self.assertEqual(
-            index.resolve_relative("hyprial.a.b", 1, "sibling"), "hyprial.a.b.sibling"
+            index.resolve_relative("mobe.a.b", 1, "sibling"), "mobe.a.b.sibling"
         )
-        self.assertEqual(index.resolve_relative("hyprial.a.b", 2, "base"), "hyprial.a.base")
-        self.assertEqual(index.resolve_relative("hyprial.a.b", 3, "top"), "hyprial.top")
-        self.assertIsNone(index.resolve_relative("hyprial.a.b", 9, "x"))
+        self.assertEqual(index.resolve_relative("mobe.a.b", 2, "base"), "mobe.a.base")
+        self.assertEqual(index.resolve_relative("mobe.a.b", 3, "top"), "mobe.top")
+        self.assertIsNone(index.resolve_relative("mobe.a.b", 9, "x"))
 
     def test_relative_form_minimal(self):
         index = ModuleIndex([])
-        self.assertEqual(index.relative_form("hyprial.daemon.impl.sub", "hyprial.kernel.c"), (4, "kernel.c"))
-        self.assertEqual(index.relative_form("hyprial.kernel", "hyprial.kernel.impl.x"), (1, "impl.x"))
-        self.assertEqual(index.relative_form("hyprial", "hyprial.x"), (1, "x"))
+        self.assertEqual(index.relative_form("mobe.core.app.sub", "mobe.kernel.c"), (4, "kernel.c"))
+        self.assertEqual(index.relative_form("mobe.kernel", "mobe.kernel.impl.x"), (1, "impl.x"))
+        self.assertEqual(index.relative_form("mobe", "mobe.x"), (1, "x"))
 
 
 class WorkspaceTests(unittest.TestCase):

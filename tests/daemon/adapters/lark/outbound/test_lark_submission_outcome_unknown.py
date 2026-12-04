@@ -12,29 +12,29 @@ from pathlib import Path
 import pytest
 
 from tests.daemon.adapters.lark.outbound.test_lark_daemon_idempotency import _DroppingDaemonSocket, _LoopbackTransport, _Presence, _Routes, _Lark
-from hyprial.daemon.impl.adapters.lark import (
+from mobe.core.edge.adapters.platform.lark import (
     ActorTarget,
     LarkAdapter,
     LarkInboundMessage,
     LarkStateStore,
 )
-from hyprial.daemon.impl.adapters.lark.state import store as state_module
-from hyprial.daemon.impl.adapters.lark.worker.daemon_link import _Harness
-from hyprial.daemon.impl.alias_resolver import (
+from mobe.core.edge.adapters.platform.lark.state import store as state_module
+from mobe.core.edge.adapters.platform.lark.worker.daemon_link import _Harness
+from mobe.core.app.identity.impl.alias_resolver import (
     AliasKind,
     AliasRecord,
     AliasResolver,
     StaticAliasSource,
 )
-from hyprial.kernel import ipc_errors
-from hyprial.kernel import PortAdmission
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.inbox.actor.coordinator import DeliveryCustodyCoordinator
-from hyprial.daemon.impl.inbox.authority.facade import DeliveryCustodyFacade
-from hyprial.daemon.impl.inbox.actor.errors import InboxAuthorityUnavailable
-from hyprial.daemon.impl.inbox.contracts.ports import SubmissionCompleted, SubmitMessageCommand
-from hyprial.daemon.impl.inbox.service import InboxService
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.kernel import ipc_errors
+from mobe.kernel import PortAdmission
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox.actor.coordinator import DeliveryCustodyCoordinator
+from mobe.core.domain.messaging.inbox.authority.facade import DeliveryCustodyFacade
+from mobe.core.domain.messaging.inbox.actor.errors import InboxAuthorityUnavailable
+from mobe.core.domain.messaging.inbox.contracts.ports import SubmissionCompleted, SubmitMessageCommand
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.actor_hosts import new_actor_host
 
 
@@ -93,7 +93,7 @@ class _Rig:
             handler._handle = blocked
         home = root / "home"
         home.mkdir()
-        self.app = DaemonApplication(state_dir=home / "state", socket_path=root / "d.sock", node_id="lark-idempotency-node", owner="test-owner", hyprial_home=home, zenoh_listen=(), zenoh_connect=(), **_deep_module_daemon_dependencies())
+        self.app = DaemonApplication(state_dir=home / "state", socket_path=root / "d.sock", node_id="lark-idempotency-node", owner="test-owner", mobe_home=home, zenoh_listen=(), zenoh_connect=(), **_deep_module_daemon_dependencies())
         self.app._inbox = self.facade
         self.app._presence = _Presence()
         self.app._harnesses = object()
@@ -195,7 +195,7 @@ def test_unknown_exhaustion_survives_process_rebuild_and_pin_change(make_rig):
     rig.release.set()
     assert rig.settled.wait(3)
     # Real process reconstruction: no parent adapter/request object survives.
-    script = "\nimport json,sys\nfrom pathlib import Path\nsys.path.insert(0,sys.argv[1])\nfrom tests.daemon.adapters.lark.outbound.test_lark_submission_outcome_unknown import _Platform,_Routes\nfrom hyprial.daemon.impl.adapters.lark import LarkAdapter,LarkInboundMessage,LarkStateStore,ActorTarget\nfrom hyprial.daemon.impl.adapters.lark.worker.daemon_link import _Harness\nclass ChangedRoutes(_Routes):\n    target=ActorTarget('agent:test-owner:lark-idempotency-node:new-target','new-target','new-target')\n    def routed_actor(self,conversation_id):\n        raise AssertionError('recovery must not resolve a changed binding')\nmessage=LarkInboundMessage(**json.loads(sys.argv[4]))\nadapter=LarkAdapter(state=LarkStateStore(Path(sys.argv[2])),lark=_Platform(message),harness=_Harness(Path(sys.argv[3])),routes=ChangedRoutes(),channel_actor_id='adapter:lark:test',org_context_path=Path(sys.argv[2]).parent/'no-context')\ntry:\n    result=adapter.recover_message(message.message_id)\n    print(json.dumps({'status':result.status,'messageId':result.harness_message_id,'pending':adapter._state.pending_inbound_submission(message.message_id),'deadLetters':len(adapter.dead_letters())}))\nfinally:adapter.close()\n"
+    script = "\nimport json,sys\nfrom pathlib import Path\nsys.path.insert(0,sys.argv[1])\nfrom tests.daemon.adapters.lark.outbound.test_lark_submission_outcome_unknown import _Platform,_Routes\nfrom mobe.core.edge.adapters.platform.lark import LarkAdapter,LarkInboundMessage,LarkStateStore,ActorTarget\nfrom mobe.core.edge.adapters.platform.lark.worker.daemon_link import _Harness\nclass ChangedRoutes(_Routes):\n    target=ActorTarget('agent:test-owner:lark-idempotency-node:new-target','new-target','new-target')\n    def routed_actor(self,conversation_id):\n        raise AssertionError('recovery must not resolve a changed binding')\nmessage=LarkInboundMessage(**json.loads(sys.argv[4]))\nadapter=LarkAdapter(state=LarkStateStore(Path(sys.argv[2])),lark=_Platform(message),harness=_Harness(Path(sys.argv[3])),routes=ChangedRoutes(),channel_actor_id='adapter:lark:test',org_context_path=Path(sys.argv[2]).parent/'no-context')\ntry:\n    result=adapter.recover_message(message.message_id)\n    print(json.dumps({'status':result.status,'messageId':result.harness_message_id,'pending':adapter._state.pending_inbound_submission(message.message_id),'deadLetters':len(adapter.dead_letters())}))\nfinally:adapter.close()\n"
     changed = replace(rig.message, text="changed platform text", event_id="new-event", content_status="unsupported")
     completed = subprocess.run([sys.executable, "-c", script, str(Path(__file__).resolve().parents[5] / 'tests'), str(rig.state_path), str(rig.short_socket), json.dumps(asdict(changed))], text=True, capture_output=True, check=True, timeout=15)
     recovered = json.loads(completed.stdout)
@@ -355,7 +355,7 @@ def test_close_stops_unknown_retry_and_retains_frozen_request(make_rig):
 
 
 def test_unadmitted_inbox_command_does_not_claim_submission_unknown(make_rig, monkeypatch):
-    from hyprial.daemon.impl.inbox.contracts.api import InboxMessage, DeliveryLifecycle
+    from mobe.core.domain.messaging.inbox.contracts.api import InboxMessage, DeliveryLifecycle
     rig = make_rig(phase="unblocked")
     with monkeypatch.context() as patch:
         patch.setattr(rig.coordinator, "submit", lambda _command: PortAdmission.OVERLOADED)
@@ -388,7 +388,7 @@ def test_explicit_negative_submission_result_releases_pending_custody(make_rig):
         from uuid import NAMESPACE_URL, uuid5
         key = params["idempotencyKey"]
         target = params["to"][0]
-        message_id = str(uuid5(NAMESPACE_URL, f"hyprial:send:{key}:{target}:0"))
+        message_id = str(uuid5(NAMESPACE_URL, f"mobe:send:{key}:{target}:0"))
         return {"ok": False, "operationId": key, "conversationId": params["conversationId"], "messageId": message_id, "deliveries": [{"target": target, "messageId": message_id, "accepted": False, "queued": False}]}
     rig.app._timed_handle = rejected
     assert rig.adapter.handle_inbound(rig.message).status == "error"
@@ -422,7 +422,7 @@ def test_new_refusal_does_not_erase_previous_unknown_custody(make_rig):
 
 
 def test_late_negative_receipt_is_not_promoted_to_success(make_rig):
-    from hyprial.daemon.impl.inbox.contracts.api import InboxMessage, DeliveryLifecycle
+    from mobe.core.domain.messaging.inbox.contracts.api import InboxMessage, DeliveryLifecycle
     rig = make_rig()
     rig.transport.is_online = lambda _recipient: False
     result = rig.facade.submit(InboxMessage("late-negative", "conversation", "sender", "recipient", b"body", "request", DeliveryLifecycle.ONLINE_ONLY, 1))

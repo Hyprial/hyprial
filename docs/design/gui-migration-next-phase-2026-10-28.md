@@ -4,7 +4,7 @@
 
 ## 1. 已确认方向
 
-GUI 网页及 `hyprial gui dev` 已完成首批验收，作为后续基础。用户已取消本侧独立定义后端契约的任务，并要求撤回 PR #2043 的临时候选以免误导团队。前端页面开发继续；统一请求入口及接口定义由后端负责人姚升悦确认。HTTP 入口是否就绪须以其交付证据为准，不从本方案推断。
+GUI 网页及 `mobe gui dev` 已完成首批验收，作为后续基础。用户已取消本侧独立定义后端契约的任务，并要求撤回 PR #2043 的临时候选以免误导团队。前端页面开发继续；统一请求入口及接口定义由后端负责人姚升悦确认。HTTP 入口是否就绪须以其交付证据为准，不从本方案推断。
 
 原生壳与打包走**完整复用**，不改为仅网页的精简壳交付目标。五端纳入统一迁移计划，共享部分一次迁入，平台部分分批提交与验收；优先 DMG/EXE，macOS 与 Windows 进度尽量保持一致，Linux 紧随，iOS/Android 并行准备且不阻塞桌面。
 
@@ -15,8 +15,8 @@ GUI 网页及 `hyprial gui dev` 已完成首批验收，作为后续基础。用
 规划时 dev：`d7175833a845ee512cbefbe6b6f81fb567daa044`。实际开工、提交及合入前刷新并记录基线，不固定使用过期 SHA。
 
 - `gui/` 为共享 React + TypeScript + Vite 界面，页面、组件、样式、状态与适配层分别组织。
-- `src/hyprial/shell/impl/cli/commands/common/support.py` 已有 `_daemon_request`：版本 1 换行 JSON IPC、请求 ID、超时及恢复等待。
-- `src/hyprial/shell/impl/gui/adapter/host.py` 的 `daemon_request_callable()` 仍调用上述 CLI 客户端。已有 Unix socket／回环 TCP 适配不等于浏览器 HTTP API。
+- `src/mobe/cli/commands/common/support.py` 已有 `_daemon_request`：版本 1 换行 JSON IPC、请求 ID、超时及恢复等待。
+- `src/mobe/gui/adapter/host.py` 的 `daemon_request_callable()` 仍调用上述 CLI 客户端。已有 Unix socket／回环 TCP 适配不等于浏览器 HTTP API。
 - 本次基线未确认公共请求客户端已下沉 kernel，也未确认正式通用 HTTP 服务已交付。两项均应和底层 owner 对齐，不重复实现或宣称完成。
 - 旧成果来源包括冻结的 `intg/gui-app-core-20261008`、`intg/gui-next-20261027`。来源快照、文件与依赖必须逐项核对，禁止整分支合入覆盖当前 dev。
 
@@ -29,10 +29,10 @@ gui/ 页面与组件 → 状态／前端适配层 → 已约定的调用边界 �
 
 clients/native/       原生壳、平台能力、所属进程生命周期
 packaging/clients/    载荷准备、压缩校验、安装与分发
-src/hyprial/         公共CLI/daemon实现，独立后端PR审核
+src/mobe/         公共CLI/daemon实现，独立后端PR审核
 ```
 
-- `hyprial gui` 保持浏览器网页形式；dev-mode 保持独立工作树和热更新。
+- `mobe gui` 保持浏览器网页形式；dev-mode 保持独立工作树和热更新。
 - 桌面包自包含 Python、Node、CLI/daemon、Pi、sidecar 等所需运行环境，与外部 CLI 安装隔离；不能依赖开发机全局环境来掩盖缺载荷。
 - 移动端是授权会话入口，不携带桌面 daemon/Pi 运行时，不因迁移五端而改变该边界。
 - 旧 Core 页面、旧登录页、原型 HTML 直包入口不作为第二套页面恢复；能力接入共享 GUI。
@@ -79,7 +79,7 @@ GUI 业务线只整理页面所需能力、成功/失败/未知状态和待后�
 
 ## 5. 调度与资源
 
-- Mini 由 gui-coordinator 统一排期，使用 Hyprial 托管 worker/PAC；operator协调 Laptop，gui-verifier独立审核dev合入。
+- Mini 由 gui-coordinator 统一排期，使用 mobe 托管 worker/PAC；operator协调 Laptop，gui-verifier独立审核dev合入。
 - 建议 Mini 轻任务并行：前端能力缺口整理、原生/打包依赖清单、iOS/Android资产核对。已有worker先查活动任务，再复用空闲者；online不等于空闲，不重复派同一owner。
 - Mini 同时最多一个重型构建（Rust/Xcode/Android/完整载荷）；每次开工检查内存、磁盘、当前构建及环境。下载优先可信已有缓存/已配置镜像，不为下载绕过完整性验证。
 - macOS在Mini验收；Windows构建与真实验收在Windows；Linux在本地WSL准备并明确宿主局限。Mac Studio保留备用，不因本方案自动启动备用构建。
@@ -90,7 +90,7 @@ GUI 业务线只整理页面所需能力、成功/失败/未知状态和待后�
 
 新线从最新dev建立；已有同名集成分支先查owner及内容，不覆盖/强推。每个子PR明确依赖，合入后核对实际内容；正式dev提升遵当前独立审核和服务器保护。
 
-本侧契约线已取消；`intg/tauri-pack`不得夹带公共CLI/daemon修复。涉及 `src/hyprial` 的实现、`.forgejo` CI、公共契约所有权变更分别协调独立PR；契约定义本身按对应owner认可的位置和审核流程提交。
+本侧契约线已取消；`intg/tauri-pack`不得夹带公共CLI/daemon修复。涉及 `src/mobe` 的实现、`.forgejo` CI、公共契约所有权变更分别协调独立PR；契约定义本身按对应owner认可的位置和审核流程提交。
 
 每次报告写清：精确head、已落盘文件、提交/PR、实际执行的验证、未运行项、阻塞owner、已耗时和剩余估计。计划、已派发、已读取、已完成、已合入、已发布分别记录。旧PR豁免不自动延续。
 

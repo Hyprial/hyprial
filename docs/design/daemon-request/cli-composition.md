@@ -34,8 +34,8 @@ live runtime and parent group. The family never imports `entry` and never uses
 
 ```python
 import typer
-from hyprial.shell.impl.cli.output import CliResult
-from hyprial.shell.impl.cli.runtime import CliRuntime
+from mobe.cli.output import CliResult
+from mobe.cli.runtime import CliRuntime
 
 
 def register_links(app: typer.Typer, runtime: CliRuntime) -> None:
@@ -94,7 +94,7 @@ there is no second transfer callback namespace or test-only getter.
 - `tests/shell/cli/output/test_output_discipline.py`: command modules still do
   not write output themselves.
 - `tests/shell/cli/presentation/test_cli_help_inventory.py`,
-  `test_ci_cli_help_inventory.py`: registered tree and `hyprial help` stay in
+  `test_ci_cli_help_inventory.py`: registered tree and `mobe help` stay in
   agreement; the exact recursive help tree was compared against
   `intg/cli-command-surface@78d77e360`.
 - `tests/shell/entrypoints/test_shell_cli_entry.py`: installed entry delegates

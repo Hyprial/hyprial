@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.agent_templates import template_cell_params
-from hyprial.daemon.impl.bootstrap.names import require_agent_name_available
-from hyprial.daemon.impl.cells.runtime.agents import HARNESS_ROLE, agent_cell_spec
-from hyprial.daemon.impl.user_agent import (
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.cells.agent_templates import template_cell_params
+from mobe.core.app.bootstrap.names import require_agent_name_available
+from mobe.core.domain.cells.runtime.agents import HARNESS_ROLE, agent_cell_spec
+from mobe.core.domain.cells.user_agent import (
     CREATED,
     PRESENT,
     USER_AGENT_NAME,
@@ -25,7 +25,7 @@ from hyprial.daemon.impl.user_agent import (
     run_user_agent_ensure,
     schedule_user_agent_ensure,
 )
-from hyprial.identity import agent_id_for_entity_token
+from mobe.identity import agent_id_for_entity_token
 from tests.identity.agents.registry.entity.support import (
     NODE,
     OWNER,

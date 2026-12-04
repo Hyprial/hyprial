@@ -35,35 +35,35 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[4]
 SRC = REPO / "src"
 
-CELL_ACTOR_PREFIX = "hyprial.daemon.impl.cells.actor"
+CELL_ACTOR_PREFIX = "mobe.core.domain.cells.actor"
 
 ENVELOPE_BUILDERS = frozenset(
     {
-        "src/hyprial/daemon/impl/composition/cell_delivery/__init__.py",
-        "src/hyprial/daemon/impl/composition/cell_delivery/headless.py",
-        "src/hyprial/daemon/impl/composition/cell_delivery/port.py",
+        "src/mobe/core/app/composition/cell_delivery/__init__.py",
+        "src/mobe/core/app/composition/cell_delivery/headless.py",
+        "src/mobe/core/app/composition/cell_delivery/port.py",
     }
 )
 
 CELL_ACTOR_CONSUMERS = frozenset(
     {
-        "src/hyprial/daemon/impl/composition/cells/wiring.py",
-        "src/hyprial/daemon/impl/composition/cell_delivery/headless.py",
-        "src/hyprial/daemon/impl/composition/cell_observation/cell_states.py",
-        "src/hyprial/daemon/impl/composition/harness_ports.py",
-        "src/hyprial/daemon/impl/harnesses/actor/behaviors/delivery/gate.py",
+        "src/mobe/core/app/composition/cells/wiring.py",
+        "src/mobe/core/app/composition/cell_delivery/headless.py",
+        "src/mobe/core/app/composition/cell_observation/cell_states.py",
+        "src/mobe/core/app/composition/harness_ports.py",
+        "src/mobe/core/runtime/harness/actor/behaviors/delivery/gate.py",
     }
 )
 
 EXECUTION_EDGES = (
-    "src/hyprial/daemon/impl/composition/harness_ports.py",
-    "src/hyprial/daemon/impl/harnesses/actor/facade.py",
-    "src/hyprial/daemon/impl/processes/supervisor.py",
+    "src/mobe/core/app/composition/harness_ports.py",
+    "src/mobe/core/runtime/harness/actor/facade.py",
+    "src/mobe/core/app/processes/supervisor.py",
 )
 
-DISPATCH_COMMAND_FILE = "src/hyprial/daemon/impl/harnesses/runtime/ports.py"
-DELIVERY_BEHAVIOR_FILE = "src/hyprial/daemon/impl/harnesses/actor/behaviors/delivery/gate.py"
-BRIDGE_WIRING_FILE = "src/hyprial/daemon/impl/application/wiring/transport.py"
+DISPATCH_COMMAND_FILE = "src/mobe/core/runtime/harness/runtime/ports.py"
+DELIVERY_BEHAVIOR_FILE = "src/mobe/core/runtime/harness/actor/behaviors/delivery/gate.py"
+BRIDGE_WIRING_FILE = "src/mobe/core/app/application/wiring/transport.py"
 
 MINTED = ("CellDispatchEnvelope", "CellDispatchStamp")
 
@@ -118,7 +118,7 @@ def scan_cell_actor_consumers(src_root: Path) -> list[str]:
     findings: list[str] = []
     for file in sorted(src_root.rglob("*.py")):
         relative = file.relative_to(src_root.parent).as_posix()
-        if relative.startswith("src/hyprial/daemon/impl/cells/actor/"):
+        if relative.startswith("src/mobe/core/domain/cells/actor/"):
             continue
         tree = _tree(file)
         guarded = _type_checking_lines(tree)
@@ -175,7 +175,7 @@ def scan_execution_edges(src_root: Path) -> list[str]:
 
 
 def scan_port_client_validation(src_root: Path) -> list[str]:
-    file = src_root.parent / "src/hyprial/daemon/impl/composition/harness_ports.py"
+    file = src_root.parent / "src/mobe/core/app/composition/harness_ports.py"
     source = file.read_text(encoding="utf-8")
     if "HARNESS_DELIVERY_REQUIRES_ENVELOPE" not in source:
         return ["harness_ports.py: no envelope rejection at the edge"]
@@ -276,10 +276,10 @@ def test_the_production_bridge_is_always_wired_with_the_cell_port() -> None:
 
 
 def test_the_scanner_sees_a_mint_outside_the_builder(tmp_path: Path) -> None:
-    package = tmp_path / "src/hyprial/daemon/impl/runtime"
+    package = tmp_path / "src/mobe/core/app/runtime"
     package.mkdir(parents=True)
     (package / "reconcile.py").write_text(
-        "from hyprial.daemon.impl.cells.actor.contracts import CellDispatchEnvelope\n"
+        "from mobe.core.domain.cells.actor.contracts import CellDispatchEnvelope\n"
         "value = CellDispatchEnvelope(stamp=None)\n",
         encoding="utf-8",
     )
@@ -288,7 +288,7 @@ def test_the_scanner_sees_a_mint_outside_the_builder(tmp_path: Path) -> None:
 
 
 def test_the_scanner_sees_a_direct_dispatch_mutation(tmp_path: Path) -> None:
-    package = tmp_path / "src/hyprial/daemon/impl/processes"
+    package = tmp_path / "src/mobe/core/app/processes"
     package.mkdir(parents=True)
     (package / "supervisor.py").write_text(
         "class ManagedHarnessRuntime:\n"
@@ -300,7 +300,7 @@ def test_the_scanner_sees_a_direct_dispatch_mutation(tmp_path: Path) -> None:
 
 
 def test_the_scanner_sees_a_bare_steer_parameter_mutation(tmp_path: Path) -> None:
-    package = tmp_path / "src/hyprial/daemon/impl/composition"
+    package = tmp_path / "src/mobe/core/app/composition"
     package.mkdir(parents=True)
     (package / "harness_ports.py").write_text(
         "class HarnessPortClient:\n"
@@ -312,7 +312,7 @@ def test_the_scanner_sees_a_bare_steer_parameter_mutation(tmp_path: Path) -> Non
 
 
 def test_the_scanner_sees_a_command_payload_mutation(tmp_path: Path) -> None:
-    package = tmp_path / "src/hyprial/daemon/impl/harnesses/runtime"
+    package = tmp_path / "src/mobe/core/runtime/harness/runtime"
     package.mkdir(parents=True)
     (package / "ports.py").write_text(
         "from dataclasses import dataclass\n"
@@ -326,7 +326,7 @@ def test_the_scanner_sees_a_command_payload_mutation(tmp_path: Path) -> None:
 
 
 def test_the_scanner_sees_a_name_keyed_selection_mutation(tmp_path: Path) -> None:
-    package = tmp_path / "src/hyprial/daemon/impl/harnesses/actor/behaviors/delivery"
+    package = tmp_path / "src/mobe/core/runtime/harness/actor/behaviors/delivery"
     package.mkdir(parents=True)
     (package / "gate.py").write_text(
         "class _DeliveryBehavior:\n"
@@ -339,7 +339,7 @@ def test_the_scanner_sees_a_name_keyed_selection_mutation(tmp_path: Path) -> Non
 
 
 def test_the_scanner_sees_an_unwired_bridge_mutation(tmp_path: Path) -> None:
-    package = tmp_path / "src/hyprial/daemon/impl/application/wiring"
+    package = tmp_path / "src/mobe/core/app/application/wiring"
     package.mkdir(parents=True)
     (package / "transport.py").write_text(
         "runtime = DaemonEventBridge(harnesses=port)\n",
@@ -349,7 +349,7 @@ def test_the_scanner_sees_an_unwired_bridge_mutation(tmp_path: Path) -> None:
 
 
 def test_the_scanner_accepts_a_wired_bridge_and_ignores_type_checking(tmp_path: Path) -> None:
-    package = tmp_path / "src/hyprial/daemon/impl/application/wiring"
+    package = tmp_path / "src/mobe/core/app/application/wiring"
     package.mkdir(parents=True)
     (package / "transport.py").write_text(
         "runtime = DaemonEventBridge(\n"
@@ -358,12 +358,12 @@ def test_the_scanner_accepts_a_wired_bridge_and_ignores_type_checking(tmp_path: 
         ")\n",
         encoding="utf-8",
     )
-    other = tmp_path / "src/hyprial/daemon/impl/runtime"
+    other = tmp_path / "src/mobe/core/app/runtime"
     other.mkdir(parents=True)
     (other / "settlement.py").write_text(
         "from typing import TYPE_CHECKING\n"
         "if TYPE_CHECKING:\n"
-        "    from hyprial.daemon.impl.cells.actor.contracts import Stamp\n",
+        "    from mobe.core.domain.cells.actor.contracts import Stamp\n",
         encoding="utf-8",
     )
     assert scan_bridge_wiring(tmp_path / "src") == []

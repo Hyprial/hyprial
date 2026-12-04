@@ -2,11 +2,11 @@
 
 from types import SimpleNamespace
 
-from hyprial.kernel import LifecycleTarget, HarnessLaunchSpec
-from hyprial.daemon.impl.harnesses.actor.contracts import HarnessProjection, _Record
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
-from hyprial.daemon.impl.lifecycle_manager import LifecyclePorts
+from mobe.kernel import LifecycleTarget, HarnessLaunchSpec
+from mobe.core.runtime.harness.actor.contracts import HarnessProjection, _Record
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.lifecycle.lifecycle_coordinator import LifecycleCoordinator
+from mobe.core.app.lifecycle_manager import LifecyclePorts
 
 
 def test_recovery_thread_crash_is_dependency_failure_not_child_exit(tmp_path, monkeypatch, actor_host):

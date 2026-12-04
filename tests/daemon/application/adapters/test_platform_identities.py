@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.credentials import identities
-from hyprial.daemon.impl.adapters.lark.state.records import Identity
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError
+from mobe.core.edge.adapters.platform.lark.credentials import identities
+from mobe.core.edge.adapters.platform.lark.state.records import Identity
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError
 from tests.daemon.adapters.lark.identity.book.support import FakeCollectionGateway
 from tests.daemon.harnesses.providers.test_daemon_provider_login import provider_app as provider_app
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
@@ -132,7 +132,7 @@ def test_identity_sync_initial_failure_is_redacted_and_never_replayed(platform_a
 
 
 def test_identity_sdk_timeout_can_be_shorter_without_changing_other_callers():
-    from hyprial.daemon.impl.adapters.lark.outbound.sdk import LarkSdkGateway, SDK_HTTP_TIMEOUT_SECONDS
+    from mobe.core.edge.adapters.platform.lark.outbound.sdk import LarkSdkGateway, SDK_HTTP_TIMEOUT_SECONDS
 
     default = LarkSdkGateway.from_credentials("cli_test", "synthetic-only")
     bounded = LarkSdkGateway.from_credentials("cli_test", "synthetic-only", http_timeout_seconds=2.0)
@@ -168,7 +168,7 @@ def test_member_budget_keeps_collected_page_without_claiming_all_members(tmp_pat
     ("Group", "App"), (None, "App"), ("Group", None), (None, None),
 ])
 def test_real_http_lists_and_syncs_with_operator_admission(platform_app, monkeypatch, tmp_path, chat_name, bot_name):
-    from hyprial.shell.impl.request_http.server import RequestHttpServer
+    from mobe.core.edge.api.request_http.server import RequestHttpServer
     from tests.shell.request_http.test_agent_reference import _config, _fake_request_once, _post
 
     gateway = FakeCollectionGateway()

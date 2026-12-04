@@ -3,9 +3,9 @@ from __future__ import annotations
 import threading
 import time
 
-from hyprial.kernel import ActorCell, AdmissionResult
-from hyprial.kernel.impl.actor_runtime.effects import EffectCompleted
-from hyprial.daemon.impl.correlation.bounded_cadence import BoundedCadence
+from mobe.kernel import ActorCell, AdmissionResult
+from mobe.core.engine.effects import EffectCompleted
+from mobe.core.app.correlation.bounded_cadence import BoundedCadence
 
 
 def test_blocked_effect_coalesces_ticks_and_keeps_actor_responsive(actor_host) -> None:

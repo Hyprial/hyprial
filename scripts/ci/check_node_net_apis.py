@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
 """Node net-API gate: connect only through the shared local-IPC module.
 
-Owner rule (2026-11-19): the Node side of hyprial's local daemon IPC only
+Owner rule (2026-11-19): the Node side of mobe's local daemon IPC only
 CONNECTS, and it does so through exactly one shared implementation,
-``src/hyprial/daemon/impl/harnesses/pi/resources/pi_local_ipc.ts``
+``src/mobe/core/edge/adapters/harness/pi/resources/pi_local_ipc.ts``
 (``resolveLocalIpcEndpoint`` / ``connectLocalIpc``).  Listening is always the
 Python kernel wrapper's job.  Therefore ``net.createConnection``,
 ``net.connect`` and ``net.createServer`` -- through ANY binding of
 ``node:net`` (namespace import, default import, ``require``, dynamic
 ``import()``, or a from-imported name) -- are red in every other
-``.ts`` / ``.mjs`` / ``.js`` / ``.cjs`` file under ``src/hyprial``.
+``.ts`` / ``.mjs`` / ``.js`` / ``.cjs`` file under ``src/mobe``.
 
 There is no baseline: a hit is always red, fixed by moving the call into the
 shared module (connect) or back into Python (listen).  The vendored GUI
-payload (``src/hyprial/_gui``) is generated data, not first-party code.
+payload (``src/mobe/_gui``) is generated data, not first-party code.
+
+The exemption is that one exact path, not a directory, a basename or a
+suffix: when the shared module moves, this path moves with it (core layout
+relocation, 2026-12-04).  A path that no scanned file has any more exempts
+nothing, so a stale path turns the shared module itself red -- that is the
+intended fail-closed behaviour, not a reason to widen the exemption.
 """
 
 from __future__ import annotations
@@ -25,10 +31,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-SCAN_ROOTS = ("src/hyprial",)
+SCAN_ROOTS = ("src/mobe",)
 SUFFIXES = frozenset({".ts", ".mjs", ".js", ".cjs"})
 EXCLUDED_PARTS = frozenset({"_gui", "__pycache__", "node_modules"})
-SHARED_MODULE = "src/hyprial/daemon/impl/harnesses/pi/resources/pi_local_ipc.ts"
+SHARED_MODULE = "src/mobe/core/edge/adapters/harness/pi/resources/pi_local_ipc.ts"
 FORBIDDEN_MEMBERS = ("createConnection", "connect", "createServer")
 
 NAMESPACE_BINDINGS = tuple(

@@ -73,10 +73,10 @@ PR edited 产生的轻量绿也不是完整候选证据，不用自报 PASS 字�
 
 公网 PyPI 项目 `mobe` 通过 OpenID Connect 信任 `Hyprial/mobe` 仓库的
 `.github/workflows/pypi-publish.yml`，不保存任何 API token。该工作流只能在 `dev` 上手动触发，
-`dry_run` 默认开启，只构建和检查，不上传。目前唯一的发布目标是
+`dry_run` 默认开启，只构建和检查，不上传。上传 job 运行在 GitHub environment `pypi` 中，
+须经负责人审批；PyPI 端的 publisher 只信任该 environment（负责人 2026-12-03）。目前唯一的发布目标是
 `packaging/pypi-placeholder` 中的占位包 `mobe 0.0.0`：它不含产品代码，`mobe` 命令只提示安装方式
-并以状态码 1 退出（负责人 2026-12-03）。正式产品 wheel 在 hyprial → mobe 改名合入、GitHub 上的
-分平台构建补齐后，再作为新的发布目标加入该工作流。PyPI 只发布 stable，nightly 与 internal 不上 PyPI，设计与决定见
+并以状态码 1 退出（负责人 2026-12-03）。正式产品 wheel 在 GitHub 上的五平台构建补齐后，再作为新的发布目标加入该工作流。PyPI 只发布 stable，nightly 与 internal 不上 PyPI，设计与决定见
 [PyPI 正式发版：只发 stable](../design/pypi-release-stable-2026-12-03.md)。PyPI 上的版本不可覆盖，已上传的版本号不能复用。
 
 发布记录：
@@ -121,9 +121,9 @@ UUID P4 寻址和 PAC schema 迁移为单向升级。`daemon upgrade`/自动升�
 
 1. 在源仓执行 `uv run python scripts/ci/check-release-tracks.py <VERSION>`：
    stable 等于 v* 所指提交，nightly 等于它或为其后代。另核对 internal 的 unit 证据。
-2. GitHub `Hyprial/hyprial`：检查正式 v* Release 与对应 track Release、快照来源；
+2. GitHub `Hyprial/mobe`：检查正式 v* Release 与对应 track Release、快照来源；
    对每个待验 track 下载五个 `.whl` 和 `SHA256SUMS`，验证文件名、版本和全部摘要。
-   可用 `gh release view <track> --repo Hyprial/hyprial` 查看附件清单；查询成功不等于下载校验成功。
+   可用 `gh release view <track> --repo Hyprial/mobe` 查看附件清单；查询成功不等于下载校验成功。
 3. Forgejo registry：在 `https://code.hyprial.com/api/packages/HyprialOS/pypi`
    的 simple index / 包文件接口下载同一 `<VERSION>+g<sha7>` 的五个 wheel，
    与 GitHub 的 `SHA256SUMS` 逐项比较。凭据只走受控环境或 stdin，不写 URL/日志。

@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.errors import GuiError
-from hyprial.shell.impl.gui.install import launch as target_launch
-from hyprial.shell.impl.gui.install.resources import PUBLIC_SOURCE_REMOTE
+from mobe.kernel import ipc_errors
+from mobe.gui import launcher
+from mobe.gui.errors import GuiError
+from mobe.gui.install import launch as target_launch
+from mobe.gui.install.resources import PUBLIC_SOURCE_REMOTE
 
 from .test_installed_gui import _assets, _env, _fake_project, _no_source, _which
 
@@ -71,7 +71,7 @@ def test_release_wheel_dev_without_source_is_refused_before_any_git(
     assert "release build" in message
     assert "--live-source" in message
     assert "--gui-home" in message
-    assert "hyprial gui" in message
+    assert "mobe gui" in message
     assert calls == []
 
 
@@ -109,7 +109,7 @@ def test_release_wheel_dev_with_dev_home_env_proceeds(
 
     plan = launcher.build_plan(
         action,
-        environ={**_env(tmp_path), "HYPRIAL_DEV_GUI_HOME": str(home)},
+        environ={**_env(tmp_path), "MOBE_DEV_GUI_HOME": str(home)},
         cwd=tmp_path,
         inspect=lambda h, **k: _fake_project(h),
         which=_which,
@@ -124,7 +124,7 @@ def test_release_wheel_dev_with_dev_home_env_proceeds(
 def test_non_public_remote_wheel_keeps_the_exact_sha_fetch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, action: str, switches: dict
 ) -> None:
-    calls = _wire(tmp_path, monkeypatch, "https://example.invalid/hyprial")
+    calls = _wire(tmp_path, monkeypatch, "https://example.invalid/mobe")
     work = tmp_path / "empty-cwd"
     work.mkdir()
 

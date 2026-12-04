@@ -13,15 +13,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.daemon.impl.cells.adapter_routing import build_adapter_routing_index
-from hyprial.daemon.impl.cells.model import CellMember
-from hyprial.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
+from mobe.core.domain.cells.adapter_routing import build_adapter_routing_index
+from mobe.core.domain.cells.model import CellMember
+from mobe.core.app.composition.cells import cell_runtime, close_cell_runtime
 from tests.daemon.composition.cells.test_agent_cell_registration import _Agents, _app
 from tests.daemon.composition.cells.test_agent_template_params import _agent
 
 
 def test_the_registrar_keeps_an_adapter_member_of_the_user_agent_cell(tmp_path: Path) -> None:
-    user = _agent("hyprial-user", template="user")
+    user = _agent("mobe-user", template="user")
     app = _app(tmp_path, _Agents(user))
     try:
         runtime = cell_runtime(app)
@@ -37,7 +37,7 @@ def test_the_registrar_keeps_an_adapter_member_of_the_user_agent_cell(tmp_path: 
         )
 
         app._agent_cell_registrar.reconcile()
-        app._agent_cell_registrar.settle("hyprial-user")
+        app._agent_cell_registrar.settle("mobe-user")
         runtime.run_once()
 
         after = runtime.lookup(user.cell_id)

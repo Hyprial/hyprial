@@ -35,7 +35,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from hyprial.daemon.impl.conversations import conversation_cell_id
+from mobe.core.domain.messaging.conversations import conversation_cell_id
 from tests.daemon.acceptance.acceptance_support import session
 from tests.daemon.conversations.bypass.bypass_support import (
     boot,

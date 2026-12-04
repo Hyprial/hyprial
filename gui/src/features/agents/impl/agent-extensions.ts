@@ -16,7 +16,7 @@
 /** Fixture id of the predefined Squire agent. */
 export const SQUIRE_AGENT_ID = 'agent-squire';
 
-/** Mirrors `hyprial agent list` online/offline; unknown until wired. */
+/** Mirrors `mobe agent list` online/offline; unknown until wired. */
 export type AgentRuntimeState = 'online' | 'offline' | 'unknown';
 
 /** Grant states from the provider-key ownership design §7. */
@@ -56,7 +56,7 @@ export interface AgentProviderGrantView {
   readonly grantedAtLabel?: string;
 }
 
-/** One capability grant row (from `hyprial agent grants`). */
+/** One capability grant row (from `mobe agent grants`). */
 export interface AgentCapabilityGrantView {
   readonly id: string;
   readonly label: string;
@@ -208,10 +208,10 @@ export function providerGrantDetail(grant: AgentProviderGrantView): string {
 
 /** CLI line that grants this agent a provider key (owner-side action). */
 export function providerAllowHint(agentId: string): string {
-  return `hyprial agent provider allow --actor ${agentId} --provider <provider>`;
+  return `mobe agent provider allow --actor ${agentId} --provider <provider>`;
 }
 
 /** The capability-grant list command this section mirrors (agent grant, not agent secret). */
 export function capabilityGrantListHint(agentId: string): string {
-  return `hyprial agent grant ${agentId} list`;
+  return `mobe agent grant ${agentId} list`;
 }

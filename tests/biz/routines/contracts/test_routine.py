@@ -17,11 +17,11 @@ from unittest.mock import patch
 
 import pytest
 
-from hyprial.biz.impl.routine.execution.registry import DEFAULT_TASK_TIMEOUT_SECONDS
-from hyprial.biz.impl.routine.contracts.schema import RoutineSchemaError, load_routine_text
-from hyprial.biz.impl.routine.execution.service import RoutineService, RoutineServiceError
-from hyprial.biz.impl.routine.templates import render_template
-from hyprial.biz.impl.routine.execution.source import (
+from mobe.core.domain.pac.routine.execution.registry import DEFAULT_TASK_TIMEOUT_SECONDS
+from mobe.core.domain.pac.routine.contracts.schema import RoutineSchemaError, load_routine_text
+from mobe.core.domain.pac.routine.execution.service import RoutineService, RoutineServiceError
+from mobe.core.domain.pac.routine.templates import render_template
+from mobe.core.domain.pac.routine.execution.source import (
     SOURCE_ERROR_CAP,
     SourcePermanentError,
     SourceTask,
@@ -29,7 +29,7 @@ from hyprial.biz.impl.routine.execution.source import (
     query_taskwarrior,
     route_decision,
 )
-from hyprial.biz.impl.routine.storage.store import RoutineStore
+from mobe.core.domain.pac.routine.storage.store import RoutineStore
 
 VALID = """
 version: 1
@@ -125,7 +125,7 @@ def test_route_decision_is_a_lookup() -> None:
 class FakePac:
     """The PAC dispatch seam: one graph per task occurrence.
 
-    Keyed exactly like ``hyprial.routine.pac_dispatch``: a replay of the same
+    Keyed exactly like ``mobe.routine.pac_dispatch``: a replay of the same
     task returns the existing graph, and a task that already settled is
     reported, never dispatched again.
     """
@@ -716,7 +716,7 @@ ADJUTANT_URI = "agent:alicesmith:node-a:hq-adjutant"
 
 
 class _EventRecorder:
-    """Duck-typed hyprial.log.Logger for routine event assertions."""
+    """Duck-typed mobe.log.Logger for routine event assertions."""
 
     def __init__(self) -> None:
         self.events: list[tuple[str, str, dict[str, object]]] = []
@@ -729,7 +729,7 @@ class _EventRecorder:
 
 
 def _seed_stored_routine(root: Path, yaml_text: str) -> None:
-    from hyprial.biz.impl.routine.storage.store import RoutineRow, RoutineStore
+    from mobe.core.domain.pac.routine.storage.store import RoutineRow, RoutineStore
 
     store = RoutineStore(root / "routines.sqlite3")
     store.apply(

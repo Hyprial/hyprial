@@ -6,8 +6,8 @@ import threading
 from email.message import EmailMessage
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.adapters.contracts import AdapterInstanceRef, CustodyReceipt
-from hyprial.daemon.impl.adapters.mail import (
+from mobe.core.edge.adapters.platform.contracts import AdapterInstanceRef, CustodyReceipt
+from mobe.core.edge.adapters.platform.mail import (
     MailCheckpoint,
     MailConnectionConfig,
     MailCredentials,

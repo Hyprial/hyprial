@@ -6,7 +6,7 @@ effect-owner thread must reach the patched read; on the CI shard (3-CPU
 cgroup quota, -n 2) the TimeoutError can win that race (run 45455), so the
 immediately following assert entered.is_set() read an Event that was simply
 not scheduled yet. After the raises, the probe now waits for the entered
-Event within the CI-declared HYPRIAL_TEST_WAIT_SECONDS budget before
+Event within the CI-declared MOBE_TEST_WAIT_SECONDS budget before
 asserting retention; every later assertion (retained entry, release, stop,
 drained ledger) is unchanged.
 """
@@ -20,18 +20,18 @@ import time
 
 import pytest
 
-import hyprial.daemon.impl.updates as updates
-from hyprial.daemon.impl.autoupdate.actor import AutoUpdateAuthority
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
+import mobe.core.app.updates as updates
+from mobe.core.app.autoupdate.actor import AutoUpdateAuthority
+from mobe.core.engine import AdmissionResult
 
-WAIT_TIMEOUT_SECONDS = float(os.environ.get("HYPRIAL_TEST_WAIT_SECONDS", "5.0"))
+WAIT_TIMEOUT_SECONDS = float(os.environ.get("MOBE_TEST_WAIT_SECONDS", "5.0"))
 
 
 def test_fresh_home_switch_is_observed_off_caller_thread(tmp_path, monkeypatch, actor_host, generation_scheduler) -> None:
     home = tmp_path / "home"
     home.mkdir()
     (home / "settings.json").write_text(json.dumps({"autoUpgrade": True}))
-    actor = AutoUpdateAuthority(actor_host=actor_host, scheduler=generation_scheduler, state_dir=tmp_path / "state", hyprial_home=home)
+    actor = AutoUpdateAuthority(actor_host=actor_host, scheduler=generation_scheduler, state_dir=tmp_path / "state", mobe_home=home)
     caller = threading.get_ident()
     observed: list[int] = []
     original = actor._policy._auto_upgrade_enabled
@@ -42,7 +42,7 @@ def test_fresh_home_switch_is_observed_off_caller_thread(tmp_path, monkeypatch, 
 
     monkeypatch.setattr(actor._policy, "_auto_upgrade_enabled", on_effect)
     try:
-        assert actor._hyprial_home == home
+        assert actor._mobe_home == home
         assert actor._auto_upgrade_enabled() is True
         updates.write_auto_upgrade(False, home)
         assert actor._auto_upgrade_enabled() is False
@@ -56,7 +56,7 @@ def test_timed_out_policy_read_retains_effect_until_completion(tmp_path, monkeyp
     home = tmp_path / "home"
     home.mkdir()
     (home / "settings.json").write_text(json.dumps({"autoUpgrade": True}))
-    actor = AutoUpdateAuthority(actor_host=actor_host, scheduler=generation_scheduler, state_dir=tmp_path / "state", hyprial_home=home)
+    actor = AutoUpdateAuthority(actor_host=actor_host, scheduler=generation_scheduler, state_dir=tmp_path / "state", mobe_home=home)
     entered, release = threading.Event(), threading.Event()
 
     def held_read() -> bool:
@@ -82,7 +82,7 @@ def test_timed_out_policy_read_retains_effect_until_completion(tmp_path, monkeyp
 
 
 def test_timed_out_policy_read_releases_credit_after_effect_refusal(tmp_path, monkeypatch, actor_host, generation_scheduler) -> None:
-    actor = AutoUpdateAuthority(actor_host=actor_host, scheduler=generation_scheduler, state_dir=tmp_path / "state", hyprial_home=tmp_path)
+    actor = AutoUpdateAuthority(actor_host=actor_host, scheduler=generation_scheduler, state_dir=tmp_path / "state", mobe_home=tmp_path)
     entered, release = threading.Event(), threading.Event()
 
     def held_refusal(request):

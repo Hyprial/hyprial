@@ -15,13 +15,13 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.provider_keys.api import AgentRef
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.daemon.impl.request_catalog import agent as agent_catalog
-from hyprial.identity import AgentError, ProviderKeys
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.adapters.provider.provider_key_management.api import AgentRef
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import agent as agent_catalog
+from mobe.identity import AgentError, ProviderKeys
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 SENTINEL = "sk-hook-sentinel-value-000"
 USER_GRANT = {
@@ -45,7 +45,7 @@ class _Harnesses:
 
 @pytest.fixture
 def real_app() -> Iterator[DaemonApplication]:
-    with tempfile.TemporaryDirectory(prefix="hyprial-pk-legacy-") as directory:
+    with tempfile.TemporaryDirectory(prefix="mobe-pk-legacy-") as directory:
         root = Path(directory)
         application = DaemonApplication(
             state_dir=root, socket_path=root / "daemon.sock", node_id="pk-node", owner="pk-owner",
@@ -81,7 +81,7 @@ def _open_gate(app: DaemonApplication, service: Any) -> None:
 
 
 def _providers_dir(app: DaemonApplication) -> Path:
-    return Path(app.hyprial_home) / "secrets" / "providers"
+    return Path(app.mobe_home) / "secrets" / "providers"
 
 
 def _validate_list(result: Any) -> None:
@@ -181,7 +181,7 @@ def test_list_authority_failures_survive_the_registry_as_agent_error(
 
 def test_an_open_gate_with_an_unavailable_store_writes_nothing_legacy(real_app: DaemonApplication) -> None:
     real_app.agents.create("alpha")
-    (Path(real_app.hyprial_home) / "settings.json").write_text(
+    (Path(real_app.mobe_home) / "settings.json").write_text(
         '{"providerKeys": {"authority": "owner-keys"}}', encoding="utf-8")
     real_app._provider_key_agent_resolver = _registry_resolver(real_app)  # type: ignore[attr-defined]
 

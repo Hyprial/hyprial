@@ -1,4 +1,4 @@
-"""CLI orchestration contract for `hyprial agent start pi` interactive attach.
+"""CLI orchestration contract for `mobe agent start pi` interactive attach.
 
 Layer 1 (docs/notes/tui-test-layering.md): no terminal, no real pi — the Popen
 stub captures the launch, the daemon stub answers agent.create/ps.  What is
@@ -20,24 +20,24 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.harnesses.pi import PI_HARNESS_ATTACH_EXTENSION
-from hyprial.daemon.impl.harnesses.pi.loader import PI_CONTROLLED_LOADER
-from hyprial.daemon.impl.harnesses.pi import loader as pi_loader
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.core.edge.adapters.harness.pi import PI_HARNESS_ATTACH_EXTENSION
+from mobe.core.edge.adapters.harness.pi.loader import PI_CONTROLLED_LOADER
+from mobe.core.edge.adapters.harness.pi import loader as pi_loader
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SESSION_REF = "11111111-2222-3333-4444-555555555555"
 ACTOR = "agent:op:node-1:pi-tui"
-SECRET_CANARY = "HYPRIAL-CANARY-pi-interactive"
+SECRET_CANARY = "MOBE-CANARY-pi-interactive"
 
 
 def _pi_session(
     agent_dir: Path, cwd: Path, session_id: str, *, stamp: str = "2026-10-06"
 ) -> Path:
-    from hyprial.daemon.impl.transfer.archive.session_files import pi_session_dir_name
+    from mobe.core.engine.transfer.archive.session_files import pi_session_dir_name
 
     directory = agent_dir / "sessions" / pi_session_dir_name(str(cwd))
     directory.mkdir(parents=True, exist_ok=True)
@@ -59,10 +59,10 @@ def _legacy_runtime_context(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture()
 def launch_rig(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, Any]:
     state_dir = tmp_path / "state"
-    hyprial_home = tmp_path / "home"
-    hyprial_home.mkdir(mode=0o700)
+    mobe_home = tmp_path / "home"
+    mobe_home.mkdir(mode=0o700)
     monkeypatch.setattr(_cli_get_services(), "uuid4", lambda: __import__("uuid").UUID(SESSION_REF))
-    monkeypatch.setenv("HYPRIAL_HOME", str(hyprial_home))
+    monkeypatch.setenv("MOBE_HOME", str(mobe_home))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(state_dir))
     monkeypatch.setenv("HARNESS_PI_BIN", "/test/bin/pi")
 
@@ -103,7 +103,7 @@ def launch_rig(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, Any
         def __init__(self, argv: list[str], **kwargs: Any) -> None:
             rig["observed"]["argv"] = list(argv)
             rig["observed"]["kwargs"] = kwargs
-            binding_path = kwargs["env"].get("HYPRIAL_WORKER_SESSION_REF_FILE")
+            binding_path = kwargs["env"].get("MOBE_WORKER_SESSION_REF_FILE")
             if binding_path:
                 rig["observed"]["session_ref_file_value"] = Path(
                     binding_path
@@ -151,7 +151,7 @@ def test_start_pi_interactive_golden(launch_rig: dict[str, Any], tmp_path: Path)
     assert result.exit_code == 0, result.output
     observed = launch_rig["observed"]
 
-    # 1. argv: runtime args first, then hyprial-owned identity + carrier wiring.
+    # 1. argv: runtime args first, then mobe-owned identity + carrier wiring.
     argv = observed["argv"]
     assert argv[0] == "/test/bin/pi"
     assert argv[1:3] == ["--model", "k3"]
@@ -160,17 +160,17 @@ def test_start_pi_interactive_golden(launch_rig: dict[str, Any], tmp_path: Path)
     assert argv[7] == "--extension"
     assert argv[8] == str(PI_HARNESS_ATTACH_EXTENSION)
     assert argv[9] == "--append-system-prompt"
-    assert "Harness Network is connected through the hyprial pi harness-bridge" in argv[10]
+    assert "Harness Network is connected through the mobe pi mobe" in argv[10]
     assert "harness_send" in argv[10]
 
     # 2. The carrier identity environment: the session's canonical actor and
     # THIS daemon's socket roots, never an ambient production daemon.
     env = observed["kwargs"]["env"]
-    assert env["HYPRIAL_AGENT_SESSION"] == "1"
-    assert env["HYPRIAL_WORKER_ACTOR"] == ACTOR
+    assert env["MOBE_AGENT_SESSION"] == "1"
+    assert env["MOBE_WORKER_ACTOR"] == ACTOR
     assert observed["session_ref_file_value"] == SESSION_REF
-    assert "HYPRIAL_WORKER_SESSION_REF" not in env
-    assert env["HYPRIAL_HOME"] == str((tmp_path / "home").resolve())
+    assert "MOBE_WORKER_SESSION_REF" not in env
+    assert env["MOBE_HOME"] == str((tmp_path / "home").resolve())
     assert env["HARNESS_STATE_DIR"] == str((tmp_path / "state").resolve())
     assert observed["kwargs"]["cwd"] == tmp_path
 
@@ -464,7 +464,7 @@ def test_start_pi_rejects_session_identity_flags_before_any_daemon_call(
     )
 
     assert result.exit_code != 0
-    assert "hyprial owns" in result.output
+    assert "mobe owns" in result.output
     assert launch_rig["daemon_calls"] == []
     assert "spawned" not in launch_rig["observed"]
 
@@ -477,7 +477,7 @@ def test_start_pi_registration_timeout_terminates_the_tui(
     # aborts as soon as the deadline passes.
     # Patch the wait's own clock, never the process-global time.monotonic:
     # a leaked thread could take the first tick and the wait would never end.
-    from hyprial.shell.impl.cli.commands.agent.runtime import sessions
+    from mobe.cli.commands.agent.runtime import sessions
 
     ticks = iter([0.0] + [200.0] * 100)
     monkeypatch.setattr(sessions, "_registration_clock", lambda: next(ticks, 200.0))
@@ -551,10 +551,10 @@ def test_start_pi_interactive_resume_uses_exact_native_session_and_defers_write(
     assert methods[0] == "agent.start.preflight"
     assert "agent.create" not in methods
     environment = launch_rig["observed"]["kwargs"]["env"]
-    assert environment["HYPRIAL_AGENT_SESSION"] == "1"
+    assert environment["MOBE_AGENT_SESSION"] == "1"
     assert launch_rig["observed"]["session_ref_file_value"] == SESSION_REF
-    assert "HYPRIAL_WORKER_SESSION_REF" not in environment
-    assert environment["HYPRIAL_RESUME_GUARDED"] == "1"
+    assert "MOBE_WORKER_SESSION_REF" not in environment
+    assert environment["MOBE_RESUME_GUARDED"] == "1"
 
 
 def test_start_pi_unknown_resume_is_distinct_and_does_not_create_agent(
@@ -685,13 +685,13 @@ def test_start_pi_resume_refuses_duplicate_exact_files(
 
 
 def test_pi_session_id_translation_is_deterministic_and_lossless() -> None:
-    from hyprial.daemon.impl.harnesses.pi.session import pi_session_id
+    from mobe.core.edge.adapters.harness.pi.session import pi_session_id
 
     assert pi_session_id("clean-ref_1.2") == "clean-ref_1.2"
     assert pi_session_id("squire:alw:usrb") == "squire.alw.usrb"
     assert pi_session_id("a:b/c d") == "a.b.c.d"
     # The RPC connector consumes the same translation (one boundary, #192).
-    from hyprial.daemon.impl.harnesses.pi.rpc_client import _pi_session_id
+    from mobe.core.edge.adapters.harness.pi.rpc_client import _pi_session_id
 
     assert _pi_session_id is pi_session_id
 
@@ -729,7 +729,7 @@ def test_a_stolen_global_clock_tick_cannot_hang_the_registration_wait(
 ) -> None:
     """A leaked thread consuming the global clock first must not hang the wait (#1233)."""
 
-    from hyprial.shell.impl.cli.commands.agent.runtime import sessions
+    from mobe.cli.commands.agent.runtime import sessions
 
     launch_rig["register"] = False
     seam = iter([0.0] + [200.0] * 100)
@@ -749,7 +749,7 @@ def test_a_stolen_global_clock_tick_cannot_hang_the_registration_wait(
 def test_interactive_actor_follows_an_id_minted_registry_record() -> None:
     """UUID addressing: compare against the address the daemon registers."""
 
-    from hyprial.shell.impl.cli.commands.agent.runtime.interactive import (
+    from mobe.cli.commands.agent.runtime.interactive import (
         _interactive_actor,
     )
 
@@ -774,7 +774,7 @@ def test_pi_attach_registration_compares_the_official_address() -> None:
     """D12 for pi: ``ps`` lists the session at the record's id URI, not at the
     name URI the CLI minted before the record existed."""
 
-    from hyprial.shell.impl.cli.commands.agent.runtime.interactive import (
+    from mobe.cli.commands.agent.runtime.interactive import (
         _pi_attach_registration,
     )
 
@@ -828,7 +828,7 @@ def test_start_pi_interactive_passes_json_output_to_runtime_notices(
 
     from types import SimpleNamespace
 
-    from hyprial.shell.impl.cli.commands.agent.runtime.interactive import (
+    from mobe.cli.commands.agent.runtime.interactive import (
         _runtime_context_environment as _real_runtime_context_environment,
     )
 
@@ -868,13 +868,13 @@ def test_start_pi_interactive_passes_json_output_to_runtime_notices(
 
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
     monkeypatch.setattr(
-        "hyprial.daemon.find_pi_package_root", lambda *_args, **_kwargs: tmp_path
+        "mobe.daemon.find_pi_package_root", lambda *_args, **_kwargs: tmp_path
     )
     monkeypatch.setattr(
-        "hyprial.daemon.resolve_approved_pi_project", lambda **_kwargs: object()
+        "mobe.daemon.resolve_approved_pi_project", lambda **_kwargs: object()
     )
     monkeypatch.setattr(
-        "hyprial.daemon.pi_sdk_launch_from_public_projection",
+        "mobe.daemon.pi_sdk_launch_from_public_projection",
         lambda *_args, **_kwargs: SimpleNamespace(argv=["node", "pi-loader", "run-tui"]),
     )
     monkeypatch.setattr(

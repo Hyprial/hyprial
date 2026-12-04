@@ -2,7 +2,7 @@
 
 - 日期：2026-10-04
 - 基线：`refactor/reconstruct-modules@d59a58a2`
-- 范围：`hyprial` 所有命令的结果、错误、过程信息与退出码。命令名和命令树不在本文范围，见
+- 范围：`mobe` 所有命令的结果、错误、过程信息与退出码。命令名和命令树不在本文范围，见
   `docs/reference/cli-top-level-command-consolidation.md`（指向 dev 的盘点 PR）。
 - 归属：本次深模块重构的一部分，随 `refactor/reconstruct-modules` 合入 dev。
 - 前置：#1125 把 CLI 外壳收成 `shell/impl/cli/{commands,runtime,inventory.py}`，输出层落在同一子包的
@@ -19,7 +19,7 @@
 
 ## 2. 现状
 
-数字来自对 `src/hyprial/shell/impl/cli/commands/` 的逐命令盘点。
+数字来自对 `src/mobe/cli/commands/` 的逐命令盘点。
 
 **统一出口已经存在，但只统一了"写到哪"，没有统一"写什么"。**
 `support.py` 的 `_execute` → `_emit` / `_fail` 是事实上的出口：193 个命令里有 149 处调用。但
@@ -73,7 +73,7 @@
 2. **成功对象必带 `ok`。** 数据中已有 `ok` 就保留；没有就补 `"ok": true`。其余字段不改名、
    不包装。
 3. **一种错误格式。** `{"ok": false, "code": <str>, "error": <str>, "data"?: <object>}`。人类模式在
-   stderr 输出 `hyprial: <message>`，个别错误码可以注册专门的提示文案。
+   stderr 输出 `mobe: <message>`，个别错误码可以注册专门的提示文案。
 4. **退出码与 `ok` 一致。** 成功 0；`ok:false`（无论是错误还是结果里自带）为 1；只有 click 的
    参数解析错误为 2。
 5. **通道分离。** 结果走 stdout；过程信息、警告、确认提示和确认前的预览一律走 stderr，两种模式
@@ -86,7 +86,7 @@
 
 | 命令 | 理由 |
 |---|---|
-| `mcp claude-channel`、`mcp agent-channel`、`mcp claude-channel-recover`、`mcp claude-turn-ended` | stdout 是 MCP stdio 协议本身；**R11 已把这四个入口移出 CLI 树**（模块私有进程入口 `python -m hyprial.daemon.impl.mcp.entry`，`mcp claude-turn-ended` 删除），此白名单项仅作历史说明 |
+| `mcp claude-channel`、`mcp agent-channel`、`mcp claude-channel-recover`、`mcp claude-turn-ended` | stdout 是 MCP stdio 协议本身；**R11 已把这四个入口移出 CLI 树**（模块私有进程入口 `python -m mobe.core.edge.api.mcp.entry`，`mcp claude-turn-ended` 删除），此白名单项仅作历史说明 |
 | `fs web` | 前台运行的 web 服务；`--check` 改为普通 `CliResult` |
 | `daemon run`、`autoupdate run` | 前台长进程，日志不是命令结果；退出码沿用进程退出码 |
 
@@ -94,7 +94,7 @@
 
 ### 4.1 模块
 
-新建 `src/hyprial/shell/impl/cli/output/`（每目录不超过 7 个文件）：
+新建 `src/mobe/cli/output/`（每目录不超过 7 个文件）：
 
 | 文件 | 内容 |
 |---|---|
@@ -137,7 +137,7 @@ class CliStream:
 def run_command(operation, *, json_output, allow_missing_home=False) -> None:
     try:
         if not allow_missing_home:
-            services.require_initialized_hyprial_home()
+            services.require_initialized_mobe_home()
         outcome = operation()
     except (typer.Exit, typer.Abort, SystemExit):
         raise                                   # 规则 7

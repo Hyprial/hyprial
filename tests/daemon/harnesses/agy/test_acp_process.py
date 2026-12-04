@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.api import HarnessResultStatus
-from hyprial.daemon.impl.harnesses.agy.acp_client import AgyAcpClient
-from hyprial.daemon.impl.harnesses.agy.native_env import AgyAgentHomeError
-from hyprial.daemon.impl.harnesses.agy.process import AgyAcpProcess
-from hyprial.daemon.impl.harnesses.agy.protocol import AgyStartPreconditionError
-from hyprial.kernel import AdmissionResult
-from hyprial.identity import ChildEnvironmentLaunch
-from hyprial.identity.impl.agents.home.environment import CompleteChildEnvironment
+from mobe.core.app.api import HarnessResultStatus
+from mobe.core.edge.adapters.harness.agy.acp_client import AgyAcpClient
+from mobe.core.edge.adapters.harness.agy.native_env import AgyAgentHomeError
+from mobe.core.edge.adapters.harness.agy.process import AgyAcpProcess
+from mobe.core.edge.adapters.harness.agy.protocol import AgyStartPreconditionError
+from mobe.kernel import AdmissionResult
+from mobe.identity import ChildEnvironmentLaunch
+from mobe.core.runtime.agent.home.environment import CompleteChildEnvironment
 from tests.daemon.harnesses.agy.test_native_env import _make_context
 from tests.daemon.harnesses.agy.conftest import (
     agy_delivery,
@@ -58,7 +58,7 @@ def test_process_completes_turn_records_progress_tools_and_facts(tmp_path: Path)
         assert len(progress) >= 3
         assert completed_calls[0][0] == "d-1"
         assert completed_calls[0][1] is HarnessResultStatus.COMPLETED
-        assert "mcp_harness-bridge_harness_whoami" in completed_calls[0][2]
+        assert "mcp_mobe_harness_whoami" in completed_calls[0][2]
     finally:
         process.stop()
 
@@ -173,7 +173,7 @@ def test_complete_launch_runtime_context_projects_and_reconnects(tmp_path: Path)
     finally:
         process.stop()
     token.unlink()
-    from hyprial.daemon.impl.harnesses.agy.native_env import prepare_agy_runtime_context
+    from mobe.core.edge.adapters.harness.agy.native_env import prepare_agy_runtime_context
 
     prepare_agy_runtime_context(context)
     assert not (context.roots.session_root / "antigravity-cli" / "antigravity-oauth-token").exists()

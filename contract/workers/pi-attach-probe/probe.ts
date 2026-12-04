@@ -1,5 +1,5 @@
 /**
- * hyprial attach probe: prove the interactive (TUI) extension surface can
+ * mobe attach probe: prove the interactive (TUI) extension surface can
  *  - observe mode / session identity
  *  - inject a user message into a live idle session (pi.sendUserMessage)
  *  - observe agent_settled in interactive mode
@@ -32,8 +32,8 @@ export default function (pi: ExtensionAPI) {
       hasUI: ctx.hasUI,
       sessionId: ctx.sessionManager.getSessionId(),
       isIdle: ctx.isIdle(),
-      workerActor: process.env.HYPRIAL_WORKER_ACTOR ?? null,
-      workerSessionRef: process.env.HYPRIAL_WORKER_SESSION_REF ?? null,
+      workerActor: process.env.MOBE_WORKER_ACTOR ?? null,
+      workerSessionRef: process.env.MOBE_WORKER_SESSION_REF ?? null,
     });
 
     // t+2s: inject a user message into the idle TUI session.

@@ -1,7 +1,7 @@
 """Every workflow step that builds a publishable wheel records the public remote.
 
-``HYPRIAL_BUILD_SOURCE_REMOTE`` makes the build hook write the public
-repository address into ``hyprial/_gui/release.json`` instead of the runner
+``MOBE_BUILD_SOURCE_REMOTE`` makes the build hook write the public
+repository address into ``mobe/_gui/release.json`` instead of the runner
 checkout's origin.  The declaration table is fail-closed: a workflow that
 builds a wheel must be declared here with what happens to its artifact, and a
 build step in an undeclared workflow reddens the first test below.
@@ -11,6 +11,12 @@ evidence artifact of the same run, the workflow contains no publish or attach
 command and never names the variable, so ``release.json`` keeps the runner
 checkout's origin.  ``windows-smoke.yml`` is the one entry: its
 ``build-wheel`` job builds the wheel that the x64 and ARM smoke jobs install.
+
+``placeholder`` (owner 2026-12-03) covers ``pypi-publish.yml``: every build
+step builds only ``packaging/pypi-placeholder``, a package with no build hook
+and no ``release.json``, so the variable is never named.  Adding the product
+wheel to that workflow makes it a ``publish`` workflow, which must be declared
+again with its own obligation test.
 
 The other two kinds have no workflow in this tree and no test of their own
 here: ``publish`` (wheels go to the registry, R2 or a release; every build
@@ -37,9 +43,9 @@ import yaml
 
 from tests.support.ci.ci_workflow_policy import ROOT, WORKFLOW_DIR, workflow_files
 
-ENV = "HYPRIAL_BUILD_SOURCE_REMOTE"
+ENV = "MOBE_BUILD_SOURCE_REMOTE"
 PUBLIC_REMOTE = runpy.run_path(
-    str(ROOT / "src/hyprial/shell/impl/gui/install/resources.py")
+    str(ROOT / "src/mobe/gui/install/resources.py")
 )["PUBLIC_SOURCE_REMOTE"]
 BUILD = re.compile(
     r"uv build\b|python3? -m build\b|pip wheel\b|hatch build\b|build-wheel\.sh|package-macos-shell\.sh"
@@ -47,7 +53,8 @@ BUILD = re.compile(
 PUBLISHING = re.compile(
     r"publish_wheels\.py|attach_wheel_assets\.py|uv publish|api/packages|r2_upload|gh release"
 )
-DECLARED: dict[str, str] = {"windows-smoke.yml": "candidate"}
+DECLARED: dict[str, str] = {"windows-smoke.yml": "candidate", "pypi-publish.yml": "placeholder"}
+PLACEHOLDER_BUILD = re.compile(r"^uv build(?: --[a-z-]+ \S+)* packaging/pypi-placeholder$")
 MANUAL_PACKAGING = ROOT / "packaging" / "clients" / "README.md"
 
 
@@ -90,8 +97,32 @@ def test_candidate_only_workflows_contain_no_publish_or_attach_command() -> None
             assert not PUBLISHING.search(str(step.get("run") or "")), f"{name}::{job}"
 
 
+def test_placeholder_workflows_build_only_the_placeholder_package() -> None:
+    names = [name for name, kind in DECLARED.items() if kind == "placeholder"]
+    assert names == ["pypi-publish.yml"]
+    for name in names:
+        assert ENV not in (WORKFLOW_DIR / name).read_text(encoding="utf-8"), name
+        steps = _build_steps(WORKFLOW_DIR / name)
+        assert steps, name
+        for job, step in steps:
+            run = str(step.get("run") or "").strip()
+            assert PLACEHOLDER_BUILD.match(run), f"{name}::{job}: {run!r}"
+
+
+@pytest.mark.parametrize(
+    "run",
+    [
+        "uv build --wheel --out-dir dist",
+        "uv build --out-dir dist packaging/pypi-placeholder && uv build --wheel",
+        "scripts/build/build-wheel.sh dist",
+    ],
+)
+def test_a_product_build_is_not_a_placeholder_build(run) -> None:
+    assert not PLACEHOLDER_BUILD.match(run)
+
+
 def test_the_manual_packaging_commands_set_exactly_the_public_remote_constant() -> None:
-    hook_env = runpy.run_path(str(ROOT / "src/hyprial/shell/impl/gui/install/resources.py"))["SOURCE_REMOTE_ENV"]
+    hook_env = runpy.run_path(str(ROOT / "src/mobe/gui/install/resources.py"))["SOURCE_REMOTE_ENV"]
     assert hook_env == ENV
     section = MANUAL_PACKAGING.read_text(encoding="utf-8").split("\n## Package by hand\n", 1)[1].split("\n## ", 1)[0]
     settings = re.findall(rf"{ENV}=(\S+)", section)

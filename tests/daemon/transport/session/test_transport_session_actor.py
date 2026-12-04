@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.transport.api import TransportSample
-from hyprial.daemon.impl.transport.session_actor import TransportSessionAuthority
+from mobe.core.edge.adapters.transport.transport.api import TransportSample
+from mobe.core.edge.adapters.transport.transport.session_actor import TransportSessionAuthority
 
 
 @dataclass
@@ -239,7 +239,7 @@ def test_query_preserves_all_replies_and_errors():
 def test_real_loopback_query_and_liveliness_survive_rebuild():
     import socket
     import time
-    from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport, LivelinessDirectory
+    from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport, LivelinessDirectory
 
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -250,7 +250,7 @@ def test_real_loopback_query_and_liveliness_survive_rebuild():
     registration = first.declare_query_handler(
         "actor-test/query", lambda selector, payload: [(selector, payload or b"empty")]
     )
-    presence = first.declare_liveliness("hyprial/v1/liveliness/mailbox/test-node")
+    presence = first.declare_liveliness("mobe/v1/liveliness/mailbox/test-node")
     try:
         deadline = time.monotonic() + 3
         while "test-node" not in directory.online_mailboxes():
@@ -279,7 +279,7 @@ def test_real_loopback_query_and_liveliness_survive_rebuild():
 def test_orgfs_query_handler_survives_responder_authority_rebuild():
     import socket
     import time
-    from hyprial.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
+    from mobe.core.edge.adapters.transport.transport import KeySpace, ZenohConfig, ZenohTransport
 
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -336,7 +336,7 @@ def test_failed_native_close_can_retry_without_reopening_admission():
 @pytest.mark.parametrize("automatic", [False, True])
 def test_callback_overflow_invalidates_presence_until_history_rebuild(automatic):
     import time
-    from hyprial.daemon.impl.transport import LivelinessDirectory
+    from mobe.core.edge.adapters.transport.transport import LivelinessDirectory
 
     native = Native()
     native.observe_liveliness = lambda key, callback, **kw: native.subscribe(
@@ -355,7 +355,7 @@ def test_callback_overflow_invalidates_presence_until_history_rebuild(automatic)
 
     directory._update = blocked
     callback = native.callbacks[1]
-    prefix = "hyprial/v1/liveliness/mailbox/"
+    prefix = "mobe/v1/liveliness/mailbox/"
     try:
         callback(TransportSample(prefix + "present", b""))
         deadline = time.monotonic() + 1
@@ -392,14 +392,14 @@ def test_callback_overflow_invalidates_presence_until_history_rebuild(automatic)
 def test_presence_admission_loss_recovers_through_transport_history(monkeypatch):
     import time
 
-    from hyprial.kernel.impl.actor_runtime import AdmissionResult
-    from hyprial.daemon.impl.transport import LivelinessDirectory
-    from hyprial.daemon.impl.transport.presence_actor import PresenceChanged
+    from mobe.core.engine import AdmissionResult
+    from mobe.core.edge.adapters.transport.transport import LivelinessDirectory
+    from mobe.core.edge.adapters.transport.transport.presence_actor import PresenceChanged
 
     native = Native()
     callbacks = {}
     history = set()
-    actor_key = "hyprial/v1/liveliness/actor/*"
+    actor_key = "mobe/v1/liveliness/actor/*"
 
     def observe(key, callback, **_kwargs):
         callbacks[key] = callback
@@ -447,7 +447,7 @@ def test_presence_admission_loss_recovers_through_transport_history(monkeypatch)
 
 def test_native_handoff_drop_invalidates_cached_presence_and_recovers():
     import time
-    from hyprial.daemon.impl.transport import LivelinessDirectory, ZenohTransport
+    from mobe.core.edge.adapters.transport.transport import LivelinessDirectory, ZenohTransport
 
     native = Native()
     native._dispatcher = SimpleNamespace(_guard=threading.Lock(), _dropped={})
@@ -460,7 +460,7 @@ def test_native_handoff_drop_invalidates_cached_presence_and_recovers():
     owner = TransportSessionAuthority(native)
     directory = LivelinessDirectory(owner)
     try:
-        native.callbacks[1](TransportSample("hyprial/v1/liveliness/mailbox/old", b""))
+        native.callbacks[1](TransportSample("mobe/v1/liveliness/mailbox/old", b""))
         deadline = time.monotonic() + 1
         while "old" not in directory.online_mailboxes():
             assert time.monotonic() < deadline

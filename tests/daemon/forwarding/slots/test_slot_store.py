@@ -12,14 +12,14 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.slots import (
+from mobe.core.edge.services.forwarding.slots import (
     SLOT_POOL_ENV,
     SlotAssignments,
     slot_endpoints,
     slot_pool_size,
     slot_socket_paths,
 )
-from hyprial.daemon.impl.forwarding.slots.store import SLOTS_STATE_RELPATH
+from mobe.core.edge.services.forwarding.slots.store import SLOTS_STATE_RELPATH
 
 
 def test_endpoints_are_fixed_and_membership_free(tmp_path: Path) -> None:

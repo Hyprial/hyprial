@@ -20,13 +20,13 @@ import pytest
 from tests.shell.gui.host.support import GRANT, UPSTREAM_TOKEN
 
 COMMIT = "b" * 40
-MODULE = "hyprial.shell.impl.gui.host"
+MODULE = "mobe.gui.host"
 
 
 def asset_root(tmp_path: Path) -> Path:
     root = tmp_path / "gui"
     (root / "assets").mkdir(parents=True, exist_ok=True)
-    (root / "index.html").write_text("<!doctype html><title>Hyprial</title>")
+    (root / "index.html").write_text("<!doctype html><title>mobe</title>")
     (root / "assets" / "app.js").write_text("console.log(1)")
     return root
 
@@ -34,10 +34,10 @@ def asset_root(tmp_path: Path) -> Path:
 def child_env(**overrides: str) -> dict[str, str]:
     env = {
         "PATH": os.environ.get("PATH", ""),
-        "HYPRIAL_GUI_BACKEND_DRIVER": "daemon",
-        "HYPRIAL_BACKEND_ENDPOINT": "http://127.0.0.1:9",
-        "HYPRIAL_GUI_UPSTREAM_TOKEN": UPSTREAM_TOKEN,
-        "HYPRIAL_GUI_LAUNCH_GRANT": GRANT,
+        "MOBE_GUI_BACKEND_DRIVER": "daemon",
+        "MOBE_BACKEND_ENDPOINT": "http://127.0.0.1:9",
+        "MOBE_GUI_UPSTREAM_TOKEN": UPSTREAM_TOKEN,
+        "MOBE_GUI_LAUNCH_GRANT": GRANT,
     }
     if "SYSTEMROOT" in os.environ:
         env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
@@ -55,8 +55,8 @@ def spawn(root: Path, env: dict[str, str], *extra: str) -> subprocess.Popen[str]
 def ready_line(child: subprocess.Popen[str]) -> dict:
     assert child.stdout is not None
     line = child.stdout.readline()
-    assert line.startswith("HYPRIAL_GUI_READY "), line
-    return json.loads(line[len("HYPRIAL_GUI_READY ") :])
+    assert line.startswith("MOBE_GUI_READY "), line
+    return json.loads(line[len("MOBE_GUI_READY ") :])
 
 
 def stop(child: subprocess.Popen[str], sig: signal.Signals = signal.SIGTERM) -> tuple[int, str, str]:
@@ -68,7 +68,7 @@ def stop(child: subprocess.Popen[str], sig: signal.Signals = signal.SIGTERM) -> 
 
 def refused(child: subprocess.Popen[str]) -> tuple[int, dict]:
     out, err = child.communicate(timeout=20)
-    assert "HYPRIAL_GUI_READY" not in out
+    assert "MOBE_GUI_READY" not in out
     return child.returncode, json.loads(err.strip().splitlines()[-1])
 
 
@@ -84,7 +84,7 @@ def test_the_child_prints_the_ready_line_only_after_it_is_listening(tmp_path: Pa
     finally:
         code, out, err = stop(child)
     assert payload == {
-        "service": "hyprial-gui",
+        "service": "mobe-gui",
         "mode": "production",
         "dataMode": "hosted",
         "host": "127.0.0.1",
@@ -99,7 +99,7 @@ def test_the_child_prints_the_ready_line_only_after_it_is_listening(tmp_path: Pa
     assert payload["port"] > 0
     assert response.status == 200 and health["dataMode"] == "hosted" and health["assets"] == "explicit-unverified"
     assert code == 0
-    assert out.strip().splitlines()[-1] == "HYPRIAL_GUI_STOPPED {}"
+    assert out.strip().splitlines()[-1] == "MOBE_GUI_STOPPED {}"
     for text in (out, err):
         assert GRANT not in text and UPSTREAM_TOKEN not in text
 
@@ -110,7 +110,7 @@ def test_a_stop_signal_drains_removes_launch_files_and_exits_zero(tmp_path: Path
     for path in (handoff, publication):
         path.write_text("x\n")
         path.chmod(0o600)
-    env = child_env(HYPRIAL_GUI_HANDOFF_PATH=str(handoff), HYPRIAL_GUI_PUBLICATION_PATH=str(publication))
+    env = child_env(MOBE_GUI_HANDOFF_PATH=str(handoff), MOBE_GUI_PUBLICATION_PATH=str(publication))
     child = spawn(asset_root(tmp_path), env)
     try:
         ready_line(child)
@@ -118,7 +118,7 @@ def test_a_stop_signal_drains_removes_launch_files_and_exits_zero(tmp_path: Path
     finally:
         code, out, _ = stop(child, sig)
     assert code == 0 and not handoff.exists() and not publication.exists()
-    assert out.strip().splitlines()[-1] == "HYPRIAL_GUI_STOPPED {}"
+    assert out.strip().splitlines()[-1] == "MOBE_GUI_STOPPED {}"
 
 
 def test_a_fixed_port_is_bound_as_asked(tmp_path: Path) -> None:
@@ -141,15 +141,15 @@ def test_a_non_loopback_host_is_refused_with_exit_two(tmp_path: Path) -> None:
 
 def test_invalid_configuration_is_one_json_line_on_stderr_and_exit_two(tmp_path: Path) -> None:
     env = child_env()
-    del env["HYPRIAL_BACKEND_ENDPOINT"]
+    del env["MOBE_BACKEND_ENDPOINT"]
     code, report = refused(spawn(asset_root(tmp_path), env))
     assert code == 2
     assert report == {
         "ok": False,
         "code": "INVALID_CONFIG",
-        "message": "HYPRIAL_BACKEND_ENDPOINT is required for the GUI backend",
+        "message": "MOBE_BACKEND_ENDPOINT is required for the GUI backend",
     }
-    secret_env = child_env(HYPRIAL_GUI_LAUNCH_GRANT="short-secret-value")
+    secret_env = child_env(MOBE_GUI_LAUNCH_GRANT="short-secret-value")
     _, bad_grant = refused(spawn(asset_root(tmp_path), secret_env))
     assert "short-secret-value" not in json.dumps(bad_grant)
 
@@ -179,7 +179,7 @@ def test_the_command_requires_serve_and_a_root(tmp_path: Path) -> None:
     for argv in ([sys.executable, "-m", MODULE], [sys.executable, "-m", MODULE, "serve"]):
         done = subprocess.run(argv, env=child_env(), capture_output=True, text=True, timeout=20)
         assert done.returncode == 2
-    assert "HYPRIAL_GUI_READY" not in done.stdout
+    assert "MOBE_GUI_READY" not in done.stdout
 
 
 @pytest.mark.parametrize("name", ["--help"])
@@ -238,7 +238,7 @@ def test_developer_tools_are_an_argument_and_the_ready_line_reports_them(tmp_pat
         assert payload["devTools"] is False and payload["apiDocs"] is False
         assert fetch(payload["port"], "/dev-tools/tools-a.js")[0] == 404
         assert fetch(payload["port"], "/docs-assets/swagger-ui.css")[0] == 404
-        assert fetch(payload["port"], "/docs")[1] == b"<!doctype html><title>Hyprial</title>"
+        assert fetch(payload["port"], "/docs")[1] == b"<!doctype html><title>mobe</title>"
         assert json.loads(fetch(payload["port"], "/__gui/healthz")[1])["devTools"] is False
     finally:
         assert stop(off)[0] == 0
@@ -258,12 +258,12 @@ def test_developer_tools_are_an_argument_and_the_ready_line_reports_them(tmp_pat
 
 
 def test_an_environment_variable_cannot_turn_developer_tools_on(tmp_path: Path) -> None:
-    env = child_env(HYPRIAL_GUI_DEV_TOOLS="1", HYPRIAL_DEV_TOOLS="1", HYPRIAL_REQUEST_HTTP_DEV_SWAGGER="1")
+    env = child_env(MOBE_GUI_DEV_TOOLS="1", MOBE_DEV_TOOLS="1", MOBE_REQUEST_HTTP_DEV_SWAGGER="1")
     child = spawn(asset_root(tmp_path), env)
     try:
         payload = ready_line(child)
         assert payload["devTools"] is False
-        assert fetch(payload["port"], "/docs-assets/hyprial-docs.js")[0] == 404
+        assert fetch(payload["port"], "/docs-assets/mobe-docs.js")[0] == 404
     finally:
         assert stop(child)[0] == 0
 
@@ -294,7 +294,7 @@ def test_developer_tools_without_docs_files_start_without_the_docs_page(tmp_path
     try:
         payload = ready_line(child)
         assert payload["devTools"] is True and payload["apiDocs"] is False
-        assert fetch(payload["port"], "/docs")[1] == b"<!doctype html><title>Hyprial</title>"
-        assert fetch(payload["port"], "/docs-assets/hyprial-docs.js")[0] == 404
+        assert fetch(payload["port"], "/docs")[1] == b"<!doctype html><title>mobe</title>"
+        assert fetch(payload["port"], "/docs-assets/mobe-docs.js")[0] == 404
     finally:
         assert stop(child)[0] == 0

@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _daemon_runner import (  # noqa: E402
     IsolatedDaemon,
     artifacts_root,
-    hyprial_executable,
+    mobe_executable,
     launch_result_is_ready,
     scenario_tempdir,
     short_temp_root,
@@ -37,8 +37,8 @@ from _peer_restart_stream import RespliceForwarder  # noqa: E402
 from _peer_restart_roster import local_member, plant_device  # noqa: E402
 from _peer_restart_parallel import run_cases  # noqa: E402
 from _peer_restart_send import ScenarioRequestError, SubmissionFailure, submit_once  # noqa: E402
-from hyprial.kernel import RequestPortError, daemon_request_once  # noqa: E402
-from hyprial.daemon.impl.transport.zenoh.config import (  # noqa: E402
+from mobe.kernel import RequestPortError, daemon_request_once  # noqa: E402
+from mobe.core.edge.adapters.transport.transport.zenoh.config import (  # noqa: E402
     DEFAULT_CONNECT_RETRY_MAX_MS,
     DEFAULT_LEASE_MS,
 )
@@ -325,23 +325,23 @@ def _run_case(
     sidecar_pid_path = root / "forwarding-sidecar.pid"
     sidecar_pid_b = root / "forwarding-sidecar-b.pid"
     daemon_a = IsolatedDaemon(
-        hyprial_executable(), root / "a", f"orgfs-redial-a-{name}", listen=a_listen
+        mobe_executable(), root / "a", f"orgfs-redial-a-{name}", listen=a_listen
     )
     daemon_b = IsolatedDaemon(
-        hyprial_executable(),
+        mobe_executable(),
         root / "b",
         f"peer-restart-b-{name}",
         listen=b_listen,
     )
-    daemon_a.env["HYPRIAL_OWNER"] = f"restart-a-{name}"
-    daemon_b.env["HYPRIAL_OWNER"] = f"restart-b-{name}"
+    daemon_a.env["MOBE_OWNER"] = f"restart-a-{name}"
+    daemon_b.env["MOBE_OWNER"] = f"restart-b-{name}"
     _configure_forwarding(
         daemon_a, listen=a_listen, receipt=receipt, pid_path=sidecar_pid_path,
     )
     _configure_forwarding(
         daemon_b, listen=b_listen, receipt=root / "forwarding-receipt-b.jsonl", pid_path=sidecar_pid_b,
     )
-    daemon_a.env["HYPRIAL_ZENOH_SLOT_POOL"] = "1"
+    daemon_a.env["MOBE_ZENOH_SLOT_POOL"] = "1"
     forwarder = RespliceForwarder(
         a_listen, directory=root, listener_directory=root / "b",
         mode=mode, resplice_delay_seconds=resplice_delay_seconds,
@@ -614,7 +614,7 @@ def main() -> int:
     if len(sys.argv) == 5 and sys.argv[1] == "--case":
         case_root = Path(sys.argv[2])
         parent = case_root.parent.stat()
-        if (not case_root.is_absolute() or not case_root.parent.name.startswith("hyprial-e2e-024-")
+        if (not case_root.is_absolute() or not case_root.parent.name.startswith("mobe-e2e-024-")
                 or parent.st_uid != os.getuid() or parent.st_mode & 0o777 != 0o700):
             raise AssertionError("worker root is not a private E2E-024 scenario")
         _run_case(case_root, mode=sys.argv[3], resplice_delay_seconds=float(sys.argv[4]))
@@ -629,7 +629,7 @@ def main() -> int:
     )
     with scenario_tempdir(SCENARIO.lower(), directory=short_temp_root()) as root:
         results = run_cases(root, cases, runner=Path(__file__).resolve(),
-                            executable=hyprial_executable(), stop_pid=_stop_pid,
+                            executable=mobe_executable(), stop_pid=_stop_pid,
                             interrupted=lambda: _INTERRUPTED, evidence_root=artifacts_root() / root.name)
     stale = [
         str(result["path"])

@@ -20,10 +20,10 @@ from typing import Any
 import httpx
 import pytest
 
-from hyprial.shell.impl.gui.host.config import HostConfig, Principal
-from hyprial.shell.impl.gui.host.envelope import HostFailure
-from hyprial.shell.impl.gui.host.upstream import UpstreamClient
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe.gui.host.config import HostConfig, Principal
+from mobe.gui.host.envelope import HostFailure
+from mobe.gui.host.upstream import UpstreamClient
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 from tests.shell.request_http.launch.support import (
     ACTOR,
     BASE,
@@ -231,7 +231,7 @@ def test_the_session_host_upstream_client_works_over_the_asgi_transport(tmp_path
                 body=b"{}", write=False, pinned_digest=authority.catalog_digest,
                 expected_method="conversations.list", fallback_request_id=None,
             )
-            out["read"] = (read.status, read.headers["x-hyprial-dispatch"])
+            out["read"] = (read.status, read.headers["x-mobe-dispatch"])
             bad = replace(config, upstream_token="wrong")
             relayed = await upstream.relay(
                 bad, path="/daemon/request/conversations.list", method="POST", incoming_request_id=None,

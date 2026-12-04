@@ -5,9 +5,9 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.desired_state.store import DesiredStateStore
-from hyprial.daemon.impl.desired_state.bindings.models import Configuration
-from hyprial.kernel import DesiredStateError
+from mobe.core.runtime.agent.desired_state.store import DesiredStateStore
+from mobe.core.runtime.agent.desired_state.bindings.models import Configuration
+from mobe.kernel import DesiredStateError
 from .test_transactions import prepare
 
 

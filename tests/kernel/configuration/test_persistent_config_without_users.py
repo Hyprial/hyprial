@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import PersistentConfigStore
+from mobe.kernel import PersistentConfigStore
 
 
 @pytest.fixture()
@@ -65,8 +65,8 @@ def test_the_loaded_configuration_has_no_users(homes: tuple[Path, Path]) -> None
 
 
 def test_the_user_profiles_vocabulary_is_gone_from_the_kernel() -> None:
-    import hyprial.kernel as kernel
-    from hyprial.kernel.impl.configuration import persistent_config
+    import mobe.kernel as kernel
+    from mobe.kernel.impl.configuration import persistent_config
 
     assert not hasattr(kernel, "UserProfiles")
     assert not hasattr(persistent_config, "UserProfiles")

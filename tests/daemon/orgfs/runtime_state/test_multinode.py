@@ -215,7 +215,7 @@ def _assert_count(seen: list[object], count: int) -> None:
 
 
 def _tree_vector(node: Peer, space_id: str) -> bytes:
-    from hyprial.daemon.impl.orgfs.membership import decode_vector
+    from mobe.core.edge.adapters.storage.replicated_spaces.membership import decode_vector
 
     return repr(sorted(decode_vector(node.fs.sync_host(space_id).read_vectors(("tree",))["tree"]).items())).encode()
 

@@ -3,15 +3,15 @@
 Decision record:
 
 - Both daemons are ``contract/e2e/_daemon_runner.IsolatedDaemon`` instances
-  (``hyprial init --no-service`` from the tree's own ``.venv``) with temp
-  homes, their own sockets, their own node ids, ``HYPRIAL_NETWORK_ISOLATED=1``
+  (``mobe init --no-service`` from the tree's own ``.venv``) with temp
+  homes, their own sockets, their own node ids, ``MOBE_NETWORK_ISOLATED=1``
   and one dynamic loopback Zenoh endpoint: the source listens, the target
   connects.  ``HOME`` is also redirected into the temp root so no product
   fallback can read the operator's real ``~/.claude``.
 - The worker is a ``claude`` headless agent with an agent home.  The model
   protocol is the repository's double ``tests/fixtures/harnesses/
   fake_claude_sdk.py``, injected through the daemon-side SDK bootstrap seam
-  ``HYPRIAL_BUNDLED_SDK_BOOTSTRAP`` exactly like the P2 two-daemon chain; the
+  ``MOBE_BUNDLED_SDK_BOOTSTRAP`` exactly like the P2 two-daemon chain; the
   auth gate is satisfied by an operator env grant (``ANTHROPIC_AUTH_TOKEN``,
   a dummy value), which the teleport export seals for the target.
 - The real ``claude`` CLI writes the session transcript; the double does not.
@@ -26,7 +26,7 @@ Decision record:
   ``shutil.which("claude")`` finds something; the SDK bootstrap seam means
   the stub is never the process that runs, and calling it is recorded too.
 - Every teleport is driven through the public surface only: the raw
-  ``teleport.run`` daemon request and the ``hyprial agent teleport`` CLI.
+  ``teleport.run`` daemon request and the ``mobe agent teleport`` CLI.
 """
 
 from __future__ import annotations
@@ -48,8 +48,8 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.teleport.errors import TELEPORT_CHUNK_BYTES
-from hyprial.daemon.impl.transfer.archive.session_files import claude_project_dir_name
+from mobe.core.engine.teleport.errors import TELEPORT_CHUNK_BYTES
+from mobe.core.engine.transfer.archive.session_files import claude_project_dir_name
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "contract/e2e"))
@@ -57,7 +57,7 @@ sys.path.insert(0, str(REPO / "contract/e2e"))
 from _daemon_runner import (  # noqa: E402
     IsolatedDaemon,
     free_tcp_endpoint,
-    hyprial_executable,
+    mobe_executable,
     short_temp_root,
 )
 
@@ -109,12 +109,12 @@ def _stub_directory(root: Path, calls_log: Path) -> Path:
 def _daemon(
     root: Path, sub: str, node: str, stubs: Path, **endpoint: str
 ) -> IsolatedDaemon:
-    daemon = IsolatedDaemon(hyprial_executable(), root / sub, node, **endpoint)
+    daemon = IsolatedDaemon(mobe_executable(), root / sub, node, **endpoint)
     user_home = root / sub / "user-home"
     user_home.mkdir(parents=True)
     daemon.env["HOME"] = str(user_home)
     daemon.env["PATH"] = f"{stubs}{os.pathsep}{daemon.env['PATH']}"
-    daemon.env["HYPRIAL_BUNDLED_SDK_BOOTSTRAP"] = str(FAKE_CLAUDE)
+    daemon.env["MOBE_BUNDLED_SDK_BOOTSTRAP"] = str(FAKE_CLAUDE)
     daemon.env["FAKE_CLAUDE_MODE"] = "settled"
     return daemon
 

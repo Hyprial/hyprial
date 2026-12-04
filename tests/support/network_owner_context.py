@@ -42,138 +42,138 @@ class OwnerNetworkViolation(AssertionError):
 DEFAULT_OWNER_POINTS = (
     FunctionPoint(
         "ipc_request",
-        "hyprial.daemon.impl.ipc.server:_IpcServerMixin._timed_handle",
+        "mobe.core.edge.api.ipc.server:_IpcServerMixin._timed_handle",
     ),
     FunctionPoint(
         "orgfs_space_lock",
-        "hyprial.daemon.impl.orgfs.document.space_state:FacadeSpaceState._execute_space_state",
+        "mobe.core.edge.adapters.storage.replicated_spaces.document.space_state:FacadeSpaceState._execute_space_state",
     ),
     FunctionPoint(
         "inbox_writer",
-        "hyprial.daemon.impl.inbox.actor.custody.lifecycle:DeliveryCustodyLifecycleMixin.__call__",
+        "mobe.core.domain.messaging.inbox.actor.custody.lifecycle:DeliveryCustodyLifecycleMixin.__call__",
     ),
     FunctionPoint(
         "state_writer",
-        "hyprial.daemon.impl.state_persistence.ports:_Generation.__call__",
+        "mobe.core.app.state_persistence.ports:_Generation.__call__",
     ),
 )
 
 DEFAULT_BOUNDARY_POINTS = (
     FunctionPoint(
         "zenoh_transport",
-        "hyprial.daemon.impl.transport.zenoh.transport:ZenohTransport.put",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport:ZenohTransport.put",
     ),
     FunctionPoint(
         "zenoh_transport",
-        "hyprial.daemon.impl.transport.zenoh.transport:ZenohTransport.get",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport:ZenohTransport.get",
     ),
     FunctionPoint(
         "zenoh_transport",
-        "hyprial.daemon.impl.transport.zenoh.transport:ZenohTransport.query",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport:ZenohTransport.query",
     ),
     FunctionPoint(
         "zenoh_transport",
-        "hyprial.daemon.impl.transport.zenoh.transport:ZenohTransport.reconfigure_connect",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport:ZenohTransport.reconfigure_connect",
     ),
     FunctionPoint(
         "zenoh_transport",
-        "hyprial.daemon.impl.transport.zenoh.transport:ZenohTransport.subscribe",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport:ZenohTransport.subscribe",
     ),
     FunctionPoint(
         "zenoh_transport",
-        "hyprial.daemon.impl.transport.zenoh.transport:ZenohTransport.declare_queryable",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport:ZenohTransport.declare_queryable",
     ),
     FunctionPoint(
         "zenoh_transport",
-        "hyprial.daemon.impl.transport.zenoh.transport:ZenohTransport.declare_query_handler",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport:ZenohTransport.declare_query_handler",
     ),
     FunctionPoint(
         "zenoh_transport",
-        "hyprial.daemon.impl.transport.zenoh.transport:ZenohTransport.get_liveliness",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport:ZenohTransport.get_liveliness",
     ),
     FunctionPoint(
         "zenoh_transport",
-        "hyprial.daemon.impl.transport.zenoh.transport:ZenohTransport.declare_liveliness",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport:ZenohTransport.declare_liveliness",
     ),
     FunctionPoint(
         "zenoh_transport",
-        "hyprial.daemon.impl.transport.zenoh.transport:ZenohTransport.observe_liveliness",
+        "mobe.core.edge.adapters.transport.transport.zenoh.transport:ZenohTransport.observe_liveliness",
     ),
     FunctionPoint(
         "session_remote",
-        "hyprial.daemon.impl.transport.session_actor:TransportSessionAuthority._call",
+        "mobe.core.edge.adapters.transport.transport.session_actor:TransportSessionAuthority._call",
     ),
     FunctionPoint(
         "sidecar_wire",
-        "hyprial.daemon.impl.forwarding.controller:ForwardingSidecarController._send",
+        "mobe.core.edge.services.forwarding.controller:ForwardingSidecarController._send",
     ),
     FunctionPoint(
         "sidecar_wire",
-        "hyprial.daemon.impl.forwarding.controller:ForwardingSidecarController._request",
+        "mobe.core.edge.services.forwarding.controller:ForwardingSidecarController._request",
     ),
     FunctionPoint(
         "workflow_remote",
-        "hyprial.daemon.impl.dispatch.remote.wire:RemoteWire.call",
+        "mobe.core.domain.messaging.dispatch.remote.wire:RemoteWire.call",
     ),
     FunctionPoint(
         "casdoor_api",
-        "hyprial.daemon.impl.org.network.casdoor.client:HttpCasdoorGroups._bearer",
+        "mobe.core.domain.cells.kinds.org.network.casdoor.client:HttpCasdoorGroups._bearer",
     ),
     FunctionPoint(
         "casdoor_api",
-        "hyprial.daemon.impl.org.network.casdoor.client:HttpCasdoorGroups._call",
+        "mobe.core.domain.cells.kinds.org.network.casdoor.client:HttpCasdoorGroups._call",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.bot_info",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.bot_info",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.list_chats_page",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.list_chats_page",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.list_chat_members_page",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.list_chat_members_page",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.add_reaction",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.add_reaction",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.send_chat",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.send_chat",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.send_chat_file",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.send_chat_file",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.send_chat_image",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.send_chat_image",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.clear_reaction",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.clear_reaction",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.reply",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.reply",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.get_message",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.get_message",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.get_inbound_message",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.get_inbound_message",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.download_message_resource",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.download_message_resource",
     ),
     FunctionPoint(
         "lark_api",
-        "hyprial.daemon.impl.adapters.lark.outbound.sdk:LarkSdkGateway.list_chat_messages",
+        "mobe.core.edge.adapters.platform.lark.outbound.sdk:LarkSdkGateway.list_chat_messages",
     ),
 )
 

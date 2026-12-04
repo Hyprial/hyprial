@@ -6,8 +6,8 @@ import copy
 import json
 from pathlib import Path
 
-from hyprial.shell.impl.cli.runtime import entry as cli
-from hyprial.shell.impl.cli.surface import (
+from mobe.cli.runtime import entry as cli
+from mobe.cli.surface import (
     REGENERATE_COMMAND,
     extract_cli_surface,
     format_cli_surface_diff,
@@ -35,7 +35,7 @@ def test_surface_diff_groups_commands_and_options() -> None:
             "hidden": False,
             "name": "synthetic-removed",
             "options": [],
-            "path": "hyprial synthetic-removed",
+            "path": "mobe synthetic-removed",
         }
     )
     expected["commands"][0]["options"].append(
@@ -56,13 +56,13 @@ def test_surface_diff_groups_commands_and_options() -> None:
             "hidden": False,
             "name": "synthetic-added",
             "options": [],
-            "path": "hyprial synthetic-added",
+            "path": "mobe synthetic-added",
         }
     )
 
     diff = format_cli_surface_diff(expected, actual)
 
-    assert "- hyprial synthetic-removed" in diff
-    assert "+ hyprial synthetic-added" in diff
+    assert "- mobe synthetic-removed" in diff
+    assert "+ mobe synthetic-added" in diff
     assert "- option --retired-test-option" in diff
     assert f"Regenerate with: {REGENERATE_COMMAND}" in diff

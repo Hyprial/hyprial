@@ -5,8 +5,8 @@ import runpy
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.controller import ForwardingSidecarController
-from hyprial.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION
+from mobe.core.edge.services.forwarding.controller import ForwardingSidecarController
+from mobe.core.edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION
 
 
 def test_device_fixture_uses_owner_path_and_current_address_protocol():
@@ -26,7 +26,7 @@ def test_device_fixture_uses_owner_path_and_current_address_protocol():
     assert json.loads(calls[1][5])["owner"] == "redial-b"
     controller = ForwardingSidecarController.__new__(ForwardingSidecarController)
 
-    slot = "/run/hyprial/slots/slot-00"
+    slot = "/run/mobe/slots/slot-00"
 
     def request(command, expected):
         assert command["v"] == FORWARD_PROTOCOL_VERSION and expected == "peer-mapped"
@@ -244,7 +244,7 @@ def test_private_fixture_configuration_matches_the_real_stdio_identity(entrypoin
     import subprocess
     import sys
     from types import SimpleNamespace
-    from hyprial.identity import read_device_record
+    from mobe.identity import read_device_record
 
     root = Path(__file__).resolve().parents[3]
     runner = runpy.run_path(str(root / "contract/e2e" / entrypoint))
@@ -252,12 +252,12 @@ def test_private_fixture_configuration_matches_the_real_stdio_identity(entrypoin
 
     with scenario_root() as private:
         daemon = SimpleNamespace(root=private, node_id=node_id,
-                                 env={"HYPRIAL_HOME": str(private / "home"), "HYPRIAL_OWNER": "fixture-owner"})
+                                 env={"MOBE_HOME": str(private / "home"), "MOBE_OWNER": "fixture-owner"})
         runner["_configure_forwarding"](daemon, listen=f"unixsock-stream/{private}/zenoh.sock",
                                       receipt=private / "receipt", pid_path=private / "pid")
-        up = json.loads(daemon.env["HYPRIAL_FORWARDING_UP"]) | {"requestId": "configured-up"}
+        up = json.loads(daemon.env["MOBE_FORWARDING_UP"]) | {"requestId": "configured-up"}
         process = subprocess.run(
-            json.loads(daemon.env["HYPRIAL_FORWARDING_COMMAND"]),
+            json.loads(daemon.env["MOBE_FORWARDING_COMMAND"]),
             input=json.dumps(up) + f'\n{{"v":{FORWARD_PROTOCOL_VERSION},"op":"down"}}\n',
             capture_output=True, text=True, timeout=10,
             env={**os.environ, "NO_PROXY": "127.0.0.1,localhost,::1"},
@@ -268,7 +268,7 @@ def test_private_fixture_configuration_matches_the_real_stdio_identity(entrypoin
         assert running["clientPublic"] == record.client_public
         assert running["serverPublic"] == record.server_public
         assert running["readiness"] == {"sidecar": True, "control": True, "member": False}
-        assert json.loads(daemon.env["HYPRIAL_FORWARDING_COMMAND"])[0] == sys.executable
+        assert json.loads(daemon.env["MOBE_FORWARDING_COMMAND"])[0] == sys.executable
 
 
 def test_leased_roster_expiry_does_not_renew_on_status(tmp_path):

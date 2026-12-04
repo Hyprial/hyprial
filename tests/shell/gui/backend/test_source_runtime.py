@@ -9,12 +9,12 @@ import tempfile
 
 import pytest
 
-from hyprial.kernel import harden_private_path
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.backend import source as backend_source
-from hyprial.shell.impl.gui.backend.admission import SourceAdmission
-from hyprial.shell.impl.gui.errors import GuiError
-from hyprial.shell.impl.gui.worktree import AutoGuiWorktree, DependencyInstall
+from mobe.kernel import harden_private_path
+from mobe.gui import launcher
+from mobe.gui.backend import source as backend_source
+from mobe.gui.backend.admission import SourceAdmission
+from mobe.gui.errors import GuiError
+from mobe.gui.worktree import AutoGuiWorktree, DependencyInstall
 
 
 REPOSITORY = Path(__file__).resolve().parents[4]
@@ -86,13 +86,13 @@ def _plan(
         frontend_argv=("/fake/npm", "start"),
         env={
             "PATH": "/usr/bin",
-            "HYPRIAL_HOME": str(tmp_path / "home"),
+            "MOBE_HOME": str(tmp_path / "home"),
             "HARNESS_STATE_DIR": str(admission.state_dir),
-            "HYPRIAL_OWNER": OWNER,
-            "HYPRIAL_GUI_UPSTREAM_TOKEN": "inherited-token",
-            "HYPRIAL_GUI_LAUNCH_GRANT": "inherited-grant",
-            "HYPRIAL_GUI_HOME": str(tmp_path / "gui"),
-            "HYPRIAL_GUI_LAUNCH_TTL_MS": "1000",
+            "MOBE_OWNER": OWNER,
+            "MOBE_GUI_UPSTREAM_TOKEN": "inherited-token",
+            "MOBE_GUI_LAUNCH_GRANT": "inherited-grant",
+            "MOBE_GUI_HOME": str(tmp_path / "gui"),
+            "MOBE_GUI_LAUNCH_TTL_MS": "1000",
             "HARNESS_SOCKET_PATH": str(tmp_path / "wrong.sock"),
         },
         open_browser=False,
@@ -237,7 +237,7 @@ def _fallback_plan(tmp_path: Path) -> launcher.GuiLaunchPlan:
     return replace(
         base,
         admission=replace(base.admission, state_dir=None),
-        runtime_dir=tmp_path / "shared-tmp" / "hyprial-gui-test" / "daemon",
+        runtime_dir=tmp_path / "shared-tmp" / "mobe-gui-test" / "daemon",
     )
 
 
@@ -517,23 +517,23 @@ def test_daemon_host_environment_names_the_node_and_no_credential_or_principal(
     plan = replace(
         base,
         admission=admission,
-        env={**base.env, "HYPRIAL_GUI_PRINCIPAL": PRINCIPAL},
+        env={**base.env, "MOBE_GUI_PRINCIPAL": PRINCIPAL},
     )
-    assert "HYPRIAL_NODE_ID" not in plan.env
+    assert "MOBE_NODE_ID" not in plan.env
 
     environment = backend_source.host_environment(plan, None, "grant-1", handoff_path=None)
 
-    assert environment["HYPRIAL_GUI_BACKEND_DRIVER"] == "daemon"
-    assert environment["HYPRIAL_NODE_ID"] == NODE
-    assert environment["HYPRIAL_HOME"] == str(tmp_path / "home")
+    assert environment["MOBE_GUI_BACKEND_DRIVER"] == "daemon"
+    assert environment["MOBE_NODE_ID"] == NODE
+    assert environment["MOBE_HOME"] == str(tmp_path / "home")
     assert environment["HARNESS_STATE_DIR"] == str(tmp_path / "home" / "state")
-    assert environment["HYPRIAL_GUI_LAUNCH_GRANT"] == "grant-1"
+    assert environment["MOBE_GUI_LAUNCH_GRANT"] == "grant-1"
     for name in (
-        "HYPRIAL_GUI_PRINCIPAL",
-        "HYPRIAL_GUI_HOME",
-        "HYPRIAL_GUI_UPSTREAM_TOKEN",
-        "HYPRIAL_BACKEND_ENDPOINT",
-        "HYPRIAL_OWNER",
+        "MOBE_GUI_PRINCIPAL",
+        "MOBE_GUI_HOME",
+        "MOBE_GUI_UPSTREAM_TOKEN",
+        "MOBE_BACKEND_ENDPOINT",
+        "MOBE_OWNER",
         "HARNESS_SOCKET_PATH",
     ):
         assert name not in environment
@@ -568,7 +568,7 @@ def test_mock_invocation_and_bearer_redaction_keep_the_secret_private(tmp_path: 
         "success",
     )
     assert "token" not in " ".join(argv).lower()
-    assert not any(name.startswith(("HYPRIAL_", "HARNESS_")) for name in environment)
+    assert not any(name.startswith(("MOBE_", "HARNESS_")) for name in environment)
     assert "contract/daemon-request" not in environment.get("PYTHONPATH", "")
 
     endpoint = "http://127.0.0.1:4519/daemon/request/<method>"
@@ -606,14 +606,14 @@ def test_child_environments_do_not_inherit_borrowed_identity_or_new_secrets(
         publication_path=tmp_path / "runtime" / "launch.ready",
         handoff_path=tmp_path / "runtime" / "launch.url",
     )
-    assert node["HYPRIAL_GUI_BACKEND_DRIVER"] == "contract-mock"
-    assert node["HYPRIAL_GUI_PRINCIPAL"] == "user:contract-mock"
-    assert node["HYPRIAL_BACKEND_ENDPOINT"] == authority.endpoint
-    assert node["HYPRIAL_GUI_UPSTREAM_TOKEN"] == authority.token
-    assert node["HYPRIAL_GUI_LAUNCH_GRANT"] == "new-launch-grant"
-    assert node["HYPRIAL_GUI_HANDOFF_PATH"].endswith("/launch.url")
-    assert node["HYPRIAL_GUI_PUBLICATION_PATH"].endswith("/launch.ready")
-    assert "HYPRIAL_OWNER" not in node
+    assert node["MOBE_GUI_BACKEND_DRIVER"] == "contract-mock"
+    assert node["MOBE_GUI_PRINCIPAL"] == "user:contract-mock"
+    assert node["MOBE_BACKEND_ENDPOINT"] == authority.endpoint
+    assert node["MOBE_GUI_UPSTREAM_TOKEN"] == authority.token
+    assert node["MOBE_GUI_LAUNCH_GRANT"] == "new-launch-grant"
+    assert node["MOBE_GUI_HANDOFF_PATH"].endswith("/launch.url")
+    assert node["MOBE_GUI_PUBLICATION_PATH"].endswith("/launch.ready")
+    assert "MOBE_OWNER" not in node
     assert "HARNESS_SOCKET_PATH" not in node
 
     build = backend_source.build_environment(plan.env)
@@ -623,7 +623,7 @@ def test_child_environments_do_not_inherit_borrowed_identity_or_new_secrets(
         "inherited-grant",
         "new-upstream-token",
         "new-launch-grant",
-        "HYPRIAL_GUI_HOME",
+        "MOBE_GUI_HOME",
         "HARNESS_SOCKET_PATH",
     ):
         assert private not in serialized
@@ -659,7 +659,7 @@ def test_launch_publication_is_exclusive_private_and_secret_free(tmp_path: Path)
         document = json.loads(path.read_text(encoding="utf-8"))
         assert document == {
             "schemaVersion": 1,
-            "service": "hyprial-gui",
+            "service": "mobe-gui",
             "event": "launch-published",
         }
         with pytest.raises(GuiError) as caught:
@@ -671,7 +671,7 @@ def test_launch_publication_is_exclusive_private_and_secret_free(tmp_path: Path)
 
 def _ready_payload(plan: launcher.GuiLaunchPlan) -> dict:
     return {
-        "service": "hyprial-gui",
+        "service": "mobe-gui",
         "mode": "production" if plan.mode == "normal" else "development",
         "dataMode": "hosted",
         "driver": plan.driver,
@@ -716,14 +716,14 @@ def test_the_dev_server_environment_holds_no_gui_variable_of_any_kind(tmp_path: 
         base,
         env={
             **base.env,
-            "HYPRIAL_GUI_BACKEND_DRIVER": "contract-mock",
-            "HYPRIAL_GUI_UPSTREAM_TOKEN": "t",
-            "HYPRIAL_GUI_LAUNCH_GRANT": "g",
-            "HYPRIAL_GUI_PRINCIPAL": PRINCIPAL,
-            "HYPRIAL_GUI_HOME": "/somewhere",
+            "MOBE_GUI_BACKEND_DRIVER": "contract-mock",
+            "MOBE_GUI_UPSTREAM_TOKEN": "t",
+            "MOBE_GUI_LAUNCH_GRANT": "g",
+            "MOBE_GUI_PRINCIPAL": PRINCIPAL,
+            "MOBE_GUI_HOME": "/somewhere",
             "HARNESS_SOCKET_PATH": "/run/daemon.sock",
-            "HYPRIAL_OWNER": "o",
-            "HYPRIAL_BACKEND_ENDPOINT": "http://127.0.0.1:1",
+            "MOBE_OWNER": "o",
+            "MOBE_BACKEND_ENDPOINT": "http://127.0.0.1:1",
             "PATH": "/usr/bin",
         },
         build_env=None,
@@ -732,14 +732,14 @@ def test_the_dev_server_environment_holds_no_gui_variable_of_any_kind(tmp_path: 
     environment = backend_source.assets_environment(plan)
 
     assert environment["PATH"] == "/usr/bin"
-    assert not [name for name in environment if name.startswith("HYPRIAL_GUI_")]
-    for name in ("HARNESS_SOCKET_PATH", "HYPRIAL_OWNER", "HYPRIAL_BACKEND_ENDPOINT"):
+    assert not [name for name in environment if name.startswith("MOBE_GUI_")]
+    for name in ("HARNESS_SOCKET_PATH", "MOBE_OWNER", "MOBE_BACKEND_ENDPOINT"):
         assert name not in environment
 
 
 def _assets_line(**overrides: object) -> str:
     payload = {
-        "service": "hyprial-gui",
+        "service": "mobe-gui",
         "mode": "development",
         "dataMode": "unavailable",
         "host": "127.0.0.1",

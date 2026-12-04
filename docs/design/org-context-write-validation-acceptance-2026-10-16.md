@@ -24,9 +24,9 @@ orgfs 发布还存在未校验的候选写入路径。
 未启用 extensions.worktreeConfig，未使用 git config --worktree。
 
 手工探针使用 /private/tmp 下的独立 home 和 state。
-测试使用仓内隔离 fixture，并设置 HYPRIAL_NETWORK_ISOLATED=1。
+测试使用仓内隔离 fixture，并设置 MOBE_NETWORK_ISOLATED=1。
 未人工读取生产损坏备份、凭据或用户配置。
-未执行针对 ~/.hyprial 的文件写操作。
+未执行针对 ~/.mobe 的文件写操作。
 工作流 inspect/complete 仅用于验收任务的领取与回执。
 未 push，未开 PR，未给其他 agent 发消息。
 
@@ -34,7 +34,7 @@ orgfs 发布还存在未校验的候选写入路径。
 
 R1，采纳状态校验缺失。
 
-位置：src/hyprial/shell/impl/cli/commands/org/commands.py:65-127。
+位置：src/mobe/cli/commands/org/commands.py:65-127。
 validate 只读取正文并调用 validate_document。
 成功分支直接返回 ok:true、valid:true。
 代码未读取采纳记录或 publish-pending。
@@ -59,8 +59,8 @@ validate 只读取正文并调用 validate_document。
 
 R2，org show/status 缺采纳记录时没有回退。
 
-位置：src/hyprial/daemon/impl/org/store.py:198-221、331-340。
-位置：src/hyprial/shell/impl/cli/commands/org/commands.py:615-691。
+位置：src/mobe/core/domain/cells/kinds/org/store.py:198-221、331-340。
+位置：src/mobe/cli/commands/org/commands.py:615-691。
 acceptance_record 在缺记录时抛出 OrgStoreError。
 show/status 没有处理该错误并保留正文输出。
 
@@ -77,7 +77,7 @@ JSON 模式仍须维持单对象输出。
 
 R3，orgfs 候选发布漏过写前校验，盘点也未列出该写路径。
 
-位置：src/hyprial/daemon/impl/org/orgfs_migration.py:172-222。
+位置：src/mobe/core/domain/cells/kinds/org/orgfs_migration.py:172-222。
 publish_accepted 直接读取已采纳槽的原始字节。
 随后调用 facade.write_text 写入 context/candidates/<user>.md。
 新建和覆盖两个分支均未调用唯一校验入口。
@@ -103,7 +103,7 @@ DaemonApplication 使用隔离 home 和 state：
 
 R4，无效 YAML 日期会穿透非抛出式校验接口。
 
-位置：src/hyprial/daemon/impl/org/document.py:314-317。
+位置：src/mobe/core/domain/cells/kinds/org/document.py:314-317。
 yaml.load 只捕获 yaml.YAMLError。
 将合法正文中的 issued_at 改为 2026-99-99：
 validate_document 抛出 ValueError: month must be in 1..12。
@@ -172,12 +172,12 @@ R1-R4 的返工必须先增加失败测试，再修实现。
 
 统一环境清理方式如下。
 先清除全部 GIT_CONFIG_* 环境变量。
-再清除 HYPRIAL_AGENT_DIR，并设置临时 HYPRIAL_HOME、HARNESS_STATE_DIR。
-同时设置 HYPRIAL_NETWORK_ISOLATED=1。
+再清除 MOBE_AGENT_DIR，并设置临时 MOBE_HOME、HARNESS_STATE_DIR。
+同时设置 MOBE_NETWORK_ISOLATED=1。
 清除 HARNESS_SOCKET_PATH 和 HARNESS_CONFIG。
 以下命令也清理派单指定的 worker 和代理变量：
 
-env -u HYPRIAL_NODE_ID -u HYPRIAL_MANAGED_WORKER -u HYPRIAL_WORKER_ACTOR -u HYPRIAL_WORKER_SESSION_REF -u HYPRIAL_TOOL_PROFILE_ID -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost PATH=/Users/bobadmin/.npm/_npx/387698761821791d/node_modules/node/bin:$PATH <下列命令>
+env -u MOBE_NODE_ID -u MOBE_MANAGED_WORKER -u MOBE_WORKER_ACTOR -u MOBE_WORKER_SESSION_REF -u MOBE_TOOL_PROFILE_ID -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost PATH=/Users/bobadmin/.npm/_npx/387698761821791d/node_modules/node/bin:$PATH <下列命令>
 
 uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py
 结果：FAIL，2 项既有违规。
@@ -259,7 +259,7 @@ UV_PROJECT_ENVIRONMENT=/private/tmp/orgctx-control-same-python uv sync --directo
 14 个 skip 已逐项以 -rs 复查，仍为 14 skipped。
 以下场景均不记为 PASS；真实环境能力为 UNKNOWN：
 - test_requests.py 的 real_full_kernel_backlog：macOS 不使用 Linux 的 EAGAIN 行为。
-- test_agent_sdk_dependency.py 的 pinned_sdk_release：未启用 HYPRIAL_TEST_REAL_AGENT_SDK。
+- test_agent_sdk_dependency.py 的 pinned_sdk_release：未启用 MOBE_TEST_REAL_AGENT_SDK。
 - test_send_gate.py 的 case_variant：本机大小写变体是同一目录。
 - test_state_db_connect_race.py 的 connect_failure：本机 FD 观察器看不到 open holder。
 - test_worker_channel_smolvm.py 的 real_smolvm_channel：未跑受机器锁保护的真实 VM。
@@ -281,16 +281,16 @@ UV_PROJECT_ENVIRONMENT=/private/tmp/orgctx-control-same-python uv sync --directo
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json, os, subprocess, sys
-from hyprial.daemon import OrgContextStore, parse_document, validate_document
+from mobe.daemon import OrgContextStore, parse_document, validate_document
 
 valid = Path('tests/shell/cli/test_cli_org_context_validate.py').read_text().split('VALID = """', 1)[1].split('"""', 1)[0]
 with TemporaryDirectory(prefix='orgctx-review-', dir='/private/tmp') as raw:
     home = Path(raw)
     slot = home / 'org-context.md'
     slot.write_text(valid)
-    environment = {**os.environ, 'HYPRIAL_HOME': raw, 'HARNESS_STATE_DIR': str(home / 'state'), 'HYPRIAL_NETWORK_ISOLATED': '1'}
+    environment = {**os.environ, 'MOBE_HOME': raw, 'HARNESS_STATE_DIR': str(home / 'state'), 'MOBE_NETWORK_ISOLATED': '1'}
     def run(*args):
-        result = subprocess.run([sys.executable, '-m', 'hyprial.cli', 'org', *args, '--json'], env=environment, capture_output=True, text=True)
+        result = subprocess.run([sys.executable, '-m', 'mobe.cli', 'org', *args, '--json'], env=environment, capture_output=True, text=True)
         print(result.returncode, result.stdout.strip(), result.stderr.strip())
     run('context', 'validate')
     run('show', '--full')
@@ -321,14 +321,14 @@ except Exception as error:
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from tests.daemon.organizations.context.test_org_context_orgfs_migration import _application, _space, _close
-from hyprial.daemon import validate_document
+from mobe.daemon import validate_document
 
 bad = Path('tests/daemon/organizations/document/fixtures/org-context-corrupt-escaped-brace.md').read_text()
 with TemporaryDirectory(prefix='orgctx-orgfs-', dir='/private/tmp') as raw:
     app = _application(Path(raw))
     try:
         space = _space(app)
-        (app.hyprial_home / 'org-context.md').write_text(bad)
+        (app.mobe_home / 'org-context.md').write_text(bad)
         bridge = app._require_org_context_bridge()
         print('published', bridge.publish_accepted())
         path = 'candidates/' + bridge.runtime.author.removeprefix('user:') + '.md'

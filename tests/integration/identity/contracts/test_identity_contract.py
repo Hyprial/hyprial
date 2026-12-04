@@ -1,7 +1,7 @@
 """Cross-component actor identity contract: pins, registrations, sends.
 
 Incident: a Lark channel pin stored the canonical URI
-``agent:<owner>:<machine>:hq-adjutant`` while ``hyprial agent start claude --name
+``agent:<owner>:<machine>:hq-adjutant`` while ``mobe agent start claude --name
 hq-adjutant`` registered the interactive session under the bare name.  The
 daemon declared the session's liveliness token and inbox endpoint under the
 bare key, so sends addressed to the pinned canonical URI matched nothing and
@@ -25,19 +25,19 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.desired_state import InteractiveSession
-from hyprial.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.runtime.agent.desired_state import InteractiveSession
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
 import subprocess as _cli_subprocess
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 OWNER = "op"
 NODE = "node-1"
@@ -55,7 +55,7 @@ def seed_legacy_row(inbox: InboxService, message: InboxMessage) -> None:
     both in one transaction.
     """
 
-    from hyprial.daemon.impl.inbox import HoldReason, TerminalState
+    from mobe.core.domain.messaging.inbox import HoldReason, TerminalState
 
     with inbox._db:  # type: ignore[attr-defined]
         inbox._db.execute(  # type: ignore[attr-defined]
@@ -438,7 +438,7 @@ def test_restart_migrates_legacy_bare_session_before_route_restore(
 
 # --- CLI registration-side normalization -------------------------------
 #
-# ``hyprial agent start claude --name <name>`` is where the incident's bare
+# ``mobe agent start claude --name <name>`` is where the incident's bare
 # registration entered the system: the spawned MCP channel child registered
 # whatever string the operator typed.  The CLI must mint the same canonical
 # ``agent:<owner>:<machine>:<actor>`` form the pins and providers use, while
@@ -475,7 +475,7 @@ def _run_interactive_start(
     tmp_path: Path,
     name: str,
 ) -> tuple[Any, dict[str, Any]]:
-    from hyprial.daemon.impl.mcp import channel as mcp_channel
+    from mobe.core.edge.api.mcp import channel as mcp_channel
 
     observed: dict[str, Any] = {}
 
@@ -509,7 +509,7 @@ def _run_interactive_start(
         return process
 
     (tmp_path / "home").mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("HARNESS_CLAUDE_BIN", "/test/bin/claude")
     monkeypatch.setattr(_cli_support, "_daemon_request", daemon_request)
@@ -534,7 +534,7 @@ def test_start_claude_normalizes_bare_name_to_canonical_actor(
     assert result.exit_code == 0, result.output
     payload = json.loads(result.stdout)
     assert payload["actor"] == CANONICAL
-    server_args = observed["config"]["mcpServers"]["harness-bridge"]["args"]
+    server_args = observed["config"]["mcpServers"]["mobe"]["args"]
     # The launch persists the bare name; the daemon mints the canonical URI
     # per call (owner change must never strand a running channel: #352).
     assert server_args[server_args.index("--actor") + 1] == ACTOR
@@ -552,7 +552,7 @@ def test_start_claude_accepts_already_canonical_name(
     assert result.exit_code == 0, result.output
     payload = json.loads(result.stdout)
     assert payload["actor"] == CANONICAL
-    server_args = observed["config"]["mcpServers"]["harness-bridge"]["args"]
+    server_args = observed["config"]["mcpServers"]["mobe"]["args"]
     # A four-segment --name is valid input but reduces to its short name on
     # the persisted side: the config and argv never freeze a derived address.
     assert server_args[server_args.index("--actor") + 1] == ACTOR
@@ -564,7 +564,7 @@ def test_start_claude_rejects_malformed_colon_name(
     monkeypatch: Any, tmp_path: Path
 ) -> None:
     (tmp_path / "home").mkdir(mode=0o700)
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HARNESS_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(
         _cli_support,

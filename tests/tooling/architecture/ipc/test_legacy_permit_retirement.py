@@ -5,10 +5,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.ipc import router
-from hyprial.daemon.impl.request_catalog.migration import MIGRATED_METHODS
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.core.edge.api.ipc import router
+from mobe.core.edge.api.request_catalog.migration import MIGRATED_METHODS
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.tooling.architecture.ipc.test_method_registration import BASELINE, GATE, ROOT
 
 

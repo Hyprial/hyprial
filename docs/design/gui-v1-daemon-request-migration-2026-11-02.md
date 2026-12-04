@@ -60,13 +60,13 @@ socket 指向测试 daemon，不使用日常 daemon 或生产凭据。身份、�
 HTTP 入口提供开发 Swagger，需本地 Swagger UI 5.17.14 的 `swagger-ui.css` 和 `swagger-ui-bundle.js`：
 
 ```sh
-HYPRIAL_REQUEST_HTTP_DEV_SWAGGER=1 \
-HYPRIAL_REQUEST_HTTP_SWAGGER_ASSETS=/absolute/path/to/swagger-ui-dist \
-uv run python -m hyprial.shell.impl.request_http serve \
+MOBE_REQUEST_HTTP_DEV_SWAGGER=1 \
+MOBE_REQUEST_HTTP_SWAGGER_ASSETS=/absolute/path/to/swagger-ui-dist \
+uv run python -m mobe.core.edge.api.request_http serve \
   --config /absolute/path/to/isolated-http.json
 ```
 
-配置项见 [HTTP 入口配置](../../src/hyprial/shell/impl/request_http/config.py)。访问 `/docs`，用入口生成的
+配置项见 [HTTP 入口配置](../../src/mobe/shell/impl/request_http/config.py)。访问 `/docs`，用入口生成的
 受保护凭据文件中的临时 token 加载 `/openapi.json` 并 Try it out；token 仅保留在页面内存，不存入
 URL、浏览器存储、截图或代码。
 

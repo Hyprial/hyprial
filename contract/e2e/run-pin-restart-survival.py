@@ -28,7 +28,7 @@ import sys
 # lives next to this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _daemon_runner import IsolatedDaemon, hyprial_executable
+from _daemon_runner import IsolatedDaemon, mobe_executable
 
 NODE = "pin-node"
 AGENT = "pin-worker"
@@ -125,11 +125,11 @@ def _unbind(daemon: IsolatedDaemon, root: Path, name: str, adapter: str) -> dict
 
 
 def main() -> int:
-    executable = hyprial_executable()
-    with tempfile.TemporaryDirectory(prefix="hyprial-e2e-003-") as temporary:
+    executable = mobe_executable()
+    with tempfile.TemporaryDirectory(prefix="mobe-e2e-003-") as temporary:
         root = Path(temporary)
         daemon = IsolatedDaemon(executable, root, NODE)
-        daemon.env["HYPRIAL_LARK_WORKER_COMMAND"] = json.dumps(
+        daemon.env["MOBE_LARK_WORKER_COMMAND"] = json.dumps(
             [
                 sys.executable,
                 str(
@@ -144,17 +144,17 @@ def main() -> int:
         adapter = "pin-e2e"
         second_adapter = "pin-e2e-b"
         try:
-            # #266: only `hyprial init` creates the home.  Until it exists, every
-            # other command against this HYPRIAL_HOME must refuse -- lock that
+            # #266: only `mobe init` creates the home.  Until it exists, every
+            # other command against this MOBE_HOME must refuse -- lock that
             # guard in as a scenario step so the pre-#266 implicit-creation
             # behaviour can never silently come back.
             refused_home = daemon.command("adapter", "list", "--json", exits=(1,))
-            if refused_home.get("code") != "HYPRIAL_HOME_NOT_INITIALIZED":
+            if refused_home.get("code") != "MOBE_HOME_NOT_INITIALIZED":
                 raise AssertionError(
                     f"uninitialized home was not refused: {refused_home}"
                 )
             # Adapters are a boot-time snapshot: configure before daemon start.
-            # That ordering rules out `hyprial init` here (it also boots the
+            # That ordering rules out `mobe init` here (it also boots the
             # daemon), so pre-create the home directory the way the other
             # pre-start scenarios do since #266.
             (root / "home").mkdir(mode=0o700)

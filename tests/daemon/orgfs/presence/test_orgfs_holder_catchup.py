@@ -13,8 +13,8 @@ late announce must not keep it from pulling a space it holds."""
 
 from __future__ import annotations
 
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state import OrgFsRuntime
 
 from .test_orgfs_rebuild_catchup import (
     _Bus,

@@ -13,9 +13,9 @@ from pathlib import Path
 
 from tests.kernel.ipc.local_ipc.memory_backend import MemoryPipeBackend
 
-from hyprial.daemon.impl.pac.contracts import bindings
-from hyprial.kernel import listen_local_ipc
-from hyprial.kernel.impl.manysys.ipc import local_ipc_backend
+from mobe.core.domain.pac.contracts import bindings
+from mobe.kernel import listen_local_ipc
+from mobe.kernel.impl.manysys.ipc import local_ipc_backend
 
 
 class _AuthorityDaemon:

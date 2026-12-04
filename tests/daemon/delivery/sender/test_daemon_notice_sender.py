@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
-from hyprial.identity.impl.agents import addressing
-from hyprial.kernel import canonical_agent_uri
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.cells.kinds.agent import addressing
+from mobe.kernel import canonical_agent_uri
 from tests.kernel.actors.identity.support import application
 from tests.support.runtime._owned_applications import close_application
 

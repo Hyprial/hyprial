@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.composition.cells import cell_runtime
-from hyprial.daemon.impl.org.cell_actor import OrgMemberWrite, org_cell_actors
-from hyprial.daemon.impl.org.network.ipc import (
+from mobe.core.app.composition.cells import cell_runtime
+from mobe.core.domain.cells.kinds.org.cell_actor import OrgMemberWrite, org_cell_actors
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     _build_service,
     ipc_org_create,
     ipc_org_delete,
@@ -24,8 +24,8 @@ from hyprial.daemon.impl.org.network.ipc import (
     ipc_org_network,
     ipc_org_remove,
 )
-from hyprial.daemon.impl.org.network.service import OrgNetworkError
-from hyprial.kernel import DaemonRequestError, keyed_cell_id
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
+from mobe.kernel import DaemonRequestError, keyed_cell_id
 
 from tests.daemon.org.cell_actor.test_org_cell_actor import (
     ALICE_DEVICE_UID,

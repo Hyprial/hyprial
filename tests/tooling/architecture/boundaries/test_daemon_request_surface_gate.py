@@ -14,7 +14,7 @@ approved 2026-12-03)
   file is the deterministic export of the method registry, so a finding here
   is a finding about the live surface.  Source, GUI and CLI are out of scope:
   they are clients or adapters of this contract, never its definition.
-- Both halves of the document are walked.  ``x-hyprial-methods`` is the full
+- Both halves of the document are walked.  ``x-mobe-methods`` is the full
   declaration catalog; ``paths`` is the HTTP projection.  They are produced
   from one registry, and a rule that holds for one and not the other is a
   defect in the projection.  Both halves go through the same two helpers, so
@@ -237,7 +237,7 @@ def scan(document: dict[str, Any]) -> list[dict[str, str]]:
             seen.add(key)
             found.append({"kind": kind, "where": where, "evidence": evidence})
 
-    for method in document.get("x-hyprial-methods") or []:
+    for method in document.get("x-mobe-methods") or []:
         name = method.get("name") or "?"
         _scan_schemas(method.get("paramsSchema"), f"{name}:paramsSchema", record)
         _scan_schemas(method.get("resultSchema"), f"{name}:resultSchema", record)
@@ -246,8 +246,8 @@ def scan(document: dict[str, Any]) -> list[dict[str, str]]:
             _scan_schemas(
                 error.get("dataSchema"), f"{name}:errors[{error.get('code')}].dataSchema", record
             )
-        for case in method.get("x-hyprial-examples") or []:
-            _scan_examples(case, f"{name}:x-hyprial-examples[{case.get('name')}]", record)
+        for case in method.get("x-mobe-examples") or []:
+            _scan_examples(case, f"{name}:x-mobe-examples[{case.get('name')}]", record)
 
     for route, operations in (document.get("paths") or {}).items():
         for verb, operation in (operations or {}).items():
@@ -273,7 +273,7 @@ def open_string_maps(document: dict[str, Any]) -> list[str]:
     """Declared open maps of strings: the scanner cannot judge their values."""
 
     maps: list[str] = []
-    for method in document.get("x-hyprial-methods") or []:
+    for method in document.get("x-mobe-methods") or []:
         name = method.get("name") or "?"
         for section in ("paramsSchema", "resultSchema"):
             schemas: list[tuple[str, Any]] = []
@@ -309,7 +309,7 @@ def test_scan_covered_the_catalog_and_not_an_empty_document() -> None:
     """A scan over nothing passes vacuously; this is the positive control."""
 
     document = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
-    methods = document.get("x-hyprial-methods") or []
+    methods = document.get("x-mobe-methods") or []
     assert len(methods) > 100
     assert document.get("paths")
     codes = sum(len(method.get("errors") or []) for method in methods)
@@ -324,17 +324,17 @@ def _synthetic(
         "paramsSchema": {"type": "object", "properties": {}},
         "resultSchema": {"type": "object", "properties": {}},
         "errors": [],
-        "x-hyprial-examples": [],
+        "x-mobe-examples": [],
     }
     if code is not None:
         method["errors"].append({"code": code, "dataSchema": None})
     if field is not None:
         method["resultSchema"]["properties"][field] = {"type": "string"}
     if example is not None:
-        method["x-hyprial-examples"].append(
+        method["x-mobe-examples"].append(
             {"name": "case", "params": {"environmentNames": [example]}}
         )
-    return {"x-hyprial-methods": [method], "paths": {}}
+    return {"x-mobe-methods": [method], "paths": {}}
 
 
 def _kinds(document: dict[str, Any]) -> list[str]:
@@ -403,11 +403,18 @@ def test_harness_failure_codes_carry_the_harness_field() -> None:
     it before this decision.  Every other launch code keeps the bare
     ``lastError`` data, so a ``harness`` on one of them is a published field
     nothing sends.
+
+    Recorded addition (S4 unified start, 2026-12-03): ``agent.start`` is now
+    the one method that also runs a start-with-resume, so it declares the two
+    neutral resume refusals, and both send the harness from the lifecycle
+    primitives (``primitives/resume.py`` and ``resume_support.py``):
+    ``RESUME_SESSION_NOT_FOUND`` and ``STRICT_RESUME_FAILED``.  Both are
+    neutral codes that name no harness; the harness arrives only as data.
     """
 
     document = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
     method = next(
-        entry for entry in document["x-hyprial-methods"] if entry["name"] == "agent.start"
+        entry for entry in document["x-mobe-methods"] if entry["name"] == "agent.start"
     )
     declared = {error["code"]: error for error in method["errors"]}
     for code in ("HARNESS_CREDENTIAL_MISSING", "HARNESS_LAUNCH_UNTRUSTED"):
@@ -421,6 +428,8 @@ def test_harness_failure_codes_carry_the_harness_field() -> None:
         "HARNESS_CREDENTIAL_MISSING",
         "HARNESS_LAUNCH_UNTRUSTED",
         "HARNESS_ARGS_INVALID",
+        "RESUME_SESSION_NOT_FOUND",
+        "STRICT_RESUME_FAILED",
     }, f"agent.start codes whose data declares harness: {sorted(with_harness)}"
     for code in ("HARNESS_CREDENTIAL_MISSING", "HARNESS_LAUNCH_UNTRUSTED"):
         properties = (declared[code].get("dataSchema") or {}).get("properties") or {}
@@ -431,7 +440,7 @@ def test_scan_reports_the_nested_location_of_a_finding() -> None:
     """A finding names the array index and branch it sits behind."""
 
     document = {
-        "x-hyprial-methods": [
+        "x-mobe-methods": [
             {
                 "name": "synthetic.method",
                 "paramsSchema": {"type": "object", "properties": {}},
@@ -457,7 +466,7 @@ def test_scan_reports_the_nested_location_of_a_finding() -> None:
                     },
                 },
                 "errors": [],
-                "x-hyprial-examples": [],
+                "x-mobe-examples": [],
             }
         ],
         "paths": {},
@@ -483,7 +492,7 @@ def test_http_projection_is_scanned_like_the_catalog() -> None:
             "type": "object", "properties": {"nativePath": {"type": "string"}}}}},
     }
     document = {
-        "x-hyprial-methods": [],
+        "x-mobe-methods": [],
         "paths": {
             "/daemon/request/synthetic.method": {
                 "post": {
@@ -518,7 +527,7 @@ def test_user_data_and_other_domains_are_not_credential_locations() -> None:
 
     assert not {"environment", "environmentNames"} & CREDENTIAL_LOCATION_FIELDS
     document = _synthetic(field="environmentNames", example="EXAMPLE_API_KEY")
-    document["x-hyprial-methods"][0]["resultSchema"]["properties"]["env"] = {
+    document["x-mobe-methods"][0]["resultSchema"]["properties"]["env"] = {
         "type": "object",
         "additionalProperties": {"type": "string"},
     }

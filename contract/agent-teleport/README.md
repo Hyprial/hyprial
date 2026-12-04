@@ -1,7 +1,7 @@
 # agent teleport wire 契约（切片 2）
 
 冻结 agent teleport 的 key、帧、chunk 语义与错误码；后续切片只消费，不改这里已冻结的部分。
-实现：`src/hyprial/daemon/impl/teleport/`；检查标准见
+实现：`src/mobe/core/engine/teleport/`；检查标准见
 `docs/design/agent-teleport-acceptance.md`「wire 约定」。本契约只描述线上可观察行为。
 
 ## 范围与已知缺口
@@ -10,20 +10,20 @@
   流格式。目标侧（切片 4b）已处理全部五个 op，见下文「目标侧状态机」；routine 随 agent 迁移（切片 6），见下文「routine 迁移」。
 - 本版没有对端认证：任何能在 Zenoh 上到达目标节点的对端都可发起请求。见
   `docs/reference/known-problems.md` KP-047（由独立 docs PR 登记）。
-- wire 库本身不注册到 daemon 启动；源侧经切片 5 的 `teleport.run` 与 `hyprial agent teleport` 暴露（见文末「源侧」），目标侧 handler 由切片 4b 接入。
+- wire 库本身不注册到 daemon 启动；源侧经切片 5 的 `teleport.run` 与 `mobe agent teleport` 暴露（见文末「源侧」），目标侧 handler 由切片 4b 接入。
 - daemon 启动时注册目标 handler（`DaemonApplication._start_teleport_target`，失败只记日志、不阻止启动）；
   不进 request catalog、OpenAPI 或 CLI。落地使用不签名策略（不做 bundle 归属校验，KP-047）。
 
 ## key
 
 ```
-hyprial/v1/agent-teleport/<targetNode>/<op>/<operationId>
+mobe/v1/agent-teleport/<targetNode>/<op>/<operationId>
 ```
 
 - `op ∈ {prepare, chunk, receive, commit, abort}`。
 - `<targetNode>`、`<operationId>` 经 `KeySpace.encode_identity`：仅含 `[A-Za-z0-9._:-]` 时原样，
   否则为 `~` + 无填充 urlsafe base64(UTF-8)。因此 `* ? $ # /` 与空白不会出现在 key 中。
-- 目标只为本节点声明 `hyprial/v1/agent-teleport/<localNode>/**`；发往其他节点的 key 无应答。
+- 目标只为本节点声明 `mobe/v1/agent-teleport/<localNode>/**`；发往其他节点的 key 无应答。
 - 请求用 Zenoh query 携带 payload；应答必须以**具体被查询 key**（去掉 `?` 选择器参数）为 key。
 - 解析器拒绝：非本前缀/版本、段数不为 6、未知 op、含通配符的 key。
 
@@ -131,7 +131,7 @@ X25519 公钥的标准带填充 base64（解码后必须恰为 32 字节且为�
 
 ## chunk 与应答语义
 
-- 目标 staging：`<daemon state dir>/teleport/staging/<operationId>/`（缺省 state dir 为 `<hyprial home>/state`），目录 0700；
+- 目标 staging：`<daemon state dir>/teleport/staging/<operationId>/`（缺省 state dir 为 `<mobe home>/state`），目录 0700；
   数据 fsync 之后才应答。operationId 只有经 `prepare` 才为目标所知；未 prepare 一律
   `TELEPORT_UNKNOWN_OPERATION`。进程启动时清空残留 staging。
 - offset 0 的首块把 `streamSha256` 与 `total` 绑定到该 operation；之后任何块的这两项与
@@ -167,17 +167,17 @@ X25519 公钥的标准带填充 base64（解码后必须恰为 32 字节且为�
 
 ## 源侧：`teleport.run`（切片 5）
 
-实现：`src/hyprial/daemon/impl/teleport/source/`（服务与 `TeleportLink`）、
-`src/hyprial/daemon/impl/request_catalog/teleport/`（声明与 handler）、
-`src/hyprial/daemon/impl/teleport/wiring/source.py`（接到 daemon 的 registry、lifecycle、routine port）。
+实现：`src/mobe/core/engine/teleport/source/`（服务与 `TeleportLink`）、
+`src/mobe/core/edge/api/request_catalog/teleport/`（声明与 handler）、
+`src/mobe/core/engine/teleport/wiring/source.py`（接到 daemon 的 registry、lifecycle、routine port）。
 
 ### 方法声明
 
 - 名称 `teleport.run`，owner `daemon.teleport`，unary，`mutates=true`，`retry="never"`，
   `confirmation="none"`，audience `local-operator`，**`http_exposed=false`**：GUI 后端仍是 HTTP 501
   占位，HTTP 暴露、示例与生成的 GUI 客户端待 GUI 接线时再加。dry-run 与正式执行是同一方法。
-- `--to` 的值直接是目标 node id（`HYPRIAL_NODE_ID`，未设置时为目标 home 的 `node-id` 文件）；没有 host → node 解析器。
-- 已发布于 `contract/daemon-request/openapi.json` 的 `x-hyprial-methods`；不在 `paths` 中。
+- `--to` 的值直接是目标 node id（`MOBE_NODE_ID`，未设置时为目标 home 的 `node-id` 文件）；没有 host → node 解析器。
+- 已发布于 `contract/daemon-request/openapi.json` 的 `x-mobe-methods`；不在 `paths` 中。
 
 ### params
 
@@ -232,7 +232,7 @@ agent）。只有两个码带 `data`（封闭对象）：
 
 ### CLI
 
-`hyprial agent teleport AGENT --to NODE [--dry-run | --yes] [--json]` 恰好发一个 `teleport.run` 请求，
+`mobe agent teleport AGENT --to NODE [--dry-run | --yes] [--json]` 恰好发一个 `teleport.run` 请求，
 参数 `{"agent", "to", "dryRun"}`（`dryRun` 总是出现）。无 `--yes` 且非 dry-run：`--json` 或 stdin 非终端
 时 `CONFIRMATION_REQUIRED`（不发请求）；交互时在 stderr 询问，拒绝为 `CANCELLED`。`--dry-run` 与
 `--yes` 同时给出为 `INVALID_ARGUMENT`。IPC 等待 600 s，严格大于 daemon 对 `teleport.run` 的 IPC 期限
@@ -258,7 +258,7 @@ agent）。只有两个码带 `data`（封闭对象）：
   结果保留，之后重复的 receive/commit 返回已存的应答。
 - 同一时刻每个目标只处理一个 receive。
 - 非 teleport key 无应答；畸形帧、头与 key 的 `op`/`operationId` 不符为 `BAD_FRAME`，应答以具体 key 为 key。
-- 落地：`home = <hyprial home>/agents/<name>`，`cwd = <home>/workspace`，铸造新 incarnation；owner 不符等
+- 落地：`home = <mobe home>/agents/<name>`，`cwd = <home>/workspace`，铸造新 incarnation；owner 不符等
   落地拒绝为 `LANDING_FAILED`，同名被占为 `AGENT_EXISTS`。
 
 ## routine 迁移（切片 6）
@@ -287,4 +287,4 @@ agent）。只有两个码带 `data`（封闭对象）：
 - `RoutineOutcome.enabled` 是目标打算恢复的状态（`restoreEnabled`），`resumed` 仅在确实恢复后为 true。结果
   `commit.pausedRoutines` 列出 `enabled` 为 true 而 `resumed` 为 false 的 routine；在源侧本来就停用、在目标保持
   暂停的 routine 不是警告。
-- 手工恢复：在目标节点 `hyprial routine resume <name>`。
+- 手工恢复：在目标节点 `mobe routine resume <name>`。

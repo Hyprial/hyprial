@@ -171,7 +171,7 @@ def test_a_full_build_collects_the_dmg_the_manifest_and_their_checksums(tmp_path
     workspace = tmp_path / "work"
     dmg_dir = workspace / "clients" / "native" / "src-tauri" / "target" / "release" / "bundle" / "dmg"
     dmg_dir.mkdir(parents=True)
-    (dmg_dir / "HyprialOS_0.0.0_aarch64.dmg").write_bytes(b"dmg bytes")
+    (dmg_dir / "mobe_0.0.0_aarch64.dmg").write_bytes(b"dmg bytes")
     runtime = workspace / "clients" / "native" / "src-tauri" / "runtime"
     runtime.mkdir(parents=True)
     (runtime / "runtime-manifest.json").write_text('{"files": []}\n', encoding="utf-8")
@@ -184,7 +184,7 @@ def test_a_full_build_collects_the_dmg_the_manifest_and_their_checksums(tmp_path
     assert _names(candidate) == sorted(
         [
             "BUILD-INFO.txt",
-            "HyprialOS_0.0.0_aarch64.dmg",
+            "mobe_0.0.0_aarch64.dmg",
             "SHA256SUMS",
             "runtime-manifest.json",
             "smoke-kill9.json",
@@ -195,7 +195,7 @@ def test_a_full_build_collects_the_dmg_the_manifest_and_their_checksums(tmp_path
     )
     sums = (candidate / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
     assert sums == [
-        f"{_sha256(candidate / 'HyprialOS_0.0.0_aarch64.dmg')}  HyprialOS_0.0.0_aarch64.dmg",
+        f"{_sha256(candidate / 'mobe_0.0.0_aarch64.dmg')}  mobe_0.0.0_aarch64.dmg",
         f"{_sha256(candidate / 'runtime-manifest.json')}  runtime-manifest.json",
     ]
 
@@ -213,7 +213,7 @@ def test_a_stale_dmg_of_an_earlier_run_is_not_collected_as_this_runs(tmp_path: P
     bundle = workspace / "clients" / "native" / "src-tauri" / "target" / "release" / "bundle"
     (bundle / "dmg").mkdir(parents=True)
     (workspace / "clients" / "native" / "src-tauri").mkdir(parents=True, exist_ok=True)
-    (bundle / "dmg" / "HyprialOS_old.dmg").write_bytes(b"old")
+    (bundle / "dmg" / "mobe_old.dmg").write_bytes(b"old")
     result = call("( stage_build_app )", workspace, [tools(tmp_path)], {"FAKE_LOG": str(tmp_path / "fake.log"), "FAKE_NO_DMG": "1"})
     assert result.returncode == 0, result.stdout + result.stderr
-    assert not (bundle / "dmg" / "HyprialOS_old.dmg").exists()
+    assert not (bundle / "dmg" / "mobe_old.dmg").exists()

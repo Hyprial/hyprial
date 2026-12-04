@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import stat
 
 import pytest
-from hyprial.daemon.impl.transfer.archive import bundle as bundle
+from mobe.core.engine.transfer.archive import bundle as bundle
 
 
 def exported(tmp_path):

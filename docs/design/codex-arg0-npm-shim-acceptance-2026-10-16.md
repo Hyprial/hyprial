@@ -19,7 +19,7 @@ REJECTED
 
 阻断项 1：平台包缺少二进制时错误回退
 
-位置：src/hyprial/daemon/impl/harnesses/codex/process.py:171-186。
+位置：src/mobe/core/edge/adapters/harness/codex/process.py:171-186。
 
 平台包可解析时，官方 shim 只检查平台包的 vendor。
 如果平台包缺少二进制，shim 报错退出，不再回退。
@@ -38,7 +38,7 @@ REJECTED
 
 阻断项 2：包文件存在不等于 Node 可解析
 
-位置：src/hyprial/daemon/impl/harnesses/codex/process.py:123-130。
+位置：src/mobe/core/edge/adapters/harness/codex/process.py:123-130。
 
 _resolve_node_package 只检查 package.json 是否存在。
 Node 的 require.resolve 还受 package exports 约束。
@@ -86,7 +86,7 @@ c3c51fab8 只新增测试，提交早于修复。
 结构门：FAIL，存在 2 项既有违规。
 62465dbec 的 detached worktree 复现相同违规：
 
-- src/hyprial/daemon/impl/application/actors/agents_admin/registry_ops.py：1005 行，上限 1000 行。
+- src/mobe/core/app/application/actors/agents_admin/registry_ops.py：1005 行，上限 1000 行。
 - tests/daemon/outbox：8 个直接文件，上限 7 个。
 
 本次产品改动没有新增结构违规，但结构门没有通过。
@@ -138,7 +138,7 @@ uv run --with libcst==1.9.0 --with pytest-timeout pytest tests/ -q --timeout 600
 
 测试命令运行前清除了下列环境变量：
 
-- HYPRIAL_*、HARNESS_*、GIT_CONFIG_*。
+- MOBE_*、HARNESS_*、GIT_CONFIG_*。
 - HTTP_PROXY、HTTPS_PROXY、ALL_PROXY 及小写形式。
 
 NO_PROXY 和 no_proxy 均设为 127.0.0.1,localhost。

@@ -3,7 +3,7 @@
 The rules may read only signals the local daemon minted itself.  A caller
 chooses ``conversation_id`` and the recipient name freely, so neither is ever
 allowed to make a message SYSTEM.  ``message.send`` also accepts a
-caller-chosen ``system:hyprial:<node>`` sender, so that prefix counts only
+caller-chosen ``system:mobe:<node>`` sender, so that prefix counts only
 together with ``intent == "system"``, which no request method can produce.
 """
 
@@ -13,14 +13,14 @@ from uuid import uuid4
 
 import pytest
 
-from hyprial.daemon.impl.dispatch.identity import dispatch_message_id
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.envelope import (
+from mobe.core.domain.messaging.dispatch.identity import dispatch_message_id
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.envelope import (
     derive_message_class,
     inherit_envelope,
     message_class_of,
 )
-from hyprial.kernel import (
+from mobe.kernel import (
     DISPATCH_MESSAGE_PREFIX,
     MessageClass,
     mint_cell_id,
@@ -92,7 +92,7 @@ def test_with_envelope_refuses_malformed_values(overrides: dict[str, object]) ->
 @pytest.mark.parametrize(
     "overrides",
     [
-        {"sender": "system:hyprial:node-1", "intent": "system"},
+        {"sender": "system:mobe:node-1", "intent": "system"},
         {"message_id": dispatch_message_id("pac-effect")},
         {"message_id": dispatch_message_id("routine-task"), "intent": "request"},
         {
@@ -116,8 +116,8 @@ def test_sound_local_signals_derive_system(overrides: dict[str, object]) -> None
         {"recipient": "agent:op:node-1:dispatch-coordinator"},
         {"sender": "agent:op:node-1:system"},
         {"sender": "system:other:node-1"},
-        {"sender": "system:hyprial:node-1", "intent": "request"},
-        {"sender": "system:hyprial:node-1", "intent": "reply"},
+        {"sender": "system:mobe:node-1", "intent": "request"},
+        {"sender": "system:mobe:node-1", "intent": "reply"},
         {"intent": "system"},
         {"idempotency_key": "reply:workflow-not-a-uuid"},
         {"idempotency_key": f"reply:{dispatch_message_id('x')}:extra"},
@@ -130,7 +130,7 @@ def test_caller_chosen_signals_stay_interaction(overrides: dict[str, object]) ->
 
 
 def test_an_explicit_stamp_wins_over_derivation() -> None:
-    system_sender = _message(sender="system:hyprial:node-1")
+    system_sender = _message(sender="system:mobe:node-1")
     assert (
         message_class_of(system_sender.with_envelope(message_class=MessageClass.INTERACTION))
         is MessageClass.INTERACTION

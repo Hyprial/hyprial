@@ -136,7 +136,7 @@ SSH在当前环境不可用；工作副本由已认证Forgejo API归档恢复，
 
 ## 不变红线与验收
 
-禁改 gui/、src/hyprial/shell/impl/gui/、contract/daemon-request/contract_mock/、clients/、packaging/，
+禁改 gui/、src/mobe/gui/、contract/daemon-request/contract_mock/、clients/、packaging/，
 commands/gui也不抢写。禁止扩大baseline、skip/xfail、kernel/shared helper业务绕门。
 `daemon-request-architecture-baseline.json` 是独立于 import 和 legacy 的第三本架构台账，
 须单独实跑 `check_daemon_request_architecture.py` 并按真实基线精确减账；不得扩大。

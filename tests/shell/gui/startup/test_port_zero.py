@@ -17,9 +17,9 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.backend import source as backend_source
-from hyprial.shell.impl.gui.errors import GuiError
+from mobe.gui import launcher
+from mobe.gui.backend import source as backend_source
+from mobe.gui.errors import GuiError
 from tests.shell.gui.backend import test_source_session as fixtures
 
 BOUND = 41234
@@ -66,7 +66,7 @@ def test_an_announced_port_is_checked_when_the_plan_asked_for_zero(
     for bad in (0, 70000, True, "41234"):
         line = backend_source.HOST_READY_PREFIX + json.dumps(
             {
-                "service": "hyprial-gui",
+                "service": "mobe-gui",
                 "mode": "production",
                 "dataMode": "hosted",
                 "driver": plan.driver,

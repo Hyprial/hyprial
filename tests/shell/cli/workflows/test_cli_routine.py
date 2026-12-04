@@ -1,4 +1,4 @@
-"""CLI contract for `hyprial routine` (self-drive, M-impl step 2)."""
+"""CLI contract for `mobe routine` (self-drive, M-impl step 2)."""
 
 from __future__ import annotations
 
@@ -8,10 +8,10 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 DOC = """
 version: 1
@@ -38,9 +38,9 @@ def routine_file(tmp_path: Path) -> Path:
 def plan_daemon(monkeypatch: pytest.MonkeyPatch) -> None:
     from types import SimpleNamespace
 
-    from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-    from hyprial.kernel import RequestPortError, DaemonRequestError
-    from hyprial.shell.impl.daemon_wiring.routines import routine_text_loader
+    from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
+    from mobe.kernel import RequestPortError, DaemonRequestError
+    from mobe.core.app.daemon_wiring.routines import routine_text_loader
 
     app = SimpleNamespace(_routine_text_loader=routine_text_loader)
 
@@ -96,7 +96,7 @@ def test_lifecycle_commands_hit_daemon(monkeypatch: pytest.MonkeyPatch, routine_
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
     runner = CliRunner()
     assert runner.invoke(
-        _cli_root_app, ["routine", "add", str(routine_file), "--from", "user:hyprial-unit-owner", "--json"]
+        _cli_root_app, ["routine", "add", str(routine_file), "--from", "user:mobe-unit-owner", "--json"]
     ).exit_code == 0
     assert runner.invoke(_cli_root_app, ["routine", "list", "--json"]).exit_code == 0
     assert runner.invoke(_cli_root_app, ["routine", "status", "cli-routine", "--json"]).exit_code == 0
@@ -117,7 +117,7 @@ def test_lifecycle_commands_hit_daemon(monkeypatch: pytest.MonkeyPatch, routine_
         "routine.remove",
     ]
     _, add_params = calls[0]
-    assert add_params["actor"] == "user:hyprial-unit-owner"
+    assert add_params["actor"] == "user:mobe-unit-owner"
     assert "cli-routine" in str(add_params["yaml"])
 
 
@@ -151,7 +151,7 @@ def test_list_default_and_all_scope_render_human_table(
     all_result = runner.invoke(_cli_root_app, ["routine", "list", "--all"])
 
     assert default.exit_code == 0, default.output
-    assert "hyprial routine list   1 routines" in default.stdout
+    assert "mobe routine list   1 routines" in default.stdout
     assert "NAME" in default.stdout
     assert "LAST RUN" in default.stdout
     assert "nightly[red]" in default.stdout
@@ -167,7 +167,7 @@ def test_list_default_and_all_scope_render_human_table(
 
 
 def test_plan_delegates_validation_to_daemon(monkeypatch, routine_file: Path) -> None:
-    from hyprial.biz import load_routine
+    from mobe.biz import load_routine
 
     calls = []
     plan = {

@@ -4,17 +4,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.identity import (
+from mobe.core.edge.api.request_catalog.identity import (
     IDENTITY_BINDINGS,
     PARTIAL_MIGRATED_METHODS,
 )
-from hyprial.daemon.impl.request_catalog.identity.examples import IDENTITY_EXAMPLES
-from hyprial.daemon.impl.request_catalog.identity.write_examples import (
+from mobe.core.edge.api.request_catalog.identity.examples import IDENTITY_EXAMPLES
+from mobe.core.edge.api.request_catalog.identity.write_examples import (
     IDENTITY_WRITE_EXAMPLES,
 )
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
-from hyprial.identity import UserStore
-from hyprial.kernel import DaemonRequestError, export_openapi
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
+from mobe.identity import UserStore
+from mobe.kernel import DaemonRequestError, export_openapi
 
 READ_METHODS = ("identity.users.list",)
 WRITE_METHODS = ("identity.users.add",)
@@ -30,7 +30,7 @@ def real_app(tmp_path):
     home = tmp_path / "home"
     state = home / "state"
     state.mkdir(parents=True)
-    return SimpleNamespace(state_dir=state, hyprial_home=home)
+    return SimpleNamespace(state_dir=state, mobe_home=home)
 
 
 def test_identity_bindings_cover_exactly_the_two_declared_methods():
@@ -59,7 +59,7 @@ def test_http_projection_omits_host_injected_confirmation_but_daemon_requires_it
         assert f"/daemon/request/{name}" in document["paths"]
     spec = REGISTRY.get("identity.users.add").spec
     assert "confirmedBy" in spec.params_schema["required"]
-    assert spec.params_schema["properties"]["confirmedBy"]["x-hyprial-http-forbidden"] is True
+    assert spec.params_schema["properties"]["confirmedBy"]["x-mobe-http-forbidden"] is True
     schema = document["paths"]["/daemon/request/identity.users.add"]["post"]["requestBody"][
         "content"
     ]["application/json"]["schema"]

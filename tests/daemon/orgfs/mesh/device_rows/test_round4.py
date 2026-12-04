@@ -19,12 +19,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
-from hyprial.daemon.impl.transport import ZenohConfig, ZenohTransport
-from hyprial.daemon.impl.orgfs.membership import Accepted, Rejected
-from hyprial.identity import (
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted, Rejected
+from mobe.identity import (
     DirectoryDevice,
     directory_device_path,
     protected_directory_doc_id,

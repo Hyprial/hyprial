@@ -1,10 +1,10 @@
-"""Tests for ``hyprial agent stop --help`` accurately describing ``--all``'s blast radius.
+"""Tests for ``mobe agent stop --help`` accurately describing ``--all``'s blast radius.
 
 Defect: the old help text ("Stop one or all harness connectors") let a reader
-believe ``--all`` stops every harness-bridge connector, including interactive
+believe ``--all`` stops every mobe connector, including interactive
 Claude sessions. In practice ``--all`` only stops and deregisters
-daemon-managed harness connectors (``hyprial agent start --headless``);
-interactive sessions registered via ``hyprial agent start claude --name ...``
+daemon-managed harness connectors (``mobe agent start --headless``);
+interactive sessions registered via ``mobe agent start claude --name ...``
 (no ``--headless``) are tracked separately in desired state and are never
 touched. Adapters are not agents at all and are managed by ``adapter stop``.
 These tests pin the corrected wording so the help text cannot silently regress
@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common.root import app
+from mobe.cli.commands.common.root import app
 
 runner = CliRunner()
 

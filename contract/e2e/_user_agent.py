@@ -1,5 +1,5 @@
 # Decision record (UA1b user agent in the hosted scenarios, 2026-11-18):
-# - Every daemon with an owner creates that owner's user agent (``hyprial-user``,
+# - Every daemon with an owner creates that owner's user agent (``mobe-user``,
 #   no harness) on its own thread after ``daemon.ready``.  The AT01/AT04
 #   registry snapshots taken right after a start therefore race with it: the
 #   snapshot could see no user agent, or one.
@@ -23,7 +23,7 @@ import socket
 import time
 import uuid
 
-USER_AGENT_NAME = "hyprial-user"
+USER_AGENT_NAME = "mobe-user"
 SETTLE_SECONDS = 30.0
 
 

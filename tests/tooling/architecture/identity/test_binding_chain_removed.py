@@ -4,12 +4,12 @@ The identity resolver, its override store, the binding publication and
 verification chain, the account half of the user store and the lazy store the
 Lark worker once held are deleted.  Two scans keep them deleted:
 
-- an AST scan of every module under ``src/hyprial``: no import names a deleted
+- an AST scan of every module under ``src/mobe``: no import names a deleted
   module, so a re-added caller fails here before it fails at import time;
 - a text scan for the files and keys only that chain read
   (``identity.sqlite3``, the two org-binding cache files, ``identityClaims``,
   ``identityBinding``, ``user_accounts``) and the vocabulary that named an IM
-  account's owner (``hyprialOwner``, ``legacy-identities``).  A home that still
+  account's owner (``mobeOwner``, ``legacy-identities``).  A home that still
   holds those files is left alone because no code names them.
 
 The self-test runs both scanners on synthetic source in a temporary directory.
@@ -21,19 +21,19 @@ import ast
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-SOURCE = ROOT / "src" / "hyprial"
+SOURCE = ROOT / "src" / "mobe"
 
 DELETED_MODULES = (
-    "hyprial.daemon.impl.identity.resolver",
-    "hyprial.daemon.impl.identity.store",
-    "hyprial.daemon.impl.identity.models",
-    "hyprial.daemon.impl.identity.ipc",
-    "hyprial.daemon.impl.identity.bindings",
-    "hyprial.daemon.impl.identity.audit",
-    "hyprial.daemon.impl.identity.mutation",
-    "hyprial.daemon.impl.application.messaging.identity_binding",
-    "hyprial.daemon.impl.request_catalog.identity.audit",
-    "hyprial.identity.impl.users.store._lazy",
+    "mobe.core.app.identity.resolver",
+    "mobe.core.app.identity.store",
+    "mobe.core.app.identity.models",
+    "mobe.core.app.identity.ipc",
+    "mobe.core.app.identity.bindings",
+    "mobe.core.app.identity.audit",
+    "mobe.core.app.identity.mutation",
+    "mobe.core.app.application.messaging.identity_binding",
+    "mobe.core.edge.api.request_catalog.identity.audit",
+    "mobe.core.domain.cells.kinds.user.users.store._lazy",
 )
 DELETED_TOKENS = (
     "identity.sqlite3",
@@ -42,7 +42,7 @@ DELETED_TOKENS = (
     "identityClaims",
     "identityBinding",
     "user_accounts",
-    "hyprialOwner",
+    "mobeOwner",
     "legacy-identities",
     "LazyUserStore",
 )
@@ -104,22 +104,22 @@ def test_no_source_file_names_a_removed_binding_file_key_or_owner_field() -> Non
 
 
 def test_scanners_find_imports_and_tokens_in_synthetic_source(tmp_path: Path) -> None:
-    root = tmp_path / "hyprial"
-    package = root / "daemon" / "impl" / "identity"
+    root = tmp_path / "mobe"
+    package = root / "core" / "app" / "identity"
     package.mkdir(parents=True)
     (root / "__init__.py").write_text("", encoding="utf-8")
     (package / "__init__.py").write_text("from .resolver import X\n", encoding="utf-8")
     (package / "clean.py").write_text("import json\n", encoding="utf-8")
     (root / "reader.py").write_text(
-        "from hyprial.daemon.impl.identity.mutation.overrides import Y\n"
+        "from mobe.core.app.identity.mutation.overrides import Y\n"
         "PATH = 'state/identity.sqlite3'\n",
         encoding="utf-8",
     )
 
     assert import_findings(root) == [
-        "hyprial/daemon/impl/identity/__init__.py imports hyprial.daemon.impl.identity.resolver",
-        "hyprial/daemon/impl/identity/__init__.py imports hyprial.daemon.impl.identity.resolver.X",
-        "hyprial/reader.py imports hyprial.daemon.impl.identity.mutation.overrides",
-        "hyprial/reader.py imports hyprial.daemon.impl.identity.mutation.overrides.Y",
+        "mobe/core/app/identity/__init__.py imports mobe.core.app.identity.resolver",
+        "mobe/core/app/identity/__init__.py imports mobe.core.app.identity.resolver.X",
+        "mobe/reader.py imports mobe.core.app.identity.mutation.overrides",
+        "mobe/reader.py imports mobe.core.app.identity.mutation.overrides.Y",
     ]
-    assert token_findings(root) == ["hyprial/reader.py names identity.sqlite3"]
+    assert token_findings(root) == ["mobe/reader.py names identity.sqlite3"]

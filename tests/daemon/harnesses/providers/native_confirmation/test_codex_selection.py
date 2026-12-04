@@ -8,10 +8,10 @@ import shutil
 
 import pytest
 
-from hyprial.daemon.impl.harnesses.codex import CodexAppServerClient
-from hyprial.daemon.impl.harnesses.worker_channel import build_worker_channel
-from hyprial.identity import compose_worker_child_launch, resolve_agent_runtime_context
-from hyprial.kernel import HarnessLaunchSpec
+from mobe.core.edge.adapters.harness.codex import CodexAppServerClient
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
+from mobe.identity import compose_worker_child_launch, resolve_agent_runtime_context
+from mobe.kernel import HarnessLaunchSpec
 from tests.daemon.harnesses.providers.test_daemon_provider_login import (
     ACTOR, provider_app as provider_app,
 )
@@ -32,10 +32,10 @@ def test_real_codex_file_selection_does_not_confirm_before_a_response(provider_a
     context = resolve_agent_runtime_context(registry=registry, agent_name=ACTOR,
         harness="codex", cwd=str(workspace), tool_profile=TEST_TOOL_PROFILE)
     channel = build_worker_channel(actor=registry.require(ACTOR).uri, session_ref="native-evidence-test",
-        hyprial_home=app.hyprial_home, state_dir=app.state_dir, runtime_context=context)
+        mobe_home=app.mobe_home, state_dir=app.state_dir, runtime_context=context)
     environment = {"PATH": os.environ["PATH"], "HOME": str(tmp_path / "isolated-user")}
     Path(environment["HOME"]).mkdir(mode=0o700)
-    launch = compose_worker_child_launch(registry=registry, hyprial_home=app.hyprial_home,
+    launch = compose_worker_child_launch(registry=registry, mobe_home=app.mobe_home,
         channel=channel, environ=environment, agent_name=ACTOR, harness="codex")
     proof = launch.native_auth_launch
     assert proof is not None

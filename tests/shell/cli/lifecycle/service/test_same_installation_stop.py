@@ -1,6 +1,6 @@
 """N1: ``daemon stop`` stops a module-form unit by custody, and says when it cannot.
 
-A unit installed as ``<venv>/bin/python -m hyprial.cli daemon run`` is this
+A unit installed as ``<venv>/bin/python -m mobe.cli daemon run`` is this
 installation's even when the CLI computes ``<venv>/bin/python3``: the stop
 goes through the manager, so KeepAlive cannot restart the daemon. A unit that
 is genuinely foreign is not touched; the IPC stop still happens and the
@@ -13,13 +13,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.operations.service import ServiceConfig, ServiceManager
-from hyprial.shell.impl.cli.commands.common import daemon_stop
-from hyprial.shell.impl.cli.commands.daemon import service as service_module
+from mobe.core.app.operations.service import ServiceConfig, ServiceManager
+from mobe.cli.commands.common import daemon_stop
+from mobe.cli.commands.daemon import service as service_module
 
 from .test_stop_routing import DAEMON_PID, ManagerFake, stop_env  # noqa: F401
 
-MODULE_ARGS = ("-m", "hyprial.cli", "daemon", "run")
+MODULE_ARGS = ("-m", "mobe.cli", "daemon", "run")
 
 
 def _manager(tmp_path: Path, executable: Path, platform: str, runner=None) -> ServiceManager:  # type: ignore[no-untyped-def]
@@ -27,7 +27,7 @@ def _manager(tmp_path: Path, executable: Path, platform: str, runner=None) -> Se
         ServiceConfig(
             executable=executable,
             home=tmp_path / "account",
-            hyprial_home=tmp_path / "home",
+            mobe_home=tmp_path / "home",
             state_dir=tmp_path / "state",
             daemon_args=MODULE_ARGS,
         ),

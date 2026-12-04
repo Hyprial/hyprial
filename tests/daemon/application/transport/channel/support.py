@@ -9,12 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.ipc import server as ipc_server
-from hyprial.daemon.impl.application import (
+from mobe.core.edge.api.ipc import server as ipc_server
+from mobe.core.app.application import (
     DaemonApplication,
     _LocalPresence,
 )
-from hyprial.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
@@ -25,7 +25,7 @@ from hyprial.daemon.impl.inbox import (
 )
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
 from tests.support.runtime.environment import UNIT_USER_ID
@@ -206,7 +206,7 @@ def system_notice() -> InboxMessage:
     return InboxMessage(
         message_id="notice-1",
         conversation_id="conversation-1",
-        sender="system:hyprial:node-1",
+        sender="system:mobe:node-1",
         recipient=CANONICAL,
         payload=json.dumps(
             {

@@ -16,12 +16,12 @@ from typing import Any
 
 import pytest
 
-import hyprial.identity as identity
-from hyprial.daemon.impl.service_grants import ServiceGrantService
-from hyprial.daemon.impl.service_grants import models as grant_models
-from hyprial.daemon.impl.service_grants import service as grant_service
-from hyprial.daemon.impl.service_connect import models as connect_models
-from hyprial.kernel import DaemonRequestError, ipc_errors, write_private_file_atomic
+import mobe.identity as identity
+from mobe.core.domain.cells.service_grants import ServiceGrantService
+from mobe.core.domain.cells.service_grants import models as grant_models
+from mobe.core.domain.cells.service_grants import service as grant_service
+from mobe.core.edge.services.service_connect import models as connect_models
+from mobe.kernel import DaemonRequestError, ipc_errors, write_private_file_atomic
 
 from tests.daemon.service_grants.test_service_grants_core import (
     ORG,
@@ -78,7 +78,7 @@ def test_configured_record_with_invalid_routes_is_refused(
     _write_raw_provider(
         harness["home"],
         "configured",
-        {"$schema": "hyprial-model-secret/v2", "values": {"K": SYNTHETIC_SECRET}, "routes": {"K": {"bogus": True}}},
+        {"$schema": "mobe-model-secret/v2", "values": {"K": SYNTHETIC_SECRET}, "routes": {"K": {"bogus": True}}},
     )
     credential = {"entryId": "configured"} if field_name is None else {"entryId": "configured", "fieldName": field_name}
     error = _refused(harness["service"], device="bob/device-b", credential=credential)
@@ -93,7 +93,7 @@ def test_configured_record_without_field_name_requires_one(harness: dict[str, An
         harness["home"],
         "configured",
         {
-            "$schema": "hyprial-model-secret/v1",
+            "$schema": "mobe-model-secret/v1",
             "values": {"K": SYNTHETIC_SECRET},
             "routes": {"K": {"endpoint": "https://models.example.invalid/v1", "protocol": "openai-completions", "vendorId": "deepseek"}},
         },

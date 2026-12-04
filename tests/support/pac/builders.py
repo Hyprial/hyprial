@@ -24,8 +24,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 
 TEST_MACHINE = "test-node"
 

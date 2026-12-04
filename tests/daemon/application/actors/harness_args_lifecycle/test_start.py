@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError, HarnessLaunchSpec, ipc_errors
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError, HarnessLaunchSpec, ipc_errors
 
 from tests.identity.agents.registry.entity.support import (
     _close_test_applications as _close_test_applications,
@@ -140,7 +140,7 @@ def test_explicit_options_override_stored_and_session_updates_preserve_map(
     )
     assert result["ok"] is True
     assert any(
-        "hyprial agent args show|set|clear" in item
+        "mobe agent args show|set|clear" in item
         for item in result["warnings"]
     )
     assert captured[0].args == ("--model", "explicit")

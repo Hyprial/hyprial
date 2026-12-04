@@ -22,13 +22,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.org.network.directory import (
+from mobe.core.domain.cells.kinds.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
     leave_request_admitted,
 )
-from hyprial.daemon.impl.org.network.service import OrgNetworkService
-from hyprial.identity.impl.device import DeviceRecord, write_device_record
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
 
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 

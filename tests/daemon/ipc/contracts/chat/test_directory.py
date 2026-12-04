@@ -5,12 +5,12 @@ from types import SimpleNamespace
 
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
-from hyprial.kernel import project_http_params_schema, validate_method_example_set
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
+from mobe.kernel import project_http_params_schema, validate_method_example_set
 
 
 def test_targets_preserves_hosted_ipc_scope_and_forbids_browser_identity() -> None:
-    bindings = import_module("hyprial.daemon.impl.request_catalog.message.directory").CHAT_DIRECTORY_BINDINGS
+    bindings = import_module("mobe.core.edge.api.request_catalog.message.directory").CHAT_DIRECTORY_BINDINGS
     registry = MethodRegistry.from_bindings(bindings)
     calls: list[dict[str, object]] = []
     rows = [{"targetKind": "agent", "targetUri": "agent:alice:node:worker",
@@ -29,8 +29,8 @@ def test_targets_preserves_hosted_ipc_scope_and_forbids_browser_identity() -> No
     assert spec.mutates is False
     assert spec.retry == "safe"
     assert spec.audience == ("local-operator",)
-    assert spec.params_schema["properties"]["actor"]["x-hyprial-http-forbidden"] is True
-    assert spec.params_schema["properties"]["sessionRef"]["x-hyprial-http-forbidden"] is True
+    assert spec.params_schema["properties"]["actor"]["x-mobe-http-forbidden"] is True
+    assert spec.params_schema["properties"]["sessionRef"]["x-mobe-http-forbidden"] is True
     assert registry.invoke(app, "targets", {
         "kind": "agent", "principal": "forged",
     }) == {"targets": rows}
@@ -44,5 +44,5 @@ def test_targets_preserves_hosted_ipc_scope_and_forbids_browser_identity() -> No
 
 
 def test_targets_examples_validate_against_directory_spec() -> None:
-    directory = import_module("hyprial.daemon.impl.request_catalog.message.directory")
+    directory = import_module("mobe.core.edge.api.request_catalog.message.directory")
     validate_method_example_set(directory.TARGETS_SPEC, directory.TARGETS_EXAMPLES)

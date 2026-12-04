@@ -5,8 +5,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.kernel import subject_cell_id
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.kernel import subject_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE
 
 OWNER = ALICE

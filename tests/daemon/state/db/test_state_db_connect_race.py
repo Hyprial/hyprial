@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.state_db import StateDatabase
+from mobe.core.app.state_db import StateDatabase
 
 
 def _fds_for(path: Path) -> set[int]:

@@ -17,20 +17,20 @@ import pytest
 from jsonschema import Draft202012Validator
 from typer.testing import CliRunner
 
-from hyprial.daemon.impl.request_catalog.agent.provider import (
+from mobe.core.edge.api.request_catalog.agent.provider import (
     AGENT_PROVIDER_BINDINGS,
     AGENT_PROVIDER_DEFAULT_SPEC,
     AGENT_PROVIDER_LOGIN_SPEC,
     AGENT_PROVIDER_LOGOUT_SPEC,
     AGENT_PROVIDER_SPECS,
 )
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY, MethodRegistry
-from hyprial.identity import AgentError
-from hyprial.kernel import DaemonRequestError, export_openapi, ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from hyprial.shell.impl.cli.runtime import entry as cli
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the CLI composition)
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY, MethodRegistry
+from mobe.identity import AgentError
+from mobe.kernel import DaemonRequestError, export_openapi, ipc_errors
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.runtime import entry as cli
+import mobe.cli.runtime.entry  # noqa: F401  (installs the CLI composition)
 from tests.daemon.harnesses.providers.test_daemon_provider_login import (
     ACTOR,
     PAYLOAD,
@@ -163,12 +163,12 @@ def test_http_projection_takes_the_write_profile_not_a_read_only_disguise() -> N
     }
     for name in NAMES:
         operation = document["paths"][f"/daemon/request/{name}"]["post"]
-        assert operation["x-hyprial-mutates"] is True
-        assert operation["x-hyprial-retry"] == "never"
-    assert all(entry["mutates"] for entry in document["x-hyprial-methods"])
+        assert operation["x-mobe-mutates"] is True
+        assert operation["x-mobe-retry"] == "never"
+    assert all(entry["mutates"] for entry in document["x-mobe-methods"])
 
     assert sorted(
-        entry["name"] for entry in document["x-hyprial-methods"]
+        entry["name"] for entry in document["x-mobe-methods"]
     ) == list(NAMES)
 
 
@@ -813,9 +813,9 @@ def test_cli_requests_and_outputs_are_unchanged_through_the_binding(
     (operator / ".claude").mkdir(parents=True)
     (operator / ".claude" / ".credentials.json").write_bytes(PAYLOAD)
     monkeypatch.setenv("HOME", str(operator))
-    monkeypatch.delenv("HYPRIAL_WORKER_ACTOR", raising=False)
+    monkeypatch.delenv("MOBE_WORKER_ACTOR", raising=False)
     monkeypatch.setattr(
-        _cli_get_services(), "require_initialized_hyprial_home", lambda: None
+        _cli_get_services(), "require_initialized_mobe_home", lambda: None
     )
     calls: list[tuple[str, object]] = []
 
@@ -850,7 +850,7 @@ def test_cli_requests_and_outputs_are_unchanged_through_the_binding(
     seeded_payload = json.loads(seeded.stdout)
     assert seeded_payload["default"]["provider"] == "claude"
     assert seeded_payload["revoke"] == (
-        f"hyprial agent provider logout claude --actor {ACTOR}"
+        f"mobe agent provider logout claude --actor {ACTOR}"
     )
     assert "test-only" not in seeded.stdout + seeded.stderr
 
@@ -908,14 +908,14 @@ def test_openapi_projection_carries_no_example_secret_values() -> None:
 def test_published_login_and_logout_success_params_replay_through_the_real_handler(
     provider_app: Any,
 ) -> None:
-    from hyprial.daemon import daemon_openapi
+    from mobe.daemon import daemon_openapi
 
     document = daemon_openapi()
-    declarations = {entry["name"]: entry for entry in document["x-hyprial-methods"]}
+    declarations = {entry["name"]: entry for entry in document["x-mobe-methods"]}
     login_operation = declarations["agent.provider.login"]
     login = next(
         case
-        for case in login_operation["x-hyprial-examples"]
+        for case in login_operation["x-mobe-examples"]
         if case["kind"] == "success"
     )
     params = login["params"]
@@ -932,7 +932,7 @@ def test_published_login_and_logout_success_params_replay_through_the_real_handl
     logout_operation = declarations["agent.provider.logout"]
     logout = next(
         case
-        for case in logout_operation["x-hyprial-examples"]
+        for case in logout_operation["x-mobe-examples"]
         if case["kind"] == "success"
     )
     removed = METHOD_REGISTRY.invoke(

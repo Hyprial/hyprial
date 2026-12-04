@@ -2,15 +2,15 @@
 
 Decision record (S2, 2026-11-21):
 - Every safety guard in acceptance plan section 3.3 has dedicated negative
-  coverage: missing/non-1 ``HYPRIAL_NETWORK_ISOLATED``, missing ``--home`` /
-  ignored ``HYPRIAL_HOME``, default/real/simulated HOME paths, symlink targets,
+  coverage: missing/non-1 ``MOBE_NETWORK_ISOLATED``, missing ``--home`` /
+  ignored ``MOBE_HOME``, default/real/simulated HOME paths, symlink targets,
   and pre-existing ``settings.json``, device record, or marker files.
-- Tests allocate scratch directories under ``hyprial_test_tmp_root()`` rather
+- Tests allocate scratch directories under ``mobe_test_tmp_root()`` rather
   than pytest's ``tmp_path`` so they work even when a remote runner sets
   ``TMPDIR`` inside a checkout under the caller's real HOME.
 - The live-daemon contract test starts a real isolated ``DaemonProcess`` and
-  ``running_http`` over a prepared home (without ``HYPRIAL_OWNER`` or
-  ``HYPRIAL_NODE_ID`` overrides) and proves that ``onboarding.status`` projects
+  ``running_http`` over a prepared home (without ``MOBE_OWNER`` or
+  ``MOBE_NODE_ID`` overrides) and proves that ``onboarding.status`` projects
   ``authenticated=True``, ``deviceReady=True``, and ``initialized=True``, and
   that ``onboarding.firstRun.skip`` transitions ``firstRun`` to ``recorded``
   with ``skipped=True``. If product readiness rules change, this test fails.
@@ -27,8 +27,8 @@ import tempfile
 
 import pytest
 
-from hyprial.identity import DeviceRecord, device_record_path, write_device_record
-from hyprial.kernel import daemon_request_once, default_hyprial_home
+from mobe.identity import DeviceRecord, device_record_path, write_device_record
+from mobe.kernel import daemon_request_once, default_mobe_home
 from tests.integration.request_http.conftest import (
     DaemonProcess,
     Isolation,
@@ -37,14 +37,14 @@ from tests.integration.request_http.conftest import (
 )
 from tests.support.gui_home import ReadyHomeError, prepare_ready_home
 from tests.support.gui_home.prepare import MARKER_FILENAME
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 from tests.support.runtime.environment import real_account_home
 
 
 @pytest.fixture
 def isolated_root() -> Path:
     with tempfile.TemporaryDirectory(
-        prefix="gui-home-", dir=hyprial_test_tmp_root()
+        prefix="gui-home-", dir=mobe_test_tmp_root()
     ) as raw:
         yield Path(raw)
 
@@ -53,19 +53,19 @@ def _isolated_env_for(root: Path, home: Path, state: Path, user: Path) -> dict[s
     env = {
         key: value
         for key, value in os.environ.items()
-        if not key.startswith(("HYPRIAL_", "HARNESS_"))
+        if not key.startswith(("MOBE_", "HARNESS_"))
     }
     env.update(
         {
             "HOME": str(user),
-            "HYPRIAL_HOME": str(home),
+            "MOBE_HOME": str(home),
             "HARNESS_STATE_DIR": str(state),
-            "HYPRIAL_NETWORK_ISOLATED": "1",
-            "HYPRIAL_ZENOH_LISTEN": "",
-            "HYPRIAL_ZENOH_CONNECT": "",
-            "HYPRIAL_PEER_DISCOVERY": "0",
-            "HYPRIAL_SERVICE_AUTOINSTALL": "0",
-            "HYPRIAL_DAEMON_AUTOSTART": "0",
+            "MOBE_NETWORK_ISOLATED": "1",
+            "MOBE_ZENOH_LISTEN": "",
+            "MOBE_ZENOH_CONNECT": "",
+            "MOBE_PEER_DISCOVERY": "0",
+            "MOBE_SERVICE_AUTOINSTALL": "0",
+            "MOBE_DAEMON_AUTOSTART": "0",
             "NO_PROXY": "127.0.0.1,localhost,::1",
             "no_proxy": "127.0.0.1,localhost,::1",
         }
@@ -77,23 +77,23 @@ def test_rejects_when_network_isolated_is_unset_or_not_one(
     isolated_root: Path, monkeypatch: pytest.MonkeyPatch
 ):
     target = isolated_root / "isolated-home"
-    monkeypatch.delenv("HYPRIAL_NETWORK_ISOLATED", raising=False)
-    with pytest.raises(ReadyHomeError, match="HYPRIAL_NETWORK_ISOLATED"):
+    monkeypatch.delenv("MOBE_NETWORK_ISOLATED", raising=False)
+    with pytest.raises(ReadyHomeError, match="MOBE_NETWORK_ISOLATED"):
         prepare_ready_home(target, owner="demo-owner")
     assert not target.exists()
 
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "0")
-    with pytest.raises(ReadyHomeError, match="HYPRIAL_NETWORK_ISOLATED"):
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "0")
+    with pytest.raises(ReadyHomeError, match="MOBE_NETWORK_ISOLATED"):
         prepare_ready_home(target, owner="demo-owner")
     assert not target.exists()
 
 
-def test_cli_requires_explicit_home_and_ignores_hyprial_home(isolated_root: Path):
+def test_cli_requires_explicit_home_and_ignores_mobe_home(isolated_root: Path):
     ambient = isolated_root / "ambient-home"
     ambient.mkdir(mode=0o700)
     env = dict(os.environ)
-    env["HYPRIAL_NETWORK_ISOLATED"] = "1"
-    env["HYPRIAL_HOME"] = str(ambient)
+    env["MOBE_NETWORK_ISOLATED"] = "1"
+    env["MOBE_HOME"] = str(ambient)
     completed = subprocess.run(
         [sys.executable, "-m", "tests.support.gui_home", "prepare", "--owner", "demo-owner", "--json"],
         capture_output=True,
@@ -112,11 +112,11 @@ def test_cli_requires_explicit_home_and_ignores_hyprial_home(isolated_root: Path
 def test_rejects_default_home_real_home_simulated_home_and_symlinks(
     isolated_root: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
 
     for forbidden in (
-        default_hyprial_home()[0],
-        Path("~/.hyprial").expanduser(),
+        default_mobe_home()[0],
+        Path("~/.mobe").expanduser(),
         real_account_home(),
         real_account_home() / "gui-home-guard-probe",
     ):
@@ -141,7 +141,7 @@ def test_rejects_default_home_real_home_simulated_home_and_symlinks(
 def test_rejects_existing_settings_device_or_nonempty_dir_and_allows_empty_subdirs(
     isolated_root: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
 
     with_settings = isolated_root / "with-settings"
     with_settings.mkdir(mode=0o700)
@@ -186,9 +186,9 @@ def test_cli_prepare_emits_json_and_refuses_second_run(isolated_root: Path):
     env = {
         key: value
         for key, value in os.environ.items()
-        if not key.startswith(("HYPRIAL_", "HARNESS_"))
+        if not key.startswith(("MOBE_", "HARNESS_"))
     }
-    env["HYPRIAL_NETWORK_ISOLATED"] = "1"
+    env["MOBE_NETWORK_ISOLATED"] = "1"
     first = subprocess.run(
         [
             sys.executable,
@@ -239,7 +239,7 @@ def test_cli_prepare_emits_json_and_refuses_second_run(isolated_root: Path):
 def test_prepared_home_projects_ready_and_records_first_run_skip_on_real_daemon(
     isolated_root: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    monkeypatch.setenv("HYPRIAL_NETWORK_ISOLATED", "1")
+    monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
     home = isolated_root / "home"
     state = isolated_root / "state"
     user = isolated_root / "user"

@@ -20,14 +20,17 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-BOOTSTRAP_MODULES = ("shell.impl.cli.runtime.entry", "daemon.impl.application", "identity.impl.agents.registry")
+BOOTSTRAP_MODULES = ("cli.runtime.entry", "core.app.application", "core.domain.cells.kinds.agent.registry")
+PRE_CORE_BOOTSTRAP_MODULES = ("shell.impl.cli.runtime.entry", "daemon.impl.application", "identity.impl.agents.registry")
 LEGACY_BOOTSTRAP_MODULES = ("cli", "daemon.application", "daemon.owner_migration", "agents.registry")
+BOOTSTRAP_LAYOUTS = (BOOTSTRAP_MODULES, PRE_CORE_BOOTSTRAP_MODULES, LEGACY_BOOTSTRAP_MODULES)
 
 
 def bootstrap_modules(tree):
-    """Select one complete physical source layout; never retry individual imports."""
-    native_entry = Path(tree) / "src/hyprial/shell/impl/cli/runtime/entry.py"
-    return BOOTSTRAP_MODULES if native_entry.is_file() else LEGACY_BOOTSTRAP_MODULES
+    """Select one source layout from the CLI entry path."""
+    source = Path(tree) / "src/mobe"
+    return next((modules for modules in BOOTSTRAP_LAYOUTS[:-1]
+                 if (source / (modules[0].replace(".", "/") + ".py")).is_file()), LEGACY_BOOTSTRAP_MODULES)
 # Per-tree budgets; the whole hosted job has 20 minutes (mock-model-harness-e2e.yml).
 # Each run_bounded may add REAP_TIMEOUT for reaping: at most 150+10+60+10 = 230 s
 # per tree, 460 s for both, plus the census walks and any uninterruptible spawn.
@@ -133,15 +136,15 @@ def in_tree(module):
 preloaded = set(p for p in map(in_tree, list(sys.modules.values())) if p)
 started = time.perf_counter()
 for name in names:
-    provider = os.path.join(tree, 'src', 'hyprial', *name.split('.'))
+    provider = os.path.join(tree, 'src', 'mobe', *name.split('.'))
     candidates = (provider + '.py', os.path.join(provider, '__init__.py'))
     providers = [candidate for candidate in candidates if os.path.isfile(candidate)]
     assert len(providers) == 1, (name, providers)
     expected_source = providers[0]
     assert not os.path.islink(expected_source), expected_source
     assert os.path.commonpath((tree, os.path.realpath(expected_source))) == tree, expected_source
-    importlib.import_module('hyprial.' + name)
-    assert in_tree(sys.modules['hyprial.' + name]) == os.path.realpath(expected_source), name
+    importlib.import_module('mobe.' + name)
+    assert in_tree(sys.modules['mobe.' + name]) == os.path.realpath(expected_source), name
 seconds = time.perf_counter() - started
 loaded = sorted(p for p in map(in_tree, list(sys.modules.values())) if p)
 source_compiled = sorted(p for p in compiled if p.startswith(tree + os.sep))
@@ -149,7 +152,7 @@ cached = [p for p in loaded if os.path.exists(importlib.util.cache_from_source(p
 src = os.path.join(tree, 'src') + os.sep
 bootstrap = {}
 for name in names:
-    origin = in_tree(sys.modules['hyprial.' + name]) or ''
+    origin = in_tree(sys.modules['mobe.' + name]) or ''
     bootstrap[name] = {'origin': origin, 'underSrc': origin.startswith(src),
                        'compiledFromSource': origin in compiled, 'preloaded': origin in preloaded}
 print(json.dumps({
@@ -292,7 +295,7 @@ def warm_tree(tree):
 
     mock-model-harness-e2e builds both venvs with ``uv sync`` (no bytecode) and the isolated
     daemon runs with PYTHONDONTWRITEBYTECODE=1, so each daemon and CLI start re-read
-    and compiled hyprial and its dependencies from source inside its readiness window
+    and compiled mobe and its dependencies from source inside its readiness window
     (task 37735: SIGUSR2 stack in ``get_code`` reading source). This moves that work,
     and one fresh-interpreter import, ahead of every scenario. Best effort: failures
     are recorded and never change a scenario verdict -- except an unconfirmed reap
@@ -357,7 +360,7 @@ def tree_problems(name, report):
         problems.append(f"{name}: probe interpreter flags differ from the daemon's")
     bootstrap = probe.get("bootstrap")
     selected = bootstrap_modules(report["tree"]) if report.get("tree") else next(
-        (core for core in (BOOTSTRAP_MODULES, LEGACY_BOOTSTRAP_MODULES)
+        (core for core in BOOTSTRAP_LAYOUTS
          if isinstance(bootstrap, dict) and set(bootstrap) == set(core)), ()
     )
     if not selected or not isinstance(bootstrap, dict) or set(bootstrap) != set(selected):
@@ -366,7 +369,7 @@ def tree_problems(name, report):
         entry = bootstrap[module]
         if not isinstance(entry, dict) or entry.get("underSrc") is not True \
                 or entry.get("compiledFromSource") is not False or entry.get("preloaded") is not False:
-            problems.append(f"{name}: hyprial.{module} not observed loading as bytecode from {name}/src")
+            problems.append(f"{name}: mobe.{module} not observed loading as bytecode from {name}/src")
     return problems
 
 

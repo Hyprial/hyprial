@@ -2,9 +2,9 @@ import threading
 
 import pytest
 
-from hyprial.kernel import ActorSpec, GenerationScheduler, create_actor_host
-from hyprial.biz.impl.usage import SourceSnapshot
-from hyprial.biz.impl.usage_actor import UsageAuthority
+from mobe.kernel import ActorSpec, GenerationScheduler, create_actor_host
+from mobe.core.app.usage.collection import SourceSnapshot
+from mobe.core.app.usage.actor import UsageAuthority
 
 
 @pytest.fixture

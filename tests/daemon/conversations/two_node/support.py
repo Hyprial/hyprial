@@ -37,11 +37,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.composition.cells.spaces import CellSpaces
-from hyprial.daemon.impl.conversations import ConversationDocuments, RecordEntry, SegmentStore
-from hyprial.daemon.impl.delivery.ports import SOURCE_SENDER_COPY
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.core.app.composition.cells.spaces import CellSpaces
+from mobe.core.domain.messaging.conversations import ConversationDocuments, RecordEntry, SegmentStore
+from mobe.core.domain.messaging.delivery.ports import SOURCE_SENDER_COPY
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from tests.daemon.orgfs.presence.test_orgfs_rebuild_catchup import _Bus, _Presence
 
 OWNER = "user:op"

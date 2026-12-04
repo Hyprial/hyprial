@@ -9,12 +9,12 @@ import pytest
 from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
-from hyprial import __version__
-from hyprial.kernel import CHANNEL_PROTOCOL_VERSION
-from hyprial.daemon.impl import DesiredState, InteractiveSession
-from hyprial.kernel.impl.log import Logger
-from hyprial.daemon.impl.inbox_watch import Heartbeat, Ok
-from hyprial.daemon.impl.mcp import (
+from mobe import __version__
+from mobe.kernel import CHANNEL_PROTOCOL_VERSION
+from mobe.core.app import DesiredState, InteractiveSession
+from mobe.kernel.impl.log import Logger
+from mobe.core.app.inbox_watch import Heartbeat, Ok
+from mobe.core.edge.api.mcp import (
     ClaudeChannelAdapter,
     ClaudeChannelDriver,
     StatelessDaemonProxy,
@@ -172,9 +172,9 @@ async def test_channel_discover_stays_on_handshake_era() -> None:
     from mcp.server.lowlevel import Server as LowlevelServer
     from mcp_types.version import HANDSHAKE_PROTOCOL_VERSIONS
 
-    from hyprial.daemon.impl.mcp.channel.adapter import _install_legacy_discover_handler
+    from mobe.core.edge.api.mcp.channel.adapter import _install_legacy_discover_handler
 
-    server = LowlevelServer("harness-bridge", version=__version__)
+    server = LowlevelServer("mobe", version=__version__)
     _install_legacy_discover_handler(server)
     entry = server.get_request_handler("server/discover")
     assert entry is not None
@@ -198,13 +198,13 @@ async def test_enveloped_discover_then_initialize_succeeds_on_the_channel() -> N
     from mcp.server.lowlevel import Server as LowlevelServer
     from mcp.shared.message import SessionMessage
 
-    from hyprial.daemon.impl.mcp.channel.adapter import (
+    from mobe.core.edge.api.mcp.channel.adapter import (
         _install_legacy_discover_handler,
         channel_initialization_options,
     )
-    from hyprial.daemon.impl.mcp.channel.session import serve_handshake_era
+    from mobe.core.edge.api.mcp.channel.session import serve_handshake_era
 
-    server = LowlevelServer("harness-bridge", version=__version__)
+    server = LowlevelServer("mobe", version=__version__)
     _install_legacy_discover_handler(server)
     to_server_send, to_server_receive = anyio.create_memory_object_stream[Any](16)
     from_server_send, from_server_receive = anyio.create_memory_object_stream[Any](16)
@@ -627,7 +627,7 @@ async def test_read_then_successful_ack_is_the_only_completion_path() -> None:
 
 @pytest.mark.anyio
 async def test_out_of_band_cli_ack_completes_wake_key_and_stops_repush() -> None:
-    """`hyprial message ack` consumes daemon-side; the session's wake key must not orphan."""
+    """`mobe message ack` consumes daemon-side; the session's wake key must not orphan."""
 
     factory = FakeFactory(
         [
@@ -973,6 +973,6 @@ async def test_d2_a_lone_surrogate_is_repaired_and_the_wake_still_goes_out() -> 
 def test_repairs_follow_the_documented_payload_rules(
     params: dict[str, Any], sent: dict[str, Any] | None, problems: tuple[str, ...]
 ) -> None:
-    from hyprial.daemon.impl.mcp.channel.notifier import repair_channel_params
+    from mobe.core.edge.api.mcp.channel.notifier import repair_channel_params
 
     assert repair_channel_params(params) == (sent, problems)

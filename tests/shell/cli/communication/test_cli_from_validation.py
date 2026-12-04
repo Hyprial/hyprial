@@ -1,4 +1,4 @@
-"""``hyprial message send --from`` command-time identity validation.
+"""``mobe message send --from`` command-time identity validation.
 
 The check asks the daemon (``agent.resolve``, the same pipeline as
 ``message.send``) and fails open on any uncertainty: a validator that
@@ -14,11 +14,11 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common.support import CliError
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.commands.message.send as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.support import CliError
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.commands.message.send as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _request_recorder(
@@ -206,8 +206,8 @@ def test_worker_cli_message_commands_forward_only_their_own_session(
     method: str,
 ) -> None:
     calls: list[tuple[str, dict[str, Any]]] = []
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:op:node-1:worker")
-    monkeypatch.setenv("HYPRIAL_WORKER_SESSION_REF", "session-worker")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:op:node-1:worker")
+    monkeypatch.setenv("MOBE_WORKER_SESSION_REF", "session-worker")
     monkeypatch.setattr(
         _cli_support,
         "_daemon_request",
@@ -238,10 +238,10 @@ def test_interactive_carrier_file_is_forwarded_by_send(
     binding_file = tmp_path / "cli-principal.json"
     binding_file.write_text("session-interactive", encoding="utf-8")
     binding_file.chmod(0o600)
-    monkeypatch.setenv("HYPRIAL_AGENT_SESSION", "1")
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:op:node-1:interactive")
-    monkeypatch.delenv("HYPRIAL_WORKER_SESSION_REF", raising=False)
-    monkeypatch.setenv("HYPRIAL_WORKER_SESSION_REF_FILE", str(binding_file))
+    monkeypatch.setenv("MOBE_AGENT_SESSION", "1")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:op:node-1:interactive")
+    monkeypatch.delenv("MOBE_WORKER_SESSION_REF", raising=False)
+    monkeypatch.setenv("MOBE_WORKER_SESSION_REF_FILE", str(binding_file))
     monkeypatch.setattr(
         _cli_support,
         "_daemon_request",
@@ -278,8 +278,8 @@ def test_worker_session_rejects_a_different_from_claim(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls: list[tuple[str, dict[str, Any]]] = []
-    monkeypatch.setenv("HYPRIAL_WORKER_ACTOR", "agent:op:node-1:worker")
-    monkeypatch.setenv("HYPRIAL_WORKER_SESSION_REF", "session-worker")
+    monkeypatch.setenv("MOBE_WORKER_ACTOR", "agent:op:node-1:worker")
+    monkeypatch.setenv("MOBE_WORKER_SESSION_REF", "session-worker")
     monkeypatch.setattr(
         _cli_support,
         "_daemon_request",
@@ -373,10 +373,10 @@ def test_probe_delivery_paths_records_two_tagged_accepts(
             ],
         }
 
-    from hyprial.shell.impl.cli.commands.common.services import get_services
+    from mobe.cli.commands.common.services import get_services
 
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
-    monkeypatch.setattr(get_services(), "_hyprial_home", lambda: tmp_path)
+    monkeypatch.setattr(get_services(), "_mobe_home", lambda: tmp_path)
     monkeypatch.setattr(_cli_owner_1, "_local_operator_identity", lambda: "user:owner")
     result = CliRunner().invoke(
         _cli_root_app,
@@ -391,7 +391,7 @@ def test_probe_delivery_paths_records_two_tagged_accepts(
 
     assert result.exit_code == 0, result.output
     payload = json.loads(result.stdout)
-    assert payload["tag"] == "hyprial-probe"
+    assert payload["tag"] == "mobe-probe"
     assert payload["per_family"]["agent"]["accepted"] is True
     assert payload["per_family"]["user"]["accepted"] is True
     assert set(payload["per_family"]) == {"agent", "user"}

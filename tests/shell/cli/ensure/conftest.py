@@ -16,16 +16,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.kernel import RequestPortError, ipc_errors
-from hyprial.shell.impl.cli.commands.common import support
-from hyprial.shell.impl.cli.commands.common.services import get_services
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from mobe.kernel import RequestPortError, ipc_errors
+from mobe.cli.commands.common import support
+from mobe.cli.commands.common.services import get_services
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 
 @pytest.fixture
 def ensure_env(monkeypatch):
     services = get_services()
-    root = Path(tempfile.mkdtemp(prefix="z4", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="z4", dir=mobe_test_tmp_root()))
     env = SimpleNamespace(
         services=services, requests=[], launches=[], script=[], launch_error=None,
         socket=root / "s.sock", listeners=[],
@@ -56,7 +56,7 @@ def ensure_env(monkeypatch):
     monkeypatch.setattr(support, "daemon_request", fake_request)
     monkeypatch.setattr(services, "_launch_daemon_process", fake_launch)
     monkeypatch.setattr(services, "_socket_path", lambda: env.socket)
-    monkeypatch.setattr(services, "require_initialized_hyprial_home", lambda: None)
+    monkeypatch.setattr(services, "require_initialized_mobe_home", lambda: None)
     try:
         yield env
     finally:

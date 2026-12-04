@@ -1,7 +1,7 @@
 # PyPI 正式发版：只发 stable（2026-12-03）
 
-状态：负责人已同意第 6 节的 D1–D3（Allen，2026-12-03）；O4 随改名设计的 Q3 决定。实现交给后续 session，见第 8 节。
-前置：[Hyprial/mobe#150](https://github.com/Hyprial/mobe/pull/150) 加入了 `pypi-publish.yml` 与占位包 `mobe 0.0.0`；
+状态：负责人已同意第 6 节的 D1–D3（Allen，2026-12-03）；负责人于 2026-12-04 确定 O4/Q3 为 `0.5.5.5`。实现交给后续 session，见第 8 节。
+前置：[#150](https://github.com/Hyprial/mobe/pull/150) 加入了 `pypi-publish.yml` 与占位包 `mobe 0.0.0`；
 [改名设计](product-rename-mobe-2026-12-03.md) 合入并完成改名后，本文的实现才开始。
 
 ## 1. 目标
@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | 轨道是可移动指针（`internal` 随 dev 前进，`nightly` 有 stable 保底） | 只有不可变版本号；没有 npm dist-tag 那样的通道，删除后同名文件不可再传 | 指针语义无法表达 |
 | 构建版本带来源戳 `X.Y.Z+g<sha7>` | 拒绝 PEP 440 local version（`+` 段） | 必须换版本号方案 |
-| 安装器按轨道选择（`HYPRIAL_TRACK=nightly`） | 只能用 `--pre` 区分正式版与预发布，无法区分 nightly 与 internal | 用户无法选轨 |
+| 安装器按轨道选择（`MOBE_TRACK=nightly`） | 只能用 `--pre` 区分正式版与预发布，无法区分 nightly 与 internal | 用户无法选轨 |
 | 每次发布 5 个平台 wheel，实测每个约 20 MB（R2 `nightly` 0.5.5.3.4，2026-12-03） | 项目总容量默认 10 GB | 每天一版 nightly 约 3 个月用尽；internal 随 dev push 更快 |
 
 nightly 可以勉强映射为 `X.Y.Z.devN`，但它会和 stable 共用同一个项目容量；用户一旦带 `--pre` 就会装到它；
@@ -80,14 +80,14 @@ dev ─→ 固定候选 SHA ───┤                  └─→ pypi-publish
   设置负责人为必需审批人；`pypi-publish.yml` 的上传 job 声明 `environment: pypi`。
   这样只有经过审批的 job 能换取上传凭证。PyPI 的 trusted publisher 不能编辑，只能新增绑定 `pypi`
   的 publisher，再删除 `(Any)` 那个。2026-12-03 已完成：负责人建好 environment 并替换了 publisher，
-  工作流声明见 [Hyprial/mobe#153](https://github.com/Hyprial/mobe/pull/153)（合入前 `dev` 上的工作流无法上传）。
+  工作流声明见 [#153](https://github.com/Hyprial/mobe/pull/153)（合入前 `dev` 上的工作流无法上传）。
 - **D3** 从 PyPI 安装的用户没有安装器写下的 `install.json` 回执。`mobe daemon upgrade` 与自动升级
   遇到这类安装时只提示 `uv tool upgrade mobe`，不自行切换到 R2 轨道。
-- **O4**（仍待定）第一个正式版本号，随改名设计的 Q3（破坏性版本号）决定。
+- **O4**首个正式版本为 `0.5.5.5`，不可变标签为 `v0.5.5.5`（2026-12-04）。
 
 ## 7. 实施清单
 
-- [ ] 改名合入（`hyprial` → `mobe`，`HYPRIAL_TRACK` → `MOBE_TRACK`）。
+- [x] 产品改名合入；安装器使用 `MOBE_TRACK`。
 - [ ] GitHub 上重建分平台 wheel 构建工作流（5 个原生 runner + manylinux2014 镜像）；stable 构建不加 `+g`（D1）。
 - [ ] GitHub 上重建 `release-tag` 与 stable Release 发布（原工作流在已归档的 Forgejo 上）。
 - [ ] 安装器、`SHA256SUMS` 解析与升级逻辑接受不带 `+g` 的 stable 文件名，并有测试（D1）。
@@ -99,9 +99,8 @@ dev ─→ 固定候选 SHA ───┤                  └─→ pypi-publish
 
 ## 8. 交接给后续 session
 
-- 本文 D1–D3 已定，实现前不必再问。O4 未定：实现不依赖它，但第一次正式上传前必须定。
-- 开工前检查改名是否已合入 `dev`（[Hyprial/mobe#152](https://github.com/Hyprial/mobe/pull/152)）。
-  未合入时只能做与名字无关的部分，不要用 `hyprial` 名字写新的发布代码。
+- 本文 D1–D3 已定，实现前不必再问。O4 已定为 `0.5.5.5`。
+- 产品改名已合入，见 [PR #152](https://github.com/Hyprial/mobe/pull/152)。
 - D2 已完成。session 的 `gh api` 不能读写 environments；需要改 environment 时交给负责人。
 - 占位包 `mobe 0.0.0` 已于 2026-12-03 上传（run `47131650153`，记录见 `release-rules.md` 的 PyPI 小节），
   `target: placeholder` 保留以备复查，不再上传。

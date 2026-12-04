@@ -1,9 +1,9 @@
-"""``hyprial gui`` with the daemon driver is one Python child (2822, B3).
+"""``mobe gui`` with the daemon driver is one Python child (2822, B3).
 
 Decision: host-serves-daemon-in-process-20261119.  The real command
-``hyprial gui --no-open --json --port 0 --stdin-stop`` runs on an isolated home
+``mobe gui --no-open --json --port 0 --stdin-stop`` runs on an isolated home
 beside the controlled-entry daemon of ``daemon_lifecycle`` (a login commits an
-owner without a network issuer; no ``~/.hyprial``, no real login).  The host
+owner without a network issuer; no ``~/.mobe``, no real login).  The host
 serves the request-http dispatch in its own process, so the launcher has exactly
 one child, the record's ``backend_pid`` is null and its ``backend_endpoint``
 empty, and the runtime directory never holds ``server.json``,
@@ -33,7 +33,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from hyprial.kernel import process_birth_identity
+from mobe.kernel import process_birth_identity
 import pytest
 
 from tests.integration.daemon_lifecycle.conftest import pytestmark  # noqa: F401
@@ -50,12 +50,12 @@ FORBIDDEN = {"server.json", "frontend-authority.json", "request-http.json", "req
 SHIM = r'''
 import sys
 from pathlib import Path
-from hyprial.shell.impl.gui.install import launch, resources
+from mobe.gui.install import launch, resources
 
 assets = Path(sys.argv.pop(1))
 launch.installed_asset_root = lambda: assets
 resources.installed_asset_root = lambda: assets
-from hyprial.cli import main
+from mobe.cli import main
 
 sys.exit(main())
 '''
@@ -190,10 +190,10 @@ def post(origin: str, path: str, body: dict[str, Any], headers: dict[str, str]) 
 def session_headers(opened: dict[str, Any], cookies: str) -> dict[str, str]:
     return {
         "Cookie": cookies,
-        "X-Hyprial-View": str(opened["view"]),
-        "X-Hyprial-Generation": str(opened["generation"]),
-        "X-Hyprial-Csrf": str(opened["csrf"]),
-        "X-Hyprial-Catalog-Digest": str(opened["catalog"]["digest"]),
+        "X-Mobe-View": str(opened["view"]),
+        "X-Mobe-Generation": str(opened["generation"]),
+        "X-Mobe-Csrf": str(opened["csrf"]),
+        "X-Mobe-Catalog-Digest": str(opened["catalog"]["digest"]),
     }
 
 
@@ -220,7 +220,7 @@ def test_gui_is_one_python_child_and_the_daemon_is_untouched(lifecycle) -> None:
         assert alive(frontend) and frontend != daemon.pid
         launcher = gui.process.pid
         assert children_of(launcher) == [frontend]
-        assert "hyprial.shell.impl.gui.host" in processes()[frontend][1]
+        assert "mobe.gui.host" in processes()[frontend][1]
         assert children_of(frontend) == []
         runtime = Path(record["handoff_path"]).parent
         assert not {path.name for path in runtime.iterdir()} & FORBIDDEN, sorted(path.name for path in runtime.iterdir())

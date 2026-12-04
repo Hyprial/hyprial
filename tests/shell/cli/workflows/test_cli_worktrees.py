@@ -15,11 +15,11 @@ from unittest import mock
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-import hyprial.shell.impl.cli.commands.workflow.internal.worktrees as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+import mobe.cli.commands.workflow.internal.worktrees as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 _COMMIT_S = 1577934245  # 2020-01-02T03:04:05Z
@@ -245,7 +245,7 @@ def _pin_git_touch(tree: Path, seconds: int) -> None:
 @contextmanager
 def _cli_environment():
     """A daemon preview and a ready home: the scan itself must not need either."""
-    with mock.patch.object(_cli_get_services(), "require_initialized_hyprial_home", lambda: None), mock.patch.object(
+    with mock.patch.object(_cli_get_services(), "require_initialized_mobe_home", lambda: None), mock.patch.object(
         _cli_support,
         "_daemon_request",
         lambda *args, **kwargs: {

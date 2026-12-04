@@ -48,13 +48,13 @@ desired-state references keep keying on it, and a rename changes none of them.
 | `org.network` `self` | `deviceUid` (null before device identity is provisioned) |
 | `org.network` directory rows | `deviceUid` when the row carries one (see `contract/org-network/README.md`) |
 
-`--json` output keeps every existing key. The human views of `hyprial agent
-list` and `hyprial agent rename` head each agent row with `display(a.<id>)`:
+`--json` output keeps every existing key. The human views of `mobe agent
+list` and `mobe agent rename` head each agent row with `display(a.<id>)`:
 the display name (else the actor) followed by the agent id in parentheses;
 a legacy record without an id shows the display name alone.
 
 Not applied (explicit N/A): `top.snapshot` rows and the human view of
-`hyprial agent top`. Those rows are actor-status rows (connectors,
+`mobe agent top`. Those rows are actor-status rows (connectors,
 interactive sessions, presence actors and registered agents) built by
 `daemon/impl/operations/top.py`; they carry `actor` (the agent's address,
 which is the `a.<id>` URI once id-form minting is on) and `name`, and no
@@ -67,7 +67,7 @@ The forwarding membership roster is N/A as well; see
 
 ## Rename
 
-`hyprial agent rename <name|a.id|uri> <new-display-name>` calls the daemon
+`mobe agent rename <name|a.id|uri> <new-display-name>` calls the daemon
 request method `agent.rename` with `{"name": <target>, "displayName": <new>}`
 and answers `{"ok": true, "agent": <agent row>}`. The target may be the actor,
 the current display name, the `a.` id or an agent URI. Renaming to the actor

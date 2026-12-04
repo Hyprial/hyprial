@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.registry import MethodRegistry
-from hyprial.kernel import DaemonRequestError, export_catalog
-from hyprial.shell.impl.request_http import server as server_module
+from mobe.core.edge.api.request_catalog.registry import MethodRegistry
+from mobe.kernel import DaemonRequestError, export_catalog
+from mobe.core.edge.api.request_http import server as server_module
 from tests.shell.request_http.test_server import _config, _fake, _http
 
 from .helpers import declaration

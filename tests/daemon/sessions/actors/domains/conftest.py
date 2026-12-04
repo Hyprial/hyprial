@@ -28,7 +28,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from hyprial.identity.impl.agents import AgentRegistry
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
 
 
 @pytest.fixture(autouse=True)

@@ -21,14 +21,14 @@ from typing import Any
 import jsonschema
 import pytest
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.gui.host import app, config, envelope, session, upstream
-from hyprial.shell.impl.gui.host.web import devtools
+from mobe.kernel import ipc_errors
+from mobe.gui.host import app, config, envelope, session, upstream
+from mobe.gui.host.web import devtools
 from tests.shell.gui.host.support import GRANT, FakeUpstream, catalog_payload, host_config, ready_payload, run_gateway
 
 ROOT = Path(__file__).resolve().parents[4]
 CORPUS: dict[str, Any] = json.loads((ROOT / "contract/gui-session/gui-session.v1.json").read_text())
-HOST_SOURCE = ROOT / "src/hyprial/shell/impl/gui/host"
+HOST_SOURCE = ROOT / "src/mobe/gui/host"
 STATIC_ONLY = {(404, "NOT_FOUND")}
 
 
@@ -202,17 +202,17 @@ def test_the_corpus_examples_validate_against_its_own_schemas(schema: str, examp
 
 def test_live_session_status_logout_and_failure_responses_validate_against_the_corpus() -> None:
     async def scenario(gateway: Any) -> dict[str, Any]:
-        opened = await gateway.open(headers={"x-hyprial-session-contract": "1"})
-        control = next(p for p in opened.cookies.split("; ") if p.startswith("hyprial_gui_control="))
+        opened = await gateway.open(headers={"x-mobe-session-contract": "1"})
+        control = next(p for p in opened.cookies.split("; ") if p.startswith("mobe_gui_control="))
         status = await gateway.call(
             "/daemon/session/status",
             method="POST",
             body={},
-            headers={"cookie": control, "x-hyprial-view": str(opened.session["view"])},
+            headers={"cookie": control, "x-mobe-view": str(opened.session["view"])},
         )
         denied = await gateway.call("/daemon/readyz", headers={"origin": "http://evil.example"})
         method_denied = await gateway.call(
-            "/daemon/request/agent.list", method="POST", body={}, headers={"cookie": "", "x-hyprial-view": "v"}
+            "/daemon/request/agent.list", method="POST", body={}, headers={"cookie": "", "x-mobe-view": "v"}
         )
         logout = await gateway.call(
             "/daemon/session/logout", method="POST", body={}, headers=opened.headers()
@@ -275,7 +275,7 @@ def test_live_developer_responses_validate_against_the_corpus() -> None:
             devtools.ATTACH_PATH,
             method="POST",
             body={},
-            headers={"cookie": opened.cookies, "x-hyprial-view": str(opened.session["view"])},
+            headers={"cookie": opened.cookies, "x-mobe-view": str(opened.session["view"])},
         )
         refused = await gateway.call(devtools.ATTACH_PATH, method="POST", body={})
         health = await gateway.call(app.HEALTH_PATH)

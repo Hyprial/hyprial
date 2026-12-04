@@ -38,9 +38,9 @@ import json
 import time
 from typing import Any
 
-from hyprial.daemon.impl.delivery import WOULD_SUPPRESS_EVENT, ObserveWakeGate
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.kernel import DISPATCH_MESSAGE_PREFIX
+from mobe.core.domain.messaging.delivery import WOULD_SUPPRESS_EVENT, ObserveWakeGate
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.kernel import DISPATCH_MESSAGE_PREFIX
 from tests.daemon.acceptance.acceptance_support import capture_logs, send
 from tests.support.golden.app import (
     ALPHA,

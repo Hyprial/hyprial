@@ -10,7 +10,7 @@ import tailwindcss from '@tailwindcss/vite';
  *   dev serving and both production artifacts, so -webkit-backdrop-filter and
  *   the ordering of the fixed ≤640 nav rules cannot drift between dev and
  *   build output (targets keep 100dvh native via safari/ios_saf 15.4+).
- * - HYPRIAL_GUI_PARITY=1 (production mode only) defines __HYPRIAL_PARITY__=true
+ * - MOBE_GUI_PARITY=1 (production mode only) defines __MOBE_PARITY__=true
  *   and emits dist-parity for the browser parity gate; the normal build emits
  *   dist with the token false. Dev preview logic is unchanged.
  * - Developer tool layer (PR 4b-G, 2026-11-15): a chunk whose modules all live
@@ -24,8 +24,8 @@ import tailwindcss from '@tailwindcss/vite';
  *   no dev or preview server hook; the dist-parity test artifact does not
  *   carry it. The artifact gate pins the file set and the hashes.
  * - One launch path (2026-11-16): this configuration serves no backend. The
- *   Python session host (src/hyprial/shell/impl/gui/host) owns /daemon/* and
- *   serves gui/dist, or relays to this dev server for `hyprial gui dev`, so the
+ *   Python session host (src/mobe/gui/host) owns /daemon/* and
+ *   serves gui/dist, or relays to this dev server for `mobe gui dev`, so the
  *   Node daemon-request plugin is gone and /__gui/healthz here reports only the
  *   dataless dev server (dataMode fixture or unavailable, no driver).
  */
@@ -39,7 +39,7 @@ const SWAGGER_UI_FILES = ['swagger-ui-bundle.js', 'swagger-ui.css', 'LICENSE', '
 
 function swaggerUiAssetsPlugin(): Plugin {
   return {
-    name: 'hyprial-swagger-ui-assets',
+    name: 'mobe-swagger-ui-assets',
     apply: 'build',
     generateBundle() {
       for (const name of SWAGGER_UI_FILES) {
@@ -72,7 +72,7 @@ function guiHealthPlugin(mode: string, dataMode: 'fixture' | 'unavailable'): Plu
     response.setHeader('Cache-Control', 'no-store');
     response.end(JSON.stringify({
       ok: true,
-      service: 'hyprial-gui',
+      service: 'mobe-gui',
       mode,
       dataMode,
       driver: null,
@@ -82,7 +82,7 @@ function guiHealthPlugin(mode: string, dataMode: 'fixture' | 'unavailable'): Plu
   };
 
   return {
-    name: 'hyprial-gui-health',
+    name: 'mobe-gui-health',
     configureServer(server) {
       server.middlewares.use(handler);
     },
@@ -93,10 +93,10 @@ function guiHealthPlugin(mode: string, dataMode: 'fixture' | 'unavailable'): Plu
 }
 
 export default defineConfig(({ mode }) => {
-  const devPreview = mode === 'development' && process.env.HYPRIAL_GUI_DEV_PREVIEW === '1';
-  const parityRequested = process.env.HYPRIAL_GUI_PARITY === '1';
+  const devPreview = mode === 'development' && process.env.MOBE_GUI_DEV_PREVIEW === '1';
+  const parityRequested = process.env.MOBE_GUI_PARITY === '1';
   if (parityRequested && mode !== 'production') {
-    throw new Error('HYPRIAL_GUI_PARITY requires the production build mode');
+    throw new Error('MOBE_GUI_PARITY requires the production build mode');
   }
   const parityBuild = parityRequested;
   const dataMode = devPreview ? 'fixture' : 'unavailable';
@@ -129,8 +129,8 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
     },
     define: {
-      __HYPRIAL_DEV_PREVIEW__: JSON.stringify(devPreview),
-      __HYPRIAL_PARITY__: JSON.stringify(parityBuild),
+      __MOBE_DEV_PREVIEW__: JSON.stringify(devPreview),
+      __MOBE_PARITY__: JSON.stringify(parityBuild),
     },
     plugins: [
       tailwindcss(),

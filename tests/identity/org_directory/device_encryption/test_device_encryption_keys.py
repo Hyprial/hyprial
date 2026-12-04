@@ -14,7 +14,7 @@ import hashlib
 import pytest
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
 
-from hyprial.identity.impl.org_directory.models import DirectoryDevice
+from mobe.core.domain.cells.kinds.org.org_directory.models import DirectoryDevice
 
 PUBLIC_KEY = base64.b64encode(bytes(range(32))).decode("ascii")
 KEY_ID = "x25519:" + hashlib.sha256(bytes(range(32))).hexdigest()[:32]
@@ -69,7 +69,7 @@ def test_the_key_id_must_be_the_digest_of_the_published_public_key() -> None:
 
 
 def test_a_store_generated_pair_is_accepted() -> None:
-    from hyprial.identity.impl.user_key.encryption.crypto import generate
+    from mobe.core.domain.cells.kinds.user.user_key.encryption.crypto import generate
 
     key_id, public_key, _private = generate()
     device = DirectoryDevice.from_record(

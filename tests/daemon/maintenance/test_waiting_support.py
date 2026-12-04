@@ -15,9 +15,9 @@ import pytest
 from tests.support.runtime import waiting_support
 from tests.support.runtime.waiting_support import Budget, VacuousWait, WaitTimeout, assert_absent_while, await_recorded, ensure_reached, wait_until
 
-IPC = "hyprial.daemon.impl.ipc.server._IPC_CLIENT_IDLE_TIMEOUT"
-DEADLINE = "hyprial.kernel.impl.contracts.daemon.lifecycle_budgets.LIFECYCLE_OPERATION_DEADLINE_SECONDS"
-MARGIN = "hyprial.kernel.impl.contracts.daemon.lifecycle_budgets.LIFECYCLE_WAIT_MARGIN_SECONDS"
+IPC = "mobe.core.edge.api.ipc.server._IPC_CLIENT_IDLE_TIMEOUT"
+DEADLINE = "mobe.kernel.impl.contracts.daemon.lifecycle_budgets.LIFECYCLE_OPERATION_DEADLINE_SECONDS"
+MARGIN = "mobe.kernel.impl.contracts.daemon.lifecycle_budgets.LIFECYCLE_WAIT_MARGIN_SECONDS"
 
 
 class _FakeClock:
@@ -83,7 +83,7 @@ def test_a_budget_is_derived_from_the_products_own_constant() -> None:
     still fails if ``from_product`` invented the number instead of reading it.
     """
 
-    from hyprial.daemon.impl.ipc import server as application
+    from mobe.core.edge.api.ipc import server as application
 
     budget = Budget.from_product(IPC)
 
@@ -94,7 +94,7 @@ def test_a_budget_is_derived_from_the_products_own_constant() -> None:
 def test_budgets_compose_the_way_the_existing_fix_composed_them() -> None:
     """#609 used deadline + wait margin; the caller still writes no number."""
 
-    from hyprial.kernel.impl.contracts.daemon import lifecycle_budgets
+    from mobe.kernel.impl.contracts.daemon import lifecycle_budgets
 
     budget = Budget.from_product(DEADLINE, MARGIN)
 
@@ -109,17 +109,17 @@ def test_a_renamed_constant_fails_loudly_instead_of_falling_back() -> None:
     """The failure this guards: a rename silently restoring a wall-clock bet."""
 
     with pytest.raises(AttributeError, match="do NOT replace it with a literal"):
-        Budget.from_product("hyprial.daemon.impl.ipc.server._NO_SUCH_BUDGET")
+        Budget.from_product("mobe.core.edge.api.ipc.server._NO_SUCH_BUDGET")
 
 
 def test_a_missing_module_fails_loudly() -> None:
     with pytest.raises(ImportError):
-        Budget.from_product("hyprial.not_a_module.SOMETHING")
+        Budget.from_product("mobe.not_a_module.SOMETHING")
 
 
 def test_a_non_numeric_constant_is_rejected() -> None:
     with pytest.raises(TypeError):
-        Budget.from_product("hyprial.daemon.impl.ipc.server.__name__")
+        Budget.from_product("mobe.core.edge.api.ipc.server.__name__")
 
 
 def test_a_budget_may_not_be_anchored_in_the_test_suite() -> None:
@@ -133,7 +133,7 @@ def test_a_budget_may_not_be_anchored_in_the_test_suite() -> None:
     ties it to the product, so it cannot drift from the product *visibly*.
     """
 
-    with pytest.raises(ValueError, match="not under 'hyprial.'"):
+    with pytest.raises(ValueError, match="not under 'mobe.'"):
         Budget.from_product('tests.daemon.maintenance.test_waiting_support.IPC')
 
 

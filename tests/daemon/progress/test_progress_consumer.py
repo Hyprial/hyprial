@@ -5,10 +5,10 @@ from tests.support.runtime._owned_applications import owned_applications as owne
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.daemon.impl.inbox.tracking.progress import encode_progress_event, ProgressEvent
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.tracking.progress import encode_progress_event, ProgressEvent
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 ACTOR = "agent:op:node-1:requester"
 WORKER = "agent:op:node-1:worker"
@@ -103,7 +103,7 @@ def test_progress_list_returns_structured_events_without_draining(app_context) -
     assert first["ok"] is True
     assert [event["seq"] for event in first["events"]] == [0, 1, 0]
     event = first["events"][1]
-    assert event["schema"] == "hyprial-progress-event/v1"
+    assert event["schema"] == "mobe-progress-event/v1"
     assert event["progressEvent"] is True
     assert event["messageId"] == "progress:delivery-1:1"
     assert event["deliveryId"] == "delivery-1"

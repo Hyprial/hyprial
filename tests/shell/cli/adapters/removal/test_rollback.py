@@ -1,4 +1,4 @@
-"""Rollback: a failed ``hyprial adapter remove`` must be a byte-exact no-op.
+"""Rollback: a failed ``mobe adapter remove`` must be a byte-exact no-op.
 
 Split out of ``test_cli_adapter_remove.py`` (I6-4) to keep that file under the
 structural line limit; the fixtures stay in that module and are imported here.
@@ -23,8 +23,8 @@ def test_rollback_when_desired_state_save_fails(
 ) -> None:
     import pytest
 
-    import hyprial.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from hyprial.daemon.impl import desired_state
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.runtime.agent import desired_state
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -39,7 +39,7 @@ def test_rollback_when_desired_state_save_fails(
 
     with pytest.raises(OSError):
         adapter_registration.remove_lark_gateway(
-            hyprial_home=home, state_dir=home, name="feishu"
+            mobe_home=home, state_dir=home, name="feishu"
         )
 
     assert (home / "channels.json").read_bytes() == before_channels
@@ -53,8 +53,8 @@ def test_rollback_preserves_permission_error_fields_from_desired_state(
     import errno
     import pytest
 
-    import hyprial.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from hyprial.daemon.impl import desired_state
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.runtime.agent import desired_state
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -69,7 +69,7 @@ def test_rollback_preserves_permission_error_fields_from_desired_state(
     monkeypatch.setattr(desired_state.DesiredStateStore, "save", failing_save)
     with pytest.raises(PermissionError) as caught:
         adapter_registration.remove_lark_gateway(
-            hyprial_home=home, state_dir=home, name="feishu"
+            mobe_home=home, state_dir=home, name="feishu"
         )
     assert caught.value.errno == errno.EACCES
     assert caught.value.filename == str(blocked_path)
@@ -82,16 +82,16 @@ def test_rollback_preserves_permission_error_fields_from_desired_state(
 def test_rollback_when_secret_delete_fails(monkeypatch: Any, tmp_path: Path) -> None:
     import pytest
 
-    import hyprial.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from hyprial.identity.impl.agents import AgentRegistry
-    from hyprial.kernel import resolve_node_id
-    from hyprial.daemon.impl.configuration.identity import resolve_node_owner
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.domain.cells.kinds.agent import AgentRegistry
+    from mobe.kernel import resolve_node_id
+    from mobe.core.app.configuration.identity import resolve_node_owner
 
     home = tmp_path / "home"
     _seed_adapter(home)
     _seed_desired_state(home)
     owner = resolve_node_owner()
-    monkeypatch.setenv("HYPRIAL_NODE_ID", "adapter-rollback-fixture")
+    monkeypatch.setenv("MOBE_NODE_ID", "adapter-rollback-fixture")
     machine = resolve_node_id()
     registry = AgentRegistry(home / "agents.sqlite3", owner=owner, machine=machine)
     registry.create("worker")
@@ -112,7 +112,7 @@ def test_rollback_when_secret_delete_fails(monkeypatch: Any, tmp_path: Path) -> 
 
     with pytest.raises(OSError):
         adapter_registration.remove_lark_gateway(
-            hyprial_home=home, state_dir=home, name="feishu"
+            mobe_home=home, state_dir=home, name="feishu"
         )
 
     assert (home / "channels.json").read_bytes() == before_channels
@@ -137,18 +137,18 @@ def test_rollback_after_database_unpin_mutates_then_raises(
 
     import pytest
 
-    import hyprial.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from hyprial.identity.impl.agents import AgentRegistry
-    from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-    from hyprial.daemon.impl.harnesses.runtime.ports import HarnessAdapterRegistrationProjection
-    from hyprial.kernel import resolve_node_id
-    from hyprial.daemon.impl.configuration.identity import resolve_node_owner
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.domain.cells.kinds.agent import AgentRegistry
+    from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
+    from mobe.core.runtime.harness.runtime.ports import HarnessAdapterRegistrationProjection
+    from mobe.kernel import resolve_node_id
+    from mobe.core.app.configuration.identity import resolve_node_owner
 
     home = tmp_path / "home"
     _seed_adapter(home)
     _seed_desired_state(home)
     owner = resolve_node_owner()
-    monkeypatch.setenv("HYPRIAL_NODE_ID", "adapter-rollback-fixture")
+    monkeypatch.setenv("MOBE_NODE_ID", "adapter-rollback-fixture")
     machine = resolve_node_id()
     registry = AgentRegistry(home / "agents.sqlite3", owner=owner, machine=machine)
     registry.create("worker")
@@ -172,7 +172,7 @@ def test_rollback_after_database_unpin_mutates_then_raises(
 
     with pytest.raises(OSError, match="post-removal"):
         adapter_registration.remove_lark_gateway(
-            hyprial_home=home, state_dir=home, name="feishu"
+            mobe_home=home, state_dir=home, name="feishu"
         )
 
     assert (home / "channels.json").read_bytes() == before_channels
@@ -190,9 +190,9 @@ def test_rollback_after_desired_removal_mutates_then_raises(
 
     import pytest
 
-    import hyprial.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from hyprial.daemon.impl.harnesses.runtime.ports import HarnessAdapterRegistrationProjection
-    from hyprial.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.runtime.harness.runtime.ports import HarnessAdapterRegistrationProjection
+    from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -215,7 +215,7 @@ def test_rollback_after_desired_removal_mutates_then_raises(
 
     with pytest.raises(TimeoutError, match="lost harness actor reply"):
         adapter_registration.remove_lark_gateway(
-            hyprial_home=home, state_dir=home, name="feishu"
+            mobe_home=home, state_dir=home, name="feishu"
         )
 
     assert (home / "channels.json").read_bytes() == before_channels
@@ -230,15 +230,15 @@ def test_channels_write_failure_never_mutates_any_registry(
 
     import pytest
 
-    import hyprial.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from hyprial.identity.impl.agents import AgentRegistry
-    from hyprial.daemon.impl.configuration.identity import resolve_node_owner
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.core.domain.cells.kinds.agent import AgentRegistry
+    from mobe.core.app.configuration.identity import resolve_node_owner
 
     home = tmp_path / "home"
     _seed_adapter(home)
     _seed_desired_state(home)
     owner = resolve_node_owner()
-    from hyprial.kernel import resolve_node_id
+    from mobe.kernel import resolve_node_id
 
     machine = resolve_node_id()
     registry = AgentRegistry(home / "agents.sqlite3", owner=owner, machine=machine)
@@ -256,7 +256,7 @@ def test_channels_write_failure_never_mutates_any_registry(
 
     with pytest.raises(OSError, match="channels write"):
         adapter_registration.remove_lark_gateway(
-            hyprial_home=home, state_dir=home, name="feishu"
+            mobe_home=home, state_dir=home, name="feishu"
         )
 
     assert (home / "channels.json").read_bytes() == before_channels
@@ -270,8 +270,8 @@ def test_channels_write_failure_never_mutates_any_registry(
 def test_concurrent_force_add_waits_for_remove_and_keeps_replacement(
     monkeypatch: Any, tmp_path: Path
 ) -> None:
-    import hyprial.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from hyprial.kernel import PersistentConfigStore
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.kernel import PersistentConfigStore
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -294,7 +294,7 @@ def test_concurrent_force_add_waits_for_remove_and_keeps_replacement(
         try:
             remove_result.append(
                 adapter_registration.remove_lark_gateway(
-                    hyprial_home=home, state_dir=home, name="feishu"
+                    mobe_home=home, state_dir=home, name="feishu"
                 )
             )
         except BaseException as error:
@@ -304,7 +304,7 @@ def test_concurrent_force_add_waits_for_remove_and_keeps_replacement(
         try:
             add_result.append(
                 adapter_registration.add_lark_gateway(
-                    hyprial_home=home,
+                    mobe_home=home,
                     name="feishu",
                     app_id="replacement-app",
                     app_secret="replacement-secret",
@@ -346,8 +346,8 @@ def test_rollback_cas_preserves_uncoordinated_replacement(
 ) -> None:
     import pytest
 
-    import hyprial.daemon.impl.bootstrap.adapter_registration as adapter_registration
-    from hyprial.kernel import atomic_json_write
+    import mobe.core.app.bootstrap.adapter_registration as adapter_registration
+    from mobe.kernel import atomic_json_write
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -376,7 +376,7 @@ def test_rollback_cas_preserves_uncoordinated_replacement(
 
     with pytest.raises(adapter_registration.AdapterConfigConflictError) as caught:
         adapter_registration.remove_lark_gateway(
-            hyprial_home=home, state_dir=home, name="feishu"
+            mobe_home=home, state_dir=home, name="feishu"
         )
 
     assert isinstance(caught.value.__cause__, BaseExceptionGroup)

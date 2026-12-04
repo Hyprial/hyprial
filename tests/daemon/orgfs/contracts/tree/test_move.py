@@ -18,9 +18,9 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs import OrgFsError
-from hyprial.identity import DirectoryDevice
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFsError
+from mobe.identity import DirectoryDevice
 
 
 def test_rename_keeps_identity_and_content(orgfs_impl) -> None:

@@ -3,8 +3,8 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.forwarding.controller import ForwardingSidecarController
-from hyprial.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION
+from mobe.core.edge.services.forwarding.controller import ForwardingSidecarController
+from mobe.core.edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION
 
 
 def test_protocol_is_v7():
@@ -34,7 +34,7 @@ def test_membership_rpc_is_correlated_and_preserves_error_code():
 
 @pytest.mark.parametrize('valid', [True, False])
 def test_membership_transport_diagnostics_are_allowlisted(valid):
-    from hyprial.daemon.impl.org.network.ipc import _translate
+    from mobe.core.domain.cells.kinds.org.network.ipc import _translate
     controller = object.__new__(ForwardingSidecarController)
     controller._write_lock = threading.Lock()
     sent = []
@@ -66,7 +66,7 @@ def test_membership_transport_diagnostics_are_allowlisted(valid):
       'source': 'diagnostic-probe'}],
 ])
 def test_per_node_diagnostics_are_preserved(attempts):
-    from hyprial.daemon.impl.forwarding.membership.wire import (
+    from mobe.core.edge.services.forwarding.membership.wire import (
         diagnostic_message, transport_diagnostic,
     )
     detail = {'stage': 'derp', 'cause': 'proxy-rejected', 'proxy': 'configured',
@@ -87,14 +87,14 @@ def test_per_node_diagnostics_are_preserved(attempts):
     'fake-secret',
 ])
 def test_unsafe_per_node_diagnostics_are_rejected(attempt):
-    from hyprial.daemon.impl.forwarding.membership.wire import transport_diagnostic
+    from mobe.core.edge.services.forwarding.membership.wire import transport_diagnostic
     detail = {'stage': 'derp', 'cause': 'proxy-rejected', 'proxy': 'configured',
               'attempts': [attempt]}
     assert transport_diagnostic(detail) is None
 
 
 def test_candidates_use_only_leased_active_roster_and_key_order():
-    from hyprial.daemon.impl.forwarding.membership.projection import candidates
+    from mobe.core.edge.services.forwarding.membership.projection import candidates
     rows = [
         {'owner': 'a', 'deviceId': 'a', 'masterPublic': 'a', 'address': 'addr-a', 'state': 'active'},
         {'owner': 'z', 'deviceId': 'z', 'masterPublic': 'z', 'address': 'addr-z', 'state': 'active'},
@@ -108,7 +108,7 @@ def test_candidates_use_only_leased_active_roster_and_key_order():
 
 def test_candidate_failure_does_not_build_orgfs():
     from types import SimpleNamespace
-    from hyprial.daemon.impl.org.network.ipc import directory_peers_for_app
+    from mobe.core.domain.cells.kinds.org.network.ipc import directory_peers_for_app
     def forbidden():
         pytest.fail('must not construct OrgFS to obtain tailnet candidates')
     app = SimpleNamespace(_forwarding_supervisor=None, _require_orgfs_runtime=forbidden)
@@ -117,7 +117,7 @@ def test_candidate_failure_does_not_build_orgfs():
 
 @pytest.mark.parametrize('key', ['master', 'server'])
 def test_peer_owner_refuses_master_or_server_key_alias(key):
-    from hyprial.daemon.impl.forwarding.membership.projection import owner_for_key
+    from mobe.core.edge.services.forwarding.membership.projection import owner_for_key
     status = {'tailnets': [{'memberReady': True, 'members': [{
         'owner': 'alice', 'deviceId': 'a', 'state': 'active', 'masterPublic': 'master',
         'serverPublic': 'server', 'clientPublicByServer': {'local-server': key}}]}]}
@@ -126,8 +126,8 @@ def test_peer_owner_refuses_master_or_server_key_alias(key):
 
 def test_readiness_diagnostics_are_separate_expiring_and_secret_free(monkeypatch):
     from types import SimpleNamespace
-    from hyprial.daemon.impl.forwarding.membership.projection import public_observation, readiness_for_app
-    from hyprial.daemon.impl.forwarding.membership import projection
+    from mobe.core.edge.services.forwarding.membership.projection import public_observation, readiness_for_app
+    from mobe.core.edge.services.forwarding.membership import projection
     status = {'readiness': {'sidecar': True, 'control': True, 'member': True},
         'tailnets': [{'tailnetId': 's', 'role': 'member', 'memberReady': True,
                      'leaseRemainingSeconds': 10, 'members': [{'address': 'secret', 'masterPublic': 'key'}]}]}

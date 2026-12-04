@@ -11,17 +11,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.common.transport import (
+from mobe.core.edge.adapters.platform.common.transport import (
     NativeMediaDenied,
     SealedNativeMediaAuthority,
 )
-from hyprial.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AuthorizedChatTarget,
     AudienceSnapshot,
     ChatRef,
     freeze_json_v1,
 )
-from hyprial.daemon.impl.adapters.discord import (
+from mobe.core.edge.adapters.platform.discord import (
     DiscordGatewayRuntime,
     DiscordEndpointPolicy,
     DiscordGatewayTransport,
@@ -180,7 +180,7 @@ def _resolution(
     organization_id: str = "org-1",
     generation: int = 3,
 ) -> object:
-    from hyprial.daemon.impl.adapters.contracts import NativeTargetResolution
+    from mobe.core.edge.adapters.platform.contracts import NativeTargetResolution
 
     instance = instance_ref(generation=generation)
     instance = (
@@ -552,7 +552,7 @@ def test_fetch_opens_only_common_sealed_bytes_and_cross_scope_denies(
             assert sealed.sha256 == hashlib.sha256(body).hexdigest()
             assert sealed.media_type == "text/plain"
 
-            from hyprial.daemon.impl.adapters.common.transport import NativeMediaScope
+            from mobe.core.edge.adapters.platform.common.transport import NativeMediaScope
 
             wrong = NativeMediaScope(
                 owner_principal="principal-1",

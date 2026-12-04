@@ -1,4 +1,4 @@
-"""``hyprial org context validate`` — the manual pre-flight for hand edits."""
+"""``mobe org context validate`` — the manual pre-flight for hand edits."""
 from __future__ import annotations
 
 import hashlib
@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.org.document import parse_document
-from hyprial.daemon.impl.org.store import OrgContextStore
+from mobe.core.domain.cells.kinds.org.document import parse_document
+from mobe.core.domain.cells.kinds.org.store import OrgContextStore
 
 ROOT = Path(__file__).resolve().parents[4]
 CORRUPT_ESCAPED = (
@@ -49,7 +49,7 @@ def _environment(home: Path) -> dict[str, str]:
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
     return {
         **os.environ,
-        "HYPRIAL_HOME": str(home),
+        "MOBE_HOME": str(home),
         "HARNESS_STATE_DIR": str(home / "state"),
         "NO_COLOR": "1",
         "TERM": "dumb",
@@ -58,7 +58,7 @@ def _environment(home: Path) -> dict[str, str]:
 
 def _run(home: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", "org", "context", *args, "--json"],
+        [sys.executable, "-m", "mobe.cli", "org", "context", *args, "--json"],
         cwd=ROOT,
         env=_environment(home),
         text=True,
@@ -350,7 +350,7 @@ def test_validate_reports_an_invalid_yaml_date_with_location(tmp_path: Path) -> 
 
 def test_validate_help_names_the_path_preflight_as_format_only(tmp_path: Path) -> None:
     result = subprocess.run(
-        [sys.executable, "-m", "hyprial.cli", "org", "context", "validate", "--help"],
+        [sys.executable, "-m", "mobe.cli", "org", "context", "validate", "--help"],
         cwd=ROOT,
         env=_environment(tmp_path / "home"),
         text=True,
