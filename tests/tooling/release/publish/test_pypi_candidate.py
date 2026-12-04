@@ -73,3 +73,6 @@ def test_candidate_download_is_read_only_but_publish_requires_the_public_release
         assert required in commands
     candidate["permissions"]["actions"] = "write"
     assert job_permission_offenders(flow, path.name)
+    candidate["permissions"]["actions"] = "read"
+    candidate["if"] = "inputs.target == 'candidate'"
+    assert job_permission_offenders(flow, path.name)
