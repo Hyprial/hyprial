@@ -1,4 +1,5 @@
 import threading
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -397,3 +398,43 @@ def test_admission_only_callback_keeps_the_retry_until_acknowledged():
     assert lane.snapshot().outstanding == 1
     assert lane.acknowledge("op", 1) is True
     assert lane.close(1)
+
+
+@pytest.mark.parametrize("workers,fail_index", [(2, 1), (3, 2)])
+def test_constructor_start_failure_closes_lane_and_reaps_started_workers(
+    monkeypatch, workers, fail_index
+):
+    created = []
+    real_start = threading.Thread.start
+
+    def flaky_start(thread):
+        if thread.name.startswith("lane-rollback-"):
+            created.append(thread)
+            if thread.name == f"lane-rollback-{fail_index}":
+                raise RuntimeError("injected worker start failure")
+        real_start(thread)
+
+    monkeypatch.setattr(threading.Thread, "start", flaky_start)
+    with pytest.raises(RuntimeError, match="injected worker start failure"):
+        EffectLane(
+            name="lane-rollback",
+            execute=lambda value: value,
+            complete=lambda event: AdmissionResult.ACCEPTED,
+            workers=workers,
+        )
+    monkeypatch.undo()
+
+    started = [thread for thread in created if thread.ident is not None]
+    assert len(started) == fail_index, "only earlier workers may have started"
+    deadline = time.monotonic() + 2.0
+    for thread in started:
+        thread.join(max(0.0, deadline - time.monotonic()))
+    assert [thread.name for thread in started if thread.is_alive()] == []
+
+    lane = EffectLane(
+        name="lane-after-rollback",
+        execute=lambda value: value,
+        complete=lambda event: AdmissionResult.ACCEPTED,
+        workers=workers,
+    )
+    assert lane.close(1.0) is True
