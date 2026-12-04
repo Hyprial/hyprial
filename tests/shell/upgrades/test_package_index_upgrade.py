@@ -83,7 +83,7 @@ def test_daemon_scheduler_child_records_index_upgrade_hint(
         },
         {"url": "file:///src/mobe", "dir_info": {"editable": True}},
         {
-            "url": "https://github.com/Hyprial/mobe.git",
+            "url": updates.OFFICIAL_GIT_URL,
             "vcs_info": {"vcs": "git", "commit_id": "1" * 40},
         },
     ],
