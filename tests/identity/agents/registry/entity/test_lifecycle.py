@@ -366,7 +366,7 @@ def test_exact_agent_destroy_settlement_retires_pin_on_refused_admission(
     assert events._settlement_reservations == set()
 
 
-def test_concurrent_last_binding_removals_leave_one(tmp_path: Path) -> None:
+def test_concurrent_removals_allow_zero_bindings(tmp_path: Path) -> None:
     from mobe.core.domain.pac.routine.execution.service import RoutineServiceError
 
     app = application(tmp_path)
@@ -400,8 +400,8 @@ def test_concurrent_last_binding_removals_leave_one(tmp_path: Path) -> None:
     for thread in threads:
         thread.join(2.0)
         assert not thread.is_alive()
-    assert sorted(outcomes) == ["ROUTINE_LAST_BINDING", "removed"]
-    assert len(app._routine_service.list()["routines"]) == 1
+    assert sorted(outcomes) == ["removed", "removed"]
+    assert app._routine_service.list()["routines"] == []
 
 
 def test_agent_destroy_settles_bound_routine_before_entity_delete(
