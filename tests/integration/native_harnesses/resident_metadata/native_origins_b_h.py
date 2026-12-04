@@ -25,6 +25,7 @@ NATIVE_ORIGINS_PART = {
     "daemon/impl/composition/cell_observation/wiring.py": ("resident", ("new-module: cell run-state observation (cell slices A-D)",)),
     "core/domain/messaging/interface.py": ("resident", ("public user delivery composition interface",)),
     "core/edge/adapters/storage/user_delivery/interface.py": ("resident", ("public user delivery composition interface",)),
+    "core/edge/services/orgfs_web/webserver/interface.py": ("binding", ("new-module: OrgFS HTTPS public face (#163 item 1)",)),
     "core/edge/adapters/transport/user_delivery/interface.py": ("resident", ("public user delivery composition interface",)),
     "core/domain/messaging/user_delivery/__init__.py": ("resident", ("src/mobe/core/domain/messaging/user_delivery/",)),
     "core/domain/messaging/user_delivery/actor.py": ("resident", ("src/mobe/core/domain/messaging/user_delivery/",)),
