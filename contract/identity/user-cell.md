@@ -26,4 +26,4 @@ when creating a local intent or restoring it from cache.
 The [zero-member document](../../tests/daemon/cells/user/fixtures/zero-member.json)
 and [admission cases](../../tests/daemon/cells/user/fixtures/cases.json) are
 executable examples. Login orchestration, device registration and delivery
-configuration are tracked in [the implementation plan](https://github.com/Hyprial/mobe/pull/147).
+configuration are tracked in implementation plan #147.
