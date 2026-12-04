@@ -16,8 +16,8 @@ from .conftest import KEY_ID, SECRET
 VALID = {
     api.USER_PROVIDER_LOGIN: {"provider": "anthropic", "kind": "api-key", "secret": SECRET},
     api.USER_PROVIDER_LIST: {},
-    api.USER_PROVIDER_LOGOUT: {"keyId": KEY_ID},
-    api.USER_PROVIDER_ROTATE: {"keyId": KEY_ID},
+    api.USER_PROVIDER_LOGOUT: {"provider": "sample", "keyId": KEY_ID},
+
     api.AGENT_PROVIDER_ALLOW: {"agent": "worker", "provider": "anthropic"},
     api.AGENT_PROVIDER_REVOKE: {"agent": "worker", "provider": "anthropic"},
     api.AGENT_PROVIDER_STATUS: {"agent": "worker"},
@@ -85,7 +85,7 @@ def test_interactive_peer_detection_uses_the_real_router_check(app, service):
     _refused(app, api.USER_PROVIDER_LIST, {}, "ipc")
     app.desired_state = SimpleNamespace(load=lambda: SimpleNamespace(interactive_sessions=[]))
     METHOD_REGISTRY.invoke(app, api.USER_PROVIDER_LIST, {}, trusted_message_origin="ipc")
-    assert [name for name, _ in service.calls] == ["list_keys"]
+    assert [name for name, _ in service.calls] == ["list_accounts"]
 
 
 def test_preauthorize_is_callable_directly_and_fails_closed_without_peer_check(tmp_path):

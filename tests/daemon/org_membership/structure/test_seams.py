@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import ast
 import threading
+from collections import Counter
+from importlib.util import resolve_name
 from pathlib import Path
 
 import pytest
@@ -74,16 +76,16 @@ def test_the_daemon_facade_table_and_allowlist_still_agree() -> None:
     assert interface.__getattr__("wait_for_state_ownership") is not None
 
 
-ORG_COMMANDS_ROOT = (
-    Path(__file__).resolve().parents[4]
-    / "src"
-    / "mobe"
-    / "shell"
-    / "impl"
-    / "cli"
-    / "commands"
-    / "org"
-)
+ORG_COMMANDS_ROOT = Path(__file__).resolve().parents[4] / "src/mobe/cli/commands/org"
+
+_MOVED_MEMBER_IMPORTS = Counter({
+    "mobe.core.app.invites.shortlink.ShortLinkUnavailable": 1,
+    "mobe.core.app.invites.shortlink.shorten_invite_link": 1,
+    "mobe.core.app.invites.join.request_join": 1,
+    "mobe.core.app.invites.join.invite_request": 1,
+    "mobe.core.app.invites.pending.InvitePickupError": 1,
+    "mobe.core.app.invites.pending.run_pending": 1,
+})
 
 
 def test_the_org_subpackages_own_the_bodies_the_group_only_registers() -> None:
@@ -120,20 +122,25 @@ def test_the_org_subpackages_own_the_bodies_the_group_only_registers() -> None:
 
 
 def test_the_extracted_org_command_modules_import_no_backend_module() -> None:
-    """The CLI->backend import ledger is per file, so the move adds no edge."""
+    """Guard the extracted files against backend imports beyond the moved invite helpers."""
 
-    backend = {"mobe.kernel", "mobe.identity", "mobe.daemon", "mobe.biz"}
-    for relative in (
-        "context/commands.py",
-        "member/commands.py",
-        "member/render.py",
+    backend = {"mobe.kernel", "mobe.identity", "mobe.daemon", "mobe.biz", "mobe.core"}
+    for relative, entry in (
+        ("context/commands.py", "org_context_validate"),
+        ("member/commands.py", "org_invite"),
+        ("member/render.py", "render_pending"),
     ):
         tree = ast.parse((ORG_COMMANDS_ROOT / relative).read_text(encoding="utf-8"))
+        assert entry in {node.name for node in tree.body if isinstance(node, ast.FunctionDef)}
+        package = f"mobe.cli.commands.org.{Path(relative).parent.name}"
+        imported: Counter[str] = Counter()
         for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and node.module:
-                head = ".".join(node.module.split(".")[:2])
-                assert head not in backend, (relative, node.module)
-            if isinstance(node, ast.Import):
-                for alias in node.names:
-                    head = ".".join(alias.name.split(".")[:2])
-                    assert head not in backend, (relative, alias.name)
+            if isinstance(node, ast.ImportFrom):
+                module = resolve_name("." * node.level + (node.module or ""), package)
+                imported.update(f"{module}.{alias.name}" for alias in node.names)
+            elif isinstance(node, ast.Import):
+                imported.update(alias.name for alias in node.names)
+        if relative == "member/commands.py":
+            imported -= _MOVED_MEMBER_IMPORTS
+        unexpected = sorted(name for name in imported if ".".join(name.split(".")[:2]) in backend)
+        assert not unexpected, (relative, unexpected)

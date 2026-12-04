@@ -160,14 +160,29 @@ def test_join_returns_at_shared_deadline_when_orgfs_never_answers(monkeypatch):
     assert service._join_budget is None
 
 
-def test_join_cli_budget_and_stage_plan_use_stderr(capsys):
+@pytest.mark.parametrize("json_output", [False, True])
+def test_join_cli_budget_and_stage_plan_use_stderr(capsys, json_output):
+    import json
+
+    from mobe.cli.commands.org.member.render import join_progress
     from mobe.core.app.invites.join import request_join
 
     calls = []
     runtime = SimpleNamespace(request=lambda *args, **kwargs: calls.append((args, kwargs)))
-    request_join(runtime, "secret-invite", json_output=True)
+    request_join(
+        runtime,
+        "org.join",
+        {"link": "secret-invite"},
+        announce=join_progress(json_output=json_output),
+    )
     assert calls == [(("org.join", {"link": "secret-invite"}), {"timeout": 120})]
     captured = capsys.readouterr()
     assert captured.out == ""
-    assert "redeeming" in captured.err and "fetching roster" in captured.err
-    assert "announcing" in captured.err and "secret-invite" not in captured.err
+    message = (
+        "Joining: redeeming invite / fetching roster, then announcing device and bootstrapping "
+        "OrgFS (up to 105s)."
+    )
+    if json_output:
+        assert json.loads(captured.err) == {"event": "org-join", "detail": message}
+    else:
+        assert captured.err == message + "\n"

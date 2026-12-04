@@ -745,7 +745,7 @@ def _local_legacy_binding(app: Any, authority: str | None) -> dict[str, str]:
     if (
         binding is not None
         and binding.owner == _person_name_of(app)
-        and f"user:u.{binding.user_id}" == authority
+        and canonical_user_uri(f"u.{binding.user_id}") == authority
         and binding.issuer == normalize_issuer(issuer)
     ):
         return {binding.owner: authority.removeprefix("user:")}

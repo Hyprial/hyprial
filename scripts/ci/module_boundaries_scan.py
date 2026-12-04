@@ -19,6 +19,8 @@
 #   what counts as "inside" (a class body is module level for bindings, not
 #   for an import). They are kept apart on purpose: merging them would be a
 #   rewrite of two long-standing readers, not a move.
+# - Reconciliation with #112: a fixed literal import in a lazy facade is
+#   provable when every validated export points to that same module.
 """AST readers of the boundary gate: imports, lazy facade shape, node positions, paths.
 
 Loaded by path next to ``check_module_boundaries.py`` (the ``scripts/`` tree
@@ -31,7 +33,7 @@ argument and is otherwise the method it replaces. In file order:
 ``type_checking(audit, source, node)`` -> True under `if TYPE_CHECKING`;
 ``module_level(audit, source, node)`` -> True at module level outside `TYPE_CHECKING`;
 ``deferred(audit, source, node)`` -> True inside a function or lambda body;
-``lazy_call_shape(audit, source, table)`` -> the reflective call of a supported facade, else None;
+``lazy_call_shape(tree, table, table_name, provider_modules)`` -> the reflective call of a supported facade, else None;
 ``dynamic_imports(audit, source)`` -> None (records edges and unknown calls);
 ``literal_source_path(audit, source, node, seen=())`` -> the path a literal expression names, else None.
 """
@@ -163,10 +165,10 @@ def cli_entry_provider(tree: ast.Module) -> dict:
     return {}
 
 
-def lazy_call_shape(audit, source, table: ast.AST, table_name: str) -> ast.Call | None:
-    """Finite, deliberately narrow supported protocol; no generic dataflow."""
-    functions = [n for n in source.tree.body if isinstance(n, ast.FunctionDef) and n.name == "__getattr__"]
-    if len(functions) != 1 or not isinstance(table, ast.Dict):
+def lazy_call_shape(tree: ast.Module, table: ast.Dict, table_name: str, provider_modules: set[str]) -> ast.Call | None:
+    """Prove that a lazy getter loads the declared providers."""
+    functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "__getattr__"]
+    if len(functions) != 1:
         return None
     function = functions[0]
     if len(function.args.args) != 1 or function.args.posonlyargs or function.args.kwonlyargs or function.args.vararg or function.args.kwarg:
@@ -192,7 +194,7 @@ def lazy_call_shape(audit, source, table: ast.AST, table_name: str) -> ast.Call 
     module_var, symbol_var = targets[0], targets[1] if pair_values else public_name
     if len(set([public_name, *targets])) != len(targets) + 1:
         return None
-    reflect_names = {alias.asname or alias.name for item in source.tree.body if isinstance(item, ast.ImportFrom) and item.module == "importlib" for alias in item.names if alias.name == "import_module"}
+    reflect_names = {alias.asname or alias.name for item in tree.body if isinstance(item, ast.ImportFrom) and item.module == "importlib" for alias in item.names if alias.name == "import_module"}
     if body and isinstance(body[0], ast.ImportFrom) and body[0].module == "importlib" and len(body[0].names) == 1 and body[0].names[0].name == "import_module":
         reflect_names = {body.pop(0).names[0].asname or "import_module"}
     if not body or not isinstance(body[0], ast.Assign) or len(body[0].targets) != 1 or not isinstance(body[0].targets[0], ast.Name):
@@ -217,8 +219,12 @@ def lazy_call_shape(audit, source, table: ast.AST, table_name: str) -> ast.Call 
         if not isinstance(value, ast.Call) or not is_name(value.func, "getattr") or len(value.args) != 2 or value.keywords or not is_name(value.args[1], symbol_var):
             return None
         dynamic = value.args[0]
-    if not isinstance(dynamic, ast.Call) or not isinstance(dynamic.func, ast.Name) or dynamic.func.id not in reflect_names or len(dynamic.args) != 1 or dynamic.keywords or not is_name(dynamic.args[0], module_var):
+    if not isinstance(dynamic, ast.Call) or not isinstance(dynamic.func, ast.Name) or dynamic.func.id not in reflect_names or len(dynamic.args) != 1 or dynamic.keywords:
         return None
+    target = dynamic.args[0]
+    if not is_name(target, module_var):
+        if not isinstance(target, ast.Constant) or not isinstance(target.value, str) or provider_modules != {target.value}:
+            return None
     result_var = assignment.targets[0].id
     if body and isinstance(body[0], ast.Assign):
         cache = body.pop(0)

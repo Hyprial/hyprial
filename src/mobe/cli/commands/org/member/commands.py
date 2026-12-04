@@ -18,7 +18,7 @@ from mobe.cli.commands.common.services import get_services
 from collections.abc import Mapping
 from mobe.cli.commands.common.support import JsonObject
 from mobe.cli.output import CliResult, progress
-from mobe.cli.commands.org.member.render import render_pending
+from mobe.cli.commands.org.member.render import join_progress, render_pending
 
 
 def _validated_org(value: str) -> str:
@@ -99,7 +99,10 @@ def _org_join_via_ipc(method: str, link: str, *, json_output: bool) -> None:
         from mobe.core.app.invites.join import request_join
 
         result = request_join(
-            services.runtime, _read_link_argument(link), method=method, json_output=json_output
+            services.runtime,
+            method,
+            {"link": _read_link_argument(link)},
+            announce=join_progress(json_output=json_output),
         )
         if not isinstance(result, dict):
             raise services.CliError(
@@ -222,7 +225,9 @@ def org_pending(
                 services._mobe_home(),
                 accept_all=accept_all,
                 confirm=confirm,
-                request=invite_request(services.runtime, json_output=json_output),
+                request=invite_request(
+                    services.runtime, announce=join_progress(json_output=json_output)
+                ),
             )
         except InvitePickupError as error:
             raise services.CliError(error.code, str(error)) from error

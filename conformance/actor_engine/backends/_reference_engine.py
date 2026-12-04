@@ -1,4 +1,11 @@
 # Decision record (file header; no inline comments by repository rule):
+# - spawn_pool publishes the record before Pool.start; a partial start
+#   failure marks the pool STOPPED under the engine lock, then this method
+#   drops the record and reap_started joins only started threads with the
+#   lock released, so a later shutdown never joins an unstarted courier
+#   (2026-12-04). The exact wait/join call surface of this file is pinned by
+#   tests/tooling/architecture/limits/test_unbounded_waits.py.
+# mobe-unbounded-wait-allow: wait - idle actor and timer threads release the engine lock and recheck state on mailbox, restart, timer or stop notifications
 # - Serial actors: one daemon thread per actor serves the mailbox, runs the
 #   restart delay, calls the factory on restart and performs stop
 #   confirmation, so every per-actor transition is ordered by construction
@@ -252,10 +259,16 @@ class Engine:
         handlers = [self._build_first(worker_handler_factory) for _ in range(pool_size)]
         actor_id = uuid.uuid4().hex
         pool = Pool(self, actor_id, name, handlers, capacity, dead_letter_sink, event_sink, float(retry_interval))
-        with self._lock:
-            self._require_spawnable()
-            self._records[actor_id] = pool
-            pool.start()
+        try:
+            with self._lock:
+                self._require_spawnable()
+                self._records[actor_id] = pool
+                pool.start()
+        except BaseException:
+            with self._lock:
+                self._records.pop(actor_id, None)
+            pool.reap_started()
+            raise
         return actor_id
 
     def tell(self, actor_id: str, name: str, command: object) -> int:
