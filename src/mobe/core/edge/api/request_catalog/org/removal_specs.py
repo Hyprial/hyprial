@@ -254,6 +254,16 @@ _REMOVAL_RESULT = {
     "additionalProperties": False,
 }
 
+_REMOVE_RESULT = {
+    **_REMOVAL_RESULT,
+    "properties": {
+        **_REMOVAL_RESULT["properties"],
+        "selectedDeviceIds": {"type": "array", "items": _ORG, "minItems": 1},
+        "remainingDeviceIds": {"type": "array", "items": _ORG},
+        "membershipAction": {"const": "preserved"},
+    },
+}
+
 _DELETE_RESULT = {
     "type": "object",
     "properties": {
@@ -459,7 +469,7 @@ ORG_REMOVE_SPEC = MethodSpec(
     name="org.remove",
     owner="daemon.org",
     params_schema=_REMOVE_PARAMS,
-    result_schema=_REMOVAL_RESULT,
+    result_schema=_REMOVE_RESULT,
     errors=_REMOVAL_ERRORS,
     mode="unary",
     mutates=True,

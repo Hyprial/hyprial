@@ -58974,6 +58974,9 @@
                     "expectedRevision": {
                       "type": "integer"
                     },
+                    "membershipAction": {
+                      "const": "preserved"
+                    },
                     "operationId": {
                       "type": "string"
                     },
@@ -59005,6 +59008,13 @@
                     },
                     "reason": {
                       "type": "string"
+                    },
+                    "remainingDeviceIds": {
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "type": "array"
                     },
                     "result": {
                       "type": "object"
@@ -59109,6 +59119,14 @@
                     },
                     "role": {
                       "type": "string"
+                    },
+                    "selectedDeviceIds": {
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "type": "array"
                     },
                     "spaceId": {
                       "minLength": 1,
@@ -135620,6 +135638,9 @@
           "expectedRevision": {
             "type": "integer"
           },
+          "membershipAction": {
+            "const": "preserved"
+          },
           "operationId": {
             "type": "string"
           },
@@ -135651,6 +135672,13 @@
           },
           "reason": {
             "type": "string"
+          },
+          "remainingDeviceIds": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
           },
           "result": {
             "type": "object"
@@ -135755,6 +135783,14 @@
           },
           "role": {
             "type": "string"
+          },
+          "selectedDeviceIds": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
           },
           "spaceId": {
             "minLength": 1,
