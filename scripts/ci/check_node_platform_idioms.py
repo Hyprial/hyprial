@@ -3,7 +3,7 @@
 
 Companion of ``check_node_net_apis.py`` (owner 2026-11-21, W1B + R2 lexical
 hardening).  Scans ``.ts`` / ``.mjs`` / ``.js`` / ``.cjs`` files under
-``src/hyprial`` (excluding ``_gui`` and ``node_modules``) over a real JS/TS
+``src/mobe`` (excluding ``_gui`` and ``node_modules``) over a real JS/TS
 token stream that strips single-line comments, multi-line block comments, regex
 literals, string literals and non-expression template text while tokenising
 ``${...}`` template interpolations at arbitrary nesting depth:
@@ -24,7 +24,7 @@ literals, string literals and non-expression template text while tokenising
   ``+=``/``&&=``/``||=``/``??=``/..., prefix/postfix ``++``/``--``, prefix
   ``delete``, ``for (process.env.HOME in/of ...)``, ``[process.env.HOME] = ...``,
   ``({ HOME: process.env.HOME } = ...)``).  Windows resolves the user home via
-  ``USERPROFILE`` / ``os.homedir()``, or explicit ``HYPRIAL_HOME``.
+  ``USERPROFILE`` / ``os.homedir()``, or explicit ``MOBE_HOME``.
 
 The baseline ``scripts/ci/node-platform-idioms-baseline.json`` is an only-out
 ``{path: {rule: {count, reason, removal}}}`` count map.  ``--base-ref`` allows
@@ -44,7 +44,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-SCAN_ROOTS = ("src/hyprial",)
+SCAN_ROOTS = ("src/mobe",)
 SUFFIXES = frozenset({".ts", ".mjs", ".js", ".cjs"})
 EXCLUDED_PARTS = frozenset({"_gui", "__pycache__", "node_modules"})
 BASELINE_RELATIVE_PATH = "scripts/ci/node-platform-idioms-baseline.json"
@@ -53,7 +53,7 @@ ENTRY_FIELDS = frozenset({"count", "reason", "removal"})
 RULES: dict[str, tuple[str, str]] = {
     "N001": ("posix-mode-mask", "the Home root gate (umask / protected DACL); no per-file mode check"),
     "N002": ("negative-pid-signal", "child.kill() or the process-tree owner (kernel seam); no POSIX group signal"),
-    "N003": ("bare-home-env", "os.homedir() or an explicit HYPRIAL_HOME (Windows has USERPROFILE)"),
+    "N003": ("bare-home-env", "os.homedir() or an explicit MOBE_HOME (Windows has USERPROFILE)"),
 }
 ADVISORY_RULES: frozenset[str] = frozenset()
 

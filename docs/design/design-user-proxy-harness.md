@@ -4,7 +4,7 @@
 本文只定契约,⛔ 不写实现:`capabilities.py` / `cli.py` / daemon 的现有拒绝是当前的诚实基线,
 保持不动,由后续实施单改。
 
-归属:hyprial-cli-developer(Allen 2026-09-21「this work belongs to hyprial-cli-developer」;
+归属:mobe-cli-developer(Allen 2026-09-21「this work belongs to mobe-cli-developer」;
 2026-09-23「请接手 user-proxy 的工作继续推进」)。现状读数取自 `dev` @ `e448cc55`。
 
 记法:每条结论标 **【已核】**(带文件:行号或可复跑命令)、**【已裁】**(带谁、何时、原话)
@@ -16,18 +16,18 @@
 
 | # | 读数 | 出处 |
 |---|---|---|
-| R1 | `user-proxy` 在合法 harness 集合里 | `src/hyprial/daemon/desired_state.py:35` |
-| R2 | `hyprial agent start user-proxy` 在参数校验阶段拒绝,码 `UNSUPPORTED_CAPABILITY`,文案 `user-proxy handler contract is not defined` | `src/hyprial/cli.py:7452-7456` |
-| R3 | 能力表两行九项全 `unsupported`;`HEADLESS_EXEC` / `WAKE_PUSH` 的 note 即上句 | `src/hyprial/harnesses/capabilities.py:252-278` |
+| R1 | `user-proxy` 在合法 harness 集合里 | `src/mobe/daemon/desired_state.py:35` |
+| R2 | `mobe agent start user-proxy` 在参数校验阶段拒绝,码 `UNSUPPORTED_CAPABILITY`,文案 `user-proxy handler contract is not defined` | `src/mobe/cli.py:7452-7456` |
+| R3 | 能力表两行九项全 `unsupported`;`HEADLESS_EXEC` / `WAKE_PUSH` 的 note 即上句 | `src/mobe/harnesses/capabilities.py:252-278` |
 | R4 | 并发声明 `HarnessConcurrency("sequential", 1)` | `capabilities.py:283-284` |
-| R5 | daemon 在 `ps` 视图里把 `jev` 与 `user-proxy` 归为同一类(脚本型 worker) | `src/hyprial/daemon/application.py:4030` |
+| R5 | daemon 在 `ps` 视图里把 `jev` 与 `user-proxy` 归为同一类(脚本型 worker) | `src/mobe/daemon/application.py:4030` |
 | R6 | 名字随 jev 一起引入,仓内没有设计记录 | `git log origin/dev -S'user-proxy' -- src` ⇒ 仅 `582c35a7`(2026-09-20);`git grep -n user-proxy origin/dev -- docs contract` ⇒ 0 |
-| R7 | 可复用的先例:jev 的 `python_worker` 机制(协议 v1、schema、正/负例 fixture、validator) | `contract/workers/python-worker/`;`src/hyprial/harnesses/python_worker.py`、`_python_worker.py` |
+| R7 | 可复用的先例:jev 的 `python_worker` 机制(协议 v1、schema、正/负例 fixture、validator) | `contract/workers/python-worker/`;`src/mobe/harnesses/python_worker.py`、`_python_worker.py` |
 | R8 | 声明 native/degraded 的机制必须链接到真实实现符号 | `tests/test_harness_capabilities.py:43-104` |
 | R9 | degraded 必须写明丢了什么(硬校验) | `capabilities.py:52-53` |
 | R10 | python_worker 子进程只能**回复**本次投递:结果帧变成回给发送者的 `HarnessResult`,子进程不能发给别人 | `python_worker.py`(result 帧 → `HarnessResult`,`:470-478`);jev 行 `PROACTIVE_SEND: unsupported`(`capabilities.py` jev 行) |
-| R11 | 当前人与人的消息经 squire 转发,落在 `squire/addressing.py` 的 `user:` 路由 → 接收方侍从 adapter 的 owner DM | `src/hyprial/squire/addressing.py:1`(模块 docstring「Receiver-owned `user:` routing over Zenoh and a Squire adapter」) |
-| R12 | 人现在没有 cli 命令读收件箱正文;`hyprial message inbox <actor>`(只读)正在另一张单里加 | `hyprial --help`;PR「feat(cli): hyprial query」(R2 改名) |
+| R11 | 当前人与人的消息经 squire 转发,落在 `squire/addressing.py` 的 `user:` 路由 → 接收方侍从 adapter 的 owner DM | `src/mobe/squire/addressing.py:1`(模块 docstring「Receiver-owned `user:` routing over Zenoh and a Squire adapter」) |
+| R12 | 人现在没有 cli 命令读收件箱正文;`mobe message inbox <actor>`(只读)正在另一张单里加 | `mobe --help`;PR「feat(cli): mobe query」(R2 改名) |
 
 ---
 
@@ -35,7 +35,7 @@
 
 Allen 2026-09-23 原话:
 
-> «user-proxy 的作用是开一条单独的通道,使得用户可以通过 hyprial cli 直接联系用户。他在功能上等价于
+> «user-proxy 的作用是开一条单独的通道,使得用户可以通过 mobe cli 直接联系用户。他在功能上等价于
 > 人类用户在飞书中和别的用户 DM。之前我们都是通过 squire 进行转发,但这样消息容易混乱,因此建立一个
 > 单独的通道接受直发信息»
 >
@@ -46,17 +46,17 @@ Allen 2026-09-23 原话:
 
 据此:
 
-- user-proxy 是**一个 agent**,每个人一个(替这个人收发);它的程序是 hyprial **打包的**转发程序,
+- user-proxy 是**一个 agent**,每个人一个(替这个人收发);它的程序是 mobe **打包的**转发程序,
   ⛔ 不是用户自带的程序。
 - 它有**自己的**飞书 adapter 通道,⛔ 不与 squire 或其它 agent 共用。
 - 方向一:别人(agent 或人)发给这个人的 user-proxy ⇒ 转发程序把消息送进这个人的飞书 DM,并标明来自谁。
 - 方向二:这个人在那个 DM 里回复 ⇒ 转发程序把它发出去;**这个人必须写明回给谁**(代价,已裁)。
-- 人不开飞书时,用 `hyprial message inbox <user-proxy>` 看(R12)。
+- 人不开飞书时,用 `mobe message inbox <user-proxy>` 看(R12)。
 
 ## 2. 谁运行转发程序 —— 【提议 · 待 Allen 过目】
 
 daemon 起的子进程,与 jev 同一套 `python_worker` 机制(R7):生命周期、重启预算、custody 全在父进程。
-程序是打包的(与 jev 一样随 hyprial 发版),因此就绪帧可以像 jev 一样**校验 `scriptSha256`**。
+程序是打包的(与 jev 一样随 mobe 发版),因此就绪帧可以像 jev 一样**校验 `scriptSha256`**。
 用户自起进程、远端端点两种形态不做(第 9 节)。
 
 ## 3. 缺的那一块:转发需要"发给别人" —— 【提议 · 待 Allen 过目】
@@ -85,8 +85,8 @@ CRLF、未知版本、未知字段、重复键、非有限数字、超过 8 MiB 
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://hyprial.com/hyprial/user-proxy/v1/protocol.schema.json",
-  "title": "hyprial user-proxy protocol v1 (proposal)",
+  "$id": "https://hyprial.com/mobe/user-proxy/v1/protocol.schema.json",
+  "title": "mobe user-proxy protocol v1 (proposal)",
   "oneOf": [
     {
       "type": "object", "additionalProperties": false,
@@ -189,7 +189,7 @@ validator 接进 `contract/run-all.sh`。
 ## 6. 凭据 —— 【提议】
 
 转发程序本身不调外部服务,**不需要任何凭据**。飞书那一侧的凭据由它专用的 adapter 持有,走现有
-adapter 机制(`hyprial adapter add`),⛔ 不经转发程序。子进程环境白名单不放宽。
+adapter 机制(`mobe adapter add`),⛔ 不经转发程序。子进程环境白名单不放宽。
 
 ## 7. 并发为什么是 1 —— 【已核的依据】
 
@@ -213,7 +213,7 @@ adapter 机制(`hyprial adapter add`),⛔ 不经转发程序。子进程环境�
 
 | 阶段 | 内容 | 为什么不在本阶段 |
 |---|---|---|
-| U0 | `hyprial message inbox <actor>`(只读) | 已单独开单(R12),是 U1 的前置 |
+| U0 | `mobe message inbox <actor>`(只读) | 已单独开单(R12),是 U1 的前置 |
 | U1 | 实施:打包转发程序 + `forward` 帧 + 父进程发送 + 契约目录 + 能力表,解除 `cli.py:7452` 的拒绝 | 等本 spec 过目 |
 | U2 | 每人一个 user-proxy 的开通流程(建 agent、onboard 专用 adapter、pin 入站到该 agent) | 依赖 U1 |
 | U3 | squire 转发路径退役或并存规则 | 需要实际用一段时间再定 |
@@ -225,5 +225,5 @@ adapter 机制(`hyprial adapter add`),⛔ 不经转发程序。子进程环境�
 |---|---|---|
 | user-proxy 的用途与"回复要手动指名" | 已裁 | Allen 2026-09-23(第 1 节原话) |
 | 形态 i、`forward` 帧、`@名字` 标记格式、`FORWARD_TARGET_UNKNOWN` | 提议 | 待 Allen 过目 |
-| 帧信封、custody、并发 1、能力表 | 本 spec 定,实施单可在不改语义下冻结字段名 | hyprial-cli-developer 起草;验收按 e2e-verifier 派单材料第四节 |
+| 帧信封、custody、并发 1、能力表 | 本 spec 定,实施单可在不改语义下冻结字段名 | mobe-cli-developer 起草;验收按 e2e-verifier 派单材料第四节 |
 | 能力表与测试同 PR 的规矩 | 已生效 | `docs/design/design-harness-capability-abstraction.md` + R8 |

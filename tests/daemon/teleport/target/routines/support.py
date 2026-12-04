@@ -50,7 +50,7 @@ from dataclasses import dataclass, field
 
 import yaml
 
-from hyprial.daemon.impl.teleport.protocol import RoutinePayload
+from mobe.daemon.impl.teleport.protocol import RoutinePayload
 
 from ..support import SOURCE_URI, FakeHost, make_service, staged
 

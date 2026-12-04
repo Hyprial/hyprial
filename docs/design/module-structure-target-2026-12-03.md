@@ -3,7 +3,7 @@
 - 日期：2026-12-03
 - 状态：负责人已同意方向，逐条待批；具体实现以源码、契约和测试证据为准
 - 前置：[架构边界与依赖规则](architecture-boundaries-2026-12-03.md)（PR #135）
-- 范围：`src/hyprial/` 的目标包结构、概念到代码的映射、迁移顺序，以及与在途开发线的先后
+- 范围：`src/mobe/` 的目标包结构、概念到代码的映射、迁移顺序，以及与在途开发线的先后
 
 ## 1. 为什么重排
 
@@ -31,7 +31,7 @@
 ## 3. 目标结构
 
 ```text
-src/hyprial/
+src/mobe/
   kernel/              两侧共用的底座：原语、本机 IPC、配置、日志、平台层（manysys）、
                        密码学原语、MethodSpec 与契约类型
   core/                daemon 侧全部；将来可独立成包
@@ -221,7 +221,7 @@ GLOSSARY 中对应条目在各自迁移 PR 中同步更新。
 
 | # | 问题 | 选项 | 定于 |
 |---|---|---|---|
-| Q1 | 交互端目录命名：仓库根已有 `gui/`（TypeScript 网页 UI），`src/hyprial/gui/` 会同名 | `cli/` + `gui/`；`cli/` + `gui_host/`；`shell/{cli,gui}` | 第 8 步前（第 0 步的骨架暂不建交互端） |
+| Q1 | 交互端目录命名：仓库根已有 `gui/`（TypeScript 网页 UI），`src/mobe/gui/` 会同名 | `cli/` + `gui/`；`cli/` + `gui_host/`；`shell/{cli,gui}` | 第 8 步前（第 0 步的骨架暂不建交互端） |
 | Q2 | GUI 会话 host 目前在自己的进程内提供 `request_http`（#2822 单一 Python host）。按 M1，HTTP 入口属于 `core/edge/api`，GUI host 若继续在进程内承载它，就要 import `core` | HTTP 入口回到 daemon 进程，GUI host 只反向代理；或接受 GUI host 依赖 `core/edge/api` 公共面，迁出时一起带走 | 第 4 步前 |
 | Q3 | `biz/service`、各处 `hooks`、`packaging` 的归属 | 迁移到对应步骤时逐项确认 | 各自的迁移步骤 |
 

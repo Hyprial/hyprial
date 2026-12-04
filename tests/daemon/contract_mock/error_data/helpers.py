@@ -1,6 +1,6 @@
 """Synthetic declaration with a genuinely optional error payload."""
 
-from hyprial.kernel import (
+from mobe.kernel import (
     HttpBinding, IdentityBinding, MethodError, MethodExample, MethodExampleError,
     MethodExampleSet, MethodSpec,
 )

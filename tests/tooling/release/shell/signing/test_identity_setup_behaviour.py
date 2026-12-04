@@ -307,12 +307,12 @@ def test_check_with_a_profile_asks_notarytool_and_reports_failure(tmp_path: Path
     host = Host(tmp_path)
     host.make_private()
     assert _import(host, host.developer_id_cert()).returncode == 0
-    good = host.run("check", "--profile", "hyprial-notary")
-    assert good.returncode == 0 and "notary profile hyprial-notary: PASS" in good.stdout
+    good = host.run("check", "--profile", "mobe-notary")
+    assert good.returncode == 0 and "notary profile mobe-notary: PASS" in good.stdout
     xcrun = [call["argv"] for call in host.calls() if call["tool"] == "xcrun"]
-    assert xcrun == [["notarytool", "history", "--keychain-profile", "hyprial-notary"]]
-    bad = host.run("check", "--profile", "hyprial-notary", extra={"FAKE_FAIL": "notarytool"})
-    assert bad.returncode == 1 and "notary profile hyprial-notary: FAIL" in bad.stdout
+    assert xcrun == [["notarytool", "history", "--keychain-profile", "mobe-notary"]]
+    bad = host.run("check", "--profile", "mobe-notary", extra={"FAKE_FAIL": "notarytool"})
+    assert bad.returncode == 1 and "notary profile mobe-notary: FAIL" in bad.stdout
 
 
 def test_check_with_no_identity_fails(tmp_path: Path) -> None:
@@ -335,10 +335,10 @@ def test_check_is_read_only(tmp_path: Path) -> None:
 
 def test_notary_wraps_store_credentials_and_takes_no_password(tmp_path: Path) -> None:
     host = Host(tmp_path)
-    result = host.run("notary", "--profile", "hyprial-notary", "--apple-id", "dev@example.invalid", "--team-id", "ABCDE12345")
+    result = host.run("notary", "--profile", "mobe-notary", "--apple-id", "dev@example.invalid", "--team-id", "ABCDE12345")
     assert result.returncode == 0, result.stdout + result.stderr
     xcrun = [call["argv"] for call in host.calls() if call["tool"] == "xcrun"]
-    assert xcrun == [["notarytool", "store-credentials", "hyprial-notary", "--apple-id", "dev@example.invalid", "--team-id", "ABCDE12345"]]
+    assert xcrun == [["notarytool", "store-credentials", "mobe-notary", "--apple-id", "dev@example.invalid", "--team-id", "ABCDE12345"]]
     with_keychain = host.run("notary", "--profile", "p", "--apple-id", "dev@example.invalid", "--team-id", "ABCDE12345", "--keychain", str(host.keychain))
     assert with_keychain.returncode == 0
     assert [call["argv"] for call in host.calls() if call["tool"] == "xcrun"][-1][-2:] == ["--keychain", str(host.keychain)]
@@ -374,12 +374,12 @@ def test_every_subcommand_refuses_a_non_macos_host(tmp_path: Path, sub: str) -> 
 def test_the_test_tool_path_is_announced(tmp_path: Path) -> None:
     host = Host(tmp_path)
     result = host.run("check")
-    assert "HYPRIAL_SIGNING_SETUP_TOOL_PATH" in result.stderr
+    assert "MOBE_SIGNING_SETUP_TOOL_PATH" in result.stderr
 
 
 def test_without_the_override_the_script_uses_system_tools_only(tmp_path: Path) -> None:
     host = Host(tmp_path)
-    env = {key: value for key, value in host.env.items() if key != "HYPRIAL_SIGNING_SETUP_TOOL_PATH"}
+    env = {key: value for key, value in host.env.items() if key != "MOBE_SIGNING_SETUP_TOOL_PATH"}
     env["PATH"] = f"{host.bin}:{os.environ.get('PATH', '/usr/bin:/bin')}"
     result = subprocess.run([BASH, str(SCRIPT), "check", "--keychain", str(tmp_path / "missing.keychain-db")], capture_output=True, text=True, env=env, timeout=30, check=False)
     assert host.calls() == []

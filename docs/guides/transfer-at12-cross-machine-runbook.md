@@ -1,4 +1,4 @@
-> **已退役。** 本文件描述的 `hyprial agent move`、隐藏的 `hyprial agent transfer *` 命令与 `transfer.*` daemon 方法（SSH 链路与 P2 custody）已移除，唯一的迁移入口是 `hyprial agent teleport`。以下正文保留为历史记录，其中的命令不再可用。
+> **已退役。** 本文件描述的 `mobe agent move`、隐藏的 `mobe agent transfer *` 命令与 `transfer.*` daemon 方法（SSH 链路与 P2 custody）已移除，唯一的迁移入口是 `mobe agent teleport`。以下正文保留为历史记录，其中的命令不再可用。
 
 # 跨机 agent 转移：支持矩阵、支持边界与回滚（AT12 / 卡 361）
 
@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|
 | dir | any | Darwin 25.5.0 arm64 | 目录还原 | `NOT_RUN` | 仅单测级：真实 `export → validate → receive` 链在 Darwin arm64 上用合成 home 跑通（2026-09-30，#1061 + #1076），保留作证据。**它不是跨机落地、不是真实 worker 回合、也不是第二台机器**，所以按下面的口径标 `NOT_RUN`，不标 `PASS`。 |
 | dir | any | Linux x86_64 | 目录还原 | `NOT_RUN` | 没有配备目标机；卡 361 item 0 按 owner 裁定跳过。 |
-| claude | claude-code-2.1.283+sdk-0.2.125 | Darwin 25.5.0 arm64 | 目录还原 | `NOT_RUN` | 没有在「已转移的 home」上跑真实 worker 回合。`src/hyprial/agents/migration-support-matrix.json` 里 claude 的行是同机 agent-home 迁移，不是跨机落地。 |
+| claude | claude-code-2.1.283+sdk-0.2.125 | Darwin 25.5.0 arm64 | 目录还原 | `NOT_RUN` | 没有在「已转移的 home」上跑真实 worker 回合。`src/mobe/agents/migration-support-matrix.json` 里 claude 的行是同机 agent-home 迁移，不是跨机落地。 |
 | codex | 0.158.x | Darwin 25.5.0 arm64 | 目录还原 | `NOT_RUN` | 原「版本门」前提已**消解**、非放宽：硬编码的 codex-cli 版本名单（验证债 `6094e515`）已不在树里，没有可放宽的门，且放宽本身也不构成支持证据。codex 的真实跨机旅程 + strict resume 尚未跑；在真跑拿到读数之前，本行维持 `NOT_RUN`，不预判结果。 |
 | pi | pi-rpc | Darwin 25.5.0 arm64 | 目录还原 | `NOT_RUN` | org 2026-09-30 的 Allen 裁定已允许 Pi/Kimi 准入，**准入不等于安全已验证**；没有跑转移后 home 的真实回合。 |
 | smolvm | 1.19.0 | Darwin 25.5.0 arm64 | 容器 | `UNSUPPORTED` | AT08 有界观察（2026-09-28，#832/#835）：容器路径没有跨机验收，C 映射未接到落地；外层不额外加系统级沙箱。 |
@@ -34,7 +34,7 @@
 ## 2. 支持边界（今天对外承诺的边界）
 
 1. **只在同一 owner 内转移。** 跨 owner 是改名，不是迁移；`transfer.land` 会以 `LandingOwnerMismatch` 拒绝 owner 不一致的 bundle。
-2. **访客默认只是托管状态。** 没有 grant 的托管访客只能投递给自己（owner 2026-09-30 裁定 (i)）；MQ 也不给「发给自己 owner」开例外。上线配套：迁移/重启**之前**给现存访客发 `send-to`（`hyprial agent grant <actor> --capability send-to --scope '["user:<owner>"]'`，可选 `see-actors`）。
+2. **访客默认只是托管状态。** 没有 grant 的托管访客只能投递给自己（owner 2026-09-30 裁定 (i)）；MQ 也不给「发给自己 owner」开例外。上线配套：迁移/重启**之前**给现存访客发 `send-to`（`mobe agent grant <actor> --capability send-to --scope '["user:<owner>"]'`，可选 `see-actors`）。
 3. **沙箱由 harness 负责，外层只打包、运输、映射**（#820 / Allen 2026-09-26）。外层不加系统级沙箱，也不重复 harness 的工作。
 4. **凭据默认用原用户（agent 所属用户）的**；只有 host owner 明确授权才允许退回 host key。信封是原型（`PROTOTYPE_PROTOCOL`），CLI 入口要显式带 `--prototype`。
 5. **不做**：账号合并、跨 owner 改名、运行中（live）迁移、基于 VM 快照搬数据、真机双机验收（本会话跳过）。
@@ -49,14 +49,14 @@
 
 1. **拆箱前（bundle 还没落地）**：什么都不用回滚。`agent transfer bundle-validate` / `receive` 在写盘之前就拒（路径逃逸、篡改、错 owner/actor、协议版本、目标非空）。**重试**：修好参数或换目标目录后重跑。
 2. **拆箱中（落地失败）**：`land_agent_home`（#1065）和 `registry_landing`（#1068）都做「失败逆序全撤」，并且只回撤**本次真正创建**的东西——不是无条件 `drop_agent`（这是 #1068 的阻塞项，已修：create 抛错时 destroy 零调用）。原始输出与退出码要留在目标机的日志里。
-3. **落地后（agent 已经起了）**：按 `hyprial agent destroy` 的正常路径销毁；源端的 bundle 与 receipt 保持不动，源 agent 若已从源机清空，则以源的收据为准恢复。**不要**手工改配置绕过登录拒绝（见 `docs/notes/review-host-owner-alias-collision-2026-09-28.md`：把手改回来的配置撤回即可恢复原身份启动，不需要删访客）。
+3. **落地后（agent 已经起了）**：按 `mobe agent destroy` 的正常路径销毁；源端的 bundle 与 receipt 保持不动，源 agent 若已从源机清空，则以源的收据为准恢复。**不要**手工改配置绕过登录拒绝（见 `docs/notes/review-host-owner-alias-collision-2026-09-28.md`：把手改回来的配置撤回即可恢复原身份启动，不需要删访客）。
 
 ## 4. 运维窗口
 
 谁在什么时候做，取决于当前阶段：
 
 - **现在（本会话）**：合 PR 由 hot-fixer 串行执行，固定顺序落地，每笔先把 base 改到 dev；`codex-sw` 不自行合、不勾卡。
-- **上线到 HQ**：需要 HQ 侧运维窗口（`monitor` / `infra-ops`）。前置 grant（`hyprial agent grant <actor> --capability <cap> --scope <scope>`，真实入口在 `src/hyprial/agents/enforcement.py`）：
+- **上线到 HQ**：需要 HQ 侧运维窗口（`monitor` / `infra-ops`）。前置 grant（`mobe agent grant <actor> --capability <cap> --scope <scope>`，真实入口在 `src/mobe/agents/enforcement.py`）：
   - `send-to`，scope `["user:<owner>"]`：现存托管访客在迁移/重启**之前**补发（agent/user 地址只由 send-to 决定，路由不到 channel）。
   - `channel`，scope 精确到 route，写成 `["route:<adapter>:<route>"]`（只有 `route:` 前缀的目标走 channel ledger；adapter 级放行不算，AT10 / 卡 359）。
   - `org-context`，scope 固定 `"accepted"`：只覆盖 accepted 文档，不按空间授予（AT10 / 卡 359）。

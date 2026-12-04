@@ -2,7 +2,7 @@
 
 Decision: daemon-first-z2-owner-homes-20261116; updated for L3 single-account
 home binding (retired cross-account owner_migration).  The ownerless lifecycle
-must not capture a home whose owner the daemon itself resolves: ``HYPRIAL_OWNER``
+must not capture a home whose owner the daemon itself resolves: ``MOBE_OWNER``
 first, then ``settings.json`` (``identity_record``).  Both homes are started,
 inspected and stopped through the real CLI.
 
@@ -23,9 +23,9 @@ import time
 
 import pytest
 
-from hyprial.daemon import DaemonStateOwnershipFence
-from hyprial.daemon.impl.user_agent import USER_AGENT_NAME
-from hyprial.kernel import ipc_errors
+from mobe.daemon import DaemonStateOwnershipFence
+from mobe.daemon.impl.user_agent import USER_AGENT_NAME
+from mobe.kernel import ipc_errors
 
 from .conftest import pytestmark  # noqa: F401
 
@@ -34,7 +34,7 @@ from .conftest import pytestmark  # noqa: F401
 def test_an_owned_home_starts_serves_lists_agents_and_stops(lifecycle, source):
     owner = f"z2-{source}-owner@example.test"
     if source == "environment":
-        lifecycle.env["HYPRIAL_OWNER"] = owner
+        lifecycle.env["MOBE_OWNER"] = owner
     else:
         (lifecycle.home / "settings.json").write_text(json.dumps({"version": 1, "owner": owner}))
 

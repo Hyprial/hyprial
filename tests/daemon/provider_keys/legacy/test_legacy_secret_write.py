@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import legacy
-from hyprial.identity import ProviderKeys
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.provider_keys import legacy
+from mobe.identity import ProviderKeys
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 SENTINEL = "sk-legacy-sentinel-value-000"
 WRITE = "agent.secret.provider-write"

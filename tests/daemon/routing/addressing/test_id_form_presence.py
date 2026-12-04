@@ -17,16 +17,16 @@ from types import SimpleNamespace
 
 import pytest
 
-import hyprial.identity.impl.agents.addressing as addressing
-from hyprial.daemon.impl.composition import (
+import mobe.identity.impl.agents.addressing as addressing
+from mobe.daemon.impl.composition import (
     AgentIdentityProjectionView,
     CorrelatedDomainEvents,
     HarnessPortClient,
 )
-from hyprial.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from hyprial.daemon.impl.transport.keys import KeySpace
-from hyprial.identity import AgentRegistry
-from hyprial.kernel import HarnessLaunchSpec, canonical_agent_uri
+from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
+from mobe.daemon.impl.transport.keys import KeySpace
+from mobe.identity import AgentRegistry
+from mobe.kernel import HarnessLaunchSpec, canonical_agent_uri
 from tests.daemon.application.composition.composition.test_final_composition_lifecycle import (
     _Inbox,
     _Launcher,
@@ -161,7 +161,7 @@ def test_headless_pull_key_is_the_id_uri(started) -> None:
 def test_started_runtime_bridge_pulls_headless_work_at_the_id_uri(
     tmp_path: Path, monkeypatch, id_form
 ) -> None:
-    from hyprial.daemon.impl.application.wiring import transport as wiring
+    from mobe.daemon.impl.application.wiring import transport as wiring
     from tests.support.runtime.cell_delivery.composition_probe import _probe
     from tests.daemon.progress.test_progress_end_to_end import _CompositionRuntime
 

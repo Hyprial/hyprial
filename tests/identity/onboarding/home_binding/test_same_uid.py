@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity import (
+from mobe.identity import (
     AuthProfile,
     CommitPermit,
     IDENTITY_RESIDUE_FIELDS,
@@ -22,7 +22,7 @@ from hyprial.identity import (
     read_settings_username,
     remove_logout_artifacts,
 )
-from hyprial.identity.impl.onboarding.credentials.flow import commit_identity
+from mobe.identity.impl.onboarding.credentials.flow import commit_identity
 from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc
 
 from .support import (
@@ -64,7 +64,7 @@ def test_same_uid_rename_relogin_preserves_owner_updates_username_and_leaves_sto
 ) -> None:
     """Re-login with the same issuer+sub under a new username preserves ``owner`` (D2)."""
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path)
     seeded = _seed_business_tree(home)
     config = FakeOidcConfig(
@@ -117,7 +117,7 @@ def test_same_uid_rename_after_logout_preserves_home_account_owner(
 ) -> None:
     """Logout keeps ``homeAccount``; subsequent same-uid login preserves its ``owner``."""
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path)
     seeded = _seed_business_tree(home)
     config = FakeOidcConfig(
@@ -174,10 +174,10 @@ def test_same_uid_rename_after_logout_preserves_home_account_owner(
     assert snapshot_bytes(seeded) == before
 
 
-def test_same_uid_rename_checks_hyprial_owner_against_bound_owner(
+def test_same_uid_rename_checks_mobe_owner_against_bound_owner(
     tmp_path: Path,
 ) -> None:
-    """``HYPRIAL_OWNER`` comparison under D2 validates against ``binding.owner``."""
+    """``MOBE_OWNER`` comparison under D2 validates against ``binding.owner``."""
 
     home = create_home(tmp_path)
     issuer = "https://override.example.test"
@@ -214,7 +214,7 @@ def test_same_uid_rename_checks_hyprial_owner_against_bound_owner(
             owner=RENAMED_OWNER,
             subject=PRIMARY_UID,
             refresh_token="rt-new",
-            environ={"HYPRIAL_OWNER": RENAMED_OWNER},
+            environ={"MOBE_OWNER": RENAMED_OWNER},
             now_epoch=1,
         )
     assert conflict.value.code == "OWNER_OVERRIDE_CONFLICT"
@@ -227,7 +227,7 @@ def test_same_uid_rename_checks_hyprial_owner_against_bound_owner(
         owner=RENAMED_OWNER,
         subject=PRIMARY_UID,
         refresh_token="rt-new",
-        environ={"HYPRIAL_OWNER": PRIMARY_OWNER},
+        environ={"MOBE_OWNER": PRIMARY_OWNER},
         now_epoch=1,
     )
     assert receipt == {"credentialCommitted": True, "settingsCommitted": True}
@@ -240,7 +240,7 @@ def test_logged_in_pre_l3_home_relogin_writes_home_account_from_live_fields(
 ) -> None:
     """A logged-in home without ``homeAccount`` binds on its first same-uid relogin (KP-121)."""
 
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = create_home(tmp_path)
     seeded = _seed_business_tree(home)
     config = FakeOidcConfig(

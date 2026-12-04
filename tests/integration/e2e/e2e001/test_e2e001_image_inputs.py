@@ -1,7 +1,7 @@
 """Guard tests: the E2E-001 image reuse decision is keyed on build inputs.
 
 spec-e2e001 (2026-09-14) + 追加 4: the fixed-tag image is reused ONLY while
-its ``hyprial.e2e001.inputs`` label equals a hash computed from what the
+its ``mobe.e2e001.inputs`` label equals a hash computed from what the
 Dockerfile actually consumes.  These tests lock in:
 
   * the copy-source parser returns every COPY/ADD source (the anti-drift
@@ -80,18 +80,18 @@ def _git(root: Path, *args: str) -> None:
 
 @pytest.fixture()
 def repo(tmp_path: Path) -> Path:
-    """A miniature harness-bridge: the paths the real Dockerfile COPYs."""
+    """A miniature mobe: the paths the real Dockerfile COPYs."""
 
     root = tmp_path / "bridge"
-    (root / "src/hyprial").mkdir(parents=True)
-    (root / "sidecar/hyprial-tailcat").mkdir(parents=True)
+    (root / "src/mobe").mkdir(parents=True)
+    (root / "sidecar/mobe-tailcat").mkdir(parents=True)
     (root / "contract/e2e/docker").mkdir(parents=True)
     (root / "notes").mkdir()
-    (root / "pyproject.toml").write_text("[project]\nname='hyprial'\n", encoding="utf-8")
+    (root / "pyproject.toml").write_text("[project]\nname='mobe'\n", encoding="utf-8")
     (root / "uv.lock").write_text("lock-v1\n", encoding="utf-8")
     (root / "VERSION").write_text("0.0.1\n", encoding="utf-8")
-    (root / "src/hyprial/__init__.py").write_text("version = '1'\n", encoding="utf-8")
-    (root / "sidecar/hyprial-tailcat/main.go").write_text("package main\n", encoding="utf-8")
+    (root / "src/mobe/__init__.py").write_text("version = '1'\n", encoding="utf-8")
+    (root / "sidecar/mobe-tailcat/main.go").write_text("package main\n", encoding="utf-8")
     (root / "contract/e2e/docker/entrypoint.sh").write_text(
         "#!/bin/sh\ntrue\n", encoding="utf-8"
     )
@@ -121,7 +121,7 @@ def test_real_dockerfile_sources_are_complete(image_inputs) -> None:  # type: ig
         "uv.lock",
         "VERSION",
         "src",
-        "sidecar/hyprial-tailcat",
+        "sidecar/mobe-tailcat",
         "contract/e2e/docker/machine_identity.py",
         "contract/e2e/docker/entrypoint.sh",
     )
@@ -179,7 +179,7 @@ def test_runtime_build_inputs_change_the_image_identity(image_inputs, repo, chan
     before, exact = image_inputs.inputs_hash(repo)
     assert exact is True
     if changed == "go-source":
-        (repo / "sidecar/hyprial-tailcat/main.go").write_text("package main\nfunc main() {}\n")
+        (repo / "sidecar/mobe-tailcat/main.go").write_text("package main\nfunc main() {}\n")
     elif changed == "go-toolchain":
         dockerfile = repo / "contract/e2e/docker/Dockerfile"
         dockerfile.write_text(dockerfile.read_text().replace("golang:1.27.1", "golang:1.27.2"))
@@ -195,7 +195,7 @@ def test_runtime_build_inputs_change_the_image_identity(image_inputs, repo, chan
 
 def test_src_edit_changes_hash(image_inputs, repo: Path) -> None:
     before, _ = image_inputs.inputs_hash(repo)
-    (repo / "src/hyprial/__init__.py").write_text("version = '2'\n", encoding="utf-8")
+    (repo / "src/mobe/__init__.py").write_text("version = '2'\n", encoding="utf-8")
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", "src edit")
     after, _ = image_inputs.inputs_hash(repo)
@@ -222,7 +222,7 @@ def test_dockerfile_edit_changes_hash(image_inputs, repo: Path) -> None:
 
 def test_dirty_working_tree_inputs_flagged(image_inputs, repo: Path) -> None:
     assert image_inputs.dirty_inputs(repo) is False
-    (repo / "src/hyprial/__init__.py").write_text("version = 'dirty'\n", encoding="utf-8")
+    (repo / "src/mobe/__init__.py").write_text("version = 'dirty'\n", encoding="utf-8")
     assert image_inputs.dirty_inputs(repo) is True
 
 
@@ -256,7 +256,7 @@ class FakeDocker:
 
     def __call__(self, args: list[str], *, timeout: float = 60.0) -> str:
         self.calls.append(args)
-        if args[:2] == ["image", "inspect"] and args[2] == "hyprial-e2e001:local":
+        if args[:2] == ["image", "inspect"] and args[2] == "mobe-e2e001:local":
             if "{index" in " ".join(args):  # label query
                 return self.label or ""
             if "{{.Id}}" in " ".join(args):
@@ -304,12 +304,12 @@ def test_build_image_rebuilds_on_label_mismatch_and_stamps_label(runner, monkeyp
     runner.build_image(force=False)
     builds = [call for call in fake.calls if call[:1] == ["build"]]
     assert len(builds) == 1
-    assert f"hyprial.e2e001.inputs={hash_value}" in builds[0]
+    assert f"mobe.e2e001.inputs={hash_value}" in builds[0]
 
 
 def test_build_image_rebuilds_when_dirty_even_if_label_matches(runner, monkeypatch, repo) -> None:  # type: ignore[no-untyped-def]
     hash_value = _patched_hashes(monkeypatch, runner, repo)
-    (repo / "src/hyprial/__init__.py").write_text("dirty\n", encoding="utf-8")
+    (repo / "src/mobe/__init__.py").write_text("dirty\n", encoding="utf-8")
     fake = FakeDocker(label=hash_value)
     monkeypatch.setattr(runner, "docker", fake)
     runner.build_image(force=False)
@@ -319,13 +319,13 @@ def test_build_image_rebuilds_when_dirty_even_if_label_matches(runner, monkeypat
     # the dirty build stamps a suffixed label that no clean computation of
     # the hash can ever match.
     assert any(
-        f"hyprial.e2e001.inputs={hash_value}+dirty" in call for call in builds
+        f"mobe.e2e001.inputs={hash_value}+dirty" in call for call in builds
     ), builds
 
 
 def test_sweep_selects_only_inputs_labeled_images(runner, monkeypatch) -> None:
     """批复 §1b: selection must be delegated to the inputs-label filter —
-    an image carrying only hyprial-e2e001=1 (pre-change build) is never a
+    an image carrying only mobe-e2e001=1 (pre-change build) is never a
     candidate."""
 
     captured: list[list[str]] = []
@@ -341,7 +341,7 @@ def test_sweep_selects_only_inputs_labeled_images(runner, monkeypatch) -> None:
     monkeypatch.setattr(runner, "docker", docker)
     runner.labeled_image_entries()
     listing = [call for call in captured if call[:2] == ["images", "-a"]]
-    assert listing == [["images", "-a", "-q", "--filter", "label=hyprial.e2e001.inputs"]]
+    assert listing == [["images", "-a", "-q", "--filter", "label=mobe.e2e001.inputs"]]
 
 
 def test_sweep_keeps_newest_two_and_protected_current(runner, monkeypatch) -> None:  # type: ignore[no-untyped-def]
@@ -422,20 +422,20 @@ def test_build_image_passes_proxy_build_args_and_keeps_label(runner, monkeypatch
     runner.build_image(force=False)
     (build,) = [call for call in fake.calls if call[:1] == ["build"]]
     assert "HTTPS_PROXY=http://proxy.corp:3128" in build
-    assert f"hyprial.e2e001.inputs={hash_value}" in build
+    assert f"mobe.e2e001.inputs={hash_value}" in build
 
 
 def test_build_image_mounts_optional_ca_without_copying_its_contents(runner, monkeypatch, repo, tmp_path):
     hash_value = _patched_hashes(monkeypatch, runner, repo)
     certificate = tmp_path / "public-ca.pem"
     certificate.write_text("UNIT_CA_CONTENT_STAYS_OUT_OF_ARGUMENTS")
-    monkeypatch.setenv("HYPRIAL_E2E_DOCKER_CA_BUNDLE", str(certificate))
+    monkeypatch.setenv("MOBE_E2E_DOCKER_CA_BUNDLE", str(certificate))
     fake = FakeDocker(label=None)
     monkeypatch.setattr(runner, "docker", fake)
     runner.build_image(force=True)
     (build,) = [call for call in fake.calls if call[:1] == ["build"]]
-    assert build[build.index("--secret") + 1] == f"id=hyprial_e2e_ca,src={certificate}"
-    assert f"hyprial.e2e001.inputs={hash_value}" in build
+    assert build[build.index("--secret") + 1] == f"id=mobe_e2e_ca,src={certificate}"
+    assert f"mobe.e2e001.inputs={hash_value}" in build
     assert "UNIT_CA_CONTENT" not in str(fake.calls)
 
 
@@ -447,7 +447,7 @@ def test_build_image_rejects_unusable_ca_before_build(runner, monkeypatch, repo,
         certificate.mkdir()
     elif path_kind == "comma":
         certificate.write_text("CA")
-    monkeypatch.setenv("HYPRIAL_E2E_DOCKER_CA_BUNDLE", str(certificate))
+    monkeypatch.setenv("MOBE_E2E_DOCKER_CA_BUNDLE", str(certificate))
     fake = FakeDocker(label=None)
     monkeypatch.setattr(runner, "docker", fake)
     with pytest.raises(runner.DockerError, match="CA bundle"):
@@ -485,7 +485,7 @@ def test_redact_argv_masks_url_userinfo_by_value(runner) -> None:  # type: ignor
         "build",
         "--build-arg", "HTTPS_PROXY=http://alice:s3cret@proxy.corp:3128",
         "--build-arg", "NO_PROXY=localhost",
-        "--label", "hyprial.e2e001.inputs=abc",
+        "--label", "mobe.e2e001.inputs=abc",
         "socks5://bob:pw@10.0.0.1:1080",
     ]
     redacted = runner.redact_argv(args)
@@ -493,7 +493,7 @@ def test_redact_argv_masks_url_userinfo_by_value(runner) -> None:  # type: ignor
     assert "s3cret" not in joined and "alice" not in joined and ":pw@" not in joined
     assert "HTTPS_PROXY=http://***@proxy.corp:3128" in redacted
     assert "socks5://***@10.0.0.1:1080" in redacted
-    assert "hyprial.e2e001.inputs=abc" in redacted  # untouched
+    assert "mobe.e2e001.inputs=abc" in redacted  # untouched
 
 
 def test_failing_command_error_text_has_no_proxy_password(runner) -> None:  # type: ignore[no-untyped-def]

@@ -1,4 +1,4 @@
-//! Read the one-time `launch.url` handoff written by `hyprial gui --no-open`.
+//! Read the one-time `launch.url` handoff written by `mobe gui --no-open`.
 //!
 //! Decisions (shell-6.md §C.4, §D.3 6b-2):
 //! - The file is opened first (`O_NOFOLLOW`, and `O_NONBLOCK` so a FIFO cannot

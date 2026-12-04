@@ -1,6 +1,6 @@
 /**
  * Decision record (M1/S1/S3/S4 browser acceptance, 2026-11-05..2026-11-22)
- * - Starts the actual source `hyprial gui` and `hyprial gui dev` commands in
+ * - Starts the actual source `mobe gui` and `mobe gui dev` commands in
  *   isolated environments via `spawn(..., { detached: true })` so process-group
  *   cleanup reclaims all owned children on stop or failure.
  * - Verifies single-process Python host invariants (#2985): under the `daemon`
@@ -20,7 +20,7 @@ import { lstat, readFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import {
   GUI_ROOT,
-  HYPRIAL,
+  MOBE,
   REPO_ROOT,
   cleanEnvironment,
   delay,
@@ -145,15 +145,15 @@ export async function startActualGui({
   const tools = devTools || mode === 'dev';
   const port = await freePort();
   const env = cleanEnvironment(root);
-  env.HYPRIAL_GUI_BACKEND_DRIVER = driver;
-  env.HYPRIAL_GUI_CONTRACT_MOCK_SCENARIO = scenario;
-  env.HYPRIAL_GUI_LAUNCH_TTL_MS = String(ttlMs);
-  env.HYPRIAL_GUI_SESSION_TTL_MS = String(sessionTtlMs);
+  env.MOBE_GUI_BACKEND_DRIVER = driver;
+  env.MOBE_GUI_CONTRACT_MOCK_SCENARIO = scenario;
+  env.MOBE_GUI_LAUNCH_TTL_MS = String(ttlMs);
+  env.MOBE_GUI_SESSION_TTL_MS = String(sessionTtlMs);
   const args = mode === 'dev' ? ['gui', 'dev'] : ['gui'];
   if (liveSource) args.push('--live-source');
   if (live) args.push('--gui-home', guiHome);
   if (devTools) args.push('--with-dev-tools');
-  const child = launch(HYPRIAL, [...args, '--no-open', '--json', '--port', String(port)], {
+  const child = launch(MOBE, [...args, '--no-open', '--json', '--port', String(port)], {
     env,
     stdio: ['ignore', 'pipe', 'pipe'],
   });

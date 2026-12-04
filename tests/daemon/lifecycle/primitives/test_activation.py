@@ -1,6 +1,6 @@
 # Decision record (file header; no inline comments by repository rule):
 # - Agent teleport slice 3: ``RuntimeContextActivation`` moves out of
-#   ``transfer/p2/`` to ``hyprial.daemon.impl.lifecycle.primitives.activation``
+#   ``transfer/p2/`` to ``mobe.daemon.impl.lifecycle.primitives.activation``
 #   together with the types its interface names (``ActivationError``,
 #   ``ActivationReceipt``, ``ActivationPort``).  Teleport binds a landed home
 #   through it without dragging in the P2 ledger, admission store, SSH runner
@@ -25,15 +25,15 @@ from pathlib import Path
 
 import pytest
 
-NEW_MODULE = "hyprial.daemon.impl.lifecycle.primitives.activation"
+NEW_MODULE = "mobe.daemon.impl.lifecycle.primitives.activation"
 FORBIDDEN_NAMES = frozenset({"journal", "AdmissionStore", "RemoteRunner", "orchestrator"})
 FORBIDDEN_MODULES = (
-    "hyprial.daemon.impl.transfer.p2.journal",
-    "hyprial.daemon.impl.transfer.p2.store",
-    "hyprial.daemon.impl.transfer.p2.orchestration.orchestrator",
-    "hyprial.daemon.impl.transfer.p2.orchestration.target",
-    "hyprial.daemon.impl.transfer.orchestrator",
-    "hyprial.daemon.impl.transfer.execution.ssh",
+    "mobe.daemon.impl.transfer.p2.journal",
+    "mobe.daemon.impl.transfer.p2.store",
+    "mobe.daemon.impl.transfer.p2.orchestration.orchestrator",
+    "mobe.daemon.impl.transfer.p2.orchestration.target",
+    "mobe.daemon.impl.transfer.orchestrator",
+    "mobe.daemon.impl.transfer.execution.ssh",
 )
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
@@ -70,7 +70,7 @@ def test_activation_module_imports_no_p2_ledger_store_runner_or_orchestrator() -
         segments = set(module.lstrip(".").split("."))
         assert not segments & FORBIDDEN_NAMES, module
         assert not set(names) & FORBIDDEN_NAMES, (module, names)
-        assert not module.startswith("hyprial.daemon.impl.transfer.p2"), module
+        assert not module.startswith("mobe.daemon.impl.transfer.p2"), module
 
 
 def test_importing_activation_loads_no_p2_ledger_store_runner_or_orchestrator() -> None:
@@ -93,8 +93,8 @@ def test_importing_activation_loads_no_p2_ledger_store_runner_or_orchestrator() 
 
 
 def test_package_exports_the_activation() -> None:
-    from hyprial.daemon.impl.lifecycle import primitives
-    from hyprial.daemon.impl.lifecycle.primitives import activation
+    from mobe.daemon.impl.lifecycle import primitives
+    from mobe.daemon.impl.lifecycle.primitives import activation
 
     assert primitives.RuntimeContextActivation is activation.RuntimeContextActivation
     assert primitives.ActivationError is activation.ActivationError
@@ -129,7 +129,7 @@ class _Registry:
 
 
 def _activation(tmp_path: Path, **overrides: object):
-    from hyprial.daemon.impl.lifecycle.primitives.activation import RuntimeContextActivation
+    from mobe.daemon.impl.lifecycle.primitives.activation import RuntimeContextActivation
 
     home = tmp_path / "agents" / "wk"
     (home / "config").mkdir(parents=True, exist_ok=True)
@@ -144,7 +144,7 @@ def _activation(tmp_path: Path, **overrides: object):
 
 
 def test_relocated_activation_refuses_a_foreign_incarnation(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.lifecycle.primitives.activation import ActivationError
+    from mobe.daemon.impl.lifecycle.primitives.activation import ActivationError
 
     with pytest.raises(ActivationError) as refusal:
         _activation(tmp_path).activate("wk", "some-other-incarnation")
@@ -153,7 +153,7 @@ def test_relocated_activation_refuses_a_foreign_incarnation(tmp_path: Path) -> N
 
 
 def test_relocated_activation_refuses_to_undo_a_foreign_incarnation(tmp_path: Path) -> None:
-    from hyprial.daemon.impl.lifecycle.primitives.activation import ActivationError
+    from mobe.daemon.impl.lifecycle.primitives.activation import ActivationError
 
     with pytest.raises(ActivationError) as refusal:
         _activation(tmp_path).deactivate("wk", "some-other-incarnation")

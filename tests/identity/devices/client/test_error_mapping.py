@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.identity.interface import (
+from mobe.identity.interface import (
     DeviceAuthorityConfig,
     DeviceTransportClient,
     TransportClientError,
@@ -142,7 +142,7 @@ def test_each_authority_error_is_mapped_verbatim(
             lambda operation_id: json.dumps(
                 {
                     "ok": False,
-                    "version": "hyprial.transport.v2",
+                    "version": "mobe.transport.v2",
                     "operationId": operation_id,
                     "code": "BAD_REQUEST",
                     "retryable": False,
@@ -358,8 +358,8 @@ def test_a_new_operation_cannot_skip_an_unresolved_one(tmp_path: Path) -> None:
 def test_mutation_removing_uri_cardinality_check_accepts_duplicates(
     tmp_path: Path, monkeypatch
 ) -> None:
-    from hyprial.identity.impl.device import transport_credential as credential_module
-    from hyprial.identity.interface import validate_enrollment_response
+    from mobe.identity.impl.device import transport_credential as credential_module
+    from mobe.identity.interface import validate_enrollment_response
 
     staged = _staged(tmp_path)
     claims = binding_support.claims_for(
@@ -401,8 +401,8 @@ def test_mutation_removing_jcs_digest_check_accepts_a_foreign_uri(
 ) -> None:
     import hashlib
 
-    from hyprial.identity.impl.device.binding import profile
-    from hyprial.identity.interface import validate_enrollment_response
+    from mobe.identity.impl.device.binding import profile
+    from mobe.identity.interface import validate_enrollment_response
 
     staged = _staged(tmp_path)
     claims = binding_support.claims_for(
@@ -438,7 +438,7 @@ def test_mutation_removing_jcs_digest_check_accepts_a_foreign_uri(
 def test_mutation_emitting_a_second_request_turns_the_single_request_witness_red(
     tmp_path: Path, monkeypatch
 ) -> None:
-    from hyprial.identity.impl.device.client import http as client_http
+    from mobe.identity.impl.device.client import http as client_http
 
     staged = _staged(tmp_path)
     data = support.certificate_data()

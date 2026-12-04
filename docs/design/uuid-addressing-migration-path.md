@@ -1,6 +1,6 @@
 # UUID 寻址迁移路径（draft v0.1）
 
-- 作者：hyprial-cli-developer（研发部）
+- 作者：mobe-cli-developer（研发部）
 - 状态：draft，待 Allen 批
 - 日期：2026-10-15
 - 依据：Allen 启动令 2026-10-15；侦察笔记（agent workspace `uuid-addressing-recon.md`）
@@ -40,7 +40,7 @@
 
 ### P3 铸造（切写）
 - `agent create` 返回/记录官方 URI= id 形态；`agent list/ps` 显示 `短名(a.xxx)`。
-- 新增 `hyprial agent rename <名> --display <新名>`：只改 display 列，不动地址/home/授予。
+- 新增 `mobe agent rename <名> --display <新名>`：只改 display 列，不动地址/home/授予。
 - daemon 对外宣告（liveliness/route）双 key：id URI 为主，短名 URI 兼容期同宣告（presence 层双 token）。
 
 ### P4 存量回填与终态

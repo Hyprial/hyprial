@@ -13,8 +13,8 @@ import time
 
 import pytest
 
-from hyprial.identity.impl.identity_transaction import IdentityTransactionLock
-from hyprial.identity.impl.onboarding.ports import (
+from mobe.identity.impl.identity_transaction import IdentityTransactionLock
+from mobe.identity.impl.onboarding.ports import (
     AuthProfile,
     CommitPermit,
     HttpTransport,
@@ -22,7 +22,7 @@ from hyprial.identity.impl.onboarding.ports import (
     IdentityPublicState,
     IdentitySnapshot,
 )
-from hyprial.identity.impl.onboarding.service import IdentityCredentialService
+from mobe.identity.impl.onboarding.service import IdentityCredentialService
 from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc
 
 
@@ -82,7 +82,7 @@ class _RecordingService(IdentityCredentialService):
 def test_begin_poll_commit_exposes_only_public_identity_fields(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
     home = _home(tmp_path)
     with fake_oidc(FakeOidcConfig(pending_polls=1)) as server:
         profile = AuthProfile(issuer=server.issuer, client_id="fake-client-id")

@@ -2,9 +2,9 @@
 
 import pytest
 
-from hyprial.identity import AgentHomeAccessError, HomeOperationUnknown
-from hyprial.identity.impl.agents.actor._home_calls import HomeCallRegistry
-from hyprial.kernel import AdmissionResult
+from mobe.identity import AgentHomeAccessError, HomeOperationUnknown
+from mobe.identity.impl.agents.actor._home_calls import HomeCallRegistry
+from mobe.kernel import AdmissionResult
 
 
 @pytest.mark.parametrize("mode", ["overloaded", "closed", "undelivered"])

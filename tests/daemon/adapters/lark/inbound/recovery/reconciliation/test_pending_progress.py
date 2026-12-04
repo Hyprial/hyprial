@@ -5,8 +5,8 @@ import sqlite3
 
 import pytest
 
-from hyprial.kernel import Logger
-from hyprial.daemon.impl.adapters.lark.contracts.wire import HarnessSubmissionRejected
+from mobe.kernel import Logger
+from mobe.daemon.impl.adapters.lark.contracts.wire import HarnessSubmissionRejected
 
 from ..support import NOW_MS, actor as actor, inbound_message, make_adapter
 from .test_outage_backfill import restart

@@ -10,16 +10,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application.netendpoints.services import _ServiceConnectOpsMixin
-from hyprial.daemon.impl.desired_state import DesiredStateStore, ServiceGrantOrigin
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.daemon.impl.service_connect import ServiceManager
-from hyprial.daemon.impl.service_connect.models import CatalogEntry
-from hyprial.daemon.impl.service_grants import service as grant_service
-from hyprial.daemon.impl.service_grants.consumer import GrantConsumer, keys
-from hyprial.identity import DeviceRecord, write_device_record
-from hyprial.kernel import create_actor_host
+from mobe.daemon.impl.application.netendpoints.services import _ServiceConnectOpsMixin
+from mobe.daemon.impl.desired_state import DesiredStateStore, ServiceGrantOrigin
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.daemon.impl.service_connect import ServiceManager
+from mobe.daemon.impl.service_connect.models import CatalogEntry
+from mobe.daemon.impl.service_grants import service as grant_service
+from mobe.daemon.impl.service_grants.consumer import GrantConsumer, keys
+from mobe.identity import DeviceRecord, write_device_record
+from mobe.kernel import create_actor_host
 from tests.daemon.service_connect.support import FakeController, ManualScheduler
 from tests.daemon.service_grants.consumer.support import device_row
 from tests.daemon.service_grants.fixes.test_reader_hardening import _GrantDocumentFacade, envelope_shape
@@ -52,7 +52,7 @@ class _Directory(_GrantDocumentFacade):
 
 class _App(_ServiceConnectOpsMixin):
     def __init__(self, home, facade):
-        self.hyprial_home = home
+        self.mobe_home = home
         self.owner = RECIPIENT["owner"]
         self._orgfs_runtime = SimpleNamespace(facade=facade)
         self._service_manager = None
@@ -226,7 +226,7 @@ class _World:
 
 @pytest.fixture
 def world(tmp_path, monkeypatch, request):
-    monkeypatch.setenv("HYPRIAL_ACTOR_BACKEND", "reference-abi")
+    monkeypatch.setenv("MOBE_ACTOR_BACKEND", "reference-abi")
     monkeypatch.setattr(grant_service, "_now_ms", lambda: 100)
     host = create_actor_host()
     try:

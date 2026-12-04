@@ -33,12 +33,12 @@ handoff §5 让 prepare 携带 manifest digest，但 home 的导出发生在 pre
 
 ## wire 约定（切片 2 冻结，后续切片消费）
 
-- key：`hyprial/v1/agent-teleport/<targetNode>/<op>/<operationId>`，`op ∈ {prepare, chunk, receive, commit, abort}`。目标只为本节点的 `<targetNode>` 声明 query handler。
+- key：`mobe/v1/agent-teleport/<targetNode>/<op>/<operationId>`，`op ∈ {prepare, chunk, receive, commit, abort}`。目标只为本节点的 `<targetNode>` 声明 query handler。
 - 请求与应答都是一帧：4 字节大端头长度 + UTF-8 规范 JSON 头 + 原始字节体。只有 chunk 请求有非空体；不使用 base64。
 - 头部公共字段：`v`（=1）、`op`、`operationId`。应答头：`ok`（bool）；失败时 `error.code`、`error.message`。业务失败用 `ok:false` 应答表达，不用传输层 reply error。
 - chunk 头：`offset`、`total`、`size`、`streamSha256`、`chunkSha256`。chunk 体上限 `TELEPORT_CHUNK_BYTES = 768_000`。
 - chunk 应答：`persisted`（已持久化的连续字节数，即下一个期望 offset）。
-- 目标 staging：`<hyprial home>/state/teleport/staging/<operationId>/`，目录权限 0700，写入后 fsync 再应答。
+- 目标 staging：`<mobe home>/state/teleport/staging/<operationId>/`，目录权限 0700，写入后 fsync 再应答。
 - 顺序与幂等：`offset == persisted` 追加；`offset < persisted` 且该段内容哈希一致视为重复块，原样应答当前 `persisted`；`offset > persisted` 拒绝。
 - 错误码（前缀 `TELEPORT_`）：`BAD_FRAME`、`WRONG_TARGET`、`UNKNOWN_OPERATION`、`OPERATION_CONFLICT`、`OFFSET_GAP`、`CHUNK_TOO_LARGE`、`CHUNK_DIGEST_MISMATCH`、`STREAM_MISMATCH`、`INCOMPLETE`、`DIGEST_MISMATCH`、`AGENT_EXISTS`、`ROUTINE_CONFLICT`、`RUNTIME_UNSUPPORTED`、`OWNER_MISMATCH`、`STRICT_RESUME_FAILED`、`IN_FLIGHT_TIMEOUT`、`SOURCE_CLEANUP_FAILED`、`UNRESOLVED`，以及 2026-11-12 追加的 `LANDING_FAILED`、`SOURCE_NOT_QUIESCED`（见 [协议细化](agent-teleport-protocol.md) §8）。
 
@@ -94,7 +94,7 @@ handoff §5 让 prepare 携带 manifest digest，但 home 的导出发生在 pre
 
 ## 切片 5：源侧 service 与公开入口
 
-目标：`teleport.run` 与 `hyprial agent teleport AGENT --to HOST [--dry-run | --yes] [--json]` 可用，完成单 agent-home 的真实迁移。
+目标：`teleport.run` 与 `mobe agent teleport AGENT --to HOST [--dry-run | --yes] [--json]` 可用，完成单 agent-home 的真实迁移。
 
 检查标准：
 

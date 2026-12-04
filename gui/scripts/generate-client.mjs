@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Deterministic TypeScript generator for the Hyprial HTTP request surface.
+ * Deterministic TypeScript generator for the mobe HTTP request surface.
  *
  * The input is the served HTTP OpenAPI projection, not the business MethodSpec
  * OpenAPI: method membership comes from `POST /daemon/request/<method>` paths
- * (optionally carrying `x-hyprial-method`), and each 200 response wraps the
+ * (optionally carrying `x-mobe-method`), and each 200 response wraps the
  * declared business result in the transport success envelope.  Nothing here
  * knows the five Agent method names: add a path and the grouped entry grows.
  */
@@ -132,7 +132,7 @@ export function collectMethods(document) {
     const item = contract.paths[routePath];
     if (!isRecord(item) || !isRecord(item.post)) continue;
     const operation = item.post;
-    const declared = operation['x-hyprial-method'];
+    const declared = operation['x-mobe-method'];
     const match = METHOD_PATH.exec(routePath);
     if (match === null) {
       if (typeof declared === 'string') {
@@ -143,7 +143,7 @@ export function collectMethods(document) {
     const name = typeof declared === 'string' ? declared : match[1];
     if (!METHOD_PATTERN.test(name)) fail('INVALID_METHOD', `${routePath} has a non-canonical method name ${name}`);
     if (declared !== undefined && declared !== match[1]) {
-      fail('METHOD_PATH_MISMATCH', `${routePath} declares x-hyprial-method ${String(declared)}`);
+      fail('METHOD_PATH_MISMATCH', `${routePath} declares x-mobe-method ${String(declared)}`);
     }
     if (seen.has(name)) fail('DUPLICATE_METHOD', `${name} is declared by more than one path`);
     seen.add(name);
@@ -158,26 +158,26 @@ export function collectMethods(document) {
       fail('MISSING_RESULT_SCHEMA', `${name} 200 schema has no transport envelope result`);
     }
 
-    const mutates = operation['x-hyprial-mutates'] ?? false;
-    if (typeof mutates !== 'boolean') fail('INVALID_METADATA', `${name} x-hyprial-mutates is not a boolean`);
-    const retry = operation['x-hyprial-retry'] ?? 'never';
+    const mutates = operation['x-mobe-mutates'] ?? false;
+    if (typeof mutates !== 'boolean') fail('INVALID_METADATA', `${name} x-mobe-mutates is not a boolean`);
+    const retry = operation['x-mobe-retry'] ?? 'never';
     if (!RETRY_POLICIES.has(retry)) fail('INVALID_RETRY', `${name} declares unsupported retry ${String(retry)}`);
     if (mutates && retry === 'safe') {
       fail('UNSAFE_RETRY', `${name} mutates but declares the safe read retry policy`);
     }
-    const binding = isRecord(operation['x-hyprial-http-binding']) ? operation['x-hyprial-http-binding'] : undefined;
-    const identity = operation['x-hyprial-identity'] ?? binding?.identity ?? { mode: 'none' };
+    const binding = isRecord(operation['x-mobe-http-binding']) ? operation['x-mobe-http-binding'] : undefined;
+    const identity = operation['x-mobe-identity'] ?? binding?.identity ?? { mode: 'none' };
     if (!isRecord(identity)) fail('INVALID_METADATA', `${name} identity metadata is not an object`);
-    const errors = operation['x-hyprial-errors'] ?? [];
-    if (!Array.isArray(errors)) fail('INVALID_METADATA', `${name} x-hyprial-errors is not an array`);
+    const errors = operation['x-mobe-errors'] ?? [];
+    if (!Array.isArray(errors)) fail('INVALID_METADATA', `${name} x-mobe-errors is not an array`);
     if (!errors.every((entry) => isRecord(entry))) {
-      fail('INVALID_METADATA', `${name} x-hyprial-errors entries must be objects`);
+      fail('INVALID_METADATA', `${name} x-mobe-errors entries must be objects`);
     }
 
     methods.push({
       name,
       path: routePath,
-      state: typeof operation['x-hyprial-state'] === 'string' ? operation['x-hyprial-state'] : 'unknown',
+      state: typeof operation['x-mobe-state'] === 'string' ? operation['x-mobe-state'] : 'unknown',
       mutates,
       retry,
       identity,

@@ -147,7 +147,7 @@ def test_an_interrupt_during_a_smoke_leaves_the_signed_work_marked_unfinished(tm
         if process.poll() is None:
             os.killpg(process.pid, signal.SIGKILL)
     signed = repo / "dist" / "shell-macos-work" / "signed"
-    assert (signed / "HyprialOS_0.0.0_aarch64-signed.dmg").is_file()
+    assert (signed / "mobe_0.0.0_aarch64-signed.dmg").is_file()
     assert "NOT a release" in (signed / "UNFINISHED.txt").read_text(encoding="utf-8")
     assert "NOT a release" in (repo / "dist" / "shell-macos-work" / "final" / "UNFINISHED.txt").read_text(encoding="utf-8")
     assert (_out(repo) / "NOT-SIGNED.txt").read_text(encoding="utf-8").startswith("the Developer ID signed run FAILED; the first stage that did not succeed: unknown: the run did not finish")
@@ -232,7 +232,7 @@ def test_without_the_switch_verify_bundle_runs_the_archive_scan_and_fails_with_i
     result = run_script(repo, [], path)
     assert result.returncode == 0, result.stdout + result.stderr
     scans = [line for line in fake_log(repo) if "signing/archives.py" in line]
-    assert scans == [f"uv run --no-project --python 3.12 python packaging/clients/signing/archives.py --app {repo}/clients/native/src-tauri/target/release/bundle/macos/HyprialOS.app"]
+    assert scans == [f"uv run --no-project --python 3.12 python packaging/clients/signing/archives.py --app {repo}/clients/native/src-tauri/target/release/bundle/macos/mobe.app"]
     failed = run_script(repo, [], path, {"FAKE_FAIL": "archives"})
     assert failed.returncode == 1
     assert _summary(failed.stdout)["verify_bundle"] == "FAILED"

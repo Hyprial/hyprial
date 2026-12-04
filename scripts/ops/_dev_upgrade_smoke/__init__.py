@@ -1,4 +1,4 @@
-"""Host-neutral smoke test for replacing a hyprial test host's dev wheel."""
+"""Host-neutral smoke test for replacing a mobe test host's dev wheel."""
 
 from .apply import ApplyMixin
 from .base import SmokeBase
@@ -44,7 +44,7 @@ from .logs import MAX_SERVICE_LOG_BYTES, ServiceLogs
 from .preflight import PreflightMixin
 from .process import ProcessProbe
 from .service import (
-    HyprialServiceControl,
+    MobeServiceControl,
     LegacySystemdControl,
     ServiceMixin,
     parse_environment,
@@ -71,7 +71,7 @@ __all__ = [
     "Check",
     "ChildProcess",
     "CommandResult",
-    "HyprialServiceControl",
+    "MobeServiceControl",
     "LegacySystemdControl",
     "PreflightMixin",
     "ProcessProbe",

@@ -34,11 +34,11 @@ For a future carrier with absent or unverified native sandbox capability, report
 
 ## Materials and launch
 
-Use a private, pinned smolvm release bundle, a Linux aarch64 rootfs with Codex, bubblewrap, Python 3.12+ and the matching hyprial agent-channel dependencies, and an explicit host resize2fs. No global installation or implicit PATH lookup occurs. The guest needs the MCP/CLI client dependencies; it does not run daemon/Zenoh. Bundle, executable and rootfs digests are rechecked on every launch/restore. Verify upstream download signatures/checksums before selecting the materials; local tree digests record the selected content and are not upstream attestations.
+Use a private, pinned smolvm release bundle, a Linux aarch64 rootfs with Codex, bubblewrap, Python 3.12+ and the matching mobe agent-channel dependencies, and an explicit host resize2fs. No global installation or implicit PATH lookup occurs. The guest needs the MCP/CLI client dependencies; it does not run daemon/Zenoh. Bundle, executable and rootfs digests are rechecked on every launch/restore. Verify upstream download signatures/checksums before selecting the materials; local tree digests record the selected content and are not upstream attestations.
 
-`hyprial agent start codex --headless --name NAME --smolvm-spec /absolute/runtime.json`
+`mobe agent start codex --headless --name NAME --smolvm-spec /absolute/runtime.json`
 
-The JSON has exactly these keys: `version: 1`, `kind: "smolvm"`, `smolvmPath`, `smolvmSha256`, `smolvmBundleDigest`, `rootfsPath`, `rootfsDigest`, `resize2fsPath`, `resize2fsSha256`, `guestCommand` (nonempty argv, first item an absolute guest Codex path), `guestPython` (absolute guest Python path). SHA256 strings are lowercase hexadecimal. Paths must be canonical absolute paths. `smolvmBundleDigest` covers the binary's parent directory, including adjacent libraries and agent-rootfs. `rootfsDigest` and the bundle digest use `snapshot-json-v1`: SHA256 of sorted compact ASCII JSON from `hyprial.transfer.smolvm._snapshot`, recording modes, uid, sizes, hashes and literal symlink targets without following links. Input JSON paths are never persisted or reread during restore.
+The JSON has exactly these keys: `version: 1`, `kind: "smolvm"`, `smolvmPath`, `smolvmSha256`, `smolvmBundleDigest`, `rootfsPath`, `rootfsDigest`, `resize2fsPath`, `resize2fsSha256`, `guestCommand` (nonempty argv, first item an absolute guest Codex path), `guestPython` (absolute guest Python path). SHA256 strings are lowercase hexadecimal. Paths must be canonical absolute paths. `smolvmBundleDigest` covers the binary's parent directory, including adjacent libraries and agent-rootfs. `rootfsDigest` and the bundle digest use `snapshot-json-v1`: SHA256 of sorted compact ASCII JSON from `mobe.transfer.smolvm._snapshot`, recording modes, uid, sizes, hashes and literal symlink targets without following links. Input JSON paths are never persisted or reread during restore.
 
 For a P2 DeepSeek launch, a missing or already revoked provider grant causes a permanent startup refusal before a native worker or VM starts. Supply an authorized agent-owned grant and explicitly start again; reconnecting cannot repair the previously composed environment. No host key fallback is permitted. This checks authorization at startup; it does not add revocation of credentials already delivered to a running worker. Legacy HOME credential-read failures retain their existing retry behavior.
 
@@ -53,7 +53,7 @@ Matrix absence produces a warning. A separate native Codex read-only sandbox smo
 ## Rollback
 
 1. Keep the new binary and the same owner. Stop/fence smolvm workers; resolve incomplete cleanup and lifecycle compensation. Stop the daemon through the normal operations procedure.
-2. Run `hyprial agent runtime downgrade-state --output /absolute/new-export-dir --json`. It takes the existing daemon ownership fence and refuses active runtime pointers, unretired receipts or unfinished operations.
+2. Run `mobe agent runtime downgrade-state --output /absolute/new-export-dir --json`. It takes the existing daemon ownership fence and refuses active runtime pointers, unretired receipts or unfinished operations.
 3. The tool durably exports removed runtime intent/references and retained terminal history before one SQLite transaction removes the new executable intent and changes root to schema 1. Agent identity, home files, sessions, grants and normal host/Docker intent remain. Terminal journal rows stay historical; no automatic reimport/start is offered.
 4. Only after successful verification may operations install the old binary and restore host workers. Keep the export and a consistent operations backup. Do not combine downgrade with owner migration.
 

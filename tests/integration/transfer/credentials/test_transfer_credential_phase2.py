@@ -14,8 +14,8 @@ from typing import Iterator, Mapping, Sequence
 
 import pytest
 
-from hyprial.daemon.impl.transfer.archive.bundle import export_bundle, load_manifest
-from hyprial.daemon.impl.transfer.archive.envelope import (
+from mobe.daemon.impl.transfer.archive.bundle import export_bundle, load_manifest
+from mobe.daemon.impl.transfer.archive.envelope import (
     CredentialInstall,
     CredentialPolicy,
     CredentialRecord,
@@ -30,7 +30,7 @@ from hyprial.daemon.impl.transfer.archive.envelope import (
     seal_envelope,
     write_recipient_key,
 )
-from hyprial.daemon.impl.transfer.landing.credentials import (
+from mobe.daemon.impl.transfer.landing.credentials import (
     CREDENTIAL_REAUTH_REQUIRED,
     CREDENTIAL_RESTORABLE,
     CREDENTIAL_RESTORED,
@@ -40,8 +40,8 @@ from hyprial.daemon.impl.transfer.landing.credentials import (
     apply_credential_landing,
     plan_credential_landing,
 )
-from hyprial.identity import AgentSecretStore
-from hyprial.kernel import PrivateAccessUnsupported, path_is_reparse
+from mobe.identity import AgentSecretStore
+from mobe.kernel import PrivateAccessUnsupported, path_is_reparse
 
 ACTOR = "codex-sw"
 OWNER = "owner@example.com"
@@ -469,7 +469,7 @@ def test_apply_credential_landing_refuses_reparse_secrets_sqlite(
         return real_path_is_reparse(metadata)
 
     monkeypatch.setattr(
-        "hyprial.daemon.impl.transfer.landing.credentials.path_is_reparse",
+        "mobe.daemon.impl.transfer.landing.credentials.path_is_reparse",
         _fake_path_is_reparse,
     )
 

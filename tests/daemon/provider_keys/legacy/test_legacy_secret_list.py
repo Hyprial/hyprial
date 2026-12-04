@@ -6,9 +6,9 @@ import copy
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import legacy
-from hyprial.identity import AgentError, ProviderKeys, SecretSource
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.provider_keys import legacy
+from mobe.identity import AgentError, ProviderKeys, SecretSource
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 
 def _row(actor, grant_id, source="user-provider", entry_id="deepseek", field_name="key",

@@ -4,9 +4,9 @@ import threading
 import time
 from pathlib import Path
 
-from hyprial.daemon.impl.correlation.correlation import CorrelationEventRouter
-from hyprial.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
-from hyprial.daemon.impl.lifecycle_manager import (
+from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
+from mobe.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
+from mobe.daemon.impl.lifecycle_manager import (
     LifecycleOperation,
     LifecyclePorts,
     LifecycleState,

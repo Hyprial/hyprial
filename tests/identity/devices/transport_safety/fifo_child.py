@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from hyprial.identity import TransportCredentialError, stage_transport_credential
+from mobe.identity import TransportCredentialError, stage_transport_credential
 
 
 def main() -> None:

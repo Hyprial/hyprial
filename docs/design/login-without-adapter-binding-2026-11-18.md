@@ -3,15 +3,15 @@
 - Base read: `dev` @ `7bd92d5554` (read-only checkout). Date 2026-11-18. Planning only; no product code changed, no test suite run.
 - Owner decision (2026-11-18): login does not need to bind Lark. An adapter's binding must not block any main step and must not appear in the code of login or similar flows at all; adapters come in entirely as plug-ins.
 - Consistent with `z-5.md`; its Q2 is closed: the daemon-side login not obtaining the proof is the end state.
-- Marks: **R** read from code at the cited line, **U** unverified. `S/` = `src/hyprial/`.
+- Marks: **R** read from code at the cited line, **U** unverified. `S/` = `src/mobe/`.
 
 ## 0. Status update 2026-11-18: the confirmation step is cancelled; current state of the code
 
-**Cancelled (2026-11-18).** PR B (`hyprial user bindings confirm`, the daemon method `identity.binding.submit`, the neutral `external_identity` assertion helper), the "six security checks PR B must re-create" of §14, and every follow-up that depended on them (PR D as a dependent of Q3, Q5, Q6, the `org join` hint, the closing of KP-105 "when the tests exist") are cancelled. Owner's reason: a hyprial user is never bound to an IM identity (Lark, Feishu and so on); what relates to an IM is the adapter. A step that obtains a user-to-IM proof therefore has no place in the product. PR A (login stops obtaining the proof) stays as merged; PR C (GUI) is carried out in the tier 1 cleanup of 2026-11-18. The sections below are kept as the record of what was planned; cancelled text is marked **[CANCELLED 2026-11-18]** and left readable.
+**Cancelled (2026-11-18).** PR B (`mobe user bindings confirm`, the daemon method `identity.binding.submit`, the neutral `external_identity` assertion helper), the "six security checks PR B must re-create" of §14, and every follow-up that depended on them (PR D as a dependent of Q3, Q5, Q6, the `org join` hint, the closing of KP-105 "when the tests exist") are cancelled. Owner's reason: a mobe user is never bound to an IM identity (Lark, Feishu and so on); what relates to an IM is the adapter. A step that obtains a user-to-IM proof therefore has no place in the product. PR A (login stops obtaining the proof) stays as merged; PR C (GUI) is carried out in the tier 1 cleanup of 2026-11-18. The sections below are kept as the record of what was planned; cancelled text is marked **[CANCELLED 2026-11-18]** and left readable.
 
 **The code still binds users at runtime.** This document and the cancellation do not change that. Until the behaviour-changing removal (tier 2) lands:
 
-- Stores that tie a hyprial user to a Lark identity still exist: `settings.json` `identityClaims` (`oauth_Lark_unionId`, written on every login) and `identityBinding` (held rows only, nothing writes new ones since #2943); the OrgFS documents `directory/people/<slug>/binding.json`; `state/verified-org-bindings.json` and `state/identity-binding-suppression.json`; `state/identity.sqlite3` (`identity_overrides`, `identity_account_overrides`); `state/users.sqlite3` `user_accounts` with the mirror `users/<key>/profile.json` `accounts[]`; `state/users.json` `ownerOpenId`; the adapter table columns `hyprial_owner`, `standing` in `state/adapters.sqlite3`.
+- Stores that tie a mobe user to a Lark identity still exist: `settings.json` `identityClaims` (`oauth_Lark_unionId`, written on every login) and `identityBinding` (held rows only, nothing writes new ones since #2943); the OrgFS documents `directory/people/<slug>/binding.json`; `state/verified-org-bindings.json` and `state/identity-binding-suppression.json`; `state/identity.sqlite3` (`identity_overrides`, `identity_account_overrides`); `state/users.sqlite3` `user_accounts` with the mirror `users/<key>/profile.json` `accounts[]`; `state/users.json` `ownerOpenId`; the adapter table columns `mobe_owner`, `standing` in `state/adapters.sqlite3`.
 - Two runtime readers depend on them. Inbound: the "who sent this" block of every Lark message is built by `IdentityResolver` from those stores (`daemon/impl/adapters/lark/inbound/adapter.py`, `daemon/impl/identity/resolver.py`). Outbound: the Lark recipient of every `user:<owner>` delivery is chosen from the same stores (`daemon/impl/adapters/user_delivery/receiver.py`, `resolver.py` `profile_open_id`, `owner_open_id`). No code gate refuses a message on the sender's owner; messages are never dropped.
 - The behaviour-changing removal (login no longer storing the Lark union id, proof publication and verification, the resolver and overrides, inbound sender attribution, outbound recipient selection, the adapter-table owner column) is tracked in PR #2950 (`docs/design/user-im-binding-removal-tier2-2026-11-18.md` on that PR's branch). Known problem: KP-105.
 
@@ -21,15 +21,15 @@ Goal: no login, logout-adjacent, init or org-join path starts, waits for, valida
 
 | Situation (isolated home, fakes) | Before | After |
 |---|---|---|
-| `hyprial login`, account has a linked Lark identity | two device confirmations (account, then "binding proof"); the second can wait for two expiries | one confirmation; login never waits for anything adapter-related |
+| `mobe login`, account has a linked Lark identity | two device confirmations (account, then "binding proof"); the second can wait for two expiries | one confirmation; login never waits for anything adapter-related |
 | `login --json` stderr progress | `device`, `authenticated`, `binding-device` (maybe twice, `restarted`), maybe `binding-proof-failed`, `user-key`, `committed` | `device`, `authenticated`, `user-key`, `committed` |
 | `login --json` stdout result | keys `ok, identity, device, daemon, migration, pending, verificationUri, userCode` | unchanged (no key ever carried the binding, R `S/shell/impl/login/flow.py:712-724`) |
 | `settings.json` after login | `identityBinding {user, larkUnionId, proof, publishedAt}` written, replaced or removed by login | login never reads, writes or removes the key; an existing value stays byte-identical |
-| `hyprial org join <link>` | best-effort second device confirmation before the join (can wait for two expiries) | joins immediately; no device confirmation |
+| `mobe org join <link>` | best-effort second device confirmation before the join (can wait for two expiries) | joins immediately; no device confirmation |
 | Daemon-side login (`auth.login.begin` → worker commit) | preserves a matching binding, removes any other | does not touch the key |
-| Obtaining a proof | side effect of login / org join | ~~`hyprial user bindings confirm` (PR B), optional, never required by another command~~ **[CANCELLED 2026-11-18]**: no command obtains a proof, none will |
+| Obtaining a proof | side effect of login / org join | ~~`mobe user bindings confirm` (PR B), optional, never required by another command~~ **[CANCELLED 2026-11-18]**: no command obtains a proof, none will |
 | Publication of a held proof to org directories, `user bindings publish|withdraw`, verification of other members' rows | daemon | unchanged |
-| `hyprial logout` | removes `settings.identityBinding` when present | unchanged in PR A and B (Q3) |
+| `mobe logout` | removes `settings.identityBinding` when present | unchanged in PR A and B (Q3) |
 
 ## 2. Feature map (current state)
 
@@ -68,7 +68,7 @@ Both name Lark inside login code, so both are in scope of "must not appear in lo
 | Identity resolver, source `casdoor-login` (own union id) | `identityClaims` | `resolver.py:75-101`, `:209-222` |
 | Lark inbound sender block | resolver | `S/daemon/impl/adapters/lark/inbound/adapter.py:593-646` |
 | Outbound user delivery open-id lookup | resolver `bindings(platform="lark")` | `resolver.py:859-906` |
-| Daemon methods `identity.binding.publish|withdraw`, `identity.bindings.list|audit`; CLI `hyprial user bindings …` | — | `S/daemon/impl/request_catalog/identity/binding/specs.py:21-33`; `S/daemon/impl/ipc/router.py:114-116`; `S/shell/impl/cli/commands/user/commands.py:257-559` |
+| Daemon methods `identity.binding.publish|withdraw`, `identity.bindings.list|audit`; CLI `mobe user bindings …` | — | `S/daemon/impl/request_catalog/identity/binding/specs.py:21-33`; `S/daemon/impl/ipc/router.py:114-116`; `S/shell/impl/cli/commands/user/commands.py:257-559` |
 | Logout: removes both keys, labels `settings.identityBinding`, `settings.identityClaims` | settings | `S/identity/impl/onboarding/logout.py:53-66`, `:167`, `:186`; `S/daemon/impl/request_catalog/onboarding/schemas.py:55-67`; `contract/daemon-request/openapi.json:23732`, `:25030`, `:109269`, `:110009`; `gui/src/client/generated/types.ts:657`, `:679` |
 | GUI | only the two progress events and the logout labels; no screen reads the binding (no `identity.bindings` use outside generated types) | `gui/src/platform/auth/index.ts:14`, `:16`; `gui/src/features/onboarding/impl/types.ts:60`, `:62`; `AccountProgressPanel.tsx:35`, `:53`, `:133`, `:180`, `:243`, `:291-303` |
 | Org membership | nothing: the join is never conditional on the proof | `org/commands.py:212`; `org/network/ipc.py:246` |
@@ -79,7 +79,7 @@ Both name Lark inside login code, so both are in scope of "must not appear in lo
 |---|---|---|
 | E1 | Login asks for one confirmation and does not wait for a second | R |
 | E2 | On the user's own node their Lark messages are still attributed to them (source `casdoor-login`), as long as the union-id claim is stored | R (`resolver.py:209-222`) |
-| E3 | On **other** members' nodes the user is not resolved through the org directory: the sender block of their Lark messages is `standing: unresolved`, `owner: null`, unless that node has a local override (`hyprial user bind`) or a legacy verified row | R (`adapter.py:593-646`, `resolver.py:584-620`) |
+| E3 | On **other** members' nodes the user is not resolved through the org directory: the sender block of their Lark messages is `standing: unresolved`, `owner: null`, unless that node has a local override (`mobe user bind`) or a legacy verified row | R (`adapter.py:593-646`, `resolver.py:584-620`) |
 | E4 | What an agent does differently with an unresolved sender (owner-only behaviour, permissions) | U |
 | E5 | Other nodes cannot pick the user's open-id through a union binding for user delivery; override and legacy rows still work; with none, delivery is refused with `IDENTITY_UNBOUND` | lookup order R (`resolver.py:859-906`); end-to-end refusal U |
 | E6 | Messages themselves are never dropped or blocked: the lookup "never fails the message" | R (`adapter.py:588-590`) |
@@ -91,11 +91,11 @@ Both name Lark inside login code, so both are in scope of "must not appear in lo
 
 ### 2.6 What the Lark side already does without the proof (R)
 
-`IdentityResolver` merges five sources (`S/daemon/impl/request_catalog/identity/schemas.py:9`): `casdoor-login` (own union-id claim), `org-directory` (the proof), `local-override` (`hyprial user bind`, `identity.override.set`), `legacy-user-bind` (accounts in the users store), `legacy-identities` (rows the adapter observed in `adapters.sqlite3` with standing `verified`). The adapter also records name/open-id pairs from member-change events (`adapter.py:649-660`). Only `org-directory` depends on the proof.
+`IdentityResolver` merges five sources (`S/daemon/impl/request_catalog/identity/schemas.py:9`): `casdoor-login` (own union-id claim), `org-directory` (the proof), `local-override` (`mobe user bind`, `identity.override.set`), `legacy-user-bind` (accounts in the users store), `legacy-identities` (rows the adapter observed in `adapters.sqlite3` with standing `verified`). The adapter also records name/open-id pairs from member-change events (`adapter.py:649-660`). Only `org-directory` depends on the proof.
 
 ### 2.7 How adapters plug in today (R)
 
-There is no adapter plug-in registry. `ADAPTER_PROVIDERS = frozenset({"lark"})` (`S/daemon/impl/adapters/spec.py:9`); `hyprial adapter add` imports `add_lark_gateway` directly (`S/shell/impl/cli/commands/adapter/admin.py:285-290`). The driver contract (`S/daemon/impl/adapters/contracts/driver.py:495-504`, `AdapterOnboarding.authenticate → VerifiedPlatformIdentity`) is about the bot/app, not about a person. No extension point for "prove a person's external identity" exists. The proof is also not tied to an adapter instance: the member who must confirm is often someone with no Lark adapter at all, so that other members' adapters recognise them. `adapter add` is therefore the wrong trigger for the confirming user.
+There is no adapter plug-in registry. `ADAPTER_PROVIDERS = frozenset({"lark"})` (`S/daemon/impl/adapters/spec.py:9`); `mobe adapter add` imports `add_lark_gateway` directly (`S/shell/impl/cli/commands/adapter/admin.py:285-290`). The driver contract (`S/daemon/impl/adapters/contracts/driver.py:495-504`, `AdapterOnboarding.authenticate → VerifiedPlatformIdentity`) is about the bot/app, not about a person. No extension point for "prove a person's external identity" exists. The proof is also not tied to an adapter instance: the member who must confirm is often someone with no Lark adapter at all, so that other members' adapters recognise them. `adapter add` is therefore the wrong trigger for the confirming user.
 
 ## 3. Classification
 
@@ -118,7 +118,7 @@ There is no adapter plug-in registry. `ADAPTER_PROVIDERS = frozenset({"lark"})` 
 ## 4. Where the binding lives after the change **[CANCELLED 2026-11-18: this section describes the cancelled PR B; the owner's model is that users are not bound to an IM identity, see §0]**
 
 - **Owner:** the daemon identity domain that already owns publication (`S/daemon/impl/application/messaging/identity_binding.py`, `S/daemon/impl/identity/`).
-- **Step (PR B):** `hyprial user bindings confirm [--no-open] [--json]`. The CLI runs one device grant against the assertion application with the neutral helpers and submits the JWT to a new daemon method `identity.binding.submit {proof}`. The daemon validates (audience, issuer organization, `name` equals the daemon's owner, claim equals the stored union id), stores the row, and schedules publication with the existing deferral. Nothing else calls it; it is never a precondition.
+- **Step (PR B):** `mobe user bindings confirm [--no-open] [--json]`. The CLI runs one device grant against the assertion application with the neutral helpers and submits the JWT to a new daemon method `identity.binding.submit {proof}`. The daemon validates (audience, issuer organization, `name` equals the daemon's owner, claim equals the stored union id), stores the row, and schedules publication with the existing deferral. Nothing else calls it; it is never a precondition.
 - **Hints, not triggers:** `org join` and `user bindings audit` may print one `nextSteps` line produced by the daemon result when no proof is held. No command starts a device grant on the user's behalf.
 - **Neutral capability identity keeps:** device grant for a named client id and scope; unverified-claims and audience helpers; JWKS verification. Any future adapter can use them with its own client id and claim key.
 - **Storage:** stays `settings.identityBinding` with the frozen four fields (it is also the org-directory wire format, `directory.py:340`). Reason: existing homes keep working with no migration and the publication code is unchanged. Relocation is Q3.
@@ -139,7 +139,7 @@ Branch `refactor/login-without-adapter-binding`. Two commits.
 6. `S/shell/impl/cli/commands/org/commands.py`: delete `:193-323` (two lazy wrappers and `_retry_binding_proof_before_join`) and the now unused imports (`datetime`, `UTC`, `time`, `webbrowser`, `notice`, `progress` if unused — check each). `org/member/commands.py`: delete `:36-39` and the call `:104`.
 7. `S/daemon/impl/application/messaging/identity_binding.py:421-425`: after reading the row, skip publication and log `identity.org-binding.publish-skipped` with `reason="held row belongs to another account"` when `row.get("user") != str(self.owner)`. Needed because login no longer guarantees the held row matches the owner after an account switch. +8 lines (488 → 496).
 8. `S/daemon/impl/identity/bindings.py:1-7` docstring: "must log in again" → "must run the explicit confirmation step again".
-9. Docs: `CHANGELOG.md` entry; `docs/reference/known-problems.md` new entry "no way to obtain a new binding proof until PR B" (phenomenon, effects E3/E5, workaround `hyprial user bind` on the receiving node, decision, owner); `docs/design/gui-login-progress-status-2026-10-29.md:25-26`, `:68`, `:111` marked as superseded by this decision (one added paragraph, rows kept).
+9. Docs: `CHANGELOG.md` entry; `docs/reference/known-problems.md` new entry "no way to obtain a new binding proof until PR B" (phenomenon, effects E3/E5, workaround `mobe user bind` on the receiving node, decision, owner); `docs/design/gui-login-progress-status-2026-10-29.md:25-26`, `:68`, `:111` marked as superseded by this decision (one added paragraph, rows kept).
 
 **Commit 2, neutral claim projection (only as answered in Q1; recommended form):**
 
@@ -152,14 +152,14 @@ Size: product about +45 / −470; tests about +260 / −420.
 
 ### PR B — the explicit, optional confirmation step (after PR A; independent of Z-5) **[CANCELLED 2026-11-18]**
 
-> Cancelled by the owner on 2026-11-18: a hyprial user is never bound to an IM identity; the adapter is what relates to an IM. Nothing below is implemented or will be. Kept as the record of what was planned.
+> Cancelled by the owner on 2026-11-18: a mobe user is never bound to an IM identity; the adapter is what relates to an IM. Nothing below is implemented or will be. Kept as the record of what was planned.
 
 1. New `S/shell/impl/external_identity/__init__.py` and `assertion.py` (about 90 lines): `obtain_account_assertion(profile, *, client_id, scope, emit, open_browser, open_url, sleep, clock) -> str`, the body of the deleted `obtain_binding_proof` with the client id as a parameter and neutral event name `assertion-device`. `S/shell/impl` goes from 3 to 3 files plus one directory.
 2. `S/daemon/impl/request_catalog/identity/binding/specs.py`: `SUBMIT = MethodSpec(name="identity.binding.submit", owner="daemon.identity", params {proof: string, minLength 1, maxLength 8192}, result {stored: const true, publishAfter: number, orgs: [string], operatorVerified: const false}, errors = the existing `_ERRORS`, `mode="unary"`, `mutates=True`, `retry="never"`, `audience=("local-operator",)`, `http_exposed=False`, `idempotency never`)`; `examples.py`, `__init__.py` accordingly.
 3. `S/daemon/impl/ipc/router.py:116`: add `"identity.binding.submit"`. `S/daemon/impl/identity/ipc.py`: route it like publish/withdraw (operator check `:37-43`).
 4. `S/daemon/impl/application/messaging/identity_binding.py`: `_submit_identity_binding(proof, …)` (about 60 lines, file stays under 600): validation with `binding_assertion_claims_unverified`, `binding_assertion_audience_matches`, `BINDING_ASSERTION_OWNER`, `claims["name"] == owner`, claim equals `IdentityResolver._owner_union_id()`; refusal is `INVALID_ARGUMENT` with `data.reason` in `{"assertion-invalid", "other-application", "other-organization", "other-account"}` (no new kernel error code); write the row with `atomic_json_write` under the publication lock; call `_publish_identity_binding()`.
 5. `S/shell/impl/cli/commands/user/commands.py` (559 lines): `@bindings_app.command("confirm")`, about 55 lines: resolve profile, `obtain_account_assertion(client_id=BINDING_ASSERTION_CLIENT_ID, scope="openid profile")`, `runtime.request("identity.binding.submit", {"proof": …})`, result through `CliResult`; progress through `progress`/`notice`.
-6. `org.join` / `org.execute` results: optional `nextSteps: ["hyprial user bindings confirm"]` when casdoor mode, a union-id claim exists and no row is held (daemon side, `org/network/ipc.py:258-296`). Only if the owner wants the hint (Q5); it touches `request_catalog/org/**` result schemas.
+6. `org.join` / `org.execute` results: optional `nextSteps: ["mobe user bindings confirm"]` when casdoor mode, a union-id claim exists and no row is held (daemon side, `org/network/ipc.py:258-296`). Only if the owner wants the hint (Q5); it touches `request_catalog/org/**` result schemas.
 7. Docs: `docs/guides/operator-guide.md:389` section gains the command; close the known-problems entry of PR A (update, do not delete); `Skill-Impact:` line (ops skill mentions `user bindings` only if present — U).
 
 Size: product about +260; tests about +420.
@@ -194,15 +194,15 @@ PR A touches no zone file. PR B needs the zone owners' sign-off before pushing.
 
 | Gate | PR A | PR B |
 |---|---|---|
-| Import ratchet `scripts/ci/import-ratchet-baseline.json` | **remove** line 220: `{"path":"src/hyprial/shell/impl/cli/commands/org/commands.py","module":"hyprial.daemon","symbol":"write_settings_identity","count":1}` | no entry: the CLI imports only `hyprial.shell.impl.external_identity` (not a backend domain) and `BINDING_ASSERTION_CLIENT_ID` is read inside that module. If the constant must be imported in `user/commands.py` instead, that is a new triple and needs approval: `{"path":"src/hyprial/shell/impl/cli/commands/user/commands.py","module":"hyprial.identity","symbol":"BINDING_ASSERTION_CLIENT_ID","count":1}` — avoid it |
+| Import ratchet `scripts/ci/import-ratchet-baseline.json` | **remove** line 220: `{"path":"src/mobe/shell/impl/cli/commands/org/commands.py","module":"mobe.daemon","symbol":"write_settings_identity","count":1}` | no entry: the CLI imports only `mobe.shell.impl.external_identity` (not a backend domain) and `BINDING_ASSERTION_CLIENT_ID` is read inside that module. If the constant must be imported in `user/commands.py` instead, that is a new triple and needs approval: `{"path":"src/mobe/shell/impl/cli/commands/user/commands.py","module":"mobe.identity","symbol":"BINDING_ASSERTION_CLIENT_ID","count":1}` — avoid it |
 | `scripts/ci/import-ratchet-exceptions.json` and its digest | unchanged (no exception names the removed symbol, R `:655-672`, `:825-840`) | unchanged |
-| Request-architecture ledger `scripts/ci/daemon-request-architecture-baseline.json` | **remove** two entries: `backend-import` / `org/commands.py` / `hyprial.daemon:write_settings_identity` (`:1194-1199`) and `file-mutation` / `org/commands.py` / `open` (`:2136-2141`, it is the `webbrowser.open` at `org/commands.py:257`) | none added if the request uses a literal method name; U until the gate is run |
+| Request-architecture ledger `scripts/ci/daemon-request-architecture-baseline.json` | **remove** two entries: `backend-import` / `org/commands.py` / `mobe.daemon:write_settings_identity` (`:1194-1199`) and `file-mutation` / `org/commands.py` / `open` (`:2136-2141`, it is the `webbrowser.open` at `org/commands.py:257`) | none added if the request uses a literal method name; U until the gate is run |
 | Method registration / `registry-union.json` / legacy-method baseline | — | one method added to whatever those gates enumerate (U: exact files) |
-| Module boundaries | fewer cross-domain imports | `shell/impl/external_identity` imports `hyprial.daemon` (`NetworkProfile`) and `hyprial.identity` public faces only |
+| Module boundaries | fewer cross-domain imports | `shell/impl/external_identity` imports `mobe.daemon` (`NetworkProfile`) and `mobe.identity` public faces only |
 | Public-seam / facade tests | `credentials/__init__.py` loses 2 names; `write_settings_identity`/`write_settings_owner` lose one keyword; commit 2 adds one exported constant and renames one keyword. U whether a test pins these signatures: run `tests/identity`, `tests/tooling/architecture` | one new shell package |
 | Structural limits | files: `shell/impl/login` 7 → 6, `identity/.../credentials` 6 → 5, `tests/shell/login/device` stays 7 (one deleted, one added), `tests/shell/cli/org` stays 7, `tests/tooling/architecture/identity` 5 → 6; `cli/commands/login/flow.py` 999 → 987 | `identity_binding.py` < 600; `user/commands.py` ≈ 615 |
 | Post-install surface snapshot `tests/shell/cli/installation/restart/post_install/post_install_surface.json` | no entry changes expected: deleted modules are not listed (R `:903-908`, `:621-623`); run the directory to confirm | no change expected |
-| CLI surface `contract/cli/surface.json`, `docs/reference/cli-command-inventory.json` | unchanged (no command or option changes) | regenerate: one command `hyprial user bindings confirm` |
+| CLI surface `contract/cli/surface.json`, `docs/reference/cli-command-inventory.json` | unchanged (no command or option changes) | regenerate: one command `mobe user bindings confirm` |
 | Contract impact | no file under `contract/` describes the login events (R, grep). PR body: `Contract-Impact: login and org join no longer emit the progress events binding-device and binding-proof-failed (codes BINDING_PROOF_EXPIRED, BINDING_PROOF_INVALID, BINDING_ACCOUNT_MISMATCH no longer appear); login no longer writes or removes settings.identityBinding; login --json stdout keys and logout labels are unchanged.` | `Contract-Impact: new local-operator IPC method identity.binding.submit and CLI command user bindings confirm; no existing field changes.` |
 | E2E impact, changelog, inline comments, PR hygiene | declare `E2E-Impact` per `scripts/ci/check_e2e_impact.py` for the login scenarios (U: which ids); changelog entry; deletions only add no inline comments; decisions go in file-header blocks | same |
 | GUI gates | not touched | not touched (PR C meets them) |
@@ -278,8 +278,8 @@ External developer: PR C is independent enough. PR A is mostly deletion with a c
 
 ## 11. Safety constraints for the implementer
 
-- Isolated home, state directory, socket and ports only; never a real `~/.hyprial`, production daemon, service unit, credentials or user configuration.
-- Never call a real identity issuer or real Lark: only `tests/fixtures/network/fake_oidc.py`, scripted daemons and recorders. Never run `hyprial login` / `hyprial init` outside those fakes (they reach the public issuer even with `HYPRIAL_NETWORK_ISOLATED=1`, KP-085). Red-first runs on the base use the fake issuer through `run_login`, never the real command.
+- Isolated home, state directory, socket and ports only; never a real `~/.mobe`, production daemon, service unit, credentials or user configuration.
+- Never call a real identity issuer or real Lark: only `tests/fixtures/network/fake_oidc.py`, scripted daemons and recorders. Never run `mobe login` / `mobe init` outside those fakes (they reach the public issuer even with `MOBE_NETWORK_ISOLATED=1`, KP-085). Red-first runs on the base use the fake issuer through `run_login`, never the real command.
 - No machine user names, host names or e-mail addresses in any new file; reuse the fixture's placeholder names.
 - No `skip`/`xfail` beyond platform preconditions, no weakened assertion, no raised timeout to get green. Real-issuer and real-Lark checks are reported BLOCKED, never PASS.
 - Assertions, device codes and tokens never appear in CLI output, progress events or logs; `identity.binding.submit` logs only outcome and reason.
@@ -307,7 +307,7 @@ External developer: PR C is independent enough. PR A is mostly deletion with a c
 - **Q3. `identityBinding` in logout and in `settings.json`.** Recommended: leave both for now; logout keeps removing the key as account-scoped residue and the published label stays. Alternative (PR D): move the row to daemon-owned state and drop the label — a contract change in `openapi.json` and the GUI types, plus a one-time read of the old key.
 - **Q4. The gap of K1.** Recommended: accept it and merge PR A first so Z-5b starts clean. Alternative: hold PR A until PR B is ready — Z-5b then either waits or carries the binding path.
 - **Q5 [CANCELLED 2026-11-18: no confirmation step, so no hint]. Hint after `org join`.** Recommended: no hint in PR B (zero change to `org` schemas); document the command. Alternative: one `nextSteps` line from the daemon — touches `request_catalog/org/**`.
-- **Q6 [CANCELLED 2026-11-18: the step is not built]. Name and shape of the step.** Recommended: `hyprial user bindings confirm` + `identity.binding.submit` (CLI obtains, daemon validates and stores). Alternative: the CLI writes `settings.json` itself — a new backend import in a shrink-only ledger; or the daemon runs the device grant — a new operation kind in the credential worker, much larger.
+- **Q6 [CANCELLED 2026-11-18: the step is not built]. Name and shape of the step.** Recommended: `mobe user bindings confirm` + `identity.binding.submit` (CLI obtains, daemon validates and stores). Alternative: the CLI writes `settings.json` itself — a new backend import in a shrink-only ledger; or the daemon runs the device grant — a new operation kind in the credential worker, much larger.
 
 ## 14. Implementation record of PR A and ~~what PR B must re-create~~ [CANCELLED 2026-11-18]
 
@@ -321,7 +321,7 @@ PR A (branch `refactor/login-without-binding-proof`) implements §5 "PR A" with 
 
 > Cancelled 2026-11-18. The confirmation step will not be built, so these checks have nothing to protect and are not re-created. The list is kept as the record of what the deleted tests covered.
 
-`tests/shell/login/device/test_binding_proof.py` was deleted because acquisition and validation inside login no longer exist. These six properties are not tested anywhere after PR A. The optional confirmation step (PR B, `identity.binding.submit` and `hyprial user bindings confirm`) must re-create each of them as a failing-first test before it lands:
+`tests/shell/login/device/test_binding_proof.py` was deleted because acquisition and validation inside login no longer exist. These six properties are not tested anywhere after PR A. The optional confirmation step (PR B, `identity.binding.submit` and `mobe user bindings confirm`) must re-create each of them as a failing-first test before it lands:
 
 1. Another account: a proof approved by an account other than the node owner is refused and nothing is stored.
 2. Another organization: a proof whose `owner` claim is not `BINDING_ASSERTION_OWNER` is refused.

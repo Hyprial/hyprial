@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _diagnostic_text import clip, one_line
 from _resident_evidence import resident_root
-from _daemon_runner import desired_state_document, IsolatedDaemon, ROOT, hyprial_executable, teardown_guard
+from _daemon_runner import desired_state_document, IsolatedDaemon, ROOT, mobe_executable, teardown_guard
 from _runner_shared import org as _org
 from _deepseek import (
     MODEL as DEEPSEEK_MODEL,
@@ -44,7 +44,7 @@ def _load_capability_module() -> Any:
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
-        "hyprial_capabilities_under_test", ROOT / "src" / "hyprial" / "daemon" / "impl" / "harnesses" / "capabilities.py"
+        "mobe_capabilities_under_test", ROOT / "src" / "mobe" / "daemon" / "impl" / "harnesses" / "capabilities.py"
     )
     if spec is None or spec.loader is None:
         raise AssertionError("cannot load the capability table of the code under test")
@@ -75,8 +75,8 @@ def _tool_injection_native(provider: str) -> bool:
 #: Known reply-ID family. A red run names the matching minting template rather
 #: than describing every non-native value as an unknown path.
 _REPLY_ID_TEMPLATES = (
-    "hyprial:reply:{message_id}",
-    "hyprial:sender-rejected:{message_id}",
+    "mobe:reply:{message_id}",
+    "mobe:sender-rejected:{message_id}",
 )
 
 
@@ -156,7 +156,7 @@ def provider_cases(skill: Path, *, pi_cwd: Path | None = None) -> tuple[Provider
             "resident-codex-worker",
             "resident-codex",
             ROOT,
-            # `-a never` (4aab5b0, replacing hyprial's --approve-for-me auto
+            # `-a never` (4aab5b0, replacing mobe's --approve-for-me auto
             # reviewer that DeepSeek could not serve) also refuses every MCP
             # tool call inside codex's exec runtime -- "MCP tool call requires
             # approval, but approval policy is never" -- so the model could
@@ -373,10 +373,10 @@ def native_probe_roundtrip(
         # The prompt demanded the harness_reply tool. A carrier never replies
         # by itself (C35): the only reply path left is an explicit
         # message.reply produced by the worker's harness_reply call, whose id
-        # is uuid5(URL, "hyprial:reply:<orig>"). Any other value means no
+        # is uuid5(URL, "mobe:reply:<orig>"). Any other value means no
         # explicit reply happened.
         expected_reply_id = str(
-            uuid5(NAMESPACE_URL, f"hyprial:reply:{sent['messageId']}")
+            uuid5(NAMESPACE_URL, f"mobe:reply:{sent['messageId']}")
         )
         if reply.get("messageId") != expected_reply_id:
             # Keep the native path as the pass condition, but name any known
@@ -860,14 +860,14 @@ def validate_provider(
 
 def main() -> int:
     report = Report()
-    executable = hyprial_executable()
-    skill_override = os.environ.get("HYPRIAL_RESIDENT_SKILL")
+    executable = mobe_executable()
+    skill_override = os.environ.get("MOBE_RESIDENT_SKILL")
     skill = (
         Path(skill_override).expanduser().resolve()
         if skill_override
         else (ROOT.parents[2] / "kanban" / ".claude" / "skills" / "kanban")
     )
-    reply_timeout = float(os.environ.get("HYPRIAL_RESIDENT_REPLY_TIMEOUT", "120"))
+    reply_timeout = float(os.environ.get("MOBE_RESIDENT_REPLY_TIMEOUT", "120"))
     if not skill.is_dir():
         report.add(
             "BLOCKED",
@@ -915,7 +915,7 @@ def main() -> int:
         report.add(
             "PASS",
             "preflight.isolated-daemon",
-            f"HYPRIAL_HOME={root / 'home'} HARNESS_STATE_DIR={root / 'state'}",
+            f"MOBE_HOME={root / 'home'} HARNESS_STATE_DIR={root / 'state'}",
         )
         # resolve-or-reject (Allen b): the CLI probe sender must be a
         # registered identity — no more bare node_id as sender.

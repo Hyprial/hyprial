@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.org.network.state import add_left_org
-from hyprial.kernel import DaemonRequestError
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.org.network.state import add_left_org
+from mobe.kernel import DaemonRequestError
 from tests.daemon.org_membership.context.support import org_daemon as _org_daemon  # noqa: F401
 
 
@@ -22,13 +22,13 @@ def test_real_directory_current_invalidation(org_daemon, loss):
     assert app.handle("org.resolve", {})["spaceId"] == space
     assert fs.read_text(space, "directory/org.json") == before
     if loss == "left":
-        add_left_org(app.hyprial_home, "group-work")
+        add_left_org(app.mobe_home, "group-work")
     else:
         store.put_org_meta("group-work", {"state": loss})
     resolved = app.handle("org.resolve", {})
     assert resolved["org"] == "group-other"
     assert resolved["notices"]
-    saved = json.loads((app.hyprial_home / "state/org/current.json").read_text())
+    saved = json.loads((app.mobe_home / "state/org/current.json").read_text())
     assert saved == {"current": None}
     assert all(not row["current"] for row in app.handle("org.list", {})["orgs"])
 
@@ -36,7 +36,7 @@ def test_real_directory_current_invalidation(org_daemon, loss):
 def test_corrupt_current_fails_closed_before_resolving_document_space(org_daemon):
     app, space = org_daemon
     app.handle("org.use", {"org": "group-work"})
-    path = app.hyprial_home / "state/org/current.json"
+    path = app.mobe_home / "state/org/current.json"
     path.write_text("{")
     with pytest.raises(DaemonRequestError) as error:
         app.handle("org.resolve", {})
@@ -55,8 +55,8 @@ def test_documents_on_space_outside_active_orgs_remain_readable(org_daemon):
 
 
 def test_org_list_does_not_repair_stale_selection(tmp_path):
-    from hyprial.daemon.impl.org.membership.context.resolver import OrgContext
-    from hyprial.daemon.impl.org.membership.context.settings import write_current
+    from mobe.daemon.impl.org.membership.context.resolver import OrgContext
+    from mobe.daemon.impl.org.membership.context.settings import write_current
 
     write_current(tmp_path, "group-stale")
     path = tmp_path / "state/org/current.json"

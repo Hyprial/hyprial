@@ -19,8 +19,8 @@ PROBE_HEADERS = {"accept", "accept-encoding", "authorization", "connection", "ho
 WRITE_HEADERS = PROBE_HEADERS | {
     "content-length",
     "content-type",
-    "x-hyprial-catalog-digest",
-    "x-hyprial-request-id",
+    "x-mobe-catalog-digest",
+    "x-mobe-request-id",
 }
 DEEP = ('{"a":' * 100_000) + "1" + ("}" * 100_000)
 
@@ -50,7 +50,7 @@ def test_upstream_set_cookie_is_never_replayed_and_the_header_set_is_exact() -> 
             "/daemon/session",
             method="POST",
             body={},
-            headers={"cookie": opened.cookies, "x-hyprial-view": str(opened.session["view"])},
+            headers={"cookie": opened.cookies, "x-mobe-view": str(opened.session["view"])},
         )
         assert refreshed.status == 200
 
@@ -73,10 +73,10 @@ def test_the_upstream_sees_no_browser_identity_even_when_the_browser_sends_it() 
         opened = await gateway.open()
         headers = {
             **opened.headers(),
-            "x-hyprial-principal": "user:evil",
+            "x-mobe-principal": "user:evil",
             "authorization": "Bearer browser",
             "x-forwarded-for": "10.0.0.9",
-            "x-hyprial-request-id": "browser-id-1",
+            "x-mobe-request-id": "browser-id-1",
         }
         reply = await gateway.call("/daemon/request/agent.list", method="POST", body={}, headers=headers)
         assert reply.status == 200
@@ -84,7 +84,7 @@ def test_the_upstream_sees_no_browser_identity_even_when_the_browser_sends_it() 
     run_gateway(scenario, upstream=upstream)
     relayed = [r for r in upstream.captured if r.url.path == "/daemon/request/agent.list"][0]
     assert set(relayed.headers.keys()) == WRITE_HEADERS
-    assert relayed.headers["x-hyprial-request-id"] == "browser-id-1"
+    assert relayed.headers["x-mobe-request-id"] == "browser-id-1"
     assert relayed.headers["authorization"].startswith("Bearer upstream-secret")
 
 
@@ -124,7 +124,7 @@ def test_an_unsendable_upstream_request_id_is_an_invalid_response_not_a_broken_r
     reply = run_gateway(scenario, upstream=upstream)
     assert (reply.status, reply.json["code"]) == (502, "UPSTREAM_INVALID_RESPONSE")
     assert reply.json["dispatch"] == ("unknown" if mutates else "not-dispatched")
-    assert "x-hyprial-dispatch" not in reply.headers
+    assert "x-mobe-dispatch" not in reply.headers
 
 
 def test_an_unsendable_catalog_digest_in_an_upstream_body_is_an_invalid_response() -> None:
@@ -163,7 +163,7 @@ def test_a_redirect_on_a_relay_is_a_transport_failure_and_its_body_is_not_passed
     reply = run_gateway(scenario, upstream=upstream)
     assert (reply.status, reply.json["code"]) == (502, "UPSTREAM_UNAVAILABLE")
     assert reply.json["dispatch"] == ("unknown" if mutates else "not-dispatched")
-    assert "location" not in reply.headers and "x-hyprial-dispatch" not in reply.headers
+    assert "location" not in reply.headers and "x-mobe-dispatch" not in reply.headers
 
 
 @pytest.mark.parametrize("name,mutates", [("agent.create", True), ("agent.list", False)])
@@ -174,7 +174,7 @@ def test_a_browser_request_id_that_cannot_be_sent_upstream_is_refused_before_dis
 
     async def scenario(gateway) -> Any:
         opened = await gateway.open()
-        headers = {**opened.headers(), "x-hyprial-request-id": "caf\u00e9".encode("latin-1")}
+        headers = {**opened.headers(), "x-mobe-request-id": "caf\u00e9".encode("latin-1")}
         return await gateway.call(f"/daemon/request/{name}", method="POST", body={}, headers=headers)
 
     reply = run_gateway(scenario, upstream=upstream)
@@ -184,7 +184,7 @@ def test_a_browser_request_id_that_cannot_be_sent_upstream_is_refused_before_dis
 
 
 def test_a_write_whose_host_side_processing_fails_after_the_send_is_unknown(monkeypatch) -> None:
-    from hyprial.shell.impl.gui.host import app as app_module
+    from mobe.shell.impl.gui.host import app as app_module
 
     def explode(*args: Any, **kwargs: Any) -> Any:
         raise RuntimeError("boom")

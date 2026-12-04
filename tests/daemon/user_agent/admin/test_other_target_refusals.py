@@ -21,9 +21,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.daemon.impl.user_agent import USER_AGENT_NAME, local_user_agent, run_user_agent_ensure
+from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.daemon.impl.user_agent import USER_AGENT_NAME, local_user_agent, run_user_agent_ensure
 from tests.identity.agents.registry.entity.support import (
     OWNER,
     _close_test_applications as _close_test_applications,
@@ -97,7 +97,7 @@ def test_retired_pin_and_authority_methods_are_not_served(tmp_path: Path) -> Non
 def test_the_user_agent_is_never_teleported(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, dry_run: bool
 ) -> None:
-    from hyprial.daemon.impl.request_catalog import teleport
+    from mobe.daemon.impl.request_catalog import teleport
 
     app, agent = _ensured(tmp_path)
     called: list[object] = []
@@ -112,7 +112,7 @@ _ORG = "group-acme"
 
 
 def _open_org_acl_gate(monkeypatch: pytest.MonkeyPatch) -> None:
-    from hyprial.daemon.impl.org.network import ipc
+    from mobe.daemon.impl.org.network import ipc
 
     monkeypatch.setattr(ipc, "_org_acl_entry_or_forbidden", lambda *_a, **_k: None)
     monkeypatch.setattr(ipc, "_org_acl_owner_space", lambda *_a, **_k: None)
@@ -121,13 +121,13 @@ def _open_org_acl_gate(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_the_user_agent_takes_no_org_acl_grant(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hyprial.daemon.impl.org.network.state import read_org_acl_grants
+    from mobe.daemon.impl.org.network.state import read_org_acl_grants
 
     app, agent = _ensured(tmp_path)
     _open_org_acl_gate(monkeypatch)
 
     assert _code(app, "org.acl.grant", {"org": _ORG, "agent": agent.uri, "from": _ORG}) == CODE
-    assert read_org_acl_grants(app.hyprial_home) == {}
+    assert read_org_acl_grants(app.mobe_home) == {}
     assert _code(app, "org.acl.grant", {"org": _ORG, "agent": "plain", "from": _ORG}) is None
 
 
@@ -135,19 +135,19 @@ def test_the_user_agent_takes_no_org_acl_grant(
 def test_an_older_grant_to_the_user_agent_can_still_be_revoked(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, by: str
 ) -> None:
-    from hyprial.daemon.impl.org.network.state import add_org_acl_grant, read_org_acl_grants
+    from mobe.daemon.impl.org.network.state import add_org_acl_grant, read_org_acl_grants
 
     app, agent = _ensured(tmp_path)
     _open_org_acl_gate(monkeypatch)
-    add_org_acl_grant(Path(app.hyprial_home), _ORG, agent.uri, granted_at_ms=1, until_ms=None)
-    assert agent.uri in read_org_acl_grants(app.hyprial_home)[_ORG]
+    add_org_acl_grant(Path(app.mobe_home), _ORG, agent.uri, granted_at_ms=1, until_ms=None)
+    assert agent.uri in read_org_acl_grants(app.mobe_home)[_ORG]
 
     target = USER_AGENT_NAME if by == "name" else agent.uri
     result = app.handle("org.acl.revoke", {"org": _ORG, "agent": target, "from": _ORG},
                         _trusted_message_origin="ipc")
 
     assert result["revoked"] is True and result["agent"] == agent.uri
-    assert read_org_acl_grants(app.hyprial_home).get(_ORG, {}) == {}
+    assert read_org_acl_grants(app.mobe_home).get(_ORG, {}) == {}
 
 
 def test_the_org_acl_refusal_keeps_the_entry_refusal_first(tmp_path: Path) -> None:
@@ -162,7 +162,7 @@ def test_the_org_acl_refusal_keeps_the_entry_refusal_first(tmp_path: Path) -> No
 
 
 def test_only_the_grant_declares_the_code() -> None:
-    from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
 
     declared = {
         name: {error.code for error in METHOD_REGISTRY.get(name).spec.errors}

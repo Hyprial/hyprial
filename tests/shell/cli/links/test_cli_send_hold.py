@@ -1,4 +1,4 @@
-"""Queued/reason projection and retry guard for ``hyprial message send`` (T2b).
+"""Queued/reason projection and retry guard for ``mobe message send`` (T2b).
 
 The CLI projects only ``reason`` and ``queued`` from the daemon without
 ``holdReason`` or ``detail``, keeps every delivery intact in fan-out, and
@@ -13,10 +13,10 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.kernel import ipc_errors
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SOURCE = "agent:op:node-1:alice"
 TARGET = "agent:op:node-1:bob"
@@ -77,7 +77,7 @@ def test_queued_reason_is_a_successful_single_call_queued_result(
 
 
 def test_top_level_projection_is_idempotent() -> None:
-    from hyprial.shell.impl.cli.commands.message.send import _lift_hold
+    from mobe.shell.impl.cli.commands.message.send import _lift_hold
 
     delivery = {
         "target": TARGET,
@@ -101,7 +101,7 @@ def test_top_level_projection_is_idempotent() -> None:
 
 
 def test_multi_target_hold_does_not_generalize_one_delivery_reason() -> None:
-    from hyprial.shell.impl.cli.commands.message.send import _lift_hold
+    from mobe.shell.impl.cli.commands.message.send import _lift_hold
 
     result = _lift_hold(
         {
@@ -288,7 +288,7 @@ def test_open_requests_from_a_delivery_is_one_stderr_hint(
     assert len(lines) == 1
     assert TARGET in lines[0]
     assert "m1" in lines[0] and "m2" in lines[0]
-    assert "hyprial message reply" in lines[0]
+    assert "mobe message reply" in lines[0]
 
 
 def test_open_requests_hint_is_silent_under_json(

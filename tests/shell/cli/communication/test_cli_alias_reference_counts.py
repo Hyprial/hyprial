@@ -21,15 +21,15 @@ def test_counter_classifies_tracked_skill_prompt_and_docs_references(
     (scan_root / "prompts").mkdir()
     (scan_root / "skills" / "demo").mkdir(parents=True)
     (scan_root / "docs" / "commands.md").write_text(
-        "Use `hyprial service`. Legacy auth: `lark-auth check|complete`. "
-        "Already absent from dev: `hyprial channel list`.\n",
+        "Use `mobe service`. Legacy auth: `lark-auth check|complete`. "
+        "Already absent from dev: `mobe channel list`.\n",
         encoding="utf-8",
     )
     (scan_root / "prompts" / "agent-prompt.md").write_text(
-        "Diagnose with hyprial trajectory <message-id>.\n", encoding="utf-8"
+        "Diagnose with mobe trajectory <message-id>.\n", encoding="utf-8"
     )
     (scan_root / "skills" / "demo" / "SKILL.md").write_text(
-        "Run `python -m hyprial.daemon.impl.mcp.entry agent-channel` for the resident worker.\n", encoding="utf-8"
+        "Run `python -m mobe.daemon.impl.mcp.entry agent-channel` for the resident worker.\n", encoding="utf-8"
     )
     subprocess.run(["git", "init", "-q", scan_root], check=True)
     subprocess.run(["git", "-C", scan_root, "add", "."], check=True)

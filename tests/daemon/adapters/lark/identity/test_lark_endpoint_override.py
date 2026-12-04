@@ -19,20 +19,20 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.shell.impl.cli.commands.adapter import admin as adapter_admin
-from hyprial.shell.impl.cli.commands.adapter import authorize as adapter_authorize
+from mobe.shell.impl.cli.commands.adapter import admin as adapter_admin
+from mobe.shell.impl.cli.commands.adapter import authorize as adapter_authorize
 
-from hyprial.daemon.impl.adapters.lark.contracts.endpoint import (
+from mobe.daemon.impl.adapters.lark.contracts.endpoint import (
     FEISHU_BASE_URL,
     LARK_BASE_URL_ENV,
     is_production_lark,
     lark_base_url,
 )
-from hyprial.daemon.impl.adapters.lark.credentials.scopes import LarkScopeClient
-from hyprial.daemon.impl.adapters.lark.outbound.sdk import LarkSdkGateway
-from hyprial.daemon.impl.adapters.lark.outbound.stream import LarkEventStream
+from mobe.daemon.impl.adapters.lark.credentials.scopes import LarkScopeClient
+from mobe.daemon.impl.adapters.lark.outbound.sdk import LarkSdkGateway
+from mobe.daemon.impl.adapters.lark.outbound.stream import LarkEventStream
 
-SOURCE_DIR = Path(__file__).resolve().parents[5] / 'src/hyprial'
+SOURCE_DIR = Path(__file__).resolve().parents[5] / 'src/mobe'
 LOCAL = "http://127.0.0.1:8931"
 
 # Occurrences of the production host that are NOT network exits, each with the
@@ -40,7 +40,7 @@ LOCAL = "http://127.0.0.1:8931"
 # exhaustiveness test below, which is the point: a fourth exit added later must
 # not be able to appear silently.
 #
-# Keyed by path relative to src/hyprial.  The scan used to cover only the adapter
+# Keyed by path relative to src/mobe.  The scan used to cover only the adapter
 # package, under a name that promised the whole thing -- so an OpenAPI exit
 # opened in cli.py or daemon/ would have passed it while the name went on
 # claiming otherwise.  That is worse than having no such test, because "there
@@ -86,7 +86,7 @@ NON_EXIT_OCCURRENCES = {
 # separate host with its own long-standing knob, exercised by E2E-011 against
 # a loopback stand-in.  Recorded here because "I checked and it is unrelated"
 # and "I never looked" are indistinguishable afterwards.
-ACCOUNTS_DOMAIN_ENV = "HYPRIAL_LARK_ACCOUNTS_DOMAIN"
+ACCOUNTS_DOMAIN_ENV = "MOBE_LARK_ACCOUNTS_DOMAIN"
 
 
 def test_the_default_is_the_vendor_host(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -192,7 +192,7 @@ def test_no_fourth_exit_can_appear_unnoticed() -> None:
             found[str(path.relative_to(SOURCE_DIR))] = count
 
     assert found == NON_EXIT_OCCURRENCES, (
-        "the production Lark host appears somewhere new in src/hyprial; if it is a "
+        "the production Lark host appears somewhere new in src/mobe; if it is a "
         "network exit it must go through lark_base_url(), and if it is not, "
         "record it in NON_EXIT_OCCURRENCES with the reason"
     )

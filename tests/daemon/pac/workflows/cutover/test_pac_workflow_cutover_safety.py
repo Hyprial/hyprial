@@ -32,13 +32,13 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.wiring.services import _WiringServicesMixin
-from hyprial.daemon.impl.application.wiring.transport import _WiringTransportMixin
-from hyprial.daemon.impl.pac.storage.legacy import cutover
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.application.wiring.services import _WiringServicesMixin
+from mobe.daemon.impl.application.wiring.transport import _WiringTransportMixin
+from mobe.daemon.impl.pac.storage.legacy import cutover
 
 # The two effect tables exactly as the previous release creates them
-# (7324b4f5 src/hyprial/workflow/store.py:158-171).
+# (7324b4f5 src/mobe/workflow/store.py:158-171).
 _OLD_EFFECT_DDL = """
 CREATE TABLE IF NOT EXISTS workflow_effect_batches (
     correlation_id TEXT PRIMARY KEY,

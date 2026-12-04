@@ -12,7 +12,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 import pytest
 
-from hyprial.daemon.impl.conversations.groups import GroupLog, fold_group
+from mobe.daemon.impl.conversations.groups import GroupLog, fold_group
 from tests.daemon.conversations.group_messages.group_message_support import (
     OWNER,
     group_daemon,
@@ -31,7 +31,7 @@ UNKNOWN = "g.unknowngroupaaaaaaaaaaaaaa"
 
 
 def _document(booted, group: str):  # type: ignore[no-untyped-def]
-    from hyprial.daemon.impl.application.messaging.inbox_surface.groups.requests import group_log
+    from mobe.daemon.impl.application.messaging.inbox_surface.groups.requests import group_log
 
     log: GroupLog = group_log(booted.app)
     return log.read(group)
@@ -55,7 +55,7 @@ def test_the_owner_sends_one_entry_to_the_group(golden_daemon, monkeypatch) -> N
 
     answer = send(booted, group, "please cut the release", key="owner-send-1")
 
-    message_id = str(uuid5(NAMESPACE_URL, f"hyprial:send:owner-send-1:{group}:0"))
+    message_id = str(uuid5(NAMESPACE_URL, f"mobe:send:owner-send-1:{group}:0"))
     assert answer == {
         "ok": True,
         "actingPrincipal": OWNER,

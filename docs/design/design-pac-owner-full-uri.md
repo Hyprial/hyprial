@@ -5,7 +5,7 @@
 > 追加 3：kanban 已按本机名册 fail-loud 定稿，不是本单阻塞方（见 §5.3）。
 > 追加 4：h2b owner 审 #515@781d981b 的 owner_migration 部分，方向放行，补两格明确一格（见 §2.2/§2.4/§4.1）。
 > 追加 5：Allen 裁 G1 = A 精确相等（见 §5.1）。
-> 代码读数固定在 harness-bridge `b3e0e42d24ea2ea727d17bb78a9b124ecf24e880`；
+> 代码读数固定在 mobe `b3e0e42d24ea2ea727d17bb78a9b124ecf24e880`；
 > 本轮（追加 4/5）新增读数仍取该树——分支相对 dev 的自身增量只有 docs，且 dev 其后 4 个提交未触及所引 src 文件。
 > 可复核命令、材料指纹、读数射程见 [证据附件](../evidence/design-pac-owner-full-uri-evidence.md)。
 
@@ -43,8 +43,8 @@ cc-kanban 的具体故障是 **PAC 拒绝它已有的完整地址**，不是发�
 
 ### 1.2 校验归属
 
-- agent 拆解唯一使用 `hyprial.uri.parse_agent_uri`，构造唯一使用 `canonical_agent_uri`；不另写 `split(':')`。
-- 人的现有严格形状在 `squire.addressing.UserDeliveryTarget.parse`：`user:`、非空 owner、无冒号、无首尾空白。实施把纯 user grammar 提取至 `hyprial.uri`，原类委托；不让 PAC schema 导入带网络/文件依赖的 squire 模块。不改变其它 user 地址的既有语义。
+- agent 拆解唯一使用 `mobe.uri.parse_agent_uri`，构造唯一使用 `canonical_agent_uri`；不另写 `split(':')`。
+- 人的现有严格形状在 `squire.addressing.UserDeliveryTarget.parse`：`user:`、非空 owner、无冒号、无首尾空白。实施把纯 user grammar 提取至 `mobe.uri`，原类委托；不让 PAC schema 导入带网络/文件依赖的 squire 模块。不改变其它 user 地址的既有语义。
 - PAC 边界额外拒绝控制字符、段内空白与首尾空白。注意现有 agent parser 仅保证四个非空段，**不能声称它已经验证这些字符**。不自动 trim/lowercase owner/machine/actor，不对历史 URI 做 DNS 别名归并或邮箱截断；新输入需要修正时返回具体字段。
 - 拒绝裸名、`agent:squire`、host、adapter、route 作为**已编译的 owner**。人/agent 是责任主体，route 是投递出口；需要 route 通知是另一能力，不偷塞 owner。
 - CLI/模板的裸名只能作为 §3 的输入糖；核心建图 API、daemon 写边界及所有直接调用者只接收完整 Principal URI。验证在 INSERT/版本递增/发通知前完成，不留短名写入后补全。
@@ -162,7 +162,7 @@ CLI 的短名解析与既有普通消息 alias 解析边界不同：旧消息发
 
 仅扩大清单不够：`detect_previous_owner` 只读 `agents.owner`。某机器已经切过身份时，agents 已新而 PAC 仍旧，启动入口会直接 return 0；因此 PAC 形态/地址版本预检必须独立于该检测，补迁使用显式、经确认的旧→新映射和迁移 ledger，不从 peer URI 任意推自己的 previous owner。
 
-**升级前预检（追加 4 第 2 格，P3 验收项）**：`hyprial upgrade --check`（或 doctor 子命令）在安装前只读运行 PAC 专用 planner 的清点段，提前报告「装上这个版本后会有 N 条 PAC owner 需要人工确认」：N、按库/图/字段的分解、以及 N=0 时的显式零记录 —— 带分母（扫了几库/几表/几行、成功解析多少），不可测量条目单列，⛔ 不折进 0。预检独立于 `detect_previous_owner`（agents 已新 PAC 仍旧时照样要报），不写任何库，不要求 daemon 在跑。它与 §2.4 是同一判定逻辑的两个时点：预检在装之前给人留出确认窗口，§2.4 是没人确认时装完之后的兜底。
+**升级前预检（追加 4 第 2 格，P3 验收项）**：`mobe upgrade --check`（或 doctor 子命令）在安装前只读运行 PAC 专用 planner 的清点段，提前报告「装上这个版本后会有 N 条 PAC owner 需要人工确认」：N、按库/图/字段的分解、以及 N=0 时的显式零记录 —— 带分母（扫了几库/几表/几行、成功解析多少），不可测量条目单列，⛔ 不折进 0。预检独立于 `detect_previous_owner`（agents 已新 PAC 仍旧时照样要报），不写任何库，不要求 daemon 在跑。它与 §2.4 是同一判定逻辑的两个时点：预检在装之前给人留出确认窗口，§2.4 是没人确认时装完之后的兜底。
 
 ### 4.2 跨节点引用
 
@@ -251,14 +251,14 @@ kanban 行号为追加 1 转述，非本轮直接读取 kanban 源码；实施�
 - **P0（本轮）**：docs-only；交本稿、证据、矩阵、G1 问题（追加 5 已获裁定并回填 §5.1）；不是实现批准。
 - **P1（先决合同）**：G1 已裁（A，追加 5）✅；仍需：确认可信caller端口与kanban真实调用；读取目录可覆盖范围/分页合同；确认#500落地树和迁移版本。缺一不编造协议桩。
 - **P2（实施）**：共享纯Principal grammar、编写resolver、核心写边界、所有sender/投影、G1授权；同步kanban/routine合同。完整URI不会授权远程操作本机actor。
-- **P3（隔离迁移验收）**：旧版本/WAL副本、人工确认、历史档案/基线、跨库部分提交与重启、已切owner补迁、跨节点引用清单；**升级前预检 `hyprial upgrade --check`（§4.1，T21/M21）与无人值守自动升级路径（§2.4，T20/M20）为 P3 验收项（追加 4）**。测试/变异/全量通过后才申请生产窗口。
+- **P3（隔离迁移验收）**：旧版本/WAL副本、人工确认、历史档案/基线、跨库部分提交与重启、已切owner补迁、跨节点引用清单；**升级前预检 `mobe upgrade --check`（§4.1，T21/M21）与无人值守自动升级路径（§2.4，T20/M20）为 P3 验收项（追加 4）**。测试/变异/全量通过后才申请生产窗口。
 - **P4（另行授权）**：备份/停写/全体持有者迁移/重取snapshot/启动/双向收件验证。无授权不做生产。合并后按dev合并SHA核CI/tag轨道，PR绿不代替合并绿。
 
 ### 7.2 真实形状与执行纪律
 
 以下 **全部 NOT_RUN**，T/M 是拟议验收编号而非已存在测试名称。每行实施前固定测试文件、输入来源、预测失败集合；同一次 M 在完整相关文件运行，不用 `-k` 隐藏多红；记录 collected/失败断言/副作用集合，恢复该 M 后重跑同文件。未达到预测范围就解释或改判据，不换突变充数。
 
-现有 `tests/tests_helpers_pac.py:register_cast` 手建 `agents(actor TEXT PRIMARY KEY)` 仅供旧短名路径，**不够证明新身份协议**。新测试用 `hyprial.agents.registry.AgentRegistry` 创建真实记录/序列化、真实 PacGraphStore+migrations、UserDeliveryTarget 的严格 parser；targets/typed deliver 使用获准隔离端口的真实响应capture或真实协议实现。未取得新目录/授权capture则 NOT_RUN/BLOCKED，不手填假 `complete=true` 或伪造可信principal。
+现有 `tests/tests_helpers_pac.py:register_cast` 手建 `agents(actor TEXT PRIMARY KEY)` 仅供旧短名路径，**不够证明新身份协议**。新测试用 `mobe.agents.registry.AgentRegistry` 创建真实记录/序列化、真实 PacGraphStore+migrations、UserDeliveryTarget 的严格 parser；targets/typed deliver 使用获准隔离端口的真实响应capture或真实协议实现。未取得新目录/授权capture则 NOT_RUN/BLOCKED，不手填假 `complete=true` 或伪造可信principal。
 
 | T/M | 修法与正反例、要断言的事后状态 | 同一次变异及预测失败点 | 状态 |
 | --- | --- | --- | --- |

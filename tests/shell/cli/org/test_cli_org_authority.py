@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.cli.runtime import entry as cli
+from mobe.shell.impl.cli.runtime import entry as cli
 from tests.daemon.forwarding.membership.hardening.support import LOCAL_DEVICE, OWNER, LegacyHome, legacy_row
 
 
@@ -20,9 +20,9 @@ def seeded(tmp_path, monkeypatch):
     space = node.seed_org('group-two', [legacy_row(OWNER, LOCAL_DEVICE), legacy_row(OWNER, 'alice-old')])
     node.seed_org('group-dead', [], state='deleted')
     node.close()
-    monkeypatch.setenv('HYPRIAL_HOME', str(node.home))
+    monkeypatch.setenv('MOBE_HOME', str(node.home))
     monkeypatch.setenv('HARNESS_STATE_DIR', str(node.state_dir))
-    monkeypatch.setenv('HYPRIAL_NETWORK_ISOLATED', '1')
+    monkeypatch.setenv('MOBE_NETWORK_ISOLATED', '1')
     return node, space
 
 
@@ -67,14 +67,14 @@ ROOT = Path(__file__).resolve().parents[4]
 def _cold_env(tmp_path: Path) -> dict[str, str]:
     home = tmp_path / 'cold-home'
     home.mkdir(parents=True, exist_ok=True)
-    return {**os.environ, 'HOME': str(home), 'HYPRIAL_HOME': str(home / 'hyprial'),
-            'HARNESS_STATE_DIR': str(home / 'state'), 'HYPRIAL_NETWORK_ISOLATED': '1',
+    return {**os.environ, 'HOME': str(home), 'MOBE_HOME': str(home / 'mobe'),
+            'HARNESS_STATE_DIR': str(home / 'state'), 'MOBE_NETWORK_ISOLATED': '1',
             'NO_COLOR': '1', 'TERM': 'dumb'}
 
 
 def test_offline_membership_imports_in_a_fresh_process(tmp_path):
     completed = subprocess.run(
-        [sys.executable, '-c', 'from hyprial.daemon import OfflineMembership; print("import-ok")'],
+        [sys.executable, '-c', 'from mobe.daemon import OfflineMembership; print("import-ok")'],
         cwd=ROOT, env=_cold_env(tmp_path), text=True, capture_output=True, check=False, timeout=120)
     assert completed.returncode == 0, completed.stderr[-2000:]
     assert completed.stdout.strip() == 'import-ok'
@@ -82,13 +82,13 @@ def test_offline_membership_imports_in_a_fresh_process(tmp_path):
 
 def test_cold_process_cli_smoke_for_both_operator_commands(seeded, tmp_path):
     node, space = seeded
-    env = {**_cold_env(tmp_path), 'HYPRIAL_HOME': str(node.home), 'HARNESS_STATE_DIR': str(node.state_dir)}
-    status = subprocess.run([sys.executable, '-m', 'hyprial.cli', 'org', 'migration-status', '--json'],
+    env = {**_cold_env(tmp_path), 'MOBE_HOME': str(node.home), 'HARNESS_STATE_DIR': str(node.state_dir)}
+    status = subprocess.run([sys.executable, '-m', 'mobe.cli', 'org', 'migration-status', '--json'],
                             cwd=ROOT, env=env, text=True, capture_output=True, check=False, timeout=120)
     assert status.returncode == 0, status.stderr[-2000:]
     payload = json.loads(status.stdout)
     assert payload['ok'] is True and any(row['spaceId'] == space for row in payload['spaces'])
-    helped = subprocess.run([sys.executable, '-m', 'hyprial.cli', 'org', 'pin-authority', '--help'],
+    helped = subprocess.run([sys.executable, '-m', 'mobe.cli', 'org', 'pin-authority', '--help'],
                             cwd=ROOT, env=env, text=True, capture_output=True, check=False, timeout=120)
     assert helped.returncode == 0, helped.stderr[-2000:]
     assert '--device' in helped.stdout

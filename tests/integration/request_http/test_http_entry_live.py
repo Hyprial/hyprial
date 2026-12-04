@@ -7,7 +7,7 @@ import json
 import time
 
 
-from hyprial.kernel import daemon_request_once
+from mobe.kernel import daemon_request_once
 
 from tests.integration.request_http.conftest import Isolation
 from tests.integration.request_http.test_org_http_live import (
@@ -118,12 +118,12 @@ def test_health_ready_catalog_and_two_link_reads(http_server) -> None:
         "conversations.list",
         "conversations.history",
     } <= {item["name"] for item in ready["methods"]}
-    catalog_digest = headers["X-Hyprial-Catalog-Digest"]
+    catalog_digest = headers["X-Mobe-Catalog-Digest"]
     assert ready["catalog"]["catalogDigest"] == catalog_digest
 
     status, headers, catalog = http_server.request("GET", "/daemon/request")
     assert status == 200
-    assert catalog["catalogDigest"] == headers["X-Hyprial-Catalog-Digest"]
+    assert catalog["catalogDigest"] == headers["X-Mobe-Catalog-Digest"]
     assert catalog["generatedFrom"] == "daemon.catalog"
     assert catalog["principal"] == {
         "kind": "local-operator",
@@ -212,8 +212,8 @@ def test_health_ready_catalog_and_two_link_reads(http_server) -> None:
     assert payload["method"] == "message.query"
     assert payload["result"]["actor"] == ACTOR
     assert payload["result"]["entries"] == []
-    assert headers["X-Hyprial-Catalog-Digest"] == catalog_digest
-    assert headers["X-Hyprial-Request-Id"].startswith("http-")
+    assert headers["X-Mobe-Catalog-Digest"] == catalog_digest
+    assert headers["X-Mobe-Request-Id"].startswith("http-")
 
     status, headers, payload = http_server.request(
         "POST", "/daemon/request/conversations.list", body={}
@@ -281,7 +281,7 @@ def test_rejection_matrix_distinguishes_local_and_daemon_sources(http_server) ->
         "POST",
         "/daemon/request/conversations.list",
         body={},
-        headers={"X-Hyprial-Catalog-Digest": "sha256:" + "0" * 64},
+        headers={"X-Mobe-Catalog-Digest": "sha256:" + "0" * 64},
     )
     assert (status, body["code"]) == (409, "CATALOG_MISMATCH")
 
@@ -372,7 +372,7 @@ def test_cors_preflight_and_error_origin(http_server) -> None:
     assert status == 204
     assert headers["Access-Control-Allow-Origin"] == origin
     assert "POST" in headers["Access-Control-Allow-Methods"]
-    assert "X-Hyprial-Catalog-Digest" in headers["Access-Control-Expose-Headers"]
+    assert "X-Mobe-Catalog-Digest" in headers["Access-Control-Expose-Headers"]
     assert "Access-Control-Allow-Credentials" not in headers
 
     status, headers, _ = http_server.request(
@@ -408,7 +408,7 @@ def test_epoch_change_without_a_connection_error_is_rehandshaken(http_server, da
     status, headers, after = http_server.request("GET", "/daemon/request")
     assert status == 200, after
     assert after["backend"]["epoch"] == new_epoch
-    assert after["catalogDigest"] == headers["X-Hyprial-Catalog-Digest"]
+    assert after["catalogDigest"] == headers["X-Mobe-Catalog-Digest"]
     assert http_server.server_json["backend"]["epoch"] != new_epoch  # snapshot at startup
     document = json.loads((http_server.isolation.runtime / "server.json").read_text(encoding="utf-8"))
     assert document["backend"]["epoch"] == new_epoch

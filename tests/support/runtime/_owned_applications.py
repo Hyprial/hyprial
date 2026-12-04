@@ -11,7 +11,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.application import DaemonApplication
 
 
 _closed: weakref.WeakSet[DaemonApplication] = weakref.WeakSet()

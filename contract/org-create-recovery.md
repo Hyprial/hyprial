@@ -45,7 +45,7 @@ classification; empty or non-string `state` -> `invalid-state` plus legacy
 classification; an unknown non-empty string state -> `unknown-state`,
 `partial`, and its value in `dataProblems`; explicit `creating`/`partial` are
 refused; explicit `deleted` keeps the dev behaviour. The daemon emits a warn
-event for each observed data problem, and `hyprial doctor` reports them as
+event for each observed data problem, and `mobe doctor` reports them as
 `org-metadata`. `missing-acl-binding` remains an `org.repair` candidate reason,
 but is not an `org.network` unavailable reason: the lifecycle classification
 for that unbound space is `partial`.
@@ -58,7 +58,7 @@ fails; a failure makes `org create` emit `ok:false` and exit 1 without claiming
 that publication succeeded. The completed org remains retryable and a
 same-creator retry does not create another directory or ACL space.
 
-With `HYPRIAL_NETWORK_ISOLATED=1`, `org.create` completes only the local org,
+With `MOBE_NETWORK_ISOLATED=1`, `org.create` completes only the local org,
 directory space, ACL space, policy, and directory roots. It does not start the
 forwarding supervisor, initialize a tailnet, or attempt device publication. The
 result has `tailnetInitialized:false` and `published` / `devicePublished` set to

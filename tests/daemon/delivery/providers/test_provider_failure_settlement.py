@@ -3,7 +3,7 @@ from __future__ import annotations
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 
-from tests.support.runtime._tmp import hyprial_test_tmp_root
+from tests.support.runtime._tmp import mobe_test_tmp_root
 
 import json
 import shutil
@@ -15,17 +15,17 @@ import time
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.api import (
+from mobe.daemon.impl.api import (
     HarnessDelivery,
     HarnessResult,
     HarnessResultStatus,
     classify_harness_failure,
     harness_failure_is_permanent,
 )
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.runtime import DaemonEventBridge
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.runtime import DaemonEventBridge
+from mobe.daemon.impl.inbox import (
     ConsumptionState,
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
@@ -33,7 +33,7 @@ from hyprial.daemon.impl.inbox import (
     InboxMessage,
     MemoryDeliveryTransport,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.actor_hosts import new_actor_host
 
 ACTOR = "agent:op:provider-failure-node:worker"
@@ -659,7 +659,7 @@ def test_transient_budget_exhaustion_is_terminal_and_preserves_all_attempts(
 
 
 def test_terminal_read_and_ack_semantics_survive_real_socket_daemon_rebuild() -> None:
-    root = Path(tempfile.mkdtemp(prefix="hyprial-pfs-", dir=hyprial_test_tmp_root()))
+    root = Path(tempfile.mkdtemp(prefix="mobe-pfs-", dir=mobe_test_tmp_root()))
     state = root / "state"
     state.mkdir(parents=True)
     database = state / "inbox.sqlite3"
@@ -683,7 +683,7 @@ def test_terminal_read_and_ack_semantics_survive_real_socket_daemon_rebuild() ->
         state_dir=state,
         socket_path=state / "d.sock",
         node_id="provider-failure-node",
-        hyprial_home=root / "home",
+        mobe_home=root / "home",
     **_deep_module_daemon_dependencies())
     second = _inbox(database)
     app._inbox = second

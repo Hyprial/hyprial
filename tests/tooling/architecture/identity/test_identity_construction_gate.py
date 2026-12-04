@@ -6,7 +6,7 @@ import ast
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
-SOURCE_ROOT = REPO_ROOT / "src" / "hyprial"
+SOURCE_ROOT = REPO_ROOT / "src" / "mobe"
 
 
 def _source_lines() -> list[tuple[str, int, str]]:

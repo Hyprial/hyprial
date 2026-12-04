@@ -2,17 +2,17 @@
 
 import pytest
 
-from hyprial.daemon.impl.configuration.ownership import (
+from mobe.daemon.impl.configuration.ownership import (
     DaemonOwnershipBusy,
     DaemonStateOwnershipFence,
 )
-from hyprial.daemon.impl.onboarding.locks import BootstrapLocks
-from hyprial.identity import IdentityTransactionBusy, IdentityTransactionLock
+from mobe.daemon.impl.onboarding.locks import BootstrapLocks
+from mobe.identity import IdentityTransactionBusy, IdentityTransactionLock
 
 
 @pytest.fixture(autouse=True)
 def bootstrap_environment(monkeypatch):
-    monkeypatch.delenv("HYPRIAL_OWNER", raising=False)
+    monkeypatch.delenv("MOBE_OWNER", raising=False)
 
 
 def test_failed_second_lock_releases_identity_transaction(tmp_path):

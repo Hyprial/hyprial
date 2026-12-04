@@ -1,4 +1,4 @@
--- Exact SCHEMA from 17de00f65b73468a985a78e3ce66b8e16319a406 src/hyprial/pac/store.py
+-- Exact SCHEMA from 17de00f65b73468a985a78e3ce66b8e16319a406 src/mobe/pac/store.py
 
 CREATE TABLE IF NOT EXISTS graphs (
     graph_id   TEXT PRIMARY KEY,

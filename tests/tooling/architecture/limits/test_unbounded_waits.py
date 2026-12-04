@@ -17,7 +17,7 @@ SPEC.loader.exec_module(GATE)
 
 class UnboundedWaitGateTests(unittest.TestCase):
     def tree(self) -> Path:
-        directory = tempfile.TemporaryDirectory(prefix="hyprial-unbounded-waits-")
+        directory = tempfile.TemporaryDirectory(prefix="mobe-unbounded-waits-")
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
         for relative in GATE.SCAN_ROOTS:
@@ -125,7 +125,7 @@ def lookup(mapping, key):
         self.source(
             root,
             """\
-# hyprial-unbounded-wait-allow: join - interpreter shutdown happens after every worker received stop
+# mobe-unbounded-wait-allow: join - interpreter shutdown happens after every worker received stop
 import threading
 
 def shutdown(thread):
@@ -138,8 +138,8 @@ def shutdown(thread):
 
     def test_inline_or_reasonless_allowlist_cannot_hide_a_wait(self) -> None:
         for body in (
-            "def blocked(event):\n    event.wait()  # hyprial-unbounded-wait-allow: wait - late\n",
-            "# hyprial-unbounded-wait-allow: wait\ndef blocked(event):\n    event.wait()\n",
+            "def blocked(event):\n    event.wait()  # mobe-unbounded-wait-allow: wait - late\n",
+            "# mobe-unbounded-wait-allow: wait\ndef blocked(event):\n    event.wait()\n",
         ):
             with self.subTest(body=body):
                 root = self.tree()
@@ -194,7 +194,7 @@ def shutdown(thread):
         root = self.tree()
         self.source(
             root,
-            "# hyprial-unbounded-wait-allow: wait - legacy ownership protocol\n"
+            "# mobe-unbounded-wait-allow: wait - legacy ownership protocol\n"
             "def bounded(event):\n    event.wait(1)\n",
         )
         report = GATE.scan(root)

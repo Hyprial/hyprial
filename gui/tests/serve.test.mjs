@@ -5,14 +5,14 @@ import { mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, startGuiServer } from '../scripts/serve.mjs';
-const previousHome = process.env.HYPRIAL_GUI_HOME;
-const previousDriver = process.env.HYPRIAL_GUI_BACKEND_DRIVER;
-const previousBackend = process.env.HYPRIAL_BACKEND_ENDPOINT;
-const previousPrincipal = process.env.HYPRIAL_GUI_PRINCIPAL;
-const previousToken = process.env.HYPRIAL_GUI_UPSTREAM_TOKEN;
-const previousGrant = process.env.HYPRIAL_GUI_LAUNCH_GRANT;
-const previousPreview = process.env.HYPRIAL_GUI_DEV_PREVIEW;
-const previousParity = process.env.HYPRIAL_GUI_PARITY;
+const previousHome = process.env.MOBE_GUI_HOME;
+const previousDriver = process.env.MOBE_GUI_BACKEND_DRIVER;
+const previousBackend = process.env.MOBE_BACKEND_ENDPOINT;
+const previousPrincipal = process.env.MOBE_GUI_PRINCIPAL;
+const previousToken = process.env.MOBE_GUI_UPSTREAM_TOKEN;
+const previousGrant = process.env.MOBE_GUI_LAUNCH_GRANT;
+const previousPreview = process.env.MOBE_GUI_DEV_PREVIEW;
+const previousParity = process.env.MOBE_GUI_PARITY;
 const worktreeRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),
   '..',
@@ -21,14 +21,14 @@ const worktreeRoot = resolve(
 let gui;
 
 beforeEach(() => {
-  delete process.env.HYPRIAL_GUI_HOME;
-  delete process.env.HYPRIAL_GUI_BACKEND_DRIVER;
-  delete process.env.HYPRIAL_BACKEND_ENDPOINT;
-  delete process.env.HYPRIAL_GUI_PRINCIPAL;
-  delete process.env.HYPRIAL_GUI_UPSTREAM_TOKEN;
-  delete process.env.HYPRIAL_GUI_LAUNCH_GRANT;
-  delete process.env.HYPRIAL_GUI_DEV_PREVIEW;
-  delete process.env.HYPRIAL_GUI_PARITY;
+  delete process.env.MOBE_GUI_HOME;
+  delete process.env.MOBE_GUI_BACKEND_DRIVER;
+  delete process.env.MOBE_BACKEND_ENDPOINT;
+  delete process.env.MOBE_GUI_PRINCIPAL;
+  delete process.env.MOBE_GUI_UPSTREAM_TOKEN;
+  delete process.env.MOBE_GUI_LAUNCH_GRANT;
+  delete process.env.MOBE_GUI_DEV_PREVIEW;
+  delete process.env.MOBE_GUI_PARITY;
 });
 
 afterEach(async () => {
@@ -37,14 +37,14 @@ afterEach(async () => {
     gui = undefined;
   }
   for (const [name, value] of Object.entries({
-    HYPRIAL_GUI_HOME: previousHome,
-    HYPRIAL_GUI_BACKEND_DRIVER: previousDriver,
-    HYPRIAL_BACKEND_ENDPOINT: previousBackend,
-    HYPRIAL_GUI_PRINCIPAL: previousPrincipal,
-    HYPRIAL_GUI_UPSTREAM_TOKEN: previousToken,
-    HYPRIAL_GUI_LAUNCH_GRANT: previousGrant,
-    HYPRIAL_GUI_DEV_PREVIEW: previousPreview,
-    HYPRIAL_GUI_PARITY: previousParity,
+    MOBE_GUI_HOME: previousHome,
+    MOBE_GUI_BACKEND_DRIVER: previousDriver,
+    MOBE_BACKEND_ENDPOINT: previousBackend,
+    MOBE_GUI_PRINCIPAL: previousPrincipal,
+    MOBE_GUI_UPSTREAM_TOKEN: previousToken,
+    MOBE_GUI_LAUNCH_GRANT: previousGrant,
+    MOBE_GUI_DEV_PREVIEW: previousPreview,
+    MOBE_GUI_PARITY: previousParity,
   })) {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
@@ -87,18 +87,18 @@ describe('launcher arguments', () => {
 describe('dist-parity serving', () => {
   const parityDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist-parity');
 
-  it('requires HYPRIAL_GUI_PARITY=1 before anything else', async () => {
+  it('requires MOBE_GUI_PARITY=1 before anything else', async () => {
     rmSync(parityDir, { recursive: true, force: true });
     await expect(startGuiServer({
       mode: 'dist-parity',
       host: '127.0.0.1',
       port: 0,
       strictPort: true,
-    })).rejects.toThrow(/HYPRIAL_GUI_PARITY=1/);
+    })).rejects.toThrow(/MOBE_GUI_PARITY=1/);
   });
 
   it('fails closed when the dist-parity artifact is missing', async () => {
-    process.env.HYPRIAL_GUI_PARITY = '1';
+    process.env.MOBE_GUI_PARITY = '1';
     rmSync(parityDir, { recursive: true, force: true });
     await expect(startGuiServer({
       mode: 'dist-parity',
@@ -109,7 +109,7 @@ describe('dist-parity serving', () => {
   });
 
   it('serves the dist-parity artifact over loopback', async () => {
-    process.env.HYPRIAL_GUI_PARITY = '1';
+    process.env.MOBE_GUI_PARITY = '1';
     mkdirSync(parityDir, { recursive: true });
     writeFileSync(resolve(parityDir, 'index.html'), '<!doctype html><title>dist-parity</title>', 'utf8');
     try {
@@ -132,20 +132,20 @@ describe('dist-parity serving', () => {
 
 describe('GUI development server', () => {
   it('refuses a backend driver in the environment: the Vite server no longer hosts data', async () => {
-    process.env.HYPRIAL_GUI_HOME = worktreeRoot;
+    process.env.MOBE_GUI_HOME = worktreeRoot;
     for (const driver of ['daemon', 'contract-mock']) {
-      process.env.HYPRIAL_GUI_BACKEND_DRIVER = driver;
+      process.env.MOBE_GUI_BACKEND_DRIVER = driver;
       await expect(startGuiServer({
         mode: 'development',
         host: '127.0.0.1',
         port: 0,
         strictPort: true,
-      })).rejects.toThrow(/HYPRIAL_GUI_BACKEND_DRIVER is not accepted/);
+      })).rejects.toThrow(/MOBE_GUI_BACKEND_DRIVER is not accepted/);
     }
   });
 
   it('reports a dataless server: no driver, no backend, no session', async () => {
-    process.env.HYPRIAL_GUI_HOME = worktreeRoot;
+    process.env.MOBE_GUI_HOME = worktreeRoot;
 
     gui = await startGuiServer({
       mode: 'development',
@@ -168,7 +168,7 @@ describe('GUI development server', () => {
     expect(health.status).toBe(200);
     expect(await health.json()).toEqual({
       ok: true,
-      service: 'hyprial-gui',
+      service: 'mobe-gui',
       mode: 'development',
       dataMode: 'unavailable',
       driver: null,
@@ -178,8 +178,8 @@ describe('GUI development server', () => {
   });
 
   it('says fixture only for the explicit dev preview', async () => {
-    process.env.HYPRIAL_GUI_HOME = worktreeRoot;
-    process.env.HYPRIAL_GUI_DEV_PREVIEW = '1';
+    process.env.MOBE_GUI_HOME = worktreeRoot;
+    process.env.MOBE_GUI_DEV_PREVIEW = '1';
 
     gui = await startGuiServer({
       mode: 'development',

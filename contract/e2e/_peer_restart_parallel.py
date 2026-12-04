@@ -77,7 +77,7 @@ def run_cases(root: Path, cases: tuple[tuple[str, float], ...], *, runner: Path,
                 log = root / f"case-{index}.worker.log"
                 stream = log.open("w")
                 env = isolated_environment(root / f"worker-{index}-environment")
-                env["HYPRIAL_BIN"] = executable
+                env["MOBE_BIN"] = executable
                 env["PYTHONPATH"] = os.environ.get("PYTHONPATH", "")
                 try:
                     process = subprocess.Popen(

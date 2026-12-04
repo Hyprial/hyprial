@@ -24,8 +24,8 @@ from typing import Any, Iterator
 
 import pytest
 
-from hyprial.daemon.impl.service_grants.enforcement import ServiceAdmissionEnforcer
-from hyprial.identity import ORG_META_DOC, DirectoryDevice
+from mobe.daemon.impl.service_grants.enforcement import ServiceAdmissionEnforcer
+from mobe.identity import ORG_META_DOC, DirectoryDevice
 from tests.daemon.service_grants.enforcement._support import (
     ALICE_NODE,
     BOB_NODE,

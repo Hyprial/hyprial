@@ -4,8 +4,8 @@ import time
 
 import pytest
 
-from hyprial.daemon.impl.composition.domains import AgentSessionDomains
-from hyprial.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.composition.domains import AgentSessionDomains
+from mobe.daemon.impl.desired_state import DesiredStateStore
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 
@@ -25,7 +25,7 @@ def test_daemon_domains_publish_real_native_home(tmp_path, harness, filename, co
     domains = AgentSessionDomains(
         database=tmp_path / "state" / "agents.sqlite3",
         desired_state=desired, owner="owner", node_id="node",
-        daemon_epoch="test-epoch", hyprial_home=home,
+        daemon_epoch="test-epoch", mobe_home=home,
         worker_running=lambda *_args, **_kwargs: False, clock=time.time,
     )
     try:

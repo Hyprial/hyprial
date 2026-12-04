@@ -5,10 +5,10 @@
 matcher = "shell"
 [[hooks.PreToolUse.hooks]]
 type = "command"
-command = "python3 /ABSOLUTE/PATH/TO/harness-bridge/.agents/hooks/enforce-uv.py"
+command = "python3 /ABSOLUTE/PATH/TO/mobe/.agents/hooks/enforce-uv.py"
 
 # 分支命名提醒 hook —— 与 Claude 共用同一个脚本 .agents/hooks/branch-name-hint.py。
 # 同样把绝对路径填对后并入 ~/.codex/config.toml；它只往 stderr 提醒，不拦命令。
 [[hooks.PreToolUse.hooks]]
 type = "command"
-command = "python3 /ABSOLUTE/PATH/TO/harness-bridge/.agents/hooks/branch-name-hint.py"
+command = "python3 /ABSOLUTE/PATH/TO/mobe/.agents/hooks/branch-name-hint.py"

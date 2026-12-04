@@ -57,16 +57,16 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.biz import RoutineService
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
-from hyprial.daemon.impl.request_catalog import agent as agent_catalog
-from hyprial.daemon.impl.request_catalog.agent import relations as relations_catalog
-from hyprial.identity import PAC_PRINCIPAL_UNVERIFIED, AgentError
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
-from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.biz import RoutineService
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY, MIGRATED_FAMILIES
+from mobe.daemon.impl.request_catalog import agent as agent_catalog
+from mobe.daemon.impl.request_catalog.agent import relations as relations_catalog
+from mobe.identity import PAC_PRINCIPAL_UNVERIFIED, AgentError
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
 
 OWNER = "spec-owner"
 NODE = "spec-node"
@@ -153,7 +153,7 @@ class _SenderStub:
 
 @pytest.fixture
 def app() -> Iterator[DaemonApplication]:
-    with tempfile.TemporaryDirectory(prefix="hyprial-rel-") as directory:
+    with tempfile.TemporaryDirectory(prefix="mobe-rel-") as directory:
         application = _application(Path(directory))
         routines = RoutineService(
             pac=_PacStub(),
@@ -447,8 +447,8 @@ def _legacy_routine_status(app: DaemonApplication, params: dict[str, Any]) -> An
     (router.py: caller wrap first, then the alive-service gate validates the
     name via _required_string before status())."""
 
-    from hyprial.daemon.impl.ipc.params import _required_string
-    from hyprial.kernel import canonical_user_uri
+    from mobe.daemon.impl.ipc.params import _required_string
+    from mobe.kernel import canonical_user_uri
 
     routine_caller = app._workflow_caller(dict(params))
     if app._routine_service is not None:
@@ -740,7 +740,7 @@ def test_migrated_audit_and_legacy_workflow_status_route(
 
 _CODE_RE = re.compile(r"^[A-Z][A-Z0-9_]{2,}$")
 
-_SRC_ROOT = Path(__file__).resolve().parents[5] / "src" / "hyprial"
+_SRC_ROOT = Path(__file__).resolve().parents[5] / "src" / "mobe"
 
 _RELATIONS = "daemon/impl/request_catalog/agent/relations.py"
 _AGENT_CATALOG = "daemon/impl/request_catalog/agent/__init__.py"

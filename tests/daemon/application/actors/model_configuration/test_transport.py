@@ -10,18 +10,18 @@ import socket
 import threading
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.ipc.server import _IpcServerMixin
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError, LocalIpcStream, daemon_request_once
-from hyprial.shell.impl.request_http.server import RequestHttpServer
+from mobe.daemon.impl.ipc.server import _IpcServerMixin
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError, LocalIpcStream, daemon_request_once
+from mobe.shell.impl.request_http.server import RequestHttpServer
 from tests.shell.request_http.test_server import _config, _entries, _fake, _http
 from .test_service import configured as configured, app as app, params
 from .test_service import _isolated_environment as _isolated_environment
 
 
 def test_model_methods_cross_http_ipc_with_exact_errors_and_no_runtime(configured, tmp_path, monkeypatch):
-    from hyprial.kernel.impl.ipc import client
-    from hyprial.daemon.impl.desired_state.bindings.store import ModelBindingStore
+    from mobe.kernel.impl.ipc import client
+    from mobe.daemon.impl.desired_state.bindings.store import ModelBindingStore
 
     app, _, _, _, cell = configured
     calls, threads = [], []

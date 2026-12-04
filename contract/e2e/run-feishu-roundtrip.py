@@ -4,7 +4,7 @@
 The approved test App (name + app id) is the anchor.  The default contract
 target is the App's configured test GROUP chat -- the shared, reproducible
 target any developer can join -- resolved from the gateway configuration
-(single source of truth), with HYPRIAL_E2E_LARK_CHAT_ID as an explicit override.
+(single source of truth), with MOBE_E2E_LARK_CHAT_ID as an explicit override.
 A p2p DM with the bot is a per-developer private conversation; its id must
 never be committed, so a p2p run always comes from the override.  The
 runner adapts to the resolved chat's mode: assertions compare chat_type
@@ -33,7 +33,7 @@ import lark_oapi as lark
 # lives next to this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from hyprial.daemon.impl.adapters.lark import (
+from mobe.daemon.impl.adapters.lark import (
     ActorTarget,
 )
 
@@ -82,7 +82,7 @@ from feishu.content import (
 from feishu.transports import messages as _transports_messages
 from feishu.transports import outbound as _transports_outbound
 from feishu.transports.outbound import (
-    hyprial_cli as hyprial_cli,
+    mobe_cli as mobe_cli,
 )
 from feishu.transports import gateway as _transports_gateway
 from feishu.transports.gateway import (
@@ -108,16 +108,16 @@ from feishu.identity import (
 # is the shared, reproducible target any developer can join.  A p2p DM with
 # the bot is a per-developer private conversation, so no DM chat id may ever
 # be committed here; a developer running against their own DM pins it via
-# HYPRIAL_E2E_LARK_CHAT_ID.  The runner asserts chat_type against the RESOLVED
+# MOBE_E2E_LARK_CHAT_ID.  The runner asserts chat_type against the RESOLVED
 # chat's actual mode (group or p2p), never a hard-coded one.  In group mode
 # the platform only delivers messages that @mention the bot, so user sends
 # carry the bot's @mention (resolved live, never hard-coded).
 #: CI credential injection (e2e-macos-credentialed.yml).  When both are set the
 #: runner takes the App credential from the environment and NEVER reads the
-#: production ~/.hyprial config or secret files; a wrong injected id is a loud
+#: production ~/.mobe config or secret files; a wrong injected id is a loud
 #: preflight refusal, not a silent run against a production App.
-CHANNELS_PATH = Path.home() / ".hyprial" / "channels.json"
-SECRET_PATH = Path.home() / ".hyprial" / "secrets" / "lark-allenwoods-hyprial-e2e.json"
+CHANNELS_PATH = Path.home() / ".mobe" / "channels.json"
+SECRET_PATH = Path.home() / ".mobe" / "secrets" / "lark-allenwoods-mobe-e2e.json"
 LARK_CLI = Path("/opt/homebrew/bin/lark-cli")
 # Registered sender persona for the outbound CLI legs (Allen b).
 
@@ -139,7 +139,7 @@ def resolve_chat_id(gateway: Mapping[str, Any]) -> str:
 
     The App (name + app id) is the anchor and its configured ``py-test`` route
     is the single source of truth: the shared test group every developer can
-    join. HYPRIAL_E2E_LARK_CHAT_ID overrides resolution explicitly (e.g. a
+    join. MOBE_E2E_LARK_CHAT_ID overrides resolution explicitly (e.g. a
     developer's own DM with the bot -- a private conversation whose id must
     never be committed).  Missing or ambiguous configuration fails loudly
     instead of silently running against the wrong conversation.
@@ -213,7 +213,7 @@ def load_approved_target(*, need_identity: bool) -> ApprovedTarget:
     injected = injected_app_credentials()
     if injected is not None:
         app_secret = injected[1]
-        # Env mode never reads the production ~/.hyprial config: the contract
+        # Env mode never reads the production ~/.mobe config: the contract
         # target chat must be pinned explicitly.
         chat_id = os.environ.get(CHAT_ID_ENV_VAR, "").strip()
         if not chat_id:
@@ -308,7 +308,7 @@ def resolve_bot_dm_chat_id() -> str:
         page_token = data.get("page_token") if data.get("has_more") else None
         if not page_token:
             break
-    # The bot's display name ("Harness Bridge feishu-e2e") is arbitrary and
+    # The bot's display name ("mobe feishu-e2e") is arbitrary and
     # Feishu may truncate it, so the peer identity in `p2p_target_id` is the
     # only reliable match key; require exactly one candidate.
     matches = [
@@ -439,29 +439,29 @@ def outbound_daemon_environment(home: Path, state: Path) -> dict[str, str]:
     builds IsolatedDaemon's: the isolation defines the identity.
 
     #361 made the node's owner mandatory and U5 (#366) removed `init
-    --owner`; an isolated home has no settings.json, so without HYPRIAL_OWNER
-    `hyprial init` refuses to start ("user identity is not set" -- E2E-004 A16 on
+    --owner`; an isolated home has no settings.json, so without MOBE_OWNER
+    `mobe init` refuses to start ("user identity is not set" -- E2E-004 A16 on
     controlled #4971, the first run to reach A16 after #399).  A host shell's
-    HYPRIAL_OWNER must not leak onto a throwaway node either, so the value is
+    MOBE_OWNER must not leak onto a throwaway node either, so the value is
     fixed here, not inherited (card 88fa866a).
     """
     environment = dict(os.environ)
     environment.update(
         {
-            "HYPRIAL_OWNER": "e2e",
-            "HYPRIAL_HOME": str(home),
+            "MOBE_OWNER": "e2e",
+            "MOBE_HOME": str(home),
             "HARNESS_STATE_DIR": str(state),
-            "HYPRIAL_NODE_ID": "e2e004-outbound-file",
+            "MOBE_NODE_ID": "e2e004-outbound-file",
         }
     )
     for name in (
         "HARNESS_SOCKET_PATH",
-        "HYPRIAL_PYTHON",
-        "HYPRIAL_ZENOH_CONNECT",
-        "HYPRIAL_ZENOH_LISTEN",
-        "HYPRIAL_WORKER_ACTOR",
-        "HYPRIAL_WORKER_SESSION_REF",
-        "HYPRIAL_MANAGED_WORKER",
+        "MOBE_PYTHON",
+        "MOBE_ZENOH_CONNECT",
+        "MOBE_ZENOH_LISTEN",
+        "MOBE_WORKER_ACTOR",
+        "MOBE_WORKER_SESSION_REF",
+        "MOBE_MANAGED_WORKER",
     ):
         environment.pop(name, None)
     return environment
@@ -833,7 +833,7 @@ def _transports_outbound_ports() -> _transports_outbound.TransportsOutboundPorts
         entrypoint=__file__,
         injected_app_credentials=injected_app_credentials,
         outbound_daemon_environment=outbound_daemon_environment,
-        hyprial_cli=hyprial_cli,
+        mobe_cli=mobe_cli,
     )
 
 
@@ -883,7 +883,7 @@ def _flow_ports() -> _flow.FlowPorts:
         expected_file_text=expected_file_text,
         expected_image_text=expected_image_text,
         get_message=get_message,
-        hyprial_cli=hyprial_cli,
+        mobe_cli=mobe_cli,
         issue_delivery=issue_delivery,
         lark_cli=lark_cli,
         load_approved_target=load_approved_target,

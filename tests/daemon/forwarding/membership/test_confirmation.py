@@ -4,7 +4,7 @@ import pytest
 
 
 def test_noninteractive_remove_requires_yes_before_confirmed_call():
-    from hyprial.shell.impl.cli.commands.org.removal import confirmed_removal
+    from mobe.shell.impl.cli.commands.org.removal import confirmed_removal
     calls = []
     class Error(Exception):
         def __init__(self, code, message):
@@ -26,7 +26,7 @@ def test_noninteractive_remove_requires_yes_before_confirmed_call():
 
 @pytest.mark.parametrize('yes', [False, True])
 def test_revision_refresh_cli_shows_changes_before_reconfirmation(monkeypatch, yes):
-    from hyprial.shell.impl.cli.commands.org import removal as module
+    from mobe.shell.impl.cli.commands.org import removal as module
     calls, notices = [], []
     class Error(Exception):
         def __init__(self, code, message):
@@ -61,12 +61,12 @@ def test_revision_refresh_cli_shows_changes_before_reconfirmation(monkeypatch, y
 def test_offline_repin_cli_prints_preview_and_requires_confirmation(monkeypatch, tmp_path, yes):
     import json
     from typer.testing import CliRunner
-    from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-    from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-    import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
-    monkeypatch.setenv('HYPRIAL_HOME', str(tmp_path))
+    from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+    from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+    import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+    monkeypatch.setenv('MOBE_HOME', str(tmp_path))
     monkeypatch.setenv('HARNESS_STATE_DIR', str(tmp_path / 'state'))
-    monkeypatch.setattr(_cli_get_services(), 'require_initialized_hyprial_home', lambda: None)
+    monkeypatch.setattr(_cli_get_services(), 'require_initialized_mobe_home', lambda: None)
     calls = []
     class Maintenance:
         def __init__(self, home, state_dir):
@@ -83,7 +83,7 @@ def test_offline_repin_cli_prints_preview_and_requires_confirmation(monkeypatch,
             assert confirmed is True
             calls.append('commit')
             return {'phase': 'complete', 'backupPath': '/fixture/backup', 'restartRequired': True}
-    monkeypatch.setattr('hyprial.daemon.TailnetMaintenance', Maintenance)
+    monkeypatch.setattr('mobe.daemon.TailnetMaintenance', Maintenance)
     args = ['org', 'repin', 'space', '--authority', 'new', '--json'] + (['--yes'] if yes else [])
     result = CliRunner().invoke(_cli_root_app, args)
     payload = json.loads(result.stdout)
@@ -99,13 +99,13 @@ def test_offline_repin_cli_prints_preview_and_requires_confirmation(monkeypatch,
 def test_offline_repin_refuses_when_ownership_fence_is_busy(monkeypatch, tmp_path):
     import json
     from typer.testing import CliRunner
-    from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-    from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-    import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+    from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+    from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+    import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
-    monkeypatch.setenv('HYPRIAL_HOME', str(tmp_path))
+    monkeypatch.setenv('MOBE_HOME', str(tmp_path))
     monkeypatch.setenv('HARNESS_STATE_DIR', str(tmp_path / 'state'))
-    monkeypatch.setattr(_cli_get_services(), 'require_initialized_hyprial_home', lambda: None)
+    monkeypatch.setattr(_cli_get_services(), 'require_initialized_mobe_home', lambda: None)
     calls = []
 
     class Maintenance:
@@ -120,7 +120,7 @@ def test_offline_repin_refuses_when_ownership_fence_is_busy(monkeypatch, tmp_pat
         def commit(self, *, confirmed):
             calls.append('commit')
 
-    monkeypatch.setattr('hyprial.daemon.TailnetMaintenance', Maintenance)
+    monkeypatch.setattr('mobe.daemon.TailnetMaintenance', Maintenance)
     result = CliRunner().invoke(
         _cli_root_app,
         ['org', 'repin', 'space', '--authority', 'new', '--yes', '--json'],

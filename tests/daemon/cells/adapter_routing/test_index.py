@@ -6,13 +6,13 @@ from dataclasses import replace
 
 import pytest
 
-from hyprial.daemon.impl.cells.adapter_routing import (
+from mobe.daemon.impl.cells.adapter_routing import (
     AdapterRoutingIndex,
     build_adapter_routing_index,
 )
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.daemon.impl.cells.ports import CellIndex
-from hyprial.kernel import subject_cell_id
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.daemon.impl.cells.ports import CellIndex
+from mobe.kernel import subject_cell_id
 from tests.daemon.cells.params.param_support import org_cell
 from tests.daemon.cells.runtime.cell_runtime_support import authority_for
 

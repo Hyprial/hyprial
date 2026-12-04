@@ -14,7 +14,7 @@ import shutil
 import tarfile
 from pathlib import Path
 
-from hyprial.daemon.impl.transfer.archive.bundle import load_manifest
+from mobe.daemon.impl.transfer.archive.bundle import load_manifest
 
 from .samples import HOME_FILES, expected_names, make_bundle, stream
 

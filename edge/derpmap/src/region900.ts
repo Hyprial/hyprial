@@ -1,7 +1,7 @@
 export const REGION_900 = {
   RegionID: 900,
   RegionCode: "derp-900",
-  RegionName: "hyprial-derp-900",
+  RegionName: "mobe-derp-900",
   Nodes: [
     {
       Name: "900a",

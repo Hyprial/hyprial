@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.configuration.network_profile import NetworkProfile
-from hyprial.shell.impl.login.flow import (
+from mobe.daemon.impl.configuration.network_profile import NetworkProfile
+from mobe.shell.impl.login.flow import (
     LoginError,
     credential_path,
     read_login_credential,
@@ -28,7 +28,7 @@ def test_t10_log_redaction_still_scrubs_login_shaped_payloads() -> None:
     """login itself never logs; the shared redaction boundary must still
     eat token-shaped values if any component ever logs near one."""
 
-    from hyprial.kernel.impl.log import redact
+    from mobe.kernel.impl.log import redact
 
     config = FakeOidcConfig()
     scrubbed = redact(
@@ -53,20 +53,20 @@ def test_t12_refresh_rotation_replaces_credential_atomically(tmp_path: Path) -> 
     home = _home(tmp_path)
     with fake_oidc() as server:
         _seed_credential(home, server.issuer)
-        first = read_login_credential({"HYPRIAL_HOME": str(home)}, hyprial_home=home)
+        first = read_login_credential({"MOBE_HOME": str(home)}, mobe_home=home)
         access = refresh_access_token(
             _profile_for(server),
-            environ={"HYPRIAL_HOME": str(home), "HYPRIAL_OWNER": ""},
-            hyprial_home=home,
+            environ={"MOBE_HOME": str(home), "MOBE_OWNER": ""},
+            mobe_home=home,
             now=lambda: datetime(2026, 9, 5, 12, 0, 0, tzinfo=UTC),
         )
-        second = read_login_credential({"HYPRIAL_HOME": str(home)}, hyprial_home=home)
+        second = read_login_credential({"MOBE_HOME": str(home)}, mobe_home=home)
     assert access == "fake-access-token-1"
     assert first.refresh_token == "fake-refresh-token-1"
     assert second.refresh_token == "fake-refresh-token-2"  # rotated
     assert second.obtained_at == "2026-09-05T12:00:00+00:00"
     mode = (
-        credential_path({"HYPRIAL_HOME": str(home)}, hyprial_home=home).stat().st_mode & 0o777
+        credential_path({"MOBE_HOME": str(home)}, mobe_home=home).stat().st_mode & 0o777
     )
     assert mode == 0o600
 
@@ -80,7 +80,7 @@ def test_t12_rotation_replace_failure_leaves_file_intact(tmp_path: Path) -> None
     home = _home(tmp_path)
     with fake_oidc() as server:
         _seed_credential(home, server.issuer)
-        target = credential_path({"HYPRIAL_HOME": str(home)}, hyprial_home=home)
+        target = credential_path({"MOBE_HOME": str(home)}, mobe_home=home)
         before = target.read_bytes()
         real_replace = _os.replace
 
@@ -92,8 +92,8 @@ def test_t12_rotation_replace_failure_leaves_file_intact(tmp_path: Path) -> None
             with pytest.raises(OSError):
                 refresh_access_token(
                     _profile_for(server),
-                    environ={"HYPRIAL_HOME": str(home), "HYPRIAL_OWNER": ""},
-                    hyprial_home=home,
+                    environ={"MOBE_HOME": str(home), "MOBE_OWNER": ""},
+                    mobe_home=home,
                 )
         finally:
             _os.replace = real_replace
@@ -106,13 +106,13 @@ def test_t12_refresh_failure_reports_rerun_and_keeps_file(tmp_path: Path) -> Non
     home = _home(tmp_path)
     with fake_oidc(FakeOidcConfig(refresh_error=True)) as server:
         _seed_credential(home, server.issuer)
-        target = credential_path({"HYPRIAL_HOME": str(home)}, hyprial_home=home)
+        target = credential_path({"MOBE_HOME": str(home)}, mobe_home=home)
         before = target.read_bytes()
         with pytest.raises(LoginError) as caught:
             refresh_access_token(
                 _profile_for(server),
-                environ={"HYPRIAL_HOME": str(home), "HYPRIAL_OWNER": ""},
-                hyprial_home=home,
+                environ={"MOBE_HOME": str(home), "MOBE_OWNER": ""},
+                mobe_home=home,
             )
     assert caught.value.code == "REFRESH_FAILED"
     assert "re-run" in str(caught.value)
@@ -125,11 +125,11 @@ def test_t12_refresh_without_credential_is_loud(tmp_path: Path) -> None:
         with pytest.raises(LoginError) as caught:
             refresh_access_token(
                 _profile_for(server),
-                environ={"HYPRIAL_HOME": str(home), "HYPRIAL_OWNER": ""},
-                hyprial_home=home,
+                environ={"MOBE_HOME": str(home), "MOBE_OWNER": ""},
+                mobe_home=home,
             )
     assert caught.value.code == "NOT_LOGGED_IN"
-    assert "hyprial login" in str(caught.value)
+    assert "mobe login" in str(caught.value)
 
 
 def test_t12_credential_from_another_issuer_refused(tmp_path: Path) -> None:
@@ -144,8 +144,8 @@ def test_t12_credential_from_another_issuer_refused(tmp_path: Path) -> None:
         with pytest.raises(LoginError) as caught:
             refresh_access_token(
                 other,
-                environ={"HYPRIAL_HOME": str(home), "HYPRIAL_OWNER": ""},
-                hyprial_home=home,
+                environ={"MOBE_HOME": str(home), "MOBE_OWNER": ""},
+                mobe_home=home,
             )
     assert caught.value.code == "CREDENTIAL_ISSUER_MISMATCH"
 
@@ -156,13 +156,13 @@ def test_t12_refresh_interleaved_with_a_login_never_rolls_the_generation_back(
     """A login commits generation N+1 while a refresh (read at N) is on the
     wire: the rotated token is discarded, not written over the new identity."""
 
-    from hyprial.shell.impl.login import flow as login_flow
+    from mobe.shell.impl.login import flow as login_flow
 
     home = _home(tmp_path)
-    path = credential_path({"HYPRIAL_HOME": str(home)}, hyprial_home=home)
+    path = credential_path({"MOBE_HOME": str(home)}, mobe_home=home)
     with fake_oidc() as server:
         _seed_credential(home, server.issuer)
-        first = read_login_credential({"HYPRIAL_HOME": str(home)}, hyprial_home=home)
+        first = read_login_credential({"MOBE_HOME": str(home)}, mobe_home=home)
         real_request = login_flow._request_json
 
         def request_while_a_login_commits(*args: object, **kwargs: object):
@@ -179,10 +179,10 @@ def test_t12_refresh_interleaved_with_a_login_never_rolls_the_generation_back(
         with pytest.raises(LoginError) as raised:
             refresh_access_token(
                 _profile_for(server),
-                environ={"HYPRIAL_HOME": str(home), "HYPRIAL_OWNER": ""},
-                hyprial_home=home,
+                environ={"MOBE_HOME": str(home), "MOBE_OWNER": ""},
+                mobe_home=home,
             )
     assert raised.value.code == "CREDENTIAL_WRITE_CONFLICT"
-    after = read_login_credential({"HYPRIAL_HOME": str(home)}, hyprial_home=home)
+    after = read_login_credential({"MOBE_HOME": str(home)}, mobe_home=home)
     assert after.refresh_token == "the-newer-login"
     assert after.identity_generation == first.identity_generation + 1

@@ -2,7 +2,7 @@
 
 import pytest
 
-from hyprial.kernel import DaemonRequestError
+from mobe.kernel import DaemonRequestError
 
 from tests.daemon.harnesses.carrier.turns.test_turn_refresh import (
     LEASE,

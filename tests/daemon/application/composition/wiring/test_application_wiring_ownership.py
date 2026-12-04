@@ -9,11 +9,11 @@ import socket
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.application.wiring import graph as graph_module
-from hyprial.daemon.impl.transport import ZenohConfig
-from hyprial.kernel import DaemonRequestError, DaemonStartupPhase, ipc_errors
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.application.wiring import graph as graph_module
+from mobe.daemon.impl.transport import ZenohConfig
+from mobe.kernel import DaemonRequestError, DaemonStartupPhase, ipc_errors
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
 
 
@@ -24,7 +24,7 @@ def application(tmp_path, own_daemon_application):
     state.mkdir(parents=True)
     return own_daemon_application(DaemonApplication(
         state_dir=state, socket_path=state / "daemon.sock",
-        node_id="wiring-ownership", owner="wiring-owner", user_id=UNIT_USER_ID, hyprial_home=home,
+        node_id="wiring-ownership", owner="wiring-owner", user_id=UNIT_USER_ID, mobe_home=home,
         **daemon_dependencies(),
     ))
 
@@ -134,7 +134,7 @@ def test_live_bridge_harnesses_expose_the_steer_port(application, monkeypatch):
     notice instead of steering.  This pins the object the live wiring actually
     passes, and that it is the same one the lifecycle manager owns.
     """
-    from hyprial.daemon.impl.composition import HarnessPortClient
+    from mobe.daemon.impl.composition import HarnessPortClient
     from tests.daemon.harnesses.actors.authority.support import _steer_envelope
 
     _start_native_runtime(application, monkeypatch)
@@ -185,7 +185,7 @@ def test_real_routine_probe_preserves_presence_facts(application, monkeypatch, p
     assert application._routine_service is not None
     name = "wiring-presence-probe"
     if present:
-        from hyprial.biz import render_template
+        from mobe.biz import render_template
 
         text = render_template(
             "agent-home-setup", name=name,
@@ -200,7 +200,7 @@ def test_real_routine_probe_preserves_presence_facts(application, monkeypatch, p
 
 
 def test_real_routine_probe_read_failure_remains_unknown(application, monkeypatch):
-    from hyprial.biz import RoutineStore
+    from mobe.biz import RoutineStore
 
     _start_native_runtime(application, monkeypatch)
     error = OSError("synthetic routine read failure")
@@ -226,11 +226,11 @@ def test_the_production_cell_port_admits_a_registered_agent(application, monkeyp
     """
     import time as _time
 
-    from hyprial.daemon.impl.api import HarnessDelivery
-    from hyprial.daemon.impl.composition.cell_delivery import (
+    from mobe.daemon.impl.api import HarnessDelivery
+    from mobe.daemon.impl.composition.cell_delivery import (
         compose_headless_cell_delivery,
     )
-    from hyprial.kernel import HarnessLaunchSpec
+    from mobe.kernel import HarnessLaunchSpec
 
     _start_native_runtime(application, monkeypatch)
     try:

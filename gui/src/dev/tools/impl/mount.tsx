@@ -14,7 +14,7 @@ import { createRoot } from 'react-dom/client';
 import type { DevToolsContext } from './context';
 import { DevToolsLayer } from './DevToolsLayer';
 
-export const DEV_TOOLS_CONTAINER_ID = 'hyprial-dev-tools';
+export const DEV_TOOLS_CONTAINER_ID = 'mobe-dev-tools';
 const PRODUCT_ROOT_ID = 'root';
 
 export interface DevToolsHandle {

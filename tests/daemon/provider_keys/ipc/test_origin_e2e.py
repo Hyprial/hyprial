@@ -29,8 +29,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import api
-from hyprial.kernel import daemon_request_once, ipc_errors
+from mobe.daemon.impl.provider_keys import api
+from mobe.kernel import daemon_request_once, ipc_errors
 
 from tests.integration.request_http.conftest import (  # noqa: F401
     ACTOR,
@@ -47,10 +47,10 @@ _SITECUSTOMIZE = textwrap.dedent(
     """Extend the frozen registry with one origin probe inside the test subprocesses."""
     from functools import partial
 
-    from hyprial.daemon.impl.provider_keys.ipc import preauthorize
-    from hyprial.daemon.impl.request_catalog import registry as _registry
-    import hyprial.daemon.impl.request_catalog as _package
-    from hyprial.kernel import IdempotencySpec, MethodError, MethodSpec, ipc_errors
+    from mobe.daemon.impl.provider_keys.ipc import preauthorize
+    from mobe.daemon.impl.request_catalog import registry as _registry
+    import mobe.daemon.impl.request_catalog as _package
+    from mobe.kernel import IdempotencySpec, MethodError, MethodSpec, ipc_errors
 
     _NAME = "synthetic.pkOriginProbe"
     _SPEC = MethodSpec(

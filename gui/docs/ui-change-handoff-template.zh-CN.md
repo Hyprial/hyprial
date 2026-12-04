@@ -1,4 +1,4 @@
-# Hyprial GUI UI 变更交接模板
+# mobe GUI UI 变更交接模板
 
 文档版本：2026-10-28
 

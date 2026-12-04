@@ -3,10 +3,10 @@
 Decision (2026-11-26, tier 1 smoke).  The smoke runner owns all multi-command logic so
 workflow steps can keep one native command and explicit exit-code handling.
 Both legs run step 2 with
-``hyprial init --json --no-service`` and step 6 with unified teardown
-(``hyprial daemon stop --json``, ``probe_process`` over recorded pids, and
+``mobe init --json --no-service`` and step 6 with unified teardown
+(``mobe daemon stop --json``, ``probe_process`` over recorded pids, and
 ``Win32_Process`` command-line scan over ``%USERPROFILE%\\pt\\s``); step 3 checks
-``hyprial daemon status --json`` first and only falls back to ``daemon start``
+``mobe daemon status --json`` first and only falls back to ``daemon start``
 when ``running`` is false.  Step 5 declares that only pipe-EOF stdin stop is
 covered (ConPTY/terminal hosts remain uncovered while KP-136 is unfixed).
 """
@@ -49,12 +49,12 @@ def _display(value: str, home: Path) -> str:
     return PRIVATE_PATTERN.sub("%USERPROFILE%", redacted)
 
 
-def _hyprial_command() -> list[str]:
+def _mobe_command() -> list[str]:
     if getattr(os, "name", "") == "nt":
-        candidate = Path(sys.executable).with_name("hyprial.exe")
+        candidate = Path(sys.executable).with_name("mobe.exe")
         if candidate.is_file():
             return [str(candidate)]
-    return [sys.executable, "-m", "hyprial.cli"]
+    return [sys.executable, "-m", "mobe.cli"]
 
 
 def _parse_json_stdout(stdout: str, label: str) -> dict[str, Any]:
@@ -85,7 +85,7 @@ def _extract_pids(payload: dict[str, Any]) -> list[int]:
 
 
 def _pid_alive(pid: int) -> bool:
-    kernel = importlib.import_module("hyprial.kernel")
+    kernel = importlib.import_module("mobe.kernel")
     try:
         kernel.probe_process(pid)
     except (ProcessLookupError, OSError):
@@ -132,12 +132,12 @@ def run_command(
 
 
 def verify_release(expected_commit: str) -> None:
-    actors = importlib.import_module("hyprial._core.actors")
+    actors = importlib.import_module("mobe._core.actors")
     if getattr(actors, "ENGINE_ABI_VERSION", None) != 1:
         raise RuntimeError(f"unexpected ENGINE_ABI_VERSION {getattr(actors, 'ENGINE_ABI_VERSION', None)!r}")
     if not COMMIT_PATTERN.fullmatch(expected_commit):
         raise RuntimeError(f"expected commit must be a 40-char hex sha, got {expected_commit!r}")
-    resource = importlib.resources.files("hyprial._gui").joinpath("release.json")
+    resource = importlib.resources.files("mobe._gui").joinpath("release.json")
     manifest = json.loads(resource.read_text(encoding="utf-8"))
     if manifest.get("sourceCommit") != expected_commit:
         raise RuntimeError(
@@ -158,13 +158,13 @@ def process_command_lines(home: Path) -> list[dict[str, Any]]:
     if getattr(os, "name", "") != "nt":
         return []
     query = (
-        "$needle = [regex]::Escape($env:HYPRIAL_PROC_NEEDLE); "
+        "$needle = [regex]::Escape($env:MOBE_PROC_NEEDLE); "
         "Get-CimInstance Win32_Process | "
         "Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -and $_.CommandLine -match $needle } | "
         "Select-Object ProcessId,Name,CommandLine | ConvertTo-Json -Compress"
     )
     env = dict(os.environ)
-    env["HYPRIAL_PROC_NEEDLE"] = str(home)
+    env["MOBE_PROC_NEEDLE"] = str(home)
     completed = subprocess.run(
         ["powershell", "-NoProfile", "-NonInteractive", "-Command", query],
         env=env,
@@ -215,19 +215,19 @@ def step_two(
     recorded_pids: set[int],
 ) -> dict[str, Any]:
     code, stdout, _ = run_command(
-        [*_hyprial_command(), "init", "--json", "--no-service"],
+        [*_mobe_command(), "init", "--json", "--no-service"],
         env=env,
         cwd=cwd,
         home=home,
         log_lines=log_lines,
     )
-    payload = _parse_json_stdout(stdout, "hyprial init") if stdout.strip() else {}
+    payload = _parse_json_stdout(stdout, "mobe init") if stdout.strip() else {}
     recorded_pids.update(_extract_pids(payload))
     if code != 0:
-        raise RuntimeError(f"hyprial init failed: rc={code} code={payload.get('code')!r}")
+        raise RuntimeError(f"mobe init failed: rc={code} code={payload.get('code')!r}")
     if payload.get("ok") is not True:
-        raise RuntimeError(f"hyprial init did not return ok=true: {payload}")
-    kernel = importlib.import_module("hyprial.kernel")
+        raise RuntimeError(f"mobe init did not return ok=true: {payload}")
+    kernel = importlib.import_module("mobe.kernel")
     kernel.secure_private_directory(home, create=False)
     return payload
 
@@ -240,7 +240,7 @@ def step_three(
     recorded_pids: set[int],
 ) -> dict[str, Any]:
     code, stdout, _ = run_command(
-        [*_hyprial_command(), "daemon", "status", "--json"],
+        [*_mobe_command(), "daemon", "status", "--json"],
         env=env,
         cwd=cwd,
         home=home,
@@ -248,23 +248,23 @@ def step_three(
     )
     if code != 0:
         raise RuntimeError(f"daemon status failed: {code}")
-    status = _parse_json_stdout(stdout, "hyprial daemon status")
+    status = _parse_json_stdout(stdout, "mobe daemon status")
     raw_daemon = status.get("daemon")
     daemon: dict[str, Any] = raw_daemon if isinstance(raw_daemon, dict) else {}
     if daemon.get("running") is not True:
         start_code, start_stdout, _ = run_command(
-            [*_hyprial_command(), "daemon", "start", "--json"],
+            [*_mobe_command(), "daemon", "start", "--json"],
             env=env,
             cwd=cwd,
             home=home,
             log_lines=log_lines,
         )
         if start_stdout.strip():
-            recorded_pids.update(_extract_pids(_parse_json_stdout(start_stdout, "hyprial daemon start")))
+            recorded_pids.update(_extract_pids(_parse_json_stdout(start_stdout, "mobe daemon start")))
         if start_code != 0:
             raise RuntimeError(f"daemon start failed: {start_code}")
         code, stdout, _ = run_command(
-            [*_hyprial_command(), "daemon", "status", "--json"],
+            [*_mobe_command(), "daemon", "status", "--json"],
             env=env,
             cwd=cwd,
             home=home,
@@ -272,7 +272,7 @@ def step_three(
         )
         if code != 0:
             raise RuntimeError(f"daemon status after start failed: {code}")
-        status = _parse_json_stdout(stdout, "hyprial daemon status")
+        status = _parse_json_stdout(stdout, "mobe daemon status")
         raw_daemon = status.get("daemon")
         daemon = raw_daemon if isinstance(raw_daemon, dict) else {}
     recorded_pids.update(_extract_pids(status))
@@ -303,7 +303,7 @@ def step_four(
 ) -> tuple[subprocess.Popen[str], dict[str, Any], Path]:
     stderr_path.parent.mkdir(parents=True, exist_ok=True)
     stderr_stream = stderr_path.open("w", encoding="utf-8")
-    command = [*_hyprial_command(), "gui", "--no-open", "--json", "--port", "0", "--stdin-stop"]
+    command = [*_mobe_command(), "gui", "--no-open", "--json", "--port", "0", "--stdin-stop"]
     _emit(f"SMOKE_COMMAND {' '.join(command)} rc=spawn", log_lines, home=home)
     process = subprocess.Popen(
         command,
@@ -367,10 +367,10 @@ def step_four(
         session_headers = {
             "Origin": origin,
             "Cookie": cookies,
-            "X-Hyprial-View": str(opened.get("view", "")),
-            "X-Hyprial-Generation": str(opened.get("generation", "")),
-            "X-Hyprial-Csrf": str(opened.get("csrf", "")),
-            "X-Hyprial-Catalog-Digest": str(catalog.get("digest", "")),
+            "X-Mobe-View": str(opened.get("view", "")),
+            "X-Mobe-Generation": str(opened.get("generation", "")),
+            "X-Mobe-Csrf": str(opened.get("csrf", "")),
+            "X-Mobe-Catalog-Digest": str(catalog.get("digest", "")),
         }
         req_status, relayed, _ = _post_json(
             origin + "/daemon/request/onboarding.status",
@@ -415,7 +415,7 @@ def step_five(
         raise RuntimeError(f"GUI child process survived stdin stop: {still_alive}")
     if _port_listening(host, port):
         raise RuntimeError(f"GUI port {host}:{port} is still listening after stdin stop")
-    kernel = importlib.import_module("hyprial.kernel")
+    kernel = importlib.import_module("mobe.kernel")
     lock_path = runtime_dir / "supervisor.lock"
     if lock_path.exists():
         lock = kernel.ProcessFileLock(lock_path)
@@ -435,7 +435,7 @@ def step_six(
 ) -> None:
     stop_error: str | None = None
     code, stdout, _ = run_command(
-        [*_hyprial_command(), "daemon", "stop", "--json"],
+        [*_mobe_command(), "daemon", "stop", "--json"],
         env=env,
         cwd=cwd,
         home=home,
@@ -443,7 +443,7 @@ def step_six(
     )
     if stdout.strip():
         try:
-            recorded_pids.update(_extract_pids(_parse_json_stdout(stdout, "hyprial daemon stop")))
+            recorded_pids.update(_extract_pids(_parse_json_stdout(stdout, "mobe daemon stop")))
         except RuntimeError as error:
             stop_error = str(error)
     if code != 0 and stop_error is None:
@@ -482,7 +482,7 @@ def run_smoke(args: argparse.Namespace) -> int:
     results_dir.mkdir(parents=True, exist_ok=True)
     log_lines: list[str] = []
     env = dict(os.environ)
-    env["HYPRIAL_HOME"] = str(home)
+    env["MOBE_HOME"] = str(home)
     env.pop("HARNESS_STATE_DIR", None)
     env["NO_COLOR"] = "1"
     env["PYTHONUTF8"] = "1"
@@ -496,7 +496,7 @@ def run_smoke(args: argparse.Namespace) -> int:
     selected = ["1", "2", "6"] if args.leg == "arm" else ["1", "2", "3", "4", "5", "6"]
     started = time.monotonic()
     try:
-        kernel = importlib.import_module("hyprial.kernel")
+        kernel = importlib.import_module("mobe.kernel")
         kernel.secure_private_directory(home, create=True)
         for step in selected:
             try:

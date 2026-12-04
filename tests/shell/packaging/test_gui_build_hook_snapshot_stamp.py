@@ -4,7 +4,7 @@
 with no ``.git``, so ``gui_build_hook._stage_gui`` cannot run the tracked-
 input, clean-source, and HEAD/remote checks a checkout build uses.  The
 snapshot step instead writes ``gui/gui-source.json`` (schema
-``hyprial.gui-snapshot/v1``, see the stamp writer in
+``mobe.gui-snapshot/v1``, see the stamp writer in
 ``scripts/ci/github_publish_policy/guistamp.py``): the pinned 40-hex commit,
 the publish target remote, and a sha256 per shipped ``gui/`` file.
 
@@ -31,13 +31,13 @@ from types import SimpleNamespace
 import pytest
 
 REPO = Path(__file__).resolve().parents[3]
-HOOK_PATH = REPO / "src/hyprial/gui_build_hook.py"
+HOOK_PATH = REPO / "src/mobe/gui_build_hook.py"
 STAMP_SCRIPT = REPO / "scripts/ci/github_publish_policy/guistamp.py"
 
 STAMP_NAME = "gui-source.json"
 FAKE_COMMIT = "a" * 40
 OTHER_COMMIT = "b" * 40
-PUBLISH_REMOTE = "https://github.com/Hyprial/hyprial.git"
+PUBLISH_REMOTE = "https://github.com/Hyprial/mobe.git"
 
 
 def _load_module(name: str, path: Path):
@@ -65,11 +65,11 @@ def _hook_module():
         for parent, child in zip(names, names[1:]):
             setattr(sys.modules[parent], child.split(".")[-1], sys.modules[child])
         sys.modules[names[-1]].BuildHookInterface = type("BuildHookInterface", (), {})
-    return _load_module("hyprial_gui_build_hook_snapshot_stamp", HOOK_PATH)
+    return _load_module("mobe_gui_build_hook_snapshot_stamp", HOOK_PATH)
 
 
 def _stamp_module():
-    return _load_module("hyprial_guistamp_snapshot_stamp", STAMP_SCRIPT)
+    return _load_module("mobe_guistamp_snapshot_stamp", STAMP_SCRIPT)
 
 
 module = _hook_module()
@@ -93,7 +93,7 @@ def _snapshot_tree(tmp_path: Path) -> Path:
     (gui / "package.json").write_text(
         json.dumps(
             {
-                "name": "@hyprial/gui-app",
+                "name": "@mobe/gui-app",
                 "version": "1.2.3",
                 "scripts": {"build": "vite build"},
             }
@@ -131,7 +131,7 @@ def _checkout_tree(tmp_path: Path) -> Path:
     _git(root, "remote", "add", "origin", "ssh://git@git.internal.example/x.git")
     gui = root / "gui"
     (gui / "package.json").write_text(
-        json.dumps({"name": "@hyprial/gui-app", "version": "1.2.3"}),
+        json.dumps({"name": "@mobe/gui-app", "version": "1.2.3"}),
         encoding="utf-8",
     )
     (gui / "package-lock.json").write_text(
@@ -223,15 +223,15 @@ def test_snapshot_build_uses_the_stamp_provenance(
 
     staged = _staged_files(build_data)
     assert sorted(staged) == [
-        "hyprial/_gui/index.html",
-        "hyprial/_gui/release.json",
+        "mobe/_gui/index.html",
+        "mobe/_gui/release.json",
     ]
     assert log.read_text(encoding="utf-8").splitlines() == [
         "ci --ignore-scripts",
         "run build",
     ]
     manifest = json.loads(
-        staged["hyprial/_gui/release.json"].read_text(encoding="utf-8")
+        staged["mobe/_gui/release.json"].read_text(encoding="utf-8")
     )
     assert manifest["sourceCommit"] == FAKE_COMMIT
     assert manifest["sourceRemote"] == PUBLISH_REMOTE
@@ -314,7 +314,7 @@ def test_a_stamp_with_a_wrong_schema_is_refused(
 ) -> None:
     root = _snapshot_tree(tmp_path)
     _write_stamp(root)
-    _mutated_stamp(root, lambda p: p.update(schema="hyprial.gui-source/v1"))
+    _mutated_stamp(root, lambda p: p.update(schema="mobe.gui-source/v1"))
     log = _fake_npm(tmp_path, monkeypatch)
 
     with pytest.raises(module.GuiWheelError, match="schema"):
@@ -407,7 +407,7 @@ def test_a_generated_tree_is_not_stamp_coverage(
         "ci --ignore-scripts",
         "run build",
     ]
-    assert "hyprial/_gui/release.json" in _staged_files(build_data)
+    assert "mobe/_gui/release.json" in _staged_files(build_data)
     hook.finalize("wheel", build_data, "unused")
 
 

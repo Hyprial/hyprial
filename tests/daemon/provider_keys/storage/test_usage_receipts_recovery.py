@@ -10,10 +10,10 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import storage
-from hyprial.daemon.impl.provider_keys.storage import receipts
-from hyprial.identity import ProviderKeys
-from hyprial.kernel.impl.manysys.fs import private_access
+from mobe.daemon.impl.provider_keys import storage
+from mobe.daemon.impl.provider_keys.storage import receipts
+from mobe.identity import ProviderKeys
+from mobe.kernel.impl.manysys.fs import private_access
 
 KEY_ID = "pk.mfrggzdfmztwq2lknnwg23tpob"
 MAX_SAFE = 2**53 - 1

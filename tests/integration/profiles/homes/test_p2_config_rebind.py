@@ -11,15 +11,15 @@ from typing import ClassVar
 
 import pytest
 
-import hyprial.daemon.impl.harnesses.runtime.launcher as launcher_module
-import hyprial.identity.impl.agents.config_rebind.service as rebind_service
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.identity import (
+import mobe.daemon.impl.harnesses.runtime.launcher as launcher_module
+import mobe.identity.impl.agents.config_rebind.service as rebind_service
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.identity import (
     AgentConfig,
     agent_config_digest,
 )
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.shell.impl.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 
@@ -74,7 +74,7 @@ def _new_application(root: Path) -> DaemonApplication:
         socket_path=state / "daemon.sock",
         node_id="node-1",
         owner="owner",
-        hyprial_home=home,
+        mobe_home=home,
         zenoh_listen=(listen,),
         zenoh_connect=(),
         **_deep_module_daemon_dependencies(),

@@ -4,7 +4,7 @@ import ast
 from pathlib import Path
 
 
-APPLICATION = Path(__file__).resolve().parents[3] / 'src/hyprial/daemon/impl/application'
+APPLICATION = Path(__file__).resolve().parents[3] / 'src/mobe/daemon/impl/application'
 
 
 def test_from_environment_declares_the_factories_it_forwards():

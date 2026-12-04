@@ -4,8 +4,8 @@ import asyncio
 
 import pytest
 
-from hyprial.daemon.impl.adapters.contracts import OnboardingAttempt
-from hyprial.daemon.impl.adapters.matrix import (
+from mobe.daemon.impl.adapters.contracts import OnboardingAttempt
+from mobe.daemon.impl.adapters.matrix import (
     MatrixCredentials,
     MatrixOnboarding,
     normalize_homeserver,

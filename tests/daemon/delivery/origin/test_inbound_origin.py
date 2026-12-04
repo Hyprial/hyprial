@@ -17,14 +17,14 @@ from tests.support.runtime._owned_applications import owned_applications as owne
 import json
 from pathlib import Path
 
-from hyprial.daemon.impl.application import DaemonApplication, _message_origin
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonApplication, _message_origin
+from mobe.daemon.impl.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
 
 READER = {
@@ -368,7 +368,7 @@ def test_a_huge_integer_create_time_is_omitted_not_raised() -> None:
 def test_platform_created_at_reaches_the_agent_visible_surface() -> None:
     """The end-to-end claim: a reader that only sees the stored body gets it."""
 
-    from hyprial.daemon.impl.api import visible_message_origin
+    from mobe.daemon.impl.api import visible_message_origin
 
     stored = _message_origin({"chatKind": "dm", "createTime": PLATFORM_MS})
     visible = visible_message_origin({"origin": stored}, "adapter:lark:squire")
@@ -411,7 +411,7 @@ def test_parseable_platform_created_at_is_not_reported() -> None:
 def test_unparsable_counter_is_monotonic_and_the_log_is_throttled() -> None:
     """Quantify the third state, and keep the log from drowning in it."""
 
-    from hyprial.daemon.impl.application.messaging import visibility as vis
+    from mobe.daemon.impl.application.messaging import visibility as vis
 
     vis._reset_unparsable_report_state()
     emitted: list[dict[str, object]] = []
@@ -440,7 +440,7 @@ def test_unparsable_counter_is_monotonic_and_the_log_is_throttled() -> None:
 def test_unparsable_counter_is_per_process_not_per_install() -> None:
     """A restart legitimately restarts the count; the name and the log say so."""
 
-    from hyprial.daemon.impl.application.messaging import visibility as vis
+    from mobe.daemon.impl.application.messaging import visibility as vis
 
     vis._reset_unparsable_report_state()
     emitted: list[dict[str, object]] = []
@@ -476,7 +476,7 @@ def test_the_production_unparsable_report_never_raises_on_hostile_values() -> No
     log a bounded preview -- never raise.
     """
 
-    from hyprial.daemon.impl.application.messaging import visibility as vis
+    from mobe.daemon.impl.application.messaging import visibility as vis
 
     emitted: list[dict[str, object]] = []
 

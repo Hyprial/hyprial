@@ -107,7 +107,7 @@ Committed upper-layer changes do not repeat. Ambiguous failures still replay
 identical parameters; they cannot enter revision refresh. Existing journals
 without identity evidence refuse recovery rather than guess.
 
-`hyprial org repin <tailnetId> --authority <deviceId> [--control-port 7448] --yes`
+`mobe org repin <tailnetId> --authority <deviceId> [--control-port 7448] --yes`
 is an offline local maintenance command. It holds the daemon ownership fence,
 starts no business backend/peer maps/exposures, previews affected devices, then
 uses Go's confirmed re-pin and pre-change backup. A private durable operation
@@ -206,7 +206,7 @@ integration evidence; mock or unit PASS is not real-network acceptance.
 
 ## Operation budgets and reply-before-reconcile (0.5.5.3)
 
-The typed `hyprial.kernel.MEMBERSHIP_BUDGETS` table is the timeout authority
+The typed `mobe.kernel.MEMBERSHIP_BUDGETS` table is the timeout authority
 for both request-path and background membership commands:
 
 | Operation | Seconds | Python-visible work |
@@ -284,7 +284,7 @@ The daemon IPC transport selects the typed `join-ipc` budget (110s) for
 `org.join` and `org.execute`, above the 105s shared join deadline and below the
 120s explicit CLI wait. Other methods retain their finite 90s transport bound.
 Explicit join, pending pickup and login pickup pass that 120s wait through the
-kernel client to the socket; the generic 15s `HYPRIAL_IPC_ROUNDTRIP_SECONDS`
+kernel client to the socket; the generic 15s `MOBE_IPC_ROUNDTRIP_SECONDS`
 default (or its environment override) applies only when no timeout is supplied.
 A domain timeout at 105s therefore reaches the caller with its membership error
 data instead of being replaced by an earlier transport timeout.
@@ -334,7 +334,7 @@ Reconcile request events (log-only):
   `forwarding.tailnet.authorityDefault` is `"self"` (new, default absent; only `"self"` is
   accepted). Otherwise `MIGRATION_AUTHORITY_MISSING` whose message lists candidate deviceIds (no
   addresses or keys) and the exact remediation
-  `hyprial org pin-authority <spaceId> --device <deviceId> --yes`.
+  `mobe org pin-authority <spaceId> --device <deviceId> --yes`.
 - The import is planned from local files (device record, settings, receipts, the membership store
   file, OrgFS rows) before the sidecar is launched; a refusal fails the start phase without a
   sidecar handshake. `daemon.start.failed` carries the error `code` (see
@@ -348,14 +348,14 @@ Reconcile request events (log-only):
   `droppedDeviceIds`; `params` is the request actually sent.
 - A failed `membership-init`/`invite-redeem` records `lastError: {code, at}` in the pending
   receipt; a later success removes it.
-- `hyprial org pin-authority <spaceId> --device <deviceId> [--control-port 7448] [--yes] [--json]`
+- `mobe org pin-authority <spaceId> --device <deviceId> [--control-port 7448] [--yes] [--json]`
   works without a daemon (stopped or running): it opens the local OrgFS store, resolves the owner
   row's keys/address and writes only the settings pin. Errors: `SPACE_UNKNOWN`, `MEMBER_UNKNOWN`
   (candidates listed), `MEMBERSHIP_ALREADY_INITIALIZED` (table exists → `org repin`),
   `AUTHORITY_PIN_MISMATCH` (a different pin exists), `CONFIRMATION_REQUIRED` without `--yes` on a
   non-interactive stdin. Result: `{spaceId, org, owner, deviceId, controlPort, candidates,
   pinned, pinnedDeviceId, restartRequired:true}`.
-- `hyprial org migration-status [--json]` (offline) lists per org space `{spaceId, org, state,
+- `mobe org migration-status [--json]` (offline) lists per org space `{spaceId, org, state,
   skipReason, pinned, pinnedDeviceId, sidecarInitialized, receipt:{state, source,
   authorityDeviceId}|null, rows:{accepted, rejected, dropped}, lastError}`; rows come from the
   receipt when one exists, otherwise from a live read of the local directory.
@@ -384,7 +384,7 @@ Reconcile request events (log-only):
 - Authority (local fact): without a pin and without `authorityDefault:"self"`, only a sole owner
   row whose `deviceId` is this device is selected. A sole or multiple REMOTE owner row set raises
   `MIGRATION_AUTHORITY_MISSING` listing the candidate deviceIds and
-  `hyprial org pin-authority <spaceId> --device <deviceId> --yes`. Member nodes therefore pin
+  `mobe org pin-authority <spaceId> --device <deviceId> --yes`. Member nodes therefore pin
   (offline) before they upgrade; `contract/e2e/run-tailcat-cycle-upgrade.py` does the same.
-- `hyprial org migration-status` shows `receipt.state` (`pending|complete|skipped`),
+- `mobe org migration-status` shows `receipt.state` (`pending|complete|skipped`),
   `receipt.skipReason` and `receipt.superseded` (true when `supersededParams` is present).

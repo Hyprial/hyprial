@@ -25,10 +25,10 @@ def main() -> int:
             if value == name:
                 return args[index + 1]
         return None
-    log = Path(os.environ["HYPRIAL_TEST_CLAUDE_ARGV_LOG"])
+    log = Path(os.environ["MOBE_TEST_CLAUDE_ARGV_LOG"])
     with log.open("a") as stream:
         stream.write(json.dumps(args) + "\n")
-    root = Path(os.environ["HYPRIAL_TEST_CLAUDE_SESSIONS"])
+    root = Path(os.environ["MOBE_TEST_CLAUDE_SESSIONS"])
     root.mkdir(exist_ok=True)
     resumed = option("--resume")
     if resumed:

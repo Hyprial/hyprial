@@ -12,8 +12,8 @@
 from __future__ import annotations
 
 
-from hyprial.identity import OrgMembership
-from hyprial.identity.impl.org_directory.models import protected_section_for_path
+from mobe.identity import OrgMembership
+from mobe.identity.impl.org_directory.models import protected_section_for_path
 
 OWNER = "owner@example"
 

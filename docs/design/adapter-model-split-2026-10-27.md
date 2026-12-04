@@ -36,7 +36,7 @@ migration never overwrites it. The `.v1` import uses the same backup boundary.
 There is no automatic binary rollback in the base implementation (#1913 changes
 readiness reporting only).
 
-Provide `hyprial adapter downgrade-state --json` as an offline operation, guarded
+Provide `mobe adapter downgrade-state --json` as an offline operation, guarded
 by the daemon ownership lock. It verifies the backup digest and restores the
 legacy document as schema 2. It refuses if current desired intent differs from
 the migrated backup: silently rewinding later user changes is not rollback.
@@ -52,7 +52,7 @@ retain all behavioral assertions using the actual base codecs/store/runtime.
 A full two-step test proves adapters and both staged/authoritative pins survive.
 Default tests compare committed golden outputs generated with the real base;
 no git history or CI workflow change is required. The separate actual-base
-execution group is opt-in with `HYPRIAL_SCHEMA2_EVIDENCE=1` and its result is
+execution group is opt-in with `MOBE_SCHEMA2_EVIDENCE=1` and its result is
 recorded independently, never inferred from a default skip. Regenerate with
 `scripts/verify/regenerate_adapter_model_goldens.py`; neither path fetches git
 objects or uses the network.

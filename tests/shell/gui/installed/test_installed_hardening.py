@@ -14,11 +14,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.shell.impl.gui import launcher
-from hyprial.shell.impl.gui.backend import lifecycle
-from hyprial.shell.impl.gui.errors import GuiError
-from hyprial.shell.impl.gui.install import launch as target_launch
-from hyprial.shell.impl.gui.install import resources
+from mobe.shell.impl.gui import launcher
+from mobe.shell.impl.gui.backend import lifecycle
+from mobe.shell.impl.gui.errors import GuiError
+from mobe.shell.impl.gui.install import launch as target_launch
+from mobe.shell.impl.gui.install import resources
 from tests.shell.gui.backend.test_source_session import (
     GRANT as SESSION_GRANT,
     FakeProcess,
@@ -54,10 +54,10 @@ def test_the_installed_host_argv_drops_the_current_directory_from_the_import_pat
 def _host_env(port: int) -> dict[str, str]:
     return {
         "PATH": os.environ.get("PATH", ""),
-        "HYPRIAL_GUI_BACKEND_DRIVER": "daemon",
-        "HYPRIAL_BACKEND_ENDPOINT": "http://127.0.0.1:9",
-        "HYPRIAL_GUI_UPSTREAM_TOKEN": UPSTREAM_TOKEN,
-        "HYPRIAL_GUI_LAUNCH_GRANT": GRANT,
+        "MOBE_GUI_BACKEND_DRIVER": "daemon",
+        "MOBE_BACKEND_ENDPOINT": "http://127.0.0.1:9",
+        "MOBE_GUI_UPSTREAM_TOKEN": UPSTREAM_TOKEN,
+        "MOBE_GUI_LAUNCH_GRANT": GRANT,
     }
 
 
@@ -105,7 +105,7 @@ def test_a_json_py_planted_in_the_asset_root_is_not_imported_by_the_host_child(
     child = _run_host_in(root, argv)
     try:
         assert child.stdout is not None
-        assert child.stdout.readline().startswith("HYPRIAL_GUI_READY ")
+        assert child.stdout.readline().startswith("MOBE_GUI_READY ")
         child.terminate()
         child.communicate(timeout=20)
     finally:
@@ -170,8 +170,8 @@ def test_exactly_the_hosts_own_loopback_binds_are_accepted(value: str, expected:
 
 
 def test_the_launcher_loopback_set_is_the_hosts_own_bind_set() -> None:
-    from hyprial.shell.impl.gui.backend.config import LOOPBACK_IPS
-    from hyprial.shell.impl.gui.host.__main__ import LOOPBACK_BINDS
+    from mobe.shell.impl.gui.backend.config import LOOPBACK_IPS
+    from mobe.shell.impl.gui.host.__main__ import LOOPBACK_BINDS
 
     assert LOOPBACK_IPS | {"localhost"} == set(LOOPBACK_BINDS)
 

@@ -27,20 +27,20 @@ import os
 from pathlib import Path
 
 
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl import DaemonEventBridge
-from hyprial.daemon.impl.desired_state import DesiredStateStore
-from hyprial.daemon.impl.api import HarnessResult, HarnessResultStatus
-from hyprial.daemon.impl.dispatch import matrix
-from hyprial.daemon.impl.inbox.contracts.api import (
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl import DaemonEventBridge
+from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
+from mobe.daemon.impl.dispatch import matrix
+from mobe.daemon.impl.inbox.contracts.api import (
     DeliveryLifecycle,
     HarnessFailureSettlement,
     InboxMessage,
     SubmissionResult,
 )
-from hyprial.daemon.impl.inbox.tracking.progress import ProgressEvent
-from hyprial.identity import RuntimeCapabilityStore
-from hyprial.kernel import canonical_agent_uri
+from mobe.daemon.impl.inbox.tracking.progress import ProgressEvent
+from mobe.identity import RuntimeCapabilityStore
+from mobe.kernel import canonical_agent_uri
 
 from tests.support.runtime._desired_state import write_v1
 
@@ -62,7 +62,7 @@ OWNER = "owner-someone-else"
 # --------------------------------------------------------------------------- #
 
 _REPO_ROOT = Path(__file__).resolve().parents[5]
-_SOURCE_ROOT = _REPO_ROOT / "src" / "hyprial"
+_SOURCE_ROOT = _REPO_ROOT / "src" / "mobe"
 
 #: Entry points that must resolve a tier.  Keyed by ``<relative path>:<symbol>``
 #: so a *new* caller shows up as a test failure.  Deliberately no line numbers:
@@ -78,9 +78,9 @@ _EXPECTED_SELECTION_CALL_SITES = {
     "shell/impl/cli/commands/workflow/internal/dispatch.py:resolve",
 }
 
-_MATRIX_MODULE = "hyprial.daemon.impl.dispatch.matrix"
-_DISPATCH_PACKAGE = "hyprial.daemon.impl.dispatch"
-_FACADE_MODULE = "hyprial.daemon"
+_MATRIX_MODULE = "mobe.daemon.impl.dispatch.matrix"
+_DISPATCH_PACKAGE = "mobe.daemon.impl.dispatch"
+_FACADE_MODULE = "mobe.daemon"
 _SELECTION_SYMBOLS = frozenset(
     {"resolve", "resolve_minimum_tier", "minimum_pool", "diagnose"}
 )
@@ -89,17 +89,17 @@ _SELECTION_SYMBOLS = frozenset(
 def _selection_call_sites() -> set[str]:
     """Find every call to a matrix selection symbol, alias-aware.
 
-    Includes ``from hyprial.daemon.impl.dispatch.matrix import resolve as r``,
-    ``import hyprial.daemon.impl.dispatch.matrix as m; m.resolve(...)``, and the
-    facade-mediated ``from hyprial.daemon import resolve``.  Anything this
+    Includes ``from mobe.daemon.impl.dispatch.matrix import resolve as r``,
+    ``import mobe.daemon.impl.dispatch.matrix as m; m.resolve(...)``, and the
+    facade-mediated ``from mobe.daemon import resolve``.  Anything this
     returns must be covered by the table above, so adding a production reader
     of the pool cannot slip past the contract.
     """
 
-    # ``hyprial.daemon`` re-exports the matrix symbols through its lazy
+    # ``mobe.daemon`` re-exports the matrix symbols through its lazy
     # binding table; compare identity against the real matrix owner so a
     # facade-mediated reader is still counted as a call site.
-    import hyprial.daemon as daemon_facade
+    import mobe.daemon as daemon_facade
 
     facade_symbols = {
         name
@@ -148,7 +148,7 @@ def _selection_call_sites() -> set[str]:
 
 
 def _dead_run():
-    from hyprial.daemon.impl.harnesses.probe import ProbeRun
+    from mobe.daemon.impl.harnesses.probe import ProbeRun
 
     return ProbeRun(1, "quota exhausted")
 
@@ -158,7 +158,7 @@ def _dead_run():
 # --------------------------------------------------------------------------- #
 
 
-OWNER_KEY_ENV = "HYPRIAL_OWNER"
+OWNER_KEY_ENV = "MOBE_OWNER"
 
 
 def _capability_store() -> RuntimeCapabilityStore:
@@ -247,7 +247,7 @@ class LoudInbox:
         return True
 
     def ack(self, recipient: str, message_id: str):
-        from hyprial.daemon.impl.inbox.contracts.api import AckResult
+        from mobe.daemon.impl.inbox.contracts.api import AckResult
 
         self.consumed.add(message_id)
         return AckResult(message_id=message_id, acknowledged=True)
@@ -476,14 +476,14 @@ def _notices_to(inbox: LoudInbox, recipient: str) -> list[dict]:
 # The notice text is internal (worker URI, harness, silence budget, attempt
 # id).  When the waiting "sender" is a chat adapter, a route or a user, that
 # sender is a person -- observed: alarm 412b27d3 addressed to
-# adapter:lark:hyprial-introducer-feishu mid-way through a customer's Feishu
+# adapter:lark:mobe-introducer-feishu mid-way through a customer's Feishu
 # DM (it only failed to arrive by accident, RECIPIENT_HOLDER_UNRESOLVED).
 # Such notices are diverted to the daemon log instead; agent requesters are
 # unchanged (every pc2 test above is the control).
 # --------------------------------------------------------------------------- #
 
 HUMAN_FACING = (
-    "adapter:lark:hyprial-introducer-feishu",
+    "adapter:lark:mobe-introducer-feishu",
     "user:bob.smith@example.com",
 )
 
@@ -615,7 +615,7 @@ def _notice_runtime(
     *,
     actor_host,
 ):
-    from hyprial.daemon.impl.desired_state import DesiredState
+    from mobe.daemon.impl.desired_state import DesiredState
 
     events: list[tuple[str, dict]] = []
     desired_path = tmp_path / "desired-state.json"

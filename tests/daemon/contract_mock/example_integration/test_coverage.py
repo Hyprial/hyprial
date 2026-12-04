@@ -11,7 +11,7 @@ import json
 import pytest
 from contract_mock import load_contract
 
-from hyprial.daemon import daemon_openapi
+from mobe.daemon import daemon_openapi
 
 TARGETS = frozenset(
     "hosts top.snapshot org.delete org.execute org.leave "
@@ -37,13 +37,13 @@ def test_exact_31_have_same_source_mock_cases(projection):
     document, contract = projection
     assert len(TARGETS) == 31
     assert TARGETS <= contract.methods.keys(), sorted(TARGETS - contract.methods.keys())
-    catalog = {entry["name"]: entry for entry in document["x-hyprial-methods"]}
+    catalog = {entry["name"]: entry for entry in document["x-mobe-methods"]}
     for method in sorted(TARGETS):
         entry = catalog[method]
         operation = document["paths"][f"/daemon/request/{method}"]["post"]
         assert entry["httpExposed"] is True
-        assert entry["x-hyprial-examples"] == operation["x-hyprial-examples"]
-        assert {case["kind"] for case in operation["x-hyprial-examples"]} >= {
+        assert entry["x-mobe-examples"] == operation["x-mobe-examples"]
+        assert {case["kind"] for case in operation["x-mobe-examples"]} >= {
             "invalid-params"
         }
     for method in ("org.acl.grant", "org.acl.ls", "org.acl.revoke"):

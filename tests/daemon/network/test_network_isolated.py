@@ -1,7 +1,7 @@
-"""HYPRIAL_NETWORK_ISOLATED: a test daemon that cannot leave this machine.
+"""MOBE_NETWORK_ISOLATED: a test daemon that cannot leave this machine.
 
 The 2026-09-16 ban on "isolated" test daemons: isolation by HOME +
-HYPRIAL_PEER_DISCOVERY=0 left forwarding (which runs before the discovery
+MOBE_PEER_DISCOVERY=0 left forwarding (which runs before the discovery
 switch and joins the tailnet through a sidecar), zenoh's default listener and
 the usage fetcher open.  This switch closes them and the daemon reports what
 it EFFECTIVELY did.
@@ -31,10 +31,10 @@ from typing import Any
 
 import pytest
 
-import hyprial.kernel.impl.primitives.node_identity as node_identity_module
-from hyprial.daemon.impl.application.netendpoints.endpoints import ISOLATED_DEFAULT_LISTEN,NETWORK_ISOLATED_ENV,_isolated_endpoints,network_isolated_from_environment
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies, usage_factory
+import mobe.kernel.impl.primitives.node_identity as node_identity_module
+from mobe.daemon.impl.application.netendpoints.endpoints import ISOLATED_DEFAULT_LISTEN,NETWORK_ISOLATED_ENV,_isolated_endpoints,network_isolated_from_environment
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.shell.impl.daemon_wiring import daemon_dependencies, usage_factory
 
 
 def _ipc_ps(state: Path) -> dict[str, Any]:
@@ -82,7 +82,7 @@ def test_unset_means_not_isolated_as_in_production(monkeypatch) -> None:
 
 @pytest.mark.parametrize("raw", ["", "   ", "yes please", "isolated"])
 def test_empty_or_mistyped_refuses_instead_of_meaning_off(monkeypatch, raw: str) -> None:
-    """`export HYPRIAL_NETWORK_ISOLATED=` or an unfilled template must not
+    """`export MOBE_NETWORK_ISOLATED=` or an unfilled template must not
     quietly run a networked test daemon (the shared zenoh parser treats an
     empty value as unset; this one does not)."""
 
@@ -96,7 +96,7 @@ def test_empty_or_mistyped_refuses_instead_of_meaning_off(monkeypatch, raw: str)
 
 def _no_forwarding(monkeypatch) -> None:
     for name in list(os.environ):
-        if name.startswith("HYPRIAL_FORWARDING_"):
+        if name.startswith("MOBE_FORWARDING_"):
             monkeypatch.delenv(name)
 
 
@@ -132,10 +132,10 @@ def test_non_loopback_endpoints_are_refused(monkeypatch, listen, connect) -> Non
 @pytest.mark.parametrize(
     "name",
     [
-        "HYPRIAL_FORWARDING_COMMAND",
-        "HYPRIAL_FORWARDING_UP",
-        "HYPRIAL_FORWARDING_SIDECAR",
-        "HYPRIAL_FORWARDING_INBOUND_TARGET",
+        "MOBE_FORWARDING_COMMAND",
+        "MOBE_FORWARDING_UP",
+        "MOBE_FORWARDING_SIDECAR",
+        "MOBE_FORWARDING_INBOUND_TARGET",
     ],
 )
 def test_forwarding_is_refused_by_presence_not_address(monkeypatch, name: str) -> None:
@@ -153,9 +153,9 @@ def test_from_environment_marks_the_daemon_and_drops_the_usage_fetcher(
 ) -> None:
     _no_forwarding(monkeypatch)
     monkeypatch.setenv(NETWORK_ISOLATED_ENV, "1")
-    monkeypatch.delenv("HYPRIAL_ZENOH_LISTEN", raising=False)
-    monkeypatch.delenv("HYPRIAL_ZENOH_CONNECT", raising=False)
-    monkeypatch.delenv("HYPRIAL_USAGE_DISABLE", raising=False)
+    monkeypatch.delenv("MOBE_ZENOH_LISTEN", raising=False)
+    monkeypatch.delenv("MOBE_ZENOH_CONNECT", raising=False)
+    monkeypatch.delenv("MOBE_USAGE_DISABLE", raising=False)
     app = DaemonApplication.from_environment(
         state_dir=tmp_path / "state",
         socket_path=tmp_path / "state" / "daemon.sock",
@@ -174,10 +174,10 @@ def test_daemon_explicit_empty_node_id_warns_and_reads_the_home_file(
 ) -> None:
     _no_forwarding(monkeypatch)
     monkeypatch.setenv(NETWORK_ISOLATED_ENV, "1")
-    monkeypatch.setenv("HYPRIAL_NODE_ID", " \t ")
-    monkeypatch.delenv("HYPRIAL_ZENOH_LISTEN", raising=False)
-    monkeypatch.delenv("HYPRIAL_ZENOH_CONNECT", raising=False)
-    home = node_identity_module.configured_hyprial_home()[0]
+    monkeypatch.setenv("MOBE_NODE_ID", " \t ")
+    monkeypatch.delenv("MOBE_ZENOH_LISTEN", raising=False)
+    monkeypatch.delenv("MOBE_ZENOH_CONNECT", raising=False)
+    home = node_identity_module.configured_mobe_home()[0]
     node_identity_module.node_id_path(home).write_text(" node-a \n", encoding="utf-8")
 
     app = DaemonApplication.from_environment(
@@ -191,9 +191,9 @@ def test_daemon_explicit_empty_node_id_warns_and_reads_the_home_file(
     assert [
         record.getMessage()
         for record in caplog.records
-        if "HYPRIAL_NODE_ID is empty" in record.getMessage()
+        if "MOBE_NODE_ID is empty" in record.getMessage()
     ] == [
-        "HYPRIAL_NODE_ID is empty after trimming; ignoring it and reading "
+        "MOBE_NODE_ID is empty after trimming; ignoring it and reading "
         "the home's node-id file"
     ]
 
@@ -231,7 +231,7 @@ class _Sentinel:
 
 
 def _short_root() -> str:
-    configured = os.environ.get("HYPRIAL_TEST_TMP_ROOT")
+    configured = os.environ.get("MOBE_TEST_TMP_ROOT")
     if configured:
         # CI points this at the /ci-tmpfs RAM disk: daemons started on the
         # shared btrfs stall on its commits during startup (infra-ops,
@@ -254,7 +254,7 @@ def _run_daemon(root: Path, *, isolated: bool, sentinel: _Sentinel, observe: flo
     for directory in (home, state, bin_dir, logs):
         directory.mkdir(parents=True, exist_ok=True)
     discovery_log = logs / "discovery.log"
-    # The discovery backend command (HYPRIAL_PEER_DISCOVERY_COMMAND): logs and
+    # The discovery backend command (MOBE_PEER_DISCOVERY_COMMAND): logs and
     # returns the sentinel's endpoint on a free port.
     discovery = _write_executable(
         bin_dir / "discover",
@@ -268,24 +268,24 @@ def _run_daemon(root: Path, *, isolated: bool, sentinel: _Sentinel, observe: flo
     environment.update(
         {
             "PATH": f"{bin_dir}{os.pathsep}{environment.get('PATH', '')}",
-            "HYPRIAL_HOME": str(home),
+            "MOBE_HOME": str(home),
             "HARNESS_STATE_DIR": str(state),
-            "HYPRIAL_OWNER": "net-isolated-owner",
-            "HYPRIAL_NODE_ID": f"net-isolated-{'on' if isolated else 'off'}",
+            "MOBE_OWNER": "net-isolated-owner",
+            "MOBE_NODE_ID": f"net-isolated-{'on' if isolated else 'off'}",
             # Discovery REQUESTED in both runs: only the switch differs.
-            "HYPRIAL_PEER_DISCOVERY": "1",
-            "HYPRIAL_PEER_DISCOVERY_COMMAND": str(discovery),
+            "MOBE_PEER_DISCOVERY": "1",
+            "MOBE_PEER_DISCOVERY_COMMAND": str(discovery),
             # The control run must not reach vendors or bind all interfaces
             # either: usage off, and an explicit loopback listener.
-            "HYPRIAL_USAGE_DISABLE": "1",
+            "MOBE_USAGE_DISABLE": "1",
             NETWORK_ISOLATED_ENV: "1" if isolated else "0",
         }
     )
     if not isolated:
-        environment["HYPRIAL_ZENOH_LISTEN"] = "tcp/127.0.0.1:0"
+        environment["MOBE_ZENOH_LISTEN"] = "tcp/127.0.0.1:0"
     assert_root_local_environment(root, environment)
     daemon = subprocess.Popen(
-        [sys.executable, "-m", "hyprial.cli", "daemon", "run", "--json"],
+        [sys.executable, "-m", "mobe.cli", "daemon", "run", "--json"],
         env=environment,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
@@ -318,7 +318,7 @@ def _run_daemon(root: Path, *, isolated: bool, sentinel: _Sentinel, observe: flo
 
 
 def test_the_switch_is_the_only_difference_between_dialing_and_not() -> None:
-    with tempfile.TemporaryDirectory(prefix="hyprial-netiso-", dir=_short_root()) as raw:
+    with tempfile.TemporaryDirectory(prefix="mobe-netiso-", dir=_short_root()) as raw:
         root = Path(raw)
         control_sentinel, isolated_sentinel = _Sentinel(), _Sentinel()
         try:
@@ -379,7 +379,7 @@ def test_a_home_that_would_reach_the_network_is_refused(
 
 def test_an_isolated_home_without_an_owner_is_refused(tmp_path: Path) -> None:
     runner = _runner(tmp_path)
-    runner.env.pop("HYPRIAL_OWNER", None)
+    runner.env.pop("MOBE_OWNER", None)
     with pytest.raises(AssertionError, match="tailscale whoami"):
         runner.require_no_external_triggers()
 
@@ -397,14 +397,14 @@ def _seed_feishu(tmp_path: Path, name: str, app_id: str) -> None:
 
 def test_a_declared_scenario_may_load_its_listed_test_app(tmp_path: Path) -> None:
     runner = _runner(tmp_path)
-    _seed_feishu(tmp_path, "allenwoods-hyprial-e2e", "cli_aaf9ea19d4b8dbe4")
+    _seed_feishu(tmp_path, "allenwoods-mobe-e2e", "cli_aaf9ea19d4b8dbe4")
     runner.allow_feishu_test_apps("run-all-harness-lifecycle.py")
     runner.require_no_external_triggers()
 
 
 def test_a_declared_scenario_may_not_load_an_unlisted_app(tmp_path: Path) -> None:
     runner = _runner(tmp_path)
-    _seed_feishu(tmp_path, "allenwoods-hyprial-e2e", "cli_aaf9ea19d4b8dbe4")
+    _seed_feishu(tmp_path, "allenwoods-mobe-e2e", "cli_aaf9ea19d4b8dbe4")
     _seed_feishu(tmp_path, "someone-else", "cli_not_a_test_app")
     runner.allow_feishu_test_apps("run-all-harness-lifecycle.py")
     with pytest.raises(AssertionError, match="not a test App listed for run-all-harness-lifecycle.py"):
@@ -413,7 +413,7 @@ def test_a_declared_scenario_may_not_load_an_unlisted_app(tmp_path: Path) -> Non
 
 def test_a_declared_scenario_may_not_carry_a_stray_credential(tmp_path: Path) -> None:
     runner = _runner(tmp_path)
-    _seed_feishu(tmp_path, "allenwoods-hyprial-e2e", "cli_aaf9ea19d4b8dbe4")
+    _seed_feishu(tmp_path, "allenwoods-mobe-e2e", "cli_aaf9ea19d4b8dbe4")
     (tmp_path / "home" / "secrets" / "lark-stray.json").write_text("{}")
     runner.allow_feishu_test_apps("run-all-harness-lifecycle.py")
     with pytest.raises(AssertionError, match="lark-stray.json belongs to no listed"):
@@ -428,7 +428,7 @@ def test_an_unlisted_scenario_cannot_declare_itself(tmp_path: Path) -> None:
 def test_a_replaced_lark_worker_may_load_gateways_undeclared(tmp_path: Path) -> None:
     runner = _runner(tmp_path)
     _seed_feishu(tmp_path, "four-lark-1", "isolated_contract_1")
-    runner.env["HYPRIAL_LARK_WORKER_COMMAND"] = json.dumps(["/bin/true"])
+    runner.env["MOBE_LARK_WORKER_COMMAND"] = json.dumps(["/bin/true"])
     runner.require_no_external_triggers()
 
 
@@ -448,7 +448,7 @@ def test_a_production_bot_is_refused_in_every_case(
     if declared:
         runner.allow_feishu_test_apps("run-all-harness-lifecycle.py")
     if fake_worker:
-        runner.env["HYPRIAL_LARK_WORKER_COMMAND"] = json.dumps(["/bin/true"])
+        runner.env["MOBE_LARK_WORKER_COMMAND"] = json.dumps(["/bin/true"])
     with pytest.raises(AssertionError, match="production Feishu bot.*hq-adjutant-feishu"):
         runner.require_no_external_triggers()
 
@@ -764,7 +764,7 @@ def test_the_gate_never_passes_a_bypass_to_a_scenario(monkeypatch) -> None:
 
 
 def test_every_bypass_a_scenario_reads_is_registered() -> None:
-    """Exhaustive: a new HYPRIAL_E2E_ALLOW_* read anywhere in the scenarios but
+    """Exhaustive: a new MOBE_E2E_ALLOW_* read anywhere in the scenarios but
     missing from BYPASS_ENVIRONMENT would reach scenarios through the gate."""
 
     import re
@@ -773,7 +773,7 @@ def test_every_bypass_a_scenario_reads_is_registered() -> None:
 
     used = set()
     for path in _SCENARIOS.glob("*.py"):
-        used |= set(re.findall(r"HYPRIAL_E2E_ALLOW_[A-Z_]+", path.read_text(encoding="utf-8")))
+        used |= set(re.findall(r"MOBE_E2E_ALLOW_[A-Z_]+", path.read_text(encoding="utf-8")))
     assert used, "the scan found no bypass names at all -- it is looking in the wrong place"
     assert used <= BYPASS_ENVIRONMENT, used - BYPASS_ENVIRONMENT
 
@@ -798,7 +798,7 @@ def test_a_live_production_daemon_refuses_even_with_the_override(monkeypatch, tm
     from _daemon_runner import ALLOW_UNISOLATED_ENV, refuse_unisolatable_daemon  # noqa: PLC0415
 
     home = Path(tempfile.mkdtemp(prefix="hp-", dir=_short_root()))
-    state = home / ".hyprial" / "state"
+    state = home / ".mobe" / "state"
     state.mkdir(parents=True)
     listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     listener.bind(str(state / "daemon.sock"))
@@ -824,9 +824,9 @@ def test_no_production_daemon_still_needs_the_explicit_override(monkeypatch, tmp
 
 
 _TEST_NODE = {
-    "HYPRIAL_NODE_ID": "e2e-upgrade-continuity",
-    "HYPRIAL_OWNER": "e2e",
-    "HYPRIAL_ZENOH_LISTEN": "tcp/127.0.0.1:47123",
+    "MOBE_NODE_ID": "e2e-upgrade-continuity",
+    "MOBE_OWNER": "e2e",
+    "MOBE_ZENOH_LISTEN": "tcp/127.0.0.1:47123",
 }
 
 
@@ -834,29 +834,29 @@ _TEST_NODE = {
     ("key", "value"),
     [
         # Prefix: partial, case and boundary bypasses.
-        ("HYPRIAL_NODE_ID", "xe2e-node"),
-        ("HYPRIAL_NODE_ID", "E2E-node"),
-        ("HYPRIAL_NODE_ID", "e2E-node"),
-        ("HYPRIAL_NODE_ID", "e2e-"),
-        ("HYPRIAL_NODE_ID", "e2e"),
-        ("HYPRIAL_NODE_ID", "e2e_node"),
-        ("HYPRIAL_NODE_ID", "e2e-Node"),
-        ("HYPRIAL_NODE_ID", "e2e-node\n"),
-        ("HYPRIAL_NODE_ID", " e2e-node"),
-        ("HYPRIAL_NODE_ID", "e2e--node"),
-        ("HYPRIAL_NODE_ID", "e2e-node/x"),
-        ("HYPRIAL_NODE_ID", "mac-studio"),
+        ("MOBE_NODE_ID", "xe2e-node"),
+        ("MOBE_NODE_ID", "E2E-node"),
+        ("MOBE_NODE_ID", "e2E-node"),
+        ("MOBE_NODE_ID", "e2e-"),
+        ("MOBE_NODE_ID", "e2e"),
+        ("MOBE_NODE_ID", "e2e_node"),
+        ("MOBE_NODE_ID", "e2e-Node"),
+        ("MOBE_NODE_ID", "e2e-node\n"),
+        ("MOBE_NODE_ID", " e2e-node"),
+        ("MOBE_NODE_ID", "e2e--node"),
+        ("MOBE_NODE_ID", "e2e-node/x"),
+        ("MOBE_NODE_ID", "mac-studio"),
         # Owner: must be exactly "e2e".
-        ("HYPRIAL_OWNER", None),
-        ("HYPRIAL_OWNER", "E2E"),
-        ("HYPRIAL_OWNER", "e2e "),
-        ("HYPRIAL_OWNER", "allen"),
+        ("MOBE_OWNER", None),
+        ("MOBE_OWNER", "E2E"),
+        ("MOBE_OWNER", "e2e "),
+        ("MOBE_OWNER", "allen"),
         # Listen: loopback only, never the tailnet address.
-        ("HYPRIAL_ZENOH_LISTEN", None),
-        ("HYPRIAL_ZENOH_LISTEN", "tcp/100.64.10.3:7447"),
-        ("HYPRIAL_ZENOH_LISTEN", "tcp/0.0.0.0:7447"),
-        ("HYPRIAL_ZENOH_LISTEN", "tcp/127.0.0.1:0"),
-        ("HYPRIAL_ZENOH_LISTEN", "tcp/127.0.0.1:47123,tcp/100.64.10.3:7447"),
+        ("MOBE_ZENOH_LISTEN", None),
+        ("MOBE_ZENOH_LISTEN", "tcp/100.64.10.3:7447"),
+        ("MOBE_ZENOH_LISTEN", "tcp/0.0.0.0:7447"),
+        ("MOBE_ZENOH_LISTEN", "tcp/127.0.0.1:0"),
+        ("MOBE_ZENOH_LISTEN", "tcp/127.0.0.1:47123,tcp/100.64.10.3:7447"),
     ],
 )
 def test_anything_short_of_a_test_node_is_refused_on_a_production_node(
@@ -911,15 +911,15 @@ def test_e2e005_and_e2e010_launch_as_test_nodes(script: str, node_id: str) -> No
         implementation = (_SCENARIOS / _EXTRACTED_UPGRADE_BINDING[1]).read_text(encoding="utf-8")
         assert script == _EXTRACTED_UPGRADE_BINDING[0]
         assert _has_upgrade_guard_binding(source, implementation)
-        assert '"HYPRIAL_OWNER": "e2e"' in implementation
-        assert '"HYPRIAL_NODE_ID": _entry[\'NODE_ID\']' in implementation
-        assert '"HYPRIAL_ZENOH_LISTEN": _entry[\'free_tcp_endpoint\']()' in implementation
+        assert '"MOBE_OWNER": "e2e"' in implementation
+        assert '"MOBE_NODE_ID": _entry[\'NODE_ID\']' in implementation
+        assert '"MOBE_ZENOH_LISTEN": _entry[\'free_tcp_endpoint\']()' in implementation
         assert '_entry[\'refuse_unisolatable_daemon\']("upgrade-continuity", env)' in implementation
     else:
-        assert '"HYPRIAL_OWNER": "e2e"' in source
-        assert '"HYPRIAL_ZENOH_LISTEN": free_tcp_endpoint()' in source
+        assert '"MOBE_OWNER": "e2e"' in source
+        assert '"MOBE_ZENOH_LISTEN": free_tcp_endpoint()' in source
         assert re.search(r'refuse_unisolatable_daemon\("[a-z-]+", (env|environment)\)', source)
     # free_tcp_endpoint() is always a test-node listen.
     assert not _daemon_runner.e2e_test_node_problems(
-        {**_TEST_NODE, "HYPRIAL_ZENOH_LISTEN": _daemon_runner.free_tcp_endpoint()}
+        {**_TEST_NODE, "MOBE_ZENOH_LISTEN": _daemon_runner.free_tcp_endpoint()}
     )

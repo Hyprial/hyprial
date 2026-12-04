@@ -9,14 +9,14 @@ from __future__ import annotations
 
 import pytest
 
-from hyprial.daemon.impl.conversations.ids import (
+from mobe.daemon.impl.conversations.ids import (
     DEFAULT_CONVERSATION_PREFIX,
     default_conversation_id,
     default_conversation_seed,
     endpoint_key,
 )
-from hyprial.daemon.impl.conversations.keys import direct_endpoint
-from hyprial.kernel import (
+from mobe.daemon.impl.conversations.keys import direct_endpoint
+from mobe.kernel import (
     DISPATCH_SERVICE_ACTOR_NAME,
     TURN_HOOKS_ACTOR_NAME,
     canonical_agent_uri,

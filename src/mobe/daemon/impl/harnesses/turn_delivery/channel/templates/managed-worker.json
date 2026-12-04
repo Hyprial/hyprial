@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "managed-worker",
+  "harnessTools": [
+    "harness_ack",
+    "harness_delegate",
+    "harness_progress",
+    "harness_read",
+    "harness_read_body",
+    "harness_reply",
+    "harness_send",
+    "harness_targets",
+    "harness_whoami",
+    "workflow_complete",
+    "workflow_fail"
+  ],
+  "allowedTools": ["Bash(mobe:*)"],
+  "disallowedTools": [
+    "Bash(mobe agent destroy:*)",
+    "Bash(mobe daemon:*)",
+    "Bash(mobe init:*)",
+    "Bash(mobe org fs:*)"
+  ]
+}

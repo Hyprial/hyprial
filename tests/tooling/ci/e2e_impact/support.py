@@ -46,13 +46,13 @@ def save_registry(repo: Path, value: dict) -> None:
 
 def seed(repo: Path) -> tuple[Path, str]:
     git(repo, "init", "-q")
-    value = {"schema": "hyprial-e2e-scenarios/v1", "coverage_schema": "hyprial-e2e-coverage/v1", "scenarios": []}
+    value = {"schema": "mobe-e2e-scenarios/v1", "coverage_schema": "mobe-e2e-coverage/v1", "scenarios": []}
     for number, name in ((1, "adapter"), (2, "delivery")):
         value["scenarios"].append({
             "id": f"E2E-{number:03d}", "runner": f"run-{name}.py", "document": f"{name}.md",
-            "covers": [f"src/hyprial/daemon/impl/{name}/**", "contract/cli/shared.md"],
+            "covers": [f"src/mobe/daemon/impl/{name}/**", "contract/cli/shared.md"],
         })
-        write(repo, f"src/hyprial/daemon/impl/{name}/interface.py", "def invoke(): return 1\n")
+        write(repo, f"src/mobe/daemon/impl/{name}/interface.py", "def invoke(): return 1\n")
         write(repo, f"contract/e2e/run-{name}.py", "from _shared import invoke\ninvoke()\n")
         write(repo, f"contract/e2e/{name}.md", f"{name} scenario\n")
     write(repo, "contract/e2e/_shared.py", "def invoke(): return 1\n")

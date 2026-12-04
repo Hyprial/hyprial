@@ -436,7 +436,7 @@ def test_merge_tree_runs_all_repository_structural_gates():
         assert (ROOT / relative).is_file()
     # The cheap tree-level gates ride rule 2's fast commands.  They are pure
     # stdlib + pytest, run WITHOUT the locked environment, and --noconftest is
-    # required (the repo conftest imports hyprial.*); test_boundaries.py is
+    # required (the repo conftest imports mobe.*); test_boundaries.py is
     # deliberately out because it needs the locked environment.
     assert hygiene.FAST_GATE_COMMAND in hygiene.FAST_GATE_COMMANDS
     assert hygiene.TREE_LEVEL_TEST_COMMAND in hygiene.FAST_GATE_COMMANDS

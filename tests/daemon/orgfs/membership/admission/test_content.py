@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pycrdt import Map
 
-from hyprial.daemon.impl.orgfs.membership import (
+from mobe.daemon.impl.orgfs.membership import (
     ORGFS_TEXT_MAX,
     Accepted,
     Pending,
@@ -181,7 +181,7 @@ def test_protected_verdict_does_not_depend_on_arrival_order(admission, origin, c
 
 
 def test_text_limit_equals_the_facade_limit() -> None:
-    from hyprial.daemon.impl.orgfs.document.model import ORGFS_TEXT_MAX as FACADE_LIMIT
+    from mobe.daemon.impl.orgfs.document.model import ORGFS_TEXT_MAX as FACADE_LIMIT
 
     assert ORGFS_TEXT_MAX == FACADE_LIMIT
 

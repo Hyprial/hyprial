@@ -23,8 +23,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.shell.impl.packaging import native_engine
-from hyprial.shell.impl.packaging.tailcat_wheel import TARGET_ENV, host_target
+from mobe.shell.impl.packaging import native_engine
+from mobe.shell.impl.packaging.tailcat_wheel import TARGET_ENV, host_target
 
 from .test_stage import (
     REPO,
@@ -84,7 +84,7 @@ def test_the_python_tag_must_match_the_pyo3_abi3_feature(
     tmp_path: Path, native_env: None, monkeypatch: pytest.MonkeyPatch, features: str, match: str
 ) -> None:
     root = _crates_root(tmp_path)
-    (root / "crates" / "hyprial-py" / "Cargo.toml").write_text(
+    (root / "crates" / "mobe-py" / "Cargo.toml").write_text(
         f'[dependencies]\npyo3 = {{ version = "0.30", features = {features} }}\n',
         encoding="utf-8",
     )
@@ -237,10 +237,10 @@ def test_the_hook_reports_the_staged_module_sha256(
 def test_the_source_digest_ignores_non_cargo_byproducts(tmp_path: Path) -> None:
     root = _crates_root(tmp_path)
     before = native_engine.source_digest(root)
-    cache = root / "crates" / "hyprial-py" / "tests" / "__pycache__"
+    cache = root / "crates" / "mobe-py" / "tests" / "__pycache__"
     cache.mkdir(parents=True)
     (cache / "behavior_support.cpython-312.pyc").write_bytes(b"\x00bytecode")
-    (root / "crates" / "hyprial-py" / "tests" / "notes.md").write_text("n\n", encoding="utf-8")
+    (root / "crates" / "mobe-py" / "tests" / "notes.md").write_text("n\n", encoding="utf-8")
     (root / "crates" / "target-conformance" / "release").mkdir(parents=True)
     (root / "crates" / "target-conformance" / "release" / "x.rs").write_text("//\n", encoding="utf-8")
     assert native_engine.source_digest(root) == before
@@ -249,12 +249,12 @@ def test_the_source_digest_ignores_non_cargo_byproducts(tmp_path: Path) -> None:
 def test_only_top_level_target_dirs_are_pruned_from_the_digest(tmp_path: Path) -> None:
     root = _crates_root(tmp_path)
     before = native_engine.source_digest(root)
-    nested = root / "crates" / "hyprial-py" / "src" / "target_specific"
+    nested = root / "crates" / "mobe-py" / "src" / "target_specific"
     nested.mkdir()
     (nested / "mod.rs").write_text("// real source\n", encoding="utf-8")
     assert native_engine.source_digest(root) != before
     after_rs = native_engine.source_digest(root)
-    (root / "crates" / "hyprial-py" / "build.rs").write_text("fn main() {}\n", encoding="utf-8")
+    (root / "crates" / "mobe-py" / "build.rs").write_text("fn main() {}\n", encoding="utf-8")
     assert native_engine.source_digest(root) != after_rs
 
 
@@ -290,16 +290,16 @@ def test_uv_rebuilds_the_editable_hook_when_any_digest_input_changes() -> None:
         check=True,
     ).stdout.split()
     inputs = [path for path in tracked if native_engine.is_cargo_input(path)]
-    assert "crates/Cargo.lock" in inputs and "crates/hyprial-py/build.rs" in inputs
+    assert "crates/Cargo.lock" in inputs and "crates/mobe-py/build.rs" in inputs
     for relative in inputs:
         assert any(_key_matches(key, relative) for key in keys), relative
     for relative in (
         native_engine.EDITABLE_MODULE,
-        "src/hyprial/_core/actors.pyd",
-        f"src/hyprial/_core/{native_engine.STAMP_NAME}",
+        "src/mobe/_core/actors.pyd",
+        f"src/mobe/_core/{native_engine.STAMP_NAME}",
     ):
         assert any(_key_matches(key, relative) for key in keys), relative
-    for relative in ("crates/target/release/build/x/out/host.rs", "crates/hyprial-py/tests/a.py"):
+    for relative in ("crates/target/release/build/x/out/host.rs", "crates/mobe-py/tests/a.py"):
         assert not any(_key_matches(key, relative) for key in keys), relative
 
 
@@ -307,15 +307,15 @@ _SDIST_TREE = (
     "pyproject.toml",
     "VERSION",
     ".gitignore",
-    "src/hyprial/gui_build_hook.py",
-    "src/hyprial/shell/impl/packaging/tailcat_wheel.py",
-    "src/hyprial/shell/impl/packaging/native_engine.py",
-    "src/hyprial/shell/impl/packaging/native_editable.py",
-    "src/hyprial/shell/impl/gui/install/resources.py",
+    "src/mobe/gui_build_hook.py",
+    "src/mobe/shell/impl/packaging/tailcat_wheel.py",
+    "src/mobe/shell/impl/packaging/native_engine.py",
+    "src/mobe/shell/impl/packaging/native_editable.py",
+    "src/mobe/shell/impl/gui/install/resources.py",
     "crates/Cargo.toml",
     "crates/Cargo.lock",
-    "crates/hyprial-py/Cargo.toml",
-    "crates/hyprial-py/src/lib.rs",
+    "crates/mobe-py/Cargo.toml",
+    "crates/mobe-py/src/lib.rs",
 )
 
 
@@ -325,9 +325,9 @@ def test_the_sdist_carries_no_cargo_target_dir_or_generated_gui_tree(tmp_path: P
     for relative in _SDIST_TREE:
         (tree / relative).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(REPO / relative, tree / relative)
-    (tree / "src/hyprial/__init__.py").write_text("", encoding="utf-8")
-    (tree / "sidecar/hyprial-tailcat").mkdir(parents=True)
-    (tree / "sidecar/hyprial-tailcat/go.mod").write_text("module x\n", encoding="utf-8")
+    (tree / "src/mobe/__init__.py").write_text("", encoding="utf-8")
+    (tree / "sidecar/mobe-tailcat").mkdir(parents=True)
+    (tree / "sidecar/mobe-tailcat/go.mod").write_text("module x\n", encoding="utf-8")
     planted = (
         "crates/target-x/release/libactors.so",
         "crates/target-conformance/foo",
@@ -341,7 +341,7 @@ def test_the_sdist_carries_no_cargo_target_dir_or_generated_gui_tree(tmp_path: P
     built = subprocess.run(
         ["uv", "build", "--sdist", "--out-dir", str(tmp_path / "dist")],
         cwd=tree,
-        env={**os.environ, "HYPRIAL_BUILD_SKIP_NATIVE": ""},
+        env={**os.environ, "MOBE_BUILD_SKIP_NATIVE": ""},
         capture_output=True,
         text=True,
         timeout=600.0,
@@ -351,7 +351,7 @@ def test_the_sdist_carries_no_cargo_target_dir_or_generated_gui_tree(tmp_path: P
     (archive,) = (tmp_path / "dist").glob("*.tar.gz")
     with tarfile.open(archive) as handle:
         names = [name.split("/", 1)[1] for name in handle.getnames() if "/" in name]
-    assert "crates/hyprial-py/src/lib.rs" in names and "gui/package.json" in names
+    assert "crates/mobe-py/src/lib.rs" in names and "gui/package.json" in names
     leaked = [name for name in names if name.startswith(planted) or name.startswith(
         ("crates/target", "gui/node_modules", "gui/dist")
     )]

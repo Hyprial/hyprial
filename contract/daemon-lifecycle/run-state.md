@@ -124,8 +124,8 @@ reconnect changes delivery, starts a model turn, or restarts the app-server.
 
 ## CLI display (slice D)
 
-The current grouped CLI uses `hyprial agent list [--json]` and
-`hyprial agent top [--wide] [--json]`. The design's old root `ps` spelling
+The current grouped CLI uses `mobe agent list [--json]` and
+`mobe agent top [--wide] [--json]`. The design's old root `ps` spelling
 was retired by R7; this slice does not restore it. The daemon's `ps` IPC
 remains an internal publication surface. `daemon status` retains its existing
 daemon-only payload and offline/restoring behavior; it is not an agent view.
@@ -157,7 +157,7 @@ coverage. E1/E2 and native ractor acceptance remain separate gates.
 
 ## Operator thresholds
 
-Optional `<hyprial-home>/cell-observation.json`, loaded once at daemon composition:
+Optional `<mobe-home>/cell-observation.json`, loaded once at daemon composition:
 
 ```json
 {
@@ -174,7 +174,7 @@ restart; the revision is operator-supplied diagnostic metadata.
 
 The existing Codex producer quiet detector remains the only quiet detector.
 Its default is **900 seconds (15 minutes)**. Existing `idleTimeoutSeconds` launch
-configuration overrides `HYPRIAL_TURN_IDLE_TIMEOUT_SECONDS`, then the default;
+configuration overrides `MOBE_TURN_IDLE_TIMEOUT_SECONDS`, then the default;
 zero disables reporting. `quietAfterMs` reports this actual producer value (null
 when unavailable/disabled), rather than establishing a competing cell timer.
 The run-age default is **30 minutes**; permission-wait-long is **5 minutes** and

@@ -22,11 +22,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.membership import Accepted, Pending, Rejected
-from hyprial.daemon.impl.service_grants import load_org_service_grants
-from hyprial.identity import protected_directory_doc_id, protected_directory_node_id
+from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.membership import Accepted, Pending, Rejected
+from mobe.daemon.impl.service_grants import load_org_service_grants
+from mobe.identity import protected_directory_doc_id, protected_directory_node_id
 
 from tests.daemon.orgfs.coordinator.support import clone_node
 from tests.daemon.orgfs.membership.support import Frame

@@ -1,7 +1,7 @@
-"""The real ``hyprial gui`` on an ownerless home starts the bootstrap daemon (KP-083, Z-6a).
+"""The real ``mobe gui`` on an ownerless home starts the bootstrap daemon (KP-083, Z-6a).
 
 An isolated ownerless home, no daemon, an installed-shaped asset tree and the
-real ``hyprial gui --no-open --json`` command.  The launcher ensures the daemon
+real ``mobe gui --no-open --json`` command.  The launcher ensures the daemon
 through the one launch primitive, the child forwards to it, a second invocation
 reuses it, and ending a GUI never stops it.  No login is performed, so no
 identity issuer is contacted.

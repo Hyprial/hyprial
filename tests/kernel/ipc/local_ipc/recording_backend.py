@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from hyprial.kernel.impl.manysys.ipc import active_local_ipc_backend
+from mobe.kernel.impl.manysys.ipc import active_local_ipc_backend
 
 
 class RecordingBackend:

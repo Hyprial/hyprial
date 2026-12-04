@@ -22,20 +22,20 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.composition.cells import params as cells_params
-from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-from hyprial.daemon.impl.conversations import (
+from mobe.daemon.impl.composition.cells import params as cells_params
+from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
+from mobe.daemon.impl.conversations import (
     RECORDS_DATABASE,
     RecordDraft,
     conversation_cell_id,
     conversation_pair_key,
     retry_delay_s,
 )
-from hyprial.daemon.impl.conversations.record import recorder as recorder_module
-from hyprial.daemon.impl.delivery import DEFAULT_BODY_RETENTION_MS
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.conversations.keys import direct_key
-from hyprial.kernel import DISPATCH_MESSAGE_PREFIX, canonical_agent_uri
+from mobe.daemon.impl.conversations.record import recorder as recorder_module
+from mobe.daemon.impl.delivery import DEFAULT_BODY_RETENTION_MS
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.conversations.keys import direct_key
+from mobe.kernel import DISPATCH_MESSAGE_PREFIX, canonical_agent_uri
 from tests.daemon.conversations.conversation_support import (
     OWNER_PRINCIPAL,
     FlakyOrgFs,
@@ -191,7 +191,7 @@ def test_a_reserved_actor_row_is_filed_under_its_pair_key(app, tmp_path) -> None
 
 
 def test_an_unthreaded_row_is_skipped_and_keeps_its_body(app, tmp_path) -> None:
-    app._inbox.receive(replace(_message("m-1"), sender="system:hyprial:node-1"))
+    app._inbox.receive(replace(_message("m-1"), sender="system:mobe:node-1"))
     recorder, fs, log = _recorder(app, tmp_path)
 
     result = recorder.run_once()
@@ -257,8 +257,8 @@ def test_an_unavailable_thread_authority_delays_the_record(app, tmp_path, monkey
     def unavailable(*_args: Any, **_kwargs: Any) -> str | None:
         raise RuntimeError("thread authority unavailable")
 
-    import hyprial.daemon.impl.composition.conversations.wiring as wiring
-    import hyprial.daemon.impl.conversations as conversations
+    import mobe.daemon.impl.composition.conversations.wiring as wiring
+    import mobe.daemon.impl.conversations as conversations
 
     with monkeypatch.context() as patch:
         patch.setattr(wiring, "direct_key", unavailable)

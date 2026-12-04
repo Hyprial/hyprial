@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
-import markOnDark from '../assets/brand/hyprial-mark-dark.svg';
-import markOnLight from '../assets/brand/hyprial-mark.svg';
+import markOnDark from '../assets/brand/mobe-mark-dark.svg';
+import markOnLight from '../assets/brand/mobe-mark.svg';
 import { Icon, type IconName } from './primitives/Icon';
 
 /**
@@ -71,7 +71,7 @@ export function RailFrame({
 }: RailFrameProps) {
   return (
     <aside className="rail">
-      <div className="brand" role="img" aria-label="Hyprial OS">
+      <div className="brand" role="img" aria-label="mobe">
         <img className="brand-mark brand-mark--on-rail" src={markOnDark} alt="" />
         <img className="brand-mark brand-mark--on-ground" src={markOnLight} alt="" />
       </div>

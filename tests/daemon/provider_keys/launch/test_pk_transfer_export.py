@@ -12,9 +12,9 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from hyprial.daemon.impl.transfer.archive.env_credentials import env_credentials_for_quiesce
-from hyprial.identity import ProviderKeys
-from hyprial.kernel import ipc_errors
+from mobe.daemon.impl.transfer.archive.env_credentials import env_credentials_for_quiesce
+from mobe.identity import ProviderKeys
+from mobe.kernel import ipc_errors
 
 LEGACY_VALUE = "LEGACY-SENTINEL-0123456789"
 PRIVATE_VALUE = "PRIVATE-SENTINEL-5555"
@@ -23,7 +23,7 @@ SPEC = SimpleNamespace(name="worker", harness="pi")
 
 def _export(harness, *, app=None):
     kwargs = {} if app is None else {"app": app}
-    rows = env_credentials_for_quiesce(registry=harness.registry, hyprial_home=harness.home, spec=SPEC, **kwargs)
+    rows = env_credentials_for_quiesce(registry=harness.registry, mobe_home=harness.home, spec=SPEC, **kwargs)
     return {row["entryId"]: row for row in rows}, json.dumps(rows)
 
 
@@ -126,7 +126,7 @@ def test_a_held_slot_with_a_private_legacy_row_is_not_announced_twice(harness, g
     gate("owner-keys")
     harness.legacy_private_grant("deepseek", "DEEPSEEK_API_KEY")
     harness.service.grant_states = [harness.grant_state("deepseek", "DEEPSEEK_API_KEY")]
-    rows = env_credentials_for_quiesce(registry=harness.registry, hyprial_home=harness.home, spec=SPEC, app=harness.app)
+    rows = env_credentials_for_quiesce(registry=harness.registry, mobe_home=harness.home, spec=SPEC, app=harness.app)
     assert [(row["entryId"], row["requiresReauth"]) for row in rows] == [("deepseek.json", True)]
     assert all("value" not in row for row in rows)
 
@@ -135,7 +135,7 @@ def test_a_foreign_hosted_agent_exports_as_under_the_legacy_gate(harness, gate):
     gate("owner-keys")
     guest = harness.foreign_hosted()
     harness.service.answer = RuntimeError("must not be called")
-    rows = env_credentials_for_quiesce(registry=harness.registry, hyprial_home=harness.home,
+    rows = env_credentials_for_quiesce(registry=harness.registry, mobe_home=harness.home,
                                        spec=SimpleNamespace(name=guest.actor, harness="pi"), app=harness.app)
     assert rows == []
     assert harness.service.calls == []

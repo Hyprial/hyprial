@@ -23,10 +23,10 @@
   - 前端自己保存哪个 agentId 是用户的 squire，不按名字，也不靠后端标签。user-delivery 那套术语（`squireChannel`、`TARGET_SQUIRE_*`、user-proxy、持久化名字）保持不变。
 - 合入状态（2026-11-07）：#1886 与 GUI PR #2546 均已合入 `release/v0.5.5.4`（@`baf3f86b1`）。
 - 降级裁定（Allen 2026-11-07）：P4 是单向迁移（U1，无兼容窗），P4 之后**唯一支持的降级是恢复升级前备份**（backup rollback）。不再支持保留迁移后的库直接运行旧 build（clean-row rollback）：旧 build 会带着它无法路由的 id 形态地址运行。此前 AT04 按临时方案 (a) 要求旧 build 原样读出 id 形态行，该预期已撤销，AT04（`contract/e2e/run-hosted-upgrade.py`）去掉了这条路径，只验证备份还原，并在还原后再升级一次，确认 P4 结果相同。
-  - 产品在 P4 之前不自动备份：P4 在新 daemon 第一次启动、打开 registry 时执行（`registry/_core.py` 的 `AgentRegistry.__init__`），`hyprial daemon upgrade` 的安装、重启和 upgrade-step 注册表（只有 `mcp_entry`、`autoupdate_timer`）都不复制状态。备份必须由运维在升级前完成。
-  - 需要备份并在降级时一起还原的是 P4 改写的全部存储：`state/agents.sqlite3`、`state/lifecycle-operations.sqlite3`（desired-state）、`state/adapters.sqlite3`、`state/routines.sqlite3`、`state/pac-graph.sqlite3`（后三者库内有 P4 迁移标记），`HYPRIAL_HOME/state/org/org-acl-grants.json` 及其迁移标记，以及 `HYPRIAL_HOME/agents/`。消息库 P4 不改写（裁定 X），可以保留。运维步骤见 `docs/notes/runbook-agent-transfer-mvp-2026-09-25.md`（路径二）和 `CHANGELOG.md` 0.5.5.4 的 Upgrade notes。
+  - 产品在 P4 之前不自动备份：P4 在新 daemon 第一次启动、打开 registry 时执行（`registry/_core.py` 的 `AgentRegistry.__init__`），`mobe daemon upgrade` 的安装、重启和 upgrade-step 注册表（只有 `mcp_entry`、`autoupdate_timer`）都不复制状态。备份必须由运维在升级前完成。
+  - 需要备份并在降级时一起还原的是 P4 改写的全部存储：`state/agents.sqlite3`、`state/lifecycle-operations.sqlite3`（desired-state）、`state/adapters.sqlite3`、`state/routines.sqlite3`、`state/pac-graph.sqlite3`（后三者库内有 P4 迁移标记），`MOBE_HOME/state/org/org-acl-grants.json` 及其迁移标记，以及 `MOBE_HOME/agents/`。消息库 P4 不改写（裁定 X），可以保留。运维步骤见 `docs/notes/runbook-agent-transfer-mvp-2026-09-25.md`（路径二）和 `CHANGELOG.md` 0.5.5.4 的 Upgrade notes。
 - 剩余的后续工作：
-  1. 删除后端 squire 链，单独一个 PR：`management.squire.ensure`、`management.squire.prepare`、`setup.squire.prepare`、`SquireSetup`、CLI `hyprial squire`。CLI 改为自己保存 squire 的 agentId。
+  1. 删除后端 squire 链，单独一个 PR：`management.squire.ensure`、`management.squire.prepare`、`setup.squire.prepare`、`SquireSetup`、CLI `mobe squire`。CLI 改为自己保存 squire 的 agentId。
   2. operator synthetic principal 移除提案。
   3. GUI 会话 conversation-id 的连续性。
   4. Q1–Q4：除非 Allen 另行裁定，维持当前实现。
@@ -35,7 +35,7 @@
 ## 1. 交接 prompt（直接转发给接手的 session）
 
 ```
-你接手 hyprial 的「稳定 id 寻址」（UUID addressing）收尾，向 HQ 研发负责人汇报（经 Allen 转）。
+你接手 mobe 的「稳定 id 寻址」（UUID addressing）收尾，向 HQ 研发负责人汇报（经 Allen 转）。
 
 0. 仓库与身份
 - 仓库 https://code.hyprial.com/HyprialOS/harness-bridge ，先读 AGENTS.md。
@@ -56,7 +56,7 @@
 - 真实环境 E2E 未跑（UNKNOWN）。
 
 3. 待办（按优先级）
-a. 派独立评审，并按 .agents/skills/hyprial-e2e 跑 E2E。建议场景见本文件 §3。（2026-11-07 更新：Allen 2026-11-06 裁定，这两项是 release/v0.5.5.4 上的动作，不是 merge 前提，见 §0。）
+a. 派独立评审，并按 .agents/skills/mobe-e2e 跑 E2E。建议场景见本文件 §3。（2026-11-07 更新：Allen 2026-11-06 裁定，这两项是 release/v0.5.5.4 上的动作，不是 merge 前提，见 §0。）
 b. 裁定 Q1–Q4（见规格 §5、§7）。若 Q2 被否决：删掉 address_admission.py 的 _refuse_unclaimed_local_name 及其调用和测试即可。
 c. 删除 ID_FORM_MINTING 开关及全部 id_form_minting() 分支，switch-off 路径的测试一并清理。
 d. 低危遗留项和阶段 A 存储迁移，见本文件 §4。
@@ -77,7 +77,7 @@ X 短名永久冻结，只作只读别名读历史；
 | 阶段 | 内容 | 主要位置 |
 |---|---|---|
 | P2 | `agents.agent_id` 派生列和唯一索引；`get_by_agent_id`；共享解析函数 `resolve_local_actor`、`official_agent_uri`；`actor_key`；daemon 侧 `_agent_address`；铸造点改走这两个入口 | `identity/impl/agents/addressing.py`、`registry/_core.py`、`application/actors/agents_registry.py` |
-| P3 | id 形态铸造（`mint_agent_uri`）；`display_name` 列；`hyprial agent rename` 和 `agent.rename`；`agentId`、`displayName`、`deviceUid` 输出；`agent list` 显示为 `display(a.xxx)`；presence 和路由以 id 宣告；冻结名台账 `agent_name_ledger` | `registry/naming/`、`request_catalog/agent/rename.py`、`shell/.../agent/` |
+| P3 | id 形态铸造（`mint_agent_uri`）；`display_name` 列；`mobe agent rename` 和 `agent.rename`；`agentId`、`displayName`、`deviceUid` 输出；`agent list` 显示为 `display(a.xxx)`；presence 和路由以 id 宣告；冻结名台账 `agent_name_ledger` | `registry/naming/`、`request_catalog/agent/rename.py`、`shell/.../agent/` |
 | fail-loud | 发送入口报 `AGENT_ADDRESS_RETIRED` 或 `TARGET_UNRESOLVED`；投递侧对无人认领的收件人给终态失败（修复 10-23 事故）；会话指向已死的 id 时报 `SESSION_SUPERSEDED`；sender 和 `onBehalfOf` 同样处理（D8） | `application/actors/address_admission.py`、inbox 可选钩子 `recipient_claimed` |
 | D4 只读别名 | 翻转前、收件人为旧名 URI 的消息，所属 agent 在 fetch、pull、wake、history、回复提醒里仍能读到 | `_consumer_read_keys`、`_frozen_name_read_alias` |
 | P4 | identity 侧：`agents.uri` 改写，fence 和 retired refs 迁移，`agent_id` 列回填，台账建立前已销毁的名字补冻；外部存储：adapters、routines、PAC，在 link service 启动前执行；desired-state 会话迁移（D6）；消息行不回填 | `registry/naming/id_form.py`、`application/actors/stored_agent_uris.py`、`*/agent_uris.py` |
@@ -89,7 +89,7 @@ X 短名永久冻结，只作只读别名读历史；
 
 1. 存量 home 升级：`agents.uri` 改成 id 形态；adapters、routines、PAC 中存的地址改成 id；翻转前收件人为旧名 URI 的 pending 消息仍被对应 agent 消费（D4）。
 2. 发往旧短名，收到 `AGENT_ADDRESS_RETIRED` 并带 id 地址；发往本节点无人认领的名字，报 `TARGET_UNRESOLVED`，不再「ACK 后停放」。
-3. `hyprial agent rename` 之后：通过 id 地址收发正常，旧显示名被拒；destroy 之后再 create 同名，报 `AGENT_NAME_FROZEN`。
+3. `mobe agent rename` 之后：通过 id 地址收发正常，旧显示名被拒；destroy 之后再 create 同名，报 `AGENT_NAME_FROZEN`。
 4. 跨节点收发与 presence：两个 daemon 之间以 id 宣告、投递和唤醒。
 5. transfer（P2 链路）和 host-invite 落地后的地址与会话。
 6. Lark 入站、出站：pin 指向 id 地址；转述行的显示（Q4）。
@@ -137,7 +137,7 @@ X 短名永久冻结，只作只读别名读历史；
   - tests/integration/transfer/p2/e2e/test_codex_two_daemon_chain.py::test_codex_w6_before_the_complete_the_chain_closes_on_the_report
   - tests/support/ci/attach/test_wheel_assets.py::test_missing_github_token_is_not_evaluable_not_failure
   - tests/tooling/ci/hygiene/test_pr_hygiene_git.py::test_git_env_scopes_the_token_to_one_hardened_command
-  - tests/tooling/ci/runner/test_ci_e2e_baseline.py::test_gate_precompiles_the_tree_and_the_hyprial_venv_before_any_scenario
+  - tests/tooling/ci/runner/test_ci_e2e_baseline.py::test_gate_precompiles_the_tree_and_the_mobe_venv_before_any_scenario
   - tests/tooling/isolation/test_exit_independence.py::test_the_stall_dump_is_armed_before_the_proactive_exit_can_be_reached
   - tests/tooling/release/homepage/test_public_changelog_sync.py::test_the_candidate_token_travels_only_in_the_hardened_child_git_environment
   - tests/tooling/release/publish/github/test_publication.py::test_publish_names_ignored_parent_git_variables_without_values

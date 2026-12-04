@@ -122,7 +122,7 @@ stays the send-boundary code for the same id: carriers treat it as
 transient and would keep retrying.
 
 `session.register` and `session.register_guarded` whose actor is the
-owner's user agent (the name `hyprial-user`, its name-form address on any
+owner's user agent (the name `mobe-user`, its name-form address on any
 machine, this machine's `a.` id address, or its bare `a.` id) are refused with
 `USER_AGENT_IMMUTABLE` before any session or agent row is written. Until
 the ensure has created the user agent's record, only the name and its

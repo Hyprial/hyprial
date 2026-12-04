@@ -36,7 +36,7 @@ describe('first-run wizard without ports', () => {
 
   it('renders no login control and no wording when the composition has no actions', () => {
     render(<FirstRunOnboarding />);
-    expect(screen.queryByRole('button', { name: '登录 Hyprial' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '登录 mobe' })).toBeNull();
     expect(document.body.textContent).not.toMatch(WORDING);
   });
 
@@ -104,11 +104,11 @@ describe('first-run wizard without ports', () => {
     const authenticateAccount = vi.fn();
     const actions = stubFirstRunActions({ subscribeAccountProgress: () => () => undefined, loginRefusal: () => REFUSAL, authenticateAccount });
     renderWithNotifications(<FirstRunOnboarding actions={actions} />);
-    await userEvent.setup().click(screen.getByRole('button', { name: '登录 Hyprial' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: '登录 mobe' }));
     expect(open).not.toHaveBeenCalled();
     expect(authenticateAccount).not.toHaveBeenCalled();
-    expectUnavailableToast('登录 Hyprial暂不可用。');
-    expect(screen.getByRole('button', { name: '登录 Hyprial' })).toBeEnabled();
+    expectUnavailableToast('登录 mobe暂不可用。');
+    expect(screen.getByRole('button', { name: '登录 mobe' })).toBeEnabled();
     expect(region('account').querySelectorAll('.ui-notice')).toHaveLength(0);
   });
 
@@ -117,9 +117,9 @@ describe('first-run wizard without ports', () => {
       authenticateAccount: vi.fn(async () => ({ status: 'unavailable' as const, refusal: REFUSAL })),
     });
     renderWithNotifications(<FirstRunOnboarding actions={actions} />);
-    await userEvent.setup().click(screen.getByRole('button', { name: '登录 Hyprial' }));
-    await waitFor(() => expectUnavailableToast('登录 Hyprial暂不可用。'));
-    expect(screen.getByRole('button', { name: '登录 Hyprial' })).toBeEnabled();
+    await userEvent.setup().click(screen.getByRole('button', { name: '登录 mobe' }));
+    await waitFor(() => expectUnavailableToast('登录 mobe暂不可用。'));
+    expect(screen.getByRole('button', { name: '登录 mobe' })).toBeEnabled();
     expect(region('account').textContent).not.toMatch(WORDING);
   });
 

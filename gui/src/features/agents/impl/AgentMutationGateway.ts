@@ -33,7 +33,7 @@ export interface AgentDraft {
   readonly role: string;
   readonly modelServiceId: string;
   readonly organizationId: string | null;
-  /** Optional preferences mirroring `hyprial agent create` flags. */
+  /** Optional preferences mirroring `mobe agent create` flags. */
   readonly provider?: string | null;
   readonly model?: string | null;
   readonly preferredHarness?: string | null;

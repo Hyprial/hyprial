@@ -3,12 +3,12 @@ from __future__ import annotations
 import threading
 import time
 
-from hyprial.kernel import ActorState
-from hyprial.daemon.impl.adapters.lark.contracts.wire import (
+from mobe.kernel import ActorState
+from mobe.daemon.impl.adapters.lark.contracts.wire import (
     InboundOutcome,
     LarkInboundMessage,
 )
-from hyprial.daemon.impl.adapters.lark.inbound.inbound_runtime import LarkInboundRuntime
+from mobe.daemon.impl.adapters.lark.inbound.inbound_runtime import LarkInboundRuntime
 
 
 def _message(index: int, *, message_id: str | None = None) -> LarkInboundMessage:

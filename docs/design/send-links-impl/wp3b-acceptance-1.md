@@ -153,7 +153,7 @@ PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon/application/transpor
 
 ## 5. PASS：产品发送方与 pending 读者
 
-已扫描全部 `src/hyprial` 的发送调用及 pending.list/wait 调用，结合 AST 枚举和逐点读码核对：
+已扫描全部 `src/mobe` 的发送调用及 pending.list/wait 调用，结合 AST 枚举和逐点读码核对：
 
 - CLI send/reply 在 IPC 前用 `_require_summary` 校验，参数带 summary。
 - CLI workflow 通知透传规划方 summary；orgfs 邀请用 helper；Lark 授权交接用固定摘要。
@@ -232,13 +232,13 @@ Contract-Impact: 本次报告不改变产品契约。WP3-B 改变 send/reply 缺
 
 WP8 合 dev 前清单：
 
-- golden 新增/更新 summary、缺摘要、513 字节精确错误 data、pending 无正文、read_body fetched、settle_hint；hyprialOnly 标记按裁定 76 X6。
+- golden 新增/更新 summary、缺摘要、513 字节精确错误 data、pending 无正文、read_body fetched、settle_hint；mobeOnly 标记按裁定 76 X6。
 - 同步 CLI/MCP/worker 的必填 summary、正文读取工具、MESSAGE_BODY_UNAVAILABLE 与 SUMMARY_REQUIRED 形状。
 - 修复 wp3.md §9 A2 的 24 个发送侧、13 个读侧跑者/helper；关闭上述两条 PAC 黑盒红。
 - 落实 E2E-026 isolated CI 门；E2E-027 允许明确 NOT-RUN/BLOCKED，不冒充实测。
 - 文档说明旧行 null summary、notice 全文摘要、PAC 必有摘要及机制应答豁免。
 
-Skill-Impact: 本次报告无操作方式变化；WP8 更新 `src/hyprial/skills/hyprial-ops/SKILL.md` 的发送/回复摘要、read_body、轮末不代答等说明。
+Skill-Impact: 本次报告无操作方式变化；WP8 更新 `src/mobe/skills/mobe-ops/SKILL.md` 的发送/回复摘要、read_body、轮末不代答等说明。
 
 ## 10. 证据留存说明
 

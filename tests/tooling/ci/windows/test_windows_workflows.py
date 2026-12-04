@@ -47,7 +47,7 @@ PRIVATE_IP = re.compile(
 EMAIL = re.compile(r"[\w.+-]+@([\w-]+\.[\w.]+)")
 ALLOWED_SUITE_STEP_ENV = frozenset(
     {
-        "HYPRIAL_BUILD_NATIVE",
+        "MOBE_BUILD_NATIVE",
         "WINDOWS_SUITE_ACL_PROBE",
         "WINDOWS_SUITE_SELECTION",
         "WINDOWS_SUITE_SHARD",
@@ -632,7 +632,7 @@ def test_suite_jobs_runners_timeouts_and_wave_budget() -> None:
         install_step = next(
             item for item in steps(all_jobs[job_name]) if item.get("name") == "Install the editable test environment"
         )
-        assert "HYPRIAL_BUILD_NATIVE" not in (install_step.get("env") or {})
+        assert "MOBE_BUILD_NATIVE" not in (install_step.get("env") or {})
 
 
 def test_suite_env_uploads_pwsh_and_sensitive_text() -> None:
@@ -770,7 +770,7 @@ def test_suite_legs_import_the_native_module_before_waves() -> None:
         assert "env" not in check
         lines = [line.strip() for line in str(check["run"]).splitlines() if line.strip()]
         assert lines == [
-            '.venv\\Scripts\\python.exe -c "import hyprial._core.actors as m; '
+            '.venv\\Scripts\\python.exe -c "import mobe._core.actors as m; '
             'assert m.ENGINE_ABI_VERSION == 1, m.ENGINE_ABI_VERSION; print(m.__file__)"',
             "$code = $LASTEXITCODE",
             "exit $code",

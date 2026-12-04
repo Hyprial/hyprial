@@ -2,16 +2,16 @@
 
 This is the supported external boundary. Consumers use CLI JSON, not an internal
 PAC import or SQLite layout. `schema.json` pins the JSON shapes; `client.py` is an
-independent standard-library consumer. It neither imports hyprial nor opens a database.
+independent standard-library consumer. It neither imports mobe nor opens a database.
 
 ## Bootstrap and stream
 
 ```sh
-hyprial workflow events <graph> --snapshot --json
-hyprial workflow events <graph> --after <cursor> --journal-id <journalId> --json
-hyprial workflow events <graph> --after <cursor> --journal-id <journalId> --follow --json
+mobe workflow events <graph> --snapshot --json
+mobe workflow events <graph> --after <cursor> --journal-id <journalId> --json
+mobe workflow events <graph> --after <cursor> --journal-id <journalId> --follow --json
 # Alternatively, one process with a race-free handoff:
-hyprial workflow events <graph> --snapshot --follow --json
+mobe workflow events <graph> --snapshot --follow --json
 ```
 
 `--snapshot` emits exactly one snapshot JSON line. `--after` emits zero or more
@@ -172,8 +172,8 @@ no public field or event name changed, and the JSON schema is unchanged.
   entered (schema 20). Pre-20 held rows are backfilled from the recorded node
   failure; a hold with no such fact keeps null and is reported as an unknown
   age rather than being hidden.
-- **Operator switches**: `HYPRIAL_PAC_HELD_REMINDER=0` disables the feature
-  (no rows, no sends), and `HYPRIAL_PAC_HELD_REMINDER_THRESHOLD_SECONDS`
+- **Operator switches**: `MOBE_PAC_HELD_REMINDER=0` disables the feature
+  (no rows, no sends), and `MOBE_PAC_HELD_REMINDER_THRESHOLD_SECONDS`
   overrides the 6-hour default threshold. The scan cadence is hourly.
 
 ## Assignment view (no additional authority table)
@@ -196,11 +196,11 @@ delivery metadata, not its completion.
 ## Structure freeze and legacy data
 
 Graphs begin as draft. `workflow run <graph>` is a graph-owner operation at
-the trusted local principal boundary. `HYPRIAL_OWNER` takes precedence, otherwise the
-owner comes from the same unified home selection as the CLI: explicit `HYPRIAL_HOME`
-or default `HOME/.hyprial` settings.json. State and owner must not select different
-homes (including an explicitly empty HYPRIAL_HOME, which selects cwd). PAC delegates
-to the same `resolve_node_owner(hyprial_home=selected_home)` used for node identity;
+the trusted local principal boundary. `MOBE_OWNER` takes precedence, otherwise the
+owner comes from the same unified home selection as the CLI: explicit `MOBE_HOME`
+or default `HOME/.mobe` settings.json. State and owner must not select different
+homes (including an explicitly empty MOBE_HOME, which selects cwd). PAC delegates
+to the same `resolve_node_owner(mobe_home=selected_home)` used for node identity;
 it does not parse/normalize owner independently. Acting commands require identity:
 invalid or missing identity keeps the resolver's diagnostic in `PAC_OWNER_UNKNOWN`,
 not an empty actor and unrelated graph-owner denial. Edit-time naming instead uses

@@ -24,9 +24,9 @@ from collections.abc import Iterator
 
 import pytest
 
-from hyprial.daemon.impl.org.network.directory import InvalidDeviceQuarantine
-from hyprial.daemon.impl.org.network.service import OrgNetworkService
-from hyprial.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.org.network.directory import InvalidDeviceQuarantine
+from mobe.daemon.impl.org.network.service import OrgNetworkService
+from mobe.daemon.impl.orgfs.api import OrgFsError
 from tests.daemon.orgfs.mesh.replication.state_support import StatePeers, open_state_peers
 from tests.daemon.orgfs.runtime_state.support import Peer, eventually, text, tree
 

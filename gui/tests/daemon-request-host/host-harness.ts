@@ -169,7 +169,7 @@ export async function upstream(options: Mutable<UpstreamOptions> = {}): Promise<
     }
     if (path === '/daemon/request') {
       sendJson(response, options.catalogStatus ?? 200, options.catalogPayload ?? catalog(), {
-        'x-hyprial-catalog-digest': String((options.catalogPayload ?? catalog()).catalogDigest ?? DIGEST),
+        'x-mobe-catalog-digest': String((options.catalogPayload ?? catalog()).catalogDigest ?? DIGEST),
         ...(options.catalogHeaders ?? {}),
       });
       return;
@@ -264,10 +264,10 @@ export async function open(origin: string, options: CallOptions = {}): Promise<{
 export function browserHeaders(session: Record<string, unknown>, cookies: string, csrf = session.csrf): Record<string, string> {
   return {
     cookie: cookies,
-    'x-hyprial-view': String(session.view),
-    'x-hyprial-generation': String(session.generation),
-    'x-hyprial-csrf': String(csrf),
-    'x-hyprial-catalog-digest': String((session.catalog as Record<string, unknown>).digest),
+    'x-mobe-view': String(session.view),
+    'x-mobe-generation': String(session.generation),
+    'x-mobe-csrf': String(csrf),
+    'x-mobe-catalog-digest': String((session.catalog as Record<string, unknown>).digest),
   };
 }
 

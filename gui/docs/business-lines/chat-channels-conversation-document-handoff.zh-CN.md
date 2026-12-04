@@ -155,7 +155,7 @@
 | Contract Mock 测试 | `tests/chat-channels/conversation-document-contract-mock.test.tsx` | 3 PASS | 经 mock 引擎、产品传输与生成 client，无手写应答 |
 | 全量 GUI 测试 | 先在 worktree 执行 `uv sync --extra test --python 3.12`，清除代理变量后 `vitest run --maxWorkers=2`，排除 `agents-second-browser`（package.json 本来就排除）与 `daemon-request-host/real-daemon-loopback`（启动真实 daemon） | 217 文件 PASS / 1 FAIL / 1 skipped；2800 测试 PASS / 12 FAIL | 仅 GUI |
 | 失败文件对照 | `tests/playwright-cache.test.mjs` 在 origin/dev 的 `gui/`、`scripts/ci/`、`.github/workflows/gate-gui.yml` 导出副本（`git archive`，复用本 worktree 的 node_modules，跑完已删除）上运行 | 基线同样 12 FAIL / 4 PASS，失败信息相同（`dpkg --print-architecture failed`，macOS 无 dpkg） | 基线既有，本机环境 |
-| Python host 测试 | 上一轮失败的 `daemon-request-host/host`、`support/python-host`、`contract-mock/conformance`、`daemon-request-host/contract-mock-loopback` | 建好 `.venv` 后全部 PASS（它们启动的是 GUI 会话 host `hyprial.shell.impl.gui.host`，不是 daemon） | 上一轮失败只因 worktree 没有 Python 环境 |
+| Python host 测试 | 上一轮失败的 `daemon-request-host/host`、`support/python-host`、`contract-mock/conformance`、`daemon-request-host/contract-mock-loopback` | 建好 `.venv` 后全部 PASS（它们启动的是 GUI 会话 host `mobe.shell.impl.gui.host`，不是 daemon） | 上一轮失败只因 worktree 没有 Python 环境 |
 | 请求路径门 | `node scripts/ci/check_gui_request_paths.mjs --base-ref origin/dev --base-branch dev` | rc 0 | |
 | mock 来源门 | `node scripts/ci/check_gui_mock_source.mjs --base-ref origin/dev --base-branch dev` | rc 0（pending 1 为基线既有账本行） | |
 | 不可用文案门 | `node scripts/ci/check_gui_unavailable_copy.mjs --base-ref origin/dev --base-branch dev` | rc 0 | |
@@ -186,7 +186,7 @@
 
 | 缺口 | 类型 | 影响 | owner | 下一步 |
 | --- | --- | --- | --- | --- |
-| Contract Mock 已按契约 `x-hyprial-mock-echo` 回显 `message.send` / `conversations.post` 的 `idempotencyKey → operationId` 与 `message.send.key_lookup` / `message.send.lookup` 的 `operationKey`/`idempotencyKey → commandId`，但各示例的 `from` 为 `user:alice`（当前预览登录身份 `user:owner` 时，控制器仍按非我方消息或示例默认会话处理）；另外 mock 选例时请求缺少的选择字段与任何值都算一致，未固定用例时省略 `conversationId` 的发送会拿到 `conversation-1` 的例子 | CONTRACT / 示例夹具 | 经 Contract Mock 首发已回显调用方 `operationId` 并可被发送适配器与控制器采纳进入 `success` / 采纳 `dc.example-default-conversation`（当 `from` 与当前身份或固定用例对齐时）；省略 `conversationId` 的通用选例仍命中 `conversation-1` | 后端/契约、mock 引擎 owner | 已通过 `x-hyprial-mock-echo` 通用声明解决操作键回显；示例发送方身份差异保留为示例与预览账号之间的已知状态 |
+| Contract Mock 已按契约 `x-mobe-mock-echo` 回显 `message.send` / `conversations.post` 的 `idempotencyKey → operationId` 与 `message.send.key_lookup` / `message.send.lookup` 的 `operationKey`/`idempotencyKey → commandId`，但各示例的 `from` 为 `user:alice`（当前预览登录身份 `user:owner` 时，控制器仍按非我方消息或示例默认会话处理）；另外 mock 选例时请求缺少的选择字段与任何值都算一致，未固定用例时省略 `conversationId` 的发送会拿到 `conversation-1` 的例子 | CONTRACT / 示例夹具 | 经 Contract Mock 首发已回显调用方 `operationId` 并可被发送适配器与控制器采纳进入 `success` / 采纳 `dc.example-default-conversation`（当 `from` 与当前身份或固定用例对齐时）；省略 `conversationId` 的通用选例仍命中 `conversation-1` | 后端/契约、mock 引擎 owner | 已通过 `x-mobe-mock-echo` 通用声明解决操作键回显；示例发送方身份差异保留为示例与预览账号之间的已知状态 |
 | 预览会话主体是 `user:owner`，例子世界说的是 `user:alice` | CONTRACT / mock | 预览中自己的消息被标为对方（Agent）的消息 | mock owner | 让 `connectContractMock` 的主体与例子一致 |
 | 浏览器、真实 daemon 未测；`browser-acceptance.mjs` 已改但未运行（2026-11-22 S4：已拆分为 `gui/tests/acceptance/`） | UNKNOWN | 无端到端证据 | GUI 线 | 统一通过 `npm --prefix gui run test:acceptance` 在有浏览器的环境跑该套件；在隔离 daemon 上走一遍首发、Agent 回复、刷新、key lookup |
 | 新对话等待文档时的目录重读（PR #2936 评审第 2 项已修：最多 6 次、指数退避、被拒即停、之后显示失败） | IMPLEMENTATION | 每次被接受的首发最多 6 次完整目录读取（每次最多 100 页）；记录写入慢于约 1 分钟时显示失败，用户点“刷新消息”可再试 | GUI 线 | 有订阅方法后替换 |

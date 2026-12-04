@@ -25,11 +25,11 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
 
 
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
 
 NODE = "node-1"
 OWNER = "op"
@@ -190,7 +190,7 @@ def test_a_hosted_visitor_session_keeps_its_name_address_with_id_minting_off(
 ) -> None:
     """Switch off, the pinned-owner name URI is the official address, unchanged."""
 
-    from hyprial.identity.impl.agents import addressing
+    from mobe.identity.impl.agents import addressing
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", False)
     app = _application(request, tmp_path)

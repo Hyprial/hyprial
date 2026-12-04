@@ -3,9 +3,9 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 import pytest
-from hyprial.daemon.impl.adapters.lark import ActorTarget, LarkApiError, LarkHistoryBatch, QuotedMessage
-from hyprial.daemon.impl.adapters.lark.runtime.health import DEFAULT_HEALTH_CHECK_INTERVAL_SECONDS, DEFAULT_IDLE_RECONCILE_TIMEOUT_SECONDS, DEFAULT_REST_PROBE_TIMEOUT_SECONDS, DEFAULT_STALE_AFTER_SECONDS, required_reconcile_lookback
-from hyprial.daemon.impl.adapters.lark.worker.sweep import _reconcile_health_result
+from mobe.daemon.impl.adapters.lark import ActorTarget, LarkApiError, LarkHistoryBatch, QuotedMessage
+from mobe.daemon.impl.adapters.lark.runtime.health import DEFAULT_HEALTH_CHECK_INTERVAL_SECONDS, DEFAULT_IDLE_RECONCILE_TIMEOUT_SECONDS, DEFAULT_REST_PROBE_TIMEOUT_SECONDS, DEFAULT_STALE_AFTER_SECONDS, required_reconcile_lookback
+from mobe.daemon.impl.adapters.lark.worker.sweep import _reconcile_health_result
 
 from ..support import (
     LOOKBACK_SECONDS,
@@ -208,7 +208,7 @@ def test_reconcile_marks_missing_history_scope_as_optional(
 ) -> None:
     """A mention-only app must keep its live event stream when history is forbidden."""
 
-    from hyprial.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
+    from mobe.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
 
     adapter, lark, _harness, _routes = make_adapter(tmp_path, actor)
     sdk_event(adapter.handle_sdk_event, event_id="evt_1", message_id="om_seed")

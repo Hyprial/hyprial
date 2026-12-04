@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel.impl.manysys.fs import account, private_access
+from mobe.kernel.impl.manysys.fs import account, private_access
 
 _CURRENT = "S-1-5-21-1000"
 _OTHER_USER = "S-1-5-21-2000"

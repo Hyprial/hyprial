@@ -4,12 +4,12 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from hyprial.kernel.impl.actor_runtime import AdmissionResult
-from hyprial.kernel.impl.contracts.ports import PortAdmission
-from hyprial.daemon.impl.api import HarnessDelivery
-from hyprial.daemon.impl.harnesses.carrier.codex_carrier_store import CodexCarrierStore
-from hyprial.daemon.impl.harnesses import codex
-from hyprial.daemon.impl.harnesses.carrier.interactive_carrier_runtime import (
+from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.kernel.impl.contracts.ports import PortAdmission
+from mobe.daemon.impl.api import HarnessDelivery
+from mobe.daemon.impl.harnesses.carrier.codex_carrier_store import CodexCarrierStore
+from mobe.daemon.impl.harnesses import codex
+from mobe.daemon.impl.harnesses.carrier.interactive_carrier_runtime import (
     CarrierFetched,
     CarrierFinalObserved,
     CarrierReconcileError,

@@ -2,7 +2,7 @@
 
 This contract implements provider-plan §8.1 at `8d5933f6b4a5feafaa3286575ec38c72e66765db`.
 It is a pure identity-domain format, not production credential delivery or launch
-integration. `hyprial.identity.ProviderKeys` exports the namespace. It does not
+integration. `mobe.identity.ProviderKeys` exports the namespace. It does not
 change the transfer prototype, create an organization, publish documents, enable
 daemon signing, resolve a host signer, or read/write a credential store.
 
@@ -66,11 +66,11 @@ headerBytes = enc(header)
 payload.ciphertext = AES-256-GCM(DEK, payload.nonce, plaintext, AAD=headerBytes)
 epk = X25519-public(esk)
 shared = X25519(esk, recipientPub)                 # reject all-zero shared secret
-info = UTF8("hyprial/provider-key/wrap/v1") || 0x00 || headerBytes || 0x00 || UTF8(recipientKeyId)
+info = UTF8("mobe/provider-key/wrap/v1") || 0x00 || headerBytes || 0x00 || UTF8(recipientKeyId)
 kek = HKDF-SHA256(shared, salt=epk || recipientPub, info=info, L=32)
 wrappedDek = AES-256-GCM(kek, nonce, DEK, AAD=headerBytes || 0x00 || UTF8(recipientKeyId))
 unsigned = {header, recipients, payload}
-signingInput = UTF8("hyprial/provider-key/envelope/v1") || 0x00 || SHA-256(enc(unsigned))
+signingInput = UTF8("mobe/provider-key/envelope/v1") || 0x00 || SHA-256(enc(unsigned))
 sig = Ed25519(ownerPrivate, signingInput)
 ```
 
@@ -101,7 +101,7 @@ payload = {
   issuedAt: nonnegative integer Unix milliseconds,
   expiresAt?: nonnegative integer Unix milliseconds
 }
-signingInput = UTF8("hyprial/provider-key/grant/v1") || 0x00 || SHA-256(enc(payload))
+signingInput = UTF8("mobe/provider-key/grant/v1") || 0x00 || SHA-256(enc(payload))
 ```
 
 When present, expiresAt must be greater than issuedAt. Verification requires an
@@ -200,11 +200,11 @@ Contract freeze r3 (`docs/design/provider-key-contract-freeze-2026-11-03.md`,
 schemas and their field rules are frozen there; this section records the
 signing and verification rules implemented in
 `identity/impl/provider_keys/records.py` and exported through
-`hyprial.identity.ProviderKeys`.
+`mobe.identity.ProviderKeys`.
 
 ```text
 record       = {payload, sealedBy: {keyId, sig}}
-signingInput = UTF8("hyprial/provider-key/record/v1") || 0x00 || SHA-256(enc(payload))
+signingInput = UTF8("mobe/provider-key/record/v1") || 0x00 || SHA-256(enc(payload))
 payload.type ∈ {"provider-key", "provider-grant-state"}
 ```
 

@@ -3,9 +3,9 @@ from __future__ import annotations
 import threading
 from dataclasses import dataclass
 
-from hyprial.kernel import AdmissionResult
-from hyprial.daemon.impl.dispatch.runtime.holds import HoldRefreshCoordinator
-from hyprial.daemon.impl.dispatch.runtime.state import (
+from mobe.kernel import AdmissionResult
+from mobe.daemon.impl.dispatch.runtime.holds import HoldRefreshCoordinator
+from mobe.daemon.impl.dispatch.runtime.state import (
     DispatchOwnedMap,
     DispatchStateAuthority,
     DispatchTable,

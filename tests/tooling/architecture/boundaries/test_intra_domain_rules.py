@@ -17,7 +17,7 @@ GATE = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = GATE
 SPEC.loader.exec_module(GATE)
 
-IMPL = "hyprial.daemon.impl"
+IMPL = "mobe.daemon.impl"
 PACKAGES = (
     "network", "delivery", "threads", "conversations", "orgfs", "cells", "cells/params",
     "cells/runtime", "composition", "inbox", "application", "application/actors", "links", "helper",
@@ -29,24 +29,24 @@ class IntraDomainRuleTests(unittest.TestCase):
     """Every rule row goes red on a synthetic violating import; neutral trees stay green."""
 
     def setUp(self):
-        directory = tempfile.TemporaryDirectory(prefix="hyprial-intra-domain-")
+        directory = tempfile.TemporaryDirectory(prefix="mobe-intra-domain-")
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         patch = mock.patch.object(GATE, "DIRTY_DELIVERY", ())
         patch.start()
         self.addCleanup(patch.stop)
-        self.write("src/hyprial/__init__.py", '__version__ = "test"\n')
+        self.write("src/mobe/__init__.py", '__version__ = "test"\n')
         for domain in GATE.DOMAINS:
-            base = f"src/hyprial/{domain}"
-            self.write(f"{base}/__init__.py", f"from hyprial.{domain}.interface import __all__ as __all__\nfrom hyprial.{domain}.interface import Thing as Thing\n")
-            self.write(f"{base}/interface.py", f"from hyprial.{domain}.impl.thing import Thing\n__all__ = ['Thing']\n")
+            base = f"src/mobe/{domain}"
+            self.write(f"{base}/__init__.py", f"from mobe.{domain}.interface import __all__ as __all__\nfrom mobe.{domain}.interface import Thing as Thing\n")
+            self.write(f"{base}/interface.py", f"from mobe.{domain}.impl.thing import Thing\n__all__ = ['Thing']\n")
             self.write(f"{base}/impl/__init__.py", "")
             self.write(f"{base}/impl/thing.py", "class Thing:\n    pass\n")
         for package in PACKAGES:
-            self.write(f"src/hyprial/daemon/impl/{package}/__init__.py", "")
-            self.write(f"src/hyprial/daemon/impl/{package}/leaf.py", "VALUE = 1\n")
+            self.write(f"src/mobe/daemon/impl/{package}/__init__.py", "")
+            self.write(f"src/mobe/daemon/impl/{package}/leaf.py", "VALUE = 1\n")
         for package in ("application/messaging", "application/messaging/delivery"):
-            self.write(f"src/hyprial/daemon/impl/{package}/__init__.py", "")
+            self.write(f"src/mobe/daemon/impl/{package}/__init__.py", "")
 
     def write(self, path, source):
         target = self.root / path
@@ -55,7 +55,7 @@ class IntraDomainRuleTests(unittest.TestCase):
         return target
 
     def module(self, package, source, name="use"):
-        self.write(f"src/hyprial/daemon/impl/{package}/{name}.py", source)
+        self.write(f"src/mobe/daemon/impl/{package}/{name}.py", source)
 
     def intra(self, report=None):
         report = report or GATE.scan(self.root)
@@ -84,7 +84,7 @@ class IntraDomainRuleTests(unittest.TestCase):
                 self.module("network", f"from {IMPL}.{forbidden}.leaf import VALUE\n")
                 rows = self.assert_rule("intra/network-isolation", forbidden)
                 self.assertEqual(rows[0]["via"], [])
-                self.assertEqual(rows[0]["path"], "src/hyprial/daemon/impl/network/use.py")
+                self.assertEqual(rows[0]["path"], "src/mobe/daemon/impl/network/use.py")
 
     def test_delivery_direct_imports_of_each_forbidden_package_fail(self):
         for forbidden in ("orgfs", "cells", "conversations"):
@@ -113,7 +113,7 @@ class IntraDomainRuleTests(unittest.TestCase):
             with self.subTest(forbidden=forbidden):
                 self.module("inbox", f"from {IMPL}.{forbidden}.leaf import VALUE\n")
                 rows = self.assert_rule("intra/inbox-isolation", forbidden)
-                self.assertEqual(rows[0]["path"], "src/hyprial/daemon/impl/inbox/use.py")
+                self.assertEqual(rows[0]["path"], "src/mobe/daemon/impl/inbox/use.py")
 
     def test_inbox_transitive_import_through_a_neutral_module_fails(self):
         self.module("helper", f"from {IMPL}.threads.leaf import VALUE\n", name="bridge")
@@ -133,7 +133,7 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.assert_clean()
 
     def test_messaging_delivery_reaching_orgfs_through_the_application_package_fails(self):
-        self.write("src/hyprial/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
+        self.write("src/mobe/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
         self.module("application/messaging/delivery", "VALUE = 1\n")
         rows = self.assert_rule("intra/messaging-delivery-isolation", "orgfs")
         self.assertEqual(rows[0]["via"][0], f"{IMPL}.application")
@@ -147,7 +147,7 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.assert_rule("intra/delivery-isolation", "cells")
 
     def test_package_init_of_a_rule_source_is_checked(self):
-        self.write("src/hyprial/daemon/impl/delivery/__init__.py", f"from {IMPL}.conversations.leaf import VALUE\n")
+        self.write("src/mobe/daemon/impl/delivery/__init__.py", f"from {IMPL}.conversations.leaf import VALUE\n")
         rows = self.assert_rule("intra/delivery-isolation", "conversations")
         self.assertEqual(rows[0]["from"], f"{IMPL}.delivery")
 
@@ -156,23 +156,23 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.module("delivery", f"from {IMPL}.helper.bridge import VALUE\n")
         rows = self.assert_rule("intra/delivery-isolation", "orgfs")
         self.assertEqual(rows[0]["via"], [f"{IMPL}.helper.bridge", f"{IMPL}.orgfs.leaf"])
-        self.assertEqual(rows[0]["path"], "src/hyprial/daemon/impl/delivery/use.py")
+        self.assertEqual(rows[0]["path"], "src/mobe/daemon/impl/delivery/use.py")
 
     def test_transitive_import_through_a_package_init_fails(self):
-        self.write("src/hyprial/daemon/impl/helper/__init__.py", f"from {IMPL}.cells import leaf\n")
+        self.write("src/mobe/daemon/impl/helper/__init__.py", f"from {IMPL}.cells import leaf\n")
         self.module("network", f"from {IMPL}.helper.leaf import VALUE\n")
         rows = self.assert_rule("intra/network-isolation", "cells")
         self.assertIn(f"{IMPL}.helper", rows[0]["via"])
 
     def test_transitive_composition_reexport_fails(self):
         self.module("composition", f"from {IMPL}.cells.params.leaf import VALUE as cell_params\n", name="glue")
-        self.write("src/hyprial/daemon/impl/composition/__init__.py", "from .glue import cell_params\n")
+        self.write("src/mobe/daemon/impl/composition/__init__.py", "from .glue import cell_params\n")
         self.module("delivery", f"from {IMPL}.composition import cell_params\n")
         self.assert_rule("intra/delivery-isolation", "cells")
 
     def test_lazy_facade_reexport_is_resolved_to_its_provider(self):
-        self.write("src/hyprial/daemon/interface.py", """
-            _FACADE_EXPORTS = {'Thing': 'hyprial.daemon.impl.thing', 'CellThing': 'hyprial.daemon.impl.cells.leaf'}
+        self.write("src/mobe/daemon/interface.py", """
+            _FACADE_EXPORTS = {'Thing': 'mobe.daemon.impl.thing', 'CellThing': 'mobe.daemon.impl.cells.leaf'}
             def __getattr__(name: str):
                 try:
                     module_path = _FACADE_EXPORTS[name]
@@ -184,9 +184,9 @@ class IntraDomainRuleTests(unittest.TestCase):
                 return export
             __all__ = ['Thing', 'CellThing']
         """)
-        self.write("src/hyprial/daemon/__init__.py", "from .interface import __all__ as __all__\nfrom .interface import __getattr__ as __getattr__\n")
-        self.write("src/hyprial/daemon/impl/cells/leaf.py", "class CellThing:\n    pass\n")
-        self.module("network", "from hyprial.daemon import CellThing\n")
+        self.write("src/mobe/daemon/__init__.py", "from .interface import __all__ as __all__\nfrom .interface import __getattr__ as __getattr__\n")
+        self.write("src/mobe/daemon/impl/cells/leaf.py", "class CellThing:\n    pass\n")
+        self.module("network", "from mobe.daemon import CellThing\n")
         rows = self.assert_rule("intra/network-isolation", "cells")
         self.assertEqual(rows[0]["via"][-1], f"{IMPL}.cells.leaf")
 
@@ -207,7 +207,7 @@ class IntraDomainRuleTests(unittest.TestCase):
             "INTRA_DOMAIN_ALLOWANCES",
             (GATE.IntraAllowance(f"{IMPL}.threads", f"{IMPL}.cells.params"),),
         ):
-            self.write("src/hyprial/daemon/impl/cells/params/__init__.py", f"from {IMPL}.cells.leaf import VALUE\n")
+            self.write("src/mobe/daemon/impl/cells/params/__init__.py", f"from {IMPL}.cells.leaf import VALUE\n")
             self.module("threads", f"from {IMPL}.cells.params import VALUE\n")
             self.assert_clean()
 
@@ -217,7 +217,7 @@ class IntraDomainRuleTests(unittest.TestCase):
             "INTRA_DOMAIN_ALLOWANCES",
             (GATE.IntraAllowance(f"{IMPL}.threads", f"{IMPL}.cells.params"),),
         ):
-            self.write("src/hyprial/daemon/impl/cells/params/__init__.py", f"from {IMPL}.orgfs.leaf import VALUE\n")
+            self.write("src/mobe/daemon/impl/cells/params/__init__.py", f"from {IMPL}.orgfs.leaf import VALUE\n")
             self.module("threads", f"from {IMPL}.cells.params import VALUE\n")
             rows = self.assert_rule("intra/threads-isolation", "orgfs")
             self.assertEqual(rows[0]["via"][0], f"{IMPL}.cells.params")
@@ -228,7 +228,7 @@ class IntraDomainRuleTests(unittest.TestCase):
             "INTRA_DOMAIN_ALLOWANCES",
             (GATE.IntraAllowance(f"{IMPL}.threads", f"{IMPL}.cells.params"),),
         ):
-            self.write("src/hyprial/daemon/impl/cells/__init__.py", f"from {IMPL}.cells.runtime import leaf\n")
+            self.write("src/mobe/daemon/impl/cells/__init__.py", f"from {IMPL}.cells.runtime import leaf\n")
             self.module("threads", f"from {IMPL}.cells.params import leaf\n")
             self.assert_rule("intra/threads-isolation", "cells")
 
@@ -250,13 +250,13 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.assertIn("stale DIRTY_DELIVERY entry", result.stderr)
 
     def test_dirty_delivery_excuses_only_the_listed_witness_and_package(self):
-        self.write("src/hyprial/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
+        self.write("src/mobe/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
         self.module("application/messaging/delivery", "VALUE = 1\n", name="sends")
         self.dirty(("", f"{IMPL}.application", ("orgfs",)), ("sends", f"{IMPL}.application", ("orgfs",)))
         self.assert_clean()
 
     def test_dirty_delivery_does_not_cover_another_forbidden_package_on_the_same_witness(self):
-        self.write("src/hyprial/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\nfrom {IMPL}.cells import leaf as other\n")
+        self.write("src/mobe/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\nfrom {IMPL}.cells import leaf as other\n")
         self.module("application/messaging/delivery", "VALUE = 1\n", name="sends")
         self.dirty(("", f"{IMPL}.application", ("orgfs",)), ("sends", f"{IMPL}.application", ("orgfs",)))
         rows = self.assert_rule("intra/messaging-delivery-isolation", "cells")
@@ -271,7 +271,7 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.assertEqual(rows[0]["via"][0], f"{IMPL}.helper.bridge")
 
     def test_dirty_delivery_is_per_module(self):
-        self.write("src/hyprial/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
+        self.write("src/mobe/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
         self.module("application/messaging/delivery", "VALUE = 1\n", name="sends")
         self.module("application/messaging/delivery", "VALUE = 1\n", name="fresh")
         self.dirty(("sends", f"{IMPL}.application", ("orgfs",)))
@@ -301,40 +301,40 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.assertIn(f"{IMPL}.network.use", result.stderr)
 
     def test_eager_public_face_reexport_still_fails_existing_intra_rules(self):
-        self.write("src/hyprial/daemon/impl/cells/leaf.py", "class CellThing:\n    pass\n")
+        self.write("src/mobe/daemon/impl/cells/leaf.py", "class CellThing:\n    pass\n")
         self.write(
-            "src/hyprial/daemon/interface.py",
-            "from hyprial.daemon.impl.thing import Thing\nfrom hyprial.daemon.impl.cells.leaf import CellThing\n__all__ = ['Thing', 'CellThing']\n",
+            "src/mobe/daemon/interface.py",
+            "from mobe.daemon.impl.thing import Thing\nfrom mobe.daemon.impl.cells.leaf import CellThing\n__all__ = ['Thing', 'CellThing']\n",
         )
         self.write(
-            "src/hyprial/daemon/__init__.py",
-            "from hyprial.daemon.interface import __all__ as __all__\nfrom hyprial.daemon.interface import Thing as Thing\nfrom hyprial.daemon.interface import CellThing as CellThing\n",
+            "src/mobe/daemon/__init__.py",
+            "from mobe.daemon.interface import __all__ as __all__\nfrom mobe.daemon.interface import Thing as Thing\nfrom mobe.daemon.interface import CellThing as CellThing\n",
         )
         self.module("network", "VALUE = 1\n")
         rows = self.assert_rule("intra/network-isolation", "cells")
-        self.assertTrue(any("hyprial.daemon" in row["via"] for row in rows), rows)
-        self.module("delivery", "from hyprial.daemon import CellThing\n")
+        self.assertTrue(any("mobe.daemon" in row["via"] for row in rows), rows)
+        self.module("delivery", "from mobe.daemon import CellThing\n")
         delivery_rows = self.assert_rule("intra/delivery-isolation", "cells")
         self.assertTrue(any(row["via"][-1] == f"{IMPL}.cells.leaf" for row in delivery_rows), delivery_rows)
 
     def test_manysys_internal_imports_stay_clean_despite_eager_kernel_face(self):
-        self.write("src/hyprial/kernel/impl/manysys/__init__.py", "from .ipc import VALUE as VALUE\n")
-        self.write("src/hyprial/kernel/impl/manysys/ipc.py", "VALUE = 1\n")
+        self.write("src/mobe/kernel/impl/manysys/__init__.py", "from .ipc import VALUE as VALUE\n")
+        self.write("src/mobe/kernel/impl/manysys/ipc.py", "VALUE = 1\n")
         self.assert_clean()
 
     def test_manysys_dynamically_rejects_unlisted_future_kernel_impl_subpackages(self):
-        self.write("src/hyprial/kernel/impl/manysys/__init__.py", "")
-        self.write("src/hyprial/kernel/impl/future_pkg/__init__.py", "")
-        self.write("src/hyprial/kernel/impl/future_pkg/leaf.py", "VALUE = 1\n")
-        self.write("src/hyprial/kernel/impl/future_mod.py", "VALUE = 2\n")
+        self.write("src/mobe/kernel/impl/manysys/__init__.py", "")
+        self.write("src/mobe/kernel/impl/future_pkg/__init__.py", "")
+        self.write("src/mobe/kernel/impl/future_pkg/leaf.py", "VALUE = 1\n")
+        self.write("src/mobe/kernel/impl/future_mod.py", "VALUE = 2\n")
         self.assertNotIn("future_pkg", GATE.STATIC_KERNEL_SIBLINGS)
         self.assertNotIn("future_mod", GATE.STATIC_KERNEL_SIBLINGS)
         for import_stmt, expected in (
-            ("from hyprial.kernel.impl.future_pkg.leaf import VALUE\n", "hyprial.kernel.impl.future_pkg"),
-            ("from hyprial.kernel.impl.future_mod import VALUE\n", "hyprial.kernel.impl.future_mod"),
+            ("from mobe.kernel.impl.future_pkg.leaf import VALUE\n", "mobe.kernel.impl.future_pkg"),
+            ("from mobe.kernel.impl.future_mod import VALUE\n", "mobe.kernel.impl.future_mod"),
         ):
             with self.subTest(expected=expected):
-                self.write("src/hyprial/kernel/impl/manysys/use.py", import_stmt)
+                self.write("src/mobe/kernel/impl/manysys/use.py", import_stmt)
                 report, rows = self.intra()
                 self.assertEqual(report["status"], "FAIL", report)
                 self.assertTrue(
@@ -347,21 +347,21 @@ class IntraDomainRuleTests(unittest.TestCase):
                 )
 
     def test_manysys_rejects_kernel_siblings_interface_and_upper_domains(self):
-        self.write("src/hyprial/error/__init__.py", "CODE = 'E'\n")
-        self.write("src/hyprial/kernel/impl/manysys/__init__.py", "")
+        self.write("src/mobe/error/__init__.py", "CODE = 'E'\n")
+        self.write("src/mobe/kernel/impl/manysys/__init__.py", "")
         for target, expected in (
-            ("from hyprial.kernel.impl.actor_runtime.leaf import VALUE\n", "hyprial.kernel.impl.actor_runtime"),
-            ("from hyprial.kernel.impl.contracts.leaf import VALUE\n", "hyprial.kernel.impl.contracts"),
-            ("from hyprial.kernel.impl.log.leaf import VALUE\n", "hyprial.kernel.impl.log"),
-            ("from hyprial.kernel.interface import Thing\n", "hyprial.kernel.interface"),
-            ("from hyprial.kernel import Thing\n", "hyprial.kernel.interface"),
-            ("from hyprial.error import CODE\n", "hyprial.error"),
+            ("from mobe.kernel.impl.actor_runtime.leaf import VALUE\n", "mobe.kernel.impl.actor_runtime"),
+            ("from mobe.kernel.impl.contracts.leaf import VALUE\n", "mobe.kernel.impl.contracts"),
+            ("from mobe.kernel.impl.log.leaf import VALUE\n", "mobe.kernel.impl.log"),
+            ("from mobe.kernel.interface import Thing\n", "mobe.kernel.interface"),
+            ("from mobe.kernel import Thing\n", "mobe.kernel.interface"),
+            ("from mobe.error import CODE\n", "mobe.error"),
         ):
             with self.subTest(expected=expected):
                 for sibling in ("actor_runtime", "contracts", "log"):
-                    self.write(f"src/hyprial/kernel/impl/{sibling}/__init__.py", "")
-                    self.write(f"src/hyprial/kernel/impl/{sibling}/leaf.py", "VALUE = 1\n")
-                self.write("src/hyprial/kernel/impl/manysys/use.py", target)
+                    self.write(f"src/mobe/kernel/impl/{sibling}/__init__.py", "")
+                    self.write(f"src/mobe/kernel/impl/{sibling}/leaf.py", "VALUE = 1\n")
+                self.write("src/mobe/kernel/impl/manysys/use.py", target)
                 report, rows = self.intra()
                 self.assertEqual(report["status"], "FAIL", report)
                 self.assertTrue(
@@ -434,9 +434,9 @@ class RealTreeIntraDomainTests(unittest.TestCase):
                     for source, target in edges))
 
     def test_manysys_leaf_rule_covers_every_sibling_kernel_impl_package(self):
-        kernel_impl = REPO / "src/hyprial/kernel/impl"
+        kernel_impl = REPO / "src/mobe/kernel/impl"
         siblings = {
-            f"hyprial.kernel.impl.{entry.name}"
+            f"mobe.kernel.impl.{entry.name}"
             for entry in kernel_impl.iterdir()
             if entry.is_dir() and entry.name not in {"manysys", "__pycache__"}
         }

@@ -17,7 +17,7 @@ class LsofHost(FakeHost):
     def __init__(self, tmp_path: Path, home: Path) -> None:
         super().__init__(tmp_path, home)
         self.platform = "launchd"
-        self.unit = "com.hyprial.hyprial.daemon.0123456789ab"
+        self.unit = "com.hyprial.mobe.daemon.0123456789ab"
         self.lsof_result: Any = None
         self.lsof_calls: list[list[str]] = []
 
@@ -44,7 +44,7 @@ def _setup_native_apply(
         / "lib"
         / "python3.12"
         / "site-packages"
-        / "hyprial"
+        / "mobe"
         / "_core"
         / "actors.abi3.so"
     )
@@ -53,7 +53,7 @@ def _setup_native_apply(
     instance.tool_dir = tool_dir
     instance.new_info = {
         "version": "0.2.0",
-        "nativeFiles": ["hyprial/_core/actors.abi3.so"],
+        "nativeFiles": ["mobe/_core/actors.abi3.so"],
     }
     return instance, host, so_path
 

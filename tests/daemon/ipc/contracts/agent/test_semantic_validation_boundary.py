@@ -25,17 +25,17 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.application import DaemonApplication, DaemonRequestError
-from hyprial.daemon.impl.request_catalog.agent import AGENT_LIST_SPEC
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import (
+from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.daemon.impl.request_catalog.agent import AGENT_LIST_SPEC
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import (
     MethodExample,
     MethodExampleError,
     MethodExampleSet,
     ipc_errors,
     validate_method_example_set,
 )
-from hyprial.shell.impl.daemon_wiring import (
+from mobe.shell.impl.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 

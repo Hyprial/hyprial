@@ -3,7 +3,7 @@
 Decision (2026-11-26, tier 1 smoke and tier 2 full suite).  Split from run_waves.py
 to keep every script well under the 1000-line structural gate.  Ledger field names
 follow the ledger contract between the test harness and this runner (collect.errors,
-crash.reason, non-empty hang-gw<N>.txt without a "hyprial watchdog: leak-timeout"
+crash.reason, non-empty hang-gw<N>.txt without a "mobe watchdog: leak-timeout"
 header, and non-fatal leak events recorded in manifest.leaks).  Non-ledger JSONL
 side files (interceptor-hits.jsonl and acl-probe.jsonl) are excluded from ledger
 event streams.  JUnit parsing supports both xunit2 (classname-only) and xunit1
@@ -156,7 +156,7 @@ def _normalise_nodeid(nodeid: str) -> str:
 def _is_leak_timeout_hang(path: Path) -> bool:
     with path.open("r", encoding="utf-8", errors="replace") as stream:
         first_line = stream.readline()
-    return "hyprial watchdog: leak-timeout" in first_line
+    return "mobe watchdog: leak-timeout" in first_line
 
 
 def _is_native_crash(code: int) -> bool:
@@ -632,7 +632,7 @@ def synthesize_unreported(path: Path, missing: Sequence[str]) -> None:
     suite = ET.SubElement(
         xml_root,
         "testsuite",
-        name="hyprial.ci.windows_watchdog",
+        name="mobe.ci.windows_watchdog",
         tests=str(len(missing)),
         errors=str(len(missing)),
     )
@@ -640,7 +640,7 @@ def synthesize_unreported(path: Path, missing: Sequence[str]) -> None:
         case = ET.SubElement(
             suite,
             "testcase",
-            classname="hyprial.ci.windows_watchdog",
+            classname="mobe.ci.windows_watchdog",
             name=f"unreported::{file_name}",
         )
         ET.SubElement(case, "error", message="file was not reported by pytest")

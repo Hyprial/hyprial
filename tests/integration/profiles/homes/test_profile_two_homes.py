@@ -1,4 +1,4 @@
-'Two profiles, two homes, two isolated daemons on one machine (login U1, T11).\n\nDesign §9.8 / §10-U1 验收②: one machine may hold several profiles, each its\nown ``HYPRIAL_HOME`` with its own daemon state — selection is ``HYPRIAL_HOME`` and\nnothing else. The daemons here are started exactly the way\n``tests/daemon/home/test_home_guard.py`` starts its isolated daemons (bare ``HYPRIAL_HOME`` +\n``HARNESS_STATE_DIR`` + explicit owner, zenoh listen/connect emptied), plus\nthe U1 isolation trio the spec pins: ``HYPRIAL_PEER_DISCOVERY=0`` and a\nper-daemon ``UV_TOOL_DIR`` alongside ``HYPRIAL_HOME``.\n\nThe mutation judgement: if the two homes ever share one\n``HARNESS_STATE_DIR`` (or any other state root), the sockets collide, both\n``ps`` IPC reads hit one daemon, and this file goes red.\n'
+'Two profiles, two homes, two isolated daemons on one machine (login U1, T11).\n\nDesign §9.8 / §10-U1 验收②: one machine may hold several profiles, each its\nown ``MOBE_HOME`` with its own daemon state — selection is ``MOBE_HOME`` and\nnothing else. The daemons here are started exactly the way\n``tests/daemon/home/test_home_guard.py`` starts its isolated daemons (bare ``MOBE_HOME`` +\n``HARNESS_STATE_DIR`` + explicit owner, zenoh listen/connect emptied), plus\nthe U1 isolation trio the spec pins: ``MOBE_PEER_DISCOVERY=0`` and a\nper-daemon ``UV_TOOL_DIR`` alongside ``MOBE_HOME``.\n\nThe mutation judgement: if the two homes ever share one\n``HARNESS_STATE_DIR`` (or any other state root), the sockets collide, both\n``ps`` IPC reads hit one daemon, and this file goes red.\n'
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.configuration.network_profile import NetworkProfile, resolve_profile, write_profile
+from mobe.daemon.impl.configuration.network_profile import NetworkProfile, resolve_profile, write_profile
 from tests.support.runtime.environment import UNIT_USER_ID
 
 _OWNER = "u1-two-homes-owner"
@@ -27,7 +27,7 @@ def _short_temp_root() -> str:
     """A writable short root for AF_UNIX sockets (Darwin's 104-byte sun_path
     limit rules out pytest's tmp_path; same shape as test_home_guard.py)."""
 
-    configured = os.environ.get("HYPRIAL_TEST_TMP_ROOT")
+    configured = os.environ.get("MOBE_TEST_TMP_ROOT")
     if configured:
         # CI points this at the /ci-tmpfs RAM disk: daemons started on the
         # shared btrfs stall on its commits during startup (infra-ops,
@@ -55,31 +55,31 @@ def _daemon_environment(
 
     environment = isolated_environment(home.parent)
     for name in tuple(environment):
-        if name.startswith("HYPRIAL_") or name.startswith("HARNESS_"):
+        if name.startswith("MOBE_") or name.startswith("HARNESS_"):
             environment.pop(name)
     environment.update(
         {
-            "HYPRIAL_HOME": str(home),
+            "MOBE_HOME": str(home),
             "HARNESS_STATE_DIR": str(state),
-            "HYPRIAL_NODE_ID": node,
+            "MOBE_NODE_ID": node,
             # Same reason as test_home_guard.py: this helper strips every
-            # ambient HYPRIAL_* variable, so the identity the daemon needs is
+            # ambient MOBE_* variable, so the identity the daemon needs is
             # supplied explicitly instead of leaking in from the runner.
-            "HYPRIAL_OWNER": _OWNER,
-            "HYPRIAL_USER_ID": UNIT_USER_ID,
-            "HYPRIAL_ZENOH_LISTEN": "",
-            "HYPRIAL_ZENOH_CONNECT": "",
+            "MOBE_OWNER": _OWNER,
+            "MOBE_USER_ID": UNIT_USER_ID,
+            "MOBE_ZENOH_LISTEN": "",
+            "MOBE_ZENOH_CONNECT": "",
             # The U1 isolation trio's remaining two: no peer discovery (no
             # tailnet reachability, no well-known-port probing) and a
             # per-daemon uv tool dir, so neither daemon can see the other's
             # (or the machine's real) tool installations.
-            "HYPRIAL_PEER_DISCOVERY": "0",
+            "MOBE_PEER_DISCOVERY": "0",
             # And the switch that closes the rest (forwarding, zenoh's default
             # listener, gossip, usage fetch): each daemon listens on loopback
             # only and reports itself isolated.
-            "HYPRIAL_NETWORK_ISOLATED": "1",
+            "MOBE_NETWORK_ISOLATED": "1",
             "UV_TOOL_DIR": str(uv_tools),
-            "HYPRIAL_DAEMON_KEEPALIVE_DURATION": "0.1",
+            "MOBE_DAEMON_KEEPALIVE_DURATION": "0.1",
         }
     )
     return environment
@@ -87,7 +87,7 @@ def _daemon_environment(
 
 def _start_daemon(environment: dict[str, str]) -> subprocess.Popen[str]:
     return subprocess.Popen(
-        [sys.executable, "-m", "hyprial.cli", "daemon", "run", "--json"],
+        [sys.executable, "-m", "mobe.cli", "daemon", "run", "--json"],
         env=environment,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
@@ -113,7 +113,7 @@ def _ps(environment: dict[str, str]) -> dict[str, Any]:
     ``zenoh`` block, which ``daemon status`` does not carry, so it talks IPC.
     """
 
-    from hyprial.kernel import daemon_request
+    from mobe.kernel import daemon_request
 
     state = Path(environment["HARNESS_STATE_DIR"])
     # Socket creation precedes restore completion. The public client waits
@@ -128,7 +128,7 @@ def _ps(environment: dict[str, str]) -> dict[str, Any]:
 @pytest.mark.parametrize("code", ["DAEMON_RESTORING", "ACCESS_DENIED"])
 def test_profile_ps_waits_only_for_restore(monkeypatch, tmp_path, code) -> None:
     """A listening socket can still refuse requests during daemon restore."""
-    from hyprial.kernel import RequestPortError
+    from mobe.kernel import RequestPortError
 
     replies = iter([
         {"error": {"code": code, "message": "request refused"}},
@@ -175,7 +175,7 @@ def test_profile_ps_waits_only_for_restore(monkeypatch, tmp_path, code) -> None:
 
 def test_t11_two_homes_two_isolated_daemons() -> None:
     with tempfile.TemporaryDirectory(
-        prefix="hyprial-u1two-", dir=_short_temp_root()
+        prefix="mobe-u1two-", dir=_short_temp_root()
     ) as raw:
         root = Path(raw)
         home_a, home_b = root / "home-a", root / "home-b"
@@ -190,7 +190,7 @@ def test_t11_two_homes_two_isolated_daemons() -> None:
                 client_id="alpha-client-id",
                 invite_base_url="https://invite.alpha.example",
             ),
-            hyprial_home=home_a,
+            mobe_home=home_a,
         )
         write_profile(
             NetworkProfile(
@@ -199,13 +199,13 @@ def test_t11_two_homes_two_isolated_daemons() -> None:
                 client_id="beta-client-id",
                 invite_base_url="https://invite.beta.example",
             ),
-            hyprial_home=home_b,
+            mobe_home=home_b,
         )
 
         # Each home resolves to its own profile — the record is a property of
         # the home, before any daemon exists.
-        profile_a, source_a = resolve_profile(hyprial_home=home_a)
-        profile_b, source_b = resolve_profile(hyprial_home=home_b)
+        profile_a, source_a = resolve_profile(mobe_home=home_a)
+        profile_b, source_b = resolve_profile(mobe_home=home_b)
         assert (profile_a.issuer, source_a) == (_ISSUER_A, "profile.json")
         assert (profile_b.issuer, source_b) == (_ISSUER_B, "profile.json")
         assert profile_a.invite_base_url == "https://invite.alpha.example"
@@ -256,8 +256,8 @@ def test_t11_two_homes_two_isolated_daemons() -> None:
 
             # Still each other's profile after the daemons ran: a daemon in
             # home A neither reads nor rewrites home B's record.
-            assert resolve_profile(hyprial_home=home_a)[0].issuer == _ISSUER_A
-            assert resolve_profile(hyprial_home=home_b)[0].issuer == _ISSUER_B
+            assert resolve_profile(mobe_home=home_a)[0].issuer == _ISSUER_A
+            assert resolve_profile(mobe_home=home_b)[0].issuer == _ISSUER_B
         finally:
             _stop_daemon(daemon_b)
             _stop_daemon(daemon_a)

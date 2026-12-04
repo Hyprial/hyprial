@@ -12,12 +12,12 @@ from typing import Any
 
 import pytest
 
-from hyprial.daemon.impl.request_catalog.registry import (
+from mobe.daemon.impl.request_catalog.registry import (
     METHOD_REGISTRY,
     MethodRegistry,
     verify_registry,
 )
-from hyprial.kernel import (
+from mobe.kernel import (
     DaemonRequestError,
     IdempotencySpec,
     MethodError,
@@ -27,7 +27,7 @@ from hyprial.kernel import (
     ipc_errors,
     validate_method_spec,
 )
-from hyprial.kernel.impl.contracts.daemon.examples import (
+from mobe.kernel.impl.contracts.daemon.examples import (
     ExampleSpecError,
     MethodExample,
     MethodExampleSet,

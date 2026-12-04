@@ -34,14 +34,14 @@ from typing import Any
 
 import pytest
 
-from hyprial.biz import RoutineService
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
-from hyprial.identity import PAC_PRINCIPAL_UNVERIFIED
-from hyprial.kernel import DaemonRequestError, ipc_errors
-from hyprial.shell.impl.daemon_wiring import daemon_dependencies
-from hyprial.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.biz import RoutineService
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.identity import PAC_PRINCIPAL_UNVERIFIED
+from mobe.kernel import DaemonRequestError, ipc_errors
+from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
 
 OWNER = "spec-owner"
 NODE = "spec-node"
@@ -138,7 +138,7 @@ def _application(root: Path) -> DaemonApplication:
 
 @pytest.fixture
 def app() -> Iterator[DaemonApplication]:
-    with tempfile.TemporaryDirectory(prefix="hyprial-s3-") as directory:
+    with tempfile.TemporaryDirectory(prefix="mobe-s3-") as directory:
         application = _application(Path(directory))
         routines = RoutineService(
             pac=_PacStub(),
@@ -194,7 +194,7 @@ def _base_refusal(
         elif method == "workflow.list":
             app._ipc_workflow_status_group("workflow.list", dict(claims))
         else:
-            from hyprial.kernel import canonical_user_uri
+            from mobe.kernel import canonical_user_uri
 
             routine_caller = app._workflow_caller(dict(claims))
             current = app._routine_service.status(name="delegated")
@@ -335,7 +335,7 @@ def test_operator_positive_control_still_answers_with_a_selector(
 
 _ROUTER = (
     Path(__file__).resolve().parents[6]
-    / "src" / "hyprial" / "daemon" / "impl" / "ipc" / "router.py"
+    / "src" / "mobe" / "daemon" / "impl" / "ipc" / "router.py"
 )
 
 

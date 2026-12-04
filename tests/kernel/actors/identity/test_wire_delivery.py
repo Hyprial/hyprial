@@ -3,7 +3,7 @@
 from __future__ import annotations
 from tests.support.runtime._owned_applications import owned_applications as owned_applications
 from pathlib import Path
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.inbox import (
     InboxService,
 )
 

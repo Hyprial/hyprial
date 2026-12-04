@@ -17,10 +17,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.daemon.impl.conversations.ids import default_conversation_id, endpoint_key
-from hyprial.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from hyprial.kernel import DaemonRequestError, canonical_agent_uri, ipc_errors
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.daemon.impl.conversations.ids import default_conversation_id, endpoint_key
+from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.kernel import DaemonRequestError, canonical_agent_uri, ipc_errors
 from tests.kernel.actors.identity.support import application
 from tests.support.agent_destroy import destroy_agent
 from tests.support.runtime._owned_applications import close_application

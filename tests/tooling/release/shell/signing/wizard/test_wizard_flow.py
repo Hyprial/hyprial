@@ -279,7 +279,7 @@ def test_test_only_options_are_announced(tmp_path: Path) -> None:
     host = Wizard(tmp_path)
     result = host.wizard(["q"], "--allow-other-type")
     assert "test-only option --allow-other-type in use" in result.stderr
-    assert "HYPRIAL_SIGNING_SETUP_TOOL_PATH" in result.stderr
+    assert "MOBE_SIGNING_SETUP_TOOL_PATH" in result.stderr
 
 
 def test_another_keychain_is_passed_to_every_step(tmp_path: Path) -> None:

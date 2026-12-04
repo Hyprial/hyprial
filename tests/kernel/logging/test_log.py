@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import apply_private_umask, posix_metadata_enforced
-from hyprial.kernel.impl.log import Logger
+from mobe.kernel import apply_private_umask, posix_metadata_enforced
+from mobe.kernel.impl.log import Logger
 
 
 def _process_writer(state_dir: str, process_id: int, count: int) -> None:
@@ -64,7 +64,7 @@ def test_schema_routes_permissions_and_scopes(tmp_path: Path) -> None:
 
 
 def test_redact_preserves_token_diagnostic_and_strips_bare_keys() -> None:
-    from hyprial.kernel.impl.log import redact
+    from mobe.kernel.impl.log import redact
 
     # "token refresh" is diagnostic wording, not a credential value: the
     # verbatim cause must survive into alerts (追加 2).

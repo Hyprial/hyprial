@@ -3,7 +3,7 @@
 状态：**规划交付，未实施**。本文不是“Tauri 迁移已完成”的声明；任何 Tauri
 能力在实施线程真实构建、打包、探测通过之前一律按 UNKNOWN 处理。
 
-- 规划基准 worktree：`/Users/alicesmith/Sync/2-engineering/HyprialOS/worktrees/harness-bridge-tauri-v2`
+- 规划基准 worktree：`/Users/alicesmith/Sync/2-engineering/HyprialOS/worktrees/mobe-tauri-v2`
 - 分支：`refactor/tauri-v2`；HEAD：`1ea20ee0a964f2349903a4bab2e014345fa92733`
 - 真正交接基准：`docs/evidence/tauri-v2-prep-2026-10-02/source-handoff.json`
   （`treeSha256: 4487cd961fb0fca91162c8d52d0d1613ef4ff9746f7a1f1795cc1f64d46ce202`，
@@ -16,7 +16,7 @@
 
 主要目标是**深模块架构 / 薄外壳**，不是补齐旧功能：
 
-1. **一份 GUI**：`src/gui`（`@hyprial/gui`，六模块公共面 studio/session/host/client/presentation/transport
+1. **一份 GUI**：`src/gui`（`@mobe/gui`，六模块公共面 studio/session/host/client/presentation/transport
    + `product` 组合根 + `plugins/trusted-panel.mjs`）是唯一 GUI，对实施线程只读。
 2. **一个 Node/Cordis product 宿主**：打包的真实 Node >= 24 runtime 以 sidecar 方式运行
    `product/server.mjs`。不把 Cordis/Node 逻辑重写进 Rust，不引入第二个常驻 Node 宿主。
@@ -48,13 +48,13 @@
 
 | 耦合点 | 现状（snapshot 实测） | 处置 |
 | --- | --- | --- |
-| `desktop/src/main.cjs`（403 行） | Electron app 生命周期、单实例锁、startup/setup/account 窗口、主窗口加载 GUI URL（origin fence + 全 deny 权限）、菜单（首次设置/组件/账户/更新/回滚/诊断）、shell 更新（electron-updater，当前 `channel.json shell:null` 即未启用）、payload 更新、onboarding 自动应用、`--hyprial-smoke-test` 冒烟 | **replace**：拆为 Rust `app.rs`/`windows.rs`/`startup/smoke.rs` + 各 capability 窗口 |
-| `desktop/src/gui/launcher.cjs`（171 行） | 用 bundled Node spawn `product/server.mjs`，显式 `HYPRIAL_GUI_*` 环境、`hyprial.gui-launch/v1` 0600 launch-info 回读、readiness stdout 行、token 脱敏诊断环、`stopChild` 有界 TERM(12s)→KILL | **replace 实现、冻结协议**：Rust `runtime/gui.rs` 重写，协议逐条保持（§3 冻结表） |
+| `desktop/src/main.cjs`（403 行） | Electron app 生命周期、单实例锁、startup/setup/account 窗口、主窗口加载 GUI URL（origin fence + 全 deny 权限）、菜单（首次设置/组件/账户/更新/回滚/诊断）、shell 更新（electron-updater，当前 `channel.json shell:null` 即未启用）、payload 更新、onboarding 自动应用、`--mobe-smoke-test` 冒烟 | **replace**：拆为 Rust `app.rs`/`windows.rs`/`startup/smoke.rs` + 各 capability 窗口 |
+| `desktop/src/gui/launcher.cjs`（171 行） | 用 bundled Node spawn `product/server.mjs`，显式 `MOBE_GUI_*` 环境、`mobe.gui-launch/v1` 0600 launch-info 回读、readiness stdout 行、token 脱敏诊断环、`stopChild` 有界 TERM(12s)→KILL | **replace 实现、冻结协议**：Rust `runtime/gui.rs` 重写，协议逐条保持（§3 冻结表） |
 | `desktop/src/runtime/boot.cjs`（195 行） | DesktopRuntime：隔离 home、daemon socket、Node GUI、bounded dispose；仍存在 components.dsh 启动前置及 Windows ACL 对 DSH sandbox 模块的读取 | **replace**：Rust `runtime/` + `supervisor/` 模块组。解除 DSH 启动前置，Windows ACL 用桌面自身原生实现；保留 DSH 为可选 agent harness，不复制其 GUI/agent runtime |
 | `desktop/src/runtime/paths.cjs`（56 行） | `manifest.json` v1/v2 唯一地址簿；core/full 发行各自 required entries；reserved `root/manifest/entryKinds`；realpath 越界拒绝 | **keep 语义**：Rust `runtime/manifest.rs` 等价移植（含全部反例） |
 | `desktop/src/runtime/daemon-ipc.cjs`（39 行） | 换行分隔 JSON-RPC v1 over unix socket / Windows named pipe（pipe-v1 endpoint 文件），仅 `ps\|shutdown`，8MB 上限 | **keep 协议**：Rust socket/pipe client |
 | `desktop/src/runtime/network/process.cjs`（111 行） | `network-worker.py` NDJSON 事件流（status/login/join/forward），POSIX detached 进程组 / Windows `taskkill /T /F`，120s/660s 超时，1MB stdout 上限，冷启动 status 重试一次 | **keep 协议与超时**：Rust `account/worker.rs` |
-| `desktop/src/account/window.cjs`（46 行）+ preload/renderer | Electron 窗口 + `ipcMain.handle('hyprial-account')` sender/frame 校验、仅 https openExternal | **replace**：Tauri 独立窗口 + scoped command + opener（https-only 校验保留） |
+| `desktop/src/account/window.cjs`（46 行）+ preload/renderer | Electron 窗口 + `ipcMain.handle('mobe-account')` sender/frame 校验、仅 https openExternal | **replace**：Tauri 独立窗口 + scoped command + opener（https-only 校验保留） |
 | `desktop/src/onboarding/*`（window 96 / apply 90 / actions 53 行） | 窗口壳 + Electron-free 的 `apply.cjs`（spawn bundled CLI，JSON envelope）；规则全在 payload CLI | **keep 边界**：Rust `onboarding/cli.rs` 直接 spawn 同一 CLI argv；窗口换 Tauri |
 | `desktop/src/setup/window.cjs` + `components/{catalog,policy,registry}.cjs` | core 发行组件配置窗口（node/dsh/codex/claude 扫描/下载/确认） | **defer**（§8）：交互式组件窗口暂后；既有构建工具可复用。新 GUI 只需 Node + GUI 资源；Python/CLI 是接入 daemon 的独立资源，DSH 仅可选 harness，不是 GUI 启动依赖 |
 | `desktop/src/startup/*`（phases/phase-runner/进度窗口） | 可恢复 startup phase 记录（home 内持久化）+ 进度窗口 | **keep 语义**：Rust `startup/phases.rs` 保持记录格式兼容；窗口换 Tauri |
@@ -64,7 +64,7 @@
 | electron-builder（asar、before/after-pack、NSIS/DMG、`identity:"-"` ad-hoc、notarize:false） | 打包与校验钩子（symlink 越界审计、asar 内 lockfile 校验、tsnet pinned hash + codesign verify） | **replace**：tauri bundler + 把 before/after-pack 审计移植为独立校验步骤；ASAR 概念消失 |
 | `desktop/package.json`（electron 44.4.2 / electron-builder 26.15.3 / electron-updater 6.8.10） | Electron 依赖三件套 | **drop**（M7 删除；构建改用 desktop 内精确版本的 `@tauri-apps/cli` devDependency，配套 Cargo.lock。不得用浮动 `^2` 称作固定版本，也不安装全局 CLI） |
 | `desktop/tests/*.test.cjs`（snapshot 基线 161 PASS） | Node 测试覆盖 launcher/boot/staging/update/onboarding wiring 等 | **replace 不是 skip**：逐文件映射（§9）；被移植逻辑的等价测试进 `cargo test`，构建脚本逻辑保留 Node 测试 |
-| probe 脚本（probe-core/live-runtime/packaged-install/macos-dmg/windows-installer/business-network/peer-network 等） | 打包后探测，依赖 `--hyprial-smoke-test` 行为与 `smoke-result.json` 模式 | **keep 接口**：Tauri 二进制保持同 CLI flag 与 result schema；probe 路径按 Tauri bundle 布局适配 |
+| probe 脚本（probe-core/live-runtime/packaged-install/macos-dmg/windows-installer/business-network/peer-network 等） | 打包后探测，依赖 `--mobe-smoke-test` 行为与 `smoke-result.json` 模式 | **keep 接口**：Tauri 二进制保持同 CLI flag 与 result schema；probe 路径按 Tauri bundle 布局适配 |
 
 ## 2. 目标深模块结构与权威/依赖方向
 
@@ -104,7 +104,7 @@ runtime/supervisor ──▶ 子进程协议边界（GUI product / daemon / netw
 权威划分：
 
 - **frontend 权威** = `src/gui` product（SSR shell + 资产 + token 会话），由 bundled Node 宿主运行。
-- **backend 业务权威** = daemon（Python）+ `src/hyprial`（主线重构中，本树只按 manifest 消费）。
+- **backend 业务权威** = daemon（Python）+ `src/mobe`（主线重构中，本树只按 manifest 消费）。
 - **外壳权威** = Rust：进程监督、窗口、权限、打包资源。外壳不持有业务状态；
   启动期进度/代次指针等**簿记**（startup phases、last-startup/last-shutdown、payload generations）
   属外壳簿记文件，格式与今日语义保持兼容。
@@ -139,18 +139,18 @@ PY
 
 | # | 接口 | 冻结内容 | Tauri 侧要求 |
 | --- | --- | --- | --- |
-| F1 | GUI 入口 | `src/gui/product/server.mjs`（sha256 `66f276bf…1a52`），包名 `@hyprial/gui`，`engines.node>=24`，`hyprial.install/v2`（`hyprial-install.json` sha256 `16020448…39ea`） | Rust 以 bundled Node 运行同一路径；不改 GUI 任何字节 |
-| F2 | 显式配置环境 | `HYPRIAL_GUI_TRANSPORT_DRIVER`（必填）、`HYPRIAL_GUI_PRINCIPAL_ID`（或本机 `hyprial login` 记录 owner 兜底）、`HYPRIAL_GUI_TRANSPORT_CONFIG`（可选 JSON）、`HYPRIAL_GUI_STUDIO_ROOT`、`HYPRIAL_GUI_PORT`、`HYPRIAL_GUI_TOKEN`、`HYPRIAL_GUI_LAUNCH_INFO_FILE`、`HYPRIAL_GUI_ASSETS_DIR` | `runtime/env.rs` 逐名透传；缺 driver/principal → 命名错误 fail-closed，**绝不 fallback mock** |
-| F3 | 启动回执 | `hyprial.gui-launch/v1`：0600 原子写 `{schema,url}`；stdout 仅打 origin：`hyprial gui: listening on <origin> (token URL in <file>)` | Rust readiness 轮询解析同一行 + 回读回执文件并校验 mode 0600 与 origin 一致；token 不落日志 |
+| F1 | GUI 入口 | `src/gui/product/server.mjs`（sha256 `66f276bf…1a52`），包名 `@mobe/gui`，`engines.node>=24`，`mobe.install/v2`（`mobe-install.json` sha256 `16020448…39ea`） | Rust 以 bundled Node 运行同一路径；不改 GUI 任何字节 |
+| F2 | 显式配置环境 | `MOBE_GUI_TRANSPORT_DRIVER`（必填）、`MOBE_GUI_PRINCIPAL_ID`（或本机 `mobe login` 记录 owner 兜底）、`MOBE_GUI_TRANSPORT_CONFIG`（可选 JSON）、`MOBE_GUI_STUDIO_ROOT`、`MOBE_GUI_PORT`、`MOBE_GUI_TOKEN`、`MOBE_GUI_LAUNCH_INFO_FILE`、`MOBE_GUI_ASSETS_DIR` | `runtime/env.rs` 逐名透传；缺 driver/principal → 命名错误 fail-closed，**绝不 fallback mock** |
+| F3 | 启动回执 | `mobe.gui-launch/v1`：0600 原子写 `{schema,url}`；stdout 仅打 origin：`mobe gui: listening on <origin> (token URL in <file>)` | Rust readiness 轮询解析同一行 + 回读回执文件并校验 mode 0600 与 origin 一致；token 不落日志 |
 | F4 | 进程关停纪律 | 父进程已 owned 子进程：有界 `TERM → wait(≤12s) → KILL → reap`；daemon 先 IPC `shutdown`(≤10s) 再升级；**unknown PID 一律不 kill** | `supervisor/` 只登记自己 spawn 的子进程；kill 只针对 owned 句柄 |
 | F5 | loopback readiness | GUI/网络端口仅 `127.0.0.1` 预留-释放-使用；daemon socket 路径 macOS <104 字节 | `runtime/gui.rs`/`env.rs` 保持 |
 | F6 | runtime 地址簿 | `manifest.json` schemaVersion 1\|2、`entries`+`entryKinds`、reserved 名与路径/类型校验 | 兼容读取既有 manifest；新 GUI 启动最小资源是 Node+GUI，daemon 接入另外需要 Python/CLI，不以可选 DSH 是否存在判 GUI readiness。desktop producer/consumer 的 required 集调整同批修改并有反例测试，不改冻结 GUI/Python 生产者 |
 | F7 | daemon IPC | NDJSON v1、仅 `ps\|shutdown`、8MB 上限、Windows pipe-v1 endpoint 文件校验 | Rust client 同约束 |
 | F8 | network worker | `network-worker.py` NDJSON 事件 + result；action ∈ status\|login\|join\|forward；超时 120s/660s；1MB stdout 上限 | `account/worker.rs` 同协议；POSIX 进程组 / Windows taskkill 语义保留 |
 | F9 | bundled CLI argv | `python -I -S -B <bundled-cli.py> …`（daemon/onboarding 等全部经它） | Rust spawn 同 argv 形状 |
-| F10 | 冒烟契约 | CLI flags `--hyprial-smoke-test`、`--hyprial-smoke-hidden`、`--rollback-payload`、`--configure-account`；`smoke-result.json` 字段 `platform/packaged/guiMounted/guiQueries/guiDriver/kanban/shutdown{host,daemon,forced}/status`；mock 必须**主动**选择（smoke 显式设 `mock-fixtures` 并断言 `guiDriver==='mock-fixtures'`） | Rust `startup/smoke.rs` 产同 schema 同 flag；mock 显式声明纪律不变 |
-| F11 | payload 更新平面 | channel `update-index.json` → payload manifest（sha256 条目）→ generations + committed pointer + rollback；`autoUpgrade` 由 runtime-home `hyprial/settings.json` 门控；失败不改指针 | Rust `update/` 保持单源真理（不复述 artifact 清单） |
-| F12 | 身份边界 | 浏览器输入不是受信身份；账户/网络身份只经 account 能力（worker）或本机 `hyprial login` 记录 | ipc 层不提供任何“由页面声明 principal”的命令 |
+| F10 | 冒烟契约 | CLI flags `--mobe-smoke-test`、`--mobe-smoke-hidden`、`--rollback-payload`、`--configure-account`；`smoke-result.json` 字段 `platform/packaged/guiMounted/guiQueries/guiDriver/kanban/shutdown{host,daemon,forced}/status`；mock 必须**主动**选择（smoke 显式设 `mock-fixtures` 并断言 `guiDriver==='mock-fixtures'`） | Rust `startup/smoke.rs` 产同 schema 同 flag；mock 显式声明纪律不变 |
+| F11 | payload 更新平面 | channel `update-index.json` → payload manifest（sha256 条目）→ generations + committed pointer + rollback；`autoUpgrade` 由 runtime-home `mobe/settings.json` 门控；失败不改指针 | Rust `update/` 保持单源真理（不复述 artifact 清单） |
+| F12 | 身份边界 | 浏览器输入不是受信身份；账户/网络身份只经 account 能力（worker）或本机 `mobe login` 记录 | ipc 层不提供任何“由页面声明 principal”的命令 |
 
 ## 4. 实施线程精确 read/write/deny 表
 
@@ -158,13 +158,13 @@ PY
 `desktop/scripts/**`、`desktop/tests/**`、`desktop/*.md`），以及实施线程自己的证据目录
 `docs/evidence/tauri-v2-prep-2026-10-02/impl/`（不得覆盖 `source-handoff.json` 与规划文件）。
 
-**read**：整树只读可用，特别是 `src/gui/**`（单一 GUI，哈希对照 handoff）、`src/hyprial/**`、
-`pyproject.toml`/`uv.lock`/`uv.toml`、CI 配置、`/private/tmp/hyprial-joint-refactor.Zv6898/integration`
+**read**：整树只读可用，特别是 `src/gui/**`（单一 GUI，哈希对照 handoff）、`src/mobe/**`、
+`pyproject.toml`/`uv.lock`/`uv.toml`、CI 配置、`/private/tmp/mobe-joint-refactor.Zv6898/integration`
 （只读源，供 snapshot 复原参照）。
 
 **deny**：
 
-- 写 `src/gui/**` 的源码、锁文件与既有输入（仅 §7 明列 ignored 安装/构建产物例外）、`src/hyprial/**`、
+- 写 `src/gui/**` 的源码、锁文件与既有输入（仅 §7 明列 ignored 安装/构建产物例外）、`src/mobe/**`、
   `src/**` 其余、仓库根 locks/CI/`.agents`/`skills`、
   主迁移树与 integration 树任何字节。
 - `git commit/push/reset/stash`（handoff `integrationPolicy`：no auto commit/push/cherry-pick；
@@ -190,7 +190,7 @@ PY
 **基线冻结（M0，实施线程开工第一件事）**：
 
 ```sh
-cd /Users/alicesmith/Sync/2-engineering/HyprialOS/worktrees/harness-bridge-tauri-v2
+cd /Users/alicesmith/Sync/2-engineering/HyprialOS/worktrees/mobe-tauri-v2
 git rev-parse HEAD   # 必须仍是 1ea20ee0a964f2349903a4bab2e014345fa92733
 # 对 source-handoff.json 全部 235 文件逐一 sha256、346 个 deleted 一一缺席
 # （校验脚本照 planning-report §1 复制进 impl/）
@@ -235,7 +235,7 @@ GUI 验证命令允许以 `npm --prefix src/gui ci` / `build` 形式在**本专�
 
 **M1 脚手架**：在 `desktop/src-tauri` 建 crate；Tauri CLI 使用 desktop 内核对过的精确版本依赖，
 提交待审的 package-lock/Cargo.lock 变更，不安装全局 CLI；`tauri.conf.json`：identifier
-`org.hyprial.desktop.prototype`、macOS arm64 dmg + Windows x64 nsis 目标、`signingIdentity "-"`
+`org.mobe.desktop.prototype`、macOS arm64 dmg + Windows x64 nsis 目标、`signingIdentity "-"`
 （对齐今日 ad-hoc）、notarize 关、resources 声明 runtime 资源。
 不向 loopback GUI 窗口默认开放全局 Tauri/native API；`withGlobalTauri` 不是权限隔离替代品，
 `core:default` 也不能自动称为最小授权。可信本地壳页面按窗口显式枚举所需权限，主 GUI 保持无
@@ -245,7 +245,7 @@ generic native IPC；确需远程窗口命令时只能当次精确 origin + 指�
 参考：[官方 capabilities / app commands](https://v2.tauri.app/security/capabilities/)。
 单实例插件；主窗口 navigation handler 仅放行当次 GUI origin。
 **注意**：Tauri v2 对自定义 app data 目录的支持需在官方 API 文档现场核对（候选：Builder 级 data
-directory 覆盖以延续 macOS `~/.hyprial-desktop-prototype` 语义）；若不支持，采用平台默认
+directory 覆盖以延续 macOS `~/.mobe-desktop-prototype` 语义）；若不支持，采用平台默认
 `app_data_dir` 并在证据中记录路径映射与 diagnostics/probe 适配。
 出口：`cargo tauri dev` 起窗口；fmt/clippy/test 绿；IR-1/IR-2 已发。
 
@@ -259,7 +259,7 @@ launch-info 0600 + origin 校验；主窗口加载 token URL；smoke HTTP 边界
 `guiMounted` 探测须证明**真实 WebView 挂载**（可尝试受限脚本/窗口探测，先在 WKWebView 实测）。
 HTTP 成功只能证明 HTTP 边界；挂载探测做不到时标 UNKNOWN/BLOCKED，不能回填 `guiMounted=true`
 或把 HTTP 成功冒充 WebView 验收。不要为探测给业务 GUI 开放泛化 native bridge。
-出口：fail-closed 反例 S1–S4 绿；`--hyprial-smoke-test`（mock 显式）产 schema 兼容 smoke-result.json；
+出口：fail-closed 反例 S1–S4 绿；`--mobe-smoke-test`（mock 显式）产 schema 兼容 smoke-result.json；
 开发态可用显式外部 Python 发行物或离线 mock 驱动（Python 重构由主线完成后集成，不伪造 stamp）。
 
 **M4 窗口与能力边界**：startup 进度窗、account 窗（`account/worker.rs` + https-only opener + 进度事件）、
@@ -320,7 +320,7 @@ UNKNOWN 清单）。不 commit。
 
 ## 10. 安全失败反例（必须在测试中可证明）
 
-- S1 缺 `HYPRIAL_GUI_TRANSPORT_DRIVER` → 命名错误，无 mock fallback。
+- S1 缺 `MOBE_GUI_TRANSPORT_DRIVER` → 命名错误，无 mock fallback。
 - S2 无 principal（无 env 且 settings.json 无 owner）→ fail-closed。
 - S3 smoke 未显式选择 mock → 失败；`guiDriver` 与声明不符 → 失败。
 - S4 launch-info 文件 mode ≠ 0600 或 schema/origin 不符 → 拒绝。
@@ -345,8 +345,8 @@ UNKNOWN 清单）。不 commit。
 ## 12. 可转发实施线程 prompt
 
 ```text
-你是 HyprialOS Tauri v2 桌面迁移实施线程。Worktree：
-/Users/alicesmith/Sync/2-engineering/HyprialOS/worktrees/harness-bridge-tauri-v2（branch refactor/tauri-v2，
+你是 mobe Tauri v2 桌面迁移实施线程。Worktree：
+/Users/alicesmith/Sync/2-engineering/HyprialOS/worktrees/mobe-tauri-v2（branch refactor/tauri-v2，
 HEAD 必须仍为 1ea20ee0a964f2349903a4bab2e014345fa92733）。先读 docs/design/tauri-v2-migration.md 与
 docs/evidence/tauri-v2-prep-2026-10-02/source-handoff.json，按 M0–M7 连续自主完成迁移→测试→修复。
 普通 IR 发出后继续所有不依赖它的工作；只在不能绕过的接口漂移、新权限或外部依赖阻塞时停止。

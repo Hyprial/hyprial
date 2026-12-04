@@ -10,7 +10,7 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys.launch import held_slots, launch_resolver
+from mobe.daemon.impl.provider_keys.launch import held_slots, launch_resolver
 
 
 @pytest.fixture

@@ -8,7 +8,7 @@ import type { OrgStore } from '../../../src/features/org/impl/domain/context';
 import type { OrgDomainSnapshot } from '../../../src/features/org/impl/domain/types';
 import { createOrgLiveSourceForPort } from '../../support/org-backend';
 
-const ORG = 'group-hyprial-dev';
+const ORG = 'group-mobe-dev';
 const OTHER_ORG = 'group-acme-lab';
 const HERE = 'a.' + 'a'.repeat(26);
 const THERE = 'a.' + 'b'.repeat(26);

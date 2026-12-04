@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import threading
 
-from hyprial.daemon.impl.application import DaemonApplication
-from hyprial.shell.impl.cli.commands.common import support as _cli_support
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.daemon.impl.application import DaemonApplication
+from mobe.shell.impl.cli.commands.common import support as _cli_support
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 CALLER = "agent:test:node:caller"

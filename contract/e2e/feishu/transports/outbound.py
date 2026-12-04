@@ -26,10 +26,10 @@ class TransportsOutboundPorts:
     entrypoint: str
     injected_app_credentials: Callable[..., Any]
     outbound_daemon_environment: Callable[..., Any]
-    hyprial_cli: Callable[..., Any]
+    mobe_cli: Callable[..., Any]
 
 
-def hyprial_cli(
+def mobe_cli(
     executable: Path,
     environment: Mapping[str, str],
     *arguments: str,
@@ -49,18 +49,18 @@ def hyprial_cli(
     )
     if result.returncode != 0:
         raise ContractFailure(
-            f"hyprial {' '.join(arguments[:2])} failed ({result.returncode}): "
+            f"mobe {' '.join(arguments[:2])} failed ({result.returncode}): "
             f"{safe_cli_error(result.stderr, result.stdout)}"
         )
     try:
         value = json.loads(result.stdout)
     except json.JSONDecodeError as error:
-        raise ContractFailure("hyprial returned non-JSON success output") from error
+        raise ContractFailure("mobe returned non-JSON success output") from error
     if not isinstance(value, dict):
-        raise ContractFailure("hyprial JSON output must be an object")
+        raise ContractFailure("mobe JSON output must be an object")
     if value.get("ok") is not True:
         raise ContractFailure(
-            f"hyprial returned a non-success result: {safe_cli_error('', result.stdout)}"
+            f"mobe returned a non-success result: {safe_cli_error('', result.stdout)}"
         )
     return value
 
@@ -79,12 +79,12 @@ def prepare_outbound_daemon(
 
     executable = Path(
         os.environ.get(
-            "HYPRIAL_BIN",
-            str(Path(_ports.entrypoint).resolve().parents[2] / ".venv/bin/hyprial"),
+            "MOBE_BIN",
+            str(Path(_ports.entrypoint).resolve().parents[2] / ".venv/bin/mobe"),
         )
     ).resolve()
     if not executable.is_file() or not os.access(executable, os.X_OK):
-        raise ContractBlocked(f"exact hyprial executable is missing: {executable}")
+        raise ContractBlocked(f"exact mobe executable is missing: {executable}")
     daemon_root = root / "outbound-daemon"
     workspace = root / "outbound-workspace"
     workspace.mkdir(mode=0o700)
@@ -129,16 +129,16 @@ def prepare_outbound_daemon(
         credential_path.symlink_to(_ports.SECRET_PATH)
     environment = _ports.outbound_daemon_environment(home, state)
     if (
-        Path(environment["HYPRIAL_HOME"]).resolve()
-        == (Path.home() / ".hyprial").resolve()
+        Path(environment["MOBE_HOME"]).resolve()
+        == (Path.home() / ".mobe").resolve()
     ):
-        raise ContractFailure("outbound E2E home resolved to the real ~/.hyprial")
-    version = _ports.hyprial_cli(executable, environment, "version", "--json")
-    _ports.hyprial_cli(executable, environment, "init", "--json", timeout=150.0)
+        raise ContractFailure("outbound E2E home resolved to the real ~/.mobe")
+    version = _ports.mobe_cli(executable, environment, "version", "--json")
+    _ports.mobe_cli(executable, environment, "init", "--json", timeout=150.0)
     # resolve-or-reject (Allen b): the outbound send's sender must be a
     # registered identity on this daemon.  Disposable home, so no teardown
     # cleanup is needed beyond stopping the daemon.
-    _ports.hyprial_cli(
+    _ports.mobe_cli(
         executable,
         environment,
         "agent",
@@ -151,7 +151,7 @@ def prepare_outbound_daemon(
     # to a disposable session whose cwd contains the outbound attachment.
     session_ref = uuid4().hex
     session = IsolatedDaemon(
-        executable, daemon_root, environment["HYPRIAL_NODE_ID"]
+        executable, daemon_root, environment["MOBE_NODE_ID"]
     ).request(
         "session.register",
         {
@@ -167,8 +167,8 @@ def prepare_outbound_daemon(
     if not isinstance(actor, str) or not actor:
         raise ContractFailure("outbound session registration returned no actor")
     _bind_sender_cell(executable, environment, root, _ports=_ports)
-    environment["HYPRIAL_WORKER_ACTOR"] = actor
-    environment["HYPRIAL_WORKER_SESSION_REF"] = session_ref
+    environment["MOBE_WORKER_ACTOR"] = actor
+    environment["MOBE_WORKER_SESSION_REF"] = session_ref
     environment["E2E_OUTBOUND_USER_TARGET"] = f"user:{actor.split(':')[1]}"
     return executable, environment, version
 
@@ -178,7 +178,7 @@ def _bind_sender_cell(
 ) -> None:
     """Give the sender's cell the App as an adapter member (I4b: the push picks its chat)."""
 
-    shown = _ports.hyprial_cli(
+    shown = _ports.mobe_cli(
         executable, environment, "agent", "cell", "show", _ports.OUTBOUND_SENDER, "--json"
     )
     cell = shown.get("cell") if isinstance(shown, dict) else None
@@ -195,7 +195,7 @@ def _bind_sender_cell(
         "members": [*members, {"ref": "im", "role": "adapter"}],
         "params": {**params, "cell.members": member_data},
     }), encoding="utf-8")
-    applied = _ports.hyprial_cli(
+    applied = _ports.mobe_cli(
         executable, environment, "agent", "cell", "apply", _ports.OUTBOUND_SENDER,
         "--expected-revision", str(cell["revision"]), "--file", str(fragment), "--json",
     )
@@ -213,6 +213,6 @@ def stop_outbound_daemon(
         return
     socket_path = Path(environment["HARNESS_STATE_DIR"]) / "daemon.sock"
     if socket_path.exists():
-        _ports.hyprial_cli(
+        _ports.mobe_cli(
             executable, environment, "daemon", "stop", "--json", timeout=20.0
         )

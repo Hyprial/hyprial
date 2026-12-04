@@ -36,7 +36,7 @@ def runner():  # type: ignore[no-untyped-def]
 class FakeDaemon:
     def __init__(self, calls: list[Any]) -> None:
         self.calls = calls
-        self.env = {"HYPRIAL_HOME": "/nonexistent", "HARNESS_STATE_DIR": "/nonexistent"}
+        self.env = {"MOBE_HOME": "/nonexistent", "HARNESS_STATE_DIR": "/nonexistent"}
 
     def start(self) -> dict[str, object]:
         self.calls.append("start")
@@ -87,12 +87,12 @@ def test_a_clean_run_drives_init_restart_and_the_retired_surface(
     calls: list[Any] = []
     daemon = FakeDaemon(calls)
     monkeypatch.setattr(runner, "IsolatedDaemon", lambda *_args: daemon)
-    monkeypatch.setattr(runner, "_raw", lambda _hyprial, _env, *argv, **_kw: (
+    monkeypatch.setattr(runner, "_raw", lambda _mobe, _env, *argv, **_kw: (
         _empty_agent_list() if argv[:2] == ("agent", "list") else _refusal(argv)
     ))
 
     report = runner.Report()
-    runner.run(report, tmp_path, tmp_path / "hyprial")
+    runner.run(report, tmp_path, tmp_path / "mobe")
 
     assert [check[0] for check in report.checks] == ["PASS"] * 4
     assert [check[1] for check in report.checks] == [
@@ -115,7 +115,7 @@ def test_an_agent_created_by_first_run_fails_the_scenario(runner, monkeypatch, t
 
     report = runner.Report()
     with pytest.raises(AssertionError, match="init created agent\\(s\\): \\['squire'\\]"):
-        runner.run(report, tmp_path, tmp_path / "hyprial")
+        runner.run(report, tmp_path, tmp_path / "mobe")
 
 
 def test_a_fixed_first_run_name_on_disk_fails_the_scenario(
@@ -126,7 +126,7 @@ def test_a_fixed_first_run_name_on_disk_fails_the_scenario(
     monkeypatch.setattr(
         runner,
         "_raw",
-        lambda _hyprial, _env, *argv, **_kw: subprocess.CompletedProcess(
+        lambda _mobe, _env, *argv, **_kw: subprocess.CompletedProcess(
             [],
             0,
             json.dumps(
@@ -146,7 +146,7 @@ def test_a_retired_command_that_still_runs_fails_the_scenario(
     monkeypatch.setattr(
         runner,
         "_raw",
-        lambda _hyprial, _env, *argv, **_kw: subprocess.CompletedProcess(
+        lambda _mobe, _env, *argv, **_kw: subprocess.CompletedProcess(
             list(argv),
             0,
             json.dumps(
@@ -162,14 +162,14 @@ def test_a_retired_command_that_still_runs_fails_the_scenario(
 
     with pytest.raises(AssertionError, match="expected 2"):
         runner._assert_retired_surface(
-            Path("hyprial"), {"HYPRIAL_HOME": "/nonexistent"}
+            Path("mobe"), {"MOBE_HOME": "/nonexistent"}
         )
 
 
 def test_an_old_step_id_that_is_still_accepted_fails_the_scenario(
     runner, monkeypatch
 ) -> None:
-    def accepted(_hyprial, _env, *argv, **_kwargs):  # type: ignore[no-untyped-def]
+    def accepted(_mobe, _env, *argv, **_kwargs):  # type: ignore[no-untyped-def]
         if argv[:3] == ("init", "onboarding", "apply") and argv[3] in runner.OLD_STEP_IDS:
             return subprocess.CompletedProcess(
                 list(argv), 0, json.dumps({"ok": True, "step": argv[3]}), ""
@@ -180,7 +180,7 @@ def test_an_old_step_id_that_is_still_accepted_fails_the_scenario(
 
     with pytest.raises(AssertionError, match="old step id"):
         runner._assert_retired_surface(
-            Path("hyprial"), {"HYPRIAL_HOME": "/nonexistent"}
+            Path("mobe"), {"MOBE_HOME": "/nonexistent"}
         )
 
 
@@ -189,5 +189,5 @@ def test_the_runner_declares_the_scenario_and_reads_no_credential(runner) -> Non
     assert "squire" in runner.FIRST_RUN_NAMES
     assert "lark-roundtrip" in runner.OLD_STEP_IDS
     source = RUNNER.read_text(encoding="utf-8")
-    assert "HYPRIAL_E2E_LARK" not in source
-    assert "~/.hyprial" not in source
+    assert "MOBE_E2E_LARK" not in source
+    assert "~/.mobe" not in source

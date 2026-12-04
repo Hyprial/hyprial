@@ -16,8 +16,8 @@ from collections.abc import Callable
 
 import pytest
 
-from hyprial.daemon.impl.application.messaging.inbox_surface import reply as reply_module
-from hyprial.daemon.impl.application.messaging.inbox_surface import send as send_module
+from mobe.daemon.impl.application.messaging.inbox_surface import reply as reply_module
+from mobe.daemon.impl.application.messaging.inbox_surface import send as send_module
 from tests.daemon.golden.test_control_golden import SCENARIOS as CONTROL_SCENARIOS
 from tests.daemon.golden.test_message_golden import SCENARIOS as MESSAGE_SCENARIOS
 from tests.support.golden.app import GoldenDaemon, golden_daemon as golden_daemon

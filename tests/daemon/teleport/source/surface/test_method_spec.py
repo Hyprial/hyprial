@@ -12,13 +12,13 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial.daemon.impl.request_catalog.migration import MIGRATED_METHODS
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import ipc_errors, validate_method_spec
+from mobe.daemon.impl.request_catalog.migration import MIGRATED_METHODS
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import ipc_errors, validate_method_spec
 
 from ...support import FROZEN_ERROR_CODES
 
-CATALOG = "hyprial.daemon.impl.request_catalog.teleport"
+CATALOG = "mobe.daemon.impl.request_catalog.teleport"
 ROOT = Path(__file__).resolve().parents[5]
 SNAPSHOT = ROOT / "contract" / "daemon-request" / "openapi.json"
 
@@ -163,12 +163,12 @@ def test_manual_follow_up_errors_declare_closed_data(code: str, sample: dict) ->
 
 
 def test_openapi_export_and_committed_snapshot_carry_the_method() -> None:
-    from hyprial.daemon import daemon_openapi
+    from mobe.daemon import daemon_openapi
 
-    exported = {m["name"]: m for m in daemon_openapi()["x-hyprial-methods"]}
+    exported = {m["name"]: m for m in daemon_openapi()["x-mobe-methods"]}
     assert "teleport.run" in exported
     assert exported["teleport.run"]["mutates"] is True
     assert "/daemon/request/teleport.run" not in daemon_openapi()["paths"]
     snapshot = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
-    committed = {m["name"]: m for m in snapshot["x-hyprial-methods"]}
+    committed = {m["name"]: m for m in snapshot["x-mobe-methods"]}
     assert committed.get("teleport.run") == exported["teleport.run"]

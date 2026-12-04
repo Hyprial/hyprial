@@ -9,9 +9,9 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.provider_keys import api
-from hyprial.daemon.impl.request_catalog.registry import METHOD_REGISTRY
-from hyprial.kernel import DaemonRequestError, ipc_errors
+from mobe.daemon.impl.provider_keys import api
+from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.kernel import DaemonRequestError, ipc_errors
 
 from ...ipc.conftest import make_app
 from ..conftest import NOW, OTHER_SECRET, SECRET
@@ -20,7 +20,7 @@ from ..conftest import NOW, OTHER_SECRET, SECRET
 @pytest.fixture
 def app(world, tmp_path):
     instance = make_app(tmp_path)
-    for name in ("hyprial_home", "state_dir", "owner", "agents", "_user_key_signer",
+    for name in ("mobe_home", "state_dir", "owner", "agents", "_user_key_signer",
                  "_provider_key_space_resolver", "_provider_key_owner_key_port", "_provider_key_clock"):
         setattr(instance, name, getattr(world.app, name))
     return instance

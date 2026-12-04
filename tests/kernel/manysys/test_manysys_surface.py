@@ -1,13 +1,13 @@
 # Decision record (test_manysys_surface, W1-MANYSYS 2026-11-21):
-# - Verifies that hyprial.kernel exports manysys and every migrated/new OS
-#   primitive with object-identity parity against hyprial.kernel.impl.manysys.interface.
-"""Public surface and leaf-purity checks for ``hyprial.kernel.manysys``."""
+# - Verifies that mobe.kernel exports manysys and every migrated/new OS
+#   primitive with object-identity parity against mobe.kernel.impl.manysys.interface.
+"""Public surface and leaf-purity checks for ``mobe.kernel.manysys``."""
 
 from __future__ import annotations
 
-import hyprial.kernel as kernel_module
-from hyprial.kernel import interface as kernel_interface, manysys
-import hyprial.kernel.impl.manysys.interface as manysys_interface
+import mobe.kernel as kernel_module
+from mobe.kernel import interface as kernel_interface, manysys
+import mobe.kernel.impl.manysys.interface as manysys_interface
 
 
 def test_kernel_exports_manysys_interface_module() -> None:

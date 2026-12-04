@@ -97,12 +97,12 @@ class FakeCasdoor:
         return f"http://{host}:{port}"
 
     def set_invites_property(self, items: list[dict[str, Any]] | str) -> None:
-        """Seed ``properties.hyprialInvites`` (a JSON string, as Casdoor stores it)."""
+        """Seed ``properties.mobeInvites`` (a JSON string, as Casdoor stores it)."""
         value: str = items if isinstance(items, str) else json.dumps(items)
-        self.account["properties"]["hyprialInvites"] = value
+        self.account["properties"]["mobeInvites"] = value
 
     def stored_invites(self) -> list[dict[str, Any]]:
-        raw = self.account["properties"].get("hyprialInvites")
+        raw = self.account["properties"].get("mobeInvites")
         return json.loads(raw) if isinstance(raw, str) and raw else []
 
     def __enter__(self) -> "FakeCasdoor":

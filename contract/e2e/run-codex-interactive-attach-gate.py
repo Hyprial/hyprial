@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Codex interactive attach gate: authenticated TUI plus a second client.
 
-This is a diagnostic probe, not a hyprial implementation. It uses an isolated
+This is a diagnostic probe, not a mobe implementation. It uses an isolated
 CODEX_HOME and the same secret-safe DeepSeek exec wrapper as the other harness
 gates; no ChatGPT login, copied token, or API key in argv is involved.
 

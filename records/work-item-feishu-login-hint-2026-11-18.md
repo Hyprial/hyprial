@@ -11,23 +11,23 @@ signup URL remains in the hint.
 New-text grep command:
 
 ```text
-rg -n -F -e 'that sign-in now approves this device' -e 'sign in with Feishu' src/hyprial/shell/impl/login/oidc.py src/hyprial/identity/impl/onboarding/credentials/oidc.py src/hyprial/shell/impl/cli/commands/common/support.py
+rg -n -F -e 'that sign-in now approves this device' -e 'sign in with Feishu' src/mobe/shell/impl/login/oidc.py src/mobe/identity/impl/onboarding/credentials/oidc.py src/mobe/shell/impl/cli/commands/common/support.py
 ```
 
 New-text grep output (exit 0):
 
 ```text
-src/hyprial/shell/impl/cli/commands/common/support.py:492:        "on the sign-in page choose \"sign in with Feishu\" "
-src/hyprial/shell/impl/cli/commands/common/support.py:493:        "(使用飞书登录); that sign-in now approves this device. "
-src/hyprial/identity/impl/onboarding/credentials/oidc.py:350:                "in with Feishu, that sign-in now approves this device",
-src/hyprial/shell/impl/login/oidc.py:365:                "that sign-in now approves this device",
-src/hyprial/shell/impl/login/oidc.py:424:                    "that sign-in now approves this device",
+src/mobe/shell/impl/cli/commands/common/support.py:492:        "on the sign-in page choose \"sign in with Feishu\" "
+src/mobe/shell/impl/cli/commands/common/support.py:493:        "(使用飞书登录); that sign-in now approves this device. "
+src/mobe/identity/impl/onboarding/credentials/oidc.py:350:                "in with Feishu, that sign-in now approves this device",
+src/mobe/shell/impl/login/oidc.py:365:                "that sign-in now approves this device",
+src/mobe/shell/impl/login/oidc.py:424:                    "that sign-in now approves this device",
 ```
 
 Old-text grep command:
 
 ```text
-rg -n -F -e 'did not approve this device' -e 'currently does not approve this device' -e 'sign in with an existing account rather than Feishu' -e '使用已有账户登录' src/hyprial/shell/impl/login/oidc.py src/hyprial/identity/impl/onboarding/credentials/oidc.py src/hyprial/shell/impl/cli/commands/common/support.py
+rg -n -F -e 'did not approve this device' -e 'currently does not approve this device' -e 'sign in with an existing account rather than Feishu' -e '使用已有账户登录' src/mobe/shell/impl/login/oidc.py src/mobe/identity/impl/onboarding/credentials/oidc.py src/mobe/shell/impl/cli/commands/common/support.py
 ```
 
 Old-text grep output: exit 1, no output.

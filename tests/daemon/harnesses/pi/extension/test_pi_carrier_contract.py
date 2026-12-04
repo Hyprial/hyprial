@@ -31,7 +31,7 @@ pytestmark = pytest.mark.skipif(
     reason="node and a pi installation (bundled typebox) are required",
 )
 
-SRC_ROOT = Path(__file__).parents[5] / "src" / "hyprial"
+SRC_ROOT = Path(__file__).parents[5] / "src" / "mobe"
 
 
 @pytest.fixture()
@@ -93,8 +93,8 @@ def test_session_ref_file_registers_the_interactive_carrier(tmp_path: Path) -> N
         tmp_path,
         managed=False,
         extra_env={
-            "HYPRIAL_WORKER_ACTOR": ACTOR,
-            "HYPRIAL_WORKER_SESSION_REF_FILE": str(binding),
+            "MOBE_WORKER_ACTOR": ACTOR,
+            "MOBE_WORKER_SESSION_REF_FILE": str(binding),
         },
     )
     try:
@@ -124,14 +124,14 @@ def test_session_ref_file_refuses_symlinks_and_socket_path_uses_homedir(
 
     script = f"""
 import {{ daemonSocketPath, identityFromEnv }} from {json.dumps(DAEMON_IPC.as_uri())};
-process.env.HYPRIAL_WORKER_ACTOR = {json.dumps(ACTOR)};
-delete process.env.HYPRIAL_WORKER_SESSION_REF;
-process.env.HYPRIAL_WORKER_SESSION_REF_FILE = {json.dumps(str(linked_ref))};
+process.env.MOBE_WORKER_ACTOR = {json.dumps(ACTOR)};
+delete process.env.MOBE_WORKER_SESSION_REF;
+process.env.MOBE_WORKER_SESSION_REF_FILE = {json.dumps(str(linked_ref))};
 const linkedIdentity = identityFromEnv();
-process.env.HYPRIAL_WORKER_SESSION_REF_FILE = {json.dumps(str(real_ref))};
+process.env.MOBE_WORKER_SESSION_REF_FILE = {json.dumps(str(real_ref))};
 const validIdentity = identityFromEnv();
 delete process.env.HARNESS_STATE_DIR;
-delete process.env.HYPRIAL_HOME;
+delete process.env.MOBE_HOME;
 delete process.env.HARNESS_SOCKET_PATH;
 delete process.env.HOME;
 process.env.USERPROFILE = {json.dumps(str(fake_profile))};
@@ -147,7 +147,7 @@ process.stdout.write(JSON.stringify({{ linkedIdentity, validIdentity, fallbackSo
     payload = json.loads(completed.stdout)
     assert payload["linkedIdentity"] is None
     assert payload["validIdentity"] == {"actor": ACTOR, "sessionRef": SESSION_REF}
-    assert payload["fallbackSocket"].endswith("/.hyprial/state/daemon.sock")
+    assert payload["fallbackSocket"].endswith("/.mobe/state/daemon.sock")
     assert "undefined" not in payload["fallbackSocket"]
 
 
@@ -491,7 +491,7 @@ def test_extension_restart_boundary_is_recorded(tmp_path: Path) -> None:
         again = Carrier(
             second_dir,
             daemon=rig.daemon,
-            extra_env={"HYPRIAL_WORKER_SESSION_REF": "attach-session-2"},
+            extra_env={"MOBE_WORKER_SESSION_REF": "attach-session-2"},
         )
         try:
             again.command({"cmd": "start"})

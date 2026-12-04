@@ -17,15 +17,15 @@ import urllib.parse
 import pytest
 from jsonschema import Draft202012Validator
 
-from hyprial import __version__
-from hyprial.daemon import daemon_catalog as local_catalog, daemon_openapi as local_openapi
-from hyprial.shell.impl.http_contract import project_catalog
-from hyprial.shell.impl.request_http.config import (
+from mobe import __version__
+from mobe.daemon import daemon_catalog as local_catalog, daemon_openapi as local_openapi
+from mobe.shell.impl.http_contract import project_catalog
+from mobe.shell.impl.request_http.config import (
     Budgets,
     RequestHttpConfig,
 )
-from hyprial.shell.impl.request_http.errors import HttpFailure
-from hyprial.shell.impl.request_http.server import RequestHttpServer, StartupRefusal
+from mobe.shell.impl.request_http.errors import HttpFailure
+from mobe.shell.impl.request_http.server import RequestHttpServer, StartupRefusal
 
 OWNER = "h01-owner"
 ACTOR = f"user:{OWNER}"
@@ -253,7 +253,7 @@ def test_production_listener_is_uvicorn_with_a_fastapi_app(tmp_path: Path) -> No
 
 def test_http_framework_is_not_imported_by_the_module_entry() -> None:
     code = (
-        "import sys, hyprial.shell.impl.request_http; "
+        "import sys, mobe.shell.impl.request_http; "
         "print(int('fastapi' in sys.modules), int('uvicorn' in sys.modules))"
     )
     result = subprocess.run(
@@ -321,7 +321,7 @@ def test_openapi_matches_routes_and_catalog(tmp_path: Path) -> None:
         result_ref = success["properties"]["result"]["$ref"]
         result_schema = document["components"]["schemas"][result_ref.rsplit("/", 1)[-1]]
         assert result_schema == dict(route.result_schema)
-        assert post["x-hyprial-call-profile"] == "read"
+        assert post["x-mobe-call-profile"] == "read"
         assert "422" not in post["responses"]
         assert "/docs" not in paths
 
@@ -355,23 +355,23 @@ def test_served_openapi_is_the_canonical_projection(tmp_path: Path) -> None:
                 "methods": [
                     {
                         **route.public_json(),
-                        "x-hyprial-http-host-only": sorted(route.http_forbidden),
+                        "x-mobe-http-host-only": sorted(route.http_forbidden),
                     }
                     for route in view.routes.values()
                 ],
             },
             owners=owners,
             examples={
-                operation["operationId"]: operation["x-hyprial-examples"]
+                operation["operationId"]: operation["x-mobe-examples"]
                 for path in local_openapi()["paths"].values()
                 for operation in path.values()
-                if "x-hyprial-examples" in operation
+                if "x-mobe-examples" in operation
             },
         )
         assert document == expected
         method = document["paths"]["/daemon/request/conversations.list"]["post"]
-        assert method["x-hyprial-call-profile"] == "read"
-        assert method["x-hyprial-retry"] == "safe"
+        assert method["x-mobe-call-profile"] == "read"
+        assert method["x-mobe-retry"] == "safe"
         assert method["requestBody"]["content"]["application/json"]["examples"]["one-conversation"]["value"] == {"kinds": ["direct"]}
         assert method["responses"]["200"]["content"]["application/json"]["examples"]["one-conversation"]["value"]["ok"] is True
     finally:
@@ -496,13 +496,13 @@ def _drift_issues(
         if operation is None:
             issues.append(f"{path}: missing POST operation")
             continue
-        if operation.get("x-hyprial-method") != method["name"]:
-            issues.append(f"{path}: x-hyprial-method drift")
-        if operation.get("x-hyprial-state") != method["state"]:
-            issues.append(f"{path}: x-hyprial-state drift")
-        if operation.get("x-hyprial-http-binding") != method["httpBinding"]:
+        if operation.get("x-mobe-method") != method["name"]:
+            issues.append(f"{path}: x-mobe-method drift")
+        if operation.get("x-mobe-state") != method["state"]:
+            issues.append(f"{path}: x-mobe-state drift")
+        if operation.get("x-mobe-http-binding") != method["httpBinding"]:
             issues.append(f"{path}: binding drift")
-        if operation.get("x-hyprial-identity") != method["httpBinding"]["identity"]:
+        if operation.get("x-mobe-identity") != method["httpBinding"]["identity"]:
             issues.append(f"{path}: identity drift")
         body = _resolve_schema(
             document,
@@ -535,7 +535,7 @@ def _drift_issues(
             if "POST" not in route.methods:
                 issues.append(f"{path}: actual route is not POST")
             extra = route.openapi_extra or {}
-            if extra.get("x-hyprial-method") != method["name"]:
+            if extra.get("x-mobe-method") != method["name"]:
                 issues.append(f"{path}: actual route method metadata drift")
     return issues
 
@@ -559,7 +559,7 @@ def test_openapi_tracks_catalog_state_and_rejects_route_drift(tmp_path: Path) ->
         assert _drift_issues(document, catalog, actual) == []
         assert (
             document["paths"]["/daemon/request/conversations.list"]["post"][
-                "x-hyprial-state"
+                "x-mobe-state"
             ]
             == "not-ready"
         )
@@ -588,7 +588,7 @@ def test_openapi_tracks_catalog_state_and_rejects_route_drift(tmp_path: Path) ->
                 {
                     path: SimpleNamespace(
                         methods={"POST"},
-                        openapi_extra={"x-hyprial-method": "conversations.history"},
+                        openapi_extra={"x-mobe-method": "conversations.history"},
                     )
                 }
             )
@@ -658,7 +658,7 @@ def test_openapi_declares_bearer_for_each_protected_operation(tmp_path: Path) ->
 
 @pytest.mark.parametrize(
     "retired",
-    [{}, {"HYPRIAL_REQUEST_HTTP_DEV_SWAGGER": "1"}, {"HYPRIAL_REQUEST_HTTP_DEV_SWAGGER": "1", "HYPRIAL_REQUEST_HTTP_SWAGGER_ASSETS": "{assets}"}],
+    [{}, {"MOBE_REQUEST_HTTP_DEV_SWAGGER": "1"}, {"MOBE_REQUEST_HTTP_DEV_SWAGGER": "1", "MOBE_REQUEST_HTTP_SWAGGER_ASSETS": "{assets}"}],
 )
 def test_the_retired_docs_paths_are_unknown_paths_whatever_the_old_variables_say(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, retired: dict[str, str]
@@ -667,7 +667,7 @@ def test_the_retired_docs_paths_are_unknown_paths_whatever_the_old_variables_say
     assets.mkdir()
     (assets / "swagger-ui.css").write_text("body{}\n", encoding="utf-8")
     (assets / "swagger-ui-bundle.js").write_text("window.SwaggerUIBundle = function () {};\n", encoding="utf-8")
-    for name in ("HYPRIAL_REQUEST_HTTP_DEV_SWAGGER", "HYPRIAL_REQUEST_HTTP_SWAGGER_ASSETS"):
+    for name in ("MOBE_REQUEST_HTTP_DEV_SWAGGER", "MOBE_REQUEST_HTTP_SWAGGER_ASSETS"):
         monkeypatch.delenv(name, raising=False)
     for name, value in retired.items():
         monkeypatch.setenv(name, value.format(assets=assets))
@@ -682,7 +682,7 @@ def test_the_retired_docs_paths_are_unknown_paths_whatever_the_old_variables_say
                 "/docs",
                 "/docs-assets/swagger-ui.css",
                 "/docs-assets/swagger-ui-bundle.js",
-                "/docs-assets/hyprial-swagger-bootstrap.js",
+                "/docs-assets/mobe-swagger-bootstrap.js",
             ):
                 for token in (None, server.token):
                     status, _, raw = _http(server, method, path, token=token)
@@ -697,7 +697,7 @@ def test_the_retired_docs_paths_are_unknown_paths_whatever_the_old_variables_say
 
 
 def test_listener_must_finish_draining_before_the_server_reports_stopped():
-    from hyprial.shell.impl.request_http.server import StartupRefusal
+    from mobe.shell.impl.request_http.server import StartupRefusal
 
     server = object.__new__(RequestHttpServer)
     server._binding = SimpleNamespace(config=SimpleNamespace(budgets=SimpleNamespace(shutdown_drain=0)))

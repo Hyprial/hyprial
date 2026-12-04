@@ -7,7 +7,7 @@ import sqlite3
 
 import pytest
 
-from hyprial.identity import AgentRegistry, SecretResolutionError, SecretSource
+from mobe.identity import AgentRegistry, SecretResolutionError, SecretSource
 from .test_records import configure, grant, store as store
 
 
@@ -16,8 +16,8 @@ def test_route_required_survives_database_reopen(store):
     configure(resolver, value="synthetic-key")
     grant(registry)
     registry.close()
-    reopened = AgentRegistry(resolver.hyprial_home.parent / "state" / "agents.sqlite3",
-                             owner="owner", machine="node", hyprial_home=resolver.hyprial_home)
+    reopened = AgentRegistry(resolver.mobe_home.parent / "state" / "agents.sqlite3",
+                             owner="owner", machine="node", mobe_home=resolver.mobe_home)
     try:
         assert reopened.secret_grant("worker", "model").route_required is True
     finally:
@@ -28,14 +28,14 @@ def test_old_database_upgrade_is_idempotent_and_preserves_grant(tmp_path):
     home = tmp_path / "home"
     home.mkdir(mode=0o700)
     path = tmp_path / "state" / "agents.sqlite3"
-    registry = AgentRegistry(path, owner="owner", machine="node", hyprial_home=home)
+    registry = AgentRegistry(path, owner="owner", machine="node", mobe_home=home)
     registry.create("worker")
     grant(registry)
     registry.close()
     with sqlite3.connect(path) as connection:
         connection.execute("ALTER TABLE agent_secret_grants DROP COLUMN route_required")
     for _ in range(2):
-        registry = AgentRegistry(path, owner="owner", machine="node", hyprial_home=home)
+        registry = AgentRegistry(path, owner="owner", machine="node", mobe_home=home)
         try:
             row = registry.secret_grant("worker", "model")
             assert row.route_required is False
@@ -72,7 +72,7 @@ def test_concurrent_create_only_configurations_have_one_winner(store):
     with ThreadPoolExecutor(max_workers=4) as pool:
         winners = [value for value in pool.map(save, range(8)) if value is not None]
     assert len(winners) == 1
-    path = resolver.hyprial_home / "secrets/providers/gateway.json"
+    path = resolver.mobe_home / "secrets/providers/gateway.json"
     record = json.loads(path.read_bytes())
     assert record["values"]["TOKEN"] == winners[0]
     assert record["routes"]["TOKEN"]["endpoint"] == "https://model.example/v1"
@@ -82,8 +82,8 @@ def test_concurrent_create_only_configurations_have_one_winner(store):
 @pytest.mark.parametrize("kind", ["private", "public", "symlink", "file"])
 def test_concurrent_parent_creation_requires_a_private_real_directory(store, monkeypatch, parent, kind):
     _registry, resolver = store
-    target = resolver.hyprial_home / parent
-    outside = resolver.hyprial_home.parent / "outside"
+    target = resolver.mobe_home / parent
+    outside = resolver.mobe_home.parent / "outside"
     outside.mkdir(mode=0o700)
     original = Path.mkdir
     injected = False
@@ -135,4 +135,4 @@ def test_endpoint_rejects_credential_components_and_insecure_remote(store, endpo
         resolver.configure_model_service("bad", field_name="TOKEN", value="synthetic",
                                          vendor_id="deepseek", endpoint=endpoint,
                                          protocol="openai-completions")
-    assert not (resolver.hyprial_home / "secrets/providers/bad.json").exists()
+    assert not (resolver.mobe_home / "secrets/providers/bad.json").exists()

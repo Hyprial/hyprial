@@ -7,7 +7,7 @@ import copy
 
 import pytest
 
-from hyprial.kernel import ipc_errors
+from mobe.kernel import ipc_errors
 from record_vectors import (
     AGENT, GRANT_PURPOSE, OWNER_PRIVATE, RECORD_PURPOSE, deleted_key_payload, grant_payload,
     grant_state_payload, key_payload, raw_sign, recipient_key_id,

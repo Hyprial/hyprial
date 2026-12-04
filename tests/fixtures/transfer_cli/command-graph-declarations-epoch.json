@@ -48,7 +48,7 @@
         "OptionInfo"
       ],
       [
-        "remote_hyprial",
+        "remote_mobe",
         "POSITIONAL_OR_KEYWORD",
         "<class 'str'>",
         "OptionInfo"
@@ -114,7 +114,7 @@
         "path_type": null,
         "is_flag": false,
         "flag_value": null,
-        "help": "SSH destination: [user@]<exact nodeId from this home's hyprial host list>.",
+        "help": "SSH destination: [user@]<exact nodeId from this home's mobe host list>.",
         "hidden": false
       },
       {
@@ -213,13 +213,13 @@
         "hidden": false
       },
       {
-        "name": "remote_hyprial",
+        "name": "remote_mobe",
         "kind": "TyperOption",
         "opts": [
-          "--remote-hyprial"
+          "--remote-mobe"
         ],
         "secondary_opts": [],
-        "default": "hyprial",
+        "default": "mobe",
         "required": false,
         "nargs": 1,
         "multiple": false,
@@ -228,7 +228,7 @@
         "path_type": null,
         "is_flag": false,
         "flag_value": null,
-        "help": "Remote command (default: hyprial). Non-default values are rehearsal-only and require a non-default source HYPRIAL_HOME override, e.g. 'HYPRIAL_HOME=/tmp/hyprial-tgt /home/me/transfer-p0/.venv/bin/hyprial'.",
+        "help": "Remote command (default: mobe). Non-default values are rehearsal-only and require a non-default source MOBE_HOME override, e.g. 'MOBE_HOME=/tmp/mobe-tgt /home/me/transfer-p0/.venv/bin/mobe'.",
         "hidden": false
       },
       {
@@ -266,7 +266,7 @@
         "path_type": null,
         "is_flag": false,
         "flag_value": null,
-        "help": "Worker image reference (default: hyprial-worker:<this hyprial version>).",
+        "help": "Worker image reference (default: mobe-worker:<this mobe version>).",
         "hidden": false
       },
       {
@@ -489,7 +489,7 @@
         "path_type": null,
         "is_flag": false,
         "flag_value": null,
-        "help": "Source machine id (default: HYPRIAL_NODE_ID, else the host name).",
+        "help": "Source machine id (default: MOBE_NODE_ID, else the host name).",
         "hidden": false
       },
       {
@@ -1829,7 +1829,7 @@
         "path_type": null,
         "is_flag": false,
         "flag_value": null,
-        "help": "Machine id the source records as its own (its HYPRIAL_NODE_ID or host name).  A re-registration of the same key must agree on it.",
+        "help": "Machine id the source records as its own (its MOBE_NODE_ID or host name).  A re-registration of the same key must agree on it.",
         "hidden": false
       },
       {
@@ -2014,7 +2014,7 @@
   {
     "route": "agent transfer precheck",
     "hidden": true,
-    "help": "Target-side admission check (driven by 'hyprial agent transfer' over SSH).",
+    "help": "Target-side admission check (driven by 'mobe agent transfer' over SSH).",
     "callback": "transfer_precheck",
     "signature": [
       [

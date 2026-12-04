@@ -1,4 +1,4 @@
-"""``hyprial daemon run`` stamps what it writes to stdout/stderr.
+"""``mobe daemon run`` stamps what it writes to stdout/stderr.
 
 A launchd/systemd unit redirects the daemon's own stdio into one file that
 outlives every restart.  Before this seam the file held lines such as
@@ -21,12 +21,12 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import hyprial.identity
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.daemon.commands as _daemon_commands
-import hyprial.daemon as _daemon_public
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.identity
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.commands.daemon.commands as _daemon_commands
+import mobe.daemon as _daemon_public
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 ISO_MILLISECONDS = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
 
@@ -77,26 +77,26 @@ def _isolate(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     home, state = tmp_path / "home", tmp_path / "state"
     home.mkdir(mode=0o700)
     services = _cli_get_services()
-    monkeypatch.setattr(services, "require_initialized_hyprial_home", lambda: home)
-    monkeypatch.setattr(services, "_hyprial_home", lambda: home)
+    monkeypatch.setattr(services, "require_initialized_mobe_home", lambda: home)
+    monkeypatch.setattr(services, "_mobe_home", lambda: home)
     monkeypatch.setattr(services, "_state_dir", lambda: state)
     monkeypatch.setattr(services, "_socket_path", lambda: state / "daemon.sock")
     monkeypatch.setattr(
-        hyprial.identity, "IdentityTransactionLock", _FakeIdentityTransactions
+        mobe.identity, "IdentityTransactionLock", _FakeIdentityTransactions
     )
     monkeypatch.setattr(_daemon_public, "check_native_engine", lambda: None)
 
 
 def _install_runtime(monkeypatch: pytest.MonkeyPatch, epoch: str) -> _FakeRuntime:
     runtime = _FakeRuntime(epoch)
-    import hyprial.daemon
+    import mobe.daemon
 
     class _Factory:
         @staticmethod
         def from_environment(**_kwargs: Any) -> _FakeRuntime:
             return runtime
 
-    monkeypatch.setattr(hyprial.daemon, "DaemonApplication", _Factory)
+    monkeypatch.setattr(mobe.daemon, "DaemonApplication", _Factory)
     return runtime
 
 

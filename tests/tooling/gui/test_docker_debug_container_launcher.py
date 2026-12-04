@@ -1,4 +1,4 @@
-"""The host launcher stages source but never mounts its Hyprial state."""
+"""The host launcher stages source but never mounts its mobe state."""
 
 from __future__ import annotations
 
@@ -41,11 +41,11 @@ def test_host_launcher_builds_self_contained_image_without_host_daemon_or_mounts
     run("git", "config", "user.name", "GUI test", cwd=caller)
     run("git", "remote", "add", "origin", remote.as_uri(), cwd=caller)
     (caller / "src").mkdir()
-    (caller / "src/hyprial").mkdir()
-    (caller / "src/hyprial/__init__.py").write_text("")
+    (caller / "src/mobe").mkdir()
+    (caller / "src/mobe/__init__.py").write_text("")
     (caller / "gui").mkdir()
     (caller / "gui/package-lock.json").write_text("local committed GUI\n")
-    sidecar = caller / "sidecar/hyprial-tailcat"
+    sidecar = caller / "sidecar/mobe-tailcat"
     sidecar.mkdir(parents=True)
     (sidecar / "go.mod").write_text("module example.invalid/tailcat\n")
     for name in ("pyproject.toml", "uv.lock", "VERSION", "README.md"):
@@ -73,7 +73,7 @@ def test_host_launcher_builds_self_contained_image_without_host_daemon_or_mounts
         "printf '%s\\n' \"$*\" >> \"$FAKE_DOCKER_CALLS\"\n"
         "case \"$1\" in\n"
         "  version) exit 0 ;;\n"
-        "  build) context=\"${@: -1}\"; test -f \"$context/src/hyprial/__init__.py\"; test -f \"$context/gui/package-lock.json\"; test -f \"$context/scripts/build/docker/gui-debug-container-entrypoint.sh\"; test ! -e \"$context/gui/node_modules\"; if [ \"$FAKE_SOURCE\" = acceptance ]; then test -f \"$context/sidecar/hyprial-tailcat/go.mod\"; test \"$(cat \"$context/gui/package-lock.json\")\" = 'local committed GUI'; else test \"$(cat \"$context/gui/package-lock.json\")\" = '{\"name\":\"gui\"}'; fi; exit 0 ;;\n"
+        "  build) context=\"${@: -1}\"; test -f \"$context/src/mobe/__init__.py\"; test -f \"$context/gui/package-lock.json\"; test -f \"$context/scripts/build/docker/gui-debug-container-entrypoint.sh\"; test ! -e \"$context/gui/node_modules\"; if [ \"$FAKE_SOURCE\" = acceptance ]; then test -f \"$context/sidecar/mobe-tailcat/go.mod\"; test \"$(cat \"$context/gui/package-lock.json\")\" = 'local committed GUI'; else test \"$(cat \"$context/gui/package-lock.json\")\" = '{\"name\":\"gui\"}'; fi; exit 0 ;;\n"
         "  run) echo fake-container; exit 0 ;;\n"
         "  logs) echo \"GUI_CONTAINER_READY mode=$FAKE_MODE\"; exit 0 ;;\n"
         "  cp) echo 'tmpfs files are unavailable to docker cp' >&2; exit 1 ;;\n"

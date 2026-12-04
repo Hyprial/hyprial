@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.network.tailcat import (
+from mobe.daemon.impl.network.tailcat import (
     BINARY_ENV,
     SIDECAR_BINARY_NAME,
     TAILCAT_COMMIT,
@@ -18,8 +18,8 @@ from hyprial.daemon.impl.network.tailcat import (
     sidecar_binary_path,
     verify_tailcat_sidecar,
 )
-from hyprial.daemon.impl.network.tailcat import binary as binary_module
-from hyprial.daemon.impl.network.tailcat.binary import (
+from mobe.daemon.impl.network.tailcat import binary as binary_module
+from mobe.daemon.impl.network.tailcat.binary import (
     SIDECAR_PROTOCOL_VERSION,
     wheel_binary_path,
 )
@@ -35,7 +35,7 @@ def _version_script(tmp_path: Path, *, commit: str = TAILCAT_COMMIT) -> Path:
     record = json.dumps(
         {"v": SIDECAR_PROTOCOL_VERSION, "sidecar": "0.1.0", "tailcat": commit}
     )
-    return _script(tmp_path / "hyprial-tailcat", f"echo '{record}'\n")
+    return _script(tmp_path / "mobe-tailcat", f"echo '{record}'\n")
 
 
 def test_sidecar_binary_path_is_the_conventional_bin_dir(tmp_path: Path) -> None:
@@ -68,7 +68,7 @@ def test_locate_prefers_the_explicit_environment_path(tmp_path: Path) -> None:
 
 
 def test_locate_does_not_bypass_an_explicit_but_broken_pin(tmp_path: Path) -> None:
-    """An explicit ``HYPRIAL_TAILCAT_BINARY`` is a pin, not a hint."""
+    """An explicit ``MOBE_TAILCAT_BINARY`` is a pin, not a hint."""
 
     (tmp_path / "bin").mkdir(parents=True)
     _script(tmp_path / "bin" / SIDECAR_BINARY_NAME, "exit 0\n")
@@ -88,8 +88,8 @@ def test_wheel_binary_path_sits_under_the_package_root(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("platform_name", "expected_name", "mode"),
     [
-        ("win32", "hyprial-tailcat.exe", 0o644),
-        ("linux", "hyprial-tailcat", 0o755),
+        ("win32", "mobe-tailcat.exe", 0o644),
+        ("linux", "mobe-tailcat", 0o755),
     ],
 )
 @pytest.mark.parametrize("source", ["wheel", "home"])
@@ -129,7 +129,7 @@ def test_locate_uses_the_platform_binary_name_for_both_install_locations(
 def test_locate_prefers_the_wheel_copy_over_home_bin(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A wheel install outranks a stale ``$HYPRIAL_HOME/bin`` copy."""
+    """A wheel install outranks a stale ``$MOBE_HOME/bin`` copy."""
 
     (tmp_path / "bin").mkdir(parents=True)
     installed = _script(tmp_path / "bin" / SIDECAR_BINARY_NAME, "exit 0\n")
@@ -166,7 +166,7 @@ def test_locate_missing_is_loud(tmp_path: Path, environ: dict[str, str]) -> None
 
 
 def test_locate_refuses_a_non_executable_candidate(tmp_path: Path) -> None:
-    plain = tmp_path / "hyprial-tailcat"
+    plain = tmp_path / "mobe-tailcat"
     plain.write_text("not executable", encoding="utf-8")
     with pytest.raises(TailcatSidecarError) as raised:
         locate_tailcat_sidecar(tmp_path, {BINARY_ENV: str(plain)})
@@ -192,14 +192,14 @@ def test_verify_rejects_a_different_tailcat_commit(tmp_path: Path) -> None:
 
 
 def test_verify_rejects_non_json_output(tmp_path: Path) -> None:
-    binary = _script(tmp_path / "hyprial-tailcat", "echo 'not json'\n")
+    binary = _script(tmp_path / "mobe-tailcat", "echo 'not json'\n")
     with pytest.raises(TailcatSidecarError) as raised:
         verify_tailcat_sidecar(tmp_path, {BINARY_ENV: str(binary)})
     assert raised.value.code == "SIDECAR_INVALID"
 
 
 def test_verify_rejects_a_nonzero_version_exit(tmp_path: Path) -> None:
-    binary = _script(tmp_path / "hyprial-tailcat", "exit 1\n")
+    binary = _script(tmp_path / "mobe-tailcat", "exit 1\n")
     with pytest.raises(TailcatSidecarError) as raised:
         verify_tailcat_sidecar(tmp_path, {BINARY_ENV: str(binary)})
     assert raised.value.code == "SIDECAR_INVALID"
@@ -208,7 +208,7 @@ def test_verify_rejects_a_nonzero_version_exit(tmp_path: Path) -> None:
 @pytest.mark.parametrize('version', [2, 5, 6, float(SIDECAR_PROTOCOL_VERSION)])
 def test_verify_rejects_a_protocol_version_mismatch(tmp_path: Path, version) -> None:
     record = json.dumps({"v": version, "sidecar": "0.1.0", "tailcat": TAILCAT_COMMIT})
-    binary = _script(tmp_path / "hyprial-tailcat", f"echo '{record}'\n")
+    binary = _script(tmp_path / "mobe-tailcat", f"echo '{record}'\n")
     with pytest.raises(TailcatSidecarError) as raised:
         verify_tailcat_sidecar(tmp_path, {BINARY_ENV: str(binary)})
     assert raised.value.code == "SIDECAR_INVALID"

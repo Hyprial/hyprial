@@ -16,13 +16,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.daemon.impl.application.onboarding.bootstrap import wire as wire_module
-from hyprial.daemon.impl.application.onboarding.lifecycle import (
+from mobe.daemon.impl.application.onboarding.bootstrap import wire as wire_module
+from mobe.daemon.impl.application.onboarding.lifecycle import (
     ownerless as ownerless_lifecycle,
 )
-from hyprial.daemon.impl.request_catalog.onboarding import CallContext
-from hyprial.identity import LogoutError, LogoutPartialRemoval
-from hyprial.kernel import RequestPortError, daemon_request_once, ipc_errors
+from mobe.daemon.impl.request_catalog.onboarding import CallContext
+from mobe.identity import LogoutError, LogoutPartialRemoval
+from mobe.kernel import RequestPortError, daemon_request_once, ipc_errors
 
 from tests.daemon.onboarding.wire.wire_support import OWNER
 
@@ -95,7 +95,7 @@ def test_a_refused_bootstrap_logout_preserves_the_login(open_wire, params):
 def test_a_bootstrap_logout_removal_failure_is_durable_and_never_replayed(
     open_wire, monkeypatch, partial
 ):
-    from hyprial.daemon.impl.onboarding import runtime as runtime_module
+    from mobe.daemon.impl.onboarding import runtime as runtime_module
 
     running = open_wire()
     _authenticate(running, "ported-login-0000003")

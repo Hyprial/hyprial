@@ -1,6 +1,6 @@
 # Decisions (phase D, package T3, 2026-11-25):
 # - The runtime is ``OrgFsRuntime`` (built directly, independent of
-#   ``HYPRIAL_ORGFS_IMPL``); a space's files are the design §2.1 layout, so the
+#   ``MOBE_ORGFS_IMPL``); a space's files are the design §2.1 layout, so the
 #   "store files" whose descriptors must be released are every file under the
 #   space directory plus the blob reference database, and the file that proves
 #   a refused purge left the space alone is ``space.json``.
@@ -14,10 +14,10 @@ import threading
 
 import pytest
 
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.daemon.impl.orgfs.composition import space_purge as space_purge_module
-from hyprial.daemon.impl.orgfs.composition.state import OrgFsRuntime
-from hyprial.kernel import link_directory
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.daemon.impl.orgfs.composition import space_purge as space_purge_module
+from mobe.daemon.impl.orgfs.composition.state import OrgFsRuntime
+from mobe.kernel import link_directory
 
 
 OWNER = "user:owner"

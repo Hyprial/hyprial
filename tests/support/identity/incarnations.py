@@ -19,7 +19,7 @@ from typing import Any
 def rotate_incarnation(app: Any, name: str) -> Any:
     """Give ``name`` a new incarnation and return the rotated record."""
 
-    from hyprial.identity.impl.agents.actor._base import _refresh_projection
+    from mobe.identity.impl.agents.actor._base import _refresh_projection
 
     actor = app._agent_session_domains.agent
     rotated = actor._registry.rotate_secret_authority(name)

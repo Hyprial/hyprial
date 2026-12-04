@@ -18,17 +18,17 @@ from typing import Any
 
 import pytest
 
-import hyprial.daemon.impl.composition.cells.wiring as cell_wiring
-from hyprial.daemon.impl.cells.codec import decode, encode
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.daemon.impl.composition.conversations import compose_conversation_recorder
-from hyprial.daemon.impl.composition.delivery_params import bind_body_retention_params
-from hyprial.daemon.impl.conversations import ConversationRecorder
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.daemon.impl.orgfs.api import OrgFsError
-from hyprial.identity import org_space_name
-from hyprial.kernel import subject_cell_id
-from hyprial.kernel.impl.log import Logger
+import mobe.daemon.impl.composition.cells.wiring as cell_wiring
+from mobe.daemon.impl.cells.codec import decode, encode
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
+from mobe.daemon.impl.composition.delivery_params import bind_body_retention_params
+from mobe.daemon.impl.conversations import ConversationRecorder
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.identity import org_space_name
+from mobe.kernel import subject_cell_id
+from mobe.kernel.impl.log import Logger
 from tests.daemon.conversations.conversation_support import OWNER_PRINCIPAL, FlakyOrgFs
 from tests.support.golden.app import ALPHA, BETA, GAMMA, ORG, SESSIONS, GoldenDaemon
 from tests.support.orgfs_fakes.app import join_test_org
@@ -156,7 +156,7 @@ def skip_compose_backoff(app: Any) -> None:
 class OrgCellDocs:
     """Cell documents written by hand into the org directory space on OrgFS.
 
-    This is the owner's data path in phase A: a ``hyprial-cell/v1`` document
+    This is the owner's data path in phase A: a ``mobe-cell/v1`` document
     at ``cells/<kind>/<c.id>.json`` in the ``group-<org>`` space, authored as
     the local OrgFS principal.  Nothing goes through ``CellRuntime``; the
     runtime only sees what its OrgFS scan reads back.

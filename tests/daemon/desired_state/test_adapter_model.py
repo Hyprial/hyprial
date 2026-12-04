@@ -3,13 +3,13 @@ import json
 
 import pytest
 
-from hyprial.daemon.impl.adapters.spec import (
+from mobe.daemon.impl.adapters.spec import (
     ADAPTER_PROVIDERS,
     DEFAULT_ADAPTER_PROVIDER,
     AdapterSpec,
 )
-from hyprial.daemon.impl.desired_state import DesiredState, DesiredStateStore
-from hyprial.kernel import DECLARED_HARNESSES, DesiredStateError
+from mobe.daemon.impl.desired_state import DesiredState, DesiredStateStore
+from mobe.kernel import DECLARED_HARNESSES, DesiredStateError
 
 
 def legacy_document(version=1):

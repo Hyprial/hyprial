@@ -6,25 +6,25 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from hyprial.daemon.impl.cells.actor import (
+from mobe.daemon.impl.cells.actor import (
     CellActorRegistry,
     CellActorState,
     headless_admission,
 )
-from hyprial.daemon.impl.cells.actor.actor import CellActorCore, mint_epoch
-from hyprial.daemon.impl.cells.model import (
+from mobe.daemon.impl.cells.actor.actor import CellActorCore, mint_epoch
+from mobe.daemon.impl.cells.model import (
     Cell,
     CellBinding,
     CellMember,
     CellPermissions,
     CellScope,
 )
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.daemon.impl.composition.actors import ActorHostRegistry
-from hyprial.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
-from hyprial.daemon.impl.orgfs import LocalOrgFs
-from hyprial.identity import org_space_name
-from hyprial.kernel import keyed_cell_id
+from mobe.daemon.impl.cells.ports import CellSpec
+from mobe.daemon.impl.composition.actors import ActorHostRegistry
+from mobe.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
+from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.identity import org_space_name
+from mobe.kernel import keyed_cell_id
 from tests.daemon.cells.actor.actor_support import Clock, host as actor_host, wait_until
 from tests.daemon.cells.actor.test_registry import Runtime
 from tests.daemon.cells.runtime.cell_runtime_support import (
@@ -156,7 +156,7 @@ def test_composition_wiring_attaches_only_local_authority_org_cells(tmp_path: Pa
     space = fs.create_space(org_space_name(ORG))
     app = SimpleNamespace(
         state_dir=tmp_path / "state",
-        hyprial_home=tmp_path / "home",
+        mobe_home=tmp_path / "home",
         owner="alice",
         user_id=uid_for("user:alice"),
         user_issuer="https://login.example.com",

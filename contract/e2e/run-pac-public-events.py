@@ -29,11 +29,11 @@ from pathlib import Path
 # lives next to this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _daemon_runner import IsolatedDaemon, hyprial_executable, sanitized_env, short_temp_root
-from hyprial.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
-from hyprial.daemon.impl.pac.graphs.reactor import PacReactor
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
-from hyprial.daemon.impl.inbox.contracts.summary import summary_from_text
+from _daemon_runner import IsolatedDaemon, mobe_executable, sanitized_env, short_temp_root
+from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
+from mobe.daemon.impl.pac.graphs.reactor import PacReactor
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.inbox.contracts.summary import summary_from_text
 
 CLIENT_PATH = Path(__file__).resolve().parents[1] / "pac" / "events" / "client.py"
 spec = importlib.util.spec_from_file_location("public_pac_client", CLIENT_PATH)
@@ -143,7 +143,7 @@ def sync_consumer_snapshot(client, consumer, graph):
 def assert_isolated_daemon(daemon):
     """Pin the production-machine safety contract at the real daemon boundary."""
 
-    assert daemon.env["HYPRIAL_PEER_DISCOVERY"] == "0"
+    assert daemon.env["MOBE_PEER_DISCOVERY"] == "0"
     events = [
         json.loads(line)
         for line in (daemon.root / "state" / "logs" / "daemon.jsonl")
@@ -223,7 +223,7 @@ def legacy_boundaries(executable):
     with tempfile.TemporaryDirectory(prefix="pac020old-", dir=short_temp_root()) as tmp:
         daemon = IsolatedDaemon(executable, Path(tmp), "pac020old")
         daemon.env = sanitized_env(daemon.env)
-        daemon.env["HYPRIAL_OWNER"] = "fixture-owner"
+        daemon.env["MOBE_OWNER"] = "fixture-owner"
         client = Client(str(executable), daemon.env)
         try:
             daemon.start()
@@ -298,7 +298,7 @@ def legacy_boundaries(executable):
 
 
 def main() -> int:
-    executable = hyprial_executable()
+    executable = mobe_executable()
     with tempfile.TemporaryDirectory(prefix="pac020c-", dir=short_temp_root()) as tmp:
         daemon = IsolatedDaemon(executable, Path(tmp), "pac020c")
         daemon.env = sanitized_env(daemon.env)
@@ -357,14 +357,14 @@ def main() -> int:
                             "sessionRef": fence_ref,
                             "source": "claude-channel",
                             "cwd": str(daemon.root),
-                            "command": ["hyprial-e2e-fence-sim", "--actor", sink],
+                            "command": ["mobe-e2e-fence-sim", "--actor", sink],
                         },
                     )
                     assert isinstance(result, dict), result
                 return Client(str(executable), {
                     **daemon.env,
-                    "HYPRIAL_WORKER_ACTOR": sink,
-                    "HYPRIAL_WORKER_SESSION_REF": fence_ref,
+                    "MOBE_WORKER_ACTOR": sink,
+                    "MOBE_WORKER_SESSION_REF": fence_ref,
                 })
 
             graph, version = fixture_graph(database, name="public-e2e", owner=human)

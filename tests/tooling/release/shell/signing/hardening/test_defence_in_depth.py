@@ -29,7 +29,7 @@ from tests.tooling.release.shell.signing.bundle.bundle_fakes import VERSION, Ben
 from tests.tooling.release.shell.support import load
 
 sign_bundle = load("sign_bundle")
-DMG = f"HyprialOS_{VERSION}_aarch64-signed.dmg"
+DMG = f"mobe_{VERSION}_aarch64-signed.dmg"
 
 
 @pytest.fixture
@@ -92,7 +92,7 @@ def test_a_failing_test_signature_stops_before_any_real_signature(bench: Bench) 
 def test_the_test_tool_path_is_the_first_line_of_build_info(bench: Bench) -> None:
     assert sign_bundle.main(bench.argv()) == 0
     first = (bench.out / "BUILD-INFO.txt").read_text(encoding="utf-8").splitlines()[0]
-    assert first == "TEST TOOLS (HYPRIAL_SIGN_BUNDLE_TOOL_PATH set): NOT a release"
+    assert first == "TEST TOOLS (MOBE_SIGN_BUNDLE_TOOL_PATH set): NOT a release"
 
 
 @pytest.mark.parametrize("case", ["out-under-evidence", "root-parent-under-out", "root-parent-under-unfinished"])

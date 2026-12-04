@@ -71,7 +71,7 @@ export function AccountStep({
         <StepActions
           model={{
             kind: 'single',
-            primary: { label: '登录 Hyprial', onClick: onSubmit, disabled: accountBusy },
+            primary: { label: '登录 mobe', onClick: onSubmit, disabled: accountBusy },
           }}
         />
       )}

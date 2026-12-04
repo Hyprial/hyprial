@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hyprial.identity.impl.device.client import mtls
-from hyprial.identity.interface import TransportCredentialError, load_client_tls_material
+from mobe.identity.impl.device.client import mtls
+from mobe.identity.interface import TransportCredentialError, load_client_tls_material
 
 from . import support as s
 

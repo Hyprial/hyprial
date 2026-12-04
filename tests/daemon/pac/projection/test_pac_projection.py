@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.daemon.impl.pac.graphs.projection import Projection, ProjectionState, fold_event, restate
-from hyprial.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.daemon.impl.pac.graphs.projection import Projection, ProjectionState, fold_event, restate
+from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
 from tests.support.pac.builders import build_allen_graph, principal_uri
 
 
@@ -25,7 +25,7 @@ def allen_flow(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
     state = tmp_path / "state"
     state.mkdir()
-    monkeypatch.setenv("HYPRIAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MOBE_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("HARNESS_STATE_DIR", raising=False)
     (tmp_path / "home").mkdir(exist_ok=True)
     store, graph_id = build_allen_graph(state)
@@ -125,7 +125,7 @@ def test_projection_is_strictly_read_only(allen_flow, tmp_path: Path) -> None:
     if wal_before is not None:
         assert hashlib.sha256(wal.read_bytes()).hexdigest() == wal_before
     # the read-only connection itself refuses to write
-    from hyprial.daemon.impl.pac.storage.store import connect
+    from mobe.daemon.impl.pac.storage.store import connect
 
     connection = connect(database, read_only=True)
     try:
@@ -151,8 +151,8 @@ def test_incremental_fold_equals_full_snapshot(allen_flow) -> None:
         if not changes["events"]:
             break
         if structure is None or changes["version"] != structure["version"]:
-            from hyprial.daemon.impl.pac.graphs.projection import _load_structure
-            from hyprial.daemon.impl.pac.storage.store import connect
+            from mobe.daemon.impl.pac.graphs.projection import _load_structure
+            from mobe.daemon.impl.pac.storage.store import connect
 
             connection = connect(store.path, read_only=True)
             try:

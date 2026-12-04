@@ -6,8 +6,8 @@ from pathlib import Path
 import sqlite3
 from tests.support.pac.migrations import strip_tick_v19
 
-from hyprial.daemon.impl.pac.contracts.workflow import WorkflowNode, WorkflowSpec
-from hyprial.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.daemon.impl.pac.contracts.workflow import WorkflowNode, WorkflowSpec
+from mobe.daemon.impl.pac.storage.store import PacGraphStore
 
 
 USER = "user:test"

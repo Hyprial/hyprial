@@ -5,15 +5,15 @@ from __future__ import annotations
 from tests.support.agent_destroy import destroy_agent
 from pathlib import Path
 import pytest
-import hyprial.identity.impl.agents.addressing as addressing
-import hyprial.identity.impl.agents.home.provisioner as agent_home_module
-from hyprial.identity.impl.agents import (
+import mobe.identity.impl.agents.addressing as addressing
+import mobe.identity.impl.agents.home.provisioner as agent_home_module
+from mobe.identity.impl.agents import (
     AgentRegistry,
 )
-from hyprial.daemon.impl.application import DaemonRequestError
-from hyprial.kernel import HarnessLaunchSpec
-from hyprial.daemon.impl.configuration.identity import normalize_agent_recipient
-from hyprial.daemon.impl.inbox import (
+from mobe.daemon.impl.application import DaemonRequestError
+from mobe.kernel import HarnessLaunchSpec
+from mobe.daemon.impl.configuration.identity import normalize_agent_recipient
+from mobe.daemon.impl.inbox import (
     InboxService,
     MemoryDeliveryTransport,
 )
@@ -454,7 +454,7 @@ def test_compensation_releases_the_binding_exactly(tmp_path: Path) -> None:
 def test_initial_unknown_carrier_state_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import hyprial.daemon.impl.mcp.channel.ownership as ownership
+    import mobe.daemon.impl.mcp.channel.ownership as ownership
 
     app = application(tmp_path)
     app.handle(
@@ -501,7 +501,7 @@ def test_gc_destroy_of_a_same_name_replacement_is_refused_with_the_switch_off(
     tmp_path, monkeypatch
 ):
     """Name-form minting still lets a name be reused; the recheck refuses it."""
-    import hyprial.identity.impl.agents.addressing as addressing
+    import mobe.identity.impl.agents.addressing as addressing
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", False)
     app = application(tmp_path)
@@ -534,7 +534,7 @@ def test_gc_destroy_of_a_vanished_incarnation_fails_and_releases_its_reservation
     """An incarnation destroyed between the GC scan and the reservation is
     AGENT_NOT_FOUND, as published; the reservation is still released once
     (integrator decision D15)."""
-    import hyprial.identity.impl.agents.addressing as addressing
+    import mobe.identity.impl.agents.addressing as addressing
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", minting)
     app = application(tmp_path)

@@ -11,10 +11,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from hyprial.daemon.impl.cells.codec import encode
-from hyprial.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from hyprial.daemon.impl.cells.ports import CellSpec
-from hyprial.kernel import keyed_cell_id, subject_cell_id
+from mobe.daemon.impl.cells.codec import encode
+from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.daemon.impl.cells.ports import CellSpec
+from mobe.kernel import keyed_cell_id, subject_cell_id
 
 from tests.daemon.cells.runtime.cell_runtime_support import (
     ALICE,

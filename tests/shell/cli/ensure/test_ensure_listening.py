@@ -12,16 +12,16 @@ import json
 import pytest
 import typer
 
-from hyprial.kernel import ipc_errors
-from hyprial.shell.impl.cli.commands.common import support
-from hyprial.shell.impl.cli.output import json_failure
+from mobe.kernel import ipc_errors
+from mobe.shell.impl.cli.commands.common import support
+from mobe.shell.impl.cli.output import json_failure
 
 from .conftest import unavailable
 
 
 @pytest.fixture(autouse=True)
 def _autostart_allowed(monkeypatch):
-    monkeypatch.delenv("HYPRIAL_DAEMON_AUTOSTART", raising=False)
+    monkeypatch.delenv("MOBE_DAEMON_AUTOSTART", raising=False)
 
 
 def _run(env, method="agent.list", json_output=True, **kwargs):
@@ -156,7 +156,7 @@ def test_ensure_daemon_false_output_is_exactly_the_unchanged_failure(ensure_env,
 
 
 def test_the_opt_out_output_is_exactly_the_unchanged_failure(ensure_env, capsys, monkeypatch):
-    monkeypatch.setenv("HYPRIAL_DAEMON_AUTOSTART", "0")
+    monkeypatch.setenv("MOBE_DAEMON_AUTOSTART", "0")
 
     captured = _absent_output(ensure_env, capsys)
 
@@ -165,7 +165,7 @@ def test_the_opt_out_output_is_exactly_the_unchanged_failure(ensure_env, capsys,
 
 
 def test_the_opt_out_human_output_is_unchanged(ensure_env, capsys, monkeypatch):
-    monkeypatch.setenv("HYPRIAL_DAEMON_AUTOSTART", "0")
+    monkeypatch.setenv("MOBE_DAEMON_AUTOSTART", "0")
     ensure_env.script = [unavailable()]
 
     captured = _fails(ensure_env, capsys, json_output=False)
@@ -177,9 +177,9 @@ def test_the_opt_out_human_output_is_unchanged(ensure_env, capsys, monkeypatch):
 @pytest.mark.parametrize(
     "environment",
     [
-        {"HYPRIAL_WORKER_ACTOR": "agent://example/worker", "HYPRIAL_WORKER_SESSION_REF": "session-1"},
-        {"HYPRIAL_WORKER_ACTOR": "agent://example/worker"},
-        {"HYPRIAL_MANAGED_WORKER": "1"},
+        {"MOBE_WORKER_ACTOR": "agent://example/worker", "MOBE_WORKER_SESSION_REF": "session-1"},
+        {"MOBE_WORKER_ACTOR": "agent://example/worker"},
+        {"MOBE_MANAGED_WORKER": "1"},
     ],
     ids=["bound", "partial-actor", "partial-marker"],
 )

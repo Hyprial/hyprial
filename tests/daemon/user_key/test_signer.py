@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-import hyprial.daemon as daemon
-import hyprial.identity as identity
+import mobe.daemon as daemon
+import mobe.identity as identity
 
 
 def surfaces():
@@ -30,7 +30,7 @@ def setup(tmp_path, *, bound=True, enabled=True):
         record = json.loads(path.read_text())
         record["state"] = "bound"
         path.write_text(json.dumps(record))
-    purpose = core.Purpose("test.fixture.v1", "hyprial-user-op-v1", "test-fixture",
+    purpose = core.Purpose("test.fixture.v1", "mobe-user-op-v1", "test-fixture",
                            frozenset({"owner", "org", "target", "issuedAtMs"}))
     clock = [1000.0]
 

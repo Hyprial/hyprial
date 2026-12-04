@@ -175,7 +175,7 @@ def test_the_listing_shows_updated_at(world: World) -> None:
 
 
 def test_a_document_written_without_updated_at_reads_as_never_updated() -> None:
-    from hyprial.daemon.impl.service_grants.models import ServiceGrant
+    from mobe.daemon.impl.service_grants.models import ServiceGrant
 
     record = {
         "schemaVersion": 1,

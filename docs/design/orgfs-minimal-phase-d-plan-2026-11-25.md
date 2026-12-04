@@ -5,7 +5,7 @@
 冲突或设计未覆盖之处列在 §6，不在本文里自行变通。
 
 基线：分支 `design/orgfs-phase-d-plan`，已合入 `intg/orgfs-minimal` 的 `9ce104fe73`（C1–C5 已在树内）。
-路径相对仓库根；`orgfs/` 指 `src/hyprial/daemon/impl/orgfs/`，表中省略该前缀。证据等级：**[码]** 读代码确认；
+路径相对仓库根；`orgfs/` 指 `src/mobe/daemon/impl/orgfs/`，表中省略该前缀。证据等级：**[码]** 读代码确认；
 **[推]** 推断；**[报]** 取自阶段 A / C 报告、本人没有复核。
 
 ## 0. 读了什么、没读什么
@@ -393,7 +393,7 @@ D0 的验收是“`tests/daemon/orgfs` 全目录与基线逐条相同”，它�
 第 2 步把它换成“`StateImpl` 尚未接好的工厂方法抛 `NotImplementedError` 时该用例 xfail（非 strict，`raises=NotImplementedError`）”，
 第 3 步工厂全部接好后删掉这个标记。这样第 2、3 步之间的集成分支上 `state` 参数既不是全红也不被跳过。
 
-演练开关：`docs.py` 与 `runtime.py` 末尾各加一个仅测试用的名字选择（环境变量 `HYPRIAL_ORGFS_IMPL=state` 时把
+演练开关：`docs.py` 与 `runtime.py` 末尾各加一个仅测试用的名字选择（环境变量 `MOBE_ORGFS_IMPL=state` 时把
 `LocalOrgFs` / `OrgFsRuntime` 绑定到新类）。它只在第 3–8 步存在，第 8 步删除；默认值是 legacy，不进任何发布物。
 改写后的测试在第 5 步直接导入新类并取别名，第 8 步用一次机械替换改回正式名字。
 
@@ -405,7 +405,7 @@ D0 的验收是“`tests/daemon/orgfs` 全目录与基线逐条相同”，它�
 
 | 包 | 分支 | 目标 | 独占的文件 | 依赖 | 验收 | 改动量 |
 | --- | --- | --- | --- | --- | --- | --- |
-| P0 | `chore/orgfs-phase-d-prereq` | 错误码登记；`BlobStore.unpin`；提交时钟条件化 | `src/hyprial/error/codes.py`、`kernel/impl/contracts/daemon/ipc_errors.py`、`orgfs/state/interface.py`（改为从错误码表导入）、`orgfs/storage/blobs.py`、`storage/blob_authority.py`、`orgfs/membership/authorship.py`、`orgfs/sync/blobs.py`（改用 `unpin`）及各自测试 | 无 | `tests/daemon/orgfs/{state,membership,sync,blobs}`、`tests/daemon/ipc/error`；因为动了 `src/hyprial/`，跑全量与 ruff | +150 / -30 |
+| P0 | `chore/orgfs-phase-d-prereq` | 错误码登记；`BlobStore.unpin`；提交时钟条件化 | `src/mobe/error/codes.py`、`kernel/impl/contracts/daemon/ipc_errors.py`、`orgfs/state/interface.py`（改为从错误码表导入）、`orgfs/storage/blobs.py`、`storage/blob_authority.py`、`orgfs/membership/authorship.py`、`orgfs/sync/blobs.py`（改用 `unpin`）及各自测试 | 无 | `tests/daemon/orgfs/{state,membership,sync,blobs}`、`tests/daemon/ipc/error`；因为动了 `src/mobe/`，跑全量与 ruff | +150 / -30 |
 | D0 | `refactor/orgfs-facade-hooks` | §3.3 的钩子重构，旧行为不变 | `orgfs/document/{projection,effects,model}.py`、`document/operations/{spaces,content,tree}.py`、`composition/directory.py` | P0 | `tests/daemon/orgfs -n 4` 与基线逐条相同；两个结构门（`projection.py`、`model.py`、`directory.py` 只能净减行）| ±400，净减 |
 | D1 | `feat/orgfs-commit-coordinator` | §2 的协调者与 `StateOrgFs` | `orgfs/document/coordinator/*`（新）、`tests/daemon/orgfs/coordinator/*`（新）、`tests/daemon/orgfs/contracts/{conftest.py,support/factory.py}` | D0 | 契约中只经 `make_facade` 的用例在 `state` 上 PASS；新增单元测试覆盖注册表淘汰与 pin、导出即换实例、`StateStoreBroken` 重开、观察到行消失、frontier 修正的终止 | +1800 |
 | D2 | `feat/orgfs-state-runtime` | `StateOrgFsRuntime`、启动扫描、`SpaceSyncHost` 装配、join、`await_content`、关闭顺序；演练开关 | `orgfs/composition/state/*`（新）、`orgfs/docs.py`、`orgfs/runtime.py`（仅开关）、`tests/daemon/orgfs/scaling_state/conftest.py`；**接手** `contracts/support/factory.py` 与 `conftest.py` | D1 | 140 条契约在 `state` 上 PASS（1 条已知问题两边 xfail）；C6 规模测试换 `FileStateStore` 后 PASS；启动遇旧布局目录只拒绝该空间的新测试 | +1200 |
@@ -418,7 +418,7 @@ D0 的验收是“`tests/daemon/orgfs` 全目录与基线逐条相同”，它�
 | D4b | `feat/orgfs-surface-minimal` | `remove(permanent=)`、`restore` 去 `version`、`status` 新字段的请求、CLI（`fs rm --permanent`、`fs trash restore`、`fs space status`）、MCP、线路 schema | **接手** D4a 的同一批文件；另加 `request_catalog/org/orgfs/wire.py` | S | `tests/daemon/ipc/contracts/org`、`tests/shell/cli`、`tests/integration/orgfs/commands` | +300 / -200 |
 | O | `refactor/org-callers-state-status` | `org.network` 去 `parkedCommits`（C5 报告 §7 的清单）；`org.fetch` 的节点来源改由设备记录；`cell_actor` 三处桩的复核 | `daemon/impl/org/network/directory.py`、`org/network/status/view.py`、`org/orgfs_migration.py`、`request_catalog/org/{network_specs.py,management_examples/examples.py}`、`tests/daemon/org/network/status/`、`tests/daemon/org/cell_actor/` 相关文件 | S | `tests/daemon/org`、`organizations`、`ipc/contracts/org` | +150 / -200 |
 | G | `feat/gui-orgfs-minimal` | 文件夹恢复改接新 `restore`（去掉 `ORG_FOLDER_RESTORE_UNSUPPORTED`，`live-source.ts:874`、`dev/org/fixture-gateway.ts:659`）；`status` 新字段；`copy.ts:83` 文案；`listTrash` 的 `limit` | `gui/src/features/org/**`（**接手** D4a 动过的两个文件）、`gui/src/dev/org/**`、`gui/tests/modules/dev04/*` | D4b 合入且集成者已重生客户端 | GUI 单套界面规则与 UI 交接模板；`tsc --noEmit`、模块边界、请求路径门、mock 来源门、相关测试；真实 daemon 加浏览器的文件夹恢复验收，不能做则报 BLOCKED | ±300 |
-| E | 集成者 | 生成物重生；`docs/guides/migration-orgfs-minimal.md`；known-problems（设计点名的各项与 §6 中决定不修的）；skill（`hyprial-e2e`、`hyprial-ops`）；CHANGELOG；`tests/daemon/orgfs/addressing/test_orgfs_uri.py` 的错误码扫描范围扩到新包 | 生成物与文档 | 全部 | 计划 §6 阶段门 | — |
+| E | 集成者 | 生成物重生；`docs/guides/migration-orgfs-minimal.md`；known-problems（设计点名的各项与 §6 中决定不修的）；skill（`mobe-e2e`、`mobe-ops`）；CHANGELOG；`tests/daemon/orgfs/addressing/test_orgfs_uri.py` 的错误码扫描范围扩到新包 | 生成物与文档 | 全部 | 计划 §6 阶段门 | — |
 
 顺序：P0 → D0 → D1 → D2 →（T1 ∥ T2 ∥ T3 ∥ V）→ S →（D4b → G）∥ O → E。D4a 与 D0–D2 并行，须在 S 之前合入。
 同时存活的写代码 agent 最多 3 个（T1–T3 阶段），其余阶段是 1–2 个。
@@ -498,7 +498,7 @@ D0 的验收是“`tests/daemon/orgfs` 全目录与基线逐条相同”，它�
 | R16 | `sync/interface.py:113-120` | `outcome_kind` 按属性识别准入结果。协调者若返回别的带 `code` 属性的对象（例如把异常当返回值）会被当成 `Rejected` | P0 或 D2 把它改成 `isinstance`（设计 §8 待办）|
 | R17 | `tests/daemon/orgfs/contracts/conftest.py:30-34`；设计 §8 | 设计说接入时“去掉 `state` 参数的预期失败标记”。按原样做，D1 与 D2 之间集成分支上 `state` 参数会有一批必然失败的用例 | §3.4 的两段式改法 |
 | R18 | 设计 §3.1；C4 报告 §6 | `multinode/test_remote_admission.py::test_writes_of_a_member_demoted_while_apart_do_not_change_the_owner` 在两个实现上都要保持 strict xfail。C4 目前只用 `legacy_xfail` 标了 legacy | D2 把它改成对两个参数都 strict xfail，原因写设计 §3.1 |
-| R19 | `orgfs/` 根、`composition/`、`state/`、`membership/`、`sync/`、`storage/`、`network/` | 这七个目录都已是 7 个文件。`StoreError`、`document_file_stem` 在包 S 之前没有可以搬去的现成位置 | 这两个名字在包 S 里、删除 `storage/replica*` 腾出名额之后搬进 `storage/` 的新文件；`supplier_health.py` 依赖的常量搬进它自己。`src/hyprial/error/` 按仓库规则将来收纳异常类型，但那是另一件事 |
+| R19 | `orgfs/` 根、`composition/`、`state/`、`membership/`、`sync/`、`storage/`、`network/` | 这七个目录都已是 7 个文件。`StoreError`、`document_file_stem` 在包 S 之前没有可以搬去的现成位置 | 这两个名字在包 S 里、删除 `storage/replica*` 腾出名额之后搬进 `storage/` 的新文件；`supplier_health.py` 依赖的常量搬进它自己。`src/mobe/error/` 按仓库规则将来收纳异常类型，但那是另一件事 |
 
 设计 §4.2 第 1 版 frontier 修正不收敛的问题（C3 报告 §11.1）已由 `d5ff852cd0` 的修订解决，这里不再列；协调者按修订后的
 三条规则实现，`refSize` / `refSha256` 只在写入值等于本地向量时填写。

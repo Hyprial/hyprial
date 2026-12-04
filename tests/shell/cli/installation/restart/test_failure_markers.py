@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 import pytest
 from typer.testing import CliRunner
-from hyprial.daemon.impl.autoupdate.alert import (
+from mobe.daemon.impl.autoupdate.alert import (
     RestartProcessObservation,
     RestartProcessState,
 )
@@ -19,10 +19,10 @@ from .support import (
     _read_failure_marker,
     _start_failed_entry,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-from hyprial.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import hyprial.shell.impl.cli.commands.common.daemon_stop as _cli_owner_1
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+import mobe.shell.impl.cli.commands.common.daemon_stop as _cli_owner_1
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_restart_failure_marker_names_the_root_cause_not_only_the_symptom(
@@ -169,7 +169,7 @@ def test_restart_process_observation_preserves_all_three_pid_birth_outcomes(
     owner_status: str,
     expected: RestartProcessState,
 ) -> None:
-    from hyprial.daemon.impl.mcp.channel import ownership as channel
+    from mobe.daemon.impl.mcp.channel import ownership as channel
 
     error = _cli_get_services().CliError("DAEMON_START_TIMEOUT", "fixture timeout")
     setattr(error, "_daemon_process_pid", 44710)

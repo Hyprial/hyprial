@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hyprial.kernel import CHANNEL_PROTOCOL_VERSION, DaemonRequestError
+from mobe.kernel import CHANNEL_PROTOCOL_VERSION, DaemonRequestError
 from tests.daemon.harnesses.carrier.turns.test_turn_reports import (
     A_NAME,
     _TurnApp,
@@ -396,7 +396,7 @@ def test_gap_is_cleared_only_by_an_authoritative_refresh(tmp_path: Path) -> None
 def _open_contact_gap(app: _TurnApp, session_ref: str = SESSION) -> None:
     """Make the session owner itself record a real missed-lease gap."""
 
-    from hyprial.kernel import CHANNEL_LIVENESS_TTL_SECONDS
+    from mobe.kernel import CHANNEL_LIVENESS_TTL_SECONDS
 
     session = app.app._agent_session_domains.session
     now_ms = session._clock_ms()
@@ -462,7 +462,7 @@ def test_a_heartbeat_or_stale_contact_cannot_clear_the_gap(tmp_path: Path) -> No
         assert _facts(app).known is False
 
         # Stale contact cannot claim recovery either: age the heartbeat past TTL.
-        from hyprial.kernel import CHANNEL_LIVENESS_TTL_SECONDS
+        from mobe.kernel import CHANNEL_LIVENESS_TTL_SECONDS
 
         session = app.app._agent_session_domains.session
         runtime = session._runtime_projection
@@ -558,7 +558,7 @@ def test_heartbeat_exposes_gap_without_clearing_it(tmp_path: Path) -> None:
 def test_the_refresh_is_served_by_the_declared_request_catalog(tmp_path: Path) -> None:
     """R3: the method is a declared MethodSpec, never a legacy router branch."""
 
-    from hyprial.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
 
     assert "session.turn.refresh" in METHOD_REGISTRY
     binding = METHOD_REGISTRY.get("session.turn.refresh")

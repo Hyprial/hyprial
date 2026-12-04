@@ -5,7 +5,7 @@ import asyncio
 import httpx
 import pytest
 
-from hyprial.daemon.impl.adapters.common.transport import (
+from mobe.daemon.impl.adapters.common.transport import (
     HttpAccepted,
     HttpEffectState,
     HttpRequestPhase,

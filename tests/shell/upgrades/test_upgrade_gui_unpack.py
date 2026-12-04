@@ -1,4 +1,4 @@
-"""``hyprial daemon upgrade`` records GUI retirement without failing daemon upgrades."""
+"""``mobe daemon upgrade`` records GUI retirement without failing daemon upgrades."""
 
 from __future__ import annotations
 
@@ -8,13 +8,13 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from hyprial.shell.impl.gui import apps as gui_apps
+from mobe.shell.impl.gui import apps as gui_apps
 from tests.shell.cli.installation.restart.support import (
     _fake_upgrade,
     _locked_constraints as _locked_constraints,
 )
-from hyprial.shell.impl.cli.commands.common.root import app as _cli_root_app
-import hyprial.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_upgrade_unpacks_the_paired_gui_after_installing(

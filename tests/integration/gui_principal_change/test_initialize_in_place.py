@@ -1,7 +1,7 @@
 """Z-6c: initialize and logout rebind the host in place.
 
 Real processes on the native engine: an ownerless daemon in bootstrap and the real
-``hyprial gui`` host on the same isolated home.  Login and initialize go through the
+``mobe gui`` host on the same isolated home.  Login and initialize go through the
 host's session; the daemon promotes in place and the host keeps its pid, listener
 and origin while the view moves to a new generation that carries the owner; logout
 returns both to bootstrap the same way.  The headers of every retired generation
@@ -11,7 +11,7 @@ entry (no network issuer).
 
 from __future__ import annotations
 
-from hyprial.kernel import process_birth_identity
+from mobe.kernel import process_birth_identity
 from tests.integration.gui_daemon_first.support import (
     OWNER,
     HostGui,

@@ -2,7 +2,7 @@
 
 import pytest
 
-from hyprial.daemon.impl.cells.observability.projection import RunLedger
+from mobe.daemon.impl.cells.observability.projection import RunLedger
 from tests.daemon.harnesses.carrier.turns.test_turn_refresh import (
     CAPABILITIES,
     SESSION,

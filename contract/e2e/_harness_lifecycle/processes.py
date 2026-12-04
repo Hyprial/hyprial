@@ -232,7 +232,7 @@ def claude_cli_pids(_entry: dict[str, Any], /, owner_pid):
     so the cwd assertion must target it.  Its argv0 basename is ``claude``,
     which excludes both wrappers (their commands merely *mention*
     ``claude-agent-sdk``) and the worker's
-    ``python -m hyprial.daemon.impl.mcp.entry agent-channel``
+    ``python -m mobe.daemon.impl.mcp.entry agent-channel``
     python child.
     """
 
