@@ -4,9 +4,9 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessAdapterRegistrationProjection
-from mobe.daemon.impl.operations import management_actor
-from mobe.daemon.impl.operations.management_actor import RegistryManagementAuthority
+from mobe.core.runtime.harness.runtime.ports import HarnessAdapterRegistrationProjection
+from mobe.core.app.operations import management_actor
+from mobe.core.app.operations.management_actor import RegistryManagementAuthority
 
 
 class Harnesses:
@@ -96,8 +96,8 @@ def test_close_waits_for_an_active_file_compensation_lease(actor_host):
 def test_timed_out_failed_begin_drops_abandoned_custody_even_if_wake_is_full(
     actor_host,
 ):
-    from mobe.kernel.impl.actor_runtime import AdmissionResult
-    from mobe.daemon.impl.operations.management_actor import AbandonAdapterRemoval
+    from mobe.core.engine import AdmissionResult
+    from mobe.core.app.operations.management_actor import AbandonAdapterRemoval
 
     release = threading.Event()
     harnesses = Harnesses()

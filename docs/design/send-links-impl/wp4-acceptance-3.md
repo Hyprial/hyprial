@@ -39,7 +39,7 @@
 - 全量：`PYTHONPATH=$PWD/src uv run --extra test pytest tests/daemon tests/kernel -q` → 3 failed, 6796 passed, 5 skipped, 6 xfailed（17:14）。三条均为既有红：pi controlled_loader t04-t06；ipc cost test_four_sides_cover_a_pure_heartbeat_load；kernel test_posix_listener_keeps_request_owner_and_reserve_fd（基点代码单跑同样 1 failed，证据已列）。wait_without_polling 本次未出现。
 - check_structural_limits.py exit 0；check_module_boundaries.py exit 0；`uv run ruff check .` → All checks passed!
 - `git diff --check c6a03e83d HEAD`：src/ 与 tests/ 无输出；46 条 trailing whitespace 全在 docs/evidence/.../wp4/ 下的原始输出（rework-2-pre-existing-*.txt、rework-2-red-*.txt）与证据 md 一行。
-- `git diff c6a03e83d HEAD -- src/mobe/daemon/impl/links/ports.py` 为空。
+- `git diff c6a03e83d HEAD -- src/mobe/core/app/links/ports.py` 为空。
 - 分支未改 contract/。
 
 ## 合并就绪

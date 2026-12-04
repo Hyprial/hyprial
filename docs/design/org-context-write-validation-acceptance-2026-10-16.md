@@ -34,7 +34,7 @@ orgfs 发布还存在未校验的候选写入路径。
 
 R1，采纳状态校验缺失。
 
-位置：src/mobe/shell/impl/cli/commands/org/commands.py:65-127。
+位置：src/mobe/cli/commands/org/commands.py:65-127。
 validate 只读取正文并调用 validate_document。
 成功分支直接返回 ok:true、valid:true。
 代码未读取采纳记录或 publish-pending。
@@ -59,8 +59,8 @@ validate 只读取正文并调用 validate_document。
 
 R2，org show/status 缺采纳记录时没有回退。
 
-位置：src/mobe/daemon/impl/org/store.py:198-221、331-340。
-位置：src/mobe/shell/impl/cli/commands/org/commands.py:615-691。
+位置：src/mobe/core/domain/cells/kinds/org/store.py:198-221、331-340。
+位置：src/mobe/cli/commands/org/commands.py:615-691。
 acceptance_record 在缺记录时抛出 OrgStoreError。
 show/status 没有处理该错误并保留正文输出。
 
@@ -77,7 +77,7 @@ JSON 模式仍须维持单对象输出。
 
 R3，orgfs 候选发布漏过写前校验，盘点也未列出该写路径。
 
-位置：src/mobe/daemon/impl/org/orgfs_migration.py:172-222。
+位置：src/mobe/core/domain/cells/kinds/org/orgfs_migration.py:172-222。
 publish_accepted 直接读取已采纳槽的原始字节。
 随后调用 facade.write_text 写入 context/candidates/<user>.md。
 新建和覆盖两个分支均未调用唯一校验入口。
@@ -103,7 +103,7 @@ DaemonApplication 使用隔离 home 和 state：
 
 R4，无效 YAML 日期会穿透非抛出式校验接口。
 
-位置：src/mobe/daemon/impl/org/document.py:314-317。
+位置：src/mobe/core/domain/cells/kinds/org/document.py:314-317。
 yaml.load 只捕获 yaml.YAMLError。
 将合法正文中的 issued_at 改为 2026-99-99：
 validate_document 抛出 ValueError: month must be in 1..12。

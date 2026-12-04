@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.adapters.common.transport import (
+from mobe.core.edge.adapters.platform.common.transport import (
     NativeMediaDenied,
     NativeMediaScope,
     SealedNativeMediaAuthority,

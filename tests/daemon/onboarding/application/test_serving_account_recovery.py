@@ -10,31 +10,31 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     SERVING_PERMIT_SECONDS,
     ServingRelogin,
     classify_startup,
     observe_account,
     startup_decision,
 )
-from mobe.daemon.impl.application.onboarding.errors import (
+from mobe.core.app.application.onboarding.errors import (
     OnboardingGatewayError,
 )
-from mobe.daemon.impl.application.onboarding.service import (
+from mobe.core.app.application.onboarding.service import (
     ServingOnboardingGateway,
 )
-from mobe.daemon.impl.onboarding.operations import journal
-from mobe.daemon.impl.onboarding.operations import OperationService
-from mobe.daemon.impl.onboarding.operations.journal import (
+from mobe.core.app.onboarding.operations import journal
+from mobe.core.app.onboarding.operations import OperationService
+from mobe.core.app.onboarding.operations.journal import (
     OPERATION_STORE_CORRUPT,
     OperationReceiptError,
 )
-from mobe.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     AUTH_OPERATION_CONFLICT,
     CallContext,
     Surface,
 )
-from mobe.daemon.impl.request_catalog.onboarding.specs import (
+from mobe.core.edge.api.request_catalog.onboarding.specs import (
     REGISTRATION_UNAVAILABLE,
 )
 from mobe.identity import (

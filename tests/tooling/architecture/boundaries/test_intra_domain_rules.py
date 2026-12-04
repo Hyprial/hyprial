@@ -17,7 +17,7 @@ GATE = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = GATE
 SPEC.loader.exec_module(GATE)
 
-IMPL = "mobe.daemon.impl"
+IMPL = "mobe.core.app"
 PACKAGES = (
     "network", "delivery", "threads", "conversations", "orgfs", "cells", "cells/params",
     "cells/runtime", "composition", "inbox", "application", "application/actors", "links", "helper",
@@ -43,10 +43,10 @@ class IntraDomainRuleTests(unittest.TestCase):
             self.write(f"{base}/impl/__init__.py", "")
             self.write(f"{base}/impl/thing.py", "class Thing:\n    pass\n")
         for package in PACKAGES:
-            self.write(f"src/mobe/daemon/impl/{package}/__init__.py", "")
-            self.write(f"src/mobe/daemon/impl/{package}/leaf.py", "VALUE = 1\n")
+            self.write(f"src/mobe/core/app/{package}/__init__.py", "")
+            self.write(f"src/mobe/core/app/{package}/leaf.py", "VALUE = 1\n")
         for package in ("application/messaging", "application/messaging/delivery"):
-            self.write(f"src/mobe/daemon/impl/{package}/__init__.py", "")
+            self.write(f"src/mobe/core/app/{package}/__init__.py", "")
 
     def write(self, path, source):
         target = self.root / path
@@ -55,7 +55,7 @@ class IntraDomainRuleTests(unittest.TestCase):
         return target
 
     def module(self, package, source, name="use"):
-        self.write(f"src/mobe/daemon/impl/{package}/{name}.py", source)
+        self.write(f"src/mobe/core/app/{package}/{name}.py", source)
 
     def intra(self, report=None):
         report = report or GATE.scan(self.root)
@@ -99,7 +99,7 @@ class IntraDomainRuleTests(unittest.TestCase):
                 self.module("network", f"from {IMPL}.{forbidden}.leaf import VALUE\n")
                 rows = self.assert_rule("intra/network-isolation", forbidden)
                 self.assertEqual(rows[0]["via"], [])
-                self.assertEqual(rows[0]["path"], "src/mobe/daemon/impl/network/use.py")
+                self.assertEqual(rows[0]["path"], "src/mobe/core/edge/adapters/transport/network/use.py")
 
     def test_delivery_direct_imports_of_each_forbidden_package_fail(self):
         for forbidden in ("orgfs", "cells", "conversations"):
@@ -128,7 +128,7 @@ class IntraDomainRuleTests(unittest.TestCase):
             with self.subTest(forbidden=forbidden):
                 self.module("inbox", f"from {IMPL}.{forbidden}.leaf import VALUE\n")
                 rows = self.assert_rule("intra/inbox-isolation", forbidden)
-                self.assertEqual(rows[0]["path"], "src/mobe/daemon/impl/inbox/use.py")
+                self.assertEqual(rows[0]["path"], "src/mobe/core/domain/messaging/inbox/use.py")
 
     def test_inbox_transitive_import_through_a_neutral_module_fails(self):
         self.module("helper", f"from {IMPL}.threads.leaf import VALUE\n", name="bridge")
@@ -148,7 +148,7 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.assert_clean()
 
     def test_messaging_delivery_reaching_orgfs_through_the_application_package_fails(self):
-        self.write("src/mobe/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
+        self.write("src/mobe/core/app/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
         self.module("application/messaging/delivery", "VALUE = 1\n")
         rows = self.assert_rule("intra/messaging-delivery-isolation", "orgfs")
         self.assertEqual(rows[0]["via"][0], f"{IMPL}.application")
@@ -162,7 +162,7 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.assert_rule("intra/delivery-isolation", "cells")
 
     def test_package_init_of_a_rule_source_is_checked(self):
-        self.write("src/mobe/daemon/impl/delivery/__init__.py", f"from {IMPL}.conversations.leaf import VALUE\n")
+        self.write("src/mobe/core/domain/messaging/delivery/__init__.py", f"from {IMPL}.conversations.leaf import VALUE\n")
         rows = self.assert_rule("intra/delivery-isolation", "conversations")
         self.assertEqual(rows[0]["from"], f"{IMPL}.delivery")
 
@@ -171,23 +171,23 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.module("delivery", f"from {IMPL}.helper.bridge import VALUE\n")
         rows = self.assert_rule("intra/delivery-isolation", "orgfs")
         self.assertEqual(rows[0]["via"], [f"{IMPL}.helper.bridge", f"{IMPL}.orgfs.leaf"])
-        self.assertEqual(rows[0]["path"], "src/mobe/daemon/impl/delivery/use.py")
+        self.assertEqual(rows[0]["path"], "src/mobe/core/domain/messaging/delivery/use.py")
 
     def test_transitive_import_through_a_package_init_fails(self):
-        self.write("src/mobe/daemon/impl/helper/__init__.py", f"from {IMPL}.cells import leaf\n")
+        self.write("src/mobe/core/app/helper/__init__.py", f"from {IMPL}.cells import leaf\n")
         self.module("network", f"from {IMPL}.helper.leaf import VALUE\n")
         rows = self.assert_rule("intra/network-isolation", "cells")
         self.assertIn(f"{IMPL}.helper", rows[0]["via"])
 
     def test_transitive_composition_reexport_fails(self):
         self.module("composition", f"from {IMPL}.cells.params.leaf import VALUE as cell_params\n", name="glue")
-        self.write("src/mobe/daemon/impl/composition/__init__.py", "from .glue import cell_params\n")
+        self.write("src/mobe/core/app/composition/__init__.py", "from .glue import cell_params\n")
         self.module("delivery", f"from {IMPL}.composition import cell_params\n")
         self.assert_rule("intra/delivery-isolation", "cells")
 
     def test_lazy_facade_reexport_is_resolved_to_its_provider(self):
         self.write("src/mobe/daemon/interface.py", """
-            _FACADE_EXPORTS = {'Thing': 'mobe.daemon.impl.thing', 'CellThing': 'mobe.daemon.impl.cells.leaf'}
+            _FACADE_EXPORTS = {'Thing': 'mobe.core.app.thing', 'CellThing': 'mobe.core.domain.cells.leaf'}
             def __getattr__(name: str):
                 try:
                     module_path = _FACADE_EXPORTS[name]
@@ -200,7 +200,7 @@ class IntraDomainRuleTests(unittest.TestCase):
             __all__ = ['Thing', 'CellThing']
         """)
         self.write("src/mobe/daemon/__init__.py", "from .interface import __all__ as __all__\nfrom .interface import __getattr__ as __getattr__\n")
-        self.write("src/mobe/daemon/impl/cells/leaf.py", "class CellThing:\n    pass\n")
+        self.write("src/mobe/core/domain/cells/leaf.py", "class CellThing:\n    pass\n")
         self.module("network", "from mobe.daemon import CellThing\n")
         rows = self.assert_rule("intra/network-isolation", "cells")
         self.assertEqual(rows[0]["via"][-1], f"{IMPL}.cells.leaf")
@@ -222,7 +222,7 @@ class IntraDomainRuleTests(unittest.TestCase):
             "INTRA_DOMAIN_ALLOWANCES",
             (GATE.IntraAllowance(f"{IMPL}.threads", f"{IMPL}.cells.params"),),
         ):
-            self.write("src/mobe/daemon/impl/cells/params/__init__.py", f"from {IMPL}.cells.leaf import VALUE\n")
+            self.write("src/mobe/core/domain/cells/params/__init__.py", f"from {IMPL}.cells.leaf import VALUE\n")
             self.module("threads", f"from {IMPL}.cells.params import VALUE\n")
             self.assert_clean()
 
@@ -232,7 +232,7 @@ class IntraDomainRuleTests(unittest.TestCase):
             "INTRA_DOMAIN_ALLOWANCES",
             (GATE.IntraAllowance(f"{IMPL}.threads", f"{IMPL}.cells.params"),),
         ):
-            self.write("src/mobe/daemon/impl/cells/params/__init__.py", f"from {IMPL}.orgfs.leaf import VALUE\n")
+            self.write("src/mobe/core/domain/cells/params/__init__.py", f"from {IMPL}.orgfs.leaf import VALUE\n")
             self.module("threads", f"from {IMPL}.cells.params import VALUE\n")
             rows = self.assert_rule("intra/threads-isolation", "orgfs")
             self.assertEqual(rows[0]["via"][0], f"{IMPL}.cells.params")
@@ -243,7 +243,7 @@ class IntraDomainRuleTests(unittest.TestCase):
             "INTRA_DOMAIN_ALLOWANCES",
             (GATE.IntraAllowance(f"{IMPL}.threads", f"{IMPL}.cells.params"),),
         ):
-            self.write("src/mobe/daemon/impl/cells/__init__.py", f"from {IMPL}.cells.runtime import leaf\n")
+            self.write("src/mobe/core/domain/cells/__init__.py", f"from {IMPL}.cells.runtime import leaf\n")
             self.module("threads", f"from {IMPL}.cells.params import leaf\n")
             self.assert_rule("intra/threads-isolation", "cells")
 
@@ -265,13 +265,13 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.assertIn("stale DIRTY_DELIVERY entry", result.stderr)
 
     def test_dirty_delivery_excuses_only_the_listed_witness_and_package(self):
-        self.write("src/mobe/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
+        self.write("src/mobe/core/app/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
         self.module("application/messaging/delivery", "VALUE = 1\n", name="sends")
         self.dirty(("", f"{IMPL}.application", ("orgfs",)), ("sends", f"{IMPL}.application", ("orgfs",)))
         self.assert_clean()
 
     def test_dirty_delivery_does_not_cover_another_forbidden_package_on_the_same_witness(self):
-        self.write("src/mobe/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\nfrom {IMPL}.cells import leaf as other\n")
+        self.write("src/mobe/core/app/application/__init__.py", f"from {IMPL}.orgfs import leaf\nfrom {IMPL}.cells import leaf as other\n")
         self.module("application/messaging/delivery", "VALUE = 1\n", name="sends")
         self.dirty(("", f"{IMPL}.application", ("orgfs",)), ("sends", f"{IMPL}.application", ("orgfs",)))
         rows = self.assert_rule("intra/messaging-delivery-isolation", "cells")
@@ -286,7 +286,7 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.assertEqual(rows[0]["via"][0], f"{IMPL}.helper.bridge")
 
     def test_dirty_delivery_is_per_module(self):
-        self.write("src/mobe/daemon/impl/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
+        self.write("src/mobe/core/app/application/__init__.py", f"from {IMPL}.orgfs import leaf\n")
         self.module("application/messaging/delivery", "VALUE = 1\n", name="sends")
         self.module("application/messaging/delivery", "VALUE = 1\n", name="fresh")
         self.dirty(("sends", f"{IMPL}.application", ("orgfs",)))
@@ -316,10 +316,10 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.assertIn(f"{IMPL}.network.use", result.stderr)
 
     def test_eager_public_face_reexport_still_fails_existing_intra_rules(self):
-        self.write("src/mobe/daemon/impl/cells/leaf.py", "class CellThing:\n    pass\n")
+        self.write("src/mobe/core/domain/cells/leaf.py", "class CellThing:\n    pass\n")
         self.write(
             "src/mobe/daemon/interface.py",
-            "from mobe.daemon.impl.thing import Thing\nfrom mobe.daemon.impl.cells.leaf import CellThing\n__all__ = ['Thing', 'CellThing']\n",
+            "from mobe.core.app.thing import Thing\nfrom mobe.core.domain.cells.leaf import CellThing\n__all__ = ['Thing', 'CellThing']\n",
         )
         self.write(
             "src/mobe/daemon/__init__.py",
@@ -365,7 +365,7 @@ class IntraDomainRuleTests(unittest.TestCase):
         self.write("src/mobe/error/__init__.py", "CODE = 'E'\n")
         self.write("src/mobe/kernel/impl/manysys/__init__.py", "")
         for target, expected in (
-            ("from mobe.kernel.impl.actor_runtime.leaf import VALUE\n", "mobe.kernel.impl.actor_runtime"),
+            ("from mobe.core.engine.leaf import VALUE\n", "mobe.core.engine"),
             ("from mobe.kernel.impl.contracts.leaf import VALUE\n", "mobe.kernel.impl.contracts"),
             ("from mobe.kernel.impl.log.leaf import VALUE\n", "mobe.kernel.impl.log"),
             ("from mobe.kernel.interface import Thing\n", "mobe.kernel.interface"),

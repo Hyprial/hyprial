@@ -7,8 +7,8 @@ import time
 import pytest
 
 from tests.daemon.cells.observability.mount.test_mount import composed as composed
-from mobe.daemon.impl.application.actors.sessions.registry import process_birth_identity
-from mobe.daemon.impl.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
+from mobe.core.app.application.actors.sessions.registry import process_birth_identity
+from mobe.core.app.operations.session_ports import RegisterSessionCommand, SessionMutationCompleted
 from mobe.kernel import CHANNEL_PROTOCOL_VERSION
 
 
@@ -67,7 +67,7 @@ def test_verified_external_exit_is_not_idle(composed, monkeypatch, ended):
         assert row['state'] == 'not-running', row
         assert row['coverage']['processExit']
         app._record_carrier_turn_started(actor, 'review-exit-session', 'late')
-        from mobe.daemon.impl.mcp.channel import ownership
+        from mobe.core.edge.api.mcp.channel import ownership
         def forbidden(*args):
             raise AssertionError('status must not run a native process probe')
         monkeypatch.setattr(ownership, '_owner_process_status', forbidden)

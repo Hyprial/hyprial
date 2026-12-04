@@ -18,8 +18,8 @@ import time
 from types import SimpleNamespace
 from typing import Any
 
-from mobe.daemon.impl.application.messaging.maintenance import _MaintenanceMixin
-from mobe.daemon.impl.application.netendpoints.forwarding import _ForwardingOpsMixin
+from mobe.core.app.application.messaging.maintenance import _MaintenanceMixin
+from mobe.core.app.application.netendpoints.forwarding import _ForwardingOpsMixin
 
 
 class _App(_ForwardingOpsMixin):
@@ -161,7 +161,7 @@ class _OrgApp(_App):
 
 
 def _bootstrap_service(app: _OrgApp):
-    from mobe.daemon.impl.org.network.ipc import _build_service
+    from mobe.core.domain.cells.kinds.org.network.ipc import _build_service
 
     service = _build_service(app)
     service._tailnet_candidates = lambda _space_id=None: {}  # nothing to map
@@ -205,8 +205,8 @@ def test_bootstrap_redial_waits_on_the_cadence_instead_of_reconciling_inline(
 def test_bootstrap_redial_wait_is_bounded_with_a_typed_code(
     tmp_path, monkeypatch, actor_host
 ) -> None:
-    from mobe.daemon.impl.org.network import ipc
-    from mobe.daemon.impl.org.network.service import OrgNetworkError
+    from mobe.core.domain.cells.kinds.org.network import ipc
+    from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
     from mobe.kernel import ipc_errors
 
     monkeypatch.setattr(ipc, "REQUEST_MEMBERSHIP_WAIT_SECONDS", 0.2)
@@ -239,7 +239,7 @@ class _FailingOrgApp(_OrgApp):
 
 
 def _bootstrap_failure(tmp_path, error: Exception, actor_host: Any):
-    from mobe.daemon.impl.org.network.service import OrgNetworkError
+    from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
 
     app = _FailingOrgApp(tmp_path, error, actor_host)
     app._forwarding_supervisor = object()
@@ -269,7 +269,7 @@ def test_uncoded_reconcile_failure_maps_to_forwarding_reconcile_failed(
 
 
 def test_coded_reconcile_failure_keeps_its_code(tmp_path, actor_host) -> None:
-    from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
+    from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
     from mobe.kernel import ipc_errors
 
     caught = _bootstrap_failure(

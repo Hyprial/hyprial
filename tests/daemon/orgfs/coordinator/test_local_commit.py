@@ -15,11 +15,11 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.orgfs.document.coordinator import commit as commit_module
-from mobe.daemon.impl.orgfs.document.coordinator.registry import BaseTexts
-from mobe.daemon.impl.orgfs.membership import Accepted, decode_vector, vector_advanced
-from mobe.daemon.impl.orgfs.state import COMPACTION_RECORDS
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.document.coordinator import commit as commit_module
+from mobe.core.edge.adapters.storage.replicated_spaces.document.coordinator.registry import BaseTexts
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted, decode_vector, vector_advanced
+from mobe.core.edge.adapters.storage.replicated_spaces.state import COMPACTION_RECORDS
 
 from .support import EMPTY, OWNER, Node, RecordingSync, clone_node, eventually
 

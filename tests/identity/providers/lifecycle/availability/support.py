@@ -28,17 +28,17 @@ from pathlib import Path
 
 
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl import DaemonEventBridge
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
-from mobe.daemon.impl.dispatch import matrix
-from mobe.daemon.impl.inbox.contracts.api import (
+from mobe.core.app import DaemonEventBridge
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.domain.messaging.dispatch import matrix
+from mobe.core.domain.messaging.inbox.contracts.api import (
     DeliveryLifecycle,
     HarnessFailureSettlement,
     InboxMessage,
     SubmissionResult,
 )
-from mobe.daemon.impl.inbox.tracking.progress import ProgressEvent
+from mobe.core.domain.messaging.inbox.tracking.progress import ProgressEvent
 from mobe.identity import RuntimeCapabilityStore
 from mobe.kernel import canonical_agent_uri
 
@@ -78,8 +78,8 @@ _EXPECTED_SELECTION_CALL_SITES = {
     "shell/impl/cli/commands/workflow/internal/dispatch.py:resolve",
 }
 
-_MATRIX_MODULE = "mobe.daemon.impl.dispatch.matrix"
-_DISPATCH_PACKAGE = "mobe.daemon.impl.dispatch"
+_MATRIX_MODULE = "mobe.core.domain.messaging.dispatch.matrix"
+_DISPATCH_PACKAGE = "mobe.core.domain.messaging.dispatch"
 _FACADE_MODULE = "mobe.daemon"
 _SELECTION_SYMBOLS = frozenset(
     {"resolve", "resolve_minimum_tier", "minimum_pool", "diagnose"}
@@ -89,8 +89,8 @@ _SELECTION_SYMBOLS = frozenset(
 def _selection_call_sites() -> set[str]:
     """Find every call to a matrix selection symbol, alias-aware.
 
-    Includes ``from mobe.daemon.impl.dispatch.matrix import resolve as r``,
-    ``import mobe.daemon.impl.dispatch.matrix as m; m.resolve(...)``, and the
+    Includes ``from mobe.core.domain.messaging.dispatch.matrix import resolve as r``,
+    ``import mobe.core.domain.messaging.dispatch.matrix as m; m.resolve(...)``, and the
     facade-mediated ``from mobe.daemon import resolve``.  Anything this
     returns must be covered by the table above, so adding a production reader
     of the pool cannot slip past the contract.
@@ -148,7 +148,7 @@ def _selection_call_sites() -> set[str]:
 
 
 def _dead_run():
-    from mobe.daemon.impl.harnesses.probe import ProbeRun
+    from mobe.core.runtime.harness.probe import ProbeRun
 
     return ProbeRun(1, "quota exhausted")
 
@@ -247,7 +247,7 @@ class LoudInbox:
         return True
 
     def ack(self, recipient: str, message_id: str):
-        from mobe.daemon.impl.inbox.contracts.api import AckResult
+        from mobe.core.domain.messaging.inbox.contracts.api import AckResult
 
         self.consumed.add(message_id)
         return AckResult(message_id=message_id, acknowledged=True)
@@ -615,7 +615,7 @@ def _notice_runtime(
     *,
     actor_host,
 ):
-    from mobe.daemon.impl.desired_state import DesiredState
+    from mobe.core.runtime.agent.desired_state import DesiredState
 
     events: list[tuple[str, dict]] = []
     desired_path = tmp_path / "desired-state.json"

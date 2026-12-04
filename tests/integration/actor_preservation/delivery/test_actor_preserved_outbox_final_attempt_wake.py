@@ -9,29 +9,29 @@ from dataclasses import replace
 from pathlib import Path
 
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from mobe.daemon.impl.runtime import _stale_fence_rejection
-from mobe.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
-from mobe.daemon.impl.inbox.service.policy import OFFLINE_RECHECK_INTERVAL_MS
-from mobe.daemon.impl.inbox.actor.custody import DeliveryCustody
-from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.links.io import CorrelatedInboxEventRouter
-from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.contracts.ports import (
+from mobe.core.app.runtime import _stale_fence_rejection
+from mobe.core.domain.messaging.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+from mobe.core.domain.messaging.inbox.service.policy import OFFLINE_RECHECK_INTERVAL_MS
+from mobe.core.domain.messaging.inbox.actor.custody import DeliveryCustody
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.links.io import CorrelatedInboxEventRouter
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.contracts.ports import (
     BoolMutationCompleted,
     PinnedEventClaim,
     SubmissionCompleted,
     SubmissionProjection,
     WakeOutboxRecipientCommand,
 )
-from mobe.daemon.impl.inbox.service import InboxService
-from mobe.daemon.impl.inbox.links.wake import RecipientWakeCoordinator
-from mobe.daemon.impl.transport.api import TransportSample
-from mobe.daemon.impl.transport.keys import KeySpace
-from mobe.daemon.impl.transport.presence_actor import (
+from mobe.core.domain.messaging.inbox.service import InboxService
+from mobe.core.domain.messaging.inbox.links.wake import RecipientWakeCoordinator
+from mobe.core.edge.adapters.transport.transport.api import TransportSample
+from mobe.core.edge.adapters.transport.transport.keys import KeySpace
+from mobe.core.edge.adapters.transport.transport.presence_actor import (
     ActorOnlineTransition,
     PresenceProjection,
 )
-from mobe.daemon.impl.transport.zenoh.presence import LivelinessDirectory
+from mobe.core.edge.adapters.transport.transport.zenoh.presence import LivelinessDirectory
 from tests.support.actor_hosts import new_actor_host
 
 SENDER = "agent:owner:node-a:sender"

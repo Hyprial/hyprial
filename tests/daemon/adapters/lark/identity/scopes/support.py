@@ -5,11 +5,11 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.adapters.lark.credentials.scopes import (
+from mobe.core.edge.adapters.platform.lark.credentials.scopes import (
     LarkScopeThrottleStore,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 def _claim_throttle_once(path: Path, start: object, output: object) -> None:
     store = LarkScopeThrottleStore(path, now=lambda: 1_000.0)
     start.wait()  # type: ignore[attr-defined]

@@ -21,9 +21,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.user_agent import USER_AGENT_NAME, local_user_agent, run_user_agent_ensure
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.cells.user_agent import USER_AGENT_NAME, local_user_agent, run_user_agent_ensure
 from tests.identity.agents.registry.entity.support import (
     OWNER,
     _close_test_applications as _close_test_applications,
@@ -98,7 +98,7 @@ def test_retired_pin_and_authority_methods_are_not_served(tmp_path: Path) -> Non
 def test_the_user_agent_is_never_teleported(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, dry_run: bool
 ) -> None:
-    from mobe.daemon.impl.request_catalog import teleport
+    from mobe.core.edge.api.request_catalog import teleport
 
     app, agent = _ensured(tmp_path)
     called: list[object] = []
@@ -113,7 +113,7 @@ _ORG = "group-acme"
 
 
 def _open_org_acl_gate(monkeypatch: pytest.MonkeyPatch) -> None:
-    from mobe.daemon.impl.org.network import ipc
+    from mobe.core.domain.cells.kinds.org.network import ipc
 
     monkeypatch.setattr(ipc, "_org_acl_entry_or_forbidden", lambda *_a, **_k: None)
     monkeypatch.setattr(ipc, "_org_acl_owner_space", lambda *_a, **_k: None)
@@ -122,7 +122,7 @@ def _open_org_acl_gate(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_the_user_agent_takes_no_org_acl_grant(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobe.daemon.impl.org.network.state import read_org_acl_grants
+    from mobe.core.domain.cells.kinds.org.network.state import read_org_acl_grants
 
     app, agent = _ensured(tmp_path)
     _open_org_acl_gate(monkeypatch)
@@ -136,7 +136,7 @@ def test_the_user_agent_takes_no_org_acl_grant(
 def test_an_older_grant_to_the_user_agent_can_still_be_revoked(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, by: str
 ) -> None:
-    from mobe.daemon.impl.org.network.state import add_org_acl_grant, read_org_acl_grants
+    from mobe.core.domain.cells.kinds.org.network.state import add_org_acl_grant, read_org_acl_grants
 
     app, agent = _ensured(tmp_path)
     _open_org_acl_gate(monkeypatch)
@@ -163,7 +163,7 @@ def test_the_org_acl_refusal_keeps_the_entry_refusal_first(tmp_path: Path) -> No
 
 
 def test_only_the_grant_declares_the_code() -> None:
-    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
     declared = {
         name: {error.code for error in METHOD_REGISTRY.get(name).spec.errors}

@@ -16,10 +16,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from mobe.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
-from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.core.app.composition.cells import cell_runtime, close_cell_runtime
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
 from mobe.identity import org_space_name
-from mobe.identity.impl.agents import Agent
+from mobe.core.domain.cells.kinds.agent import Agent
 from tests.daemon.acceptance.acceptance_support import (
     Outage,
     boot_like_services,

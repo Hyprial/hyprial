@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.pac.contracts.expansion.policy import (
+from mobe.core.domain.pac.contracts.expansion.policy import (
     effective_limits,
     load_expansion_policy,
 )

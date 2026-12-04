@@ -23,7 +23,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from mobe.identity import snapshot_home_payload
-from mobe.identity.impl.agents.home.provisioner import AgentHomeProvisioner
+from mobe.core.runtime.agent.home.provisioner import AgentHomeProvisioner
 
 
 def _mode(path: Path) -> int:

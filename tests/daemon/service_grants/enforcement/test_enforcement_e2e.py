@@ -33,13 +33,13 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.forwarding import (
+from mobe.core.edge.services.forwarding import (
     ForwardingSidecarController,
     ForwardingSidecarError,
     ForwardingSidecarSupervisor,
 )
-from mobe.daemon.impl.service_grants.enforcement import ServiceAdmissionEnforcer
-from mobe.daemon.impl.service_grants.enforcement.wiring import unexpose_port
+from mobe.core.domain.cells.service_grants.enforcement import ServiceAdmissionEnforcer
+from mobe.core.domain.cells.service_grants.enforcement.wiring import unexpose_port
 from tests.daemon.service_grants.enforcement._crowd import crowd_grants, crowd_roster
 from tests.daemon.service_grants.enforcement._support import (
     ALICE_NODE,

@@ -8,7 +8,7 @@ from typing import Any, Callable
 
 import httpx
 
-from mobe.shell.impl.gui.host.config import HostConfig, Principal
+from mobe.gui.host.config import HostConfig, Principal
 
 GRANT = "launch-grant-".ljust(64, "x")
 UPSTREAM_TOKEN = "upstream-secret-never-for-browser"
@@ -296,7 +296,7 @@ def run_gateway(
     import asyncio
     from http.cookiejar import DefaultCookiePolicy
 
-    from mobe.shell.impl.gui.host.app import build_app
+    from mobe.gui.host.app import build_app
 
     if isinstance(upstream, FakeUpstream):
         transport: httpx.MockTransport | None = upstream.transport()

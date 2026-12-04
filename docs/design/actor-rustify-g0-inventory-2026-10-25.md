@@ -25,66 +25,66 @@ A类所有行共同继承 `test_nodeid=OPEN`、`evidence=OPEN`。最终每一行
 
 | ID | inventory SHA构造点 | 去向草案；测试/证据均OPEN |
 |---|---|---|
-| AR-01 | `src/mobe/biz/impl/routine/execution/coordinator/__init__.py:91` | 删专用actor；Python Routine补偿saga；native D(routine-coordinator.sqlite3)+O，按需S/C |
-| AR-02 | `src/mobe/biz/impl/routine/execution/service.py:181` | 删actor；Python Routine编排；D(routines.sqlite3)+S/C/O |
-| AR-03 | `src/mobe/biz/impl/usage_actor.py:47` | 删usage-cache actor；Python汇总/失效；S+O，刷新可用C |
-| AR-04 | `src/mobe/daemon/impl/adapters/lark/inbound/inbound_runtime.py:309` | Python Lark入口与Inbox投递；S/O；不得绕过Inbox W权威 |
-| AR-05 | `src/mobe/daemon/impl/adapters/lark/outbound/gateway.py:84` | Python SDK适配；O与明确I/O配额；SDK不进native |
-| AR-06 | `src/mobe/daemon/impl/adapters/lark/outbound/reactions.py:692` | Python reaction恢复/补偿；D(ReactionEffectStore)+O |
-| AR-07 | `src/mobe/daemon/impl/adapters/lark/runtime/runtime.py:159` | Python adapter管理服务；S/O，进程P、定时C |
-| AR-08 | `src/mobe/daemon/impl/adapters/lark/worker/control.py:37` | Python Lark控制服务；O与有界Python I/O；删control-io包装 |
-| AR-09 | `src/mobe/daemon/impl/autoupdate/actor.py:83` | Python升级saga；C+O，文件/进程F/P |
-| AR-10 | `src/mobe/daemon/impl/configuration/home_lease_actor.py:115` | Python home策略；F真实OS锁+P/S/C/O |
-| AR-11 | `src/mobe/daemon/impl/correlation/bounded_cadence.py:61` | 收敛共享C+O；Python消费数据事件，不传callable给native |
-| AR-12 | `src/mobe/daemon/impl/dispatch/remote/__init__.py:65` | Python RemoteWorkflow；D(PAC)+S/O，网络T；保留receipt/fence |
-| AR-13 | `src/mobe/daemon/impl/dispatch/runtime/diagnostics.py:43` | 删诊断mailbox/runtime；复用native观测，派生快照留Python |
-| AR-14 | `src/mobe/daemon/impl/dispatch/runtime/holds.py:43` | Python hold刷新；C/S/O，操作仍落Inbox资源边界 |
-| AR-15 | `src/mobe/daemon/impl/dispatch/runtime/offers.py:75` | Python offer编排；S/D/O与资源fence；不建Rust OfferActor |
-| AR-16 | `src/mobe/daemon/impl/dispatch/runtime/progress.py:50` | Python progress归并；S/D/O，网络T；旧代拒绝与先记录后释放 |
-| AR-17 | `src/mobe/daemon/impl/dispatch/runtime/state.py:72` | 通用S批量Snapshot/CAS+O；删DispatchStateAuthority包装 |
-| AR-18 | `src/mobe/daemon/impl/forwarding/authority.py:107` | Python sidecar协议；P/T/O，通用原生I/O可用E |
-| AR-19 | `src/mobe/daemon/impl/forwarding/supervisor.py:96` | Python重启策略；S/P/O；保留真实控制状态/fence |
-| AR-20 | `src/mobe/daemon/impl/harnesses/actor/actor.py:141` | Python Harness生命周期；P+S/D/O/C；保留completion receipt/generation |
-| AR-21 | `src/mobe/daemon/impl/harnesses/carrier/interactive_carrier_runtime.py:498` | Python carrier协议；P/T+S/D(CodexCarrierStore)+O |
-| AR-22 | `src/mobe/daemon/impl/harnesses/turn_delivery/turn/turn_runtime.py:718` | Python Turn服务；S+P/T/O/C；不建Rust TurnActor |
-| AR-23 | `src/mobe/daemon/impl/inbox/actor/coordinator.py:69` | Python Inbox规则；同一owner内S/D+O/scoped变化；不得拆开W与DB竞争 |
-| AR-24 | `src/mobe/daemon/impl/inbox/tracking/fetch_receipts.py:39` | Python构造receipt；T/O；删独立fetch-receipt-io actor |
-| AR-25 | `src/mobe/daemon/impl/ipc/ipc_request_owner.py:50` | Python IPC鉴权/路由；O，必要S；断连不撤已接纳责任 |
-| AR-26 | `src/mobe/daemon/impl/lifecycle/duplicate_actor.py:19` | 共享C+Python策略；F/P保留真实lease/process fence |
-| AR-27 | `src/mobe/daemon/impl/lifecycle/lifecycle_coordinator.py:522` | Python多步saga；D/S/O及各步骤F/P；保留部分提交/补偿 |
-| AR-28 | `src/mobe/daemon/impl/lifecycle/maintenance_watchdog.py:233` | Python维护监测；共享C+观测/O；watchdog不被被测资源饿死 |
-| AR-29 | `src/mobe/daemon/impl/network/routing/session_route_coordinator.py:112` | Python路由服务；S/D/T/O；保留epoch与失效完成 |
-| AR-30 | `src/mobe/daemon/impl/operations/management_actor.py:117` | Python管理saga；S/D/F/P/O；保留reserve/submit/ack责任 |
-| AR-31 | `src/mobe/daemon/impl/operations/watchdog_actor.py:136` | Python看门策略；C/P/F/S/O；保留重启预算和旧代fence |
-| AR-32 | `src/mobe/daemon/impl/org/mesh.py:156` | Python Org组装；S与资源handle，按实际资源D/T/O |
-| AR-33 | `src/mobe/daemon/impl/org/network/access/actor.py:121` | Python访问控制；S/D/F+T/O；权限fence闭合 |
-| AR-34 | `src/mobe/daemon/impl/org/network/casdoor/sync.py:210` | Python成员同步；S/F/O(confirmed JSON)；外部与本地不伪原子 |
-| AR-35 | `src/mobe/daemon/impl/orgfs/composition/directory.py:122` | Python目录入口；S/T/O；写交所属space资源 |
-| AR-36 | `src/mobe/daemon/impl/orgfs/composition/lifecycle.py:81` | Python空间生命周期saga；S/D/F/T/O |
-| AR-37 | `src/mobe/daemon/impl/orgfs/document/effects.py:153` | Python post-commit effects；T/F/O；提交事实来自所属D/F |
-| AR-38 | `src/mobe/daemon/impl/orgfs/document/space_state.py:197` | CRDT留Python；拟S/D/F+O；Doc/journal/缓存顺序未闭合前BLOCKED |
-| AR-39 | `src/mobe/daemon/impl/orgfs/mesh.py:203` | Python mesh ingress；T/S/O；导入经space写边界 |
-| AR-40 | `src/mobe/daemon/impl/orgfs/projection/checkout_authority.py:116` | Python规划+F/E/O执行；派生文件不成第二CRDT权威 |
-| AR-41 | `src/mobe/daemon/impl/orgfs/storage/blob_authority.py:182` | Python blob策略；F+D(blob-refs)+O；跨文件/库提交BLOCKED |
-| AR-42 | `src/mobe/daemon/impl/orgfs/storage/replica_authority.py:211` | Python复制规划；F/T/O；source/retirement跨资源边界BLOCKED |
-| AR-43 | `src/mobe/daemon/impl/orgfs/storage/space_authority.py:256` | Python CRDT/领域计划；D(space journal)+F/S；CRDT提交点BLOCKED |
-| AR-44 | `src/mobe/daemon/impl/pac/graphs/authority/__init__.py:137` | Python PAC应用服务；D(PAC)+S/C/O；通用native DB writer |
-| AR-45 | `src/mobe/daemon/impl/processes/orphan_processes.py:705` | Python adoption策略；P+F/O(CustodyJournal JSON)；防PID复用 |
-| AR-46 | `src/mobe/daemon/impl/processes/process_owner.py:161` | P(stdio/exit)+O，阻塞原生I/O可E；业务parser留Python |
-| AR-47 | `src/mobe/daemon/impl/processes/result_settlement.py:62` | Python结果结算；D/S/O；晚到结果与退休责任不丢 |
-| AR-48 | `src/mobe/daemon/impl/runtime/settlement.py:127` | Python转发/结算；D/F/T/O；unknown不盲重放 |
-| AR-49 | `src/mobe/daemon/impl/session_actor/actor.py:122` | Python Session规则；D(shared lifecycle)+S/C/O；与AR-53共writer |
-| AR-50 | `src/mobe/daemon/impl/squire/actors/delivery.py:101` | Python用户投递；S/O，持久结果用AR-51 F，网络T或Python SDK |
-| AR-51 | `src/mobe/daemon/impl/squire/actors/ledger.py:81` | F原子文件/CAS+O；不擅自迁SQLite；保留retention副作用 |
-| AR-52 | `src/mobe/daemon/impl/squire/actors/profile.py:119` | Python profile规则；F(UserProfileStore文件)+S/O |
-| AR-53 | `src/mobe/daemon/impl/state_persistence/authority.py:89` | 单库D(desired_store.state_db/journal)+O/scoped变化；模型/计划留Python |
-| AR-54 | `src/mobe/daemon/impl/transfer/p2/actor.py:109` | Python transfer saga；S/D/F/P/T/O按原资源边界 |
-| AR-55 | `src/mobe/daemon/impl/transfer/p2/source/runner.py:40` | Python source saga；F/P/T/O，原生I/O可E；保留补偿 |
-| AR-56 | `src/mobe/daemon/impl/transport/presence_actor.py:77` | Python presence规则；S/T/C/O；保留superseded/accepted/unknown |
-| AR-57 | `src/mobe/daemon/impl/transport/query_actor.py:51` | T拥有query句柄+O；Python只生成reply data，不传handler callable |
-| AR-58 | `src/mobe/daemon/impl/transport/session_actor.py:396` | 通用T(session/declarations)+O；Python保留策略和事件解释 |
-| AR-59 | `src/mobe/identity/impl/agents/actor/_core.py:157` | Python AgentRegistry/saga；D(agents)+S/F/P/O；不建Rust领域RegistryActor |
-| AR-60 | `src/mobe/identity/impl/provider_auth/actor/_authority.py:111` | Python认证与SDK；S/F/P/C/O；凭据/SDK对象不作native callable |
+| AR-01 | `src/mobe/core/domain/pac/routine/execution/coordinator/__init__.py:91` | 删专用actor；Python Routine补偿saga；native D(routine-coordinator.sqlite3)+O，按需S/C |
+| AR-02 | `src/mobe/core/domain/pac/routine/execution/service.py:181` | 删actor；Python Routine编排；D(routines.sqlite3)+S/C/O |
+| AR-03 | `src/mobe/core/app/usage_actor.py:47` | 删usage-cache actor；Python汇总/失效；S+O，刷新可用C |
+| AR-04 | `src/mobe/core/edge/adapters/platform/lark/inbound/inbound_runtime.py:309` | Python Lark入口与Inbox投递；S/O；不得绕过Inbox W权威 |
+| AR-05 | `src/mobe/core/edge/adapters/platform/lark/outbound/gateway.py:84` | Python SDK适配；O与明确I/O配额；SDK不进native |
+| AR-06 | `src/mobe/core/edge/adapters/platform/lark/outbound/reactions.py:692` | Python reaction恢复/补偿；D(ReactionEffectStore)+O |
+| AR-07 | `src/mobe/core/edge/adapters/platform/lark/runtime/runtime.py:159` | Python adapter管理服务；S/O，进程P、定时C |
+| AR-08 | `src/mobe/core/edge/adapters/platform/lark/worker/control.py:37` | Python Lark控制服务；O与有界Python I/O；删control-io包装 |
+| AR-09 | `src/mobe/core/app/autoupdate/actor.py:83` | Python升级saga；C+O，文件/进程F/P |
+| AR-10 | `src/mobe/core/app/configuration/home_lease_actor.py:115` | Python home策略；F真实OS锁+P/S/C/O |
+| AR-11 | `src/mobe/core/app/correlation/bounded_cadence.py:61` | 收敛共享C+O；Python消费数据事件，不传callable给native |
+| AR-12 | `src/mobe/core/domain/messaging/dispatch/remote/__init__.py:65` | Python RemoteWorkflow；D(PAC)+S/O，网络T；保留receipt/fence |
+| AR-13 | `src/mobe/core/domain/messaging/dispatch/runtime/diagnostics.py:43` | 删诊断mailbox/runtime；复用native观测，派生快照留Python |
+| AR-14 | `src/mobe/core/domain/messaging/dispatch/runtime/holds.py:43` | Python hold刷新；C/S/O，操作仍落Inbox资源边界 |
+| AR-15 | `src/mobe/core/domain/messaging/dispatch/runtime/offers.py:75` | Python offer编排；S/D/O与资源fence；不建Rust OfferActor |
+| AR-16 | `src/mobe/core/domain/messaging/dispatch/runtime/progress.py:50` | Python progress归并；S/D/O，网络T；旧代拒绝与先记录后释放 |
+| AR-17 | `src/mobe/core/domain/messaging/dispatch/runtime/state.py:72` | 通用S批量Snapshot/CAS+O；删DispatchStateAuthority包装 |
+| AR-18 | `src/mobe/core/edge/services/forwarding/authority.py:107` | Python sidecar协议；P/T/O，通用原生I/O可用E |
+| AR-19 | `src/mobe/core/edge/services/forwarding/supervisor.py:96` | Python重启策略；S/P/O；保留真实控制状态/fence |
+| AR-20 | `src/mobe/core/runtime/harness/actor/actor.py:141` | Python Harness生命周期；P+S/D/O/C；保留completion receipt/generation |
+| AR-21 | `src/mobe/core/runtime/harness/carrier/interactive_carrier_runtime.py:498` | Python carrier协议；P/T+S/D(CodexCarrierStore)+O |
+| AR-22 | `src/mobe/core/runtime/harness/turn_delivery/turn/turn_runtime.py:718` | Python Turn服务；S+P/T/O/C；不建Rust TurnActor |
+| AR-23 | `src/mobe/core/domain/messaging/inbox/actor/coordinator.py:69` | Python Inbox规则；同一owner内S/D+O/scoped变化；不得拆开W与DB竞争 |
+| AR-24 | `src/mobe/core/domain/messaging/inbox/tracking/fetch_receipts.py:39` | Python构造receipt；T/O；删独立fetch-receipt-io actor |
+| AR-25 | `src/mobe/core/edge/api/ipc/ipc_request_owner.py:50` | Python IPC鉴权/路由；O，必要S；断连不撤已接纳责任 |
+| AR-26 | `src/mobe/core/app/lifecycle/duplicate_actor.py:19` | 共享C+Python策略；F/P保留真实lease/process fence |
+| AR-27 | `src/mobe/core/app/lifecycle/lifecycle_coordinator.py:522` | Python多步saga；D/S/O及各步骤F/P；保留部分提交/补偿 |
+| AR-28 | `src/mobe/core/app/lifecycle/maintenance_watchdog.py:233` | Python维护监测；共享C+观测/O；watchdog不被被测资源饿死 |
+| AR-29 | `src/mobe/core/edge/adapters/transport/network/routing/session_route_coordinator.py:112` | Python路由服务；S/D/T/O；保留epoch与失效完成 |
+| AR-30 | `src/mobe/core/app/operations/management_actor.py:117` | Python管理saga；S/D/F/P/O；保留reserve/submit/ack责任 |
+| AR-31 | `src/mobe/core/app/operations/watchdog_actor.py:136` | Python看门策略；C/P/F/S/O；保留重启预算和旧代fence |
+| AR-32 | `src/mobe/core/domain/cells/kinds/org/mesh.py:156` | Python Org组装；S与资源handle，按实际资源D/T/O |
+| AR-33 | `src/mobe/core/domain/cells/kinds/org/network/access/actor.py:121` | Python访问控制；S/D/F+T/O；权限fence闭合 |
+| AR-34 | `src/mobe/core/domain/cells/kinds/org/network/casdoor/sync.py:210` | Python成员同步；S/F/O(confirmed JSON)；外部与本地不伪原子 |
+| AR-35 | `src/mobe/core/edge/adapters/storage/replicated_spaces/composition/directory.py:122` | Python目录入口；S/T/O；写交所属space资源 |
+| AR-36 | `src/mobe/core/edge/adapters/storage/replicated_spaces/composition/lifecycle.py:81` | Python空间生命周期saga；S/D/F/T/O |
+| AR-37 | `src/mobe/core/edge/adapters/storage/replicated_spaces/document/effects.py:153` | Python post-commit effects；T/F/O；提交事实来自所属D/F |
+| AR-38 | `src/mobe/core/edge/adapters/storage/replicated_spaces/document/space_state.py:197` | CRDT留Python；拟S/D/F+O；Doc/journal/缓存顺序未闭合前BLOCKED |
+| AR-39 | `src/mobe/core/edge/adapters/storage/replicated_spaces/mesh.py:203` | Python mesh ingress；T/S/O；导入经space写边界 |
+| AR-40 | `src/mobe/core/edge/adapters/storage/replicated_spaces/projection/checkout_authority.py:116` | Python规划+F/E/O执行；派生文件不成第二CRDT权威 |
+| AR-41 | `src/mobe/core/edge/adapters/storage/replicated_spaces/storage/blob_authority.py:182` | Python blob策略；F+D(blob-refs)+O；跨文件/库提交BLOCKED |
+| AR-42 | `src/mobe/core/edge/adapters/storage/replicated_spaces/storage/replica_authority.py:211` | Python复制规划；F/T/O；source/retirement跨资源边界BLOCKED |
+| AR-43 | `src/mobe/core/edge/adapters/storage/replicated_spaces/storage/space_authority.py:256` | Python CRDT/领域计划；D(space journal)+F/S；CRDT提交点BLOCKED |
+| AR-44 | `src/mobe/core/domain/pac/graphs/authority/__init__.py:137` | Python PAC应用服务；D(PAC)+S/C/O；通用native DB writer |
+| AR-45 | `src/mobe/core/app/processes/orphan_processes.py:705` | Python adoption策略；P+F/O(CustodyJournal JSON)；防PID复用 |
+| AR-46 | `src/mobe/core/app/processes/process_owner.py:161` | P(stdio/exit)+O，阻塞原生I/O可E；业务parser留Python |
+| AR-47 | `src/mobe/core/app/processes/result_settlement.py:62` | Python结果结算；D/S/O；晚到结果与退休责任不丢 |
+| AR-48 | `src/mobe/core/app/runtime/settlement.py:127` | Python转发/结算；D/F/T/O；unknown不盲重放 |
+| AR-49 | `src/mobe/core/runtime/harness/session_actor/actor.py:122` | Python Session规则；D(shared lifecycle)+S/C/O；与AR-53共writer |
+| AR-50 | `src/mobe/core/app/squire/actors/delivery.py:101` | Python用户投递；S/O，持久结果用AR-51 F，网络T或Python SDK |
+| AR-51 | `src/mobe/core/app/squire/actors/ledger.py:81` | F原子文件/CAS+O；不擅自迁SQLite；保留retention副作用 |
+| AR-52 | `src/mobe/core/app/squire/actors/profile.py:119` | Python profile规则；F(UserProfileStore文件)+S/O |
+| AR-53 | `src/mobe/core/app/state_persistence/authority.py:89` | 单库D(desired_store.state_db/journal)+O/scoped变化；模型/计划留Python |
+| AR-54 | `src/mobe/core/engine/transfer/p2/actor.py:109` | Python transfer saga；S/D/F/P/T/O按原资源边界 |
+| AR-55 | `src/mobe/core/engine/transfer/p2/source/runner.py:40` | Python source saga；F/P/T/O，原生I/O可E；保留补偿 |
+| AR-56 | `src/mobe/core/edge/adapters/transport/transport/presence_actor.py:77` | Python presence规则；S/T/C/O；保留superseded/accepted/unknown |
+| AR-57 | `src/mobe/core/edge/adapters/transport/transport/query_actor.py:51` | T拥有query句柄+O；Python只生成reply data，不传handler callable |
+| AR-58 | `src/mobe/core/edge/adapters/transport/transport/session_actor.py:396` | 通用T(session/declarations)+O；Python保留策略和事件解释 |
+| AR-59 | `src/mobe/core/domain/cells/kinds/agent/actor/_core.py:157` | Python AgentRegistry/saga；D(agents)+S/F/P/O；不建Rust领域RegistryActor |
+| AR-60 | `src/mobe/core/edge/adapters/provider/provider_auth/actor/_authority.py:111` | Python认证与SDK；S/F/P/C/O；凭据/SDK对象不作native callable |
 | AR-61 | `src/mobe/kernel/impl/log/writer.py:47` | 删log-writer actor；F/E按文件追加opaque bytes+必要O |
 
 ### A2. EffectLane构造点（48/48；41文件）
@@ -93,46 +93,46 @@ A类所有行共同继承 `test_nodeid=OPEN`、`evidence=OPEN`。最终每一行
 
 | 文件 | 全部行号 | 点数 |
 |---|---:|---:|
-| `src/mobe/biz/impl/usage_actor.py` | 56 | 1 |
-| `src/mobe/daemon/impl/application/messaging/operator_alarm.py` | 93 | 1 |
-| `src/mobe/daemon/impl/autoupdate/actor.py` | 95 | 1 |
-| `src/mobe/daemon/impl/configuration/home_lease_actor.py` | 126,132 | 2 |
-| `src/mobe/daemon/impl/correlation/bounded_cadence.py` | 81 | 1 |
-| `src/mobe/daemon/impl/desired_state_io.py` | 116 | 1 |
-| `src/mobe/daemon/impl/dispatch/runtime/holds.py` | 56 | 1 |
-| `src/mobe/daemon/impl/dispatch/runtime/offers.py` | 91 | 1 |
-| `src/mobe/daemon/impl/dispatch/runtime/progress.py` | 65 | 1 |
-| `src/mobe/daemon/impl/harnesses/actor/behaviors/delivery.py` | 259 | 1 |
-| `src/mobe/daemon/impl/ipc/ipc_request_owner.py` | 66 | 1 |
-| `src/mobe/daemon/impl/lifecycle/maintenance_watchdog.py` | 255 | 1 |
-| `src/mobe/daemon/impl/network/routing/session_route_coordinator.py` | 139 | 1 |
-| `src/mobe/daemon/impl/operations/management_actor.py` | 127 | 1 |
-| `src/mobe/daemon/impl/operations/watchdog_actor.py` | 144 | 1 |
-| `src/mobe/daemon/impl/org/mesh.py` | 165 | 1 |
-| `src/mobe/daemon/impl/org/network/access/actor.py` | 129 | 1 |
-| `src/mobe/daemon/impl/org/network/casdoor/sync.py` | 219 | 1 |
-| `src/mobe/daemon/impl/orgfs/composition/directory.py` | 136 | 1 |
-| `src/mobe/daemon/impl/orgfs/composition/lifecycle.py` | 102 | 1 |
-| `src/mobe/daemon/impl/orgfs/document/effects.py` | 187,194 | 2 |
-| `src/mobe/daemon/impl/orgfs/document/space_state.py` | 215 | 1 |
-| `src/mobe/daemon/impl/orgfs/mesh.py` | 212 | 1 |
-| `src/mobe/daemon/impl/orgfs/projection/checkout_authority.py` | 132 | 1 |
-| `src/mobe/daemon/impl/orgfs/storage/blob_authority.py` | 215 | 1 |
-| `src/mobe/daemon/impl/orgfs/storage/replica_authority.py` | 229 | 1 |
-| `src/mobe/daemon/impl/orgfs/storage/space_authority.py` | 265 | 1 |
-| `src/mobe/daemon/impl/processes/orphan_processes.py` | 727 | 1 |
-| `src/mobe/daemon/impl/processes/process_owner.py` | 170 | 1 |
-| `src/mobe/daemon/impl/processes/result_settlement.py` | 73 | 1 |
-| `src/mobe/daemon/impl/runtime/settlement.py` | 144 | 1 |
-| `src/mobe/daemon/impl/service_connect/io.py` | 64 | 1 |
-| `src/mobe/daemon/impl/squire/actors/delivery.py` | 110 | 1 |
-| `src/mobe/daemon/impl/squire/actors/profile.py` | 127 | 1 |
-| `src/mobe/daemon/impl/transfer/p2/actor.py` | 117 | 1 |
-| `src/mobe/daemon/impl/transfer/p2/source/runner.py` | 45 | 1 |
-| `src/mobe/daemon/impl/transport/presence_actor.py` | 87 | 1 |
-| `src/mobe/daemon/impl/transport/session_actor.py` | 198,410,418 | 3 |
-| `src/mobe/identity/impl/agents/state/worker_state.py` | 239,331 | 2 |
-| `src/mobe/identity/impl/provider_auth/actor/_authority.py` | 119,125,134 | 3 |
+| `src/mobe/core/app/usage_actor.py` | 56 | 1 |
+| `src/mobe/core/app/application/messaging/operator_alarm.py` | 93 | 1 |
+| `src/mobe/core/app/autoupdate/actor.py` | 95 | 1 |
+| `src/mobe/core/app/configuration/home_lease_actor.py` | 126,132 | 2 |
+| `src/mobe/core/app/correlation/bounded_cadence.py` | 81 | 1 |
+| `src/mobe/core/app/desired_state_io.py` | 116 | 1 |
+| `src/mobe/core/domain/messaging/dispatch/runtime/holds.py` | 56 | 1 |
+| `src/mobe/core/domain/messaging/dispatch/runtime/offers.py` | 91 | 1 |
+| `src/mobe/core/domain/messaging/dispatch/runtime/progress.py` | 65 | 1 |
+| `src/mobe/core/runtime/harness/actor/behaviors/delivery.py` | 259 | 1 |
+| `src/mobe/core/edge/api/ipc/ipc_request_owner.py` | 66 | 1 |
+| `src/mobe/core/app/lifecycle/maintenance_watchdog.py` | 255 | 1 |
+| `src/mobe/core/edge/adapters/transport/network/routing/session_route_coordinator.py` | 139 | 1 |
+| `src/mobe/core/app/operations/management_actor.py` | 127 | 1 |
+| `src/mobe/core/app/operations/watchdog_actor.py` | 144 | 1 |
+| `src/mobe/core/domain/cells/kinds/org/mesh.py` | 165 | 1 |
+| `src/mobe/core/domain/cells/kinds/org/network/access/actor.py` | 129 | 1 |
+| `src/mobe/core/domain/cells/kinds/org/network/casdoor/sync.py` | 219 | 1 |
+| `src/mobe/core/edge/adapters/storage/replicated_spaces/composition/directory.py` | 136 | 1 |
+| `src/mobe/core/edge/adapters/storage/replicated_spaces/composition/lifecycle.py` | 102 | 1 |
+| `src/mobe/core/edge/adapters/storage/replicated_spaces/document/effects.py` | 187,194 | 2 |
+| `src/mobe/core/edge/adapters/storage/replicated_spaces/document/space_state.py` | 215 | 1 |
+| `src/mobe/core/edge/adapters/storage/replicated_spaces/mesh.py` | 212 | 1 |
+| `src/mobe/core/edge/adapters/storage/replicated_spaces/projection/checkout_authority.py` | 132 | 1 |
+| `src/mobe/core/edge/adapters/storage/replicated_spaces/storage/blob_authority.py` | 215 | 1 |
+| `src/mobe/core/edge/adapters/storage/replicated_spaces/storage/replica_authority.py` | 229 | 1 |
+| `src/mobe/core/edge/adapters/storage/replicated_spaces/storage/space_authority.py` | 265 | 1 |
+| `src/mobe/core/app/processes/orphan_processes.py` | 727 | 1 |
+| `src/mobe/core/app/processes/process_owner.py` | 170 | 1 |
+| `src/mobe/core/app/processes/result_settlement.py` | 73 | 1 |
+| `src/mobe/core/app/runtime/settlement.py` | 144 | 1 |
+| `src/mobe/core/edge/services/service_connect/io.py` | 64 | 1 |
+| `src/mobe/core/app/squire/actors/delivery.py` | 110 | 1 |
+| `src/mobe/core/app/squire/actors/profile.py` | 127 | 1 |
+| `src/mobe/core/engine/transfer/p2/actor.py` | 117 | 1 |
+| `src/mobe/core/engine/transfer/p2/source/runner.py` | 45 | 1 |
+| `src/mobe/core/edge/adapters/transport/transport/presence_actor.py` | 87 | 1 |
+| `src/mobe/core/edge/adapters/transport/transport/session_actor.py` | 198,410,418 | 3 |
+| `src/mobe/core/domain/cells/kinds/agent/state/worker_state.py` | 239,331 | 2 |
+| `src/mobe/core/edge/adapters/provider/provider_auth/actor/_authority.py` | 119,125,134 | 3 |
 | `src/mobe/kernel/impl/hooks/bus.py` | 81 | 1 |
 
 ### A3. 手写lane/mailbox（结构口径；当前16组）
@@ -474,7 +474,7 @@ A类所有行共同继承 `test_nodeid=OPEN`、`evidence=OPEN`。最终每一行
 最终候选树必须同时满足以下AST硬断言；**S2.0冻结前**必须在`tests/kernel/actors/test_legacy_engine_ast_gate.py`实现（当前SHA没有该测试，本文不声称其存在或PASS），直接消费干净树R1 JSON而非复制一套宽松匹配：
 
 1. 解析到旧kernel模块的`ActorRuntime`、`EffectLane`构造均为0（R1 `legacy_actor_constructors`；A1/A2的61/48仍是调查全集），A3包装定义及其私有分派循环均为0。旧actor符号全集为A5的17个加`AdmissionResult, ActorSnapshot, ActorBackend, EffectLaneSnapshot, TimerHandle, TimerFactory, EventSink, FailureSink, CommandStartedSink, freeze_policy_catalog, ActorGuardian, create_backend, handler_factory, guardian, scheduler`。从`mobe.kernel*`导入这些符号、在旧kernel模块定义/导出这些符号、以及解析到这些模块的Name/Attribute残留均为0；import alias也必须解析。仅同名但未解析到旧kernel模块的符号不计入，PAC自己的`ActorRuntime` Protocol与`DaemonActorRuntime`不得被此门误杀。无法解析的引用是`unresolved`并保守失败、人工复核，不得当成0。新`CommandHandler`是保留的owned数据公共面，不属于删除集合。
-2. `src/mobe/kernel/impl/actor_runtime/`目录不存在，且没有任何`mobe.kernel.impl.actor_runtime*`导入（包括alias）。Pykka旧backend不因目录改名而获得豁免。
+2. `src/mobe/core/engine/`目录不存在，且没有任何`mobe.core.engine*`导入（包括alias）。Pykka旧backend不因目录改名而获得豁免。
 3. Thread/Timer/ThreadPoolExecutor/to_thread/create_task/ensure_future/spawn及Thread子类定义与最终BASE附录B逐项diff为0；Queue/SimpleQueue/PriorityQueue无白名单；`Executor.submit`、Timer callback和task coroutine符号必须进入差异，递归Timer与`create_task(loop())`不能绕过。Lock/RLock只要求`candidate_key_multiset - BASE_key_multiset = ∅`（同键第二个构造也计新增）；存量不逐个补裁定，但每个新增或申请保留的锁例外仍须结构检查（单服务对象字段、无分派、无持锁跨资源等待）并由Allen裁定。Condition仍逐项裁定。动态alias、重复白名单键、无法识别target/callback或数据流不明均保守失败，不得静默PASS。
 
 该测试的负对照至少覆盖：PAC Protocol与`DaemonActorRuntime`不误报、旧kernel alias import/引用必报；actor_runtime目录/import；`T = threading.Thread; T(...)`；`class Loop(threading.Thread)`；`ThreadPoolExecutor(1).submit(loop)`；直接及间接递归Timer；`create_task(loop())`/`ensure_future(loop())`；白名单原行target改成分派循环后added/missing各非0；只增删前置行导致行号漂移时不误报；重复键和无法解析target保守失败。另加`if not read_only: sqlite3.connect(...)`必须判W，以及Lock/RLock仅BASE后新增项触发。上述负对照均为**待实现要求，OPEN至S2.0冻结**。
@@ -498,15 +498,15 @@ A类所有行共同继承 `test_nodeid=OPEN`、`evidence=OPEN`。最终每一行
 
 | ID | 当前构造点 | 白名单键（键内分隔符用`｜`展示；机器JSON用`|`） | 限定行为 |
 |---|---|---|---|
-| B-01 | `src/mobe/daemon/impl/forwarding/controller.py:129` | `src/mobe/daemon/impl/forwarding/controller.py｜ForwardingSidecarController.__init__｜self._read_stdout` | sidecar stdout读取；不含143 exit monitor，不含115 Queue豁免 |
-| B-02 | `src/mobe/daemon/impl/forwarding/controller.py:132` | `src/mobe/daemon/impl/forwarding/controller.py｜ForwardingSidecarController.__init__｜self._drain_stderr` | sidecar stderr有界tail drain至EOF |
-| B-03 | `src/mobe/daemon/impl/harnesses/dsh/process.py:449` | `src/mobe/daemon/impl/harnesses/dsh/process.py｜DshHarnessProcess._read_banner｜drain_stdout` | DSH stdout/banner读取与脱敏；不含354 generation watcher |
-| B-04 | `src/mobe/daemon/impl/harnesses/dsh/process.py:452` | `src/mobe/daemon/impl/harnesses/dsh/process.py｜DshHarnessProcess._read_banner｜drain_stderr` | DSH stderr有界tail/log drain |
-| B-05 | `src/mobe/daemon/impl/harnesses/protocol/common.py:170` | `src/mobe/daemon/impl/harnesses/protocol/common.py｜PtyHarnessProcess.__init__｜self._read_stdout` | PTY/stdout读取；不含命令分派 |
-| B-06 | `src/mobe/daemon/impl/harnesses/protocol/common.py:175` | `src/mobe/daemon/impl/harnesses/protocol/common.py｜PtyHarnessProcess.__init__｜self._read_stderr` | stderr读取与有界缓冲 |
-| B-07 | `src/mobe/daemon/impl/harnesses/python_worker/__init__.py:423` | `src/mobe/daemon/impl/harnesses/python_worker/__init__.py｜PythonWorkerTurnAdapter._start｜self._read_stdout` | worker stdout帧读取；业务处理留原协议对象 |
-| B-08 | `src/mobe/daemon/impl/harnesses/python_worker/__init__.py:424` | `src/mobe/daemon/impl/harnesses/python_worker/__init__.py｜PythonWorkerTurnAdapter._start｜self._read_stderr` | worker stderr有界读取至EOF |
-| B-09 | `src/mobe/daemon/impl/adapters/lark/worker/process.py:564` | `src/mobe/daemon/impl/adapters/lark/worker/process.py｜_StdoutDrain.__init__｜self._consume` | `_StdoutDrain`仅消费stdout、记录last line/log并关闭流 |
+| B-01 | `src/mobe/core/edge/services/forwarding/controller.py:129` | `src/mobe/core/edge/services/forwarding/controller.py｜ForwardingSidecarController.__init__｜self._read_stdout` | sidecar stdout读取；不含143 exit monitor，不含115 Queue豁免 |
+| B-02 | `src/mobe/core/edge/services/forwarding/controller.py:132` | `src/mobe/core/edge/services/forwarding/controller.py｜ForwardingSidecarController.__init__｜self._drain_stderr` | sidecar stderr有界tail drain至EOF |
+| B-03 | `src/mobe/core/runtime/harness/dsh/process.py:449` | `src/mobe/core/runtime/harness/dsh/process.py｜DshHarnessProcess._read_banner｜drain_stdout` | DSH stdout/banner读取与脱敏；不含354 generation watcher |
+| B-04 | `src/mobe/core/runtime/harness/dsh/process.py:452` | `src/mobe/core/runtime/harness/dsh/process.py｜DshHarnessProcess._read_banner｜drain_stderr` | DSH stderr有界tail/log drain |
+| B-05 | `src/mobe/core/runtime/harness/protocol/common.py:170` | `src/mobe/core/runtime/harness/protocol/common.py｜PtyHarnessProcess.__init__｜self._read_stdout` | PTY/stdout读取；不含命令分派 |
+| B-06 | `src/mobe/core/runtime/harness/protocol/common.py:175` | `src/mobe/core/runtime/harness/protocol/common.py｜PtyHarnessProcess.__init__｜self._read_stderr` | stderr读取与有界缓冲 |
+| B-07 | `src/mobe/core/edge/adapters/harness/python_worker/__init__.py:423` | `src/mobe/core/edge/adapters/harness/python_worker/__init__.py｜PythonWorkerTurnAdapter._start｜self._read_stdout` | worker stdout帧读取；业务处理留原协议对象 |
+| B-08 | `src/mobe/core/edge/adapters/harness/python_worker/__init__.py:424` | `src/mobe/core/edge/adapters/harness/python_worker/__init__.py｜PythonWorkerTurnAdapter._start｜self._read_stderr` | worker stderr有界读取至EOF |
+| B-09 | `src/mobe/core/edge/adapters/platform/lark/worker/process.py:564` | `src/mobe/core/edge/adapters/platform/lark/worker/process.py｜_StdoutDrain.__init__｜self._consume` | `_StdoutDrain`仅消费stdout、记录last line/log并关闭流 |
 
 `agent_sdk/_agent_sdk_worker.py:507`不在草案白名单：其stdin reader直接向私有`asyncio.Queue`喂命令，须按完整命令链重审，不能截取“read”一词放行。其余93个Thread构造全部默认删除或迁native。BASE重生成时`B_STDIO`新旧集合的新增项和消失项都必须显式diff；冻结后新增任何Python并发站点均要求`new_sites - BASE_WHITELIST = ∅`且Allen另行修订白名单，禁止静默追加。Executor还扫描所有`.submit`及首参数callback，Timer扫描callback与直接递归，create_task/ensure_future扫描首参数coroutine符号；完整跨函数数据流不能静态证明时标`OPEN`并人工复核/失败，不得因脚本只识别直接形状而PASS。
 
@@ -528,28 +528,28 @@ D类每行同样继承`test_nodeid=OPEN`、`evidence=OPEN`，最终必须填实�
 
 | ID | 物理store / constructor identity | 全部构造点（W/R） | 去向草案 |
 |---|---|---|---|
-| D-01 | RoutineCoordinator `self.database`（routine-coordinator.sqlite3） | `src/mobe/biz/impl/routine/execution/coordinator/__init__.py:70(W)`；`src/mobe/biz/impl/routine/execution/coordinator/generation.py:203(W)` | 同一native writer；不可与D-02伪装单事务 |
-| D-02 | RoutineStore `database`（routines.sqlite3） | `src/mobe/biz/impl/routine/storage/store.py:178(W)` | 独立native writer；Routine saga留Python |
-| D-03 | ReactionEffectStore `path` | `src/mobe/daemon/impl/adapters/lark/outbound/reactions.py:131(W),766(W)` | 单writer；snapshot普通连接也保守列W |
-| D-04 | LarkStateStore `path` / readers同path | `src/mobe/daemon/impl/adapters/lark/state/store.py:71(W)`；`src/mobe/daemon/impl/adapters/lark/state/readers.py:75(W),145(W)` | 每进程单writer；URI未在调用点显式证明mode=ro，两个reader保守W |
-| D-05 | CodexCarrierStore `self.path` | `src/mobe/daemon/impl/harnesses/carrier/codex_carrier_store.py:74(W)` | 单native writer，carrier receipt/fence不丢 |
-| D-06 | IdentityResolver `_legacy_path` | `src/mobe/daemon/impl/identity/resolver.py:162(R)` | 只读legacy query；writer须由实际legacy owner另行闭合，OPEN |
-| D-07 | OverrideStore `self.path` | `src/mobe/daemon/impl/identity/store.py:52(W)` | 单native writer |
-| D-08 | Inbox `database`及两个projection同库 | `src/mobe/daemon/impl/inbox/service/core.py:66(W)`；`src/mobe/daemon/impl/inbox/actor/coordinator.py:414(R)`；`src/mobe/daemon/impl/inbox/authority/read.py:97(R)` | 同一Inbox writer；W窗口与DB顺序按决定⑤，不得拆成竞争owner |
-| D-09 | IPC `_RouteIndex(path)` | `src/mobe/daemon/impl/ipc/wire.py:76(W)` | 独立route-index物理库单writer |
-| D-10 | DatabaseHealth `root/name`，`mode=rw` | `src/mobe/daemon/impl/lifecycle/health/database.py:51(W)` | 参数化健康连接保守列W；映射到每个受检真实库，不能漏别名 |
-| D-11 | OrgFS BlobStore `refs_path`（blob-refs.sqlite3） | `src/mobe/daemon/impl/orgfs/storage/blobs.py:341(W)` | 单writer；与blob文件同串行owner但非单事务 |
-| D-12 | OrgFS LocalSpaceStore `_journal_path`（每space journal） | `src/mobe/daemon/impl/orgfs/storage/store/__init__.py:135(W)` | 每space单writer；CRDT/cache/checkpoint边界OPEN |
-| D-13 | agents.sqlite3及所有直接读者 | `src/mobe/identity/impl/agents/registry/_base.py:625(W)`；`src/mobe/daemon/impl/pac/contracts/principals.py:111(R)`；`src/mobe/daemon/impl/pac/graphs/edits.py:95(R)`；`src/mobe/daemon/impl/pac/storage/migrations/upgrades.py:454(R)`；`src/mobe/daemon/impl/owner_migration/planning.py:357(R)`；`src/mobe/daemon/impl/owner_migration/apply.py:136(R),183(R)` | daemon/offline CLI每进程一个writer；保留busy_timeout和真实agents schema |
-| D-14 | pac-graph.sqlite3直接连接（另见D2全部57构造） | `src/mobe/daemon/impl/pac/storage/store.py:275(W),278(W)`；`src/mobe/shell/impl/cli/commands/workflow/control.py:149(W)`；`src/mobe/identity/impl/agents/state/worker_state.py:596(R)` | 每进程单native writer；URI/分支参数不猜R；CLI/remote/authority跨进程协议见D0/D2 |
-| D-15 | legacy workflows.sqlite3 | `src/mobe/daemon/impl/pac/storage/legacy.py:251(W),410(R)` | cutover writer与只读archive；sealed写屏障不可绕 |
-| D-16 | AssignStore `database` | `src/mobe/daemon/impl/pac/storage/assignments.py:169(W)` | 单writer；assign release与调用方同事务边界需证据 |
-| D-17 | StateDatabase `_path`（desired/journal/shared lifecycle） | `src/mobe/daemon/impl/state_db.py:144(W)` | 单native writer；AR-49/53等共享，不能各建持久权威 |
-| D-18 | AgentSecretStore `self.path`及CLI同库构造 | `src/mobe/identity/impl/agents/secret_store/store.py:703(W)`；`src/mobe/shell/impl/cli/commands/agent/secret.py:69(W)` | **daemon与CLI跨进程写者**，不再宣称单writer；每进程一个native writer，保留busy_timeout、权限/私密文件前置条件 |
-| D-19 | UserStore `path`（users.sqlite3） | `src/mobe/identity/impl/users/store/_store.py:61(W)` | 单writer；不同于文件型UserProfileStore |
-| D-20 | mobile pairing `_Core._path` | `src/mobe/shell/impl/gui/adapter/mobile/schema.py:176(W)` | app进程单writer；epoch/lock/revocation提交语义保留 |
-| D-21 | owner migration参数化source及MIGRATION_DATABASES | `src/mobe/daemon/impl/owner_migration/apply.py:32(W)`；`src/mobe/daemon/impl/owner_migration/planning.py:171(R)` | apply逐真实库单事务/writer；planning覆盖agents/adapters/inbox/lifecycle-operations/routines/workflows/pac-graph，不漏参数化库 |
-| D-22 | login preview任意source与临时destination | `src/mobe/shell/impl/login/preview.py:300(R),301(W)` | source只读；destination为独立临时物理库write-capable，preview不是commit licence |
+| D-01 | RoutineCoordinator `self.database`（routine-coordinator.sqlite3） | `src/mobe/core/domain/pac/routine/execution/coordinator/__init__.py:70(W)`；`src/mobe/core/domain/pac/routine/execution/coordinator/generation.py:203(W)` | 同一native writer；不可与D-02伪装单事务 |
+| D-02 | RoutineStore `database`（routines.sqlite3） | `src/mobe/core/domain/pac/routine/storage/store.py:178(W)` | 独立native writer；Routine saga留Python |
+| D-03 | ReactionEffectStore `path` | `src/mobe/core/edge/adapters/platform/lark/outbound/reactions.py:131(W),766(W)` | 单writer；snapshot普通连接也保守列W |
+| D-04 | LarkStateStore `path` / readers同path | `src/mobe/core/edge/adapters/platform/lark/state/store.py:71(W)`；`src/mobe/core/edge/adapters/platform/lark/state/readers.py:75(W),145(W)` | 每进程单writer；URI未在调用点显式证明mode=ro，两个reader保守W |
+| D-05 | CodexCarrierStore `self.path` | `src/mobe/core/runtime/harness/carrier/codex_carrier_store.py:74(W)` | 单native writer，carrier receipt/fence不丢 |
+| D-06 | IdentityResolver `_legacy_path` | `src/mobe/core/app/identity/resolver.py:162(R)` | 只读legacy query；writer须由实际legacy owner另行闭合，OPEN |
+| D-07 | OverrideStore `self.path` | `src/mobe/core/app/identity/store.py:52(W)` | 单native writer |
+| D-08 | Inbox `database`及两个projection同库 | `src/mobe/core/domain/messaging/inbox/service/core.py:66(W)`；`src/mobe/core/domain/messaging/inbox/actor/coordinator.py:414(R)`；`src/mobe/core/domain/messaging/inbox/authority/read.py:97(R)` | 同一Inbox writer；W窗口与DB顺序按决定⑤，不得拆成竞争owner |
+| D-09 | IPC `_RouteIndex(path)` | `src/mobe/core/edge/api/ipc/wire.py:76(W)` | 独立route-index物理库单writer |
+| D-10 | DatabaseHealth `root/name`，`mode=rw` | `src/mobe/core/app/lifecycle/health/database.py:51(W)` | 参数化健康连接保守列W；映射到每个受检真实库，不能漏别名 |
+| D-11 | OrgFS BlobStore `refs_path`（blob-refs.sqlite3） | `src/mobe/core/edge/adapters/storage/replicated_spaces/storage/blobs.py:341(W)` | 单writer；与blob文件同串行owner但非单事务 |
+| D-12 | OrgFS LocalSpaceStore `_journal_path`（每space journal） | `src/mobe/core/edge/adapters/storage/replicated_spaces/storage/store/__init__.py:135(W)` | 每space单writer；CRDT/cache/checkpoint边界OPEN |
+| D-13 | agents.sqlite3及所有直接读者 | `src/mobe/core/domain/cells/kinds/agent/registry/_base.py:625(W)`；`src/mobe/core/domain/pac/contracts/principals.py:111(R)`；`src/mobe/core/domain/pac/graphs/edits.py:95(R)`；`src/mobe/core/domain/pac/storage/migrations/upgrades.py:454(R)`；`src/mobe/core/app/owner_migration/planning.py:357(R)`；`src/mobe/core/app/owner_migration/apply.py:136(R),183(R)` | daemon/offline CLI每进程一个writer；保留busy_timeout和真实agents schema |
+| D-14 | pac-graph.sqlite3直接连接（另见D2全部57构造） | `src/mobe/core/domain/pac/storage/store.py:275(W),278(W)`；`src/mobe/cli/commands/workflow/control.py:149(W)`；`src/mobe/core/domain/cells/kinds/agent/state/worker_state.py:596(R)` | 每进程单native writer；URI/分支参数不猜R；CLI/remote/authority跨进程协议见D0/D2 |
+| D-15 | legacy workflows.sqlite3 | `src/mobe/core/domain/pac/storage/legacy.py:251(W),410(R)` | cutover writer与只读archive；sealed写屏障不可绕 |
+| D-16 | AssignStore `database` | `src/mobe/core/domain/pac/storage/assignments.py:169(W)` | 单writer；assign release与调用方同事务边界需证据 |
+| D-17 | StateDatabase `_path`（desired/journal/shared lifecycle） | `src/mobe/core/app/state_db.py:144(W)` | 单native writer；AR-49/53等共享，不能各建持久权威 |
+| D-18 | AgentSecretStore `self.path`及CLI同库构造 | `src/mobe/core/domain/cells/kinds/agent/secret_store/store.py:703(W)`；`src/mobe/cli/commands/agent/secret.py:69(W)` | **daemon与CLI跨进程写者**，不再宣称单writer；每进程一个native writer，保留busy_timeout、权限/私密文件前置条件 |
+| D-19 | UserStore `path`（users.sqlite3） | `src/mobe/core/domain/cells/kinds/user/users/store/_store.py:61(W)` | 单writer；不同于文件型UserProfileStore |
+| D-20 | mobile pairing `_Core._path` | `src/mobe/gui/adapter/mobile/schema.py:176(W)` | app进程单writer；epoch/lock/revocation提交语义保留 |
+| D-21 | owner migration参数化source及MIGRATION_DATABASES | `src/mobe/core/app/owner_migration/apply.py:32(W)`；`src/mobe/core/app/owner_migration/planning.py:171(R)` | apply逐真实库单事务/writer；planning覆盖agents/adapters/inbox/lifecycle-operations/routines/workflows/pac-graph，不漏参数化库 |
+| D-22 | login preview任意source与临时destination | `src/mobe/core/app/login/preview.py:300(R),301(W)` | source只读；destination为独立临时物理库write-capable，preview不是commit licence |
 
 以上40个`sqlite3.connect`为W=27、R=13；D-18另列的CLI `AgentSecretStore`构造不是第41个connect，不混入该分母。所有位置均为仓库根相对完整path，机械JSON使用同一形式。D2a/D3写者扩展与物理身份归并最晚在**S2.2**完成；此前保持OPEN，不能据D1旧“单writer”表述放行。
 
@@ -639,10 +639,10 @@ CONTRACT_FILES = [
         "run-hosted-upgrade.py", "run-pac-public-events.py",
     )
 ]
-SECRET_CLI = Path("src/mobe/shell/impl/cli/commands/agent/secret.py")
+SECRET_CLI = Path("src/mobe/cli/commands/agent/secret.py")
 WORKFLOW_FILES = {
-    "src/mobe/daemon/impl/pac/workflows/runtime/core.py",
-    "src/mobe/daemon/impl/pac/workflows/runtime/operations.py",
+    "src/mobe/core/domain/pac/workflows/runtime/core.py",
+    "src/mobe/core/domain/pac/workflows/runtime/operations.py",
 }
 CALLS = {
     "ActorRuntime", "EffectLane", "Thread", "Queue", "Condition", "PacGraphStore",
@@ -661,17 +661,17 @@ LEGACY_SYMBOLS = ACTOR_SYMBOLS | {
     "freeze_policy_catalog", "ActorGuardian", "create_backend",
     "handler_factory", "guardian", "scheduler",
 }
-PAC_PROTOCOL = "src/mobe/daemon/impl/pac/actors/coordinator/core.py"
+PAC_PROTOCOL = "src/mobe/core/domain/pac/actors/coordinator/core.py"
 B_STDIO = {
-    "src/mobe/daemon/impl/forwarding/controller.py|ForwardingSidecarController.__init__|self._read_stdout",
-    "src/mobe/daemon/impl/forwarding/controller.py|ForwardingSidecarController.__init__|self._drain_stderr",
-    "src/mobe/daemon/impl/harnesses/dsh/process.py|DshHarnessProcess._read_banner|drain_stdout",
-    "src/mobe/daemon/impl/harnesses/dsh/process.py|DshHarnessProcess._read_banner|drain_stderr",
-    "src/mobe/daemon/impl/harnesses/protocol/common.py|PtyHarnessProcess.__init__|self._read_stdout",
-    "src/mobe/daemon/impl/harnesses/protocol/common.py|PtyHarnessProcess.__init__|self._read_stderr",
-    "src/mobe/daemon/impl/harnesses/python_worker/__init__.py|PythonWorkerTurnAdapter._start|self._read_stdout",
-    "src/mobe/daemon/impl/harnesses/python_worker/__init__.py|PythonWorkerTurnAdapter._start|self._read_stderr",
-    "src/mobe/daemon/impl/adapters/lark/worker/process.py|_StdoutDrain.__init__|self._consume",
+    "src/mobe/core/edge/services/forwarding/controller.py|ForwardingSidecarController.__init__|self._read_stdout",
+    "src/mobe/core/edge/services/forwarding/controller.py|ForwardingSidecarController.__init__|self._drain_stderr",
+    "src/mobe/core/runtime/harness/dsh/process.py|DshHarnessProcess._read_banner|drain_stdout",
+    "src/mobe/core/runtime/harness/dsh/process.py|DshHarnessProcess._read_banner|drain_stderr",
+    "src/mobe/core/runtime/harness/protocol/common.py|PtyHarnessProcess.__init__|self._read_stdout",
+    "src/mobe/core/runtime/harness/protocol/common.py|PtyHarnessProcess.__init__|self._read_stderr",
+    "src/mobe/core/edge/adapters/harness/python_worker/__init__.py|PythonWorkerTurnAdapter._start|self._read_stdout",
+    "src/mobe/core/edge/adapters/harness/python_worker/__init__.py|PythonWorkerTurnAdapter._start|self._read_stderr",
+    "src/mobe/core/edge/adapters/platform/lark/worker/process.py|_StdoutDrain.__init__|self._consume",
 }
 MANUAL = {
     "daemon/impl/lifecycle/lifecycle_coordinator.py": {"_Mailbox", "_recover_loop"},
@@ -830,12 +830,12 @@ for path in FILES:
                     legacy_imports.append({"path": relative, "line": node.lineno,
                                            "module": import_module, "symbol": item.name})
                 imported_module = f"{import_module}.{item.name}"
-                if imported_module.startswith("mobe.kernel.impl.actor_runtime"):
+                if imported_module.startswith("mobe.core.engine"):
                     runtime_imports.append({"path": relative, "line": node.lineno,
                                             "module": imported_module, "symbol": item.name})
         if isinstance(node, ast.Import):
             for item in node.names:
-                if item.name.startswith("mobe.kernel.impl.actor_runtime"):
+                if item.name.startswith("mobe.core.engine"):
                     runtime_imports.append({"path": relative, "line": node.lineno,
                                             "module": item.name, "symbol": "*"})
         if isinstance(node, (ast.Name, ast.Attribute)):
@@ -997,7 +997,7 @@ result = {
     "legacy_actor_definitions": legacy_definitions,
     "legacy_actor_references": legacy_references,
     "actor_runtime_imports": runtime_imports,
-    "actor_runtime_directory_exists": Path("src/mobe/kernel/impl/actor_runtime").is_dir(),
+    "actor_runtime_directory_exists": Path("src/mobe/core/engine").is_dir(),
     "manual_lane_definitions": sorted(manual, key=lambda row: (row["path"], row["line"])),
     "mailbox_loop_candidates": mailbox,
     "stdio_whitelist_added": sorted(thread_sites - B_STDIO),

@@ -33,7 +33,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.kernel import ipc_errors, PortAdmission
 
 REPO_ROOT = Path(__file__).resolve().parents[6]
@@ -653,8 +653,8 @@ class _Harnesses:
         return ()
 
 def _application(root: Path):
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.daemon_wiring import daemon_dependencies
 
     app = DaemonApplication(
         state_dir=root,
@@ -691,7 +691,7 @@ class _TerminalManager:
         return PortAdmission.ACCEPTED
 
     def wait(self, operation_id: str, _timeout: float):
-        from mobe.daemon.impl.lifecycle_manager.vocabulary import (
+        from mobe.core.app.lifecycle_manager.vocabulary import (
             LifecycleResult,
             LifecycleState,
         )

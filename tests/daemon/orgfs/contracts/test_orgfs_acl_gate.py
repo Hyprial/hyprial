@@ -10,24 +10,24 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.messaging.orgfs_bridge import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.messaging.orgfs_bridge import (
     _ORG_ACL_CONTENT_WRITE_METHODS,
     _ORGFS_MUTATING_METHODS,
     _ORGFS_READ_METHODS,
 )
-from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
-from mobe.daemon.impl.org.network.ipc import (
+from mobe.core.edge.api.ipc.router import _IPC_STATS_METHODS
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     ipc_org_acl_grant,
     ipc_org_acl_revoke,
     ipc_org_create,
 )
-from mobe.daemon.impl.org.network.state import add_org_acl_grant
+from mobe.core.domain.cells.kinds.org.network.state import add_org_acl_grant
 from mobe.identity import ORG_META_DOC
-from mobe.identity.impl.device import DeviceRecord, address_path, write_device_record
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, address_path, write_device_record
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 
@@ -278,7 +278,7 @@ def test_member_replica_keeps_the_flat_external_mutation_refusal(
     """The gate exists only on the owner node: a replica whose space owner is
     someone else refuses every mutation, operator included."""
 
-    from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+    from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 
     foreign = OrgFsRuntime(
         tmp_path / "foreign-state",

@@ -172,13 +172,13 @@ packaging/clients/tests/verify-bundle-product.test.cjs	A	A	native/打包宿主
 scripts/ci/check_daemon_request_architecture.py	M	A	宿主/打包 CI 门（按内容复核）
 scripts/ci/github_publish_policy/denylist.py	M	A	宿主/打包 CI 门（按内容复核）
 scripts/ci/windows-portability-baseline.json	M	A	宿主/打包 CI 门（按内容复核）
-src/mobe/daemon/impl/agent_templates/home_layout.py	M	C	平台/宿主支撑（后端契约或限期补丁）
-src/mobe/daemon/impl/agent_templates/setup.py	M	C	平台/宿主支撑（后端契约或限期补丁）
-src/mobe/daemon/impl/application/messaging/inbox_surface/history/__init__.py	M	C	后端业务/fix
-src/mobe/daemon/impl/harnesses/protocol/common.py	M	C	后端业务/fix
-src/mobe/daemon/impl/harnesses/protocol/windows_pty.py	A	C	后端业务/fix
-src/mobe/daemon/impl/request_catalog/conversations/__init__.py	M	C	后端业务/fix
-src/mobe/daemon/impl/request_catalog/message/history.py	M	C	后端业务/fix
+src/mobe/core/domain/cells/agent_templates/home_layout.py	M	C	平台/宿主支撑（后端契约或限期补丁）
+src/mobe/core/domain/cells/agent_templates/setup.py	M	C	平台/宿主支撑（后端契约或限期补丁）
+src/mobe/core/app/application/messaging/inbox_surface/history/__init__.py	M	C	后端业务/fix
+src/mobe/core/runtime/harness/protocol/common.py	M	C	后端业务/fix
+src/mobe/core/runtime/harness/protocol/windows_pty.py	A	C	后端业务/fix
+src/mobe/core/edge/api/request_catalog/conversations/__init__.py	M	C	后端业务/fix
+src/mobe/core/edge/api/request_catalog/message/history.py	M	C	后端业务/fix
 src/mobe/gui_build_hook.py	M	C	平台/宿主支撑（后端契约或限期补丁）
 src/mobe/kernel/__init__.py	M	C	后端业务/fix
 src/mobe/kernel/impl/platform/ports.py	M	C	平台/宿主支撑（后端契约或限期补丁）
@@ -191,19 +191,19 @@ src/mobe/kernel/impl/platform/pty/windows.py	A	C	平台/宿主支撑（后端契
 src/mobe/kernel/impl/primitives/managed_harness.py	A	C	后端业务/fix
 src/mobe/kernel/impl/processes/owned_process.py	M	C	后端业务/fix
 src/mobe/kernel/interface.py	M	C	后端业务/fix
-src/mobe/shell/impl/cli/commands/init/onboarding.py	M	C	后端业务/fix
-src/mobe/shell/impl/gui/adapter/chat.py	M	C	平台/宿主支撑（后端契约或限期补丁）
-src/mobe/shell/impl/gui/adapter/host.py	M	C	平台/宿主支撑（后端契约或限期补丁）
-src/mobe/shell/impl/gui/adapter/lifecycle.py	M	C	平台/宿主支撑（后端契约或限期补丁）
-src/mobe/shell/impl/onboarding/__init__.py	M	C	平台/宿主支撑（后端契约或限期补丁）
-src/mobe/shell/impl/onboarding/harness_activation.py	A	C	平台/宿主支撑（后端契约或限期补丁）
-src/mobe/shell/impl/onboarding/harnesses.py	A	C	平台/宿主支撑（后端契约或限期补丁）
-src/mobe/shell/impl/onboarding/node_preparation.py	A	C	平台/宿主支撑（后端契约或限期补丁）
-src/mobe/shell/impl/packaging/platform_capabilities.py	A	C	平台/宿主支撑（后端契约或限期补丁）
-src/mobe/shell/impl/request_http/__init__.py	M	C	native 宿主支撑契约（request_http/bootstrap/onboarding）
-src/mobe/shell/impl/request_http/__main__.py	M	C	native 宿主支撑契约（request_http/bootstrap/onboarding）
-src/mobe/shell/impl/request_http/config.py	M	C	native 宿主支撑契约（request_http/bootstrap/onboarding）
-src/mobe/shell/impl/request_http/server.py	M	C	native 宿主支撑契约（request_http/bootstrap/onboarding）
+src/mobe/cli/commands/init/onboarding.py	M	C	后端业务/fix
+src/mobe/gui/adapter/chat.py	M	C	平台/宿主支撑（后端契约或限期补丁）
+src/mobe/gui/adapter/host.py	M	C	平台/宿主支撑（后端契约或限期补丁）
+src/mobe/gui/adapter/lifecycle.py	M	C	平台/宿主支撑（后端契约或限期补丁）
+src/mobe/core/app/onboarding/__init__.py	M	C	平台/宿主支撑（后端契约或限期补丁）
+src/mobe/core/app/onboarding/harness_activation.py	A	C	平台/宿主支撑（后端契约或限期补丁）
+src/mobe/core/app/onboarding/harnesses.py	A	C	平台/宿主支撑（后端契约或限期补丁）
+src/mobe/core/app/onboarding/node_preparation.py	A	C	平台/宿主支撑（后端契约或限期补丁）
+src/mobe/cli/packaging/platform_capabilities.py	A	C	平台/宿主支撑（后端契约或限期补丁）
+src/mobe/core/edge/api/request_http/__init__.py	M	C	native 宿主支撑契约（request_http/bootstrap/onboarding）
+src/mobe/core/edge/api/request_http/__main__.py	M	C	native 宿主支撑契约（request_http/bootstrap/onboarding）
+src/mobe/core/edge/api/request_http/config.py	M	C	native 宿主支撑契约（request_http/bootstrap/onboarding）
+src/mobe/core/edge/api/request_http/server.py	M	C	native 宿主支撑契约（request_http/bootstrap/onboarding）
 tests/conftest.py	M	C	后端/契约测试（随所属改动）
 tests/daemon/golden/snapshots/manifest.json	M	C	后端/契约测试（随所属改动）
 tests/daemon/golden/snapshots/message/agent-roundtrip-enforced.json	M	C	后端/契约测试（随所属改动）

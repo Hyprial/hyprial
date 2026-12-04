@@ -118,7 +118,7 @@ error、unsupported、unknown、键盘和受影响宽度。跳过测试不能冒
 ### 未覆盖与后续问题
 
 - `auth.hyprial.com` 生产登录为 BLOCKED：目前没有已授权的专用测试账号/U4 条件。默认 issuer 由
-  `src/mobe/daemon/impl/configuration/network_profile.py` 的 `DEFAULT_PROFILE` 固定为
+  `src/mobe/core/app/configuration/network_profile.py` 的 `DEFAULT_PROFILE` 固定为
   `https://auth.hyprial.com`；GUI 没有交付通用 OIDC 配置功能。fake OIDC 只验证上述隔离协议链路，
   不能写成生产登录 PASS。需要在无自定义 `profile.json` 的全新隔离 home 中启动真实 GUI，由获授权的
   测试账号或用户本人完成官方登录，再读取账号状态；不得读取或记录凭据。

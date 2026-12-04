@@ -13,13 +13,13 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.conversations.ids import default_conversation_id, endpoint_key
-from mobe.daemon.impl.correlation.alarm import (
+from mobe.core.domain.messaging.conversations.ids import default_conversation_id, endpoint_key
+from mobe.core.app.correlation.alarm import (
     failure_dedup_scope,
     is_default_conversation_id,
 )
-from mobe.daemon.impl.harnesses.turn_delivery import InboxTurnHookInvoker
-from mobe.daemon.impl.inbox.contracts.api import (
+from mobe.core.runtime.harness.turn_delivery import InboxTurnHookInvoker
+from mobe.core.domain.messaging.inbox.contracts.api import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,

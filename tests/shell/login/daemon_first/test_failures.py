@@ -138,7 +138,7 @@ def _one_cancel(world, result, *, json_output=True):
 
 
 def test_an_interrupt_while_opening_the_browser_sends_exactly_one_cancel(make_world, monkeypatch):
-    import mobe.shell.impl.login.flow as login_flow
+    import mobe.core.app.login.flow as login_flow
 
     world = make_world(cell="ownerless", phase="bootstrap")
 
@@ -151,7 +151,7 @@ def test_an_interrupt_while_opening_the_browser_sends_exactly_one_cancel(make_wo
 
 
 def test_an_interrupt_while_showing_the_code_sends_exactly_one_cancel(make_world, monkeypatch):
-    from mobe.shell.impl.cli.commands.common.services import get_services
+    from mobe.cli.commands.common.services import get_services
 
     world = make_world(cell="ownerless", phase="bootstrap")
 

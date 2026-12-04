@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.request_catalog.org.orgfs.write_examples import ORGFS_WRITE_EXAMPLES
+from mobe.core.edge.api.request_catalog.org.orgfs.write_examples import ORGFS_WRITE_EXAMPLES
 from mobe.kernel import DaemonRequestError
 
 from .producers import observation, plain
@@ -69,7 +69,7 @@ SUCCESS_CASES = [(method, case) for method, case in CASES if case.error is None]
 def test_success_examples_change_actual_local_state(method, case, tmp_path):
     from pathlib import Path
 
-    from mobe.daemon.impl.orgfs.api import OrgFsError
+    from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
     from .producers import SPACE, CONTENT
 
     with observation(tmp_path / "isolated", method, case.name) as observed:

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.harnesses.agent_sdk import readiness
+from mobe.core.edge.adapters.harness.agent_sdk import readiness
 from mobe.kernel import redact
 
 

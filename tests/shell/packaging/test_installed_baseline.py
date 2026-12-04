@@ -71,11 +71,11 @@ def _write_wheel(
     )
     with zipfile.ZipFile(path, "w") as archive:
         archive.writestr(
-            "mobe/identity/impl/agents/migration/_bindings.py",
+            "mobe/core/domain/cells/kinds/agent/migration/_bindings.py",
             "# ordinary source with the _bin substring\n",
         )
         archive.writestr(
-            "mobe/identity/impl/device/machine_binding.py",
+            "mobe/core/domain/cells/kinds/user/device/machine_binding.py",
             "# ordinary source with the _bin substring\n",
         )
         if sidecar:
@@ -104,12 +104,12 @@ def test_sidecar_name_is_platform_specific() -> None:
 
 def test_payload_predicate_matches_exact_paths_not_substrings() -> None:
     ordinary = [
-        "mobe/daemon/impl/application/messaging/identity_binding.py",
-        "mobe/identity/impl/agents/migration/_bindings.py",
-        "mobe/identity/impl/agents/registry/config_binding/__init__.py",
-        "mobe/identity/impl/device/machine_binding.py",
-        "mobe/daemon/impl/org/network/binding.py",
-        "mobe/shell/impl/login/binding.py",
+        "mobe/core/app/application/messaging/identity_binding.py",
+        "mobe/core/domain/cells/kinds/agent/migration/_bindings.py",
+        "mobe/core/domain/cells/kinds/agent/registry/config_binding/__init__.py",
+        "mobe/core/domain/cells/kinds/user/device/machine_binding.py",
+        "mobe/core/domain/cells/kinds/org/network/binding.py",
+        "mobe/core/app/login/binding.py",
     ]
     assert forbidden_payload(ordinary) == []
     assert forbidden_payload(
@@ -178,7 +178,7 @@ def test_installed_bytes_are_bound_to_the_supplied_wheel(tmp_path: Path) -> None
     assert problems == []
     assert checked == 3
 
-    damaged = site / "mobe/identity/impl/agents/migration/_bindings.py"
+    damaged = site / "mobe/core/domain/cells/kinds/agent/migration/_bindings.py"
     original = damaged.read_bytes()
     damaged.write_bytes(b"X" + original[1:])
     _, problems = compare_installed_bytes(wheel, site)

@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-import mobe.shell.impl.cli.commands.doctor.commands as _cli_owner_1
+from mobe.cli.commands.common import support as _cli_support
+import mobe.cli.commands.doctor.commands as _cli_owner_1
 
 
 def running_ps(zenoh: dict[str, object] | None) -> dict[str, object]:
@@ -35,7 +35,7 @@ def doctor(
     if delivery_paths_ok:
         # The delivery-path check reads a probe file that test homes never
         # have; stub it green so unrelated doctor tests keep their verdicts.
-        from mobe.shell.impl.cli.commands.doctor.checks import delivery_paths
+        from mobe.cli.commands.doctor.checks import delivery_paths
 
         monkeypatch.setattr(
             delivery_paths,

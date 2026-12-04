@@ -19,14 +19,14 @@ from pathlib import Path
 import pytest
 
 import mobe.identity as identity
-from mobe.daemon.impl.org.network.device_key import (
+from mobe.core.domain.cells.kinds.org.network.device_key import (
     encryption_key_reader,
     ensure_encryption_key,
 )
-from mobe.daemon.impl.org.network.directory import InvalidDeviceQuarantine
-from mobe.daemon.impl.org.network.service import OrgNetworkService
+from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
 from mobe.identity import id_form_minting
-from mobe.identity.impl.device import DeviceRecord, write_device_record
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
 from tests.daemon.org.network.test_org_network_service import (
     NODE_ID,
     OWN_ADDRESS,

@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from mobe.daemon.impl.application.messaging.inbox_surface.queries import _MessageQueriesMixin
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.app.application.messaging.inbox_surface.queries import _MessageQueriesMixin
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
 
 def test_query_binds_existing_non_consuming_reader_to_owner_user() -> None:

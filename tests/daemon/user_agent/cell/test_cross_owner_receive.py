@@ -24,11 +24,11 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError, LarkSdkError
-from mobe.daemon.impl.delivery.user.actor import UserDeliveryActor
-from mobe.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
-from mobe.daemon.impl.delivery.user.ports import UserDeliveryRequest
-from mobe.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
+from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError, LarkSdkError
+from mobe.core.domain.messaging.delivery.user.actor import UserDeliveryActor
+from mobe.core.domain.messaging.user_delivery.ledger import UserDeliveryLedger
+from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryRequest
+from mobe.core.domain.messaging.delivery.user.receiver import ReceiverUserDelivery
 from mobe.kernel import ipc_errors
 from tests.daemon.conversations.user_target.user_target_support import boot_with_user_agent
 from tests.support.golden.app import ADAPTER, golden_daemon as golden_daemon
@@ -90,7 +90,7 @@ def test_a_remote_message_is_posted_once_through_the_user_agent_cell(
 def test_no_user_agent_cell_target_is_refused_and_not_recorded(
     golden_daemon, monkeypatch, tmp_path
 ) -> None:
-    from mobe.daemon.impl.delivery.user.receiver import NO_USER_AGENT_TARGET_MESSAGE
+    from mobe.core.domain.messaging.delivery.user.receiver import NO_USER_AGENT_TARGET_MESSAGE
 
     booted = _booted(golden_daemon, monkeypatch, members={})
     app = booted.app
@@ -240,7 +240,7 @@ def test_a_retry_during_a_slow_post_joins_it_and_the_chat_gets_one_post(
 def test_an_unexpected_error_after_the_post_is_recorded_and_never_posted_again(
     golden_daemon, monkeypatch, tmp_path
 ) -> None:
-    from mobe.daemon.impl.application.messaging.inbox_surface.send_targets import user
+    from mobe.core.app.application.messaging.inbox_surface.send_targets import user
 
     booted = _booted(golden_daemon, monkeypatch)
     app = booted.app

@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.configuration.network_profile import NetworkProfile, resolve_profile, write_profile
+from mobe.core.app.configuration.network_profile import NetworkProfile, resolve_profile, write_profile
 from tests.support.runtime.environment import UNIT_USER_ID
 
 _OWNER = "u1-two-homes-owner"

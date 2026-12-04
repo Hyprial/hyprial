@@ -5,7 +5,7 @@ from tests.support.runtime._owned_applications import owned_applications as owne
 import json
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.configuration.identity import resolve_node_owner
+from mobe.core.app.configuration.identity import resolve_node_owner
 from mobe.kernel import agent_uri_actor, canonical_agent_uri
 
 
@@ -115,7 +115,7 @@ def test_owner_never_falls_back_to_the_host_login() -> None:
 
     import ast
 
-    source = Path("src/mobe/daemon/impl/configuration/identity.py").read_text(
+    source = Path("src/mobe/core/app/configuration/identity.py").read_text(
         encoding="utf-8"
     )
     imported: set[str] = set()

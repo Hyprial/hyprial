@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import legacy, storage
+from mobe.core.edge.adapters.provider.provider_key_management import legacy, storage
 from mobe.identity import ProviderKeys, SecretSource
 from mobe.kernel import DaemonRequestError, ipc_errors
 

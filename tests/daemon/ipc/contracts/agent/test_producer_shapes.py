@@ -8,14 +8,14 @@ from typing import get_args
 
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.cells.observability.model import (
+from mobe.core.domain.cells.observability.model import (
     BaseRunState, ObservationHealth, RunCertainty, RunFacts, RunScope, RunState,
 )
-from mobe.daemon.impl.cells.observability.policy import RunPolicy
-from mobe.daemon.impl.cells.observability.reducer import derive_run_state
-from mobe.daemon.impl.request_catalog.agent import AGENT_LIST_SPEC
-from mobe.daemon.impl.user_agent.admin import user_agent_row_fields
-from mobe.daemon.impl.lifecycle_manager import LifecycleOperation, LifecycleState, _LifecycleStore
+from mobe.core.domain.cells.observability.policy import RunPolicy
+from mobe.core.domain.cells.observability.reducer import derive_run_state
+from mobe.core.edge.api.request_catalog.agent import AGENT_LIST_SPEC
+from mobe.core.domain.cells.user_agent.admin import user_agent_row_fields
+from mobe.core.app.lifecycle_manager import LifecycleOperation, LifecycleState, _LifecycleStore
 from mobe.identity import HOSTED_BY_VALUES
 from mobe.kernel import ipc_errors
 from tests.daemon.ipc.contracts.agent.test_read_specs import app as app

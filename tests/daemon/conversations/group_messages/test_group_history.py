@@ -12,9 +12,9 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application.messaging.inbox_surface.groups.requests import group_log
-from mobe.daemon.impl.composition.conversations.placement import OwnerHomeGroupPlacement
-from mobe.daemon.impl.conversations.groups import CLASS_INTERACTION, GroupEntry, GroupLog
+from mobe.core.app.application.messaging.inbox_surface.groups.requests import group_log
+from mobe.core.app.composition.conversations.placement import OwnerHomeGroupPlacement
+from mobe.core.domain.messaging.conversations.groups import CLASS_INTERACTION, GroupEntry, GroupLog
 from tests.daemon.conversations.group_messages.group_message_support import (
     OWNER,
     group_daemon,

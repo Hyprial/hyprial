@@ -558,7 +558,7 @@ def test_heartbeat_exposes_gap_without_clearing_it(tmp_path: Path) -> None:
 def test_the_refresh_is_served_by_the_declared_request_catalog(tmp_path: Path) -> None:
     """R3: the method is a declared MethodSpec, never a legacy router branch."""
 
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 
     assert "session.turn.refresh" in METHOD_REGISTRY
     binding = METHOD_REGISTRY.get("session.turn.refresh")

@@ -4,9 +4,9 @@ import ast
 import inspect
 from textwrap import dedent
 
-from mobe.biz.impl.routine.execution.service import RoutineFacade
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from mobe.daemon.impl.runtime.bridge import DaemonEventBridge
+from mobe.core.domain.pac.routine.execution.service import RoutineFacade
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.app.runtime.bridge import DaemonEventBridge
 
 
 def _methods(target: type) -> set[str]:

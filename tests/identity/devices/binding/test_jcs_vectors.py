@@ -13,7 +13,7 @@ from . import support
 
 
 def _product():
-    from mobe.identity.impl.device.binding import (
+    from mobe.core.domain.cells.kinds.user.device.binding import (
         binding_claims,
         binding_digest,
         binding_uri,

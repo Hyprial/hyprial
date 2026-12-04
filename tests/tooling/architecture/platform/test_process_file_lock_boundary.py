@@ -89,8 +89,8 @@ def test_request_http_config_imports_without_fcntl(monkeypatch, tmp_path) -> Non
     import sys
 
     monkeypatch.setitem(sys.modules, "fcntl", None)  # ``import fcntl`` -> ImportError
-    monkeypatch.delitem(sys.modules, "mobe.shell.impl.request_http.config", raising=False)
-    config = importlib.import_module("mobe.shell.impl.request_http.config")
+    monkeypatch.delitem(sys.modules, "mobe.core.edge.api.request_http.config", raising=False)
+    config = importlib.import_module("mobe.core.edge.api.request_http.config")
     first = config.RuntimeLock(tmp_path)
     second = config.RuntimeLock(tmp_path)
     first.acquire()

@@ -4,8 +4,8 @@ import asyncio
 
 import pytest
 
-from mobe.daemon.impl.adapters.contracts import OnboardingAttempt
-from mobe.daemon.impl.adapters.matrix import (
+from mobe.core.edge.adapters.platform.contracts import OnboardingAttempt
+from mobe.core.edge.adapters.platform.matrix import (
     MatrixCredentials,
     MatrixOnboarding,
     normalize_homeserver,

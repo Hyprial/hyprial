@@ -12,7 +12,7 @@ from __future__ import annotations
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog.onboarding.specs import (
+from mobe.core.edge.api.request_catalog.onboarding.specs import (
     AUTH_OPERATION_GET_SPEC,
 )
 from mobe.kernel.impl.contracts.daemon.http_params import project_http_params_schema

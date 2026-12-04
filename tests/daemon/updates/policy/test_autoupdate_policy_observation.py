@@ -20,9 +20,9 @@ import time
 
 import pytest
 
-import mobe.daemon.impl.updates as updates
-from mobe.daemon.impl.autoupdate.actor import AutoUpdateAuthority
-from mobe.kernel.impl.actor_runtime import AdmissionResult
+import mobe.core.app.updates as updates
+from mobe.core.app.autoupdate.actor import AutoUpdateAuthority
+from mobe.core.engine import AdmissionResult
 
 WAIT_TIMEOUT_SECONDS = float(os.environ.get("MOBE_TEST_WAIT_SECONDS", "5.0"))
 

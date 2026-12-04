@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonRequestError
+from mobe.core.app.application import DaemonRequestError
 from tests.integration.transfer.lifecycle.daemon_support import (  # noqa: F401 - fixtures/helpers
     SOURCE,
     _seed_worker,
@@ -63,7 +63,7 @@ def test_home_is_absent_only_trusts_an_explicit_enoent(tmp_path, monkeypatch) ->
     clearing the row.
     """
 
-    from mobe.daemon.impl.application.actors.agents_admin.destroys import (
+    from mobe.core.app.application.actors.agents_admin.destroys import (
         _AgentDestroyMixin,
     )
     from mobe.identity import AgentHomeError

@@ -9,7 +9,7 @@
 import mobe.kernel.impl.contracts.channels.worker_channel as _worker_channel
 import mobe.kernel.impl.manysys.interface as manysys
 
-from mobe.kernel.impl.actor_runtime import (
+from mobe.core.engine import (
     ActorEvent,
     ActorEventKind,
     ActorHandle,
@@ -18,22 +18,22 @@ from mobe.kernel.impl.actor_runtime import (
     ExpectedActorError,
     STATE_AUTHORITY,
 )
-from mobe.kernel.impl.actor_runtime.contracts import (
+from mobe.core.engine.contracts import (
     ActorSpec,
     AdmissionResult,
 )
-from mobe.kernel.impl.actor_runtime.effects import (
+from mobe.core.engine.effects import (
     EffectCompleted,
     EffectLane,
     EffectRequest,
 )
-from mobe.kernel.impl.actor_runtime.policies import (
+from mobe.core.engine.policies import (
     DEFAULT_POLICIES,
     EXTERNAL_IO,
     PROCESS_LIFECYCLE,
     SupervisionPolicy,
 )
-from mobe.kernel.impl.actor_runtime.port import (
+from mobe.core.engine.port import (
     ActorCell,
     ActorEngine,
     ActorEngineConfig,
@@ -44,7 +44,7 @@ from mobe.kernel.impl.actor_runtime.port import (
     create_actor_host,
     create_engine,
 )
-from mobe.kernel.impl.actor_runtime.scheduler import (
+from mobe.core.engine.scheduler import (
     GenerationScheduler,
 )
 from mobe.kernel.impl.hooks import (
@@ -802,6 +802,6 @@ SettleHint = _worker_channel.SettleHint
 def load_native() -> object:
     """Load the staged native engine; the backend module stays unimported until asked."""
 
-    from mobe.kernel.impl.actor_runtime.backends.native import load_native as _load
+    from mobe.core.engine.backends.native import load_native as _load
 
     return _load()

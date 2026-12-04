@@ -26,7 +26,7 @@
 
 涉及：daemon 只读 `message.send.lookup`；shell AppChatAdapter 的
 `send_lookup`；`gui/src/platform/live/` 控制器与正式 AppShell 入口；
-`src/mobe/shell/impl/gui/live/` 宿主；`gui/server/live/` HTTP 桥。
+`src/mobe/gui/live/` 宿主；`gui/server/live/` HTTP 桥。
 
 - [x] 写失败测试：daemon 接收后响应丢失、重启、outbox 删除后查询仍接受，
   身份/会话/文本不匹配不得返回接受。

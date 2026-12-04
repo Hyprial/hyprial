@@ -17,8 +17,8 @@ from typing import Any
 import httpx
 import pytest
 
-from mobe.shell.impl.gui.host.web.assets import AssetTree
-from mobe.shell.impl.gui.host.web.devtools import (
+from mobe.gui.host.web.assets import AssetTree
+from mobe.gui.host.web.devtools import (
     ATTACH_PATH,
     DOCS_CSP,
     SCHEMA_PATH,

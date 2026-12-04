@@ -1,6 +1,6 @@
 # CLI → daemon_request 当前树施工规划（design-only）
 
-基线 `dev@533ef27ca42e53230224d55e58ba074f93d0eb15`。以下仅用于 WIP PR 设计；owner 确认前不实施。禁改 `gui/`、`src/mobe/shell/impl/gui/`、`contract/daemon-request/contract_mock/`、`clients/`、`packaging/`；不扩 import baseline、不绕门。
+基线 `dev@533ef27ca42e53230224d55e58ba074f93d0eb15`。以下仅用于 WIP PR 设计；owner 确认前不实施。禁改 `gui/`、`src/mobe/gui/`、`contract/daemon-request/contract_mock/`、`clients/`、`packaging/`；不扩 import baseline、不绕门。
 
 ## 口径
 

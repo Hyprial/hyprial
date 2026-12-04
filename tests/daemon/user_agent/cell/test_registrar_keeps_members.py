@@ -13,9 +13,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mobe.daemon.impl.cells.adapter_routing import build_adapter_routing_index
-from mobe.daemon.impl.cells.model import CellMember
-from mobe.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
+from mobe.core.domain.cells.adapter_routing import build_adapter_routing_index
+from mobe.core.domain.cells.model import CellMember
+from mobe.core.app.composition.cells import cell_runtime, close_cell_runtime
 from tests.daemon.composition.cells.test_agent_cell_registration import _Agents, _app
 from tests.daemon.composition.cells.test_agent_template_params import _agent
 

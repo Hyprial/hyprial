@@ -3,7 +3,7 @@
 Two gates, per the spec's "扫描判据(tripwire)":
 
 1. A non-vacuous static AST scan over every module in
-   ``src/mobe/daemon/impl/pac``: no import of the inbox machinery, no
+   ``src/mobe/core/domain/pac``: no import of the inbox machinery, no
    inbox-reading call or method string.  The outbound ``message.send`` method
    is listed as the *allowed* wire method so the allowlist is explicit, not
    implicit.
@@ -21,11 +21,11 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from mobe.daemon.impl.pac.views.context import node_context
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.views.context import node_context
 from tests.support.pac.builders import build_allen_graph, principal_uri
 
-PAC_PACKAGE = Path(__file__).resolve().parents[4] / "src/mobe/daemon/impl/pac"
+PAC_PACKAGE = Path(__file__).resolve().parents[4] / "src/mobe/core/domain/pac"
 
 #: The only daemon wire method the pac package is allowed to name.
 ALLOWED_WIRE_METHODS = frozenset({"message.send"})
@@ -49,8 +49,8 @@ BANNED_METHOD_STRINGS = frozenset(
     }
 )
 BANNED_MODULES = (
-    "mobe.daemon.impl.application.messaging.inbox_surface",
-    "mobe.daemon.impl.inbox",
+    "mobe.core.app.application.messaging.inbox_surface",
+    "mobe.core.domain.messaging.inbox",
 )
 BANNED_ATTRIBUTES = frozenset(
     {
@@ -118,7 +118,7 @@ def test_tripwire_actually_fires_on_a_planted_reader() -> None:
         planted = Path(raw) / "pac"
         planted.mkdir()
         (planted / "planted.py").write_text(
-            "from mobe.daemon.impl.inbox.service import InboxService\n"
+            "from mobe.core.domain.messaging.inbox.service import InboxService\n"
             "def f(box: InboxService) -> str:\n"
             "    return box.list_pending('x')[0]['body']\n",
             encoding="utf-8",

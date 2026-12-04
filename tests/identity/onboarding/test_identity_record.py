@@ -13,9 +13,9 @@ from pathlib import Path
 import pytest
 
 import mobe.identity as identity_face
-from mobe.daemon.impl.configuration import identity as daemon_identity
-from mobe.identity.impl.onboarding import identity_record
-from mobe.identity.impl.onboarding.identity_record import (
+from mobe.core.app.configuration import identity as daemon_identity
+from mobe.core.domain.cells.kinds.user.onboarding import identity_record
+from mobe.core.domain.cells.kinds.user.onboarding.identity_record import (
     IDENTITY_RESIDUE_FIELDS,
     IdentityRecordError,
     node_owner_or_none,
@@ -29,7 +29,7 @@ from mobe.identity.impl.onboarding.identity_record import (
     write_settings_identity,
     write_settings_owner,
 )
-from mobe.identity.impl.onboarding.ports import IdentitySnapshot
+from mobe.core.domain.cells.kinds.user.onboarding.ports import IdentitySnapshot
 
 
 def _home(tmp_path: Path) -> Path:
@@ -428,7 +428,7 @@ def _device(
     *,
     owner: str = "allenwoods",
 ) -> None:
-    from mobe.identity.impl.device import DeviceRecord, write_device_record
+    from mobe.core.domain.cells.kinds.user.device import DeviceRecord, write_device_record
 
     write_device_record(
         home,

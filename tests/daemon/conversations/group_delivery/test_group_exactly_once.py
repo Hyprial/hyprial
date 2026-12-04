@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from uuid import NAMESPACE_URL, uuid5
 
-from mobe.daemon.impl.inbox.service.core import InboxServiceCoreMixin
+from mobe.core.domain.messaging.inbox.service.core import InboxServiceCoreMixin
 from tests.daemon.conversations.group_delivery.delivery_support import (
     batch,
     group_daemon,
@@ -101,7 +101,7 @@ def test_the_pass_skips_entries_older_than_the_dedup_window(golden_daemon, monke
 
 
 def test_the_row_window_is_the_inbox_dedup_window() -> None:
-    from mobe.daemon.impl.application.messaging.inbox_surface.groups.delivery import (
+    from mobe.core.app.application.messaging.inbox_surface.groups.delivery import (
         ROW_WINDOW_MS,
     )
 
@@ -111,7 +111,7 @@ def test_the_row_window_is_the_inbox_dedup_window() -> None:
 def test_the_daemon_start_runs_the_pass_on_its_own_thread(golden_daemon, monkeypatch) -> None:
     import inspect
 
-    from mobe.daemon.impl.composition.conversations import group_delivery, wiring
+    from mobe.core.app.composition.conversations import group_delivery, wiring
 
     booted = group_daemon(golden_daemon, monkeypatch)
     group = make_group(booted, ("alpha",))

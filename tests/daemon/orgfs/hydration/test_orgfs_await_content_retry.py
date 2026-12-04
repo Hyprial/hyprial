@@ -16,7 +16,7 @@ from threading import Event
 import time
 from types import SimpleNamespace
 
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 
 DIGEST = "d" * 64
 

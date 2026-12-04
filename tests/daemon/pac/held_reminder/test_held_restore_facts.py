@@ -12,7 +12,7 @@ set the two rows the query reads.
 
 from __future__ import annotations
 
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.storage.store import PacGraphStore
 
 from .support import Sender, Clock, service as service_fixture, start_graph
 

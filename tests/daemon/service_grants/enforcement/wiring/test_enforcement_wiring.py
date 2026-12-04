@@ -29,8 +29,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.service_grants.enforcement import wiring
-from mobe.daemon.impl.service_grants.service import ServiceGrantService
+from mobe.core.domain.cells.service_grants.enforcement import wiring
+from mobe.core.domain.cells.service_grants.service import ServiceGrantService
 from mobe.kernel import AdmissionResult
 from tests.daemon.service_grants.enforcement._support import (
     ALICE_NODE,

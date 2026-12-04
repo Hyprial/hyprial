@@ -12,7 +12,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 import pytest
 
-from mobe.daemon.impl.conversations.groups import GroupLog, fold_group
+from mobe.core.domain.messaging.conversations.groups import GroupLog, fold_group
 from tests.daemon.conversations.group_messages.group_message_support import (
     OWNER,
     group_daemon,
@@ -31,7 +31,7 @@ UNKNOWN = "g.unknowngroupaaaaaaaaaaaaaa"
 
 
 def _document(booted, group: str):  # type: ignore[no-untyped-def]
-    from mobe.daemon.impl.application.messaging.inbox_surface.groups.requests import group_log
+    from mobe.core.app.application.messaging.inbox_surface.groups.requests import group_log
 
     log: GroupLog = group_log(booted.app)
     return log.read(group)

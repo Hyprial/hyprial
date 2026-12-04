@@ -14,12 +14,12 @@ from __future__ import annotations
 
 import inspect
 
-from mobe.daemon.impl.orgfs.composition.state.sync import StateLifecycle
-from mobe.daemon.impl.orgfs.network.supplier_health import (
+from mobe.core.edge.adapters.storage.replicated_spaces.composition.state.sync import StateLifecycle
+from mobe.core.edge.adapters.storage.replicated_spaces.network.supplier_health import (
     ORGFS_SUPPLIER_SYNC_FAILURE_THRESHOLD,
     SupplierSyncHealth,
 )
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 
 
 def test_lifecycle_injects_the_daemon_wide_health() -> None:

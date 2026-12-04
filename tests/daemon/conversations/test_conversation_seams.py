@@ -13,10 +13,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 IMPL = ROOT / "src" / "mobe" / "daemon" / "impl"
-CONVERSATIONS = "mobe.daemon.impl.conversations"
+CONVERSATIONS = "mobe.core.domain.messaging.conversations"
 NO_CONVERSATIONS = ("network", "inbox", "delivery", "threads", "cells", "orgfs")
 CONVERSATIONS_FORBIDDEN = tuple(
-    f"mobe.daemon.impl.{name}"
+    f"mobe.core.app.{name}"
     for name in ("inbox", "application", "network", "composition", "links", "threads")
 )
 

@@ -13,14 +13,14 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.cells.runtime.agents import agent_cell_spec
-from mobe.daemon.impl.dispatch.admission import dispatch_gate
-from mobe.daemon.impl.org.membership.migration.inventory import snapshot
-from mobe.daemon.impl.transfer.landing.registry import (
+from mobe.core.domain.cells.runtime.agents import agent_cell_spec
+from mobe.core.domain.messaging.dispatch.admission import dispatch_gate
+from mobe.core.domain.cells.kinds.org.membership.migration.inventory import snapshot
+from mobe.core.engine.transfer.landing.registry import (
     LandingError,
     RegistryLandingAuthority,
 )
-from mobe.daemon.impl.user_agent import (
+from mobe.core.domain.cells.user_agent import (
     CREATED,
     USER_AGENT_NAME,
     local_user_agent,

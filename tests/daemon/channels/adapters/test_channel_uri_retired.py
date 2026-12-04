@@ -10,16 +10,16 @@ from __future__ import annotations
 import pytest
 
 from mobe.daemon import audience_for_sender
-from mobe.daemon.impl.adapters.lark.contracts.reply_bridge import (
+from mobe.core.edge.adapters.platform.lark.contracts.reply_bridge import (
     lark_alarm_destination,
     lark_reply_adapter,
 )
-from mobe.daemon.impl.api import visible_message_origin
-from mobe.daemon.impl.conversations.ids import endpoint_key
-from mobe.daemon.impl.conversations.keys import direct_endpoint
-from mobe.daemon.impl.conversations.record.contracts import pair_endpoint
-from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle
-from mobe.daemon.impl.ipc.wire import _lifecycle
+from mobe.core.app.api import visible_message_origin
+from mobe.core.domain.messaging.conversations.ids import endpoint_key
+from mobe.core.domain.messaging.conversations.keys import direct_endpoint
+from mobe.core.domain.messaging.conversations.record.contracts import pair_endpoint
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle
+from mobe.core.edge.api.ipc.wire import _lifecycle
 import mobe.kernel as kernel
 from mobe.kernel import (
     ADAPTER_URI_PREFIX,

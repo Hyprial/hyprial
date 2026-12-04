@@ -25,23 +25,23 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.mcp import entry as mcp_entry
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
+from mobe.core.edge.api.mcp import entry as mcp_entry
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses import agent_sdk as agent_sdk_module
-from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient, create_claude_sdk_client
-from mobe.daemon.impl.harnesses.runtime.launcher import HarnessLauncher
-from mobe.daemon.impl.harnesses.worker_channel import (
+from mobe.core.edge.adapters.harness import agent_sdk as agent_sdk_module
+from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient, create_claude_sdk_client
+from mobe.core.runtime.harness.runtime.launcher import HarnessLauncher
+from mobe.core.runtime.harness.worker_channel import (
     WORKER_HARNESS_TOOLS,
     WorkerAuthorityPolicy,
     WorkerChannel,
     build_worker_channel,
 )
-from mobe.daemon.impl.harnesses.turn_delivery.channel.templates import (
+from mobe.core.runtime.harness.turn_delivery.channel.templates import (
     load_worker_channel_template,
 )
-from mobe.daemon.impl.harnesses.turn_delivery.channel import templates as templates_module
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.runtime.harness.turn_delivery.channel import templates as templates_module
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 CANONICAL = "agent:allen:node-1:kanban-watcher"
 SEEDED_ALLOW, WORKER_CLI_DENY_TOOLS = load_worker_channel_template(
@@ -159,7 +159,7 @@ def test_build_worker_channel_pins_canonical_actor_and_this_daemon() -> None:
 
     assert server["type"] == "stdio"
     args = server["args"]
-    assert args[:3] == ["-m", "mobe.daemon.impl.mcp.entry", "agent-channel"]
+    assert args[:3] == ["-m", "mobe.core.edge.api.mcp.entry", "agent-channel"]
     assert _arg(args, "--actor") == CANONICAL
     assert "--session-ref" not in args
     # The stdio child is pinned to THIS daemon, not the worker's inherited env.

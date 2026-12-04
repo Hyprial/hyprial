@@ -18,8 +18,8 @@ import pytest
 
 import mobe.kernel.impl.primitives.node_identity as node_identity_module
 from mobe.identity import AgentSecretStore
-from mobe.identity.impl.agents import AgentRegistry, SecretSource
-from mobe.identity.impl.agents.home.environment import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry, SecretSource
+from mobe.core.runtime.agent.home.environment import (
     BASE_CHILD_ENVIRONMENT_NAMES,
     GENERATED_CHILD_ENVIRONMENT_NAMES,
     ChildEnvironmentLaunch,
@@ -27,8 +27,8 @@ from mobe.identity.impl.agents.home.environment import (
     compose_worker_child_launch,
     whitelist_replacement_environment,
 )
-from mobe.identity.impl.agents.runtime.secrets import SecretResolutionError
-from mobe.daemon.impl.harnesses.worker_channel import WorkerChannel, build_worker_channel
+from mobe.core.domain.cells.kinds.agent.runtime.secrets import SecretResolutionError
+from mobe.core.runtime.harness.worker_channel import WorkerChannel, build_worker_channel
 
 OLD, NEW = "old-owner", "new-owner"
 AMBIENT_SENTINEL = "P1BB1_AMBIENT_LEAK"
@@ -52,7 +52,7 @@ def _channel(tmp_path: Path, *, actor: str = "agent:p1b:node:worker") -> WorkerC
 def test_pac_local_identity_explicit_empty_node_id_never_returns_empty(
     monkeypatch,
 ) -> None:
-    from mobe.daemon.impl.pac.views.context import _local_identity
+    from mobe.core.domain.pac.views.context import _local_identity
 
     monkeypatch.setenv("MOBE_NODE_ID", "   ")
     home = node_identity_module.configured_mobe_home()[0]
@@ -125,7 +125,7 @@ def test_worker_pac_context_reads_daemon_machine_not_home_file(monkeypatch):
     home's node-id file — a sentinel distinct from the file proves the
     file was never read."""
 
-    from mobe.daemon.impl.pac.views.context import _local_identity
+    from mobe.core.domain.pac.views.context import _local_identity
 
     monkeypatch.setenv("MOBE_NODE_ID", "sentinel-node-id")
     home = node_identity_module.configured_mobe_home()[0]
@@ -139,7 +139,7 @@ def test_worker_pac_context_reads_daemon_machine_not_home_file(monkeypatch):
 
 
 def _client(tmp_path: Path, launch: ChildEnvironmentLaunch, *, actor="agent:p1b:node:worker"):
-    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
 
     return PiRpcClient(
         _spec(),
@@ -166,7 +166,7 @@ def test_legacy_env_without_complete_launch_still_merges_ambient(tmp_path, monke
     """The B2-remaining sites keep today's behaviour — pinned, not silently
     changed by this slice."""
 
-    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
 
     channel = _channel(tmp_path)
     client = PiRpcClient(
@@ -192,7 +192,7 @@ def test_real_child_process_sees_exactly_the_complete_environment(
         f"{str(dump)!r},'w'"
         "))"
     )
-    from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+    from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
 
     client = PiRpcClient(
         _spec(), "sess-1",
@@ -233,7 +233,7 @@ def test_completion_receipt_names_identity_and_revisions_only(tmp_path):
     """§3.1.5: the receipt fires at spawn, naming actor + grant revisions;
     secret VALUES never appear (T07)."""
 
-    from mobe.identity.impl.agents.runtime.secrets import SecretGrant
+    from mobe.core.domain.cells.kinds.agent.runtime.secrets import SecretGrant
 
     class _FakeSecrets:
         def __init__(self) -> None:
@@ -353,7 +353,7 @@ def _close_registries():
 def _compose_launch(registry: AgentRegistry, home: Path, channel: WorkerChannel):
     """The daemon factory, via the SAME shared implementation it calls."""
 
-    from mobe.identity.impl.agents.home.environment import compose_worker_child_launch
+    from mobe.core.runtime.agent.home.environment import compose_worker_child_launch
 
     return compose_worker_child_launch(
         registry=registry,
@@ -468,7 +468,7 @@ def test_host_claude_executable_ignores_parent_and_logs_once(
     monkeypatch.setattr("shutil.which", which)
     monkeypatch.setenv("MOBE_CLAUDE_EXECUTABLE", "/untrusted/parent/claude")
 
-    with caplog.at_level("INFO", logger="mobe.identity.impl.agents.home.environment"):
+    with caplog.at_level("INFO", logger="mobe.core.runtime.agent.home.environment"):
         environment = _host_claude_environment(registry, tmp_path)
 
     which.assert_called_once_with("claude")
@@ -482,7 +482,7 @@ def test_host_claude_executable_ignores_parent_and_logs_once(
     messages = [
         record.getMessage()
         for record in caplog.records
-        if record.name == "mobe.identity.impl.agents.home.environment"
+        if record.name == "mobe.core.runtime.agent.home.environment"
     ]
     assert messages == [expected]
     assert "/untrusted/parent/claude" not in caplog.text

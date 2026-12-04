@@ -43,14 +43,14 @@ class ImportRatchetTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         self.cli = self.write(
-            "src/mobe/shell/impl/cli/commands/demo.py",
+            "src/mobe/cli/commands/demo.py",
             """
             from __future__ import annotations
 
             from mobe.daemon import BusinessStore
             """,
         )
-        self.write("src/mobe/daemon/impl/thing.py", "class Thing:\n    pass\n")
+        self.write("src/mobe/core/app/thing.py", "class Thing:\n    pass\n")
         self.baseline = self.root / GATE.BASELINE_RELATIVE_PATH
 
     def write(self, path, source):
@@ -106,19 +106,19 @@ class ImportRatchetTests(unittest.TestCase):
         document = json.loads(self.baseline.read_text())
         edges = {(row["path"], row["module"], row["symbol"]) for row in document["edges"]}
         self.assertIn(
-            ("src/mobe/shell/impl/cli/commands/demo.py", "mobe.identity", "AgentStore"),
+            ("src/mobe/cli/commands/demo.py", "mobe.identity", "AgentStore"),
             edges,
         )
         self.assertIn(
-            ("src/mobe/shell/impl/cli/commands/demo.py", "mobe.biz.routines", None),
+            ("src/mobe/cli/commands/demo.py", "mobe.biz.routines", None),
             edges,
         )
 
     def test_backend_importing_the_cli_is_refused(self):
         GATE.write_baseline(self.root, self.baseline)
         self.write(
-            "src/mobe/daemon/impl/reverse.py",
-            "from mobe.shell.impl.cli.commands.common.root import app\n",
+            "src/mobe/core/app/reverse.py",
+            "from mobe.cli.commands.common.root import app\n",
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("reverse-backend-import", self.kinds(report), report)
@@ -136,11 +136,11 @@ class ImportRatchetTests(unittest.TestCase):
     def test_shell_reexport_and_internal_impl_are_not_laundered(self):
         GATE.write_baseline(self.root, self.baseline)
         self.write(
-            "src/mobe/shell/impl/helpers.py",
+            "src/mobe/core/app/helpers.py",
             "from mobe.identity import UserStore as Store\n",
         )
         self.cli.write_text(
-            "from mobe.shell.impl.helpers import Store\n"
+            "from mobe.core.app.helpers import Store\n"
         )
         report = GATE.check(self.root, self.baseline)
         self.assertIn("cli-reexport-bypass", self.kinds(report), report)
@@ -195,7 +195,7 @@ class ImportRatchetTests(unittest.TestCase):
 
     def _exception(self, symbol: str, count: int = 1) -> dict[str, object]:
         return {
-            "path": "src/mobe/shell/impl/cli/commands/demo.py",
+            "path": "src/mobe/cli/commands/demo.py",
             "module": "mobe.identity",
             "symbol": symbol,
             "count": count,
@@ -225,7 +225,7 @@ class ImportRatchetTests(unittest.TestCase):
         self.cli.write_text("from mobe.daemon import BusinessStore\n")
         self._write_exceptions([
             {
-                "path": "src/mobe/shell/impl/cli/commands/demo.py",
+                "path": "src/mobe/cli/commands/demo.py",
                 "module": "mobe.daemon",
                 "symbol": "BusinessStore",
                 "count": 1,
@@ -253,7 +253,7 @@ class ImportRatchetTests(unittest.TestCase):
             "from mobe.biz import template_text\n"
         )
         entry = {
-            "path": "src/mobe/shell/impl/cli/commands/demo.py",
+            "path": "src/mobe/cli/commands/demo.py",
             "module": "mobe.biz",
             "symbol": "template_text",
             "count": 1,
@@ -269,12 +269,12 @@ class ImportRatchetTests(unittest.TestCase):
         self.assertIn("exception-count-mismatch", self.kinds(GATE.check(self.root, self.baseline)))
 
         self.cli.write_text("from mobe.daemon import BusinessStore\nfrom mobe.biz import template_text\n")
-        entry["path"] = "src/mobe/shell/impl/cli/commands/other.py"
+        entry["path"] = "src/mobe/cli/commands/other.py"
         self._write_exceptions([entry])
         self.assertIn("exception-unused", self.kinds(GATE.check(self.root, self.baseline)))
         self.assertIn("new-cli-backend-import", self.kinds(GATE.check(self.root, self.baseline)))
 
-        entry["path"] = "src/mobe/shell/impl/cli/commands/demo.py"
+        entry["path"] = "src/mobe/cli/commands/demo.py"
         path = self._write_exceptions([entry])
         document = json.loads(path.read_text())
         document["entries"].append({**entry, "symbol": "render_template"})
@@ -359,21 +359,21 @@ class ImportRatchetTests(unittest.TestCase):
 
     def test_two_hop_shell_reexport_is_still_a_backend_edge(self):
         self.write(
-            "src/mobe/shell/impl/helpers/a.py",
+            "src/mobe/core/app/helpers/a.py",
             "from mobe.daemon import BusinessStore as Thing\n",
         )
         self.write(
-            "src/mobe/shell/impl/helpers/b.py",
-            "from mobe.shell.impl.helpers.a import Thing\n",
+            "src/mobe/core/app/helpers/b.py",
+            "from mobe.core.app.helpers.a import Thing\n",
         )
         self.cli.write_text(
-            "from mobe.shell.impl.helpers.b import Thing\n"
+            "from mobe.core.app.helpers.b import Thing\n"
         )
         GATE.write_baseline(self.root, self.baseline)
         current, _reverse, reexported, unresolved = GATE.scan(self.root)
         assert not unresolved
         edge = GATE.Edge(
-            "src/mobe/shell/impl/cli/commands/demo.py",
+            "src/mobe/cli/commands/demo.py",
             "mobe.daemon",
             "BusinessStore",
         )
@@ -420,7 +420,7 @@ class ImportRatchetTests(unittest.TestCase):
         git("init", "-q")
         assert GATE.write_baseline(self.root, self.baseline)["status"] == "PASS"
         current = self.baseline.read_text()
-        assert '"path":"src/mobe/shell/impl/cli/commands/demo.py"' in current
+        assert '"path":"src/mobe/cli/commands/demo.py"' in current
         assert '"module":"mobe.daemon","symbol":"BusinessStore","count":1' in current
         previous = "hyp" + "rial"
         pre_rename_ledger = current.replace("mobe", previous).encode("utf-8")
@@ -488,7 +488,7 @@ class ImportRatchetTests(unittest.TestCase):
         assert sorted(kinds) == ["base-import-edge-growth", "ledger-growth"], kinds
 
         new_edge = GATE.Edge(
-            "src/mobe/shell/impl/cli/commands/other.py", "mobe.daemon", "Thing"
+            "src/mobe/cli/commands/other.py", "mobe.daemon", "Thing"
         )
         kinds = [row["kind"] for row in GATE._base_growth({**ledger, new_edge: 1}, ledger, base)]
         assert kinds == ["base-import-edge-growth"], kinds

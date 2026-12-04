@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from mobe.daemon.impl.conversations import (
+from mobe.core.domain.messaging.conversations import (
     RecordEntry,
     merged_read,
     visible_messages,

@@ -103,7 +103,7 @@ routine 继续调用同一 lifecycle.start，没有第二套合并逻辑。
 
 状态：PASS，限定为首验要求的静态路径检查。
 
-位置：src/mobe/daemon/impl/harnesses/pi/loader.py。
+位置：src/mobe/core/edge/adapters/harness/pi/loader.py。
 修复提交：3d94b6d53。
 
 workspace receipt 在 canonical 化之前保留并检查原路径。
@@ -135,7 +135,7 @@ resolve_approved_pi_project 未再把 canonical 路径直接作为 workspace rec
 状态：PASS。
 
 修复提交：b6726d9dd。
-位置：src/mobe/daemon/impl/application/actors/agents_registry.py。
+位置：src/mobe/core/app/application/actors/agents_registry.py。
 
 已存 Agent 的 _ensure_agent 不再回写 harness_args。
 本次启动参数继续保存在 desired state。
@@ -159,7 +159,7 @@ agent create 设置的默认参数仍参与合并。
 门禁记账提交：4bb5111e3。
 
 supervision_exemptions.json 只增加 1 条精确记录：
-path: src/mobe/daemon/impl/harnesses/pi/rpc_process.py
+path: src/mobe/core/edge/adapters/harness/pi/rpc_process.py
 symbol: PI_RPC_STARTUP_TIMEOUT_SECONDS_DEFAULT
 kind: module constant
 owner: mobe-developer
@@ -219,7 +219,7 @@ C2 的原始负向失败得到解释，但其正向覆盖被删除。
 
 结构门原始结果为 FAIL，只有指定排除的 3 项既有违规：
 
-src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py：1005 行。
+src/mobe/core/app/application/actors/agents_admin/registry_ops.py：1005 行。
 tests/daemon/outbox：8 个直接文件。
 contract/e2e/_daemon_runner.py：1004 行。
 

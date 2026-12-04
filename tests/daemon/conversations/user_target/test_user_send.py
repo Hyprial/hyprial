@@ -27,7 +27,7 @@ from __future__ import annotations
 import pytest
 
 from mobe.kernel import DaemonRequestError, canonical_user_uri, ipc_errors
-from mobe.shell.impl.request_http.config import _actor as http_principal_actor
+from mobe.core.edge.api.request_http.config import _actor as http_principal_actor
 from tests.daemon.acceptance.acceptance_support import send, session
 from tests.daemon.conversations.bypass.bypass_support import boot, settle, stored
 from tests.daemon.conversations.user_target.user_target_support import (

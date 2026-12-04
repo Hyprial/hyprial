@@ -12,7 +12,7 @@
 - 开发基线：`dev`。2026-11-12 就绪度核对所用 head 为 `c9b2f33d466e2e1a87ef83ce6bbbb486b58d3c6d`。
 - 历史 PR：<https://code.hyprial.com/HyprialOS/hyprial/pulls/2147>（head 分支 `feat/agent-move-b01-contract`，旧 agent-move B01 工位）。
 
-#2147 的 `contract/agent-move/`、`src/mobe/daemon/impl/move/`、`tests/daemon/move/` 与 `docs/evidence/` 过程材料**不在 `dev` 上**，也不带入 teleport。它们和 `dev` 上的 P2 custody 一样只是历史工作材料，不是 teleport 的需求或验收依据。不要继续补 B01、B02…B18，不要围绕旧 immutable plan、intent、TTL、receipt 或 OrgPolicy 设计新实现。
+#2147 的 `contract/agent-move/`、`src/mobe/core/app/move/`、`tests/daemon/move/` 与 `docs/evidence/` 过程材料**不在 `dev` 上**，也不带入 teleport。它们和 `dev` 上的 P2 custody 一样只是历史工作材料，不是 teleport 的需求或验收依据。不要继续补 B01、B02…B18，不要围绕旧 immutable plan、intent、TTL、receipt 或 OrgPolicy 设计新实现。
 
 2026-11-12 核对时 #2147 分支落后 `dev` 616 个提交、有 3 个文件冲突，diff 中约三分之二是过程 evidence。因此 teleport 不从该分支切出，也不需要“清理旧 B01”的提交；该 PR 的去留由 Allen 决定。WORM `docs/notes/` 不篡改。
 
@@ -73,8 +73,8 @@ CLI / GUI
 建议代码位置：
 
 ```text
-src/mobe/shell/impl/cli/commands/teleport/
-src/mobe/daemon/impl/teleport/
+src/mobe/cli/commands/teleport/
+src/mobe/core/engine/teleport/
 contract/agent-teleport/
 ```
 

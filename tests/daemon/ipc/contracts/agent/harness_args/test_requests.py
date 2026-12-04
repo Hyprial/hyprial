@@ -7,9 +7,9 @@ from collections.abc import Iterator
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
-from mobe.daemon.impl.request_catalog import agent as agent_catalog
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import agent as agent_catalog
 from mobe.kernel import DaemonRequestError, export_openapi, ipc_errors
 
 from tests.identity.agents.registry.entity.support import (

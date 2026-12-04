@@ -132,9 +132,9 @@ def test_actual_entrypoint_prepares_os_identity_before_device_provisioning(tmp_p
 
 def test_stable_os_id_preserves_public_device_identity_and_clone_guard(tmp_path, monkeypatch):
     from mobe.daemon import ensure_device_key
-    import mobe.daemon.impl.network.tailcat.keys as keys
+    import mobe.core.edge.adapters.transport.network.tailcat.keys as keys
     from mobe.identity import device_key_path, read_machine_binding
-    import mobe.identity.impl.device.machine_binding as binding
+    import mobe.core.domain.cells.kinds.user.device.machine_binding as binding
 
     helper = load_helper()
     path = tmp_path / "machine-id"

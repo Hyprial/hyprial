@@ -10,7 +10,7 @@ from contextlib import closing
 
 import pytest
 
-from mobe.daemon.impl.org.network.service import OrgNetworkError
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError
 from tests.daemon.org.network.test_org_lifecycle import (
     BOB, OWNER, _acl_member_users, _member_users, _service, home, runtime,
 )
@@ -184,7 +184,7 @@ def test_retry_after_unavailable_revoke_preserves_selection(runtime, home):
 
 
 def test_preview_recovers_a_committed_revoke_whose_reply_was_lost(runtime, home):
-    from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
+    from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
     service, table, groups = setup(runtime, home)
     preview = service.remove(ORG, USER, device_ids=['b1'])
     original = service._membership_request
@@ -301,7 +301,7 @@ def test_membership_action_trace_positive_and_negative_controls(runtime, home, m
 
 
 def test_ipc_preview_and_confirmation_select_only_requested_devices(runtime, home):
-    from mobe.daemon.impl.org.network.ipc import ipc_org_remove
+    from mobe.core.domain.cells.kinds.org.network.ipc import ipc_org_remove
     from tests.daemon.org.network.test_org_lifecycle import _IpcApp
     _service0, table, _groups = setup(runtime, home)
     app = _IpcApp(runtime, home, owner=OWNER)
@@ -316,7 +316,7 @@ def test_ipc_preview_and_confirmation_select_only_requested_devices(runtime, hom
 
 
 def test_orgfs_and_journal_reopen_preserve_user_memberships(runtime, home):
-    from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+    from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
     service, _table, _groups = setup(runtime, home)
     preview = service.remove(ORG, USER, device_ids=['b1'])
     done = service.remove(ORG, USER, confirmed=True, **confirmation(preview))

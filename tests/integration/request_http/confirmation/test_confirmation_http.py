@@ -14,7 +14,7 @@ from tests.integration.request_http.test_synthetic_http_entry import _SITECUSTOM
 PROBE = '''
 from dataclasses import replace
 from mobe.kernel import HttpBinding, IdentityBinding, MethodError, MethodSpec, PreviewSpec, ipc_errors
-from mobe.daemon.impl.request_catalog.preview import PreviewRegistry
+from mobe.core.edge.api.request_catalog.preview import PreviewRegistry
 
 ERRORS = tuple(MethodError(code) for code in (
     ipc_errors.INVALID_ARGUMENT, ipc_errors.PREVIEW_UNKNOWN,

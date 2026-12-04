@@ -5,17 +5,17 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 
 
 def _probe(monkeypatch: Any, tmp_path: Path) -> tuple[Any, dict[str, object], None]:
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.daemon.impl.application.netendpoints import (
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.app.application.netendpoints import (
         endpoints as transport_owner,
     )
-    from mobe.daemon.impl.application.wiring import transport as wiring
+    from mobe.core.app.application.wiring import transport as wiring
     from tests.daemon.progress import test_progress_end_to_end as probe
 
     captured: dict[str, object] = {}
@@ -37,7 +37,7 @@ def _probe(monkeypatch: Any, tmp_path: Path) -> tuple[Any, dict[str, object], No
     )
     monkeypatch.setattr(wiring, "LivelinessDirectory", probe._CompositionDirectory)
     monkeypatch.setattr(
-        "mobe.daemon.impl.inbox.network.ZenohDeliveryTransport",
+        "mobe.core.domain.messaging.inbox.network.ZenohDeliveryTransport",
         probe._CompositionDelivery,
     )
     monkeypatch.setattr(
@@ -57,8 +57,8 @@ def _probe(monkeypatch: Any, tmp_path: Path) -> tuple[Any, dict[str, object], No
     )
     monkeypatch.setattr(wiring, "ZenohInboxEndpoint", probe._CompositionEndpoint)
     monkeypatch.setattr(wiring, "DeliveryStatusEndpoint", probe._CloseOnly)
-    from mobe.daemon.impl.adapters.user_delivery import transport as user_wire
-    from mobe.daemon.impl.delivery.user import actor as user_actor
+    from mobe.core.domain.messaging.user_delivery import transport as user_wire
+    from mobe.core.domain.messaging.delivery.user import actor as user_actor
 
     monkeypatch.setattr(user_actor, "UserDeliveryActor", probe._CloseOnly)
     monkeypatch.setattr(user_wire, "ZenohUserDeliveryEndpoint", probe._CloseOnly)

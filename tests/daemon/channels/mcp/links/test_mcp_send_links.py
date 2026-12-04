@@ -16,8 +16,8 @@ import pytest
 from mcp.client._memory import InMemoryTransport
 from mcp.client.session import ClientSession
 
-from mobe.daemon.impl.mcp import StatelessDaemonProxy, create_mcp_server
-from mobe.daemon.impl.mcp.api import DaemonRequestRejected
+from mobe.core.edge.api.mcp import StatelessDaemonProxy, create_mcp_server
+from mobe.core.edge.api.mcp.api import DaemonRequestRejected
 from mobe.kernel import ipc_errors
 
 pytestmark = pytest.mark.anyio
@@ -280,10 +280,10 @@ async def test_a_queued_send_is_a_successful_single_call_result() -> None:
 
 
 def test_the_worker_and_claude_allowlists_include_the_body_tool() -> None:
-    from mobe.daemon.impl.harnesses.turn_delivery.channel.worker_channel import (
+    from mobe.core.runtime.harness.turn_delivery.channel.worker_channel import (
         WORKER_HARNESS_TOOLS,
     )
-    from mobe.shell.impl.cli.commands.agent.runtime.claude import (
+    from mobe.cli.commands.agent.runtime.claude import (
         _CLAUDE_HARNESS_TOOLS,
     )
 

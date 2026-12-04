@@ -9,17 +9,17 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.harnesses import codex
-from mobe.shell.impl.cli.commands.agent.runtime.sessions import (
+from mobe.core.edge.adapters.harness import codex
+from mobe.cli.commands.agent.runtime.sessions import (
     _codex_resume_tui_args,
 )
 
 from .support import THREAD_ID, candidate
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _thread(cwd: Path, *, ready: bool = True) -> dict[str, object]:
@@ -353,7 +353,7 @@ def test_start_interactive_codex_uses_portable_temp_root(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     import tempfile as stdlib_tempfile
-    from mobe.daemon.impl.mcp.channel import ownership as mcp_channel
+    from mobe.core.edge.api.mcp.channel import ownership as mcp_channel
 
     short_tmp = Path(stdlib_tempfile.mkdtemp(prefix="cx-t-"))
     observed_sockets: list[Path] = []

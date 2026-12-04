@@ -7,10 +7,10 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 from mobe.kernel import HarnessLaunchSpec
 from tests.daemon.harnesses.pi.configuration.test_pi_controlled_loader import _real_p22_context
 from .support import reservation, sdk_root

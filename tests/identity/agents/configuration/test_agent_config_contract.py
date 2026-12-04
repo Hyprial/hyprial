@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from mobe.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     AgentConfigError,
     AgentRegistry,
     normalize_agent_config,
@@ -18,11 +18,11 @@ from mobe.identity.impl.agents import (
     resolve_agent_runtime_context,
     validate_agent_config_location,
 )
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 

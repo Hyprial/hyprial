@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
-from mobe.daemon.impl.adapters.lark import (
+from mobe.core.edge.adapters.platform.lark import (
     ActorTarget,
     HarnessDelivery,
     HarnessReceipt,

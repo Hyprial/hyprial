@@ -6,7 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from types import SimpleNamespace
 
-from mobe.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AdapterInstanceRef,
     AuthorizedChatTarget,
     AudienceSnapshot,

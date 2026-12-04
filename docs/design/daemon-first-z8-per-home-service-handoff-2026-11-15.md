@@ -18,7 +18,7 @@ launchd 的真实行为（注册、`KeepAlive` 重启、重启电脑后恢复、
 
 | 步 | 内容 | 主要文件 |
 |---|---|---|
-| Z-8a | 把 `src/mobe/daemon/impl/operations/service.py`（996 行，所在目录已有 7 个直接文件）**机械拆分**为包 `operations/service/`：`types.py`、`templates.py`、`identity.py`、`supervisor.py`、`manager.py`。只移动，不改行为；公共导入面不变 | `daemon/impl/operations/**` |
+| Z-8a | 把 `src/mobe/core/app/operations/service.py`（996 行，所在目录已有 7 个直接文件）**机械拆分**为包 `operations/service/`：`types.py`、`templates.py`、`identity.py`、`supervisor.py`、`manager.py`。只移动，不改行为；公共导入面不变 | `daemon/impl/operations/**` |
 | Z-8b | 非默认 home 的单元名：默认 home（`$HOME/.mobe`）保留 `com.hyprial.mobe.daemon` / `mobe.service`；其他 home 用 `com.hyprial.mobe.daemon.<id>` / `mobe-<id>.service`，`<id>` 为 home 解析路径 sha256 的前 12 位十六进制。移除“非默认 home 拒绝”（`service-home-nondefault`）。程序路径：没有 console script 解析到本安装时，渲染 `[sys.executable, "-m", "mobe.cli", "daemon", "run"]`；`launchd_jobs.py` 的 job 扫描器认识该形态并按单元的 `MOBE_HOME` 匹配。安装单元时把代理环境变量渲染进单元（待 owner 确认，见 §6） | `operations/service/**`、`daemon/impl/configuration/launchd_jobs.py`、`shell/impl/cli/commands/daemon/service.py`、模板、`contract/daemon-lifecycle/service-supervision.md` |
 | Z-8c | 唯一的启动原语（`shell/impl/cli/commands/common/daemon_start.py` 的 `_launch_daemon_process`）在允许时先安装单元再经管理器启动，否则保持今天的 detached spawn。新增 opt-out 环境变量 `MOBE_SERVICE_AUTOINSTALL=0` 与 `MOBE_DAEMON_AUTOSTART=0`，由 `tests/conftest.py` 的 autouse fixture 与 `tests/support/runtime/environment.py` 的 `isolated_environment()` 设置；产品代码永不设置 | `daemon_start.py`、`tests/conftest.py`、`tests/support/runtime/environment.py` |
 
@@ -26,9 +26,9 @@ launchd 的真实行为（注册、`KeepAlive` 重启、重启电脑后恢复、
 
 ## 3. 不要碰
 
-- `src/mobe/shell/impl/request_http/**`、`src/mobe/shell/impl/http_contract/**`、
+- `src/mobe/core/edge/api/request_http/**`、`src/mobe/core/edge/api/http_contract/**`、
   kernel IPC、CLI 请求函数（`cli/commands/common/support.py`）：CLI 收敛工作正在改。
-- `src/mobe/shell/impl/gui/**`、`gui/**`、`contract/gui-session/**`：GUI host 线正在改。
+- `src/mobe/gui/**`、`gui/**`、`contract/gui-session/**`：GUI host 线正在改。
 - GUI 不安装服务（2026-11-16，DL-1 其后落地）：`mobe gui` 的 ensure hook 传
   `autoinstall=False`；安装仍归 `init` / `daemon service install` / 显式 CLI 路径。
 - daemon 的 bootstrap/onboarding 运行时（Z-1…Z-3 的范围）。

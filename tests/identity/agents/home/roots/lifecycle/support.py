@@ -9,18 +9,18 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     AgentRegistry,
     SecretResolver,
     SecretSource,
 )
-from mobe.identity.impl.agents.actor._core import AgentActor
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
 from mobe.kernel.impl.contracts.ports import PortCommandRejected
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.composition import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.composition import (
     DomainCommandError,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 from tests.support.actor_hosts import new_actor_host
 from tests.support.runtime.environment import UNIT_USER_ID
@@ -193,7 +193,7 @@ def _configured_launch_actor(
         auth.write_bytes(seeded_codex_auth)
         auth.chmod(0o600)
     events = _AgentEvents()
-    from mobe.daemon.impl.harnesses.codex.native_env import prepare_codex_runtime_context
+    from mobe.core.edge.adapters.harness.codex.native_env import prepare_codex_runtime_context
 
     actor = AgentActor(
         registry,

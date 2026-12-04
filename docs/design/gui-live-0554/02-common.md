@@ -24,11 +24,11 @@
 
 ### 2.1 现有冷启动矛盾
 
-现有 `src/mobe/shell/impl/request_http/server.py` 的 start 要先读取 daemon ping/catalog，并核对 owner/actor。配置 `config.py` 要求 canonical agent principal。现有完整 daemon 初始化又要求 owner。因此不能在空 home 上直接启动现在的 HTTP，然后宣称 GUI 登录自然可用。
+现有 `src/mobe/core/edge/api/request_http/server.py` 的 start 要先读取 daemon ping/catalog，并核对 owner/actor。配置 `config.py` 要求 canonical agent principal。现有完整 daemon 初始化又要求 owner。因此不能在空 home 上直接启动现在的 HTTP，然后宣称 GUI 登录自然可用。
 
-当前 GUI auth 经 `gui/server/auth/worker.py` 调 `src/mobe/shell/impl/desktop_network.py`；login 完成身份/设备阶段，并不等于 daemon 已初始化。setup worker 则直接调用 daemon IPC。两条专桥必须收敛，不能列为统一链路的例外。
+当前 GUI auth 经 `gui/server/auth/worker.py` 调 `src/mobe/core/app/desktop_network.py`；login 完成身份/设备阶段，并不等于 daemon 已初始化。setup worker 则直接调用 daemon IPC。两条专桥必须收敛，不能列为统一链路的例外。
 
-还有硬边界：`src/mobe/shell/impl/login/flow.py` 的 T11 规定 daemon 不导入 shell login、不读取 login refresh credential；`tests/shell/login/device/test_boundaries.py` 实测约束这一点。不能简单把 run_login import 进 daemon，也不能删这条安全测试过关。
+还有硬边界：`src/mobe/core/app/login/flow.py` 的 T11 规定 daemon 不导入 shell login、不读取 login refresh credential；`tests/shell/login/device/test_boundaries.py` 实测约束这一点。不能简单把 run_login import 进 daemon，也不能删这条安全测试过关。
 
 ### 2.2 选定方案：ownerless BootstrapRuntime → 同进程完整 daemon；HTTP 必须重启
 
@@ -60,11 +60,11 @@
 
 鉴于 T11，身份服务需从 shell 拆出可复用公共端口及隔离执行器，不能仅移动目录后让 daemon 间接读凭据。profile/owner 存储依赖也要下沉到正确公共域；保持原文件格式、事务锁和 CLI 行为。凭据执行器使用固定启动协议、只接受宿主固定的 home/profile 和受限动作，只回公开状态；daemon 通过 identity 公共 port 调用，不加载含凭据 I/O 的 worker 实现。此项必须由契约/身份 reviewer 审查后先落地，四条 GUI 线不各自实现。
 
-还必须保留 `src/mobe/identity/impl/identity_transaction.py` 的真实锁/描述符传递验证，以及 `src/mobe/shell/impl/cli/commands/login/flow.py`、`commands/init/init.py` 的运行实例隔离、身份提交与恢复语义。不能以“空 home 分支已跑通”替换这些测试。bootstrap operation 的持久回执属于 daemon onboarding 域，不包含 token，也不复制身份权威；进程重启后只能据身份公共状态核验完成或返回 unknown/expired，不能重放登录/初始化写操作。
+还必须保留 `src/mobe/core/app/identity_transaction.py` 的真实锁/描述符传递验证，以及 `src/mobe/cli/commands/login/flow.py`、`commands/init/init.py` 的运行实例隔离、身份提交与恢复语义。不能以“空 home 分支已跑通”替换这些测试。bootstrap operation 的持久回执属于 daemon onboarding 域，不包含 token，也不复制身份权威；进程重启后只能据身份公共状态核验完成或返回 unknown/expired，不能重放登录/初始化写操作。
 
 ### 2.3 BootstrapRuntime 的锁、进程与状态转换（固定方案）
 
-入口改动在 `src/mobe/shell/impl/cli/commands/daemon/commands.py` 的 `daemon_run`：在现有 `require_initialized_mobe_home()` **之前**识别显式 bootstrap 启动参数，委托新增 `src/mobe/shell/impl/daemon_wiring/onboarding/{__init__.py,launch.py}`。普通 daemon_run 路径保持原顺序；不得用普通路径传假 owner。新 helper 只做生命周期装配，业务交 daemon onboarding 公共面。
+入口改动在 `src/mobe/cli/commands/daemon/commands.py` 的 `daemon_run`：在现有 `require_initialized_mobe_home()` **之前**识别显式 bootstrap 启动参数，委托新增 `src/mobe/core/app/daemon_wiring/onboarding/{__init__.py,launch.py}`。普通 daemon_run 路径保持原顺序；不得用普通路径传假 owner。新 helper 只做生命周期装配，业务交 daemon onboarding 公共面。
 
 | 阶段 | 实例/所有权 | 请求和状态行为 |
 |---|---|---|
@@ -182,12 +182,12 @@ Python GUI supervisor（shell/impl/gui/backend/lifecycle.py；唯一生命周期
 | GUI 公共装配（公共线） | `gui/src/app/capabilities.tsx`、`gui/src/main.tsx`、`gui/src/App.tsx`、`gui/src/vite-env.d.ts` | **新增** `gui/src/app/backend/index.ts`、`connection.ts`、`context.tsx`：唯一运行时连接、模式、generation、client factory；capabilities 只统一装配四线 adapter。main/App 不再自动转 fixture |
 | 前端通用客户端（公共线） | `gui/src/client/{index.ts,transport.ts,types.ts,errors.ts}`；`gui/src/client/generated/{index.ts,types.ts}` | 保留 HttpTransport 一次尝试与错误分类；支持同源会话授权、catalog/phase 变化；业务只调用生成方法。generated 文件必须通过生成器修改 |
 | 同源宿主（公共线） | `gui/server/reference/index.ts`、`gui/vite.config.ts`、`gui/scripts/serve.mjs` | **新增** `gui/server/daemon-request/{index.ts,proxy.ts,session.ts,config.ts}`，抽取 reference 的安全转发能力用于产品；统一 `/daemon/request/*`、catalog/readiness 透传，不含 feature operation switch |
-| FastAPI/IPC（daemon-request owner） | `src/mobe/shell/impl/request_http/{__main__.py,app.py,server.py,config.py,catalog.py,errors.py}` | 加阶段握手和有限 bootstrap principal；目录已有结构预算，新增实现放 **新子包** `request_http/bootstrap/{__init__.py,principal.py,handshake.py}`，不要在原目录塞第八个文件 |
-| 方法声明（daemon-request owner） | `src/mobe/kernel/impl/contracts/daemon/method_spec.py`、`src/mobe/daemon/impl/request_catalog/registry.py` | 扩展阶段/身份声明及投影校验；**新增子包** `request_catalog/onboarding/{__init__.py,specs.py,examples.py}`。所有合法 bootstrap 方法仍来自同一 registry |
-| bootstrap 执行（daemon-request/身份 owner） | `src/mobe/daemon/impl/application/__init__.py`、`src/mobe/daemon/impl/ipc/{router.py,server.py}`、`src/mobe/daemon/interface.py` | **新增** `src/mobe/daemon/impl/onboarding/{__init__.py,runtime.py,operations.py,admission.py,control.py}`：BootstrapRuntime、receipt、可信能力、控制登记与状态交接；提取共用 framing/admission 到 **新子包** `src/mobe/daemon/impl/ipc/protocol/{__init__.py,framing.py,caller.py}`，不另建登录 HTTP 业务服务器。满额文件先按 3.1 拆分 |
-| 身份凭据服务（身份/daemon-request 共同前置） | `src/mobe/shell/impl/login/{flow.py,oidc.py,session.py,binding.py,preview.py}`、CLI login/init、`src/mobe/daemon/impl/configuration/identity.py` | **新增** `src/mobe/identity/impl/onboarding/{__init__.py,ports.py,service.py,worker.py,identity_record.py}`；凭据实现路径见 2.5 的 credentials/credential_store.py，禁止混用公开身份记录与秘密存储。公共出口通过 `identity/interface.py` 与 `identity/__init__.py` 的仓库机制更新。凭据只在身份执行器内；CLI 成为同公共服务的薄调用者 |
-| 统一产品启动（公共线） | `src/mobe/shell/impl/gui/{launcher.py,runtime.py,termination.py,apps.py,project.py}`；`gui/scripts/serve.mjs` | **新增** `src/mobe/shell/impl/gui/backend/{__init__.py,lifecycle.py,config.py,control.py}`：唯一 Python supervisor、子进程所有权、受限控制协议、ready/退出；launcher 近行数上限，不能继续堆业务 |
-| wheel 入口（同上） | `src/mobe/shell/impl/gui/install/{server.py,launch.py,resources.py,report.py}` | 安装态同样接上述公共宿主协议与 FastAPI，上游由 Python 管理；保留无需 Node/npm/Git。不能只修源码 npm start |
+| FastAPI/IPC（daemon-request owner） | `src/mobe/core/edge/api/request_http/{__main__.py,app.py,server.py,config.py,catalog.py,errors.py}` | 加阶段握手和有限 bootstrap principal；目录已有结构预算，新增实现放 **新子包** `request_http/bootstrap/{__init__.py,principal.py,handshake.py}`，不要在原目录塞第八个文件 |
+| 方法声明（daemon-request owner） | `src/mobe/kernel/impl/contracts/daemon/method_spec.py`、`src/mobe/core/edge/api/request_catalog/registry.py` | 扩展阶段/身份声明及投影校验；**新增子包** `request_catalog/onboarding/{__init__.py,specs.py,examples.py}`。所有合法 bootstrap 方法仍来自同一 registry |
+| bootstrap 执行（daemon-request/身份 owner） | `src/mobe/core/app/application/__init__.py`、`src/mobe/core/edge/api/ipc/{router.py,server.py}`、`src/mobe/daemon/interface.py` | **新增** `src/mobe/core/app/onboarding/{__init__.py,runtime.py,operations.py,admission.py,control.py}`：BootstrapRuntime、receipt、可信能力、控制登记与状态交接；提取共用 framing/admission 到 **新子包** `src/mobe/core/edge/api/ipc/protocol/{__init__.py,framing.py,caller.py}`，不另建登录 HTTP 业务服务器。满额文件先按 3.1 拆分 |
+| 身份凭据服务（身份/daemon-request 共同前置） | `src/mobe/core/app/login/{flow.py,oidc.py,session.py,binding.py,preview.py}`、CLI login/init、`src/mobe/core/app/configuration/identity.py` | **新增** `src/mobe/core/domain/cells/kinds/user/onboarding/{__init__.py,ports.py,service.py,worker.py,identity_record.py}`；凭据实现路径见 2.5 的 credentials/credential_store.py，禁止混用公开身份记录与秘密存储。公共出口通过 `identity/interface.py` 与 `identity/__init__.py` 的仓库机制更新。凭据只在身份执行器内；CLI 成为同公共服务的薄调用者 |
+| 统一产品启动（公共线） | `src/mobe/gui/{launcher.py,runtime.py,termination.py,apps.py,project.py}`；`gui/scripts/serve.mjs` | **新增** `src/mobe/gui/backend/{__init__.py,lifecycle.py,config.py,control.py}`：唯一 Python supervisor、子进程所有权、受限控制协议、ready/退出；launcher 近行数上限，不能继续堆业务 |
+| wheel 入口（同上） | `src/mobe/gui/install/{server.py,launch.py,resources.py,report.py}` | 安装态同样接上述公共宿主协议与 FastAPI，上游由 Python 管理；保留无需 Node/npm/Git。不能只修源码 npm start |
 | 契约与生成物（公共线） | `contract/daemon-request/openapi.json`、`scripts/verify/dump_daemon_openapi.py`、`gui/scripts/generate-reference-client.mjs`、`gui/src/features/agent-provider/api/examples.generated.json` | 从 Spec 重生成，examples 随方法变更；冲突由公共线按 coordinator 固定的组合 head 重新生成，不人工挑一份旧 JSON |
 | Contract Mock（公共线） | `contract/daemon-request/contract_mock/{server.py,service.py,contract.py,envelope.py,sensitive.py}` | 使用同一公开请求契约/错误；bootstrap/认证场景使用 synthetic 身份/回执，不访问真实凭据；必要状态依赖由显式 scenario 驱动，不能让每个页面自行 mock |
 

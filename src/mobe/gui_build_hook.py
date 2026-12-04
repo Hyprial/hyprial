@@ -89,7 +89,7 @@ Decisions (2026-11-16, release wheels and the GUI source remote):
   ``mobe gui --json``.  ``MOBE_BUILD_SOURCE_REMOTE`` is the one explicit,
   launcher-independent input that replaces it, read only here and only when
   building from a checkout.  It accepts exactly ``PUBLIC_SOURCE_REMOTE``
-  (defined in ``shell/impl/gui/install/resources.py``, pinned equal to the
+  (defined in ``gui/install/resources.py``, pinned equal to the
   snapshot stamp's publish target by a test); an empty, credential-bearing or
   any other value is a build error, as is setting it on a snapshot tree whose
   stamp already decides.
@@ -120,15 +120,15 @@ import tempfile
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 _TAILCAT_TOOLS = runpy.run_path(
-    str(Path(__file__).parent / "shell/impl/packaging/tailcat_wheel.py")
+    str(Path(__file__).parent / "cli/packaging/tailcat_wheel.py")
 )
 build_tailcat = _TAILCAT_TOOLS["build_tailcat"]
 TailcatWheelError = _TAILCAT_TOOLS["TailcatWheelError"]
 _GUI_TOOLS = runpy.run_path(
-    str(Path(__file__).parent / "shell/impl/gui/install/resources.py")
+    str(Path(__file__).parent / "gui/install/resources.py")
 )
 _NATIVE_EDITABLE = runpy.run_path(
-    str(Path(__file__).parent / "shell/impl/packaging/native_editable.py")
+    str(Path(__file__).parent / "cli/packaging/native_editable.py")
 )
 _NATIVE_TOOLS = _NATIVE_EDITABLE["ENGINE"]
 NativeEngineError = _NATIVE_TOOLS["NativeEngineError"]

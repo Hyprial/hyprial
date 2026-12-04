@@ -26,7 +26,7 @@
   `d2a662bc84825f19aac67da06963224320fd281c`，目标 `dev`）
 - 合入顺序：C 公共 CI 配套 → B 本后端接线 PR → A 纯 GUI 路径清理到
   `intg/gui-retire-20261027` → A 提升到 `dev`（独立审核）。所有发布 PR 本 worker 不代合。
-- 依赖说明：B 的 `src/mobe/shell/impl/gui/**` 路径被 `ci-plan.mjs` 归为 GUI，
+- 依赖说明：B 的 `src/mobe/gui/**` 路径被 `ci-plan.mjs` 归为 GUI，
   普通 head 直指 `dev` 会触发 `CI_ROUTE`；C #1997 明确不改 planner，该实际路由待
   operator 决定。本 worker 不修改 `scripts/ci` 或 `.forgejo`。A 删除路径后还需要 C
   更新结构根和 GUI npm 前置。
@@ -63,7 +63,7 @@ skip 不冒充通过。
   `CustomBuildHook._stage_gui`；`scripts/build/docker/build-worker-image.sh`
   `stamp=src/mobe/gui-source.json`、`git status -- src/gui`、`runpy ... bundle.py`
   及 stamp trap；`scripts/build/docker/Dockerfile.mobe-worker` 旧 GUI 注释；
-  `src/mobe/shell/impl/packaging/tailcat_wheel.py` 旧 `bundle.py` 注释。
+  `src/mobe/cli/packaging/tailcat_wheel.py` 旧 `bundle.py` 注释。
 - 清理前 SHA：`3252c112c2ddc29374ce04c3fda1463334d36f65`。
 - 实际改动（本 PR）：`gui_build_hook.py` 只加载 `tailcat_wheel.py`，删除 GUI 导入和
   `_stage_gui`，保留 `MOBE_BUILD_WORKER_WHEEL=1` 与
@@ -83,7 +83,7 @@ skip 不冒充通过。
 
 ## R03 — 旧 GUI 构建/解包模块与 `_gui` 载荷
 
-- 旧入口/符号：`src/mobe/shell/impl/gui/bundle.py`（`REQUIRED_INPUTS`、
+- 旧入口/符号：`src/mobe/gui/bundle.py`（`REQUIRED_INPUTS`、
   `build_gui`、`stamp_snapshot`、`source_revision`）、
   `product.py`（`product_bundle`/`PRODUCT_INPUTS`）、`unpack.py`
   （`ensure_unpacked`、`unpacked_state`、`gui_source`）；
@@ -101,7 +101,7 @@ skip 不冒充通过。
 - 状态：`已清理并轻量验证`。
 ## R04 — `mobe gui` 注册、apps/runtime、facade
 
-- 旧入口/符号：`src/mobe/shell/impl/gui/apps.py` 旧生命周期/选择器/upgrade；
+- 旧入口/符号：`src/mobe/gui/apps.py` 旧生命周期/选择器/upgrade；
   `runtime.py` 的 `gui_status`/`start_gui_background`/`stop_gui`、`_lifecycle_lock`、
   `_READY_TIMEOUT` 等；CLI `commands/gui/commands.py` 与
   `commands/upgrade/commands.py` 的旧文案；`shell/interface.py` facade 名称；
@@ -223,7 +223,7 @@ skip 不冒充通过。
   CI-policy tests 中旧 GUI/desktop 路径断言。
 - 清理前 SHA：`3252c112c2ddc29374ce04c3fda1463334d36f65`。
 - 实际改动：**本 worker 不修改 `scripts/ci` 或 `.forgejo`**。已向 operator/CI owner
-  报告精确路由矛盾：B 的 `src/mobe/shell/impl/gui/**` 被归为 GUI，普通 head 直指
+  报告精确路由矛盾：B 的 `src/mobe/gui/**` 被归为 GUI，普通 head 直指
   `dev` 会 `CI_ROUTE`；A 删除 `src/gui`/`app/src` 会触发 `missing-product-root` 和
   unconditional npm 失败。C 公共 CI 配套为本批依赖。
 - C 范围（`local-windows-worker` 2026-10-27 声明）：仅
@@ -238,7 +238,7 @@ skip 不冒充通过。
   本 PR #1998 提交至 `docs/design/gui-retirement-restore-ledger-2026-10-27.md`；已向
   C owner 同步，合入后以实际 dev SHA 为准 rebase A。
 - **B 落地路由阻塞（2026-10-27 实测）**：B #1998 目标 dev，改动含
-  `src/mobe/shell/impl/gui/**`；`scripts/ci/ci-plan.mjs` 的 `component()` 将该前缀
+  `src/mobe/gui/**`；`scripts/ci/ci-plan.mjs` 的 `component()` 将该前缀
   归为 `gui`，PR 路由仅接受 head/非 dev base 的 `intg/gui*`，否则 `CI_ROUTE`。
   C #1997 明确不改 planner、不加例外，因此 C 合入后 B→dev 仍会被拒。A #1999 目标
   干净的 `intg/gui-retire-20261027`，路由可通过。已报 operator 选择：B 改目标干净
@@ -329,7 +329,7 @@ skip 不冒充通过。
 - 状态：`已清理并轻量验证`。
 ## R15 — 共享 adapter/授权/会话/移动服务
 
-- 旧入口/保留：`src/mobe/shell/impl/gui/adapter/**`（25 文件，含 mobile pairing、
+- 旧入口/保留：`src/mobe/gui/adapter/**`（25 文件，含 mobile pairing、
   auth envelope、host exposure、chat adapter 等），对应
   `tests/shell/gui/adapter/**` 测试全部保留；`contract/sidecar-tailcat/README.md`
   相关引用不变。
@@ -383,7 +383,7 @@ registry 不变，精确 PR head 以 Forgejo 为准，合并时 CI 在最终 hea
 | V7 | 真实 wheel/sdist、docker | 需先报告 CPU/内存/缓存/slot | `NOT_RUN`（重负载未执行；未获 slot） |
 | V8 | 全量 pytest/五端打包 | 4GB WSL 与本次范围禁止 | `NOT_RUN` |
 | V9 | PR A 纯路径删除 | PR #1999 / head `d9b953805`：`git diff --cached --name-status --diff-filter=MARCT`、`git status -uall`、`git grep app-env-preflight`、结构门；C 补丁干跑；A `base-freshness`/`submitted-by` | 344 paths 全部删除（`src/gui` 78 + `app` 262 + 4 app-only），0 新增/修改、无未跟踪；app 预检无剩余活动引用；当前基结构门预期 **FAIL**，仅 `missing-product-root: src/gui, app/src`（C PR #1997 head `d2a662bc` 已提交未合）。C 补丁干跑结构门 **PASS**（3464 files、945 modules、`violations: []`）；A 删除树模块边界门 **PASS**（1055 files、10475 imports、`violations: []`）；`base-freshness`/`submitted-by` 本地通过。未跑全量/真实构建/五端 |
-| V10 | PR 路由探针与线上状态 | `node -e` 调用 `ci-plan.mjs component('src/mobe/shell/impl/gui/runtime.py')`；核对 `ci-plan.mjs` PR 路由分支；`fj pr status 1998`/`1999` | `component(...) === 'gui'`；B #1998（target dev）按静态路由仍会被 `CI_ROUTE` 拒绝，C #1997 不改 planner；A #1999（target `intg/gui-retire-*`）路由可通过。06:45Z 线上 B（`44043baa3` 之后）为 `gui-unit` Failure、`tests/*` Pending。文档 head `1d04bc712` 的线上快照：`tests/pr-hygiene`、`contract-impact`、`skill-declaration`、`hosted-agent-e2e` Success；`gui/gui-unit`、`tests/cli-help-inventory`、`tests/checks`、`tests/unit` Failure；四个 pytest shard 与 `tailcat` Skipped。`checks` 的 fail-closed 汇总步在 `cli-help-inventory` 非 success 时会输出 `CI_ROUTE: upstream plan failed`，该形态与路由拒绝一致；未取得运行日志，不把它宣称为日志证据。B 落地 **BLOCKED** 待 operator 选路；未改 planner/未绕过 |
+| V10 | PR 路由探针与线上状态 | `node -e` 调用 `ci-plan.mjs component('src/mobe/gui/runtime.py')`；核对 `ci-plan.mjs` PR 路由分支；`fj pr status 1998`/`1999` | `component(...) === 'gui'`；B #1998（target dev）按静态路由仍会被 `CI_ROUTE` 拒绝，C #1997 不改 planner；A #1999（target `intg/gui-retire-*`）路由可通过。06:45Z 线上 B（`44043baa3` 之后）为 `gui-unit` Failure、`tests/*` Pending。文档 head `1d04bc712` 的线上快照：`tests/pr-hygiene`、`contract-impact`、`skill-declaration`、`hosted-agent-e2e` Success；`gui/gui-unit`、`tests/cli-help-inventory`、`tests/checks`、`tests/unit` Failure；四个 pytest shard 与 `tailcat` Skipped。`checks` 的 fail-closed 汇总步在 `cli-help-inventory` 非 success 时会输出 `CI_ROUTE: upstream plan failed`，该形态与路由拒绝一致；未取得运行日志，不把它宣称为日志证据。B 落地 **BLOCKED** 待 operator 选路；未改 planner/未绕过 |
 | V11 | PR-hygiene 本地门（不替代远端 CI） | B head `a7c532571`：`check_pr_hygiene.py merge-tree --base-ref dev`、`registry-union`、`submitted-by`；A head `d9b953805`：`base-freshness`、`submitted-by` | B merge-tree **PASS**（merge tree `7a91f37e5`；Node CI-policy/fast pytest green）、registry-union **PASS**、submitted-by **PASS**；临时 merge worktree 已移除。A base-freshness **PASS**、submitted-by **PASS**（远端 body 首行已正确，本地 body 文件随后补齐）。A 的 merge-tree 仍预期红，直到 C 合入并 rebase；远端 required 状态仍 `UNKNOWN`。最终文档 head `1d04bc712` 复跑：merge-tree **PASS**（merge tree `3115be0e1e9bcf0cd72befbe079a1ab79c63f2f0`；Node CI-policy 与快速 pytest 195 passed）、registry-union **PASS**、submitted-by **PASS**；同 head `test_open_source_project_docs.py` 8 passed；临时 merge worktree 已移除 |
 
 验证合计：585 passed，1 deselected；未运行项不冒充通过。真实 GUI、真实授权/收发、
@@ -396,7 +396,7 @@ registry 不变，精确 PR head 以 Forgejo 为准，合并时 CI 在最终 hea
   `intg/gui-retire-20261027` = dev `3252c112`），344 个纯删除；合入前仍须核对
   `src/gui` 78、`app` 262、`test_tauri_handoff.py` 与 4 个 app-only 文件无遗漏，
   且 C/B 已就位。
-- B #1998 不能直接合 dev：planner 仍将 `src/mobe/shell/impl/gui/**` 归为 GUI 并
+- B #1998 不能直接合 dev：planner 仍将 `src/mobe/gui/**` 归为 GUI 并
   要求 `intg/gui*` 路由；必须等 operator 选定受支持路径后才能合入，不得把“实现和 PR
   完成”写成“已可合入/已交付”。
 - R11/R12 的 CI 悬空入口由 C/CI owner 处理后更新本表；本 worker 不得把 C 的改动

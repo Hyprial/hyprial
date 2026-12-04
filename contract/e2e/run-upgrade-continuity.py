@@ -277,10 +277,10 @@ _READ_DESIRED_STATE = """
 import json, sys
 from pathlib import Path
 try:
-    from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
-    from mobe.daemon.impl.state_db import StateDatabase
+    from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow
+    from mobe.core.app.state_db import StateDatabase
 except ModuleNotFoundError as error:
-    if error.name != "mobe.daemon.impl":
+    if error.name != "mobe.core.app":
         raise
     from mobe.daemon.desired_state_sqlite import DesiredStateSqliteShadow
     from mobe.daemon.state_db import StateDatabase

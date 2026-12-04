@@ -5,8 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.api import HarnessResultStatus
-from mobe.daemon.impl.harnesses.codex import THREAD_START_TIMEOUT_SECONDS_DEFAULT, _git_metadata_roots, _spawn_managed_codex, CodexAppServerProcess, _OwnedProcessGroup
+from mobe.core.app.api import HarnessResultStatus
+from mobe.core.edge.adapters.harness.codex import THREAD_START_TIMEOUT_SECONDS_DEFAULT, _git_metadata_roots, _spawn_managed_codex, CodexAppServerProcess, _OwnedProcessGroup
 
 from ..support import (
     FAKE_CODEX,
@@ -32,7 +32,7 @@ def test_posix_codex_spawn_preserves_new_session(
         observed["options"] = options
         return sentinel
 
-    monkeypatch.setattr("mobe.daemon.impl.harnesses.codex.process.asyncio.create_subprocess_exec", spawn)
+    monkeypatch.setattr("mobe.core.edge.adapters.harness.codex.process.asyncio.create_subprocess_exec", spawn)
 
     result = asyncio.run(
         _spawn_managed_codex(

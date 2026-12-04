@@ -14,11 +14,11 @@ from typing import Any
 
 import pytest
 
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.backend import lifecycle
-from mobe.shell.impl.gui.errors import GuiError
-from mobe.shell.impl.gui.install import launch as target_launch
-from mobe.shell.impl.gui.install import resources
+from mobe.gui import launcher
+from mobe.gui.backend import lifecycle
+from mobe.gui.errors import GuiError
+from mobe.gui.install import launch as target_launch
+from mobe.gui.install import resources
 from tests.shell.gui.backend.test_source_session import (
     GRANT as SESSION_GRANT,
     FakeProcess,
@@ -170,8 +170,8 @@ def test_exactly_the_hosts_own_loopback_binds_are_accepted(value: str, expected:
 
 
 def test_the_launcher_loopback_set_is_the_hosts_own_bind_set() -> None:
-    from mobe.shell.impl.gui.backend.config import LOOPBACK_IPS
-    from mobe.shell.impl.gui.host.__main__ import LOOPBACK_BINDS
+    from mobe.gui.backend.config import LOOPBACK_IPS
+    from mobe.gui.host.__main__ import LOOPBACK_BINDS
 
     assert LOOPBACK_IPS | {"localhost"} == set(LOOPBACK_BINDS)
 

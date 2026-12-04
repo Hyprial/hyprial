@@ -9,16 +9,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.adapters.common.transport import (
+from mobe.core.edge.adapters.platform.common.transport import (
     WebSocketCloseObservation,
     WebSocketCloseOrigin,
 )
-from mobe.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     HydratedEvent,
     OnboardingAttempt,
     freeze_json_v1,
 )
-from mobe.daemon.impl.adapters.discord import (
+from mobe.core.edge.adapters.platform.discord import (
     DiscordConnectionClosed,
     DiscordCredentials,
     DiscordEventCodec,

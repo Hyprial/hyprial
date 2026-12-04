@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from mobe.daemon.impl.ipc import server
+from mobe.core.edge.api.ipc import server
 from mobe.kernel import TELEPORT_BUDGET as budget
-from mobe.shell.impl.cli.commands.agent.teleport import TELEPORT_IPC_TIMEOUT_SECONDS
+from mobe.cli.commands.agent.teleport import TELEPORT_IPC_TIMEOUT_SECONDS
 
 
 def test_ipc_deadline_covers_the_sum_of_the_step_budgets() -> None:

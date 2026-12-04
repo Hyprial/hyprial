@@ -34,11 +34,11 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.conversations.keys import (
+from mobe.core.domain.messaging.conversations.keys import (
     direct_key,
     direct_seed,
 )
-from mobe.daemon.impl.conversations.record.contracts import (
+from mobe.core.domain.messaging.conversations.record.contracts import (
     conversation_attribution,
     conversation_cell_id,
     conversation_key,
@@ -322,7 +322,7 @@ def test_literals_already_pinned_elsewhere_in_the_repo_reproduce() -> None:
 def test_the_frozen_cell_literals_pin_the_record_directory_paths() -> None:
     """Review R2: the frozen ``c.`` literals name the record directories."""
 
-    from mobe.daemon.impl.conversations.record.segments import SegmentStore
+    from mobe.core.domain.messaging.conversations.record.segments import SegmentStore
 
     store = SegmentStore(fs=lambda: None, space_for=lambda _a: None, writer="node-1")
     default_cell = "c.74pxwkaqynvqexaboef7ebaorm"

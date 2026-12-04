@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.transport.zenoh.config import (
+from mobe.core.edge.adapters.transport.transport.zenoh.config import (
     DEFAULT_CONNECT_RETRY_MAX_MS,
     DEFAULT_LEASE_MS,
 )

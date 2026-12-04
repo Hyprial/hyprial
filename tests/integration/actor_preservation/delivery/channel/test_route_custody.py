@@ -12,14 +12,14 @@ from mobe.kernel import (
 from mobe.kernel.impl.contracts.channels.channel import (
     CHANNEL_HEARTBEAT_MISS_BUDGET,
     )
-from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
 from mobe.kernel import LifecycleMutationRequest
-from mobe.daemon.impl.network.route_ports import EnsureRouteCommand, RouteSpec
-from mobe.daemon.impl.route_registration import (
+from mobe.core.edge.adapters.transport.network.route_ports import EnsureRouteCommand, RouteSpec
+from mobe.core.app.route_registration import (
     RouteRegistrationClient,
     RouteRegistrationIo,
 )
-from mobe.daemon.impl.operations.session_ports import (
+from mobe.core.app.operations.session_ports import (
     RefreshSessionCommand,
 )
 

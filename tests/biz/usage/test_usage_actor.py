@@ -3,8 +3,8 @@ import threading
 import pytest
 
 from mobe.kernel import ActorSpec, GenerationScheduler, create_actor_host
-from mobe.biz.impl.usage import SourceSnapshot
-from mobe.biz.impl.usage_actor import UsageAuthority
+from mobe.core.app.usage import SourceSnapshot
+from mobe.core.app.usage_actor import UsageAuthority
 
 
 @pytest.fixture

@@ -10,7 +10,7 @@
 隔离 `MOBE_HOME=/tmp/mobe-app-cli-audit-home`，独立
 `UV_PROJECT_ENVIRONMENT=/tmp/mobe-app-cli-audit-venv`，`uv sync --frozen --no-install-project`，
 `PYTHONPATH=src uv run --no-sync python` 导入
-`mobe.shell.impl.cli.runtime.entry.app`，经 `typer.main.get_command` 递归枚举注册树。
+`mobe.cli.runtime.entry.app`，经 `typer.main.get_command` 递归枚举注册树。
 未执行命令 callback、未启动 daemon、未读取生产 home。
 
 结果：**59 个一级入口、210 个叶子**（含隐藏内部入口）。`gui` 是带参数的叶子，
@@ -283,7 +283,7 @@ C3 App adapter 发送/回复回流；C4 耐久历史、每设备游标与幂等�
 | #1284 Casdoor S1 | `abff3d6a841bb8e761eb99074166535016da9d3a` | 组成员权威及组织操作排序；App 不保存服务端凭据 |
 | #1287 Casdoor S2 | `2a4c80f69506c310e5239057a73903ab299f1cf7` | owner 同步 actor/webhook，移动端不承担 |
 
-读取 #1290 的 `src/mobe/daemon/impl/orgfs/network/auth.py`：
+读取 #1290 的 `src/mobe/core/edge/adapters/storage/replicated_spaces/network/auth.py`：
 
 - `RequestSigner.sign(space_id, method, payload, supplier=...)`，定向请求
   auth `{deviceId, ts, nonce, mac}`，广播使用 `macs: {deviceId: mac}`。

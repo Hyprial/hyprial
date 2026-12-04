@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pycrdt import Map
 
-from mobe.daemon.impl.orgfs.membership import (
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import (
     Accepted,
     MetaValue,
     Rejected,

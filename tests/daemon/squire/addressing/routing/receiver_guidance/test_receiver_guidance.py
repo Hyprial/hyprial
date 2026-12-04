@@ -3,10 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
-from mobe.daemon.impl.delivery.user.ports import UserDeliveryResult
-from mobe.daemon.impl.delivery.user.receiver import NO_USER_AGENT_TARGET_MESSAGE, ReceiverUserDelivery
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.domain.messaging.user_delivery.ledger import UserDeliveryLedger
+from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryResult
+from mobe.core.domain.messaging.delivery.user.receiver import NO_USER_AGENT_TARGET_MESSAGE, ReceiverUserDelivery
 
 from ..support import (
     FakeUserDelivery,
@@ -14,9 +14,9 @@ from ..support import (
     _close_test_applications as _close_test_applications,
     _request,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_cli_send_passes_user_target_to_daemon_as_a_first_class_address(

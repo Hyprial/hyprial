@@ -25,19 +25,19 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.desired_state import InteractiveSession
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.runtime.agent.desired_state import InteractiveSession
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxService,
     MemoryDeliveryTransport,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
 import subprocess as _cli_subprocess
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 OWNER = "op"
 NODE = "node-1"
@@ -55,7 +55,7 @@ def seed_legacy_row(inbox: InboxService, message: InboxMessage) -> None:
     both in one transaction.
     """
 
-    from mobe.daemon.impl.inbox import HoldReason, TerminalState
+    from mobe.core.domain.messaging.inbox import HoldReason, TerminalState
 
     with inbox._db:  # type: ignore[attr-defined]
         inbox._db.execute(  # type: ignore[attr-defined]
@@ -475,7 +475,7 @@ def _run_interactive_start(
     tmp_path: Path,
     name: str,
 ) -> tuple[Any, dict[str, Any]]:
-    from mobe.daemon.impl.mcp import channel as mcp_channel
+    from mobe.core.edge.api.mcp import channel as mcp_channel
 
     observed: dict[str, Any] = {}
 

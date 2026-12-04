@@ -7,22 +7,22 @@ import shutil
 import time
 from pathlib import Path
 import pytest
-from mobe.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     AgentHomeError,
     SecretResolver,
     SecretResolutionError,
     SecretSource,
 )
 from mobe.identity import AgentSecretStore
-import mobe.identity.impl.agents.addressing as addressing
-from mobe.identity.impl.agents.home.provisioner import HomeReceipt
-from mobe.identity.impl.agents.actor._core import AgentActor
-from mobe.identity.impl.agents.actor.ports import (
+import mobe.core.domain.cells.kinds.agent.addressing as addressing
+from mobe.core.runtime.agent.home.provisioner import HomeReceipt
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     CleanupRevokedAgentHomeCommand,
     CreateAgentCommand,
 )
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
-from mobe.daemon.impl.application import DaemonRequestError
+from mobe.core.app.application import DaemonRequestError
 
 from .support import (
     _AgentEvents,

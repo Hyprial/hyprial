@@ -24,19 +24,19 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.harnesses.agent_sdk as agent_sdk_module
-from mobe.daemon.impl.cells.reconcile.policy import (
+import mobe.core.edge.adapters.harness.agent_sdk as agent_sdk_module
+from mobe.core.domain.cells.reconcile.policy import (
     PolicyHandshakeError,
     policy_digest,
     protocol_version,
     require_policy_ack,
     resolve_member_policy,
 )
-from mobe.daemon.impl.harnesses.agent_sdk import (
+from mobe.core.edge.adapters.harness.agent_sdk import (
     ClaudeAgentSdkProcess,
     IsolatedAgentSdkClient,
 )
-from mobe.daemon.impl.harnesses.worker_channel import (
+from mobe.core.runtime.harness.worker_channel import (
     WorkerAuthorityPolicy,
     build_worker_channel,
 )
@@ -328,14 +328,14 @@ def test_tampered_ready_frame_is_rejected(tmp_path: Path) -> None:
 REPO = Path(__file__).resolve().parents[4]
 SRC = REPO / "src"
 ROOTS = (
-    "mobe.daemon.impl.cells.reconcile.policy",
-    "mobe.daemon.impl.harnesses.agent_sdk.authority_model",
-    "mobe.daemon.impl.harnesses.turn_delivery.channel.worker_channel",
+    "mobe.core.domain.cells.reconcile.policy",
+    "mobe.core.edge.adapters.harness.agent_sdk.authority_model",
+    "mobe.core.runtime.harness.turn_delivery.channel.worker_channel",
 )
 KERNEL_CHANNEL_CONTRACT = "mobe.kernel.impl.contracts.channels.lark"
 FORBIDDEN_PREFIXES = (
-    "mobe.daemon.impl.adapters",
-    "mobe.shell.impl.cli.commands.adapter",
+    "mobe.core.edge.adapters.platform",
+    "mobe.cli.commands.adapter",
 )
 
 
@@ -425,7 +425,7 @@ def test_policy_call_chain_has_no_im_lark_or_squire_import() -> None:
     )
 
     assert offenders == []
-    assert "mobe.daemon.impl.harnesses.turn_delivery.channel.worker_channel" in (
+    assert "mobe.core.runtime.harness.turn_delivery.channel.worker_channel" in (
         reachable
     )
 

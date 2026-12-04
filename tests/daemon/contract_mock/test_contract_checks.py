@@ -477,8 +477,8 @@ def test_ci_gate_diff_treats_a_base_without_a_projection_as_first_publication(
 
 def test_m03_example_modules_have_no_literal_ipc_error_codes() -> None:
     paths = (
-        ROOT / "src/mobe/daemon/impl/request_catalog/agent/examples/__init__.py",
-        ROOT / "src/mobe/daemon/impl/request_catalog/agent/examples/relations.py",
+        ROOT / "src/mobe/core/edge/api/request_catalog/agent/examples/__init__.py",
+        ROOT / "src/mobe/core/edge/api/request_catalog/agent/examples/relations.py",
         ROOT / "src/mobe/kernel/impl/contracts/daemon/examples/__init__.py",
     )
     offenders: list[str] = []

@@ -182,7 +182,7 @@ def _seed_grant(harness: IsolatedHarness) -> None:
     opens the same registry (sequential access; the daemon resolves the grant
     at worker composition time)."""
 
-    from mobe.identity.impl.agents import AgentRegistry, SecretResolver, SecretSource
+    from mobe.core.domain.cells.kinds.agent import AgentRegistry, SecretResolver, SecretSource
 
     # configured_mobe_home() resolves the daemon's MOBE_HOME (macOS
     # /tmp -> /private/tmp): the receipt the daemon validates is stored with

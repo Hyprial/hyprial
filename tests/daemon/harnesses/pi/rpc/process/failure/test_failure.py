@@ -4,9 +4,9 @@ import asyncio
 import json
 import sys
 from pathlib import Path
-from mobe.daemon.impl.api import HarnessResultStatus
-from mobe.daemon.impl.harnesses.pi import rpc_client as pi_rpc
-from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
+from mobe.core.app.api import HarnessResultStatus
+from mobe.core.edge.adapters.harness.pi import rpc_client as pi_rpc
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
 
 from ..support import (
     FAKE_PI,

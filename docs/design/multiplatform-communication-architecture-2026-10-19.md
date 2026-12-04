@@ -153,8 +153,8 @@ Tailscale SSH 能连接 Mini，只证明运维通道；它不证明嵌入 tailne
 - `app/src-tauri/src/core/mod.rs`：本地 relay 与端点持有。
 - `app/src-tauri/src/bridge/mobile.rs`：direct-test 连接与正式 tailnet 拒绝边界。
 - `sidecar/mobe-tailcat/mobilebridge/`：原生 Go 网络桥。
-- `src/mobe/shell/impl/gui/adapter/{chat,host,envelope}.py`：绑定、操作投影、认证。
-- `src/mobe/daemon/impl/application/messaging/inbox_surface/{send,history}.py`：真实发送与持久历史。
+- `src/mobe/gui/adapter/{chat,host,envelope}.py`：绑定、操作投影、认证。
+- `src/mobe/core/app/application/messaging/inbox_surface/{send,history}.py`：真实发送与持久历史。
 - `app/scripts/build-android.cjs`：#1600 自动构建与入包检查。
 - [原始最小聊天方案](app-core-chat-mvp-2026-10-08.md)、[host 配置与认证契约](app-core-host-address-config-20261017.md)。
 - 现场报告由 operator 保留：`IOS-USER-CHAT-20261019.md`、`ANDROID-REBUILD-REAL-20261018.md`、`MOBILE-NEXT-20261019.md`、`PAC-UNBLOCK-ACCEPTANCE-20261019.md`。这些不是本文仓库内可直接点击的附件；其结论只在上文明确范围内引用。

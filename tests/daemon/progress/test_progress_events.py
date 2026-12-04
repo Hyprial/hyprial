@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.inbox.tracking.progress import (
+from mobe.core.domain.messaging.inbox.tracking.progress import (
     KNOWN_PHASES,
     PAYLOAD_LIMIT,
     PROGRESS_INTENT,

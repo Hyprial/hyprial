@@ -8,33 +8,33 @@ import threading
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
-from mobe.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     Agent,
     AgentExistsError,
     AgentHomeError,
     AgentRegistry,
 )
-from mobe.identity.impl.agents.home.provisioner import HomeReceipt
-from mobe.identity.impl.agents.home.effects import (
+from mobe.core.runtime.agent.home.provisioner import HomeReceipt
+from mobe.core.runtime.agent.home.effects import (
     AgentHomeEffect,
     AgentHomeEffectLane,
     CleanupHome,
 )
-from mobe.identity.impl.agents.actor.ports import (
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     CreateAgentCommand,
 )
-from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.core.engine import AdmissionResult
 
 from .support import (
     _isolated_environment as _isolated_environment,
     _registry,
     _track,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.commands.common.support as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.commands.common.support as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_create_replays_the_durable_home_claim_after_process_loss(
@@ -605,7 +605,7 @@ def test_ensure_secret_store_reports_store_failures_as_home_errors(
 ) -> None:
     """The ensure-home path must answer with a home stage code, not a raw error."""
 
-    import mobe.identity.impl.agents.secret_store.store as store_module
+    import mobe.core.domain.cells.kinds.agent.secret_store.store as store_module
 
     registry = _registry(tmp_path)
     provisioner = registry._home

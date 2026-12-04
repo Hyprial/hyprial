@@ -12,13 +12,13 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.request_catalog.migration import MIGRATED_METHODS
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.migration import MIGRATED_METHODS
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.kernel import ipc_errors, validate_method_spec
 
 from ...support import FROZEN_ERROR_CODES
 
-CATALOG = "mobe.daemon.impl.request_catalog.teleport"
+CATALOG = "mobe.core.edge.api.request_catalog.teleport"
 ROOT = Path(__file__).resolve().parents[5]
 SNAPSHOT = ROOT / "contract" / "daemon-request" / "openapi.json"
 

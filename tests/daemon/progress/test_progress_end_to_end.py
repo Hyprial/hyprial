@@ -15,20 +15,20 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 
-from mobe.daemon.impl.application.wiring import transport as daemon_application
-from mobe.daemon.impl.application.netendpoints import endpoints as transport_owner
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.app.application.wiring import transport as daemon_application
+from mobe.core.app.application.netendpoints import endpoints as transport_owner
+from mobe.core.app.application import DaemonApplication
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.runtime import DaemonEventBridge
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.runtime import DaemonEventBridge
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
-from mobe.daemon.impl.harnesses.streaming.protocol import ProgressObservation
-from mobe.daemon.impl.harnesses.streaming.process import StreamingTurnProcess
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
+from mobe.core.runtime.harness.streaming.protocol import ProgressObservation
+from mobe.core.runtime.harness.streaming.process import StreamingTurnProcess
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage, InboxService, MemoryDeliveryTransport
 from tests.support.runtime.cell_delivery import AdmittingCellDelivery
-from mobe.daemon.impl.inbox.tracking.progress import decode_progress_event
+from mobe.core.domain.messaging.inbox.tracking.progress import decode_progress_event
 
 OWNER = "op"
 NODE = "node-1"
@@ -221,7 +221,7 @@ class _CompositionDirectory:
         return False
 
     def presence_projection(self):  # type: ignore[no-untyped-def]
-        from mobe.daemon.impl.transport.presence_actor import PresenceProjection
+        from mobe.core.edge.adapters.transport.transport.presence_actor import PresenceProjection
 
         return PresenceProjection(1)
 
@@ -387,7 +387,7 @@ def test_application_composition_wires_progress_only_on_the_node_endpoint(
     # The composition builds its network transport through the inbox factory
     # (wire-B payload envelope); patch the link class where that factory reads it.
     monkeypatch.setattr(
-        "mobe.daemon.impl.inbox.network.ZenohDeliveryTransport",
+        "mobe.core.domain.messaging.inbox.network.ZenohDeliveryTransport",
         _CompositionDelivery,
     )
     monkeypatch.setattr(daemon_application, "LocalFirstDeliveryTransport", _CompositionDelivery)
@@ -411,8 +411,8 @@ def test_application_composition_wires_progress_only_on_the_node_endpoint(
     )
     monkeypatch.setattr(daemon_application, "ZenohInboxEndpoint", _CompositionEndpoint)
     monkeypatch.setattr(daemon_application, "DeliveryStatusEndpoint", _CloseOnly)
-    from mobe.daemon.impl.adapters.user_delivery import transport as user_wire
-    from mobe.daemon.impl.delivery.user import actor as user_actor
+    from mobe.core.domain.messaging.user_delivery import transport as user_wire
+    from mobe.core.domain.messaging.delivery.user import actor as user_actor
 
     monkeypatch.setattr(user_actor, "UserDeliveryActor", _CloseOnly)
     monkeypatch.setattr(user_wire, "ZenohUserDeliveryEndpoint", _CloseOnly)

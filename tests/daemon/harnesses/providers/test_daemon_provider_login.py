@@ -16,16 +16,16 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _daemon_dependencies,
 )
 from tests.support.runtime._owned_applications import (
     owned_applications as owned_applications,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
 
 PAYLOAD = b'{"claudeAiOauth": {"accessToken": "test-only"}}\n'
 ACTOR = "worker"
@@ -329,7 +329,7 @@ def test_cli_to_daemon_login_create_and_logout_round_trip(
 
     from typer.testing import CliRunner
 
-    from mobe.shell.impl.cli.runtime import entry as cli
+    from mobe.cli.runtime import entry as cli
 
     operator = tmp_path / "operator-home"
     (operator / ".claude").mkdir(parents=True)

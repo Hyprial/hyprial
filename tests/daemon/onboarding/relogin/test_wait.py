@@ -9,20 +9,20 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.account_lifecycle import (
+from mobe.core.app.application.onboarding.account_lifecycle import (
     ServingOnboardingGateway,
 )
-from mobe.daemon.impl.ipc import server as ipc_server
-from mobe.daemon.impl.onboarding.operations import OperationService, journal
+from mobe.core.edge.api.ipc import server as ipc_server
+from mobe.core.app.onboarding.operations import OperationService, journal
 from mobe.kernel import ipc_errors
-from mobe.identity.impl.identity_transaction import IdentityTransactionLock
-from mobe.identity.impl.onboarding.ports import (
+from mobe.core.app.identity_transaction import IdentityTransactionLock
+from mobe.core.domain.cells.kinds.user.onboarding.ports import (
     AuthProfile,
     HttpTransport,
     IdentitySnapshot,
 )
-from mobe.identity.impl.onboarding.identity_record import write_settings_identity
-from mobe.identity.impl.onboarding.service import IdentityCredentialService
+from mobe.core.domain.cells.kinds.user.onboarding.identity_record import write_settings_identity
+from mobe.core.domain.cells.kinds.user.onboarding.service import IdentityCredentialService
 from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc
 
 from .test_driver import (
@@ -252,7 +252,7 @@ def test_shutdown_fences_real_worker_after_a_blocked_issuer_poll(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("MOBE_OWNER", raising=False)
-    from mobe.identity.impl.onboarding.credentials import oidc
+    from mobe.core.domain.cells.kinds.user.onboarding.credentials import oidc
 
     poll_started = threading.Event()
     poll_release = threading.Event()

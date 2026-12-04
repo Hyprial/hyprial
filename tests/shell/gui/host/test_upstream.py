@@ -11,8 +11,8 @@ from typing import Any
 import httpx
 import pytest
 
-from mobe.shell.impl.gui.host.envelope import MAX_RESPONSE_BYTES, HostFailure
-from mobe.shell.impl.gui.host.upstream import UpstreamClient
+from mobe.gui.host.envelope import MAX_RESPONSE_BYTES, HostFailure
+from mobe.gui.host.upstream import UpstreamClient
 from tests.shell.gui.host.support import (
     DECLARATION,
     DIGEST,
@@ -276,7 +276,7 @@ def test_a_mock_method_mutates_is_the_wire_boolean_otherwise_true() -> None:
 
 
 def test_the_host_has_no_local_method_declaration_to_consult() -> None:
-    import mobe.shell.impl.gui.host.upstream as upstream
+    import mobe.gui.host.upstream as upstream
 
     assert not hasattr(upstream, "declared_mutates")
     assert "declared_mutates" not in UpstreamClient.__init__.__code__.co_varnames

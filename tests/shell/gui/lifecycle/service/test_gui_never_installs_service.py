@@ -16,9 +16,9 @@ from typing import Any
 import pytest
 
 from mobe.kernel import DaemonLaunchResult, ipc_errors
-from mobe.shell.impl.cli.commands.common.services import get_services
-from mobe.shell.impl.cli.commands.daemon import service as service_module
-from mobe.shell.impl.cli.commands.gui import commands
+from mobe.cli.commands.common.services import get_services
+from mobe.cli.commands.daemon import service as service_module
+from mobe.cli.commands.gui import commands
 from tests.shell.cli.daemon.startup.test_daemon_autoinstall import (
     FakeServiceManager,
     _opt_in,

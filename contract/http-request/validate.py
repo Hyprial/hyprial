@@ -21,7 +21,7 @@ from jsonschema import Draft202012Validator  # noqa: E402
 from jsonschema.exceptions import SchemaError  # noqa: E402
 
 from mobe.kernel import LEGACY_KEBAB_CODES  # noqa: E402
-from mobe.shell.impl.request_http.errors import (  # noqa: E402
+from mobe.core.edge.api.request_http.errors import (  # noqa: E402
     RETRYABLE_CODES,
     STATUS_BY_CODE,
 )

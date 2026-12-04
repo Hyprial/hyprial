@@ -60,30 +60,30 @@
 
 | 文件 | 动作 | 职责 |
 | --- | --- | --- |
-| `src/mobe/daemon/impl/links/store.py` | 新建 | `LinkStore`：在 OrgFs 上读 `link/` 的本地副本，按最高修订号选每个 actor 的完整快照，校验作者，只写本节点 actor 的文件，订阅变化，发布不可变索引。另承载 service 的外部端口类型（§1.2 的 Protocol 与行数据类） |
-| `src/mobe/daemon/impl/links/service.py` | 新建 | `LinkService`：实现 `LinkGate`、`LinkSendObserver`、`LinkQueries`、`LinkAdmin`、`LinkChangeSource`，并以鸭子类型满足 inbox 的 `LinkLedgerSink`；常驻内存的每 actor 状态；组装 `NodeView` 调 policy；控制器周期；hold 重评与放行；回收与残余；PAC 绑定；事件 |
-| `src/mobe/daemon/impl/links/policy.py` | 改 | `governed`：`uri_scheme(target) == "user"` 时返回 False（裁定 44） |
-| `src/mobe/daemon/impl/composition/links.py` | 新建 | `compose_link_service(app, graph)`：`LinkInboxPort`、在线 agent、PAC 生命周期、本节点判定、内部 actor 名的适配器；创建 store 与 service、`start()`、`link_admission.bind`；设 `_link_gate`、`_link_service`、`_link_task_binder`；`inbox.bind_link_ledger_sink(service)`；注册 bus 消费者；`top` 字段的读函数 |
-| `src/mobe/daemon/impl/application/wiring/services.py` | 改 | `_startup_adopt_domain_services` 开头调 `compose_link_service(self, graph)`（函数内 import） |
-| `src/mobe/daemon/impl/application/shutdown.py` | 改 | 关停：在 orgfs runtime 与 inbox 关闭之前调 `self._link_service.close()`（取 `getattr(self, "_link_service", None)`） |
-| `src/mobe/daemon/impl/application/messaging/inbox_surface/link_send.py` | 新建 | 模块级函数（不是 mixin，不改 application 的类基表）：重放识别、gate 询问、决策到 submit 参数的映射、delivery 行的形状、`user:` 目标的 ledger 开闭、回复 hold 的返回。该目录现有 5 个文件，加后 6 个 |
-| `src/mobe/daemon/impl/application/messaging/inbox_surface/send.py` | 改 | `message.send` 与 `message.reply` 在 §2.4 的位置调 `link_send` 的函数；`message.reply` 对 agent 目标在 body 写 `replyTo` |
-| `src/mobe/daemon/impl/application/messaging/status/views.py` | 改 | `top.snapshot` 传 `link_fields` |
-| `src/mobe/daemon/impl/operations/top.py` | 改 | `build_actor_row`、`build_top_snapshot` 加参数 `link_fields`；actor 行加 `TOP_FIELD_CAPACITY_W`、`TOP_FIELD_OUTBOUND_IN_FLIGHT` |
-| `src/mobe/daemon/impl/pac/actors/daemon.py` | 改 | `DaemonPacNotificationSender.send`：投递前调 `application._link_task_binder`（存在时）；投递成功后以真实 message id 调 binder 返回的回调 |
-| `src/mobe/daemon/impl/inbox/contracts/ports.py` | 改 | `SubmitMessageCommand` 加 `link_hold`、`link_open`、`link_reply_close`；新命令 `UpdateLinkLedgerCommand` 与完成事件 `LinkLedgerUpdated`；`LinkLedgerSink` Protocol |
-| `src/mobe/daemon/impl/inbox/contracts/api.py` | 改 | `OutboxItem.link_hold`；`LinkLedgerRow`、`LinkLedgerOpen`、`LinkLedgerResult` |
-| `src/mobe/daemon/impl/inbox/service/core.py` | 改 | outbox 列 `link_hold TEXT`；表 `link_ledger`、`link_task_bindings` 与迁移；`_insert_outbox(..., link_hold=None)`；投递成功删除 outbox 行的同一事务写 ledger 的 `sent_at_ms`；`bind_link_ledger_sink` 槽（未绑定时不回调） |
-| `src/mobe/daemon/impl/inbox/actor/custody/submit.py` | 改 | `_stage_submit`：`link_hold` 非空时只入库、回执为 queued、不发 I/O；同事务写 `link_open` 与 `link_reply_close` |
-| `src/mobe/daemon/impl/inbox/actor/custody/retry.py` | 改 | `_claim_retry` 跳过未到期的 hold 行，到期照旧写 `TTL_EXPIRED`；`_apply_inflight_wakes` 的 UPDATE 加 `AND link_hold IS NULL` |
-| `src/mobe/daemon/impl/inbox/actor/custody/lifecycle.py` | 改 | 分派 `UpdateLinkLedgerCommand`（§3.6、§3.9） |
-| `src/mobe/daemon/impl/inbox/actor/custody/outcomes.py` | 改 | 投递成功删除 outbox 行时，同事务写 ledger 的 `sent_at_ms` |
-| `src/mobe/daemon/impl/inbox/service/delivery/retry.py`、`outbox.py` | 改 | 非 actor 路径：retry 与 wake 同样跳过 hold 行；投递成功同样写 `sent_at_ms` |
-| `src/mobe/daemon/impl/inbox/service/delivery/receive.py` | 改 | 入站回复落库的事务内闭合匹配的出站 ledger 行；提交后调 `sink.reply_received` |
-| `src/mobe/daemon/impl/inbox/service/projection.py` | 改 | 注入点（pull 的 fetch 标记、push 与 headless 的派发确认）同事务写入站 ledger 行；提交后调 `sink.injected`；事务回滚时调 `sink.discard` |
-| `src/mobe/daemon/impl/inbox/authority/facade.py` | 改 | `submit(..., link_hold=None, link_open=None, link_reply_close=False)`；`update_link_ledger(...)`；`bind_link_ledger_sink(...)`；读：`link_ledger_snapshot`、`link_held_outbox`、`link_inbound_live`、`link_inbound_row`、`submission_result` |
-| `src/mobe/daemon/impl/inbox/authority/read.py` | 改 | 上面各个读的 SQL；`outbox_items` 带 `link_hold` |
-| `src/mobe/daemon/impl/application/messaging/inbox_surface/queries.py` | 改 | `_outbox_entry_json` 在 `link_hold` 非空时加 `HOLD_REASON_KEY` |
+| `src/mobe/core/app/links/store.py` | 新建 | `LinkStore`：在 OrgFs 上读 `link/` 的本地副本，按最高修订号选每个 actor 的完整快照，校验作者，只写本节点 actor 的文件，订阅变化，发布不可变索引。另承载 service 的外部端口类型（§1.2 的 Protocol 与行数据类） |
+| `src/mobe/core/app/links/service.py` | 新建 | `LinkService`：实现 `LinkGate`、`LinkSendObserver`、`LinkQueries`、`LinkAdmin`、`LinkChangeSource`，并以鸭子类型满足 inbox 的 `LinkLedgerSink`；常驻内存的每 actor 状态；组装 `NodeView` 调 policy；控制器周期；hold 重评与放行；回收与残余；PAC 绑定；事件 |
+| `src/mobe/core/app/links/policy.py` | 改 | `governed`：`uri_scheme(target) == "user"` 时返回 False（裁定 44） |
+| `src/mobe/core/app/composition/links.py` | 新建 | `compose_link_service(app, graph)`：`LinkInboxPort`、在线 agent、PAC 生命周期、本节点判定、内部 actor 名的适配器；创建 store 与 service、`start()`、`link_admission.bind`；设 `_link_gate`、`_link_service`、`_link_task_binder`；`inbox.bind_link_ledger_sink(service)`；注册 bus 消费者；`top` 字段的读函数 |
+| `src/mobe/core/app/application/wiring/services.py` | 改 | `_startup_adopt_domain_services` 开头调 `compose_link_service(self, graph)`（函数内 import） |
+| `src/mobe/core/app/application/shutdown.py` | 改 | 关停：在 orgfs runtime 与 inbox 关闭之前调 `self._link_service.close()`（取 `getattr(self, "_link_service", None)`） |
+| `src/mobe/core/app/application/messaging/inbox_surface/link_send.py` | 新建 | 模块级函数（不是 mixin，不改 application 的类基表）：重放识别、gate 询问、决策到 submit 参数的映射、delivery 行的形状、`user:` 目标的 ledger 开闭、回复 hold 的返回。该目录现有 5 个文件，加后 6 个 |
+| `src/mobe/core/app/application/messaging/inbox_surface/send.py` | 改 | `message.send` 与 `message.reply` 在 §2.4 的位置调 `link_send` 的函数；`message.reply` 对 agent 目标在 body 写 `replyTo` |
+| `src/mobe/core/app/application/messaging/status/views.py` | 改 | `top.snapshot` 传 `link_fields` |
+| `src/mobe/core/app/operations/top.py` | 改 | `build_actor_row`、`build_top_snapshot` 加参数 `link_fields`；actor 行加 `TOP_FIELD_CAPACITY_W`、`TOP_FIELD_OUTBOUND_IN_FLIGHT` |
+| `src/mobe/core/domain/pac/actors/daemon.py` | 改 | `DaemonPacNotificationSender.send`：投递前调 `application._link_task_binder`（存在时）；投递成功后以真实 message id 调 binder 返回的回调 |
+| `src/mobe/core/domain/messaging/inbox/contracts/ports.py` | 改 | `SubmitMessageCommand` 加 `link_hold`、`link_open`、`link_reply_close`；新命令 `UpdateLinkLedgerCommand` 与完成事件 `LinkLedgerUpdated`；`LinkLedgerSink` Protocol |
+| `src/mobe/core/domain/messaging/inbox/contracts/api.py` | 改 | `OutboxItem.link_hold`；`LinkLedgerRow`、`LinkLedgerOpen`、`LinkLedgerResult` |
+| `src/mobe/core/domain/messaging/inbox/service/core.py` | 改 | outbox 列 `link_hold TEXT`；表 `link_ledger`、`link_task_bindings` 与迁移；`_insert_outbox(..., link_hold=None)`；投递成功删除 outbox 行的同一事务写 ledger 的 `sent_at_ms`；`bind_link_ledger_sink` 槽（未绑定时不回调） |
+| `src/mobe/core/domain/messaging/inbox/actor/custody/submit.py` | 改 | `_stage_submit`：`link_hold` 非空时只入库、回执为 queued、不发 I/O；同事务写 `link_open` 与 `link_reply_close` |
+| `src/mobe/core/domain/messaging/inbox/actor/custody/retry.py` | 改 | `_claim_retry` 跳过未到期的 hold 行，到期照旧写 `TTL_EXPIRED`；`_apply_inflight_wakes` 的 UPDATE 加 `AND link_hold IS NULL` |
+| `src/mobe/core/domain/messaging/inbox/actor/custody/lifecycle.py` | 改 | 分派 `UpdateLinkLedgerCommand`（§3.6、§3.9） |
+| `src/mobe/core/domain/messaging/inbox/actor/custody/outcomes.py` | 改 | 投递成功删除 outbox 行时，同事务写 ledger 的 `sent_at_ms` |
+| `src/mobe/core/domain/messaging/inbox/service/delivery/retry.py`、`outbox.py` | 改 | 非 actor 路径：retry 与 wake 同样跳过 hold 行；投递成功同样写 `sent_at_ms` |
+| `src/mobe/core/domain/messaging/inbox/service/delivery/receive.py` | 改 | 入站回复落库的事务内闭合匹配的出站 ledger 行；提交后调 `sink.reply_received` |
+| `src/mobe/core/domain/messaging/inbox/service/projection.py` | 改 | 注入点（pull 的 fetch 标记、push 与 headless 的派发确认）同事务写入站 ledger 行；提交后调 `sink.injected`；事务回滚时调 `sink.discard` |
+| `src/mobe/core/domain/messaging/inbox/authority/facade.py` | 改 | `submit(..., link_hold=None, link_open=None, link_reply_close=False)`；`update_link_ledger(...)`；`bind_link_ledger_sink(...)`；读：`link_ledger_snapshot`、`link_held_outbox`、`link_inbound_live`、`link_inbound_row`、`submission_result` |
+| `src/mobe/core/domain/messaging/inbox/authority/read.py` | 改 | 上面各个读的 SQL；`outbox_items` 带 `link_hold` |
+| `src/mobe/core/app/application/messaging/inbox_surface/queries.py` | 改 | `_outbox_entry_json` 在 `link_hold` 非空时加 `HOLD_REASON_KEY` |
 | `tests/support/links/org.py` | 新建 | `FakeOrgFs`（OrgFs 子集：`spaces`、`listdir`、`read_text_snapshot`、`write_text`、`document_authors`、`watch`、`mkdir`，可注入失败与阻塞）、`FakePresence`、`FakePacPort`、`make_service(...)`、`establish(a, b)` |
 | `tests/support/links/ledger.py` | 新建 | `FakeInboxPort`：内存 ledger、held 行、入站行，可注入失败、阻塞与部分成功 |
 | `tests/daemon/links/test_policy.py` | 改 | 非 owner `user:` 目标的旧断言改为 `Allow(None)`（P1） |
@@ -880,7 +880,7 @@ URI 固定：
 
 | 编号 | 测什么 | 位置 |
 | --- | --- | --- |
-| S-B1 | AST：`links/store.py`、`links/service.py` 的 import 只在 §0 第 2 条的允许集合内；`links/__init__.py` 仍只导入 `ports`（沿用 `test_wp0_seams.py`）；`inbox/` 下无文件 import `mobe.daemon.impl.links.service` 或 `links.store` | `test_store.py` 末尾 |
+| S-B1 | AST：`links/store.py`、`links/service.py` 的 import 只在 §0 第 2 条的允许集合内；`links/__init__.py` 仍只导入 `ports`（沿用 `test_wp0_seams.py`）；`inbox/` 下无文件 import `mobe.core.app.links.service` 或 `links.store` | `test_store.py` 末尾 |
 | S-B2 | `links/` 直接文件恰为 7 个 `.py`（官方结构门另见验收 3） | 同上 |
 
 ### 4.9 现有测试的改动与前提
@@ -912,21 +912,21 @@ URI 固定：
 3. 结构门：`uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py` 与 `uv run --no-project --python 3.12 python scripts/ci/check_module_boundaries.py` 退出 0。
 4. `uv run ruff check` 对所有改动的 `.py` 文件退出 0。
 5. 文件数：
-   - `find src/mobe/daemon/impl/links -maxdepth 1 -type f -name '*.py' | wc -l` 为 7。
-   - `find src/mobe/daemon/impl/composition -maxdepth 1 -type f | wc -l` ≤ 7。
+   - `find src/mobe/core/app/links -maxdepth 1 -type f -name '*.py' | wc -l` 为 7。
+   - `find src/mobe/core/app/composition -maxdepth 1 -type f | wc -l` ≤ 7。
    - `find tests/daemon/links -maxdepth 1 -type f | wc -l` ≤ 7。
    - `find tests/daemon/links/service -maxdepth 1 -type f | wc -l` ≤ 7。
    - `application/wiring/` 与 `inbox/` 各目录不新增文件。
-6. 行数：`wc -l` 对每个改动与新建的 `.py` 文件 ≤ 1000；`git diff --stat <base> -- src/mobe/daemon/impl/application/wiring/transport.py src/mobe/daemon/impl/application/__init__.py` 为空（A4）。
+6. 行数：`wc -l` 对每个改动与新建的 `.py` 文件 ≤ 1000；`git diff --stat <base> -- src/mobe/core/app/application/wiring/transport.py src/mobe/core/app/application/__init__.py` 为空（A4）。
 7. 缝不动：
-   - `git diff <base> -- src/mobe/daemon/impl/links/{ports,__init__,model,controller}.py` 为空。
-   - `git diff <base> -- src/mobe/daemon/impl/links/policy.py` 只改 `governed` 一处（裁定 44，B1）。
-8. `git diff <base> -- src/mobe/daemon/impl/hooks/service.py src/mobe/daemon/impl/dispatch/admission.py` 为空（样本不走 bus，WP4 的槽不改）。例外：集成者已按 §7 S1 落地的只读属性。
+   - `git diff <base> -- src/mobe/core/app/links/{ports,__init__,model,controller}.py` 为空。
+   - `git diff <base> -- src/mobe/core/app/links/policy.py` 只改 `governed` 一处（裁定 44，B1）。
+8. `git diff <base> -- src/mobe/core/app/hooks/service.py src/mobe/core/domain/messaging/dispatch/admission.py` 为空（样本不走 bus，WP4 的槽不改）。例外：集成者已按 §7 S1 落地的只读属性。
 9. S-B1、S-B2、G12、G13、G14 通过（越层、线程与并发）。
-10. `grep -n '"reason"' src/mobe/daemon/impl/application/messaging/inbox_surface/send.py src/mobe/daemon/impl/application/messaging/inbox_surface/link_send.py` 的新增行中不含 hold 码（hold 只用 `HOLD_REASON_KEY`）。
+10. `grep -n '"reason"' src/mobe/core/app/application/messaging/inbox_surface/send.py src/mobe/core/app/application/messaging/inbox_surface/link_send.py` 的新增行中不含 hold 码（hold 只用 `HOLD_REASON_KEY`）。
 11. 编号全覆盖：`grep -rhoE 'def test_(st|g|h|r|sa|l|w|p)[0-9]+_' tests/daemon/links | sort -u | wc -l` 为 96（98 条减去 S-B1、S-B2 两条机检；这两条以 `test_s_b1_`、`test_s_b2_` 命名，另行 `grep -c` 为 2）。
-12. 无旁路状态文件：`git grep -n 'LinkStateFile\|state\.json' -- src/mobe/daemon/impl/links` 为空（B14）。
-13. ledger 同事务：`git grep -n 'link_ledger' -- src/mobe/daemon/impl/inbox` 的写入点覆盖 §3.9 表中的每个事务（submit、outcomes、delivery/retry、core、receive、projection、lifecycle），在证据文件逐行列出。
+12. 无旁路状态文件：`git grep -n 'LinkStateFile\|state\.json' -- src/mobe/core/app/links` 为空（B14）。
+13. ledger 同事务：`git grep -n 'link_ledger' -- src/mobe/core/domain/messaging/inbox` 的写入点覆盖 §3.9 表中的每个事务（submit、outcomes、delivery/retry、core、receive、projection、lifecycle），在证据文件逐行列出。
 14. 先红提交：分支上存在只含测试与骨架的提交，位于实现提交之前；证据文件含它在 base 上的行为红输出（WP4 验收第 1 条）。
 
 ## 6. 要留的证据
@@ -1278,7 +1278,7 @@ WP1 A4 允许冷启动不编造超时常数。宜测试首次 k 条 agent link �
 第一次实施（提交 aef0f729f…db48f0eb6）交付了 store 与 service 引擎，未交付接线与 inbox ledger，且 `links/service.py` 2011 行超 1000 行硬门。拆分如下，正文 §1–§8 的要求不变，只是分到两个分支交付。
 
 **WP2-A（本分支 wp2/send-links，返工）**
-1. 把 `src/mobe/daemon/impl/links/service.py` 拆为包 `links/service/`：`__init__.py` 只重导出 `LinkService`（及现有公共名），保持 `from mobe.daemon.impl.links.service import LinkService` 不变；其余文件建议 `core.py`（__init__/start/close/kick/tick/_loop/_state/_emit/_notify/_log）、`gate.py`（admit_send/sender_known/admit_dispatch/settle_hint/submitted/injected/reply_received/discard 及 _after_decision/_mint/_lookup_reply_request/_queue_head*/_view/_peer_full/_exempt_target）、`holds.py`（_evaluate_holds/_merge_apply/_merge_held/_merge_bindings/bind_task/_task_delivered/release_task/_drain_*）、`reclaim.py`（_reclaim/_withdrawn/_clear_barriers/_retract_single_sided/_reconcile/_sync_references/_emit_established/_ensure_local_files/_rebuild）、`samples.py`（_run_controllers/_sampling_writeback/_trim_samples/_ensure_controller/_n_active/_refresh_seen/_pac_lifecycle/_entry_lifecycle）、`views.py`（list_links/stats/add/drop/subscribe/top_fields 与模块级 helper）。≤7 个文件，每个 ≤1000 行（目标 ≤600）。mixin 或模块函数均可；**不改任何公共行为**，拆分前后 `tests/daemon/links` 全绿且用例数不减。`links/` 顶层仍 ≤7 个直接文件（service.py 变目录后为 6 + 目录）。
+1. 把 `src/mobe/core/app/links/service.py` 拆为包 `links/service/`：`__init__.py` 只重导出 `LinkService`（及现有公共名），保持 `from mobe.core.app.links.service import LinkService` 不变；其余文件建议 `core.py`（__init__/start/close/kick/tick/_loop/_state/_emit/_notify/_log）、`gate.py`（admit_send/sender_known/admit_dispatch/settle_hint/submitted/injected/reply_received/discard 及 _after_decision/_mint/_lookup_reply_request/_queue_head*/_view/_peer_full/_exempt_target）、`holds.py`（_evaluate_holds/_merge_apply/_merge_held/_merge_bindings/bind_task/_task_delivered/release_task/_drain_*）、`reclaim.py`（_reclaim/_withdrawn/_clear_barriers/_retract_single_sided/_reconcile/_sync_references/_emit_established/_ensure_local_files/_rebuild）、`samples.py`（_run_controllers/_sampling_writeback/_trim_samples/_ensure_controller/_n_active/_refresh_seen/_pac_lifecycle/_entry_lifecycle）、`views.py`（list_links/stats/add/drop/subscribe/top_fields 与模块级 helper）。≤7 个文件，每个 ≤1000 行（目标 ≤600）。mixin 或模块函数均可；**不改任何公共行为**，拆分前后 `tests/daemon/links` 全绿且用例数不减。`links/` 顶层仍 ≤7 个直接文件（service.py 变目录后为 6 + 目录）。
 2. 补 G12、SA1–SA16（service 级劣化场景，用假时钟喂 tick）。
 3. 为 G/H/R 组补独立先红日志（在对应测试提交上 checkout 实现前的 src 跑一次，输出存 wp2/ 证据目录）。
 4. §8 验收标准中属于引擎的条目（1、3–9、11 的 ST/G/H/R/SA 部分、12、14）在本分支核；其余归 WP2-B。
@@ -1288,7 +1288,7 @@ WP1 A4 允许冷启动不编造超时常数。宜测试首次 k 条 agent link �
 2. inbox ledger：`link_ledger`、`link_task_bindings` 表、`outbox.link_hold` 列、retry 泵跳过 hold、`UpdateLinkLedgerCommand`、`LinkLedgerSink`、facade/read 读接口；L1–L14。
 3. `inbox_surface/link_send.py`：message.send/message.reply 发送边界接 gate（§2.2 含 §9.3 的同步拒绝）、replyTo 补写（裁定 55）；W1–W12。
 4. 删除 `admission.py` 的 `E2E_PERMISSIVE_LINK_GATE_ENV` 读取点、`application/__init__.py` 的对应分支与 `tests/support/links/gate.py` 中的 E2EPermissiveLinkGate/permissive_admission_slot，把第一次实施 --output-text 列出的受影响测试改走真 gate（用 `tests/support/links/org.py` 的 establish 助手）。
-5. 只通过 `mobe.daemon.impl.links.service` 的公共方法使用引擎；**不改 `links/` 下任何文件**（WP2-A 在并行拆分它）。若需要引擎暴露新方法，在 --output-text 写明并先用现有方法绕过。
+5. 只通过 `mobe.core.app.links.service` 的公共方法使用引擎；**不改 `links/` 下任何文件**（WP2-A 在并行拆分它）。若需要引擎暴露新方法，在 --output-text 写明并先用现有方法绕过。
 6. §8 验收标准中的 2、10、11 的 L/W 部分、13 在本分支核。
 
 ### 9.6 集成者补充（2026-10-15 03:xx）：WP2-B 再拆为 B1（已交付）/ B2 / B3

@@ -6,10 +6,10 @@ import json
 import re
 from pathlib import Path
 
-from mobe.daemon.impl.adapters.lark.outbound.sdk_base import LarkSdkError
-from mobe.daemon.impl.adapters.user_delivery.ledger import UserDeliveryLedger
-from mobe.daemon.impl.delivery.user.ports import UserDeliveryRequest
-from mobe.daemon.impl.delivery.user.receiver import ReceiverUserDelivery
+from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkSdkError
+from mobe.core.domain.messaging.user_delivery.ledger import UserDeliveryLedger
+from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryRequest
+from mobe.core.domain.messaging.delivery.user.receiver import ReceiverUserDelivery
 from mobe.identity import UserStore, read_home_binding
 from tests.daemon.acceptance.acceptance_support import send
 from tests.daemon.conversations.bypass.bypass_support import settle, stored

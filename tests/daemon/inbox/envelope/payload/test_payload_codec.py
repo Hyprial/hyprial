@@ -13,8 +13,8 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.envelope import (
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.envelope import (
     PAYLOAD_ENVELOPE_KEY,
     PAYLOAD_ENVELOPE_VERSION,
     adopt_payload_envelope,
@@ -23,7 +23,7 @@ from mobe.daemon.impl.inbox.envelope import (
     split_payload,
     stamp_payload,
 )
-from mobe.daemon.impl.inbox.links.zenoh_link import (
+from mobe.core.domain.messaging.inbox.links.zenoh_link import (
     decode_delivery_frame,
     encode_delivery_frame,
 )

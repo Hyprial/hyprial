@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 
-HARNESS = Path(__file__).resolve().parents[4] / 'src/mobe/daemon/impl/harnesses'
+HARNESS = Path(__file__).resolve().parents[4] / 'src/mobe/core/runtime/harness'
 
 
 def test_process_fact_exports_are_the_single_native_objects():

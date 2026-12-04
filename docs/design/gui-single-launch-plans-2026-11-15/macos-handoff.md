@@ -38,7 +38,7 @@ GUI 单一启动线到目前为止的所有实测都在 Linux x64 上完成。�
 macOS 上需要特别留意的点：AF_UNIX socket 路径长度上限比 Linux 短（隔离 home 用短路径）；`/tmp` 实际是 `/private/tmp`；
 进程组与 `SIGTERM` 的回收；文件锁；默认 shell 与 `PATH` 中的 Node / Rust 版本。
 
-发现的缺陷：macOS 独有且修复点在 `src/mobe/shell/impl/gui/**` 或测试里的，在本 PR 修，先写失败用例再修；
+发现的缺陷：macOS 独有且修复点在 `src/mobe/gui/**` 或测试里的，在本 PR 修，先写失败用例再修；
 其余在 PR 评论里报告，不自行扩大范围。
 
 ### 第二段：原生壳 #2840（PR 6b）
@@ -81,7 +81,7 @@ macOS 上需要特别留意的点：AF_UNIX socket 路径长度上限比 Linux �
   也不碰真实凭据与用户级配置。所有运行都用专用的非默认 home（例如 `$HOME/.hz-mac-*` 这样的临时目录），测试后自行清理。
 - 共享机器上不做需要重启的操作。
 - 不用 skip / xfail、自动重试、删除测试、放宽断言、扩大 allowlist 或单纯延长 timeout 来变绿。BLOCKED 不是 PASS。
-- 不改 `src/mobe/daemon/impl/request_http/**`、`daemon/impl/http_contract/**`、`daemon/impl/request_catalog/**`、
+- 不改 `src/mobe/core/app/request_http/**`、`daemon/impl/http_contract/**`、`daemon/impl/request_catalog/**`、
   kernel `ipc_errors.py`、`shell/impl/cli/commands/common/support.py`、`contract/daemon-request/openapi.json`
   （CLI → daemon request 集成正在逐组改动）。确需改动时在 PR 评论里提出。
 - 原生壳只是最简包装：0 个 IPC 命令，不另起 GUI、后端或 inbox，不复制页面。

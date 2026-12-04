@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.org.network.service import OrgNetworkService
-from mobe.daemon.impl.org.network.state import clear_left_org, read_left_orgs
-from mobe.daemon.impl.orgfs import LocalOrgFs
-from mobe.daemon.impl.orgfs.composition import directory as directory_composition
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.transport import KeySpace, TransportSample
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
+from mobe.core.domain.cells.kinds.org.network.state import clear_left_org, read_left_orgs
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.composition import directory as directory_composition
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.transport.transport import KeySpace, TransportSample
 from tests.support.tailnet_membership import FakeMembershipSidecar, member
 
 
@@ -287,8 +287,8 @@ def test_left_org_spaces_stay_out_across_restart_and_rejoin_restores_them(
 def test_the_daemon_wires_durable_left_orgs_into_the_runtime(tmp_path) -> None:
     """The composition root, not just the runtime seam, reads left-org state."""
 
-    from mobe.daemon.impl.application import DaemonApplication
-    from mobe.daemon.impl.org.network.state import add_left_org
+    from mobe.core.app.application import DaemonApplication
+    from mobe.core.domain.cells.kinds.org.network.state import add_left_org
 
     home = tmp_path / "home"
     home.mkdir()
@@ -319,7 +319,7 @@ def test_require_orgfs_runtime_tolerates_a_partially_built_application(
     assembled without it (``object.__new__(DaemonApplication)``) must still
     wire the runtime, with the instrumentation switch defaulting to OFF."""
 
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     home = tmp_path / "home"
     home.mkdir()

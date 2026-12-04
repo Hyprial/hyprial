@@ -6,11 +6,11 @@
 
 ## 1. 当前能力、缺口与具体修改文件
 
-路径约定：request_catalog/、application/、ipc/ 均展开为 src/mobe/daemon/impl/；shell/ 位于 src/mobe/；user-settings/ 位于 gui/src/features/。表中省略前缀的文件沿用所在 feature 目录，公共链路的具体文件见 [公共线](02-common.md)。
+路径约定：request_catalog/、application/、ipc/ 均展开为 src/mobe/core/app/；shell/ 位于 src/mobe/；user-settings/ 位于 gui/src/features/。表中省略前缀的文件沿用所在 feature 目录，公共链路的具体文件见 [公共线](02-common.md)。
 
 | 现有操作 | GUI / bridge | MethodSpec/HTTP 与实际执行 | 修改 |
 |---|---|---|---|
-| targets.list | `gui/src/adapters/live/client.ts` → `gui/server/live/index.mjs` → `src/mobe/shell/impl/gui/adapter/chat.py` | hosts 有 Spec；targets 为 legacy IPC，无对应 Spec | 给真实 targets 结果补声明/最小暴露或改用已足够的 declared agent.list；不能丢目标范围/可信 sender 语义。绑定既有 `daemon/impl/application/messaging/status/views.py` |
+| targets.list | `gui/src/adapters/live/client.ts` → `gui/server/live/index.mjs` → `src/mobe/gui/adapter/chat.py` | hosts 有 Spec；targets 为 legacy IPC，无对应 Spec | 给真实 targets 结果补声明/最小暴露或改用已足够的 declared agent.list；不能丢目标范围/可信 sender 语义。绑定既有 `daemon/impl/application/messaging/status/views.py` |
 | sessions.create | 同上 | 当前桥按 sender/target 派生稳定 session/conversation key，不是已声明 daemon 方法 | session 标识算法/权威放在 daemon 契约里，或证明是纯无状态客户端投影且不存第二份会话；不得在宿主继续拥有业务 session authority |
 | sessions.history | live client/chat-controller | message.history 已有 Spec/HTTP | 直接复用生成方法，不保留 bridge alias |
 | sessions.send | `gui/src/adapters/live/chat-controller.ts`；`shell/impl/gui/live/{runtime.py,backend.py,journal.py}` | message.send 有真实 IPC handler，未登记对应 Spec/HTTP；handler `daemon/impl/application/messaging/inbox_surface/send.py` | **新增子包** `request_catalog/message/send/{__init__.py,specs.py,examples.py}`；声明可信 sender、幂等 business key、接受/落库/投递语义、回执/unknown；不做无条件重试 |

@@ -17,9 +17,9 @@ def base_runtime(monkeypatch):
     if os.environ.get("MOBE_SCHEMA2_EVIDENCE") != "1":
         import pytest
         pytest.skip("explicit base-execution evidence: set MOBE_SCHEMA2_EVIDENCE=1; not CI evidence")
-    prefix = "mobe.daemon.impl._schema2_fixture"
+    prefix = "mobe.core.app._schema2_fixture"
     package = types.ModuleType(prefix)
-    root = Path(__file__).resolve().parents[3] / "src/mobe/daemon/impl/desired_state"
+    root = Path(__file__).resolve().parents[3] / "src/mobe/core/runtime/agent/desired_state"
     package.__path__ = [str(root)]
     monkeypatch.setitem(sys.modules, prefix, package)
 
@@ -33,11 +33,11 @@ def base_runtime(monkeypatch):
         return module
 
     launch = load("src/mobe/kernel/impl/facts/launch_spec.py", f"{prefix}.launch")
-    documents = load("src/mobe/daemon/impl/desired_state/documents.py", f"{prefix}.documents")
+    documents = load("src/mobe/core/runtime/agent/desired_state/documents.py", f"{prefix}.documents")
     documents.HarnessLaunchSpec = launch.HarnessLaunchSpec
-    sqlite = load("src/mobe/daemon/impl/desired_state/sqlite.py", f"{prefix}.sqlite")
-    load("src/mobe/daemon/impl/desired_state/store_io.py", f"{prefix}.store_io")
-    store = load("src/mobe/daemon/impl/desired_state/store.py", f"{prefix}.store")
+    sqlite = load("src/mobe/core/runtime/agent/desired_state/sqlite.py", f"{prefix}.sqlite")
+    load("src/mobe/core/runtime/agent/desired_state/store_io.py", f"{prefix}.store_io")
+    store = load("src/mobe/core/runtime/agent/desired_state/store.py", f"{prefix}.store")
     store.DesiredStateSqliteShadow = sqlite.DesiredStateSqliteShadow
     return types.SimpleNamespace(
         DesiredState=documents.DesiredState,

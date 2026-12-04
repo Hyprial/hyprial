@@ -197,7 +197,7 @@ R12 的调用面：skill、squire 模板两份、desktop、e2e 契约与 `contra
 3. 冻结基线：`tests/fixtures/transfer_cli/command-graph-declarations-epoch.json`（仅 R1）。
 4. 概念守护：`tests/shell/cli/presentation/test_cli_help_inventory.py`（钉一级名）、`.../presentation/test_cli_top_level_concepts.py`、`tests/shell/compatibility/test_retired_surface.py`（加旧拼写守护）、`.../presentation/test_cli_help_coverage.py`（参数预算）。
 5. 契约：`contract/cli-blackbox/run.py:160-164` 钉 `version ps doctor send ack log targets` 与 sealed `mobe service`、`mobe adapter pin`。分到 PR：R2 改 `targets`；R7 改 `ps`，`mobe service` 重钉或删（视 R7 是否注册 `service` 占位叶而定）；R12 改 `send`、`ack`。其余 e2e runner 按《盘点》§7 表逐项改；否则 PR 正文写 `Contract-Impact:`。
-6. 模板与 skill：squire 模板两份（`docs/domains/squire/SKILL-template.md`、`src/mobe/daemon/impl/squire/SKILL-template.md`）、`.agents/skills/*/SKILL.md`；PR 正文写 `Skill-Impact`。
+6. 模板与 skill：squire 模板两份（`docs/domains/squire/SKILL-template.md`、`src/mobe/core/app/squire/SKILL-template.md`）、`.agents/skills/*/SKILL.md`；PR 正文写 `Skill-Impact`。
 7. desktop：`desktop/src-tauri/src/**` 里拼出的 argv（R8 必改；其它 PR grep 确认）。
 8. 文档：`docs/` 内引用；《目标》若有偏差同 PR 回填。
 9. 无需手工同步：`mobe help` 文本与 `check_cli_help_inventory.py`（渲染自注册树）。

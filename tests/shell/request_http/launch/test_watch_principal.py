@@ -17,8 +17,8 @@ from pathlib import Path
 import threading
 from typing import Any
 
-from mobe.shell.impl.request_http.bootstrap import gui
-from mobe.shell.impl.request_http.server import Rebound, RequestHttpServer
+from mobe.core.edge.api.request_http.bootstrap import gui
+from mobe.core.edge.api.request_http.server import Rebound, RequestHttpServer
 from tests.shell.request_http.launch.support import status_of
 from tests.shell.request_http.rebind.support import OWNER, Gate, PhaseDaemon, gui_config, write_home
 

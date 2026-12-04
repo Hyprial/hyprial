@@ -15,10 +15,10 @@ import tempfile
 import time
 
 from mobe.daemon import ensure_device_key
-from mobe.daemon.impl.forwarding.controller import ForwardingSidecarController
-from mobe.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION
-from mobe.daemon.impl.org.network.service import OrgNetworkError, OrgNetworkService
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
+from mobe.core.edge.services.forwarding.controller import ForwardingSidecarController
+from mobe.core.edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkError, OrgNetworkService
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
 from mobe.identity import address_path, device_key_path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 

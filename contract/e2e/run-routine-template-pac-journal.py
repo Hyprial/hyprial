@@ -12,7 +12,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from mobe.biz.impl.routine.templates import render_template
+from mobe.core.domain.pac.routine.templates import render_template
 from _daemon_runner import IsolatedDaemon, mobe_executable, short_temp_root
 
 ROUTINE = "pac-template-e2e"

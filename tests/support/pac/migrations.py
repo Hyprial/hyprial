@@ -5,7 +5,7 @@ import sqlite3
 
 def strip_held_v20(db: sqlite3.Connection) -> None:
     """Reconstruct dev's v19 workflow table and its original column triggers."""
-    from mobe.daemon.impl.pac.storage.migrations import _track
+    from mobe.core.domain.pac.storage.migrations import _track
 
     for operation in ("insert", "delete", "update"):
         db.execute(f"DROP TRIGGER workflow_tick_workflow_graphs_{operation}")

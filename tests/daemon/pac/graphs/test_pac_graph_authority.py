@@ -10,20 +10,20 @@ from uuid import uuid4
 
 import pytest
 
-import mobe.daemon.impl.pac.graphs.authority as authority_module
-import mobe.daemon.impl.pac.graphs.authority.generation as authority_generation
-from mobe.daemon.impl.pac.graphs.authority import (
+import mobe.core.domain.pac.graphs.authority as authority_module
+import mobe.core.domain.pac.graphs.authority.generation as authority_generation
+from mobe.core.domain.pac.graphs.authority import (
     PacGraphAuthority,
     PacGraphTimeout,
     _ActorEffect,
     _ActorEffectCompleted,
 )
-from mobe.daemon.impl.pac.graphs.edits import add_edge, add_node, create_graph
-from mobe.daemon.impl.pac.actors.coordinator import RuntimeObservation
-from mobe.daemon.impl.pac.graphs.reactor import NullSender
-from mobe.daemon.impl.pac.contracts.restore import PacRestoreFacts
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.pac.graphs.edits import add_edge, add_node, create_graph
+from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.contracts.restore import PacRestoreFacts
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
 
 OWNER = "user:mobe-unit-owner"
@@ -787,7 +787,7 @@ def test_legacy_delivery_lane_terminalizes_a_permanent_failure_once(
     """
 
     from mobe.kernel import ipc_errors
-    from mobe.daemon.impl.inbox.links.io import InboxIoError
+    from mobe.core.domain.messaging.inbox.links.io import InboxIoError
 
     database, graph_id = _graph(tmp_path)
     attempts: list[dict] = []

@@ -77,7 +77,7 @@ docs/design/lifecycle/
    `x-mobe-methods` 是已声明的全部方法，含参数、返回、错误码 schema；
    `paths` 只含开放给 HTTP 的方法。每个方法的示例在 `MethodSpec` 的 examples 里。
    这一层是 GUI 能直接使用的接口；方法名在 inventory 里但不在这里，说明它还没有契约，GUI 不能直接用。
-4. **看实现逻辑。** 从 inventory 的“分发来源”列跳到源码（`src/mobe/daemon/impl/...`），
+4. **看实现逻辑。** 从 inventory 的“分发来源”列跳到源码（`src/mobe/core/app/...`），
    看这个方法读写什么状态、什么时候报错。看不懂的，在 PR 里留言，由 R&D 负责人补充说明，
    不要自己猜。
 

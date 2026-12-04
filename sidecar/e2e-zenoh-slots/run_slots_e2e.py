@@ -40,9 +40,9 @@ from pathlib import Path
 
 os.environ.setdefault("MOBE_PEER_DISCOVERY", "0")
 
-from mobe.daemon.impl.forwarding.policy import FORWARD_PROTOCOL_VERSION  # noqa: E402
-from mobe.daemon.impl.transport.zenoh.config import ZenohConfig  # noqa: E402
-from mobe.daemon.impl.transport.zenoh.transport import ZenohTransport  # noqa: E402
+from mobe.core.edge.services.forwarding.policy import FORWARD_PROTOCOL_VERSION  # noqa: E402
+from mobe.core.edge.adapters.transport.transport.zenoh.config import ZenohConfig  # noqa: E402
+from mobe.core.edge.adapters.transport.transport.zenoh.transport import ZenohTransport  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 SIDECAR_DIR = REPO / "sidecar/mobe-tailcat"

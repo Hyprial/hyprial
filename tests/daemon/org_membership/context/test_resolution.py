@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.org.network import ipc
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.domain.cells.kinds.org.network import ipc
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError
 
 A = "group-a"

@@ -60,31 +60,31 @@ Paths in this table are repository-relative. The IDs support the matrix in §1.3
 
 | ID | Evidence | Fact and limitation |
 |---|---|---|
-| I01 | `src/mobe/daemon/impl/lifecycle_manager/process.py:60-145,156-168,402-422` | Legacy `LifecycleProcessManager` is a durable saga runner with thread health and a best-effort event sink. Its health is not an individual agent's turn state. |
-| I02 | `src/mobe/daemon/impl/application/actors/lifecycle_ops.py:211-228,476-488` | Current composition constructs **LifecycleCoordinator**, not the legacy runner. The ps-visible lifecycle health is manager running/crashed/lastError. Do not attach every cell to one aggregate health bit. |
-| I03 | `src/mobe/daemon/impl/lifecycle/lifecycle_coordinator.py:469-560` | Current coordinator schedules per-resource sagas, retains durable reservations, and uses an existing ActorRuntime. `is_running` means some effect worker is alive. This is not proof that a particular harness runs. |
-| I04 | `src/mobe/daemon/impl/harnesses/turn_delivery/turn/turn_runtime.py:398-454,870-873` | Turn owner sets `in_flight`, emits generation/versioned `TurnStarted`, clears on completion, and offers `read_in_flight`. This is the headless run fact. Multiple message IDs can belong to one turn. |
-| I05 | `src/mobe/daemon/impl/harnesses/streaming/process.py:209-235,251-267,304-349` | Streaming process has running/idle and liveness views. Idle reads the turn owner. Liveness can explicitly be UNKNOWN. Completion hooks are advisory and exceptions do not undo settlement. |
-| I06 | `src/mobe/daemon/impl/harnesses/streaming/turn_io.py:379-393` and `src/mobe/daemon/impl/hooks/service.py:184-286` | TurnStarted feeds the unified hooks path. Hook publication is gated and carrier payloads omit reportId/sessionRef. Do not reconstruct a reliable per-instance ledger from hooks alone. |
-| I07 | `src/mobe/daemon/impl/application/actors/sessions/turns.py:30-40,51-138,166-199` | Interactive start/end IPC fences the session, stamps daemon time, and deduplicates report IDs. The 1024-entry start/end ledgers are daemon-local memory, not durable state or complete recovery evidence. |
-| I08 | `src/mobe/shell/impl/cli/commands/agent/runtime/claude.py:307-345` | Managed interactive Claude launch installs UserPromptSubmit and Stop pulses. Thus Claude is not “end-only.” Bare Claude without this integration is outside coverage. |
-| I09 | `src/mobe/daemon/impl/mcp/channel/adapter.py:477-520,554-562` | Channel pairs pulses into an open turn, handles late starts after a read, closes a previous unended turn as failed, and confirms start/end through session IPC. It does not report permission-prompt lifecycle here. |
-| I10 | `src/mobe/daemon/impl/harnesses/pi/resources/pi_harness_attach.ts:306-319,412-420,684-739` | Pi opens a turn before consuming a pending batch and on agent_start, ends on agent_settled, and unregisters best-effort on shutdown. A started report can precede actual model execution. Shutdown/IPC failure can lose the last observation. |
-| I11 | `src/mobe/shell/impl/cli/commands/agent/runtime/sessions.py:819-850,875-925` | Interactive Codex registers with optional PID/birth identity and starts a carrier in foreground mode. The detached tmux path returns earlier. Do not assume identical coverage for both modes. |
-| I12 | `src/mobe/daemon/impl/harnesses/codex/carrier.py:119-170,729-748` and `src/mobe/daemon/impl/harnesses/carrier/codex_carrier_support.py:95-131` | Codex carrier records/retries turn reports for **its injected deliveries**. Polling ends the known native turn. This does not enumerate all user-submitted TUI turns. |
-| I13 | `src/mobe/daemon/impl/harnesses/codex/settlement.py:44-56` and `src/mobe/daemon/impl/harnesses/codex/app_server.py:560-574` | Reconciliation iterates carrier-owned TURN_STARTED records. `read_turn` reads a thread but selects a supplied turn ID. External TUI turn discovery/reporting still needs wiring. |
-| I14 | `src/mobe/daemon/impl/harnesses/codex/client.py:667-750` | Managed Codex emits producer-local turn-stalled/turn-resumed from correlated notification silence. Poll replies saying inProgress are not activity. This is suspicion, not a confirmed deadlock. |
-| I15 | `src/mobe/daemon/impl/harnesses/streaming/protocol.py:108-125` | Wall-clock turn killing is retired. The idle-timeout setting controls reporting only. Cell diagnostics must not reintroduce timeout cancellation. |
-| I16 | `src/mobe/daemon/impl/harnesses/codex/native_env.py:648-691` | Unattended Codex declines most approval requests and narrowly accepts its own bridge MCP approval. A refusal is not a durable “waiting for a human” condition. No generic permission wait state follows from it. |
-| I17 | `src/mobe/daemon/impl/inbox/tracking/progress.py:1-25,49-73,80-99` and `src/mobe/daemon/impl/dispatch/runtime/progress.py:44-89` | Progress is delivery-scoped, lossy, coalesced, and non-authoritative. Publication can reject. Its silence cannot establish a stalled runtime, nor can its terminal flag settle a turn. |
-| I18 | `src/mobe/identity/impl/agents/state/liveness.py:282-311` | Existing liveness first uses managed-worker evidence. Interactive liveness combines process evidence with fresh heartbeat. False can mean stale heartbeat, not proven OS death. Reuse this authority, preserving the distinction in diagnostic reasons. |
-| I19 | `src/mobe/daemon/impl/application/actors/sessions/registry.py:101-151,900-923` | Session status separates registration, epoch, heartbeat age, and channel liveness. A durable session can remain registered while stale or unverified. |
-| I20 | `src/mobe/daemon/impl/status/__init__.py:75-112,127-139` | Actor status gives supervised connectors running/stopped. Interactive sessions without a supervised process retain not_applicable. Do not rewrite that to stopped. |
-| I21 | `src/mobe/daemon/impl/application/messaging/status/snapshots.py:70-129` and `src/mobe/daemon/impl/application/messaging/status/views.py:465-476` | ps builds shared worker facts and includes agents plus interactiveSessions. This is the preferred additive publication surface. |
-| I22 | `src/mobe/daemon/impl/application/actors/agents_registry.py:849-877` | Existing workerState=blocked is restore/provider blockage with a reason. It is not a permission prompt. Preserve its meaning. |
-| I23 | `src/mobe/daemon/impl/pac/actors/daemon.py:60-70,96-119` | PAC observes desired worker presence and interactive use through the existing runtime adapter. A running worker can die without a PAC event. PAC request state is not turn state. |
-| I24 | `src/mobe/kernel/impl/actor_runtime/runtime.py:54-89` | The current runtime exposes start/tell/snapshot/stop/reset/drain, not the proposed data-only observe(after_revision) resource interface. OTP semantics are a target, not an already implemented monitor API. |
-| I25 | `src/mobe/shell/impl/cli/commands/agent/runtime/interactive.py:525-567` | Detached Claude launch detects two startup confirmations and returns CLAUDE_CONFIRMATION_REQUIRED while preserving the pane. This is a launcher result, not continuous permission telemetry or a bound-cell status feed. |
+| I01 | `src/mobe/core/app/lifecycle_manager/process.py:60-145,156-168,402-422` | Legacy `LifecycleProcessManager` is a durable saga runner with thread health and a best-effort event sink. Its health is not an individual agent's turn state. |
+| I02 | `src/mobe/core/app/application/actors/lifecycle_ops.py:211-228,476-488` | Current composition constructs **LifecycleCoordinator**, not the legacy runner. The ps-visible lifecycle health is manager running/crashed/lastError. Do not attach every cell to one aggregate health bit. |
+| I03 | `src/mobe/core/app/lifecycle/lifecycle_coordinator.py:469-560` | Current coordinator schedules per-resource sagas, retains durable reservations, and uses an existing ActorRuntime. `is_running` means some effect worker is alive. This is not proof that a particular harness runs. |
+| I04 | `src/mobe/core/runtime/harness/turn_delivery/turn/turn_runtime.py:398-454,870-873` | Turn owner sets `in_flight`, emits generation/versioned `TurnStarted`, clears on completion, and offers `read_in_flight`. This is the headless run fact. Multiple message IDs can belong to one turn. |
+| I05 | `src/mobe/core/runtime/harness/streaming/process.py:209-235,251-267,304-349` | Streaming process has running/idle and liveness views. Idle reads the turn owner. Liveness can explicitly be UNKNOWN. Completion hooks are advisory and exceptions do not undo settlement. |
+| I06 | `src/mobe/core/runtime/harness/streaming/turn_io.py:379-393` and `src/mobe/core/app/hooks/service.py:184-286` | TurnStarted feeds the unified hooks path. Hook publication is gated and carrier payloads omit reportId/sessionRef. Do not reconstruct a reliable per-instance ledger from hooks alone. |
+| I07 | `src/mobe/core/app/application/actors/sessions/turns.py:30-40,51-138,166-199` | Interactive start/end IPC fences the session, stamps daemon time, and deduplicates report IDs. The 1024-entry start/end ledgers are daemon-local memory, not durable state or complete recovery evidence. |
+| I08 | `src/mobe/cli/commands/agent/runtime/claude.py:307-345` | Managed interactive Claude launch installs UserPromptSubmit and Stop pulses. Thus Claude is not “end-only.” Bare Claude without this integration is outside coverage. |
+| I09 | `src/mobe/core/edge/api/mcp/channel/adapter.py:477-520,554-562` | Channel pairs pulses into an open turn, handles late starts after a read, closes a previous unended turn as failed, and confirms start/end through session IPC. It does not report permission-prompt lifecycle here. |
+| I10 | `src/mobe/core/edge/adapters/harness/pi/resources/pi_harness_attach.ts:306-319,412-420,684-739` | Pi opens a turn before consuming a pending batch and on agent_start, ends on agent_settled, and unregisters best-effort on shutdown. A started report can precede actual model execution. Shutdown/IPC failure can lose the last observation. |
+| I11 | `src/mobe/cli/commands/agent/runtime/sessions.py:819-850,875-925` | Interactive Codex registers with optional PID/birth identity and starts a carrier in foreground mode. The detached tmux path returns earlier. Do not assume identical coverage for both modes. |
+| I12 | `src/mobe/core/edge/adapters/harness/codex/carrier.py:119-170,729-748` and `src/mobe/core/runtime/harness/carrier/codex_carrier_support.py:95-131` | Codex carrier records/retries turn reports for **its injected deliveries**. Polling ends the known native turn. This does not enumerate all user-submitted TUI turns. |
+| I13 | `src/mobe/core/edge/adapters/harness/codex/settlement.py:44-56` and `src/mobe/core/edge/adapters/harness/codex/app_server.py:560-574` | Reconciliation iterates carrier-owned TURN_STARTED records. `read_turn` reads a thread but selects a supplied turn ID. External TUI turn discovery/reporting still needs wiring. |
+| I14 | `src/mobe/core/edge/adapters/harness/codex/client.py:667-750` | Managed Codex emits producer-local turn-stalled/turn-resumed from correlated notification silence. Poll replies saying inProgress are not activity. This is suspicion, not a confirmed deadlock. |
+| I15 | `src/mobe/core/runtime/harness/streaming/protocol.py:108-125` | Wall-clock turn killing is retired. The idle-timeout setting controls reporting only. Cell diagnostics must not reintroduce timeout cancellation. |
+| I16 | `src/mobe/core/edge/adapters/harness/codex/native_env.py:648-691` | Unattended Codex declines most approval requests and narrowly accepts its own bridge MCP approval. A refusal is not a durable “waiting for a human” condition. No generic permission wait state follows from it. |
+| I17 | `src/mobe/core/domain/messaging/inbox/tracking/progress.py:1-25,49-73,80-99` and `src/mobe/core/domain/messaging/dispatch/runtime/progress.py:44-89` | Progress is delivery-scoped, lossy, coalesced, and non-authoritative. Publication can reject. Its silence cannot establish a stalled runtime, nor can its terminal flag settle a turn. |
+| I18 | `src/mobe/core/domain/cells/kinds/agent/state/liveness.py:282-311` | Existing liveness first uses managed-worker evidence. Interactive liveness combines process evidence with fresh heartbeat. False can mean stale heartbeat, not proven OS death. Reuse this authority, preserving the distinction in diagnostic reasons. |
+| I19 | `src/mobe/core/app/application/actors/sessions/registry.py:101-151,900-923` | Session status separates registration, epoch, heartbeat age, and channel liveness. A durable session can remain registered while stale or unverified. |
+| I20 | `src/mobe/core/app/status/__init__.py:75-112,127-139` | Actor status gives supervised connectors running/stopped. Interactive sessions without a supervised process retain not_applicable. Do not rewrite that to stopped. |
+| I21 | `src/mobe/core/app/application/messaging/status/snapshots.py:70-129` and `src/mobe/core/app/application/messaging/status/views.py:465-476` | ps builds shared worker facts and includes agents plus interactiveSessions. This is the preferred additive publication surface. |
+| I22 | `src/mobe/core/app/application/actors/agents_registry.py:849-877` | Existing workerState=blocked is restore/provider blockage with a reason. It is not a permission prompt. Preserve its meaning. |
+| I23 | `src/mobe/core/domain/pac/actors/daemon.py:60-70,96-119` | PAC observes desired worker presence and interactive use through the existing runtime adapter. A running worker can die without a PAC event. PAC request state is not turn state. |
+| I24 | `src/mobe/core/engine/runtime.py:54-89` | The current runtime exposes start/tell/snapshot/stop/reset/drain, not the proposed data-only observe(after_revision) resource interface. OTP semantics are a target, not an already implemented monitor API. |
+| I25 | `src/mobe/cli/commands/agent/runtime/interactive.py:525-567` | Detached Claude launch detects two startup confirmations and returns CLAUDE_CONFIRMATION_REQUIRED while preserving the pane. This is a launcher result, not continuous permission telemetry or a bound-cell status feed. |
 
 ### 1.3 State matrix at this revision
 
@@ -437,7 +437,7 @@ Files/modules:
 
 - New `src/mobe/kernel/impl/observation/{__init__,contracts}.py` for owned values and
   read-only protocol. Export through `kernel/interface.py`.
-- New `src/mobe/daemon/impl/lifecycle/observation/{__init__,ports,projection}.py`.
+- New `src/mobe/core/app/lifecycle/observation/{__init__,ports,projection}.py`.
 - Adapt `lifecycle/lifecycle_coordinator.py`, `application/actors/lifecycle_ops.py`, and
   harness/session projection owners. Do not extend only the unused legacy manager.
 - New tests under `tests/daemon/lifecycle/observation/` and kernel contract tests.
@@ -458,8 +458,8 @@ and attaching to legacy code. No native ractor support is claimed by these tests
 
 Files/modules:
 
-- New `src/mobe/daemon/impl/cells/observability/{__init__,ports,mount,model}.py`.
-- New `src/mobe/daemon/impl/composition/cell_observation/{__init__,wiring}.py`.
+- New `src/mobe/core/domain/cells/observability/{__init__,ports,mount,model}.py`.
+- New `src/mobe/core/app/composition/cell_observation/{__init__,wiring}.py`.
 - Thin wiring in `application/actors/lifecycle_ops.py`, `application/actors/sessions/registry.py`,
   and existing composition views. Public exports use the daemon interface.
 - Tests under `tests/daemon/cells/observability/mount/`.
@@ -511,7 +511,7 @@ No new durable turn ledger or interpretation of message text is permitted.
 ### D. CLI/status display — 0.5.5.3
 
 Files/modules: the existing daemon/agent status and top commands under
-`src/mobe/shell/impl/cli/commands/daemon/` and `.../agent/`, their render helpers,
+`src/mobe/cli/commands/daemon/` and `.../agent/`, their render helpers,
 and `shell/impl/cli/output`. Select exact helpers after tracing command registration.
 Tests belong under `tests/shell/cli/lifecycle/` subdirectories and status contract vectors.
 
@@ -666,7 +666,7 @@ Static checks run on this documentation-only worktree:
 | `git diff --cached --check` after staging the document | PASS |
 | `uv run ruff check .` | PASS after installing the declared test extra with `uv run --extra test ruff check .`. The initial environment lacked ruff. |
 | Structural-limits command in §5.1 | FAIL on unchanged baseline files: `daemon/impl/operations/service.py` (1010 lines) and `shell/impl/cli/commands/doctor/commands.py` (1042). Both paths are under `src/mobe/`. |
-| Module-boundaries command in §5.1 | FAIL: two existing public-face-bypass findings at `src/mobe/shell/impl/cli/commands/daemon/service.py:14`. |
+| Module-boundaries command in §5.1 | FAIL: two existing public-face-bypass findings at `src/mobe/cli/commands/daemon/service.py:14`. |
 | Full product tests / cross-implementation contracts | NOT RUN: no product or contract implementation changed. |
 
 Only this design document is changed. Baseline gate failures are reported, not fixed by

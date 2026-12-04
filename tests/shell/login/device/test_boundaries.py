@@ -14,13 +14,13 @@ import time
 from pathlib import Path
 import pytest
 from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc  # noqa: E402
-from mobe.shell.impl.login.flow import (
+from mobe.core.app.login.flow import (
     USER_AGENT,
     LoginError,
     credential_path,
     refresh_access_token,
 )
-from mobe.daemon.impl.configuration.identity import (
+from mobe.core.app.configuration.identity import (
     node_owner_or_none,
     resolve_node_owner,
     write_settings_identity,
@@ -125,7 +125,7 @@ def test_t11_login_docstring_anchor_exists() -> None:
     """The invariant's anchor: the login module docstring must keep the T11
     paragraph — note and tripwire point at each other (U1 T9's pattern)."""
 
-    import mobe.shell.impl.login.flow as login
+    import mobe.core.app.login.flow as login
 
     doc = login.__doc__ or ""
     assert "T11 anchor" in doc, (
@@ -152,11 +152,11 @@ def test_t11_daemon_identity_from_settings_without_network_or_credential(
         [
             sys.executable,
             "-c",
-            "import sys, mobe.daemon.impl.application\n"
+            "import sys, mobe.core.app.application\n"
             "forbidden = [\n"
             "    'mobe.login',\n"
-            "    'mobe.identity.impl.onboarding.worker',\n"
-            "    'mobe.identity.impl.onboarding.credentials',\n"
+            "    'mobe.core.domain.cells.kinds.user.onboarding.worker',\n"
+            "    'mobe.core.domain.cells.kinds.user.onboarding.credentials',\n"
             "]\n"
             "loaded = [name for name in forbidden if name in sys.modules]\n"
             "assert loaded == [], loaded\n",
@@ -238,12 +238,12 @@ def test_t13_no_issuer_literal_outside_default_profile() -> None:
     code may not name it at all.
     """
 
-    profile = "mobe/daemon/impl/configuration/network_profile.py"
+    profile = "mobe/core/app/configuration/network_profile.py"
     for relative in (
-        "mobe/shell/impl/login/flow.py",
-        "mobe/shell/impl/login/oidc.py",
+        "mobe/core/app/login/flow.py",
+        "mobe/core/app/login/oidc.py",
         profile,
-        "mobe/shell/impl/cli/commands/login/commands.py",
+        "mobe/cli/commands/login/commands.py",
     ):
         text = (_SRC_ROOT / relative).read_text(encoding="utf-8")
         if relative == profile:
@@ -357,13 +357,13 @@ def _identity_credential_offenders(sources: dict[str, str]) -> dict[str, list[in
         for node in ast.walk(ast.parse(source)):
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    if alias.name.startswith("mobe.identity.impl"):
+                    if alias.name.startswith("mobe.core.app"):
                         lines.add(node.lineno)
             elif isinstance(node, ast.ImportFrom):
                 module = node.module or ""
-                if module.startswith("mobe.identity.impl"):
+                if module.startswith("mobe.core.app"):
                     lines.add(node.lineno)
-                elif module == "mobe.identity.impl.onboarding":
+                elif module == "mobe.core.domain.cells.kinds.user.onboarding":
                     if any(alias.name in {"credentials", "worker"} for alias in node.names):
                         lines.add(node.lineno)
             elif isinstance(node, ast.Call):
@@ -391,7 +391,7 @@ def test_t11_daemon_never_imports_identity_credential_impl_or_calls_its_readers(
     assert _identity_credential_offenders(sources) == {}
     planted = {
         "daemon/impl/onboarding_probe.py": (
-            "from mobe.identity.impl.onboarding.credentials import "
+            "from mobe.core.domain.cells.kinds.user.onboarding.credentials import "
             "read_login_credential\n"
             "def resident(home):\n"
             "    return read_login_credential(home)\n"
@@ -432,10 +432,10 @@ def test_t11_daemon_runtime_reads_settings_not_the_credential_canary(
             "sys.addaudithook(hook)\n"
             "from mobe.daemon import resolve_node_owner\n"
             "assert resolve_node_owner({'MOBE_OWNER': ''}, mobe_home=home) == 'offline-owner'\n"
-            "import mobe.daemon.impl.application\n"
+            "import mobe.core.app.application\n"
             "forbidden = [\n"
-            "    'mobe.identity.impl.onboarding.worker',\n"
-            "    'mobe.identity.impl.onboarding.credentials',\n"
+            "    'mobe.core.domain.cells.kinds.user.onboarding.worker',\n"
+            "    'mobe.core.domain.cells.kinds.user.onboarding.credentials',\n"
             "]\n"
             "loaded = [name for name in forbidden if name in sys.modules]\n"
             "assert loaded == [], loaded\n",
@@ -466,8 +466,8 @@ def test_t11_public_identity_proxy_loads_no_worker_credentials_daemon_or_shell()
         "assert IdentityCredentialService and AuthProfile and CommitPermit\n"
         "assert IdentityRecordError and read_identity_admission and read_identity_snapshot\n"
         "forbidden = [\n"
-        "    'mobe.identity.impl.onboarding.worker',\n"
-        "    'mobe.identity.impl.onboarding.credentials',\n"
+        "    'mobe.core.domain.cells.kinds.user.onboarding.worker',\n"
+        "    'mobe.core.domain.cells.kinds.user.onboarding.credentials',\n"
         "    'mobe.daemon',\n"
         "    'mobe.shell',\n"
         "]\n"
@@ -488,14 +488,14 @@ def test_t11_public_identity_proxy_loads_no_worker_credentials_daemon_or_shell()
 def test_t11_bootstrap_runtime_import_loads_no_worker_credentials_or_shell() -> None:
     probe = (
         "import sys\n"
-        "from mobe.daemon.impl.onboarding.runtime import (\n"
+        "from mobe.core.app.onboarding.runtime import (\n"
         "    BootstrapError,\n"
         "    BootstrapRuntime,\n"
         ")\n"
         "assert BootstrapRuntime and BootstrapError\n"
         "forbidden = [\n"
-        "    'mobe.identity.impl.onboarding.worker',\n"
-        "    'mobe.identity.impl.onboarding.credentials',\n"
+        "    'mobe.core.domain.cells.kinds.user.onboarding.worker',\n"
+        "    'mobe.core.domain.cells.kinds.user.onboarding.credentials',\n"
         "    'mobe.shell',\n"
         "]\n"
         "loaded = [name for name in forbidden if name in sys.modules]\n"
@@ -539,7 +539,7 @@ def test_t11_bootstrap_admission_never_opens_the_credential_canary(
             "    if os.path.realpath(os.fsdecode(value)) == canary_real:\n"
             "        raise RuntimeError('daemon read the identity credential')\n"
             "sys.addaudithook(hook)\n"
-            "from mobe.daemon.impl.onboarding.runtime import BootstrapRuntime\n"
+            "from mobe.core.app.onboarding.runtime import BootstrapRuntime\n"
             "state = home / 'state'\n"
             "runtime = BootstrapRuntime.admit(\n"
             "    home=home, state_dir=state, socket_path=home / 'ipc.sock'\n"
@@ -550,8 +550,8 @@ def test_t11_bootstrap_admission_never_opens_the_credential_canary(
             "    runtime.close()\n"
             "assert not (state / 'bootstrap.json').exists()\n"
             "forbidden = [\n"
-            "    'mobe.identity.impl.onboarding.worker',\n"
-            "    'mobe.identity.impl.onboarding.credentials',\n"
+            "    'mobe.core.domain.cells.kinds.user.onboarding.worker',\n"
+            "    'mobe.core.domain.cells.kinds.user.onboarding.credentials',\n"
             "    'mobe.shell',\n"
             "]\n"
             "loaded = [name for name in forbidden if name in sys.modules]\n"
@@ -573,13 +573,13 @@ def test_t11_worker_protocol_output_and_receipts_carry_no_credential_secrets(
     tmp_path: Path, monkeypatch
 ) -> None:
     from dataclasses import asdict
-    from mobe.identity.impl.identity_transaction import IdentityTransactionLock
-    from mobe.identity.impl.onboarding.ports import (
+    from mobe.core.app.identity_transaction import IdentityTransactionLock
+    from mobe.core.domain.cells.kinds.user.onboarding.ports import (
         AuthProfile,
         CommitPermit,
         IdentitySnapshot,
     )
-    from mobe.identity.impl.onboarding.service import IdentityCredentialService
+    from mobe.core.domain.cells.kinds.user.onboarding.service import IdentityCredentialService
 
     class RecordingService(IdentityCredentialService):
         def __init__(self) -> None:

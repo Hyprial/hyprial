@@ -26,16 +26,16 @@ import pytest
 
 import mobe
 from mobe.daemon import ServiceOwnershipError
-from mobe.daemon.impl.operations.service import (
+from mobe.core.app.operations.service import (
     ServiceCommandError,
     ServiceStatus,
 )
 from mobe.kernel import DaemonLaunchResult, ipc_errors
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.pending_restart import restart_daemon
-from mobe.shell.impl.cli.commands.common.services import get_services
-from mobe.shell.impl.cli.commands.daemon import service as service_module
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.pending_restart import restart_daemon
+from mobe.cli.commands.common.services import get_services
+from mobe.cli.commands.daemon import service as service_module
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.runtime.environment import isolated_environment
 from tests.support.runtime.environment import real_account_home
 
@@ -122,7 +122,7 @@ def services(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):  # type: ignore[n
 
 
 def _patch_notices(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    from mobe.shell.impl.cli.commands.common import daemon_start as daemon_start_module
+    from mobe.cli.commands.common import daemon_start as daemon_start_module
 
     notices: list[str] = []
     monkeypatch.setattr(daemon_start_module, "notice", notices.append)
@@ -342,7 +342,7 @@ def test_socket_path_over_the_af_unix_limit_is_named_before_any_install_or_spawn
 def test_socket_path_exactly_at_the_limit_is_accepted(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, services  # type: ignore[no-untyped-def]
 ) -> None:
-    from mobe.shell.impl.cli.commands.common import daemon_start as daemon_start_module
+    from mobe.cli.commands.common import daemon_start as daemon_start_module
 
     limit = daemon_start_module._af_unix_path_limit()
     assert limit is not None
@@ -636,7 +636,7 @@ def test_account_home_match_fails_closed_without_pwd(
 ) -> None:
     import builtins
 
-    from mobe.shell.impl.cli.commands.common import daemon_start as daemon_start_module
+    from mobe.cli.commands.common import daemon_start as daemon_start_module
 
     real_import = builtins.__import__
 

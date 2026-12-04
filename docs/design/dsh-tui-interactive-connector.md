@@ -9,7 +9,7 @@ Goal: `mobe agent start dsh` (without `--headless`) launches or resumes a real
 `dsh-tui` interactive process, injects the mobe MCP surface into that
 session, and makes the session addressable on the Harness Network.
 
-The existing `src/mobe/daemon/impl/harnesses/dsh/` path is a daemon-managed
+The existing `src/mobe/core/runtime/harness/dsh/` path is a daemon-managed
 headless Web API driver (`dsh --profile web`, token banner, HTTP `/api/...`).
 It is not the interactive path and is not reused for this feature. It remains
 present until the separate headless/SDK line replaces it.
@@ -44,11 +44,11 @@ Components:
    - Inserts one `@deepseek-ai/dsh-mcp-client` row with
      `transport: stdio`, `serverName: mobe`.
    - The stdio command is the current mobe Python entry point running
-     `python -m mobe.daemon.impl.mcp.entry dsh-carrier`.
+     `python -m mobe.core.edge.api.mcp.entry dsh-carrier`.
    - The patch does not edit `~/.dsh/profiles/dsh-tui/cordis.patch.yml` and is
      removed when the launcher exits.
 
-3. `python -m mobe.daemon.impl.mcp.entry dsh-carrier`.
+3. `python -m mobe.core.edge.api.mcp.entry dsh-carrier`.
    - Serves the existing `harness_*` and workflow MCP tools over stdio.
    - Registers an interactive session with `source=dsh-channel` and
      `runtime=dsh_interactive`.
@@ -72,7 +72,7 @@ Components:
 Outbound network use:
 
 ```text
-model -> mcp__mobe__harness_send -> python -m mobe.daemon.impl.mcp.entry dsh-carrier
+model -> mcp__mobe__harness_send -> python -m mobe.core.edge.api.mcp.entry dsh-carrier
       -> daemon message.send -> recipient
 ```
 
@@ -149,19 +149,19 @@ route.
 
 - `src/mobe/kernel/impl/contracts/execution/session.py`
   - add `dsh-channel` to `SESSION_CARRIER_SOURCES`.
-- `src/mobe/daemon/impl/harnesses/capabilities.py`
+- `src/mobe/core/runtime/harness/capabilities.py`
   - add `dsh_tui` mechanism and the interactive dsh capability row.
-- `src/mobe/shell/impl/cli/commands/agent/runtime/start.py`
+- `src/mobe/cli/commands/agent/runtime/start.py`
   - dispatch interactive dsh through the new launcher.
-- `src/mobe/shell/impl/cli/commands/agent/runtime/interactive.py`
+- `src/mobe/cli/commands/agent/runtime/interactive.py`
   - implement `_start_interactive_dsh` and launch-patch helpers.
-- `src/mobe/shell/impl/cli/commands/common/services.py`
+- `src/mobe/cli/commands/common/services.py`
   - expose the launcher binding.
-- `src/mobe/shell/impl/cli/runtime/entry.py`
+- `src/mobe/cli/runtime/entry.py`
   - wire the binding.
-- `src/mobe/shell/impl/cli/commands/meta/mcp.py`
+- `src/mobe/cli/commands/meta/mcp.py`
   - add `dsh-channel` command.
-- `src/mobe/daemon/impl/mcp/channel/dsh.py`
+- `src/mobe/core/edge/api/mcp/channel/dsh.py`
   - injector driver, DSH adapter, and stdio session runner.
 - Tests:
   - capabilities golden row;
@@ -297,7 +297,7 @@ mobe CLI launcher
   ├─ owns the dsh-tui child Popen and terminal lifecycle
   ├─ runs exactly one DshCarrier (registration + InboxWatch + wake)
   ├─ starts the TUI with a launch-scoped --patch
-  └─ MCP child: `python -m mobe.daemon.impl.mcp.entry agent-channel` = TOOLS ONLY
+  └─ MCP child: `python -m mobe.core.edge.api.mcp.entry agent-channel` = TOOLS ONLY
        (no session.register, no inbox polling, no injection)
 ```
 
@@ -442,8 +442,8 @@ v2 readiness:
 
 The two highest-risk P1s are now implemented in the branch:
 
-- **P1-2**: the MCP child is tool-only (`python -m mobe.daemon.impl.mcp.entry agent-channel`). A
-  separate launcher-owned `python -m mobe.daemon.impl.mcp.entry dsh-carrier` process owns session
+- **P1-2**: the MCP child is tool-only (`python -m mobe.core.edge.api.mcp.entry agent-channel`). A
+  separate launcher-owned `python -m mobe.core.edge.api.mcp.entry dsh-carrier` process owns session
   registration, InboxWatch, wake scheduling and unregister. The probe child
   cannot register or inject.
 - **P1-3**: the launcher writes a launch-scoped Cordis plugin and passes its
@@ -519,7 +519,7 @@ The interactive dsh line publishes these new or changed semantic fields:
 - carrier source `dsh-channel`;
 - runtime spelling `dsh_interactive`;
 - capability mechanism `dsh_tui`;
-- hidden launcher-internal command `python -m mobe.daemon.impl.mcp.entry dsh-carrier`;
+- hidden launcher-internal command `python -m mobe.core.edge.api.mcp.entry dsh-carrier`;
 - CLI error codes `DSH_TUI_SPAWN_FAILED`, `DSH_CARRIER_SPAWN_FAILED`,
   `CHANNEL_REGISTRATION_FAILED`, `DSH_CARRIER_EXITED`;
 - interactive dsh capability rows downgraded as described in §10.7.
@@ -555,7 +555,7 @@ stays open. Tests are named by their function; every one is in
   `role === 'user'` and both frozen flags.
 - **N-2 (P2) dead carrier leaves an online registration** —
   (a) the carrier polls the TUI pid/identity every second and stops on
-  `pid-missing`/`identity-mismatch`; (b) the `python -m mobe.daemon.impl.mcp.entry dsh-carrier` command
+  `pid-missing`/`identity-mismatch`; (b) the `python -m mobe.core.edge.api.mcp.entry dsh-carrier` command
   now handles `SIGHUP` as a normal stop, so a closed terminal unregisters;
   (c) the launcher's `finally` sends a fenced `session.unregister` as a last
   resort, but only when the daemon's stored record still names this launch's

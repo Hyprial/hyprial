@@ -31,7 +31,7 @@ FUTURE = "2099-01-01"
 PAST = "2026-01-01"
 STUDIO = "src/mobe/studio"
 ROOT = SCRIPT.resolve().parents[2]
-REGISTRY_OPS = "src/mobe/daemon/impl/application/actors/agents_admin/registry_ops.py"
+REGISTRY_OPS = "src/mobe/core/app/application/actors/agents_admin/registry_ops.py"
 OUTBOX = "tests/daemon/outbox"
 DAEMON_RUNNER = "contract/e2e/_daemon_runner.py"
 # The two debts that predate the gate on dev, both booked to PR #1502.

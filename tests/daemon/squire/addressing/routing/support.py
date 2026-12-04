@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.inbox import AckResult, InboxMessage, SubmissionResult
-from mobe.daemon.impl.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.messaging.inbox import AckResult, InboxMessage, SubmissionResult
+from mobe.core.domain.messaging.delivery.user.ports import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
 
 

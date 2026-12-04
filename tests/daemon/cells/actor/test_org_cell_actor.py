@@ -6,23 +6,23 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from mobe.daemon.impl.cells.actor import (
+from mobe.core.domain.cells.actor import (
     CellActorRegistry,
     CellActorState,
     headless_admission,
 )
-from mobe.daemon.impl.cells.actor.actor import CellActorCore, mint_epoch
-from mobe.daemon.impl.cells.model import (
+from mobe.core.domain.cells.actor.actor import CellActorCore, mint_epoch
+from mobe.core.domain.cells.model import (
     Cell,
     CellBinding,
     CellMember,
     CellPermissions,
     CellScope,
 )
-from mobe.daemon.impl.cells.ports import CellSpec
-from mobe.daemon.impl.composition.actors import ActorHostRegistry
-from mobe.daemon.impl.composition.cells import cell_runtime, close_cell_runtime
-from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.core.domain.cells.ports import CellSpec
+from mobe.core.app.composition.actors import ActorHostRegistry
+from mobe.core.app.composition.cells import cell_runtime, close_cell_runtime
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
 from mobe.identity import org_space_name
 from mobe.kernel import keyed_cell_id
 from tests.daemon.cells.actor.actor_support import Clock, host as actor_host, wait_until

@@ -17,9 +17,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.bootstrap.discovery import ForwardingEndpoints
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.bootstrap.discovery import ForwardingEndpoints
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 CONFIGURED = ("tcp/10.0.0.9:7447",)
 DISCOVERED = ("tcp/100.64.29.9:7447",)

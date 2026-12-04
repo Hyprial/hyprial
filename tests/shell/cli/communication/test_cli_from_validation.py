@@ -14,11 +14,11 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.commands.common.support import CliError
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.commands.message.send as _cli_owner_1
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.support import CliError
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.commands.message.send as _cli_owner_1
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def _request_recorder(
@@ -373,7 +373,7 @@ def test_probe_delivery_paths_records_two_tagged_accepts(
             ],
         }
 
-    from mobe.shell.impl.cli.commands.common.services import get_services
+    from mobe.cli.commands.common.services import get_services
 
     monkeypatch.setattr(_cli_support, "_daemon_request", request)
     monkeypatch.setattr(get_services(), "_mobe_home", lambda: tmp_path)

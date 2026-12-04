@@ -23,11 +23,11 @@ from typing import Any
 from typer.testing import CliRunner
 
 from mobe.kernel import ipc_errors
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.runtime.environment import home_with_node_id
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -68,7 +68,7 @@ def payload(result: subprocess.CompletedProcess[str]) -> dict[str, Any]:
 
 
 def _seed_adapter(home: Path, name: str = "feishu") -> None:
-    from mobe.daemon.impl.bootstrap.adapter_registration import RouteInput, add_lark_gateway
+    from mobe.core.app.bootstrap.adapter_registration import RouteInput, add_lark_gateway
 
     add_lark_gateway(
         mobe_home=home,
@@ -80,7 +80,7 @@ def _seed_adapter(home: Path, name: str = "feishu") -> None:
 
 
 def _seed_desired_state(home: Path, *, provider: bool = True) -> None:
-    from mobe.daemon.impl.desired_state import DesiredStateStore
+    from mobe.core.runtime.agent.desired_state import DesiredStateStore
 
     store = DesiredStateStore(home / "desired-state.json")
     if provider:
@@ -136,7 +136,7 @@ def test_remove_never_touches_the_agents_database(tmp_path: Path) -> None:
 
     import sqlite3
 
-    from mobe.identity.impl.agents import AgentRegistry
+    from mobe.core.domain.cells.kinds.agent import AgentRegistry
 
     home = tmp_path / "home"
     _seed_adapter(home)
@@ -347,7 +347,7 @@ def _daemon_script(
 
 def _management_remove(home: Path):  # type: ignore[no-untyped-def]
     def remove(params: dict[str, Any]) -> dict[str, object]:
-        from mobe.daemon.impl.bootstrap.adapter_registration import remove_lark_gateway
+        from mobe.core.app.bootstrap.adapter_registration import remove_lark_gateway
 
         assert params == {"operationId": "remove-preview"}
         return remove_lark_gateway(
@@ -509,7 +509,7 @@ def test_remove_proceeds_when_daemon_unavailable(
 def test_remove_daemon_start_race_fails_without_offline_writes(
     monkeypatch: Any, tmp_path: Path
 ) -> None:
-    from mobe.daemon.impl.configuration.ownership import DaemonStateOwnershipFence
+    from mobe.core.app.configuration.ownership import DaemonStateOwnershipFence
 
     home = _isolate(monkeypatch, tmp_path)
     _seed_adapter(home)
