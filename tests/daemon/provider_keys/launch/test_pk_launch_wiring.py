@@ -16,8 +16,8 @@ import mobe
 SRC = Path(mobe.__file__).resolve().parent
 
 CALL_SITES = (
-    ("daemon/impl/application/wiring/transport.py", "compose_daemon_worker_launch", "self"),
-    ("daemon/impl/teleport/wiring/source_export.py", "env_credentials_for_quiesce", "app"),
+    ("core/app/application/wiring/transport.py", "compose_daemon_worker_launch", "self"),
+    ("core/engine/teleport/wiring/source_export.py", "env_credentials_for_quiesce", "app"),
 )
 
 
