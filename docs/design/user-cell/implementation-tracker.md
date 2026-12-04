@@ -75,10 +75,10 @@ Allen 在 #147（评论 `7400586808`）确认 #163 已合入。#167 调整了 `c
 
 | 切片 | 目录搬迁后的固定提交及证据 |
 |---|---|
-| UC01 #156 | `12245bcf`，7 个文件。独审 284 项通过（评论 `7402326730`）。云端 gate `47271681091` 实际测试基线 `47797646`，对应 dev gate `47269837217`。已交接（评论 `7402564877`）。云端静态门 16,872 条诊断完全一致；四分片从 32,869 到 32,872 项，420 个失败或错误相同，新增失败 0，缺少基线用例 0；另六项检查通过。 |
-| UC02 #157 | `64b98d7f` 相对 dev + #156 的对照树为 48 文件。上一 head 的四个额外导入造成 13 个 CLI 安装后启动场景失败；修复通用 transport 的导入路径后 13 项全过，投递与组装焦点 47 项通过。结构门和现行模块门通过。独审在旧提交复现 13 红，在本提交 154 项通过，已转正式。实际合并测试基线 `5ec4b319` 的 dev push 运行排队时被取消，正在补对照。[独审](https://github.com/Hyprial/mobe/pull/157#issuecomment-7406451788) · [回归证据](https://github.com/Hyprial/mobe/pull/157#issuecomment-7406030876) · [新 CI](https://github.com/Hyprial/mobe/actions/runs/47298371466) |
+| UC01 #156 | 已合入 dev，合并提交 `0da33fd83ec02a9766b1b1292cd4896c8710365e`，2026-12-04 08:53 UTC。独审过的实施提交 `12245bcf` 有 7 个测试及文档文件，284 项通过；维护者在合入前同步 dev 的最终 PR head 为 `d4c5f640`。其 gate 原始结论为 FAILURE。[Allen 确认](https://github.com/Hyprial/mobe/pull/156#issuecomment-7406559717) · [最终 CI](https://github.com/Hyprial/mobe/actions/runs/47290622268) |
+| UC02 #157 | 维护者在 `64b98d7f` 上同步 dev，现为 `5fcbc997`，基线 `f54e122a`。48 个增量文件的 base 和 head blob 各自均与上一轮独审一致；Git 自动合并树复算相同。新 head 的 13 个 CLI 启动场景与 47 个投递/组装用例共 60 项通过，结构与模块门通过。已重新派独审，等待四个云端分片对照。[上一提交独审](https://github.com/Hyprial/mobe/pull/157#issuecomment-7406451788) · [当前云 CI](https://github.com/Hyprial/mobe/actions/runs/47303210458) |
 | UC03a #160 | `01e7f9c6`，4 个 tests/docs 文件，17 个样本分为 7/6/4 三组。源码链接改用实际 core 包，58 项通过。云端 gate `47276797022` 与 UC02 新一轮使用同一 dev 基线。四个分片均已核对，250 个失败或错误完全相同，新增 12 项均通过，16,872 条静态诊断相同。独审 58 项通过，已转正式，按顺序交接。[独审与交接](https://github.com/Hyprial/mobe/pull/160#issuecomment-7403866408) · [云端对照](https://github.com/Hyprial/mobe/pull/160#issuecomment-7403124867) |
-| UC03 #162 | `f1750bc9` 通过独审并转正式。17 向量在基线 11 红，在产品提交全过。云端实际第一父 `3954e5c1`，四个分片基线与本片均为 115 红，其中 114 同名。两边静态门相同的 56 条过期项。OrgFS 差异本机在合并树和基线各通过 12 个进程和 64 次用例复跑，等待云端分片复验。[独审](https://github.com/Hyprial/mobe/pull/162#issuecomment-7404346792) · [四片对照](https://github.com/Hyprial/mobe/pull/162#issuecomment-7405574150) |
+| UC03 #162 | 固定 `f1750bc9` 独审通过。云端实际基线 `3954e5c1`，33,230 → 33,273 项，115 → 114 红，新增红项 0。原第 3 片 OrgFS 用例在原提交云端复跑通过，两树本机分别通过 12 个独立进程和 64 次用例复跑。静态步骤及 56 条过期记录一致。实施验收已交接；实际合入按 #160、D1 和步骤 5 的约定核对。[合并交接](https://github.com/Hyprial/mobe/pull/162#issuecomment-7406858122) |
 
 
 ### 产品改名后的复验
