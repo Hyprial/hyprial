@@ -156,13 +156,13 @@
       "actorNode": null,
       "localHumanCanComplete": false,
       "deliveryState": "accepted",
-      "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02"
+      "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772"
      }
     ],
     "edges": [],
     "reasonRef": null,
     "roster": {
-     "digest": "075e3d04e32d8574b48fd4b779e9e33cc26d2b0037266c68629c133149d7f26a",
+     "digest": "9c27cec5bb0e7ff45d4fed1407c8f8b2afbfc164445f331f18b7d624630c18bc",
      "graphId": "wf-<uuid4#1>",
      "nodes": [
       {
@@ -174,7 +174,7 @@
       }
      ]
     },
-    "rosterDigest": "075e3d04e32d8574b48fd4b779e9e33cc26d2b0037266c68629c133149d7f26a"
+    "rosterDigest": "9c27cec5bb0e7ff45d4fed1407c8f8b2afbfc164445f331f18b7d624630c18bc"
    }
   },
   {
@@ -235,7 +235,7 @@
      "actorNode": null,
      "localHumanCanComplete": false,
      "deliveryState": "accepted",
-     "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02"
+     "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772"
     },
     "sender": "user:op",
     "owner": "agent:op:node-1:beta",
@@ -253,7 +253,7 @@
      "actorNode": null,
      "localHumanCanComplete": false,
      "deliveryState": "accepted",
-     "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02"
+     "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772"
     },
     "conversationId": "pac-wf-<uuid4#1>",
     "observedAt": 1800000000000,
@@ -263,7 +263,7 @@
     "reasonRef": null,
     "deliveries": [
      {
-      "deliveryId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02",
+      "deliveryId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772",
       "requestId": "workflow-request:<uuid4#2>",
       "actor": "agent:op:node-1:beta"
      }
@@ -279,7 +279,7 @@
      "evidenceRef": null
     },
     "roster": {
-     "digest": "075e3d04e32d8574b48fd4b779e9e33cc26d2b0037266c68629c133149d7f26a",
+     "digest": "9c27cec5bb0e7ff45d4fed1407c8f8b2afbfc164445f331f18b7d624630c18bc",
      "graphId": "wf-<uuid4#1>",
      "nodes": [
       {
@@ -291,7 +291,7 @@
       }
      ]
     },
-    "rosterDigest": "075e3d04e32d8574b48fd4b779e9e33cc26d2b0037266c68629c133149d7f26a"
+    "rosterDigest": "9c27cec5bb0e7ff45d4fed1407c8f8b2afbfc164445f331f18b7d624630c18bc"
    }
   },
   {
@@ -322,8 +322,8 @@
     "ok": true,
     "messages": [
      {
-      "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02",
-      "deliveryId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02",
+      "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772",
+      "deliveryId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772",
       "conversationId": "pac-wf-<uuid4#1>",
       "from": "user:op",
       "to": "agent:op:node-1:beta",
@@ -346,17 +346,17 @@
    "params": {
     "from": "agent:op:node-1:beta",
     "sessionRef": "session-beta",
-    "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02"
+    "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772"
    },
    "result": {
     "ok": true,
-    "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02",
+    "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772",
     "conversationId": "pac-wf-<uuid4#1>",
     "from": "user:op",
     "to": "agent:op:node-1:beta",
     "intent": "request",
     "summary": "轮到你:work workflow:wf-<uuid4#1>#work (event workflow-request:<uuid4#2>)",
-    "message": "work\n\nInput evidence references: []\nWorkflow roster: {\"digest\":\"075e3d04e32d8574b48fd4b779e9e33cc26d2b0037266c68629c133149d7f26a\",\"graphId\":\"wf-<uuid4#1>\",\"nodes\":[{\"location\":\"local\",\"nodeId\":\"work\",\"owner\":\"agent:op:node-1:beta\",\"ownership\":\"borrowed\",\"role\":\"review\"}]}\nInspect current work before acting: mobe workflow inspect wf-<uuid4#1> --node work --json\nGraph: wf-<uuid4#1>; node: work; role: review\nFixed deadline: 1800003600000 (epoch ms).\nComplete explicitly: mobe workflow complete wf-<uuid4#1> work --request-id workflow-request:<uuid4#2> --reason-ref <evidence-reference> [--output-text <result>]\nReport failure: mobe workflow fail wf-<uuid4#1> work --request-id workflow-request:<uuid4#2> --reason-ref <failure-reference> [--output-text <result>]\nWithout a shell, use the workflow_complete / workflow_fail tool with the same graphId, nodeId, requestId and reasonRef; outputText optionally carries the result inline.\nIf returnState is pending, the outcome is durably queued; inspect until accepted or rejected.\nA reply is not completion. Do not repeat a withdrawn request.\n",
+    "message": "work\n\nInput evidence references: []\nWorkflow roster: {\"digest\":\"9c27cec5bb0e7ff45d4fed1407c8f8b2afbfc164445f331f18b7d624630c18bc\",\"graphId\":\"wf-<uuid4#1>\",\"nodes\":[{\"location\":\"local\",\"nodeId\":\"work\",\"owner\":\"agent:op:node-1:beta\",\"ownership\":\"borrowed\",\"role\":\"review\"}]}\nInspect current work before acting: mobe workflow inspect wf-<uuid4#1> --node work --json\nGraph: wf-<uuid4#1>; node: work; role: review\nFixed deadline: 1800003600000 (epoch ms).\nComplete explicitly: mobe workflow complete wf-<uuid4#1> work --request-id workflow-request:<uuid4#2> --reason-ref <evidence-reference> [--output-text <result>]\nReport failure: mobe workflow fail wf-<uuid4#1> work --request-id workflow-request:<uuid4#2> --reason-ref <failure-reference> [--output-text <result>]\nWithout a shell, use the workflow_complete / workflow_fail tool with the same graphId, nodeId, requestId and reasonRef; outputText optionally carries the result inline.\nIf returnState is pending, the outcome is durably queued; inspect until accepted or rejected.\nA reply is not completion. Do not repeat a withdrawn request.\n",
     "bodyBytes": 1249,
     "origin": {
      "via": "operator"
@@ -373,14 +373,14 @@
    "params": {
     "from": "agent:op:node-1:beta",
     "sessionRef": "session-beta",
-    "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02",
+    "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772",
     "summary": "worker answer",
     "message": "worker answer"
    },
    "result": {
     "ok": true,
-    "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02",
-    "replyMessageId": "0ad6d9c4-e6cf-5042-ab5b-e31ff8e31500",
+    "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772",
+    "replyMessageId": "4403120d-babe-5ba5-a56a-b6e3b7eebd8d",
     "replied": true,
     "acknowledged": true,
     "queued": true
@@ -394,14 +394,14 @@
    "params": {
     "from": "agent:op:node-1:beta",
     "sessionRef": "session-beta",
-    "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02",
+    "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772",
     "summary": "worker answer",
     "message": "worker answer"
    },
    "result": {
     "ok": true,
-    "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02",
-    "replyMessageId": "0ad6d9c4-e6cf-5042-ab5b-e31ff8e31500",
+    "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772",
+    "replyMessageId": "4403120d-babe-5ba5-a56a-b6e3b7eebd8d",
     "replied": true,
     "acknowledged": true,
     "queued": true
@@ -415,14 +415,14 @@
    "params": {
     "from": "agent:op:node-1:beta",
     "sessionRef": "session-beta",
-    "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02"
+    "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772"
    },
    "result": {
     "ok": true,
     "from": "agent:op:node-1:beta",
     "records": [
      {
-      "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02",
+      "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772",
       "sender": "user:op",
       "recipient": "agent:op:node-1:beta",
       "state": "fetched",
@@ -451,7 +451,7 @@
      "duplicateHolderRecords": [],
      "noKnownLoss": true
     },
-    "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02",
+    "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772",
     "state": "fetched"
    }
   },
@@ -463,7 +463,7 @@
    "params": {
     "from": "agent:op:node-1:beta",
     "sessionRef": "session-beta",
-    "messageId": "0ad6d9c4-e6cf-5042-ab5b-e31ff8e31500"
+    "messageId": "4403120d-babe-5ba5-a56a-b6e3b7eebd8d"
    },
    "result": {
     "ok": true,
@@ -485,7 +485,7 @@
      "duplicateHolderRecords": [],
      "noKnownLoss": true
     },
-    "messageId": "0ad6d9c4-e6cf-5042-ab5b-e31ff8e31500",
+    "messageId": "4403120d-babe-5ba5-a56a-b6e3b7eebd8d",
     "state": "pending",
     "holdExpiresAtMs": 1800043200000
    }
@@ -505,7 +505,7 @@
     "view": "outbox",
     "entries": [
      {
-      "messageId": "0ad6d9c4-e6cf-5042-ab5b-e31ff8e31500",
+      "messageId": "4403120d-babe-5ba5-a56a-b6e3b7eebd8d",
       "conversationId": "pac-wf-<uuid4#1>",
       "sender": "agent:op:node-1:beta",
       "recipient": "user:op",
@@ -525,11 +525,11 @@
    "observe": "outbox-row-keys",
    "value": [
     {
-     "messageId": "0ad6d9c4-e6cf-5042-ab5b-e31ff8e31500",
+     "messageId": "4403120d-babe-5ba5-a56a-b6e3b7eebd8d",
      "sender": "agent:op:node-1:beta",
      "recipient": "user:op",
      "intent": "reply",
-     "idempotencyKey": "reply:workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02"
+     "idempotencyKey": "reply:workflow-c96350cd-506c-5e6c-b662-ba988cee1772"
     }
    ]
   },
@@ -677,13 +677,13 @@
       "actorNode": null,
       "localHumanCanComplete": false,
       "deliveryState": "accepted",
-      "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02"
+      "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772"
      }
     ],
     "edges": [],
     "reasonRef": "pac:workflow-settled",
     "roster": {
-     "digest": "075e3d04e32d8574b48fd4b779e9e33cc26d2b0037266c68629c133149d7f26a",
+     "digest": "9c27cec5bb0e7ff45d4fed1407c8f8b2afbfc164445f331f18b7d624630c18bc",
      "graphId": "wf-<uuid4#1>",
      "nodes": [
       {
@@ -695,7 +695,7 @@
       }
      ]
     },
-    "rosterDigest": "075e3d04e32d8574b48fd4b779e9e33cc26d2b0037266c68629c133149d7f26a",
+    "rosterDigest": "9c27cec5bb0e7ff45d4fed1407c8f8b2afbfc164445f331f18b7d624630c18bc",
     "workerCleanup": "complete"
    }
   },
@@ -736,13 +736,13 @@
       "actorNode": null,
       "localHumanCanComplete": false,
       "deliveryState": "accepted",
-      "messageId": "workflow-7c0ac1a4-6a59-550f-bc66-c1475a69cf02"
+      "messageId": "workflow-c96350cd-506c-5e6c-b662-ba988cee1772"
      }
     ],
     "edges": [],
     "reasonRef": "pac:workflow-settled",
     "roster": {
-     "digest": "075e3d04e32d8574b48fd4b779e9e33cc26d2b0037266c68629c133149d7f26a",
+     "digest": "9c27cec5bb0e7ff45d4fed1407c8f8b2afbfc164445f331f18b7d624630c18bc",
      "graphId": "wf-<uuid4#1>",
      "nodes": [
       {
@@ -754,7 +754,7 @@
       }
      ]
     },
-    "rosterDigest": "075e3d04e32d8574b48fd4b779e9e33cc26d2b0037266c68629c133149d7f26a",
+    "rosterDigest": "9c27cec5bb0e7ff45d4fed1407c8f8b2afbfc164445f331f18b7d624630c18bc",
     "workerCleanup": "complete"
    }
   },
@@ -810,13 +810,13 @@
       "actorNode": null,
       "localHumanCanComplete": false,
       "deliveryState": "accepted",
-      "messageId": "workflow-d070222b-7e81-5fab-950b-bdc783e1f71a"
+      "messageId": "workflow-505c15f5-ab74-5a82-8e5a-6926ec4c462a"
      }
     ],
     "edges": [],
     "reasonRef": null,
     "roster": {
-     "digest": "f0f5acd5a22b0b126f3f2eb203ecf8793fbb12bfca71992b55bd64dcc2e3e88c",
+     "digest": "0dbc9f4799ee8af08b71c84f7d4e3eb03224e99bf92b663550769c77628c1338",
      "graphId": "wf-<uuid4#5>",
      "nodes": [
       {
@@ -828,7 +828,7 @@
       }
      ]
     },
-    "rosterDigest": "f0f5acd5a22b0b126f3f2eb203ecf8793fbb12bfca71992b55bd64dcc2e3e88c"
+    "rosterDigest": "0dbc9f4799ee8af08b71c84f7d4e3eb03224e99bf92b663550769c77628c1338"
    }
   },
   {
@@ -868,13 +868,13 @@
       "actorNode": null,
       "localHumanCanComplete": false,
       "deliveryState": "accepted",
-      "messageId": "workflow-d070222b-7e81-5fab-950b-bdc783e1f71a"
+      "messageId": "workflow-505c15f5-ab74-5a82-8e5a-6926ec4c462a"
      }
     ],
     "edges": [],
     "reasonRef": "pac:node-failed:work",
     "roster": {
-     "digest": "f0f5acd5a22b0b126f3f2eb203ecf8793fbb12bfca71992b55bd64dcc2e3e88c",
+     "digest": "0dbc9f4799ee8af08b71c84f7d4e3eb03224e99bf92b663550769c77628c1338",
      "graphId": "wf-<uuid4#5>",
      "nodes": [
       {
@@ -886,7 +886,7 @@
       }
      ]
     },
-    "rosterDigest": "f0f5acd5a22b0b126f3f2eb203ecf8793fbb12bfca71992b55bd64dcc2e3e88c",
+    "rosterDigest": "0dbc9f4799ee8af08b71c84f7d4e3eb03224e99bf92b663550769c77628c1338",
     "workerCleanup": "complete",
     "actingPrincipal": "agent:op:node-1:beta"
    }
@@ -925,13 +925,13 @@
       "actorNode": null,
       "localHumanCanComplete": false,
       "deliveryState": "accepted",
-      "messageId": "workflow-d070222b-7e81-5fab-950b-bdc783e1f71a"
+      "messageId": "workflow-505c15f5-ab74-5a82-8e5a-6926ec4c462a"
      }
     ],
     "edges": [],
     "reasonRef": "pac:node-failed:work",
     "roster": {
-     "digest": "f0f5acd5a22b0b126f3f2eb203ecf8793fbb12bfca71992b55bd64dcc2e3e88c",
+     "digest": "0dbc9f4799ee8af08b71c84f7d4e3eb03224e99bf92b663550769c77628c1338",
      "graphId": "wf-<uuid4#5>",
      "nodes": [
       {
@@ -943,7 +943,7 @@
       }
      ]
     },
-    "rosterDigest": "f0f5acd5a22b0b126f3f2eb203ecf8793fbb12bfca71992b55bd64dcc2e3e88c",
+    "rosterDigest": "0dbc9f4799ee8af08b71c84f7d4e3eb03224e99bf92b663550769c77628c1338",
     "workerCleanup": "complete"
    }
   },
@@ -1013,13 +1013,13 @@
       "actorNode": null,
       "localHumanCanComplete": false,
       "deliveryState": "accepted",
-      "messageId": "workflow-547014da-6611-5020-beb0-9dca2cb2fa84"
+      "messageId": "workflow-b7a602b9-d5da-595e-bf50-4a222d76baa0"
      }
     ],
     "edges": [],
     "reasonRef": "workflow:cancelled",
     "roster": {
-     "digest": "1f03be00b010de4486c9ed89bce008f1f728b76e100fee48be12d7d74c182ba4",
+     "digest": "e096f7ccaa9797edf40e6db3808863f1e7f0734ff3e36deaa2e736a5cb39235b",
      "graphId": "wf-<uuid4#7>",
      "nodes": [
       {
@@ -1031,7 +1031,7 @@
       }
      ]
     },
-    "rosterDigest": "1f03be00b010de4486c9ed89bce008f1f728b76e100fee48be12d7d74c182ba4",
+    "rosterDigest": "e096f7ccaa9797edf40e6db3808863f1e7f0734ff3e36deaa2e736a5cb39235b",
     "workerCleanup": "complete"
    }
   },
@@ -1069,13 +1069,13 @@
       "actorNode": null,
       "localHumanCanComplete": false,
       "deliveryState": "accepted",
-      "messageId": "workflow-547014da-6611-5020-beb0-9dca2cb2fa84"
+      "messageId": "workflow-b7a602b9-d5da-595e-bf50-4a222d76baa0"
      }
     ],
     "edges": [],
     "reasonRef": "workflow:cancelled",
     "roster": {
-     "digest": "1f03be00b010de4486c9ed89bce008f1f728b76e100fee48be12d7d74c182ba4",
+     "digest": "e096f7ccaa9797edf40e6db3808863f1e7f0734ff3e36deaa2e736a5cb39235b",
      "graphId": "wf-<uuid4#7>",
      "nodes": [
       {
@@ -1087,7 +1087,7 @@
       }
      ]
     },
-    "rosterDigest": "1f03be00b010de4486c9ed89bce008f1f728b76e100fee48be12d7d74c182ba4",
+    "rosterDigest": "e096f7ccaa9797edf40e6db3808863f1e7f0734ff3e36deaa2e736a5cb39235b",
     "workerCleanup": "complete"
    }
   },
@@ -1101,20 +1101,6 @@
    },
    "result": {
     "runs": [
-     {
-      "runId": "wf-<uuid4#7>",
-      "graphId": "wf-<uuid4#7>",
-      "backend": "pac",
-      "name": "golden-flow",
-      "state": "cancelled",
-      "sender": "user:op",
-      "createdAtMs": 1800000000000,
-      "closedAtMs": 1800000000000,
-      "onFailure": "terminate",
-      "routineName": null,
-      "lastProgressAtMs": 1800000000000,
-      "currentNode": null
-     },
      {
       "runId": "wf-<uuid4#5>",
       "graphId": "wf-<uuid4#5>",
@@ -1135,6 +1121,20 @@
       "backend": "pac",
       "name": "golden-flow",
       "state": "completed",
+      "sender": "user:op",
+      "createdAtMs": 1800000000000,
+      "closedAtMs": 1800000000000,
+      "onFailure": "terminate",
+      "routineName": null,
+      "lastProgressAtMs": 1800000000000,
+      "currentNode": null
+     },
+     {
+      "runId": "wf-<uuid4#7>",
+      "graphId": "wf-<uuid4#7>",
+      "backend": "pac",
+      "name": "golden-flow",
+      "state": "cancelled",
       "sender": "user:op",
       "createdAtMs": 1800000000000,
       "closedAtMs": 1800000000000,
@@ -1185,8 +1185,8 @@
     "ok": true,
     "messages": [
      {
-      "messageId": "workflow-d070222b-7e81-5fab-950b-bdc783e1f71a",
-      "deliveryId": "workflow-d070222b-7e81-5fab-950b-bdc783e1f71a",
+      "messageId": "workflow-505c15f5-ab74-5a82-8e5a-6926ec4c462a",
+      "deliveryId": "workflow-505c15f5-ab74-5a82-8e5a-6926ec4c462a",
       "conversationId": "pac-wf-<uuid4#5>",
       "from": "user:op",
       "to": "agent:op:node-1:beta",
@@ -1199,8 +1199,8 @@
       }
      },
      {
-      "messageId": "workflow-547014da-6611-5020-beb0-9dca2cb2fa84",
-      "deliveryId": "workflow-547014da-6611-5020-beb0-9dca2cb2fa84",
+      "messageId": "workflow-b7a602b9-d5da-595e-bf50-4a222d76baa0",
+      "deliveryId": "workflow-b7a602b9-d5da-595e-bf50-4a222d76baa0",
       "conversationId": "pac-wf-<uuid4#7>",
       "from": "user:op",
       "to": "agent:op:node-1:beta",
