@@ -4,10 +4,10 @@ from types import SimpleNamespace
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
-from mobe.daemon.impl.request_catalog.maintenance import MAINTENANCE_BINDINGS
-from mobe.daemon.impl.request_catalog.maintenance.read_specs import autoupdate_status
-from mobe.daemon.impl.request_catalog.maintenance.steps import upgrade_steps_status
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
+from mobe.core.edge.api.request_catalog.maintenance import MAINTENANCE_BINDINGS
+from mobe.core.edge.api.request_catalog.maintenance.read_specs import autoupdate_status
+from mobe.core.edge.api.request_catalog.maintenance.steps import upgrade_steps_status
 from mobe.kernel import DaemonRequestError, validate_method_specs
 
 
@@ -41,8 +41,8 @@ def test_missing_scheduler_is_not_an_empty_success():
 
 
 def test_steps_read_preserves_existing_projection_without_writes(tmp_path, monkeypatch):
-    from mobe.daemon.impl.upgrade import upgrade_step_status
-    from mobe.daemon.impl.upgrade.steps import mcp_entry
+    from mobe.core.app.upgrade import upgrade_step_status
+    from mobe.core.app.upgrade.steps import mcp_entry
     monkeypatch.setattr(mcp_entry, 'legacy_processes', lambda: [])
     expected = {**upgrade_step_status(tmp_path), 'legacyProcesses': []}
     before = sorted(str(p.relative_to(tmp_path)) for p in tmp_path.rglob('*'))
@@ -53,7 +53,7 @@ def test_steps_read_preserves_existing_projection_without_writes(tmp_path, monke
 
 
 def test_examples_match_the_declared_contracts():
-    from mobe.daemon.impl.request_catalog.maintenance import MAINTENANCE_EXAMPLES
+    from mobe.core.edge.api.request_catalog.maintenance import MAINTENANCE_EXAMPLES
     from mobe.kernel import validate_method_example_sets
     assert validate_method_example_sets(
         (spec for spec, _ in MAINTENANCE_BINDINGS), MAINTENANCE_EXAMPLES

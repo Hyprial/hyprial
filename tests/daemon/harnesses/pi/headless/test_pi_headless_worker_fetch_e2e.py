@@ -1,4 +1,4 @@
-"E2E: the F3 fetch fence does not reject the headless pi worker path.\n\nReview point for fix/mcp-actor-by-name: F3 rejects an explicit inbox fetch\n(``fetched=true``) that signs no sessionRef. This file proves, against a REAL\nisolated daemon, that the daemon-managed pi headless worker path is unaffected:\n\n* the daemon launches the worker (``lifecycle.start``, harness ``pi``,\n  ``--mode rpc``) with the provisioned worker-channel identity\n  (``MOBE_WORKER_ACTOR`` / ``MOBE_WORKER_SESSION_REF`` — exactly what\n  ``build_worker_channel`` injects and ``pi_mobe.ts`` signs with);\n* a fetch signed with that identity — the same ``python -m mobe.daemon.impl.mcp.entry agent-channel``\n  command the daemon composes for the worker — succeeds (the fence's\n  worker-session exemption, not a rejection);\n* the SAME actor's unfenced explicit fetch is rejected with STALE_SESSION\n  (that is the hole F3 closes, and the rejection is what the signed path is\n  exempt from);\n* one real dispatched request reaches the worker process (the in-tree\n  ``tests/fixtures/harnesses/fake_pi_rpc.py`` pi-RPC double records the prompt) and is\n  consumed by the harness path.\n"
+"E2E: the F3 fetch fence does not reject the headless pi worker path.\n\nReview point for fix/mcp-actor-by-name: F3 rejects an explicit inbox fetch\n(``fetched=true``) that signs no sessionRef. This file proves, against a REAL\nisolated daemon, that the daemon-managed pi headless worker path is unaffected:\n\n* the daemon launches the worker (``lifecycle.start``, harness ``pi``,\n  ``--mode rpc``) with the provisioned worker-channel identity\n  (``MOBE_WORKER_ACTOR`` / ``MOBE_WORKER_SESSION_REF`` — exactly what\n  ``build_worker_channel`` injects and ``pi_mobe.ts`` signs with);\n* a fetch signed with that identity — the same ``python -m mobe.core.edge.api.mcp.entry agent-channel``\n  command the daemon composes for the worker — succeeds (the fence's\n  worker-session exemption, not a rejection);\n* the SAME actor's unfenced explicit fetch is rejected with STALE_SESSION\n  (that is the hole F3 closes, and the rejection is what the signed path is\n  exempt from);\n* one real dispatched request reaches the worker process (the in-tree\n  ``tests/fixtures/harnesses/fake_pi_rpc.py`` pi-RPC double records the prompt) and is\n  consumed by the harness path.\n"
 
 from __future__ import annotations
 
@@ -121,7 +121,7 @@ async def test_pi_headless_worker_fetch_path_is_not_rejected(
         command=sys.executable,
         args=[
             "-m",
-            "mobe.daemon.impl.mcp.entry",
+            "mobe.core.edge.api.mcp.entry",
             "agent-channel",
             "--actor",
             worker_uri,

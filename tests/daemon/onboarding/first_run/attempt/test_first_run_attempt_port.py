@@ -6,18 +6,18 @@ import pytest
 
 from mobe.identity import OnboardingSubject
 
-from mobe.daemon.impl.application.onboarding.errors import OnboardingGatewayError
-from mobe.daemon.impl.application.onboarding.first_run.port import (
+from mobe.core.app.application.onboarding.errors import OnboardingGatewayError
+from mobe.core.app.application.onboarding.first_run.port import (
     FirstRunAttemptPort,
 )
-from mobe.daemon.impl.onboarding.first_run import (
+from mobe.core.app.onboarding.first_run import (
     FirstRunStoreError,
     FirstRunVerificationError,
 )
-from mobe.daemon.impl.onboarding.first_run_attempt import (
+from mobe.core.app.onboarding.first_run_attempt import (
     FirstRunCredentialBinding,
 )
-from mobe.daemon.impl.request_catalog.onboarding.state import CallContext, Surface
+from mobe.core.edge.api.request_catalog.onboarding.state import CallContext, Surface
 
 SUBJECT = OnboardingSubject(
     issuer="https://issuer.example.test",

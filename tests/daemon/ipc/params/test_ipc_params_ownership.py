@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.ipc import params
+from mobe.core.edge.api.ipc import params
 from mobe.kernel import DaemonRequestError, ipc_errors
 from mobe.kernel.impl.manysys.ipc import posix as local_ipc_posix
 

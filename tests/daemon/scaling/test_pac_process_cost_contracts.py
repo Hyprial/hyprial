@@ -12,12 +12,12 @@ from typing import Any
 
 import pytest
 
-import mobe.daemon.impl.pac.graphs.authority as authority_module
-import mobe.daemon.impl.pac.storage.store as store_module
+import mobe.core.domain.pac.graphs.authority as authority_module
+import mobe.core.domain.pac.storage.store as store_module
 import mobe.kernel.impl.manysys.process.owned_process as owned_process_module
-from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime.operations import (
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime.operations import (
     _GraphWorkflowServiceOps,
 )
 from mobe.kernel import ProcessLivenessState

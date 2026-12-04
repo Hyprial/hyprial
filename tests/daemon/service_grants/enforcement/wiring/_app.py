@@ -20,9 +20,9 @@ import time
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.identity import device_key_path
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.daemon.service_grants.enforcement._support import (
     FIXTURE,
     ALICE_NODE,

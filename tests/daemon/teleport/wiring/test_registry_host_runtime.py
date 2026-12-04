@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
 
 from ..stream.samples import stream
 from ..support import teleport
@@ -35,7 +35,7 @@ from ..target.support import (
 )
 from .test_registry_host import _bundle
 
-WIRING = "mobe.daemon.impl.teleport.wiring.target"
+WIRING = "mobe.core.engine.teleport.wiring.target"
 
 _OPENED: list[AgentRegistry] = []
 

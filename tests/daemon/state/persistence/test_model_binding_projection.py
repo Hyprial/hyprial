@@ -4,15 +4,15 @@ from dataclasses import replace
 from types import SimpleNamespace
 import unittest
 
-from mobe.daemon.impl.application.model_binding import admission
-from mobe.daemon.impl.application.model_binding.admission import (
+from mobe.core.app.application.model_binding import admission
+from mobe.core.app.application.model_binding.admission import (
     ModelLaunchAdmissionError,
 )
-from mobe.daemon.impl.desired_state.bindings.models import Cleanup
-from mobe.daemon.impl.desired_state.bindings.store import ModelBindingStore
-from mobe.daemon.impl.desired_state.documents import DesiredState
-from mobe.daemon.impl.state_persistence.model_bindings import ModelBindingPort
-from mobe.daemon.impl.state_persistence.ports import _Generation, _Projection
+from mobe.core.runtime.agent.desired_state.bindings.models import Cleanup
+from mobe.core.runtime.agent.desired_state.bindings.store import ModelBindingStore
+from mobe.core.runtime.agent.desired_state.documents import DesiredState
+from mobe.core.app.state_persistence.model_bindings import ModelBindingPort
+from mobe.core.app.state_persistence.ports import _Generation, _Projection
 
 
 class _MemoryBindingStore:

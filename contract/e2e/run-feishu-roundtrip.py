@@ -33,7 +33,7 @@ import lark_oapi as lark
 # lives next to this file.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from mobe.daemon.impl.adapters.lark import (
+from mobe.core.edge.adapters.platform.lark import (
     ActorTarget,
 )
 

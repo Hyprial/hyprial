@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.transport.transport import KeySpace, ZenohConfig, ZenohTransport
 
 from .support import chunk_requests, sha256_hex, stream_bytes, teleport
 

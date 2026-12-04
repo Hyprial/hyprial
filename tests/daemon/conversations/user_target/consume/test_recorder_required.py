@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.inbox import DEFAULT_HOLD_TTL_MS
+from mobe.core.domain.messaging.inbox import DEFAULT_HOLD_TTL_MS
 from tests.daemon.acceptance.acceptance_support import HOUR_MS, send
 from tests.daemon.conversations.bypass.bypass_support import settle, stored
 from tests.daemon.conversations.user_target.user_target_support import boot_with_user_agent
@@ -96,7 +96,7 @@ def test_a_placeholder_recorded_before_its_push_went_out_is_acked_by_the_retry(
     is recorded, and the caller's same-key replay pushes again: the row is
     acknowledged then, not left to the TTL."""
 
-    from mobe.daemon.impl.adapters.lark.outbound.sdk_base import LarkSdkError
+    from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkSdkError
     from mobe.kernel import ipc_errors
 
     booted = boot_with_user_agent(golden_daemon, monkeypatch)

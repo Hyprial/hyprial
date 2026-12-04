@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from mobe.identity import TransportCredentialError
-from mobe.identity.impl.device import transport_storage
+from mobe.core.domain.cells.kinds.user.device import transport_storage
 from mobe.kernel import PrivateAccessUnsupported
 
 

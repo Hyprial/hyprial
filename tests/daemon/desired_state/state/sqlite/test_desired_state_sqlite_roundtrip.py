@@ -1,7 +1,7 @@
 """Round-trip: DesiredState -> SQLite store -> DesiredState (U0a-2).
 
 Pins the PRODUCT reverse mapping
-``mobe.daemon.impl.desired_state_sqlite.DesiredStateSqliteShadow.read_document``:
+``mobe.core.app.desired_state_sqlite.DesiredStateSqliteShadow.read_document``:
 every assertion here goes through that src symbol, never through a
 test-local reimplementation.  That is what makes a mutation to the product
 reverse mapping (a dropped column, a renamed JSON key) turn these tests red.
@@ -47,7 +47,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from mobe.daemon.impl.desired_state import (
+from mobe.core.runtime.agent.desired_state import (
     DesiredState,
     DesiredStateStore,
     InteractiveSession,
@@ -55,8 +55,8 @@ from mobe.daemon.impl.desired_state import (
 )
 
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
-from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
+from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow
+from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
 from mobe.kernel import LifecycleMutationRequest
 
 # Canonical encoding of the authoritative file: exactly what

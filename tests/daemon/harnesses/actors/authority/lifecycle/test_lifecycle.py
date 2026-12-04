@@ -17,17 +17,17 @@ import threading
 import time
 import inspect
 import pytest
-from mobe.kernel.impl.actor_runtime import ActorState, AdmissionResult
+from mobe.core.engine import ActorState, AdmissionResult
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
 from mobe.kernel import ActorSpec, HarnessLaunchSpec, LifecycleMutationRequest
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResult
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.harnesses.actor import HarnessProjection, HarnessRuntimeActor, HarnessRuntimeClosed, HarnessRuntimeFacade, ProcessIdentity, ProcessIoPort
-from mobe.daemon.impl.harnesses.pi.loader import resolve_approved_pi_project
-from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
-from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
-from mobe.daemon.impl.lifecycle.lifecycle_receipts import LifecycleMutationFailed
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.app.api import HarnessDelivery, HarnessResult
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.runtime.harness.actor import HarnessProjection, HarnessRuntimeActor, HarnessRuntimeClosed, HarnessRuntimeFacade, ProcessIdentity, ProcessIoPort
+from mobe.core.edge.adapters.harness.pi.loader import resolve_approved_pi_project
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
+from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, HarnessLaunchProjection
+from mobe.core.app.lifecycle.lifecycle_receipts import LifecycleMutationFailed
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
 from ..support import (
     _Launcher,

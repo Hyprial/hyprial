@@ -5,15 +5,15 @@ import time
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.daemon.impl.desired_state import DesiredState
-from mobe.daemon.impl.desired_state_io import (
+from mobe.core.engine import AdmissionResult
+from mobe.core.runtime.agent.desired_state import DesiredState
+from mobe.core.app.desired_state_io import (
     DesiredStateIoCompleted,
     DesiredStateIoPort,
     DesiredStateIoRequest,
     DesiredStateOperation,
 )
-from mobe.daemon.impl.state_persistence import (
+from mobe.core.app.state_persistence import (
     StateCommandCompleted,
     StateCostOrigin,
     StatePersistenceTimeout,

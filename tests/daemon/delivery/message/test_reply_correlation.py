@@ -11,7 +11,7 @@ import pytest
 
 from mobe.kernel import reply_message_id
 
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryLifecycle,
     InboxMessage,
     InboxReadProjection,

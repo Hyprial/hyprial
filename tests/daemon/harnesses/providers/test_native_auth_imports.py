@@ -115,7 +115,7 @@ def test_record_persists_in_registry_and_not_in_agent_home(provider_app, monkeyp
 
 def test_receipt_write_failure_is_not_success_or_old_provenance(provider_app, monkeypatch):
     import sqlite3
-    from mobe.identity.impl.agents.home.native_imports import NativeImportRecord
+    from mobe.core.runtime.agent.home.native_imports import NativeImportRecord
 
     app = provider_app
     _login(app, "codex", ["auth.json"])
@@ -132,7 +132,7 @@ def test_receipt_write_failure_is_not_success_or_old_provenance(provider_app, mo
 
 
 def test_crash_between_file_install_and_record_commit_stays_unknown(provider_app, monkeypatch):
-    from mobe.identity.impl.agents.home import native_credential
+    from mobe.core.runtime.agent.home import native_credential
 
     class Crash(BaseException):
         pass
@@ -153,7 +153,7 @@ def test_crash_between_file_install_and_record_commit_stays_unknown(provider_app
 
 def test_rolled_back_install_preserves_matching_old_record(provider_app, monkeypatch):
     from pathlib import Path
-    from mobe.identity.impl.agents.home import native_credential
+    from mobe.core.runtime.agent.home import native_credential
 
     app = provider_app
     monkeypatch.setattr(app._agent_registry, "_clock", lambda: 1000)

@@ -11,9 +11,9 @@ from typing import Any
 
 import pytest
 
-from mobe.shell.impl.gui.backend import lifecycle
-from mobe.shell.impl.gui.backend import source as backend_source
-from mobe.shell.impl.gui.errors import GuiError
+from mobe.gui.backend import lifecycle
+from mobe.gui.backend import source as backend_source
+from mobe.gui.errors import GuiError
 from tests.shell.gui.backend.test_source_session import (
     GRANT,
     MOCK_TOKEN,

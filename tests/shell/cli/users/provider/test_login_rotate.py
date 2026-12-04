@@ -158,7 +158,7 @@ def test_rotate_replace_refuses_multi_line(daemon: FakeDaemon) -> None:
 
 
 def test_daemon_refusal_is_ok_false_and_exit_one(daemon: FakeDaemon) -> None:
-    from mobe.shell.impl.cli.commands.common.services import get_services
+    from mobe.cli.commands.common.services import get_services
 
     daemon.answers["user.provider.login"] = get_services().CliError(
         ipc_errors.PROVIDER_STORE_UNAVAILABLE, "owner key store is unavailable")

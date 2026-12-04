@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 
-import mobe.daemon.impl.pac.graphs.flags as flags_module
-import mobe.daemon.impl.pac.graphs.reactor as reactor_module
+import mobe.core.domain.pac.graphs.flags as flags_module
+import mobe.core.domain.pac.graphs.reactor as reactor_module
 from mobe.identity import PAC_FLAG_ALREADY_SET, PAC_FLAG_NOT_OWNER, PacError
-from mobe.daemon.impl.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
-from mobe.daemon.impl.pac.storage.journal import activation_id
-from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.graphs.edits import activate_graph, add_edge, add_node, create_graph
+from mobe.core.domain.pac.storage.journal import activation_id
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore
 
 
 @pytest.fixture()
@@ -221,8 +221,8 @@ def test_process_exit_mid_transaction_rolls_back(graph, boundary):
     PacReactor(store).set_flag(gid, "a", actor="user:owner")
     code = '''
 import os, sys
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.graphs.reactor import PacReactor
 r = PacReactor(PacGraphStore(sys.argv[1]))
 if sys.argv[3] == "plan":
     r._plan_set = lambda *args: os._exit(73)

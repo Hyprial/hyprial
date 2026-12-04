@@ -28,7 +28,7 @@ from mobe.kernel.impl.contracts.daemon.ipc_errors import (
     DaemonUnavailableError,
     IpcTimeoutError,
 )
-from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common import support as _cli_support
 
 
 @pytest.fixture

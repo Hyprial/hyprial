@@ -8,20 +8,20 @@ daemon can log it, exactly once per real migration and never on repeat.
 from __future__ import annotations
 from pathlib import Path
 import pytest
-from mobe.identity.impl.agents import (
+from mobe.core.domain.cells.kinds.agent import (
     AgentConfig,
     AgentRuntimeMigrationBindings,
     build_native_projection,
 )
-from mobe.identity.impl.agents.migration._base import (
+from mobe.core.domain.cells.kinds.agent.migration._base import (
     AgentMigrationAuthorization,
     MigrationEntry,
     MigrationPhase,
     SupportRow,
     SupportStatus,
 )
-from mobe.identity.impl.agents.runtime.context import resolve_agent_runtime_context
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.domain.cells.kinds.agent.runtime.context import resolve_agent_runtime_context
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 from tests.identity.agents.runtime.test_git_identity_migration import RETIRED_PROFILE
 
 from .support import (
@@ -154,7 +154,7 @@ def test_t08_three_harnesses_use_one_real_p22_context_and_worker_channel(
 def test_codex_migration_activates_provider_aware_home_reconciliation(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.harnesses.codex import prepare_codex_runtime_context
+    from mobe.core.edge.adapters.harness.codex import prepare_codex_runtime_context
 
     registry = _registry(tmp_path)
     try:
@@ -334,7 +334,7 @@ def test_t15_new_binding_process_restores_durable_prior_config(tmp_path: Path) -
 def test_phase1_migration_bindings_reject_agy_and_projection_blocks_agy_credentials(
     tmp_path: Path,
 ) -> None:
-    from mobe.identity.impl.agents import AgentConfigError
+    from mobe.core.domain.cells.kinds.agent import AgentConfigError
 
     registry = _registry(tmp_path)
     try:

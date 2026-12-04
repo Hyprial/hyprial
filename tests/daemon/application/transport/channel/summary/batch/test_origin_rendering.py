@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.inbox.batch.contract import (
+from mobe.core.domain.messaging.inbox.batch.contract import (
     BatchBounds,
     BatchItem,
     BatchSnapshot,
 )
-from mobe.daemon.impl.inbox.batch.service import _render_response
+from mobe.core.domain.messaging.inbox.batch.service import _render_response
 
 
 def _snapshot(*origins: dict[str, object]) -> BatchSnapshot:

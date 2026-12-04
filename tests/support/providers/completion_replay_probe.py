@@ -6,9 +6,9 @@ import time
 import json
 import sys
 import traceback
-from mobe.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
+from mobe.core.edge.adapters.provider.provider_auth.actor._authority import ProviderAuthAuthority
 from mobe.kernel import ActorCell
-from mobe.kernel.impl.actor_runtime.effects import EffectCompleted
+from mobe.core.engine.effects import EffectCompleted
 
 root = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(root))

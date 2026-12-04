@@ -10,15 +10,15 @@ from typing import Any, Callable
 
 import pytest
 
-import mobe.identity.impl.agents.actor._core as actor_module
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.identity.impl.agents.actor._core import AgentActor
-from mobe.identity.impl.agents.migration.actor import (
+import mobe.core.domain.cells.kinds.agent.actor._core as actor_module
+from mobe.core.engine import AdmissionResult
+from mobe.core.domain.cells.kinds.agent.actor._core import AgentActor
+from mobe.core.domain.cells.kinds.agent.migration.actor import (
     MigrationOutcome,
     MigrationOwnerCall,
 )
-from mobe.identity.impl.agents.actor.ports import UpdateAgentCommand
-from mobe.identity.impl.agents.registry._core import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.actor.ports import UpdateAgentCommand
+from mobe.core.domain.cells.kinds.agent.registry._core import AgentRegistry
 from mobe.kernel.impl.contracts.ports import PortAdmission, PortCommandRejected
 from tests.support.actor_hosts import InterceptingHost, new_actor_host, wrap_cell
 

@@ -346,7 +346,7 @@ def _spawn_request_http(
     log = log_path.open("w", encoding="utf-8")
     env = _pythonpath_env(isolation, pythonpath)
     process = subprocess.Popen(
-        [sys.executable, "-m", "mobe.shell.impl.request_http", "serve", "--config", str(config)],
+        [sys.executable, "-m", "mobe.core.edge.api.request_http", "serve", "--config", str(config)],
         cwd=isolation.root,
         env=env,
         stdin=subprocess.DEVNULL,

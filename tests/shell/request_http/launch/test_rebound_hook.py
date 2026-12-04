@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-from mobe.shell.impl.request_http.server import Rebound, RequestHttpServer, StartupRefusal
+from mobe.core.edge.api.request_http.server import Rebound, RequestHttpServer, StartupRefusal
 from tests.shell.request_http.launch.support import (
     ACTOR,
     daemon_pair,

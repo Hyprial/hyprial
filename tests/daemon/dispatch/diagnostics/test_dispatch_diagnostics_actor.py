@@ -5,7 +5,7 @@ import time
 
 from mobe.kernel import ActorCell
 
-from mobe.daemon.impl.dispatch.runtime.diagnostics import DispatchDiagnostics
+from mobe.core.domain.messaging.dispatch.runtime.diagnostics import DispatchDiagnostics
 
 
 def _wait(predicate, timeout: float = 3.0) -> None:

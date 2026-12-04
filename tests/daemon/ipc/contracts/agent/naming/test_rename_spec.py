@@ -12,9 +12,9 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
-from mobe.daemon.impl.request_catalog.agent.rename import AGENT_RENAME_SPEC
+from mobe.core.edge.api.ipc.router import _IPC_STATS_METHODS
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.agent.rename import AGENT_RENAME_SPEC
 from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.ipc.contracts.agent.test_read_specs import app as app
 
@@ -52,8 +52,8 @@ def test_rename_is_a_declared_mutating_method_with_its_error_codes() -> None:
 def test_rename_is_served_over_http_under_the_agent_write_profile() -> None:
     # Owner decision: agents may rename over HTTP; same profile as
     # agent.create/agent.stop (identity none, never retried).
-    from mobe.daemon.impl.request_catalog import daemon_catalog
-    from mobe.shell.impl.request_http.catalog import build_view
+    from mobe.core.edge.api.request_catalog import daemon_catalog
+    from mobe.core.edge.api.request_http.catalog import build_view
 
     spec = METHOD_REGISTRY.get("agent.rename").spec  # type: ignore[union-attr]
     create = METHOD_REGISTRY.get("agent.create").spec  # type: ignore[union-attr]
@@ -167,7 +167,7 @@ def test_malformed_params_are_invalid_argument(app, params, message) -> None:
 def test_an_undeclared_domain_command_error_is_agent_error_with_its_cause(
     app, monkeypatch, code
 ) -> None:
-    from mobe.daemon.impl.composition import DomainCommandError
+    from mobe.core.app.composition import DomainCommandError
 
     def _unsettled(name: str, display: str) -> None:
         raise DomainCommandError(code, "domain command did not settle")

@@ -25,7 +25,7 @@ from collections.abc import Callable
 
 import pytest
 
-from mobe.kernel.impl.actor_runtime import (
+from mobe.core.engine import (
     ActorAdmissionError,
     ActorEvent,
     ActorEventKind,
@@ -37,16 +37,16 @@ from mobe.kernel.impl.actor_runtime import (
     STATE_AUTHORITY,
     SupervisionPolicy,
 )
-from mobe.kernel.impl.actor_runtime.backends.abi import AbiEngine
-from mobe.kernel.impl.actor_runtime.backends.native import (
+from mobe.core.engine.backends.abi import AbiEngine
+from mobe.core.engine.backends.native import (
     NATIVE_MODULE,
     ActorBackendUnavailableError,
 )
-from mobe.kernel.impl.actor_runtime.port import (
+from mobe.core.engine.port import (
     ActorEngineConfig,
     create_engine,
 )
-from mobe.kernel.impl.actor_runtime.port.config import (
+from mobe.core.engine.port.config import (
     ACTOR_BACKENDS,
     ACTOR_BACKEND_ENV,
     DEFAULT_ACTOR_BACKEND,

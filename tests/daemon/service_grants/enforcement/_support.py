@@ -23,14 +23,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Iterator
 
-from mobe.daemon.impl.forwarding.store import ExposureStore
-from mobe.daemon.impl.org.network.directory import (
+from mobe.core.edge.services.forwarding.store import ExposureStore
+from mobe.core.domain.cells.kinds.org.network.directory import (
     InvalidDeviceQuarantine,
     OrgFsDirectoryStore,
 )
-from mobe.daemon.impl.org.network.service import OrgNetworkService
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.service_grants import ServiceGrantService
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.domain.cells.service_grants import ServiceGrantService
 from mobe.identity import DeviceRecord, write_device_record
 from tests.support.tailnet_membership import FakeMembershipSidecar, key
 

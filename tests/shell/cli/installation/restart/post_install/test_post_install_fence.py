@@ -42,7 +42,7 @@ def test_committed_surface_is_the_true_root_profile_projection(
     functions, modules = _surface()
     data = surface_data()
     assert data["root"] == {
-        "module": "mobe.shell.impl.cli.commands.upgrade.commands",
+        "module": "mobe.cli.commands.upgrade.commands",
         "function": "_perform_upgrade",
         "swapCall": "_install_locked_requirement",
         "continuationLine": 327,
@@ -100,8 +100,8 @@ def test_branch_forcing_profile_stays_inside_committed_surface(
 @pytest.mark.parametrize(
     "statement",
     (
-        "import mobe.daemon.impl.configuration.home_guard",
-        "from mobe.daemon.impl.configuration import home_guard",
+        "import mobe.core.app.configuration.home_guard",
+        "from mobe.core.app.configuration import home_guard",
         f'importlib.import_module("{LAZY_TARGET}")',
         f'__import__("{LAZY_TARGET}")',
         "from mobe.daemon import live_daemon_pid",
@@ -111,7 +111,7 @@ def test_branch_forcing_profile_stays_inside_committed_surface(
 )
 def test_static_scan_covers_every_import_route(tmp_path: Path, statement: str) -> None:
     function_id = (
-        "mobe.shell.impl.cli.commands.upgrade.commands:_pending_connector_count"
+        "mobe.cli.commands.upgrade.commands:_pending_connector_count"
     )
     package_root = copy_package(tmp_path)
     if statement.startswith("importlib."):
@@ -126,13 +126,13 @@ def test_static_scan_covers_every_import_route(tmp_path: Path, statement: str) -
 
 def test_static_scan_rejects_a_nonliteral_dynamic_import(tmp_path: Path) -> None:
     function_id = (
-        "mobe.shell.impl.cli.commands.upgrade.commands:_pending_connector_count"
+        "mobe.cli.commands.upgrade.commands:_pending_connector_count"
     )
     package_root = copy_package(tmp_path)
     mutate_function_statement(
         package_root,
         function_id,
-        "import importlib\ntarget = 'mobe.daemon.impl.configuration.home_guard'\n"
+        "import importlib\ntarget = 'mobe.core.app.configuration.home_guard'\n"
         "importlib.import_module(target)",
     )
     _functions, modules = _surface()
@@ -149,8 +149,8 @@ def test_static_scan_rejects_a_nonliteral_dynamic_import(tmp_path: Path) -> None
 @pytest.mark.parametrize(
     "function_id",
     (
-        "mobe.shell.impl.cli.commands.upgrade.commands:_pending_connector_count",
-        "mobe.shell.impl.cli.commands.common.daemon_stop:_observe_restart_process",
+        "mobe.cli.commands.upgrade.commands:_pending_connector_count",
+        "mobe.cli.commands.common.daemon_stop:_observe_restart_process",
     ),
 )
 def test_reviewer_mutations_fail_the_static_scan(
@@ -172,19 +172,19 @@ def test_reviewer_mutations_fail_the_static_scan(
     ("function_id", "scenario"),
     (
         (
-            "mobe.shell.impl.cli.commands.upgrade.commands:_pending_connector_count",
+            "mobe.cli.commands.upgrade.commands:_pending_connector_count",
             "not-reconciled",
         ),
         (
-            "mobe.shell.impl.cli.commands.common.daemon_stop:_observe_restart_process",
+            "mobe.cli.commands.common.daemon_stop:_observe_restart_process",
             "child-exited",
         ),
         (
-            "mobe.shell.impl.cli.commands.upgrade.commands:_follow_up_restore_confirmation",
+            "mobe.cli.commands.upgrade.commands:_follow_up_restore_confirmation",
             "not-reconciled",
         ),
         (
-            "mobe.daemon.impl.autoupdate.alert:run_self_check",
+            "mobe.core.app.autoupdate.alert:run_self_check",
             "reconciled",
         ),
     ),
@@ -246,11 +246,11 @@ def test_every_profiled_function_rejects_a_new_lazy_import_under_m2(
 @pytest.mark.parametrize(
     "function_id",
     (
-        "mobe.shell.impl.gui.apps:upgrade",
-        "mobe.shell.impl.cli.commands.upgrade.commands:_unpack_paired_gui",
-        "mobe.shell.impl.gui.apps:_unavailable",
-        "mobe.shell.impl.cli.commands.common.support:request_upgrade_steps",
-        "mobe.shell.impl.cli.output.errors:json_failure",
+        "mobe.gui.apps:upgrade",
+        "mobe.cli.commands.upgrade.commands:_unpack_paired_gui",
+        "mobe.gui.apps:_unavailable",
+        "mobe.cli.commands.common.support:request_upgrade_steps",
+        "mobe.cli.output.errors:json_failure",
     ),
     ids=(
         "paired-gui",
@@ -280,11 +280,11 @@ def test_true_root_mutations_fail_the_static_scan(
 @pytest.mark.parametrize(
     ("function_id", "scenario"),
     (
-        ("mobe.shell.impl.gui.apps:upgrade", "gui-present"),
-        ("mobe.shell.impl.cli.commands.upgrade.commands:_unpack_paired_gui", "gui-present"),
-        ("mobe.shell.impl.gui.apps:_unavailable", "gui-present"),
-        ("mobe.shell.impl.cli.commands.common.support:request_upgrade_steps", "steps-pending"),
-        ("mobe.shell.impl.cli.output.errors:json_failure", "child-exited"),
+        ("mobe.gui.apps:upgrade", "gui-present"),
+        ("mobe.cli.commands.upgrade.commands:_unpack_paired_gui", "gui-present"),
+        ("mobe.gui.apps:_unavailable", "gui-present"),
+        ("mobe.cli.commands.common.support:request_upgrade_steps", "steps-pending"),
+        ("mobe.cli.output.errors:json_failure", "child-exited"),
     ),
     ids=(
         "paired-gui",

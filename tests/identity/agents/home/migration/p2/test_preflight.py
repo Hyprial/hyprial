@@ -3,11 +3,11 @@
 from __future__ import annotations
 from pathlib import Path
 import pytest
-from mobe.identity.impl.agents.migration._base import (
+from mobe.core.domain.cells.kinds.agent.migration._base import (
     AgentHomeMigrationError,
     MigrationEntry,
 )
-from mobe.identity.impl.agents.migration.coordinator import (
+from mobe.core.domain.cells.kinds.agent.migration.coordinator import (
     AgentMigrationCoordinator,
     )
 

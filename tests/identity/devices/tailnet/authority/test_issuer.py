@@ -19,7 +19,7 @@ def test_local_execute_really_signs_csr_and_saves_received_without_active_commit
     from cryptography import x509
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.asymmetric import padding
-    from mobe.identity.impl.device.binding.jcs import canonical_bytes
+    from mobe.core.domain.cells.kinds.user.device.binding.jcs import canonical_bytes
     from hashlib import sha256
     context = LocalContext(tmp_path / "home")
     descriptor = context.provision()
@@ -42,7 +42,7 @@ def test_local_execute_really_signs_csr_and_saves_received_without_active_commit
 
 @pytest.mark.parametrize("point", ["caKey_DURABLE", "serverKey_DURABLE", "ca_DURABLE", "server_DURABLE", "MATERIAL_DURABLE"])
 def test_ca_initialization_interrupt_never_generates_a_replacement_ca(tmp_path, monkeypatch, point):
-    from mobe.identity.impl.device.tailnet.authority import issuer
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority import issuer
     context = LocalContext(tmp_path / "home")
 
     def interrupt(name):
@@ -98,7 +98,7 @@ def test_authority_ca_is_independent_per_tailnet_and_survives_a_new_facade(tmp_p
 
 @pytest.mark.parametrize("with_store", [False, True])
 def test_lost_material_cannot_reset_a_previously_trusted_authority_ca(tmp_path, monkeypatch, with_store):
-    from mobe.identity.impl.device.tailnet.authority import issuer
+    from mobe.core.domain.cells.kinds.user.device.tailnet.authority import issuer
     from .support import body, call
     context = LocalContext(tmp_path / "home")
     context.provision()

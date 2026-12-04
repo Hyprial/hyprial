@@ -17,9 +17,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.backend import source as backend_source
-from mobe.shell.impl.gui.errors import GuiError
+from mobe.gui import launcher
+from mobe.gui.backend import source as backend_source
+from mobe.gui.errors import GuiError
 from tests.shell.gui.backend import test_source_session as fixtures
 
 BOUND = 41234

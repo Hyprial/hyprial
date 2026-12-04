@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import AgentHomeError
+from mobe.core.domain.cells.kinds.agent import AgentHomeError
 from mobe.kernel.impl.manysys.fs import account, private_access
 
 from .lifecycle.support import (

@@ -20,8 +20,8 @@ from pathlib import Path
 from threading import RLock
 from unittest.mock import patch
 
-from mobe.daemon.impl.org.network import ipc
-from mobe.identity.impl.device import DeviceRecord, read_device_record, write_device_record
+from mobe.core.domain.cells.kinds.org.network import ipc
+from mobe.core.domain.cells.kinds.user.device import DeviceRecord, read_device_record, write_device_record
 from tests.support.tailnet_membership import FakeMembershipSidecar
 
 

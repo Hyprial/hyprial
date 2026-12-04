@@ -35,9 +35,9 @@ _CLEANUP = textwrap.dedent(
     from pathlib import Path
     import typer
 
-    from mobe.shell.impl.cli.commands.gui import commands
-    from mobe.shell.impl.gui import launcher, termination
-    from mobe.shell.impl.gui.errors import GuiError
+    from mobe.cli.commands.gui import commands
+    from mobe.gui import launcher, termination
+    from mobe.gui.errors import GuiError
 
     marker = Path(sys.argv[1])
     source, outcome = sys.argv[2], sys.argv[3]
@@ -140,7 +140,7 @@ _CAPABILITY = textwrap.dedent(
     import time
     from types import SimpleNamespace
     from mobe.kernel.impl.manysys.signals import termination as manysys_termination
-    from mobe.shell.impl.gui import termination
+    from mobe.gui import termination
 
     trigger = sys.argv[1]
     before = signal.getsignal(signal.SIGTERM)
@@ -191,10 +191,10 @@ def test_without_pthread_kill_a_shutdown_line_still_stops_cleanly(trigger: str) 
 
 
 _CLEANUP_NO_PTHREAD_KILL = _CLEANUP.replace(
-    "from mobe.shell.impl.gui import launcher, termination",
+    "from mobe.gui import launcher, termination",
     "from types import SimpleNamespace\n"
     "from mobe.kernel.impl.manysys.signals import termination as manysys_termination\n"
-    "from mobe.shell.impl.gui import launcher, termination",
+    "from mobe.gui import launcher, termination",
 ).replace(
     "termination._stdin_descriptor = lambda: read_fd",
     "termination._stdin_descriptor = lambda: read_fd\n"
@@ -218,7 +218,7 @@ def test_termination_guard_delegates_stdin_watcher_and_delivery_to_manysys(
 ) -> None:
     import signal
     import threading
-    from mobe.shell.impl.gui import termination
+    from mobe.gui import termination
 
     assert not hasattr(termination, "_StdinWatcher")
     assert not hasattr(termination, "_PTHREAD_KILL")
@@ -282,7 +282,7 @@ def test_seal_waits_for_an_in_flight_stdin_delivery(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import threading
-    from mobe.shell.impl.gui import termination
+    from mobe.gui import termination
 
     entered = threading.Event()
     started = threading.Event()

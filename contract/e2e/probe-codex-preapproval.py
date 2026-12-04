@@ -96,11 +96,11 @@ from _deepseek import (
 )
 
 sys.path.insert(0, str(ROOT / "src"))
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResultStatus
+from mobe.core.app.api import HarnessDelivery, HarnessResultStatus
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses import codex as codex_module
-from mobe.daemon.impl.harnesses.codex.client import CodexAppServerProcess
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.edge.adapters.harness import codex as codex_module
+from mobe.core.edge.adapters.harness.codex.client import CodexAppServerProcess
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
 CODEX = Path(os.environ.get("MOBE_CODEX_BIN") or shutil.which("codex") or "codex")
 

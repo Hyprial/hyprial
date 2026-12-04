@@ -5,18 +5,18 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.codex import (
+from mobe.core.edge.adapters.harness.codex import (
     CodexAgentHomeError,
     CodexAppServerClient,
     prepare_codex_runtime_roots,
     verify_codex_native_projection,
 )
-from mobe.identity.impl.agents.home.config import (
+from mobe.core.runtime.agent.home.config import (
     AgentConfig,
     build_native_projection,
     materialize_native_projection,
 )
-from mobe.identity.impl.agents.home.environment import (
+from mobe.core.runtime.agent.home.environment import (
     ChildEnvironmentLaunch,
     CompleteChildEnvironment,
 )

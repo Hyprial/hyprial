@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.agent_sdk import sdk_worker_command
+from mobe.core.edge.adapters.harness.agent_sdk import sdk_worker_command
 
 
 def test_bundled_sdk_needs_no_uv(monkeypatch, tmp_path):

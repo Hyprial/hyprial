@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.actor_custody import ActorHostCustody
+from mobe.core.app.actor_custody import ActorHostCustody
 
 
 class _Registry:

@@ -21,7 +21,7 @@ def ownerless(monkeypatch: pytest.MonkeyPatch):
 
 @pytest.fixture
 def open_wire(ownerless):
-    from mobe.daemon.impl.application.onboarding.bootstrap.wire import (
+    from mobe.core.app.application.onboarding.bootstrap.wire import (
         BootstrapWireHost,
     )
 

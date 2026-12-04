@@ -47,10 +47,10 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from tests.support.tailnet_daemon import membership_services
 from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 

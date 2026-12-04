@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
-from mobe.daemon.impl.adapters.lark import LarkBotInfo, LarkChatMember, LarkChatSummary, LarkInboundMessage, sync_identities
+from mobe.core.edge.adapters.platform.lark import LarkBotInfo, LarkChatMember, LarkChatSummary, LarkInboundMessage, sync_identities
 
 from ..support import (
     FakeCollectionGateway,
@@ -151,7 +151,7 @@ def test_sdk_events_carry_the_sender_union_id(tmp_path: Path) -> None:
 
     from lark_oapi import EventDispatcherHandler
 
-    from mobe.daemon.impl.adapters.lark import normalize_sdk_event
+    from mobe.core.edge.adapters.platform.lark import normalize_sdk_event
 
     captured: list[LarkInboundMessage] = []
     payload = {
@@ -199,7 +199,7 @@ def test_sdk_events_carry_the_sender_union_id(tmp_path: Path) -> None:
 
 
 def test_sdk_gateway_pages_chats_and_members_by_open_id() -> None:
-    from mobe.daemon.impl.adapters.lark import LarkSdkGateway
+    from mobe.core.edge.adapters.platform.lark import LarkSdkGateway
 
     chat_requests: list[object] = []
     member_requests: list[object] = []
@@ -258,7 +258,7 @@ def test_sdk_gateway_pages_chats_and_members_by_open_id() -> None:
 
 
 def test_sdk_gateway_bot_info_is_loud_on_failure() -> None:
-    from mobe.daemon.impl.adapters.lark import LarkSdkError, LarkSdkGateway
+    from mobe.core.edge.adapters.platform.lark import LarkSdkError, LarkSdkGateway
 
     def request_ok(request: object) -> SimpleNamespace:
         return SimpleNamespace(
@@ -290,7 +290,7 @@ def test_sdk_gateway_bot_info_is_loud_on_failure() -> None:
 
 
 def test_event_stream_registers_member_change_events_when_asked() -> None:
-    from mobe.daemon.impl.adapters.lark import LarkEventStream
+    from mobe.core.edge.adapters.platform.lark import LarkEventStream
 
     captured: dict[str, object] = {}
     seen: list[str] = []

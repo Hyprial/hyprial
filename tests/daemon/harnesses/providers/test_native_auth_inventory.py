@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import pytest
 
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError
 from tests.daemon.harnesses.providers.test_daemon_provider_login import (
     ACTOR, PAYLOAD, _files, _target, provider_app as provider_app,
@@ -109,7 +109,7 @@ def test_empty_file_and_symlink_remain_visible_without_reading_target(provider_a
 
 
 def test_http_import_list_replace_remove_uses_real_application(provider_app, tmp_path):
-    from mobe.shell.impl.request_http.server import RequestHttpServer
+    from mobe.core.edge.api.request_http.server import RequestHttpServer
     from tests.shell.request_http.test_agent_reference import _config, _fake_request_once, _post
 
     app = provider_app

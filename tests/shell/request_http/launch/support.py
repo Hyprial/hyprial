@@ -17,7 +17,7 @@ import urllib.parse
 
 import httpx
 
-from mobe.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 from tests.shell.request_http.rebind.support import OWNER, Gate, PhaseDaemon, gui_config, write_home
 
 ACTOR = f"user:{OWNER}"

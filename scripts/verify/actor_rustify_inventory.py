@@ -18,7 +18,7 @@ loads its modules when it runs).  Roots:
 - ``mcp``: ``mobe machine mcp`` entry (``daemon.impl.mcp.entry``).
 - ``worker``: harness child processes with their own ``main()``
   (lark worker entry, python worker, exec env socket, agent sdk worker).
-- ``cli``: ``mobe.shell.impl.cli.runtime.entry`` (one-shot command
+- ``cli``: ``mobe.cli.runtime.entry`` (one-shot command
   processes other than the daemon/mcp/worker entries).
 
 A module may list several roles; the label set is the honest static answer.
@@ -60,7 +60,7 @@ from pathlib import Path
 ENGINE_ABI_VERSION = 1
 SCHEMA = "actor-rustify-inventory-v2"
 
-ENGINE_PACKAGE = "mobe.kernel.impl.actor_runtime"
+ENGINE_PACKAGE = "mobe.core.engine"
 DEFAULT_OUTPUT = Path("docs/notes/actor-rustify-p1-2026-11-01/inventory.json")
 
 ROLE_ORDER = ("cli", "daemon", "worker", "mcp")
@@ -85,19 +85,19 @@ WATCHED_METHODS = frozenset(
 
 
 PROCESS_ROOTS: dict[str, tuple[str, ...]] = {
-    "cli": ("mobe.shell.impl.cli.runtime.entry",),
+    "cli": ("mobe.cli.runtime.entry",),
     "daemon": (
-        "mobe.shell.impl.cli.commands.daemon",
-        "mobe.shell.impl.daemon_wiring",
-        "mobe.daemon.impl.application",
+        "mobe.cli.commands.daemon",
+        "mobe.core.app.daemon_wiring",
+        "mobe.core.app.application",
     ),
     "worker": (
-        "mobe.daemon.impl.adapters.worker.entry",
-        "mobe.daemon.impl.adapters.lark.worker.entry",
-        "mobe.daemon.impl.harnesses.python_worker._python_worker",
-        "mobe.daemon.impl.harnesses.agent_sdk._agent_sdk_worker",
+        "mobe.core.edge.adapters.platform.worker.entry",
+        "mobe.core.edge.adapters.platform.lark.worker.entry",
+        "mobe.core.edge.adapters.harness.python_worker._python_worker",
+        "mobe.core.edge.adapters.harness.agent_sdk._agent_sdk_worker",
     ),
-    "mcp": ("mobe.daemon.impl.mcp.entry",),
+    "mcp": ("mobe.core.edge.api.mcp.entry",),
 }
 
 SITE_KINDS = (

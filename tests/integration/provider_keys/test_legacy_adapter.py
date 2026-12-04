@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import api, storage
+from mobe.core.edge.adapters.provider.provider_key_management import api, storage
 from mobe.kernel import ipc_errors
 from .flows import GRANT_ID, gui_flow
 from .support import ENV, GUI_SECRET, close_daemon, invoke, open_daemon, owner_daemon, refused

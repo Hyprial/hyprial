@@ -1,7 +1,7 @@
 """Catalog registration for the existing PAC GC preview."""
 
-from mobe.daemon.impl.pac.actors.gc import PacGc
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.domain.pac.actors.gc import PacGc
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from tests.daemon.ipc.contracts.agent.test_relations_specs import app as app
 
 
@@ -20,8 +20,8 @@ def test_real_empty_preview_has_a_registry_binding(app, tmp_path):
 
 
 def test_preview_with_database_advances_observation_without_destroying(app):
-    from mobe.daemon.impl.pac.graphs.reactor import NullSender
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.domain.pac.graphs.reactor import NullSender
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
     service = GraphWorkflowService(state_dir=app.state_dir, owner=app.owner, machine=app.node_id,
                                    sender=NullSender(), start_thread=False)
@@ -93,7 +93,7 @@ def test_real_socket_refuses_nonobject_before_unavailable(app):
 
     import pytest
     from mobe.kernel import RequestPortError, daemon_request, example_to_json, ipc_errors
-    from mobe.daemon.impl.request_catalog.pac_gc.examples import EXAMPLES
+    from mobe.core.edge.api.request_catalog.pac_gc.examples import EXAMPLES
     from tests.integration.service_connect.test_service_connect_integration import _IdleRuntime
 
     app.socket_path = Path('/tmp') / f'pac-gc-{uuid4().hex}.sock'
@@ -131,7 +131,7 @@ def test_real_socket_returns_populated_collector_without_deleting(app, tmp_path)
     from pathlib import Path
     from uuid import uuid4
 
-    from mobe.daemon.impl.pac.storage.store import PacGraphStore
+    from mobe.core.domain.pac.storage.store import PacGraphStore
     from mobe.kernel import daemon_request
     from tests.daemon.pac.lifecycle.test_pac_gc import (
         Application, Runtime, _close, _gc, _register_owned_worker, _service, _start_owned,

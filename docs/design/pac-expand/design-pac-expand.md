@@ -5,7 +5,7 @@ Owner: user-exp-improver. Requested by Allen (09-30): «pac 动态开节点的�
 ## 1. What exists today
 
 Implementation paths now live under
-`src/mobe/daemon/impl/pac/`: workflow contracts in `contracts/`, atomic
+`src/mobe/core/domain/pac/`: workflow contracts in `contracts/`, atomic
 publication in `workflows/expansion/`, writer dispatch in `graphs/authority/`,
 and managed Git effects in `actors/worktrees/`. Older short paths below are
 historical design references, not modules to recreate.

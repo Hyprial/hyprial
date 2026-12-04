@@ -8,17 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark import LarkSdkGateway
-from mobe.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError
-from mobe.daemon.impl.application import DaemonApplication, DaemonRequestError
-from mobe.daemon.impl.network.route_delivery import (
+from mobe.core.edge.adapters.platform.lark import LarkSdkGateway
+from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError
+from mobe.core.app.application import DaemonApplication, DaemonRequestError
+from mobe.core.edge.adapters.transport.network.route_delivery import (
     RouteDeliveryError,
     map_lark_send_error,
     resolve_gateway_routes,
 )
-from mobe.daemon.impl.inbox import AckResult, InboxMessage, SubmissionResult
+from mobe.core.domain.messaging.inbox import AckResult, InboxMessage, SubmissionResult
 from mobe.kernel import ChannelConfiguration
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 
 class FakeChatGateway:

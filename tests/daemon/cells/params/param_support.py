@@ -5,9 +5,9 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellMember, CellScope
-from mobe.daemon.impl.cells.params import CellParamSnapshot, ParamSource
-from mobe.daemon.impl.cells.ports import CellIndex
+from mobe.core.domain.cells.model import Cell, CellBinding, CellMember, CellScope
+from mobe.core.domain.cells.params import CellParamSnapshot, ParamSource
+from mobe.core.domain.cells.ports import CellIndex
 from mobe.kernel import keyed_cell_id, subject_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, MALLORY, uid_for
 

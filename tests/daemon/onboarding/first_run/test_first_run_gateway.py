@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.onboarding.first_run import FirstRunStore
+from mobe.core.app.onboarding.first_run import FirstRunStore
 from mobe.identity import (
     OnboardingSubject,
     read_identity_snapshot,

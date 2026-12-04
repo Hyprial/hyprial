@@ -15,10 +15,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.composition.cells import cell_runtime
-from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
-from mobe.daemon.impl.org.cell_actor import org_cell_actors
-from mobe.daemon.impl.org.network.ipc import (
+from mobe.core.app.composition.cells import cell_runtime
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
+from mobe.core.domain.cells.kinds.org.cell_actor import org_cell_actors
+from mobe.core.domain.cells.kinds.org.network.ipc import (
     _build_service,
     ipc_org_create,
     ipc_org_delete,
@@ -26,9 +26,9 @@ from mobe.daemon.impl.org.network.ipc import (
     ipc_org_network,
     ipc_org_repair,
 )
-from mobe.daemon.impl.org.network.state import begin_org_create
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.request_catalog.registry import _build_registry
+from mobe.core.domain.cells.kinds.org.network.state import begin_org_create
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.api.request_catalog.registry import _build_registry
 from mobe.identity import ORG_META_DOC
 from mobe.kernel import DaemonRequestError, ipc_errors, keyed_cell_id
 

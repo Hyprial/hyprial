@@ -36,12 +36,12 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
-from mobe.daemon.impl.conversations import SegmentStore
-from mobe.daemon.impl.conversations.document import SWEEP_S
-from mobe.daemon.impl.conversations.keys import direct_key
-from mobe.daemon.impl.delivery.ports import SOURCE_INBOX
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.app.composition.conversations import compose_conversation_recorder
+from mobe.core.domain.messaging.conversations import SegmentStore
+from mobe.core.domain.messaging.conversations.document import SWEEP_S
+from mobe.core.domain.messaging.conversations.keys import direct_key
+from mobe.core.domain.messaging.delivery.ports import SOURCE_INBOX
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from tests.daemon.conversations.document.document_support import caller, cell_of, ids
 from tests.daemon.conversations.two_node.support import (
     NODE_A,

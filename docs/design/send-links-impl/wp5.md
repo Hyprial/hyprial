@@ -4,7 +4,7 @@
 - 段：设计（claude / claude-opus-5-5）
 - 分支：`wp5/send-links`，base `refactor/org-structure-constrain`（WP0、WP1、WP7 已合；集成分支已有裁定 63）
 - 依据：[design-send-links-2026-10-14.md](../design-send-links-2026-10-14.md) §4.4、§4.5、§7、§8.1、§8.2、§11、§14；本目录 README 裁定 1–63（本包受约束：11、12、19、26、31、37、38、41、43、45、51、53–63）
-- 缝：`src/mobe/daemon/impl/links/ports.py`（`SettleHint`、`IPC_MESSAGE_READ_BODY`、`IPC_MESSAGE_SETTLE_HINT`、`LinkGate.settle_hint`）。⛔ 任何子包都不改此文件。
+- 缝：`src/mobe/core/app/links/ports.py`（`SettleHint`、`IPC_MESSAGE_READ_BODY`、`IPC_MESSAGE_SETTLE_HINT`、`LinkGate.settle_hint`）。⛔ 任何子包都不改此文件。
 - 文件组：本文（总览、WP5-A、WP5-D）；[wp5c.md](wp5c.md)（WP5-C：pi、codex、claude 三个 interactive 载体）；[wp5b.md](wp5b.md)（WP5-B：interactive codex 的 thread-scoped MCP，裁定 57）。
 
 ## 结论
@@ -158,8 +158,8 @@ application/actors/sessions/turns.py（turn IPC 端；不 import contract.py，�
 pi / codex / claude 适配（WP5-C）
 ```
 
-- `contract.py` 只许 import：标准库、`mobe.kernel`、`mobe.daemon.impl.links.ports`、`mobe.daemon.impl.inbox.contracts.api`、`mobe.daemon.impl.inbox.contracts.summary`（WP3-A）。G1 机检。
-- `inbox/contracts/settlement.py` 只许 import：标准库、`mobe.kernel`、`mobe.daemon.impl.links.ports`、`mobe.daemon.impl.inbox.contracts.api`。G1 机检。
+- `contract.py` 只许 import：标准库、`mobe.kernel`、`mobe.core.app.links.ports`、`mobe.core.domain.messaging.inbox.contracts.api`、`mobe.core.domain.messaging.inbox.contracts.summary`（WP3-A）。G1 机检。
+- `inbox/contracts/settlement.py` 只许 import：标准库、`mobe.kernel`、`mobe.core.app.links.ports`、`mobe.core.domain.messaging.inbox.contracts.api`。G1 机检。
 - 反方向：`links/`、`inbox/`、`application/` 不 import `harnesses.carrier`（G2）。消息权威入口不依赖载体目录。
 - harness 名：`contract.py`、`inbox/contracts/settlement.py`、`turns.py` 中不得出现 `pi_interactive`、`codex_interactive`、`claude_interactive`、`claude-channel` 等任何 runtime 或 harness 名（G7）。具体 runtime 名、启动参数、MCP 配置、hook 信号格式只属于各自适配器或 composition。
 - 层：全部在 daemon 域；kernel、identity、biz 不改；shell 只在 WP5-C/D 改两处文字与一处参数透传，且只用 `mobe.daemon` 公共面（G6）。
@@ -385,7 +385,7 @@ WP7 I2 用闭区间 `[turn.started.startedAtMs, turn.completed.endedAtMs]` 收 `
 
 - `inbox/links/io.py`：`InboxDeliveryIoAdapter.deliver(*, effect_id, sender, target, conversation_id, text, summary: str, expires_at_ms=None)`，`summary` 必填关键字，进入 `InboxMessage(..., summary=check_summary(summary, required=True))`。`user:` 目标走 `_deliver_to_user`，先校验 summary，DM 路径不变（裁定 37）。新增 `@staticmethod derive_summary(text) -> str`（即 `summary_from_text(text)`）。
 - `NotificationSender.send`（`pac/graphs/reactor.py` 的 Protocol）加必填 `summary: str`。`DaemonPacNotificationSender.send`、`WorkflowSender.send` 透传；`send_workflow_request` 远端路径不带 summary（跨节点协议不改），由接收节点 `dispatch/remote/__init__.py:748` 的 `deliver` 用 `derive_summary(text)` 生成。
-- shell `_WorkflowNotificationSender.send` 只透传收到的 summary；若须派生，只用 `mobe.daemon` 公共导出的 `summary_from_text`。⛔ shell 不 import `mobe.daemon.impl`（G6）。
+- shell `_WorkflowNotificationSender.send` 只透传收到的 summary；若须派生，只用 `mobe.daemon` 公共导出的 `summary_from_text`。⛔ shell 不 import `mobe.core.app`（G6）。
 - 调用点（用最终发送的文本派生，同一 idempotency key 重发时 summary 相同）：`reactor.py:483`、`reactor.py:954`、`authority/__init__.py:897`、`operations.py:55`（rework 后缀之后再派生）、`routines.py:79`、`dispatch/remote/__init__.py:748`。
 
 ## 7. 测试清单（WP5-A、WP5-D；WP5-C 见 wp5c §6，WP5-B 见 wp5b §3）
@@ -490,7 +490,7 @@ R3（pi）、R4（codex）在 wp5c §5。
 | S3 | `test_pac_senders_pass_a_deterministic_summary` | 规划发送与 `resend_undelivered` 对同一 `(event_id, edge)` 的 summary 相同且等于 `summary_from_text(text)`；`DaemonPacNotificationSender` 原样透传 | `TypeError` |
 | S4 | `test_routine_and_remote_paths_pass_summary` | routines 投递与 `dispatch/remote` offer 投递的 inbox 行 summary 非空 | `AssertionError`：None |
 | S5 | `test_user_target_keeps_the_dm_path` | `user:` 目标走 `deliver_user`，不写 inbox 行；summary 仍校验 | 校验部分同 S1 |
-| G6 | `test_shell_workflow_sender_uses_public_face` | AST：`shell/impl/cli/commands/workflow/control.py` 不 import `mobe.daemon.impl` | 守护 |
+| G6 | `test_shell_workflow_sender_uses_public_face` | AST：`shell/impl/cli/commands/workflow/control.py` 不 import `mobe.core.app` | 守护 |
 
 ### 7.8 需改写或删除的现有测试（WP5-A）
 
@@ -512,21 +512,21 @@ R3（pi）、R4（codex）在 wp5c §5。
 5. `uv run --no-project --python 3.12 python scripts/ci/check_structural_limits.py` 与 `… check_module_boundaries.py` 输出 `"violations": []`；`uv run ruff check .` 输出 `All checks passed!`。
 6. WP5-A 以下 grep **无输出**：
    - `grep -rn "_reply_and_ack\|mobe-agent-sdk-reply\|_reply_already_answered\|_reply_already_settled\|_pending_reply_results" src/mobe`
-   - `grep -rn '"message.reply"' src/mobe/daemon/impl/runtime src/mobe/daemon/impl/harnesses/carrier`
-   - `grep -rn "CARRIER_RUNTIMES\|claude_interactive\|pi_interactive\|codex_interactive" src/mobe/daemon/impl/harnesses/carrier/contract.py src/mobe/daemon/impl/inbox/contracts/settlement.py src/mobe/daemon/impl/application/actors/sessions/turns.py`
+   - `grep -rn '"message.reply"' src/mobe/core/app/runtime src/mobe/core/runtime/harness/carrier`
+   - `grep -rn "CARRIER_RUNTIMES\|claude_interactive\|pi_interactive\|codex_interactive" src/mobe/core/runtime/harness/carrier/contract.py src/mobe/core/domain/messaging/inbox/contracts/settlement.py src/mobe/core/app/application/actors/sessions/turns.py`
    - `grep -rn "turn reports require the current claude_interactive session" src/mobe`
-   - `grep -rn "harnesses.carrier" src/mobe/daemon/impl/links src/mobe/daemon/impl/inbox src/mobe/daemon/impl/application`
-   - `git diff --name-only <base>..HEAD -- src/mobe/daemon/impl/links src/mobe/kernel src/mobe/biz src/mobe/shell src/mobe/daemon/impl/harnesses/pi src/mobe/daemon/impl/harnesses/codex src/mobe/daemon/impl/mcp src/mobe/daemon/impl/application/wiring/transport.py`
+   - `grep -rn "harnesses.carrier" src/mobe/core/app/links src/mobe/core/domain/messaging/inbox src/mobe/core/app/application`
+   - `git diff --name-only <base>..HEAD -- src/mobe/core/app/links src/mobe/kernel src/mobe/biz src/mobe/shell src/mobe/core/edge/adapters/harness/pi src/mobe/core/edge/adapters/harness/codex src/mobe/core/edge/api/mcp src/mobe/core/app/application/wiring/transport.py`
 7. WP5-A 以下 grep **恰有输出**：
-   - `grep -c "def _answer_hook_request\|def _answer_mechanism_result" src/mobe/daemon/impl/runtime/forwards.py` → `2`
-   - `grep -c "_settle_mechanism_answer(" src/mobe/daemon/impl/runtime/results.py` → `3`（一处定义、两处调用）
-   - `grep -c "fetched_at_ms IS NULL" src/mobe/daemon/impl/inbox/service/projection.py` 与 `…/inbox/authority/read.py` → 各 ≥ 1，且同文件 `grep -c "s.terminal = 0 AND s.next_attempt_ms <= ?"` ≥ 1
-   - `grep -n "completed_turn" src/mobe/daemon/impl/inbox/contracts/ports.py` → 1 行
-   - `grep -n "def settle_hint_for" src/mobe/daemon/impl/inbox/contracts/settlement.py` → 1 行；`grep -c "settle_hint_for" src/mobe/daemon/impl/application/messaging/inbox_surface/queries.py src/mobe/daemon/impl/runtime/results.py` 两文件各 ≥ 1
-   - `grep -n "_publish_lock" src/mobe/daemon/impl/hooks/service.py` → ≥ 2 行（定义与使用）
+   - `grep -c "def _answer_hook_request\|def _answer_mechanism_result" src/mobe/core/app/runtime/forwards.py` → `2`
+   - `grep -c "_settle_mechanism_answer(" src/mobe/core/app/runtime/results.py` → `3`（一处定义、两处调用）
+   - `grep -c "fetched_at_ms IS NULL" src/mobe/core/domain/messaging/inbox/service/projection.py` 与 `…/inbox/authority/read.py` → 各 ≥ 1，且同文件 `grep -c "s.terminal = 0 AND s.next_attempt_ms <= ?"` ≥ 1
+   - `grep -n "completed_turn" src/mobe/core/domain/messaging/inbox/contracts/ports.py` → 1 行
+   - `grep -n "def settle_hint_for" src/mobe/core/domain/messaging/inbox/contracts/settlement.py` → 1 行；`grep -c "settle_hint_for" src/mobe/core/app/application/messaging/inbox_surface/queries.py src/mobe/core/app/runtime/results.py` 两文件各 ≥ 1
+   - `grep -n "_publish_lock" src/mobe/core/app/hooks/service.py` → ≥ 2 行（定义与使用）
    - `grep -c '"operation": "fetch_pending"' tests/inbox_authority_exemptions.json` 比 base 多 2
-8. WP5-D：`grep -n "summary: str" src/mobe/daemon/impl/inbox/links/io.py` 位于 `def deliver(` 参数内；`wc -l < src/mobe/daemon/impl/dispatch/remote/__init__.py` ≤ 1000；`git diff <base>..HEAD -- src/mobe/daemon/impl/dispatch/remote/__init__.py | grep -c '^+[^+]'` → `1`；`grep -rn "mobe.daemon.impl" src/mobe/shell/impl/cli/commands/workflow/control.py` 无输出。
-9. 预算：`wc -l` 满足 §1.4/§1.5；`find src/mobe/daemon/impl/harnesses/carrier -maxdepth 1 -type f | wc -l` → 4；`find src/mobe/daemon/impl/inbox/contracts -maxdepth 1 -type f | wc -l` → 5；`find src/mobe/daemon/impl/application/actors/sessions -maxdepth 1 -type f | wc -l` → 4。
+8. WP5-D：`grep -n "summary: str" src/mobe/core/domain/messaging/inbox/links/io.py` 位于 `def deliver(` 参数内；`wc -l < src/mobe/core/domain/messaging/dispatch/remote/__init__.py` ≤ 1000；`git diff <base>..HEAD -- src/mobe/core/domain/messaging/dispatch/remote/__init__.py | grep -c '^+[^+]'` → `1`；`grep -rn "mobe.core.app" src/mobe/cli/commands/workflow/control.py` 无输出。
+9. 预算：`wc -l` 满足 §1.4/§1.5；`find src/mobe/core/runtime/harness/carrier -maxdepth 1 -type f | wc -l` → 4；`find src/mobe/core/domain/messaging/inbox/contracts -maxdepth 1 -type f | wc -l` → 5；`find src/mobe/core/app/application/actors/sessions -maxdepth 1 -type f | wc -l` → 4。
 10. 先红证据：测试提交早于实现提交；在测试提交上跑第 1、2 条，失败形状与 §7 一致（守护除外）；M1/M3 按 §7.4 的三段提交顺序取证。
 11. PR 正文含 `Contract-Impact:` 与 `Skill-Impact:`（§10），`scripts/verify/check_contract_impact.py` 通过；列出净增的 authority 豁免条目与理由。
 
@@ -582,7 +582,7 @@ R3（pi）、R4（codex）在 wp5c §5。
 评审 9 条阻断的事实依据均已对代码复核成立，无驳回项。以下为并入时需集成者知悉或裁定的点；正文按现行裁定与本节的落地方式写。
 
 1. **B1 依据的提交号已过期**：评审引用 WP3-A `4eb154e1a`；当前 `wp3/send-links` 为 `b616e4a58`，`queries.py:448–450` 仍对单条调用 `fetch_pending`，结论不变。
-2. **B4 的 turn 开始信号**：正文用 Claude Code `UserPromptSubmit` hook 调用现有 `mobe.biz.impl.turn_pulse`（只换 `--signal-dir`），不改 biz。channel 推送触发的模型 turn 是否触发 `UserPromptSubmit` 为 UNKNOWN；正文以 `harness_read` 同步补报 start 兜底（wp5c §4），真实 TUI 联测 BLOCKED-on-WP8。若集成者要求更强的开始信号，需另改 hook 配置或 biz 模块。
+2. **B4 的 turn 开始信号**：正文用 Claude Code `UserPromptSubmit` hook 调用现有 `mobe.core.app.turn_pulse`（只换 `--signal-dir`），不改 biz。channel 推送触发的模型 turn 是否触发 `UserPromptSubmit` 为 UNKNOWN；正文以 `harness_read` 同步补报 start 兜底（wp5c §4），真实 TUI 联测 BLOCKED-on-WP8。若集成者要求更强的开始信号，需另改 hook 配置或 biz 模块。
 3. **B7 第 4 点对 pi 的「进程恢复保留未确认报告」**：pi 扩展没有 durable 存储；扩展进程重启即重新注册、得到新 sessionRef，旧报告必被 fence 拒绝（`SESSION_SUPERSEDED`/`STALE_SESSION`），持久化后也只能丢弃。正文规定 pi 在进程内保留并重试，扩展重启时的丢失在 R3/P10 明确记录，不冒充 headless 保证。若集成者仍要求持久：pi 在会话状态目录写 `turn-reports.json`，重启后对新会话不重放、只记诊断（改动约 +40 行 TS 与一条测试）。
 4. **B6 的身份判定依赖裁定 63**：保留名注册守卫在 WP4 返工 2 中；守卫合入前，任何人可注册 `_turn-hooks` 名伪造 hook 请求。正文把 WP4 返工 2 列为 WP5-A 的合入前置（§1.1）。
 5. **B5 去掉 runtime 白名单后的副作用**：`_record_interactive_turn_reports` 的计数从只记 claude 扩到所有 interactive 会话；`top` 的显示仍只对 claude（非目标，不改）。无冲突，仅告知。

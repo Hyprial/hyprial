@@ -7,9 +7,9 @@ Evidence/baseline: read-only source verification at feat/pac-expand-v2 HEAD cea1
 Approved scope unchanged: frozen parent/child graphs; one plan completion binds one child beneath an existing placeholder; org ceilings only tighten; optional per-execute-node worktrees; child failure applies the parent's failure policy. No nested expansion, generation-2 replanning, automatic push/PR or adoption of borrowed workers.
 
 Exact path abbreviations used below:
- P = src/mobe/daemon/impl/pac
- A = src/mobe/daemon/impl/application
- D = src/mobe/daemon/impl/dispatch
+ P = src/mobe/core/domain/pac
+ A = src/mobe/core/app/application
+ D = src/mobe/core/domain/messaging/dispatch
  T = tests/daemon/pac
  Expanding these prefixes yields each exact owned path or file:line reference; braces enumerate files, not ownership globs.
 
@@ -161,7 +161,7 @@ R27 AUTHOR IDENTITY. graphs.py:63–90 compares resolved spec digest for parent 
 Start cea1475ca03908ecead402148de7afecaf5b67f0, product base e43b3131afbd7d4bd6cec156b897f29fdc013ba3/schema17. Make one testable conventional contracts-first commit; record actual SHA BASE_CONTRACTS in every brief. No invented future SHA: no worker starts before commit exists; all four separate worktrees fork exactly it. S2 migration explicitly v17->v18 on BASE_CONTRACTS. Re-audit base changes.
 
 Exclusive prerequisite files:
- src/mobe/identity/impl/pac_errors.py
+ src/mobe/core/app/pac_errors.py
  src/mobe/identity/interface.py
  src/mobe/kernel/impl/contracts/daemon/lifecycle_budgets.py
  src/mobe/kernel/interface.py
@@ -299,10 +299,10 @@ S3 GIT EFFECTS
 S4 SURFACES
  Goal CLI/MCP/human output/overview against frozen mocked IPC.
  EXACT OWNED:
- src/mobe/shell/impl/cli/commands/routines/workflow.py
- src/mobe/shell/impl/cli/commands/routines/workflow_expansion.py (new helper)
- src/mobe/shell/impl/cli/commands/observe/overview.py
- src/mobe/daemon/impl/mcp/server.py
+ src/mobe/cli/commands/routines/workflow.py
+ src/mobe/cli/commands/routines/workflow_expansion.py (new helper)
+ src/mobe/cli/commands/observe/overview.py
+ src/mobe/core/edge/api/mcp/server.py
  P/views/overview.py
  P/views/overview_page.html
  NEW tests/shell/cli/workflows/expansion/__init__.py
@@ -391,7 +391,7 @@ Exact production integration files (plus necessary amendments to already-merged 
  P/actors/daemon.py
  A/workflows.py
  A/wiring/services.py
- src/mobe/daemon/impl/ipc/router.py
+ src/mobe/core/edge/api/ipc/router.py
  D/remote/__init__.py
  D/remote/wire.py
  D/remote/expansion.py (new custody/preview helper shell)

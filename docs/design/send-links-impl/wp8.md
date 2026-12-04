@@ -96,7 +96,7 @@ WP8 做四件事，按此顺序：
 
 - 文档与契约：§0 表 49 条的 `contract/` 落点；skill 与 MCP 工具说明。
 - 测试：t11 分类修复；`test_send_links_contract.py`；E2E 清单与 CI 接线测试的更新；skill 内容测试。
-- 契约适配器：`src/mobe/daemon/impl/ipc/wire.py` 新用例处理器与 `autoReply` 键改名；`ReceiveResult.auto_reply` 改名 `reply_owed`（2 个文件各 1 行）。这是契约跑者的适配层，不改产品行为。
+- 契约适配器：`src/mobe/core/edge/api/ipc/wire.py` 新用例处理器与 `autoReply` 键改名；`ReceiveResult.auto_reply` 改名 `reply_owed`（2 个文件各 1 行）。这是契约跑者的适配层，不改产品行为。
 - 两条 E2E 场景与跑者。
 - 合 dev 就绪清单（§5）。
 
@@ -119,8 +119,8 @@ WP8 做四件事，按此顺序：
 | `contract/wire/golden/transport-inbox.json` | 33 | 加 WG-030–WG-035、WG-037 | ≤ 45 |
 | `contract/wire/golden/validate.py` | 117 | 新规则：agent 发出的 request/reply/event 夹具必须带 ≤512 字节的 summary，负例夹具以 `fixture_id` 白名单列出 | ≤ 150 |
 | `contract/wire/golden/README.md` | 37 | 用例数改为实测数 | ≤ 40 |
-| `src/mobe/daemon/impl/ipc/wire.py` | 584 | `_WG_030`–`_WG_037`；`autoReply` → `replyOwed` | ≤ 800 |
-| `src/mobe/daemon/impl/inbox/contracts/api.py`、`inbox/service/delivery/receive.py` | 334、365 | `auto_reply` → `reply_owed` | 不变 |
+| `src/mobe/core/edge/api/ipc/wire.py` | 584 | `_WG_030`–`_WG_037`；`autoReply` → `replyOwed` | ≤ 800 |
+| `src/mobe/core/domain/messaging/inbox/contracts/api.py`、`inbox/service/delivery/receive.py` | 334、365 | `auto_reply` → `reply_owed` | 不变 |
 | `contract/wire/message-sender-auth.md`、`trajectory.md` | 56、118 | summary 参数；两新方法身份规则；interactive turn 事件 | ≤ 80、≤ 140 |
 | `contract/mcp-tools/README.md`、`pi-receipts.md` | 10、62 | `harness_read_body`、summary | ≤ 20、≤ 75 |
 | `contract/inbox-watch/README.md` | 99 | pending 行为 summary 不含正文 | ≤ 110 |
@@ -138,13 +138,13 @@ WP8 做四件事，按此顺序：
 | `src/mobe/skills/mobe-ops/SKILL.md` | 324 | 发送章节重写 | ≤ 390 |
 | `.agents/skills/mobe-workflow/SKILL.md` | 308 | 三节改写 | ≤ 335 |
 | `.agents/skills/mobe-e2e/SKILL.md` | 359 | 场景表两行 | ≤ 365 |
-| `src/mobe/daemon/impl/squire/SKILL-template.md` 与 `docs/domains/squire/SKILL-template.md` | 275、275 | send 示例补 `--summary`；两份逐字相同 | ≤ 285 |
-| `src/mobe/daemon/impl/harnesses/capabilities.py`、`src/mobe/daemon/impl/application/messaging/inbox_surface/send.py` | 现各有一处含 `auto-reply` 的注释（167、400 行） | 只删注释行（§5.3） | 各不增 |
-| `src/mobe/daemon/impl/mcp/server.py` | 611 | 只改 `harness_send`、`harness_reply`、`harness_read` 的 description 字符串 | ≤ 625 |
-| `src/mobe/daemon/impl/harnesses/pi/resources/pi_mobe.ts` | 254 | 同名工具 description 对等 | ≤ 262 |
+| `src/mobe/core/app/squire/SKILL-template.md` 与 `docs/domains/squire/SKILL-template.md` | 275、275 | send 示例补 `--summary`；两份逐字相同 | ≤ 285 |
+| `src/mobe/core/runtime/harness/capabilities.py`、`src/mobe/core/app/application/messaging/inbox_surface/send.py` | 现各有一处含 `auto-reply` 的注释（167、400 行） | 只删注释行（§5.3） | 各不增 |
+| `src/mobe/core/edge/api/mcp/server.py` | 611 | 只改 `harness_send`、`harness_reply`、`harness_read` 的 description 字符串 | ≤ 625 |
+| `src/mobe/core/edge/adapters/harness/pi/resources/pi_mobe.ts` | 254 | 同名工具 description 对等 | ≤ 262 |
 | `docs/evidence/org-structure-constrain-2026-10-14/wp8/` | 新 | 先红、门禁、E2E 输出、blocked.txt | WORM，只追加 |
 
-7 文件门：`tests/tooling/contracts/` 4 → 5；`tests/shell/skills/` 2 → 3；`src/mobe/skills/mobe-ops/` 不变；`contract/` 只受 1000 行门，不计目录文件数（AGENTS.md）。`src/mobe/daemon/impl/ipc/` 已满 7，只改不增。
+7 文件门：`tests/tooling/contracts/` 4 → 5；`tests/shell/skills/` 2 → 3；`src/mobe/skills/mobe-ops/` 不变；`contract/` 只受 1000 行门，不计目录文件数（AGENTS.md）。`src/mobe/core/edge/api/ipc/` 已满 7，只改不增。
 
 ## 2. skill 更新
 
@@ -359,7 +359,7 @@ Preconditions（写进 `26-send-links.md`）：时间预算 E26-02 为 10 s、E2
    `PYTHONPATH=src:. uv run --extra test python -c "from tests.integration.native_harnesses.test_native_resident_tripwires import resident_offenders; from tests.shell.login.device.support import _FORBIDDEN,_SRC_ROOT; [print(p.relative_to(_SRC_ROOT/'mobe')) for p in sorted(resident_offenders(_SRC_ROOT,_FORBIDDEN))]"`
    修后该命令无输出；登记的说明串写来源包（例如 `new-module: send-links WP2 link engine`）。先红证据为修复前该命令与 t11 的失败输出。
 3. 退役名检查（全部无输出）：
-   `git grep -n "mobe-agent-sdk-reply:\|harness.reply.deferred\|harness.reply.already_answered\|reply_lost\|E2E_PERMISSIVE\|E2EPermissiveLinkGate\|sends your final reply back\|your final reply is sent back\|auto-reply" -- src contract scripts`（`contract/wire/send-links.*` 的「已退役」节除外，用 `':!contract/wire/send-links.*'` 排除）。本分支 HEAD（2026-10-15）实测命中 9 处、6 个文件：`src/mobe/daemon/impl/harnesses/pi/resources/pi_harness_attach.ts:233`、`src/mobe/shell/impl/cli/commands/agent/runtime/sessions.py:163`（两处提示词短语）；`src/mobe/daemon/impl/harnesses/capabilities.py:167`、`src/mobe/daemon/impl/application/messaging/inbox_surface/send.py:400`（两处注释）；`contract/e2e/run-pi-interactive-attach-manual.py:16,353`（2 处）；`contract/e2e/run-resident-providers.py:353,363,365`（3 处）。分工：
+   `git grep -n "mobe-agent-sdk-reply:\|harness.reply.deferred\|harness.reply.already_answered\|reply_lost\|E2E_PERMISSIVE\|E2EPermissiveLinkGate\|sends your final reply back\|your final reply is sent back\|auto-reply" -- src contract scripts`（`contract/wire/send-links.*` 的「已退役」节除外，用 `':!contract/wire/send-links.*'` 排除）。本分支 HEAD（2026-10-15）实测命中 9 处、6 个文件：`src/mobe/core/edge/adapters/harness/pi/resources/pi_harness_attach.ts:233`、`src/mobe/cli/commands/agent/runtime/sessions.py:163`（两处提示词短语）；`src/mobe/core/runtime/harness/capabilities.py:167`、`src/mobe/core/app/application/messaging/inbox_surface/send.py:400`（两处注释）；`contract/e2e/run-pi-interactive-attach-manual.py:16,353`（2 处）；`contract/e2e/run-resident-providers.py:353,363,365`（3 处）。分工：
    - 提示词两处由 WP5-C pi 消除（wp5c.md §2 G5）。已核：集成分支 `refactor/org-structure-constrain` 上 `sessions.py` 与 `pi_harness_attach.ts` 已无这两句（集成分支 `src` 内只剩 `capabilities.py:167`、`send.py:400` 两处命中），本分支命中是因为尚未并入集成分支最新；WP8 从合入后的集成头重拉分支后自然消失。若实施时仍命中，属前置不满足，报集成者，不由 WP8 改。
    - `capabilities.py:167` 与 `send.py:400` 的两处注释由 WP8 删除（仅注释行，先红为本条 grep 的对应行，随证据提交）；§7.8 的 `src/` 白名单相应加这两个文件，owner 为 WP8。
    - `contract/e2e` 两个跑者由 WP8 在 §3.6 改（前者的 auto-reply 断言与标签、后者的旧前缀匹配）。
@@ -397,7 +397,7 @@ Preconditions（写进 `26-send-links.md`）：时间预算 E26-02 为 10 s、E2
 | K5 | `test_top_fields_match_ports` | `topFields == [TOP_FIELD_*]` | 同上 |
 | K6 | `test_hook_events_are_kernel_event_names` | `hookEvents ⊆ kernel EVENT_NAMES`；含 `EVENT_LINK_MINTED/RECLAIMED` | 同上 |
 | K7 | `test_reserved_names_match_kernel_and_registry_text` | `set(reservedActorNames) == RESERVED_AGENT_ACTOR_NAMES`；对 `agent.create` 的登记路径以保留名调用得到的错误文本含 `reservedNameText` | 同上 |
-| K8 | `test_link_log_events_are_closed_both_ways` | 收集规则：用 `ast` 只取 `src/mobe/daemon/impl/{links,composition,application/messaging/inbox_surface}` 中 `_log`/logger 调用的事件名实参（字符串字面量），不扫全文件字面量，并排除 `hookEvents` 与 IPC 方法名（`ports.py` 的 hook 事件常量与 `link.*` IPC 名都不是日志事件）；所得 `link.*` 集合等于 `logEvents` 中 `link.*` 子集；`harness.settle.deferred`、`harness.mechanism_answer.deferred`、`harness.stranded_sweep_deferred`、`message.settle_hint.invalid` 在源码中存在 | 同上 |
+| K8 | `test_link_log_events_are_closed_both_ways` | 收集规则：用 `ast` 只取 `src/mobe/core/app/{links,composition,application/messaging/inbox_surface}` 中 `_log`/logger 调用的事件名实参（字符串字面量），不扫全文件字面量，并排除 `hookEvents` 与 IPC 方法名（`ports.py` 的 hook 事件常量与 `link.*` IPC 名都不是日志事件）；所得 `link.*` 集合等于 `logEvents` 中 `link.*` 子集；`harness.settle.deferred`、`harness.mechanism_answer.deferred`、`harness.stranded_sweep_deferred`、`message.settle_hint.invalid` 在源码中存在 | 同上 |
 | K9 | `test_summary_limit_matches_ports` | `summaryMaxBytes == SUMMARY_MAX_BYTES`；`summaryRequiredDataKeys == list(SUMMARY_REQUIRED_DATA_KEYS)` | 同上 |
 | K10 | `test_retired_names_are_gone_from_src_and_contract` | `retired` 与 `retiredPromptPhrases` 的每个串在 `src/` 下 `git grep -F` 无命中；在 `contract/` 下只命中 `contract/wire/send-links.*` | 基线上 `pi_harness_attach.ts`、`sessions.py` 命中（若 WP5-C/B 已消除，则以 `contract/e2e/run-resident-providers.py` 的旧前缀命中为先红） |
 | K11 | `test_mechanism_reply_prefixes_exist` | 两个前缀在源码中各有恰一处定义 | 同上 |

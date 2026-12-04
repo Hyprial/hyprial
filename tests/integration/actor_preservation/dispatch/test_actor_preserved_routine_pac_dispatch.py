@@ -12,12 +12,12 @@ from pathlib import Path
 import pytest
 
 from mobe.identity import PacError
-from mobe.daemon.impl.pac.graphs.edits import add_node, create_graph
-from mobe.daemon.impl.pac.graphs.reactor import PacReactor
-from mobe.daemon.impl.pac.graphs.reactor import NullSender
-from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
-from mobe.biz.impl.routine.execution.pac_dispatch import (
+from mobe.core.domain.pac.graphs.edits import add_node, create_graph
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.routine.execution.pac_dispatch import (
     STATE_RUNNING,
     PacRoutineDispatch,
     )
@@ -26,10 +26,10 @@ from mobe.kernel import WORK_NODE
 from mobe.kernel import STATE_ESCALATED
 from mobe.kernel import STATE_DONE
 from mobe.kernel import DEADLINE_NODE
-from mobe.biz.impl.routine.execution.registry import DEFAULT_TASK_TIMEOUT_SECONDS
-from mobe.biz.impl.routine.execution.service import RoutineService
-from mobe.biz.impl.routine.execution.source import SourceTask
-from mobe.biz.impl.routine.storage.store import RoutineStore
+from mobe.core.domain.pac.routine.execution.registry import DEFAULT_TASK_TIMEOUT_SECONDS
+from mobe.core.domain.pac.routine.execution.service import RoutineService
+from mobe.core.domain.pac.routine.execution.source import SourceTask
+from mobe.core.domain.pac.routine.storage.store import RoutineStore
 
 ROUTINE = "hq-selfdrive"
 OWNER = "agent:o:test-node:duty"
@@ -845,7 +845,7 @@ def test_what_the_migration_dropped_reaches_a_log_line(tmp_path: Path) -> None:
     finally:
         service.close()
 
-    from mobe.daemon.impl.application.wiring import services as wiring_services_module
+    from mobe.core.app.application.wiring import services as wiring_services_module
 
     source = inspect.getsource(wiring_services_module._WiringServicesMixin)
     logged = [

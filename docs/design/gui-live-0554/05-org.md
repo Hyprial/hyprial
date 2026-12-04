@@ -6,14 +6,14 @@
 
 ## 1. 当前能力、缺口与具体修改文件
 
-路径约定：request_catalog/、application/、ipc/ 均展开为 src/mobe/daemon/impl/；shell/ 位于 src/mobe/；user-settings/ 位于 gui/src/features/。表中省略前缀的文件沿用所在 feature 目录，公共链路的具体文件见 [公共线](02-common.md)。
+路径约定：request_catalog/、application/、ipc/ 均展开为 src/mobe/core/app/；shell/ 位于 src/mobe/；user-settings/ 位于 gui/src/features/。表中省略前缀的文件沿用所在 feature 目录，公共链路的具体文件见 [公共线](02-common.md)。
 
 | 能力 | 当前文件 | 契约/后台事实 | 应改文件与边界 |
 |---|---|---|---|
 | 普通产品注入 | `gui/src/app/capabilities.tsx`、`gui/src/app/AppShell.tsx`、`gui/src/pages/OrgPage.tsx` | 普通 App 未注入 orgSource；DEV 退回 legacy fixture，PROD unavailable | capabilities 注入 `createOrgLiveSource`，AppShell/OrgPage 移除隐式 fixture 回退。只由公共连接决定模式 |
 | 已接组织/文件/链接动作 | `gui/src/features/org/domain/{live-source.ts,context.tsx,unwired.ts}`；`api/{org-request-api.ts,orgfs-request-api.ts,link-request-api.ts}` | org.list/fetch/create/invite/join/network/repair/leave/remove/delete/publish、orgfs 读写、link.list/add/drop、hosts/top.snapshot 等已有声明和生成调用；daemon 使用原 org/orgfs/link 权威 | API adapter 改接注入的 client，保留现有业务映射。Spec位于 `request_catalog/org/{network_specs.py,removal_specs.py,view_specs.py,wire.py}`、`org/orgfs/{read_specs.py,write_specs.py,wire.py}`、`request_catalog/link.py` |
 | 17 个 unwired gateway 动作 | `gui/src/features/org/domain/unwired.ts` | setCurrentOrg、claimInvite、renameOrg、listTemplates、previewImport、validateConfig、publishCandidate、adoptCandidate、joinAgentOrg、leaveAgentOrg、checkMigration、planMigration、submitMigration、startMigration、cancelMigration、rollbackMigration、decideMigration 无已确认的一一接线 | 逐项保留 unavailable 与原因；setCurrentOrg 可能只是 UI 本地选择，单独界定。不将 agent migration/config 方法硬套 org 场景；不以 fixture 返回成功 |
-| 有方法但业务拒绝/GUI 策略限制/模型缺失 | `live-source.ts`；`src/mobe/daemon/impl/org/network/service.py` | org.delete 后端拒绝 LAST_AUTHORITY_REFUSED；目录 restore 是 **GUI adapter 当前主动拒绝**，daemon `orgfs/api.py::restore(recursive=True)` 与 `orgfs/document/operations/tree.py` 已支持目录；GUI 当前以缺少删除前快照映射为理由拒绝，不证明后端没有目录恢复方法。purgeEntry 不能用清历史冒充清回收站；people/agents/config/routes/stats 详情部分为空 | O 线核对 history/stat_at 与删除前快照可否可靠映射，能确定版本后补目录版本选择/递归确认与测试；无法确定则明确缺的是 GUI 快照映射，不能拿删除后版本盲目 recursive=true。其他拒绝、null 保持，不编造列表 |
+| 有方法但业务拒绝/GUI 策略限制/模型缺失 | `live-source.ts`；`src/mobe/core/domain/cells/kinds/org/network/service.py` | org.delete 后端拒绝 LAST_AUTHORITY_REFUSED；目录 restore 是 **GUI adapter 当前主动拒绝**，daemon `orgfs/api.py::restore(recursive=True)` 与 `orgfs/document/operations/tree.py` 已支持目录；GUI 当前以缺少删除前快照映射为理由拒绝，不证明后端没有目录恢复方法。purgeEntry 不能用清历史冒充清回收站；people/agents/config/routes/stats 详情部分为空 | O 线核对 history/stat_at 与删除前快照可否可靠映射，能确定版本后补目录版本选择/递归确认与测试；无法确定则明确缺的是 GUI 快照映射，不能拿删除后版本盲目 recursive=true。其他拒绝、null 保持，不编造列表 |
 
 组织线无需重写已有 gateway 或复刻页面；本轮关键是公共 client 注入、产品 fixture 退场及真实/Mock 两模式同组件验收。
 

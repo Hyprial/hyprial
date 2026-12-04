@@ -24,11 +24,11 @@ import urllib.request
 import pytest
 
 from mobe import __version__
-from mobe.daemon.impl.application.onboarding import gui_host
-from mobe.daemon.impl.application.onboarding.bootstrap.dispatcher import (
+from mobe.core.app.application.onboarding import gui_host
+from mobe.core.app.application.onboarding.bootstrap.dispatcher import (
     BOOTSTRAP_CALLABLE_METHODS,
 )
-from mobe.daemon.impl.application.onboarding.gui_host import (
+from mobe.core.app.application.onboarding.gui_host import (
     DISABLED_METHODS,
     GuiRuntimeHost,
     METHODS,
@@ -39,12 +39,12 @@ from mobe.kernel import (
     canonical_user_uri,
     ipc_errors,
 )
-from mobe.shell.impl.request_http.config import (
+from mobe.core.edge.api.request_http.config import (
     DEFAULT_BUDGETS,
     RequestHttpConfig,
     _budgets,
 )
-from mobe.shell.impl.request_http.server import RequestHttpServer
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 
 
 def _home(tmp_path: Path, *, owner: str | None) -> Path:
@@ -236,7 +236,7 @@ def test_loopback_http_requires_the_gui_host(tmp_path):
         source=home,
         principal_kind="local-gui",
     )
-    from mobe.shell.impl.request_http.server import StartupRefusal
+    from mobe.core.edge.api.request_http.server import StartupRefusal
 
     with pytest.raises(StartupRefusal) as refused:
         RequestHttpServer(config, request_once=lambda *args, **kwargs: {})
@@ -571,7 +571,7 @@ def test_serving_host_never_opens_the_onboarding_journal(
     still opened the onboarding store locally.
     """
 
-    from mobe.daemon.impl.onboarding.operations.service import OperationService
+    from mobe.core.app.onboarding.operations.service import OperationService
 
     def forbidden(*_args: Any, **_kwargs: Any):
         raise AssertionError(

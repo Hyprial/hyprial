@@ -4,8 +4,8 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.composition.domains import AgentSessionDomains
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.app.composition.domains import AgentSessionDomains
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 

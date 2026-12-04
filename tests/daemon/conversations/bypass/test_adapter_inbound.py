@@ -40,7 +40,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.conversations import conversation_cell_id, conversation_pair_key
+from mobe.core.domain.messaging.conversations import conversation_cell_id, conversation_pair_key
 from mobe.kernel import DaemonRequestError
 from tests.daemon.acceptance.acceptance_support import send, session
 from tests.daemon.conversations.bypass.bypass_support import (

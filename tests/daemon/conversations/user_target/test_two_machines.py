@@ -20,7 +20,7 @@ Only ``DEFAULT_ALPHA_USER`` changed.
 
 from __future__ import annotations
 
-from mobe.daemon.impl.composition.conversations import compose_conversation_recorder
+from mobe.core.app.composition.conversations import compose_conversation_recorder
 from mobe.kernel import canonical_agent_uri
 from tests.daemon.acceptance.acceptance_support import attach_cell_orgfs
 from tests.daemon.conversations.bypass.bypass_support import stored

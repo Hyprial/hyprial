@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-import mobe.identity.impl.agents.addressing as addressing
+import mobe.core.domain.cells.kinds.agent.addressing as addressing
 from tests.daemon.routing.addressing.test_agent_address_normalization import (
     _AutoConfirmTransport,
     application,

@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from tests.daemon.ipc.contracts.agent.selector_fence.test_selector_fence import (
     _register_live_session, app as app,
 )
@@ -75,7 +75,7 @@ def test_nonowner_archive_is_filtered_by_verified_caller(app):
 
 
 def test_missing_binding_cannot_fall_back_to_legacy(archive, monkeypatch):
-    from mobe.daemon.impl.ipc import router
+    from mobe.core.edge.api.ipc import router
     from tests.daemon.ipc.contracts.fallback_guard.test_migrated_fallbacks import _WithoutOne
 
     name = "workflow.history.list"

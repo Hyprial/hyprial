@@ -17,8 +17,8 @@ import sys
 import time
 from pathlib import Path
 
-from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from mobe.daemon.impl.harnesses.pi.messages import _PiTurnOutcome
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.edge.adapters.harness.pi.messages import _PiTurnOutcome
 from mobe.kernel import HarnessLaunchSpec
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

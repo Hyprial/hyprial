@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import AgentExistsError, AgentRegistry
-from mobe.identity.impl.agents.actor.ports import (
+from mobe.core.domain.cells.kinds.agent import AgentExistsError, AgentRegistry
+from mobe.core.domain.cells.kinds.agent.actor.ports import (
     CreateAgentCommand,
     CreateTransferHostedAgentCommand,
     DestroyAgentCommand,
@@ -113,7 +113,7 @@ def test_the_registry_keeps_no_name_ledger(registry: AgentRegistry) -> None:
 def test_a_taken_name_names_destroy_as_the_way_to_reuse_it(
     registry: AgentRegistry, monkeypatch: pytest.MonkeyPatch, minting: bool
 ) -> None:
-    from mobe.identity.impl.agents import addressing
+    from mobe.core.domain.cells.kinds.agent import addressing
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", minting)
     holder = registry.create("foo")

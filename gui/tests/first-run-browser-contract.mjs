@@ -171,7 +171,7 @@ async function startIsolatedServices() {
 
     const httpLog = join(root, 'request-http.log');
     const http = startPython([
-      '-m', 'mobe.shell.impl.request_http', 'serve', '--config', configPath,
+      '-m', 'mobe.core.edge.api.request_http', 'serve', '--config', configPath,
     ], env, httpLog);
     children.push(http);
     const serverJson = join(root, 'runtime', 'server.json');

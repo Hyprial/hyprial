@@ -12,14 +12,14 @@ import types
 
 import pytest
 
-from mobe.daemon.impl.application.actors.agents_admin import (
+from mobe.core.app.application.actors.agents_admin import (
     migration as agents_migration,
 )
-from mobe.daemon.impl.application.actors.agents_admin import (
+from mobe.core.app.application.actors.agents_admin import (
     registry_ops as agents_registry_ops,
 )
-from mobe.daemon.impl.ipc import router as ipc_router
-from mobe.daemon.impl.request_catalog.migration import ROUTER_ONLY_METHODS
+from mobe.core.edge.api.ipc import router as ipc_router
+from mobe.core.edge.api.request_catalog.migration import ROUTER_ONLY_METHODS
 from mobe.kernel import DaemonRequestError, ipc_errors
 
 SENTINEL = object()

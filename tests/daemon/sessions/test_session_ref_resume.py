@@ -22,22 +22,22 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl import (
+from mobe.core.app import (
     DaemonEventBridge,
     DesiredStateStore,
     HarnessLaunchSpec,
     ManagedHarnessRuntime,
 )
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResultStatus
-from mobe.daemon.impl.application.actors.lifecycle_ops import _LifecycleOpsMixin
-from mobe.daemon.impl.harnesses.agent_sdk import ClaudeAgentSdkProcess, IsolatedAgentSdkClient
-from mobe.daemon.impl.harnesses.codex.client import CodexAppServerProcess
-from mobe.daemon.impl.harnesses.pi.rpc_process import PiRpcProcess
+from mobe.core.app.api import HarnessDelivery, HarnessResultStatus
+from mobe.core.app.application.actors.lifecycle_ops import _LifecycleOpsMixin
+from mobe.core.edge.adapters.harness.agent_sdk import ClaudeAgentSdkProcess, IsolatedAgentSdkClient
+from mobe.core.edge.adapters.harness.codex.client import CodexAppServerProcess
+from mobe.core.edge.adapters.harness.pi.rpc_process import PiRpcProcess
 
 FAKE_PI = Path(__file__).resolve().parents[3] / 'tests/fixtures/harnesses/fake_pi_rpc.py'
 FAKE_CODEX = Path(__file__).resolve().parents[3] / 'tests/fixtures/harnesses/fake_codex_app_server.py'
 SDK_WORKER = (
-    Path(__file__).resolve().parents[3] / 'src/mobe/daemon/impl/harnesses/agent_sdk/_agent_sdk_worker.py'
+    Path(__file__).resolve().parents[3] / 'src/mobe/core/edge/adapters/harness/agent_sdk/_agent_sdk_worker.py'
 )
 
 
@@ -80,7 +80,7 @@ def test_sync_session_refs_ignores_harnesses_absent_from_desired_state(
 def test_sync_session_refs_skips_the_write_when_nothing_changed(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
+    from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow
 
     store = DesiredStateStore(tmp_path / "desired-state.json")
     store.upsert_harness(_pi_spec())
@@ -830,7 +830,7 @@ def test_claude_process_holder_selects_session_id_then_resume(
         return object()
 
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.agent_sdk.create_claude_sdk_client", capture
+        "mobe.core.edge.adapters.harness.agent_sdk.create_claude_sdk_client", capture
     )
 
     class _IdleClient:

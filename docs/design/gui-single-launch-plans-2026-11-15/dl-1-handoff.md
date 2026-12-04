@@ -27,7 +27,7 @@ owner 已裁定把 DL-1 计入 GUI 线的第一个达标点（“wheel 安装的
 
 实现要点（设计文档 §6 的 DL-1 行；更早的备忘见同目录 `daemon-lifecycle.md`）：
 
-- 改动落在 `src/mobe/shell/impl/cli/commands/gui/commands.py`：准入前调用既有的唯一启动原语
+- 改动落在 `src/mobe/cli/commands/gui/commands.py`：准入前调用既有的唯一启动原语
   `_launch_daemon_process`（`cli/commands/common/daemon_start.py`，经 `services` 注入，和 `daemon start`、`init`、`login` 的调用方式一致）。
   不新写启动逻辑，不新增 CLI 命令或参数。
 - 启动失败时把 `CliError` 的 code 与 message **原样**映射进 GUI 启动结果（`--json` 时 stdout 恰好一个 JSON 对象且含 `ok`，`ok:false` 退出 1）。

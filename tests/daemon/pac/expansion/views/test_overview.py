@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from mobe.daemon.impl.pac.views import overview
+from mobe.core.domain.pac.views import overview
 
 
 def test_expansion_child_inherits_parent_line_and_creates_node_links() -> None:

@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import threading
 
-from mobe.daemon.impl.adapters.user_delivery.receiver import (
+from mobe.core.domain.messaging.user_delivery.receiver import (
     UserDeliveryLedger,
     UserDeliveryResult,
 )
-from mobe.daemon.impl.adapters.user_delivery.ledger_actor import (
+from mobe.core.domain.messaging.user_delivery.ledger_actor import (
     LedgerCommandReceipt,
     LedgerOutcomeUnknown,
     UserDeliveryLedgerAuthority,

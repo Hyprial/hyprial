@@ -3,12 +3,12 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.adapters.spec import (
+from mobe.core.edge.adapters.platform.spec import (
     ADAPTER_PROVIDERS,
     DEFAULT_ADAPTER_PROVIDER,
     AdapterSpec,
 )
-from mobe.daemon.impl.desired_state import DesiredState, DesiredStateStore
+from mobe.core.runtime.agent.desired_state import DesiredState, DesiredStateStore
 from mobe.kernel import DECLARED_HARNESSES, DesiredStateError
 
 

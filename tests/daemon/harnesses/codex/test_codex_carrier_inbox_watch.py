@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.harnesses.codex import CodexInteractiveCarrier
+from mobe.core.edge.adapters.harness.codex import CodexInteractiveCarrier
 
 
 ACTOR = "agent:probe:isolated:codex-watch"

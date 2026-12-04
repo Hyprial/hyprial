@@ -21,23 +21,23 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.application.actors.routines import _RoutinesMixin
-from mobe.daemon.impl.dispatch.identity import dispatch_message_id
-from mobe.daemon.impl.dispatch.remote import RemoteWorkflow
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.application.actors.routines import _RoutinesMixin
+from mobe.core.domain.messaging.dispatch.identity import dispatch_message_id
+from mobe.core.domain.messaging.dispatch.remote import RemoteWorkflow
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.inbox.contracts.summary import summary_from_text
-from mobe.daemon.impl.inbox.links.io import (
+from mobe.core.domain.messaging.inbox.contracts.summary import summary_from_text
+from mobe.core.domain.messaging.inbox.links.io import (
     CorrelatedInboxEventRouter,
     InboxDeliveryIoAdapter,
 )
-from mobe.daemon.impl.inbox.links.local_link import LocalFirstDeliveryTransport
-from mobe.daemon.impl.pac.actors.daemon import DaemonPacNotificationSender
-from mobe.daemon.impl.pac.graphs.reactor import PacReactor
-from mobe.daemon.impl.pac.storage.store import (
+from mobe.core.domain.messaging.inbox.links.local_link import LocalFirstDeliveryTransport
+from mobe.core.domain.pac.actors.daemon import DaemonPacNotificationSender
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import (
     PacGraphStore,
     default_database_path,
 )
@@ -391,7 +391,7 @@ def test_user_target_keeps_the_dm_path(inbox) -> None:
 def test_the_shell_workflow_sender_uses_only_the_public_face() -> None:
     control = (
         ROOT
-        / "src/mobe/shell/impl/cli/commands/workflow/control.py"
+        / "src/mobe/cli/commands/workflow/control.py"
     )
     tree = ast.parse(control.read_text(encoding="utf-8"))
     imported: list[str] = []
@@ -401,5 +401,5 @@ def test_the_shell_workflow_sender_uses_only_the_public_face() -> None:
         elif isinstance(node, ast.ImportFrom) and node.module:
             imported.append(node.module)
     assert not [
-        module for module in imported if module.startswith("mobe.daemon.impl")
+        module for module in imported if module.startswith("mobe.core.app")
     ], imported

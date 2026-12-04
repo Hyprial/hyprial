@@ -146,7 +146,7 @@ def prepend_rejected_regions(
     daemon: IsolatedDaemon, space_id: str, fixture: Path
 ) -> None:
     """Create the synthetic authority pin through fenced offline maintenance."""
-    from mobe.daemon.impl.forwarding.membership.maintenance import TailnetMaintenance
+    from mobe.core.edge.services.forwarding.membership.maintenance import TailnetMaintenance
 
     daemon.stop()
     daemon.wait_stopped()

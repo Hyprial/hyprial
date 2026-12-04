@@ -26,7 +26,7 @@ LEGACY_BOOTSTRAP_MODULES = ("cli", "daemon.application", "daemon.owner_migration
 
 def bootstrap_modules(tree):
     """Select one complete physical source layout; never retry individual imports."""
-    native_entry = Path(tree) / "src/mobe/shell/impl/cli/runtime/entry.py"
+    native_entry = Path(tree) / "src/mobe/cli/runtime/entry.py"
     return BOOTSTRAP_MODULES if native_entry.is_file() else LEGACY_BOOTSTRAP_MODULES
 # Per-tree budgets; the whole hosted job has 20 minutes (mock-model-harness-e2e.yml).
 # Each run_bounded may add REAP_TIMEOUT for reaping: at most 150+10+60+10 = 230 s

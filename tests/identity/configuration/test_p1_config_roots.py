@@ -19,8 +19,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.identity.impl.agents import AgentRegistry
-from mobe.identity.impl.agents.home.environment import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.environment import (
     ChildEnvironmentLaunch,
     CompleteChildEnvironment,
     apply_runtime_environment_profile,
@@ -28,10 +28,10 @@ from mobe.identity.impl.agents.home.environment import (
     whitelist_replacement_environment,
 )
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.agent_sdk import IsolatedAgentSdkClient
-from mobe.daemon.impl.harnesses.codex.client import CodexAppServerClient
-from mobe.daemon.impl.harnesses.pi.rpc_client import PiRpcClient
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.edge.adapters.harness.agent_sdk import IsolatedAgentSdkClient
+from mobe.core.edge.adapters.harness.codex.client import CodexAppServerClient
+from mobe.core.edge.adapters.harness.pi.rpc_client import PiRpcClient
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
 ROOTS = {
     "CLAUDE_CONFIG_DIR": "/Users/ci/.claude-ci",

@@ -7,7 +7,7 @@ from types import MethodType
 import pytest
 import yaml
 
-from mobe.daemon.impl.dispatch.remote.expansion import (
+from mobe.core.domain.messaging.dispatch.remote.expansion import (
     enqueue_outcome_row,
     expansion_outcome_fields,
     validate_expansion_outcome,
@@ -107,7 +107,7 @@ def test_two_daemon_remote_expansion_is_preflighted_on_origin(tmp_path, actor_ho
         Mesh,
         application,
     )
-    from mobe.daemon.impl.pac.contracts.expansion import (
+    from mobe.core.domain.pac.contracts.expansion import (
         load_expansion_policy,
         validate_parent,
     )

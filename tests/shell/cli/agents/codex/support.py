@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.harnesses import codex
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.edge.adapters.harness import codex
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 THREAD_ID = "thread-11111111-2222-3333-4444-555555555555"
 ACTOR = "agent:op:node-1:codex-tui"

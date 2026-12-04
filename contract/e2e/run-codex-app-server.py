@@ -29,9 +29,9 @@ from _deepseek import (
 )
 
 sys.path.insert(0, str(ROOT / "src"))
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResultStatus
+from mobe.core.app.api import HarnessDelivery, HarnessResultStatus
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.harnesses.codex.client import CodexAppServerProcess
+from mobe.core.edge.adapters.harness.codex.client import CodexAppServerProcess
 
 
 CODEX = Path(

@@ -1,8 +1,8 @@
 import threading
 from types import SimpleNamespace
 
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.daemon.impl.inbox.tracking.fetch_receipts import FetchReceiptPublisher
+from mobe.core.engine import AdmissionResult
+from mobe.core.domain.messaging.inbox.tracking.fetch_receipts import FetchReceiptPublisher
 
 
 def test_slow_receipt_push_does_not_hold_fetch_caller(actor_host):

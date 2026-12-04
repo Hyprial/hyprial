@@ -21,9 +21,9 @@ import time
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.gui import launcher, termination
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.gui import launcher, termination
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.support.windows_suite.host import pid_alive
 
 POSIX = pytest.mark.skipif(
@@ -39,7 +39,7 @@ def test_termination_guard_translates_and_restores_in_a_real_process() -> None:
         import os
         import signal
         import time
-        from mobe.shell.impl.gui import termination
+        from mobe.gui import termination
 
         previous = signal.getsignal(signal.SIGTERM)
         try:
@@ -109,8 +109,8 @@ def test_cli_sigterm_reclaims_recorded_child_process_groups(tmp_path: Path) -> N
         from types import SimpleNamespace
         import typer
 
-        from mobe.shell.impl.cli.commands.gui import commands
-        from mobe.shell.impl.gui import launcher
+        from mobe.cli.commands.gui import commands
+        from mobe.gui import launcher
 
         marker = Path(sys.argv[1])
         child_code = "import time; time.sleep(60)"
@@ -339,9 +339,9 @@ def test_cli_signal_during_blocking_opener_reclaims_children(
         import time
         import typer
 
-        from mobe.shell.impl.cli.commands.gui import commands
-        from mobe.shell.impl.gui import launcher
-        from mobe.shell.impl.gui.backend.admission import SourceAdmission
+        from mobe.cli.commands.gui import commands
+        from mobe.gui import launcher
+        from mobe.gui.backend.admission import SourceAdmission
 
         home = Path(sys.argv[1])
         home.mkdir(parents=True, exist_ok=True)
@@ -647,8 +647,8 @@ def test_cli_signal_before_startup_json_exits_143_or_130(
         import time
         import typer
 
-        from mobe.shell.impl.cli.commands.gui import commands
-        from mobe.shell.impl.gui import launcher
+        from mobe.cli.commands.gui import commands
+        from mobe.gui import launcher
 
         class _Runtime:
             @staticmethod

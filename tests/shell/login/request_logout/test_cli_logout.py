@@ -20,11 +20,11 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+import mobe.cli.runtime.entry  # noqa: F401
 from mobe.kernel import RequestPortError, ipc_errors
-from mobe.shell.impl.cli.commands.common import support
-from mobe.shell.impl.cli.commands.common.root import app
-from mobe.shell.impl.cli.commands.common.services import get_services
+from mobe.cli.commands.common import support
+from mobe.cli.commands.common.root import app
+from mobe.cli.commands.common.services import get_services
 
 LABELS = [
     "secrets/login.json",

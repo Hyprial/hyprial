@@ -22,13 +22,13 @@ import jsonschema
 import pytest
 
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.gui.host import app, config, envelope, session, upstream
-from mobe.shell.impl.gui.host.web import devtools
+from mobe.gui.host import app, config, envelope, session, upstream
+from mobe.gui.host.web import devtools
 from tests.shell.gui.host.support import GRANT, FakeUpstream, catalog_payload, host_config, ready_payload, run_gateway
 
 ROOT = Path(__file__).resolve().parents[4]
 CORPUS: dict[str, Any] = json.loads((ROOT / "contract/gui-session/gui-session.v1.json").read_text())
-HOST_SOURCE = ROOT / "src/mobe/shell/impl/gui/host"
+HOST_SOURCE = ROOT / "src/mobe/gui/host"
 STATIC_ONLY = {(404, "NOT_FOUND")}
 
 

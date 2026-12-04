@@ -10,7 +10,7 @@ from fnmatch import fnmatch
 
 import pytest
 
-from mobe.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 
 def test_orgfs3_keys_are_canonical() -> None:

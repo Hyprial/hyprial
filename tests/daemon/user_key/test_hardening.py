@@ -36,7 +36,7 @@ def test_parallel_login_has_one_key(tmp_path):
 
 def test_audit_rotation_private_and_bounded(tmp_path, monkeypatch):
     _, _, store, signer, caller, payload, _, _ = setup(tmp_path)
-    from mobe.daemon.impl.user_key import audit
+    from mobe.core.app.user_key import audit
     monkeypatch.setattr(audit, "MAX_BYTES", 1600)
     for _ in range(20):
         signer.sign("test.fixture.v1", payload, caller)

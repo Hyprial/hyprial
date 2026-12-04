@@ -11,13 +11,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.desired_state import DesiredState, DesiredStateStore
-from mobe.daemon.impl.service_connect import ServiceManager
-from mobe.daemon.impl.service_connect.models import CatalogEntry, ProtectedDevice
-from mobe.daemon.impl.service_grants.consumer import GrantConsumer, keys, maintenance
-from mobe.daemon.impl.service_grants.consumer.derive import DerivedGrant
-from mobe.daemon.impl.service_grants.consumer.keys import KeyRow, Ledger, entry_id_for_grant
-from mobe.daemon.impl.service_grants.consumer.maintenance import Snapshot, _OrgAnswer
+from mobe.core.runtime.agent.desired_state import DesiredState, DesiredStateStore
+from mobe.core.edge.services.service_connect import ServiceManager
+from mobe.core.edge.services.service_connect.models import CatalogEntry, ProtectedDevice
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer, keys, maintenance
+from mobe.core.domain.cells.service_grants.consumer.derive import DerivedGrant
+from mobe.core.domain.cells.service_grants.consumer.keys import KeyRow, Ledger, entry_id_for_grant
+from mobe.core.domain.cells.service_grants.consumer.maintenance import Snapshot, _OrgAnswer
 from mobe.identity import SecretResolver
 from mobe.kernel import ProcessFileLock, create_actor_host
 from tests.daemon.service_connect.support import FakeController, ManualScheduler, write_access

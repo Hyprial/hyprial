@@ -24,7 +24,7 @@ import tailwindcss from '@tailwindcss/vite';
  *   no dev or preview server hook; the dist-parity test artifact does not
  *   carry it. The artifact gate pins the file set and the hashes.
  * - One launch path (2026-11-16): this configuration serves no backend. The
- *   Python session host (src/mobe/shell/impl/gui/host) owns /daemon/* and
+ *   Python session host (src/mobe/gui/host) owns /daemon/* and
  *   serves gui/dist, or relays to this dev server for `mobe gui dev`, so the
  *   Node daemon-request plugin is gone and /__gui/healthz here reports only the
  *   dataless dev server (dataMode fixture or unavailable, no driver).

@@ -20,7 +20,7 @@ def load_adapter() -> Callable[
     [dict[str, Any], dict[str, dict[str, Any]]], dict[str, Any]
 ]:
     try:
-        from mobe.daemon.impl.ipc.wire import evaluate_case
+        from mobe.core.edge.api.ipc.wire import evaluate_case
     except ImportError as error:
         raise RuntimeError(
             "Python wire adapter is not implemented: expected "

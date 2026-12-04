@@ -7,7 +7,7 @@ import sys
 from types import SimpleNamespace
 from uuid import NAMESPACE_URL, uuid5
 import lark_oapi as lark
-from mobe.daemon.impl.adapters.lark import LarkEventStream, LarkSdkGateway, normalize_sdk_event
+from mobe.core.edge.adapters.platform.lark import LarkEventStream, LarkSdkGateway, normalize_sdk_event
 
 from ..support import (
     FIXTURES,
@@ -166,7 +166,7 @@ def test_default_event_stream_async_test_lifecycle_awaits_cache_cron() -> None:
 import asyncio
 import gc
 
-from mobe.daemon.impl.adapters.lark import LarkEventStream
+from mobe.core.edge.adapters.platform.lark import LarkEventStream
 
 
 async def main() -> None:

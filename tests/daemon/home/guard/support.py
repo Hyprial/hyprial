@@ -14,7 +14,7 @@ import time
 from typing import Any
 
 
-from mobe.daemon.impl.configuration.home_guard import (
+from mobe.core.app.configuration.home_guard import (
     ActiveDaemonHeartbeat,
 )
 from tests.support.runtime.environment import UNIT_USER_ID

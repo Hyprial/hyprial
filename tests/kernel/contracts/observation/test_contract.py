@@ -28,7 +28,7 @@ def test_values_are_frozen_and_read_port_has_no_execution_operations():
 def test_new_observation_modules_have_no_mailbox_or_callback_registration():
     root = Path(__file__).resolve().parents[4]
     paths = list((root / "src/mobe/kernel/impl/observation").glob("*.py"))
-    paths += list((root / "src/mobe/daemon/impl/lifecycle/observation").glob("*.py"))
+    paths += list((root / "src/mobe/core/app/lifecycle/observation").glob("*.py"))
     assert paths
     forbidden = {"ActorSpec", "Queue", "Thread", "Timer", "Callable",
                  "handler_factory", "event_sink", "register_handler", "trap_exit", "link"}

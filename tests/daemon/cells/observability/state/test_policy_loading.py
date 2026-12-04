@@ -1,7 +1,7 @@
 """Configuration is read once, validated, and never execution policy."""
 import json
 import pytest
-from mobe.daemon.impl.cells.observability.policy import RunPolicies
+from mobe.core.domain.cells.observability.policy import RunPolicies
 
 
 def test_policy_configuration_loads_per_agent_and_rejects_bad_config(tmp_path):

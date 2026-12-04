@@ -18,7 +18,7 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.orgfs import OrgFs, OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFs, OrgFsError
 
 from ..support import eventually
 

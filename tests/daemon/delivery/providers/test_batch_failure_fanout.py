@@ -8,10 +8,10 @@ from dataclasses import replace
 import json
 from pathlib import Path
 
-from mobe.daemon.impl import DaemonEventBridge
-from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
-from mobe.daemon.impl.desired_state import DesiredStateStore
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.core.app import DaemonEventBridge
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
 from mobe.kernel import HarnessLaunchSpec, canonical_agent_uri
 
 from tests.identity.providers.lifecycle.availability.support import (

@@ -7,12 +7,12 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from mobe.daemon.impl.operations.service import (
+from mobe.core.app.operations.service import (
     ServiceConfig,
     ServiceManager,
     ServiceOwnershipError,
 )
-from mobe.daemon.impl.operations.service import identity
+from mobe.core.app.operations.service import identity
 
 
 def _not_loaded_answer(platform, command):
@@ -131,7 +131,7 @@ def test_a_home_outside_the_operating_home_is_still_refused_before_any_command(
 
 @pytest.mark.parametrize("platform", ["launchd", "systemd"])
 def test_fake_home_cannot_reach_real_user_manager(tmp_path, monkeypatch, platform):
-    import mobe.daemon.impl.operations.service.supervisor as service
+    import mobe.core.app.operations.service.supervisor as service
 
     monkeypatch.setattr(service.subprocess, "run", lambda *a, **k: pytest.fail("real manager invoked"))
     manager = ServiceManager(
@@ -148,7 +148,7 @@ def test_fake_home_cannot_reach_real_user_manager(tmp_path, monkeypatch, platfor
 def test_default_account_home_still_reaches_runner(tmp_path, monkeypatch, platform):
     import pwd
     from types import SimpleNamespace
-    import mobe.daemon.impl.operations.service.supervisor as service
+    import mobe.core.app.operations.service.supervisor as service
 
     commands = []
     monkeypatch.setattr(pwd, "getpwuid", lambda _: SimpleNamespace(pw_dir=str(tmp_path)))

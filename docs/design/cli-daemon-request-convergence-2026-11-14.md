@@ -22,7 +22,7 @@ Owner：Allen。目标分支：`dev`。日期：2026-11-14（Asia/Shanghai）。
 
 #2755 的设计文件尚未进入最初盘点基线 `533ef27c`，当时已从其 head
 `d342f5d379aad86a5e86731f94d16696bc1e308c` 只读核对。
-本批不修改 `gui/`、`src/mobe/shell/impl/gui/`、
+本批不修改 `gui/`、`src/mobe/gui/`、
 `contract/daemon-request/contract_mock/`、`clients/`、`packaging/`。
 `commands/gui` 虽不是前述 implementation 目录，也只记录，避免与启动器改造抢写。
 当前417边中没有落在禁改目录的条目；零 import 边不代表 GUI 或其他组已完成收敛。

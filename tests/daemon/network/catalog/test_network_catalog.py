@@ -6,11 +6,11 @@ import threading
 
 import pytest
 
-from mobe.daemon.impl.forwarding import ExposureStore, ForwardingSidecarError
-from mobe.daemon.impl.ipc.router import _IpcDispatchMixin
+from mobe.core.edge.services.forwarding import ExposureStore, ForwardingSidecarError
+from mobe.core.edge.api.ipc.router import _IpcDispatchMixin
 from mobe.kernel import DaemonRequestError, ipc_errors
 
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
 
 @pytest.mark.parametrize("name", ["network.expose", "network.unexpose", "network.exposures", "network.peerKey"])
@@ -127,9 +127,9 @@ def test_restore_gate_and_store_exception_are_preserved(tmp_path):
 
 
 def test_four_methods_over_isolated_unix_socket(tmp_path, monkeypatch):
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
     from mobe.kernel import RequestPortError, daemon_request_once
-    from mobe.shell.impl.daemon_wiring import daemon_dependencies
+    from mobe.core.app.daemon_wiring import daemon_dependencies
 
     state = tmp_path / "state"
     state.mkdir()

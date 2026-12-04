@@ -5,9 +5,9 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.service_connect.models import CatalogEntry
-from mobe.daemon.impl.service_connect.io import ControllerCall, ServiceIo
-from mobe.daemon.impl.service_connect import ServiceManager
+from mobe.core.edge.services.service_connect.models import CatalogEntry
+from mobe.core.edge.services.service_connect.io import ControllerCall, ServiceIo
+from mobe.core.edge.services.service_connect import ServiceManager
 
 
 

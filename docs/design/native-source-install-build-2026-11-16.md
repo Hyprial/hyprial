@@ -20,7 +20,7 @@ MOBE_BUILD_NATIVE=1 uv sync --extra test
 构建流程按以下顺序执行：
 
 1. 检查当前源码树中的 native module 和 stamp；模块存在、ABI 正确、源码 digest 匹配时复用它。
-2. 模块缺失或过期时，在构建钩子进程内调用 `src/mobe/shell/impl/packaging/native_editable.py` 的
+2. 模块缺失或过期时，在构建钩子进程内调用 `src/mobe/cli/packaging/native_editable.py` 的
    `build_editable`（`scripts/build/build_native_engine.sh` 的默认路径也委托给它），使用当前主机的 Python、Rust
    toolchain、target 和 Cargo cache 编译并暂存 `actors<解释器的 stable-ABI 扩展后缀>`（Linux/macOS 为
    `actors.abi3.so`，Windows 为 `actors.pyd`）。
@@ -40,7 +40,7 @@ Cargo 的详细输出；构建时间取决于 Cargo 缓存和机器，首次构�
 ## 实现边界
 
 - 在 `src/mobe/gui_build_hook.py` 的 editable hook 入口读取变量，并复用
-  `src/mobe/shell/impl/packaging/native_engine.py` 的检查、stamp 和 Cargo 参数逻辑；不得复制
+  `src/mobe/cli/packaging/native_engine.py` 的检查、stamp 和 Cargo 参数逻辑；不得复制
   native 构建规则。
 - hook 必须把稳定的当前构建解释器绝对路径显式传给 helper 的 `PYO3_PYTHON`，优先使用
   `sys._base_executable` 的 realpath，不能依赖首次 `uv sync` 时尚未存在的 `.venv/bin/python`，

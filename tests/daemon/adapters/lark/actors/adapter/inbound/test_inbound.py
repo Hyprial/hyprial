@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from mobe.daemon.impl.adapters.lark import ActorTarget, LarkStateStore, QuotedMessage, ReplyRoute
+from mobe.core.edge.adapters.platform.lark import ActorTarget, LarkStateStore, QuotedMessage, ReplyRoute
 from mobe.kernel import Logger
 
 from ..support import (

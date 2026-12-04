@@ -11,9 +11,9 @@
 - **Owner 裁定（Allen 2026-11-07）**：GUI 里凡是指称某个 agent 的标签，一律用**目标 agent 的 `displayName`**。
 - **已有规则**（chat 目标已经在用）：`displayName`（非空）优先，否则显示**完整 agent URI**。不从 actor 或 URI 段推导名字，也不拿占位文字顶替。唯一实现是 `gui/src/features/agent-chat/api/target-display-name.ts:14` 的 `agentTargetDisplayName`，测试在 `gui/tests/features/agent-chat/target-display-name.test.ts`。
 - **原因**：UUID 寻址之后，agent URI 是 id 形态（`agent:<owner>:<node>:a.<id>`），名字可以 rename。squire 降为普通 agent（2026-11-06 裁定），前端靠自己存的 `agentId` 认出它，不靠名字。所以写死的 `'Squire'`、拿 actor 当标签、拿 URI 当作者名，在 rename 之后都会显示错，或显示成没有意义的 id。
-- **范围**：`gui/src/**` 和 `src/mobe/shell/impl/gui/**`。Python 侧只透传标签字段，不生成标签：
-  - `src/mobe/shell/impl/gui/adapter/chat.py:176-180`、`:281-285`：`actor`、`agentId`、`displayName` 原样透传。
-  - `src/mobe/shell/impl/gui/live/personal.py:1-21`：按存下的 `agentId` 选出 `preferredTargetUri`；还没存 agentId 时走 legacy fallback（agent.list 里 actor 为 `squire` 的唯一本地行，`:12-19`）。两条路径都只选键，不生成标签。
+- **范围**：`gui/src/**` 和 `src/mobe/gui/**`。Python 侧只透传标签字段，不生成标签：
+  - `src/mobe/gui/adapter/chat.py:176-180`、`:281-285`：`actor`、`agentId`、`displayName` 原样透传。
+  - `src/mobe/gui/live/personal.py:1-21`：按存下的 `agentId` 选出 `preferredTargetUri`；还没存 agentId 时走 legacy fallback（agent.list 里 actor 为 `squire` 的唯一本地行，`:12-19`）。两条路径都只选键，不生成标签。
   - 普查结论：Python 侧**无需改动**。
 - **不在范围内**：
   - 用户一侧的标签（见并行 handoff）。
@@ -32,7 +32,7 @@
 - 基线：release/v0.5.5.4 @ baf3f86b1（UUID 寻址 #1886 + #2546 已合入）；交接文档里的 file:line 都以它为准。
 - 交接文档：feat/gui-agent-display-name-labels 上的
   docs/design/gui-agent-display-name-labels-handoff-2026-11-07.md（WIP PR → release/v0.5.5.4）。
-- CI 规定：带 GUI 路径（gui/**、src/mobe/shell/impl/gui/** 等）的 PR 和非 dev 分支 push，
+- CI 规定：带 GUI 路径（gui/**、src/mobe/gui/** 等）的 PR 和非 dev 分支 push，
   head（或非 dev 的 base）必须是 intg/gui*，否则 CI_ROUTE 报错（scripts/ci/ci-plan.mjs:12、:210-217）。
   所以从 feat 分支切出 intg/gui-agent-display-name-labels 来实施，新开 PR → release/v0.5.5.4，
   合入后 close 那个只含文档的 WIP PR（或经 Allen 同意，换掉 WIP PR 的 head）。

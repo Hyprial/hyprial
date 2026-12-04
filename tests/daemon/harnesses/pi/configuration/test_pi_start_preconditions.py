@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.pi.loader import (
+from mobe.core.edge.adapters.harness.pi.loader import (
     PiStartPreconditionError,
     resolve_approved_pi_project,
 )
