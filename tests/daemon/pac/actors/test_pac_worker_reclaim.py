@@ -27,6 +27,7 @@ from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
 from mobe.core.domain.pac.graphs.reactor import NullSender
 from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from tests.support.pac import load_authored_workflow
 
 
 USER = "user:test"
@@ -92,6 +93,7 @@ def _managed(tmp_path: Path):
         sender=NullSender(),
         graph_authority=authority,
         start_thread=True,
+        load_authored=load_authored_workflow,
     )
     graph_id = service.start(
         yaml_text=WORKFLOW, sender=USER, operation_key=uuid4().hex,
@@ -314,6 +316,7 @@ def test_fallback_sweep_admits_attention_and_intentless_closed_workers(
     service = GraphWorkflowService(
         state_dir=state, owner="test", machine="machine", sender=NullSender(),
         clock_ms=lambda: clock[0], start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         attention = service.start(

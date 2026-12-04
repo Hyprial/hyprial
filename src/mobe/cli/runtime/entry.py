@@ -19,8 +19,10 @@ owner of the real ports, so replacing ``support._daemon_request`` or
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import os
 import sys
+from types import MappingProxyType
 
 # Typer's Rich help renderer treats CI as a terminal and its bundled
 # ``NO_COLOR`` handling only removes color styles, not all ANSI styling.  Set
@@ -42,7 +44,7 @@ except ImportError:  # pragma: no cover - compatibility across Typer layouts
     from click import Abort as TyperAbort
 
 from mobe.error import codes
-from mobe.kernel import RequestPortError
+from mobe.kernel import Candidate, RequestPortError, TIERS
 from mobe.cli.commands.common import support
 from mobe.cli.commands.common.root import app
 from mobe.shell import worker_session_binding
@@ -55,6 +57,11 @@ from mobe.cli.runtime.machine_argv import (
 from mobe.cli.runtime.registration import build_app
 from mobe.cli.runtime.services import install_services
 
+
+def _workflow_tier_launches() -> Mapping[str, Candidate]:
+    return MappingProxyType({tier: pool[0] for tier, pool in TIERS.items()})
+
+
 # The public composition boundary B/C register against.  Providers read the
 # owning support module on every call, so replacing support._daemon_request /
 # support._execute is honored without an entry-module lookup authority.
@@ -63,6 +70,7 @@ runtime = CliRuntime(
     request_resolver=lambda: support._daemon_request,
     execute_resolver=lambda: support._execute,
     worker_session_resolver=lambda: worker_session_binding(),
+    workflow_tier_resolver=_workflow_tier_launches,
 )
 
 app = build_app(runtime)

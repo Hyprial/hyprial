@@ -13,6 +13,7 @@ from mobe.core.domain.pac.storage.store import PacGraphStore
 from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
 from .support import USER, WORKER, Sender
+from tests.support.pac import load_authored_workflow
 
 
 class TransientSender(Sender):
@@ -33,6 +34,7 @@ def transcript(path):
     service = GraphWorkflowService(
         state_dir=path, owner='tick-test', machine='machine', sender=sender,
         clock_ms=lambda: clock[0], start_thread=False,
+        load_authored=load_authored_workflow,
     )
     labels = {}
     snapshots = []

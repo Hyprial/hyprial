@@ -26,7 +26,6 @@ from mobe.core.domain.pac.storage.migrations  import unrewritten_owners_note
 from mobe.core.domain.pac.graphs.reactor  import PacReactor, planned_to_json
 from mobe.core.domain.pac.storage.store  import PacGraphStore
 from mobe.core.domain.pac.workflows.graphs  import compile_workflow, replay_graph
-from mobe.core.domain.pac.contracts.workflow  import load_workflow_text
 from mobe.core.domain.pac.graphs.authority.clock_batch import run_clock_batch
 from mobe.core.domain.pac.graphs.authority.commands import (
     ActivateGraph,
@@ -800,13 +799,13 @@ class _Generation:
                 }
             if isinstance(command, ProbeWorkflow):
                 graph_id = replay_graph(
-                    store, command.spec or load_workflow_text(command.yaml_text),
+                    store, command.spec,
                     sender=command.sender, operation_key=command.operation_key,
                     routine_name=command.routine_name, task_key=command.task_key,
                 )
                 return {"graphId": graph_id}
             if isinstance(command, StartWorkflow):
-                spec = command.spec or load_workflow_text(command.yaml_text)
+                spec = command.spec
                 graph_id = replay_graph(
                     store, spec, sender=command.sender,
                     operation_key=command.operation_key,

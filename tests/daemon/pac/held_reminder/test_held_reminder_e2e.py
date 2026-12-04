@@ -31,6 +31,7 @@ from mobe.core.app.daemon_wiring import daemon_dependencies
 
 from .support import HOUR_MS, Clock
 from tests.support.actor_hosts import new_actor_host
+from tests.support.pac import load_authored_workflow
 
 CREATOR = "agent:test:machine:pm"
 OPERATOR = "user:test"
@@ -95,6 +96,7 @@ def test_held_graph_delivers_one_durable_reminder_to_a_real_daemon_inbox(
         sender=DaemonPacNotificationSender(app),
         clock_ms=clock,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     hour = HeldReminder(
         database=workflow.database,
@@ -203,6 +205,7 @@ def test_application_composition_owns_the_reminder_and_runs_it_after_restore(
         sender=DaemonPacNotificationSender(app),
         clock_ms=clock,
         start_thread=False,
+        load_authored=load_authored_workflow,
     )
     try:
         graph = workflow.start(

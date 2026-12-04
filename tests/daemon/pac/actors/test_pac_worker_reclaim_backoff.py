@@ -27,6 +27,7 @@ from mobe.core.domain.pac.actors.daemon import DaemonActorRuntime, PacActorServi
 from mobe.core.domain.pac.graphs.reactor import NullSender
 from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 from tests.daemon.pac.events.test_pac_scan_actor_boundary import _insert_actor_case
+from tests.support.pac import load_authored_workflow
 
 
 def test_retry_delay_doubles_per_attempt_up_to_the_cap() -> None:
@@ -220,6 +221,7 @@ def test_a_persistently_failing_reconcile_backs_off_and_frees_the_cap(
     service = GraphWorkflowService(
         state_dir=state, owner="test", machine="machine", sender=NullSender(),
         graph_authority=authority, start_thread=True,
+        load_authored=load_authored_workflow,
     )
     graphs = []
     try:
@@ -315,6 +317,7 @@ def test_a_reconcile_that_raises_before_any_effect_is_counted(
     service = GraphWorkflowService(
         state_dir=state, owner="test", machine="machine", sender=NullSender(),
         graph_authority=authority, start_thread=True,
+        load_authored=load_authored_workflow,
     )
     try:
         graph_id = service.start(
@@ -392,6 +395,7 @@ def test_the_cap_counts_retries_running_inside_the_graph_authority(
     service = GraphWorkflowService(
         state_dir=state, owner="test", machine="machine", sender=NullSender(),
         graph_authority=authority, start_thread=True,
+        load_authored=load_authored_workflow,
     )
     graphs = []
     try:

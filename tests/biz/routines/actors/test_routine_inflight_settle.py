@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from mobe.core.domain.pac.routine.execution.service import RoutineService, RoutineServiceError
+from tests.support.pac import load_authored_routine
 
 
 SCHEDULED = """
@@ -109,6 +110,7 @@ def test_settled_graph_no_cycle_is_still_reported_in_flight(tmp_path: Path) -> N
         state_dir=tmp_path,
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: pytest.fail("scheduled mode queries no source"),
+        load_authored=load_authored_routine,
     )
     try:
         service.add(yaml_text=SCHEDULED, owner="agent:o:n:duty")
@@ -146,6 +148,7 @@ def test_running_graph_still_answers_routine_busy(tmp_path: Path) -> None:
         state_dir=tmp_path,
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: pytest.fail("scheduled mode queries no source"),
+        load_authored=load_authored_routine,
     )
     try:
         service.add(yaml_text=SCHEDULED, owner="agent:o:n:duty")
@@ -180,6 +183,7 @@ def _in_flight_service(tmp_path: Path, pac: Pac) -> tuple[RoutineService, str]:
         state_dir=tmp_path,
         clock_ms=lambda: clock.now_ms,
         source_query=lambda _filter: pytest.fail("scheduled mode queries no source"),
+        load_authored=load_authored_routine,
     )
     service.add(yaml_text=SCHEDULED, owner="agent:o:n:duty")
     clock.now_ms = 60_000

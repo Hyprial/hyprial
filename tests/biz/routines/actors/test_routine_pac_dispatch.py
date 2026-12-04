@@ -28,6 +28,7 @@ from mobe.core.domain.pac.routine.execution.registry import DEFAULT_TASK_TIMEOUT
 from mobe.core.domain.pac.routine.execution.service import RoutineService
 from mobe.core.domain.pac.routine.execution.source import SourceTask
 from mobe.core.domain.pac.routine.storage.store import RoutineStore
+from tests.support.pac import load_authored_routine
 
 ROUTINE = "hq-selfdrive"
 OWNER = "agent:o:test-node:duty"
@@ -568,6 +569,7 @@ def make_service(tmp_path: Path, tasks: list[SourceTask]):
         state_dir=tmp_path,
         clock_ms=clock,
         source_query=lambda _filter: tasks,
+        load_authored=load_authored_routine,
     )
     service.add(yaml_text=ROUTINE_YAML, owner=OWNER)
     # ``add`` sets next_due one interval out, so a tick at the same instant
@@ -741,7 +743,7 @@ def test_what_the_migration_dropped_reaches_a_log_line(tmp_path: Path) -> None:
     finally:
         db.close()
 
-    service = RoutineService(pac=object(), alarm=object(), state_dir=tmp_path)
+    service = RoutineService(pac=object(), alarm=object(), state_dir=tmp_path, load_authored=load_authored_routine)
     try:
         assert service.migrated_u3["inFlight"] == ("hq-selfdrive:legacy:run-abc123",)
     finally:
