@@ -40,7 +40,7 @@ Draft PR #151（PyPI 只发 stable 设计，尚未合入 `dev`）。
 | 分类 | Secret 名称 | 处置与说明 |
 | --- | --- | --- |
 | **0.5.5.5 必需（R2 分发）** | `R2_ENDPOINT`、`R2_BUCKET`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY` | **需在 GitHub 新建**（仓库级或受保护 `release` environment）；供 `publish_wheels.py` 与 `publish_installers.py` 上传 wheel 和安装脚本 |
-| **0.5.5.5 新增需求（受保护 tag 推送）** | GitHub App（推荐，加进 tag ruleset bypass）或管理员 PAT secret | `.github/rulesets/{version-tags,track-tags}.json` 仅允许 `OrganizationAdmin` 绕过，默认 `GITHUB_TOKEN` 无法推送 `v*`、`stable`、`nightly`、`internal` tag；需仓库管理员配置绕过凭据或 App |
+| **0.5.5.5 受保护 tag 推送（已就位 App，待存私钥 Secret）** | GitHub App `mobe-release-bot`（App ID `6056195`，Client ID `Iv23liSrxpDfsBLrspba`） | 已安装到仓库并已加入 `version tags: immutable`（`28083897`）与 `track tags: maintainers only`（`28083901`）两条 ruleset 的 `bypass_actors`（2026-12-04 实测生效）；还需维护者把 App 私钥（`.pem`）存入仓库 Secret `RELEASE_APP_PRIVATE_KEY`（并可存 `RELEASE_APP_CLIENT_ID` 或在 workflow 引用 `Iv23liSrxpDfsBLrspba`） |
 | **后续按需（credentialed E2E）** | 原 Lark App / Chat ID / Headscale preauth key（4 个） | 0.5.5.5 流程验证不阻塞；后续迁移 `e2e-macos-credentialed` 时按新产品前缀 `MOBE_E2E_*` 在 GitHub 新建 |
 | **已退役（无需迁移）** | `GH_PUBLISH_TOKEN`、`PKG_PUBLISH_USER`、`PKG_PUBLISH_TOKEN`、`HOMEPAGE_*`（2 个）、Tailnet CI 凭据（3 个） | 分别对应旧 Forgejo→GitHub 快照推送、已归档 Forgejo registry 与旧内部 runner，不再迁入 GitHub |
 
@@ -94,7 +94,9 @@ Draft PR #151（PyPI 只发 stable 设计，尚未合入 `dev`）。
 
 ## 5. 交接给 `gagameow` 的施工包（目标：完成 `0.5.5.5` 全链路验证发布）
 
-前置条件（由仓库管理员完成）：在 GitHub 仓库新建 `R2_ENDPOINT`、`R2_BUCKET`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`，并确认受保护 tag（`v*` / `stable` / `nightly` / `internal`）的 workflow 写入凭据（GitHub App 或 bypass token）。
+前置条件（由仓库管理员完成）：
+- 将 `mobe-release-bot`（App ID `6056195`、Client ID `Iv23liSrxpDfsBLrspba`，已加入两条 tag ruleset bypass）的私钥 `.pem` 写入 GitHub Secret `RELEASE_APP_PRIVATE_KEY`（可选同步写 `RELEASE_APP_CLIENT_ID`）。
+- 如本轮包含 R2 分发，在 GitHub 仓库新建 `R2_ENDPOINT`、`R2_BUCKET`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`（如决定 0.5.5.5 先仅走 GitHub Release + PyPI，则 R2 Secrets 不阻塞）。
 
 ### 包 1：版本准备与设计合入（`0.5.5.5`）
 - 合入 Draft PR #151（`docs/design/pypi-release-stable-2026-12-03.md`），将 O4 记为已定案 `0.5.5.5`。
