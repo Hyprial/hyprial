@@ -852,9 +852,17 @@ def read_org_roster(
         principals.setdefault(ref, principal)
     metadata = (cell.param("org.members") or {}) if cell is not None else {}
     cached_roles = {member.ref: member.role for member in cell.members} if cell is not None else {}
-    parent_org, tailnet_id, parent_missing, out_of_parent = compute_sub_org_roster_status(
-        app, runtime=runtime, org=org, space_id=space_id, member_usernames=principals,
-    )
+    try:
+        parent_org, tailnet_id, parent_missing, out_of_parent = compute_sub_org_roster_status(
+            app, runtime=runtime, org=org, space_id=space_id,
+            member_refs=principals.keys(), bindings=bindings,
+        )
+    except (OrgFsError, ValueError) as error:
+        raise OrgNetworkError(
+            "ORG_CELL_UNAVAILABLE",
+            f"parent directory membership unavailable for {org!r}",
+            {"org": org, "spaceId": space_id},
+        ) from error
     if cell is not None and tailnet_id is None:
         tailnet_id = str(cell.param("org.tailnet") or space_id)
     devices = _roster_devices(app, store, org, tailnet_id, refs) if len(named) == 1 else {}
