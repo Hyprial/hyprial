@@ -90,7 +90,7 @@ def test_restore_owner_rejects_queued_old_entity_after_recreate() -> None:
     )
     spec = HarnessLaunchProjection("codex", "worker", True)
     assert actor.submit(EnsureHarnessCommand("start-old", spec)) is PortAdmission.ACCEPTED
-    _wait_for(lambda: len(launcher.processes) == 1)
+    _wait_for(lambda: (row := actor.read_harness("codex:worker")) is not None and row.running)
     old = RestoreEligibilityProjection(
         "worker",
         "entity-old",
@@ -112,7 +112,7 @@ def test_restore_owner_rejects_queued_old_entity_after_recreate() -> None:
     assert actor.submit(
         EnsureHarnessCommand("start-new", spec)
     ) is PortAdmission.ACCEPTED
-    _wait_for(lambda: len(launcher.processes) == 2)
+    _wait_for(lambda: (row := actor.read_harness("codex:worker")) is not None and row.running)
 
     delayed_old = RestoreEligibilityProjection(
         "worker",
