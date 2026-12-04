@@ -21,7 +21,7 @@ from mobe.core.app.application import DaemonApplication
 from mobe.core.app.application.messaging.operator_alarm import (
     OperatorAlarmDelivery,
 )
-from mobe.core.domain.messaging.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.kernel import HarnessLaunchSpec
 from mobe.core.app.daemon_wiring import daemon_dependencies
 

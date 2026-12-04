@@ -33,6 +33,7 @@ from mobe.core.domain.pac.routine.contracts.ports import (
     PauseRoutineCommand,
     RemoveRoutineCommand,
     ResumeRoutineCommand,
+    RoutineMutationCompleted,
     RoutinePacIoCompleted,
 )
 from mobe.core.domain.pac.routine.execution.registry import (
@@ -304,11 +305,9 @@ def test_pause_after_dispatch_leaves_set_usable(tmp_path: Path) -> None:
         service.close()
 
 
-def test_last_binding_refusal_documents_the_placeholder_escape_hatch(
+def test_remove_settles_the_last_routine_without_a_placeholder(
     tmp_path: Path,
 ) -> None:
-    """The refusal used to name two doors that both refuse; say the third one out loud."""
-
     store = RoutineStore(tmp_path / "routines.sqlite3")
     published: list[object] = []
     try:
@@ -327,15 +326,9 @@ def test_last_binding_refusal_documents_the_placeholder_escape_hatch(
             )
         )
 
-        rejected = [
-            item
-            for item in published
-            if getattr(item, "code", None) == "ROUTINE_LAST_BINDING"
-        ]
-        assert rejected, "expected a ROUTINE_LAST_BINDING refusal"
-        detail = rejected[-1].detail
-        assert "placeholder" in detail
-        assert "ROUTINE_BUSY" in detail
+        [completed] = [event for event in published if isinstance(event, RoutineMutationCompleted)]
+        assert completed.result.removed is True
+        assert store.get_routine("cli-dev-duty") is None
     finally:
         store.close()
 

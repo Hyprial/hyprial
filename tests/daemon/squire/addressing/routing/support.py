@@ -7,10 +7,7 @@ import pytest
 
 from mobe.core.app.application import DaemonApplication
 from mobe.core.domain.messaging.inbox import AckResult, InboxMessage, SubmissionResult
-from mobe.core.domain.messaging.user_delivery.receiver import (
-    UserDeliveryRequest,
-    UserDeliveryResult,
-)
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 from tests.support.runtime.environment import UNIT_USER_ID
 

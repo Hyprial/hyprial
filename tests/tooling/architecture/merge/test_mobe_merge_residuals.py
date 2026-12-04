@@ -20,6 +20,7 @@ ignored is not; a committed tree is checked on its own.
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -100,6 +101,35 @@ def test_every_allowlisted_path_is_a_file_the_gate_scans() -> None:
         assert all((ROOT / relative).is_file() for relative in allowlist[section])
 
 
+def test_reviewed_layout_proof_matches_anchored_blobs_and_migrated_ledger() -> None:
+    """Every one of the 18 entries crosses with its exact spelling, count and categories."""
+
+    guard = _guard_module()
+    raw_mapping = (ROOT / guard.CORE_LAYOUT_RELATIVE_PATH).read_bytes()
+    current = guard.load_allowlist(
+        (ROOT / guard.ALLOWLIST_RELATIVE_PATH).read_text(encoding="utf-8")
+    )
+    base = json.loads(json.dumps(current))
+
+    assert len(guard.REVIEWED_LAYOUT_RENAMES) == 18
+    for old, new in guard.REVIEWED_LAYOUT_RENAMES.items():
+        assert old not in current["spans"]
+        base["spans"][old] = base["spans"].pop(new)
+    raw_base = (
+        json.dumps(base, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    ).encode("utf-8")
+
+    assert hashlib.sha256(raw_base).hexdigest() == guard.REVIEWED_LAYOUT_ALLOWLIST_SHA256
+    assert hashlib.sha256(raw_mapping).hexdigest() == guard.REVIEWED_LAYOUT_MAP_SHA256
+    mapping = json.loads(raw_mapping)
+    relocated = guard._relocated_base_allowlist(base, mapping)
+
+    for old, new in guard.REVIEWED_LAYOUT_RENAMES.items():
+        assert relocated["spans"][new] == base["spans"][old]
+        assert current["spans"][new] == base["spans"][old]
+    assert relocated == current
+
+
 def test_an_allowance_is_an_exact_path_and_spelling_never_a_shape() -> None:
     """A key that could match a family would make the allowlist a pattern table."""
 
@@ -151,6 +181,21 @@ def _allow(guard: object, root: Path, **sections: dict) -> None:
 
     data = {"schema": guard.SCHEMA, "files": {}, "spans": {}, "released": {}, **sections}
     _write(root, ALLOWLIST_RELATIVE, json.dumps(data))
+
+
+def _core_layout(root: Path) -> None:
+    """Overlapping prefixes prove that relocation uses the longest module prefix."""
+
+    _write(
+        root,
+        "scripts/rename/core_layout.json",
+        json.dumps(
+            {
+                "mobe.daemon.impl": "mobe.core.app",
+                "mobe.daemon.impl.harnesses": "mobe.core.runtime.harness",
+            }
+        ),
+    )
 
 
 def test_no_directory_is_outside_the_scope(
@@ -437,6 +482,118 @@ def test_a_count_may_not_rise_against_the_base_branch(
 
     assert guard.main(["--base-ref", base]) == 1
     assert f"GROWTH spans['docs/kept.md']['{OLD}'] rose from 1 to 2" in (
+        capsys.readouterr().out
+    )
+
+
+def _post_layout_base(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[object, str, str, str]:
+    """Commit A with old paths, B after the move, then anchor B's reviewed proof."""
+
+    guard, _ = _workspace_guard(tmp_path, monkeypatch)
+    old = "src/mobe/daemon/impl/harnesses/model_provider.py"
+    new = "src/mobe/core/runtime/harness/model_provider.py"
+    _core_layout(tmp_path)
+    _write(tmp_path, old, f"company = {OLD!r}\n")
+    _counted(guard, tmp_path, old, OLD, 1)
+    _commit(tmp_path, "A: old layout and ledger")
+
+    (tmp_path / new).parent.mkdir(parents=True)
+    subprocess.run(["git", "mv", old, new], cwd=tmp_path, check=True)
+    base = _commit(tmp_path, "B: moved file with the old ledger")
+    monkeypatch.setattr(
+        guard,
+        "REVIEWED_LAYOUT_ALLOWLIST_SHA256",
+        hashlib.sha256((tmp_path / ALLOWLIST_RELATIVE).read_bytes()).hexdigest(),
+    )
+    monkeypatch.setattr(
+        guard,
+        "REVIEWED_LAYOUT_MAP_SHA256",
+        hashlib.sha256((tmp_path / guard.CORE_LAYOUT_RELATIVE_PATH).read_bytes()).hexdigest(),
+    )
+    monkeypatch.setattr(guard, "REVIEWED_LAYOUT_RENAMES", {old: new})
+    _counted(guard, tmp_path, new, OLD, 1)
+    return guard, old, new, base
+
+
+def test_a_post_layout_base_inherits_only_the_reviewed_allowance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """C changes only the ledger; B has no rename left for the candidate diff."""
+
+    guard, _old, new, base = _post_layout_base(tmp_path, monkeypatch)
+
+    assert guard.main(["--base-ref", base]) == 0
+    assert "base_allowlist=present" in capsys.readouterr().out
+
+    _write(tmp_path, new, f"replacement = 'changed'\none = {OLD!r}\ntwo = {OLD!r}\n")
+    _counted(guard, tmp_path, new, OLD, 2)
+
+    assert guard.main(["--base-ref", base]) == 1
+    assert f"GROWTH spans[{new!r}][{OLD!r}] rose from 1 to 2" in capsys.readouterr().out
+
+
+def test_candidate_prefix_copy_and_same_named_replacement_stay_new_growth(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The candidate map is not authority; copies and replacements cannot inherit."""
+
+    guard, _old, new, base = _post_layout_base(tmp_path, monkeypatch)
+    copied = new.replace("model_provider.py", "copied_provider.py")
+    replacement = new.replace("model_provider.py", "replacement.py")
+    _write(tmp_path, copied, f"company = {OLD!r}\n")
+    _write(tmp_path, replacement, f"entirely = 'different'\ncompany = {OLD!r}\n")
+    subprocess.run(["git", "add", copied, replacement], cwd=tmp_path, check=True)
+    mapping_path = tmp_path / guard.CORE_LAYOUT_RELATIVE_PATH
+    mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
+    mapping["mobe.daemon.impl.harnesses.model_provider"] = (
+        "mobe.core.runtime.harness.copied_provider"
+    )
+    mapping_path.write_text(json.dumps(mapping), encoding="utf-8")
+    _allow(
+        guard,
+        tmp_path,
+        spans={
+            new: {OLD: {"count": 1, "categories": ["company_domain"]}},
+            copied: {OLD: {"count": 1, "categories": ["company_domain"]}},
+            replacement: {OLD: {"count": 1, "categories": ["company_domain"]}},
+        },
+    )
+
+    assert guard.main(["--base-ref", base]) == 1
+    output = capsys.readouterr().out
+    assert f"GROWTH spans[{copied!r}][{OLD!r}] is not in the base allowlist" in output
+    assert f"GROWTH spans[{replacement!r}][{OLD!r}] is not in the base allowlist" in output
+    assert "BASE " not in output
+
+
+def test_a_mapped_destination_without_a_git_rename_is_still_new_growth(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A layout prefix alone never turns an unrelated new allowance into an old one."""
+
+    guard, _ = _workspace_guard(tmp_path, monkeypatch)
+    old = "src/mobe/daemon/impl/harnesses/model_provider.py"
+    new = "src/mobe/core/runtime/harness/model_provider.py"
+    _core_layout(tmp_path)
+    _write(tmp_path, old, f"company = {OLD!r}\n")
+    _counted(guard, tmp_path, old, OLD, 1)
+    base = _commit(tmp_path, "base with the old layout")
+
+    _write(tmp_path, new, f"company = {OLD!r}\n")
+    subprocess.run(["git", "add", new], cwd=tmp_path, check=True)
+    _allow(
+        guard,
+        tmp_path,
+        spans={
+            old: {OLD: {"count": 1, "categories": ["company_domain"]}},
+            new: {OLD: {"count": 1, "categories": ["company_domain"]}},
+        },
+    )
+
+    assert guard.main(["--base-ref", base]) == 1
+    assert f"GROWTH spans[{new!r}][{OLD!r}] is not in the base allowlist" in (
         capsys.readouterr().out
     )
 

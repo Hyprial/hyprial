@@ -167,6 +167,7 @@
 | KP-179 | 登出不从组织目录撤下本设备的加密公钥 | 接受（不属于服务授权这次改动） |
 | KP-180 | 授权人身份来自 OrgFS「作者等于路径主体」规则，作者没有签名 | 接受（与 `devices` 段同等强度） |
 | KP-181 | 接收方对某授权人的扫描超限时，看不到他其间的撤销 | 接受（「未知」不等于「没有授权」） |
+| KP-182 | E2E-015 本机工作流的首个受管节点在接收任务前到期 | 待查 |
 | KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
 | KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
 
@@ -1971,6 +1972,14 @@
 - 决定：接受。「未知」既不放行也不收回，是有意的取舍。
 - 依据：`docs/guides/service-grants-recipient.md` 第 7 节；`contract/service-grants/README.md`「Limits」。
 - 负责人：service grant 线。
+
+## KP-182 E2E-015 本机工作流的首个受管节点在接收任务前到期
+
+- 现象：在隔离的 macOS home 运行 `uv run python contract/e2e/run-pac-workflow.py`，首图 `isolated-chain` 的 build 节点在 30 秒时以 `pac:deadline-expired` 失败。worker 回执显示已启动并完成原生 thread/start，未观测到 turn/start。watchdog 随后记录该节点工作消息到期。
+- 影响：本机脚本在第一张图退出，后续 routine 断言和串行入口里的跨节点场景无法执行。真实 provider 和其他平台的影响尚待核实。
+- 规避：分别运行 `contract/e2e/run-pac-cross-node.py` 与本机末绑定进程验收来核对对应场景。本机首图仍须沿原入口验证。
+- 决定与依据：待查。RD01 `57d0ce0f`、RD02 `538271a9`、RD03 `add6d7e3` 三次在同一节点以相同原因到期。RD03 单独运行跨节点脚本通过，本机直接验收也观察到自有进程退出、借用进程存活。复验记录见 PR #161。
+- 跟踪：由 #161 作者保留复现和日志，PAC 与本机消息接收路径的根因待定位。
 
 ## KP-190 tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名
 

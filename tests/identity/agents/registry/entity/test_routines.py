@@ -19,6 +19,7 @@ from .support import (
     enable_routine_coordinator,
     enable_routines,
     register_interactive,
+    start_headless,
 )
 
 
@@ -93,53 +94,33 @@ def test_agent_create_succeeds_when_routine_service_raises(
     assert app._agent_registry.home_receipt("foo").status == "ready"
 
 
-def test_last_routine_cannot_be_removed_but_one_of_two_can(tmp_path: Path) -> None:
-    app = application(tmp_path)
-    enable_routines(app, tmp_path)
-    app.handle("agent.create", {"name": "foo"})
-    default = add_bound_routine(app, "first", "foo")
-
-    with pytest.raises(DaemonRequestError) as failure:
-        app.handle("routine.remove", {"name": default, "actor": "user:op"})
-    assert failure.value.code == "ROUTINE_LAST_BINDING"
-    assert failure.value.data == {"routine": default, "actor": address(app, "foo")}
-    assert "mobe routine add" in str(failure.value)
-    assert "mobe routine set" in str(failure.value)
-
-    app.handle(
-        "routine.add",
-        {
-            "yaml": _scheduled_routine("replacement", address(app, "foo")),
-            "actor": "user:op",
-        },
-    )
-    removed = app.handle(
-        "routine.remove", {"name": default, "actor": "user:op"}
-    )
-    assert removed["removed"] is True
-    assert [
-        item["name"]
-        for item in app.handle("routine.list", {"actor": "user:op"})["routines"]
-    ] == ["replacement"]
-
-
-def test_last_routine_rejection_data_survives_typed_coordinator(
-    tmp_path: Path,
+@pytest.mark.parametrize("with_coordinator", [False, True])
+def test_final_routine_removal_keeps_borrowed_agent_and_other_work(
+    tmp_path: Path, with_coordinator: bool,
 ) -> None:
     app = application(tmp_path)
     enable_routines(app, tmp_path)
-    app.handle("agent.create", {"name": "foo"})
-    name = add_bound_routine(app, "first", "foo")
-    enable_routine_coordinator(app, tmp_path)
-
-    with pytest.raises(DaemonRequestError) as failure:
-        app.handle(
-            "routine.remove",
-            {"name": name, "actor": "user:op", "operationId": "last-binding-data"},
-        )
-    assert failure.value.code == "ROUTINE_LAST_BINDING"
-    assert failure.value.data == {"routine": name, "actor": address(app, "foo")}
-    assert "mobe routine add" in str(failure.value)
+    agent = app.agents.create("foo")
+    other = app.agents.create("other")
+    add_bound_routine(app, "first", agent.actor)
+    add_bound_routine(app, "other-duty", other.actor)
+    if with_coordinator:
+        enable_routine_coordinator(app, tmp_path)
+    params = {"name": "first", "actor": "user:op", "operationId": "remove-first"}
+    result = app.handle("routine.remove", params)
+    assert result["removed"] is True
+    if with_coordinator:
+        assert app.handle("routine.remove", params) == result
+    assert app.agents.require(agent.actor).entity_token == agent.entity_token
+    assert app.handle("agent.list", {})["agentsWithoutRoutine"] == [agent.uri]
+    remaining = app.handle("routine.list", {"actor": "user:op"})["routines"]
+    assert [(row["name"], row["enabled"]) for row in remaining] == [("other-duty", True)]
+    assert start_headless(app, "pi", agent.actor)["ok"]
+    assert app._harnesses.running[("pi", agent.actor)] is True
+    if with_coordinator:
+        add_bound_routine(app, "first", other.actor)
+        assert app.handle("routine.remove", params) == result
+        assert app.handle("routine.status", {"actor": "user:op", "name": "first"})["actor"] == other.uri
 
 
 def test_routine_set_keeps_name_and_binding_and_is_atomic_on_failure(

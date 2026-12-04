@@ -28,7 +28,7 @@ from typing import Any
 import pytest
 
 from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkSdkError
-from mobe.core.domain.messaging.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.runtime.ports.interface import UserDeliveryRequest, UserDeliveryResult
 from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.acceptance.acceptance_support import send
 from tests.daemon.conversations.bypass.bypass_support import boot, settle, stored

@@ -575,7 +575,8 @@ on_task_timeout: {action: escalate, escalate_to: 'user:owner'}
   `--cwd` 时默认使用同一 home 的 `workspace/`。daemon 在注册成功前准备受管 home 并触发 Cell 登记。
   普通 agent 可在零条 routine 时启动和收发消息。需要调度时用带显式 `launch` 的 YAML
   执行 `mobe routine add <file>`。已有配置可用 `mobe routine set <name> <file>`
-  原地修改。当前最后一个绑定仍受 `routine remove` 保护。
+  原地修改。用 `mobe routine remove <name>` 可删除最后一条绑定。借用的 agent 继续运行，
+  routine 自有的 coordinator 按登记代次回收。
   `mobe agent list --json` 的 `agentsWithoutRoutine` 只读列出零绑定的 agent。
   managed worker 内的 `mobe message send|reply|ack --from <自身 actor>` 会从环境携带
   daemon session fence；`send`/`reply` 还必须带 `--summary`；本机人工代发必须用

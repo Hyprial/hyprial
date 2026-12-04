@@ -1,7 +1,19 @@
-"""Model availability and launch inputs consumed by the Agent Runtime."""
+"""Public model provider and user-delivery contracts for runtime callers and adapters."""
 
 from dataclasses import dataclass
 from typing import Protocol
+
+from .user_delivery import (
+    Registration,
+    UserDeliveryIngress,
+    UserDeliveryPort,
+    UserDeliveryReceipts,
+    UserDeliveryRequest,
+    UserDeliveryResult,
+    UserDeliveryTarget,
+    is_user_target,
+    optional_receipt_text,
+)
 
 
 class ModelProviderError(RuntimeError):
@@ -26,3 +38,19 @@ class ModelProviderPort(Protocol):
     def prepare_model(self, model_id: str) -> ModelExecution:
         """Ensure the gateway is serving this logical ID and return launch inputs."""
         ...
+
+
+__all__ = [
+    "ModelExecution",
+    "ModelProviderError",
+    "ModelProviderPort",
+    "Registration",
+    "UserDeliveryIngress",
+    "UserDeliveryPort",
+    "UserDeliveryReceipts",
+    "UserDeliveryRequest",
+    "UserDeliveryResult",
+    "UserDeliveryTarget",
+    "is_user_target",
+    "optional_receipt_text",
+]
