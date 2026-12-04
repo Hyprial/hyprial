@@ -1,3 +1,12 @@
+"""Channel reply settlement: the reply to one inbound message is delivered once.
+
+Decision (2026-12-03, product rename): ``replyMessageId`` is a uuid5 of a
+name that holds the product name, so every literal of it in this file was
+recorded again under the new name (owner ruling: the deterministic-id salt
+follows the rename, R2). The standard library reproduced the previous value
+from the previous name and the new one equals the renamed derivation.
+"""
+
 from __future__ import annotations
 
 import json
@@ -103,7 +112,7 @@ def test_failed_lark_reply_keeps_original_pending_without_ack(
     assert result == {
         "ok": False,
         "messageId": "message-1",
-        "replyMessageId": "c4ff4b95-7cef-54b3-a843-1643bc36c56d",
+        "replyMessageId": "4f2c84ab-2a1d-5501-a8ba-9b98958b4cf0",
         "replied": False,
         "acknowledged": False,
         "queued": True,
@@ -152,7 +161,7 @@ def test_lark_reply_retry_returns_settled_receipt_after_background_ack(
     assert retried == {
         "ok": True,
         "messageId": "message-1",
-        "replyMessageId": "c4ff4b95-7cef-54b3-a843-1643bc36c56d",
+        "replyMessageId": "4f2c84ab-2a1d-5501-a8ba-9b98958b4cf0",
         "replied": True,
         "acknowledged": True,
         "queued": False,
@@ -222,7 +231,7 @@ def test_lark_reply_retry_returns_terminal_receipt_code(tmp_path: Path) -> None:
     assert retried == {
         "ok": False,
         "messageId": "message-1",
-        "replyMessageId": "c4ff4b95-7cef-54b3-a843-1643bc36c56d",
+        "replyMessageId": "4f2c84ab-2a1d-5501-a8ba-9b98958b4cf0",
         "replied": False,
         "acknowledged": False,
         "queued": False,
@@ -273,7 +282,7 @@ def test_reply_retry_with_different_text_after_settlement_is_rejected(
     )
 
     assert retried["code"] == "REPLY_ALREADY_SUBMITTED"
-    assert retried["replyMessageId"] == "c4ff4b95-7cef-54b3-a843-1643bc36c56d"
+    assert retried["replyMessageId"] == "4f2c84ab-2a1d-5501-a8ba-9b98958b4cf0"
     assert retried["retryable"] is False
     assert len(inbox.submitted) == 1
     assert inbox.acks == [(official_address(app), "message-1")]
@@ -420,7 +429,7 @@ def test_different_text_retry_acks_inbound_when_existing_reply_is_settled(
     assert result == {
         "ok": False,
         "messageId": "message-1",
-        "replyMessageId": "c4ff4b95-7cef-54b3-a843-1643bc36c56d",
+        "replyMessageId": "4f2c84ab-2a1d-5501-a8ba-9b98958b4cf0",
         "replied": True,
         "acknowledged": True,
         "queued": False,

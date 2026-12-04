@@ -67,6 +67,13 @@ OwnerMigrationAborted, OwnerMigrationHostedConflict, build_plan,
 detect_previous_owner, migrate_owner, migrate_owner_if_needed,
 plan_owner_migration). The digest was re-pinned for exactly that removal; every
 other binding and the order are unchanged.
+
+Decision (2026-12-03, product rename): the digest was re-pinned because the
+package was renamed and every target module path in the projection begins with
+it. No binding was added, removed or moved: the projection of the source before
+the rename (merge parent ``0ca475467e``), taken with this test's code, gave the
+previous digest, the same 268 names in the same order, and targets that differ
+only in the package prefix.
 """
 
 import ast
@@ -127,7 +134,7 @@ def test_daemon_exports_keep_names_order_targets_and_lazy_loading():
         [values["__all__"], values["_FACADE_EXPORTS"]], sort_keys=True
     ).encode()
     assert hashlib.sha256(encoded).hexdigest() == (
-        "b262c657cd5d3e8f71c2a9d7d9f53b1de1db19952be82e2c26fadcc743765c0d"
+        "af014ae4d4adce9380e6e743550381f05178fff33bcff4347adfb5e56de746b8"
     )
     result = subprocess.run(
         [sys.executable, "-c", """

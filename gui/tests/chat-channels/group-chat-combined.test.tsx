@@ -14,7 +14,7 @@ import type { GroupAdminApi, GroupPostApi } from '../../src/features/chat-channe
 import { ConnectedChatPage } from '../../src/pages/ConnectedChatPage';
 
 const OWNER = 'user:alice';
-const GROUP_ID = 'g.4lvgrfdnb4vtmpxk36wa55phb4';
+const GROUP_ID = 'g.5nwm5tv7i6fkxiryphjufinzvu';
 const WORKER_ID = 'a.workeraaaaaaaaaaaaaaaaaaaa';
 
 describe('ConnectedChatPage combined group send and admin', () => {

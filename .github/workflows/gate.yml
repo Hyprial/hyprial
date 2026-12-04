@@ -65,6 +65,16 @@
 #   other job succeeded, so adding a job does not need a rule change. Its one
 #   step has no condition, and only success from both static and pytest
 #   passes: skipped, cancelled, failure, timed_out and an empty result fail.
+# - The old-name gate (2026-12-03, product rename, task brief deliverable 3)
+#   runs in `static` before the locked environment is installed, like the other
+#   gates there, so it stays standard library only. Its whitelist only shrinks
+#   against the base branch, and the default checkout is one commit deep, so
+#   the base commit is fetched by its full SHA right before it: the base of the
+#   pull request, or the commit a push to dev or main moved from. The SHA is
+#   fetched with no ref name, so a fork's pull request needs no extra ref. A
+#   push that created the branch carries the all-zero SHA; there is nothing to
+#   compare against, so the gate runs without a base and says so. A base that
+#   is named and cannot be fetched fails the step; it is never dropped.
 name: gate
 
 on:
@@ -106,6 +116,29 @@ jobs:
             echo "== ${gate}"
             uv run --no-project --python "${PYTHON_VERSION}" python "scripts/ci/${gate}.py"
           done
+      - name: Old product names outside the whitelist
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PULL_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          base=""
+          if [ "${EVENT_NAME}" = "pull_request" ] && [ -n "${PULL_BASE_SHA}" ]; then
+            base="${PULL_BASE_SHA}"
+          elif [ "${EVENT_NAME}" = "push" ] && [ "${PUSH_BEFORE_SHA}" != "" ] \
+              && [ "${PUSH_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+            base="${PUSH_BEFORE_SHA}"
+          fi
+          if [ -n "${base}" ]; then
+            git fetch --no-tags --depth=1 origin "${base}"
+            uv run --no-project --python "${PYTHON_VERSION}" python \
+              scripts/verify/check_mobe_merge_residuals.py --base-ref "${base}"
+          else
+            echo "no base commit for this event: the whitelist is checked, not compared"
+            uv run --no-project --python "${PYTHON_VERSION}" python \
+              scripts/verify/check_mobe_merge_residuals.py
+          fi
       - name: Install the locked environment
         run: uv sync --locked --python "${PYTHON_VERSION}" --extra test
       - name: Ruff

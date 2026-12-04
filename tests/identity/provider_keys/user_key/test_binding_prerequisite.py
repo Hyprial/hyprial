@@ -219,3 +219,53 @@ def test_binding_fixture_verifies_with_only_public_test_issuer():
     assert result.public_key == fixture["publicKey"]
     with pytest.raises(UserKey.Error):
         UserKey.verify_binding(fixture["badSignature"], issuer=fixture["issuer"], keys=keys, now=fixture["now"])
+
+
+def test_the_fixture_tokens_come_from_its_published_key_and_the_product_names(tmp_path):
+    """Decision (2026-12-03, product rename): the fixture is re-signed, not trusted.
+
+    The product names three claims inside the signed tokens, so the rename
+    made every earlier signature unverifiable and the old private key was
+    never committed.  The fixture now publishes the synthetic key that signs
+    it and ``contract/fixtures/user-key/reissue.py`` derives every token from
+    that key and the claims.  A token edited by hand, or a claim that drifts
+    from the product's literals, fails here and in the script's ``--check``.
+    """
+
+    import importlib.util
+    import subprocess
+    import sys
+
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    script = Path("contract/fixtures/user-key/reissue.py")
+    spec = importlib.util.spec_from_file_location("user_key_reissue", script)
+    module = importlib.util.module_from_spec(spec)
+    cached, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = cached
+    fixture = json.loads(script.with_name("bindings.json").read_text())
+    key = module.private_key(fixture)
+    assert module.tokens(key) == {
+        name: fixture[name] for name in ("binding", "revocations", "badSignature")
+    }
+    assert module.regenerated(fixture) == fixture
+    numbers = rsa.RSAPublicNumbers(fixture["e"], int(fixture["n"]))
+    assert numbers.public_key().public_numbers() == key.public_key().public_numbers()
+    assert "PRIVATE KEY" in fixture["privateKeyPem"]
+    verified = UserKey.verify_binding(
+        fixture["binding"], issuer=fixture["issuer"], keys={fixture["kid"]: numbers.public_key()},
+        now=fixture["now"],
+    )
+    assert verified.public_key == fixture["publicKey"]
+    keys = {fixture["kid"]: numbers.public_key()}
+    with pytest.raises(UserKey.Error):
+        UserKey.verify_binding(fixture["badSignature"], issuer=fixture["issuer"], keys=keys,
+                               now=fixture["now"])
+    assert fixture["badSignature"].split(".")[:2] == fixture["binding"].split(".")[:2]
+    assert fixture["badSignature"] != fixture["binding"]
+    result = subprocess.run([sys.executable, "-B", str(script), "--check"], capture_output=True,
+                            text=True, check=False)
+    assert result.returncode == 0, result.stderr

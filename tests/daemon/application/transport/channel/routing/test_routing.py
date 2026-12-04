@@ -1,3 +1,12 @@
+"""Interactive channel registration, leases and the routed channel surface.
+
+Decision (2026-12-03, product rename): ``replyMessageId`` is a uuid5 of a
+name that holds the product name, so every literal of it in this file was
+recorded again under the new name (owner ruling: the deterministic-id salt
+follows the rename, R2). The standard library reproduced the previous value
+from the previous name and the new one equals the renamed derivation.
+"""
+
 from __future__ import annotations
 
 import json
@@ -164,7 +173,7 @@ def test_different_text_retry_reports_already_submitted_without_ack_while_pendin
     assert second == {
         "ok": False,
         "messageId": "message-1",
-        "replyMessageId": "c4ff4b95-7cef-54b3-a843-1643bc36c56d",
+        "replyMessageId": "4f2c84ab-2a1d-5501-a8ba-9b98958b4cf0",
         "replied": False,
         "acknowledged": False,
         "queued": True,

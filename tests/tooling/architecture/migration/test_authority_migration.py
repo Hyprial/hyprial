@@ -52,6 +52,12 @@ def test_all_132_records_keep_exact_nonpath_bytes_types_and_metadata() -> None:
     (84 - 6 = 78) and two dsh_tui carrier inbox records (69 - 2 = 67), digests re-pinned.
     I5-3拆包重定位 moves typed fetch_pending identities from removed DaemonEventBridge
     result sites to the live results and batch-claims mixins, while retiring two reconcile sites.
+    Product rename (2026-12-03) changes the ``owner`` labels and the product name
+    inside a few ``reason`` texts of the supervision manifest; the count stays 78.
+    With the product name mapped back the manifest equals the one before the rename
+    byte for byte, so no record was added, removed or reworded; the digest is re-pinned
+    for exactly that renaming. The other two manifests name no product and keep their
+    digests: their ``path`` values are normalised out of the digest.
     The hc terminal backend (#112, S3, 2026-12-03) adds one supervision record,
     ``PrivateCoreSupervisor.startup_timeout``: a start-timeout site outside actor_runtime
     for an external pinned executable that the daemon runs but not as an actor. It is a new
@@ -78,7 +84,7 @@ def test_all_132_records_keep_exact_nonpath_bytes_types_and_metadata() -> None:
         # scrub (allenwoods -> alicesmith); count unchanged at 75.
         # Ten reviewed adapter owner sites were added to the manifest by this
         # CI repair; the count and non-path digest pin their exact metadata.
-        'supervision_exemptions.json': (79, '42644d63d71011cdb9008ac762d46c5fba1b1f476cf6aa0627afed2f3bc1524a'),
+        'supervision_exemptions.json': (79, '78971412d7f0f3e5db7b87d71b7f4455e749c910f9b0a0f1424cbd419abdee91'),
         'actor_boundary_exemptions.json': (3, '4c426d223750ef7ee1469e896222d5544a782e98169130c0baa6c85df017ab24'),
         # WP8 (send links): +3 wire-contract evaluator cases WG-032/033/037 that seed an
         # isolated InboxService like WG-001..029; the only growth, flagged in #1457.

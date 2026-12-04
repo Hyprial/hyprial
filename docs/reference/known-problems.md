@@ -169,7 +169,9 @@
 | KP-181 | 接收方对某授权人的扫描超限时，看不到他其间的撤销 | 接受（「未知」不等于「没有授权」） |
 | KP-182 | `contract/run-all.sh --isolated-only` 在 dev 上固定红（11/14）：没有 daemon 时 `message send/ack/targets` 答 `NODE_ID_NOT_CONFIGURED`，runner 期望 `DAEMON_UNAVAILABLE` | 待修（由消息/身份线决定以哪边为准；不在 #112 内） |
 | KP-183 | `test_smoke_cleanup.py::test_a_pid_that_cannot_be_signalled_is_reported_left_and_the_others_are_still_stopped` 本机全量偶发一次：`assert len(others) >= 2` 实得 1 | 观察（确认 1 次；原因未知；空闲与超载下都没有复现，不凭猜测改断言或时限） |
-| KP-184 | `test_enforcement_faults.py` 的 `…ends_within_a_bound[a-derivation-stuck-on-the-push-of-that-port]` 偶发失败：最后一条断言 `fault_file.exists() is False`（与同文件其余用例一起跑时约 12%–23%，单独跑约 2%） | 观察（dev 上同样复现；重跑即可；原因是测试的等待点等不到任何东西，产品行为无误；不在别的分支上修） |
+| KP-184 | `test_enforcement_faults.py` 的 `…ends_within_a_bound[a-derivation-stuck-on-the-push-of-that-port]` 偶发失败：最后一条断言 `fault_file.exists() is False`（与同文件其余用例一起跑时约 12%–23%，单独跑约 2%） | 已修复（#152，`70d5b5d1fa`，等待本次武装的故障被消费） |
+| KP-190 | tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名 | 不修（私钥不在仓库里，无法重签；重新采集时替换） |
+| KP-191 | `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库 | 待裁定（`devcheck.sh` 已改，其余未动，Forgejo 读数 BLOCKED） |
 
 ## KP-001 tailscale.com derphttp 经 HTTP 代理时被拒区域慢失败
 
@@ -1993,7 +1995,34 @@
 
 - 现象：`tests/daemon/service_grants/enforcement/wiring/test_enforcement_faults.py::test_an_unexpose_during_a_maintenance_derivation_stuck_in_one_step_ends_within_a_bound[a-derivation-stuck-on-the-push-of-that-port]` 偶发失败。前面的断言都通过（`taken < bound`、wire 上该端口的最后一条命令是 `unexpose`、它之后没有别的命令、grant 的撤销与保留），只有最后一条失败：`AssertionError: assert True is False`，即测试武装的一次性故障文件 `daemon/fault.json` 在用例结束时还在。失败的那次运行明显更短：用例单独计时 1.5 秒对通过时的 10.9 秒，连同同文件的其余用例 41.7 秒对 51 秒，差的正好是一个 sidecar 响应超时。公开 CI 上失败 1 次。
 - 影响：全量偶发一条红，会把无关 PR 的 CI 打红。失败的是测试自己的收尾断言，被测的 unexpose 上界与端口状态在该次运行里都符合预期；读到的失败现场里产品行为也是对的（见依据）。
-- 规避：重跑该用例、该文件或失败的分片。
-- 决定：观察，不改断言、不加等待。不在发现它的分支上修：该测试与它用到的夹具都和 dev 相同。原因已由失败现场确定，修法在一个受控实验里验证过：17 个用例原样重复 40 次，这一条失败 9 次；只把这一条用例的等待换成「故障文件已被 sidecar 消费」、其余不变，再重复 40 次，失败 0 次（每次运行的日志都记有替换生效的标记）。这个替换只用测试进程内的插件完成，没有改仓库里的文件。
+- 规避：修复前可重跑该用例、该文件或失败的分片。
+- 决定：已在 #152（`70d5b5d1fa`）修复。两个参数化用例都等这次武装的一次性故障被 sidecar 消费，再开始计时和执行 `unexpose`。修复前，候选修法在一个受控实验里验证过：17 个用例原样重复 40 次，这一条失败 9 次；只把这一条用例的等待换成「故障文件已被 sidecar 消费」、其余不变，再重复 40 次，失败 0 次（每次运行的日志都记有替换生效的标记）。这个替换只用测试进程内的插件完成，没有改仓库里的文件。
 - 依据：相关目录与 dev 逐字节相同（`tests/daemon/service_grants/enforcement/`、`tests/fixtures/network/fake_forwarding_sidecar.py`、`src/mobe/daemon/impl/service_grants/`、`src/mobe/daemon/impl/forwarding/`，`git diff --quiet origin/dev <分支> -- <路径>`）。与同文件其余 15 个用例和 `test_two_node_conversation_reads.py` 的 1 个一起运行（共 17 个，单进程）：dev 的 `2b9cbf4725` 上 25 次里失败 4 次，`intg/hc-terminal-backend` 的 `99cfec0310` 上 25 次里失败 3 次，同一分支另 40 次里失败 9 次，每次都是这一条用例、这一条断言。单独运行这一条用例 43 次，失败 1 次。失败现场是这样读到的（在仓库之外用一份加了记录的夹具副本，仓库未改）：测试为 PORT 上的 `expose` 武装一次 `drop` 故障，然后调用 `wait_for_wire("expose")`，意思是等派生卡在对 PORT 的下发上；但启动时的重放和前面的 `network.expose` 已经把 `expose`（和 `membership-status`）写进 wire 记录了，所以这一步立刻返回，什么也没有等。接着测试的 `unexpose` 和派生的下发赛跑：派生先认领 PORT，下发才会发出、被故障丢弃、等满响应超时，用例通过；`unexpose` 先进入 `begin_removal`，派生的 `claim_port(PORT)` 返回 `False`，按设计不再下发一个正在撤销的端口，于是那条被丢弃的下发根本没有发出，没有谁去消费故障文件，PORT 在这次运行里没有被下发过，所以它在这个用例里收到的第一条命令就是 `unexpose`；那次现场里 `unexpose` 用了 5 毫秒就完成，端口与 grant 的状态符合预期，报出的失败只有最后这一条断言。两种顺序下产品行为都符合 enforcer 文件头写明的规则（派生不重开列表之后已开始撤销的端口）。同一参数化的另一个用例（`…on-the-roster-read`）的 `wait_for_wire("membership-status")` 出于同样的原因也等不到任何东西，那一条没有见到失败。同两轮 CI 里另有两个用例各失败过一次，原因都没有查，所在目录同样与 dev 逐字节相同：`tests/daemon/conversations/two_node/test_two_node_conversation_reads.py::test_second_node_reads_first_nodes_conversation_only_after_an_explicit_join`（把时钟拨过 sweep 间隔后 `assert cell in _listed(reader)` 得到空集合；它包含在上面那 17 个用例里，本机 170 次里没有复现），`tests/daemon/harnesses/actors/authority/lifecycle/test_lifecycle.py::test_failed_process_stop_is_retained_for_later_full_drain`（第二次 `stop(timeout=1.0)` 之后 `drain_complete` 仍为 `False`；没有在本机重复过）。同一次提交的 CI 重跑第 2 次、第 3 次之后全绿。
 - 负责人：CI / 发布维护者，与服务授权（service grants）强制执行线的维护者。发现于 hc-intg 收口（#112）。
+
+## KP-190 tailnet 凭据的本地登记 golden 里，已签名的 hex 报文仍带改名前的产品名
+
+- 现象：`contract/tailnet-credentials/golden/local-enroll-v1.json` 的四个十六进制字段（`requestHex`、`responseHex`、`businessRejection.requestHex`、`businessRejection.responseHex`）解码后，版本串与签名后的凭据里仍是改名前的产品名，共 6 处：传输版本串在每个字段各 1 处，`responseHex` 里另有凭据版本串与关联版本串各 1 处。同一个文件的明文部分（`association.version`）已是新名。
+- 影响：产品改名时派生了新的版本串，这份 golden 不再是现行报文的样本。它是一份历史记录，产品不读它；没有测试按名读取它。对照它去理解现行报文会得到错误的版本串。
+- 规避：需要现行报文样本时，不要用这份 golden；以 `src/mobe/identity/` 里的版本常量为准。改名收尾时对全仓库做过一次十六进制与 base64 解码扫描：解码后仍带旧产品名的只剩这一个文件（4 个字段、6 处）。
+- 决定：不修。报文带签名，签名用的私钥从未入库（`contract/tailnet-credentials/README.md` 记的是「private keys remain under /tmp」），所以改不了版本串再重签；把十六进制里的产品名直接替换会留下一份签名对不上的样本。
+- 依据：产品改名（2026-12-03，`docs/design/product-rename-mobe-2026-12-03.md`）；t1rd 代表负责人裁定（2026-12-03）：这类签名覆盖旧域名、又无法重签的样本登记为已知问题，不卡改名合入。文本规则够不到十六进制编码的内容，所以它不在防回流门的白名单里：门按明文扫描，这个文件里没有明文旧名。
+- 负责人：rename 线登记；裁定归负责人。下次有人能重新采集本地登记报文时，用新版本串重新生成这份 golden 并删除本条。
+
+## KP-191 `scripts/verify/` 另有 5 个仪器的默认仓库仍是已归档的 Forgejo 仓库
+
+- 现象：`scripts/verify/` 的 `intggate.sh`、`onbranch.sh`、`postmerge.sh`、`premerge.sh`、`tagaccept.sh` 里各写死了一个 Forgejo 仓库：组织是 Forgejo 上的旧组织，仓库名是产品更早的名字（改名前 `devcheck.sh` 的默认值也是它）。其中 `intggate.sh` 可以用环境变量 `INTG_REPO` 覆盖，其余 4 个不能。`devcheck.sh` 的默认值已改为现仓库（见该脚本头部的决定记录）。
+- 影响：这些仪器靠 `tea api` 读 Forgejo、靠 `docker` 读 Forgejo 的任务日志（`tagaccept.sh`）。Forgejo 已归档（R9），按读码它们在现行 checkout 上取不到读数、给不出判决；**实际运行未测（BLOCKED）**：需要已登录的 `tea` 与 Forgejo 容器，这两样在归档后都不再提供。它们不在任何 CI 工作流里（`.github/workflows/` 没有调用），所以合并门不受影响。`scripts/verify/README.md` 仍把它们列为现行工具，`INTG_REPO` 的默认值也还写着旧仓库。
+- 规避：改用 GitHub 上的对应读数（PR 页、Actions 页、分支保护页）；`intggate.sh` 可设 `INTG_REPO`，但读数仍来自 Forgejo，设了也解决不了。
+- 决定：待裁定。2026-12-03 的裁定只点了 `devcheck.sh`（t1rd：「scripts/verify/ 不动是针对 request contract 门的冻结快照讲的」），其余 5 个是随 Forgejo 一起退役、还是逐个把默认值改到现仓库，由负责人决定。裁定之前它们保持原字节：这些写法是受保护的 Forgejo 历史引用（R9），改名规则不动它们。
+- 依据：`scripts/verify/README.md`；`docs/design/product-rename-mobe-2026-12-03.md` R9；改名 PR #152。
+- 负责人：rename 线登记；裁定归负责人，裁定后在本条补上执行的线。
+
+## KP-192 服务管理测试的夹具用真实家目录做「假」家目录，用户名恰为旧产品名时 `installed` 误报
+
+- 现象：`tests/daemon/application/composition/service/test_service_supervision.py` 的 `_systemd_manager` 给 `ServiceManager` 传的 `service_home` 是写死的 `/home/<旧产品名>`，不是 `tmp_path`。`test_exit_four_without_any_fragment_output_reports_not_loaded` 断言 `status.installed is False`，而 `installed` 的定义是单元文件是否存在于磁盘（`manager.status()` 里 `self.unit_path.is_file()`）。在一台用户名就是这个旧产品名、并且装过旧名 systemd 用户单元的机器上，这个文件真实存在，断言失败。改名把夹具里的字面值换成了新名字，那个目录在现有机器上不存在，测试转绿。
+- 影响：这个测试的结果取决于运行它的机器。旧名下已实测：在一台用户名是旧产品名、旧单元装在 `~/.config/systemd/user/` 下的机器上，dev 基线全量运行里它失败。新名下是推断、未实测（NOT_RUN）：代码路径没有变，在一台用户名是新名字、同样装了新单元的机器上会以同样的方式失败。改名只是把夹具里的字面值换成了新名字，隐患原样保留：`_systemd_manager` 仍然指向一个写死的真实路径，而不是临时目录。受影响的只有经由 `_systemd_manager` 的这一个测试；同文件其它断言 `installed is False` 的测试都以 `tmp_path` 作 `service_home`，不受影响。它只做存在性探测（`is_file()`），不写；`status()` 对外的两条命令都经打桩的 runner，不会真的调用 `systemctl` 或 `loginctl`。
+- 规避：修复前可用 `loaded` 与 `status()` 的其余字段判断结果。
+- 决定：#152 记录现象。#112 的 `de940008c5` 已让 `_systemd_manager` 使用 `tmp_path`，并分别覆盖单元文件缺失和存在但未加载。两个参数下 `loaded` 都为 `False`，`installed` 反映测试临时目录中的文件状态。
+- 依据：dev 基线全量运行的失败输出（`ServiceStatus(unit_path=…/.config/systemd/user/…)`，`installed` 为 `True`）；`src/mobe/daemon/impl/operations/service/manager.py` 的 `status()` 与 `identity.unit_path()`；改名 PR #152 的基线对比记录；#112 的 `test_exit_four_without_any_fragment_output_reports_not_loaded`。
+- 负责人：rename 线登记，hc-intg 收口时确认修复随 #112 合入。
