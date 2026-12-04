@@ -715,6 +715,24 @@ def test_settled_start_failure_is_reported_to_the_cli() -> None:
     ) is None
 
 
+def test_named_start_observes_only_the_selected_member() -> None:
+    class Harnesses:
+        def wait_ready(self, harness, name, timeout, *, member):
+            return (harness, name, member) == ("pi", "worker", "editor")
+
+        def status(self):
+            return (
+                {"runtime": "pi", "name": "worker", "id": "pi:author", "error": "author failed"},
+                {"runtime": "pi", "name": "worker", "id": "pi:editor", "running": True},
+            )
+
+    app = object.__new__(DaemonApplication)
+    app._harnesses = Harnesses()
+    assert app._observe_start_readiness("pi", "worker", member="editor")
+    with pytest.raises(DaemonRequestError, match="author failed"):
+        app._observe_start_readiness("pi", "worker", member="author")
+
+
 def test_start_readiness_is_not_inferred_from_a_launcher_handle() -> None:
     class Harnesses:
         def __init__(self, ready: bool) -> None:

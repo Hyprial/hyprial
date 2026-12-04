@@ -15,9 +15,17 @@ fragment, so a mutation caught only by an unrelated rule does not count.
    the "Run the shard" command deselects nothing (no ``-k``, ``--ignore``,
    ``--deselect`` or ``PYTEST_ADDOPTS``; ``-m`` is only
    ``"not gui_acceptance"``).
-5. The full-suite backstop: push runs on dev and main are never interrupted
-   once running (a newer push may still replace a queued run) and pytest is
-   not conditioned on the event.
+5. The full-suite backstop (revised 2026-12-04, ci/reduce-redundant-runs).
+   A push to main is never interrupted once running. A push to dev is
+   coalesced at the workflow level: a newer dev push cancels the older dev
+   run in progress, exactly as a newer push to a pull request already does.
+   The concurrency group is unchanged and no job carries a concurrency block,
+   so what cancels what is decided by ``cancel-in-progress`` alone. What is
+   given up on purpose: a cancelled dev SHA no longer carries a complete
+   full-suite result. What is kept: the push backstop exists for dev and
+   main, a pull request and a push never share a group, a dev push never
+   cancels a main push, nightly-full is an independent full run, and pytest
+   is not conditioned on the event.
 6. The gate tells an intended skip from a failure or a cancel: only
    success/success passes (truth table in ``test_gate_summary_truth_table``);
    here, the gate's one step cannot be skipped or run under another shell.
@@ -399,26 +407,57 @@ def test_invariant_4_metadata_requires_unique_controlled_keys_and_digest(metadat
     assert not (tmp_path / "runner-temp" / "uv-called").exists()
 
 
-def test_invariant_5_push_runs_are_a_full_backstop_never_interrupted_once_running():
-    assert TREE[GATE]["concurrency"]["cancel-in-progress"] == scope.PR_ONLY_CANCEL
+DEV_PUSH_CANCEL = "${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev') }}"
+
+
+def test_invariant_5_only_a_pull_request_or_a_dev_push_cancels_the_older_run():
+    """The group is unchanged and no job carries one, so this one text decides what may cancel what."""
+
+    assert TREE[GATE]["concurrency"]["group"] == scope.REQUIRED_CONCURRENCY_GROUPS[GATE]
+    assert TREE[GATE]["concurrency"]["cancel-in-progress"] == DEV_PUSH_CANCEL
+    assert scope.GATE_CANCEL_IN_PROGRESS == DEV_PUSH_CANCEL
     assert scope.trigger_values(TREE[GATE], "push", "branches") == scope.BACKSTOP_BRANCHES == {"dev", "main"}
-    assert "if" not in policy.jobs_of(TREE[GATE])["pytest"]
+    jobs = policy.jobs_of(TREE[GATE])
+    assert "if" not in jobs["pytest"]
+    assert "if" not in jobs["static"]
+    assert all("concurrency" not in job for job in jobs.values())
 
 
 @pytest.mark.parametrize(
     "case_id,mutator,fragment",
     [
-        ("I5-cancel-true", lambda t: t[GATE]["concurrency"].update({"cancel-in-progress": True}), "cancel-in-progress is True"),
-        ("I5-cancel-push-too", lambda t: t[GATE]["concurrency"].update({"cancel-in-progress": "${{ github.event_name != 'workflow_dispatch' }}"}), "cancel-in-progress is"),
+        ("I5-cancel-true", lambda t: t[GATE]["concurrency"].update({"cancel-in-progress": True}), "cancel-in-progress is"),
+        ("I5-cancel-pr-only", lambda t: t[GATE]["concurrency"].update({"cancel-in-progress": "${{ github.event_name == 'pull_request' }}"}), "cancel-in-progress is"),
+        ("I5-cancel-main-too", lambda t: t[GATE]["concurrency"].update({"cancel-in-progress": "${{ github.event_name == 'pull_request' || github.event_name == 'push' }}"}), "cancel-in-progress is"),
+        ("I5-cancel-dev-only", lambda t: t[GATE]["concurrency"].update({"cancel-in-progress": "${{ github.event_name == 'push' && github.ref == 'refs/heads/dev' }}"}), "cancel-in-progress is"),
+        ("I5-cancel-main-instead-of-dev", lambda t: t[GATE]["concurrency"].update({"cancel-in-progress": "${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}"}), "cancel-in-progress is"),
         ("I5-push-drops-main", lambda t: on(t[GATE])["push"].update(branches=["dev"]), "on.push.branches"),
         ("I5-push-removed", lambda t: on(t[GATE]).pop("push"), "on.push.branches"),
         ("N1-push-negates-main", lambda t: on(t[GATE])["push"]["branches"].append("!main"), "on.push.branches is ['!main', 'dev', 'main'], must be exactly"),
     ],
 )
 def test_invariant_5_mutations_are_reported(case_id, mutator, fragment):
-    """Invariant 5: the push backstop exists for dev and main and is not interrupted."""
+    """Invariant 5: the push backstop exists for dev and main, and main is not interrupted."""
 
     assert_reported(mutator, fragment)
+
+
+def test_invariant_5_a_job_level_concurrency_block_is_reported():
+    """A second key on one job would let it escape the workflow's cancel policy.
+
+    The real tree is already red on dev for an unrelated reason (the write
+    grant of architecture-review.yml), so this asserts the one finding the
+    mutation adds, never merely that some finding exists.
+    """
+
+    baseline = {str(item) for item in scope.gate_scope_offenders(TREE)}
+
+    def mutate(tree: dict[str, dict[str, Any]]) -> None:
+        tree[GATE]["jobs"]["pytest"]["concurrency"] = {"group": "gate-pytest-${{ matrix.shard }}", "cancel-in-progress": True}
+
+    added = {str(item) for item in scope.gate_scope_offenders(mutated(mutate))} - baseline
+    assert len(added) == 1, added
+    assert next(iter(added)).startswith(f"{GATE}:0: job pytest concurrency group"), added
 
 
 def test_invariant_5_pytest_conditioned_on_the_event_is_reported():

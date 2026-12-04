@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "source": {
+    "head": "3954e5c1562a15d2bf4168791089dd04463c1648",
+    "layout_blob": "e84a5a7bb0ada0b4ee474aa27bbf4f15801411f1",
+    "generated_by": "scripts/rename/shared_root_sources.py generate"
+  },
+  "non_daemon": {
+    "core/app/bootstrap/daemon_spawn.py": {
+      "old": "shell/impl/daemon_spawn.py",
+      "commit": "ab4907dfe73c9a03b05520872455973c6021b83c"
+    },
+    "core/app/bootstrap/impl/worker_context.py": {
+      "old": "shell/impl/worker_context.py",
+      "commit": "ab4907dfe73c9a03b05520872455973c6021b83c"
+    },
+    "core/app/identity/impl/identity_slug.py": {
+      "old": "identity/impl/identity_slug.py",
+      "commit": "ab4907dfe73c9a03b05520872455973c6021b83c"
+    },
+    "core/app/identity/impl/identity_transaction.py": {
+      "old": "identity/impl/identity_transaction.py",
+      "commit": "ab4907dfe73c9a03b05520872455973c6021b83c"
+    },
+    "core/app/pac/pac_errors.py": {
+      "old": "identity/impl/pac_errors.py",
+      "commit": "ab4907dfe73c9a03b05520872455973c6021b83c"
+    },
+    "core/app/pac/principal.py": {
+      "old": "identity/impl/principal.py",
+      "commit": "ab4907dfe73c9a03b05520872455973c6021b83c"
+    },
+    "core/app/pac/worker_session.py": {
+      "old": "identity/impl/worker_session.py",
+      "commit": "ab4907dfe73c9a03b05520872455973c6021b83c"
+    },
+    "core/app/plugins.py": {
+      "old": "shell/impl/plugins.py",
+      "commit": "ab4907dfe73c9a03b05520872455973c6021b83c"
+    },
+    "core/app/turn_pulse.py": {
+      "old": "biz/impl/turn_pulse.py",
+      "commit": "ab4907dfe73c9a03b05520872455973c6021b83c"
+    },
+    "core/app/upgrade_bootstrap.py": {
+      "old": "shell/impl/upgrade_bootstrap.py",
+      "commit": "ab4907dfe73c9a03b05520872455973c6021b83c"
+    },
+    "core/app/usage/actor.py": {
+      "old": "biz/impl/usage_actor.py",
+      "commit": "ab4907dfe73c9a03b05520872455973c6021b83c"
+    },
+    "core/app/usage/collection.py": {
+      "old": "biz/impl/usage.py",
+      "commit": "ab4907dfe73c9a03b05520872455973c6021b83c"
+    }
+  },
+  "new_package_inits": {
+    "core/app/bootstrap/impl/__init__.py": {
+      "commit": "8b28062a933a0ff4326ae8b4398d520cce10de88"
+    },
+    "core/app/configuration/impl/__init__.py": {
+      "commit": "8b28062a933a0ff4326ae8b4398d520cce10de88"
+    },
+    "core/app/identity/impl/__init__.py": {
+      "commit": "8b28062a933a0ff4326ae8b4398d520cce10de88"
+    },
+    "core/app/pac/__init__.py": {
+      "commit": "8b28062a933a0ff4326ae8b4398d520cce10de88"
+    },
+    "core/app/state_persistence/impl/__init__.py": {
+      "commit": "8b28062a933a0ff4326ae8b4398d520cce10de88"
+    },
+    "core/app/usage/__init__.py": {
+      "commit": "8b28062a933a0ff4326ae8b4398d520cce10de88"
+    }
+  },
+  "summary": {
+    "ambiguous": 306,
+    "daemon_renamed": 288,
+    "non_daemon_renamed": 12,
+    "new_package_inits": 6,
+    "new_modules": []
+  }
+}

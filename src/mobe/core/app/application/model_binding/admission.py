@@ -103,6 +103,9 @@ def select(app, spec, *, allow_unpinned=False):
     ):
         refuse(codes.MODEL_CONFIGURATION_CONFLICT, "bind", "revision-mismatch")
     config = binding.configuration
+    if not spec.headless and config.auth_kind == "connection":
+        raise ModelLaunchAdmissionError(codes.INTERACTIVE_KEY_CONNECTION_UNSUPPORTED,
+                                        "Interactive launches require native authentication.")
     if (
         config.auth_kind != "connection"
         or config.harness != "pi"

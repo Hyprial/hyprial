@@ -12,29 +12,27 @@ import pytest
 
 from mobe.kernel import ipc_errors
 
-from .conftest import KEY_ID, SENTINEL, FakeDaemon, invoke, key_view
+from .conftest import KEY_ID, SENTINEL, FakeDaemon, invoke
 
 LOGIN = ["user", "provider", "login", "openai", "--api-key-stdin"]
 
 
 def _login_answer(daemon: FakeDaemon) -> None:
-    daemon.answers["user.provider.login"] = {"key": key_view()}
+    daemon.answers["user.provider.login"] = {"state": "ready", "provider": "openai"}
 
 
 def test_login_sends_exact_params_and_never_echoes_the_secret(daemon: FakeDaemon) -> None:
     _login_answer(daemon)
 
-    result = invoke([*LOGIN, "--label", "work", "--env", "OPENAI_API_KEY",
-                     "--env", "OPENAI_KEY", "--json"], stdin=SENTINEL + "\n")
+    result = invoke([*LOGIN, '--json'], stdin=SENTINEL + '\n')
 
     assert result.exit_code == 0, result.output
     assert daemon.calls == [("user.provider.login", {
-        "provider": "openai", "kind": "api-key", "secret": SENTINEL, "label": "work",
-        "environmentNames": ["OPENAI_API_KEY", "OPENAI_KEY"],
+        "provider": "openai", "kind": "api-key", "secret": SENTINEL,
     })]
     payload = json.loads(result.stdout)
     assert payload["ok"] is True
-    assert payload["key"]["keyId"] == KEY_ID
+    assert payload["state"] == "ready"
     assert SENTINEL not in result.output
 
 
@@ -47,7 +45,7 @@ def test_login_omits_optional_params(daemon: FakeDaemon) -> None:
     assert daemon.calls == [("user.provider.login", {
         "provider": "openai", "kind": "api-key", "secret": SENTINEL,
     })]
-    assert KEY_ID in result.stdout
+    assert "openai ready" in result.stdout
     assert SENTINEL not in result.output
 
 
@@ -118,43 +116,9 @@ def test_login_refuses_invalid_utf8(daemon: FakeDaemon) -> None:
     assert json.loads(result.stdout)["code"] == ipc_errors.INVALID_ARGUMENT
 
 
-def test_rotate_without_replace_sends_only_the_key_id(daemon: FakeDaemon) -> None:
-    daemon.answers["user.provider.rotate"] = {"key": key_view(dekVersion=2), "reissuedGrants": 3}
-
-    result = invoke(["user", "provider", "rotate", KEY_ID, "--json"], stdin=SENTINEL)
-
-    assert result.exit_code == 0, result.output
-    assert daemon.calls == [("user.provider.rotate", {"keyId": KEY_ID})]
-    payload = json.loads(result.stdout)
-    assert payload["ok"] is True and payload["reissuedGrants"] == 3
-
-
-def test_rotate_replace_reads_the_new_secret_from_stdin(daemon: FakeDaemon) -> None:
-    daemon.answers["user.provider.rotate"] = {"key": key_view(dekVersion=2), "reissuedGrants": 0}
-
-    result = invoke(["user", "provider", "rotate", KEY_ID, "--replace-stdin"], stdin=SENTINEL + "\n")
-
-    assert result.exit_code == 0, result.output
-    assert daemon.calls == [("user.provider.rotate", {"keyId": KEY_ID, "replaceSecret": SENTINEL})]
-    assert KEY_ID in result.stdout
-    assert SENTINEL not in result.output
-
-
-def test_rotate_replace_refuses_a_tty(daemon: FakeDaemon, tty) -> None:  # type: ignore[no-untyped-def]
-    tty(True)
-
-    result = invoke(["user", "provider", "rotate", KEY_ID, "--replace-stdin", "--json"], stdin=SENTINEL)
-
-    assert result.exit_code == 1
-    assert daemon.calls == []
-
-
-def test_rotate_replace_refuses_multi_line(daemon: FakeDaemon) -> None:
-    result = invoke(["user", "provider", "rotate", KEY_ID, "--replace-stdin", "--json"],
-                    stdin="a\nb\n")
-
-    assert result.exit_code == 1
-    assert daemon.calls == []
+def test_rotate_is_retired(daemon: FakeDaemon) -> None:
+    assert invoke(['user', 'provider', 'rotate', KEY_ID]).exit_code != 0
+    assert not daemon.calls
 
 
 def test_daemon_refusal_is_ok_false_and_exit_one(daemon: FakeDaemon) -> None:

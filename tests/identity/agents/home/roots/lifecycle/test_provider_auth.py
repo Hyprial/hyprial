@@ -370,7 +370,7 @@ def test_agent_session_domains_close_preserves_lease_release_then_retries(
         assert order == ["harness.stop", "finalizer.detach"]
         assert application._harnesses is None
         assert domains._domains_closed
-        assert domains.close(0.01)
+        assert domains.close()
         closed = True
     finally:
         if not closed:

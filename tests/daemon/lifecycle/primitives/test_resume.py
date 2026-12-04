@@ -42,8 +42,8 @@ class _Harnesses:
         self.waits: list[tuple[str, str, float]] = []
         self.ref_reads = 0
 
-    def wait_ready(self, harness: str, name: str, timeout: float) -> bool:
-        self.waits.append((harness, name, timeout))
+    def wait_ready(self, harness: str, name: str, timeout: float, *, member: str | None = None) -> bool:
+        self.waits.append((harness, member or name, timeout))
         return self._ready
 
     def session_refs(self) -> dict[tuple[str, str, str], str] | dict[tuple[str, str], str]:
@@ -128,6 +128,7 @@ def test_strict_resume_selects_the_requested_member() -> None:
         )
         == "session-b"
     )
+    assert harnesses.waits == [("pi", "member-b", 5.0)]
 
 
 def test_strict_resume_adapts_legacy_name_scoped_refs() -> None:
@@ -170,13 +171,14 @@ def workspace(tmp_path: Path) -> Path:
     return tmp_path / "work"
 
 
+@pytest.mark.parametrize("headless", [True, False])
 def test_precheck_finds_a_pi_transcript_under_the_given_agent_dir(
-    tmp_path: Path, workspace: Path
+    tmp_path: Path, workspace: Path, headless: bool
 ) -> None:
     agent_dir = tmp_path / "pi-agent"
     expected = _pi_transcript(agent_dir, workspace, "session-1")
 
-    located = _require(tmp_path, pi_agent_dir=agent_dir)
+    located = _require(tmp_path, headless=headless, pi_agent_dir=agent_dir)
 
     assert located == expected
 
@@ -241,7 +243,7 @@ def test_precheck_does_not_read_the_ambient_pi_agent_dir(
 
 @pytest.mark.parametrize(
     ("harness", "headless"),
-    [("jev", True), ("pi", False)],
+    [("jev", True), ("jev", False)],
 )
 def test_precheck_refuses_a_harness_that_cannot_resume(
     tmp_path: Path, workspace: Path, harness: str, headless: bool
