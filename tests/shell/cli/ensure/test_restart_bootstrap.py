@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.daemon import restart
+from mobe.cli.commands.daemon import restart
 
 from .conftest import refusal
 

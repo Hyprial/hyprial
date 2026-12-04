@@ -9,12 +9,12 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.pac.graphs.reactor import PacReactor
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService, WorkflowServiceError
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.domain.pac.graphs.reactor import PacReactor
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService, WorkflowServiceError
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 OWNER = "user:test"

@@ -11,25 +11,25 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.kernel import HarnessLaunchSpec, secure_private_directory
-from mobe.daemon.impl.lifecycle_manager import (
+from mobe.core.app.lifecycle_manager import (
     LifecycleKind,
     LifecycleOperation,
     LifecycleResult,
     LifecycleState,
 )
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
     SubmissionResult,
 )
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
-from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
+from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
 from tests.support.runtime.environment import UNIT_USER_ID
 
 OWNER = "op"
@@ -219,7 +219,7 @@ def application(
 
 
 def enable_routines(app: DaemonApplication, state_dir: Path) -> None:
-    from mobe.biz.impl.routine.execution.service import RoutineService
+    from mobe.core.domain.pac.routine.execution.service import RoutineService
 
     class Pac:
         def rearm_boundary(self, *, routine_name: str) -> int:
@@ -233,7 +233,7 @@ def enable_routines(app: DaemonApplication, state_dir: Path) -> None:
 
 
 def enable_routine_coordinator(app: DaemonApplication, state_dir: Path) -> None:
-    from mobe.biz.impl.routine.execution.coordinator import RoutineCoordinator
+    from mobe.core.domain.pac.routine.execution.coordinator import RoutineCoordinator
 
     assert app._routine_service is not None
     coordinator = RoutineCoordinator(

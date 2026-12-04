@@ -7,16 +7,16 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from mobe.daemon.impl.mcp import entry as mcp_entry
+from mobe.core.edge.api.mcp import entry as mcp_entry
 
 from .support import (
     _initialized_command_home as _initialized_command_home,
     _legacy_runtime_context as _legacy_runtime_context,
 )
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.root import app as _cli_root_app
 import subprocess as _cli_subprocess
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 def test_claude_recovery_hook_entry_coalesces_atomic_signal(tmp_path: Path) -> None:
@@ -54,7 +54,7 @@ def test_stop_hook_entry_point_is_stdlib_only_silent_and_never_fails(
             sys.executable,
             "-c",
             "import sys, runpy; sys.argv=['turn_pulse','--signal-dir',sys.argv[1]];"
-            "\ntry:\n runpy.run_module('mobe.biz.impl.turn_pulse', run_name='__main__')"
+            "\ntry:\n runpy.run_module('mobe.core.app.turn_pulse', run_name='__main__')"
             "\nexcept SystemExit as e:\n assert e.code == 0, e.code"
             "\nheavy=[m for m in sys.modules if m.startswith(('mobe.cli','mobe.mcp','mobe.daemon'))]"
             "\nassert not heavy, heavy",
@@ -73,7 +73,7 @@ def test_stop_hook_entry_point_is_stdlib_only_silent_and_never_fails(
     blocked = tmp_path / "not-a-directory"
     blocked.write_text("occupied", encoding="utf-8")
     failed = subprocess.run(
-        [sys.executable, "-m", "mobe.biz.impl.turn_pulse", "--signal-dir", str(blocked)],
+        [sys.executable, "-m", "mobe.core.app.turn_pulse", "--signal-dir", str(blocked)],
         env=env,
         input='{"hook_event_name":"Stop"}\n',
         capture_output=True,
@@ -145,7 +145,7 @@ def test_user_prompt_submit_writes_a_start_pulse(tmp_path: Path) -> None:
     hooks = settings["hooks"]
     start = hooks["UserPromptSubmit"][0]["hooks"][0]
     stop = hooks["Stop"][0]["hooks"][0]
-    assert start["args"][:2] == ["-m", "mobe.biz.impl.turn_pulse"]
+    assert start["args"][:2] == ["-m", "mobe.core.app.turn_pulse"]
     assert start["args"][2] == "--signal-dir"
     assert start["args"][3] == str(Path(stop["args"][3]) / "start")
     assert start["timeout"] == 5

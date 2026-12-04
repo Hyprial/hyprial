@@ -13,10 +13,10 @@ from pathlib import Path
 import pytest
 
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.errors import GuiError
-from mobe.shell.impl.gui.install import launch as target_launch
-from mobe.shell.impl.gui.install.resources import PUBLIC_SOURCE_REMOTE
+from mobe.gui import launcher
+from mobe.gui.errors import GuiError
+from mobe.gui.install import launch as target_launch
+from mobe.gui.install.resources import PUBLIC_SOURCE_REMOTE
 
 from .test_installed_gui import _assets, _env, _fake_project, _no_source, _which
 

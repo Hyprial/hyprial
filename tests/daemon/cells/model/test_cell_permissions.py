@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellError, CellMember, CellScope
-from mobe.daemon.impl.cells.permissions import (
+from mobe.core.domain.cells.model import Cell, CellBinding, CellError, CellMember, CellScope
+from mobe.core.domain.cells.permissions import (
     PERMISSION_ACTIONS,
     CellPermissions,
     permits,

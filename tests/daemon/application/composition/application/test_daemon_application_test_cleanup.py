@@ -18,10 +18,10 @@ def test_assertion_failure_still_closes_owned_daemon_application() -> None:
     probe.write_text(
         """from pathlib import Path
 
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 def test_failure(tmp_path: Path, own_daemon_application) -> None:

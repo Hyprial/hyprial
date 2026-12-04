@@ -6,11 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.desired_state import DesiredStateStore, ServiceGrantOrigin
-from mobe.daemon.impl.org.network.directory import OrgFsDirectoryStore
-from mobe.daemon.impl.orgfs.api import OrgFsError
-from mobe.daemon.impl.service_connect import ServiceManager
-from mobe.daemon.impl.service_grants.consumer import GrantConsumer, keys
+from mobe.core.runtime.agent.desired_state import DesiredStateStore, ServiceGrantOrigin
+from mobe.core.domain.cells.kinds.org.network.directory import OrgFsDirectoryStore
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
+from mobe.core.edge.services.service_connect import ServiceManager
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer, keys
 from mobe.identity import directory_device_path
 from mobe.kernel import ORGFS_CONTENT_PENDING, create_actor_host
 from tests.daemon.service_connect.support import FakeController, ManualScheduler

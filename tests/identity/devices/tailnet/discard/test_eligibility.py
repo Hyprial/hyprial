@@ -89,7 +89,7 @@ def test_adopted_staging_never_inherits_discard_proof(tmp_path, rejected):
     "state", ["unknown", "unknown-not-sent", "success", "key-installed", "committed"]
 )
 def test_remote_pending_or_installed_is_never_discardable(tmp_path, state, monkeypatch):
-    from mobe.identity.impl.device import transport_credential as storage
+    from mobe.core.domain.cells.kinds.user.device import transport_credential as storage
 
     with LoopbackAuthority([], accept_timeout=0.5) as server:
         c = connect_context(tmp_path, server)
@@ -218,7 +218,7 @@ def test_adopted_rejection_under_new_https_configuration_does_not_settle_old_ope
 def test_discard_refusal_keeps_original_operation_recoverable(
     tmp_path, monkeypatch, state
 ):
-    from mobe.identity.impl.device import transport_credential as storage
+    from mobe.core.domain.cells.kinds.user.device import transport_credential as storage
 
     with LoopbackAuthority([], max_sessions=2, accept_timeout=0.5) as server:
         c = connect_context(tmp_path, server)

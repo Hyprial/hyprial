@@ -15,11 +15,11 @@ from types import SimpleNamespace
 import pytest
 from typer.testing import CliRunner
 
-import mobe.shell.impl.cli.commands.daemon.service as service_module
-from mobe.daemon.impl.operations.service import ServiceConfig, ServiceManager
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.commands.daemon.service as service_module
+from mobe.core.app.operations.service import ServiceConfig, ServiceManager
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 MODULE_ARGS = ("-m", "mobe.cli", "daemon", "run")
 

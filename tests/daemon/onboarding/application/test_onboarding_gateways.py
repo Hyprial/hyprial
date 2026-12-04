@@ -12,35 +12,35 @@ import json
 from dataclasses import dataclass
 import pytest
 
-from mobe.daemon.impl.application.onboarding.errors import (
+from mobe.core.app.application.onboarding.errors import (
     OnboardingGatewayError,
 )
-from mobe.daemon.impl.application.onboarding.provisioning import (
+from mobe.core.app.application.onboarding.provisioning import (
     DeviceProvisioningError,
 )
-from mobe.daemon.impl.application.onboarding.service import (
+from mobe.core.app.application.onboarding.service import (
     BootstrapOnboardingGateway,
     PromotionFinalizer,
     ServingOnboardingGateway,
     TrustedScope,
 )
-from mobe.daemon.impl.onboarding.first_run import FirstRunStore
-from mobe.daemon.impl.onboarding.operations import OperationService
-from mobe.daemon.impl.onboarding.operations.service import (
+from mobe.core.app.onboarding.first_run import FirstRunStore
+from mobe.core.app.onboarding.operations import OperationService
+from mobe.core.app.onboarding.operations.service import (
     ControllerIdentity,
     RecoveryAuthority,
 )
-from mobe.daemon.impl.onboarding.runtime import (
+from mobe.core.app.onboarding.runtime import (
     BOOTSTRAP_OPERATION_CONFLICT,
     BootstrapError,
     BootstrapRuntime,
 )
-from mobe.daemon.impl.request_catalog.onboarding import (
+from mobe.core.edge.api.request_catalog.onboarding import (
     AUTH_OPERATION_CONFLICT,
     CallContext,
     Surface,
 )
-from mobe.daemon.impl.request_catalog.onboarding.specs import (
+from mobe.core.edge.api.request_catalog.onboarding.specs import (
     DEVICE_ENSURE_FAILED,
     REGISTRATION_UNAVAILABLE,
 )

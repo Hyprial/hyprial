@@ -3,7 +3,7 @@
 The browser session contract between the GUI client (`gui/src/app/backend/browser-session.ts`)
 and the same-origin host that serves it. Two parties, possibly built from different commits:
 a JavaScript client and a host (the Python session host in
-`src/mobe/shell/impl/gui/host/`; the Node host that predates it was deleted on
+`src/mobe/gui/host/`; the Node host that predates it was deleted on
 2026-11-16). This file is normative prose; `gui-session.v1.json` is the machine corpus
 (routes, headers, cookies, limits, check order, the closed error table, the session body
 schema). It is tested from both sides: the conformance suite in

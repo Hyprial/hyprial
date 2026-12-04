@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.org.document import parse_document
-from mobe.daemon.impl.org.store import OrgContextStore
+from mobe.core.domain.cells.kinds.org.document import parse_document
+from mobe.core.domain.cells.kinds.org.store import OrgContextStore
 
 ROOT = Path(__file__).resolve().parents[4]
 CORRUPT_ESCAPED = (

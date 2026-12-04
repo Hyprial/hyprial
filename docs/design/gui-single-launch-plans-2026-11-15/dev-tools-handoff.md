@@ -47,7 +47,7 @@ mobe gui dev  ≡  mobe gui --with-dev-tools --live-source
 3. `AGENTS.md` at the repository root.
 4. `contract/gui-session/README.md` (§4 session model, §5 routes, §12 static resources, §13 versioning) and
    `contract/cli/README.md` with `contract/cli/gui-startup-record.v1.json`.
-5. The file-header decision blocks of `src/mobe/shell/impl/gui/host/{__main__,app}.py`,
+5. The file-header decision blocks of `src/mobe/gui/host/{__main__,app}.py`,
    `host/web/{assets,live}.py`, `gui/backend/{config,source}.py`, `gui/install/launch.py`.
 
 ## 3. Current state on `dev` (verified)
@@ -56,9 +56,9 @@ mobe gui dev  ≡  mobe gui --with-dev-tools --live-source
 
 | Topic | Fact | Evidence |
 |---|---|---|
-| Grammar | positional `[dev]`, `--ip`, `--port` (0 allowed), `--no-open`, `--gui-home` (dev only), `--stdin-stop`, `--json`. Neither `--with-dev-tools` nor `--live-source` exists | `src/mobe/shell/impl/cli/commands/gui/commands.py:65-110` |
-| Modes | `parse_action`: `""` → `normal`, `dev` → `dev`, anything else `INVALID_ARGUMENT` | `src/mobe/shell/impl/gui/backend/config.py:131-142` |
-| One host | every launch (wheel, source, dev) runs `python -P -m mobe.shell.impl.gui.host serve`. The Node host is deleted | `config.py:148-162`; `gui/server/` is absent; `gui/vite.config.ts` has no daemon-request plugin |
+| Grammar | positional `[dev]`, `--ip`, `--port` (0 allowed), `--no-open`, `--gui-home` (dev only), `--stdin-stop`, `--json`. Neither `--with-dev-tools` nor `--live-source` exists | `src/mobe/cli/commands/gui/commands.py:65-110` |
+| Modes | `parse_action`: `""` → `normal`, `dev` → `dev`, anything else `INVALID_ARGUMENT` | `src/mobe/gui/backend/config.py:131-142` |
+| One host | every launch (wheel, source, dev) runs `python -P -m mobe.gui.host serve`. The Node host is deleted | `config.py:148-162`; `gui/server/` is absent; `gui/vite.config.ts` has no daemon-request plugin |
 | Normal, wheel | host `--root <site-packages>/mobe/_gui` (manifest-verified) | `config.py:272-293` |
 | Normal, source | `npm run build`, then host `--root <gui>/dist` (unverified tree) | `config.py:309-312` |
 | `dev` | host without `--root`; one more owned child `npm run dev -- --host 127.0.0.1 --port 0 --strict-port`; the session appends `--live-upstream <origin>` after Vite's ready line | `config.py:313-326`; `backend/lifecycle/session.py:449-452,518-528` |
@@ -82,7 +82,7 @@ mobe gui dev  ≡  mobe gui --with-dev-tools --live-source
 | Floating tool layer (ball, panel, module index) | `gui/src/dev/tools/**` (`index.ts`, `impl/{mount.tsx,DevToolsLayer.tsx,context.ts}`), split from the fixture composition by #2758 | **No.** On `dev`, `gui/src/main.tsx` imports only `./dev/parity-composition`, under the build tokens `__MOBE_DEV_PREVIEW__` / `__MOBE_PARITY__` (lines 92-98), both false in `dist`. The layer is mounted only by the fixture entry, `gui/src/dev/parity-composition.tsx:599-600` |
 | Fixture preview | `MOBE_GUI_DEV_PREVIEW=1 npm --prefix gui run dev` | Not through the CLI: `MOBE_GUI_DEV_PREVIEW` in the environment is refused with `GUI_CONFIG_CONFLICT` (`config.py:351-369`) |
 | `mobe gui dev` | Vite source behind the host | The tool layer is **not mounted** (same `main.tsx`). The source files under `gui/src/dev/**` are fetchable through the relay like any other source file |
-| Swagger page (old) | `src/mobe/shell/impl/http_contract/swagger.py` (239 lines) and `request_http/app.py:48-52,79,81,371-375,421-423,650-669,775-802,857-869` | Not on the GUI origin. It exists only on the `request_http` child's own loopback port, only when the caller's environment has `MOBE_REQUEST_HTTP_DEV_SWAGGER=1` plus `MOBE_REQUEST_HTTP_SWAGGER_ASSETS=<dir>`, and the page asks the operator to type the bearer. The launcher does **not** strip those two variables today: `request_http_environment` removes only `HARNESS_SOCKET_PATH` and `MOBE_GUI_*` (`backend/source.py:313-325,867-870`) |
+| Swagger page (old) | `src/mobe/core/edge/api/http_contract/swagger.py` (239 lines) and `request_http/app.py:48-52,79,81,371-375,421-423,650-669,775-802,857-869` | Not on the GUI origin. It exists only on the `request_http` child's own loopback port, only when the caller's environment has `MOBE_REQUEST_HTTP_DEV_SWAGGER=1` plus `MOBE_REQUEST_HTTP_SWAGGER_ASSETS=<dir>`, and the page asks the operator to type the bearer. The launcher does **not** strip those two variables today: `request_http_environment` removes only `HARNESS_SOCKET_PATH` and `MOBE_GUI_*` (`backend/source.py:313-325,867-870`) |
 | Swagger UI assets | not vendored anywhere on `dev` | — |
 | Session contract | `contract/gui-session/README.md` §12: nothing outside `/daemon/*` is served except `/`, `assets/*`, the SPA fallback and `/__gui/healthz`; flag-gated developer routes are named as a later additive change | — |
 
@@ -317,7 +317,7 @@ its verification commands on the untouched base and record the failing set.
 
 ### WP-H — `feat(gui): host serves developer tools and API docs behind --dev-tools` (4b-H)
 
-- **Scope.** `src/mobe/shell/impl/gui/host/{__main__,app,session,upstream}.py`, `host/web/assets.py`, new
+- **Scope.** `src/mobe/gui/host/{__main__,app,session,upstream}.py`, `host/web/assets.py`, new
   `host/web/devtools.py`; `contract/gui-session/{gui-session.v1.json,README.md}`; tests under
   `tests/shell/gui/host/{.,app,web}`; one conformance case in `gui/tests/daemon-request-host/host.test.ts` (and
   `session-corpus.ts` if the corpus shape requires it).
@@ -446,10 +446,10 @@ its verification commands on the untouched base and record the failing set.
 Do not edit any of these without the GUI line's sign-off, given in the PR before the edit:
 
 - `src/mobe/kernel/impl/contracts/daemon/ipc_errors.py` (the kernel `ipc_errors`)
-- `src/mobe/shell/impl/request_http/**`
-- `src/mobe/shell/impl/http_contract/**`
-- `src/mobe/daemon/impl/request_catalog/**`
-- `src/mobe/shell/impl/cli/commands/common/support.py`
+- `src/mobe/core/edge/api/request_http/**`
+- `src/mobe/core/edge/api/http_contract/**`
+- `src/mobe/core/edge/api/request_catalog/**`
+- `src/mobe/cli/commands/common/support.py`
 - `contract/daemon-request/openapi.json`
 
 WP-S2 touches `request_http/**` and `http_contract/**` by design and is the only package that may, after sign-off.

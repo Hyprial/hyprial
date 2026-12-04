@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.runtime.entry import app
+from mobe.cli.runtime.entry import app
 
 
 def _calls(monkeypatch, tmp_path):
@@ -25,7 +25,7 @@ def _calls(monkeypatch, tmp_path):
             return {"path": "docs/a.md", "deleted": False}
         return {"ok": True}
 
-    monkeypatch.setattr("mobe.shell.impl.cli.commands.common.support._daemon_request", request)
+    monkeypatch.setattr("mobe.cli.commands.common.support._daemon_request", request)
     return calls
 
 

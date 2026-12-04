@@ -14,9 +14,9 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SOURCE = "agent:op:node-1:alice"
 TARGET = "agent:op:node-1:bob"
@@ -77,7 +77,7 @@ def test_queued_reason_is_a_successful_single_call_queued_result(
 
 
 def test_top_level_projection_is_idempotent() -> None:
-    from mobe.shell.impl.cli.commands.message.send import _lift_hold
+    from mobe.cli.commands.message.send import _lift_hold
 
     delivery = {
         "target": TARGET,
@@ -101,7 +101,7 @@ def test_top_level_projection_is_idempotent() -> None:
 
 
 def test_multi_target_hold_does_not_generalize_one_delivery_reason() -> None:
-    from mobe.shell.impl.cli.commands.message.send import _lift_hold
+    from mobe.cli.commands.message.send import _lift_hold
 
     result = _lift_hold(
         {

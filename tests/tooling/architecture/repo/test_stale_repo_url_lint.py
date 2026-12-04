@@ -28,7 +28,7 @@ _RULES: tuple[tuple[str, str], ...] = (
     # design.md §8 decision record: the rename as completed.
     (r"^docs/design/design\.md$", r"harness-bridge-py"),
     # updates.py retargets known pre-rename install sources (rename healing).
-    (r"^src/mobe/daemon/impl/updates/source\.py$", r"harness-bridge-py"),
+    (r"^src/mobe/core/app/updates/source\.py$", r"harness-bridge-py"),
     # E2E scenarios exercise the pre-rename -> renamed healing path.
     (r"^contract/e2e/", r"harness-bridge-py"),
     (

@@ -33,8 +33,8 @@ import json
 import re
 from pathlib import Path
 
-from mobe.daemon.impl.ipc.router import _IPC_STATS_METHODS
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.ipc.router import _IPC_STATS_METHODS
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.kernel import IPC_MESSAGE_READ_BODY, IPC_MESSAGE_SETTLE_HINT
 from tests.support.golden.snapshot import SNAPSHOT_ROOT, SNAPSHOT_SCHEMA, recording, render
 

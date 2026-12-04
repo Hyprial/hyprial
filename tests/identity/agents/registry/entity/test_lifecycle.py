@@ -10,9 +10,9 @@ from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
-from mobe.daemon.impl.application import DaemonRequestError
+from mobe.core.app.application import DaemonRequestError
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.shell.impl.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
+from mobe.core.app.daemon_wiring.routine_coordinator import RoutineCoordinatorAdapter
 
 from mobe.kernel import HarnessLaunchSpec
 
@@ -42,7 +42,7 @@ from .support import (
 
 def test_default_routine_renderer_preserves_name_substitution():
     from mobe.biz import load_routine_text
-    from mobe.shell.impl.daemon_wiring.routines import routine_template_renderer
+    from mobe.core.app.daemon_wiring.routines import routine_template_renderer
 
     text = routine_template_renderer(
         "agent-home-setup", owner=URI, escalate_to="user:op",
@@ -125,7 +125,7 @@ def test_default_routine_preserves_stored_legacy_agent_owner_spelling(
 
 
 def test_default_routine_renderer_rejects_unknown_template_with_name_substitution():
-    from mobe.shell.impl.daemon_wiring.routines import routine_template_renderer
+    from mobe.core.app.daemon_wiring.routines import routine_template_renderer
 
     with pytest.raises(ValueError, match="unknown routine template: protocol-negative"):
         routine_template_renderer(
@@ -135,7 +135,7 @@ def test_default_routine_renderer_rejects_unknown_template_with_name_substitutio
 
 
 def test_default_routine_timeout_keeps_committed_agent(tmp_path: Path) -> None:
-    from mobe.biz.impl.routine.execution.coordinator import RoutineCoordinatorTimeout
+    from mobe.core.domain.pac.routine.execution.coordinator import RoutineCoordinatorTimeout
 
     class PendingCoordinator:
         def begin(self, _command):  # type: ignore[no-untyped-def]
@@ -173,7 +173,7 @@ def _compensate_without_freezing(app, original) -> None:  # type: ignore[no-unty
 def test_default_routine_timeout_late_failure_cas_compensates_original(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, recreate: bool,
 ) -> None:
-    from mobe.biz.impl.routine.execution.coordinator import (
+    from mobe.core.domain.pac.routine.execution.coordinator import (
         RoutineCoordinator,
         RoutineCoordinatorError,
     )
@@ -239,8 +239,8 @@ def test_default_routine_compensation_joins_accepted_destroy_after_home_timeout(
     correlation until the real Agent owner settles cleanup.
     """
 
-    from mobe.identity.impl.agents.home.effects import CleanupHome
-    from mobe.biz.impl.routine.execution.coordinator import (
+    from mobe.core.runtime.agent.home.effects import CleanupHome
+    from mobe.core.domain.pac.routine.execution.coordinator import (
         RoutineCoordinator,
         RoutineCoordinatorError,
     )
@@ -317,7 +317,7 @@ def test_default_routine_compensation_joins_accepted_destroy_after_home_timeout(
 def test_exact_agent_destroy_settlement_recovers_revoked_home_after_restart(
     tmp_path: Path,
 ) -> None:
-    from mobe.daemon.impl.composition import DomainCommandError
+    from mobe.core.app.composition import DomainCommandError
 
     first = application(tmp_path)
     original = first.agents.create("foo")
@@ -385,7 +385,7 @@ def test_exact_agent_destroy_settlement_retires_pin_on_refused_admission(
     monkeypatch: pytest.MonkeyPatch,
     admission: PortAdmission,
 ) -> None:
-    from mobe.daemon.impl.composition import DomainCommandError
+    from mobe.core.app.composition import DomainCommandError
 
     app = application(tmp_path)
     agent = app.agents.create("foo")
@@ -407,7 +407,7 @@ def test_exact_agent_destroy_settlement_retires_pin_on_refused_admission(
 
 
 def test_late_default_failure_cannot_delete_recreated_agent(tmp_path: Path) -> None:
-    from mobe.biz.impl.routine.execution.coordinator import RoutineCoordinatorError
+    from mobe.core.domain.pac.routine.execution.coordinator import RoutineCoordinatorError
 
     app = application(tmp_path)
     enable_routines(app, tmp_path)
@@ -437,7 +437,7 @@ def test_late_default_failure_cannot_delete_recreated_agent(tmp_path: Path) -> N
 
 
 def test_concurrent_last_binding_removals_leave_one(tmp_path: Path) -> None:
-    from mobe.biz.impl.routine.execution.service import RoutineServiceError
+    from mobe.core.domain.pac.routine.execution.service import RoutineServiceError
 
     app = application(tmp_path)
     enable_routines(app, tmp_path)
@@ -721,7 +721,7 @@ def test_the_stop_remedy_named_for_an_id_address_stops_the_running_agent(
 ) -> None:
     """A refusal raised without a record name names the ``a.`` id; that command must work."""
 
-    from mobe.identity.impl.agents.state.liveness import AgentAlreadyRunning
+    from mobe.core.domain.cells.kinds.agent.state.liveness import AgentAlreadyRunning
 
     app = application(tmp_path)
     start_headless(app, "pi", "foo")

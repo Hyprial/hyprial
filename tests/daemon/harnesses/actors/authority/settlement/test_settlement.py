@@ -3,11 +3,11 @@ from __future__ import annotations
 import threading
 import time
 import pytest
-from mobe.kernel.impl.actor_runtime import AdmissionResult
+from mobe.core.engine import AdmissionResult
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.api import HarnessDelivery, HarnessResult
-from mobe.daemon.impl.harnesses.runtime.ports import HarnessReadyObserved, WaitHarnessReadyCommand
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.app.api import HarnessDelivery, HarnessResult
+from mobe.core.runtime.harness.runtime.ports import HarnessReadyObserved, WaitHarnessReadyCommand
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
 
 from ..support import (
     WAIT_TIMEOUT_SECONDS,

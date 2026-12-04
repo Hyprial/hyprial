@@ -10,7 +10,7 @@
 - #2514 已合入，`intg/actor-rustify` 的 Rust/native、conformance、P2a/P2b 已在当前树中。`begin_drain`、`OwnerGone`、mailbox/quarantine 等实现已直接核对存在。
 - #2532 已合入并带入其 P2a 前置提交；#2520、#2521 已关闭且未合入。**不要再 cherry-pick P2a/P2b，也不要重复搬运旧方案中的 28 个文件。**
 - P4 已在本分支：PAC Protocol 改名、engine-holding AST 门禁、shrinking-only 清单和变异测试均在。
-- cell-model 已进入当前树；`src/mobe/daemon/impl/squire/` 不存在。squire 是由模板创建的普通 agent，不为它恢复代码特例目录。
+- cell-model 已进入当前树；`src/mobe/core/app/squire/` 不存在。squire 是由模板创建的普通 agent，不为它恢复代码特例目录。
 - P4 在合并后最初为 **2 failed / 13 passed**：3 个旧 squire 路径失效，5 个持有者未登记。`2a79b43f7` 完成一次性集成重定基线：
   - `squire/actors/delivery.py` → `adapters/user_delivery/actor.py`；
   - `squire/actors/ledger.py` → `adapters/user_delivery/ledger_actor.py`；

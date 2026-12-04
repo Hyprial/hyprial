@@ -2,11 +2,11 @@
 
 import threading
 from types import SimpleNamespace
-from mobe.kernel.impl.actor_runtime import AdmissionResult
-from mobe.identity.impl.provider_auth.coordinator._base import (
+from mobe.core.engine import AdmissionResult
+from mobe.core.edge.adapters.provider.provider_auth.coordinator._base import (
     REASON_PROVIDER_AUTH_INVALID,
 )
-from mobe.identity.impl.provider_auth.helper import HelperOutcome, DeviceCodeAnnouncement
+from mobe.core.edge.adapters.provider.provider_auth.helper import HelperOutcome, DeviceCodeAnnouncement
 
 from .support import (
     ACCOUNT_FAILURE,

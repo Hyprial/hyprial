@@ -8,13 +8,13 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.pac.actors.coordinator import ActorCoordinator, FileLaunchResolver, RuntimeObservation
-from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
-from mobe.daemon.impl.pac.storage.store import PacGraphStore
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.pac.actors.coordinator import ActorCoordinator, FileLaunchResolver, RuntimeObservation
+from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+from mobe.core.domain.pac.storage.store import PacGraphStore
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies
 
 
 class Sender:
@@ -80,7 +80,7 @@ def world(tmp_path, monkeypatch, request):
     app._inbox = SimpleNamespace(pending_messages=lambda _actor: ())
     app._presence = SimpleNamespace(online_actors=lambda: ())
     app._restore_done.set()
-    from mobe.daemon.impl.pac.storage.store import default_database_path
+    from mobe.core.domain.pac.storage.store import default_database_path
     authority = (PacGraphAuthority(default_database_path(state), Sender(), agent_reader=app.agents.current)
                  if request.param == "authority" else None)
     service = GraphWorkflowService(state_dir=state, owner=app.owner, machine=app.node_id,

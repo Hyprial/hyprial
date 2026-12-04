@@ -136,7 +136,7 @@ worker 从不自行注册 —— 身份由 daemon 铸造和声明(presence/inbox
 
 - **pi**:`pi --mode rpc` stdio JSON-RPC → `docker run -i` 透传;bridge 扩展经 `MOBE_HOME`/`HARNESS_STATE_DIR` 找 `<state>/daemon.sock`(`pi_mobe.ts:16`)→ state dir 同路径挂载即通;
 - **codex**:app-server `--listen unix://<socket>`(`codex.py:553`)→ socket 在 state dir 下,同路径挂载即通;
-- **claude**:SDK worker stdio + 容器内拉起 `python -m mobe.daemon.impl.mcp.entry agent-channel`(镜像内 mobe wheel 的用途),经挂载的 state dir 到达 daemon sock。
+- **claude**:SDK worker stdio + 容器内拉起 `python -m mobe.core.edge.api.mcp.entry agent-channel`(镜像内 mobe wheel 的用途),经挂载的 state dir 到达 daemon sock。
 
 无需任何宿主机网络端口暴露;容器出向网络(NAT)仅供 harness API 调用。
 

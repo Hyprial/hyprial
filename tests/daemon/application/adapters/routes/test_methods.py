@@ -13,7 +13,7 @@ app = app_fixture
 
 @pytest.fixture(autouse=True)
 def chat_names(monkeypatch):
-    from mobe.daemon.impl.adapters.lark.credentials import identities
+    from mobe.core.edge.adapters.platform.lark.credentials import identities
 
     pages = {None: ((SimpleNamespace(chat_id='oc_group', name='测试群'),), None)}
     calls = []
@@ -82,7 +82,7 @@ def test_default_route_removal_requires_explicit_clear(app):
 
 
 def test_app_replacement_invalidates_route_expectation(app):
-    from mobe.daemon.impl.bootstrap.adapter_registration import add_lark_gateway
+    from mobe.core.app.bootstrap.adapter_registration import add_lark_gateway
 
     before = routes(app)
     add_lark_gateway(mobe_home=app.mobe_home, state_dir=app.state_dir,
@@ -95,7 +95,7 @@ def test_app_replacement_invalidates_route_expectation(app):
 
 
 def test_unknown_mutation_is_not_retried(app, monkeypatch):
-    from mobe.daemon.impl.bootstrap import adapter_registration
+    from mobe.core.app.bootstrap import adapter_registration
 
     calls = []
 
@@ -150,8 +150,8 @@ def test_unreadable_candidates_do_not_pretend_to_be_empty(app):
 
 
 def test_candidates_are_namespaced_observed_chats(app):
-    from mobe.daemon.impl.adapters.lark.state.records import RequestCorrelation
-    from mobe.daemon.impl.adapters.lark.state.store import LarkStateStore
+    from mobe.core.edge.adapters.platform.lark.state.records import RequestCorrelation
+    from mobe.core.edge.adapters.platform.lark.state.store import LarkStateStore
 
     path = app.state_dir / 'adapters.sqlite3'
     stores = []
@@ -267,7 +267,7 @@ def test_remove_with_stale_expected_revision_is_refused(app):
     ('adapter.routes.remove', {'route': 'main', 'clearDefault': False}),
 ])
 def test_write_schema_keeps_expected_revision_optional_but_well_formed(method, extra):
-    from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 
     schema = METHOD_REGISTRY.get(method).spec.params_schema
     assert 'expectedRevision' in schema['properties']

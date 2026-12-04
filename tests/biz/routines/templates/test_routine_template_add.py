@@ -11,14 +11,14 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from mobe.biz.impl.routine.contracts.schema import RoutineSchemaError, load_routine_text
-from mobe.biz.impl.routine.execution.service import RoutineService, RoutineServiceError
-from mobe.biz.impl.routine.storage.store import RoutineStore
-from mobe.biz.impl.routine.templates import render_template
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.core.domain.pac.routine.contracts.schema import RoutineSchemaError, load_routine_text
+from mobe.core.domain.pac.routine.execution.service import RoutineService, RoutineServiceError
+from mobe.core.domain.pac.routine.storage.store import RoutineStore
+from mobe.core.domain.pac.routine.templates import render_template
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 OWNER = "agent:test:isolated:coordinator"
 
@@ -34,9 +34,9 @@ def registration(monkeypatch, tmp_path):
         if method == "routine.plan":
             from types import SimpleNamespace
 
-            from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+            from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
             from mobe.kernel import DaemonRequestError, RequestPortError
-            from mobe.shell.impl.daemon_wiring.routines import routine_text_loader
+            from mobe.core.app.daemon_wiring.routines import routine_text_loader
 
             try:
                 return METHOD_REGISTRY.invoke(

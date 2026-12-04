@@ -7,9 +7,9 @@ PAC EXPAND v1 — CURRENT-TREE IMPLEMENTATION PLAN
 Approved scope unchanged: frozen parent/child graphs; one plan completion binds one child beneath an existing placeholder; org ceilings only tighten; optional per-execute-node worktrees; child failure applies the parent's failure policy. No nested expansion, generation-2 replanning, automatic push/PR or adoption of borrowed workers.
 
 Exact path abbreviations used below:
- P = src/mobe/daemon/impl/pac
- A = src/mobe/daemon/impl/application
- D = src/mobe/daemon/impl/dispatch
+ P = src/mobe/core/domain/pac
+ A = src/mobe/core/app/application
+ D = src/mobe/core/domain/messaging/dispatch
  T = tests/daemon/pac
  Expanding these prefixes yields each exact owned path or file:line reference; braces enumerate files, not ownership globs.
 
@@ -168,7 +168,7 @@ SCOPE SIGN-OFF [R2-C2]
 
 Exclusive contracts-first files (tripwire file belongs to preceding repair commit):
  P/contracts/workflow.py (additive data contract only, then transfers to S1)
- src/mobe/identity/impl/pac_errors.py
+ src/mobe/core/app/pac_errors.py
  src/mobe/identity/interface.py
  src/mobe/kernel/impl/contracts/daemon/lifecycle_budgets.py
  src/mobe/kernel/interface.py
@@ -242,7 +242,7 @@ F5 STORAGE — S2 ONLY
  workflow_outcome_receipts adds nullable graph_id,node_id,expansion_digest; new rows bind identity, original event/child in result_json; no invented legacy metadata.
  remote_workflow_outbox adds nullable expansion_text,expansion_digest and attempt_no INTEGER NOT NULL DEFAULT0; integrator CAS.
  workflow_worktrees: graph_id,node_id PK,actor_node,plan_json,state(planned/prepared/cleanup_pending/removed/retained/attention),nullable reason,updated_at; unique managed path/operation identity, immutable plan,node/actor references; no borrowed plans; distinct worker cleanup state. Explicit INSERT columns everywhere; no parallel migration via store.SCHEMA.
- Owner migration: src/mobe/daemon/impl/owner_migration/planning.py:148–200 scans PAC TEXT columns. Integrator updates its sibling vocabulary.py ARCHIVAL_COLUMNS by exact (table,column), never a table wildcard. ARCHIVE byte-identical: workflow_graphs.{parent_graph_id,parent_node_id}; workflow_nodes.node_kind; workflow_expansions.{parent_graph_id,parent_node_id,child_graph_id,planner_node_id,planner_request_id,expansion_digest,limits_json}; workflow_outcome_receipts.{graph_id,node_id,expansion_digest}; remote_workflow_outbox.{expansion_text,expansion_digest}; workflow_worktrees.{graph_id,node_id,actor_node,plan_json,state,reason}. [R2-C6] The two PRE-EXISTING result_json columns (workflow_outcome_receipts.result_json, remote_workflow_outbox.result_json; upgrades.py:593,599) have no immutability trigger and stay on the existing rewrite path, so migration behaviour for existing rows is unchanged; replay compares the stored expansion_digest/child id columns, not result_json bytes. This classifies every new TEXT column in F5. IDs/digests/vocabulary are not principals; limits_json is accepted policy history, expansion_text the authored digest-bound payload, plan_json immutable path/operation proof, result_json the original replay result. Rewriting any breaks immutability/digests/custody. Keep live principal/routing columns on the existing rewrite path; snapshots confer no new routing/authorization after rename. New attempts reauthorize against live identity/policy and may fail closed; never reinterpret old archived owners as new grants. Any extra materialized TEXT path/operation column requires an exact classification before DDL freeze. Integrator test_pac_graph.py tests real v18 preview/apply, archival byte equality/digests, live routing rewrites and fail-closed mismatches; no trigger disabling to make migration pass.
+ Owner migration: src/mobe/core/app/owner_migration/planning.py:148–200 scans PAC TEXT columns. Integrator updates its sibling vocabulary.py ARCHIVAL_COLUMNS by exact (table,column), never a table wildcard. ARCHIVE byte-identical: workflow_graphs.{parent_graph_id,parent_node_id}; workflow_nodes.node_kind; workflow_expansions.{parent_graph_id,parent_node_id,child_graph_id,planner_node_id,planner_request_id,expansion_digest,limits_json}; workflow_outcome_receipts.{graph_id,node_id,expansion_digest}; remote_workflow_outbox.{expansion_text,expansion_digest}; workflow_worktrees.{graph_id,node_id,actor_node,plan_json,state,reason}. [R2-C6] The two PRE-EXISTING result_json columns (workflow_outcome_receipts.result_json, remote_workflow_outbox.result_json; upgrades.py:593,599) have no immutability trigger and stay on the existing rewrite path, so migration behaviour for existing rows is unchanged; replay compares the stored expansion_digest/child id columns, not result_json bytes. This classifies every new TEXT column in F5. IDs/digests/vocabulary are not principals; limits_json is accepted policy history, expansion_text the authored digest-bound payload, plan_json immutable path/operation proof, result_json the original replay result. Rewriting any breaks immutability/digests/custody. Keep live principal/routing columns on the existing rewrite path; snapshots confer no new routing/authorization after rename. New attempts reauthorize against live identity/policy and may fail closed; never reinterpret old archived owners as new grants. Any extra materialized TEXT path/operation column requires an exact classification before DDL freeze. Integrator test_pac_graph.py tests real v18 preview/apply, archival byte equality/digests, live routing rewrites and fail-closed mismatches; no trigger disabling to make migration pass.
 
 PARALLEL OWNERSHIP: listed files only. New shells transfer from prerequisite; separate test subdirs. No shared conftest/deps/locks/domain faces/registry/integration seams. S2 injected spec/context fixtures, S3 pure temp git, S4 mocked IPC avoid cross-worker unfinished code. Use neutral tmp_path/work/repo fixtures, never copied retired-product path tokens from design examples. Necessary shared guard changes go to integrator before redispatch, never worker exemption.
 
@@ -313,10 +313,10 @@ S3 GIT EFFECTS
 S4 SURFACES
  Goal CLI/MCP/human output/overview against frozen mocked IPC.
  EXACT OWNED:
- src/mobe/shell/impl/cli/commands/routines/workflow.py
- src/mobe/shell/impl/cli/commands/routines/workflow_expansion.py (new helper)
- src/mobe/shell/impl/cli/commands/observe/overview.py
- src/mobe/daemon/impl/mcp/server.py
+ src/mobe/cli/commands/routines/workflow.py
+ src/mobe/cli/commands/routines/workflow_expansion.py (new helper)
+ src/mobe/cli/commands/observe/overview.py
+ src/mobe/core/edge/api/mcp/server.py
  P/views/overview.py
  P/views/overview_page.html
  NEW tests/shell/cli/workflows/expansion/__init__.py
@@ -407,12 +407,12 @@ Exact production integration files (plus necessary amendments to already-merged 
  P/actors/daemon.py
  A/workflows.py
  A/wiring/services.py
- src/mobe/daemon/impl/ipc/router.py
+ src/mobe/core/edge/api/ipc/router.py
  D/remote/__init__.py
  D/remote/wire.py
  D/remote/expansion.py (new custody/preview helper shell)
  D/workflow_observation.py
- src/mobe/daemon/impl/owner_migration/vocabulary.py
+ src/mobe/core/app/owner_migration/vocabulary.py
  tests/shell/login/test_login_switch_preview.py [R2-C1: :383 asserts the exact ARCHIVAL_COLUMNS registry; extend its expected set with exactly the F5 archival list]
  tests/daemon/startup/test_startup_event_reconciliation.py [R2-C4: I2 edits DaemonApplication mixins]
  Shared faces/budgets/inventories integrator-only if amendment necessary. No blanket facade/shell-identity/unrelated migration/production-config editing permission.
@@ -461,7 +461,7 @@ I6 Integrator docs/contracts/help/skill:
  docs/reference/proto.md
  .agents/skills/mobe-workflow/SKILL.md
  No root new md/WORM/host-skill edits/push/PR. Contract examples are requirements, not claimed executed live scenarios.
- Document policy/defaults/tightening, envelope, rejection vs accepted replay, fixed D, hold!=replan, explicit cwd isolation caveat, cleanup debt/dirty retention, manual same-repo branch integration/no push. Until predecessor output lands, review briefs explicitly name artifact PATH; afterwards bounded output and remaining inspect ACLs. Restore old I8 guidance review: check repository dispatch/template guidance for false running-graph mutation or automatic PR claims, including .agents/skills/mobe-workflow/SKILL.md and src/mobe/biz/impl/routine/templates/selfdrive.yaml; edit only if misleading. This is integrator guidance review, not automatic PR functionality or host-skill editing.
+ Document policy/defaults/tightening, envelope, rejection vs accepted replay, fixed D, hold!=replan, explicit cwd isolation caveat, cleanup debt/dirty retention, manual same-repo branch integration/no push. Until predecessor output lands, review briefs explicitly name artifact PATH; afterwards bounded output and remaining inspect ACLs. Restore old I8 guidance review: check repository dispatch/template guidance for false running-graph mutation or automatic PR claims, including .agents/skills/mobe-workflow/SKILL.md and src/mobe/core/domain/pac/routine/templates/selfdrive.yaml; edit only if misleading. This is integrator guidance review, not automatic PR functionality or host-skill editing.
  Help via isolated CliRunner: workflow --help and plan/complete/status/list/inspect/cancel/worker --help; MCP schema. Generated root inventory no invented command. Every new option help=; one JSON object with ok/exit status/stderr discipline.
  Final literal Skill-Impact: updated; Contract-Impact: additive workflow expansion request/event/status and remote custody contracts updated in contract/wire/pac-expansion.md. No waiver for real published semantic changes. Save/integration owner persists this node output and implementation evidence; this planning node creates no files.
 

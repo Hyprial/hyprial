@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application.onboarding.gui_host import GuiRuntimeHost
+from mobe.core.app.application.onboarding.gui_host import GuiRuntimeHost
 
 SOURCE = Path(__file__).resolve().parents[4] / "src" / "mobe"
 CHILD_MODULES = (

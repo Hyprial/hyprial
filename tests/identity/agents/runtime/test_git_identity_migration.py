@@ -30,8 +30,8 @@ import subprocess
 
 import pytest
 
-from mobe.identity.impl.agents import AgentRegistry
-from mobe.identity.impl.agents.runtime.context import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.domain.cells.kinds.agent.runtime.context import (
     AgentToolProfile,
     resolve_agent_runtime_context,
 )

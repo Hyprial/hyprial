@@ -13,11 +13,11 @@ from tests.daemon.delivery.message.test_authenticated_message_sender import (
     isolated_app as isolated_app,
 )
 from mobe.kernel import DaemonRequestError
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.messaging.inbox_surface.reply_reminders import (
     InboxReplyReminders,
 )
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
 
 ACTOR = "agent:owner:node-b:worker"
 

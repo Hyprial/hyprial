@@ -20,12 +20,12 @@ from typing import Any
 
 import pytest
 
-from mobe.shell.impl.gui.host import __main__ as host_main
-from mobe.shell.impl.gui.host import app as app_module
-from mobe.shell.impl.gui.host import local as local_module
-from mobe.shell.impl.gui.host.app import HostApp
-from mobe.shell.impl.gui.host.local import LocalDaemon
-from mobe.shell.impl.request_http.bootstrap import gui as bootstrap_gui
+from mobe.gui.host import __main__ as host_main
+from mobe.gui.host import app as app_module
+from mobe.gui.host import local as local_module
+from mobe.gui.host.app import HostApp
+from mobe.gui.host.local import LocalDaemon
+from mobe.core.edge.api.request_http.bootstrap import gui as bootstrap_gui
 from tests.shell.gui.host.local.support import NODE, world
 from tests.shell.gui.host.support import GRANT, UPSTREAM_TOKEN
 from tests.shell.request_http.rebind.support import OWNER, write_home

@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.cells.codec import decode
-from mobe.daemon.impl.cells.model import CellBinding, CellError, CellMember
-from mobe.daemon.impl.cells.ports import CellSpec, SpaceRef
-from mobe.daemon.impl.cells.runtime import CellCache
-from mobe.daemon.impl.cells.runtime.layout import cell_path
-from mobe.daemon.impl.cells.runtime.mirror import CellMirror
-from mobe.daemon.impl.composition.cells.spaces import CellSpaces
-from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.core.domain.cells.codec import decode
+from mobe.core.domain.cells.model import CellBinding, CellError, CellMember
+from mobe.core.domain.cells.ports import CellSpec, SpaceRef
+from mobe.core.domain.cells.runtime import CellCache
+from mobe.core.domain.cells.runtime.layout import cell_path
+from mobe.core.domain.cells.runtime.mirror import CellMirror
+from mobe.core.app.composition.cells.spaces import CellSpaces
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
 
 from tests.daemon.cells.runtime.cell_runtime_support import identity_for, runtime
 

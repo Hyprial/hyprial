@@ -11,7 +11,7 @@
 3. `docs/design/cell-model-phase-b-handoff-2026-11-07.md`；
 4. `docs/design/cell-thread-conversation-model-2026-11-03.md` §9、§10；
 5. `docs/design/cell-model-phase-b-brief-2026-11-03.md` 的统一契约链约束；
-6. `src/mobe/daemon/impl/request_catalog/{threads,conversations}/`；
+6. `src/mobe/core/edge/api/request_catalog/{threads,conversations}/`；
 7. `tests/integration/request_http/test_http_entry_live.py` 中 `test_thread_reads_are_served_with_the_owner_user_selector`；
 8. 修改 GUI 前另读 `gui/docs/ui-development-standard.zh-CN.md`、`gui/docs/shared-ui-entry.zh-CN.md` 和 UI 交接模板。
 

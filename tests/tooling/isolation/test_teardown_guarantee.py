@@ -26,11 +26,11 @@ import re
 from pathlib import Path
 
 import pytest
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 from mobe.kernel import TEARDOWN_BUDGETED_SECONDS
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.application.shutdown import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.application.shutdown import (
     _CLOSE_BUDGET_SECONDS,
     _CLOSE_STEP_BUDGETS,
     _CLOSE_UNBUDGETED_STEPS,
@@ -38,12 +38,12 @@ from mobe.daemon.impl.application.shutdown import (
     _RESTORE_THREAD_JOIN_TIMEOUT,
     _TURN_HOOK_CLOSE_TIMEOUT,
 )
-from mobe.daemon.impl.application.netendpoints.endpoints import _lock_wait_timeout
-from mobe.daemon.impl.configuration.home_guard import (
+from mobe.core.app.application.netendpoints.endpoints import _lock_wait_timeout
+from mobe.core.app.configuration.home_guard import (
     DEFAULT_DUPLICATE_OBSERVE_WINDOW,
     DUPLICATE_OBSERVE_MARGIN_SECONDS,
 )
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -53,7 +53,7 @@ def _native_service_call_tree(source: str) -> ast.Module:
     tree = ast.parse(source)
     providers = [node for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
                  and any((alias.asname or alias.name) == "get_services" for alias in node.names)]
-    if not providers or any(node.level or node.module != "mobe.shell.impl.cli.commands.common.services"
+    if not providers or any(node.level or node.module != "mobe.cli.commands.common.services"
                             or any(alias.name != "get_services" or alias.asname
                                    for alias in node.names) for node in providers):
         return tree
@@ -86,7 +86,7 @@ def _native_service_call_tree(source: str) -> ast.Module:
 
 
 def _native_restart_source() -> str:
-    from mobe.shell.impl.cli.commands.common import (
+    from mobe.cli.commands.common import (
         daemon_start,
         daemon_stop,
         services,
@@ -99,8 +99,8 @@ def _native_restart_source() -> str:
     return "\n".join(
         (ROOT / path).read_text("utf-8")
         for path in (
-            "src/mobe/shell/impl/cli/commands/common/pending_restart.py",
-            "src/mobe/shell/impl/cli/commands/daemon/restart.py",
+            "src/mobe/cli/commands/common/pending_restart.py",
+            "src/mobe/cli/commands/daemon/restart.py",
         )
     )
 
@@ -185,7 +185,7 @@ def test_every_close_budget_in_the_source_is_declared_in_the_guarantee() -> None
     pass while a step's budget doubled.
     """
 
-    source = (ROOT / "src/mobe/daemon/impl/application/shutdown.py").read_text("utf-8")
+    source = (ROOT / "src/mobe/core/app/application/shutdown.py").read_text("utf-8")
     tree = ast.parse(source)
     close = next(
         node
@@ -304,7 +304,7 @@ def test_every_close_budget_in_the_source_is_declared_in_the_guarantee() -> None
         include_attributes=False,
     ), "home lease close must receive its registered budget directly"
 
-    composition = (ROOT / "src/mobe/daemon/impl/composition/harness_ports.py").read_text("utf-8")
+    composition = (ROOT / "src/mobe/core/app/composition/harness_ports.py").read_text("utf-8")
     harness_default = re.search(
         r"def stop\(self, timeout: float = (\d+\.\d+)\)", composition
     )
@@ -356,7 +356,7 @@ def test_every_closing_step_is_classified_as_budgeted_or_not() -> None:
     number for the sum test to find. The next one may not.
     """
 
-    source = (ROOT / "src/mobe/daemon/impl/application/shutdown.py").read_text("utf-8")
+    source = (ROOT / "src/mobe/core/app/application/shutdown.py").read_text("utf-8")
     tree = ast.parse(source)
     close = next(
         node
@@ -409,7 +409,7 @@ def test_no_waiter_is_shorter_than_the_guarantee() -> None:
         "has promised to release it"
     )
 
-    cli = (ROOT / "src/mobe/shell/impl/cli/commands/common/daemon_stop.py").read_text("utf-8")
+    cli = (ROOT / "src/mobe/cli/commands/common/daemon_stop.py").read_text("utf-8")
     # The whole stop path, not a fixed-size prefix: since the supervisor-aware
     # lifecycle (#2526) `_stop_daemon_gracefully` delegates to
     # `_stop_daemon_with_proof`, which owns the receipt deadline.
@@ -488,17 +488,17 @@ def test_a_stop_that_times_out_does_not_abandon_the_restart() -> None:
 
 
 @pytest.mark.parametrize("prefix,binding,call,expected", [
-    ("from mobe.shell.impl.cli.commands.common.services import get_services", "services = get_services()",
+    ("from mobe.cli.commands.common.services import get_services", "services = get_services()",
      "services._stop_daemon_gracefully()", True),
     ("from unrelated import get_services", "services = get_services()",
      "services._stop_daemon_gracefully()", False),
-    ("from mobe.shell.impl.cli.commands.common.services import get_services", "services = object()",
+    ("from mobe.cli.commands.common.services import get_services", "services = object()",
      "services._stop_daemon_gracefully()", False),
-    ("from mobe.shell.impl.cli.commands.common.services import get_services", "services = get_services(); services = object()",
+    ("from mobe.cli.commands.common.services import get_services", "services = get_services(); services = object()",
      "services._stop_daemon_gracefully()", False),
-    ("from mobe.shell.impl.cli.commands.common.services import get_services", "services = get_services()",
+    ("from mobe.cli.commands.common.services import get_services", "services = get_services()",
      "unrelated._stop_daemon_gracefully()", False),
-    ("from mobe.shell.impl.cli.commands.common.services import get_services; get_services = fake", "services = get_services()",
+    ("from mobe.cli.commands.common.services import get_services; get_services = fake", "services = get_services()",
      "services._stop_daemon_gracefully()", False),
 ])
 def test_native_service_call_binding_rejects_same_name_impersonation(prefix, binding, call, expected):

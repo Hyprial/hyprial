@@ -6,7 +6,7 @@
 
 ## 1. 当前能力、缺口与具体修改文件
 
-路径约定：request_catalog/、application/、ipc/ 均展开为 src/mobe/daemon/impl/；shell/ 位于 src/mobe/；user-settings/ 位于 gui/src/features/。表中省略前缀的文件沿用所在 feature 目录，公共链路的具体文件见 [公共线](02-common.md)。
+路径约定：request_catalog/、application/、ipc/ 均展开为 src/mobe/core/app/；shell/ 位于 src/mobe/；user-settings/ 位于 gui/src/features/。表中省略前缀的文件沿用所在 feature 目录，公共链路的具体文件见 [公共线](02-common.md)。
 
 | 能力 | 当前文件 | 契约/后台事实 | 应改文件与边界 |
 |---|---|---|---|

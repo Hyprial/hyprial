@@ -18,11 +18,11 @@ from types import SimpleNamespace
 
 import pytest
 
-import mobe.daemon.impl.autoupdate.actor as autoupdate_actor
-import mobe.daemon.impl.transport.session_actor as session_actor
-from mobe.kernel.impl.actor_runtime import ActorSpec
+import mobe.core.app.autoupdate.actor as autoupdate_actor
+import mobe.core.edge.adapters.transport.transport.session_actor as session_actor
+from mobe.core.engine import ActorSpec
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from tests.daemon.startup.test_startup_event_reconciliation import _native_application_source
 
 
@@ -132,7 +132,7 @@ def test_transport_authority_constructor_rolls_back_each_allocation_stage(
     # Self-built scheduler: the rollback must shut it down.  The factory lives
     # in the composition root and is imported lazily by the constructor.
     monkeypatch.setattr(
-        "mobe.daemon.impl.composition.actors.create_generation_scheduler",
+        "mobe.core.app.composition.actors.create_generation_scheduler",
         lambda: scheduler,
     )
     native = SimpleNamespace(config=object())
@@ -152,7 +152,7 @@ def test_transport_authority_constructor_rolls_back_each_allocation_stage(
 
 
 def _open_transport_from_isolated_source(**dependencies):  # type: ignore[no-untyped-def]
-    source = (_source_root() / "src/mobe/daemon/impl/application/netendpoints/endpoints.py").read_text(
+    source = (_source_root() / "src/mobe/core/app/application/netendpoints/endpoints.py").read_text(
         encoding="utf-8"
     )
     node = next(node for node in ast.parse(source).body
@@ -276,7 +276,7 @@ def test_autoupdate_constructor_rollback_and_stop_stages_are_truthful(
 
 def test_session_route_constructor_failure_stops_its_actor() -> None:
     source = (
-        _source_root() / "src/mobe/daemon/impl/network/routing/session_route_coordinator.py"
+        _source_root() / "src/mobe/core/edge/adapters/transport/network/routing/session_route_coordinator.py"
     ).read_text(encoding="utf-8")
     tree = ast.parse(source)
     owner = next(

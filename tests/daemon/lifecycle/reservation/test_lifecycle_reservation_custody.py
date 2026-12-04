@@ -3,14 +3,14 @@ from concurrent.futures import ThreadPoolExecutor
 import threading
 
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.composition import CorrelatedDomainEvents, HarnessPortClient
-from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from mobe.daemon.impl.lifecycle_manager import LifecycleState
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.composition import CorrelatedDomainEvents, HarnessPortClient
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.app.lifecycle_manager import LifecycleState
 from tests.daemon.application.composition.composition.test_final_composition_lifecycle import _Inbox, _Launcher, _LocalDelivery, _Transport, _lifecycle_create_operation
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 def test_slow_durable_reservation_keeps_original_admission(tmp_path, monkeypatch):

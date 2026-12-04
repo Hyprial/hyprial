@@ -19,8 +19,8 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark.outbound.sdk_base import LarkApiError, LarkSdkError
-from mobe.daemon.impl.application.messaging.inbox_surface.send_targets import user as user_target
+from mobe.core.edge.adapters.platform.lark.outbound.sdk_base import LarkApiError, LarkSdkError
+from mobe.core.app.application.messaging.inbox_surface.send_targets import user as user_target
 from mobe.kernel import DaemonRequestError, ipc_errors
 from tests.daemon.acceptance.acceptance_support import send
 from tests.daemon.conversations.bypass.bypass_support import boot, settle, stored
@@ -493,7 +493,7 @@ def test_a_member_address_is_decided_by_that_member_and_the_plain_address_by_the
 ) -> None:
     """Row 2: a member launch speaks as ``<name>@<member>``; the plain address is the entry."""
 
-    from mobe.daemon.impl.cells.structure.lookup import PushTarget, user_push_targets
+    from mobe.core.domain.cells.structure.lookup import PushTarget, user_push_targets
     from mobe.kernel import canonical_agent_uri
 
     booted = _booted(golden_daemon, monkeypatch)
@@ -649,7 +649,7 @@ def test_a_connection_to_a_harness_member_on_user_is_a_hop_not_a_target(
 ) -> None:
     """Row 2 of the failure table at the push level: only adapter members are posted to."""
 
-    from mobe.daemon.impl.network.route_push import CopyTarget, push_user_copy
+    from mobe.core.edge.adapters.transport.network.route_push import CopyTarget, push_user_copy
 
     booted = _booted(golden_daemon, monkeypatch)
     app = booted.app

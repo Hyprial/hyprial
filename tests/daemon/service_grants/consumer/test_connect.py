@@ -16,10 +16,10 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.service_connect import ServiceConnectError, ServiceManager
-from mobe.daemon.impl.service_grants import ServiceGrantService
-from mobe.daemon.impl.service_grants.consumer import GrantConsumer, entry_id_for_grant
-from mobe.shell.impl.cli.commands.service.presentation import render_connect, render_guide
+from mobe.core.edge.services.service_connect import ServiceConnectError, ServiceManager
+from mobe.core.domain.cells.service_grants import ServiceGrantService
+from mobe.core.domain.cells.service_grants.consumer import GrantConsumer, entry_id_for_grant
+from mobe.cli.commands.service.presentation import render_connect, render_guide
 from mobe.kernel import ipc_errors
 from tests.daemon.service_connect.support import FakeController, FakeStatePort
 from tests.daemon.service_grants.consumer.support import (

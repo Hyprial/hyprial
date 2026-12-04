@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.pac.graphs.projection import Projection, restate
-from mobe.daemon.impl.pac.graphs.reactor import NullSender, PacReactor
+from mobe.core.domain.pac.graphs.projection import Projection, restate
+from mobe.core.domain.pac.graphs.reactor import NullSender, PacReactor
 from tests.support.pac.builders import build_allen_graph, principal_uri
 
 # The slice-1 flow script (ruling 丙): set/reset/back in execution order —
@@ -141,8 +141,8 @@ def test_restatement_uses_only_the_event_stream(recorded) -> None:
     into the pure fold — same answer as the live snapshot."""
 
     store, graph_id, projection = recorded
-    from mobe.daemon.impl.pac.graphs.projection import _events_since, _load_structure
-    from mobe.daemon.impl.pac.storage.store import connect
+    from mobe.core.domain.pac.graphs.projection import _events_since, _load_structure
+    from mobe.core.domain.pac.storage.store import connect
 
     connection = connect(store.path, read_only=True)
     try:

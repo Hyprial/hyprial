@@ -6,28 +6,28 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
-from mobe.identity.impl.agents import (
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
+from mobe.core.domain.cells.kinds.agent import (
     AgentConfig,
     AgentConfigError,
     AgentRegistry,
     AgentRuntimeMigrationBindings,
     build_native_projection,
 )
-from mobe.identity.impl.agents.home.environment import (
+from mobe.core.runtime.agent.home.environment import (
     apply_runtime_environment_profile,
     compose_worker_child_launch,
 )
-from mobe.identity.impl.agents.home.native_credential import (
+from mobe.core.runtime.agent.home.native_credential import (
     install_native_credential_set,
 )
-from mobe.identity.impl.agents.migration._base import MigrationEntry
-from mobe.identity.impl.agents.runtime.context import (
+from mobe.core.domain.cells.kinds.agent.migration._base import MigrationEntry
+from mobe.core.domain.cells.kinds.agent.runtime.context import (
     agent_home_mode,
     resolve_agent_runtime_context,
 )
-from mobe.identity.impl.agents.state.worker_proxy import model_vendor_family
-from mobe.identity.impl.users.runtime_capabilities import RUNTIME_HARNESSES, RuntimeCapability
+from mobe.core.domain.cells.kinds.agent.state.worker_proxy import model_vendor_family
+from mobe.core.domain.cells.kinds.user.users.runtime_capabilities import RUNTIME_HARNESSES, RuntimeCapability
 from tests.support.identity.tool_profile import TEST_TOOL_PROFILE
 
 

@@ -100,8 +100,8 @@ _PROBE = textwrap.dedent(
 _SITECUSTOMIZE = textwrap.dedent(
     '''
     """Extend the frozen registry only inside the synthetic test subprocesses."""
-    from mobe.daemon.impl.request_catalog import registry as _registry
-    import mobe.daemon.impl.request_catalog as _package
+    from mobe.core.edge.api.request_catalog import registry as _registry
+    import mobe.core.edge.api.request_catalog as _package
     from synthetic_probe import SYNTHETIC_BINDINGS
 
 

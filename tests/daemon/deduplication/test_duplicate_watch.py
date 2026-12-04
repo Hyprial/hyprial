@@ -7,16 +7,16 @@ import socket
 import time
 from typing import Any
 
-from mobe.daemon.impl.lifecycle.duplicate_watch import (
+from mobe.core.app.lifecycle.duplicate_watch import (
     DUPLICATE_INSTANCE_EVENT,
     DuplicateInstanceWatch,
 )
-from mobe.daemon.impl.transport.api import TransportSample
-from mobe.daemon.impl.transport.keys import KeySpace
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.edge.adapters.transport.transport.api import TransportSample
+from mobe.core.edge.adapters.transport.transport.keys import KeySpace
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
-from mobe.daemon.impl.transport.zenoh.config import ZenohConfig
-from mobe.daemon.impl.transport.zenoh.transport import ZenohTransport
+from mobe.core.edge.adapters.transport.transport.zenoh.config import ZenohConfig
+from mobe.core.edge.adapters.transport.transport.zenoh.transport import ZenohTransport
 
 
 def _port() -> int:
@@ -196,7 +196,7 @@ def test_daemon_liveliness_keys_roundtrip_arbitrary_node_names() -> None:
 
 
 def test_ps_payload_reports_inactive_before_any_detection(tmp_path: Any) -> None:
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     app = DaemonApplication(
         state_dir=tmp_path, socket_path=tmp_path / "daemon.sock", node_id="node-x",
@@ -213,7 +213,7 @@ def test_ps_payload_reports_inactive_before_any_detection(tmp_path: Any) -> None
 
 
 def test_ps_payload_surfaces_startup_copied_home_detection(tmp_path: Any) -> None:
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     app = DaemonApplication(
         state_dir=tmp_path, socket_path=tmp_path / "daemon.sock", node_id="node-x",
@@ -240,7 +240,7 @@ def test_ps_payload_surfaces_startup_copied_home_detection(tmp_path: Any) -> Non
 
 
 def test_ps_payload_combines_mesh_watch_and_startup_sources(tmp_path: Any) -> None:
-    from mobe.daemon.impl.application import DaemonApplication
+    from mobe.core.app.application import DaemonApplication
 
     app = DaemonApplication(
         state_dir=tmp_path, socket_path=tmp_path / "daemon.sock", node_id="node-x",

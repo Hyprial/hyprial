@@ -58,16 +58,16 @@ OrgFS 本身就跑在 TransportSession（zenoh）上，`orgfs/network/` 有 chun
 | 事实 | 读数 | 复核命令 |
 |---|---|---|
 | 用户入口 | `mobe agent move <name> --to <host>` | `mobe agent move --help` |
-| 协议组 | `agent transfer`，`hidden=True` | `grep -n 'name="transfer", hidden=True' src/mobe/shell/impl/cli/runtime/entry.py` |
-| 协议动词 | bundle export/validate/receive/land/complete · credential seal/open · trust-source add/list/retire · precheck · receive · recipient-key · cred-staged · container-home · session-path · runtime probe/downgrade-state | `grep -n 'def transfer_' src/mobe/shell/impl/cli/commands/transfer/*.py` |
-| 跨机控制面 | **SSH 跑对端 `mobe` CLI** + `rsync`/`docker save` 搬字节 | `sed -n '1,10p' src/mobe/daemon/impl/transfer/execution/ssh.py` |
-| zenoh 传输 | 已有 `put/get/query/subscribe/declare_queryable/liveliness` | `grep -n 'def ' src/mobe/daemon/impl/transport/api.py` |
-| zenoh key 空间 | `mobe/v1/<family>/…`；族：inbox / receipt / fetch-receipt / custody / custody-receipt | `grep -n 'def ' src/mobe/daemon/impl/transport/keys.py` |
+| 协议组 | `agent transfer`，`hidden=True` | `grep -n 'name="transfer", hidden=True' src/mobe/cli/runtime/entry.py` |
+| 协议动词 | bundle export/validate/receive/land/complete · credential seal/open · trust-source add/list/retire · precheck · receive · recipient-key · cred-staged · container-home · session-path · runtime probe/downgrade-state | `grep -n 'def transfer_' src/mobe/cli/commands/transfer/*.py` |
+| 跨机控制面 | **SSH 跑对端 `mobe` CLI** + `rsync`/`docker save` 搬字节 | `sed -n '1,10p' src/mobe/core/engine/transfer/execution/ssh.py` |
+| zenoh 传输 | 已有 `put/get/query/subscribe/declare_queryable/liveliness` | `grep -n 'def ' src/mobe/core/edge/adapters/transport/transport/api.py` |
+| zenoh key 空间 | `mobe/v1/<family>/…`；族：inbox / receipt / fetch-receipt / custody / custody-receipt | `grep -n 'def ' src/mobe/core/edge/adapters/transport/transport/keys.py` |
 | move 的 key 族 | **不存在**（`grep -c 'def move' keys.py` = 0） | 同上 |
 | zenoh 大块传输原语 | **不存在**（`grep -c 'chunk' transport/zenoh/transport.py` = 0） | 同左 |
 | 改名规模 | `TRANSFER_*` 错误码：src 120 处 · tests 137 处 · docs 111 处 | `grep -rn 'TRANSFER_[A-Z_]*' --include=*.py src \| wc -l` |
 | 跨机验证状态 | 矩阵 7 行：`NOT_RUN` 5 · `UNSUPPORTED` 2 · **`PASS` 0** | `python3 -c "import json;print(json.load(open('docs/evidence/transfer-at12-support-matrix.json'))['rows'])"` |
-| 跨机 TUI 白名单 | `RESUMABLE_TUI_HARNESSES = {"claude","pi"}`（codex 明确未列） | `sed -n '54,58p' src/mobe/daemon/impl/transfer/p2/source/session.py` |
+| 跨机 TUI 白名单 | `RESUMABLE_TUI_HARNESSES = {"claude","pi"}`（codex 明确未列） | `sed -n '54,58p' src/mobe/core/engine/transfer/p2/source/session.py` |
 
 **结论**：move 的语义、存储、journal、崩溃窗处理都不缺；缺的是 ① 名字 ② 传输 ③ 用户可用的确认与自报。
 
@@ -99,7 +99,7 @@ CLI           entry.py 的 hidden typer 注册；commands/transfer/ 目录名与
 命令字符串    docs/expected-commands.md；runbook 全文；help 字符串；脚本与 PAC yaml 里的 `agent transfer`
 错误码        TRANSFER_* → MOVE_*（120 处 src · 137 处 tests · 111 处 docs）
 标识符        transfer_* 函数名 / TransferError / TransferCommands / _transfer_p2 等（src 109 个文件命中 'transfer'）
-模块路径      src/mobe/daemon/impl/transfer/ → .../move/（含 111 个测试文件的 import 路径）
+模块路径      src/mobe/core/engine/transfer/ → .../move/（含 111 个测试文件的 import 路径）
 文档          docs/design/design-transfer-container.md · docs/guides/transfer-at12-cross-machine-runbook.md ·
               docs/evidence/transfer-at12-support-matrix.json（文件名也是载体）
 ```
@@ -165,7 +165,7 @@ delete_when（三条同时满足才删）：
 
 ### 3.4 与 zenoh ACL 的关系（已存在的分支，别另起一套）
 
-`intg/zenoh-acl-20261021 @ a931a1c5f` 已有 `src/mobe/daemon/impl/transport/security/{acl,policy_model,verify}.py`
+`intg/zenoh-acl-20261021 @ a931a1c5f` 已有 `src/mobe/core/edge/adapters/transport/transport/security/{acl,policy_model,verify}.py`
 （`AclRule` / `AclSubject` / `AclPolicy`，以及 space 级 `readers/writers/servers`）。
 move 的接入方式：
 

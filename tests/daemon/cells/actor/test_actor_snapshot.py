@@ -1,19 +1,19 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from mobe.daemon.impl.cells.actor.actor import (
+from mobe.core.domain.cells.actor.actor import (
     CellActorCore,
     CellActorHandler,
     document_digest,
     mint_epoch,
 )
-from mobe.daemon.impl.cells.actor.contracts import (
+from mobe.core.domain.cells.actor.contracts import (
     CellActorInput,
     CellActorState,
     CellActorWakeup,
 )
-from mobe.daemon.impl.cells.actor.registry import CellActorRegistry
-from mobe.daemon.impl.cells.actor.snapshot import (
+from mobe.core.domain.cells.actor.registry import CellActorRegistry
+from mobe.core.domain.cells.actor.snapshot import (
     CellActorHistoryStore,
     CellActorSnapshot,
     CellActorSnapshotStore,

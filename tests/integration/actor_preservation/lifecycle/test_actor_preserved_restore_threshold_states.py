@@ -9,23 +9,23 @@ import pytest
 from typer.testing import CliRunner
 
 
-from mobe.identity.impl.agents.state.worker_state import (
+from mobe.core.domain.cells.kinds.agent.state.worker_state import (
     RESTORE_THRESHOLD_MS,
     RestorePolicyAuthority,
     RestorePolicyError,
     desired_generation,
 )
 from mobe.kernel.impl.contracts.ports import PortAdmission
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.kernel import HarnessLaunchSpec
-from mobe.daemon.impl.lifecycle_manager import LifecycleState
-from mobe.daemon.impl.correlation.bounded_cadence import BoundedCadence
-from mobe.daemon.impl.pac.contracts.restore import PacRestoreFacts
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.root import app as _cli_root_app
+from mobe.core.app.lifecycle_manager import LifecycleState
+from mobe.core.app.correlation.bounded_cadence import BoundedCadence
+from mobe.core.domain.pac.contracts.restore import PacRestoreFacts
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.root import app as _cli_root_app
 from tests.support.runtime.environment import UNIT_USER_ID
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 
 HOUR_MS = 60 * 60 * 1_000

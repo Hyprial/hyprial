@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.processes.supervisor import ManagedHarnessRuntime
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.processes.supervisor import ManagedHarnessRuntime
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError, HarnessLaunchSpec, ipc_errors
 
 from tests.identity.agents.registry.entity.support import (

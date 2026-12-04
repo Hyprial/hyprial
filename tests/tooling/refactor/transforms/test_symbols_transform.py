@@ -281,7 +281,7 @@ class ClassMemberExtractTests(RepoFixture):
             wiring={
                 "method": "__init__",
                 "code": "self._ipc = IpcServer(host=self, counter=self.counter)",
-                "imports": ["from mobe.daemon.impl._ipc_server import IpcServer"],
+                "imports": ["from mobe.core.app._ipc_server import IpcServer"],
             },
         )
         rule.update(overrides)
@@ -299,7 +299,7 @@ class ClassMemberExtractTests(RepoFixture):
         self.assertIn("log.note('serve')", collab)
         source = self.assertRead("src/mobe/daemon/application.py")
         self.assertIn("self._ipc = IpcServer(host=self, counter=self.counter)", source)
-        self.assertIn("from mobe.daemon.impl._ipc_server import IpcServer", source)
+        self.assertIn("from mobe.core.app._ipc_server import IpcServer", source)
         # the moved method body must be gone from the host; what remains is a
         # delegation shim for the remaining host caller _tick
         self.assertNotIn("self.counter += 1", source)

@@ -74,7 +74,7 @@ allocates a loopback TCP port and dials a peer through a client lease
 Tailcat address (`internal/engine/clients.go:40-53`).
 
 Zenoh receives ordinary endpoints. Discovery is off by default, and configured
-peers are desired links with retry (`src/mobe/daemon/impl/transport/zenoh/config.py:92-109,178-213`).
+peers are desired links with retry (`src/mobe/core/edge/adapters/transport/transport/zenoh/config.py:92-109,178-213`).
 The Python daemon opens a native Zenoh session from that configuration
 (`transport.py:129-157`). This boundary keeps engine and application semantics
 separate and should survive an engine change.

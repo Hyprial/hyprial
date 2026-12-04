@@ -60,8 +60,8 @@ from typing import cast
 
 import pytest
 
-from mobe.daemon.impl.harnesses.pi import loader
-from mobe.daemon.impl.harnesses.pi.loader import (
+from mobe.core.edge.adapters.harness.pi import loader
+from mobe.core.edge.adapters.harness.pi.loader import (
     PiProjectTrustError,
     PiProjectTrustReceipt,
     resolve_approved_pi_project,

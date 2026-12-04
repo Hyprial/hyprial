@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parents[4]
 #: prompt renderer a before-delivery hook may inject into.
 SCANNED_DIRECTORIES = (
     ROOT / "src/mobe/kernel/impl/hooks",
-    ROOT / "src/mobe/daemon/impl/hooks",
-    ROOT / "src/mobe/biz/impl/hooks",
+    ROOT / "src/mobe/core/app/hooks",
+    ROOT / "src/mobe/core/app/biz_hooks",
 )
 
 #: Same vocabulary as the original v1 boundary test: our organisation's
@@ -29,7 +29,7 @@ FORBIDDEN_VOCABULARY = ("jev", "pac", "task category", "routing table", "hint te
 
 
 def test_hook_path_contains_no_embedded_policy_vocabulary() -> None:
-    from mobe.daemon.impl import api as daemon_api
+    from mobe.core.app import api as daemon_api
 
     sources = [
         path.read_text(encoding="utf-8")

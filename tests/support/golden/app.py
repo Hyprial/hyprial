@@ -52,29 +52,29 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.adapters.lark import LarkSdkGateway
-from mobe.daemon.impl.application import DaemonApplication, _LocalPresence
-from mobe.daemon.impl.configuration.identity import normalize_agent_recipient
-from mobe.daemon.impl.inbox import (
+from mobe.core.edge.adapters.platform.lark import LarkSdkGateway
+from mobe.core.app.application import DaemonApplication, _LocalPresence
+from mobe.core.app.configuration.identity import normalize_agent_recipient
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     HoldPolicy,
     LocalFirstDeliveryTransport,
     MemoryDeliveryTransport,
 )
-from mobe.daemon.impl.inbox.links.io import (
+from mobe.core.domain.messaging.inbox.links.io import (
     CorrelatedInboxEventRouter,
     InboxDeliveryIoAdapter,
 )
-from mobe.daemon.impl.pac.actors.daemon import DaemonPacNotificationSender
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from mobe.daemon.impl.user_agent import CREATED, PRESENT, run_user_agent_ensure
-from mobe.daemon.impl.user_agent.local_target import bind_local_user_target
-from mobe.daemon.impl.adapters.user_delivery import UserDeliveryRequest, UserDeliveryResult
-from mobe.identity.impl.agents import addressing
+from mobe.core.domain.pac.actors.daemon import DaemonPacNotificationSender
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.domain.cells.user_agent import CREATED, PRESENT, run_user_agent_ensure
+from mobe.core.domain.cells.user_agent.local_target import bind_local_user_target
+from mobe.core.domain.messaging.user_delivery import UserDeliveryRequest, UserDeliveryResult
+from mobe.core.domain.cells.kinds.agent import addressing
 from mobe.identity import org_space_name
 from mobe.kernel import canonical_agent_uri
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.support.golden.snapshot import Golden
 from tests.support.orgfs_fakes.app import OrgFsWithMeta
 from tests.support.actor_hosts import new_actor_host

@@ -4,7 +4,7 @@ Contract pinned by these tests (docs/design/agent-teleport-protocol.md §2,
 §3, §5, §6 "切片 4b"); where the plan leaves a detail open the decision is
 recorded here and nowhere else.
 
-Package ``mobe.daemon.impl.teleport.target`` exports:
+Package ``mobe.core.engine.teleport.target`` exports:
 
 - ``TargetHost`` / ``TargetRoutines``: the ``typing.Protocol`` ports exactly as
   written in §5.  ``target/`` depends only on them, ``StagingReceiver``, the
@@ -80,13 +80,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
 
-from mobe.daemon.impl.transport import KeySpace
+from mobe.core.edge.adapters.transport.transport import KeySpace
 
 from ..stream.samples import make_bundle, stream
 from ..support import chunk_requests, teleport
 
-TARGET_PACKAGE = "mobe.daemon.impl.teleport.target"
-PROTOCOL_PACKAGE = "mobe.daemon.impl.teleport.protocol"
+TARGET_PACKAGE = "mobe.core.engine.teleport.target"
+PROTOCOL_PACKAGE = "mobe.core.engine.teleport.protocol"
 NODE = "node-b"
 SOURCE_NODE = "node-a"
 OWNER = "owner-1"

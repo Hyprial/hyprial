@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.cli.runtime import entry as cli
 
 #: Old top-level name → its path under the owning group.
 MOVED_FAMILIES: dict[str, tuple[str, ...]] = {
@@ -106,7 +106,7 @@ def test_service_move_points_at_org_service_only() -> None:
 def test_moved_line_format_is_frozen() -> None:
     """Negative controls: prefix removal and arrow-spacing drift must both red."""
 
-    from mobe.shell.impl.cli.runtime import legacy_paths
+    from mobe.cli.runtime import legacy_paths
 
     assert legacy_paths.MOVED_PREFIX == "moved: "
     assert legacy_paths.MOVED_ARROW == "  \u2192  "
@@ -142,7 +142,7 @@ class _FakeInitServices:
 
     # dev #2151 made autostart the default, so bare ``init`` now reaches the
     # supervisor install and catches its refusal on this services face.
-    from mobe.shell.impl.cli.commands.common.support import CliError
+    from mobe.cli.commands.common.support import CliError
 
     def __init__(self) -> None:
         self.calls: list[dict[str, Any]] = []
@@ -167,7 +167,7 @@ class _FakeInitServices:
 def test_bare_init_still_initializes(monkeypatch: pytest.MonkeyPatch) -> None:
     """``init`` becomes a group, so guard that no arguments still initialize."""
 
-    from mobe.shell.impl.cli.commands.init import init as init_module
+    from mobe.cli.commands.init import init as init_module
 
     fake = _FakeInitServices()
     monkeypatch.setattr(init_module, "get_services", lambda: fake)

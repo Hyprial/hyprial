@@ -10,7 +10,7 @@ real wire host serves an isolated ownerless home (``wire_support``).
 
 from __future__ import annotations
 
-from mobe.daemon.impl.application.onboarding.bootstrap import wire as wire_module
+from mobe.core.app.application.onboarding.bootstrap import wire as wire_module
 from mobe.kernel import daemon_request_once
 
 

@@ -14,10 +14,10 @@ from pathlib import Path
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
-from mobe.daemon.impl.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
-from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.memory import MemoryDeliveryTransport
-from mobe.daemon.impl.inbox.service import InboxService
+from mobe.core.domain.messaging.inbox import DeliveryCustodyCoordinator, DeliveryCustodyFacade
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.memory import MemoryDeliveryTransport
+from mobe.core.domain.messaging.inbox.service import InboxService
 from tests.support.actor_hosts import new_actor_host
 
 NODE = "wp7-node"
@@ -94,7 +94,7 @@ def _expire(inbox: InboxService, message_id: str, at_ms: int) -> None:
 
 
 def _notice_port(inbox: Any, *, clock_ms: Any = None) -> Any:
-    from mobe.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+    from mobe.core.app.application.messaging.inbox_surface.reply_reminders import (
         InboxReplyReminders,
     )
 
@@ -221,7 +221,7 @@ def test_p2_summary_survives_reopen_and_authority_read(tmp_path: Path) -> None:
     notices = reopened.system_notices(A_URI)
     assert len(notices) == 1 and notices[0].summary == TEXT
 
-    from mobe.daemon.impl.inbox.authority.read import InboxReadProjection
+    from mobe.core.domain.messaging.inbox.authority.read import InboxReadProjection
 
     authority = InboxReadProjection(tmp_path / "roundtrip.sqlite3")
     authority_notices = authority.system_notices(A_URI)
@@ -334,7 +334,7 @@ class _FlakyPostPort:
 def test_r2_interactive_replay_does_not_lose_the_fetched_request(
     tmp_path: Path,
 ) -> None:
-    from mobe.biz.impl.hooks.reminder import ReplyReminderConsumer
+    from mobe.core.app.biz_hooks.reminder import ReplyReminderConsumer
     from mobe.kernel import HookEvent, turn_event_payload
 
     inbox = _inbox(tmp_path)
@@ -425,7 +425,7 @@ def test_r3_read_only_guard_notice_and_lookup_never_touch_custody(
     settle, no fetch, no retry: nothing that frees capacity or feeds a
     controller sample."""
 
-    from mobe.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+    from mobe.core.app.application.messaging.inbox_surface.reply_reminders import (
         open_requests_by_sender,
     )
 
@@ -463,8 +463,8 @@ def test_r3_reclaim_drain_then_old_completed_yields_no_notice(
     """Review R3 (recycle drain): the request was acked (drained) before the
     old turn.completed is processed; no notice and no open-request field."""
 
-    from mobe.biz.impl.hooks.reminder import ReplyReminderConsumer
-    from mobe.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+    from mobe.core.app.biz_hooks.reminder import ReplyReminderConsumer
+    from mobe.core.app.application.messaging.inbox_surface.reply_reminders import (
         open_requests_by_sender,
     )
     from mobe.kernel import HookEvent, turn_event_payload
@@ -510,7 +510,7 @@ def test_r3_owner_request_is_reminded_without_a_link_file(tmp_path: Path) -> Non
     """Review R3 (owner priority): a pending request from the owner is a
     reminder candidate and shows in the field; nothing filters by link files."""
 
-    from mobe.daemon.impl.application.messaging.inbox_surface.reply_reminders import (
+    from mobe.core.app.application.messaging.inbox_surface.reply_reminders import (
         open_requests_by_sender,
     )
 

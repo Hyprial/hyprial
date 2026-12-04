@@ -14,9 +14,9 @@ semantics. It does not add an OAuth flow, a provider/model list, a second
 credential store, or a second default authority.
 
 The declaration module is
-`src/mobe/daemon/impl/request_catalog/agent_provider.py`; the runtime
+`src/mobe/core/edge/api/request_catalog/agent_provider.py`; the runtime
 handlers remain in
-`src/mobe/daemon/impl/application/actors/agents_admin/provider_credential.py`.
+`src/mobe/core/app/application/actors/agents_admin/provider_credential.py`.
 
 ## 2. Method matrix
 

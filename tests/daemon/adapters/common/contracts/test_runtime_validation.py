@@ -5,7 +5,7 @@ from typing import cast
 
 import pytest
 
-from mobe.daemon.impl.adapters.contracts import (
+from mobe.core.edge.adapters.platform.contracts import (
     AdapterInstanceRef,
     AudienceSnapshot,
     ChatContext,

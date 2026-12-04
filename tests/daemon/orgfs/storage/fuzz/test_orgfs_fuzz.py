@@ -18,8 +18,8 @@ from typing import Callable
 
 import pytest
 
-from mobe.daemon.impl.orgfs import OrgFsError
-from mobe.daemon.impl.orgfs.document.coordinator import LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces import OrgFsError
+from mobe.core.edge.adapters.storage.replicated_spaces.document.coordinator import LocalOrgFs
 
 from tests.daemon.orgfs.coordinator.support import Cluster, Node, clone_node
 

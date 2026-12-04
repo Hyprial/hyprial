@@ -17,26 +17,26 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
+import mobe.cli.runtime.entry  # noqa: F401
 from mobe import __version__
 from mobe.daemon import daemon_catalog
-from mobe.daemon.impl.application.onboarding.bootstrap.dispatcher import (
+from mobe.core.app.application.onboarding.bootstrap.dispatcher import (
     WIRE_POLICY,
     BootstrapDispatcher,
 )
 from mobe.kernel import ipc_errors
-from mobe.shell.impl.cli.commands.common.root import app as cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services
-from mobe.shell.impl.cli.commands.common.support import (
+from mobe.cli.commands.common.root import app as cli_root_app
+from mobe.cli.commands.common.services import get_services
+from mobe.cli.commands.common.support import (
     DAEMON_START_IDLE_BUDGET_SECONDS,
     CliError,
 )
-from mobe.shell.impl.cli.commands.gui import commands
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.backend import admission, config
-from mobe.shell.impl.gui.errors import GuiError
-from mobe.shell.impl.gui.install import launch as target_launch
-from mobe.shell.impl.gui.install import resources
+from mobe.cli.commands.gui import commands
+from mobe.gui import launcher
+from mobe.gui.backend import admission, config
+from mobe.gui.errors import GuiError
+from mobe.gui.install import launch as target_launch
+from mobe.gui.install import resources
 
 OWNER = "ensure-owner"
 NODE = "ensure-node"

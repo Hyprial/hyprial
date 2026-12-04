@@ -1,8 +1,8 @@
 import threading
 import time
 
-from mobe.identity.impl.provider_auth.actor._authority import ProviderAuthAuthority
-from mobe.identity.impl.provider_auth.coordinator._base import (
+from mobe.core.edge.adapters.provider.provider_auth.actor._authority import ProviderAuthAuthority
+from mobe.core.edge.adapters.provider.provider_auth.coordinator._base import (
     REASON_PROVIDER_AUTH_INVALID,
 )
 from mobe.identity import RuntimeCapability, RuntimeCapabilityStore

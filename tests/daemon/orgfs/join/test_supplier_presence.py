@@ -24,9 +24,9 @@ from collections.abc import Iterator
 
 import pytest
 
-from mobe.daemon.impl.org.network.directory import InvalidDeviceQuarantine
-from mobe.daemon.impl.org.network.service import OrgNetworkService
-from mobe.daemon.impl.orgfs.api import OrgFsError
+from mobe.core.domain.cells.kinds.org.network.directory import InvalidDeviceQuarantine
+from mobe.core.domain.cells.kinds.org.network.service import OrgNetworkService
+from mobe.core.edge.adapters.storage.replicated_spaces.api import OrgFsError
 from tests.daemon.orgfs.mesh.replication.state_support import StatePeers, open_state_peers
 from tests.daemon.orgfs.runtime_state.support import Peer, eventually, text, tree
 

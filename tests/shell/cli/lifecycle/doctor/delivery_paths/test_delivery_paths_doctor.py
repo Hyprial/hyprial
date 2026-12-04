@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 from tests.shell.cli.lifecycle.doctor.doctor_support import (
     checks as _checks,
     doctor as _doctor,
@@ -32,7 +32,7 @@ def test_delivery_paths_doctor_warns_without_a_probe(
 def test_delivery_paths_doctor_reads_the_epoch_and_family_verdicts(
     tmp_path: Path,
 ) -> None:
-    from mobe.shell.impl.cli.commands.doctor.checks.delivery_paths import (
+    from mobe.cli.commands.doctor.checks.delivery_paths import (
         delivery_paths_doctor_check,
     )
 

@@ -26,8 +26,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.shell.impl.packaging import native_engine
-from mobe.shell.impl.packaging.tailcat_wheel import TARGET_ENV, host_target
+from mobe.cli.packaging import native_engine
+from mobe.cli.packaging.tailcat_wheel import TARGET_ENV, host_target
 
 REPO = Path(__file__).resolve().parents[4]
 HOOK_PATH = REPO / "src/mobe/gui_build_hook.py"
@@ -622,7 +622,7 @@ def _write_prebuilt(
 
 
 _TAILCAT_TOOLS = runpy.run_path(
-    str(REPO / "src/mobe/shell/impl/packaging/tailcat_wheel.py")
+    str(REPO / "src/mobe/cli/packaging/tailcat_wheel.py")
 )
 
 

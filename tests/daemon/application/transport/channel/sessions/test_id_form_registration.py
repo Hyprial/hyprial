@@ -20,9 +20,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.desired_state import DesiredStateStore, InteractiveSession
-from mobe.identity.impl.agents import addressing
-from mobe.daemon.impl.network.routing.session_route_coordinator import (
+from mobe.core.runtime.agent.desired_state import DesiredStateStore, InteractiveSession
+from mobe.core.domain.cells.kinds.agent import addressing
+from mobe.core.edge.adapters.transport.network.routing.session_route_coordinator import (
     SessionRouteKind,
 )
 from mobe.kernel import CHANNEL_PROTOCOL_VERSION

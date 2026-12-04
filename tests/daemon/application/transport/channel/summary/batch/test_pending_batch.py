@@ -28,8 +28,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.inbox import InboxService
-from mobe.daemon.impl.inbox.contracts.api import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox import InboxService
+from mobe.core.domain.messaging.inbox.contracts.api import DeliveryLifecycle, InboxMessage
 from mobe.kernel import DaemonRequestError
 from mobe.kernel import ipc_errors
 from tests.kernel.actors.identity.support import PI_WORKER, application as identity_application

@@ -11,9 +11,9 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from mobe.daemon.impl import application
-from mobe.daemon.impl.application.messaging.delivery import lark as gateway_owner
-from mobe.daemon.impl.adapters.lark.outbound.gateway import GatewayIoAuthority
+from mobe.core.app import application
+from mobe.core.app.application.messaging.delivery import lark as gateway_owner
+from mobe.core.edge.adapters.platform.lark.outbound.gateway import GatewayIoAuthority
 
 
 def _owner(tmp_path: Path, built: list[str]) -> SimpleNamespace:

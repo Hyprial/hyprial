@@ -20,10 +20,10 @@ import json
 import sys
 from pathlib import Path
 
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.bootstrap.discovery import ForwardingEndpoints
-from mobe.daemon.impl.forwarding.slots import slot_endpoints
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.bootstrap.discovery import ForwardingEndpoints
+from mobe.core.edge.services.forwarding.slots import slot_endpoints
+from mobe.core.app.daemon_wiring import daemon_dependencies as _deep_module_daemon_dependencies
 
 FIXTURE = Path(__file__).resolve().parents[4] / 'tests/fixtures/network/fake_forwarding_sidecar.py'
 
@@ -237,7 +237,7 @@ def test_discovery_failure_leaves_forwarding_endpoints_and_logs_warn(
 ) -> None:
     """The mirror of the above: a broken directory is a warn, not an outage."""
 
-    import mobe.daemon.impl.application.netendpoints.endpoints as application_module
+    import mobe.core.app.application.netendpoints.endpoints as application_module
 
     class _BrokenDirectory:
         def __init__(self, _command: tuple[str, ...]) -> None:

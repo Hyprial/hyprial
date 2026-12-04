@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.cells.codec import CELL_SCHEMA, verify
-from mobe.daemon.impl.cells.model import Cell, CellBinding, CellScope
+from mobe.core.domain.cells.codec import CELL_SCHEMA, verify
+from mobe.core.domain.cells.model import Cell, CellBinding, CellScope
 from mobe.kernel import is_device_id_segment, is_user_id_segment, subject_cell_id
 
 FIXTURES = Path(__file__).with_name("fixtures")

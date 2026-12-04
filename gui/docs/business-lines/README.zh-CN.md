@@ -116,7 +116,7 @@ org 线已经完成，需要 cherry-pick 对方的 org 相关 fixture 替换掉�
 ## 6. 能力覆盖矩阵
 
 来源：`docs/reference/cli-command-inventory.json`（实际注册树，25 源码族）、daemon request 目录
-（`src/mobe/daemon/impl/request_catalog/`）与用户旅程（各模块 J1–J10）。规则：每个用户可见能力
+（`src/mobe/core/edge/api/request_catalog/`）与用户旅程（各模块 J1–J10）。规则：每个用户可见能力
 归属恰好一条业务线；故意不进 GUI v1 的能力逐项给一行理由；不允许未分配的能力。
 
 判定列含义见各线文档：**可直接接入** / **需先做 daemon request 改造** / **后端尚无此能力**。

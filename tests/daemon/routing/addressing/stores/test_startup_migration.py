@@ -21,17 +21,17 @@ from types import SimpleNamespace
 
 import pytest
 
-import mobe.identity.impl.agents.addressing as addressing
-from mobe.daemon.impl.application.actors import stored_agent_uris
-from mobe.daemon.impl.org.network.state import add_org_acl_grant, read_org_acl_grants
-from mobe.daemon.impl.adapters.lark.state.agent_uris import MIGRATION_MARKER_KEY
-from mobe.daemon.impl.pac.graphs import authority
-from mobe.daemon.impl.pac.storage import agent_uris as pac_agent_uris
-from mobe.daemon.impl.pac.storage import legacy
-from mobe.daemon.impl.pac.storage.migrations import SCHEMA_VERSION
+import mobe.core.domain.cells.kinds.agent.addressing as addressing
+from mobe.core.app.application.actors import stored_agent_uris
+from mobe.core.domain.cells.kinds.org.network.state import add_org_acl_grant, read_org_acl_grants
+from mobe.core.edge.adapters.platform.lark.state.agent_uris import MIGRATION_MARKER_KEY
+from mobe.core.domain.pac.graphs import authority
+from mobe.core.domain.pac.storage import agent_uris as pac_agent_uris
+from mobe.core.domain.pac.storage import legacy
+from mobe.core.domain.pac.storage.migrations import SCHEMA_VERSION
 from mobe.identity import AgentRegistry
 from mobe.kernel import canonical_agent_uri
-from mobe.shell.impl.daemon_wiring import routines as routine_wiring
+from mobe.core.app.daemon_wiring import routines as routine_wiring
 from tests.support.runtime.cell_delivery.composition_probe import _probe
 from tests.daemon.routing.addressing.stores.test_store_migrations import (
     ID_URI,

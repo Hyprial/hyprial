@@ -17,9 +17,9 @@ import pytest
 import typer
 from typer.testing import CliRunner
 
-from mobe.shell.impl.cli.output import CliResult, run_command
-from mobe.shell.impl.cli.runtime import CliRuntime
-from mobe.shell.impl.cli.commands.common import support as _cli_support
+from mobe.cli.output import CliResult, run_command
+from mobe.cli.runtime import CliRuntime
+from mobe.cli.commands.common import support as _cli_support
 
 ROOT = Path(__file__).resolve().parents[4]
 CLI_RUNTIME = ROOT / "src" / "mobe" / "shell" / "impl" / "cli" / "runtime"
@@ -66,16 +66,16 @@ def test_a_bc_family_registers_and_uses_only_the_public_runtime() -> None:
 
 
 def test_registering_a_family_preserves_the_existing_root_identity() -> None:
-    from mobe.shell.impl.cli.commands.common.services import get_services
-    from mobe.shell.impl.cli.runtime import entry
-    from mobe.shell.impl.cli.runtime.registration import root_app
+    from mobe.cli.commands.common.services import get_services
+    from mobe.cli.runtime import entry
+    from mobe.cli.runtime.registration import root_app
 
     assert entry.runtime.app is entry.app is root_app
     assert get_services().runtime is entry.runtime
 
 
 def test_runtime_request_reads_the_current_injected_port(monkeypatch) -> None:
-    from mobe.shell.impl.cli.runtime import entry
+    from mobe.cli.runtime import entry
 
     monkeypatch.setattr(_cli_support, "_daemon_request", lambda *_args, **_kwargs: {"port": "first"})
     assert entry.runtime.request("ping") == {"port": "first"}
@@ -85,7 +85,7 @@ def test_runtime_request_reads_the_current_injected_port(monkeypatch) -> None:
 
 
 def test_runtime_execute_reads_the_current_injected_output_boundary(monkeypatch) -> None:
-    from mobe.shell.impl.cli.runtime import entry
+    from mobe.cli.runtime import entry
 
     calls: list[tuple[str, bool]] = []
 
@@ -98,7 +98,7 @@ def test_runtime_execute_reads_the_current_injected_output_boundary(monkeypatch)
 
 
 def test_runtime_execute_forwards_ensure_daemon_only_when_it_is_false(monkeypatch) -> None:
-    from mobe.shell.impl.cli.runtime import entry
+    from mobe.cli.runtime import entry
 
     calls: list[dict[str, Any]] = []
 
@@ -117,7 +117,7 @@ def test_legacy_service_snapshot_does_not_grow() -> None:
 
     from dataclasses import fields
 
-    from mobe.shell.impl.cli.commands.common.services import CliServices
+    from mobe.cli.commands.common.services import CliServices
 
     assert len(fields(CliServices)) == 40
     assert "_stored_user_proxy_route" not in {field.name for field in fields(CliServices)}
@@ -195,8 +195,8 @@ def test_execute_omits_default_optional_kwargs() -> None:
 
 
 def test_process_composition_rejects_a_second_assembly(monkeypatch) -> None:
-    from mobe.shell.impl.cli.runtime import entry
-    from mobe.shell.impl.cli.runtime import registration
+    from mobe.cli.runtime import entry
+    from mobe.cli.runtime import registration
 
     monkeypatch.setattr(registration, "_ASSEMBLED", True)
     with pytest.raises(RuntimeError, match="already been composed"):
@@ -204,7 +204,7 @@ def test_process_composition_rejects_a_second_assembly(monkeypatch) -> None:
 
 
 def test_process_composition_rejects_an_independent_app(monkeypatch) -> None:
-    from mobe.shell.impl.cli.runtime import registration
+    from mobe.cli.runtime import registration
 
     monkeypatch.setattr(registration, "_ASSEMBLED", False)
     independent = CliRuntime(

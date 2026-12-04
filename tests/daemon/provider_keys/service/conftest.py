@@ -17,11 +17,11 @@ from typing import Any
 import pytest
 
 import mobe.daemon as daemon
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.provider_keys import context, storage
-from mobe.daemon.impl.user_key.verifier import Lookup
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.provider.provider_key_management import context, storage
+from mobe.core.app.user_key.verifier import Lookup
 from mobe.identity import UserKey
-from mobe.identity.impl.agents import AgentRegistry
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
 
 OWNER = "alice@test.invalid"
 SUB = "casdoor-sub-synthetic"

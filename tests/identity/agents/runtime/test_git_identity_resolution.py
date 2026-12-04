@@ -23,7 +23,7 @@ import pytest
 
 from mobe.identity import GitAuthorUnresolvedError
 from mobe.identity import resolve_agent_tool_profile
-from mobe.identity.impl.agents.runtime.tool_profile import (
+from mobe.core.domain.cells.kinds.agent.runtime.tool_profile import (
     SOURCE_AGENT,
     SOURCE_EXPLICIT,
     AgentToolProfile,

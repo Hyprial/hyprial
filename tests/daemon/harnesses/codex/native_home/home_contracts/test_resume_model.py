@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.harnesses.codex import (
+from mobe.core.edge.adapters.harness.codex import (
     CodexAgentHomeError,
     resolve_codex_p2_resume_model,
 )

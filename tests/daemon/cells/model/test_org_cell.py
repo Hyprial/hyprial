@@ -7,8 +7,8 @@ from typing import Any, get_args
 
 import pytest
 
-from mobe.daemon.impl.cells.codec import decode, encode, from_document, to_document, verify
-from mobe.daemon.impl.cells.model import (
+from mobe.core.domain.cells.codec import decode, encode, from_document, to_document, verify
+from mobe.core.domain.cells.model import (
     CELL_KINDS,
     EAGER_KINDS,
     Cell,
@@ -20,7 +20,7 @@ from mobe.daemon.impl.cells.model import (
     CellScope,
     default_scope,
 )
-from mobe.daemon.impl.cells.ports import CellSpec
+from mobe.core.domain.cells.ports import CellSpec
 from mobe.kernel import keyed_cell_id, subject_cell_id
 from tests.daemon.cells.runtime.cell_runtime_support import ALICE, authority_for, uid_for
 

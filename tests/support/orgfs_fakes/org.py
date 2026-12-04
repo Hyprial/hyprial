@@ -23,7 +23,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from mobe.daemon.impl.orgfs.api import (
+from mobe.core.edge.adapters.storage.replicated_spaces.api import (
     NodeInfo,
     OrgFsError,
     SpaceInfo,

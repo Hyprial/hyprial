@@ -27,9 +27,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.transport.zenoh import transport as transport_module
-from mobe.daemon.impl.transport.zenoh.config import ZenohConfig
-from mobe.daemon.impl.transport.zenoh.transport import ZenohTransport
+from mobe.core.edge.adapters.transport.transport.zenoh import transport as transport_module
+from mobe.core.edge.adapters.transport.transport.zenoh.config import ZenohConfig
+from mobe.core.edge.adapters.transport.transport.zenoh.transport import ZenohTransport
 
 
 class _FakeSample:

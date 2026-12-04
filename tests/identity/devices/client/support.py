@@ -15,7 +15,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from tests.identity.devices.binding import support as binding_support
-from mobe.identity.impl.device.client import ClientTlsMaterial
+from mobe.core.domain.cells.kinds.user.device.client import ClientTlsMaterial
 
 ENVELOPE_VERSION = "mobe.transport.v1"
 

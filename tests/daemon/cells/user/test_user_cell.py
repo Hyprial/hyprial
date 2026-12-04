@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.cells.codec import decode, encode
-from mobe.daemon.impl.cells.model import CellError
-from mobe.daemon.impl.cells.ports import CellIdentity, SpaceRef
-from mobe.daemon.impl.cells.runtime.layout import cell_path
-from mobe.daemon.impl.cells.runtime.mirror import CellMirror, Rejection, RemoteCopy
-from mobe.daemon.impl.orgfs import LocalOrgFs
+from mobe.core.domain.cells.codec import decode, encode
+from mobe.core.domain.cells.model import CellError
+from mobe.core.domain.cells.ports import CellIdentity, SpaceRef
+from mobe.core.domain.cells.runtime.layout import cell_path
+from mobe.core.domain.cells.runtime.mirror import CellMirror, Rejection, RemoteCopy
+from mobe.core.edge.adapters.storage.replicated_spaces import LocalOrgFs
 
 FIXTURES = Path(__file__).with_name("fixtures")
 ZERO_MEMBER = json.loads((FIXTURES / "zero-member.json").read_text(encoding="utf-8"))

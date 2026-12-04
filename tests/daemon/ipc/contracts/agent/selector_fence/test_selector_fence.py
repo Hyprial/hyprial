@@ -35,13 +35,13 @@ from typing import Any
 import pytest
 
 from mobe.biz import RoutineService
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
+from mobe.core.app.application import DaemonApplication
+from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
 from mobe.identity import PAC_PRINCIPAL_UNVERIFIED
 from mobe.kernel import DaemonRequestError, ipc_errors
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
-from mobe.shell.impl.daemon_wiring.routine_service import RoutineServiceAdapter
+from mobe.core.app.daemon_wiring import daemon_dependencies
+from mobe.core.app.daemon_wiring.routine_service import RoutineServiceAdapter
 
 OWNER = "spec-owner"
 NODE = "spec-node"

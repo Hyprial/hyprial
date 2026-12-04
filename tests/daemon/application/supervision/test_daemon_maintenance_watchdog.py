@@ -25,14 +25,14 @@ import time
 from pathlib import Path
 from typing import Any
 
-from mobe.shell.impl.cli.commands.doctor.commands import _maintenance_doctor_check
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.lifecycle.maintenance_watchdog import MaintenanceWatchdog
-from mobe.daemon.impl.runtime import ReconcileSummary
-from mobe.daemon.impl.inbox import InboxService, MemoryDeliveryTransport
+from mobe.cli.commands.doctor.commands import _maintenance_doctor_check
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.lifecycle.maintenance_watchdog import MaintenanceWatchdog
+from mobe.core.app.runtime import ReconcileSummary
+from mobe.core.domain.messaging.inbox import InboxService, MemoryDeliveryTransport
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 class _Clock:

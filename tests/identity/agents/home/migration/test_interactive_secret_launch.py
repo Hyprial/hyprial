@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.application import DaemonApplication
+from mobe.core.app.application import DaemonApplication
 from mobe.identity import AgentSecretStore
 from mobe.kernel import DaemonRequestError
-from mobe.shell.impl.daemon_wiring import (
+from mobe.core.app.daemon_wiring import (
     daemon_dependencies as _deep_module_daemon_dependencies,
 )
 from tests.support.runtime._owned_applications import (
@@ -275,7 +275,7 @@ def test_t1_any_resolution_failure_releases_lease_with_a_coded_refusal(
     # of the 64 launch slots) and surfaced without an error code.
     import sqlite3
 
-    from mobe.daemon.impl.application.actors.agents_admin import (
+    from mobe.core.app.application.actors.agents_admin import (
         provider_credential,
     )
 

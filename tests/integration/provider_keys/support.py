@@ -15,17 +15,17 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
-from mobe.daemon.impl.application import DaemonApplication, compose_daemon_worker_launch
-from mobe.daemon.impl.desired_state.store import DesiredStateStore
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
-from mobe.daemon.impl.provider_keys import storage
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY
+import mobe.cli.runtime.entry  # noqa: F401
+from mobe.core.app.application import DaemonApplication, compose_daemon_worker_launch
+from mobe.core.runtime.agent.desired_state.store import DesiredStateStore
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
+from mobe.core.edge.adapters.provider.provider_key_management import storage
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY
 from mobe.kernel import DaemonRequestError, HarnessLaunchSpec
-from mobe.shell.impl.cli.commands.common import support as cli_support
-from mobe.shell.impl.cli.commands.common.root import app as cli_root_app
-from mobe.shell.impl.cli.commands.common.services import get_services
-from mobe.shell.impl.daemon_wiring import daemon_dependencies
+from mobe.cli.commands.common import support as cli_support
+from mobe.cli.commands.common.root import app as cli_root_app
+from mobe.cli.commands.common.services import get_services
+from mobe.core.app.daemon_wiring import daemon_dependencies
 from tests.daemon.provider_keys.ipc.conftest import make_app
 from tests.daemon.provider_keys.service.conftest import OWNER, Anchor, World, bound_signer
 from tests.support.runtime.environment import UNIT_USER_ID

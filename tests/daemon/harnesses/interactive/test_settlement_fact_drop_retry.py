@@ -13,11 +13,11 @@ from types import SimpleNamespace
 import pytest
 
 from mobe.kernel import PortAdmission
-from mobe.daemon.impl.harnesses.carrier.codex_carrier_store import CodexCarrierStore
-from mobe.daemon.impl.harnesses.carrier.interactive_carrier_runtime import (
+from mobe.core.runtime.harness.carrier.codex_carrier_store import CodexCarrierStore
+from mobe.core.runtime.harness.carrier.interactive_carrier_runtime import (
     CarrierReconcileError,
 )
-from mobe.daemon.impl.harnesses.codex.carrier import CodexInteractiveCarrier
+from mobe.core.edge.adapters.harness.codex.carrier import CodexInteractiveCarrier
 from tests.daemon.harnesses.interactive.test_codex_carrier_replay import (
     ACTOR as ACTOR,
 )
@@ -46,7 +46,7 @@ def settle_rig(tmp_path, monkeypatch):
     monkeypatch.setenv("HARNESS_SOCKET_PATH", str(tmp_path / "unused.sock"))
     monkeypatch.setenv("MOBE_NETWORK_ISOLATED", "1")
     monkeypatch.setattr(
-        "mobe.daemon.impl.harnesses.streaming.process.StreamingTurnProcess", Pump
+        "mobe.core.runtime.harness.streaming.process.StreamingTurnProcess", Pump
     )
     context = SimpleNamespace(now=1000.0, calls=[], hint="keep")
 

@@ -5,8 +5,8 @@ from collections.abc import Mapping
 
 import pytest
 
-from mobe.daemon.impl.provider_keys import api
-from mobe.daemon.impl.request_catalog.registry import METHOD_REGISTRY, MIGRATED_FAMILIES
+from mobe.core.edge.adapters.provider.provider_key_management import api
+from mobe.core.edge.api.request_catalog.registry import METHOD_REGISTRY, MIGRATED_FAMILIES
 from mobe.kernel import ipc_errors, validate_method_spec
 
 READS = {api.USER_PROVIDER_LIST, api.AGENT_PROVIDER_STATUS}

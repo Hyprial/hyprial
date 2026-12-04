@@ -6,8 +6,8 @@ from pathlib import Path
 from contract_mock import load_contract
 import pytest
 
-from mobe.daemon.impl.inbox.contracts.summary import check_summary
-from mobe.daemon.impl.request_catalog.message.send import (
+from mobe.core.domain.messaging.inbox.contracts.summary import check_summary
+from mobe.core.edge.api.request_catalog.message.send import (
     MESSAGE_SEND_EXAMPLES,
     MESSAGE_SEND_KEY_LOOKUP_EXAMPLES,
     MESSAGE_SEND_KEY_LOOKUP_SPEC,

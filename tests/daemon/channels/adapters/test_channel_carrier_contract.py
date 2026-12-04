@@ -17,17 +17,17 @@ from typing import Any
 
 import pytest
 
-from mobe.biz.impl.turn_pulse import signal_turn_ended
-from mobe.daemon.impl import DesiredState, InteractiveSession
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.mcp import (
+from mobe.core.app.turn_pulse import signal_turn_ended
+from mobe.core.app import DesiredState, InteractiveSession
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.edge.api.mcp import (
     ClaudeChannelAdapter,
     ClaudeChannelDriver,
     StatelessDaemonProxy,
     WakeCoordinator,
 )
-from mobe.daemon.impl.mcp.api import DaemonDisconnected, DaemonRequestRejected
-from mobe.daemon.impl.mcp.channel.loops import _forward_turn_signals
+from mobe.core.edge.api.mcp.api import DaemonDisconnected, DaemonRequestRejected
+from mobe.core.edge.api.mcp.channel.loops import _forward_turn_signals
 from mobe.kernel import DaemonRequestError
 from tests.daemon.harnesses.carrier.turns.test_turn_reports import (
     A_NAME,

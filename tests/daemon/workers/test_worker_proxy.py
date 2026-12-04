@@ -18,15 +18,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.identity.impl.agents import AgentRegistry
-from mobe.identity.impl.agents.home.environment import (
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
+from mobe.core.runtime.agent.home.environment import (
     NO_PROXY_ENVIRONMENT_NAMES,
     PROXY_ENVIRONMENT_NAMES,
     compose_worker_child_launch,
     derived_proxy_environment,
     whitelist_replacement_environment,
 )
-from mobe.identity.impl.agents.state.worker_proxy import (
+from mobe.core.domain.cells.kinds.agent.state.worker_proxy import (
     DEFAULT_WORKER_PROXY_VENDORS,
     WORKER_PROXY_SETTINGS_INVALID,
     WORKER_PROXY_URL_INVALID,
@@ -37,13 +37,13 @@ from mobe.identity.impl.agents.state.worker_proxy import (
     read_worker_proxy,
     write_worker_proxy_field,
 )
-from mobe.daemon.impl.application import (
+from mobe.core.app.application import (
     DaemonApplication,
     compose_daemon_worker_launch,
 )
 from mobe.kernel import HarnessLaunchSpec
 from mobe.kernel import TIERS
-from mobe.daemon.impl.harnesses.worker_channel import build_worker_channel
+from mobe.core.runtime.harness.worker_channel import build_worker_channel
 
 SETTING_PROXY = "http://127.0.0.1:7896"
 AMBIENT_PROXY = "http://10.9.9.9:3128"
@@ -463,7 +463,7 @@ def test_a_bad_url_is_refused_with_a_named_error(tmp_path, bad) -> None:
 def test_config_set_worker_proxy_round_trip(tmp_path, monkeypatch) -> None:
     from typer.testing import CliRunner
 
-    import mobe.shell.impl.cli.runtime.entry as cli
+    import mobe.cli.runtime.entry as cli
 
     home = _home(tmp_path)
     _settings(home, {"owner": "o"})

@@ -19,12 +19,12 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401
-from mobe.shell.impl.cli.commands.common.root import app as cli_root
-from mobe.shell.impl.gui import launcher
-from mobe.shell.impl.gui.backend import source as backend_source
-from mobe.shell.impl.gui.errors import GuiError
-from mobe.shell.impl.gui.install import launch as target_launch
+import mobe.cli.runtime.entry  # noqa: F401
+from mobe.cli.commands.common.root import app as cli_root
+from mobe.gui import launcher
+from mobe.gui.backend import source as backend_source
+from mobe.gui.errors import GuiError
+from mobe.gui.install import launch as target_launch
 from tests.shell.gui.backend import test_source_session as fixtures
 from tests.shell.gui.installed.test_installed_gui import _admission, _assets
 from tests.shell.gui.lifecycle.test_gui_launcher import _fake_inspect, _project

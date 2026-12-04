@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.composition.events import DomainCommandError
-from mobe.identity.impl.agents import AgentRegistry
+from mobe.core.app.composition.events import DomainCommandError
+from mobe.core.domain.cells.kinds.agent import AgentRegistry
 
 from ..support import (
     NODE,

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.transport import ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.transport.transport import ZenohConfig, ZenohTransport
 
 from ..support import teleport
 from .support import (

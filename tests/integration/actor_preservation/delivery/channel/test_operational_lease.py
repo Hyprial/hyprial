@@ -5,13 +5,13 @@ import json
 import threading
 from pathlib import Path
 import pytest
-import mobe.daemon.impl.application as daemon_application
+import mobe.core.app.application as daemon_application
 from mobe import __version__
 from mobe.kernel import (
     CHANNEL_LIVENESS_TTL_SECONDS,
 )
-from mobe.daemon.impl.application.actors.sessions.routes import _INTERACTIVE_HEARTBEAT_TTL_SECONDS
-from mobe.daemon.impl.application import DaemonRequestError,_LocalPresence
+from mobe.core.app.application.actors.sessions.routes import _INTERACTIVE_HEARTBEAT_TTL_SECONDS
+from mobe.core.app.application import DaemonRequestError,_LocalPresence
 
 from .support import (
     FakeInbox,

@@ -33,8 +33,8 @@ import time
 
 import pytest
 
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.orgfs.document.coordinator import MemoryStores, LocalOrgFs
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.document.coordinator import MemoryStores, LocalOrgFs
 
 
 def _state_space_with_files(path: Path, count: int) -> tuple[OrgFsRuntime, str]:

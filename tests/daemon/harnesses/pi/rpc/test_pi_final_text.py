@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-from mobe.daemon.impl.api import HarnessResultStatus
-from mobe.daemon.impl.harnesses.pi.messages import _final_assistant_text
+from mobe.core.app.api import HarnessResultStatus
+from mobe.core.edge.adapters.harness.pi.messages import _final_assistant_text
 
 from .process.support import delivery, fake_process, wait_for_results
 

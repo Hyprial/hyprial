@@ -36,7 +36,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.desired_state import (
+from mobe.core.runtime.agent.desired_state import (
     DesiredState,
     DesiredStateStore,
 )

@@ -21,7 +21,7 @@ from __future__ import annotations
 import typer
 from typer._click import Context
 
-from mobe.shell.impl.cli.commands.common.root import app
+from mobe.cli.commands.common.root import app
 
 #: Parameters with no help text, measured on this branch. Only ever lower it.
 #: 2026-09-18: squire setup --owner-key/--login-name/--machine/--machine-key

@@ -2,7 +2,7 @@
 
 The registry, the Agent actor projection and the daemon directory facade
 each answered ``local_actor``/``uri_for`` with their own copy of the URI
-parser.  They now share :mod:`mobe.identity.impl.agents.addressing`, so an
+parser.  They now share :mod:`mobe.core.domain.cells.kinds.agent.addressing`, so an
 ``a.`` id resolves identically everywhere.
 """
 
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from mobe.identity.impl.agents.addressing import (
+from mobe.core.domain.cells.kinds.agent.addressing import (
     official_agent_uri,
     resolve_local_actor,
 )
@@ -83,7 +83,7 @@ def test_official_uri_prefers_the_stored_record() -> None:
 
 
 def test_mint_follows_the_id_form_switch(monkeypatch) -> None:
-    from mobe.identity.impl.agents import addressing
+    from mobe.core.domain.cells.kinds.agent import addressing
 
     monkeypatch.setattr(addressing, "ID_FORM_MINTING", False)
     assert addressing.mint_agent_uri(OWNER, NODE, actor="foo", agent_id=FOO_ID) == (

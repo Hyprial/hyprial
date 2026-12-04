@@ -11,10 +11,10 @@ import pytest
 from typer.testing import CliRunner
 
 from mobe.identity import AgentRegistry, SecretResolutionError, SecretResolver, SecretSource
-from mobe.shell.impl.cli.commands.agent import secret as secret_commands
-from mobe.shell.impl.cli.commands.common import support as _cli_support
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from mobe.shell.impl.cli.runtime import entry as cli
+from mobe.cli.commands.agent import secret as secret_commands
+from mobe.cli.commands.common import support as _cli_support
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.runtime import entry as cli
 
 
 def _matches(resolver: SecretResolver, expected: str) -> bool:

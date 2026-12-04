@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.delivery import (
+from mobe.core.domain.messaging.delivery import (
     DEFAULT_BODY_RETENTION_MS,
     MIN_BODY_RETENTION_MS,
     SOURCE_INBOX,
@@ -28,7 +28,7 @@ from mobe.daemon.impl.delivery import (
     payload_sha256,
     text_sha256,
 )
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,

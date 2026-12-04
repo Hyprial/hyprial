@@ -12,8 +12,8 @@ import uuid
 
 from pycrdt import Doc, Map
 
-from mobe.daemon.impl.orgfs.runtime import OrgFsRuntime
-from mobe.daemon.impl.orgfs.membership import Accepted
+from mobe.core.edge.adapters.storage.replicated_spaces.runtime import OrgFsRuntime
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Accepted
 
 from tests.daemon.orgfs.membership.support import forge_update
 from tests.daemon.orgfs.runtime_state.support import snapshot

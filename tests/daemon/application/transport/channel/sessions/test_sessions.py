@@ -5,10 +5,10 @@ import threading
 from dataclasses import replace
 from pathlib import Path
 import pytest
-from mobe.daemon.impl.application import DaemonRequestError
-from mobe.daemon.impl.application.actors.sessions.routes import _INTERACTIVE_HEARTBEAT_TTL_SECONDS
-from mobe.daemon.impl.composition.views import AgentIdentityProjectionView
-from mobe.daemon.impl.operations.session_ports import RefreshSessionCommand, RegisterSessionCommand
+from mobe.core.app.application import DaemonRequestError
+from mobe.core.app.application.actors.sessions.routes import _INTERACTIVE_HEARTBEAT_TTL_SECONDS
+from mobe.core.app.composition.views import AgentIdentityProjectionView
+from mobe.core.app.operations.session_ports import RefreshSessionCommand, RegisterSessionCommand
 
 from ..support import (
     FakeInbox,
@@ -718,7 +718,7 @@ def test_channel_session_registration_and_pending_read_are_daemon_authoritative(
 
     transport = RecordingTransport()
     app._transport = transport  # type: ignore[assignment]
-    from mobe.daemon.impl.inbox.tracking.fetch_receipts import FetchReceiptPublisher
+    from mobe.core.domain.messaging.inbox.tracking.fetch_receipts import FetchReceiptPublisher
 
     app._fetch_receipt_publisher = FetchReceiptPublisher(transport, actor_host=new_actor_host())
 
@@ -872,8 +872,8 @@ def test_confirmation_cannot_overwrite_a_concurrent_session_takeover(
     """A confirm paused after ownership lookup must not write session-1."""
 
     from dataclasses import replace
-    from mobe.daemon.impl.session_actor import SessionActor
-    from mobe.daemon.impl.desired_state import DesiredStateStore
+    from mobe.core.runtime.harness.session_actor import SessionActor
+    from mobe.core.runtime.agent.desired_state import DesiredStateStore
     from tests.daemon.sessions.actors.domains.support import (
         ACTOR, _ScriptedAgentCommands, _register, _registered, _wait_until,
     )

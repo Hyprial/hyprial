@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from mobe.daemon.impl.ipc.protocol.catalog import (
+from mobe.core.edge.api.ipc.protocol.catalog import (
     canonical_digest,
     catalog_result_digest,
     declaration_digest,
@@ -18,13 +18,13 @@ from mobe.daemon.impl.ipc.protocol.catalog import (
     phase_caller_allows,
     spec_phase_caller_allows,
 )
-from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
-from mobe.daemon.impl.request_catalog.onboarding.specs import (
+from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+from mobe.core.edge.api.request_catalog.onboarding.specs import (
     BOOTSTRAP_AND_SERVING,
     BOOTSTRAP_ONLY,
 )
 from mobe.kernel import export_catalog
-from mobe.shell.impl.request_http.catalog import (
+from mobe.core.edge.api.request_http.catalog import (
     declaration_digest as http_declaration_digest,
     declaration_document as http_declaration_document,
 )

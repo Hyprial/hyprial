@@ -8,7 +8,7 @@ R&D 负责人据此拆成 0.5.5.4 的工作项。说明见 [README.md](README.md
 - 产品源码与 CLI/OpenAPI：`dev@4d676ec37`。同时核对 `release/v0.5.5.3@43caf606d`；两者本轮涉及的旧组织网络实现相同，声明目录都只有 `link.*`。
 - 在途补充：`PR #2217@06a2aee3b`（组织核心）、`PR #2221@92cede5c8`（登录邀请）、`PR #2210@49d5f8dfe`（Agent/provider 契约）。本轮均未进入上述 dev/release 基线，不把 PR 能力写成已发布能力。
 - 每行依据的 `ref + 文件:行号` 用 `git show <sha>:<文件>` 核对；不是本设计分支同路径的行号。旧 inventory 基线 `4a5177` 仅作导航，最终以当前 router、handler、MethodSpec 和命令注册为准。
-- “已有”须同时有实现和声明契约；仅旧 IPC 而无 MethodSpec 记“有差异”，不是“没有实现”。`HTTP 未开放` 表示声明明确为 false；声明 true 也不证明 GUI、HTTP 服务或部署已接通。dev 的声明范围见 `src/mobe/daemon/impl/request_catalog/registry.py:241-244`、`contract/daemon-request/openapi.json:506`。
+- “已有”须同时有实现和声明契约；仅旧 IPC 而无 MethodSpec 记“有差异”，不是“没有实现”。`HTTP 未开放` 表示声明明确为 false；声明 true 也不证明 GUI、HTTP 服务或部署已接通。dev 的声明范围见 `src/mobe/core/edge/api/request_catalog/registry.py:241-244`、`contract/daemon-request/openapi.json:506`。
 - a/b 行保留作者原步骤文字，按接口职责拆分。预览归读侧，但生成操作记录不保证无副作用；PR #2217 的 `org.list` 也可能清除失效 current，MethodSpec 标 mutates=true。客户端草稿、复制、渠道选择列为“缺口”仅表示没有对应 daemon 接口，不主张为纯界面动作增设 RPC。
 - 下表逐项对应全部“有差异 / 仅 CLI / 缺口”；建议均待评审，不是产品决定。共享根因可合并立项，但不能漏掉受影响旅程。
 - 按补充复核意见，把契约缺失与行为/字段差异分开：依据列统一标记“有差异：无契约（MethodSpec 未声明）”，现状列仍保持四选一。补契约不等于修复行为；同时存在的两类工作须分别验收。

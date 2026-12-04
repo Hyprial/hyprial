@@ -18,11 +18,11 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.operations.service import ServiceStatus
+from mobe.core.app.operations.service import ServiceStatus
 from mobe.kernel import TEARDOWN_BUDGETED_SECONDS, ipc_errors
-from mobe.shell.impl.cli.commands.common.services import get_services as _cli_get_services
-from mobe.shell.impl.cli.commands.daemon import service as service_module
-import mobe.shell.impl.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
+from mobe.cli.commands.common.services import get_services as _cli_get_services
+from mobe.cli.commands.daemon import service as service_module
+import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composition)
 
 SERVICES_DIR = (
     Path(__file__).resolve().parents[4] / "src" / "mobe" / "daemon" / "impl" / "services"
@@ -153,7 +153,7 @@ def test_daemon_run_never_holds_the_identity_lock_across_a_fence_wait(
     from contextlib import contextmanager
 
     from mobe.daemon import DaemonStateOwnershipFence
-    from mobe.shell.impl.cli.commands.daemon import commands as daemon_commands
+    from mobe.cli.commands.daemon import commands as daemon_commands
 
     holder = DaemonStateOwnershipFence.acquire(tmp_path)
     events: list[str] = []

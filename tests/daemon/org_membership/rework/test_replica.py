@@ -22,8 +22,8 @@ from typing import Any
 import pytest
 from pycrdt import Doc, Map
 
-from mobe.daemon.impl.org.network.member_agents import MemberAgentDirectory
-from mobe.daemon.impl.orgfs.membership import Rejected, tree_row_wire
+from mobe.core.domain.cells.kinds.org.network.member_agents import MemberAgentDirectory
+from mobe.core.edge.adapters.storage.replicated_spaces.membership import Rejected, tree_row_wire
 from mobe.identity import parse_protected_directory_node_id
 
 from tests.daemon.orgfs.coordinator.support import EMPTY

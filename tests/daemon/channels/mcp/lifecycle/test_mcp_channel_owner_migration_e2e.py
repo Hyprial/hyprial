@@ -1,7 +1,7 @@
 """Shared isolated harness for real-daemon claude Channel lifecycle tests.
 
 ``IsolatedHarness`` runs a REAL daemon subprocess and REAL ``python -m
-mobe.daemon.impl.mcp.entry claude-channel`` stdio children under an isolated
+mobe.core.edge.api.mcp.entry claude-channel`` stdio children under an isolated
 MOBE_HOME/HARNESS_STATE_DIR/UV_TOOL_DIR; other channel tests import it.  The
 owner-switch scenario that once lived here was deleted with the owner migration
 (L3): a home is bound to one account and its owner never changes in place.
@@ -200,7 +200,7 @@ class IsolatedHarness:
         return [
             sys.executable,
             "-m",
-            "mobe.daemon.impl.mcp.entry",
+            "mobe.core.edge.api.mcp.entry",
             "claude-channel",
             "--actor",
             ACTOR,

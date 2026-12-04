@@ -17,14 +17,14 @@ from tests.daemon.delivery.message.test_message_history import (
     _HistoryHarness,
 )
 
-from mobe.daemon.impl.api import HarnessResult, HarnessResultStatus
-from mobe.daemon.impl.inbox import (
+from mobe.core.app.api import HarnessResult, HarnessResultStatus
+from mobe.core.domain.messaging.inbox import (
     AckResult,
     DeliveryLifecycle,
     InboxMessage,
     SubmissionResult,
 )
-from mobe.daemon.impl.runtime.forwards import _BridgeForwardsMixin
+from mobe.core.app.runtime.forwards import _BridgeForwardsMixin
 from mobe.kernel import MessageClass, mint_cell_id, mint_thread_id
 
 history_harness = history.harness

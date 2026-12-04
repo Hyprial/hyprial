@@ -21,10 +21,10 @@ from urllib.parse import urlsplit
 
 from mobe import __version__
 from mobe.daemon import daemon_catalog
-from mobe.shell.impl.gui.host.envelope import MAX_RESPONSE_BYTES
-from mobe.shell.impl.gui.host.web.devtools import SCHEMA_PATH, DevTools
-from mobe.shell.impl.request_http.config import Budgets, RequestHttpConfig
-from mobe.shell.impl.request_http.server import RequestHttpServer
+from mobe.gui.host.envelope import MAX_RESPONSE_BYTES
+from mobe.gui.host.web.devtools import SCHEMA_PATH, DevTools
+from mobe.core.edge.api.request_http.config import Budgets, RequestHttpConfig
+from mobe.core.edge.api.request_http.server import RequestHttpServer
 from tests.shell.gui.host.support import FakeUpstream, Gateway, run_gateway
 
 OWNER = "owner"

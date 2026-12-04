@@ -13,9 +13,9 @@ from uuid import uuid4
 
 import pytest
 
-from mobe.daemon.impl.dispatch.identity import dispatch_message_id
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
-from mobe.daemon.impl.inbox.envelope import (
+from mobe.core.domain.messaging.dispatch.identity import dispatch_message_id
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox.envelope import (
     derive_message_class,
     inherit_envelope,
     message_class_of,

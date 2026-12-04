@@ -6,9 +6,9 @@ import socket
 import pytest
 
 
-import mobe.daemon.impl.network.peer_reachability as peer_reachability
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.network.peer_reachability import (
+import mobe.core.edge.adapters.transport.network.peer_reachability as peer_reachability
+from mobe.core.app.application import DaemonApplication
+from mobe.core.edge.adapters.transport.network.peer_reachability import (
     PEER_CONNECT_START_TIMEOUT_SECONDS,
     classify_peer_reachability,
     tcp_probe,

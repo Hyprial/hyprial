@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
-from mobe.daemon.impl.lifecycle.lifecycle_coordinator import LifecycleCoordinator
-from mobe.daemon.impl.lifecycle_manager import (
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.app.lifecycle.lifecycle_coordinator import LifecycleCoordinator
+from mobe.core.app.lifecycle_manager import (
     LifecycleOperation,
     LifecyclePorts,
     LifecycleState,

@@ -45,7 +45,7 @@ from tests.support.ci.ci_workflow_policy import ROOT, WORKFLOW_DIR, workflow_fil
 
 ENV = "MOBE_BUILD_SOURCE_REMOTE"
 PUBLIC_REMOTE = runpy.run_path(
-    str(ROOT / "src/mobe/shell/impl/gui/install/resources.py")
+    str(ROOT / "src/mobe/gui/install/resources.py")
 )["PUBLIC_SOURCE_REMOTE"]
 BUILD = re.compile(
     r"uv build\b|python3? -m build\b|pip wheel\b|hatch build\b|build-wheel\.sh|package-macos-shell\.sh"
@@ -122,7 +122,7 @@ def test_a_product_build_is_not_a_placeholder_build(run) -> None:
 
 
 def test_the_manual_packaging_commands_set_exactly_the_public_remote_constant() -> None:
-    hook_env = runpy.run_path(str(ROOT / "src/mobe/shell/impl/gui/install/resources.py"))["SOURCE_REMOTE_ENV"]
+    hook_env = runpy.run_path(str(ROOT / "src/mobe/gui/install/resources.py"))["SOURCE_REMOTE_ENV"]
     assert hook_env == ENV
     section = MANUAL_PACKAGING.read_text(encoding="utf-8").split("\n## Package by hand\n", 1)[1].split("\n## ", 1)[0]
     settings = re.findall(rf"{ENV}=(\S+)", section)

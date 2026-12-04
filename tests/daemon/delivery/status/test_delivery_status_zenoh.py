@@ -15,7 +15,7 @@ import time
 import unittest
 from pathlib import Path
 
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DEFAULT_HOLD_TTL_MS,
     DeliveryLifecycle,
     DeliveryStatus,
@@ -31,7 +31,7 @@ from mobe.daemon.impl.inbox import (
     merge_delivery_status,
     query_delivery_status,
 )
-from mobe.daemon.impl.transport import KeySpace, ZenohConfig, ZenohTransport
+from mobe.core.edge.adapters.transport.transport import KeySpace, ZenohConfig, ZenohTransport
 
 TTL_MS = DEFAULT_HOLD_TTL_MS
 SENDER = "agent:alice:mac:sender"

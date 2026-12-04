@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from mobe.daemon.impl.adapters.lark.credentials.scopes import LarkScopeThrottleStore, LarkScopeRecovery
+from mobe.core.edge.adapters.platform.lark.credentials.scopes import LarkScopeThrottleStore, LarkScopeRecovery
 
 from ..support import (
     _claim_throttle_after_corruption,

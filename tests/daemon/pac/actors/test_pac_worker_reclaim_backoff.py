@@ -17,15 +17,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from mobe.daemon.impl.pac.actors.coordinator import (
+from mobe.core.domain.pac.actors.coordinator import (
     CLEANUP_RETRIES_PER_SWEEP,
     CLEANUP_RETRY_BASE_MS,
     CLEANUP_RETRY_CAP_MS,
     cleanup_retry_delay_ms,
 )
-from mobe.daemon.impl.pac.actors.daemon import DaemonActorRuntime, PacActorService
-from mobe.daemon.impl.pac.graphs.reactor import NullSender
-from mobe.daemon.impl.pac.storage.store import PacGraphStore, default_database_path
+from mobe.core.domain.pac.actors.daemon import DaemonActorRuntime, PacActorService
+from mobe.core.domain.pac.graphs.reactor import NullSender
+from mobe.core.domain.pac.storage.store import PacGraphStore, default_database_path
 from tests.daemon.pac.events.test_pac_scan_actor_boundary import _insert_actor_case
 
 
@@ -209,9 +209,9 @@ def test_a_persistently_failing_reconcile_backs_off_and_frees_the_cap(
     failure itself is injected into the real authority's coordinator.
     """
 
-    import mobe.daemon.impl.pac.graphs.authority.generation as generation
-    from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    import mobe.core.domain.pac.graphs.authority.generation as generation
+    from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
     from tests.daemon.pac.actors.test_pac_worker_reclaim import _Runtime, _wait_for
 
     state = tmp_path / "state"
@@ -304,9 +304,9 @@ def test_a_persistently_failing_reconcile_backs_off_and_frees_the_cap(
 def test_a_reconcile_that_raises_before_any_effect_is_counted(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import mobe.daemon.impl.pac.graphs.authority.generation as generation
-    from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    import mobe.core.domain.pac.graphs.authority.generation as generation
+    from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
     from tests.daemon.pac.actors.test_pac_worker_reclaim import _Runtime, _wait_for
 
     state = tmp_path / "state"
@@ -360,7 +360,7 @@ class _BlockingObserve:
         self.release = threading.Event()
 
     def observe(self, _actor_name: str):
-        from mobe.daemon.impl.pac.actors.coordinator import RuntimeObservation
+        from mobe.core.domain.pac.actors.coordinator import RuntimeObservation
 
         self.release.wait(10)
         return RuntimeObservation(False)
@@ -383,8 +383,8 @@ def test_the_cap_counts_retries_running_inside_the_graph_authority(
     the whole effect pool with cleanup retries.
     """
 
-    from mobe.daemon.impl.pac.graphs.authority import PacGraphAuthority
-    from mobe.daemon.impl.pac.workflows.runtime import GraphWorkflowService
+    from mobe.core.domain.pac.graphs.authority import PacGraphAuthority
+    from mobe.core.domain.pac.workflows.runtime import GraphWorkflowService
 
     state = tmp_path / "state"
     runtime = _BlockingObserve()

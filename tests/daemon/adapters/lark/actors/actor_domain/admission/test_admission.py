@@ -4,10 +4,10 @@ import threading
 import time
 import pytest
 from mobe.kernel import ActorState
-from mobe.daemon.impl.adapters.lark import ActorTarget, HarnessDelivery
-from mobe.daemon.impl.adapters.lark.contracts.errors import AdapterStartError
-from mobe.daemon.impl.adapters.lark.runtime.runtime import AdapterRuntime
-from mobe.daemon.impl.adapters.lark.ports.ports import AdapterMutationCompleted, StartAdapterCommand
+from mobe.core.edge.adapters.platform.lark import ActorTarget, HarnessDelivery
+from mobe.core.edge.adapters.platform.lark.contracts.errors import AdapterStartError
+from mobe.core.edge.adapters.platform.lark.runtime.runtime import AdapterRuntime
+from mobe.core.edge.adapters.platform.lark.ports.ports import AdapterMutationCompleted, StartAdapterCommand
 from mobe.kernel import PortAdmission
 from mobe.kernel import ChannelConfiguration, LarkGatewayConfig
 

@@ -19,29 +19,29 @@ from mobe.kernel import (
     LIFECYCLE_OPERATION_DEADLINE_SECONDS,
     LIFECYCLE_WAIT_MARGIN_SECONDS,
 )
-from mobe.daemon.impl.application import DaemonApplication
-from mobe.daemon.impl.composition import CorrelatedDomainEvents, HarnessPortClient
-from mobe.daemon.impl.correlation.correlation import CorrelationEventRouter
-from mobe.daemon.impl.harnesses.actor.actor import HarnessRuntimeActor
-from mobe.daemon.impl.harnesses.runtime.ports import (
+from mobe.core.app.application import DaemonApplication
+from mobe.core.app.composition import CorrelatedDomainEvents, HarnessPortClient
+from mobe.core.app.correlation.correlation import CorrelationEventRouter
+from mobe.core.runtime.harness.actor.actor import HarnessRuntimeActor
+from mobe.core.runtime.harness.runtime.ports import (
     EnsureHarnessCommand,
     HarnessLaunchProjection,
 )
-from mobe.daemon.impl.lifecycle_manager import (
+from mobe.core.app.lifecycle_manager import (
     LifecycleOperation,
     LifecyclePorts,
     LifecycleProcessManager,
     LifecycleSpec,
     LifecycleState,
 )
-from mobe.daemon.impl.lifecycle.lifecycle_receipts import (
+from mobe.core.app.lifecycle.lifecycle_receipts import (
     MutationProvenance,
 )
 from mobe.kernel import LifecycleMutationRequest
-from mobe.daemon.impl.network.route_ports import RouteSpec
+from mobe.core.edge.adapters.transport.network.route_ports import RouteSpec
 
 
-from mobe.shell.impl.daemon_wiring import daemon_dependencies as _app_injections
+from mobe.core.app.daemon_wiring import daemon_dependencies as _app_injections
 
 
 # ---------------------------------------------------------------------------
@@ -600,13 +600,13 @@ class _CompletionPorts:
 
 
 def _resource_key(payload: object) -> str:
-    from mobe.identity.impl.agents.actor.ports import (
+    from mobe.core.domain.cells.kinds.agent.actor.ports import (
         BindAgentCommand,
         CreateAgentCommand,
         DestroyAgentCommand,
         ReleaseAgentCommand,
     )
-    from mobe.daemon.impl.operations.session_ports import (
+    from mobe.core.app.operations.session_ports import (
         RegisterSessionCommand,
         UnregisterSessionCommand,
     )
@@ -615,7 +615,7 @@ def _resource_key(payload: object) -> str:
         return f"agent:{payload.name}"
     if isinstance(payload, BindAgentCommand | ReleaseAgentCommand):
         return f"binding:{payload.actor}"
-    from mobe.daemon.impl.harnesses.runtime.ports import EnsureHarnessCommand, RemoveHarnessCommand
+    from mobe.core.runtime.harness.runtime.ports import EnsureHarnessCommand, RemoveHarnessCommand
 
     if isinstance(payload, EnsureHarnessCommand):
         return f"harness:{payload.spec.harness}:{payload.spec.name}"
@@ -623,7 +623,7 @@ def _resource_key(payload: object) -> str:
         return f"harness:{payload.harness}:{payload.name}"
     if isinstance(payload, RegisterSessionCommand | UnregisterSessionCommand):
         return f"session:{payload.actor}"
-    from mobe.daemon.impl.network.route_ports import (
+    from mobe.core.edge.adapters.transport.network.route_ports import (
         DropRouteCommand,
         EnsureRouteCommand,
     )
@@ -636,14 +636,14 @@ def _resource_key(payload: object) -> str:
 
 
 def _completion(command: LifecycleMutationRequest, provenance: MutationProvenance):
-    from mobe.identity.impl.agents.actor.ports import AgentMutationCompleted
-    from mobe.daemon.impl.harnesses.runtime.ports import HarnessMutationCompleted, RemoveHarnessCommand
-    from mobe.daemon.impl.network.route_ports import (
+    from mobe.core.domain.cells.kinds.agent.actor.ports import AgentMutationCompleted
+    from mobe.core.runtime.harness.runtime.ports import HarnessMutationCompleted, RemoveHarnessCommand
+    from mobe.core.edge.adapters.transport.network.route_ports import (
         DropRouteCommand,
         EnsureRouteCommand,
         RouteMutationCompleted,
     )
-    from mobe.daemon.impl.operations.session_ports import (
+    from mobe.core.app.operations.session_ports import (
         RegisterSessionCommand,
         SessionMutationCompleted,
         SessionMutationProjection,
@@ -710,7 +710,7 @@ def _lifecycle_completed(
 
 
 def _spec(name: str = "worker") -> LifecycleSpec:
-    from mobe.daemon.impl.lifecycle_manager import SessionLifecycleSpec
+    from mobe.core.app.lifecycle_manager import SessionLifecycleSpec
 
     actor = f"agent:owner:node:{name}"
     return LifecycleSpec(

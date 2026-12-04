@@ -20,7 +20,7 @@
    - NotificationSender 协议与 NullSender 加 summary: str；reactor 两处调用（规划发送、resend_undelivered）、authority resend、
      operations（rework 后缀拼接之后对最终 text 派生）、routines、dispatch/remote 接收端 offer 投递均带 summary。
    - WorkflowSender、DaemonPacNotificationSender 透传；shell _WorkflowNotificationSender 只透传入参 summary，
-     grep "mobe.daemon.impl" control.py 无输出（原有的局部 summary_from_text 导入已删除）。
+     grep "mobe.core.app" control.py 无输出（原有的局部 summary_from_text 导入已删除）。
    - 探针（临时测试，未提交）：summary 在 inbox 行（SQL 直读）、pending_all、zenoh encode_delivery_frame/decode_delivery_frame 往返后均保持；
      ""、"   \n"、513 字节、孤立代理 "\ud800"、None、123、b"abc" 对 agent 与 user: 两类目标都抛 SUMMARY_REQUIRED（reason 分别为 empty/empty/-/invalid_utf8/missing/not_string/not_string，
      513 字节 data == {"summaryBytes": 513, "maxBytes": 512}），且 deliver_user 未被调用、inbox 无行；缺关键字为 TypeError。共 17 条探针通过。

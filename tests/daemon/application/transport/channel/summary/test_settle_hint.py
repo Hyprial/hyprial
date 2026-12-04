@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from mobe.daemon.impl.inbox import DeliveryLifecycle, InboxMessage
+from mobe.core.domain.messaging.inbox import DeliveryLifecycle, InboxMessage
 
 from ..support import (
     _close_application_domains as _close_application_domains,

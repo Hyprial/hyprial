@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from mobe.daemon.impl.forwarding.membership.hardening.offline import OfflineMembership
-from mobe.daemon.impl.forwarding.membership.migration import migrate_for_app, receipt_path
-from mobe.daemon.impl.forwarding.policy import ForwardingSidecarError
+from mobe.core.edge.services.forwarding.membership.hardening.offline import OfflineMembership
+from mobe.core.edge.services.forwarding.membership.migration import migrate_for_app, receipt_path
+from mobe.core.edge.services.forwarding.policy import ForwardingSidecarError
 from tests.daemon.forwarding.membership.hardening.support import LOCAL_DEVICE, OWNER, LegacyHome, legacy_row
 from tests.support.tailnet_membership import key
 

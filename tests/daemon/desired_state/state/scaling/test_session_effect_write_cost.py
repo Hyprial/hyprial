@@ -16,11 +16,11 @@ from pathlib import Path
 
 import pytest
 
-from mobe.daemon.impl.desired_state import DesiredStateStore
+from mobe.core.runtime.agent.desired_state import DesiredStateStore
 from mobe.kernel import DesiredStateError
-from mobe.daemon.impl.desired_state.documents import PendingSessionAgentEffect
-from mobe.daemon.impl.lifecycle.lifecycle_receipts import StoredLifecycleResource
-from mobe.daemon.impl.state_db import StateDatabase
+from mobe.core.runtime.agent.desired_state.documents import PendingSessionAgentEffect
+from mobe.core.app.lifecycle.lifecycle_receipts import StoredLifecycleResource
+from mobe.core.app.state_db import StateDatabase
 
 
 def _store_with_resources(path: Path, count: int) -> DesiredStateStore:

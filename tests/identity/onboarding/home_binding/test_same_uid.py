@@ -22,7 +22,7 @@ from mobe.identity import (
     read_settings_username,
     remove_logout_artifacts,
 )
-from mobe.identity.impl.onboarding.credentials.flow import commit_identity
+from mobe.core.domain.cells.kinds.user.onboarding.credentials.flow import commit_identity
 from tests.fixtures.network.fake_oidc import FakeOidcConfig, fake_oidc
 
 from .support import (

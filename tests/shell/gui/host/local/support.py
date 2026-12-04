@@ -8,8 +8,8 @@ from typing import Any
 import httpx
 import pytest
 
-from mobe.shell.impl.gui.host.config import read_local_config
-from mobe.shell.impl.gui.host.local import LocalDaemon
+from mobe.gui.host.config import read_local_config
+from mobe.gui.host.local import LocalDaemon
 from tests.shell.gui.host.support import GRANT, run_gateway
 from tests.shell.request_http.rebind.support import OWNER, PhaseDaemon, install_daemon, list_result, write_home
 

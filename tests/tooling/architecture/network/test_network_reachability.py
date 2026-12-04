@@ -39,7 +39,7 @@ def _write(root: Path, relative: str, source: str) -> None:
 def _fixture(root: Path, *, add_new_path: bool = False) -> None:
     _write(
         root,
-        "src/mobe/daemon/impl/ipc/router.py",
+        "src/mobe/core/edge/api/ipc/router.py",
         """
         class _IpcDispatchMixin:
             def handle(self):
@@ -48,7 +48,7 @@ def _fixture(root: Path, *, add_new_path: bool = False) -> None:
     )
     _write(
         root,
-        "src/mobe/daemon/impl/application/send.py",
+        "src/mobe/core/app/application/send.py",
         """
         class SendMixin:
             def _ipc_send(self):
@@ -59,7 +59,7 @@ def _fixture(root: Path, *, add_new_path: bool = False) -> None:
     )
     _write(
         root,
-        "src/mobe/daemon/impl/transport/zenoh/transport.py",
+        "src/mobe/core/edge/adapters/transport/transport/zenoh/transport.py",
         """
         class ZenohTransport:
             def put(self, key, payload):
@@ -69,7 +69,7 @@ def _fixture(root: Path, *, add_new_path: bool = False) -> None:
     if add_new_path:
         _write(
             root,
-            "src/mobe/daemon/impl/application/extra.py",
+            "src/mobe/core/app/application/extra.py",
             """
             class ExtraMixin:
                 def _ipc_send(self):
@@ -78,7 +78,7 @@ def _fixture(root: Path, *, add_new_path: bool = False) -> None:
         )
         _write(
             root,
-            "src/mobe/daemon/impl/transport/session_actor.py",
+            "src/mobe/core/edge/adapters/transport/transport/session_actor.py",
             """
             class TransportSessionAuthority:
                 def query(self, key, payload):
@@ -150,8 +150,8 @@ def test_retired_discord_heartbeat_alias_is_not_baselined() -> None:
 
 def test_discord_heartbeat_still_reaches_its_transport() -> None:
     import asyncio
-    from mobe.daemon.impl.adapters.discord.components import HeartbeatSupervisor
-    from mobe.daemon.impl.adapters.discord.provider import DiscordGatewayRuntime
+    from mobe.core.edge.adapters.platform.discord.components import HeartbeatSupervisor
+    from mobe.core.edge.adapters.platform.discord.provider import DiscordGatewayRuntime
 
     calls = []
     runtime = DiscordGatewayRuntime.__new__(DiscordGatewayRuntime)
@@ -178,9 +178,9 @@ def test_discord_heartbeat_still_reaches_its_transport() -> None:
 
 def test_send_and_lookup_remain_visible_to_network_gate() -> None:
     """Pin both real registry bindings and their scanner-resolved handler edges."""
-    from mobe.daemon.impl.request_catalog import METHOD_REGISTRY
-    from mobe.daemon.impl.request_catalog.daemon.message_lookup import message_send_lookup
-    from mobe.daemon.impl.request_catalog.message.send.specs import message_send
+    from mobe.core.edge.api.request_catalog import METHOD_REGISTRY
+    from mobe.core.edge.api.request_catalog.daemon.message_lookup import message_send_lookup
+    from mobe.core.edge.api.request_catalog.message.send.specs import message_send
 
     functions, imports, errors = GATE._load(ROOT)
     assert not errors
@@ -207,7 +207,7 @@ def test_owned_attribute_named_after_its_class_survives_many_same_named_methods(
 
     _write(
         tmp_path,
-        "src/mobe/daemon/impl/ipc/router.py",
+        "src/mobe/core/edge/api/ipc/router.py",
         """
         class _IpcDispatchMixin:
             def handle(self):
@@ -216,7 +216,7 @@ def test_owned_attribute_named_after_its_class_survives_many_same_named_methods(
     )
     _write(
         tmp_path,
-        "src/mobe/daemon/impl/dispatch/remote/__init__.py",
+        "src/mobe/core/domain/messaging/dispatch/remote/__init__.py",
         """
         class RemoteWorkflow:
             def admit(self):
@@ -225,7 +225,7 @@ def test_owned_attribute_named_after_its_class_survives_many_same_named_methods(
     )
     _write(
         tmp_path,
-        "src/mobe/daemon/impl/dispatch/remote/wire.py",
+        "src/mobe/core/domain/messaging/dispatch/remote/wire.py",
         """
         class RemoteWire:
             def call(self):
@@ -235,7 +235,7 @@ def test_owned_attribute_named_after_its_class_survives_many_same_named_methods(
     for index in range(9):
         _write(
             tmp_path,
-            f"src/mobe/daemon/impl/other/unrelated_{index}.py",
+            f"src/mobe/core/app/other/unrelated_{index}.py",
             f"""
             class Unrelated{index}:
                 def admit(self):
@@ -245,7 +245,7 @@ def test_owned_attribute_named_after_its_class_survives_many_same_named_methods(
     report = GATE.scan(tmp_path, baseline=frozenset())
     assert report["status"] == "FAIL"
     assert [row["caller"] for row in report["violations"]] == [
-        "mobe.daemon.impl.dispatch.remote.RemoteWorkflow.admit"
+        "mobe.core.domain.messaging.dispatch.remote.RemoteWorkflow.admit"
     ]
 
 

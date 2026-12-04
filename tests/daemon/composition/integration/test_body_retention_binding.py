@@ -18,24 +18,24 @@ from typing import Any
 
 import pytest
 
-import mobe.daemon.impl.composition.delivery_params as retention_module
-from mobe.daemon.impl.cells.params import (
+import mobe.core.app.composition.delivery_params as retention_module
+from mobe.core.domain.cells.params import (
     DELIVERY_BODY_RETENTION_MS,
     CellParamSnapshot,
     ParamSource,
 )
-from mobe.daemon.impl.composition.delivery_params import (
+from mobe.core.app.composition.delivery_params import (
     bind_body_retention_params,
     body_retention_source,
 )
-from mobe.daemon.impl.delivery import (
+from mobe.core.domain.messaging.delivery import (
     DEFAULT_BODY_RETENTION_MS,
     MIN_BODY_RETENTION_MS,
     SOURCE_INBOX,
     SOURCE_SENDER_COPY,
     BodyGrant,
 )
-from mobe.daemon.impl.inbox import (
+from mobe.core.domain.messaging.inbox import (
     DeliveryCustodyCoordinator,
     DeliveryCustodyFacade,
     DeliveryLifecycle,
@@ -130,7 +130,7 @@ class _Events:
 @pytest.fixture
 def facade(tmp_path: Path) -> Iterator[DeliveryCustodyFacade]:
     path = tmp_path / "inbox.sqlite3"
-    from mobe.daemon.impl.inbox import MemoryDeliveryTransport
+    from mobe.core.domain.messaging.inbox import MemoryDeliveryTransport
 
     authority = DeliveryCustodyFacade(
         DeliveryCustodyCoordinator(
@@ -226,7 +226,7 @@ def test_a_sender_copy_grant_resolves_retention_for_the_sender(
 
 
 def test_grant_subject_is_the_recipient_of_inbox_rows_and_the_sender_of_copies() -> None:
-    from mobe.daemon.impl.delivery import InteractionRow, grant_subject
+    from mobe.core.domain.messaging.delivery import InteractionRow, grant_subject
 
     message = SimpleNamespace(sender=DRIVER, recipient=READER)
     digest = "0" * 64
@@ -240,7 +240,7 @@ def test_startup_binds_retention_after_uri_migration_and_before_recorder() -> No
     import inspect
     import textwrap
 
-    from mobe.daemon.impl.application.wiring.services import _WiringServicesMixin
+    from mobe.core.app.application.wiring.services import _WiringServicesMixin
 
     source = textwrap.dedent(
         inspect.getsource(_WiringServicesMixin._startup_adopt_domain_services)

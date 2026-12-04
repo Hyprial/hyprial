@@ -39,14 +39,14 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.desired_state import (
+from mobe.core.runtime.agent.desired_state import (
     DesiredState,
     DesiredStateStore,
     )
 
 from mobe.kernel import DesiredStateError
-from mobe.daemon.impl.desired_state.sqlite import DesiredStateSqliteShadow
-from mobe.daemon.impl.state_db import StateDatabase
+from mobe.core.runtime.agent.desired_state.sqlite import DesiredStateSqliteShadow
+from mobe.core.app.state_db import StateDatabase
 
 _V1_DOCUMENT: dict[str, Any] = {
     "schemaVersion": 1,

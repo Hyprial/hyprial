@@ -15,23 +15,23 @@ from typing import Any
 
 import pytest
 
-from mobe.daemon.impl.desired_state import DesiredState
-from mobe.daemon.impl.lifecycle_manager import LifecycleKind
-from mobe.daemon.impl.org.network.member_agents.exclusions import (
+from mobe.core.runtime.agent.desired_state import DesiredState
+from mobe.core.app.lifecycle_manager import LifecycleKind
+from mobe.core.domain.cells.kinds.org.network.member_agents.exclusions import (
     TRANSFER_EXCLUSIONS_RELPATH,
     OrgAgentExclusionStore,
 )
-from mobe.daemon.impl.teleport import TeleportError
-from mobe.daemon.impl.teleport.source import SourceAgent, TeleportRunError
-from mobe.daemon.impl.teleport.stream import unpack_stream
-from mobe.daemon.impl.teleport.wiring import source as wiring
-from mobe.daemon.impl.teleport.wiring.source_export import export_agent_stream
-from mobe.daemon.impl.transfer.archive.bundle import export_bundle
-from mobe.daemon.impl.transfer.archive.envelope import (
+from mobe.core.engine.teleport import TeleportError
+from mobe.core.engine.teleport.source import SourceAgent, TeleportRunError
+from mobe.core.engine.teleport.stream import unpack_stream
+from mobe.core.engine.teleport.wiring import source as wiring
+from mobe.core.engine.teleport.wiring.source_export import export_agent_stream
+from mobe.core.engine.transfer.archive.bundle import export_bundle
+from mobe.core.engine.transfer.archive.envelope import (
     ensure_recipient_key,
     recipient_key_path,
 )
-from mobe.daemon.impl.transfer.landing.registry import land_bundle_into_registry
+from mobe.core.engine.transfer.landing.registry import land_bundle_into_registry
 from mobe.identity import AgentHomeError, AgentRegistry
 from mobe.kernel import HarnessLaunchSpec, canonical_user_uri
 

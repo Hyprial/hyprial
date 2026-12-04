@@ -1,15 +1,15 @@
 from types import SimpleNamespace
 
-from mobe.daemon.impl.cells.actor import (
+from mobe.core.domain.cells.actor import (
     CellActorMemberSnapshot,
     CellActorSnapshot,
     CellMemberPhase,
 )
-from mobe.daemon.impl.cells.observability.policy import RunPolicies
-from mobe.daemon.impl.composition.cell_observation.mount import CellActorMount
-from mobe.daemon.impl.composition.cell_observation.run_states import run_states
-from mobe.daemon.impl.composition.cell_observation import CellObservationView
-from mobe.daemon.impl.cells.observability.projection import RunProjection
+from mobe.core.domain.cells.observability.policy import RunPolicies
+from mobe.core.app.composition.cell_observation.mount import CellActorMount
+from mobe.core.app.composition.cell_observation.run_states import run_states
+from mobe.core.app.composition.cell_observation import CellObservationView
+from mobe.core.domain.cells.observability.projection import RunProjection
 
 
 ACTOR = "agent:owner:node:worker"
