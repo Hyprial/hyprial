@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mobe.core.edge.adapters.provider.magpie import MagpieProvider
+from mobe.core.edge.adapters.provider.magpie.interface import MagpieProvider
 from mobe.core.runtime.ports import ModelProviderPort
 
 from .events import (  # noqa: F401
