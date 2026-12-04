@@ -6,6 +6,16 @@ owner's end is ``user:op`` on both, so the default conversation of the owner
 and an agent is the same whichever machine computes it, and a message
 addressed to the other machine's user agent instance lands with the local
 ``user:op``.
+
+Decision (2026-12-03, product rename): the derived ids in this file were
+recorded again. The seed tags hold the product name and changed with it, by
+owner ruling (the derivation seeds follow the rename as a breaking migration,
+R2). Each new value had to agree between two sources: the renamed
+derivation, and a standard-library reference that had first reproduced
+every previous value from the source before the rename. The framing and
+the formulas did not change. The record of the re-recording is in the
+module docstring of ``tests/daemon/conversations/keys/test_frozen_keys.py``.
+Only ``DEFAULT_ALPHA_USER`` changed.
 """
 
 from __future__ import annotations
@@ -23,7 +33,7 @@ from tests.support.golden.app import (
     golden_daemon as golden_daemon,
 )
 
-DEFAULT_ALPHA_USER = "dc.xy6aor733a6q3lphrp6gaaxmay"
+DEFAULT_ALPHA_USER = "dc.274nyuw5e3t2r2mjhevbzyqpse"
 SECOND = "node-2"
 SECOND_ALPHA = canonical_agent_uri(OWNER, SECOND, "alpha")
 

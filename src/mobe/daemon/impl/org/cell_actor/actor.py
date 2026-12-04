@@ -316,28 +316,28 @@ class OrgCellActor:
 
         return self._dispatch(_op)
 
-    def org_join(self, link: str, *, claims: dict[str, Any] | None = None) -> dict[str, Any]:
+    def org_join(self, link: str) -> dict[str, Any]:
         def _op() -> dict[str, Any]:
             service = self._service_factory()
-            result = service.join(link, claims=claims) if claims is not None else service.join(link)
+            result = service.join(link)
             self._refresh_snapshot(retired=False)
             return result
 
         return self._dispatch(_op)
 
-    def org_execute(self, link: str, *, claims: dict[str, Any] | None = None) -> dict[str, Any]:
+    def org_execute(self, link: str) -> dict[str, Any]:
         def _op() -> dict[str, Any]:
             service = self._service_factory()
-            result = service.execute(link, claims=claims) if claims is not None else service.execute(link)
+            result = service.execute(link)
             self._refresh_snapshot(retired=False)
             return result
 
         return self._dispatch(_op)
 
-    def org_accept_invite(self, link: str, *, claims: dict[str, Any] | None = None) -> dict[str, Any]:
+    def org_accept_invite(self, link: str) -> dict[str, Any]:
         def _op() -> dict[str, Any]:
             service = self._service_factory()
-            result = service.accept_invite(link, claims=claims) if claims is not None else service.accept_invite(link)
+            result = service.accept_invite(link)
             self._refresh_snapshot(retired=False)
             return result
 

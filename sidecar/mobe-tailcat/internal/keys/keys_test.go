@@ -88,7 +88,7 @@ func TestDeriveClientPrivatePerServer(t *testing.T) {
 	if first.Equal(master) || first.Equal(other) {
 		t.Fatal("derivation did not separate the master and target server domains")
 	}
-	const want = "nodekey:8d780ab3155fca1027d050ad228859815aee20f85efcb9227960edc9bc689b46"
+	const want = "nodekey:a3df3a263cec66a8bf3f7d5e3d874c42cab077ee8f61ea6a4e575ffa90167726"
 	if got := first.Public().String(); got != want {
 		t.Fatalf("derived public = %s, want domain-separated vector %s", got, want)
 	}

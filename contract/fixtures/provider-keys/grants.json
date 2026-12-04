@@ -1,6 +1,6 @@
 {
   "notice": "PUBLIC SYNTHETIC TEST KEYS ONLY; never use these keys or nonces in production",
-  "signingInput": "aHlwcmlhbC9wcm92aWRlci1rZXkvZ3JhbnQvdjEAl1dmqvv8K/G8QIHPVSal8zHgrOS3jcLvr6KTDTeDEC8=",
+  "signingInput": "bW9iZS9wcm92aWRlci1rZXkvZ3JhbnQvdjEAl1dmqvv8K/G8QIHPVSal8zHgrOS3jcLvr6KTDTeDEC8=",
   "grant": {
     "payload": {
       "v": 1,
@@ -15,7 +15,7 @@
     },
     "sealedBy": {
       "keyId": "ed25519:56475aa75463474c0285df5dbf2bcab7",
-      "sig": "VvXBVLHAKMS7HY0D1OKzqfOYRmXrZNJalbL6Ex7679dKX7QfKfE+qj9BCES3eGbU9l8hM92RSX0o3qwJSvqpBA=="
+      "sig": "0Atj274j7fS5SMc3HS04ydahKfG6xRVNm+POP85wBXo2EJFxmm5gVSOmNv1939zR2WTohL2X5Fi8nK9+n3ZqCQ=="
     }
   }
 }
