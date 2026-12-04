@@ -10,6 +10,7 @@ operations, and is still safely deletable.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -36,6 +37,7 @@ from tests.daemon.org.cell_actor.test_org_cell_actor import (
     BOB_UID,
     _OrgApp,
 )
+from tests.support.tailnet_membership import confirm_ipc_removal, member
 
 
 def _bob_write() -> OrgMemberWrite:
@@ -82,6 +84,86 @@ def test_roster_writes_follow_the_tailnet_authority(tmp_path: Path) -> None:
 
         _repin(app, space_id, "node-a")
         assert actor.upsert_member(_bob_write()).has_member(f"u.{BOB_UID}")
+    finally:
+        app.close()
+
+
+def test_ipc_device_removal_preserves_the_member_until_explicit_removal(
+    tmp_path: Path,
+) -> None:
+    app = _OrgApp(
+        tmp_path,
+        owner=ALICE_OWNER,
+        user_id=ALICE_UID,
+        node_id="node-a",
+        device_uid=ALICE_DEVICE_UID,
+    )
+    org = "group-acme"
+    user = f"user:{BOB_OWNER}"
+    uid_ref = f"u.{BOB_UID}"
+    try:
+        created = ipc_org_create(app, {"org": org})
+        ipc_org_invite(app, {"org": org, "user": user})
+        fs = app._require_orgfs_runtime().facade
+        sidecar = app._forwarding_supervisor
+        tailnet = sidecar.tailnets[created["spaceId"]]
+        removed = member(BOB_OWNER, "node-b")
+        retained = member(BOB_OWNER, "node-c")
+        tailnet["members"].update({"node-b": removed, "node-c": retained})
+        devices = (
+            {
+                "deviceUid": f"d.{BOB_DEVICE_UID}",
+                "masterPublic": removed["masterPublic"],
+                "serverPublic": removed["serverPublic"],
+            },
+            {
+                "deviceUid": "d." + "c" * 32,
+                "masterPublic": retained["masterPublic"],
+                "serverPublic": retained["serverPublic"],
+            },
+        )
+        actor = org_cell_actors(app).for_org(org)
+        actor.upsert_member(
+            OrgMemberWrite(
+                uid_ref=uid_ref,
+                username=BOB_OWNER,
+                role="admin",
+                invited_by=f"u.{ALICE_UID}",
+                joined_at_ms=42,
+                devices=devices,
+            )
+        )
+        roster_before = {entry.uid_ref: entry for entry in actor.roster().members}
+        params = {"org": org, "user": user, "deviceIds": ["node-b"]}
+        preview = ipc_org_remove(app, params)
+        assert preview["phase"] == "pending-confirmation"
+        confirmation = {**params, "confirmed": True, "operationId": preview["operationId"]}
+
+        sidecar.failures["member-revoke"] = "AUTHORITY_UNREACHABLE"
+        with pytest.raises(DaemonRequestError) as unavailable:
+            ipc_org_remove(app, confirmation)
+        assert unavailable.value.code == "AUTHORITY_UNREACHABLE"
+        assert {entry.uid_ref: entry for entry in actor.roster().members} == roster_before
+        del sidecar.failures["member-revoke"]
+
+        result = ipc_org_remove(app, confirmation)
+        assert result["phase"] == "complete"
+        assert result["membershipAction"] == "preserved"
+        assert result["remainingDeviceIds"] == ["node-c"]
+        assert tailnet["members"]["node-b"]["state"] == "tombstone"
+        assert tailnet["members"]["node-c"]["state"] == "active"
+        for space_id in (created["spaceId"], created["aclSpaceId"]):
+            assert user in {entry.user for entry in fs.members(space_id)}
+        roster_after = {entry.uid_ref: entry for entry in actor.roster().members}
+        initial = roster_before[uid_ref]
+        assert roster_after[uid_ref] == replace(initial, devices=initial.devices[1:])
+
+        withdrawn = confirm_ipc_removal(ipc_org_remove, app, {"org": org, "user": user})
+        assert withdrawn["phase"] == "complete"
+        assert withdrawn["deviceIds"] == ["node-c"]
+        assert uid_ref not in {entry.uid_ref for entry in actor.roster().members}
+        for space_id in (created["spaceId"], created["aclSpaceId"]):
+            assert user not in {entry.user for entry in fs.members(space_id)}
     finally:
         app.close()
 

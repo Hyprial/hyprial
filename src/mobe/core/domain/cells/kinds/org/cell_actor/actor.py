@@ -21,10 +21,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import hashlib
+import json
+import threading
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-import threading
 from typing import Any
 
 from mobe.core.domain.cells.kinds.org.cell_actor.sub_org import (
@@ -34,6 +36,7 @@ from mobe.core.domain.cells.kinds.org.cell_actor.sub_org import (
 from mobe.core.domain.cells.kinds.org.cell_actor.sync import (
     OrgCellRoster,
     OrgMemberWrite,
+    lookup_owner_org_cell,
     org_ownership,
     read_org_roster,
     remove_owner_org_member_by_uid,
@@ -54,6 +57,14 @@ from mobe.kernel import (
 ORG_CELL_ACTOR_GROUP = "org-cell"
 DEFAULT_CALL_TIMEOUT_S = 30.0
 DEFAULT_STOP_TIMEOUT_S = 5.0
+
+
+def _tailnet_identity_digest(owner: str, device: Mapping[str, Any]) -> str | None:
+    """Match RemovalJournal's targetIdentityDigests with the stored key pair."""
+    identity = (owner, device.get("masterPublic"), device.get("serverPublic"))
+    if not all(isinstance(value, str) and value for value in identity):
+        return None
+    return hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode()).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -389,16 +400,50 @@ class OrgCellActor:
                 and isinstance(space_id, str)
                 and space_id
             ):
-                remove_owner_org_member_by_username(
-                    self._app,
-                    org=self._org,
-                    space_id=space_id,
-                    username=user,
-                )
+                if result.get("membershipAction") == "preserved":
+                    self._remove_revoked_roster_devices(space_id, user, result)
+                else:
+                    remove_owner_org_member_by_username(
+                        self._app,
+                        org=self._org,
+                        space_id=space_id,
+                        username=user,
+                    )
             self._refresh_snapshot()
             return result
 
         return self._dispatch(_op)
+
+    def _remove_revoked_roster_devices(
+        self, space_id: str, user: str, receipt: Mapping[str, Any]
+    ) -> None:
+        """Remove device proofs matched to the completed Tailnet operation."""
+        digests = set((receipt.get("targetIdentityDigests") or {}).values()) - {None}
+        if not digests:
+            return
+        runtime = getattr(self._app, "_cell_runtime", None)
+        cell = lookup_owner_org_cell(self._app, org=self._org, space_id=space_id)
+        if runtime is None or cell is None:
+            return
+
+        username = user.removeprefix("user:").strip()
+        members = dict(cell.param("org.members") or {})
+        for uid_ref, entry in members.items():
+            if entry["username"] != username:
+                continue
+            devices = entry["devices"]
+            remaining = [
+                device for device in devices
+                if _tailnet_identity_digest(username, device) not in digests
+            ]
+            if len(remaining) != len(devices):
+                members[uid_ref] = {**entry, "devices": remaining}
+                runtime.update(
+                    cell.cell_id,
+                    params={**cell.params, "org.members": members},
+                    expect_revision=cell.revision,
+                )
+            return
 
     def org_delete(
         self,
