@@ -8,6 +8,7 @@ from mobe.cli.commands.agent.provider.commands import (
 )
 from mobe.cli.commands.common.groups import group
 from mobe.cli.output import confirm
+from mobe.error import codes
 
 provider_app = group(help="Manage model service accounts.", no_args_is_help=True)
 
@@ -27,8 +28,10 @@ def _render_list(data):
 
 @provider_app.command("list")
 def list_accounts(
-    provider: str | None = typer.Option(None, "--provider"),
-    json_output: bool = typer.Option(False, "--json"),
+    provider: str | None = typer.Option(
+        None, "--provider", help="Show only this provider ID."
+    ),
+    json_output: bool = typer.Option(False, "--json", help="Print the result as JSON."),
 ) -> None:
     """List configured providers and the references available for logout."""
     run_owner_key_request(
@@ -41,9 +44,13 @@ def list_accounts(
 
 @provider_app.command("login")
 def login(
-    provider: str,
-    api_key_stdin: bool = typer.Option(False, "--api-key-stdin"),
-    json_output: bool = typer.Option(False, "--json"),
+    provider: str = typer.Argument(
+        ..., help="Configured provider ID from provider list."
+    ),
+    api_key_stdin: bool = typer.Option(
+        False, "--api-key-stdin", help="Read one API key from non-interactive stdin."
+    ),
+    json_output: bool = typer.Option(False, "--json", help="Print the result as JSON."),
 ) -> None:
     """Import one API key for a configured model provider from non-TTY stdin."""
 
@@ -66,18 +73,26 @@ def login(
 
 @provider_app.command("logout")
 def logout(
-    provider: str,
-    key_id: str | None = typer.Option(None, "--key-id"),
-    account_id: str | None = typer.Option(None, "--account-id"),
-    yes: bool = typer.Option(False, "--yes"),
-    json_output: bool = typer.Option(False, "--json"),
+    provider: str = typer.Argument(
+        ..., help="Configured provider ID from provider list."
+    ),
+    key_id: str | None = typer.Option(
+        None, "--key-id", help="Remove this key reference from provider list."
+    ),
+    account_id: str | None = typer.Option(
+        None,
+        "--account-id",
+        help="Remove this subscription account reference from provider list.",
+    ),
+    yes: bool = typer.Option(False, "--yes", help="Confirm removal without prompting."),
+    json_output: bool = typer.Option(False, "--json", help="Print the result as JSON."),
 ) -> None:
     """Remove a single key or subscription account from a provider."""
 
     def build(services):
         if (key_id is None) == (account_id is None):
             raise services.CliError(
-                "INVALID_ARGUMENT",
+                codes.INVALID_ARGUMENT,
                 "Choose one --key-id or --account-id from provider list.",
             )
         field, ident = (

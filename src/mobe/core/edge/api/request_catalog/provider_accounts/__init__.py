@@ -79,8 +79,8 @@ REMOVED = {
     "required": ["provider", "state"],
 }
 METHODS = {
-    "list": (obj({"provider": NAME}, []), obj({"providers": items(PROVIDER)})),
-    "login": (
+    "user.provider.list": (obj({"provider": NAME}, []), obj({"providers": items(PROVIDER)})),
+    "user.provider.login": (
         LOGIN,
         {
             **obj(
@@ -94,10 +94,10 @@ METHODS = {
             "oneOf": [READY, FLOW],
         },
     ),
-    "logout": (TARGET, REMOVED),
-    "login.status": (OP, FLOW),
-    "login.cancel": (OP, obj({"operationId": NAME, "accepted": {"const": True}})),
-    "login.callback": (obj({"operationId": NAME, "callbackUrl": SECRET}), FLOW),
+    "user.provider.logout": (TARGET, REMOVED),
+    "user.provider.login.status": (OP, FLOW),
+    "user.provider.login.cancel": (OP, obj({"operationId": NAME, "accepted": {"const": True}})),
+    "user.provider.login.callback": (obj({"operationId": NAME, "callbackUrl": SECRET}), FLOW),
 }
 _ERRORS = {
     "provider_not_configured": (
@@ -171,13 +171,14 @@ def handle(action, app, params, *, trusted_message_origin=None):
     raise DaemonRequestError(code, message)
 
 
-def binding(action, schemas):
+def binding(name, schemas):
+    action = name.removeprefix("user.provider.")
     read = action in ("list", "login.status")
     errors = {code for code, _ in (*_ERRORS.values(), _UNAVAILABLE)} | {
         ipc_errors.CALLER_NOT_AUTHORIZED, ipc_errors.DAEMON_ERROR
     }
     return MethodSpec(
-        name="user.provider." + action,
+        name=name,
         owner="daemon.provider-accounts",
         params_schema=schemas[0],
         result_schema=schemas[1],
@@ -191,4 +192,4 @@ def binding(action, schemas):
     ), partial(handle, action)
 
 
-BINDINGS = tuple(binding(action, schemas) for action, schemas in METHODS.items())
+BINDINGS = tuple(binding(name, schemas) for name, schemas in METHODS.items())
