@@ -41,11 +41,16 @@ def check_drift(root: Path, *, public_base: str = PUBLIC_BASE) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Anonymous comparison only; no R2 secrets needed")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="Prepare the four local objects without uploading")
+    mode.add_argument("--check", action="store_true", help="Anonymous comparison only; no R2 secrets needed")
     args = parser.parse_args()
     try:
         root = Path(__file__).resolve().parents[2]
-        if args.check:
+        if args.dry_run:
+            for obj in installer_objects(root):
+                print(f"{hashlib.sha256(obj.body).hexdigest()}  {obj.key}")
+        elif args.check:
             check_drift(root)
         else:
             publish(root, dict(os.environ))

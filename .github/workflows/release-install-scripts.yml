@@ -1,0 +1,47 @@
+name: release-install-scripts
+on:
+  push:
+    branches: [dev]
+    paths:
+      - install.sh
+      - install.ps1
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Prepare installer checksums without writing to R2
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobe-r2-publication
+  cancel-in-progress: false
+
+jobs:
+  installers:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.11.7"
+      - run: uv run --no-project --python 3.12 python scripts/ci/publish_installers.py --dry-run
+      - if: github.event_name == 'push' || !inputs.dry_run
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          current=$(git ls-remote --exit-code origin refs/heads/dev | cut -f1)
+          git fetch --no-tags origin "$current"
+          git diff --exit-code "$GITHUB_SHA" "$current" -- install.sh install.ps1 scripts/ci/publish_installers.py scripts/ci/r2_upload.py
+          uv run --no-project --python 3.12 python scripts/ci/publish_installers.py
+      - if: always() && (github.event_name == 'push' || !inputs.dry_run)
+        run: uv run --no-project --python 3.12 python scripts/ci/publish_installers.py --check
