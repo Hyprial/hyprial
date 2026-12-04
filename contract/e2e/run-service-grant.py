@@ -20,6 +20,7 @@ from mobe.daemon import DEFAULT_PROFILE, NetworkProfile, read_profile, validate_
 from mobe.kernel import write_private_file_atomic
 
 from _daemon_runner import artifacts_root, mobe_executable, short_temp_root
+from _service_grant_fixture import supports_unix_bridge
 from _service_grant_scenario import SCENARIO, TAILCAT, Scenario
 
 
@@ -132,9 +133,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         profile = load_staging_profile(args)
-        executable, binary, labrelay = _binaries()
-        if not hasattr(signal, "SIGALRM"):
+        if not hasattr(signal, "SIGALRM") or not supports_unix_bridge():
             raise PrerequisiteUnavailable("requires a POSIX host with Unix sockets")
+        executable, binary, labrelay = _binaries()
         try:
             terminal = open("/dev/tty", "w", encoding="utf-8")
         except OSError:

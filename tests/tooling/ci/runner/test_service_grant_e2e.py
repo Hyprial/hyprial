@@ -4,7 +4,9 @@ import importlib
 import io
 import json
 import runpy
+import socketserver
 import subprocess
+import sys
 import traceback
 from pathlib import Path
 from types import SimpleNamespace
@@ -140,13 +142,13 @@ def test_only_device_challenge_fields_reach_operator(runner):
     assert SECRET not in terminal.getvalue()
 
 
-@pytest.mark.parametrize("field", ["user_id", "device_uid", "device_id"])
+@pytest.mark.parametrize("field", ["user_id", "device_uid", "device_id", "owner"])
 def test_requires_pairwise_distinct_committed_roles(runner, field):
     ops = importlib.import_module("_service_grant_runtime")
     subjects = [SimpleNamespace(user_id=role, device_uid=role) for role in "abc"]
     devices = [SimpleNamespace(owner=role, device_id=role) for role in "abc"]
     ops.require_distinct_roles(devices, subjects)
-    rows = devices if field == "device_id" else subjects
+    rows = devices if field in {"device_id", "owner"} else subjects
     setattr(rows[1], field, getattr(rows[0], field))
     with pytest.raises(ops.ScenarioFailure, match="distinct"):
         ops.require_distinct_roles(devices, subjects)
@@ -177,3 +179,148 @@ def test_publish_refuses_every_remembered_secret(runner, tmp_path, monkeypatch, 
     path = publish({"result": "BLOCKED"}, secrets)
     assert json.loads(path.read_text()) == {"result": "BLOCKED"}
     assert path.stat().st_mode & 0o077 == 0
+
+
+@pytest.mark.parametrize("source", ["received", "filename"])
+def test_recipient_failure_evidence_rejects_unregistered_values(runner, tmp_path, monkeypatch, source):
+    scenario_type = runner["Scenario"]
+    profile = runner["load_staging_profile"](runner["parse_args"](["--issuer", ISSUER, "--client-id", CLIENT]))
+    scenario = scenario_type(tmp_path, Path("mobe"), "/fixture/sidecar", {}, profile)
+    scenario.direct_grant_id = "sg." + "a" * 26
+    scenario.remote_port = 20000
+    entry = "grant." + "a" * 52
+    inventory = scenario.b.root / "home" / "secrets" / "providers"
+    inventory.mkdir(parents=True)
+    (inventory / f"{entry}.json").write_text("{}")
+    if source == "filename":
+        (inventory / f"grant.{SECRET}.json").write_text("{}")
+    keyed = {"effective": True, "keyStored": True, "entryId": entry, "serviceName": "echo-bob", "connected": False}
+    received = {**keyed, "entryId": SECRET} if source == "received" else keyed
+    monkeypatch.setattr(scenario, "_received", lambda *args: received)
+    monkeypatch.setattr(scenario, "_wait_key", lambda *args: keyed)
+    monkeypatch.setattr(scenario, "_service_row", lambda *args: None)
+    monkeypatch.setattr(scenario.b, "command", lambda *args: {"entry": {"name": "echo-bob", "remotePort": 20000}})
+    monkeypatch.setenv("MOBE_E2E_ARTIFACTS", str(tmp_path / "artifacts"))
+
+    scenario._run_phase("recipient", scenario.phase_recipient)
+    path = runner["_publish"]({"steps": scenario.results}, scenario.protected)
+    evidence = path.read_text()
+    assert scenario.results[0]["status"] == "FAIL"
+    assert scenario.results[0]["checks"] == ["invalid grant provider entry id"]
+    assert SECRET not in evidence
+    assert scenario.results[0]["receivedGrantWithKey"]["entryId"] == entry
+
+
+@pytest.fixture
+def serving_daemon(runner, tmp_path, monkeypatch):
+    ops = importlib.import_module("_service_grant_runtime")
+    daemon = ops.ServiceGrantDaemon(Path("mobe"), tmp_path, "a")
+    daemon.env["MOBE_INIT_READY_TIMEOUT"] = "90"
+    (tmp_path / "state").mkdir()
+    (tmp_path / "state" / "daemon.lock").touch()
+    monkeypatch.setattr(daemon, "require_network_isolated", lambda: None)
+    return ops, daemon
+
+
+def test_start_drops_init_reply_from_traceback(serving_daemon, monkeypatch):
+    ops, daemon = serving_daemon
+    monkeypatch.setattr(daemon, "command", lambda *args: {"ok": True, "running": False, "detail": SECRET})
+    with pytest.raises(ops.ScenarioFailure, match="daemon startup checks failed") as caught:
+        daemon.start()
+    assert SECRET not in str(caught.value)
+    assert SECRET not in "".join(traceback.format_exception(caught.value))
+
+
+def test_start_passes_init_harness_timeout_with_no_service(serving_daemon, monkeypatch):
+    ops, daemon = serving_daemon
+
+    def run(argv, **kwargs):
+        assert argv == ["mobe", "init", "--no-service", "--json"]
+        assert kwargs["timeout"] == ops.init_harness_timeout(daemon.env) == 135
+        return subprocess.CompletedProcess(argv, 0, '{"ok":true,"running":true,"pid":123}')
+
+    monkeypatch.setattr(ops.subprocess, "run", run)
+    daemon.start()
+
+
+@pytest.mark.parametrize("alive", [True, False])
+def test_missing_socket_requires_started_process_exit(serving_daemon, monkeypatch, alive):
+    ops, daemon = serving_daemon
+    monkeypatch.setattr(daemon, "command", lambda *args: {"ok": True, "running": True, "pid": 123})
+    probes = []
+
+    def probe(pid):
+        probes.append(pid)
+        if not alive:
+            raise ProcessLookupError
+
+    monkeypatch.setattr(ops, "probe_process", probe)
+    daemon.start()
+    daemon.stop()
+    if alive:
+        with pytest.raises(ops.ScenarioFailure, match="daemon process exit unconfirmed"):
+            daemon.wait_stopped(timeout=0)
+    else:
+        daemon.wait_stopped(timeout=0)
+        daemon.stop()
+        daemon.wait_stopped(timeout=0)
+    assert probes == [123]
+
+
+def test_unconfirmed_daemon_exit_fails_runner_and_retains_root(runner, tmp_path, monkeypatch):
+    ops = importlib.import_module("_service_grant_runtime")
+    main = runner["main"]
+    relay = SimpleNamespace(returncode=0, stdin=None, stdout=None, stderr=None)
+    retained = []
+
+    def run(scenario, terminal):
+        daemon = scenario.a
+        retained.append(scenario.root)
+        scenario.attempted_roles.add("a")
+        (daemon.root / "state").mkdir(parents=True)
+        (daemon.root / "state" / "daemon.lock").touch()
+        wait_stopped = daemon.wait_stopped
+        monkeypatch.setattr(daemon, "wait_stopped", lambda timeout: wait_stopped(0))
+        monkeypatch.setattr(daemon, "command", lambda *args: {"ok": True, "running": True, "pid": 123})
+        monkeypatch.setattr(daemon, "require_no_external_triggers", lambda: None)
+        monkeypatch.setattr(daemon, "tailcat_forwarding", False)
+        monkeypatch.setattr(daemon, "require_network_isolated", lambda: None)
+        daemon.start()
+
+    monkeypatch.setattr(ops, "probe_process", lambda pid: None)
+    monkeypatch.setattr(runner["Scenario"], "run", run)
+    monkeypatch.setitem(main.__globals__, "open", lambda *args, **kwargs: io.StringIO())
+    monkeypatch.setitem(main.__globals__, "short_temp_root", lambda: tmp_path)
+    monkeypatch.setitem(main.__globals__, "_binaries", lambda: (Path("mobe"), "fixture", "fixture"))
+    monkeypatch.setitem(main.__globals__, "_start_relay", lambda path: (relay, {"host": "127.0.0.1"}))
+    monkeypatch.setitem(runner["TAILCAT"], "_stop_labrelay", lambda process: None)
+    monkeypatch.setenv("MOBE_E2E_ARTIFACTS", str(tmp_path / "artifacts"))
+
+    assert main(["--issuer", ISSUER, "--client-id", CLIENT]) == 1
+    assert retained[0].is_dir()
+    path, = (tmp_path / "artifacts").glob("*/e2e-033-evidence.json")
+    evidence = json.loads(path.read_text())
+    assert evidence["result"] == "FAIL"
+    assert evidence["teardown"]["unconfirmedDaemonRoles"] == ["a"]
+    assert evidence["teardown"]["rootRetained"] is True
+
+
+def test_missing_unix_server_capability_blocks_before_launch(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(RUNNER.parent))
+    monkeypatch.delattr(socketserver, "ThreadingUnixStreamServer", raising=False)
+    for module in ("_service_grant_fixture", "_service_grant_scenario"):
+        monkeypatch.delitem(sys.modules, module, raising=False)
+    monkeypatch.setenv("MOBE_E2E_ARTIFACTS", str(tmp_path / "artifacts"))
+    try:
+        main = runpy.run_path(str(RUNNER))["main"]
+        monkeypatch.setitem(main.__globals__, "_binaries", lambda: pytest.fail("checked binaries before host capability"))
+        assert main(["--issuer", ISSUER, "--client-id", CLIENT]) == 3
+        path, = (tmp_path / "artifacts").glob("*/e2e-033-evidence.json")
+        evidence = json.loads(path.read_text())
+        assert evidence["result"] == "BLOCKED"
+        assert evidence["steps"] == [
+            {"step": "prerequisite", "status": "BLOCKED", "detail": "requires a POSIX host with Unix sockets"},
+        ]
+    finally:
+        for module in ("_service_grant_fixture", "_service_grant_scenario"):
+            sys.modules.pop(module, None)

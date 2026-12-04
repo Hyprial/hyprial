@@ -41,6 +41,7 @@ from _service_grant_fixture import (
     provider_inventory,
     provider_matches,
     remove_manual_access,
+    require_provider_entry_id,
     roster_key_matches,
     write_manual_access,
 )
@@ -70,6 +71,8 @@ def wait(description: str, probe: Callable[[], Any], accept: Callable[[Any], boo
             description, probe_safely, lambda result: result[0] and accept(result[1]), timeout=timeout
         )
         return value
+    except ScenarioFailure:
+        raise
     except AssertionError:
         raise ScenarioFailure(f"{description} did not complete within {timeout:g}s") from None
 
@@ -834,12 +837,8 @@ class Scenario:
         def matching_key(row: object) -> bool:
             if not isinstance(row, dict) or row.get("effective") is not True or row.get("keyStored") is not True:
                 return False
-            entry = row.get("entryId")
-            return (
-                isinstance(entry, str)
-                and re.fullmatch(r"grant\.[a-z2-7]{52}", entry) is not None
-                and provider_matches(self.b.root / "home", entry, self.secret)
-            )
+            entry = require_provider_entry_id(row.get("entryId"))
+            return provider_matches(self.b.root / "home", entry, self.secret)
 
         return wait(description, lambda: self._received(self.b, grant_id), matching_key, timeout=WAIT_SECONDS)
 
@@ -855,12 +854,15 @@ class Scenario:
         service = row.get("service")
         if not isinstance(service, dict):
             service = {}
+        key_stored = row.get("keyStored") is True
+        entry = row.get("entryId")
+        validated_entry = require_provider_entry_id(entry) if key_stored or entry is not None else None
         return {
             "grantId": row.get("grantId"),
             "org": ORG,
             "grantorMatchesCommittedRole": True,
-            "keyStored": row.get("keyStored") is True,
-            "entryId": row.get("entryId") if row.get("keyStored") is True else None,
+            "keyStored": key_stored,
+            "entryId": validated_entry if key_stored else None,
             "serviceName": service.get("name") if service.get("name") in ("echo-bob", "echo-restart") else None,
             "remotePort": service.get("port") if type(service.get("port")) is int else None,
             "hasCredential": row.get("hasCredential") is True,

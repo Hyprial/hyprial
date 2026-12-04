@@ -60,6 +60,8 @@ def checked_result(completed: subprocess.CompletedProcess[str], method: str) -> 
 
 
 def _command_method(args: tuple[str, ...]) -> str:
+    if args[0] == "init":
+        return "init"
     if args[0] == "org" and args[1] == "service":
         action = args[2]
         domain = "network" if action in {"expose", "unexpose", "exposures"} else "service"
@@ -71,7 +73,7 @@ class ServiceGrantDaemon(IsolatedDaemon):
     """Use the shared isolation guard with a result boundary that drops raw errors."""
 
     launch_unconfirmed = False
-    stopping_pid: int | None = None
+    daemon_pid: int | None = None
 
     def command(
         self, *args: str, exits: tuple[int, ...] = (0,), timeout: float = 30,
@@ -80,7 +82,7 @@ class ServiceGrantDaemon(IsolatedDaemon):
         if exits != (0,) or transient_timeout:
             raise ScenarioFailure("E2E-033 commands require strict success and explicit retries")
         method = _command_method(args)
-        if method == "init":
+        if args[0] == "init":
             timeout = max(timeout, init_harness_timeout(self.env))
         try:
             completed = subprocess.run(
@@ -108,9 +110,19 @@ class ServiceGrantDaemon(IsolatedDaemon):
         return result
 
     def start(self, init_args: tuple[str, ...] = ()) -> dict[str, Any]:
-        self.stopping_pid = None
+        if self.launch_unconfirmed or self.daemon_pid is not None:
+            raise ScenarioFailure("previous daemon exit unconfirmed")
         self.launch_unconfirmed = True
-        result = super().start(init_args)
+        try:
+            result = super().start(init_args)
+        except ScenarioFailure:
+            raise
+        except AssertionError:
+            raise ScenarioFailure("daemon startup checks failed") from None
+        pid = result.get("pid")
+        if type(pid) is not int or pid <= 0:
+            raise ScenarioFailure("daemon startup did not identify the running process")
+        self.daemon_pid = pid
         self.launch_unconfirmed = False
         return result
 
@@ -120,13 +132,15 @@ class ServiceGrantDaemon(IsolatedDaemon):
             pid = result.get("pid")
             if result.get("ok") is not True or type(pid) is not int or pid <= 0:
                 raise ScenarioFailure("daemon shutdown did not identify the stopped process")
-            self.stopping_pid = pid
-        elif self.launch_unconfirmed and self.stopping_pid is None:
+            if self.daemon_pid is not None and pid != self.daemon_pid:
+                raise ScenarioFailure("daemon shutdown did not match the startup process")
+            self.daemon_pid = pid
+        elif self.launch_unconfirmed and self.daemon_pid is None:
             raise ScenarioFailure("daemon startup and shutdown could not be confirmed")
         self.launch_unconfirmed = False
 
     def wait_stopped(self, timeout: float = 30) -> None:
-        pid = self.stopping_pid
+        pid = self.daemon_pid
         if pid is None:
             return
         deadline = time.monotonic() + timeout
@@ -139,6 +153,7 @@ class ServiceGrantDaemon(IsolatedDaemon):
             try:
                 probe_process(pid)
             except ProcessLookupError:
+                self.daemon_pid = None
                 return
             if time.monotonic() >= deadline:
                 raise ScenarioFailure("daemon process exit unconfirmed")

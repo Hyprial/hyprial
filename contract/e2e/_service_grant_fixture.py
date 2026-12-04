@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import socket
 import socketserver
 import struct
@@ -14,6 +15,14 @@ from typing import Any
 
 from mobe.identity import SecretResolutionError, read_user_provider_value
 from mobe.kernel import write_private_file_atomic
+
+from _service_grant_runtime import ScenarioFailure
+
+
+def require_provider_entry_id(value: object) -> str:
+    if not isinstance(value, str) or re.fullmatch(r"grant\.[a-z2-7]{52}", value) is None:
+        raise ScenarioFailure("invalid grant provider entry id")
+    return value
 
 
 def provider_matches(home: Path, entry_id: str, expected: str) -> bool:
@@ -31,11 +40,12 @@ def provider_inventory(home: Path, entry_id: str) -> dict[str, Any]:
     directory = home / "secrets" / "providers"
     rows = []
     for path in sorted(directory.glob("grant.*.json")):
+        candidate = require_provider_entry_id(path.stem)
         data = path.read_bytes()
         rows.append(
             {
-                "entryId": path.stem,
-                "selected": path.stem == entry_id,
+                "entryId": candidate,
+                "selected": candidate == entry_id,
                 "bytes": len(data),
                 "digest": hashlib.sha256(data).hexdigest(),
                 "mtimeNs": path.stat().st_mtime_ns,
@@ -234,8 +244,8 @@ class _TCPHandler(socketserver.BaseRequestHandler):
             return
 
 
-class _UnixBridge(socketserver.ThreadingUnixStreamServer):
-    daemon_threads = True
+def supports_unix_bridge() -> bool:
+    return hasattr(socketserver, "ThreadingUnixStreamServer")
 
 
 class EchoBackend:
@@ -257,7 +267,10 @@ class EchoBackend:
             def handle(self) -> None:
                 backend._handle_bridge(self.request)
 
-        self.unix = _UnixBridge(str(socket_path), Handler)
+        class UnixBridge(socketserver.ThreadingUnixStreamServer):
+            daemon_threads = True
+
+        self.unix = UnixBridge(str(socket_path), Handler)
         self.target = f"unix:{socket_path}"
         self._threads = [
             threading.Thread(target=self.tcp.serve_forever, daemon=True),
