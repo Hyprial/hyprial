@@ -189,7 +189,6 @@ def _daemon_request(
     timeout: float | None = None,
     timeout_allowance: float = 0.0,
     restore_wait: float | None = None,
-    tty_fd: int | None = None,
 ) -> Any:
     """Call the kernel client through the CLI's request port.
 
@@ -222,7 +221,6 @@ def _daemon_request(
             restore_wait=restore_wait,
             clock=_service_clock,
             uuid4=_service_uuid4,
-            **({"tty_fd": tty_fd} if tty_fd is not None else {}),
             **({"timeout_allowance": timeout_allowance} if timeout_allowance else {}),
         )
     except RequestPortError as error:

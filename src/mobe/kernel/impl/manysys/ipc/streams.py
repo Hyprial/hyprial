@@ -97,21 +97,6 @@ class LocalIpcStream:
             offset += count
         return True
 
-    def supports_tty_handoff(self) -> bool:
-        from .tty_handoff import supported
-
-        return supported(self._transport)
-
-    def send_tty(self, fd: int):
-        from .tty_handoff import send_tty
-
-        return send_tty(self._transport, fd)
-
-    def receive_tty(self):
-        from .tty_handoff import receive_tty
-
-        return receive_tty(self._transport)
-
     def peer_disconnected(self) -> bool:
         """Whether the peer already closed, probed without consuming bytes.
 

@@ -22,7 +22,6 @@ disconnect or timeout is reported to the caller, which owns the
 from __future__ import annotations
 
 from collections.abc import Callable
-from contextlib import ExitStack
 import errno
 import json
 import math
@@ -159,7 +158,6 @@ def daemon_request(
     restore_wait: float | None = None,
     clock: object | Callable[[], object] | None = None,
     uuid4: Callable[[], Any] | None = None,
-    tty_fd: int | None = None,
 ) -> Any:
     """Call the daemon's version-1 newline-delimited JSON IPC protocol.
 
@@ -190,7 +188,6 @@ def daemon_request(
                 timeout=timeout,
                 clock=resolve_clock(),
                 uuid4=uuid4,
-                **({"tty_fd": tty_fd} if tty_fd is not None else {}),
             )
         except ipc_errors.DaemonRestoringError:
             if active.monotonic() >= deadline:
@@ -206,7 +203,6 @@ def daemon_request_once(
     timeout: float | None = None,
     clock: object | None = None,
     uuid4: Callable[[], Any] | None = None,
-    tty_fd: int | None = None,
 ) -> Any:
     """Call the daemon once over its version-one IPC protocol.
 
@@ -220,12 +216,6 @@ def daemon_request_once(
         timeout = _daemon_ipc_roundtrip_seconds()
     request_id = str((uuid4 or _stdlib_uuid4)())
     frame: JsonObject = {"version": 1, "id": request_id, "method": method}
-    if tty_fd is not None:
-        if method != "agent.tui.attach":
-            raise ValueError("only agent.tui.attach accepts a terminal")
-        frame["ttyHandoff"] = True
-    tty_context = ExitStack()
-    handoff_phase = "requested" if tty_fd is not None else None
     if params is not None:
         frame["params"] = params
     client: "LocalIpcStream | None" = None
@@ -308,38 +298,14 @@ def daemon_request_once(
                     transient = ipc_errors.transient_error_from_code(
                         code, message, failure.get("data")
                     )
-                    if transient is not None and handoff_phase not in {"sent", "started"}:
+                    if transient is not None:
                         raise transient
                     raise RequestPortError(code, message, failure.get("data"))
-                if "ttyHandoff" in response:
-                    phase = response["ttyHandoff"]
-                    if phase == "ready" and handoff_phase == "requested" and tty_fd is not None:
-                        try:
-                            tty_context.enter_context(client.send_tty(tty_fd))
-                        except (ValueError, NotImplementedError, OSError) as error:
-                            raise RequestPortError(ipc_errors.INVALID_ARGUMENT, "cannot hand over local terminal") from error
-                        handoff_phase = "sent"
-                    elif phase == "started" and handoff_phase == "sent":
-                        client.settimeout(None)
-                        handoff_phase = "started"
-                    else:
-                        raise RequestPortError("INVALID_RESPONSE", "unexpected terminal handoff phase")
-                    continue
                 if "result" not in response:
                     raise RequestPortError(
                         "INVALID_RESPONSE", "daemon response is missing result"
                     )
-                result = response["result"]
-                if tty_fd is not None:
-                    state = result.get("state") if isinstance(result, dict) else None
-                    previous = (params or {}).get("previousTerminal")
-                    same_terminal = (state == "attach" and isinstance(previous, str) and previous
-                                     and result.get("terminal") == previous)
-                    if handoff_phase == "requested" and (state in ("pending", "ended") or same_terminal):
-                        return result
-                    if handoff_phase != "started" or state != "attach" or same_terminal:
-                        raise RequestPortError("INVALID_RESPONSE", "incomplete terminal handoff")
-                return result
+                return response["result"]
         raise RequestPortError(
             "IPC_RESPONSE_TOO_LARGE", "daemon IPC response exceeded 8 MiB"
         )
@@ -351,8 +317,5 @@ def daemon_request_once(
     finally:
         if unsubscribe is not None:
             unsubscribe()
-        try:
-            if client is not None:
-                client.close()
-        finally:
-            tty_context.close()
+        if client is not None:
+            client.close()
