@@ -14,14 +14,7 @@ import mobe.cli.runtime.entry  # noqa: F401  (installs the explicit CLI composit
 
 STATUS_QUERY = (
     Path(__file__).resolve().parents[4]
-    / "src"
-    / "mobe"
-    / "daemon"
-    / "impl"
-    / "application"
-    / "messaging"
-    / "delivery"
-    / "status_queries.py"
+    / "src/mobe/core/app/application/messaging/delivery/status_queries.py"
 )
 
 
@@ -253,6 +246,7 @@ def test_trajectory_marks_unknown_and_both_terminal_statuses_completed(
 
     assert unknown["nodes"][-1]["state"] == "unknown"
     assert unknown["nodes"][-1]["event"] == "message.status.unknown"
+    assert "error" not in unknown["nodes"][-1]["details"]
     assert expired["nodes"][-1]["state"] == "completed"
     assert expired["nodes"][-1]["event"] == "message.status.expired"
     assert "observedState" not in expired["nodes"][-1]["details"]["record"]
