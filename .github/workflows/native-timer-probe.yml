@@ -1,0 +1,442 @@
+name: native-timer-admission-probe
+
+on:
+  push:
+    branches: [probe/native-timer-admission]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-timer-admission-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.7"
+  PYTHON_VERSION: "3.12"
+  RUST_VERSION: "1.93.1"
+  NO_COLOR: "1"
+
+jobs:
+  probe:
+    name: ${{ matrix.variant }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [candidate, base-control]
+    env:
+      MOBE_ACTOR_BACKEND: native
+      MOBE_CI_PROFILE: "1"
+      MOBE_DAEMON_AUTOSTART: "0"
+      MOBE_SERVICE_AUTOINSTALL: "0"
+      PYTHONDONTWRITEBYTECODE: "1"
+      UV_NO_CONFIG: "1"
+      GIT_CONFIG_NOSYSTEM: "1"
+    steps:
+      - name: Prepare private runner directories
+        run: |
+          set -euo pipefail
+          home="${RUNNER_TEMP}/native-timer-home"
+          tmp_dir="${RUNNER_TEMP}/native-timer-tmp"
+          config_home="${RUNNER_TEMP}/native-timer-config"
+          cache_home="${RUNNER_TEMP}/native-timer-cache"
+          data_home="${RUNNER_TEMP}/native-timer-data"
+          state_home="${RUNNER_TEMP}/native-timer-state"
+          uv_cache="${RUNNER_TEMP}/native-timer-uv-cache"
+          mkdir -p "$home" "$tmp_dir" "$config_home" "$cache_home"
+          mkdir -p "$data_home" "$state_home" "$uv_cache"
+          chmod 700 "$home" "$tmp_dir" "$config_home" "$cache_home"
+          chmod 700 "$data_home" "$state_home" "$uv_cache"
+          {
+            echo "HOME=${home}"
+            echo "TMPDIR=${tmp_dir}"
+            echo "XDG_CONFIG_HOME=${config_home}"
+            echo "XDG_CACHE_HOME=${cache_home}"
+            echo "XDG_DATA_HOME=${data_home}"
+            echo "XDG_STATE_HOME=${state_home}"
+            echo "UV_CACHE_DIR=${uv_cache}"
+          } >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Restore the exact base and apply instrumentation only
+        if: matrix.variant == 'base-control'
+        env:
+          BASE_SHA: 2cdd855bb5a07dd86c6cc6bcc95e74b9290dceb9
+          PATCH: .github/probes/probe-163-native-timer-base.patch
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git checkout "$BASE_SHA" -- \
+            crates/mobe-py/src/conformance.rs \
+            crates/mobe-py/src/engine.rs \
+            crates/mobe-py/src/lib.rs \
+            crates/mobe-py/src/lifecycle.rs \
+            crates/mobe-py/src/timers.rs
+          git apply --check "$PATCH"
+          git apply "$PATCH"
+          git apply --reverse --check "$PATCH"
+          git diff --exit-code "$BASE_SHA" -- crates/mobe-py/src/lifecycle.rs
+          grep -q 'match engine.tell_internal' crates/mobe-py/src/timers.rs
+          grep -q 'conformance dead-letter sink panic' crates/mobe-py/src/conformance.rs
+          if grep -q 'cell_inner.queue.push_back' crates/mobe-py/src/timers.rs; then
+            echo "base control contains candidate atomic admission" >&2
+            exit 1
+          fi
+          if grep -q 'catch_unwind' crates/mobe-py/src/lifecycle.rs; then
+            echo "base control contains candidate panic isolation" >&2
+            exit 1
+          fi
+      - name: Install the locked environment
+        run: uv sync --locked --python "${PYTHON_VERSION}" --extra test
+      - name: Build and stage the conformance native engine
+        run: |
+          set -euo pipefail
+          rustup toolchain install "${RUST_VERSION}" --profile minimal
+          bash scripts/build/build_native_engine.sh --conformance
+      - name: Verify the conformance hook and its Python signature
+        run: |
+          set -euo pipefail
+          uv run --locked --no-sync python - <<'PY'
+          import mobe._core.actors as module
+          from mobe.core.engine.port import create_engine
+
+          assert module.ENGINE_ABI_VERSION == 1
+          assert callable(module._test_panic_sink)
+          engine = create_engine()
+          try:
+              native = getattr(engine, "_native", None)
+              assert native is not None
+              assert hasattr(native, "_test_timer_hold")
+              assert native._test_timer_hold("arm", "before") == 0
+              assert native._test_timer_hold("reached") == 0
+              assert native._test_timer_hold("finished") == 0
+              assert native._test_timer_hold("release") == 0
+              assert native._test_timer_hold("clear") == 0
+          finally:
+              assert engine.shutdown(1.0) is True
+          print("native conformance timer hook: available")
+          PY
+      - name: Run and adjudicate the candidate or exact-base control
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -euo pipefail
+          results="${RUNNER_TEMP}/pytest-results"
+          mkdir -p "$results"
+          uv run --locked --no-sync python -m pytest --collect-only -q \
+            -p no:cacheprovider \
+            tests/kernel/actors/port/test_port_timers_pools.py \
+            tests/kernel/actors/port/test_port_engine.py \
+            > "${results}/collected.txt"
+          set +e
+          uv run --locked --no-sync python - "${results}/call-reports.json" \
+            -q \
+            -p no:cacheprovider \
+            -o junit_logging=system-err \
+            --basetemp="${TMPDIR}/pytest-tmp" \
+            --junitxml="${results}/timer.xml" \
+            tests/kernel/actors/port/test_port_timers_pools.py \
+            tests/kernel/actors/port/test_port_engine.py <<'PY'
+          import json
+          import linecache
+          from pathlib import Path
+          import sys
+
+          import pytest
+
+
+          output_path = Path(sys.argv[1])
+          pytest_args = sys.argv[2:]
+
+
+          def source_path(path, source_root):
+              resolved = Path(path).resolve()
+              try:
+                  return str(resolved.relative_to(source_root))
+              except ValueError:
+                  return str(resolved)
+
+
+          def source_frame(path, lineno, source_root):
+              line = linecache.getline(str(path), lineno).strip()
+              return {
+                  "path": source_path(path, source_root),
+                  "lineno": lineno,
+                  "line": line,
+              }
+
+
+          class CallReportRecorder:
+              def __init__(self):
+                  self.reports = {}
+                  self.source_root = Path.cwd().resolve()
+
+              def pytest_configure(self, config):
+                  self.source_root = config.rootpath.resolve()
+
+              @pytest.hookimpl(hookwrapper=True)
+              def pytest_runtest_makereport(self, item, call):
+                  outcome = yield
+                  report = outcome.get_result()
+                  if report.when != "call":
+                      return
+                  longrepr = report.longrepr
+                  crash = getattr(longrepr, "reprcrash", None)
+                  crash_frame = None
+                  if crash is not None:
+                      crash_frame = source_frame(crash.path, crash.lineno, self.source_root)
+                  frames = []
+                  traceback = getattr(longrepr, "reprtraceback", None)
+                  for entry in getattr(traceback, "reprentries", []):
+                      location = getattr(entry, "reprfileloc", None)
+                      if location is not None:
+                          frames.append(
+                              source_frame(location.path, location.lineno, self.source_root)
+                          )
+                  self.reports[report.nodeid] = {
+                      "nodeid": report.nodeid,
+                      "outcome": report.outcome,
+                      "exception_type": (
+                          call.excinfo.type.__name__ if call.excinfo is not None else None
+                      ),
+                      "crash": crash_frame,
+                      "frames": frames,
+                  }
+
+              def pytest_sessionfinish(self):
+                  output_path.write_text(
+                      json.dumps(
+                          {"reports": list(self.reports.values())},
+                          indent=2,
+                          sort_keys=True,
+                      )
+                      + "\n"
+                  )
+
+
+          recorder = CallReportRecorder()
+          raise SystemExit(pytest.main(pytest_args, plugins=[recorder]))
+          PY
+          status=$?
+          set -e
+          export PYTEST_STATUS="$status"
+          uv run --locked --no-sync python - "$VARIANT" "${results}/timer.xml" "${results}/collected.txt" "${results}/call-reports.json" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          import xml.etree.ElementTree as ET
+
+          variant = sys.argv[1]
+          xml_path = Path(sys.argv[2])
+          collected_path = Path(sys.argv[3])
+          status = int(os.environ["PYTEST_STATUS"])
+          call_path = Path(sys.argv[4])
+          if not collected_path.is_file():
+              raise SystemExit("missing pytest collection output")
+          collected = collected_path.read_text()
+          if not xml_path.is_file():
+              raise SystemExit(f"missing JUnit file; pytest exit={status}")
+          if not call_path.is_file():
+              raise SystemExit(f"missing pytest call reports; pytest exit={status}")
+          call_payload = json.loads(call_path.read_text())
+          call_list = call_payload.get("reports")
+          if not isinstance(call_list, list):
+              raise SystemExit("invalid pytest call-report payload")
+          call_reports = {}
+          for report in call_list:
+              nodeid = report.get("nodeid")
+              if not isinstance(nodeid, str) or nodeid in call_reports:
+                  raise SystemExit("duplicate or invalid structured testcase identity")
+              call_reports[nodeid] = report
+          root = ET.parse(xml_path).getroot()
+          cases = {}
+          for case in root.iter("testcase"):
+              try:
+                  nodeid = (
+                      case.attrib["classname"].replace(".", "/")
+                      + ".py::"
+                      + case.attrib["name"]
+                  )
+              except KeyError as error:
+                  raise SystemExit("JUnit testcase lacks its module/name identity") from error
+              if nodeid in cases:
+                  raise SystemExit(f"duplicate JUnit testcase identity: {nodeid}")
+              cases[nodeid] = case
+
+          def outcome(name):
+              case = cases.get(name)
+              if case is None:
+                  return "missing"
+              if case.find("error") is not None:
+                  return "error"
+              if case.find("failure") is not None:
+                  return "failed"
+              if case.find("skipped") is not None:
+                  return "skipped"
+              return "passed"
+
+          def call_outcome(name):
+              report = call_reports.get(name)
+              if report is None:
+                  return "missing"
+              return report.get("outcome", "missing")
+
+          timer_file = "tests/kernel/actors/port/test_port_timers_pools.py"
+          engine_file = "tests/kernel/actors/port/test_port_engine.py"
+
+          def timer_case(name):
+              return f"{timer_file}::{name}"
+
+          before = timer_case(
+              "test_send_after_cancel_and_accepted_admission_are_one_decision[before]"
+          )
+          after = timer_case(
+              "test_send_after_cancel_and_accepted_admission_are_one_decision[after]"
+          )
+          competitor = timer_case(
+              "test_send_after_full_mailbox_competitor_preserves_cancellation"
+          )
+          original = f"{engine_file}::test_host_timers_and_effect_lane_factory"
+          panic = timer_case("test_dead_letter_panic_exception_does_not_stop_other_timers")
+          new_cases = {
+              before,
+              after,
+              competitor,
+              timer_case("test_send_after_terminal_dead_letter_and_cancel_choose_one_owner"),
+              timer_case("test_send_after_restart_cannot_admit_the_old_generation"),
+              timer_case("test_send_after_drain_cancels_a_full_mailbox_retry"),
+              timer_case("test_send_after_drain_preserves_an_already_admitted_payload"),
+              panic,
+          }
+          expected_base_failures = new_cases - {competitor}
+          required = new_cases | {original}
+          missing_collection = [name for name in sorted(required) if name not in collected]
+          if missing_collection:
+              raise SystemExit(f"probe case IDs missing from collection: {missing_collection}")
+          for name in sorted(required):
+              junit_result = outcome(name)
+              structured_result = call_outcome(name)
+              print(f"{variant}: {junit_result}: {name}")
+              if junit_result != structured_result:
+                  raise SystemExit(
+                      f"testcase outcome/identity mismatch for {name}: "
+                      f"JUnit={junit_result}, call={structured_result}"
+                  )
+
+          if outcome(original) != "passed":
+              raise SystemExit("the original timer regression did not pass")
+          failures = {
+              name for name, case in cases.items() if case.find("failure") is not None
+          }
+          errors = {
+              name for name, case in cases.items() if case.find("error") is not None
+          }
+          structured_failures = {
+              name
+              for name, report in call_reports.items()
+              if report.get("outcome") == "failed"
+          }
+          if structured_failures != failures:
+              raise SystemExit("JUnit and structured call failure sets differ")
+          if variant == "candidate":
+              if status != 0:
+                  raise SystemExit(f"candidate pytest exit={status}")
+              invalid = {name for name in new_cases if outcome(name) != "passed"}
+              if invalid:
+                  raise SystemExit(f"candidate cases not passed/unskipped: {sorted(invalid)}")
+          else:
+              if status != 1:
+                  raise SystemExit(f"base control expected pytest exit=1, got {status}")
+              if errors:
+                  raise SystemExit(f"base control contains setup/runtime errors: {sorted(errors)}")
+              if failures != expected_base_failures:
+                  raise SystemExit(
+                      f"base failure set mismatch: actual={sorted(failures)} "
+                      f"expected={sorted(expected_base_failures)}"
+                  )
+              expected_crashes = {
+                  before: "assert log == expected",
+                  after: "assert engine.cancel_after(timer_id) is cancelled",
+                  timer_case(
+                      "test_send_after_terminal_dead_letter_and_cancel_choose_one_owner"
+                  ): "assert dead == []",
+                  timer_case("test_send_after_restart_cannot_admit_the_old_generation"): (
+                      'assert log == ["marker", "probe"]'
+                  ),
+                  timer_case("test_send_after_drain_cancels_a_full_mailbox_retry"): (
+                      "assert engine.cancel_after(timer_id) is False"
+                  ),
+                  timer_case("test_send_after_drain_preserves_an_already_admitted_payload"): (
+                      "assert engine.cancel_after(timer_id) is False"
+                  ),
+              }
+              for name, source_line in expected_crashes.items():
+                  report = call_reports[name]
+                  if report.get("exception_type") != "AssertionError":
+                      raise SystemExit(
+                          f"base control has the wrong exception type for {name}: "
+                          f"{report.get('exception_type')}"
+                      )
+                  crash = report.get("crash")
+                  if not isinstance(crash, dict) or crash.get("path") != timer_file:
+                      raise SystemExit(f"base control lacks a crash source for {name}")
+                  if crash.get("line") != source_line:
+                      raise SystemExit(
+                          f"base control failed at an unexpected source line for {name}: "
+                          f"{crash.get('line')}"
+                      )
+              panic_report = call_reports[panic]
+              if panic_report.get("exception_type") != "AssertionError":
+                  raise SystemExit("base panic case did not raise AssertionError")
+              timeout_line = (
+                  'raise AssertionError("condition was not satisfied before timeout")'
+              )
+              panic_crash = panic_report.get("crash")
+              if not isinstance(panic_crash, dict) or panic_crash.get("path") != timer_file:
+                  raise SystemExit("base panic case lacks its timeout crash source")
+              if panic_crash.get("line") != timeout_line:
+                  raise SystemExit("base panic case did not fail at the timeout assertion")
+              survivor_line = '_wait_until(lambda: log == ["survived"], timeout=3.0)'
+              panic_frames = panic_report.get("frames")
+              if not isinstance(panic_frames, list):
+                  raise SystemExit("base panic case lacks structured traceback frames")
+              survivor_frames = [
+                  index
+                  for index, frame in enumerate(panic_frames)
+                  if frame.get("path") == timer_file
+                  and frame.get("line") == survivor_line
+              ]
+              timeout_frames = [
+                  index
+                  for index, frame in enumerate(panic_frames)
+                  if frame.get("path") == timer_file and frame.get("line") == timeout_line
+              ]
+              if not survivor_frames or not timeout_frames or not any(
+                  survivor < timeout
+                  for survivor in survivor_frames
+                  for timeout in timeout_frames
+              ):
+                  raise SystemExit(
+                      "base panic case lacks the survivor-call to timeout-assertion frame chain"
+                  )
+              panic_stderr = cases[panic].findtext("system-err", "")
+              if "conformance dead-letter sink panic" not in panic_stderr:
+                  raise SystemExit("base panic case lacks its own real Rust stderr marker")
+              if outcome(competitor) != "passed":
+                  raise SystemExit("the base-only competitor control must pass")
+          print(f"{variant}: adjudicated successfully; pytest exit={status}")
+          PY
+      - name: Upload JUnit and structured call evidence
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-timer-${{ matrix.variant }}-junit
+          path: ${{ runner.temp }}/pytest-results/
+          retention-days: 7
+          if-no-files-found: error

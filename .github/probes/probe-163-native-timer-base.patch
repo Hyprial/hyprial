@@ -1,0 +1,276 @@
+diff --git a/crates/mobe-py/src/conformance.rs b/crates/mobe-py/src/conformance.rs
+index 3d3a3c4c91..cbafae6da2 100644
+--- a/crates/mobe-py/src/conformance.rs
++++ b/crates/mobe-py/src/conformance.rs
+@@ -5,7 +5,8 @@
+ //! Decisions:
+ //! - Injection goes through the Rust-side `register_native_factory` during
+ //!   module init, before the process registry is populated; it is not a
+-//!   public ABI entry point and adds no Python-visible registration surface.
++//!   production ABI entry point. This feature also exposes `_test_panic_sink`
++//!   solely to exercise the dead-letter panic-isolation boundary.
+ //! - Two factories are registered, mirroring the suite's Python twins in
+ //!   `conformance/actor_engine/backends/__init__.py`:
+ //!   - `conformance.trampoline` (twin `trampoline`): a `str` command equal
+@@ -45,6 +46,11 @@ pub(crate) const ENV_PANIC_FACTORY: &str = "conformance.env_panic_factory";
+ /// Environment variable that makes `ENV_PANIC_FACTORY`'s `build()` panic.
+ pub(crate) const BUILD_PANIC_ENV: &str = "MOBE_CONFORMANCE_BUILD_PANIC";
+ 
++#[pyfunction(name = "_test_panic_sink")]
++pub(crate) fn panic_sink(_command: Py<PyAny>, _reason: &str) {
++    panic!("conformance dead-letter sink panic");
++}
++
+ struct Trampoline;
+ 
+ impl NativeHandler for Trampoline {
+diff --git a/crates/mobe-py/src/engine.rs b/crates/mobe-py/src/engine.rs
+index 3e76d89c45..337c6b2e57 100644
+--- a/crates/mobe-py/src/engine.rs
++++ b/crates/mobe-py/src/engine.rs
+@@ -966,4 +966,29 @@ impl Engine {
+     fn test_release_pump_start_hold(&self) {
+         self.inner.test_pump_hold.release();
+     }
++
++    #[cfg(feature = "conformance-handlers")]
++    #[pyo3(name = "_test_timer_hold", signature = (action, points=None))]
++    fn test_timer_hold(&self, action: &str, points: Option<&str>) -> PyResult<usize> {
++        let hold = &self.inner.timers.test_hold;
++        match action {
++            "arm" => {
++                hold.arm(
++                    points.ok_or_else(|| PyValueError::new_err("timer hold points required"))?,
++                )?;
++                Ok(0)
++            }
++            "reached" => Ok(hold.reached()),
++            "release" | "clear" => {
++                if action == "clear" {
++                    hold.clear();
++                } else {
++                    hold.release();
++                }
++                Ok(0)
++            }
++            "finished" => Ok(usize::from(hold.fire_finished())),
++            _ => Err(PyValueError::new_err("unknown timer hold action")),
++        }
++    }
+ }
+diff --git a/crates/mobe-py/src/lib.rs b/crates/mobe-py/src/lib.rs
+index e098d917c9..4d3deb27f0 100644
+--- a/crates/mobe-py/src/lib.rs
++++ b/crates/mobe-py/src/lib.rs
+@@ -11,10 +11,11 @@
+ //!
+ //! Decisions:
+ //! - The native handler registry is process-global: module init stages the
+-//!   optional test-only conformance factories (`conformance-handlers`
+-//!   feature, CL-2), then populates the registry exactly once, before any
+-//!   class is added; every `Engine` looks factories up there, so a second
+-//!   `Engine` in the same process sees the same names as the first.
++//!   optional test-only conformance factories and panic sink
++//!   (`conformance-handlers` feature, CL-2), then populates the registry
++//!   exactly once, before any class is added; every `Engine` looks factories
++//!   up there, so a second `Engine` in the same process sees the same names
++//!   as the first.
+ //! - A duplicate factory name fails module init with `ImportError` instead
+ //!   of panicking (spec section 4: duplicate names abort module init).
+ //! - The exported classes `Engine`, `EffectCompleted` and
+@@ -54,6 +55,8 @@ fn actors(m: &Bound<'_, PyModule>) -> PyResult<()> {
+     // re-enable the GIL because of this module.
+     #[cfg(feature = "conformance-handlers")]
+     conformance::register();
++    #[cfg(feature = "conformance-handlers")]
++    m.add_function(wrap_pyfunction!(conformance::panic_sink, m)?)?;
+     handlers::populate_registry()?;
+     gate::register_exit_hook(m)?;
+     m.add("ENGINE_ABI_VERSION", 1u32)?;
+diff --git a/crates/mobe-py/src/timers.rs b/crates/mobe-py/src/timers.rs
+index 67a360bcc9..b8cfd6e48c 100644
+--- a/crates/mobe-py/src/timers.rs
++++ b/crates/mobe-py/src/timers.rs
+@@ -46,10 +46,132 @@ struct TimerInner {
+     shutdown: bool,
+ }
+ 
++#[cfg(feature = "conformance-handlers")]
++#[derive(Clone, Copy, PartialEq, Eq)]
++pub(crate) enum TimerHoldPoint {
++    BeforeAdmission,
++    AfterAdmission,
++    Retry,
++}
++
++#[cfg(feature = "conformance-handlers")]
++#[derive(Default)]
++struct TimerTestHoldState {
++    points: Vec<TimerHoldPoint>,
++    index: usize,
++    reached: bool,
++    released: bool,
++    fire_finished: bool,
++}
++
++#[cfg(feature = "conformance-handlers")]
++pub(crate) struct TimerTestHold {
++    state: Mutex<TimerTestHoldState>,
++    cv: std::sync::Condvar,
++}
++
++#[cfg(feature = "conformance-handlers")]
++impl TimerTestHold {
++    pub(crate) fn arm(&self, points: &str) -> PyResult<()> {
++        let points = points
++            .split(',')
++            .map(|point| match point {
++                "before" => Ok(TimerHoldPoint::BeforeAdmission),
++                "after" => Ok(TimerHoldPoint::AfterAdmission),
++                "retry" => Ok(TimerHoldPoint::Retry),
++                _ => Err(pyo3::exceptions::PyValueError::new_err(
++                    "unknown timer hold point",
++                )),
++            })
++            .collect::<PyResult<Vec<_>>>()?;
++        let mut state = lock(&self.state);
++        state.points = points;
++        state.index = 0;
++        state.reached = false;
++        state.released = false;
++        state.fire_finished = false;
++        Ok(())
++    }
++
++    pub(crate) fn reached(&self) -> usize {
++        let state = lock(&self.state);
++        if state.reached {
++            state.index
++        } else {
++            0
++        }
++    }
++
++    pub(crate) fn fire_finished(&self) -> bool {
++        lock(&self.state).fire_finished
++    }
++
++    pub(crate) fn release(&self) {
++        let mut state = lock(&self.state);
++        state.released = true;
++        self.cv.notify_all();
++    }
++
++    pub(crate) fn clear(&self) {
++        let mut state = lock(&self.state);
++        state.points.clear();
++        state.index = 0;
++        state.reached = false;
++        state.released = true;
++        self.cv.notify_all();
++    }
++
++    fn hold(&self, point: TimerHoldPoint) {
++        let mut state = lock(&self.state);
++        if state.points.get(state.index) != Some(&point) {
++            return;
++        }
++        state.index += 1;
++        state.reached = true;
++        state.released = false;
++        self.cv.notify_all();
++        let deadline = Instant::now() + Duration::from_secs(30);
++        while !state.released {
++            let now = Instant::now();
++            if now >= deadline {
++                break;
++            }
++            let (guard, timeout) = self
++                .cv
++                .wait_timeout(state, deadline - now)
++                .expect("timer test hold lock");
++            state = guard;
++            if timeout.timed_out() {
++                break;
++            }
++        }
++        state.reached = false;
++        state.released = false;
++    }
++
++    fn finish(&self) {
++        let mut state = lock(&self.state);
++        state.fire_finished = true;
++        self.cv.notify_all();
++    }
++}
++
++#[cfg(feature = "conformance-handlers")]
++impl Default for TimerTestHold {
++    fn default() -> Self {
++        Self {
++            state: Mutex::new(TimerTestHoldState::default()),
++            cv: std::sync::Condvar::new(),
++        }
++    }
++}
++
+ pub(crate) struct TimerTable {
+     inner: Mutex<TimerInner>,
+     cv: std::sync::Condvar,
+     counter: AtomicU64,
++    #[cfg(feature = "conformance-handlers")]
++    pub(crate) test_hold: TimerTestHold,
+ }
+ 
+ impl TimerTable {
+@@ -58,6 +180,8 @@ impl TimerTable {
+             inner: Mutex::new(TimerInner::default()),
+             cv: std::sync::Condvar::new(),
+             counter: AtomicU64::new(1),
++            #[cfg(feature = "conformance-handlers")]
++            test_hold: TimerTestHold::default(),
+         }
+     }
+ 
+@@ -199,6 +323,8 @@ impl TimerTable {
+                 inner.queue.len() < cell.capacity,
+             )
+         };
++        #[cfg(feature = "conformance-handlers")]
++        self.test_hold.hold(TimerHoldPoint::BeforeAdmission);
+         let generation_matches = generation == entry.generation || entry.stop_fenced;
+         match classify_timer_fire(state, generation_matches) {
+             FireDecision::FenceDrop => {
+@@ -223,20 +349,30 @@ impl TimerTable {
+                     let command_copy = crate::gate::attach(|py| entry.command.clone_ref(py));
+                     match engine.tell_internal(&cell, command_copy) {
+                         crate::engine::Admission::Accepted => {
++                            #[cfg(feature = "conformance-handlers")]
++                            self.test_hold.hold(TimerHoldPoint::AfterAdmission);
+                             lock(&self.inner).entries.remove(timer_id);
+                         }
+                         // The state snapshot raced a transition; reclassify
+                         // on the next pass with fresh state.
+-                        crate::engine::Admission::Overloaded => self.rearm(timer_id),
++                        crate::engine::Admission::Overloaded => {
++                            #[cfg(feature = "conformance-handlers")]
++                            self.test_hold.hold(TimerHoldPoint::Retry);
++                            self.rearm(timer_id);
++                        }
+                         crate::engine::Admission::Closed => self.reclassify(timer_id, entry),
+                     }
+                 } else {
+                     // Full mailbox: retry at the completion-custody cadence
+                     // until accepted, closed, or cancelled (TMR-04).
++                    #[cfg(feature = "conformance-handlers")]
++                    self.test_hold.hold(TimerHoldPoint::Retry);
+                     self.rearm(timer_id);
+                 }
+             }
+         }
++        #[cfg(feature = "conformance-handlers")]
++        self.test_hold.finish();
+     }
+ 
+     fn rearm(self: &Arc<Self>, timer_id: &str) {
