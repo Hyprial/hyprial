@@ -32,6 +32,21 @@ def __getattr__(name: str):
     return export
 ''').body[0]
 _DIR = ast.parse("def __dir__() -> list[str]:\n    return sorted(__all__)\n").body[0]
+_ORG_NETWORK_GETTER = ast.parse('''
+def __getattr__(name: str):
+    try:
+        module, symbol = _EXPORTS[name]
+    except KeyError:
+        raise AttributeError(name) from None
+    from importlib import import_module
+    value = getattr(import_module(module), symbol)
+    globals()[name] = value
+    return value
+''').body[0]
+_ORG_NETWORK_DIR = ast.parse("def __dir__() -> list[str]:\n    return sorted(set(globals()) | set(__all__))\n").body[0]
+_ORG_NETWORK_FACADE = "core/domain/cells/kinds/org/network/__init__.py"
+_ORG_NETWORK_PREFIX = "mobe.core.domain.cells.kinds.org.network."
+_TYPE_CHECKING_IMPORT = ast.parse("from typing import TYPE_CHECKING").body[0]
 _UNKNOWN_LITERAL = object()
 
 
@@ -57,8 +72,60 @@ def _strings(value):
     return []
 
 
-def _binding_only(tree):
-    """Static reexports or the one literal-map public getter, never arbitrary code."""
+def _org_network_binding_only(tree: ast.Module) -> bool:
+    """Recognize the declared org network binding and its matching type-only reexports."""
+    body = tree.body[1:] if ast.get_docstring(tree) is not None else tree.body
+    if len(body) != 6:
+        return False
+    typing_import, type_branch, table_node, exports_node, getter, directory = body
+    if not (
+        ast.dump(typing_import) == ast.dump(_TYPE_CHECKING_IMPORT)
+        and ast.dump(getter) == ast.dump(_ORG_NETWORK_GETTER)
+        and ast.dump(directory) == ast.dump(_ORG_NETWORK_DIR)
+        and isinstance(table_node, ast.Assign)
+        and isinstance(table_node.value, ast.Dict)
+        and len(table_node.targets) == 1
+        and isinstance(table_node.targets[0], ast.Name)
+        and table_node.targets[0].id == "_EXPORTS"
+        and isinstance(exports_node, ast.Assign)
+        and isinstance(exports_node.value, ast.List)
+        and len(exports_node.targets) == 1
+        and isinstance(exports_node.targets[0], ast.Name)
+        and exports_node.targets[0].id == "__all__"
+    ):
+        return False
+    table = _literal(table_node.value)
+    exports = _literal(exports_node.value)
+    if not (
+        isinstance(table, dict)
+        and len(table) == len(table_node.value.keys)
+        and isinstance(exports, list)
+        and len(exports) == len(table)
+        and all(isinstance(name, str) and name.isidentifier() for name in exports)
+        and set(exports) == set(table)
+    ):
+        return False
+    expected_imports = []
+    for name, provider in table.items():
+        if not isinstance(provider, tuple) or len(provider) != 2:
+            return False
+        module, symbol = provider
+        if not (
+            isinstance(module, str)
+            and module.startswith(_ORG_NETWORK_PREFIX)
+            and all(part.isidentifier() for part in module.removeprefix(_ORG_NETWORK_PREFIX).split("."))
+            and symbol == name
+        ):
+            return False
+        expected_imports.append(ast.ImportFrom(module=module, names=[ast.alias(name=name, asname=name)], level=0))
+    expected_branch = ast.If(test=ast.Name(id="TYPE_CHECKING", ctx=ast.Load()), body=expected_imports, orelse=[])
+    return ast.dump(type_branch) == ast.dump(expected_branch)
+
+
+def _binding_only(tree, relative=None):
+    """Static reexports or the exact lazy getter form for a declared binding."""
+    if relative == _ORG_NETWORK_FACADE:
+        return _org_network_binding_only(tree)
     table, exports = None, None
     for node in tree.body:
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
@@ -335,7 +402,7 @@ def scan_sources(sources, pattern, origins):
         role, _ = declared
         try:
             if role == "binding":
-                lines = [] if _binding_only(ast.parse(source)) else [1]
+                lines = [] if _binding_only(ast.parse(source), relative) else [1]
             elif role == "resident":
                 lines = _protected_lines(source, relative, pattern)
             else:
